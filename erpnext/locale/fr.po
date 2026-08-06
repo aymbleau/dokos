@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-05 03:47+0000\n"
+"POT-Creation-Date: 2026-08-06 03:18+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -439,6 +439,10 @@ msgstr "(Temps total de poste de travail / Temps de fabrication) * 60"
 msgid "(including)"
 msgstr "(inclus)"
 
+#: erpnext/regional/france/fec_descriptif.py:209
+msgid "(premier jour de l'exercice, date conventionnelle)"
+msgstr "(premier jour de l'exercice, date conventionnelle)"
+
 #. Description of the 'Sales Taxes and Charges' (Table) field in DocType 'Sales
 #. Taxes and Charges Template'
 #: erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.json
@@ -538,6 +542,10 @@ msgstr "1-10"
 #: erpnext/regional/doctype/fec_import/fec_import.js:160
 msgid "1. Import your FEC file"
 msgstr "1. Importez votre fichier FEC"
+
+#: erpnext/regional/france/fec_descriptif.py:103
+msgid "1. SYSTÈME COMPTABLE"
+msgstr "1. SYSTÈME COMPTABLE"
 
 #. Label of the tab_tax_categories (Tab Break) field in DocType 'VAT
 #. Configuration Tool'
@@ -663,6 +671,10 @@ msgstr "2. Pays & Parties"
 msgid "2. Import your accounts."
 msgstr "2. Importez vos comptes."
 
+#: erpnext/regional/france/fec_descriptif.py:127
+msgid "2. JOURNAUX"
+msgstr "2. JOURNAUX"
+
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:31
 msgid "2. Taxes template by tax category"
 msgstr "2. Modèle de taxes par catégorie de taxe"
@@ -725,6 +737,10 @@ msgstr "3. Taxes sur les articles"
 msgid "3. Item tax template by item group and tax category"
 msgstr "3. Modèle de taxes sur les articles par groupe d'articles et catégorie de taxe"
 
+#: erpnext/regional/france/fec_descriptif.py:148
+msgid "3. ÉCRITURES D'À-NOUVEAU"
+msgstr "3. ÉCRITURES D'À-NOUVEAU"
+
 #. Default value of the payer_name_from_left_edge (Float) field in DocType
 #. 'Cheque Print Template'
 #. Default value of the amt_in_words_from_top_edge (Float) field in DocType
@@ -783,6 +799,10 @@ msgstr "3600"
 #: erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.json
 msgid "4"
 msgstr "4"
+
+#: erpnext/regional/france/fec_descriptif.py:314
+msgid "4. CONVENTIONS DE REMPLISSAGE"
+msgstr "4. CONVENTIONS DE REMPLISSAGE"
 
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:103
 msgid "4. Coverage"
@@ -1544,6 +1564,11 @@ msgstr "Un nouvel exercice a été créé automatiquement."
 msgid "A payment entry for this reference exists already"
 msgstr "Une écriture de paiement pour ce document de référence existe déjà"
 
+#: erpnext/regional/france/opening_balances.py:218
+#, python-brace-format
+msgid "A profit and loss balance of {0} predates fiscal year {1} but no result account is configured. Set Result Account (Profit) and Result Account (Loss) on company {2}."
+msgstr "Un solde de {0} précède l'exercice {1} mais aucun compte de résultat n'est configuré. Définissez le Compte de Résultat (Bénéfice) et le Compte de Résultat (Perte) sur la société {2}."
+
 #. Description of the 'Inspection Required before Delivery' (Check) field in
 #. DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
@@ -1684,6 +1709,14 @@ msgstr "Clé API"
 msgid "AR Summary"
 msgstr "Synthèse clients"
 
+#: erpnext/regional/france/fec_descriptif.py:175
+msgid "ATTENTION : aucun journal d'à-nouveaux n'est configuré. Le code journal des écritures de reprise est vide, ce qui constitue une anomalie bloquante. Renseignez le journal d'à-nouveaux sur la fiche société."
+msgstr "ATTENTION : aucun journal d'à-nouveaux n'est configuré. Le code journal des écritures de reprise est vide, ce qui constitue une anomalie bloquante. Renseignez le journal d'à-nouveaux sur la fiche société."
+
+#: erpnext/regional/france/fec_descriptif.py:225
+msgid "ATTENTION : la reprise des soldes n'est pas équilibrée."
+msgstr "ATTENTION : la reprise des soldes n'est pas équilibrée."
+
 #. Label of the awb_number (Data) field in DocType 'Shipment'
 #: erpnext/stock/doctype/shipment/shipment.json
 msgid "AWB Number"
@@ -1747,6 +1780,11 @@ msgstr "Supérieur à 120 jours"
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.json
 msgid "Acc. Payee"
 msgstr "Bénéficiaire"
+
+#. Description of the 'Color' (Color) field in DocType 'Journal Entry Template'
+#: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
+msgid "Accent colour of the template card in the gallery."
+msgstr "Couleur d'accent de la carte du modèle dans la galerie."
 
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:38
 msgid "Accept Matching Rule"
@@ -1946,6 +1984,7 @@ msgstr "Selon la nomenclature {0}, l'article « {1} » est absent du mouvement d
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:152
 #: erpnext/accounts/report/trial_balance/trial_balance.py:482
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.js:70
+#: erpnext/public/js/accounts/journal_entry_ledger.js:543
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:632
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:504
@@ -2216,7 +2255,7 @@ msgstr "Le compte est obligatoire"
 msgid "Account not Found"
 msgstr "Compte introuvable"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:214
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:246
 #, python-brace-format
 msgid "Account number for account {0} is not available.<br> Please setup your Chart of Accounts correctly."
 msgstr "Le numéro de compte du compte {0} n'est pas disponible. <br> Veuillez configurer votre plan de comptes correctement."
@@ -2289,6 +2328,16 @@ msgstr "Le compte {0} ne peut pas être converti en groupe car il est déjà dé
 #, python-brace-format
 msgid "Account {0} cannot be disabled as it is already set as {1} for {2}."
 msgstr "Le compte {0} ne peut pas être désactivé car il est déjà défini comme {1} pour {2}."
+
+#: erpnext/regional/france/opening_balances.py:157
+#, python-brace-format
+msgid "Account {0} carries a balance before {1} but does not belong to company {2}."
+msgstr "Le compte {0} présente un solde avant {1} mais n'appartient pas à la société {2}."
+
+#: erpnext/regional/france/opening_balances.py:501
+#, python-brace-format
+msgid "Account {0} carries an opening balance but has no account number. The FEC requires one on every line."
+msgstr "Le compte {0} présente un solde d'ouverture mais ne dispose pas de numéro de compte. Le FEC exige un numéro sur chaque ligne."
 
 #: erpnext/accounts/doctype/budget/budget.py:157
 #, python-brace-format
@@ -2772,12 +2821,6 @@ msgstr "Règle de journal comptable"
 msgid "Accounting Journal for closing voucher"
 msgstr "Journal comptable pour le bon de clôture"
 
-#. Label of the accounting_journal_for_opening_entry (Link) field in DocType
-#. 'Period Closing Voucher'
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
-msgid "Accounting Journal for opening entry"
-msgstr "Journal comptable pour l'écriture d'ouverture"
-
 #. Label of the accounting_journal_in_dokos (Link) field in DocType 'FEC
 #. Accounting Journal Mapping'
 #: erpnext/regional/doctype/fec_accounting_journal_mapping/fec_accounting_journal_mapping.json
@@ -2830,6 +2873,11 @@ msgstr "La période comptable chevauche {0}"
 #: erpnext/setup/doctype/company/company.json
 msgid "Accounting entries are frozen up to this date. Only users with the specified role can create or modify entries before this date."
 msgstr "Les écritures comptables sont gelées jusqu'à cette date. Seuls les utilisateurs ayant le rôle spécifié peuvent créer ou modifier des écritures avant cette date."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:257
+#: erpnext/public/js/accounts/journal_entry_ledger.js:286
+msgid "Accounting journal"
+msgstr "Journal comptable"
 
 #: erpnext/regional/doctype/fec_import/fec_import.js:99
 msgid "Accounting journals created.<br>Please setup a correct journal type for each."
@@ -4081,6 +4129,15 @@ msgstr "Ajouter une charge à l'écriture de paiement avec le montant de la diff
 msgid "Add a charge to the payment entry with the unallocated amount"
 msgstr "Ajouter une charge à l'écriture de paiement avec le montant non alloué"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:523
+msgid "Add a first line to start recording this entry."
+msgstr "Ajoutez une première ligne pour commencer la saisie."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:528
+#: erpnext/public/js/accounts/journal_entry_ledger.js:839
+msgid "Add a line"
+msgstr "Ajouter une ligne"
+
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:800
 msgid "Add a row with the difference amount"
 msgstr "Ajouter une ligne avec le montant de la différence"
@@ -4131,6 +4188,10 @@ msgstr "Ajouter au prospect"
 #: erpnext/stock/doctype/stock_entry_type/stock_entry_type.json
 msgid "Add to Transit"
 msgstr "Ajouter au transit"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1020
+msgid "Add to favourites"
+msgstr "Ajouter aux favoris"
 
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:99
 msgid "Add vouchers to generate preview."
@@ -6567,7 +6628,7 @@ msgstr "Amortissements - Dépréciations"
 #: erpnext/accounts/doctype/bank_statement_import_log_column_map/bank_statement_import_log_column_map.json
 #: erpnext/accounts/doctype/budget_distribution/budget_distribution.json
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:706
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:743
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2115
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2391
@@ -6923,6 +6984,14 @@ msgstr "Une erreur s'est produite lors de la clôture des prix."
 msgid "An error prevented the creation of all SEPA payment entries"
 msgstr "Une erreur a empêché la création des écritures de paiement SEPA"
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:56
+msgid "Analyse"
+msgstr "Analyse"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:94
+msgid "Analysing the FEC…"
+msgstr "Analyse du FEC en cours…"
+
 #. Label of the tab_analysis (Tab Break) field in DocType 'VAT Configuration
 #. Tool'
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
@@ -7055,6 +7124,19 @@ msgstr "Ventes annuelles"
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.json
 msgid "Annually"
 msgstr "Annuellement"
+
+#: erpnext/regional/france/fec_descriptif.py:307
+msgid "Annulations : l'écriture annulée et sa contre-passation sont marquées comme annulées et ne figurent pas au fichier, la période n'étant pas encore figée."
+msgstr "Annulations : l'écriture annulée et sa contre-passation sont marquées comme annulées et ne figurent pas dans le fichier, la période n'étant pas encore figée."
+
+#: erpnext/regional/france/fec_descriptif.py:301
+msgid "Annulations : une écriture validée n'est jamais supprimée ni modifiée. Elle est contre-passée par une écriture inverse portée à la date de l'annulation, les deux écritures figurant au fichier."
+msgstr "Annulations : une écriture validée n'est jamais supprimée ni modifiée. Elle est contre-passée par une écriture inverse datée du jour de l'annulation, les deux écritures figurant dans le fichier."
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:207
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:239
+msgid "Anomalies"
+msgstr "Anomalies"
 
 #: erpnext/accounts/doctype/budget/budget.py:141
 #, python-brace-format
@@ -7604,6 +7686,10 @@ msgstr "Quantités à l'arrivée"
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Arshin"
 msgstr "Archine"
+
+#: erpnext/regional/france/fec_descriptif.py:78
+msgid "Article A47 A-1 du Livre des procédures fiscales"
+msgstr "Article A47 A-1 du Livre des procédures fiscales"
 
 #: erpnext/stock/report/serial_no_ledger/serial_no_ledger.js:57
 #: erpnext/stock/report/stock_ageing/stock_ageing.js:16
@@ -8559,6 +8645,14 @@ msgstr "Attribut {0} sélectionné à plusieurs reprises dans le Tableau des Att
 #: erpnext/stock/doctype/item/item.py:1020
 msgid "Attributes"
 msgstr "Attributs"
+
+#: erpnext/regional/france/fec_descriptif.py:129
+msgid "Aucun journal n'est défini pour cette entreprise."
+msgstr "Aucun journal n'est défini pour cette entreprise."
+
+#: erpnext/regional/france/fec_descriptif.py:235
+msgid "Aucune position comptable n'est antérieure au premier jour de l'exercice. L'exercice s'ouvre sans écriture d'à-nouveau."
+msgstr "Aucune position comptable n'est antérieure au premier jour de l'exercice. L'exercice s'ouvre sans écriture d'à-nouveau."
 
 #. Name of a role
 #: erpnext/accounts/doctype/account/account.json
@@ -9789,8 +9883,13 @@ msgstr "Solde pour {0} au {1}"
 msgid "Balance must be"
 msgstr "Le solde doit être"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:851
+msgid "Balance the difference"
+msgstr "Équilibrer l'écart"
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2718
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:10
+#: erpnext/public/js/accounts/journal_entry_ledger.js:486
 msgid "Balanced"
 msgstr "Équilibré"
 
@@ -9799,6 +9898,11 @@ msgstr "Équilibré"
 msgctxt "Do MMM YYYY"
 msgid "Balances as per bank statement before {0}"
 msgstr "Soldes du relevé bancaire avant le {0}"
+
+#: erpnext/regional/france/opening_balances.py:268
+#, python-brace-format
+msgid "Balances of {0} predate fiscal year {1} but the previous exercice has no Period Closing Voucher, so the à-nouveaux are left out of the file. Close the previous exercice to carry them forward."
+msgstr "Les soldes de {0} précèdent l'exercice {1} mais l'exercice précédent ne dispose pas d'Écriture de Clôture, les à-nouveaux sont donc exclus du fichier. Clôturez l'exercice précédent pour les reprendre."
 
 #. Option for the 'Account Type' (Select) field in DocType 'Account'
 #. Option for the 'Type' (Select) field in DocType 'Accounting Journal'
@@ -11404,7 +11508,7 @@ msgstr "Réservé"
 msgid "Booked Fixed Asset"
 msgstr "Actif immobilisé comptabilisé"
 
-#: erpnext/accounts/general_ledger.py:940
+#: erpnext/accounts/general_ledger.py:953
 #, python-brace-format
 msgid "Books have been closed till the period ending on {0}"
 msgstr "Les journaux sont gelés jusqu'à la période se terminant le {0}"
@@ -14107,11 +14211,27 @@ msgstr "Fermeture (Dr)"
 msgid "Closing (Opening + Total)"
 msgstr "Fermeture (ouverture + total)"
 
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:143
+#, python-brace-format
+msgid "Closing Account (Loss) {0} must be of type Liability / Equity"
+msgstr "Le compte de clôture (Perte) {0} doit être de type Passif / Capitaux propres"
+
 #. Label of the closing_account_head (Link) field in DocType 'Period Closing
 #. Voucher'
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
 msgid "Closing Account Head"
 msgstr "Compte de clôture"
+
+#. Label of the closing_account_head_loss (Link) field in DocType 'Period
+#. Closing Voucher'
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
+msgid "Closing Account Head (Loss)"
+msgstr "Compte de clôture (Perte)"
+
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:277
+#, python-brace-format
+msgid "Closing Account Head (Loss) is not configured. Using {0} for net loss."
+msgstr "Le compte de clôture (Perte) n'est pas configuré. Utilisation de {0} pour la perte nette."
 
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:134
 #, python-brace-format
@@ -14229,6 +14349,8 @@ msgstr "Cocher si ce fournisseur doit être inclus dans la déclaration DAS2 (ho
 
 #. Label of the code (Data) field in DocType 'Incoterm'
 #: erpnext/edi/doctype/code_list/code_list_import.js:173
+#: erpnext/regional/france/fec_descriptif.py:131
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:190
 #: erpnext/setup/doctype/incoterm/incoterm.json
 msgid "Code"
 msgstr "Code"
@@ -14310,6 +14432,7 @@ msgid "Collection Tier"
 msgstr "Niveaux de collecte"
 
 #. Label of the color (Color) field in DocType 'Financial Report Row'
+#. Label of the color (Color) field in DocType 'Journal Entry Template'
 #. Label of the standing_color (Select) field in DocType 'Supplier Scorecard
 #. Scoring Standing'
 #. Label of the standing_color (Select) field in DocType 'Supplier Scorecard
@@ -14318,6 +14441,7 @@ msgstr "Niveaux de collecte"
 #. Label of the color (Color) field in DocType 'Holiday List'
 #. Label of the color (Data) field in DocType 'Vehicle'
 #: erpnext/accounts/doctype/financial_report_row/financial_report_row.json
+#: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/buying/doctype/supplier_scorecard_scoring_standing/supplier_scorecard_scoring_standing.json
 #: erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json
 #: erpnext/projects/doctype/task/task.json
@@ -14879,6 +15003,7 @@ msgstr "Sociétés"
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/projects/report/project_summary/project_summary.js:8
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:45
+#: erpnext/public/js/accounts/journal_entry_ledger.js:238
 #: erpnext/public/js/financial_statements.js:393
 #: erpnext/public/js/purchase_trends_filters.js:8
 #: erpnext/public/js/sales_trends_filters.js:51
@@ -14898,7 +15023,7 @@ msgstr "Sociétés"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.json
 #: erpnext/regional/report/electronic_invoice_register/electronic_invoice_register.js:27
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:8
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:30
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:49
 #: erpnext/regional/report/irs_1099/irs_1099.js:8
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.js:8
 #: erpnext/regional/report/vat_audit_report/vat_audit_report.js:8
@@ -16517,6 +16642,10 @@ msgstr "Contrôle de l'historique des transactions de stock"
 msgid "Controls how raw materials are consumed during the ‘Manufacture’ stock entry."
 msgstr "Contrôle la manière dont les matières premières sont consommées lors de l'entrée en stock 'Fabrication'."
 
+#: erpnext/regional/france/fec_descriptif.py:204
+msgid "Conventions retenues (§180 et §190) :"
+msgstr "Conventions retenues (§180 et §190) :"
+
 #. Label of the conversion_factor (Float) field in DocType 'Loyalty Program'
 #. Label of the conversion_factor (Float) field in DocType 'Purchase Order Item
 #. Supplied'
@@ -17027,6 +17156,10 @@ msgstr "L'allocation des coûts entre les produits finis et les articles seconda
 #: erpnext/setup/doctype/incoterm/incoterms.csv:8
 msgid "Cost and Freight"
 msgstr "Coût et fret"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:751
+msgid "Cost center"
+msgstr "Centre de coûts"
 
 #. Description of the 'Buying Cost Center' (Link) field in DocType 'Item
 #. Default'
@@ -17968,6 +18101,10 @@ msgstr "Créer un nouveau {0}"
 msgid "Create a prospect when creating an opportunity from a lead"
 msgstr "Créer un prospect quand on crée une opportunité depuis une piste"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:951
+msgid "Create a template"
+msgstr "Créer un modèle"
+
 #: erpnext/stock/doctype/item/item.js:1028
 #: erpnext/stock/doctype/item/item.js:1188
 msgid "Create a variant with the template image."
@@ -18233,8 +18370,11 @@ msgstr ""
 #: erpnext/accounts/report/trial_balance/trial_balance.py:531
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:212
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:34
+#: erpnext/public/js/accounts/journal_entry_ledger.js:496
+#: erpnext/public/js/accounts/journal_entry_ledger.js:546
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:675
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:193
 msgid "Credit"
 msgstr "Crédit"
 
@@ -18247,7 +18387,7 @@ msgstr "Crédit (Transaction)"
 msgid "Credit ({0})"
 msgstr "Crédit ({0})"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:720
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:757
 msgid "Credit Account"
 msgstr "Compte Créditeur"
 
@@ -18757,7 +18897,12 @@ msgstr "Les filtres de devise ne sont actuellement pas pris en charge dans le ra
 msgid "Currency for {0} must be {1}"
 msgstr "Devise pour {0} doit être {1}"
 
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:141
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:158
+#, python-brace-format
+msgid "Currency of the Closing Account (Loss) must be {0}"
+msgstr "La devise du compte de clôture (Perte) doit être {0}"
+
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:153
 #, python-brace-format
 msgid "Currency of the Closing Account must be {0}"
 msgstr "La devise du Compte Cloturé doit être {0}"
@@ -19835,6 +19980,10 @@ msgstr "Cycle/seconde"
 msgid "D - E"
 msgstr "D - E"
 
+#: erpnext/regional/france/fec_descriptif.py:77
+msgid "DESCRIPTIF DU FICHIER DES ÉCRITURES COMPTABLES"
+msgstr "DESCRIPTIF DU FICHIER DES ÉCRITURES COMPTABLES"
+
 #. Option for the 'Algorithm' (Select) field in DocType 'Bisect Accounting
 #. Statements'
 #: erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.json
@@ -19921,6 +20070,11 @@ msgstr "Tableau de bord"
 msgid "Data Based On"
 msgstr "Données basées sur"
 
+#. Label of the je_ux_tab (Tab Break) field in DocType 'Journal Entry'
+#: erpnext/accounts/doctype/journal_entry/journal_entry.json
+msgid "Data Entry"
+msgstr "Saisie"
+
 #. Label of the data_import_configuration_section (Section Break) field in
 #. DocType 'Bank'
 #: erpnext/accounts/doctype/bank/bank.json
@@ -19988,7 +20142,7 @@ msgstr "Méthode de récupération des données"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/discounted_invoice/discounted_invoice.json
 #: erpnext/accounts/doctype/dunning/dunning.json
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:730
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:767
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2340
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/pos_invoice_reference/pos_invoice_reference.json
@@ -20024,6 +20178,7 @@ msgstr "Méthode de récupération des données"
 #: erpnext/crm/report/first_response_time_for_opportunity/first_response_time_for_opportunity.py:11
 #: erpnext/projects/doctype/project_update/project_update.json
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:19
+#: erpnext/public/js/accounts/journal_entry_ledger.js:239
 #: erpnext/public/js/accounts/quick_payment_panel.js:111
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:39
 #: erpnext/quality_management/doctype/quality_action/quality_action.json
@@ -20079,6 +20234,10 @@ msgstr "Plage de dates"
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.json
 msgid "Date Settings"
 msgstr "Paramètres des dates"
+
+#: erpnext/regional/france/fec_descriptif.py:86
+msgid "Date de génération"
+msgstr "Date de génération"
 
 #: erpnext/public/js/accounts/quick_payment_panel.js:316
 msgid "Date is required"
@@ -20333,8 +20492,11 @@ msgstr "Cher Administrateur Système ,"
 #: erpnext/accounts/report/trial_balance/trial_balance.py:524
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:205
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:27
+#: erpnext/public/js/accounts/journal_entry_ledger.js:496
+#: erpnext/public/js/accounts/journal_entry_ledger.js:545
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:666
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:192
 msgid "Debit"
 msgstr "Débit"
 
@@ -20353,7 +20515,7 @@ msgstr "Débit ({0})"
 msgid "Debit / Credit Note Posting Date"
 msgstr "Date de publication de la note de débit / crédit"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:710
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:747
 msgid "Debit Account"
 msgstr "Compte de Débit"
 
@@ -20765,6 +20927,12 @@ msgstr "Compte de charges par défaut"
 msgid "Default Costing Rate"
 msgstr "Coût unitaire par défaut"
 
+#. Label of the default_credit (Currency) field in DocType 'Journal Entry
+#. Template Account'
+#: erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json
+msgid "Default Credit"
+msgstr "Crédit par défaut"
+
 #. Label of the default_currency (Link) field in DocType 'Company'
 #. Label of the default_currency (Link) field in DocType 'Global Defaults'
 #: erpnext/setup/doctype/company/company.json
@@ -20778,6 +20946,12 @@ msgstr "Devise par défaut"
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Default Customer Group"
 msgstr "Groupe de clients par défaut"
+
+#. Label of the default_debit (Currency) field in DocType 'Journal Entry
+#. Template Account'
+#: erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json
+msgid "Default Debit"
+msgstr "Débit par défaut"
 
 #. Label of the default_deferred_expense_account (Link) field in DocType
 #. 'Company'
@@ -22160,6 +22334,8 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #. Entry'
 #. Label of the description (Text Editor) field in DocType 'Item Tax Template
 #. Detail'
+#. Label of the description (Small Text) field in DocType 'Journal Entry
+#. Template'
 #. Label of the section_break_15 (Section Break) field in DocType 'Overdue
 #. Payment'
 #. Label of the description (Small Text) field in DocType 'Overdue Payment'
@@ -22340,6 +22516,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction_upload.py:35
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/item_tax_template_detail/item_tax_template_detail.json
+#: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/overdue_payment/overdue_payment.json
 #: erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.json
 #: erpnext/accounts/doctype/payment_reference/payment_reference.json
@@ -22537,6 +22714,7 @@ msgid "Detailed Reason"
 msgstr "Raison détaillée"
 
 #. Label of the details (Table) field in DocType 'Adjustment Entry'
+#. Label of the details_tab (Tab Break) field in DocType 'Journal Entry'
 #. Label of the details_tab (Tab Break) field in DocType 'Payment Entry'
 #. Label of the details_tab (Tab Break) field in DocType 'Subscription'
 #. Label of the details_section (Section Break) field in DocType 'Asset
@@ -22561,6 +22739,7 @@ msgstr "Raison détaillée"
 #. Entry'
 #. Label of the sb_details (Section Break) field in DocType 'Issue'
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
+#: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json
@@ -22568,6 +22747,7 @@ msgstr "Raison détaillée"
 #: erpnext/manufacturing/doctype/workstation/workstation.json
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/web_form/tasks/tasks.json
+#: erpnext/public/js/accounts/journal_entry_ledger.js:544
 #: erpnext/quality_management/doctype/non_conformance/non_conformance.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/selling/doctype/customer/customer.json
@@ -22637,6 +22817,10 @@ msgstr "Déterminer la catégorie de taxe d'adresse depuis"
 msgid "Determines which tax rules apply to this supplier"
 msgstr "Détermine les règles fiscales applicables à ce fournisseur"
 
+#: erpnext/regional/france/fec_descriptif.py:83
+msgid "Devise de tenue de comptabilité"
+msgstr "Devise de tenue de comptabilité"
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:127
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:281
 msgid "Diagnose"
@@ -22678,6 +22862,7 @@ msgstr "Diesel"
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:10
 #: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.py:173
 #: erpnext/public/js/bank_reconciliation_tool/number_card.js:30
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:194
 #: erpnext/stock/report/incorrect_balance_qty_after_transaction/incorrect_balance_qty_after_transaction.py:130
 #: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.py:35
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:35
@@ -23959,8 +24144,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:1434
-#: erpnext/tests/test_dokos_specificities.py:1437
+#: erpnext/tests/test_dokos_specificities.py:1481
+#: erpnext/tests/test_dokos_specificities.py:1484
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -24034,7 +24219,7 @@ msgstr "Télécharger le matériel requis"
 msgid "Download Template"
 msgstr "Télécharger le modèle"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:513
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:734
 msgid "Download your file"
 msgstr "Télécharger votre fichier"
 
@@ -24637,6 +24822,10 @@ msgstr "EcritureDate"
 msgid "EcritureLet"
 msgstr "EcritureLet"
 
+#: erpnext/regional/france/fec_descriptif.py:291
+msgid "EcritureLet et DateLet : renseignés pour les écritures lettrées ; le lettrage est établi par rapprochement des règlements et des factures d'un même tiers."
+msgstr "EcritureLet et DateLet : renseignés pour les écritures lettrées ; le lettrage est établi par rapprochement des règlements et des factures d'un même tiers."
+
 #. Label of the ecriturelib (Small Text) field in DocType 'FEC Import Line'
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 msgid "EcritureLib"
@@ -24820,6 +25009,14 @@ msgstr "Registre des factures électroniques"
 #: erpnext/setup/setup_wizard/data/industry_type.txt:20
 msgid "Electronics"
 msgstr "Électronique"
+
+#: erpnext/regional/france/fec_descriptif.py:250
+msgid "Elle sera reprise en tête du fichier dès la clôture de l'exercice précédent, conformément au §100 du BOI-CF-IOR-60-40-20."
+msgstr "Elle sera reprise en tête du fichier dès la clôture de l'exercice précédent, conformément au §100 du BOI-CF-IOR-60-40-20."
+
+#: erpnext/regional/france/fec_descriptif.py:197
+msgid "Elles sont déterminées comme suit :"
+msgstr "Elles sont déterminées comme suit :"
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -25899,6 +26096,10 @@ msgstr "Saisissez la quantité à fabriquer. Les articles de matières première
 msgid "Enter {0} amount."
 msgstr "Entrer le montant {0}"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:843
+msgid "Enter, from an amount field"
+msgstr "Entrée, depuis un champ de montant"
+
 #: erpnext/setup/setup_wizard/data/industry_type.txt:22
 msgid "Entertainment & Leisure"
 msgstr "Divertissement et Loisir"
@@ -25919,6 +26120,15 @@ msgstr "Entité"
 msgid "Entity Type"
 msgstr "Type d'entité"
 
+#: erpnext/regional/france/fec_descriptif.py:81
+msgid "Entreprise"
+msgstr "Entreprise"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:121
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:191
+msgid "Entries"
+msgstr "Écritures"
+
 #: banking/src/components/features/BankReconciliation/IncorrectlyClearedEntries.tsx:190
 #, python-brace-format
 msgid "Entries below have a posting date after {0} but the clearance date is before {1}."
@@ -25936,6 +26146,11 @@ msgstr "Type d'entité"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2655
 msgid "Entry set as reconciled"
 msgstr "Ecriture considérée comme rapprochée"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:334
+#: erpnext/public/js/accounts/journal_entry_ledger.js:345
+msgid "Entry type"
+msgstr "Type d'écriture"
 
 #. Option for the 'Root Type' (Select) field in DocType 'Account'
 #. Option for the 'Account Type' (Select) field in DocType 'Account'
@@ -26100,6 +26315,7 @@ msgid "Error: {0} is mandatory field"
 msgstr "Erreur: {0} est un champ obligatoire"
 
 #: erpnext/accounts/doctype/financial_report_template/financial_report_validation.py:77
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:81
 msgid "Errors"
 msgstr "Erreurs"
 
@@ -26422,6 +26638,14 @@ msgstr "Fournitures exemptées"
 #: erpnext/accounts/doctype/accounting_period/accounting_period.json
 msgid "Exempted Role"
 msgstr "Rôle exempté"
+
+#: erpnext/regional/france/fec_descriptif.py:84
+msgid "Exercice"
+msgstr "Exercice"
+
+#: erpnext/regional/france/fec_descriptif.py:222
+msgid "Exercice précédent clôturé par"
+msgstr "Exercice précédent clôturé par"
 
 #: erpnext/setup/setup_wizard/data/marketing_source.txt:5
 msgid "Exhibition"
@@ -26844,6 +27068,14 @@ msgstr "Exporter les lignes en erreur"
 msgid "Export Import Log"
 msgstr "Journal d'import/export"
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:263
+msgid "Export anyway"
+msgstr "Exporter quand même"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:60
+msgid "Export descriptif"
+msgstr "Export descriptif"
+
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:48
 msgid "Export with reference files"
 msgstr "Exporter avec les fichiers de référence"
@@ -26911,6 +27143,15 @@ msgstr "FEC"
 #: erpnext/regional/doctype/fec_accounting_journal_mapping/fec_accounting_journal_mapping.json
 msgid "FEC Accounting Journal Mapping"
 msgstr "Correspondance des journaux comptables du FEC"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:248
+msgid "FEC Analysis"
+msgstr "Analyse du FEC"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:294
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:563
+msgid "FEC Anomalies Detected"
+msgstr "Anomalies détectées dans le FEC"
 
 #. Label of the data_section (Section Break) field in DocType 'FEC Import
 #. Document'
@@ -27354,6 +27595,10 @@ msgstr "Récupération..."
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.json
 msgid "Fichier des Ecritures Comptables"
 msgstr "Fichier des Ecritures Comptables"
+
+#: erpnext/regional/france/setup.py:47
+msgid "Fichier des Écritures Comptables"
+msgstr "Fichier des Écritures Comptables"
 
 #. Label of a Workspace Sidebar Item
 #: erpnext/workspace_sidebar/financial_reports.json
@@ -28002,7 +28247,7 @@ msgstr "Le régime fiscal est obligatoire, veuillez le définir pour la sociét�
 #: erpnext/regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
 #: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.json
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:16
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:33
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:52
 #: erpnext/regional/report/irs_1099/irs_1099.js:17
 #: erpnext/selling/report/sales_partner_target_variance_based_on_item_group/sales_partner_target_variance_based_on_item_group.js:15
 #: erpnext/selling/report/sales_person_target_variance_based_on_item_group/sales_person_target_variance_based_on_item_group.js:15
@@ -28509,6 +28754,14 @@ msgstr "Réserve de conversion de devises étrangères"
 msgid "Foreign Trade Details"
 msgstr "Détails du Commerce Extérieur"
 
+#: erpnext/regional/france/fec_descriptif.py:113
+msgid "Format des dates : AAAAMMJJ. Séparateur décimal : virgule."
+msgstr "Format des dates : AAAAMMJJ. Séparateur décimal : virgule."
+
+#: erpnext/regional/france/fec_descriptif.py:112
+msgid "Format du fichier : texte, séparateur tabulation, une ligne d'en-tête, 18 champs."
+msgstr "Format du fichier : texte, séparateur tabulation, une ligne d'en-tête, 18 champs."
+
 #. Label of the formula_based_criteria (Check) field in DocType 'Item Quality
 #. Inspection Parameter'
 #. Label of the formula_based_criteria (Check) field in DocType 'Quality
@@ -28604,6 +28857,11 @@ msgstr "Prix de l'article gratuit"
 #: erpnext/setup/doctype/incoterm/incoterms.csv:5
 msgid "Free On Board"
 msgstr "Franco à bord"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:912
+#: erpnext/public/js/accounts/journal_entry_ledger.js:957
+msgid "Free entry"
+msgstr "Saisie libre"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:300
 msgid "Free item code is not selected"
@@ -29123,11 +29381,11 @@ msgstr "Les dates de début et de fin sont requises"
 msgid "From date cannot be greater than To date"
 msgstr "La date de début ne peut pas être après la date de fin"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:36
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:55
 msgid "From date must be before To date"
 msgstr "La date de début doit être avant la date de fin"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:40
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:59
 #, python-brace-format
 msgid "From date must be within fiscal year {0}"
 msgstr "La date de début doit être dans l'exercice fiscal {0}"
@@ -30777,7 +31035,7 @@ msgstr "Hectopascal"
 msgid "Height (cm)"
 msgstr "Hauteur (cm)"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:509
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:730
 msgid "Hello"
 msgstr "Bonjour"
 
@@ -31216,6 +31474,11 @@ msgstr "ISSN"
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Iches Of Water"
 msgstr "Pouces d'eau"
+
+#. Label of the icon (Icon) field in DocType 'Journal Entry Template'
+#: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
+msgid "Icon"
+msgstr "Icône"
 
 #: erpnext/manufacturing/report/job_card_summary/job_card_summary.py:128
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:69
@@ -32742,6 +33005,11 @@ msgstr "Les frais inclus sont plus élevés que le retrait lui-même."
 msgid "Included in Gross Profit"
 msgstr "Inclus dans la marge brute"
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:149
+#, python-brace-format
+msgid "Included, {0} line(s), previous exercice closed by {1}."
+msgstr "Inclus, {0} ligne(s), exercice précédent clôturé par {1}."
+
 #. Description of the 'Use Multi-Level BOM' (Check) field in DocType 'Stock
 #. Entry'
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
@@ -33137,6 +33405,10 @@ msgstr "Secteur d'Activité"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 msgid "Inflow"
 msgstr "Flux entrant"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:83
+msgid "Information"
+msgstr "Information"
 
 #. Label of the column_break_general (Column Break) field in DocType 'Item
 #. Default'
@@ -33715,7 +33987,7 @@ msgid "Invalid Net Purchase Amount"
 msgstr "Montant net d'achat invalide"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:79
-#: erpnext/accounts/general_ledger.py:932
+#: erpnext/accounts/general_ledger.py:945
 msgid "Invalid Opening Entry"
 msgstr "Ecriture d'ouverture invalide"
 
@@ -33882,8 +34154,8 @@ msgstr "Valeur invalide {0} pour « Doctype »"
 
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:109
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:119
-#: erpnext/accounts/general_ledger.py:975
-#: erpnext/accounts/general_ledger.py:985
+#: erpnext/accounts/general_ledger.py:988
+#: erpnext/accounts/general_ledger.py:998
 #, python-brace-format
 msgid "Invalid value {0} for {1} against account {2}"
 msgstr "Valeur invalide {0} pour {1} en contrepartie du compte {2}"
@@ -34128,6 +34400,10 @@ msgstr "Facturation"
 #: erpnext/projects/doctype/timesheet/timesheet.py:426
 msgid "Invoice can't be made for zero billing hour"
 msgstr "La facture ne peut pas être faite pour une heure facturée à zéro"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:719
+msgid "Invoice or entry being settled"
+msgstr "Facture ou écriture à lettrer"
 
 #. Label of a Summary Card Row'Invoiced'
 #: erpnext/accounts/doctype/subscription/subscription.py:479
@@ -37228,12 +37504,19 @@ msgstr "JournalLib"
 #. Label of the journals_section (Section Break) field in DocType 'Accounts
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:122
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:186
 msgid "Journals"
 msgstr "Journaux"
 
 #: erpnext/regional/doctype/fec_import/fec_import.js:89
 msgid "Journals creation started"
 msgstr "La création des journaux a démarré"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:441
+#, python-brace-format
+msgid "Journals: {0} — rows {1}."
+msgstr "Journaux : {0} — lignes {1}."
 
 #: erpnext/projects/doctype/project/project.js:120
 msgid "Kanban Board"
@@ -37367,6 +37650,14 @@ msgstr "Kip"
 msgid "Knot"
 msgstr "Nœud"
 
+#: erpnext/regional/france/fec_descriptif.py:241
+msgid "L'exercice précédent n'a pas fait l'objet d'une écriture de clôture (Period Closing Voucher). Les écritures d'à-nouveau ne sont donc pas produites : les reprendre reviendrait à arrêter des soldes qui peuvent encore être modifiés."
+msgstr "L'exercice précédent n'a pas fait l'objet d'une écriture de clôture (Écriture de Clôture d'Exercice). Les écritures d'à-nouveau ne sont donc pas produites : les reprendre reviendrait à figer des soldes qui peuvent encore être modifiés."
+
+#: erpnext/regional/france/fec_descriptif.py:152
+msgid "L'export porte sur une fraction de l'exercice. Les écritures d'à-nouveau ne sont produites que pour un export couvrant l'exercice entier ; elles figurent dans le fichier de l'exercice complet."
+msgstr "L'export porte sur une fraction de l'exercice. Les écritures d'à-nouveau ne sont produites que pour un export couvrant l'exercice entier ; elles figurent dans le fichier de l'exercice complet."
+
 #. Option for the 'Default Stock Valuation Method' (Select) field in DocType
 #. 'Company'
 #. Option for the 'Valuation Method' (Select) field in DocType 'Item'
@@ -37380,9 +37671,18 @@ msgstr "Nœud"
 msgid "LIFO"
 msgstr "LIFO"
 
+#: erpnext/regional/france/fec_descriptif.py:96
+msgid "La comptabilité est tenue en partie double dans un grand livre unique et continu. Chaque écriture est identifiée par un numéro de pièce et rattachée à un journal."
+msgstr "La comptabilité est tenue en partie double dans un grand livre unique et continu. Chaque écriture est identifiée par un numéro de pièce et rattachée à un journal."
+
+#: erpnext/regional/france/fec_descriptif.py:246
+msgid "La position antérieure au premier jour de l'exercice, telle qu'elle ressort du grand livre à la date d'établissement du présent fichier, est la suivante :"
+msgstr "La position antérieure au premier jour de l'exercice, telle qu'elle ressort du grand livre à la date d'établissement du présent fichier, est la suivante :"
+
 #. Label of the label (Data) field in DocType 'POS Field'
 #. Label of the label (Data) field in DocType 'Item Website Specification'
 #: erpnext/accounts/doctype/pos_field/pos_field.json
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:190
 #: erpnext/stock/doctype/item_website_specification/item_website_specification.json
 msgid "Label"
 msgstr "Libellé"
@@ -38008,6 +38308,15 @@ msgstr "Longueur"
 msgid "Length (cm)"
 msgstr "Longueur (cm)"
 
+#: erpnext/regional/france/fec_descriptif.py:170
+#, python-brace-format
+msgid "Les écritures d'à-nouveau sont placées en tête du fichier, conformément au §100 du BOI-CF-IOR-60-40-20. Elles sont identifiées par le code journal « {0} » (§110)."
+msgstr "Les écritures d'à-nouveau sont placées en tête du fichier, conformément au §100 du BOI-CF-IOR-60-40-20. Elles sont identifiées par le code journal « {0} » (§110)."
+
+#: erpnext/regional/france/fec_descriptif.py:283
+msgid "Les écritures dépourvues de référence portent la mention « Sans Reference », le champ ne pouvant rester vide (§180)."
+msgstr "Les écritures dépourvues de référence portent la mention « Sans référence », le champ ne pouvant rester vide (§180)."
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:937
 msgid "Less Than Amount"
 msgstr "Montant inférieur à"
@@ -38124,6 +38433,10 @@ msgstr "Dettes"
 #: erpnext/accounts/report/account_balance/account_balance.js:26
 msgid "Liability"
 msgstr "Passif"
+
+#: erpnext/regional/france/fec_descriptif.py:131
+msgid "Libellé"
+msgstr "Libellé"
 
 #. Label of the license_details (Section Break) field in DocType 'Driver'
 #: erpnext/setup/doctype/driver/driver.json
@@ -38467,6 +38780,10 @@ msgstr "Enregistrer le temps"
 #: erpnext/stock/doctype/item_price/item_price.json
 msgid "Log the selling and buying rate of an Item"
 msgstr "Enregistrer le prix de vente et d'achat d'un article"
+
+#: erpnext/regional/france/fec_descriptif.py:106
+msgid "Logiciel"
+msgstr "Logiciel"
 
 #. Label of the logo (Attach) field in DocType 'Sales Partner'
 #. Label of the logo (Attach Image) field in DocType 'Manufacturer'
@@ -41199,6 +41516,10 @@ msgstr "Fréquence de suivi"
 msgid "Montantdevise"
 msgstr "Montantdevise"
 
+#: erpnext/regional/france/fec_descriptif.py:295
+msgid "Montantdevise et Idevise : renseignés pour les seules écritures passées sur un compte tenu dans une devise autre que la devise de tenue de comptabilité."
+msgstr "Montantdevise et Idevise : renseignés pour les seules écritures passées sur un compte tenu dans une devise autre que la devise de tenue de comptabilité."
+
 #. Label of the month (Data) field in DocType 'Monthly Distribution Percentage'
 #. Default value of the billing_interval (Link) field in DocType 'Recurrence
 #. Period'
@@ -41432,6 +41753,10 @@ msgstr "Plus d'infos"
 #: erpnext/support/doctype/warranty_claim/warranty_claim.json
 msgid "More Information"
 msgstr "Plus d'informations"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:361
+msgid "More types…"
+msgstr "Plus de types…"
 
 #. Description of the 'Is Short/Long Year' (Check) field in DocType 'Fiscal
 #. Year'
@@ -42676,6 +43001,10 @@ msgstr "Aucun ordre de travail n'a été créé"
 msgid "No accounting entries for the following warehouses"
 msgstr "Pas d'écritures comptables pour les entrepôts suivants"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:415
+msgid "No accounting journal"
+msgstr "Aucun journal comptable"
+
 #: banking/src/components/features/BankReconciliation/Rules/RuleForm.tsx:412
 msgid "No accounts configured"
 msgstr "Aucun compte configuré"
@@ -42708,6 +43037,10 @@ msgstr "Aucune catégorie de taxe active n'est configurée. Exécutez l'analyse 
 #: erpnext/stock/doctype/item_variant_settings/item_variant_settings.js:46
 msgid "No additional fields available"
 msgstr "Aucun champ supplémentaire disponible"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:208
+msgid "No anomalies detected. The FEC appears compliant with DGFiP requirements."
+msgstr "Aucune anomalie détectée. Le FEC semble conforme aux exigences de la DGFiP."
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1363
 #, python-brace-format
@@ -42803,6 +43136,10 @@ msgstr "Aucune écriture trouvée"
 msgid "No entries with a payment document in this list."
 msgstr "Aucune écriture avec un document de paiement dans cette liste."
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:522
+msgid "No entry lines yet"
+msgstr "Aucune ligne d'écriture"
+
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:552
 msgid "No failed logs"
 msgstr "Aucun journal d'échec"
@@ -42854,6 +43191,14 @@ msgstr "Aucun article dans le panier"
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:178
 msgid "No job cards yet."
 msgstr "Aucune fiche de travail pour l'instant."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:945
+msgid "No journal entry template yet"
+msgstr "Aucun modèle d'écriture"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1046
+msgid "No line defined."
+msgstr "Aucune ligne définie."
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:204
 msgid "No match for your search"
@@ -43007,6 +43352,11 @@ msgstr "Aucun paiement n'a encore été demandé."
 msgid "No pending Material Requests found to link for the given items."
 msgstr "Aucune demande de matériel en attente n'a été trouvée pour créer un lien vers les articles donnés."
 
+#: erpnext/regional/france/opening_balances.py:257
+#, python-brace-format
+msgid "No position precedes fiscal year {0}, so the file opens without à-nouveaux."
+msgstr "Aucune écriture précède l'exercice {0}, donc le fichier s'ouvre sans à-nouveaux."
+
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:506
 #, python-brace-format
 msgid "No primary email found for customer: {0}"
@@ -43122,6 +43472,10 @@ msgstr "Aucune tâche liée à ce projet pour le moment."
 msgid "No taxes template can be determined"
 msgstr "Aucun modèle de taxe ne peut être déterminé"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:944
+msgid "No template matches your search"
+msgstr "Aucun modèle ne correspond à votre recherche"
+
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:379
 msgid "No time recorded yet for this job card."
 msgstr "Aucun temps enregistré pour cette fiche de travail."
@@ -43167,6 +43521,11 @@ msgstr "Nombre d'employés"
 #: erpnext/manufacturing/doctype/workstation/workstation.js:66
 msgid "No. of parallel job cards which can be allowed on this workstation. Example: 2 would mean this workstation can process production for two Work Orders at a time."
 msgstr "Nombre de cartes de travail parallèles qui peuvent être autorisées sur ce poste de travail. Exemple : 2 signifie que ce poste de travail peut traiter la production de deux bons de travail à la fois."
+
+#: erpnext/regional/france/fec_descriptif.py:216
+#: erpnext/regional/france/fec_descriptif.py:259
+msgid "Nombre de lignes"
+msgstr "Nombre de lignes"
 
 #. Name of the Number Card'Non Completed Tasks'
 #. Label of a number card in the Projects Workspace
@@ -43217,12 +43576,17 @@ msgstr "Une nomenclature non-fantôme ne peut pas être créée pour l'article h
 #. Goal'
 #. Default value of the frequency (Select) field in DocType 'Quality Goal'
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.json
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:173
 msgid "None"
 msgstr "Aucun"
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:565
 msgid "None of the items have any change in quantity or value."
 msgstr "Aucun des Articles n'a de changement en quantité ou en valeur."
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:156
+msgid "None — no position precedes this fiscal year."
+msgstr "Aucune — aucune écriture ne précède cet exercice."
 
 #. Label of the section_normal_balances (Tab Break) field in DocType 'Process
 #. Period Closing Voucher'
@@ -43723,6 +44087,10 @@ msgstr "Valeurs Numériques"
 msgid "Numero has not set in the XML file"
 msgstr "Numero non défini dans le fichier XML"
 
+#: erpnext/regional/france/fec_descriptif.py:82
+msgid "Numéro SIREN"
+msgstr "Numéro SIREN"
+
 #. Option for the 'Blood Group' (Select) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
 msgid "O+"
@@ -43850,6 +44218,11 @@ msgstr "Articles les plus vieux"
 msgid "Oldest Of Invoice Or Advance"
 msgstr "Plus vieille facture ou avance"
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:152
+#, python-brace-format
+msgid "Omitted — the previous exercice is not closed. {0} line(s) are waiting."
+msgstr "Omis — l'exercice précédent n'est pas clôturé. {0} ligne(s) en attente."
+
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1037
 msgid "On Hand"
 msgstr "En main"
@@ -43940,7 +44313,7 @@ msgstr "À cette date"
 msgid "On Track"
 msgstr "A l'heure"
 
-#: erpnext/accounts/general_ledger.py:887
+#: erpnext/accounts/general_ledger.py:900
 msgid "On cancellation of "
 msgstr "A l'annulation de"
 
@@ -44047,12 +44420,6 @@ msgstr "Inclure uniquement les paiement alloués"
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:57
 msgid "Only Value available for Payment Entry"
 msgstr "Aucun remboursement disponible pour l'Écriture de journal"
-
-#. Description of the 'Accounting Journal for opening entry' (Link) field in
-#. DocType 'Period Closing Voucher'
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
-msgid "Only applicable for implemented countries"
-msgstr "Applicable uniquement pour les pays implémentés"
 
 #. Description of the 'Posting Date inheritance for exchange gain / loss'
 #. (Select) field in DocType 'Accounts Settings'
@@ -44367,6 +44734,10 @@ msgstr "Ouvrir un nouveau ticket"
 msgid "Open full Payment Request form"
 msgstr "Ouvrir le formulaire complet de demande de paiement"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:610
+msgid "Open the full row form"
+msgstr "Ouvrir le formulaire complet de la ligne"
+
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:63
 msgid "Open the settings dialog"
 msgstr "Ouvrir le dialogue des paramètres"
@@ -44462,19 +44833,29 @@ msgstr "Soldes d'ouverture"
 msgid "Opening Date"
 msgstr "Date d'Ouverture"
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:160
+msgid "Opening Entries"
+msgstr "Écritures d'ouverture"
+
+#: erpnext/regional/france/setup.py:48
+msgid "Opening Entries Journal"
+msgstr "Journal des écritures d'ouverture"
+
 #. Option for the 'Entry Type' (Select) field in DocType 'Journal Entry'
 #. Option for the 'Journal Entry Type' (Select) field in DocType 'Journal Entry
 #. Template'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
+#: erpnext/regional/france/fec_descriptif.py:212
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:389
 msgid "Opening Entry"
 msgstr "Écriture d'à-nouveaux"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:250
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:282
 msgid "Opening Entry Journal"
 msgstr "Ecriture de journal d'à-nouveaux"
 
-#: erpnext/accounts/general_ledger.py:931
+#: erpnext/accounts/general_ledger.py:944
 msgid "Opening Entry can not be created after Period Closing Voucher is created."
 msgstr "Une écriture d'à-nouveaux ne peut pas être créée après la création d'un bon de clôture de la période."
 
@@ -44968,6 +45349,12 @@ msgstr "Optimiser l'itinéraire"
 msgid "Optional"
 msgstr "Optionnel"
 
+#. Description of the 'Closing Account Head (Loss)' (Link) field in DocType
+#. 'Period Closing Voucher'
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
+msgid "Optional — account for net loss (e.g. 129 — Perte de l'exercice). If not set, Closing Account Head is used with a warning."
+msgstr "Facultatif — compte pour perte nette (ex. 129 — Perte de l'exercice). Si non renseigné, le compte de clôture est utilisé avec un avertissement."
+
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1021
 msgid "Optional. Select a specific manufacture entry to reverse."
 msgstr "Facultatif. Sélectionnez une écriture de fabrication spécifique à contrepasser."
@@ -45361,6 +45748,11 @@ msgstr "Rupture de stock"
 msgid "Out of Warranty"
 msgstr "Hors Garantie"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:491
+#, python-brace-format
+msgid "Out of balance by {0}"
+msgstr "Déséquilibré de {0}"
+
 #: erpnext/templates/includes/macros.html:173
 msgid "Out of stock"
 msgstr "Rupture de stock"
@@ -45516,6 +45908,11 @@ msgstr "Solde pour {0} ne peut pas être inférieur à zéro ({1})"
 msgctxt "Payment Ledger"
 msgid "Outstanding:"
 msgstr "Solde"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:718
+#, python-brace-format
+msgid "Outstanding: {0}"
+msgstr "Restant dû : {0}"
 
 #. Option for the 'Payment Request Type' (Select) field in DocType 'Payment
 #. Request'
@@ -46660,6 +47057,10 @@ msgstr "Réservation de stock partielle"
 msgid "Partial Success"
 msgstr "Succès partiel"
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:145
+msgid "Partial period — the file carries no opening entries."
+msgstr "Période partielle — le fichier ne contient pas d'écritures d'ouverture."
+
 #. Description of the 'Allow partial reservation' (Check) field in DocType
 #. 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
@@ -46923,6 +47324,8 @@ msgstr "Parties par million"
 #: erpnext/crm/doctype/opportunity/opportunity.json
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.js:55
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.py:37
+#: erpnext/public/js/accounts/journal_entry_ledger.js:679
+#: erpnext/public/js/accounts/journal_entry_ledger.js:703
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:646
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:50
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:135
@@ -47203,8 +47606,13 @@ msgstr "Le tiers est requis pour créer une écriture de paiement."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2012
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2371
+#: erpnext/public/js/accounts/journal_entry_ledger.js:693
 msgid "Party type"
 msgstr "Type de tiers"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:682
+msgid "Party type and party"
+msgstr "Type de tiers et tiers"
 
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py:66
 msgid "Party type is required to create a payment entry."
@@ -48571,7 +48979,7 @@ msgstr "Période"
 msgid "Period Based On"
 msgstr "Période basée sur"
 
-#: erpnext/accounts/general_ledger.py:943
+#: erpnext/accounts/general_ledger.py:956
 msgid "Period Closed"
 msgstr "Période fermée"
 
@@ -48592,12 +49000,12 @@ msgstr "Écriture de Clôture de la Période"
 msgid "Period Closing Voucher"
 msgstr "Bon de Clôture de la Période"
 
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:512
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:541
 #, python-brace-format
 msgid "Period Closing Voucher {0} GL Entry Cancellation Failed"
 msgstr "L'annulation de l'écriture GL du bon de clôture de période {0} a échoué"
 
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:491
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:520
 #, python-brace-format
 msgid "Period Closing Voucher {0} GL Entry Processing Failed"
 msgstr "Le traitement de l'écriture GL du bon de clôture de période {0} a échoué"
@@ -48906,6 +49314,14 @@ msgstr "Sélectionner les n° de série / lot sur la base de"
 msgid "Pick Serial / Batch No"
 msgstr "Sélectionner un n° de série / lot"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:419
+msgid "Pick a journal"
+msgstr "Choisir un journal"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:889
+msgid "Pick a template to pre-fill the accounts, or go straight to free entry."
+msgstr "Choisissez un modèle pour pré-remplir les comptes, ou passez directement à la saisie libre."
+
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:7
 msgid "Pick the documents that match the selected transaction"
 msgstr "Sélectionnez les documents correspondant à la transaction sélectionnée"
@@ -48995,6 +49411,11 @@ msgstr "PieceDate"
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 msgid "PieceRef"
 msgstr "PieceRef"
+
+#: erpnext/regional/france/fec_descriptif.py:317
+#, python-brace-format
+msgid "PieceRef : {0}."
+msgstr "PieceRef : {0}."
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -49886,7 +50307,7 @@ msgstr "Veuillez enregistrer un IBAN dans le compte bancaire de la société"
 msgid "Please register an IBAN in the customer's bank account"
 msgstr "Veuillez enregistrer un IBAN dans le compte bancaire du client"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:373
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:583
 msgid "Please register the SIREN number in the company information file"
 msgstr "Veuillez enregistrer le numéro SIREN dans la fiche d'information de la société"
 
@@ -49962,7 +50383,7 @@ msgstr "Veuillez d'abord sélectionner une Catégorie"
 msgid "Please select Charge Type first"
 msgstr "Veuillez d'abord sélectionner le Type de Facturation"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:560
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:597
 msgid "Please select Company"
 msgstr "Veuillez sélectionner une société"
 
@@ -49971,7 +50392,7 @@ msgstr "Veuillez sélectionner une société"
 msgid "Please select Company and Posting Date to getting entries"
 msgstr "Veuillez sélectionner la société et la Date de comptabilisation pour obtenir les écritures"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:820
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:857
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:28
 msgid "Please select Company first"
 msgstr "Veuillez d'abord sélectionner une société"
@@ -50021,7 +50442,7 @@ msgstr "Veuillez sélectionner le compte de différence d'écriture comptable p�
 msgid "Please select Posting Date before selecting Party"
 msgstr "Veuillez sélectionner la Date de comptabilisation avant de sélectionner le Tiers"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:821
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:858
 msgid "Please select Posting Date first"
 msgstr "Veuillez d'abord sélectionner la Date de comptabilisation"
 
@@ -50620,7 +51041,7 @@ msgstr "Veuillez définir le compte d'inventaire par défaut pour l'article {0},
 msgid "Please set default {0} in Company {1}"
 msgstr "Veuillez définir {0} par défaut dans la Société {1}"
 
-#: erpnext/regional/france/setup.py:272
+#: erpnext/regional/france/setup.py:330
 msgid "Please set different account for VAT Suspense Account and VAT Control Account"
 msgstr "Veuillez définir des comptes différents pour le compte de TVA en attente et le compte de TVA collectée/déductible"
 
@@ -50719,11 +51140,6 @@ msgstr "Veuillez mettre {1} dans {0}, soit le compte qui a été utilisé dans l
 #, python-brace-format
 msgid "Please setup a <a href='{0}'>header mapping for this bank</a> before uploading a csv/xlsx file."
 msgstr "Veuillez configurer un <a href='{0}'>mapping d'en-tête pour cette banque</a> avant de téléverser un fichier csv/xlsx."
-
-#: erpnext/regional/france/utils.py:83
-#, python-brace-format
-msgid "Please setup an accounting journal for Carry Forward/Opening entries for company {0}"
-msgstr "Veuillez configurer un journal comptable pour les écritures de report/d'ouverture pour la société {0}"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.py:84
 #, python-brace-format
@@ -50863,6 +51279,10 @@ msgstr "Utilisateurs du portail"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 msgid "Portrait"
 msgstr "Portrait"
+
+#: erpnext/regional/france/fec_descriptif.py:214
+msgid "Position d'ouverture reprise :"
+msgstr "Position d'ouverture reprise :"
 
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:409
 msgid "Possible Supplier"
@@ -51216,6 +51636,18 @@ msgstr "Propulsé par Dokos"
 #: erpnext/setup/doctype/company/company_dashboard.py:22
 msgid "Pre Sales"
 msgstr "Prévente"
+
+#. Description of the 'Default Credit' (Currency) field in DocType 'Journal
+#. Entry Template Account'
+#: erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json
+msgid "Pre-filled as the credit amount when the template is applied."
+msgstr "Pré-rempli comme montant au crédit à l'application du modèle."
+
+#. Description of the 'Default Debit' (Currency) field in DocType 'Journal
+#. Entry Template Account'
+#: erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json
+msgid "Pre-filled as the debit amount when the template is applied."
+msgstr "Pré-rempli comme montant au débit à l'application du modèle."
 
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:327
 msgid "Preference"
@@ -52982,6 +53414,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.js:46
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:25
 #: erpnext/projects/web_form/tasks/tasks.json
+#: erpnext/public/js/accounts/journal_entry_ledger.js:752
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:653
 #: erpnext/public/js/financial_statements.js:498
 #: erpnext/public/js/projects/timer.js:14
@@ -54284,6 +54717,10 @@ msgstr "Règle d'inventaire"
 msgid "Putaway Rule already exists for Item {0} in Warehouse {1}."
 msgstr "Une règle d'inventaire existe déjà pour l'article {0} dans l'entrepôt {1}."
 
+#: erpnext/regional/france/fec_descriptif.py:85
+msgid "Période exportée"
+msgstr "Période exportée"
+
 #: banking/src/components/features/BankReconciliation/BankRecDateFilter.tsx:41
 msgid "Q1"
 msgstr "T1"
@@ -55345,7 +55782,7 @@ msgstr "En file d'attente"
 msgid "Quick Entry"
 msgstr "Saisie rapide"
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:704
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:741
 msgid "Quick Journal Entry"
 msgstr "Écriture Rapide dans le Journal"
 
@@ -56986,6 +57423,8 @@ msgstr "Réf."
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/manufacturing/doctype/work_order/work_order_dashboard.py:13
+#: erpnext/public/js/accounts/journal_entry_ledger.js:713
+#: erpnext/public/js/accounts/journal_entry_ledger.js:737
 #: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:30
 #: erpnext/setup/setup_wizard/data/marketing_source.txt:2
 #: erpnext/stock/doctype/delivery_note/delivery_note_dashboard.py:23
@@ -57306,6 +57745,10 @@ msgstr "Numéro de référence"
 msgid "Reference number of the invoice from the previous system"
 msgstr "Numéro de référence de la facture du système précédent"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:729
+msgid "Reference type"
+msgstr "Type de référence"
+
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:143
 #, python-brace-format
 msgid "Reference: {0}, Item Code: {1} and Customer: {2}"
@@ -57564,7 +58007,7 @@ msgid "Remaining Balance"
 msgstr "Solde restant"
 
 #. Label of the remark (Small Text) field in DocType 'Journal Entry'
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:734
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:771
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/selling/page/point_of_sale/pos_payment.js:509
 msgid "Remark"
@@ -57665,9 +58108,17 @@ msgstr "Supprimer le numéro de ligne parent dans le tableau des articles"
 msgid "Remove Procedure"
 msgstr "Supprimer la procédure"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1020
+msgid "Remove from favourites"
+msgstr "Retirer des favoris"
+
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.js:21
 msgid "Remove item if charges is not applicable to that item"
 msgstr "Retirer l'article si les charges ne lui sont pas applicables"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:621
+msgid "Remove this line"
+msgstr "Supprimer cette ligne"
 
 #: erpnext/quality_management/doctype/quality_procedure/quality_procedure.js:567
 msgid "Remove this process?"
@@ -57942,7 +58393,7 @@ msgstr "Vue rapport"
 msgid "Report an issue"
 msgstr "Signaler un problème"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:84
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:323
 msgid "Report generation in progress.<br> You will receive an email with a link to download the zip file in a few minutes."
 msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lien pour télécharger le fichier zip dans quelques minutes."
 
@@ -58868,6 +59319,14 @@ msgstr "Restreindre les éléments basés sur"
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json
 msgid "Restrict to Countries"
 msgstr "Restreindre aux pays"
+
+#: erpnext/regional/france/setup.py:50
+msgid "Result Account (Loss)"
+msgstr "Compte de résultat (Perte)"
+
+#: erpnext/regional/france/setup.py:49
+msgid "Result Account (Profit)"
+msgstr "Compte de résultat (Bénéfice)"
 
 #. Label of the result_key (Table) field in DocType 'Currency Exchange
 #. Settings'
@@ -61189,6 +61648,10 @@ msgstr "Rangée({0}) : L'encours ne peut être supérieur à l'encours réel {1}
 msgid "Row({0}): {1} is already discounted in {2}"
 msgstr "Ligne({0}): {1} est déjà affacturé·e dans {2}"
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:120
+msgid "Rows"
+msgstr "Lignes"
+
 #: erpnext/manufacturing/page/bom_comparison_tool/bom_comparison_tool.js:207
 #, python-brace-format
 msgid "Rows Added in {0}"
@@ -61198,6 +61661,10 @@ msgstr "Lignes ajoutées dans {0}"
 #, python-brace-format
 msgid "Rows Removed in {0}"
 msgstr "Lignes supprimées dans {0}"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:440
+msgid "Rows point at different accounting journals"
+msgstr "Les lignes pointent vers des journaux comptables différents"
 
 #. Description of the 'Merge similar Account Heads' (Check) field in DocType
 #. 'Accounts Settings'
@@ -62653,7 +63120,7 @@ msgstr "Samedi"
 #: banking/src/components/features/BankReconciliation/Rules/EditRule.tsx:42
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:46
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:119
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:746
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:783
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:75
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:334
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:370
@@ -62675,6 +63142,7 @@ msgid "Save Payment Entry"
 msgstr "Enregistrer l'écriture de paiement"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2290
+#: erpnext/public/js/accounts/journal_entry_ledger.js:864
 msgid "Save draft"
 msgstr "Enregistrer le brouillon"
 
@@ -63019,6 +63487,10 @@ msgstr "Rechercher les Sous-Ensembles"
 #: erpnext/support/doctype/support_search_source/support_search_source.json
 msgid "Search Term Param Name"
 msgstr "Nom du paramètre de recherche"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:899
+msgid "Search a template…"
+msgstr "Rechercher un modèle…"
 
 #: banking/src/components/common/AccountsDropdown.tsx:155
 msgid "Search account..."
@@ -64569,7 +65041,7 @@ msgstr "Le numéro de série est indisponible pour l'article {0} dans l'entrepô
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/budget/budget.json
 #: erpnext/accounts/doctype/dunning/dunning.json
-#: erpnext/accounts/doctype/journal_entry/journal_entry.js:738
+#: erpnext/accounts/doctype/journal_entry/journal_entry.js:775
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
@@ -64595,6 +65067,7 @@ msgstr "Le numéro de série est indisponible pour l'article {0} dans l'entrepô
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/projects/doctype/project_update/project_update.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
+#: erpnext/public/js/accounts/journal_entry_ledger.js:240
 #: erpnext/public/js/utils/naming_series_dialog.js:34
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/installation_note/installation_note.json
@@ -66164,6 +66637,12 @@ msgstr "Affichage de {0} sur {1}"
 msgid "Shown on invoices, quotations and orders"
 msgstr "Affiché sur les factures, devis et commandes"
 
+#. Description of the 'Description' (Small Text) field in DocType 'Journal
+#. Entry Template'
+#: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
+msgid "Shown under the title in the template gallery."
+msgstr "Affiché sous le titre dans la galerie de modèles."
+
 #. Label of the signatory_position (Column Break) field in DocType 'Cheque
 #. Print Template'
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.json
@@ -67005,6 +67484,10 @@ msgstr "La date de début doit être antérieure à la date de fin pour l'Articl
 #, python-brace-format
 msgid "Start date should be less than end date for task {0}"
 msgstr "La date de début doit être inférieure à la date de fin de la tâche {0}"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:888
+msgid "Start from a template?"
+msgstr "Partir d'un modèle ?"
 
 #: erpnext/utilities/doctype/rename_tool/rename_tool.js:72
 msgid "Started"
@@ -68930,6 +69413,10 @@ msgstr "Valider la facture automatiquement"
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Submit Journal entries"
 msgstr "Valider les écritures de journal"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:874
+msgid "Submit entry"
+msgstr "Valider l'écriture"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2294
 msgid "Submit payment"
@@ -71531,6 +72018,15 @@ msgstr "Modèle pour le plan comptable de cette société"
 msgid "Template tax category: {0}"
 msgstr "Catégorie de taxe du modèle : {0}"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1142
+#, python-brace-format
+msgid "Template “{0}” applied"
+msgstr "Modèle « {0} » appliqué"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:946
+msgid "Templates pre-fill the accounts, the journal and the default amounts."
+msgstr "Les modèles pré-remplissent les comptes, le journal et les montants par défaut."
+
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:29
 msgid "Temporarily on Hold"
 msgstr "Temporairement en attente"
@@ -71895,11 +72391,16 @@ msgstr "Le type de document {0} doit avoir un champ Statut pour configurer l'acc
 msgid "The Excluded Fee is bigger than the Deposit it is deducted from."
 msgstr "Les frais exclus sont plus élevés que le dépôt dont ils sont déduits."
 
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:190
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:559
+#, python-brace-format
+msgid "The FEC does not satisfy {0} DGFiP compliance check(s):"
+msgstr "Le FEC ne satisfait pas {0} contrôle(s) de conformité DGFiP :"
+
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:207
 msgid "The GL Entries and closing balances will be processed in the background, it can take a few minutes."
 msgstr "Les écritures de grand livre et les soldes seront traités en tâche de fond, cela peut prendre plusieurs minutes."
 
-#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:464
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:493
 msgid "The GL Entries will be cancelled in the background, it can take a few minutes."
 msgstr "Les écritures de grand livre seront annulées en tâche de fond, cela peut prendre plusieurs minutes."
 
@@ -71963,8 +72464,8 @@ msgstr "Le numéro de TVA enregistré dans ce document ne correspond pas au num�
 #. Description of the 'Closing Account Head' (Link) field in DocType 'Period
 #. Closing Voucher'
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
-msgid "The account head under Liability or Equity, in which Profit/Loss will be booked"
-msgstr "Le titre du compte de Passif ou de Capitaux propres, dans lequel les Bénéfices/Pertes seront comptabilisés"
+msgid "The account head under Liability or Equity, in which Profit will be booked (e.g. 120 — Bénéfice de l'exercice)"
+msgstr "Le compte de passif ou de capitaux propres dans lequel le bénéfice sera enregistré (ex. 120 — Bénéfice de l'exercice)"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2386
 msgid "The accounts are filled in for you — adjust if needed."
@@ -72059,6 +72560,10 @@ msgstr "Le document a été créé et rapproché. Téléchargement des pièces j
 msgid "The duration you enter below will be added to this total."
 msgstr "La durée que vous saisissez ci-dessous sera ajoutée à ce total."
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:426
+msgid "The export covers a fraction of the exercice, so it carries no à-nouveaux. The file balances on its own but does not restate the opening position."
+msgstr "L'export couvre une fraction de l'exercice, donc il ne contient pas d'à-nouveaux. Le fichier s'équilibre seul mais ne reprend pas la position d'ouverture."
+
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:150
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:158
 msgid "The field Asset Account cannot be blank"
@@ -72084,6 +72589,15 @@ msgstr "Le champ {0} à la ligne {1} n'est pas renseigné"
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:161
 msgid "The fields From Shareholder and To Shareholder cannot be blank"
 msgstr "Les champs 'De l'actionnaire' et 'A l'actionnaire' ne peuvent pas être vides"
+
+#: erpnext/regional/france/fec_validation.py:153
+#, python-brace-format
+msgid "The file does not balance: total debit {0} against total credit {1}, a difference of {2}. The DGFiP debit/credit equality check will reject it."
+msgstr "Le fichier ne s'équilibre pas : total débit {0} contre total crédit {1}, soit un écart de {2}. Le contrôle d'égalité débit/crédit de la DGFiP le rejettera."
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:295
+msgid "The file does not satisfy every DGFiP check. Review the anomalies below before exporting."
+msgstr "Le fichier ne satisfait pas tous les contrôles DGFiP. Veuillez corriger les anomalies ci-dessous avant l'export."
 
 #: banking/src/pages/BankStatementImporter.tsx:171
 msgid "The file should contain the following columns with a distinct header row. You can upload most bank statements as is without changing the columns."
@@ -72248,6 +72762,11 @@ msgstr "Le nombre d'actions dans les transactions est incohérent avec le nombre
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:987
 msgid "The opening balance might not match your bank statement. Would you like to reconcile them?"
 msgstr "Le solde d'ouverture pourrait ne pas correspondre à votre relevé bancaire. Souhaitez-vous les rapprocher ?"
+
+#: erpnext/regional/france/opening_balances.py:205
+#, python-brace-format
+msgid "The opening entries (à-nouveaux) of fiscal year {0} are unbalanced by {1}. The exported file will not satisfy the DGFiP debit/credit equality check."
+msgstr "Les écritures d'ouverture (à-nouveaux) de l'exercice {0} sont déséquilibrées de {1}. Le fichier exporté ne satisfera pas le contrôle d'égalité débit/crédit de la DGFiP."
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:35
 msgid "The operation has been enqueued and runs in the background."
@@ -72712,6 +73231,10 @@ msgstr "Des erreurs se sont produites lors de l'envoi de l'e-mail. Veuillez rée
 msgid "There were issues unlinking payment entry {0}."
 msgstr "Il y a eu des problèmes pour délier l'entrée de paiement {0}."
 
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:123
+msgid "Third Parties"
+msgstr "Tiers"
+
 #. Description of the 'Zero Balance' (Check) field in DocType 'Exchange Rate
 #. Revaluation Account'
 #: erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json
@@ -72839,6 +73362,10 @@ msgstr "La description sera affichée si ce mode de paiement n'est pas lié avec
 #, python-brace-format
 msgid "This document is over limit by a/an {0} of {1} for item {4}. Are you making another {3} against the same {2}?"
 msgstr "Ce document excède la limite de/d'un {0} de {1} pour l'article {4}. Faites-vous un·e autre {3} pour le même {2} ?"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:416
+msgid "This entry will be rejected on submission."
+msgstr "L'écriture sera refusée à la validation."
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:497
 msgid "This field is used to set the 'Customer'."
@@ -74041,7 +74568,7 @@ msgstr "Pour créer une Demande de Paiement, un document de référence est requ
 msgid "To create a Sales Order from an expired quotation anyway, enable {0} in {1}."
 msgstr "Pour créer une Commande de Vente à partir d'un devis expiré, activez {0} dans {1}."
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:43
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:62
 #, python-brace-format
 msgid "To date must be within fiscal year {0}"
 msgstr "La date doit être incluse dans l'exercice fiscal {0}"
@@ -74630,6 +75157,7 @@ msgstr "Montant total des coûts (via feuilles de temps)"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:314
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:700
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:129
 msgid "Total Credit"
 msgstr "Total Crédit"
 
@@ -74657,6 +75185,7 @@ msgstr "Total des crédits"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:304
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:690
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:128
 msgid "Total Debit"
 msgstr "Total Débit"
 
@@ -75303,6 +75832,11 @@ msgstr "Total classe {0} - {1}"
 msgid "Total contribution percentage should be equal to 100"
 msgstr "Le pourcentage total de contribution doit être égal à 100"
 
+#: erpnext/regional/france/fec_descriptif.py:218
+#: erpnext/regional/france/fec_descriptif.py:261
+msgid "Total crédit"
+msgstr "Total crédit"
+
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:713
 msgid "Total debit should be equal to total credit"
 msgstr "Le débit total doit être égal au crédit total"
@@ -75316,6 +75850,11 @@ msgstr "Le montant distribué total {0} doit être égal au montant du budget {1
 #, python-brace-format
 msgid "Total distribution percent must equal 100 (currently {0})"
 msgstr "Le pourcentage de distribution total doit être égal à 100 (actuellement {0})"
+
+#: erpnext/regional/france/fec_descriptif.py:217
+#: erpnext/regional/france/fec_descriptif.py:260
+msgid "Total débit"
+msgstr "Total débit"
 
 #: erpnext/projects/doctype/project/project_dashboard.html:2
 #, python-brace-format
@@ -76111,6 +76650,7 @@ msgstr "A double-sens"
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:9
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:19
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:38
+#: erpnext/regional/france/fec_descriptif.py:131
 #: erpnext/stock/doctype/item/item_prices.html:82
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: erpnext/stock/report/bom_search/bom_search.py:42
@@ -76592,6 +77132,7 @@ msgstr "Dans le tableau des temps de travail, vous pouvez ajouter des heures de 
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:355
 #: banking/src/components/features/BankReconciliation/TransferModalContent.tsx:211
 #: banking/src/components/features/BankReconciliation/utils.ts:263
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1145
 msgid "Undo"
 msgstr "Annuler"
 
@@ -76666,6 +77207,11 @@ msgstr "Inconnu"
 #: erpnext/public/js/call_popup/call_popup.js:110
 msgid "Unknown Caller"
 msgstr "Appelant inconnu"
+
+#: erpnext/regional/france/opening_balances.py:143
+#, python-brace-format
+msgid "Unknown fiscal year {0}."
+msgstr "Exercice {0} inconnu."
 
 #. Label of the unlink_advance_payment_on_cancelation_of_order (Check) field in
 #. DocType 'Accounts Settings'
@@ -77577,9 +78123,12 @@ msgstr "ID de l'Utilisateur non défini pour l'Employé {0}"
 #. Label of the user_remark (Small Text) field in DocType 'Journal Entry'
 #. Label of the user_remark (Small Text) field in DocType 'Journal Entry
 #. Account'
+#. Label of the user_remark (Small Text) field in DocType 'Journal Entry
+#. Template Account'
 #: erpnext/accounts/doctype/bank_transaction_rule_accounts/bank_transaction_rule_accounts.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
+#: erpnext/accounts/doctype/journal_entry_template_account/journal_entry_template_account.json
 msgid "User Remark"
 msgstr "Remarques"
 
@@ -77931,6 +78480,10 @@ msgstr "La date de validité ne peut pas être avant la date de transaction"
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 msgid "ValidDate"
 msgstr "ValidDate"
+
+#: erpnext/regional/france/fec_descriptif.py:287
+msgid "ValidDate : date de validation de l'écriture, c'est-à-dire la date de son enregistrement définitif dans le système, distincte de la date de comptabilisation."
+msgstr "ValidDate : date de validation de l'écriture, c'est-à-dire la date de son enregistrement définitif dans le système, distincte de la date de comptabilisation."
 
 #. Label of the validate_applied_rule (Check) field in DocType 'Pricing Rule'
 #. Label of the validate_applied_rule (Check) field in DocType 'Promotional
@@ -78482,6 +79035,7 @@ msgstr "Vérification de l'email"
 
 #. Label of the version (Data) field in DocType 'Code List'
 #: erpnext/edi/doctype/code_list/code_list.json
+#: erpnext/regional/france/fec_descriptif.py:107
 msgid "Version"
 msgstr "Version"
 
@@ -79536,6 +80090,7 @@ msgid "Warning: Sales Order {0} already exists against Customer's Purchase Order
 msgstr "Attention : une commande client {0} existe déjà pour la commande fournisseur du client {1}"
 
 #: erpnext/accounts/doctype/financial_report_template/financial_report_validation.py:74
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:82
 msgid "Warnings"
 msgstr "Avertissements"
 
@@ -80735,7 +81290,7 @@ msgstr ""
 msgid "You are not allowed to update as per the conditions set in {} Workflow."
 msgstr "Vous n'êtes pas autorisé à mettre à jour d'après les conditions définies dans le flux de travail {}"
 
-#: erpnext/accounts/general_ledger.py:922
+#: erpnext/accounts/general_ledger.py:935
 #, python-brace-format
 msgid "You are not authorized to add or update entries before {0}"
 msgstr "Vous n'êtes pas autorisé à ajouter ou faire une mise à jour des écritures avant le {0}"
@@ -80861,7 +81416,7 @@ msgstr "Vous ne pouvez pas créer de {0} pendant la période comptable {1} car e
 msgid "You cannot create or cancel any accounting entries with in the closed Accounting Period {0}"
 msgstr "Vous ne pouvez pas créer ou annuler d'écritures comptables dans la période comptable clôturée {0}."
 
-#: erpnext/accounts/general_ledger.py:942
+#: erpnext/accounts/general_ledger.py:955
 msgid "You cannot create/amend any accounting entries till this date."
 msgstr "Vous ne pouvez pas créer/modifier d'écritures de comptables jusqu'à cette date."
 
@@ -81033,16 +81588,16 @@ msgstr "YouTube"
 msgid "YouTube Interactions"
 msgstr "Interactions Youtube"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:68
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:306
 msgid "Your FEC is being prepared"
 msgstr "Votre FEC est en cours de préparation"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:515
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:736
 #, python-brace-format
 msgid "Your FEC is ready - {0}"
 msgstr "Votre FEC est prêt - {0}"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:511
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:732
 msgid "Your FEC is ready to be downloaded."
 msgstr "Votre FEC est prêt à être téléchargé"
 
@@ -81275,6 +81830,10 @@ msgstr "development"
 msgid "doc_type"
 msgstr "doc_type"
 
+#: erpnext/regional/france/fec_descriptif.py:136
+msgid "désactivé"
+msgstr "désactivé"
+
 #. Description of the 'Coupon Name' (Data) field in DocType 'Coupon Code'
 #: erpnext/accounts/doctype/coupon_code/coupon_code.json
 msgid "e.g. \"Summer Holiday 2019 Offer 20\""
@@ -81407,9 +81966,13 @@ msgstr "nom"
 msgid "net rate"
 msgstr "prix unitaire net"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:251
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:283
 msgid "no remarks"
 msgstr "aucune remarque"
+
+#: erpnext/regional/france/fec_descriptif.py:82
+msgid "non renseigné"
+msgstr "non renseigné"
 
 #: erpnext/templates/print_formats/includes/quotation_items_with_alternatives.html:77
 msgid "not included in total"
@@ -81422,6 +81985,14 @@ msgstr "non inclus dans le total"
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 msgid "now"
 msgstr "maintenant"
+
+#: erpnext/regional/france/fec_descriptif.py:275
+msgid "numéro de la facture fournisseur pour les achats, numéro de chèque ou de référence pour les opérations diverses, numéro du document sinon"
+msgstr "numéro de la facture fournisseur pour les achats, numéro de chèque ou de référence pour les opérations diverses, numéro du document sinon"
+
+#: erpnext/regional/france/fec_descriptif.py:279
+msgid "numéro du document à l'origine de l'écriture"
+msgstr "numéro du document à l'origine de l'écriture"
 
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:117
 msgctxt "Point of sale"
@@ -81953,6 +82524,11 @@ msgstr "{0} est actuellement associée avec une fiche d'évaluation fournisseur 
 msgid "{0} customers and {1} suppliers have no address and cannot be classified by country."
 msgstr "{0} clients et {1} fournisseurs n'ont pas d'adresse et ne peuvent pas être classés par pays."
 
+#: erpnext/regional/france/fec_validation.py:528
+#, python-brace-format
+msgid "{0} date field(s) are missing or not in YYYYMMDD format: {1}"
+msgstr "{0} champ(s) de date manquant(s) ou non au format AAAAMMJJ : {1}"
+
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:317
 #, python-brace-format
 msgid "{0} documents reconciled"
@@ -82048,8 +82624,8 @@ msgstr "{0} est en brouillon. Soumettez-le avant de créer l'actif."
 #: erpnext/accounts/report/general_ledger/general_ledger.py:59
 #: erpnext/accounts/report/pos_register/pos_register.py:107
 #: erpnext/controllers/trends.py:60
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:30
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:33
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:49
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:52
 #, python-brace-format
 msgid "{0} is mandatory"
 msgstr "{0} est obligatoire"
@@ -82060,7 +82636,7 @@ msgid "{0} is mandatory for Item {1}"
 msgstr "{0} est obligatoire pour l'Article {1}"
 
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.py:100
-#: erpnext/accounts/general_ledger.py:966
+#: erpnext/accounts/general_ledger.py:979
 #, python-brace-format
 msgid "{0} is mandatory for account {1}"
 msgstr "{0} est obligatoire pour le compte {1}"
@@ -82188,6 +82764,21 @@ msgstr "{0} articles retournés"
 msgid "{0} items to return"
 msgstr "{0} articles à retourner"
 
+#: erpnext/regional/france/fec_validation.py:381
+#, python-brace-format
+msgid "{0} journal code(s) carry more than one label: {1}"
+msgstr "{0} code(s) de journal portent plus d'un libellé : {1}"
+
+#: erpnext/regional/france/fec_validation.py:358
+#, python-brace-format
+msgid "{0} journal(s) are used without a label: {1}"
+msgstr "{0} journal(s) sont utilisés sans libellé : {1}"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1010
+#, python-brace-format
+msgid "{0} lines"
+msgstr "{0} lignes"
+
 #: erpnext/controllers/sales_and_purchase_return.py:236
 #, python-brace-format
 msgid "{0} must be negative in return document"
@@ -82233,6 +82824,11 @@ msgstr "{0} écritures de paiement ne peuvent pas être filtrées par {1}"
 msgid "{0} payment requests — latest shown above."
 msgstr "{0} demandes de paiement — la plus récente est affichée ci-dessus."
 
+#: erpnext/regional/france/fec_validation.py:215
+#, python-brace-format
+msgid "{0} pièce(s) do not net to zero: {1}. This is expected when a pièce spans several écritures — check them only if that is not the case here."
+msgstr "{0} pièce(s) ne s'équilibrent pas à zéro : {1}. Cela est normal si une pièce couvre plusieurs écritures — vérifiez uniquement si ce n'est pas le cas ici."
+
 #: erpnext/controllers/stock_controller.py:1771
 #, python-brace-format
 msgid "{0} qty of Item {1} is being received into Warehouse {2} with capacity {3}."
@@ -82242,6 +82838,96 @@ msgstr "La qté {0} d'article {1} a été reçue dans l'entrepôt {2} ayant une 
 #, python-brace-format
 msgid "{0} restrictions"
 msgstr "{0} restrictions"
+
+#: erpnext/regional/france/fec_validation.py:556
+#, python-brace-format
+msgid "{0} row(s) are dated outside the exported period: {1}"
+msgstr "{0} ligne(s) sont datées en dehors de la période exportée : {1}"
+
+#: erpnext/regional/france/fec_validation.py:659
+#, python-brace-format
+msgid "{0} row(s) are lettered before they were posted"
+msgstr "{0} ligne(s) sont lettrées avant leur date de comptabilisation"
+
+#: erpnext/regional/france/fec_validation.py:258
+#, python-brace-format
+msgid "{0} row(s) carry a Debit and a Credit at once; the DGFiP expects one side per line"
+msgstr "{0} ligne(s) comportent un Débit et un Crédit simultanément ; la DGFiP attend un côté par ligne"
+
+#: erpnext/regional/france/fec_validation.py:581
+#, python-brace-format
+msgid "{0} row(s) carry a ValidDate earlier than their EcritureDate"
+msgstr "{0} ligne(s) comportent une ValidDate antérieure à leur EcritureDate"
+
+#: erpnext/regional/france/fec_validation.py:680
+#, python-brace-format
+msgid "{0} row(s) carry a foreign-currency amount without its currency, or the reverse"
+msgstr "{0} ligne(s) comportent un montant en devise sans sa devise, ou inversement"
+
+#: erpnext/regional/france/fec_validation.py:641
+#, python-brace-format
+msgid "{0} row(s) carry a lettering code without its date, or the reverse"
+msgstr "{0} ligne(s) comportent un code de lettrage sans sa date, ou inversement"
+
+#: erpnext/regional/france/fec_validation.py:238
+#, python-brace-format
+msgid "{0} row(s) carry a negative Debit or Credit. A reversal belongs on the opposite column, not as a negative amount."
+msgstr "{0} ligne(s) comportent un Débit ou un Crédit négatif. Une écriture inverse doit être enregistrée dans la colonne opposée, et non sous forme de montant négatif."
+
+#: erpnext/regional/france/fec_validation.py:736
+#, python-brace-format
+msgid "{0} row(s) carry a third party on an account that does not hold one"
+msgstr "{0} ligne(s) comportent un tiers sur un compte qui n'en accepte pas"
+
+#: erpnext/regional/france/fec_validation.py:699
+#, python-brace-format
+msgid "{0} row(s) carry a third-party identifier without its name, or the reverse"
+msgstr "{0} ligne(s) comportent un identifiant de tiers sans son nom, ou inversement"
+
+#: erpnext/regional/france/fec_validation.py:465
+#, python-brace-format
+msgid "{0} row(s) carry an account number that is not a Plan Comptable Général number of at least three digits: {1}"
+msgstr "{0} ligne(s) comportent un numéro de compte non conforme au Plan Comptable Général (au moins trois chiffres) : {1}"
+
+#: erpnext/regional/france/fec_validation.py:281
+#, python-brace-format
+msgid "{0} row(s) carry neither a Debit nor a Credit"
+msgstr "{0} ligne(s) ne comportent ni Débit ni Crédit"
+
+#: erpnext/regional/france/fec_validation.py:311
+#, python-brace-format
+msgid "{0} row(s) contain a tabulation or a line break inside a field. The file is tab-delimited, so these shift every following column: {1}"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:485
+#, python-brace-format
+msgid "{0} row(s) have no CompteLib"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:446
+#, python-brace-format
+msgid "{0} row(s) have no CompteNum"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:497
+#, python-brace-format
+msgid "{0} row(s) have no EcritureLib — the entry carries no description"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:399
+#, python-brace-format
+msgid "{0} row(s) have no EcritureNum"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:333
+#, python-brace-format
+msgid "{0} row(s) have no JournalCode — accounting journal is missing on the GL entry"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:718
+#, python-brace-format
+msgid "{0} row(s) on collective accounts (40x/41x/42x) have no CompAuxNum — the counterparty identifier is required by the DGFiP spec"
+msgstr ""
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:32
 #, python-brace-format
@@ -82566,6 +83252,21 @@ msgstr "{0} {1} : Un montant est requis au débit ou au crédit pour {2}"
 msgid "{0} {1}: Supplier is required against Payable account {2}"
 msgstr "{0} {1} : Un Fournisseur est requis pour le Compte Créditeur {2}"
 
+#: erpnext/regional/france/fec_validation.py:428
+#, python-brace-format
+msgid "{0} écriture number(s) are shared by several pièces: {1}"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:618
+#, python-brace-format
+msgid "{0} écriture(s) break the chronological order of their journal — the écriture number decreases as the date advances: {1}"
+msgstr ""
+
+#: erpnext/regional/france/fec_validation.py:187
+#, python-brace-format
+msgid "{0} écriture(s) do not balance: {1}"
+msgstr ""
+
 #: erpnext/projects/doctype/project/project_list.js:6
 #, python-brace-format
 msgid "{0}%"
@@ -82733,170 +83434,26 @@ msgstr "{} {} est déjà lié avec {} {}"
 msgid "{} {} is not affecting bank account {}"
 msgstr "{} {} n'affecte pas le compte bancaire {}"
 
+#: erpnext/regional/france/fec_descriptif.py:108
+msgid "Éditeur"
+msgstr ""
+
+#: erpnext/regional/france/fec_descriptif.py:189
+msgid "— les comptes collectifs de tiers (classes 40 et 41) sont détaillés par tiers dans les zones CompAuxNum et CompAuxLib ;"
+msgstr ""
+
+#: erpnext/regional/france/fec_descriptif.py:185
+msgid "— les comptes de charges et de produits ne sont pas repris : leur solde est porté au compte de résultat de l'exercice précédent (120 bénéfice / 129 perte) ;"
+msgstr ""
+
+#: erpnext/regional/france/fec_descriptif.py:192
+msgid "— les soldes nuls ne donnent pas lieu à écriture."
+msgstr ""
+
+#: erpnext/regional/france/fec_descriptif.py:181
+msgid "— solde de l'ensemble des mouvements comptabilisés antérieurement au premier jour de l'exercice, compte par compte ;"
+msgstr ""
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
 msgstr "← Retour"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Accent colour of the template card in the gallery."
-msgstr "Couleur d'accent de la carte du modèle dans la galerie."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Accounting journal"
-msgstr "Journal comptable"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Add a first line to start recording this entry."
-msgstr "Ajoutez une première ligne pour commencer la saisie."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Add a line"
-msgstr "Ajouter une ligne"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Add to favourites"
-msgstr "Ajouter aux favoris"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Balance the difference"
-msgstr "Équilibrer l'écart"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Cost center"
-msgstr "Centre de coûts"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Create a template"
-msgstr "Créer un modèle"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Data Entry"
-msgstr "Saisie"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Default Credit"
-msgstr "Crédit par défaut"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Default Debit"
-msgstr "Débit par défaut"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Enter, from an amount field"
-msgstr "Entrée, depuis un champ de montant"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Entry type"
-msgstr "Type d'écriture"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Free entry"
-msgstr "Saisie libre"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Invoice or entry being settled"
-msgstr "Facture ou écriture à lettrer"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Journals: {0} — rows {1}."
-msgstr "Journaux : {0} — lignes {1}."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "More types…"
-msgstr "Plus de types…"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "No accounting journal"
-msgstr "Aucun journal comptable"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "No entry lines yet"
-msgstr "Aucune ligne d'écriture"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "No journal entry template yet"
-msgstr "Aucun modèle d'écriture"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "No line defined."
-msgstr "Aucune ligne définie."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "No template matches your search"
-msgstr "Aucun modèle ne correspond à votre recherche"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Out of balance by {0}"
-msgstr "Déséquilibré de {0}"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Outstanding: {0}"
-msgstr "Restant dû : {0}"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Party type and party"
-msgstr "Type de tiers et tiers"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Pick a journal"
-msgstr "Choisir un journal"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Pick a template to pre-fill the accounts, or go straight to free entry."
-msgstr "Choisissez un modèle pour pré-remplir les comptes, ou passez directement à la saisie libre."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Pre-filled as the credit amount when the template is applied."
-msgstr "Pré-rempli comme montant au crédit à l'application du modèle."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Pre-filled as the debit amount when the template is applied."
-msgstr "Pré-rempli comme montant au débit à l'application du modèle."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Reference type"
-msgstr "Type de référence"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Remove from favourites"
-msgstr "Retirer des favoris"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Remove this line"
-msgstr "Supprimer cette ligne"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Rows point at different accounting journals"
-msgstr "Les lignes pointent vers des journaux comptables différents"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Search a template…"
-msgstr "Rechercher un modèle…"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Shown under the title in the template gallery."
-msgstr "Affiché sous le titre dans la galerie de modèles."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Start from a template?"
-msgstr "Partir d'un modèle ?"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Submit entry"
-msgstr "Valider l'écriture"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Template “{0}” applied"
-msgstr "Modèle « {0} » appliqué"
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "Templates pre-fill the accounts, the journal and the default amounts."
-msgstr "Les modèles pré-remplissent les comptes, le journal et les montants par défaut."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "This entry will be rejected on submission."
-msgstr "L'écriture sera refusée à la validation."
-
-#: erpnext/public/js/accounts/journal_entry_ledger.js
-msgid "{0} lines"
-msgstr "{0} lignes"
