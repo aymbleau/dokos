@@ -238,6 +238,13 @@ not presence.
   it. This is what keeps journal_entry_ledger.js byte-identical to develop: v5-dev ships no
   Espresso components (frappe/public/js/frappe/ui/components/ is absent), so the façade
   hand-rolls them here                                                       -> HERE (TestDokosJournalEntryLedgerUX)
+
+Item form layout (upstream ERPNext renders is_sales_item / is_purchase_item INSIDE the Sales /
+Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
+- no Item tab is hidden by a condition reading a field it renders itself     -> HERE (TestDokosItemFormLayout)
+- is_sales_item / is_purchase_item stay in the general_settings tab          -> HERE (TestDokosItemFormLayout)
+- no two value-carrying fields of an Item child table share a label (they would render as
+  indistinguishable entries in the list-view filter selector)                -> HERE (TestDokosItemFormLayout)
 """
 
 import ast
@@ -4286,3 +4293,108 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 			bundle,
 			"the @dokos journal_entry.scss import was dropped from erpnext.bundle.scss",
 		)
+
+
+# Fieldtypes that carry no column: they are layout or presentation only, so they never reach
+# the list-view filter selector and their labels are free to repeat.
+_NO_VALUE_FIELDTYPES = frozenset(
+	(
+		"Section Break",
+		"Column Break",
+		"Tab Break",
+		"HTML",
+		"Table",
+		"Table MultiSelect",
+		"Button",
+		"Image",
+		"Fold",
+		"Heading",
+	)
+)
+
+
+def _child_doctype_schema(doctype: str) -> dict:
+	"""Load a child DocType JSON without guessing its module directory."""
+	scrubbed = frappe.scrub(doctype)
+	matches = sorted(Path(frappe.get_app_path("erpnext")).glob(f"*/doctype/{scrubbed}/{scrubbed}.json"))
+	if not matches:
+		raise AssertionError(f"no shipped JSON found for child doctype {doctype!r}")
+	with matches[0].open() as f:
+		return json.load(f)
+
+
+def _tab_members(schema: dict) -> dict:
+	"""Map each Tab Break fieldname to the fieldnames rendered inside that tab."""
+	fields = _fields_by_name(schema)
+	groups: dict[str, list[str]] = {}
+	current = None
+	for fieldname in schema["field_order"]:
+		df = fields.get(fieldname)
+		if not df:
+			continue
+		if df.get("fieldtype") == "Tab Break":
+			current = fieldname
+			groups[current] = []
+		elif current:
+			groups[current].append(fieldname)
+	return groups
+
+
+class TestDokosItemFormLayout(FrappeTestCase):
+	"""@dokos: on the Item form, ``is_sales_item`` / ``is_purchase_item`` live in the first
+	tab, NOT inside the Sales / Purchasing tabs they gate (upstream ERPNext keeps them inside).
+	A tab whose ``depends_on`` reads a checkbox rendered inside that same tab is a trap: once
+	the box is unchecked the tab vanishes, taking the only way to check it back with it."""
+
+	def test_item_tabs_never_gate_on_a_field_they_contain(self):
+		schema = _doctype_schema("stock", "item")
+		fields = _fields_by_name(schema)
+		for tab, members in _tab_members(schema).items():
+			condition = fields[tab].get("depends_on") or ""
+			if not condition:
+				continue
+			for fieldname in members:
+				self.assertIsNone(
+					re.search(rf"\b{re.escape(fieldname)}\b", condition),
+					f"Item tab {tab!r} is hidden by {condition!r} but renders {fieldname!r} inside "
+					"itself — hiding the tab makes the field unreachable",
+				)
+
+	def test_item_sales_and_purchase_flags_stay_in_the_first_tab(self):
+		schema = _doctype_schema("stock", "item")
+		members = _tab_members(schema)
+		for fieldname in ("is_sales_item", "is_purchase_item"):
+			self.assertIn(
+				fieldname,
+				members["general_settings"],
+				f"{fieldname} moved out of the General Settings tab; it gates the "
+				"Sales / Purchasing tabs and must stay reachable at all times",
+			)
+
+	def test_item_child_table_labels_are_unique(self):
+		# The list-view filter selector labels a child field "<label> (<table label>)", so two
+		# fields of the same child table sharing a label produce indistinguishable filter
+		# entries (frappe/public/js/frappe/ui/filters/field_select.js:add_field_option).
+		schema = _doctype_schema("stock", "item")
+		fields = _fields_by_name(schema)
+		for fieldname in schema["field_order"]:
+			df = fields.get(fieldname) or {}
+			if df.get("fieldtype") not in ("Table", "Table MultiSelect"):
+				continue
+			child_schema = _child_doctype_schema(df["options"])
+			seen: dict[str, str] = {}
+			for child_df in child_schema["fields"]:
+				label = child_df.get("label")
+				if (
+					not label
+					or child_df.get("is_virtual")
+					or child_df.get("fieldtype") in _NO_VALUE_FIELDTYPES
+				):
+					continue
+				self.assertNotIn(
+					label,
+					seen,
+					f"{df['options']}.{child_df['fieldname']} reuses the label {label!r} of "
+					f"{seen.get(label)!r}; both show up identically in the Item filter selector",
+				)
+				seen[label] = child_df["fieldname"]
