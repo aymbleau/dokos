@@ -154,6 +154,11 @@ Stock / product bundle
 - Company.enable_perpetual_inventory defaults to "0" (upstream ships "1", port ft-pr-37400);
   every is_perpetual_inventory_enabled()-gated feature is dormant by default, so ported
   upstream tests for them assert nothing unless they opt in -> HERE (TestDokosPerpetualInventoryDefault)
+- Item form layout: upstream renders is_sales_item / is_purchase_item INSIDE the Sales /
+  Purchasing tabs those very checkboxes gate (unchecking one hides the tab, taking the only
+  way to check it back with it); dokos keeps both in the first tab. Also: no two
+  value-carrying fields of an Item child table share a label, or they render as
+  indistinguishable entries in the list-view filter selector -> HERE (TestDokosItemFormLayout)
 - get_item_details' Item read check (upstream #57515) exempts privileged internal callers
   (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
   unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
@@ -644,6 +649,7 @@ from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
 	TestDokosGetItemDetailsPermission,
+	TestDokosItemFormLayout,
 	TestDokosPerpetualInventoryDefault,
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
@@ -696,6 +702,7 @@ __all__ = [
 	"TestDokosGetItemDetailsPermission",
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosInterBankTransferAccount",
+	"TestDokosItemFormLayout",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryLedgerUX",
 	"TestDokosMapperArgsSlot",
