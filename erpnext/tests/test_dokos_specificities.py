@@ -265,6 +265,13 @@ Projects query-builder port (PR #56142)
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
+- make_quick_payment_entry exists + keeps its first param name on BOTH sales_invoice.py and
+  purchase_invoice.py (quick_payment_panel.js interpolates the endpoint name, so nothing
+  imports them; PR #57825 dropped the PI one) -> HERE (TestDokosQuickPayment)
+
+Purchase Invoice hold (PR #57825)
+- an amendment does not inherit on_hold, so a held (and sealed, NF203) Purchase Invoice stays
+  amendable; a plain draft still cannot be held -> HERE (TestDokosPurchaseInvoiceHoldAmendment)
 - purchase_invoice.mapper.make_payment_order (Payment Order "Get Payments from →
   Purchase Invoice"; dropped by the mapper-move refactor, no @dokos marker) -> HERE
   (TestDokosPaymentOrderFromPurchaseInvoice)
@@ -628,6 +635,9 @@ from erpnext.tests.dokos_specificities.projects import (
 	TestDokosProjectTasksFromSalesOrder,
 	TestDokosTimesheetTimeLogs,
 )
+from erpnext.tests.dokos_specificities.purchase_invoice import (
+	TestDokosPurchaseInvoiceHoldAmendment,
+)
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
 from erpnext.tests.dokos_specificities.repost_accounting_ledger import (
 	TestDokosRepostAccountingLedger,
@@ -720,6 +730,7 @@ __all__ = [
 	"TestDokosProjectPortalTemplates",
 	"TestDokosProjectTasksFromSalesOrder",
 	"TestDokosPurchaseInvoiceExpenseAccount",
+	"TestDokosPurchaseInvoiceHoldAmendment",
 	"TestDokosPyprojectDependencies",
 	"TestDokosQueryPaymentLedgerIsAdvance",
 	"TestDokosQuickPayment",

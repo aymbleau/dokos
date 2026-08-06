@@ -174,6 +174,45 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		mop.save()
 		return mop.name
 
+	def test_quick_payment_entry_points_exist_for_both_invoice_doctypes(self):
+		"""@dokos: the quick payment panel builds its endpoint name by string interpolation.
+
+		``quick_payment_panel.js`` computes
+		``erpnext.accounts.doctype.{doctype_key}.{doctype_key}.make_quick_payment_entry`` and
+		passes the invoice under a parameter named after the doctype key. Nothing imports these
+		wrappers, so dropping one is invisible to every import-time check -- it only surfaces as
+		a failed xcall in the browser.
+
+		Regression: the PR #57825 port ("expose invoice hold actions as document methods")
+		removed the trailing module-level whitelisted functions of ``purchase_invoice.py`` and
+		took the adjacent ``make_quick_payment_entry`` with them, breaking the panel on every
+		Purchase Invoice.
+		"""
+		import inspect
+
+		for module_path, param in (
+			("erpnext.accounts.doctype.sales_invoice.sales_invoice", "sales_invoice"),
+			("erpnext.accounts.doctype.purchase_invoice.purchase_invoice", "purchase_invoice"),
+		):
+			module = frappe.get_module(module_path)
+			fn = getattr(module, "make_quick_payment_entry", None)
+			self.assertIsNotNone(
+				fn, f"{module_path}.make_quick_payment_entry is gone — the quick payment panel calls it"
+			)
+			self.assertIn(
+				fn,
+				frappe.whitelisted,
+				f"{module_path}.make_quick_payment_entry is no longer whitelisted",
+			)
+			params = list(inspect.signature(fn).parameters)
+			self.assertEqual(
+				params[0],
+				param,
+				f"{module_path}.make_quick_payment_entry's first parameter must stay '{param}' — "
+				"the panel sends the invoice name under that key",
+			)
+			self.assertIn("posting_date", params)
+
 	def test_quick_payment_rejects_empty_string_numeric_arg(self):
 		"""@dokos: guard the contract the quick payment panel's null-key stripping relies on.
 

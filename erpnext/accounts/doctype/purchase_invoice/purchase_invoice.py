@@ -247,6 +247,27 @@ class PurchaseInvoice(BuyingController):
 		if self.is_new():
 			self.set("tax_withholding_entries", [])
 
+	def before_insert(self):  # @dokos
+		super().before_insert()
+		self.clear_hold_state_on_amend()
+
+	def clear_hold_state_on_amend(self):  # @dokos
+		"""Drop the hold state copied over while amending.
+
+		`on_hold` is not a `no_copy` field, so an amendment inherits it -- and
+		`validate_invoice_hold()` refuses any draft that is on hold, which would make a held
+		invoice impossible to amend at all (upstream PR #57825). A hold only ever applies to
+		the submitted invoice it was placed on, so the amendment starts unheld. On dokos the
+		Purchase Invoice is sealed (NF203) and cannot be deleted, so amending is the only
+		correction path and must stay open.
+		"""
+		if not self.get("amended_from") or not self.on_hold:
+			return
+
+		self.on_hold = 0
+		self.hold_comment = None
+		self.release_date = None
+
 	def before_save(self):
 		if not self.on_hold:
 			self.release_date = ""
@@ -963,3 +984,32 @@ def get_list_context(context=None):
 @erpnext.allow_regional
 def make_regional_gl_entries(gl_entries, doc):
 	return gl_entries
+
+
+@frappe.whitelist()
+def make_quick_payment_entry(  # @dokos
+	purchase_invoice: str,
+	posting_date: str,
+	paid_amount: float | None = None,
+	mode_of_payment: str | None = None,
+	reference_no: str | None = None,
+	bank_amount: float | None = None,
+	exchange_rate: float | None = None,
+	bank_charges_amount: float | None = None,
+	bank_charges_account: str | None = None,
+) -> dict:
+	"""Create and submit a Payment Entry for a Purchase Invoice from the quick payment panel."""
+	from erpnext.accounts.utils import make_quick_payment_entry as _make
+
+	return _make(
+		"Purchase Invoice",
+		purchase_invoice,
+		posting_date,
+		paid_amount,
+		mode_of_payment,
+		reference_no,
+		bank_amount,
+		exchange_rate,
+		bank_charges_amount,
+		bank_charges_account,
+	)
