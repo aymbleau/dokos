@@ -1,7 +1,16 @@
 {
  "app": "erpnext",
- "charts": [],
- "content": "[]",
+ "charts": [
+  {
+   "chart_name": "Bank Transaction Revenues by Category",
+   "label": "Bank Transaction Revenues by Category"
+  },
+  {
+   "chart_name": "Bank Transaction Expenses by Category",
+   "label": "Bank Transaction Expenses by Category"
+  }
+ ],
+ "content": "[{\"id\":\"pay_ov_hdr1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Banking</b></span>\",\"col\":12}},{\"id\":\"pay_ov_ch01\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Bank Transaction Revenues by Category\",\"col\":6}},{\"id\":\"pay_ov_ch02\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Bank Transaction Expenses by Category\",\"col\":6}}]",
  "creation": "2026-06-11 11:51:21.886461",
  "custom_blocks": [],
  "docstatus": 0,
@@ -15,7 +24,7 @@
  "label": "Payments",
  "link_type": "DocType",
  "links": [],
- "modified": "2026-07-14 12:00:00.000000",
+ "modified": "2026-08-07 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "module_onboarding": "Accounting Onboarding",
@@ -190,6 +199,19 @@
   {
    "child": 1,
    "collapsible": 1,
+   "icon": "move-horizontal",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Bank Transaction",
+   "link_to": "Bank Transaction",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
    "icon": "book-open-check",
    "indent": 0,
    "keep_closed": 0,
@@ -221,6 +243,19 @@
    "keep_closed": 0,
    "label": "Reconciliation Statement",
    "link_to": "Bank Reconciliation Statement",
+   "link_type": "Report",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "chart-column",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Transaction Categories",
+   "link_to": "Bank Transaction Categories",
    "link_type": "Report",
    "open_in_new_tab": 0,
    "show_arrow": 0,
@@ -283,6 +318,32 @@
    "keep_closed": 0,
    "label": "Bank Account Subtype",
    "link_to": "Bank Account Subtype",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "list",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Bank Transaction Category",
+   "link_to": "Bank Transaction Category",
+   "link_type": "DocType",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "icon": "sheet",
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Bank Statement Import",
+   "link_to": "Bank Statement Import",
    "link_type": "DocType",
    "open_in_new_tab": 0,
    "show_arrow": 0,
