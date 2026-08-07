@@ -19,6 +19,7 @@ from frappe.utils import (
 	flt,
 	get_link_to_form,
 	getdate,
+	nowdate,
 	parse_json,
 	strip_html,
 )
@@ -1430,6 +1431,14 @@ def get_item_price(pctx: frappe._dict, item_code, ignore_party=False, force_batc
 		)
 	)
 
+	# @dokos -- ITEM PRICE SELECTION PRIORITY, DIVERGES FROM UPSTREAM.
+	# Upstream ERPNext orders by valid_from first and the party last, so a
+	# customer-specific price loses to a newer generic one. Dokos inverts this:
+	#   customer/supplier > company > batch > uom > valid_from > name
+	# valid_from/valid_upto stay in the WHERE clause (filtering); in ORDER BY they
+	# are only the final tiebreaker between two equally-specific prices.
+	# DO NOT restore the upstream ordering when porting this file.
+
 	# 1. Customer/Supplier should be the first criteria
 	if not ignore_party:
 		if pctx.customer:
@@ -1464,15 +1473,15 @@ def get_item_price(pctx: frappe._dict, item_code, ignore_party=False, force_batc
 	else:
 		# Prices without Batch No only.
 		query = query.where(IfNull(ip.batch_no, "") == "")
-		query = query.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
 
 	# 4. UOM specific price (@dokos)
 	if pctx.get("uom"):
 		from pypika import Case
 
 		# Prefer UOM specific price, if not found then generic price.
+		# The Case is the only UOM sort key on purpose: ordering by ip.uom would sort
+		# UOM names alphabetically and override the requested > stock > generic intent.
 		query = query.where(IfNull(ip.uom, "").isin(["", pctx.get("uom"), pctx.get("stock_uom")]))
-		query = query.orderby(ip.uom, order=frappe.qb.desc)
 		query = query.orderby(
 			Case().when(ip.uom == pctx.get("uom"), 1).when(ip.uom == pctx.get("stock_uom"), 2).else_(3),
 			order=frappe.qb.asc,
@@ -1480,7 +1489,6 @@ def get_item_price(pctx: frappe._dict, item_code, ignore_party=False, force_batc
 	else:
 		# Prices without UOM only.
 		query = query.where(IfNull(ip.uom, "") == "")
-		query = query.orderby(ip.uom, order=frappe.qb.desc)
 
 	# 5. valid_from should be the last criteria
 	if pctx.transaction_date:
@@ -1531,7 +1539,11 @@ def get_price_list_rate_for(ctx: ItemDetailsCtx, item_code: str):
 			"supplier": ctx.get("supplier"),
 			"company": ctx.get("company"),  # @dokos
 			"uom": ctx.get("uom"),
-			"transaction_date": ctx.get("transaction_date"),
+			# @dokos: fall back to today so valid_from/valid_upto are always enforced.
+			# Without a date get_item_price skips the validity filter entirely, and since
+			# the party now outranks valid_from an expired customer-specific price would
+			# beat a currently valid generic one.
+			"transaction_date": ctx.get("transaction_date") or nowdate(),
 			"batch_no": ctx.get("batch_no"),
 		}
 	)

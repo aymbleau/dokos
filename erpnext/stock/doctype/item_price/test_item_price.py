@@ -259,3 +259,145 @@ class TestItemPrice(ERPNextTestSuite):
 		self.assertEqual(price, 60)
 
 		frappe.db.rollback()
+
+	# @dokos -- ITEM PRICE SELECTION PRIORITY.
+	# Upstream ERPNext orders candidate prices by valid_from first and by the party last,
+	# so a customer-specific price loses to a newer generic one. Dokos inverts that:
+	#   customer/supplier > company > batch > uom > valid_from
+	# The tests below pin that order; see get_item_price() in erpnext/stock/get_item_details.py.
+
+	def clear_test_item_prices(self):  # @dokos
+		frappe.db.delete(
+			"Item Price", {"item_code": self.globalTestRecords["Item Price"][0].get("item_code")}
+		)
+
+	def make_test_item_price(self, **kwargs):  # @dokos
+		"""Insert an Item Price for _Test Item on _Test Price List, overriding the given fields."""
+		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
+		doc.valid_from = None
+		doc.valid_upto = None
+		doc.update(kwargs)
+		doc.insert()
+		return doc
+
+	def test_customer_price_beats_newer_generic_price(self):  # @dokos
+		self.addCleanup(frappe.db.rollback)
+		self.clear_test_item_prices()
+
+		self.make_test_item_price(price_list_rate=50, valid_from="2024-06-01")
+		self.make_test_item_price(price_list_rate=10, valid_from="2024-01-01", customer="_Test Customer")
+
+		ctx = {
+			"price_list": "_Test Price List",
+			"uom": "_Test UOM",
+			"customer": "_Test Customer",
+			"transaction_date": "2024-07-01",
+			"qty": 1,
+		}
+
+		# The customer price wins even though the generic one has a more recent valid_from.
+		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 10)
+
+	def test_supplier_price_beats_newer_generic_price(self):  # @dokos
+		self.addCleanup(frappe.db.rollback)
+		self.clear_test_item_prices()
+
+		self.make_test_item_price(
+			price_list="_Test Buying Price List", price_list_rate=50, valid_from="2024-06-01"
+		)
+		self.make_test_item_price(
+			price_list="_Test Buying Price List",
+			price_list_rate=10,
+			valid_from="2024-01-01",
+			supplier="_Test Supplier",
+		)
+
+		ctx = {
+			"price_list": "_Test Buying Price List",
+			"uom": "_Test UOM",
+			"supplier": "_Test Supplier",
+			"transaction_date": "2024-07-01",
+			"qty": 1,
+		}
+
+		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 10)
+
+	def test_company_price_beats_newer_shared_price(self):  # @dokos
+		self.addCleanup(frappe.db.rollback)
+		self.clear_test_item_prices()
+
+		self.make_test_item_price(price_list_rate=50, valid_from="2024-06-01")
+		self.make_test_item_price(price_list_rate=20, valid_from="2024-01-01", company="_Test Company")
+
+		ctx = {
+			"price_list": "_Test Price List",
+			"uom": "_Test UOM",
+			"company": "_Test Company",
+			"transaction_date": "2024-07-01",
+			"qty": 1,
+		}
+
+		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 20)
+
+	def test_customer_price_beats_company_price(self):  # @dokos
+		"""Criterion 1 (party) outranks criterion 2 (company) when both could apply."""
+		self.addCleanup(frappe.db.rollback)
+		self.clear_test_item_prices()
+
+		self.make_test_item_price(price_list_rate=20, valid_from="2024-01-01", company="_Test Company")
+		self.make_test_item_price(price_list_rate=10, valid_from="2024-01-01", customer="_Test Customer")
+
+		ctx = {
+			"price_list": "_Test Price List",
+			"uom": "_Test UOM",
+			"customer": "_Test Customer",
+			"company": "_Test Company",
+			"transaction_date": "2024-07-01",
+			"qty": 1,
+		}
+
+		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 10)
+
+	def test_valid_from_still_breaks_ties(self):  # @dokos
+		"""valid_from keeps its tiebreaker role between two equally specific prices."""
+		self.addCleanup(frappe.db.rollback)
+		self.clear_test_item_prices()
+
+		self.make_test_item_price(price_list_rate=10, valid_from="2024-01-01", customer="_Test Customer")
+		self.make_test_item_price(price_list_rate=30, valid_from="2024-05-01", customer="_Test Customer")
+
+		ctx = {
+			"price_list": "_Test Price List",
+			"uom": "_Test UOM",
+			"customer": "_Test Customer",
+			"transaction_date": "2024-07-01",
+			"qty": 1,
+		}
+
+		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 30)
+
+	def test_expired_party_price_ignored_without_transaction_date(self):  # @dokos
+		"""Without a transaction date the validity window must still be enforced.
+
+		Now that the party outranks valid_from, an unfiltered query would return the
+		expired customer price instead of the generic price that is actually valid.
+		"""
+		self.addCleanup(frappe.db.rollback)
+		self.clear_test_item_prices()
+
+		self.make_test_item_price(price_list_rate=50, valid_from="2024-01-01")
+		self.make_test_item_price(
+			price_list_rate=10,
+			valid_from="2024-01-01",
+			valid_upto="2024-02-01",
+			customer="_Test Customer",
+		)
+
+		ctx = {
+			"price_list": "_Test Price List",
+			"uom": "_Test UOM",
+			"customer": "_Test Customer",
+			"qty": 1,
+		}
+
+		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 50)
