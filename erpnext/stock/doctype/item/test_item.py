@@ -167,6 +167,12 @@ class TestItem(ERPNextTestSuite):
 					"price_list": "_Test Price List",
 					"currency": currency,
 					"doctype": "Sales Order",
+					# @dokos: get_price_list_rate_for falls back to today when no transaction date
+					# is given, so the valid_from/valid_upto window is always enforced (upstream
+					# skips the filter entirely). The _Test Item / _Test Price List fixture is only
+					# valid 2017-04-18 -> 2017-04-26, so the date has to sit inside that window for
+					# price_list_rate to resolve at all. Do not drop it when porting this file.
+					"transaction_date": "2017-04-20",
 					"conversion_rate": 1,
 					"price_list_currency": currency,
 					"plc_conversion_rate": 1,
