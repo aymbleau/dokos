@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-06 03:18+0000\n"
+"POT-Creation-Date: 2026-08-07 03:19+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -21492,6 +21492,7 @@ msgstr "Charge constatée d'avance"
 
 #. Label of the deferred_expense_account (Link) field in DocType 'Purchase
 #. Invoice Item'
+#. Label of the deferred_expense_account (Link) field in DocType 'Item Default'
 #. Label of the vf_deferred_expense_account (Read Only) field in DocType 'Item
 #. Default'
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
@@ -21517,6 +21518,7 @@ msgstr "Produit constaté d'avance"
 #. Item'
 #. Label of the deferred_revenue_account (Link) field in DocType 'Sales Invoice
 #. Item'
+#. Label of the deferred_revenue_account (Link) field in DocType 'Item Default'
 #. Label of the vf_deferred_revenue_account (Read Only) field in DocType 'Item
 #. Default'
 #: erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json
@@ -24144,8 +24146,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:1481
-#: erpnext/tests/test_dokos_specificities.py:1484
+#: erpnext/tests/test_dokos_specificities.py:1488
+#: erpnext/tests/test_dokos_specificities.py:1491
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -26854,7 +26856,6 @@ msgstr "Compte de Charge / d'Écart ({0}) doit être un Compte «de Résultat»"
 #. Label of the expense_account (Link) field in DocType 'Delivery Note Item'
 #. Label of the expense_account (Link) field in DocType 'Item Default'
 #. Label of the vf_expense_account (Read Only) field in DocType 'Item Default'
-#. Label of the deferred_expense_account (Link) field in DocType 'Item Default'
 #. Label of the expense_account (Link) field in DocType 'Item Tax'
 #. Label of the expense_account (Link) field in DocType 'Landed Cost Taxes and
 #. Charges'
@@ -59628,11 +59629,6 @@ msgstr "Surplus de ré-évaluation"
 msgid "Revenue"
 msgstr "Revenu"
 
-#. Label of the deferred_revenue_account (Link) field in DocType 'Item Default'
-#: erpnext/stock/doctype/item_default/item_default.json
-msgid "Revenue Account"
-msgstr "Compte de produits constatés d'avance"
-
 #. Label of the reversal_date (Date) field in DocType 'Adjustment Entry'
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 msgid "Reversal Date"
@@ -82897,37 +82893,37 @@ msgstr "{0} ligne(s) ne comportent ni Débit ni Crédit"
 #: erpnext/regional/france/fec_validation.py:311
 #, python-brace-format
 msgid "{0} row(s) contain a tabulation or a line break inside a field. The file is tab-delimited, so these shift every following column: {1}"
-msgstr ""
+msgstr "{0} ligne(s) contient/contiennent une tabulation ou un saut de ligne dans un champ. Le fichier est délimité par des tabulations, ce qui décale toutes les colonnes suivantes : {1}"
 
 #: erpnext/regional/france/fec_validation.py:485
 #, python-brace-format
 msgid "{0} row(s) have no CompteLib"
-msgstr ""
+msgstr "{0} ligne(s) n'ont pas de CompteLib"
 
 #: erpnext/regional/france/fec_validation.py:446
 #, python-brace-format
 msgid "{0} row(s) have no CompteNum"
-msgstr ""
+msgstr "{0} ligne(s) n'ont pas de CompteNum"
 
 #: erpnext/regional/france/fec_validation.py:497
 #, python-brace-format
 msgid "{0} row(s) have no EcritureLib — the entry carries no description"
-msgstr ""
+msgstr "{0} ligne(s) n'ont pas d'EcritureLib — l'écriture ne porte pas de description"
 
 #: erpnext/regional/france/fec_validation.py:399
 #, python-brace-format
 msgid "{0} row(s) have no EcritureNum"
-msgstr ""
+msgstr "{0} ligne(s) n'ont pas d'EcritureNum"
 
 #: erpnext/regional/france/fec_validation.py:333
 #, python-brace-format
 msgid "{0} row(s) have no JournalCode — accounting journal is missing on the GL entry"
-msgstr ""
+msgstr "{0} ligne(s) n'ont pas de JournalCode — le journal comptable est manquant dans l'écriture du grand livre"
 
 #: erpnext/regional/france/fec_validation.py:718
 #, python-brace-format
 msgid "{0} row(s) on collective accounts (40x/41x/42x) have no CompAuxNum — the counterparty identifier is required by the DGFiP spec"
-msgstr ""
+msgstr "{0} ligne(s) sur les comptes collectifs (40x/41x/42x) n'ont pas de CompAuxNum — l'identifiant de tiers est requis par la norme DGFiP"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:32
 #, python-brace-format
@@ -83255,17 +83251,17 @@ msgstr "{0} {1} : Un Fournisseur est requis pour le Compte Créditeur {2}"
 #: erpnext/regional/france/fec_validation.py:428
 #, python-brace-format
 msgid "{0} écriture number(s) are shared by several pièces: {1}"
-msgstr ""
+msgstr "{0} numéro(s) d'écriture est/sont partagé(s) par plusieurs pièces : {1}"
 
 #: erpnext/regional/france/fec_validation.py:618
 #, python-brace-format
 msgid "{0} écriture(s) break the chronological order of their journal — the écriture number decreases as the date advances: {1}"
-msgstr ""
+msgstr "{0} écriture(s) ne respecte(nt) pas l'ordre chronologique de leur journal — le numéro d'écriture diminue à mesure que la date avance : {1}"
 
 #: erpnext/regional/france/fec_validation.py:187
 #, python-brace-format
 msgid "{0} écriture(s) do not balance: {1}"
-msgstr ""
+msgstr "{0} écriture(s) ne sont pas équilibrées : {1}"
 
 #: erpnext/projects/doctype/project/project_list.js:6
 #, python-brace-format
@@ -83436,23 +83432,23 @@ msgstr "{} {} n'affecte pas le compte bancaire {}"
 
 #: erpnext/regional/france/fec_descriptif.py:108
 msgid "Éditeur"
-msgstr ""
+msgstr "Éditeur"
 
 #: erpnext/regional/france/fec_descriptif.py:189
 msgid "— les comptes collectifs de tiers (classes 40 et 41) sont détaillés par tiers dans les zones CompAuxNum et CompAuxLib ;"
-msgstr ""
+msgstr "— les comptes collectifs de tiers (classes 40 et 41) sont détaillés par tiers dans les zones CompAuxNum et CompAuxLib ;"
 
 #: erpnext/regional/france/fec_descriptif.py:185
 msgid "— les comptes de charges et de produits ne sont pas repris : leur solde est porté au compte de résultat de l'exercice précédent (120 bénéfice / 129 perte) ;"
-msgstr ""
+msgstr "— les comptes de charges et de produits ne sont pas repris : leur solde est porté au compte de résultat de l'exercice précédent (120 bénéfice / 129 perte) ;"
 
 #: erpnext/regional/france/fec_descriptif.py:192
 msgid "— les soldes nuls ne donnent pas lieu à écriture."
-msgstr ""
+msgstr "— les soldes nuls ne donnent pas lieu à écriture."
 
 #: erpnext/regional/france/fec_descriptif.py:181
 msgid "— solde de l'ensemble des mouvements comptabilisés antérieurement au premier jour de l'exercice, compte par compte ;"
-msgstr ""
+msgstr "— solde de l'ensemble des mouvements comptabilisés antérieurement au premier jour de l'exercice, compte par compte ;"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
