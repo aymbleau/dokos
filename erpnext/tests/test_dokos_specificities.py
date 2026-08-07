@@ -138,6 +138,7 @@ Structural guards
 - general_ledger re-exports the accounting-journal helpers                    -> HERE (TestDokosStructuralGuards)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present                         -> HERE (TestDokosStructuralGuards)
+- Banking Workspace elements deleted and Payments Workspace has merged items       -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier field_order has no duplicate fieldnames (alias port)      -> HERE (TestDokosPartyAliasFieldOrder)
 - PI whitelisted mappers (make_inter_company_sales_invoice / make_purchase_receipt
   / make_payment_order) kept on v5-dev; develop moved them, so a backport can drop
@@ -719,6 +720,28 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			fn = getattr(purchase_invoice, name, None)
 			self.assertTrue(callable(fn), f"purchase_invoice.{name} missing")
 			self.assertIn(fn, frappe.whitelisted, f"purchase_invoice.{name} not @frappe.whitelist()")
+
+	def test_banking_workspace_retirement(self):
+		# @dokos: the Banking Workspace has been retired. All its specific entries
+		# (Bank Transaction, Bank Statement Import, Plaid Settings, etc.) have been merged
+		# into the Payments Workspace. The banking.json workspace_sidebar file must be
+		# deleted, the Banking sidebar must not exist in the DB, and Payments sidebar
+		# must render those items instead.
+		import os
+
+		# 1. Check directory file is gone
+		sidebar_dir = frappe.get_app_path("erpnext", "workspace_sidebar")
+		banking_json_path = os.path.join(sidebar_dir, "banking.json")
+		self.assertFalse(os.path.exists(banking_json_path), "banking.json file should be deleted")
+
+		# 2. Check DB sidebar is gone
+		self.assertFalse(frappe.db.exists("Workspace Sidebar", "Banking"))
+
+		# 3. Check Payments sidebar has merged banking items
+		payments_doc = frappe.get_doc("Workspace Sidebar", "Payments")
+		links = [item.link_to for item in payments_doc.items if item.type == "Link"]
+		for doctype_name in ("Bank Transaction", "Bank Statement Import", "Plaid Settings"):
+			self.assertIn(doctype_name, links, f"Payments workspace should contain link to {doctype_name}")
 
 	def test_delivery_note_and_dunning_entrypoints_live_in_controller(self):
 		# dokos!10516 fixes belong on the whitelisted mappers the JS/Desk buttons actually call:
