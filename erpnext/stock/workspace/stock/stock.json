@@ -450,7 +450,7 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Stock Reports",
-   "link_count": 7,
+   "link_count": 8,
    "onboard": 0,
    "type": "Card Break"
   },
@@ -485,6 +485,17 @@
    "link_to": "Stock Projected Qty",
    "link_type": "Report",
    "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "dependencies": "Item",
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Stock Projection",
+   "link_count": 0,
+   "link_to": "Stock Projection",
+   "link_type": "Report",
+   "onboard": 0,
    "type": "Link"
   },
   {
