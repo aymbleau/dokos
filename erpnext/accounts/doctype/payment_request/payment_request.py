@@ -913,13 +913,8 @@ class PaymentRequest(Document):
 	def set_failed(self):
 		self.db_set("status", "Failed")
 
-	# --- v2 PaymentReferenceDocument protocol (payments app) ---
-	# Explicit contract the v2 PaymentController calls, replacing the duck-typed
-	# on_payment_authorized bridge. Registered via the payment_reference_doctypes hook.
-	def on_payment_paid(self, psl):
-		"""Settle the payment and return the created Payment Entry name."""
-		self.set_as_paid(psl.get("gateway_reference") if psl else None)
-		return frappe.db.get_value("Payment Entry", {"payment_request": self.name, "docstatus": 1})
+		if self.message:
+			return frappe.render_template(self.message, context, restrict_globals=True)
 
 	def on_payment_failed(self, psl):
 		self.set_failed()
