@@ -19,6 +19,7 @@ from frappe.utils import (
 	flt,
 	get_link_to_form,
 	getdate,
+	nowdate,
 	parse_json,
 	strip_html,
 )
@@ -1428,45 +1429,17 @@ def get_item_price(pctx: frappe._dict, item_code, ignore_party=False, force_batc
 			& (ip.price_list == pctx.price_list)
 			& (IfNull(ip.uom, "").isin(["", pctx.uom]))
 		)
-		.orderby(ip.valid_from.isnull(), order=frappe.qb.asc)
-		.orderby(ip.valid_from, order=frappe.qb.desc)
-		.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
-		.orderby(ip.uom, order=frappe.qb.desc)
-		.limit(1)
 	)
 
-	# @dokos
-	if pctx.get("uom"):
-		from pypika import Case
+	# @dokos -- ITEM PRICE SELECTION PRIORITY, DIVERGES FROM UPSTREAM.
+	# Upstream ERPNext orders by valid_from first and the party last, so a
+	# customer-specific price loses to a newer generic one. Dokos inverts this:
+	#   customer/supplier > company > batch > uom > valid_from > name
+	# valid_from/valid_upto stay in the WHERE clause (filtering); in ORDER BY they
+	# are only the final tiebreaker between two equally-specific prices.
+	# DO NOT restore the upstream ordering when porting this file.
 
-		# Prefer UOM specific price, if not found then generic price.
-		query = query.where(IfNull(ip.uom, "").isin(["", pctx.get("uom"), pctx.get("stock_uom")]))
-		query = query.orderby(
-			Case().when(ip.uom == pctx.get("uom"), 1).when(ip.uom == pctx.get("stock_uom"), 2).else_(3),
-			order=frappe.qb.asc,
-		)
-	else:
-		# Prices without UOM only.
-		query = query.where(IfNull(ip.uom, "") == "")
-
-	if force_batch_no:
-		query = query.where(ip.batch_no == pctx.batch_no)
-	elif pctx.batch_no:
-		# Prefer Batch specific price, if not found then generic price.
-		query = query.where(IfNull(ip.batch_no, "").isin(["", pctx.batch_no]))
-		query = query.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
-	else:
-		# Prices without Batch No only.
-		query = query.where(IfNull(ip.batch_no, "") == "")
-
-	if pctx.get("company"):
-		# Prefer Company specific price, if not found then shared price.
-		query = query.where(IfNull(ip.company, "").isin(["", pctx.get("company")]))
-		query = query.orderby(IfNull(ip.company, ""), order=frappe.qb.desc)
-	else:
-		# Prices without Company only.
-		query = query.where(IfNull(ip.company, "") == "")
-
+	# 1. Customer/Supplier should be the first criteria
 	if not ignore_party:
 		if pctx.customer:
 			query = query.where(
@@ -1481,17 +1454,56 @@ def get_item_price(pctx: frappe._dict, item_code, ignore_party=False, force_batc
 		else:
 			query = query.where((IfNull(ip.customer, "") == "") & (IfNull(ip.supplier, "") == ""))
 
+	# 2. Company specific price
+	if pctx.get("company"):
+		# Prefer Company specific price, if not found then shared price.
+		query = query.where(IfNull(ip.company, "").isin(["", pctx.get("company")]))
+		query = query.orderby(IfNull(ip.company, ""), order=frappe.qb.desc)
+	else:
+		# Prices without Company only.
+		query = query.where(IfNull(ip.company, "") == "")
+
+	# 3. Batch specific price
+	if force_batch_no:
+		query = query.where(ip.batch_no == pctx.batch_no)
+	elif pctx.batch_no:
+		# Prefer Batch specific price, if not found then generic price.
+		query = query.where(IfNull(ip.batch_no, "").isin(["", pctx.batch_no]))
+		query = query.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
+	else:
+		# Prices without Batch No only.
+		query = query.where(IfNull(ip.batch_no, "") == "")
+
+	# 4. UOM specific price (@dokos)
+	if pctx.get("uom"):
+		from pypika import Case
+
+		# Prefer UOM specific price, if not found then generic price.
+		# The Case is the only UOM sort key on purpose: ordering by ip.uom would sort
+		# UOM names alphabetically and override the requested > stock > generic intent.
+		query = query.where(IfNull(ip.uom, "").isin(["", pctx.get("uom"), pctx.get("stock_uom")]))
+		query = query.orderby(
+			Case().when(ip.uom == pctx.get("uom"), 1).when(ip.uom == pctx.get("stock_uom"), 2).else_(3),
+			order=frappe.qb.asc,
+		)
+	else:
+		# Prices without UOM only.
+		query = query.where(IfNull(ip.uom, "") == "")
+
+	# 5. valid_from should be the last criteria
 	if pctx.transaction_date:
 		query = query.where(
 			(IfNull(ip.valid_from, "2000-01-01") <= pctx.transaction_date)
 			& (IfNull(ip.valid_upto, "2500-12-31") >= pctx.transaction_date)
 		)
+	query = query.orderby(ip.valid_from.isnull(), order=frappe.qb.asc)
+	query = query.orderby(ip.valid_from, order=frappe.qb.desc)
 
 	# Final unique tiebreaker: rows tied on every sort key above (same valid_from/batch/uom/party)
 	# would otherwise be picked arbitrarily -- MariaDB and Postgres can differ. Pin the pick.
 	query = query.orderby(ip.name, order=frappe.qb.desc)
 
-	return query.run(as_dict=True)
+	return query.limit(1).run(as_dict=True)
 
 
 @frappe.whitelist()
@@ -1527,7 +1539,11 @@ def get_price_list_rate_for(ctx: ItemDetailsCtx, item_code: str):
 			"supplier": ctx.get("supplier"),
 			"company": ctx.get("company"),  # @dokos
 			"uom": ctx.get("uom"),
-			"transaction_date": ctx.get("transaction_date"),
+			# @dokos: fall back to today so valid_from/valid_upto are always enforced.
+			# Without a date get_item_price skips the validity filter entirely, and since
+			# the party now outranks valid_from an expired customer-specific price would
+			# beat a currently valid generic one.
+			"transaction_date": ctx.get("transaction_date") or nowdate(),
 			"batch_no": ctx.get("batch_no"),
 		}
 	)

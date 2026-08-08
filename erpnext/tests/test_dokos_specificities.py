@@ -262,6 +262,10 @@ Workspace / desktop-icon fixtures (marker-less clobber hotspot, icon-port PR #56
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
 
+Item Price selection priority (diverges from upstream ERPNext)
+- get_item_price orders party > company > batch > uom > valid_from (upstream: valid_from first) -> HERE (TestDokosItemPriceSelectionPriority)
+- get_price_list_rate_for defaults transaction_date to nowdate() so validity is always enforced -> HERE (TestDokosItemPriceSelectionPriority)
+
 Item rate calculation (PR #56315 "rewrite item rate calculation")
 - calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd) -> HERE (TestDokosIgnorePricingRuleFlag)
 
@@ -638,6 +642,7 @@ from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosShareLedgerPort,
 )
 from erpnext.tests.dokos_specificities.pricing import (
+	TestDokosItemPriceSelectionPriority,
 	TestDokosItemPricingDashboard,
 	TestDokosProductPriceImports,
 )
@@ -719,6 +724,7 @@ __all__ = [
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemFormLayout",
+	"TestDokosItemPriceSelectionPriority",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryLedgerUX",
 	"TestDokosMapperArgsSlot",
