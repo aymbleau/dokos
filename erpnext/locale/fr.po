@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-07 03:17+0000\n"
+"POT-Creation-Date: 2026-08-08 04:20+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -1939,7 +1939,7 @@ msgid "Accepted Qty in Stock UOM"
 msgstr "Qté acceptée en unité de mesure de stock"
 
 #. Label of the qty (Float) field in DocType 'Purchase Receipt Item'
-#: erpnext/public/js/controllers/transaction.js:3032
+#: erpnext/public/js/controllers/transaction.js:3035
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Accepted Quantity"
 msgstr "Quantité Acceptée"
@@ -3688,7 +3688,7 @@ msgstr "Action sur la nouvelle facture"
 #: erpnext/regional/doctype/fec_import/fec_import.js:153
 #: erpnext/selling/doctype/customer/customer.js:203
 #: erpnext/selling/doctype/customer/customer.js:216
-#: erpnext/selling/doctype/product_bundle/product_bundle.js:24
+#: erpnext/selling/doctype/product_bundle/product_bundle.js:29
 #: erpnext/stock/doctype/item/item.js:221
 #: erpnext/templates/pages/order.html:21
 msgid "Actions"
@@ -4710,7 +4710,7 @@ msgstr "Informations additionnelles"
 msgid "Additional Information updated successfully."
 msgstr "Mis à jour avec succès"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:847
+#: erpnext/manufacturing/doctype/work_order/work_order.js:855
 msgid "Additional Material Transfer"
 msgstr "Transfert de matériel supplémentaire"
 
@@ -5747,7 +5747,7 @@ msgstr "Tous les articles ont déjà été reçus"
 msgid "All items have already been transferred for this Work Order."
 msgstr "Tous les articles ont déjà été transférés pour cet ordre de fabrication."
 
-#: erpnext/public/js/controllers/transaction.js:3144
+#: erpnext/public/js/controllers/transaction.js:3147
 msgid "All items in this document already have a linked Quality Inspection."
 msgstr "Tous les articles dans ce document sont déjà liés avec une inspection de la qualité."
 
@@ -5777,7 +5777,7 @@ msgstr "Tous les commentaires et les emails seront copiés d'un document à docu
 msgid "All the items have already been returned."
 msgstr "Tous les articles ont déjà été retournés."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1296
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1304
 msgid "All the required items (raw materials) will be fetched from BOM and populated in this table. Here you can also change the Source Warehouse for any item. And during the production, you can track transferred raw materials from this table."
 msgstr "Tous les articles requis (matières premières) seront extraits de la nomenclature et placés dans ce tableau. Ici, vous pouvez également changer l'entrepôt source pour tout article. Et pendant la production, vous pouvez suivre les matières premières transférées à partir de ce tableau."
 
@@ -10232,6 +10232,7 @@ msgstr "Soldes du relevé bancaire avant le {0}"
 #. Label of the bank (Link) field in DocType 'Payment Entry'
 #. Label of the company_bank (Link) field in DocType 'Payment Order'
 #. Option for the 'Salary Mode' (Select) field in DocType 'Employee'
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/account/account.json
 #: erpnext/accounts/doctype/accounting_journal/accounting_journal.json
 #: erpnext/accounts/doctype/bank/bank.json
@@ -10253,6 +10254,7 @@ msgstr "Soldes du relevé bancaire avant le {0}"
 #: erpnext/regional/france/journal_entry_templates.py:722
 #: erpnext/setup/doctype/employee/employee.json
 #: erpnext/setup/setup_wizard/operations/company_setup.py:112
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank"
 msgstr "Banque"
 
@@ -10285,6 +10287,7 @@ msgstr "N° de compte bancaire"
 #. Label of the bank_account (Link) field in DocType 'Payment Request'
 #. Label of the bank_account (Link) field in DocType 'Sepa Direct Debit
 #. Settings'
+#. Label of a Workspace Sidebar Item
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:141
 #: banking/src/pages/BankStatementImporter.tsx:90
 #: erpnext/accounts/dashboard_chart_source/bank_statement_balance/bank_statement_balance.js:20
@@ -10308,6 +10311,7 @@ msgstr "N° de compte bancaire"
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.js:16
 #: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.js:18
 #: erpnext/accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.js:16
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Account"
 msgstr "Compte bancaire"
 
@@ -10344,12 +10348,16 @@ msgid "Bank Account No"
 msgstr "N° de compte bancaire"
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Account Subtype"
 msgstr "Sous-type de compte bancaire"
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/bank_account_type/bank_account_type.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Account Type"
 msgstr "Type de compte bancaire"
 
@@ -10412,7 +10420,9 @@ msgid "Bank Charges, Salary, etc."
 msgstr "Frais bancaires, salaires, etc."
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/bank_clearance/bank_clearance.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Clearance"
 msgstr "Date de rapprochement bancaire"
 
@@ -10482,7 +10492,9 @@ msgid "Bank Fee, Salary, etc."
 msgstr "Frais bancaires, salaires, etc."
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/bank_guarantee/bank_guarantee.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Guarantee"
 msgstr "Garantie bancaire"
 
@@ -10523,6 +10535,7 @@ msgstr "Compte de découvert bancaire"
 #. Label of a Workspace Sidebar Item
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.js:10
 #: erpnext/workspace_sidebar/invoicing.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Reconciliation"
 msgstr "Rapprochement bancaire"
 
@@ -10557,7 +10570,9 @@ msgid "Bank Statement Balance as per General Ledger"
 msgstr "Solde du relevé bancaire selon le grand livre"
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Statement Import"
 msgstr "Import de relevé bancaire"
 
@@ -10584,11 +10599,13 @@ msgstr "Solde du relevé bancaire selon les transactions bancaires"
 #. Name of a DocType
 #. Option for the 'Reference Type' (Select) field in DocType 'Journal Entry
 #. Account'
+#. Label of a Workspace Sidebar Item
 #: banking/src/components/features/BankReconciliation/MatchFilters.tsx:35
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:33
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Transaction"
 msgstr "Transaction bancaire"
 
@@ -10598,12 +10615,16 @@ msgid "Bank Transaction Categories"
 msgstr "Transactions bancaires par catégorie"
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/bank_transaction_category/bank_transaction_category.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Bank Transaction Category"
 msgstr "Transactions bancaires par catégorie"
 
 #. Name of the Dashboard Chart'Bank Transaction Expenses by Category'
+#. Label of a chart in the Payments Workspace
 #: erpnext/accounts/dashboard_chart/bank_transaction_expenses_by_category/bank_transaction_expenses_by_category.json
+#: erpnext/accounts/workspace/payments/payments.json
 msgid "Bank Transaction Expenses by Category"
 msgstr "Dépenses des transactions bancaires par catégorie"
 
@@ -10620,7 +10641,9 @@ msgid "Bank Transaction Payments"
 msgstr "Paiements des transactions bancaires"
 
 #. Name of the Dashboard Chart'Bank Transaction Revenues by Category'
+#. Label of a chart in the Payments Workspace
 #: erpnext/accounts/dashboard_chart/bank_transaction_revenues_by_category/bank_transaction_revenues_by_category.json
+#: erpnext/accounts/workspace/payments/payments.json
 msgid "Bank Transaction Revenues by Category"
 msgstr "Revenus des transactions bancaires par catégorie"
 
@@ -10744,15 +10767,22 @@ msgstr "Le compte de banque/espèce {0} n'appartient pas à la société {1}"
 
 #. Label of the banking_section (Section Break) field in DocType 'Accounts
 #. Settings'
-#. Label of a Desktop Icon
+#. Header text in the Payments Workspace
+#. Label of a Workspace Sidebar Item
 #: banking/src/pages/BankReconciliation.tsx:57
 #: banking/src/pages/BankReconciliation.tsx:87
 #: banking/src/pages/BankStatementImporterContainer.tsx:22
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-#: erpnext/desktop_icon/banking.json
+#: erpnext/accounts/workspace/payments/payments.json
 #: erpnext/setup/setup_wizard/data/industry_type.txt:8
+#: erpnext/workspace_sidebar/payments.json
 msgid "Banking"
 msgstr "Banque"
+
+#. Label of a Workspace Sidebar Item
+#: erpnext/workspace_sidebar/payments.json
+msgid "Banking Setup"
+msgstr "Configuration bancaire"
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -11099,7 +11129,7 @@ msgstr "Paramètres des articles par lot"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:89
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:115
-#: erpnext/public/js/controllers/transaction.js:3045
+#: erpnext/public/js/controllers/transaction.js:3048
 #: erpnext/public/js/utils/barcode_scanner.js:286
 #: erpnext/public/js/utils/serial_batch_inline_editor.js:929
 #: erpnext/public/js/utils/serial_no_batch_selector.js:450
@@ -14204,7 +14234,7 @@ msgstr "Vérifiez la ligne {0} pour le compte {1} : Le tiers n'est autorisé que
 msgid "Check the current tax configuration for ambiguities, coverage gaps and parties without a tax category. Safe to run anytime — it never changes your data."
 msgstr "Vérifiez la configuration fiscale actuelle pour détecter les ambiguïtés, les lacunes de couverture et les tiers sans catégorie de taxe. Sans danger à tout moment — ne modifie jamais vos données."
 
-#: erpnext/public/js/controllers/transaction.js:3004
+#: erpnext/public/js/controllers/transaction.js:3007
 msgid "Check the rows you want to inspect, then click Create."
 msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
 
@@ -14287,7 +14317,7 @@ msgstr "Largeur du chèque"
 
 #. Label of the reference_date (Date) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
-#: erpnext/public/js/controllers/transaction.js:2966
+#: erpnext/public/js/controllers/transaction.js:2969
 msgid "Cheque/Reference Date"
 msgstr "Chèque/Date de Référence"
 
@@ -14338,7 +14368,7 @@ msgstr "Nom du document enfant"
 
 #. Label of the child_row_reference (Data) field in DocType 'Quality
 #. Inspection'
-#: erpnext/public/js/controllers/transaction.js:3049
+#: erpnext/public/js/controllers/transaction.js:3052
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Child Row Reference"
 msgstr "Référence de ligne enfant"
@@ -16609,7 +16639,7 @@ msgstr "Intégrer les dimensions analytiques"
 msgid "Consider Minimum Order Qty"
 msgstr "Considérer la quantité minimum de commande"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1107
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1115
 msgid "Consider Process Loss"
 msgstr "Considérer la perte de processus"
 
@@ -17130,7 +17160,7 @@ msgid "Context"
 msgstr "Contexte"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:165
-#: erpnext/public/js/controllers/transaction.js:2980
+#: erpnext/public/js/controllers/transaction.js:2983
 #: erpnext/public/js/shop_floor/shop_floor.js:1514
 #: erpnext/selling/doctype/quotation/quotation.js:434
 msgid "Continue"
@@ -18159,16 +18189,20 @@ msgstr "Cr"
 #: erpnext/manufacturing/doctype/work_order/work_order.js:226
 #: erpnext/manufacturing/doctype/work_order/work_order.js:242
 #: erpnext/manufacturing/doctype/work_order/work_order.js:422
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1086
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1134
+#: erpnext/manufacturing/doctype/work_order/work_order.js:830
+#: erpnext/manufacturing/doctype/work_order/work_order.js:838
+#: erpnext/manufacturing/doctype/work_order/work_order.js:876
+#: erpnext/manufacturing/doctype/work_order/work_order.js:910
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1094
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1142
 #: erpnext/projects/doctype/task/task_tree.js:81
 #: erpnext/public/js/accounts/payment_collection.js:86
 #: erpnext/public/js/communication.js:19
 #: erpnext/public/js/communication.js:31
 #: erpnext/public/js/communication.js:41
 #: erpnext/public/js/controllers/transaction.js:456
-#: erpnext/public/js/controllers/transaction.js:3085
-#: erpnext/public/js/controllers/transaction.js:3095
+#: erpnext/public/js/controllers/transaction.js:3088
+#: erpnext/public/js/controllers/transaction.js:3098
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:28
 #: erpnext/public/js/sales_order_proforma.js:21
 #: erpnext/public/js/sales_order_proforma.js:158
@@ -18478,10 +18512,6 @@ msgstr "Créer une écriture de paiement pour les factures PDV consolidées."
 #: erpnext/public/js/controllers/transaction.js:599
 msgid "Create Payment Request"
 msgstr "Créer une demande de paiement"
-
-#: erpnext/manufacturing/doctype/work_order/work_order.js:825
-msgid "Create Pick List"
-msgstr "Créer une liste de sélection"
 
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js:11
 msgid "Create Print Format"
@@ -18819,7 +18849,7 @@ msgstr "Créez votre première tâche"
 msgid "Create your first timesheet"
 msgstr "Créez votre première feuille de temps"
 
-#: erpnext/public/js/controllers/transaction.js:3095
+#: erpnext/public/js/controllers/transaction.js:3098
 #, python-brace-format
 msgid "Create {0} Inspection(s)"
 msgstr "Créer {0} inspection(s)"
@@ -23384,7 +23414,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:179
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:424
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:55
-#: erpnext/public/js/controllers/transaction.js:3043
+#: erpnext/public/js/controllers/transaction.js:3046
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:190
 #: erpnext/public/js/utils.js:914
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:905
@@ -24089,7 +24119,7 @@ msgstr "Désactive la récupération automatique de la quantité existante"
 
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry'
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry Type'
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1085
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1093
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:386
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:429
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
@@ -25359,8 +25389,10 @@ msgid "Due to stock closing entry {0}, you cannot repost item valuation before {
 msgstr "En raison de l'entrée de clôture de stock {0}, vous ne pouvez pas recalculer la valorisation des articles avant le {1}"
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/dunning/dunning.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:170
+#: erpnext/workspace_sidebar/payments.json
 msgid "Dunning"
 msgstr "Relance"
 
@@ -25410,8 +25442,10 @@ msgstr "Niveau de relance"
 #. Label of the dunning_type (Link) field in DocType 'Dunning'
 #. Name of a DocType
 #. Label of the dunning_type (Data) field in DocType 'Dunning Type'
+#. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/dunning/dunning.json
 #: erpnext/accounts/doctype/dunning_type/dunning_type.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Dunning Type"
 msgstr "Type de relance"
 
@@ -26312,7 +26346,7 @@ msgstr "Vide"
 msgid "Ems(Pica)"
 msgstr "Ems (Pica)"
 
-#: erpnext/public/js/controllers/transaction.js:3116
+#: erpnext/public/js/controllers/transaction.js:3119
 #, python-brace-format
 msgid "Enable <b>{0}</b> on the Item master to proceed with {1} inspection."
 msgstr "Activez <b>{0}</b> sur la fiche article pour procéder à l'inspection {1}."
@@ -26986,7 +27020,7 @@ msgstr "Saisissez les unités de stock initial."
 msgid "Enter the quantity of the Item that will be manufactured from this Bill of Materials."
 msgstr "Entrez la quantité de l'article qui sera fabriqué à partir de cette nomenclature."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1258
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1266
 msgid "Enter the quantity to manufacture. Raw material Items will be fetched only when this is set."
 msgstr "Saisissez la quantité à fabriquer. Les articles de matières premières ne seront récupérés que si cette option est activée."
 
@@ -28952,9 +28986,9 @@ msgstr "L'exercice fiscal démarre le"
 msgid "Financial reports will be generated using GL Entry doctypes (should be enabled if Period Closing Voucher is not posted for all years sequentially or missing) "
 msgstr "Les rapports financiers seront générés à l'aide des types de documents d'entrées au grand livre (Ecritures GL) (cette option doit être activée si des journaux de clôture périodique n'ont pas été enregistrés pour toutes les exercices)"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:913
-#: erpnext/manufacturing/doctype/work_order/work_order.js:928
-#: erpnext/manufacturing/doctype/work_order/work_order.js:937
+#: erpnext/manufacturing/doctype/work_order/work_order.js:921
+#: erpnext/manufacturing/doctype/work_order/work_order.js:936
+#: erpnext/manufacturing/doctype/work_order/work_order.js:945
 msgid "Finish"
 msgstr "Terminer"
 
@@ -33019,7 +33053,7 @@ msgstr "Si défini, le système n'utilise pas l'e-mail de l'utilisateur ou le co
 msgid "If specified, placing an order will only be possible if the shipping address is one of the pick-up locations."
 msgstr "Si non-vide, passer une commande ne sera possible que si l'adresse de livraison fait partie des points de retrait précisés."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1291
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1299
 msgid "If the BOM results in Scrap material, the Scrap Warehouse needs to be selected."
 msgstr "Si la nomenclature donne lieu à un rebut, l'entrepôt de rebut doit être sélectionné."
 
@@ -33047,7 +33081,7 @@ msgstr "Si ce journal est désactivé, il ne sera plus utilisé."
 msgid "If the reorder check is set at the Group warehouse level, the available quantity becomes the sum of the projected quantities of all its child warehouses."
 msgstr "Si la vérification de réapprovisionnement est définie au niveau de l'entrepôt de groupe, la quantité disponible devient la somme des quantités prévisionnelles de tous ses entrepôts enfants."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1310
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1318
 msgid "If the selected BOM has Operations mentioned in it, the system will fetch all Operations from BOM, these values can be changed."
 msgstr "Si la nomenclature sélectionnée contient des opérations, le système récupère toutes les opérations de la nomenclature, ces valeurs peuvent être modifiées."
 
@@ -35098,7 +35132,7 @@ msgstr "Compte bancaire invalide"
 msgid "Invalid Barcode. There is no Item attached to this barcode."
 msgstr "Code-barres invalide. Aucun article n'est associé à ce code-barres."
 
-#: erpnext/public/js/controllers/transaction.js:3337
+#: erpnext/public/js/controllers/transaction.js:3340
 msgid "Invalid Blanket Order for the selected Customer and Item"
 msgstr "Commande avec limites non valide pour le client et l'article sélectionnés"
 
@@ -36925,7 +36959,7 @@ msgstr "Article du Panier"
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:128
 #: erpnext/projects/doctype/timesheet/timesheet.js:223
-#: erpnext/public/js/controllers/transaction.js:3020
+#: erpnext/public/js/controllers/transaction.js:3023
 #: erpnext/public/js/stock_reservation.js:112
 #: erpnext/public/js/stock_reservation.js:318
 #: erpnext/public/js/utils.js:611
@@ -37450,7 +37484,7 @@ msgstr "Fabricant de l'article"
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:378
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:138
-#: erpnext/public/js/controllers/transaction.js:3026
+#: erpnext/public/js/controllers/transaction.js:3029
 #: erpnext/public/js/utils.js:859
 #: erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.json
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
@@ -38156,7 +38190,7 @@ msgstr "Article {0} introuvable dans le tableau 'Matières premières fournies' 
 msgid "Item {0} not found."
 msgstr "Article {0} introuvable."
 
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:319
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:320
 #, python-brace-format
 msgid "Item {0}: Ordered qty {1} cannot be less than minimum order qty {2} (defined in Item)."
 msgstr "L'article {0} : Qté commandée {1} ne peut pas être inférieure à la qté de commande minimum {2} (défini dans l'Article)."
@@ -40720,8 +40754,6 @@ msgstr "Sujets Principaux / En Option"
 #. Label of the make (Data) field in DocType 'Vehicle'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:349
 #: erpnext/manufacturing/doctype/job_card/job_card.js:488
-#: erpnext/manufacturing/doctype/work_order/work_order.js:868
-#: erpnext/manufacturing/doctype/work_order/work_order.js:902
 #: erpnext/setup/doctype/vehicle/vehicle.json
 msgid "Make"
 msgstr "Action"
@@ -40875,7 +40907,7 @@ msgstr "Mandat"
 #: erpnext/manufacturing/doctype/bom/bom.py:303
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:75
 #: erpnext/public/js/controllers/accounts.js:294
-#: erpnext/public/js/controllers/transaction.js:3493
+#: erpnext/public/js/controllers/transaction.js:3496
 #: erpnext/public/js/utils/party.js:344
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:162
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:204
@@ -41546,7 +41578,7 @@ msgstr "Règles de rapprochement"
 msgid "Material"
 msgstr "Matériel"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:893
+#: erpnext/manufacturing/doctype/work_order/work_order.js:901
 msgid "Material Consumption"
 msgstr "Consommation de matériel"
 
@@ -41646,7 +41678,7 @@ msgstr "Réception de matière"
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
 #: erpnext/manufacturing/doctype/production_plan_material_request/production_plan_material_request.json
 #: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
-#: erpnext/manufacturing/doctype/work_order/work_order.js:829
+#: erpnext/manufacturing/doctype/work_order/work_order.js:834
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:1161
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
@@ -41983,9 +42015,9 @@ msgstr "Réduction max autorisée pour l'article : {0} est de {1} &#37;"
 msgid "Max. number of items"
 msgstr "Nombre d'éléments max."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1069
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1076
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1099
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1077
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1084
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1107
 #: erpnext/stock/doctype/pick_list/pick_list.js:208
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:398
 #, python-brace-format
@@ -44132,7 +44164,7 @@ msgid "New Transactions"
 msgstr "Créer des transactions"
 
 #: erpnext/manufacturing/doctype/bom/bom.js:247
-#: erpnext/selling/doctype/product_bundle/product_bundle.js:17
+#: erpnext/selling/doctype/product_bundle/product_bundle.js:22
 msgid "New Version"
 msgstr "Nouvelle version"
 
@@ -45278,7 +45310,7 @@ msgid "Not in stock"
 msgstr "Non en stock"
 
 #: erpnext/accounts/cash_flow_forecast/api.py:13
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:557
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:558
 #: erpnext/manufacturing/doctype/work_order/mapper.py:116
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1156
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1192
@@ -46971,7 +47003,7 @@ msgstr "Entreposage de groupe optionnel. La disponibilité des matières premiè
 msgid "Optional — account for net loss (e.g. 129 — Perte de l'exercice). If not set, Closing Account Head is used with a warning."
 msgstr "Optionnel — compte pour la perte nette (ex. 129 — Perte de l'exercice). Si non renseigné, le compte de clôture principal est utilisé avec un avertissement."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1046
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1054
 msgid "Optional. Select a specific manufacture entry to reverse."
 msgstr "Facultatif. Sélectionnez une écriture de fabrication spécifique à contrepasser."
 
@@ -51023,6 +51055,7 @@ msgstr "Numéro de téléphone"
 #. Reservation Entry'
 #. Label of a Link in the Stock Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/manufacturing/doctype/work_order/work_order.js:826
 #: erpnext/selling/doctype/sales_order/sales_order.js:1097
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:200
 #: erpnext/stock/doctype/material_request/material_request.js:159
@@ -51260,7 +51293,9 @@ msgid "Plaid Secret"
 msgstr "Secret Plaid"
 
 #. Name of a DocType
+#. Label of a Workspace Sidebar Item
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.json
+#: erpnext/workspace_sidebar/payments.json
 msgid "Plaid Settings"
 msgstr "Paramètres Plaid"
 
@@ -51850,7 +51885,7 @@ msgstr "Veuillez saisir le compte de charges"
 msgid "Please enter Item Code to get Batch Number"
 msgstr "Veuillez entrer le Code d'Article pour obtenir le Numéro de Lot"
 
-#: erpnext/public/js/controllers/transaction.js:3194
+#: erpnext/public/js/controllers/transaction.js:3197
 msgid "Please enter Item Code to get batch no"
 msgstr "Veuillez entrer le Code d'Article pour obtenir n° de lot"
 
@@ -52288,7 +52323,7 @@ msgstr "Veuillez sélectionner une Société"
 #: erpnext/manufacturing/doctype/bom/bom.js:734
 #: erpnext/manufacturing/doctype/bom/bom.py:303
 #: erpnext/public/js/controllers/accounts.js:294
-#: erpnext/public/js/controllers/transaction.js:3493
+#: erpnext/public/js/controllers/transaction.js:3496
 msgid "Please select a Company first."
 msgstr "Veuillez d'abord sélectionner une société."
 
@@ -52884,7 +52919,7 @@ msgstr "Veuillez définir l'un des éléments suivants:"
 msgid "Please set opening number of booked depreciations"
 msgstr "Veuillez saisir le nombre de d'amortissement déjà comptabilisés à la création de l'actif"
 
-#: erpnext/public/js/controllers/transaction.js:2845
+#: erpnext/public/js/controllers/transaction.js:2848
 msgid "Please set recurring after saving"
 msgstr "Veuillez définir la récurrence après avoir sauvegardé"
 
@@ -53017,7 +53052,7 @@ msgstr "Veuillez spécifier la quantité ou le taux d'évaluation ou les deux"
 msgid "Please specify from/to range"
 msgstr "Veuillez spécifier une plage de dates"
 
-#: erpnext/public/js/controllers/transaction.js:2671
+#: erpnext/public/js/controllers/transaction.js:2674
 #, python-brace-format
 msgid "Please specify {0}. It is needed to fetch Item Details."
 msgstr "Veuillez spécifier {0}. Cela est nécessaire pour récupérer les détails de l'article."
@@ -56371,7 +56406,7 @@ msgstr "La commande fournisseur {0} n'est pas soumis"
 #. Name of the Summary Card'Purchase Orders'
 #. Label of the Summary Card'Purchase Orders'
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
-#: erpnext/buying/doctype/purchase_order/purchase_order.py:585
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:586
 #: erpnext/buying/summary_card/purchase_orders/purchase_orders.json
 msgid "Purchase Orders"
 msgstr "Commandes fournisseur"
@@ -57042,8 +57077,8 @@ msgstr "Qté par Unité de mesure du stock"
 msgid "Qty for which recursion isn't applicable."
 msgstr "Qté pour laquelle la récursion n'est pas applicable."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1074
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1097
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1082
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1105
 #, python-brace-format
 msgid "Qty for {0}"
 msgstr "Qté pour {0}"
@@ -57296,7 +57331,7 @@ msgstr "Inspection de la Qualité"
 msgid "Quality Inspection Analysis"
 msgstr "Analyse des contrôles qualité"
 
-#: erpnext/public/js/controllers/transaction.js:3115
+#: erpnext/public/js/controllers/transaction.js:3118
 msgid "Quality Inspection Not Configured"
 msgstr "Contrôle qualité non configuré"
 
@@ -57733,7 +57768,7 @@ msgstr "La quantité doit être supérieure à zéro."
 msgid "Quantity must be less than or equal to {0}"
 msgstr "La quantité doit être inférieure ou égale à {0}"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1127
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1135
 #: erpnext/stock/doctype/pick_list/pick_list.js:214
 #, python-brace-format
 msgid "Quantity must not be more than {0}"
@@ -59196,6 +59231,11 @@ msgstr "Journaux de réconciliation"
 msgid "Reconciliation Progress"
 msgstr "Progrès de la réconciliation"
 
+#. Label of a Workspace Sidebar Item
+#: erpnext/workspace_sidebar/payments.json
+msgid "Reconciliation Statement"
+msgstr "État de rapprochement"
+
 #. Label of the reconciliation_takes_effect_on (Select) field in DocType
 #. 'Company'
 #: erpnext/setup/doctype/company/company.json
@@ -59611,7 +59651,7 @@ msgstr "Référence #{0} datée du {1}"
 msgid "Reference Date"
 msgstr "Date de référence"
 
-#: erpnext/public/js/controllers/transaction.js:2979
+#: erpnext/public/js/controllers/transaction.js:2982
 msgid "Reference Date for Early Payment Discount"
 msgstr "Date de référence pour les remises pour paiement anticipé"
 
@@ -61150,7 +61190,7 @@ msgstr "Réservation"
 msgid "Reservation Based On"
 msgstr "Réservation Basée Sur"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:954
+#: erpnext/manufacturing/doctype/work_order/work_order.js:962
 #: erpnext/selling/doctype/sales_order/sales_order.js:107
 #: erpnext/stock/doctype/pick_list/pick_list.js:158
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:179
@@ -61281,7 +61321,7 @@ msgstr "N° de série réservé"
 #. Label of the reserved_stock (Float) field in DocType 'Bin'
 #. Name of a report
 #: erpnext/manufacturing/doctype/plant_floor/stock_summary_template.html:24
-#: erpnext/manufacturing/doctype/work_order/work_order.js:970
+#: erpnext/manufacturing/doctype/work_order/work_order.js:978
 #: erpnext/public/js/stock_reservation.js:236
 #: erpnext/selling/doctype/sales_order/sales_order.js:128
 #: erpnext/selling/doctype/sales_order/sales_order.js:496
@@ -65412,7 +65452,7 @@ msgstr "Entreposage de rétention des échantillons manquant"
 
 #. Label of the sample_size (Float) field in DocType 'Quality Inspection'
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:93
-#: erpnext/public/js/controllers/transaction.js:3039
+#: erpnext/public/js/controllers/transaction.js:3042
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Sample Size"
 msgstr "Taille de l'échantillon"
@@ -66191,7 +66231,7 @@ msgstr "Sélectionner des articles"
 msgid "Select Items based on Delivery Date"
 msgstr "Sélectionnez les articles en fonction de la date de livraison"
 
-#: erpnext/public/js/controllers/transaction.js:3059
+#: erpnext/public/js/controllers/transaction.js:3062
 msgid "Select Items for Quality Inspection"
 msgstr "Sélectionnez des articles pour l'inspection de la qualité"
 
@@ -66245,7 +66285,7 @@ msgstr "Sélectionner les prix à clôturer"
 msgid "Select Procedure"
 msgstr "Sélectionner la procédure"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1133
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1141
 #: erpnext/stock/doctype/pick_list/pick_list.js:224
 msgid "Select Quantity"
 msgstr "Sélectionner une quantité"
@@ -66520,7 +66560,7 @@ msgstr "Sélectionnez le compte bancaire à réconcilier."
 msgid "Select the Default Workstation where the Operation will be performed. This will be fetched in BOMs and Work Orders."
 msgstr "Sélectionnez le poste de travail par défaut où l'opération sera effectuée. Ceci sera récupéré dans les nomenclatures et les bons de travail."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1246
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1254
 msgid "Select the Item to be manufactured."
 msgstr "Sélectionnez l'article à fabriquer."
 
@@ -67116,7 +67156,7 @@ msgstr "Paramètres de l'article à numéro de série"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:74
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:114
-#: erpnext/public/js/controllers/transaction.js:3044
+#: erpnext/public/js/controllers/transaction.js:3047
 #: erpnext/public/js/utils/serial_batch_inline_editor.js:928
 #: erpnext/public/js/utils/serial_no_batch_selector.js:433
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
@@ -67843,12 +67883,12 @@ msgid "Service Stop Date"
 msgstr "Date d'arrêt du service"
 
 #: erpnext/accounts/deferred_revenue.py:45
-#: erpnext/public/js/controllers/transaction.js:1858
+#: erpnext/public/js/controllers/transaction.js:1861
 msgid "Service Stop Date cannot be after Service End Date"
 msgstr "La date d'arrêt du service ne peut pas être postérieure à la date de fin du service"
 
 #: erpnext/accounts/deferred_revenue.py:42
-#: erpnext/public/js/controllers/transaction.js:1855
+#: erpnext/public/js/controllers/transaction.js:1858
 msgid "Service Stop Date cannot be before Service Start Date"
 msgstr "La date d'arrêt du service ne peut pas être antérieure à la date de début du service"
 
@@ -68171,7 +68211,7 @@ msgstr "Mettre statut 'Fermé'"
 msgid "Set targets Item Group-wise for this Sales Person."
 msgstr "Définir les objectifs par groupe d'articles pour ce commercial."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1303
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1311
 msgid "Set the Planned Start Date (an Estimated Date at which you want the Production to begin)"
 msgstr "Définir la date de début planifiée (une date estimée à laquelle vous voulez que la production commence)"
 
@@ -69570,7 +69610,7 @@ msgstr "Nom du champ source"
 msgid "Source Location"
 msgstr "Localisation source"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1043
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1051
 msgid "Source Manufacture Entry"
 msgstr "Entrée de fabrication source"
 
@@ -70001,7 +70041,7 @@ msgid "Standing {0} must have a minimum grade lower than its maximum grade"
 msgstr "La {0} doit avoir une note minimale inférieure à sa note maximale"
 
 #: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.js:7
-#: erpnext/manufacturing/doctype/work_order/work_order.js:833
+#: erpnext/manufacturing/doctype/work_order/work_order.js:841
 #: erpnext/manufacturing/doctype/workstation/workstation_job_card.html:57
 #: erpnext/public/js/projects/timer.js:44
 #: erpnext/public/js/shop_floor/shop_floor.js:741
@@ -71127,9 +71167,9 @@ msgstr "Paramètres de recalcul des stocks"
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:315
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:323
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:329
-#: erpnext/manufacturing/doctype/work_order/work_order.js:956
-#: erpnext/manufacturing/doctype/work_order/work_order.js:965
-#: erpnext/manufacturing/doctype/work_order/work_order.js:972
+#: erpnext/manufacturing/doctype/work_order/work_order.js:964
+#: erpnext/manufacturing/doctype/work_order/work_order.js:973
+#: erpnext/manufacturing/doctype/work_order/work_order.js:980
 #: erpnext/manufacturing/doctype/work_order/work_order_dashboard.py:14
 #: erpnext/public/js/stock_reservation.js:12
 #: erpnext/selling/doctype/sales_order/sales_order.js:109
@@ -75320,7 +75360,7 @@ msgstr "Le format de date détecté dans le fichier de relevé. Il est utilisé 
 msgid "The date of the transaction"
 msgstr "La date de la transaction"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1251
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1259
 msgid "The default BOM for that item will be fetched by the system. You can also change the BOM."
 msgstr "La nomenclature par défaut pour cet élément sera récupérée par le système. Vous pouvez également modifier la nomenclature."
 
@@ -75844,15 +75884,15 @@ msgstr "La valeur {0} est déjà attribuée à l'article existant {1}"
 msgid "The warehouse account(s) below are not of type 'Stock'. Please set a correct Stock asset account on the warehouse (Account Type must be 'Stock'):"
 msgstr "Le(s) compte(s) d'entrepôt ci-dessous ne sont pas de type 'Stock'. Veuillez définir un compte d'actif de stock correct sur l'entrepôt (le type de compte doit être 'Stock') :"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1279
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1287
 msgid "The warehouse where you store finished Items before they are shipped."
 msgstr "L'entrepôt où vous stockez les articles finis avant qu'ils ne soient expédiés."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1272
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1280
 msgid "The warehouse where you store your raw materials. Each required item can have a separate source warehouse. Group warehouse also can be selected as source warehouse. On submission of the Work Order, the raw materials will be reserved in these warehouses for production usage."
 msgstr "L'entrepôt où vous stockez vos matières premières. Chaque article requis peut avoir un entrepôt source distinct. L'entrepôt de groupe peut également être sélectionné comme entrepôt source. Lors de la soumission de l'ordre de travail, les matières premières seront réservées dans ces entrepôts pour la production."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1284
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1292
 msgid "The warehouse where your Items will be transferred when you begin production. Group Warehouse can also be selected as a Work in Progress warehouse."
 msgstr "L'entrepôt où vos articles seront transférés lorsque vous commencerez la production. L'entrepôt de groupe peut également être sélectionné comme entrepôt de travail en cours."
 
@@ -75860,7 +75900,7 @@ msgstr "L'entrepôt où vos articles seront transférés lorsque vous commencere
 msgid "The withdrawal or deposit amounts - only required if there's no amount column."
 msgstr "Les montants de retrait ou de dépôt — requis uniquement s'il n'y a pas de colonne de montant."
 
-#: erpnext/public/js/controllers/transaction.js:3551
+#: erpnext/public/js/controllers/transaction.js:3554
 #, python-brace-format
 msgid "The {0} contains Unit Price Items."
 msgstr "La {0} contient des articles à prix unitaire."
@@ -76310,7 +76350,7 @@ msgstr "Basé sur les transactions avec ce fournisseur. Voir la chronologie ci-d
 msgid "This is done to handle accounting for cases when Purchase Receipt is created after Purchase Invoice"
 msgstr "Cela sert à gérer comptablement les cas de réceptions créées après la facture d'achat"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1265
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1273
 msgid "This is enabled by default. If you want to plan materials for sub-assemblies of the Item you're manufacturing leave this enabled. If you plan and manufacture the sub-assemblies separately, you can disable this checkbox."
 msgstr "Cette option est activée par défaut. Si vous voulez planifier les matériaux pour les sous-ensembles de l'article que vous fabriquez, laissez cette option activée. Si vous planifiez et fabriquez les sous-ensembles séparément, vous pouvez désactiver cette case à cocher."
 
@@ -78959,6 +78999,11 @@ msgstr "Créances clients"
 msgid "Transaction"
 msgstr "Transaction"
 
+#. Label of a Workspace Sidebar Item
+#: erpnext/workspace_sidebar/payments.json
+msgid "Transaction Categories"
+msgstr "Catégories de transactions"
+
 #. Label of the transaction_currency (Link) field in DocType 'GL Entry'
 #. Label of the currency (Link) field in DocType 'Payment Request'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
@@ -80298,7 +80343,7 @@ msgstr "Transactions non rapprochées"
 msgid "Unreconciled {0} — reconcile"
 msgstr "{0} non rapproché(e) — rapprocher"
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:963
+#: erpnext/manufacturing/doctype/work_order/work_order.js:971
 #: erpnext/selling/doctype/sales_order/sales_order.js:122
 #: erpnext/stock/doctype/pick_list/pick_list.js:166
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:192
@@ -80677,7 +80722,7 @@ msgstr "Mise à jour des champs de coût et de facturation pour ce projet..."
 msgid "Updating Variants..."
 msgstr "Mise à jour des variantes..."
 
-#: erpnext/manufacturing/doctype/work_order/work_order.js:1227
+#: erpnext/manufacturing/doctype/work_order/work_order.js:1235
 msgid "Updating Work Order status"
 msgstr "Mise à jour du statut des bons de travail"
 
