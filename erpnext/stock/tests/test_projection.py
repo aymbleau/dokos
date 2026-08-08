@@ -28,6 +28,7 @@ from erpnext.stock.projection import (
 	AT_RISK_MARGIN_DAYS,
 	STATUS_COVERED,
 	STATUS_SHORT,
+	_position_sort_key,
 	coverage_date,
 	first_shortage_day,
 	get_buckets,
@@ -276,3 +277,82 @@ class TestSupplyCoverageContext(ERPNextTestSuite):
 		self.assertRaises(
 			frappe.ValidationError, get_supply_coverage_context, "Delivery Note", "does-not-matter"
 		)
+
+
+class TestNullWarehousePositions(ERPNextTestSuite):
+	"""Regression: a position with no warehouse must not crash the projection.
+
+	Reported from the desk as ``TypeError: '<' not supported between instances of 'str' and
+	'NoneType'`` — two positions for the same item where one had no warehouse made Python compare
+	the second tuple element. Sorting raw tuples that can hold ``None`` was simply wrong.
+	"""
+
+	def test_sort_key_orders_a_null_warehouse_without_raising(self):
+		keys = [
+			(("ITEM-A", "WH-2"), {}),
+			(("ITEM-A", None), {}),
+			((None, "WH-1"), {}),
+			(("ITEM-A", "WH-1"), {}),
+		]
+		ordered = [key for key, _ in sorted(keys, key=_position_sort_key)]
+		self.assertEqual(
+			ordered,
+			[(None, "WH-1"), ("ITEM-A", None), ("ITEM-A", "WH-1"), ("ITEM-A", "WH-2")],
+		)
+
+	def test_projection_survives_two_positions_for_one_item(self):
+		"""The exact shape that crashed: same item, one position with a warehouse, one without."""
+		series = {
+			("ITEM-A", "WH-1"): {"opening": 1.0, "balance": [1.0], "movements": []},
+			("ITEM-A", None): {"opening": 0.0, "balance": [0.0], "movements": []},
+		}
+		ordered = sorted(series.items(), key=_position_sort_key)
+		self.assertEqual([key for key, _ in ordered], [("ITEM-A", None), ("ITEM-A", "WH-1")])
+
+
+class TestWarehouseFallback(ERPNextTestSuite):
+	"""A line with no warehouse of its own falls back to the document's."""
+
+	def setUp(self):
+		self.warehouse = create_warehouse("_Test Fallback WH", company="_Test Company")
+		self.item = make_item(properties={"is_stock_item": 1}).name
+
+	def test_work_order_component_falls_back_to_the_order_warehouse(self):
+		"""``Work Order Item.source_warehouse`` is optional; the order's is the real source."""
+		wo = frappe.get_doc(
+			{
+				"doctype": "Work Order",
+				"production_item": self.item,
+				"qty": 1,
+				"company": "_Test Company",
+				"fg_warehouse": self.warehouse,
+				"source_warehouse": self.warehouse,
+				"wip_warehouse": self.warehouse,
+				"planned_start_date": nowdate(),
+			}
+		)
+		wo.append(
+			"required_items",
+			{"item_code": self.item, "required_qty": 3, "source_warehouse": None},
+		)
+		wo.insert(ignore_mandatory=True)
+
+		movements = get_movements([self.item], None, nowdate(), add_days(nowdate(), 30))
+		component = [m for m in movements if m["doctype"] == "Work Order" and m["qty"] < 0]
+		for movement in component:
+			self.assertIsNotNone(
+				movement["warehouse"], "a component with no source warehouse must inherit the order's"
+			)
+
+	def test_engine_and_context_agree_on_the_fallback_warehouse(self):
+		"""If the two disagreed, a line would read short while the stock sat in the warehouse."""
+		from erpnext.stock.projection import _parent_warehouse
+
+		doc = frappe._dict({"set_warehouse": self.warehouse})
+		self.assertEqual(_parent_warehouse(doc), self.warehouse)
+
+		wo_like = frappe._dict({"set_warehouse": None, "source_warehouse": self.warehouse})
+		self.assertEqual(_parent_warehouse(wo_like), self.warehouse)
+
+		nothing = frappe._dict({"set_warehouse": None, "source_warehouse": None, "wip_warehouse": None})
+		self.assertIsNone(_parent_warehouse(nothing))
