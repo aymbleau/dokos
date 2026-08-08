@@ -220,7 +220,7 @@ def _purchase_order_supply(items, warehouses, to_date) -> list[dict]:
 		.on(poi.parent == po.name)
 		.select(
 			poi.item_code,
-			poi.warehouse,
+			Coalesce(poi.warehouse, po.set_warehouse).as_("warehouse"),
 			poi.schedule_date.as_("date"),
 			((poi.qty - poi.received_qty) * poi.conversion_factor).as_("qty"),
 			po.name.as_("voucher"),
@@ -278,7 +278,7 @@ def _material_request_movements(items, warehouses, to_date) -> list[dict]:
 		.on(mri.parent == mr.name)
 		.select(
 			mri.item_code,
-			mri.warehouse,
+			Coalesce(mri.warehouse, mr.set_warehouse).as_("warehouse"),
 			mri.schedule_date.as_("date"),
 			(mri.stock_qty - mri.ordered_qty).as_("qty"),
 			mr.name.as_("voucher"),
@@ -348,7 +348,7 @@ def _sales_order_demand(items, warehouses, to_date) -> list[dict]:
 		.on(soi.parent == so.name)
 		.select(
 			soi.item_code,
-			soi.warehouse,
+			Coalesce(soi.warehouse, so.set_warehouse).as_("warehouse"),
 			soi.delivery_date.as_("date"),
 			(soi.stock_qty * net / soi.qty).as_("qty"),
 			so.name.as_("voucher"),
@@ -388,7 +388,7 @@ def _packed_item_demand(items, warehouses, to_date) -> list[dict]:
 		.on(soi.name == pi.parent_detail_docname)
 		.select(
 			pi.item_code,
-			pi.warehouse,
+			Coalesce(pi.warehouse, so.set_warehouse).as_("warehouse"),
 			soi.delivery_date.as_("date"),
 			(pi.qty * net / soi.qty).as_("qty"),
 			so.name.as_("voucher"),
@@ -436,7 +436,7 @@ def _work_order_demand(items, warehouses, to_date) -> list[dict]:
 		.on(woi.parent == wo.name)
 		.select(
 			woi.item_code,
-			woi.source_warehouse.as_("warehouse"),
+			Coalesce(woi.source_warehouse, wo.source_warehouse, wo.wip_warehouse).as_("warehouse"),
 			wo.planned_start_date.as_("date"),
 			(woi.required_qty - woi.transferred_qty).as_("qty"),
 			wo.name.as_("voucher"),
@@ -536,6 +536,17 @@ def coverage_date(balance: list[float], from_date) -> str | None:
 	return str(add_days(getdate(from_date), max(index - 1, 0)))
 
 
+def _position_sort_key(entry):
+	"""Sort key for an ``(item_code, warehouse)`` position.
+
+	A line can reach here with no warehouse — the document had none and neither did its parent —
+	and sorting raw tuples then raises ``TypeError`` comparing ``str`` to ``None``. Such a position
+	is still reported rather than dropped: demand nobody can place is worth seeing, not hiding.
+	"""
+	(item_code, warehouse), _series = entry
+	return (item_code or "", warehouse or "")
+
+
 # ---------------------------------------------------------------------------
 # Public — the bucketed projection
 # ---------------------------------------------------------------------------
@@ -563,7 +574,7 @@ def get_time_phased_projection(
 	series = get_daily_balances(items, warehouses, from_date, to_date)
 
 	rows = []
-	for (item_code, warehouse), entry in sorted(series.items()):
+	for (item_code, warehouse), entry in sorted(series.items(), key=_position_sort_key):
 		balance = entry["balance"]
 		row_buckets = []
 		for period in buckets:
@@ -700,13 +711,23 @@ def _document_lines(doc) -> list[dict]:
 				"idx": row.idx,
 				"item_code": row.item_code,
 				"item_name": row.get("item_name"),
-				"warehouse": row.get(spec["warehouse"]),
+				"warehouse": row.get(spec["warehouse"]) or _parent_warehouse(doc),
 				"required_qty": flt(qty),
 				"required_date": str(getdate(required_date or nowdate())),
 				"uom": row.get("stock_uom"),
 			}
 		)
 	return lines
+
+
+def _parent_warehouse(doc) -> str | None:
+	"""The document-level warehouse a blank line falls back to.
+
+	Must mirror the ``Coalesce`` fallbacks in the movement queries. If the two disagree, a line
+	looks up a position the engine filed under a different warehouse and is reported short while
+	the stock is sitting there.
+	"""
+	return doc.get("set_warehouse") or doc.get("source_warehouse") or doc.get("wip_warehouse")
 
 
 def _apply_coverage(line: dict, entry: dict | None, from_date) -> None:
