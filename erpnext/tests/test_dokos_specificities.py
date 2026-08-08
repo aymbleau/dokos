@@ -153,6 +153,15 @@ Structural guards
 - hooks source_link / app_logo_url stay on the dokos fork; dokos_logo.svg exists (#56656)   -> HERE (TestDokosStructuralGuards)
 - Request Payment "Payment Collection" tab/section/HTML fields on SI / SO / Subscription    -> HERE (TestDokosStructuralGuards)
 
+Item Price selection (diverges from upstream ERPNext, dokos!11264)
+- get_item_price orders by specificity: customer/supplier > company > batch > uom >
+  valid_from > name; upstream puts valid_from first, so a party price loses to a newer
+  generic one                                                                -> HERE (TestDokosItemPriceSelectionPriority)
+- get_price_list_rate_for defaults transaction_date to nowdate() so valid_from/valid_upto
+  is always enforced (an expired party price must not win on specificity)    -> HERE (TestDokosItemPriceSelectionPriority)
+- get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query
+                                                                             -> HERE (TestDokosItemPricingDashboard)
+
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json                   -> HERE (TestDokosFranceRegional)
@@ -180,6 +189,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, nowdate
 
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.tests.utils import ERPNextTestSuite
@@ -2114,6 +2124,109 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 
 		unlimited = get_item_prices(item_code=item)
 		self.assertFalse(unlimited["has_more"])
+
+
+class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
+	"""@dokos: ``get_item_price()`` orders candidate Item Prices by *specificity*:
+
+	    customer/supplier > company > batch_no > uom > valid_from > name
+
+	Upstream ERPNext puts ``valid_from`` first in the ORDER BY and the party last, so a
+	customer- or supplier-specific price loses to a generic one that merely has a more
+	recent ``valid_from``. ``stock/get_item_details.py`` is a heavily ported file, so a
+	port that restores the upstream ``orderby`` chain silently reverts this: nothing
+	crashes, the wrong price is simply billed (mode B).
+
+	The other half of the specificity lives in ``get_price_list_rate_for()``, which
+	defaults ``transaction_date`` to ``nowdate()`` so the ``valid_from``/``valid_upto``
+	window is always part of the WHERE clause. Upstream skips the validity filter
+	entirely when no date is passed -- harmless while ``valid_from`` was the top sort
+	key, but with the party promoted an *expired* party price would beat a currently
+	valid generic one.
+
+	These deliberately duplicate the ``# @dokos`` tests in
+	``stock/doctype/item_price/test_item_price.py``: that file is upstream's and gets
+	re-ported wholesale, this one does not.
+	"""
+
+	price_list = "_Test Dokos Priority PL"
+	customer = "_Test Customer"
+
+	def _prices(self, rows):
+		"""Rebuild the Item Price set of a dedicated item/price list, one dict per row."""
+		item = _ensure_item("_Test Dokos Price Priority Item")
+		price_list = _ensure(
+			"Price List", {"price_list_name": self.price_list}, {"selling": 1, "currency": "INR"}
+		)
+		frappe.db.delete("Item Price", {"item_code": item, "price_list": price_list})
+		for row in rows:
+			frappe.get_doc(
+				{
+					"doctype": "Item Price",
+					"item_code": item,
+					"price_list": price_list,
+					"uom": "_Test UOM",
+					**row,
+				}
+			).insert(ignore_permissions=True)
+		return item
+
+	def _rate(self, item, **ctx):
+		from erpnext.stock.get_item_details import get_price_list_rate_for
+
+		return get_price_list_rate_for(
+			{"price_list": self.price_list, "uom": "_Test UOM", "qty": 1, **ctx}, item
+		)
+
+	def test_party_price_outranks_newer_generic_price(self):
+		# with upstream's ordering the generic price wins on its newer valid_from.
+		item = self._prices(
+			[
+				{"price_list_rate": 50, "valid_from": add_days(nowdate(), -10)},
+				{"price_list_rate": 10, "valid_from": add_days(nowdate(), -300), "customer": self.customer},
+			]
+		)
+		self.addCleanup(frappe.db.rollback)
+
+		self.assertEqual(
+			self._rate(item, customer=self.customer, transaction_date=nowdate()),
+			10,
+			"the customer-specific price must outrank a generic price with a newer valid_from",
+		)
+
+	def test_valid_from_still_breaks_ties(self):
+		# valid_from keeps its tiebreaker role between two equally specific prices.
+		item = self._prices(
+			[
+				{"price_list_rate": 10, "valid_from": add_days(nowdate(), -300), "customer": self.customer},
+				{"price_list_rate": 30, "valid_from": add_days(nowdate(), -10), "customer": self.customer},
+			]
+		)
+		self.addCleanup(frappe.db.rollback)
+
+		self.assertEqual(self._rate(item, customer=self.customer, transaction_date=nowdate()), 30)
+
+	def test_validity_window_enforced_without_transaction_date(self):
+		# get_price_list_rate_for must default transaction_date to today; without that
+		# default the expired customer price wins on specificity alone.
+		item = self._prices(
+			[
+				{"price_list_rate": 50, "valid_from": add_days(nowdate(), -300)},
+				{
+					"price_list_rate": 10,
+					"valid_from": add_days(nowdate(), -300),
+					"valid_upto": add_days(nowdate(), -30),
+					"customer": self.customer,
+				},
+			]
+		)
+		self.addCleanup(frappe.db.rollback)
+
+		self.assertEqual(
+			self._rate(item, customer=self.customer),
+			50,
+			"an expired party price must not be returned when no transaction date is given",
+		)
 
 
 class TestDokosPostgresQueryParity(ERPNextTestSuite):
