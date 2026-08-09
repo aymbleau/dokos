@@ -9,6 +9,7 @@ from frappe.desk.form.assign_to import add as add_assignment
 from frappe.model.document import Document
 from frappe.share import add_docshare
 from frappe.utils import get_url, getdate, now
+from frappe.utils.html_utils import escape_html
 from frappe.utils.verified_command import get_signed_params
 
 
@@ -119,7 +120,7 @@ class Appointment(Document):
 			lead.append(
 				"notes",
 				{
-					"note": self.customer_details,
+					"note": escape_html(self.customer_details),
 					"added_by": frappe.session.user,
 					"added_on": now(),
 				},
