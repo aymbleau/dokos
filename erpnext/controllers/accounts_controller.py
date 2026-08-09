@@ -4254,9 +4254,13 @@ def get_new_child_item_warehouse(p_doc, item, trans_item: dict, child_doctype: s
 
 
 def is_warehouse_required_for_new_child_item(child_doctype: str, item, trans_item: dict) -> bool:
-	"""Sales Order always needs one; buying documents only for stock rows, as in validate_stock_item_warehouse."""
+	"""Only stock rows need a warehouse, as in buying.utils.validate_stock_item_warehouse."""
 	if child_doctype == "Sales Order Item":
-		return True
+		# @dokos: a Sales Order only needs a warehouse for stock items — Sales Order Item.warehouse
+		# is not mandatory and service / non-stock rows are legitimately warehouse-less. Restored
+		# from cc1d004882 ("fix: don't force warehouse when is not in stock"), whose `# @dokos`
+		# marker upstream PR #57876 dropped while rewriting this branch into a helper.
+		return bool(item.get("is_stock_item"))
 
 	if child_doctype in ("Purchase Order Item", "Supplier Quotation Item"):
 		return bool(item.is_stock_item and flt(trans_item.get("qty")) and not item.delivered_by_supplier)
