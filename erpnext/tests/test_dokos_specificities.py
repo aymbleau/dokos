@@ -255,6 +255,9 @@ Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
 - is_sales_item / is_purchase_item stay in the general_settings tab          -> HERE (TestDokosItemFormLayout)
 - no two value-carrying fields of an Item child table share a label (they would render as
   indistinguishable entries in the list-view filter selector)                -> HERE (TestDokosItemFormLayout)
+
+patches.txt tail (dokos-only entries live on the last lines, where every port appends its own)
+- erpnext.patches.v16_0.drop_orphan_banking_sidebar stays listed            -> HERE (TestDokosPatchesTxtIntegrity)
 """
 
 import ast
@@ -3010,6 +3013,23 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"erpnext.patches.v16_0.remove_invalid_navbar_items",
 			content,
 			"@dokos remove_invalid_navbar_items patch dropped from patches.txt by a port",
+		)
+
+	def test_dokos_banking_sidebar_patch_still_listed(self):
+		# @dokos: the dokos-only drop_orphan_banking_sidebar entry (dokos!11217, "make Bank
+		# Transaction reachable from the Payments workspace") sits on the LAST line of
+		# patches.txt, so every port that appends its own patch resolves the conflict by
+		# overwriting it. The module file survives, so test_every_patch_entry_resolves_to_a_module
+		# stays green while the patch silently stops running on existing sites.
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		with open(patches_txt) as f:
+			content = f.read()
+		self.assertIn(
+			"erpnext.patches.v16_0.drop_orphan_banking_sidebar",
+			content,
+			"@dokos drop_orphan_banking_sidebar patch dropped from patches.txt by a port",
 		)
 
 
