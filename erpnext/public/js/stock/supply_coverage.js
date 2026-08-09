@@ -460,7 +460,7 @@ erpnext.stock._run_action = function (frm, action) {
 
 erpnext.stock._make_material_request = function (frm, short_lines) {
 	frappe.model.open_mapped_doc({
-		method: "erpnext.selling.doctype.sales_order.sales_order.make_material_request",
+		method: "erpnext.selling.doctype.sales_order.mapper.make_material_request",
 		frm: frm,
 		freeze_message: __("Creating Material Request…"),
 		run_link_triggers: true,
