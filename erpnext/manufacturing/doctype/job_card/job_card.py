@@ -1574,15 +1574,13 @@ class JobCard(Document):
 		self.set_for_quantity(kwargs)
 		self.validate_complete_job_card_qty(kwargs)
 
-		self.pending_qty = flt(kwargs.pending_qty)
-		self.process_loss_qty = flt(kwargs.process_loss_qty)
+	def set_for_quantity(self, kwargs):
+		"""Qty to Manufacture of the completion dialog covers the current cycle only,
+		so the qty completed by the earlier cycles of this job card is kept."""
+		if not flt(kwargs.for_quantity):
+			return
 
-		self.add_completion_time_logs(kwargs)
-
-		# @dokos: the completion dialog posts auto_submit as a string, so "0" is truthy --
-		# cint() is what keeps a plain completion from silently submitting the job card.
-		if cint(kwargs.auto_submit):  # @dokos
-			self.auto_submit_job_card(kwargs.auto_submit)
+		self.for_quantity = flt(self.total_completed_qty) + flt(kwargs.for_quantity)
 
 	def set_for_quantity(self, kwargs):
 		"""Qty to Manufacture of the completion dialog covers the current cycle only,
@@ -1619,7 +1617,9 @@ class JobCard(Document):
 
 		self.validate_completion_qty_split(kwargs)
 
-	def add_completion_time_logs(self, kwargs):  # @dokos
+		self.pending_qty = flt(kwargs.pending_qty)
+		self.process_loss_qty = flt(kwargs.process_loss_qty)
+
 		if kwargs.end_time:
 			self.add_time_logs(
 				to_time=kwargs.end_time,
@@ -1643,6 +1643,31 @@ class JobCard(Document):
 		self.make_stock_entry_for_semi_fg_item(auto_submit)
 		frappe.msgprint(_("Job Card {0} has been completed").format(get_link_to_form("Job Card", self.name)))
 
+	def validate_completion_qty_split(self, kwargs):
+		if not flt(kwargs.for_quantity):
+			return
+
+		precision = self.precision("total_completed_qty")
+		accounted_qty = flt(
+			flt(kwargs.qty, precision)
+			+ flt(kwargs.pending_qty, precision)
+			+ flt(kwargs.process_loss_qty, precision)
+		)
+
+		if flt(accounted_qty, precision) == flt(kwargs.for_quantity, precision):
+			return
+
+		frappe.throw(
+			_(
+				"Completed Quantity ({0}), Pending Quantity ({1}) and Process Loss Quantity ({2}) must add up to the Qty to Manufacture ({3})."
+			).format(
+				bold(flt(kwargs.qty, precision)),
+				bold(flt(kwargs.pending_qty, precision)),
+				bold(flt(kwargs.process_loss_qty, precision)),
+				bold(flt(kwargs.for_quantity, precision)),
+			)
+		)
+
 	def get_consumed_process_loss(self):
 		table = frappe.qb.DocType("Stock Entry")
 		query = (
@@ -1659,10 +1684,7 @@ class JobCard(Document):
 		consumed_process_loss = self.get_consumed_process_loss()
 		ste = ManufactureEntry(
 			{
-				"for_quantity": self.for_quantity
-				- self.pending_qty
-				- self.manufactured_qty
-				- consumed_process_loss,
+				"for_quantity": self.get_qty_to_produce() - self.manufactured_qty - consumed_process_loss,
 				"process_loss_qty": max(self.process_loss_qty - consumed_process_loss, 0),
 				"job_card": self.name,
 				"skip_material_transfer": self.skip_material_transfer,
