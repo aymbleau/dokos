@@ -32,6 +32,7 @@ PANEL_DOCTYPES = {
 	"Sales Order": "selling/doctype/sales_order/sales_order.json",
 	"Material Request": "stock/doctype/material_request/material_request.json",
 	"Purchase Order": "buying/doctype/purchase_order/purchase_order.json",
+	"Work Order": "manufacturing/doctype/work_order/work_order.json",
 }
 
 
@@ -200,3 +201,26 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
 		for method in re.findall(r'method:\s*"(erpnext\.[\w.]+)"', script):
 			self.assertTrue(callable(frappe.get_attr(method)), f"{method} does not resolve")
+
+	def test_shortage_actions_point_at_real_mappers(self):
+		"""An action whose method does not resolve fails silently in the browser.
+
+		The panel reads `action.method` straight from the contract, so a typo here surfaces as a
+		button that does nothing — worth catching in the suite instead.
+		"""
+		import frappe
+
+		from erpnext.stock.projection import SHORTAGE_ACTIONS
+
+		for doctype, action in SHORTAGE_ACTIONS.items():
+			self.assertTrue(callable(frappe.get_attr(action["method"])), f"{doctype}: {action['method']}")
+
+	def test_panel_does_not_hardcode_a_mapper(self):
+		"""Adding a surface must be a server-side entry, not a new branch in the JS."""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		self.assertIn("action.method", script)
+		self.assertNotIn(
+			"sales_order.make_material_request",
+			script,
+			"the mapper belongs to the action in the contract, not to the panel",
+		)
