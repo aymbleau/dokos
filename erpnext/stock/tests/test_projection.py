@@ -26,8 +26,14 @@ from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.projection import (
 	AT_RISK_MARGIN_DAYS,
+	MODE_DEMAND,
+	MODE_SUPPLY,
 	STATUS_COVERED,
+	STATUS_LATE,
+	STATUS_ON_TIME,
 	STATUS_SHORT,
+	STATUS_TIGHT,
+	TIGHT_ARRIVAL_DAYS,
 	_position_sort_key,
 	coverage_date,
 	first_shortage_day,
@@ -356,3 +362,88 @@ class TestWarehouseFallback(ERPNextTestSuite):
 
 		nothing = frappe._dict({"set_warehouse": None, "source_warehouse": None, "wip_warehouse": None})
 		self.assertIsNone(_parent_warehouse(nothing))
+
+
+class TestArrivalCoverage(ERPNextTestSuite):
+	"""The supply side: a purchase order is judged by the demand waiting for it.
+
+	Asking "is this line covered" of a purchase order is meaningless — its own delivery lands on
+	the very date it would be measured against, so it covers itself and reads green on every order
+	forever. That was the first implementation, and it was structurally incapable of reporting a
+	problem. These tests pin the question that replaced it: *who is waiting, and since when?*
+	"""
+
+	def setUp(self):
+		self.warehouse = create_warehouse("_Test Arrival WH", company="_Test Company")
+		self.item = make_item(properties={"is_stock_item": 1}).name
+
+	def test_a_delivery_nobody_waits_for_is_on_time(self):
+		po = purchase_order_arriving(self.item, self.warehouse, 10, add_days(nowdate(), 20))
+
+		context = get_supply_coverage_context("Purchase Order", po.name)
+		line = next(line for line in context["lines"] if line["item_code"] == self.item)
+
+		self.assertEqual(context["mode"], MODE_SUPPLY)
+		self.assertEqual(line["status"], STATUS_ON_TIME)
+		self.assertEqual(line["days_late"], 0)
+		self.assertEqual(line["waiting"], [])
+		self.assertEqual(context["tone"], "green")
+
+	def test_a_delivery_arriving_after_the_demand_is_late(self):
+		"""The regression that motivated the whole supply-side rework."""
+		so = make_sales_order(item_code=self.item, warehouse=self.warehouse, qty=5)
+		po = purchase_order_arriving(self.item, self.warehouse, 5, add_days(so.delivery_date, 30))
+
+		context = get_supply_coverage_context("Purchase Order", po.name)
+		line = next(line for line in context["lines"] if line["item_code"] == self.item)
+
+		self.assertEqual(line["status"], STATUS_LATE)
+		self.assertEqual(line["days_late"], 30)
+		self.assertEqual(line["needed_by"], str(getdate(so.delivery_date)))
+		self.assertEqual(context["tone"], "red")
+		self.assertEqual(context["blocking_item"], self.item)
+
+	def test_a_late_delivery_names_who_is_waiting(self):
+		"""A buyer chasing a supplier needs to know what is at stake, not just a date."""
+		so = make_sales_order(item_code=self.item, warehouse=self.warehouse, qty=5)
+		po = purchase_order_arriving(self.item, self.warehouse, 5, add_days(so.delivery_date, 30))
+
+		context = get_supply_coverage_context("Purchase Order", po.name)
+		line = next(line for line in context["lines"] if line["item_code"] == self.item)
+
+		vouchers = [entry["voucher"] for entry in line["waiting"]]
+		self.assertIn(so.name, vouchers, "the sales order waiting on this delivery must be named")
+		waiting = next(entry for entry in line["waiting"] if entry["voucher"] == so.name)
+		self.assertEqual(waiting["qty"], 5, "waiting demand is reported as a positive quantity")
+
+	def test_a_delivery_landing_just_in_time_is_tight_not_late(self):
+		so = make_sales_order(item_code=self.item, warehouse=self.warehouse, qty=5)
+		po = purchase_order_arriving(
+			self.item, self.warehouse, 5, add_days(so.delivery_date, TIGHT_ARRIVAL_DAYS)
+		)
+
+		context = get_supply_coverage_context("Purchase Order", po.name)
+		line = next(line for line in context["lines"] if line["item_code"] == self.item)
+
+		self.assertEqual(line["status"], STATUS_TIGHT)
+		self.assertEqual(context["tone"], "amber")
+
+	def test_the_order_does_not_cover_itself(self):
+		"""Directly pins the defect: without excluding its own supply this reads on-time."""
+		so = make_sales_order(item_code=self.item, warehouse=self.warehouse, qty=5)
+		po = purchase_order_arriving(self.item, self.warehouse, 5, add_days(so.delivery_date, 30))
+
+		# The order's own delivery must not appear among the movements it is measured against.
+		movements = get_movements(
+			[self.item], [self.warehouse], nowdate(), add_days(nowdate(), 200), exclude_voucher=po.name
+		)
+		self.assertNotIn(po.name, [movement["voucher"] for movement in movements])
+
+	def test_sales_order_still_uses_the_demand_question(self):
+		"""The two modes must not bleed into each other."""
+		so = make_sales_order(item_code=self.item, warehouse=self.warehouse, qty=5)
+
+		context = get_supply_coverage_context("Sales Order", so.name)
+		self.assertEqual(context["mode"], MODE_DEMAND)
+		self.assertIn(STATUS_SHORT, context["counts"])
+		self.assertNotIn(STATUS_LATE, context["counts"])
