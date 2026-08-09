@@ -153,12 +153,19 @@ def resolve_warehouses(warehouse=None) -> list[str] | None:
 # ---------------------------------------------------------------------------
 
 
-def get_movements(items=None, warehouses=None, from_date=None, to_date=None) -> list[dict]:
+def get_movements(
+	items=None, warehouses=None, from_date=None, to_date=None, exclude_voucher=None
+) -> list[dict]:
 	"""Return every dated stock movement expected between two dates.
 
 	Each row is ``{item_code, warehouse, date, qty, doctype, voucher}`` with ``qty`` **signed** —
 	positive for incoming supply, negative for demand. Rows dated before ``from_date`` are clamped
 	to it (see the module docstring on overdue documents).
+
+	``exclude_voucher`` drops one document's own movements. A purchase order asked "is this
+	covered?" answers yes every time, because its own delivery lands on the very date it is
+	measured against. Taking it out of the balance is what turns the question into a useful one:
+	*what is waiting for this, and since when?*
 	"""
 	from_date, to_date = getdate(from_date or nowdate()), getdate(to_date)
 
@@ -184,6 +191,8 @@ def get_movements(items=None, warehouses=None, from_date=None, to_date=None) -> 
 		if date < from_date:
 			date = from_date
 		if date > to_date:
+			continue
+		if exclude_voucher and row.get("voucher") == exclude_voucher:
 			continue
 		row["date"] = date
 		row["qty"] = qty
@@ -477,7 +486,9 @@ def get_opening_balances(items=None, warehouses=None) -> dict:
 # ---------------------------------------------------------------------------
 
 
-def get_daily_balances(items=None, warehouses=None, from_date=None, to_date=None) -> dict:
+def get_daily_balances(
+	items=None, warehouses=None, from_date=None, to_date=None, exclude_voucher=None
+) -> dict:
 	"""Walk every ``(item, warehouse)`` day by day and return its running balance.
 
 	Returns ``{(item_code, warehouse): {"opening": float, "balance": [float, ...],
@@ -490,7 +501,7 @@ def get_daily_balances(items=None, warehouses=None, from_date=None, to_date=None
 		return {}
 
 	opening = get_opening_balances(items, warehouses)
-	movements = get_movements(items, warehouses, from_date, to_date)
+	movements = get_movements(items, warehouses, from_date, to_date, exclude_voucher)
 
 	series = {}
 	for key, value in opening.items():
@@ -624,15 +635,35 @@ def get_time_phased_projection(
 # Public — the document coverage contract
 # ---------------------------------------------------------------------------
 
-#: Per-doctype extraction of "what does this document need, where, and by when".
-#: Adding a doctype is adding an entry here — the rest of the contract is doctype-agnostic.
-LINE_SOURCES = {
+# A document's lines mean one of two opposite things, and the panel has to ask a different
+# question of each.
+#
+# On a **demand** document the lines are obligations: stock you owe a customer, or components a
+# work order will consume. The question is "can I cover this by the date it is needed".
+#
+# On a **supply** document the lines are promises made *to* you. Asking whether they are covered is
+# meaningless — a purchase order always covers itself, because its own delivery lands on the very
+# date it would be measured against, so the panel would report green on every order forever. The
+# useful question is the mirror image: "**who is waiting for this, and since when?**"
+
+#: Demand documents — lines are obligations needing cover.
+DEMAND_LINE_SOURCES = {
 	"Sales Order": {
 		"table": "items",
 		"qty": lambda row: flt(row.stock_qty) - (flt(row.delivered_qty) * flt(row.conversion_factor or 1)),
 		"warehouse": "warehouse",
 		"date": "delivery_date",
 	},
+	"Work Order": {
+		"table": "required_items",
+		"qty": lambda row: flt(row.required_qty) - flt(row.transferred_qty),
+		"warehouse": "source_warehouse",
+		"date": None,  # taken from the parent's planned_start_date
+	},
+}
+
+#: Supply documents — lines are incoming stock, measured against the demand waiting for it.
+SUPPLY_LINE_SOURCES = {
 	"Material Request": {
 		"table": "items",
 		"qty": lambda row: flt(row.stock_qty) - flt(row.ordered_qty),
@@ -645,13 +676,17 @@ LINE_SOURCES = {
 		"warehouse": "warehouse",
 		"date": "schedule_date",
 	},
-	"Work Order": {
-		"table": "required_items",
-		"qty": lambda row: flt(row.required_qty) - flt(row.transferred_qty),
-		"warehouse": "source_warehouse",
-		"date": None,  # taken from the parent's planned_start_date
-	},
 }
+
+#: A delivery landing this close to the demand waiting for it is "tight" rather than "on time".
+TIGHT_ARRIVAL_DAYS = 3
+
+STATUS_LATE = "late"
+STATUS_TIGHT = "tight"
+STATUS_ON_TIME = "on_time"
+
+MODE_DEMAND = "demand"
+MODE_SUPPLY = "supply"
 
 
 @frappe.whitelist()
@@ -665,15 +700,19 @@ def get_supply_coverage_context(reference_doctype: str, reference_name: str) -> 
 	One call, deliberately: the panel renders N lines and must never fan out into a per-line
 	fetch. Everything below is three queries regardless of how many lines the document has.
 	"""
-	if reference_doctype not in LINE_SOURCES:
+	if reference_doctype in DEMAND_LINE_SOURCES:
+		mode = MODE_DEMAND
+	elif reference_doctype in SUPPLY_LINE_SOURCES:
+		mode = MODE_SUPPLY
+	else:
 		frappe.throw(_("Supply coverage is not available for {0}").format(_(reference_doctype)))
 
 	frappe.has_permission(reference_doctype, "read", doc=reference_name, throw=True)
 	doc = frappe.get_doc(reference_doctype, reference_name)
 
-	lines = _document_lines(doc)
+	lines = _document_lines(doc, mode)
 	if not lines:
-		return _empty_context(reference_doctype)
+		return _empty_context(reference_doctype, mode)
 
 	from_date = getdate(nowdate())
 	horizon = add_days(max(getdate(line["required_date"]) for line in lines), COVERAGE_LOOKAHEAD_DAYS)
@@ -683,18 +722,28 @@ def get_supply_coverage_context(reference_doctype: str, reference_name: str) -> 
 		warehouses=list({line["warehouse"] for line in lines if line["warehouse"]}) or None,
 		from_date=from_date,
 		to_date=horizon,
+		# On a supply document, measure the world *without* this delivery — otherwise it covers
+		# itself and every line reads green.
+		exclude_voucher=reference_name if mode == MODE_SUPPLY else None,
 	)
 
+	apply = _apply_coverage if mode == MODE_DEMAND else _apply_arrival
 	for line in lines:
-		_apply_coverage(line, series.get((line["item_code"], line["warehouse"])), from_date)
+		apply(line, series.get((line["item_code"], line["warehouse"])), from_date)
 
-	lines.sort(key=lambda line: (_STATUS_RANK[line["status"]], getdate(line["required_date"])))
-	return _build_context(reference_doctype, lines, from_date)
+	rank = _STATUS_RANK if mode == MODE_DEMAND else _ARRIVAL_RANK
+	lines.sort(key=lambda line: (rank[line["status"]], getdate(line["required_date"])))
+	return _build_context(reference_doctype, lines, from_date, mode)
 
 
-def _document_lines(doc) -> list[dict]:
-	"""Flatten a document into ``{item_code, warehouse, required_qty, required_date}`` rows."""
-	spec = LINE_SOURCES[doc.doctype]
+def _document_lines(doc, mode: str = MODE_DEMAND) -> list[dict]:
+	"""Flatten a document into ``{item_code, warehouse, required_qty, required_date}`` rows.
+
+	``required_date`` is when the stock is *needed* on a demand document and when it is *expected*
+	on a supply one — the same column, read from the opposite side.
+	"""
+	sources = DEMAND_LINE_SOURCES if mode == MODE_DEMAND else SUPPLY_LINE_SOURCES
+	spec = sources[doc.doctype]
 	parent_date = getattr(doc, "planned_start_date", None)
 
 	lines = []
@@ -789,9 +838,68 @@ def _apply_coverage(line: dict, entry: dict | None, from_date) -> None:
 
 
 _STATUS_RANK = {STATUS_SHORT: 0, STATUS_AT_RISK: 1, STATUS_COVERED: 2}
+_ARRIVAL_RANK = {STATUS_LATE: 0, STATUS_TIGHT: 1, STATUS_ON_TIME: 2}
 
 
-def _build_context(reference_doctype: str, lines: list[dict], from_date) -> dict:
+def _apply_arrival(line: dict, entry: dict | None, from_date) -> None:
+	"""Judge one incoming line by the demand already waiting for it.
+
+	The balance handed in here excludes this document's own delivery, so a shortage before the
+	arrival date is real: somebody needs the stock and it is not there yet. The gap between the day
+	the item runs out and the day this lands is how late the delivery is, in days, for whoever is
+	waiting.
+	"""
+	arrival_day = (getdate(line["required_date"]) - getdate(from_date)).days
+
+	if not entry:
+		# Nothing on hand and no other movements: nothing is waiting on this delivery.
+		line.update(
+			on_hand=0.0,
+			waiting=[],
+			needed_by=None,
+			days_late=0,
+			status=STATUS_ON_TIME,
+		)
+		return
+
+	balance = entry["balance"]
+	arrival_day = max(0, min(arrival_day, len(balance) - 1))
+
+	# The first day the item goes short without this delivery is the day someone starts waiting.
+	shortage_day = first_shortage_day(balance[: arrival_day + 1])
+
+	if shortage_day is None:
+		status, days_late, needed_by = STATUS_ON_TIME, 0, None
+	else:
+		days_late = arrival_day - shortage_day
+		needed_by = str(add_days(getdate(from_date), shortage_day))
+		status = STATUS_LATE if days_late > TIGHT_ARRIVAL_DAYS else STATUS_TIGHT
+
+	# Who is waiting: the demand this delivery is expected to serve, up to its arrival.
+	waiting = [
+		{
+			"date": str(movement["date"]),
+			"qty": -movement["qty"],
+			"doctype": movement["doctype"],
+			"voucher": movement["voucher"],
+		}
+		for movement in entry["movements"]
+		if movement["qty"] < 0 and (movement["date"] - getdate(from_date)).days <= arrival_day
+	]
+
+	line.update(
+		on_hand=entry["opening"],
+		waiting=waiting,
+		needed_by=needed_by,
+		days_late=days_late,
+		status=status,
+	)
+
+
+def _build_context(reference_doctype: str, lines: list[dict], from_date, mode: str) -> dict:
+	if mode == MODE_SUPPLY:
+		return _build_arrival_context(reference_doctype, lines, from_date)
+
 	counts = {
 		STATUS_SHORT: sum(1 for line in lines if line["status"] == STATUS_SHORT),
 		STATUS_AT_RISK: sum(1 for line in lines if line["status"] == STATUS_AT_RISK),
@@ -828,20 +936,74 @@ def _build_context(reference_doctype: str, lines: list[dict], from_date) -> dict
 		"coverage_date": blocking["clears_on"] if blocking else None,
 		"blocking_item": blocking["item_code"] if blocking else None,
 		"lines": lines,
+		"mode": MODE_DEMAND,
 		"actions": _available_actions(reference_doctype, short),
 	}
 
 
-def _empty_context(reference_doctype: str) -> dict:
+def _build_arrival_context(reference_doctype: str, lines: list[dict], from_date) -> dict:
+	"""The supply-side headline: not "am I covered" but "who is waiting, and how long".
+
+	Deliberately counts *late* lines rather than on-time ones. On a purchase order the on-time
+	lines are the uninteresting majority; the buyer opened the document because of the other kind.
+	"""
+	counts = {
+		STATUS_LATE: sum(1 for line in lines if line["status"] == STATUS_LATE),
+		STATUS_TIGHT: sum(1 for line in lines if line["status"] == STATUS_TIGHT),
+		STATUS_ON_TIME: sum(1 for line in lines if line["status"] == STATUS_ON_TIME),
+	}
+	late = counts[STATUS_LATE]
+
+	if late:
+		tone = "red"
+	elif counts[STATUS_TIGHT]:
+		tone = "amber"
+	else:
+		tone = "green"
+
+	if late:
+		headline = _("{0} of {1} lines arrive after they are needed.").format(late, len(lines))
+	elif counts[STATUS_TIGHT]:
+		headline = _("Every line arrives in time, some only just.")
+	else:
+		headline = _("Nothing is waiting on this delivery.")
+
+	# The line keeping people waiting longest is the one to chase first.
+	worst = None
+	for line in lines:
+		if line["status"] == STATUS_LATE and (not worst or line["days_late"] > worst["days_late"]):
+			worst = line
+
+	return {
+		"reference_doctype": reference_doctype,
+		"from_date": str(from_date),
+		"headline": headline,
+		"tone": tone,
+		"counts": counts,
+		"coverage_date": worst["needed_by"] if worst else None,
+		"blocking_item": worst["item_code"] if worst else None,
+		"lines": lines,
+		"mode": MODE_SUPPLY,
+		"actions": [],
+	}
+
+
+def _empty_context(reference_doctype: str, mode: str = MODE_DEMAND) -> dict:
+	empty_counts = (
+		{STATUS_SHORT: 0, STATUS_AT_RISK: 0, STATUS_COVERED: 0}
+		if mode == MODE_DEMAND
+		else {STATUS_LATE: 0, STATUS_TIGHT: 0, STATUS_ON_TIME: 0}
+	)
 	return {
 		"reference_doctype": reference_doctype,
 		"from_date": str(getdate(nowdate())),
 		"headline": _("Nothing to cover on this document."),
 		"tone": "green",
-		"counts": {STATUS_SHORT: 0, STATUS_AT_RISK: 0, STATUS_COVERED: 0},
+		"counts": empty_counts,
 		"coverage_date": None,
 		"blocking_item": None,
 		"lines": [],
+		"mode": mode,
 		"actions": [],
 	}
 
