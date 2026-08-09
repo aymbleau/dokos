@@ -115,6 +115,28 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 			"the panel must read the shared coverage contract, not query documents itself",
 		)
 
+	def test_tab_is_hidden_when_there_is_nothing_to_cover(self):
+		"""An order of services has nothing to cover; the tab must not appear at all.
+
+		Three properties, because each has its own way of silently regressing:
+		the tab starts hidden (no flash of an empty tab while the call is in flight), it is only
+		shown once lines come back, and it is hidden again on an empty result.
+		"""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+
+		self.assertIn("erpnext.stock.toggle_tab", script)
+		self.assertIn(
+			"toggle_tab(frm, false)", script, "the tab must start hidden and hide on an empty result"
+		)
+		self.assertIn("toggle_tab(frm, true)", script, "the tab is never shown")
+
+		# Driving the Tab object directly is the point: set_df_property alone leaves the tab link.
+		self.assertIn("tab.toggle(show)", script, "set_df_property alone does not hide the tab link")
+
+	def test_hiding_the_tab_does_not_strand_the_user_on_it(self):
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		self.assertIn("get_active_tab", script, "hiding the active tab must move the user to a visible one")
+
 	def test_panel_makes_exactly_one_context_call(self):
 		"""The panel renders N lines and must never fan out into a per-line fetch.
 

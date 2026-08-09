@@ -20,10 +20,8 @@
 	gap: 1.25rem;
 	margin-bottom: 1.5rem;
 
-	.sc-empty {
-		color: var(--ink-gray-5);
-		margin-bottom: 0.75rem;
-	}
+	// No empty state: when there is nothing to cover the tab is hidden outright, so there is never
+	// an empty panel to style.
 
 	// --- Summary card -----------------------------------------------------
 	.sc-summary {

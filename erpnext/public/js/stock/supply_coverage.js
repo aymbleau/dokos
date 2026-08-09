@@ -33,6 +33,11 @@ erpnext.stock.setup_supply_coverage = function (frm) {
 	if (frm.is_new() || frm.doc.docstatus !== 1) return;
 	if (!frm.get_field("dokos_supply_coverage_html")) return;
 
+	// Hidden until we know there is something to show. An order of services, or one already
+	// delivered, has nothing to cover — an empty tab is a promise the panel cannot keep, and the
+	// user pays for it on every order by scanning a tab that never says anything.
+	erpnext.stock.toggle_tab(frm, false);
+
 	frappe.call({
 		method: COVERAGE_CONTEXT_METHOD,
 		args: { reference_doctype: frm.doctype, reference_name: frm.doc.name },
@@ -40,20 +45,45 @@ erpnext.stock.setup_supply_coverage = function (frm) {
 	});
 };
 
+/**
+ * Show or hide the whole tab.
+ *
+ * `set_df_property` refreshes the field control but not the tab link, so the Tab object has to be
+ * driven directly — same reason, and same shape, as erpnext.proforma.toggle_tab on this doctype.
+ */
+erpnext.stock.toggle_tab = function (frm, show) {
+	const tab = frm.get_field("dokos_supply_coverage_html")?.tab;
+	if (!tab) {
+		frm.set_df_property("dokos_supply_coverage_tab", "hidden", show ? 0 : 1);
+		return;
+	}
+
+	// Never strand the user on a tab that is about to disappear.
+	if (!show && frm.get_active_tab?.() === tab) {
+		frm.layout?.tabs?.find((other) => other !== tab && !other.hidden)?.set_active();
+	}
+
+	tab.df.hidden = show ? 0 : 1;
+	tab.toggle(show);
+};
+
 erpnext.stock._render_coverage = function (frm, context) {
 	const field = frm.get_field("dokos_supply_coverage_html");
 	if (!field || !field.$wrapper) return;
 
-	const $wrap = field.$wrapper.empty().addClass("sc-section");
+	// Nothing to cover: leave the tab hidden rather than showing an empty one.
 	if (!context || !context.lines || !context.lines.length) {
-		$wrap.append($(`<p class="sc-empty">${__("Nothing on this order needs stock cover.")}</p>`));
+		field.$wrapper.empty();
 		erpnext.stock._render_lines(frm, context);
+		erpnext.stock.toggle_tab(frm, false);
 		return;
 	}
 
+	const $wrap = field.$wrapper.empty().addClass("sc-section");
 	$wrap.append(erpnext.stock._render_headline(frm, context));
 	$wrap.append(erpnext.stock._render_timeline(context));
 	erpnext.stock._render_lines(frm, context);
+	erpnext.stock.toggle_tab(frm, true);
 };
 
 // ---------------------------------------------------------------------------
