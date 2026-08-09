@@ -1564,9 +1564,7 @@ class JobCard(Document):
 
 		self.validate_completion_qty_split(kwargs)
 
-		self.pending_qty = flt(kwargs.pending_qty)
-		self.process_loss_qty = flt(kwargs.process_loss_qty)
-
+	def add_completion_time_logs(self, kwargs):  # @dokos
 		if kwargs.end_time:
 			self.add_time_logs(
 				to_time=kwargs.end_time,
