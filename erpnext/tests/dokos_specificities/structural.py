@@ -99,7 +99,24 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"@dokos payment_reference_doctypes no longer maps Payment Request",
 		)
 		# the referenced controller must resolve — a moved class fails the same way
-		self.assertTrue(callable(frappe.get_attr(mapping["Payment Request"])))
+		controller = frappe.get_attr(mapping["Payment Request"])
+		self.assertTrue(callable(controller))
+
+		# @dokos: registering the doctype is only half the contract — the controller must also
+		# implement the protocol methods, and payments/controllers/payment_controller.py
+		# dispatches them behind `hasattr(ref, ...)`, so a missing method is a *silent* no-op:
+		# the gateway confirms, nothing settles, no Payment Entry is created, nothing raises.
+		# MR !11283 (port of erpnext#57899) proved the hook check alone is blind — that PR's
+		# `restrict_globals=True` hunk anchored on a `get_message` body dokos does not have,
+		# landed at the wrong offset, and consumed the whole `on_payment_paid` method while
+		# leaving this hook untouched. Assert the methods themselves.
+		for method in ("on_payment_paid", "on_payment_failed", "on_payment_refunded"):
+			self.assertTrue(
+				callable(getattr(controller, method, None)),
+				f"@dokos PaymentRequest.{method} dropped — the payments app dispatches the "
+				"PaymentReferenceDocument protocol via hasattr(), so online payments silently "
+				"stop being settled instead of raising",
+			)
 
 	def test_hooks_keep_dokos_branding(self):
 		# @dokos: source_link + app_logo_url point at the dokos fork, not upstream
