@@ -185,3 +185,18 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 			2,  # the declaration, and its single use
 			"more than one call site suggests the panel started fetching per line",
 		)
+
+	def test_the_action_mapper_actually_exists(self):
+		"""A mapper path that does not resolve is a button that silently does nothing.
+
+		The panel names the method as a string, so nothing fails until a user clicks it — and the
+		Sales Order mapper is at `sales_order.mapper`, not `sales_order.sales_order`, which is
+		exactly the mistake this caught.
+		"""
+		import re
+
+		import frappe
+
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		for method in re.findall(r'method:\s*"(erpnext\.[\w.]+)"', script):
+			self.assertTrue(callable(frappe.get_attr(method)), f"{method} does not resolve")
