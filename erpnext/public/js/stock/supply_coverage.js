@@ -1,0 +1,366 @@
+frappe.provide("erpnext.stock"); // @dokos
+
+/**
+ * Supply & Coverage panel. // @dokos
+ *
+ * The fulfilment twin of the Payment Collection panel: it answers, on the document itself,
+ * "can I deliver this, when, and what do I do about it" — so a user can spot a shortage and fix
+ * it without opening the Stock Projection report or reading Bin by hand.
+ *
+ * Same mechanics as payment_collection.js — a tab, HTML fields, ONE whitelisted context call,
+ * Espresso tokens, real frappe.ui atoms. Different picture: payment is a lifecycle and gets a
+ * stepper; coverage is a portfolio over time and gets a timeline, one row per line.
+ *
+ * Written for four callers from the start (Sales Order here, then Material Request, Purchase Order
+ * and Work Order): everything below is driven by the context payload, not by the doctype.
+ */
+
+const COVERAGE_CONTEXT_METHOD = "erpnext.stock.projection.get_supply_coverage_context";
+
+const STATUS_LABEL = {
+	short: __("Short"),
+	at_risk: __("At risk"),
+	covered: __("Covered"),
+};
+
+const TONE_CLASS = { red: "sc-tone-red", amber: "sc-tone-amber", green: "sc-tone-green" };
+
+// A one-day gap on a six-month horizon is sub-pixel. Floor it so a real shortage stays visible;
+// this overstates very short gaps slightly, which is the right way round to be wrong.
+const MIN_SEGMENT_PERCENT = 0.4;
+
+erpnext.stock.setup_supply_coverage = function (frm) {
+	if (frm.is_new() || frm.doc.docstatus !== 1) return;
+	if (!frm.get_field("dokos_supply_coverage_html")) return;
+
+	frappe.call({
+		method: COVERAGE_CONTEXT_METHOD,
+		args: { reference_doctype: frm.doctype, reference_name: frm.doc.name },
+		callback: ({ message }) => erpnext.stock._render_coverage(frm, message),
+	});
+};
+
+erpnext.stock._render_coverage = function (frm, context) {
+	const field = frm.get_field("dokos_supply_coverage_html");
+	if (!field || !field.$wrapper) return;
+
+	const $wrap = field.$wrapper.empty().addClass("sc-section");
+	if (!context || !context.lines || !context.lines.length) {
+		$wrap.append($(`<p class="sc-empty">${__("Nothing on this order needs stock cover.")}</p>`));
+		erpnext.stock._render_lines(frm, context);
+		return;
+	}
+
+	$wrap.append(erpnext.stock._render_headline(frm, context));
+	$wrap.append(erpnext.stock._render_timeline(context));
+	erpnext.stock._render_lines(frm, context);
+};
+
+// ---------------------------------------------------------------------------
+// Zone 1 — the headline
+// ---------------------------------------------------------------------------
+
+erpnext.stock._render_headline = function (frm, context) {
+	const tone = TONE_CLASS[context.tone] || TONE_CLASS.green;
+	const $card = $(`<div class="sc-summary ${tone}"></div>`);
+
+	$card.append($("<p class='sc-headline'></p>").text(context.headline));
+
+	const counts = context.counts || {};
+	const $counts = $("<div class='sc-counts'></div>").appendTo($card);
+	[
+		["covered", counts.covered],
+		["at_risk", counts.at_risk],
+		["short", counts.short],
+	].forEach(([status, count]) => {
+		if (!count) return;
+		$counts.append(
+			$(`<span class="sc-pill sc-${status}"></span>`).text(`${count} ${STATUS_LABEL[status]}`)
+		);
+	});
+
+	if (context.coverage_date) {
+		$card.append(
+			$("<p class='sc-sub'></p>").text(
+				__("Earliest full coverage {0} — held by {1}.", [
+					frappe.datetime.str_to_user(context.coverage_date),
+					context.blocking_item || "",
+				])
+			)
+		);
+	}
+
+	const $actions = $("<div class='sc-actions'></div>").appendTo($card);
+	(context.actions || []).forEach((action) => {
+		$(`<button class="btn btn-sm ${action.primary ? "btn-primary" : "btn-default"}"></button>`)
+			.text(action.label)
+			.on("click", () => erpnext.stock._run_action(frm, action))
+			.appendTo($actions);
+	});
+
+	return $card;
+};
+
+// ---------------------------------------------------------------------------
+// Zone 2 — the coverage timeline
+// ---------------------------------------------------------------------------
+
+erpnext.stock._render_timeline = function (context) {
+	const scale = erpnext.stock._timeline_scale(context);
+	if (!scale) return $();
+
+	const $tl = $("<div class='sc-timeline'></div>");
+	$tl.append(erpnext.stock._render_axis(scale));
+
+	const $rows = $("<div class='sc-rows'></div>").appendTo($tl);
+	context.lines.forEach((line) => $rows.append(erpnext.stock._render_row(line, scale)));
+
+	$tl.append(erpnext.stock._render_legend());
+	return $tl;
+};
+
+/** Day-zero and span shared by every row, so all bars use one axis. */
+erpnext.stock._timeline_scale = function (context) {
+	const days = (from, to) => frappe.datetime.get_day_diff(to, from);
+	const start = context.from_date;
+
+	let last = start;
+	context.lines.forEach((line) => {
+		[line.required_date, line.clears_on, line.covered_until].forEach((date) => {
+			if (date && days(start, date) > days(start, last)) last = date;
+		});
+		(line.incoming || []).forEach((movement) => {
+			if (movement.date && days(start, movement.date) > days(start, last)) last = movement.date;
+		});
+	});
+
+	// Always show a little runway past the last event, otherwise the final marker sits on the edge.
+	const span = Math.max(days(start, last), 1) * 1.08;
+	return { start, span, pct: (date) => Math.max(0, Math.min(100, (days(start, date) / span) * 100)) };
+};
+
+erpnext.stock._render_axis = function (scale) {
+	const $axis = $("<div class='sc-axis'></div>");
+	const ticks = Math.min(6, Math.max(2, Math.round(scale.span / 7)));
+
+	for (let i = 0; i <= ticks; i++) {
+		const day = Math.round((scale.span * i) / ticks);
+		const date = frappe.datetime.add_days(scale.start, day);
+		const left = (day / scale.span) * 100;
+		const cls = i === 0 ? "sc-first" : i === ticks ? "sc-last" : "";
+		$axis.append(
+			$(`<span class="${cls}" style="left:${left}%"></span>`).text(frappe.datetime.str_to_user(date))
+		);
+	}
+	return $axis;
+};
+
+erpnext.stock._render_row = function (line, scale) {
+	const status = line.status || "covered";
+	const $row = $(`<div class="sc-row sc-row-${status}"></div>`);
+
+	$(`<span class="sc-label"></span>`)
+		.text(line.item_code)
+		.attr("title", `${line.item_code} — ${line.item_name || ""}`)
+		.appendTo($row);
+
+	const $track = $("<div class='sc-track'></div>").appendTo($row);
+	$track
+		.attr("role", "img")
+		.attr(
+			"aria-label",
+			__("{0}: {1}, needed {2}", [
+				line.item_code,
+				STATUS_LABEL[status],
+				frappe.datetime.str_to_user(line.required_date),
+			])
+		);
+
+	erpnext.stock._render_segments(line, scale).forEach(($segment) => $track.append($segment));
+
+	(line.incoming || []).forEach((movement) => {
+		$track.append(
+			$("<span class='sc-dot'></span>")
+				.css("left", `${scale.pct(movement.date)}%`)
+				.attr(
+					"title",
+					__("{0} arriving {1}", [movement.qty, frappe.datetime.str_to_user(movement.date)])
+				)
+		);
+	});
+
+	$track.append($("<span class='sc-pin sc-now'></span>").css("left", "0%"));
+	$track.append(
+		$("<span class='sc-pin'></span>")
+			.css("left", `${scale.pct(line.required_date)}%`)
+			.attr("title", __("Needed {0}", [frappe.datetime.str_to_user(line.required_date)]))
+	);
+
+	$(`<span class="sc-status sc-${status}"></span>`).text(STATUS_LABEL[status]).appendTo($row);
+	return $row;
+};
+
+/**
+ * Covered stretch, then the uncovered gap, then covered again once supply lands.
+ *
+ * `covered_until` null means the position never goes negative in the window, which is a different
+ * answer from "covered until today" and must not collapse into it.
+ */
+erpnext.stock._render_segments = function (line, scale) {
+	const segments = [];
+	const seg = (cls, from, to) => {
+		const width = Math.max(to - from, MIN_SEGMENT_PERCENT);
+		return $(`<span class="${cls}"></span>`).css({ left: `${from}%`, width: `${width}%` });
+	};
+
+	if (!line.covered_until) {
+		segments.push(seg("sc-seg-ok", 0, 100));
+		return segments;
+	}
+
+	const runsOut = scale.pct(line.covered_until);
+	const backAgain = line.clears_on ? scale.pct(line.clears_on) : 100;
+
+	if (runsOut > 0) segments.push(seg("sc-seg-ok", 0, runsOut));
+	segments.push(seg("sc-seg-gap", runsOut, backAgain));
+	if (line.clears_on && backAgain < 100) segments.push(seg("sc-seg-ok", backAgain, 100));
+
+	return segments;
+};
+
+erpnext.stock._render_legend = function () {
+	const $legend = $("<div class='sc-legend'></div>");
+	[
+		["sc-sw-ok", __("Covered")],
+		["sc-sw-gap", __("Uncovered stretch")],
+		["sc-sw-pin", __("Required date")],
+		["sc-sw-now", __("Today")],
+		["sc-sw-dot", __("Supply lands")],
+	].forEach(([cls, label]) => {
+		$legend.append($(`<span><i class="sc-sw ${cls}"></i></span>`).append(document.createTextNode(label)));
+	});
+	return $legend;
+};
+
+// ---------------------------------------------------------------------------
+// Zone 3 — the line detail, in a native collapsible section
+// ---------------------------------------------------------------------------
+
+erpnext.stock._render_lines = function (frm, context) {
+	const field = frm.get_field("dokos_supply_coverage_lines");
+	if (!field || !field.$wrapper) return;
+
+	const $wrap = field.$wrapper.empty().addClass("sc-lines");
+	const lines = (context && context.lines) || [];
+	if (!lines.length) return;
+
+	const $table = $(`
+		<div class="sc-table-wrap">
+			<table class="table table-sm">
+				<thead><tr>
+					<th>${__("Item")}</th><th class="sc-num">${__("Required")}</th>
+					<th class="sc-num">${__("By")}</th><th class="sc-num">${__("On Hand")}</th>
+					<th class="sc-num">${__("Incoming")}</th><th class="sc-num">${__("Short")}</th>
+					<th class="sc-num">${__("Covered Until")}</th><th>${__("Status")}</th>
+				</tr></thead>
+				<tbody></tbody>
+			</table>
+		</div>`);
+
+	const $body = $table.find("tbody");
+	lines.forEach((line) => {
+		const $tr = $("<tr></tr>").appendTo($body);
+		$("<td></td>").append(frappe.utils.get_form_link("Item", line.item_code, true)).appendTo($tr);
+		$("<td class='sc-num'></td>").text(format_number(line.required_qty)).appendTo($tr);
+		$("<td class='sc-num'></td>").text(frappe.datetime.str_to_user(line.required_date)).appendTo($tr);
+		$("<td class='sc-num'></td>")
+			.text(format_number(line.on_hand || 0))
+			.appendTo($tr);
+		$("<td class='sc-num'></td>").html(erpnext.stock._incoming_cell(line)).appendTo($tr);
+		$("<td class='sc-num'></td>")
+			.text(line.short_qty ? format_number(line.short_qty) : "0")
+			.appendTo($tr);
+		$("<td class='sc-num'></td>")
+			.text(line.covered_until ? frappe.datetime.str_to_user(line.covered_until) : __("beyond horizon"))
+			.appendTo($tr);
+		$("<td></td>")
+			.append($(`<span class="sc-pill sc-${line.status}"></span>`).text(STATUS_LABEL[line.status]))
+			.appendTo($tr);
+	});
+
+	$wrap.append($table);
+};
+
+erpnext.stock._incoming_cell = function (line) {
+	const incoming = line.incoming || [];
+	if (!incoming.length) return `<span class="text-muted">—</span>`;
+
+	return incoming
+		.map(
+			(movement) =>
+				`${format_number(movement.qty)} · ${frappe.utils.escape_html(
+					frappe.datetime.str_to_user(movement.date)
+				)}`
+		)
+		.join("<br>");
+};
+
+// ---------------------------------------------------------------------------
+// Zone 4 — the one functional action
+// ---------------------------------------------------------------------------
+
+/**
+ * Re-reads coverage at the moment the button fires rather than trusting the payload the browser
+ * has been holding, then hands the short lines to the doctype's own mapper. No new verbs.
+ */
+erpnext.stock._run_action = function (frm, action) {
+	if (action.name !== "material_request") return;
+
+	frappe.call({
+		method: "erpnext.stock.projection.get_short_lines",
+		args: { reference_doctype: frm.doctype, reference_name: frm.doc.name },
+		freeze: true,
+		freeze_message: __("Checking coverage…"),
+		callback: ({ message }) => {
+			if (!message || !message.length) {
+				frappe.msgprint({
+					title: __("Nothing to request"),
+					message: __("Every line is covered by its required date."),
+					indicator: "green",
+				});
+				return;
+			}
+			erpnext.stock._make_material_request(frm, message);
+		},
+	});
+};
+
+erpnext.stock._make_material_request = function (frm, short_lines) {
+	frappe.model.open_mapped_doc({
+		method: "erpnext.selling.doctype.sales_order.sales_order.make_material_request",
+		frm: frm,
+		freeze_message: __("Creating Material Request…"),
+		run_link_triggers: true,
+		callback: (mapped) => {
+			// Keep only what is actually short, at the quantity that is short, due when it is needed.
+			const wanted = new Map(short_lines.map((line) => [line.item_code, line]));
+			mapped.items = (mapped.items || []).filter((row) => wanted.has(row.item_code));
+			mapped.items.forEach((row) => {
+				const line = wanted.get(row.item_code);
+				row.qty = line.short_qty;
+				row.schedule_date = line.required_date;
+				row.warehouse = line.warehouse || row.warehouse;
+			});
+		},
+	});
+};
+
+// The panel is doctype-agnostic; this list is the only thing that grows as the other surfaces
+// (Material Request, Purchase Order, Work Order) are wired up.
+["Sales Order"].forEach((doctype) => {
+	frappe.ui.form.on(doctype, {
+		refresh(frm) {
+			erpnext.stock.setup_supply_coverage(frm);
+		},
+	});
+});
