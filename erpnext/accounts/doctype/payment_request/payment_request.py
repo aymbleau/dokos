@@ -1727,8 +1727,8 @@ def get_message(doc: str, template: str):
 	email_template = frappe.get_doc("Email Template", template)
 
 	return {
-		"subject": frappe.render_template(email_template.subject, context),
-		"message": frappe.render_template(email_template.response, context),
+		"subject": frappe.render_template(email_template.subject, context, restrict_globals=True),
+		"message": frappe.render_template(email_template.response, context, restrict_globals=True),
 	}
 
 
