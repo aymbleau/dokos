@@ -1574,21 +1574,15 @@ class JobCard(Document):
 		self.set_for_quantity(kwargs)
 		self.validate_complete_job_card_qty(kwargs)
 
-	def set_for_quantity(self, kwargs):
-		"""Qty to Manufacture of the completion dialog covers the current cycle only,
-		so the qty completed by the earlier cycles of this job card is kept."""
-		if not flt(kwargs.for_quantity):
-			return
+		self.pending_qty = flt(kwargs.pending_qty)
+		self.process_loss_qty = flt(kwargs.process_loss_qty)
 
-		self.for_quantity = flt(self.total_completed_qty) + flt(kwargs.for_quantity)
+		self.add_completion_time_logs(kwargs)
 
-	def set_for_quantity(self, kwargs):
-		"""Qty to Manufacture of the completion dialog covers the current cycle only,
-		so the qty completed by the earlier cycles of this job card is kept."""
-		if not flt(kwargs.for_quantity):
-			return
-
-		self.for_quantity = flt(self.total_completed_qty) + flt(kwargs.for_quantity)
+		# @dokos: the completion dialog posts auto_submit as a string, so "0" is truthy --
+		# cint() is what keeps a plain completion from silently submitting the job card.
+		if cint(kwargs.auto_submit):  # @dokos
+			self.auto_submit_job_card(kwargs.auto_submit)
 
 	def set_for_quantity(self, kwargs):
 		"""Qty to Manufacture of the completion dialog covers the current cycle only,
@@ -1617,9 +1611,7 @@ class JobCard(Document):
 
 		self.validate_completion_qty_split(kwargs)
 
-		self.pending_qty = flt(kwargs.pending_qty)
-		self.process_loss_qty = flt(kwargs.process_loss_qty)
-
+	def add_completion_time_logs(self, kwargs):  # @dokos
 		if kwargs.end_time:
 			self.add_time_logs(
 				to_time=kwargs.end_time,
@@ -1679,6 +1671,9 @@ class JobCard(Document):
 
 	@frappe.whitelist()
 	def make_stock_entry_for_semi_fg_item(self, auto_submit: bool = False):
+		# @dokos: ManufactureStockEntry lives in v5-dev's per-purpose stock_entry_handler
+		# package (dokos!9526); it is still called below to add the secondary items.
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import ManufactureStockEntry
 		from erpnext.stock.doctype.stock_entry_type.stock_entry_type import ManufactureEntry
 
 		consumed_process_loss = self.get_consumed_process_loss()
