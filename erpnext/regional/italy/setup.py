@@ -23,43 +23,10 @@ def setup(company=None, patch=True):
 
 
 def make_custom_fields(update=True):
-	# For translations
-	__ = _("Tax Rate")
-	__ = _("Tax Amount")
-	__ = _("Total Amount")
-	__ = _("Customer PO")
-	__ = _("Customer PO No")
-	__ = _("Customer PO Date")
-	__ = _("E-Invoicing")
-	__ = _("Fiscal Regime")
-	__ = _("Fiscal Code")
-	__ = _("VAT Collectability")
-	__ = _("Province of the Registrar Office")
-	__ = _("Registration Number")
-	__ = _("Share Capital")
-	__ = _("No of Members")
-	__ = _("Liquidation State")
-	__ = _("Tax Exemption Reason")
-	__ = _("Tax Exempt Under")
-	__ = _("Recipient Code")
-	__ = _("Recipient PEC")
-	__ = _("Is Public Administration")
-	__ = _("Set this if the customer is a Public Administration company.")
-	__ = _("Code", context="Italian Regional Field")
-	__ = _("Bank Name")
-	__ = _("Bank Account No")
-	__ = _("IBAN")
-	__ = _("Swift Code (BIC)")
-	__ = _("Company Fiscal Code")
-	__ = _("Company Fiscal Regime")
-	__ = _("Customer Fiscal Code")
-	__ = _("Type of Document")
-	__ = _("Country Code")
-	__ = _("State Code")
-	__ = _("Document Type")
-	__ = _("Destination Code")
-	__ = _("Imported Grand Total")
+	create_custom_fields(get_custom_fields(), ignore_validate=frappe.flags.in_patch, update=update)
 
+
+def get_custom_fields():
 	invoice_item_fields = [
 		dict(
 			fieldname="tax_rate",
@@ -133,7 +100,7 @@ def make_custom_fields(update=True):
 		),
 	]
 
-	custom_fields = {
+	return {
 		"Company": [
 			dict(
 				fieldname="sb_e_invoicing",
@@ -269,18 +236,18 @@ def make_custom_fields(update=True):
 				depends_on='eval:doc.customer_type=="Company"',
 			),
 			dict(
-				fieldname="first_name",
+				fieldname="italy_customer_first_name",
 				label="First Name",
 				fieldtype="Data",
-				insert_after="salutation",
+				insert_after="customer_type",
 				print_hide=1,
 				depends_on='eval:doc.customer_type!="Company"',
 			),
 			dict(
-				fieldname="last_name",
+				fieldname="italy_customer_last_name",
 				label="Last Name",
 				fieldtype="Data",
-				insert_after="first_name",
+				insert_after="italy_customer_first_name",
 				print_hide=1,
 				depends_on='eval:doc.customer_type!="Company"',
 			),
@@ -497,8 +464,6 @@ def make_custom_fields(update=True):
 			),
 		],
 	}
-
-	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=update)
 
 
 def setup_report():
