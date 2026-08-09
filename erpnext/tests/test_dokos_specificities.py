@@ -249,6 +249,14 @@ not presence.
   Espresso components (frappe/public/js/frappe/ui/components/ is absent), so the façade
   hand-rolls them here                                                       -> HERE (TestDokosJournalEntryLedgerUX)
 
+Update Items dialog (accounts_controller.set_order_defaults)
+- a NEW Sales Order row only needs a warehouse when the item is a stock item; service /
+  non-stock rows stay warehouse-less (cc1d004882, "don't force warehouse when is not in
+  stock"). Upstream PR #57876 rewrote this branch into
+  is_warehouse_required_for_new_child_item and dropped both the `# @dokos` marker and the
+  is_stock_item condition                                                    -> HERE
+  (TestDokosNonStockItemWarehouseOnUpdateItems)
+
 Item form layout (upstream ERPNext renders is_sales_item / is_purchase_item INSIDE the Sales /
 Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
 - no Item tab is hidden by a condition reading a field it renders itself     -> HERE (TestDokosItemFormLayout)
@@ -4534,3 +4542,71 @@ class TestDokosItemFormLayout(FrappeTestCase):
 					f"{seen.get(label)!r}; both show up identically in the Item filter selector",
 				)
 				seen[label] = child_df["fieldname"]
+
+
+class TestDokosNonStockItemWarehouseOnUpdateItems(ERPNextTestSuite):
+	"""@dokos: adding a row through the Update Items dialog only requires a warehouse for
+	*stock* items. ``Sales Order Item.warehouse`` is not mandatory in Dokos, and service /
+	non-stock rows are legitimately warehouse-less (cc1d004882, "fix: don't force warehouse
+	when is not in stock"). Upstream PR #57876 folded this branch into
+	``is_warehouse_required_for_new_child_item`` and returned ``True`` unconditionally for
+	Sales Order Item, which makes every warehouse-less service item unaddable."""
+
+	def test_new_sales_order_row_needs_a_warehouse_only_for_stock_items(self):
+		from erpnext.controllers.accounts_controller import is_warehouse_required_for_new_child_item
+
+		trans_item = {"qty": 7}
+		stock_item = frappe._dict(is_stock_item=1, delivered_by_supplier=0)
+		service_item = frappe._dict(is_stock_item=0, delivered_by_supplier=0)
+
+		self.assertTrue(is_warehouse_required_for_new_child_item("Sales Order Item", stock_item, trans_item))
+		self.assertFalse(
+			is_warehouse_required_for_new_child_item("Sales Order Item", service_item, trans_item),
+			"@dokos: a non-stock item added to a Sales Order must not require a warehouse",
+		)
+		# buying side is unchanged by the fork
+		self.assertTrue(
+			is_warehouse_required_for_new_child_item("Purchase Order Item", stock_item, trans_item)
+		)
+		self.assertFalse(
+			is_warehouse_required_for_new_child_item("Purchase Order Item", service_item, trans_item)
+		)
+
+	def test_service_item_can_be_added_to_a_submitted_sales_order_without_warehouse(self):
+		import json as _json
+
+		from erpnext.controllers.accounts_controller import update_child_qty_rate
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.stock.doctype.item.test_item import make_item
+
+		service_item = make_item("_Test Dokos Service Item No Warehouse", {"is_stock_item": 0}).name
+
+		so = make_sales_order(item_code="_Test Item", qty=4)
+		existing_item = so.get("items")[0]
+
+		# no default anywhere: Item Master / Item Group / Brand / Stock Settings
+		stock_settings_default = frappe.db.get_single_value("Stock Settings", "default_warehouse")
+		frappe.db.set_single_value("Stock Settings", "default_warehouse", None)
+		self.addCleanup(
+			frappe.db.set_single_value, "Stock Settings", "default_warehouse", stock_settings_default
+		)
+
+		update_child_qty_rate(
+			"Sales Order",
+			_json.dumps(
+				[
+					{
+						"item_code": existing_item.item_code,
+						"rate": existing_item.rate,
+						"qty": existing_item.qty,
+						"docname": existing_item.name,
+					},
+					{"item_code": service_item, "rate": 200, "qty": 7},
+				]
+			),
+			so.name,
+		)
+
+		so.reload()
+		self.assertEqual(so.get("items")[-1].item_code, service_item)
+		self.assertFalse(so.get("items")[-1].warehouse)
