@@ -17,10 +17,25 @@ frappe.provide("erpnext.stock"); // @dokos
 
 const COVERAGE_CONTEXT_METHOD = "erpnext.stock.projection.get_supply_coverage_context";
 
+// Two vocabularies, one per mode. A demand document asks whether it is covered; a supply document
+// asks whether anyone is waiting. The names never collide, so one map serves both.
 const STATUS_LABEL = {
+	// demand
 	short: __("Short"),
 	at_risk: __("At risk"),
 	covered: __("Covered"),
+	// supply
+	late: __("Late"),
+	tight: __("Tight"),
+	on_time: __("On time"),
+};
+
+const MODE_SUPPLY = "supply";
+
+// Order the count pills are shown in, per mode.
+const COUNT_ORDER = {
+	demand: ["covered", "at_risk", "short"],
+	supply: ["on_time", "tight", "late"],
 };
 
 const TONE_CLASS = { red: "sc-tone-red", amber: "sc-tone-amber", green: "sc-tone-green" };
@@ -98,11 +113,8 @@ erpnext.stock._render_headline = function (frm, context) {
 
 	const counts = context.counts || {};
 	const $counts = $("<div class='sc-counts'></div>").appendTo($card);
-	[
-		["covered", counts.covered],
-		["at_risk", counts.at_risk],
-		["short", counts.short],
-	].forEach(([status, count]) => {
+	(COUNT_ORDER[context.mode] || COUNT_ORDER.demand).forEach((status) => {
+		const count = counts[status];
 		if (!count) return;
 		$counts.append(
 			$(`<span class="sc-pill sc-${status}"></span>`).text(`${count} ${STATUS_LABEL[status]}`)
@@ -110,14 +122,19 @@ erpnext.stock._render_headline = function (frm, context) {
 	});
 
 	if (context.coverage_date) {
-		$card.append(
-			$("<p class='sc-sub'></p>").text(
-				__("Earliest full coverage {0} — held by {1}.", [
-					frappe.datetime.str_to_user(context.coverage_date),
-					context.blocking_item || "",
-				])
-			)
-		);
+		// Same slot, opposite reading: on a supply document the date is when somebody started
+		// waiting, not when cover arrives.
+		const sub =
+			context.mode === MODE_SUPPLY
+				? __("{0} has been waiting since {1}.", [
+						context.blocking_item || "",
+						frappe.datetime.str_to_user(context.coverage_date),
+				  ])
+				: __("Earliest full coverage {0} — held by {1}.", [
+						frappe.datetime.str_to_user(context.coverage_date),
+						context.blocking_item || "",
+				  ]);
+		$card.append($("<p class='sc-sub'></p>").text(sub));
 	}
 
 	const $actions = $("<div class='sc-actions'></div>").appendTo($card);
@@ -143,7 +160,7 @@ erpnext.stock._render_timeline = function (context) {
 	$tl.append(erpnext.stock._render_axis(scale));
 
 	const $rows = $("<div class='sc-rows'></div>").appendTo($tl);
-	context.lines.forEach((line) => $rows.append(erpnext.stock._render_row(line, scale)));
+	context.lines.forEach((line) => $rows.append(erpnext.stock._render_row(line, scale, context.mode)));
 
 	$tl.append(erpnext.stock._render_legend());
 	return $tl;
@@ -185,7 +202,7 @@ erpnext.stock._render_axis = function (scale) {
 	return $axis;
 };
 
-erpnext.stock._render_row = function (line, scale) {
+erpnext.stock._render_row = function (line, scale, mode) {
 	const status = line.status || "covered";
 	const $row = $(`<div class="sc-row sc-row-${status}"></div>`);
 
@@ -199,14 +216,20 @@ erpnext.stock._render_row = function (line, scale) {
 		.attr("role", "img")
 		.attr(
 			"aria-label",
-			__("{0}: {1}, needed {2}", [
-				line.item_code,
-				STATUS_LABEL[status],
-				frappe.datetime.str_to_user(line.required_date),
-			])
+			mode === MODE_SUPPLY
+				? __("{0}: {1}, arrives {2}", [
+						line.item_code,
+						STATUS_LABEL[status],
+						frappe.datetime.str_to_user(line.required_date),
+				  ])
+				: __("{0}: {1}, needed {2}", [
+						line.item_code,
+						STATUS_LABEL[status],
+						frappe.datetime.str_to_user(line.required_date),
+				  ])
 		);
 
-	erpnext.stock._render_segments(line, scale).forEach(($segment) => $track.append($segment));
+	erpnext.stock._render_segments(line, scale, mode).forEach(($segment) => $track.append($segment));
 
 	(line.incoming || []).forEach((movement) => {
 		$track.append(
@@ -223,7 +246,12 @@ erpnext.stock._render_row = function (line, scale) {
 	$track.append(
 		$("<span class='sc-pin'></span>")
 			.css("left", `${scale.pct(line.required_date)}%`)
-			.attr("title", __("Needed {0}", [frappe.datetime.str_to_user(line.required_date)]))
+			.attr(
+				"title",
+				mode === MODE_SUPPLY
+					? __("Arrives {0}", [frappe.datetime.str_to_user(line.required_date)])
+					: __("Needed {0}", [frappe.datetime.str_to_user(line.required_date)])
+			)
 	);
 
 	$(`<span class="sc-status sc-${status}"></span>`).text(STATUS_LABEL[status]).appendTo($row);
@@ -236,12 +264,28 @@ erpnext.stock._render_row = function (line, scale) {
  * `covered_until` null means the position never goes negative in the window, which is a different
  * answer from "covered until today" and must not collapse into it.
  */
-erpnext.stock._render_segments = function (line, scale) {
+erpnext.stock._render_segments = function (line, scale, mode) {
 	const segments = [];
 	const seg = (cls, from, to) => {
 		const width = Math.max(to - from, MIN_SEGMENT_PERCENT);
 		return $(`<span class="${cls}"></span>`).css({ left: `${from}%`, width: `${width}%` });
 	};
+
+	// Supply line: green while stock lasts, hatched from the day it runs out until this delivery
+	// lands, green after. The hatch is exactly how long somebody waits — same grammar as the
+	// demand side, read from the other end.
+	if (mode === MODE_SUPPLY) {
+		if (!line.needed_by) {
+			segments.push(seg("sc-seg-ok", 0, 100));
+			return segments;
+		}
+		const startsWaiting = scale.pct(line.needed_by);
+		const arrives = scale.pct(line.required_date);
+		if (startsWaiting > 0) segments.push(seg("sc-seg-ok", 0, startsWaiting));
+		segments.push(seg("sc-seg-gap", startsWaiting, arrives));
+		if (arrives < 100) segments.push(seg("sc-seg-ok", arrives, 100));
+		return segments;
+	}
 
 	if (!line.covered_until) {
 		segments.push(seg("sc-seg-ok", 0, 100));
@@ -284,41 +328,90 @@ erpnext.stock._render_lines = function (frm, context) {
 	const lines = (context && context.lines) || [];
 	if (!lines.length) return;
 
+	const supply = context.mode === MODE_SUPPLY;
+	const columns = supply
+		? [
+				__("Item"),
+				__("Ordered"),
+				__("Arrives"),
+				__("Needed"),
+				__("Days late"),
+				__("Waiting for"),
+				__("Status"),
+		  ]
+		: [
+				__("Item"),
+				__("Required"),
+				__("By"),
+				__("On Hand"),
+				__("Incoming"),
+				__("Short"),
+				__("Covered Until"),
+				__("Status"),
+		  ];
+
 	const $table = $(`
 		<div class="sc-table-wrap">
 			<table class="table table-sm">
-				<thead><tr>
-					<th>${__("Item")}</th><th class="sc-num">${__("Required")}</th>
-					<th class="sc-num">${__("By")}</th><th class="sc-num">${__("On Hand")}</th>
-					<th class="sc-num">${__("Incoming")}</th><th class="sc-num">${__("Short")}</th>
-					<th class="sc-num">${__("Covered Until")}</th><th>${__("Status")}</th>
-				</tr></thead>
+				<thead><tr></tr></thead>
 				<tbody></tbody>
 			</table>
 		</div>`);
 
+	const $head = $table.find("thead tr");
+	columns.forEach((label, index) => {
+		// First column is the item link, last is the status pill; everything between is numeric.
+		const numeric = index > 0 && index < columns.length - 1;
+		$(`<th class="${numeric ? "sc-num" : ""}"></th>`)
+			.text(label)
+			.appendTo($head);
+	});
+
 	const $body = $table.find("tbody");
+	const cell = ($tr, text) => $("<td class='sc-num'></td>").text(text).appendTo($tr);
+
 	lines.forEach((line) => {
 		const $tr = $("<tr></tr>").appendTo($body);
 		$("<td></td>").append(frappe.utils.get_form_link("Item", line.item_code, true)).appendTo($tr);
-		$("<td class='sc-num'></td>").text(format_number(line.required_qty)).appendTo($tr);
-		$("<td class='sc-num'></td>").text(frappe.datetime.str_to_user(line.required_date)).appendTo($tr);
-		$("<td class='sc-num'></td>")
-			.text(format_number(line.on_hand || 0))
-			.appendTo($tr);
-		$("<td class='sc-num'></td>").html(erpnext.stock._incoming_cell(line)).appendTo($tr);
-		$("<td class='sc-num'></td>")
-			.text(line.short_qty ? format_number(line.short_qty) : "0")
-			.appendTo($tr);
-		$("<td class='sc-num'></td>")
-			.text(line.covered_until ? frappe.datetime.str_to_user(line.covered_until) : __("beyond horizon"))
-			.appendTo($tr);
+
+		if (supply) {
+			cell($tr, format_number(line.required_qty));
+			cell($tr, frappe.datetime.str_to_user(line.required_date));
+			cell($tr, line.needed_by ? frappe.datetime.str_to_user(line.needed_by) : "—");
+			cell($tr, line.days_late ? __("{0} days", [line.days_late]) : "—");
+			$("<td class='sc-num'></td>").html(erpnext.stock._waiting_cell(line)).appendTo($tr);
+		} else {
+			cell($tr, format_number(line.required_qty));
+			cell($tr, frappe.datetime.str_to_user(line.required_date));
+			cell($tr, format_number(line.on_hand || 0));
+			$("<td class='sc-num'></td>").html(erpnext.stock._incoming_cell(line)).appendTo($tr);
+			cell($tr, line.short_qty ? format_number(line.short_qty) : "0");
+			cell(
+				$tr,
+				line.covered_until ? frappe.datetime.str_to_user(line.covered_until) : __("beyond horizon")
+			);
+		}
+
 		$("<td></td>")
 			.append($(`<span class="sc-pill sc-${line.status}"></span>`).text(STATUS_LABEL[line.status]))
 			.appendTo($tr);
 	});
 
 	$wrap.append($table);
+};
+
+/**
+ * What is waiting on an incoming line — the documents, not just a count.
+ *
+ * A buyer about to chase a supplier needs to know what is riding on the call.
+ */
+erpnext.stock._waiting_cell = function (line) {
+	const waiting = line.waiting || [];
+	if (!waiting.length) return `<span class="text-muted">${frappe.utils.escape_html(__("nobody"))}</span>`;
+
+	return waiting
+		.map((entry) => `${format_number(entry.qty)} · ${frappe.utils.escape_html(entry.voucher)}`)
+		.join("<br>");
 };
 
 erpnext.stock._incoming_cell = function (line) {
@@ -385,9 +478,10 @@ erpnext.stock._make_material_request = function (frm, short_lines) {
 	});
 };
 
-// The panel is doctype-agnostic; this list is the only thing that grows as the other surfaces
-// (Material Request, Purchase Order, Work Order) are wired up.
-["Sales Order"].forEach((doctype) => {
+// The panel is doctype-agnostic; this list is the only thing that grows as surfaces are added.
+// Which question each doctype gets — "am I covered" or "who is waiting" — is decided server-side
+// by the coverage contract, not here.
+["Sales Order", "Material Request", "Purchase Order"].forEach((doctype) => {
 	frappe.ui.form.on(doctype, {
 		refresh(frm) {
 			erpnext.stock.setup_supply_coverage(frm);
