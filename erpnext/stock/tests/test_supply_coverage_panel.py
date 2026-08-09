@@ -26,17 +26,27 @@ PANEL_FIELDS = [
 	"dokos_supply_coverage_lines",
 ]
 
+#: Every doctype the panel renders on, and where its JSON lives. The guards run over all of them,
+#: so adding a surface without its tab fails here rather than in front of a user.
+PANEL_DOCTYPES = {
+	"Sales Order": "selling/doctype/sales_order/sales_order.json",
+	"Material Request": "stock/doctype/material_request/material_request.json",
+	"Purchase Order": "buying/doctype/purchase_order/purchase_order.json",
+}
+
 
 class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
-	def _sales_order_json(self) -> dict:
-		path = APP / "selling" / "doctype" / "sales_order" / "sales_order.json"
-		return json.loads(path.read_text())
+	def _doctype_json(self, doctype: str) -> dict:
+		return json.loads((APP / PANEL_DOCTYPES[doctype]).read_text())
 
-	def test_sales_order_carries_the_panel_fields(self):
-		doc = self._sales_order_json()
-		defined = {field["fieldname"] for field in doc["fields"]}
-		for fieldname in PANEL_FIELDS:
-			self.assertIn(fieldname, defined, f"{fieldname} was dropped from sales_order.json")
+	def _sales_order_json(self) -> dict:
+		return self._doctype_json("Sales Order")
+
+	def test_every_panel_doctype_carries_the_panel_fields(self):
+		for doctype, path in PANEL_DOCTYPES.items():
+			defined = {field["fieldname"] for field in self._doctype_json(doctype)["fields"]}
+			for fieldname in PANEL_FIELDS:
+				self.assertIn(fieldname, defined, f"{fieldname} was dropped from {path}")
 
 	def test_panel_fields_are_in_field_order(self):
 		"""A field defined but absent from field_order never renders.
@@ -44,38 +54,42 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 		Worth its own assertion: a re-export has previously kept the definitions and dropped the
 		ordering, which no "is the field present" check would catch.
 		"""
-		order = self._sales_order_json()["field_order"]
-		for fieldname in PANEL_FIELDS:
-			self.assertIn(fieldname, order, f"{fieldname} is missing from field_order")
+		for doctype, path in PANEL_DOCTYPES.items():
+			order = self._doctype_json(doctype)["field_order"]
+			for fieldname in PANEL_FIELDS:
+				self.assertIn(fieldname, order, f"{fieldname} is missing from {path} field_order")
 
 	def test_panel_fields_stay_contiguous_and_in_order(self):
-		order = self._sales_order_json()["field_order"]
-		positions = [order.index(fieldname) for fieldname in PANEL_FIELDS]
-		self.assertEqual(
-			positions,
-			sorted(positions),
-			"the tab, its HTML field, the Details section and its table must stay in that order",
-		)
-		self.assertEqual(
-			positions[-1] - positions[0],
-			len(PANEL_FIELDS) - 1,
-			"another field was inserted inside the panel's own tab",
-		)
+		for doctype in PANEL_DOCTYPES:
+			order = self._doctype_json(doctype)["field_order"]
+			positions = [order.index(fieldname) for fieldname in PANEL_FIELDS]
+			self.assertEqual(
+				positions,
+				sorted(positions),
+				f"{doctype}: tab, HTML field, Details section and table must stay in that order",
+			)
+			self.assertEqual(
+				positions[-1] - positions[0],
+				len(PANEL_FIELDS) - 1,
+				f"{doctype}: another field was inserted inside the panel's own tab",
+			)
 
 	def test_the_tab_is_a_tab_break_labelled_for_users(self):
-		fields = {f["fieldname"]: f for f in self._sales_order_json()["fields"]}
-		tab = fields["dokos_supply_coverage_tab"]
-		self.assertEqual(tab["fieldtype"], "Tab Break")
-		self.assertTrue(tab.get("label"))
-		self.assertEqual(fields["dokos_supply_coverage_html"]["fieldtype"], "HTML")
-		self.assertEqual(fields["dokos_supply_coverage_lines"]["fieldtype"], "HTML")
+		for doctype in PANEL_DOCTYPES:
+			fields = {f["fieldname"]: f for f in self._doctype_json(doctype)["fields"]}
+			tab = fields["dokos_supply_coverage_tab"]
+			self.assertEqual(tab["fieldtype"], "Tab Break", doctype)
+			self.assertTrue(tab.get("label"), doctype)
+			self.assertEqual(fields["dokos_supply_coverage_html"]["fieldtype"], "HTML", doctype)
+			self.assertEqual(fields["dokos_supply_coverage_lines"]["fieldtype"], "HTML", doctype)
 
 	def test_details_section_is_collapsible(self):
 		"""The line table sits in a *native* collapsible section, so the chevron is Frappe's own."""
-		fields = {f["fieldname"]: f for f in self._sales_order_json()["fields"]}
-		section = fields["dokos_supply_coverage_details_section"]
-		self.assertEqual(section["fieldtype"], "Section Break")
-		self.assertTrue(section.get("collapsible"))
+		for doctype in PANEL_DOCTYPES:
+			fields = {f["fieldname"]: f for f in self._doctype_json(doctype)["fields"]}
+			section = fields["dokos_supply_coverage_details_section"]
+			self.assertEqual(section["fieldtype"], "Section Break", doctype)
+			self.assertTrue(section.get("collapsible"), doctype)
 
 	def test_panel_script_is_imported_by_the_js_bundle(self):
 		"""Bundle-only, exactly like the Payment Collection panel it mirrors.
@@ -136,6 +150,23 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 	def test_hiding_the_tab_does_not_strand_the_user_on_it(self):
 		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
 		self.assertIn("get_active_tab", script, "hiding the active tab must move the user to a visible one")
+
+	def test_form_binding_covers_every_doctype_with_a_tab(self):
+		"""A tab with no binding renders an empty panel; a binding with no tab renders nowhere."""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		for doctype in PANEL_DOCTYPES:
+			self.assertIn(f'"{doctype}"', script, f"{doctype} has a tab but no form binding")
+
+	def test_panel_renders_both_coverage_vocabularies(self):
+		"""Demand documents ask "am I covered"; supply documents ask "who is waiting".
+
+		A supply document rendered with the demand vocabulary shows blank statuses, which is how
+		this would regress — silently, and only on Material Request and Purchase Order.
+		"""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		for status in ("short", "at_risk", "covered", "late", "tight", "on_time"):
+			self.assertIn(status, script, f"the panel cannot label a {status!r} line")
+		self.assertIn("MODE_SUPPLY", script, "the panel does not distinguish the two modes")
 
 	def test_panel_makes_exactly_one_context_call(self):
 		"""The panel renders N lines and must never fan out into a per-line fetch.

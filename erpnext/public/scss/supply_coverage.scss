@@ -85,15 +85,20 @@
 	font-size: var(--text-xs);
 	white-space: nowrap;
 
-	&.sc-covered {
+	// Demand vocabulary, then its supply mirror — same three tones, so a user reading either
+	// document type learns one colour language.
+	&.sc-covered,
+	&.sc-on_time {
 		color: var(--ink-green-6);
 		background: var(--surface-green-1);
 	}
-	&.sc-at_risk {
+	&.sc-at_risk,
+	&.sc-tight {
 		color: var(--ink-amber-6);
 		background: var(--surface-amber-1);
 	}
-	&.sc-short {
+	&.sc-short,
+	&.sc-late {
 		color: var(--ink-red-6);
 		background: var(--surface-red-1);
 	}
@@ -157,7 +162,8 @@
 	}
 
 	// The worst line is first and carries a little more weight, so the eye lands on it.
-	.sc-row-short .sc-label {
+	.sc-row-short .sc-label,
+	.sc-row-late .sc-label {
 		color: var(--ink-gray-8);
 		font-weight: 600;
 	}
@@ -215,13 +221,16 @@
 		font-size: var(--text-xs);
 		text-align: right;
 
-		&.sc-covered {
+		&.sc-covered,
+		&.sc-on_time {
 			color: var(--ink-green-6);
 		}
-		&.sc-at_risk {
+		&.sc-at_risk,
+		&.sc-tight {
 			color: var(--ink-amber-6);
 		}
-		&.sc-short {
+		&.sc-short,
+		&.sc-late {
 			color: var(--ink-red-6);
 		}
 	}
