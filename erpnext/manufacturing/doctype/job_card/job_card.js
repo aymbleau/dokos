@@ -268,10 +268,6 @@ frappe.ui.form.on("Job Card", {
 				default: pending_qty,
 				change() {
 					const dialog = frm.job_completion_dialog;
-<<<<<<< HEAD
-					const remaining = dialog.get_value("for_quantity") - dialog.get_value("completed_qty");
-					if (remaining > 0 && remaining != dialog.get_value("pending_qty")) {
-=======
 					const remaining =
 						dialog.get_value("for_quantity") -
 						dialog.get_value("completed_qty") -
@@ -289,7 +285,6 @@ frappe.ui.form.on("Job Card", {
 					}
 
 					if (remaining != dialog.get_value("pending_qty")) {
->>>>>>> 07ac4d83ef (feat(job_card): print quantities with their stock uom (#57689))
 						dialog.set_value("pending_qty", remaining);
 					}
 				},
@@ -306,9 +301,6 @@ frappe.ui.form.on("Job Card", {
 						dialog.get_value("for_quantity") -
 						dialog.get_value("completed_qty") -
 						dialog.get_value("pending_qty");
-<<<<<<< HEAD
-					if (process_loss_qty >= 0 && process_loss_qty != dialog.get_value("process_loss_qty")) {
-=======
 
 					if (process_loss_qty < 0) {
 						dialog.set_value("pending_qty", 0);
@@ -324,7 +316,6 @@ frappe.ui.form.on("Job Card", {
 					}
 
 					if (process_loss_qty != dialog.get_value("process_loss_qty")) {
->>>>>>> 07ac4d83ef (feat(job_card): print quantities with their stock uom (#57689))
 						dialog.set_value("process_loss_qty", process_loss_qty);
 					}
 				},
@@ -340,9 +331,6 @@ frappe.ui.form.on("Job Card", {
 						dialog.get_value("for_quantity") -
 						dialog.get_value("completed_qty") -
 						dialog.get_value("process_loss_qty");
-<<<<<<< HEAD
-					if (remaining >= 0 && remaining != dialog.get_value("pending_qty")) {
-=======
 
 					if (remaining < 0) {
 						dialog.set_value("process_loss_qty", 0);
@@ -358,7 +346,6 @@ frappe.ui.form.on("Job Card", {
 					}
 
 					if (remaining != dialog.get_value("pending_qty")) {
->>>>>>> 07ac4d83ef (feat(job_card): print quantities with their stock uom (#57689))
 						dialog.set_value("pending_qty", remaining);
 					}
 				},
