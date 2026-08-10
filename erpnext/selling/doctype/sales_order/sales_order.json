@@ -192,6 +192,10 @@
   "dokos_payment_request_status",
   "dokos_payment_details_section",
   "dokos_payment_timeline",
+  "dokos_supply_coverage_tab",
+  "dokos_supply_coverage_html",
+  "dokos_supply_coverage_details_section",
+  "dokos_supply_coverage_lines",
   "connections_tab"
  ],
  "fields": [
@@ -1573,6 +1577,26 @@
   },
   {
    "fieldname": "dokos_payment_timeline",
+   "fieldtype": "HTML"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal && doc.docstatus===1",
+   "fieldname": "dokos_supply_coverage_tab",
+   "fieldtype": "Tab Break",
+   "label": "Supply & Coverage"
+  },
+  {
+   "fieldname": "dokos_supply_coverage_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "dokos_supply_coverage_details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "dokos_supply_coverage_lines",
    "fieldtype": "HTML"
   },
   {
