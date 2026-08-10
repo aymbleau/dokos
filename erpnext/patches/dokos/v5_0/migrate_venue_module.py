@@ -1,6 +1,8 @@
 import click
 import frappe
 
+from erpnext.patches.dokos.v5_0.cleanup_venue_leftovers import delete_venue_desk_entities
+
 
 def execute():
 	if "bookings" not in frappe.get_installed_apps():
@@ -29,9 +31,10 @@ def execute():
 	frappe.reload_doc("desk", "doctype", "Workspace")
 	frappe.reload_doc("desk", "doctype", "Desktop Icon")
 	frappe.reload_doc("desk", "doctype", "Workspace Sidebar")
-	frappe.delete_doc("Workspace", "Venue", ignore_missing=True, force=True)
 
-	frappe.delete_doc("Module Def", "Venue", ignore_missing=True, force=True)
+	# scoped by module, not by name: duplicated and private copies of the Venue workspace would
+	# otherwise survive the removal of `Module Def "Venue"` and break the desk boot
+	delete_venue_desk_entities()
 
 	click.secho(
 		"Venue related features were moved to a separate app.\n"
