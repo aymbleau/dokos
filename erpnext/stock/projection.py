@@ -647,7 +647,7 @@ def get_time_phased_projection(
 # useful question is the mirror image: "**who is waiting for this, and since when?**"
 
 #: Demand documents — lines are obligations needing cover.
-DEMAND_LINE_SOURCES = {
+DEMAND_LINE_SOURCES = {  # nosemgrep: frappe-breaks-multitenancy — static config, no per-site state
 	"Sales Order": {
 		"table": "items",
 		"qty": lambda row: flt(row.stock_qty) - (flt(row.delivered_qty) * flt(row.conversion_factor or 1)),
@@ -663,7 +663,7 @@ DEMAND_LINE_SOURCES = {
 }
 
 #: Supply documents — lines are incoming stock, measured against the demand waiting for it.
-SUPPLY_LINE_SOURCES = {
+SUPPLY_LINE_SOURCES = {  # nosemgrep: frappe-breaks-multitenancy — static config, no per-site state
 	"Material Request": {
 		"table": "items",
 		"qty": lambda row: flt(row.stock_qty) - flt(row.ordered_qty),
