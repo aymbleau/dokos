@@ -74,6 +74,35 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 				f"{doctype}: another field was inserted inside the panel's own tab",
 			)
 
+	#: Fields that already sat outside ``field_order`` on this branch before the panel existed.
+	#: Frappe appends orphans to the end of the form on import, so they render — just last.
+	#: Anything *else* falling out of ``field_order`` is a clobber, not a pre-existing quirk.
+	KNOWN_ORPHANS = {
+		"Purchase Order": {"raw_material_details", "supplied_items"},
+	}
+
+	def test_no_neighbouring_field_lost_its_place_in_field_order(self):
+		"""The panel is spliced into ``field_order`` next to fields upstream no longer has.
+
+		``is_old_subcontracting_flow`` sits right where the Purchase Order tab was inserted, and
+		develop deleted that field wholesale when it dropped the old subcontracting flow. Taking
+		develop's ``field_order`` block for the splice therefore drops the entry on this branch,
+		where the field and every controller reading it are still very much alive.
+
+		Definition-without-ordering is invisible: the field keeps its column, the Python keeps
+		working, and the form silently moves it to the end.
+		"""
+		for doctype, path in PANEL_DOCTYPES.items():
+			schema = self._doctype_json(doctype)
+			order = set(schema["field_order"])
+			orphans = {
+				field["fieldname"] for field in schema["fields"] if field["fieldname"] not in order
+			} - self.KNOWN_ORPHANS.get(doctype, set())
+			self.assertFalse(
+				orphans,
+				f"{path}: {sorted(orphans)} defined but absent from field_order",
+			)
+
 	def test_the_tab_is_a_tab_break_labelled_for_users(self):
 		for doctype in PANEL_DOCTYPES:
 			fields = {f["fieldname"]: f for f in self._doctype_json(doctype)["fields"]}

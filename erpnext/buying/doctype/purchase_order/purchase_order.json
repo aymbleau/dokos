@@ -159,6 +159,7 @@
   "mps",
   "is_internal_supplier",
   "inter_company_order_reference",
+  "is_old_subcontracting_flow",
   "dokos_supply_coverage_tab",
   "dokos_supply_coverage_html",
   "dokos_supply_coverage_details_section",
