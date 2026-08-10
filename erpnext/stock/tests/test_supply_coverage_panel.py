@@ -189,9 +189,9 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 	def test_the_action_mapper_actually_exists(self):
 		"""A mapper path that does not resolve is a button that silently does nothing.
 
-		The panel names the method as a string, so nothing fails until a user clicks it — and the
-		Sales Order mapper is at `sales_order.mapper`, not `sales_order.sales_order`, which is
-		exactly the mistake this caught.
+		The panel names the method as a string, so nothing fails until a user clicks it, and a
+		mapper that lives elsewhere on this branch than upstream is exactly the mistake this
+		catches.
 		"""
 		import re
 
