@@ -144,6 +144,10 @@ Manufacturing / shop floor
   + behavioural end-to-end in work_order/test_work_order.py
 - BOM calculate_rm_cost persists a row whose derived base_rate changed, not only its rate
   (48d439e5df; assignment dropped by PR #57532)             -> HERE (TestDokosBomRmCostBaseRatePersist)
+- quick_complete_job_card does not forward for_quantity: PR #57685 made set_for_quantity()
+  store total_completed_qty + for_quantity, and the endpoint saves its time log first, so
+  the qty was counted twice and every semi FG completion threw validate_job_card_qty
+                                                            -> HERE (TestDokosQuickCompleteForQuantity)
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -609,6 +613,7 @@ from erpnext.tests.dokos_specificities.infra import (
 from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalEntryLedgerUX
 from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomRmCostBaseRatePersist,
+	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
 )
