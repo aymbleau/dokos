@@ -277,3 +277,39 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
 		for field in ("short_qty", "schedule_date", "warehouse"):
 			self.assertIn(field, script, f"the prefill does not set {field}")
+
+	def test_the_action_names_its_mapper(self):
+		"""The panel calls `action.method`; an action without one sends `undefined`.
+
+		The server then answers `make_mapped_doc() missing 1 required positional argument:
+		'method'` — which is what a real click produced, and what no unit test had noticed.
+		"""
+		from erpnext.stock.projection import _available_actions
+
+		for action in _available_actions("Sales Order", short=1):
+			self.assertTrue(action.get("method"), f"{action['name']} does not name a mapper")
+
+	def test_the_prefill_call_site_passes_the_action(self):
+		"""Arity has to match: the helper takes (frm, action, short_lines).
+
+		Called with two arguments, `action` silently becomes the array of short lines and
+		`action.method` is `undefined` — JavaScript does not complain, and the failure surfaces
+		only as a server error when someone clicks.
+		"""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		self.assertIn(
+			"_make_material_request(frm, action, message)",
+			script,
+			"the call site must pass the action through, not just the lines",
+		)
+
+	def test_the_mapper_call_is_a_post(self):
+		"""`make_mapped_doc` takes a `method` argument of its own.
+
+		On a GET it goes into the query string beside the RPC's own `cmd` and is swallowed, and the
+		server answers `make_mapped_doc() missing 1 required positional argument: 'method'`. Only a
+		real click surfaces that, so it is pinned here.
+		"""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		call = script[script.index("frappe.model.mapper.make_mapped_doc") - 400 :]
+		self.assertIn('type: "POST"', call, "the mapper call must be a POST")

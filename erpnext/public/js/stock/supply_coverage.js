@@ -162,7 +162,7 @@ erpnext.stock._render_timeline = function (context) {
 	const $rows = $("<div class='sc-rows'></div>").appendTo($tl);
 	context.lines.forEach((line) => $rows.append(erpnext.stock._render_row(line, scale, context.mode)));
 
-	$tl.append(erpnext.stock._render_legend());
+	$tl.append(erpnext.stock._render_legend(context.mode));
 	return $tl;
 };
 
@@ -302,17 +302,24 @@ erpnext.stock._render_segments = function (line, scale, mode) {
 	return segments;
 };
 
-erpnext.stock._render_legend = function () {
+erpnext.stock._render_legend = function (mode) {
+	const supply = mode === MODE_SUPPLY;
 	const $legend = $("<div class='sc-legend'></div>");
 	[
-		["sc-sw-ok", __("Covered")],
-		["sc-sw-gap", __("Uncovered stretch")],
-		["sc-sw-pin", __("Required date")],
+		// The bar means the mirror thing on each side, and so does its legend: on a supply document
+		// the hatch is somebody waiting, and the pin is when the delivery lands.
+		["sc-sw-ok", supply ? __("In stock") : __("Covered")],
+		["sc-sw-gap", supply ? __("Waiting") : __("Uncovered stretch")],
+		["sc-sw-pin", supply ? __("Arrives") : __("Required date")],
 		["sc-sw-now", __("Today")],
 		["sc-sw-dot", __("Supply lands")],
-	].forEach(([cls, label]) => {
-		$legend.append($(`<span><i class="sc-sw ${cls}"></i></span>`).append(document.createTextNode(label)));
-	});
+	]
+		.filter(([cls]) => !(supply && cls === "sc-sw-dot"))
+		.forEach(([cls, label]) => {
+			$legend.append(
+				$(`<span><i class="sc-sw ${cls}"></i></span>`).append(document.createTextNode(label))
+			);
+		});
 	return $legend;
 };
 
@@ -472,9 +479,12 @@ erpnext.stock._run_action = function (frm, action) {
  */
 erpnext.stock._make_material_request = function (frm, action, short_lines) {
 	frappe.call({
+		// POST so the mapper's own `method` argument travels in the body rather than the query
+		// string, alongside the RPC's `cmd`. open_mapped_doc posts for the same reason.
+		type: "POST",
+		method: "frappe.model.mapper.make_mapped_doc",
 		// The mapper comes from the action, not from a branch on frm.doctype: the panel stays
 		// doctype-agnostic and adding a surface is a server-side entry, not a case here.
-		method: "frappe.model.mapper.make_mapped_doc",
 		args: { method: action.method, source_name: frm.doc.name },
 		freeze: true,
 		freeze_message: __("Creating Material Request…"),
