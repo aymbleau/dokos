@@ -453,14 +453,16 @@ erpnext.stock._run_action = function (frm, action) {
 				});
 				return;
 			}
-			erpnext.stock._make_material_request(frm, message);
+			erpnext.stock._make_material_request(frm, action, message);
 		},
 	});
 };
 
-erpnext.stock._make_material_request = function (frm, short_lines) {
+erpnext.stock._make_material_request = function (frm, action, short_lines) {
 	frappe.model.open_mapped_doc({
-		method: "erpnext.selling.doctype.sales_order.mapper.make_material_request",
+		// The mapper comes from the action, not from a branch on frm.doctype: the panel stays
+		// doctype-agnostic and adding a surface is a server-side entry, not a case here.
+		method: action.method,
 		frm: frm,
 		freeze_message: __("Creating Material Request…"),
 		run_link_triggers: true,
@@ -481,7 +483,7 @@ erpnext.stock._make_material_request = function (frm, short_lines) {
 // The panel is doctype-agnostic; this list is the only thing that grows as surfaces are added.
 // Which question each doctype gets — "am I covered" or "who is waiting" — is decided server-side
 // by the coverage contract, not here.
-["Sales Order", "Material Request", "Purchase Order"].forEach((doctype) => {
+["Sales Order", "Material Request", "Purchase Order", "Work Order"].forEach((doctype) => {
 	frappe.ui.form.on(doctype, {
 		refresh(frm) {
 			erpnext.stock.setup_supply_coverage(frm);

@@ -1008,14 +1008,33 @@ def _empty_context(reference_doctype: str, mode: str = MODE_DEMAND) -> dict:
 	}
 
 
-def _available_actions(reference_doctype: str, short: int) -> list[dict]:
-	"""The one contextual action the panel offers.
+#: Where each demand document's "get the missing stock" action routes. No new verbs — every one of
+#: these is a mapper that already exists and is already reachable from the Create menu; the panel
+#: only offers it at the moment it is the obvious thing to do, pre-filled with the short lines.
+SHORTAGE_ACTIONS = {  # nosemgrep: frappe-breaks-multitenancy — static config, no per-site state
+	"Sales Order": {
+		"name": "material_request",
+		"label": _("Request purchase"),
+		"method": "erpnext.selling.doctype.sales_order.mapper.make_material_request",
+	},
+	"Work Order": {
+		"name": "material_request",
+		"label": _("Request missing material"),
+		"method": "erpnext.manufacturing.doctype.work_order.mapper.make_material_request",
+	},
+}
 
-	No new verbs: each of these routes into a mapper that already exists.
+
+def _available_actions(reference_doctype: str, short: int) -> list[dict]:
+	"""The one contextual action the panel offers, or none.
+
+	The action carries its own mapper so the panel never has to know which doctype it is rendering
+	— adding a surface is an entry here, not a branch in the JS.
 	"""
-	if not short or reference_doctype != "Sales Order":
+	action = SHORTAGE_ACTIONS.get(reference_doctype)
+	if not short or not action:
 		return []
-	return [{"name": "material_request", "label": _("Request purchase"), "primary": True}]
+	return [dict(action, primary=True)]
 
 
 @frappe.whitelist()
