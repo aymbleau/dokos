@@ -266,6 +266,7 @@ Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
 
 patches.txt tail (dokos-only entries live on the last lines, where every port appends its own)
 - erpnext.patches.v16_0.drop_orphan_banking_sidebar stays listed            -> HERE (TestDokosPatchesTxtIntegrity)
+- erpnext.patches.dokos.v5_0.cleanup_venue_leftovers stays listed           -> HERE (TestDokosPatchesTxtIntegrity)
 
 Job Card completion / semi-finished-goods manufacture entry
 - complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
@@ -273,6 +274,10 @@ Job Card completion / semi-finished-goods manufacture entry
   (the dialog posts the checkbox as the string "0")                          -> HERE (TestDokosJobCardCompletionFlow)
 - add_completion_time_logs stays a method of JobCard (@dokos extraction of upstream's inline
   block; upstream ports fold it back into the caller and leave the call site dangling)
+                                                                             -> HERE (TestDokosJobCardCompletionFlow)
+- every `self.x()` JobCard calls resolves to a real method -- set_for_quantity (the completion
+  dialog's qty covers the current cycle only, so the earlier cycles' qty must be kept) was
+  duplicated by a conflict resolution and then de-duplicated to nothing
                                                                              -> HERE (TestDokosJobCardCompletionFlow)
 - job_card.py / stock_entry_type.py reference no undefined global (a dropped
   ManufactureStockEntry import or a develop-only helper such as
@@ -3057,6 +3062,23 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"@dokos drop_orphan_banking_sidebar patch dropped from patches.txt by a port",
 		)
 
+	def test_dokos_venue_cleanup_patch_still_listed(self):
+		# @dokos: same last-line clobber, one entry further down. cleanup_venue_leftovers is the
+		# only erpnext.patches.dokos.* entry, and it took over the last line from
+		# drop_orphan_banking_sidebar -- so the #57937 port appended set_stock_uom_in_job_card
+		# straight over it. The module file survives, so migrate stays green while the venue
+		# leftovers are never cleaned up on existing sites.
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		with open(patches_txt) as f:
+			content = f.read()
+		self.assertIn(
+			"erpnext.patches.dokos.v5_0.cleanup_venue_leftovers",
+			content,
+			"@dokos cleanup_venue_leftovers patch dropped from patches.txt by a port",
+		)
+
 
 class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):
 	"""@dokos: the Frappe CRM custom-field label must stay translatable (FR market).
@@ -4717,6 +4739,40 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 			callable(getattr(JobCard, "add_completion_time_logs", None)),
 			"@dokos: JobCard.add_completion_time_logs is gone while complete_job_card still "
 			"calls it -- AttributeError on every job card completion",
+		)
+
+	def test_job_card_calls_only_methods_it_has(self):
+		# discriminator: the generalisation of the test above. Every Job Card port lands its
+		# conflict on the `# @dokos` auto_submit block at the tail of complete_job_card, and the
+		# helpers that sit right after it get eaten while their call sites stay. The #57937 port
+		# resolved the conflict into *two* copies of set_for_quantity, and the de-duplication
+		# then removed both -- complete_job_card kept calling it, so every completion raised
+		# AttributeError and the qty of the earlier cycles was silently dropped from for_quantity.
+		# symtable (above) cannot see this: `self.x()` is an attribute, not a global.
+		import ast
+
+		from erpnext.manufacturing.doctype.job_card.job_card import JobCard
+
+		tree = ast.parse(self._source_of("erpnext.manufacturing.doctype.job_card.job_card"))
+		class_node = next(
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.ClassDef) and node.name == "JobCard"
+		)
+		called = {
+			node.func.attr
+			for node in ast.walk(class_node)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and isinstance(node.func.value, ast.Name)
+			and node.func.value.id == "self"
+		}
+		missing = sorted(name for name in called if not hasattr(JobCard, name))
+		self.assertEqual(
+			missing,
+			[],
+			f"JobCard calls self.{{{', '.join(missing)}}}() but no such method exists -- a port "
+			"deleted the definition and left the call site behind (AttributeError at runtime)",
 		)
 
 	def test_manufacturing_modules_have_no_undefined_names(self):
