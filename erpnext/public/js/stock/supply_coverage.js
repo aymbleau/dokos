@@ -458,24 +458,51 @@ erpnext.stock._run_action = function (frm, action) {
 	});
 };
 
+/**
+ * Open a Material Request holding exactly the short lines.
+ *
+ * Deliberately not frappe.model.open_mapped_doc: that helper takes no callback, so there is no
+ * point at which the mapped document can be trimmed before it is synced and routed to. Passing one
+ * is silently ignored — the user gets every line of the order at full quantity, which is the
+ * opposite of what this button promises.
+ *
+ * So this does what open_mapped_doc does — call the mapper, sync, route — with the one step it has
+ * no room for in between: keep only what is short, at the quantity that is short, dated when it is
+ * needed.
+ */
 erpnext.stock._make_material_request = function (frm, action, short_lines) {
-	frappe.model.open_mapped_doc({
+	frappe.call({
 		// The mapper comes from the action, not from a branch on frm.doctype: the panel stays
 		// doctype-agnostic and adding a surface is a server-side entry, not a case here.
-		method: action.method,
-		frm: frm,
+		method: "frappe.model.mapper.make_mapped_doc",
+		args: { method: action.method, source_name: frm.doc.name },
+		freeze: true,
 		freeze_message: __("Creating Material Request…"),
-		run_link_triggers: true,
-		callback: (mapped) => {
-			// Keep only what is actually short, at the quantity that is short, due when it is needed.
+		callback: ({ message }) => {
+			if (!message) return;
+
 			const wanted = new Map(short_lines.map((line) => [line.item_code, line]));
-			mapped.items = (mapped.items || []).filter((row) => wanted.has(row.item_code));
-			mapped.items.forEach((row) => {
+			message.items = (message.items || []).filter((row) => wanted.has(row.item_code));
+			message.items.forEach((row) => {
 				const line = wanted.get(row.item_code);
 				row.qty = line.short_qty;
+				row.stock_qty = line.short_qty;
 				row.schedule_date = line.required_date;
 				row.warehouse = line.warehouse || row.warehouse;
 			});
+
+			if (!message.items.length) {
+				frappe.msgprint({
+					title: __("Nothing to request"),
+					message: __("The short lines are not requestable from this document."),
+					indicator: "orange",
+				});
+				return;
+			}
+
+			frappe.model.sync(message);
+			frappe.get_doc(message.doctype, message.name).__run_link_triggers = true;
+			frappe.set_route("Form", message.doctype, message.name);
 		},
 	});
 };
