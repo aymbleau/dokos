@@ -266,6 +266,23 @@ Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
 
 patches.txt tail (dokos-only entries live on the last lines, where every port appends its own)
 - erpnext.patches.v16_0.drop_orphan_banking_sidebar stays listed            -> HERE (TestDokosPatchesTxtIntegrity)
+
+Job Card completion / semi-finished-goods manufacture entry
+- complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
+  are added through add_completion_time_logs, and auto_submit is read through cint()
+  (the dialog posts the checkbox as the string "0")                          -> HERE (TestDokosJobCardCompletionFlow)
+- add_completion_time_logs stays a method of JobCard (@dokos extraction of upstream's inline
+  block; upstream ports fold it back into the caller and leave the call site dangling)
+                                                                             -> HERE (TestDokosJobCardCompletionFlow)
+- job_card.py / stock_entry_type.py reference no undefined global (a dropped
+  ManufactureStockEntry import or a develop-only helper such as
+  set_previous_operation_serial_batch is a NameError at runtime only)        -> HERE (TestDokosJobCardCompletionFlow)
+- ManufactureEntry only calls StockEntry methods that exist on v5-dev: raw materials are
+  appended row by row with `self.stock_entry.append("items", ...)`, never through upstream's
+  add_to_stock_entry_detail                                                  -> HERE (TestDokosJobCardCompletionFlow)
+- ...and that append stays inside the `for item_code, _dict in item_dict.items()` loop (one
+  resolution nested it in the clean-up loop: stale _dict, silently wrong rows)
+                                                                             -> HERE (TestDokosJobCardCompletionFlow)
 """
 
 import ast
@@ -4630,3 +4647,169 @@ class TestDokosNonStockItemWarehouseOnUpdateItems(ERPNextTestSuite):
 		so.reload()
 		self.assertEqual(so.get("items")[-1].item_code, service_item)
 		self.assertFalse(so.get("items")[-1].warehouse)
+
+
+class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
+	"""@dokos: the Job Card completion path and the semi-finished-goods manufacture entry.
+
+	Dokos extended ``complete_job_card`` with an auto-submit branch (``auto_submit_job_card``)
+	and pulled upstream's inline time-log block out into ``add_completion_time_logs``. Both are
+	tagged ``# @dokos``, and both sit exactly where every upstream Job Card PR touches the file,
+	so the cherry-pick conflict lands on them. The ports of #57685 / #57687 / #57895 each
+	resolved that conflict by deleting the ``theirs`` side wholesale: ``complete_job_card`` lost
+	its whole tail (quantities never stored, no time log, no auto submit), or the
+	``def add_completion_time_logs`` line was eaten while the caller kept calling it.
+	Both compile; both explode on the first "Complete Job" click.
+
+	The same ports rewrote ``ManufactureEntry.add_raw_materials`` against *upstream's* Stock
+	Entry API — ``add_to_stock_entry_detail`` and ``set_previous_operation_serial_batch`` exist
+	on frappe/erpnext develop but nowhere on v5-dev, where raw material rows are appended one by
+	one. And ``make_stock_entry_for_semi_fg_item`` lost its function-local import of
+	``ManufactureStockEntry`` (v5-dev's ``stock_entry_handler`` package, dokos!9526).
+
+	None of it is visible to a syntax check, so the guards are structural: no undefined global
+	names, and no call to a StockEntry method that does not exist."""
+
+	dokos_modules = (
+		"erpnext.manufacturing.doctype.job_card.job_card",
+		"erpnext.stock.doctype.stock_entry_type.stock_entry_type",
+	)
+
+	def _source_of(self, module_name):
+		import importlib
+		import pathlib
+
+		return pathlib.Path(importlib.import_module(module_name).__file__).read_text()
+
+	def test_complete_job_card_keeps_the_dokos_tail(self):
+		# discriminator: the ported complete_job_card stops right after the validation call.
+		import inspect
+
+		from erpnext.manufacturing.doctype.job_card.job_card import JobCard
+
+		source = inspect.getsource(JobCard.complete_job_card)
+		for fragment, why in (
+			("self.pending_qty = flt(kwargs.pending_qty)", "the pending qty is never stored"),
+			(
+				"self.process_loss_qty = flt(kwargs.process_loss_qty)",
+				"the process loss qty is never stored",
+			),
+			("self.add_completion_time_logs(kwargs)", "no time log is recorded and the card is never saved"),
+			(
+				"cint(kwargs.auto_submit)",
+				"@dokos: the completion dialog posts auto_submit as the string \"0\", which is truthy "
+				"-- without cint() every completion silently submits the job card",
+			),
+		):
+			self.assertIn(
+				fragment,
+				source,
+				f"JobCard.complete_job_card no longer contains `{fragment}`: {why}. An upstream "
+				"port resolved the cherry-pick conflict by dropping the @dokos side.",
+			)
+
+	def test_add_completion_time_logs_is_a_job_card_method(self):
+		# discriminator: the port inlined the body into validate_complete_job_card_qty and
+		# deleted the `def` line, leaving complete_job_card calling a method that is gone.
+		from erpnext.manufacturing.doctype.job_card.job_card import JobCard
+
+		self.assertTrue(
+			callable(getattr(JobCard, "add_completion_time_logs", None)),
+			"@dokos: JobCard.add_completion_time_logs is gone while complete_job_card still "
+			"calls it -- AttributeError on every job card completion",
+		)
+
+	def test_manufacturing_modules_have_no_undefined_names(self):
+		# discriminator: a dropped function-local import (ManufactureStockEntry) or a
+		# develop-only helper (set_previous_operation_serial_batch) resolves as a module
+		# global and is simply absent. symtable does the scope resolution exactly.
+		import builtins
+		import importlib
+		import symtable
+
+		def scopes(table):
+			yield table
+			for child in table.get_children():
+				yield from scopes(child)
+
+		for module_name in self.dokos_modules:
+			module = importlib.import_module(module_name)
+			known = set(vars(module)) | set(dir(builtins))
+			table = symtable.symtable(self._source_of(module_name), module.__file__, "exec")
+			undefined = sorted(
+				{
+					f"{scope.get_name()}() -> {sym.get_name()}"
+					for scope in scopes(table)
+					if scope.get_type() == "function"
+					for sym in scope.get_symbols()
+					if sym.is_global() and not sym.is_assigned() and sym.get_name() not in known
+				}
+			)
+			self.assertEqual(
+				undefined,
+				[],
+				f"{module_name} references undefined global names {undefined} -- a port dropped a "
+				"function-local import, or pasted a call to a helper that only exists on develop",
+			)
+
+	def test_manufacture_entry_only_calls_stock_entry_methods_that_exist(self):
+		# discriminator: upstream's add_to_stock_entry_detail() is absent from v5-dev's
+		# StockEntry, so the ported add_raw_materials builds an entry with no raw material row.
+		import ast
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		tree = ast.parse(self._source_of("erpnext.stock.doctype.stock_entry_type.stock_entry_type"))
+		called = {
+			node.func.attr
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and isinstance(node.func.value, ast.Attribute)
+			and node.func.value.attr == "stock_entry"
+		}
+		missing = sorted(name for name in called if not hasattr(StockEntry, name))
+		self.assertEqual(
+			missing,
+			[],
+			f"stock_entry_type.py calls StockEntry method(s) {missing} that do not exist on v5-dev "
+			"-- the port was written against upstream/develop's Stock Entry API",
+		)
+
+	def test_manufacture_entry_appends_inside_the_item_loop(self):
+		# discriminator: one resolution of the same conflict left the append nested in the
+		# items_to_remove clean-up loop, appending the last _dict of the already-exhausted item
+		# loop once per removed item -- and nothing at all when none was removed. No exception.
+		import ast
+
+		tree = ast.parse(self._source_of("erpnext.stock.doctype.stock_entry_type.stock_entry_type"))
+		method = next(
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.FunctionDef) and node.name == "add_raw_materials"
+		)
+		item_loops = [
+			node
+			for node in ast.walk(method)
+			if isinstance(node, ast.For)
+			and isinstance(node.iter, ast.Call)
+			and isinstance(node.iter.func, ast.Attribute)
+			and node.iter.func.attr == "items"
+		]
+		self.assertTrue(item_loops, "add_raw_materials no longer loops over the job card's item_dict")
+		in_item_loop = {id(n) for loop in item_loops for n in ast.walk(loop)}
+		appends = [
+			node
+			for node in ast.walk(method)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and node.func.attr == "append"
+			and isinstance(node.func.value, ast.Attribute)
+			and node.func.value.attr == "stock_entry"
+		]
+		self.assertTrue(appends, "add_raw_materials no longer appends any raw material row")
+		self.assertTrue(
+			all(id(node) in in_item_loop for node in appends),
+			"self.stock_entry.append() escaped the `for item_code, _dict in item_dict.items()` "
+			"loop -- it now appends a stale _dict from the exhausted loop",
+		)
