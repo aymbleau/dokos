@@ -542,3 +542,4 @@ erpnext.patches.v16_0.merge_seeded_item_group_root
 erpnext.patches.v16_0.drop_orphan_banking_sidebar
 erpnext.patches.v16_0.rename_italy_customer_name_fields
 erpnext.patches.v16_0.set_stock_uom_in_job_card
+erpnext.patches.dokos.v5_0.cleanup_venue_leftovers
