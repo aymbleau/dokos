@@ -224,3 +224,27 @@ class TestSupplyCoveragePanelWiring(ERPNextTestSuite):
 			script,
 			"the mapper belongs to the action in the contract, not to the panel",
 		)
+
+	def test_the_prefill_is_not_handed_to_a_helper_that_ignores_it(self):
+		"""`frappe.model.open_mapped_doc` accepts no callback.
+
+		Passing one is silently ignored: the mapper's output is synced and routed to untouched, so
+		the user gets every line of the order at full quantity — the opposite of what the button
+		promises. The panel must call the mapper itself so it can trim the result first.
+		"""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		# The comment explaining why names it; what must not come back is the call.
+		self.assertNotIn(
+			"frappe.model.open_mapped_doc(",
+			script,
+			"open_mapped_doc gives no point at which to trim the mapped document",
+		)
+		self.assertIn("frappe.model.mapper.make_mapped_doc", script)
+		self.assertIn("frappe.model.sync", script, "a hand-rolled mapper call must still sync")
+		self.assertIn("frappe.set_route", script, "…and still route to the new document")
+
+	def test_prefill_narrows_quantity_as_well_as_lines(self):
+		"""Requesting the ordered quantity rather than the missing one over-orders every time."""
+		script = (APP / "public" / "js" / "stock" / "supply_coverage.js").read_text()
+		for field in ("short_qty", "schedule_date", "warehouse"):
+			self.assertIn(field, script, f"the prefill does not set {field}")
