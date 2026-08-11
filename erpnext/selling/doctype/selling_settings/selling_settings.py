@@ -146,11 +146,12 @@ class SellingSettings(Document):
 				doctype, "tax_id", "print_hide", _hide_tax_id, "Check", validate_fields_for_doctype=False
 			)
 
-	def toggle_editable_rate_for_bundle_items(self):
-		if not self.has_value_changed("editable_bundle_item_rates"):
-			return
+	# @dokos
+	# def toggle_editable_rate_for_bundle_items(self):
+	# 	if not self.has_value_changed("editable_bundle_item_rates"):
+	# 		return
 
-		editable_bundle_item_rates = cint(self.editable_bundle_item_rates)
+	# 	editable_bundle_item_rates = cint(self.editable_bundle_item_rates)
 
 	# 	make_property_setter(
 	# 		"Packed Item",

@@ -7,6 +7,11 @@ import frappe
 
 from erpnext.tests.utils import ERPNextTestSuite
 
+# @dokos: toggle_item_price_calculation_rule() is a dokos-specific toggle that is not gated on
+# has_value_changed, so it rewrites these two doctypes on every save. The upstream assertions below
+# are scoped to the gated toggles by ignoring it.
+ITEM_PRICE_RULE_DOCTYPES = ("Quotation Item", "Sales Order Item")
+
 
 class TestSellingSettings(ERPNextTestSuite):
 	def test_defaults_populated(self):
@@ -44,7 +49,7 @@ class TestSellingSettings(ERPNextTestSuite):
 		) as make_property_setter:
 			settings.save()
 
-		make_property_setter.assert_not_called()
+		self.assertEqual(self.gated_calls(make_property_setter), [])
 
 	def test_toggle_setters_rewritten_when_related_settings_change(self):
 		settings = frappe.get_single("Selling Settings")
@@ -57,4 +62,14 @@ class TestSellingSettings(ERPNextTestSuite):
 		) as make_property_setter:
 			settings.save()
 
-		self.assertEqual(make_property_setter.call_count, 11)
+		# @dokos: 10 instead of upstream's 11, toggle_editable_rate_for_bundle_items is disabled
+		self.assertEqual(len(self.gated_calls(make_property_setter)), 10)
+
+	@staticmethod
+	def gated_calls(make_property_setter):
+		"""Return the make_property_setter calls made by the has_value_changed-gated toggles."""
+		return [
+			call
+			for call in make_property_setter.call_args_list
+			if call.args[0] not in ITEM_PRICE_RULE_DOCTYPES  # @dokos
+		]
