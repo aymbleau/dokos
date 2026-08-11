@@ -1014,9 +1014,8 @@ class PaymentRequest(Document):
 		self.db_set("status", "Failed")
 		self.update_reference_collection()  # @dokos
 
-	def update_reference_collection(self):  # @dokos
-		"""Refresh the requested amount shown on the Sales Order behind this request."""
-		from erpnext.selling.doctype.sales_order.payment_collection import update_collection_of_reference
+		if self.message:
+			return frappe.render_template(self.message, context, restrict_globals=True)
 
 		update_collection_of_reference(self.reference_doctype, self.reference_name)
 

@@ -1040,20 +1040,7 @@ class WorkOrder(Document):
 		return flt(query.run()[0][0])
 
 	def set_process_loss_qty(self):
-		quantities = None
-		if self.docstatus == 1 and self.production_plan:
-			quantities = ProductionPlanWorkOrderQuantities(self.production_plan)
-			quantities.lock_plan_row(self)
-
-		process_loss_qty = self._process_loss_qty()
-		if quantities:
-			previous_loss_qty = frappe.db.get_value(
-				"Work Order", self.name, "process_loss_qty", for_update=True
-			)
-			if process_loss_qty < flt(previous_loss_qty):
-				# Replacement Work Orders may have consumed the recorded loss.
-				quantities.validate_work_order(self, process_loss_qty=process_loss_qty)
-		self.db_set("process_loss_qty", process_loss_qty)
+		self.db_set("process_loss_qty", self._process_loss_qty())
 
 	def _process_loss_qty(self):
 		if self.track_semi_finished_goods:

@@ -1532,12 +1532,11 @@ def make_delivery_note(
 	return target_doc
 
 
-def get_qty_net_of_returns(so_item, credit_note_returned_qty: float = 0) -> float:
+def get_qty_net_of_returns(so_item) -> float:
 	"""Return the ordered quantity billable after returns and re-deliveries."""
 	qty = flt(so_item.qty)
-	returned_qty = flt(so_item.returned_qty) - flt(credit_note_returned_qty)
 
-	return min(qty, max(qty - returned_qty, flt(so_item.delivered_qty)))
+	return min(qty, max(qty - flt(so_item.returned_qty), flt(so_item.delivered_qty)))
 
 
 @frappe.whitelist()
@@ -1554,73 +1553,39 @@ def make_sales_invoice(
 
 	# 0 qty is accepted, as the qty is uncertain for some items
 	has_unit_price_items = frappe.db.get_value("Sales Order", source_name, "has_unit_price_items")
-	invoiced_qty_by_item = None
+	billed_qty_by_item = None
 	pending_qty_by_item = {}
-	amount_allowance_by_item = {}
-	mapped_qty_by_item = get_qty_already_mapped(target_doc, "so_detail")
 
 	def is_unit_price_row(source):
 		return has_unit_price_items and source.qty == 0
 
-	def is_amount_billable(source):
-		from erpnext.controllers.status_updater import get_allowance_for
+	def get_billed_qty_by_item():
+		nonlocal billed_qty_by_item
 
-		if source.item_code not in amount_allowance_by_item:
-			amount_allowance_by_item[source.item_code] = flt(
-				get_allowance_for(source.item_code, qty_or_amount="amount")[0]
-			)
-
-		allowance = amount_allowance_by_item[source.item_code]
-		return abs(flt(source.billed_amt)) < abs(flt(source.amount)) * (1 + allowance / 100)
-
-	def get_invoiced_qty_by_item():
-		nonlocal invoiced_qty_by_item
-
-		if invoiced_qty_by_item is None:
-			invoice = frappe.qb.DocType("Sales Invoice")
+		if billed_qty_by_item is None:
 			invoice_item = frappe.qb.DocType("Sales Invoice Item")
 			sales_order_item = frappe.qb.DocType("Sales Order Item")
-			qty_in_stock_uom = invoice_item.qty * invoice_item.conversion_factor
-			credit_note_qty = (
-				Case().when(get_credit_note_return_criterion(invoice), -qty_in_stock_uom).else_(0)
-			)
 			rows = (
 				frappe.qb.from_(invoice_item)
 				.inner_join(sales_order_item)
 				.on(invoice_item.so_detail == sales_order_item.name)
-				.inner_join(invoice)
-				.on(invoice.name == invoice_item.parent)
-				.select(
-					sales_order_item.name.as_("so_detail"),
-					(Sum(qty_in_stock_uom) / sales_order_item.conversion_factor).as_("billed_qty"),
-					(Sum(credit_note_qty) / sales_order_item.conversion_factor).as_(
-						"credit_note_returned_qty"
-					),
-				)
+				.select(invoice_item.so_detail, Sum(invoice_item.qty).as_("qty"))
 				.where((invoice_item.docstatus == 1) & (sales_order_item.parent == source_name))
-				.groupby(sales_order_item.name)
+				.groupby(invoice_item.so_detail)
 			).run(as_dict=True)
-			invoiced_qty_by_item = {row.so_detail: row for row in rows}
+			billed_qty_by_item = {row.so_detail: flt(row.qty) for row in rows}
 
-		return invoiced_qty_by_item
+		return billed_qty_by_item
 
 	def get_pending_qty(source):
 		if source.name not in pending_qty_by_item:
-			invoiced = get_invoiced_qty_by_item().get(source.name, frappe._dict())
-			billable_qty = get_qty_net_of_returns(source, invoiced.credit_note_returned_qty)
-			billable_qty -= flt(invoiced.billed_qty)
-			billable_qty -= mapped_qty_by_item.get(source.name, 0)
+			billable_qty = get_qty_net_of_returns(source)
+			if source.qty and source.billed_amt:
+				billable_qty -= get_billed_qty_by_item().get(source.name, 0)
+
 			pending_qty_by_item[source.name] = max(flt(billable_qty, source.precision("qty")), 0)
 
 		return pending_qty_by_item[source.name]
-
-	def is_qty_billed_below_amount(source):
-		invoiced = get_invoiced_qty_by_item().get(source.name, frappe._dict())
-		return (
-			source.name not in mapped_qty_by_item
-			and flt(flt(source.qty) - flt(invoiced.billed_qty), source.precision("qty")) <= 0
-			and abs(flt(source.billed_amt)) < abs(flt(source.amount))
-		)
 
 	def postprocess(source, target):
 		if (frappe.flags.args or {}).get("is_down_payment_invoice"):  # @dokos
@@ -1839,14 +1804,12 @@ def make_sales_invoice(
 				"condition": lambda doc: not args.get("skip_item_mapping")
 				and select_item(doc)
 				and (
-					doc.name not in mapped_qty_by_item
+					True
 					if is_unit_price_row(doc)
 					else (
 						doc.qty
-						and (
-							((doc.base_amount == 0 or is_amount_billable(doc)) and get_pending_qty(doc) > 0)
-							or is_qty_billed_below_amount(doc)
-						)
+						and (doc.base_amount == 0 or abs(doc.billed_amt) < abs(doc.amount))
+						and get_pending_qty(doc) > 0
 					)
 				),
 			},

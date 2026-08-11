@@ -179,16 +179,34 @@ class Subscription(Document):
 		if base_amount <= 0:
 			return
 
-		if self.additional_discount_percentage:
-			self.additional_discount_amount = flt(
-				base_amount * self.additional_discount_percentage / 100.0,
-				self.precision("additional_discount_amount"),
-			)
-		elif self.additional_discount_amount:
-			self.additional_discount_percentage = flt(
-				(self.additional_discount_amount / base_amount) * 100.0,
-				self.precision("additional_discount_percentage"),
-			)
+	def set_subscription_status(self, posting_date: DateTimeLikeObject | None = None) -> None:
+		"""
+		Sets the status of the `Subscription`
+		"""
+		if self.status == "Cancelled":
+			return
+
+		if self.is_trialling():
+			self.status = "Trialing"
+		elif (
+			not self.has_outstanding_invoice()
+			and self.end_date
+			and getdate(posting_date) > getdate(self.end_date)
+		):
+			self.status = "Completed"
+		elif self.is_past_grace_period():
+			self.status = self.get_status_for_past_grace_period()
+			self.cancelation_date = getdate(posting_date) if self.status == "Cancelled" else None
+		elif self.current_invoice_is_past_due() and not self.is_past_grace_period():
+			self.status = "Grace Period"
+		elif not self.has_outstanding_invoice():
+			self.status = "Active"
+
+	def is_trialling(self) -> bool:
+		"""
+		Returns `True` if the `Subscription` is in trial period.
+		"""
+		return not self.period_has_passed(self.trial_period_end)
 
 	def process(self) -> None:
 		SubscriptionPeriod(self).validate()
@@ -539,12 +557,43 @@ def get_subscription_plan(plan: str) -> list[dict]:
 		set_plan_dimensions(plan, {f: p.get(f) for f in fields}) for p in plan.subscription_plans_template
 	]
 
+	@frappe.whitelist()
+	def process(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		To be called by task periodically. It checks the subscription and takes appropriate action
+		as need be. It calls either of these methods depending the `Subscription` status:
+		1. `process_for_active`
+		2. `process_for_past_due`
+		"""
+		# Snapshot before update_subscription_period() below can roll this forward,
+		# so the cancel_at_period_end check further down still targets the period
+		# that just ended, not the next one.
+		current_period_end = self.current_invoice_end
 
-def set_plan_dimensions(plan: SubscriptionPlan, line: dict) -> dict:
-	# An empty plan line takes the plan's own values
-	for field in get_dimension_fields():
-		if not line.get(field) and plan.get(field):
-			line[field] = plan.get(field)
+		if not self.is_current_invoice_generated(
+			self.current_invoice_start, self.current_invoice_end
+		) and self.can_generate_new_invoice(posting_date):
+			self.generate_invoice(posting_date=posting_date)
+			if self.end_date:
+				next_start = add_days(self.current_invoice_end, 1)
+
+				if getdate(next_start) > getdate(self.end_date):
+					if self.cancel_at_period_end:
+						self.cancel_subscription()
+					else:
+						self.set_subscription_status(posting_date=posting_date)
+
+					self.save()
+					return
+			self.update_subscription_period(add_days(self.current_invoice_end, 1))
+		elif posting_date and getdate(posting_date) > getdate(self.current_invoice_end):
+			self.update_subscription_period()
+
+		if self.cancel_at_period_end and (
+			getdate(posting_date) >= getdate(current_period_end)
+			or (self.end_date and getdate(posting_date) >= getdate(self.end_date))
+		):
+			self.cancel_subscription()
 
 	return line
 

@@ -23,47 +23,6 @@ def setup(company=None, patch=True):
 
 
 def make_custom_fields(update=True):
-	# @dokos: upstream has no such block; dokos keeps the regional labels in a `_()` call so
-	# `bench export-translations` picks them up (they are only ever passed to
-	# create_custom_fields as plain strings). Dropping it silently empties 34 msgids from the
-	# FR catalog. Same idiom in regional/france/setup.py and the other regional setups.
-	# For translations
-	__ = _("Tax Rate")
-	__ = _("Tax Amount")
-	__ = _("Total Amount")
-	__ = _("Customer PO")
-	__ = _("Customer PO No")
-	__ = _("Customer PO Date")
-	__ = _("E-Invoicing")
-	__ = _("Fiscal Regime")
-	__ = _("Fiscal Code")
-	__ = _("VAT Collectability")
-	__ = _("Province of the Registrar Office")
-	__ = _("Registration Number")
-	__ = _("Share Capital")
-	__ = _("No of Members")
-	__ = _("Liquidation State")
-	__ = _("Tax Exemption Reason")
-	__ = _("Tax Exempt Under")
-	__ = _("Recipient Code")
-	__ = _("Recipient PEC")
-	__ = _("Is Public Administration")
-	__ = _("Set this if the customer is a Public Administration company.")
-	__ = _("Code", context="Italian Regional Field")
-	__ = _("Bank Name")
-	__ = _("Bank Account No")
-	__ = _("IBAN")
-	__ = _("Swift Code (BIC)")
-	__ = _("Company Fiscal Code")
-	__ = _("Company Fiscal Regime")
-	__ = _("Customer Fiscal Code")
-	__ = _("Type of Document")
-	__ = _("Country Code")
-	__ = _("State Code")
-	__ = _("Document Type")
-	__ = _("Destination Code")
-	__ = _("Imported Grand Total")
-
 	create_custom_fields(get_custom_fields(), ignore_validate=frappe.flags.in_patch, update=update)
 
 

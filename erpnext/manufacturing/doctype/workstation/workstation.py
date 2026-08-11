@@ -215,8 +215,7 @@ class Workstation(Document):
 		for row in doc.time_logs:
 			if not row.to_time:
 				row.to_time = to_time
-				row.completed_qty = pending_qty
-				pending_qty = 0
+				row.completed_qty = qty
 
 		doc.save()
 		doc.submit()

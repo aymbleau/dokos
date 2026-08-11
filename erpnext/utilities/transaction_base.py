@@ -390,16 +390,12 @@ class TransactionBase(StatusUpdater):
 		)
 
 	@frappe.whitelist()
-	def process_item_selection(
-		self, item_idx: int, reset_item_details: bool = False, parentfield: str = "items"
-	):
+	def process_item_selection(self, item_idx: int, reset_item_details: bool = False):
 		# Server side 'item' doc. Update this to reflect in UI
 		item_obj = self.get_selected_item_row(parentfield, item_idx)
 
 		if not item_obj or not item_obj.item_code:
 			return
-
-		validate_item_exists(item_obj.item_code)  # @dokos
 
 		if cint(reset_item_details):
 			# Do not carry item-specific values from the previously selected item.
@@ -412,9 +408,6 @@ class TransactionBase(StatusUpdater):
 				"pricing_rules",
 			):
 				item_obj.set(fieldname, None)
-
-			if item_obj.get("mapped_additional_discount_amount"):
-				self.drop_mapped_discount(item_obj)
 
 		# 'item_details' has latest item related values
 		item_details = self.fetch_item_details(item_obj)

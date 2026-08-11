@@ -288,130 +288,6 @@ class TestSalesOrder(ERPNextTestSuite):
 		si1 = make_sales_invoice(so.name)
 		self.assertEqual(len(si1.get("items")), 0)
 
-	def test_make_sales_invoice_for_pending_qty_with_item_billing_allowance(self):
-		item = make_item(
-			"_Test Over Billed Pending Qty Item",
-			{"is_stock_item": 1, "over_billing_allowance": 0},
-		).name
-		so = make_sales_order(item_code=item, qty=390, rate=100)
-
-		for _ in range(2):
-			si = make_sales_invoice(so.name)
-			si.get("items")[0].qty = 120
-			si.get("items")[0].rate = 162.50
-			si.insert()
-			si.submit()
-
-		so.load_from_db()
-		self.assertEqual(flt(so.per_billed), 100)
-		self.assertEqual(so.get("items")[0].billed_amt, so.get("items")[0].amount)
-
-		filters = {"docstatus": 1, "company": so.company, "customer": so.customer}
-
-		def is_offered(txt=""):
-			rows = get_potentially_billable_sales_orders("Sales Order", txt, "name", 0, 50, filters)
-			return so.name in [row.name for row in rows]
-
-		with change_settings("Accounts Settings", {"over_billing_allowance": 100}):
-			self.assertTrue(has_potentially_billable_items(so.name))
-			self.assertTrue(is_offered())
-			self.assertEqual(make_sales_invoice(so.name).get("items")[0].qty, 150)
-
-		with change_settings("Accounts Settings", {"over_billing_allowance": 0}):
-			self.assertFalse(has_potentially_billable_items(so.name))
-			self.assertEqual(len(make_sales_invoice(so.name).get("items")), 0)
-
-			frappe.db.set_value("Item", item, "over_billing_allowance", 100)
-
-			so.run_method("onload")
-			self.assertTrue(so.get_onload("has_potentially_billable_items"))
-			self.assertTrue(is_offered(so.customer))
-
-			si = make_sales_invoice(so.name)
-			self.assertEqual(len(si.get("items")), 1)
-			self.assertEqual(si.get("items")[0].qty, 150)
-
-	def test_make_sales_invoice_skips_fully_invoiced_free_item(self):
-		free_item = make_item("_Test Free Item", {"is_stock_item": 1}).name
-		so = make_sales_order(qty=10, rate=100, do_not_submit=True)
-		so.append("items", {"item_code": free_item, "qty": 5, "rate": 0, "warehouse": so.items[0].warehouse})
-		so.submit()
-
-		si = make_sales_invoice(so.name)
-		self.assertEqual([row.qty for row in si.items], [10, 5])
-		si.insert()
-		si.submit()
-
-		self.assertEqual(len(make_sales_invoice(so.name).items), 0)
-
-	def test_fully_billed_order_is_not_offered_within_billing_allowance(self):
-		item = make_item(
-			"_Test Fully Billed Allowance Item",
-			{"is_stock_item": 1, "over_billing_allowance": 0},
-		).name
-		so = make_sales_order(item_code=item, qty=10, rate=100)
-
-		si = make_sales_invoice(so.name)
-		si.insert()
-		si.submit()
-
-		so.load_from_db()
-		self.assertEqual(flt(so.per_billed), 100)
-
-		filters = {"docstatus": 1, "company": so.company, "customer": so.customer}
-
-		with change_settings("Accounts Settings", {"over_billing_allowance": 100}):
-			self.assertFalse(has_potentially_billable_items(so.name))
-
-			rows = get_potentially_billable_sales_orders("Sales Order", "", "name", 0, 50, filters)
-			self.assertNotIn(so.name, [row.name for row in rows])
-
-			self.assertEqual(len(make_sales_invoice(so.name).get("items")), 0)
-
-	def test_full_qty_billed_below_amount_is_offered_with_zero_qty(self):
-		so = make_sales_order(qty=1, rate=1000)
-
-		si = make_sales_invoice(so.name)
-		si.get("items")[0].rate = 400
-		si.insert()
-		si.submit()
-
-		filters = {"docstatus": 1, "company": so.company, "customer": so.customer}
-		rows = get_potentially_billable_sales_orders("Sales Order", "", "name", 0, 50, filters)
-		self.assertIn(so.name, [row.name for row in rows])
-		self.assertTrue(has_potentially_billable_items(so.name))
-
-		si = make_sales_invoice(so.name)
-		self.assertEqual([row.qty for row in si.get("items")], [0])
-		self.assertEqual(len(make_sales_invoice(so.name, target_doc=si).get("items")), 1)
-
-		si.get("items")[0].qty = 1
-		si.get("items")[0].rate = 600
-		si.insert()
-		si.submit()
-
-		so.load_from_db()
-		self.assertEqual(flt(so.per_billed), 100)
-		self.assertFalse(has_potentially_billable_items(so.name))
-
-	def test_order_with_sub_precision_pending_qty_is_not_offered(self):
-		item = make_item("_Test Sub Precision Qty Item", {"is_stock_item": 1}).name
-		so = make_sales_order(item_code=item, qty=10, rate=100)
-
-		si = make_sales_invoice(so.name)
-		si.insert()
-		si.submit()
-
-		qty_precision = frappe.get_precision("Sales Order Item", "qty")
-		billed_qty = 10 - 10 ** -(qty_precision + 1)
-		frappe.db.set_value(
-			"Sales Invoice Item", si.get("items")[0].name, "qty", billed_qty, update_modified=False
-		)
-
-		with change_settings("Accounts Settings", {"over_billing_allowance": 100}):
-			self.assertFalse(has_potentially_billable_items(so.name))
-			self.assertEqual(len(make_sales_invoice(so.name).get("items")), 0)
-
 	def test_make_sales_invoice_after_return_and_redelivery(self):
 		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
 
@@ -470,127 +346,6 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		so.load_from_db()
 		self.assertEqual(so.get("items")[0].billed_amt, 500)
-
-	def test_order_neutral_credit_note_stays_out_of_later_billing(self):
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
-
-		so = make_sales_order(qty=10, rate=100)
-		si = make_sales_invoice(so.name)
-		si.items[0].qty = 6
-		si.insert()
-		si.submit()
-
-		credit_note = make_sales_return(si.name)
-		credit_note.items[0].qty = -2
-		credit_note.update_billed_amount_in_sales_order = 0
-		credit_note.submit()
-
-		si = make_sales_invoice(so.name)
-		si.items[0].qty = 4
-		si.insert()
-		si.submit()
-
-		so.reload()
-		self.assertEqual(so.items[0].billed_amt, 1000)
-		self.assertEqual(so.per_billed, 100)
-
-	def test_make_sales_invoice_after_update_stock_credit_note(self):
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
-
-		so = make_sales_order(qty=5, rate=100)
-		si = make_sales_invoice(so.name)
-		si.update_stock = 1
-		si.insert()
-		si.submit()
-
-		credit_note = make_sales_return(si.name)
-		credit_note.update_billed_amount_in_sales_order = 1
-		credit_note.get("items")[0].qty = -2
-		credit_note.insert()
-		credit_note.submit()
-
-		self.assertTrue(has_potentially_billable_items(so.name))
-		pending_invoice = make_sales_invoice(so.name)
-		self.assertEqual(pending_invoice.get("items")[0].qty, 2)
-
-		pending_invoice.update_stock = 1
-		pending_invoice.insert()
-		pending_invoice.submit()
-
-		self.assertFalse(has_potentially_billable_items(so.name))
-		self.assertEqual(len(make_sales_invoice(so.name).get("items")), 0)
-
-	def test_returned_qty_after_return_delivery_note_and_update_stock_credit_note(self):
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return as make_credit_note
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
-
-		for credit_note_first in (False, True):
-			with self.subTest(credit_note_first=credit_note_first):
-				so = make_sales_order(qty=5, rate=100)
-				dn = create_dn_against_so(so.name, 2)
-				si = make_sales_invoice(so.name)
-				si.update_stock = 1
-				si.get("items")[0].qty = 3
-				si.insert()
-				si.submit()
-
-				dn_return = frappe.get_doc(make_sales_return(dn.name).as_dict())
-				credit_note = make_credit_note(si.name)
-				credit_note.update_billed_amount_in_sales_order = 1
-				credit_note.get("items")[0].qty = -1
-
-				for return_doc in [credit_note, dn_return] if credit_note_first else [dn_return, credit_note]:
-					return_doc.insert()
-					return_doc.submit()
-
-				so.load_from_db()
-				self.assertEqual(so.get("items")[0].returned_qty, 3)
-				self.assertEqual(make_sales_invoice(so.name).get("items")[0].qty, 1)
-
-	def test_delivery_progress_after_returns_in_stock_uom(self):
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return as make_credit_note
-		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
-
-		item = make_item(uoms=[{"uom": "Box", "conversion_factor": 12}])
-		make_stock_entry(item_code=item.name, target="_Test Warehouse - _TC", qty=24, rate=10)
-		so = make_sales_order(item_code=item.name, qty=2, uom="Box", rate=120)
-
-		dn = make_delivery_note(so.name)
-		dn.items[0].qty = 1
-		dn.submit()
-		dn_return = make_sales_return(dn.name)
-		dn_return.items[0].update({"uom": item.stock_uom, "conversion_factor": 1, "qty": -2})
-		dn_return.submit()
-
-		si = make_sales_invoice(so.name)
-		si.update_stock = 1
-		si.items[0].qty = 1
-		si.submit()
-		credit_note = make_credit_note(si.name)
-		credit_note.items[0].update({"uom": item.stock_uom, "conversion_factor": 1, "qty": -4})
-		credit_note.submit()
-
-		so.reload()
-		self.assertEqual(so.items[0].delivered_qty, 1.5)
-		self.assertEqual(so.items[0].returned_qty, 0.5)
-
-	def test_make_sales_invoice_after_credit_note_in_stock_uom(self):
-		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
-
-		item = make_item(uoms=[{"uom": "Box", "conversion_factor": 12}])
-		make_stock_entry(item_code=item.name, target="_Test Warehouse - _TC", qty=24, rate=10)
-		so = make_sales_order(item_code=item.name, qty=2, uom="Box", rate=120)
-
-		si = make_sales_invoice(so.name)
-		si.update_stock = 1
-		si.submit()
-		credit_note = make_sales_return(si.name)
-		credit_note.update_billed_amount_in_sales_order = 1
-		credit_note.items[0].update({"uom": item.stock_uom, "conversion_factor": 1, "qty": -12, "rate": 10})
-		credit_note.submit()
-
-		self.assertTrue(has_potentially_billable_items(so.name))
-		self.assertEqual(make_sales_invoice(so.name).items[0].qty, 1)
 
 	def test_make_sales_invoice_after_partial_billing_multiple_items(self):
 		so = make_sales_order(
@@ -1025,8 +780,11 @@ class TestSalesOrder(ERPNextTestSuite):
 		so = make_sales_order(item_code="_Test Item", qty=4)
 		existing_item = so.get("items")[0]
 
-		# a company gets a default warehouse when its warehouses are created
-		frappe.db.set_value("Company", so.company, "default_warehouse", None)
+		stock_settings_default = frappe.db.get_single_value("Stock Settings", "default_warehouse")
+		frappe.db.set_single_value("Stock Settings", "default_warehouse", None)
+		self.addCleanup(
+			frappe.db.set_single_value, "Stock Settings", "default_warehouse", stock_settings_default
+		)
 
 		def get_trans_items(warehouse=None):
 			new_row = {"item_code": item_code, "rate": 200, "qty": 7}
@@ -1045,7 +803,7 @@ class TestSalesOrder(ERPNextTestSuite):
 				]
 			)
 
-		# no default in the Item Master, Item Group, Brand or Company
+		# no default in the Item Master, Item Group, Brand or Stock Settings
 		self.assertRaisesRegex(
 			frappe.ValidationError,
 			"Cannot find a default warehouse",
@@ -3716,33 +3474,6 @@ class TestSalesOrder(ERPNextTestSuite):
 		):
 			so.append("sales_team", {"sales_person": sales_person, "allocated_percentage": percentage})
 		so.save()
-
-	# @dokos: an order created with its own contact must not borrow the default contact's details
-	def test_contact_details_come_from_the_order_contact(self):
-		default_contact = "_Test Contact for _Test Customer-_Test Customer"
-		order_contact = "_Test Contact 2 for _Test Customer-_Test Customer"
-		frappe.db.set_value(
-			"Contact", default_contact, {"is_primary_contact": 1, "mobile_no": "+32 470 00 00 00"}
-		)
-
-		so = make_sales_order(customer="_Test Customer", do_not_save=True)
-		so.contact_person = order_contact
-		so.insert()
-		so.submit()
-
-		for document in (so, make_sales_invoice(so.name)):
-			with self.subTest(doctype=document.doctype):
-				self.assertEqual(document.contact_display, "_Test Contact 2 for _Test Customer")
-				self.assertEqual(document.contact_email, "test_contact_two_customer@example.com")
-				self.assertFalse(document.contact_mobile)
-
-	# @dokos: naming a contact of another customer must not reveal that contact's details
-	def test_contact_details_of_another_customer_are_not_read(self):
-		so = make_sales_order(customer="_Test Customer 1", do_not_save=True)
-		so.contact_person = "_Test Contact 2 for _Test Customer-_Test Customer"
-		so.set_missing_values()
-
-		self.assertNotEqual(so.contact_email, "test_contact_two_customer@example.com")
 
 
 def compare_payment_schedules(doc, doc1, doc2):

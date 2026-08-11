@@ -18,7 +18,6 @@ from erpnext.accounts.utils import get_account_currency
 from erpnext.assets.doctype.asset.asset import get_asset_account, is_cwip_accounting_enabled
 from erpnext.controllers.accounts_controller import merge_taxes
 from erpnext.controllers.buying_controller import BuyingController
-from erpnext.controllers.mapper import get_qty_already_mapped
 from erpnext.stock import get_warehouse_account
 from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_transaction
 from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry import StockReservation
@@ -1194,7 +1193,7 @@ def update_billed_amount_based_on_po(po_details, update_modified=True, pr_doc=No
 					billed_amt_against_po - billed_amt_against_pr
 				)
 				po_billed_amt_details[pr_item.purchase_order_item]["billed_qty"] = (
-					billed_qty_against_po - pr_item.net_qty
+					billed_qty_against_po - pr_item.qty
 				)
 			else:
 				pending_to_bill = flt(pr_item.net_amount) - billed_amt_against_pr

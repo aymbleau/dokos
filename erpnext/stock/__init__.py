@@ -43,12 +43,7 @@ def get_warehouse_account_map(company=None):
 
 		for d in warehouses:
 			if not d.account:
-				d.account = get_warehouse_account(
-					d,
-					warehouse_account,
-					raise_error=False,
-					stock_accounts=stock_accounts.get(d.company, []),
-				)
+				d.account = get_warehouse_account(d, warehouse_account, raise_error=False)
 
 			if d.account:
 				d.account_currency = frappe.db.get_value("Account", d.account, "account_currency", cache=True)
@@ -65,7 +60,7 @@ def get_warehouse_account_map(company=None):
 	return frappe.flags.warehouse_account_map
 
 
-def get_warehouse_account(warehouse, warehouse_account=None, *, raise_error=True, stock_accounts=None):
+def get_warehouse_account(warehouse, warehouse_account=None, *, raise_error=True):
 	account = warehouse.account
 	if not account and warehouse.parent_warehouse:
 		if warehouse_account:
@@ -97,7 +92,7 @@ def get_warehouse_account(warehouse, warehouse_account=None, *, raise_error=True
 		if len(inventory_accounts) == 1:
 			account = inventory_accounts[0]
 
-	if not account and warehouse.company and not warehouse.is_group:
+	if raise_error and not account and warehouse.company and not warehouse.is_group:
 		frappe.throw(
 			_("Please set Account in Warehouse {0} or Default Inventory Account in Company {1}").format(
 				warehouse.name, warehouse.company

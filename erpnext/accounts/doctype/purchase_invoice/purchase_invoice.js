@@ -338,7 +338,8 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			fields: fields,
 		});
 
-		this.dialog.set_primary_action(__("Save"), function (dialog_data) {
+		this.dialog.set_primary_action(__("Save"), function () {
+			const dialog_data = me.dialog.get_values();
 			me.frm.call(
 				"block_invoice",
 				{

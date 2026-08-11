@@ -133,17 +133,6 @@ def validate_item_exists(item_code: str | None):  # @dokos
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
 def get_item_details(
 	ctx: ItemDetailsCtx,
-	doc: Document | str | dict | None = None,
-	for_validate: bool | None = False,
-	overwrite_warehouse: bool = True,
-) -> ItemDetails:
-	validate_pricing_context(ctx)
-	return _get_item_details(ctx, doc, for_validate, overwrite_warehouse)
-
-
-@erpnext.normalize_ctx_input(ItemDetailsCtx)
-def _get_item_details(
-	ctx: ItemDetailsCtx,
 	doc: Document | str | None = None,
 	for_validate: bool | None = False,
 	overwrite_warehouse: bool = True,
@@ -283,11 +272,6 @@ def remove_standard_fields(out: ItemDetails):
 	return out
 
 
-@frappe.request_cache
-def has_source_doc_permission(doctype: str, docname: str, user: str) -> bool:
-	return frappe.has_permission(doctype, doc=docname, user=user)
-
-
 def get_rate_locked_source_row(ctx: ItemDetailsCtx, doc) -> frappe._dict | None:
 	"""Return the persisted source-document row a mapped target row is locked to.
 
@@ -302,11 +286,7 @@ def get_rate_locked_source_row(ctx: ItemDetailsCtx, doc) -> frappe._dict | None:
 	if not source_fields or not doc or ctx.get("is_return") or not maintain_same_rate_enabled(ctx):
 		return None
 
-	row = (
-		next((d for d in doc.get("items") or [] if d.get("name") == ctx.child_docname), None)
-		if ctx.child_docname
-		else ctx
-	)
+	row = next((d for d in doc.get("items") or [] if d.get("name") == ctx.child_docname), None)
 	if not row:
 		return None
 
@@ -317,7 +297,7 @@ def get_rate_locked_source_row(ctx: ItemDetailsCtx, doc) -> frappe._dict | None:
 			source = frappe.db.get_value(
 				source_doctype, source_name, [*LOCKED_RATE_FIELDS, "parent", "parenttype"], as_dict=True
 			)
-			if source and has_source_doc_permission(source.parenttype, source.parent, frappe.session.user):
+			if source and frappe.has_permission(source.parenttype, doc=source.parent):
 				return source
 			return None
 	return None
@@ -2018,14 +1998,21 @@ def _apply_price_list(ctx: ItemDetailsCtx | str, as_doc: bool = False, doc: Docu
 
 def apply_price_list_on_item(ctx, doc=None):
 	item_doc = frappe.get_cached_doc("Item", ctx.item_code)
-	item_details = get_price_list_rate(ctx, item_doc)
+
+	source_row = get_rate_locked_source_row(ctx, doc)
+	if source_row:
+		item_details = frappe._dict()
+		lock_source_rate(item_details, source_row)
+	else:
+		item_details = get_price_list_rate(ctx, item_doc)
 
 	ctx.conversion_factor = flt(ctx.conversion_factor) or get_conversion_factor(ctx.item_code, ctx.uom).get(
 		"conversion_factor", 1
 	)
 	ctx.stock_qty = flt(ctx.qty) * flt(ctx.conversion_factor)
 
-	item_details.update(get_pricing_rule_for_item(ctx, doc=doc))
+	if not source_row:
+		item_details.update(get_pricing_rule_for_item(ctx, doc=doc))
 
 	return item_details
 

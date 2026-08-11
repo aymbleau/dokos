@@ -20,7 +20,10 @@
   "stock_uom",
   "production_item",
   "bom_no",
-  "employee",
+  "column_break_qrpg",
+  "for_quantity",
+  "column_break_yecz",
+  "stock_uom",
   "section_break_oisd",
   "company",
   "naming_series",
@@ -160,6 +163,13 @@
    "in_list_view": 1,
    "in_preview": 1,
    "label": "Qty to Manufacture"
+  },
+  {
+   "fieldname": "stock_uom",
+   "fieldtype": "Link",
+   "label": "Stock UOM",
+   "options": "UOM",
+   "read_only": 1
   },
   {
    "fieldname": "stock_uom",
@@ -682,7 +692,7 @@
  "icon": "clipboard-list",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-20 18:00:00.000000",
+ "modified": "2026-08-01 14:22:19.926911",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Job Card",

@@ -1397,16 +1397,37 @@ class TestSubscription(ERPNextTestSuite):
 			(getdate(period_start), SubscriptionPeriod(subscription).get_next_period_end(period_start)),
 		)
 
-	def test_cancelling_the_order_leaves_the_period_unbilled_until_a_resume(self):
-		# @dokos: get_start_date ignores cancelled orders because the state keeps a period whose order
-		# an operator cancelled on purpose from being ordered again, even at the renewal
-		frappe.flags.current_date = today()
-		subscription: Subscription = create_subscription(  # type: ignore[assignment]
-			**{"start": today(), "recurrence_period": "Yearly Generate 10 Days Before"}
+	def test_subscription_cancels_at_period_end_without_end_date(self):
+		# https://github.com/frappe/erpnext/issues/57761 -- generate_invoice() rolls
+		# current_invoice_end forward to the next period before this check runs, so
+		# with no end_date to fall back on, cancel_at_period_end must compare
+		# against the period that just ended, not the (already advanced) next one.
+		create_plan(
+			plan_name="_Test plan name 11",
+			cost=80,
+			currency="INR",
+			billing_interval="Day",
+			billing_interval_count=3,
 		)
-		subscription.process()
-		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
-		frappe.get_doc("Sales Order", subscription.get_state_value("sales_order")).cancel()
+		subscription = create_subscription(
+			start_date=nowdate(),
+			cancel_at_period_end=1,
+			generate_invoice_at="End of the current subscription period",
+			plans=[{"plan": "_Test plan name 11", "qty": 1}],
+		)
+		self.assertEqual(len(subscription.invoices), 0)
+		period_end = subscription.current_invoice_end
+
+		subscription.process(posting_date=period_end)
+
+		self.assertEqual(subscription.status, "Cancelled")
+		self.assertEqual(len(subscription.invoices), 1)
+
+	def test_invoice_generated_when_scheduler_runs_one_day_late(self):
+		# The trigger date (period end) is long past, yet catch-up still bills the period
+		# on creation (Bug 1: the check is `>= trigger`, not `== trigger`).
+		subscription = create_subscription(start_date="2018-01-01")
+		self.assertEqual(len(subscription.invoices), 1)
 
 		frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
 		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
@@ -1588,21 +1609,42 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.plans[0].cost_center = "Main - _TC1"
 		self.assertRaises(frappe.ValidationError, subscription.save)
 
-	def test_subscription_from_sales_order_keeps_its_dimensions(self):
-		sales_order = make_sales_order(do_not_save=True)
-		sales_order.recurrence_period = "Monthly"
-		sales_order.delivery_date = add_days(sales_order.transaction_date, 10)
-		sales_order.cost_center = "_Test Cost Center 2 - _TC"
-		sales_order.department = "_Test Department - _TC"
-		sales_order.append(
-			"items",
-			{
-				"item_code": "_Test Non Stock Item",
-				"qty": 1,
-				"uom": "Unit",
-				"description": "Test Item",
-				"department": "_Test Department 1 - _TC",
-			},
+	def test_cancelled_subscription_stays_cancelled_after_payment_and_reprocess(self):
+		# https://github.com/frappe/erpnext/issues/57761
+		subscription = create_subscription(
+			start_date=nowdate(),
+			generate_invoice_at="Beginning of the current subscription period",
+			submit_invoice=1,
+			cancel_at_period_end=1,
+		)
+		subscription.process(posting_date=nowdate())
+		invoice = subscription.get_current_invoice()
+		self.assertGreater(invoice.outstanding_amount, 0)
+
+		subscription.cancel_subscription()
+		self.assertEqual(subscription.status, "Cancelled")
+		cancelation_date = getdate(subscription.cancelation_date)
+		self.assertIsNotNone(cancelation_date)
+
+		payment_entry = get_payment_entry(invoice.doctype, invoice.name, bank_account="_Test Bank - _TC")
+		payment_entry.reference_no = "12345"
+		payment_entry.reference_date = nowdate()
+		payment_entry.submit()
+
+		subscription.reload()
+		self.assertEqual(subscription.status, "Cancelled")
+		self.assertEqual(getdate(subscription.cancelation_date), cancelation_date)
+
+		invoice_count = len(subscription.invoices)
+		subscription.process()
+		subscription.reload()
+		self.assertEqual(subscription.status, "Cancelled")
+		self.assertEqual(len(subscription.invoices), invoice_count)
+
+	def test_first_invoice_generated_on_create_for_prepaid(self):
+		subscription = create_subscription(
+			start_date=nowdate(),
+			generate_invoice_at="Beginning of the current subscription period",
 		)
 		sales_order.insert()
 		sales_order.submit()

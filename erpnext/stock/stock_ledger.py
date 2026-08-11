@@ -105,30 +105,7 @@ def validate_stock_frozen_by_closing_entry(sl_entries):
 			)
 
 
-def mark_stock_closing_outdated(sl_entries):
-	from erpnext.stock.doctype.stock_closing_entry.stock_closing_entry import (
-		has_closing_entry_to_coordinate,
-		lock_company_for_closing,
-		mark_closing_entries_outdated,
-	)
-
-	company = sl_entries[0].get("company")
-	if not company:
-		company = frappe.get_cached_value("Warehouse", sl_entries[0].get("warehouse"), "company")
-
-	posting_dates = [getdate(sle.get("posting_date")) for sle in sl_entries if sle.get("posting_date")]
-	if not posting_dates:
-		return
-
-	if has_closing_entry_to_coordinate(company, min(posting_dates)):
-		lock_company_for_closing(company)
-
-	mark_closing_entries_outdated(company, min(posting_dates))
-
-
-def make_sl_entries(
-	sl_entries, allow_negative_stock=False, via_landed_cost_voucher=False, defer_dimension_checks=False
-):
+def make_sl_entries(sl_entries, allow_negative_stock=False, via_landed_cost_voucher=False):
 	"""Create SL entries from SL entry dicts
 
 	args:
@@ -143,7 +120,6 @@ def make_sl_entries(
 
 	if sl_entries:
 		validate_stock_frozen_by_closing_entry(sl_entries)
-		mark_stock_closing_outdated(sl_entries)
 
 		cancelled = sl_entries[0].get("is_cancelled")
 		if cancelled:
@@ -198,31 +174,7 @@ def make_sl_entries(
 					_("Item {0} ignored since it is not a stock item").format(args.get("item_code"))
 				)
 
-		validate_future_dimension_balances(sle_docs, defer=defer_dimension_checks)
-
 		invalidate_future_sle_cache(sl_entries[0].get("voucher_type"), sl_entries[0].get("voucher_no"))
-
-
-def validate_future_dimension_balances(sle_docs, defer=False):
-	if not sle_docs:
-		return
-
-	voucher_type, voucher_no = sle_docs[0].voucher_type, sle_docs[0].voucher_no
-	get_pending_dimension_checks().setdefault((voucher_type, voucher_no), []).extend(sle_docs)
-	if not defer:
-		run_pending_dimension_checks(voucher_type, voucher_no)
-
-
-def run_pending_dimension_checks(voucher_type, voucher_no):
-	for sle_doc in get_pending_dimension_checks().pop((voucher_type, voucher_no), []):
-		sle_doc.validate_future_dimension_balance_after_voucher()
-
-
-def get_pending_dimension_checks():
-	if not getattr(frappe.local, "pending_dimension_checks", None):
-		frappe.local.pending_dimension_checks = {}
-
-	return frappe.local.pending_dimension_checks
 
 
 def repost_current_voucher(args, allow_negative_stock=False, via_landed_cost_voucher=False, cancelled=False):
@@ -1667,14 +1619,11 @@ class update_entries_after:
 					get_rate_for_return,  # don't move this import to top
 				)
 
-				if self.valuation_method == "Moving Average" and (
-					self.skip_serial_batch_valuation
-					or (
-						sle.voucher_type in ("Delivery Note", "Sales Invoice")
-						and not (
-							sle.get("serial_no") or sle.get("batch_no") or sle.get("serial_and_batch_bundle")
-						)
-					)
+				if (
+					self.valuation_method == "Moving Average"
+					and not sle.get("serial_no")
+					and not sle.get("batch_no")
+					and not sle.get("serial_and_batch_bundle")
 				):
 					rate = self.get_moving_average_rate_for_return(sle)
 
@@ -1747,18 +1696,6 @@ class update_entries_after:
 
 		return rate
 
-	def is_unvalued_rejected_material(self, sle):
-		"""A receipt's rejected-warehouse entry carries no value unless Buying Settings values it."""
-		if sle.voucher_type not in ("Purchase Receipt", "Purchase Invoice"):
-			return False
-
-		rejected_warehouse = frappe.db.get_value(
-			f"{sle.voucher_type} Item", sle.voucher_detail_no, "rejected_warehouse"
-		)
-		return sle.warehouse == rejected_warehouse and not frappe.db.get_single_value(
-			"Buying Settings", "set_valuation_rate_for_rejected_materials"
-		)
-
 	def get_moving_average_rate_for_return(self, sle):
 		"""Rate just before this entry, taken from the in-memory running state so a
 		multi-line return never reads a sibling row of its own voucher."""
@@ -1779,7 +1716,15 @@ class update_entries_after:
 
 		rate = previous_sle.get("valuation_rate")
 		if rate is None:
-			rate = self.get_fallback_rate(sle)
+			rate = get_valuation_rate(
+				sle.item_code,
+				sle.warehouse,
+				sle.voucher_type,
+				sle.voucher_no,
+				self.allow_zero_rate,
+				currency=erpnext.get_company_currency(sle.company),
+				company=sle.company,
+			)
 
 		return flt(rate)
 

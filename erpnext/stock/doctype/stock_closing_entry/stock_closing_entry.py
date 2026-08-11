@@ -45,40 +45,6 @@ def get_closing_entry_for_closed_period(company):
 	return _get_completed_closing_entry(company, str(closed_upto))
 
 
-def mark_closing_entries_outdated(company, posting_date):
-	names = frappe.db.get_values(
-		"Stock Closing Entry",
-		{
-			"company": company,
-			"docstatus": 1,
-			"status": "Completed",
-			"to_date": (">=", posting_date),
-		},
-		"name",
-		for_update=True,
-		skip_locked=True,
-		pluck=True,
-	)
-	for name in names:
-		frappe.db.set_value("Stock Closing Entry", name, "status", "Outdated")
-
-
-def has_closing_entry_to_coordinate(company, posting_date):
-	return frappe.db.exists(
-		"Stock Closing Entry",
-		{
-			"company": company,
-			"docstatus": 1,
-			"status": ("in", ["Queued", "In Progress", "Completed"]),
-			"to_date": (">=", posting_date),
-		},
-	)
-
-
-def lock_company_for_closing(company):
-	frappe.db.get_value("Company", company, "name", for_update=True)
-
-
 @request_cache
 def _get_completed_closing_entry(company, closed_upto):
 	filters = apply_unscoped_filters(
@@ -221,39 +187,6 @@ class StockClosingEntry(Document):
 		self.set_status(save=True)
 		self.remove_stock_closing()
 
-	def validate_later_closing_entry(self):
-		# A later closing is built on top of this one's balance, so cancelling this one would leave
-		# the later balance resting on figures that no longer exist.
-		if later_entry := self.get_later_closing_entry():
-			frappe.throw(
-				_(
-					"Cannot cancel Stock Closing Entry {0} because the later Stock Closing Entry {1} is built on it. Cancel {1} first."
-				).format(self.name, get_link_to_form("Stock Closing Entry", later_entry)),
-				title=_("Later Stock Closing Entry Exists"),
-			)
-
-	def validate_later_closing_entry_for_regenerate(self):
-		if later_entry := self.get_later_closing_entry():
-			frappe.throw(
-				_(
-					"Cannot regenerate Stock Closing Entry {0} because the later Stock Closing Entry {1} is built on it. Cancel {1} first."
-				).format(self.name, get_link_to_form("Stock Closing Entry", later_entry)),
-				title=_("Later Stock Closing Entry Exists"),
-			)
-
-	def get_later_closing_entry(self):
-		return frappe.db.get_value(
-			"Stock Closing Entry",
-			{
-				"company": self.company,
-				"docstatus": 1,
-				"to_date": (">", self.to_date),
-				"name": ("!=", self.name),
-			},
-			"name",
-			order_by="to_date desc",
-		)
-
 	def validate_closed_period_lock(self):
 		pcv = frappe.db.get_value(
 			"Period Closing Voucher",
@@ -268,65 +201,6 @@ class StockClosingEntry(Document):
 				).format(self.name, get_link_to_form("Period Closing Voucher", pcv)),
 				title=_("Closed Period"),
 			)
-
-	def validate_submitted(self):
-		if self.docstatus != 1:
-			frappe.throw(
-				_("Stock Closing Entry {0} must be submitted to generate the closing balance").format(
-					self.name
-				)
-			)
-
-	def validate_no_pending_reposts(self):
-		from erpnext.stock.utils import PendingRepostingError
-
-		if self.has_pending_reposts():
-			frappe.throw(
-				self.get_pending_reposts_message(),
-				PendingRepostingError,
-				title=_("Stock Reposting Ongoing"),
-			)
-
-	def has_pending_reposts(self):
-		from erpnext.stock.utils import check_pending_reposting
-
-		return check_pending_reposting(self.to_date, self.company, throw_error=False)
-
-	def has_ledger_changes_since(self, started_at):
-		sle = frappe.qb.DocType("Stock Ledger Entry")
-		return bool(
-			frappe.qb.from_(sle)
-			.select(sle.name)
-			.where(
-				(sle.company == self.company)
-				& (sle.posting_date <= self.to_date)
-				& (sle.modified >= started_at)
-			)
-			.limit(1)
-			.for_update()
-			.run()
-		)
-
-	def has_pending_reposts_now(self):
-		riv = frappe.qb.DocType("Repost Item Valuation")
-		return bool(
-			frappe.qb.from_(riv)
-			.select(riv.name)
-			.where(
-				(riv.docstatus == 1)
-				& (riv.status.isin(["Queued", "In Progress"]))
-				& (riv.posting_date <= self.to_date)
-				& (riv.company == self.company)
-			)
-			.limit(1)
-			.for_update()
-			.run()
-		)
-
-	def get_pending_reposts_message(self):
-		return _(
-			"Cannot generate the closing balance of Stock Closing Entry {0} while Repost Item Valuation entries dated on or before {1} are pending. Try again once they are completed."
-		).format(self.name, frappe.bold(frappe.format(self.to_date, "Date")))
 
 	def remove_stock_closing(self):
 		table = frappe.qb.DocType("Stock Closing Balance")
@@ -348,10 +222,7 @@ class StockClosingEntry(Document):
 
 	@frappe.whitelist(methods=["POST"])
 	def regenerate_closing_balance(self):
-		self.check_permission("write")
-		self.validate_submitted()
 		self.validate_closed_period_lock()
-		self.validate_later_closing_entry_for_regenerate()
 		self.remove_stock_closing()
 		self.enqueue_job()
 

@@ -6,8 +6,6 @@ import copy
 
 import frappe
 from frappe import _
-from frappe.core.doctype.user_permission.user_permission import get_user_permissions
-from frappe.permissions import get_allowed_docs_for_doctype
 from frappe.query_builder.functions import IfNull, Sum
 from frappe.utils import cint, flt, get_datetime
 from pypika import Order
@@ -62,15 +60,16 @@ def execute(filters=None):
 	data = []
 	conversion_factors = []
 	opening_rows = opening_row if isinstance(opening_row, list) else ([opening_row] if opening_row else [])
-	opening_conversion_factor = get_opening_conversion_factor(filters, item_details) if include_uom else 0
 	for row in opening_rows:
 		data.append(row)
-		conversion_factors.append(opening_conversion_factor)
+		conversion_factors.append(0)
 
 	actual_qty = stock_value = 0
 	if opening_rows:
 		actual_qty = opening_rows[0].get("qty_after_transaction", 0)
 		stock_value = opening_rows[0].get("stock_value", 0)
+
+	available_serial_nos = {}
 
 	batch_balance_dict = frappe._dict({})
 	if actual_qty and filters.get("batch_no"):
@@ -752,7 +751,9 @@ def get_opening_balance(filters, columns, sl_entries, inv_dimension_wise_value=N
 	if opening_reco_vouchers:
 		sl_entries[:] = [sle for sle in sl_entries if sle.get("voucher_no") not in opening_reco_vouchers]
 
-	sle_cond = sle_doctype.posting_date < filters.from_date
+	sle_cond = (sle_doctype.posting_date < filters.from_date) | (
+		(sle_doctype.posting_date == filters.from_date) & (sle_doctype.posting_time == "00:00:00")
+	)
 	if opening_reco_vouchers:
 		sle_cond = sle_cond | (
 			(sle_doctype.posting_date == filters.from_date)
@@ -807,23 +808,6 @@ def get_opening_balance(filters, columns, sl_entries, inv_dimension_wise_value=N
 		"valuation_rate": valuation_rate,
 		"stock_value": total_stock_value,
 	}
-
-
-def apply_permitted_warehouses(filters):
-	permitted = get_allowed_docs_for_doctype(
-		get_user_permissions().get("Warehouse", []), "Stock Ledger Entry"
-	)
-	if not permitted:
-		return True
-
-	if filters.get("warehouse"):
-		selected = set(get_matching_warehouses(filters.warehouse))
-		permitted = [warehouse for warehouse in permitted if warehouse in selected]
-
-	filters.warehouse = frappe.get_all(
-		"Warehouse", filters={"name": ("in", permitted or [""]), "is_group": 0}, pluck="name"
-	)
-	return bool(filters.warehouse)
 
 
 def get_matching_warehouses(warehouses):
@@ -902,9 +886,20 @@ def get_item_group_condition(item_group, item_table=None):
 				where ig.lft >= {item_group_details.lft} and ig.rgt <= {item_group_details.rgt} and item.item_group = ig.name)"
 
 
-def get_opening_balance_for_inv_dimension(filters, inv_dimension_wise_value, items=None):
-	if not filters.from_date:
-		return []
+def get_opening_balance_for_inv_dimension(filters, inv_dimension_wise_value):
+	if not filters.item_code or not filters.warehouse or not filters.from_date:
+		return
+
+	item_codes = filters.get("item_code")
+	if isinstance(item_codes, str):
+		item_codes = [item_codes]
+
+	warehouses = filters.get("warehouse")
+	if isinstance(warehouses, str):
+		warehouses = [warehouses]
+
+	if len(item_codes) > 1 or len(warehouses) > 1:
+		return
 
 	sl_doctype = frappe.qb.DocType("Stock Ledger Entry")
 	query = (
@@ -923,17 +918,11 @@ def get_opening_balance_for_inv_dimension(filters, inv_dimension_wise_value, ite
 		.groupby(sl_doctype.item_code, sl_doctype.warehouse)
 	)
 
-	if items:
-		query = query.where(sl_doctype.item_code.isin(items))
-	else:
-		permitted_items = frappe.qb.get_query("Item", fields=["name"], ignore_permissions=False)
-		query = query.where(sl_doctype.item_code.isin(permitted_items))
+	if item_codes:
+		query = query.where(sl_doctype.item_code.isin(item_codes))
 
-	if warehouses := get_matching_warehouses(filters.get("warehouse")):
+	if warehouses:
 		query = query.where(sl_doctype.warehouse.isin(warehouses))
-
-	if filters.get("company"):
-		query = query.where(sl_doctype.company == filters.company)
 
 	for key, value in inv_dimension_wise_value.items():
 		if isinstance(value, list | tuple):

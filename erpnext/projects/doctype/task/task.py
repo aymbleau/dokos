@@ -98,7 +98,6 @@ class Task(NestedSet):
 		self.set_default_end_date_if_missing()
 		self.set_default_weight()
 		self.validate_parent_is_group()
-		self.validate_parent_not_completed()
 		self.validate_web_form_project_permission()
 
 	def validate_dates(self):

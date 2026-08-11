@@ -490,7 +490,6 @@ def get_opening_range_using_fiscal_year(company, period_list):
 
 def get_report_summary(summary_data, currency):
 	report_summary = []
-
 	for label, value in summary_data.items():
 		report_summary.append({"value": value, "label": label, "datatype": "Currency", "currency": currency})
 

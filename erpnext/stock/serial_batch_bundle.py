@@ -950,6 +950,8 @@ class BatchNoValuation(DeprecatedBatchNoValuation):
 
 			timestamp_condition |= (child.posting_datetime == self.sle.posting_datetime) & tie_condition
 
+			timestamp_condition |= (child.posting_datetime == self.sle.posting_datetime) & tie_condition
+
 		query = (
 			frappe.qb.from_(child)
 			.select(
