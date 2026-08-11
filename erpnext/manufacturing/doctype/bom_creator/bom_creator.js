@@ -212,13 +212,6 @@ frappe.ui.form.on("BOM Creator", {
 });
 
 frappe.ui.form.on("BOM Creator Item", {
-	item_code(frm, cdt, cdn) {
-		let item = frappe.get_doc(cdt, cdn);
-		if (item.item_code && item.is_root) {
-			frappe.model.set_value(cdt, cdn, "fg_item", item.item_code);
-		}
-	},
-
 	do_not_explode(frm, cdt, cdn) {
 		let item = frappe.get_doc(cdt, cdn);
 		if (!item.do_not_explode) {
@@ -241,12 +234,19 @@ frappe.ui.form.on("BOM Creator Item", {
 });
 
 erpnext.bom.BomConfigurator = class BomConfigurator extends erpnext.TransactionController {
-	// @dokos
-	// BOM Creator does not extend TransactionBase on the server side, so it has no
-	// `process_item_selection` doc method. The BOM-specific item_code behaviour lives in
-	// `frappe.ui.form.on("BOM Creator Item", { item_code })`, so skip the parent's
-	// (reactive) handler to avoid the AttributeError on item selection.
-	item_code(doc, cdt, cdn) {}
+	item_code(doc, cdt, cdn) {
+		if (cdt !== "BOM Creator Item") {
+			return;
+		}
+
+		let item = frappe.get_doc(cdt, cdn);
+		if (item.item_code && item.is_root) {
+			frappe.model.set_value(cdt, cdn, "fg_item", item.item_code);
+		}
+
+		// BOM Creator does not support TransactionController's server-side item selection.
+		return this.process_item_selection(doc, cdt, cdn);
+	}
 
 	conversion_rate(doc) {
 		if (this.frm.doc.currency === this.get_company_currency()) {
