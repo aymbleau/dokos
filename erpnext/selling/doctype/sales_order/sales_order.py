@@ -1429,7 +1429,7 @@ def get_qty_net_of_returns(so_item) -> float:
 @frappe.whitelist()
 def make_sales_invoice(
 	source_name: str,
-	target_doc: str | Document | None = None,
+	target_doc: str | dict | Document | None = None,
 	ignore_permissions: bool = False,
 	args: str | dict | None = None,
 ):
