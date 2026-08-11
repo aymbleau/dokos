@@ -91,6 +91,10 @@
   "track_semi_finished_goods",
   "column_break_cvuw",
   "amended_from",
+  "dokos_supply_coverage_tab",
+  "dokos_supply_coverage_html",
+  "dokos_supply_coverage_details_section",
+  "dokos_supply_coverage_lines",
   "connections_tab"
  ],
  "fields": [
@@ -601,6 +605,26 @@
    "no_copy": 1,
    "non_negative": 1,
    "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal && doc.docstatus===1",
+   "fieldname": "dokos_supply_coverage_tab",
+   "fieldtype": "Tab Break",
+   "label": "Supply & Coverage"
+  },
+  {
+   "fieldname": "dokos_supply_coverage_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "dokos_supply_coverage_details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "dokos_supply_coverage_lines",
+   "fieldtype": "HTML"
   },
   {
    "fieldname": "connections_tab",
