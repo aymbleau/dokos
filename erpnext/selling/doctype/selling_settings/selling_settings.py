@@ -132,6 +132,9 @@ class SellingSettings(Document):
 			)
 
 	def toggle_hide_tax_id(self):
+		if not self.has_value_changed("hide_tax_id"):
+			return
+
 		_hide_tax_id = cint(self.hide_tax_id)
 
 		# Make property setters to hide tax_id fields
@@ -143,9 +146,11 @@ class SellingSettings(Document):
 				doctype, "tax_id", "print_hide", _hide_tax_id, "Check", validate_fields_for_doctype=False
 			)
 
-	# @dokos
-	# def toggle_editable_rate_for_bundle_items(self):
-	# 	editable_bundle_item_rates = cint(self.editable_bundle_item_rates)
+	def toggle_editable_rate_for_bundle_items(self):
+		if not self.has_value_changed("editable_bundle_item_rates"):
+			return
+
+		editable_bundle_item_rates = cint(self.editable_bundle_item_rates)
 
 	# 	make_property_setter(
 	# 		"Packed Item",
@@ -157,6 +162,9 @@ class SellingSettings(Document):
 	# 	)
 
 	def toggle_discount_accounting_fields(self):
+		if not self.has_value_changed("enable_discount_accounting"):
+			return
+
 		enable_discount_accounting = cint(self.enable_discount_accounting)
 
 		make_property_setter(
