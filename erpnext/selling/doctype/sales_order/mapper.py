@@ -437,6 +437,13 @@ def make_delivery_note(
 	return target_doc
 
 
+def get_qty_net_of_returns(so_item) -> float:
+	"""Return the ordered quantity billable after returns and re-deliveries."""
+	qty = flt(so_item.qty)
+
+	return min(qty, max(qty - flt(so_item.returned_qty), flt(so_item.delivered_qty)))
+
+
 @frappe.whitelist()
 def make_sales_invoice(
 	source_name: str,
@@ -450,9 +457,29 @@ def make_sales_invoice(
 
 	# 0 qty is accepted, as the qty is uncertain for some items
 	has_unit_price_items = frappe.db.get_value("Sales Order", source_name, "has_unit_price_items")
+	pending_qty_by_item = {}
 
 	def is_unit_price_row(source):
 		return has_unit_price_items and source.qty == 0
+
+	def get_billed_qty(so_item_name):
+		table = frappe.qb.DocType("Sales Invoice Item")
+		query = (
+			frappe.qb.from_(table)
+			.select(Sum(table.qty).as_("qty"))
+			.where((table.docstatus == 1) & (table.so_detail == so_item_name))
+		)
+		return flt(query.run(pluck="qty")[0])
+
+	def get_pending_qty(source):
+		if source.name not in pending_qty_by_item:
+			billable_qty = get_qty_net_of_returns(source)
+			if source.qty and source.billed_amt:
+				billable_qty -= get_billed_qty(source.name)
+
+			pending_qty_by_item[source.name] = max(flt(billable_qty), 0)
+
+		return pending_qty_by_item[source.name]
 
 	def postprocess(source, target):
 		if (frappe.flags.args or {}).get("is_down_payment_invoice"):  # @dokos
@@ -580,15 +607,6 @@ def make_sales_invoice(
 		)  # @dokos
 
 	def update_item(source, target, source_parent):
-		def get_billed_qty(so_item_name):
-			table = frappe.qb.DocType("Sales Invoice Item")
-			query = (
-				frappe.qb.from_(table)
-				.select(Sum(table.qty).as_("qty"))
-				.where((table.docstatus == 1) & (table.so_detail == so_item_name))
-			)
-			return query.run(pluck="qty")[0] or 0
-
 		if source_parent.has_unit_price_items:
 			# 0 Amount rows (as seen in Unit Price Items) should be mapped as it is
 			pending_amount = flt(source.amount) - flt(source.billed_amt)
@@ -597,11 +615,7 @@ def make_sales_invoice(
 			target.amount = flt(source.amount) - flt(source.billed_amt)
 
 		target.base_amount = target.amount * flt(source_parent.conversion_rate)
-		target.qty = (
-			source.qty - get_billed_qty(source.name)
-			if (source.qty and source.billed_amt)
-			else (source.qty if is_unit_price_row(source) else source.qty - source.returned_qty)
-		)
+		target.qty = source.qty if is_unit_price_row(source) else get_pending_qty(source)
 
 		if target.item_code:
 			item = get_item_defaults(
@@ -701,14 +715,16 @@ def make_sales_invoice(
 					"valuation_rate": "valuation_rate",  # @dokos
 				},
 				"postprocess": update_item,
-				"condition": lambda doc: (
-					(
-						True
-						if is_unit_price_row(doc)
-						else (doc.qty and (doc.base_amount == 0 or abs(doc.billed_amt) < abs(doc.amount)))
+				"condition": lambda doc: not args.get("skip_item_mapping")
+				and select_item(doc)
+				and (
+					True
+					if is_unit_price_row(doc)
+					else (
+						doc.qty
+						and (doc.base_amount == 0 or abs(doc.billed_amt) < abs(doc.amount))
+						and get_pending_qty(doc) > 0
 					)
-					and select_item(doc)
-					and not args.get("skip_item_mapping")
 				),
 			},
 			"Sales Taxes and Charges": {
