@@ -267,6 +267,8 @@ Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
 patches.txt tail (dokos-only entries live on the last lines, where every port appends its own)
 - erpnext.patches.v16_0.drop_orphan_banking_sidebar stays listed            -> HERE (TestDokosPatchesTxtIntegrity)
 - erpnext.patches.dokos.v5_0.cleanup_venue_leftovers stays listed           -> HERE (TestDokosPatchesTxtIntegrity)
+- every erpnext/patches/dokos/** module on disk has a patches.txt entry
+  (the invariant behind the three per-patch tests above)                    -> HERE (TestDokosPatchesTxtIntegrity)
 
 Job Card completion / semi-finished-goods manufacture entry
 - complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
@@ -3006,9 +3008,12 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 	``remove_invalid_navbar_items`` patch (file present, fixes a real label-less navbar row)
 	had its entry dropped, so it would silently stop running.
 
-	These two tests don't target one patch: they enforce the *invariant* that protects the
-	whole family of ports -- every listed patch must be importable, and the dokos navbar
-	patch must stay listed. Same clobber pattern as project_upstream_port_doctype_clobber."""
+	These tests don't target one patch: they enforce the *invariant* that protects the
+	whole family of ports -- every listed patch must be importable (entry -> file), and every
+	dokos patch module on disk must stay listed (file -> entry). The named per-patch tests
+	below are the historical record of the entries that were actually clobbered;
+	``test_every_dokos_patch_module_is_registered`` is what makes adding a new one unnecessary.
+	Same clobber pattern as project_upstream_port_doctype_clobber."""
 
 	def test_every_patch_entry_resolves_to_a_module(self):
 		# mode A: a patches.txt line with no module file = ModuleNotFoundError on migrate.
@@ -3077,6 +3082,46 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"erpnext.patches.dokos.v5_0.cleanup_venue_leftovers",
 			content,
 			"@dokos cleanup_venue_leftovers patch dropped from patches.txt by a port",
+		)
+
+	def test_every_dokos_patch_module_is_registered(self):
+		# @dokos: the three tests above were each added *after* a port had already clobbered
+		# one more dokos entry (navbar -> banking sidebar -> venue cleanup). They are
+		# whack-a-mole: they only protect the patch that happened to be last when they were
+		# written. This one is the invariant behind them -- every erpnext/patches/dokos/**
+		# module that exists on disk must have a line in patches.txt. It is the reverse
+		# direction of test_every_patch_entry_resolves_to_a_module (entry -> file), and it is
+		# the direction that stays silent: dropping the entry leaves migrate perfectly green
+		# while the patch simply never runs on existing sites.
+		import os
+		import re
+
+		app_path = frappe.get_app_path("erpnext")
+		with open(os.path.join(app_path, "patches.txt")) as f:
+			content = f.read()
+
+		# Known dead module, never registered and never referenced: kept for history only.
+		# Delete it (and this entry) rather than adding a patches.txt line for it.
+		known_unregistered = {"erpnext.patches.dokos.v4_0.migrate_down_payment_fields"}
+
+		unregistered = []
+		for dirpath, _dirnames, filenames in os.walk(os.path.join(app_path, "patches", "dokos")):
+			for filename in filenames:
+				if not filename.endswith(".py") or filename == "__init__.py":
+					continue
+				relative = os.path.relpath(os.path.join(dirpath, filename[:-3]), app_path)
+				module = "erpnext." + relative.replace(os.sep, ".")
+				if module in known_unregistered:
+					continue
+				# a patch line may carry a trailing "#comment" or ":execute" suffix
+				if not re.search(r"(?m)^\s*" + re.escape(module) + r"\b", content):
+					unregistered.append(module)
+
+		self.assertEqual(
+			sorted(unregistered),
+			[],
+			"dokos patch modules exist on disk but are not listed in patches.txt -- a port "
+			f"most likely overwrote their entry, so they silently stop running: {sorted(unregistered)}",
 		)
 
 
