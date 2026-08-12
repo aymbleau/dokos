@@ -25,9 +25,60 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 	``remove_invalid_navbar_items`` patch (file present, fixes a real label-less navbar row)
 	had its entry dropped, so it would silently stop running.
 
-	These two tests don't target one patch: they enforce the *invariant* that protects the
-	whole family of ports -- every listed patch must be importable, and the dokos navbar
-	patch must stay listed. Same clobber pattern as project_upstream_port_doctype_clobber."""
+	These tests don't target one patch: they enforce the *invariant* that protects the
+	whole family of ports -- every listed patch must be importable, and every dokos patch
+	module on disk must stay listed. Same clobber pattern as
+	project_upstream_port_doctype_clobber."""
+
+	# @dokos: patch modules under erpnext/patches/dokos/ that are deliberately NOT listed.
+	# Keep this set tiny and justified -- anything else here is a dropped migration.
+	UNLISTED_DOKOS_PATCHES: ClassVar[set] = {
+		# superseded by v5_0.refactor_down_payments, never wired into patches.txt
+		"erpnext.patches.dokos.v4_0.migrate_down_payment_fields",
+	}
+
+	def test_every_dokos_patch_module_stays_listed(self):
+		"""@dokos: the fork-only migrations under ``erpnext/patches/dokos/`` must stay listed.
+
+		patches.txt has no ``@dokos`` marker and the dokos entries live at the *tail* of the
+		file, which is exactly where an upstream port appends its own patch. A port generated
+		against upstream's tail overwrites the dokos line instead of appending after it
+		(MR !11367 and MR !11370 both replaced ``dokos.v5_0.cleanup_venue_leftovers`` with
+		their own entry). Nothing breaks loudly: the module file is still on disk, the
+		"every entry resolves" test above still passes, and the migration simply never runs
+		again on any site that has not already applied it.
+
+		Pinning one patch name only guards that patch, so assert the *invariant* instead --
+		every module under ``erpnext/patches/dokos/`` is listed, except a small documented set.
+		"""
+		import os
+
+		app_path = frappe.get_app_path("erpnext")
+		dokos_patches_dir = os.path.join(app_path, "patches", "dokos")
+
+		on_disk = set()
+		for dirpath, _dirnames, filenames in os.walk(dokos_patches_dir):
+			for filename in filenames:
+				if not filename.endswith(".py") or filename == "__init__.py":
+					continue
+				module_path = os.path.join(dirpath, filename)[: -len(".py")]
+				on_disk.add("erpnext." + os.path.relpath(module_path, app_path).replace(os.sep, "."))
+
+		listed = set()
+		with open(os.path.join(app_path, "patches.txt")) as f:
+			for raw in f:
+				line = raw.split("#", 1)[0].strip()
+				if not line or line.startswith("["):
+					continue
+				listed.add(line.split()[0].split(":")[0])
+
+		unlisted = sorted(on_disk - listed - self.UNLISTED_DOKOS_PATCHES)
+		self.assertEqual(
+			unlisted,
+			[],
+			"dokos patch modules exist on disk but are not listed in patches.txt "
+			f"(they will never run): {unlisted}",
+		)
 
 	def test_every_patch_entry_resolves_to_a_module(self):
 		# mode A: a patches.txt line with no module file = ModuleNotFoundError on migrate.
