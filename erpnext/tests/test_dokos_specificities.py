@@ -301,6 +301,13 @@ Purchase Invoice hold (PR #57825)
 - Supplier Scorecard on_update calls self.make_all_scorecards() method, not the
   removed module-level make_all_scorecards(name) (PR #56703 recursion-guard port) -> HERE (TestDokosSupplierScorecardRefresh)
 
+Manufacturing
+- BomConfigurator overrides item_code() so the reactive TransactionController handler never
+  calls BOM Creator's (absent) server-side process_item_selection doc method; MR !11371
+  reshaped the override into a real handler and dropped the // @dokos marker
+                                                             -> HERE (TestDokosBomCreatorItemSelection)
+  + inline // @dokos in manufacturing/doctype/bom_creator/bom_creator.js
+
 Projects
 - Project.create_tasks_from_sales_order (SO items -> Tasks)  -> HERE (TestDokosProjectTasksFromSalesOrder)
 
@@ -612,6 +619,7 @@ from erpnext.tests.dokos_specificities.infra import (
 )
 from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalEntryLedgerUX
 from erpnext.tests.dokos_specificities.manufacturing import (
+	TestDokosBomCreatorItemSelection,
 	TestDokosBomRmCostBaseRatePersist,
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
@@ -711,6 +719,7 @@ __all__ = [
 	"TestDokosAccountsServiceExtraction",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
+	"TestDokosBomCreatorItemSelection",
 	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomStockAnalysis",
 	"TestDokosCompanyFranceRegionalReset",
