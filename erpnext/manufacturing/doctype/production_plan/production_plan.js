@@ -1107,7 +1107,11 @@ function format_schedule_date(value) {
 		return "-";
 	}
 
-	return moment(value).format("Do MMMM YYYY, h:mm A");
+	// @dokos: 24h clock, never AM/PM. This re-implements frappe.datetime.global_date_format,
+	// which the fork switched from "Do MMMM YYYY, hh:mm A" to "Do MMMM YYYY, HH:mm"
+	// (dodock 17c24d61fd, "return 24h format time instead of AM/AP"). Formatting inline with
+	// the upstream pattern would put an AM/PM clock back into a French-market UI.
+	return moment(value).format("Do MMMM YYYY, HH:mm");
 }
 
 function schedule_duration_parts(total_mins) {

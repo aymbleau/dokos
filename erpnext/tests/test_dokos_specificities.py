@@ -374,6 +374,12 @@ Portal users → Contact link port (PR #57179) — 2nd hit of the CRMNote import
   (TestDokosStructuralGuards)
 - add_role_for_portal_user keeps _(role) i18n — re-clobbered by this port           -> HERE
   (TestDokosPortalRoleMessageTranslation, pre-existing)
+- No desk JS formats a time with a 12-hour / AM-PM moment pattern. Dodock made the 24h clock
+  a fork-wide decision (17c24d61fd: global_date_format "Do MMMM YYYY, hh:mm A" -> "…, HH:mm",
+  get_time "hh:mm A" -> "HH:mm"), so an upstream feature that re-implements the formatting
+  inline instead of calling the helper silently restores AM/PM with no marker to drop
+  (production_plan.js::format_schedule_date, port of PR #58094)                     -> HERE
+  (TestDokosTwentyFourHourClock)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
@@ -689,6 +695,7 @@ from erpnext.tests.dokos_specificities.structural import (
 	TestDokosCompanyRestrictionPermlevel,
 	TestDokosDoctypeDomainRestriction,
 	TestDokosStructuralGuards,
+	TestDokosTwentyFourHourClock,
 )
 from erpnext.tests.dokos_specificities.subcontracting import TestDokosSubcontractingService
 from erpnext.tests.dokos_specificities.subscriptions import (
@@ -783,6 +790,7 @@ __all__ = [
 	"TestDokosTaxServiceTaxCategory",
 	"TestDokosTimesheetTimeLogs",
 	"TestDokosTransactionDeletionRecordRemoved",
+	"TestDokosTwentyFourHourClock",
 	"TestDokosUnreconcileTestHelper",
 	"TestDokosUtilitiesImportGuards",
 	"TestDokosUtilitiesProductPort",

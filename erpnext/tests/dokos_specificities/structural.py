@@ -7,6 +7,8 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import inspect
 import os
+import re
+from pathlib import Path
 from typing import ClassVar
 
 import frappe
@@ -491,3 +493,55 @@ class TestDokosCompanyRestrictionPermlevel(ERPNextTestSuite):
 				f"role (found {sorted(level_1)}) -- an extra level-1 row re-exposes the "
 				"company restriction fields",
 			)
+
+
+class TestDokosTwentyFourHourClock(ERPNextTestSuite):
+	"""Desk JS never formats a time with a 12-hour / AM-PM moment pattern.
+
+	Dodock made the 24h clock a fork-wide decision (commit 17c24d61fd, "return 24h format
+	time instead of AM/AP"): ``frappe.datetime.global_date_format`` went from
+	``"Do MMMM YYYY, hh:mm A"`` to ``"Do MMMM YYYY, HH:mm"`` and ``frappe.datetime.get_time``
+	from ``"hh:mm A"`` to ``"HH:mm"``, both carrying a ``// @dokos`` marker. Nothing in the
+	framework *enforces* it: an upstream feature that re-implements the same formatting
+	inline -- rather than calling the fork helper -- silently puts AM/PM back into a
+	French-market UI, with no marker to drop and no test to fail.
+
+	That is exactly what the capacity-aware Production Plan scheduling port (#58094) did:
+	``production_plan.js::format_schedule_date`` hand-rolled
+	``moment(value).format("Do MMMM YYYY, h:mm A")`` -- upstream's pattern, byte for byte,
+	for the one string the whole schedule preview dialog is read through.
+
+	This walks the erpnext source JS instead of naming files, so the next hand-rolled
+	formatter is caught wherever it lands.
+	"""
+
+	SKIP_PARTS: ClassVar[set] = {"node_modules", "dist", "assets", "lib"}
+
+	# A moment format string passed to `.format("...")` that carries a 12-hour hour token
+	# (`h:mm` / `hh:mm`, as opposed to `HH:mm`) or a bare meridiem token (`A` / `a`).
+	# `[A]` is moment's escape for a literal, so a leading `[` is not a hit.
+	FORMAT_CALL = re.compile(r"""\.format\(\s*(["'`])([^"'`]*?)\1""")
+	TWELVE_HOUR = re.compile(r"(?<![A-Za-z\[])(?:h{1,2}:mm(?![A-Za-z])|[Aa](?![A-Za-z]))")
+
+	def test_no_source_js_formats_a_time_with_am_pm(self):
+		root = Path(frappe.get_app_path("erpnext"))
+		offenders = []
+		for path in sorted(root.rglob("*.js")):
+			if self.SKIP_PARTS & set(path.parts):
+				continue
+
+			text = path.read_text(encoding="utf-8", errors="ignore")
+			for match in self.FORMAT_CALL.finditer(text):
+				if not self.TWELVE_HOUR.search(match.group(2)):
+					continue
+				line = text[: match.start()].count("\n") + 1
+				offenders.append(f"{path.relative_to(root.parent)}:{line} .format({match.group(2)!r})")
+
+		self.assertEqual(
+			offenders,
+			[],
+			"@dokos: the fork uses a 24h clock everywhere (dodock 17c24d61fd). Use "
+			"frappe.datetime.global_date_format() / frappe.datetime.get_time(), or an "
+			'"HH:mm" pattern -- never a 12-hour hour token or an AM/PM meridiem:\n  '
+			+ "\n  ".join(offenders),
+		)
