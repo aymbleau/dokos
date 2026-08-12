@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-11 03:18+0000\n"
+"POT-Creation-Date: 2026-08-12 03:16+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -7674,7 +7674,8 @@ msgstr "Composante d'arriérés"
 msgid "Arrival Quantity"
 msgstr "Quantités à l'arrivée"
 
-#: erpnext/public/js/stock/supply_coverage.js:336
+#: erpnext/public/js/stock/supply_coverage.js:313
+#: erpnext/public/js/stock/supply_coverage.js:343
 msgid "Arrives"
 msgstr "Arrivées"
 
@@ -12067,7 +12068,7 @@ msgstr "Achat limité aux fournisseurs"
 msgid "Buying restricted to suppliers HTML"
 msgstr "Achat limité aux fournisseurs HTML"
 
-#: erpnext/public/js/stock/supply_coverage.js:345
+#: erpnext/public/js/stock/supply_coverage.js:352
 msgid "By"
 msgstr "Par"
 
@@ -13737,7 +13738,7 @@ msgstr "Cochez cette case pour interdire les fractions. (Pour les numéros)"
 msgid "Checked On"
 msgstr "Vérifié le"
 
-#: erpnext/public/js/stock/supply_coverage.js:446
+#: erpnext/public/js/stock/supply_coverage.js:453
 msgid "Checking coverage…"
 msgstr "Vérification de la couverture…"
 
@@ -17468,11 +17469,11 @@ msgid "Coupon Type"
 msgstr "Type de code promotionnel"
 
 #: erpnext/public/js/stock/supply_coverage.js:26
-#: erpnext/public/js/stock/supply_coverage.js:308
+#: erpnext/public/js/stock/supply_coverage.js:311
 msgid "Covered"
 msgstr "Couverte"
 
-#: erpnext/public/js/stock/supply_coverage.js:349
+#: erpnext/public/js/stock/supply_coverage.js:356
 #: erpnext/stock/report/stock_projection/stock_projection.py:143
 msgid "Covered Until"
 msgstr "Couverte jusqu'au"
@@ -18278,7 +18279,7 @@ msgstr "Création des produits finis…"
 msgid "Creating Journal Entries..."
 msgstr "Création des écritures de journal..."
 
-#: erpnext/public/js/stock/supply_coverage.js:465
+#: erpnext/public/js/stock/supply_coverage.js:490
 msgid "Creating Material Request…"
 msgstr "Création de la demande de matériel…"
 
@@ -20460,7 +20461,7 @@ msgstr "Jours Depuis la Dernière Commande"
 msgid "Days Since Last order"
 msgstr "Jours depuis la dernière commande"
 
-#: erpnext/public/js/stock/supply_coverage.js:338
+#: erpnext/public/js/stock/supply_coverage.js:345
 msgid "Days late"
 msgstr "Jours de retard"
 
@@ -22760,6 +22761,8 @@ msgstr "Raison détaillée"
 #. Label of the dokos_supply_coverage_details_section (Section Break) field in
 #. DocType 'Purchase Order'
 #. Label of the customer_details (Long Text) field in DocType 'Appointment'
+#. Label of the dokos_supply_coverage_details_section (Section Break) field in
+#. DocType 'Work Order'
 #. Label of the details_tab (Tab Break) field in DocType 'Workstation'
 #. Label of the sb_details (Section Break) field in DocType 'Task'
 #. Label of a field in the tasks Web Form
@@ -22791,6 +22794,7 @@ msgstr "Raison détaillée"
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
 #: erpnext/crm/doctype/appointment/appointment.json
+#: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/manufacturing/doctype/workstation/workstation.json
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/web_form/tasks/tasks.json
@@ -26412,7 +26416,7 @@ msgstr "Événement"
 msgid "Every line arrives in time, some only just."
 msgstr "Toutes les lignes arrivent à temps, certaines tout juste."
 
-#: erpnext/public/js/stock/supply_coverage.js:451
+#: erpnext/public/js/stock/supply_coverage.js:458
 msgid "Every line is covered by its required date."
 msgstr "Toutes les lignes sont couvertes par leur date requise."
 
@@ -32787,6 +32791,10 @@ msgstr "En cours..."
 msgid "In row {0} of Appointment Booking Slots: \"To Time\" must be later than \"From Time\"."
 msgstr "A la ligne {0} des créneaux de prise de rendez-vous: l'\"heure de fin\" doit être supérieure à l'\"heure de début\""
 
+#: erpnext/public/js/stock/supply_coverage.js:311
+msgid "In stock"
+msgstr "En stock"
+
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:26
 msgid "In the case of multi-tier program, Customers will be auto assigned to the concerned tier as per their spent"
 msgstr "Dans le cas d'un programme à plusieurs échelons, les clients seront automatiquement affectés au niveau approprié en fonction de leurs dépenses"
@@ -33146,7 +33154,7 @@ msgstr "Produits ou Charges"
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.js:31
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:61
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:180
-#: erpnext/public/js/stock/supply_coverage.js:347
+#: erpnext/public/js/stock/supply_coverage.js:354
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 #: erpnext/stock/report/stock_projection/stock_projection.py:174
 #: erpnext/telephony/doctype/call_log/call_log.json
@@ -35427,8 +35435,8 @@ msgstr "Texte en italique pour les sous-totaux ou notes"
 #: erpnext/public/js/purchase_trends_filters.js:63
 #: erpnext/public/js/sales_trends_filters.js:23
 #: erpnext/public/js/sales_trends_filters.js:39
-#: erpnext/public/js/stock/supply_coverage.js:334
-#: erpnext/public/js/stock/supply_coverage.js:343
+#: erpnext/public/js/stock/supply_coverage.js:341
+#: erpnext/public/js/stock/supply_coverage.js:350
 #: erpnext/public/js/stock_analytics.js:93
 #: erpnext/public/js/utils/item_pricing_dashboard.js:127
 #: erpnext/public/js/utils/item_pricing_dashboard.js:479
@@ -40949,7 +40957,7 @@ msgstr "Mètre d'eau"
 msgid "Meter/Second"
 msgstr "Mètre/seconde"
 
-#: erpnext/manufacturing/doctype/workstation/workstation.py:548
+#: erpnext/manufacturing/doctype/workstation/workstation.py:547
 #, python-brace-format
 msgid "Method {0} is not allowed to be run on a Job Card."
 msgstr "La méthode {0} n'est pas autorisée à s'exécuter sur une fiche de travail."
@@ -42181,7 +42189,7 @@ msgstr "National"
 msgid "Natural Gas"
 msgstr "Gaz Naturel"
 
-#: erpnext/public/js/stock/supply_coverage.js:337
+#: erpnext/public/js/stock/supply_coverage.js:344
 msgid "Needed"
 msgstr "Nécessaire"
 
@@ -43685,7 +43693,7 @@ msgstr "N°"
 #: erpnext/assets/doctype/asset/asset.js:776
 #: erpnext/controllers/buying_controller.py:293
 #: erpnext/controllers/selling_controller.py:1010
-#: erpnext/manufacturing/doctype/workstation/workstation.py:550
+#: erpnext/manufacturing/doctype/workstation/workstation.py:549
 #: erpnext/selling/doctype/product_bundle/product_bundle.py:78
 msgid "Not Allowed"
 msgstr "Non autorisé"
@@ -43974,7 +43982,8 @@ msgstr "Rien à couvrir sur ce document."
 msgid "Nothing to reconcile for Payment Order {0}"
 msgstr "Rien à lettrer pour l'ordre de paiement {0}"
 
-#: erpnext/public/js/stock/supply_coverage.js:450
+#: erpnext/public/js/stock/supply_coverage.js:457
+#: erpnext/public/js/stock/supply_coverage.js:506
 msgid "Nothing to request"
 msgstr "Rien à demander"
 
@@ -44312,7 +44321,7 @@ msgid "Omitted — the previous exercice is not closed. {0} line(s) are waiting.
 msgstr "Omis — l'exercice précédent n'est pas clôturé. {0} ligne(s) en attente."
 
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1037
-#: erpnext/public/js/stock/supply_coverage.js:346
+#: erpnext/public/js/stock/supply_coverage.js:353
 #: erpnext/stock/report/stock_projection/stock_projection.py:132
 msgid "On Hand"
 msgstr "En main"
@@ -45222,7 +45231,7 @@ msgstr "L'opération {0} a été ajoutée plusieurs fois dans l'ordre de travail
 msgid "Operation {0} does not belong to the work order {1}"
 msgstr "L'opération {0} n'appartient pas à l'ordre de travail {1}"
 
-#: erpnext/manufacturing/doctype/workstation/workstation.py:446
+#: erpnext/manufacturing/doctype/workstation/workstation.py:445
 #, python-brace-format
 msgid "Operation {0} longer than any available working hours in workstation {1}, break down the operation into multiple operations"
 msgstr "Opération {0} plus longue que toute heure de travail disponible dans la station de travail {1}, veuillez séparer l'opération en plusieurs opérations"
@@ -45605,7 +45614,7 @@ msgstr "Commande / Devis &#37;"
 #. Label of a Summary Card Row'Ordered'
 #. Option for the 'Status' (Select) field in DocType 'Material Request'
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation_list.js:5
-#: erpnext/public/js/stock/supply_coverage.js:335
+#: erpnext/public/js/stock/supply_coverage.js:342
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/quotation/quotation_list.js:57
 #: erpnext/selling/doctype/quotation/quotation_list.js:81
@@ -58818,7 +58827,7 @@ msgstr "Fournisseur de l'appel d'offre"
 msgid "Request for Raw Materials"
 msgstr "Demande de matière première"
 
-#: erpnext/stock/projection.py:1018
+#: erpnext/stock/projection.py:1017
 msgid "Request purchase"
 msgstr "Demander un achat"
 
@@ -58887,7 +58896,7 @@ msgstr "Site demandeur"
 msgid "Requestor"
 msgstr "Demandeur"
 
-#: erpnext/public/js/stock/supply_coverage.js:344
+#: erpnext/public/js/stock/supply_coverage.js:351
 msgid "Required"
 msgstr "Requis"
 
@@ -58974,7 +58983,7 @@ msgstr "Qté requise"
 msgid "Required Quantity"
 msgstr "Quantité demandée"
 
-#: erpnext/public/js/stock/supply_coverage.js:310
+#: erpnext/public/js/stock/supply_coverage.js:313
 msgid "Required date"
 msgstr "Date requise"
 
@@ -66415,7 +66424,7 @@ msgid "Shopping Cart"
 msgstr "Panier"
 
 #: erpnext/public/js/stock/supply_coverage.js:24
-#: erpnext/public/js/stock/supply_coverage.js:348
+#: erpnext/public/js/stock/supply_coverage.js:355
 msgid "Short"
 msgstr "Manquant"
 
@@ -67943,8 +67952,8 @@ msgstr "Côté de l'état"
 #: erpnext/projects/web_form/tasks/tasks.json
 #: erpnext/public/js/plant_floor_visual/visual_plant.js:111
 #: erpnext/public/js/projects/project_task_manager/project_task_manager.js:202
-#: erpnext/public/js/stock/supply_coverage.js:340
-#: erpnext/public/js/stock/supply_coverage.js:350
+#: erpnext/public/js/stock/supply_coverage.js:347
+#: erpnext/public/js/stock/supply_coverage.js:357
 #: erpnext/quality_management/doctype/non_conformance/non_conformance.json
 #: erpnext/quality_management/doctype/quality_action/quality_action.json
 #: erpnext/quality_management/doctype/quality_action_resolution/quality_action_resolution.json
@@ -70565,11 +70574,14 @@ msgstr "Approvisionnement"
 
 #. Label of the dokos_supply_coverage_tab (Tab Break) field in DocType
 #. 'Purchase Order'
+#. Label of the dokos_supply_coverage_tab (Tab Break) field in DocType 'Work
+#. Order'
 #. Label of the dokos_supply_coverage_tab (Tab Break) field in DocType 'Sales
 #. Order'
 #. Label of the dokos_supply_coverage_tab (Tab Break) field in DocType
 #. 'Material Request'
 #: erpnext/buying/doctype/purchase_order/purchase_order.json
+#: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/stock/doctype/material_request/material_request.json
 msgid "Supply & Coverage"
@@ -70580,7 +70592,7 @@ msgstr "Approvisionnement & Couverture"
 msgid "Supply coverage is not available for {0}"
 msgstr "La couverture de l'approvisionnement n'est pas disponible pour {0}"
 
-#: erpnext/public/js/stock/supply_coverage.js:312
+#: erpnext/public/js/stock/supply_coverage.js:315
 msgid "Supply lands"
 msgstr "L'approvisionnement arrive"
 
@@ -72871,12 +72883,12 @@ msgstr "Les articles {0} et {1} sont présents dans le {2} suivant"
 msgid "The items {items} are not marked as {type_of} item. You can enable them as {type_of} item from their Item masters."
 msgstr "Les articles {items} n'ont pas le type {type_of}. Vous pouvez les activer en tant qu'articles de type {type_of} directement à partir de leurs articles maîtres."
 
-#: erpnext/manufacturing/doctype/workstation/workstation.py:584
+#: erpnext/manufacturing/doctype/workstation/workstation.py:583
 #, python-brace-format
 msgid "The job card {0} is in {1} state and you cannot complete."
 msgstr "La carte de travail {0} est en état {1}. Vous ne pouvez pas terminer le travail."
 
-#: erpnext/manufacturing/doctype/workstation/workstation.py:578
+#: erpnext/manufacturing/doctype/workstation/workstation.py:577
 #, python-brace-format
 msgid "The job card {0} is in {1} state and you cannot start it again."
 msgstr "La carte de travail {0} est en état {1}. Vous ne pouvez pas la redémarrer."
@@ -73087,6 +73099,10 @@ msgstr "Les actions existent déjà"
 #, python-brace-format
 msgid "The shares don't exist with the {0}"
 msgstr "Les actions n'existent pas pour {0}"
+
+#: erpnext/public/js/stock/supply_coverage.js:507
+msgid "The short lines are not requestable from this document."
+msgstr "Les lignes courtes ne sont pas demandables depuis ce document."
 
 #: erpnext/stock/stock_ledger.py:831
 #, python-brace-format
@@ -74810,7 +74826,7 @@ msgid "To use a different finance book, please uncheck 'Include Default FB Entri
 msgstr "Pour utiliser un livre financier différent, veuillez décocher 'Inclure les écritures FB par défaut'"
 
 #: erpnext/public/js/projects/pm/PMViewBaseCalendar.js:59
-#: erpnext/public/js/stock/supply_coverage.js:311
+#: erpnext/public/js/stock/supply_coverage.js:314
 msgid "Today"
 msgstr "Aujourd'hui"
 
@@ -77255,7 +77271,7 @@ msgstr "Débloquer la facture"
 msgid "Unclosed Fiscal Years Profit / Loss (Credit)"
 msgstr "Bénéfice / Perte (Crédit) des Exercices Non Clos"
 
-#: erpnext/public/js/stock/supply_coverage.js:309
+#: erpnext/public/js/stock/supply_coverage.js:312
 msgid "Uncovered stretch"
 msgstr "Étirement non couvert"
 
@@ -79764,7 +79780,11 @@ msgstr "Ordres de fabrication en cours (WIP)"
 msgid "Wages"
 msgstr "Salaires"
 
-#: erpnext/public/js/stock/supply_coverage.js:339
+#: erpnext/public/js/stock/supply_coverage.js:312
+msgid "Waiting"
+msgstr "En attente"
+
+#: erpnext/public/js/stock/supply_coverage.js:346
 msgid "Waiting for"
 msgstr "En attente de"
 
@@ -81187,7 +81207,7 @@ msgstr "Type de station de travail"
 msgid "Workstation Working Hour"
 msgstr "Heures de travail de la station de travail"
 
-#: erpnext/manufacturing/doctype/workstation/workstation.py:465
+#: erpnext/manufacturing/doctype/workstation/workstation.py:464
 #, python-brace-format
 msgid "Workstation is closed on the following dates as per Holiday List: {0}"
 msgstr "La station de travail est fermée aux dates suivantes d'après la liste de jours fériés : {0}"
@@ -81962,7 +81982,7 @@ msgstr "à"
 msgid "based_on"
 msgstr "basé sur"
 
-#: erpnext/public/js/stock/supply_coverage.js:391
+#: erpnext/public/js/stock/supply_coverage.js:398
 msgid "beyond horizon"
 msgstr "au-delà de l'horizon"
 
@@ -82161,7 +82181,7 @@ msgstr "prix unitaire net"
 msgid "no remarks"
 msgstr "aucune remarque"
 
-#: erpnext/public/js/stock/supply_coverage.js:410
+#: erpnext/public/js/stock/supply_coverage.js:417
 msgid "nobody"
 msgstr "personne"
 
@@ -82729,7 +82749,7 @@ msgstr "{0} clients et {1} fournisseurs n'ont pas d'adresse et ne peuvent pas ê
 msgid "{0} date field(s) are missing or not in YYYYMMDD format: {1}"
 msgstr "{0} champ(s) de date manquant(s) ou non au format AAAAMMJJ : {1}"
 
-#: erpnext/public/js/stock/supply_coverage.js:381
+#: erpnext/public/js/stock/supply_coverage.js:388
 #, python-brace-format
 msgid "{0} days"
 msgstr "{0} jours"
