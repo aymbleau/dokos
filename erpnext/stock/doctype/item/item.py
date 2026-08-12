@@ -1678,6 +1678,9 @@ def get_child_warehouses(warehouse):
 	return get_child_warehouses(warehouse)
 
 
+ITEM_PRICES_LIMIT = 10
+
+
 @frappe.whitelist()
 def get_item_prices(
 	item_code: str | None = None, doctype: str = "Item", docname: str | None = None, limit: int | None = None
@@ -1717,27 +1720,15 @@ def get_item_prices(
 		)
 		.where(ItemPrice.docstatus != 2)
 		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
+		.orderby(ItemPrice.price_list)
+		.limit(ITEM_PRICES_LIMIT + 1)
+		.run(as_dict=True)
 	)
 
-	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
-	if doctype == "Supplier" and docname:
-		query = query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
-	elif doctype == "Customer" and docname:
-		query = query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
-	else:
-		if not item_code:
-			frappe.throw(_("Item Code is required"))
-		query = query.where(ItemPrice.item_code == item_code)
-
-	query = query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
-
-	if limit:
-		limit = cint(limit)
-		prices = query.limit(limit + 1).run(as_dict=True)
-		return {"prices": prices[:limit], "has_more": len(prices) > limit}
-
-	prices = query.run(as_dict=True)
-	return {"prices": prices, "has_more": False}
+	return {
+		"prices": prices[:ITEM_PRICES_LIMIT],
+		"has_more": len(prices) > ITEM_PRICES_LIMIT,
+	}
 
 
 @frappe.whitelist()
