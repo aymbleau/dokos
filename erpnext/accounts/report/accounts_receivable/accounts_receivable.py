@@ -656,6 +656,11 @@ class ReceivablePayableReport:
 	def get_future_payments(self):
 		if self.filters.show_future_payments:
 			self.future_payments = frappe._dict()
+			# @dokos: both queries below filter on party_type IN (self.party_type).
+			# An empty list renders as "IN ()", which is a SQL syntax error, so bail
+			# out when no Party Type matches the report's account_type.
+			if not self.party_type:
+				return
 			future_payments = list(self.get_future_payments_from_payment_entry())
 			future_payments += list(self.get_future_payments_from_journal_entry())
 			if future_payments:
