@@ -1,0 +1,568 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — structural guards.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+"""
+
+import inspect
+import os
+import re
+from pathlib import Path
+from typing import ClassVar
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosStructuralGuards(ERPNextTestSuite):
+	"""Cheap, deterministic guards for the regression *classes* the refactor hit:
+	a lost module-level export (broke install), a partially-hardcoded constant, and
+	stripped DocType fields. Each of these would have caught the original drop instantly."""
+
+	def test_general_ledger_exports_accounting_journal_helpers(self):
+		# adjustment_entry imports these from general_ledger; the refactor moved the
+		# definitions out without re-exporting, so the app failed to install.
+		from erpnext.accounts import general_ledger
+
+		for name in ("get_accounting_journal", "get_accounting_journal_rules", "get_accounting_number"):
+			self.assertTrue(callable(getattr(general_ledger, name, None)), f"{name} missing")
+
+	def test_cross_party_field_no_map_includes_party_fields(self):
+		# the inter-company mappers spread *CROSS_PARTY_FIELD_NO_MAP; the refactor
+		# hardcoded a partial subset, leaking tax_category / language / payment_terms.
+		from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP
+
+		for field in ("tax_category", "tax_id", "payment_terms_template", "language", "taxes_and_charges"):
+			self.assertIn(field, CROSS_PARTY_FIELD_NO_MAP)
+
+	def test_customer_and_supplier_dokos_fields_present(self):
+		# the refactor merge stripped these @dokos fields/tabs (restored from develop);
+		# Customer.status missing broke subscription invoicing at runtime.
+		customer_meta = frappe.get_meta("Customer")
+		for field in ("status", "notes", "item_prices"):
+			self.assertTrue(customer_meta.has_field(field), f"Customer.{field} missing")
+
+		supplier_meta = frappe.get_meta("Supplier")
+		for field in ("activities_tab", "notes_tab", "pricing_tab"):
+			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
+
+	def test_weekly_scheduler_keeps_cash_flow_snapshot_job(self):
+		# @dokos: the cash-flow-forecast weekly snapshot job lives in the "weekly"
+		# scheduler_events list. PR #56637 added its own weekly job by *replacing* this
+		# line instead of appending, silently dropping the snapshot cron. Guard the entry
+		# so any future weekly-job addition that clobbers it turns this test red.
+		from erpnext import hooks
+
+		weekly = hooks.scheduler_events.get("weekly", [])
+		self.assertIn(
+			"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",
+			weekly,
+			"@dokos cash-flow snapshot weekly job dropped from scheduler_events['weekly']",
+		)
+
+	def test_hooks_keep_pappers_after_migrate(self):
+		# @dokos: `after_migrate` is a dokos-only hook -- upstream erpnext has no such line, so
+		# every port that adds a hook in the after_install region lands right on top of it.
+		# PR #56674 *replaced* it with after_app_install/after_app_uninstall. Nothing crashes:
+		# pappers.api.after_migrate stays defined (and unit-tested), it just never runs again,
+		# so the Public Information tab silently merges into a standard tab on migrate.
+		from erpnext import hooks
+
+		self.assertEqual(
+			getattr(hooks, "after_migrate", None),
+			"erpnext.regional.france.pappers.api.after_migrate",
+			"@dokos after_migrate hook (pappers tab re-anchoring) dropped from hooks.py",
+		)
+		# the hook target must resolve -- a renamed/moved function fails the same way
+		self.assertTrue(callable(frappe.get_attr(hooks.after_migrate)))
+
+	def test_hooks_keep_payment_reference_doctypes(self):
+		# @dokos: `payment_reference_doctypes` is a dokos-only hook — it registers Payment
+		# Request as an implementer of the payments app's PaymentReferenceDocument protocol
+		# (payments/reference_document.py reads it via frappe.get_hooks). Upstream has no such
+		# key, so it sits alone right above `doc_events` and any port that rewrites that region
+		# lands on it: PR #57352 deleted it wholesale while extending doc_events["*"]. Nothing
+		# raises — the payment callbacks (on_payment_paid / on_payment_failed / get_tx_data)
+		# simply stop being dispatched to Payment Request.
+		from erpnext import hooks
+
+		mapping = getattr(hooks, "payment_reference_doctypes", None)
+		self.assertIsInstance(
+			mapping,
+			dict,
+			"@dokos payment_reference_doctypes hook dropped from hooks.py — the payments app "
+			"can no longer route payment callbacks to Payment Request",
+		)
+		self.assertEqual(
+			mapping.get("Payment Request"),
+			"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest",
+			"@dokos payment_reference_doctypes no longer maps Payment Request",
+		)
+		# the referenced controller must resolve — a moved class fails the same way
+		controller = frappe.get_attr(mapping["Payment Request"])
+		self.assertTrue(callable(controller))
+
+		# @dokos: registering the doctype is only half the contract — the controller must also
+		# implement the protocol methods, and payments/controllers/payment_controller.py
+		# dispatches them behind `hasattr(ref, ...)`, so a missing method is a *silent* no-op:
+		# the gateway confirms, nothing settles, no Payment Entry is created, nothing raises.
+		# MR !11283 (port of erpnext#57899) proved the hook check alone is blind — that PR's
+		# `restrict_globals=True` hunk anchored on a `get_message` body dokos does not have,
+		# landed at the wrong offset, and consumed the whole `on_payment_paid` method while
+		# leaving this hook untouched. Assert the methods themselves.
+		for method in ("on_payment_paid", "on_payment_failed", "on_payment_refunded"):
+			self.assertTrue(
+				callable(getattr(controller, method, None)),
+				f"@dokos PaymentRequest.{method} dropped — the payments app dispatches the "
+				"PaymentReferenceDocument protocol via hasattr(), so online payments silently "
+				"stop being settled instead of raising",
+			)
+
+	def test_hooks_keep_dokos_branding(self):
+		# @dokos: source_link + app_logo_url point at the dokos fork, not upstream
+		# frappe/erpnext. PR #56656 re-exported the workspaces from a *stock* ERPNext
+		# instance, which regenerated hooks.py and reverted both to upstream values —
+		# app_logo_url even pointed at erpnext-logo.svg, which does not exist in this
+		# fork (broken desk logo). Guard the branding so the next workspace export that
+		# runs on a non-dokos site turns this test red.
+		from erpnext import hooks
+
+		self.assertEqual(
+			hooks.source_link,
+			"https://gitlab.com/dokos/dokos",
+			"@dokos source_link reverted to upstream frappe/erpnext",
+		)
+		self.assertEqual(
+			hooks.app_logo_url,
+			"/assets/erpnext/images/dokos_logo.svg",
+			"@dokos app_logo_url reverted to upstream (erpnext-logo.svg does not exist)",
+		)
+		# the referenced logo asset must actually exist in the fork
+		logo_path = os.path.join(frappe.get_app_path("erpnext"), "public/images/dokos_logo.svg")
+		self.assertTrue(os.path.exists(logo_path), "dokos_logo.svg missing from erpnext/public/images")
+
+	def test_payment_collection_fields_present(self):
+		# @dokos: the "Request Payment" UX adds a standard "Payment Collection" tab +
+		# section + HTML field to Sales Invoice / Sales Order / Subscription. These live
+		# in the upstream DocType JSON (no @dokos comment marker is possible there), so an
+		# upstream JSON re-import would silently drop them and break the lifecycle section.
+		fields = {
+			"dokos_payment_collection_tab": "Tab Break",
+			"dokos_payment_request_section": "Section Break",
+			"dokos_payment_request_status": "HTML",
+		}
+		for doctype in ("Sales Invoice", "Sales Order", "Subscription"):
+			meta = frappe.get_meta(doctype)
+			for fieldname, fieldtype in fields.items():
+				df = meta.get_field(fieldname)
+				self.assertIsNotNone(df, f"{doctype}.{fieldname} missing")
+				self.assertEqual(df.fieldtype, fieldtype, f"{doctype}.{fieldname} should be {fieldtype}")
+
+	def test_make_reverse_gl_entries_binds_accounting_number(self):
+		# @dokos: reverse entries reuse the source voucher's accounting-entry number.
+		# The PR #56110 merge dropped the `accounting_number = get_accounting_number(...)`
+		# assignment but kept `new_gle["accounting_entry_number"] = accounting_number`,
+		# leaving a dangling reference -> NameError on every voucher cancellation.
+		from erpnext.accounts.general_ledger import make_reverse_gl_entries
+
+		source = inspect.getsource(make_reverse_gl_entries)
+		assign_at = source.find("accounting_number = get_accounting_number(")
+		use_at = source.find('["accounting_entry_number"] = accounting_number')
+		self.assertGreaterEqual(
+			assign_at, 0, "accounting_number assignment dropped from make_reverse_gl_entries"
+		)
+		self.assertGreater(use_at, assign_at, "accounting_number used before it is assigned")
+
+	def test_profitability_handlers_include_sales_invoice(self):
+		# @dokos: the live profit-margin feature (#666) recomputes line gross profit / GP% /
+		# markup% client-side. The three SellingController handlers were gated to
+		# ["Sales Order", "Quotation"], excluding Sales Invoice, so margins never refreshed
+		# live on invoice lines (only server-side on save) — while update_profit_margin_totals
+		# and selling_controller already included "Sales Invoice". A prettier/upstream re-import
+		# is prone to re-restricting these guards; keep the invoice in each handler.
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils/sales_common.js")
+		with open(path) as f:
+			source = f.read()
+
+		for handler in ("gross_profit_percentage", "markup_percentage", "set_gross_profit"):
+			# anchor on the method *definition* (line-start + 3-tab indent), not a
+			# `this.set_gross_profit(...)` call site that appears earlier in the file.
+			start = source.find(f"\n\t\t\t{handler}(")
+			self.assertGreaterEqual(start, 0, f"{handler} missing from sales_common.js")
+			# scan the handler body up to the start of the next method definition
+			body = source[start + 1 : source.find("\n\t\t\t}", start)]
+			self.assertIn(
+				'"Sales Invoice"',
+				body,
+				f"@dokos profitability handler {handler} no longer includes Sales Invoice (#666)",
+			)
+
+	def test_party_module_class_bases_are_bound(self):
+		# @dokos: PR #57124 and PR #57179 both rewrote the website_list_for_contact import
+		# block in supplier.py / customer.py and swallowed the adjacent
+		# `from erpnext.crm.utils import CRMNote` while `class Supplier(TransactionBase,
+		# CRMNote)` kept referencing it -> NameError at class definition, module dead on
+		# import (every CI shard died at install-app). AST-check that each top-level class
+		# base identifier is bound at module level, WITHOUT importing the module -- an
+		# import crash here must produce a precise failure, not a collection error.
+		import ast
+		import builtins
+
+		for parts in (
+			("buying", "doctype", "supplier", "supplier.py"),
+			("selling", "doctype", "customer", "customer.py"),
+		):
+			path = frappe.get_app_path("erpnext", *parts)
+			with open(path) as f:
+				tree = ast.parse(f.read())
+
+			bound = set(dir(builtins))
+			for node in tree.body:
+				if isinstance(node, ast.Import):
+					bound.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+				elif isinstance(node, ast.ImportFrom):
+					bound.update(alias.asname or alias.name for alias in node.names)
+				elif isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+					bound.add(node.name)
+				elif isinstance(node, ast.Assign):
+					bound.update(t.id for t in node.targets if isinstance(t, ast.Name))
+
+			for node in tree.body:
+				if isinstance(node, ast.ClassDef):
+					for base in node.bases:
+						if isinstance(base, ast.Name):
+							self.assertIn(
+								base.id,
+								bound,
+								f"{parts[-1]}: class {node.name} base `{base.id}` is not imported/"
+								"defined at module level -- an import-block rewrite dropped it "
+								"(CRMNote clobber pattern, PR #57124 / #57179)",
+							)
+
+	def test_global_defaults_keeps_pappers_field_order(self):
+		# @dokos: the Pappers tab fields live in the upstream global_defaults.json, so they carry
+		# no @dokos marker and a wholesale field_order re-import drops them silently. PR #57124
+		# did exactly that: the field *definitions* survived, so nothing looked lost, but
+		# DocType.prepare_for_import() appends fields missing from field_order at the *end*, in
+		# raw fields-array order. That pushed enable_pappers below pappers_api_key /
+		# pappers_update_interval -- the two fields whose depends_on it gates -- so the tab
+		# opened showing only a help block, with section_break_cdgg left dangling and empty.
+		# Assert the *rendered* order (not just presence), because presence never broke.
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "doctype", "global_defaults", "global_defaults.json")
+		with open(path) as f:
+			schema = json.load(f)
+
+		fieldnames = [df["fieldname"] for df in schema["fields"]]
+		field_order = schema.get("field_order") or fieldnames
+
+		# every field_order entry must resolve to a real field -- the port also left a dead
+		# "demo_company" entry behind, which prepare_for_import silently skips
+		for fieldname in field_order:
+			self.assertIn(
+				fieldname, fieldnames, f"global_defaults.json field_order entry {fieldname} has no field"
+			)
+
+		# replicate DocType.prepare_for_import(): field_order first, then the leftovers appended
+		rendered = [fn for fn in field_order if fn in fieldnames]
+		rendered += [fn for fn in fieldnames if fn not in field_order]
+
+		expected = [
+			"pappers_tab",
+			"pappers_help",
+			"enable_pappers",
+			"section_break_cdgg",
+			"pappers_api_key",
+			"pappers_update_interval",
+		]
+		self.assertEqual(
+			[fn for fn in rendered if fn in expected],
+			expected,
+			"@dokos Pappers tab field order broken in global_defaults.json -- enable_pappers must "
+			"come before the pappers_api_key / pappers_update_interval fields that depend on it",
+		)
+
+	def test_sales_order_keeps_dokos_field_order(self):
+		# @dokos: Sales Order carries three blocks of fork-only fields that live in the
+		# upstream sales_order.json and therefore carry no @dokos marker: the margin /
+		# markup section, the Subscription & Auto Repeat tab, and the Payment Collection
+		# tab whose dokos_payment_request_status HTML field is what
+		# public/js/accounts/payment_collection.js renders into.
+		#
+		# The Proforma Invoice branch (ft-pr-57263) saved this DocType from the form
+		# builder on a site that did not have them: the regenerated field_order dropped
+		# all fifteen entries and the Payment Collection field *definitions* were replaced
+		# outright by proforma_tab / proforma_html. Nothing crashed -- the payment section
+		# renderer bails out silently on a missing field, and DocType.prepare_for_import()
+		# appends field_order orphans at the *end* of the form, so the margin section and
+		# the subscription tab merely drifted past "Connections". Assert both presence and
+		# rendered position; presence alone never broke for the twelve orphaned fields.
+		import json
+
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "sales_order", "sales_order.json")
+		with open(path) as f:
+			schema = json.load(f)
+
+		fieldnames = [df["fieldname"] for df in schema["fields"]]
+		field_order = schema.get("field_order") or fieldnames
+
+		dokos_fields = [
+			"margin_section",
+			"markup_percentage",
+			"column_break_zpzm",
+			"gross_profit_percentage",
+			"subscription__auto_repeat_tab",
+			"auto_repeat_section",
+			"from_date",
+			"to_date",
+			"column_break_108",
+			"subscription",
+			"auto_repeat",
+			"update_auto_repeat_reference",
+			"dokos_payment_collection_tab",
+			"dokos_payment_request_section",
+			"dokos_payment_request_status",
+		]
+		for fieldname in dokos_fields:
+			self.assertIn(fieldname, fieldnames, f"@dokos Sales Order field {fieldname} dropped")
+
+		# replicate DocType.prepare_for_import(): field_order first, then the leftovers appended
+		rendered = [fn for fn in field_order if fn in fieldnames]
+		rendered += [fn for fn in fieldnames if fn not in field_order]
+
+		connections_at = rendered.index("connections_tab")
+		for fieldname in dokos_fields:
+			self.assertLess(
+				rendered.index(fieldname),
+				connections_at,
+				f"@dokos Sales Order field {fieldname} dropped from field_order -- "
+				"prepare_for_import appends it after the Connections tab",
+			)
+
+	def test_company_restriction_module_has_no_unbound_globals(self):
+		# PR #57356 is a *follow-up* perf commit sitting on top of four upstream commits
+		# ("enforce company restrictions at transaction level" and friends) that Dokos had
+		# not ported yet. Resolving the conflict by pasting upstream's post-state of the
+		# hunk region dragged validate_transaction_company / get_master_references /
+		# get_blocked_masters into the fork *without* their prerequisites: the
+		# `from collections import defaultdict` and `from frappe.utils import comma_and`
+		# imports, the RESTRICTABLE_MASTER_DOCTYPES / COMPANY_RESTRICTION_EXEMPT_DOCTYPES
+		# constants, the CompanyRestrictionError class and the doc_events wiring all live
+		# *outside* the diff hunks, so none of them came over. The module still imported
+		# cleanly and no marker was dropped -- the six names only blow up as NameError when
+		# a function body actually runs, and nothing called them because the hook was
+		# missing too. Assert every global a function references is actually bound.
+		from erpnext.stock.doctype.company_restriction import company_restriction
+
+		self.assertEqual(
+			unbound_global_names(company_restriction),
+			[],
+			"company_restriction.py references names that are never imported or defined -- "
+			"a port pasted code whose prerequisites (imports/constants/classes) were left behind",
+		)
+
+	def test_future_payments_query_survives_empty_party_type(self):
+		# @dokos: get_future_payments_from_{payment_entry,journal_entry} both filter on
+		# `party_type IN (self.party_type)`, and pypika renders an empty list as `IN ()`,
+		# which MariaDB rejects (1064). self.party_type is derived from the *account_type*
+		# filter (upstream PR #37400), so any caller that omits it -- or any site with no
+		# Party Type for that account_type -- takes the whole report down. That is exactly
+		# how the dokos-only Cash Flow Budget report crashed on open (fixed on v5-fix by
+		# c9275d93dc; the caller was since replaced by erpnext.accounts.cash_flow_forecast,
+		# which does pass account_type, but the landmine itself is still reachable).
+		# Behavioural, not textual: drop the guard and this raises ProgrammingError.
+		from erpnext.accounts.report.accounts_receivable.accounts_receivable import (
+			ReceivablePayableReport,
+		)
+
+		report = ReceivablePayableReport({"company": "_Test Company", "show_future_payments": 1})
+		report.set_defaults()
+		self.assertEqual(report.party_type, [], "no account_type should yield no party types")
+
+		report.get_future_payments()
+		self.assertEqual(report.future_payments, {})
+
+
+def unbound_global_names(module):
+	"""Names a module *reads* but never binds, anywhere, at any scope.
+
+	A deliberately conservative F821: any name bound somewhere in the file (argument,
+	assignment, walrus, comprehension target, import alias, def/class) counts as bound
+	everywhere, so a local can mask a genuinely missing global. That keeps the guard
+	false-positive-free while still catching the case it exists for -- a name that appears
+	*only* as a read because the code defining it was never ported.
+	"""
+	import ast
+	import builtins
+
+	tree = ast.parse(inspect.getsource(module))
+
+	bound = set(vars(module)) | set(dir(builtins))
+	for node in ast.walk(tree):
+		if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+			bound.add(node.id)
+		elif isinstance(node, ast.arg):
+			bound.add(node.arg)
+		elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+			bound.add(node.name)
+		elif isinstance(node, ast.alias):
+			bound.add((node.asname or node.name).split(".")[0])
+		elif isinstance(node, ast.ExceptHandler) and node.name:
+			bound.add(node.name)
+
+	return sorted(
+		{
+			node.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load) and node.id not in bound
+		}
+	)
+
+
+class TestDokosDoctypeDomainRestriction(ERPNextTestSuite):
+	"""Guard the @dokos "doctype restricted to domain" feature (commit 8821db8aa8,
+	Antoine Maas): manufacturing DocTypes carry ``"restrict_to_domain": "Manufacturing"``
+	in their .json. This lives *only* in the fork -- upstream erpnext has no such key -- so
+	any port that re-exports one of these DocTypes on a stock bench silently drops it.
+
+	PR #57249 (add fetch_from to Production Plan Material Request) did exactly that: the
+	re-exported .json added the intended fetch_from but also stripped restrict_to_domain
+	(and injected a stray naming_rule). Nothing crashes -- the child table just stops being
+	domain-gated -- so only a source guard catches it. Assert the key straight off disk,
+	independent of migrate/DB state.
+	"""
+
+	def test_manufacturing_doctypes_keep_restrict_to_domain(self):
+		import json
+
+		# doctype dir -> the @dokos restrict_to_domain value it must retain
+		guarded = {
+			("manufacturing", "production_plan_material_request"): "Manufacturing",
+			("manufacturing", "production_plan"): "Manufacturing",
+			("manufacturing", "work_order"): "Manufacturing",
+			("manufacturing", "bom"): "Manufacturing",
+		}
+		for (module, doctype), domain in guarded.items():
+			path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
+			with open(path) as f:
+				schema = json.load(f)
+			self.assertEqual(
+				schema.get("restrict_to_domain"),
+				domain,
+				f"@dokos: {doctype}.json lost restrict_to_domain={domain!r} "
+				"(doctype-restricted-to-domain feature, commit 8821db8aa8)",
+			)
+
+
+class TestDokosCompanyRestrictionPermlevel(ERPNextTestSuite):
+	"""The company-restriction fields (``restrict_to_companies`` / ``allowed_companies``
+	and their section) are gated behind **permlevel 1** on the three restrictable masters,
+	and the only level-1 grant is that master's manager role.
+
+	Two things this guards, neither of which can carry an inline ``@dokos`` marker because
+	they live in DocType JSON:
+
+	* the ``permlevel`` keys themselves -- a re-export of item/customer/supplier.json on a
+	  stock bench drops them silently and every Sales/Purchase/Stock user regains write
+	  access to the restriction (same clobber class as ``restrict_to_domain`` above);
+	* the *absence* of a level-1 row for any non-manager role. Customer historically
+	  carried ``{"permlevel": 1, "read": 1, "role": "Sales User"}`` -- a leftover from when
+	  other fields were level-1. It was dropped so visibility is uniform across the three
+	  masters; upstream still ships it, so any re-import brings it back and re-exposes the
+	  restriction to plain Sales Users.
+	"""
+
+	# doctype dir -> (module, the single role allowed at permlevel 1)
+	GUARDED: ClassVar[dict] = {
+		("stock", "item"): "Item Manager",
+		("selling", "customer"): "Sales Master Manager",
+		("buying", "supplier"): "Purchase Master Manager",
+	}
+	RESTRICTION_FIELDS = ("company_restrictions_section", "restrict_to_companies", "allowed_companies")
+
+	def _schema(self, module, doctype):
+		import json
+
+		path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
+		with open(path) as f:
+			return json.load(f)
+
+	def test_restriction_fields_are_permlevel_1(self):
+		for (module, doctype), _role in self.GUARDED.items():
+			schema = self._schema(module, doctype)
+			fields = {df["fieldname"]: df for df in schema["fields"]}
+			for fieldname in self.RESTRICTION_FIELDS:
+				self.assertIn(fieldname, fields, f"{doctype}.json lost the {fieldname} field")
+				self.assertEqual(
+					fields[fieldname].get("permlevel"),
+					1,
+					f"@dokos: {doctype}.json lost permlevel=1 on {fieldname} -- the company "
+					"restriction is writable by every level-0 role again",
+				)
+
+	def test_only_the_master_manager_role_has_permlevel_1(self):
+		for (module, doctype), role in self.GUARDED.items():
+			schema = self._schema(module, doctype)
+			level_1 = {perm["role"] for perm in schema["permissions"] if perm.get("permlevel") == 1}
+			self.assertEqual(
+				level_1,
+				{role},
+				f"@dokos: {doctype}.json must grant permlevel 1 to {role!r} and to no other "
+				f"role (found {sorted(level_1)}) -- an extra level-1 row re-exposes the "
+				"company restriction fields",
+			)
+
+
+class TestDokosTwentyFourHourClock(ERPNextTestSuite):
+	"""Desk JS never formats a time with a 12-hour / AM-PM moment pattern.
+
+	Dodock made the 24h clock a fork-wide decision (commit 17c24d61fd, "return 24h format
+	time instead of AM/AP"): ``frappe.datetime.global_date_format`` went from
+	``"Do MMMM YYYY, hh:mm A"`` to ``"Do MMMM YYYY, HH:mm"`` and ``frappe.datetime.get_time``
+	from ``"hh:mm A"`` to ``"HH:mm"``, both carrying a ``// @dokos`` marker. Nothing in the
+	framework *enforces* it: an upstream feature that re-implements the same formatting
+	inline -- rather than calling the fork helper -- silently puts AM/PM back into a
+	French-market UI, with no marker to drop and no test to fail.
+
+	That is exactly what the capacity-aware Production Plan scheduling port (#58094) did:
+	``production_plan.js::format_schedule_date`` hand-rolled
+	``moment(value).format("Do MMMM YYYY, h:mm A")`` -- upstream's pattern, byte for byte,
+	for the one string the whole schedule preview dialog is read through.
+
+	This walks the erpnext source JS instead of naming files, so the next hand-rolled
+	formatter is caught wherever it lands.
+	"""
+
+	SKIP_PARTS: ClassVar[set] = {"node_modules", "dist", "assets", "lib"}
+
+	# A moment format string passed to `.format("...")` that carries a 12-hour hour token
+	# (`h:mm` / `hh:mm`, as opposed to `HH:mm`) or a bare meridiem token (`A` / `a`).
+	# `[A]` is moment's escape for a literal, so a leading `[` is not a hit.
+	FORMAT_CALL = re.compile(r"""\.format\(\s*(["'`])([^"'`]*?)\1""")
+	TWELVE_HOUR = re.compile(r"(?<![A-Za-z\[])(?:h{1,2}:mm(?![A-Za-z])|[Aa](?![A-Za-z]))")
+
+	def test_no_source_js_formats_a_time_with_am_pm(self):
+		root = Path(frappe.get_app_path("erpnext"))
+		offenders = []
+		for path in sorted(root.rglob("*.js")):
+			if self.SKIP_PARTS & set(path.parts):
+				continue
+
+			text = path.read_text(encoding="utf-8", errors="ignore")
+			for match in self.FORMAT_CALL.finditer(text):
+				if not self.TWELVE_HOUR.search(match.group(2)):
+					continue
+				line = text[: match.start()].count("\n") + 1
+				offenders.append(f"{path.relative_to(root.parent)}:{line} .format({match.group(2)!r})")
+
+		self.assertEqual(
+			offenders,
+			[],
+			"@dokos: the fork uses a 24h clock everywhere (dodock 17c24d61fd). Use "
+			"frappe.datetime.global_date_format() / frappe.datetime.get_time(), or an "
+			'"HH:mm" pattern -- never a 12-hour hour token or an AM/PM meridiem:\n  '
+			+ "\n  ".join(offenders),
+		)
