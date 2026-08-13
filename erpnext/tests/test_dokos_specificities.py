@@ -61,6 +61,12 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   (validate) and BaseManufactureStockEntry.set_process_loss_qty (Get Items) -> HERE
   (TestDokosStockEntryProcessLoss)
 
+Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
+type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
+- every field written onto / read off the mapped Stock Entry rows exists in the
+  DocType JSON on disk (not in the site's meta cache)                     -> HERE
+  (TestDokosSubcontractingInwardOrderMapperFields)
+
 CRM / i18n
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
@@ -298,6 +304,7 @@ import inspect
 import json
 import re
 import types
+import typing
 from pathlib import Path
 from unittest.mock import patch
 
@@ -4764,7 +4771,7 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 			("self.add_completion_time_logs(kwargs)", "no time log is recorded and the card is never saved"),
 			(
 				"cint(kwargs.auto_submit)",
-				"@dokos: the completion dialog posts auto_submit as the string \"0\", which is truthy "
+				'@dokos: the completion dialog posts auto_submit as the string "0", which is truthy '
 				"-- without cint() every completion silently submits the job card",
 			),
 		):
@@ -4800,9 +4807,7 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 
 		tree = ast.parse(self._source_of("erpnext.manufacturing.doctype.job_card.job_card"))
 		class_node = next(
-			node
-			for node in ast.walk(tree)
-			if isinstance(node, ast.ClassDef) and node.name == "JobCard"
+			node for node in ast.walk(tree) if isinstance(node, ast.ClassDef) and node.name == "JobCard"
 		)
 		called = {
 			node.func.attr
@@ -4913,4 +4918,127 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 			all(id(node) in in_item_loop for node in appends),
 			"self.stock_entry.append() escaped the `for item_code, _dict in item_dict.items()` "
 			"loop -- it now appends a stale _dict from the exhausted loop",
+		)
+
+
+class TestDokosSubcontractingInwardOrderMapperFields(ERPNextTestSuite):
+	"""Upstream renamed the secondary-item ``type`` field to ``secondary_item_type`` — on the
+	source child table (``Subcontracting Inward Order Secondary Item``) *and* on the mapping
+	target (``Stock Entry Detail``). v5-dev carries that rename.
+
+	MR !11400 ported erpnext PR#57120, which is a **backport** of PR#56912 onto an upstream
+	release branch that predates the rename. Moving the four ``make_*`` stock-entry builders
+	into ``get_mapped_doc(postprocess=...)`` therefore re-introduced the dead pre-rename name::
+
+	    "type": secondary_item.type,      # instead of
+	    "secondary_item_type": secondary_item.secondary_item_type,
+
+	Nothing catches this statically: the read raises ``AttributeError`` only when Selling
+	Settings has ``deliver_secondary_items`` enabled *and* the order actually carries a
+	matching secondary item, and the write silently lands on a Stock Entry Detail field that
+	does not exist — so the secondary item's Co-Product / By-Product / Scrap type is lost.
+
+	The guard is source-level and reads the DocType **JSON on disk**, not ``frappe.get_meta``:
+	a stale site would still have the removed column in its meta cache and keep the guard
+	green (cf. the proforma form-builder clobber). It checks every literal dict appended to
+	the Stock Entry ``items`` table in the module, in both directions — keys must be real
+	Stock Entry Detail fields, and the values read off each mapper's loop row must be real
+	fields of that row's child DocType."""
+
+	module_name = "erpnext.subcontracting.doctype.subcontracting_inward_order.subcontracting_inward_order"
+
+	# loop variable used by each make_* builder -> the child DocType its rows come from
+	row_doctypes: typing.ClassVar[dict[str, str]] = {
+		"rm_item": "Subcontracting Inward Order Received Item",
+		"fg_item": "Subcontracting Inward Order Item",
+		"secondary_item": "Subcontracting Inward Order Secondary Item",
+	}
+
+	@staticmethod
+	def _fieldnames_from_json(doctype):
+		"""Read the fieldnames straight from the DocType JSON, bypassing the site's meta cache."""
+		import importlib
+
+		slug = frappe.scrub(doctype)
+		root = Path(importlib.import_module("erpnext").__file__).parent
+		paths = list(root.glob(f"*/doctype/{slug}/{slug}.json"))
+		assert len(paths) == 1, f"expected exactly one JSON for {doctype!r}, found {paths}"
+
+		from frappe.model import child_table_fields, default_fields
+
+		definition = json.loads(paths[0].read_text())
+		return (
+			{field["fieldname"] for field in definition["fields"]}
+			| set(default_fields)
+			| set(child_table_fields)
+		)
+
+	def _module_tree(self):
+		import importlib
+
+		return ast.parse(Path(importlib.import_module(self.module_name).__file__).read_text())
+
+	def _item_appends(self):
+		"""Every ``<x>.append("items", {...literal dict...})`` call in the module."""
+		appends = [
+			node
+			for node in ast.walk(self._module_tree())
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and node.func.attr == "append"
+			and len(node.args) == 2
+			and isinstance(node.args[0], ast.Constant)
+			and node.args[0].value == "items"
+			and isinstance(node.args[1], ast.Dict)
+		]
+		self.assertTrue(
+			appends,
+			f"{self.module_name} no longer appends any literal row to the Stock Entry items "
+			"table -- the make_* builders were restructured; re-point this guard",
+		)
+		return appends
+
+	def test_mapped_stock_entry_rows_only_set_live_fields(self):
+		# discriminator: "type" is not a Stock Entry Detail field on v5-dev, so the secondary
+		# item's Co-Product / By-Product / Scrap classification is silently dropped.
+		allowed = self._fieldnames_from_json("Stock Entry Detail")
+		written = {
+			key.value
+			for node in self._item_appends()
+			for key in node.args[1].keys
+			if isinstance(key, ast.Constant)
+		}
+		unknown = sorted(written - allowed)
+		self.assertEqual(
+			unknown,
+			[],
+			f"{self.module_name} writes {unknown} onto the mapped Stock Entry rows, but no such "
+			"field exists in stock_entry_detail.json -- a pre-rename upstream backport was "
+			"pasted over the renamed field (type -> secondary_item_type)",
+		)
+
+	def test_mapped_stock_entry_rows_only_read_live_fields(self):
+		# discriminator: `secondary_item.type` raises AttributeError at runtime, but only on the
+		# deliver_secondary_items path -- no import-time or upstream-test failure.
+		known = {row: self._fieldnames_from_json(doctype) for row, doctype in self.row_doctypes.items()}
+
+		reads = set()
+		for node in ast.walk(self._module_tree()):
+			if not isinstance(node, ast.Attribute) or not isinstance(node.value, ast.Name):
+				continue
+			if node.value.id not in known:
+				continue
+			# `row.get("x")` / `row.append(...)` are method calls, not field reads
+			if node.attr in ("get", "append", "set", "db_set"):
+				continue
+			reads.add((node.value.id, node.attr))
+
+		self.assertTrue(reads, f"{self.module_name} no longer reads any field off {sorted(known)}")
+		unknown = sorted(f"{row}.{attr}" for row, attr in reads if attr not in known[row])
+		self.assertEqual(
+			unknown,
+			[],
+			f"{self.module_name} reads {unknown}, which is not a field of the corresponding child "
+			"DocType JSON -- the mapper was ported from an upstream branch predating the "
+			"type -> secondary_item_type rename and will raise AttributeError at runtime",
 		)
