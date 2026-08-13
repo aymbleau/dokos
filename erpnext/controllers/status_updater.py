@@ -638,6 +638,10 @@ class StatusUpdater(Document):
 	def _calculate_target_parent_percentage(
 		name, target_parent_dt, target_dt, target_ref_field, target_field, target_dt_condition=None
 	):
+		# @dokos: target_dt_condition excludes non-article child rows (comment/section rows
+		# added by downstream apps) from the percentage basis. It defaults to None, so a
+		# caller that forgets to thread it degrades *silently* -- every _update_percent_field
+		# caller must pass args.get("target_dt_condition").
 		filters = {"parent": name, "parenttype": target_parent_dt}  # @dokos
 		if target_dt_condition:  # @dokos
 			filters.update(target_dt_condition)  # @dokos
@@ -697,14 +701,17 @@ class StatusUpdater(Document):
 		update_data = {}
 
 		if args.get("target_parent_field"):
-			update_data[args.get("target_parent_field")] = self._calculate_target_parent_percentage(
-				args["name"],
-				args["target_parent_dt"],
-				args["target_dt"],
-				args["target_ref_field"],
-				args["target_field"],
-				args.get("target_dt_condition"),  # @dokos
-			)
+			if args.get("billing_percentage") is not None:
+				update_data[args.get("target_parent_field")] = args["billing_percentage"]
+			else:
+				update_data[args.get("target_parent_field")] = self._calculate_target_parent_percentage(
+					args["name"],
+					args["target_parent_dt"],
+					args["target_dt"],
+					args["target_ref_field"],
+					args["target_field"],
+					args.get("target_dt_condition"),  # @dokos
+				)
 			# update field
 			if args.get("status_field"):
 				update_data[args.get("status_field")] = self._determine_status(

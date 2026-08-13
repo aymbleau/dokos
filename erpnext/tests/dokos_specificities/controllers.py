@@ -112,6 +112,52 @@ class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 	such rows still reached over-delivery validation and blew up on the item-less allowance
 	lookup (``TypeError: cannot unpack non-iterable NoneType object``)."""
 
+	def test_update_percent_field_threads_target_dt_condition(self):
+		# @dokos: _update_percent_field must forward args["target_dt_condition"] to
+		# _calculate_target_parent_percentage. The parameter defaults to None, so a port that
+		# pastes the upstream call (which has no such argument) drops the filter *silently*:
+		# no crash, just non-article rows dragged back into every per_billed / per_delivered
+		# basis. Regression: ft-pr-56149 (upstream erpnext#56149) rewrote this call site.
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		item_a = _ensure_item("_Test Dokos Status Updater Item A")
+		item_b = _ensure_item("_Test Dokos Status Updater Item B")
+		sales_order = make_sales_order(
+			do_not_submit=True,
+			item_list=[
+				{"item_code": item_a, "warehouse": "_Test Warehouse - _TC", "qty": 1, "rate": 100},
+				{"item_code": item_b, "warehouse": "_Test Warehouse - _TC", "qty": 2, "rate": 100},
+			],
+		)
+		# only the first row is billed: 100 / (100 + 200) unfiltered, 100 / 100 filtered
+		frappe.db.set_value("Sales Order Item", sales_order.items[0].name, "billed_amt", 100)
+		frappe.db.set_value("Sales Order Item", sales_order.items[1].name, "billed_amt", 0)
+
+		args = {
+			"name": sales_order.name,
+			"target_dt": "Sales Order Item",
+			"target_parent_dt": "Sales Order",
+			"target_parent_field": "per_billed",
+			"target_ref_field": "amount",
+			"target_field": "billed_amt",
+		}
+
+		sales_order._update_percent_field(args, update_modified=False)
+		self.assertAlmostEqual(
+			frappe.db.get_value("Sales Order", sales_order.name, "per_billed"), 33.333333, places=4
+		)
+
+		# the condition must exclude the second row from the percentage basis
+		args["target_dt_condition"] = {"idx": 1}
+		sales_order._update_percent_field(args, update_modified=False)
+		self.assertAlmostEqual(
+			frappe.db.get_value("Sales Order", sales_order.name, "per_billed"),
+			100,
+			places=4,
+			msg="_update_percent_field dropped target_dt_condition -- excluded rows are back "
+			"in the per_billed basis (@dokos non-article rows)",
+		)
+
 	def test_fetch_items_with_pending_qty_honours_target_dt_condition(self):
 		# @dokos: without the condition, rows an app marked as non-article are validated for
 		# over-delivery and (having no item_code) crash get_allowance_for. The Item join the
@@ -160,8 +206,11 @@ class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 
 		for item_code in (None, "", "_Test Dokos Deleted Item"):
 			with self.subTest(item_code=item_code):
-				allowance, _item_allowance, global_qty_allowance, _global_amount_allowance = (
-					get_allowance_for(item_code)
-				)
+				(
+					allowance,
+					_item_allowance,
+					global_qty_allowance,
+					_global_amount_allowance,
+				) = get_allowance_for(item_code)
 				self.assertEqual(allowance, 15)
 				self.assertEqual(global_qty_allowance, 15)
