@@ -486,7 +486,10 @@ class SubcontractingInwardOrder(SubcontractingController):
 								"s_warehouse": secondary_item.warehouse,
 								"stock_uom": secondary_item.stock_uom,
 								"scio_detail": secondary_item.name,
-								"type": secondary_item.type,
+								# the `type` field was renamed to `secondary_item_type` on both the
+								# source child table and Stock Entry Detail; the upstream backport this
+								# was ported from predates that rename.
+								"secondary_item_type": secondary_item.secondary_item_type,
 							},
 						)
 
