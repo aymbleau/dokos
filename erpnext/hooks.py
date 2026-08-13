@@ -339,7 +339,6 @@ standard_portal_menu_items = [
 		"reference_doctype": "Timesheet",
 		"role": "Customer",
 	},
-	{"title": "Newsletter", "route": "/newsletters", "reference_doctype": "Newsletter"},
 	{
 		"title": "Material Request",
 		"route": "/material-requests",
