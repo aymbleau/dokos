@@ -268,6 +268,9 @@ Workspace / desktop-icon fixtures (marker-less clobber hotspot, icon-port PR #56
 
 Item / pricing dashboard
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query -> HERE (TestDokosItemPricingDashboard)
+- get_item_prices scopes to the requested item_code / rejects a filterless call -> HERE (TestDokosItemPricingDashboard)
+- the row cap stays opt-in (`limit`); the dashboard fetches every price -> HERE (TestDokosItemPricingDashboard)
+  + inline // @dokos in stock/doctype/item/item.js (the EmbeddedList xcall must pass `limit`)
 
 Item Price selection priority (diverges from upstream ERPNext)
 - get_item_price orders party > company > batch > uom > valid_from (upstream: valid_from first) -> HERE (TestDokosItemPriceSelectionPriority)

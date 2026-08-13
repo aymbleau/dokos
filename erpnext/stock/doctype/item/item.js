@@ -912,8 +912,11 @@ $.extend(erpnext.item, {
 			},
 			on_row_click: (row) => frappe.set_route("Form", "Item Price", row.name),
 			get_data() {
+				// @dokos: pass the row cap explicitly — get_item_prices is shared with the Dokos
+				// pricing dashboard, which needs every price, so no limit means "no cap" (and
+				// has_more always false, i.e. no "View All Prices" link).
 				return frappe
-					.xcall("erpnext.stock.doctype.item.item.get_item_prices", { item_code })
+					.xcall("erpnext.stock.doctype.item.item.get_item_prices", { item_code, limit: 10 })
 					.then((r) => {
 						this._has_more = r.has_more;
 						return r.prices;

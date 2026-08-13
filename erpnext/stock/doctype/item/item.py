@@ -1678,6 +1678,8 @@ def get_child_warehouses(warehouse):
 	return get_child_warehouses(warehouse)
 
 
+# Row cap of the upstream item-prices view; item.js passes it as ``limit``.
+# @dokos: it is *not* a server-side default — the Dokos pricing dashboard calls without a limit.
 ITEM_PRICES_LIMIT = 10
 
 
@@ -1720,15 +1722,30 @@ def get_item_prices(
 		)
 		.where(ItemPrice.docstatus != 2)
 		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
-		.orderby(ItemPrice.price_list)
-		.limit(ITEM_PRICES_LIMIT + 1)
-		.run(as_dict=True)
 	)
 
-	return {
-		"prices": prices[:ITEM_PRICES_LIMIT],
-		"has_more": len(prices) > ITEM_PRICES_LIMIT,
-	}
+	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
+	if doctype == "Supplier" and docname:
+		query = query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
+	elif doctype == "Customer" and docname:
+		query = query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
+	else:
+		if not item_code:
+			frappe.throw(_("Item Code is required"))
+		query = query.where(ItemPrice.item_code == item_code)
+
+	query = query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
+
+	# @dokos: the cap stays opt-in. Upstream's item-prices view asks for ITEM_PRICES_LIMIT rows and
+	# renders a "View All Prices" link from ``has_more``; the Dokos pricing dashboard groups every
+	# price per price list and passes no limit, so a default cap would silently truncate it.
+	if limit:
+		limit = cint(limit)
+		prices = query.limit(limit + 1).run(as_dict=True)
+		return {"prices": prices[:limit], "has_more": len(prices) > limit}
+
+	prices = query.run(as_dict=True)
+	return {"prices": prices, "has_more": False}
 
 
 @frappe.whitelist()
