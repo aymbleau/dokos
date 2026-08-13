@@ -43,8 +43,8 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 		patches.txt has no ``@dokos`` marker and the dokos entries live at the *tail* of the
 		file, which is exactly where an upstream port appends its own patch. A port generated
 		against upstream's tail overwrites the dokos line instead of appending after it
-		(MR !11367 and MR !11370 both replaced ``dokos.v5_0.cleanup_venue_leftovers`` with
-		their own entry). Nothing breaks loudly: the module file is still on disk, the
+		(MR !11367, MR !11370 and MR !11401 all replaced ``dokos.v5_0.cleanup_venue_leftovers``
+		with their own entry). Nothing breaks loudly: the module file is still on disk, the
 		"every entry resolves" test above still passes, and the migration simply never runs
 		again on any site that has not already applied it.
 
