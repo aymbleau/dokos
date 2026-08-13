@@ -23,6 +23,8 @@ deletion switch.
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import inspect
+
 import frappe
 
 from erpnext.tests.utils import ERPNextTestSuite
@@ -90,3 +92,49 @@ class TestDokosRepostAccountingLedger(ERPNextTestSuite):
 					"delete_cancelled_entries is set. The reversal is unconditional in dokos "
 					"(commits 43311a7811 / 2f857acb98) -- a port reinstated upstream's guard.",
 				)
+
+
+class TestDokosNoLinkedLedgerDeletionOnTrash(ERPNextTestSuite):
+	"""@dokos: the same "no deletion, only reversal" rule applies on ``on_trash``. Upstream
+	gates a wholesale wipe of the exchange gain/loss journal, the Payment Ledger Entries and
+	the Advance Payment Ledger Entries behind the ``delete_linked_ledger_entries`` Accounts
+	Setting; dokos commented that whole block out (``# @dokos: no deletion is allowed``).
+
+	Because the branch is disabled at the source, the setting itself is inert -- so every
+	upstream test that flips it on via ``change_settings`` is commented out in the fork too,
+	and a port that re-enables one is asserting an upstream behaviour the fork does not have.
+	ft-pr-56149 (upstream erpnext#56149) re-enabled exactly such a decorator on
+	``test_sales_invoice_qty_after_return`` while keeping the dokos ``.cancel()``-without-
+	``.delete()`` teardown next to it."""
+
+	def test_on_trash_never_deletes_linked_ledger_entries(self):
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		src = inspect.getsource(AccountsController.on_trash)
+		self.assertIn(
+			"# @dokos: no deletion is allowed",
+			src,
+			"@dokos: the on_trash ledger-deletion opt-out marker is gone -- a port reinstated "
+			"upstream's delete_linked_ledger_entries branch.",
+		)
+		for line in src.splitlines():
+			stripped = line.strip()
+			if "delete_linked_ledger_entries" in stripped or "delete_exchange_gain_loss_journal" in stripped:
+				self.assertTrue(
+					stripped.startswith("#"),
+					f"@dokos: on_trash must not delete ledger entries, this line is live: {stripped!r}",
+				)
+
+	def test_delivery_note_return_test_keeps_the_setting_disabled(self):
+		# the decorator must stay commented out: the setting is a no-op in dokos, and the
+		# test relies on the fork's cancel-without-delete teardown instead.
+		from erpnext.stock.doctype.delivery_note import test_delivery_note
+
+		src = inspect.getsource(test_delivery_note)
+		self.assertNotIn(
+			'\t@ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries"',
+			src,
+			"@dokos: a live delete_linked_ledger_entries change_settings decorator came back "
+			"into test_delivery_note.py -- the setting is inert in dokos (on_trash deletion is "
+			"disabled), upstream decorators flipping it stay commented out.",
+		)

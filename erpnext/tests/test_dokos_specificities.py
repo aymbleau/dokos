@@ -47,6 +47,10 @@ Accounting / GL
 - Repost Accounting Ledger has no "Delete Cancelled Ledger Entries" checkbox, and every
   repost path reverses unconditionally (commits aa9f6b6dce / 43311a7811 / 2f857acb98)
                                                             -> HERE (TestDokosRepostAccountingLedger)
+- on_trash never deletes linked ledger entries: the delete_linked_ledger_entries branch stays
+  commented out (`# @dokos: no deletion is allowed`), so upstream tests flipping that setting
+  on stay commented out too                                 -> HERE
+  (TestDokosNoLinkedLedgerDeletionOnTrash)
 - Repost Accounting Ledger buttons keep their translation context (commit d13e90ac16)
                                                             -> inline // @dokos in accounts/.../repost_accounting_ledger/repost_accounting_ledger.js
 
@@ -576,6 +580,9 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   (row_type: comment / section title) keep them out of the updater; it must be honoured by
   validate_qty (fetch_items_with_pending_qty), not only by the percentage computation
                                                            -> HERE (TestDokosStatusUpdaterRowCondition)
+- _update_percent_field threads args["target_dt_condition"] into
+  _calculate_target_parent_percentage; the parameter defaults to None, so dropping it at the
+  call site degrades silently (ft-pr-56149)                 -> HERE (TestDokosStatusUpdaterRowCondition)
 - get_allowance_for falls back to the global allowance when item_code is empty or points at a
   deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
   None instead of a tuple -> TypeError on submit)          -> HERE (TestDokosStatusUpdaterRowCondition)
@@ -678,6 +685,7 @@ from erpnext.tests.dokos_specificities.purchase_invoice import (
 )
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
 from erpnext.tests.dokos_specificities.repost_accounting_ledger import (
+	TestDokosNoLinkedLedgerDeletionOnTrash,
 	TestDokosRepostAccountingLedger,
 )
 from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMapperFlagsArgs
@@ -779,6 +787,7 @@ __all__ = [
 	"TestDokosQuickPayment",
 	"TestDokosQuickStockEntryRollback",
 	"TestDokosQuotationMapperFlagsArgs",
+	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosRepostAccountingLedger",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosSetupDefaults",
