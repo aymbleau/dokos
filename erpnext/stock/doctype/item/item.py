@@ -1678,6 +1678,11 @@ def get_child_warehouses(warehouse):
 	return get_child_warehouses(warehouse)
 
 
+# Row cap of the upstream item-prices view; item.js passes it as ``limit``.
+# @dokos: it is *not* a server-side default — the Dokos pricing dashboard calls without a limit.
+ITEM_PRICES_LIMIT = 10
+
+
 @frappe.whitelist()
 def get_item_prices(
 	item_code: str | None = None, doctype: str = "Item", docname: str | None = None, limit: int | None = None
@@ -1731,6 +1736,9 @@ def get_item_prices(
 
 	query = query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
 
+	# @dokos: the cap stays opt-in. Upstream's item-prices view asks for ITEM_PRICES_LIMIT rows and
+	# renders a "View All Prices" link from ``has_more``; the Dokos pricing dashboard groups every
+	# price per price list and passes no limit, so a default cap would silently truncate it.
 	if limit:
 		limit = cint(limit)
 		prices = query.limit(limit + 1).run(as_dict=True)

@@ -22,7 +22,15 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 	The opening-stock PR (#54570) merge ('fix: so many conflicts') mangled the function:
 	it dropped the @dokos doctype/docname routing block AND the query execution, leaving a
 	body that referenced an undefined ``prices`` -> ``NameError`` on every call (mode A: the
-	whole pricing tab/dashboard dead), and -- had it run -- no party routing (mode B)."""
+	whole pricing tab/dashboard dead), and -- had it run -- no party routing (mode B).
+
+	PR #58096 ('use EmbeddedList for item prices', MR !11396) reproduced it exactly: the
+	upstream hunk re-terminates the query with ``.limit().run()``, and since the @dokos
+	routing block sits where upstream's ``.where(item_code == ...)`` is, the whole block --
+	party routing, item filter, ``Item Code is required`` guard and the opt-in ``limit``
+	branch -- was replaced. The result was the same undefined ``prices``, and once that is
+	'fixed' naively the query is left with *no* filter at all: every Item Price on the site,
+	whatever the item or party. Hence the item-scoping test below."""
 
 	# fixtures are built inside each test (idempotent): records created in setUpClass are not
 	# committed, so ERPNextTestSuite's per-test rollback would hide them from later tests.
@@ -52,6 +60,25 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 		names = {p["name"] for p in result["prices"]}
 		self.assertIn(selling_price, names)
 		self.assertIn(buying_price, names)
+
+	def test_get_item_prices_scopes_to_the_requested_item(self):
+		# mode B: with the routing block gone the query keeps only the docstatus/validity
+		# filters, so an unrelated item's prices come back too. A NameError-only guard misses
+		# that half of the breakage as soon as the crash is patched without the filters.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, _, _ = self._make_prices()
+		other = _ensure_item("_Test Dokos Pricing Other Item")
+		other_pl = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Selling PL"}, {"selling": 1, "currency": "INR"}
+		)
+		other_price = _ensure_item_price(other, other_pl, 42)
+
+		names = {p["name"] for p in get_item_prices(item_code=item)["prices"]}
+		self.assertNotIn(other_price, names, "get_item_prices must filter on the requested item_code")
+
+		# and the item_code is mandatory on that branch -- no filterless full-table fetch.
+		self.assertRaises(frappe.ValidationError, get_item_prices)
 
 	def test_get_item_prices_routes_by_party(self):
 		# mode B: the @dokos routing must filter by the owning Customer/Supplier so the shared
