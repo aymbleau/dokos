@@ -364,6 +364,27 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"a port pasted code whose prerequisites (imports/constants/classes) were left behind",
 		)
 
+	def test_future_payments_query_survives_empty_party_type(self):
+		# @dokos: get_future_payments_from_{payment_entry,journal_entry} both filter on
+		# `party_type IN (self.party_type)`, and pypika renders an empty list as `IN ()`,
+		# which MariaDB rejects (1064). self.party_type is derived from the *account_type*
+		# filter (upstream PR #37400), so any caller that omits it -- or any site with no
+		# Party Type for that account_type -- takes the whole report down. That is exactly
+		# how the dokos-only Cash Flow Budget report crashed on open (fixed on v5-fix by
+		# c9275d93dc; the caller was since replaced by erpnext.accounts.cash_flow_forecast,
+		# which does pass account_type, but the landmine itself is still reachable).
+		# Behavioural, not textual: drop the guard and this raises ProgrammingError.
+		from erpnext.accounts.report.accounts_receivable.accounts_receivable import (
+			ReceivablePayableReport,
+		)
+
+		report = ReceivablePayableReport({"company": "_Test Company", "show_future_payments": 1})
+		report.set_defaults()
+		self.assertEqual(report.party_type, [], "no account_type should yield no party types")
+
+		report.get_future_payments()
+		self.assertEqual(report.future_payments, {})
+
 
 def unbound_global_names(module):
 	"""Names a module *reads* but never binds, anywhere, at any scope.
