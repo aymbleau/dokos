@@ -1653,6 +1653,9 @@ def get_child_warehouses(warehouse):
 	return get_child_warehouses(warehouse)
 
 
+ITEM_PRICES_LIMIT = 10
+
+
 @frappe.whitelist()
 def get_item_prices(
 	item_code: str | None = None,
@@ -1681,40 +1684,30 @@ def get_item_prices(
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	today = getdate()
 
-	# @dokos: a plain `frappe.call` JSON-stringifies array args client-side, so `price_lists`
-	# arrives as a raw string, not a list; frappe.parse_json is a no-op when already a list.
-	price_lists = frappe.parse_json(price_lists) if price_lists else price_lists
-
-	ItemPrice = frappe.qb.DocType("Item Price")
-
-	base_query = (
-		frappe.qb.from_(ItemPrice)
-		.select(
-			ItemPrice.name,
-			ItemPrice.item_code,
-			ItemPrice.item_name,
-			ItemPrice.price_list,
-			ItemPrice.price_list_rate,
-			ItemPrice.currency,
-			ItemPrice.uom,
-			ItemPrice.packing_unit,
-			ItemPrice.customer,
-			ItemPrice.supplier,
-			ItemPrice.batch_no,
-			ItemPrice.company,
-			ItemPrice.buying,
-			ItemPrice.selling,
-			ItemPrice.valid_from,
-			ItemPrice.valid_upto,
-		)
-		.where(ItemPrice.docstatus != 2)
-		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
+	# get_list, not get_all: otherwise a caller restricted to one Price List sees every party's negotiated rate
+	prices = frappe.get_list(
+		"Item Price",
+		filters={"item_code": item_code, "docstatus": ["!=", 2]},
+		or_filters=[["valid_upto", "is", "not set"], ["valid_upto", ">=", today]],
+		fields=[
+			"name",
+			"price_list",
+			"price_list_rate",
+			"currency",
+			"uom",
+			"customer",
+			"supplier",
+			"buying",
+			"selling",
+			"valid_upto",
+		],
+		order_by="price_list",
+		limit=ITEM_PRICES_LIMIT + 1,
 	)
 
-	has_more = len(prices) == 11
 	return {
-		"prices": prices[:10],
-		"has_more": has_more,
+		"prices": prices[:ITEM_PRICES_LIMIT],
+		"has_more": len(prices) > ITEM_PRICES_LIMIT,
 	}
 
 
