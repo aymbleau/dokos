@@ -288,7 +288,6 @@
    "depends_on": "eval:!doc.__islocal",
    "fieldname": "address_contacts",
    "fieldtype": "Section Break",
-   "label": "Address and Contact",
    "options": "fa fa-map-marker"
   },
   {
@@ -320,6 +319,7 @@
    "description": "Select, to make the customer searchable with these fields",
    "fieldname": "primary_address_and_contact_detail",
    "fieldtype": "Section Break",
+   "hidden": 1,
    "label": "Primary Address and Contact"
   },
   {
@@ -334,7 +334,7 @@
    "fetch_from": "customer_primary_contact.mobile_no",
    "fieldname": "mobile_no",
    "fieldtype": "Read Only",
-   "is_personal_identification_data": 1,
+   "hidden": 1,
    "label": "Mobile No",
    "no_copy": 1,
    "options": "Mobile"
@@ -343,7 +343,7 @@
    "fetch_from": "customer_primary_contact.email_id",
    "fieldname": "email_id",
    "fieldtype": "Read Only",
-   "is_personal_identification_data": 1,
+   "hidden": 1,
    "label": "Email Id",
    "no_copy": 1,
    "options": "Email"
@@ -363,6 +363,7 @@
   {
    "fieldname": "primary_address",
    "fieldtype": "Text Editor",
+   "hidden": 1,
    "label": "Primary Address",
    "no_copy": 1,
    "read_only": 1
@@ -796,7 +797,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2026-08-14 16:10:58.600553",
+ "modified": "2026-09-25 15:31:05.845989",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Customer",
