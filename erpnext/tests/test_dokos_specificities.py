@@ -3146,12 +3146,18 @@ class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):
 	``CRMSettings.custom_fields_for_frappe_crm_data_sync`` and, in doing so, dropped the
 	whole original function — taking the ``_()`` translation hint (and its ``# @dokos``
 	import marker) with it. Without an explicit ``_()`` reference the label silently falls
-	out of the translation catalog on the next export. Mode B (untagged i18n drift)."""
+	out of the translation catalog on the next export. Mode B (untagged i18n drift).
+
+	PR #58141 then moved the label dict again, out of
+	``custom_fields_for_frappe_crm_data_sync`` and into a new
+	``get_frappe_crm_custom_fields()`` static method, so assert against the whole class
+	rather than one method — gettext extraction is file-scoped anyway, and pinning a
+	single method just makes the guard go red on the next upstream extraction."""
 
 	def test_crm_deal_label_is_translatable(self):
 		from erpnext.crm.doctype.crm_settings.crm_settings import CRMSettings
 
-		src = inspect.getsource(CRMSettings.custom_fields_for_frappe_crm_data_sync)
+		src = inspect.getsource(CRMSettings)
 		self.assertIn(
 			'_("Frappe CRM Deal")',
 			src,
