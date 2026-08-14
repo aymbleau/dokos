@@ -1851,7 +1851,7 @@ def make_inter_company_journal_entry(name: str, voucher_type: str, company: str)
 
 
 @frappe.whitelist()
-def make_reverse_journal_entry(source_name, target_doc=None):
+def make_reverse_journal_entry(source_name: str, target_doc: str | Document | None = None):
 	# `get_mapped_doc` checks this as well, but the guards below disclose which entry
 	# reverses which, so read access has to be settled before they run
 	if not frappe.has_permission("Journal Entry", doc=source_name):
