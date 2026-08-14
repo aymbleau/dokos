@@ -23,6 +23,8 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
   (NOT ERPNext's {account_head: rate} dict key lookup) in `_get_tax_rate`     -> HERE (TestDokosTaxModel)
 - inclusive tax computed on unrounded net amount to avoid double rounding
   (frappe PR#52512 backport, built on the list[dict] tax map)                 -> HERE (TestDokosTaxModel)
+- get_current_tax_fraction and the custom-charge_type resolver branch
+  (PR#58161) both resolve their rate through the list[dict] `_get_tax_rate`   -> HERE (TestDokosTaxModel)
 - JS mirror of the list[dict] tax map handling in
   public/js/controllers/taxes_and_totals.js                                   -> inline // @dokos in erpnext/public/js/controllers/taxes_and_totals.js
 - set_print_templates_for_taxes sets show_inclusive_tax_in_print on BOTH
@@ -338,6 +340,52 @@ class TestDokosTaxModel(FrappeTestCase):
 		item_tax_map = [{"account": "VAT - X", "rate": 20.0}]
 
 		self.assertEqual(inst._get_tax_rate(tax, item_tax_map), 20.0)
+
+	def test_get_current_tax_fraction_reads_dokos_list_dict_item_tax_map(self):
+		"""@dokos: the inclusive back-out fraction is resolved through the list[dict] adapter.
+
+		PR#58161 reshaped `get_current_tax_fraction` (extra `item` argument, custom
+		charge_type `else` branch) but it must keep resolving its rate via the @dokos
+		`_get_tax_rate`. A refactor that reverts to ERPNext's `account_head in item_tax_map`
+		dict lookup falls back to `tax.rate` (here a deliberately wrong 99) and backs out
+		99% instead of 20% of every inclusive line."""
+		inst = self._calc()
+		tax = frappe._dict(
+			charge_type="On Net Total",
+			account_head="VAT - X",
+			included_in_print_rate=1,
+			rate=99.0,  # fallback differs from the map
+		)
+		item = frappe._dict(qty=1, net_amount=100.0, amount=120.0)
+		item_tax_map = [{"account": "VAT - X", "rate": 20.0}]
+
+		tax_slope, tax_intercept = inst.get_current_tax_fraction(tax, item_tax_map, item)
+
+		self.assertAlmostEqual(tax_slope, 0.20)
+		self.assertEqual(tax_intercept, 0)
+
+	def test_custom_charge_type_base_resolves_rate_from_dokos_list_dict_map(self):
+		"""@dokos: the custom charge_type branch added by PR#58161 must read its rate from
+		the list[dict] map too.
+
+		With no `erpnext_taxable_base_resolvers` hook registered the base falls back to
+		`item.net_amount`, so the tax must be 20% (the map rate) of 100.0 — not 99%
+		(`tax.rate`), which is what an ERPNext-style dict key lookup would yield."""
+		inst = self._calc()
+		tax = frappe._dict(
+			charge_type="On Gross Value",  # not one of the five built-in charge types
+			account_head="VAT - X",
+			included_in_print_rate=0,
+			dont_recompute_tax=1,
+			rate=99.0,
+		)
+		item = frappe._dict(qty=1, net_amount=100.0, amount=120.0)
+		item_tax_map = [{"account": "VAT - X", "rate": 20.0}]
+
+		net, tax_amount = inst.get_current_tax_and_net_amount(item, tax, item_tax_map)
+
+		self.assertEqual(net, 100.0)
+		self.assertAlmostEqual(tax_amount, 20.0)
 
 	def test_inclusive_tax_uses_unrounded_net_amount(self):
 		"""@dokos: inclusive ("included_in_print_rate") tax is computed on the unrounded net.
