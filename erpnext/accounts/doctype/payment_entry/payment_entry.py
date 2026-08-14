@@ -41,6 +41,7 @@ from erpnext.accounts.party import (
 	complete_contact_details,
 	get_default_contact,
 	get_party_account,
+	validate_party_company,
 )
 from erpnext.accounts.utils import (
 	cancel_exchange_gain_loss_journal,
@@ -2584,6 +2585,7 @@ def get_party_details(
 
 	ptype = "select" if frappe.only_has_select_perm(party_type) else "read"
 	frappe.has_permission(party_type, ptype, party, throw=True)
+	validate_party_company(party_type, party, company)
 
 	# @dokos: keep the down_payment flag wired to include_advance so the advance account is
 	# resolved for down-payment flows (parity with set_party_account); a straight port drops it.
