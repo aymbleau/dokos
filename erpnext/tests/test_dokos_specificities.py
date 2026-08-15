@@ -328,6 +328,8 @@ Structural guards (cheap signals that would have caught the original drops)
 - weekly scheduler keeps cash-flow snapshot job (PR #56637)   -> HERE (TestDokosStructuralGuards)
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields         -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)
+- Customer/Supplier mobile_no/email_id keep is_personal_identification_data
+  (PR #57838 primary-contact preview hide, origin 731e76a5f4)  -> HERE (TestDokosStructuralGuards)
 
 Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3-file port
 - Item.validate keeps the @dokos tax-coverage alert AND upstream's

@@ -48,6 +48,35 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		for field in ("activities_tab", "notes_tab", "pricing_tab"):
 			self.assertTrue(supplier_meta.has_field(field), f"Supplier.{field} missing")
 
+	def test_customer_and_supplier_primary_contact_fields_keep_pii_flag(self):
+		# @dokos: the fetched primary-contact preview fields on Customer (mobile_no, email_id)
+		# and Supplier (mobile_no only -- Supplier.email_id never carried the flag) carry
+		# is_personal_identification_data (origin 731e76a5f4, data retention policies) so
+		# DataRetentionPolicy.get_pii_fields() anonymizes the cached copy, not just the source
+		# Contact. PR #57838 (hide the primary address/contact preview section) re-imported both
+		# DocType JSONs and replaced the flag with `hidden: 1` -- they are orthogonal properties
+		# (get_pii_fields() only reads the PII flag, never `hidden`), so nothing required
+		# dropping it. DocType JSON carries no @dokos marker, so nothing else flags the loss:
+		# these fields would stop being anonymized on retention.
+		import json
+		from pathlib import Path
+
+		for doctype, relpath, fields in (
+			("Customer", "selling/doctype/customer/customer.json", ("mobile_no", "email_id")),
+			("Supplier", "buying/doctype/supplier/supplier.json", ("mobile_no",)),
+		):
+			path = Path(frappe.get_app_path("erpnext")) / relpath
+			schema = json.loads(path.read_text(encoding="utf-8"))
+			flagged = {f["fieldname"] for f in schema["fields"] if f.get("is_personal_identification_data")}
+			missing = set(fields) - flagged
+			self.assertFalse(
+				missing,
+				f"@dokos: {doctype} fields lost is_personal_identification_data: {sorted(missing)}. "
+				"DataRetentionPolicy.get_pii_fields() will no longer anonymize them (GDPR leak). "
+				"A DocType JSON re-import dropped the flag (origin 731e76a5f4, data retention "
+				"policies) -- re-add it, it is orthogonal to `hidden`.",
+			)
+
 	def test_weekly_scheduler_keeps_cash_flow_snapshot_job(self):
 		# @dokos: the cash-flow-forecast weekly snapshot job lives in the "weekly"
 		# scheduler_events list. PR #56637 added its own weekly job by *replacing* this
