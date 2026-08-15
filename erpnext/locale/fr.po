@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-14 03:16+0000\n"
+"POT-Creation-Date: 2026-08-15 03:16+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -1501,7 +1501,7 @@ msgstr "Un Produit ou un Service qui est acheté, vendu ou conservé en stock."
 msgid "A Reconciliation Job {0} is running for the same filters. Cannot reconcile now"
 msgstr "Une tâche de réconciliation {0} est en cours d'exécution pour ces filtres. Impossible de relancer une réconciliation."
 
-#: erpnext/accounts/doctype/journal_entry/journal_entry.py:1858
+#: erpnext/accounts/doctype/journal_entry/journal_entry.py:1872
 #, python-brace-format
 msgid "A Reverse Journal Entry {0} already exists for this Journal Entry."
 msgstr "Une écriture de journal d'annulation {0} existe déjà pour cette écriture de journal."
@@ -4407,7 +4407,7 @@ msgstr "Montant de la remise additionnelle"
 msgid "Additional Discount Amount (Company Currency)"
 msgstr "Montant de la remise additionnelle (Devise société)"
 
-#: erpnext/controllers/taxes_and_totals.py:859
+#: erpnext/controllers/taxes_and_totals.py:898
 #, python-brace-format
 msgid "Additional Discount Amount ({discount_amount}) cannot exceed the total before such discount ({total_before_discount})"
 msgstr "Le montant de remise supplémentaire ({discount_amount}) ne peut pas dépasser le total avant cette remise ({total_before_discount})"
@@ -4986,7 +4986,7 @@ msgstr "Type de bon d'avance"
 msgid "Advance amount"
 msgstr "Montant de l'avance"
 
-#: erpnext/controllers/taxes_and_totals.py:995
+#: erpnext/controllers/taxes_and_totals.py:1034
 #, python-brace-format
 msgid "Advance amount cannot be greater than {0} {1}"
 msgstr "Montant de l'acompte ne peut être supérieur à {0} {1}"
@@ -12837,7 +12837,7 @@ msgstr "Impossible de modifier les propriétés de variante après une transacti
 msgid "Cannot change company's default currency, because there are existing transactions. Transactions must be cancelled to change the default currency."
 msgstr "Impossible de changer la devise par défaut de la société, parce qu'il y a des opérations existantes. Les transactions doivent être annulées pour changer la devise par défaut."
 
-#: erpnext/projects/doctype/task/task.py:153
+#: erpnext/projects/doctype/task/task.py:169
 #, python-brace-format
 msgid "Cannot complete task {0} as its dependant task {1} is not completed / cancelled."
 msgstr "Impossible de compléter la tâche {0} car la tâche {1} dont elle dépend n'est pas complétée / annulée."
@@ -13011,7 +13011,7 @@ msgstr "Impossible de sélectionner un groupe de clients de type Groupe. Veuille
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:2009
 #: erpnext/controllers/accounts_controller.py:3691
 #: erpnext/public/js/controllers/accounts.js:129
-#: erpnext/public/js/controllers/taxes_and_totals.js:605
+#: erpnext/public/js/controllers/taxes_and_totals.js:624
 msgid "Cannot select charge type as 'On Previous Row Amount' or 'On Previous Row Total' for first row"
 msgstr "Impossible de sélectionner le type de charge comme étant «Le Montant de la Ligne Précédente» ou «Montant Total de la Ligne Précédente» pour la première ligne"
 
@@ -13863,7 +13863,7 @@ msgstr "Nom du document enfant"
 msgid "Child Row Reference"
 msgstr "Référence de ligne enfant"
 
-#: erpnext/projects/doctype/task/task.py:348
+#: erpnext/projects/doctype/task/task.py:364
 msgid "Child Task exists for this Task. You can not delete this Task."
 msgstr "Une tâche enfant existe pour cette tâche. Vous ne pouvez pas supprimer cette tâche."
 
@@ -13879,7 +13879,7 @@ msgstr "Un entrepôt enfant existe pour cet entrepôt. Vous ne pouvez pas suppri
 msgid "Choose the party type, then the party."
 msgstr "Choisissez le type de tiers, puis le tiers."
 
-#: erpnext/projects/doctype/task/task.py:267
+#: erpnext/projects/doctype/task/task.py:283
 msgid "Circular Reference Error"
 msgstr "Erreur de Référence Circulaire"
 
@@ -15658,7 +15658,7 @@ msgstr "Complétée par"
 msgid "Completed On"
 msgstr "Complétée le"
 
-#: erpnext/projects/doctype/task/task.py:192
+#: erpnext/projects/doctype/task/task.py:208
 msgid "Completed On cannot be greater than Today"
 msgstr "La date de fin ne peut pas être supérieure à aujourd'hui"
 
@@ -22137,7 +22137,7 @@ msgstr "Dépendances"
 msgid "Dependent Task"
 msgstr "Tâche Dépendante"
 
-#: erpnext/projects/doctype/task/task.py:185
+#: erpnext/projects/doctype/task/task.py:201
 #, python-brace-format
 msgid "Dependent Task {0} is not a Template Task"
 msgstr "La tâche dépendant {0} n'est pas un modèle de tâche"
@@ -24197,8 +24197,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:1563
-#: erpnext/tests/test_dokos_specificities.py:1566
+#: erpnext/tests/test_dokos_specificities.py:1611
+#: erpnext/tests/test_dokos_specificities.py:1614
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -28875,7 +28875,7 @@ msgstr "Frappe CRM"
 msgid "Frappe CRM Allowed User"
 msgstr "Utilisateur autorisé Frappe CRM"
 
-#: erpnext/crm/doctype/crm_settings/crm_settings.py:77
+#: erpnext/crm/doctype/crm_settings/crm_settings.py:84
 msgid "Frappe CRM Deal"
 msgstr "Opportunité Frappe CRM"
 
@@ -33994,7 +33994,7 @@ msgstr "Quantité de désassemblage invalide"
 msgid "Invalid Discount"
 msgstr "Remise invalide"
 
-#: erpnext/controllers/taxes_and_totals.py:865
+#: erpnext/controllers/taxes_and_totals.py:904
 msgid "Invalid Discount Amount"
 msgstr "Montant de remise invalide"
 
@@ -35416,7 +35416,7 @@ msgstr "Texte en italique pour les sous-totaux ou notes"
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.js:33
 #: erpnext/buying/report/supplier_quotation_comparison/supplier_quotation_comparison.py:202
 #: erpnext/buying/workspace/buying/buying.json
-#: erpnext/controllers/taxes_and_totals.py:1280
+#: erpnext/controllers/taxes_and_totals.py:1319
 #: erpnext/controllers/trends.py:382
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.json
 #: erpnext/manufacturing/doctype/bom/bom.js:1092
@@ -36704,7 +36704,7 @@ msgstr "Détail des taxes par article"
 msgid "Item Wise Tax Details"
 msgstr "Détails de taxe par article"
 
-#: erpnext/controllers/taxes_and_totals.py:570
+#: erpnext/controllers/taxes_and_totals.py:576
 msgid "Item Wise Tax Details do not match with Taxes and Charges at the following rows:"
 msgstr "Les détails de taxe par article ne correspondent pas aux taxes et frais aux lignes suivantes :"
 
@@ -43831,6 +43831,7 @@ msgstr "Non configuré"
 msgid "Not in Stock"
 msgstr "En Rupture de Stock"
 
+#: erpnext/accounts/doctype/journal_entry/journal_entry.py:1858
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:760
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2397
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2616
@@ -47096,12 +47097,12 @@ msgstr "Groupe de fournisseurs parent"
 msgid "Parent Task"
 msgstr "Tâche Parente"
 
-#: erpnext/projects/doctype/task/task.py:175
+#: erpnext/projects/doctype/task/task.py:191
 #, python-brace-format
 msgid "Parent Task {0} is not a Template Task"
 msgstr "La tâche parente {0} n'est pas un modèle de tâche"
 
-#: erpnext/projects/doctype/task/task.py:198
+#: erpnext/projects/doctype/task/task.py:214
 #, python-brace-format
 msgid "Parent Task {0} must be a Group Task"
 msgstr "La tâche parente {0} doit être une tâche de groupe"
@@ -50443,8 +50444,8 @@ msgstr "Veuillez d'abord enregistrer le document."
 msgid "Please select <b>Template Type</b> to download template"
 msgstr "Veuillez sélectionner le <b>Type de modèle</b> pour télécharger un modèle"
 
-#: erpnext/controllers/taxes_and_totals.py:871
-#: erpnext/public/js/controllers/taxes_and_totals.js:879
+#: erpnext/controllers/taxes_and_totals.py:910
+#: erpnext/public/js/controllers/taxes_and_totals.js:903
 msgid "Please select Apply Discount On"
 msgstr "Veuillez sélectionnez Appliquer Remise Sur"
 
@@ -53343,7 +53344,7 @@ msgstr "Progression"
 msgid "Progress (%)"
 msgstr "Avancement (&#37;)"
 
-#: erpnext/projects/doctype/task/task.py:161
+#: erpnext/projects/doctype/task/task.py:177
 msgid "Progress percentage for a task cannot be more than 100."
 msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100."
 
@@ -61438,7 +61439,7 @@ msgid "Row {0}: Either Delivery Note Item or Packed Item reference is mandatory.
 msgstr "Ligne {0}: l'article du bon de livraison ou la référence de l'article emballé est obligatoire."
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1045
-#: erpnext/controllers/taxes_and_totals.py:1405
+#: erpnext/controllers/taxes_and_totals.py:1444
 #, python-brace-format
 msgid "Row {0}: Exchange Rate is mandatory"
 msgstr "Ligne {0} : Le Taux de change est obligatoire"
@@ -71858,7 +71859,7 @@ msgstr "Taxe prélevée uniquement pour le montant dépassant le seuil cumulé"
 #. Preparation Details'
 #: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json
 #: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:237
-#: erpnext/controllers/taxes_and_totals.py:1280
+#: erpnext/controllers/taxes_and_totals.py:1319
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:524
 #: erpnext/regional/doctype/france_tax_declaration_preparation/tax_details.html:7
@@ -81516,7 +81517,7 @@ msgstr "Vous n'êtes pas autorisé à créer/modifier des transactions de stocks
 msgid "You are not authorized to set Frozen value"
 msgstr "Vous n'êtes pas autorisé à définir des valeurs gelées"
 
-#: erpnext/projects/doctype/task/task.py:333
+#: erpnext/projects/doctype/task/task.py:349
 #, python-brace-format
 msgid "You are not permitted to create a Task for Project {0}"
 msgstr "Vous n'êtes pas autorisé(e) à créer une Tâche pour le Projet {0}"
@@ -82848,6 +82849,11 @@ msgstr "{0} est une dimension analytique obligatoire. <br>Veuillez définir une 
 msgid "{0} is added multiple times on rows: {1}"
 msgstr "{0} a été ajouté plusieurs fois aux lignes: {1}"
 
+#: erpnext/accounts/doctype/journal_entry/journal_entry.py:1863
+#, python-brace-format
+msgid "{0} is already a Reverse Journal Entry of {1}. Cancel it instead of reversing it."
+msgstr "{0} est déjà un écriture inversée de {1}. Annulez-la au lieu de l'inverser."
+
 #: erpnext/controllers/accounts_controller.py:204
 #, python-brace-format
 msgid "{0} is blocked so this transaction cannot proceed"
@@ -82881,7 +82887,7 @@ msgstr "{0} est obligatoire pour l'Article {1}"
 msgid "{0} is mandatory for account {1}"
 msgstr "{0} est obligatoire pour le compte {1}"
 
-#: erpnext/public/js/controllers/taxes_and_totals.js:137
+#: erpnext/public/js/controllers/taxes_and_totals.js:142
 #, python-brace-format
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}"
 msgstr "{0} est obligatoire. Peut-être que l'enregistrement de devise n'est pas créé pour {1} à {2}"
@@ -83552,10 +83558,15 @@ msgstr "{0}&#37; Livré"
 msgid "{0}% of total invoice value will be given as discount."
 msgstr "Une remise de {0}% du montant total de la facture sera appliquée."
 
-#: erpnext/projects/doctype/task/task.py:135
+#: erpnext/projects/doctype/task/task.py:141
 #, python-brace-format
 msgid "{0}'s {1} cannot be after {2}'s Expected End Date."
 msgstr "La {1} du document {0} ne peut pas être après la date de fin prévue du projet {2}"
+
+#: erpnext/projects/doctype/task/task.py:151
+#, python-brace-format
+msgid "{0}'s {1} cannot be before {2}'s Expected Start Date."
+msgstr "La {1} de {0} ne peut pas être antérieure à la date de début prévue de {2}."
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1393
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1401
