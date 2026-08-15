@@ -350,6 +350,7 @@
    "fieldname": "mobile_no",
    "fieldtype": "Read Only",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "no_copy": 1,
    "options": "Mobile"
@@ -359,6 +360,7 @@
    "fieldname": "email_id",
    "fieldtype": "Read Only",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Email Id",
    "no_copy": 1,
    "options": "Email"

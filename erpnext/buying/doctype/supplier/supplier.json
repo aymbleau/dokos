@@ -413,6 +413,7 @@
    "fieldname": "mobile_no",
    "fieldtype": "Read Only",
    "hidden": 1,
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "no_copy": 1
   },
