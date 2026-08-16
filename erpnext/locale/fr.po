@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-08-15 03:14+0000\n"
+"POT-Creation-Date: 2026-08-16 03:15+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -4968,7 +4968,6 @@ msgstr "Type d'adresse"
 #. Account'
 #. Label of the address_and_contact (Section Break) field in DocType 'POS
 #. Invoice'
-#. Label of the address_contacts (Section Break) field in DocType 'Customer'
 #. Label of the address_and_contact (Section Break) field in DocType
 #. 'Warehouse'
 #. Label of the tab_address_and_contact (Tab Break) field in DocType
@@ -4978,7 +4977,6 @@ msgstr "Type d'adresse"
 #: erpnext/accounts/doctype/bank/bank.json
 #: erpnext/accounts/doctype/bank_account/bank_account.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
-#: erpnext/selling/doctype/customer/customer.json
 #: erpnext/stock/doctype/warehouse/warehouse.json
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
@@ -5388,7 +5386,7 @@ msgstr "Référence article commande client"
 msgid "Against Stock Entry"
 msgstr "Référence écriture de stock"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:363
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:405
 #, python-brace-format
 msgid "Against Supplier Invoice {0}"
 msgstr "Pour la facture fournisseur {0}"
@@ -12474,6 +12472,7 @@ msgstr "Restrictions d'achat"
 #. Name of a DocType
 #. Label of a shortcut in the ERPNext Settings Workspace
 #. Label of a Workspace Sidebar Item
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:378
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/setup/workspace/dokos_settings/dokos_settings.json
 #: erpnext/setup/workspace/erpnext_settings/erpnext_settings.json
@@ -13836,7 +13835,7 @@ msgstr "Échec de la vérification du seuil de trésorerie"
 msgid "Cash on hand"
 msgstr "Caisse"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:353
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:395
 msgid "Cash or Bank Account is mandatory for making payment entry"
 msgstr "Espèces ou Compte bancaire est obligatoire pour réaliser une écriture de paiement"
 
@@ -19308,8 +19307,8 @@ msgstr "L'avoir {0} a été créé automatiquement"
 
 #. Label of the credit_to (Link) field in DocType 'Purchase Invoice'
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:417
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:425
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:459
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:467
 #: erpnext/controllers/accounts_controller.py:1273
 msgid "Credit To"
 msgstr "À Créditer"
@@ -27636,6 +27635,11 @@ msgstr "Taux de change doit être le même que {0} {1} ({2})"
 msgid "Exchange rate"
 msgstr "Taux de change"
 
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:373
+#, python-brace-format
+msgid "Exchange rate {0} does not match the exchange rate of Purchase Receipt {1}. Use the same exchange rate as the Purchase Receipt or enable {2} in {3} to adjust the landed cost based on this invoice."
+msgstr "Le taux de change {0} ne correspond pas au taux de change de la Réception d'Achat {1}. Utilisez le même taux de change que la Réception d'Achat ou activez {2} dans {3} pour ajuster le coût d'acquisition en fonction de cette facture."
+
 #. Option for the 'Tax Type' (Select) field in DocType 'Account'
 #: erpnext/accounts/doctype/account/account.json
 msgid "Excise Duty"
@@ -35214,8 +35218,8 @@ msgstr "Introduction"
 msgid "Invalid"
 msgstr "Invalide"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:418
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:426
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:460
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:468
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:798
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:808
 #: erpnext/accounts/services/taxes.py:302
@@ -35806,7 +35810,7 @@ msgstr "Facturation"
 msgid "Invoice can't be made for zero billing hour"
 msgstr "La facture ne peut pas être faite pour une heure facturée à zéro"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:873
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:915
 msgid "Invoice is not blocked. Block the invoice to change the release date."
 msgstr "La facture n'est pas bloquée. Bloquez la facture pour modifier la date de libération."
 
@@ -37197,7 +37201,7 @@ msgstr "Le code article ne peut pas être modifié pour un numéro de série."
 msgid "Item Code is required"
 msgstr "Le code article est obligatoire"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:485
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:527
 #, python-brace-format
 msgid "Item Code required at Row No {0}"
 msgstr "Le code de l'article est requis à la Ligne No {0}"
@@ -41098,11 +41102,11 @@ msgstr "Obligatoire pour le compte de résultat"
 msgid "Mandatory Missing"
 msgstr "Valeurs obligatoires manquantes"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:512
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:554
 msgid "Mandatory Purchase Order"
 msgstr "Bon de commande fournisseur obligatoire"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:534
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:576
 msgid "Mandatory Purchase Receipt"
 msgstr "Réception obligatoire"
 
@@ -44461,8 +44465,8 @@ msgstr "Suivant →"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:509
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:531
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:551
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:573
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/projects/doctype/project/project.json
@@ -48619,7 +48623,7 @@ msgstr "Payé à (compte GL)"
 msgid "Paid To Account Type"
 msgstr "Payé au type de compte"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:358
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:400
 #: erpnext/accounts/doctype/sales_invoice/services/pos.py:205
 msgid "Paid amount + Write Off Amount can not be greater than Grand Total"
 msgstr "Le Montant payé + Montant Repris ne peut pas être supérieur au Total Général"
@@ -52047,12 +52051,12 @@ msgstr "Veuillez activer {0} dans le {1}."
 msgid "Please enable {0} in {1} to allow same item in multiple rows"
 msgstr "Veuillez activer {0} dans {1} pour autoriser le même article sur plusieurs lignes"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:416
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:458
 #, python-brace-format
 msgid "Please ensure that the {0} account is a Balance Sheet account. You can change the parent account to a Balance Sheet account or select a different account."
 msgstr "Veuillez vérifier que le compte {0} est un compte de bilan. Vous pouvez changer le compte parent pour un compte de bilan ou sélectionner une compte différent."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:424
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:466
 #, python-brace-format
 msgid "Please ensure that the {0} account {1} is a Payable account. You can change the account type to Payable or select a different account."
 msgstr "Veuillez vérifier que le compte de {0} {1} est un compte fournisseur. Vous pouvez changer le type de compte à \"Créditeur\" ou sélectionner une compte différent."
@@ -52160,7 +52164,7 @@ msgstr "Veuillez saisir les informations du colis d'expédition"
 msgid "Please enter Warehouse and Date"
 msgstr "Veuillez saisir l'entrepôt et la date"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:538
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:580
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1003
 msgid "Please enter Write Off Account"
 msgstr "Veuillez entrer un Compte de Reprise"
@@ -52170,11 +52174,11 @@ msgstr "Veuillez entrer un Compte de Reprise"
 msgid "Please enter a quantity or amount for at least one item."
 msgstr "Veuillez saisir une quantité ou un montant pour au moins un article."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:548
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:590
 msgid "Please enter a valid Write Off Account"
 msgstr "Veuillez saisir un compte d'abandon de créance valide"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:559
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:601
 msgid "Please enter a valid Write Off Cost Center"
 msgstr "Veuillez saisir un centre de coûts d'abandon de créance valide"
 
@@ -56360,7 +56364,7 @@ msgstr "Dépense d'achat pour l'article {0}"
 #: erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:824
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:371
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:413
 #: erpnext/accounts/doctype/sepa_mandate/sepa_mandate_list.js:27
 #: erpnext/accounts/print_format/purchase_auditing_voucher/purchase_auditing_voucher.html:5
 #: erpnext/accounts/report/billed_items_to_be_received/billed_items_to_be_received.js:22
@@ -56428,7 +56432,7 @@ msgstr "Paramètres de la facture d'achat"
 msgid "Purchase Invoice Trends"
 msgstr "Evolution des factures d'achat"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:345
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:387
 msgid "Purchase Invoice can be held after submitting."
 msgstr "La facture d'achat peut être bloquée après soumission."
 
@@ -56437,7 +56441,7 @@ msgstr "La facture d'achat peut être bloquée après soumission."
 msgid "Purchase Invoice cannot be made against an existing asset {0}"
 msgstr "La facture d'achat ne peut pas être émise pour l'actif existant {0}"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:883
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:925
 msgid "Purchase Invoice without any outstanding amount cannot be held."
 msgstr "Une facture d'achat sans montant restant ne peut pas être bloquée."
 
@@ -56445,7 +56449,7 @@ msgstr "Une facture d'achat sans montant restant ne peut pas être bloquée."
 #. Label of the Summary Card'Purchase Invoices'
 #. Label of the purchase_invoices_tab (Tab Break) field in DocType 'FEC Import
 #. Settings'
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:973
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1015
 #: erpnext/buying/summary_card/purchase_invoices/purchase_invoices.json
 #: erpnext/regional/doctype/fec_import_settings/fec_import_settings.json
 msgid "Purchase Invoices"
@@ -56606,7 +56610,7 @@ msgstr "Articles de commande d'achat non reçus à temps"
 msgid "Purchase Order Pricing Rule"
 msgstr "Règle de prix des commandes fournisseur"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:508
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:550
 msgid "Purchase Order Required"
 msgstr "Commande fournisseur requise"
 
@@ -56614,7 +56618,7 @@ msgstr "Commande fournisseur requise"
 msgid "Purchase Order Required for Purchase Invoice & Receipt Creation"
 msgstr "Commande fournisseur requise pour les factures d'achat et les création de reçus"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:503
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:545
 #, python-brace-format
 msgid "Purchase Order Required for item {0}"
 msgstr "Commande d'achat requise pour l'article {0}"
@@ -56644,7 +56648,7 @@ msgstr "Numéro de commande d'achat requis pour l'article {0}"
 msgid "Purchase Order {0} created"
 msgstr "Bon de commande {0} créé"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:566
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:608
 #, python-brace-format
 msgid "Purchase Order {0} is not submitted"
 msgstr "La commande fournisseur {0} n'est pas soumis"
@@ -56794,7 +56798,7 @@ msgstr "Articles fournis de la réception"
 msgid "Purchase Receipt No"
 msgstr "N° de réception d'achat"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:530
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:572
 msgid "Purchase Receipt Required"
 msgstr "Réception requise"
 
@@ -56802,7 +56806,7 @@ msgstr "Réception requise"
 msgid "Purchase Receipt Required for Purchase Invoice Creation"
 msgstr "Réception requise pour la création d'une facture fournisseur"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:525
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:567
 #, python-brace-format
 msgid "Purchase Receipt Required for item {0}"
 msgstr "Réception d'achat requise pour l'article {0}"
@@ -56834,7 +56838,7 @@ msgstr "La réception d'achat ne contient aucun article pour lequel l'échantill
 msgid "Purchase Receipt {0} created."
 msgstr "Réception d'achat {0} créée."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:570
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:612
 #, python-brace-format
 msgid "Purchase Receipt {0} is not submitted"
 msgstr "La réception {0} n'est pas soumise"
@@ -60426,7 +60430,7 @@ msgstr "Relation"
 msgid "Release Date"
 msgstr "Date de la fin de mise en attente"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:349
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:391
 msgid "Release date must be in the future"
 msgstr "La date de fin de mise en attente doit être dans le futur"
 
@@ -62026,7 +62030,7 @@ msgstr "Renvoyer les composants"
 msgid "Return Issued"
 msgstr "Retour émis"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:342
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:384
 msgid "Return Purchase Invoice cannot be held."
 msgstr "La facture d'achat de retour ne peut pas être bloquée."
 
@@ -63791,7 +63795,7 @@ msgstr "Ligne #{idx} : {schedule_date} ne peut pas être antérieure à {transac
 msgid "Row #{}: Please assign task to a member."
 msgstr "Ligne #{}: Veuillez attribuer une tâche à un membre."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:475
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:517
 #, python-brace-format
 msgid "Row No {0}: Warehouse is required. Please set a Default Warehouse for Item {1} and Company {2}"
 msgstr "Row No {0} : L'entrepôt est obligatoire. Veuillez définir un entrepôt par défaut pour l'article {1} et la société {2}."
@@ -68275,6 +68279,7 @@ msgstr "Définir les budgets par groupe d'articles pour ce territoire. Vous pouv
 
 #. Label of the set_landed_cost_based_on_purchase_invoice_rate (Check) field in
 #. DocType 'Buying Settings'
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:377
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Set Landed Cost Based on Purchase Invoice Rate"
 msgstr "Définir les coûts à l'arrivée sur la base du prix de la facture d'achat"
@@ -71775,7 +71780,7 @@ msgstr "Dé-réservation de stock"
 msgid "Stock Uom"
 msgstr "Unité de mesure du stock"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:631
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:673
 msgid "Stock Update Not Allowed"
 msgstr "Mise à jour du stock non autorisée"
 
@@ -71902,7 +71907,7 @@ msgstr "Stock ne peut pas être mis à jour pour le Bon de livraison {0}"
 msgid "Stock cannot be updated because the invoice contains a drop shipping item. Please disable 'Update Stock' or remove the drop shipping item."
 msgstr "Le stock ne peut pas être mis à jour car la facture contient un article sous-traité. Veuillez décocher 'Mettre à jour le stock' ou supprimer l'article sous-traité."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:629
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:671
 #, python-brace-format
 msgid "Stock cannot be updated for Purchase Invoice {0} because a Purchase Receipt {1} has already been created for this transaction. Please disable the 'Update Stock' checkbox in the Purchase Invoice and save the invoice."
 msgstr "Le stock ne peut pas être mis à jour pour la facture d'achat {0} car un bon de réception {1} a déjà été créé pour cette transaction. Veuillez décocher la case 'Mettre à jour le stock' dans la facture d'achat et enregistrer la facture."
@@ -73010,7 +73015,7 @@ msgstr "Qté Fournie"
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:891
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:371
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:413
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/accounts/doctype/supplier_item/supplier_item.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
@@ -73258,7 +73263,7 @@ msgstr "Date de la facture du fournisseur"
 msgid "Supplier Invoice No"
 msgstr "Numéro de facture fournisseur"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:846
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:888
 #, python-brace-format
 msgid "Supplier Invoice No exists in Purchase Invoice {0}"
 msgstr "Le numéro de facture fournisseur existe dans la facture d'achat {0}"
@@ -77966,12 +77971,12 @@ msgstr "Pour sélectionner plusieurs transactions à la fois, maintenez la touch
 msgid "To still proceed with editing this Attribute Value, enable {0} in Item Variant Settings."
 msgstr "Pour éditer la valeur de cet attribut malgré tout, activez {0} dans les paramètres de variante d'article"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:506
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:548
 #, python-brace-format
 msgid "To submit the invoice without purchase order please set {0} as {1} in {2}"
 msgstr "Pour soumettre la facture sans commande, veuillez définir {0} comme {1} dans {2}."
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:528
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:570
 #, python-brace-format
 msgid "To submit the invoice without purchase receipt please set {0} as {1} in {2}"
 msgstr "Pour soumettre la facture sans réception, veuillez définir {0} comme {1} dans {2}."
@@ -85423,7 +85428,7 @@ msgstr "terminé"
 msgid "cost center"
 msgstr "centre de coût"
 
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:365
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:407
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:880
 #, python-brace-format
 msgid "dated {0}"
