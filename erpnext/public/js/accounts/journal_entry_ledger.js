@@ -1113,7 +1113,6 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				if (!this.templates.length) return;
 				return frappe.db
 					.get_list("Journal Entry Template Account", {
-						parent: "Journal Entry Template",
 						filters: { parent: ["in", this.templates.map((t) => t.name)] },
 						fields: ["parent", "account", "default_debit", "default_credit", "idx"],
 						order_by: "idx asc",
