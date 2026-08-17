@@ -348,6 +348,28 @@ class TestQuotationTrends(ERPNextTestSuite):
 		data_rows = [row for row in rows if row[0] != f"'{_('Total')}'"]
 		self.assertTrue(all(row[group_idx] for row in data_rows))
 
-		no_group = next((row for row in data_rows if row[group_idx] == _("No Customer Group")), None)
-		total_row = next(row for row in rows if row[0] == f"'{_('Total')}'")
-		return (no_group[amt_idx] if no_group else 0) or 0, total_row[-1] or 0
+		# with a secondary Group By the labelled bucket must still break down, so the chart reconciles
+		_columns, data, _message, chart = execute(
+			frappe._dict(
+				{
+					"company": "_Test Company",
+					"fiscal_year": FISCAL_YEAR,
+					"period": "Yearly",
+					"based_on": "Customer Group",
+					"group_by": "Item",
+				}
+			)
+		)
+		grouped_total = next(row for row in data if row[0] == f"'{_('Total')}'")
+		self.assertEqual(grouped_total[-1], 900)
+		self.assertEqual(sum(chart["data"]["datasets"][0]["values"]), 900)
+
+	def test_item_filter_restricts_rows(self):
+		# the Item filter is applied in the query, so the excluded item never reaches the rows
+		make_quotation(item="_Test Item", qty=4, rate=200, transaction_date=TXN_DATE)
+		make_quotation(item="_Test Item 2", qty=2, rate=200, transaction_date=TXN_DATE)
+
+		labels, data = self.run_report(item_code=["_Test Item"])
+		items = {row[labels.index("Item")] for row in data}
+		self.assertIn("_Test Item", items)
+		self.assertNotIn("_Test Item 2", items)
