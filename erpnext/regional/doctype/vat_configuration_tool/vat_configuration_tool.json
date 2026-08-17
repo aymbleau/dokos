@@ -100,6 +100,7 @@
    "fieldname": "analysis_results",
    "fieldtype": "JSON",
    "hidden": 1,
+   "ignore_xss_filter": 1,
    "label": "Analysis Results"
   },
   {
