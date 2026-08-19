@@ -259,3 +259,36 @@ class TestDokosBomCreatorItemSelection(ERPNextTestSuite):
 			body,
 			"@dokos: the override must not delegate back to TransactionController.item_code().",
 		)
+
+
+class TestDokosWorkOrderPreviewRoute(ERPNextTestSuite):
+	"""@dokos: the Work Order dashboard preview links to the modern desk route
+	(``/app/work-order/<name>``, ``/app/item/<name>``), not the legacy hash router
+	upstream's PR #58273 pre-image still used. The port of that PR (a two-line
+	frappe.utils.escape_html() security fix) re-imported upstream's pre-image wholesale,
+	reverting the route back to the legacy hash router. Fix kept the /app/ route and
+	applied escape_html() on top."""
+
+	def _read(self) -> str:
+		import os
+
+		path = os.path.join(
+			frappe.get_app_path("erpnext"),
+			"manufacturing/doctype/work_order/work_order_preview.html",
+		)
+		with open(path) as f:
+			return f.read()
+
+	def test_preview_links_use_app_route_and_are_escaped(self):
+		content = self._read()
+		self.assertIn(
+			"/app/work-order/{{ frappe.utils.escape_html(data.value) }}",
+			content,
+			"@dokos /app/ desk route for Work Order clobbered, or escape fix (PR #58273) missing",
+		)
+		self.assertIn(
+			"/app/item/{{ frappe.utils.escape_html(data.item_code) }}",
+			content,
+			"@dokos /app/ desk route for Item clobbered, or escape fix (PR #58273) missing",
+		)
+		self.assertNotIn("#Form/", content, "legacy hash route reintroduced over @dokos /app/ route")

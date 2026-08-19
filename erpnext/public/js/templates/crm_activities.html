@@ -1,3 +1,4 @@
+<!-- @dokos: this widget's layout diverges from upstream; only the escape_html() fix from PR#58273 is ported below, structure kept as-is -->
 <div class="open-activities">
 	<div class="new-btn pb-3">
 		<span>
@@ -54,14 +55,14 @@
 					</div>
 					{% } %}
 					<div class="checkbox {% if(!tasks[i].date) { %}ml-auto{% } else { %}ml-2{% } %}">
-						<input type="checkbox" class="completion-checkbox" name="{{tasks[i].name}}"
+						<input type="checkbox" class="completion-checkbox" name="{{ frappe.utils.escape_html(tasks[i].name) }}"
 							title="{{ __('Mark As Closed') }}">
 					</div>
 				</div>
 				{% } %}
 				<div class="pl-2 mb-2 mt-2">
 					<div class="label-area font-md">
-						<a href="/app/todo/{{ tasks[i].name }}" title="{{ __('Open Task') }}">
+						<a href="/app/todo/{{ frappe.utils.escape_html(tasks[i].name) }}" title="{{ __('Open Task') }}">
 							{%= tasks[i].description %}
 						</a>
 					</div>
@@ -119,52 +120,21 @@
 		<div class="open-section-head">
 			<span>{{ __("Open Events") }}</span>
 		</div>
-		<div class="open-events pl-1">
-			<div class="open-section-head">
-				<span class="ml-2">{{ __("Open Events") }}</span>
-			</div>
-			{% if (events.length) { %}
-                {% let icon_set = {"Sent/Received Email": "mail", "Call": "call", "Meeting": "share-people"}; %}
-                {% for(var i=0, l=events.length; i<l; i++) { %}
-                    <div class="single-activity">
-                        <div class="flex justify-between mb-2">
-                            <div class="row label-area font-md ml-1 title">
-                                <span class="mr-2">
-                                    <svg class="icon icon-sm">
-                                        <use href="#icon-{{ icon_set[events[i].event_category] || 'calendar' }}"></use>
-                                    </svg>
-                                </span>
-                                <a href="/app/event/{{ frappe.utils.escape_html(events[i].name) }}" title="{{ __('Open Event') }}">
-                                    {%= events[i].subject %}
-                                </a>
-                            </div>
-                            <div class="checkbox">
-                                <input type="checkbox" class="completion-checkbox"
-                                    name="{{ frappe.utils.escape_html(events[i].name) }}" title="{{ __('Mark As Closed') }}">
-                            </div>
-                        </div>
-                        <div class="text-muted ml-1">
-                            {%= frappe.datetime.global_date_format(events[i].starts_on) %}
-
-                            {% if (events[i].ends_on) { %}
-                                {% if (frappe.datetime.obj_to_user(events[i].starts_on) != frappe.datetime.obj_to_user(events[i].ends_on)) %}
-                                    -
-                                    {%= frappe.datetime.global_date_format(frappe.datetime.obj_to_user(events[i].ends_on)) %}
-                                    {%= frappe.datetime.get_time(events[i].ends_on) %}
-                                {% } else if (events[i].ends_on) { %}
-                                    -
-                                    {%= frappe.datetime.get_time(events[i].ends_on) %}
-                                {% } %}
-                            {% } %}
-
-                        </div>
-                    </div>
-                {% } %}
-            {% } else { %}
-            <div class="single-activity no-activity text-muted">
-                {{ __("No open event") }}
-            </div>
-		    {% } %}
+		{% if (events.length) { %}
+		{% let icon_set = {"Sent/Received Email": "mail", "Call": "call", "Meeting": "share-people"}; %}
+		{% for(var i=0, l=events.length; i<l; i++) { %} <div class="single-activity">
+			<div class="text-muted small flex align-items-center">
+				<div>
+					{% if(events[i].allocated_to) { %}
+					{%= frappe.avatar(events[i].allocated_to) %}
+					{% } %}
+					{% if(events[i].participants.length) { %}
+					/
+					{%= frappe.avatar_group(events[i].participants)[0].outerHTML %}
+					{% } %}
+				</div>
+				<div class="ml-auto">
+					{%= frappe.datetime.global_date_format(events[i].starts_on) %}
 
 					{% if (events[i].ends_on) { %}
 					{% if (frappe.datetime.obj_to_user(events[i].starts_on) !=
@@ -178,27 +148,20 @@
 					{% } %}
 				</div>
 				<div class="checkbox ml-2">
-					<input type="checkbox" class="completion-checkbox" name="{{events[i].name}}"
+					<input type="checkbox" class="completion-checkbox" name="{{ frappe.utils.escape_html(events[i].name) }}"
 						title="{{ __('Mark As Closed') }}">
 				</div>
 			</div>
-			{% let icon_set = {"Sent/Received Email": "mail", "Call": "call", "Meeting": "share-people"}; %}
-			{% for(const event of events_history) { %}
-			<div class="single-activity">
-				<div class="flex justify-between mb-2">
-					<div class="row label-area font-md ml-1 title">
-						<span class="mr-2">
-							<svg class="icon icon-sm">
-								<use href="#icon-{{ icon_set[event.event_category] || 'calendar' }}"></use>
-							</svg>
-						</span>
-						<a href="/app/event/{{ frappe.utils.escape_html(event.name) }}" title="{{ __('Open Event') }}">
-							{%= event.subject %}
-						</a>
-					</div>
-					<div class="checkbox">
-						<input type="checkbox" class="completion-checkbox" checked disabled>
-					</div>
+			<div class="flex justify-between mt-2 mb-2">
+				<div class="label-area font-md ml-1 title">
+					<span class="mr-2">
+						<svg class="icon icon-sm">
+							<use href="#icon-{{ icon_set[events[i].event_category] || 'calendar' }}"></use>
+						</svg>
+					</span>
+					<a href="/app/event/{{ frappe.utils.escape_html(events[i].name) }}" title="{{ __('Open Event') }}">
+						{%= events[i].subject %}
+					</a>
 				</div>
 			</div>
 	</div>
@@ -252,7 +215,7 @@
 							<use href="#icon-{{ icon_set[event.event_category] || 'calendar' }}"></use>
 						</svg>
 					</span>
-					<a href="/app/event/{{ event.name }}" title="{{ __('Open Event') }}">
+					<a href="/app/event/{{ frappe.utils.escape_html(event.name) }}" title="{{ __('Open Event') }}">
 						{%= event.subject %}
 					</a>
 				</div>
