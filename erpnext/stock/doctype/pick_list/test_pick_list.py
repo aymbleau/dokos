@@ -1307,6 +1307,13 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(pl.delivery_status, "Fully Delivered")
 		self.assertEqual(pl.status, "Completed")
 
+		# @dokos: Sales Invoice is name_after_submit, so submit() renames it mid-save; the
+		# frappe.flags.currently_saving guard is recorded under the pre-rename draft name, so
+		# the Payment Ledger Entry's status/outstanding recompute (triggered synchronously off
+		# GL posting) bumps `modified` under the new name without that guard catching it,
+		# leaving this in-memory object stale. Reload before acting on it again to avoid a
+		# spurious TimestampMismatchError on cancel.
+		sales_invoice.reload()
 		sales_invoice.cancel()
 		pl.reload()
 		for location in pl.locations:
