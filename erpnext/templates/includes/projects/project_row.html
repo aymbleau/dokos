@@ -1,9 +1,9 @@
-<!-- @dokos: keep the non-Cancelled portal filter, layout and i18n wrappers upstream's PR#58273 unrelated restructuring dropped; only the escape fix from that PR is ported below -->
+<!-- @dokos: keep the non-Cancelled portal filter, layout and i18n wrappers upstream's PR#56269/#58273 unrelated restructuring dropped; only the escape fix from PR#58286 is ported below -->
 {% if doc.status!="Cancelled" %}
 <div class="web-list-item transaction-list-item">
 	<div class="row">
 		<div class="col-xs-4 project-link">
-			<div class="small">{{ doc.project_name }}</div>
+			<div class="small">{{ doc.project_name | e }}</div>
 			<span class="small text-muted">{{ doc.name }}</span>
 		</div>
 		<div class="col-xs-3 text-center">

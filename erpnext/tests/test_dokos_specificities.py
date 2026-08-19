@@ -240,16 +240,21 @@ Postgres link/search query parity (PR #56105) — only manifest on Postgres
 - pick_list query groups by joined SALES_ORDER.customer        -> HERE (TestDokosPostgresQueryParity)
 
 Project portal templates (PR #56269 "escape user image url" clobber, PR #58273 "escape
-full name" clobber — same unported-prerequisite hotspot, hit twice)
+full name" clobber, PR #58286 "escape project name and task subject" clobber — same
+unported-prerequisite hotspot, hit three times)
 - project_row keeps non-Cancelled filter / expected-dates / _("Link") i18n -> HERE (TestDokosProjectPortalTemplates)
 - project_timesheets keeps _("Link") + _(timesheet.status) i18n            -> HERE (TestDokosProjectPortalTemplates)
 - both templates still escape user image src and full_name with | e        -> HERE (TestDokosProjectPortalTemplates)
+- project_row also escapes project_name with | e (PR #58286)               -> HERE (TestDokosProjectPortalTemplates)
+- project_tasks escapes task.subject with | e (PR #58286, clean diff)      -> HERE (TestDokosProjectPortalTemplates)
 
-Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clobber)
+Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clobber, PR
+#58286 "escape event subject" clobber — same file, hit twice)
 - work_order_preview keeps /app/work-order & /app/item routes, not the legacy hash route
                                                                  -> HERE (TestDokosWorkOrderPreviewRoute)
 - crm_activities keeps its dokos layout (task/event history sections)      -> HERE (TestDokosCrmActivitiesTemplateEscaping)
-- crm_activities name interpolations escaped via frappe.utils.escape_html -> HERE (TestDokosCrmActivitiesTemplateEscaping)
+- crm_activities name (PR #58273) and subject (PR #58286) interpolations escaped via
+  frappe.utils.escape_html                                                -> HERE (TestDokosCrmActivitiesTemplateEscaping)
 - POS returned-serial lookup case-folds serial_no              -> HERE (TestDokosPostgresQueryParity)
 - lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
 
