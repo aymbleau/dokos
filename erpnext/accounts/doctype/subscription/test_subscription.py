@@ -323,7 +323,9 @@ class TestSubscription(ERPNextTestSuite):
 	def test_generate_subscription_from_sales_order(self):
 		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
-		sales_order.delivery_date = add_days(nowdate(), 10)
+		# against the order's own date: an earlier test moving frappe.flags.current_date leaves
+		# the cached new-doc template with a transaction_date ahead of nowdate()
+		sales_order.delivery_date = add_days(sales_order.transaction_date, 10)
 		sales_order.append(
 			"items",
 			{
