@@ -1321,12 +1321,15 @@ def get_item_and_warehouses(item_code, warehouse):
 	from frappe.utils.nestedset import get_descendants_of
 
 	items = []
+	stock_uom = frappe.get_cached_value("Item", item_code, "stock_uom")
 	if frappe.get_cached_value("Warehouse", warehouse, "is_group"):
 		childrens = get_descendants_of("Warehouse", warehouse, ignore_permissions=True, order_by="lft")
 		for ch_warehouse in childrens:
-			items.append(frappe._dict({"item_code": item_code, "warehouse": ch_warehouse}))
+			items.append(
+				frappe._dict({"item_code": item_code, "warehouse": ch_warehouse, "stock_uom": stock_uom})
+			)
 	else:
-		items = [frappe._dict({"item_code": item_code, "warehouse": warehouse})]
+		items = [frappe._dict({"item_code": item_code, "warehouse": warehouse, "stock_uom": stock_uom})]
 
 	return items
 
@@ -1353,6 +1356,7 @@ def get_items_for_stock_reco(warehouse, company):
 			bin_dt.warehouse.as_("warehouse"),
 			item.has_serial_no,
 			item.has_batch_no,
+			item.stock_uom,
 		)
 		.where(
 			((item.disabled == 0) | item.disabled.isnull())
@@ -1377,6 +1381,7 @@ def get_items_for_stock_reco(warehouse, company):
 			item_default.default_warehouse.as_("warehouse"),
 			item.has_serial_no,
 			item.has_batch_no,
+			item.stock_uom,
 		)
 		.where(
 			item_default.default_warehouse.isin(warehouses_in_tree)
@@ -1416,6 +1421,7 @@ def get_item_data(row, qty, valuation_rate, serial_no=None):
 		"current_serial_no": serial_no,
 		"serial_no": serial_no,
 		"batch_no": row.get("batch_no"),
+		"stock_uom": row.get("stock_uom"),
 	}
 
 
@@ -1443,6 +1449,7 @@ def get_itemwise_batch(warehouse, posting_date, company, item_code=None):
 					"valuation_rate": row[9],
 					"item_name": row[1],
 					"batch_no": row[4],
+					"stock_uom": row[11],
 				}
 			)
 		)
