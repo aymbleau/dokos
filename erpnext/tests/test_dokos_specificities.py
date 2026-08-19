@@ -239,10 +239,17 @@ Postgres link/search query parity (PR #56105) — only manifest on Postgres
 - pick_list pending-WO Locate() ranking case-folded            -> HERE (TestDokosPostgresQueryParity)
 - pick_list query groups by joined SALES_ORDER.customer        -> HERE (TestDokosPostgresQueryParity)
 
-Project portal templates (PR #56269 "escape user image url" clobber)
+Project portal templates (PR #56269 "escape user image url" clobber, PR #58273 "escape
+full name" clobber — same unported-prerequisite hotspot, hit twice)
 - project_row keeps non-Cancelled filter / expected-dates / _("Link") i18n -> HERE (TestDokosProjectPortalTemplates)
 - project_timesheets keeps _("Link") + _(timesheet.status) i18n            -> HERE (TestDokosProjectPortalTemplates)
-- both templates still escape user image src with | e (the actual PR fix)  -> HERE (TestDokosProjectPortalTemplates)
+- both templates still escape user image src and full_name with | e        -> HERE (TestDokosProjectPortalTemplates)
+
+Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clobber)
+- work_order_preview keeps /app/work-order & /app/item routes, not the legacy hash route
+                                                                 -> HERE (TestDokosWorkOrderPreviewRoute)
+- crm_activities keeps its dokos layout (task/event history sections)      -> HERE (TestDokosCrmActivitiesTemplateEscaping)
+- crm_activities name interpolations escaped via frappe.utils.escape_html -> HERE (TestDokosCrmActivitiesTemplateEscaping)
 - POS returned-serial lookup case-folds serial_no              -> HERE (TestDokosPostgresQueryParity)
 - lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
 
@@ -622,6 +629,7 @@ from erpnext.tests.dokos_specificities.controllers import (
 )
 from erpnext.tests.dokos_specificities.crm import (
 	TestDokosAppointmentEventParticipants,
+	TestDokosCrmActivitiesTemplateEscaping,
 	TestDokosOpportunityItemDetails,
 )
 from erpnext.tests.dokos_specificities.down_payments import (
@@ -645,6 +653,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
+	TestDokosWorkOrderPreviewRoute,
 )
 from erpnext.tests.dokos_specificities.mapper_extraction import (
 	TestDokosMapperArgsSlot,
@@ -749,6 +758,7 @@ __all__ = [
 	"TestDokosCompanyRegionalValidation",
 	"TestDokosCompanyRestrictionPermlevel",
 	"TestDokosCostCenterMerge",
+	"TestDokosCrmActivitiesTemplateEscaping",
 	"TestDokosCustomerStatus",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDownPayment",
@@ -817,5 +827,6 @@ __all__ = [
 	"TestDokosUnreconcileTestHelper",
 	"TestDokosUtilitiesImportGuards",
 	"TestDokosUtilitiesProductPort",
+	"TestDokosWorkOrderPreviewRoute",
 	"TestDokosWorkspaceFixtureIntegrity",
 ]

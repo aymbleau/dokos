@@ -1,3 +1,4 @@
+<!-- @dokos: this widget's layout diverges from upstream; only the escape_html() fix from PR#58273 is ported below, structure kept as-is -->
 <div class="open-activities">
 	<div class="new-btn pb-3">
 		<span>
@@ -30,13 +31,13 @@
 										<use href="#icon-message-circle"></use>
 									</svg>
 								</span>
-								<a href="/app/todo/{{ tasks[i].name }}" title="{{ __('Open Task') }}">
+								<a href="/app/todo/{{ frappe.utils.escape_html(tasks[i].name) }}" title="{{ __('Open Task') }}">
 									{%= tasks[i].description %}
 								</a>
 							</div>
 							<div class="checkbox">
 								<input type="checkbox" class="completion-checkbox"
-									name="{{tasks[i].name}}" title="{{ __('Mark As Closed') }}">
+									name="{{ frappe.utils.escape_html(tasks[i].name) }}" title="{{ __('Mark As Closed') }}">
 							</div>
 						</div>
 						{% if(tasks[i].date) { %}
@@ -54,14 +55,14 @@
 					</div>
 					{% } %}
 					<div class="checkbox {% if(!tasks[i].date) { %}ml-auto{% } else { %}ml-2{% } %}">
-						<input type="checkbox" class="completion-checkbox" name="{{tasks[i].name}}"
+						<input type="checkbox" class="completion-checkbox" name="{{ frappe.utils.escape_html(tasks[i].name) }}"
 							title="{{ __('Mark As Closed') }}">
 					</div>
 				</div>
 				{% } %}
 				<div class="pl-2 mb-2 mt-2">
 					<div class="label-area font-md">
-						<a href="/app/todo/{{ tasks[i].name }}" title="{{ __('Open Task') }}">
+						<a href="/app/todo/{{ frappe.utils.escape_html(tasks[i].name) }}" title="{{ __('Open Task') }}">
 							{%= tasks[i].description %}
 						</a>
 					</div>
@@ -105,7 +106,7 @@
 				{% } %}
 				<div class="pl-2 mb-2 mt-2">
 					<div class="label-area font-md">
-						<a href="/app/todo/{{ t.name }}" title="{{ __('Open Task') }}">
+						<a href="/app/todo/{{ frappe.utils.escape_html(t.name) }}" title="{{ __('Open Task') }}">
 							{%= t.description %}
 						</a>
 					</div>
@@ -147,7 +148,7 @@
 					{% } %}
 				</div>
 				<div class="checkbox ml-2">
-					<input type="checkbox" class="completion-checkbox" name="{{events[i].name}}"
+					<input type="checkbox" class="completion-checkbox" name="{{ frappe.utils.escape_html(events[i].name) }}"
 						title="{{ __('Mark As Closed') }}">
 				</div>
 			</div>
@@ -158,7 +159,7 @@
 							<use href="#icon-{{ icon_set[events[i].event_category] || 'calendar' }}"></use>
 						</svg>
 					</span>
-					<a href="/app/event/{{ events[i].name }}" title="{{ __('Open Event') }}">
+					<a href="/app/event/{{ frappe.utils.escape_html(events[i].name) }}" title="{{ __('Open Event') }}">
 						{%= events[i].subject %}
 					</a>
 				</div>
@@ -214,7 +215,7 @@
 							<use href="#icon-{{ icon_set[event.event_category] || 'calendar' }}"></use>
 						</svg>
 					</span>
-					<a href="/app/event/{{ event.name }}" title="{{ __('Open Event') }}">
+					<a href="/app/event/{{ frappe.utils.escape_html(event.name) }}" title="{{ __('Open Event') }}">
 						{%= event.subject %}
 					</a>
 				</div>

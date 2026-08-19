@@ -99,3 +99,51 @@ class TestDokosAppointmentEventParticipants(ERPNextTestSuite):
 			meta.get_field("reference_docname"),
 			"Dodock 'Event Participants' is not expected to carry upstream's reference_docname",
 		)
+
+
+class TestDokosCrmActivitiesTemplateEscaping(ERPNextTestSuite):
+	"""@dokos: erpnext/public/js/templates/crm_activities.html (the CRM Activities portal
+	widget) carries a dokos-specific layout that predates and diverges from upstream's.
+	Upstream PR #58273 ("escape attribute values in shared client side templates") ships a
+	*six-line* security fix wrapping tasks[i].name / t.name / events[i].name / event.name in
+	frappe.utils.escape_html(). The dokos port of that PR re-imported upstream's whole file
+	over dokos's layout, which corrupted it into unbalanced/duplicated markup (unported
+	prerequisite: a much older upstream restructuring of this file was never ported to
+	dokos, so the small escape diff's pre-image did not match). Fix applied
+	frappe.utils.escape_html() onto dokos's own layout instead. This guards both halves:
+	the escape is present, and dokos's layout markers survive."""
+
+	def _read(self) -> str:
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/templates/crm_activities.html")
+		with open(path) as f:
+			return f.read()
+
+	def test_name_interpolations_are_escaped(self):
+		content = self._read()
+		for expr in ("tasks[i].name", "t.name", "events[i].name", "event.name"):
+			self.assertIn(
+				f"frappe.utils.escape_html({expr})",
+				content,
+				f"{expr} not escaped (PR #58273)",
+			)
+
+	def test_dokos_layout_survives(self):
+		content = self._read()
+		# dokos-specific classes absent from upstream's older layout
+		self.assertIn("open-tasks mt-2 col-12 col-md-6", content, "@dokos CRM activities layout clobbered")
+		self.assertIn("open-events mt-2 col-12 col-md-6", content, "@dokos CRM activities layout clobbered")
+		self.assertIn("tasks_history", content, "@dokos completed-tasks history section dropped")
+		self.assertIn("events_history", content, "@dokos past-events history section dropped")
+		# the botched merge nested a second "Open Events" section header + wrapper div
+		# inside the first one instead of cleanly rewriting dokos's layout; both symptoms
+		# are absent from dokos's correct (single, unwrapped) layout
+		self.assertEqual(
+			content.count('{{ __("Open Events") }}'),
+			1,
+			"CRM activities template has a duplicated Open Events section — botched merge",
+		)
+		self.assertNotIn(
+			"open-events pl-1", content, "upstream's nested Open Events wrapper div was merged in"
+		)

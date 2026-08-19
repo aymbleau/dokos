@@ -124,8 +124,14 @@ class TestDokosProjectPortalTemplates(ERPNextTestSuite):
 	  - project_timesheets: the ``_("Link")`` and ``_(timesheet.status)`` i18n wrappers
 	    (upstream drops both — matters for the FR market).
 
-	These tests enforce the invariant: the dokos behaviour stays, AND the security escape
-	is present. Same clobber pattern as project_upstream_port_doctype_clobber."""
+	Upstream PR #58273 ("escape assigned user full name in project portal row templates")
+	hit the exact same clobber again: a *four-line* fix appending ``| e`` to
+	``user_details.full_name`` was ported by re-importing the whole upstream file (whose
+	pre-image already carried the unported #56269-era restructuring), dropping the same
+	dokos specificities a second time.
+
+	These tests enforce the invariant: the dokos behaviour stays, AND both security escapes
+	are present. Same clobber pattern as project_upstream_port_doctype_clobber."""
 
 	def _read(self, relpath: str) -> str:
 		import os
@@ -138,6 +144,10 @@ class TestDokosProjectPortalTemplates(ERPNextTestSuite):
 		content = self._read("templates/includes/projects/project_row.html")
 		# security fix from upstream PR #56269 must be present
 		self.assertIn("user_details.user_image | e", content, "user image src not escaped (PR #56269)")
+		# security fix from upstream PR #58273 must be present
+		self.assertIn(
+			"user_details.full_name | e", content, "assigned user full_name not escaped (PR #58273)"
+		)
 		# dokos portal filter: all non-cancelled projects, not only Open
 		self.assertIn('doc.status!="Cancelled"', content, "@dokos non-Cancelled portal filter clobbered")
 		self.assertNotIn(
@@ -150,5 +160,8 @@ class TestDokosProjectPortalTemplates(ERPNextTestSuite):
 	def test_project_timesheets_keeps_i18n_and_escapes_image(self):
 		content = self._read("templates/includes/projects/project_timesheets.html")
 		self.assertIn("user_details.user_image | e", content, "user image src not escaped (PR #56269)")
+		self.assertIn(
+			"user_details.full_name | e", content, "assigned user full_name not escaped (PR #58273)"
+		)
 		self.assertIn('{{ _("Link") }}', content, "@dokos i18n _() wrapper on Link dropped")
 		self.assertIn("_(timesheet.status)", content, "@dokos i18n _() wrapper on timesheet status dropped")

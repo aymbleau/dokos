@@ -1,3 +1,4 @@
+<!-- @dokos: keep the i18n wrappers upstream's PR#58273 unrelated restructuring dropped; only the escape fix from that PR is ported below -->
 {% for timesheet in doc.timesheets %}
 <div class="web-list-item transaction-list-item">
 	<div class="row">
@@ -14,11 +15,11 @@
 			], as_dict = True)
 				%}
 			{% if user_details.user_image %}
-			<span class="avatar avatar-small" style="width:32px; height:32px;" title="{{ user_details.full_name }}">
+			<span class="avatar avatar-small" style="width:32px; height:32px;" title="{{ user_details.full_name | e }}">
 				<img src="{{ user_details.user_image | e }}">
 			</span>
 			{% else %}
-			<span class="avatar avatar-small" style="width:32px; height:32px;" title="{{ user_details.full_name }}">
+			<span class="avatar avatar-small" style="width:32px; height:32px;" title="{{ user_details.full_name | e }}">
 				<div class='standard-image' style='background-color: #F5F4F4; color: #000;'>
 				{{ frappe.utils.get_abbr(user_details.full_name) }}
 				</div>
