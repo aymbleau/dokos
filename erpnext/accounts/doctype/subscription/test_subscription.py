@@ -658,6 +658,60 @@ class TestSubscription(ERPNextTestSuite):
 		)
 		self.assertEqual(len(invoices), 4)
 
+	def test_credit_note_on_anticipated_invoice_reopens_the_period(self):
+		"""A credit note on an invoice issued before its period starts must let the
+		subscription bill that period again (dokos/dokos#696)."""
+		from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Monthly Generate 10 Days Before"}
+		)
+		subscription.process()
+		self.pay_pending_payment_request(subscription)
+
+		# 10 days before the current period ends, the next period is ordered and paid upfront
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+		subscription.process()
+		self.pay_pending_payment_request(subscription)
+
+		anticipated_period_start = subscription.current_invoice_start
+		anticipated_order = subscription.get_state_value("sales_order")
+		anticipated_invoice = frappe.get_last_doc(
+			"Sales Invoice", filters={"subscription": subscription.name, "is_return": 0}
+		)
+
+		credit_note = make_return_doc("Sales Invoice", anticipated_invoice.name)
+		credit_note.advances = []  # the advance references belong to the credited invoice
+		credit_note.save()
+		credit_note.submit()
+
+		frappe.flags.current_date = anticipated_period_start
+		subscription.reload()
+		subscription.process()
+
+		reordered = frappe.get_all(
+			"Sales Order",
+			filters={
+				"subscription": subscription.name,
+				"from_date": anticipated_period_start,
+				"name": ("!=", anticipated_order),
+			},
+		)
+		self.assertEqual(len(reordered), 1)
+
+		self.pay_pending_payment_request(subscription)
+		invoices = frappe.get_all(
+			"Sales Invoice", filters={"subscription": subscription.name, "is_return": 0}
+		)
+		self.assertEqual(len(invoices), 3)
+
+		self.assertEqual(frappe.db.get_value("Sales Order", anticipated_order, "status"), "Closed")
+
+	def pay_pending_payment_request(self, subscription: Subscription) -> None:
+		payment_request = frappe.get_doc("Payment Request", subscription.get_state_value("payment_request"))
+		payment_request.run_method("set_as_paid")
+		subscription.reload()
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
