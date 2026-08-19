@@ -104,14 +104,23 @@ class TestDokosAppointmentEventParticipants(ERPNextTestSuite):
 class TestDokosCrmActivitiesTemplateEscaping(ERPNextTestSuite):
 	"""@dokos: erpnext/public/js/templates/crm_activities.html (the CRM Activities portal
 	widget) carries a dokos-specific layout that predates and diverges from upstream's.
+
 	Upstream PR #58273 ("escape attribute values in shared client side templates") ships a
 	*six-line* security fix wrapping tasks[i].name / t.name / events[i].name / event.name in
-	frappe.utils.escape_html(). The dokos port of that PR re-imported upstream's whole file
-	over dokos's layout, which corrupted it into unbalanced/duplicated markup (unported
-	prerequisite: a much older upstream restructuring of this file was never ported to
-	dokos, so the small escape diff's pre-image did not match). Fix applied
-	frappe.utils.escape_html() onto dokos's own layout instead. This guards both halves:
-	the escape is present, and dokos's layout markers survive."""
+	frappe.utils.escape_html() — these are used in href/name HTML attributes, so an
+	unescaped Task/Event name lets an attacker break out of the attribute (XSS). Upstream
+	PR #58286 ("escape event subject in crm activities template") ships a further *two-line*
+	fix wrapping events[i].subject / event.subject the same way.
+
+	Both dokos ports re-imported upstream's whole file over dokos's layout, which corrupted
+	it into unbalanced/duplicated markup (unported prerequisite: a much older upstream
+	restructuring of this file was never ported to dokos, so the small escape diffs'
+	pre-image did not match). A first fix applying only the PR #58286 subject escape onto
+	dokos's layout was itself incomplete — it left the PR #58273 name-attribute escapes
+	unported, reintroducing the attribute-injection XSS that #58273 had already fixed
+	upstream. Fix applies frappe.utils.escape_html() to all six interpolations onto dokos's
+	own layout. This guards three halves: both escapes are present, and dokos's layout
+	markers survive."""
 
 	def _read(self) -> str:
 		import os
@@ -126,7 +135,16 @@ class TestDokosCrmActivitiesTemplateEscaping(ERPNextTestSuite):
 			self.assertIn(
 				f"frappe.utils.escape_html({expr})",
 				content,
-				f"{expr} not escaped (PR #58273)",
+				f"{expr} not escaped (PR #58273) — attribute-injection XSS",
+			)
+
+	def test_subject_interpolations_are_escaped(self):
+		content = self._read()
+		for expr in ("events[i].subject", "event.subject"):
+			self.assertIn(
+				f"frappe.utils.escape_html({expr})",
+				content,
+				f"{expr} not escaped (PR #58286)",
 			)
 
 	def test_dokos_layout_survives(self):

@@ -130,7 +130,13 @@ class TestDokosProjectPortalTemplates(ERPNextTestSuite):
 	pre-image already carried the unported #56269-era restructuring), dropping the same
 	dokos specificities a second time.
 
-	These tests enforce the invariant: the dokos behaviour stays, AND both security escapes
+	Upstream PR #58286 ("escape project name and task subject in project portal templates")
+	hit the exact same clobber a third time on project_row.html: a small
+	``doc.project_name | e`` addition was ported by re-importing the whole current-upstream
+	file, again reverting the dokos structure. It also touches project_tasks.html
+	(``task.subject | e``, a clean minimal diff, not a clobber).
+
+	These tests enforce the invariant: the dokos behaviour stays, AND all security escapes
 	are present. Same clobber pattern as project_upstream_port_doctype_clobber."""
 
 	def _read(self, relpath: str) -> str:
@@ -148,6 +154,8 @@ class TestDokosProjectPortalTemplates(ERPNextTestSuite):
 		self.assertIn(
 			"user_details.full_name | e", content, "assigned user full_name not escaped (PR #58273)"
 		)
+		# security fix from upstream PR #58286
+		self.assertIn("doc.project_name | e", content, "project name not escaped (PR #58286)")
 		# dokos portal filter: all non-cancelled projects, not only Open
 		self.assertIn('doc.status!="Cancelled"', content, "@dokos non-Cancelled portal filter clobbered")
 		self.assertNotIn(
@@ -165,3 +173,8 @@ class TestDokosProjectPortalTemplates(ERPNextTestSuite):
 		)
 		self.assertIn('{{ _("Link") }}', content, "@dokos i18n _() wrapper on Link dropped")
 		self.assertIn("_(timesheet.status)", content, "@dokos i18n _() wrapper on timesheet status dropped")
+
+	def test_project_tasks_escapes_subject(self):
+		# clean minimal upstream diff (PR #58286), no dokos customization in this file
+		content = self._read("templates/includes/projects/project_tasks.html")
+		self.assertIn("task.subject | e", content, "task subject not escaped (PR #58286)")

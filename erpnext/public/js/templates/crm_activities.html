@@ -1,4 +1,4 @@
-<!-- @dokos: this widget's layout diverges from upstream; only the escape_html() fix from PR#58273 is ported below, structure kept as-is -->
+<!-- @dokos: this widget's layout diverges from upstream; only the escape_html() fixes from PR#58273 (name attributes) and PR#58286 (subject) are ported below, structure kept as-is -->
 <div class="open-activities">
 	<div class="new-btn pb-3">
 		<span>
@@ -160,7 +160,7 @@
 						</svg>
 					</span>
 					<a href="/app/event/{{ frappe.utils.escape_html(events[i].name) }}" title="{{ __('Open Event') }}">
-						{%= events[i].subject %}
+						{%= frappe.utils.escape_html(events[i].subject) %}
 					</a>
 				</div>
 			</div>
@@ -216,7 +216,7 @@
 						</svg>
 					</span>
 					<a href="/app/event/{{ frappe.utils.escape_html(event.name) }}" title="{{ __('Open Event') }}">
-						{%= event.subject %}
+						{%= frappe.utils.escape_html(event.subject) %}
 					</a>
 				</div>
 			</div>
