@@ -158,6 +158,9 @@ Stock / product bundle
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
+  (test_pick_list_bundle_lookup_keeps_pinned_version; PR#58306 dropped the pinned
+  `product_bundle` key from `_get_product_bundles()` and reverted `add_product_bundles_to_target`
+  to upstream's version-less `product_bundle_qty_map[item_code]` lookup -> guaranteed KeyError)
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions

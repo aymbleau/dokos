@@ -1260,6 +1260,38 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(pl.delivery_status, "Not Delivered")
 		self.assertEqual(pl.status, "Open")
 
+	def test_pick_list_bundle_lookup_keeps_pinned_version(self):  # @dokos
+		# @dokos: PR#58306 dropped the `product_bundle` (pinned version) key from
+		# `PickList._get_product_bundles()` and reverted `add_product_bundles_to_target` to
+		# upstream's version-less `product_bundle_qty_map[item_code]` lookup. Since
+		# `_get_product_bundle_qty_map` here is keyed by (item_code, product_bundle), that
+		# reversion raises KeyError for every bundle mapped from a Pick List.
+		from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+
+		warehouse = "_Test Warehouse - _TC"
+		bundle, _components = create_product_bundle([1, 1], warehouse=warehouse)
+		active_version = get_active_product_bundle(bundle)
+		so = make_sales_order(item_code=bundle, qty=1, rate=42)
+		pl = create_pick_list(so.name).save().submit()
+
+		product_bundles = pl._get_product_bundles()
+		self.assertTrue(product_bundles, "no bundle rows found on the pick list")
+		for value in product_bundles.values():
+			self.assertEqual(
+				value.item_code,
+				bundle,
+				"_get_product_bundles must resolve the bundle's item_code",
+			)
+			self.assertEqual(
+				value.product_bundle,
+				active_version,
+				"_get_product_bundles must keep the row's pinned Product Bundle version",
+			)
+
+		# must not raise KeyError against the @dokos version-keyed product_bundle_qty_map
+		dn = create_delivery_note(pl.name)
+		self.assertTrue(dn.items, "product bundle line was not mapped onto the target document")
+
 	def test_picklist_with_bundle_from_sales_invoice(self):
 		warehouse = "_Test Warehouse - _TC"
 		bundle, _components = create_product_bundle([1, 1], warehouse=warehouse)

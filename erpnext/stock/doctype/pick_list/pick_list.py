@@ -915,11 +915,8 @@ class PickList(TransactionBase):
 			)  # @dokos: keep the bundle version recorded on the row
 			product_bundles[item.sales_order_item] = frappe._dict(
 				{
-					"item_code": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"item_code",
-					),
+					"item_code": so_item.item_code,
+					"product_bundle": so_item.product_bundle,  # @dokos: honour the version pinned on this pick list row
 				}
 			)
 		return product_bundles
