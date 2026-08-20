@@ -1335,13 +1335,19 @@ def make_order(selected_rows: str | list, company: str, warehouse: str | None = 
 	if not frappe.db.exists("Company", company):
 		frappe.throw(_("Company {0} does not exist").format(company))
 
+	qty_precision = frappe.get_precision("Purchase Order Item", "qty")
 	purchase_orders = {}
 	work_orders = []
 	covered_rows = 0
-	missing_bom = []
-	missing_supplier = []
 	for row in selected_rows:
 		row = frappe._dict(row)
+		# what is left to order once stock and the orders already placed are counted. rounding
+		# to the precision an order is stored in, so what is left of a covered row after all the
+		# subtracting does not become an order line of its own
+		if flt(row.required_qty, qty_precision) <= 0:
+			covered_rows += 1
+			continue
+
 		if row.type_of_material == "Purchase":
 			if row.default_supplier:
 				purchase_orders.setdefault((row.default_supplier, row.release_date), []).append(row)
@@ -1359,6 +1365,14 @@ def make_order(selected_rows: str | list, company: str, warehouse: str | None = 
 
 	if missing_supplier:
 		frappe.throw(_("Default Supplier for {0} not found").format(", ".join(missing_supplier)))
+
+	if not purchase_orders and not work_orders:
+		frappe.msgprint(
+			_("Nothing to order, the selected rows are already covered by stock or existing orders")
+			if covered_rows
+			else _("Nothing to order from the selected rows")
+		)
+		return
 
 	if not purchase_orders and not work_orders:
 		frappe.msgprint(
