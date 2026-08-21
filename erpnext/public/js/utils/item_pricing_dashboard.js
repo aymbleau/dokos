@@ -1,5 +1,9 @@
 frappe.provide("erpnext.ui");
 
+// @dokos: max rows rendered per price-list group; keeps the dashboard bounded for
+// partners with thousands of Item Prices. See PricingDataService.getPrices/loadData.
+const ROW_LIMIT_PER_GROUP = 50;
+
 /**
  * Data Service to handle API interactions
  */
@@ -29,15 +33,23 @@ class PricingDataService {
 		return res.message || [];
 	}
 
-	static async getPrices(doctype, docName, itemCode) {
+	static async getPrices(doctype, docName, itemCode, priceLists = null, rowLimit = null) {
 		// @dokos: use the whitelisted, permission-checked endpoint instead of an unrestricted
 		// client query. It applies the Item/Supplier/Customer filters server-side and excludes
-		// expired/cancelled prices.
+		// expired/cancelled prices. Scoping to `priceLists` (and capping with `rowLimit`) keeps
+		// the dashboard from pulling every price for the whole party in one call.
+		const args = { doctype: doctype, docname: docName, item_code: itemCode };
+		if (priceLists) args.price_lists = priceLists;
+		if (rowLimit) args.price_list_row_limit = rowLimit;
+
 		const response = await frappe.call({
 			method: "erpnext.stock.doctype.item.item.get_item_prices",
-			args: { doctype: doctype, docname: docName, item_code: itemCode },
+			args: args,
 		});
-		return (response.message && response.message.prices) || [];
+		return {
+			prices: (response.message && response.message.prices) || [],
+			hasMoreByPriceList: (response.message && response.message.has_more_by_price_list) || {},
+		};
 	}
 }
 
@@ -48,6 +60,7 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		this.doctype = frm.doc.doctype;
 		this.price_lists = [];
 		this.groupedPrices = {};
+		this.hasMoreByPriceList = {};
 		this.can_delete = frappe.model.can_delete("Item Price");
 		this.start = 0;
 		this.init();
@@ -56,6 +69,7 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 	async init() {
 		this.price_lists = [];
 		this.groupedPrices = {};
+		this.hasMoreByPriceList = {};
 		this.start = 0;
 		await this.loadData();
 	}
@@ -67,30 +81,37 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		if (newPriceLists.length > 0) {
 			this.price_lists = this.price_lists.concat(newPriceLists);
 
-			// Fetch prices for context (Note: You might want to filter this by newPriceLists)
-			const allPrices = await PricingDataService.getPrices(
+			// @dokos: only fetch prices for the newly-paged-in price lists, capped per group,
+			// instead of re-fetching every price for the whole party on every page/action.
+			const { prices, hasMoreByPriceList } = await PricingDataService.getPrices(
 				this.doctype,
 				this.frm.doc.name,
-				this.frm.doc.item_code
+				this.frm.doc.item_code,
+				newPriceLists.map((pl) => pl.name),
+				ROW_LIMIT_PER_GROUP
 			);
-			this.processPrices(allPrices);
+			this.processPrices(prices, hasMoreByPriceList);
 
 			this.start += 20;
 			this.render();
 		}
 	}
 
-	processPrices(prices) {
+	processPrices(prices, hasMoreByPriceList = {}) {
 		const today = frappe.datetime.get_today();
 		const cutoff = frappe.datetime.add_days(today, -30);
 
 		const filtered = prices.filter((p) => !p.valid_upto || p.valid_upto >= cutoff);
 
-		this.groupedPrices = filtered.reduce((acc, curr) => {
+		const newGroups = filtered.reduce((acc, curr) => {
 			if (!acc[curr.price_list]) acc[curr.price_list] = [];
 			acc[curr.price_list].push(curr);
 			return acc;
 		}, {});
+
+		// @dokos: merge into the accumulated state so earlier pages aren't dropped.
+		Object.assign(this.groupedPrices, newGroups);
+		Object.assign(this.hasMoreByPriceList, hasMoreByPriceList);
 	}
 
 	render() {
@@ -125,6 +146,9 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 	getSectionHtml(pl, prices) {
 		const hasPrices = prices.length > 0;
 		const dimensionHeader = this.doctype === "Item" ? __("Partner / Batch") : __("Item");
+		// @dokos: prices are capped per price list (ROW_LIMIT_PER_GROUP); surface a link to the
+		// full list instead of silently truncating.
+		const hasMore = !!this.hasMoreByPriceList[pl.name];
 
 		return `
 			<div class="dk-price-group">
@@ -144,6 +168,13 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 						${hasPrices ? prices.map((p) => this.getRowHtml(p)).join("") : this.getEmptyRowHtml()}
 					</tbody>
 				</table>
+				${
+					hasMore
+						? `<div class="text-right dk-view-all-wrapper">
+							<a class="btn-view-all-prices" data-pl="${pl.name}">${__("View all prices in this list")}</a>
+						</div>`
+						: ""
+				}
 			</div>`;
 	}
 
@@ -276,10 +307,24 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		find(".btn-bulk-close").forEach(
 			(el) => (el.onclick = (e) => this.handleBulkClose(e.currentTarget.dataset.pl))
 		);
+		find(".btn-view-all-prices").forEach(
+			(el) => (el.onclick = (e) => this.viewAllPrices(e.currentTarget.dataset.pl))
+		);
 	}
 
 	getRowData(e) {
 		return JSON.parse(decodeURIComponent(e.target.closest("tr").dataset.info));
+	}
+
+	viewAllPrices(plName) {
+		// @dokos: capped groups link out to the full, filtered Item Price list view instead of
+		// rendering every row inline.
+		const filters = { price_list: plName };
+		if (this.doctype === "Supplier") filters.supplier = this.frm.doc.name;
+		else if (this.doctype === "Customer") filters.customer = this.frm.doc.name;
+		else filters.item_code = this.frm.doc.item_code;
+
+		frappe.set_route("List", "Item Price", filters);
 	}
 
 	showDetailsDialog(data) {
@@ -528,8 +573,21 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		d.show();
 	}
 
-	handleBulkAdjustment(type, plName) {
-		const pricesToAdjust = this.groupedPrices[plName] || [];
+	async handleBulkAdjustment(type, plName) {
+		// @dokos: fetch this price list's complete, uncapped set on demand -- bulk actions must
+		// operate on every price in the list, not just the rows currently rendered (capped).
+		frappe.dom.freeze(__("Loading prices..."));
+		let pricesToAdjust;
+		try {
+			({ prices: pricesToAdjust } = await PricingDataService.getPrices(
+				this.doctype,
+				this.frm.doc.name,
+				this.frm.doc.item_code,
+				[plName]
+			));
+		} finally {
+			frappe.dom.unfreeze();
+		}
 
 		const d = new frappe.ui.Dialog({
 			title: type === "increase" ? __("Bulk Increase Prices") : __("Bulk Decrease Prices"),
@@ -631,8 +689,21 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		update_preview();
 	}
 
-	handleBulkClose(plName) {
-		const pricesToClose = this.groupedPrices[plName] || [];
+	async handleBulkClose(plName) {
+		// @dokos: fetch this price list's complete, uncapped set on demand -- see
+		// handleBulkAdjustment for why.
+		frappe.dom.freeze(__("Loading prices..."));
+		let pricesToClose;
+		try {
+			({ prices: pricesToClose } = await PricingDataService.getPrices(
+				this.doctype,
+				this.frm.doc.name,
+				this.frm.doc.item_code,
+				[plName]
+			));
+		} finally {
+			frappe.dom.unfreeze();
+		}
 
 		const d = new frappe.ui.Dialog({
 			title: __("Bulk Close Prices"),
