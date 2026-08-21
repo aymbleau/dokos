@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
+
 import frappe
 from frappe import _, bold
 from frappe.model.document import Document
@@ -1629,22 +1631,39 @@ def get_child_warehouses(warehouse):
 
 @frappe.whitelist()
 def get_item_prices(
-	item_code: str | None = None, doctype: str = "Item", docname: str | None = None, limit: int | None = None
+	item_code: str | None = None,
+	doctype: str = "Item",
+	docname: str | None = None,
+	limit: int | None = None,
+	price_lists: list[str] | str | None = None,
+	price_list_row_limit: int | None = None,
 ):
 	"""Fetch valid item prices for the pricing tab.
 
 	Shared backend for both the upstream item-prices view (Item only, called with a ``limit``)
-	and the Dokos pricing dashboard, which reuses it across Item, Customer and Supplier forms
-	(called without a limit). Routing the dashboard through this method gives an explicit
-	``Item Price`` read-permission check instead of an unrestricted client query. # @dokos
+	and the Dokos pricing dashboard, which reuses it across Item, Customer and Supplier forms.
+	Routing the dashboard through this method gives an explicit ``Item Price`` read-permission
+	check instead of an unrestricted client query. # @dokos
+
+	# @dokos: ``price_lists``/``price_list_row_limit`` scope the dashboard's query to only the
+	price lists it currently renders, capping rows per price list instead of returning every
+	price for the whole party in one call (see ``ItemPricingDashboard`` in
+	item_pricing_dashboard.js). Passing no ``price_lists`` keeps the original ``item_code``/
+	``limit`` behaviour untouched, for the upstream item-prices view and any other caller.
+	Returns ``has_more_by_price_list`` (one flag per requested price list) instead of the
+	scalar ``has_more`` in that branch.
 	"""
 	if not frappe.has_permission("Item Price", "read"):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	today = getdate()
 
+	# @dokos: a plain `frappe.call` JSON-stringifies array args client-side, so `price_lists`
+	# arrives as a raw string, not a list; frappe.parse_json is a no-op when already a list.
+	price_lists = frappe.parse_json(price_lists) if price_lists else price_lists
+
 	ItemPrice = frappe.qb.DocType("Item Price")
 
-	query = (
+	base_query = (
 		frappe.qb.from_(ItemPrice)
 		.select(
 			ItemPrice.name,
@@ -1670,15 +1689,55 @@ def get_item_prices(
 
 	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
 	if doctype == "Supplier" and docname:
-		query = query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
+		base_query = base_query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
 	elif doctype == "Customer" and docname:
-		query = query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
+		base_query = base_query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
 	else:
 		if not item_code:
 			frappe.throw(_("Item Code is required"))
-		query = query.where(ItemPrice.item_code == item_code)
+		base_query = base_query.where(ItemPrice.item_code == item_code)
 
-	query = query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
+	# @dokos: price-list-scoped, per-group-capped path used by the pricing dashboard. Each
+	# price list gets its own capped subquery (still filtered/permission-checked via
+	# base_query); the subqueries are combined with a single UNION ALL so this stays one
+	# round trip regardless of how many price lists are requested.
+	if price_lists is not None:
+		if not price_lists:
+			return {"prices": [], "has_more_by_price_list": {}}
+
+		row_limit = cint(price_list_row_limit) if price_list_row_limit else None
+		subqueries = []
+		for pl in price_lists:
+			pl_query = base_query.where(ItemPrice.price_list == pl).orderby(
+				ItemPrice.valid_from, order=Order.desc
+			)
+			if row_limit:
+				pl_query = pl_query.limit(row_limit + 1)
+			subqueries.append(pl_query)
+
+		combined = subqueries[0]
+		for pl_query in subqueries[1:]:
+			combined = combined.union_all(pl_query)
+		rows = combined.run(as_dict=True)
+
+		grouped = defaultdict(list)
+		for row in rows:
+			grouped[row.price_list].append(row)
+
+		prices = []
+		has_more_by_price_list = {}
+		for pl in price_lists:
+			pl_rows = grouped.get(pl, [])
+			if row_limit:
+				has_more_by_price_list[pl] = len(pl_rows) > row_limit
+				pl_rows = pl_rows[:row_limit]
+			else:
+				has_more_by_price_list[pl] = False
+			prices.extend(pl_rows)
+
+		return {"prices": prices, "has_more_by_price_list": has_more_by_price_list}
+
+	query = base_query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
 
 	if limit:
 		limit = cint(limit)
