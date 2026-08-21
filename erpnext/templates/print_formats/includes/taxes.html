@@ -6,9 +6,9 @@
 				{# @dokos: show the applied discount percentage alongside the label,
 				   dropped by the upstream i18n-context port (#57217) #}
 				{% if discount_percentage > 0.0 %}
-				<label>{{ _(doc.meta.get_label('discount_amount'), context=doc.doctype) + " " + doc.get("additional_discount_percentage")|string + "%" }}</label></div>
+				<label>{{ doc.meta.get_translated_label('discount_amount') + " " + doc.get("additional_discount_percentage")|string + "%" }}</label></div>
 				{% else %}
-				<label>{{ _(doc.meta.get_label('discount_amount'), context=doc.doctype) }}</label></div>
+				<label>{{ doc.meta.get_translated_label('discount_amount') }}</label></div>
 				{% endif %}
 			<div class="col-xs-7 text-right">
 				{{ doc.get_formatted("discount_amount", doc) }}
