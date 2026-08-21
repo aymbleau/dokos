@@ -31,13 +31,65 @@ function remember_bank_account(company, bank_account) {
 
 async function is_usable_bank_account(name, company) {
 	if (!name || !company) return false;
-	const r = await frappe.db.get_value("Bank Account", name, [
-		"company",
-		"is_company_account",
-		"disabled",
-	]);
+	const r = await frappe.db.get_value("Bank Account", name, ["company", "is_company_account", "disabled"]);
 	const ba = r?.message;
 	return !!(ba && ba.company === company && cint(ba.is_company_account) && !cint(ba.disabled));
+}
+
+const DATE_FORMAT = "YYYY-MM-DD";
+const DEFAULT_PERIOD = "this month";
+const CALENDAR_UNITS = ["week", "month", "quarter", "year"];
+
+const PERIOD_SECTIONS = [
+	["Today", "Yesterday"],
+	["This Week", "This Month", "This Quarter"],
+	["Last Month", "Last Quarter", "Last 90 Days"],
+];
+
+// Anchored on the site's date, not the browser's timezone.
+function today_moment() {
+	return moment(frappe.datetime.get_today(), DATE_FORMAT);
+}
+
+function to_date_strings(range) {
+	return range.map((date) => date.format(DATE_FORMAT));
+}
+
+// Mirrors frappe.utils.get_timespan_date_range. Returns null for anything unresolved.
+function get_period_date_range(period) {
+	if (period === "today" || period === "yesterday") {
+		const day = today_moment().subtract(period === "yesterday" ? 1 : 0, "days");
+		return to_date_strings([day, day]);
+	}
+
+	const trailing_days = period.match(/^last (\d+) days$/);
+	if (trailing_days) {
+		const today = today_moment();
+		return to_date_strings([today.clone().subtract(cint(trailing_days[1]), "days"), today]);
+	}
+
+	const [scope, unit] = period.split(" ");
+	if (!CALENDAR_UNITS.includes(unit) || !["this", "last"].includes(scope)) return null;
+	const anchor = today_moment().add(scope === "last" ? -1 : 0, unit);
+	return to_date_strings([anchor.clone().startOf(unit), anchor.clone().endOf(unit)]);
+}
+
+function get_period_sections() {
+	return PERIOD_SECTIONS.map((periods) => ({
+		group: "",
+		hide_label: true,
+		options: frappe.ui.filter_utils
+			.get_timespan_options(periods)
+			.map((option) => ({ ...option, date_range: get_period_date_range(option.value) }))
+			.filter((option) => option.date_range),
+	}));
+}
+
+function find_period(date_range, sections = get_period_sections()) {
+	const [from_date, to_date] = date_range || [];
+	return sections
+		.flatMap((section) => section.options)
+		.find((option) => option.date_range[0] === from_date && option.date_range[1] === to_date);
 }
 
 async function resolve_default_bank_account(company) {
@@ -71,10 +123,7 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 		this.company = frappe.defaults.get_user_default("Company");
 		// Fast synchronous guess; init_bank_account() validates and may override.
 		this.bank_account = get_remembered_bank_account(this.company);
-		this.date_range = [
-			frappe.datetime.add_months(frappe.datetime.get_today(), -1),
-			frappe.datetime.get_today(),
-		];
+		this.date_range = get_period_date_range(DEFAULT_PERIOD);
 
 		this.make();
 		this.init_bank_account().catch(() => {});
@@ -147,14 +196,13 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 			},
 		});
 
+		me.add_period_dropdown();
+
 		me.page.add_field({
 			fieldtype: "DateRange",
 			label: __("Date Range"),
 			fieldname: "date_range",
-			default: [
-				frappe.datetime.add_months(frappe.datetime.get_today(), -1),
-				frappe.datetime.get_today(),
-			],
+			default: this.date_range,
 			reqd: 1,
 			onchange: function () {
 				if (this.value) {
@@ -166,12 +214,57 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 				} else {
 					me.date_range = null;
 				}
+				me.update_period_label();
 			},
 		});
 
 		this.make_reconciliation_tool();
 
 		me.add_actions();
+	}
+
+	add_period_dropdown() {
+		const me = this;
+		const $wrapper = $('<div class="form-group col-md-2 period-filter"></div>').appendTo(
+			me.page.page_form
+		);
+
+		me.$period_button = frappe.ui
+			.dropdown({
+				button: {
+					label: __("Period"),
+					size: "sm",
+					icon_right: "chevron-down",
+				},
+				options: () => {
+					const sections = get_period_sections();
+					const selected = find_period(me.date_range, sections);
+					return sections.map((section) => ({
+						...section,
+						options: section.options.map((option) => ({
+							label: option.label,
+							selected: option === selected,
+							onclick: () => me.page.fields_dict.date_range.set_value(option.date_range),
+						})),
+					}));
+				},
+			})
+			.css({
+				width: "100%",
+				"justify-content": "space-between",
+				"--bt-fill-bg": "var(--control-bg)", // match the input-xs fields
+			})
+			.appendTo($wrapper);
+
+		// icons.scss centers .icon with margin: 0 auto, which fights this flex row
+		me.$period_button.find(".icon").css({ margin: 0, "flex-shrink": 0 });
+
+		me.update_period_label();
+	}
+
+	update_period_label() {
+		const period = find_period(this.date_range);
+		this.$period_button.find(".es-button__label").text(period ? period.label : __("Custom"));
 	}
 
 	make_reconciliation_tool() {
@@ -187,9 +280,12 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 		const me = this;
 		frappe.require("bank-transaction-importer.bundle.js", function () {
 			me.page.add_action_item(__("Go to Bank Reconciliation Statement"), function () {
+				const today = frappe.datetime.get_today();
+				// "This Month" can end after today; the statement never wants a future date
+				const end_date = me.date_range && me.date_range[1] < today ? me.date_range[1] : today;
 				frappe.set_route("query-report", "Bank Reconciliation Statement", {
 					bank_account: me.bank_account,
-					report_date: me.date_range ? me.date_range[1] : frappe.datetime.now_date(),
+					report_date: end_date,
 				});
 			});
 
