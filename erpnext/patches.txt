@@ -549,3 +549,5 @@ erpnext.patches.dokos.v5_0.cleanup_venue_leftovers
 # @dokos
 erpnext.patches.v16_0.recalculate_purchase_receipt_billing_status
 erpnext.patches.v16_0.remove_frappe_crm_custom_fields
+# @dokos
+erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars
