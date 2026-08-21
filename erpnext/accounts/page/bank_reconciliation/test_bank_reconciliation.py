@@ -384,3 +384,16 @@ class TestBankReconciliation(ERPNextTestSuite):
 		self.assertFalse(match_flag(False))
 		self.assertTrue(match_flag("true"))
 		self.assertFalse(match_flag("false"))
+
+	def test_party_name_fields_exist_on_their_doctypes(self):
+		# @dokos: the Party Name column goes silently blank if one of these fields is renamed upstream.
+		from erpnext.accounts.page.bank_reconciliation.bank_transaction_match import PARTY_NAME_FIELD
+
+		for document_type, fieldname in PARTY_NAME_FIELD.items():
+			if not frappe.db.exists("DocType", document_type):
+				continue
+
+			self.assertTrue(
+				frappe.get_meta(document_type).has_field(fieldname),
+				f"{document_type} has no field {fieldname}",
+			)
