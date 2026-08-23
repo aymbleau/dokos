@@ -46,6 +46,14 @@ frappe.ui.form.on("MyUnisoft Connection", {
 			);
 		}
 
+		frm.add_custom_button(__("Preview import"), () => preview_import(frm), __("Import"));
+		frm.add_custom_button(__("Stage import"), () => stage_import(frm), __("Import"));
+		frm.add_custom_button(
+			__("Import queue"),
+			() => frappe.set_route("List", "MyUnisoft Import Log", { company: frm.doc.company }),
+			__("Import")
+		);
+
 		frm.add_custom_button(
 			__("Reconcile balances"),
 			() => frappe.set_route("query-report", "MyUnisoft Reconciliation", { company: frm.doc.company }),
@@ -195,7 +203,7 @@ function preview_export(frm) {
 				freeze: true,
 				freeze_message: __("Building the export…"),
 				callback(r) {
-					if (r.message) show_preview(r.message);
+					if (r.message) show_preview(__("Preview export"), r.message);
 				},
 			});
 		},
@@ -203,9 +211,9 @@ function preview_export(frm) {
 	dialog.show();
 }
 
-function show_preview(preview) {
+function show_preview(title, preview) {
 	const counters = [
-		[__("Ready to push"), preview.ready, "green"],
+		[__("Ready"), preview.ready, "green"],
 		[__("Blocked"), preview.blocked, "red"],
 		[__("Skipped"), preview.skipped, "orange"],
 		[__("Total entries"), preview.total, "blue"],
@@ -226,16 +234,96 @@ function show_preview(preview) {
 		)
 		.join("");
 
+	const referenced =
+		preview.referenced_account_numbers !== undefined
+			? `<hr><small>${__("Accounts referenced")}: ${preview.referenced_account_numbers.length}</small>`
+			: "";
+
 	frappe.msgprint({
-		title: __("Preview export"),
+		title,
 		indicator: preview.blocked ? "red" : "green",
 		message:
 			`<ul>${counters}</ul>` +
 			(problems ? `<hr><b>${__("Problems")}</b><ul>${problems}</ul>` : "") +
-			`<hr><small>${__("Accounts referenced")}: ${
-				(preview.referenced_account_numbers || []).length
-			}</small>`,
+			referenced,
 	});
+}
+
+function preview_import(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Preview import"),
+		fields: [
+			{
+				fieldname: "from_date",
+				label: __("From date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_start(),
+			},
+			{
+				fieldname: "to_date",
+				label: __("To date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_end(),
+			},
+		],
+		primary_action_label: __("Preview"),
+		primary_action(values) {
+			dialog.hide();
+			frappe.call({
+				method: "erpnext.regional.france.integrations.myunisoft.importer.preview_import",
+				args: { company: frm.doc.company, ...values },
+				freeze: true,
+				freeze_message: __("Reading MyUnisoft entries…"),
+				callback(r) {
+					if (r.message) show_preview(__("Preview import"), r.message);
+				},
+			});
+		},
+	});
+	dialog.show();
+}
+
+function stage_import(frm) {
+	const dialog = new frappe.ui.Dialog({
+		title: __("Stage import"),
+		fields: [
+			{
+				fieldname: "from_date",
+				label: __("From date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_start(),
+			},
+			{
+				fieldname: "to_date",
+				label: __("To date"),
+				fieldtype: "Date",
+				reqd: 1,
+				default: frappe.datetime.month_end(),
+			},
+			{
+				fieldtype: "HTML",
+				options: `<p class="text-muted small">${__(
+					"Only logs candidates for review under MyUnisoft Import Log. Nothing is created in Dokos until each one is accepted."
+				)}</p>`,
+			},
+		],
+		primary_action_label: __("Stage"),
+		primary_action(values) {
+			dialog.hide();
+			frappe.call({
+				method: "erpnext.regional.france.integrations.myunisoft.importer.enqueue_stage_import",
+				args: { company: frm.doc.company, ...values },
+				freeze: true,
+				callback(r) {
+					frappe.msgprint({ title: __("Queued"), indicator: "blue", message: r.message });
+				},
+			});
+		},
+	});
+	dialog.show();
 }
 
 function push_now(frm) {

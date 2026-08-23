@@ -32,6 +32,23 @@ def sync_entries() -> None:
 		)
 
 
+def stage_imports() -> None:
+	"""Daily staging of MyUnisoft-authored entries for review. Never creates a Dokos document
+	on its own — only enqueued per company, and only when Enable Scheduled Import is on,
+	independently of Enable Scheduled Push."""
+	for company in get_active_connections():
+		if not frappe.db.get_value("MyUnisoft Connection", company, "enable_import"):
+			continue
+		frappe.enqueue(
+			"erpnext.regional.france.integrations.myunisoft.importer.scheduled_stage",
+			queue="long",
+			timeout=3600,
+			job_id=f"myunisoft-stage-{company}",
+			deduplicate=True,
+			company=company,
+		)
+
+
 def push_attachments() -> None:
 	"""Daily attachment upload, after the entries they belong to exist."""
 	for company in get_active_connections():

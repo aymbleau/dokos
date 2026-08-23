@@ -4,11 +4,28 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import add_days, now
+
+from erpnext.utilities import clear_logs_with_references
 
 
 class MyUnisoftEntrySync(Document):
 	def validate(self):
 		self.validate_unique_entry()
+
+	@staticmethod
+	def clear_old_logs(days=None):
+		"""Drop resolved rows past their retention window.
+
+		Only ``Sent``/``Skipped`` rows are terminal: a ``Pending`` row is still queued and a
+		``Failed`` one still needs investigation or a retry, so neither is ever auto-deleted
+		regardless of age.
+		"""
+		days = days or 120
+		clear_logs_with_references(
+			"MyUnisoft Entry Sync",
+			{"creation": ("<", add_days(now(), -days)), "status": ("in", ["Sent", "Skipped"])},
+		)
 
 	def validate_unique_entry(self):
 		"""One row per accounting entry per company.

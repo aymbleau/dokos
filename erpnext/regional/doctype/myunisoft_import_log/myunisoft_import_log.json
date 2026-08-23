@@ -1,0 +1,262 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "hash",
+ "beta": 1,
+ "creation": "2026-08-23 09:00:00.000000",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "connection",
+  "myunisoft_entry_id",
+  "status",
+  "column_break_main",
+  "posting_date",
+  "fiscal_year",
+  "entry_origin_partner_id",
+  "diary_section",
+  "myunisoft_diary_id",
+  "myunisoft_diary_code",
+  "column_break_diary",
+  "accounting_journal",
+  "resolution_section",
+  "resolution_problems",
+  "review_section",
+  "reviewed_by",
+  "reviewed_on",
+  "column_break_review",
+  "rejection_reason",
+  "voucher_section",
+  "dokos_voucher_type",
+  "dokos_voucher_no",
+  "column_break_voucher",
+  "error_code",
+  "error_message",
+  "payload_section",
+  "payload"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "connection",
+   "fieldtype": "Link",
+   "label": "Connection",
+   "options": "MyUnisoft Connection",
+   "read_only": 1
+  },
+  {
+   "description": "The MyUnisoft entry this row tracks. Unique per company.",
+   "fieldname": "myunisoft_entry_id",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "MyUnisoft Entry ID",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Pending Review",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending Review\nAccepted\nRejected\nFailed",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Posting Date",
+   "search_index": 1
+  },
+  {
+   "fieldname": "fiscal_year",
+   "fieldtype": "Link",
+   "label": "Fiscal Year",
+   "options": "Fiscal Year"
+  },
+  {
+   "description": "Present when MyUnisoft echoes back the id of an entry it received from a partner.",
+   "fieldname": "entry_origin_partner_id",
+   "fieldtype": "Data",
+   "label": "Origin Partner ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "diary_section",
+   "fieldtype": "Section Break",
+   "label": "Journal"
+  },
+  {
+   "fieldname": "myunisoft_diary_id",
+   "fieldtype": "Int",
+   "label": "MyUnisoft Diary ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "myunisoft_diary_code",
+   "fieldtype": "Data",
+   "label": "MyUnisoft Diary Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_diary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Resolved from the connection's Journal Mappings. Blank when the diary is not mapped to any Accounting Journal.",
+   "fieldname": "accounting_journal",
+   "fieldtype": "Link",
+   "label": "Accounting Journal",
+   "options": "Accounting Journal",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "resolution_section",
+   "fieldtype": "Section Break",
+   "label": "Resolution"
+  },
+  {
+   "description": "Everything standing in the way of accepting this entry, as reported by Preview import / Stage import.",
+   "fieldname": "resolution_problems",
+   "fieldtype": "Code",
+   "label": "Resolution Problems",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_section",
+   "fieldtype": "Section Break",
+   "label": "Review"
+  },
+  {
+   "fieldname": "reviewed_by",
+   "fieldtype": "Link",
+   "label": "Reviewed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Datetime",
+   "label": "Reviewed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_review",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason"
+  },
+  {
+   "fieldname": "voucher_section",
+   "fieldtype": "Section Break",
+   "label": "Voucher"
+  },
+  {
+   "fieldname": "dokos_voucher_type",
+   "fieldtype": "Link",
+   "label": "Voucher Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dokos_voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Voucher No",
+   "options": "dokos_voucher_type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_voucher",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "error_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Error Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Error Message",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "payload_section",
+   "fieldtype": "Section Break",
+   "label": "Payload"
+  },
+  {
+   "description": "The raw MyUnisoft entry as fetched.",
+   "fieldname": "payload",
+   "fieldtype": "Code",
+   "label": "Payload",
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-08-23 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "MyUnisoft Import Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "posting_date",
+ "sort_order": "DESC",
+ "states": []
+}
