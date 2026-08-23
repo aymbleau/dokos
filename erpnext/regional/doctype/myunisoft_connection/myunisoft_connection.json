@@ -35,6 +35,13 @@
   "last_sync_section",
   "last_sync_at",
   "last_sync_summary",
+  "import_tab",
+  "enable_import",
+  "column_break_import",
+  "import_from_date",
+  "last_import_section",
+  "last_import_at",
+  "last_import_summary",
   "reconciliation_tab",
   "enable_reconciliation",
   "reconciliation_frequency",
@@ -215,6 +222,46 @@
    "fieldname": "last_sync_summary",
    "fieldtype": "Small Text",
    "label": "Last Push Summary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "import_tab",
+   "fieldtype": "Tab Break",
+   "label": "Import"
+  },
+  {
+   "default": "0",
+   "description": "Stage MyUnisoft-authored entries for review on the daily scheduler. Independent of Enable Scheduled Push: a connection may push, import, both or neither.",
+   "fieldname": "enable_import",
+   "fieldtype": "Check",
+   "label": "Enable Scheduled Import"
+  },
+  {
+   "fieldname": "column_break_import",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Hard floor: MyUnisoft entries dated before this are never staged.",
+   "fieldname": "import_from_date",
+   "fieldtype": "Date",
+   "label": "Import From Date",
+   "mandatory_depends_on": "eval:doc.enable_import"
+  },
+  {
+   "fieldname": "last_import_section",
+   "fieldtype": "Section Break",
+   "label": "Last Import"
+  },
+  {
+   "fieldname": "last_import_at",
+   "fieldtype": "Datetime",
+   "label": "Last Import At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_import_summary",
+   "fieldtype": "Small Text",
+   "label": "Last Import Summary",
    "read_only": 1
   },
   {
