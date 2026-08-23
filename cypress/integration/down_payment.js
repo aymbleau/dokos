@@ -1,3 +1,9 @@
+const in_days = (days) => {
+	const d = new Date();
+	d.setDate(d.getDate() + days);
+	return d.toISOString().slice(0, 10);
+};
+
 context("Down payment invoice", () => {
 	before(() => {
 		cy.login();
@@ -11,6 +17,9 @@ context("Down payment invoice", () => {
 		cy.set_form_value("company", "UI Test Co");
 		cy.set_form_value("customer", "ui_test_customer");
 		cy.add_item_row("ui_test_item", 2);
+		// Sales Order Item.delivery_date is mandatory; setting the header field cascades it
+		// onto the row already in the grid (Sales Order's delivery_date form handler).
+		cy.set_form_value("delivery_date", in_days(7));
 		cy.save();
 		cy.submit_doc();
 
