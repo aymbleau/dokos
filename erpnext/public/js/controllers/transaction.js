@@ -2741,12 +2741,13 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			() => {
 				// @dokos
 				if (in_list(["Sales Invoice", "Purchase Invoice"], me.frm.doc.doctype)) {
+					let party_type, party_account_field;
 					if (me.frm.doc.doctype == "Sales Invoice") {
-						var party_type = "Customer";
-						var party_account_field = "debit_to";
+						party_type = "Customer";
+						party_account_field = "debit_to";
 					} else {
-						var party_type = "Supplier";
-						var party_account_field = "credit_to";
+						party_type = "Supplier";
+						party_account_field = "credit_to";
 					}
 					const party = me.frm.doc[frappe.model.scrub(party_type)];
 					if (party && me.frm.doc.company) {
@@ -3462,7 +3463,7 @@ erpnext.show_serial_batch_selector = function (frm, item_row, callback, on_close
 			}
 		} else {
 			existing_stock = true;
-			warehouse = item_rowwarehouse;
+			warehouse = item_row.warehouse;
 		}
 	}
 
