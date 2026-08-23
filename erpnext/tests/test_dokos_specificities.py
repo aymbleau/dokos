@@ -199,8 +199,9 @@ Item Price selection (diverges from upstream ERPNext, dokos!11264)
   generic one                                                                -> HERE (TestDokosItemPriceSelectionPriority)
 - get_price_list_rate_for defaults transaction_date to nowdate() so valid_from/valid_upto
   is always enforced (an expired party price must not win on specificity)    -> HERE (TestDokosItemPriceSelectionPriority)
-- get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query
-                                                                             -> HERE (TestDokosItemPricingDashboard)
+- get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query;
+  price_lists/price_list_row_limit additively scope/cap the dashboard's paginated fetch
+  (gitlab#699)                                                              -> HERE (TestDokosItemPricingDashboard)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -2623,7 +2624,21 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 	The opening-stock PR (#54570) merge ('fix: so many conflicts') mangled the function:
 	it dropped the @dokos doctype/docname routing block AND the query execution, leaving a
 	body that referenced an undefined ``prices`` -> ``NameError`` on every call (mode A: the
-	whole pricing tab/dashboard dead), and -- had it run -- no party routing (mode B)."""
+	whole pricing tab/dashboard dead), and -- had it run -- no party routing (mode B).
+
+	PR #58096 ('use EmbeddedList for item prices', MR !11396) reproduced it exactly: the
+	upstream hunk re-terminates the query with ``.limit().run()``, and since the @dokos
+	routing block sits where upstream's ``.where(item_code == ...)`` is, the whole block --
+	party routing, item filter, ``Item Code is required`` guard and the opt-in ``limit``
+	branch -- was replaced. The result was the same undefined ``prices``, and once that is
+	'fixed' naively the query is left with *no* filter at all: every Item Price on the site,
+	whatever the item or party. Hence the item-scoping test below.
+
+	``price_lists``/``price_list_row_limit`` (added for gitlab#699, the pricing-dashboard
+	freeze fix) are purely additive: they scope/cap the query per price list for the
+	dashboard's paginated fetch, and are only reached when ``price_lists`` is passed. Every
+	test above calls ``get_item_prices`` without them, so they double as a guard that the
+	original ``item_code``/``limit`` behaviour stays untouched."""
 
 	# fixtures are built inside each test (idempotent): records created in setUpClass are not
 	# committed, so ERPNextTestSuite's per-test rollback would hide them from later tests.
@@ -2653,6 +2668,25 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 		names = {p["name"] for p in result["prices"]}
 		self.assertIn(selling_price, names)
 		self.assertIn(buying_price, names)
+
+	def test_get_item_prices_scopes_to_the_requested_item(self):
+		# mode B: with the routing block gone the query keeps only the docstatus/validity
+		# filters, so an unrelated item's prices come back too. A NameError-only guard misses
+		# that half of the breakage as soon as the crash is patched without the filters.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, _, _ = self._make_prices()
+		other = _ensure_item("_Test Dokos Pricing Other Item")
+		other_pl = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Selling PL"}, {"selling": 1, "currency": "INR"}
+		)
+		other_price = _ensure_item_price(other, other_pl, 42)
+
+		names = {p["name"] for p in get_item_prices(item_code=item)["prices"]}
+		self.assertNotIn(other_price, names, "get_item_prices must filter on the requested item_code")
+
+		# and the item_code is mandatory on that branch -- no filterless full-table fetch.
+		self.assertRaises(frappe.ValidationError, get_item_prices)
 
 	def test_get_item_prices_routes_by_party(self):
 		# mode B: the @dokos routing must filter by the owning Customer/Supplier so the shared
@@ -2684,6 +2718,64 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 
 		unlimited = get_item_prices(item_code=item)
 		self.assertFalse(unlimited["has_more"])
+
+	def test_get_item_prices_scopes_to_requested_price_lists(self):
+		# @dokos: the pricing dashboard scopes each page to only the price lists it currently
+		# renders (price_lists=[...]) instead of pulling every price for the whole party.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, selling_price, buying_price = self._make_prices()
+		selling_pl = frappe.db.get_value("Item Price", selling_price, "price_list")
+
+		result = get_item_prices(item_code=item, price_lists=[selling_pl])
+		names = {p["name"] for p in result["prices"]}
+		self.assertIn(selling_price, names)
+		self.assertNotIn(buying_price, names, "price_lists must exclude prices from other price lists")
+		self.assertEqual(result["has_more_by_price_list"], {selling_pl: False})
+
+		# the dashboard JSON-stringifies array args on a plain frappe.call; parse_json must
+		# transparently accept that string form too.
+		stringified = get_item_prices(item_code=item, price_lists=frappe.as_json([selling_pl]))
+		self.assertEqual({p["name"] for p in stringified["prices"]}, names)
+
+	def test_get_item_prices_price_lists_empty_list_returns_no_prices(self):
+		# an explicit empty selection must short-circuit, not fall through to "Item Code is
+		# required" or return an unfiltered set.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item, _, _ = self._make_prices()
+		result = get_item_prices(item_code=item, price_lists=[])
+		self.assertEqual(result, {"prices": [], "has_more_by_price_list": {}})
+
+	def test_get_item_prices_honours_price_list_row_limit_and_has_more_by_price_list(self):
+		# per-price-list cap: the dashboard renders at most N rows per group and must know,
+		# per price list, whether more rows exist beyond the cap.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item = _ensure_item("_Test Dokos Pricing Row Limit Item")
+		price_list = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Row Limit PL"}, {"selling": 1, "currency": "INR"}
+		)
+		frappe.db.delete("Item Price", {"item_code": item, "price_list": price_list})
+		self.addCleanup(frappe.db.rollback)
+		for i in range(3):
+			frappe.get_doc(
+				{
+					"doctype": "Item Price",
+					"item_code": item,
+					"price_list": price_list,
+					"price_list_rate": 10 + i,
+					"valid_from": add_days(nowdate(), -i),
+				}
+			).insert(ignore_permissions=True)
+
+		limited = get_item_prices(item_code=item, price_lists=[price_list], price_list_row_limit=1)
+		self.assertEqual(len(limited["prices"]), 1)
+		self.assertTrue(limited["has_more_by_price_list"][price_list])
+
+		unlimited = get_item_prices(item_code=item, price_lists=[price_list])
+		self.assertEqual(len(unlimited["prices"]), 3)
+		self.assertFalse(unlimited["has_more_by_price_list"][price_list])
 
 
 class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
