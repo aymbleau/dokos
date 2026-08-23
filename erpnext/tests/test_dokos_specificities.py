@@ -345,6 +345,10 @@ Structural guards (cheap signals that would have caught the original drops)
 - Customer/Supplier @dokos schema fields/tabs present        -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier mobile_no/email_id keep is_personal_identification_data
   (PR #57838 primary-contact preview hide, origin 731e76a5f4)  -> HERE (TestDokosStructuralGuards)
+- erpnext.setup.install / erpnext.setup.setup_wizard.operations.install_fixtures have no
+  unbound globals (PR #57217 i18n port dropped the @dokos update_domains /
+  create_default_success_action imports sitting next to the changed `_` import line) -> HERE
+  (TestDokosStructuralGuards)
 
 Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3-file port
 - Item.validate keeps the @dokos tax-coverage alert AND upstream's
@@ -784,6 +788,7 @@ __all__ = [
 	"TestDokosJournalEntryLedgerUX",
 	"TestDokosMapperArgsSlot",
 	"TestDokosMapperSpecificities",
+	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPatchesTxtIntegrity",
@@ -810,7 +815,6 @@ __all__ = [
 	"TestDokosQuickPayment",
 	"TestDokosQuickStockEntryRollback",
 	"TestDokosQuotationMapperFlagsArgs",
-	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosRepostAccountingLedger",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosSetupDefaults",
