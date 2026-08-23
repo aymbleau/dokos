@@ -536,6 +536,26 @@ class TestSalesInvoice(ERPNextTestSuite):
 		)
 		self.assertTrue(bool(ret["html"]))
 
+	def test_print_shows_discount_percentage_in_label(self):
+		"""taxes.html appends the applied discount percentage to the discount_amount label
+		(e.g. "Discount Amount 10%"). Regression guard for the upstream i18n-context port
+		(#57217) that dropped this @dokos display while adding context=doc.doctype."""
+		si = create_sales_invoice(qty=1, rate=1000, do_not_save=True)
+		si.apply_discount_on = "Grand Total"
+		si.additional_discount_percentage = 10
+		si.discount_amount = 100
+		# the cached Meta's discount_amount docfield is mutated in place by other tests'
+		# print rendering and never restored; pin it so this test doesn't depend on order
+		si.meta.get_field("discount_amount").print_hide = 0
+
+		html = frappe.render_template(
+			"templates/print_formats/includes/taxes.html",
+			{"doc": si, "data": [], "print_settings": frappe._dict()},
+			is_path=True,
+		)
+
+		self.assertIn("10%", html)
+
 	@ERPNextTestSuite.change_settings("System Settings", {"number_format": "#,###", "currency_precision": 0})
 	def test_inclusive_tax_zero_decimal_currency(self):
 		"""Tax-included prices in zero-decimal currencies (e.g. JPY) must not produce

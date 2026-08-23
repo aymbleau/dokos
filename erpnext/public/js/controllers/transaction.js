@@ -1459,17 +1459,17 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		) {
 			const to_clear = [];
 			if (doc.payment_terms_template) {
-				to_clear.push(__(frappe.meta.get_label(cdt, "payment_terms_template")));
+				to_clear.push(__(frappe.meta.get_label(cdt, "payment_terms_template"), null, cdt));
 			}
 
 			if (doc.payment_schedule?.length) {
-				to_clear.push(__(frappe.meta.get_label(cdt, "payment_schedule")));
+				to_clear.push(__(frappe.meta.get_label(cdt, "payment_schedule"), null, cdt));
 			}
 
 			frappe.confirm(
 				__(
 					"For the new {0} to take effect, would you like to clear the current {1}?",
-					[__(frappe.meta.get_label(cdt, "due_date")), frappe.utils.comma_and(to_clear)],
+					[__(frappe.meta.get_label(cdt, "due_date"), null, cdt), frappe.utils.comma_and(to_clear)],
 					"Clear payment terms template and/or payment schedule when due date is changed"
 				),
 				() => {
@@ -2672,7 +2672,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				if (!me.frm.doc[fieldname]) {
 					frappe.msgprint(
 						__("Please specify {0}. It is needed to fetch Item Details.", [
-							__(frappe.meta.get_label(me.frm.doc.doctype, fieldname, me.frm.doc.name)),
+							__(
+								frappe.meta.get_label(me.frm.doc.doctype, fieldname, me.frm.doc.name),
+								null,
+								me.frm.doc.doctype
+							),
 						])
 					);
 					valid = false;
@@ -2737,12 +2741,13 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			() => {
 				// @dokos
 				if (in_list(["Sales Invoice", "Purchase Invoice"], me.frm.doc.doctype)) {
+					let party_type, party_account_field;
 					if (me.frm.doc.doctype == "Sales Invoice") {
-						var party_type = "Customer";
-						var party_account_field = "debit_to";
+						party_type = "Customer";
+						party_account_field = "debit_to";
 					} else {
-						var party_type = "Supplier";
-						var party_account_field = "credit_to";
+						party_type = "Supplier";
+						party_account_field = "credit_to";
 					}
 					const party = me.frm.doc[frappe.model.scrub(party_type)];
 					if (party && me.frm.doc.company) {
@@ -3458,7 +3463,7 @@ erpnext.show_serial_batch_selector = function (frm, item_row, callback, on_close
 			}
 		} else {
 			existing_stock = true;
-			warehouse = item_rowwarehouse;
+			warehouse = item_row.warehouse;
 		}
 	}
 

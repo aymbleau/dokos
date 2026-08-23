@@ -393,6 +393,29 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"a port pasted code whose prerequisites (imports/constants/classes) were left behind",
 		)
 
+	def test_setup_install_modules_have_no_unbound_globals(self):
+		# @dokos: upstream PR#57217 (i18n get_label context) replaced the
+		# `from erpnext.setup.utils import identity as _` import with `from frappe import N_
+		# as _` in both erpnext.setup.install and erpnext.setup.setup_wizard.operations.
+		# install_fixtures. Since that import line sat directly above two unrelated @dokos-only
+		# imports -- `update_domains` (install.py, called from after_install()) and
+		# `create_default_success_action` (install_fixtures.py, called from
+		# install_fixtures(), moved there from install.py so it can use translations) -- the
+		# port's line-based diff application dropped both alongside it. Neither call site was
+		# touched, so both modules still imported cleanly; the NameError only fires when
+		# after_install()/install_fixtures() actually run during `bench new-site` /
+		# `bench install-app`.
+		from erpnext.setup import install
+		from erpnext.setup.setup_wizard.operations import install_fixtures
+
+		for module in (install, install_fixtures):
+			self.assertEqual(
+				unbound_global_names(module),
+				[],
+				f"{module.__name__} references names that are never imported or defined -- "
+				"a port dropped an @dokos import that sat next to an unrelated changed line",
+			)
+
 	def test_future_payments_query_survives_empty_party_type(self):
 		# @dokos: get_future_payments_from_{payment_entry,journal_entry} both filter on
 		# `party_type IN (self.party_type)`, and pypika renders an empty list as `IN ()`,
