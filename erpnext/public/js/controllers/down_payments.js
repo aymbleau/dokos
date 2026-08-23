@@ -45,6 +45,7 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 		const d = frm.add_child("items");
 		d.qty = 1;
 		d.uom = company.default_advance_received_uom;
+		d.conversion_factor = 1;
 		d.item_name = data.down_payment_label;
 		d.item_description = data.down_payment_label;
 		d[reference_fieldname] = order_id;
@@ -78,6 +79,7 @@ erpnext.down_payment.set_down_payment_lines = async (frm, company, data) => {
 			const d = frm.add_child("items");
 			d.qty = 1;
 			d.uom = company.default_advance_received_uom;
+			d.conversion_factor = 1;
 			d.item_name = data.down_payment_label;
 			d.item_description = data.down_payment_label;
 			d[reference_fieldname] = order_id;
