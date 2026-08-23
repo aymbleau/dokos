@@ -46,6 +46,7 @@ def make_fixtures():
 	make_items()
 	make_parties()
 	make_pos_profile()
+	configure_down_payments()
 
 	frappe.db.commit()  # nosemgrep
 
@@ -291,6 +292,22 @@ def make_parties():
 				"supplier_group": leaf_node("Supplier Group", "Services"),
 			}
 		).insert(ignore_permissions=True, ignore_if_duplicate=True)
+
+
+def configure_down_payments():
+	"""Point the dokos "Down Payment Invoice" flow at a real Income account.
+
+	`Sales Invoice Item.income_account` is mandatory, and the down-payment item builder
+	(`erpnext.down_payment.set_down_payment_lines`) copies it straight from
+	`Company.default_advance_received_account` with no fallback, so the spec's invoice
+	would fail to save on a bare "mandatory" error unrelated to the one it's checking.
+	"""
+	if frappe.db.get_value("Company", COMPANY, "default_advance_received_account"):
+		return
+
+	income_account = account_for(root_type="Income")
+	if income_account:
+		frappe.db.set_value("Company", COMPANY, "default_advance_received_account", income_account)
 
 
 def make_pos_profile():
