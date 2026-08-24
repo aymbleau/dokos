@@ -18,7 +18,7 @@ from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 )
 from erpnext.accounts.doctype.bank_account.bank_account import get_party_bank_account
 from erpnext.accounts.doctype.payment_entry.payment_entry import (
-	get_payment_entry,
+	_get_payment_entry,
 )
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency, get_advance_payment_doctypes, get_currency_precision
@@ -676,7 +676,7 @@ class PaymentRequest(Document):
 				self.register_customer(reference_no)
 
 			payment_entry = self.create_payment_entry(reference_no=reference_no)
-			if self.make_sales_invoice:
+			if self.make_sales_invoice and not self.is_reference_fully_billed():
 				self.make_invoice()
 			frappe.flags.mute_messages = False
 
@@ -705,16 +705,81 @@ class PaymentRequest(Document):
 			customer.flags.ignore_permissions = True
 			customer.save()
 
+	def is_reference_fully_billed(self) -> bool:  # @dokos
+		# Sales Order only: the same rule closes a fully billed Purchase Order to payment, but no
+		# gateway confirms an outbound payment, so there is no collection to rescue there.
+		if self.reference_doctype != "Sales Order":
+			return False
+
+		over_billing_allowance = frappe.get_single_value("Accounts Settings", "over_billing_allowance")
+		per_billed = frappe.db.get_value(self.reference_doctype, self.reference_name, "per_billed")
+		return flt(per_billed, 2) >= 100.0 + flt(over_billing_allowance)
+
+	def get_settlement_reference(self) -> tuple[str, str] | None:  # @dokos
+		"""Return the document the payment entry must settle, or None to book it on account.
+
+		A gateway session outlives the state that authorised it: the order can be invoiced while
+		the payer is still on the gateway page, which closes it to payment. Settle against an
+		invoice issued from that order instead, so that a confirmed collection is never refused.
+
+		Only the oldest invoice still owing is taken. An order billed by several of them leaves the
+		surplus unallocated rather than spreading it, which keeps the money in and the split manual.
+		"""
+		if not self.is_reference_fully_billed():
+			return self.reference_doctype, self.reference_name
+
+		invoices = frappe.get_all(
+			"Sales Invoice Item",
+			filters={"sales_order": self.reference_name, "docstatus": 1},
+			pluck="parent",
+			distinct=True,
+		)
+		if not invoices:
+			return None
+
+		unpaid = frappe.get_all(
+			"Sales Invoice",
+			filters={"name": ("in", invoices), "docstatus": 1, "outstanding_amount": (">", 0)},
+			order_by="posting_date asc, creation asc",
+			limit=1,
+			pluck="name",
+		)
+		return ("Sales Invoice", unpaid[0]) if unpaid else None
+
+	def limit_allocation_to_outstanding(self, payment_entry: "PaymentEntry") -> None:  # @dokos
+		"""Cap each allocation at what the reference still owes.
+
+		Between the moment the payer opens the link and the moment the gateway confirms, the
+		reference can be partly or fully settled by other means. Allocating the full request
+		amount would then be refused and the collection lost, so book the excess as unallocated
+		on the party account, where it can be reconciled by hand. Rows capped to zero are dropped
+		by ``clear_unallocated_reference_document_rows`` on validation.
+		"""
+		for row in payment_entry.references:
+			if row.allocated_amount > 0:
+				# a reference already overpaid reports a negative outstanding: allocate nothing to it
+				# rather than a negative amount, which validation would refuse in turn
+				row.allocated_amount = flt(
+					max(0.0, min(flt(row.allocated_amount), flt(row.outstanding_amount))),
+					row.precision("allocated_amount"),
+				)
+
 	def create_payment_entry(self, submit=True, reference_no=None) -> "PaymentEntry":
 		"""create entry"""
 		frappe.flags.ignore_account_permission = True
 		frappe.flags.ignore_permissions = True
 
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+		# @dokos: settle against whatever still owes money, not necessarily the requested reference
+		settlement_reference = self.get_settlement_reference()
+		settlement_doctype, settlement_name = settlement_reference or (
+			self.reference_doctype,
+			self.reference_name,
+		)
+		ref_doc = frappe.get_doc(settlement_doctype, settlement_name)
 
-		if self.reference_doctype in ["Sales Invoice", "POS Invoice"]:
+		if settlement_doctype in ["Sales Invoice", "POS Invoice"]:
 			party_account = ref_doc.debit_to
-		elif self.reference_doctype == "Purchase Invoice":
+		elif settlement_doctype == "Purchase Invoice":
 			party_account = ref_doc.credit_to
 		else:
 			party_account = get_party_account(
@@ -749,17 +814,27 @@ class PaymentRequest(Document):
 			)  # @dokos
 
 		# outstanding amount is already in Part's account currency
-		payment_entry: PaymentEntry = get_payment_entry(
-			self.reference_doctype,
-			self.reference_name,
+		payment_entry: PaymentEntry = _get_payment_entry(
+			settlement_doctype,
+			settlement_name,
 			party_amount=party_amount,
 			bank_account=(mode_of_payment_defaults.get("clearing_account") if is_v2_payment_gateway else None)
 			or mode_of_payment_defaults.get("default_account")
 			or self.get_payment_account(),  # type: ignore  # @dokos: v2 books gross into the clearing account
 			bank_amount=bank_amount,
 			created_from_payment_request=True,
+			# @dokos: nothing is left to settle on the billed order, so the entry is built from it
+			# only to carry the party and the accounts — its references are dropped just below.
+			ignore_billing_status=settlement_reference is None,
 		)
 		payment_entry.set_missing_ref_details(force=True)
+
+		# @dokos
+		if settlement_reference is None:
+			payment_entry.references = []
+		else:
+			self.limit_allocation_to_outstanding(payment_entry)
+		# @dokos
 
 		payment_entry.setup_party_account_field()
 		payment_entry.set_missing_values()
@@ -933,6 +1008,11 @@ class PaymentRequest(Document):
 
 	def check_if_payment_entry_exists(self):
 		if self.status == "Paid":
+			# @dokos: the entry may have settled an invoice raised from the reference, or nothing at
+			# all when booked on account, so its own link back to the request is the reliable guard.
+			if frappe.db.exists("Payment Entry", {"payment_request": self.name, "docstatus": ["<", 2]}):
+				frappe.throw(_("A payment entry for this reference exists already"), title=_("Error"))
+
 			if frappe.db.exists(
 				"Payment Entry Reference",
 				{"reference_name": self.reference_name, "docstatus": ["<", 2]},
@@ -1045,6 +1125,9 @@ class PaymentRequest(Document):
 		    - Outstanding Amount of Payment Request.\n
 		Payment Request is doc itself and references are the rows of Payment Entry.
 		"""
+		if not references:  # @dokos: an on-account collection allocates to nothing
+			return
+
 		if len(references) == 1:
 			references[0].payment_request = self.name
 			return
