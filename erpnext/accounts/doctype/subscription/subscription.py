@@ -598,3 +598,52 @@ def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> N
 			and getdate(doc.to_date) == getdate(subscription.current_invoice_end)
 		):
 			subscription.set_state("sales_invoice", doc.name)
+
+
+def reopen_credited_future_period(doc: SalesInvoice, method: str | None = None) -> None:
+	"""Make a subscription period billable again after a credit note on the order billed
+	ahead of it.
+
+	The subscription keeps pointing at the credited order, and only lets go of it when the
+	period rolls over -- which happens once that period has ended. Until then nothing is
+	ordered nor invoiced at all (dokos/dokos#696).
+
+	Periods already under way are out of scope: there the subscription is meant to move on
+	to the next period rather than bill the credited one again.
+	"""
+	credited_orders = get_credited_orders_of_future_periods(doc)
+	if not credited_orders:
+		return
+
+	for order in credited_orders:
+		frappe.get_doc("Sales Order", order).update_status("Closed")
+
+	subscription: Subscription = frappe.get_doc("Subscription", doc.subscription)  # type: ignore
+	subscription.clear_period_state()
+
+
+def get_credited_orders_of_future_periods(doc: SalesInvoice) -> list[str]:
+	"""Sales orders fully reversed by a subscription credit note, and only when every one of
+	them covers a period that has not started yet.
+
+	A partial credit note is left alone: re-ordering the whole period would bill the customer
+	for more than was credited back to them.
+	"""
+	if not (doc.subscription and doc.is_return and doc.return_against):
+		return []
+
+	credited_total = frappe.db.get_value("Sales Invoice", doc.return_against, "grand_total")
+	if flt(doc.grand_total + credited_total, doc.precision("grand_total")) != 0:
+		return []
+
+	credited_orders = list({item.sales_order for item in doc.items if item.sales_order})
+	if not credited_orders:
+		return []
+
+	period_starts = frappe.get_all(
+		"Sales Order", filters={"name": ("in", credited_orders)}, pluck="from_date"
+	)
+	if not all(start and getdate(start) > getdate(nowdate()) for start in period_starts):
+		return []
+
+	return credited_orders
