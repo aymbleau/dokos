@@ -25,7 +25,7 @@
 			:rows="tableData"
 			:columns="columns"
 			selectable
-			:search-fields="['party', 'reference_string', 'mode_of_payment', 'amount']"
+			:search-fields="['party', 'party_name', 'reference_string', 'mode_of_payment', 'amount']"
 			:search-placeholder="__('Search party, reference or amount')"
 			:placeholder="__('No matching document found for your selection')"
 			@update:selection="onSelectionChange"
@@ -64,6 +64,7 @@ const formatLink = (value) =>
 const columns = [
 	{ field: "date", label: __("Date"), format: formatDate, sortable: true },
 	{ field: "party", label: __("Party"), primary: true },
+	{ field: "party_name", label: __("Party Name"), hidden: true },
 	{ field: "reference_string", label: __("Reference") },
 	{ field: "mode_of_payment", label: __("Mode of payment") },
 	{

@@ -22,6 +22,13 @@ PARTY_FIELD = {
 	"Expense Claim": "employee_name",
 }
 
+PARTY_NAME_FIELD = {
+	"Payment Entry": "party_name",
+	"Sales Invoice": "customer_name",
+	"Purchase Invoice": "supplier_name",
+	"Expense Claim": "employee_name",
+}
+
 PARTY_TYPES = {
 	"Sales Invoice": "Customer",
 	"Purchase Invoice": "Supplier",
@@ -121,6 +128,7 @@ class BankTransactionMatch:
 	def get_filtered_results(self, query_result):
 		filtered_result = []
 		party_field = PARTY_FIELD.get(self.document_type)
+		party_name_field = PARTY_NAME_FIELD.get(self.document_type)
 		reference_field = self.get_reference_field()
 		date_field = self.get_reference_date_field()
 
@@ -136,6 +144,7 @@ class BankTransactionMatch:
 							**{
 								"amount": result.get("unreconciled_from_amount", 0) * -1,
 								"party": result.get(party_field),
+								"party_name": result.get(party_name_field),
 								"reference_date": result.get(date_field),
 								"reference_string": f'{result.get("name")}: {result.get(reference_field)}',
 								"unreconciled_amount": result.get("unreconciled_from_amount", 0),
@@ -154,6 +163,7 @@ class BankTransactionMatch:
 							**{
 								"amount": result.get("unreconciled_to_amount", 0),
 								"party": result.get(party_field),
+								"party_name": result.get(party_name_field),
 								"reference_date": result.get(date_field),
 								"reference_string": f'{result.get("name")}: {result.get(reference_field)}',
 								"unreconciled_amount": result.get("unreconciled_to_amount", 0),
@@ -182,6 +192,7 @@ class BankTransactionMatch:
 							* -1
 						),
 						"party": x.get(party_field),
+						"party_name": x.get(party_name_field),
 						"reference_date": x.get(date_field),
 						"reference_string": f'{x.get("name")}: {x.get(reference_field)}',
 						"mode_of_payment": x.get("mode_of_payment"),
@@ -210,6 +221,7 @@ class BankTransactionMatch:
 							else flt(x.get("outstanding_amount", 0))
 						),
 						"party": x.get(party_field),
+						"party_name": x.get(party_name_field),
 						"reference_date": x.get(date_field),
 						"reference_string": f'{x.get("name")}: {x.get(reference_field)}',
 						"mode_of_payment": x.get("mode_of_payment"),
@@ -226,6 +238,7 @@ class BankTransactionMatch:
 						"amount": x.get("unreconciled_amount")
 						or (x.get("total_amount_reimbursed", 0) - x.get("total_sanctioned_amount", 0)),
 						"party": x.get(party_field),
+						"party_name": x.get(party_name_field),
 						"reference_date": x.get(date_field),
 						"reference_string": f'{x.get("name")}: {x.get(reference_field)}',
 						"mode_of_payment": x.get("mode_of_payment"),
