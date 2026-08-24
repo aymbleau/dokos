@@ -40,10 +40,15 @@ const DATE_FORMAT = "YYYY-MM-DD";
 const DEFAULT_PERIOD = "this month";
 const CALENDAR_UNITS = ["week", "month", "quarter", "year"];
 
-const PERIOD_SECTIONS = [
-	["Today", "Yesterday"],
-	["This Week", "This Month", "This Quarter"],
-	["Last Month", "Last Quarter", "Last 90 Days"],
+const PERIODS = [
+	"Today",
+	"Yesterday",
+	"This Week",
+	"This Month",
+	"This Quarter",
+	"Last Month",
+	"Last Quarter",
+	"Last 90 Days",
 ];
 
 // Anchored on the site's date, not the browser's timezone.
@@ -74,22 +79,17 @@ function get_period_date_range(period) {
 	return to_date_strings([anchor.clone().startOf(unit), anchor.clone().endOf(unit)]);
 }
 
-function get_period_sections() {
-	return PERIOD_SECTIONS.map((periods) => ({
-		group: "",
-		hide_label: true,
-		options: frappe.ui.filter_utils
-			.get_timespan_options(periods)
-			.map((option) => ({ ...option, date_range: get_period_date_range(option.value) }))
-			.filter((option) => option.date_range),
-	}));
+// Recomputed on each call so the ranges stay correct across a midnight rollover.
+function get_period_options() {
+	return frappe.ui.filter_utils
+		.get_timespan_options(PERIODS)
+		.map((option) => ({ ...option, date_range: get_period_date_range(option.value) }))
+		.filter((option) => option.date_range);
 }
 
-function find_period(date_range, sections = get_period_sections()) {
+function find_period(date_range, options = get_period_options()) {
 	const [from_date, to_date] = date_range || [];
-	return sections
-		.flatMap((section) => section.options)
-		.find((option) => option.date_range[0] === from_date && option.date_range[1] === to_date);
+	return options.find((option) => option.date_range[0] === from_date && option.date_range[1] === to_date);
 }
 
 async function resolve_default_bank_account(company) {
@@ -218,6 +218,9 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 			},
 		});
 
+		// After date_range exists — update_period_label() reads this.date_range.
+		me.update_period_label();
+
 		this.make_reconciliation_tool();
 
 		me.add_actions();
@@ -225,46 +228,29 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 
 	add_period_dropdown() {
 		const me = this;
-		const $wrapper = $('<div class="form-group col-md-2 period-filter"></div>').appendTo(
-			me.page.page_form
-		);
 
-		me.$period_button = frappe.ui
-			.dropdown({
-				button: {
-					label: __("Period"),
-					size: "sm",
-					icon_right: "chevron-down",
-				},
-				options: () => {
-					const sections = get_period_sections();
-					const selected = find_period(me.date_range, sections);
-					return sections.map((section) => ({
-						...section,
-						options: section.options.map((option) => ({
-							label: option.label,
-							selected: option === selected,
-							onclick: () => me.page.fields_dict.date_range.set_value(option.date_range),
-						})),
-					}));
-				},
-			})
-			.css({
-				width: "100%",
-				"justify-content": "space-between",
-				"--bt-fill-bg": "var(--control-bg)", // match the input-xs fields
-			})
-			.appendTo($wrapper);
-
-		// icons.scss centers .icon with margin: 0 auto, which fights this flex row
-		me.$period_button.find(".icon").css({ margin: 0, "flex-shrink": 0 });
-
-		me.update_period_label();
+		me.page.add_field({
+			fieldtype: "Select",
+			label: __("Period"),
+			fieldname: "period",
+			options: [
+				{ label: __("Custom"), value: "" },
+				...get_period_options().map(({ label, value }) => ({ label, value })),
+			],
+			onchange: function () {
+				if (!this.value) return;
+				const option = get_period_options().find((opt) => opt.value === this.value);
+				if (option) me.page.fields_dict.date_range.set_value(option.date_range);
+			},
+		});
 	}
 
 	update_period_label() {
 		const period = find_period(this.date_range);
-		this.$period_button.find(".es-button__label").text(period ? period.label : __("Custom"));
+		// set_input, not set_value: page fields have no doc, so the "value unchanged"
+		// guard in validate_and_set_in_model never fires and set_value would bounce
+		// back through the period/date_range onchange handlers forever.
+		this.page.fields_dict.period.set_input(period ? period.value : "");
 	}
 
 	make_reconciliation_tool() {
