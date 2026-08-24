@@ -1496,6 +1496,20 @@ def get_irequest_status(
 	return res
 
 
+def _has_taken_payment(payment_requests: list) -> bool:  # @dokos
+	"""Whether money reached these requests, whatever state they were left in: the gateway
+	authorized it (booking it may have failed afterwards), or a Payment Entry was submitted
+	against them - v2 gateways log to Payment Session Log rather than Integration Request,
+	so the Payment Entry is the only trace they leave here."""
+	if not payment_requests:
+		return False
+
+	return bool(
+		get_irequest_status(payment_requests, ("Authorized",))
+		or frappe.db.exists("Payment Entry", {"payment_request": ("in", payment_requests), "docstatus": 1})
+	)
+
+
 def cancel_old_payment_requests(ref_dt, ref_dn):
 	PR = frappe.qb.DocType("Payment Request")
 
@@ -1511,13 +1525,12 @@ def cancel_old_payment_requests(ref_dt, ref_dn):
 		.run(as_dict=True)
 	):
 		# On a "Failed" request, "Completed" only means the webhook was handled - it carried the
-		# decline - so it must not block the request superseding it. "Authorized" does mean money
-		# was taken, and still blocks: `on_payment_authorized` failures are swallowed by the
-		# gateways, so an authorized payment can sit on a request left "Failed".  # @dokos
+		# decline - so it must not block the request superseding it. A request that took money
+		# and was left "Failed" still must: `set_failed` does not check the current status, so a
+		# late failure webhook can flip a paid request, and superseding it would charge the
+		# customer twice.  # @dokos
 		failed = [x.name for x in res if x.status == "Failed"]
-		if get_irequest_status([x.name for x in res if x.status != "Failed"]) or get_irequest_status(
-			failed, ("Authorized",)
-		):
+		if get_irequest_status([x.name for x in res if x.status != "Failed"]) or _has_taken_payment(failed):
 			frappe.throw(_("Another Payment Request is already processed"))
 		else:
 			for x in res:
