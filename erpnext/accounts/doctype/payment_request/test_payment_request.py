@@ -21,6 +21,7 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.tests.utils import ERPNextTestSuite
@@ -320,6 +321,115 @@ class TestPaymentRequest(ERPNextTestSuite):
 
 		so.reload()
 		self.assertEqual(so.per_billed, 100)
+
+	def _make_sales_order_payment_request(self, so):  # @dokos
+		return make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			recipient_id="hello@dokos.io",
+			mute_email=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway="_Test Gateway",
+		)
+
+	def _bill_sales_order(self, so):  # @dokos
+		"""Invoice the order behind the payer's back, as a manual invoice from the desk does."""
+		si = make_sales_invoice(so.name, ignore_permissions=True)
+		si.insert(ignore_permissions=True)
+		si.submit()
+
+		so.reload()
+		self.assertEqual(so.per_billed, 100)
+		return si
+
+	def _settle_invoice(self, si, amount=None):  # @dokos
+		"""Pay the invoice by other means, as a direct debit presented in the meantime would."""
+		pe = get_payment_entry("Sales Invoice", si.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "_Test Direct Debit"
+		pe.reference_date = nowdate()
+		if amount:
+			pe.paid_amount = pe.received_amount = amount
+			pe.references[0].allocated_amount = amount
+
+		pe.insert(ignore_permissions=True).submit()
+		si.reload()
+		return pe
+
+	def test_gateway_payment_settles_invoice_raised_after_the_request(self):  # @dokos
+		# A gateway session outlives the state that authorised it: the order is invoiced while the
+		# payer is on the gateway page, and the callback lands on an order closed to payment.
+		# The collection must reach the invoice instead of raising "Can only make payment against
+		# unbilled Sales Order" and being lost.
+		so = make_sales_order(currency="INR")
+		pr = self._make_sales_order_payment_request(so)
+		si = self._bill_sales_order(so)
+
+		pe = pr.set_as_paid()
+
+		self.assertEqual(pe.docstatus, 1)
+		self.assertEqual(
+			[(row.reference_doctype, row.reference_name) for row in pe.references],
+			[("Sales Invoice", si.name)],
+		)
+
+		si.reload()
+		self.assertEqual(si.outstanding_amount, 0)
+		self.assertEqual(si.status, "Paid")
+
+		# the invoice already raised is settled, not doubled by make_invoice()
+		invoices = frappe.get_all(
+			"Sales Invoice Item",
+			filters={"sales_order": so.name, "docstatus": 1},
+			pluck="parent",
+			distinct=True,
+		)
+		self.assertEqual(invoices, [si.name])
+
+	def test_gateway_payment_is_booked_on_account_when_nothing_is_owed(self):  # @dokos
+		# The safety net: the order is billed and the invoice already settled by other means (a
+		# direct debit presented in the meantime). There is nothing left to allocate, so the
+		# collection lands unallocated on the customer account rather than being refused — a
+		# misallocated advance is undone in seconds, a lost collection needs a refund.
+		so = make_sales_order(currency="INR")
+		pr = self._make_sales_order_payment_request(so)
+		si = self._bill_sales_order(so)
+
+		self._settle_invoice(si)
+		self.assertEqual(si.outstanding_amount, 0)
+
+		pe = pr.set_as_paid()
+
+		self.assertEqual(pe.docstatus, 1)
+		self.assertEqual(pe.references, [])
+		self.assertEqual(pe.party, so.customer)
+		self.assertEqual(pe.unallocated_amount, pr.grand_total)
+
+		pr.reload()
+		# the entry allocates to nothing, so only its own link back to the request can stop the
+		# request being cancelled out from under a submitted collection
+		self.assertRaises(frappe.ValidationError, pr.cancel)
+
+	def test_gateway_payment_allocates_only_the_invoice_outstanding(self):  # @dokos
+		# The invoice raised from the order was partly settled in the meantime. Allocating the
+		# full request amount would be refused as over-allocation, so cap it at what is still
+		# owed and leave the remainder unallocated.
+		so = make_sales_order(currency="INR")
+		pr = self._make_sales_order_payment_request(so)
+		si = self._bill_sales_order(so)
+
+		self._settle_invoice(si, amount=400)
+		self.assertEqual(si.outstanding_amount, 600)
+
+		pe = pr.set_as_paid()
+
+		self.assertEqual(pe.docstatus, 1)
+		self.assertEqual(pe.references[0].allocated_amount, 600)
+		self.assertEqual(pe.unallocated_amount, pr.grand_total - 600)
+
+		si.reload()
+		self.assertEqual(si.outstanding_amount, 0)
 
 	def test_non_sales_order_reference_does_not_make_sales_invoice(self):
 		# Guard the tightened default: make_sales_invoice must default to True *only* for Sales
