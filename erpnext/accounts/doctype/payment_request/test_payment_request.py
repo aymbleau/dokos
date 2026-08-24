@@ -2445,7 +2445,9 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		)
 		self._log_processed_webhook(pr.name, "payment_intent.created")
 
-		self.assertRaises(frappe.ValidationError, cancel_old_payment_requests, "Sales Order", so.name)
+		self.assertRaisesRegex(
+			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
+		)
 		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
 
 	def test_authorized_payment_on_a_failed_request_still_blocks(self):
@@ -2459,5 +2461,25 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		self._log_processed_webhook(pr.name, "payment.authorized", status="Authorized")
 		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
 
-		self.assertRaises(frappe.ValidationError, cancel_old_payment_requests, "Sales Order", so.name)
+		self.assertRaisesRegex(
+			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
+		)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
+
+	def test_settled_payment_on_a_failed_request_still_blocks(self):
+		"""`set_failed` does not check the current status, so a late failure webhook flips an
+		already settled request to "Failed". Its Payment Entry is the only trace a v2 gateway
+		leaves here, and it must keep the request from being superseded."""
+		so = self._make_submitted_cart_order()
+
+		pr = make_payment_request(
+			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+		)
+		pr.set_as_paid()
+		self._log_processed_webhook(pr.name, "payment_intent.payment_failed")
+		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
+
+		self.assertRaisesRegex(
+			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
+		)
 		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
