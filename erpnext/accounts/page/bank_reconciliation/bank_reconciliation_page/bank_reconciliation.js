@@ -218,7 +218,7 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 			},
 		});
 
-		// After date_range exists — the period field's onchange writes into it.
+		// After date_range exists — update_period_label() reads this.date_range.
 		me.update_period_label();
 
 		this.make_reconciliation_tool();
@@ -247,7 +247,10 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 
 	update_period_label() {
 		const period = find_period(this.date_range);
-		this.page.fields_dict.period.set_value(period ? period.value : "");
+		// set_input, not set_value: page fields have no doc, so the "value unchanged"
+		// guard in validate_and_set_in_model never fires and set_value would bounce
+		// back through the period/date_range onchange handlers forever.
+		this.page.fields_dict.period.set_input(period ? period.value : "");
 	}
 
 	make_reconciliation_tool() {
