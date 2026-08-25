@@ -670,7 +670,10 @@ class PaymentRequest(Document):
 			frappe.flags.mute_messages = False
 
 		if self.status != "Paid":
-			self.db_set("status", "Paid", commit=True)
+			# @dokos: the commit keeps a confirmed collection recorded even if the caller fails
+			# afterwards. Under test it would also escape ERPNextTestSuite's rollback and leave
+			# this entry behind as an advance, which the later tests of the suite count.
+			self.db_set("status", "Paid", commit=not frappe.flags.in_test)
 
 		return payment_entry
 
