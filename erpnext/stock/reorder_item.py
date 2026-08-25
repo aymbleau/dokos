@@ -363,6 +363,8 @@ def get_comapny_wise_users(company):
 	if frappe.db.count("Company") == 1:
 		return []
 
+	companies = [company]
+
 	permissions = frappe.get_all(
 		"User Permission",
 		filters={"allow": "Company", "for_value": ("in", [company, *get_ancestors_of("Company", company)])},

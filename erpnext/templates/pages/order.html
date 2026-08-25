@@ -155,4 +155,11 @@
 			</div>
 		</div>
 	{% endif %}
+
+	{% if doc.terms %}
+		<div class="terms-and-condition text-muted small">
+			<hr>
+			<p>{{ frappe.sanitize_html(doc.terms) }}</p>
+		</div>
+	{% endif %}
 {% endblock %}

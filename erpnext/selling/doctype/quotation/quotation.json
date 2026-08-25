@@ -350,7 +350,6 @@
   {
    "collapsible": 1,
    "collapsible_depends_on": "eval:doc.currency && doc.currency != erpnext.get_currency(doc.company)",
-   "depends_on": "eval:doc.party_name",
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
    "label": "Currency and Price List",
@@ -1193,7 +1192,7 @@
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-12 10:00:00.000000",
+ "modified": "2026-08-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",

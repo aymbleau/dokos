@@ -42,10 +42,8 @@ def insert_into_bom():
 					"uom": item.stock_uom,
 					"conversion_factor": 1,
 					"qty": item.stock_qty,
-					"valuation_type": "Valuation Rate",
+					"is_legacy": 1,
 					"secondary_item_type": "Scrap",
-					"cost": item.amount,
-					"base_cost": item.base_amount,
 				}
 			)
 			secondary_item.insert()

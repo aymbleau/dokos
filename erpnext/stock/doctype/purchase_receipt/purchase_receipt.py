@@ -294,9 +294,6 @@ class PurchaseReceipt(BuyingController):
 
 		self.check_purchase_order_on_hold_or_close("purchase_order")
 
-		if self.subcontracting_receipt and not self.is_return:
-			validate_single_purchase_receipt(self.subcontracting_receipt, self.name)
-
 		if getdate(self.posting_date) > getdate(nowdate()):
 			throw(_("Posting Date cannot be future date"))
 
@@ -462,7 +459,7 @@ class PurchaseReceipt(BuyingController):
 	def on_cancel(self):
 		super().on_cancel()
 
-		self.check_for_on_hold_or_closed_status("Purchase Order", "purchase_order")
+		self.check_purchase_order_on_hold_or_close("purchase_order")
 
 		self.update_prevdoc_status()
 		self.update_billing_status()

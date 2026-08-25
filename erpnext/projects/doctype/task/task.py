@@ -140,48 +140,31 @@ class Task(NestedSet):
 			"Project", self.project, ["expected_start_date", "expected_end_date"]
 		)
 
-		for fieldname in ("exp_start_date", "exp_end_date"):
+		for fieldname in ("exp_start_date", "exp_end_date", "act_start_date", "act_end_date"):
 			task_date = self.get(fieldname)
 			if not task_date:
 				continue
 			task_date = getdate(task_date)
 
 			if project_end_date and date_diff(getdate(project_end_date), task_date) < 0:
-				self.report_date_conflict(
+				frappe.throw(
 					_("{0}'s {1} cannot be after {2}'s Expected End Date.").format(
 						get_link_to_form("Task", self.name),
 						_(self.meta.get_label(fieldname)),
 						get_link_to_form("Project", self.project),
 					),
-					fieldname,
-					"project",
+					frappe.exceptions.InvalidDates,
 				)
 
 			if project_start_date and date_diff(task_date, getdate(project_start_date)) < 0:
-				self.report_date_conflict(
+				frappe.throw(
 					_("{0}'s {1} cannot be before {2}'s Expected Start Date.").format(
 						get_link_to_form("Task", self.name),
 						_(self.meta.get_label(fieldname)),
 						get_link_to_form("Project", self.project),
 					),
-					fieldname,
-					"project",
+					frappe.exceptions.InvalidDates,
 				)
-
-	def report_date_conflict(self, message: str, *fieldnames: str):
-		"""Refuse a date conflict this save causes; warn when a reschedule causes it."""
-		if not self.flags.rescheduled:
-			if self.is_new() or any(self.has_value_changed(fieldname) for fieldname in fieldnames):
-				frappe.throw(message, frappe.exceptions.InvalidDates)
-			return
-
-		frappe.msgprint(
-			_("{0} was moved after the task it depends on. {1}").format(
-				get_link_to_form("Task", self.name), message
-			),
-			title=_("Schedule Conflict"),
-			indicator="orange",
-		)
 
 	def validate_status(self):
 		if self.is_template and self.status != "Template":

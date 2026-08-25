@@ -439,7 +439,66 @@ class SubcontractingReceipt(SubcontractingController):
 
 		for item in list(self.items):
 			if item.bom:
-				self.add_secondary_items_of_fg_row(item)
+				bom = frappe.get_doc("BOM", item.bom)
+				for secondary_item in bom.secondary_items:
+					per_unit = secondary_item.stock_qty / bom.quantity
+					received_qty = flt(item.received_qty * per_unit, item.precision("received_qty"))
+					qty = flt(
+						item.received_qty * (per_unit - (secondary_item.process_loss_qty / bom.quantity)),
+						item.precision("qty"),
+					)
+					if not secondary_item.is_legacy:
+						lcv_cost_per_qty = (
+							flt(item.landed_cost_voucher_amount) / flt(item.qty) if flt(item.qty) else 0.0
+						)
+						fg_item_cost = (
+							flt(item.rm_cost_per_qty)
+							+ flt(item.secondary_items_cost_per_qty)
+							+ flt(item.additional_cost_per_qty)
+							+ flt(lcv_cost_per_qty)
+							+ flt(item.service_cost_per_qty)
+						) * flt(item.received_qty)
+						rate = (
+							(item.amount if self.is_new() else fg_item_cost)
+							* (secondary_item.cost_allocation_per / 100)
+						) / qty
+					else:
+						rate = (
+							get_valuation_rate(
+								secondary_item.item_code,
+								self.set_warehouse,
+								self.doctype,
+								self.name,
+								currency=erpnext.get_company_currency(self.company),
+								company=self.company,
+							)
+							or secondary_item.rate
+						)
+
+					self.append(
+						"items",
+						{
+							"secondary_item_type": secondary_item.secondary_item_type,
+							"is_legacy_scrap_item": secondary_item.is_legacy,
+							"reference_name": item.name,
+							"item_code": secondary_item.item_code,
+							"item_name": secondary_item.item_name,
+							"qty": received_qty
+							if not secondary_item.is_legacy
+							else flt(item.qty) * (flt(secondary_item.stock_qty) / flt(bom.quantity)),
+							"received_qty": received_qty,
+							"process_loss_qty": received_qty - qty,
+							"stock_uom": secondary_item.stock_uom,
+							"rate": rate,
+							"rm_cost_per_qty": 0,
+							"service_cost_per_qty": 0,
+							"additional_cost_per_qty": 0,
+							"secondary_items_cost_per_qty": 0,
+							"amount": qty * rate,
+							"warehouse": self.set_warehouse,
+							"rejected_warehouse": self.rejected_warehouse,
+						},
+					)
 
 		if recalculate_rate:
 			self.set_additional_costs()
@@ -571,7 +630,7 @@ class SubcontractingReceipt(SubcontractingController):
 
 	def remove_secondary_items(self):
 		for item in list(self.items):
-			if item.secondary_item_type or item.valuation_type:
+			if item.secondary_item_type or item.is_legacy_scrap_item:
 				self.remove(item)
 			else:
 				item.secondary_items_cost_per_qty = 0
@@ -694,17 +753,11 @@ class SubcontractingReceipt(SubcontractingController):
 		secondary_items_cost_map = {}
 		percentage_rows = []
 		for item in self.get("items") or []:
-			if not (item.secondary_item_type or item.valuation_type):
-				continue
-
-			if item.valuation_type in ("Valuation Rate", "Manual"):
-				if item.valuation_type == "Valuation Rate":
-					# Recomputed every time: a rate fetched against another warehouse
-					# must not stick to the row when the warehouse changes.
-					item.rate = self.get_secondary_item_valuation_rate(item)
-				item.amount = flt(item.qty) * flt(item.rate)
-				secondary_items_cost_map[item.reference_name] = (
-					secondary_items_cost_map.get(item.reference_name, 0) + item.amount
+			if item.secondary_item_type or item.is_legacy_scrap_item:
+				qty = (
+					flt(item.qty)
+					if item.is_legacy_scrap_item
+					else (flt(item.received_qty) - flt(item.process_loss_qty))
 				)
 			else:
 				percentage_rows.append(item)
@@ -714,7 +767,7 @@ class SubcontractingReceipt(SubcontractingController):
 		received_qty_ratios = self.get_received_qty_ratios_for_return()
 		total_qty = total_amount = 0
 		for item in self.get("items") or []:
-			if not item.secondary_item_type and not item.valuation_type:
+			if not item.secondary_item_type and not item.is_legacy_scrap_item:
 				if item.qty:
 					if item.name in rm_cost_map:
 						item.rm_supp_cost = rm_cost_map[item.name]
@@ -788,7 +841,7 @@ class SubcontractingReceipt(SubcontractingController):
 
 	def validate_secondary_items(self):
 		for item in self.items:
-			if item.secondary_item_type or item.valuation_type:
+			if item.secondary_item_type or item.is_legacy_scrap_item:
 				if not item.qty:
 					frappe.throw(
 						_("Row #{0}: Secondary Item Qty cannot be zero").format(item.idx),

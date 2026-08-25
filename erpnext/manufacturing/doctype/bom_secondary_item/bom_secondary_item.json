@@ -6,6 +6,10 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
+  "secondary_item_type",
+  "rate",
+  "column_break_gres",
+  "is_legacy",
   "section_break_sbnk",
   "item_code",
   "item_name",
@@ -32,6 +36,7 @@
  ],
  "fields": [
   {
+   "depends_on": "eval:!doc.is_legacy",
    "fieldname": "secondary_item_type",
    "fieldtype": "Select",
    "in_list_view": 1,

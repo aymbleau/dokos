@@ -375,11 +375,6 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 				total_tax_intercept += tax_intercept_per_qty * flt(item.qty);
 			});
 
-			item._mapped_discount_inclusive_amount =
-				flt(item.mapped_additional_discount_amount) *
-				me.get_qty_in_stock_uom(item) *
-				(1 + total_tax_slope);
-
 			if (!me.discount_amount_applied && item.qty && (total_tax_intercept || total_tax_slope)) {
 				var amount = flt(item.amount) - total_tax_intercept;
 				item._unrounded_net_amount = amount / (1 + total_tax_slope);

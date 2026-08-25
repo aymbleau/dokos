@@ -423,7 +423,7 @@ class SubcontractingInwardOrder(SubcontractingController):
 
 			for rm_item in source.received_items:
 				qty = rm_item.received_qty - rm_item.work_order_qty - rm_item.returned_qty
-				if not rm_item.is_customer_provided_item or qty <= 0:
+				if not qty:
 					continue
 
 				target.append(
@@ -472,24 +472,25 @@ class SubcontractingInwardOrder(SubcontractingController):
 			allow_over = frappe.get_single_value("Selling Settings", "allow_delivery_of_overproduced_qty")
 			for fg_item in source.items:
 				qty = (
-					fg_item.produced_qty if allow_over else min(fg_item.qty, fg_item.produced_qty)
-				) - fg_item.delivered_qty
+					fg_item.produced_qty
+					if allow_over
+					else min(fg_item.qty, fg_item.produced_qty) - fg_item.delivered_qty
+				)
 				if qty < 0:
 					continue
 
 				scio_details.append(fg_item.name)
-				if qty > 0:
-					target.append(
-						"items",
-						{
-							"qty": qty,
-							"item_code": fg_item.item_code,
-							"s_warehouse": fg_item.delivery_warehouse,
-							"stock_uom": fg_item.stock_uom,
-							"scio_detail": fg_item.name,
-							"is_finished_item": 1,
-						},
-					)
+				target.append(
+					"items",
+					{
+						"qty": qty,
+						"item_code": fg_item.item_code,
+						"s_warehouse": fg_item.delivery_warehouse,
+						"stock_uom": fg_item.stock_uom,
+						"scio_detail": fg_item.name,
+						"is_finished_item": 1,
+					},
+				)
 
 			if (
 				frappe.get_single_value("Selling Settings", "deliver_secondary_items")
@@ -510,9 +511,6 @@ class SubcontractingInwardOrder(SubcontractingController):
 								"s_warehouse": secondary_item.warehouse,
 								"stock_uom": secondary_item.stock_uom,
 								"scio_detail": secondary_item.name,
-								# the `type` field was renamed to `secondary_item_type` on both the
-								# source child table and Stock Entry Detail; the upstream backport this
-								# was ported from predates that rename.
 								"secondary_item_type": secondary_item.secondary_item_type,
 							},
 						)
@@ -549,7 +547,7 @@ class SubcontractingInwardOrder(SubcontractingController):
 
 			for fg_item in source.items:
 				qty = fg_item.delivered_qty - fg_item.returned_qty
-				if qty <= 0:
+				if qty < 0:
 					continue
 
 				target.append(

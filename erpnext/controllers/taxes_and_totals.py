@@ -383,12 +383,6 @@ class calculate_taxes_and_totals:
 				total_tax_slope += tax.tax_fraction_for_current_item
 				total_tax_intercept += tax_intercept_per_qty * flt(item.qty)
 
-			item._mapped_discount_inclusive_amount = (
-				flt(item.get("mapped_additional_discount_amount"))
-				* get_qty_in_stock_uom(item)
-				* (1 + total_tax_slope)
-			)
-
 			if not self.discount_amount_applied and item.qty and (total_tax_slope or total_tax_intercept):
 				amount = flt(item.amount) - total_tax_intercept
 

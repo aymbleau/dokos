@@ -864,7 +864,7 @@ def send():
 
 
 @frappe.whitelist()
-def get_digest_msg(name: str):
+def get_digest_msg(name):
 	email_digest = frappe.get_doc("Email Digest", name)
 	email_digest.check_permission()
 	return email_digest.get_msg_html()
