@@ -1009,9 +1009,7 @@ class PaymentRequest(Document):
 
 			if frappe.db.exists(
 				"Payment Entry Reference",
-				filters={"reference_name": self.reference_name, "docstatus": ["<", 2]},
-				fields=["parent"],
-				limit=1,
+				{"reference_name": self.reference_name, "docstatus": ["<", 2]},
 			):
 				frappe.throw(_("A payment entry for this reference exists already"), title=_("Error"))
 
