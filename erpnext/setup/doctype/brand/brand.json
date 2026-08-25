@@ -88,7 +88,7 @@
  "idx": 1,
  "image_field": "image",
  "links": [],
- "modified": "2025-12-26 12:19:05.419688",
+ "modified": "2026-08-21 23:11:40.278512",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Brand",
@@ -135,6 +135,10 @@
    "read": 1,
    "report": 1,
    "role": "Accounts User"
+  },
+  {
+   "role": "Website Manager",
+   "select": 1
   }
  ],
  "quick_entry": 1,
