@@ -2479,3 +2479,95 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		cancel_old_payment_requests("Sales Order", so.name)
 
 		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 2)
+
+	def _log_processed_webhook(self, payment_request, description, status="Completed"):
+		"""An Integration Request as a gateway webhook leaves it: 'Completed' means the webhook
+		was processed without raising, whatever the payment outcome it carried."""
+		frappe.get_doc(
+			{
+				"doctype": "Integration Request",
+				"integration_request_service": "_Test Gateway",
+				"status": status,
+				"reference_doctype": "Payment Request",
+				"reference_docname": payment_request,
+				"request_description": description,
+			}
+		).insert(ignore_permissions=True)
+
+	def test_shopping_cart_retries_after_failed_payment_logged_by_a_webhook(self):
+		"""A declined payment leaves the request Failed *and* its webhooks logged as Completed.
+		Those Integration Requests trace a refusal, so they must not block the fresh request
+		that supersedes it - otherwise the portal 'Pay' button throws for good."""
+		so = self._make_submitted_cart_order()
+
+		failed_pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			order_type="Shopping Cart",
+			submit_doc=1,
+			return_doc=1,
+		)
+		self._log_processed_webhook(failed_pr.name, "payment_intent.created")
+		self._log_processed_webhook(failed_pr.name, "payment_intent.payment_failed")
+		frappe.db.set_value("Payment Request", failed_pr.name, "status", "Failed")
+
+		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", failed_pr.name, "docstatus"), 2)
+		fresh = frappe.get_all(
+			"Payment Request",
+			filters={"reference_name": so.name, "docstatus": 1},
+			fields=["name", "status"],
+		)
+		self.assertEqual(len(fresh), 1)
+		self.assertNotEqual(fresh[0].name, failed_pr.name)
+		self.assertEqual(fresh[0].status, "Requested")
+
+	def test_payment_request_in_progress_still_blocks_a_new_one(self):
+		"""Counterpart of the test above: a request that is still Requested and has reached the
+		gateway is a payment in progress, and must keep blocking."""
+		so = self._make_submitted_cart_order()
+
+		pr = make_payment_request(
+			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+		)
+		self._log_processed_webhook(pr.name, "payment_intent.created")
+
+		self.assertRaisesRegex(
+			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
+		)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
+
+	def test_authorized_payment_on_a_failed_request_still_blocks(self):
+		"""An "Authorized" webhook means money was taken, whatever state the request was left in.
+		Superseding such a request would risk charging the customer twice."""
+		so = self._make_submitted_cart_order()
+
+		pr = make_payment_request(
+			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+		)
+		self._log_processed_webhook(pr.name, "payment.authorized", status="Authorized")
+		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
+
+		self.assertRaisesRegex(
+			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
+		)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
+
+	def test_settled_payment_on_a_failed_request_still_blocks(self):
+		"""`set_failed` does not check the current status, so a late failure webhook flips an
+		already settled request to "Failed". Its Payment Entry is the only trace a v2 gateway
+		leaves here, and it must keep the request from being superseded."""
+		so = self._make_submitted_cart_order()
+
+		pr = make_payment_request(
+			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+		)
+		pr.set_as_paid()
+		self._log_processed_webhook(pr.name, "payment_intent.payment_failed")
+		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
+
+		self.assertRaisesRegex(
+			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
+		)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
