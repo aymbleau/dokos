@@ -194,6 +194,7 @@
   }
  ],
  "quick_entry": 1,
+ "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "search_fields": "blanket_order_type, to_date",
  "sort_field": "creation",

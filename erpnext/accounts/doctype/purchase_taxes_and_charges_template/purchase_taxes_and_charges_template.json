@@ -105,13 +105,24 @@
   },
   {
    "read": 1,
-   "role": "Purchase User"
-  },
-  {
-   "role": "Accounts Manager",
+   "role": "Purchase User",
    "select": 1
   },
   {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
    "role": "Accounts User",
    "select": 1
   },
@@ -124,6 +135,7 @@
    "select": 1
   }
  ],
+ "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "show_title_field_in_link": 1,
  "sort_field": "creation",

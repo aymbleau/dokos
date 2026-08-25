@@ -119,6 +119,11 @@
    "write": 1
   },
   {
+   "read": 1,
+   "role": "Accounts User",
+   "select": 1
+  },
+  {
    "role": "Delivery Manager",
    "select": 1
   },

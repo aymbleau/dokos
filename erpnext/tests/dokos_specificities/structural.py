@@ -496,6 +496,10 @@ class TestDokosDoctypeDomainRestriction(ERPNextTestSuite):
 			("manufacturing", "production_plan"): "Manufacturing",
 			("manufacturing", "work_order"): "Manufacturing",
 			("manufacturing", "bom"): "Manufacturing",
+			("accounts", "purchase_taxes_and_charges_template"): "Buying",
+			("assets", "asset_maintenance_team"): "Assets",
+			("assets", "asset_shift_factor"): "Assets",
+			("manufacturing", "blanket_order"): "Manufacturing",
 		}
 		for (module, doctype), domain in guarded.items():
 			path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
@@ -507,6 +511,136 @@ class TestDokosDoctypeDomainRestriction(ERPNextTestSuite):
 				f"@dokos: {doctype}.json lost restrict_to_domain={domain!r} "
 				"(doctype-restricted-to-domain feature, commit 8821db8aa8)",
 			)
+
+
+class TestDokosDoctypePermissionGrants(ERPNextTestSuite):
+	"""Guard pre-existing @dokos permission rows on DocType JSON permission arrays.
+
+	MR !11536 (ft-pr-58334, "grant select on link targets to roles with write access")
+	ported an upstream commit that only ever *appends* new select-only permission rows.
+	On the fork, several of the target DocTypes already carried a broader @dokos
+	permission row for one of those same role names (dokos had granted the role more
+	than upstream ever had). The port's patch application replaced those pre-existing
+	rows with upstream's leaner select-only ones instead of keeping both, silently
+	downgrading (or in three cases entirely dropping) real permission grants -- e.g.
+	Sales Manager/Sales User lost amend/create/submit/write on POS Invoice, System
+	Manager lost all access to Shipping Rule. None of this carries an inline marker
+	(permissions live in DocType JSON), so only a source guard catches it.
+	"""
+
+	def test_doctype_permission_rows_not_downgraded(self):
+		import json
+
+		# (module, doctype) -> {role: set of truthy permission flags that must be present}
+		guarded = {
+			("accounts", "bank"): {
+				"Accounts Manager": {
+					"create",
+					"delete",
+					"email",
+					"export",
+					"print",
+					"read",
+					"report",
+					"select",
+					"share",
+					"write",
+				},
+				"Accounts User": {"read", "select"},
+			},
+			("accounts", "pos_invoice"): {
+				"Sales Manager": {
+					"amend",
+					"create",
+					"email",
+					"export",
+					"print",
+					"read",
+					"report",
+					"select",
+					"share",
+					"submit",
+					"write",
+				},
+				"Sales User": {
+					"amend",
+					"create",
+					"delete",
+					"email",
+					"if_owner",
+					"print",
+					"read",
+					"select",
+					"submit",
+					"write",
+				},
+			},
+			("accounts", "pos_profile"): {
+				"Sales User": {"read", "select"},
+			},
+			("accounts", "purchase_taxes_and_charges_template"): {
+				"Purchase User": {"read", "select"},
+				"Accounts Manager": {
+					"create",
+					"delete",
+					"email",
+					"export",
+					"print",
+					"read",
+					"report",
+					"select",
+					"share",
+					"write",
+				},
+				"Accounts User": {"read", "select"},
+			},
+			("accounts", "sales_taxes_and_charges_template"): {
+				"Accounts User": {"read", "select"},
+			},
+			("accounts", "shipping_rule"): {
+				"System Manager": {
+					"create",
+					"delete",
+					"email",
+					"export",
+					"print",
+					"read",
+					"report",
+					"select",
+					"share",
+					"write",
+				},
+			},
+		}
+		for (module, doctype), roles in guarded.items():
+			path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
+			with open(path) as f:
+				schema = json.load(f)
+			by_role: dict = {}
+			for row in schema.get("permissions", []):
+				by_role.setdefault(row.get("role"), set()).update(
+					k for k, v in row.items() if k != "role" and v
+				)
+			for role, required_flags in roles.items():
+				actual_flags = by_role.get(role, set())
+				missing = required_flags - actual_flags
+				self.assertFalse(
+					missing,
+					f"@dokos: {doctype}.json role={role!r} lost permission flags {sorted(missing)} "
+					"(pre-existing dokos permission grant, MR !11536 / ft-pr-58334)",
+				)
+
+	def test_sales_person_keeps_quick_entry(self):
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "doctype", "sales_person", "sales_person.json")
+		with open(path) as f:
+			schema = json.load(f)
+		self.assertEqual(
+			schema.get("quick_entry"),
+			1,
+			"@dokos: sales_person.json lost quick_entry=1 (MR !11536 / ft-pr-58334)",
+		)
 
 
 class TestDokosCompanyRestrictionPermlevel(ERPNextTestSuite):
