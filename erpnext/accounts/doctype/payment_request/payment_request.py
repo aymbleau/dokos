@@ -738,7 +738,9 @@ class PaymentRequest(Document):
 		)
 		return ("Sales Invoice", unpaid[0]) if unpaid else None
 
-	def limit_allocation_to_outstanding(self, payment_entry: "PaymentEntry") -> None:  # @dokos
+	def limit_allocation_to_outstanding(
+		self, payment_entry: "PaymentEntry", outstanding_amount: float
+	) -> None:  # @dokos
 		"""Cap each allocation at what the reference still owes.
 
 		Between the moment the payer opens the link and the moment the gateway confirms, the
@@ -746,15 +748,22 @@ class PaymentRequest(Document):
 		amount would then be refused and the collection lost, so book the excess as unallocated
 		on the party account, where it can be reconciled by hand. Rows capped to zero are dropped
 		by ``clear_unallocated_reference_document_rows`` on validation.
+
+		``row.outstanding_amount`` cannot be trusted here: ``get_payment_entry()`` fills it from
+		the requested ``party_amount`` whenever one is passed, not from the reference document, so
+		it already equals the (possibly stale) requested amount instead of what the reference truly
+		still owes. The real figure has to be supplied by the caller, read fresh off that document.
 		"""
+		outstanding_amount = flt(outstanding_amount)
 		for row in payment_entry.references:
 			if row.allocated_amount > 0:
 				# a reference already overpaid reports a negative outstanding: allocate nothing to it
 				# rather than a negative amount, which validation would refuse in turn
 				row.allocated_amount = flt(
-					max(0.0, min(flt(row.allocated_amount), flt(row.outstanding_amount))),
+					max(0.0, min(flt(row.allocated_amount), outstanding_amount)),
 					row.precision("allocated_amount"),
 				)
+				row.outstanding_amount = outstanding_amount
 
 	def create_payment_entry(self, submit=True, reference_no=None) -> "PaymentEntry":
 		"""create entry"""
@@ -824,7 +833,7 @@ class PaymentRequest(Document):
 		if settlement_reference is None:
 			payment_entry.references = []
 		else:
-			self.limit_allocation_to_outstanding(payment_entry)
+			self.limit_allocation_to_outstanding(payment_entry, ref_doc.outstanding_amount)
 		# @dokos
 
 		payment_entry.setup_party_account_field()
