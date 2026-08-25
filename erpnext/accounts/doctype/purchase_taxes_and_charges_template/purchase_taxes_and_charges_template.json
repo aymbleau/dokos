@@ -77,7 +77,7 @@
  "icon": "book-dashed",
  "idx": 1,
  "links": [],
- "modified": "2026-02-27 15:49:07.594091",
+ "modified": "2026-08-21 23:11:47.506282",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Taxes and Charges Template",
@@ -124,6 +124,14 @@
   {
    "read": 1,
    "role": "Accounts User",
+   "select": 1
+  },
+  {
+   "role": "Manufacturing Manager",
+   "select": 1
+  },
+  {
+   "role": "Stock Manager",
    "select": 1
   }
  ],

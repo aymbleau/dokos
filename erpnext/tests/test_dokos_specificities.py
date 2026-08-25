@@ -37,6 +37,9 @@ Accounting / GL
 - hooks.py branding (source_link + dokos_logo.svg app_logo_url) -> HERE (TestDokosStructuralGuards)
 - hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
 - Manufacturing DocTypes keep restrict_to_domain in their .json (commit 8821db8aa8) -> HERE (TestDokosDoctypeDomainRestriction)
+- Pre-existing @dokos permission grants on Bank/POS Invoice/POS Profile/Purchase &
+  Sales Taxes and Charges Template/Shipping Rule survive a permissions-only port that
+  only appends new roles (MR !11536 / ft-pr-58334)          -> HERE (TestDokosDoctypePermissionGrants)
 - Company Restrictions block stays permlevel-1 on Item/Customer/Supplier, granted to the
   master-manager role only (no legacy Sales User level-1 read row)  -> HERE
   (TestDokosCompanyRestrictionPermlevel)
@@ -740,6 +743,7 @@ from erpnext.tests.dokos_specificities.stock import (
 from erpnext.tests.dokos_specificities.structural import (
 	TestDokosCompanyRestrictionPermlevel,
 	TestDokosDoctypeDomainRestriction,
+	TestDokosDoctypePermissionGrants,
 	TestDokosStructuralGuards,
 	TestDokosTwentyFourHourClock,
 )
@@ -777,6 +781,8 @@ __all__ = [
 	"TestDokosCrmActivitiesTemplateEscaping",
 	"TestDokosCustomerStatus",
 	"TestDokosDefaultWarehouseLookup",
+	"TestDokosDoctypeDomainRestriction",
+	"TestDokosDoctypePermissionGrants",
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",
 	"TestDokosFranceRegional",
