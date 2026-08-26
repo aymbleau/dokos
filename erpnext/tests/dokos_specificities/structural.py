@@ -314,6 +314,27 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"come before the pappers_api_key / pappers_update_interval fields that depend on it",
 		)
 
+	def test_global_defaults_defines_demo_company_field(self):
+		# erpnext.setup.demo.create_demo_company/clear_demo_data and Company.on_trash()
+		# all call frappe.db.get_single_value("Global Defaults", "demo_company"), which
+		# frappe.throw()s the moment no field by that name is declared on the doctype
+		# (Dodock's get_single_value validates the fieldname via frappe.get_meta). PR
+		# #57124 added "demo_company" to global_defaults.json's field_order but never
+		# added the matching field definition, leaving the callers dormant until upstream
+		# PR #58351 wired one into Company.on_trash() -- a path every test teardown hits
+		# -- which turned it into a ValidationError on every company deletion.
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "doctype", "global_defaults", "global_defaults.json")
+		with open(path) as f:
+			schema = json.load(f)
+
+		field = next((df for df in schema["fields"] if df["fieldname"] == "demo_company"), None)
+		self.assertIsNotNone(field, "global_defaults.json is missing the demo_company field definition")
+		self.assertEqual(field.get("fieldtype"), "Link")
+		self.assertEqual(field.get("options"), "Company")
+		self.assertIn("demo_company", schema.get("field_order") or [])
+
 	def test_sales_order_keeps_dokos_field_order(self):
 		# @dokos: Sales Order carries three blocks of fork-only fields that live in the
 		# upstream sales_order.json and therefore carry no @dokos marker: the margin /

@@ -365,6 +365,11 @@ Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3
   pappers_api_key / pappers_update_interval fields that depend_on it; the port re-imported
   upstream's field_order, and prepare_for_import appends the leftovers at the end)         -> HERE
   (TestDokosStructuralGuards)
+- global_defaults.json defines the demo_company field (the port added it to field_order
+  but never added the field definition itself; dormant until upstream PR #58351 called
+  frappe.db.get_single_value("Global Defaults", "demo_company") from Company.on_trash(),
+  red-ing test_company / test_pappers on every company deletion)                          -> HERE
+  (TestDokosStructuralGuards)
 Proforma Invoice feature branch (ft-pr-57263) — form-builder save clobbered sales_order.json
 - sales_order.json keeps the @dokos margin section, Subscription & Auto Repeat tab and
   Payment Collection tab (dokos_payment_request_status is what payment_collection.js renders
