@@ -147,46 +147,22 @@ frappe.ui.form.on("Payment Request", {
 				__("Actions")
 			);
 
-			frm.add_custom_button(
-				__("Set as Paid"),
-				function () {
-					frappe
-						.call({
-							method: "set_as_paid",
-							doc: frm.doc,
-						})
-						.then((r) => {
-							if (!r.exc) {
-								frm.reload_doc();
-							} else {
-								frappe.show_alert({
-									message: __(
-										"An error occured during the payment flow. Please create the payment and the invoice manually."
-									),
-									indicator: "red",
-								});
-							}
-						});
-				},
-				__("Actions")
-			);
-		}
-	},
-	process_payment_immediately(frm) {
-		frm.add_custom_button(
-			__("Process payment immediately"),
-			function () {
-				frappe
-					.call({
-						method: "process_payment_immediately",
-						doc: frm.doc,
-					})
-					.then((r) => {
-						frm.reload_doc();
-						frappe.show_alert({
-							message: __("Payment successfully initialized"),
-							indicator: "green",
-						});
+	if (frm.doc.is_a_subscription && frm.doc.reference_doctype && frm.doc.reference_name) {
+		frappe.call({
+			method: "erpnext.accounts.doctype.payment_request.payment_request.get_subscription_details",
+			args: { reference_doctype: frm.doc.reference_doctype, reference_name: frm.doc.reference_name },
+			freeze: true,
+			callback: function (data) {
+				if (!data.exc) {
+					frm.clear_table("subscription_plans");
+					$.each(data.message || [], function (i, v) {
+						var d = frappe.model.add_child(
+							frm.doc,
+							"Subscription Plan Detail",
+							"subscription_plans"
+						);
+						d.qty = v.qty;
+						d.plan = v.plan;
 					});
 			},
 			__("Actions")

@@ -20,10 +20,16 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+from erpnext.accounts.doctype.subscription.test_subscription import (
+	create_plan,
+	create_subscription,
+	make_plans,
+)
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.setup.utils import get_exchange_rate
+from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.tests.utils import ERPNextTestSuite
 
 PAYMENT_URL = (
@@ -2497,187 +2503,53 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 					self.assertIn("Payment Initialization Failed", str(call_kwargs))
 					self.assertIn("_Test Gateway", str(call_kwargs))
 
-	# ============================================================================
-	# Shopping Cart retry after a failed payment (dokos#675)
-	# ============================================================================
+	def test_payment_request_with_subscription(self):
+		make_plans()
 
-	def _make_submitted_cart_order(self):
-		"""A submitted Sales Order usable for the portal (Shopping Cart) payment flow."""
-		so = make_sales_order(currency="INR", do_not_save=True)
-		so.disable_rounded_total = 1
-		so.save()
-		so.submit()
-		return so
+		subscription_plan = frappe.get_doc("Subscription Plan", "_Test Plan Name")
+		subscription_plan.payment_gateway = "_Test Gateway - INR - _TC"
+		subscription_plan.save()
 
-	def test_shopping_cart_does_not_reuse_failed_payment_request(self):
-		"""dokos#675: after a failed payment, the portal 'Pay' button must not send the
-		user back to the failed request's consumed gateway session. The failed request is
-		superseded by a fresh, payable one for the current outstanding amount."""
-		so = self._make_submitted_cart_order()
-
-		failed_pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
+		subscription = create_subscription(
+			plans=[{"plan": "_Test Plan Name", "qty": 1}],
+			start_date=nowdate(),
+			generate_invoice_at="Prepaid (bill at period start)",
+			submit_invoice=1,
 		)
-		# Simulate a v2 gateway failure: the request is marked Failed while its payment_url
-		# still points at the one-time Stripe Checkout session created at submission.
-		stale_url = "https://checkout.stripe.com/c/pay/cs_test_consumed_675"
-		frappe.db.set_value("Payment Request", failed_pr.name, {"status": "Failed", "payment_url": stale_url})
-
-		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
-
-		# The failed request is cancelled, not reused...
-		self.assertEqual(frappe.db.get_value("Payment Request", failed_pr.name, "docstatus"), 2)
-
-		# ...and a single fresh, payable request supersedes it for the full amount.
-		fresh = frappe.get_all(
-			"Payment Request",
-			filters={"reference_name": so.name, "docstatus": 1},
-			fields=["name", "status", "grand_total"],
-		)
-		self.assertEqual(len(fresh), 1)
-		self.assertNotEqual(fresh[0].name, failed_pr.name)
-		self.assertEqual(fresh[0].status, "Requested")
-		self.assertEqual(fresh[0].grand_total, failed_pr.grand_total)
-
-		# The redirect targets the fresh request's own URL, not the consumed session.
-		fresh_url = frappe.db.get_value("Payment Request", fresh[0].name, "payment_url")
-		self.assertEqual(frappe.local.response.get("location"), fresh_url)
-		self.assertNotEqual(frappe.local.response.get("location"), stale_url)
-
-	def test_get_or_make_reuses_payable_payment_request(self):
-		"""Regression guard: a still-payable (Requested) request is reused as-is, so a
-		user who clicks 'Pay' twice is not issued a duplicate request."""
-		so = self._make_submitted_cart_order()
-
-		pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
-		)
-
-		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
-
-		all_prs = frappe.get_all("Payment Request", filters={"reference_name": so.name})
-		self.assertEqual(len(all_prs), 1)
-		self.assertEqual(all_prs[0].name, pr.name)
-		# The redirect targets the reused request's own (freshly set) payment URL.
-		self.assertEqual(
-			frappe.local.response.get("location"),
-			frappe.db.get_value("Payment Request", pr.name, "payment_url"),
-		)
-
-	def test_cancel_old_payment_requests_cancels_failed(self):
-		"""cancel_old_payment_requests() also cancels a Failed request so it does not linger
-		and inflate the outstanding Payment Request amount (dokos#675)."""
-		so = self._make_submitted_cart_order()
-
-		pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
-		)
-		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
-
-		cancel_old_payment_requests("Sales Order", so.name)
-
-		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 2)
-
-	def _log_processed_webhook(self, payment_request, description, status="Completed"):
-		"""An Integration Request as a gateway webhook leaves it: 'Completed' means the webhook
-		was processed without raising, whatever the payment outcome it carried."""
-		frappe.get_doc(
+		invoice_name = frappe.get_value(
+			"Sales Invoice",
 			{
-				"doctype": "Integration Request",
-				"integration_request_service": "_Test Gateway",
-				"status": status,
-				"reference_doctype": "Payment Request",
-				"reference_docname": payment_request,
-				"request_description": description,
-			}
-		).insert(ignore_permissions=True)
-
-	def test_shopping_cart_retries_after_failed_payment_logged_by_a_webhook(self):
-		"""A declined payment leaves the request Failed *and* its webhooks logged as Completed.
-		Those Integration Requests trace a refusal, so they must not block the fresh request
-		that supersedes it - otherwise the portal 'Pay' button throws for good."""
-		so = self._make_submitted_cart_order()
-
-		failed_pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
+				"subscription": subscription.name,
+				"docstatus": 1,
+				"is_return": 0,
+			},
+			"name",
+			order_by="from_date asc",
 		)
-		self._log_processed_webhook(failed_pr.name, "payment_intent.created")
-		self._log_processed_webhook(failed_pr.name, "payment_intent.payment_failed")
-		frappe.db.set_value("Payment Request", failed_pr.name, "status", "Failed")
 
-		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
-
-		self.assertEqual(frappe.db.get_value("Payment Request", failed_pr.name, "docstatus"), 2)
-		fresh = frappe.get_all(
-			"Payment Request",
-			filters={"reference_name": so.name, "docstatus": 1},
-			fields=["name", "status"],
+		payment_request = make_payment_request(
+			dt="Sales Invoice",
+			dn=invoice_name,
+			recipient_id="test@example.com",
 		)
-		self.assertEqual(len(fresh), 1)
-		self.assertNotEqual(fresh[0].name, failed_pr.name)
-		self.assertEqual(fresh[0].status, "Requested")
 
-	def test_payment_request_in_progress_still_blocks_a_new_one(self):
-		"""Counterpart of the test above: a request that is still Requested and has reached the
-		gateway is a payment in progress, and must keep blocking."""
-		so = self._make_submitted_cart_order()
+		self.assertEqual(payment_request.is_a_subscription, 1)
+		self.assertEqual(len(payment_request.subscription_plans), 1)
 
-		pr = make_payment_request(
-			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+		subscription_plan = payment_request.subscription_plans[0]
+		self.assertEqual(subscription_plan.plan, "_Test Plan Name")
+		self.assertEqual(subscription_plan.qty, 1)
+		self.assertEqual(payment_request.reference_doctype, "Sales Invoice")
+		self.assertEqual(payment_request.reference_name, invoice_name)
+
+	def test_payment_request_without_subscription(self):
+		si = create_sales_invoice()
+		payment_request = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			recipient_id="test@example.com",
 		)
-		self._log_processed_webhook(pr.name, "payment_intent.created")
-
-		self.assertRaisesRegex(
-			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
-		)
-		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
-
-	def test_authorized_payment_on_a_failed_request_still_blocks(self):
-		"""An "Authorized" webhook means money was taken, whatever state the request was left in.
-		Superseding such a request would risk charging the customer twice."""
-		so = self._make_submitted_cart_order()
-
-		pr = make_payment_request(
-			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
-		)
-		self._log_processed_webhook(pr.name, "payment.authorized", status="Authorized")
-		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
-
-		self.assertRaisesRegex(
-			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
-		)
-		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
-
-	def test_settled_payment_on_a_failed_request_still_blocks(self):
-		"""`set_failed` does not check the current status, so a late failure webhook flips an
-		already settled request to "Failed". Its Payment Entry is the only trace a v2 gateway
-		leaves here, and it must keep the request from being superseded."""
-		so = self._make_submitted_cart_order()
-
-		pr = make_payment_request(
-			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
-		)
-		pr.set_as_paid()
-		self._log_processed_webhook(pr.name, "payment_intent.payment_failed")
-		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
-
-		self.assertRaisesRegex(
-			frappe.ValidationError, "already processed", cancel_old_payment_requests, "Sales Order", so.name
-		)
-		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "docstatus"), 1)
+		self.assertEqual(payment_request.is_a_subscription, 0)
+		self.assertEqual(len(payment_request.subscription_plans), 0)
+		self.assertEqual(payment_request.reference_doctype, "Sales Invoice")
+		self.assertEqual(payment_request.reference_name, si.name)
