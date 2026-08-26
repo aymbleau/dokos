@@ -1309,31 +1309,16 @@ frappe.ui.form.on("Payment Entry", {
 	set_exchange_gain_loss_deduction: async function (frm) {
 		// wait for allocate_party_amount_against_ref_docs to finish
 		await frappe.after_ajax();
-		// @dokos: the exchange gain/loss row is the balancing figure -- it absorbs only the
-		// residual difference that remains after every other (non-FX) deduction such as bank
-		// charges. Mirror set_difference_amount() / the server-side set_exchange_gain_loss() so
-		// difference_amount nets to zero.
-		const base_unallocated_amount =
-			flt(frm.doc.unallocated_amount) *
-			(frm.doc.payment_type == "Receive" ? frm.doc.source_exchange_rate : frm.doc.target_exchange_rate);
-		const base_party_amount = flt(frm.doc.base_total_allocated_amount) + base_unallocated_amount;
-		const included_taxes = get_included_taxes(frm);
-
-		let difference = 0;
-		if (frm.doc.payment_type == "Receive") {
-			difference = base_party_amount - flt(frm.doc.base_received_amount) + included_taxes;
-		} else if (frm.doc.payment_type == "Pay") {
-			difference = flt(frm.doc.base_paid_amount) - base_party_amount - included_taxes;
-		} else {
-			difference = flt(frm.doc.base_paid_amount) - flt(frm.doc.base_received_amount) - included_taxes;
+		const base_paid_amount = frm.doc.base_paid_amount || 0;
+		const base_received_amount = frm.doc.base_received_amount || 0;
+		let other_deductions = 0;
+		if (frm.doc.payment_type === "Internal Transfer") {
+			other_deductions = (frm.doc.deductions || [])
+				.filter((row) => !row.is_exchange_gain_loss)
+				.reduce((sum, row) => sum + flt(row.amount), 0);
 		}
-
-		const non_exchange_deductions = (frm.doc.deductions || [])
-			.filter((d) => !d.is_exchange_gain_loss)
-			.reduce((total, d) => total + flt(d.amount), 0);
-
 		const exchange_gain_loss = flt(
-			difference - non_exchange_deductions,
+			base_paid_amount - base_received_amount - other_deductions,
 			get_deduction_amount_precision()
 		);
 
@@ -1915,16 +1900,20 @@ frappe.ui.form.on("Payment Entry Deduction", {
 		}
 	},
 
-	amount: async function (frm) {
-		// @dokos: an absorbing row changing recomputes the residual FX row before unallocated
-		await frm.events.set_exchange_gain_loss_deduction(frm);
-		frm.events.set_unallocated_amount(frm);
+	amount: function (frm) {
+		if (frm.doc.payment_type === "Internal Transfer") {
+			frm.events.set_exchange_gain_loss_deduction(frm);
+		} else {
+			frm.events.set_unallocated_amount(frm);
+		}
 	},
 
-	deductions_remove: async function (frm) {
-		// @dokos: removing an absorbing row must give its amount back to the FX residual
-		await frm.events.set_exchange_gain_loss_deduction(frm);
-		frm.events.set_unallocated_amount(frm);
+	deductions_remove: function (frm) {
+		if (frm.doc.payment_type === "Internal Transfer") {
+			frm.events.set_exchange_gain_loss_deduction(frm);
+		} else {
+			frm.events.set_unallocated_amount(frm);
+		}
 	},
 });
 
