@@ -3102,9 +3102,43 @@ def get_payment_entry(
 	reference_date: str | date | None = None,
 	created_from_payment_request: bool | None = None,
 ):
+	return _get_payment_entry(
+		dt,
+		dn,
+		party_amount=party_amount,
+		bank_account=bank_account,
+		bank_amount=bank_amount,
+		party_type=party_type,
+		payment_type=payment_type,
+		reference_date=reference_date,
+		created_from_payment_request=created_from_payment_request,
+	)
+
+
+def _get_payment_entry(
+	dt: str,
+	dn: str,
+	party_amount: int | float | None = None,
+	bank_account: str | None = None,
+	bank_amount: int | float | None = None,
+	party_type: str | None = None,
+	payment_type: str | None = None,
+	reference_date: str | date | None = None,
+	created_from_payment_request: bool | None = None,
+	ignore_billing_status: bool | None = None,
+):
+	"""@dokos: ``ignore_billing_status`` is deliberately absent from the whitelisted wrapper above.
+
+	It relaxes an accounting rule, so only server-side callers settling a collection the gateway
+	has already confirmed may set it — never a request.
+	"""
 	doc = frappe.get_doc(dt, dn)
 	over_billing_allowance = frappe.get_single_value("Accounts Settings", "over_billing_allowance")
-	if dt in ("Sales Order", "Purchase Order") and flt(doc.per_billed, 2) >= (100.0 + over_billing_allowance):
+	if (
+		not ignore_billing_status
+		and dt in ("Sales Order", "Purchase Order")
+		and flt(doc.per_billed, 2) >= (100.0 + over_billing_allowance)
+	):
 		frappe.throw(_("Can only make payment against unbilled {0}").format(_(dt)))
 
 	if not party_type:
