@@ -1180,14 +1180,38 @@ class PaymentEntry(AccountsController):
 			)
 
 	def set_exchange_gain_loss(self):
-		other_deductions = 0
-		if self.payment_type == "Internal Transfer":
-			other_deductions = sum(
-				flt(row.amount) for row in self.get("deductions") if not row.is_exchange_gain_loss
-			)
+		# @dokos: the auto exchange-gain/loss row is the balancing figure. It must absorb only
+		# the residual difference between cash and the settled party amount that remains *after*
+		# every other (non-FX) deduction row, e.g. bank charges. Those rows are ordinary
+		# `deductions` here, so subtracting them keeps the payment balanced and lets the FX
+		# difference be split across accounts without any extra flag. Computing the row from
+		# base_paid - base_received alone
+		# double-counts those deductions and leaves a non-zero difference_amount, which blocks
+		# submission of multi-currency payments that carry bank charges. Mirror
+		# set_difference_amount() so the two stay consistent and difference_amount nets to zero.
+		# This covers every payment_type (Receive/Pay/Internal Transfer), not just Internal
+		# Transfer -- see PR#58071 upstream, which only handles Internal Transfer.
+		base_unallocated_amount = flt(self.unallocated_amount) * (
+			flt(self.source_exchange_rate)
+			if self.payment_type == "Receive"
+			else flt(self.target_exchange_rate)
+		)
+		base_party_amount = flt(self.base_total_allocated_amount) + flt(base_unallocated_amount)
+		included_taxes = self.get_included_taxes()
+
+		if self.payment_type == "Receive":
+			difference = base_party_amount - self.base_received_amount + included_taxes
+		elif self.payment_type == "Pay":
+			difference = self.base_paid_amount - base_party_amount - included_taxes
+		else:
+			difference = self.base_paid_amount - flt(self.base_received_amount) - included_taxes
+
+		non_exchange_deductions = sum(
+			flt(d.amount) for d in self.get("deductions") if not d.is_exchange_gain_loss
+		)
 
 		exchange_gain_loss = flt(
-			self.base_paid_amount - self.base_received_amount - other_deductions,
+			difference - non_exchange_deductions,
 			self.precision("amount", "deductions"),
 		)
 
