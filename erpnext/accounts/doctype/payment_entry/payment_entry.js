@@ -1312,7 +1312,9 @@ frappe.ui.form.on("Payment Entry", {
 		// @dokos: the exchange gain/loss row is the balancing figure -- it absorbs only the
 		// residual difference that remains after every other (non-FX) deduction such as bank
 		// charges. Mirror set_difference_amount() / the server-side set_exchange_gain_loss() so
-		// difference_amount nets to zero.
+		// difference_amount nets to zero. This covers every payment_type (Receive/Pay/Internal
+		// Transfer), not just Internal Transfer -- see PR#58071 upstream, which only handles
+		// Internal Transfer.
 		const base_unallocated_amount =
 			flt(frm.doc.unallocated_amount) *
 			(frm.doc.payment_type == "Receive" ? frm.doc.source_exchange_rate : frm.doc.target_exchange_rate);

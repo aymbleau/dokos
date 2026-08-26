@@ -1189,6 +1189,8 @@ class PaymentEntry(AccountsController):
 		# double-counts those deductions and leaves a non-zero difference_amount, which blocks
 		# submission of multi-currency payments that carry bank charges. Mirror
 		# set_difference_amount() so the two stay consistent and difference_amount nets to zero.
+		# This covers every payment_type (Receive/Pay/Internal Transfer), not just Internal
+		# Transfer -- see PR#58071 upstream, which only handles Internal Transfer.
 		base_unallocated_amount = flt(self.unallocated_amount) * (
 			flt(self.source_exchange_rate)
 			if self.payment_type == "Receive"
