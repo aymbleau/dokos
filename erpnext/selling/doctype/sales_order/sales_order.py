@@ -400,7 +400,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		if is_stock_item or is_fixed_asset:
 			return True
 
-		return self.has_product_bundle(row.item_code) and self.product_bundle_has_stock_item(row.item_code)
+		return self.has_product_bundle(row.item_code) and self.product_bundle_has_stock_item(row)
 
 	def validate_sales_mntc_quotation(self):
 		quotation_names = [d.prevdoc_docname for d in self.get("items") if d.prevdoc_docname]
