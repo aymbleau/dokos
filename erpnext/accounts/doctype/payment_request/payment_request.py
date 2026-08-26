@@ -772,6 +772,13 @@ class PaymentRequest(Document):
 
 		# @dokos: settle against whatever still owes money, not necessarily the requested reference
 		settlement_reference = self.get_settlement_reference()
+		# a redirect (fully billed order -> one of its invoices) is the only case where the
+		# reference's real outstanding_amount can be less than what was requested; anything else
+		# keeps its outstanding_amount field, if it even has one (Sales/Purchase Order don't)
+		redirected_to_invoice = settlement_reference is not None and settlement_reference != (
+			self.reference_doctype,
+			self.reference_name,
+		)
 		settlement_doctype, settlement_name = settlement_reference or (
 			self.reference_doctype,
 			self.reference_name,
@@ -832,7 +839,7 @@ class PaymentRequest(Document):
 		# @dokos
 		if settlement_reference is None:
 			payment_entry.references = []
-		else:
+		elif redirected_to_invoice:
 			self.limit_allocation_to_outstanding(payment_entry, ref_doc.outstanding_amount)
 		# @dokos
 
