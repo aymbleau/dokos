@@ -41,7 +41,7 @@ class WarehouseRequired(frappe.ValidationError):
 	pass
 
 
-class SalesOrder(SellingController):
+class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comitting-other-method
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 
@@ -419,9 +419,9 @@ class SalesOrder(SellingController):
 				frappe.msgprint(_("Quotation {0} not of type {1}").format(d.prevdoc_docname, self.order_type))
 
 	def validate_delivery_date(self):
+		delivery_date_list = [d.delivery_date for d in self.get("items") if d.delivery_date]  # @dokos
+		max_delivery_date = max(delivery_date_list) if delivery_date_list else None  # @dokos
 		if self.order_type == "Sales" and not self.delivery_not_required():
-			delivery_date_list = [d.delivery_date for d in self.get("items") if d.delivery_date]
-			max_delivery_date = max(delivery_date_list) if delivery_date_list else None
 			if (max_delivery_date and not self.delivery_date) or (
 				max_delivery_date and getdate(self.delivery_date) != getdate(max_delivery_date)
 			):

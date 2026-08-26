@@ -86,7 +86,6 @@
   "drop_ship_section",
   "delivered_by_supplier",
   "skip_delivery",
-  "supplier",
   "item_weight_details",
   "weight_per_unit",
   "total_weight",
