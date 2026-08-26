@@ -636,11 +636,15 @@ class StatusUpdater(Document):
 
 	@staticmethod
 	def _calculate_target_parent_percentage(
-		name, target_parent_dt, target_dt, target_ref_field, target_field, exclude_field=None
+		name, target_parent_dt, target_dt, target_ref_field, target_field, target_dt_condition=None
 	):
-		filters = {"parent": name, "parenttype": target_parent_dt}
-		if exclude_field:
-			filters[exclude_field] = 0
+		# @dokos: target_dt_condition excludes non-article child rows (comment/section rows
+		# added by downstream apps) from the percentage basis. It defaults to None, so a
+		# caller that forgets to thread it degrades *silently* -- every _update_percent_field
+		# caller must pass args.get("target_dt_condition").
+		filters = {"parent": name, "parenttype": target_parent_dt}  # @dokos
+		if target_dt_condition:  # @dokos
+			filters.update(target_dt_condition)  # @dokos
 
 		child_records = frappe.get_all(
 			target_dt,
@@ -648,8 +652,11 @@ class StatusUpdater(Document):
 			fields=[target_ref_field, target_field],
 		)
 
-		if exclude_field and not child_records:
-			return 100
+		# @dokos: when target_dt_condition filters out every row (e.g. all items are
+		# excluded via {"skip_delivery": 0}), there is nothing left requiring completion --
+		# treat the parent as fully done rather than "Not Delivered".
+		if target_dt_condition and not child_records:  # @dokos
+			return 100  # @dokos
 
 		# For operator dicts, the alias is in the "as" key; for strings, use the field name directly
 		ref_key = target_ref_field.get("as") if isinstance(target_ref_field, dict) else target_ref_field
@@ -709,7 +716,7 @@ class StatusUpdater(Document):
 					args["target_dt"],
 					args["target_ref_field"],
 					args["target_field"],
-					args.get("exclude_field"),
+					args.get("target_dt_condition"),  # @dokos
 				)
 			# update field
 			if args.get("status_field"):

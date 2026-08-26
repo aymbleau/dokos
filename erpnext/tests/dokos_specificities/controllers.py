@@ -194,6 +194,45 @@ class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 		fetched = sales_order.fetch_items_with_pending_qty(args, "item_code", names)
 		self.assertEqual([row.name for row in fetched], [sales_order.items[0].name])
 
+	def test_calculate_target_parent_percentage_full_when_condition_excludes_everything(self):
+		# @dokos: when target_dt_condition filters out every child row (e.g. a Sales Order
+		# whose items are all skip_delivery), _calculate_target_parent_percentage must treat
+		# the parent as fully done instead of dividing 0/0 into "Not Delivered". This is the
+		# fork's generic percent-exclusion filter, reused (not replaced) by the
+		# skip_delivery_note_for_service_items feature via
+		# {"target_dt_condition": {"skip_delivery": 0}} in Sales Invoice / Delivery Note
+		# status_updater args. A port that renames the parameter to a narrower
+		# single-field "exclude_field" silently drops the dict-filter capability this test
+		# and test_update_percent_field_threads_target_dt_condition rely on.
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		item_a = _ensure_item("_Test Dokos Status Updater Item A")
+		sales_order = make_sales_order(
+			do_not_submit=True,
+			item_list=[
+				{"item_code": item_a, "warehouse": "_Test Warehouse - _TC", "qty": 1, "rate": 100},
+			],
+		)
+		frappe.db.set_value("Sales Order Item", sales_order.items[0].name, "billed_amt", 0)
+
+		args = {
+			"name": sales_order.name,
+			"target_dt": "Sales Order Item",
+			"target_parent_dt": "Sales Order",
+			"target_parent_field": "per_billed",
+			"target_ref_field": "amount",
+			"target_field": "billed_amt",
+			"target_dt_condition": {"idx": ["not in", [row.idx for row in sales_order.items]]},
+		}
+
+		sales_order._update_percent_field(args, update_modified=False)
+		self.assertEqual(
+			frappe.db.get_value("Sales Order", sales_order.name, "per_billed"),
+			100,
+			msg="_calculate_target_parent_percentage must return 100 when target_dt_condition "
+			"excludes every row, not 0 from an empty child-record set",
+		)
+
 	def test_get_allowance_for_falls_back_to_global_without_item(self):
 		# @dokos-adjacent robustness: a row with no item_code (or pointing at a deleted item)
 		# must fall back to the global allowance. v5 replaced frappe.db.get_value with
