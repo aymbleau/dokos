@@ -652,6 +652,12 @@ class StatusUpdater(Document):
 			fields=[target_ref_field, target_field],
 		)
 
+		# @dokos: when target_dt_condition filters out every row (e.g. all items are
+		# excluded via {"skip_delivery": 0}), there is nothing left requiring completion --
+		# treat the parent as fully done rather than "Not Delivered".
+		if target_dt_condition and not child_records:  # @dokos
+			return 100  # @dokos
+
 		# For operator dicts, the alias is in the "as" key; for strings, use the field name directly
 		ref_key = target_ref_field.get("as") if isinstance(target_ref_field, dict) else target_ref_field
 

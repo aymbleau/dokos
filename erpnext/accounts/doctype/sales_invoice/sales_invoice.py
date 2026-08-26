@@ -637,6 +637,9 @@ class SalesInvoice(SellingController):
 					"percent_join_field": "sales_order",
 					"status_field": "delivery_status",
 					"keyword": "Delivered",
+					"target_dt_condition": {
+						"skip_delivery": 0
+					},  # @dokos: routed through the fork's generic percent-exclusion filter
 					"second_source_dt": "Delivery Note Item",
 					"second_source_field": "qty",
 					"second_join_field": "so_detail",
