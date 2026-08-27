@@ -1176,6 +1176,9 @@ def make_raw_material_request(
 		if not (strip_html(item.get("description")) and strip_html(item_doc.description)):
 			row.description = item_doc.item_name or item.get("item_code")
 
+	# @dokos: rows below link sales_order_item to the finished item's SO row for traceability
+	# while item_code is the raw material — exempt them from the item-identity check
+	material_request.flags.from_raw_material_request = True  # @dokos
 	material_request.insert()
 	material_request.flags.ignore_permissions = 1
 	material_request.run_method("set_missing_values")
