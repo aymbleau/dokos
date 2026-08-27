@@ -712,6 +712,49 @@ class TestSubscription(ERPNextTestSuite):
 		payment_request.run_method("set_as_paid")
 		subscription.reload()
 
+	def test_portal_user_checkout_generates_the_payment_request(self):
+		"""A customer subscribing from the portal owns the request that bills them, and the
+		Customer role has no `create` permission on Payment Request. The subscription bills on
+		the system's behalf, so the checkout must produce one anyway.
+
+		Regression: the permission gate on `make_payment_request` raised, and
+		`process_order_and_payment` swallowed it into an Error Log -- the customer saw a failed
+		checkout and subscribed again, paying twice.
+		"""
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(create_portal_user())
+		self.assertFalse(frappe.has_permission("Payment Request", "create"))
+
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "Monthly"
+		sales_order.delivery_date = add_days(sales_order.transaction_date, 10)
+		sales_order.append(
+			"items",
+			{
+				"item_code": "_Test Non Stock Item",
+				"qty": 1,
+				"uom": "Unit",
+				"rate": 150,
+				"description": "Test Item",
+			},
+		)
+
+		# webshop's place_order owns both of these for the whole checkout: the document flag, and
+		# frappe.flags.ignore_account_permission, the only escape hatch party.account_perm_check
+		# can see. Submitting the order is what creates the subscription and processes it.
+		sales_order.flags.ignore_permissions = True
+		previous = frappe.flags.ignore_account_permission
+		frappe.flags.ignore_account_permission = True
+		try:
+			sales_order.insert()
+			sales_order.submit()
+		finally:
+			frappe.flags.ignore_account_permission = previous
+
+		sales_order.reload()
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertTrue(subscription.get_state_value("payment_request"))
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
@@ -743,6 +786,16 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.process()
 		invoice = frappe.get_last_doc("Sales Invoice", filters={"subscription": subscription.name})
 		self.assertEqual(invoice.net_total, subscription.net_total)
+
+
+def create_portal_user(email="_test_portal_subscriber@example.com"):
+	if not frappe.db.exists("User", email):
+		user = frappe.new_doc("User")
+		user.update({"email": email, "first_name": "Portal Subscriber", "send_welcome_email": 0})
+		user.append("roles", {"role": "Customer"})
+		user.insert(ignore_permissions=True)
+
+	return email
 
 
 def create_subscription(*args, **kwargs):
