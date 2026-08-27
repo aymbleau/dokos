@@ -76,9 +76,9 @@ class TestDokosPaymentRequestModeOfPayment(ERPNextTestSuite):
 
 	def test_make_payment_request_gates_gateway_resolution_on_mode_of_payment(self):
 		"""Server-side half: without mode_of_payment, dokos resolves *no* gateway account."""
-		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.accounts.doctype.payment_request.payment_request import _make_payment_request
 
-		source = inspect.getsource(make_payment_request)
+		source = inspect.getsource(_make_payment_request)
 		self.assertIn(
 			'args.get("mode_of_payment")',
 			source,

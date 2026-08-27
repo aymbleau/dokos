@@ -1244,7 +1244,18 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 @frappe.whitelist(methods=["POST"])
 def make_payment_request(**args: Any):
 	"""Make payment request"""
+	args.pop("ignore_permissions", None)
+	return _make_payment_request(**args)
 
+
+def _make_payment_request(ignore_permissions: bool = False, **args: Any):
+	"""@dokos: ``ignore_permissions`` is deliberately absent from the whitelisted wrapper above,
+	which strips it from anything a request sends.
+
+	It waives the creation gate, so only server-side callers billing on the system's own behalf
+	may set it. Subscription billing is one: it runs both from the scheduler and from a portal
+	checkout, where the customer has no ``create`` permission on Payment Request.
+	"""
 	args = frappe._dict(args)
 	if args.dt not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
 		frappe.throw(_("Payment Requests cannot be created against: {0}").format(frappe.bold(_(args.dt))))
@@ -1255,7 +1266,7 @@ def make_payment_request(**args: Any):
 	# Shopping Cart flow: portal users (Customer role) don't have Payment Request
 	# permissions, but creating a PR is a natural part of the checkout process.
 	# The insert already uses ignore_permissions=True (line ~1128).
-	if args.order_type != "Shopping Cart":
+	if not ignore_permissions and args.order_type != "Shopping Cart":
 		frappe.has_permission("Payment Request", "create", throw=True)
 		frappe.has_permission(args.dt, "read", args.dn, throw=True)
 
