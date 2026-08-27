@@ -413,9 +413,13 @@ class SubscriptionPaymentRequestGenerator:
 				payment_request_document.run_method("process_payment_immediately")
 
 	def create_payment_request(self, submit=False):
-		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.accounts.doctype.payment_request.payment_request import _make_payment_request
 
-		pr = make_payment_request(
+		# The subscription bills on the system's own behalf, from the scheduler and from a portal
+		# checkout alike. A customer completing that checkout has no `create` permission on Payment
+		# Request, and the insert below already ignores permissions.
+		pr = _make_payment_request(
+			ignore_permissions=True,
 			dt="Sales Invoice" if self.sales_invoice else "Sales Order",
 			dn=self.sales_invoice if self.sales_invoice else self.sales_order,
 			party_type="Customer",

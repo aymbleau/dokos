@@ -1282,6 +1282,27 @@ class TestPaymentRequest(ERPNextTestSuite):
 		finally:
 			frappe.set_user("Administrator")
 
+	def test_ignore_permissions_cannot_be_passed_to_the_whitelisted_entry_point(self):
+		"""``ignore_permissions`` belongs to the internal ``_make_payment_request`` only. A request
+		that smuggles it through the whitelisted signature must still hit the gate."""
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+
+		frappe.set_user(self._get_portal_user())
+		try:
+			with self.assertRaises(frappe.PermissionError):
+				make_payment_request(
+					dt="Sales Order",
+					dn=so.name,
+					submit_doc=1,
+					return_doc=1,
+					ignore_permissions=True,
+				)
+		finally:
+			frappe.set_user("Administrator")
+
 	def test_gateway_confirmation_creates_payment_entry_as_unprivileged_user(self):
 		"""Regression for payments#29.
 
