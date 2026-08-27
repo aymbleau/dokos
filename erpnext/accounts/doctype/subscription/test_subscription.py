@@ -755,6 +755,35 @@ class TestSubscription(ERPNextTestSuite):
 		subscription = frappe.get_doc("Subscription", sales_order.subscription)
 		self.assertTrue(subscription.get_state_value("payment_request"))
 
+	def test_portal_user_checkout_generates_the_upfront_invoice(self):
+		"""Same checkout with `generate_invoice_before_payment`: billing invoices the customer
+		before requesting payment, and resolving the invoice's receivable account trips the
+		Account read/select check for the Customer role.
+
+		Regression: the checkout died on the invoice, before the payment request even existed.
+		"""
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionSalesOrderGenerator,
+		)
+
+		portal_user = create_portal_user()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"generate_invoice_before_payment": 1}
+		)
+		SubscriptionSalesOrderGenerator(subscription).create_sales_order()
+		subscription.flags.is_new_subscription = True
+
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(portal_user)
+
+		subscription.process()
+
+		invoice = subscription.get_state_value("sales_invoice")
+		self.assertTrue(invoice)
+		# submit_invoice defaults to 1, so the checkout submits the invoice it just created
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "docstatus"), 1)
+		self.assertTrue(subscription.get_state_value("payment_request"))
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
