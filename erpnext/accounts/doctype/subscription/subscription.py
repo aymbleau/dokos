@@ -431,6 +431,11 @@ def get_payment_entry(name: str) -> "PaymentEntry":
 
 @frappe.whitelist()
 def get_payment_request(name: str) -> dict:
+	# The generator bills on the system's behalf and no longer checks permissions itself, so this
+	# desk entry point owns the gate.
+	frappe.has_permission("Subscription", "read", name, throw=True)
+	frappe.has_permission("Payment Request", "create", throw=True)
+
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	return SubscriptionPaymentRequestGenerator(subscription).create_payment_request()
 
