@@ -107,6 +107,10 @@ Subscription
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
                                                             -> HERE (TestDokosCustomerStatus)
+- Customer.get_customer_name() dedup-suffix query builder imports
+  (CustomFunction/Cast/Coalesce/Max/Substring) resolve, and a duplicate
+  customer_name gets suffixed "Name - N" (Postgres/MariaDB branch)
+                                                    -> HERE (TestDokosCustomerDuplicateNameSuffix)
 
 Manufacturing
 - quick_transfer_raw_materials / quick_create_finished_goods / quick_transfer_job_card_materials
@@ -4012,6 +4016,53 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		self.assertIn("doc.disabled", source, "customer_list.js must derive the indicator from disabled")
 		self.assertNotIn(
 			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
+		)
+
+
+class TestDokosCustomerDuplicateNameSuffix(ERPNextTestSuite):
+	"""@dokos: ``Customer.get_customer_name()`` renames a duplicate ``customer_name`` to
+	"Name - N" using ``CustomFunction``/``Cast``/``Coalesce``/``Max``/``Substring`` from
+	``frappe.query_builder``(``.functions``) to find the next available suffix, branching on
+	``frappe.db.db_type`` for Postgres vs MariaDB. These query-builder helpers are dokos-only
+	(not part of upstream's ``get_customer_name``) and are marker-less, so a port that touches
+	the neighbouring import block can drop them silently: the backport of upstream PR#58475
+	onto v5-dev (MR !11580) collapsed customer.py's import lines during its cherry-pick
+	conflict resolution and dropped ``CustomFunction``/``Cast``/``Coalesce``/``Max``/
+	``Substring`` entirely -- ``NameError`` the moment a duplicate customer name is submitted.
+	"""
+
+	def test_get_customer_name_query_builder_imports_resolve(self):
+		import erpnext.selling.doctype.customer.customer as customer_module
+
+		for name in ("CustomFunction", "Cast", "Coalesce", "Max", "Substring"):
+			self.assertTrue(
+				hasattr(customer_module, name),
+				f"customer.py must import {name} from frappe.query_builder(.functions) -- "
+				"get_customer_name()'s duplicate-name suffix query uses it and raises "
+				"NameError otherwise",
+			)
+
+	def test_duplicate_customer_name_gets_suffixed(self):
+		base = "_Test Dokos Duplicate Customer"
+
+		def _new_customer():
+			return frappe.get_doc(
+				{
+					"doctype": "Customer",
+					"customer_name": base,
+					"customer_type": "Individual",
+					"customer_group": "_Test Customer Group",
+					"territory": "_Test Territory",
+				}
+			).insert(ignore_permissions=True)
+
+		first = _new_customer()
+		second = _new_customer()
+
+		self.assertNotEqual(first.name, second.name)
+		self.assertTrue(
+			second.name.startswith(f"{base} - "),
+			f"expected the duplicate's name to be suffixed, got {second.name!r}",
 		)
 
 
