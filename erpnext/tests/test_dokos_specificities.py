@@ -133,6 +133,27 @@ Payment Entry extras
   (transit account, French PCG 580): one debit vs paid_from, one credit vs
   paid_to, and the legs are never merged into a single row     -> HERE (TestDokosInterBankTransferAccount)
 
+Payment Request
+- gateway_account gated on payment_gateway/payment_gateway_account/mode_of_payment (no
+  is_default fallback); the plain "Create > Payment Request" button forwards mode_of_payment
+  to compensate                                              -> HERE (TestDokosPaymentRequestModeOfPayment)
+  NOT YET COVERED (pre-existing gaps, unrelated to any port so far -- separate work):
+  the payment-schedule dialog (make_payment_request_with_schedule) still omits
+  mode_of_payment, and Payment Reference rows / payment_reference.json don't carry a
+  currency field (develop PR #57050 not backported here).
+- gateway-fee helpers / send_email(communication) / module-level resend_payment_email wrapper
+  survive the #57692 permission-check port -> HERE (TestDokosPaymentRequestPermissionPort)
+- _make_payment_request's ignore_permissions is a server-only kwarg, absent from the
+  whitelisted make_payment_request signature (subscription billing on the system's behalf,
+  from the scheduler and from a portal checkout)             -> accounts/doctype/payment_request/
+  test_payment_request.py, subscription/test_subscription.py
+  NOTE: develop's TestDokosPaymentRequestResendEmail (erpnext/tests/dokos_specificities/
+  payment_request.py) does not apply here -- it asserts payment_collection.js calls
+  run_doc_method instead of the module-level resend_payment_email endpoint, which is the
+  *opposite* of what TestDokosPaymentRequestPermissionPort guards on this branch (the
+  module-level wrapper is kept, permission-checked). Porting it verbatim would fail against
+  correct v5-fix behaviour.
+
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - quick payment endpoint rejects bank_amount="" (the panel must strip null keys, since
@@ -4142,6 +4163,69 @@ class TestDokosPaymentRequestPermissionPort(ERPNextTestSuite):
 		self.assertIs(evc["item"].annotation, str)
 		self.assertIs(evc["use_template_image"].annotation, bool)
 		self.assertTrue(hasattr(erpnext, "normalize_ctx_input"))
+
+
+def _js_slice(content: str, start_marker: str, end_marker: str) -> str:
+	start = content.index(start_marker)
+	end = content.index(end_marker, start)
+	return content[start:end]
+
+
+class TestDokosPaymentRequestModeOfPayment(ERPNextTestSuite):
+	"""@dokos: the plain "Create > Payment Request" button forwards the document's mode of
+	payment.
+
+	Dokos diverges from upstream in ``make_payment_request``: the Payment Gateway Account is
+	resolved **only** when one of ``payment_gateway`` / ``payment_gateway_account`` /
+	``mode_of_payment`` is supplied — there is deliberately no ``is_default`` fallback. The
+	client compensates by passing ``mode_of_payment: frm.doc.mode_of_payment`` (a ``// @dokos``
+	line in ``TransactionController.make_payment_request``).
+
+	NOTE: on develop the same behaviour is additionally guarded on the payment-schedule dialog
+	(``make_payment_request_with_schedule``) and on Payment Reference rows carrying the
+	transaction currency (PR #57050). Neither has landed on this branch yet — the schedule
+	dialog's ``frappe.call`` still omits ``mode_of_payment``, and ``set_payment_references`` /
+	``payment_reference.json`` don't carry a ``currency`` field at all. Both are pre-existing
+	gaps unrelated to this port (no commit in this MR touches either code path); guarding them
+	here would just be a red test for an unported feature, so they're intentionally left out
+	-- track them as separate work, not as part of this guard.
+
+	Guarded structurally (JS: no Python entry point to exercise) plus the server-side half of
+	the contract it depends on.
+	"""
+
+	def test_legacy_payment_request_button_forwards_mode_of_payment(self):
+		content = frappe.read_file(
+			frappe.get_app_path("erpnext", "public", "js", "controllers", "transaction.js")
+		)
+		body = _js_slice(
+			content,
+			"make_payment_request() {",
+			"make_payment_request_with_schedule",
+		)
+		self.assertIn(
+			"mode_of_payment: me.frm.doc?.mode_of_payment",
+			body,
+			"the // @dokos mode_of_payment argument must stay on the plain Payment Request button",
+		)
+
+	def test_make_payment_request_gates_gateway_resolution_on_mode_of_payment(self):
+		"""Server-side half: without mode_of_payment, dokos resolves *no* gateway account."""
+		from erpnext.accounts.doctype.payment_request.payment_request import _make_payment_request
+
+		source = inspect.getsource(_make_payment_request)
+		self.assertIn(
+			'args.get("mode_of_payment")',
+			source,
+			"make_payment_request must accept mode_of_payment as a gateway-account selector",
+		)
+		gate = source[source.index("gateway_account = {}") : source.index("get_gateway_details(args)")]
+		for selector in ("payment_gateway", "payment_gateway_account", "mode_of_payment"):
+			self.assertIn(
+				f'args.get("{selector}")',
+				gate,
+				f"the @dokos gateway-account gate must still consider {selector}",
+			)
 
 
 class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
