@@ -299,6 +299,16 @@ Job Card completion / semi-finished-goods manufacture entry
 - ...and that append stays inside the `for item_code, _dict in item_dict.items()` loop (one
   resolution nested it in the clean-up loop: stale _dict, silently wrong rows)
                                                                              -> HERE (TestDokosJobCardCompletionFlow)
+
+Material Request raw-material traceability exemption (upstream PR#58443/#58470 SO-item
+identity check vs. dokos's make_raw_material_request back-link, MR !11575)
+- MaterialRequest.validate_with_previous_doc skips the Sales Order Item identity check when
+  flags.from_raw_material_request is set (BOM-exploded rows deliberately link
+  sales_order_item to the *finished* item's SO row while item_code is the raw material)
+                                                                        -> HERE (TestDokosMaterialRequestRawMaterialExemption)
+- make_raw_material_request (erpnext/selling/doctype/sales_order/sales_order.py; develop's
+  equivalent lives in sales_order/mapper.py) sets that flag before inserting               -> HERE
+  (TestDokosMaterialRequestRawMaterialExemption)
 """
 
 import ast
@@ -5187,4 +5197,63 @@ class TestDokosSubcontractingInwardOrderMapperFields(ERPNextTestSuite):
 			f"{self.module_name} reads {unknown}, which is not a field of the corresponding child "
 			"DocType JSON -- the mapper was ported from an upstream branch predating the "
 			"type -> secondary_item_type rename and will raise AttributeError at runtime",
+		)
+
+
+class TestDokosMaterialRequestRawMaterialExemption(ERPNextTestSuite):
+	"""@dokos: make_raw_material_request() intentionally links a BOM-exploded raw-material MR
+	row's sales_order_item to the *finished* item's Sales Order row for traceability, while
+	item_code/uom/conversion_factor on that row are the raw material's, not the SO item's.
+	Upstream's item-identity check in MaterialRequest.validate_with_previous_doc (PR#58443,
+	backported as PR#58470 in MR !11575) would otherwise reject every such row as a stale/
+	swapped link, so it is skipped whenever flags.from_raw_material_request is set -- the flag
+	make_raw_material_request() sets right before insert()."""
+
+	def _captured_ref(self, from_raw_material_request):
+		mr = frappe.new_doc("Material Request")
+		mr.flags.from_raw_material_request = from_raw_material_request
+		captured = {}
+
+		def _capture(self, ref):
+			captured["ref"] = ref
+
+		with patch(
+			"erpnext.utilities.transaction_base.TransactionBase.validate_with_previous_doc",
+			_capture,
+		):
+			mr.validate_with_previous_doc()
+		return captured["ref"]
+
+	def test_raw_material_request_skips_item_identity_check(self):
+		# discriminator: a port that reimplements validate_with_previous_doc from the raw
+		# upstream diff drops the `if not self.flags.get("from_raw_material_request")` guard,
+		# and every raw-material MR row then fails to insert with a ValidationError.
+		ref = self._captured_ref(from_raw_material_request=True)
+		self.assertNotIn(
+			"Sales Order Item",
+			ref,
+			"MaterialRequest.validate_with_previous_doc still runs the Sales Order Item identity "
+			"check even though flags.from_raw_material_request is set -- this rejects every "
+			"raw-material MR row, since item_code there is the raw material, not the SO item",
+		)
+
+	def test_regular_material_request_keeps_item_identity_check(self):
+		ref = self._captured_ref(from_raw_material_request=False)
+		self.assertEqual(
+			ref.get("Sales Order Item", {}).get("compare_fields"),
+			[["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
+			"the upstream item-identity check (PR#58443) must still run for ordinary "
+			"Material Requests fetched from a Sales Order",
+		)
+
+	def test_make_raw_material_request_sets_the_exemption_flag(self):
+		from erpnext.selling.doctype.sales_order.sales_order import make_raw_material_request
+
+		source = inspect.getsource(make_raw_material_request)
+		self.assertIn(
+			"flags.from_raw_material_request = True",
+			source,
+			"make_raw_material_request() no longer sets flags.from_raw_material_request -- "
+			"raw-material MR rows will fail MaterialRequest.validate_with_previous_doc's Sales "
+			"Order Item identity check on insert",
 		)
