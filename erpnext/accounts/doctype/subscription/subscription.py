@@ -236,6 +236,13 @@ class Subscription(Document):
 		if sales_invoice := self.get_state_value("sales_invoice"):
 			return sales_invoice
 
+		# @dokos: billing runs from the scheduler and from a portal checkout alike, and the customer
+		# completing that checkout cannot read the receivable account their invoice posts to. Both
+		# the save and the submission resolve that account, so the bypass spans them and is always
+		# restored; it waives the Account read/select check only, so the GL entries still validate.
+		previous_ignore_account_permission = frappe.flags.get("ignore_account_permission")  # @dokos
+		frappe.flags.ignore_account_permission = True  # @dokos
+
 		try:
 			invoice: SalesInvoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
 			invoice.save()
@@ -248,6 +255,8 @@ class Subscription(Document):
 			self.db_set("status", "Billing failed")
 			self.reload()
 			frappe.throw(_("Invoicing error for subscription {0}: {1}").format(self.name, e))
+		finally:
+			frappe.flags.ignore_account_permission = previous_ignore_account_permission  # @dokos
 
 	def cancel_subscription(self, **kwargs) -> None:
 		self.cancellation_date = kwargs.get("cancellation_date") or self.current_invoice_end
