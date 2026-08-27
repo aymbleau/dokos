@@ -784,6 +784,81 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "docstatus"), 1)
 		self.assertTrue(subscription.get_state_value("payment_request"))
 
+	def test_cancellation_mid_period_keeps_the_existing_order(self):
+		"""Cancelling in the middle of a period shortens it to the cancellation date, which must
+		not make the period billable again: the order and the invoice already covering it stay the
+		only ones (dokos/dokos#698).
+
+		Billing upfront is what makes the duplicate expensive: `submit_invoice` carries it through
+		to a submitted invoice, on a period the customer has usually already paid.
+		"""
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_days(today(), -8),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.process()
+
+		orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(orders), 1)
+
+		subscription.cancel_subscription(cancellation_date=today(), prorate_last_invoice=0)
+		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
+		subscription.process()
+
+		orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(orders), 1)
+		invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
+		self.assertEqual(len(invoices), 1)
+		self.assertEqual(subscription.status, "Cancelled")
+
+	def test_prorated_cancellation_mid_period_keeps_the_existing_order(self):
+		"""Asking for a prorated last invoice does not order the period again either: the period
+		was billed upfront, so proration is a matter for a credit note (dokos/dokos#698)."""
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_days(today(), -8),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.process()
+
+		subscription.cancel_subscription(cancellation_date=today(), prorate_last_invoice=1)
+		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
+		subscription.process()
+
+		orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(orders), 1)
+
+	def test_cancellation_keeps_the_payment_request_of_the_current_period(self):
+		"""The period state survives the shortened end date, so the payment request issued for the
+		period is still the subscription's own and is not duplicated (dokos/dokos#698)."""
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_days(today(), -8),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.process()
+		payment_request = subscription.get_state_value("payment_request")
+		self.assertTrue(payment_request)
+
+		subscription.cancel_subscription(cancellation_date=today(), prorate_last_invoice=0)
+		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
+		subscription.process()
+
+		self.assertEqual(subscription.get_state_value("payment_request"), payment_request)
+		payment_requests = frappe.get_all("Payment Request", filters={"subscription": subscription.name})
+		self.assertEqual(len(payment_requests), 1)
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
