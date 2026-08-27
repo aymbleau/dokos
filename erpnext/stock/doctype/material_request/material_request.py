@@ -113,20 +113,24 @@ class MaterialRequest(BuyingController):
 		pass
 
 	def validate_with_previous_doc(self):
-		super().validate_with_previous_doc(
-			{
-				"Sales Order": {
-					"ref_dn_field": "sales_order",
-					"compare_fields": [["company", "="]],
-				},
-				"Sales Order Item": {
-					"ref_dn_field": "sales_order_item",
-					"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
-					"is_child_table": True,
-					"allow_duplicate_prev_row_id": True,
-				},
+		ref = {
+			"Sales Order": {
+				"ref_dn_field": "sales_order",
+				"compare_fields": [["company", "="]],
+			},
+		}
+		# @dokos: raw-material rows created by make_raw_material_request() intentionally
+		# link sales_order_item back to the *finished* item's SO row for traceability, while
+		# item_code/uom/conversion_factor are the raw material's, not the SO item's — skip the
+		# item-identity check for those rows instead of breaking the traceability back-link.
+		if not self.flags.get("from_raw_material_request"):
+			ref["Sales Order Item"] = {
+				"ref_dn_field": "sales_order_item",
+				"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
+				"is_child_table": True,
+				"allow_duplicate_prev_row_id": True,
 			}
-		)
+		super().validate_with_previous_doc(ref)
 
 	def validate_qty_against_so(self):
 		so_items = {}  # Format --> {'SO/00001': {'Item/001': 120, 'Item/002': 24}}
