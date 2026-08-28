@@ -218,6 +218,13 @@ Payment Request resend email (PR #57201 clobber — mis-offset paste, 4 breakage
   Payment Collection card reaches the document method through run_doc_method
   -> HERE (TestDokosPaymentRequestResendEmail)
 
+Payment Request base URL (MR !11599 port of upstream PR #58507, test-isolation rewrite)
+- set_payment_request_url() (legacy/v1 flow) must call the argument-free
+  get_payment_request_base_url(), never upstream's get_payment_url(payment_gateway); the
+  port's class-level @patch decorator in test_payment_request.py was retargeted onto the
+  latter, so the suite silently stopped mocking the method dokos actually calls
+  -> HERE (TestDokosPaymentRequestBaseUrl)
+
 Payment Reconciliation strict user permissions (PR #56782 clobber)
 - PaymentReconciliation.__init__ resolves apply_strict_user_permissions via
   frappe.db.get_single_value (not the client_cache-backed get_system_settings, which
@@ -692,6 +699,7 @@ from erpnext.tests.dokos_specificities.payment_reconciliation import (
 	TestDokosPaymentReconciliationStrictPermissions,
 )
 from erpnext.tests.dokos_specificities.payment_request import (
+	TestDokosPaymentRequestBaseUrl,
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
 )
@@ -807,6 +815,7 @@ __all__ = [
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentReconciliationStrictPermissions",
+	"TestDokosPaymentRequestBaseUrl",
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
 	"TestDokosPaymentScheduleServiceExtraction",

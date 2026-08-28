@@ -28,7 +28,9 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 PAYMENT_URL = "https://example.com/payment"
 SEND_EMAIL_MOCK = MagicMock(return_value=None)
-GET_PAYMENT_URL_MOCK = MagicMock(return_value=PAYMENT_URL)
+# @dokos: the fork's set_payment_request_url() calls get_payment_request_base_url(),
+# not upstream's get_payment_url(payment_gateway) - mock the method dokos actually calls.
+GET_PAYMENT_REQUEST_BASE_URL_MOCK = MagicMock(return_value=PAYMENT_URL)
 GET_PAYMENT_GATEWAY_CONTROLLER_MOCK = MagicMock()
 
 payment_gateways = [
@@ -76,9 +78,9 @@ payment_method = [
 	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.send_email",
 	new=SEND_EMAIL_MOCK,
 )
-@patch(
-	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_url",
-	new=GET_PAYMENT_URL_MOCK,
+@patch(  # @dokos
+	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_request_base_url",
+	new=GET_PAYMENT_REQUEST_BASE_URL_MOCK,
 )
 @patch(
 	"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
@@ -102,10 +104,10 @@ class TestPaymentRequest(ERPNextTestSuite):
 			):
 				frappe.get_doc(method).insert(ignore_permissions=True)
 
-		for mock in (SEND_EMAIL_MOCK, GET_PAYMENT_URL_MOCK, GET_PAYMENT_GATEWAY_CONTROLLER_MOCK):
+		for mock in (SEND_EMAIL_MOCK, GET_PAYMENT_REQUEST_BASE_URL_MOCK, GET_PAYMENT_GATEWAY_CONTROLLER_MOCK):
 			mock.reset_mock()
 		self.send_email = SEND_EMAIL_MOCK
-		self.get_payment_url = GET_PAYMENT_URL_MOCK
+		self.get_payment_request_base_url = GET_PAYMENT_REQUEST_BASE_URL_MOCK  # @dokos
 		self._get_payment_gateway_controller = GET_PAYMENT_GATEWAY_CONTROLLER_MOCK
 
 	def test_request_payment_flow_creates_and_submits(self):

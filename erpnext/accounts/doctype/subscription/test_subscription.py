@@ -1,7 +1,17 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
-from unittest.mock import patch
+# @dokos: MR !11599 (port of upstream PR #58507) tried to add upstream's
+# test_deferred_revenue_applied_for_customer_subscription / test_validate_end_date_with_no_plans_does_not_crash /
+# test_process_all_logs_error_when_first_subscription_fails / test_subscription_auto_completion, plus new
+# create_plan/create_parties/create_subscription(**kwargs) helpers. Excluded: dokos's Subscription DocType is an
+# architecturally separate fork (customer/start/recurrence_period + SalesOrder/PaymentRequest-driven process(), no
+# posting_date arg) from upstream's (party/start_date/end_date/generate_invoice_at, Sales-Invoice-driven). The
+# ported helpers targeted upstream's fields, silently shadowing this file's own create_subscription for every
+# existing test here, and the patch itself landed mid-body of test_order_generation_with_buffer_days_2.
+from calendar import monthrange
+from collections import defaultdict
+from typing import TYPE_CHECKING
 
 import frappe
 from frappe.utils.data import (
@@ -587,59 +597,8 @@ class TestSubscription(ERPNextTestSuite):
 
 		subscription.process()
 
-	def test_deferred_revenue_applied_for_customer_subscription(self):
-		item_code = "_Test Non Stock Item"
-		frappe.db.set_value("Item", item_code, "enable_deferred_revenue", 1)
-		try:
-			# Build the period without saving, so on-create billing doesn't try to post an
-			# invoice (the deferred item has no account configured). This only exercises the
-			# item-mapping helper.
-			subscription = create_subscription(start_date="2018-01-01", do_not_save=True)
-			subscription.update_subscription_period("2018-01-01")
-			items = subscription.get_items_from_plans(subscription.plans)
-			self.assertEqual(items[0].get("enable_deferred_revenue"), 1)
-			self.assertEqual(getdate(items[0]["service_start_date"]), getdate("2018-01-01"))
-			self.assertEqual(getdate(items[0]["service_end_date"]), getdate("2018-01-31"))
-		finally:
-			frappe.db.set_value("Item", item_code, "enable_deferred_revenue", 0)
-
-	def test_validate_end_date_with_no_plans_does_not_crash(self):
-		sub = frappe.new_doc("Subscription")
-		sub.party_type = "Customer"
-		sub.party = "_Test Customer"
-		sub.company = "_Test Company"
-		sub.start_date = "2018-01-01"
-		sub.end_date = "2018-03-01"
-		try:
-			sub.validate_end_date()
-		except TypeError as e:
-			self.fail(f"validate_end_date crashed with no plans: {e}")
-
-	def test_process_all_logs_error_when_first_subscription_fails(self):
-		sub1 = create_subscription(start_date="2018-01-01")
-		sub2 = create_subscription(start_date="2018-01-02")
-
-		processed = []
-
-		def patched(self, posting_date=None):
-			processed.append(self.name)
-			if self.name == sub1.name:
-				raise frappe.ValidationError("forced failure")
-
-		# Stub transaction recovery so the test can observe the complete iteration in isolation.
-		with patch.object(Subscription, "process", patched), patch.object(frappe.db, "rollback"):
-			process_all([sub1.name, sub2.name])
-
-		self.assertEqual(processed, [sub1.name, sub2.name])
-
-	def test_subscription_auto_completion(self):
-		create_plan(
-			plan_name="_Test Plan 3 Day",
-			cost=100,
-			billing_interval="Day",
-			billing_interval_count=3,
-			currency="INR",
-		)
+		sales_orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
+		self.assertEqual(len(sales_orders), 2)
 
 		payment_request = frappe.get_doc("Payment Request", subscription.get_state_value("payment_request"))
 		payment_request.run_method("set_as_paid")
@@ -902,78 +861,7 @@ def create_subscription(*args, **kwargs):
 			"price_determination": "Fixed rate",
 		},
 	)
-	create_plan(plan_name="_Test Plan Multicurrency", cost=50, billing_interval="Month", currency="USD")
 
-
-def create_plan(**kwargs):
-	if not frappe.db.exists("Subscription Plan", kwargs.get("plan_name")):
-		plan = frappe.new_doc("Subscription Plan")
-		plan.plan_name = kwargs.get("plan_name") or "_Test Plan Name"
-		plan.item = kwargs.get("item") or "_Test Non Stock Item"
-		plan.price_determination = kwargs.get("price_determination") or "Fixed Rate"
-		plan.cost = kwargs.get("cost") or 1000
-		plan.billing_interval = kwargs.get("billing_interval") or "Month"
-		plan.billing_interval_count = kwargs.get("billing_interval_count") or 1
-		plan.currency = kwargs.get("currency")
-		plan.insert()
-
-
-def create_parties():
-	if not frappe.db.exists("Customer", "_Test Subscription Customer"):
-		customer = frappe.new_doc("Customer")
-		customer.customer_name = "_Test Subscription Customer"
-		customer.default_currency = "USD"
-		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable USD - _TC"})
-		customer.insert()
-
-	if not frappe.db.exists("Customer", "_Test Subscription Customer Multi Currency"):
-		customer = frappe.new_doc("Customer")
-		customer.customer_name = "Test Subscription Customer Multi Currency"
-		customer.default_currency = "USD"
-		customer.insert()
-
-	if not frappe.db.exists("Customer", "_Test Subscription Customer John Doe"):
-		customer = frappe.new_doc("Customer")
-		customer.customer_name = "_Test Subscription Customer John Doe"
-		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable - _TC"})
-		customer.insert()
-
-
-def reset_settings():
-	settings = frappe.get_single("Subscription Settings")
-	settings.grace_period = 0
-	settings.cancel_after_grace = 0
-	settings.save()
-
-
-def create_subscription(**kwargs):
-	subscription = frappe.new_doc("Subscription")
-	subscription.party_type = kwargs.get("party_type") or "Customer"
-	subscription.company = kwargs.get("company") or "_Test Company"
-	subscription.party = kwargs.get("party") or "_Test Customer"
-	subscription.trial_period_start = kwargs.get("trial_period_start")
-	subscription.trial_period_end = kwargs.get("trial_period_end")
-	subscription.start_date = kwargs.get("start_date")
-	subscription.end_date = kwargs.get("end_date")
-	subscription.generate_invoice_at = kwargs.get("generate_invoice_at")
-	subscription.additional_discount_percentage = kwargs.get("additional_discount_percentage")
-	subscription.additional_discount_amount = kwargs.get("additional_discount_amount")
-	subscription.follow_calendar_months = kwargs.get("follow_calendar_months")
-	subscription.generate_new_invoices_past_due_date = kwargs.get("generate_new_invoices_past_due_date")
-	subscription.submit_invoice = kwargs.get("submit_invoice")
-	subscription.days_until_due = kwargs.get("days_until_due")
-	subscription.number_of_days = kwargs.get("number_of_days")
-	subscription.cancel_at_period_end = kwargs.get("cancel_at_period_end")
-
-	if not kwargs.get("plans"):
-		subscription.append("plans", {"plan": "_Test Plan Name", "qty": 1})
-	else:
-		for plan in kwargs.get("plans"):
-			subscription.append("plans", plan)
-
-	if kwargs.get("do_not_save"):
-		return subscription
-
-	subscription.save()
+	subscription.insert()
 
 	return subscription
