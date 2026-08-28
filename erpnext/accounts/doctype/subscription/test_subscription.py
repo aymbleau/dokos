@@ -1,6 +1,14 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+# @dokos: MR !11599 (port of upstream PR #58507) tried to add upstream's
+# test_deferred_revenue_applied_for_customer_subscription / test_validate_end_date_with_no_plans_does_not_crash /
+# test_process_all_logs_error_when_first_subscription_fails / test_subscription_auto_completion, plus new
+# create_plan/create_parties/create_subscription(**kwargs) helpers. Excluded: dokos's Subscription DocType is an
+# architecturally separate fork (customer/start/recurrence_period + SalesOrder/PaymentRequest-driven process(), no
+# posting_date arg) from upstream's (party/start_date/end_date/generate_invoice_at, Sales-Invoice-driven). The
+# ported helpers targeted upstream's fields, silently shadowing this file's own create_subscription for every
+# existing test here, and the patch itself landed mid-body of test_order_generation_with_buffer_days_2.
 from calendar import monthrange
 from collections import defaultdict
 from typing import TYPE_CHECKING

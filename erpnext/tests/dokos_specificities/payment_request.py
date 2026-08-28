@@ -227,3 +227,45 @@ class TestDokosPaymentRequestResendEmail(ERPNextTestSuite):
 			"the Payment Collection card renders from a plain object, so it must reach the "
 			"permission-checked document method through run_doc_method",
 		)
+
+
+class TestDokosPaymentRequestBaseUrl(ERPNextTestSuite):
+	"""@dokos: the legacy/v1 flow builds its payment link via ``get_payment_request_base_url()``,
+	not upstream's ``get_payment_url(payment_gateway)``.
+
+	These are two different methods: ``get_payment_request_base_url()`` takes no argument and
+	returns a local ``/payments?link=...`` URL (``set_payment_request_url`` -> ``payment_url``);
+	``get_payment_url(payment_gateway)`` drives the v2 gateway-controller flow and requires a
+	gateway. MR !11599 ported upstream PR #58507 (a test-isolation rewrite that replaced
+	per-test ``patch(...).start()``/``addCleanup`` with class-level ``@patch`` decorators
+	against module-level ``MagicMock`` singletons) and, in doing so, retargeted the @dokos
+	mock in ``test_payment_request.py`` from ``get_payment_request_base_url`` onto upstream's
+	``get_payment_url`` -- so the suite silently started exercising the real (unmocked)
+	``get_payment_request_base_url()`` instead of the fake payment URL.
+	"""
+
+	def test_set_payment_request_url_calls_the_dokos_base_url_method(self):
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		pr = frappe.new_doc("Payment Request")
+		pr.payment_gateway = None
+
+		with (
+			patch.object(
+				PaymentRequest,
+				"get_payment_request_base_url",
+				return_value="https://example.com/mocked",
+			) as mock_base_url,
+			patch.object(PaymentRequest, "db_set"),
+		):
+			pr.set_payment_request_url()
+
+		mock_base_url.assert_called_once()
+		self.assertEqual(
+			pr.payment_url,
+			"https://example.com/mocked",
+			"set_payment_request_url must build the link via the argument-free "
+			"get_payment_request_base_url(), not upstream's get_payment_url(payment_gateway)",
+		)

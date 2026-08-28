@@ -26,9 +26,12 @@ from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_orde
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.tests.utils import ERPNextTestSuite
 
-PAYMENT_URL = (
-	"https://example.com/payments?link=bd09cace3f926b11146cffff619751c60a76b8298981e71215bf341ca2ff6f78bd3a21"
-)
+PAYMENT_URL = "https://example.com/payment"
+SEND_EMAIL_MOCK = MagicMock(return_value=None)
+# @dokos: the fork's set_payment_request_url() calls get_payment_request_base_url(),
+# not upstream's get_payment_url(payment_gateway) - mock the method dokos actually calls.
+GET_PAYMENT_REQUEST_BASE_URL_MOCK = MagicMock(return_value=PAYMENT_URL)
+GET_PAYMENT_GATEWAY_CONTROLLER_MOCK = MagicMock()
 
 payment_gateways = [
 	{"doctype": "Payment Gateway", "gateway": "_Test Gateway"},
@@ -71,6 +74,18 @@ payment_method = [
 ]
 
 
+@patch(
+	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.send_email",
+	new=SEND_EMAIL_MOCK,
+)
+@patch(  # @dokos
+	"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_request_base_url",
+	new=GET_PAYMENT_REQUEST_BASE_URL_MOCK,
+)
+@patch(
+	"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
+	new=GET_PAYMENT_GATEWAY_CONTROLLER_MOCK,
+)
 class TestPaymentRequest(ERPNextTestSuite):
 	def setUp(self):
 		for payment_gateway in payment_gateways:
@@ -89,24 +104,11 @@ class TestPaymentRequest(ERPNextTestSuite):
 			):
 				frappe.get_doc(method).insert(ignore_permissions=True)
 
-		send_email = patch(
-			"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.send_email",
-			return_value=None,
-		)
-		self.send_email = send_email.start()
-		self.addCleanup(send_email.stop)
-		get_payment_request_base_url = patch(  # @dokos
-			# this also shadows one (1) call to _get_payment_gateway_controller
-			"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_request_base_url",
-			return_value=PAYMENT_URL,
-		)
-		self.get_payment_request_base_url = get_payment_request_base_url.start()  # @dokos
-		self.addCleanup(get_payment_request_base_url.stop)  # @dokos
-		_get_payment_gateway_controller = patch(
-			"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
-		)
-		self._get_payment_gateway_controller = _get_payment_gateway_controller.start()
-		self.addCleanup(_get_payment_gateway_controller.stop)
+		for mock in (SEND_EMAIL_MOCK, GET_PAYMENT_REQUEST_BASE_URL_MOCK, GET_PAYMENT_GATEWAY_CONTROLLER_MOCK):
+			mock.reset_mock()
+		self.send_email = SEND_EMAIL_MOCK
+		self.get_payment_request_base_url = GET_PAYMENT_REQUEST_BASE_URL_MOCK  # @dokos
+		self._get_payment_gateway_controller = GET_PAYMENT_GATEWAY_CONTROLLER_MOCK
 
 	def test_request_payment_flow_creates_and_submits(self):
 		# @dokos: the "Request Payment" drawer one-step flow (create + submit + email).
