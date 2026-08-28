@@ -107,7 +107,8 @@ class TestShareLedger(ERPNextTestSuite):
 		self.assertRaises(frappe.ValidationError, execute, frappe._dict(shareholder=self.shareholder))
 
 	def test_shareholder_without_transfers_returns_no_rows(self):
-		# A shareholder that owns no shares has an empty ledger.
+		# A shareholder that owns no shares has an empty ledger. This must be a freshly
+		# created shareholder (not a shared fixture) so no other test's transfers leak in.
 		empty_holder = self.create_shareholder("_Test Share Ledger Empty Holder")
 		data = self.run_report(shareholder=empty_holder, date="2026-06-30")
 		self.assertEqual(data, [])
@@ -131,6 +132,16 @@ class TestShareLedger(ERPNextTestSuite):
 
 	def get_shareholder(self, title):
 		return frappe.db.get_value("Shareholder", {"title": title, "company": COMPANY}, "name")
+
+	def create_shareholder(self, title):
+		doc = frappe.get_doc(
+			{
+				"doctype": "Shareholder",
+				"title": title,
+				"company": COMPANY,
+			}
+		).insert()
+		return doc.name
 
 	def issue_shares(self, date, from_no, to_no, rate, shareholder=None):
 		doc = frappe.get_doc(
