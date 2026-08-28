@@ -466,10 +466,9 @@ def add_transactions(bank_account="_Test Bank - _TC"):
 			"doctype": "Bank Transaction",
 			"description": "I2015000011 VD/000002514 ATWWXXX AT4701345000003510057 Bio",
 			"date": "2018-10-27",
-			"deposit": 109080,  # @dokos
+			"withdrawal": 109080,
 			"currency": "INR",
 			"bank_account": bank_account,
-			"company": "_Test Company",  # @dokos
 		}
 	).insert()
 	doc.submit()
