@@ -8,7 +8,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "calculator-duotone",
+   "icon": "landmark",
    "link_to": "Accounts",
    "link_type": "Sidebar",
    "title": "Accounts"
@@ -24,7 +24,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "shopping-cart-duotone",
+   "icon": "shopping-cart",
    "link_to": "Buying",
    "link_type": "Sidebar",
    "title": "Buying"
@@ -32,7 +32,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "gantt-chart-duotone",
+   "icon": "folder-kanban",
    "link_to": "Projects",
    "link_type": "Sidebar",
    "title": "Projects"
@@ -40,7 +40,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "storefront-duotone",
+   "icon": "store",
    "link_to": "Selling",
    "link_type": "Sidebar",
    "title": "Selling"
@@ -56,7 +56,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "factory-duotone",
+   "icon": "building-2",
    "link_to": "Manufacturing",
    "link_type": "Sidebar",
    "title": "Manufacturing"
@@ -64,7 +64,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "shelf-rack-duotone",
+   "icon": "package",
    "link_to": "Stock",
    "link_type": "Sidebar",
    "title": "Stock"
@@ -80,7 +80,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "pocket-knife-duotone",
+   "icon": "pocket-knife",
    "link_to": "Utilities",
    "link_type": "Sidebar",
    "title": "Utilities"
@@ -88,7 +88,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "asset-hand-duotone",
+   "icon": "archive",
    "link_to": "Assets",
    "link_type": "Sidebar",
    "title": "Assets"
@@ -120,7 +120,7 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "plug-duotone",
+   "icon": "plug",
    "link_to": "ERPNext Integrations",
    "link_type": "Sidebar",
    "title": "Integrations"
@@ -128,10 +128,34 @@
   {
    "added": 0,
    "hidden": 0,
-   "icon": "quality-seal-duotone",
+   "icon": "shield-check",
    "link_to": "Quality",
    "link_type": "Sidebar",
    "title": "Quality"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "messages-square",
+   "link_to": "Communication",
+   "link_type": "Sidebar",
+   "title": "Communication"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "phone",
+   "link_to": "Telephony",
+   "link_type": "Sidebar",
+   "title": "Telephony"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "layers",
+   "link_to": "Bulk Transaction",
+   "link_type": "Sidebar",
+   "title": "Bulk Transaction"
   },
   {
    "added": 0,
@@ -140,9 +164,17 @@
    "link_to": "Subcontracting",
    "link_type": "Sidebar",
    "title": "Subcontracting"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "file-code",
+   "link_to": "EDI",
+   "link_type": "Sidebar",
+   "title": "EDI"
   }
  ],
- "modified": "2026-09-29 17:00:00.000000",
+ "modified": "2026-08-28 12:00:00.000000",
  "modified_by": "Administrator",
  "name": "erpnext",
  "owner": "Administrator",
