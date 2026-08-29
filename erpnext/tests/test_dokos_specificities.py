@@ -77,6 +77,12 @@ Payment schedule / invoice due date (PR #56978 accounts-controller service extra
   (TestDokosPaymentScheduleServiceExtraction)
 
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
+- test_item_tax_template's expected_item_tax_map literal stays list[dict] (account/rate/
+  add_deduct_tax/description/included_in_print_rate), never upstream's {account: rate} dict
+  -- upstream PR #58542 ("restore ERPNext test coverage") reformatted this literal to its
+  own simpler shape while porting; the underlying behaviour is already guarded (below), this
+  is the test-fixture literal only                    -> inline # @dokos in
+  stock/doctype/item/test_item.py (test_item_tax_template)
 - get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
 - get_default_taxes_and_charges prefers tax_category        -> HERE (TestDokosTaxModel)
 - append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
@@ -119,6 +125,11 @@ Bank statement import (CSV + OFX)
 - duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
 - bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
+- add_transactions' "Bio" fixture row (109080) stays a deposit with company="_Test Company"
+  (commit cf6c62676d7 flipped it from upstream's withdrawal to match Dokos' debit/credit
+  sign convention; commit 7c3aa78da15 added the explicit company). A mis-offset paste while
+  porting upstream PR #58542 silently reverted both on this one row only            -> inline
+  # @dokos in accounts/doctype/bank_transaction/test_bank_transaction.py (add_transactions)
 
 CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
