@@ -26,7 +26,7 @@ from erpnext.stock.doctype.item.item import (
 	validate_is_stock_item,
 )
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
-from erpnext.stock.get_item_details import get_item_details, get_item_tax_map, get_item_tax_template
+from erpnext.stock.get_item_details import get_item_details
 from erpnext.tests.assertions import assert_raises_with_savepoint
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -302,46 +302,89 @@ class TestItem(ERPNextTestSuite):
 		]
 
 		expected_item_tax_map = {
-			None: {},
-			"_Test Account Excise Duty @ 10 - _TC": {"_Test Account Excise Duty - _TC": 10},
-			"_Test Account Excise Duty @ 12 - _TC": {"_Test Account Excise Duty - _TC": 12},
-			"_Test Account Excise Duty @ 15 - _TC": {"_Test Account Excise Duty - _TC": 15},
-			"_Test Account Excise Duty @ 20 - _TC": {"_Test Account Excise Duty - _TC": 20},
-			"_Test Item Tax Template 1 - _TC": {
-				"_Test Account Excise Duty - _TC": 5,
-				"_Test Account Education Cess - _TC": 10,
-				"_Test Account S&H Education Cess - _TC": 15,
-			},
+			None: [],
+			"_Test Account Excise Duty @ 10 - _TC": [
+				{
+					"account": "_Test Account Excise Duty - _TC",
+					"rate": 10.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				}
+			],
+			"_Test Account Excise Duty @ 12 - _TC": [
+				{
+					"account": "_Test Account Excise Duty - _TC",
+					"rate": 12.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				}
+			],
+			"_Test Account Excise Duty @ 15 - _TC": [
+				{
+					"account": "_Test Account Excise Duty - _TC",
+					"rate": 15.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				}
+			],
+			"_Test Account Excise Duty @ 20 - _TC": [
+				{
+					"account": "_Test Account Excise Duty - _TC",
+					"rate": 20.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				}
+			],
+			"_Test Item Tax Template 1 - _TC": [
+				{
+					"account": "_Test Account Excise Duty - _TC",
+					"rate": 5.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				},
+				{
+					"account": "_Test Account Education Cess - _TC",
+					"rate": 10.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				},
+				{
+					"account": "_Test Account S&H Education Cess - _TC",
+					"rate": 15.0,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				},
+			],
 		}
 
-		for index, data in enumerate(expected_item_tax_template):
-			ctx = frappe._dict(
-				{
-					"item_code": data["item_code"],
-					"tax_category": data["tax_category"],
-					"company": "_Test Company",
-					"price_list": "_Test Price List",
-					"currency": "_Test Currency",
-					"doctype": "Sales Order",
-					"conversion_rate": 1,
-					"price_list_currency": "_Test Currency",
-					"plc_conversion_rate": 1,
-					"order_type": "Sales",
-					"customer": "_Test Customer",
-					"conversion_factor": 1,
-					"price_list_uom_dependant": 1,
-					"ignore_pricing_rule": 1,
-				}
-			)
-
-			if index == 0:
-				details = get_item_details(ctx)
-			else:
-				details = frappe._dict()
-				get_item_tax_template(ctx, out=details)
-				details.item_tax_rate = get_item_tax_map(
-					doc=ctx, tax_template=details.item_tax_template, as_json=True
+		for data in expected_item_tax_template:
+			details = get_item_details(
+				frappe._dict(
+					{
+						"item_code": data["item_code"],
+						"tax_category": data["tax_category"],
+						"company": "_Test Company",
+						"price_list": "_Test Price List",
+						"currency": "_Test Currency",
+						"doctype": "Sales Order",
+						"conversion_rate": 1,
+						"price_list_currency": "_Test Currency",
+						"plc_conversion_rate": 1,
+						"order_type": "Sales",
+						"customer": "_Test Customer",
+						"conversion_factor": 1,
+						"price_list_uom_dependant": 1,
+						"ignore_pricing_rule": 1,
+					}
 				)
+			)
 
 			self.assertEqual(details.item_tax_template, data["item_tax_template"])
 			self.assertEqual(
