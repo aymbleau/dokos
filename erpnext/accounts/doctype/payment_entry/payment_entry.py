@@ -2776,11 +2776,44 @@ def get_payment_entry(
 	reference_date: str | date | None = None,
 	created_from_payment_request: bool | None = None,
 ):
+	# @dokos: (#58555) scoped to this whitelisted entry point only — _get_payment_entry is also
+	# called by Payment Request's create_payment_entry, which sets frappe.flags.ignore_permissions
+	# for guest/customer online-payment settlement; has_permission()/check_permission() don't
+	# honour that flag, so checking here instead of inside _get_payment_entry keeps that flow working.
 	frappe.has_permission("Payment Entry", ptype="create", throw=True)
+	frappe.get_doc(dt, dn).check_permission()
 
+	return _get_payment_entry(
+		dt,
+		dn,
+		party_amount=party_amount,
+		bank_account=bank_account,
+		bank_amount=bank_amount,
+		party_type=party_type,
+		payment_type=payment_type,
+		reference_date=reference_date,
+		created_from_payment_request=created_from_payment_request,
+	)
+
+
+def _get_payment_entry(
+	dt: str,
+	dn: str,
+	party_amount: int | float | None = None,
+	bank_account: str | None = None,
+	bank_amount: int | float | None = None,
+	party_type: str | None = None,
+	payment_type: str | None = None,
+	reference_date: str | date | None = None,
+	created_from_payment_request: bool | None = None,
+	ignore_billing_status: bool | None = None,
+):
+	"""@dokos: ``ignore_billing_status`` is deliberately absent from the whitelisted wrapper above.
+
+	It relaxes an accounting rule, so only server-side callers settling a collection the gateway
+	has already confirmed may set it — never a request.
+	"""
 	doc = frappe.get_doc(dt, dn)
-	doc.check_permission()
-
 	over_billing_allowance = frappe.get_single_value("Accounts Settings", "over_billing_allowance")
 	if (
 		not ignore_billing_status

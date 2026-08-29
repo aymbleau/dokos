@@ -29,6 +29,45 @@ class TestDokosPaymentEntryExtras(ERPNextTestSuite):
 		self.assertIsNone(get_party_mode_of_payment("Account", "_Test Account VAT - _TC"))
 
 
+class TestDokosPaymentEntryPermissionSplit(ERPNextTestSuite):
+	def test_get_payment_entry_keeps_internal_ignore_billing_status_split(self):
+		"""@dokos: get_payment_entry (whitelisted) must not accept ignore_billing_status — only
+		the internal _get_payment_entry funnel does, so a request can never bypass the over-billing
+		guard. PR #58555 merged both functions back together, dropping the split.
+		"""
+		import inspect
+
+		from erpnext.accounts.doctype.payment_entry.payment_entry import (
+			_get_payment_entry,
+			get_payment_entry,
+		)
+
+		self.assertNotIn("ignore_billing_status", inspect.signature(get_payment_entry).parameters)
+		self.assertIn("ignore_billing_status", inspect.signature(_get_payment_entry).parameters)
+
+	def test_get_payment_entry_permission_checks_scoped_to_whitelisted_wrapper(self):
+		"""@dokos: the #58555 permission checks (has_permission/check_permission) must live in the
+		whitelisted get_payment_entry, not in _get_payment_entry. Payment Request's
+		create_payment_entry calls _get_payment_entry under frappe.flags.ignore_permissions for
+		guest/customer online-payment settlement, and neither has_permission() nor
+		doc.check_permission() honour that flag — putting the checks there would break that flow.
+		"""
+		import inspect
+
+		from erpnext.accounts.doctype.payment_entry.payment_entry import (
+			_get_payment_entry,
+			get_payment_entry,
+		)
+
+		wrapper_source = inspect.getsource(get_payment_entry)
+		internal_source = inspect.getsource(_get_payment_entry)
+
+		self.assertIn("has_permission", wrapper_source)
+		self.assertIn("check_permission", wrapper_source)
+		self.assertNotIn("has_permission", internal_source)
+		self.assertNotIn("check_permission", internal_source)
+
+
 class TestDokosInterBankTransferAccount(ERPNextTestSuite):
 	"""@dokos: an Internal Transfer is routed through the company's transit account
 	(French PCG 580 "Virements internes"), so each bank ledger faces the transit account
