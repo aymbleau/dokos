@@ -204,6 +204,15 @@ Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 
+Payment Entry get_payment_entry / _get_payment_entry split (upstream #58555 permission checks)
+- the whitelisted get_payment_entry stays a thin wrapper with no ignore_billing_status param;
+  only the internal _get_payment_entry funnel accepts it, so a request can never bypass the
+  over-billing guard                                        -> HERE (TestDokosPaymentEntryPermissionSplit)
+- #58555's has_permission()/check_permission() calls live in the whitelisted wrapper only —
+  Payment Request's create_payment_entry calls _get_payment_entry under
+  frappe.flags.ignore_permissions for guest/customer online-payment settlement, and neither
+  check honours that flag                                   -> HERE (TestDokosPaymentEntryPermissionSplit)
+
 Payment Request from a transaction (PR #57050 / payment-schedule feature ae7f791fc6)
 - make_payment_request_with_schedule forwards frm.doc.mode_of_payment like the plain
   make_payment_request button does: dokos resolves the Payment Gateway Account *only*
@@ -703,6 +712,7 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosInterBankTransferAccount,
 	TestDokosPaymentEntryExtras,
 	TestDokosPaymentEntryOverviewUX,
+	TestDokosPaymentEntryPermissionSplit,
 	TestDokosQuickPayment,
 )
 from erpnext.tests.dokos_specificities.payment_order import (
@@ -825,6 +835,7 @@ __all__ = [
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntryOverviewUX",
+	"TestDokosPaymentEntryPermissionSplit",
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentReconciliationStrictPermissions",
