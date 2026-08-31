@@ -580,3 +580,4 @@ erpnext.patches.v16_0.drop_orphan_banking_sidebar
 # @dokos
 erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars
 erpnext.patches.v16_0.add_transaction_roles_to_sms_settings
+erpnext.patches.v16_0.set_secondary_item_valuation_type
