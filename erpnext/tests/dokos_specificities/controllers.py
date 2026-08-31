@@ -253,3 +253,46 @@ class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 				) = get_allowance_for(item_code)
 				self.assertEqual(allowance, 15)
 				self.assertEqual(global_qty_allowance, 15)
+
+
+class TestDokosSalesOrderPickingStatusBundleVersion(ERPNextTestSuite):
+	"""@dokos: a Sales Order Item pinned to a superseded Product Bundle version must still
+	count toward the picking percentage even though ``doc.has_product_bundle`` -- which looks
+	up the *current* Product Bundle by item_code -- no longer recognises it as one.
+	Regression: ft-pr-57596 (upstream erpnext#57596) rewrote StatusService.update_picking_status
+	and dropped the ``or so_item.get("product_bundle")`` branch along with its @dokos comment
+	(Mode B -- the whole condition and its marker were removed together, so a marker-count diff
+	alone does not catch it)."""
+
+	def test_update_picking_status_counts_rows_pinned_to_a_superseded_bundle(self):
+		from types import SimpleNamespace
+
+		from erpnext.selling.doctype.sales_order.services.status import StatusService
+
+		# @dokos: frappe._dict(items=[...]) would resolve `doc.items` to dict.items() instead
+		# of the key -- use SimpleNamespace for anything a service reads `.items` off of.
+		row = frappe._dict(
+			item_code="_Test Dokos Superseded Bundle Parent",
+			product_bundle="_Test Dokos Bundle-1",
+			closed=0,
+			picked_qty=5,
+			stock_qty=5,
+		)
+		doc = SimpleNamespace(
+			items=[row],
+			has_product_bundle=lambda item_code: False,
+		)
+		doc.db_set = lambda field, value, update_modified=True: setattr(doc, field, value)
+
+		frappe.db.set_single_value("Stock Settings", "over_picking_allowance", 0)
+		frappe.clear_document_cache("Stock Settings", "Stock Settings")
+		self.addCleanup(frappe.clear_document_cache, "Stock Settings", "Stock Settings")
+
+		StatusService(doc).update_picking_status()
+
+		self.assertEqual(
+			doc.per_picked,
+			100,
+			"update_picking_status dropped the pinned-bundle-version row from the picked/total "
+			"tally -- per_picked stayed 0 even though the row is fully picked",
+		)

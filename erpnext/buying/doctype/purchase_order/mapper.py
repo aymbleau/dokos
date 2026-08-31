@@ -84,14 +84,13 @@ def make_purchase_receipt(
 				},
 				"postprocess": update_item,
 				"condition": lambda doc: (
-					(
-						True
-						if is_unit_price_row(doc)
-						else abs(doc.received_qty) < abs(get_max_receivable_qty(doc))
-					)
-					and doc.delivered_by_supplier != 1
-					and select_item(doc)
-				),
+					True
+					if is_unit_price_row(doc)
+					else abs(doc.received_qty) < abs(get_max_receivable_qty(doc))
+				)
+				and doc.delivered_by_supplier != 1
+				and not doc.closed
+				and select_item(doc),
 			},
 			"Purchase Taxes and Charges": {"doctype": "Purchase Taxes and Charges", "reset_value": True},
 		},
@@ -195,13 +194,12 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 			},
 			"postprocess": update_item,
 			"condition": lambda doc: (
-				(
-					doc.base_amount == 0
-					or abs(doc.billed_amt) < abs(doc.amount)
-					or doc.qty > flt(get_billed_qty(doc.name))
-				)
-				and select_item(doc)
-			),
+				doc.base_amount == 0
+				or abs(doc.billed_amt) < abs(doc.amount)
+				or doc.qty > flt(get_billed_qty(doc.name))
+			)
+			and not doc.closed
+			and select_item(doc),
 		},
 		"Purchase Taxes and Charges": {"doctype": "Purchase Taxes and Charges", "reset_value": True},
 	}
