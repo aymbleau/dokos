@@ -2,31 +2,34 @@ import { createApp } from "vue";
 import BankReconciliation from "./BankReconciliation.vue";
 frappe.provide("erpnext.bank_reconciliation");
 
-const last_bank_account_storage_key = () =>
-	`bank_reconciliation_page:last_bank_account:${frappe.session.user}`;
+const storage_key = (setting) => `bank_reconciliation_page:${setting}:${frappe.session.user}`;
 
-function get_remembered_bank_account(company) {
+function read_remembered(setting) {
 	try {
-		const raw = localStorage.getItem(last_bank_account_storage_key());
-		if (!raw) return null;
-		const stored = JSON.parse(raw);
-		return stored[company] ?? null;
+		return JSON.parse(localStorage.getItem(storage_key(setting)));
 	} catch (e) {
 		return null;
 	}
 }
 
-function remember_bank_account(company, bank_account) {
-	if (!company || !bank_account) return;
+function write_remembered(setting, value) {
 	try {
-		const key = last_bank_account_storage_key();
-		const raw = localStorage.getItem(key);
-		const stored = raw ? JSON.parse(raw) : {};
-		stored[company] = bank_account;
-		localStorage.setItem(key, JSON.stringify(stored));
+		localStorage.setItem(storage_key(setting), JSON.stringify(value));
 	} catch (e) {
 		// localStorage unavailable or quota exceeded — non-critical, ignore
 	}
+}
+
+function get_remembered_bank_account(company) {
+	return read_remembered("last_bank_account")?.[company] ?? null;
+}
+
+function remember_bank_account(company, bank_account) {
+	if (!company || !bank_account) return;
+	write_remembered("last_bank_account", {
+		...read_remembered("last_bank_account"),
+		[company]: bank_account,
+	});
 }
 
 async function is_usable_bank_account(name, company) {
