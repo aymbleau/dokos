@@ -42,10 +42,15 @@ tests:
 
   before_script:
     - set -e
+    - !reference [.github_auth]
+    # bench init/get-app trigger pip/yarn installs that resolve some git+https
+    # dependencies straight from github.com; retry to absorb transient failures
+    # there (e.g. GitHub anonymous rate-limiting) instead of failing the whole job.
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
     - export APPS_BRANCH="$(/ci-utils/get-branch.sh)"
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch ${FRAPPE_BRANCH:-$APPS_BRANCH}
-    - bench get-app https://gitlab.com/dokos/payments.git --branch ${PAYMENTS_BRANCH:-$APPS_BRANCH}
-    - bench get-app https://gitlab.com/dokos/webshop.git --branch ${WEBSHOP_BRANCH:-$APPS_BRANCH}
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch ${FRAPPE_BRANCH:-$APPS_BRANCH}
+    - retry bench get-app https://gitlab.com/dokos/payments.git --branch ${PAYMENTS_BRANCH:-$APPS_BRANCH}
+    - retry bench get-app https://gitlab.com/dokos/webshop.git --branch ${WEBSHOP_BRANCH:-$APPS_BRANCH}
     - bench get-app /builds/dokos/dokos/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
@@ -114,10 +119,15 @@ ui_tests:
 
   before_script:
     - set -e
+    - !reference [.github_auth]
+    # bench init/get-app trigger pip/yarn installs that resolve some git+https
+    # dependencies straight from github.com; retry to absorb transient failures
+    # there (e.g. GitHub anonymous rate-limiting) instead of failing the whole job.
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
     - export APPS_BRANCH="$(/ci-utils/get-branch.sh)"
-    - bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch ${FRAPPE_BRANCH:-$APPS_BRANCH}
-    - bench get-app https://gitlab.com/dokos/payments.git --branch ${PAYMENTS_BRANCH:-$APPS_BRANCH}
-    - bench get-app https://gitlab.com/dokos/webshop.git --branch ${WEBSHOP_BRANCH:-$APPS_BRANCH}
+    - retry bench init . --ignore-exist --no-backups --skip-redis-config-generation --skip-assets --frappe-branch ${FRAPPE_BRANCH:-$APPS_BRANCH}
+    - retry bench get-app https://gitlab.com/dokos/payments.git --branch ${PAYMENTS_BRANCH:-$APPS_BRANCH}
+    - retry bench get-app https://gitlab.com/dokos/webshop.git --branch ${WEBSHOP_BRANCH:-$APPS_BRANCH}
     - bench get-app /builds/dokos/dokos/
     - /ci-utils/setup-redis.sh v1
     - /ci-utils/patch-procfile.sh v1
@@ -179,6 +189,8 @@ docker:
     PYTHON_VERSION: "3.14.2"
   script:
     - set -e
+    - !reference [.github_auth]
+    - 'retry() { for i in 1 2 3; do "$@" && return 0; echo "retrying: $*" >&2; sleep 5; done; return 1; }'
     - wget -q https://gitlab.com/dokos/docli/-/raw/develop/compose/ci/utils/build.sh -O /tmp/build.sh
     - chmod +x /tmp/build.sh
 
@@ -186,7 +198,7 @@ docker:
     - export IMAGE_NAME="$(/tmp/build.sh get-image-name)"
 
     - echo "Building image $IMAGE_NAME"
-    - git clone https://github.com/frappe/frappe_docker.git
+    - retry git clone https://github.com/frappe/frappe_docker.git
     - cd frappe_docker
     - |
       cat > apps.json <<EOF
@@ -298,7 +310,11 @@ semgrep:
   stage: Semgrep
   image: semgrep/semgrep
   allow_failure: true
+  retry:
+    max: 2
+    when: script_failure
   before_script:
+    - !reference [.github_auth]
     - git clone --depth 1 https://github.com/frappe/semgrep-rules.git frappe-semgrep-rules
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
   needs: []
