@@ -143,9 +143,17 @@ def make_material_request(source_name: str, target_doc: str | dict | Document | 
 					"delivery_date": "schedule_date",
 					"bom_no": "bom_no",
 				},
-				"condition": lambda item: not is_product_bundle(item.item_code)
-				and not item.closed
-				and get_remaining_qty(item) > 0,
+				# @dokos: skip item-less (free-text) rows, and resolve the bundle by the row's
+				# pinned bundle version so a superseded bundle parent isn't mapped alongside
+				# its own packed items.
+				"condition": lambda item: (
+					item.item_code  # @dokos
+					and not is_product_bundle(
+						item.item_code, product_bundle_name=item.get("product_bundle") or ""
+					)  # @dokos
+					and not item.closed
+					and get_remaining_qty(item) > 0
+				),
 				"postprocess": update_item,
 			},
 		},
@@ -1231,7 +1239,9 @@ def create_pick_list(source_name: str, target_doc: str | dict | Document | None 
 			and abs(item.delivered_qty) < abs(item.qty)
 			and item.delivered_by_supplier != 1
 			and not item.closed
-			and not is_product_bundle(item.item_code)
+			and not is_product_bundle(
+				item.item_code, product_bundle_name=item.get("product_bundle") or ""
+			)  # @dokos
 		)
 
 	# Don't allow a Pick List to be created against a Sales Order that has reserved stock.

@@ -696,6 +696,7 @@ class StatusUpdater(Document):
 		target_field,
 		target_parent_field=None,
 		exclude_field=None,
+		target_dt_condition=None,  # @dokos
 	):
 		# @dokos: target_dt_condition excludes non-article child rows (comment/section rows
 		# added by downstream apps) from the percentage basis. It defaults to None, so a
@@ -789,6 +790,7 @@ class StatusUpdater(Document):
 					args["target_field"],
 					args["target_parent_field"],
 					args.get("exclude_field"),
+					args.get("target_dt_condition"),  # @dokos
 				)
 			# update field
 			if args.get("status_field"):

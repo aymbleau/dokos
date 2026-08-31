@@ -68,6 +68,7 @@
   "base_net_amount",
   "billed_amt",
   "closed",
+  "cost_calculation_section",
   "valuation_rate",
   "last_purchase_rate",
   "column_break_kzzw",
