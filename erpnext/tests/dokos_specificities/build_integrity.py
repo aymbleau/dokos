@@ -116,6 +116,42 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"and no marker, so nothing else catches this)",
 		)
 
+	def test_remove_frappe_crm_custom_fields_patch_stays_listed(self):
+		"""@dokos: erpnext.patches.v16_0.remove_frappe_crm_custom_fields must stay listed.
+
+		Same shape as drop_orphan_banking_sidebar above: this module lives under
+		``erpnext/patches/v16_0/`` (not ``erpnext/patches/dokos/``) and carries no
+		``@dokos`` marker of its own, so test_every_dokos_patch_module_stays_listed cannot
+		see it. MR !11620 ("fix(sms_settings): add patch to pre-fill roles into SMS Settings
+		Roles Table") appended its own new patch line directly over this one -- the fourth
+		tail-append clobber to hit this file. The module file staying on disk does not
+		save it -- an unlisted patch simply never runs again.
+		"""
+		import os
+
+		app_path = frappe.get_app_path("erpnext")
+		patch_module = "erpnext.patches.v16_0.remove_frappe_crm_custom_fields"
+
+		self.assertTrue(
+			os.path.exists(os.path.join(app_path, "patches", "v16_0", "remove_frappe_crm_custom_fields.py")),
+			f"{patch_module} module file is missing -- has the migration itself been removed?",
+		)
+
+		listed = set()
+		with open(os.path.join(app_path, "patches.txt")) as f:
+			for raw in f:
+				line = raw.split("#", 1)[0].strip()
+				if not line or line.startswith("["):
+					continue
+				listed.add(line.split()[0].split(":")[0])
+
+		self.assertIn(
+			patch_module,
+			listed,
+			f"{patch_module} was dropped from patches.txt (it has no @dokos-directory guard "
+			"and no marker, so nothing else catches this)",
+		)
+
 	def test_every_patch_entry_resolves_to_a_module(self):
 		# mode A: a patches.txt line with no module file = ModuleNotFoundError on migrate.
 		import importlib.util
