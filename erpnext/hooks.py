@@ -99,8 +99,6 @@ after_migrate = "erpnext.regional.france.pappers.api.after_migrate"  # @dokos
 after_app_install = "erpnext.setup.install.after_app_install"
 after_app_uninstall = "erpnext.setup.install.after_app_uninstall"
 
-before_tests = "erpnext.tests.utils.bootstrap_test_data"
-
 boot_session = "erpnext.startup.boot.boot_session"
 notification_config = "erpnext.startup.notifications.get_notification_config"
 get_help_messages = "erpnext.utilities.activation.get_help_messages"
