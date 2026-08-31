@@ -95,6 +95,13 @@ function find_period(date_range, sections = get_period_sections()) {
 		.find((option) => option.date_range[0] === from_date && option.date_range[1] === to_date);
 }
 
+// The timespan is remembered rather than the dates, so "This Month" stays
+// this month on the next visit instead of pinning the month it was picked in.
+function get_initial_date_range() {
+	const remembered = read_remembered("last_period");
+	return (remembered && get_period_date_range(remembered)) || get_period_date_range(DEFAULT_PERIOD);
+}
+
 async function resolve_default_bank_account(company) {
 	if (!company) return null;
 
@@ -126,7 +133,7 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 		this.company = frappe.defaults.get_user_default("Company");
 		// Fast synchronous guess; init_bank_account() validates and may override.
 		this.bank_account = get_remembered_bank_account(this.company);
-		this.date_range = get_period_date_range(DEFAULT_PERIOD);
+		this.date_range = get_initial_date_range();
 
 		this.make();
 		this.init_bank_account().catch(() => {});
@@ -268,6 +275,8 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 	update_period_label() {
 		const period = find_period(this.date_range);
 		this.$period_button.find(".es-button__label").text(period ? period.label : __("Custom"));
+		// A custom range is stored as null so the next visit falls back to the default period.
+		write_remembered("last_period", period ? period.value : null);
 	}
 
 	make_reconciliation_tool() {
