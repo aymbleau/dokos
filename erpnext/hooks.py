@@ -427,6 +427,7 @@ doc_events = {
 		"on_submit": [
 			"erpnext.regional.italy.utils.sales_invoice_on_submit",
 			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",  # @dokos
+			"erpnext.accounts.doctype.subscription.subscription.reopen_credited_future_period",  # @dokos
 		],
 		"on_cancel": [
 			"erpnext.regional.italy.utils.sales_invoice_on_cancel",

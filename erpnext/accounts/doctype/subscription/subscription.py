@@ -236,6 +236,13 @@ class Subscription(Document):
 		if sales_invoice := self.get_state_value("sales_invoice"):
 			return sales_invoice
 
+		# @dokos: billing runs from the scheduler and from a portal checkout alike, and the customer
+		# completing that checkout cannot read the receivable account their invoice posts to. Both
+		# the save and the submission resolve that account, so the bypass spans them and is always
+		# restored; it waives the Account read/select check only, so the GL entries still validate.
+		previous_ignore_account_permission = frappe.flags.get("ignore_account_permission")  # @dokos
+		frappe.flags.ignore_account_permission = True  # @dokos
+
 		try:
 			invoice: SalesInvoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
 			invoice.save()
@@ -250,6 +257,8 @@ class Subscription(Document):
 			self.db_set("status", "Billing failed")
 			self.reload()
 			frappe.throw(_("Invoicing error for subscription {0}: {1}").format(self.name, e))
+		finally:
+			frappe.flags.ignore_account_permission = previous_ignore_account_permission  # @dokos
 
 	def cancel_subscription(self, **kwargs) -> None:
 		self.cancellation_date = kwargs.get("cancellation_date") or self.current_invoice_end
@@ -431,6 +440,11 @@ def get_payment_entry(name: str) -> "PaymentEntry":
 
 @frappe.whitelist()
 def get_payment_request(name: str) -> dict:
+	# The generator bills on the system's behalf and no longer checks permissions itself, so this
+	# desk entry point owns the gate.
+	frappe.has_permission("Subscription", "read", name, throw=True)
+	frappe.has_permission("Payment Request", "create", throw=True)
+
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	return SubscriptionPaymentRequestGenerator(subscription).create_payment_request()
 
@@ -600,3 +614,52 @@ def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> N
 			and getdate(doc.to_date) == getdate(subscription.current_invoice_end)
 		):
 			subscription.set_state("sales_invoice", doc.name)
+
+
+def reopen_credited_future_period(doc: SalesInvoice, method: str | None = None) -> None:
+	"""Make a subscription period billable again after a credit note on the order billed
+	ahead of it.
+
+	The subscription keeps pointing at the credited order, and only lets go of it when the
+	period rolls over -- which happens once that period has ended. Until then nothing is
+	ordered nor invoiced at all (dokos/dokos#696).
+
+	Periods already under way are out of scope: there the subscription is meant to move on
+	to the next period rather than bill the credited one again.
+	"""
+	credited_orders = get_credited_orders_of_future_periods(doc)
+	if not credited_orders:
+		return
+
+	for order in credited_orders:
+		frappe.get_doc("Sales Order", order).update_status("Closed")
+
+	subscription: Subscription = frappe.get_doc("Subscription", doc.subscription)  # type: ignore
+	subscription.clear_period_state()
+
+
+def get_credited_orders_of_future_periods(doc: SalesInvoice) -> list[str]:
+	"""Sales orders fully reversed by a subscription credit note, and only when every one of
+	them covers a period that has not started yet.
+
+	A partial credit note is left alone: re-ordering the whole period would bill the customer
+	for more than was credited back to them.
+	"""
+	if not (doc.subscription and doc.is_return and doc.return_against):
+		return []
+
+	credited_total = frappe.db.get_value("Sales Invoice", doc.return_against, "grand_total")
+	if flt(doc.grand_total + credited_total, doc.precision("grand_total")) != 0:
+		return []
+
+	credited_orders = list({item.sales_order for item in doc.items if item.sales_order})
+	if not credited_orders:
+		return []
+
+	period_starts = frappe.get_all(
+		"Sales Order", filters={"name": ("in", credited_orders)}, pluck="from_date"
+	)
+	if not all(start and getdate(start) > getdate(nowdate()) for start in period_starts):
+		return []
+
+	return credited_orders

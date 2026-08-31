@@ -323,7 +323,9 @@ class TestSubscription(ERPNextTestSuite):
 	def test_generate_subscription_from_sales_order(self):
 		sales_order = make_sales_order(do_not_save=True)
 		sales_order.recurrence_period = "Monthly"
-		sales_order.delivery_date = add_days(nowdate(), 10)
+		# against the order's own date: an earlier test moving frappe.flags.current_date leaves
+		# the cached new-doc template with a transaction_date ahead of nowdate()
+		sales_order.delivery_date = add_days(sales_order.transaction_date, 10)
 		sales_order.append(
 			"items",
 			{
@@ -656,6 +658,132 @@ class TestSubscription(ERPNextTestSuite):
 		)
 		self.assertEqual(len(invoices), 4)
 
+	def test_credit_note_on_anticipated_invoice_reopens_the_period(self):
+		"""A credit note on an invoice issued before its period starts must let the
+		subscription bill that period again (dokos/dokos#696)."""
+		from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Monthly Generate 10 Days Before"}
+		)
+		subscription.process()
+		self.pay_pending_payment_request(subscription)
+
+		# 10 days before the current period ends, the next period is ordered and paid upfront
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+		subscription.process()
+		self.pay_pending_payment_request(subscription)
+
+		anticipated_period_start = subscription.current_invoice_start
+		anticipated_order = subscription.get_state_value("sales_order")
+		anticipated_invoice = frappe.get_last_doc(
+			"Sales Invoice", filters={"subscription": subscription.name, "is_return": 0}
+		)
+
+		credit_note = make_return_doc("Sales Invoice", anticipated_invoice.name)
+		credit_note.advances = []  # the advance references belong to the credited invoice
+		credit_note.save()
+		credit_note.submit()
+
+		frappe.flags.current_date = anticipated_period_start
+		subscription.reload()
+		subscription.process()
+
+		reordered = frappe.get_all(
+			"Sales Order",
+			filters={
+				"subscription": subscription.name,
+				"from_date": anticipated_period_start,
+				"name": ("!=", anticipated_order),
+			},
+		)
+		self.assertEqual(len(reordered), 1)
+
+		self.pay_pending_payment_request(subscription)
+		invoices = frappe.get_all(
+			"Sales Invoice", filters={"subscription": subscription.name, "is_return": 0}
+		)
+		self.assertEqual(len(invoices), 3)
+
+		self.assertEqual(frappe.db.get_value("Sales Order", anticipated_order, "status"), "Closed")
+
+	def pay_pending_payment_request(self, subscription: Subscription) -> None:
+		payment_request = frappe.get_doc("Payment Request", subscription.get_state_value("payment_request"))
+		payment_request.run_method("set_as_paid")
+		subscription.reload()
+
+	def test_portal_user_checkout_generates_the_payment_request(self):
+		"""A customer subscribing from the portal owns the request that bills them, and the
+		Customer role has no `create` permission on Payment Request. The subscription bills on
+		the system's behalf, so the checkout must produce one anyway.
+
+		Regression: the permission gate on `make_payment_request` raised, and
+		`process_order_and_payment` swallowed it into an Error Log -- the customer saw a failed
+		checkout and subscribed again, paying twice.
+		"""
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(create_portal_user())
+		self.assertFalse(frappe.has_permission("Payment Request", "create"))
+
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "Monthly"
+		sales_order.delivery_date = add_days(sales_order.transaction_date, 10)
+		sales_order.append(
+			"items",
+			{
+				"item_code": "_Test Non Stock Item",
+				"qty": 1,
+				"uom": "Unit",
+				"rate": 150,
+				"description": "Test Item",
+			},
+		)
+
+		# webshop's place_order owns both of these for the whole checkout: the document flag, and
+		# frappe.flags.ignore_account_permission, the only escape hatch party.account_perm_check
+		# can see. Submitting the order is what creates the subscription and processes it.
+		sales_order.flags.ignore_permissions = True
+		previous = frappe.flags.ignore_account_permission
+		frappe.flags.ignore_account_permission = True
+		try:
+			sales_order.insert()
+			sales_order.submit()
+		finally:
+			frappe.flags.ignore_account_permission = previous
+
+		sales_order.reload()
+		subscription = frappe.get_doc("Subscription", sales_order.subscription)
+		self.assertTrue(subscription.get_state_value("payment_request"))
+
+	def test_portal_user_checkout_generates_the_upfront_invoice(self):
+		"""Same checkout with `generate_invoice_before_payment`: billing invoices the customer
+		before requesting payment, and resolving the invoice's receivable account trips the
+		Account read/select check for the Customer role.
+
+		Regression: the checkout died on the invoice, before the payment request even existed.
+		"""
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionSalesOrderGenerator,
+		)
+
+		portal_user = create_portal_user()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"generate_invoice_before_payment": 1}
+		)
+		SubscriptionSalesOrderGenerator(subscription).create_sales_order()
+		subscription.flags.is_new_subscription = True
+
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(portal_user)
+
+		subscription.process()
+
+		invoice = subscription.get_state_value("sales_invoice")
+		self.assertTrue(invoice)
+		# submit_invoice defaults to 1, so the checkout submits the invoice it just created
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "docstatus"), 1)
+		self.assertTrue(subscription.get_state_value("payment_request"))
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
@@ -687,6 +815,16 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.process()
 		invoice = frappe.get_last_doc("Sales Invoice", filters={"subscription": subscription.name})
 		self.assertEqual(invoice.net_total, subscription.net_total)
+
+
+def create_portal_user(email="_test_portal_subscriber@example.com"):
+	if not frappe.db.exists("User", email):
+		user = frappe.new_doc("User")
+		user.update({"email": email, "first_name": "Portal Subscriber", "send_welcome_email": 0})
+		user.append("roles", {"role": "Customer"})
+		user.insert(ignore_permissions=True)
+
+	return email
 
 
 def create_subscription(*args, **kwargs):
