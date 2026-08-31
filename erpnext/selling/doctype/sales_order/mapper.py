@@ -13,6 +13,7 @@ from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, cint, flt, nowdate, strip_html
 
 from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP, get_party_account
+from erpnext.controllers.item_close import is_bundle_of_closed_row
 from erpnext.manufacturing.doctype.production_plan.production_plan import (
 	get_items_for_material_requests,
 	get_sales_orders,
@@ -130,7 +131,8 @@ def make_material_request(source_name: str, target_doc: str | dict | Document | 
 			"Packed Item": {
 				"doctype": "Material Request Item",
 				"field_map": {"parent": "sales_order", "uom": "stock_uom", "name": "packed_item"},
-				"condition": lambda item: get_remaining_packed_item_qty(item) > 0,
+				"condition": lambda item: get_remaining_packed_item_qty(item) > 0
+				and not is_bundle_of_closed_row(item),
 				"postprocess": update_item,
 			},
 			"Sales Order Item": {
@@ -141,16 +143,9 @@ def make_material_request(source_name: str, target_doc: str | dict | Document | 
 					"delivery_date": "schedule_date",
 					"bom_no": "bom_no",
 				},
-				# @dokos: skip item-less (free-text) rows, and resolve the bundle by the row's
-				# pinned bundle version so a superseded bundle parent isn't mapped alongside
-				# its own packed items.
-				"condition": lambda item: (
-					item.item_code  # @dokos
-					and not is_product_bundle(
-						item.item_code, product_bundle_name=item.get("product_bundle") or ""
-					)  # @dokos
-					and get_remaining_qty(item) > 0
-				),
+				"condition": lambda item: not is_product_bundle(item.item_code)
+				and not item.closed
+				and get_remaining_qty(item) > 0,
 				"postprocess": update_item,
 			},
 		},
@@ -353,7 +348,7 @@ def make_delivery_note(
 				"name": "so_detail",
 				"parent": "against_sales_order",
 			},
-			"condition": lambda d: condition(d) and select_item(d),
+			"condition": lambda d: condition(d) and not d.closed and select_item(d),
 			"postprocess": update_item,
 		}
 
@@ -729,6 +724,7 @@ def make_sales_invoice(
 				"postprocess": update_item,
 				"condition": lambda doc: not args.get("skip_item_mapping")
 				and select_item(doc)
+				and not doc.closed
 				and (
 					True
 					if is_unit_price_row(doc)
@@ -957,7 +953,7 @@ def make_purchase_order(
 						"margin_rate_or_amount",
 					],
 					"postprocess": update_item,
-					"condition": lambda doc, s=supplier: filter_items(doc, s),
+					"condition": lambda doc, s=supplier: not doc.closed and filter_items(doc, s),
 				},
 				"Packed Item": {
 					"doctype": "Purchase Order Item",
@@ -978,9 +974,9 @@ def make_purchase_order(
 						"pricing_rules",
 					],
 					"postprocess": update_item_for_packed_item,
-					"condition": lambda doc: (
-						doc.parent_item in item_codes and flt(doc.ordered_qty) < flt(doc.qty)
-					),
+					"condition": lambda doc: doc.parent_item in item_codes
+					and flt(doc.ordered_qty) < flt(doc.qty)
+					and not is_bundle_of_closed_row(doc),
 				},
 			},
 			target_doc,
@@ -1234,9 +1230,8 @@ def create_pick_list(source_name: str, target_doc: str | dict | Document | None 
 			item.item_code  # @dokos
 			and abs(item.delivered_qty) < abs(item.qty)
 			and item.delivered_by_supplier != 1
-			and not is_product_bundle(
-				item.item_code, product_bundle_name=item.get("product_bundle") or ""
-			)  # @dokos
+			and not item.closed
+			and not is_product_bundle(item.item_code)
 		)
 
 	# Don't allow a Pick List to be created against a Sales Order that has reserved stock.
@@ -1338,7 +1333,7 @@ def get_mapped_subcontracting_inward_order(
 					"name": "sales_order_item",
 				},
 				"field_no_map": ["qty", "fg_item_qty", "amount"],
-				"condition": lambda item: item.qty != item.subcontracted_qty,
+				"condition": lambda item: item.qty != item.subcontracted_qty and not item.closed,
 			},
 		},
 		target_doc,
