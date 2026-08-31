@@ -566,16 +566,4 @@ erpnext.patches.v16_0.recalculate_purchase_receipt_billing_status
 erpnext.patches.v16_0.recalculate_mixed_purchase_receipt_billing_status
 erpnext.patches.v16_0.repair_work_order_material_transfer
 erpnext.patches.v16_0.add_batch_split_stock_entry_type
-# @dokos
-# Keep dokos entries above the upstream tail: appending an upstream patch over the last
-# line has already clobbered this one four times (guarded by TestDokosPatchesTxtIntegrity).
-erpnext.patches.dokos.v5_0.cleanup_venue_leftovers
-# @dokos
-erpnext.patches.v16_0.remove_frappe_crm_custom_fields
-# @dokos
-# erpnext.patches.v16_0.drop_orphan_banking_sidebar isn't under patches/dokos/, so it carries
-# no marker and no listing guard: commit 10f3f62ec58 silently replaced this exact line with
-# its own tail append. Restoring it here; the module itself was never deleted.
-erpnext.patches.v16_0.drop_orphan_banking_sidebar
-# @dokos
-erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars
+erpnext.patches.v16_0.add_transaction_roles_to_sms_settings
