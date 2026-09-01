@@ -270,6 +270,33 @@ class TestPaymentRequest(ERPNextTestSuite):
 		si.reload()
 		return pe
 
+	def test_cancelling_open_requests_of_an_order_kills_the_payment_link(self):  # @dokos
+		from erpnext.accounts.doctype.payment_request.payment_request import (
+			cancel_open_payment_requests_of_order,
+		)
+
+		so = make_sales_order(currency="INR")
+		pr = self._make_sales_order_payment_request(so)
+
+		self.assertTrue(cancel_open_payment_requests_of_order(so.name))
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Cancelled")
+
+	def test_open_requests_of_an_order_survive_an_unbooked_gateway_payment(self):  # @dokos
+		"""A v2 settlement whose booking failed leaves its session "Paid" with no Payment Entry:
+		the money arrived and nothing holds it yet. Cancelling the request -- and closing the
+		order behind it -- would bury the collection an operator still has to reconcile."""
+		from erpnext.accounts.doctype.payment_request.payment_request import (
+			cancel_open_payment_requests_of_order,
+		)
+
+		so = make_sales_order(currency="INR")
+		pr = self._make_sales_order_payment_request(so)
+		self._seed_payment_session(pr.name, ["Initiated", "Processing", "Paid"])
+		self.assertFalse(frappe.db.exists("Payment Entry", {"payment_request": pr.name}))
+
+		self.assertFalse(cancel_open_payment_requests_of_order(so.name))
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Requested")
+
 	def test_gateway_payment_settles_invoice_raised_after_the_request(self):  # @dokos
 		# A gateway session outlives the state that authorised it: the order is invoiced while the
 		# payer is on the gateway page, and the callback lands on an order closed to payment.
