@@ -3144,6 +3144,13 @@ def get_payment_entry(
 	reference_date: str | date | None = None,
 	created_from_payment_request: bool | None = False,
 ):
+	# @dokos: (#58555) scoped to this whitelisted entry point only — _get_payment_entry is also
+	# called by Payment Request's create_payment_entry, which sets frappe.flags.ignore_permissions
+	# for guest/customer online-payment settlement; has_permission()/check_permission() don't
+	# honour that flag, so checking here instead of inside _get_payment_entry keeps that flow working.
+	frappe.has_permission("Payment Entry", ptype="create", throw=True)
+	frappe.get_doc(dt, dn).check_permission()
+
 	return _get_payment_entry(
 		dt,
 		dn,
