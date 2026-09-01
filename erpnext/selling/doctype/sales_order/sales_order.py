@@ -767,7 +767,10 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 			if not self.from_date:
 				self.from_date = recurrence_period.get_start_date(self.delivery_date or self.transaction_date)
 
-			self.to_date = recurrence_period.get_end_date(self.from_date)
+			# Never recompute a window that is already set: a Subscription shortens its period
+			# on cancellation and passes that truncated end date down to its Sales Order.
+			if not self.to_date:
+				self.to_date = recurrence_period.get_end_date(self.from_date)
 
 	def make_subscription(self):  # @dokos
 		if (not self.recurrence_period) or self.get("subscription"):
