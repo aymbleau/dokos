@@ -1624,6 +1624,56 @@ def _has_taken_payment(payment_requests: list) -> bool:  # @dokos
 	)
 
 
+def cancel_open_payment_requests_of_order(sales_order: str) -> bool:  # @dokos
+	"""Cancel the payment requests still open on `sales_order`, and report whether the order is
+	now free of live payment links.
+
+	A submitted request stays reachable through its `/payments` link forever, so an order closed
+	while one is open keeps a link that `get_payment_entry()` will refuse: the customer pays at
+	the gateway and nothing can book the money.
+
+	Return False, touching nothing, as soon as one of them has money on its way or already in.
+	Such an order must stay open: the payment needs somewhere to land.
+	"""
+	open_requests = frappe.get_all(
+		"Payment Request",
+		filters={"reference_doctype": "Sales Order", "reference_name": sales_order, "docstatus": 1},
+		fields=["name", "status"],
+	)
+	if any(request.status not in ("Draft", "Requested", "Failed") for request in open_requests):
+		return False
+
+	names = [request.name for request in open_requests]
+	failed = [request.name for request in open_requests if request.status == "Failed"]
+	# Same split as cancel_old_payment_requests: on a "Failed" request, a "Completed" Integration
+	# Request only says the decline was handled, so there, only money that landed counts.
+	if get_irequest_status([name for name in names if name not in failed]) or _has_taken_payment(failed):
+		return False
+
+	# v2 gateways leave no Integration Request, and a settlement whose booking failed keeps its
+	# session "Paid" with no Payment Entry -- money in, nothing to show for it yet. Listing the
+	# dead statuses rather than the live ones keeps a newly added one on the blocking side.
+	if names and frappe.db.exists(
+		"Payment Session Log",
+		{
+			"reference_doctype": "Payment Request",
+			"reference_docname": ("in", names),
+			"status": ("not in", ("Created", "Failed", "Error", "Abandoned")),
+		},
+	):
+		return False
+
+	for name in names:
+		request = frappe.get_doc("Payment Request", name)
+		request.flags.ignore_permissions = True
+		request.cancel()
+
+		for ireq in get_irequests_of_payment_request(name):
+			frappe.db.set_value("Integration Request", ireq.name, "status", "Cancelled")
+
+	return True
+
+
 def cancel_old_payment_requests(ref_dt, ref_dn):
 	PR = frappe.qb.DocType("Payment Request")
 
