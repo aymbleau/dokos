@@ -720,6 +720,91 @@ class TestSubscription(ERPNextTestSuite):
 		payment_request.run_method("set_as_paid")
 		subscription.reload()
 
+	def cancel_and_process(self, subscription: Subscription) -> None:
+		subscription.cancel_subscription()
+		frappe.flags.current_date = subscription.cancellation_date
+		subscription.reload()
+		subscription.process()
+		self.assertEqual(subscription.status, "Cancelled")
+
+	def test_cancellation_closes_the_order_it_will_never_bill(self):
+		"""A subscription cancelled before its first invoice must not leave its order behind:
+		`process_all` skips cancelled subscriptions, so nothing would ever bill it and the
+		order sat at `To Pay` forever.
+
+		Its payment request goes with it: a closed order refuses the payment that link would
+		still collect, so leaving it open would take the customer's money for nothing."""
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Monthly", "generate_invoice_at_period_start": 1}
+		)
+		subscription.process()
+
+		sales_order = subscription.get_state_value("sales_order")
+		payment_request = subscription.get_state_value("payment_request")
+		self.assertEqual(frappe.db.get_value("Sales Order", sales_order, "status"), "To Pay")
+
+		self.cancel_and_process(subscription)
+
+		self.assertEqual(frappe.db.get_value("Sales Order", sales_order, "status"), "Closed")
+		self.assertEqual(frappe.db.get_value("Payment Request", payment_request, "status"), "Cancelled")
+
+	def test_cancellation_leaves_a_prepaid_order_open(self):
+		"""An order the customer has already paid still owes them an invoice, so cancelling
+		the subscription must leave it open rather than bury the receivable."""
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Monthly", "generate_invoice_at_period_start": 1}
+		)
+		subscription.process()
+
+		sales_order = subscription.get_state_value("sales_order")
+		frappe.db.set_value("Sales Order", sales_order, "advance_paid", 150)
+
+		self.cancel_and_process(subscription)
+
+		self.assertEqual(frappe.db.get_value("Sales Order", sales_order, "status"), "To Pay")
+
+	def test_cancellation_leaves_the_order_open_under_a_draft_invoice(self):
+		"""`per_billed` only counts submitted invoices, so a subscription with `submit_invoice`
+		off looks unbilled while its invoice waits in draft. Closing the order would make that
+		invoice impossible to submit."""
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.submit_invoice = 0
+		subscription.save()
+		subscription.process()
+
+		sales_order = subscription.get_state_value("sales_order")
+		invoice = subscription.get_state_value("sales_invoice")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "docstatus"), 0)
+		self.assertEqual(frappe.db.get_value("Sales Order", sales_order, "per_billed"), 0)
+
+		self.cancel_and_process(subscription)
+
+		self.assertNotEqual(frappe.db.get_value("Sales Order", sales_order, "status"), "Closed")
+
+	def test_cancellation_leaves_the_order_open_while_a_payment_is_in_flight(self):
+		"""A request the gateway has not reported on yet still has money on its way. Closing its
+		order would leave that payment nowhere to land, so the order stays open."""
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Monthly", "generate_invoice_at_period_start": 1}
+		)
+		subscription.process()
+
+		sales_order = subscription.get_state_value("sales_order")
+		payment_request = subscription.get_state_value("payment_request")
+		frappe.db.set_value("Payment Request", payment_request, "status", "Pending")
+
+		self.cancel_and_process(subscription)
+
+		self.assertEqual(frappe.db.get_value("Sales Order", sales_order, "status"), "To Pay")
+		self.assertEqual(frappe.db.get_value("Payment Request", payment_request, "status"), "Pending")
+
 	def test_portal_user_checkout_generates_the_payment_request(self):
 		"""A customer subscribing from the portal owns the request that bills them, and the
 		Customer role has no `create` permission on Payment Request. The subscription bills on
