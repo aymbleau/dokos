@@ -144,9 +144,6 @@ frappe.treeview_settings["Account"] = {
 		}
 	},
 	add_tree_node: "erpnext.accounts.utils.add_ac",
-	get_label: function (node) {
-		return node.data.title || node.label;
-	},
 	menu_items: [
 		{
 			label: __("New Company"),
