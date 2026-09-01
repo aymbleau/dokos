@@ -549,7 +549,6 @@ erpnext.patches.dokos.v5_0.cleanup_venue_leftovers
 # @dokos
 erpnext.patches.v16_0.recalculate_purchase_receipt_billing_status
 erpnext.patches.v16_0.remove_frappe_crm_custom_fields
-erpnext.patches.v16_0.rename_secondary_item_type_field
-erpnext.patches.v16_0.append_fieldname_to_pos_search_fields
-erpnext.patches.v16_0.set_secondary_item_valuation_type
+# @dokos
+erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars
 erpnext.patches.v16_0.add_transaction_roles_to_sms_settings

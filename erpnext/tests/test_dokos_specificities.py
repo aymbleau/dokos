@@ -301,8 +301,9 @@ Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
 patches.txt tail (dokos-only entries live on the last lines, where every port appends its own)
 - erpnext.patches.v16_0.drop_orphan_banking_sidebar stays listed            -> HERE (TestDokosPatchesTxtIntegrity)
 - erpnext.patches.dokos.v5_0.cleanup_venue_leftovers stays listed           -> HERE (TestDokosPatchesTxtIntegrity)
+- erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars stays listed -> HERE (TestDokosPatchesTxtIntegrity)
 - every erpnext/patches/dokos/** module on disk has a patches.txt entry
-  (the invariant behind the three per-patch tests above)                    -> HERE (TestDokosPatchesTxtIntegrity)
+  (the invariant behind the four per-patch tests above)                     -> HERE (TestDokosPatchesTxtIntegrity)
 
 Job Card completion / semi-finished-goods manufacture entry
 - complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
@@ -3264,6 +3265,26 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"erpnext.patches.dokos.v5_0.cleanup_venue_leftovers",
 			content,
 			"@dokos cleanup_venue_leftovers patch dropped from patches.txt by a port",
+		)
+
+	def test_dokos_workspace_sidebars_cleanup_patch_still_listed(self):
+		# @dokos: same last-line clobber, ft-pr-58637 (backport #58586, dokos!11651). Forktool's
+		# conflict resolution dropped the "# @dokos" + cleanup_legacy_workspace_sidebars lines
+		# outright while appending add_transaction_roles_to_sms_settings, and also dragged in
+		# two dangling entries (append_fieldname_to_pos_search_fields,
+		# set_secondary_item_valuation_type) from an unrelated, unmerged base whose module files
+		# don't exist -- a ModuleNotFoundError on migrate. The module file for this patch
+		# survives, so migrate would have stayed green while the workspace sidebar cleanup
+		# silently stopped running on existing sites.
+		import os
+
+		patches_txt = os.path.join(frappe.get_app_path("erpnext"), "patches.txt")
+		with open(patches_txt) as f:
+			content = f.read()
+		self.assertIn(
+			"erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars",
+			content,
+			"@dokos cleanup_legacy_workspace_sidebars patch dropped from patches.txt by a port",
 		)
 
 	def test_every_dokos_patch_module_is_registered(self):
