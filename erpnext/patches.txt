@@ -587,3 +587,4 @@ erpnext.patches.v16_0.mirror_warehouse_stock_manager_perms
 erpnext.patches.v16_0.set_stock_value_in_stock_closing_balance
 erpnext.patches.v16_0.reset_fifo_queue_in_stock_closing_balance
 erpnext.patches.v16_0.move_warehouse_defaults_to_company
+erpnext.patches.v16_0.set_secondary_item_valuation_type

@@ -499,9 +499,9 @@ Bank reconciliation: multi-currency payment entries (erpnext/accounts/doctype/ba
   module level (dropping it makes the page unimportable)                      -> HERE (TestDokosBankReconciliationMultiCurrency)
 
 BOM secondary item costing (erpnext/manufacturing/doctype/bom/bom.py)
-- v5-dev has no BOM Secondary Item.valuation_type (develop-only feat #58431): cost
-  allocation keys off is_legacy, and ports of later upstream fixes (e.g. PR#58984) must
-  not graft valuation_type / own_cost / allocation_basis back in                -> HERE (TestDokosBOMSecondaryItemCost)
+- v5-dev has BOM Secondary Item.valuation_type (feat #58431, version-16 backport PR#58632):
+  cost allocation keys off valuation_type, no longer is_legacy, and an empty
+  cost_allocation_per must not crash the BOM save (PR#58984)                    -> HERE (TestDokosBOMSecondaryItemCost)
 
 BOM Stock Analysis (erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py)
 - get_bom_data LEFT JOINs a per-item pre-aggregated, warehouse-filtered Bin
@@ -7739,44 +7739,57 @@ class TestDokosVatDeclaration(ERPNextTestSuite):
 
 
 class TestDokosBOMSecondaryItemCost(FrappeTestCase):
-	"""v5-dev never received upstream's BOM Secondary Item.valuation_type (feat #58431, develop
-	only): secondary item costing keys off `is_legacy`. The forktool port of PR#58984 (coerce
-	cost_allocation_per to float) grafted the develop-side `valuation_type` / `own_cost` /
-	`allocation_basis` lines back in, crashing every BOM save with AttributeError. These guard
-	the v5-dev shape plus the float coercion the PR actually brings."""
+	"""v5-dev carries upstream's BOM Secondary Item.valuation_type (feat #58431, backported to
+	version-16 as PR#58632): secondary item costing keys off `valuation_type`, no longer
+	`is_legacy`. These guard that shape plus the float coercion PR#58984 brings: an empty
+	`cost_allocation_per` must not crash the BOM save."""
 
 	def _bom(self, rows, cost_allocation_per=None):
-		return frappe._dict(
+		from erpnext.manufacturing.doctype.bom.bom import BOM
+
+		bom = frappe._dict(
 			raw_material_cost=200.0,
 			conversion_rate=1.0,
 			cost_allocation_per=cost_allocation_per,
 			secondary_items=rows,
 			precision=lambda fieldname: 2,
 		)
+		bom.get = lambda key: bom[key]
+		bom._set_own_cost_secondary_items = lambda precision, save: BOM._set_own_cost_secondary_items(
+			bom, precision, save
+		)
+		return bom
 
-	def test_secondary_items_cost_uses_is_legacy_and_coerces_empty_percent(self):
+	def test_secondary_items_cost_uses_valuation_type_and_coerces_empty_percent(self):
 		from erpnext.manufacturing.doctype.bom.bom import BOM
 
-		# SimpleNamespace rows: no valuation_type attribute, exactly like a v5-dev BOMSecondaryItem
-		allocated = types.SimpleNamespace(is_legacy=0, cost_allocation_per=25, cost=0, base_cost=0)
-		empty = types.SimpleNamespace(is_legacy=0, cost_allocation_per=None, cost=0, base_cost=0)
-		legacy = types.SimpleNamespace(is_legacy=1, cost_allocation_per=None, cost=7.0, base_cost=7.0)
-		bom = self._bom([allocated, empty, legacy])
-		bom.get = lambda key: bom[key]
+		def row(valuation_type, cost_allocation_per, cost=0):
+			return types.SimpleNamespace(
+				valuation_type=valuation_type,
+				cost_allocation_per=cost_allocation_per,
+				cost=cost,
+				base_cost=cost,
+			)
+
+		allocated = row("% of FG Cost", 25)
+		empty = row("% of FG Cost", None)
+		manual = row("Manual", None, cost=7.0)
+		bom = self._bom([allocated, empty, manual])
 
 		BOM.calculate_secondary_items_costs(bom)
 
-		self.assertEqual(allocated.cost, 50.0)
+		# the manual row keeps its own cost, which is taken out of what the others split
+		self.assertEqual(manual.cost, 7.0, "a manual secondary item cost must be left untouched")
+		self.assertEqual(allocated.cost, 48.25)
 		self.assertEqual(empty.cost, 0.0)
-		self.assertEqual(legacy.cost, 7.0, "legacy secondary item cost must be left untouched")
-		self.assertEqual(bom.secondary_items_cost, 50.0)
+		self.assertEqual(bom.secondary_items_cost, 55.25)
 
 	def test_fg_cost_allocation_coerces_empty_percent(self):
 		from erpnext.manufacturing.doctype.bom.bom import BOM
 
 		rows = [
-			types.SimpleNamespace(is_legacy=0, cost_allocation_per=30),
-			types.SimpleNamespace(is_legacy=0, cost_allocation_per=None),
+			types.SimpleNamespace(valuation_type="% of FG Cost", cost_allocation_per=30, cost=0),
+			types.SimpleNamespace(valuation_type="% of FG Cost", cost_allocation_per=None, cost=0),
 		]
 		bom = self._bom(rows, cost_allocation_per=100)
 
