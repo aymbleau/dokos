@@ -139,78 +139,22 @@ frappe.ui.form.on("Payment Request", "refresh", function (frm) {
 				);
 			}
 
-			if (!frm.doc.transaction_reference && frm.doc.payment_gateway) {
-				frappe
-					.xcall(
-						"erpnext.accounts.doctype.payment_request.payment_request.check_if_immediate_payment_is_autorized",
-						{
-							payment_request: frm.doc.name,
-						}
-					)
-					.then((r) => {
-						if (r) {
-							frm.trigger("process_payment_immediately");
-						}
-					});
-			}
-		}
-
-		if (frm.doc.docstatus === 1 && ["Requested", "Pending"].includes(frm.doc.status)) {
-			frm.add_custom_button(
-				__("Set as completed"),
-				function () {
-					frappe
-						.xcall(
-							"erpnext.accounts.doctype.payment_request.payment_request.make_status_as_completed",
-							{ name: frm.doc.name }
-						)
-						.then((r) => {
-							frm.reload_doc();
-						});
-				},
-				__("Actions")
-			);
-
-			frm.add_custom_button(
-				__("Set as Paid"),
-				function () {
-					frappe
-						.call({
-							method: "set_as_paid",
-							doc: frm.doc,
-						})
-						.then((r) => {
-							if (!r.exc) {
-								frm.reload_doc();
-							} else {
-								frappe.show_alert({
-									message: __(
-										"An error occured during the payment flow. Please create the payment and the invoice manually."
-									),
-									indicator: "red",
-								});
-							}
-						});
-				},
-				__("Actions")
-			);
-		}
-	},
-	process_payment_immediately(frm) {
-		frm.add_custom_button(
-			__("Process payment immediately"),
-			function () {
-				frappe
-					.call({
-						method: "process_payment_immediately",
-						doc: frm.doc,
-					})
-					.then((r) => {
-						frm.reload_doc();
-						frappe.show_alert({
-							message: __("Payment successfully initialized"),
-							indicator: "green",
-						});
+	if (frm.doc.is_a_subscription && frm.doc.reference_doctype && frm.doc.reference_name) {
+		frappe.call({
+			method: "erpnext.accounts.doctype.payment_request.payment_request.get_subscription_details",
+			args: { reference_doctype: frm.doc.reference_doctype, reference_name: frm.doc.reference_name },
+			freeze: true,
+			callback: function (data) {
+				if (!data.exc) {
+					frm.clear_table("subscription_plans");
+					$.each(data.message || [], function (i, v) {
+						var d = frappe.model.add_child(
+							frm.doc,
+							"Subscription Plan Detail",
+							"subscription_plans"
+						);
+						d.qty = v.qty;
+						d.plan = v.plan;
 					});
 			},
 			__("Actions")

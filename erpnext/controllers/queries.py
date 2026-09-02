@@ -694,34 +694,29 @@ def get_account_list(
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_blanket_orders(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
-	bo_filters = [
-		["docstatus", "=", 1],
-		["blanket_order_type", "=", filters.get("blanket_order_type")],
-		["company", "=", filters.get("company")],
-	]
+def get_blanket_orders(doctype, txt, searchfield, start, page_len, filters):
+	bo = frappe.qb.DocType("Blanket Order")
+	bo_item = frappe.qb.DocType("Blanket Order Item")
 
-	if frappe.has_permission("Blanket Order", "read"):
-		bo_filters.append(["Blanket Order Item", "item_code", "=", filters.get("item")])
-	else:
-		parents = frappe.get_all(
-			"Blanket Order Item",
-			filters={"item_code": filters.get("item"), "parenttype": "Blanket Order"},
-			pluck="parent",
-			distinct=True,
+	query = (
+		frappe.qb.from_(bo)
+		.from_(bo_item)
+		.select(bo.name)
+		.distinct()
+		.select(bo.blanket_order_type, bo.to_date)
+		.where(
+			(bo_item.parent == bo.name)
+			& (bo_item.item_code == filters.get("item"))
+			& (bo.blanket_order_type == filters.get("blanket_order_type"))
+			& (bo.company == filters.get("company"))
+			& (bo.docstatus == 1)
 		)
-		bo_filters.append(["name", "in", parents or [""]])
+	)
 
 	if currency := filters.get("currency"):
-		bo_filters.append(["currency", "=", currency])
+		query = query.where(bo.currency == currency)
 
-	return frappe.get_list(
-		"Blanket Order",
-		filters=bo_filters,
-		fields=["name", "blanket_order_type", "to_date"],
-		group_by="name",
-		as_list=True,
-	)
+	return query.run()
 
 
 @frappe.whitelist()

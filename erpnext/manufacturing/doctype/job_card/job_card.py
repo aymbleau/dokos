@@ -329,7 +329,6 @@ class JobCard(Document):
 				(job_card.work_order == self.work_order)
 				& (job_card.operation_id == self.operation_id)
 				& (job_card.docstatus != 2)
-				& (IfNull(job_card.is_corrective_job_card, 0) == 0)
 			)
 			.run()
 		)
@@ -2007,7 +2006,7 @@ class JobCard(Document):
 		add_additional_cost(ste.stock_entry, wo_doc, self)
 		ManufactureStockEntry(ste.stock_entry).add_secondary_items_from_job_card()
 		for row in ste.stock_entry.items:
-			if (row.secondary_item_type or row.is_legacy_scrap_item) and not row.t_warehouse:
+			if (row.secondary_item_type or row.valuation_type) and not row.t_warehouse:
 				row.t_warehouse = self.target_warehouse
 
 		if auto_submit:

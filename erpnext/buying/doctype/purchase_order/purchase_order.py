@@ -20,7 +20,6 @@ from erpnext.accounts.party import get_party_account, get_party_account_currency
 from erpnext.buying.utils import validate_for_items
 from erpnext.controllers.buying_controller import BuyingController
 from erpnext.controllers.mapper import get_qty_already_mapped
-from erpnext.controllers.status_updater import get_allowance_for
 from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
 	validate_against_blanket_order,
 )
@@ -863,21 +862,16 @@ def make_purchase_receipt(
 		tolerance = flt(get_allowance_for(source.item_code, qty_or_amount="qty")[0])
 		return flt(source.qty) * (100 + tolerance) / 100
 
+	mapped_qty_by_item = get_qty_already_mapped(target_doc, "purchase_order_item")
+
 	def update_item(obj, target, source_parent):
 		received_qty = flt(obj.received_qty) + flt(mapped_qty_by_item.get(obj.name, 0))
-		qty = flt(obj.qty)
-		pending_qty = qty - received_qty
+		pending_qty = flt(obj.qty) - received_qty
 
-		if is_unit_price_row(obj, has_unit_price_items):
-			target.qty = qty
-		elif pending_qty > 0:
-			target.qty = pending_qty
-		else:
-			target.qty = max(get_max_receivable_qty(obj) - received_qty, 0)
-
-		target.stock_qty = target.qty * flt(obj.conversion_factor)
-		target.amount = target.qty * flt(obj.rate)
-		target.base_amount = target.qty * flt(obj.rate) * flt(source_parent.conversion_rate)
+		target.qty = flt(obj.qty) if is_unit_price_row(obj) else pending_qty
+		target.stock_qty = pending_qty * flt(obj.conversion_factor)
+		target.amount = pending_qty * flt(obj.rate)
+		target.base_amount = pending_qty * flt(obj.rate) * flt(source_parent.conversion_rate)
 
 	def select_item(d):
 		filtered_items = args.get("filtered_children", [])
@@ -910,9 +904,8 @@ def make_purchase_receipt(
 				"postprocess": update_item,
 				"condition": lambda doc: (
 					doc.name not in mapped_qty_by_item
-					if is_unit_price_row(doc, has_unit_price_items)
-					else abs(doc.received_qty) + abs(mapped_qty_by_item.get(doc.name, 0))
-					< abs(get_max_receivable_qty(doc))
+					if is_unit_price_row(doc)
+					else abs(doc.received_qty) + abs(mapped_qty_by_item.get(doc.name, 0)) < abs(doc.qty)
 				)
 				and doc.delivered_by_supplier != 1
 				and select_item(doc),
@@ -977,12 +970,13 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 		billed_qty = flt(billed_qty_by_item.get(po_item.name), po_item.precision("qty"))
 		return billed_qty + flt(mapped_qty_by_item.get(po_item.name, 0))
 
+	mapped_qty_by_item = get_qty_already_mapped(target_doc, "po_detail")
+
+	def get_billed_and_mapped_qty(po_item_name):
+		return flt(get_billed_qty(po_item_name)) + flt(mapped_qty_by_item.get(po_item_name, 0))
+
 	def update_item(obj, target, source_parent):
-		target.qty = (
-			0
-			if is_unit_price_row(obj, has_unit_price_items)
-			else flt(obj.qty) - get_billed_and_mapped_qty(obj)
-		)
+		target.qty = flt(obj.qty) - get_billed_and_mapped_qty(obj.name)
 
 		item = get_item_defaults(
 			target.item_code, source_parent.company, source_parent.get("tax_category")
@@ -1029,6 +1023,7 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 				if is_unit_price_row(doc, has_unit_price_items)
 				else doc.qty > get_billed_and_mapped_qty(doc)
 			)
+			and (doc.name not in mapped_qty_by_item or doc.qty > get_billed_and_mapped_qty(doc.name))
 			and select_item(doc),
 		},
 		"Purchase Taxes and Charges": {"doctype": "Purchase Taxes and Charges", "reset_value": True},

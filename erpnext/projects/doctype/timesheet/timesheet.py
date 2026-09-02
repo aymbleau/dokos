@@ -8,17 +8,8 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import Coalesce, Date, IfNull  # @dokos: Coalesce, IfNull
-from frappe.utils import (
-	add_days,  # @dokos: weekly bucketing in find_ts_for_time_log
-	add_to_date,
-	cstr,
-	flt,
-	get_datetime,
-	get_first_day_of_week,  # @dokos: weekly bucketing in find_ts_for_time_log
-	getdate,
-	nowdate,
-)
+from frappe.query_builder.functions import Date
+from frappe.utils import flt, get_datetime, getdate
 from frappe.utils.deprecations import deprecated
 
 from erpnext import _refuse
@@ -348,12 +339,7 @@ def get_task_status(task: Document) -> str:
 
 
 @frappe.whitelist()
-def get_projectwise_timesheet_data(
-	project: str | None = None,
-	parent: str | None = None,
-	from_time: str | None = None,
-	to_time: str | None = None,
-):
+def get_projectwise_timesheet_data(project=None, parent=None, from_time=None, to_time=None):
 	tsd = frappe.qb.DocType("Timesheet Detail")
 	ts = frappe.qb.DocType("Timesheet")
 
@@ -383,15 +369,11 @@ def get_projectwise_timesheet_data(
 			(tsd.parenttype == "Timesheet")
 			& (tsd.docstatus == 1)
 			& (tsd.is_billable == 1)
-			& (Coalesce(tsd.sales_invoice, "") == "")
+			& tsd.sales_invoice.isnull()
 			& (tsd.parent.isin(allowed_timesheets))
+			& ((tsd.project.isin(allowed_projects)) | (tsd.project.isnull()))
 		)
 	)
-
-	if allowed_projects:
-		query = query.where((tsd.project.isin(allowed_projects)) | (Coalesce(tsd.project, "") == ""))
-	else:
-		query = query.where(Coalesce(tsd.project, "") == "")
 
 	if project:
 		query = query.where(tsd.project == project)
@@ -404,7 +386,7 @@ def get_projectwise_timesheet_data(
 
 
 @frappe.whitelist()
-def get_timesheet_detail_rate(timelog: str, currency: str):
+def get_timesheet_detail_rate(timelog, currency):
 	allowed_timesheets = frappe.get_list("Timesheet", pluck="name")
 
 	if not allowed_timesheets:
@@ -475,7 +457,7 @@ def get_timesheet(doctype: str, txt: str, searchfield: str, start: int, page_len
 
 
 @frappe.whitelist()
-def get_timesheet_data(name: str, project: str | None = None):
+def get_timesheet_data(name, project=None):
 	data = None
 	if project:
 		data = get_projectwise_timesheet_data(project, name)
@@ -641,14 +623,13 @@ def get_timesheets_list(doctype, txt, filters, limit_start, limit_page_length=20
 
 	from erpnext.controllers.website_list_for_contact import get_parents_for_user
 
-	customers = get_parents_for_user("Customer") if is_website_user() else []
-	if customers:
+	if customer:
 		sales_invoices = frappe.get_all(
 			"Sales Invoice",
-			filters={"customer": ["in", customers], "docstatus": ["!=", 2]},
+			filters={"customer": customer, "docstatus": ["!=", 2]},
 			pluck="name",
 		)
-		projects = frappe.get_all("Project", filters={"customer": ["in", customers]}, pluck="name")
+		projects = frappe.get_all("Project", filters={"customer": customer}, pluck="name")
 		if not (sales_invoices or projects):
 			return []
 

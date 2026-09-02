@@ -63,9 +63,6 @@ class BlanketOrder(Document):
 	# end: auto-generated types
 
 	def before_validate(self):
-		if not self.blanket_order_type:
-			return
-
 		self.set_currency()
 		self.set_conversion_rate()
 		blanket_order_pricing.set_price_list(self)
@@ -80,87 +77,6 @@ class BlanketOrder(Document):
 		self.validate_item_qty()
 		self.set_party_item_code()
 		self.set_base_rates()
-
-	def before_update_after_submit(self):
-		self.validate_dates()
-
-	def validate_qty_can_be_ordered(self, item_data: dict, order_doctype: str) -> None:
-		allowance = flt(
-			frappe.db.get_single_value(
-				"Selling Settings" if order_doctype == "Sales Order" else "Buying Settings",
-				"blanket_order_allowance",
-			)
-		)
-		for item in self.get("items"):
-			if item.item_code not in item_data:
-				continue
-
-			precision = item.precision("qty")
-			allowed_qty = flt(item.qty + (item.qty * allowance / 100) - item.ordered_qty, precision)
-			if item.qty and allowed_qty < flt(item_data[item.item_code], precision):
-				frappe.throw(
-					_("Item {0} cannot be ordered more than {1} against Blanket Order {2}.").format(
-						item.item_code, allowed_qty, self.name
-					)
-				)
-
-	def validate_party(self):
-		party_field = blanket_order_pricing.get_order_type_config(self.blanket_order_type)["party_field"]
-		if not self.get(party_field):
-			frappe.throw(
-				_("{0} is mandatory for a {1} Blanket Order").format(
-					_(self.meta.get_label(party_field)), _(self.blanket_order_type)
-				),
-				frappe.MandatoryError,
-			)
-
-		other_party_field = "supplier" if party_field == "customer" else "customer"
-		self.set(other_party_field, None)
-		self.set(f"{other_party_field}_name", None)
-
-	def validate_order_matches(self, order_doc) -> None:
-		order_type, party_field = ORDER_TYPE_BY_DOCTYPE[order_doc.doctype]
-		if self.blanket_order_type != order_type:
-			frappe.throw(
-				_("Blanket Order {0} is a {1} order and cannot be used on a {2}").format(
-					frappe.bold(self.name), _(self.blanket_order_type), _(order_doc.doctype)
-				)
-			)
-
-		if self.get(party_field) != order_doc.get(party_field):
-			frappe.throw(
-				_("Blanket Order {0} is for {1}, not {2}").format(
-					frappe.bold(self.name),
-					frappe.bold(self.get(party_field)),
-					frappe.bold(order_doc.get(party_field)),
-				)
-			)
-
-		if self.currency != order_doc.currency:
-			frappe.throw(
-				_("Blanket Order {0} is in {1}, not {2}").format(
-					frappe.bold(self.name), self.currency, order_doc.currency
-				)
-			)
-
-	def set_order_rates(self, order_doc) -> None:
-		rates = {row.item_code: flt(row.rate) for row in self.items}
-		for row in order_doc.get("items"):
-			if row.blanket_order != self.name or row.item_code not in rates:
-				continue
-
-			row.blanket_order_rate = rates[row.item_code]
-			expected_rate = flt(
-				row.blanket_order_rate * (flt(row.conversion_factor) or 1), row.precision("rate")
-			)
-			if flt(row.rate, row.precision("rate")) != expected_rate:
-				frappe.msgprint(
-					_("Row #{0}: Rate {1} differs from the rate {2} agreed in Blanket Order {3}").format(
-						row.idx, row.rate, expected_rate, frappe.bold(self.name)
-					),
-					alert=True,
-					indicator="orange",
-				)
 
 	def set_currency(self):
 		if self.currency:

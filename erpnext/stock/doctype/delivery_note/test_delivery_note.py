@@ -1256,7 +1256,7 @@ class TestDeliveryNote(ERPNextTestSuite):
 		self.assertEqual(len(si.items), 2)
 		self.assertEqual([d.qty for d in si.items], [2, 3])
 
-	# @ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries": True}) @dokos
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"delete_linked_ledger_entries": True})
 	def test_sales_invoice_qty_after_return(self):
 		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
 

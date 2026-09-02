@@ -44,7 +44,7 @@
     "stock_qty": 1.0,
     "stock_uom": "_Test UOM",
     "secondary_item_type": "Scrap",
-    "is_legacy": 1
+    "valuation_type": "Valuation Rate"
    }
   ],
   "items": [

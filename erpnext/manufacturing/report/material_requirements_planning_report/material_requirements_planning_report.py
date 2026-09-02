@@ -501,6 +501,13 @@ class MaterialRequirementsPlanningReport:
 			row.type_of_material = get_type_of_material(rm_details.get("is_purchase_item"), row.bom_no)
 			if rm_details.raw_materials:
 				row.capacity = get_item_capacity(row.item_code, self.filters.bucket_size)
+				row.type_of_material = "Manufacture"
+				if row.lead_time and row.required_qty:
+					row.lead_time = math.ceil(row.required_qty / row.lead_time)
+				elif not row.required_qty:
+					row.lead_time = 0
+			else:
+				row.type_of_material = "Purchase"
 
 			self.set_lead_time(row)
 			data.append(row)

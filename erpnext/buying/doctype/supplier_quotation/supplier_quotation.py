@@ -13,7 +13,6 @@ from frappe.utils import flt, getdate, nowdate
 from erpnext.buying.utils import validate_for_items
 from erpnext.controllers.buying_controller import BuyingController
 from erpnext.controllers.mapper import get_qty_already_mapped
-from erpnext.deprecation_dumpster import deprecated
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 

@@ -127,24 +127,20 @@ class MaterialRequest(BuyingController):
 		pass
 
 	def validate_with_previous_doc(self):
-		ref = {
-			"Sales Order": {
-				"ref_dn_field": "sales_order",
-				"compare_fields": [["company", "="]],
-			},
-		}
-		# @dokos: raw-material rows created by make_raw_material_request() intentionally
-		# link sales_order_item back to the *finished* item's SO row for traceability, while
-		# item_code/uom/conversion_factor are the raw material's, not the SO item's — skip the
-		# item-identity check for those rows instead of breaking the traceability back-link.
-		if not self.flags.get("from_raw_material_request"):
-			ref["Sales Order Item"] = {
-				"ref_dn_field": "sales_order_item",
-				"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
-				"is_child_table": True,
-				"allow_duplicate_prev_row_id": True,
+		super().validate_with_previous_doc(
+			{
+				"Sales Order": {
+					"ref_dn_field": "sales_order",
+					"compare_fields": [["company", "="]],
+				},
+				"Sales Order Item": {
+					"ref_dn_field": "sales_order_item",
+					"compare_fields": [["item_code", "="], ["uom", "="], ["conversion_factor", "="]],
+					"is_child_table": True,
+					"allow_duplicate_prev_row_id": True,
+				},
 			}
-		super().validate_with_previous_doc(ref)
+		)
 
 	def validate_qty_against_so(self):
 		so_items = {}  # Format --> {'SO/00001': {'Item/001': 120, 'Item/002': 24}}
@@ -925,8 +921,6 @@ def make_purchase_orders_by_supplier(source_name: str, item_suppliers: str | lis
 
 @frappe.whitelist()
 def make_request_for_quotation(source_name: str, target_doc: str | dict | Document | None = None):
-	validate_request_not_stopped(source_name)
-
 	def update_item(obj, target, source_parent):
 		qty = obj.ordered_qty or obj.received_qty
 		target.qty = flt(flt(obj.stock_qty) - flt(qty)) / target.conversion_factor
@@ -1191,8 +1185,12 @@ def make_stock_entry(source_name: str, target_doc: str | dict | None = None):
 				target.bom_no = work_order_details.bom_no
 				target.use_multi_level_bom = work_order_details.use_multi_level_bom
 				target.from_bom = 1
-				# not fg-qty-driven, mirrors the Pick List -> Stock Entry transfer for this Work Order
-				target.fg_completed_qty = 0
+				if not source.job_card:
+					# not fg-qty-driven, mirrors the Pick List -> Stock Entry transfer for this Work Order
+					target.fg_completed_qty = 0
+
+		if source.job_card:
+			target.cap_completed_qty_to_material_coverage()
 
 	doclist = get_mapped_doc(
 		"Material Request",

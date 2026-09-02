@@ -740,14 +740,11 @@ def create_duplicate_project(prev_doc: str, project_name: str):
 
 	prev_doc = json.loads(prev_doc)
 
-	source_name = prev_doc.get("name")
-	if not source_name:
-		frappe.throw(_("Save the Project before duplicating it"))
-
 	# prev_doc is caller-supplied, but the tasks below are read from the db by name
-	frappe.has_permission("Project", "read", source_name, throw=True)
+	if source_name := prev_doc.get("name"):
+		frappe.has_permission("Project", "read", source_name, throw=True)
 
-	if project_name == source_name:
+	if project_name == prev_doc.get("name"):
 		frappe.throw(_("Use a name that is different from previous project name"))
 
 	# change the copied doc name to new project name
@@ -1033,6 +1030,5 @@ def update_consumed_material_cost_for_vouchers(vouchers: list[tuple[str, str]]):
 def update_costing_and_billing(project: str | None = None):
 	project = frappe.get_doc("Project", project)
 	project.check_permission("write")
-	project.set_consumed_material_cost()
 	project.update_costing()
 	project.db_update()
