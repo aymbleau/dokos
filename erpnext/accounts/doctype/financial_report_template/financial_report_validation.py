@@ -51,6 +51,30 @@ def get_formula_field_label(data_source: str) -> str:
 	return labels.get(data_source, _("Calculation Formula"))
 
 
+def get_valid_api_method(api_path: str):
+	"""Resolve `api_path`, ensuring it is whitelisted and permits GET (i.e. read-only)."""
+	method = frappe.get_attr(api_path)
+	is_whitelisted(method)
+
+	if "GET" not in frappe.allowed_http_methods_for_whitelisted_func.get(method, ()):
+		frappe.throw(
+			_("Method {0} must permit GET requests").format(frappe.bold(api_path)),
+			frappe.PermissionError,
+			title=_("Method Not Allowed"),
+		)
+
+	return method
+
+
+def get_formula_field_label(data_source: str) -> str:
+	# Must mirror the `labels` map in financial_report_template.js (update_formula_label),
+	labels = {
+		"Account Data": _("Account Filter"),
+		"Custom API": _("API Method Path"),
+	}
+	return labels.get(data_source, _("Calculation Formula"))
+
+
 @dataclass
 class ValidationIssue:
 	"""Represents a single validation issue"""
@@ -170,17 +194,8 @@ class TemplateStructureValidator(Validator):
 				result.add_error(
 					ValidationIssue(
 						message=_(
-							"Invalid line reference format: '{0}'. Must start with a letter and contain only letters, numbers and underscores"
+							"Invalid line reference format: '{0}'. Must start with letter and contain only letters, numbers, underscores, and hyphens"
 						).format(ref_code),
-						row_idx=row.idx,
-					)
-				)
-			elif keyword.iskeyword(ref_code) or ref_code in FORMULA_FUNCTIONS:
-				result.add_error(
-					ValidationIssue(
-						message=_("'{0}' is a reserved name and cannot be used as a line reference").format(
-							ref_code
-						),
 						row_idx=row.idx,
 					)
 				)
@@ -215,10 +230,8 @@ class TemplateStructureValidator(Validator):
 				if not row.calculation_formula:
 					result.add_error(
 						ValidationIssue(
-							message=_("{0} is required when {1} is {2}").format(
-								get_formula_field_label(row.data_source),
-								row.meta.get_translated_label("data_source"),
-								_(row.data_source),
+							message=_("{0} is required for {1}").format(
+								get_formula_field_label(row.data_source), row.data_source
 							),
 							row_idx=row.idx,
 						)
@@ -300,6 +313,29 @@ class DependencyValidator(Validator):
 
 		return result
 
+	def _validate_missing_dependencies(self) -> ValidationResult:
+		available = {row.reference_code for row in self.template.rows if row.reference_code}
+		result = ValidationResult()
+
+		for ref_code, deps in self.dependencies.items():
+			undefined = [d for d in deps if d not in available]
+			if undefined:
+				row_idx = self._get_row_idx(ref_code)
+				result.add_error(
+					ValidationIssue(
+						message=_("Line References undefined in Formula: {0}").format(", ".join(undefined)),
+						row_idx=row_idx,
+					)
+				)
+
+		return result
+
+	def _get_row_idx(self, reference_code: str) -> int | None:
+		for row in self.template.rows:
+			if row.reference_code == reference_code:
+				return row.idx
+		return None
+
 
 class CalculationFormulaValidator(Validator):
 	"""Validates calculation formulas used in Calculated Amount rows"""
@@ -312,6 +348,17 @@ class CalculationFormulaValidator(Validator):
 		result = ValidationResult()
 
 		if row.data_source != "Calculated Amount":
+			return result
+
+		if not row.calculation_formula:
+			result.add_error(
+				ValidationIssue(
+					message=_("{0} is required for Calculated Amount").format(
+						get_formula_field_label(row.data_source)
+					),
+					row_idx=row.idx,
+				)
+			)
 			return result
 
 		formula = self._preprocess_formula(row.calculation_formula)
@@ -333,6 +380,16 @@ class CalculationFormulaValidator(Validator):
 			result.add_error(
 				ValidationIssue(
 					message=_("Formula references itself ('{0}')").format(row.reference_code),
+					row_idx=row.idx,
+				)
+			)
+
+		# Check undefined references
+		undefined = set(refs) - set(available_codes)
+		if undefined:
+			result.add_error(
+				ValidationIssue(
+					message=_("Formula references undefined codes: {0}").format(", ".join(undefined)),
 					row_idx=row.idx,
 				)
 			)
@@ -366,7 +423,7 @@ class CalculationFormulaValidator(Validator):
 
 			result = frappe.safe_eval(formula, eval_globals=None, eval_locals=context)
 
-			if not isinstance(result, (int | float)):
+			if not isinstance(result, (int, float)):  # noqa: UP038
 				return _("Formula must return a numeric value, got {0}").format(type(result).__name__)
 
 			return None
@@ -388,15 +445,16 @@ class AccountFilterValidator(Validator):
 		if row.data_source != "Account Data":
 			return ValidationResult()
 
-		return self.validate_filter(row)
-
-	def validate_filter(self, row) -> ValidationResult:
-		"""Validate calculation_formula as an Account filter, regardless of data_source.
-
-		The caller has already decided this row is an account filter, so unlike
-		`validate()` this does not opt out based on `data_source`.
-		"""
-		result = ValidationResult()
+		if not row.calculation_formula:
+			result.add_error(
+				ValidationIssue(
+					message=_("{0} is required for Account Data").format(
+						get_formula_field_label(row.data_source)
+					),
+					row_idx=row.idx,
+				)
+			)
+			return result
 
 		try:
 			filter_config = json.loads(row.calculation_formula)
@@ -409,9 +467,7 @@ class AccountFilterValidator(Validator):
 			if error:
 				result.add_error(
 					ValidationIssue(
-						message=_("[{0}] {1}", context="Financial Report Template").format(
-							get_formula_field_label("Account Data"), error
-						),
+						message=_("{0}: {1}").format(get_formula_field_label(row.data_source), error),
 						row_idx=row.idx,
 					)
 				)
@@ -419,9 +475,8 @@ class AccountFilterValidator(Validator):
 		except json.JSONDecodeError as e:
 			result.add_error(
 				ValidationIssue(
-					message=_("[{0}] {1}", context="Financial Report Template").format(
-						get_formula_field_label("Account Data"),
-						_("Invalid JSON format: {0}").format(str(e)),
+					message=_("{0}: Invalid JSON format: {1}").format(
+						get_formula_field_label(row.data_source), str(e)
 					),
 					row_idx=row.idx,
 				)
@@ -445,15 +500,15 @@ class AccountFilterValidator(Validator):
 			if not isinstance(field, str) or not isinstance(operator, str):
 				return _("Field and operator must be strings")
 
+			display = (field if advanced_filtering else self.account_meta.get_label(field)) or field
+
 			if field not in account_fields:
-				return _("Field '{0}' is not a valid Account field").format(field)
+				return _("Field '{0}' is not a valid Account field").format(display)
 
-			normalized_operator = operator.casefold()
-
-			if normalized_operator not in OPERATOR_MAP:
+			if operator.casefold() not in OPERATOR_MAP:
 				return _("Invalid operator '{0}'").format(operator)
 
-			if normalized_operator in ["in", "not in"] and not isinstance(value, list):
+			if operator in ["in", "not in"] and not isinstance(value, list):
 				return _("Operator '{0}' requires a list value").format(operator)
 
 		# logical condition: {"and": [condition1, condition2]}
@@ -527,9 +582,8 @@ class FormulaValidator(Validator):
 				frappe.clear_last_message()
 
 			if isinstance(e, frappe.PermissionError):
-				message = _("[{0}] {1}", context="Financial Report Template").format(
-					get_formula_field_label(row.data_source),
-					_("Method '{0}' must be whitelisted and permit GET requests").format(api_path),
+				message = _("{0}: Method '{1}' must be whitelisted and permit GET requests").format(
+					get_formula_field_label(row.data_source), api_path
 				)
 			else:
 				message = _("Could not validate {0}: {1}").format(
