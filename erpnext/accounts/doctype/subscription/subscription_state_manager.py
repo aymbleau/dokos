@@ -21,7 +21,8 @@ class SubscriptionPeriod:
 
 	def validate(self) -> None:
 		current_invoice_start = self.get_current_invoice_start()
-		if self.subscription.current_invoice_start != current_invoice_start:
+		period_start_changed = self.subscription.current_invoice_start != current_invoice_start
+		if period_start_changed:
 			self.subscription.set_state("previous_period_start", self.subscription.current_invoice_start)
 			self.subscription.current_invoice_start = current_invoice_start
 			self.subscription.db_set("current_invoice_start", current_invoice_start, update_modified=False)
@@ -32,8 +33,16 @@ class SubscriptionPeriod:
 			self.subscription.current_invoice_end = current_invoice_end
 			self.subscription.db_set("current_invoice_end", current_invoice_end, update_modified=False)
 
+			# Only a new period gets a clean slate. An end date moving on its own re-bounds the
+			# period that is already under way -- cancelling mid-period, or new_invoice_end() --
+			# and its order and payment request have to be kept, or the subscription looks
+			# unbilled and orders the very same period a second time (dokos/dokos#698).
 			is_new = self.subscription.is_new() or self.subscription.flags.is_new_subscription
-			if not is_new and not self.subscription.order_generation_days_before_period:
+			if (
+				period_start_changed
+				and not is_new
+				and not self.subscription.order_generation_days_before_period
+			):
 				self.subscription.clear_period_state()
 
 	def get_current_invoice_start(self) -> str | None:
