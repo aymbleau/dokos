@@ -157,6 +157,12 @@ Payment Request
   *opposite* of what TestDokosPaymentRequestPermissionPort guards on this branch (the
   module-level wrapper is kept, permission-checked). Porting it verbatim would fail against
   correct v5-fix behaviour.
+- cancel_open_payment_requests_of_order (subscription-cancel port, #11660) checks the
+  branch's actual payments-app doctype, "Payment Session" (status Pending/Success/Failed/
+  Cancelled/Closed, field reference_name) -- NOT develop's "Payment Session Log" state
+  machine, which this branch's payments app does not have yet -> accounts/doctype/
+  payment_request/test_payment_request.py (test_open_requests_of_an_order_survive_an_
+  unbooked_gateway_payment)
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
@@ -1565,6 +1571,32 @@ class TestDokosSalesOrderSubscription(ERPNextTestSuite):
 		self.assertTrue(sales_order.from_date, "from_date not set from Recurrence Period")
 		self.assertTrue(sales_order.to_date, "to_date not set from Recurrence Period")
 		self.assertGreater(getdate(sales_order.to_date), getdate(sales_order.from_date))
+
+	def test_validate_subscription_dates_keeps_a_shortened_period(self):
+		# A Subscription cancelled mid-period clamps its own end date and passes it down to
+		# the generated Sales Order; recomputing to_date from the Recurrence Period restored
+		# the full period, so the order no longer showed what was actually billed.
+		from frappe.utils import add_days, getdate, nowdate
+
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		_ensure("UOM", {"uom_name": "Month"})
+		_ensure(
+			"Recurrence Period",
+			{"title": "_Test Dokos Monthly"},
+			{"billing_interval": "Month", "periodicity": "Month", "billing_interval_count": 1},
+		)
+
+		cancellation_date = add_days(nowdate(), 10)
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "_Test Dokos Monthly"
+		sales_order.from_date = nowdate()
+		sales_order.to_date = cancellation_date
+		sales_order.delivery_date = cancellation_date
+
+		sales_order.validate_subscription_dates()
+
+		self.assertEqual(getdate(sales_order.to_date), getdate(cancellation_date))
 
 
 class TestDokosSubscriptionEngine(ERPNextTestSuite):

@@ -21,7 +21,8 @@ class SubscriptionPeriod:
 
 	def validate(self) -> None:
 		current_invoice_start = self.get_current_invoice_start()
-		if self.subscription.current_invoice_start != current_invoice_start:
+		period_start_changed = self.subscription.current_invoice_start != current_invoice_start
+		if period_start_changed:
 			self.subscription.set_state("previous_period_start", self.subscription.current_invoice_start)
 			self.subscription.current_invoice_start = current_invoice_start
 			self.subscription.db_set("current_invoice_start", current_invoice_start, update_modified=False)
@@ -32,8 +33,16 @@ class SubscriptionPeriod:
 			self.subscription.current_invoice_end = current_invoice_end
 			self.subscription.db_set("current_invoice_end", current_invoice_end, update_modified=False)
 
+			# Only a new period gets a clean slate. An end date moving on its own re-bounds the
+			# period that is already under way -- cancelling mid-period, or new_invoice_end() --
+			# and its order and payment request have to be kept, or the subscription looks
+			# unbilled and orders the very same period a second time (dokos/dokos#698).
 			is_new = self.subscription.is_new() or self.subscription.flags.is_new_subscription
-			if not is_new and not self.subscription.order_generation_days_before_period:
+			if (
+				period_start_changed
+				and not is_new
+				and not self.subscription.order_generation_days_before_period
+			):
 				self.subscription.clear_period_state()
 
 	def get_current_invoice_start(self) -> str | None:
@@ -203,6 +212,11 @@ class SubscriptionStateManager:
 			self.apply_status_change(new_status)
 
 	def apply_status_change(self, new_status: str) -> None:
+		# Ahead of the status write: `process_all` skips cancelled subscriptions, so a failure
+		# once the status is set would strand the order instead of retrying on the next run.
+		if new_status == "Cancelled":
+			self.close_unbilled_orders()
+
 		self.subscription.set_state("previous_status", self.subscription.status)
 		self.subscription.status = new_status
 		self.subscription.db_set("status", new_status, update_modified=True)
@@ -210,6 +224,58 @@ class SubscriptionStateManager:
 		# Trigger period state clearing if transitioning to a new billing cycle
 		if new_status == "Billable":
 			self.subscription.clear_period_state()
+
+	def close_unbilled_orders(self) -> None:
+		"""Close the orders a cancelled subscription will never bill.
+
+		`process_all` skips cancelled subscriptions, so no one is left to act on their orders
+		and an uninvoiced one sits at `To Pay` forever.
+
+		Orders carrying money -- partly billed, delivered, awaiting a draft invoice, or with an
+		advance against them -- are left open: they still owe the customer an invoice.
+
+		The payment requests go with the order. A closed order rejects the payment its own link
+		would still collect, so leaving one open would take the customer's money with nothing to
+		book it against.
+		"""
+		from erpnext.accounts.doctype.payment_request.payment_request import (
+			cancel_open_payment_requests_of_order,
+		)
+
+		# Keyed on the `subscription` link rather than the subscription state, which
+		# `clear_period_state` wipes as soon as the period rolls over.
+		unbilled_orders = frappe.get_all(
+			"Sales Order",
+			filters={
+				"subscription": self.subscription.name,
+				"docstatus": 1,
+				"per_billed": 0,
+				"advance_paid": 0,
+				# `per_delivered` is 100 as soon as delivery does not apply, which is every
+				# subscription plan, so the shipped-but-unbilled order is caught by its status.
+				"delivery_status": ("in", ("Not Applicable", "Not Delivered")),
+				"status": ("!=", "Closed"),
+			},
+			pluck="name",
+		)
+		if not unbilled_orders:
+			return
+
+		# `per_billed` counts submitted invoices only, so an order billed by a subscription with
+		# `submit_invoice` off still reads as unbilled while its invoice waits in draft.
+		awaiting_invoice = set(
+			frappe.get_all(
+				"Sales Invoice Item",
+				filters={"sales_order": ("in", unbilled_orders), "docstatus": 0},
+				pluck="sales_order",
+			)
+		)
+
+		for order in unbilled_orders:
+			if order in awaiting_invoice:
+				continue
+			if cancel_open_payment_requests_of_order(order):
+				frappe.get_doc("Sales Order", order).update_status("Closed")
 
 	def has_outstanding_invoices(self) -> bool:
 		"""Checks if there is a non-zero outstanding amount based on currency precision."""
