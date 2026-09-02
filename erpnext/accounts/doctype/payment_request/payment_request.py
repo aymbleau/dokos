@@ -1651,14 +1651,19 @@ def cancel_open_payment_requests_of_order(sales_order: str) -> bool:  # @dokos
 		return False
 
 	# v2 gateways leave no Integration Request, and a settlement whose booking failed keeps its
-	# session "Paid" with no Payment Entry -- money in, nothing to show for it yet. Listing the
-	# dead statuses rather than the live ones keeps a newly added one on the blocking side.
+	# session "Success" with no Payment Entry -- money in, nothing to show for it yet. Listing the
+	# dead statuses rather than the live one keeps a newly added one on the blocking side.
+	# @dokos: this branch's payments app still models a gateway attempt as "Payment Session"
+	# (Pending/Success/Failed/Cancelled/Closed, field `reference_name`), not the richer
+	# "Payment Session Log" state machine on develop -- see PaymentSession.before_insert /
+	# check_if_session_is_already_successful, where "Success" is the only status money has
+	# actually landed under.
 	if names and frappe.db.exists(
-		"Payment Session Log",
+		"Payment Session",
 		{
 			"reference_doctype": "Payment Request",
-			"reference_docname": ("in", names),
-			"status": ("not in", ("Created", "Failed", "Error", "Abandoned")),
+			"reference_name": ("in", names),
+			"status": ("not in", ("Pending", "Failed", "Cancelled", "Closed")),
 		},
 	):
 		return False

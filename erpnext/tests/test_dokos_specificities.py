@@ -153,6 +153,12 @@ Payment Request
   *opposite* of what TestDokosPaymentRequestPermissionPort guards on this branch (the
   module-level wrapper is kept, permission-checked). Porting it verbatim would fail against
   correct v5-fix behaviour.
+- cancel_open_payment_requests_of_order (subscription-cancel port, #11660) checks the
+  branch's actual payments-app doctype, "Payment Session" (status Pending/Success/Failed/
+  Cancelled/Closed, field reference_name) -- NOT develop's "Payment Session Log" state
+  machine, which this branch's payments app does not have yet -> accounts/doctype/
+  payment_request/test_payment_request.py (test_open_requests_of_an_order_survive_an_
+  unbooked_gateway_payment)
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
