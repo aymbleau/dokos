@@ -322,14 +322,15 @@ class TestDokosPurchaseInvoiceExpenseAccount(ERPNextTestSuite):
 
 
 class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
-	"""@dokos: the invoice creation assistant must survive the auto-created empty item row.
+	"""@dokos: the invoice creation assistant must survive the auto-created empty
+	item row, and must not be confused by non-item rows (comment/title rows).
 
 	``display_setup_options`` opens the multi-step dialog that asks whether a new
 	invoice is a standard invoice, a credit note / debit note, or a down payment
 	invoice. It is triggered from ``onload`` behind a guard that must let through
 	(a) a genuinely blank new invoice and (b) an invoice mapped from an order
-	(every line carries ``so_detail`` / ``po_detail``), while keeping it shut for
-	duplicates (#619), returns (#661), amendments and POS invoices.
+	(every real item row carries ``so_detail`` / ``po_detail``), while keeping it
+	shut for duplicates (#619), returns (#661), amendments and POS invoices.
 
 	The trap: ``items`` is a *mandatory* child table on both invoices, so
 	``frappe.model.create_mandatory_children()`` gives every brand-new invoice one
@@ -347,6 +348,17 @@ class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
 	``set_down_payment_lines`` resolves no order and crashes on
 	``frappe.db.get_doc(reference_dt, undefined)``. Both guards must therefore
 	require at least one *filled* row.
+
+	The third trap: apps that let users insert section-heading or free-text rows
+	into the items table (e.g. a ``row_type`` field) create rows with no
+	``item_code`` and no ``so_detail`` / ``po_detail`` — anywhere in the table,
+	not just at index 0. Checking only ``frm.doc.items[0].item_code``
+	(``first_row_is_empty``) or running ``.every()`` over the raw table both
+	misclassify such an invoice as ineligible for a down payment, even though it
+	has genuine order-bound item lines. Both guards must instead be computed over
+	``erpnext.utils.real_item_rows(frm.doc.items)`` — rows that actually carry an
+	``item_code`` — so a comment/title row never suppresses the assistant on its
+	own.
 	"""
 
 	INVOICE_SCRIPTS = (
@@ -354,7 +366,7 @@ class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
 		("accounts/doctype/purchase_invoice/purchase_invoice.js", "po_detail"),
 	)
 
-	EMPTY_ROW_CHECK = "erpnext.utils.first_row_is_empty(frm.doc.items)"
+	REAL_ITEM_ROWS_CHECK = "erpnext.utils.real_item_rows(frm.doc.items)"
 
 	def _read(self, relative_path: str) -> str:
 		import os
@@ -372,14 +384,16 @@ class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
 				f"{relative_path}: the invoice creation assistant is no longer triggered from onload",
 			)
 
-			# both the onload guard and can_be_down_payment must discount the
-			# empty row the framework auto-creates for the mandatory items table
+			# both the onload guard and can_be_down_payment must derive item_rows
+			# from real_item_rows, discounting the empty row the framework
+			# auto-creates for the mandatory items table and any comment/title rows
 			self.assertGreaterEqual(
-				content.count(self.EMPTY_ROW_CHECK),
+				content.count(self.REAL_ITEM_ROWS_CHECK),
 				2,
-				f"{relative_path}: the invoice creation assistant must discount the empty row "
-				f"auto-created for the mandatory `items` table, in BOTH the onload guard and "
-				f"can_be_down_payment (expected two `{self.EMPTY_ROW_CHECK}` checks)",
+				f"{relative_path}: the invoice creation assistant must discount both the empty "
+				f"row auto-created for the mandatory `items` table and any comment/title rows, "
+				f"in BOTH the onload guard and can_be_down_payment (expected two "
+				f"`{self.REAL_ITEM_ROWS_CHECK}` checks)",
 			)
 
 			self.assertNotIn(
@@ -387,7 +401,7 @@ class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
 				content,
 				f"{relative_path}: a bare item-count emptiness test is always false on a new "
 				f"invoice (the mandatory `items` table is pre-filled with one empty row), so it "
-				f"silently suppresses the assistant — use {self.EMPTY_ROW_CHECK} instead",
+				f"silently suppresses the assistant — use {self.REAL_ITEM_ROWS_CHECK} instead",
 			)
 
 	def test_down_payment_option_needs_a_filled_order_bound_line(self):
@@ -404,9 +418,48 @@ class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
 				f"{relative_path}: the down payment option must stay gated on {detail_field}",
 			)
 			self.assertIn(
-				self.EMPTY_ROW_CHECK,
+				"item_rows.length",
 				expression,
 				f"{relative_path}: `[].every()` is true, so can_be_down_payment must require a "
 				f"filled line — otherwise a blank invoice offers a down payment and "
 				f"set_down_payment_lines crashes resolving an undefined order",
+			)
+			self.assertIn(
+				"item_rows.every",
+				expression,
+				f"{relative_path}: can_be_down_payment must check every *real* item row "
+				f"(item_rows, from real_item_rows), not the raw frm.doc.items table — otherwise "
+				f"a comment/title row without {detail_field} hides the down payment option",
+			)
+
+	def test_down_payment_option_ignores_non_item_rows(self):
+		"""@dokos: a comment/title row (no item_code) must not, on its own, hide the
+		down payment option when other rows are genuine order-bound item lines.
+
+		Regression: apps that let users insert section-heading or free-text rows
+		into the items table (no ``item_code``, no ``so_detail`` / ``po_detail``)
+		made ``can_be_down_payment`` false as soon as such a row existed anywhere
+		in ``frm.doc.items`` — even with real order-bound item lines present.
+		"""
+		for relative_path, detail_field in self.INVOICE_SCRIPTS:
+			content = self._read(relative_path)
+
+			marker = "const item_rows ="
+			# item_rows must be (re)derived via real_item_rows right before both
+			# the onload guard's has_items check and can_be_down_payment, and the
+			# every() checks must run over item_rows (real item rows only), not
+			# the raw frm.doc.items table which may contain non-item rows
+			self.assertGreaterEqual(
+				content.count(marker),
+				2,
+				f"{relative_path}: both the onload guard and can_be_down_payment must derive "
+				f"`item_rows` from {self.REAL_ITEM_ROWS_CHECK} so non-item rows (no item_code) "
+				f"don't suppress the assistant",
+			)
+
+			self.assertNotIn(
+				f"frm.doc.items.every((item) => item.{detail_field})",
+				content,
+				f"{relative_path}: checking every() over the raw items table breaks as soon as "
+				f"one comment/title row (no {detail_field}) is present — filter to item_rows first",
 			)
