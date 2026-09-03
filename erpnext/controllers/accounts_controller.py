@@ -3293,15 +3293,19 @@ class AccountsController(TransactionBase):
 
 		For each advance row that links a down payment Payment Entry:
 		1. Fetch GL entries from the down payment invoice(s).
-		2. Identify the down payment account and total amounts on it.
+		2. Compute the total amount on the party (receivable/payable) account - the
+		   accounting source of truth for how much this down payment originally covered.
 		3. Check remaining balance after prior allocations in other final invoices.
 		4. Validate that d.allocated_amount does not exceed that remaining balance.
-		5. Accumulate d.allocated_amount (account currency) and the company-currency
-		   equivalent (derived via subtraction — no ratio multiplication) into
-		   account_deltas and dp_account_templates.
+		5. Scale EVERY GL line of the down payment invoice's own booking - not just the
+		   account(s) "against" the party account - by the same ratio
+		   (allocated_amount / total_amount), and accumulate the result into
+		   account_deltas and dp_account_templates. A balanced transaction scaled by a
+		   constant stays balanced, regardless of how many accounts the down payment was
+		   originally split across (liability, VAT if booked to a separate account, ...).
 
 		After the loop:
-		6. Add new GL entry rows for any down payment account not yet in gl_entries.
+		6. Add new GL entry rows for any account not yet in gl_entries.
 		7. Apply all accumulated deltas to gl_entries in a single pass.
 		"""
 		party_account = self.debit_to if self.doctype == "Sales Invoice" else self.credit_to
@@ -3313,8 +3317,12 @@ class AccountsController(TransactionBase):
 		# Per-account accumulated deltas — applied to gl_entries after all advances are processed.
 		# {account: {"debit": Δ, "debit_in_account_currency": Δ, "credit": Δ, "credit_in_account_currency": Δ}}
 		account_deltas: dict[str, dict] = {}
-		# {dp_account: (party_type, party)} — used to create new GL entry rows after the loop
+		# {account: (party_type, party)} — used to create new GL entry rows after the loop
 		dp_account_templates: dict[str, tuple] = {}
+
+		party_acc_field = (
+			"debit_in_account_currency" if self.doctype == "Sales Invoice" else "credit_in_account_currency"
+		)
 
 		for d in self.get("advances"):
 			if not (
@@ -3336,7 +3344,6 @@ class AccountsController(TransactionBase):
 						.select(
 							"name",
 							"account",
-							"against",
 							"debit",
 							"debit_in_account_currency",
 							"credit",
@@ -3349,29 +3356,13 @@ class AccountsController(TransactionBase):
 					).run(as_dict=1)
 				)
 
-			# Identify down payment accounts (deduplicated) — accounts listed "against"
-			# the receivable/payable entry in the down payment invoice
-			down_payment_accounts = list(
-				{entry["against"] for entry in dp_invoice_gl_entries if entry["account"] == party_account}
-			)
-
-			if not down_payment_accounts:
+			if not dp_invoice_gl_entries:
 				continue
 
-			# Total amounts recorded on the party account (which is always TTC)
+			# Total amount on the party account (always TTC) - the basis for both the
+			# remaining-balance check and the scaling ratio below.
 			total_dp_amount_acc = sum(
-				flt(
-					entry[
-						"debit_in_account_currency"
-						if self.doctype == "Sales Invoice"
-						else "credit_in_account_currency"
-					]
-				)
-				for entry in dp_invoice_gl_entries
-				if entry["account"] == party_account
-			)
-			total_dp_amount_comp = sum(
-				flt(entry["debit" if self.doctype == "Sales Invoice" else "credit"])
+				flt(entry[party_acc_field])
 				for entry in dp_invoice_gl_entries
 				if entry["account"] == party_account
 			)
@@ -3411,52 +3402,21 @@ class AccountsController(TransactionBase):
 					)
 				)
 
-			# Compute amounts to apply.
-			# Account currency: use d.allocated_amount directly (no ratio multiplication).
-			# Company currency: total_comp - remaining_comp, where remaining is derived from
-			# the not-allocated portion and the exchange rate of the down payment GL entry.
-			allocated_acc = flt(d.allocated_amount)
-			remaining_acc = flt(total_dp_amount_acc) - allocated_acc
-			# Derive exchange rate from the party account entry (TTC amounts), consistent with the
-			# TTC-based total_dp_amount_acc/comp. Using the dp_account (NET) would introduce a
-			# systematic error in foreign-currency invoices.
-			_party_acc_field = (
-				"debit_in_account_currency"
-				if self.doctype == "Sales Invoice"
-				else "credit_in_account_currency"
-			)
-			_party_comp_field = "debit" if self.doctype == "Sales Invoice" else "credit"
-			party_entry = next((e for e in dp_invoice_gl_entries if e["account"] == party_account), None)
-			if party_entry and flt(party_entry[_party_acc_field]):
-				exchange_rate = flt(party_entry[_party_comp_field]) / flt(party_entry[_party_acc_field])
-			else:
-				exchange_rate = 1.0
-			remaining_comp = remaining_acc * exchange_rate
-			allocated_comp = flt(total_dp_amount_comp) - remaining_comp
+			# Scale every GL line of the down payment invoice's own booking by the same
+			# ratio. Each line already carries its own correct company-currency amount,
+			# so scaling both currency fields directly - line by line - keeps them
+			# consistent without needing to derive a single exchange rate.
+			ratio = flt(d.allocated_amount) / total_dp_amount_acc
 
-			# Accumulate delta for the party account (receivable/payable): reduce the correct side.
-			# For Sales Invoice the down payment invoice debits the receivable;
-			# for Purchase Invoice it credits the payable.
-			account_deltas.setdefault(
-				party_account,
-				{
-					"debit": 0.0,
-					"debit_in_account_currency": 0.0,
-					"credit": 0.0,
-					"credit_in_account_currency": 0.0,
-				},
-			)
-			if self.doctype == "Sales Invoice":
-				account_deltas[party_account]["debit"] -= allocated_comp
-				account_deltas[party_account]["debit_in_account_currency"] -= allocated_acc
-			else:
-				account_deltas[party_account]["credit"] -= allocated_comp
-				account_deltas[party_account]["credit_in_account_currency"] -= allocated_acc
+			for entry in dp_invoice_gl_entries:
+				account = entry["account"]
+				debit_acc = flt(entry["debit_in_account_currency"]) * ratio
+				credit_acc = flt(entry["credit_in_account_currency"]) * ratio
+				debit_comp = flt(entry["debit"]) * ratio
+				credit_comp = flt(entry["credit"]) * ratio
 
-			# Accumulate delta for each down payment account: reverse direction (credit → debit for SI).
-			for dp_acct in down_payment_accounts:
 				account_deltas.setdefault(
-					dp_acct,
+					account,
 					{
 						"debit": 0.0,
 						"debit_in_account_currency": 0.0,
@@ -3464,16 +3424,26 @@ class AccountsController(TransactionBase):
 						"credit_in_account_currency": 0.0,
 					},
 				)
-				if self.doctype == "Sales Invoice":
-					account_deltas[dp_acct]["debit"] += allocated_comp
-					account_deltas[dp_acct]["debit_in_account_currency"] += allocated_acc
+
+				if account == party_account:
+					# Reduce the receivable/payable directly - same direction as the
+					# down payment's own booking.
+					account_deltas[account]["debit"] -= debit_comp
+					account_deltas[account]["debit_in_account_currency"] -= debit_acc
+					account_deltas[account]["credit"] -= credit_comp
+					account_deltas[account]["credit_in_account_currency"] -= credit_acc
 				else:
-					account_deltas[dp_acct]["credit"] += allocated_comp
-					account_deltas[dp_acct]["credit_in_account_currency"] += allocated_acc
+					# Every other account (liability, VAT, or anything else the down
+					# payment was originally split across) gets reversed to release/
+					# consume its share. It may not naturally appear in this invoice's
+					# gl_entries yet.
+					account_deltas[account]["debit"] += credit_comp
+					account_deltas[account]["debit_in_account_currency"] += credit_acc
+					account_deltas[account]["credit"] += debit_comp
+					account_deltas[account]["credit_in_account_currency"] += debit_acc
+					dp_account_templates.setdefault(account, (party_type, party))
 
-				dp_account_templates.setdefault(dp_acct, (party_type, party))
-
-		# Add a new GL entry row for each down payment account not yet present in gl_entries
+		# Add a new GL entry row for each account not yet present in gl_entries
 		for dp_acct, (pt, p) in dp_account_templates.items():
 			if not any(x["account"] == dp_acct for x in gl_entries):
 				gl_entries.append(
