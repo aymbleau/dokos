@@ -743,9 +743,11 @@ frappe.ui.form.on("Purchase Invoice", {
 
 	onload: function (frm) {
 		// @dokos: a new invoice always carries the empty row the framework
-		// auto-creates for the mandatory `items` table, so an item count alone
-		// never tells a blank invoice from a filled one
-		const has_items = !!frm.doc.items?.length && !erpnext.utils.first_row_is_empty(frm.doc.items);
+		// auto-creates for the mandatory `items` table, and comment/title rows
+		// (e.g. from apps that let users insert section headings) have no
+		// po_detail either, so only rows with an item_code count as items
+		const item_rows = erpnext.utils.real_item_rows(frm.doc.items);
+		const has_items = !!item_rows.length;
 
 		if (
 			frm.is_new() &&
@@ -753,12 +755,12 @@ frappe.ui.form.on("Purchase Invoice", {
 			!frm.doc.is_return &&
 			!frm.doc.return_against &&
 			!frm.doc.amended_from &&
-			(!has_items || frm.doc.items.every((item) => item.po_detail))
+			(!has_items || item_rows.every((item) => item.po_detail))
 		) {
 			// @dokos: assist a genuinely blank new invoice, or one mapped from a
-			// Purchase Order (every item carries po_detail) so the down payment
-			// option stays reachable — but not a duplicate (#619), a credit
-			// note / return (#661) or an amendment
+			// Purchase Order (every real item row carries po_detail) so the down
+			// payment option stays reachable — but not a duplicate (#619), a
+			// credit note / return (#661) or an amendment
 			frm.trigger("display_setup_options");
 		}
 
@@ -833,11 +835,10 @@ frappe.ui.form.on("Purchase Invoice", {
 		];
 
 		// a down payment is computed from the linked order, so it needs at least
-		// one real order-bound line — never the auto-created empty row
-		const can_be_down_payment =
-			!!frm.doc.items?.length &&
-			!erpnext.utils.first_row_is_empty(frm.doc.items) &&
-			frm.doc.items.every((item) => item.po_detail);
+		// one real order-bound line — ignore the auto-created empty row and any
+		// comment/title rows (no item_code), never just the raw item table
+		const item_rows = erpnext.utils.real_item_rows(frm.doc.items);
+		const can_be_down_payment = !!item_rows.length && item_rows.every((item) => item.po_detail);
 
 		if (can_be_down_payment) {
 			invoice_type_options.push({
