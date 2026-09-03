@@ -217,7 +217,6 @@ docker:
         > /tmp/docker-build.log 2>&1
     - head -n 100 /tmp/docker-build.log
     - tail -n 100 /tmp/docker-build.log
-    - mv /tmp/docker-build.log $CI_PROJECT_DIR/docker-build.log
 
     - echo "Checking apps in $IMAGE_NAME"
     - |
@@ -275,10 +274,14 @@ docker:
         echo "Pushing image $N"; docker tag "$IMAGE_NAME" "$N"; docker push "$N";
       fi
 
+  after_script:
+    - mv /tmp/docker-build.log $CI_PROJECT_DIR/docker-build.log || true
+
   artifacts:
     paths:
       - docker-build.log
     expire_in: 1 week
+    when: always
   timeout: 2h
 
 
