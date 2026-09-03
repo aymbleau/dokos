@@ -429,7 +429,7 @@ $.extend(erpnext.utils, {
 	 * @return {Array}
 	 **/
 	real_item_rows: function (child_table) {
-		if (!$.isArray(child_table)) return [];
+		if (!Array.isArray(child_table)) return [];
 		return child_table.filter((row) => row.item_code);
 	},
 
