@@ -196,6 +196,7 @@ docker:
         { "url": "https://gitlab.com/dokos/payments", "branch": "${PAYMENTS_BRANCH:-$APPS_BRANCH}" },
         { "url": "https://gitlab.com/dokos/hrms", "branch": "${HRMS_BRANCH:-$APPS_BRANCH}" },
         { "url": "https://gitlab.com/dokos/webshop", "branch": "${WEBSHOP_BRANCH:-$APPS_BRANCH}" },
+        { "url": "https://gitlab.com/dokos/etransactions", "branch": "${ETRANSACTIONS_BRANCH:-$APPS_BRANCH}" },
         { "url": "https://gitlab.com/dokos/dokos", "branch": "${DOKOS_BRANCH:-$CI_COMMIT_REF_NAME}" }
       ]
       EOF
@@ -221,7 +222,7 @@ docker:
     - echo "Checking apps in $IMAGE_NAME"
     - |
       docker run --rm "$IMAGE_NAME" -- sh -c '
-        EXPECTED_APPS="frappe payments hrms webshop erpnext"
+        EXPECTED_APPS="frappe payments hrms webshop etransactions erpnext"
         has_error=0
 
         for app in $EXPECTED_APPS; do
