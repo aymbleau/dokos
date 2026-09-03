@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.query_builder.functions import Lower
 from frappe.rate_limiter import rate_limit
 from frappe.utils import escape_html
@@ -10,8 +11,11 @@ from frappe.utils import escape_html
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 @rate_limit(limit=10, seconds=3 * 60)
-def send_message(sender: str, message: str, subject: str = "Website Query"):
+def send_message(sender: str, message: str, subject: str | None = None):
 	from frappe.www.contact import send_message as website_send_message
+
+	system_language = frappe.db.get_single_value("System Settings", "language")
+	subject = subject or _("Website Query", system_language)
 
 	website_send_message(sender, message, subject)
 
