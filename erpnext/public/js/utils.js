@@ -422,6 +422,18 @@ $.extend(erpnext.utils, {
 	},
 
 	/**
+	 * Real item rows are rows with an item_code — comment/title rows (e.g. the
+	 * `row_type` rows some apps add to build quotes with section headings) have
+	 * none and must not count as items.
+	 * @param child_table - Child table rows
+	 * @return {Array}
+	 **/
+	real_item_rows: function (child_table) {
+		if (!Array.isArray(child_table)) return [];
+		return child_table.filter((row) => row.item_code);
+	},
+
+	/**
 	 * Removes the first row of a child table if it is empty
 	 * @param {_Frm} frm - The current form
 	 * @param {String} child_table_name - The child table field name
