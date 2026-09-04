@@ -915,6 +915,34 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		pi2.save()
 		pi2.submit()
 
+		# @dokos: pi1.submit()/pi2.submit() above must not raise. This down
+		# payment invoice's own booking is split across several accounts (three
+		# VAT-rate item groups plus a Round Off line from rounding), which
+		# previously crashed final-invoice consumption with
+		# "Cost Center is required for 'Profit and Loss' account Round Off"
+		# once every GL line (not just the party-account-linked ones) started
+		# being replayed onto the consuming invoice.
+		#
+		# Now that the down payment is fully allocated across pi1 + pi2, the
+		# down-payment liability account must net to zero across dp_si + pi1 +
+		# pi2's GL entries.
+		totals = frappe.get_all(
+			"GL Entry",
+			filters={
+				"account": self.DOWN_PAYMENT_ACCOUNT,
+				"is_cancelled": 0,
+				"voucher_no": ["in", [dp_si.name, pi1.name, pi2.name]],
+			},
+			fields=["sum(debit) as debit", "sum(credit) as credit"],
+		)[0]
+		self.assertAlmostEqual(
+			flt(totals.debit) - flt(totals.credit),
+			0,
+			places=2,
+			msg=f"{self.DOWN_PAYMENT_ACCOUNT} should net to zero once the down payment "
+			"invoice is fully consumed by pi1 + pi2",
+		)
+
 		# Create progress invoice 3
 		pi3 = so_make_sales_invoice(so.name)
 		pi3.allocate_advances_automatically = 0

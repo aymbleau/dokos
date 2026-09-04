@@ -3317,7 +3317,7 @@ class AccountsController(TransactionBase):
 		# Per-account accumulated deltas — applied to gl_entries after all advances are processed.
 		# {account: {"debit": Δ, "debit_in_account_currency": Δ, "credit": Δ, "credit_in_account_currency": Δ}}
 		account_deltas: dict[str, dict] = {}
-		# {account: (party_type, party)} — used to create new GL entry rows after the loop
+		# {account: (party_type, party, cost_center)} — used to create new GL entry rows after the loop
 		dp_account_templates: dict[str, tuple] = {}
 
 		party_acc_field = (
@@ -3344,6 +3344,7 @@ class AccountsController(TransactionBase):
 						.select(
 							"name",
 							"account",
+							"cost_center",
 							"debit",
 							"debit_in_account_currency",
 							"credit",
@@ -3441,10 +3442,10 @@ class AccountsController(TransactionBase):
 					account_deltas[account]["debit_in_account_currency"] += credit_acc
 					account_deltas[account]["credit"] += debit_comp
 					account_deltas[account]["credit_in_account_currency"] += debit_acc
-					dp_account_templates.setdefault(account, (party_type, party))
+					dp_account_templates.setdefault(account, (party_type, party, entry.get("cost_center")))
 
 		# Add a new GL entry row for each account not yet present in gl_entries
-		for dp_acct, (pt, p) in dp_account_templates.items():
+		for dp_acct, (pt, p, cost_center) in dp_account_templates.items():
 			if not any(x["account"] == dp_acct for x in gl_entries):
 				gl_entries.append(
 					self.get_gl_dict(
@@ -3453,6 +3454,10 @@ class AccountsController(TransactionBase):
 							"against": dp_acct,
 							"party_type": pt,
 							"party": p,
+							# the down payment invoice's own cost center for this line — a P&L
+							# account (e.g. Round Off) requires one, and this keeps the replayed
+							# line faithful to how it was originally booked
+							"cost_center": cost_center or erpnext.get_default_cost_center(self.company),
 							"accounting_journal": self.accounting_journal,
 						},
 						self.currency,
