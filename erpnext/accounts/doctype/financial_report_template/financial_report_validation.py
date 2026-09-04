@@ -37,15 +37,6 @@ def get_formula_field_label(data_source: str) -> str:
 	return labels.get(data_source, _("Calculation Formula"))
 
 
-def get_formula_field_label(data_source: str) -> str:
-	# Must mirror the `labels` map in financial_report_template.js (update_formula_label),
-	labels = {
-		"Account Data": _("Account Filter"),
-		"Custom API": _("API Method Path"),
-	}
-	return labels.get(data_source, _("Calculation Formula"))
-
-
 @dataclass
 class ValidationIssue:
 	"""Represents a single validation issue"""
