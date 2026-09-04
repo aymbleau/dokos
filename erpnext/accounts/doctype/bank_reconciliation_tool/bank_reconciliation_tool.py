@@ -1432,7 +1432,7 @@ def get_pe_matching_query(
 
 	amount_field = pe.received_amount_after_tax if account_from_to == "paid_to" else pe.paid_amount_after_tax
 
-	amount_equality = amount_field == transaction.unallocated_amount
+	amount_equality = amount_field == abs(transaction.unallocated_amount)  # @dokos
 	amount_rank = frappe.qb.terms.Case().when(amount_equality, 1).else_(0)
 	amount_condition = amount_equality if exact_match else amount_field > 0.0
 

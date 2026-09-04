@@ -130,6 +130,13 @@ Bank statement import (CSV + OFX)
   sign convention; commit 7c3aa78da15 added the explicit company). A mis-offset paste while
   porting upstream PR #58542 silently reverted both on this one row only            -> inline
   # @dokos in accounts/doctype/bank_transaction/test_bank_transaction.py (add_transactions)
+- get_pe_matching_query compares the matched amount field against
+  abs(transaction.unallocated_amount), not the signed value (a withdrawal-side transaction
+  can carry a negative unallocated_amount) (MR !11716, ft-pr-57740, upstream #57740) -> HERE
+  (TestDokosBankReconciliationUnallocatedAmountSign)
+- test_bank_reconciliation_tool.py keeps get_mode_of_payment_fee_account and
+  reset_multicurrency_exchange_rates imported (used by their own @dokos tests below) ->
+  inline # @dokos in bank_reconciliation_tool/test_bank_reconciliation_tool.py (import block)
 
 CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
@@ -662,6 +669,9 @@ from erpnext.tests.dokos_specificities.accounts_service_extraction import (
 	TestDokosAccountsServiceExtraction,
 	TestDokosGLComposerAccountingJournal,
 )
+from erpnext.tests.dokos_specificities.bank_reconciliation import (
+	TestDokosBankReconciliationUnallocatedAmountSign,
+)
 from erpnext.tests.dokos_specificities.bank_statement import (
 	TestDokosBankStatementUpload,
 	TestDokosBankTransactionRewriteIntegrity,
@@ -802,6 +812,7 @@ __all__ = [
 	"TestDokosAccountingJournal",
 	"TestDokosAccountsPostgresPort",
 	"TestDokosAccountsServiceExtraction",
+	"TestDokosBankReconciliationUnallocatedAmountSign",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomCreatorItemSelection",
