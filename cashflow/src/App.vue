@@ -25,6 +25,7 @@
 			:threshold="forecast.threshold"
 			:periods="forecast.periods"
 			:chart="forecast.chart"
+			:opening="forecast.opening"
 		/>
 
 		<div

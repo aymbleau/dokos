@@ -14,6 +14,11 @@ from erpnext.accounts.doctype.bank_account.bank_account import BankAccount
 from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 from erpnext.controllers.status_updater import StatusUpdater
 
+# @dokos: a scheduled/future operation announced by the bank feed and not yet booked by the
+# bank. Submitted (so a forecast provider can read it) but never a realised movement: kept
+# out of the actuals, of the opening balance and of the reconciliation lists.
+PENDING_STATUS = "Pending"
+
 
 class BankTransaction(StatusUpdater):
 	# begin: auto-generated types
@@ -87,6 +92,7 @@ class BankTransaction(StatusUpdater):
 		self.validate_included_fee()
 		self.validate_duplicate_references()
 		self.validate_currency()
+		self.validate_pending_is_not_reconciled()  # @dokos
 
 	def validate_currency(self):
 		"""
@@ -123,6 +129,31 @@ class BankTransaction(StatusUpdater):
 				)
 			pe.append(reference)
 
+	@property
+	def is_pending(self) -> bool:  # @dokos
+		"""``True`` while the bank feed only announces this operation (see PENDING_STATUS)."""
+		return self.status == PENDING_STATUS
+
+	def get_status(self):  # @dokos
+		"""Keep an announced operation Pending: the status map would call it Unreconciled.
+
+		``StatusUpdater.set_status`` documents ``get_status`` as the per-doctype override
+		point, so the sticky status survives submit and every update-after-submit.
+		"""
+		if self.is_pending and self.docstatus == 1:
+			return {"status": PENDING_STATUS}
+		return super().get_status()
+
+	def validate_pending_is_not_reconciled(self):  # @dokos
+		"""A Pending operation has no counterpart in the ledger yet: nothing to reconcile."""
+		if self.is_pending and self.payment_entries:
+			frappe.throw(
+				_(
+					"Bank Transaction {0} is a pending operation announced by the bank feed and cannot be reconciled. Wait for the bank to book it."
+				).format(self.name or ""),
+				title=_("Pending Bank Transaction"),
+			)
+
 	def before_save(self):
 		self.check_bank_account_head()
 		self.check_payment_types()
@@ -142,6 +173,7 @@ class BankTransaction(StatusUpdater):
 		self.set_status(update=True)
 
 	def before_update_after_submit(self):
+		self.validate_pending_is_not_reconciled()  # @dokos
 		self.check_bank_account_head()
 		self.check_payment_types()
 		self.calculate_totals()
@@ -422,6 +454,9 @@ class BankTransaction(StatusUpdater):
 		unreconciling a voucher re-derives the categories; Manual rows are kept.
 		"""
 		if self.flags.skip_cash_flow_allocation:
+			return
+
+		if self.is_pending:  # @dokos: an announced operation is forecast, never allocated
 			return
 
 		from erpnext.accounts.cash_flow_forecast.allocation import allocate

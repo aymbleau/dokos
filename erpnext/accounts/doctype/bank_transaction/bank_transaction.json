@@ -86,6 +86,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "in_preview": 1,
+   "description": "Pending: a scheduled/future operation announced by the bank feed, not yet booked by the bank. It is excluded from the actuals, from the opening balance and from the reconciliation lists, and is promoted to Unreconciled when the real operation arrives.",
    "in_standard_filter": 1,
    "label": "Status",
    "options": "\nPending\nSettled\nUnreconciled\nReconciled\nCancelled\nClosed",
