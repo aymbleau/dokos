@@ -82,8 +82,11 @@ DEFAULT_CATEGORIES = [
 	("software", "Software and subscriptions", "Outflow", ["651", "6183"], None, "#fdc2c2", "outflows"),
 	("bank_fees", "Bank fees and interest", "Outflow", ["627", "661"], None, "#4d0e0e", "outflows"),
 	("salaries", "Salaries", "Outflow", ["641", "421"], "Payroll", "#ce2c2c", "outflows"),
-	("social", "Social contributions", "Outflow", ["645", "43"], None, "#e03434", "outflows"),
+	# @dokos: 4486 (social charges to be paid) settles with the 43x bodies
+	("social", "Social contributions", "Outflow", ["645", "43", "4486"], None, "#e03434", "outflows"),
 	("taxes", "Taxes", "Outflow", ["63", "444", "447", "695"], None, "#b41d1d", "outflows"),
+	# @dokos: withholding tax on salaries (prélèvement à la source), paid to the DGFiP
+	("pas", "Withholding tax (PAS)", "Outflow", ["4421"], None, "#a31313", "outflows"),
 	("vat", "VAT", "Outflow", ["4455"], "Taxes", "#941616", "outflows"),
 	("loan_repayments", "Loan repayments", "Outflow", ["16", "168"], None, "#4d0e0e", "outflows"),
 	("investments", "Investments", "Outflow", ["20", "21", "23", "27"], None, "#f79596", "outflows"),
@@ -142,16 +145,13 @@ BANK_CATEGORY_KEYWORDS = [
 def setup_default_categories(force: bool = False) -> list[str]:
 	"""Seed the default tree with its account mappings.
 
-	Does nothing when categories already exist (unless ``force``), so it is
-	safe to call from setup wizards, demo generators and the settings button.
+	Only creates what is missing, so it is safe to call from setup wizards,
+	demo generators, the settings button and migrations: an existing tree keeps
+	the user's categories, mappings and renamings untouched and simply gains
+	the default categories a newer version introduced (``pas``...).
+	``force`` is kept for callers that want to make the intent explicit.
 	Returns the names of the categories created.
 	"""
-	existing = frappe.get_all(
-		"Cash Flow Category", filters={"name": ("!=", ROOT_CATEGORY)}, limit=1, pluck="name"
-	)
-	if existing and not force:
-		return []
-
 	root = ensure_root()
 	created = []
 	groups = {}
@@ -201,6 +201,33 @@ def _get_or_create_category(
 	doc.insert(ignore_permissions=True)
 	created.append(doc.name)
 	return doc.name
+
+
+def accounts_by_number_prefix(company: str, prefixes) -> list[frappe._dict]:
+	"""@dokos: non-group accounts of ``company`` whose account number starts with
+	one of ``prefixes``, longest matching prefix first on each row.
+
+	The chart of accounts is the discovery mechanism of the ledger-driven
+	providers (payroll liabilities, taxes): a company may hold several accounts
+	per obligation (``421``, ``42110000``, one per employee...) and prefix
+	matching is the only primitive that survives real charts.
+	"""
+	prefixes = [p for p in (prefixes or []) if p]
+	if not prefixes:
+		return []
+
+	rows = frappe.get_all(
+		"Account",
+		filters={"company": company, "is_group": 0},
+		or_filters=[["account_number", "like", f"{prefix}%"] for prefix in prefixes],
+		fields=["name", "account_number", "account_type", "root_type"],
+		order_by="account_number asc",
+	)
+	for row in rows:
+		number = (row.account_number or "").strip()
+		matching = [prefix for prefix in prefixes if number.startswith(prefix)]
+		row.prefix = max(matching, key=len) if matching else None
+	return [row for row in rows if row.prefix]
 
 
 def map_bank_transaction_categories(by_key: dict[str, str]) -> int:

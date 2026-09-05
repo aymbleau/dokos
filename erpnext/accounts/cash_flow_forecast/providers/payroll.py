@@ -10,6 +10,11 @@ from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem, Cas
 HISTORY_MONTHS = 3
 PAYROLL_CONFIDENCE = 0.85
 
+# @dokos: de-duplication with PayrollLiabilities
+NET_SALARY_PREFIX = "421"
+LEDGER_MONTHS = 3
+PAYROLL_VOUCHER_TYPES = ("Payroll Entry", "Salary Slip")
+
 
 class PayrollProjection(CashFlowProvider):
 	"""Recurring payroll outflow, projected from recent salary slips (HRMS).
@@ -28,6 +33,13 @@ class PayrollProjection(CashFlowProvider):
 
 	def get_items(self):
 		if "hrms" not in frappe.get_installed_apps():
+			return []
+
+		# @dokos: PayrollLiabilities owns payroll booked outside the payroll
+		# module (the French norm: a monthly journal entry credits 421). When the
+		# ledger shows such bookings, the salary slips are at best a duplicate of
+		# what the liability accounts already say, so this provider stands down.
+		if self._payroll_is_booked_in_the_ledger():
 			return []
 
 		monthly_average = self._get_monthly_average()
@@ -52,6 +64,36 @@ class PayrollProjection(CashFlowProvider):
 			month_end = get_last_day(add_months(month_end, 1))
 
 		return items
+
+	def _payroll_is_booked_in_the_ledger(self):
+		"""@dokos: credit movement on a 421 account from a voucher the payroll
+		module did not create, over the last LEDGER_MONTHS months."""
+		from erpnext.accounts.cash_flow_forecast.categories import accounts_by_number_prefix
+
+		accounts = [
+			row.name
+			for row in accounts_by_number_prefix(self.context.company, [NET_SALARY_PREFIX])
+			if row.root_type == "Liability"
+		]
+		if not accounts:
+			return False
+
+		gle = frappe.qb.DocType("GL Entry")
+		rows = (
+			frappe.qb.from_(gle)
+			.select(gle.name)
+			.where(
+				(gle.company == self.context.company)
+				& (gle.is_cancelled == 0)
+				& (gle.account.isin(accounts))
+				& (gle.credit > 0)
+				& (gle.voucher_type.notin(PAYROLL_VOUCHER_TYPES))
+				& (gle.posting_date >= get_first_day(add_months(self.context.period_start, -LEDGER_MONTHS)))
+			)
+			.limit(1)
+			.run()
+		)
+		return bool(rows)
 
 	def _get_monthly_average(self):
 		slip = frappe.qb.DocType("Salary Slip")

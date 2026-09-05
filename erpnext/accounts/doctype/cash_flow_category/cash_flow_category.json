@@ -94,7 +94,7 @@
    "fieldname": "forecast_source",
    "fieldtype": "Select",
    "label": "Forecast Source",
-   "options": "\nReceivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nTaxes\nUnreconciled Payments\nRepeated Journal Entries"
+   "options": "\nReceivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nPayroll Liabilities\nTaxes\nUnreconciled Payments\nRepeated Journal Entries"
   },
   {
    "fieldname": "description",
