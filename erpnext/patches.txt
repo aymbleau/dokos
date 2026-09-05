@@ -585,3 +585,7 @@ erpnext.patches.v16_0.set_secondary_item_valuation_type
 erpnext.patches.v16_0.append_fieldname_to_pos_search_fields
 erpnext.patches.v16_0.set_supplier_quotation_order_status
 erpnext.patches.dokos.v5_0.add_cash_flow_category_fields
+# @dokos
+erpnext.patches.dokos.v5_0.fix_vat_tax_type_scope
+# @dokos
+erpnext.patches.dokos.v5_0.create_france_tax_settings
