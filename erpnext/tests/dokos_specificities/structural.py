@@ -912,18 +912,128 @@ class TestDokosCashFlowForecastWiring(ERPNextTestSuite):
 		self.assertEqual(urssaf.get("default"), "15")
 		self.assertEqual(urssaf.get("options"), "5\n15")
 
-	def test_company_carries_no_payroll_settlement_field(self):
+	def test_company_carries_no_french_tax_field(self):
 		"""``tabCompany`` sits at the InnoDB 65535-byte row-size limit.
 
 		Adding a column there makes ``bench migrate`` fail with *Row size too
-		large* on real sites, which is why the French payroll parameters live in
-		``France Tax Settings`` instead. Never move them back."""
+		large* on real sites, which is why the French payroll and VAT parameters
+		live in ``France Tax Settings`` instead. Never move them back."""
 		path = Path(frappe.get_app_path("erpnext")) / "setup" / "doctype" / "company" / "company.json"
 		company = frappe.parse_json(path.read_text())
-		for fieldname in ("payroll_urssaf_due_day", "payroll_periodicity"):
+		fieldnames = (
+			"payroll_urssaf_due_day",
+			"payroll_periodicity",
+			*TestDokosFrenchVatSettings.VAT_FIELDS,
+		)
+		for fieldname in fieldnames:
 			self.assertNotIn(
 				fieldname,
 				company["field_order"],
 				f"@dokos {fieldname} must stay out of Company: tabCompany has no row-size budget left, "
-				"the French payroll settings belong to the France Tax Settings doctype",
+				"the French tax settings belong to the France Tax Settings doctype",
 			)
+
+
+class TestDokosFrenchVatSettings(ERPNextTestSuite):
+	"""@dokos: the French VAT settings live in the ``France Tax Settings`` doctype and in
+	upstream files (patches.txt, the regional setup) and carry no runtime marker. Guard
+	them at the source: a JSON re-export from the form builder, or an upstream patch
+	appended over the tail of patches.txt, drops them silently."""
+
+	VAT_FIELDS: ClassVar[tuple[str, ...]] = (
+		"vat_regime_section",
+		"vat_regime",
+		"vat_periodicity",
+		"vat_due_day",
+		"vat_exigibility",
+		"vat_refund_policy",
+		"vat_refund_threshold",
+		"vat_previous_year_amount",
+		"vat_accounts",
+	)
+
+	def test_france_tax_settings_keeps_the_dokos_vat_fields(self):
+		# the doctype JSON is re-exported by the form builder; assert the source, not the meta
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "regional"
+			/ "doctype"
+			/ "france_tax_settings"
+			/ "france_tax_settings.json"
+		)
+		settings = frappe.parse_json(path.read_text())
+		field_order = settings["field_order"]
+
+		for fieldname in self.VAT_FIELDS:
+			self.assertIn(
+				fieldname,
+				field_order,
+				f"@dokos France Tax Settings.{fieldname} dropped from the JSON",
+			)
+
+		# they belong after the payroll block
+		self.assertGreater(
+			field_order.index("vat_regime_section"),
+			field_order.index("payroll_urssaf_due_day"),
+			"@dokos VAT settings moved out of their own section",
+		)
+
+		self.assertEqual(
+			settings["autoname"],
+			"field:company",
+			"@dokos France Tax Settings must stay named after its company",
+		)
+
+		by_name = {field["fieldname"]: field for field in settings["fields"]}
+		self.assertEqual(by_name["vat_accounts"].get("options"), "France VAT Account")
+		self.assertEqual(by_name["vat_due_day"].get("default"), "24")
+
+	def test_france_vat_account_child_doctype_keeps_its_roles(self):
+		from erpnext.regional.france.vat_accounts import ROLE_PREFIXES, VAT_ACCOUNT_ROLES
+
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "regional"
+			/ "doctype"
+			/ "france_vat_account"
+			/ "france_vat_account.json"
+		)
+		self.assertTrue(path.exists(), "@dokos France VAT Account child doctype missing")
+		schema = frappe.parse_json(path.read_text())
+		self.assertEqual(schema.get("istable"), 1)
+		self.assertEqual(schema.get("module"), "Regional")
+
+		by_name = {field["fieldname"]: field for field in schema["fields"]}
+		self.assertEqual(
+			by_name["role"]["options"].split("\n"),
+			list(VAT_ACCOUNT_ROLES),
+			"@dokos France VAT Account.role options diverged from vat_accounts.VAT_ACCOUNT_ROLES",
+		)
+		self.assertEqual(set(VAT_ACCOUNT_ROLES), set(ROLE_PREFIXES))
+		self.assertEqual(by_name["account"]["options"], "Account")
+		self.assertEqual(by_name["account"].get("reqd"), 1)
+		self.assertEqual(by_name["tax_rate"].get("fetch_from"), "account.tax_rate")
+
+	def test_the_french_vat_patches_are_listed(self):
+		path = Path(frappe.get_app_path("erpnext")) / "patches.txt"
+		listed = path.read_text()
+		for patch in (
+			"erpnext.patches.dokos.v5_0.fix_vat_tax_type_scope",
+			"erpnext.patches.dokos.v5_0.create_france_tax_settings",
+		):
+			self.assertIn(
+				patch,
+				listed,
+				f"@dokos patch {patch} dropped from patches.txt "
+				"(an upstream tail append has already clobbered dokos entries there)",
+			)
+
+	def test_france_setup_prefills_the_vat_accounts(self):
+		from erpnext.regional.france import setup as france_setup
+
+		self.assertIn(
+			"setup_vat_settings",
+			inspect.getsource(france_setup.setup),
+			"@dokos setup_vat_settings() call dropped from the France regional setup",
+		)
+		self.assertTrue(callable(getattr(france_setup, "setup_vat_settings", None)))

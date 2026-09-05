@@ -8,7 +8,18 @@
  "field_order": [
   "company",
   "payroll_section",
-  "payroll_urssaf_due_day"
+  "payroll_urssaf_due_day",
+  "vat_regime_section",
+  "vat_regime",
+  "vat_periodicity",
+  "vat_due_day",
+  "vat_column_break",
+  "vat_exigibility",
+  "vat_refund_policy",
+  "vat_refund_threshold",
+  "vat_previous_year_amount",
+  "vat_accounts_section",
+  "vat_accounts"
  ],
  "fields": [
   {
@@ -32,6 +43,81 @@
    "fieldtype": "Select",
    "label": "URSSAF Due Day",
    "options": "5\n15"
+  },
+  {
+   "fieldname": "vat_regime_section",
+   "fieldtype": "Section Break",
+   "label": "VAT regime"
+  },
+  {
+   "default": "Réel normal",
+   "description": "French VAT regime. Drives the declaration type (CA3 / CA12), the instalments of the régime simplifié and the cash flow forecast.",
+   "fieldname": "vat_regime",
+   "fieldtype": "Select",
+   "label": "VAT Regime",
+   "options": "Franchise en base\nRéel simplifié\nRéel normal"
+  },
+  {
+   "default": "Monthly",
+   "description": "Periodicity of the CA3 declarations. Quarterly is allowed when the annual VAT stays below 4 000 €.",
+   "fieldname": "vat_periodicity",
+   "fieldtype": "Select",
+   "label": "VAT Periodicity",
+   "options": "Monthly\nQuarterly\nAnnual"
+  },
+  {
+   "default": "24",
+   "description": "Day of the following month the DGFiP debits the VAT. The legal deadline runs from the 15th to the 24th; observed debits land on the 24th to the 29th, so 24 is the default until the settlement learner has enough reconciled payments.",
+   "fieldname": "vat_due_day",
+   "fieldtype": "Int",
+   "label": "VAT Due Day"
+  },
+  {
+   "fieldname": "vat_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Débits",
+   "description": "VAT exigibility. Débits = at invoice date, Encaissements = at payment date (suspense accounts 44574x / 44564x), Mixte = both, invoice line by invoice line. Defaulted from the VAT accounts by the France setup.",
+   "fieldname": "vat_exigibility",
+   "fieldtype": "Select",
+   "label": "VAT Exigibility",
+   "options": "Débits\nEncaissements\nMixte"
+  },
+  {
+   "default": "Carry forward",
+   "description": "What to do with a VAT credit — carry it forward on 44567 or request its refund on 44583.",
+   "fieldname": "vat_refund_policy",
+   "fieldtype": "Select",
+   "label": "VAT Refund Policy",
+   "options": "Carry forward\nRequest refund"
+  },
+  {
+   "default": "760",
+   "description": "Minimum VAT credit a monthly refund request may be filed for (760 €).",
+   "fieldname": "vat_refund_threshold",
+   "fieldtype": "Currency",
+   "label": "VAT Refund Threshold",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "description": "VAT of the previous year, basis of the régime simplifié instalments (55 % in July, 40 % in December).",
+   "fieldname": "vat_previous_year_amount",
+   "fieldtype": "Currency",
+   "label": "Previous Year VAT",
+   "options": "Company:company:default_currency"
+  },
+  {
+   "fieldname": "vat_accounts_section",
+   "fieldtype": "Section Break",
+   "label": "VAT Accounts"
+  },
+  {
+   "description": "Explicit role of every VAT account of the chart. Prefilled from the account numbers by the France setup or the \"Set up VAT accounts\" button; confirm it before relying on the VAT declaration or the cash flow forecast.",
+   "fieldname": "vat_accounts",
+   "fieldtype": "Table",
+   "label": "VAT Accounts",
+   "options": "France VAT Account"
   }
  ],
  "index_web_pages_for_search": 1,

@@ -195,6 +195,24 @@ frappe.ui.form.on("Company", {
 					__("Manage")
 				);
 			}
+
+			// @dokos: the French tax parameters live in their own per-company document
+			// (tabCompany has no row-size budget left) — open or create it from here
+			if (frm.doc.country === "France" && !frm.is_new()) {
+				frm.add_custom_button(
+					__("France tax settings"),
+					function () {
+						frappe.db.exists("France Tax Settings", frm.doc.name).then((exists) => {
+							if (exists) {
+								frappe.set_route("Form", "France Tax Settings", frm.doc.name);
+							} else {
+								frappe.new_doc("France Tax Settings", { company: frm.doc.name });
+							}
+						});
+					},
+					__("Manage")
+				);
+			}
 		}
 
 		if (frm.doc.__islocal) {
