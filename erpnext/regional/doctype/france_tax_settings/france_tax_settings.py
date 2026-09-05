@@ -17,10 +17,28 @@ for the document's existence.
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import cint, flt
+
+from erpnext.regional.france.vat_accounts import (
+	DEFAULT_DUE_DAY,
+	DEFAULT_PERIODICITY,
+	DEFAULT_REFUND_THRESHOLD,
+	EXIGIBILITY_ON_DEBITS,
+	REFUND_POLICY_CARRY_FORWARD,
+	REGIME_NORMAL,
+)
 
 #: values used when a company has no ``France Tax Settings`` document yet.
-#: Later phases extend it with the VAT parameters.
-DEFAULTS = frappe._dict(payroll_urssaf_due_day="15")
+DEFAULTS = frappe._dict(
+	payroll_urssaf_due_day="15",
+	vat_regime=REGIME_NORMAL,
+	vat_periodicity=DEFAULT_PERIODICITY,
+	vat_due_day=DEFAULT_DUE_DAY,
+	vat_exigibility=EXIGIBILITY_ON_DEBITS,
+	vat_refund_policy=REFUND_POLICY_CARRY_FORWARD,
+	vat_refund_threshold=float(DEFAULT_REFUND_THRESHOLD),
+	vat_previous_year_amount=0.0,
+)
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
 #: setting only ever has to be declared once.
@@ -36,8 +54,18 @@ class FranceTaxSettings(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		from erpnext.regional.doctype.france_vat_account.france_vat_account import FranceVATAccount
+
 		company: DF.Link
 		payroll_urssaf_due_day: DF.Literal["5", "15"]
+		vat_accounts: DF.Table[FranceVATAccount]
+		vat_due_day: DF.Int
+		vat_exigibility: DF.Literal["Débits", "Encaissements", "Mixte"]
+		vat_periodicity: DF.Literal["Monthly", "Quarterly", "Annual"]
+		vat_previous_year_amount: DF.Currency
+		vat_refund_policy: DF.Literal["Carry forward", "Request refund"]
+		vat_refund_threshold: DF.Currency
+		vat_regime: DF.Literal["Franchise en base", "Réel simplifié", "Réel normal"]
 	# end: auto-generated types
 
 	def validate(self):
@@ -49,6 +77,23 @@ class FranceTaxSettings(Document):
 				),
 				title=_("Invalid Company"),
 			)
+
+		self.validate_vat_accounts()
+
+	def validate_vat_accounts(self):
+		"""Every (role, account) pair appears once: a duplicate would double the balance
+		the VAT declaration and the cash flow forecast read from that account."""
+		seen = set()
+		for row in self.vat_accounts:
+			pair = (row.role, row.account)
+			if pair in seen:
+				frappe.throw(
+					_("Row #{0}: {1} is already mapped to the role {2}.").format(
+						row.idx, frappe.bold(row.account), frappe.bold(row.role)
+					),
+					title=_("Duplicate VAT Account"),
+				)
+			seen.add(pair)
 
 	def on_update(self):
 		frappe.clear_document_cache(self.doctype, self.name)
@@ -70,6 +115,11 @@ def get_settings(company: str) -> frappe._dict:
 	values = frappe.db.get_value("France Tax Settings", company, list(SETTINGS_FIELDS), as_dict=True)
 	if values:
 		settings.update({key: value for key, value in values.items() if value is not None})
+
+	# the numeric settings answer numbers whatever the column returned
+	settings.vat_due_day = cint(settings.vat_due_day) or DEFAULT_DUE_DAY
+	settings.vat_refund_threshold = flt(settings.vat_refund_threshold)
+	settings.vat_previous_year_amount = flt(settings.vat_previous_year_amount)
 	return settings
 
 
