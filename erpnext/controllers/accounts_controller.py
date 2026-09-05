@@ -3309,15 +3309,14 @@ class AccountsController(TransactionBase):
 		7. Apply all accumulated deltas to gl_entries in a single pass.
 		"""
 		party_account = self.debit_to if self.doctype == "Sales Invoice" else self.credit_to
-		party_type = "Customer" if self.doctype == "Sales Invoice" else "Supplier"
-		party = self.customer if self.doctype == "Sales Invoice" else self.supplier
 		advance_table = (
 			"Sales Invoice Advance" if self.doctype == "Sales Invoice" else "Purchase Invoice Advance"
 		)
 		# Per-account accumulated deltas — applied to gl_entries after all advances are processed.
 		# {account: {"debit": Δ, "debit_in_account_currency": Δ, "credit": Δ, "credit_in_account_currency": Δ}}
 		account_deltas: dict[str, dict] = {}
-		# {account: (party_type, party, cost_center)} — used to create new GL entry rows after the loop
+		# {account: (party_type, party, cost_center)} — copied from the down payment invoice's
+		# own GL line, used to create new GL entry rows after the loop
 		dp_account_templates: dict[str, tuple] = {}
 
 		party_acc_field = (
@@ -3344,6 +3343,8 @@ class AccountsController(TransactionBase):
 						.select(
 							"name",
 							"account",
+							"party_type",
+							"party",
 							"cost_center",
 							"debit",
 							"debit_in_account_currency",
@@ -3442,7 +3443,12 @@ class AccountsController(TransactionBase):
 					account_deltas[account]["debit_in_account_currency"] += credit_acc
 					account_deltas[account]["credit"] += debit_comp
 					account_deltas[account]["credit_in_account_currency"] += debit_acc
-					dp_account_templates.setdefault(account, (party_type, party, entry.get("cost_center")))
+					# Copy party/cost center from the original line: the down payment
+					# invoice only sets a party on its receivable-typed income lines, and
+					# GL validation rejects a party on any other account (e.g. Round Off).
+					dp_account_templates.setdefault(
+						account, (entry.get("party_type"), entry.get("party"), entry.get("cost_center"))
+					)
 
 		# Add a new GL entry row for each account not yet present in gl_entries
 		for dp_acct, (pt, p, cost_center) in dp_account_templates.items():

@@ -2,6 +2,7 @@ import unittest
 from typing import TYPE_CHECKING, Any
 
 import frappe
+from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, flt, nowdate, today
 
 from erpnext.tests.utils import ERPNextTestSuite
@@ -926,17 +927,16 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		# Now that the down payment is fully allocated across pi1 + pi2, the
 		# down-payment liability account must net to zero across dp_si + pi1 +
 		# pi2's GL entries.
-		totals = frappe.get_all(
-			"GL Entry",
-			filters={
-				"account": self.DOWN_PAYMENT_ACCOUNT,
-				"is_cancelled": 0,
-				"voucher_no": ["in", [dp_si.name, pi1.name, pi2.name]],
-			},
-			fields=["sum(debit) as debit", "sum(credit) as credit"],
-		)[0]
+		gle = frappe.qb.DocType("GL Entry")
+		total_debit, total_credit = (
+			frappe.qb.from_(gle)
+			.select(Sum(gle.debit), Sum(gle.credit))
+			.where(gle.account == self.DOWN_PAYMENT_ACCOUNT)
+			.where(gle.is_cancelled == 0)
+			.where(gle.voucher_no.isin([dp_si.name, pi1.name, pi2.name]))
+		).run()[0]
 		self.assertAlmostEqual(
-			flt(totals.debit) - flt(totals.credit),
+			flt(total_debit) - flt(total_credit),
 			0,
 			places=2,
 			msg=f"{self.DOWN_PAYMENT_ACCOUNT} should net to zero once the down payment "
