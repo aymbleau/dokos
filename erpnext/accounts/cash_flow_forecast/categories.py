@@ -49,6 +49,10 @@ DEFAULT_CATEGORIES = [
 	),
 	("subscriptions", "Subscriptions", "Inflow", [], "Subscriptions", "#7edaa1", "inflows"),
 	("grants", "Grants and subsidies", "Inflow", ["74"], None, "#a8e6be", "inflows"),
+	# @dokos: 4191 "clients — avances et acomptes reçus". A down payment received
+	# on an order is cash in, and it has nothing to do with the revenue accounts:
+	# without this prefix every acompte landed in "Uncategorised".
+	("customer_advances", "Customer advances", "Inflow", ["419"], None, "#8fd9ab", "inflows"),
 	("vat_refunds", "VAT refunds", "Inflow", ["44583"], None, "#bdefcc", "inflows"),
 	("loans_received", "Loans received", "Inflow", ["16"], None, "#14804d", "inflows"),
 	(
@@ -80,6 +84,8 @@ DEFAULT_CATEGORIES = [
 		"#e03434",
 		"outflows",
 	),
+	# @dokos: 4091 "fournisseurs — avances et acomptes versés", the mirror of 4191
+	("supplier_advances", "Supplier advances", "Outflow", ["409"], None, "#e35a5a", "outflows"),
 	("rent", "Rent and utilities", "Outflow", ["613", "614", "6061"], None, "#b41d1d", "outflows"),
 	("supplies", "Maintenance and supplies", "Outflow", ["606", "615"], None, "#f79596", "outflows"),
 	("insurance", "Insurance", "Outflow", ["616"], None, "#fdc2c2", "outflows"),
@@ -111,7 +117,10 @@ DEFAULT_CATEGORIES = [
 	# @dokos: the source was called "Taxes" while TaxesPayable was the only tax
 	# provider; VATPayable owns it now (legacy rows are read through
 	# ``LEGACY_SOURCE_ALIASES`` and rewritten by a patch)
-	("vat", "VAT", "Outflow", ["4455"], "VAT", "#941616", "outflows"),
+	# @dokos: 4455 is what is due to the DGFiP, 4457 / 4456 the VAT collected and
+	# deducted on the invoices themselves — the tax share of a receipt or of a
+	# supplier payment belongs on the VAT row, not in the revenue or expense ones
+	("vat", "VAT", "Outflow", ["4455", "4456", "4457"], "VAT", "#941616", "outflows"),
 	("loan_repayments", "Loan repayments", "Outflow", ["16", "168"], None, "#4d0e0e", "outflows"),
 	("investments", "Investments", "Outflow", ["20", "21", "23", "27"], None, "#f79596", "outflows"),
 	("dividends", "Owner withdrawals and dividends", "Outflow", ["455", "457"], None, "#fdc2c2", "outflows"),
@@ -337,6 +346,7 @@ def _get_or_create_category(
 	if frappe.db.exists("Cash Flow Category", name):
 		_reparent_default_category(name, parent)
 		_refresh_forecast_source(name, forecast_source)  # @dokos
+		_add_missing_default_prefixes(name, prefixes)  # @dokos
 		return name
 
 	doc = frappe.get_doc(
@@ -355,6 +365,34 @@ def _get_or_create_category(
 	doc.insert(ignore_permissions=True)
 	created.append(doc.name)
 	return doc.name
+
+
+def _add_missing_default_prefixes(name, prefixes):
+	"""@dokos: append the default account prefixes a shipped category is missing.
+
+	Defaults grow over releases (4456/4457 on VAT, 4486 on social contributions);
+	an installed tree only ever gains rows here, nothing the user mapped or removed
+	on purpose is touched and an explicit account mapping is left alone.
+	"""
+	wanted = [p for p in (prefixes or []) if p]
+	if not wanted:
+		return
+
+	existing = set(
+		frappe.get_all(
+			"Cash Flow Account Mapping",
+			filters={"parent": name, "parenttype": "Cash Flow Category"},
+			pluck="account_number_prefix",
+		)
+	)
+	missing = [p for p in wanted if p not in existing]
+	if not missing:
+		return
+
+	doc = frappe.get_doc("Cash Flow Category", name)
+	for prefix in missing:
+		doc.append("account_mappings", {"account_number_prefix": prefix})
+	doc.save(ignore_permissions=True)
 
 
 def accounts_by_number_prefix(company: str, prefixes) -> list[frappe._dict]:

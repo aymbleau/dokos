@@ -15,6 +15,7 @@ from erpnext.accounts.cash_flow_forecast.periods import (
 	get_period_key_for_date,
 	get_period_list,
 	split_periods,
+	spread_overdue,  # @dokos
 )
 from erpnext.accounts.cash_flow_forecast.providers import get_providers
 from erpnext.accounts.cash_flow_forecast.providers.base import (
@@ -33,6 +34,11 @@ UNCATEGORISED = None
 BURN_MONTHS = 3
 
 MODE_ALIASES = {"committed": MODE_COMMITTED, "order book": "order_book", "order_book": "order_book"}
+
+# @dokos: sources whose items already carry their weighting. A manual forecast
+# entry is entered with a probability the provider has already applied to the
+# amount; weighting it again by the same figure would square it.
+CONFIDENCE_ALREADY_APPLIED = ("Forecast Entries",)
 
 
 def _empty_cell():
@@ -74,6 +80,16 @@ class CashFlowForecast:
 		}
 		# 0 is meaningful: any negative projected balance is worth flagging
 		self.threshold = flt(self.scenario_doc.minimum_cash_threshold) if self.scenario_doc else 0.0
+		self.settings = settings
+		# @dokos: projection accuracy, overridable per run for the tests and the widget
+		self.apply_confidence = cint(
+			self.filters.apply_confidence
+			if self.filters.apply_confidence is not None
+			else settings.apply_confidence
+		)
+		self.overdue_spread_periods = (
+			cint(self.filters.overdue_spread_periods) or cint(settings.overdue_spread_periods) or 1
+		)
 		self.granularity = self.filters.granularity or settings.default_granularity
 		self.mode = MODE_ALIASES.get(str(self.filters.mode or settings.default_mode).lower(), MODE_COMMITTED)
 		self.bank_accounts = self.filters.bank_accounts or (
@@ -118,6 +134,11 @@ class CashFlowForecast:
 			# later provider can build on it (VAT reads the receivables and
 			# payables to date the VAT their payment will make exigible)
 			items_by_provider={},
+			# @dokos: post-dated Payment Entries already deducted from an
+			# outstanding invoice by Receivables / Payables. UnreconciledPayments
+			# runs after them and skips these names, so the same future payment is
+			# never counted both as an unpaid invoice and as recorded cash.
+			future_payment_entries=set(),
 			resolver=self.resolver,
 			filters=self.filters,
 		)
@@ -198,35 +219,52 @@ class CashFlowForecast:
 				self._apply_scenario_assumptions(items, section, provider_class)
 				# @dokos: published for the providers registered after this one
 				self.context.items_by_provider[provider_class.group] = items
+				# @dokos: a source that already weighted its own amounts is never
+				# weighted a second time
+				weigh = self.apply_confidence and provider_class.group not in CONFIDENCE_ALREADY_APPLIED
 				for item in items:
-					self._add_forecast_item(item, section, provider_class.group)
+					self._add_forecast_item(item, section, provider_class.group, weigh=weigh)
 
-	def _add_forecast_item(self, item, section, group):
-		key = get_period_key_for_date(item.date, self.period_list, today=self.today)
-		if not key:
-			return
-		item.period_key = key
+	def _add_forecast_item(self, item, section, group, weigh=False):
 		item.source = item.source or group
-		flow = self.category_flow.get(item.category) if item.category else None
-		if flow == "Transfer":
-			flow = "Transfer"
-		elif (
-			flow in ("Inflow", "Outflow") and flow != section and (flow == "Inflow") == (flt(item.amount) > 0)
-		):
-			# a provider registered in one section may emit the opposite movement
-			# (a VAT refund from the VAT provider): the category's own flow wins
-			# when the sign agrees with it, so the item lands on its row
-			pass
-		else:
-			flow = section
+		# @dokos: the raw amount stays on the item so the drill-down can show what
+		# the document says next to what the forecast retains
+		item.raw_amount = flt(item.amount)
+		confidence = item.confidence
+		if weigh and confidence is not None and flt(confidence) != 1.0:
+			item.amount = flt(item.amount) * flt(confidence)
+			# ``meta`` is the only part of the item the drill-down serializes
+			item.meta = {**(item.meta or {}), "raw_amount": item.raw_amount}
+
+		# @dokos: an overdue amount is spread over the next few periods instead of
+		# landing whole in the current one
+		shares = spread_overdue(item, self.period_list, self.overdue_spread_periods, today=self.today)
+		if not shares:
+			return
+		item.period_key = shares[0][0]
+		item.spread = shares if len(shares) > 1 else None
+		if item.spread:
+			item.meta = {**(item.meta or {}), "spread": [key for key, _share in shares]}
+
+		# @dokos: a category is a row of the grid and belongs to exactly one flow;
+		# an item lands on its category's row whatever section produced it (the VAT
+		# share of a customer receipt is booked on the VAT row, a VAT refund on the
+		# refunds row), and only an uncategorised item follows its section.
+		flow = self.category_flow.get(item.category) or section
 		category = item.category if item.category in self.category_flow else UNCATEGORISED
-		cell = self.cells[(flow, category)][key]
-		if item.floor:
-			cell["floor"] += flt(item.amount)
-		else:
-			cell["forecast"] += flt(item.amount)
-		cell["count"] += 1
-		self.details[(flow, category, key)].append(item)
+
+		for index, (key, share) in enumerate(shares):
+			cell = self.cells[(flow, category)][key]
+			if item.floor:
+				cell["floor"] += flt(item.amount) * share
+			else:
+				cell["forecast"] += flt(item.amount) * share
+			if index:
+				# the item is listed once, in the first period it feeds, with its
+				# whole amount: the drill-down must not show it several times
+				continue
+			cell["count"] += 1
+			self.details[(flow, category, key)].append(item)
 
 	def _close_current_period(self):
 		"""The current period's forecast is what the whole period should reach:
