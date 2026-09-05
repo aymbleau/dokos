@@ -63,6 +63,28 @@ export interface Kpis {
   alert_count: number;
 }
 
+export type BalanceSource = "feed" | "synced_balance" | "ledger" | "mixed";
+
+export interface OpeningAccount {
+  bank_account: string;
+  account: string | null;
+  balance: number;
+  ledger_balance: number;
+  ledger_delta: number;
+  balance_source: BalanceSource;
+  balance_date: string | null;
+}
+
+/** Cash position today: the bank side, the ledger side and the drift between them. */
+export interface Opening {
+  total: number;
+  by_account: Record<string, number>;
+  ledger_balance: number;
+  ledger_delta: number;
+  balance_source: BalanceSource;
+  accounts: OpeningAccount[];
+}
+
 export interface Alert {
   period: string;
   key: string;
@@ -107,7 +129,7 @@ export interface Forecast {
   kpis: Kpis;
   alerts: Alert[];
   currency: string;
-  opening: { total: number; by_account: Record<string, number> };
+  opening: Opening;
   opening_at_start: number;
   closing_balances: Record<string, number>;
   threshold: number;
