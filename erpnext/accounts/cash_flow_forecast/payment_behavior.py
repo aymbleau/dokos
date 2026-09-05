@@ -4,7 +4,7 @@
 import statistics
 
 import frappe
-from frappe.utils import add_days, date_diff, nowdate
+from frappe.utils import add_days, date_diff, getdate, nowdate
 
 PAYMENT_VOUCHER_TYPES = ("Payment Entry", "Journal Entry")
 
@@ -14,42 +14,103 @@ MAX_DELAY = 180
 
 LOOKBACK_DAYS = 365
 
+# @dokos: a single late payment is an anecdote, not a habit
+MIN_OBSERVATIONS = 3
+# @dokos: how a party pays *now* matters more than how it paid a year ago
+RECENT_DAYS = 90
+RECENT_WEIGHT = 2.0
+
+# party type -> the field holding the commercial group the party belongs to
+PARTY_GROUP_FIELD = {"Customer": "customer_group", "Supplier": "supplier_group"}
+
 
 class PaymentBehavior:
 	"""Expected payment delay per party, learned from the payment ledger.
 
-	For each historical payment, the delay is the number of days between the
-	due date of the settled voucher and the payment posting date. The expected
-	delay of a party is the median of its observed delays, clamped to
-	[MIN_DELAY, MAX_DELAY]. Parties without history get a delay of 0 (their
-	contractual payment terms already carry the expectation).
+	For each historical payment of the last year, the delay is the number of
+	days between the due date of the settled voucher and the payment posting
+	date. Payments of the last ``RECENT_DAYS`` days count double, so a party
+	that started paying late is followed within a quarter instead of a year.
+
+	A party is only judged on its own record once it has ``MIN_OBSERVATIONS``
+	payments; below that the expectation falls back to the median of its
+	commercial group (Customer Group / Supplier Group), then to the company's
+	median across every party, then to 0 — the contractual payment terms.
+
+	Delays stay signed: a company that pays its suppliers eleven days early has
+	a median of -11, and that is exactly what the forecast has to project. The
+	result is clamped to [MIN_DELAY, MAX_DELAY].
 	"""
 
 	def __init__(self, company):
 		self.company = company
-		self._delays_by_party_type = {}
+		self._behavior_by_party_type = {}
+
+	# ------------------------------------------------------------------
+	# public API
+	# ------------------------------------------------------------------
 
 	def get_delay(self, party_type, party):
 		if not party:
 			return 0
 
-		if party_type not in self._delays_by_party_type:
-			self._delays_by_party_type[party_type] = self._compute_delays(party_type)
+		behavior = self._behavior(party_type)
+		if party in behavior.by_party:
+			return behavior.by_party[party]
 
-		return self._delays_by_party_type[party_type].get(party, 0)
+		group = behavior.group_of.get(party) or self._party_group(party_type, party)
+		if group and group in behavior.by_group:
+			return behavior.by_group[group]
+
+		return behavior.company_delay
 
 	def median_delay(self, party_type):
-		"""Typical delay across the parties with history, in days (0 without history)."""
-		if party_type not in self._delays_by_party_type:
-			self._delays_by_party_type[party_type] = self._compute_delays(party_type)
-		delays = list(self._delays_by_party_type[party_type].values())
-		return statistics.median(delays) if delays else 0
+		"""Typical delay of the company for this party type, in days."""
+		return self._behavior(party_type).company_delay
 
-	def _compute_delays(self, party_type):
+	# ------------------------------------------------------------------
+	# learning
+	# ------------------------------------------------------------------
+
+	def _behavior(self, party_type):
+		if party_type not in self._behavior_by_party_type:
+			self._behavior_by_party_type[party_type] = self._compute(party_type)
+		return self._behavior_by_party_type[party_type]
+
+	def _compute(self, party_type):
+		observations = self._get_observations(party_type)
+
+		by_party = {}
+		for party, samples in observations.items():
+			if len(samples) >= MIN_OBSERVATIONS:
+				by_party[party] = _clamp(_weighted_median(samples))
+
+		group_of = self._party_groups(party_type, list(observations))
+		by_group_samples = {}
+		for party, samples in observations.items():
+			group = group_of.get(party)
+			if group:
+				by_group_samples.setdefault(group, []).extend(samples)
+
+		by_group = {
+			group: _clamp(_weighted_median(samples))
+			for group, samples in by_group_samples.items()
+			if len(samples) >= MIN_OBSERVATIONS
+		}
+
+		everything = [sample for samples in observations.values() for sample in samples]
+		company_delay = _clamp(_weighted_median(everything)) if everything else 0
+
+		return frappe._dict(
+			by_party=by_party, by_group=by_group, group_of=group_of, company_delay=company_delay
+		)
+
+	def _get_observations(self, party_type) -> dict:
+		"""``{party: [(delay, weight), ...]}`` over the lookback window."""
 		ple = frappe.qb.DocType("Payment Ledger Entry")
 		invoice = frappe.qb.DocType("Payment Ledger Entry").as_("invoice")
 
-		observations = (
+		rows = (
 			frappe.qb.from_(ple)
 			.join(invoice)
 			.on(
@@ -76,12 +137,53 @@ class PaymentBehavior:
 			.run(as_dict=True)
 		)
 
-		delays_by_party = {}
-		for row in observations:
+		recent_from = getdate(add_days(nowdate(), -RECENT_DAYS))
+		observations = {}
+		for row in rows:
 			delay = date_diff(row.posting_date, row.due_date or row.invoice_posting_date)
-			delays_by_party.setdefault(row.party, []).append(delay)
+			weight = RECENT_WEIGHT if getdate(row.posting_date) >= recent_from else 1.0
+			observations.setdefault(row.party, []).append((delay, weight))
+		return observations
 
+	def _party_groups(self, party_type, parties) -> dict:
+		field = PARTY_GROUP_FIELD.get(party_type)
+		if not field or not parties:
+			return {}
 		return {
-			party: max(MIN_DELAY, min(MAX_DELAY, statistics.median(delays)))
-			for party, delays in delays_by_party.items()
+			row.name: row.get(field)
+			for row in frappe.get_all(party_type, filters={"name": ("in", parties)}, fields=["name", field])
 		}
+
+	def _party_group(self, party_type, party):
+		field = PARTY_GROUP_FIELD.get(party_type)
+		if not field:
+			return None
+		return frappe.get_cached_value(party_type, party, field)
+
+
+def _clamp(delay):
+	return max(MIN_DELAY, min(MAX_DELAY, delay))
+
+
+def _weighted_median(samples):
+	"""Median of ``(value, weight)`` pairs — the value where half the weight sits.
+
+	Falls back to the plain median when every weight is equal, so the recency
+	rule only changes the answer when the recent observations disagree with the
+	older ones.
+	"""
+	if not samples:
+		return 0
+
+	weights = {weight for _value, weight in samples}
+	if len(weights) == 1:
+		return statistics.median([value for value, _weight in samples])
+
+	ordered = sorted(samples)
+	half = sum(weight for _value, weight in ordered) / 2.0
+	cumulated = 0.0
+	for value, weight in ordered:
+		cumulated += weight
+		if cumulated >= half:
+			return value
+	return ordered[-1][0]

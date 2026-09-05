@@ -4,7 +4,12 @@
 import frappe
 from frappe.utils import flt, today
 
-from erpnext.accounts.cash_flow_forecast.allocation import allocate, backfill, split_voucher
+from erpnext.accounts.cash_flow_forecast.allocation import (
+	allocate,
+	backfill,
+	split_voucher,
+	voucher_account_weights,
+)
 from erpnext.accounts.cash_flow_forecast.test_categories import make_category
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
 	reconcile_vouchers,
@@ -16,6 +21,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 COMPANY = "_Test Company"
 BANK_GL_ACCOUNT = "_Test Bank - _TC"
+VAT_GL_ACCOUNT = "_Test Account VAT - _TC"  # @dokos
 
 
 class TestCashFlowAllocation(ERPNextTestSuite):
@@ -260,6 +266,58 @@ class TestCashFlowAllocation(ERPNextTestSuite):
 		)
 		transaction.reload()
 		self.assertEqual(transaction.cash_flow_category, salaries)
+
+	# @dokos ------------------------------------------------------------------
+	# the VAT share of a receipt belongs on the VAT row, not in the revenue ones
+
+	def make_invoice_with_vat(self, rate=1000, tax_rate=20):
+		invoice = create_sales_invoice(
+			company=COMPANY, income_account="Sales - _TC", rate=rate, do_not_save=True
+		)
+		invoice.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": VAT_GL_ACCOUNT,
+				"description": "VAT",
+				"rate": tax_rate,
+				"cost_center": invoice.items[0].cost_center,
+			},
+		)
+		invoice.insert()
+		invoice.submit()
+		return invoice
+
+	def test_an_invoice_is_split_on_its_ttc_amounts_not_on_its_net_ones(self):
+		"""A 1 200 € receipt on a 1 000 € + 200 € invoice is 1 000 of revenue and
+		200 of VAT: weighting only the net lines put the whole 1 200 on revenue."""
+		invoice = self.make_invoice_with_vat()
+		self.assertEqual(flt(invoice.grand_total), 1200)
+
+		weights = voucher_account_weights("Sales Invoice", invoice.name)
+		self.assertAlmostEqual(weights["Sales - _TC"], 1000.0, places=2)
+		self.assertAlmostEqual(weights[VAT_GL_ACCOUNT], 200.0, places=2)
+
+		payment = self.make_payment(invoice)
+		split = dict(split_voucher("Payment Entry", payment.name, BANK_GL_ACCOUNT))
+		self.assertAlmostEqual(split["Sales - _TC"], 1000.0 / 1200.0, places=4)
+		self.assertAlmostEqual(split[VAT_GL_ACCOUNT], 200.0 / 1200.0, places=4)
+
+	def test_the_vat_share_of_a_receipt_lands_on_the_vat_category(self):
+		vat_category = make_category("_Test CF VAT Collected", flow="Outflow", accounts=[VAT_GL_ACCOUNT]).name
+		invoice = self.make_invoice_with_vat()
+		payment = self.make_payment(invoice)
+		transaction = self.make_bank_transaction(deposit=payment.paid_amount)
+
+		reconcile_vouchers(
+			transaction.name, [{"payment_doctype": "Payment Entry", "payment_name": payment.name}]
+		)
+		transaction.reload()
+
+		rows = {row.cash_flow_category: row for row in transaction.cash_flow_allocations}
+		self.assertEqual(set(rows), {self.sales, vat_category})
+		self.assertAlmostEqual(rows[self.sales].amount, 1000.0, places=2)
+		self.assertAlmostEqual(rows[vat_category].amount, 200.0, places=2)
 
 	def test_allocate_is_pure_on_an_unsaved_document(self):
 		doc = frappe.get_doc(

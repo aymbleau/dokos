@@ -216,3 +216,69 @@ class TestDefaultTaxesSplit(ERPNextTestSuite):
 
 		# and a second run changes nothing
 		self.assertEqual(_ensure_taxes_group(frappe._("Cash Outflows"), [])[1], [])
+
+
+class TestAdvanceAndVatDefaults(ERPNextTestSuite):
+	"""@dokos: the accounts a down payment and the VAT of an invoice actually hit.
+
+	A down payment received is booked on 4191 and a down payment paid on 4091;
+	the VAT of an invoice on 4457 / 4456. None of those had a default mapping,
+	so every acompte and every VAT share of a receipt landed in "Uncategorised"
+	(or, worse, inflated the revenue categories).
+	"""
+
+	def setUp(self):
+		clear_resolver_cache()
+		setup_default_categories()
+		clear_resolver_cache()
+
+	def test_the_advance_categories_are_part_of_the_defaults(self):
+		by_key = {row[0]: row for row in DEFAULT_CATEGORIES}
+		self.assertEqual(by_key["customer_advances"][2], "Inflow")
+		self.assertIn("419", by_key["customer_advances"][3])
+		self.assertEqual(by_key["supplier_advances"][2], "Outflow")
+		self.assertIn("409", by_key["supplier_advances"][3])
+		for label in ("Customer advances", "Supplier advances"):
+			self.assertTrue(frappe.db.exists("Cash Flow Category", frappe._(label)), label)
+
+	def test_advances_and_vat_resolve_to_their_own_category(self):
+		resolver = CategoryResolver()
+		cases = [
+			("41910000", "_Test CF Customer Advance", "Inflow", "Customer advances"),
+			("40910000", "_Test CF Supplier Advance", "Outflow", "Supplier advances"),
+			("44571000", "_Test CF VAT Collected Default", "Inflow", "VAT"),
+			("44566000", "_Test CF VAT Deductible Default", "Outflow", "VAT"),
+			("44551000", "_Test CF VAT Payable Default", "Outflow", "VAT"),
+		]
+		for number, name, flow, label in cases:
+			account = make_numbered_account(number, name)
+			self.assertEqual(resolver.resolve(account, flow), frappe._(label), number)
+
+
+class TestDefaultPrefixRefresh(ERPNextTestSuite):
+	"""@dokos: an installed default category gains the prefixes added in later releases."""
+
+	def test_missing_default_prefix_is_appended_without_touching_user_rows(self):
+		from erpnext.accounts.cash_flow_forecast.categories import _add_missing_default_prefixes
+
+		ensure_root()
+		name = "_Test CF Prefix Refresh"
+		if frappe.db.exists("Cash Flow Category", name):
+			frappe.delete_doc("Cash Flow Category", name, force=1)
+		doc = frappe.get_doc(
+			{
+				"doctype": "Cash Flow Category",
+				"category_name": name,
+				"flow": "Outflow",
+				"parent_cash_flow_category": ROOT_CATEGORY,
+				"is_group": 0,
+				"account_mappings": [{"account_number_prefix": "999901"}],
+			}
+		).insert(ignore_permissions=True)
+		self.addCleanup(frappe.delete_doc, "Cash Flow Category", doc.name, force=1)
+
+		_add_missing_default_prefixes(doc.name, ["999901", "999902"])
+		_add_missing_default_prefixes(doc.name, ["999902"])
+
+		doc.reload()
+		self.assertEqual([row.account_number_prefix for row in doc.account_mappings], ["999901", "999902"])
