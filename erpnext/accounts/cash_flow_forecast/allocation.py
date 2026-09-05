@@ -187,14 +187,51 @@ def split_voucher(doctype: str, name: str, bank_account: str | None) -> list[tup
 def voucher_account_weights(doctype: str, name: str) -> dict[str | None, float]:
 	"""Amount of a document settled per account (invoice lines, expense lines...)."""
 	if doctype == "Sales Invoice":
-		return _line_weights("Sales Invoice Item", name, "income_account", "base_net_amount")
+		return _invoice_weights("Sales Invoice", name, "income_account")
 	if doctype == "Purchase Invoice":
-		return _line_weights("Purchase Invoice Item", name, "expense_account", "base_net_amount")
+		return _invoice_weights("Purchase Invoice", name, "expense_account")
 	if doctype == "Expense Claim":
 		return _line_weights("Expense Claim Detail", name, "default_account", "sanctioned_amount")
 	if doctype in ("Sales Order", "Purchase Order"):
 		return _order_weights(doctype, name)
 	return {}
+
+
+def _invoice_weights(doctype: str, name: str, account_field: str) -> dict:
+	"""@dokos: an invoice is settled for its TTC total, so it is split on TTC weights.
+
+	Weighting only the item lines (``base_net_amount``) while distributing a
+	payment made of net *and* tax meant the VAT share of every receipt inflated
+	the revenue categories by the VAT rate — 200 € of a 1 200 € receipt landing
+	on "Services revenue" instead of on the VAT row. The tax rows carry their
+	own weight, keyed by ``account_head``, so the 4457 / 4456 share resolves to
+	the VAT category through the chart of accounts like any other movement.
+	"""
+	weights = _line_weights(f"{doctype} Item", name, account_field, "base_net_amount")
+	for account, amount in _tax_weights(doctype, name).items():
+		weights[account] = flt(weights.get(account)) + amount
+	return weights
+
+
+def _tax_weights(doctype: str, name: str) -> dict:
+	"""Tax amount per tax account of an invoice, at the value that hits the total."""
+	child = "Sales Taxes and Charges" if doctype == "Sales Invoice" else "Purchase Taxes and Charges"
+	filters = {"parent": name, "parenttype": doctype}
+	if doctype == "Purchase Invoice":
+		# valuation-only charges never reach the amount the supplier is paid
+		filters["category"] = ("in", ("Total", "Valuation and Total"))
+
+	weights = defaultdict(float)
+	for row in frappe.get_all(
+		child,
+		filters=filters,
+		fields=["account_head", "base_tax_amount", "base_tax_amount_after_discount_amount"],
+	):
+		amount = flt(row.base_tax_amount_after_discount_amount) or flt(row.base_tax_amount)
+		if not row.account_head or not amount:
+			continue
+		weights[row.account_head] += abs(amount)
+	return dict(weights)
 
 
 def _line_weights(child_doctype, parent, account_field, amount_field) -> dict:
