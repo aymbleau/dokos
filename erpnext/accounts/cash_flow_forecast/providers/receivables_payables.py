@@ -24,6 +24,10 @@ class OutstandingInvoices(CashFlowProvider):
 				"company": self.context.company,
 				"report_date": self.context.period_start,
 				"account_type": self.account_type,
+				# @dokos: employee-wise accounting puts Employee (and Shareholder)
+				# rows on Payable accounts; payroll is owned by PayrollLiabilities,
+				# so Payables must only see its own party type
+				"party_type": self.party_type,
 				"show_future_payments": 1,
 				# split invoices into one row per payment term so each
 				# installment is forecast at its own due date
