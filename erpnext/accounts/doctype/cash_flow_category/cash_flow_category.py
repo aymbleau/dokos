@@ -38,6 +38,7 @@ class CashFlowCategory(NestedSet):
 			"Repeated Purchase Invoices",
 			"Expense Claims",
 			"Payroll",
+			"Payroll Liabilities",
 			"Taxes",
 			"Unreconciled Payments",
 			"Repeated Journal Entries",

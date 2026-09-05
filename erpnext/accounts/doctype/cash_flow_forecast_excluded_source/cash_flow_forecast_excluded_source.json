@@ -13,7 +13,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Source",
-   "options": "Receivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nTaxes\nUnreconciled Payments\nRepeated Journal Entries\nForecast Entries",
+   "options": "Receivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nPayroll Liabilities\nTaxes\nUnreconciled Payments\nRepeated Journal Entries\nForecast Entries",
    "reqd": 1
   }
  ],
