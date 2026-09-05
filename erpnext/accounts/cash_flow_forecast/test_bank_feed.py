@@ -5,8 +5,8 @@
 
 Covers:
 - Bank Transaction ``status = "Pending"`` — the operations the feed only announces:
-  excluded from the opening balance and from the reconciliation lists, never
-  reconcilable.
+  excluded from the actuals, from the opening balance and from the reconciliation
+  lists, never reconcilable, never allocated.
 - ``providers.opening_balance`` — the synced-balance anchor, the feed fallback, the
   ledger fallback and the feed-vs-ledger delta exposed on the payload.
 """
@@ -14,6 +14,7 @@ Covers:
 import frappe
 from frappe.utils import add_days, flt, nowdate
 
+from erpnext.accounts.cash_flow_forecast.actuals import get_actuals
 from erpnext.accounts.cash_flow_forecast.providers.opening_balance import (
 	FEED,
 	LEDGER,
@@ -50,7 +51,6 @@ class BankFeedTestCase(ERPNextTestSuite):
 				"deposit": amount if amount > 0 else 0,
 				"withdrawal": -amount if amount < 0 else 0,
 				"description": "test bank feed",
-				"currency": frappe.get_cached_value("Account", self.gl_account, "account_currency"),
 			}
 		)
 		if status:
@@ -68,6 +68,15 @@ class TestPendingBankTransactions(BankFeedTestCase):
 		self.assertEqual(pending.status, PENDING_STATUS)
 		self.assertEqual(frappe.db.get_value("Bank Transaction", pending.name, "status"), PENDING_STATUS)
 		self.assertTrue(pending.is_pending)
+
+	def test_pending_is_excluded_from_the_actuals(self):
+		yesterday = add_days(nowdate(), -1)
+		self.make_transaction(-100, date=yesterday)
+		self.make_transaction(-2400, date=yesterday, status=PENDING_STATUS)
+
+		actuals = get_actuals(COMPANY, yesterday, nowdate(), bank_accounts=[self.bank_account])
+		total = sum(flt(cell["amount"]) for cells in actuals.values() for cell in cells.values())
+		self.assertEqual(total, -100)
 
 	def test_pending_is_excluded_from_the_opening_balance(self):
 		self.make_transaction(-100, date=add_days(nowdate(), -1))
@@ -109,6 +118,10 @@ class TestPendingBankTransactions(BankFeedTestCase):
 			},
 		)
 		self.assertRaises(frappe.ValidationError, pending.save)
+
+	def test_a_pending_transaction_is_never_allocated(self):
+		pending = self.make_transaction(-2400, status=PENDING_STATUS)
+		self.assertFalse(pending.get("cash_flow_allocations"))
 
 
 class TestOpeningBalanceSources(BankFeedTestCase):

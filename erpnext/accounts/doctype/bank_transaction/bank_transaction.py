@@ -456,6 +456,9 @@ class BankTransaction(StatusUpdater):
 		if self.flags.skip_cash_flow_allocation:
 			return
 
+		if self.is_pending:  # @dokos: an announced operation is forecast, never allocated
+			return
+
 		from erpnext.accounts.cash_flow_forecast.allocation import allocate
 
 		allocate(self)
