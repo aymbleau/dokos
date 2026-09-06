@@ -9,7 +9,7 @@ Covers:
 - ManualForecastEntries — scenario filtering, probability weighting, repeats
 - CashFlowForecast engine — row shaping, running balances, chart and KPIs
 - OpenOrders — unbilled amounts, payment schedule split, fallback dates
-- TaxesPayable / PayrollProjection — projection schedule and signs
+- PayrollProjection — projection schedule and signs (VAT: test_vat_provider.py)
 - Scenarios — source exclusion, adjustments, threshold flags and alerts
 - Snapshots — projection storage and accuracy observations
 - api.get_forecast — serialization, comparison runs, permission gate
@@ -375,34 +375,6 @@ class TestOrdersProvider(ERPNextTestSuite):
 
 
 class TestProjectionProviders(ERPNextTestSuite):
-	def test_taxes_projection_schedule_and_sign(self):
-		from erpnext.accounts.cash_flow_forecast.providers import taxes
-
-		provider = taxes.TaxesPayable(make_context(), "Outflow")
-		provider._get_vat_accounts = lambda: ["VAT - _TC"]
-		movements = {1: 300.0, 2: 150.0, 3: 150.0}
-		provider._get_net_movement = lambda accounts, months_ago: movements[months_ago]
-
-		items = provider.get_items()
-		self.assertTrue(items)
-		# first projected payment is last month's actual position
-		self.assertEqual(items[0].amount, -300.0)
-		# the following ones use the average of the history window
-		for item in items[1:]:
-			self.assertAlmostEqual(item.amount, -200.0, places=2)
-		for item in items:
-			self.assertEqual(item.date.day, 15)
-			self.assertLess(item.amount, 0)
-
-	def test_taxes_projection_skips_refund_positions(self):
-		from erpnext.accounts.cash_flow_forecast.providers import taxes
-
-		provider = taxes.TaxesPayable(make_context(), "Outflow")
-		provider._get_vat_accounts = lambda: ["VAT - _TC"]
-		provider._get_net_movement = lambda accounts, months_ago: -50.0
-
-		self.assertEqual(provider.get_items(), [])
-
 	def test_payroll_projection_is_monthly_at_month_end(self):
 		from erpnext.accounts.cash_flow_forecast.providers import payroll
 
@@ -811,6 +783,9 @@ class TestForecastApi(ERPNextTestSuite):
 			)
 
 
+# @dokos: Corporate income tax, CFE... read from the Tax Obligation calendar
+
+
 class TestOtherTaxesProvider(ERPNextTestSuite):
 	def setUp(self):
 		from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import clear_resolver_cache
@@ -971,3 +946,65 @@ class TestGroupCategoryRows(ERPNextTestSuite):
 
 
 # @dokos: "Taxes" became "VAT" when TaxesPayable was replaced by VATPayable
+
+
+class TestLegacySourceAlias(ERPNextTestSuite):
+	"""What users saved under the former source name keeps working.
+
+	The Select options only offer "VAT" now, but the scenarios and the
+	categories of an existing site still hold "Taxes" until the patch runs.
+	"""
+
+	def test_the_alias_maps_the_former_name_to_the_current_one(self):
+		from erpnext.accounts.cash_flow_forecast.providers.base import (
+			LEGACY_SOURCE_ALIASES,
+			legacy_source_names,
+			resolve_source_alias,
+		)
+
+		self.assertEqual(LEGACY_SOURCE_ALIASES.get("Taxes"), "VAT")
+		self.assertEqual(resolve_source_alias("Taxes"), "VAT")
+		self.assertEqual(resolve_source_alias("Payables"), "Payables")
+		self.assertEqual(sorted(legacy_source_names("VAT")), ["Taxes", "VAT"])
+
+	def test_a_scenario_excluding_taxes_still_excludes_vat(self):
+		scenario = make_scenario("_Test Legacy Taxes Exclusion", excluded_sources=[{"source": "VAT"}])
+		# a row saved before the rename: written straight to the database, since
+		# the Select no longer offers the old value
+		frappe.db.set_value(
+			"Cash Flow Forecast Excluded Source", scenario.excluded_sources[0].name, "source", "Taxes"
+		)
+		frappe.clear_document_cache("Cash Flow Forecast Scenario", scenario.name)
+
+		forecast = CashFlowForecast(
+			{
+				"company": COMPANY,
+				"horizon_months": 3,
+				"history_months": 0,
+				"scenario": scenario.name,
+			}
+		)
+		self.assertIn("VAT", forecast.excluded_sources)
+
+	def test_a_category_still_mapped_to_taxes_resolves_the_vat_source(self):
+		from erpnext.accounts.cash_flow_forecast.categories import CategoryResolver
+		from erpnext.accounts.cash_flow_forecast.test_categories import make_category
+		from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import clear_resolver_cache
+
+		# an isolated flow, so the assertion does not depend on the default tree
+		category = make_category("_Test Legacy VAT Source", flow="Transfer", forecast_source="VAT")
+		frappe.db.set_value("Cash Flow Category", category.name, "forecast_source", "Taxes")
+		clear_resolver_cache()
+
+		self.assertEqual(CategoryResolver().resolve_source("VAT", "Transfer"), category.name)
+
+	def test_setup_default_categories_rewrites_the_legacy_source(self):
+		from erpnext.accounts.cash_flow_forecast.categories import setup_default_categories
+
+		setup_default_categories()
+		vat = frappe._("VAT")
+		self.assertTrue(frappe.db.exists("Cash Flow Category", vat))
+		frappe.db.set_value("Cash Flow Category", vat, "forecast_source", "Taxes")
+
+		setup_default_categories()
+		self.assertEqual(frappe.db.get_value("Cash Flow Category", vat, "forecast_source"), "VAT")

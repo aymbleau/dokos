@@ -1,9 +1,851 @@
 # Copyright (c) 2022, Dokos SAS and Contributors
 # For license information, please see license.txt
 
-# import frappe
-from frappe.tests.utils import FrappeTestCase
+"""@dokos: the French VAT declaration.
+
+Two suites:
+
+* :class:`TestVatDeclarationLines` exercises the pure mapping functions
+  (:mod:`erpnext.regional.france.vat_lines`, :mod:`erpnext.regional.france.dgfip_labels`) with
+  no database at all — they are the part a rate change or a new classification will touch.
+* :class:`TestFranceTaxDeclarationPreparation` runs against a real French company on the
+  Plan Comptable Général. Each test builds its own company in ``setUp`` (the suite rolls back
+  after every test) so no ledger residue leaks from one period into another.
+"""
+
+import frappe
+from frappe.utils import flt, get_last_day, getdate
+
+from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
+from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+from erpnext.accounts.services.taxes import TaxService
+from erpnext.regional.doctype.france_tax_declaration_preparation.france_tax_declaration_preparation import (
+	STATUS_DECLARED,
+	STATUS_DRAFT,
+	STATUS_PAID,
+	STATUS_PREPARED,
+	cancel_with_declared_vat,
+	link_bank_transaction_to_vat_declaration,
+)
+from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_or_create
+from erpnext.regional.france.dgfip_labels import (
+	KIND_PAS,
+	KIND_RCM,
+	KIND_TAX,
+	KIND_URSSAF,
+	KIND_VAT,
+	find_vat_declaration,
+	parse_dgfip_label,
+)
+from erpnext.regional.france.setup import setup_suspense_accounts
+from erpnext.regional.france.tests.test_assets import create_company
+from erpnext.regional.france.tests.utils import clear_france_regional_settings
+from erpnext.regional.france.vat_accounts import REFUND_POLICY_REQUEST
+from erpnext.regional.france.vat_lines import (
+	CA12_LINES,
+	DECLARATION_TYPE_CA12,
+	LINE_08,
+	LINE_09,
+	LINE_9B,
+	LINE_11,
+	LINE_17,
+	LINE_19,
+	LINE_20,
+	LINE_22,
+	LINE_23,
+	LINE_25,
+	LINE_27,
+	LINE_28,
+	LINE_32,
+	LINE_A1,
+	LINE_B2,
+	LINE_E1,
+	LINE_F2,
+	LINE_UNMAPPED,
+	build_lines,
+)
+from erpnext.tests.utils import ERPNextTestSuite
+
+DECLARATION = "France Tax Declaration Preparation"
 
 
-class TestFranceTaxDeclarationPreparation(FrappeTestCase):
-	pass
+def lines_by_code(lines) -> dict:
+	return {line["line_code"]: line for line in lines}
+
+
+class TestVatDeclarationLines(ERPNextTestSuite):
+	"""The CA3 mapping and the DGFiP label parser, without a database."""
+
+	def test_rate_lines_map_the_four_french_rates(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 20.0, "taxable_amount": 1000, "tax_amount": 200},
+						{"tax_rate": 10.0, "taxable_amount": 500, "tax_amount": 50},
+						{"tax_rate": 5.5, "taxable_amount": 200, "tax_amount": 11},
+						{"tax_rate": 2.1, "taxable_amount": 100, "tax_amount": 2.1},
+					],
+					net_due=263.1,
+					amount_to_pay=263.1,
+				)
+			)
+		)
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+		self.assertEqual(lines[LINE_09]["tax_amount"], 50)
+		self.assertEqual(lines[LINE_9B]["tax_amount"], 11)
+		self.assertEqual(lines[LINE_11]["tax_amount"], 2.1)
+		# every base also feeds the A1 "ventes et prestations" operation line
+		self.assertEqual(lines[LINE_A1]["base_amount"], 1800)
+		self.assertNotIn(LINE_UNMAPPED, lines)
+
+	def test_classification_maps_to_the_operation_lines(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 1000,
+							"tax_amount": 200,
+							"classification": "Domestic",
+						},
+						{
+							"tax_rate": 0.0,
+							"taxable_amount": 700,
+							"tax_amount": 0,
+							"classification": "Export",
+						},
+						{
+							"tax_rate": 0.0,
+							"taxable_amount": 300,
+							"tax_amount": 0,
+							"classification": "EU goods",
+						},
+					],
+					net_due=200,
+					amount_to_pay=200,
+				)
+			)
+		)
+		self.assertEqual(lines[LINE_A1]["base_amount"], 1000)
+		self.assertEqual(lines[LINE_E1]["base_amount"], 700)
+		self.assertEqual(lines[LINE_F2]["base_amount"], 300)
+		# an exonerated operation carries no VAT line
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+		self.assertNotIn(LINE_UNMAPPED, lines)
+
+	def test_autoliquidation_declares_on_b2_17_and_20(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 1000,
+							"tax_amount": 200,
+							"classification": "Autoliquidation",
+							"autoliquidation": True,
+						}
+					],
+					deductible=[
+						{
+							"account_number": "445662",
+							"tax_rate": 20.0,
+							"taxable_amount": 0,
+							"tax_amount": 200,
+							"autoliquidation": True,
+						}
+					],
+					net_due=0,
+					credit_carried_out=0,
+				)
+			)
+		)
+		self.assertEqual(lines[LINE_B2]["base_amount"], 1000)
+		self.assertEqual(lines[LINE_17]["tax_amount"], 200)
+		self.assertEqual(lines[LINE_20]["tax_amount"], 200)
+		# cash-neutral: nothing on a rate line
+		self.assertNotIn(LINE_08, lines)
+
+	def test_deductible_fixed_assets_go_to_line_19(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					deductible=[
+						{"account_number": "445620", "tax_amount": 120},
+						{"account_number": "445660", "tax_amount": 80},
+					],
+					net_due=0,
+					credit_carried_out=200,
+				)
+			)
+		)
+		self.assertEqual(lines[LINE_19]["tax_amount"], 120)
+		self.assertEqual(lines[LINE_20]["tax_amount"], 80)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 200)
+
+	def test_unmapped_rate_and_classification_go_to_the_a_affecter_line(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 8.5, "taxable_amount": 100, "tax_amount": 8.5},
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 50,
+							"tax_amount": 10,
+							"classification": "Martian",
+						},
+					],
+					net_due=18.5,
+					amount_to_pay=18.5,
+				)
+			)
+		)
+		self.assertIn(LINE_UNMAPPED, lines)
+		self.assertEqual(lines[LINE_UNMAPPED]["tax_amount"], 18.5)
+		self.assertEqual(lines[LINE_UNMAPPED]["base_amount"], 150)
+
+	def test_credit_carried_in_lands_on_22_and_feeds_23(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[{"tax_rate": 20.0, "taxable_amount": 500, "tax_amount": 100}],
+					deductible=[{"account_number": "445660", "tax_amount": 40}],
+					credit_carried_in=25,
+					net_due=35,
+					amount_to_pay=35,
+				)
+			)
+		)
+		self.assertEqual(lines[LINE_22]["tax_amount"], 25)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 65)
+		self.assertEqual(lines[LINE_28]["tax_amount"], 35)
+		self.assertEqual(lines[LINE_32]["tax_amount"], 35)
+
+	def test_the_totals_block_is_always_printed(self):
+		lines = lines_by_code(build_lines(frappe._dict(net_due=0, credit_carried_out=0)))
+		for code in (LINE_23, LINE_25, LINE_27):
+			self.assertIn(code, lines)
+
+	def test_ca12_uses_its_own_codes(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					declaration_type=DECLARATION_TYPE_CA12,
+					collected=[{"tax_rate": 20.0, "taxable_amount": 100, "tax_amount": 20}],
+					net_due=20,
+					amount_to_pay=20,
+				)
+			)
+		)
+		self.assertIn(CA12_LINES[LINE_08], lines)
+		self.assertNotIn(LINE_08, lines)
+
+	# ------------------------------------------------------------------ DGFiP labels
+
+	def test_parse_dgfip_label_on_real_bank_labels(self):
+		# The label names the FILING month; the declared period is the previous one.
+		parsed = parse_dgfip_label("PRELEVEMENT B2B DGFIP TVA-022025-3310CA3 ECH 27/02/25")
+		self.assertEqual(parsed.kind, KIND_VAT)
+		self.assertEqual(parsed.form, "CA3")
+		self.assertEqual(str(parsed.period_start), "2025-01-01")
+		self.assertEqual(str(parsed.period_end), "2025-01-31")
+
+		parsed = parse_dgfip_label("PRELEVEMENT B2B DGFIP PASDSN17022025-012025-000000")
+		self.assertEqual(parsed.kind, KIND_PAS)
+		self.assertEqual(str(parsed.period_start), "2025-01-01")
+		self.assertEqual(str(parsed.period_end), "2025-01-31")
+
+		parsed = parse_dgfip_label("Prlv Dgfip Rcm PRELEVEMENT B2B DGFIP RCM-012025-2777")
+		self.assertEqual(parsed.kind, KIND_RCM)
+		self.assertEqual(parsed.form, "2777")
+		self.assertEqual(str(parsed.period_start), "2025-01-01")
+
+		self.assertEqual(parse_dgfip_label("PRELEVEMENT URSSAF PACA 123").kind, KIND_URSSAF)
+		self.assertEqual(parse_dgfip_label("PRELEVEMENT B2B DGFIP IS 3xxx").kind, KIND_TAX)
+		self.assertEqual(parse_dgfip_label("VIR DGFIP AMR 2024").kind, KIND_TAX)
+
+	def test_parse_dgfip_label_ignores_ordinary_labels(self):
+		self.assertIsNone(parse_dgfip_label("VIREMENT CLIENT DUPONT"))
+		self.assertIsNone(parse_dgfip_label(""))
+		self.assertIsNone(parse_dgfip_label(None))
+
+	def test_find_vat_declaration_ignores_a_non_vat_label(self):
+		parsed = parse_dgfip_label("PRELEVEMENT URSSAF")
+		self.assertIsNone(find_vat_declaration("Whatever", parsed))
+
+
+class TestFranceTaxDeclarationPreparation(ERPNextTestSuite):
+	def setUp(self):
+		self.company = create_company(
+			company_name="_Test VAT Declaration Company",
+			country="France",
+			currency="EUR",
+			chart_of_accounts="Plan Comptable Général",
+		)
+		frappe.flags.country = "France"
+		self.abbr = frappe.db.get_value("Company", self.company, "abbr")
+
+	def tearDown(self):
+		super().tearDown()
+		frappe.clear_document_cache("France Tax Settings", self.company)
+		clear_france_regional_settings()
+
+	# ------------------------------------------------------------------ helpers
+
+	def set_tax_settings(self, **values):
+		"""Write the company's ``France Tax Settings``: they no longer live on Company."""
+		doc = get_or_create(self.company)
+		for field, value in values.items():
+			doc.db_set(field, value, update_modified=False)
+		frappe.clear_document_cache("France Tax Settings", self.company)
+
+	def account(self, number):
+		return frappe.db.get_value("Account", {"account_number": number, "company": self.company}, "name")
+
+	def bank_account(self):
+		return self.account("5121") or frappe.db.get_value(
+			"Account", {"company": self.company, "account_type": "Bank", "is_group": 0}, "name"
+		)
+
+	def make_journal_entry(self, posting_date, rows, submit=True):
+		"""One Journal Entry, rows as ``(account, debit, credit)``."""
+		journal_entry = frappe.new_doc("Journal Entry")
+		journal_entry.company = self.company
+		journal_entry.posting_date = posting_date
+		journal_entry.voucher_type = "Journal Entry"
+		for account, debit, credit in rows:
+			journal_entry.append(
+				"accounts",
+				{
+					"account": account,
+					"debit_in_account_currency": debit,
+					"credit_in_account_currency": credit,
+				},
+			)
+		journal_entry.insert()
+		if submit:
+			journal_entry.submit()
+		return journal_entry
+
+	def collect_vat(self, posting_date, amount, account_number="445720"):
+		"""Book collected VAT: bank debited, the VAT control account credited."""
+		return self.make_journal_entry(
+			posting_date,
+			[(self.bank_account(), amount, 0), (self.account(account_number), 0, amount)],
+		)
+
+	def deduct_vat(self, posting_date, amount, account_number="445620"):
+		return self.make_journal_entry(
+			posting_date,
+			[(self.account(account_number), amount, 0), (self.bank_account(), 0, amount)],
+		)
+
+	def control_movement(self, voucher_no, account_number="445720"):
+		"""Net credit movement a voucher put on a VAT control account."""
+		rows = frappe.get_all(
+			"GL Entry",
+			filters={
+				"voucher_no": voucher_no,
+				"account": self.account(account_number),
+				"is_cancelled": 0,
+			},
+			fields=["debit", "credit"],
+		)
+		return flt(sum(flt(row.credit) - flt(row.debit) for row in rows), 2)
+
+	def make_declaration(self, period_start, period_end=None, submit=False):
+		declaration = frappe.new_doc(DECLARATION)
+		declaration.company = self.company
+		declaration.period_start = period_start
+		declaration.period_end = period_end or get_last_day(getdate(period_start))
+		declaration.insert()
+		if submit:
+			declaration.submit()
+			declaration.reload()
+		return declaration
+
+	def setup_encaissements(self):
+		company = frappe.get_doc("Company", self.company)
+		company.suspense_accounts_settings = []
+		company.save()
+		setup_suspense_accounts(company.name)
+		company.reload()
+		return company
+
+	def make_customer(self):
+		customer = frappe.new_doc("Customer")
+		customer.update(
+			{
+				"customer_group": "_Test Customer Group",
+				"customer_name": "_Test VAT Declaration Customer",
+				"customer_type": "Individual",
+				"territory": "_Test Territory",
+				"default_currency": "EUR",
+			}
+		)
+		customer.insert(ignore_if_duplicate=True)
+		return customer
+
+	def make_receivable_account(self):
+		account = frappe.new_doc("Account")
+		account.update(
+			{
+				"account_name": "_Test VAT Receivable EUR",
+				"parent_account": f"C - Créances - {self.abbr}",
+				"company": self.company,
+				"is_group": 0,
+				"account_type": "Receivable",
+				"account_currency": "EUR",
+			}
+		)
+		account.insert(ignore_if_duplicate=True)
+		return account.name
+
+	def make_sales_invoice(self, posting_date, template, rate=1000, do_not_submit=False, **kwargs):
+		invoice = create_sales_invoice(
+			company=self.company,
+			currency="EUR",
+			customer=self.make_customer().name,
+			debit_to=self.make_receivable_account(),
+			cost_center=f"Main - {self.abbr}",
+			income_account=f"701 - Ventes de produits finis - {self.abbr}",
+			rate=rate,
+			do_not_save=1,
+			**kwargs,
+		)
+		invoice.posting_date = posting_date
+		invoice.set_posting_time = 1
+		invoice.due_date = posting_date
+		invoice.taxes_and_charges = f"{template} - {self.abbr}"
+		invoice.set_missing_values()
+		TaxService(invoice).set_taxes()
+		invoice.calculate_taxes_and_totals()
+		invoice.insert()
+		if not do_not_submit:
+			invoice.submit()
+		return invoice
+
+	# ------------------------------------------------------------------ naming & period
+
+	def test_naming_follows_the_period_not_the_creation_month(self):
+		declaration = self.make_declaration("2025-01-01")
+		self.assertTrue(
+			declaration.name.startswith("TVA-2025-01-"),
+			f"the declaration is named after its creation month: {declaration.name}",
+		)
+		self.assertEqual(str(declaration.period_end), "2025-01-31")
+		# `date` is kept as a read-only mirror of period_end for backward compatibility
+		self.assertEqual(str(declaration.date), "2025-01-31")
+		self.assertEqual(declaration.status, STATUS_PREPARED)
+
+	def test_due_date_uses_the_settings_vat_due_day_capped_to_the_month(self):
+		self.set_tax_settings(vat_due_day=31)
+		declaration = self.make_declaration("2025-01-01")
+		# February has 28 days in 2025: the due day is capped, never rolled over
+		self.assertEqual(str(declaration.due_date), "2025-02-28")
+		self.assertEqual(str(declaration.payment_due_date), "2025-02-28")
+
+	# ------------------------------------------------------------------ exigibility
+
+	def test_debits_company_declares_the_invoice_month(self):
+		invoice = self.make_sales_invoice("2025-03-10", "TVA 20% Collectée")
+		self.assertTrue(
+			any(row.account_head == self.account("445720") for row in invoice.taxes),
+			"the débits template must post straight to the control account",
+		)
+
+		declaration = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(declaration.collected_total, 2), 200.0)
+		lines = lines_by_code([line.as_dict() for line in declaration.lines])
+		self.assertEqual(flt(lines[LINE_08]["base_amount"]), 1000.0)
+
+	def test_encaissements_company_declares_only_after_the_payment(self):
+		self.setup_encaissements()
+		invoice = self.make_sales_invoice("2025-03-10", "TVA collectée sur encaissements - 20%")
+
+		accounts = frappe.get_all(
+			"GL Entry", filters={"voucher_type": "Sales Invoice", "voucher_no": invoice.name}, pluck="account"
+		)
+		self.assertIn(self.account("445742"), accounts)
+
+		# March declares nothing: the VAT sits on the suspense account, not yet exigible
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(march.collected_total, 2), 0.0)
+		self.assertGreater(flt(march.not_yet_exigible_total), 0.0)
+
+		payment = get_payment_entry("Sales Invoice", invoice.name)
+		payment.posting_date = "2025-04-05"
+		payment.reference_no = "1"
+		payment.reference_date = "2025-04-05"
+		payment.insert()
+		payment.submit()
+
+		# The exigible share is whatever `add_regional_taxes` moved onto the control account:
+		# the declaration reads the ledger, it does not recompute the transfer.
+		transferred = self.control_movement(payment.name)
+		self.assertGreater(transferred, 0.0)
+
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(april.collected_total, 2), transferred)
+		# the base was recovered per invoice through get_tax_reversal_entries, not left at 0
+		lines = lines_by_code([line.as_dict() for line in april.lines])
+		self.assertEqual(flt(lines[LINE_08]["base_amount"], 2), flt(transferred * 5, 2))
+
+	def test_partial_payment_splits_the_vat_over_two_periods(self):
+		self.setup_encaissements()
+		invoice = self.make_sales_invoice("2025-03-10", "TVA collectée sur encaissements - 20%")
+
+		half = flt(invoice.grand_total) / 2
+		payment = get_payment_entry("Sales Invoice", invoice.name)
+		payment.posting_date = "2025-04-05"
+		payment.reference_no = "1"
+		payment.reference_date = "2025-04-05"
+		payment.paid_amount = half
+		payment.received_amount = half
+		payment.references[0].allocated_amount = half
+		payment.insert()
+		payment.submit()
+
+		first_half = self.control_movement(payment.name)
+		self.assertGreater(first_half, 0.0)
+		april = self.make_declaration("2025-04-01", submit=True)
+		self.assertEqual(flt(april.collected_total, 2), first_half)
+
+		rest = get_payment_entry("Sales Invoice", invoice.name)
+		rest.posting_date = "2025-05-06"
+		rest.reference_no = "2"
+		rest.reference_date = "2025-05-06"
+		rest.insert()
+		rest.submit()
+
+		second_half = self.control_movement(rest.name)
+		may = self.make_declaration("2025-05-01")
+		self.assertEqual(flt(may.collected_total, 2), second_half)
+		# a half-paid invoice really is declared over two periods, in two equal shares
+		self.assertAlmostEqual(first_half, second_half, places=2)
+
+	def test_credit_note_on_an_encaissements_invoice_reverses_the_suspense(self):
+		self.setup_encaissements()
+		invoice = self.make_sales_invoice("2025-03-10", "TVA collectée sur encaissements - 20%")
+
+		credit_note = frappe.copy_doc(invoice)
+		credit_note.is_return = 1
+		credit_note.return_against = invoice.name
+		credit_note.posting_date = "2025-03-20"
+		credit_note.set_posting_time = 1
+		for item in credit_note.items:
+			item.qty = -abs(item.qty)
+		credit_note.calculate_taxes_and_totals()
+		credit_note.insert()
+		credit_note.reload()
+		credit_note.submit()
+
+		march = self.make_declaration("2025-03-01")
+		# both sit on the suspense account and cancel out: nothing is exigible
+		self.assertEqual(flt(march.collected_total, 2), 0.0)
+		self.assertEqual(flt(march.not_yet_exigible_total, 2), 0.0)
+
+	def test_mixed_company_splits_a_debits_and_an_encaissements_invoice(self):
+		"""A goods invoice on débits and a service invoice on encaissements, same month."""
+		self.setup_encaissements()
+		self.make_sales_invoice("2025-03-10", "TVA 20% Collectée", rate=1000)
+		service = self.make_sales_invoice("2025-03-11", "TVA collectée sur encaissements - 20%", rate=500)
+
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(march.collected_total, 2), 200.0, "only the débits invoice is exigible")
+
+		payment = get_payment_entry("Sales Invoice", service.name)
+		payment.posting_date = "2025-04-05"
+		payment.reference_no = "1"
+		payment.reference_date = "2025-04-05"
+		payment.insert()
+		payment.submit()
+
+		transferred = self.control_movement(payment.name)
+		self.assertGreater(transferred, 0.0)
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(april.collected_total, 2), transferred, "the service VAT falls in April")
+
+	# ------------------------------------------------------------------ late entries
+
+	def test_a_late_entry_rolls_into_the_next_declaration(self):
+		self.collect_vat("2025-03-15", 200)
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(march.collected_total, 2), 200.0)
+		self.assertEqual(march.late_entries_count, 0)
+
+		# the accountant books a March regularisation after March was declared
+		self.collect_vat("2025-03-28", 60)
+
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(april.collected_total, 2), 60.0)
+		self.assertEqual(april.late_entries_count, 1, "the March entry must be flagged as late")
+
+	# ------------------------------------------------------------------ stamping
+
+	def test_the_gl_stamp_is_set_on_submit_and_cleared_on_cancel(self):
+		journal_entry = self.collect_vat("2025-03-15", 200)
+		declaration = self.make_declaration("2025-03-01")
+
+		stamped = frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": journal_entry.name, "account": self.account("445720")},
+			pluck="vat_declaration",
+		)
+		self.assertEqual(stamped, [None], "a draft declaration must not stamp anything")
+
+		declaration.submit()
+		stamped = frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": journal_entry.name, "account": self.account("445720")},
+			pluck="vat_declaration",
+		)
+		self.assertEqual(stamped, [declaration.name])
+
+		# a stamped entry is no longer a candidate
+		next_declaration = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(next_declaration.collected_total, 2), 0.0)
+
+		declaration.reload()
+		declaration.cancel()
+		stamped = frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": journal_entry.name, "account": self.account("445720")},
+			pluck="vat_declaration",
+		)
+		self.assertEqual(stamped, [None])
+		self.assertEqual(frappe.db.get_value(DECLARATION, declaration.name, "status"), STATUS_DRAFT)
+
+	# ------------------------------------------------------------------ credit & refund
+
+	def test_credit_carries_forward_to_the_next_declaration(self):
+		self.deduct_vat("2025-03-15", 300)
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(march.net_due, 2), 0.0)
+		self.assertEqual(flt(march.credit_carried_out, 2), 300.0)
+		self.assertEqual(flt(march.refund_requested, 2), 0.0)
+
+		self.collect_vat("2025-04-10", 500)
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(april.credit_carried_in, 2), 300.0)
+		self.assertEqual(flt(april.net_due, 2), 200.0)
+		self.assertEqual(flt(april.amount_to_pay, 2), 200.0)
+
+		lines = lines_by_code([line.as_dict() for line in april.lines])
+		self.assertEqual(flt(lines[LINE_22]["tax_amount"], 2), 300.0)
+
+	def test_the_refund_policy_turns_a_credit_into_a_refund_request(self):
+		self.set_tax_settings(vat_refund_policy=REFUND_POLICY_REQUEST, vat_refund_threshold=760)
+		self.deduct_vat("2025-03-15", 300)
+		below = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(below.refund_requested, 2), 0.0, "below the threshold: carried forward")
+		self.assertEqual(flt(below.credit_carried_out, 2), 300.0)
+
+		self.deduct_vat("2025-04-15", 1000)
+		above = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(above.refund_requested, 2), 1300.0)
+		self.assertEqual(flt(above.credit_carried_out, 2), 0.0)
+		lines = lines_by_code([line.as_dict() for line in above.lines])
+		self.assertEqual(flt(lines[LINE_25]["tax_amount"], 2), 1300.0)
+		self.assertEqual(flt(lines[LINE_27]["tax_amount"], 2), 0.0)
+
+	# ------------------------------------------------------------------ follow-through
+
+	def test_make_return_journal_entry_balances_and_stamps_itself(self):
+		self.collect_vat("2025-03-10", 200)
+		self.deduct_vat("2025-03-12", 50)
+		# the autoliquidation pair a French accountant books every month: an intra-EU
+		# acquisition credits 445200 (VAT due) and debits 445662 (VAT deductible).
+		self.make_journal_entry(
+			"2025-03-14",
+			[(self.account("445662"), 40, 0), (self.account("445200"), 0, 40)],
+		)
+
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		name = declaration.make_return_journal_entry()
+		journal_entry = frappe.get_doc("Journal Entry", name)
+
+		self.assertEqual(str(journal_entry.posting_date), "2025-03-31")
+		self.assertEqual(journal_entry.docstatus, 0, "the clearing entry is a draft")
+		self.assertAlmostEqual(
+			sum(flt(row.debit) for row in journal_entry.accounts),
+			sum(flt(row.credit) for row in journal_entry.accounts),
+			places=2,
+		)
+
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		# collected control debited, deductible control credited, the autoliquidation pair
+		# cleared 445200 D / 445662 C, and the balance credited on 44551
+		self.assertEqual(by_account[self.account("445720")][0], 200.0)
+		self.assertEqual(by_account[self.account("445200")][0], 40.0)
+		self.assertEqual(by_account[self.account("445620")][1], 50.0)
+		self.assertEqual(by_account[self.account("445662")][1], 40.0)
+		self.assertEqual(by_account[self.account("44551")][1], 150.0)
+
+		declaration.reload()
+		self.assertEqual(declaration.journal_entry, name)
+
+		# submitting it stamps its own GL entries: it is never re-declared
+		journal_entry.submit()
+		stamps = set(frappe.get_all("GL Entry", filters={"voucher_no": name}, pluck="vat_declaration"))
+		self.assertEqual(stamps, {declaration.name})
+
+		nothing_left = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(nothing_left.collected_total, 2), 0.0)
+
+	def test_make_payment_entry_debits_the_payable_account(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		name = declaration.make_payment_entry(bank_account=self.bank_account())
+		journal_entry = frappe.get_doc("Journal Entry", name)
+		self.assertEqual(journal_entry.voucher_type, "Bank Entry")
+		self.assertEqual(str(journal_entry.posting_date), str(declaration.payment_due_date))
+
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[self.account("44551")][0], flt(declaration.amount_to_pay))
+		self.assertEqual(by_account[self.bank_account()][1], flt(declaration.amount_to_pay))
+
+		declaration.reload()
+		self.assertEqual(declaration.payment_voucher_type, "Journal Entry")
+		self.assertEqual(declaration.payment_voucher, name)
+
+	def test_mark_paid_closes_the_declaration(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(declaration.status, STATUS_DECLARED)
+
+		declaration.mark_paid(voucher_type="Journal Entry", voucher_no=None)
+		self.assertEqual(frappe.db.get_value(DECLARATION, declaration.name, "status"), STATUS_PAID)
+
+	def test_the_dgfip_label_marks_the_declaration_paid_at_reconciliation(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 200.0)
+
+		transaction = frappe._dict(
+			doctype="Bank Transaction",
+			name="BT-TEST-VAT",
+			docstatus=1,
+			company=self.company,
+			description="PRELEVEMENT B2B DGFIP TVA-042025-3310CA3 ECH 24/04/25",
+			debit=200.0,
+			withdrawal=200.0,
+			payment_entries=[],
+		)
+		matched = link_bank_transaction_to_vat_declaration(transaction)
+		self.assertEqual(matched, declaration.name)
+		self.assertEqual(frappe.db.get_value(DECLARATION, declaration.name, "status"), STATUS_PAID)
+		self.assertEqual(
+			frappe.db.get_value(DECLARATION, declaration.name, "bank_transaction"), "BT-TEST-VAT"
+		)
+
+	def test_the_label_path_refuses_a_mismatched_amount(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		transaction = frappe._dict(
+			doctype="Bank Transaction",
+			name="BT-TEST-VAT-2",
+			docstatus=1,
+			company=self.company,
+			description="PRELEVEMENT B2B DGFIP TVA-042025-3310CA3",
+			debit=999.0,
+			withdrawal=999.0,
+			payment_entries=[],
+		)
+		self.assertIsNone(link_bank_transaction_to_vat_declaration(transaction))
+		self.assertEqual(frappe.db.get_value(DECLARATION, declaration.name, "status"), STATUS_DECLARED)
+
+	# ------------------------------------------------------------------ cancellation guard
+
+	def test_cancelling_a_declared_voucher_is_refused_then_forced(self):
+		journal_entry = self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		journal_entry.reload()
+		# `cancel()` writes docstatus = 2 before on_cancel runs, so the refusal is checked
+		# inside a savepoint: the ledger must be exactly as it was when the guard fires.
+		frappe.db.savepoint("declared_vat_guard")
+		with self.assertRaises(frappe.ValidationError):
+			journal_entry.cancel()
+		frappe.db.rollback(save_point="declared_vat_guard")
+
+		# forced by an Accounts Manager: the reversal is booked LIVE and dated today
+		cancel_with_declared_vat("Journal Entry", journal_entry.name)
+		self.assertFalse(frappe.flags.allow_declared_vat_cancellation)
+
+		entries = frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": journal_entry.name, "account": self.account("445720")},
+			fields=["is_cancelled", "vat_declaration", "debit", "credit", "posting_date"],
+		)
+		live = [entry for entry in entries if not entry.is_cancelled]
+		self.assertEqual(len(live), 1, "the reversal must stay live for the next declaration")
+		self.assertIsNone(live[0].vat_declaration, "the reversal must not inherit the stamp")
+		self.assertEqual(flt(live[0].debit), 200.0, "the reversal swaps debit and credit")
+
+		original = [entry for entry in entries if entry.is_cancelled]
+		self.assertEqual(original[0].vat_declaration, declaration.name, "the original keeps its stamp")
+
+	# ------------------------------------------------------------------ patch
+
+	def test_the_backfill_patch_is_idempotent(self):
+		from erpnext.patches.dokos.v5_0.stamp_declared_vat_gl_entries import execute
+
+		journal_entry = self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		# simulate a legacy document: no period, no status, no stamp
+		frappe.db.set_value(
+			DECLARATION,
+			declaration.name,
+			{"period_start": None, "period_end": None, "status": STATUS_PREPARED},
+			update_modified=False,
+		)
+		gl_entry = frappe.qb.DocType("GL Entry")
+		(
+			frappe.qb.update(gl_entry)
+			.set(gl_entry.vat_declaration, None)
+			.where(gl_entry.vat_declaration == declaration.name)
+		).run()
+
+		for _run in range(2):
+			execute()
+			values = frappe.db.get_value(
+				DECLARATION, declaration.name, ["period_start", "period_end", "status"], as_dict=True
+			)
+			self.assertEqual(str(values.period_start), "2025-03-01")
+			self.assertEqual(str(values.period_end), "2025-03-31")
+			self.assertEqual(values.status, STATUS_DECLARED)
+			self.assertEqual(
+				frappe.get_all(
+					"GL Entry",
+					filters={"voucher_no": journal_entry.name, "account": self.account("445720")},
+					pluck="vat_declaration",
+				),
+				[declaration.name],
+			)
+
+	# ------------------------------------------------------------------ report
+
+	def test_the_vat_status_report_lists_the_period_and_what_is_left(self):
+		from erpnext.regional.report.vat_status.vat_status import execute
+
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		self.collect_vat("2025-04-10", 120)
+
+		_columns, data = execute(
+			frappe._dict(company=self.company, from_date="2025-01-01", to_date="2025-04-30")
+		)
+		declarations = [row for row in data if row.get("declaration")]
+		self.assertEqual([row["declaration"] for row in declarations], [declaration.name])
+
+		pending = [row for row in data if not row.get("declaration")]
+		self.assertEqual(len(pending), 1, "the report must end with a 'not yet declared' row")
+		self.assertEqual(flt(pending[0]["collected_total"], 2), 120.0)
+		self.assertEqual(str(getdate(pending[0]["period_start"])), "2025-04-01")

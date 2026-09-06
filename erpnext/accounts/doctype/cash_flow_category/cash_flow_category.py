@@ -39,7 +39,7 @@ class CashFlowCategory(NestedSet):
 			"Expense Claims",
 			"Payroll",
 			"Payroll Liabilities",
-			"Taxes",
+			"VAT",
 			"Unreconciled Payments",
 			"Repeated Journal Entries",
 			"Other Taxes",

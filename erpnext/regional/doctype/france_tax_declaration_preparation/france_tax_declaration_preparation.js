@@ -1,12 +1,20 @@
 // Copyright (c) 2022, Dokos SAS and contributors
 // For license information, please see license.txt
 
-frappe.ui.form.on("France Tax Declaration Preparation", {
-	refresh(frm) {
-		if (!frm.doc.title) {
-			frm.set_value("title", __("VAT Declaration Preparation"));
-		}
+// @dokos: the worksheet became a real VAT declaration — a period, a status, CA3 lines and
+// the two accounting follow-through buttons. The summary DataTable is kept on its own tab
+// for the per-account / per-rate detail the accountant checks against the ledger.
 
+frappe.ui.form.on("France Tax Declaration Preparation", {
+	onload(frm) {
+		if (frm.is_new() && !frm.doc.period_start) {
+			frm.trigger("set_default_period");
+		}
+	},
+
+	refresh(frm) {
+		frm.trigger("set_status_indicator");
+		frm.trigger("add_custom_buttons");
 		frm.trigger("highlight_inconsistencies");
 		frm.trigger("get_summary");
 
@@ -17,6 +25,89 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 		frm.get_field("collected_vat").$wrapper.on("page_change", () => {
 			frm.trigger("highlight_inconsistencies");
 		});
+	},
+
+	// The default period is the previous one, according to the company periodicity: the CA3
+	// of a month is filed in the following month.
+	set_default_period(frm) {
+		const company = frm.doc.company || frappe.defaults.get_user_default("Company");
+		if (!company) return;
+
+		// the settings document is optional: a company without one falls back on Monthly
+		frappe.db.get_value("France Tax Settings", company, ["vat_periodicity", "vat_regime"]).then((res) => {
+			const periodicity = (res.message && res.message.vat_periodicity) || "Monthly";
+			const months = { Monthly: 1, Quarterly: 3, Annual: 12 }[periodicity] || 1;
+			const end = frappe.datetime.month_start();
+			const start = frappe.datetime.add_months(end, -months);
+			frm.set_value("period_start", start);
+			frm.set_value("period_end", frappe.datetime.add_days(end, -1));
+		});
+	},
+
+	period_start(frm) {
+		if (frm.doc.period_start && !frm.doc.period_end) {
+			frm.set_value("period_end", frappe.datetime.month_end(frm.doc.period_start));
+		}
+	},
+
+	set_status_indicator(frm) {
+		const colors = {
+			Draft: "red",
+			Prepared: "orange",
+			Declared: "blue",
+			Paid: "green",
+		};
+		if (frm.doc.status) {
+			frm.page.set_indicator(__(frm.doc.status), colors[frm.doc.status] || "gray");
+		}
+	},
+
+	add_custom_buttons(frm) {
+		if (frm.is_new()) return;
+
+		if (frm.doc.docstatus === 0) {
+			frm.add_custom_button(__("Prepare"), () => {
+				frappe.call({ method: "prepare", doc: frm.doc, freeze: true }).then(() => frm.save());
+			}).addClass("btn-primary");
+		}
+
+		if (frm.doc.docstatus !== 1) return;
+
+		if (!frm.doc.journal_entry) {
+			frm.add_custom_button(__("Book the VAT return"), () => {
+				frappe
+					.call({ method: "make_return_journal_entry", doc: frm.doc, freeze: true })
+					.then((res) => {
+						frm.reload_doc();
+						if (res.message) frappe.set_route("Form", "Journal Entry", res.message);
+					});
+			});
+		}
+
+		if (!frm.doc.payment_voucher && frm.doc.amount_to_pay > 0) {
+			frm.add_custom_button(__("Record the payment"), () => {
+				frappe.call({ method: "make_payment_entry", doc: frm.doc, freeze: true }).then((res) => {
+					frm.reload_doc();
+					if (res.message) frappe.set_route("Form", "Journal Entry", res.message);
+				});
+			});
+		}
+
+		if (frm.doc.status !== "Paid") {
+			frm.add_custom_button(__("Mark as paid"), () => {
+				frappe
+					.call({
+						method: "mark_paid",
+						doc: frm.doc,
+						args: {
+							voucher_type: frm.doc.payment_voucher_type,
+							voucher_no: frm.doc.payment_voucher,
+						},
+						freeze: true,
+					})
+					.then(() => frm.reload_doc());
+			});
+		}
 	},
 
 	get_deductible_vat(frm) {
@@ -46,11 +137,11 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 	},
 
 	highlight_inconsistencies(frm) {
-		frm.doc.deductible_vat.map((d) => {
+		(frm.doc.deductible_vat || []).map((d) => {
 			highlight_inconsistencies(frm, d.doctype, d.name);
 		});
 
-		frm.doc.collected_vat.map((d) => {
+		(frm.doc.collected_vat || []).map((d) => {
 			highlight_inconsistencies(frm, d.doctype, d.name);
 		});
 	},

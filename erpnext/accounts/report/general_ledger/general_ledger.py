@@ -201,7 +201,7 @@ def get_gl_entries(filters, accounting_dimensions):
 		select
 						`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
 			`tabGL Entry`.voucher_type, `tabGL Entry`.voucher_subtype, `tabGL Entry`.voucher_no, {dimension_fields} `tabGL Entry`.cost_center, `tabGL Entry`.project,
-			`tabGL Entry`.accounting_journal, {transaction_currency_fields}
+			`tabGL Entry`.accounting_journal, `tabGL Entry`.vat_declaration, {transaction_currency_fields}
 			`tabGL Entry`.against_voucher_type, `tabGL Entry`.against_voucher, `tabGL Entry`.account_currency, acc.account_number,
 			`tabGL Entry`.remarks, `tabGL Entry`.against, `tabGL Entry`.is_opening, `tabGL Entry`.creation {select_fields}
 		from `tabGL Entry`
@@ -318,6 +318,9 @@ def get_conditions(filters):
 
 	if filters.get("accounting_journal"):  # @dokos
 		conditions.append("accounting_journal in (%(accounting_journal)s)")
+
+	if filters.get("vat_not_declared"):  # @dokos
+		conditions.append("`tabGL Entry`.vat_declaration is null")
 
 	if filters.get("include_default_book_entries"):
 		if filters.get("finance_book"):
@@ -777,6 +780,13 @@ def get_columns(filters):
 
 	columns += [
 		{"label": _("Accounting Journal"), "fieldname": "accounting_journal", "width": 80},  # @dokos
+		{  # @dokos
+			"label": _("VAT Declaration"),
+			"fieldname": "vat_declaration",
+			"fieldtype": "Link",
+			"options": "France Tax Declaration Preparation",
+			"width": 110,
+		},
 		{"label": _("Voucher Type"), "fieldname": "voucher_type", "width": 120},
 		{
 			"label": _("Voucher Subtype"),
@@ -897,6 +907,7 @@ def get_gl_entries_duckdb(filters, accounting_dimensions, conn):
 		"cost_center",
 		"project",
 		"accounting_journal",  # @dokos: mirror normal path so the Accounting Journal column is populated
+		"vat_declaration",  # @dokos: mirror normal path so the VAT Declaration column is populated
 		"against_voucher_type",
 		"against_voucher",
 		"account_currency",
@@ -920,6 +931,7 @@ def get_gl_entries_duckdb(filters, accounting_dimensions, conn):
 		"cost_center",
 		"project",
 		"accounting_journal",  # @dokos: mirror normal path so the Accounting Journal column is populated
+		"vat_declaration",  # @dokos: mirror normal path so the VAT Declaration column is populated
 		"against_voucher_type",
 		"against_voucher",
 		"account_currency",
@@ -1091,6 +1103,9 @@ def _build_gl_conditions_duckdb(filters):
 		)
 		conditions.append(f"accounting_journal IN ({', '.join(['?'] * len(vals))})")
 		params.extend(vals)
+
+	if filters.get("vat_not_declared"):  # @dokos: mirror normal path's "VAT not yet declared" filter
+		conditions.append("vat_declaration IS NULL")
 
 	company_fb = filters.get("company_fb") or frappe.get_cached_value(
 		"Company", filters.company, "default_finance_book"

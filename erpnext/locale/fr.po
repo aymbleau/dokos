@@ -30437,7 +30437,7 @@ msgstr "France"
 #. Name of a DocType
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "France Tax Declaration Preparation"
-msgstr "Préparation à la déclaration de TVA - France"
+msgstr "Déclaration de TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
