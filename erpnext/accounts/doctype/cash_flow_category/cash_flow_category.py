@@ -42,6 +42,7 @@ class CashFlowCategory(NestedSet):
 			"Taxes",
 			"Unreconciled Payments",
 			"Repeated Journal Entries",
+			"Other Taxes",
 		]
 		is_group: DF.Check
 		lft: DF.Int

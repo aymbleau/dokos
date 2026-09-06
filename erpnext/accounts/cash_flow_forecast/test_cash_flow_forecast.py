@@ -809,3 +809,165 @@ class TestForecastApi(ERPNextTestSuite):
 				get_forecast,
 				frappe.as_json({"company": COMPANY}),
 			)
+
+
+class TestOtherTaxesProvider(ERPNextTestSuite):
+	def setUp(self):
+		from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import clear_resolver_cache
+
+		clear_resolver_cache()
+
+	def make_obligation(self, name, **fields):
+		from erpnext.accounts.doctype.tax_obligation.test_tax_obligation import make_obligation
+
+		fields.setdefault("enabled", 1)
+		return make_obligation(name, **fields)
+
+	def get_items(self, obligation, **overrides):
+		from erpnext.accounts.cash_flow_forecast.categories import CategoryResolver
+		from erpnext.accounts.cash_flow_forecast.providers.other_taxes import OtherTaxes
+
+		overrides.setdefault("resolver", CategoryResolver())
+		overrides.setdefault("today", getdate(nowdate()))
+		provider = OtherTaxes(make_context(**overrides), "Outflow")
+		return [
+			item
+			for item in provider.get_items()
+			if item.voucher_no == obligation.name
+			or frappe.db.get_value("Tax Payment", item.voucher_no, "tax_obligation") == obligation.name
+		]
+
+	def test_computed_occurrences_are_negative_and_carry_the_obligation_category(self):
+		obligation = self.make_obligation(
+			"_Test TO Provider", periodicity="Monthly", amount=12000, instalment_day=15
+		)
+
+		items = self.get_items(obligation)
+		self.assertTrue(items)
+		for item in items:
+			self.assertEqual(item.voucher_type, "Tax Obligation")
+			self.assertEqual(item.category, obligation.cash_flow_category)
+			self.assertEqual(item.source, "Other Taxes")
+			self.assertEqual(item.confidence, 0.6)
+			self.assertAlmostEqual(item.amount, -1000.0, places=2)
+			self.assertEqual(item.date.day, 15)
+
+	def test_a_frozen_payment_replaces_the_computed_occurrence(self):
+		obligation = self.make_obligation(
+			"_Test TO Provider Frozen", periodicity="Monthly", amount=12000, instalment_day=15
+		)
+		obligation.refresh_payments()
+
+		first = frappe.get_all(
+			"Tax Payment",
+			filters={"tax_obligation": obligation.name},
+			fields=["name", "due_date"],
+			order_by="due_date asc",
+			limit=1,
+		)[0]
+		frappe.get_doc("Tax Payment", first.name).freeze(amount=7777)
+
+		items = self.get_items(obligation)
+		frozen = [item for item in items if item.voucher_no == first.name]
+		self.assertEqual(len(frozen), 1)
+		self.assertAlmostEqual(frozen[0].amount, -7777.0, places=2)
+		self.assertEqual(frozen[0].voucher_type, "Tax Payment")
+		self.assertEqual(frozen[0].confidence, 0.9)
+		# and the computed occurrence of that month is gone
+		same_month = [
+			item
+			for item in items
+			if item.date.year == getdate(first.due_date).year
+			and item.date.month == getdate(first.due_date).month
+		]
+		self.assertEqual(len(same_month), 1)
+
+	def test_paid_payments_leave_the_forecast(self):
+		obligation = self.make_obligation(
+			"_Test TO Provider Paid", periodicity="Monthly", amount=12000, instalment_day=15
+		)
+		obligation.refresh_payments()
+
+		first = frappe.get_all(
+			"Tax Payment",
+			filters={"tax_obligation": obligation.name},
+			fields=["name", "due_date"],
+			order_by="due_date asc",
+			limit=1,
+		)[0]
+		frappe.get_doc("Tax Payment", first.name).mark_paid()
+
+		items = self.get_items(obligation)
+		self.assertFalse([item for item in items if item.voucher_no == first.name])
+		# and the month it covered is not re-forecast from the calendar either,
+		# otherwise the bank actual and the forecast would be counted twice
+		paid_month = getdate(first.due_date)
+		self.assertFalse(
+			[
+				item
+				for item in items
+				if item.date.year == paid_month.year and item.date.month == paid_month.month
+			]
+		)
+		self.assertTrue(items)
+
+	def test_the_learned_settlement_day_moves_the_due_date(self):
+		from erpnext.accounts.cash_flow_forecast.test_settlement_behavior import book_and_settle
+		from erpnext.accounts.doctype.tax_obligation.test_tax_obligation import make_tax_account
+
+		account = make_tax_account("_Test TO Learned IS", "44492000")
+		for offset in (-4, -3, -2):
+			book_and_settle(account, offset, booking_day=28, settlement_day=18, amount=1500)
+
+		obligation = self.make_obligation(
+			"_Test TO Provider Learned",
+			periodicity="Monthly",
+			amount=12000,
+			instalment_day=15,
+			gl_account=account,
+		)
+
+		items = self.get_items(obligation)
+		self.assertTrue(items)
+		# the calendar says the 15th, the ledger says the 18th
+		self.assertTrue(all(item.date.day == 18 for item in items))
+
+	def test_a_disabled_obligation_is_not_forecast(self):
+		obligation = self.make_obligation(
+			"_Test TO Provider Disabled", periodicity="Monthly", amount=12000, enabled=0
+		)
+		self.assertEqual(self.get_items(obligation), [])
+
+
+class TestGroupCategoryRows(ERPNextTestSuite):
+	"""@dokos: a group row carries its own movements, not only its children's.
+
+	Splitting a leaf into a group (Taxes) would otherwise orphan everything
+	already categorised on it.
+	"""
+
+	def test_a_group_row_sums_what_was_booked_on_the_group_itself(self):
+		from erpnext.accounts.cash_flow_forecast.test_categories import make_category
+
+		group = make_category("_Test CF Group Row", flow="Outflow", is_group=1)
+		make_category("_Test CF Group Row Child", flow="Outflow", parent=group.name, prefixes=["998877"])
+		# a second top-level outflow category: the engine collapses the only top
+		# group of a section into the section row, which would hide the row under test
+		make_category("_Test CF Group Row Sibling", flow="Outflow", prefixes=["998866"])
+		frappe.get_doc(
+			doctype="Cash Flow Forecast Entry",
+			description="_Test CF booked on the group",
+			date=add_days(nowdate(), 5),
+			amount=250,
+			category="Outflow",
+			cash_flow_category=group.name,
+			company=COMPANY,
+		).insert()
+
+		result = CashFlowForecast({"company": COMPANY, "horizon_months": 3, "history_months": 0}).run()
+		row = next(row for row in result.rows if row["category"] == group.name)
+		self.assertTrue(row["is_group"])
+		self.assertAlmostEqual(sum(cell["forecast"] for cell in row["cells"].values()), -250.0, places=2)
+
+
+# @dokos: "Taxes" became "VAT" when TaxesPayable was replaced by VATPayable

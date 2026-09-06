@@ -1,0 +1,240 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:{obligation_name} - {company}",
+ "creation": "2026-09-05 12:00:00.000000",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "obligation_name",
+  "tax_type",
+  "company",
+  "column_break_main",
+  "cash_flow_category",
+  "gl_account",
+  "enabled",
+  "description",
+  "schedule_section",
+  "periodicity",
+  "instalment_count",
+  "instalment_day",
+  "balance_month",
+  "column_break_schedule",
+  "schedule",
+  "amount_section",
+  "basis",
+  "amount",
+  "percent",
+  "column_break_amount",
+  "formula",
+  "minimum_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "obligation_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Obligation Name",
+   "reqd": 1
+  },
+  {
+   "default": "Custom",
+   "fieldname": "tax_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Tax Type",
+   "options": "Corporate income tax (IS)\nCFE\nCVAE\nPayroll tax (taxe sur les salaires)\nProperty tax (taxe foncière)\nC3S\nCompany vehicle tax (TVS)\nCustom"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Row of the treasury grid the payments land on",
+   "fieldname": "cash_flow_category",
+   "fieldtype": "Link",
+   "label": "Cash Flow Category",
+   "options": "Cash Flow Category",
+   "reqd": 1
+  },
+  {
+   "description": "Liability or expense account the payment debits (444, 447, 635...). Used to compute the basis and to learn the day the tax is actually debited.",
+   "fieldname": "gl_account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Account"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "schedule_section",
+   "fieldtype": "Section Break",
+   "label": "Schedule"
+  },
+  {
+   "default": "Annual",
+   "fieldname": "periodicity",
+   "fieldtype": "Select",
+   "label": "Periodicity",
+   "options": "Monthly\nQuarterly\nAnnual\nCustom schedule\nMonthly instalments",
+   "reqd": 1
+  },
+  {
+   "default": "10",
+   "depends_on": "eval:doc.periodicity == 'Monthly instalments'",
+   "description": "Number of equal instalments paid from January onwards",
+   "fieldname": "instalment_count",
+   "fieldtype": "Int",
+   "label": "Instalments",
+   "non_negative": 1
+  },
+  {
+   "default": "15",
+   "depends_on": "eval:['Monthly', 'Monthly instalments', 'Annual'].includes(doc.periodicity)",
+   "description": "Day of the month the instalment is due, clamped to the length of the month",
+   "fieldname": "instalment_day",
+   "fieldtype": "Int",
+   "label": "Instalment Day",
+   "non_negative": 1
+  },
+  {
+   "default": "12",
+   "depends_on": "eval:['Monthly instalments', 'Annual'].includes(doc.periodicity)",
+   "description": "Month the balance (yearly amount less the instalments) is due",
+   "fieldname": "balance_month",
+   "fieldtype": "Int",
+   "label": "Balance Month",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_schedule",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:['Quarterly', 'Annual', 'Custom schedule'].includes(doc.periodicity)",
+   "fieldname": "schedule",
+   "fieldtype": "Table",
+   "label": "Schedule",
+   "options": "Tax Obligation Schedule"
+  },
+  {
+   "fieldname": "amount_section",
+   "fieldtype": "Section Break",
+   "label": "Amount"
+  },
+  {
+   "default": "Fixed amount",
+   "description": "How the yearly amount of the obligation is computed",
+   "fieldname": "basis",
+   "fieldtype": "Select",
+   "label": "Basis",
+   "options": "Fixed amount\nPercent of previous year account balance\nLast paid amount\nFormula",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.basis == 'Fixed amount'",
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Yearly Amount"
+  },
+  {
+   "default": "100",
+   "depends_on": "eval:doc.basis == 'Percent of previous year account balance'",
+   "fieldname": "percent",
+   "fieldtype": "Percent",
+   "label": "Percent"
+  },
+  {
+   "fieldname": "column_break_amount",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.basis == 'Formula'",
+   "description": "Python expression evaluated with previous_year_balance, last_paid and year",
+   "fieldname": "formula",
+   "fieldtype": "Small Text",
+   "label": "Formula"
+  },
+  {
+   "description": "Exemption threshold: nothing is forecast when the yearly amount falls below it",
+   "fieldname": "minimum_amount",
+   "fieldtype": "Currency",
+   "label": "Minimum Amount"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [
+  {
+   "link_doctype": "Tax Payment",
+   "link_fieldname": "tax_obligation"
+  }
+ ],
+ "modified": "2026-09-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Tax Obligation",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "select": 1,
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "obligation_name",
+ "track_changes": 1
+}

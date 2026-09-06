@@ -524,6 +524,7 @@ scheduler_events = {
 	],
 	"daily": [
 		"erpnext.accounts.cash_flow_forecast.alerts.check_thresholds",  # @dokos
+		"erpnext.accounts.cash_flow_forecast.tax_obligations.refresh_all_tax_payments",  # @dokos
 	],
 	"daily_long": [],
 	"daily_maintenance": [
@@ -658,6 +659,13 @@ accounting_dimension_doctypes = [
 ]
 
 subscription_doctypes = ["Sales Invoice", "Purchase Invoice", "Payment Request", "POS Invoice"]
+
+# @dokos: apps that follow the tax calendar append dotted paths here; each one is
+# called as ``listener(tax_payment_doc, event)`` when a Tax Payment is inserted,
+# updated or deleted (``event`` is "insert", "update" or "delete").
+# etransactions uses it to keep the closing checklist of the period in sync, so
+# erpnext never has to import it.
+tax_obligation_listeners = []
 
 get_matching_queries = (
 	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_matching_queries"
