@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
-from frappe.utils import add_months, fmt_money, nowdate
+from frappe.utils import fmt_money, nowdate
 from frappe.utils.user import get_users_with_role
 
 from erpnext.accounts.cash_flow_forecast.engine import CashFlowForecast
@@ -32,7 +32,8 @@ def check_thresholds():
 				{
 					"company": scenario.company,
 					"scenario": scenario.name,
-					"period_end_date": add_months(nowdate(), ALERT_HORIZON_MONTHS),
+					"horizon_months": ALERT_HORIZON_MONTHS,
+					"history_months": 0,
 					"granularity": "Weekly",
 				}
 			).run()
@@ -55,7 +56,9 @@ def notify_breach(scenario, forecast):
 	if _already_notified_today(subject):
 		return
 
-	users = get_users_with_role(ALERT_ROLE)
+	from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import get_settings
+
+	users = get_users_with_role(get_settings().alert_role or ALERT_ROLE)
 	if not users:
 		return
 

@@ -42,13 +42,17 @@ class UnpaidExpenseClaims(CashFlowProvider):
 			.run(as_dict=True)
 		)
 
-		return [
-			CashFlowItem(
+		from erpnext.accounts.cash_flow_forecast.allocation import voucher_account_weights
+
+		items = []
+		for claim in unpaid_claims:
+			item = CashFlowItem(
 				date=getdate(claim.posting_date),
 				amount=flt(claim.outstanding_amount) * -1,
 				party=claim.employee,
 				voucher_type="Expense Claim",
 				voucher_no=claim.name,
 			)
-			for claim in unpaid_claims
-		]
+			weights = None if self.default_category else voucher_account_weights("Expense Claim", claim.name)
+			items.extend(self.split_by_accounts(item, weights))
+		return items

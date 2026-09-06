@@ -12,9 +12,9 @@
   "url": "https://gitlab.com/dokos/dokos/issues"
  },
  "scripts": {
-  "postinstall": "cd banking && yarn install",
+  "postinstall": "cd banking && yarn install && cd ../cashflow && yarn install",
   "dev": "cd banking && yarn dev",
-  "build": "cd banking && yarn build"
+  "build": "cd banking && yarn build && cd ../cashflow && yarn build"
  },
  "devDependencies": {},
  "dependencies": {

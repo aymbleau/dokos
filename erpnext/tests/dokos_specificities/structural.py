@@ -806,3 +806,15 @@ class TestDokosCashFlowForecastWiring(ERPNextTestSuite):
 			self.assertIn(
 				fieldname, field_order, f"@dokos Bank Transaction.{fieldname} dropped from the JSON"
 			)
+
+	def test_cash_flow_forecast_page_loads_the_widget_manifest(self):
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "accounts"
+			/ "page"
+			/ "cash_flow_forecast"
+			/ "cash_flow_forecast.js"
+		)
+		source = path.read_text()
+		self.assertIn("/assets/erpnext/cashflow/", source)
+		self.assertIn("manifest.json", source)
