@@ -9,6 +9,31 @@ frappe.ui.form.on("Cash Flow Forecast Settings", {
 			freeze_message: __("Creating categories..."),
 		});
 	},
+	// @dokos: the French tax calendar (IS, CFE, CVAE, taxe foncière...)
+	load_french_tax_obligations(frm) {
+		frappe.prompt(
+			[
+				{
+					fieldname: "company",
+					label: __("Company"),
+					fieldtype: "Link",
+					options: "Company",
+					reqd: 1,
+					default: frappe.defaults.get_user_default("Company"),
+				},
+			],
+			(values) => {
+				frappe.call({
+					method: "erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings.load_french_tax_obligations",
+					args: { company: values.company },
+					freeze: true,
+					freeze_message: __("Creating the French tax calendar..."),
+				});
+			},
+			__("Load French Tax Obligations"),
+			__("Create")
+		);
+	},
 	recompute_allocations(frm) {
 		frappe.confirm(
 			__(

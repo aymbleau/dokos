@@ -56,6 +56,14 @@ def create_default_categories():
 
 
 @frappe.whitelist()
+def load_french_tax_obligations(company: str):
+	"""@dokos: seed the French tax calendar (disabled) for the company."""
+	from erpnext.regional.france.tax_obligations import load_french_preset
+
+	return load_french_preset(company)
+
+
+@frappe.whitelist()
 def recompute_allocations(company: str | None = None):
 	from erpnext.accounts.cash_flow_forecast.allocation import backfill
 

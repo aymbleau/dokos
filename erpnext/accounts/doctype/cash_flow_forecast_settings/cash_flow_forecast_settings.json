@@ -15,7 +15,9 @@
   "categories_section",
   "create_default_categories",
   "column_break_categories",
-  "recompute_allocations"
+  "recompute_allocations",
+  "column_break_taxes",
+  "load_french_tax_obligations"
  ],
  "fields": [
   {
@@ -91,12 +93,22 @@
    "fieldname": "recompute_allocations",
    "fieldtype": "Button",
    "label": "Recompute Allocations"
+  },
+  {
+   "fieldname": "column_break_taxes",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Creates the French tax calendar (IS, CFE, CVAE, taxe sur les salaires, taxe foncière, C3S, TVS) as disabled Tax Obligations",
+   "fieldname": "load_french_tax_obligations",
+   "fieldtype": "Button",
+   "label": "Load French Tax Obligations"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-09-04 10:00:00.000000",
+ "modified": "2026-09-06 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Forecast Settings",
