@@ -19,6 +19,10 @@ export interface BankTransaction{
 	is_rule_evaluated?: 0 | 1
 	/**	Matched Transaction Rule : Link - Bank Transaction Rule	*/
 	matched_transaction_rule?: string
+	/**	Cash Flow Category : Link - Cash Flow Category (@dokos)	*/
+	cash_flow_category?: string
+	/**	Cash Flow Provenance : Select (@dokos)	*/
+	cash_flow_provenance?: 'Voucher' | 'Rule' | 'Bank Category' | 'Party' | 'Manual' | ''
 	/**	Status : Select	*/
 	status?: "" | "Pending" | "Settled" | "Unreconciled" | "Reconciled" | "Cancelled"
 	/**	Bank Account : Link - Bank Account	*/

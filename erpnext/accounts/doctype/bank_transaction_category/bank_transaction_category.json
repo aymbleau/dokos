@@ -14,7 +14,8 @@
   "old_parent",
   "parent_bank_transaction_category",
   "column_break_7",
-  "cash_flow_category"
+  "cash_flow_category",
+  "mapped_cash_flow_category"
  ],
  "fields": [
   {
@@ -75,6 +76,14 @@
   {
    "fieldname": "column_break_7",
    "fieldtype": "Column Break"
+  },
+  {
+   "description": "Cash flow category used for transactions carrying this bank category while they are not reconciled yet",
+   "fieldname": "mapped_cash_flow_category",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Mapped Cash Flow Category",
+   "options": "Cash Flow Category"
   }
  ],
  "index_web_pages_for_search": 1,

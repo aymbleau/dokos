@@ -1,0 +1,51 @@
+{
+ "actions": [],
+ "creation": "2026-09-04 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "account_number_prefix",
+  "account",
+  "chart_of_accounts"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "description": "Matches every account whose number starts with this prefix (e.g. 706)",
+   "fieldname": "account_number_prefix",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Account Number Prefix"
+  },
+  {
+   "columns": 4,
+   "description": "Explicit account, wins over prefixes",
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Account",
+   "options": "Account"
+  },
+  {
+   "columns": 3,
+   "description": "Only apply the prefix to companies using this chart of accounts",
+   "fieldname": "chart_of_accounts",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Chart of Accounts"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-09-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Cash Flow Account Mapping",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

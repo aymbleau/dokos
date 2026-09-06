@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 import _ from '@/lib/translate'
 import BankLogo from '@/components/common/BankLogo'
+import CashFlowCategoryField from './CashFlowCategoryField'
 
 type Props = {
     transaction: UnreconciledTransaction,
@@ -63,6 +64,8 @@ const SelectedTransactionDetails = ({ transaction, showAccount = false, account 
                         {transaction.reference_number ? <span className='text-sm text-ink-gray-5'>{_("Ref")}: {transaction.reference_number}</span> : null}
                         {showAccount && account ? <span className='text-sm text-ink-gray-5'>{_("GL Account")}: {account}</span> : null}
                     </div>
+                    {/* @dokos: treasury category, derived from the vouchers once reconciled */}
+                    <CashFlowCategoryField transaction={transaction} />
 
                 </div>
             </CardContent >

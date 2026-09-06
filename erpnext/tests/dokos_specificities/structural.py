@@ -752,3 +752,57 @@ class TestDokosTwentyFourHourClock(ERPNextTestSuite):
 			'"HH:mm" pattern -- never a 12-hour hour token or an AM/PM meridiem:\n  '
 			+ "\n  ".join(offenders),
 		)
+
+
+class TestDokosCashFlowForecastWiring(ERPNextTestSuite):
+	"""@dokos: the cash flow forecast v2 hooks live in upstream files and are the
+	kind of one-line additions ports silently drop. Guard them structurally."""
+
+	def test_bank_transaction_recomputes_cash_flow_allocations_on_every_save(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		self.assertTrue(
+			hasattr(BankTransaction, "set_cash_flow_allocations"),
+			"@dokos BankTransaction.set_cash_flow_allocations dropped",
+		)
+		for method in ("before_validate", "before_update_after_submit"):
+			self.assertIn(
+				"set_cash_flow_allocations",
+				inspect.getsource(getattr(BankTransaction, method)),
+				f"@dokos cash flow allocation call dropped from BankTransaction.{method}",
+			)
+
+	def test_install_creates_the_cash_flow_custom_fields(self):
+		from erpnext.setup import install
+
+		self.assertTrue(hasattr(install, "create_cash_flow_custom_fields"))
+		self.assertIn(
+			"create_cash_flow_custom_fields()",
+			inspect.getsource(install.after_install),
+			"@dokos create_cash_flow_custom_fields() call dropped from after_install",
+		)
+		fields = {
+			"Customer": "cash_flow_category",
+			"Supplier": "cash_flow_category",
+			"Bank Transaction Rule": "cash_flow_category",
+		}
+		for doctype, fieldname in fields.items():
+			self.assertTrue(
+				frappe.db.exists("Custom Field", {"dt": doctype, "fieldname": fieldname}),
+				f"@dokos custom field {doctype}.{fieldname} missing (run the patch)",
+			)
+
+	def test_bank_transaction_keeps_the_dokos_cash_flow_fields(self):
+		# the doctype JSON is re-exported by ports; assert the source, not the site meta
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "accounts"
+			/ "doctype"
+			/ "bank_transaction"
+			/ "bank_transaction.json"
+		)
+		field_order = frappe.parse_json(path.read_text())["field_order"]
+		for fieldname in ("cash_flow_category", "cash_flow_provenance", "cash_flow_allocations"):
+			self.assertIn(
+				fieldname, field_order, f"@dokos Bank Transaction.{fieldname} dropped from the JSON"
+			)

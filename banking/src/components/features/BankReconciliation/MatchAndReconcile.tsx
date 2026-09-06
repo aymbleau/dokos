@@ -28,12 +28,13 @@ import BankEntryModal from "./BankEntryModal"
 import RecordPaymentModal from "./RecordPaymentModal"
 import SelectedTransactionsTable from "./SelectedTransactionsTable"
 import MatchFilters from "./MatchFilters"
+import CashFlowCategoryField from "./CashFlowCategoryField"
 import { useHotkeys } from "react-hotkeys-hook"
 import { KeyboardMetaKeyIcon } from "@/components/ui/keyboard-keys"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
 import { useFrappeGetCall } from "frappe-react-sdk"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Link } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { InputGroup, InputGroupAddon, InputGroupText } from "@/components/ui/input-group"
 
@@ -154,11 +155,16 @@ const UnreconciledTransactions = ({ contentHeight }: { contentHeight: number }) 
         })
     }, [unreconciledTransactions])
 
+    // @dokos: the cash flow forecast deep-links here with the transactions behind one cell
+    const [searchParams] = useSearchParams()
+    const preselected = useMemo(() => new Set((searchParams.get('bank_transactions') ?? '').split(',').filter(Boolean)), [searchParams])
+
     const results = useMemo(() => {
 
-        return getSearchResults(searchIndex, search, typeFilter, amountFilter.value, unreconciledTransactions?.message)
+        const matches = getSearchResults(searchIndex, search, typeFilter, amountFilter.value, unreconciledTransactions?.message)
+        return preselected.size ? matches.filter((t) => preselected.has(t.name)) : matches
 
-    }, [searchIndex, search, typeFilter, amountFilter.value, unreconciledTransactions?.message])
+    }, [searchIndex, search, typeFilter, amountFilter.value, unreconciledTransactions?.message, preselected])
 
     const setSelectedTransaction = useSetAtom(bankRecSelectedTransactionAtom(bankAccount?.name || ''))
 
@@ -403,6 +409,10 @@ const VouchersSection = ({ contentHeight }: { contentHeight: number }) => {
     }
 
     return <div style={{ minHeight: contentHeight }} className="mt-2">
+        {/* @dokos: treasury category of the selected line, derived from the vouchers once reconciled */}
+        <div className="mb-3 rounded-md border px-3 py-2">
+            <CashFlowCategoryField transaction={selectedTransactions[0]} />
+        </div>
         <OptionsForSingleTransaction transaction={selectedTransactions[0]} contentHeight={contentHeight} />
     </div>
 }
