@@ -76,6 +76,7 @@ const props = defineProps<{
 	filters: Filters;
 	accounts: BankAccount[];
 	scenarios: { name: string; company: string | null }[];
+	proposals?: number;
 	currency: string;
 	loading: boolean;
 }>();
@@ -128,6 +129,18 @@ const actions = computed(() => [
 		label: __("New forecast entry"),
 		icon: "lucide-plus",
 		onClick: () => emit("navigate", "/app/cash-flow-forecast-entry/new"),
+	},
+	{
+		label: props.proposals
+			? __("Recurring patterns to review ({0})", [props.proposals])
+			: __("Recurring bank patterns"),
+		icon: "lucide-repeat",
+		onClick: () =>
+			emit(
+				"navigate",
+				`/app/bank-transaction-rule?company=${encodeURIComponent(filters.company || "")}` +
+					(props.proposals ? "&proposal_status=Proposed" : "&forecast_enabled=1")
+			),
 	},
 	{
 		label: __("Categories"),

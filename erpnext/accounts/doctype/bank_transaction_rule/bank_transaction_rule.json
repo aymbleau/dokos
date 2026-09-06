@@ -24,7 +24,20 @@
   "party_type",
   "party",
   "section_break_zdro",
-  "accounts"
+  "accounts",
+  "forecast_section",
+  "forecast_enabled",
+  "periodicity",
+  "learned_amount",
+  "amount_tolerance_percent",
+  "forecast_column_break",
+  "expected_day",
+  "next_expected_date",
+  "end_date",
+  "proposal_status",
+  "learned_from",
+  "last_matched_on",
+  "detected_from_description"
  ],
  "fields": [
   {
@@ -137,12 +150,94 @@
    "fieldtype": "Table",
    "label": "Accounts",
    "options": "Bank Transaction Rule Accounts"
+  },
+  {
+   "fieldname": "forecast_section",
+   "fieldtype": "Section Break",
+   "label": "Cash Flow Forecast",
+   "collapsible": 1,
+   "description": "Recurring pattern learned from the bank history, projected as a floor by the treasury forecast."
+  },
+  {
+   "fieldname": "forecast_enabled",
+   "fieldtype": "Check",
+   "label": "Project in the cash flow forecast",
+   "default": "0"
+  },
+  {
+   "fieldname": "periodicity",
+   "fieldtype": "Select",
+   "label": "Periodicity",
+   "options": "\nWeekly\nMonthly\nQuarterly\nYearly",
+   "depends_on": "eval:doc.forecast_enabled || doc.proposal_status"
+  },
+  {
+   "fieldname": "learned_amount",
+   "fieldtype": "Currency",
+   "label": "Learned Amount",
+   "description": "Signed: negative for an outflow.",
+   "depends_on": "eval:doc.forecast_enabled || doc.proposal_status"
+  },
+  {
+   "fieldname": "amount_tolerance_percent",
+   "fieldtype": "Percent",
+   "label": "Amount Tolerance (%)",
+   "default": "15"
+  },
+  {
+   "fieldname": "forecast_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expected_day",
+   "fieldtype": "Int",
+   "label": "Expected Day",
+   "description": "Day of month (weekday 1-7 for weekly patterns).",
+   "depends_on": "eval:doc.forecast_enabled || doc.proposal_status"
+  },
+  {
+   "fieldname": "next_expected_date",
+   "fieldtype": "Date",
+   "label": "Next Expected Date",
+   "depends_on": "eval:doc.forecast_enabled || doc.proposal_status"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "proposal_status",
+   "fieldtype": "Select",
+   "label": "Proposal Status",
+   "options": "\nProposed\nAccepted\nRejected",
+   "read_only": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "learned_from",
+   "fieldtype": "Int",
+   "label": "Learned From (transactions)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_matched_on",
+   "fieldtype": "Date",
+   "label": "Last Matched On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "detected_from_description",
+   "fieldtype": "Small Text",
+   "label": "Detected From",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-11 21:36:26.754667",
+ "modified": "2026-09-06 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction Rule",

@@ -3,6 +3,16 @@
 
 frappe.ui.form.on("Bank Transaction Rule", {
 	refresh: function (frm) {
+		// @dokos: recurring pattern learned from the matched bank lines
+		if (!frm.is_new()) {
+			frm.add_custom_button(
+				__("Learn from history"),
+				() => {
+					frm.call("learn_from_history").then(() => frm.refresh_fields());
+				},
+				__("Cash Flow Forecast")
+			);
+		}
 		frm.set_query("account", function () {
 			return {
 				filters: {
