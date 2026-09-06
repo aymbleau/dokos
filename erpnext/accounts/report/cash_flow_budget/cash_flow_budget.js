@@ -18,16 +18,16 @@ frappe.query_reports["Cash Flow Budget"] = {
 			label: __("Bank Account"),
 			fieldtype: "Link",
 			options: "Bank Account",
-			default: frappe.boot.sysdefaults.default_bank_account_name,
 			get_query: function () {
 				var company = frappe.query_report.get_filter_value("company");
 				return {
 					filters: {
 						company: company,
+						is_company_account: 1,
+						disabled: 0,
 					},
 				};
 			},
-			reqd: 1,
 		},
 		{
 			fieldname: "period_end_date",
@@ -41,12 +41,28 @@ frappe.query_reports["Cash Flow Budget"] = {
 			min_date: frappe.datetime.now_date(true),
 		},
 		{
+			fieldname: "granularity",
+			label: __("Granularity"),
+			fieldtype: "Select",
+			options: [
+				{ value: "Weekly", label: __("Weekly") },
+				{ value: "Monthly", label: __("Monthly") },
+			],
+			default: "Monthly",
+			reqd: 1,
+		},
+		{
 			fieldname: "scenario",
 			label: __("Scenario"),
 			fieldtype: "Link",
 			options: "Cash Flow Forecast Scenario",
 		},
 	],
+	onload: function (report) {
+		report.page.add_inner_button(__("Open Cash Flow Forecast"), function () {
+			frappe.set_route("cash-flow-forecast");
+		});
+	},
 	formatter: function (value, row, column, data, default_formatter) {
 		value = default_formatter(value, row, column, data);
 
@@ -58,72 +74,14 @@ frappe.query_reports["Cash Flow Budget"] = {
 			value = $value.wrap("<p></p>").parent().html();
 		}
 
+		if (
+			data &&
+			Array.isArray(data.threshold_breaches) &&
+			data.threshold_breaches.includes(column.fieldname)
+		) {
+			value = `<span style="color: var(--text-on-red); font-weight: bold;">${value}</span>`;
+		}
+
 		return value;
-	},
-	get_datatable_options(options) {
-		return Object.assign(options, {
-			tabulator_options: {
-				dataTreeStartExpanded: false,
-				rowFormatter: function (row) {
-					const data = row.getData();
-					const element = row.getElement();
-
-					if (element.classList.contains("tabulator-row-even")) {
-						row.getElement().style.backgroundColor = "#fff";
-					}
-
-					if (data.bold) {
-						row.getElement().style.backgroundColor = "#f9f9f9";
-					}
-				},
-			},
-		});
-	},
-	after_datatable_render(datatable) {
-		var withIcon = function (cell, formatterParams, onRendered) {
-			const value = cell.getValue();
-			const data = cell.getData();
-			let formattedValue = value;
-
-			if (data.can_be_edited) {
-				formattedValue = `<strong>${value}   ${frappe.utils.icon("edit", "xs")}</strong>`;
-			}
-
-			if (data.can_be_deleted) {
-				formattedValue = `${value}   ${frappe.utils.icon("trash", "xs")}`;
-			}
-
-			onRendered(function () {
-				cell.getElement().addEventListener("click", () => {
-					if (data.can_be_edited) {
-						const category = value.split(" ");
-						const target_dt = "Cash Flow Forecast Entry";
-
-						let new_doc = frappe.model.get_new_doc(target_dt);
-						new_doc.category = category[1];
-
-						const after_insert = () => {
-							frappe.set_route("query-report", "Cash Flow Budget");
-							frappe.query_report.refresh();
-						};
-
-						frappe.ui.form.make_quick_entry(target_dt, after_insert, null, new_doc, null);
-					} else if (data.can_be_deleted) {
-						frappe.db.delete_doc(data.doctype, data.docname).then(() => {
-							frappe.query_report.refresh();
-						});
-					}
-				});
-			});
-
-			return formattedValue;
-		};
-
-		setTimeout(() => {
-			const label_column = datatable.table.getColumn("label");
-			label_column.updateDefinition({
-				formatter: withIcon,
-			});
-		}, 2000);
 	},
 };

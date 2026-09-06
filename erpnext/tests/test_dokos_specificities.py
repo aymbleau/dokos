@@ -242,6 +242,11 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - FEC à-nouveaux withheld until the previous exercice is closed               -> HERE (TestDokosFranceRegional)
 - FEC export gated on the DGFiP controls, with a `confirmed` escape hatch     -> HERE (TestDokosFranceRegional)
 - Period Closing Voucher keeps no accounting_journal_for_opening_entry        -> HERE (TestDokosFranceRegional)
+- france/setup.py keeps the enqueue seeding the 20 default Journal Entry Templates
+  (the generator module is pure-dokos; only the CALL SITE can be clobbered, and
+  enqueue_after_commit is load-bearing for the VAT-account ordering)  -> HERE (TestDokosFranceRegional)
+- the 20 templates themselves (accounts, sides, journals, icons, idempotency)
+                                                    -> regional/france/tests/test_journal_entry_templates.py
 
 Default letter heads
 - letterheads are HTML in accounts/letterhead/, created by setup/install.py create_letter_head()
@@ -1363,54 +1368,23 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				"(PR #57211 feature)",
 			)
 
-	def test_cash_flow_budget_passes_account_type_to_receivable_payable_report(self):
-		# @dokos: Cash Flow Budget is a dokos-only report that drives ReceivablePayableReport
-		# directly (set_defaults + get_data, not run()). Upstream PR #37400 changed the report to
-		# derive self.party_type from `account_type` instead of the `party_type` filter; this
-		# caller was never updated, so party_type resolved to [] -> `party_type IN ()` -> SQL 1064
-		# as soon as show_future_payments was on, and dr_or_cr silently fell back to "credit".
-		# AST-check the two args dicts still carry account_type.
-		import ast
+	def test_cash_flow_forecast_providers_pass_account_type_to_receivable_payable_report(self):
+		# @dokos: the Cash Flow Budget report now runs the cash flow forecast engine, whose
+		# Receivables / Payables providers drive ReceivablePayableReport directly
+		# (set_defaults + get_data, not run()). Upstream PR #37400 derives self.party_type from
+		# `account_type`; without it party_type resolves to [] -> `party_type IN ()` -> SQL 1064.
+		import inspect
 
-		path = frappe.get_app_path("erpnext", "accounts", "report", "cash_flow_budget", "cash_flow_budget.py")
-		with open(path) as f:
-			tree = ast.parse(f.read())
+		from erpnext.accounts.cash_flow_forecast.providers import receivables_payables
 
-		found = {}
-		for node in ast.walk(tree):
-			if not isinstance(node, ast.FunctionDef) or node.name not in (
-				"get_current_receivables",
-				"get_current_payables",
-			):
-				continue
-			for sub in ast.walk(node):
-				if isinstance(sub, ast.Dict):
-					keys = {k.value for k in sub.keys if isinstance(k, ast.Constant)}
-					if "naming_by" in keys:
-						found[node.name] = {
-							k.value: v.value
-							for k, v in zip(sub.keys, sub.values, strict=False)
-							if isinstance(k, ast.Constant) and isinstance(v, ast.Constant)
-						}
-
-		for method, account_type in (
-			("get_current_receivables", "Receivable"),
-			("get_current_payables", "Payable"),
-		):
-			args = found.get(method)
-			self.assertIsNotNone(args, f"cash_flow_budget.{method}: report args dict not found")
-			self.assertEqual(
-				args.get("account_type"),
-				account_type,
-				f"cash_flow_budget.{method} must pass account_type={account_type!r} to "
-				"ReceivablePayableReport -- without it party_type resolves to [] and the "
-				"future-payments query crashes with `IN ()`",
-			)
-			self.assertTrue(
-				args.get("keep_ple_entries"),
-				f"cash_flow_budget.{method} must pass keep_ple_entries -- get_data() otherwise "
-				"frees ple_entries and the caller raises AttributeError reading it back",
-			)
+		source = inspect.getsource(receivables_payables)
+		self.assertIn(
+			'"account_type": self.account_type',
+			source,
+			"@dokos: the forecast providers must pass account_type to ReceivablePayableReport",
+		)
+		self.assertIn('account_type = "Receivable"', source)
+		self.assertIn('account_type = "Payable"', source)
 
 	def test_receivable_payable_report_can_retain_ple_entries(self):
 		# @dokos: upstream's buffered/unbuffered cursor refactor (4c906ad5b1) frees the fetched
@@ -2478,6 +2452,32 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			"make_gl_entries",
 			inspect.getsource(france_utils),
 			"@dokos: the France closing hook is posting GL entries again.",
+		)
+
+	def test_france_setup_enqueues_journal_entry_templates(self):
+		"""@dokos: regional/france/setup.py must keep seeding the default JE templates.
+
+		The generator module (regional/france/journal_entry_templates.py) is pure-dokos and
+		nothing upstream can touch it. What an upstream merge of setup.py silently drops is
+		the CALL SITE, and with it the whole feature, with no marker left behind.
+
+		``enqueue_after_commit=True`` is load-bearing: Company.on_update runs
+		install_country_fixtures() BEFORE create_default_tax_template(), so the rate-specific
+		VAT accounts (445720, 445620) do not exist yet while setup() runs."""
+		import inspect
+
+		from erpnext.regional.france import setup as france_setup
+
+		source = inspect.getsource(france_setup.setup)
+		self.assertIn(
+			"create_default_journal_entry_templates",
+			source,
+			"@dokos: regional/france/setup.py no longer seeds the default Journal Entry Templates",
+		)
+		self.assertIn(
+			"enqueue_after_commit=True",
+			source,
+			"@dokos: the JE template seeding must stay enqueued after commit",
 		)
 
 

@@ -8,6 +8,9 @@ from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cint, flt
 
+from erpnext.regional.france.journal_entry_templates import (  # @dokos
+	create_default_journal_entry_templates,
+)
 from erpnext.setup.setup_wizard.operations.company_setup import (
 	create_accounting_journals,
 )
@@ -28,6 +31,16 @@ def setup(company=None, patch=True):
 		if company:
 			create_accounting_journals(company)
 			frappe.enqueue(setup_suspense_accounts, company=company, enqueue_after_commit=True)
+			# @dokos: enqueued after commit on purpose — the rate-specific VAT accounts
+			# (445720, 445620) are created by Company.create_default_tax_template(), which
+			# runs AFTER install_country_fixtures() in Company.on_update.
+			frappe.enqueue(
+				create_default_journal_entry_templates,
+				company=company,
+				enqueue_after_commit=True,
+				job_id=f"france-je-templates-{company}",
+				deduplicate=True,
+			)
 
 
 def setup_company_independent_fixtures():
