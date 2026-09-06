@@ -5499,3 +5499,139 @@ class TestDokosMaterialRequestRawMaterialExemption(ERPNextTestSuite):
 			"raw-material MR rows will fail MaterialRequest.validate_with_previous_doc's Sales "
 			"Order Item identity check on insert",
 		)
+
+
+class TestDokosPendingBankTransactions(ERPNextTestSuite):
+	"""@dokos: bank-feed "Pending" operations (backport of dokos/dokos!11736 for the bank app).
+
+	The bank app imports Bridge's scheduled/future operations as submitted Bank
+	Transactions with ``status = "Pending"``. They are forecast items, not realised
+	movements: every list, sum and reconciliation path in erpnext must keep them out.
+	None of that carries a marker in the JSON, and the exclusions are one-line
+	additions inside upstream functions -- exactly what a port drops.
+	"""
+
+	APP: typing.ClassVar[Path] = Path(frappe.get_app_path("erpnext"))
+
+	def test_the_status_select_keeps_the_pending_option_and_its_description(self):
+		path = self.APP / "accounts" / "doctype" / "bank_transaction" / "bank_transaction.json"
+		schema = frappe.parse_json(path.read_text())
+		status = next(field for field in schema["fields"] if field["fieldname"] == "status")
+
+		self.assertIn(
+			"Pending",
+			status["options"].split("\n"),
+			"@dokos the Pending status option was dropped from Bank Transaction",
+		)
+		self.assertIn(
+			"bank feed",
+			(status.get("description") or ""),
+			"@dokos the Pending description was dropped: nothing tells a user what the status means",
+		)
+
+	def test_the_controller_exports_the_pending_status_constant(self):
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		self.assertEqual(
+			getattr(bank_transaction, "PENDING_STATUS", None),
+			"Pending",
+			"@dokos PENDING_STATUS dropped: the opening balance imports it",
+		)
+
+	def test_a_pending_transaction_keeps_its_status_and_cannot_be_reconciled(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		# the status map turns any submitted transaction into Unreconciled: the override
+		# is what makes Pending stick through submit and update-after-submit
+		self.assertIn(
+			"PENDING_STATUS",
+			inspect.getsource(BankTransaction.get_status),
+			"@dokos BankTransaction.get_status no longer pins the Pending status",
+		)
+		self.assertTrue(hasattr(BankTransaction, "validate_pending_is_not_reconciled"))
+		for method in ("validate", "before_update_after_submit"):
+			self.assertIn(
+				"validate_pending_is_not_reconciled",
+				inspect.getsource(getattr(BankTransaction, method)),
+				f"@dokos the Pending reconciliation guard dropped from BankTransaction.{method}",
+			)
+
+	def test_the_opening_balance_excludes_pending(self):
+		from erpnext.accounts.cash_flow_forecast.providers import opening_balance
+
+		self.assertIn(
+			"PENDING_STATUS",
+			inspect.getsource(opening_balance),
+			"@dokos opening_balance counts announced operations as realised cash",
+		)
+
+	def test_the_reconciliation_tool_excludes_pending_from_every_list(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool
+
+		for name in (
+			"get_bank_transactions",
+			"get_older_unreconciled_transactions",
+			"get_bt_matching_query",
+		):
+			self.assertIn(
+				"Pending",
+				inspect.getsource(getattr(bank_reconciliation_tool, name)),
+				f"@dokos {name} offers announced operations for reconciliation",
+			)
+
+	def test_rule_evaluation_only_looks_at_unreconciled_transactions(self):
+		from erpnext.accounts.doctype.bank_transaction_rule import bank_transaction_rule
+
+		source = inspect.getsource(bank_transaction_rule._run_rule_evaluation)
+		self.assertIn(
+			'"status": "Unreconciled"',
+			source,
+			"@dokos rule evaluation widened past Unreconciled: it would now categorise "
+			"Pending transactions the bank has not booked",
+		)
+
+	def test_the_opening_balance_exposes_the_feed_versus_ledger_delta(self):
+		from erpnext.accounts.cash_flow_forecast.providers.opening_balance import (
+			get_opening_balances,
+		)
+
+		payload = get_opening_balances(frappe.db.get_value("Company", {}, "name") or "_Test Company")
+		for key in ("total", "by_account", "ledger_balance", "ledger_delta", "balance_source"):
+			self.assertIn(key, payload, f"@dokos get_opening_balances no longer returns {key}")
+
+	def test_the_forecast_payload_passes_the_opening_dict_through(self):
+		# the KPI card reads forecast.opening.ledger_delta: api._serialize must not flatten it
+		from erpnext.accounts.cash_flow_forecast import api
+
+		self.assertIn(
+			'"opening": result.opening',
+			inspect.getsource(api._serialize),
+			"@dokos the opening payload is no longer passed through: the ledger-drift KPI goes blank",
+		)
+
+	def test_the_bank_app_imports_pending_operations_when_installed(self):
+		if "bank" not in frappe.get_installed_apps():
+			self.skipTest("the bank app is not installed on this site")
+
+		from bank.controllers import bank as bank_controller
+
+		if not hasattr(bank_controller, "PENDING_STATUS"):
+			self.skipTest("the installed bank app predates the Pending operations")
+
+		self.assertEqual(bank_controller.PENDING_STATUS, "Pending")
+		for name in (
+			"match_pending_transaction",
+			"stale_pending_transactions",
+			"promote_pending_bank_transaction",
+			"pending_transaction_values",
+			"sync_account_balances",
+		):
+			self.assertTrue(
+				callable(getattr(bank_controller, name, None)),
+				f"@dokos bank.controllers.bank.{name} dropped: future operations are dropped again",
+			)
+		self.assertIn(
+			"create_update_pending_bank_transaction",
+			inspect.getsource(bank_controller.create_update_bank_transaction),
+			"@dokos the Bridge sync stopped routing future operations to Pending",
+		)
