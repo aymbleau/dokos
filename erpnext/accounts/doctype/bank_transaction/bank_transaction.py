@@ -69,6 +69,7 @@ class BankTransaction(StatusUpdater):
 
 	def before_validate(self):
 		self.set_allocation_in_bank_transaction()  # @dokos
+		self.set_cash_flow_allocations()  # @dokos
 		self.handle_excluded_fee()
 		# self.update_allocated_amount() # @dokos
 
@@ -180,6 +181,7 @@ class BankTransaction(StatusUpdater):
 		self.check_reconciliation_amounts()
 		self.set_allocation_in_linked_docs()
 		self.set_allocation_in_bank_transaction()
+		self.set_cash_flow_allocations()  # @dokos
 
 	def on_update_after_submit(self):
 		self.set_payment_entries_clearance_date()
@@ -444,6 +446,19 @@ class BankTransaction(StatusUpdater):
 			self.set_payment_entries_clearance_date(True)
 
 		frappe.get_doc(payment.payment_document, payment.payment_entry).set_status()
+
+	def set_cash_flow_allocations(self):  # @dokos
+		"""Split the transaction over cash flow categories from its reconciled vouchers.
+
+		Runs on every save (draft and update-after-submit), so reconciling or
+		unreconciling a voucher re-derives the categories; Manual rows are kept.
+		"""
+		if self.flags.skip_cash_flow_allocation:
+			return
+
+		from erpnext.accounts.cash_flow_forecast.allocation import allocate
+
+		allocate(self)
 
 	def set_allocation_in_bank_transaction(self):
 		allocated_amount = 0
@@ -779,6 +794,14 @@ def remove_from_bank_transaction(doctype, docname):
 		for pe in bt.payment_entries:
 			if pe.payment_document == doctype and pe.payment_entry == docname:
 				bt.remove(pe)
+				modified = True
+
+		# @dokos: the cash flow allocation rows derived from that voucher link it too, and
+		# frappe validates links before before_update_after_submit recomputes the rows,
+		# so a row still pointing at the cancelled voucher would block the save
+		for row in list(bt.get("cash_flow_allocations") or []):
+			if row.voucher_type == doctype and row.voucher_no == docname:
+				bt.remove(row)
 				modified = True
 
 		if modified:

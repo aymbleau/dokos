@@ -20,7 +20,7 @@ import { getCurrencySymbol } from "@/lib/currency"
 import { useDebounceValue } from "usehooks-ts"
 import type { ColumnDef } from "@tanstack/react-table"
 import { useCallback, useMemo, useState } from "react"
-import { Link } from "react-router"
+import { Link, useSearchParams } from "react-router"
 import { Empty, EmptyTitle, EmptyHeader, EmptyMedia, EmptyDescription, EmptyContent } from "@/components/ui/empty"
 import { InputGroup, InputGroupAddon } from "@/components/ui/input-group"
 
@@ -180,6 +180,9 @@ const BankTransactionListView = () => {
     )
 
     const [search, setSearch] = useDebounceValue('', 250)
+    // @dokos: the cash flow forecast deep-links here with the transactions behind one cell
+    const [searchParams] = useSearchParams()
+    const preselected = useMemo(() => new Set((searchParams.get('bank_transactions') ?? '').split(',').filter(Boolean)), [searchParams])
     const [amountFilter, setAmountFilter] = useState<{ value: number, stringValue?: string | number }>({ value: 0, stringValue: '0.00' })
     const [typeFilter, setTypeFilter] = useState('All')
     const [status, setStatus] = useState<'Reconciled' | 'Unreconciled' | 'All' | 'Partially Reconciled'>('All')
@@ -194,6 +197,10 @@ const BankTransactionListView = () => {
         }
 
         return data.message.filter((transaction) => {
+
+            if (preselected.size && !preselected.has(transaction.name)) {
+                return false
+            }
 
             if (search && !transaction.description?.toLowerCase().includes(search.toLowerCase())) {
                 return false
@@ -241,7 +248,7 @@ const BankTransactionListView = () => {
         })
 
 
-    }, [data, search, amountFilter, typeFilter, status])
+    }, [data, search, amountFilter, typeFilter, status, preselected])
 
     return <div className="space-y-2 py-2">
 

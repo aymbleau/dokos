@@ -81,7 +81,7 @@ export const useGetAccountClosingBalanceAsPerStatement = (swrConfig: SWRConfigur
     })
 }
 
-export type UnreconciledTransaction = Pick<BankTransaction, 'name' | 'matched_transaction_rule' | 'date' | 'withdrawal' | 'deposit' | 'currency' | 'description' | 'status' | 'transaction_type' | 'reference_number' | 'party_type' | 'party' | 'bank_account' | 'company' | 'unallocated_amount'>
+export type UnreconciledTransaction = Pick<BankTransaction, 'name' | 'matched_transaction_rule' | 'date' | 'withdrawal' | 'deposit' | 'currency' | 'description' | 'status' | 'transaction_type' | 'reference_number' | 'party_type' | 'party' | 'bank_account' | 'company' | 'unallocated_amount' | 'cash_flow_category' | 'cash_flow_provenance'>
 
 
 export const useGetUnreconciledTransactions = () => {

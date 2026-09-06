@@ -247,3 +247,8 @@ def _run_rule_evaluation(force_evaluate=False):
 			transaction.name,
 			{"is_rule_evaluated": 1, "matched_transaction_rule": matched_rule.name if matched_rule else None},
 		)
+		if matched_rule:  # the query above only selects submitted transactions
+			# @dokos: the matched rule is a cash flow categorisation input
+			from erpnext.accounts.cash_flow_forecast.allocation import reallocate
+
+			reallocate(transaction.name)
