@@ -27,7 +27,13 @@ def get_providers():
 	from erpnext.accounts.cash_flow_forecast.providers.payroll_liabilities import (  # @dokos
 		PayrollLiabilities,
 	)
+	from erpnext.accounts.cash_flow_forecast.providers.pending_bank_transactions import (  # @dokos
+		PendingBankTransactions,
+	)
 	from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables, Receivables
+	from erpnext.accounts.cash_flow_forecast.providers.recurring_patterns import (  # @dokos
+		RecurringBankPatterns,
+	)
 	from erpnext.accounts.cash_flow_forecast.providers.sepa_direct_debit import (  # @dokos
 		SepaDirectDebits,
 	)
@@ -60,6 +66,8 @@ def get_providers():
 			PaymentOrders,  # @dokos
 			UnreconciledJournalEntries,  # @dokos
 			RepeatedJournalEntries,
+			PendingBankTransactions,  # @dokos: announced by the bank feed, signed by deposit/withdrawal
+			RecurringBankPatterns,  # @dokos: floors learned from the bank history
 			ManualForecastEntries,
 			# @dokos: VAT reads the receivables and payables the providers above
 			# produced (the VAT of an encaissements invoice becomes exigible at

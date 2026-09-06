@@ -13,14 +13,14 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Source",
-   "options": "Receivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nPayroll Liabilities\nVAT\nUnreconciled Payments\nRepeated Journal Entries\nForecast Entries\nOther Taxes\nSEPA Direct Debits\nPayment Orders\nUnreconciled Journal Entries\nPSP Payouts\nEmployee Advances",
+   "options": "Receivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nPayroll Liabilities\nVAT\nUnreconciled Payments\nRepeated Journal Entries\nForecast Entries\nOther Taxes\nSEPA Direct Debits\nPayment Orders\nUnreconciled Journal Entries\nPSP Payouts\nEmployee Advances\nPending Bank Transactions\nRecurring Bank Patterns",
    "reqd": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-06 18:00:00.000000",
+ "modified": "2026-09-06 10:05:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Forecast Excluded Source",
