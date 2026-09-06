@@ -24,13 +24,17 @@ class UnreconciledPayments(CashFlowProvider):
 			fields=["posting_date", "unreconciled_amount", "payment_type", "party", "name"],
 		)
 
-		return [
-			CashFlowItem(
+		from erpnext.accounts.cash_flow_forecast.allocation import split_voucher
+
+		items = []
+		for payment in payments:
+			item = CashFlowItem(
 				date=getdate(payment.posting_date),
 				amount=flt(payment.unreconciled_amount) * (-1 if payment.payment_type == "Pay" else 1),
 				party=payment.party,
 				voucher_type="Payment Entry",
 				voucher_no=payment.name,
 			)
-			for payment in payments
-		]
+			weights = dict(split_voucher("Payment Entry", payment.name, None))
+			items.extend(self.split_by_accounts(item, weights))
+		return items

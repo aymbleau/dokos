@@ -53,11 +53,47 @@ class TestForecastPeriods(ERPNextTestSuite):
 	def test_period_bucketing(self):
 		periods = get_period_list("2026-12-31", "Monthly", period_start_date="2026-06-12")
 
-		# overdue dates land in the first period
-		self.assertEqual(get_period_key_for_date("2026-01-01", periods), periods[0].key)
-		self.assertEqual(get_period_key_for_date("2026-08-15", periods), "aug_2026")
+		# overdue dates land in the period containing today
+		self.assertEqual(get_period_key_for_date("2026-01-01", periods, today="2026-06-12"), periods[0].key)
+		self.assertEqual(get_period_key_for_date("2026-01-01", periods, today="2026-09-04"), "sep_2026")
+		self.assertEqual(get_period_key_for_date("2026-08-15", periods, today="2026-06-12"), "aug_2026")
+		# past dates keep their own period when overdue bucketing is off (actuals)
+		self.assertEqual(
+			get_period_key_for_date(
+				"2026-07-15", periods, include_overdue_in_first=False, today="2026-09-04"
+			),
+			"jul_2026",
+		)
 		# dates beyond the horizon are dropped
-		self.assertIsNone(get_period_key_for_date("2027-08-15", periods))
+		self.assertIsNone(get_period_key_for_date("2027-08-15", periods, today="2026-06-12"))
+
+	def test_daily_and_quarterly_periods(self):
+		daily = get_period_list("2026-06-14", "Daily", period_start_date="2026-06-12")
+		self.assertEqual([p.key for p in daily], ["d_2026_06_12", "d_2026_06_13", "d_2026_06_14"])
+		self.assertEqual(daily[0].from_date, daily[0].to_date)
+
+		# calendar quarters, cut at the grid bounds, labelled by the quarter they start in
+		quarterly = get_period_list("2027-01-20", "Quarterly", period_start_date="2026-06-12")
+		self.assertEqual(quarterly[0].from_date, date(2026, 6, 12))
+		self.assertEqual(quarterly[0].to_date, date(2026, 6, 30))
+		self.assertEqual(quarterly[1].from_date, date(2026, 7, 1))
+		self.assertEqual(quarterly[1].to_date, date(2026, 9, 30))
+		self.assertEqual(quarterly[-1].from_date, date(2027, 1, 1))
+		self.assertEqual(quarterly[-1].to_date, date(2027, 1, 20))
+		self.assertEqual([p.label for p in quarterly], ["Q2 2026", "Q3 2026", "Q4 2026", "Q1 2027"])
+		self.assertEqual(len({p.key for p in quarterly}), 4)
+
+	def test_forecast_bounds_and_bands(self):
+		from erpnext.accounts.cash_flow_forecast.periods import get_forecast_bounds, split_periods
+
+		start, end = get_forecast_bounds(history_months=3, horizon_months=6, today="2026-09-04")
+		self.assertEqual(start, date(2026, 6, 1))
+		self.assertEqual(end, date(2027, 3, 31))
+
+		periods = split_periods(get_period_list(end, "Monthly", start), today="2026-09-04")
+		bands = [p.band for p in periods]
+		self.assertEqual(bands[:4], ["past", "past", "past", "current"])
+		self.assertEqual(set(bands[4:]), {"future"})
 
 	def test_end_date_in_the_past_is_rejected(self):
 		self.assertRaises(frappe.ValidationError, get_period_list, add_days(nowdate(), -10))
@@ -145,7 +181,8 @@ class TestCashFlowForecastEngine(ERPNextTestSuite):
 
 	def run_forecast(self, **filters):
 		filters.setdefault("company", COMPANY)
-		filters.setdefault("period_end_date", add_months(nowdate(), 3))
+		filters.setdefault("horizon_months", 3)
+		filters.setdefault("history_months", 0)
 		return CashFlowForecast(filters).run()
 
 	def test_company_is_required(self):
@@ -154,21 +191,26 @@ class TestCashFlowForecastEngine(ERPNextTestSuite):
 	def test_report_structure(self):
 		result = self.run_forecast()
 
-		labels = [row.get("label") for row in result.rows]
-		self.assertEqual(labels[0], "Initial Balance")
-		self.assertIn("Cash Inflow", labels)
-		self.assertIn("Cash Outflow", labels)
-		self.assertEqual(labels[-1], "Balance")
+		types = [row["type"] for row in result.rows]
+		self.assertEqual(types[0], "opening")
+		self.assertEqual(types[-2:], ["net", "closing"])
+		self.assertEqual(types.count("section"), 2 + ("Transfer" in {row["flow"] for row in result.rows}))
+		self.assertEqual(
+			[row["flow"] for row in result.rows if row["type"] == "total"][:2], ["Inflow", "Outflow"]
+		)
 
-		# one label column + one column per period
+		# one label column + one column per period, cells for every period
 		self.assertEqual(len(result.columns), len(result.period_list) + 1)
-		self.assertEqual(len(result.chart["data"]["labels"]), len(result.period_list))
+		for row in result.rows:
+			self.assertEqual(set(row["cells"]), {period.key for period in result.period_list})
+		self.assertEqual(len(result.chart["points"]), len(result.period_list))
+		self.assertEqual(len(result.report_chart["data"]["labels"]), len(result.period_list))
 
-	def test_section_headers_carry_their_category(self):
+	def test_grid_starts_today_without_history(self):
 		result = self.run_forecast()
-
-		headers = {row.get("category") for row in result.rows if row.get("can_be_edited")}
-		self.assertEqual(headers, {"Inflow", "Outflow"})
+		self.assertEqual(result.period_list[0].from_date, getdate(nowdate()))
+		self.assertEqual(result.period_list[0].band, "current")
+		self.assertTrue(all(period.band == "future" for period in result.period_list[1:]))
 
 	def test_manual_entry_moves_the_running_balance(self):
 		without_entry = self.run_forecast()
@@ -186,33 +228,89 @@ class TestCashFlowForecastEngine(ERPNextTestSuite):
 
 		last_key = with_entry.period_list[-1].key
 		self.assertAlmostEqual(
-			flt(with_entry.rows[-1][last_key]),
-			flt(without_entry.rows[-1][last_key]) - 1234,
+			with_entry.closing_balances[last_key],
+			without_entry.closing_balances[last_key] - 1234,
 			places=2,
 		)
 
-		entry_rows = [row for row in with_entry.rows if row.get("can_be_deleted")]
-		self.assertEqual(len(entry_rows), 1)
-		self.assertEqual(entry_rows[0]["doctype"], "Cash Flow Forecast Entry")
+		period_key = with_entry.period_list[0].key if len(with_entry.period_list) == 1 else None
+		items = [
+			item
+			for key, items in with_entry.details.items()
+			for item in items
+			if item.meta.get("can_be_deleted") and (period_key is None or key[2] == period_key)
+		]
+		self.assertEqual(len(items), 1)
+		self.assertEqual(items[0].meta["doctype"], "Cash Flow Forecast Entry")
+		self.assertEqual(items[0].amount, -1234)
 
 	def test_balances_are_cumulative(self):
 		result = self.run_forecast()
 
 		opening_row = result.rows[0]
-		balance_row = result.rows[-1]
 		periods = result.period_list
 
-		self.assertAlmostEqual(flt(opening_row[periods[0].key]), flt(result.opening["total"]), places=2)
+		self.assertAlmostEqual(
+			flt(opening_row["cells"][periods[0].key]["forecast"]), flt(result.opening_at_start), places=2
+		)
 		for previous, current in pairwise(periods):
 			# next period opens on the previous closing balance
-			self.assertAlmostEqual(flt(opening_row[current.key]), flt(balance_row[previous.key]), places=2)
+			self.assertAlmostEqual(
+				flt(opening_row["cells"][current.key]["forecast"]),
+				result.closing_balances[previous.key],
+				places=2,
+			)
 
 	def test_kpis(self):
 		result = self.run_forecast()
 
-		balances = [flt(result.rows[-1][period.key]) for period in result.period_list]
+		balances = [result.closing_balances[period.key] for period in result.period_list]
 		self.assertAlmostEqual(result.kpis.lowest_balance, min(balances), places=2)
 		self.assertAlmostEqual(result.kpis.closing_balance, balances[-1], places=2)
+		self.assertIn("runway_months", result.kpis)
+		self.assertIn("customer_delay_days", result.kpis)
+
+	def test_order_book_mode_is_the_only_one_with_orders(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import PurchaseOrders, SalesOrders
+
+		self.assertEqual(SalesOrders.modes, ("order_book",))
+		self.assertEqual(PurchaseOrders.modes, ("order_book",))
+		committed = self.run_forecast(mode="committed")
+		self.assertFalse(
+			any(
+				item.source in ("Sales Orders", "Purchase Orders")
+				for items in committed.details.values()
+				for item in items
+			)
+		)
+		self.assertEqual(self.run_forecast(mode="Order Book").mode, "order_book")
+
+	def test_uncategorised_actuals_show_up_in_their_section(self):
+		from erpnext.accounts.cash_flow_forecast.test_allocation import BANK_GL_ACCOUNT
+
+		bank_account = frappe.db.get_value("Bank Account", {"account": BANK_GL_ACCOUNT, "company": COMPANY})
+		if not bank_account:
+			self.skipTest("no test bank account")
+		frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"date": add_days(nowdate(), -3),
+				"withdrawal": 77,
+				"bank_account": bank_account,
+				"company": COMPANY,
+			}
+		).insert().submit()
+
+		result = self.run_forecast(history_months=1)
+		uncategorised = [
+			row for row in result.rows if row["type"] == "uncategorised" and row["flow"] == "Outflow"
+		]
+		self.assertEqual(len(uncategorised), 1)
+		key = get_period_key_for_date(
+			add_days(nowdate(), -3), result.period_list, include_overdue_in_first=False
+		)
+		self.assertLessEqual(uncategorised[0]["cells"][key]["actual"], -77)
+		self.assertGreaterEqual(result.kpis.uncategorised_count, 1)
 
 
 def make_context(**overrides):
@@ -333,7 +431,8 @@ class TestScenarios(ERPNextTestSuite):
 
 	def run_forecast(self, **filters):
 		filters.setdefault("company", COMPANY)
-		filters.setdefault("period_end_date", add_months(nowdate(), 3))
+		filters.setdefault("horizon_months", 3)
+		filters.setdefault("history_months", 0)
 		return CashFlowForecast(filters).run()
 
 	def test_excluded_sources_drop_their_rows(self):
@@ -350,8 +449,11 @@ class TestScenarios(ERPNextTestSuite):
 		baseline = self.run_forecast()
 		filtered = self.run_forecast(scenario=scenario.name)
 
-		self.assertTrue(any(row.get("can_be_deleted") for row in baseline.rows))
-		self.assertFalse(any(row.get("can_be_deleted") for row in filtered.rows))
+		def has_entries(result):
+			return any(item.meta.get("can_be_deleted") for items in result.details.values() for item in items)
+
+		self.assertTrue(has_entries(baseline))
+		self.assertFalse(has_entries(filtered))
 
 	def test_assumptions_shift_dates_and_scale_amounts(self):
 		from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem
@@ -361,9 +463,7 @@ class TestScenarios(ERPNextTestSuite):
 			customer_delay_shift=30,
 			revenue_adjustment=-50,
 		)
-		engine = CashFlowForecast(
-			{"company": COMPANY, "scenario": scenario.name, "period_end_date": add_months(nowdate(), 3)}
-		)
+		engine = CashFlowForecast({"company": COMPANY, "scenario": scenario.name, "horizon_months": 3})
 
 		class StubProvider:
 			group = "Receivables"
@@ -385,8 +485,7 @@ class TestScenarios(ERPNextTestSuite):
 
 		result = self.run_forecast(scenario=scenario.name)
 
-		balance_row = result.rows[-1]
-		self.assertEqual(balance_row["threshold_breaches"], [period.key for period in result.period_list])
+		self.assertEqual(result.threshold_breaches, [period.key for period in result.period_list])
 		self.assertEqual(len(result.alerts), len(result.period_list))
 		self.assertEqual(result.alerts[0]["threshold"], 10**9)
 
@@ -479,15 +578,16 @@ class TestForecastApi(ERPNextTestSuite):
 
 		from erpnext.accounts.cash_flow_forecast.api import get_forecast
 
-		payload = get_forecast(
-			frappe.as_json({"company": COMPANY, "period_end_date": str(add_months(nowdate(), 2))})
-		)
+		payload = get_forecast(frappe.as_json({"company": COMPANY, "horizon_months": 2, "history_months": 1}))
 
 		json.dumps(payload)  # must not raise
 		self.assertIn("rows", payload)
 		self.assertIn("currency", payload)
+		self.assertIn("accounts", payload)
+		self.assertIn("settings", payload)
 		self.assertTrue(payload["periods"])
 		self.assertIsInstance(payload["periods"][0]["from_date"], str)
+		self.assertIn(payload["periods"][0]["band"], ("past", "current"))
 
 	def test_get_forecast_with_comparison(self):
 		from erpnext.accounts.cash_flow_forecast.api import get_forecast
@@ -495,17 +595,36 @@ class TestForecastApi(ERPNextTestSuite):
 		scenario = make_scenario("_Test Compare", revenue_adjustment=-10)
 
 		payload = get_forecast(
-			frappe.as_json(
-				{
-					"company": COMPANY,
-					"period_end_date": str(add_months(nowdate(), 2)),
-					"compare_scenario": scenario.name,
-				}
-			)
+			frappe.as_json({"company": COMPANY, "horizon_months": 2, "compare_scenario": scenario.name})
 		)
 
 		self.assertIn("compare", payload)
 		self.assertEqual(payload["compare"]["scenario"], scenario.name)
+		self.assertEqual(len(payload["compare"]["chart"]["points"]), len(payload["periods"]))
+
+	def test_cell_details_and_save_cell_round_trip(self):
+		from erpnext.accounts.cash_flow_forecast.api import get_cell_details, save_cell
+		from erpnext.accounts.cash_flow_forecast.test_categories import make_category
+
+		category = make_category("_Test CF API Outflow", flow="Outflow").name
+		filters = {"company": COMPANY, "horizon_months": 2, "history_months": 0}
+		periods = CashFlowForecast(filters).period_list
+		target = periods[-1]
+
+		name = save_cell(frappe.as_json(filters), category, target.key, 450, propagate=False)
+		entry = frappe.get_doc("Cash Flow Forecast Entry", name)
+		self.assertEqual(entry.category, "Outflow")
+		self.assertEqual(entry.amount, 450)
+
+		details = get_cell_details(frappe.as_json(filters), "Outflow", target.key, category)
+		self.assertEqual(details["period"]["key"], target.key)
+		self.assertEqual(len(details["items"]), 1)
+		self.assertEqual(details["items"][0]["amount"], -450)
+		self.assertEqual(details["transactions"], [])
+
+		# saving again updates the same entry instead of stacking a second one
+		self.assertEqual(save_cell(frappe.as_json(filters), category, target.key, 500), name)
+		self.assertEqual(frappe.db.get_value("Cash Flow Forecast Entry", name, "amount"), 500)
 
 	def test_get_forecast_requires_ledger_access(self):
 		from erpnext.accounts.cash_flow_forecast.api import get_forecast

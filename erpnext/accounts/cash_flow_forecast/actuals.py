@@ -1,0 +1,150 @@
+# Copyright (c) 2026, Dokos SAS and contributors
+# For license information, please see license.txt
+
+"""Realised cash movements, read from submitted bank transactions.
+
+Amounts come from the cash flow allocation rows written at reconciliation
+(see ``allocation.py``); a transaction without any allocation row counts in
+full under the ``None`` (uncategorised) key, so the grid always adds up to
+the bank statement.
+"""
+
+from __future__ import annotations
+
+from collections import defaultdict
+
+import frappe
+from frappe.query_builder.functions import Count, Sum
+from frappe.utils import flt, getdate
+
+
+def get_actuals(company, from_date, to_date, bank_accounts=None):
+	"""``{(category or None, flow): {date: {"amount": signed float, "count": int}}}``
+
+	``flow`` is the category's flow; uncategorised money is keyed by the sign
+	of the movement so inflows and outflows never net against each other.
+	"""
+	transaction = frappe.qb.DocType("Bank Transaction")
+	allocation = frappe.qb.DocType("Bank Transaction Cash Flow Allocation")
+	flows = _category_flows()
+
+	conditions = (
+		(transaction.docstatus == 1)
+		& (transaction.company == company)
+		& (transaction.date >= getdate(from_date))
+		& (transaction.date <= getdate(to_date))
+	)
+	if bank_accounts:
+		conditions &= transaction.bank_account.isin(bank_accounts)
+
+	actuals = defaultdict(lambda: defaultdict(lambda: {"amount": 0.0, "count": 0}))
+
+	allocated = (
+		frappe.qb.from_(allocation)
+		.join(transaction)
+		.on(allocation.parent == transaction.name)
+		.select(
+			allocation.cash_flow_category,
+			transaction.date,
+			(allocation.amount > 0).as_("is_inflow"),
+			Sum(allocation.amount).as_("amount"),
+			Count(allocation.name).as_("count"),
+		)
+		.where(conditions & (allocation.parenttype == "Bank Transaction"))
+		.groupby(allocation.cash_flow_category, transaction.date, allocation.amount > 0)
+		.run(as_dict=True)
+	)
+	for row in allocated:
+		category = row.cash_flow_category or None
+		flow = flows.get(category) if category else _flow_of_amount(row.amount)
+		cell = actuals[(category, flow)][getdate(row.date)]
+		cell["amount"] += flt(row.amount)
+		cell["count"] += row.count
+
+	# transactions with no allocation row at all: whole amount, uncategorised
+	unallocated = (
+		frappe.qb.from_(transaction)
+		.left_join(allocation)
+		.on((allocation.parent == transaction.name) & (allocation.parenttype == "Bank Transaction"))
+		.select(
+			transaction.date,
+			(transaction.credit > transaction.debit).as_("is_inflow"),
+			Sum(transaction.credit - transaction.debit).as_("amount"),
+			Count(transaction.name).as_("count"),
+		)
+		.where(conditions & allocation.name.isnull())
+		.groupby(transaction.date, transaction.credit > transaction.debit)
+		.run(as_dict=True)
+	)
+	for row in unallocated:
+		cell = actuals[(None, _flow_of_amount(row.amount))][getdate(row.date)]
+		cell["amount"] += flt(row.amount)
+		cell["count"] += row.count
+
+	return actuals
+
+
+def _category_flows() -> dict:
+	return dict(frappe.get_all("Cash Flow Category", fields=["name", "flow"], as_list=True))
+
+
+def _flow_of_amount(amount) -> str:
+	return "Inflow" if flt(amount) >= 0 else "Outflow"
+
+
+def get_actual_transactions(company, from_date, to_date, category=None, bank_accounts=None, limit=500):
+	"""Bank transactions behind one cell, for the drill-down.
+
+	``category`` None returns the uncategorised ones: transactions with an
+	uncategorised allocation row or with no allocation at all.
+	"""
+	transaction = frappe.qb.DocType("Bank Transaction")
+	allocation = frappe.qb.DocType("Bank Transaction Cash Flow Allocation")
+
+	conditions = (
+		(transaction.docstatus == 1)
+		& (transaction.company == company)
+		& (transaction.date >= getdate(from_date))
+		& (transaction.date <= getdate(to_date))
+	)
+	if bank_accounts:
+		conditions &= transaction.bank_account.isin(bank_accounts)
+
+	query = (
+		frappe.qb.from_(transaction)
+		.left_join(allocation)
+		.on((allocation.parent == transaction.name) & (allocation.parenttype == "Bank Transaction"))
+		.select(
+			transaction.name,
+			transaction.date,
+			transaction.description,
+			transaction.bank_account,
+			transaction.party_type,
+			transaction.party,
+			transaction.status,
+			transaction.category.as_("bank_category"),
+			transaction.cash_flow_category,
+			transaction.cash_flow_provenance,
+			(transaction.credit - transaction.debit).as_("transaction_amount"),
+			allocation.cash_flow_category.as_("allocation_category"),
+			allocation.amount.as_("allocation_amount"),
+			allocation.provenance,
+			allocation.account,
+			allocation.voucher_type,
+			allocation.voucher_no,
+		)
+		.where(conditions)
+		.orderby(transaction.date)
+		.limit(limit)
+	)
+	if category:
+		query = query.where(allocation.cash_flow_category == category)
+	else:
+		query = query.where(allocation.name.isnull() | allocation.cash_flow_category.isnull())
+
+	rows = query.run(as_dict=True)
+	for row in rows:
+		row.amount = (
+			flt(row.allocation_amount) if row.allocation_amount is not None else flt(row.transaction_amount)
+		)
+	return rows

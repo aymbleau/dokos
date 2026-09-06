@@ -12,6 +12,7 @@
   "amount",
   "column_break_4",
   "category",
+  "cash_flow_category",
   "scenario",
   "probability",
   "context_section",
@@ -20,6 +21,12 @@
   "column_break_context",
   "party_type",
   "party",
+  "generator_section",
+  "entry_type",
+  "precedence",
+  "column_break_generator",
+  "history_periods",
+  "growth_rate",
   "section_break_7",
   "repeat",
   "column_break_9",
@@ -44,26 +51,29 @@
   },
   {
    "allow_in_quick_entry": 1,
+   "depends_on": "eval:!doc.entry_type || doc.entry_type == 'Amount'",
    "fieldname": "amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
    "label": "Amount",
-   "reqd": 1
+   "mandatory_depends_on": "eval:!doc.entry_type || doc.entry_type == 'Amount'",
+   "reqd": 0
   },
   {
    "allow_in_quick_entry": 1,
    "fieldname": "repeat",
    "fieldtype": "Select",
    "label": "Repeat",
-   "options": "\nWeekly\nMonthly\nQuarterly\nYearly"
+   "options": "\nDaily\nWeekly\nMonthly\nQuarterly\nYearly"
   },
   {
    "allow_in_quick_entry": 1,
+   "description": "Set automatically from the cash flow category when one is selected",
    "fieldname": "category",
    "fieldtype": "Select",
    "label": "Category",
    "options": "Inflow\nOutflow",
-   "reqd": 1
+   "reqd": 0
   },
   {
    "allow_in_quick_entry": 1,
@@ -135,11 +145,63 @@
   {
    "fieldname": "column_break_9",
    "fieldtype": "Column Break"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "cash_flow_category",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Cash Flow Category",
+   "options": "Cash Flow Category"
+  },
+  {
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:doc.entry_type && doc.entry_type != 'Amount'",
+   "fieldname": "generator_section",
+   "fieldtype": "Section Break",
+   "label": "Forecast Method"
+  },
+  {
+   "default": "Amount",
+   "description": "Amount: the value entered. The other methods derive each period's value from the realised bank movements of the category",
+   "fieldname": "entry_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Method",
+   "options": "Amount\nAverage of past periods\nAverage + growth\nSame period last year"
+  },
+  {
+   "default": "Add to documents",
+   "description": "Add to documents: this entry adds to the invoices and orders already expected. Floor: the period shows at least this value, documents fill it first",
+   "fieldname": "precedence",
+   "fieldtype": "Select",
+   "label": "Precedence",
+   "options": "Add to documents\nFloor"
+  },
+  {
+   "fieldname": "column_break_generator",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "3",
+   "depends_on": "eval:['Average of past periods','Average + growth'].includes(doc.entry_type)",
+   "fieldname": "history_periods",
+   "fieldtype": "Int",
+   "label": "Periods Averaged",
+   "non_negative": 1
+  },
+  {
+   "depends_on": "eval:doc.entry_type == 'Average + growth'",
+   "description": "Applied per period, compounded",
+   "fieldname": "growth_rate",
+   "fieldtype": "Percent",
+   "label": "Growth Rate per Period (%)"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-06-12 12:00:00.000000",
+ "modified": "2026-09-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Forecast Entry",
