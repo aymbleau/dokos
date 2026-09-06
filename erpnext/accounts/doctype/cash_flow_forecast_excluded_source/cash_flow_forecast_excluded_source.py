@@ -37,6 +37,8 @@ class CashFlowForecastExcludedSource(Document):
 			"Unreconciled Journal Entries",
 			"PSP Payouts",
 			"Employee Advances",
+			"Pending Bank Transactions",
+			"Recurring Bank Patterns",
 		]
 	# end: auto-generated types
 	pass

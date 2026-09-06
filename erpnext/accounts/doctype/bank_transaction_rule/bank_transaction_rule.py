@@ -6,6 +6,7 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import flt, getdate
 
 from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
 
@@ -40,6 +41,18 @@ class BankTransactionRule(Document):
 		rule_description: DF.SmallText | None
 		rule_name: DF.Data
 		transaction_type: DF.Literal["Any", "Withdrawal", "Deposit"]
+		# @dokos: recurring pattern fields
+		forecast_enabled: DF.Check
+		periodicity: DF.Literal["", "Weekly", "Monthly", "Quarterly", "Yearly"]
+		learned_amount: DF.Currency
+		amount_tolerance_percent: DF.Percent
+		expected_day: DF.Int
+		next_expected_date: DF.Date | None
+		end_date: DF.Date | None
+		proposal_status: DF.Literal["", "Proposed", "Accepted", "Rejected"]
+		learned_from: DF.Int
+		last_matched_on: DF.Date | None
+		detected_from_description: DF.SmallText | None
 	# end: auto-generated types
 
 	def before_insert(self):
@@ -128,6 +141,71 @@ class BankTransactionRule(Document):
 		)
 		for i, rule in enumerate(rules):
 			frappe.db.set_value("Bank Transaction Rule", rule.name, "priority", i + 1)
+
+	@frappe.whitelist()
+	def learn_from_history(self, months: int = 12):
+		"""@dokos: learn amount, day and periodicity from the bank lines this rule matched."""
+		import statistics
+		from itertools import pairwise
+
+		from frappe.utils import add_months, cint, nowdate
+
+		from erpnext.accounts.cash_flow_forecast.recurring_patterns import (
+			_periodicity,
+			following_occurrence,
+		)
+
+		rows = frappe.get_all(
+			"Bank Transaction",
+			filters={
+				"company": self.company,
+				"docstatus": 1,
+				"status": ["!=", "Pending"],
+				"matched_transaction_rule": self.name,
+				"date": [">=", add_months(nowdate(), -cint(months))],
+			},
+			fields=["date", "deposit", "withdrawal"],
+			order_by="date asc",
+		)
+		if not rows:
+			rows = [
+				row
+				for row in frappe.get_all(
+					"Bank Transaction",
+					filters={
+						"company": self.company,
+						"docstatus": 1,
+						"status": ["!=", "Pending"],
+						"date": [">=", add_months(nowdate(), -cint(months))],
+					},
+					fields=["date", "deposit", "withdrawal", "description", "company"],
+					order_by="date asc",
+				)
+				if self.evaluate_rule(row)
+			]
+		if len(rows) < 2:
+			return {"learned_from": len(rows)}
+
+		dates = [getdate(row.date) for row in rows]
+		amounts = [flt(row.deposit) - flt(row.withdrawal) for row in rows]
+		gaps = [(b - a).days for a, b in pairwise(dates)]
+		periodicity = _periodicity(gaps) or self.periodicity
+		self.learned_amount = flt(statistics.median(amounts), 2)
+		self.periodicity = periodicity
+		if periodicity:
+			self.expected_day = cint(
+				statistics.median([d.isoweekday() if periodicity == "Weekly" else d.day for d in dates])
+			)
+			self.next_expected_date = following_occurrence(periodicity, self.expected_day, dates[-1])
+		self.learned_from = len(rows)
+		self.last_matched_on = dates[-1]
+		return {
+			"learned_from": self.learned_from,
+			"learned_amount": self.learned_amount,
+			"periodicity": self.periodicity,
+			"expected_day": self.expected_day,
+			"next_expected_date": self.next_expected_date,
+		}
 
 	def evaluate_rule(self, transaction: BankTransaction) -> bool:
 		"""
@@ -252,3 +330,17 @@ def _run_rule_evaluation(force_evaluate=False):
 			from erpnext.accounts.cash_flow_forecast.allocation import reallocate
 
 			reallocate(transaction.name)
+			_advance_recurring_pattern(matched_rule, transaction.date)
+
+
+def _advance_recurring_pattern(rule, matched_on):
+	"""@dokos: a matched bank line moves the rule's next expected occurrence forward."""
+	if not rule.get("periodicity"):
+		return
+	from erpnext.accounts.cash_flow_forecast.recurring_patterns import following_occurrence
+
+	matched_on = getdate(matched_on)
+	values = {"last_matched_on": matched_on}
+	if not rule.last_matched_on or getdate(rule.last_matched_on) < matched_on:
+		values["next_expected_date"] = following_occurrence(rule.periodicity, rule.expected_day, matched_on)
+	frappe.db.set_value("Bank Transaction Rule", rule.name, values, update_modified=False)

@@ -6234,6 +6234,60 @@ class TestDokosPendingBankTransactions(ERPNextTestSuite):
 		)
 
 
+class TestDokosRecurringPatterns(ERPNextTestSuite):
+	"""@dokos: pending bank operations and recurring bank patterns feed the forecast."""
+
+	APP: typing.ClassVar[Path] = Path(frappe.get_app_path("erpnext"))
+
+	def _read(self, relative_path: str) -> str:
+		"""Source of a file under the erpnext package (structural guards read source, not meta)."""
+		return (self.APP / relative_path).read_text()
+
+	def test_providers_are_registered(self):
+		from erpnext.accounts.cash_flow_forecast.providers import get_providers
+		from erpnext.accounts.cash_flow_forecast.providers.pending_bank_transactions import (
+			PendingBankTransactions,
+		)
+		from erpnext.accounts.cash_flow_forecast.providers.recurring_patterns import RecurringBankPatterns
+
+		outflow = get_providers()["Outflow"]
+		self.assertIn(PendingBankTransactions, outflow)
+		self.assertIn(RecurringBankPatterns, outflow)
+
+	def test_sources_in_every_enum_copy(self):
+		for path in (
+			"accounts/doctype/cash_flow_category/cash_flow_category.json",
+			"accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json",
+			"accounts/doctype/cash_flow_category/cash_flow_category.py",
+			"accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.py",
+		):
+			source = self._read(path)
+			self.assertIn("Pending Bank Transactions", source, path)
+			self.assertIn("Recurring Bank Patterns", source, path)
+
+	def test_weekly_job_appended_not_replaced(self):
+		from erpnext.hooks import scheduler_events
+
+		weekly = scheduler_events["weekly"]
+		self.assertIn("erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots", weekly)
+		self.assertIn(
+			"erpnext.accounts.cash_flow_forecast.recurring_patterns.propose_rules_for_all_companies", weekly
+		)
+
+	def test_rule_carries_the_pattern_fields(self):
+		source = self._read("accounts/doctype/bank_transaction_rule/bank_transaction_rule.json")
+		for fieldname in (
+			"forecast_enabled",
+			"periodicity",
+			"learned_amount",
+			"expected_day",
+			"next_expected_date",
+			"proposal_status",
+			"detected_from_description",
+		):
+			self.assertIn(f'"{fieldname}"', source)
+
+
 class TestDokosLandedCostGLDimensions(ERPNextTestSuite):
 	"""Landed cost charge dimensions reaching the receipt document's GL entries (PR #58548).
 
