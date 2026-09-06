@@ -18,6 +18,7 @@ def get_providers():
 	from erpnext.accounts.cash_flow_forecast.providers.expense_claims import UnpaidExpenseClaims
 	from erpnext.accounts.cash_flow_forecast.providers.manual_entries import ManualForecastEntries
 	from erpnext.accounts.cash_flow_forecast.providers.orders import PurchaseOrders, SalesOrders
+	from erpnext.accounts.cash_flow_forecast.providers.other_taxes import OtherTaxes  # @dokos
 	from erpnext.accounts.cash_flow_forecast.providers.payroll import PayrollProjection
 	from erpnext.accounts.cash_flow_forecast.providers.payroll_liabilities import (  # @dokos
 		PayrollLiabilities,
@@ -44,6 +45,7 @@ def get_providers():
 			UnpaidExpenseClaims,
 			PayrollProjection,
 			PayrollLiabilities,  # @dokos
+			OtherTaxes,  # @dokos
 			TaxesPayable,
 			UnreconciledPayments,
 			RepeatedJournalEntries,

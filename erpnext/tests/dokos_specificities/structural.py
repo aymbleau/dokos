@@ -1037,3 +1037,122 @@ class TestDokosFrenchVatSettings(ERPNextTestSuite):
 			"@dokos setup_vat_settings() call dropped from the France regional setup",
 		)
 		self.assertTrue(callable(getattr(france_setup, "setup_vat_settings", None)))
+
+
+class TestDokosTaxObligations(ERPNextTestSuite):
+	"""@dokos: the tax calendar (Tax Obligation / Tax Payment) and its wiring.
+
+	Nothing in these files carries an upstream counterpart, so a port that
+	re-exports the forecast enums, the hooks or the provider registry drops
+	them without a marker to grep.
+	"""
+
+	def test_other_taxes_provider_is_registered_as_an_outflow(self):
+		from erpnext.accounts.cash_flow_forecast.providers import get_providers
+		from erpnext.accounts.cash_flow_forecast.providers.other_taxes import OtherTaxes
+
+		self.assertIn(
+			OtherTaxes,
+			get_providers()["Outflow"],
+			"@dokos OtherTaxes dropped from the forecast provider registry",
+		)
+		self.assertEqual(OtherTaxes.group, "Other Taxes")
+
+	def test_other_taxes_is_listed_in_the_four_forecast_source_copies(self):
+		app = Path(frappe.get_app_path("erpnext"))
+		copies = (
+			app / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.json",
+			app / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.py",
+			app
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.json",
+			app
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.py",
+		)
+		for path in copies:
+			self.assertIn(
+				"Other Taxes",
+				path.read_text(),
+				f"@dokos forecast source 'Other Taxes' dropped from {path.name}",
+			)
+
+	def test_the_tax_payment_refresh_runs_daily(self):
+		from erpnext import hooks
+
+		self.assertIn(
+			"erpnext.accounts.cash_flow_forecast.tax_obligations.refresh_all_tax_payments",
+			hooks.scheduler_events.get("daily", []),
+			"@dokos daily refresh_all_tax_payments scheduler entry dropped from hooks.py",
+		)
+
+	def test_the_tax_obligation_listeners_hook_is_declared_and_called(self):
+		from erpnext.accounts.doctype.tax_payment import tax_payment
+
+		path = Path(frappe.get_app_path("erpnext")) / "hooks.py"
+		self.assertIn(
+			"tax_obligation_listeners",
+			path.read_text(),
+			"@dokos tax_obligation_listeners hook dropped from hooks.py",
+		)
+		self.assertIsInstance(frappe.get_hooks("tax_obligation_listeners"), list)
+		self.assertIn(
+			'frappe.get_hooks("tax_obligation_listeners")',
+			inspect.getsource(tax_payment),
+			"@dokos Tax Payment no longer calls the tax_obligation_listeners hook",
+		)
+
+	def test_the_tax_categories_are_children_of_the_taxes_group(self):
+		from erpnext.accounts.cash_flow_forecast.categories import (
+			DEFAULT_CATEGORIES,
+			TAXES_GROUP_KEY,
+		)
+
+		by_key = {row[0]: row for row in DEFAULT_CATEGORIES}
+		for key in ("corporate_tax", "local_taxes", "pas", "other_taxes"):
+			self.assertIn(key, by_key, f"@dokos default cash flow category '{key}' dropped")
+			self.assertEqual(
+				by_key[key][-1],
+				TAXES_GROUP_KEY,
+				f"@dokos default category '{key}' left the Taxes group",
+			)
+		self.assertEqual(by_key["other_taxes"][4], "Other Taxes")
+
+	def test_the_french_preset_covers_the_seven_obligations(self):
+		from erpnext.regional.france.tax_obligations import (
+			FRENCH_TAX_OBLIGATIONS,
+			load_french_preset,
+		)
+
+		tax_types = {preset["tax_type"] for preset in FRENCH_TAX_OBLIGATIONS}
+		self.assertEqual(
+			tax_types,
+			{
+				"Corporate income tax (IS)",
+				"CFE",
+				"CVAE",
+				"Payroll tax (taxe sur les salaires)",
+				"Property tax (taxe foncière)",
+				"C3S",
+				"Company vehicle tax (TVS)",
+			},
+			"@dokos French tax obligation preset changed",
+		)
+		self.assertTrue(callable(load_french_preset))
+
+		# both entry points of the preset: the list view button and the settings
+		app = Path(frappe.get_app_path("erpnext"))
+		list_view = (app / "accounts" / "doctype" / "tax_obligation" / "tax_obligation_list.js").read_text()
+		self.assertIn("erpnext.regional.france.tax_obligations.load_french_preset", list_view)
+		settings = (
+			app / "accounts" / "doctype" / "cash_flow_forecast_settings" / "cash_flow_forecast_settings.py"
+		).read_text()
+		self.assertIn("load_french_tax_obligations", settings)
+
+		options = frappe.get_meta("Tax Obligation").get_field("tax_type").options.split("\n")
+		for tax_type in tax_types:
+			self.assertIn(tax_type, options, f"@dokos Tax Obligation.tax_type lost '{tax_type}'")

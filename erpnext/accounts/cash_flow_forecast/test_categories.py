@@ -77,15 +77,16 @@ class TestCashFlowCategories(ERPNextTestSuite):
 		setup_default_categories(force=True)
 		rows = get_category_tree()
 		self.assertNotIn(ROOT_CATEGORY, [row.name for row in rows])
-		groups = {row.name for row in rows if row.is_group}
-		self.assertTrue(groups)
+		by_name = {row.name: row for row in rows}
+		self.assertTrue([row for row in rows if row.is_group])
 		for row in rows:
-			if row.is_group:
+			if row.parent in by_name:
+				# a category sits exactly one level below its parent, however
+				# deep the tree goes (the Taxes group nests under the outflows)
+				self.assertEqual(row.indent, by_name[row.parent].indent + 1)
+			else:
+				# categories hanging directly under the invisible root
 				self.assertEqual(row.indent, 0)
-			elif row.parent in groups:
-				# leaves of the default groups sit one level below them; other
-				# test categories may hang directly under the root
-				self.assertEqual(row.indent, 1)
 
 	def test_explicit_account_beats_prefix_and_longest_prefix_wins(self):
 		account = make_numbered_account("706100", "_Test CF Numbered Services")
@@ -141,3 +142,77 @@ class TestCashFlowCategories(ERPNextTestSuite):
 			}
 		)
 		self.assertRaises(frappe.ValidationError, doc.insert)
+
+
+class TestDefaultTaxesSplit(ERPNextTestSuite):
+	"""@dokos: the flat "Taxes" leaf became a group with its children."""
+
+	def setUp(self):
+		clear_resolver_cache()
+
+	def test_the_defaults_nest_the_tax_categories_under_a_group(self):
+		setup_default_categories()
+
+		taxes = frappe.get_doc("Cash Flow Category", frappe._("Taxes"))
+		self.assertTrue(taxes.is_group)
+
+		children = frappe.get_all(
+			"Cash Flow Category",
+			filters={"parent_cash_flow_category": taxes.name},
+			pluck="name",
+		)
+		for label in ("Corporate income tax", "Local taxes", "Withholding tax (PAS)", "Other taxes"):
+			self.assertIn(frappe._(label), children)
+
+	def test_the_tax_prefixes_resolve_to_the_right_child(self):
+		setup_default_categories()
+		clear_resolver_cache()
+		resolver = CategoryResolver()
+
+		cases = {
+			"44400001": "Corporate income tax",
+			"69500001": "Corporate income tax",
+			"44700001": "Local taxes",
+			"63500001": "Local taxes",
+			"44210001": "Withholding tax (PAS)",
+			"63100001": "Other taxes",
+			"63700001": "Other taxes",
+		}
+		for number, label in cases.items():
+			account = make_numbered_account(number, f"_Test CF Tax {number}")
+			self.assertEqual(resolver.resolve(account, "Outflow"), frappe._(label), number)
+
+	def test_an_existing_flat_taxes_leaf_is_upgraded_without_losing_a_mapping(self):
+		from erpnext.accounts.cash_flow_forecast.categories import (
+			LEGACY_TAXES_PREFIXES,
+			_ensure_taxes_group,
+		)
+
+		name = frappe._("Taxes")
+		setup_default_categories()
+		# rewind the tree to the flat shape a site upgraded from v1 carries
+		for child in frappe.get_all(
+			"Cash Flow Category", filters={"parent_cash_flow_category": name}, pluck="name"
+		):
+			frappe.delete_doc("Cash Flow Category", child, force=True)
+		doc = frappe.get_doc("Cash Flow Category", name)
+		doc.is_group = 0
+		doc.account_mappings = []
+		for prefix in [*LEGACY_TAXES_PREFIXES, "7011"]:
+			doc.append("account_mappings", {"account_number_prefix": prefix})
+		doc.save()
+
+		created = setup_default_categories()
+		self.assertTrue(created)
+
+		taxes = frappe.get_doc("Cash Flow Category", name)
+		self.assertTrue(taxes.is_group)
+		# the mapping the user added followed, the default prefixes did not
+		other = frappe.get_doc("Cash Flow Category", frappe._("Other taxes"))
+		prefixes = {row.account_number_prefix for row in other.account_mappings}
+		self.assertIn("7011", prefixes)
+		self.assertIn("63", prefixes)
+		self.assertNotIn("444", prefixes)
+
+		# and a second run changes nothing
+		self.assertEqual(_ensure_taxes_group(frappe._("Cash Outflows"), [])[1], [])
