@@ -27,7 +27,7 @@ class CashFlowForecastExcludedSource(Document):
 			"Expense Claims",
 			"Payroll",
 			"Payroll Liabilities",
-			"Taxes",
+			"VAT",
 			"Unreconciled Payments",
 			"Repeated Journal Entries",
 			"Forecast Entries",

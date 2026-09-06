@@ -17,7 +17,11 @@ from erpnext.accounts.cash_flow_forecast.periods import (
 	split_periods,
 )
 from erpnext.accounts.cash_flow_forecast.providers import get_providers
-from erpnext.accounts.cash_flow_forecast.providers.base import ALL_MODES, MODE_COMMITTED
+from erpnext.accounts.cash_flow_forecast.providers.base import (
+	ALL_MODES,
+	MODE_COMMITTED,
+	resolve_source_alias,  # @dokos
+)
 from erpnext.accounts.cash_flow_forecast.providers.opening_balance import get_opening_balances
 from erpnext.accounts.cash_flow_forecast.settlement_behavior import (  # @dokos
 	AccountSettlementBehavior,
@@ -62,7 +66,12 @@ class CashFlowForecast:
 		self.scenario_doc = (
 			frappe.get_cached_doc("Cash Flow Forecast Scenario", self.scenario) if self.scenario else None
 		)
-		self.excluded_sources = self.scenario_doc.get_excluded_sources() if self.scenario_doc else set()
+		# @dokos: a scenario keeps the source name it was saved with ("Taxes" for
+		# what is now "VAT"), so exclusions are read through the alias map
+		self.excluded_sources = {
+			resolve_source_alias(source)
+			for source in (self.scenario_doc.get_excluded_sources() if self.scenario_doc else set())
+		}
 		# 0 is meaningful: any negative projected balance is worth flagging
 		self.threshold = flt(self.scenario_doc.minimum_cash_threshold) if self.scenario_doc else 0.0
 		self.granularity = self.filters.granularity or settings.default_granularity
@@ -105,6 +114,10 @@ class CashFlowForecast:
 			# @dokos: learned settlement calendar of the liability accounts, shared
 			# by the payroll / tax providers so it is computed once per run
 			settlement=AccountSettlementBehavior(self.company),
+			# @dokos: what each provider produced, in registration order, so a
+			# later provider can build on it (VAT reads the receivables and
+			# payables to date the VAT their payment will make exigible)
+			items_by_provider={},
 			resolver=self.resolver,
 			filters=self.filters,
 		)
@@ -183,6 +196,8 @@ class CashFlowForecast:
 					continue
 				items = provider_class(self.context, section).get_items()
 				self._apply_scenario_assumptions(items, section, provider_class)
+				# @dokos: published for the providers registered after this one
+				self.context.items_by_provider[provider_class.group] = items
 				for item in items:
 					self._add_forecast_item(item, section, provider_class.group)
 
@@ -195,6 +210,13 @@ class CashFlowForecast:
 		flow = self.category_flow.get(item.category) if item.category else None
 		if flow == "Transfer":
 			flow = "Transfer"
+		elif (
+			flow in ("Inflow", "Outflow") and flow != section and (flow == "Inflow") == (flt(item.amount) > 0)
+		):
+			# a provider registered in one section may emit the opposite movement
+			# (a VAT refund from the VAT provider): the category's own flow wins
+			# when the sign agrees with it, so the item lands on its row
+			pass
 		else:
 			flow = section
 		category = item.category if item.category in self.category_flow else UNCATEGORISED

@@ -479,7 +479,10 @@ def make_entry(args, adv_adj, update_outstanding, from_repost=False):
 	gle.flags.adv_adj = adv_adj
 	gle.flags.update_outstanding = update_outstanding or "Yes"
 	gle.flags.notify_update = False
-	if gle.is_cancelled or is_immutable_ledger_enabled():
+	# @dokos: the last clause covers the live reversal of a voucher whose VAT was already
+	# declared (cancel_with_declared_vat): it is is_cancelled = 0 but still points at a
+	# cancelled voucher, which link validation would refuse.
+	if gle.is_cancelled or is_immutable_ledger_enabled() or frappe.flags.allow_declared_vat_cancellation:
 		gle.flags.ignore_links = True
 	gle.submit()
 
@@ -719,6 +722,18 @@ def make_reverse_gl_entries(
 
 	immutable_ledger_enabled = is_immutable_ledger_enabled()
 
+	# @dokos: a voucher whose VAT is already declared may not be cancelled silently — the
+	# immutable ledger is disabled here, so both the original and the reversal would be flagged
+	# is_cancelled and the declared VAT would vanish from the ledger. One indexed read.
+	from erpnext.regional.doctype.france_tax_declaration_preparation.france_tax_declaration_preparation import (
+		check_vat_declaration_before_cancel,
+	)
+
+	check_vat_declaration_before_cancel(
+		voucher_type or (gl_entries and gl_entries[0].get("voucher_type")),
+		voucher_no or (gl_entries and gl_entries[0].get("voucher_no")),
+	)
+
 	# @dokos: stored GL rows always carry a name; a map the caller just built never does.
 	caller_built_map = bool(gl_entries) and any(not entry.get("name") for entry in gl_entries)
 
@@ -844,6 +859,16 @@ def make_reverse_gl_entries(
 				new_gle["posting_date"] = posting_date or frappe.form_dict.get("posting_date") or getdate()
 			elif posting_date:
 				new_gle["posting_date"] = posting_date
+
+			# @dokos: the reversal was never declared, so it must not inherit the original's
+			# vat_declaration stamp (deepcopy would carry it over and hide the reversal from
+			# the next declaration). When an Accounts Manager forced the cancellation of a
+			# declared voucher, the reversal is also booked LIVE and dated today so the next
+			# declaration picks it up as a regularisation.
+			new_gle["vat_declaration"] = None
+			if frappe.flags.allow_declared_vat_cancellation:
+				new_gle["is_cancelled"] = 0
+				new_gle["posting_date"] = getdate()
 
 			if new_gle["debit"] or new_gle["credit"]:
 				make_entry(new_gle, adv_adj, "Yes")

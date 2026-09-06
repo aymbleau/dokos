@@ -509,6 +509,12 @@ doc_events = {
 	"Payment Entry": {
 		# "on_trash": "erpnext.regional.check_deletion_permission", @dokos: not needed
 	},
+	"Journal Entry": {  # @dokos
+		# The VAT return / VAT payment entries a declaration generates post on the control
+		# accounts; stamping them the moment they hit the ledger keeps the next declaration
+		# from picking them up and cancelling the period out.
+		"on_submit": "erpnext.regional.doctype.france_tax_declaration_preparation.france_tax_declaration_preparation.stamp_vat_return_journal_entry",
+	},
 	"Address": {
 		"validate": [
 			"erpnext.regional.italy.utils.set_state_code",
@@ -854,6 +860,11 @@ global_search_doctypes = {
 
 ignore_links_on_delete = [
 	"Tax Withholding Entry",
+	# @dokos: a VAT declaration only *reports* the entries it consumed, it is not a dependency
+	# of the vouchers it read. Letting its detail rows raise LinkExistsError would replace the
+	# explicit French message of check_vat_declaration_before_cancel() (credit note vs
+	# cancellation, with the declaration name) by a generic "cannot cancel, it is linked".
+	"France Tax Declaration Preparation",
 ]
 
 additional_timeline_content = {"*": ["erpnext.telephony.doctype.call_log.call_log.get_linked_call_logs"]}

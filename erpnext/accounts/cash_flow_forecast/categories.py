@@ -108,7 +108,10 @@ DEFAULT_CATEGORIES = [
 	# @dokos: withholding tax on salaries (prélèvement à la source), paid to the DGFiP
 	("pas", "Withholding tax (PAS)", "Outflow", ["4421"], None, "#a31313", TAXES_GROUP_KEY),
 	("other_taxes", "Other taxes", "Outflow", ["63", "637"], "Other Taxes", "#d45252", TAXES_GROUP_KEY),
-	("vat", "VAT", "Outflow", ["4455"], "Taxes", "#941616", "outflows"),
+	# @dokos: the source was called "Taxes" while TaxesPayable was the only tax
+	# provider; VATPayable owns it now (legacy rows are read through
+	# ``LEGACY_SOURCE_ALIASES`` and rewritten by a patch)
+	("vat", "VAT", "Outflow", ["4455"], "VAT", "#941616", "outflows"),
 	("loan_repayments", "Loan repayments", "Outflow", ["16", "168"], None, "#4d0e0e", "outflows"),
 	("investments", "Investments", "Outflow", ["20", "21", "23", "27"], None, "#f79596", "outflows"),
 	("dividends", "Owner withdrawals and dividends", "Outflow", ["455", "457"], None, "#fdc2c2", "outflows"),
@@ -307,11 +310,33 @@ def _reparent_default_category(name: str, parent: str | None):
 	doc.save(ignore_permissions=True)
 
 
+def _refresh_forecast_source(name: str, forecast_source: str | None):
+	"""@dokos: keep the source of a default category in step with the code.
+
+	``forecast_source`` is a system field (which provider fills the row), not a
+	user mapping: when a provider is renamed — "Taxes" became "VAT" — the
+	existing trees have to follow, or the category silently stops receiving its
+	items. Only an empty value or the legacy name of *this* source is rewritten,
+	so a category the user pointed at another provider keeps its choice.
+	"""
+	from erpnext.accounts.cash_flow_forecast.providers.base import legacy_source_names
+
+	if not forecast_source:
+		return
+
+	current = frappe.db.get_value("Cash Flow Category", name, "forecast_source")
+	if current == forecast_source or current not in [None, "", *legacy_source_names(forecast_source)]:
+		return
+
+	frappe.db.set_value("Cash Flow Category", name, "forecast_source", forecast_source)
+
+
 def _get_or_create_category(
 	name, flow, parent, is_group, sort_order, created, color=None, forecast_source=None, prefixes=None
 ):
 	if frappe.db.exists("Cash Flow Category", name):
 		_reparent_default_category(name, parent)
+		_refresh_forecast_source(name, forecast_source)  # @dokos
 		return name
 
 	doc = frappe.get_doc(
@@ -479,7 +504,11 @@ class CategoryResolver:
 
 	def resolve_source(self, source: str, flow: str | None = None) -> str | None:
 		"""Category declared as the landing place of a forecast source."""
-		filters = {"forecast_source": source, "disabled": 0, "is_group": 0}
+		from erpnext.accounts.cash_flow_forecast.providers.base import legacy_source_names
+
+		# @dokos: a tree seeded before a provider was renamed still carries the
+		# old source name until the patch (or setup_default_categories) runs
+		filters = {"forecast_source": ("in", legacy_source_names(source)), "disabled": 0, "is_group": 0}
 		if flow:
 			filters["flow"] = flow
 		names = frappe.get_all(
