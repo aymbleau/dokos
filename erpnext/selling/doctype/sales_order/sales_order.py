@@ -3,7 +3,7 @@
 
 
 import json
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 
 import frappe
 import frappe.utils
@@ -1099,3 +1099,10 @@ def get_potentially_billable_sales_orders(
 		.offset(cint(start))
 		.run(as_dict=True)
 	)
+
+
+# @dokos: make_sales_invoice lives in mapper.py since the mapper extraction, but several
+# callers (incl. accounts/doctype/subscription/subscription_transaction.py) still import it
+# from this module. Upstream defines it here, so an upstream hunk appended to the tail of
+# this file lands exactly on this re-export -- keep it last and keep this comment.
+from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice  # @dokos
