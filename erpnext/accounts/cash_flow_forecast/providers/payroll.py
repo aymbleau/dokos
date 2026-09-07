@@ -44,6 +44,8 @@ class PayrollProjection(CashFlowProvider):
 					party=None,
 					voucher_type="Salary Slip",
 					voucher_no=None,
+					category=self.default_category,
+					source=self.group,
 					confidence=PAYROLL_CONFIDENCE,
 				)
 			)

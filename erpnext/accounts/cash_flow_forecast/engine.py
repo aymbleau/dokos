@@ -5,22 +5,46 @@ from collections import defaultdict
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, add_months, cint, flt, getdate, nowdate
+from frappe.utils import add_days, add_months, cint, flt, get_first_day, get_last_day, getdate, nowdate
 
+from erpnext.accounts.cash_flow_forecast.actuals import get_actuals
+from erpnext.accounts.cash_flow_forecast.categories import CategoryResolver, get_category_tree
 from erpnext.accounts.cash_flow_forecast.payment_behavior import PaymentBehavior
-from erpnext.accounts.cash_flow_forecast.periods import get_period_key_for_date, get_period_list
+from erpnext.accounts.cash_flow_forecast.periods import (
+	get_forecast_bounds,
+	get_period_key_for_date,
+	get_period_list,
+	split_periods,
+)
 from erpnext.accounts.cash_flow_forecast.providers import get_providers
+from erpnext.accounts.cash_flow_forecast.providers.base import ALL_MODES, MODE_COMMITTED
 from erpnext.accounts.cash_flow_forecast.providers.opening_balance import get_opening_balances
+from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import get_settings
+
+SECTIONS = ("Inflow", "Outflow")
+UNCATEGORISED = None
+BURN_MONTHS = 3
+
+MODE_ALIASES = {"committed": MODE_COMMITTED, "order book": "order_book", "order_book": "order_book"}
+
+
+def _empty_cell():
+	return {"actual": 0.0, "forecast": 0.0, "floor": 0.0, "count": 0, "actual_count": 0}
 
 
 class CashFlowForecast:
 	"""Cash flow forecast engine.
 
-	Aggregates the items of every registered provider into a period grid,
-	then derives running balances, a chart and headline KPIs.
+	Builds a grid of cash flow categories (rows) by periods (columns). Periods
+	before today show the realised bank movements, periods after today the
+	projections of every registered provider, and the period containing
+	today shows both: what has been cashed so far and what the whole period
+	is expected to reach.
 
-	Expected filters: company (required), bank_account or bank_accounts,
-	period_end_date, granularity (Weekly/Monthly), scenario.
+	Expected filters: company (required), bank_accounts (list) or
+	bank_account, granularity (Daily/Weekly/Monthly/Quarterly),
+	history_months, horizon_months (or period_start_date / period_end_date
+	overrides), mode (committed / order_book), scenario, today (tests).
 	"""
 
 	def __init__(self, filters):
@@ -28,7 +52,9 @@ class CashFlowForecast:
 		if not self.filters.company:
 			frappe.throw(_("Please select a company"))
 
+		settings = get_settings()
 		self.company = self.filters.company
+		self.today = getdate(self.filters.today or nowdate())
 		self.scenario = self.filters.scenario
 		self.scenario_doc = (
 			frappe.get_cached_doc("Cash Flow Forecast Scenario", self.scenario) if self.scenario else None
@@ -36,133 +62,323 @@ class CashFlowForecast:
 		self.excluded_sources = self.scenario_doc.get_excluded_sources() if self.scenario_doc else set()
 		# 0 is meaningful: any negative projected balance is worth flagging
 		self.threshold = flt(self.scenario_doc.minimum_cash_threshold) if self.scenario_doc else 0.0
-		self.granularity = self.filters.granularity or "Monthly"
+		self.granularity = self.filters.granularity or settings.default_granularity
+		self.mode = MODE_ALIASES.get(str(self.filters.mode or settings.default_mode).lower(), MODE_COMMITTED)
 		self.bank_accounts = self.filters.bank_accounts or (
 			[self.filters.bank_account] if self.filters.bank_account else None
 		)
 
-		period_end = getdate(self.filters.period_end_date or add_months(nowdate(), 6))
-		self.period_list = get_period_list(period_end, self.granularity)
+		history_months = (
+			cint(self.filters.history_months)
+			if self.filters.history_months is not None
+			else settings.default_history_months
+		)
+		horizon_months = cint(self.filters.horizon_months) or settings.default_horizon_months
+		start, end = get_forecast_bounds(history_months, horizon_months, self.today)
+		if self.filters.period_start_date:
+			start = getdate(self.filters.period_start_date)
+		if self.filters.period_end_date:
+			end = getdate(self.filters.period_end_date)
+		if start > self.today:
+			start = self.today
+
+		self.period_list = split_periods(get_period_list(end, self.granularity, start), self.today)
+		self.start_date = self.period_list[0].from_date
+		self.end_date = self.period_list[-1].to_date
+		self.resolver = CategoryResolver()
 
 		self.context = frappe._dict(
 			company=self.company,
 			bank_accounts=self.bank_accounts,
 			scenario=self.scenario,
-			period_start=self.period_list[0].from_date,
-			period_end=self.period_list[-1].to_date,
+			# providers project from today: the past is covered by the bank actuals
+			period_start=self.today,
+			period_end=self.end_date,
+			period_list=self.period_list,
+			today=self.today,
 			granularity=self.granularity,
+			mode=self.mode,
 			behavior=PaymentBehavior(self.company),
+			resolver=self.resolver,
 			filters=self.filters,
 		)
 
+	# ------------------------------------------------------------------
+	# run
+	# ------------------------------------------------------------------
+
 	def run(self):
-		self.opening = get_opening_balances(self.company, self.bank_accounts)
-		self.net_flows = defaultdict(float)
+		self.categories = get_category_tree()
+		self.category_flow = {row.name: row.flow for row in self.categories}
+		self.cells = defaultdict(lambda: defaultdict(_empty_cell))
+		self.details = defaultdict(list)
 
-		rows = []
-		opening_row = {"label": _("Initial Balance"), "is_total": True}
-		rows.append(opening_row)
-		rows.append({})
+		self.opening = get_opening_balances(self.company, self.bank_accounts, as_of=self.today)
+		self.opening_at_start = get_opening_balances(
+			self.company, self.bank_accounts, as_of=add_days(self.start_date, -1)
+		)["total"]
 
-		section_labels = {"Inflow": _("Cash Inflow"), "Outflow": _("Cash Outflow")}
-		for section, provider_classes in get_providers().items():
-			rows.append(
-				{
-					"label": section_labels.get(section, _(section)),
-					"can_be_edited": True,
-					"category": section,
-				}
-			)
-			for provider_class in provider_classes:
-				rows.extend(self._get_provider_rows(provider_class, section))
-			rows.append({})
+		self._collect_actuals()
+		self._collect_forecast()
+		self._close_current_period()
 
-		balance_row = self._get_balance_row(opening_row)
-		rows.append(balance_row)
+		rows = self._build_rows()
+		self._compute_balances(rows)
 
 		return frappe._dict(
 			columns=self.get_columns(),
 			rows=rows,
-			chart=self._get_chart(balance_row),
-			kpis=self._get_kpis(balance_row),
 			period_list=self.period_list,
+			periods=self.period_list,
+			categories=self.categories,
 			opening=self.opening,
+			opening_at_start=self.opening_at_start,
+			closing_balances=self.closing_balances,
+			balance_row=self.closing_row,
 			threshold=self.threshold,
-			alerts=self._get_alerts(balance_row),
+			threshold_breaches=self.closing_row["threshold_breaches"],
+			alerts=self._get_alerts(),
+			chart=self._get_chart(),
+			report_chart=self._get_report_chart(),
+			kpis=self._get_kpis(),
+			details=self.details,
+			mode=self.mode,
+			granularity=self.granularity,
+			today=self.today,
 			currency=frappe.get_cached_value("Company", self.company, "default_currency"),
 		)
 
-	def _get_provider_rows(self, provider_class, section):
-		if provider_class.group in self.excluded_sources:
-			return []
+	# ------------------------------------------------------------------
+	# collection
+	# ------------------------------------------------------------------
 
-		items = provider_class(self.context, section).get_items()
-		self._apply_scenario_assumptions(items, section, provider_class)
+	def _collect_actuals(self):
+		if self.start_date > self.today:
+			return
+		actuals = get_actuals(
+			self.company, self.start_date, min(self.end_date, self.today), bank_accounts=self.bank_accounts
+		)
+		for (category, flow), dates in actuals.items():
+			for date, cell in dates.items():
+				key = get_period_key_for_date(date, self.period_list, include_overdue_in_first=False)
+				if not key:
+					continue
+				target = self.cells[(flow, category)][key]
+				target["actual"] += flt(cell["amount"])
+				target["count"] += cint(cell["count"])
+				target["actual_count"] += cint(cell["count"])
 
-		grouped, standalone = [], []
-		for item in items:
-			period_key = get_period_key_for_date(item.date, self.period_list)
-			if not period_key:
-				continue
-			item.period_key = period_key
-			self.net_flows[period_key] += flt(item.amount)
-			(standalone if item.meta.get("standalone") else grouped).append(item)
+	def _collect_forecast(self):
+		for section, provider_classes in get_providers().items():
+			for provider_class in provider_classes:
+				if provider_class.group in self.excluded_sources:
+					continue
+				if self.mode not in getattr(provider_class, "modes", ALL_MODES):
+					continue
+				items = provider_class(self.context, section).get_items()
+				self._apply_scenario_assumptions(items, section, provider_class)
+				for item in items:
+					self._add_forecast_item(item, section, provider_class.group)
 
+	def _add_forecast_item(self, item, section, group):
+		key = get_period_key_for_date(item.date, self.period_list, today=self.today)
+		if not key:
+			return
+		item.period_key = key
+		item.source = item.source or group
+		flow = self.category_flow.get(item.category) if item.category else None
+		if flow == "Transfer":
+			flow = "Transfer"
+		else:
+			flow = section
+		category = item.category if item.category in self.category_flow else UNCATEGORISED
+		cell = self.cells[(flow, category)][key]
+		if item.floor:
+			cell["floor"] += flt(item.amount)
+		else:
+			cell["forecast"] += flt(item.amount)
+		cell["count"] += 1
+		self.details[(flow, category, key)].append(item)
+
+	def _close_current_period(self):
+		"""The current period's forecast is what the whole period should reach:
+		what is already cashed plus what is still expected. Floors raise the
+		expected part to their minimum."""
+		current = next((p for p in self.period_list if p.band == "current"), None)
+		for periods in self.cells.values():
+			for period in self.period_list:
+				cell = periods.get(period.key)
+				if not cell:
+					continue
+				if period.band == "past":
+					cell["forecast"] = 0.0
+					continue
+				already = cell["actual"] if current and period.key == current.key else 0.0
+				expected = cell["forecast"]
+				if cell["floor"]:
+					floor = cell["floor"]
+					# floors are signed like the section; compare magnitudes
+					if abs(already + expected) < abs(floor):
+						expected = floor - already
+				cell["forecast"] = already + expected
+
+	# ------------------------------------------------------------------
+	# rows
+	# ------------------------------------------------------------------
+
+	def _build_rows(self):
 		rows = []
-		if grouped:
-			rows.extend(self._build_group_rows(provider_class.group, grouped))
-		if standalone:
-			rows.extend(self._build_standalone_rows(standalone))
+		self.opening_row = self._row("opening", _("Opening Balance"))
+		rows.append(self.opening_row)
+
+		self.section_totals = {}
+		for section in SECTIONS:
+			rows.append(
+				self._row(
+					"section", _("Cash Inflows") if section == "Inflow" else _("Cash Outflows"), flow=section
+				)
+			)
+			rows.extend(self._category_rows(section))
+			uncategorised = self._uncategorised_row(section)
+			if uncategorised:
+				rows.append(uncategorised)
+			total = self._total_row(section)
+			self.section_totals[section] = total
+			rows.append(total)
+
+		transfer_rows = self._category_rows("Transfer") + list(
+			filter(None, [self._uncategorised_row("Transfer")])
+		)
+		if any(self._has_values(row) for row in transfer_rows):
+			rows.append(self._row("section", _("Internal Transfers"), flow="Transfer"))
+			rows.extend(transfer_rows)
+			total = self._total_row("Transfer")
+			self.section_totals["Transfer"] = total
+			rows.append(total)
+
+		self.net_row = self._row("net", _("Net Cash Flow"))
+		rows.append(self.net_row)
+		self.closing_row = self._row("closing", _("Closing Balance"))
+		rows.append(self.closing_row)
 		return rows
 
-	def _build_group_rows(self, group_label, items):
-		group_row = {"label": _(group_label)}
-		by_party = defaultdict(lambda: {"amounts": defaultdict(float), "vouchers": set()})
+	def _row(self, row_type, label, flow=None, category=None, indent=0, is_group=False, color=None):
+		return {
+			"id": f"{row_type}:{flow or ''}:{category or ''}",
+			"type": row_type,
+			"label": label,
+			"flow": flow,
+			"category": category,
+			"indent": indent,
+			"is_group": is_group,
+			"color": color,
+			"cells": {period.key: _empty_cell() for period in self.period_list},
+		}
 
-		for period in self.period_list:
-			group_row[period.key] = 0.0
-
-		for item in items:
-			group_row[item.period_key] += flt(item.amount)
-			party_data = by_party[item.party or ""]
-			party_data["amounts"][item.period_key] += flt(item.amount)
-			if item.voucher_no:
-				party_data["vouchers"].add(item.voucher_no)
-
-		rows = [group_row]
-		for party in sorted(by_party):
-			party_data = by_party[party]
-			if not party and not party_data["vouchers"]:
-				# nothing meaningful to show (e.g. projected payroll or taxes)
+	def _category_rows(self, flow):
+		rows = []
+		categories = [row for row in self.categories if row.flow == flow]
+		# a single top-level group is the section itself (the default tree has one
+		# per flow): its children are shown directly under the section header
+		top_groups = [c for c in categories if c.is_group and c.indent == 0]
+		collapse_top = len(top_groups) == 1 and all(c.indent > 0 or c.is_group for c in categories)
+		for category in categories:
+			if collapse_top and category.indent == 0:
 				continue
-			vouchers = sorted(party_data["vouchers"])
-			voucher_list = ", ".join(vouchers)
-			voucher_label = f"<span class='text-muted small'>| {voucher_list}</span>" if vouchers else ""
-			row = {
-				"label": f"{party} {voucher_label}".strip(),
-				"party": party,
-				"vouchers": vouchers,
-				"indent": 1,
-				"details": 1,
-			}
-			row.update(party_data["amounts"])
+			row = self._row(
+				"category",
+				category.name,
+				flow=flow,
+				category=category.name,
+				indent=category.indent + (0 if collapse_top else 1),
+				is_group=bool(category.is_group),
+				color=category.color,
+			)
+			members = (
+				[
+					c.name
+					for c in categories
+					if category.lft <= c.lft and c.rgt <= category.rgt and not c.is_group
+				]
+				if category.is_group
+				else [category.name]
+			)
+			for member in members:
+				self._add_cells(row, self.cells.get((flow, member)) or {})
 			rows.append(row)
-
 		return rows
 
-	def _build_standalone_rows(self, items):
-		rows_by_docname = {}
-		for item in items:
-			row = rows_by_docname.get(item.meta["docname"])
-			if not row:
-				row = {"label": item.meta.get("label")}
-				row.update({k: v for k, v in item.meta.items() if k not in ("standalone", "label")})
-				for period in self.period_list:
-					row[period.key] = 0.0
-				rows_by_docname[item.meta["docname"]] = row
-			row[item.period_key] += flt(item.amount)
+	def _uncategorised_row(self, flow):
+		cells = self.cells.get((flow, UNCATEGORISED))
+		if not cells:
+			return None
+		row = self._row("uncategorised", _("Uncategorised"), flow=flow, category=None, indent=1)
+		self._add_cells(row, cells)
+		return row if self._has_values(row) else None
 
-		return list(rows_by_docname.values())
+	def _total_row(self, flow):
+		label = {
+			"Inflow": _("Total Inflows"),
+			"Outflow": _("Total Outflows"),
+			"Transfer": _("Total Transfers"),
+		}[flow]
+		row = self._row("total", label, flow=flow)
+		for (cell_flow, _category), cells in self.cells.items():
+			if cell_flow == flow:
+				self._add_cells(row, cells)
+		return row
+
+	@staticmethod
+	def _add_cells(row, cells):
+		for key, cell in cells.items():
+			target = row["cells"].get(key)
+			if not target:
+				continue
+			target["actual"] += flt(cell["actual"])
+			target["forecast"] += flt(cell["forecast"])
+			target["count"] += cint(cell["count"])
+			target["actual_count"] += cint(cell.get("actual_count"))
+
+	@staticmethod
+	def _has_values(row):
+		return any(cell["actual"] or cell["forecast"] for cell in row["cells"].values())
+
+	# ------------------------------------------------------------------
+	# balances
+	# ------------------------------------------------------------------
+
+	def _compute_balances(self, rows):
+		running = flt(self.opening_at_start)
+		self.closing_balances = {}
+		breaches = []
+		for period in self.period_list:
+			net_actual = sum(
+				flt(total["cells"][period.key]["actual"]) for total in self.section_totals.values()
+			)
+			net_forecast = sum(
+				flt(total["cells"][period.key]["forecast"]) for total in self.section_totals.values()
+			)
+			self.opening_row["cells"][period.key] = {"actual": running, "forecast": running, "count": 0}
+			net = net_actual if period.band == "past" else net_forecast
+			self.net_row["cells"][period.key] = {"actual": net_actual, "forecast": net_forecast, "count": 0}
+			closing = running + net
+			# in the current period the realised closing is today's position
+			actual_closing = running + net_actual if period.band != "future" else None
+			self.closing_row["cells"][period.key] = {
+				"actual": actual_closing if actual_closing is not None else closing,
+				"forecast": closing,
+				"count": 0,
+			}
+			self.closing_balances[period.key] = closing
+			if period.band != "past" and closing < self.threshold:
+				breaches.append(period.key)
+			running = closing
+
+		self.closing_row["threshold_breaches"] = breaches
+
+	# ------------------------------------------------------------------
+	# scenario assumptions
+	# ------------------------------------------------------------------
 
 	def _apply_scenario_assumptions(self, items, section, provider_class):
 		"""Mutate provider items according to the selected scenario.
@@ -185,40 +401,49 @@ class CashFlowForecast:
 				item.date = getdate(add_days(item.date, shift))
 			item.amount = flt(item.amount) * factor
 
-	def _get_balance_row(self, opening_row):
-		balance_row = {"label": _("Balance"), "is_total": True}
-		running_balance = flt(self.opening["total"])
+	# ------------------------------------------------------------------
+	# outputs
+	# ------------------------------------------------------------------
 
-		for period in self.period_list:
-			opening_row[period.key] = running_balance
-			running_balance += flt(self.net_flows.get(period.key))
-			balance_row[period.key] = running_balance
-
-		balance_row["threshold_breaches"] = [
-			period.key for period in self.period_list if flt(balance_row[period.key]) < self.threshold
-		]
-		return balance_row
-
-	def _get_alerts(self, balance_row):
+	def _get_alerts(self):
 		return [
 			{
 				"period": period.label,
 				"key": period.key,
-				"balance": flt(balance_row[period.key]),
+				"balance": flt(self.closing_balances[period.key]),
 				"threshold": self.threshold,
 			}
 			for period in self.period_list
-			if period.key in balance_row["threshold_breaches"]
+			if period.key in self.closing_row["threshold_breaches"]
 		]
 
-	def _get_chart(self, balance_row):
+	def _get_chart(self):
+		points = []
+		for period in self.period_list:
+			inflow = self.section_totals["Inflow"]["cells"][period.key]
+			outflow = self.section_totals["Outflow"]["cells"][period.key]
+			points.append(
+				{
+					"key": period.key,
+					"label": period.label,
+					"band": period.band,
+					"inflow_actual": flt(inflow["actual"]),
+					"inflow_forecast": flt(inflow["forecast"]),
+					"outflow_actual": flt(outflow["actual"]),
+					"outflow_forecast": flt(outflow["forecast"]),
+					"balance": flt(self.closing_balances[period.key]),
+				}
+			)
+		return {"points": points, "threshold": self.threshold, "today_balance": flt(self.opening["total"])}
+
+	def _get_report_chart(self):
 		return {
 			"data": {
 				"labels": [period.label for period in self.period_list],
 				"datasets": [
 					{
 						"name": _("Projected Balance"),
-						"values": [flt(balance_row.get(period.key)) for period in self.period_list],
+						"values": [flt(self.closing_balances[period.key]) for period in self.period_list],
 					}
 				],
 			},
@@ -228,14 +453,44 @@ class CashFlowForecast:
 			"fieldtype": "Currency",
 		}
 
-	def _get_kpis(self, balance_row):
-		lowest_period = min(self.period_list, key=lambda period: flt(balance_row.get(period.key)))
-		return frappe._dict(
-			opening_balance=flt(self.opening["total"]),
-			closing_balance=flt(balance_row.get(self.period_list[-1].key)),
-			lowest_balance=flt(balance_row.get(lowest_period.key)),
-			lowest_balance_period=lowest_period.label,
+	def _get_kpis(self):
+		projected = [period for period in self.period_list if period.band != "past"] or self.period_list
+		lowest = min(projected, key=lambda period: flt(self.closing_balances[period.key]))
+		today_balance = flt(self.opening["total"])
+		burn = self._average_net_flow()
+		# bank movements still to sort (forecast items without a category are a mapping gap, not a task)
+		uncategorised = sum(
+			cint(cell["actual_count"])
+			for (_flow, category), cells in self.cells.items()
+			if category is UNCATEGORISED
+			for cell in cells.values()
 		)
+		return frappe._dict(
+			opening_balance=today_balance,
+			closing_balance=flt(self.closing_balances[self.period_list[-1].key]),
+			lowest_balance=flt(self.closing_balances[lowest.key]),
+			lowest_balance_period=lowest.label,
+			lowest_balance_key=lowest.key,
+			average_net_flow=burn,
+			runway_months=(today_balance / -burn) if burn < 0 and today_balance > 0 else None,
+			customer_delay_days=self.context.behavior.median_delay("Customer"),
+			supplier_delay_days=self.context.behavior.median_delay("Supplier"),
+			uncategorised_count=uncategorised,
+			alert_count=len(self.closing_row["threshold_breaches"]),
+		)
+
+	def _average_net_flow(self):
+		"""Average monthly net bank movement over the last complete months."""
+		end = add_days(get_first_day(self.today), -1)
+		start = get_first_day(add_months(self.today, -BURN_MONTHS))
+		actuals = get_actuals(self.company, start, end, bank_accounts=self.bank_accounts)
+		total = sum(
+			flt(cell["amount"])
+			for (_category, flow), dates in actuals.items()
+			if flow != "Transfer"
+			for cell in dates.values()
+		)
+		return total / BURN_MONTHS
 
 	def get_columns(self):
 		columns = [{"fieldname": "label", "fieldtype": "Data", "width": 400}]
@@ -251,3 +506,10 @@ class CashFlowForecast:
 				}
 			)
 		return columns
+
+	# ------------------------------------------------------------------
+	# drill-down
+	# ------------------------------------------------------------------
+
+	def get_cell_items(self, flow, category, period_key):
+		return self.details.get((flow, category or UNCATEGORISED, period_key), [])

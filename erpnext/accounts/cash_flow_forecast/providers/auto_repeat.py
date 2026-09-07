@@ -4,6 +4,7 @@
 import frappe
 from frappe.utils import add_days, add_to_date, flt, getdate
 
+from erpnext.accounts.cash_flow_forecast.allocation import voucher_account_weights
 from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem, CashFlowProvider
 from erpnext.accounts.cash_flow_forecast.providers.subscriptions import get_billing_cycle_data
 
@@ -48,20 +49,20 @@ class RepeatedInvoices(CashFlowProvider):
 				continue
 
 			delay = self.context.behavior.get_delay(self.party_type, reference.party)
+			weights = voucher_account_weights(self.reference_doctype, auto_repeat.reference_document)
 
 			for schedule_date in iter_schedule_dates(
 				auto_repeat.next_schedule_date, auto_repeat.frequency, self.context.period_end
 			):
-				items.append(
-					CashFlowItem(
-						date=getdate(add_days(schedule_date, delay)),
-						amount=flt(reference.base_grand_total) * self.sign,
-						party=reference.party,
-						voucher_type=self.reference_doctype,
-						voucher_no=auto_repeat.reference_document,
-						confidence=0.9,
-					)
+				item = CashFlowItem(
+					date=getdate(add_days(schedule_date, delay)),
+					amount=flt(reference.base_grand_total) * self.sign,
+					party=reference.party,
+					voucher_type=self.reference_doctype,
+					voucher_no=auto_repeat.reference_document,
+					confidence=0.9,
 				)
+				items.extend(self.split_by_accounts(item, weights))
 
 		return items
 
@@ -122,15 +123,29 @@ class RepeatedJournalEntries(CashFlowProvider):
 						continue
 
 					delay = self.context.behavior.get_delay(line.party_type, line.party)
-					items.append(
-						CashFlowItem(
-							date=getdate(add_days(schedule_date, delay)),
-							amount=amount * (-1 if is_payable else 1),
-							party=line.party,
-							voucher_type="Journal Entry",
-							voucher_no=journal_entry.name,
-							confidence=0.9,
-						)
+					item = CashFlowItem(
+						date=getdate(add_days(schedule_date, delay)),
+						amount=amount * (-1 if is_payable else 1),
+						party=line.party,
+						voucher_type="Journal Entry",
+						voucher_no=journal_entry.name,
+						confidence=0.9,
 					)
+					# the party line settles a document: categorise through the
+					# expense / income lines of the same entry
+					items.extend(self.split_by_accounts(item, self._counterpart_weights(journal_entry)))
 
 		return items
+
+	@staticmethod
+	def _counterpart_weights(journal_entry):
+		weights = {}
+		for line in journal_entry.accounts:
+			if line.party_type:
+				continue
+			if frappe.get_cached_value("Account", line.account, "account_type") in ("Bank", "Cash"):
+				continue
+			amount = abs(flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency))
+			if amount:
+				weights[line.account] = weights.get(line.account, 0.0) + amount
+		return weights

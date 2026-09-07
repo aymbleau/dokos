@@ -1,0 +1,51 @@
+/*
+ * Tailwind entry for the widget. Every rule is rewritten under #cash-flow-forecast by
+ * postcss-prefix-selector (see vite.config.ts), preflight included.
+ *
+ * No `@import "frappe-ui/style.css"`: that file only adds the Inter font faces to the
+ * three directives below, and the desk already ships its fonts. The widget reads the
+ * host's font stack and radius so it looks native on a Frappe desk and on a Dodock one.
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+	font-family: var(--font-stack, "Inter", "InterVariable", system-ui, sans-serif);
+	color: var(--ink-gray-9);
+	--cf-radius: var(--border-radius, 8px);
+	--cf-accent: var(--btn-primary, var(--primary, var(--surface-gray-10)));
+	--cf-highlight: var(--highlight-color, var(--surface-gray-2));
+	--cf-in: var(--green-600);
+	--cf-out: var(--red-600);
+	--cf-alert-fg: var(--ink-amber-8, #6e4507);
+	--cf-alert-bg: var(--surface-amber-2, #fff4d9);
+	--cf-alert-line: var(--outline-amber-3, #ffe4a8);
+}
+
+[data-theme="dark"] {
+	--cf-in: var(--green-500);
+	--cf-out: var(--red-500);
+	--cf-highlight: var(--highlight-color, var(--surface-gray-3));
+}
+
+/* the desk page head indents its content by --padding-md: line the widget up with it */
+.cf-app {
+	padding: var(--padding-md, 15px) var(--padding-md, 15px) calc(var(--padding-md, 15px) * 2);
+}
+
+.cf-num {
+	font-variant-numeric: tabular-nums;
+}
+
+/* the breached low point: beats the card's own text-ink-gray-9 utility (both carry !important) */
+.cf-kpi-alert .text-3xl-semibold,
+.cf-kpi-alert .cf-kpi-caption {
+	color: var(--cf-alert-fg) !important;
+}
+
+/* the grid scrolls inside its card, the page never scrolls sideways */
+.cf-grid-scroll {
+	overflow: auto;
+	max-height: 70vh;
+}
