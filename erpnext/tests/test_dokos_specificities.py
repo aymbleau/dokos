@@ -461,6 +461,19 @@ Portal users → Contact link port (PR #57179) — 2nd hit of the CRMNote import
   (production_plan.js::format_schedule_date, port of PR #58094)                     -> HERE
   (TestDokosTwentyFourHourClock)
 
+Cash flow forecast v2 (@dokos additions living inside upstream files)
+- BankTransaction.set_cash_flow_allocations wired into before_validate /
+  before_update_after_submit, the cash-flow custom fields, Bank Transaction's
+  cash_flow_* fields in the JSON, and the forecast page loading the cashflow widget
+  manifest                                                                          -> HERE
+  (TestDokosCashFlowForecastWiring)
+- The React banking app RENDERS <CashFlowCategoryField> in both MatchAndReconcile.tsx
+  and SelectedTransactionDetails.tsx (the treasury category of a bank transaction).
+  MR !11747 / ft-pr-58817 rewrote VouchersSection from the upstream base and dropped the
+  MatchAndReconcile one while leaving its import behind — "imported" is not "rendered"
+                                                                                    -> HERE
+  (TestDokosCashFlowForecastWiring)
+
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)
@@ -792,6 +805,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosStockExceptionsModule,
 )
 from erpnext.tests.dokos_specificities.structural import (
+	TestDokosCashFlowForecastWiring,
 	TestDokosCompanyRestrictionPermlevel,
 	TestDokosDoctypeDomainRestriction,
 	TestDokosDoctypePermissionGrants,
@@ -826,6 +840,7 @@ __all__ = [
 	"TestDokosBomCreatorItemSelection",
 	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomStockAnalysis",
+	"TestDokosCashFlowForecastWiring",
 	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCompanyRegionalValidation",
 	"TestDokosCompanyRestrictionPermlevel",
