@@ -1,5 +1,5 @@
 <template>
-	<div class="transactions-table">
+	<div class="transactions-table" @click.capture="on_table_click">
 		<div class="rec-panel-head">
 			<div class="rec-panel-head__titles">
 				<h4 class="rec-panel-head__title">{{ __("Bank Transactions") }}</h4>
@@ -34,6 +34,15 @@
 		<div class="rec-panel-actions">
 			<button type="button" class="btn btn-default btn-sm" @click="auto_reconciliation">
 				{{ __("Automatic reconciliation") }}
+			</button>
+			<!-- @dokos: treasury category of the selected lines (see cash_flow_forecast.allocation) -->
+			<button
+				v-if="selected_transactions.length"
+				type="button"
+				class="btn btn-default btn-sm"
+				@click="set_cash_flow_category(selected_transactions.map((t) => t.name))"
+			>
+				{{ __("Set cash flow category") }}
 			</button>
 			<button
 				v-if="selected_transactions.length"
@@ -84,6 +93,28 @@ const formatAmount = (value, row) => (value ? format_currency(value, row.currenc
 const formatLink = (value) =>
 	value ? `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>` : "";
 
+const PROVENANCE_LABELS = {
+	Voucher: __("Accounting"),
+	Rule: __("Rule"),
+	"Bank Category": __("Bank category"),
+	Party: __("Party default"),
+	Manual: __("Manual"),
+};
+
+// @dokos: category chip; the provenance says where it comes from (accounting documents once reconciled)
+const formatCashFlowCategory = (value, row) => {
+	const escape = frappe.utils.escape_html;
+	const label = value ? escape(value) : __("Uncategorised");
+	const provenance = row.cash_flow_provenance ? PROVENANCE_LABELS[row.cash_flow_provenance] : "";
+	const title = provenance ? `${__("Source")}: ${provenance}` : __("Click to categorise");
+	const suffix = provenance
+		? `<span class="cf-category-chip__provenance">${escape(provenance)}</span>`
+		: "";
+	return `<a href="#" class="cf-category-chip ${
+		value ? "" : "cf-category-chip--empty"
+	}" data-name="${escape(row.name)}" title="${escape(title)}">${label}${suffix}</a>`;
+};
+
 const columns = [
 	{ field: "date", label: __("Date"), format: formatDate, sortable: true },
 	{ field: "bank_party_name", label: __("Party"), primary: true },
@@ -113,6 +144,14 @@ const columns = [
 		hidden: true,
 	},
 	{ field: "reference_number", label: __("Reference Number"), hidden: true },
+	// @dokos: cash flow category with its provenance; click the chip to change it
+	{
+		field: "cash_flow_category",
+		label: __("Cash Flow Category"),
+		html: true,
+		noSelect: true,
+		format: formatCashFlowCategory,
+	},
 	{
 		field: "amount",
 		label: __("Amount"),
@@ -164,6 +203,8 @@ function get_transaction_list() {
 					"bank_account",
 					"reference_number",
 					"bank_party_name",
+					"cash_flow_category", // @dokos
+					"cash_flow_provenance", // @dokos
 				],
 				filters: query_filters,
 				limit_page_length: 500,
@@ -187,6 +228,53 @@ function get_transaction_list() {
 				tableData.value = mapped_transactions;
 			});
 	}
+}
+
+// @dokos: categorisation of bank transactions for the cash flow forecast
+function on_table_click(event) {
+	const chip = event.target.closest(".cf-category-chip");
+	if (!chip) return;
+	event.preventDefault();
+	event.stopPropagation();
+	set_cash_flow_category([chip.dataset.name]);
+}
+
+function set_cash_flow_category(names) {
+	if (!names.length) return;
+	const current = names.length === 1 ? tableData.value.find((row) => row.name === names[0]) : null;
+	const dialog = new frappe.ui.Dialog({
+		title:
+			names.length === 1
+				? __("Cash Flow Category")
+				: __("Cash Flow Category for {0} transactions", [names.length]),
+		fields: [
+			{
+				fieldname: "cash_flow_category",
+				fieldtype: "Link",
+				options: "Cash Flow Category",
+				label: __("Cash Flow Category"),
+				default: current ? current.cash_flow_category : null,
+				description: __(
+					"Reconciled transactions take their category from the accounting documents; a category chosen here is kept whatever happens next. Leave empty to go back to the derived category."
+				),
+				get_query: () => ({ filters: { is_group: 0, disabled: 0 } }),
+			},
+		],
+		primary_action_label: __("Save"),
+		primary_action: (values) => {
+			dialog.hide();
+			frappe
+				.xcall("erpnext.accounts.cash_flow_forecast.api.set_cash_flow_allocations_bulk", {
+					bank_transactions: names,
+					category: values.cash_flow_category || null,
+				})
+				.then(() => {
+					frappe.show_alert({ message: __("Category saved"), indicator: "green" });
+					get_transaction_list();
+				});
+		},
+	});
+	dialog.show();
 }
 
 function change_filter(filter) {
@@ -496,5 +584,33 @@ defineExpose({
 	justify-content: center;
 	gap: 8px;
 	margin-top: 16px;
+}
+</style>
+
+<style scoped>
+/* @dokos: cash flow category chips rendered inside the child table */
+.transactions-table :deep(.cf-category-chip) {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 1px 8px;
+	border-radius: var(--radius-full, 999px);
+	background: var(--surface-gray-2, var(--bg-light-gray));
+	color: var(--ink-gray-8, var(--text-color));
+	font-size: var(--text-xs, 12px);
+	text-decoration: none;
+	white-space: nowrap;
+}
+.transactions-table :deep(.cf-category-chip:hover) {
+	background: var(--surface-gray-3, var(--gray-200));
+	text-decoration: none;
+}
+.transactions-table :deep(.cf-category-chip--empty) {
+	background: var(--surface-amber-2, #fff4d9);
+	color: var(--ink-amber-8, #6e4507);
+}
+.transactions-table :deep(.cf-category-chip__provenance) {
+	color: var(--ink-gray-5, var(--text-muted));
+	font-size: var(--text-tiny, 11px);
 }
 </style>
