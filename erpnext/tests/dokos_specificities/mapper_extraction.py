@@ -326,3 +326,146 @@ class TestDokosMapperArgsSlot(ERPNextTestSuite):
 			"UnboundLocalError at runtime — typically a port that reverted a parameter name "
 			"while keeping the dokos body that reads it:\n  " + "\n  ".join(offenders),
 		)
+
+
+class TestDokosControllerReExports(ERPNextTestSuite):
+	"""@dokos: the controllers that lost their ``make_*`` functions to ``mapper.py`` keep a
+	backward-compat re-export at the *tail* of the module.
+
+	Upstream still defines those functions in the controller, so an upstream hunk that appends
+	to the end of the controller (``@@ -930,3 +950,87 @@`` and friends) anchors on the same
+	trailing context and *replaces* the re-export instead of landing after it. Nothing warns:
+	the re-export carries no ``@dokos`` marker of its own, the file still compiles, every marker
+	count is unchanged, and the port's own tests import from ``mapper`` directly.
+
+	The breakage only shows up in the modules that kept the old import path -- for
+	``make_sales_invoice`` that is ``subscription/subscription_transaction.py`` (production
+	code: invoicing a subscription's Sales Order) plus seven test modules, all of which die at
+	*import* time with ``ImportError``.
+
+	MR !11745 (upstream PR #58751) ate exactly this one.
+	"""
+
+	def test_sales_order_still_reexports_make_sales_invoice(self):
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		self.assertTrue(
+			callable(getattr(sales_order, "make_sales_invoice", None)),
+			"sales_order.py must keep re-exporting make_sales_invoice from mapper.py: "
+			"subscription_transaction.py and seven test modules still import it from here",
+		)
+
+	def test_no_dangling_intra_app_imports(self):
+		"""Generic guard for the whole bug class (``project_upstream_port_dangling_reference``).
+
+		Every ``from erpnext.… import <name>`` that actually runs must resolve, or the importing
+		module dies with ``ImportError`` the first time anything touches it. A port that deletes
+		a symbol -- or overwrites a re-export -- while leaving its call sites in place produces
+		exactly this, and no marker scan or ``py_compile`` sees it.
+
+		Resolution is done on the AST: importing the whole app here would need a live site.
+		Imports inside ``if TYPE_CHECKING:`` never execute and are skipped, as are the retired
+		``erpnext/patches`` modules, which legitimately reference long-removed symbols.
+		"""
+		import ast
+		import pathlib
+
+		import erpnext
+
+		root = pathlib.Path(erpnext.__file__).parent
+		pkg_root = root.parent
+		exported_cache: dict[str, set[str] | None] = {}
+
+		def module_file(dotted):
+			rel = dotted.replace(".", "/")
+			for candidate in (pkg_root / f"{rel}.py", pkg_root / rel / "__init__.py"):
+				if candidate.exists():
+					return candidate
+			return None
+
+		def exported_names(dotted):
+			"""Names the module binds at any level, or None if it can't be resolved statically."""
+			if dotted in exported_cache:
+				return exported_cache[dotted]
+
+			path = module_file(dotted)
+			tree = None
+			if path:
+				try:
+					tree = ast.parse(path.read_text())
+				except SyntaxError:
+					tree = None
+
+			names: set[str] | None = None
+			if tree is not None:
+				names = set()
+				for node in ast.walk(tree):
+					if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+						names.add(node.name)
+					elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+						names.add(node.id)
+					elif isinstance(node, ast.arg):
+						names.add(node.arg)
+					elif isinstance(node, ast.ExceptHandler) and node.name:
+						names.add(node.name)
+					elif isinstance(node, ast.Import | ast.ImportFrom):
+						if isinstance(node, ast.ImportFrom) and any(a.name == "*" for a in node.names):
+							# a star import can supply anything; give up on this module
+							names = None
+							break
+						for alias in node.names:
+							names.add((alias.asname or alias.name).split(".")[0])
+
+			exported_cache[dotted] = names
+			return names
+
+		def type_checking_line_ranges(tree):
+			ranges = []
+			for node in ast.walk(tree):
+				if not isinstance(node, ast.If):
+					continue
+				if any(isinstance(n, ast.Name) and n.id == "TYPE_CHECKING" for n in ast.walk(node.test)):
+					# only the `if` body: an `else:` branch does run at import time
+					ranges.append((node.body[0].lineno, max(n.end_lineno for n in node.body)))
+			return ranges
+
+		offenders: list[str] = []
+
+		for path in sorted(root.rglob("*.py")):
+			if "patches" in path.relative_to(root).parts or "node_modules" in path.parts:
+				continue
+			try:
+				tree = ast.parse(path.read_text())
+			except SyntaxError:
+				continue
+
+			skip = type_checking_line_ranges(tree)
+
+			for node in ast.walk(tree):
+				if not isinstance(node, ast.ImportFrom) or node.level or not node.module:
+					continue
+				if node.module != "erpnext" and not node.module.startswith("erpnext."):
+					continue
+				if any(start <= node.lineno <= end for start, end in skip):
+					continue
+
+				names = exported_names(node.module)
+				if names is None:
+					continue
+
+				for alias in node.names:
+					if alias.name == "*" or alias.name in names:
+						continue
+					if module_file(f"{node.module}.{alias.name}"):
+						continue
+					offenders.append(
+						f"{path.relative_to(pkg_root)}:{node.lineno} "
+						f"`from {node.module} import {alias.name}` -- {alias.name} is not defined there"
+					)
+
+		self.assertEqual(
+			offenders,
+			[],
+			"ImportError at runtime: a port removed a symbol (or overwrote a backward-compat "
+			"re-export) but left its importers in place:\n  " + "\n  ".join(offenders),
+		)

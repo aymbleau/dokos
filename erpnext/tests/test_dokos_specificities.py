@@ -579,6 +579,13 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
   (TestDokosStockEntryOverTransferGuard)
+- The controllers that lost their make_* functions keep a backward-compat re-export at the
+  TAIL of the module; upstream still defines them there, so a hunk appended to the end of the
+  controller replaces the re-export instead of landing after it (MR !11745 / PR #58751 ate
+  sales_order.make_sales_invoice -> ImportError in subscription_transaction.py) -> HERE
+  (TestDokosControllerReExports)
+- Generic: every executed `from erpnext.… import <name>` resolves, so a removed symbol whose
+  call sites stayed behind cannot reach develop     -> HERE (TestDokosControllerReExports)
 
 accounts services/ extraction (the refactor dropped these wholesale)
 - Every GL entry carries the doc's accounting_journal (injected once in
@@ -716,6 +723,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosWorkOrderPreviewRoute,
 )
 from erpnext.tests.dokos_specificities.mapper_extraction import (
+	TestDokosControllerReExports,
 	TestDokosMapperArgsSlot,
 	TestDokosMapperSpecificities,
 	TestDokosStockEntryOverTransferGuard,
@@ -821,6 +829,7 @@ __all__ = [
 	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCompanyRegionalValidation",
 	"TestDokosCompanyRestrictionPermlevel",
+	"TestDokosControllerReExports",
 	"TestDokosCostCenterMerge",
 	"TestDokosCrmActivitiesTemplateEscaping",
 	"TestDokosCustomerStatus",
