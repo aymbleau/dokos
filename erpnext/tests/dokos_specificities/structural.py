@@ -818,3 +818,30 @@ class TestDokosCashFlowForecastWiring(ERPNextTestSuite):
 		source = path.read_text()
 		self.assertIn("/assets/erpnext/cashflow/", source)
 		self.assertIn("manifest.json", source)
+
+	def test_banking_app_renders_the_cash_flow_category_field(self):
+		"""@dokos: the treasury category selector on a bank transaction.
+
+		It is rendered in two places of the upstream React banking app: the "Match or
+		Create" panel (MatchAndReconcile) and the transaction detail sheet
+		(SelectedTransactionDetails). Both are pure upstream files a port rewrites
+		wholesale, and MR !11747 (ft-pr-58817) already dropped the MatchAndReconcile one
+		while leaving its import in place — so assert the component is *rendered*, not
+		merely imported.
+		"""
+		banking_src = Path(frappe.get_app_path("erpnext")).parent / "banking" / "src"
+		self.assertTrue(banking_src.is_dir(), f"banking app sources missing at {banking_src}")
+
+		for filename in ("MatchAndReconcile.tsx", "SelectedTransactionDetails.tsx"):
+			path = banking_src / "components" / "features" / "BankReconciliation" / filename
+			source = path.read_text(encoding="utf-8")
+			self.assertIn(
+				"<CashFlowCategoryField",
+				source,
+				f"@dokos CashFlowCategoryField is no longer rendered in banking/…/{filename}",
+			)
+			self.assertIn(
+				"@dokos",
+				source,
+				f"@dokos marker dropped from banking/…/{filename}",
+			)
