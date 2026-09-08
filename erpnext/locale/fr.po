@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-07 03:19+0000\n"
+"POT-Creation-Date: 2026-09-08 03:17+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -57968,7 +57968,7 @@ msgstr "Enregistrer les ventes au comptant de la journée incluant la TVA collec
 
 #: erpnext/regional/france/journal_entry_templates.py:344
 msgid "Record the funds released by a new bank loan."
-msgstr ""
+msgstr "Enregistrer les fonds libérés par un nouvel emprunt bancaire."
 
 #. Label of the recording_html (HTML) field in DocType 'Call Log'
 #: erpnext/telephony/doctype/call_log/call_log.json
@@ -59068,7 +59068,7 @@ msgstr "Date de fin de la répétition"
 
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.py:38
 msgid "Repeat End Date cannot be before the start date"
-msgstr ""
+msgstr "La date de fin de répétition ne peut pas être antérieure à la date de début."
 
 #. Option for the 'Source' (Select) field in DocType 'Cash Flow Forecast
 #. Excluded Source'
@@ -59080,13 +59080,13 @@ msgstr "Ecritures de journal répétées"
 #. Excluded Source'
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "Repeated Purchase Invoices"
-msgstr ""
+msgstr "Factures d'achat répétées"
 
 #. Option for the 'Source' (Select) field in DocType 'Cash Flow Forecast
 #. Excluded Source'
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "Repeated Sales Invoices"
-msgstr ""
+msgstr "Factures de vente répétées"
 
 #. Label of the replace (Button) field in DocType 'BOM Update Tool'
 #: erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json
@@ -59685,7 +59685,7 @@ msgstr "Date requise"
 #. Scenario'
 #: erpnext/accounts/doctype/cash_flow_forecast_scenario/cash_flow_forecast_scenario.json
 msgid "Required for scheduled cash threshold alerts"
-msgstr ""
+msgstr "Obligatoire pour les alertes de seuil de trésorerie planifiées"
 
 #. Label of the requirement (Data) field in DocType 'Contract Fulfilment
 #. Checklist'
@@ -60172,7 +60172,7 @@ msgstr "Champ du titre du résultat"
 
 #: erpnext/regional/france/journal_entry_templates.py:646
 msgid "Result of the year"
-msgstr ""
+msgstr "Résultat de l'année"
 
 #: erpnext/accounts/doctype/process_period_closing_voucher/process_period_closing_voucher.js:43
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:343
@@ -60218,7 +60218,7 @@ msgstr "Bénéfices Non Répartis"
 #: erpnext/regional/france/journal_entry_templates.py:667
 #: erpnext/regional/france/journal_entry_templates.py:751
 msgid "Retained earnings"
-msgstr ""
+msgstr "Bénéfices non distribués"
 
 #. Label of the retried (Int) field in DocType 'Bulk Transaction Log Detail'
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log_detail/bulk_transaction_log_detail.json
@@ -60463,15 +60463,15 @@ msgstr "Revenu"
 #. Scenario'
 #: erpnext/accounts/doctype/cash_flow_forecast_scenario/cash_flow_forecast_scenario.json
 msgid "Revenue Adjustment (%)"
-msgstr ""
+msgstr "Ajustement du chiffre d'affaires (%)"
 
 #: erpnext/regional/france/journal_entry_templates.py:523
 msgid "Revenue to accrue"
-msgstr ""
+msgstr "Chiffre d'affaires à comptabiliser"
 
 #: erpnext/regional/france/journal_entry_templates.py:442
 msgid "Revenue to defer"
-msgstr ""
+msgstr "Chiffre d'affaires à reporter"
 
 #. Label of the reversal_date (Date) field in DocType 'Adjustment Entry'
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
@@ -64120,7 +64120,7 @@ msgstr "Scénario"
 #: erpnext/accounts/cash_flow_forecast/alerts.py:64
 #, python-brace-format
 msgid "Scenario {0}: the projected balance falls below {1} in the following periods:"
-msgstr ""
+msgstr "Scénario {0} : le solde projeté passe en dessous de {1} dans les périodes suivantes :"
 
 #. Label of the schedule (Section Break) field in DocType 'Maintenance
 #. Schedule'
@@ -66196,7 +66196,7 @@ msgstr "Services"
 
 #: erpnext/regional/france/journal_entry_templates.py:500
 msgid "Services delivered but not yet invoiced to the customer."
-msgstr ""
+msgstr "Services rendus mais non encore facturés au client."
 
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -66674,7 +66674,7 @@ msgstr "Paramètres pour le module Vente"
 
 #: erpnext/regional/france/journal_entry_templates.py:125
 msgid "Settle the VAT payable balance with the Treasury."
-msgstr ""
+msgstr "Régler le solde de TVA exigible avec le Trésor public."
 
 #. Option for the 'Status' (Select) field in DocType 'Bank Transaction'
 #. Option for the 'Status' (Select) field in DocType 'Invoice Discounting'
@@ -66812,7 +66812,7 @@ msgstr "Type de partage"
 
 #: erpnext/regional/france/journal_entry_templates.py:741
 msgid "Share capital"
-msgstr ""
+msgstr "Capital social"
 
 #. Description of the 'VAT Inclusive Share' (Percent) field in DocType 'VAT
 #. Configuration Group Mapping'
@@ -67659,7 +67659,7 @@ msgstr "Taille"
 
 #: erpnext/regional/france/journal_entry_templates.py:684
 msgid "Skeleton for carrying the closing balance sheet forward into a new year."
-msgstr ""
+msgstr "Squelette pour reporter le solde du bilan de clôture vers une nouvelle année."
 
 #: erpnext/public/js/controllers/quality_inspection_dialog.js:146
 msgid "Skip"
@@ -67731,7 +67731,7 @@ msgstr "Petit"
 
 #: erpnext/regional/france/journal_entry_templates.py:299
 msgid "Small purchase settled straight out of the cash box."
-msgstr ""
+msgstr "Petit achat réglé directement depuis la caisse."
 
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:67
 msgid "Smoothing Constant"
@@ -67741,7 +67741,7 @@ msgstr "Constante de lissage"
 #. Snapshot'
 #: erpnext/accounts/doctype/cash_flow_forecast_snapshot/cash_flow_forecast_snapshot.json
 msgid "Snapshot Date"
-msgstr ""
+msgstr "Date de capture"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:44
 msgid "Soap & Detergent"
@@ -67749,11 +67749,11 @@ msgstr "Savons & Détergents"
 
 #: erpnext/regional/france/journal_entry_templates.py:213
 msgid "Social contributions on accrued leave"
-msgstr ""
+msgstr "Cotisations sociales sur les congés payés accumulés"
 
 #: erpnext/regional/france/journal_entry_templates.py:182
 msgid "Social security bodies"
-msgstr ""
+msgstr "Organismes de sécurité sociale"
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:66
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:112
@@ -68005,7 +68005,7 @@ msgstr "Approvisionné par le fournisseur"
 #. Forecast Scenario'
 #: erpnext/accounts/doctype/cash_flow_forecast_scenario/cash_flow_forecast_scenario.json
 msgid "Sources"
-msgstr ""
+msgstr "Sources"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/south_africa_vat_account/south_africa_vat_account.json
@@ -68102,7 +68102,7 @@ msgstr "Quantité de division doit être inférieure à la quantité de l'actif"
 
 #: erpnext/regional/france/journal_entry_templates.py:366
 msgid "Split a loan instalment between principal repayment and interest."
-msgstr ""
+msgstr "Répartir une échéance de prêt entre remboursement du capital et intérêts."
 
 #: banking/src/components/features/ActionLog/ActionLogDialogBody.tsx:191
 #, python-brace-format
@@ -70950,7 +70950,7 @@ msgstr "Paramètres par défaut du fournisseur"
 #. Scenario'
 #: erpnext/accounts/doctype/cash_flow_forecast_scenario/cash_flow_forecast_scenario.json
 msgid "Supplier Delay Shift (Days)"
-msgstr ""
+msgstr "Décalage des délais fournisseurs (jours)"
 
 #. Label of the supplier_delivery_note (Data) field in DocType 'Purchase
 #. Receipt'
@@ -73008,7 +73008,7 @@ msgstr "Catégorie de taxe du modèle : {0}"
 #: erpnext/regional/france/journal_entry_templates.py:906
 #, python-brace-format
 msgid "Template {0} is not balanced: it needs at least one debit and one credit row"
-msgstr ""
+msgstr "Le modèle {0} n'est pas équilibré : il nécessite au moins une ligne de débit et une ligne de crédit."
 
 #: erpnext/public/js/accounts/journal_entry_ledger.js:1141
 #, python-brace-format
@@ -73675,7 +73675,7 @@ msgstr "Les {0} suivants ont été créés: {1}"
 
 #: erpnext/accounts/cash_flow_forecast/periods.py:29
 msgid "The forecast end date must be in the future"
-msgstr ""
+msgstr "La date de fin prévisionnelle doit être dans le futur."
 
 #. Description of the 'How often should sales data be updated in
 #. Company/Project?' (Select) field in DocType 'Selling Settings'
@@ -74766,7 +74766,7 @@ msgstr "Ce {} sera traité comme un transfert de matériel."
 
 #: erpnext/accounts/page/cash_flow_forecast/cash_flow_forecast_page/ForecastChart.vue:53
 msgid "Threshold"
-msgstr ""
+msgstr "Seuil"
 
 #. Option for the 'Under Withheld Reason' (Select) field in DocType 'Tax
 #. Withholding Entry'
@@ -77066,11 +77066,11 @@ msgstr "URL de suivi"
 
 #: erpnext/regional/france/journal_entry_templates.py:761
 msgid "Trade payables"
-msgstr ""
+msgstr "Dettes fournisseurs"
 
 #: erpnext/regional/france/journal_entry_templates.py:720
 msgid "Trade receivables"
-msgstr ""
+msgstr "Créances clients"
 
 #. Option for the 'Apply On' (Select) field in DocType 'Pricing Rule'
 #. Option for the 'Apply On' (Select) field in DocType 'Promotional Scheme'
@@ -79395,7 +79395,7 @@ msgstr "Facturation TTC par groupe"
 
 #: erpnext/regional/france/journal_entry_templates.py:124
 msgid "VAT Payment"
-msgstr ""
+msgstr "Paiement de TVA"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:72
 msgid "VAT Rates found"
@@ -79403,7 +79403,7 @@ msgstr "Taux de TVA trouvés"
 
 #: erpnext/regional/france/journal_entry_templates.py:110
 msgid "VAT Return"
-msgstr ""
+msgstr "Déclaration de TVA"
 
 #. Label of the vat_suspense_account (Dynamic Link) field in DocType 'Suspense
 #. VAT Accounts'
@@ -79414,13 +79414,13 @@ msgstr "Compte d'attente de TVA"
 #: erpnext/regional/france/journal_entry_templates.py:117
 #: erpnext/regional/france/journal_entry_templates.py:293
 msgid "VAT collected"
-msgstr ""
+msgstr "TVA collectée"
 
 #: erpnext/regional/france/journal_entry_templates.py:118
 #: erpnext/regional/france/journal_entry_templates.py:256
 #: erpnext/regional/france/journal_entry_templates.py:315
 msgid "VAT deductible"
-msgstr ""
+msgstr "TVA déductible"
 
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.html:47
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.py:123
@@ -79434,16 +79434,16 @@ msgstr "TVA sur les produits et autres sorties"
 
 #: erpnext/regional/france/journal_entry_templates.py:484
 msgid "VAT on invoices not received"
-msgstr ""
+msgstr "TVA sur factures non parvenues"
 
 #: erpnext/regional/france/journal_entry_templates.py:533
 msgid "VAT on invoices to be issued"
-msgstr ""
+msgstr "TVA sur factures à émettre"
 
 #: erpnext/regional/france/journal_entry_templates.py:119
 #: erpnext/regional/france/journal_entry_templates.py:131
 msgid "VAT payable to the Treasury"
-msgstr ""
+msgstr "TVA exigible envers le Trésor public"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:836
 #, python-brace-format
@@ -81540,7 +81540,7 @@ msgstr "Unité de mesure de poids"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #, python-format
 msgid "Weight of this entry in the forecast: 100% for certain flows, less for opportunities"
-msgstr ""
+msgstr "Poids de cette entrée dans le prévisionnel : 100 % pour les flux certains, moins pour les opportunités."
 
 #. Label of the weighting_function (Small Text) field in DocType 'Supplier
 #. Scorecard'
@@ -82297,7 +82297,7 @@ msgstr "Année de début ou de fin chevauche avec {0}. Pour l'éviter veuillez d
 
 #: erpnext/regional/france/journal_entry_templates.py:189
 msgid "Year-end accrual for paid leave and the related payroll taxes."
-msgstr ""
+msgstr "Provision de fin d'année pour les congés payés et les charges sociales correspondantes."
 
 #. Option for the 'Distribution Frequency' (Select) field in DocType 'Budget'
 #. Option for the 'Repeat' (Select) field in DocType 'Cash Flow Forecast Entry'
