@@ -1,0 +1,129 @@
+{
+ "actions": [],
+ "creation": "2026-09-04 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "defaults_section",
+  "default_horizon_months",
+  "default_history_months",
+  "column_break_defaults",
+  "default_granularity",
+  "default_mode",
+  "alerts_section",
+  "alert_role",
+  "categories_section",
+  "create_default_categories",
+  "column_break_categories",
+  "recompute_allocations"
+ ],
+ "fields": [
+  {
+   "fieldname": "defaults_section",
+   "fieldtype": "Section Break",
+   "label": "Forecast Defaults"
+  },
+  {
+   "default": "6",
+   "description": "Months projected after today when opening the forecast",
+   "fieldname": "default_horizon_months",
+   "fieldtype": "Int",
+   "label": "Default Horizon (Months)",
+   "non_negative": 1
+  },
+  {
+   "default": "3",
+   "description": "Past months of bank actuals shown before today",
+   "fieldname": "default_history_months",
+   "fieldtype": "Int",
+   "label": "Default History (Months)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_defaults",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Monthly",
+   "fieldname": "default_granularity",
+   "fieldtype": "Select",
+   "label": "Default Granularity",
+   "options": "Daily\nWeekly\nMonthly\nQuarterly"
+  },
+  {
+   "default": "Committed",
+   "description": "Committed: invoices, subscriptions, recurring documents, payroll and taxes. Order Book: also unbilled sales and purchase orders.",
+   "fieldname": "default_mode",
+   "fieldtype": "Select",
+   "label": "Default Mode",
+   "options": "Committed\nOrder Book"
+  },
+  {
+   "fieldname": "alerts_section",
+   "fieldtype": "Section Break",
+   "label": "Alerts"
+  },
+  {
+   "default": "Accounts Manager",
+   "description": "Users with this role are notified when a monitored scenario falls below its cash threshold",
+   "fieldname": "alert_role",
+   "fieldtype": "Link",
+   "label": "Alert Role",
+   "options": "Role"
+  },
+  {
+   "fieldname": "categories_section",
+   "fieldtype": "Section Break",
+   "label": "Categories"
+  },
+  {
+   "description": "Creates the standard category tree with its account mappings when no category exists yet",
+   "fieldname": "create_default_categories",
+   "fieldtype": "Button",
+   "label": "Create Default Categories"
+  },
+  {
+   "fieldname": "column_break_categories",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Recomputes the cash flow allocations of all submitted bank transactions in the background (manual allocations are kept)",
+   "fieldname": "recompute_allocations",
+   "fieldtype": "Button",
+   "label": "Recompute Allocations"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-09-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "Cash Flow Forecast Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

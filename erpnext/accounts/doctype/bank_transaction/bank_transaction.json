@@ -45,6 +45,12 @@
   "bank_party_name",
   "bank_party_account_number",
   "bank_party_iban",
+  "cash_flow_section",
+  "cash_flow_category",
+  "column_break_cash_flow",
+  "cash_flow_provenance",
+  "section_break_cash_flow_allocations",
+  "cash_flow_allocations",
   "extended_bank_statement_section",
   "included_fee",
   "excluded_fee"
@@ -350,6 +356,45 @@
    "label": "Matched Transaction Rule",
    "options": "Bank Transaction Rule",
    "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "cash_flow_section",
+   "fieldtype": "Section Break",
+   "label": "Cash Flow"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Main category of this transaction in the cash flow forecast, derived from the reconciled vouchers (see allocations)",
+   "fieldname": "cash_flow_category",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Cash Flow Category",
+   "options": "Cash Flow Category",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_cash_flow",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "cash_flow_provenance",
+   "fieldtype": "Select",
+   "label": "Cash Flow Provenance",
+   "options": "\nVoucher\nRule\nBank Category\nParty\nManual",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_cash_flow_allocations",
+   "fieldtype": "Section Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "cash_flow_allocations",
+   "fieldtype": "Table",
+   "label": "Cash Flow Allocations",
+   "options": "Bank Transaction Cash Flow Allocation"
   }
  ],
  "grid_page_length": 50,

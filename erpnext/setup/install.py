@@ -29,6 +29,7 @@ def after_install():
 	create_marketing_campaign_custom_fields()
 	create_address_and_contact_custom_fields()
 	create_custom_company_links()
+	create_cash_flow_custom_fields()  # @dokos
 	add_all_roles_to("Administrator")
 	for role in ["Customer", "Supplier"]:  # @dokos
 		frappe.db.set_value("Role", role, "desk_access", 0)
@@ -258,6 +259,49 @@ def create_custom_company_links():
 				},
 			],
 		},
+	)
+
+
+def create_cash_flow_custom_fields():
+	"""@dokos: default cash flow category on the doctypes that feed the
+	pre-reconciliation categorisation of bank transactions (see
+	erpnext.accounts.cash_flow_forecast.categorize)."""
+	link = {
+		"label": _("Cash Flow Category"),
+		"fieldname": "cash_flow_category",
+		"fieldtype": "Link",
+		"options": "Cash Flow Category",
+		"translatable": 0,
+	}
+	create_custom_fields(
+		{
+			"Customer": [
+				{
+					**link,
+					"insert_after": "customer_group",
+					"description": _(
+						"Category proposed for this customer's receipts before they are reconciled"
+					),
+				}
+			],
+			"Supplier": [
+				{
+					**link,
+					"insert_after": "supplier_group",
+					"description": _(
+						"Category proposed for this supplier's payments before they are reconciled"
+					),
+				}
+			],
+			"Bank Transaction Rule": [
+				{
+					**link,
+					"insert_after": "account",
+					"description": _("Cash flow category assigned to the transactions matched by this rule"),
+				}
+			],
+		},
+		ignore_validate=True,
 	)
 
 

@@ -84,6 +84,8 @@ def get_bank_transactions(
 			"party",
 			"status",
 			"matched_transaction_rule",
+			"cash_flow_category",  # @dokos: treasury category shown in the reconciliation tool
+			"cash_flow_provenance",  # @dokos
 		],
 		filters=filters,
 		order_by="date",
