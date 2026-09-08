@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Dokos SAS and contributors
 # For license information, please see license.txt
 
+import json
+
 import frappe
 from frappe.utils import flt, today
 
@@ -108,7 +110,8 @@ class TestCashFlowAllocation(ERPNextTestSuite):
 		self.assertFalse(transaction.cash_flow_allocations)
 
 		reconcile_vouchers(
-			transaction.name, [{"payment_doctype": "Payment Entry", "payment_name": payment.name}]
+			transaction.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": payment.name}]),
 		)
 		transaction.reload()
 
@@ -167,7 +170,8 @@ class TestCashFlowAllocation(ERPNextTestSuite):
 		payment = self.make_payment(invoice)
 		transaction = self.make_bank_transaction(deposit=payment.paid_amount)
 		reconcile_vouchers(
-			transaction.name, [{"payment_doctype": "Payment Entry", "payment_name": payment.name}]
+			transaction.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": payment.name}]),
 		)
 		transaction.reload()
 
@@ -203,7 +207,8 @@ class TestCashFlowAllocation(ERPNextTestSuite):
 		payment = self.make_payment(invoice)
 		transaction = self.make_bank_transaction(deposit=payment.paid_amount)
 		reconcile_vouchers(
-			transaction.name, [{"payment_doctype": "Payment Entry", "payment_name": payment.name}]
+			transaction.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": payment.name}]),
 		)
 		frappe.db.delete("Bank Transaction Cash Flow Allocation", {"parent": transaction.name})
 		frappe.db.set_value("Bank Transaction", transaction.name, "cash_flow_category", None)
