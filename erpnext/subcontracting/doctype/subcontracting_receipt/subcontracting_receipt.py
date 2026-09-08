@@ -1188,8 +1188,6 @@ class SubcontractingReceipt(SubcontractingController):
 						dimensions=get_custom_dimension_overrides(entry),
 					)
 
-					# Reclass leg: keeps the item's dimensions so it nets against the base item
-					# entry posted to the same expense account.
 					account_currency = get_account_currency(item.expense_account)
 
 					self.add_gl_entry(
@@ -1333,6 +1331,14 @@ def make_purchase_receipt(
 						not doc.is_tax_withholding_account and (is_first_order or doc.charge_type == "Actual")
 					),
 				},
+				"postprocess": update_item,
+				"condition": lambda doc: doc.name in po_sr_item_dict,
+			},
+			"Purchase Taxes and Charges": {
+				"doctype": "Purchase Taxes and Charges",
+				"reset_value": True,
+				# for POs created in earlier version with tax_withholding_row
+				"condition": lambda doc: not doc.is_tax_withholding_account,
 			},
 			target_doc,
 			postprocess=post_process,

@@ -815,11 +815,8 @@ class ProductionPlan(Document):
 			sre_doc.cancel()
 
 	@frappe.whitelist()
-	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:
+	def set_status(self, close: bool | None = None, update_bin: bool = False):
 		self.check_permission("write")
-
-		if close is None and self.status == "Closed":
-			return
 
 		self.status = {0: "Draft", 1: "Submitted", 2: "Cancelled"}.get(self.docstatus)
 
@@ -893,7 +890,6 @@ class ProductionPlan(Document):
 	def make_work_order(self):
 		from erpnext.manufacturing.doctype.work_order.work_order import get_default_warehouse
 
-		self.validate_plan_is_open()
 		self.reload()
 		wo_list, po_list = [], []
 		subcontracted_po = {}
@@ -1096,10 +1092,9 @@ class ProductionPlan(Document):
 		"""Create Material Requests grouped by Sales Order and Material Request Type"""
 		material_request_list = []
 		material_request_map = {}
-		draft_qty = self.get_draft_requested_qty()
 
 		for item in self.mr_items:
-			qty_to_request = get_qty_to_request(item, draft_qty)
+			qty_to_request = flt(flt(item.quantity) - flt(item.requested_qty), item.precision("quantity"))
 			if qty_to_request <= 0:
 				continue
 
@@ -1711,27 +1706,13 @@ def get_material_request_items(
 	shortage_bin,
 ):
 	required_qty = _required_qty_for_mr(
-		row, ignore_existing_ordered_qty, warehouse, shortage_bin, consumed_qty, include_safety_stock
+		row, ignore_existing_ordered_qty, warehouse, bin_dict, consumed_qty, include_safety_stock
 	)
 
 	item_group_defaults = get_item_group_defaults(row.item_code, company)
 
-	if not row["purchase_uom"]:
-		row["purchase_uom"] = row["stock_uom"]
-
-	if row["purchase_uom"] != row["stock_uom"]:
-		if not (row["conversion_factor"] or frappe.flags.show_qty_in_stock_uom):
-			frappe.throw(
-				_("UOM Conversion factor ({0} -> {1}) not found for item: {2}").format(
-					row["purchase_uom"], row["stock_uom"], row.item_code
-				)
-			)
-
 	if frappe.db.get_value("UOM", row["purchase_uom"], "must_be_whole_number"):
 		required_qty = ceil(required_qty)
-
-	if include_safety_stock:
-		required_qty += flt(row["safety_stock"])
 
 	item_details = frappe.get_cached_value("Item", row.item_code, ["purchase_uom", "stock_uom"], as_dict=1)
 
@@ -1739,11 +1720,11 @@ def get_material_request_items(
 	if purchase_uom:
 		conversion_factor = get_conversion_factor(row.item_code, purchase_uom).get("conversion_factor") or 1.0
 
-	precision = frappe.get_precision("Material Request Plan Item", "quantity")
+	min_order_qty = flt(row.get("min_order_qty")) if doc.get("consider_minimum_order_qty") else 0
 	return {
 		"item_code": row.item_code,
 		"item_name": row.item_name,
-		"quantity": flt(required_qty / conversion_factor, precision),
+		"quantity": _quantity_in_purchase_uom(required_qty, conversion_factor, min_order_qty),
 		"conversion_factor": conversion_factor,
 		"required_bom_qty": row.get("qty"),
 		"stock_uom": row.get("stock_uom"),
@@ -1765,48 +1746,6 @@ def get_material_request_items(
 		"main_item_code": row.get("main_bom_item"),
 		"from_bom": row.get("main_bom"),
 	}
-
-
-def consolidate_subcontracted_po(subcontracted_po, subcontracted_qty):
-	items_to_remove = defaultdict(list)
-	for supplier, items in subcontracted_po.items():
-		for item in items:
-			ordered_qty = flt(subcontracted_qty.get(item.name))
-			if flt(item.qty) <= ordered_qty:
-				items_to_remove[supplier].append(item)
-			elif ordered_qty:
-				item.qty -= ordered_qty
-
-		subcontracted_po[supplier] = [item for item in items if item not in items_to_remove[supplier]]
-	return {key: value for key, value in subcontracted_po.items() if value}
-
-
-def get_requested_sub_assemblies(doc):
-	requested_sub_assemblies = {}
-	for row in doc.get("sub_assembly_items") or []:
-		row = frappe._dict(row)
-		if row.type_of_manufacturing == "Material Request":
-			requested_sub_assemblies.setdefault(row.production_plan_item, set()).add(
-				(row.production_item, row.bom_no)
-			)
-
-	return requested_sub_assemblies
-
-
-def round_up_whole_uom(quantity, uom):
-	if uom and frappe.get_cached_value("UOM", uom, "must_be_whole_number"):
-		return ceil(quantity)
-	return quantity
-
-
-def get_mr_purchase_uom(row):
-	item_details = frappe.get_cached_value("Item", row.item_code, ["purchase_uom", "stock_uom"], as_dict=1)
-	if (
-		row.get("default_material_request_type") == "Purchase"
-		and item_details.purchase_uom
-		and item_details.purchase_uom != item_details.stock_uom
-	):
-		return item_details.purchase_uom
 
 
 def _quantity_in_purchase_uom(required_qty, conversion_factor, min_order_qty=0):
@@ -1990,6 +1929,8 @@ def _adjust_required_qty_for_uom(row, required_qty):
 				)
 			)
 
+	if frappe.db.get_value("UOM", row["purchase_uom"], "must_be_whole_number"):
+		required_qty = ceil(required_qty)
 	return required_qty
 
 
@@ -2088,11 +2029,7 @@ def _iter_mr_rows(doc):
 def get_items_for_material_requests(
 	doc: str | dict, warehouses: str | list[dict] | None = None, get_parent_warehouse_data: bool | None = None
 ):
-	frappe.has_permission("Production Plan", "read", throw=True)
-
 	doc = frappe._dict(json.loads(doc) if isinstance(doc, str) else doc)
-	_authorize_mr_request(doc, warehouses)
-	_validate_group_warehouse_target(doc)
 
 	if warehouses:
 		warehouses = list(set(get_warehouse_list(warehouses)))
@@ -2306,6 +2243,7 @@ def get_items_for_material_requests(
 				new_mr_items,
 				company,
 				consider_minimum_order_qty=doc.get("consider_minimum_order_qty"),
+				locations=locations_by_item[item.get("item_code")],
 			)
 
 		mr_items = new_mr_items
@@ -2332,29 +2270,10 @@ def get_items_for_material_requests(
 
 
 def get_materials_from_other_locations(
-	item, warehouses, new_mr_items, company, consider_minimum_order_qty=False
-):
-	from erpnext.stock.doctype.pick_list.pick_list import get_available_item_locations
-
-
-def _aggregate_bin_details(bin_list):
-	qty_fields = (
-		"projected_qty",
-		"actual_qty",
-		"ordered_qty",
-		"reserved_qty_for_production",
-		"planned_qty",
-	)
-	aggregated = {field: 0 for field in qty_fields}
-	for row in bin_list or []:
-		for field in qty_fields:
-			aggregated[field] += flt(row.get(field))
-	return aggregated
-
-
-def get_materials_from_other_locations(
 	item, warehouses, new_mr_items, company, consider_minimum_order_qty=False, locations=None
 ):
+	purchase_uom = frappe.db.get_value("Item", item.get("item_code"), "purchase_uom")
+
 	if locations is None:
 		locations = _get_transfer_locations([item], warehouses, company)[item.get("item_code")]
 
@@ -2369,9 +2288,13 @@ def get_materials_from_other_locations(
 
 	precision = frappe.get_precision("Material Request Plan Item", "quantity")
 	if flt(required_qty, precision) > 0:
+		if frappe.db.get_value("UOM", purchase_uom, "must_be_whole_number"):
+			required_qty = ceil(required_qty)
+
 		min_order_qty = flt(item.get("min_order_qty")) if consider_minimum_order_qty else 0
-		quantity = _quantity_in_purchase_uom(required_qty, item.get("conversion_factor"), min_order_qty)
-		item["quantity"] = round_up_whole_uom(quantity, item.get("uom"))
+		item["quantity"] = _quantity_in_purchase_uom(
+			required_qty, item.get("conversion_factor"), min_order_qty
+		)
 
 		new_mr_items.append(item)
 
@@ -2426,20 +2349,7 @@ def _transfer_from_locations(item, locations, new_mr_items, required_qty):
 		)
 		transfers_by_warehouse[warehouse] = new_dict
 		new_mr_items.append(new_dict)
-
-	# raise purchase request for remaining qty
-
-	precision = frappe.get_precision("Material Request Plan Item", "quantity")
-	if flt(required_qty, precision) > 0:
-		if consider_minimum_order_qty:
-			required_qty = max(required_qty, flt(item.get("min_order_qty")))
-
-		if frappe.db.get_value("UOM", purchase_uom, "must_be_whole_number"):
-			required_qty = ceil(required_qty)
-
-		item["quantity"] = flt(required_qty / item.get("conversion_factor"), precision)
-
-		new_mr_items.append(item)
+	return required_qty
 
 
 @frappe.whitelist()

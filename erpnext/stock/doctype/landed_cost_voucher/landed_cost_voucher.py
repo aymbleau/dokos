@@ -94,7 +94,6 @@ class LandedCostVoucher(Document):
 
 		self.set_applicable_charges_on_item()
 		self.set_total_vendor_invoices_cost()
-		self.validate_vendor_invoice_claims()
 		self.validate_mandatory_dimensions()
 
 	def set_total_vendor_invoices_cost(self):
@@ -205,29 +204,7 @@ class LandedCostVoucher(Document):
 					exc=IncorrectCompanyValidationError,
 				)
 
-	def validate_charge_account_types(self):
-		for row in self.taxes:
-			if not row.expense_account:
-				continue
-
-			account_type, is_group = frappe.get_cached_value(
-				"Account", row.expense_account, ["account_type", "is_group"]
-			)
-			if account_type == "Stock" or is_group:
-				frappe.throw(
-					_("Row {0}: Account {1} cannot be used for landed cost charges").format(
-						row.idx, frappe.bold(row.expense_account)
-					),
-					title=_("Incorrect Account"),
-				)
-
 	def validate_mandatory_dimensions(self):
-		"""Flag missing mandatory dimensions on the charge row that causes them.
-
-		The landed cost charges are posted as part of the *receipt document's* ledger, so
-		without this the user sees a GL Entry error raised from the middle of
-		`update_landed_cost`, naming an account but not the voucher row responsible.
-		"""
 		from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 			get_accounting_dimensions,
 			get_checks_for_pl_and_bs_accounts,
@@ -293,12 +270,6 @@ class LandedCostVoucher(Document):
 					)
 
 	def get_receipt_dimension(self, receipts, item, fieldname):
-		"""Resolve a dimension the way the GL composers do, minus the charge row itself.
-
-		Mirrors the composer fallback chain: LCV item row, then the receipt item row, then
-		the receipt document. Keep the two in step - if they disagree, this either blocks a
-		voucher that would have posted fine or lets one through that still fails downstream.
-		"""
 		if item.get(fieldname):
 			return item.get(fieldname)
 
@@ -744,11 +715,6 @@ def get_vendor_invoice_query(filters):
 
 
 def get_lcv_dimension_fields():
-	"""Every field whose value should travel from an LCV row onto the landed cost GL entry.
-
-	`get_accounting_dimensions()` covers custom dimensions only, so cost center and project
-	are prepended explicitly.
-	"""
 	from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 		get_accounting_dimensions,
 	)
@@ -757,23 +723,12 @@ def get_lcv_dimension_fields():
 
 
 def get_row_dimensions(tax_row, lcv_item, dimension_fields):
-	"""Resolve the dimensions of a landed cost charge: tax row first, then the LCV item row.
-
-	Blanks are left blank on purpose - the GL composers fall back to the receipt item and
-	then the receipt document from there.
-	"""
 	return frappe._dict(
 		{field: (tax_row.get(field) or lcv_item.get(field) or None) for field in dimension_fields}
 	)
 
 
 def get_custom_dimension_overrides(entry):
-	"""Custom dimension overrides for a landed cost GL entry.
-
-	Cost center and project are excluded because the composers pass them as explicit
-	arguments. Only truthy values are returned: `get_gl_dict` applies `args` last, so a
-	`None` here would wipe out the receipt item fallback instead of deferring to it.
-	"""
 	return {
 		dimension: value
 		for dimension, value in (entry.dimensions or {}).items()

@@ -24,7 +24,6 @@ from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry
 from erpnext.manufacturing.doctype.workstation.test_workstation import make_workstation
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.stock.doctype.item.test_item import make_item
-from erpnext.stock.doctype.material_request.test_material_request import make_material_request
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -275,6 +274,19 @@ class TestProductionPlanWorkOrderQuantities(ERPNextTestSuite):
 				second.qty = 10
 				second.submit()
 
+	def test_drafts_and_cancelled_orders_do_not_consume_quantity(self):
+		plan = self.make_plan()
+		for field in REFERENCE_FIELDS:
+			with self.subTest(field=field):
+				first = self.create_work_order(plan, field)
+				second = self.create_work_order(plan, field)
+				self.assertEqual(first.qty, second.qty)
+				first.submit()
+				self.assert_overproduction(second, 100)
+				first.cancel()
+				second.submit()
+				self.assert_pending_qty(plan, field, 0)
+
 	def test_process_loss_and_overproduction_allowance(self):
 		frappe.db.set_single_value("Manufacturing Settings", "overproduction_percentage_for_work_order", 10)
 		plan = self.make_plan()
@@ -299,7 +311,7 @@ class TestProductionPlanWorkOrderQuantities(ERPNextTestSuite):
 				first.submit()
 				stop_unstop(first.name, "Stopped")
 				self.assert_pending_qty(plan, field, 0)
-				stop_unstop(first.name, "Resumed")
+				stop_unstop(first.name, "Not Started")
 				close_work_order(first.name, "Closed")
 				self.assert_pending_qty(plan, field, 0)
 
@@ -330,7 +342,7 @@ class TestProductionPlanWorkOrderQuantities(ERPNextTestSuite):
 		plan.onload()
 		pending = plan.get_onload()["pending_work_order_qty"]["production_plan_item"]
 		self.assertEqual(pending[plan.po_items[0].name], 0)
-		self.assertEqual(pending[plan.po_items[1].name], 0)
+		self.assertEqual(pending[plan.po_items[1].name], 50)
 		second_name = frappe.db.get_value(
 			"Work Order", {"production_plan_item": plan.po_items[1].name, "docstatus": 0}, "name"
 		)
@@ -341,17 +353,6 @@ class TestProductionPlanWorkOrderQuantities(ERPNextTestSuite):
 	def test_material_request_plan_uses_remaining_quantity(self):
 		plan = self.make_plan(submit=False)
 		plan.get_items_from = "Material Request"
-		# @dokos: a plan sourced from Material Requests must have every row linked to its
-		# request (ProductionPlan.check_production_items), so plan from a real one.
-		material_request = make_material_request(
-			item_code=self.finished_good,
-			material_request_type="Manufacture",
-			qty=plan.po_items[0].planned_qty,
-			uom="Kg",
-			warehouse=self.warehouse,
-		)
-		plan.po_items[0].material_request = material_request.name
-		plan.po_items[0].material_request_item = material_request.items[0].name
 		plan.submit()
 		first = self.create_work_order(plan, "production_plan_item")
 		first.qty = 50

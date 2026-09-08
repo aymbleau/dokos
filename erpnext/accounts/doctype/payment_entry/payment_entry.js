@@ -108,6 +108,7 @@ frappe.ui.form.on("Payment Entry", {
 				};
 			}
 		});
+
 		frm.set_query("paid_to", function (doc) {
 			frm.events.validate_company(frm);
 

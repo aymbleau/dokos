@@ -1442,11 +1442,27 @@ class StockController(AccountsController):
 								account.base_amount * item.get(based_on_field) / total_item_cost
 							)
 						else:
-							# Pre-existing behaviour: this adds the item's full applicable charges once
-							# per tax row. Unreachable for submitted vouchers, since
-							# validate_applicable_charges_for_item rejects a zero total.
 							item_row.amount += item.applicable_charges / exchange_rate
 							item_row.base_amount += item.applicable_charges
+
+		return {key: list(charges.values()) for key, charges in item_account_wise_cost.items()}
+
+	def validate_inventory_dimension_mandatory(self):
+		# Mandatory inventory dimensions are enforced here (instead of via field-level `reqd`)
+		# so we can skip service rows and never block a document that is being cancelled.
+		if self.docstatus >= 2:
+			return
+
+		for table_field in ["items", "packed_items", "supplied_items"]:
+			rows = self.get(table_field)
+			if rows:
+				self.validate_mandatory_dimensions_in_table(rows)
+
+	def validate_mandatory_dimensions_in_table(self, rows):
+		child_doctype = rows[0].doctype
+		dimensions = get_mandatory_inventory_dimensions(child_doctype)
+		if not dimensions:
+			return
 
 		return {key: list(charges.values()) for key, charges in item_account_wise_cost.items()}
 

@@ -409,11 +409,6 @@ const VouchersSection = () => {
     }
 
     return <div className="mt-2 flex min-h-0 flex-1 flex-col">
-        {/* @dokos: treasury category of the selected line, derived from the vouchers once reconciled.
-            shrink-0 keeps it at its natural height in the flex column - only the voucher list below scrolls. */}
-        <div className="mb-3 shrink-0 rounded-md border px-3 py-2">
-            <CashFlowCategoryField transaction={selectedTransactions[0]} />
-        </div>
         <OptionsForSingleTransaction transaction={selectedTransactions[0]} />
     </div>
 }
