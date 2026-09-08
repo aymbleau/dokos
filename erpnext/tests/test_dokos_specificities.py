@@ -212,9 +212,11 @@ Expired quotation guidance (#656)
   the fix must live on the handler, not on a re-inserted StockEntry monolith copy         -> HERE (TestDokosStructuralGuards)
 - Work Order min-fraction material_transferred_for_manufacturing (pick-list flow, fg_completed_qty=0)
   + _has_transferred_material -> "In Process"   -> manufacturing/doctype/work_order/test_work_order.py
-- cash-flow snapshot weekly job in hooks.scheduler_events["weekly"]           -> develop only;
-  erpnext/accounts/cash_flow_forecast/ does not exist on this branch, so there is nothing to
-  guard here. Do NOT port the develop guard: it fails on a feature v5-fix never had.
+- cash-flow snapshot weekly job in hooks.scheduler_events["weekly"]           -> develop only
+  on v5-fix (no erpnext/accounts/cash_flow_forecast/ there); v5-dev carries the module since
+  dokos!11743, so keep the guard on the v5-dev side only.
+- Cash Flow Forecast page body is the Vite widget under erpnext/public/cashflow, loaded from
+  its manifest.json -- not a desk bundle (dokos!11730)                        -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries assigns accounting_number before using it (PR #56110 left a
   dangling ref -> NameError on every cancellation)                            -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries balance-checks a caller-supplied gl_map (the cancel path skips
@@ -1385,6 +1387,23 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		)
 		self.assertIn('account_type = "Receivable"', source)
 		self.assertIn('account_type = "Payable"', source)
+
+	def test_cash_flow_forecast_page_loads_the_widget_manifest(self):
+		# @dokos: the Cash Flow Forecast desk page no longer ships a
+		# cash-flow-forecast.bundle.js -- its body is the frappe-ui widget built by
+		# apps/erpnext/cashflow (Vite) into erpnext/public/cashflow, loaded on demand
+		# through its manifest.json (hashed filenames, frappe.require takes no ?v=).
+		# A refactor that puts the page back on a desk bundle silently serves a blank page.
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "accounts"
+			/ "page"
+			/ "cash_flow_forecast"
+			/ "cash_flow_forecast.js"
+		)
+		source = path.read_text()
+		self.assertIn("/assets/erpnext/cashflow/", source)
+		self.assertIn("manifest.json", source)
 
 	def test_receivable_payable_report_can_retain_ple_entries(self):
 		# @dokos: upstream's buffered/unbuffered cursor refactor (4c906ad5b1) frees the fetched
