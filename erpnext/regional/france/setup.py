@@ -8,9 +8,11 @@ from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cint, flt
 
+from erpnext.regional.france import vat_accounts  # @dokos
 from erpnext.regional.france.journal_entry_templates import (  # @dokos
 	create_default_journal_entry_templates,
 )
+from erpnext.regional.france.vat_accounts import setup_vat_settings  # @dokos
 from erpnext.setup.setup_wizard.operations.company_setup import (
 	create_accounting_journals,
 )
@@ -34,6 +36,7 @@ def setup(company=None, patch=True):
 			# @dokos: enqueued after commit on purpose — the rate-specific VAT accounts
 			# (445720, 445620) are created by Company.create_default_tax_template(), which
 			# runs AFTER install_country_fixtures() in Company.on_update.
+			frappe.enqueue(setup_vat_settings, company=company, enqueue_after_commit=True)  # @dokos
 			frappe.enqueue(
 				create_default_journal_entry_templates,
 				company=company,
@@ -358,34 +361,84 @@ def setup_suspense_accounts(company):
 			frappe.throw(_("Please set different account for VAT Suspense Account and VAT Control Account"))
 
 		for field in ("vat_suspense_account", "vat_control_account"):
-			if flt(frappe.db.get_value("Account", field, "tax_rate")) != flt(row.tax_rate):  # type: ignore
-				frappe.db.set_value("Account", field, "tax_rate", flt(row.tax_rate))
+			# @dokos: get_value() was called with the *field name* instead of the account
+			# stored in it, so it always compared the rate of a non-existent account.
+			account = row.get(field)
+			if not account:
+				continue
+			if flt(frappe.db.get_value("Account", account, "tax_rate")) != flt(row.tax_rate):  # type: ignore
+				frappe.db.set_value("Account", account, "tax_rate", flt(row.tax_rate))
 
 	if not doc.suspense_accounts_settings:
-		for acc_numbers in ("44574%", "44564%"):
+		# @dokos: pair each suspense account with the *control* account of the same rate.
+		# The role map is the arbiter, so the autoliquidation accounts (445662, 4452,
+		# 445718, 445663) can never be picked as a control account: a real site ended up
+		# with 44564200 paired to 44566200 because any 4456% account of the right rate
+		# was accepted.
+		suspense_roles = {
+			"44574%": (vat_accounts.ROLE_COLLECTED_SUSPENSE, vat_accounts.ROLE_COLLECTED_CONTROL),
+			"44564%": (vat_accounts.ROLE_DEDUCTIBLE_SUSPENSE, vat_accounts.ROLE_DEDUCTIBLE_CONTROL),
+		}
+		for acc_numbers, (suspense_role, control_role) in suspense_roles.items():
 			for account in frappe.get_all(
 				"Account",
 				filters=dict(
 					account_number=("like", acc_numbers), account_type="Tax", company=doc.name, is_group=0
 				),
-				fields=["name", "tax_rate"],
+				fields=["name", "account_number", "tax_rate"],
 			):
-				if control_account := frappe.db.get_value(
-					"Account",
-					dict(
-						account_number=("like", f"{acc_numbers[:4]}%"),
-						name=("!=", account.name),
-						tax_rate=account.tax_rate,
-						account_type="Tax",
-						company=doc.name,
-					),
-				):
+				if vat_accounts.resolve_role(account.account_number) != suspense_role:
+					continue
+
+				control_account = get_vat_control_account(doc.name, account, control_role)
+				if control_account:
 					suspense_account_doc: SuspenseVATAccounts = frappe.new_doc("Suspense VAT Accounts")  # type: ignore
 					suspense_account_doc.parenttype = "Company"
 					suspense_account_doc.parent = doc.name
 					suspense_account_doc.parentfield = "suspense_accounts_settings"
 					suspense_account_doc.account_doctype = "Account"
 					suspense_account_doc.vat_suspense_account = account.name
-					suspense_account_doc.vat_control_account = control_account  # type: ignore
+					suspense_account_doc.vat_control_account = control_account
 					suspense_account_doc.tax_rate = account.tax_rate
 					suspense_account_doc.insert(ignore_permissions=True)
+
+
+def get_vat_control_account(company, suspense_account, control_role):
+	"""@dokos: the control account of the same rate a suspense account transfers its VAT to.
+
+	Candidates are restricted to the accounts resolving to ``control_role``
+	(:mod:`erpnext.regional.france.vat_accounts`), which rules out the autoliquidation and
+	credit accounts of the same family. The most specific prefix wins, so ``445710`` is
+	preferred over a generic ``4457x`` account.
+	"""
+	candidates = frappe.get_all(
+		"Account",
+		filters=dict(
+			account_number=("like", f"{(suspense_account.account_number or '')[:4]}%"),
+			name=("!=", suspense_account.name),
+			tax_rate=suspense_account.tax_rate,
+			account_type="Tax",
+			is_group=0,
+			company=company,
+		),
+		fields=["name", "account_number"],
+		order_by="account_number asc",
+	)
+
+	best = None
+	best_length = 0
+	for candidate in candidates:
+		if vat_accounts.resolve_role(candidate.account_number) != control_role:
+			continue
+		length = max(
+			(
+				len(prefix)
+				for prefix in vat_accounts.ROLE_PREFIXES[control_role]
+				if (candidate.account_number or "").startswith(prefix)
+			),
+			default=0,
+		)
+		if length > best_length:
+			best, best_length = candidate.name, length
+
+	return best

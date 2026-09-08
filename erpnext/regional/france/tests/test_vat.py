@@ -73,7 +73,7 @@ class TestVATForFrance(ERPNextTestSuite):
 		if tax_template := frappe.db.get_value(
 			"Sales Taxes and Charges Template", dict(company=company, is_default=True)
 		):
-			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", False)
+			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", 0)
 
 	def tearDown(self):
 		super().tearDown()
@@ -266,13 +266,18 @@ class TestVATForFrance(ERPNextTestSuite):
 		)
 		accounts = [gl.account for gl in gl_entries]
 		self.assertIn(f"445642 - TVA déductible sur encaissements - 20% - {company_abbr}", accounts)
-		self.assertIn(
+		# @dokos: the exigible VAT goes to the *control* account 445620, not to the
+		# autoliquidation account 445662. setup_suspense_accounts() used to accept any
+		# 4456% account of the same rate, which paired 44564200 with 44566200 on a real
+		# site; the pairing now goes through erpnext.regional.france.vat_accounts.
+		self.assertIn(f"445620 - TVA 20% Déductible - {company_abbr}", accounts)
+		self.assertNotIn(
 			f"445662 - TVA déductible sur acquisition intracommunautaires - {company_abbr}", accounts
 		)
 
 		tax_map = {
 			f"445642 - TVA déductible sur encaissements - 20% - {company_abbr}": "credit",
-			f"445662 - TVA déductible sur acquisition intracommunautaires - {company_abbr}": "debit",
+			f"445620 - TVA 20% Déductible - {company_abbr}": "debit",
 		}
 
 		result = []

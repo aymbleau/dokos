@@ -23,5 +23,7 @@ def get_data():
 			{"label": _("Orders"), "items": ["Sales Order", "Delivery Note", "Sales Invoice"]},
 			{"label": _("Support"), "items": ["Issue"]},
 			{"label": _("Projects"), "items": ["Project"]},
+			# @dokos: the French tax parameters of the company live in their own document
+			{"label": _("Regional"), "items": ["France Tax Settings"]},
 		],
 	}
