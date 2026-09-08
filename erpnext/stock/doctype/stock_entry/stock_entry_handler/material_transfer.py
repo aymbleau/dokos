@@ -435,6 +435,7 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 
 		if self.doc.work_order:
 			self._validate_work_order()
+			self._lock_production_plan_row()
 
 			if self.doc.fg_completed_qty:
 				if self.doc.docstatus == 1:
