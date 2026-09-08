@@ -37,16 +37,16 @@
 						{% } %}
 					{% } %}
 				</td>
-				<td>{%= data[i]["clearance_date"] ? frappe.datetime.str_to_user(data[i]["clearance_date"]) : "" %}</td>
-				<td style="text-align: right">{%= data[i]["debit"] ? format_currency(data[i]["debit"]) : "" %}</td>
-				<td style="text-align: right">{%= data[i]["credit"] ? format_currency(data[i]["credit"]) : "" %}</td>
+				<td style="text-align: right">{%= format_currency(data[i]["debit"], data[i]["account_currency"]) %}</td>
+				<td style="text-align: right">{%= format_currency(data[i]["credit"], data[i]["account_currency"]) %}</td>
 			</tr>
 			{% } else if (data[i]["payment_entry"]) { %}
 			<tr style="font-weight: bold; border-top: 1px solid #aaa;">
 				<td colspan="3" style="text-align: right; padding-right: 10px;">{%= data[i]["payment_entry"] %}</td>
 				<td></td>
-				<td style="text-align: right">{%= data[i]["debit"] ? format_currency(data[i]["debit"]) : "" %}</td>
-				<td style="text-align: right">{%= data[i]["credit"] ? format_currency(data[i]["credit"]) : "" %}</td>
+				<td>{%= data[i]["payment_entry"] %}</td>
+				<td style="text-align: right">{%= format_currency(data[i]["debit"], data[i]["account_currency"]) %}</td>
+				<td style="text-align: right">{%= format_currency(data[i]["credit"], data[i]["account_currency"]) %}</td>
 			</tr>
 			{% } else { %}
 			<tr><td colspan="6" style="border: none; padding: 4px;"></td></tr>
