@@ -4,13 +4,15 @@
 import frappe
 from frappe.utils import add_days, flt, getdate
 
+from erpnext.accounts.cash_flow_forecast.allocation import voucher_account_weights
 from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem, CashFlowProvider
 from erpnext.accounts.report.accounts_receivable.accounts_receivable import ReceivablePayableReport
 
 
 class OutstandingInvoices(CashFlowProvider):
 	"""Outstanding receivable or payable balances, expected at their due date
-	shifted by the party's observed payment delay."""
+	shifted by the party's observed payment delay, categorised through the
+	invoice lines' accounts."""
 
 	party_type = None
 	account_type = None
@@ -32,6 +34,7 @@ class OutstandingInvoices(CashFlowProvider):
 		report.get_data()
 
 		items = []
+		weights_cache = {}
 		for row in report.data:
 			if flt(row.outstanding) <= 0:
 				continue
@@ -41,15 +44,17 @@ class OutstandingInvoices(CashFlowProvider):
 				self.context.behavior.get_delay(self.party_type, row.party),
 			)
 
-			items.append(
-				CashFlowItem(
-					date=getdate(expected_date),
-					amount=flt(row.outstanding) * self.sign,
-					party=row.party,
-					voucher_type=row.voucher_type,
-					voucher_no=row.voucher_no,
-				)
+			item = CashFlowItem(
+				date=getdate(expected_date),
+				amount=flt(row.outstanding) * self.sign,
+				party=row.party,
+				voucher_type=row.voucher_type,
+				voucher_no=row.voucher_no,
 			)
+			key = (row.voucher_type, row.voucher_no)
+			if key not in weights_cache:
+				weights_cache[key] = voucher_account_weights(row.voucher_type, row.voucher_no)
+			items.extend(self.split_by_accounts(item, weights_cache[key]))
 
 		return items
 

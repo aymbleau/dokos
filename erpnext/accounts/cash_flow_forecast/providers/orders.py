@@ -4,7 +4,12 @@
 import frappe
 from frappe.utils import add_days, flt, getdate
 
-from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem, CashFlowProvider
+from erpnext.accounts.cash_flow_forecast.allocation import voucher_account_weights
+from erpnext.accounts.cash_flow_forecast.providers.base import (
+	MODE_ORDER_BOOK,
+	CashFlowItem,
+	CashFlowProvider,
+)
 
 ORDER_CONFIDENCE = 0.7
 
@@ -20,8 +25,12 @@ class OpenOrders(CashFlowProvider):
 	When the order carries a payment schedule, the expected amount is spread
 	over the remaining installments; otherwise everything is expected at the
 	order's expected delivery date, shifted by the party's payment delay.
+
+	Orders are not committed cash: they only take part in the order-book
+	forecast mode. Categories come from the items' default accounts.
 	"""
 
+	modes = (MODE_ORDER_BOOK,)
 	doctype = None
 	party_type = None
 	party_field = None
@@ -60,18 +69,18 @@ class OpenOrders(CashFlowProvider):
 				continue
 
 			delay = self.context.behavior.get_delay(self.party_type, order.party)
+			weights = voucher_account_weights(self.doctype, order.name)
 
 			for due_date, portion in self._get_installments(order, schedules.get(order.name)):
-				items.append(
-					CashFlowItem(
-						date=getdate(add_days(due_date, delay)),
-						amount=expected_amount * portion * self.sign,
-						party=order.party,
-						voucher_type=self.doctype,
-						voucher_no=order.name,
-						confidence=ORDER_CONFIDENCE,
-					)
+				item = CashFlowItem(
+					date=getdate(add_days(due_date, delay)),
+					amount=expected_amount * portion * self.sign,
+					party=order.party,
+					voucher_type=self.doctype,
+					voucher_no=order.name,
+					confidence=ORDER_CONFIDENCE,
 				)
+				items.extend(self.split_by_accounts(item, weights))
 
 		return items
 

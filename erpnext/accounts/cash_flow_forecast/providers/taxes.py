@@ -63,6 +63,8 @@ class TaxesPayable(CashFlowProvider):
 							party=None,
 							voucher_type=None,
 							voucher_no=None,
+							category=self.default_category,
+							source=self.group,
 							confidence=TAX_CONFIDENCE,
 						)
 					)

@@ -212,9 +212,15 @@ Expired quotation guidance (#656)
   the fix must live on the handler, not on a re-inserted StockEntry monolith copy         -> HERE (TestDokosStructuralGuards)
 - Work Order min-fraction material_transferred_for_manufacturing (pick-list flow, fg_completed_qty=0)
   + _has_transferred_material -> "In Process"   -> manufacturing/doctype/work_order/test_work_order.py
-- cash-flow snapshot weekly job in hooks.scheduler_events["weekly"]           -> develop only;
-  erpnext/accounts/cash_flow_forecast/ does not exist on this branch, so there is nothing to
-  guard here. Do NOT port the develop guard: it fails on a feature v5-fix never had.
+- cash-flow snapshot weekly job in hooks.scheduler_events["weekly"]           -> develop only
+  on v5-fix (no erpnext/accounts/cash_flow_forecast/ there); v5-dev carries the module since
+  dokos!11743, so keep the guard on the v5-dev side only.
+- Cash Flow Forecast page body is the Vite widget under erpnext/public/cashflow, loaded from
+  its manifest.json -- not a desk bundle (dokos!11730)                        -> HERE (TestDokosStructuralGuards)
+- erpnext/tests/dokos_specificities/ is develop-only: a backported develop guard file dropped
+  there is collected by nothing (dokos!11743, dokos!11760)                    -> HERE (TestDokosStructuralGuards)
+- erpnext/accounts/cash_flow_forecast lands one backport at a time; every module-level
+  erpnext import inside it must resolve or the whole package fails to import  -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries assigns accounting_number before using it (PR #56110 left a
   dangling ref -> NameError on every cancellation)                            -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries balance-checks a caller-supplied gl_map (the cancel path skips
@@ -1385,6 +1391,69 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		)
 		self.assertIn('account_type = "Receivable"', source)
 		self.assertIn('account_type = "Payable"', source)
+
+	def test_cash_flow_forecast_page_loads_the_widget_manifest(self):
+		# @dokos: the Cash Flow Forecast desk page no longer ships a
+		# cash-flow-forecast.bundle.js -- its body is the frappe-ui widget built by
+		# apps/erpnext/cashflow (Vite) into erpnext/public/cashflow, loaded on demand
+		# through its manifest.json (hashed filenames, frappe.require takes no ?v=).
+		# A refactor that puts the page back on a desk bundle silently serves a blank page.
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "accounts"
+			/ "page"
+			/ "cash_flow_forecast"
+			/ "cash_flow_forecast.js"
+		)
+		source = path.read_text()
+		self.assertIn("/assets/erpnext/cashflow/", source)
+		self.assertIn("manifest.json", source)
+
+	def test_the_guard_file_is_the_only_guard_collector_on_this_branch(self):
+		# @dokos: on develop the guards live in the package erpnext/tests/dokos_specificities/
+		# (structural.py, payment_request.py, ... behind an aggregator). This branch has no such
+		# package -- everything is in THIS module. A backport that carries a develop guard file
+		# over drops it into erpnext/tests/dokos_specificities/ with no __init__.py: nothing
+		# collects it, the MR's own guard never runs, and a second develop-shaped
+		# TestDokosStructuralGuards asserts on symbols this branch does not have.
+		# Seen twice already (dokos!11743, dokos!11760). Port the guard INTO this module instead.
+		package = Path(frappe.get_app_path("erpnext")) / "tests" / "dokos_specificities"
+		self.assertFalse(
+			package.exists(),
+			"@dokos: erpnext/tests/dokos_specificities/ is develop-only; a backport dropped "
+			f"{sorted(q.name for q in package.iterdir()) if package.exists() else ''} there, "
+			"where no test runner collects it. Move the guard into test_dokos_specificities.py.",
+		)
+
+	def test_cash_flow_forecast_imports_resolve_on_this_branch(self):
+		# @dokos: the cash flow forecast package is dokos-native and lands on this branch one
+		# backport at a time. develop's copy imports siblings this branch may not have yet
+		# (categories.CategoryResolver, allocation.voucher_account_weights, the Cash Flow
+		# Forecast Settings doctype). Those imports are module-level, so a missing sibling is
+		# not a degraded forecast: erpnext.accounts.cash_flow_forecast fails to import at all,
+		# taking the desk page, the Cash Flow Budget report and both scheduler hooks
+		# (alerts.check_thresholds, snapshot.take_snapshots) down with it.
+		package = Path(frappe.get_app_path("erpnext")) / "accounts" / "cash_flow_forecast"
+		app_root = Path(frappe.get_app_path("erpnext")).parent
+		dangling = []
+		for path in sorted(package.rglob("*.py")):
+			tree = ast.parse(path.read_text(), str(path))
+			for node in ast.walk(tree):
+				if not isinstance(node, ast.ImportFrom) or node.level:
+					continue
+				if not node.module or not node.module.startswith("erpnext."):
+					continue
+				target = app_root / node.module.replace(".", "/")
+				if target.with_suffix(".py").exists() or (target / "__init__.py").exists():
+					continue
+				dangling.append(f"{path.relative_to(app_root)}:{node.lineno} -> {node.module}")
+		self.assertEqual(
+			dangling,
+			[],
+			"@dokos: cash flow forecast imports a module this branch does not carry. The "
+			"backport is stacked on an earlier one that has not landed yet:\n"
+			+ "\n".join(dangling),
+		)
 
 	def test_receivable_payable_report_can_retain_ple_entries(self):
 		# @dokos: upstream's buffered/unbuffered cursor refactor (4c906ad5b1) frees the fetched

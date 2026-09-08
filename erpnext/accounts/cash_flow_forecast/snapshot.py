@@ -4,7 +4,7 @@
 import json
 
 import frappe
-from frappe.utils import add_months, flt, getdate, nowdate
+from frappe.utils import flt, getdate, nowdate
 
 from erpnext.accounts.cash_flow_forecast.engine import CashFlowForecast
 from erpnext.accounts.cash_flow_forecast.providers.opening_balance import get_opening_balances
@@ -30,19 +30,19 @@ def take_snapshot(company, scenario=None, granularity="Monthly"):
 		{
 			"company": company,
 			"scenario": scenario,
-			"period_end_date": add_months(nowdate(), SNAPSHOT_HORIZON_MONTHS),
+			"horizon_months": SNAPSHOT_HORIZON_MONTHS,
+			"history_months": 0,
 			"granularity": granularity,
 		}
 	).run()
 
-	balance_row = forecast.rows[-1]
 	projection = [
 		{
 			"key": period.key,
 			"label": period.label,
 			"from_date": str(period.from_date),
 			"to_date": str(period.to_date),
-			"closing_balance": flt(balance_row.get(period.key)),
+			"closing_balance": flt(forecast.closing_balances.get(period.key)),
 		}
 		for period in forecast.period_list
 	]

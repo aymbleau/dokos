@@ -38,6 +38,13 @@ class PaymentBehavior:
 
 		return self._delays_by_party_type[party_type].get(party, 0)
 
+	def median_delay(self, party_type):
+		"""Typical delay across the parties with history, in days (0 without history)."""
+		if party_type not in self._delays_by_party_type:
+			self._delays_by_party_type[party_type] = self._compute_delays(party_type)
+		delays = list(self._delays_by_party_type[party_type].values())
+		return statistics.median(delays) if delays else 0
+
 	def _compute_delays(self, party_type):
 		ple = frappe.qb.DocType("Payment Ledger Entry")
 		invoice = frappe.qb.DocType("Payment Ledger Entry").as_("invoice")

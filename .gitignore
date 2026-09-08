@@ -37,3 +37,6 @@ cypress/downloads
 .cypress-coverage
 .nyc_output
 coverage
+
+# Compiled cash flow forecast widget (built by `yarn build` in cashflow/)
+erpnext/public/cashflow
