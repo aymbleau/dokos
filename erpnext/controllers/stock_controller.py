@@ -1132,6 +1132,16 @@ class StockController(AccountsController):
 		return False
 
 	def get_item_account_wise_lcv_entries(self):
+		"""Landed cost charges for this receipt document, consumed by the GL composers.
+
+		Returns `{(item_code, receipt_row_name): [entry, ...]}` where each entry is a
+		`frappe._dict(expense_account, amount, base_amount, dimensions)`.
+
+		Charges are grouped by *(expense account, dimension values)* rather than by expense
+		account alone, so two tax rows - whether in one voucher or across vouchers - that post
+		to the same account with different dimensions stay separate GL entries instead of
+		silently collapsing into the first row's dimensions.
+		"""
 		if not self.has_landed_cost_amount():
 			return
 
@@ -1198,6 +1208,9 @@ class StockController(AccountsController):
 								account.base_amount * item.get(based_on_field) / total_item_cost
 							)
 						else:
+							# Pre-existing behaviour: this adds the item's full applicable charges once
+							# per tax row. Unreachable for submitted vouchers, since
+							# validate_applicable_charges_for_item rejects a zero total.
 							item_row.amount += item.applicable_charges / exchange_rate
 							item_row.base_amount += item.applicable_charges
 
@@ -1846,6 +1859,11 @@ class StockController(AccountsController):
 		posting_date=None,
 		dimensions=None,
 	):
+		"""Build a GL entry via get_gl_dict and append it to gl_entries.
+
+		`dimensions` sets accounting dimensions explicitly, overriding the values `get_gl_dict`
+		would otherwise derive from `item` and the parent document.
+		"""
 		gl_entry = {
 			"account": account,
 			"cost_center": cost_center,

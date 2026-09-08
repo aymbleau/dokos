@@ -943,6 +943,8 @@ class SubcontractingReceipt(SubcontractingController):
 						dimensions=get_custom_dimension_overrides(entry),
 					)
 
+					# Reclass leg: keeps the item's dimensions so it nets against the base item
+					# entry posted to the same expense account.
 					account_currency = get_account_currency(item.expense_account)
 
 					self.add_gl_entry(

@@ -1292,6 +1292,8 @@ class StockEntry(StockController, SubcontractingInwardController):
 				gl_dict.update(get_custom_dimension_overrides(entry))
 				gl_entries.append(gl_dict)
 
+				# Reclass leg: keeps the item's dimensions so it nets against the base item entry
+				# posted to the same expense account.
 				account_currency = get_account_currency(item.expense_account)
 
 				gl_entries.append(
