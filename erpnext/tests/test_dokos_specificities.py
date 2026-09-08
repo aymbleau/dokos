@@ -555,6 +555,9 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
 - erpnext.bundle.js keeps the 5 // @dokos entry-point imports (taxes_table_ui,
   item_pricing_dashboard, party_item_manager, down_payments, quick_payment_panel) -> HERE (TestDokosErpnextBundleImports)
 - naming_series.js stays removed (now frappe.ui.NamingSeriesController in framework) -> HERE (TestDokosErpnextBundleImports)
+- erpnext.bundle.js keeps ./utils/event_slot_booking_quick_entry (marker-less dokos-only
+  entry point; PR #58839 pasted its new item_quick_entry import ON that line) -> HERE
+  (TestDokosErpnextBundleImports; + structural "every *_quick_entry.js is bundled" guard)
 
 Postgres zero-divisor guards (PR #56368)
 - get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
