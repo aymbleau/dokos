@@ -411,12 +411,186 @@ class TestProjectionProviders(ERPNextTestSuite):
 
 		provider = payroll.PayrollProjection(make_context(), "Outflow")
 		provider._get_monthly_average = lambda: 5000.0
+		# @dokos: the ledger de-duplication is covered by its own test below
+		provider._payroll_is_booked_in_the_ledger = lambda: False
 
 		items = provider.get_items()
 		self.assertTrue(items)
 		for item in items:
 			self.assertEqual(item.amount, -5000.0)
 			self.assertEqual(item.date, getdate(get_last_day(item.date)))
+
+
+# @dokos ----------------------------------------------------------------------
+# Payroll read from the liability accounts (French payroll runs outside Dokos)
+
+
+PAYROLL_LIABILITIES = [
+	("_Test CF Net Salaries", "42100000", None),
+	("_Test CF URSSAF Payable", "43100000", None),
+	("_Test CF Withholding Tax", "44210000", None),
+]
+
+
+def make_payroll_account(account_name, number, account_type=None):
+	# a numbered account is named "<number> - <name> - <abbr>"
+	name = f"{number} - {account_name} - _TC"
+	if frappe.db.exists("Account", name):
+		return name
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Account",
+				"account_name": account_name,
+				"account_number": number,
+				"parent_account": "Current Liabilities - _TC",
+				"company": COMPANY,
+				"root_type": "Liability",
+				"account_type": account_type,
+			}
+		)
+		.insert()
+		.name
+	)
+
+
+def book_payroll(account, amount, months=(-3, -2, -1), day=28):
+	"""Credit a liability account like a monthly payroll journal entry does."""
+	from frappe.utils import get_first_day
+
+	from erpnext.accounts.cash_flow_forecast.settlement_behavior import month_day
+	from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
+
+	for offset in months:
+		make_journal_entry(
+			"_Test Account Cost for Goods Sold - _TC",
+			account,
+			amount,
+			posting_date=month_day(get_first_day(add_months(nowdate(), offset)), day),
+			submit=True,
+			company=COMPANY,
+		)
+
+
+class TestPayrollLiabilitiesProvider(ERPNextTestSuite):
+	def setUp(self):
+		from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import clear_resolver_cache
+
+		clear_resolver_cache()
+
+	def get_items(self, account, **overrides):
+		from erpnext.accounts.cash_flow_forecast.categories import CategoryResolver
+		from erpnext.accounts.cash_flow_forecast.providers.payroll_liabilities import PayrollLiabilities
+
+		overrides.setdefault("resolver", CategoryResolver())
+		overrides.setdefault("today", getdate(nowdate()))
+		provider = PayrollLiabilities(make_context(**overrides), "Outflow")
+		return [item for item in provider.get_items() if item.voucher_no == account]
+
+	def test_net_salaries_are_forecast_at_the_end_of_every_month(self):
+		account = make_payroll_account(*PAYROLL_LIABILITIES[0])
+		book_payroll(account, 10000)
+
+		items = self.get_items(account)
+		self.assertTrue(items)
+		# the balance still owed today is expected first, then the monthly median
+		self.assertAlmostEqual(items[0].amount, -30000.0, places=2)
+		self.assertAlmostEqual(items[1].amount, -10000.0, places=2)
+		# the August balance was due on 31 August: still owed today, it is expected any day now
+		self.assertEqual(items[0].date, getdate(nowdate()))
+		for item in items[1:]:
+			self.assertEqual(item.date, getdate(get_last_day(item.date)))
+		for item in items:
+			self.assertEqual(item.voucher_type, "Account")
+			self.assertEqual(item.confidence, 0.85)
+			self.assertLess(item.amount, 0)
+
+	def test_urssaf_uses_the_due_day_of_the_france_tax_settings(self):
+		from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_or_create
+
+		account = make_payroll_account(*PAYROLL_LIABILITIES[1])
+		book_payroll(account, 4200)
+
+		today = getdate(nowdate())
+
+		def settles_on(day):
+			# an occurrence already past when the balance is still owed moves to today
+			return all(item.date.day == day or item.date == today for item in self.get_items(account))
+
+		self.assertTrue(settles_on(16))
+
+		# the settings only accept a French company (rolled back after the test)
+		frappe.db.set_value("Company", COMPANY, "country", "France")
+		frappe.clear_document_cache("Company", COMPANY)
+		settings = get_or_create(COMPANY)
+		settings.db_set("payroll_urssaf_due_day", "5")
+		frappe.clear_document_cache("France Tax Settings", settings.name)
+		try:
+			self.assertTrue(settles_on(5))
+		finally:
+			settings.db_set("payroll_urssaf_due_day", "15")
+			frappe.clear_document_cache("France Tax Settings", settings.name)
+			frappe.clear_document_cache("Company", COMPANY)
+
+	def test_withholding_tax_lands_on_the_twenty_second_of_the_next_month(self):
+		account = make_payroll_account(*PAYROLL_LIABILITIES[2])
+		book_payroll(account, 1800)
+
+		items = self.get_items(account)
+		self.assertTrue(items)
+		today = getdate(nowdate())
+		self.assertTrue(all(item.date.day == 22 or item.date == today for item in items))
+
+	def test_accounts_without_recent_movement_are_skipped(self):
+		account = make_payroll_account("_Test CF Dormant Payroll", "42500000")
+		self.assertEqual(self.get_items(account), [])
+
+	def test_items_are_categorised_through_the_account_number(self):
+		from erpnext.accounts.cash_flow_forecast.test_categories import make_category
+
+		account = make_payroll_account(*PAYROLL_LIABILITIES[0])
+		book_payroll(account, 9000)
+		category = make_category("_Test CF Salaries 421", flow="Outflow", prefixes=["421"]).name
+
+		items = self.get_items(account)
+		self.assertTrue(items)
+		self.assertTrue(all(item.category == category for item in items))
+
+	def test_salary_slip_projection_stands_down_when_payroll_is_in_the_ledger(self):
+		from erpnext.accounts.cash_flow_forecast.providers import payroll
+
+		account = make_payroll_account(*PAYROLL_LIABILITIES[0])
+		book_payroll(account, 7000)
+
+		provider = payroll.PayrollProjection(make_context(), "Outflow")
+		provider._get_monthly_average = lambda: 5000.0
+		self.assertTrue(provider._payroll_is_booked_in_the_ledger())
+		if "hrms" in frappe.get_installed_apps():
+			self.assertEqual(provider.get_items(), [])
+
+
+class TestPayablesPartyScope(ERPNextTestSuite):
+	def test_employee_payable_lines_are_not_forecast_as_supplier_payables(self):
+		from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables
+		from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
+		from erpnext.setup.doctype.employee.test_employee import make_employee
+
+		employee = make_employee("cash-flow-payroll@example.com", company=COMPANY)
+		entry = make_journal_entry(
+			"_Test Account Cost for Goods Sold - _TC",
+			"Creditors - _TC",
+			5000,
+			posting_date=nowdate(),
+			save=False,
+			company=COMPANY,
+		)
+		entry.accounts[1].party_type = "Employee"
+		entry.accounts[1].party = employee
+		entry.insert()
+		entry.submit()
+
+		items = Payables(make_context(), "Outflow").get_items()
+		self.assertFalse([item for item in items if item.party == employee])
 
 
 def make_scenario(name, **fields):

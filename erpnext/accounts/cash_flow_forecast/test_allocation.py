@@ -213,6 +213,54 @@ class TestCashFlowAllocation(ERPNextTestSuite):
 		self.assertEqual(len(transaction.cash_flow_allocations), 2)
 		self.assertEqual(transaction.cash_flow_category, self.services)
 
+	def test_payroll_line_on_a_payable_typed_account_resolves_by_prefix(self):
+		"""@dokos: the legacy French chart types 421 (net salaries) as Payable
+		although the line carries no party — it must not fall into Uncategorised."""
+		from erpnext.accounts.cash_flow_forecast.test_cash_flow_forecast import make_payroll_account
+
+		account = make_payroll_account("_Test CF Net Salaries", "42100000")
+		salaries = make_category("_Test CF Payroll 421", flow="Outflow", prefixes=["421"]).name
+
+		entry = frappe.get_doc(
+			{
+				"doctype": "Journal Entry",
+				"company": COMPANY,
+				"posting_date": today(),
+				"voucher_type": "Bank Entry",
+				"cheque_no": "CF-PAYROLL-421",
+				"cheque_date": today(),
+				"accounts": [
+					{
+						"account": account,
+						"debit_in_account_currency": 3000,
+						"cost_center": "_Test Cost Center - _TC",
+					},
+					{
+						"account": BANK_GL_ACCOUNT,
+						"credit_in_account_currency": 3000,
+						"cost_center": "_Test Cost Center - _TC",
+					},
+				],
+			}
+		)
+		entry.insert()
+		entry.submit()
+
+		# the legacy fr_plan_comptable_general chart types 421 as Payable; the
+		# journal line still carries no party, so the account must categorise it
+		frappe.db.set_value("Account", account, "account_type", "Payable")
+		frappe.clear_document_cache("Account", account)
+
+		split = dict(split_voucher("Journal Entry", entry.name, BANK_GL_ACCOUNT))
+		self.assertEqual(list(split), [account])
+
+		transaction = self.make_bank_transaction(withdrawal=3000)
+		reconcile_vouchers(
+			transaction.name, [{"payment_doctype": "Journal Entry", "payment_name": entry.name}]
+		)
+		transaction.reload()
+		self.assertEqual(transaction.cash_flow_category, salaries)
+
 	def test_allocate_is_pure_on_an_unsaved_document(self):
 		doc = frappe.get_doc(
 			{

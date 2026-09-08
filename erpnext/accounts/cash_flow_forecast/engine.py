@@ -19,6 +19,9 @@ from erpnext.accounts.cash_flow_forecast.periods import (
 from erpnext.accounts.cash_flow_forecast.providers import get_providers
 from erpnext.accounts.cash_flow_forecast.providers.base import ALL_MODES, MODE_COMMITTED
 from erpnext.accounts.cash_flow_forecast.providers.opening_balance import get_opening_balances
+from erpnext.accounts.cash_flow_forecast.settlement_behavior import (  # @dokos
+	AccountSettlementBehavior,
+)
 from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import get_settings
 
 SECTIONS = ("Inflow", "Outflow")
@@ -99,6 +102,9 @@ class CashFlowForecast:
 			granularity=self.granularity,
 			mode=self.mode,
 			behavior=PaymentBehavior(self.company),
+			# @dokos: learned settlement calendar of the liability accounts, shared
+			# by the payroll / tax providers so it is computed once per run
+			settlement=AccountSettlementBehavior(self.company),
 			resolver=self.resolver,
 			filters=self.filters,
 		)

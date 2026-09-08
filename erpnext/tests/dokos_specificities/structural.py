@@ -845,3 +845,85 @@ class TestDokosCashFlowForecastWiring(ERPNextTestSuite):
 				source,
 				f"@dokos marker dropped from banking/…/{filename}",
 			)
+
+	def test_payroll_liabilities_provider_is_registered_as_an_outflow(self):
+		from erpnext.accounts.cash_flow_forecast.providers import get_providers
+		from erpnext.accounts.cash_flow_forecast.providers.payroll_liabilities import (
+			PayrollLiabilities,
+		)
+
+		self.assertIn(
+			PayrollLiabilities,
+			get_providers()["Outflow"],
+			"@dokos PayrollLiabilities dropped from the forecast provider registry",
+		)
+		self.assertEqual(PayrollLiabilities.group, "Payroll Liabilities")
+
+	def test_payroll_liabilities_is_listed_in_the_four_forecast_source_copies(self):
+		"""The forecast source enum is duplicated across two JSON files and their
+		auto-generated type hints: a port that regenerates one drops the others."""
+		app = Path(frappe.get_app_path("erpnext"))
+		copies = (
+			app / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.json",
+			app / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.py",
+			app
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.json",
+			app
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.py",
+		)
+		for path in copies:
+			self.assertIn(
+				"Payroll Liabilities",
+				path.read_text(),
+				f"@dokos forecast source 'Payroll Liabilities' dropped from {path.name}",
+			)
+
+	def test_france_tax_settings_stays_a_per_company_document(self):
+		"""The French parameters live in their own doctype, keyed by company.
+
+		A port that re-exports the doctype from a site where the naming or the
+		unique constraint drifted would let two rows exist for one company, and
+		every reader silently picks one of them."""
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "regional"
+			/ "doctype"
+			/ "france_tax_settings"
+			/ "france_tax_settings.json"
+		)
+		settings = frappe.parse_json(path.read_text())
+		self.assertEqual(settings["module"], "Regional")
+		self.assertEqual(
+			settings["autoname"],
+			"field:company",
+			"@dokos France Tax Settings must stay named after its company",
+		)
+		by_name = {field["fieldname"]: field for field in settings["fields"]}
+		self.assertEqual(by_name["company"].get("unique"), 1, "@dokos one settings row per company")
+		self.assertEqual(by_name["company"].get("reqd"), 1)
+
+		urssaf = by_name["payroll_urssaf_due_day"]
+		self.assertEqual(urssaf.get("default"), "15")
+		self.assertEqual(urssaf.get("options"), "5\n15")
+
+	def test_company_carries_no_payroll_settlement_field(self):
+		"""``tabCompany`` sits at the InnoDB 65535-byte row-size limit.
+
+		Adding a column there makes ``bench migrate`` fail with *Row size too
+		large* on real sites, which is why the French payroll parameters live in
+		``France Tax Settings`` instead. Never move them back."""
+		path = Path(frappe.get_app_path("erpnext")) / "setup" / "doctype" / "company" / "company.json"
+		company = frappe.parse_json(path.read_text())
+		for fieldname in ("payroll_urssaf_due_day", "payroll_periodicity"):
+			self.assertNotIn(
+				fieldname,
+				company["field_order"],
+				f"@dokos {fieldname} must stay out of Company: tabCompany has no row-size budget left, "
+				"the French payroll settings belong to the France Tax Settings doctype",
+			)
