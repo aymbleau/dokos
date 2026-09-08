@@ -191,9 +191,15 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 	  - controllers/down_payments.js       (acompte / down-payment lines)
 	  - accounts/quick_payment_panel.js    (Quick Payment side panel)
 
-	This test enforces both halves: the dokos imports stay, AND the legitimately
-	removed naming_series import does not creep back. Same clobber pattern as
-	TestDokosProjectPortalTemplates (marker-less front-end clobber)."""
+	It happened again with PR #58839 ("allow parent item groups in filters"), which
+	introduces its own ``./utils/item_quick_entry`` import and pasted it *on* the line
+	holding the marker-less dokos ``./utils/event_slot_booking_quick_entry`` import —
+	marker count unchanged (the dropped line carried none), so a marker diff stays green.
+
+	This test enforces three things: the dokos imports stay, every ``*_quick_entry.js``
+	module on disk is actually bundled, AND the legitimately removed naming_series import
+	does not creep back. Same clobber pattern as TestDokosProjectPortalTemplates
+	(marker-less front-end clobber)."""
 
 	REQUIRED_DOKOS_IMPORTS = (
 		"./controllers/taxes_table_ui.js",
@@ -201,6 +207,9 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 		"./utils/party_item_manager.js",
 		"./controllers/down_payments.js",
 		"./accounts/quick_payment_panel.js",
+		# @dokos: marker-less dokos-only entry point — PR #58839 pasted its new
+		# `./utils/item_quick_entry` import ON this line instead of appending.
+		"./utils/event_slot_booking_quick_entry",
 	)
 
 	def _read_bundle(self) -> str:
@@ -218,6 +227,31 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 				content,
 				f"@dokos bundle import {imp} dropped from erpnext.bundle.js (PR #56309 clobber)",
 			)
+
+	def test_every_quick_entry_module_is_bundled(self):
+		"""Structural guard: a *_quick_entry.js module that nothing imports is dead code.
+
+		The named-import list above only catches the entry points we already know about.
+		Quick-entry overrides are resolved by the framework purely from the global
+		``frappe.ui.form.<DocType>QuickEntryForm``, so a dropped import produces no error
+		at all — the plain framework dialog is used instead and the customization is
+		silently lost. Assert instead that *every* quick-entry module on disk is wired in.
+		"""
+		import glob
+		import os
+
+		content = self._read_bundle()
+		utils_dir = os.path.join(frappe.get_app_path("erpnext"), "public/js/utils")
+		unbundled = []
+		for path in sorted(glob.glob(os.path.join(utils_dir, "*_quick_entry.js"))):
+			module = "./utils/" + os.path.basename(path)[: -len(".js")]
+			if module not in content:
+				unbundled.append(module)
+		self.assertEqual(
+			unbundled,
+			[],
+			f"quick-entry modules exist but are never imported by erpnext.bundle.js: {unbundled}",
+		)
 
 	def test_bundle_does_not_resurrect_naming_series(self):
 		# naming_series.js moved to the Dodock framework; the file is deleted in dokos.

@@ -25,6 +25,9 @@ import "./utils/contact_address_quick_entry";
 import "./utils/customer_quick_entry";
 import "./utils/supplier_quick_entry";
 import "./utils/item_quick_entry";
+// @dokos: Event Slot Booking quick entry (bookings app doctype, wired from erpnext).
+// PR #58839 pasted its new item_quick_entry import ON this line instead of appending.
+import "./utils/event_slot_booking_quick_entry"; // @dokos
 import "./call_popup/call_popup";
 import "./utils/dimension_tree_filter";
 import "./utils/ledger_preview.js";
