@@ -20,6 +20,7 @@ from erpnext.manufacturing.doctype.work_order.work_order import (
 from erpnext.manufacturing.doctype.workstation.test_workstation import make_workstation
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.stock.doctype.item.test_item import make_item
+from erpnext.stock.doctype.material_request.test_material_request import make_material_request
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -252,6 +253,17 @@ class TestProductionPlanWorkOrderQuantities(ERPNextTestSuite):
 	def test_material_request_plan_uses_remaining_quantity(self):
 		plan = self.make_plan(submit=False)
 		plan.get_items_from = "Material Request"
+		# @dokos: a plan sourced from Material Requests must have every row linked to its
+		# request (ProductionPlan.check_production_items), so plan from a real one.
+		material_request = make_material_request(
+			item_code=self.finished_good,
+			material_request_type="Manufacture",
+			qty=plan.po_items[0].planned_qty,
+			uom="Kg",
+			warehouse=self.warehouse,
+		)
+		plan.po_items[0].material_request = material_request.name
+		plan.po_items[0].material_request_item = material_request.items[0].name
 		plan.submit()
 		first = self.create_work_order(plan, "production_plan_item")
 		first.qty = 50
