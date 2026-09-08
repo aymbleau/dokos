@@ -1025,16 +1025,24 @@ class JournalEntry(AccountsController):
 		]
 		for line in self.accounts:
 			if line.account in cash_bank_accounts:
-				amount += abs(flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency))
-				frappe.db.set_value(
-					"Journal Entry Account",
-					line.name,
-					"unreconciled_amount",
+				# @dokos: round to the field precision, otherwise the float residue of the sum
+				# (0.10 + 0.20 -> 0.30000000000000004) never matches the value the database
+				# stores and any update after submit is rejected.
+				line_amount = flt(
 					abs(flt(line.debit_in_account_currency) - flt(line.credit_in_account_currency)),
-					update_modified=False,
+					line.precision("unreconciled_amount"),
 				)
+				amount += line_amount
+				# @dokos: db_set, not frappe.db.set_value, so the row held in memory carries the
+				# value that was just written - otherwise it stays stale and the next update
+				# after submit is rejected on this very field.
+				line.db_set("unreconciled_amount", line_amount, update_modified=False)
 
-		self.db_set("unreconciled_amount", abs(amount), update_modified=False)
+		self.db_set(
+			"unreconciled_amount",
+			flt(abs(amount), self.precision("unreconciled_amount")),
+			update_modified=False,
+		)
 
 	def validate_accounting_journals(self):
 		raise_exception = frappe.db.get_single_value(
