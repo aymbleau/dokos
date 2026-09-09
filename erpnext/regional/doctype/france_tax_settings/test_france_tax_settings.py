@@ -42,6 +42,52 @@ class TestFranceTaxSettings(ERPNextTestSuite):
 		# the caller gets a copy, never the module-level defaults themselves
 		self.assertIsNot(settings, DEFAULTS)
 
+	def test_get_settings_answers_the_vat_defaults(self):
+		settings = get_settings(COMPANY)
+
+		self.assertEqual(settings.vat_regime, "Réel normal")
+		self.assertEqual(settings.vat_periodicity, "Monthly")
+		self.assertEqual(settings.vat_exigibility, "Débits")
+		self.assertEqual(settings.vat_refund_policy, "Carry forward")
+		# the numeric settings always answer numbers, never a string or None
+		self.assertEqual(settings.vat_due_day, 24)
+		self.assertIsInstance(settings.vat_due_day, int)
+		self.assertEqual(settings.vat_refund_threshold, 760.0)
+		self.assertIsInstance(settings.vat_refund_threshold, float)
+		self.assertEqual(settings.vat_previous_year_amount, 0.0)
+		self.assertIsInstance(settings.vat_previous_year_amount, float)
+
+	def test_get_settings_reads_the_vat_values_of_the_document(self):
+		doc = get_or_create(COMPANY)
+		doc.vat_regime = "Réel simplifié"
+		doc.vat_periodicity = "Quarterly"
+		doc.vat_due_day = 19
+		doc.vat_previous_year_amount = 12000
+		doc.save()
+
+		settings = get_settings(COMPANY)
+		self.assertEqual(settings.vat_regime, "Réel simplifié")
+		self.assertEqual(settings.vat_periodicity, "Quarterly")
+		self.assertEqual(settings.vat_due_day, 19)
+		self.assertEqual(settings.vat_previous_year_amount, 12000.0)
+
+	def test_the_same_account_cannot_carry_the_same_role_twice(self):
+		account = frappe.db.get_value("Account", {"company": COMPANY, "is_group": 0})
+		doc = get_or_create(COMPANY)
+		doc.set("vat_accounts", [])
+		doc.append("vat_accounts", {"role": "Collected control", "account": account})
+		doc.append("vat_accounts", {"role": "Collected control", "account": account})
+
+		self.assertRaises(frappe.ValidationError, doc.save)
+
+		# the same account under two different roles stays legitimate
+		doc = get_or_create(COMPANY)
+		doc.set("vat_accounts", [])
+		doc.append("vat_accounts", {"role": "Collected control", "account": account})
+		doc.append("vat_accounts", {"role": "Payable", "account": account})
+		doc.save()
+		self.assertEqual(len(doc.vat_accounts), 2)
+
 	def test_get_or_create_inserts_once_and_is_idempotent(self):
 		settings = get_or_create(COMPANY)
 		self.assertEqual(settings.name, COMPANY)

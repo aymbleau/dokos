@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-09-05 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "role",
+  "account",
+  "tax_rate"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "description": "Functional role of the account in the French VAT declaration and in the cash flow forecast.",
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "Collected control\nDeductible control\nCollected suspense\nDeductible suspense\nPayable\nCredit\nInstalment\nRefund\nAutoliquidation",
+   "reqd": 1
+  },
+  {
+   "columns": 5,
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Account",
+   "options": "Account",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "fetch_from": "account.tax_rate",
+   "fieldname": "tax_rate",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Tax Rate",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-09-05 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "France VAT Account",
+ "owner": "Administrator",
+ "permissions": [],
+ "restrict_to_domain": "Accounting",
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

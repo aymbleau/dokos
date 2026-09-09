@@ -23,7 +23,7 @@ def update_itemised_tax_data(doc):
 		fields=["name", "account_number"],
 	)
 	valid_tax_accounts = [t.name for t in tax_accounts]
-	account_numbers = {t.name: t.accounr_number for t in tax_accounts}
+	account_numbers = {t.name: t.account_number for t in tax_accounts}  # @dokos: was t.accounr_number
 
 	valid_itemised_tax = {}
 	for item in itemised_tax:

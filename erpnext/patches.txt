@@ -556,3 +556,7 @@ erpnext.patches.v16_0.remove_frappe_crm_custom_fields
 erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars
 erpnext.patches.v16_0.add_transaction_roles_to_sms_settings
 erpnext.patches.dokos.v5_0.add_cash_flow_category_fields
+# @dokos
+erpnext.patches.dokos.v5_0.fix_vat_tax_type_scope
+# @dokos
+erpnext.patches.dokos.v5_0.create_france_tax_settings
