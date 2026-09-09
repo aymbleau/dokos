@@ -1873,6 +1873,13 @@ class StockController(AccountsController):
 			"remarks": remarks,
 		}
 
+		# The `project` argument was accepted but never written to the GL dict (upstream
+		# frappe/erpnext#56568). Callers pass the item row's project on purpose, and the
+		# landed-cost dimension override (frappe/erpnext#58548) relies on it reaching the
+		# entry, so honour it here — like `cost_center`.
+		if project:
+			gl_entry.update({"project": project})
+
 		if voucher_detail_no:
 			gl_entry.update({"voucher_detail_no": voucher_detail_no})
 
