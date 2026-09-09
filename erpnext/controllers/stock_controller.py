@@ -1132,6 +1132,16 @@ class StockController(AccountsController):
 		return False
 
 	def get_item_account_wise_lcv_entries(self):
+		"""Landed cost charges for this receipt document, consumed by the GL composers.
+
+		Returns `{(item_code, receipt_row_name): [entry, ...]}` where each entry is a
+		`frappe._dict(expense_account, amount, base_amount, dimensions)`.
+
+		Charges are grouped by *(expense account, dimension values)* rather than by expense
+		account alone, so two tax rows - whether in one voucher or across vouchers - that post
+		to the same account with different dimensions stay separate GL entries instead of
+		silently collapsing into the first row's dimensions.
+		"""
 		if not self.has_landed_cost_amount():
 			return
 
@@ -1144,7 +1154,13 @@ class StockController(AccountsController):
 		if not landed_cost_vouchers:
 			return
 
+		from erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher import (
+			get_lcv_dimension_fields,
+			get_row_dimensions,
+		)
+
 		item_account_wise_cost = {}
+		dimension_fields = get_lcv_dimension_fields()
 
 		row_fieldname = "purchase_receipt_item"
 		if self.doctype == "Stock Entry":
@@ -1166,28 +1182,39 @@ class StockController(AccountsController):
 
 			for item in landed_cost_voucher_doc.items:
 				if item.receipt_document == self.name:
+					charges = item_account_wise_cost.setdefault((item.item_code, item.get(row_fieldname)), {})
+
 					for account in landed_cost_voucher_doc.taxes:
 						exchange_rate = account.exchange_rate or 1
-						item_account_wise_cost.setdefault((item.item_code, item.get(row_fieldname)), {})
-						item_account_wise_cost[(item.item_code, item.get(row_fieldname))].setdefault(
-							account.expense_account, {"amount": 0.0, "base_amount": 0.0}
+						dimensions = get_row_dimensions(account, item, dimension_fields)
+						group_key = (
+							account.expense_account,
+							tuple(dimensions.get(field) for field in dimension_fields),
 						)
 
-						item_row = item_account_wise_cost[(item.item_code, item.get(row_fieldname))][
-							account.expense_account
-						]
+						item_row = charges.get(group_key)
+						if item_row is None:
+							item_row = charges[group_key] = frappe._dict(
+								expense_account=account.expense_account,
+								amount=0.0,
+								base_amount=0.0,
+								dimensions=dimensions,
+							)
 
 						if total_item_cost > 0:
-							item_row["amount"] += account.amount * item.get(based_on_field) / total_item_cost
+							item_row.amount += account.amount * item.get(based_on_field) / total_item_cost
 
-							item_row["base_amount"] += (
+							item_row.base_amount += (
 								account.base_amount * item.get(based_on_field) / total_item_cost
 							)
 						else:
-							item_row["amount"] += item.applicable_charges / exchange_rate
-							item_row["base_amount"] += item.applicable_charges
+							# Pre-existing behaviour: this adds the item's full applicable charges once
+							# per tax row. Unreachable for submitted vouchers, since
+							# validate_applicable_charges_for_item rejects a zero total.
+							item_row.amount += item.applicable_charges / exchange_rate
+							item_row.base_amount += item.applicable_charges
 
-		return item_account_wise_cost
+		return {key: list(charges.values()) for key, charges in item_account_wise_cost.items()}
 
 	def update_inventory_dimensions(self, row, sl_dict) -> None:
 		# To handle delivery note and sales invoice
@@ -1830,7 +1857,13 @@ class StockController(AccountsController):
 		voucher_detail_no=None,
 		item=None,
 		posting_date=None,
+		dimensions=None,
 	):
+		"""Build a GL entry via get_gl_dict and append it to gl_entries.
+
+		`dimensions` sets accounting dimensions explicitly, overriding the values `get_gl_dict`
+		would otherwise derive from `item` and the parent document.
+		"""
 		gl_entry = {
 			"account": account,
 			"cost_center": cost_center,
@@ -1839,6 +1872,13 @@ class StockController(AccountsController):
 			"against": against_account,
 			"remarks": remarks,
 		}
+
+		# The `project` argument was accepted but never written to the GL dict (upstream
+		# frappe/erpnext#56568). Callers pass the item row's project on purpose, and the
+		# landed-cost dimension override (frappe/erpnext#58548) relies on it reaching the
+		# entry, so honour it here — like `cost_center`.
+		if project:
+			gl_entry.update({"project": project})
 
 		if voucher_detail_no:
 			gl_entry.update({"voucher_detail_no": voucher_detail_no})
@@ -1851,6 +1891,9 @@ class StockController(AccountsController):
 
 		if posting_date:
 			gl_entry.update({"posting_date": posting_date})
+
+		if dimensions:
+			gl_entry.update(dimensions)
 
 		gl_entries.append(self.get_gl_dict(gl_entry, item=item))
 

@@ -231,6 +231,18 @@ Expired quotation guidance (#656)
 - hooks source_link / app_logo_url stay on the dokos fork; dokos_logo.svg exists (#56656)   -> HERE (TestDokosStructuralGuards)
 - Request Payment "Payment Collection" tab/section/HTML fields on SI / SO / Subscription    -> HERE (TestDokosStructuralGuards)
 
+Landed cost charge dimensions (port of upstream PR #58548)
+- StockController.add_gl_entry writes its `project` argument into the GL dict; v5-dev never
+  got upstream frappe/erpnext#56568, so every caller passing project=item.project (and the
+  landed-cost charge override) silently fell back to the document project  -> HERE
+  (TestDokosLandedCostGLDimensions)
+- get_custom_dimension_overrides drops cost_center/project and blank values, so get_gl_dict
+  (which applies `args` last) cannot wipe the receipt-item fallback with a None -> HERE
+  (TestDokosLandedCostGLDimensions)
+- charges grouped by (expense account, dimensions) so two rows on one account with different
+  dimensions stay separate GL entries -> landed_cost_voucher/test_landed_cost_voucher.py
+  (TestLandedCostVoucherAccountingDimensions)
+
 Item Price selection (diverges from upstream ERPNext, dokos!11264)
 - get_item_price orders by specificity: customer/supplier > company > batch > uom >
   valid_from > name; upstream puts valid_from first, so a party price loses to a newer
@@ -5703,4 +5715,86 @@ class TestDokosPendingBankTransactions(ERPNextTestSuite):
 			"create_update_pending_bank_transaction",
 			inspect.getsource(bank_controller.create_update_bank_transaction),
 			"@dokos the Bridge sync stopped routing future operations to Pending",
+		)
+
+
+class TestDokosLandedCostGLDimensions(ERPNextTestSuite):
+	"""Landed cost charge dimensions reaching the receipt document's GL entries (PR #58548).
+
+	v5-dev never got upstream frappe/erpnext#56568, so ``StockController.add_gl_entry``
+	accepted a ``project`` argument and silently threw it away. Every caller that passes
+	``project=item.project`` -- and the landed-cost charge override introduced by #58548 --
+	lost the row's project, which then fell back to the *document's* project in
+	``get_gl_dict``. dokos develop carries the fix (accounts/services/base_gl_composer.py);
+	these guards keep the v5-dev copy in step.
+	"""
+
+	def test_add_gl_entry_writes_the_project_argument(self):
+		from erpnext.controllers.stock_controller import StockController
+
+		captured = []
+
+		doc = types.SimpleNamespace(
+			get_gl_dict=lambda args, item=None: frappe._dict(args),
+		)
+
+		StockController.add_gl_entry(
+			doc,
+			gl_entries=captured,
+			account="_Test Expense Account",
+			cost_center="_Test Cost Center",
+			debit=0.0,
+			credit=100.0,
+			remarks="test",
+			against_account="_Test Stock Account",
+			project="_Test Project",
+		)
+
+		self.assertEqual(
+			captured[0].get("project"),
+			"_Test Project",
+			"add_gl_entry dropped the project argument: landed cost / purchase receipt GL "
+			"entries fall back to the document project (upstream frappe/erpnext#56568)",
+		)
+
+	def test_add_gl_entry_leaves_project_alone_when_not_given(self):
+		from erpnext.controllers.stock_controller import StockController
+
+		captured = []
+		doc = types.SimpleNamespace(get_gl_dict=lambda args, item=None: frappe._dict(args))
+
+		StockController.add_gl_entry(
+			doc,
+			gl_entries=captured,
+			account="_Test Expense Account",
+			cost_center="_Test Cost Center",
+			debit=0.0,
+			credit=100.0,
+			remarks="test",
+			against_account="_Test Stock Account",
+		)
+
+		# get_gl_dict seeds the document project and applies `args` last: writing a None here
+		# would wipe it instead of deferring to it
+		self.assertNotIn("project", captured[0])
+
+	def test_custom_dimension_overrides_skip_cost_center_project_and_blanks(self):
+		from erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher import (
+			get_custom_dimension_overrides,
+		)
+
+		entry = frappe._dict(
+			dimensions=frappe._dict(
+				cost_center="_Test Cost Center",
+				project="_Test Project",
+				branch="_Test Branch",
+				department=None,
+			)
+		)
+
+		self.assertEqual(
+			get_custom_dimension_overrides(entry),
+			{"branch": "_Test Branch"},
+			"cost_center/project are passed as explicit add_gl_entry arguments, and a blank "
+			"dimension must stay out of the GL dict so the receipt-item fallback survives",
 		)
