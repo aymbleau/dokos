@@ -262,6 +262,7 @@ def _journal_entry_weights(name, bank_account) -> dict:
 			"credit_in_account_currency",
 			"reference_type",
 			"reference_name",
+			"party_type",
 		],
 	):
 		if line.account == bank_account:
@@ -277,7 +278,12 @@ def _journal_entry_weights(name, bank_account) -> dict:
 					weights[account] += amount * weight / document_total
 				continue
 		account_type = frappe.get_cached_value("Account", line.account, "account_type")
-		weights[None if account_type in PARTY_ACCOUNT_TYPES else line.account] += amount
+		# @dokos: only a line that actually settles a party carries no category of
+		# its own. The legacy French chart types 421 (net salaries) and 43x
+		# (social bodies) as Payable although they hold no party: those resolve
+		# through their account number prefix like any other account.
+		party_line = bool(line.party_type) and account_type in PARTY_ACCOUNT_TYPES
+		weights[None if party_line else line.account] += amount
 	return dict(weights)
 
 
