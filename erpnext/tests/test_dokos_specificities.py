@@ -365,6 +365,17 @@ identity check vs. dokos's make_raw_material_request back-link, MR !11575)
 - make_raw_material_request (erpnext/selling/doctype/sales_order/sales_order.py; develop's
   equivalent lives in sales_order/mapper.py) sets that flag before inserting               -> HERE
   (TestDokosMaterialRequestRawMaterialExemption)
+
+Imports pruned upstream because develop dropped the code that used them (CodeQL sweep #55531,
+backported as-is onto v5-dev where that code is still live)
+- purchase_order keeps `from erpnext.stock.utils import get_bin`: v5-dev still ships the
+  legacy subcontracting flow, so update_reserved_qty_for_subcontract() -- called on every PO
+  on_submit / update_status -- NameErrors without it                          -> HERE
+  (TestDokosPrunedImportsStillUsed)
+- quality_inspection keeps `from typing import Any`: item_query /
+  quality_inspection_query annotate their params with it, and frappe's whitelist type
+  validation reads __annotations__ on every call                              -> HERE
+  (TestDokosPrunedImportsStillUsed)
 """
 
 import ast
@@ -5797,4 +5808,108 @@ class TestDokosLandedCostGLDimensions(ERPNextTestSuite):
 			{"branch": "_Test Branch"},
 			"cost_center/project are passed as explicit add_gl_entry arguments, and a blank "
 			"dimension must stay out of the GL dict so the receipt-item fallback survives",
+		)
+
+
+class TestDokosPrunedImportsStillUsed(ERPNextTestSuite):
+	"""@dokos: imports upstream pruned as "unused" that v5-dev still needs.
+
+	Upstream's CodeQL code-quality sweep (frappe/erpnext#55531) removed a handful of imports
+	that had genuinely become unused *on develop*, because develop had already deleted the code
+	consuming them -- the legacy subcontracting flow, among others. v5-dev still ships that
+	code, so the port landed a dangling reference in each file: the module imports fine, the
+	call site is still there, and it raises NameError the first time the path runs.
+
+	Neither hole carries a marker, and neither is visible to a syntax check or to a test that
+	only exercises the modern flows:
+
+	- ``PurchaseOrder.update_reserved_qty_for_subcontract`` calls ``get_bin`` and runs on every
+	  PO ``on_submit`` and ``update_status``; it only reaches the call under
+	  ``is_old_subcontracting_flow``, which no v5-dev test sets.
+	- ``quality_inspection.item_query`` / ``quality_inspection_query`` annotate parameters with
+	  ``Any``. Python 3.14 evaluates annotations lazily (PEP 649), so the module still imports;
+	  frappe's whitelist type validation reads ``func.__annotations__`` on every call, which is
+	  where it blows up -- in a live request, not in a smoke test.
+
+	The guard is structural: no undefined global names in either module."""
+
+	dokos_modules = (
+		"erpnext.buying.doctype.purchase_order.purchase_order",
+		"erpnext.stock.doctype.quality_inspection.quality_inspection",
+	)
+
+	def _source_of(self, module_name):
+		import importlib
+		import pathlib
+
+		return pathlib.Path(importlib.import_module(module_name).__file__).read_text()
+
+	def test_pruned_import_modules_have_no_undefined_names(self):
+		# discriminator: a pruned module-level import resolves as a module global and is simply
+		# absent. symtable does the scope resolution exactly -- no hand-rolled binding analysis.
+		import builtins
+		import importlib
+		import symtable
+
+		def scopes(table):
+			yield table
+			for child in table.get_children():
+				yield from scopes(child)
+
+		for module_name in self.dokos_modules:
+			module = importlib.import_module(module_name)
+			known = set(vars(module)) | set(dir(builtins))
+			table = symtable.symtable(self._source_of(module_name), module.__file__, "exec")
+			undefined = sorted(
+				{
+					f"{scope.get_name()}() -> {sym.get_name()}"
+					for scope in scopes(table)
+					if scope.get_type() == "function"
+					for sym in scope.get_symbols()
+					if sym.is_global() and not sym.is_assigned() and sym.get_name() not in known
+				}
+			)
+			self.assertEqual(
+				undefined,
+				[],
+				f"{module_name} references undefined global names {undefined} -- an upstream "
+				"import sweep pruned an import that is still used on v5-dev",
+			)
+
+	def test_quality_inspection_search_annotations_resolve(self):
+		# discriminator: symtable above cannot see this one on Python 3.14 -- `Any` is only
+		# read when something resolves __annotations__, which is exactly what frappe's
+		# whitelist type validation does on every call to these two search endpoints.
+		from erpnext.stock.doctype.quality_inspection import quality_inspection
+
+		for name in ("item_query", "quality_inspection_query"):
+			func = getattr(quality_inspection, name)
+			try:
+				annotations = func.__annotations__
+			except NameError as e:
+				self.fail(
+					f"quality_inspection.{name} annotations do not resolve ({e}) -- frappe reads "
+					"__annotations__ on every whitelisted call, so the link search raises "
+					"NameError instead of returning results"
+				)
+			self.assertIn("doctype", annotations)
+
+	def test_purchase_order_still_reaches_get_bin(self):
+		# discriminator: the legacy-subcontracting branch is the only consumer of the pruned
+		# import; if a future sweep drops it again, this pins the call site to the binding.
+		import inspect
+
+		from erpnext.buying.doctype.purchase_order import purchase_order
+
+		source = inspect.getsource(purchase_order.PurchaseOrder.update_reserved_qty_for_subcontract)
+		self.assertIn(
+			"get_bin(",
+			source,
+			"update_reserved_qty_for_subcontract no longer calls get_bin -- if the legacy "
+			"subcontracting flow really was dropped, drop the import with it",
+		)
+		self.assertTrue(
+			callable(getattr(purchase_order, "get_bin", None)),
+			"@dokos get_bin import pruned again: every PO on_submit under the legacy "
+			"subcontracting flow raises NameError",
 		)

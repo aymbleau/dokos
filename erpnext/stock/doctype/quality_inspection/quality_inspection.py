@@ -3,6 +3,7 @@
 
 
 from math import isfinite
+from typing import Any
 
 import frappe
 from frappe import _
