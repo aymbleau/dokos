@@ -376,6 +376,13 @@ backported as-is onto v5-dev where that code is still live)
   quality_inspection_query annotate their params with it, and frappe's whitelist type
   validation reads __annotations__ on every call                              -> HERE
   (TestDokosPrunedImportsStillUsed)
+- holiday_list keeps `from frappe.utils import DateTimeLikeObject`: the Holiday List
+  calendar endpoint get_events() annotates start/end with it (upstream's import line, taken
+  verbatim by a port, replaces it with cint)                                  -> HERE
+  (TestDokosPrunedImportsStillUsed)
+- no @frappe.whitelist function anywhere in erpnext annotates a parameter or return with a
+  name the module does not bind (the invariant behind the two entries above)  -> HERE
+  (TestDokosPrunedImportsStillUsed)
 """
 
 import ast
@@ -6023,12 +6030,21 @@ class TestDokosPrunedImportsStillUsed(ERPNextTestSuite):
 	  ``Any``. Python 3.14 evaluates annotations lazily (PEP 649), so the module still imports;
 	  frappe's whitelist type validation reads ``func.__annotations__`` on every call, which is
 	  where it blows up -- in a live request, not in a smoke test.
+	- ``holiday_list.get_events`` -- the Holiday List calendar/Gantt data source -- annotates
+	  ``start`` / ``end`` with ``DateTimeLikeObject``. ft-pr-58902 (backport of #58792) needed
+	  ``cint`` and took upstream's whole ``from frappe.utils import ...`` line, which does not
+	  carry ``DateTimeLikeObject``; the annotation stayed. Same lazy-annotation shape: the
+	  module imports, ``bench run-tests`` is green, and opening the Holiday List calendar
+	  raises ``NameError`` inside frappe's argument-type validation.
 
-	The guard is structural: no undefined global names in either module."""
+	The guard is structural: no undefined global names in these modules, plus the invariant
+	that generalises them -- no whitelisted function anywhere in erpnext annotates a name its
+	module does not bind."""
 
 	dokos_modules = (
 		"erpnext.buying.doctype.purchase_order.purchase_order",
 		"erpnext.stock.doctype.quality_inspection.quality_inspection",
+		"erpnext.setup.doctype.holiday_list.holiday_list",
 	)
 
 	def _source_of(self, module_name):
@@ -6105,4 +6121,86 @@ class TestDokosPrunedImportsStillUsed(ERPNextTestSuite):
 			callable(getattr(purchase_order, "get_bin", None)),
 			"@dokos get_bin import pruned again: every PO on_submit under the legacy "
 			"subcontracting flow raises NameError",
+		)
+
+	def test_holiday_list_calendar_annotations_resolve(self):
+		# discriminator: same PEP 649 blind spot as quality_inspection above -- get_events is
+		# whitelisted, so frappe reads __annotations__ before the body runs and the Holiday
+		# List calendar view 500s while every import-time check stays green.
+		from erpnext.setup.doctype.holiday_list import holiday_list
+
+		try:
+			annotations = holiday_list.get_events.__annotations__
+		except NameError as e:
+			self.fail(
+				f"holiday_list.get_events annotations do not resolve ({e}) -- a port took "
+				"upstream's `from frappe.utils import ...` line verbatim and dropped "
+				"DateTimeLikeObject, so opening the Holiday List calendar raises NameError"
+			)
+		self.assertEqual(set(annotations) & {"start", "end"}, {"start", "end"})
+
+	def test_no_whitelisted_annotation_references_an_unimported_name(self):
+		# @dokos: the invariant behind the three named cases above, and the direction that
+		# stays silent. A port that rewrites an import line to upstream's version drops any
+		# fork-only symbol it carried; on Python 3.14 the annotation that still references it
+		# is never evaluated at import, so nothing fails until frappe's whitelist type
+		# validation reads __annotations__ in a live request. Scan the whole app rather than a
+		# module list, because the next port will hit a file nobody thought to enumerate.
+		import builtins
+
+		def whitelisted(node):
+			for decorator in node.decorator_list:
+				func = decorator.func if isinstance(decorator, ast.Call) else decorator
+				if isinstance(func, ast.Attribute) and func.attr == "whitelist":
+					return True
+			return False
+
+		unbound = []
+		for path in sorted(Path(frappe.get_app_path("erpnext")).rglob("*.py")):
+			try:
+				tree = ast.parse(path.read_text())
+			except SyntaxError:
+				continue
+
+			bound = set(dir(builtins))
+			star_import = False
+			for node in ast.walk(tree):
+				if isinstance(node, ast.Import):
+					for alias in node.names:
+						bound.add((alias.asname or alias.name).split(".")[0])
+				elif isinstance(node, ast.ImportFrom):
+					for alias in node.names:
+						star_import |= alias.name == "*"
+						bound.add(alias.asname or alias.name)
+				elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+					bound.add(node.name)
+				elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+					bound.add(node.id)
+			if star_import:
+				# cannot know what the star bound; those modules are rare and not ported.
+				continue
+
+			for node in ast.walk(tree):
+				if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) or not whitelisted(node):
+					continue
+				args = node.args
+				annotations = [
+					arg.annotation
+					for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs)
+					if arg.annotation
+				]
+				if node.returns:
+					annotations.append(node.returns)
+				for annotation in annotations:
+					for name in ast.walk(annotation):
+						if isinstance(name, ast.Name) and name.id not in bound:
+							relative = path.relative_to(frappe.get_app_path("erpnext"))
+							unbound.append(f"{relative}:{name.lineno} {node.name}() -> {name.id}")
+
+		self.assertEqual(
+			sorted(set(unbound)),
+			[],
+			"whitelisted functions annotate names their module does not bind -- an import "
+			f"sweep or an upstream import line pruned them: {sorted(set(unbound))}. frappe "
+			"reads __annotations__ on every call, so each one is a NameError in a live request",
 		)
