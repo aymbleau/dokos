@@ -301,7 +301,10 @@ class CashFlowForecast:
 				color=category.color,
 			)
 			members = (
-				[
+				# @dokos: a group carries its own movements too, so a leaf that
+				# became a group (Taxes) keeps showing what was booked on it
+				[category.name]
+				+ [
 					c.name
 					for c in categories
 					if category.lft <= c.lft and c.rgt <= category.rgt and not c.is_group
