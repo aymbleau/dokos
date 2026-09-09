@@ -32,6 +32,13 @@ class CashFlowForecastExcludedSource(Document):
 			"Repeated Journal Entries",
 			"Forecast Entries",
 			"Other Taxes",
+			"SEPA Direct Debits",
+			"Payment Orders",
+			"Unreconciled Journal Entries",
+			"PSP Payouts",
+			"Employee Advances",
+			"Pending Bank Transactions",
+			"Recurring Bank Patterns",
 		]
 	# end: auto-generated types
 	pass

@@ -57,6 +57,8 @@ def get_bank_transactions(
 	filters = []
 	filters.append(["bank_account", "=", bank_account])
 	filters.append(["docstatus", "=", 1])
+	# @dokos: operations only announced by the bank feed are not reconcilable yet
+	filters.append(["status", "!=", "Pending"])
 	if not all_transactions:
 		filters.append(["unallocated_amount", ">", 0.0])
 	if to_date:
@@ -392,25 +394,19 @@ def get_older_unreconciled_transactions(bank_account: str, from_date: str):
 	"""
 	Get number of unreconciled transactions before a given date for a bank account
 	"""
-	count = frappe.db.count(
-		"Bank Transaction",
-		filters={
-			"bank_account": bank_account,
-			"date": ["<", from_date],
-			"docstatus": 1,
-			"unallocated_amount": [">", 0.0],
-		},
-	)
+	filters = {
+		"bank_account": bank_account,
+		"date": ["<", from_date],
+		"docstatus": 1,
+		"unallocated_amount": [">", 0.0],
+		"status": ["!=", "Pending"],  # @dokos: announced operations are not reconcilable yet
+	}
+	count = frappe.db.count("Bank Transaction", filters=filters)
 
 	if count > 0:
 		oldest_transaction = frappe.db.get_list(
 			"Bank Transaction",
-			filters={
-				"bank_account": bank_account,
-				"date": ["<", from_date],
-				"docstatus": 1,
-				"unallocated_amount": [">", 0.0],
-			},
+			filters=filters,
 			fields=["date"],
 			order_by="date",
 			limit=1,
@@ -1404,6 +1400,7 @@ def get_bt_matching_query(exact_match, transaction):
 			bt.currency,
 		)
 		.where(bt.status != "Reconciled")
+		.where(bt.status != "Pending")  # @dokos: announced operations are not reconcilable yet
 		.where(bt.name != transaction.name)
 		.where(bt.bank_account == transaction.bank_account)
 		.where(amount_condition)

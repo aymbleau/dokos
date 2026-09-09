@@ -7,9 +7,20 @@
 				:sparkline="{ data: pastBalances, color: 'var(--cf-accent)' }"
 			>
 				<template #caption>
-					<span class="truncate text-ink-gray-5">{{
-						__("{0} since the start of the period", [formatSigned(realisedThisPeriod, currency)])
-					}}</span>
+					<span class="truncate text-ink-gray-5"
+						>{{
+							__("{0} since the start of the period", [
+								formatSigned(realisedThisPeriod, currency),
+							])
+						}}<template v-if="opening">
+							·
+							<!-- the amber ink is a class, not an inline style: tailwind utilities carry !important here -->
+							<span v-if="ledgerDrift" class="cf-kpi-drift">{{
+								__("Ledger differs by {0}", [money(Math.abs(opening.ledger_delta))])
+							}}</span>
+							<span v-else>{{ __("Matches the ledger") }}</span>
+						</template></span
+					>
 				</template>
 			</NumberCard>
 		</div>
@@ -68,8 +79,8 @@
 import { computed } from "vue";
 import { NumberCard } from "frappe-ui/charts";
 import { __ } from "../translation";
-import { formatMoney, formatMonths, formatSigned } from "../lib/format";
-import type { Forecast, Kpis, Period } from "../types";
+import { formatMoney, formatMonths, formatSigned, isLedgerDrift } from "../lib/format";
+import type { Forecast, Kpis, Opening, Period } from "../types";
 
 const props = defineProps<{
 	kpis: Kpis;
@@ -77,9 +88,12 @@ const props = defineProps<{
 	threshold: number;
 	periods: Period[];
 	chart: Forecast["chart"];
+	opening?: Opening;
 }>();
 
 const money = (value: number) => formatMoney(value, props.currency);
+// the bank feed and the ledger disagreeing is a reconciliation backlog, not a rounding artefact
+const ledgerDrift = computed(() => isLedgerDrift(props.opening?.ledger_delta));
 const realisedThisPeriod = computed(() => {
 	const current = props.chart.points.find((point) => point.band === "current");
 	return current ? current.inflow_actual + current.outflow_actual : 0;

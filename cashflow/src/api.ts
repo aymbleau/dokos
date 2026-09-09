@@ -76,6 +76,8 @@ export const api = {
       method: "POST",
       params: { doctype: "Cash Flow Forecast Entry", name },
     }),
+  getRecurringProposals: (company: string) =>
+    call<{ count: number }>("get_recurring_pattern_proposals", { company }),
   getScenarios: (company: string) =>
     frappeRequest({
       url: "/api/method/frappe.client.get_list",

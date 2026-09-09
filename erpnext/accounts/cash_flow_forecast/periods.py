@@ -162,6 +162,41 @@ def get_current_period(period_list, today=None):
 	return None
 
 
+def spread_overdue(item, period_list, periods=2, today=None):  # @dokos
+	"""Spread an overdue amount over ``periods`` consecutive periods.
+
+	An overdue invoice is not cash that lands today: it is cash that lands
+	*soon*, and putting the whole ageing balance in the current period is what
+	made the current month of the reference ledger carry 140 k€ of payments
+	that had been due since May. The amount is therefore split into equal
+	shares over the current period and the ones that follow.
+
+	Returns ``(period_key, share)`` pairs whose shares sum to 1. Falls back to
+	a single share on the period containing ``item.date`` when the item is not
+	overdue, or when the grid holds no period to spread over.
+	"""
+	today = getdate(today or nowdate())
+	date = getdate(getattr(item, "date", item))
+	periods = cint(periods) or 1
+
+	if date >= today or periods <= 1:
+		key = get_period_key_for_date(date, period_list, today=today)
+		return [(key, 1.0)] if key else []
+
+	current = get_current_period(period_list, today)
+	start = period_list.index(current) if current else 0
+	if not current and date >= period_list[0].from_date:
+		# today is outside the grid: overdue money still lands in the first period
+		start = 0
+
+	keys = [period.key for period in period_list[start : start + periods]]
+	if not keys:
+		return []
+
+	share = 1.0 / len(keys)
+	return [(key, share) for key in keys]
+
+
 def get_period_key_for_date(date, period_list, include_overdue_in_first=True, today=None):
 	"""Return the key of the period containing ``date``.
 

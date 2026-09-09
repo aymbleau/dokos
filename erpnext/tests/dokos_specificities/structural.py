@@ -1424,3 +1424,337 @@ class TestDokosVatDeclaration(ERPNextTestSuite):
 			(self.APP / "accounts" / "doctype" / "item_tax_template" / "item_tax_template.json").read_text()
 		)
 		self.assertIn("exigibility", item_tax_template["field_order"])
+
+
+class TestDokosDocumentProviders(ERPNextTestSuite):
+	"""@dokos: the forecast sources reading documents Dokos already carries.
+
+	SEPA direct debits, payment orders, unreconciled journal entries (erpnext),
+	PSP payouts (``payments``) and employee advances (``hrms``). None of them has
+	an upstream counterpart: a port that re-exports the forecast enums, the
+	provider registry or the hooks of the two apps drops them with no marker to
+	grep for.
+	"""
+
+	APP = Path(frappe.get_app_path("erpnext"))
+
+	#: forecast source -> the section it is registered under (None: another app)
+	SOURCES: ClassVar[dict] = {
+		"SEPA Direct Debits": "Inflow",
+		"Payment Orders": "Outflow",
+		"Unreconciled Journal Entries": "Outflow",
+		"PSP Payouts": None,
+		"Employee Advances": None,
+	}
+
+	def test_the_erpnext_document_providers_are_registered(self):
+		from erpnext.accounts.cash_flow_forecast.providers import get_providers
+		from erpnext.accounts.cash_flow_forecast.providers.journal_entries import (
+			UnreconciledJournalEntries,
+		)
+		from erpnext.accounts.cash_flow_forecast.providers.payment_orders import PaymentOrders
+		from erpnext.accounts.cash_flow_forecast.providers.sepa_direct_debit import SepaDirectDebits
+		from erpnext.accounts.cash_flow_forecast.providers.unreconciled_payments import (
+			UnreconciledPayments,
+		)
+
+		providers = get_providers()
+		for provider in (SepaDirectDebits, PaymentOrders, UnreconciledJournalEntries):
+			section = self.SOURCES[provider.group]
+			self.assertIn(
+				provider,
+				providers[section],
+				f"@dokos {provider.__name__} dropped from the forecast provider registry",
+			)
+
+		# the batch providers read what the payment-level provider produced, so
+		# they have to run after it
+		outflow = providers["Outflow"]
+		self.assertLess(outflow.index(UnreconciledPayments), outflow.index(PaymentOrders))
+		self.assertLess(outflow.index(UnreconciledPayments), outflow.index(UnreconciledJournalEntries))
+
+	def test_every_document_source_is_listed_in_the_four_forecast_source_copies(self):
+		copies = (
+			self.APP / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.json",
+			self.APP / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.py",
+			self.APP
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.json",
+			self.APP
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.py",
+		)
+		for path in copies:
+			source = path.read_text()
+			for name in self.SOURCES:
+				self.assertIn(
+					name,
+					source,
+					f"@dokos forecast source {name!r} dropped from {path.name}",
+				)
+
+	def test_the_payments_app_registers_its_payout_provider(self):
+		if "payments" not in frappe.get_installed_apps():
+			self.skipTest("payments is not installed on this site")
+
+		hooks = (Path(frappe.get_app_path("payments")) / "hooks.py").read_text()
+		self.assertIn(
+			'cash_flow_forecast_providers = ["payments.payments.cash_flow.get_providers"]',
+			hooks,
+			"@dokos payments cash_flow_forecast_providers hook dropped",
+		)
+		self.assertIn(
+			"payments.payments.cash_flow.get_providers",
+			frappe.get_hooks("cash_flow_forecast_providers"),
+		)
+
+		from payments.payments.cash_flow.payouts import Payouts
+
+		self.assertEqual(Payouts.group, "PSP Payouts")
+		self.assertIn(Payouts, get_forecast_providers()["Inflow"])
+
+	def test_the_hrms_app_registers_its_employee_advance_provider(self):
+		if "hrms" not in frappe.get_installed_apps():
+			self.skipTest("hrms is not installed on this site")
+
+		hooks = (Path(frappe.get_app_path("hrms")) / "hooks.py").read_text()
+		self.assertIn(
+			'cash_flow_forecast_providers = ["hrms.hr.cash_flow.get_providers"]',
+			hooks,
+			"@dokos hrms cash_flow_forecast_providers hook dropped",
+		)
+		self.assertIn(
+			"hrms.hr.cash_flow.get_providers",
+			frappe.get_hooks("cash_flow_forecast_providers"),
+		)
+
+		from hrms.hr.cash_flow.employee_advances import EmployeeAdvances
+
+		self.assertEqual(EmployeeAdvances.group, "Employee Advances")
+		self.assertIn(EmployeeAdvances, get_forecast_providers()["Outflow"])
+
+	def test_payments_never_imports_erpnext_at_module_load(self):
+		"""``payments`` runs on sites without erpnext: the provider class is only
+		built when the forecast hook asks for it."""
+		if "payments" not in frappe.get_installed_apps():
+			self.skipTest("payments is not installed on this site")
+
+		import ast
+
+		path = Path(frappe.get_app_path("payments")) / "payments" / "cash_flow" / "payouts.py"
+		for node in ast.parse(path.read_text()).body:  # module top level only
+			names = []
+			if isinstance(node, ast.Import):
+				names = [alias.name for alias in node.names]
+			elif isinstance(node, ast.ImportFrom):
+				names = [node.module or ""]
+			self.assertFalse(
+				[name for name in names if name == "erpnext" or name.startswith("erpnext.")],
+				"@dokos payments/cash_flow/payouts.py must not top-level-import erpnext "
+				"(payments.tests.test_no_erpnext_import is a hard invariant of that app)",
+			)
+
+
+def get_forecast_providers():
+	from erpnext.accounts.cash_flow_forecast.providers import get_providers
+
+	return get_providers()
+
+
+class TestDokosPendingBankTransactions(ERPNextTestSuite):
+	"""@dokos: bank-feed "Pending" operations (Phase 5A).
+
+	The bank app imports the provider's scheduled/future operations as submitted Bank
+	Transactions with ``status = "Pending"``. They are forecast items, not realised
+	movements: every list, sum and reconciliation path in erpnext must keep them out.
+	None of that carries a marker in the JSON, and the exclusions are one-line
+	additions inside upstream functions -- exactly what a port drops.
+	"""
+
+	APP: ClassVar[Path] = Path(frappe.get_app_path("erpnext"))
+
+	def test_the_status_select_keeps_the_pending_option_and_its_description(self):
+		path = self.APP / "accounts" / "doctype" / "bank_transaction" / "bank_transaction.json"
+		schema = frappe.parse_json(path.read_text())
+		status = next(field for field in schema["fields"] if field["fieldname"] == "status")
+
+		self.assertIn(
+			"Pending",
+			status["options"].split("\n"),
+			"@dokos the Pending status option was dropped from Bank Transaction",
+		)
+		self.assertIn(
+			"bank feed",
+			(status.get("description") or ""),
+			"@dokos the Pending description was dropped: nothing tells a user what the status means",
+		)
+
+	def test_the_controller_exports_the_pending_status_constant(self):
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction
+
+		self.assertEqual(
+			getattr(bank_transaction, "PENDING_STATUS", None),
+			"Pending",
+			"@dokos PENDING_STATUS dropped: actuals and the opening balance import it",
+		)
+
+	def test_a_pending_transaction_keeps_its_status_and_cannot_be_reconciled(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		# the status map turns any submitted transaction into Unreconciled: the override
+		# is what makes Pending stick through submit and update-after-submit
+		self.assertIn(
+			"PENDING_STATUS",
+			inspect.getsource(BankTransaction.get_status),
+			"@dokos BankTransaction.get_status no longer pins the Pending status",
+		)
+		self.assertTrue(hasattr(BankTransaction, "validate_pending_is_not_reconciled"))
+		for method in ("validate", "before_update_after_submit"):
+			self.assertIn(
+				"validate_pending_is_not_reconciled",
+				inspect.getsource(getattr(BankTransaction, method)),
+				f"@dokos the Pending reconciliation guard dropped from BankTransaction.{method}",
+			)
+		self.assertIn(
+			"is_pending",
+			inspect.getsource(BankTransaction.set_cash_flow_allocations),
+			"@dokos a Pending transaction is being allocated again",
+		)
+
+	def test_the_actuals_and_the_opening_balance_exclude_pending(self):
+		from erpnext.accounts.cash_flow_forecast import actuals
+		from erpnext.accounts.cash_flow_forecast.providers import opening_balance
+
+		for module in (actuals, opening_balance):
+			self.assertIn(
+				"PENDING_STATUS",
+				inspect.getsource(module),
+				f"@dokos {module.__name__} counts announced operations as realised cash",
+			)
+
+	def test_the_reconciliation_tool_excludes_pending_from_every_list(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool
+
+		for name in (
+			"get_bank_transactions",
+			"get_older_unreconciled_transactions",
+			"get_bt_matching_query",
+		):
+			self.assertIn(
+				"Pending",
+				inspect.getsource(getattr(bank_reconciliation_tool, name)),
+				f"@dokos {name} offers announced operations for reconciliation",
+			)
+
+	def test_rule_evaluation_only_looks_at_unreconciled_transactions(self):
+		from erpnext.accounts.doctype.bank_transaction_rule import bank_transaction_rule
+
+		source = inspect.getsource(bank_transaction_rule._run_rule_evaluation)
+		self.assertIn(
+			'"status": "Unreconciled"',
+			source,
+			"@dokos rule evaluation widened past Unreconciled: it would now categorise "
+			"Pending transactions the bank has not booked",
+		)
+
+	def test_the_opening_balance_exposes_the_feed_versus_ledger_delta(self):
+		from erpnext.accounts.cash_flow_forecast.providers.opening_balance import (
+			get_opening_balances,
+		)
+
+		payload = get_opening_balances(frappe.db.get_value("Company", {}, "name") or "_Test Company")
+		for key in ("total", "by_account", "ledger_balance", "ledger_delta", "balance_source"):
+			self.assertIn(key, payload, f"@dokos get_opening_balances no longer returns {key}")
+
+	def test_the_forecast_payload_passes_the_opening_dict_through(self):
+		# the KPI card reads forecast.opening.ledger_delta: api._serialize must not flatten it
+		from erpnext.accounts.cash_flow_forecast import api
+
+		self.assertIn(
+			'"opening": result.opening',
+			inspect.getsource(api._serialize),
+			"@dokos the opening payload is no longer passed through: the ledger-drift KPI goes blank",
+		)
+
+	def test_the_bank_app_imports_pending_operations_when_installed(self):
+		if "bank" not in frappe.get_installed_apps():
+			self.skipTest("the bank app is not installed on this site")
+
+		from bank.controllers import bank as bank_controller
+
+		self.assertEqual(bank_controller.PENDING_STATUS, "Pending")
+		for name in (
+			"match_pending_transaction",
+			"stale_pending_transactions",
+			"promote_pending_bank_transaction",
+			"pending_transaction_values",
+			"sync_account_balances",
+		):
+			self.assertTrue(
+				callable(getattr(bank_controller, name, None)),
+				f"@dokos bank.controllers.bank.{name} dropped: future operations are dropped again",
+			)
+		self.assertIn(
+			"create_update_pending_bank_transaction",
+			inspect.getsource(bank_controller.create_update_bank_transaction),
+			"@dokos the bank sync stopped routing future operations to Pending",
+		)
+
+
+def _read(relative_path: str) -> str:
+	"""Source of a file under the erpnext package (structural guards read source, not meta)."""
+	import erpnext
+
+	return (Path(erpnext.__file__).parent / relative_path).read_text()
+
+
+class TestDokosRecurringPatterns(ERPNextTestSuite):
+	"""@dokos: pending bank operations and recurring bank patterns feed the forecast."""
+
+	def test_providers_are_registered(self):
+		from erpnext.accounts.cash_flow_forecast.providers import get_providers
+		from erpnext.accounts.cash_flow_forecast.providers.pending_bank_transactions import (
+			PendingBankTransactions,
+		)
+		from erpnext.accounts.cash_flow_forecast.providers.recurring_patterns import RecurringBankPatterns
+
+		outflow = get_providers()["Outflow"]
+		self.assertIn(PendingBankTransactions, outflow)
+		self.assertIn(RecurringBankPatterns, outflow)
+
+	def test_sources_in_every_enum_copy(self):
+		for path in (
+			"accounts/doctype/cash_flow_category/cash_flow_category.json",
+			"accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json",
+			"accounts/doctype/cash_flow_category/cash_flow_category.py",
+			"accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.py",
+		):
+			source = _read(path)
+			self.assertIn("Pending Bank Transactions", source, path)
+			self.assertIn("Recurring Bank Patterns", source, path)
+
+	def test_weekly_job_appended_not_replaced(self):
+		from erpnext.hooks import scheduler_events
+
+		weekly = scheduler_events["weekly"]
+		self.assertIn("erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots", weekly)
+		self.assertIn(
+			"erpnext.accounts.cash_flow_forecast.recurring_patterns.propose_rules_for_all_companies", weekly
+		)
+
+	def test_rule_carries_the_pattern_fields(self):
+		source = _read("accounts/doctype/bank_transaction_rule/bank_transaction_rule.json")
+		for fieldname in (
+			"forecast_enabled",
+			"periodicity",
+			"learned_amount",
+			"expected_day",
+			"next_expected_date",
+			"proposal_status",
+			"detected_from_description",
+		):
+			self.assertIn(f'"{fieldname}"', source)

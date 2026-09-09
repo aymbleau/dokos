@@ -16,14 +16,27 @@ def get_providers():
 		RepeatedSalesInvoices,
 	)
 	from erpnext.accounts.cash_flow_forecast.providers.expense_claims import UnpaidExpenseClaims
+	from erpnext.accounts.cash_flow_forecast.providers.journal_entries import (  # @dokos
+		UnreconciledJournalEntries,
+	)
 	from erpnext.accounts.cash_flow_forecast.providers.manual_entries import ManualForecastEntries
 	from erpnext.accounts.cash_flow_forecast.providers.orders import PurchaseOrders, SalesOrders
 	from erpnext.accounts.cash_flow_forecast.providers.other_taxes import OtherTaxes  # @dokos
+	from erpnext.accounts.cash_flow_forecast.providers.payment_orders import PaymentOrders  # @dokos
 	from erpnext.accounts.cash_flow_forecast.providers.payroll import PayrollProjection
 	from erpnext.accounts.cash_flow_forecast.providers.payroll_liabilities import (  # @dokos
 		PayrollLiabilities,
 	)
+	from erpnext.accounts.cash_flow_forecast.providers.pending_bank_transactions import (  # @dokos
+		PendingBankTransactions,
+	)
 	from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables, Receivables
+	from erpnext.accounts.cash_flow_forecast.providers.recurring_patterns import (  # @dokos
+		RecurringBankPatterns,
+	)
+	from erpnext.accounts.cash_flow_forecast.providers.sepa_direct_debit import (  # @dokos
+		SepaDirectDebits,
+	)
 	from erpnext.accounts.cash_flow_forecast.providers.subscriptions import Subscriptions
 	from erpnext.accounts.cash_flow_forecast.providers.unreconciled_payments import (
 		UnreconciledPayments,
@@ -33,6 +46,9 @@ def get_providers():
 	providers = {
 		"Inflow": [
 			Receivables,
+			# @dokos: runs before the payment-level providers so it can claim the
+			# payment entries of a SEPA file through context.future_payment_entries
+			SepaDirectDebits,
 			SalesOrders,
 			Subscriptions,
 			RepeatedSalesInvoices,
@@ -47,7 +63,11 @@ def get_providers():
 			PayrollLiabilities,  # @dokos
 			OtherTaxes,  # @dokos
 			UnreconciledPayments,
+			PaymentOrders,  # @dokos
+			UnreconciledJournalEntries,  # @dokos
 			RepeatedJournalEntries,
+			PendingBankTransactions,  # @dokos: announced by the bank feed, signed by deposit/withdrawal
+			RecurringBankPatterns,  # @dokos: floors learned from the bank history
 			ManualForecastEntries,
 			# @dokos: VAT reads the receivables and payables the providers above
 			# produced (the VAT of an encaissements invoice becomes exigible at

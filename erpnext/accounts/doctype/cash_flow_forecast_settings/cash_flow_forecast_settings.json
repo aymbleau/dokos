@@ -10,6 +10,12 @@
   "column_break_defaults",
   "default_granularity",
   "default_mode",
+  "engine_section",
+  "apply_confidence",
+  "overdue_spread_periods",
+  "column_break_engine",
+  "unreconciled_payment_max_age_days",
+  "order_book_max_age_months",
   "alerts_section",
   "alert_role",
   "categories_section",
@@ -59,6 +65,46 @@
    "fieldtype": "Select",
    "label": "Default Mode",
    "options": "Committed\nOrder Book"
+  },
+  {
+   "fieldname": "engine_section",
+   "fieldtype": "Section Break",
+   "label": "Projection Accuracy"
+  },
+  {
+   "default": "1",
+   "description": "Weight every projected amount by the confidence of its source (an unbilled order at 70%, a computed tax at 60%...). Manual forecast entries already carry their own probability and are never weighted twice.",
+   "fieldname": "apply_confidence",
+   "fieldtype": "Check",
+   "label": "Weight Amounts by Confidence"
+  },
+  {
+   "default": "2",
+   "description": "Number of consecutive periods, starting with the current one, an overdue amount is spread over. 1 puts the whole overdue balance in the current period.",
+   "fieldname": "overdue_spread_periods",
+   "fieldtype": "Int",
+   "label": "Overdue Spread (Periods)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_engine",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "90",
+   "description": "Payment entries not reconciled with a bank transaction after this many days are a reconciliation backlog, not future cash: they leave the forecast.",
+   "fieldname": "unreconciled_payment_max_age_days",
+   "fieldtype": "Int",
+   "label": "Unreconciled Payment Max Age (Days)",
+   "non_negative": 1
+  },
+  {
+   "default": "6",
+   "description": "In order book mode, orders older than this are dropped when nothing has been billed yet (less than 10%), and projected with a low confidence when billing has started.",
+   "fieldname": "order_book_max_age_months",
+   "fieldtype": "Int",
+   "label": "Order Book Max Age (Months)",
+   "non_negative": 1
   },
   {
    "fieldname": "alerts_section",

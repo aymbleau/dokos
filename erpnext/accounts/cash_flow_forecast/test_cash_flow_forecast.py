@@ -1008,3 +1008,539 @@ class TestLegacySourceAlias(ERPNextTestSuite):
 
 		setup_default_categories()
 		self.assertEqual(frappe.db.get_value("Cash Flow Category", vat, "forecast_source"), "VAT")
+
+
+# @dokos ----------------------------------------------------------------------
+# Phase 4 — engine defects: post-dated payments, credit notes, invoices on hold,
+# unreconciled payments, confidence weighting, overdue ageing, stale orders and
+# down payments. Each test below is the regression guard of one of them.
+
+
+def ensure_test_bank_account(gl_account="_Test Bank - _TC", account_name="_Test CF Current"):
+	"""The company Bank Account the payment providers filter on."""
+	name = frappe.db.get_value("Bank Account", {"account": gl_account, "company": COMPANY})
+	if name:
+		return name
+	if not frappe.db.exists("Bank", "_Test CF Bank"):
+		frappe.get_doc({"doctype": "Bank", "bank_name": "_Test CF Bank"}).insert()
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": account_name,
+				"bank": "_Test CF Bank",
+				"is_company_account": 1,
+				"account": gl_account,
+				"company": COMPANY,
+			}
+		)
+		.insert()
+		.name
+	)
+
+
+class TestPostDatedPaymentsAndCreditNotes(ERPNextTestSuite):
+	def test_a_post_dated_payment_is_counted_once(self):
+		"""The invoice keeps its whole outstanding while the payment entry that
+		settles it next week is already recorded: without the deduction the same
+		money is forecast twice, as an open invoice and as recorded cash."""
+		from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Receivables
+		from erpnext.accounts.cash_flow_forecast.providers.unreconciled_payments import (
+			UnreconciledPayments,
+		)
+		from erpnext.accounts.cash_flow_forecast.test_allocation import BANK_GL_ACCOUNT
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		ensure_test_bank_account()
+		invoice = create_sales_invoice(company=COMPANY, rate=4321)
+		payment = get_payment_entry("Sales Invoice", invoice.name, bank_account=BANK_GL_ACCOUNT)
+		payment.posting_date = add_days(nowdate(), 10)
+		payment.reference_no = "CF-FUTURE-" + invoice.name
+		payment.reference_date = nowdate()
+		payment.insert()
+		payment.submit()
+
+		context = make_context()
+		items = Receivables(context, "Inflow").get_items()
+		self.assertFalse([item for item in items if item.voucher_no == invoice.name])
+		self.assertIn(payment.name, context.future_payment_entries)
+
+		unreconciled = UnreconciledPayments(context, "Inflow").get_items()
+		self.assertFalse([item for item in unreconciled if item.voucher_no == payment.name])
+
+	def test_a_credit_note_reduces_the_expected_inflow(self):
+		from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Receivables
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		credit_note = create_sales_invoice(company=COMPANY, rate=1000, qty=-1, is_return=1)
+		self.assertLess(flt(credit_note.outstanding_amount), 0)
+
+		items = [
+			item
+			for item in Receivables(make_context(), "Inflow").get_items()
+			if item.voucher_no == credit_note.name
+		]
+		self.assertTrue(items, "a credit note must stay in the forecast")
+		self.assertAlmostEqual(sum(item.amount for item in items), -1000.0, places=2)
+
+
+class TestInvoicesOnHold(ERPNextTestSuite):
+	def make_held_invoice(self, release_date):
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		invoice = make_purchase_invoice(company=COMPANY, rate=777, qty=1)
+		frappe.db.set_value("Purchase Invoice", invoice.name, {"on_hold": 1, "release_date": release_date})
+		return invoice
+
+	def test_a_held_invoice_is_expected_at_its_release_date(self):
+		from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables
+
+		release_date = getdate(add_days(nowdate(), 45))
+		invoice = self.make_held_invoice(release_date)
+
+		items = [
+			item
+			for item in Payables(make_context(), "Outflow").get_items()
+			if item.voucher_no == invoice.name
+		]
+		self.assertTrue(items)
+		for item in items:
+			self.assertEqual(item.date, release_date)
+
+	def test_an_invoice_held_without_a_release_date_is_not_expected_at_all(self):
+		from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables
+
+		invoice = self.make_held_invoice(None)
+		items = [
+			item
+			for item in Payables(make_context(), "Outflow").get_items()
+			if item.voucher_no == invoice.name
+		]
+		self.assertFalse(items)
+
+
+class TestUnreconciledPaymentsProvider(ERPNextTestSuite):
+	def setUp(self):
+		from erpnext.accounts.cash_flow_forecast.test_allocation import BANK_GL_ACCOUNT
+
+		self.bank_gl = BANK_GL_ACCOUNT
+		self.bank_account = ensure_test_bank_account()
+		self.savings_gl = self.make_savings_account()
+		self.savings_account = ensure_test_bank_account(self.savings_gl, "_Test CF Savings")
+
+	def make_savings_account(self):
+		name = "_Test CF Savings - _TC"
+		if not frappe.db.exists("Account", name):
+			frappe.get_doc(
+				{
+					"doctype": "Account",
+					"account_name": "_Test CF Savings",
+					"parent_account": "Bank Accounts - _TC",
+					"account_type": "Bank",
+					"company": COMPANY,
+				}
+			).insert()
+		return name
+
+	def provider(self, **context_overrides):
+		from erpnext.accounts.cash_flow_forecast.providers.unreconciled_payments import (
+			UnreconciledPayments,
+		)
+
+		return UnreconciledPayments(make_context(**context_overrides), "Outflow")
+
+	def transfer_row(self, **fields):
+		return frappe._dict(
+			{
+				"name": "_Test CF Internal Transfer",
+				"posting_date": getdate(nowdate()),
+				"payment_type": "Internal Transfer",
+				"party": None,
+				"paid_from": self.bank_gl,
+				"paid_to": self.savings_gl,
+				# the doctype stores both legs and their sum: reading the sum as one
+				# positive item turned a 100 000 € transfer into 200 000 € of inflow
+				"unreconciled_amount": 200000.0,
+				"unreconciled_from_amount": 100000.0,
+				"unreconciled_to_amount": 100000.0,
+				**fields,
+			}
+		)
+
+	def items_for(self, provider, payment):
+		accounts = provider._company_bank_accounts()
+		return provider._payment_items(payment, accounts, provider._selected_accounts(accounts))
+
+	def test_an_internal_transfer_between_two_own_accounts_is_a_zero_sum_pair(self):
+		items = self.items_for(self.provider(), self.transfer_row())
+		self.assertEqual(len(items), 2)
+		self.assertAlmostEqual(sum(item.amount for item in items), 0.0, places=2)
+		self.assertEqual(sorted(round(item.amount) for item in items), [-100000, 100000])
+
+	def test_a_transfer_leaving_the_selected_accounts_keeps_only_that_leg(self):
+		provider = self.provider(bank_accounts=[self.bank_account])
+		items = self.items_for(provider, self.transfer_row())
+		self.assertEqual(len(items), 1)
+		self.assertAlmostEqual(items[0].amount, -100000.0, places=2)
+
+	def test_a_payment_booked_outside_the_bank_accounts_is_not_bank_cash(self):
+		payment = self.transfer_row(
+			name="_Test CF Clearing",
+			payment_type="Receive",
+			paid_from="Debtors - _TC",
+			paid_to="Debtors - _TC",
+			unreconciled_amount=500.0,
+			unreconciled_from_amount=0.0,
+			unreconciled_to_amount=500.0,
+		)
+		self.assertEqual(self.items_for(self.provider(), payment), [])
+
+	def make_unreconciled_payment(self, posting_date, amount=150):
+		payment = frappe.get_doc(
+			{
+				"doctype": "Payment Entry",
+				"payment_type": "Receive",
+				"company": COMPANY,
+				"posting_date": posting_date,
+				"party_type": "Customer",
+				"party": "_Test Customer",
+				"paid_from": "Debtors - _TC",
+				"paid_to": self.bank_gl,
+				"paid_amount": amount,
+				"received_amount": amount,
+				"reference_no": f"CF-UNREC-{posting_date}",
+				"reference_date": posting_date,
+			}
+		)
+		payment.insert()
+		payment.submit()
+		return payment
+
+	def test_a_payment_older_than_the_age_cap_is_a_backlog_not_future_cash(self):
+		old = self.make_unreconciled_payment(add_days(nowdate(), -120))
+		recent = self.make_unreconciled_payment(nowdate())
+
+		names = {item.voucher_no for item in self.provider().get_items()}
+		self.assertIn(recent.name, names)
+		self.assertNotIn(old.name, names)
+
+
+class TestForecastWeightingAndAgeing(ERPNextTestSuite):
+	def engine(self, **filters):
+		from collections import defaultdict
+
+		from erpnext.accounts.cash_flow_forecast.categories import get_category_tree
+		from erpnext.accounts.cash_flow_forecast.engine import _empty_cell
+
+		filters.setdefault("company", COMPANY)
+		filters.setdefault("horizon_months", 3)
+		filters.setdefault("history_months", 0)
+		engine = CashFlowForecast(filters)
+		engine.categories = get_category_tree()
+		engine.category_flow = {row.name: row.flow for row in engine.categories}
+		engine.cells = defaultdict(lambda: defaultdict(_empty_cell))
+		engine.details = defaultdict(list)
+		return engine
+
+	def item(self, **fields):
+		from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem
+
+		fields.setdefault("date", getdate(add_days(nowdate(), 5)))
+		fields.setdefault("amount", 1000.0)
+		return CashFlowItem(**fields)
+
+	def cell(self, engine, index=0):
+		return engine.cells[("Inflow", None)][engine.period_list[index].key]
+
+	def test_confidence_weights_the_projected_amount_and_keeps_the_raw_one(self):
+		engine = self.engine()
+		item = self.item(confidence=0.7)
+		engine._add_forecast_item(item, "Inflow", "Sales Orders", weigh=True)
+
+		self.assertAlmostEqual(self.cell(engine)["forecast"], 700.0, places=2)
+		self.assertAlmostEqual(item.amount, 700.0, places=2)
+		self.assertAlmostEqual(item.raw_amount, 1000.0, places=2)
+		self.assertAlmostEqual(item.meta["raw_amount"], 1000.0, places=2)
+
+	def test_nothing_is_weighted_when_the_setting_is_off(self):
+		engine = self.engine(apply_confidence=0)
+		self.assertEqual(engine.apply_confidence, 0)
+		engine._add_forecast_item(self.item(confidence=0.7), "Inflow", "Sales Orders", weigh=False)
+		self.assertAlmostEqual(self.cell(engine)["forecast"], 1000.0, places=2)
+
+	def test_a_certain_item_is_left_alone(self):
+		engine = self.engine()
+		for confidence in (1.0, None):
+			engine.cells.clear()
+			engine._add_forecast_item(self.item(confidence=confidence), "Inflow", "Receivables", weigh=True)
+			self.assertAlmostEqual(self.cell(engine)["forecast"], 1000.0, places=2)
+
+	def test_manual_entries_are_never_weighted_twice(self):
+		from erpnext.accounts.cash_flow_forecast.engine import CONFIDENCE_ALREADY_APPLIED
+		from erpnext.accounts.cash_flow_forecast.providers.manual_entries import ManualForecastEntries
+
+		self.assertIn(ManualForecastEntries.group, CONFIDENCE_ALREADY_APPLIED)
+
+	def test_an_overdue_amount_is_spread_over_the_next_periods(self):
+		engine = self.engine()
+		self.assertEqual(engine.overdue_spread_periods, 2)
+		item = self.item(date=getdate(add_days(nowdate(), -20)))
+		engine._add_forecast_item(item, "Inflow", "Receivables")
+
+		self.assertAlmostEqual(self.cell(engine, 0)["forecast"], 500.0, places=2)
+		self.assertAlmostEqual(self.cell(engine, 1)["forecast"], 500.0, places=2)
+		# the item is listed once, with its whole amount
+		first = engine.period_list[0].key
+		self.assertEqual(len(engine.details[("Inflow", None, first)]), 1)
+		self.assertAlmostEqual(engine.details[("Inflow", None, first)][0].amount, 1000.0, places=2)
+		self.assertEqual(engine.details[("Inflow", None, engine.period_list[1].key)], [])
+		self.assertEqual(self.cell(engine, 1)["count"], 0)
+
+	def test_a_single_spread_period_keeps_the_previous_behaviour(self):
+		engine = self.engine(overdue_spread_periods=1)
+		engine._add_forecast_item(self.item(date=getdate(add_days(nowdate(), -20))), "Inflow", "Receivables")
+		self.assertAlmostEqual(self.cell(engine, 0)["forecast"], 1000.0, places=2)
+		self.assertAlmostEqual(self.cell(engine, 1)["forecast"], 0.0, places=2)
+
+	def test_an_item_lands_on_the_row_of_its_own_category(self):
+		"""The VAT share of a customer receipt is booked on the VAT row even
+		though the receivables provider is registered under the inflows."""
+		from erpnext.accounts.cash_flow_forecast.categories import setup_default_categories
+
+		setup_default_categories()
+		engine = self.engine()
+		vat = frappe._("VAT")
+		engine._add_forecast_item(self.item(category=vat), "Inflow", "Receivables")
+		self.assertAlmostEqual(engine.cells[("Outflow", vat)][engine.period_list[0].key]["forecast"], 1000.0)
+
+
+class TestSpreadOverdueHelper(ERPNextTestSuite):
+	def periods(self):
+		from erpnext.accounts.cash_flow_forecast.periods import split_periods
+
+		return split_periods(get_period_list(add_months(nowdate(), 3)), nowdate())
+
+	def test_shares_sum_to_one_and_start_on_the_current_period(self):
+		from erpnext.accounts.cash_flow_forecast.periods import spread_overdue
+
+		periods = self.periods()
+		shares = spread_overdue(frappe._dict(date=add_days(nowdate(), -40)), periods, 3)
+		self.assertEqual([key for key, _share in shares], [period.key for period in periods[:3]])
+		self.assertAlmostEqual(sum(share for _key, share in shares), 1.0, places=6)
+
+	def test_an_item_in_the_future_is_not_spread(self):
+		from erpnext.accounts.cash_flow_forecast.periods import spread_overdue
+
+		periods = self.periods()
+		shares = spread_overdue(frappe._dict(date=add_days(nowdate(), 40)), periods, 3)
+		self.assertEqual(len(shares), 1)
+		self.assertEqual(shares[0][1], 1.0)
+
+	def test_a_date_beyond_the_grid_is_dropped(self):
+		from erpnext.accounts.cash_flow_forecast.periods import spread_overdue
+
+		shares = spread_overdue(frappe._dict(date=add_months(nowdate(), 12)), self.periods(), 2)
+		self.assertEqual(shares, [])
+
+
+class TestOrderBookCleanup(ERPNextTestSuite):
+	def make_order(self, **overrides):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		order = make_sales_order(company=COMPANY, qty=2, rate=500, do_not_submit=True)
+		frappe.db.set_value("Sales Order", order.name, {"docstatus": 1, **overrides})
+		return order
+
+	def provider(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+
+		return SalesOrders(make_context(), "Inflow")
+
+	def test_a_down_payment_invoice_is_deducted_from_the_order(self):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		order = self.make_order()
+		provider = self.provider()
+		self.assertEqual(provider._get_down_payments([order.name]), {})
+
+		invoice = create_sales_invoice(company=COMPANY, rate=300)
+		frappe.db.set_value("Sales Invoice", invoice.name, "is_down_payment_invoice", 1)
+		frappe.db.set_value("Sales Invoice Item", invoice.items[0].name, "sales_order", order.name)
+
+		self.assertAlmostEqual(provider._get_down_payments([order.name])[order.name], 300.0, places=2)
+		items = [item for item in provider.get_items() if item.voucher_no == order.name]
+		self.assertTrue(items)
+		# 1 000 of order book minus the 300 acompte, weighted by the order confidence
+		self.assertAlmostEqual(sum(item.amount for item in items), 700.0, places=2)
+
+	def test_a_stale_order_with_no_billing_leaves_the_forecast(self):
+		order = self.make_order(transaction_date=add_months(nowdate(), -12))
+		self.assertFalse([item for item in self.provider().get_items() if item.voucher_no == order.name])
+
+	def test_a_stale_order_that_is_being_billed_keeps_a_low_confidence(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import (
+			ORDER_CONFIDENCE,
+			STALE_ORDER_CONFIDENCE,
+		)
+
+		order = self.make_order(transaction_date=add_months(nowdate(), -12), per_billed=40)
+		items = [item for item in self.provider().get_items() if item.voucher_no == order.name]
+		self.assertTrue(items)
+		self.assertEqual(items[0].confidence, STALE_ORDER_CONFIDENCE)
+
+		frappe.db.set_value("Sales Order", order.name, "transaction_date", nowdate())
+		fresh = [item for item in self.provider().get_items() if item.voucher_no == order.name]
+		self.assertEqual(fresh[0].confidence, ORDER_CONFIDENCE)
+
+
+class TestPaymentBehaviourLearning(ERPNextTestSuite):
+	def behavior(self, observations, groups=None):
+		from erpnext.accounts.cash_flow_forecast.payment_behavior import PaymentBehavior
+
+		groups = groups or {}
+		behavior = PaymentBehavior(COMPANY)
+		behavior._get_observations = lambda party_type: observations
+		behavior._party_groups = lambda party_type, parties: groups
+		behavior._party_group = lambda party_type, party: groups.get(party)
+		return behavior
+
+	def test_a_party_is_judged_on_its_own_record_only_from_three_payments(self):
+		observations = {
+			"Late Co": [(30, 1.0), (30, 1.0)],
+			"Prompt Co": [(5, 1.0), (5, 1.0), (5, 1.0)],
+		}
+		groups = {"Late Co": "_Test CF Group", "Prompt Co": "_Test CF Group"}
+		behavior = self.behavior(observations, groups)
+
+		self.assertEqual(behavior.get_delay("Customer", "Prompt Co"), 5)
+		# two observations only: the commercial group answers instead
+		self.assertEqual(behavior.get_delay("Customer", "Late Co"), 5)
+
+	def test_an_unknown_party_falls_back_to_the_company_median(self):
+		observations = {"Prompt Co": [(5, 1.0), (5, 1.0), (5, 1.0)]}
+		behavior = self.behavior(observations)
+		self.assertEqual(behavior.get_delay("Customer", "Brand New Co"), 5)
+		self.assertEqual(behavior.median_delay("Customer"), 5)
+
+	def test_without_any_history_the_delay_is_zero(self):
+		self.assertEqual(self.behavior({}).get_delay("Customer", "Anyone"), 0)
+
+	def test_negative_delays_are_kept(self):
+		observations = {"Early Payer": [(-11, 1.0)] * 3}
+		self.assertEqual(self.behavior(observations).get_delay("Supplier", "Early Payer"), -11)
+
+	def test_recent_payments_outweigh_the_older_ones(self):
+		import statistics
+
+		observations = {"Improving Co": [(30, 1.0), (30, 1.0), (30, 1.0), (0, 2.0), (0, 2.0)]}
+		# the plain median would still say 30 days
+		self.assertEqual(statistics.median([30, 30, 30, 0, 0]), 30)
+		self.assertEqual(self.behavior(observations).get_delay("Customer", "Improving Co"), 0)
+
+	def test_the_clamp_still_applies(self):
+		from erpnext.accounts.cash_flow_forecast.payment_behavior import MAX_DELAY, MIN_DELAY
+
+		self.assertEqual(self.behavior({"A": [(9999, 1.0)] * 3}).get_delay("Customer", "A"), MAX_DELAY)
+		self.assertEqual(self.behavior({"A": [(-9999, 1.0)] * 3}).get_delay("Customer", "A"), MIN_DELAY)
+
+
+class TestForecastSettingsFields(ERPNextTestSuite):
+	FIELDS = (
+		"apply_confidence",
+		"overdue_spread_periods",
+		"unreconciled_payment_max_age_days",
+		"order_book_max_age_months",
+	)
+
+	def test_the_projection_settings_exist_and_are_exposed(self):
+		from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import (
+			get_settings,
+		)
+
+		meta = frappe.get_meta("Cash Flow Forecast Settings")
+		for fieldname in self.FIELDS:
+			field = meta.get_field(fieldname)
+			self.assertTrue(field, f"@dokos {fieldname} dropped from Cash Flow Forecast Settings")
+			self.assertTrue(field.description, f"{fieldname} has no description")
+
+		settings = get_settings()
+		for fieldname in self.FIELDS:
+			self.assertIn(fieldname, settings)
+		self.assertGreaterEqual(settings.overdue_spread_periods, 1)
+		self.assertGreaterEqual(settings.unreconciled_payment_max_age_days, 1)
+		self.assertGreaterEqual(settings.order_book_max_age_months, 1)
+
+
+class TestPayablesFollowThePaymentOrder(ERPNextTestSuite):
+	"""@dokos: a Payment Order is an instruction already given to the bank.
+
+	The invoices it lists leave the account on the order's date, whatever their
+	ageing says, so the payables provider re-dates what it emits instead of
+	projecting the due date plus the supplier's usual delay.
+	"""
+
+	def supplier_bank_account(self, supplier):
+		name = frappe.db.get_value("Bank Account", {"party_type": "Supplier", "party": supplier})
+		if name:
+			return name
+		if not frappe.db.exists("Bank", "_Test CF Bank"):
+			frappe.get_doc({"doctype": "Bank", "bank_name": "_Test CF Bank"}).insert()
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Bank Account",
+					"account_name": "_Test CF Supplier Account",
+					"bank": "_Test CF Bank",
+					"party_type": "Supplier",
+					"party": supplier,
+				}
+			)
+			.insert()
+			.name
+		)
+
+	def make_payment_order(self, invoice, posting_date):
+		order = frappe.get_doc(
+			{
+				"doctype": "Payment Order",
+				"company": COMPANY,
+				"payment_order_type": "Purchase Invoice",
+				"posting_date": posting_date,
+				"party": invoice.supplier,
+				"company_bank_account": ensure_test_bank_account(),
+				"references": [
+					{
+						"reference_doctype": "Purchase Invoice",
+						"reference_name": invoice.name,
+						"amount": flt(invoice.grand_total),
+						"supplier": invoice.supplier,
+						"bank_account": self.supplier_bank_account(invoice.supplier),
+					}
+				],
+			}
+		)
+		order.insert()
+		order.submit()
+		return order
+
+	def test_an_invoice_in_a_payment_order_is_dated_on_the_order(self):
+		from erpnext.accounts.cash_flow_forecast.providers.payment_orders import get_payment_order_dates
+		from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		invoice = make_purchase_invoice(company=COMPANY, rate=642, qty=1)
+		payment_date = getdate(add_days(nowdate(), 21))
+		self.make_payment_order(invoice, payment_date)
+
+		self.assertEqual(
+			get_payment_order_dates(COMPANY).get(("Purchase Invoice", invoice.name)), payment_date
+		)
+
+		context = make_context()
+		items = [item for item in Payables(context, "Outflow").get_items() if item.voucher_no == invoice.name]
+		self.assertTrue(items)
+		for item in items:
+			self.assertEqual(item.date, payment_date)
+		# the dict is cached on the context for the PaymentOrders provider
+		self.assertIn(("Purchase Invoice", invoice.name), context.payment_order_dates)

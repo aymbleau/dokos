@@ -60,3 +60,15 @@ export function formatMonths(months: number | null): string {
     months,
   );
 }
+
+/** Feed-vs-ledger differences under one currency unit are rounding noise, not a backlog. */
+export const LEDGER_DELTA_TOLERANCE = 1;
+
+/** Does the bank-side cash position meaningfully differ from the ledger? */
+export function isLedgerDrift(delta: number | null | undefined): boolean {
+  return (
+    typeof delta === "number" &&
+    Number.isFinite(delta) &&
+    Math.abs(delta) > LEDGER_DELTA_TOLERANCE
+  );
+}

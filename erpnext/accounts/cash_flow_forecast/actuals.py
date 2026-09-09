@@ -17,6 +17,8 @@ import frappe
 from frappe.query_builder.functions import Count, Sum
 from frappe.utils import flt, getdate
 
+from erpnext.accounts.doctype.bank_transaction.bank_transaction import PENDING_STATUS
+
 
 def get_actuals(company, from_date, to_date, bank_accounts=None):
 	"""``{(category or None, flow): {date: {"amount": signed float, "count": int}}}``
@@ -33,6 +35,9 @@ def get_actuals(company, from_date, to_date, bank_accounts=None):
 		& (transaction.company == company)
 		& (transaction.date >= getdate(from_date))
 		& (transaction.date <= getdate(to_date))
+		# a Pending transaction is an operation the bank feed announced but has not booked:
+		# it is a forecast item, never a realised movement
+		& (transaction.status != PENDING_STATUS)
 	)
 	if bank_accounts:
 		conditions &= transaction.bank_account.isin(bank_accounts)
@@ -106,6 +111,9 @@ def get_actual_transactions(company, from_date, to_date, category=None, bank_acc
 		& (transaction.company == company)
 		& (transaction.date >= getdate(from_date))
 		& (transaction.date <= getdate(to_date))
+		# a Pending transaction is an operation the bank feed announced but has not booked:
+		# it is a forecast item, never a realised movement
+		& (transaction.status != PENDING_STATUS)
 	)
 	if bank_accounts:
 		conditions &= transaction.bank_account.isin(bank_accounts)
