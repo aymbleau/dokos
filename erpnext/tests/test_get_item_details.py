@@ -257,6 +257,8 @@ class TestGetItemDetail(ERPNextTestSuite):
 		single row. Here a PR row carries its PO rate (175) while the current price list
 		rate is 100; the bulk apply must keep 175.
 		"""
+		import json
+
 		from frappe.utils import flt, nowdate
 
 		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
@@ -308,7 +310,8 @@ class TestGetItemDetail(ERPNextTestSuite):
 				],
 			)
 
-			result = apply_price_list(ctx, doc=pr_doc)
+			# the desk serialises `doc` to JSON; apply_price_list does not take a dict
+			result = apply_price_list(ctx, doc=json.dumps(pr_doc))
 			self.assertEqual(flt(result["children"][0].get("price_list_rate")), 175)
 		finally:
 			frappe.db.set_single_value("Buying Settings", "maintain_same_rate", original)
