@@ -11,8 +11,38 @@
   "naming_series",
   "title",
   "company",
+  "status",
   "column_break_2",
+  "period_start",
+  "period_end",
   "date",
+  "due_date",
+  "period_settings_section",
+  "declaration_type",
+  "regime",
+  "column_break_regime",
+  "periodicity",
+  "exigibility",
+  "ca3_section",
+  "lines",
+  "totals_section",
+  "collected_total",
+  "deductible_total",
+  "not_yet_exigible_total",
+  "late_entries_count",
+  "column_break_totals",
+  "credit_carried_in",
+  "net_due",
+  "credit_carried_out",
+  "refund_requested",
+  "amount_to_pay",
+  "payment_due_date",
+  "follow_up_section",
+  "journal_entry",
+  "bank_transaction",
+  "column_break_follow_up",
+  "payment_voucher_type",
+  "payment_voucher",
   "deductible_vat_section",
   "get_deductible_vat",
   "deductible_vat",
@@ -45,7 +75,7 @@
   {
    "fieldname": "title",
    "fieldtype": "Data",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Title",
    "reqd": 1
   },
@@ -101,9 +131,11 @@
   {
    "fieldname": "date",
    "fieldtype": "Date",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "label": "Declaration Date",
-   "reqd": 1
+   "reqd": 1,
+   "read_only": 1,
+   "description": "Kept for backward compatibility: always equal to period_end."
   },
   {
    "fieldname": "section_break_7",
@@ -228,12 +260,228 @@
    "fieldtype": "Table",
    "label": "Collected Tax Adjustments",
    "options": "France Tax Declaration Preparation Details"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Draft\nPrepared\nDeclared\nPaid",
+   "default": "Draft",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_standard_filter": 1,
+   "in_list_view": 1,
+   "description": "Draft -> Prepared (amounts computed) -> Declared (submitted, GL entries stamped) -> Paid (the bank debit is reconciled)."
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "label": "Period Start",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "First day of the declared period. Drives the name of the document and the CA3 lines."
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "Period End",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Last day of the declared period. Every unstamped entry posted on or before that date is a candidate, including the late ones of the previous periods."
+  },
+  {
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "label": "Due Date",
+   "read_only": 1,
+   "description": "Computed from the period end and France Tax Settings.vat_due_day."
+  },
+  {
+   "fieldname": "period_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Regime"
+  },
+  {
+   "fieldname": "declaration_type",
+   "fieldtype": "Select",
+   "label": "Declaration Type",
+   "options": "CA3\nCA12\nInstalment",
+   "default": "CA3",
+   "description": "CA3 (reel normal), CA12 (reel simplifie) or an instalment of the regime simplifie."
+  },
+  {
+   "fieldname": "regime",
+   "fieldtype": "Select",
+   "label": "VAT Regime",
+   "read_only": 1,
+   "options": "\nFranchise en base\nRéel simplifié\nRéel normal",
+   "description": "Snapshot of France Tax Settings.vat_regime when the declaration was created."
+  },
+  {
+   "fieldname": "column_break_regime",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "periodicity",
+   "fieldtype": "Select",
+   "label": "Periodicity",
+   "read_only": 1,
+   "options": "\nMonthly\nQuarterly\nAnnual",
+   "description": "Snapshot of France Tax Settings.vat_periodicity."
+  },
+  {
+   "fieldname": "exigibility",
+   "fieldtype": "Select",
+   "label": "Exigibility",
+   "read_only": 1,
+   "options": "\nDébits\nEncaissements\nMixte",
+   "description": "Snapshot of France Tax Settings.vat_exigibility."
+  },
+  {
+   "fieldname": "ca3_section",
+   "fieldtype": "Section Break",
+   "label": "Declaration Lines"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Lines",
+   "options": "VAT Declaration Line",
+   "description": "CA3 / CA12 lines built by erpnext.regional.france.vat_lines.build_lines()."
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "collected_total",
+   "fieldtype": "Currency",
+   "label": "Collected VAT",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Frozen on submit."
+  },
+  {
+   "fieldname": "deductible_total",
+   "fieldtype": "Currency",
+   "label": "Deductible VAT",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Frozen on submit."
+  },
+  {
+   "fieldname": "not_yet_exigible_total",
+   "fieldtype": "Currency",
+   "label": "VAT Not Yet Exigible",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Balance of the suspense accounts at the period end. Informational: never part of the CA3 totals."
+  },
+  {
+   "fieldname": "late_entries_count",
+   "fieldtype": "Int",
+   "label": "Late Entries",
+   "read_only": 1,
+   "description": "Number of consumed entries posted before the period start (reports de la periode precedente)."
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "credit_carried_in",
+   "fieldtype": "Currency",
+   "label": "Credit Carried In",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Credit_carried_out of the latest submitted declaration of the company before this period."
+  },
+  {
+   "fieldname": "net_due",
+   "fieldtype": "Currency",
+   "label": "Net VAT Due",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "credit_carried_out",
+   "fieldtype": "Currency",
+   "label": "Credit Carried Forward",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "refund_requested",
+   "fieldtype": "Currency",
+   "label": "Refund Requested",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Set from France Tax Settings.vat_refund_policy / vat_refund_threshold."
+  },
+  {
+   "fieldname": "amount_to_pay",
+   "fieldtype": "Currency",
+   "label": "Amount to Pay",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "description": "Read by the cash flow forecast provider together with payment_due_date."
+  },
+  {
+   "fieldname": "payment_due_date",
+   "fieldtype": "Date",
+   "label": "Payment Due Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "follow_up_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Follow-up"
+  },
+  {
+   "fieldname": "journal_entry",
+   "fieldtype": "Link",
+   "label": "VAT Return Journal Entry",
+   "options": "Journal Entry",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Clearing entry generated by \"Book the VAT return\"."
+  },
+  {
+   "fieldname": "bank_transaction",
+   "fieldtype": "Link",
+   "label": "Bank Transaction",
+   "options": "Bank Transaction",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Reconciled DGFiP debit that settled the declaration."
+  },
+  {
+   "fieldname": "column_break_follow_up",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payment_voucher_type",
+   "fieldtype": "Link",
+   "label": "Payment Voucher Type",
+   "options": "DocType",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "payment_voucher",
+   "fieldtype": "Dynamic Link",
+   "label": "Payment Voucher",
+   "options": "payment_voucher_type",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Journal Entry or Payment Entry that settles the declaration."
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2024-04-02 12:21:17.111671",
+ "modified": "2026-09-06 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Declaration Preparation",
@@ -276,5 +524,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "title"
+ "title_field": "title",
+ "search_fields": "company,period_start,period_end,status"
 }

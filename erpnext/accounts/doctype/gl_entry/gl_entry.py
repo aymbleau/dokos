@@ -75,6 +75,7 @@ class GLEntry(Document):
 		voucher_no: DF.DynamicLink | None
 		voucher_subtype: DF.SmallText | None
 		voucher_type: DF.Link | None
+		vat_declaration: DF.Link | None  # @dokos
 	# end: auto-generated types
 
 	def validate(self):

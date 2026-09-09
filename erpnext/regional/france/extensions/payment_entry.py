@@ -34,15 +34,18 @@ def add_regional_taxes(doc):
 
 
 def append_taxes(doc, row, supense_accounts_mapping, amount=None):
-	tax_rate = frappe.get_cached_value("Account", row["account"], "tax_rate")
-	tax_amount = min(amount, (doc.get("received_amount") * flt(tax_rate) / 100.0))
+	tax_rate = flt(frappe.get_cached_value("Account", row["account"], "tax_rate"))
+	# the paid amount is TTC: the VAT it carries is rate / (100 + rate) of it, capped by the
+	# VAT still waiting on the suspense account for that invoice
+	included_vat = flt(doc.get("received_amount")) * tax_rate / (100.0 + tax_rate) if tax_rate else 0.0
+	tax_amount = min(amount, included_vat) if amount else included_vat
 
 	doc.append(
 		"taxes",
 		{
 			"add_deduct_tax": "Deduct",
-			"included_in_paid_amount": 1 if not amount else 0,
-			"charge_type": "On Paid Amount" if not amount else "Actual",
+			"included_in_paid_amount": 0,
+			"charge_type": "Actual",
 			"account_head": row["account"],
 			"rate": tax_rate,
 			"tax_amount": tax_amount,
@@ -54,8 +57,8 @@ def append_taxes(doc, row, supense_accounts_mapping, amount=None):
 		"taxes",
 		{
 			"add_deduct_tax": "Add",
-			"included_in_paid_amount": 1 if not amount else 0,
-			"charge_type": "On Paid Amount" if not amount else "Actual",
+			"included_in_paid_amount": 0,
+			"charge_type": "Actual",
 			"account_head": supense_accounts_mapping.get(row.account),
 			"rate": tax_rate,
 			"tax_amount": tax_amount,

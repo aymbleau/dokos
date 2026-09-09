@@ -12,6 +12,15 @@ from frappe.utils.background_jobs import enqueue, is_job_enqueued
 
 PROGRESS_EVENT = "vat_configuration_progress"
 
+#: @dokos: the tool's own coarse classification -> ``Tax Category.vat_classification``, the
+#: value the VAT declaration reads to place a category's operations on a CA3 line.
+TOOL_TO_VAT_CLASSIFICATION = {
+	"Domestic": "Domestic",
+	"EU": "EU services",
+	"Export": "Export",
+	"Other": "Not taxable",
+}
+
 # Invoice volume above which the analysis is executed in the background
 ANALYSIS_BACKGROUND_THRESHOLD = 50000
 
@@ -615,6 +624,9 @@ class VATConfigurationTool(Document):
 
 			tax_category = frappe.new_doc("Tax Category")
 			tax_category.title = row.proposed_name
+			# @dokos: persist the classification the tool proposes, so the VAT declaration can
+			# place the category's operations on the right CA3 line instead of guessing.
+			tax_category.vat_classification = TOOL_TO_VAT_CLASSIFICATION.get(row.classification, "Domestic")
 			tax_category.insert()
 			row.existing_tax_category = tax_category.name
 			row.status = "Created"

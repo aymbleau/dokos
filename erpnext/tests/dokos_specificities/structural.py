@@ -1156,3 +1156,271 @@ class TestDokosTaxObligations(ERPNextTestSuite):
 		options = frappe.get_meta("Tax Obligation").get_field("tax_type").options.split("\n")
 		for tax_type in tax_types:
 			self.assertIn(tax_type, options, f"@dokos Tax Obligation.tax_type lost '{tax_type}'")
+
+
+class TestDokosVatProvider(ERPNextTestSuite):
+	"""@dokos: the VAT forecast provider replaced ``providers/taxes.py``.
+
+	Nothing here has an upstream counterpart: a port that re-exports the
+	forecast enums or regenerates the provider registry drops the rename
+	without a marker to grep, and the forecast silently loses its VAT row.
+	"""
+
+	def test_the_legacy_taxes_provider_is_gone(self):
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "accounts"
+			/ "cash_flow_forecast"
+			/ "providers"
+			/ "taxes.py"
+		)
+		self.assertFalse(
+			path.exists(),
+			"@dokos providers/taxes.py is back: TaxesPayable was replaced by VATPayable "
+			"(regime, exigibility and credit carried forward)",
+		)
+
+	def test_vat_payable_runs_after_the_receivables_and_payables(self):
+		from erpnext.accounts.cash_flow_forecast.providers import get_providers
+		from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables
+		from erpnext.accounts.cash_flow_forecast.providers.vat import VATPayable
+
+		outflow = get_providers()["Outflow"]
+		self.assertIn(VATPayable, outflow, "@dokos VATPayable dropped from the provider registry")
+		self.assertGreater(
+			outflow.index(VATPayable),
+			outflow.index(Payables),
+			"@dokos VATPayable must run after Payables: it reads their items from "
+			"context.items_by_provider to date the VAT their payment makes exigible",
+		)
+		self.assertEqual(VATPayable.group, "VAT")
+
+	def test_the_engine_publishes_the_items_of_each_provider(self):
+		from erpnext.accounts.cash_flow_forecast import engine
+
+		source = inspect.getsource(engine.CashFlowForecast)
+		self.assertIn(
+			"items_by_provider",
+			source,
+			"@dokos context.items_by_provider dropped from the forecast engine: the VAT "
+			"provider can no longer see the invoices whose payment makes VAT exigible",
+		)
+
+	def test_vat_is_listed_in_the_four_forecast_source_copies(self):
+		app = Path(frappe.get_app_path("erpnext"))
+		copies = (
+			app / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.json",
+			app / "accounts" / "doctype" / "cash_flow_category" / "cash_flow_category.py",
+			app
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.json",
+			app
+			/ "accounts"
+			/ "doctype"
+			/ "cash_flow_forecast_excluded_source"
+			/ "cash_flow_forecast_excluded_source.py",
+		)
+		for path in copies:
+			text = path.read_text()
+			self.assertTrue(
+				re.search(r'(\\n|")VAT(\\n|")', text),
+				f"@dokos forecast source 'VAT' dropped from {path.name}",
+			)
+			self.assertFalse(
+				re.search(r'(\\n|")Taxes(\\n|")', text),
+				f"@dokos forecast source 'Taxes' is back in {path.name} (renamed to VAT)",
+			)
+
+	def test_the_legacy_source_alias_keeps_saved_scenarios_working(self):
+		from erpnext.accounts.cash_flow_forecast.providers.base import LEGACY_SOURCE_ALIASES
+
+		self.assertEqual(
+			LEGACY_SOURCE_ALIASES.get("Taxes"),
+			"VAT",
+			"@dokos the Taxes -> VAT alias is gone: scenarios saved before the rename "
+			"would stop excluding the VAT provider",
+		)
+
+	def test_the_vat_category_declares_the_vat_source(self):
+		from erpnext.accounts.cash_flow_forecast.categories import DEFAULT_CATEGORIES
+
+		by_key = {row[0]: row for row in DEFAULT_CATEGORIES}
+		self.assertEqual(by_key["vat"][4], "VAT")
+
+	def test_the_rename_patch_is_listed(self):
+		path = Path(frappe.get_app_path("erpnext")) / "patches.txt"
+		self.assertIn(
+			"erpnext.patches.dokos.v5_0.rename_taxes_forecast_source_to_vat",
+			path.read_text(),
+			"@dokos patch rename_taxes_forecast_source_to_vat dropped from patches.txt "
+			"(an upstream tail append has already clobbered dokos entries there)",
+		)
+
+
+class TestDokosVatDeclaration(ERPNextTestSuite):
+	"""@dokos: the VAT declaration reaches into four upstream files that carry no runtime
+	marker — the GL Entry JSON, ``patches.txt``, ``general_ledger.py`` and the General Ledger
+	report — plus the Accounting sidebar. Each of those has already been clobbered at least
+	once by a JSON re-export or a tail append, and none of them would fail a test at runtime:
+	the declaration would simply stop excluding what it already declared."""
+
+	APP: ClassVar[Path] = Path(frappe.get_app_path("erpnext"))
+
+	def test_gl_entry_json_keeps_the_vat_declaration_field(self):
+		# assert the SOURCE, not the meta: a re-import from the form builder is exactly how
+		# post-posting dokos columns disappear from GL Entry
+		path = self.APP / "accounts" / "doctype" / "gl_entry" / "gl_entry.json"
+		schema = frappe.parse_json(path.read_text())
+
+		self.assertIn(
+			"vat_declaration",
+			schema["field_order"],
+			"@dokos GL Entry.vat_declaration dropped from field_order",
+		)
+
+		by_name = {field["fieldname"]: field for field in schema["fields"]}
+		field = by_name.get("vat_declaration")
+		self.assertIsNotNone(field, "@dokos GL Entry.vat_declaration definition dropped")
+		self.assertEqual(field["fieldtype"], "Link")
+		self.assertEqual(field["options"], "France Tax Declaration Preparation")
+		self.assertEqual(field.get("read_only"), 1)
+		self.assertEqual(
+			field.get("search_index"),
+			1,
+			"@dokos GL Entry.vat_declaration lost its index: the candidate query scans the table",
+		)
+		self.assertTrue(
+			field.get("description"), "@dokos GL Entry.vat_declaration lost its user-facing description"
+		)
+
+	def test_the_backfill_patch_is_listed(self):
+		path = self.APP / "patches.txt"
+		self.assertIn(
+			"erpnext.patches.dokos.v5_0.stamp_declared_vat_gl_entries",
+			path.read_text(),
+			"@dokos patch stamp_declared_vat_gl_entries dropped from patches.txt "
+			"(an upstream tail append has already clobbered dokos entries there)",
+		)
+
+	def test_the_cancellation_guard_is_wired_into_make_reverse_gl_entries(self):
+		from erpnext.accounts import general_ledger
+
+		source = inspect.getsource(general_ledger.make_reverse_gl_entries)
+		self.assertIn(
+			"check_vat_declaration_before_cancel",
+			source,
+			"@dokos the declared-VAT cancellation guard was dropped from make_reverse_gl_entries",
+		)
+		self.assertIn(
+			'new_gle["vat_declaration"] = None',
+			source,
+			"@dokos the reversal entries would inherit the original's VAT stamp and stay hidden "
+			"from the next declaration",
+		)
+		self.assertIn("allow_declared_vat_cancellation", source)
+
+		# make_entry must skip link validation for the live reversal, or the forced
+		# cancellation dies on CancelledLinkError
+		self.assertIn(
+			"allow_declared_vat_cancellation",
+			inspect.getsource(general_ledger.make_entry),
+		)
+
+	def test_the_general_ledger_report_exposes_the_declaration(self):
+		report = self.APP / "accounts" / "report" / "general_ledger" / "general_ledger.py"
+		source = report.read_text()
+		self.assertIn(
+			'"fieldname": "vat_declaration"',
+			source,
+			"@dokos the VAT Declaration column was dropped from the General Ledger report",
+		)
+		self.assertIn("`tabGL Entry`.vat_declaration", source, "@dokos column not selected (SQL path)")
+		self.assertIn(
+			'"vat_declaration",  # @dokos',
+			source,
+			"@dokos column not selected (duckdb path): the column would render empty",
+		)
+		self.assertEqual(
+			source.count('filters.get("vat_not_declared")'),
+			2,
+			"@dokos the 'VAT not yet declared' filter must exist on both query paths",
+		)
+
+		js = (self.APP / "accounts" / "report" / "general_ledger" / "general_ledger.js").read_text()
+		self.assertIn('fieldname: "vat_not_declared"', js)
+
+	def test_the_journal_entry_stamping_hook_is_declared(self):
+		hooks = frappe.get_hooks("doc_events") or {}
+		self.assertIn(
+			"erpnext.regional.doctype.france_tax_declaration_preparation."
+			"france_tax_declaration_preparation.stamp_vat_return_journal_entry",
+			frappe.utils.cstr(hooks.get("Journal Entry", {}).get("on_submit")),
+			"@dokos the VAT return clearing entry would be picked up by the next declaration",
+		)
+
+	def test_the_declaration_is_never_a_cancellation_blocker(self):
+		self.assertIn(
+			"France Tax Declaration Preparation",
+			frappe.get_hooks("ignore_links_on_delete"),
+			"@dokos a declaration's detail rows would raise LinkExistsError and replace the "
+			"explicit French guard message",
+		)
+
+	def test_the_accounting_sidebar_keeps_the_tax_returns_section(self):
+		path = self.APP / "workspace_sidebar" / "accounting.json"
+		sidebar = frappe.parse_json(path.read_text())
+		labels = [item.get("label") for item in sidebar["items"]]
+
+		self.assertIn("Tax returns", labels, "@dokos the Tax returns sidebar section was dropped")
+		self.assertGreater(
+			labels.index("Tax returns"),
+			labels.index("Treasury"),
+			"@dokos the Tax returns section moved above Treasury",
+		)
+
+		section = labels.index("Tax returns")
+		following = labels[section + 1 : section + 7]
+		for label in (
+			"VAT Declaration",
+			"VAT status",
+			"Tax Obligation",
+			"Tax Payment",
+			"DAS2",
+			"Fichier des Ecritures Comptables",
+		):
+			self.assertIn(label, following, f"@dokos '{label}' dropped from the Tax returns section")
+
+	def test_the_vat_declaration_line_child_doctype_exists(self):
+		path = self.APP / "regional" / "doctype" / "vat_declaration_line" / "vat_declaration_line.json"
+		self.assertTrue(path.exists(), "@dokos VAT Declaration Line child doctype missing")
+		schema = frappe.parse_json(path.read_text())
+		self.assertEqual(schema.get("istable"), 1)
+		self.assertEqual(schema.get("module"), "Regional")
+		self.assertEqual(
+			{field["fieldname"] for field in schema["fields"]}
+			& {"line_code", "label", "base_amount", "tax_amount", "source"},
+			{"line_code", "label", "base_amount", "tax_amount", "source"},
+		)
+
+	def test_the_tax_category_carries_the_vat_classification(self):
+		path = self.APP / "accounts" / "doctype" / "tax_category" / "tax_category.json"
+		schema = frappe.parse_json(path.read_text())
+		by_name = {field["fieldname"]: field for field in schema["fields"]}
+
+		from erpnext.regional.france.vat_lines import CLASSIFICATION_LINES
+
+		self.assertIn("vat_classification", schema["field_order"])
+		self.assertEqual(
+			by_name["vat_classification"]["options"].split("\n"),
+			list(CLASSIFICATION_LINES),
+			"@dokos Tax Category.vat_classification diverged from vat_lines.CLASSIFICATION_LINES: "
+			"a classification with no line silently falls into the '??' line",
+		)
+		self.assertIn("exigibility", schema["field_order"])
+
+		item_tax_template = frappe.parse_json(
+			(self.APP / "accounts" / "doctype" / "item_tax_template" / "item_tax_template.json").read_text()
+		)
+		self.assertIn("exigibility", item_tax_template["field_order"])

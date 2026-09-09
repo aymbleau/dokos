@@ -589,4 +589,7 @@ erpnext.patches.dokos.v5_0.add_cash_flow_category_fields
 erpnext.patches.dokos.v5_0.fix_vat_tax_type_scope
 # @dokos
 erpnext.patches.dokos.v5_0.create_france_tax_settings
+erpnext.patches.dokos.v5_0.rename_taxes_forecast_source_to_vat
+# @dokos
+erpnext.patches.dokos.v5_0.stamp_declared_vat_gl_entries
 erpnext.patches.dokos.v5_0.split_tax_cash_flow_categories

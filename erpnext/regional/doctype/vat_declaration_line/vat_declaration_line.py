@@ -1,0 +1,26 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+
+from frappe.model.document import Document
+
+
+class VATDeclarationLine(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		base_amount: DF.Currency
+		label: DF.Data | None
+		line_code: DF.Data
+		parent: DF.Data
+		parentfield: DF.Data
+		parenttype: DF.Data
+		source: DF.Literal["Computed", "Manual"]
+		tax_amount: DF.Currency
+	# end: auto-generated types
+
+	pass
