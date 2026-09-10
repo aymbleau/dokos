@@ -41829,10 +41829,6 @@ msgstr "Plus d'infos"
 msgid "More Information"
 msgstr "Plus d'informations"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:361
-msgid "More types…"
-msgstr "Plus de types…"
-
 #. Description of the 'Is Short/Long Year' (Check) field in DocType 'Fiscal
 #. Year'
 #: erpnext/accounts/doctype/fiscal_year/fiscal_year.json
@@ -45772,6 +45768,10 @@ msgstr "Autres paramètres"
 msgid "Other charges"
 msgstr "Autres frais"
 
+#: erpnext/public/js/accounts/journal_entry_ledger.js:403
+msgid "Other types"
+msgstr "Autres types"
+
 #. Label of the tab_break_dpet (Tab Break) field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Others"
@@ -49416,6 +49416,10 @@ msgstr "Choisir un journal"
 #: erpnext/public/js/accounts/journal_entry_ledger.js:889
 msgid "Pick a template to pre-fill the accounts, or go straight to free entry."
 msgstr "Choisissez un modèle pour pré-remplir les comptes, ou passez directement à la saisie libre."
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:389
+msgid "Pick a type"
+msgstr "Choisir un type"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:7
 msgid "Pick the documents that match the selected transaction"
@@ -83184,6 +83188,10 @@ msgstr "{0} ligne(s) n'ont pas de JournalCode — le journal comptable est manqu
 #, python-brace-format
 msgid "{0} row(s) on collective accounts (40x/41x/42x) have no CompAuxNum — the counterparty identifier is required by the DGFiP spec"
 msgstr "{0} ligne(s) sur les comptes collectifs (40x/41x/42x) n'ont pas de CompAuxNum — l'identifiant de tiers est requis par la norme DGFiP"
+
+#: erpnext/public/js/accounts/journal_entry_ledger.js:320
+msgid "{0} rows"
+msgstr "{0} lignes"
 
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:32
 #, python-brace-format

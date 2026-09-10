@@ -9,7 +9,7 @@ frappe.provide("erpnext.dokos");
 // it never touches `frappe.ui.*` for presentation, it calls `erpnext.dokos.je_ui.*`. On develop
 // this file is a one-line delegation per primitive, because Dodock develop ships the Espresso
 // component library. THIS branch ships none of it — `frappe/public/js/frappe/ui/components/`
-// does not exist on v5-dev and `frappe.ui.button` / `badge` / `alert` / `tab_buttons` /
+// does not exist on v5-dev and `frappe.ui.button` / `badge` / `alert` / `dropdown` /
 // `Popover` / `HoverCard` / `empty_state` / `skeleton` / `toast` are undefined — so the same
 // nine entry points are implemented here by hand.
 //
@@ -25,10 +25,13 @@ frappe.provide("erpnext.dokos");
 //     pointer-reactive part of the badge — the overlay binds the chip's clear action to it;
 //   - `empty_state` copies each action's `css_class` onto its button — the overlay binds its
 //     clicks through those hooks;
-//   - `tab_buttons` exposes its instance via `$el.data("es-tab-buttons")` with
-//     `get_value()` / `set_value(value, { silent })`, which `sync_pickers()` uses to push the
-//     doc value back into the picker, and renders real `<button>` elements, which
-//     `focus_journal_pills()` focuses.
+//   - `dropdown` takes an existing `trigger` and RETURNS it, so the overlay keeps the handle
+//     it repaints when the selection changes (`sync_pickers()`) and focuses from the
+//     missing-journal banner (`focus_journal_picker()`).
+//
+// `TestDokosJournalEntryLedgerUX.test_facade_covers_every_call_site` asserts that every
+// `je_ui.<name>` the overlay calls exists here — this file falling behind the shared overlay
+// is a BLANK entry screen, and a silent one, since `render()` is wrapped in a try/catch.
 //
 // Loaded before the overlay via the `doctype_js` list in hooks.py.
 
@@ -178,119 +181,6 @@ frappe.provide("erpnext.dokos");
 		return $el;
 	}
 
-	// ── tab buttons (segmented radio group) ──────────────────────────────────────
-	class TabButtons {
-		constructor(opts = {}) {
-			this.opts = opts;
-			this.options = opts.options || [];
-			this.$el = $('<div class="je-pills" role="radiogroup"></div>');
-			if (opts.css_class) this.$el.addClass(opts.css_class);
-			set_data(this.$el, "type", opts.type || "subtle");
-			set_data(this.$el, "size", opts.size || "sm");
-			// A radio group with no name is announced as just "radio group".
-			if (opts.label) this.$el.attr("aria-label", opts.label);
-
-			this.pills = this.options.map((option) => this.build_pill(option));
-			this.pills.forEach((pill) => this.$el.append(pill.$el));
-
-			const initial =
-				("value" in opts ? this.find_by_value(opts.value) : null) ||
-				this.pills.find((p) => p.option.active && !p.option.disabled) ||
-				this.pills.find((p) => !p.option.disabled);
-			this.select(initial, { silent: true });
-
-			this.bind_keyboard();
-			this.$el.data("es-tab-buttons", this);
-		}
-
-		resolve_extra(extra, option) {
-			if (typeof extra === "function") extra = extra(option);
-			return extra ? $(extra) : null;
-		}
-
-		build_pill(option) {
-			const $el = $('<button type="button" class="je-pill" role="radio"></button>');
-			if (option.disabled) $el.prop("disabled", true).attr("aria-disabled", "true");
-			if (option.title) $el.attr("title", option.title);
-
-			const $prefix = this.resolve_extra(option.prefix, option);
-			if ($prefix) $el.append($('<span class="je-pill__prefix"></span>').append($prefix));
-			const left = option.icon_left || option.icon;
-			if (left) $el.append(icon(left, "xs"));
-			if (option.label) {
-				$el.append($('<span class="je-pill__label"></span>').text(option.label));
-			}
-			const $suffix = this.resolve_extra(option.suffix, option);
-			if ($suffix) $el.append($('<span class="je-pill__suffix"></span>').append($suffix));
-			if (!option.label && option.title) $el.attr("aria-label", option.title);
-
-			const pill = { $el, option };
-			$el.on("click", () => {
-				if (option.disabled) return;
-				this.select(pill);
-				option.onclick && option.onclick();
-			});
-			return pill;
-		}
-
-		// The radio-group pattern: one tab stop for the whole group, arrows move AND select,
-		// wrapping and skipping disabled options. Left/Right follow reading direction.
-		bind_keyboard() {
-			this.$el.on("keydown", (e) => {
-				const rtl = frappe.utils.is_rtl && frappe.utils.is_rtl();
-				const forward = rtl ? "ArrowLeft" : "ArrowRight";
-				const backward = rtl ? "ArrowRight" : "ArrowLeft";
-				const step =
-					e.key === forward || e.key === "ArrowDown"
-						? 1
-						: e.key === backward || e.key === "ArrowUp"
-						? -1
-						: 0;
-				if (!step) return;
-				e.preventDefault();
-				const enabled = this.pills.filter((p) => !p.option.disabled);
-				if (!enabled.length) return;
-				const current = Math.max(enabled.indexOf(this.selected), 0);
-				const next = enabled[(current + step + enabled.length) % enabled.length];
-				this.select(next);
-				next.$el.trigger("focus");
-			});
-		}
-
-		value_of(pill) {
-			return "value" in pill.option ? pill.option.value : pill.option.label;
-		}
-
-		find_by_value(value) {
-			return this.pills.find((pill) => Object.is(this.value_of(pill), value));
-		}
-
-		select(pill, { silent = false } = {}) {
-			if (!pill || pill === this.selected) return;
-			this.selected = pill;
-			this.pills.forEach((p) => {
-				const on = p === pill;
-				p.$el
-					.toggleClass("is-selected", on)
-					.attr("aria-checked", on ? "true" : "false")
-					// Only the selected pill stays in the tab order.
-					.attr("tabindex", on ? "0" : "-1");
-			});
-			if (!silent && this.opts.on_change) {
-				this.opts.on_change(this.value_of(pill), pill.option);
-			}
-		}
-
-		get_value() {
-			return this.selected ? this.value_of(this.selected) : null;
-		}
-
-		set_value(value, { silent = false } = {}) {
-			const pill = this.find_by_value(value);
-			if (pill) this.select(pill, { silent });
-		}
-	}
-
 	// ── popover ──────────────────────────────────────────────────────────────────
 	class Popover {
 		constructor(opts = {}) {
@@ -373,6 +263,106 @@ frappe.provide("erpnext.dokos");
 			this.$panel = null;
 			this.opts.on_close && this.opts.on_close(reason);
 		}
+	}
+
+	// ── dropdown ─────────────────────────────────────────────────────────────────
+	// A menu hung on a trigger button — the journal and entry-type pickers. Built on
+	// Popover, which already owns placement, the outside click and Escape; this adds the
+	// rows, the roving focus and closing on activation.
+	//
+	// The item shape mirrors the Espresso MenuItem the develop façade forwards to, so the
+	// overlay stays byte-identical: { label, icon, description, selected, disabled, onclick },
+	// plus { group, options } sections. Anything the overlay does not pass (submenus, hrefs,
+	// shortcuts, async options) is deliberately absent — add it here when a caller needs it.
+	class Dropdown extends Popover {
+		constructor(opts = {}) {
+			super({
+				...opts,
+				css_class: ["je-menu-panel", opts.css_class].filter(Boolean).join(" "),
+			});
+			// Popover reads `content` at open time, so binding it after super() is enough.
+			this.opts.content = () => this.build_menu();
+			this.$trigger.attr("aria-haspopup", "menu").attr("aria-expanded", "false");
+		}
+
+		open() {
+			super.open();
+			this.$trigger.attr("aria-expanded", "true");
+		}
+
+		close(reason) {
+			const was_open = Boolean(this.$panel);
+			super.close(reason);
+			if (was_open) this.$trigger.attr("aria-expanded", "false");
+		}
+
+		build_menu() {
+			const $menu = $('<div class="je-menu" role="menu"></div>');
+			const options = typeof this.opts.options === "function" ? this.opts.options() : this.opts.options;
+			(options || []).forEach((option) => {
+				if (!option) return;
+				if (option.options) {
+					$('<div class="je-menu__group" role="presentation"></div>')
+						.text(option.group || "")
+						.appendTo($menu);
+					option.options.forEach((child) => $menu.append(this.build_row(child)));
+					return;
+				}
+				$menu.append(this.build_row(option));
+			});
+			this.bind_keyboard($menu);
+			return $menu;
+		}
+
+		build_row(option) {
+			const $row = $('<button type="button" class="je-menu__item" role="menuitem"></button>');
+			if (option.disabled) $row.prop("disabled", true).attr("aria-disabled", "true");
+			if (option.title) $row.attr("title", option.title);
+			if (option.selected) $row.addClass("is-selected").attr("aria-current", "true");
+
+			if (option.icon) $row.append(icon(option.icon, "sm"));
+			const $text = $('<span class="je-menu__text"></span>').appendTo($row);
+			$('<span class="je-menu__label"></span>')
+				.text(option.label || "")
+				.appendTo($text);
+			if (option.description) {
+				$('<span class="je-menu__description"></span>').text(option.description).appendTo($text);
+			}
+			if (option.selected)
+				$row.append($('<span class="je-menu__check"></span>').html(icon("check", "xs")));
+
+			$row.on("click", (e) => {
+				if (option.disabled) return;
+				e.preventDefault();
+				// Close BEFORE the handler runs: the overlay repaints the trigger on the value
+				// change, and a panel still anchored to the discarded button would be orphaned.
+				this.close("activate");
+				this.$trigger.trigger("focus");
+				option.onclick && option.onclick(e);
+			});
+			return $row;
+		}
+
+		// Arrows walk the rows, wrapping and skipping disabled ones. Escape and the outside
+		// click come from Popover, which also focuses the first row when the panel opens.
+		bind_keyboard($menu) {
+			$menu.on("keydown", (e) => {
+				const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+				if (!step) return;
+				e.preventDefault();
+				const rows = $menu.find(".je-menu__item").filter(":not(:disabled)").toArray();
+				if (!rows.length) return;
+				const current = rows.indexOf(document.activeElement);
+				$(rows[(Math.max(current, 0) + step + rows.length) % rows.length]).trigger("focus");
+			});
+		}
+	}
+
+	function dropdown(opts = {}) {
+		const $trigger = opts.trigger ? $(opts.trigger) : button(opts.button || { label: __("Options") });
+		const instance = new Dropdown({ ...opts, trigger: $trigger });
+		$trigger.data("es-dropdown", instance);
+		return $trigger;
 	}
 
 	// ── hover card ───────────────────────────────────────────────────────────────
@@ -467,7 +457,7 @@ frappe.provide("erpnext.dokos");
 		alert,
 		empty_state,
 		skeleton,
-		tab_buttons: (opts) => new TabButtons(opts).$el,
+		dropdown,
 		popover: (opts) => new Popover(opts),
 		hover_card: (trigger, opts) => new HoverCard(trigger, opts),
 		toast,
