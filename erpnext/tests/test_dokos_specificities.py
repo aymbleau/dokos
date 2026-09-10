@@ -531,6 +531,11 @@ drops it silently; the guards read the JSON from disk and assert field ORDER, no
 - the overlay stays hooked via doctype_js + its SCSS import, and declares no
   module-scope binding (a doctype_js file is a classic script: a top-level
   `const` leaks into global scope and a duplicate kills both scripts)          -> HERE (TestDokosJournalEntryLedgerUX)
+- details_tab carries show_dashboard, so the Connections block renders there
+  instead of on top of the entry screen (dokos/dokos#703)                      -> HERE (TestDokosJournalEntryLedgerUX)
+- every je_ui.<primitive> the overlay calls exists in the façade: the overlay is
+  byte-identical across branches, so a primitive missing from ONE façade is a
+  blank screen there, and silently (render() is wrapped in a try/catch)        -> HERE (TestDokosJournalEntryLedgerUX)
 
 Payment Entry guided wizard (marker-less overlay, same shape as the JE one)
 - payment_entry.json opens with pe_ux_tab / pe_ux_html / details_tab, and pe_ux_html
