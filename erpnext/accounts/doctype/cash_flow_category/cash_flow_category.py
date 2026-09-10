@@ -43,6 +43,13 @@ class CashFlowCategory(NestedSet):
 			"Unreconciled Payments",
 			"Repeated Journal Entries",
 			"Other Taxes",
+			"SEPA Direct Debits",
+			"Payment Orders",
+			"Unreconciled Journal Entries",
+			"PSP Payouts",
+			"Employee Advances",
+			"Pending Bank Transactions",
+			"Recurring Bank Patterns",
 		]
 		is_group: DF.Check
 		lft: DF.Int

@@ -2,7 +2,8 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe.utils import add_days, flt, getdate
+from frappe.query_builder.functions import Sum
+from frappe.utils import add_days, add_months, flt, getdate, nowdate
 
 from erpnext.accounts.cash_flow_forecast.allocation import voucher_account_weights
 from erpnext.accounts.cash_flow_forecast.providers.base import (
@@ -10,8 +11,14 @@ from erpnext.accounts.cash_flow_forecast.providers.base import (
 	CashFlowItem,
 	CashFlowProvider,
 )
+from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import get_settings
 
 ORDER_CONFIDENCE = 0.7
+# @dokos: an order older than the cut-off that has started to be billed is still
+# alive, but not at the confidence of a fresh one
+STALE_ORDER_CONFIDENCE = 0.3
+# @dokos: below this billing percentage an aged order is treated as abandoned
+STALE_ORDER_BILLED_THRESHOLD = 10.0
 
 
 class OpenOrders(CashFlowProvider):
@@ -19,8 +26,10 @@ class OpenOrders(CashFlowProvider):
 
 	The invoiced part of an order is already forecast by the receivables /
 	payables provider, so only the unbilled portion is projected here. Advances
-	already collected are deducted (approximation: advances allocated to
-	existing invoices cannot be told apart from free advances).
+	already collected are deducted, and so are the down-payment invoices issued
+	against the order: they carry no ``so_detail`` so they never move
+	``per_billed``, and without this the acompte was forecast twice — once as an
+	open invoice, once inside the order's unbilled balance.
 
 	When the order carries a payment schedule, the expected amount is spread
 	over the remaining installments; otherwise everything is expected at the
@@ -32,6 +41,8 @@ class OpenOrders(CashFlowProvider):
 
 	modes = (MODE_ORDER_BOOK,)
 	doctype = None
+	invoice_doctype = None
+	order_field = None
 	party_type = None
 	party_field = None
 	expected_date_field = None
@@ -60,11 +71,19 @@ class OpenOrders(CashFlowProvider):
 			return []
 
 		schedules = self._get_payment_schedules([order.name for order in orders])
+		down_payments = self._get_down_payments([order.name for order in orders])
+		stale_before = self._stale_cutoff()
 
 		items = []
 		for order in orders:
+			confidence = self._confidence(order, stale_before)
+			if confidence is None:
+				continue
+
 			unbilled = flt(order.base_grand_total) * (100.0 - flt(order.per_billed)) / 100.0
-			expected_amount = max(0.0, unbilled - flt(order.advance_paid))
+			expected_amount = max(
+				0.0, unbilled - flt(order.advance_paid) - flt(down_payments.get(order.name))
+			)
 			if not expected_amount:
 				continue
 
@@ -78,11 +97,80 @@ class OpenOrders(CashFlowProvider):
 					party=order.party,
 					voucher_type=self.doctype,
 					voucher_no=order.name,
-					confidence=ORDER_CONFIDENCE,
+					confidence=confidence,
 				)
 				items.extend(self.split_by_accounts(item, weights))
 
 		return items
+
+	# ------------------------------------------------------------------
+	# stale orders
+	# ------------------------------------------------------------------
+
+	def _stale_cutoff(self):
+		"""@dokos: transaction date before which an order is considered aged."""
+		today = getdate(self.context.get("today") or self.context.period_start or nowdate())
+		return add_months(today, -abs(get_settings().order_book_max_age_months))
+
+	def _confidence(self, order, stale_before):
+		"""Confidence of an order, or None when it must not be forecast at all.
+
+		An order older than the cut-off with nothing billed is not a forecast,
+		it is an order book that was never cleaned up: on the reference ledger
+		five 2025 sales orders worth 402 k€ billed at 9 % were adding phantom
+		inflows for good. One that *has* been billed is still running, at a
+		confidence that says so.
+		"""
+		if getdate(order.transaction_date) >= getdate(stale_before):
+			return ORDER_CONFIDENCE
+		if flt(order.per_billed) < STALE_ORDER_BILLED_THRESHOLD:
+			return None
+		return STALE_ORDER_CONFIDENCE
+
+	# ------------------------------------------------------------------
+	# down payments
+	# ------------------------------------------------------------------
+
+	def _get_down_payments(self, order_names) -> dict:
+		"""@dokos: amount already invoiced per order through down-payment invoices.
+
+		Down-payment invoice lines carry the order in ``sales_order`` /
+		``purchase_order`` but no ``so_detail``, so they never move
+		``per_billed``. Line amounts are net when the invoice kept its taxes and
+		gross when the down payment was split per VAT rate, hence the
+		``grand_total / net_total`` scaling — both shapes end up on the amount
+		the customer actually owes.
+		"""
+		invoice = frappe.qb.DocType(self.invoice_doctype)
+		line = frappe.qb.DocType(f"{self.invoice_doctype} Item")
+		rows = (
+			frappe.qb.from_(line)
+			.inner_join(invoice)
+			.on(line.parent == invoice.name)
+			.select(
+				line[self.order_field].as_("order"),
+				invoice.base_grand_total,
+				invoice.base_net_total,
+				Sum(line.base_amount).as_("amount"),
+			)
+			.where(
+				(invoice.docstatus == 1)
+				& (invoice.is_down_payment_invoice == 1)
+				& (line[self.order_field].isin(list(order_names)))
+			)
+			.groupby(line[self.order_field], invoice.name, invoice.base_grand_total, invoice.base_net_total)
+			.run(as_dict=True)
+		)
+
+		down_payments = {}
+		for row in rows:
+			ratio = flt(row.base_grand_total) / flt(row.base_net_total) if flt(row.base_net_total) else 1.0
+			down_payments[row.order] = flt(down_payments.get(row.order)) + flt(row.amount) * ratio
+		return down_payments
+
+	# ------------------------------------------------------------------
+	# installments
+	# ------------------------------------------------------------------
 
 	def _get_installments(self, order, schedule_rows):
 		"""Return (due_date, portion of the expected amount) pairs."""
@@ -116,6 +204,8 @@ class OpenOrders(CashFlowProvider):
 class SalesOrders(OpenOrders):
 	group = "Sales Orders"
 	doctype = "Sales Order"
+	invoice_doctype = "Sales Invoice"
+	order_field = "sales_order"
 	party_type = "Customer"
 	party_field = "customer"
 	expected_date_field = "delivery_date"
@@ -125,6 +215,8 @@ class SalesOrders(OpenOrders):
 class PurchaseOrders(OpenOrders):
 	group = "Purchase Orders"
 	doctype = "Purchase Order"
+	invoice_doctype = "Purchase Invoice"
+	order_field = "purchase_order"
 	party_type = "Supplier"
 	party_field = "supplier"
 	expected_date_field = "schedule_date"

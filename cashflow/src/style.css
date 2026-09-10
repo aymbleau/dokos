@@ -44,6 +44,11 @@
 	color: var(--cf-alert-fg) !important;
 }
 
+/* the bank feed drifting from the ledger: same amber ink as the threshold alert */
+.cf-kpi-drift {
+	color: var(--cf-alert-fg) !important;
+}
+
 /* the grid scrolls inside its card, the page never scrolls sideways */
 .cf-grid-scroll {
 	overflow: auto;

@@ -4,6 +4,7 @@
 			v-model:filters="filters"
 			:accounts="forecast?.accounts || []"
 			:scenarios="scenarios"
+			:proposals="proposals"
 			:currency="currency"
 			:loading="loading"
 			@refresh="load"
@@ -25,6 +26,7 @@
 			:threshold="forecast.threshold"
 			:periods="forecast.periods"
 			:chart="forecast.chart"
+			:opening="forecast.opening"
 		/>
 
 		<div
@@ -163,6 +165,7 @@ const filters = reactive<Filters>({
 if (props.company) filters.company = props.company;
 
 const forecast = ref<Forecast | null>(null);
+const proposals = ref(0);
 const scenarios = ref<{ name: string; company: string | null }[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
@@ -210,6 +213,11 @@ async function loadScenarios() {
 		scenarios.value = await api.getScenarios(filters.company);
 	} catch {
 		scenarios.value = [];
+	}
+	try {
+		proposals.value = (await api.getRecurringProposals(filters.company)).count;
+	} catch {
+		proposals.value = 0;
 	}
 }
 

@@ -330,3 +330,12 @@ def _serialize(result):
 			for period in result.period_list
 		],
 	}
+
+
+@frappe.whitelist()
+def get_recurring_pattern_proposals(company: str) -> dict:
+	"""Number of recurring bank patterns proposed for the company, waiting for a decision."""
+	_check_access()
+	from erpnext.accounts.cash_flow_forecast.recurring_patterns import count_proposals
+
+	return {"count": count_proposals(company)}
