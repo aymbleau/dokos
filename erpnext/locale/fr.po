@@ -2787,13 +2787,13 @@ msgstr "Filtres de dimensions analytiques"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 msgid "Accounting Entries"
-msgstr "Ecritures comptables"
+msgstr "Écritures comptables"
 
 #. Label of the accounting_entry_number (Data) field in DocType 'France Tax
 #. Declaration Preparation Details'
 #: erpnext/regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
 msgid "Accounting Entry"
-msgstr "Ecritures comptables"
+msgstr "Écriture comptable"
 
 #. Label of the accounting_entry_number (Data) field in DocType 'GL Entry'
 #: erpnext/accounts/doctype/gl_entry/gl_entry.json
@@ -2804,7 +2804,7 @@ msgstr "Numéro d'écriture comptable"
 #: erpnext/assets/doctype/asset/asset.py:955
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:570
 msgid "Accounting Entry for Asset"
-msgstr "Ecriture comptable pour l'actif"
+msgstr "Écriture comptable pour l'actif"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1281
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1303
@@ -2819,7 +2819,7 @@ msgstr "Écriture comptable pour le bon de coût rendu de la réception de sous-
 
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:850
 msgid "Accounting Entry for Service"
-msgstr "Ecriture comptable liée à des services"
+msgstr "Écriture comptable liée à des services"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1188
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:1585
@@ -2836,7 +2836,7 @@ msgstr "Écriture Comptable pour Stock"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:744
 #, python-brace-format
 msgid "Accounting Entry for {0}"
-msgstr "Ecritures comptables pour {0}"
+msgstr "Écritures comptables pour {0}"
 
 #: erpnext/controllers/accounts_controller.py:2736
 #, python-brace-format
@@ -5000,7 +5000,7 @@ msgstr "Ajustement du document"
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/workspace/invoicing/invoicing.json
 msgid "Adjustment Entry"
-msgstr "Ecriture d'ajustement"
+msgstr "Écriture d'ajustement"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/adjustment_entry_detail/adjustment_entry_detail.json
@@ -9953,7 +9953,7 @@ msgstr "Retour"
 
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:430
 msgid "Backdated Stock Entry"
-msgstr "Ecriture de stock antidatée"
+msgstr "Écriture de stock antidatée"
 
 #. Label of the backflush_from_wip_warehouse (Check) field in DocType 'BOM
 #. Operation'
@@ -10423,7 +10423,7 @@ msgstr "Écritures bancaires créées"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 msgid "Bank Entry"
-msgstr "Ecriture bancaire"
+msgstr "Écriture bancaire"
 
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:319
 msgid "Bank Entry Created"
@@ -10493,7 +10493,7 @@ msgstr "Rapprochement bancaire"
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:1
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.json
 msgid "Bank Reconciliation Statement"
-msgstr "Etat de rapprochement bancaire"
+msgstr "État de rapprochement bancaire"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.json
@@ -11557,7 +11557,7 @@ msgstr "Taux de facturation"
 #. Label of the billing_state (Data) field in DocType 'Tax Rule'
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
 msgid "Billing State"
-msgstr "Etat de facturation"
+msgstr "État de facturation"
 
 #. Label of the billing_status (Select) field in DocType 'Sales Order'
 #: erpnext/selling/doctype/sales_order/sales_order.json
@@ -13557,7 +13557,7 @@ msgstr "Dépôt en banque"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 msgid "Cash Entry"
-msgstr "Ecriture d'espèces"
+msgstr "Écriture d'espèces"
 
 #. Label of the cash_flow_section (Section Break) field in DocType 'Bank
 #. Transaction'
@@ -13633,7 +13633,7 @@ msgstr "Prévision de trésorerie"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Cash Flow Forecast Entry"
-msgstr "Ecriture de prévisionnel de flux de trésorerie"
+msgstr "Écriture de prévisionnel de flux de trésorerie"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
@@ -19102,7 +19102,7 @@ msgstr "Carte de Crédit"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 msgid "Credit Card Entry"
-msgstr "Ecriture de carte de crédit"
+msgstr "Écriture de carte de crédit"
 
 #. Label of the credit_days (Int) field in DocType 'Payment Schedule'
 #. Label of the credit_days (Int) field in DocType 'Payment Term'
@@ -19722,7 +19722,7 @@ msgstr "Série actuelle"
 #. Label of the current_state (Select) field in DocType 'Share Balance'
 #: erpnext/accounts/doctype/share_balance/share_balance.json
 msgid "Current State"
-msgstr "Etat actuel"
+msgstr "État actuel"
 
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:210
 msgid "Current Status"
@@ -22996,7 +22996,7 @@ msgstr "Amortissement Eliminé en raison de cessions d'actifs"
 #: erpnext/accounts/report/asset_depreciation_ledger/asset_depreciation_ledger.py:190
 #: erpnext/assets/doctype/asset/asset.js:122
 msgid "Depreciation Entry"
-msgstr "Ecriture d'amortissement"
+msgstr "Écriture d'amortissement"
 
 #. Label of the depr_entry_posting_status (Select) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -23006,7 +23006,7 @@ msgstr "Statut de comptabilisation des écritures d'amortissement"
 #: erpnext/assets/doctype/asset/asset.py:1262
 #, python-brace-format
 msgid "Depreciation Entry against asset {0}"
-msgstr "Ecriture de dépréciation liés à actif {0}"
+msgstr "Écriture d'amortissement liée à l'immobilisation {0}"
 
 #: erpnext/assets/doctype/asset/depreciation.py:259
 #, python-brace-format
@@ -25053,7 +25053,7 @@ msgstr "Analyse des temps d'arrêt"
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 #: erpnext/workspace_sidebar/manufacturing.json
 msgid "Downtime Entry"
-msgstr "Ecriture de temps d'arrêt"
+msgstr "Écriture de temps d'arrêt"
 
 #. Label of the downtime_reason_section (Section Break) field in DocType
 #. 'Downtime Entry'
@@ -25830,7 +25830,7 @@ msgstr "Absence d'électricité"
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:52
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:87
 msgid "Electronic Equipment"
-msgstr "Equipement électronique"
+msgstr "Équipement électronique"
 
 #. Name of a report
 #: erpnext/regional/report/electronic_invoice_register/electronic_invoice_register.json
@@ -26989,7 +26989,7 @@ msgstr "Type d'entité"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:272
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2655
 msgid "Entry set as reconciled"
-msgstr "Ecriture considérée comme rapprochée"
+msgstr "Écriture considérée comme rapprochée"
 
 #: erpnext/public/js/accounts/journal_entry_ledger.js:334
 #: erpnext/public/js/accounts/journal_entry_ledger.js:345
@@ -28244,7 +28244,7 @@ msgstr "Échoué"
 
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.js:17
 msgid "Failed Entries"
-msgstr "Ecritures en erreur"
+msgstr "Écritures en erreur"
 
 #: erpnext/utilities/doctype/video_settings/video_settings.py:20
 msgid "Failed to Authenticate the API key."
@@ -28895,7 +28895,7 @@ msgstr "L'exercice fiscal démarre le"
 #. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Financial reports will be generated using GL Entry doctypes (should be enabled if Period Closing Voucher is not posted for all years sequentially or missing) "
-msgstr "Les rapports financiers seront générés à l'aide des types de documents d'entrées au grand livre (Ecritures GL) (cette option doit être activée si des journaux de clôture périodique n'ont pas été enregistrés pour toutes les exercices)"
+msgstr "Les rapports financiers seront générés à l'aide des types de documents d'entrées au grand livre (Écritures GL) (cette option doit être activée si des journaux de clôture périodique n'ont pas été enregistrés pour toutes les exercices)"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:888
 #: erpnext/manufacturing/doctype/work_order/work_order.js:903
@@ -30663,7 +30663,7 @@ msgstr "Solde du GL"
 #. Label of the gl_entries (Table) field in DocType 'FEC Import Document'
 #: erpnext/regional/doctype/fec_import_document/fec_import_document.json
 msgid "GL Entries"
-msgstr "Ecritures GL"
+msgstr "Écritures GL"
 
 #. Label of the gl_entries_date (Date) field in DocType 'FEC Import Document'
 #: erpnext/regional/doctype/fec_import_document/fec_import_document.json
@@ -31307,7 +31307,7 @@ msgstr "Tableau de bord de rapprochement bancaire"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/bank_reconciliation.js:280
 msgid "Go to Bank Reconciliation Statement"
-msgstr "Etat de rapprochement bancaire"
+msgstr "Aller à l'état de rapprochement bancaire"
 
 #: banking/src/pages/BankReconciliation.tsx:96
 msgid "Go to Desktop"
@@ -34641,7 +34641,7 @@ msgstr "Note d'Installation {0} à déjà été sousmise"
 #. Label of the installation_status (Select) field in DocType 'Delivery Note'
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
 msgid "Installation Status"
-msgstr "Etat de l'Installation"
+msgstr "État de l'Installation"
 
 #. Label of the inst_time (Time) field in DocType 'Installation Note'
 #: erpnext/selling/doctype/installation_note/installation_note.json
@@ -34795,7 +34795,7 @@ msgstr "Référence de facture inter-sociétés"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 msgid "Inter Company Journal Entry"
-msgstr "Ecriture de journal inter-sociétés"
+msgstr "Écriture de journal inter-sociétés"
 
 #. Label of the inter_company_journal_entry_reference (Link) field in DocType
 #. 'Journal Entry'
@@ -35131,7 +35131,7 @@ msgstr "Format JSON invalide : {0}"
 #. Name of a report
 #: erpnext/accounts/report/invalid_ledger_entries/invalid_ledger_entries.json
 msgid "Invalid Ledger Entries"
-msgstr "Ecritures de livre comptable invalides"
+msgstr "Écritures de livre comptable invalides"
 
 #: erpnext/assets/doctype/asset/asset.py:569
 msgid "Invalid Net Purchase Amount"
@@ -35140,7 +35140,7 @@ msgstr "Montant net d'achat invalide"
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:79
 #: erpnext/accounts/general_ledger.py:945
 msgid "Invalid Opening Entry"
-msgstr "Ecriture d'ouverture invalide"
+msgstr "Écriture d'ouverture invalide"
 
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:144
 msgid "Invalid POS Invoices"
@@ -38572,7 +38572,7 @@ msgstr "Code du journal"
 #: erpnext/accounts/workspace/invoicing/invoicing.json
 #: erpnext/regional/doctype/fec_import_settings/fec_import_settings.json
 msgid "Journal Entries"
-msgstr "Ecritures de journal"
+msgstr "Écritures de journal"
 
 #: erpnext/accounts/utils.py:1071
 #, python-brace-format
@@ -38650,7 +38650,7 @@ msgstr "Écriture de journal pour la Mise au Rebut"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:358
 msgid "Journal Entry type should be set as Depreciation Entry for asset depreciation"
-msgstr "L'écriture de journal doit être de type Ecriture d'amortissement pour les amortissements d'actifs"
+msgstr "L'écriture de journal doit être de type Écriture d'amortissement pour les amortissements d'actifs"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:739
 #, python-brace-format
@@ -38672,7 +38672,7 @@ msgstr "Code journal"
 
 #: erpnext/accounts/doctype/payment_order/payment_order.js:61
 msgid "Journal entries for one supplier"
-msgstr "Ecritures de journal pour un fournisseur"
+msgstr "Écritures de journal pour un fournisseur"
 
 #: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js:107
 msgid "Journal entries have been created"
@@ -39862,7 +39862,7 @@ msgstr "Liens"
 
 #: erpnext/regional/italy/setup.py:45
 msgid "Liquidation State"
-msgstr "Etat de liquidation"
+msgstr "État de liquidation"
 
 #: erpnext/accounts/report/financial_ratios/financial_ratios.js:55
 #: erpnext/accounts/report/financial_ratios/financial_ratios.py:152
@@ -40013,7 +40013,7 @@ msgstr "Verrouilé"
 #. Label of the log_entries (Int) field in DocType 'Bulk Transaction Log'
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.json
 msgid "Log Entries"
-msgstr "Ecritures de log"
+msgstr "Écritures de log"
 
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:25
 msgid "Log Time"
@@ -41793,7 +41793,7 @@ msgstr "Du Matériel au Fournisseur"
 #. Label of a Workspace Sidebar Item
 #: erpnext/workspace_sidebar/subcontracting.json
 msgid "Materials To Be Transferred"
-msgstr "Matériaux à transférer"
+msgstr "Matières à transférer"
 
 #: erpnext/controllers/subcontracting_controller.py:1593
 #, python-brace-format
@@ -45606,7 +45606,7 @@ msgstr "Bureau"
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:60
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:97
 msgid "Office Equipment"
-msgstr "Equipement bureautique"
+msgstr "Équipement bureautique"
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:125
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:201
@@ -45851,7 +45851,7 @@ msgstr "Enchères en Ligne"
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
 #: erpnext/setup/doctype/company/company.json
 msgid "Only 'Payment Entries' made against this advance account are supported."
-msgstr "Seules les 'Ecritures de paiement' créées sur ce compte d'acompte sont supportées."
+msgstr "Seules les 'Écritures de paiement' créées sur ce compte d'acompte sont supportées."
 
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:97
 msgid "Only CSV and Excel files can be used to for importing data. Please check the file format you are trying to upload"
@@ -46329,7 +46329,7 @@ msgstr "Écriture d'à-nouveaux"
 
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:282
 msgid "Opening Entry Journal"
-msgstr "Ecriture de journal d'à-nouveaux"
+msgstr "Écriture de journal d'à-nouveaux"
 
 #: erpnext/accounts/general_ledger.py:944
 msgid "Opening Entry can not be created after Period Closing Voucher is created."
@@ -47725,7 +47725,7 @@ msgstr "Point de vente fermé"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/workspace_sidebar/selling.json
 msgid "POS Closing Entry"
-msgstr "Ecriture de clôture de point de vente"
+msgstr "Écriture de clôture de point de vente"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/pos_closing_entry_detail/pos_closing_entry_detail.json
@@ -47857,7 +47857,7 @@ msgstr "Sélecteur d'article PDV"
 #: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json
 #: erpnext/workspace_sidebar/selling.json
 msgid "POS Opening Entry"
-msgstr "Ecriture d'ouverture de point de vente"
+msgstr "Écriture d'ouverture de point de vente"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1313
 #, python-brace-format
@@ -49519,7 +49519,7 @@ msgstr "Référence d'Écriture de Paiement"
 #: erpnext/accounts/doctype/payment_request/payment_request.py:857
 #, python-brace-format
 msgid "Payment Entry against {0} {1} via Payment Request {2}"
-msgstr "Ecriture de paiement pour {0} {1} via la demande de paiement {2}"
+msgstr "Écriture de paiement pour {0} {1} via la demande de paiement {2}"
 
 #: erpnext/accounts/utils.py:655
 msgid "Payment Entry has been modified after you pulled it. Please pull it again."
@@ -49608,7 +49608,7 @@ msgstr "Solde du livre des paiement"
 #. Name of a DocType
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json
 msgid "Payment Ledger Entry"
-msgstr "Ecriture de journal des paiements"
+msgstr "Écriture de journal des paiements"
 
 #. Label of the payment_limit (Int) field in DocType 'Payment Reconciliation'
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.json
@@ -50039,7 +50039,7 @@ msgstr "Le paiement ne peut pas être récolté automatiquement pour cette deman
 
 #: erpnext/accounts/doctype/payment_order/payment_order.js:69
 msgid "Payment entries in batch"
-msgstr "Ecritures de paiement en lot"
+msgstr "Écritures de paiement en lot"
 
 #: erpnext/accounts/doctype/subscription/subscription.js:277
 #, python-brace-format
@@ -50172,7 +50172,7 @@ msgstr "Comptabilisation de la paie"
 #. Account'
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 msgid "Payroll Entry"
-msgstr "Ecriture de paie"
+msgstr "Écriture de paie"
 
 #. Label of the journal_entry (Link) field in DocType 'Payroll Summary'
 #: erpnext/accounts/doctype/payroll_summary/payroll_summary.js:55
@@ -51712,7 +51712,7 @@ msgstr "Veuillez sélectionner un <b>compte d'écart</b> ou définir un <b>compt
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:573
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1396
 msgid "Please enter Account for Change Amount"
-msgstr "Veuillez entrez un compte pour enregistrer le montant de monnaie rendue"
+msgstr "Veuillez saisir un compte pour enregistrer le montant de monnaie rendue"
 
 #: erpnext/setup/doctype/authorization_rule/authorization_rule.py:75
 msgid "Please enter Approving Role or Approving User"
@@ -51871,7 +51871,7 @@ msgstr "Veuillez entrer des Dates de Début et de Fin d'Exercice Comptable valid
 #: erpnext/setup/doctype/employee/employee.py:341
 #, python-brace-format
 msgid "Please enter {0}"
-msgstr "Veuillez entrez {0}"
+msgstr "Veuillez saisir {0}"
 
 #: erpnext/public/js/utils/party.js:344
 #, python-brace-format
@@ -52018,7 +52018,7 @@ msgstr "Veuillez sélectionner le <b>Type de modèle</b> pour télécharger un m
 #: erpnext/controllers/taxes_and_totals.py:910
 #: erpnext/public/js/controllers/taxes_and_totals.js:903
 msgid "Please select Apply Discount On"
-msgstr "Veuillez sélectionnez Appliquer Remise Sur"
+msgstr "Veuillez sélectionner Appliquer Remise Sur"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:2070
 #, python-brace-format
@@ -52028,7 +52028,7 @@ msgstr "Veuillez sélectionner la nomenclature (nomenclature) pour l'article {0}
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:190
 #, python-brace-format
 msgid "Please select BOM for Item in Row {0}"
-msgstr "Veuillez sélectionnez une nomenclature pour l'Article à la Ligne {0}"
+msgstr "Veuillez sélectionner une nomenclature pour l'Article à la Ligne {0}"
 
 #: erpnext/controllers/buying_controller.py:640
 #, python-brace-format
@@ -52480,7 +52480,7 @@ msgstr "Veuillez sélectionner un type de document valide."
 
 #: erpnext/setup/doctype/holiday_list/holiday_list.py:55
 msgid "Please select weekly off day"
-msgstr "Veuillez sélectionnez les jours de congé hebdomadaires"
+msgstr "Veuillez sélectionner les jours de congé hebdomadaires"
 
 #: erpnext/public/js/utils.js:1177
 #, python-brace-format
@@ -52518,7 +52518,7 @@ msgstr "Veuillez définir le compte"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2132
 msgid "Please set Account for Change Amount"
-msgstr "Veuillez entrez un compte pour enregistrer le montant de monnaie rendue"
+msgstr "Veuillez saisir un compte pour enregistrer le montant de monnaie rendue"
 
 #: erpnext/stock/__init__.py:95
 #, python-brace-format
@@ -58680,7 +58680,7 @@ msgstr "Quantité reçue"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:363
 msgid "Received Stock Entries"
-msgstr "Ecritures de stocks reçus"
+msgstr "Écritures de stocks reçus"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2400
 msgid "Received amount"
@@ -60135,7 +60135,7 @@ msgstr "La date de fin de répétition ne peut pas être antérieure à la date 
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "Repeated Journal Entries"
-msgstr "Ecritures de journal répétées"
+msgstr "Écritures de journal répétées"
 
 #. Option for the 'Forecast Source' (Select) field in DocType 'Cash Flow
 #. Category'
@@ -60449,7 +60449,7 @@ msgstr "Progression des bons à repasser"
 #: erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.py:349
 #, python-brace-format
 msgid "Reposting entries created: {0}"
-msgstr "Ecritures de correction créées: {0}"
+msgstr "Écritures de correction créées: {0}"
 
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.js:132
 #, python-brace-format
@@ -61579,7 +61579,7 @@ msgstr "Autoliquidation applicable"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:120
 msgid "Reverse Journal Entry"
-msgstr "Ecriture de journal de contre-passation"
+msgstr "Écriture de journal de contre-passation"
 
 #. Label of the reverse_sign (Check) field in DocType 'Financial Report Row'
 #: erpnext/accounts/doctype/financial_report_row/financial_report_row.json
@@ -63660,7 +63660,7 @@ msgstr "Des lignes avec des dates d'échéance en double dans les autres lignes 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:190
 #, python-brace-format
 msgid "Rows: {0} have 'Payment Entry' as reference_type. This should not be set manually."
-msgstr "Les lignes {0} ont comme type de référence: 'Ecriture de paiement'. Ce type de référence ne doit pas être saisi manuellement."
+msgstr "Les lignes {0} ont comme type de référence: 'Écriture de paiement'. Ce type de référence ne doit pas être saisi manuellement."
 
 #: erpnext/controllers/accounts_controller.py:334
 #, python-brace-format
@@ -66985,7 +66985,7 @@ msgstr "Détails de Série et Lot"
 #. Name of a DocType
 #: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
 msgid "Serial and Batch Entry"
-msgstr "Ecriture de Série et Lot"
+msgstr "Écriture de Série et Lot"
 
 #. Label of the section_break_40 (Section Break) field in DocType 'Delivery
 #. Note Item'
@@ -67147,7 +67147,7 @@ msgstr "Série"
 #. Label of the series_for_depreciation_entry (Data) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json
 msgid "Series for Asset Depreciation Entry (Journal Entry)"
-msgstr "Série pour les amortissements d'actifs (Ecriture de journal)"
+msgstr "Série pour les amortissements d'actifs (Écriture de journal)"
 
 #: erpnext/buying/doctype/supplier/supplier.py:153
 msgid "Series is mandatory"
@@ -69383,7 +69383,7 @@ msgstr "N°"
 #. Label of the stage (Data) field in DocType 'Prospect Opportunity'
 #: erpnext/crm/doctype/prospect_opportunity/prospect_opportunity.json
 msgid "Stage"
-msgstr "Etape"
+msgstr "Étape"
 
 #. Label of the stage_name (Data) field in DocType 'Sales Stage'
 #: erpnext/crm/doctype/sales_stage/sales_stage.json
@@ -70252,7 +70252,7 @@ msgstr "Écriture de stock"
 #. Label of the outgoing_stock_entry (Link) field in DocType 'Stock Entry'
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
 msgid "Stock Entry (Outward GIT)"
-msgstr "Ecriture de stock (Stock en transit sortant)"
+msgstr "Écriture de stock (Stock en transit sortant)"
 
 #. Label of the ste_detail (Data) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
@@ -70572,7 +70572,7 @@ msgstr "Réservation de stock"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1828
 msgid "Stock Reservation Entries Cancelled"
-msgstr "Ecritures de réservation de stock annulées"
+msgstr "Écritures de réservation de stock annulées"
 
 #: erpnext/controllers/subcontracting_inward_controller.py:1042
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:2280
@@ -70580,7 +70580,7 @@ msgstr "Ecritures de réservation de stock annulées"
 #: erpnext/selling/doctype/sales_order/sales_order.py:911
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1780
 msgid "Stock Reservation Entries Created"
-msgstr "Ecritures de réservation de stock créées"
+msgstr "Écritures de réservation de stock créées"
 
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:411
 msgid "Stock Reservation Entries created"
@@ -70595,7 +70595,7 @@ msgstr "Écritures de réservation de stock créées"
 #: erpnext/stock/report/reserved_stock/reserved_stock.py:171
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:343
 msgid "Stock Reservation Entry"
-msgstr "Ecriture de réservation de stock"
+msgstr "Écriture de réservation de stock"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:571
 msgid "Stock Reservation Entry cannot be updated as it has been delivered."
@@ -71734,7 +71734,7 @@ msgstr "Date de début de l'abonnement"
 #. Label of the subscription_state (JSON) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
 msgid "Subscription State"
-msgstr "Etat de l'abonnement"
+msgstr "État de l'abonnement"
 
 #: erpnext/templates/pages/subscription.html:146
 msgid "Subscription cancelled"
@@ -73108,7 +73108,7 @@ msgstr "Distribution Cible"
 #. Label of the target_fieldname (Data) field in DocType 'Inventory Dimension'
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.json
 msgid "Target Fieldname (Stock Ledger Entry)"
-msgstr "Nom de champ cible (Ecriture du livre d'inventaire)"
+msgstr "Nom de champ cible (Écriture du livre d'inventaire)"
 
 #. Label of the target_fixed_asset_account (Link) field in DocType 'Asset
 #. Capitalization'
@@ -74117,7 +74117,7 @@ msgstr "Détermination des modèles de taxes par catégorie de taxes"
 #. Maintenance Team'
 #: erpnext/assets/doctype/asset_maintenance_team/asset_maintenance_team.json
 msgid "Team"
-msgstr "Equipe"
+msgstr "Équipe"
 
 #. Label of the team_member (Link) field in DocType 'Maintenance Team Member'
 #: erpnext/assets/doctype/maintenance_team_member/maintenance_team_member.json
@@ -78711,7 +78711,7 @@ msgstr "Transit"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:581
 msgid "Transit Entry"
-msgstr "Ecriture de transit"
+msgstr "Écriture de transit"
 
 #. Label of the lr_date (Date) field in DocType 'Delivery Note'
 #: erpnext/stock/doctype/delivery_note/delivery_note.json
