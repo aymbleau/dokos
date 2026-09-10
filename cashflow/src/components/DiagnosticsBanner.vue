@@ -17,7 +17,10 @@
 				<span class="font-medium">{{ headline }}</span>
 				<span class="text-ink-gray-6"> · {{ visible[0].title }}</span>
 			</span>
-			<span class="shrink-0 text-ink-gray-6">{{ open ? __("Hide") : __("Review") }}</span>
+			<!-- self-contained strings: a bare "Review" collides with the noun sense elsewhere -->
+			<span class="shrink-0 text-ink-gray-6">{{
+				open ? __("Hide the checks") : __("Review the checks")
+			}}</span>
 		</button>
 
 		<!-- v-if, not v-show: tailwind utilities carry !important here, so `.flex` would
@@ -75,7 +78,7 @@
 							variant="ghost"
 							size="sm"
 							@click="dismiss(diagnostic)"
-							>{{ __("Dismiss") }}</Button
+							>{{ __("Dismiss this check") }}</Button
 						>
 					</div>
 				</div>
