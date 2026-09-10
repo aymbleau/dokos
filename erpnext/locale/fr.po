@@ -49895,7 +49895,7 @@ msgstr ""
 
 #: erpnext/accounts/cash_flow_forecast/test_categories.py:211
 msgid "Other taxes"
-msgstr ""
+msgstr "Autres impôts et taxes"
 
 #. Label of the tab_break_dpet (Tab Break) field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
@@ -62696,7 +62696,7 @@ msgstr ""
 #: cashflow/src/components/Toolbar.vue:135
 #, python-brace-format
 msgid "Recurring patterns to review ({0})"
-msgstr ""
+msgstr "Opérations récurrentes à valider ({0})"
 
 #. Description of the 'Net Total' (Currency) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
@@ -69376,7 +69376,7 @@ msgstr "Scénario {0} : le solde projeté passe en dessous de {1} aux périodes 
 
 #: cashflow/src/components/Toolbar.vue:151
 msgid "Scenarios"
-msgstr ""
+msgstr "Scénarios"
 
 #. Label of the schedule_section (Section Break) field in DocType 'Tax
 #. Obligation'
@@ -84477,7 +84477,7 @@ msgstr "Débloquer la facture"
 #: erpnext/accounts/cash_flow_forecast/engine.py:384
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:107
 msgid "Uncategorised"
-msgstr ""
+msgstr "Non catégorisé"
 
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:118
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:119
@@ -86034,7 +86034,7 @@ msgstr ""
 
 #: erpnext/accounts/cash_flow_forecast/test_vat_provider.py:399
 msgid "VAT refunds"
-msgstr ""
+msgstr "Remboursements de TVA"
 
 #. Label of the vat_regime_section (Section Break) field in DocType 'France Tax
 #. Settings'
@@ -90176,7 +90176,7 @@ msgstr "rgt"
 #: cashflow/src/components/KpiCards.vue:59
 #, python-brace-format
 msgid "runway {0} months"
-msgstr ""
+msgstr "autonomie {0} mois"
 
 #: erpnext/accounts/doctype/pricing_rule/utils.py:364
 msgctxt "Pricing Rule"
@@ -91179,7 +91179,7 @@ msgstr ""
 #: cashflow/src/components/ForecastGrid.vue:67
 #, python-brace-format
 msgid "{0} to sort"
-msgstr ""
+msgstr "{0} à classer"
 
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:174
 #, python-brace-format
@@ -91691,3 +91691,217 @@ msgstr "Éditeur"
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
 msgstr "← Retour"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Cash flow diagnostic failed"
+msgstr "Échec d'un contrôle de trésorerie"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Cash the forecast cannot see"
+msgstr "Trésorerie invisible pour la prévision"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+#, python-brace-format
+msgid "{0} sits on {1} account(s) with no bank account record, so it is missing from the cash position and from every projected balance."
+msgstr "{0} se trouvent sur {1} compte(s) sans compte bancaire associé : cette somme est absente de la position de trésorerie et de tous les soldes projetés."
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Create a bank account"
+msgstr "Créer un compte bancaire"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "No cash flow categories"
+msgstr "Aucune catégorie de cash-flow"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+#, python-brace-format
+msgid "Every movement is uncategorised ({0} so far) and an internal transfer cannot be told from spending, which distorts the average net flow and the runway."
+msgstr "Tous les mouvements sont non catégorisés ({0} à ce jour) et un transfert interne ne peut pas être distingué d'une dépense, ce qui fausse le flux net moyen et l'autonomie."
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Create the default categories"
+msgstr "Créer les catégories par défaut"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Several bank accounts share one ledger account"
+msgstr "Plusieurs comptes bancaires partagent le même compte comptable"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+#, python-brace-format
+msgid "{0} bank accounts book to the same ledger account, so the ledger balance is compared against their total, not one by one."
+msgstr "{0} comptes bancaires s'imputent sur le même compte comptable : le solde comptable est comparé à leur total et non à chacun d'eux."
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "The bank feed and the ledger disagree"
+msgstr "Le flux bancaire et la comptabilité divergent"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+#, python-brace-format
+msgid "{0} of bank movements are not booked in the ledger. Until they are reconciled, the same money can be counted both as cashed in and as still expected."
+msgstr "{0} de mouvements bancaires ne sont pas comptabilisés. Tant qu'ils ne sont pas rapprochés, une même somme peut être comptée à la fois comme encaissée et comme encore attendue."
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Money counted twice"
+msgstr "Somme comptée deux fois"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+#, python-brace-format
+msgid "{0} of unreconciled bank lines match invoices that are still outstanding: that amount is in the forecast both as cashed in and as expected."
+msgstr "{0} de lignes bancaires non rapprochées correspondent à des factures encore impayées : ce montant figure dans la prévision à la fois comme encaissé et comme attendu."
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Outflows are barely projected"
+msgstr "Les sorties sont à peine projetées"
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+#, python-brace-format
+msgid "{0} per month of outflows are projected against {1} actually spent over the last {2} months. Recurring payments made without a document -- rent, insurance, loans, payroll -- are missing."
+msgstr "{0} de sorties par mois sont projetées contre {1} réellement dépensés sur les {2} derniers mois. Les paiements récurrents effectués sans document — loyer, assurances, emprunts, paie — sont absents."
+
+#: erpnext/accounts/cash_flow_forecast/diagnostics.py
+msgid "Review recurring patterns"
+msgstr "Voir les opérations récurrentes"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+#, python-brace-format
+msgid "{0} check(s) need your attention"
+msgstr "{0} point(s) à vérifier"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+msgid "Review the checks"
+msgstr "Voir les contrôles"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+msgid "Hide the checks"
+msgstr "Masquer les contrôles"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+msgid "Dismiss this check"
+msgstr "Ignorer ce contrôle"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+msgid "Hide dismissed checks"
+msgstr "Masquer les contrôles ignorés"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+#, python-brace-format
+msgid "Show {0} dismissed check(s)"
+msgstr "Afficher {0} contrôle(s) ignoré(s)"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+msgid "Critical"
+msgstr "Critique"
+
+#: cashflow/src/components/CellDetails.vue
+#, python-brace-format
+msgid "Overdue — spread over {0} periods"
+msgstr "En retard — réparti sur {0} périodes"
+
+#: cashflow/src/components/CellDetails.vue
+#, python-brace-format
+msgid "of {0}"
+msgstr "sur {0}"
+
+#: cashflow/src/components/KpiCards.vue
+#, python-brace-format
+msgid "per month, last {0} months"
+msgstr "par mois, {0} derniers mois"
+
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Sales of goods"
+msgstr "Ventes de marchandises"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Services revenue"
+msgstr "Prestations de services"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Grants and subsidies"
+msgstr "Subventions"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Customer advances"
+msgstr "Acomptes clients"
+
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Loans received"
+msgstr "Emprunts reçus"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Shareholder contributions"
+msgstr "Apports des associés"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Other income"
+msgstr "Autres produits"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Purchases of goods"
+msgstr "Achats de marchandises"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Supplier advances"
+msgstr "Acomptes fournisseurs"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Rent and utilities"
+msgstr "Loyers et charges"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Maintenance and supplies"
+msgstr "Entretien et fournitures"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Professional fees"
+msgstr "Honoraires"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Travel and expense claims"
+msgstr "Déplacements et notes de frais"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Telecom and postage"
+msgstr "Télécoms et affranchissement"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Software and subscriptions"
+msgstr "Logiciels et abonnements"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Bank fees and interest"
+msgstr "Frais et intérêts bancaires"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Salaries"
+msgstr "Salaires"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Social contributions"
+msgstr "Charges sociales"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Local taxes"
+msgstr "Impôts et taxes locaux"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Withholding tax (PAS)"
+msgstr "Prélèvement à la source (PAS)"
+
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Loan repayments"
+msgstr "Remboursements d'emprunts"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Owner withdrawals and dividends"
+msgstr "Prélèvements et dividendes"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Other expenses"
+msgstr "Autres charges"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py
+msgid "Internal transfers"
+msgstr "Transferts internes"

@@ -92,6 +92,8 @@ class TestCashFlowAllocation(ERPNextTestSuite):
 				"withdrawal": withdrawal,
 				"bank_account": self.bank_account,
 				"company": COMPANY,
+				# the account's currency, not the site's default
+				"currency": frappe.get_cached_value("Company", COMPANY, "default_currency"),
 				**fields,
 			}
 		)

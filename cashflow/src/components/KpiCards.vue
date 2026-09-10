@@ -79,7 +79,7 @@
 import { computed } from "vue";
 import { NumberCard } from "frappe-ui/charts";
 import { __ } from "../translation";
-import { formatMoney, formatMonths, formatSigned, isLedgerDrift } from "../lib/format";
+import { formatMoney, formatMonths, formatSigned } from "../lib/format";
 import type { Forecast, Kpis, Opening, Period } from "../types";
 
 const props = defineProps<{
@@ -92,8 +92,9 @@ const props = defineProps<{
 }>();
 
 const money = (value: number) => formatMoney(value, props.currency);
-// the bank feed and the ledger disagreeing is a reconciliation backlog, not a rounding artefact
-const ledgerDrift = computed(() => isLedgerDrift(props.opening?.ledger_delta));
+// the bank feed and the ledger disagreeing is a reconciliation backlog, not a rounding artefact;
+// the server owns the tolerance, and it knows when one GL account is shared by several bank accounts
+const ledgerDrift = computed(() => (props.opening ? !props.opening.ledger_matches : false));
 const realisedThisPeriod = computed(() => {
 	const current = props.chart.points.find((point) => point.band === "current");
 	return current ? current.inflow_actual + current.outflow_actual : 0;

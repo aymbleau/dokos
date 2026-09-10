@@ -1225,6 +1225,21 @@ class TestUnreconciledPaymentsProvider(ERPNextTestSuite):
 		self.assertIn(recent.name, names)
 		self.assertNotIn(old.name, names)
 
+	def test_a_cleared_payment_is_on_the_statement_already(self):
+		"""@dokos: ``unreconciled_amount`` and ``clearance_date`` can disagree.
+
+		The amount is recomputed from the bank transaction allocations, while the
+		clearance date is also written by the Bank Clearance tool. A cleared payment
+		is a realised movement: counting it as expected cash puts it in twice.
+		"""
+		cleared = self.make_unreconciled_payment(nowdate())
+		frappe.db.set_value("Payment Entry", cleared.name, "clearance_date", nowdate())
+		still_open = self.make_unreconciled_payment(add_days(nowdate(), -1))
+
+		names = {item.voucher_no for item in self.provider().get_items()}
+		self.assertIn(still_open.name, names)
+		self.assertNotIn(cleared.name, names)
+
 
 class TestForecastWeightingAndAgeing(ERPNextTestSuite):
 	def engine(self, **filters):
@@ -1283,19 +1298,65 @@ class TestForecastWeightingAndAgeing(ERPNextTestSuite):
 		self.assertIn(ManualForecastEntries.group, CONFIDENCE_ALREADY_APPLIED)
 
 	def test_an_overdue_amount_is_spread_over_the_next_periods(self):
+		"""@dokos: a cell and its own drill-down have to add up.
+
+		The item used to be listed once, whole, in the first period it fed, so
+		October's cell read 112 842 € while its document list added up to 75 942 €.
+		It is now listed in every period it feeds, carrying that period's share,
+		with the document's own amount kept in ``meta``.
+		"""
 		engine = self.engine()
 		self.assertEqual(engine.overdue_spread_periods, 2)
 		item = self.item(date=getdate(add_days(nowdate(), -20)))
 		engine._add_forecast_item(item, "Inflow", "Receivables")
 
-		self.assertAlmostEqual(self.cell(engine, 0)["forecast"], 500.0, places=2)
-		self.assertAlmostEqual(self.cell(engine, 1)["forecast"], 500.0, places=2)
-		# the item is listed once, with its whole amount
-		first = engine.period_list[0].key
-		self.assertEqual(len(engine.details[("Inflow", None, first)]), 1)
-		self.assertAlmostEqual(engine.details[("Inflow", None, first)][0].amount, 1000.0, places=2)
-		self.assertEqual(engine.details[("Inflow", None, engine.period_list[1].key)], [])
-		self.assertEqual(self.cell(engine, 1)["count"], 0)
+		for index in (0, 1):
+			key = engine.period_list[index].key
+			details = engine.details[("Inflow", None, key)]
+			self.assertAlmostEqual(self.cell(engine, index)["forecast"], 500.0, places=2)
+			self.assertEqual(self.cell(engine, index)["count"], 1)
+			self.assertEqual(len(details), 1)
+			self.assertAlmostEqual(details[0].amount, 500.0, places=2)
+			self.assertAlmostEqual(details[0].meta["spread_total"], 1000.0, places=2)
+			self.assertEqual(details[0].meta["spread_periods"], 2)
+
+	def test_a_spread_item_is_copied_so_the_document_keeps_its_own_amount(self):
+		engine = self.engine()
+		item = self.item(date=getdate(add_days(nowdate(), -20)))
+		engine._add_forecast_item(item, "Inflow", "Receivables")
+
+		self.assertAlmostEqual(item.amount, 1000.0, places=2)
+		self.assertIsNot(engine.details[("Inflow", None, engine.period_list[0].key)][0], item)
+
+	def test_an_uncategorised_receipt_registered_under_the_outflows_lands_in_the_inflows(self):
+		"""@dokos: providers that read the bank emit signed amounts.
+
+		``UnreconciledPayments`` is registered under the outflows but a customer
+		receipt it has not reconciled yet is cash *in*: 3 170 € of such receipts
+		used to sit as a positive number on the Cash Outflows row.
+		"""
+		engine = self.engine()
+		engine._add_forecast_item(self.item(amount=3170.59), "Outflow", "Unreconciled Payments")
+
+		key = engine.period_list[0].key
+		self.assertAlmostEqual(engine.cells[("Inflow", None)][key]["forecast"], 3170.59, places=2)
+		self.assertAlmostEqual(engine.cells[("Outflow", None)][key]["forecast"], 0.0, places=2)
+
+	def test_an_uncategorised_payment_registered_under_the_inflows_lands_in_the_outflows(self):
+		engine = self.engine()
+		engine._add_forecast_item(self.item(amount=-450.0), "Inflow", "SEPA Direct Debits")
+
+		key = engine.period_list[0].key
+		self.assertAlmostEqual(engine.cells[("Outflow", None)][key]["forecast"], -450.0, places=2)
+		self.assertAlmostEqual(engine.cells[("Inflow", None)][key]["forecast"], 0.0, places=2)
+
+	def test_a_zero_amount_keeps_following_the_section_that_produced_it(self):
+		engine = self.engine()
+		engine._add_forecast_item(self.item(amount=0.0), "Outflow", "Payables")
+
+		key = engine.period_list[0].key
+		self.assertIn(("Outflow", None), engine.cells)
+		self.assertEqual(engine.cells[("Outflow", None)][key]["count"], 1)
 
 	def test_a_single_spread_period_keeps_the_previous_behaviour(self):
 		engine = self.engine(overdue_spread_periods=1)

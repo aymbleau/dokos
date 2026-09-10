@@ -29,6 +29,15 @@
 			:opening="forecast.opening"
 		/>
 
+		<DiagnosticsBanner
+			v-if="forecast && forecast.diagnostics?.length"
+			:diagnostics="forecast.diagnostics"
+			:currency="currency"
+			:company="filters.company"
+			@navigate="navigate"
+			@changed="load"
+		/>
+
 		<div
 			v-if="forecast && forecast.alerts.length"
 			class="flex items-center gap-3 rounded-md border px-3 py-2 text-sm"
@@ -126,6 +135,7 @@ import { computed, onMounted, reactive, ref, watch } from "vue";
 import { Button } from "frappe-ui";
 import Toolbar from "./components/Toolbar.vue";
 import KpiCards from "./components/KpiCards.vue";
+import DiagnosticsBanner from "./components/DiagnosticsBanner.vue";
 import ForecastChart from "./components/ForecastChart.vue";
 import ForecastGrid from "./components/ForecastGrid.vue";
 import CellDetails from "./components/CellDetails.vue";
