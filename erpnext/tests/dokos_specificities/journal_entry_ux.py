@@ -64,6 +64,17 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 				f"@dokos field {fieldname} changed fieldtype",
 			)
 
+		# Frappe prepends the form dashboard to the FIRST tab unless a Tab Break claims it
+		# (frappe/public/js/frappe/form/form.js, `show_dashboard`). Without this key the
+		# Connections block lands on top of the entry screen (dokos/dokos#703). It is a single
+		# marker-less JSON key — exactly what a form-builder re-export drops.
+		self.assertEqual(
+			fields["details_tab"].get("show_dashboard"),
+			1,
+			"@dokos show_dashboard dropped from details_tab: the Connections block moves back "
+			"to the top of the Data Entry tab",
+		)
+
 	def test_journal_entry_account_keeps_project_in_field_order(self):
 		# `project` was present in `fields` but missing from `field_order`, so Frappe appended
 		# it at the very end of the row form, outside the Accounting Dimensions section where
@@ -153,4 +164,40 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 			'@import "./journal_entry"',
 			bundle,
 			"the @dokos journal_entry.scss import was dropped from erpnext.bundle.scss",
+		)
+
+	def test_facade_covers_every_call_site(self):
+		# The overlay is byte-identical on `develop` and on `v5-dev`; only the façade differs
+		# (a delegation to the Espresso components here, a hand-rolled implementation there).
+		# So a primitive used by the overlay but missing from the façade is a screen that
+		# renders BLANK — silently, since render() is wrapped in a try/catch. Assert the
+		# inclusion mechanically instead of trusting a header comment.
+		def _read(name):
+			return frappe.read_file(frappe.get_app_path("erpnext", "public", "js", "accounts", name))
+
+		overlay = _read("journal_entry_ledger.js")
+		facade = _read("journal_entry_ledger_ui.js")
+
+		# The overlay chains across lines (`erpnext.dokos.je_ui\n\t.badge({...})`), so the
+		# separator has to tolerate whitespace or half the call sites go unseen.
+		used = set(re.findall(r"erpnext\.dokos\.je_ui\s*\.\s*(\w+)", overlay))
+		self.assertTrue(used, "no je_ui call site found — did the overlay stop using the façade?")
+
+		# Read the keys out of the `erpnext.dokos.je_ui = {...}` literal itself. The develop
+		# façade writes `name: (opts) => ...`, the v5-dev one uses shorthand `name,` for the
+		# primitives it defines as local functions — this test ships to both branches.
+		body = facade.split("erpnext.dokos.je_ui = {", 1)
+		self.assertEqual(len(body), 2, "journal_entry_ledger_ui.js no longer defines erpnext.dokos.je_ui")
+		provided = set()
+		for line in body[1].splitlines():
+			if line.lstrip().startswith("}"):
+				break
+			match = re.match(r"\s*(\w+)\s*[:,]", line)
+			if match:
+				provided.add(match.group(1))
+		missing = sorted(used - provided)
+		self.assertFalse(
+			missing,
+			f"journal_entry_ledger.js calls je_ui.{missing} but journal_entry_ledger_ui.js does "
+			"not provide it — add the primitive to the façade (on EVERY branch) before using it",
 		)

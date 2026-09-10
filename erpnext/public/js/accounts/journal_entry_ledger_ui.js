@@ -17,10 +17,13 @@ frappe.provide("erpnext.dokos");
 //
 // Contract every implementation must honour:
 //   - each builder returns a jQuery object ready to `.append()`;
-//   - `tab_buttons` additionally exposes the instance through `$el.data("es-tab-buttons")`
-//     with `get_value()` / `set_value(value, { silent })`, which the overlay's `sync_pickers()`
-//     reads to push the doc value back into the picker;
+//   - `dropdown` takes an existing `trigger` and returns it, so the caller keeps the handle it
+//     needs to repaint the trigger's label when the selection changes;
 //   - `popover` / `hover_card` return an object; the overlay only constructs them.
+//
+// `TestDokosJournalEntryLedgerUX.test_facade_covers_every_call_site` asserts that every
+// `je_ui.<name>` the overlay calls exists here — a shared overlay shipped to a branch whose
+// façade is behind would otherwise fail silently, since `render()` is wrapped in a try/catch.
 //
 // Loaded before the overlay via the `doctype_js` list in hooks.py.
 erpnext.dokos.je_ui = {
@@ -29,7 +32,7 @@ erpnext.dokos.je_ui = {
 	alert: (opts) => frappe.ui.alert(opts),
 	empty_state: (opts) => frappe.ui.empty_state(opts),
 	skeleton: (opts) => frappe.ui.skeleton(opts),
-	tab_buttons: (opts) => frappe.ui.tab_buttons(opts),
+	dropdown: (opts) => frappe.ui.dropdown(opts),
 	popover: (opts) => new frappe.ui.Popover(opts),
 	hover_card: (trigger, opts) => new frappe.ui.HoverCard(trigger, opts),
 	toast: (opts) => frappe.ui.toast(opts),
