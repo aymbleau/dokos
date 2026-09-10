@@ -1,12 +1,12 @@
 // @dokos
 // Journal Entry ledger — layout for the dense entry screen rendered in the "Data Entry" tab.
 //
-// Deliberately short: pills, badges, alerts, buttons, popovers, skeletons and empty states
+// Deliberately short: dropdowns, badges, alerts, buttons, popovers, skeletons and empty states
 // all come from the framework's Espresso components, already themed for light and dark. Only
-// the things no component covers live here — the line grid, the debit/credit balance bar and
-// the gallery layout. Every colour resolves to a desk CSS variable, so the screen tracks the
-// active theme with no hard-coded hex. Monetary figures use tabular-lining numerals so the
-// columns stay aligned as values recompute live.
+// the things no component covers live here — the line grid, its totals row and the gallery
+// layout. Every colour resolves to a desk CSS variable, so the screen tracks the active theme
+// with no hard-coded hex. Monetary figures use tabular-lining numerals so the columns stay
+// aligned as values recompute live.
 //
 // Do NOT override .es-* component internals here: drive them through their options
 // (variant / theme / size / css_class), or the next Dodock port breaks the rendering.
@@ -28,38 +28,35 @@
 
 // ── context header ───────────────────────────────────────────────────────────
 .je-context {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
 	padding: 16px;
 	background: var(--fg-color);
 	border: 1px solid var(--border-color);
 	border-radius: var(--border-radius-md, 8px);
 }
 
-.je-picker {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 8px;
-}
-
-.je-picker-label {
-	min-width: 120px;
-	margin: 0;
-	font-size: var(--text-sm);
-	color: var(--text-muted);
-}
-
-.je-journal-code {
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-
 .je-context-fields {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: flex-end;
 	gap: 12px;
+}
+
+// The journal and entry-type triggers wear their current value, so a long journal name would
+// stretch the header row. Reaching into the label span is the ONE exception to the "never
+// touch .es-* internals" rule above, and a deliberate one: it adds truncation and nothing
+// else, so if a Dodock port renames the class the trigger simply stops truncating — it cannot
+// break the rendering. Both names are listed (`es-button__label` on develop, `je-btn__label`
+// on v5-dev's hand-rolled button).
+.je-picker-trigger {
+	max-width: 100%;
+	justify-content: flex-start;
+
+	.es-button__label,
+	.je-btn__label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 }
 
 // Context-header fields size themselves; row fields must NOT — they live in fixed grid
@@ -84,77 +81,6 @@
 	color: var(--text-muted);
 }
 
-// ── balance bar ──────────────────────────────────────────────────────────────
-.je-balance {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 14px 16px;
-	background: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md, 8px);
-
-	&.is-unbalanced {
-		border-color: var(--yellow-300, var(--border-color));
-	}
-}
-
-.je-status {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-weight: 600;
-	font-size: var(--text-sm);
-
-	&.je-status-ok {
-		color: var(--text-on-green, var(--green-600));
-	}
-
-	&.je-status-warn {
-		color: var(--text-on-yellow, var(--yellow-600));
-	}
-}
-
-.je-bar-row {
-	display: grid;
-	grid-template-columns: 72px 1fr auto;
-	align-items: center;
-	gap: 10px;
-}
-
-.je-bar-label {
-	font-size: var(--text-sm);
-	color: var(--text-muted);
-}
-
-.je-bar-track {
-	height: 8px;
-	background: var(--control-bg);
-	border-radius: 999px;
-	overflow: hidden;
-}
-
-.je-bar-fill {
-	height: 100%;
-	border-radius: 999px;
-	transition: width 150ms ease-out;
-
-	&.je-bar-debit {
-		background: var(--blue-500, var(--primary));
-	}
-
-	&.je-bar-credit {
-		background: var(--purple-500, var(--primary));
-	}
-}
-
-.je-bar-value {
-	min-width: 110px;
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-	font-weight: 600;
-}
-
 // ── lines ────────────────────────────────────────────────────────────────────
 .je-lines {
 	background: var(--fg-color);
@@ -176,11 +102,14 @@
 	border-bottom-right-radius: var(--border-radius-md, 8px);
 }
 
+// Four columns, not five: the chips span the whole width on a second grid line, which is what
+// gives the amounts room. They were pinned at 130px next to a 1.6fr chips column, so the
+// figures the entry is actually about read as the smallest thing on screen (dokos/dokos#703).
 .je-line {
 	display: grid;
-	grid-template-columns: minmax(200px, 1.4fr) minmax(160px, 1.6fr) 130px 130px 40px;
+	grid-template-columns: minmax(200px, 1fr) minmax(150px, 0.55fr) minmax(150px, 0.55fr) 40px;
 	align-items: start;
-	gap: 10px;
+	gap: 6px 10px;
 	padding: 8px 12px;
 	border-bottom: 1px solid var(--border-color);
 
@@ -196,6 +125,29 @@
 		font-weight: 600;
 		color: var(--text-muted);
 	}
+
+	// Totals close the table, on the table's own grid, so each figure sits under its column.
+	// Out of balance is carried by the amber badge and the live banner above, not by a coloured
+	// band: the whole point of the change was to take visual weight OUT of this area.
+	&.je-line-total {
+		align-items: center;
+		padding-top: 10px;
+		padding-bottom: 10px;
+		background: var(--subtle-fg, var(--control-bg));
+		border-top: 1px solid var(--border-color);
+		border-bottom: 0;
+
+		&.is-unbalanced {
+			border-top-color: var(--yellow-300, var(--border-color));
+		}
+	}
+}
+
+.je-total-value {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	font-size: var(--text-md);
+	font-weight: 600;
 }
 
 // A grid item defaults to `min-width: auto`, so it refuses to shrink below its content and
@@ -216,6 +168,8 @@
 	input {
 		text-align: right;
 		font-variant-numeric: tabular-nums;
+		font-size: var(--text-md);
+		font-weight: 500;
 	}
 }
 
@@ -233,11 +187,18 @@
 	text-align: right;
 }
 
+// Full width, under the account. Empty on a submitted entry with nothing set — collapse it so
+// the row does not keep a blank second line.
 .je-col-chips {
+	grid-column: 1 / -1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 4px;
+
+	&:empty {
+		display: none;
+	}
 }
 
 .je-chip {
@@ -255,8 +216,7 @@
 	justify-content: flex-end;
 }
 
-.je-chip-editor,
-.je-type-list {
+.je-chip-editor {
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
@@ -397,17 +357,17 @@
 // ── narrow screens ───────────────────────────────────────────────────────────
 @media (max-width: 768px) {
 	.je-line {
-		grid-template-columns: 1fr 1fr;
+		grid-template-columns: 1fr 1fr 40px;
 		gap: 6px;
 
-		.je-col-account,
-		.je-col-chips {
+		.je-col-account {
 			grid-column: 1 / -1;
 		}
 	}
 
-	.je-picker-label {
-		min-width: 100%;
+	.je-context-fields .je-field,
+	.je-context-fields .je-picker-trigger {
+		width: 100%;
 	}
 }
 
@@ -664,74 +624,6 @@
 	}
 }
 
-// ── pills (segmented radio group) ────────────────────────────────────────────
-.je-pills {
-	display: inline-flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 2px;
-	padding: 2px;
-	border-radius: var(--border-radius-md, 8px);
-	background: var(--control-bg);
-
-	&[data-type="ghost"] {
-		background: transparent;
-		padding: 0;
-		gap: 4px;
-	}
-}
-
-.je-pill {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 4px 10px;
-	border: 1px solid transparent;
-	border-radius: var(--border-radius-md, 8px);
-	background: transparent;
-	color: var(--text-muted);
-	font-size: var(--text-sm);
-	line-height: 1.3;
-	cursor: pointer;
-
-	&:hover:not(:disabled) {
-		color: var(--text-color);
-	}
-
-	&.is-selected {
-		background: var(--fg-color);
-		border-color: var(--border-color);
-		color: var(--text-color);
-		font-weight: 600;
-		box-shadow: var(--shadow-sm);
-	}
-
-	&:disabled {
-		opacity: 0.5;
-		cursor: not-allowed;
-	}
-
-	// A radio group is one tab stop; the visible ring must still be obvious.
-	&:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 1px;
-	}
-}
-
-.je-pills[data-type="ghost"] .je-pill.is-selected {
-	background: var(--control-bg);
-	box-shadow: none;
-}
-
-.je-pill__prefix {
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-
-.je-pill__suffix {
-	display: inline-flex;
-}
-
 // ── popover / hover card ─────────────────────────────────────────────────────
 .je-popover,
 .je-hovercard {
@@ -747,4 +639,90 @@
 .je-hovercard {
 	pointer-events: auto;
 	max-width: 380px;
+}
+
+// ── dropdown menu ────────────────────────────────────────────────────────────
+// The panel itself is a .je-popover (same placement code); this styles the rows.
+.je-menu-panel {
+	padding: 4px;
+	max-height: 60vh;
+	overflow-y: auto;
+}
+
+.je-menu {
+	display: flex;
+	flex-direction: column;
+	min-width: 220px;
+	max-width: 340px;
+}
+
+.je-menu__group {
+	padding: 8px 10px 4px;
+	font-size: var(--text-xs);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--text-muted);
+}
+
+.je-menu__item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: var(--border-radius-md, 8px);
+	background: transparent;
+	color: var(--text-color);
+	font-size: var(--text-sm);
+	line-height: 1.3;
+	text-align: left;
+	cursor: pointer;
+
+	&:hover:not(:disabled),
+	&:focus-visible {
+		background: var(--control-bg);
+	}
+
+	// Focus IS the highlight here — the arrow keys move focus, so a separate ring on top of
+	// the row background would double up.
+	&:focus-visible {
+		outline: none;
+	}
+
+	&.is-selected {
+		font-weight: 600;
+	}
+
+	&:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+}
+
+.je-menu__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+}
+
+.je-menu__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.je-menu__description {
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.je-menu__check {
+	display: inline-flex;
+	color: var(--primary);
 }

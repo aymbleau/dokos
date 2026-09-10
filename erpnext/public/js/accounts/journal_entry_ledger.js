@@ -13,11 +13,12 @@ frappe.provide("erpnext.dokos");
 // underlying behaviour is therefore strictly unchanged — only the surface is new.
 //
 // Visual primitives are drawn through `erpnext.dokos.je_ui` (journal_entry_ledger_ui.js), never
-// through `frappe.ui.*` directly: tab_buttons for the journal/voucher pickers, alert for the live
+// through `frappe.ui.*` directly: dropdown for the journal/voucher pickers, alert for the live
 // banners, badge + popover for the per-row chips, empty_state / skeleton / hover_card for the
 // gallery. That indirection is what keeps THIS file byte-identical across branches — Dodock
 // `develop` provides those primitives as Espresso components, `v5-dev` ships none of them and the
-// façade hand-rolls the same nine entry points. Add a primitive to the façade before using it here.
+// façade hand-rolls the same nine entry points. Add a primitive to the façade before using it here;
+// `TestDokosJournalEntryLedgerUX.test_facade_covers_every_call_site` fails the build if you don't.
 //
 // `frappe.ui.form.make_control`, `frappe.ui.is_liked` and `frappe.ui.toggle_like` are called
 // directly on purpose: they exist on every branch.
@@ -66,7 +67,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		};
 	}
 
-	// Shown as pills; everything else lives behind "More types…".
+	// Listed first in the entry-type menu; everything else sits under an "Other types" heading.
 	static get PRIMARY_VOUCHER_TYPES() {
 		return ["Journal Entry", "Bank Entry", "Cash Entry", "Credit Card Entry", "Opening Entry"];
 	}
@@ -78,6 +79,8 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		this._sig = null;
 		this._journals = null;
 		this._journals_company = null;
+		this._abbr = "";
+		this._abbr_company = null;
 		this._templates = null;
 		this._templates_company = null;
 		this._mandatory_journal = null;
@@ -160,6 +163,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			this._sig = this.signature();
 			this.controls = {};
 			this.row_controls = {};
+			this.$totals = null;
 			$host.empty();
 			this.$shell = $('<div class="je-ledger"></div>').appendTo($host);
 
@@ -170,12 +174,12 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 
 			this.$alerts = $('<div class="je-alerts"></div>').appendTo(this.$shell);
 			this.render_context();
-			this.$balance = $('<div class="je-balance-host"></div>').appendTo(this.$shell);
 			this.$lines = $('<div class="je-lines"></div>').appendTo(this.$shell);
 			this.render_lines();
 			this.render_footer();
 			this.refresh_balance();
 			this.refresh_alerts();
+			this.load_company_abbr();
 		} catch (e) {
 			console.error("[journal_entry_ledger] render failed", e); // eslint-disable-line no-console
 		}
@@ -215,87 +219,135 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		if (controls.__chips_host) this.render_chips(row, controls.__chips_host);
 	}
 
-	// The pickers keep their own selection state; push the doc value back into them.
+	// A picker trigger wears its value, so it has to be repainted when the value moves under it.
+	// `voucher_type` is part of signature() and already forces a full redraw, so only the
+	// journal needs this — and only when it actually changed, since the repaint rebuilds the
+	// trigger and would otherwise steal focus from it on every keystroke elsewhere.
 	sync_pickers() {
-		const push = ($el, value) => {
-			if (!$el || !$el.length) return;
-			const instance = $el.data("es-tab-buttons");
-			if (instance && instance.get_value() !== value) {
-				instance.set_value(value, { silent: true });
-			}
-		};
-		push(this.$journal_pills, this.frm.doc.accounting_journal);
-		push(this.$voucher_pills, this.frm.doc.voucher_type);
+		if (this._journal_shown !== this.frm.doc.accounting_journal) {
+			this.render_journal_picker();
+		}
 	}
 
 	// ── context header ───────────────────────────────────────────────────────────
+	// One row of five labelled controls. The journal and the entry type used to be two
+	// full-width pill rows stacked ABOVE the fields — three bands of chrome on a screen whose
+	// subject is the amounts. They are dropdown triggers wearing their current value now
+	// (dokos/dokos#703), which is also what lets every option carry a description instead of
+	// only what fits on a pill.
 	render_context() {
 		const $ctx = $('<div class="je-context"></div>').appendTo(this.$shell);
-		this.$journal_host = $('<div class="je-picker je-picker-journal"></div>').appendTo($ctx);
-		this.$voucher_host = $('<div class="je-picker je-picker-voucher"></div>').appendTo($ctx);
-
 		const $fields = $('<div class="je-context-fields"></div>').appendTo($ctx);
+
+		this.$journal_host = $('<div class="je-field je-picker-journal"></div>').appendTo($fields);
+		this.$voucher_host = $('<div class="je-field je-picker-voucher"></div>').appendTo($fields);
+
 		this.make_field("company", { parent: $fields, label: __("Company") });
 		this.make_field("posting_date", { parent: $fields, label: __("Date") });
 		this.make_field("naming_series", { parent: $fields, label: __("Series") });
 
-		this.render_voucher_pills();
-		this.render_journal_pills();
+		this.render_voucher_picker();
+		this.render_journal_picker();
+	}
+
+	// A labelled dropdown trigger, built to read like the native fields beside it: label above,
+	// current value on the button. Rebuilds the host, so repainting a selection is just another
+	// call — no text-node surgery inside a component we do not own.
+	picker_trigger($host, label, display) {
+		$host.empty();
+		$(`<label class="je-field-label">${label}</label>`).appendTo($host);
+		return erpnext.dokos.je_ui
+			.button({
+				label: display.label,
+				icon: display.icon,
+				icon_right: this.is_readonly() ? null : "chevron-down",
+				variant: "subtle",
+				disabled: this.is_readonly(),
+				css_class: "je-picker-trigger",
+				title: label,
+			})
+			.appendTo($host);
 	}
 
 	// ── categorization: accounting journal ───────────────────────────────────────
-	render_journal_pills() {
+	render_journal_picker() {
 		const $host = this.$journal_host;
 		if (!$host) return;
 		$host.empty();
 
 		this.load_journals().then((journals) => {
 			if (!this.$journal_host || !this.$journal_host.parent().length) return;
-			this.$journal_host.empty();
-			if (!journals.length) return;
 
-			$(`<label class="je-picker-label">${__("Accounting journal")}</label>`).appendTo(
-				this.$journal_host
-			);
+			// Record what is on screen even when nothing is — sync_pickers() repaints on a
+			// mismatch, and leaving it stale would rebuild the trigger on every keystroke.
+			const current = this.frm.doc.accounting_journal;
+			this._journal_shown = current;
 
+			if (!journals.length) {
+				this.$journal_host.empty();
+				this.$journal_trigger = null;
+				return;
+			}
+
+			const selected = journals.find((journal) => journal.name === current);
+
+			this.$journal_trigger = this.picker_trigger(this.$journal_host, __("Accounting journal"), {
+				label: selected
+					? `${selected.journal_code || ""} ${selected.journal_name || selected.name}`.trim()
+					: __("Pick a journal"),
+				icon: selected ? JournalEntryLedger.JOURNAL_TYPE_ICONS[selected.type] || "book" : "book",
+			});
+			if (this.is_readonly()) return;
+
+			// How many rows already point at each journal — it used to ride along as a badge on
+			// the pill; a menu row has a second line for it.
 			const counts = {};
 			(this.frm.doc.accounts || []).forEach((row) => {
 				if (row.accounting_journal)
 					counts[row.accounting_journal] = (counts[row.accounting_journal] || 0) + 1;
 			});
 
-			const options = journals.map((journal) => ({
-				value: journal.name,
-				label: journal.journal_name || journal.name,
-				icon_left: JournalEntryLedger.JOURNAL_TYPE_ICONS[journal.type] || "book",
-				disabled: this.is_readonly(),
-				title: `${journal.journal_code || ""} · ${journal.type || ""}`.trim(),
-				prefix: () => $('<span class="je-journal-code"></span>').text(journal.journal_code || ""),
-				suffix: counts[journal.name]
-					? () =>
-							erpnext.dokos.je_ui.badge({
-								label: String(counts[journal.name]),
-								theme: "blue",
-								size: "sm",
-							})
-					: null,
-			}));
-
-			this.$journal_pills = erpnext.dokos.je_ui
-				.tab_buttons({
-					label: __("Accounting journal"),
-					options,
-					value: this.frm.doc.accounting_journal,
-					type: "subtle",
-					on_change: (value) => {
-						if (this.is_readonly()) return;
-						// Fires the native `accounting_journal` handler, which fans the value
-						// out to every account row.
-						this.frm.set_value("accounting_journal", value);
-					},
-				})
-				.appendTo(this.$journal_host);
+			erpnext.dokos.je_ui.dropdown({
+				trigger: this.$journal_trigger,
+				side: "bottom",
+				align: "start",
+				options: journals.map((journal) => ({
+					label: journal.journal_name || journal.name,
+					icon: JournalEntryLedger.JOURNAL_TYPE_ICONS[journal.type] || "book",
+					description: [
+						journal.journal_code,
+						__(journal.type || ""),
+						counts[journal.name] ? __("{0} rows", [counts[journal.name]]) : null,
+					]
+						.filter(Boolean)
+						.join(" · "),
+					selected: journal.name === current,
+					// Fires the native `accounting_journal` handler, which fans the value out to
+					// every account row.
+					onclick: () => this.frm.set_value("accounting_journal", journal.name),
+				})),
+			});
 		});
+	}
+
+	// Every cost centre and dimension value under a company ends with the same " - <abbr>",
+	// so the chips repeat it once per row for no information. Learn it once per company and
+	// repaint the chips when it lands — the first paint just shows the untrimmed value.
+	load_company_abbr() {
+		const company = this.frm.doc.company;
+		if (!company || this._abbr_company === company) return Promise.resolve(this._abbr);
+		return frappe.db
+			.get_value("Company", company, "abbr")
+			.then((r) => {
+				this._abbr = (r && r.message && r.message.abbr) || "";
+				this._abbr_company = company;
+				(this.frm.doc.accounts || []).forEach((row) => {
+					const controls = this.row_controls[row.name];
+					if (controls && controls.__chips_host) this.render_chips(row, controls.__chips_host);
+				});
+				return this._abbr;
+			})
+			.catch(() => "");
 	}
 
 	load_journals() {
@@ -320,7 +372,10 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 	}
 
 	// ── categorization: voucher type ─────────────────────────────────────────────
-	render_voucher_pills() {
+	// One menu, two sections. PRIMARY_VOUCHER_TYPES no longer decides what is REACHABLE — the
+	// old pills + "More types…" split put the rare types one extra click away — only what sits
+	// above the "Other types" separator.
+	render_voucher_picker() {
 		const $host = this.$voucher_host;
 		if (!$host) return;
 		$host.empty();
@@ -328,62 +383,31 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const all = this.voucher_type_options();
 		const current = this.frm.doc.voucher_type;
 		const primary = JournalEntryLedger.PRIMARY_VOUCHER_TYPES.filter((t) => all.includes(t));
-		// Keep the current type visible even when it is a rare one.
-		if (current && !primary.includes(current)) primary.push(current);
-
-		$(`<label class="je-picker-label">${__("Entry type")}</label>`).appendTo($host);
-
-		const options = primary.map((type) => ({
-			value: type,
-			label: __(type),
-			icon_left: JournalEntryLedger.VOUCHER_TYPE_ICONS[type] || "file-text",
-			disabled: this.is_readonly(),
-		}));
-
-		this.$voucher_pills = erpnext.dokos.je_ui
-			.tab_buttons({
-				label: __("Entry type"),
-				options,
-				value: current,
-				type: "ghost",
-				on_change: (value) => {
-					if (this.is_readonly()) return;
-					this.frm.set_value("voucher_type", value);
-				},
-			})
-			.appendTo($host);
-
 		const rest = all.filter((t) => !primary.includes(t));
-		if (!rest.length || this.is_readonly()) return;
 
-		const $more = erpnext.dokos.je_ui
-			.button({
-				label: __("More types…"),
-				variant: "ghost",
-				size: "sm",
-				icon_right: "ellipsis",
-			})
-			.appendTo($host);
+		this.$voucher_trigger = this.picker_trigger($host, __("Entry type"), {
+			label: current ? __(current) : __("Pick a type"),
+			icon: JournalEntryLedger.VOUCHER_TYPE_ICONS[current] || "file-text",
+		});
+		if (this.is_readonly()) return;
 
-		erpnext.dokos.je_ui.popover({
-			trigger: $more,
+		const item = (type) => ({
+			label: __(type),
+			icon: JournalEntryLedger.VOUCHER_TYPE_ICONS[type] || "file-text",
+			selected: type === current,
+			onclick: () => this.frm.set_value("voucher_type", type),
+		});
+
+		const options = primary.map(item);
+		if (rest.length) {
+			options.push({ group: __("Other types"), options: rest.map(item) });
+		}
+
+		erpnext.dokos.je_ui.dropdown({
+			trigger: this.$voucher_trigger,
 			side: "bottom",
-			align: "end",
-			content: () => {
-				const $list = $('<div class="je-type-list"></div>');
-				rest.forEach((type) => {
-					erpnext.dokos.je_ui
-						.button({
-							label: __(type),
-							variant: "ghost",
-							size: "sm",
-							icon: JournalEntryLedger.VOUCHER_TYPE_ICONS[type] || "file-text",
-							onclick: () => this.frm.set_value("voucher_type", type),
-						})
-						.appendTo($list);
-				});
-				return $list;
-			},
+			align: "start",
+			options,
 		});
 	}
 
@@ -419,7 +443,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 								label: __("Pick a journal"),
 								variant: "subtle",
 								size: "sm",
-								onclick: () => this.focus_journal_pills(),
+								onclick: () => this.focus_journal_picker(),
 							}),
 					})
 				);
@@ -461,58 +485,53 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			});
 	}
 
-	focus_journal_pills() {
-		if (!this.$journal_pills) return;
-		const $first = this.$journal_pills.find("button").first();
-		if ($first.length) $first.trigger("focus");
+	focus_journal_picker() {
+		if (this.$journal_trigger) this.$journal_trigger.trigger("focus");
 	}
 
-	// ── balance bar ──────────────────────────────────────────────────────────────
-	// Bespoke on purpose: frappe.ui.progress models a single 0-100 value, while a journal
-	// entry needs debit and credit side by side so the shortfall reads as the difference.
+	// ── totals ───────────────────────────────────────────────────────────────────
+	// The totals close the lines table, on the table's own grid, so each total sits directly
+	// under the column it sums. It used to be a separate card carrying two proportional bars
+	// above the table — a band of chrome restating figures the reader was about to see anyway
+	// (dokos/dokos#703). An out-of-balance entry still gets its weight, from the row's own
+	// styling, the live banner above and the "Balance the difference" button below.
+	//
+	// Kept named `refresh_balance` because sync() calls it on every light update.
 	refresh_balance() {
-		if (!this.$balance) return;
-		this.$balance.empty();
+		if (!this.$totals) return;
+		this.$totals.empty();
 
 		const { doc } = this.frm;
-		const debit = flt(doc.total_debit);
-		const credit = flt(doc.total_credit);
 		const difference = flt(doc.difference);
-		const max = Math.max(debit, credit);
 		const balanced = Math.abs(difference) < JournalEntryLedger.EPS;
 		const currency = erpnext.get_currency(doc.company);
 
-		const status = balanced
-			? `<span class="je-status je-status-ok">${frappe.utils.icon("check", "xs")} ${__(
-					"Balanced"
-			  )}</span>`
-			: `<span class="je-status je-status-warn">${frappe.utils.icon("triangle-alert", "xs")} ${__(
-					"Out of balance by {0}",
-					[format_currency(Math.abs(difference), currency)]
-			  )}</span>`;
+		this.$totals.toggleClass("is-balanced", balanced).toggleClass("is-unbalanced", !balanced);
 
-		const bar = (kind, value) => `
-			<div class="je-bar-row">
-				<span class="je-bar-label">${kind === "debit" ? __("Debit") : __("Credit")}</span>
-				<div class="je-bar-track">
-					<div class="je-bar-fill je-bar-${kind}" style="width:${max ? (value / max) * 100 : 0}%"></div>
-				</div>
-				<span class="je-bar-value">${format_currency(value, currency)}</span>
-			</div>`;
+		const $status = $('<div class="je-col-account"></div>').appendTo(this.$totals);
+		erpnext.dokos.je_ui
+			.badge({
+				label: balanced
+					? __("Balanced")
+					: __("Out of balance by {0}", [format_currency(Math.abs(difference), currency)]),
+				icon: balanced ? "check" : "triangle-alert",
+				theme: balanced ? "green" : "amber",
+			})
+			.appendTo($status);
 
-		$(`
-			<section class="je-balance ${balanced ? "is-balanced" : "is-unbalanced"}">
-				<header class="je-balance-head">${status}</header>
-				${bar("debit", debit)}
-				${bar("credit", credit)}
-			</section>
-		`).appendTo(this.$balance);
+		[doc.total_debit, doc.total_credit].forEach((value) => {
+			$('<div class="je-col-amount je-total-value"></div>')
+				.text(format_currency(flt(value), currency))
+				.appendTo(this.$totals);
+		});
+		$('<div class="je-col-actions"></div>').appendTo(this.$totals);
 	}
 
 	// ── lines ────────────────────────────────────────────────────────────────────
 	render_lines() {
 		if (!this.$lines) return;
 		this.$lines.empty();
+		this.$totals = null;
 		const rows = this.frm.doc.accounts || [];
 
 		if (!rows.length) {
@@ -538,10 +557,11 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			return;
 		}
 
+		// No "Details" column any more: the chips wrap onto their own full-width line under the
+		// account, which is what frees the horizontal room the amounts needed.
 		const $head = $(`
 			<div class="je-line je-line-head">
 				<span class="je-col-account">${__("Account")}</span>
-				<span class="je-col-chips">${__("Details")}</span>
 				<span class="je-col-amount">${__("Debit")}</span>
 				<span class="je-col-amount">${__("Credit")}</span>
 				<span class="je-col-actions"></span>
@@ -550,6 +570,8 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		if (this.is_readonly()) $head.addClass("is-readonly");
 
 		rows.forEach((row) => this.render_line(row));
+
+		this.$totals = $('<div class="je-line je-line-total"></div>').appendTo(this.$lines);
 	}
 
 	render_line(row) {
@@ -570,10 +592,6 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		if (row.account_type) {
 			$('<div class="je-account-hint"></div>').text(__(row.account_type)).appendTo($account);
 		}
-
-		const $chips = $('<div class="je-col-chips"></div>').appendTo($row);
-		this.row_controls[row.name].__chips_host = $chips;
-		this.render_chips(row, $chips);
 
 		// Amounts — in account currency, which is what the accountant types.
 		row.__je_currency = row.account_currency || erpnext.get_currency(this.frm.doc.company);
@@ -623,6 +641,13 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				})
 				.appendTo($actions);
 		}
+
+		// Chips close the row and span every column, so they wrap onto a second line under the
+		// account instead of squeezing the amounts into a 130px sliver. They must stay LAST in
+		// the DOM: a full-width grid item placed earlier would push the amounts down with it.
+		const $chips = $('<div class="je-col-chips"></div>').appendTo($row);
+		this.row_controls[row.name].__chips_host = $chips;
+		this.render_chips(row, $chips);
 	}
 
 	// The native grid lives in the Details tab, so switching tab is part of the action —
@@ -644,7 +669,24 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		$host.empty();
 		const ro = this.is_readonly();
 
+		// A chip label carries the VALUE alone — "Thérèse Jodion", not "Client · Thérèse
+		// Jodion". The type is what the icon is for, and it stays in the tooltip; prefixing it
+		// doubled the width of every chip for a word the reader can infer (dokos/dokos#703).
+		// Same reason a dimension drops the " - <abbr>" company suffix that every one of its
+		// values repeats. Trailing " - <abbr>" only, never a bare regex on the last dash: a cost
+		// centre may legitimately be named "Atelier - Nord".
+		const strip_abbr = (value) => {
+			const suffix = this._abbr ? ` - ${this._abbr}` : "";
+			const text = String(value);
+			return suffix && text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+		};
+
 		const chip = (opts) => {
+			// An empty chip is a "set this" affordance, so it has no business on a submitted
+			// entry. The guard used to sit on the dimensions only, which is why a submitted
+			// entry still showed hollow "Party" / "Reference" pills (dokos/dokos#703).
+			if (!opts.value && ro) return null;
+
 			const $badge = erpnext.dokos.je_ui
 				.badge({
 					label: opts.label,
@@ -676,10 +718,10 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 
 		// Party
 		chip({
-			label: row.party ? `${__(row.party_type)} · ${row.party}` : __("Party"),
+			label: row.party || __("Party"),
 			icon: "user",
 			value: row.party,
-			title: __("Party type and party"),
+			title: row.party ? `${__(row.party_type)} · ${row.party}` : __("Party type and party"),
 			clear: () => {
 				frappe.model.set_value(row.doctype, row.name, "party", null);
 				frappe.model.set_value(row.doctype, row.name, "party_type", null);
@@ -710,13 +752,18 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		// Reference (lettrage) — the native reference_name trigger already fetches the
 		// outstanding amount through erpnext.journal_entry.get_outstanding.
 		chip({
-			label: row.reference_name ? `${__(row.reference_type)} · ${row.reference_name}` : __("Reference"),
+			label: row.reference_name || __("Reference"),
 			icon: "link",
 			value: row.reference_name,
 			theme: "violet",
-			title: flt(row.unreconciled_amount)
-				? __("Outstanding: {0}", [format_currency(row.unreconciled_amount, row.__je_currency)])
-				: __("Invoice or entry being settled"),
+			title: [
+				row.reference_name ? __(row.reference_type) : __("Invoice or entry being settled"),
+				flt(row.unreconciled_amount)
+					? __("Outstanding: {0}", [format_currency(row.unreconciled_amount, row.__je_currency)])
+					: null,
+			]
+				.filter(Boolean)
+				.join(" · "),
 			clear: () => {
 				frappe.model.set_value(row.doctype, row.name, "reference_name", null);
 				frappe.model.set_value(row.doctype, row.name, "reference_type", null);
@@ -766,13 +813,12 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		dimensions.forEach((dimension) => {
 			if (!frappe.meta.has_field(row.doctype, dimension.fieldname)) return;
 			const value = row[dimension.fieldname];
-			if (!value && ro) return;
 			chip({
-				label: value || dimension.label,
+				label: value ? strip_abbr(value) : dimension.label,
 				icon: dimension.fieldname === "project" ? "briefcase" : "building",
 				value,
 				theme: "green",
-				title: dimension.label,
+				title: value ? `${dimension.label} · ${value}` : dimension.label,
 				clear: () => frappe.model.set_value(row.doctype, row.name, dimension.fieldname, null),
 				editor: () => {
 					const $panel = $('<div class="je-chip-editor"></div>');
