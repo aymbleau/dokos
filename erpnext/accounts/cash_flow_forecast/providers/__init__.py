@@ -25,10 +25,10 @@ def get_providers():
 	)
 	from erpnext.accounts.cash_flow_forecast.providers.receivables_payables import Payables, Receivables
 	from erpnext.accounts.cash_flow_forecast.providers.subscriptions import Subscriptions
-	from erpnext.accounts.cash_flow_forecast.providers.taxes import TaxesPayable
 	from erpnext.accounts.cash_flow_forecast.providers.unreconciled_payments import (
 		UnreconciledPayments,
 	)
+	from erpnext.accounts.cash_flow_forecast.providers.vat import VATPayable  # @dokos
 
 	providers = {
 		"Inflow": [
@@ -46,10 +46,13 @@ def get_providers():
 			PayrollProjection,
 			PayrollLiabilities,  # @dokos
 			OtherTaxes,  # @dokos
-			TaxesPayable,
 			UnreconciledPayments,
 			RepeatedJournalEntries,
 			ManualForecastEntries,
+			# @dokos: VAT reads the receivables and payables the providers above
+			# produced (the VAT of an encaissements invoice becomes exigible at
+			# its expected payment date), so it has to run last
+			VATPayable,
 		],
 	}
 

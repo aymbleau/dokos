@@ -18,6 +18,13 @@ frappe.query_reports["General Ledger"] = {
 			options: "Accounting Journal",
 		},
 		{
+			// @dokos: only the entries no VAT declaration has consumed yet.
+			fieldname: "vat_not_declared",
+			label: __("VAT not yet declared"),
+			fieldtype: "Check",
+			default: 0,
+		},
+		{
 			fieldname: "from_date",
 			label: __("From Date"),
 			fieldtype: "Date",

@@ -56,6 +56,7 @@
   "to_rename",
   "is_cancelled",
   "remarks",
+  "vat_declaration",
   "fec_tab",
   "ecriturenum"
  ],
@@ -399,6 +400,16 @@
    "fieldtype": "Int",
    "label": "EcritureNum",
    "non_negative": 1
+  },
+  {
+   "description": "The VAT declaration that consumed this entry. Set when the declaration is submitted, cleared when it is cancelled; an entry that carries it is never a candidate for another declaration, and its voucher cannot be cancelled without an Accounts Manager confirmation.",
+   "fieldname": "vat_declaration",
+   "fieldtype": "Link",
+   "label": "VAT Declaration",
+   "no_copy": 1,
+   "options": "France Tax Declaration Preparation",
+   "read_only": 1,
+   "search_index": 1
   }
  ],
  "icon": "fa fa-list",
