@@ -89,6 +89,117 @@ def get_actuals(company, from_date, to_date, bank_accounts=None):
 	return actuals
 
 
+def get_internal_transfer_movement(company, from_date, to_date, bank_accounts=None) -> float:
+	"""Net movement of the bank lines that only shuffle money between own accounts.
+
+	@dokos: an internal transfer is neither income nor spending, and leaving it
+	in the burn rate made a 50 k€ move to the company's own savings account read
+	as a month of losses. ``get_actuals`` already drops movements allocated to a
+	``Transfer`` category, but that only works on a site that has categories at
+	all: this reads the reconciled voucher instead, so it holds everywhere.
+
+	Transactions already excluded by their allocation are left out, so a caller
+	can subtract this from a total that dropped them without counting twice.
+	"""
+	transaction = frappe.qb.DocType("Bank Transaction")
+	payment = frappe.qb.DocType("Bank Transaction Payments")
+
+	conditions = (
+		(transaction.docstatus == 1)
+		& (transaction.company == company)
+		& (transaction.date >= getdate(from_date))
+		& (transaction.date <= getdate(to_date))
+		& (transaction.status != PENDING_STATUS)
+	)
+	if bank_accounts:
+		conditions &= transaction.bank_account.isin(bank_accounts)
+
+	rows = (
+		frappe.qb.from_(transaction)
+		.join(payment)
+		.on((payment.parent == transaction.name) & (payment.parenttype == "Bank Transaction"))
+		.select(
+			transaction.name,
+			payment.payment_document,
+			payment.payment_entry,
+			(transaction.credit - transaction.debit).as_("amount"),
+		)
+		.where(conditions)
+		.run(as_dict=True)
+	)
+	if not rows:
+		return 0.0
+
+	by_transaction = {}
+	for row in rows:
+		entry = by_transaction.setdefault(row.name, {"amount": flt(row.amount), "vouchers": []})
+		entry["vouchers"].append((row.payment_document, row.payment_entry))
+
+	internal = _internal_transfer_vouchers({v for entry in by_transaction.values() for v in entry["vouchers"]})
+	already_excluded = _transactions_allocated_to_a_transfer(list(by_transaction))
+
+	return sum(
+		entry["amount"]
+		for name, entry in by_transaction.items()
+		if name not in already_excluded and all(voucher in internal for voucher in entry["vouchers"])
+	)
+
+
+def _internal_transfer_vouchers(vouchers) -> set:
+	"""Of the given ``(doctype, name)`` pairs, those that move money between own accounts."""
+	internal = set()
+
+	payments = [name for doctype, name in vouchers if doctype == "Payment Entry" and name]
+	if payments:
+		for name in frappe.get_all(
+			"Payment Entry",
+			filters={"name": ("in", payments), "payment_type": "Internal Transfer"},
+			pluck="name",
+		):
+			internal.add(("Payment Entry", name))
+
+	entries = [name for doctype, name in vouchers if doctype == "Journal Entry" and name]
+	if entries:
+		line = frappe.qb.DocType("Journal Entry Account")
+		account = frappe.qb.DocType("Account")
+		rows = (
+			frappe.qb.from_(line)
+			.join(account)
+			.on(account.name == line.account)
+			.select(line.parent, account.account_type)
+			.where(line.parent.isin(entries))
+			.run(as_dict=True)
+		)
+		types_by_entry = defaultdict(list)
+		for row in rows:
+			types_by_entry[row.parent].append(row.account_type)
+		for name, types in types_by_entry.items():
+			# every leg on a bank or cash account: the money never left the company
+			if types and all(account_type in ("Bank", "Cash") for account_type in types):
+				internal.add(("Journal Entry", name))
+
+	return internal
+
+
+def _transactions_allocated_to_a_transfer(names) -> set:
+	"""Transactions ``get_actuals`` already dropped because their category is a Transfer."""
+	transfer_categories = frappe.get_all("Cash Flow Category", filters={"flow": "Transfer"}, pluck="name")
+	if not transfer_categories or not names:
+		return set()
+
+	return set(
+		frappe.get_all(
+			"Bank Transaction Cash Flow Allocation",
+			filters={
+				"parenttype": "Bank Transaction",
+				"parent": ("in", names),
+				"cash_flow_category": ("in", transfer_categories),
+			},
+			pluck="parent",
+		)
+	)
+
+
 def _category_flows() -> dict:
 	return dict(frappe.get_all("Cash Flow Category", fields=["name", "flow"], as_list=True))
 

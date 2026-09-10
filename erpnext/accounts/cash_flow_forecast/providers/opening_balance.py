@@ -6,12 +6,12 @@
 Three sources, in order of trust:
 
 ``synced_balance``
-        a ``Bank Account Balance`` row (pushed by the bank feed, or entered by hand from a
-        statement) on or before the reporting date, plus the booked transactions since.
+	a ``Bank Account Balance`` row (pushed by the bank feed, or entered by hand from a
+	statement) on or before the reporting date, plus the booked transactions since.
 ``feed``
-        the sum of the submitted bank transactions, when no balance was ever synced.
+	the sum of the submitted bank transactions, when no balance was ever synced.
 ``ledger``
-        the GL balance of the linked account, when the account has no bank feed at all.
+	the GL balance of the linked account, when the account has no bank feed at all.
 
 Pending transactions -- operations the feed only *announces* -- are excluded everywhere:
 they are forecast items, not realised movements.
@@ -40,16 +40,18 @@ def get_opening_balances(company, bank_accounts=None, as_of=None):
 	    {
 	        "total": float,  # bank-side position
 	        "by_account": {bank_account: float},  # bank-side position, per account
-	        "ledger_balance": float,  # GL balance of the linked accounts
+	        "ledger_balance": float,  # GL balance of the linked accounts, counted once each
 	        "ledger_delta": float,  # bank - ledger (the unbooked drift)
+	        "ledger_matches": bool,  # the drift is rounding noise
 	        "balance_source": "feed" | "synced_balance" | "ledger" | "mixed",
 	        "accounts": [  # detail, one row per bank account
 	            {
 	                "bank_account",
 	                "account",
 	                "balance",
-	                "ledger_balance",
-	                "ledger_delta",
+	                "ledger_balance",  # None when the GL account is shared
+	                "ledger_delta",  # None when the GL account is shared
+	                "shares_account",
 	                "balance_source",
 	                "balance_date",
 	            },
@@ -70,19 +72,35 @@ def get_opening_balances(company, bank_accounts=None, as_of=None):
 	names = [account.name for account in accounts]
 	anchors = _get_synced_balances(names, as_of)
 	movements = _get_transaction_movements(company, names, as_of, anchors)
+	ledger_balances, shared = _get_ledger_balances(company, accounts, as_of)
 
 	details = []
+	claimed = set()
 	for account in accounts:
-		details.append(_position(company, account, as_of, anchors.get(account.name), movements))
+		details.append(
+			_position(
+				account,
+				anchors.get(account.name),
+				movements,
+				flt(ledger_balances.get(account.account)),
+				fresh=account.account not in claimed,
+				shares_account=account.account in shared,
+			)
+		)
+		claimed.add(account.account)
 
 	by_account = {row["bank_account"]: row["balance"] for row in details}
 	sources = {row["balance_source"] for row in details}
+	total = sum(by_account.values())
+	ledger_balance = sum(ledger_balances.values())
+	ledger_delta = total - ledger_balance
 
 	return {
-		"total": sum(by_account.values()),
+		"total": total,
 		"by_account": by_account,
-		"ledger_balance": sum(row["ledger_balance"] for row in details),
-		"ledger_delta": sum(row["ledger_delta"] for row in details),
+		"ledger_balance": ledger_balance,
+		"ledger_delta": ledger_delta,
+		"ledger_matches": abs(ledger_delta) <= LEDGER_DELTA_TOLERANCE,
 		"balance_source": sources.pop() if len(sources) == 1 else MIXED,
 		"accounts": details,
 	}
@@ -94,15 +112,42 @@ def _empty():
 		"by_account": {},
 		"ledger_balance": 0.0,
 		"ledger_delta": 0.0,
+		"ledger_matches": True,
 		"balance_source": LEDGER,
 		"accounts": [],
 	}
 
 
-def _position(company, account, as_of, anchor, movements):
-	"""The bank-side position of one account, and its distance to the ledger."""
-	ledger_balance = _get_ledger_balance(company, account.account, as_of)
+def _get_ledger_balances(company, accounts, as_of):
+	"""GL balance per *distinct* linked account, and the accounts that are shared.
 
+	@dokos: several Bank Accounts routinely point at the same GL account -- a
+	corporate card and the current account it is settled from, a second card, a
+	sub-account of the same bank. The ledger balance belongs to the GL account,
+	not to the bank account: reading it per bank account made the aggregate a
+	multiple of itself, and the "ledger differs by ..." warning meaningless.
+	"""
+	balances = {}
+	shared = set()
+	for account in accounts:
+		if not account.account:
+			continue
+		if account.account in balances:
+			shared.add(account.account)
+			continue
+		balances[account.account] = _get_ledger_balance(company, account.account, as_of)
+	return balances, shared
+
+
+def _position(account, anchor, movements, ledger_balance, fresh=True, shares_account=False):
+	"""The bank-side position of one account, and its distance to the ledger.
+
+	``ledger_balance`` is the GL balance of the linked account and ``fresh`` says
+	whether this row is the first to use it. A GL account shared by several bank
+	accounts can only be attributed once, so the other rows report no ledger
+	figure rather than a duplicate one: what means something there is the
+	aggregate drift, not the per-row one.
+	"""
 	if anchor:
 		balance = flt(anchor.balance) + flt(movements.get((account.name, "since_anchor")))
 		source = SYNCED_BALANCE
@@ -112,7 +157,9 @@ def _position(company, account, as_of, anchor, movements):
 		source = FEED
 		balance_date = None
 	else:
-		balance = ledger_balance
+		# no feed at all: the ledger *is* the position, but a shared GL account
+		# may only be claimed by the first bank account that points at it
+		balance = ledger_balance if fresh else 0.0
 		source = LEDGER
 		balance_date = None
 
@@ -120,10 +167,11 @@ def _position(company, account, as_of, anchor, movements):
 		"bank_account": account.name,
 		"account": account.account,
 		"balance": flt(balance),
-		"ledger_balance": ledger_balance,
-		"ledger_delta": flt(balance) - ledger_balance,
+		"ledger_balance": None if shares_account else ledger_balance,
+		"ledger_delta": None if shares_account else flt(balance) - ledger_balance,
 		"balance_source": source,
 		"balance_date": balance_date,
+		"shares_account": shares_account,
 	}
 
 

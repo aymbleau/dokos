@@ -2,12 +2,13 @@
 # For license information, please see license.txt
 
 from collections import defaultdict
+from dataclasses import replace
 
 import frappe
 from frappe import _
 from frappe.utils import add_days, add_months, cint, flt, get_first_day, get_last_day, getdate, nowdate
 
-from erpnext.accounts.cash_flow_forecast.actuals import get_actuals
+from erpnext.accounts.cash_flow_forecast.actuals import get_actuals, get_internal_transfer_movement
 from erpnext.accounts.cash_flow_forecast.categories import CategoryResolver, get_category_tree
 from erpnext.accounts.cash_flow_forecast.payment_behavior import PaymentBehavior
 from erpnext.accounts.cash_flow_forecast.periods import (
@@ -43,6 +44,41 @@ CONFIDENCE_ALREADY_APPLIED = ("Forecast Entries",)
 
 def _empty_cell():
 	return {"actual": 0.0, "forecast": 0.0, "floor": 0.0, "count": 0, "actual_count": 0}
+
+
+def _flow_of_amount(amount, section):
+	"""The grid section an uncategorised item belongs to: the one its sign says.
+
+	``section`` is only the fallback for a zero amount, so an item that carries
+	no information keeps following the provider that produced it.
+	"""
+	if flt(amount) > 0:
+		return "Inflow"
+	if flt(amount) < 0:
+		return "Outflow"
+	return section
+
+
+def _share_of(item, share, periods):
+	"""The part of ``item`` that lands in one period of a spread.
+
+	A whole item is returned as-is; a spread one is copied so the drill-down of
+	each period shows what that period actually carries, with the document's own
+	amount kept in ``meta`` for the dialog.
+	"""
+	if periods <= 1:
+		return item
+
+	return replace(
+		item,
+		amount=flt(item.amount) * share,
+		meta={
+			**(item.meta or {}),
+			"spread_share": share,
+			"spread_periods": periods,
+			"spread_total": flt(item.amount),
+		},
+	)
 
 
 class CashFlowForecast:
@@ -249,22 +285,24 @@ class CashFlowForecast:
 		# @dokos: a category is a row of the grid and belongs to exactly one flow;
 		# an item lands on its category's row whatever section produced it (the VAT
 		# share of a customer receipt is booked on the VAT row, a VAT refund on the
-		# refunds row), and only an uncategorised item follows its section.
-		flow = self.category_flow.get(item.category) or section
+		# refunds row). An uncategorised item follows the sign of its amount, not the
+		# section that produced it: several providers registered under Outflow emit
+		# signed amounts read from the bank (a customer receipt still waiting to be
+		# reconciled, a pending deposit), and those are cash *in*.
+		flow = self.category_flow.get(item.category) or _flow_of_amount(item.amount, section)
 		category = item.category if item.category in self.category_flow else UNCATEGORISED
 
-		for index, (key, share) in enumerate(shares):
+		for key, share in shares:
 			cell = self.cells[(flow, category)][key]
 			if item.floor:
 				cell["floor"] += flt(item.amount) * share
 			else:
 				cell["forecast"] += flt(item.amount) * share
-			if index:
-				# the item is listed once, in the first period it feeds, with its
-				# whole amount: the drill-down must not show it several times
-				continue
 			cell["count"] += 1
-			self.details[(flow, category, key)].append(item)
+			# @dokos: the item is listed in every period it feeds, carrying that
+			# period's share -- a cell and its own drill-down have to add up. The
+			# document's whole amount stays in ``meta`` so the dialog can show it.
+			self.details[(flow, category, key)].append(_share_of(item, share, len(shares)))
 
 	def _close_current_period(self):
 		"""The current period's forecast is what the whole period should reach:
@@ -549,7 +587,13 @@ class CashFlowForecast:
 		)
 
 	def _average_net_flow(self):
-		"""Average monthly net bank movement over the last complete months."""
+		"""Average monthly net bank movement over the last complete months.
+
+		Internal transfers are not spending. The ``Transfer`` flow drops the ones
+		that carry a category; ``get_internal_transfer_movement`` catches the rest
+		by reading the reconciled voucher, which is what a site with no category
+		tree relies on entirely.
+		"""
 		end = add_days(get_first_day(self.today), -1)
 		start = get_first_day(add_months(self.today, -BURN_MONTHS))
 		actuals = get_actuals(self.company, start, end, bank_accounts=self.bank_accounts)
@@ -558,6 +602,9 @@ class CashFlowForecast:
 			for (_category, flow), dates in actuals.items()
 			if flow != "Transfer"
 			for cell in dates.values()
+		)
+		total -= get_internal_transfer_movement(
+			self.company, start, end, bank_accounts=self.bank_accounts
 		)
 		return total / BURN_MONTHS
 
