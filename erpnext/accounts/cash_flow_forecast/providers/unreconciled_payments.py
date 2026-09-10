@@ -43,6 +43,9 @@ class UnreconciledPayments(CashFlowProvider):
 				"docstatus": 1,
 				"company": self.context.company,
 				"posting_date": (">=", oldest),
+				# @dokos: a cleared payment is on the statement already -- it is an
+				# actual, not money still on its way in. Same guard as the SEPA provider.
+				"clearance_date": ("is", "not set"),
 			},
 			fields=[
 				"name",

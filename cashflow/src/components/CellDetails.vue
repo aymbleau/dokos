@@ -67,6 +67,16 @@
 									<Badge v-if="item.floor" class="ml-1" theme="amber" size="sm">{{
 										__("Floor")
 									}}</Badge>
+									<p
+										v-if="item.meta?.spread_periods > 1"
+										class="mt-0.5 text-xs text-ink-gray-5"
+									>
+										{{
+											__("Overdue — spread over {0} periods", [
+												item.meta.spread_periods,
+											])
+										}}
+									</p>
 								</td>
 								<td class="py-1.5 pr-3 text-ink-gray-6">{{ item.party || "—" }}</td>
 								<td class="py-1.5 pr-3 text-ink-gray-6">
@@ -81,6 +91,16 @@
 									:class="item.amount < 0 ? 'cf-negative' : ''"
 								>
 									{{ formatMoney(item.amount, currency) }}
+									<p
+										v-if="item.meta?.spread_periods > 1"
+										class="text-xs font-normal text-ink-gray-5"
+									>
+										{{
+											__("of {0}", [
+												formatMoney(item.meta.spread_total, currency),
+											])
+										}}
+									</p>
 								</td>
 								<td class="py-1.5 pl-2 text-right">
 									<Button

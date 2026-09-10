@@ -12,6 +12,7 @@ from erpnext.accounts.cash_flow_forecast.providers.pending_bank_transactions imp
 from erpnext.accounts.cash_flow_forecast.providers.recurring_patterns import RecurringBankPatterns
 from erpnext.accounts.cash_flow_forecast.recurring_patterns import (
 	PROPOSED,
+	match_condition,
 	REJECTED,
 	accept_proposal,
 	count_proposals,
@@ -30,9 +31,19 @@ VAT_LABELS = (
 )
 PAS_LABEL = "Prlv Dgfip<br>PRELEVEMENT B2B DGFIP PASDSN17022025-012025-82471077600041 320540520pd58n5uwg9m2zw6i7htzxsv25"
 EXACT_LABELS = {
-	"PRLV SEPA URSSAF ILE DE FRANCE 123456789": "PRLV SEPA URSSAF ILE",
-	"PRLV LOYER SCI LES TILLEULS 09/2026": "PRLV LOYER SCI LES",
+	"PRLV SEPA URSSAF ILE DE FRANCE 123456789": "URSSAF ILE FRANCE",
+	"PRLV LOYER SCI LES TILLEULS 09/2026": "LOYER SCI LES TILLEULS",
 }
+# @dokos: the counterparty of an outgoing transfer comes *after* the operation type
+SALARY_LABELS = (
+	"Virement Emis Vir Inst Vers Alexy Catelle Paie Dokos",
+	"Virement Emis Vir Inst Vers M Corentin Forler Paie Dokos",
+	"Virement Emis Vir Inst Vers Julien Noel Facture Dokos",
+)
+URSSAF_LABELS = (
+	"Prlv Urssaf De Lorraine Ur Mai<br>PRELEVEMENT URSSAF DE LORRAINE",
+	"Prlv Urssaf De Lorraine Ur Juin<br>PRELEVEMENT URSSAF DE LORRAINE",
+)
 
 
 class TestNormalisation(BankFeedTestCase):
@@ -42,11 +53,36 @@ class TestNormalisation(BankFeedTestCase):
 		vat_keys = {normalise_description(label) for label in VAT_LABELS}
 		self.assertEqual(len(vat_keys), 1, "two months of the same DGFiP VAT debit share one key")
 		vat_key = vat_keys.pop()
-		self.assertTrue(vat_key.startswith("PRLV DGFIP TVA"), vat_key)
+		self.assertTrue(vat_key.startswith("DGFIP TVA"), vat_key)
 		self.assertNotEqual(
 			vat_key, normalise_description(PAS_LABEL), "VAT and PAS debits are different series"
 		)
 		self.assertNotIn("2025", vat_key)
+
+	def test_the_counterparty_of_an_outgoing_transfer_survives_the_prefix(self):
+		"""@dokos: every "VIREMENT EMIS VIR INST VERS <name>" used to reduce to the
+		same key, so five salaries and every supplier transfer formed one series
+		whose amounts varied far too much to be recognised as recurring."""
+		keys = {normalise_description(label) for label in SALARY_LABELS}
+		self.assertEqual(len(keys), len(SALARY_LABELS), keys)
+		for key in keys:
+			self.assertNotIn("VIREMENT", key)
+			self.assertNotIn("INST", key)
+
+	def test_the_month_a_debit_refers_to_is_not_part_of_its_identity(self):
+		keys = {normalise_description(label) for label in URSSAF_LABELS}
+		self.assertEqual(len(keys), 1, keys)
+		key = keys.pop()
+		self.assertTrue(key.startswith("URSSAF LORRAINE"), key)
+		for month in ("MAI", "JUIN"):
+			self.assertNotIn(month, key.split())
+
+	def test_accents_are_folded_before_the_letters_are_filtered(self):
+		# without folding, "PRÉLÈVEMENT" was shredded into "PR L VEMENT"
+		self.assertEqual(normalise_description("PRÉLÈVEMENT ÉLECTRICITÉ ENGIE"), "ELECTRICITE ENGIE")
+
+	def test_a_label_made_only_of_operation_words_still_yields_a_key(self):
+		self.assertEqual(normalise_description("VIREMENT EMIS VIR INST"), "VIREMENT EMIS VIR INST")
 
 	def test_same_series_shares_a_key_across_months(self):
 		a = normalise_description("PRLV LEASING VEHICULE ALD 2026-06-08 REF 1234")
@@ -93,7 +129,7 @@ class RecurringPatternCase(BankFeedTestCase):
 class TestDetection(RecurringPatternCase):
 	def test_stable_monthly_series_is_detected(self):
 		self.make_series("PRLV LEASING VEHICULE ALD 2026 REF 1", -389)
-		proposals = [p for p in detect_recurring_patterns(COMPANY) if p["key"] == "PRLV LEASING VEHICULE ALD"]
+		proposals = [p for p in detect_recurring_patterns(COMPANY) if p["key"] == "LEASING VEHICULE ALD REF"]
 		self.assertEqual(len(proposals), 1)
 		proposal = proposals[0]
 		self.assertEqual(proposal["periodicity"], "Monthly")
@@ -126,9 +162,9 @@ class TestDetection(RecurringPatternCase):
 			)
 
 		keys = {p["key"] for p in detect_recurring_patterns(COMPANY)}
-		self.assertNotIn("PRLV ENERGIE VARIABLE", keys)
-		self.assertNotIn("VIR PONCTUEL DEUX FOIS", keys)
-		self.assertNotIn("PRLV DEJA REGLE", keys)
+		self.assertNotIn("ENERGIE VARIABLE", keys)
+		self.assertNotIn("PONCTUEL DEUX FOIS", keys)
+		self.assertNotIn("DEJA REGLE", keys)
 
 
 class TestProposals(RecurringPatternCase):
@@ -141,7 +177,20 @@ class TestProposals(RecurringPatternCase):
 		self.assertEqual(rule.proposal_status, PROPOSED)
 		self.assertEqual(rule.forecast_enabled, 0)
 		self.assertEqual(rule.periodicity, "Monthly")
-		self.assertEqual(rule.description_rules[0].value, "PRLV LEASING VEHICULE ALD")
+		# the key is no longer a contiguous piece of the label, so the rule matches
+		# with a regex instead of a substring -- and it has to actually match
+		self.assertEqual(rule.description_rules[0].check, "Regex")
+		self.assertTrue(
+			rule.evaluate_rule(
+				frappe._dict(
+					company=COMPANY,
+					description="PRLV LEASING VEHICULE ALD 2026 REF 1",
+					withdrawal=389,
+					deposit=0,
+					bank_account=self.bank_account,
+				)
+			)
+		)
 		self.assertEqual(count_proposals(COMPANY), 1)
 
 		# idempotent: a second run does not duplicate the proposal
@@ -160,6 +209,58 @@ class TestProposals(RecurringPatternCase):
 		self.assertEqual(rule.forecast_enabled, 0)
 		# a rejected series is remembered, not proposed again
 		self.assertEqual([n for n in propose_rules(COMPANY) if "LEASING" in n], [])
+
+
+class TestGeneratedRuleMatching(RecurringPatternCase):
+	"""@dokos: a proposed rule that matches nothing is worse than no rule.
+
+	``normalise_description`` drops the leading operation words, month names and
+	the short words a French label is full of, so the key is not always a piece of
+	the raw description. ``Contains`` would then silently match nothing.
+	"""
+
+	def test_a_contiguous_key_still_uses_contains(self):
+		lines = [frappe._dict(description="PRLV CABINET DEVAUX GERANCE REGLEMENT")]
+		self.assertEqual(
+			match_condition("CABINET DEVAUX GERANCE REGLEMENT", lines),
+			{"check": "Contains", "value": "cabinet devaux gerance reglement"},
+		)
+
+	def test_a_key_with_holes_falls_back_on_a_regex_that_matches(self):
+		import re
+
+		label = "Prlv Urssaf De Lorraine Ur Mai"
+		condition = match_condition("URSSAF LORRAINE", [frappe._dict(description=label)])
+		self.assertEqual(condition["check"], "Regex")
+		self.assertTrue(re.search(condition["value"], label.lower()), condition["value"])
+
+	def test_the_regex_matches_the_accents_the_key_folded_away(self):
+		import re
+
+		label = "PRÉLÈVEMENT ÉLECTRICITÉ ENGIE"
+		condition = match_condition("ELECTRICITE ENGIE", [frappe._dict(description=label)])
+		self.assertEqual(condition["check"], "Regex")
+		self.assertTrue(re.search(condition["value"], label.lower()), condition["value"])
+
+	def test_the_generated_rule_matches_the_labels_it_was_learned_from(self):
+		label = "Virement Emis Vir Inst Vers Alexy Catelle Paie Dokos"
+		self.make_series(label, -2318)
+		created = [name for name in propose_rules(COMPANY) if "CATELLE" in name.upper()]
+		self.assertEqual(len(created), 1, created)
+
+		rule = frappe.get_doc("Bank Transaction Rule", created[0])
+		self.assertTrue(
+			rule.evaluate_rule(
+				frappe._dict(
+					company=COMPANY,
+					description=label,
+					withdrawal=2318,
+					deposit=0,
+					bank_account=self.bank_account,
+				)
+			),
+			rule.description_rules[0].value,
+		)
 
 
 class TestRecurringProvider(RecurringPatternCase):

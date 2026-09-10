@@ -9,6 +9,7 @@ from frappe.utils import add_days, flt, getdate
 
 from erpnext.accounts.cash_flow_forecast.actuals import get_actual_transactions
 from erpnext.accounts.cash_flow_forecast.categories import get_category_tree
+from erpnext.accounts.cash_flow_forecast.diagnostics import run_diagnostics
 from erpnext.accounts.cash_flow_forecast.engine import CashFlowForecast
 from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import get_settings
 
@@ -40,7 +41,13 @@ def get_forecast(filters: dict | str):
 	filters = _parse(filters)
 	compare_scenario = filters.pop("compare_scenario", None)
 
-	payload = _serialize(CashFlowForecast(filters).run())
+	engine = CashFlowForecast(filters)
+	result = engine.run()
+	payload = _serialize(result)
+	# @dokos: what the numbers above are missing, told to whoever is reading them.
+	# Only here: ``get_cell_details`` runs a second engine on every drill-down and
+	# ``alerts.check_thresholds`` one per scenario per day -- neither should pay for this.
+	payload["diagnostics"] = run_diagnostics(engine, result)
 	if compare_scenario and compare_scenario != filters.get("scenario"):
 		compare = CashFlowForecast(dict(filters, scenario=compare_scenario)).run()
 		payload["compare"] = {

@@ -295,6 +295,15 @@ class TestUnreconciledJournalEntriesProvider(DocumentProviderTestCase):
 		]
 		self.assertEqual(self.total(items), 400.0)
 
+	def test_a_cleared_entry_is_on_the_statement_already(self):
+		"""@dokos: same guard as the payments provider -- the clearance date and the
+		unreconciled amount are written by different tools and can disagree."""
+		entry = self.make_entry(-600)
+		frappe.db.set_value("Journal Entry", entry.name, "clearance_date", nowdate())
+
+		items = UnreconciledJournalEntries(self.context(), "Outflow").get_items()
+		self.assertNotIn(entry.name, {item.voucher_no for item in items})
+
 	def test_an_old_entry_is_reconciliation_backlog_not_expected_cash(self):
 		entry = self.make_entry(-600, days_ago=MAX_AGE_DAYS + 10)
 

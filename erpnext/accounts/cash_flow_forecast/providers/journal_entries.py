@@ -49,6 +49,8 @@ class UnreconciledJournalEntries(CashFlowProvider):
 				"company": self.context.company,
 				"unreconciled_amount": (">", 0.0),
 				"posting_date": (">=", self._oldest_posting_date()),
+				# @dokos: a cleared entry is on the statement already -- it is an actual
+				"clearance_date": ("is", "not set"),
 			},
 			fields=["name", "posting_date", "title"],
 		)

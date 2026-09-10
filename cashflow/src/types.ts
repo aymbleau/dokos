@@ -69,8 +69,10 @@ export interface OpeningAccount {
   bank_account: string;
   account: string | null;
   balance: number;
-  ledger_balance: number;
-  ledger_delta: number;
+  /** null when several bank accounts share this GL account: only the aggregate means anything */
+  ledger_balance: number | null;
+  ledger_delta: number | null;
+  shares_account: boolean;
   balance_source: BalanceSource;
   balance_date: string | null;
 }
@@ -81,6 +83,8 @@ export interface Opening {
   by_account: Record<string, number>;
   ledger_balance: number;
   ledger_delta: number;
+  /** the drift is rounding noise (server-side tolerance) */
+  ledger_matches: boolean;
   balance_source: BalanceSource;
   accounts: OpeningAccount[];
 }
@@ -122,6 +126,32 @@ export interface Settings {
   alert_role: string;
 }
 
+export interface DiagnosticDetail {
+  label: string;
+  amount: number | null;
+  route?: string;
+}
+
+export interface DiagnosticAction {
+  label: string;
+  route?: string;
+  method?: string;
+  args?: Record<string, unknown>;
+}
+
+/** Why a figure on the page should not be trusted, and what fixes it. */
+export interface Diagnostic {
+  code: string;
+  severity: "critical" | "warning" | "info";
+  title: string;
+  message: string;
+  amount: number | null;
+  count: number;
+  action: DiagnosticAction | null;
+  details: DiagnosticDetail[];
+  more: number;
+}
+
 export interface Forecast {
   rows: Row[];
   periods: Period[];
@@ -140,6 +170,7 @@ export interface Forecast {
   categories: Category[];
   settings: Settings;
   accounts: BankAccount[];
+  diagnostics: Diagnostic[];
   compare?: {
     scenario: string;
     chart: Forecast["chart"];
