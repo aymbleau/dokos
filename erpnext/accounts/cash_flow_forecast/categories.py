@@ -26,6 +26,14 @@ from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import (
 FLOWS = ("Inflow", "Outflow", "Transfer")
 CACHE_KEY = "cash_flow_category_mappings"
 
+# @dokos: "Taxes" is a group nested under the outflows, not a leaf (see
+# ``_ensure_taxes_group`` for how an existing flat "Taxes" is upgraded)
+TAXES_GROUP_KEY = "taxes"
+TAXES_GROUP_LABEL = "Taxes"
+TAXES_GROUP_COLOR = "#b41d1d"
+# prefixes the flat "Taxes" leaf carried before the split; the children own them now
+LEGACY_TAXES_PREFIXES = ("63", "444", "447", "695")
+
 # key, label, flow, account number prefixes (French PCG), forecast source, color, group
 DEFAULT_CATEGORIES = [
 	# --- inflows ---
@@ -84,9 +92,22 @@ DEFAULT_CATEGORIES = [
 	("salaries", "Salaries", "Outflow", ["641", "421"], "Payroll", "#ce2c2c", "outflows"),
 	# @dokos: 4486 (social charges to be paid) settles with the 43x bodies
 	("social", "Social contributions", "Outflow", ["645", "43", "4486"], None, "#e03434", "outflows"),
-	("taxes", "Taxes", "Outflow", ["63", "444", "447", "695"], None, "#b41d1d", "outflows"),
+	# @dokos: taxes are a group of their own, because the amounts, the calendars
+	# and the people who decide them have nothing in common: corporate income
+	# tax follows the result, local taxes the premises, the PAS the payroll.
+	(
+		"corporate_tax",
+		"Corporate income tax",
+		"Outflow",
+		["444", "695"],
+		None,
+		"#b41d1d",
+		TAXES_GROUP_KEY,
+	),
+	("local_taxes", "Local taxes", "Outflow", ["447", "635"], None, "#c33131", TAXES_GROUP_KEY),
 	# @dokos: withholding tax on salaries (prélèvement à la source), paid to the DGFiP
-	("pas", "Withholding tax (PAS)", "Outflow", ["4421"], None, "#a31313", "outflows"),
+	("pas", "Withholding tax (PAS)", "Outflow", ["4421"], None, "#a31313", TAXES_GROUP_KEY),
+	("other_taxes", "Other taxes", "Outflow", ["63", "637"], "Other Taxes", "#d45252", TAXES_GROUP_KEY),
 	("vat", "VAT", "Outflow", ["4455"], "Taxes", "#941616", "outflows"),
 	("loan_repayments", "Loan repayments", "Outflow", ["16", "168"], None, "#4d0e0e", "outflows"),
 	("investments", "Investments", "Outflow", ["20", "21", "23", "27"], None, "#f79596", "outflows"),
@@ -113,9 +134,13 @@ BANK_CATEGORY_KEYWORDS = [
 	("loyer", "rent"),
 	("assurance", "insurance"),
 	("tva", "vat"),
-	("impôt", "taxes"),
-	("impot", "taxes"),
-	("taxe", "taxes"),
+	("impôt sur les sociétés", "corporate_tax"),
+	("cfe", "local_taxes"),
+	("foncier", "local_taxes"),
+	("foncière", "local_taxes"),
+	("impôt", "other_taxes"),
+	("impot", "other_taxes"),
+	("taxe", "other_taxes"),
 	("emprunt", "loan_repayments"),
 	("prêt", "loan_repayments"),
 	("pret", "loan_repayments"),
@@ -151,6 +176,19 @@ def setup_default_categories(force: bool = False) -> list[str]:
 	the default categories a newer version introduced (``pas``...).
 	``force`` is kept for callers that want to make the intent explicit.
 	Returns the names of the categories created.
+
+	@dokos: the flat "Taxes" leaf became the group of the tax children
+	(corporate income tax, local taxes, PAS, other taxes). The upgrade is done
+	in place and is deliberately the least destructive option available:
+
+	* the category keeps its name, so every document, allocation and scenario
+	  that points at "Taxes" keeps pointing at a live category (the grid sums a
+	  group's own movements together with its children's);
+	* the mappings the user added to it move to "Other taxes", because the
+	  resolver ignores the mappings of a group; the default prefixes are simply
+	  dropped, since the children now carry them;
+	* "Withholding tax (PAS)" is moved under the group only while it still
+	  hangs where the defaults put it.
 	"""
 	root = ensure_root()
 	created = []
@@ -159,6 +197,8 @@ def setup_default_categories(force: bool = False) -> list[str]:
 		groups[key] = _get_or_create_category(
 			_(label), flow, parent=root.name, is_group=1, sort_order=len(groups), created=created
 		)
+
+	groups[TAXES_GROUP_KEY], legacy_mappings = _ensure_taxes_group(groups["outflows"], created)
 
 	by_key = {}
 	for index, (key, label, flow, prefixes, source, color, group) in enumerate(DEFAULT_CATEGORIES):
@@ -174,15 +214,104 @@ def setup_default_categories(force: bool = False) -> list[str]:
 			created=created,
 		)
 
+	_move_legacy_taxes_mappings(legacy_mappings, by_key.get("other_taxes"))
 	map_bank_transaction_categories(by_key)
 	clear_resolver_cache()
 	return created
+
+
+def _ensure_taxes_group(parent, created) -> tuple[str, list[dict]]:
+	"""@dokos: the "Taxes" group, upgrading an existing flat leaf in place.
+
+	Returns the group name and the account mappings the leaf carried that the
+	default children do not cover, for the caller to move to "Other taxes".
+	"""
+	name = _(TAXES_GROUP_LABEL)
+	if not frappe.db.exists("Cash Flow Category", name):
+		return (
+			_get_or_create_category(
+				name,
+				"Outflow",
+				parent=parent,
+				is_group=1,
+				sort_order=len(DEFAULT_GROUPS),
+				color=TAXES_GROUP_COLOR,
+				created=created,
+			),
+			[],
+		)
+
+	doc = frappe.get_doc("Cash Flow Category", name)
+	if doc.is_group:
+		return doc.name, []
+
+	leftovers = [
+		row.as_dict()
+		for row in doc.account_mappings
+		if row.account or (row.account_number_prefix or "").strip() not in LEGACY_TAXES_PREFIXES
+	]
+	doc.is_group = 1
+	doc.account_mappings = []
+	doc.save(ignore_permissions=True)
+	return doc.name, leftovers
+
+
+def _move_legacy_taxes_mappings(mappings: list[dict], target: str | None):
+	"""Re-attach the mappings of the former "Taxes" leaf to "Other taxes"."""
+	if not mappings or not target:
+		return
+
+	doc = frappe.get_doc("Cash Flow Category", target)
+	existing = {
+		((row.account_number_prefix or "").strip(), row.account or "", row.chart_of_accounts or "")
+		for row in doc.account_mappings
+	}
+	added = False
+	for row in mappings:
+		key = (
+			(row.get("account_number_prefix") or "").strip(),
+			row.get("account") or "",
+			row.get("chart_of_accounts") or "",
+		)
+		if key in existing:
+			continue
+		doc.append(
+			"account_mappings",
+			{
+				"account_number_prefix": row.get("account_number_prefix"),
+				"account": row.get("account"),
+				"chart_of_accounts": row.get("chart_of_accounts"),
+			},
+		)
+		existing.add(key)
+		added = True
+
+	if added:
+		doc.save(ignore_permissions=True)
+
+
+def _reparent_default_category(name: str, parent: str | None):
+	"""@dokos: move a default category a newer version nests deeper.
+
+	Only categories still hanging where the defaults put them are moved: one
+	the user filed elsewhere keeps its place.
+	"""
+	if not parent:
+		return
+	current = frappe.db.get_value("Cash Flow Category", name, "parent_cash_flow_category")
+	if current == parent or current not in {_(label) for label, _flow in DEFAULT_GROUPS.values()}:
+		return
+
+	doc = frappe.get_doc("Cash Flow Category", name)
+	doc.parent_cash_flow_category = parent
+	doc.save(ignore_permissions=True)
 
 
 def _get_or_create_category(
 	name, flow, parent, is_group, sort_order, created, color=None, forecast_source=None, prefixes=None
 ):
 	if frappe.db.exists("Cash Flow Category", name):
+		_reparent_default_category(name, parent)
 		return name
 
 	doc = frappe.get_doc(

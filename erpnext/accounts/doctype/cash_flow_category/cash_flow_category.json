@@ -94,7 +94,7 @@
    "fieldname": "forecast_source",
    "fieldtype": "Select",
    "label": "Forecast Source",
-   "options": "\nReceivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nPayroll Liabilities\nTaxes\nUnreconciled Payments\nRepeated Journal Entries"
+   "options": "\nReceivables\nSales Orders\nSubscriptions\nRepeated Sales Invoices\nPayables\nPurchase Orders\nRepeated Purchase Invoices\nExpense Claims\nPayroll\nPayroll Liabilities\nTaxes\nUnreconciled Payments\nRepeated Journal Entries\nOther Taxes"
   },
   {
    "fieldname": "description",
@@ -140,7 +140,7 @@
  "index_web_pages_for_search": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2026-09-04 10:00:00.000000",
+ "modified": "2026-09-06 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cash Flow Category",

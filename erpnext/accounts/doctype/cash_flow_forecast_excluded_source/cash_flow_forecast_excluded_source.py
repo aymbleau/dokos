@@ -31,6 +31,7 @@ class CashFlowForecastExcludedSource(Document):
 			"Unreconciled Payments",
 			"Repeated Journal Entries",
 			"Forecast Entries",
+			"Other Taxes",
 		]
 	# end: auto-generated types
 	pass
