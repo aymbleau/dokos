@@ -9,6 +9,9 @@
  "field_order": [
   "title",
   "disabled",
+  "france_vat_section",
+  "vat_classification",
+  "exigibility",
   "accounting_determination_section",
   "receivable_accounts",
   "payable_accounts"
@@ -45,6 +48,26 @@
    "fieldtype": "Table",
    "label": "Payable Accounts",
    "options": "Party Account"
+  },
+  {
+   "fieldname": "france_vat_section",
+   "fieldtype": "Section Break",
+   "label": "French VAT"
+  },
+  {
+   "default": "Domestic",
+   "description": "How the operations of this tax category are declared on the CA3 / CA12 (lines A1, F2, A3, E1, B4, B2, E2). Read by erpnext.regional.france.vat_lines.",
+   "fieldname": "vat_classification",
+   "fieldtype": "Select",
+   "label": "VAT Classification",
+   "options": "Domestic\nEU goods\nEU services\nExport\nImport\nAutoliquidation\nNot taxable"
+  },
+  {
+   "description": "VAT exigibility of the operations of this tax category. Débits = at invoice date, Encaissements = at payment date (suspense accounts). Also drives the e-reporting BT-8 code.",
+   "fieldname": "exigibility",
+   "fieldtype": "Select",
+   "label": "VAT Exigibility",
+   "options": "\nDébits\nEncaissements"
   }
  ],
  "index_web_pages_for_search": 1,

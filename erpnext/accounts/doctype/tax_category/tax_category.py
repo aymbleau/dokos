@@ -16,9 +16,13 @@ class TaxCategory(Document):
 		from erpnext.accounts.doctype.party_account.party_account import PartyAccount
 
 		disabled: DF.Check
+		exigibility: DF.Literal["", "Débits", "Encaissements"]  # @dokos
 		payable_accounts: DF.Table[PartyAccount]
 		receivable_accounts: DF.Table[PartyAccount]
 		title: DF.Data
+		vat_classification: DF.Literal[  # @dokos
+			"Domestic", "EU goods", "EU services", "Export", "Import", "Autoliquidation", "Not taxable"
+		]
 	# end: auto-generated types
 
 	pass

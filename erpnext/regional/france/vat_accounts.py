@@ -238,3 +238,70 @@ def setup_vat_accounts(company: str) -> dict[str, list[str]]:
 		alert=True,
 	)
 	return accounts
+
+
+def clearing_voucher_subqueries(company: str, roles: dict | None = None) -> list:
+	"""Subqueries of the vouchers that *settle* VAT rather than generate it.
+
+	Two signatures, both excluded from the exigible movements of a period:
+
+	* a voucher touching a payable / credit / instalment account (the "VAT
+	  return" entry 4457 D / 4456 C / 44551 C and its payment);
+	* a Journal Entry that debits a collected control account **and** credits
+	  a deductible control account in the same voucher (the same return booked
+	  straight against the bank, as accountants did before 44551 was used).
+
+	Credit notes debit a collected account too, but through a Sales Invoice,
+	so they keep reducing the period.
+	"""
+	roles = roles or get_vat_accounts(company)
+	subqueries = []
+	gle = frappe.qb.DocType("GL Entry")
+
+	clearing_accounts = [
+		account
+		for role in (ROLE_PAYABLE, ROLE_CREDIT, ROLE_INSTALMENT)
+		for account in (roles.get(role) or [])
+	]
+	if clearing_accounts:
+		other = frappe.qb.DocType("GL Entry").as_("vat_clearing")
+		subqueries.append(
+			frappe.qb.from_(other)
+			.select(other.voucher_no)
+			.where(
+				(other.company == company)
+				& (other.is_cancelled == 0)
+				& (other.account.isin(clearing_accounts))
+			)
+		)
+
+	collected = roles.get(ROLE_COLLECTED_CONTROL) or []
+	deductible = roles.get(ROLE_DEDUCTIBLE_CONTROL) or []
+	if collected and deductible:
+		debit_side = frappe.qb.DocType("GL Entry").as_("vat_return_debit")
+		credit_side = frappe.qb.DocType("GL Entry").as_("vat_return_credit")
+		credits = (
+			frappe.qb.from_(credit_side)
+			.select(credit_side.voucher_no)
+			.where(
+				(credit_side.company == company)
+				& (credit_side.is_cancelled == 0)
+				& (credit_side.voucher_type == "Journal Entry")
+				& (credit_side.account.isin(deductible))
+				& (credit_side.credit > 0)
+			)
+		)
+		subqueries.append(
+			frappe.qb.from_(debit_side)
+			.select(debit_side.voucher_no)
+			.where(
+				(debit_side.company == company)
+				& (debit_side.is_cancelled == 0)
+				& (debit_side.voucher_type == "Journal Entry")
+				& (debit_side.account.isin(collected))
+				& (debit_side.debit > 0)
+				& (debit_side.voucher_no.isin(credits))
+			)
+		)
+	del gle
+	return subqueries

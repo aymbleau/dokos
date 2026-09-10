@@ -110,7 +110,25 @@ def allocate(doc, resolver: CategoryResolver | None = None) -> list[dict]:
 	main = _main_row(rows)
 	doc.cash_flow_category = main["cash_flow_category"] if main else None
 	doc.cash_flow_provenance = main["provenance"] if main else None
+
+	# @dokos: reconciliation is also where a French tax obligation gets closed — a DGFiP debit
+	# whose label names the VAT period settles that period's declaration. Kept in the
+	# declaration module; this is only the single place every reconciliation goes through.
+	_close_vat_declaration(doc)
+
 	return rows
+
+
+def _close_vat_declaration(doc) -> None:  # @dokos
+	"""Mark the VAT declaration a reconciled DGFiP withdrawal settles as Paid."""
+	if doc.docstatus != 1:
+		return
+
+	from erpnext.regional.doctype.france_tax_declaration_preparation.france_tax_declaration_preparation import (
+		link_bank_transaction_to_vat_declaration,
+	)
+
+	link_bank_transaction_to_vat_declaration(doc)
 
 
 def _row_dict(row) -> dict:

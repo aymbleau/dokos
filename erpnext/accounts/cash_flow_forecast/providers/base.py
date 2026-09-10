@@ -12,6 +12,22 @@ MODE_COMMITTED = "committed"
 MODE_ORDER_BOOK = "order_book"
 ALL_MODES = (MODE_COMMITTED, MODE_ORDER_BOOK)
 
+# @dokos: sources renamed after users had already saved them. Scenarios keep the
+# excluded source they were built with and Cash Flow Categories keep their
+# ``forecast_source``, so the old name has to stay resolvable: "Taxes" became
+# "VAT" when TaxesPayable was replaced by the regime-aware VATPayable provider.
+LEGACY_SOURCE_ALIASES = {"Taxes": "VAT"}
+
+
+def resolve_source_alias(source: str | None) -> str | None:
+	"""The current name of a forecast source, whatever name it was saved under."""
+	return LEGACY_SOURCE_ALIASES.get(source, source)
+
+
+def legacy_source_names(source: str | None) -> list[str]:
+	"""``source`` plus every legacy name that now resolves to it."""
+	return [source] + [legacy for legacy, current in LEGACY_SOURCE_ALIASES.items() if current == source]
+
 
 @dataclass
 class CashFlowItem:
