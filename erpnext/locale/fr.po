@@ -44093,7 +44093,7 @@ msgstr "Matières prêtes"
 #. Label of a Sidebar Item
 #: erpnext/buying/sidebar/buying/buying.json
 msgid "Materials To Be Transferred"
-msgstr "Matériaux à transférer"
+msgstr "Matières à transférer"
 
 #: erpnext/controllers/subcontracting_controller.py:1554
 #, python-brace-format
@@ -49026,7 +49026,7 @@ msgstr "Article de facture d'à-nouveaux"
 #. Label of a Sidebar Item
 #: erpnext/accounts/sidebar/accounts/accounts.json
 msgid "Opening Invoice Tool"
-msgstr "Outil de facture d'ouverture"
+msgstr "Outil de factures d'à-nouveaux"
 
 #: erpnext/accounts/doctype/purchase_invoice/services/gl_composer.py:889
 #: erpnext/accounts/doctype/sales_invoice/services/gl_composer.py:658
