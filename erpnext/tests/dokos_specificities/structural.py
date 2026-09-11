@@ -1758,3 +1758,107 @@ class TestDokosRecurringPatterns(ERPNextTestSuite):
 			"detected_from_description",
 		):
 			self.assertIn(f'"{fieldname}"', source)
+
+
+class TestDokosNameAfterSubmit(ERPNextTestSuite):
+	"""Guard the @dokos ``name_after_submit`` accounting-document naming.
+
+	Dodock adds a DocType-level ``name_after_submit`` flag (``frappe/model/document.py``,
+	``@dokos: name_after_submit keeps a draft name until submit``): a draft gets a throwaway
+	hash name and the real autoname / Document Naming Rule only runs at submit, which then
+	renames the document. Dokos sets it on the four accounting documents that must not burn a
+	legal sequence number while still a draft (French sequential-numbering compliance).
+
+	The flag lives only in the fork and carries no marker inside the .json, so any port that
+	re-exports one of those DocTypes drops it silently. And any upstream test that asserts a
+	document name straight after ``save()`` is wrong on dokos — it has to submit first.
+
+	MR !11845 (ft-pr-59000, "expect a naming rule counter per resolved prefix") hit exactly
+	that: the upstream hunk replaced one ``si.submit()  # @dokos`` with its own assertion and
+	added a third invoice that never submits, so the test read draft hash names.
+	"""
+
+	NAME_AFTER_SUBMIT_DOCTYPES: ClassVar[list[tuple[str, str]]] = [
+		("accounts", "sales_invoice"),
+		("accounts", "purchase_invoice"),
+		("accounts", "pos_invoice"),
+		("accounts", "payment_entry"),
+	]
+
+	def test_accounting_doctypes_keep_name_after_submit(self):
+		import json
+
+		for module, doctype in self.NAME_AFTER_SUBMIT_DOCTYPES:
+			path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
+			with open(path) as f:
+				schema = json.load(f)
+			self.assertEqual(
+				schema.get("name_after_submit"),
+				1,
+				f"@dokos: {doctype}.json lost name_after_submit=1 — the document would burn its "
+				"naming-rule sequence number while still a draft",
+			)
+
+	def test_naming_rule_test_submits_before_asserting_the_name(self):
+		"""Every name assertion in the posting-date naming-rule test is preceded by a submit.
+
+		A substring guard can't express this: the file keeps ``si.submit()`` elsewhere, and the
+		clobber is an *ordering* one — a ``save()`` whose name is asserted with no ``submit()``
+		in between. Walk the statements of the method and check the sequence.
+		"""
+		import ast
+
+		path = Path(frappe.get_app_path("erpnext", "controllers", "tests", "test_accounts_controller.py"))
+		tree = ast.parse(path.read_text(encoding="utf-8"))
+		method = next(
+			(
+				node
+				for node in ast.walk(tree)
+				if isinstance(node, ast.FunctionDef)
+				and node.name == "test_document_naming_rule_based_on_posting_date"
+			),
+			None,
+		)
+		self.assertIsNotNone(method, "test_document_naming_rule_based_on_posting_date disappeared")
+
+		def _call(stmt):
+			return stmt.value if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call) else None
+
+		def _method_name(call):
+			return call.func.attr if isinstance(call.func, ast.Attribute) else None
+
+		def _asserts_a_document_name(call):
+			# self.assertEqual(si.name, "SI-...")
+			if _method_name(call) != "assertEqual" or not call.args:
+				return False
+			first = call.args[0]
+			return isinstance(first, ast.Attribute) and first.attr == "name"
+
+		saves = submits = name_assertions = 0
+		submitted_since_save = False
+		for stmt in method.body:
+			call = _call(stmt)
+			if call is None:
+				continue
+			name = _method_name(call)
+			if name == "save":
+				saves += 1
+				submitted_since_save = False
+			elif name == "submit":
+				submits += 1
+				submitted_since_save = True
+			elif _asserts_a_document_name(call):
+				name_assertions += 1
+				self.assertTrue(
+					submitted_since_save,
+					f"@dokos: assertion #{name_assertions} on the document name is not preceded by "
+					"submit() — Sales Invoice is name_after_submit, so a saved draft still carries "
+					"a throwaway hash name, not the Document Naming Rule prefix",
+				)
+
+		self.assertGreaterEqual(name_assertions, 3, "the naming-rule test lost its name assertions")
+		self.assertEqual(
+			submits,
+			saves,
+			"@dokos: every invoice in the naming-rule test must be submitted before its name is read",
+		)

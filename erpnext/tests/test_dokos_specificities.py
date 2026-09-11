@@ -37,6 +37,9 @@ Accounting / GL
 - hooks.py branding (source_link + dokos_logo.svg app_logo_url) -> HERE (TestDokosStructuralGuards)
 - hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
 - Manufacturing DocTypes keep restrict_to_domain in their .json (commit 8821db8aa8) -> HERE (TestDokosDoctypeDomainRestriction)
+- Sales/Purchase/POS Invoice and Payment Entry keep "name_after_submit": 1 in their .json, and
+  any test asserting a document name must submit first (a draft keeps a throwaway hash name)
+                                                            -> HERE (TestDokosNameAfterSubmit)
 - Pre-existing @dokos permission grants on Bank/POS Invoice/POS Profile/Purchase &
   Sales Taxes and Charges Template/Shipping Rule survive a permissions-only port that
   only appends new roles (MR !11536 / ft-pr-58334)          -> HERE (TestDokosDoctypePermissionGrants)
@@ -817,6 +820,7 @@ from erpnext.tests.dokos_specificities.structural import (
 	TestDokosCompanyRestrictionPermlevel,
 	TestDokosDoctypeDomainRestriction,
 	TestDokosDoctypePermissionGrants,
+	TestDokosNameAfterSubmit,
 	TestDokosStructuralGuards,
 	TestDokosTwentyFourHourClock,
 )
@@ -874,6 +878,7 @@ __all__ = [
 	"TestDokosJournalEntryLedgerUX",
 	"TestDokosMapperArgsSlot",
 	"TestDokosMapperSpecificities",
+	"TestDokosNameAfterSubmit",
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",
