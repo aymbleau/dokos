@@ -500,8 +500,9 @@ Bank reconciliation: multi-currency payment entries (erpnext/accounts/doctype/ba
 
 BOM secondary item costing (erpnext/manufacturing/doctype/bom/bom.py)
 - v5-dev has BOM Secondary Item.valuation_type (feat #58431, version-16 backport PR#58632):
-  cost allocation keys off valuation_type, no longer is_legacy, and an empty
-  cost_allocation_per must not crash the BOM save (PR#58984)                    -> HERE (TestDokosBOMSecondaryItemCost)
+  cost allocation keys off valuation_type, no longer is_legacy, an empty
+  cost_allocation_per must not crash the BOM save (PR#58984), and the percentage
+  literal is "% of Component Cost" (PR#59022)                                  -> HERE (TestDokosBOMSecondaryItemCost)
 
 BOM Stock Analysis (erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py)
 - get_bom_data LEFT JOINs a per-item pre-aggregated, warehouse-filtered Bin
@@ -7742,7 +7743,22 @@ class TestDokosBOMSecondaryItemCost(FrappeTestCase):
 	"""v5-dev carries upstream's BOM Secondary Item.valuation_type (feat #58431, backported to
 	version-16 as PR#58632): secondary item costing keys off `valuation_type`, no longer
 	`is_legacy`. These guard that shape plus the float coercion PR#58984 brings: an empty
-	`cost_allocation_per` must not crash the BOM save."""
+	`cost_allocation_per` must not crash the BOM save.
+
+	The percentage rows are selected negatively (`not in ("Valuation Rate", "Manual")`), so a
+	renamed literal would keep these green: the literal is pinned and checked against the
+	DocType JSON (PR#59022 renamed it from "% of FG Cost")."""
+
+	PERCENTAGE = "% of Component Cost"
+
+	def test_percentage_valuation_type_literal_still_exists(self):
+		for path in (
+			("manufacturing", "doctype", "bom_secondary_item", "bom_secondary_item.json"),
+			("stock", "doctype", "stock_entry_detail", "stock_entry_detail.json"),
+		):
+			fields = json.loads(Path(frappe.get_app_path("erpnext", *path)).read_text())["fields"]
+			options = next(f["options"] for f in fields if f["fieldname"] == "valuation_type")
+			self.assertIn(self.PERCENTAGE, options.split("\n"), path[-1])
 
 	def _bom(self, rows, cost_allocation_per=None):
 		from erpnext.manufacturing.doctype.bom.bom import BOM
@@ -7771,8 +7787,8 @@ class TestDokosBOMSecondaryItemCost(FrappeTestCase):
 				base_cost=cost,
 			)
 
-		allocated = row("% of FG Cost", 25)
-		empty = row("% of FG Cost", None)
+		allocated = row(self.PERCENTAGE, 25)
+		empty = row(self.PERCENTAGE, None)
 		manual = row("Manual", None, cost=7.0)
 		bom = self._bom([allocated, empty, manual])
 
@@ -7788,8 +7804,8 @@ class TestDokosBOMSecondaryItemCost(FrappeTestCase):
 		from erpnext.manufacturing.doctype.bom.bom import BOM
 
 		rows = [
-			types.SimpleNamespace(valuation_type="% of FG Cost", cost_allocation_per=30, cost=0),
-			types.SimpleNamespace(valuation_type="% of FG Cost", cost_allocation_per=None, cost=0),
+			types.SimpleNamespace(valuation_type=self.PERCENTAGE, cost_allocation_per=30, cost=0),
+			types.SimpleNamespace(valuation_type=self.PERCENTAGE, cost_allocation_per=None, cost=0),
 		]
 		bom = self._bom(rows, cost_allocation_per=100)
 
