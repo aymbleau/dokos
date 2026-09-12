@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-11 03:31+0000\n"
+"POT-Creation-Date: 2026-09-12 03:20+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -46217,7 +46217,7 @@ msgstr "Nombre de périodes consécutives, à partir de la période en cours, su
 #. Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Number of consumed entries posted before the period start (reports de la periode precedente)."
-msgstr ""
+msgstr "Nombre d'entrées consommées publiées avant le début de la période (rapports de la période précédente)."
 
 #. Label of the advance_booking_days (Int) field in DocType 'Appointment
 #. Booking Settings'
@@ -46239,7 +46239,7 @@ msgstr "Nombre de jours pour faire correspondre les virements"
 #. Description of the 'Instalments' (Int) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 msgid "Number of equal instalments paid from January onwards"
-msgstr ""
+msgstr "Nombre de versements égaux payés à partir de janvier"
 
 #. Description of the 'Analysis Period (Months)' (Int) field in DocType 'VAT
 #. Configuration Tool'
@@ -46342,7 +46342,7 @@ msgstr "Tableau des objectifs"
 #. Label of the obligation_name (Data) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 msgid "Obligation Name"
-msgstr ""
+msgstr "Nom de l'obligation"
 
 #. Label of the last_odometer (Int) field in DocType 'Vehicle'
 #: erpnext/setup/doctype/vehicle/vehicle.json
@@ -46643,11 +46643,11 @@ msgstr "Aucun remboursement disponible pour l'Écriture de journal"
 
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:1009
 msgid "Only a submitted declaration can be marked as paid."
-msgstr ""
+msgstr "Seule une déclaration validée peut être marquée comme payée."
 
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:1239
 msgid "Only an Accounts Manager can cancel a voucher whose VAT has already been declared."
-msgstr ""
+msgstr "Seuls les responsables comptables peuvent annuler un justificatif dont la TVA a déjà été déclarée."
 
 #. Description of the 'Posting Date inheritance for exchange gain / loss'
 #. (Select) field in DocType 'Accounts Settings'
@@ -47656,7 +47656,7 @@ msgstr "Carnets de commandes"
 #. Forecast Settings'
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Order Book Max Age (Months)"
-msgstr ""
+msgstr "Âge max du carnet de commandes (mois)"
 
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.js:80
 msgid "Order By"
@@ -47938,7 +47938,7 @@ msgstr "Autres paramètres"
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "Other Taxes"
-msgstr ""
+msgstr "Autres taxes"
 
 #: erpnext/accounts/report/transactions_tax_summary/transactions_tax_summary.py:218
 msgid "Other charges"
@@ -47946,15 +47946,15 @@ msgstr "Autres frais"
 
 #: erpnext/regional/france/vat_lines.py:183
 msgid "Other deductible VAT"
-msgstr ""
+msgstr "Autre TVA déductible"
 
 #: erpnext/regional/france/vat_lines.py:174
 msgid "Other non taxable operations"
-msgstr ""
+msgstr "Autres opérations non imposables"
 
 #: erpnext/regional/france/vat_lines.py:169
 msgid "Other taxable operations"
-msgstr ""
+msgstr "Autres opérations imposables"
 
 #: erpnext/accounts/cash_flow_forecast/test_categories.py:211
 msgid "Other taxes"
@@ -48348,7 +48348,7 @@ msgstr "Paiements en retard"
 #. Forecast Settings'
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Overdue Spread (Periods)"
-msgstr ""
+msgstr "Répartition des montants en retard (périodes)"
 
 #: erpnext/projects/report/project_summary/project_summary.py:146
 msgid "Overdue Tasks"
@@ -48838,7 +48838,7 @@ msgstr "Projet de situation de compte client"
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "PSP Payouts"
-msgstr ""
+msgstr "Virements du PSP"
 
 #: erpnext/setup/setup_wizard/operations/company_setup.py:89
 msgid "PUR"
@@ -50025,7 +50025,7 @@ msgstr "Chemin"
 
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule_list.js:36
 msgid "Patterns accepted"
-msgstr ""
+msgstr "Motifs acceptés"
 
 #. Option for the 'Status' (Select) field in DocType 'Job Card Operation'
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.js:96
@@ -50540,7 +50540,7 @@ msgstr "Paiement commandé"
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "Payment Orders"
-msgstr ""
+msgstr "Ordres de paiement"
 
 #. Name of a report
 #. Label of a Link in the Financial Reports Workspace
@@ -50895,7 +50895,7 @@ msgstr "Écritures de paiement en lot"
 #. DocType 'Cash Flow Forecast Settings'
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Payment entries not reconciled with a bank transaction after this many days are a reconciliation backlog, not future cash: they leave the forecast."
-msgstr ""
+msgstr "Les écritures de paiement non rapprochées d'une transaction bancaire après ce nombre de jours constituent un retard de rapprochement, et non des flux de trésorerie futurs : elles quittent le forecast."
 
 #: erpnext/accounts/doctype/subscription/subscription.js:277
 #, python-brace-format
@@ -51058,22 +51058,22 @@ msgstr "Prestataire de paie"
 #. Name of a DocType
 #: erpnext/accounts/doctype/payroll_summary/payroll_summary.json
 msgid "Payroll Summary"
-msgstr ""
+msgstr "Récapitulatif de paie"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/payroll_summary_line/payroll_summary_line.json
 msgid "Payroll Summary Line"
-msgstr ""
+msgstr "Ligne de récapitulatif de paie"
 
 #. Option for the 'Tax Type' (Select) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 msgid "Payroll tax (taxe sur les salaires)"
-msgstr ""
+msgstr "Taxes sur les salaires"
 
 #: erpnext/accounts/doctype/payroll_summary/payroll_summary.py:104
 #, python-brace-format
 msgid "Payroll {0}"
-msgstr ""
+msgstr "Bulletin de paie {0}"
 
 #. Option for the 'Status' (Select) field in DocType 'Timesheet'
 #: erpnext/projects/doctype/timesheet/timesheet.json
@@ -51182,7 +51182,7 @@ msgstr "Transaction bancaire en attente"
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "Pending Bank Transactions"
-msgstr ""
+msgstr "Transactions bancaires en attente"
 
 #. Option for the 'Status' (Select) field in DocType 'Sepa Mandate'
 #: erpnext/accounts/doctype/sepa_mandate/sepa_mandate.json
@@ -51361,7 +51361,7 @@ msgstr "Pourcentage"
 #. Option for the 'Basis' (Select) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 msgid "Percent of previous year account balance"
-msgstr ""
+msgstr "Pourcentage du solde du compte de l'année précédente"
 
 #. Option for the 'Discount Type' (Select) field in DocType 'Payment Schedule'
 #. Default value of the discount_type (Select) field in DocType 'Payment
@@ -51530,7 +51530,7 @@ msgstr "Détails de la période"
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/report/vat_status/vat_status.py:48
 msgid "Period End"
-msgstr ""
+msgstr "Fin de période"
 
 #. Label of the period_end_date (Date) field in DocType 'Cash Flow Forecast
 #. Snapshot'
@@ -51587,7 +51587,7 @@ msgstr "Paramètres de la période"
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/report/vat_status/vat_status.py:47
 msgid "Period Start"
-msgstr ""
+msgstr "Début de période"
 
 #. Label of the period_start_date (Date) field in DocType 'Period Closing
 #. Voucher'
@@ -51669,17 +51669,17 @@ msgstr "Périodicité"
 #. Settings'
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
 msgid "Periodicity of the CA3 declarations. Quarterly is allowed when the annual VAT stays below 4 000 €."
-msgstr ""
+msgstr "Périodicité des déclarations CA3. Le trimestriel est autorisé lorsque la TVA annuelle reste inférieure à 4 000 €."
 
 #. Label of the history_periods (Int) field in DocType 'Cash Flow Forecast
 #. Entry'
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 msgid "Periods Averaged"
-msgstr ""
+msgstr "Périodes moyennées"
 
 #: cashflow/src/components/GeneratorDialog.vue:18
 msgid "Periods averaged"
-msgstr ""
+msgstr "Périodes moyennées"
 
 #. Description of the 'Minimum Cash Threshold' (Currency) field in DocType
 #. 'Cash Flow Forecast Scenario'
@@ -54215,7 +54215,7 @@ msgstr "Pré-rempli comme montant au débit à l'application du modèle."
 #. Label of the precedence (Select) field in DocType 'Cash Flow Forecast Entry'
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 msgid "Precedence"
-msgstr ""
+msgstr "Précédence"
 
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:327
 msgid "Preference"
@@ -54265,19 +54265,19 @@ msgstr "Charges constatées d'avance"
 
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.js:69
 msgid "Prepare"
-msgstr ""
+msgstr "Préparer"
 
 #. Option for the 'Status' (Select) field in DocType 'France Tax Declaration
 #. Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Prepared"
-msgstr ""
+msgstr "Préparé"
 
 #. Label of the presentation_section (Section Break) field in DocType 'Cash
 #. Flow Category'
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 msgid "Presentation"
-msgstr ""
+msgstr "Présentation"
 
 #: erpnext/setup/setup_wizard/data/designation.txt:24
 msgid "President"
@@ -54408,7 +54408,7 @@ msgstr "Expérience de Travail Antérieure"
 #. Tax Settings'
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
 msgid "Previous Year VAT"
-msgstr ""
+msgstr "TVA de l'année précédente"
 
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:110
 msgid "Previous Year is not closed, please close it first"
@@ -54651,7 +54651,7 @@ msgstr "La Liste de prix doit être applicable pour les Achats et les Ventes"
 #: erpnext/controllers/accounts_controller.py:434
 #, python-brace-format
 msgid "Price List {0} is disabled"
-msgstr ""
+msgstr "La liste de prix {0} est désactivée"
 
 #: erpnext/stock/doctype/price_list/price_list.py:66
 #, python-brace-format
@@ -56171,7 +56171,7 @@ msgstr "Valeur du Projet"
 #. Rule'
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 msgid "Project in the cash flow forecast"
-msgstr ""
+msgstr "Projet dans le forecast de trésorerie"
 
 #. Description of the 'Users' (Table) field in DocType 'Project'
 #: erpnext/projects/doctype/project/project.json
@@ -56243,7 +56243,7 @@ msgstr "TVA prévue"
 
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.js:10
 msgid "Projected amounts are now taken at face value: orders, taxes and payroll estimates are no longer weighted by their confidence."
-msgstr ""
+msgstr "Les montants projetés sont désormais pris au pied de la lettre : commandes, taxes et estimations de paie ne sont plus pondérés par leur niveau de confiance."
 
 #: cashflow/src/components/ForecastChart.vue:40
 #: cashflow/src/components/ForecastChart.vue:176
@@ -56266,7 +56266,7 @@ msgstr "Prévision"
 #. Forecast Settings'
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Projection Accuracy"
-msgstr ""
+msgstr "Précision de projection"
 
 #. Label of a Desktop Icon
 #. Name of a Workspace
@@ -56360,18 +56360,18 @@ msgstr "Quantité demandée"
 
 #: cashflow/src/components/CellEditor.vue:22
 msgid "Propagate to the following periods"
-msgstr ""
+msgstr "Propager aux périodes suivantes"
 
 #. Option for the 'Tax Type' (Select) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 msgid "Property tax (taxe foncière)"
-msgstr ""
+msgstr "Taxe foncière"
 
 #. Label of the proposal_status (Select) field in DocType 'Bank Transaction
 #. Rule'
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 msgid "Proposal Status"
-msgstr ""
+msgstr "État de la proposition"
 
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:283
 msgid "Proposal Writing"
@@ -56384,7 +56384,7 @@ msgstr "Proposition / devis"
 
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule_list.js:39
 msgid "Proposals rejected"
-msgstr ""
+msgstr "Propositions rejetées"
 
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:359
 msgid "Propose Country Mappings"
@@ -56439,11 +56439,11 @@ msgstr "Nom proposé"
 #: erpnext/accounts/cash_flow_forecast/recurring_patterns.py:383
 #, python-brace-format
 msgid "Proposed from {0} recurring bank lines, last on {1}"
-msgstr ""
+msgstr "Proposé à partir de {0} lignes bancaires récurrentes, dernière le {1}"
 
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule_list.js:9
 msgid "Proposed pattern"
-msgstr ""
+msgstr "Motif proposé"
 
 #. Label of the prorate_last_invoice (Check) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
@@ -56509,7 +56509,7 @@ msgstr "Prospects engagés et non convertis"
 #. Flow Allocation'
 #: erpnext/accounts/doctype/bank_transaction_cash_flow_allocation/bank_transaction_cash_flow_allocation.json
 msgid "Provenance"
-msgstr ""
+msgstr "Origine"
 
 #. Description of the 'Company Email' (Data) field in DocType 'Employee'
 #: erpnext/setup/doctype/employee/employee.json
@@ -57430,7 +57430,7 @@ msgstr "Une règle d'inventaire existe déjà pour l'article {0} dans l'entrepô
 #. Description of the 'Formula' (Small Text) field in DocType 'Tax Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 msgid "Python expression evaluated with previous_year_balance, last_paid and year"
-msgstr ""
+msgstr "Expression Python évaluée avec previous_year_balance, last_paid et year"
 
 #: erpnext/regional/france/fec_descriptif.py:85
 msgid "Période exportée"
@@ -58408,7 +58408,7 @@ msgstr "Quart liquide (US)"
 
 #: cashflow/src/components/Toolbar.vue:100
 msgid "Quarter"
-msgstr ""
+msgstr "Trimestre"
 
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:480
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:125
@@ -59281,7 +59281,7 @@ msgstr "Lecture seule"
 #. Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Read by the cash flow forecast provider together with payment_due_date."
-msgstr ""
+msgstr "Lu par le fournisseur de forecast de trésorerie en même temps que payment_due_date."
 
 #: erpnext/public/js/controllers/quality_inspection_dialog.js:77
 msgid "Reading"
@@ -59345,7 +59345,7 @@ msgstr "Valeur à lire"
 
 #: erpnext/accounts/doctype/payroll_summary/payroll_summary.js:33
 msgid "Reading the payroll journal entry..."
-msgstr ""
+msgstr "Lecture du bulletin de paie..."
 
 #. Label of the readings (Table) field in DocType 'Quality Inspection'
 #: erpnext/public/js/controllers/quality_inspection_dialog.js:52
@@ -59361,11 +59361,11 @@ msgstr "Immobilier"
 #: cashflow/src/components/CellDetails.vue:262
 #: cashflow/src/components/ForecastGrid.vue:218
 msgid "Realised"
-msgstr ""
+msgstr "Réalisé"
 
 #: cashflow/src/components/ForecastGrid.vue:218
 msgid "Realised / expected"
-msgstr ""
+msgstr "Réalisé / prévu"
 
 #: erpnext/support/doctype/issue/issue.js:57
 msgid "Reason"
@@ -59729,17 +59729,17 @@ msgstr "Action recommandée"
 #. Forecast Settings'
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Recompute Allocations"
-msgstr ""
+msgstr "Recalculer les affectations"
 
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.js:51
 msgid "Recompute the cash flow allocations of every submitted bank transaction? Manual allocations are kept."
-msgstr ""
+msgstr "Recalculer les affectations de trésorerie de toutes les transactions bancaires validées ? Les affectations manuelles sont conservées."
 
 #. Description of the 'Recompute Allocations' (Button) field in DocType 'Cash
 #. Flow Forecast Settings'
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Recomputes the cash flow allocations of all submitted bank transactions in the background (manual allocations are kept)"
-msgstr ""
+msgstr "Recalcule en arrière-plan les affectations de trésorerie de toutes les transactions bancaires validées (les affectations manuelles sont conservées)"
 
 #. Label of the section_break_1 (Section Break) field in DocType 'Bank
 #. Reconciliation Tool'
@@ -59823,7 +59823,7 @@ msgstr "Rapproché"
 #. Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Reconciled DGFiP debit that settled the declaration."
-msgstr ""
+msgstr "Débit DGFiP rapproché ayant soldé la déclaration."
 
 #. Label of the reconciled_entries (Int) field in DocType 'Process Payment
 #. Reconciliation Log'
@@ -59833,7 +59833,7 @@ msgstr "Entrées réconciliées"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:257
 msgid "Reconciled transactions take their category from the accounting documents; a category chosen here is kept whatever happens next. Leave empty to go back to the derived category."
-msgstr ""
+msgstr "Les transactions rapprochées prennent leur catégorie depuis les documents comptables ; une catégorie choisie ici est conservée quoi qu'il arrive ensuite. Laissez vide pour revenir à la catégorie dérivée."
 
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:158
 msgid "Reconciliation Calculation"
@@ -59858,7 +59858,7 @@ msgstr "Journal des erreurs de réconciliation"
 
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:688
 msgid "Reconciliation Failed"
-msgstr ""
+msgstr "Échec du lettrage"
 
 #: banking/src/components/features/ActionLog/ActionLog.tsx:32
 #: banking/src/components/features/ActionLog/ActionLogDialog.tsx:19
@@ -59998,7 +59998,7 @@ msgstr "Enregistrer les fonds libérés par un nouvel emprunt bancaire."
 
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.js:88
 msgid "Record the payment"
-msgstr ""
+msgstr "Enregistrer le paiement"
 
 #. Label of the recording_html (HTML) field in DocType 'Call Log'
 #: erpnext/telephony/doctype/call_log/call_log.json
@@ -60067,18 +60067,18 @@ msgstr "Recurrent"
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "Recurring Bank Patterns"
-msgstr ""
+msgstr "Modèles bancaires récurrents"
 
 #: cashflow/src/components/Toolbar.vue:136
 #: erpnext/accounts/cash_flow_forecast/recurring_patterns.py:423
 msgid "Recurring bank patterns"
-msgstr ""
+msgstr "Modèles bancaires récurrents"
 
 #. Description of the 'Cash Flow Forecast' (Section Break) field in DocType
 #. 'Bank Transaction Rule'
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 msgid "Recurring pattern learned from the bank history, projected as a floor by the treasury forecast."
-msgstr ""
+msgstr "Modèle récurrent appris à partir de l'historique bancaire, projeté comme un plancher par la prévision de trésorerie."
 
 #: cashflow/src/components/Toolbar.vue:135
 #, python-brace-format
@@ -60093,7 +60093,7 @@ msgstr "Revenus récurrents pour une période de facturation : après remises, a
 #: erpnext/accounts/cash_flow_forecast/recurring_patterns.py:346
 #, python-brace-format
 msgid "Recurring: {0}"
-msgstr ""
+msgstr "Récurrent : {0}"
 
 #. Label of the recurse_for (Float) field in DocType 'Pricing Rule'
 #. Label of the recurse_for (Float) field in DocType 'Promotional Scheme
@@ -60673,11 +60673,11 @@ msgstr "Rafraîchir Plaid"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:10
 msgid "Refresh Tax Payments"
-msgstr ""
+msgstr "Actualiser les paiements de taxes"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:15
 msgid "Refreshing the tax calendar..."
-msgstr ""
+msgstr "Actualisation du calendrier fiscal..."
 
 #. Option for the 'Role' (Select) field in DocType 'France VAT Account'
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:116
@@ -60689,11 +60689,11 @@ msgstr "Remboursement"
 #. Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Refund Requested"
-msgstr ""
+msgstr "Remboursement demandé"
 
 #: erpnext/regional/france/vat_lines.py:187
 msgid "Refund requested"
-msgstr ""
+msgstr "Remboursement demandé"
 
 #: erpnext/stock/reorder_item.py:396
 msgid "Regards,"
@@ -60714,7 +60714,7 @@ msgstr "Regex"
 #. 'France Tax Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Regime"
-msgstr ""
+msgstr "Régime"
 
 #. Label of a Workspace Sidebar Item
 #: erpnext/setup/doctype/company/company_dashboard.py:27
@@ -60763,7 +60763,7 @@ msgstr "Ordinaire"
 
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule_list.js:38
 msgid "Reject proposal"
-msgstr ""
+msgstr "Rejeter la proposition"
 
 #. Option for the 'Proposal Status' (Select) field in DocType 'Bank Transaction
 #. Rule'
@@ -60844,7 +60844,7 @@ msgstr "L'entrepôt de rejet et l'entrepôt de réception ne peuvent pas être l
 
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule_list.js:15
 msgid "Rejected pattern"
-msgstr ""
+msgstr "Modèle rejeté"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order_dashboard.py:23
 #: erpnext/buying/doctype/supplier_quotation/supplier_quotation_dashboard.py:14
@@ -61003,7 +61003,7 @@ msgstr "Retirer l'article si les charges ne lui sont pas applicables"
 
 #: cashflow/src/components/ForecastGrid.vue:288
 msgid "Remove manual forecasts"
-msgstr ""
+msgstr "Supprimer les prévisions manuelles"
 
 #: erpnext/public/js/accounts/journal_entry_ledger.js:621
 msgid "Remove this line"
@@ -61202,7 +61202,7 @@ msgstr "Factures de vente répétées"
 
 #: cashflow/src/components/CellEditor.vue:23
 msgid "Repeats this value every period until the end of the horizon"
-msgstr ""
+msgstr "Répète cette valeur à chaque période jusqu'à la fin de l'horizon"
 
 #. Label of the replace (Button) field in DocType 'BOM Update Tool'
 #: erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json
@@ -61316,7 +61316,7 @@ msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lie
 
 #: cashflow/src/components/Toolbar.vue:156
 msgid "Report view"
-msgstr ""
+msgstr "Vue du rapport"
 
 #. Label of the reporting_currency (Link) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json
@@ -61650,7 +61650,7 @@ msgstr "Demander un achat"
 #. Settings'
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
 msgid "Request refund"
-msgstr ""
+msgstr "Demander un remboursement"
 
 #. Option for the 'Status' (Select) field in DocType 'Payment Request'
 #. Label of a Summary Card Row'Requested'
@@ -62817,7 +62817,7 @@ msgstr "Perche"
 #. Label of the role (Select) field in DocType 'France VAT Account'
 #: erpnext/regional/doctype/france_vat_account/france_vat_account.json
 msgid "Role"
-msgstr ""
+msgstr "Rôle"
 
 #. Label of the role_allowed_to_over_deliver_receive (Link) field in DocType
 #. 'Stock Settings'
@@ -64025,7 +64025,7 @@ msgstr "Ligne #{0} : {1} ne peut pas être négatif pour l'article {2}"
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py:91
 #, python-brace-format
 msgid "Row #{0}: {1} is already mapped to the role {2}."
-msgstr ""
+msgstr "Ligne #{0} : {1} est déjà associée au rôle {2}."
 
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.py:372
 #, python-brace-format
@@ -64186,7 +64186,7 @@ msgstr "Numéro de ligne"
 #. Obligation'
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 msgid "Row of the treasury grid the payments land on"
-msgstr ""
+msgstr "Ligne de la grille de trésorerie sur laquelle atterrissent les paiements"
 
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:442
 #, python-brace-format
@@ -64221,7 +64221,7 @@ msgstr "Ligne #{0} : Le compte {1} et le type de tiers {2} ont des types de comp
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:261
 #, python-brace-format
 msgid "Row {0}: Accounting Dimension {1} is mandatory for account {2}. Set it on this Taxes and Charges row, or on Item Row {3} ({4})."
-msgstr ""
+msgstr "Ligne {0} : La dimension comptable {1} est obligatoire pour le compte {2}. Définissez-la sur cette ligne de Taxes et Charges, ou sur la ligne d'article {3} ({4})."
 
 #: erpnext/projects/doctype/timesheet/timesheet.py:166
 #, python-brace-format
@@ -64604,32 +64604,32 @@ msgstr "Ligne #{0} : La station de travail ou le type de station de travail est 
 #: erpnext/accounts/doctype/payroll_summary/payroll_summary.py:74
 #, python-brace-format
 msgid "Row {0}: account {1} does not belong to {2}"
-msgstr ""
+msgstr "Ligne {0} : le compte {1} n'appartient pas à {2}"
 
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.py:87
 #, python-brace-format
 msgid "Row {0}: duplicate mapping"
-msgstr ""
+msgstr "Ligne {0} : doublon de mappage"
 
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.py:84
 #, python-brace-format
 msgid "Row {0}: set an account number prefix or an account"
-msgstr ""
+msgstr "Ligne {0} : définissez un préfixe de numéro de compte ou un compte"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.py:115
 #, python-brace-format
 msgid "Row {0}: the day must be between 1 and 31"
-msgstr ""
+msgstr "Ligne {0} : le jour doit être compris entre 1 et 31"
 
 #: erpnext/accounts/doctype/payroll_summary/payroll_summary.py:79
 #, python-brace-format
 msgid "Row {0}: the expected payment date is required"
-msgstr ""
+msgstr "Ligne {0} : la date de paiement attendue est requise"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.py:113
 #, python-brace-format
 msgid "Row {0}: the month must be between 1 and 12"
-msgstr ""
+msgstr "Ligne {0} : le mois doit être compris entre 1 et 12"
 
 #: erpnext/controllers/accounts_controller.py:1312
 #, python-brace-format
@@ -64709,7 +64709,7 @@ msgstr "Lignes supprimées dans {0}"
 #. Description of the 'Sort Order' (Int) field in DocType 'Cash Flow Category'
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 msgid "Rows are ordered by this value, then by name"
-msgstr ""
+msgstr "Les lignes sont triées par cette valeur, puis par nom"
 
 #: erpnext/public/js/accounts/journal_entry_ledger.js:440
 msgid "Rows point at different accounting journals"
@@ -64746,7 +64746,7 @@ msgstr "Les lignes {0} de la section {1} sont invalides. Le nom de référence d
 #: erpnext/accounts/doctype/bank_transaction_cash_flow_allocation/bank_transaction_cash_flow_allocation.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:98
 msgid "Rule"
-msgstr ""
+msgstr "Règle"
 
 #. Label of the rule_applied (Check) field in DocType 'Pricing Rule Detail'
 #: erpnext/accounts/doctype/pricing_rule_detail/pricing_rule_detail.json
@@ -64880,7 +64880,7 @@ msgstr "Effectue une vérification en aperçu à l'enregistrement avant validati
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
 msgid "Réel normal"
-msgstr ""
+msgstr "Réel normal"
 
 #. Option for the 'VAT Regime' (Select) field in DocType 'France Tax
 #. Declaration Preparation'
@@ -64888,7 +64888,7 @@ msgstr ""
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
 msgid "Réel simplifié"
-msgstr ""
+msgstr "Réel simplifié"
 
 #: erpnext/regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:53
 #: erpnext/regional/report/soldes_intermediaires_de_gestion/soldes_intermediaires_de_gestion.py:68
@@ -64952,7 +64952,7 @@ msgstr "SEPA"
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
 msgid "SEPA Direct Debits"
-msgstr ""
+msgstr "Prélèvements SEPA"
 
 #. Label of the section_break_15 (Section Break) field in DocType 'Sepa Direct
 #. Debit'
@@ -66098,7 +66098,7 @@ msgstr "Ventes et retours"
 
 #: erpnext/regional/france/vat_lines.py:168
 msgid "Sales and services rendered"
-msgstr ""
+msgstr "Ventes et prestations de services"
 
 #: erpnext/accounts/doctype/subscription/subscription.js:194
 msgid "Sales invoice linked to this subscription"
@@ -66156,7 +66156,7 @@ msgstr "Le même article ne peut pas être entré plusieurs fois."
 #: cashflow/src/components/GeneratorDialog.vue:61
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 msgid "Same period last year"
-msgstr ""
+msgstr "Même période l'année dernière"
 
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:126
 msgid "Same supplier has been entered multiple times"
@@ -66689,11 +66689,11 @@ msgstr "Articles secondaires"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:133
 msgid "Secondary Items (as per BOM)"
-msgstr ""
+msgstr "Articles secondaires (selon la nomenclature)"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:132
 msgid "Secondary Items (as per Manufacture Entries)"
-msgstr ""
+msgstr "Articles secondaires (selon les ordres de fabrication)"
 
 #. Label of the secondary_items_cost (Currency) field in DocType 'BOM'
 #: erpnext/manufacturing/doctype/bom/bom.json
@@ -66744,7 +66744,7 @@ msgstr "Saut de section"
 #. Description of the 'Flow' (Select) field in DocType 'Cash Flow Category'
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 msgid "Section of the cash flow grid this category belongs to. Transfer categories net to zero across consolidated accounts."
-msgstr ""
+msgstr "Section de la grille de trésorerie à laquelle cette catégorie appartient. Les catégories de transfert s'annulent au niveau des comptes consolidés."
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:188
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:318
@@ -67083,7 +67083,7 @@ msgstr "Sélectionner un compte bancaire à rapprocher"
 
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.py:46
 msgid "Select a cash flow category or a category (Inflow / Outflow)"
-msgstr ""
+msgstr "Sélectionnez une catégorie de trésorerie ou une catégorie (Entrée / Sortie)"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:164
 #: erpnext/templates/includes/multicompany_dropdown.html:4
@@ -67164,7 +67164,7 @@ msgstr "Sélectionner au moins un échéancier de paiement"
 
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule_list.js:23
 msgid "Select at least one rule"
-msgstr ""
+msgstr "Sélectionnez au moins une règle"
 
 #: erpnext/public/js/utils/party.js:379
 msgid "Select company first"
@@ -68694,7 +68694,7 @@ msgstr "Définissez un pourcentage de marque personnalisé pour recalculer le pr
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:961
 #, python-brace-format
 msgid "Set a default bank account on company {0}."
-msgstr ""
+msgstr "Définissez un compte bancaire par défaut pour la société {0}."
 
 #: erpnext/setup/doctype/company/company.js:452
 msgid "Set a monthly sales target for this company. It will be used to create the sales chart baseline at the top of this document."
@@ -68737,7 +68737,7 @@ msgstr "Marquer comme rapproché"
 #. Entry'
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 msgid "Set automatically from the cash flow category when one is selected"
-msgstr ""
+msgstr "Déterminé automatiquement à partir de la catégorie de trésorerie lorsqu'une est sélectionnée"
 
 #. Label of the set_by_item_tax_template (Check) field in DocType 'Advance
 #. Taxes and Charges'
@@ -68753,7 +68753,7 @@ msgstr "Définir selon le Modèle de taxes par article"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:45
 msgid "Set cash flow category"
-msgstr ""
+msgstr "Définir la catégorie de trésorerie"
 
 #: banking/src/components/features/BankReconciliation/BankBalance.tsx:248
 msgid "Set closing balance as per bank statement"
@@ -68778,7 +68778,7 @@ msgstr "Choisissez le nom de champ à partir duquel récupérer les données du 
 #. Tax Declaration Preparation'
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 msgid "Set from France Tax Settings.vat_refund_policy / vat_refund_threshold."
-msgstr ""
+msgstr "Déterminé à partir des Paramètres fiscaux France.vat_refund_policy / vat_refund_threshold."
 
 #. Label of the set_zero_rate_for_expired_batch (Check) field in DocType
 #. 'Selling Settings'
@@ -68789,7 +68789,7 @@ msgstr "Définir le tarif entrant à zéro pour les lots expirés"
 #. Description of the 'Booked' (Check) field in DocType 'Payroll Summary Line'
 #: erpnext/accounts/doctype/payroll_summary_line/payroll_summary_line.json
 msgid "Set on submit when the linked journal entry already carries this amount on the account."
-msgstr ""
+msgstr "Définir lors de la validation lorsque l'écriture comptable associée porte déjà ce montant sur le compte."
 
 #: erpnext/manufacturing/doctype/bom/bom.js:1028
 msgid "Set quantity of process loss item:"
@@ -68826,7 +68826,7 @@ msgstr "Définir la date de rapprochement pour cette pièce comptable sans la ra
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.py:129
 msgid "Set the formula used to compute the yearly amount"
-msgstr ""
+msgstr "Définir la formule utilisée pour calculer le montant annuel"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:873
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:1294
@@ -68835,7 +68835,7 @@ msgstr "Définir le libellé..."
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.py:123
 msgid "Set the number of instalments"
-msgstr ""
+msgstr "Définir le nombre de versements"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:881
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:1301
@@ -68860,7 +68860,7 @@ msgstr "Définissez cette valeur à 0 pour désactiver la fonctionnalité."
 
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.js:22
 msgid "Set up VAT accounts"
-msgstr ""
+msgstr "Configurer les comptes de TVA"
 
 #: banking/src/components/features/Settings/MatchingRules.tsx:37
 msgid "Set up rules to automatically classify transactions. Drag and drop rules to reorder their priority."
