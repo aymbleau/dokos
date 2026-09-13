@@ -375,6 +375,11 @@ Purchase Invoice hold (PR #57825)
   removed module-level make_all_scorecards(name) (PR #56703 recursion-guard port) -> HERE (TestDokosSupplierScorecardRefresh)
 
 Manufacturing
+- BOM secondary-item costing keys the own-cost branch on `valuation_type` (#58431) and lets the
+  percentage rows split raw_material_cost MINUS those rows; MR !11846 (upstream PR #58979) was
+  branched off a pre-rename base and reintroduced the dropped `is_legacy` column plus the gross
+  allocation basis                                           -> HERE
+  (TestDokosBomSecondaryItemCostAllocation, TestDokosBomSecondaryItemLegacyFields)
 - BomConfigurator overrides item_code() so the reactive TransactionController handler never
   calls BOM Creator's (absent) server-side process_item_selection doc method; MR !11371
   reshaped the override into a real handler and dropped the // @dokos marker
@@ -741,6 +746,8 @@ from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalE
 from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomCreatorItemSelection,
 	TestDokosBomRmCostBaseRatePersist,
+	TestDokosBomSecondaryItemCostAllocation,
+	TestDokosBomSecondaryItemLegacyFields,
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
@@ -850,6 +857,8 @@ __all__ = [
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomCreatorItemSelection",
+	"TestDokosBomSecondaryItemCostAllocation",
+	"TestDokosBomSecondaryItemLegacyFields",
 	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomStockAnalysis",
 	"TestDokosCashFlowForecastWiring",

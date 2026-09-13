@@ -205,6 +205,160 @@ class TestDokosBomRmCostBaseRatePersist(ERPNextTestSuite):
 		self.assertEqual(doc.base_raw_material_cost, 60.0)
 
 
+class TestDokosBomSecondaryItemCostAllocation(ERPNextTestSuite):
+	"""Secondary-item costing stays on ``valuation_type``, and nets out the own-cost rows.
+
+	``feat: valuation method for BOM secondary items`` (#58431) replaced the boolean
+	``is_legacy`` / ``use_valuation_rate`` columns with a single ``valuation_type``
+	select, and made the percentage rows split the raw material cost *minus* the cost
+	of the rows valued on their own (Valuation Rate / Manual).
+
+	MR !11846 (porting upstream PR #58979, a four-line ``flt()`` coercion) was branched
+	off a base that predated #58431: applying it reintroduced ``d.is_legacy`` -- a column
+	``set_secondary_item_valuation_type`` drops -- and reverted the allocation basis to
+	the gross ``raw_material_cost``, silently over-costing every percentage row on a BOM
+	that also carries a Valuation Rate or Manual row. The file has no ``@dokos`` marker,
+	so nothing in the marker scan flagged it.
+
+	These guards assert the arithmetic, so a backport written against the pre-rename
+	base cannot land green again.
+	"""
+
+	def _run(self, *, allocation_per=50.0, own_cost=200.0, raw_material_cost=1000.0):
+		own_row = _FakeBOMRow(
+			valuation_type="Manual",
+			cost=own_cost,
+			base_cost=0.0,
+			cost_allocation_per=0.0,
+			stock_qty=1.0,
+		)
+		pct_row = _FakeBOMRow(
+			valuation_type="% of FG Cost",
+			cost=0.0,
+			base_cost=0.0,
+			cost_allocation_per=allocation_per,
+			stock_qty=1.0,
+		)
+		doc = _FakeBOM(
+			secondary_items=[own_row, pct_row],
+			raw_material_cost=raw_material_cost,
+			conversion_rate=2.0,
+		)
+		BOMCostingService(doc).calculate_secondary_items_costs()
+		return own_row, pct_row, doc
+
+	def test_percentage_rows_split_the_net_allocation_basis(self):
+		own_row, pct_row, doc = self._run()
+
+		# basis = 1000 raw material - 200 carried by the Manual row -> 50% of 800.
+		self.assertEqual(
+			pct_row.cost,
+			400.0,
+			"a percentage row must split raw_material_cost *minus* the own-cost rows; "
+			"reverting to the gross raw_material_cost over-costs every BOM that mixes "
+			"a Valuation Rate/Manual row with a percentage row",
+		)
+		self.assertEqual(pct_row.base_cost, 800.0)
+		self.assertEqual(own_row.cost, 200.0, "a Manual row keeps its own cost, untouched")
+		self.assertEqual(doc.secondary_items_cost, 600.0)
+
+	def test_own_cost_rows_are_selected_by_valuation_type(self):
+		# A pre-rename backport keys this branch on the dropped `is_legacy` column, which
+		# a frappe._dict resolves to None -> the Manual row would be re-costed as a
+		# percentage row (0% of the basis) instead of keeping its own cost.
+		own_row, _pct_row, _doc = self._run()
+
+		self.assertEqual(
+			own_row.cost,
+			200.0,
+			"the own-cost branch must test valuation_type, not the removed is_legacy column",
+		)
+
+	def test_cost_allocation_per_is_coerced_to_float(self):
+		# Upstream PR #58979: the field arrives as a string (or None) from the client and
+		# `allocation_basis * (d.cost_allocation_per / 100)` then raises TypeError.
+		_own_row, pct_row, _doc = self._run(allocation_per="50")
+
+		self.assertEqual(pct_row.cost, 400.0)
+
+	def test_fg_cost_allocation_zeroes_and_deducts_own_cost_rows(self):
+		from erpnext.manufacturing.doctype.bom.bom import BOM
+
+		own_row = _FakeBOMRow(valuation_type="Manual", cost=200.0, cost_allocation_per=30.0)
+		pct_row = _FakeBOMRow(valuation_type="% of FG Cost", cost=0.0, cost_allocation_per=20.0)
+		doc = _FakeBOM(
+			secondary_items=[own_row, pct_row],
+			raw_material_cost=1000.0,
+			cost_allocation_per=100.0,
+		)
+
+		BOM.set_fg_cost_allocation(doc)
+
+		self.assertEqual(
+			own_row.cost_allocation_per,
+			0,
+			"a Valuation Rate/Manual row carries its own cost, so it must not also claim "
+			"a share of the finished-goods percentage",
+		)
+		self.assertEqual(doc.cost_allocation_per, 80.0)
+		self.assertEqual(
+			doc.cost_allocation,
+			640.0,
+			"the finished goods allocation applies to raw_material_cost minus the own-cost rows",
+		)
+
+	def test_total_cost_allocation_validation_tolerates_unset_percentages(self):
+		from erpnext.manufacturing.doctype.bom.bom import BOM
+
+		doc = _FakeBOM(
+			secondary_items=[_FakeBOMRow(valuation_type="% of FG Cost", cost_allocation_per=None)],
+			cost_allocation_per="100",
+		)
+
+		# Upstream PR #58979: unset/string percentages must not raise TypeError here.
+		BOM.validate_total_cost_allocation(doc)
+
+
+class TestDokosBomSecondaryItemLegacyFields(ERPNextTestSuite):
+	"""The pre-rename secondary-item columns survive only inside their migration patch.
+
+	``is_legacy`` / ``is_legacy_scrap_item`` / ``use_valuation_rate`` were dropped by
+	#58431; ``set_secondary_item_valuation_type`` is the only module allowed to name
+	them (it reads them behind ``frappe.db.has_column``). Any other live reference means
+	a backport was written against a base that predates the rename -- the read silently
+	returns ``None`` instead of raising, which is how MR !11846 stayed green locally.
+	"""
+
+	LEGACY_FIELDS = ("is_legacy", "is_legacy_scrap_item", "use_valuation_rate")
+	ALLOWED = ("erpnext/patches/v16_0/set_secondary_item_valuation_type.py",)
+	# the guard suite itself names the dropped columns, in this class and in the catalog.
+	SKIPPED_DIRS = ("erpnext/tests/",)
+
+	def test_no_live_reference_to_the_removed_columns(self):
+		app_root = Path(frappe.get_app_path("erpnext"))
+		repo_root = app_root.parent
+		offenders = []
+
+		for path in app_root.rglob("*"):
+			if path.suffix not in (".py", ".js", ".json") or not path.is_file():
+				continue
+
+			rel = path.relative_to(repo_root).as_posix()
+			if rel in self.ALLOWED or rel.startswith(self.SKIPPED_DIRS):
+				continue
+
+			text = path.read_text(encoding="utf-8", errors="ignore")
+			for field in self.LEGACY_FIELDS:
+				if field in text:
+					offenders.append(f"{rel}: {field}")
+
+		self.assertFalse(
+			offenders,
+			"pre-rename secondary-item columns referenced outside their migration patch "
+			f"(use valuation_type instead): {offenders}",
+		)
+
+
 class TestDokosBomCreatorItemSelection(ERPNextTestSuite):
 	"""@dokos: ``BomConfigurator`` must keep overriding ``item_code``.
 
