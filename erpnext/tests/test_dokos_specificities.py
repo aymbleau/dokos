@@ -414,6 +414,11 @@ Forecast providers over existing documents (MR !11735 backported as !11819)
 - the Pending / Recurring Bank Patterns sources, the weekly proposal job appended (not
   substituted) to scheduler_events and the Bank Transaction Rule pattern fields
                                                                               -> HERE (TestDokosRecurringPatterns)
+
+BOM secondary item costing (erpnext/manufacturing/doctype/bom/bom.py)
+- v5-dev has no BOM Secondary Item.valuation_type (develop-only feat #58431): cost
+  allocation keys off is_legacy, and ports of later upstream fixes (e.g. PR#58984) must
+  not graft valuation_type / own_cost / allocation_basis back in                -> HERE (TestDokosBOMSecondaryItemCost)
 """
 
 import ast
@@ -6831,3 +6836,52 @@ class TestDokosVatDeclaration(ERPNextTestSuite):
 			(self.APP / "accounts" / "doctype" / "item_tax_template" / "item_tax_template.json").read_text()
 		)
 		self.assertIn("exigibility", item_tax_template["field_order"])
+
+
+class TestDokosBOMSecondaryItemCost(FrappeTestCase):
+	"""v5-dev never received upstream's BOM Secondary Item.valuation_type (feat #58431, develop
+	only): secondary item costing keys off `is_legacy`. The forktool port of PR#58984 (coerce
+	cost_allocation_per to float) grafted the develop-side `valuation_type` / `own_cost` /
+	`allocation_basis` lines back in, crashing every BOM save with AttributeError. These guard
+	the v5-dev shape plus the float coercion the PR actually brings."""
+
+	def _bom(self, rows, cost_allocation_per=None):
+		return frappe._dict(
+			raw_material_cost=200.0,
+			conversion_rate=1.0,
+			cost_allocation_per=cost_allocation_per,
+			secondary_items=rows,
+			precision=lambda fieldname: 2,
+		)
+
+	def test_secondary_items_cost_uses_is_legacy_and_coerces_empty_percent(self):
+		from erpnext.manufacturing.doctype.bom.bom import BOM
+
+		# SimpleNamespace rows: no valuation_type attribute, exactly like a v5-dev BOMSecondaryItem
+		allocated = types.SimpleNamespace(is_legacy=0, cost_allocation_per=25, cost=0, base_cost=0)
+		empty = types.SimpleNamespace(is_legacy=0, cost_allocation_per=None, cost=0, base_cost=0)
+		legacy = types.SimpleNamespace(is_legacy=1, cost_allocation_per=None, cost=7.0, base_cost=7.0)
+		bom = self._bom([allocated, empty, legacy])
+		bom.get = lambda key: bom[key]
+
+		BOM.calculate_secondary_items_costs(bom)
+
+		self.assertEqual(allocated.cost, 50.0)
+		self.assertEqual(empty.cost, 0.0)
+		self.assertEqual(legacy.cost, 7.0, "legacy secondary item cost must be left untouched")
+		self.assertEqual(bom.secondary_items_cost, 50.0)
+
+	def test_fg_cost_allocation_coerces_empty_percent(self):
+		from erpnext.manufacturing.doctype.bom.bom import BOM
+
+		rows = [
+			types.SimpleNamespace(is_legacy=0, cost_allocation_per=30),
+			types.SimpleNamespace(is_legacy=0, cost_allocation_per=None),
+		]
+		bom = self._bom(rows, cost_allocation_per=100)
+
+		BOM.set_fg_cost_allocation(bom)
+		self.assertEqual(bom.cost_allocation_per, 70)
+		self.assertEqual(bom.cost_allocation, 140.0)
+
+		BOM.validate_total_cost_allocation(bom)  # 70 + 30 + None == 100, must not raise
