@@ -2422,6 +2422,9 @@ class TestAccountsController(ERPNextTestSuite):
 			"Document Naming Rule", document_type="Sales Invoice", prefix="SI-.MM.-.YYYY.-"
 		).insert()
 
+		# @dokos: Sales Invoice is `name_after_submit`, so a draft keeps a throwaway hash name and
+		# the Document Naming Rule only runs at submit (origin ab973deac0d). Every invoice below
+		# must therefore be submitted before its name is asserted.
 		si = create_sales_invoice(do_not_save=True)
 		si.set_posting_time = 1
 		si.posting_date = "2025-12-31"
@@ -2432,6 +2435,13 @@ class TestAccountsController(ERPNextTestSuite):
 		si = create_sales_invoice(do_not_save=True)
 		si.set_posting_time = 1
 		si.posting_date = "2026-01-01"
+		si.save()
+		si.submit()  # @dokos
+		self.assertEqual(si.name, "SI-01-2026-00001")
+
+		si = create_sales_invoice(do_not_save=True)
+		si.set_posting_time = 1
+		si.posting_date = "2026-01-15"
 		si.save()
 		si.submit()  # @dokos
 		self.assertEqual(si.name, "SI-01-2026-00002")
