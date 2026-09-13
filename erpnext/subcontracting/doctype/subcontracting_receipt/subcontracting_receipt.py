@@ -145,15 +145,11 @@ class SubcontractingReceipt(SubcontractingController):
 
 		super().validate()
 
-		self.set_missing_values()
-		self.validate_with_previous_doc()
-
-		# after set_missing_values, so the secondary rates are computed from the same
-		# calculated per-qty costs the Get Secondary Items button uses
 		if self.is_new() and self.get("_action") == "save" and not frappe.in_test:
 			self.get_secondary_items()
 
 		self.set_missing_values()
+		self.validate_with_previous_doc()
 
 		if self.get("_action") == "submit":
 			self.validate_secondary_items()
@@ -167,12 +163,6 @@ class SubcontractingReceipt(SubcontractingController):
 		self.set_supplied_items_expense_account()
 		self.set_supplied_items_cost_center()
 		self.set_supplied_items_inventory_dimensions()
-
-		# SubcontractingController.validate() does not call super() for Subcontracting Receipt, so
-		# the shared mandatory inventory dimension check must be invoked explicitly here. It runs
-		# last so auto-populated supplied-item dimensions (set_supplied_items_inventory_dimensions)
-		# are already in place.
-		self.validate_inventory_dimension_mandatory()
 
 	def validate_with_previous_doc(self):
 		super().validate_with_previous_doc(
