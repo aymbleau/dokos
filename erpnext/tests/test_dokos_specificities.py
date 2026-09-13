@@ -380,6 +380,12 @@ Manufacturing
   branched off a pre-rename base and reintroduced the dropped `is_legacy` column plus the gross
   allocation basis                                           -> HERE
   (TestDokosBomSecondaryItemCostAllocation, TestDokosBomSecondaryItemLegacyFields)
+- The percentage `valuation_type` literal those guards build their rows with stays a real
+  Select option: the costing service selects percentage rows negatively, so a renamed-away
+  string keeps them green (MR !11855 / upstream PR #59021 renamed "% of FG Cost" to
+  "% of Component Cost" and updated upstream's tests but not this fork-owned file)
+                                                             -> HERE
+  (TestDokosBomSecondaryItemCostAllocation.test_percentage_valuation_type_literal_still_exists)
 - BomConfigurator overrides item_code() so the reactive TransactionController handler never
   calls BOM Creator's (absent) server-side process_item_selection doc method; MR !11371
   reshaped the override into a real handler and dropped the // @dokos marker

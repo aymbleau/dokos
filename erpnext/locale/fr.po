@@ -245,8 +245,8 @@ msgstr "% Retourné"
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 #, python-format
-msgid "% of FG Cost"
-msgstr "% du coût du produit fini"
+msgid "% of Component Cost"
+msgstr "% du coût des composants"
 
 #. Description of the '% Amount Billed' (Percent) field in DocType 'Sales
 #. Order'
@@ -65954,8 +65954,8 @@ msgstr "Ligne #{0} :"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:826
 #, python-brace-format, python-format
-msgid "Row #{0}: % of FG Cost needs a BOM secondary item. Choose Valuation Rate or Manual for {1}."
-msgstr "Ligne #{0} : % du coût du produit fini nécessite un article secondaire du nomenclatures. Choisissez Taux d'évaluation ou Manuel pour {1}."
+msgid "Row #{0}: % of Component Cost needs a BOM secondary item. Choose Valuation Rate or Manual for {1}."
+msgstr "Ligne #{0} : % du coût des composants nécessite un article secondaire de nomenclature. Choisissez Taux d'évaluation ou Manuel pour {1}."
 
 #: erpnext/accounts/doctype/pos_settings/pos_settings.py:144
 #, python-brace-format
@@ -86461,8 +86461,8 @@ msgstr "Taux d'évaluation manquant"
 #. Item'
 #: erpnext/manufacturing/doctype/bom_secondary_item/bom_secondary_item.json
 #, python-format
-msgid "Valuation Rate and Manual value this item on its own and deduct that cost from the raw material cost, like the pre-v16 scrap items. % of FG Cost allocates a percentage of the remaining raw material cost."
-msgstr "Les valeurs Taux d'évaluation et Manuel sont appliquées à cet article individuellement et ce coût est déduit du coût des matières premières, comme pour les articles de rebut avant la version 16. % du coût du produit fini alloue un pourcentage du coût restant des matières premières."
+msgid "Valuation Rate and Manual value this item on its own and deduct that cost from the raw material cost, like the pre-v16 scrap items. % of Component Cost allocates a percentage of the remaining raw material cost."
+msgstr "Les valeurs Taux d'évaluation et Manuel sont appliquées à cet article individuellement et ce coût est déduit du coût des matières premières, comme pour les articles de rebut avant la version 16. % du coût des composants alloue un pourcentage du coût restant des matières premières."
 
 #: erpnext/stock/doctype/item/item.py:1873
 msgid "Valuation Rate cannot be negative."

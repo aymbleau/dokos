@@ -19,6 +19,12 @@ from erpnext.manufacturing.page.shop_floor import shop_floor
 from erpnext.manufacturing.utils import submit_or_keep_draft
 from erpnext.tests.utils import ERPNextTestSuite
 
+# @dokos: the percentage-allocation option of `valuation_type`, pinned once so a rename
+# upstream (PR #59021 renamed "% of FG Cost" to this) cannot leave the guards below
+# asserting on a literal the Select no longer offers -- see
+# TestDokosBomSecondaryItemCostAllocation.test_percentage_valuation_type_literal_still_exists.
+PERCENTAGE_VALUATION_TYPE = "% of Component Cost"
+
 
 class TestDokosShopFloorSubOperations(ERPNextTestSuite):
 	"""Guard the @dokos "complete a specific sub-operation from the operator interface"
@@ -233,7 +239,7 @@ class TestDokosBomSecondaryItemCostAllocation(ERPNextTestSuite):
 			stock_qty=1.0,
 		)
 		pct_row = _FakeBOMRow(
-			valuation_type="% of FG Cost",
+			valuation_type=PERCENTAGE_VALUATION_TYPE,
 			cost=0.0,
 			base_cost=0.0,
 			cost_allocation_per=allocation_per,
@@ -285,7 +291,7 @@ class TestDokosBomSecondaryItemCostAllocation(ERPNextTestSuite):
 		from erpnext.manufacturing.doctype.bom.bom import BOM
 
 		own_row = _FakeBOMRow(valuation_type="Manual", cost=200.0, cost_allocation_per=30.0)
-		pct_row = _FakeBOMRow(valuation_type="% of FG Cost", cost=0.0, cost_allocation_per=20.0)
+		pct_row = _FakeBOMRow(valuation_type=PERCENTAGE_VALUATION_TYPE, cost=0.0, cost_allocation_per=20.0)
 		doc = _FakeBOM(
 			secondary_items=[own_row, pct_row],
 			raw_material_cost=1000.0,
@@ -311,12 +317,47 @@ class TestDokosBomSecondaryItemCostAllocation(ERPNextTestSuite):
 		from erpnext.manufacturing.doctype.bom.bom import BOM
 
 		doc = _FakeBOM(
-			secondary_items=[_FakeBOMRow(valuation_type="% of FG Cost", cost_allocation_per=None)],
+			secondary_items=[_FakeBOMRow(valuation_type=PERCENTAGE_VALUATION_TYPE, cost_allocation_per=None)],
 			cost_allocation_per="100",
 		)
 
 		# Upstream PR #58979: unset/string percentages must not raise TypeError here.
 		BOM.validate_total_cost_allocation(doc)
+
+	def test_percentage_valuation_type_literal_still_exists(self):
+		"""@dokos: the literal the guards above build their rows with must be a real option.
+
+		``calculate_secondary_items_costs`` selects the percentage rows *negatively*
+		(``valuation_type not in ("Valuation Rate", "Manual")``), so any string at all --
+		including one upstream has renamed away -- lands in the percentage branch and keeps
+		these guards green. MR !11855 (upstream PR #59021) renamed ``% of FG Cost`` to
+		``% of Component Cost`` and updated upstream's own tests, but not this fork-owned
+		file: the guards went on asserting a value the Select no longer offers. Read the
+		DocType JSON from *source* rather than the Meta -- a form-builder/port clobber of the
+		options string lands in git long before the site is migrated (cf. MR !11683).
+		"""
+		import json
+		from pathlib import Path
+
+		app_path = Path(frappe.get_app_path("erpnext"))
+		doctypes = {
+			"BOM Secondary Item": app_path
+			/ "manufacturing/doctype/bom_secondary_item/bom_secondary_item.json",
+			"Stock Entry Detail": app_path / "stock/doctype/stock_entry_detail/stock_entry_detail.json",
+			"Subcontracting Receipt Item": app_path
+			/ "subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json",
+		}
+
+		for doctype, path in doctypes.items():
+			fields = json.loads(path.read_text())["fields"]
+			options = next(f["options"] for f in fields if f["fieldname"] == "valuation_type")
+			self.assertIn(
+				PERCENTAGE_VALUATION_TYPE,
+				[o for o in options.split("\n") if o],
+				f"{doctype}.valuation_type no longer offers {PERCENTAGE_VALUATION_TYPE!r} -- "
+				"upstream renamed it and the dokos guards in this file now build their rows "
+				"with a dead literal, which the negative `not in (...)` branch silently accepts",
+			)
 
 
 class TestDokosBomSecondaryItemLegacyFields(ERPNextTestSuite):
