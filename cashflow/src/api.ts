@@ -70,6 +70,12 @@ export const api = {
       bank_transactions: names,
       category,
     }),
+  createEntry: (doc: Record<string, unknown>) =>
+    frappeRequest({
+      url: "/api/method/frappe.client.insert",
+      method: "POST",
+      params: { doc: { doctype: "Cash Flow Forecast Entry", ...doc } },
+    }) as Promise<{ name: string }>,
   deleteEntry: (name: string) =>
     frappeRequest({
       url: "/api/method/frappe.client.delete",

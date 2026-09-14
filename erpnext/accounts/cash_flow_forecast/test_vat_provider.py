@@ -5,9 +5,9 @@
 
 The provider is driven by three things: the company's regime (franchise, réel
 simplifié, réel normal), its exigibility (débits / encaissements / mixte) and
-the VAT account map. The map is stubbed here — building a full French company
+the VAT account map. The map is stubbed here · building a full French company
 with its Plan Comptable Général for every case would test the chart, not the
-provider — while everything else (the ledger movements, the settlement learner,
+provider · while everything else (the ledger movements, the settlement learner,
 the declarations) is real.
 """
 

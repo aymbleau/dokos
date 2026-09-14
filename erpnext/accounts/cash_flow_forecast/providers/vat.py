@@ -16,13 +16,13 @@ This provider replaces it. Its account map comes from
 when it is empty), never from ``tax_type``, and its calendar comes from the
 company's regime:
 
-* **Franchise en base** — nothing is due, nothing is forecast;
-* **Réel normal** — one declaration per month, quarter or year: a submitted
+* **Franchise en base** · nothing is due, nothing is forecast;
+* **Réel normal** · one declaration per month, quarter or year: a submitted
   ``France Tax Declaration Preparation`` wins (its frozen ``amount_to_pay`` at
   its ``payment_due_date``), otherwise the period is computed from the control
   accounts and from the VAT that the invoices still to be paid will make
   exigible;
-* **Réel simplifié** — no periodic declaration: two instalments (55 % in July,
+* **Réel simplifié** · no periodic declaration: two instalments (55 % in July,
   40 % in December) on the previous year's VAT, then the CA12 balance in May.
 
 **Exigibility** is the same rule as the declaration's: what sits on a *control*
@@ -31,7 +31,7 @@ account is exigible, what sits on a *suspense* account is not yet. Under
 in the period of the invoice and the payment adds nothing. Under
 ``Encaissements`` (or ``Mixte``, line by line) the remaining suspense balance of
 every invoice still expected by ``Receivables`` / ``Payables`` lands in the
-period of its expected payment date — which is why this provider is registered
+period of its expected payment date · which is why this provider is registered
 **after** them and reads their items from ``context.items_by_provider``.
 
 The payment date is ``period_end`` + 1 month, on the day the DGFiP actually

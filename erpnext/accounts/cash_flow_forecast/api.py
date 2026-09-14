@@ -185,7 +185,7 @@ def save_cell(
 		doc = frappe.get_doc(
 			{
 				"doctype": "Cash Flow Forecast Entry",
-				"description": _("{0} — {1}").format(category, period.label),
+				"description": _("{0} · {1}").format(category, period.label),
 				**values,
 			}
 		).insert()
@@ -214,7 +214,7 @@ def apply_generator(
 	doc = frappe.get_doc(
 		{
 			"doctype": "Cash Flow Forecast Entry",
-			"description": description or _("{0} — {1}").format(category, _(entry_type)),
+			"description": description or _("{0} · {1}").format(category, _(entry_type)),
 			"company": filters.company,
 			"cash_flow_category": category,
 			"category": flow,

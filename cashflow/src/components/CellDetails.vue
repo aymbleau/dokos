@@ -51,15 +51,12 @@
 								<td class="py-1.5 pr-3">
 									<a
 										v-if="item.voucher_no && item.voucher_type"
-										href="#"
+										:href="
+											deskHref(formRoute(item.voucher_type, item.voucher_no), deskBase)
+										"
 										class="text-ink-blue-link hover:underline"
-										@click.prevent="
-											emit(
-												'navigate',
-												`/app/${slug(item.voucher_type)}/${encodeURIComponent(
-													item.voucher_no
-												)}`
-											)
+										@click="
+											followLink($event, formRoute(item.voucher_type, item.voucher_no))
 										"
 										>{{ item.meta?.label || item.voucher_no }}</a
 									>
@@ -72,7 +69,7 @@
 										class="mt-0.5 text-xs text-ink-gray-5"
 									>
 										{{
-											__("Overdue — spread over {0} periods", [
+											__("Overdue · spread over {0} periods", [
 												item.meta.spread_periods,
 											])
 										}}
@@ -95,11 +92,7 @@
 										v-if="item.meta?.spread_periods > 1"
 										class="text-xs font-normal text-ink-gray-5"
 									>
-										{{
-											__("of {0}", [
-												formatMoney(item.meta.spread_total, currency),
-											])
-										}}
+										{{ __("of {0}", [formatMoney(item.meta.spread_total, currency)]) }}
 									</p>
 								</td>
 								<td class="py-1.5 pl-2 text-right">
@@ -141,14 +134,17 @@
 								</td>
 								<td class="py-1.5 pr-3">
 									<a
-										href="#"
+										:href="
+											deskHref(
+												formRoute('Bank Transaction', transaction.name),
+												deskBase
+											)
+										"
 										class="text-ink-blue-link hover:underline"
-										@click.prevent="
-											emit(
-												'navigate',
-												`/app/bank-transaction/${encodeURIComponent(
-													transaction.name
-												)}`
+										@click="
+											followLink(
+												$event,
+												formRoute('Bank Transaction', transaction.name)
 											)
 										"
 										>{{ transaction.description || transaction.name }}</a
@@ -216,7 +212,7 @@
 					<Button variant="ghost" @click="emit('navigate', '/app/query-report/Cash Flow Budget')">{{
 						__("Report")
 					}}</Button>
-					<Button variant="subtle" @click="emit('navigate', newEntryRoute)">{{
+					<Button variant="subtle" @click="emit('new-entry', category, periodKey)">{{
 						__("Add a forecast")
 					}}</Button>
 				</div>
@@ -231,6 +227,7 @@ import { Badge, Button, Dialog, Select, TabButtons } from "frappe-ui";
 import { api } from "../api";
 import { __ } from "../translation";
 import { formatDate, formatMoney } from "../lib/format";
+import { deskHref, isNewTabClick } from "../lib/links";
 import type { CellDetails, Filters, Forecast } from "../types";
 
 const props = defineProps<{
@@ -242,11 +239,13 @@ const props = defineProps<{
 	periodKey: string;
 	label: string;
 	currency: string;
+	deskBase: string;
 }>();
 const emit = defineEmits<{
 	(e: "update:open", value: boolean): void;
 	(e: "changed"): void;
 	(e: "navigate", route: string): void;
+	(e: "new-entry", category: string | null, periodKey: string): void;
 }>();
 
 const details = ref<CellDetails | null>(null);
@@ -271,13 +270,6 @@ const categoryOptions = computed(() => [
 		.filter((c) => !c.is_group && c.flow === props.flow)
 		.map((c) => ({ label: c.name, value: c.name })),
 ]);
-const newEntryRoute = computed(() => {
-	const params = new URLSearchParams({
-		company: props.filters.company,
-		cash_flow_category: props.category || "",
-	});
-	return `/app/cash-flow-forecast-entry/new?${params.toString()}`;
-});
 
 async function fetchDetails() {
 	if (!props.open) return;
@@ -310,8 +302,15 @@ async function deleteEntry(name: string) {
 	emit("changed");
 }
 
-function slug(doctype: string) {
-	return doctype.toLowerCase().replace(/ /g, "-");
+function formRoute(doctype: string, name: string) {
+	return `/app/${doctype.toLowerCase().replace(/ /g, "-")}/${encodeURIComponent(name)}`;
+}
+
+// a real href lets ctrl, cmd, shift and middle clicks open the form in a new tab natively
+function followLink(event: MouseEvent, route: string) {
+	if (isNewTabClick(event)) return;
+	event.preventDefault();
+	emit("navigate", route);
 }
 
 function provenanceLabel(value: string | null) {

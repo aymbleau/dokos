@@ -3,19 +3,19 @@
 
 """Tests for the forecast providers reading documents Dokos already carries.
 
-- ``SepaDirectDebits`` — collection date of a submitted SEPA file, and the
+- ``SepaDirectDebits`` · collection date of a submitted SEPA file, and the
   hand-off that keeps ``UnreconciledPayments`` from counting the same money
-- ``PaymentOrders`` — supplier batches at the order's payment date, without
+- ``PaymentOrders`` · supplier batches at the order's payment date, without
   duplicating what the payables provider already emitted
-- ``UnreconciledJournalEntries`` — bank journal entries booked before the
+- ``UnreconciledJournalEntries`` · bank journal entries booked before the
   statement line arrives
 
 The PSP payouts (``payments``) and the employee advances (``hrms``) live in
 their own apps and are tested there
 (``payments.payments.cash_flow.test_payouts``,
 ``hrms.hr.cash_flow.test_employee_advances``); what is checked here is that the
-hook of each app is wired to the forecast — see the structural guards in
-``erpnext.tests.test_dokos_specificities``.
+hook of each app is wired to the forecast · see the structural guards in
+``erpnext.tests.dokos_specificities.structural``.
 """
 
 import frappe
