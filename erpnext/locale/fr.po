@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-13 03:15+0000\n"
+"POT-Creation-Date: 2026-09-14 03:18+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -25306,8 +25306,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:2097
-#: erpnext/tests/test_dokos_specificities.py:2100
+#: erpnext/tests/test_dokos_specificities.py:2102
+#: erpnext/tests/test_dokos_specificities.py:2105
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -87414,7 +87414,7 @@ msgstr "{0} {1} : Un Fournisseur est requis pour le Compte Créditeur {2}"
 #: erpnext/accounts/cash_flow_forecast/diagnostics.py:245
 #, python-brace-format
 msgid "{0} · {1}"
-msgstr ""
+msgstr "{0} · {1}"
 
 #: erpnext/regional/france/fec_validation.py:428
 #, python-brace-format
@@ -87435,7 +87435,7 @@ msgstr "{0} écriture(s) ne sont pas équilibrées : {1}"
 #: erpnext/accounts/cash_flow_forecast/api.py:217
 #, python-brace-format
 msgid "{0} — {1}"
-msgstr ""
+msgstr "{0} — {1}"
 
 #: erpnext/projects/doctype/project/project_list.js:6
 #, python-brace-format
