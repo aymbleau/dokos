@@ -60,7 +60,7 @@ class CashFlowProvider:
 	``get_items``. ``context`` is a frappe._dict with at least: company,
 	bank_accounts, scenario, period_start (today), period_end, today,
 	granularity, mode, behavior (PaymentBehavior) and resolver
-	(CategoryResolver). ``section`` is "Inflow" or "Outflow" — the section the
+	(CategoryResolver). ``section`` is "Inflow" or "Outflow" · the section the
 	provider was registered under.
 
 	``modes`` lists the forecast modes the provider takes part in; sources

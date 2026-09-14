@@ -12,7 +12,7 @@ erpnext.accounts.load_cash_flow_widget = async function () {
 
 	const response = await fetch(WIDGET_ASSET_BASE + "manifest.json", { cache: "no-cache" });
 	if (!response.ok) {
-		throw new Error("Cash flow forecast widget is missing — run `yarn build` in apps/erpnext/cashflow.");
+		throw new Error("Cash flow forecast widget is missing · run `yarn build` in apps/erpnext/cashflow.");
 	}
 	const manifest = await response.json();
 	await frappe.require([WIDGET_ASSET_BASE + manifest.js, WIDGET_ASSET_BASE + manifest.css]);

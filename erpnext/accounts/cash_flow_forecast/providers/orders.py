@@ -28,7 +28,7 @@ class OpenOrders(CashFlowProvider):
 	payables provider, so only the unbilled portion is projected here. Advances
 	already collected are deducted, and so are the down-payment invoices issued
 	against the order: they carry no ``so_detail`` so they never move
-	``per_billed``, and without this the acompte was forecast twice — once as an
+	``per_billed``, and without this the acompte was forecast twice · once as an
 	open invoice, once inside the order's unbilled balance.
 
 	When the order carries a payment schedule, the expected amount is spread
@@ -138,7 +138,7 @@ class OpenOrders(CashFlowProvider):
 		``purchase_order`` but no ``so_detail``, so they never move
 		``per_billed``. Line amounts are net when the invoice kept its taxes and
 		gross when the down payment was split per VAT rate, hence the
-		``grand_total / net_total`` scaling — both shapes end up on the amount
+		``grand_total / net_total`` scaling · both shapes end up on the amount
 		the customer actually owes.
 		"""
 		invoice = frappe.qb.DocType(self.invoice_doctype)

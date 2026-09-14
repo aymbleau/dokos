@@ -11,7 +11,7 @@ everything it covers.
 Two de-duplications matter here:
 
 1. a reference that already produced a **Payment Entry** is cash that
-   ``UnreconciledPayments`` forecasts — those rows are skipped;
+   ``UnreconciledPayments`` forecasts · those rows are skipped;
 2. a reference that an earlier provider of the same run already emitted (the
    payables of an invoice waiting to be paid) is skipped too, so the order
    never adds a second outflow for the same invoice. The order's date is still

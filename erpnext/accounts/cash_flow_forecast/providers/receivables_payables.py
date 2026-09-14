@@ -52,7 +52,7 @@ class OutstandingInvoices(CashFlowProvider):
 			outstanding = flt(
 				row.remaining_balance if row.get("remaining_balance") is not None else row.outstanding
 			)
-			# @dokos: a credit note has a negative outstanding — it reduces the
+			# @dokos: a credit note has a negative outstanding · it reduces the
 			# inflow of a customer and the outflow of a supplier instead of being
 			# dropped. Only a fully settled row is skipped.
 			if not outstanding:
@@ -81,7 +81,7 @@ class OutstandingInvoices(CashFlowProvider):
 
 		A Payment Order is an instruction already given to the bank: it beats
 		both the ageing and a hold flag nobody cleared. Failing that, an invoice
-		put on hold is expected at its release date — and an invoice held with
+		put on hold is expected at its release date · and an invoice held with
 		no release date is not expected at all, since its date is precisely what
 		the user has not decided yet. Everything else falls back to the due date
 		shifted by the party's observed delay.

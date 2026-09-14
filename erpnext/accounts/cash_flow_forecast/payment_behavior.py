@@ -35,7 +35,7 @@ class PaymentBehavior:
 	A party is only judged on its own record once it has ``MIN_OBSERVATIONS``
 	payments; below that the expectation falls back to the median of its
 	commercial group (Customer Group / Supplier Group), then to the company's
-	median across every party, then to 0 — the contractual payment terms.
+	median across every party, then to 0 · the contractual payment terms.
 
 	Delays stay signed: a company that pays its suppliers eleven days early has
 	a median of -11, and that is exactly what the forecast has to project. The
@@ -166,7 +166,7 @@ def _clamp(delay):
 
 
 def _weighted_median(samples):
-	"""Median of ``(value, weight)`` pairs — the value where half the weight sits.
+	"""Median of ``(value, weight)`` pairs · the value where half the weight sits.
 
 	Falls back to the plain median when every weight is equal, so the recency
 	rule only changes the answer when the recent observations disagree with the
