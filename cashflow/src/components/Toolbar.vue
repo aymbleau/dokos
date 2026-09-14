@@ -85,6 +85,7 @@ const emit = defineEmits<{
 	(e: "refresh"): void;
 	(e: "export"): void;
 	(e: "navigate", route: string): void;
+	(e: "new-entry"): void;
 }>();
 
 const filters = props.filters;
@@ -128,7 +129,7 @@ const actions = computed(() => [
 	{
 		label: __("New forecast entry"),
 		icon: "lucide-plus",
-		onClick: () => emit("navigate", "/app/cash-flow-forecast-entry/new"),
+		onClick: () => emit("new-entry"),
 	},
 	{
 		label: props.proposals

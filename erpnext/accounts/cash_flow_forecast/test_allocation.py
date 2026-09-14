@@ -223,7 +223,7 @@ class TestCashFlowAllocation(ERPNextTestSuite):
 
 	def test_payroll_line_on_a_payable_typed_account_resolves_by_prefix(self):
 		"""@dokos: the legacy French chart types 421 (net salaries) as Payable
-		although the line carries no party — it must not fall into Uncategorised."""
+		although the line carries no party · it must not fall into Uncategorised."""
 		from erpnext.accounts.cash_flow_forecast.test_cash_flow_forecast import make_payroll_account
 
 		account = make_payroll_account("_Test CF Net Salaries", "42100000")

@@ -5,14 +5,14 @@
 Tests for the cash flow forecast engine.
 
 Covers:
-- periods.get_period_list — weekly and monthly grids, period bucketing
-- ManualForecastEntries — scenario filtering, probability weighting, repeats
-- CashFlowForecast engine — row shaping, running balances, chart and KPIs
-- OpenOrders — unbilled amounts, payment schedule split, fallback dates
-- PayrollProjection — projection schedule and signs (VAT: test_vat_provider.py)
-- Scenarios — source exclusion, adjustments, threshold flags and alerts
-- Snapshots — projection storage and accuracy observations
-- api.get_forecast — serialization, comparison runs, permission gate
+- periods.get_period_list · weekly and monthly grids, period bucketing
+- ManualForecastEntries · scenario filtering, probability weighting, repeats
+- CashFlowForecast engine · row shaping, running balances, chart and KPIs
+- OpenOrders · unbilled amounts, payment schedule split, fallback dates
+- PayrollProjection · projection schedule and signs (VAT: test_vat_provider.py)
+- Scenarios · source exclusion, adjustments, threshold flags and alerts
+- Snapshots · projection storage and accuracy observations
+- api.get_forecast · serialization, comparison runs, permission gate
 """
 
 from datetime import date
@@ -1011,7 +1011,7 @@ class TestLegacySourceAlias(ERPNextTestSuite):
 
 
 # @dokos ----------------------------------------------------------------------
-# Phase 4 — engine defects: post-dated payments, credit notes, invoices on hold,
+# Phase 4 · engine defects: post-dated payments, credit notes, invoices on hold,
 # unreconciled payments, confidence weighting, overdue ageing, stale orders and
 # down payments. Each test below is the regression guard of one of them.
 

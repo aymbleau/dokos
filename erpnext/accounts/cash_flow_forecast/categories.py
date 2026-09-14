@@ -49,7 +49,7 @@ DEFAULT_CATEGORIES = [
 	),
 	("subscriptions", "Subscriptions", "Inflow", [], "Subscriptions", "#7edaa1", "inflows"),
 	("grants", "Grants and subsidies", "Inflow", ["74"], None, "#a8e6be", "inflows"),
-	# @dokos: 4191 "clients — avances et acomptes reçus". A down payment received
+	# @dokos: 4191 "clients · avances et acomptes reçus". A down payment received
 	# on an order is cash in, and it has nothing to do with the revenue accounts:
 	# without this prefix every acompte landed in "Uncategorised".
 	("customer_advances", "Customer advances", "Inflow", ["419"], None, "#8fd9ab", "inflows"),
@@ -84,7 +84,7 @@ DEFAULT_CATEGORIES = [
 		"#e03434",
 		"outflows",
 	),
-	# @dokos: 4091 "fournisseurs — avances et acomptes versés", the mirror of 4191
+	# @dokos: 4091 "fournisseurs · avances et acomptes versés", the mirror of 4191
 	("supplier_advances", "Supplier advances", "Outflow", ["409"], None, "#e35a5a", "outflows"),
 	("rent", "Rent and utilities", "Outflow", ["613", "614", "6061"], None, "#b41d1d", "outflows"),
 	("supplies", "Maintenance and supplies", "Outflow", ["606", "615"], None, "#f79596", "outflows"),
@@ -118,7 +118,7 @@ DEFAULT_CATEGORIES = [
 	# provider; VATPayable owns it now (legacy rows are read through
 	# ``LEGACY_SOURCE_ALIASES`` and rewritten by a patch)
 	# @dokos: 4455 is what is due to the DGFiP, 4457 / 4456 the VAT collected and
-	# deducted on the invoices themselves — the tax share of a receipt or of a
+	# deducted on the invoices themselves · the tax share of a receipt or of a
 	# supplier payment belongs on the VAT row, not in the revenue or expense ones
 	("vat", "VAT", "Outflow", ["4455", "4456", "4457"], "VAT", "#941616", "outflows"),
 	("loan_repayments", "Loan repayments", "Outflow", ["16", "168"], None, "#4d0e0e", "outflows"),
@@ -323,7 +323,7 @@ def _refresh_forecast_source(name: str, forecast_source: str | None):
 	"""@dokos: keep the source of a default category in step with the code.
 
 	``forecast_source`` is a system field (which provider fills the row), not a
-	user mapping: when a provider is renamed — "Taxes" became "VAT" — the
+	user mapping: when a provider is renamed · "Taxes" became "VAT" · the
 	existing trees have to follow, or the category silently stops receiving its
 	items. Only an empty value or the legacy name of *this* source is rewritten,
 	so a category the user pointed at another provider keeps its choice.

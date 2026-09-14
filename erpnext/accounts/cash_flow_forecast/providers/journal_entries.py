@@ -9,8 +9,8 @@ Until the bank transaction is matched, that movement is neither an actual (no
 bank line) nor a payable (no party, no invoice): without this provider it is
 simply missing from the forecast.
 
-``Journal Entry.unreconciled_amount`` — maintained by ``update_unreconciled_amount``
-on every submit — is what the reconciliation still owes, and the per-line copy
+``Journal Entry.unreconciled_amount`` · maintained by ``update_unreconciled_amount``
+on every submit · is what the reconciliation still owes, and the per-line copy
 on ``Journal Entry Account`` says on which bank account and in which direction.
 Only the company's own bank accounts count (a cash account or an internal
 clearing account is not the bank balance the forecast projects), restricted to
