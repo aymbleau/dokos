@@ -4,10 +4,10 @@
 """Tests for the bank-feed half of the cash flow forecast.
 
 Covers:
-- Bank Transaction ``status = "Pending"`` — the operations the feed only announces:
+- Bank Transaction ``status = "Pending"`` · the operations the feed only announces:
   excluded from the actuals, from the opening balance and from the reconciliation
   lists, never reconcilable, never allocated.
-- ``providers.opening_balance`` — the synced-balance anchor, the feed fallback, the
+- ``providers.opening_balance`` · the synced-balance anchor, the feed fallback, the
   ledger fallback and the feed-vs-ledger delta exposed on the payload.
 """
 

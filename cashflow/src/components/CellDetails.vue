@@ -69,7 +69,7 @@
 										class="mt-0.5 text-xs text-ink-gray-5"
 									>
 										{{
-											__("Overdue — spread over {0} periods", [
+											__("Overdue · spread over {0} periods", [
 												item.meta.spread_periods,
 											])
 										}}

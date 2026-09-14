@@ -6,14 +6,14 @@
 A submitted ``Sepa Direct Debit`` carries a requested collection date and the
 Payment Entries it collects. The XML file is with the bank, the mandates are
 signed: unless a debit is rejected, that money lands on the account on the
-collection date — not on the invoice due date, and not on the posting date of
+collection date · not on the invoice due date, and not on the posting date of
 the Payment Entry.
 
 The Payment Entries of a SEPA file are also seen by ``UnreconciledPayments``
 (they are submitted and not yet matched with a bank transaction). To keep the
 inflow from being counted twice, this provider publishes the payment entries it
-consumed in ``context.future_payment_entries`` — the set every payment-level
-provider excludes — and, for the drill-down, in ``context.sepa_payment_entries``.
+consumed in ``context.future_payment_entries`` · the set every payment-level
+provider excludes · and, for the drill-down, in ``context.sepa_payment_entries``.
 """
 
 from collections import defaultdict
@@ -111,7 +111,7 @@ class SepaDirectDebits(CashFlowProvider):
 
 	@staticmethod
 	def _by_mandate(rows, payments):
-		"""``{(file, party): [row]}`` — one group per collection date and mandate."""
+		"""``{(file, party): [row]}`` · one group per collection date and mandate."""
 		grouped = defaultdict(list)
 		for row in rows:
 			payment = payments.get(row.payment_entry)

@@ -111,7 +111,7 @@ def allocate(doc, resolver: CategoryResolver | None = None) -> list[dict]:
 	doc.cash_flow_category = main["cash_flow_category"] if main else None
 	doc.cash_flow_provenance = main["provenance"] if main else None
 
-	# @dokos: reconciliation is also where a French tax obligation gets closed — a DGFiP debit
+	# @dokos: reconciliation is also where a French tax obligation gets closed · a DGFiP debit
 	# whose label names the VAT period settles that period's declaration. Kept in the
 	# declaration module; this is only the single place every reconciliation goes through.
 	_close_vat_declaration(doc)
@@ -202,7 +202,7 @@ def _invoice_weights(doctype: str, name: str, account_field: str) -> dict:
 
 	Weighting only the item lines (``base_net_amount``) while distributing a
 	payment made of net *and* tax meant the VAT share of every receipt inflated
-	the revenue categories by the VAT rate — 200 € of a 1 200 € receipt landing
+	the revenue categories by the VAT rate · 200 € of a 1 200 € receipt landing
 	on "Services revenue" instead of on the VAT row. The tax rows carry their
 	own weight, keyed by ``account_head``, so the 4457 / 4456 share resolves to
 	the VAT category through the chart of accounts like any other movement.

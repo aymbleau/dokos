@@ -119,7 +119,7 @@ const context = computed(() =>
 	[props.filters.company, props.filters.scenario || __("Baseline")].filter(Boolean).join(" · ")
 );
 const defaultDescription = computed(() =>
-	category.value && props.period ? `${category.value} — ${props.period.label}` : category.value
+	category.value && props.period ? `${category.value} · ${props.period.label}` : category.value
 );
 const canSave = computed(() => Boolean(category.value && date.value && Number(amount.value)));
 const fullFormRoute = computed(() => {

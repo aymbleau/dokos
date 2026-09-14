@@ -35,7 +35,7 @@
 					<span class="shrink-0 text-base" aria-hidden="true">{{ icon(diagnostic.severity) }}</span>
 					<div class="flex-1">
 						<p class="text-sm font-medium">
-							<span class="sr-only">{{ severityLabel(diagnostic.severity) }} — </span>
+							<span class="sr-only">{{ severityLabel(diagnostic.severity) }} · </span>
 							{{ diagnostic.title }}
 						</p>
 						<p class="mt-0.5 text-sm text-ink-gray-6">{{ diagnostic.message }}</p>
@@ -84,7 +84,11 @@
 				</div>
 			</li>
 			<li v-if="dismissedCount" class="text-xs text-ink-gray-5">
-				<button type="button" class="underline underline-offset-2" @click="showDismissed = !showDismissed">
+				<button
+					type="button"
+					class="underline underline-offset-2"
+					@click="showDismissed = !showDismissed"
+				>
 					{{
 						showDismissed
 							? __("Hide dismissed checks")
@@ -181,7 +185,11 @@ async function run(diagnostic: Diagnostic) {
 	if (!action.method) return;
 	running.value = diagnostic.code;
 	try {
-		await frappeRequest({ url: `/api/method/${action.method}`, method: "POST", params: action.args || {} });
+		await frappeRequest({
+			url: `/api/method/${action.method}`,
+			method: "POST",
+			params: action.args || {},
+		});
 		emit("changed");
 	} finally {
 		running.value = null;
