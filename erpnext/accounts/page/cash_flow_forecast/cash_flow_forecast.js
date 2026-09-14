@@ -36,19 +36,18 @@ frappe.pages["cash-flow-forecast"].on_page_load = function (wrapper) {
 			widget.mount($body[0], {
 				company: route_options.company || frappe.defaults.get_user_default("Company"),
 				filters: route_options.filters,
+				// @dokos: links carry this desk's own prefix (/desk on Dodock, /app on Frappe)
+				deskBase: window.location.pathname.split("/")[1] || "app",
 				onNavigate: (route) => {
-					if (route.startsWith("/app/")) {
-						frappe.set_route(
-							route
-								.replace(/^\/app\//, "")
-								.split("?")[0]
-								.split("/")
-						);
-						const query = route.split("?")[1];
-						if (query) frappe.route_options = Object.fromEntries(new URLSearchParams(query));
-					} else {
+					const desk_route = route.match(/^\/(?:app|desk)\/(.*)$/);
+					if (!desk_route) {
 						window.open(route, "_blank");
+						return;
 					}
+					const [path, query] = desk_route[1].split("?");
+					// route options are read by the next page's render: set them first
+					if (query) frappe.route_options = Object.fromEntries(new URLSearchParams(query));
+					frappe.set_route(path.split("/").map(decodeURIComponent));
 				},
 			});
 			wrapper.cash_flow_widget = widget;
@@ -56,9 +55,11 @@ frappe.pages["cash-flow-forecast"].on_page_load = function (wrapper) {
 		.catch((error) => {
 			$body.html(`<div class="text-muted p-4">${frappe.utils.escape_html(error.message)}</div>`);
 		});
-};
 
-frappe.pages["cash-flow-forecast"].on_page_hide = function (wrapper) {
-	const $body = wrapper.page && wrapper.page.main.find(".cash-flow-forecast-body")[0];
-	if (wrapper.cash_flow_widget && $body) wrapper.cash_flow_widget.unmount($body);
+	// @dokos: the desk never fires on_page_hide. A modal left open locks pointer events on
+	// <body>, which would make the next page unclickable: close it when the route leaves.
+	frappe.router.on("change", () => {
+		if (frappe.get_route()[0] === "cash-flow-forecast") return;
+		if (wrapper.cash_flow_widget) wrapper.cash_flow_widget.closeOverlays($body[0]);
+	});
 };

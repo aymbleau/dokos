@@ -10,6 +10,7 @@
 			@refresh="load"
 			@export="exportCsv"
 			@navigate="navigate"
+			@new-entry="openNewEntry()"
 		/>
 
 		<div
@@ -107,8 +108,10 @@
 			:period-key="details.periodKey"
 			:label="details.label"
 			:currency="currency"
+			:desk-base="deskBase"
 			@changed="load"
 			@navigate="navigate"
+			@new-entry="openNewEntry"
 		/>
 		<CellEditor
 			v-model:open="editor.open"
@@ -127,11 +130,20 @@
 			:entry-type="generator.entryType"
 			@saved="load"
 		/>
+		<ForecastEntryDialog
+			v-model:open="entry.open"
+			:filters="filters"
+			:forecast="forecast"
+			:category="entry.category"
+			:period="entry.period"
+			@saved="load"
+			@navigate="navigate"
+		/>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
 import { Button } from "frappe-ui";
 import Toolbar from "./components/Toolbar.vue";
 import KpiCards from "./components/KpiCards.vue";
@@ -141,6 +153,7 @@ import ForecastGrid from "./components/ForecastGrid.vue";
 import CellDetails from "./components/CellDetails.vue";
 import CellEditor from "./components/CellEditor.vue";
 import GeneratorDialog from "./components/GeneratorDialog.vue";
+import ForecastEntryDialog from "./components/ForecastEntryDialog.vue";
 import { api } from "./api";
 import { __ } from "./translation";
 import { formatMoney } from "./lib/format";
@@ -183,6 +196,7 @@ const grid = ref<InstanceType<typeof ForecastGrid> | null>(null);
 
 const currency = computed(() => forecast.value?.currency || "EUR");
 const compareFirstBreach = computed(() => forecast.value?.compare?.alerts?.[0]?.period || null);
+const deskBase = computed(() => props.deskBase || "app");
 
 let settingsApplied = false;
 
@@ -251,6 +265,31 @@ onMounted(() => {
 	load();
 });
 
+// ---- overlays -----------------------------------------------------------
+
+/**
+ * reka's modal layers (dialogs, dropdown menus) set `pointer-events: none` on <body> and
+ * restore it when they unmount, after their leave animation. Opening a dialog while a menu
+ * is still closing, or leaving the page while a dialog is, leaves the body locked: wait
+ * for the release first.
+ */
+async function bodyReleased(timeout = 300) {
+	await nextTick();
+	const deadline = Date.now() + timeout;
+	while (document.body.style.pointerEvents === "none" && Date.now() < deadline) {
+		await new Promise((resolve) => setTimeout(resolve, 20));
+	}
+}
+
+function closeOverlays() {
+	details.open = false;
+	editor.open = false;
+	generator.open = false;
+	entry.open = false;
+}
+
+defineExpose({ closeOverlays });
+
 // ---- cell interactions --------------------------------------------------
 
 const details = reactive({
@@ -268,6 +307,7 @@ const editor = reactive({
 	propagate: false,
 });
 const generator = reactive({ open: false, category: "", entryType: "Average of past periods" });
+const entry = reactive({ open: false, category: "", period: null as Period | null });
 
 function openDetails(row: Row, period: Period) {
 	if (!row.flow) return;
@@ -287,9 +327,19 @@ function openEditor(row: Row, period: Period, options: { propagate?: boolean } =
 	editor.open = true;
 }
 
+async function openNewEntry(category: string | null = null, periodKey: string | null = null) {
+	closeOverlays();
+	await bodyReleased();
+	entry.category = category || "";
+	entry.period = forecast.value?.periods.find((p) => p.key === periodKey) || null;
+	entry.open = true;
+}
+
 async function openGenerator(row: Row, entryType: string) {
 	if (!row.category) return;
 	if (entryType === "Custom") {
+		// may come from the ⋯ menu, which is still closing
+		await bodyReleased();
 		generator.category = row.category;
 		generator.entryType = "Average + growth";
 		generator.open = true;
@@ -336,7 +386,9 @@ function exportCsv() {
 	URL.revokeObjectURL(link.href);
 }
 
-function navigate(route: string) {
+async function navigate(route: string) {
+	closeOverlays();
+	await bodyReleased();
 	if (props.onNavigate) props.onNavigate(route);
 	else window.open(route, "_blank");
 }

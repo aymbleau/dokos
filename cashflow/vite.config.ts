@@ -17,8 +17,12 @@ import frappeui from "frappe-ui/vite";
  * scripts, an ES module would never execute), every stylesheet rule prefixed under the
  * widget root so preflight and utilities cannot leak onto the desk, content-hashed file
  * names recorded in manifest.json (frappe.require cannot take a `?v=` query).
+ *
+ * Two elements carry the scope: the widget root inside the page and the body-level host
+ * overlays teleport to (see main.ts). `:is()` keeps an id's specificity, so the desk's
+ * own rules still lose to the widget's.
  */
-const ROOT = "#cash-flow-forecast";
+const ROOT = ":is(#cash-flow-forecast,#cash-flow-forecast-overlays)";
 const OUT_DIR = fileURLToPath(new URL("../erpnext/public/cashflow", import.meta.url));
 const BASENAME = "cash-flow-forecast";
 
