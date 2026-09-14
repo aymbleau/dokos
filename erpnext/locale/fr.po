@@ -30260,6 +30260,26 @@ msgstr "Fichier à renommer"
 msgid "Fill from realised movements"
 msgstr "Remplir à partir des mouvements réalisés"
 
+#: cashflow/src/components/ForecastEntryDialog.vue:17
+msgid "Select a category"
+msgstr "Sélectionnez une catégorie"
+
+#: cashflow/src/components/ForecastEntryDialog.vue:98
+msgid "Does not repeat"
+msgstr "Pas de répétition"
+
+#: cashflow/src/components/ForecastEntryDialog.vue:38
+msgid "Until"
+msgstr "Jusqu'au"
+
+#: cashflow/src/components/ForecastEntryDialog.vue:56
+msgid "Open full form"
+msgstr "Ouvrir le formulaire complet"
+
+#: cashflow/src/components/ForecastEntryDialog.vue:171
+msgid "Could not save the forecast entry"
+msgstr "Impossible d'enregistrer la prévision"
+
 #: erpnext/edi/doctype/code_list/code_list_import.js:66
 msgid "Filter"
 msgstr "Filtre"
