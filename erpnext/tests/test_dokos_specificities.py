@@ -295,7 +295,9 @@ leading "Data Entry" tab. None of it leaves a marker inside a .json, so a form-b
 doctype re-import drops it silently; the guards read the JSON from disk and assert field ORDER,
 not presence.
 - journal_entry.json opens with je_ux_tab / je_ux_html / details_tab (dropping details_tab
-  alone would pull every native field into the overlay tab)                  -> HERE (TestDokosJournalEntryLedgerUX)
+  alone would pull every native field into the overlay tab), and details_tab carries
+  show_dashboard so the Connections block renders there rather than on top of the entry
+  screen (dokos/dokos#703)                                                   -> HERE (TestDokosJournalEntryLedgerUX)
 - journal_entry_account.json keeps `project` inside the dimensions section    -> HERE (TestDokosJournalEntryLedgerUX)
 - Journal Entry Template keeps description / icon / color (gallery cards)     -> HERE (TestDokosJournalEntryLedgerUX)
 - Journal Entry Template Account keeps default_debit / default_credit / user_remark -> HERE (TestDokosJournalEntryLedgerUX)
@@ -5209,6 +5211,17 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 				fieldtype,
 				f"@dokos field {fieldname} changed fieldtype",
 			)
+
+		# Frappe prepends the form dashboard to the FIRST tab unless a Tab Break claims it
+		# (frappe/public/js/frappe/form/form.js, `show_dashboard`). Without this key the
+		# Connections block lands on top of the entry screen (dokos/dokos#703). It is a single
+		# marker-less JSON key — exactly what a form-builder re-export drops.
+		self.assertEqual(
+			fields["details_tab"].get("show_dashboard"),
+			1,
+			"@dokos show_dashboard dropped from details_tab: the Connections block moves back "
+			"to the top of the Data Entry tab",
+		)
 
 	def test_journal_entry_account_keeps_project_in_field_order(self):
 		# `project` was present in `fields` but missing from `field_order`, so Frappe appended
