@@ -7,8 +7,6 @@
 
 import frappe
 from frappe import _
-from frappe.core.doctype.user_permission.user_permission import get_user_permissions
-from frappe.permissions import get_allowed_docs_for_doctype
 from frappe.query_builder import Criterion
 from frappe.query_builder.functions import Count
 from frappe.utils import cint, flt, getdate
@@ -165,7 +163,7 @@ def get_warehouse_list(filters):
 	return (
 		frappe.qb.from_(warehouse)
 		.select(warehouse.name)
-		.where(condition & (warehouse.is_group == 0))
+		.where(condition)
 		.orderby(warehouse.name)
 		.run(as_dict=True)
 	)

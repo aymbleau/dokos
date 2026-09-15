@@ -8,7 +8,7 @@ from datetime import date
 import frappe
 from frappe import _, throw
 from frappe.model.document import Document
-from frappe.utils import DateTimeLikeObject, cint, formatdate, getdate, today
+from frappe.utils import cint, formatdate, getdate, today
 
 
 class OverlapError(frappe.ValidationError):

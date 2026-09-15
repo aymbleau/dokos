@@ -30,6 +30,7 @@ from erpnext.manufacturing.doctype.work_order.work_order import get_item_details
 from erpnext.setup.doctype.brand.brand import get_brand_defaults
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock.doctype.item.item import get_item_defaults
+from erpnext.stock.doctype.price_list.price_list import is_price_list_enabled
 from erpnext.stock.get_item_details import get_default_supplier, get_price_list_rate_for
 from erpnext.stock.stock_balance import get_indented_qty, update_bin_qty
 from erpnext.subcontracting.doctype.subcontracting_bom.subcontracting_bom import (
@@ -222,13 +223,18 @@ class MaterialRequest(BuyingController):
 		self.validate_pp_qty()
 		self.set_buying_price_list()
 
-		if self.buying_price_list and not frappe.get_value("Price List", self.buying_price_list, "buying"):
+	def set_buying_price_list(self):
+		if not is_valid_buying_price_list(self.buying_price_list):
 			self.buying_price_list = None
 
-		if not self.buying_price_list:
-			buying_price_list = frappe.defaults.get_defaults().buying_price_list
-			if frappe.has_permission("Price List", "read", buying_price_list):
-				self.buying_price_list = buying_price_list
+		if self.buying_price_list:
+			return
+
+		default_price_list = frappe.defaults.get_defaults().buying_price_list
+		if is_valid_buying_price_list(default_price_list) and frappe.has_permission(
+			"Price List", "read", default_price_list
+		):
+			self.buying_price_list = default_price_list
 
 	def on_update(self):
 		if not self.is_new() and self.buying_price_list and self.has_value_changed("buying_price_list"):
@@ -567,49 +573,6 @@ class MaterialRequest(BuyingController):
 			doc.flags.ignore_permissions = True
 			doc.set_status()
 			doc.db_set("status", doc.status)
-
-
-def update_plan_item_requested_qty(plan_item_names):
-	mr_item = frappe.qb.DocType("Material Request Item")
-	plan_item = frappe.qb.DocType("Material Request Plan Item")
-	requested = (
-		frappe.qb.from_(plan_item)
-		.left_join(mr_item)
-		.on((mr_item.material_request_plan_item == plan_item.name) & (mr_item.docstatus == 1))
-		.select(
-			plan_item.name, plan_item.conversion_factor, Sum(IfNull(mr_item.stock_qty, 0)).as_("stock_qty")
-		)
-		.where(plan_item.name.isin(list(plan_item_names)))
-		.groupby(plan_item.name, plan_item.conversion_factor)
-	).run(as_dict=True)
-
-	for row in requested:
-		requested_qty = flt(row.stock_qty) / (flt(row.conversion_factor) or 1)
-		frappe.db.set_value("Material Request Plan Item", row.name, "requested_qty", requested_qty)
-
-
-def get_qty_in_plan_uom(item, plan_item):
-	return flt(item.stock_qty) / (flt(plan_item.conversion_factor) or 1)
-
-
-def validate_request_not_stopped(source_name):
-	if frappe.db.get_value("Material Request", source_name, "status") == "Stopped":
-		frappe.throw(_("Material Request {0} is stopped").format(source_name), frappe.InvalidStatusError)
-
-
-def get_pending_pick_qty(row):
-	return flt(row.stock_qty) - max(flt(row.ordered_qty), flt(row.picked_qty))
-
-
-def get_draft_work_order_qty(material_request):
-	work_order = frappe.qb.DocType("Work Order")
-	return frappe._dict(
-		frappe.qb.from_(work_order)
-		.select(work_order.material_request_item, Sum(work_order.qty))
-		.where((work_order.material_request == material_request) & (work_order.docstatus == 0))
-		.groupby(work_order.material_request_item)
-		.run()
-	)
 
 
 def is_valid_buying_price_list(price_list: str | None) -> bool:

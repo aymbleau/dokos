@@ -166,11 +166,6 @@ class SubcontractingReceipt(SubcontractingController):
 		if self.is_new() and self.get("_action") == "save" and not frappe.in_test:
 			self.get_secondary_items(recalculate_rate=True)
 
-		# after set_missing_values, so the secondary rates are computed from the same
-		# calculated per-qty costs the Get Secondary Items button uses
-		if self.is_new() and self.get("_action") == "save" and not frappe.in_test:
-			self.get_secondary_items(recalculate_rate=True)
-
 		if self.get("_action") == "submit":
 			self.validate_secondary_items()
 			self.validate_accepted_warehouse()
@@ -187,6 +182,24 @@ class SubcontractingReceipt(SubcontractingController):
 	def validate_purchase_orders_share_terms(self):
 		if not can_combine_purchase_orders(purchase_orders := get_purchase_orders(self)):
 			frappe.throw(get_uncombinable_orders_message(purchase_orders), title=_("Cannot Combine Orders"))
+
+	def validate_with_previous_doc(self):
+		super().validate_with_previous_doc(
+			{
+				"Subcontracting Order Item": {
+					"ref_dn_field": "subcontracting_order_item",
+					"compare_fields": [["project", "="]],
+					"is_child_table": True,
+					"allow_duplicate_prev_row_id": True,
+				},
+				"Purchase Order Item": {
+					"ref_dn_field": "purchase_order_item",
+					"compare_fields": [["project", "="]],
+					"is_child_table": True,
+					"allow_duplicate_prev_row_id": True,
+				},
+			}
+		)
 
 	def validate_with_previous_doc(self):
 		super().validate_with_previous_doc(

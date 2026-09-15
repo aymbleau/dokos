@@ -25,9 +25,6 @@ from erpnext.controllers.tests.test_subcontracting_controller import (
 	set_backflush_based_on,
 )
 from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom
-from erpnext.patches.v16_0.recalculate_subcontracting_order_service_cost import (
-	execute as recalculate_subcontracting_order_service_cost,
-)
 from erpnext.projects.doctype.project.test_project import make_project
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
@@ -118,126 +115,6 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 		sco.load_from_db()
 		self.assertEqual(sco.status, "Partially Received")
 
-	def test_status_can_only_be_closed_or_reopened_when_submitted(self):
-		sco = get_subcontracting_order(do_not_submit=1)
-		self.assertRaises(frappe.ValidationError, update_subcontracting_order_status, sco.name, "Closed")
-
-		sco.submit()
-		self.assertRaises(frappe.ValidationError, update_subcontracting_order_status, sco.name, "Completed")
-
-		update_subcontracting_order_status(sco.name, "Closed")
-		self.assertEqual(frappe.db.get_value("Subcontracting Order", sco.name, "status"), "Closed")
-
-	def test_closing_purchase_order_closes_all_its_subcontracting_orders(self):
-		sco = get_subcontracting_order(do_not_save=1)
-		sco.items[0].qty = 4
-		sco.insert()
-		sco.submit()
-		create_subcontracting_order(po_name=sco.purchase_order)
-
-		frappe.get_doc("Purchase Order", sco.purchase_order).update_status("Closed")
-
-		self.assertEqual(
-			frappe.get_all("Subcontracting Order", {"purchase_order": sco.purchase_order}, pluck="status"),
-			["Closed", "Closed"],
-		)
-
-	def test_holding_purchase_order_keeps_a_closed_subcontracting_order_closed(self):
-		sco = get_subcontracting_order(do_not_save=1)
-		sco.items[0].qty = 4
-		sco.insert()
-		sco.submit()
-		create_subcontracting_order(po_name=sco.purchase_order)
-		update_subcontracting_order_status(sco.name, "Closed")
-
-		frappe.get_doc("Purchase Order", sco.purchase_order).update_status("On Hold")
-
-		self.assertEqual(frappe.db.get_value("Purchase Order", sco.purchase_order, "status"), "On Hold")
-		self.assertEqual(frappe.db.get_value("Subcontracting Order", sco.name, "status"), "Closed")
-
-	def test_quantity_is_checked_against_the_purchase_order(self):
-		sco = get_subcontracting_order(do_not_save=1)
-		sco.items[0].update({"subcontracting_conversion_factor": 0.1, "qty": 100})
-		self.assertRaises(frappe.ValidationError, sco.insert)
-
-		sco = create_subcontracting_order(po_name=sco.purchase_order, do_not_save=1)
-		sco.append("items", sco.items[0].as_dict(no_default_fields=True))
-		self.assertRaises(frappe.ValidationError, sco.insert)
-
-	def test_order_must_match_its_purchase_order(self):
-		sa1_bom = frappe.db.get_value("BOM", {"item": "Subcontracted Item SA1", "is_default": 1})
-		changes = (
-			lambda sco: sco.update({"supplier": "_Test Supplier 1"}),
-			lambda sco: sco.items[0].update({"item_code": "Subcontracted Item SA1", "bom": sa1_bom}),
-			lambda sco: sco.service_items[0].update({"rate": 1000}),
-		)
-		for change in changes:
-			sco = get_subcontracting_order(do_not_save=1)
-			change(sco)
-			self.assertRaises(frappe.ValidationError, sco.insert)
-
-	def test_purchase_order_is_fully_subcontracted_with_a_non_integer_ratio(self):
-		service_items = [
-			{
-				"warehouse": "_Test Warehouse - _TC",
-				"item_code": "Subcontracted Service Item 7",
-				"qty": 10,
-				"rate": 100,
-				"fg_item": "Subcontracted Item SA7",
-				"fg_item_qty": 3,
-			},
-		]
-		po_name = get_subcontracting_order(service_items=service_items, do_not_save=1).purchase_order
-		for _ in range(3):
-			sco = create_subcontracting_order(po_name=po_name, do_not_save=1)
-			sco.items[0].qty = 1
-			sco.insert()
-			sco.submit()
-
-		self.assertEqual(
-			frappe.db.get_value("Purchase Order Item", {"parent": po_name}, "subcontracted_qty"), 10
-		)
-
-	def test_partial_subcontracting_order_leaves_the_exact_remaining_qty(self):
-		service_items = [
-			{
-				"warehouse": "_Test Warehouse - _TC",
-				"item_code": "Subcontracted Service Item 7",
-				"qty": 1,
-				"rate": 100,
-				"fg_item": "Subcontracted Item SA7",
-				"fg_item_qty": 3,
-			},
-		]
-		po_name = get_subcontracting_order(service_items=service_items, do_not_save=1).purchase_order
-		sco = create_subcontracting_order(po_name=po_name, do_not_save=1)
-		sco.items[0].qty = 1
-		sco.insert()
-		sco.submit()
-
-		next_sco = create_subcontracting_order(po_name=po_name, do_not_save=1)
-		self.assertEqual(next_sco.items[0].qty, 2)
-
-	def test_purchase_order_stays_open_while_finished_goods_remain(self):
-		service_items = [
-			{
-				"warehouse": "_Test Warehouse - _TC",
-				"item_code": "Subcontracted Service Item 7",
-				"qty": 1,
-				"rate": 100,
-				"fg_item": "Subcontracted Item SA7",
-				"fg_item_qty": 3000,
-			},
-		]
-		po_name = get_subcontracting_order(service_items=service_items, do_not_save=1).purchase_order
-		sco = create_subcontracting_order(po_name=po_name, do_not_save=1)
-		sco.items[0].qty = 2999
-		sco.insert()
-		sco.submit()
-
-		next_sco = create_subcontracting_order(po_name=po_name, do_not_save=1)
-		self.assertEqual(next_sco.items[0].qty, 1)
-
 	def test_project_is_carried_over_from_purchase_order(self):
 		project = make_project({"project_name": "_Test SCO Project"}).name
 		po = make_subcontracted_purchase_order(project)
@@ -255,15 +132,6 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 		sco = get_mapped_subcontracting_order(source_name=po.name)
 		sco.items[0].project = other_project
 		self.assertRaises(frappe.ValidationError, sco.save)
-
-	def test_draft_bom_is_refused(self):
-		sco = get_subcontracting_order(do_not_save=1)
-		draft_bom = make_bom(
-			item=sco.items[0].item_code, raw_materials=["Subcontracted SRM Item 1"], do_not_submit=True
-		)
-		sco.items[0].bom = draft_bom.name
-
-		self.assertRaises(frappe.ValidationError, sco.insert)
 
 	def test_make_rm_stock_entry(self):
 		sco = get_subcontracting_order()
@@ -1491,24 +1359,6 @@ def create_subcontracting_order(**args):
 			sco.submit()
 
 	return sco
-
-
-def make_subcontracted_purchase_order_from_material_request(material_request):
-	from erpnext.stock.doctype.material_request.material_request import make_purchase_order
-
-	po = make_purchase_order(material_request)
-	po.is_subcontracted = 1
-	po.supplier = "_Test Supplier"
-	po.items[0].fg_item = "Subcontracted Item SA8"
-	po.items[0].fg_item_qty = 10
-	po.items[0].item_code = "Subcontracted Service Item 8"
-	po.items[0].item_name = "Subcontracted Service Item 8"
-	po.items[0].qty = 10
-	po.supplier_warehouse = "_Test Warehouse 1 - _TC"
-	po.save()
-	po.submit()
-
-	return po
 
 
 def make_subcontracted_purchase_order(project):

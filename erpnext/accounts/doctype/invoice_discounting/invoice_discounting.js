@@ -135,7 +135,8 @@ frappe.ui.form.on("Invoice Discounting", {
 					fieldtype: "Currency",
 				},
 			],
-			primary_action: function (data) {
+			primary_action: function () {
+				var data = d.get_values();
 				data.company = frm.doc.company;
 
 				frappe.call({

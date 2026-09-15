@@ -172,6 +172,18 @@ class SubcontractingOrder(SubcontractingController):
 			if item.purchase_order_item in conversion_factors:
 				item.subcontracting_conversion_factor = conversion_factors[item.purchase_order_item]
 
+	def validate_with_previous_doc(self):
+		super().validate_with_previous_doc(
+			{
+				"Purchase Order Item": {
+					"ref_dn_field": "purchase_order_item",
+					"compare_fields": [["project", "="]],
+					"is_child_table": True,
+					"allow_duplicate_prev_row_id": True,
+				},
+			}
+		)
+
 	def validate_purchase_order_for_subcontracting(self):
 		if self.purchase_order:
 			po = frappe.get_doc("Purchase Order", self.purchase_order)

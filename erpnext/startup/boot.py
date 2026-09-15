@@ -8,7 +8,6 @@ from frappe.defaults import get_user_default
 from frappe.utils import cint
 
 import erpnext.accounts.utils
-from erpnext import get_default_company
 from erpnext.stock.doctype.price_list.price_list import is_price_list_enabled
 
 
@@ -30,6 +29,8 @@ def boot_session(bootinfo):
 		bootinfo.sysdefaults.disable_include_dimensions = cint(
 			frappe.get_single_value("Accounts Settings", "disable_include_dimensions")
 		)
+
+		remove_disabled_price_list_defaults(bootinfo)
 
 		bootinfo.sysdefaults.quotation_valid_till = cint(
 			frappe.db.get_single_value("CRM Settings", "default_valid_till")
