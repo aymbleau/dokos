@@ -2,12 +2,10 @@
 # See license.txt
 
 import frappe
-from frappe.utils import add_months, get_last_day, getdate, nowdate
+from frappe.utils import add_days, add_months, get_last_day, getdate, nowdate
 
-from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
-	get_scorecard_date,
-	make_all_scorecards,
-)
+# @dokos: make_all_scorecards is a SupplierScorecard method, not a module-level function
+from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import get_scorecard_date
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard_dashboard import get_data
 from erpnext.tests.utils import ERPNextTestSuite
 

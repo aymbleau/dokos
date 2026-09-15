@@ -6,7 +6,9 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import ast
+import glob
 import inspect
+import os
 import textwrap
 from unittest.mock import patch
 
@@ -130,4 +132,30 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 			"(upstream #57115). Exclusive bounds re-create the period on every save. If this is "
 			"red, the fix was most likely applied to a reintroduced module-level twin instead of "
 			"to this method — the live path.",
+		)
+
+	def test_no_module_imports_the_removed_module_level_make_all_scorecards(self):
+		# @dokos: upstream's tests import `make_all_scorecards` from the controller module. Every
+		# upstream PR touching test_supplier_scorecard.py re-pastes that import on conflict
+		# resolution (MR !11878 / PR #59079), and the ImportError kills the whole CI shard before
+		# a single test runs. Scan the app's sources so the message names the real cause.
+		app_root = frappe.get_app_path("erpnext")
+		offenders = []
+		for path in glob.glob(os.path.join(app_root, "**", "*.py"), recursive=True):
+			with open(path, encoding="utf-8") as f:
+				source = f.read()
+			if "make_all_scorecards" not in source:
+				continue
+			for node in ast.walk(ast.parse(source)):
+				if (
+					isinstance(node, ast.ImportFrom)
+					and (node.module or "").endswith("supplier_scorecard.supplier_scorecard")
+					and any(alias.name == "make_all_scorecards" for alias in node.names)
+				):
+					offenders.append(os.path.relpath(path, app_root))
+		self.assertEqual(
+			offenders,
+			[],
+			"these files import module-level make_all_scorecards (removed in dokos) -> ImportError; "
+			"call the SupplierScorecard.make_all_scorecards() method instead",
 		)

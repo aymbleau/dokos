@@ -380,6 +380,8 @@ Purchase Invoice hold (PR #57825)
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
 - Supplier Scorecard on_update calls self.make_all_scorecards() method, not the
   removed module-level make_all_scorecards(name) (PR #56703 recursion-guard port) -> HERE (TestDokosSupplierScorecardRefresh)
+- No module imports the removed module-level make_all_scorecards (PR #59079 test-import paste)
+  -> HERE (TestDokosSupplierScorecardRefresh)
 
 Manufacturing
 - BOM secondary-item costing keys the own-cost branch on `valuation_type` (#58431) and lets the
