@@ -934,7 +934,13 @@ def get_timeline_data(doctype, name):
 		doctype,
 		name,
 		[
-			{"name": "Quotation", "datefield": "transaction_date"},
+			# @dokos: quotations point at their party through a dynamic link
+			{
+				"name": "Quotation",
+				"datefield": "transaction_date",
+				"party_field": "party_name",
+				"filters": {"quotation_to": "Customer"},
+			},
 			{"name": "Sales Order", "datefield": "transaction_date"},
 			{"name": "Delivery Note", "datefield": "posting_date"},
 			{"name": "Sales Invoice", "datefield": "posting_date"},

@@ -617,6 +617,10 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   (TestDokosMapperSpecificities; row-bundle checks -> forktool hotspots)
 - Customer mappers never copy Customer.status; get_timeline_data stays module-level -> HERE
   (TestDokosMapperSpecificities)
+- Customer heatmap (party.get_timeline_data) counts only that customer's documents from the
+  last year, per day, adding same-day counts across doctypes; unfiltered it summed whole
+  tables under one date and could time out the Connections counts -> HERE
+  (TestDokosCustomerTimelineData)
 - RFQ honours allow_zero_qty_in_supplier_quotation         -> HERE (TestDokosMapperSpecificities)
 - Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
@@ -772,6 +776,7 @@ from erpnext.tests.dokos_specificities.mapper_extraction import (
 	TestDokosMapperSpecificities,
 	TestDokosStockEntryOverTransferGuard,
 )
+from erpnext.tests.dokos_specificities.party_timeline import TestDokosCustomerTimelineData
 from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosInterBankTransferAccount,
 	TestDokosPaymentEntryExtras,
@@ -882,6 +887,7 @@ __all__ = [
 	"TestDokosCostCenterMerge",
 	"TestDokosCrmActivitiesTemplateEscaping",
 	"TestDokosCustomerStatus",
+	"TestDokosCustomerTimelineData",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDoctypeDomainRestriction",
 	"TestDokosDoctypePermissionGrants",

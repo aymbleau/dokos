@@ -984,23 +984,33 @@ def get_timeline_data(doctype, name, included_doctypes=None):
 	)
 
 	data = list(communication_data)
-	for doctype in included_doctypes:
-		if not frappe.has_permission(doctype["name"], "read"):
+	for included_doctype in included_doctypes:
+		if not frappe.has_permission(included_doctype["name"], "read"):
 			continue
 
+		# @dokos: scope each doctype to this party and the last year, one row per day. Without
+		# these filters the query counted every document in the table under one arbitrary date.
+		datefield = included_doctype["datefield"]
+		filters = {
+			included_doctype.get("party_field") or scrub(doctype): name,
+			datefield: (">=", after),
+			**included_doctype.get("filters", {}),
+		}
 		data.extend(
 			frappe.get_list(
-				doctype["name"],
-				fields=[f'{doctype["datefield"]} as communication_date', {"COUNT": "name", "as": "name"}],
+				included_doctype["name"],
+				fields=[f"{datefield} as communication_date", {"COUNT": "name", "as": "name"}],
+				filters=filters,
+				group_by=datefield,
+				order_by=None,
 				as_list=True,
 			)
 		)
 
-	timeline_items = dict(data)
-
-	for timeline_date, count in timeline_items.items():  # @dokos
-		timestamp = get_timestamp(timeline_date)  # @dokos
-		out.update({timestamp: count})
+	for timeline_date, count in data:  # @dokos
+		# @dokos: add up same-day counts across doctypes instead of keeping only the last one
+		timestamp = get_timestamp(timeline_date)
+		out[timestamp] = out.get(timestamp, 0) + cint(count)
 
 	return out
 
