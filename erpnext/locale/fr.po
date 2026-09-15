@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-14 03:18+0000\n"
+"POT-Creation-Date: 2026-09-15 03:17+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -2072,7 +2072,7 @@ msgstr "Selon la nomenclature {0}, l'article « {1} » est absent du mouvement d
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:152
 #: erpnext/accounts/report/trial_balance/trial_balance.py:482
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.js:70
-#: erpnext/public/js/accounts/journal_entry_ledger.js:543
+#: erpnext/public/js/accounts/journal_entry_ledger.js:564
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:632
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:1132
@@ -2576,7 +2576,7 @@ msgstr "Comptable"
 #. Detail'
 #. Title of a Workspace Sidebar
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:21
-#: cashflow/src/components/CellDetails.vue:320
+#: cashflow/src/components/CellDetails.vue:319
 #: erpnext/accounts/doctype/bank_account/bank_account.json
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
@@ -2861,7 +2861,7 @@ msgstr "Écriture comptable pour l'actif"
 msgid "Accounting Entry for LCV in Stock Entry {0}"
 msgstr "Écriture comptable pour le bon de coût rendu dans le mouvement de stock {0}"
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:917
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:936
 #, python-brace-format
 msgid "Accounting Entry for Landed Cost Voucher for SCR {0}"
 msgstr "Écriture comptable pour le bon de coût rendu de la réception de sous-traitance {0}"
@@ -2878,7 +2878,7 @@ msgstr "Écriture comptable liée à des services"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:943
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1228
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1242
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:746
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:765
 msgid "Accounting Entry for Stock"
 msgstr "Écriture Comptable pour Stock"
 
@@ -3000,8 +3000,7 @@ msgstr "La période comptable chevauche {0}"
 msgid "Accounting entries are frozen up to this date. Only users with the specified role can create or modify entries before this date."
 msgstr "Les écritures comptables sont gelées jusqu'à cette date. Seuls les utilisateurs ayant le rôle spécifié peuvent créer ou modifier des écritures avant cette date."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:257
-#: erpnext/public/js/accounts/journal_entry_ledger.js:286
+#: erpnext/public/js/accounts/journal_entry_ledger.js:294
 msgid "Accounting journal"
 msgstr "Journal comptable"
 
@@ -4305,16 +4304,16 @@ msgstr "Ajouter une charge à l'écriture de paiement avec le montant de la diff
 msgid "Add a charge to the payment entry with the unallocated amount"
 msgstr "Ajouter une charge à l'écriture de paiement avec le montant non alloué"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:523
+#: erpnext/public/js/accounts/journal_entry_ledger.js:542
 msgid "Add a first line to start recording this entry."
 msgstr "Ajoutez une première ligne pour commencer la saisie."
 
-#: cashflow/src/components/CellDetails.vue:220
+#: cashflow/src/components/CellDetails.vue:216
 msgid "Add a forecast"
 msgstr "Ajouter une prévision"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:528
-#: erpnext/public/js/accounts/journal_entry_ledger.js:839
+#: erpnext/public/js/accounts/journal_entry_ledger.js:547
+#: erpnext/public/js/accounts/journal_entry_ledger.js:885
 msgid "Add a line"
 msgstr "Ajouter une ligne"
 
@@ -4387,7 +4386,7 @@ msgstr "Ajouter aux documents"
 msgid "Add to documents: this entry adds to the invoices and orders already expected. Floor: the period shows at least this value, documents fill it first"
 msgstr "Ajouter aux documents : cette entrée s'ajoute aux factures et commandes déjà attendues. Seuil : la période affiche au moins cette valeur, les documents la remplissent en priorité"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1020
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1066
 msgid "Add to favourites"
 msgstr "Ajouter aux favoris"
 
@@ -4765,7 +4764,7 @@ msgstr "Informations de contact supplémentaires"
 msgid "Additional information regarding the customer."
 msgstr "Informations supplémentaires concernant le client."
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:629
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:648
 #, python-brace-format
 msgid "Additional {0} {1} of item {2} required as per BOM to complete this transaction"
 msgstr "{0} {1} supplémentaire(s) de l'article {2} requis selon la nomenclature pour réaliser cette transaction"
@@ -5029,6 +5028,7 @@ msgid "Adds to the {0} min already recorded"
 msgstr "S'ajoute aux {0} min déjà enregistrées"
 
 #: cashflow/src/components/CellEditor.vue:63
+#: cashflow/src/components/ForecastEntryDialog.vue:100
 #: cashflow/src/components/GeneratorDialog.vue:64
 msgid "Adds up"
 msgstr "Se cumule"
@@ -6868,7 +6868,7 @@ msgstr "Amortissements - Dépréciations"
 #: banking/src/components/features/BankReconciliation/SelectedTransactionsTable.tsx:25
 #: banking/src/pages/BankStatementImporter.tsx:189
 #: cashflow/src/components/CellDetails.vue:41
-#: cashflow/src/components/CellDetails.vue:130
+#: cashflow/src/components/CellDetails.vue:123
 #: erpnext/accounts/doctype/advance_payment_ledger_entry/advance_payment_ledger_entry.json
 #: erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json
 #: erpnext/accounts/doctype/bank_clearance_detail/bank_clearance_detail.json
@@ -10243,13 +10243,13 @@ msgstr "Le solde doit être"
 msgid "Balance of the suspense accounts at the period end. Informational: never part of the CA3 totals."
 msgstr "Solde des comptes de suspens à la fin de la période. Informationnel : jamais inclus dans les totaux du CA3."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:851
+#: erpnext/public/js/accounts/journal_entry_ledger.js:897
 msgid "Balance the difference"
 msgstr "Équilibrer l'écart"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2718
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:10
-#: erpnext/public/js/accounts/journal_entry_ledger.js:486
+#: erpnext/public/js/accounts/journal_entry_ledger.js:515
 msgid "Balanced"
 msgstr "Équilibré"
 
@@ -10794,7 +10794,7 @@ msgid "Bank accounts added"
 msgstr "Comptes bancaires ajoutés"
 
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:23
-#: cashflow/src/components/CellDetails.vue:322
+#: cashflow/src/components/CellDetails.vue:321
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:99
 msgid "Bank category"
 msgstr "Catégorie bancaire"
@@ -11081,7 +11081,8 @@ msgstr "En fonction de votre politique RH, sélectionnez la date de fin de votre
 msgid "Based on your HR Policy, select your leave allocation period's start date"
 msgstr "En fonction de votre politique RH, sélectionnez la date de début de votre période d'attribution des congés."
 
-#: cashflow/src/components/Toolbar.vue:115
+#: cashflow/src/components/ForecastEntryDialog.vue:119
+#: cashflow/src/components/Toolbar.vue:116
 msgid "Baseline"
 msgstr "Niveau de référence"
 
@@ -13044,6 +13045,7 @@ msgstr "La méthode de valorisation ne peut plus être modifiée, car certains a
 #: banking/src/components/features/BankReconciliation/TransferModalContent.tsx:122
 #: banking/src/components/features/BankReconciliation/TransferModalContent.tsx:359
 #: cashflow/src/components/CellEditor.vue:33
+#: cashflow/src/components/ForecastEntryDialog.vue:58
 #: cashflow/src/components/GeneratorDialog.vue:36
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:30
 msgid "Cancel"
@@ -13959,7 +13961,7 @@ msgstr "Groupe par défaut"
 
 #. Label of the categories_section (Section Break) field in DocType 'Cash Flow
 #. Forecast Settings'
-#: cashflow/src/components/Toolbar.vue:146
+#: cashflow/src/components/Toolbar.vue:147
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Categories"
 msgstr "Catégories"
@@ -14023,8 +14025,9 @@ msgstr "Catégoriser"
 #. Label of the category (Select) field in DocType 'Cash Flow Forecast Entry'
 #. Label of the category (Link) field in DocType 'UOM'
 #. Label of the category (Link) field in DocType 'UOM Conversion Factor'
-#: cashflow/src/App.vue:327
-#: cashflow/src/components/CellDetails.vue:129
+#: cashflow/src/App.vue:377
+#: cashflow/src/components/CellDetails.vue:122
+#: cashflow/src/components/ForecastEntryDialog.vue:15
 #: cashflow/src/components/ForecastGrid.vue:13
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction_list.js:58
@@ -15309,7 +15312,7 @@ msgstr "Commission sur les ventes"
 #. Settings'
 #. Default value of the default_mode (Select) field in DocType 'Cash Flow
 #. Forecast Settings'
-#: cashflow/src/components/Toolbar.vue:103
+#: cashflow/src/components/Toolbar.vue:104
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 msgid "Committed"
 msgstr "Engagé"
@@ -15773,7 +15776,7 @@ msgstr "Sociétés"
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/projects/report/project_summary/project_summary.js:8
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:45
-#: erpnext/public/js/accounts/journal_entry_ledger.js:238
+#: erpnext/public/js/accounts/journal_entry_ledger.js:245
 #: erpnext/public/js/financial_statements.js:393
 #: erpnext/public/js/purchase_trends_filters.js:8
 #: erpnext/public/js/sales_trends_filters.js:51
@@ -18000,7 +18003,7 @@ msgstr "L'allocation des coûts entre les produits finis et les articles seconda
 msgid "Cost and Freight"
 msgstr "Coût et fret"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:751
+#: erpnext/public/js/accounts/journal_entry_ledger.js:798
 msgid "Cost center"
 msgstr "Centre de coûts"
 
@@ -18113,7 +18116,7 @@ msgstr "Calcul des coûts"
 msgid "Could Not Delete Demo Data"
 msgstr "Impossible de supprimer les données de démonstration"
 
-#: cashflow/src/App.vue:303
+#: cashflow/src/App.vue:353
 msgid "Could not apply the forecast method"
 msgstr "Impossible d'appliquer la méthode de prévision"
 
@@ -18143,7 +18146,7 @@ msgstr "Impossible de trouver un transfert approprié pour compenser la différe
 msgid "Could not find path for "
 msgstr "Impossible de trouver un chemin pour"
 
-#: cashflow/src/App.vue:214
+#: cashflow/src/App.vue:228
 msgid "Could not load the forecast"
 msgstr "Impossible de charger la prévision"
 
@@ -18151,7 +18154,7 @@ msgstr "Impossible de charger la prévision"
 msgid "Could not re-extract the table."
 msgstr "Impossible de réextraire le tableau."
 
-#: cashflow/src/App.vue:315
+#: cashflow/src/App.vue:365
 msgid "Could not remove the entries"
 msgstr "Impossible de supprimer les écritures"
 
@@ -18165,6 +18168,10 @@ msgstr "Impossible de récupérer les informations pour {0}."
 #: banking/src/components/features/BankStatementImporter/CSV/CSVRawDataPreview.tsx:65
 msgid "Could not save the column mapping."
 msgstr "Impossible d'enregistrer le mappage des colonnes."
+
+#: cashflow/src/components/ForecastEntryDialog.vue:177
+msgid "Could not save the forecast entry"
+msgstr "Impossible d'enregistrer la prévision"
 
 #: banking/src/components/features/BankStatementImporter/PDF/PDFTableEditor.tsx:80
 msgid "Could not save the table settings."
@@ -18983,7 +18990,7 @@ msgstr "Créer un nouveau {0}"
 msgid "Create a prospect when creating an opportunity from a lead"
 msgstr "Créer un prospect quand on crée une opportunité depuis une piste"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:951
+#: erpnext/public/js/accounts/journal_entry_ledger.js:997
 msgid "Create a template"
 msgstr "Créer un modèle"
 
@@ -19282,8 +19289,7 @@ msgstr ""
 #: erpnext/accounts/report/trial_balance/trial_balance.py:531
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:217
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:34
-#: erpnext/public/js/accounts/journal_entry_ledger.js:496
-#: erpnext/public/js/accounts/journal_entry_ledger.js:546
+#: erpnext/public/js/accounts/journal_entry_ledger.js:566
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:675
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/doctype/france_vat_account/france_vat_account.json
@@ -19564,7 +19570,7 @@ msgstr "Poids du critère"
 msgid "Criteria weights must add up to 100%"
 msgstr "Le total des pondérations des critères doit être égal à 100&#37;"
 
-#: cashflow/src/components/DiagnosticsBanner.vue:161
+#: cashflow/src/components/DiagnosticsBanner.vue:165
 msgid "Critical"
 msgstr "Critique"
 
@@ -20016,7 +20022,7 @@ msgstr "Stock Actuel"
 msgid "Current Valuation Rate"
 msgstr "Taux de valorisation Actuel"
 
-#: cashflow/src/components/CellDetails.vue:262
+#: cashflow/src/components/CellDetails.vue:261
 msgid "Current period"
 msgstr "Période en cours"
 
@@ -20969,6 +20975,7 @@ msgstr "DUNN-.MM.-.YY.-"
 #. Option for the 'Frequency' (Select) field in DocType 'Company'
 #. Option for the 'How frequently?' (Select) field in DocType 'Email Digest'
 #. Option for the 'Frequency' (Select) field in DocType 'Video Settings'
+#: cashflow/src/components/ForecastEntryDialog.vue:105
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
@@ -21105,7 +21112,8 @@ msgstr "Méthode de récupération des données"
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:243
 #: banking/src/components/features/BankStatementImporter/CSV/StatementDetails.tsx:310
 #: banking/src/pages/BankStatementImporter.tsx:184
-#: cashflow/src/components/CellDetails.vue:127
+#: cashflow/src/components/CellDetails.vue:120
+#: cashflow/src/components/ForecastEntryDialog.vue:33
 #: erpnext/accounts/doctype/bank_account_balance/bank_account_balance.json
 #: erpnext/accounts/doctype/bank_statement_import_log_column_map/bank_statement_import_log_column_map.json
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
@@ -21150,7 +21158,7 @@ msgstr "Méthode de récupération des données"
 #: erpnext/crm/report/first_response_time_for_opportunity/first_response_time_for_opportunity.py:11
 #: erpnext/projects/doctype/project_update/project_update.json
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:19
-#: erpnext/public/js/accounts/journal_entry_ledger.js:239
+#: erpnext/public/js/accounts/journal_entry_ledger.js:246
 #: erpnext/public/js/accounts/quick_payment_panel.js:111
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:39
 #: erpnext/quality_management/doctype/quality_action/quality_action.json
@@ -21313,7 +21321,7 @@ msgstr "Dates mises à jour"
 #. Label of the day (Int) field in DocType 'Tax Obligation Schedule'
 #. Option for the 'Periodicity' (Select) field in DocType 'Recurrence Period'
 #. Name of a UOM
-#: cashflow/src/components/Toolbar.vue:97
+#: cashflow/src/components/Toolbar.vue:98
 #: erpnext/accounts/doctype/tax_obligation_schedule/tax_obligation_schedule.json
 #: erpnext/public/js/projects/pm/PMViewBaseCalendar.js:62
 #: erpnext/selling/doctype/recurrence_period/recurrence_period.json
@@ -21511,8 +21519,7 @@ msgstr "Cher Administrateur Système ,"
 #: erpnext/accounts/report/trial_balance/trial_balance.py:524
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:210
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:27
-#: erpnext/public/js/accounts/journal_entry_ledger.js:496
-#: erpnext/public/js/accounts/journal_entry_ledger.js:545
+#: erpnext/public/js/accounts/journal_entry_ledger.js:565
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:666
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:192
@@ -22738,7 +22745,7 @@ msgstr "Supprimer la dimension"
 msgid "Delete task {0} and its sub-tasks?"
 msgstr "Supprimer la tâche {0} et ses sous-tâches ?"
 
-#: cashflow/src/components/CellDetails.vue:111
+#: cashflow/src/components/CellDetails.vue:104
 msgid "Delete this forecast"
 msgstr "Supprimer ce prévisionnel"
 
@@ -23619,7 +23626,8 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:87
 #: banking/src/pages/BankStatementImporter.tsx:178
 #: banking/src/pages/BankStatementImporter.tsx:199
-#: cashflow/src/components/CellDetails.vue:128
+#: cashflow/src/components/CellDetails.vue:121
+#: cashflow/src/components/ForecastEntryDialog.vue:29
 #: erpnext/accounts/doctype/account_category/account_category.json
 #: erpnext/accounts/doctype/advance_taxes_and_charges/advance_taxes_and_charges.json
 #: erpnext/accounts/doctype/bank_statement_import_log_column_map/bank_statement_import_log_column_map.json
@@ -23872,7 +23880,6 @@ msgstr "Raison détaillée"
 #: erpnext/manufacturing/doctype/workstation/workstation.json
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/web_form/tasks/tasks.json
-#: erpnext/public/js/accounts/journal_entry_ledger.js:544
 #: erpnext/quality_management/doctype/non_conformance/non_conformance.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/selling/doctype/customer/customer.json
@@ -25188,7 +25195,7 @@ msgstr "Documents"
 msgid "Documents Processed on each trigger. Queue Size should be between 5 and 100"
 msgstr "Documents traités à chaque déclenchement. La taille de la file d'attente doit être comprise entre 5 et 100"
 
-#: cashflow/src/components/CellDetails.vue:257
+#: cashflow/src/components/CellDetails.vue:256
 #, python-brace-format
 msgid "Documents · {0}"
 msgstr "Documents · {0}"
@@ -25197,6 +25204,10 @@ msgstr "Documents · {0}"
 #, python-brace-format
 msgid "Documents: {0} have deferred revenue/expense enabled for them. Cannot repost."
 msgstr "Les documents {0} sont liés à des revenus/charges reportés"
+
+#: cashflow/src/components/ForecastEntryDialog.vue:104
+msgid "Does not repeat"
+msgstr "Pas de répétition"
 
 #. Label of a Desktop Icon
 #: erpnext/desktop_icon/dokos.json
@@ -25306,8 +25317,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:2102
-#: erpnext/tests/test_dokos_specificities.py:2105
+#: erpnext/tests/test_dokos_specificities.py:2104
+#: erpnext/tests/test_dokos_specificities.py:2107
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -27350,7 +27361,7 @@ msgstr "Saisissez la quantité à fabriquer. Les articles de matières première
 msgid "Enter {0} amount."
 msgstr "Entrer le montant {0}"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:843
+#: erpnext/public/js/accounts/journal_entry_ledger.js:889
 msgid "Enter, from an amount field"
 msgstr "Entrée, depuis un champ de montant"
 
@@ -27403,8 +27414,7 @@ msgstr "Type d'entité"
 msgid "Entry set as reconciled"
 msgstr "Écriture considérée comme rapprochée"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:334
-#: erpnext/public/js/accounts/journal_entry_ledger.js:345
+#: erpnext/public/js/accounts/journal_entry_ledger.js:388
 msgid "Entry type"
 msgstr "Type d'écriture"
 
@@ -28119,6 +28129,7 @@ msgid "Expected Value After Useful Life"
 msgstr "Valeur attendue après la durée de vie utile"
 
 #: cashflow/src/components/CellEditor.vue:16
+#: cashflow/src/components/ForecastEntryDialog.vue:22
 msgid "Expected amount"
 msgstr "Montant attendu"
 
@@ -28433,7 +28444,7 @@ msgstr "Journal d'import/export"
 msgid "Export anyway"
 msgstr "Exporter quand même"
 
-#: cashflow/src/components/Toolbar.vue:127
+#: cashflow/src/components/Toolbar.vue:128
 msgid "Export as CSV"
 msgstr "Exporter en CSV"
 
@@ -29081,26 +29092,6 @@ msgstr "Fichier à Renommer"
 #: cashflow/src/components/GeneratorDialog.vue:4
 msgid "Fill from realised movements"
 msgstr "Remplir à partir des mouvements réalisés"
-
-#: cashflow/src/components/ForecastEntryDialog.vue:17
-msgid "Select a category"
-msgstr "Sélectionnez une catégorie"
-
-#: cashflow/src/components/ForecastEntryDialog.vue:98
-msgid "Does not repeat"
-msgstr "Pas de répétition"
-
-#: cashflow/src/components/ForecastEntryDialog.vue:38
-msgid "Until"
-msgstr "Jusqu'au"
-
-#: cashflow/src/components/ForecastEntryDialog.vue:56
-msgid "Open full form"
-msgstr "Ouvrir le formulaire complet"
-
-#: cashflow/src/components/ForecastEntryDialog.vue:171
-msgid "Could not save the forecast entry"
-msgstr "Impossible d'enregistrer la prévision"
 
 #: erpnext/edi/doctype/code_list/code_list_import.js:66
 msgid "Filter"
@@ -29841,8 +29832,9 @@ msgstr "Décimal"
 #. Option for the 'Precedence' (Select) field in DocType 'Cash Flow Forecast
 #. Entry'
 #. Label of the details_tab (Tab Break) field in DocType 'Plant Floor'
-#: cashflow/src/components/CellDetails.vue:68
+#: cashflow/src/components/CellDetails.vue:65
 #: cashflow/src/components/CellEditor.vue:64
+#: cashflow/src/components/ForecastEntryDialog.vue:101
 #: cashflow/src/components/GeneratorDialog.vue:65
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.json
@@ -30178,8 +30170,8 @@ msgstr "Forcer un projet identique dans l'en-tête et les lignes des commandes e
 msgid "Force re-evaluate all unreconciled transactions, even if they were previously evaluated"
 msgstr "Forcer la réévaluation de toutes les transactions non rapprochées, même si elles ont déjà été évaluées"
 
-#: cashflow/src/App.vue:329
-#: cashflow/src/components/CellDetails.vue:262
+#: cashflow/src/App.vue:379
+#: cashflow/src/components/CellDetails.vue:261
 #: cashflow/src/components/ForecastGrid.vue:218
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:234
 msgid "Forecast"
@@ -30402,8 +30394,8 @@ msgstr "Prix de l'article gratuit"
 msgid "Free On Board"
 msgstr "Franco à bord"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:912
-#: erpnext/public/js/accounts/journal_entry_ledger.js:957
+#: erpnext/public/js/accounts/journal_entry_ledger.js:958
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1003
 msgid "Free entry"
 msgstr "Saisie libre"
 
@@ -32761,7 +32753,7 @@ msgstr "Masquer les ordres récents"
 msgid "Hide Unavailable Items"
 msgstr "Masquer les articles non disponibles"
 
-#: cashflow/src/components/DiagnosticsBanner.vue:90
+#: cashflow/src/components/DiagnosticsBanner.vue:94
 msgid "Hide dismissed checks"
 msgstr "Masquer les contrôles ignorés"
 
@@ -32956,6 +32948,7 @@ msgid "How frequently?"
 msgstr "A quelle fréquence ?"
 
 #: cashflow/src/components/CellEditor.vue:26
+#: cashflow/src/components/ForecastEntryDialog.vue:41
 #: cashflow/src/components/GeneratorDialog.vue:29
 msgid "How it combines with documents"
 msgstr "Comment il se combine avec les documents"
@@ -35072,7 +35065,7 @@ msgstr "Flux entrant"
 msgid "Inflows, outflows and balance"
 msgstr "Entrées, sorties et solde"
 
-#: cashflow/src/components/DiagnosticsBanner.vue:162
+#: cashflow/src/components/DiagnosticsBanner.vue:166
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:83
 msgid "Information"
 msgstr "Information"
@@ -36150,7 +36143,7 @@ msgstr "La facture ne peut pas être faite pour une heure facturée à zéro"
 msgid "Invoice is not blocked. Block the invoice to change the release date."
 msgstr "La facture n'est pas bloquée. Bloquez la facture pour modifier la date de libération."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:719
+#: erpnext/public/js/accounts/journal_entry_ledger.js:760
 msgid "Invoice or entry being settled"
 msgstr "Facture ou écriture à lettrer"
 
@@ -39291,7 +39284,7 @@ msgstr "Journaux"
 msgid "Journals creation started"
 msgstr "La création des journaux a démarré"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:441
+#: erpnext/public/js/accounts/journal_entry_ledger.js:465
 #, python-brace-format
 msgid "Journals: {0} — rows {1}."
 msgstr "Journaux : {0} — lignes {1}."
@@ -40572,7 +40565,7 @@ msgstr "Chargement du fichier d'import..."
 msgid "Loading prices..."
 msgstr "Chargement des prix..."
 
-#: cashflow/src/App.vue:98
+#: cashflow/src/App.vue:99
 msgid "Loading the forecast..."
 msgstr "Chargement du prévisionnel..."
 
@@ -41514,7 +41507,7 @@ msgstr "Section obligatoire"
 #. Option for the 'Gross Profit Calculation in Quotations and Sales Orders
 #. Based On' (Select) field in DocType 'Item'
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:25
-#: cashflow/src/components/CellDetails.vue:324
+#: cashflow/src/components/CellDetails.vue:323
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction_cash_flow_allocation/bank_transaction_cash_flow_allocation.json
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
@@ -43542,7 +43535,7 @@ msgstr "Montantdevise et Idevise : renseignés pour les seules écritures passé
 #. Default value of the billing_interval (Link) field in DocType 'Recurrence
 #. Period'
 #. Option for the 'Periodicity' (Select) field in DocType 'Recurrence Period'
-#: cashflow/src/components/Toolbar.vue:99
+#: cashflow/src/components/Toolbar.vue:100
 #: erpnext/accounts/doctype/monthly_distribution_percentage/monthly_distribution_percentage.json
 #: erpnext/accounts/doctype/tax_obligation_schedule/tax_obligation_schedule.json
 #: erpnext/public/js/projects/pm/PMViewBaseCalendar.js:60
@@ -43612,6 +43605,7 @@ msgstr "Mois (s) après la fin du mois de la facture"
 #. (Select) field in DocType 'Selling Settings'
 #. Option for the 'Frequency' (Select) field in DocType 'Company'
 #. Option for the 'How frequently?' (Select) field in DocType 'Email Digest'
+#: cashflow/src/components/ForecastEntryDialog.vue:107
 #: erpnext/accounts/dashboard_chart_source/bank_statement_balance/bank_statement_balance.js:39
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/budget/budget.json
@@ -44824,7 +44818,8 @@ msgstr "Nouvelle limite de crédit est inférieure à l'encours actuel pour le c
 msgid "New end date"
 msgstr "Nouvelle date de fin"
 
-#: cashflow/src/components/Toolbar.vue:129
+#: cashflow/src/components/ForecastEntryDialog.vue:4
+#: cashflow/src/components/Toolbar.vue:130
 msgid "New forecast entry"
 msgstr "Nouvelle entrée de prévisionnel"
 
@@ -45129,11 +45124,11 @@ msgid "No account starting with {0} was found in the chart of accounts: set the 
 msgstr "Aucun compte commençant par {0} n'a été trouvé dans le plan comptable : définissez le compte et la base avant d'activer cette obligation."
 
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:839
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:898
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:917
 msgid "No accounting entries for the following warehouses"
 msgstr "Pas d'écritures comptables pour les entrepôts suivants"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:415
+#: erpnext/public/js/accounts/journal_entry_ledger.js:439
 msgid "No accounting journal"
 msgstr "Aucun journal comptable"
 
@@ -45187,7 +45182,7 @@ msgstr "Aucun compte bancaire pour cette société"
 msgid "No bank accounts found"
 msgstr "Aucun compte bancaire trouvé"
 
-#: cashflow/src/components/CellDetails.vue:122
+#: cashflow/src/components/CellDetails.vue:115
 msgid "No bank movement in this period"
 msgstr "Aucun mouvement bancaire sur cette période"
 
@@ -45212,7 +45207,7 @@ msgstr "Aucune catégorie de cash-flow"
 msgid "No company found."
 msgstr "Aucune société trouvée."
 
-#: cashflow/src/components/Toolbar.vue:119
+#: cashflow/src/components/Toolbar.vue:120
 msgid "No comparison"
 msgstr "Aucune comparaison"
 
@@ -45284,7 +45279,7 @@ msgstr "Aucune écriture trouvée"
 msgid "No entries with a payment document in this list."
 msgstr "Aucune écriture avec un document de paiement dans cette liste."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:522
+#: erpnext/public/js/accounts/journal_entry_ledger.js:541
 msgid "No entry lines yet"
 msgstr "Aucune ligne d'écriture"
 
@@ -45300,7 +45295,7 @@ msgstr "Aucun fichier téléversé ou URL fournie."
 msgid "No fiscal year could be found to reverse this entry"
 msgstr "Aucun excercice fiscal n'a pu être trouvé pour extourner cette écriture"
 
-#: cashflow/src/components/Toolbar.vue:107
+#: cashflow/src/components/Toolbar.vue:108
 msgid "No history"
 msgstr "Aucun historique"
 
@@ -45344,11 +45339,11 @@ msgstr "Aucun article dans le panier"
 msgid "No job cards yet."
 msgstr "Aucune fiche de travail pour l'instant."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:945
+#: erpnext/public/js/accounts/journal_entry_ledger.js:991
 msgid "No journal entry template yet"
 msgstr "Aucun modèle d'écriture"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1046
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1092
 msgid "No line defined."
 msgstr "Aucune ligne définie."
 
@@ -45634,7 +45629,7 @@ msgstr "Aucune tâche liée à ce projet pour le moment."
 msgid "No taxes template can be determined"
 msgstr "Aucun modèle de taxe ne peut être déterminé"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:944
+#: erpnext/public/js/accounts/journal_entry_ledger.js:990
 msgid "No template matches your search"
 msgstr "Aucun modèle ne correspond à votre recherche"
 
@@ -46988,11 +46983,15 @@ msgstr "Ouvrir un nouveau ticket"
 msgid "Open full Payment Request form"
 msgstr "Ouvrir le formulaire complet de demande de paiement"
 
-#: cashflow/src/components/CellDetails.vue:212
+#: cashflow/src/components/ForecastEntryDialog.vue:55
+msgid "Open full form"
+msgstr "Ouvrir le formulaire complet"
+
+#: cashflow/src/components/CellDetails.vue:208
 msgid "Open in bank reconciliation"
 msgstr "Ouvrir dans le rapprochement bancaire"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:610
+#: erpnext/public/js/accounts/journal_entry_ledger.js:628
 msgid "Open the full row form"
 msgstr "Ouvrir le formulaire complet de la ligne"
 
@@ -47641,6 +47640,7 @@ msgstr "Optionnellement, définissez le nombre de chiffres dans la série en uti
 #. Debit'
 #: erpnext/accounts/doctype/pos_field/pos_field.json
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
+#: erpnext/public/js/accounts/journal_entry_ledger_ui.js:362
 msgid "Options"
 msgstr "Options"
 
@@ -47774,7 +47774,7 @@ msgstr "Type de Commande"
 msgid "Order Value"
 msgstr "Valeur de la Commande"
 
-#: cashflow/src/components/Toolbar.vue:104
+#: cashflow/src/components/Toolbar.vue:105
 msgid "Order book"
 msgstr "Carnet de commandes"
 
@@ -48058,7 +48058,7 @@ msgstr "Rupture de stock"
 msgid "Out of Warranty"
 msgstr "Hors Garantie"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:491
+#: erpnext/public/js/accounts/journal_entry_ledger.js:516
 #, python-brace-format
 msgid "Out of balance by {0}"
 msgstr "Déséquilibré de {0}"
@@ -48227,7 +48227,7 @@ msgctxt "Payment Ledger"
 msgid "Outstanding:"
 msgstr "Solde"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:718
+#: erpnext/public/js/accounts/journal_entry_ledger.js:762
 #, python-brace-format
 msgid "Outstanding: {0}"
 msgstr "Restant dû : {0}"
@@ -49685,8 +49685,8 @@ msgstr "Parties par million"
 #: erpnext/crm/doctype/opportunity/opportunity.json
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.js:55
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.py:37
-#: erpnext/public/js/accounts/journal_entry_ledger.js:679
-#: erpnext/public/js/accounts/journal_entry_ledger.js:703
+#: erpnext/public/js/accounts/journal_entry_ledger.js:721
+#: erpnext/public/js/accounts/journal_entry_ledger.js:745
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:646
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:50
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:135
@@ -49956,7 +49956,7 @@ msgid "Party can only be one of {0}"
 msgstr "Le tiers ne peut être que l'un des suivants: {0}"
 
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:24
-#: cashflow/src/components/CellDetails.vue:323
+#: cashflow/src/components/CellDetails.vue:322
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:100
 msgid "Party default"
 msgstr "Défaut de tiers"
@@ -49976,11 +49976,11 @@ msgstr "Le tiers est requis pour créer une écriture de paiement."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2012
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2371
-#: erpnext/public/js/accounts/journal_entry_ledger.js:693
+#: erpnext/public/js/accounts/journal_entry_ledger.js:735
 msgid "Party type"
 msgstr "Type de tiers"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:682
+#: erpnext/public/js/accounts/journal_entry_ledger.js:724
 msgid "Party type and party"
 msgstr "Type de tiers et tiers"
 
@@ -51895,11 +51895,12 @@ msgstr "Sélectionner les n° de série / lot sur la base de"
 msgid "Pick Serial / Batch No"
 msgstr "Sélectionner un n° de série / lot"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:419
+#: erpnext/public/js/accounts/journal_entry_ledger.js:297
+#: erpnext/public/js/accounts/journal_entry_ledger.js:443
 msgid "Pick a journal"
 msgstr "Choisir un journal"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:889
+#: erpnext/public/js/accounts/journal_entry_ledger.js:935
 msgid "Pick a template to pre-fill the accounts, or go straight to free entry."
 msgstr "Choisissez un modèle pour pré-remplir les comptes, ou passez directement à la saisie libre."
 
@@ -52997,7 +52998,7 @@ msgid "Please select Existing Company for creating Chart of Accounts"
 msgstr "Veuillez sélectionner une Société Existante pour créer un Plan de Compte"
 
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py:211
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:280
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:306
 #, python-brace-format
 msgid "Please select Finished Good Item for Service Item {0}"
 msgstr "Veuillez sélectionner un article de produit fini pour l'article de service {0}"
@@ -53092,7 +53093,7 @@ msgstr "Veuillez sélectionner un client"
 msgid "Please select a Delivery Note"
 msgstr "Veuillez sélectionner un bon de livraison"
 
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:153
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:166
 msgid "Please select a Subcontracting Purchase Order."
 msgstr "Veuillez sélectionner une commande fournisseur de sous-traitance."
 
@@ -53199,11 +53200,11 @@ msgstr "Veuillez sélectionner un fournisseur pour récupérer les paiements."
 msgid "Please select a transaction."
 msgstr "Veuillez sélectionner une transaction."
 
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:142
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:155
 msgid "Please select a valid Purchase Order that has Service Items."
 msgstr "Veuillez sélectionner une commande fournisseur valide avec des articles de service."
 
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:139
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:152
 msgid "Please select a valid Purchase Order that is configured for Subcontracting."
 msgstr "Veuillez sélectionner une commande fournisseur valide configurée pour la sous-traitance/"
 
@@ -55247,6 +55248,7 @@ msgid "Probability"
 msgstr "Probabilité"
 
 #. Label of the probability (Percent) field in DocType 'Opportunity'
+#: cashflow/src/components/ForecastEntryDialog.vue:34
 #: erpnext/crm/doctype/opportunity/opportunity.json
 msgid "Probability (%)"
 msgstr "Probabilité (%)"
@@ -56055,7 +56057,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.js:46
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:25
 #: erpnext/projects/web_form/tasks/tasks.json
-#: erpnext/public/js/accounts/journal_entry_ledger.js:752
+#: erpnext/public/js/accounts/journal_entry_ledger.js:799
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:653
 #: erpnext/public/js/financial_statements.js:498
 #: erpnext/public/js/projects/timer.js:14
@@ -57014,7 +57016,7 @@ msgstr "Article de la commande fournisseur"
 msgid "Purchase Order Item Supplied"
 msgstr "Article Fourni de la commande fournisseur"
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1029
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1048
 #, python-brace-format
 msgid "Purchase Order Item reference is missing in Subcontracting Receipt {0}"
 msgstr "La référence de l'article de la commande fournisseur est manquante dans le reçu de sous-traitance {0}"
@@ -57242,7 +57244,7 @@ msgstr "Tendances des réceptions d'achat "
 msgid "Purchase Receipt doesn't have any Item for which Retain Sample is enabled."
 msgstr "Le reçu d'achat n'a aucun article pour lequel 'Garder un échantillon' est activé."
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1107
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1126
 #, python-brace-format
 msgid "Purchase Receipt {0} created."
 msgstr "Reçu d'achats créé"
@@ -58430,7 +58432,7 @@ msgstr "Quart sec (US)"
 msgid "Quart Liquid (US)"
 msgstr "Quart liquide (US)"
 
-#: cashflow/src/components/Toolbar.vue:100
+#: cashflow/src/components/Toolbar.vue:101
 msgid "Quarter"
 msgstr "Trimestre"
 
@@ -58459,6 +58461,7 @@ msgstr "Trimestre {0} {1}"
 #. Declaration Preparation'
 #. Option for the 'VAT Periodicity' (Select) field in DocType 'France Tax
 #. Settings'
+#: cashflow/src/components/ForecastEntryDialog.vue:108
 #: erpnext/accounts/dashboard_chart_source/bank_statement_balance/bank_statement_balance.js:40
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/budget/budget.json
@@ -59381,8 +59384,8 @@ msgstr "Lectures"
 msgid "Real Estate"
 msgstr "Immobilier"
 
-#: cashflow/src/App.vue:328
-#: cashflow/src/components/CellDetails.vue:262
+#: cashflow/src/App.vue:378
+#: cashflow/src/components/CellDetails.vue:261
 #: cashflow/src/components/ForecastGrid.vue:218
 msgid "Realised"
 msgstr "Réalisé"
@@ -60093,7 +60096,7 @@ msgstr "Recurrent"
 msgid "Recurring Bank Patterns"
 msgstr "Modèles bancaires récurrents"
 
-#: cashflow/src/components/Toolbar.vue:136
+#: cashflow/src/components/Toolbar.vue:137
 #: erpnext/accounts/cash_flow_forecast/recurring_patterns.py:423
 msgid "Recurring bank patterns"
 msgstr "Modèles bancaires récurrents"
@@ -60104,7 +60107,7 @@ msgstr "Modèles bancaires récurrents"
 msgid "Recurring pattern learned from the bank history, projected as a floor by the treasury forecast."
 msgstr "Modèle récurrent appris à partir de l'historique bancaire, projeté comme un plancher par la prévision de trésorerie."
 
-#: cashflow/src/components/Toolbar.vue:135
+#: cashflow/src/components/Toolbar.vue:136
 #, python-brace-format
 msgid "Recurring patterns to review ({0})"
 msgstr "Opérations récurrentes à valider ({0})"
@@ -60293,8 +60296,8 @@ msgstr "Réf."
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/manufacturing/doctype/work_order/work_order_dashboard.py:13
-#: erpnext/public/js/accounts/journal_entry_ledger.js:713
-#: erpnext/public/js/accounts/journal_entry_ledger.js:737
+#: erpnext/public/js/accounts/journal_entry_ledger.js:755
+#: erpnext/public/js/accounts/journal_entry_ledger.js:784
 #: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:30
 #: erpnext/setup/setup_wizard/data/marketing_source.txt:2
 #: erpnext/stock/doctype/delivery_note/delivery_note_dashboard.py:23
@@ -60615,7 +60618,7 @@ msgstr "Numéro de référence"
 msgid "Reference number of the invoice from the previous system"
 msgstr "Numéro de référence de la facture du système précédent"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:729
+#: erpnext/public/js/accounts/journal_entry_ledger.js:776
 msgid "Reference type"
 msgstr "Type de référence"
 
@@ -60677,7 +60680,7 @@ msgstr "Code promotionnel"
 msgid "Referral Sales Partner"
 msgstr "Partenaire commercial référent"
 
-#: cashflow/src/components/Toolbar.vue:126
+#: cashflow/src/components/Toolbar.vue:127
 #: erpnext/public/js/plant_floor_visual/visual_plant.js:151
 #: erpnext/selling/page/point_of_sale/pos_controller.js:186
 #: erpnext/selling/page/sales_funnel/sales_funnel.js:55
@@ -61017,7 +61020,7 @@ msgstr "Supprimer le numéro de ligne parent dans le tableau des articles"
 msgid "Remove Procedure"
 msgstr "Supprimer la procédure"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1020
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1066
 msgid "Remove from favourites"
 msgstr "Retirer des favoris"
 
@@ -61029,7 +61032,7 @@ msgstr "Retirer l'article si les charges ne lui sont pas applicables"
 msgid "Remove manual forecasts"
 msgstr "Supprimer les prévisions manuelles"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:621
+#: erpnext/public/js/accounts/journal_entry_ledger.js:639
 msgid "Remove this line"
 msgstr "Supprimer cette ligne"
 
@@ -61169,6 +61172,7 @@ msgid "Repair Status"
 msgstr "État de réparation"
 
 #. Label of the repeat (Select) field in DocType 'Cash Flow Forecast Entry'
+#: cashflow/src/components/ForecastEntryDialog.vue:37
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_dashboard.py:26
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice_dashboard.py:38
@@ -61269,7 +61273,7 @@ msgstr "Répondu"
 
 #. Label of the report (Select) field in DocType 'Process Statement Of
 #. Accounts'
-#: cashflow/src/components/CellDetails.vue:217
+#: cashflow/src/components/CellDetails.vue:213
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.js:110
 msgid "Report"
@@ -61338,7 +61342,7 @@ msgstr "Signaler un problème"
 msgid "Report generation in progress.<br> You will receive an email with a link to download the zip file in a few minutes."
 msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lien pour télécharger le fichier zip dans quelques minutes."
 
-#: cashflow/src/components/Toolbar.vue:156
+#: cashflow/src/components/Toolbar.vue:157
 msgid "Report view"
 msgstr "Vue du rapport"
 
@@ -63212,12 +63216,12 @@ msgid "Row #{0}: Acceptance Criteria Formula is required."
 msgstr "Ligne #{0}: une formule de critère d'acceptance est requise"
 
 #: erpnext/controllers/subcontracting_controller.py:126
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:598
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:617
 #, python-brace-format
 msgid "Row #{0}: Accepted Warehouse and Rejected Warehouse cannot be same"
 msgstr "Ligne #{0} : L'entrepôt de réception et l'entrepôt pour les rejets ne peuvent pas être identiques"
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:591
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:610
 #, python-brace-format
 msgid "Row #{0}: Accepted Warehouse is mandatory for the accepted Item {1}"
 msgstr "Ligne #{0}: L'entrepôt de réception est obligatoire pour l'article accepté {1}"
@@ -63504,7 +63508,7 @@ msgstr "Ligne #{0} : L'article produit fini {1} doit être un article de sous-tr
 msgid "Row #{0}: Finished Good must be {1}"
 msgstr "Ligne #{0} : Le produit fini doit être {1}"
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:579
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:598
 #, python-brace-format
 msgid "Row #{0}: Finished Good reference is mandatory for Secondary Item {1}."
 msgstr "Ligne #{0} : La référence du produit fini est obligatoire pour l'article secondaire {1}."
@@ -63776,7 +63780,7 @@ msgstr "Ligne #{0} : Type de Document de Référence doit être une commande fou
 msgid "Row #{0}: Reference Document Type must be one of Sales Order, Sales Invoice, Journal Entry or Dunning"
 msgstr "Ligne #{0} : le type de document de référence doit être une commande client, une facture de vente, une écriture de journal ou une relance client"
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:572
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:591
 #, python-brace-format
 msgid "Row #{0}: Rejected Qty cannot be set for Secondary Item {1}."
 msgstr "Ligne #{0} : La quantité rejetée ne peut pas être définie pour l'article secondaire {1}."
@@ -63806,7 +63810,7 @@ msgstr "Ligne #{0} : La quantité retournée ne peut pas être supérieure à la
 msgid "Row #{0}: Returned quantity cannot be greater than available quantity to return for Item {1}"
 msgstr "Ligne #{0} : La quantité retournée ne peut pas être supérieure à la quantité disponible à retourner pour l'article {1}"
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:567
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:586
 #, python-brace-format
 msgid "Row #{0}: Secondary Item Qty cannot be zero"
 msgstr "Ligne #{0} : La quantité de l'article secondaire ne peut pas être nulle"
@@ -64232,7 +64236,7 @@ msgstr "La quantité prélevée à la ligne {0} est inférieure à la quantité 
 msgid "Row {0}# Item {1} not found in 'Raw Materials Supplied' table in {2} {3}"
 msgstr "Ligne #{0}: L'article {1} n'a pas été trouvé dans la table 'Matières premières fournies' de {2} {3}"
 
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:273
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:292
 #, python-brace-format
 msgid "Row {0}: Accepted Qty and Rejected Qty can't be zero at the same time."
 msgstr "Ligne #{0}: La quantité acceptée et la quantité rejetée ne peuvent pas être toutes les deux égales à zéro."
@@ -64735,7 +64739,7 @@ msgstr "Lignes supprimées dans {0}"
 msgid "Rows are ordered by this value, then by name"
 msgstr "Les lignes sont triées par cette valeur, puis par nom"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:440
+#: erpnext/public/js/accounts/journal_entry_ledger.js:464
 msgid "Rows point at different accounting journals"
 msgstr "Les lignes pointent vers des journaux comptables différents"
 
@@ -64765,7 +64769,7 @@ msgstr "Les lignes {0} de la section {1} sont invalides. Le nom de référence d
 #. Option for the 'Provenance' (Select) field in DocType 'Bank Transaction Cash
 #. Flow Allocation'
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:22
-#: cashflow/src/components/CellDetails.vue:321
+#: cashflow/src/components/CellDetails.vue:320
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction_cash_flow_allocation/bank_transaction_cash_flow_allocation.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:98
@@ -66253,6 +66257,7 @@ msgstr "Samedi"
 #: banking/src/components/features/BankReconciliation/Rules/EditRule.tsx:42
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:46
 #: cashflow/src/components/CellEditor.vue:34
+#: cashflow/src/components/ForecastEntryDialog.vue:60
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:119
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:783
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:75
@@ -66277,7 +66282,7 @@ msgid "Save Payment Entry"
 msgstr "Enregistrer l'écriture de paiement"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2290
-#: erpnext/public/js/accounts/journal_entry_ledger.js:864
+#: erpnext/public/js/accounts/journal_entry_ledger.js:910
 msgid "Save draft"
 msgstr "Enregistrer le brouillon"
 
@@ -66394,7 +66399,7 @@ msgstr "Scénario"
 msgid "Scenario {0}: the projected balance falls below {1} in the following periods:"
 msgstr "Scénario {0} : le solde projeté passe en dessous de {1} dans les périodes suivantes :"
 
-#: cashflow/src/components/Toolbar.vue:151
+#: cashflow/src/components/Toolbar.vue:152
 msgid "Scenarios"
 msgstr "Scénarios"
 
@@ -66639,7 +66644,7 @@ msgstr "Rechercher les Sous-Ensembles"
 msgid "Search Term Param Name"
 msgstr "Nom du paramètre de recherche"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:899
+#: erpnext/public/js/accounts/journal_entry_ledger.js:945
 msgid "Search a template…"
 msgstr "Rechercher un modèle…"
 
@@ -67108,6 +67113,10 @@ msgstr "Sélectionner un compte bancaire à rapprocher"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.py:46
 msgid "Select a cash flow category or a category (Inflow / Outflow)"
 msgstr "Sélectionnez une catégorie de trésorerie ou une catégorie (Entrée / Sortie)"
+
+#: cashflow/src/components/ForecastEntryDialog.vue:17
+msgid "Select a category"
+msgstr "Sélectionnez une catégorie"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:164
 #: erpnext/templates/includes/multicompany_dropdown.html:4
@@ -68245,7 +68254,7 @@ msgstr "Le numéro de série est indisponible pour l'article {0} dans l'entrepô
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/projects/doctype/project_update/project_update.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
-#: erpnext/public/js/accounts/journal_entry_ledger.js:240
+#: erpnext/public/js/accounts/journal_entry_ledger.js:247
 #: erpnext/public/js/utils/naming_series_dialog.js:34
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/installation_note/installation_note.json
@@ -68367,7 +68376,7 @@ msgid "Service Item {0} is disabled."
 msgstr "L'article de service {0} est désactivé."
 
 #: erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py:67
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:165
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:178
 #, python-brace-format
 msgid "Service Item {0} must be a non-stock item."
 msgstr "L'article de service {0} doit être un article non-stocké."
@@ -68983,7 +68992,7 @@ msgstr "Le paramètre {0} est requis"
 #: banking/src/components/features/Settings/Settings.tsx:26
 #: banking/src/components/features/Settings/Settings.tsx:32
 #: banking/src/components/features/Settings/SettingsDialogContent.tsx:24
-#: cashflow/src/components/Toolbar.vue:161
+#: cashflow/src/components/Toolbar.vue:162
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.json
 #: erpnext/accounts/doctype/subscription/subscription.json
 #: erpnext/buying/doctype/supplier/supplier.json
@@ -69875,13 +69884,13 @@ msgstr "Afficher les recettes/dépenses à venir"
 msgid "Show zero values"
 msgstr "Afficher les valeurs nulles"
 
-#: cashflow/src/App.vue:79
+#: cashflow/src/App.vue:80
 #: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.js:36
 #, python-brace-format
 msgid "Show {0}"
 msgstr "Voir {0}"
 
-#: cashflow/src/components/DiagnosticsBanner.vue:91
+#: cashflow/src/components/DiagnosticsBanner.vue:95
 #, python-brace-format
 msgid "Show {0} dismissed check(s)"
 msgstr "Afficher {0} contrôle(s) ignoré(s)"
@@ -70824,7 +70833,7 @@ msgstr "La date de début doit être antérieure à la date de fin pour l'Articl
 msgid "Start date should be less than end date for task {0}"
 msgstr "La date de début doit être inférieure à la date de fin de la tâche {0}"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:888
+#: erpnext/public/js/accounts/journal_entry_ledger.js:934
 msgid "Start from a template?"
 msgstr "Partir d'un modèle ?"
 
@@ -71785,7 +71794,7 @@ msgstr "Écritures de réservation de stock annulées"
 msgid "Stock Reservation Entries Created"
 msgstr "Écritures de réservation de stock créées"
 
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:411
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:437
 msgid "Stock Reservation Entries created"
 msgstr "Écritures de réservation de stock créées"
 
@@ -72747,7 +72756,7 @@ msgid "Submit & Next"
 msgstr "Valider & Suivant"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:1030
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1103
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1122
 msgid "Submit Action Failed"
 msgstr "L'action de validation a échoué"
 
@@ -72773,7 +72782,7 @@ msgstr "Valider la facture automatiquement"
 msgid "Submit Journal entries"
 msgstr "Valider les écritures de journal"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:874
+#: erpnext/public/js/accounts/journal_entry_ledger.js:920
 msgid "Submit entry"
 msgstr "Valider l'écriture"
 
@@ -75499,12 +75508,12 @@ msgstr "Catégorie de taxe du modèle : {0}"
 msgid "Template {0} is not balanced: it needs at least one debit and one credit row"
 msgstr "Le modèle {0} n'est pas équilibré : il nécessite au moins une ligne de débit et une ligne de crédit."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1141
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1187
 #, python-brace-format
 msgid "Template “{0}” applied"
 msgstr "Modèle « {0} » appliqué"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:946
+#: erpnext/public/js/accounts/journal_entry_ledger.js:992
 msgid "Templates pre-fill the accounts, the journal and the default amounts."
 msgstr "Les modèles pré-remplissent les comptes, le journal et les montants par défaut."
 
@@ -76924,7 +76933,7 @@ msgstr "La description sera affichée si ce mode de paiement n'est pas lié avec
 msgid "This document is over limit by a/an {0} of {1} for item {4}. Are you making another {3} against the same {2}?"
 msgstr "Ce document excède la limite de/d'un {0} de {1} pour l'article {4}. Faites-vous un·e autre {3} pour le même {2} ?"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:416
+#: erpnext/public/js/accounts/journal_entry_ledger.js:440
 msgid "This entry will be rejected on submission."
 msgstr "L'écriture sera refusée à la validation."
 
@@ -79895,7 +79904,7 @@ msgstr "Transactions à importer dans le système"
 msgid "Transactions using Sales Invoice in POS are disabled."
 msgstr "Les transactions utilisant la facture de vente dans le point de vente sont désactivées."
 
-#: cashflow/src/components/CellDetails.vue:258
+#: cashflow/src/components/CellDetails.vue:257
 #, python-brace-format
 msgid "Transactions · {0}"
 msgstr "Opérations · {0}"
@@ -80722,8 +80731,8 @@ msgid "Unblock Invoice"
 msgstr "Débloquer la facture"
 
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:56
-#: cashflow/src/components/CellDetails.vue:172
-#: cashflow/src/components/CellDetails.vue:269
+#: cashflow/src/components/CellDetails.vue:168
+#: cashflow/src/components/CellDetails.vue:268
 #: erpnext/accounts/cash_flow_forecast/engine.py:422
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:107
 msgid "Uncategorised"
@@ -80789,7 +80798,7 @@ msgstr "Dans le tableau des temps de travail, vous pouvez ajouter des heures de 
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:355
 #: banking/src/components/features/BankReconciliation/TransferModalContent.tsx:211
 #: banking/src/components/features/BankReconciliation/utils.ts:263
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1144
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1190
 msgid "Undo"
 msgstr "Annuler"
 
@@ -81158,6 +81167,10 @@ msgstr "Désabonné"
 #: erpnext/accounts/doctype/financial_report_template/financial_report_engine.py:258
 msgid "Unsupported Feature"
 msgstr "Fonctionnalité non prise en charge"
+
+#: cashflow/src/components/ForecastEntryDialog.vue:38
+msgid "Until"
+msgstr "Jusqu'au"
 
 #. Option for the 'Status' (Select) field in DocType 'Appointment'
 #: erpnext/crm/doctype/appointment/appointment.json
@@ -83955,7 +83968,7 @@ msgstr "Avertir lors d'une nouvelle Demande de Devis"
 msgid "Warn or stop if Item rate is changed in Delivery Notes and Sales Invoices generated from a Sales Order."
 msgstr "Avertir ou bloquer si le tarif d'un article est modifié dans les bons de livraison et les factures de vente générés à partir d'une commande client."
 
-#: cashflow/src/components/DiagnosticsBanner.vue:162
+#: cashflow/src/components/DiagnosticsBanner.vue:166
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:827
 #: erpnext/controllers/accounts_controller.py:1018
 #: erpnext/controllers/accounts_controller.py:2531
@@ -84220,7 +84233,7 @@ msgstr "Mercredi"
 
 #. Option for the 'Periodicity' (Select) field in DocType 'Recurrence Period'
 #. Name of a UOM
-#: cashflow/src/components/Toolbar.vue:98
+#: cashflow/src/components/Toolbar.vue:99
 #: erpnext/public/js/projects/pm/PMViewBaseCalendar.js:61
 #: erpnext/selling/doctype/recurrence_period/recurrence_period.json
 #: erpnext/setup/setup_wizard/data/uom_data.json
@@ -84262,6 +84275,7 @@ msgstr "Jour de la semaine"
 #. Goal'
 #. Option for the 'Frequency' (Select) field in DocType 'Company'
 #. Option for the 'How frequently?' (Select) field in DocType 'Email Digest'
+#: cashflow/src/components/ForecastEntryDialog.vue:106
 #: erpnext/accounts/dashboard_chart_source/bank_statement_balance/bank_statement_balance.js:38
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
@@ -85154,6 +85168,7 @@ msgstr "Provision de fin d'année pour les congés payés et les charges sociale
 #. Task'
 #. Option for the 'Periodicity' (Select) field in DocType 'Maintenance Schedule
 #. Item'
+#: cashflow/src/components/ForecastEntryDialog.vue:109
 #: erpnext/accounts/dashboard_chart_source/bank_statement_balance/bank_statement_balance.js:41
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/accounts/doctype/budget/budget.json
@@ -85989,6 +86004,11 @@ msgstr "numéro de la facture fournisseur pour les achats, numéro de chèque ou
 msgid "numéro du document à l'origine de l'écriture"
 msgstr "numéro du document à l'origine de l'écriture"
 
+#: cashflow/src/components/CellDetails.vue:95
+#, python-brace-format
+msgid "of {0}"
+msgstr "de {0}"
+
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:117
 msgctxt "Point of sale"
 msgid "off"
@@ -86528,7 +86548,7 @@ msgstr "{0} ne peut pas régler un paiement de taxe"
 msgid "{0} categories created"
 msgstr "{0} catégories créées"
 
-#: cashflow/src/components/DiagnosticsBanner.vue:152
+#: cashflow/src/components/DiagnosticsBanner.vue:156
 #, python-brace-format
 msgid "{0} check(s) need your attention"
 msgstr "{0} point(s) à vérifier"
@@ -86872,12 +86892,12 @@ msgstr "{0} code(s) de journal portent plus d'un libellé : {1}"
 msgid "{0} journal(s) are used without a label: {1}"
 msgstr "{0} journal(s) sont utilisés sans libellé : {1}"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1010
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1056
 #, python-brace-format
 msgid "{0} lines"
 msgstr "{0} lignes"
 
-#: cashflow/src/components/Toolbar.vue:111
+#: cashflow/src/components/Toolbar.vue:112
 #, python-brace-format
 msgid "{0} months ahead"
 msgstr "{0} mois à venir"
@@ -86942,7 +86962,7 @@ msgstr "{0} le {1}"
 msgid "{0} parameter is invalid"
 msgstr "Le paramètre {0} est invalide."
 
-#: cashflow/src/components/Toolbar.vue:107
+#: cashflow/src/components/Toolbar.vue:108
 #, python-brace-format
 msgid "{0} past months"
 msgstr "{0} derniers mois"
@@ -87073,6 +87093,7 @@ msgid "{0} row(s) on collective accounts (40x/41x/42x) have no CompAuxNum — th
 msgstr "{0} ligne(s) sur les comptes collectifs (40x/41x/42x) n'ont pas de CompAuxNum — l'identifiant de tiers est requis par la norme DGFiP"
 
 #: erpnext/public/js/accounts/journal_entry_ledger.js:320
+#, python-brace-format
 msgid "{0} rows"
 msgstr "{0} lignes"
 
@@ -87439,6 +87460,8 @@ msgstr "{0} {1} : Un montant est requis au débit ou au crédit pour {2}"
 msgid "{0} {1}: Supplier is required against Payable account {2}"
 msgstr "{0} {1} : Un Fournisseur est requis pour le Compte Créditeur {2}"
 
+#: erpnext/accounts/cash_flow_forecast/api.py:188
+#: erpnext/accounts/cash_flow_forecast/api.py:217
 #: erpnext/accounts/cash_flow_forecast/diagnostics.py:245
 #, python-brace-format
 msgid "{0} · {1}"
@@ -87458,12 +87481,6 @@ msgstr "{0} écriture(s) ne respecte(nt) pas l'ordre chronologique de leur journ
 #, python-brace-format
 msgid "{0} écriture(s) do not balance: {1}"
 msgstr "{0} écriture(s) ne sont pas équilibrées : {1}"
-
-#: erpnext/accounts/cash_flow_forecast/api.py:188
-#: erpnext/accounts/cash_flow_forecast/api.py:217
-#, python-brace-format
-msgid "{0} · {1}"
-msgstr "{0} · {1}"
 
 #: erpnext/projects/doctype/project/project_list.js:6
 #, python-brace-format
