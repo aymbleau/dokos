@@ -216,6 +216,116 @@
 	justify-content: flex-end;
 }
 
+// ── read-only (submitted / cancelled) ───────────────────────────────────────
+// A submitted entry is a record, not a form: the overlay renders plain text instead of disabled
+// controls, whose grey-on-beige failed contrast and made every line one to three storeys tall.
+// One leading column carries the account number; the overlay sets its width to the longest
+// number on the entry (--je-number-width), so every row lines up.
+.je-ledger.is-readonly {
+	.je-context {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.je-context-fields {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		align-items: start;
+		gap: 12px 20px;
+	}
+
+	.je-field {
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.je-ro-value {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-weight: 500;
+		font-variant-numeric: tabular-nums;
+		color: var(--text-color);
+	}
+
+	.je-context-remark {
+		padding-top: 12px;
+		border-top: 1px solid var(--border-color);
+		color: var(--text-muted);
+	}
+
+	.je-line {
+		grid-template-columns: var(--je-number-width, 0px) minmax(0, 1fr) 140px 140px 32px;
+		align-items: center;
+		column-gap: 12px;
+		min-height: 44px;
+		padding: 6px 16px;
+	}
+
+	.je-col-number {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
+		color: var(--text-muted);
+	}
+
+	// Name, account type and chips share one wrapping line inside the account cell.
+	.je-col-account {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 2px 8px;
+	}
+
+	.je-ro-account {
+		color: var(--text-color);
+	}
+
+	.je-account-hint {
+		margin-top: 0;
+	}
+
+	.je-col-chips {
+		grid-column: auto;
+	}
+
+	.je-chip {
+		cursor: default;
+	}
+
+	.je-ro-amount {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+		font-size: var(--text-md);
+		font-weight: 500;
+		color: var(--text-color);
+	}
+
+	// The row-form button is a detail view on a record, so it waits for the row to be pointed
+	// at — but stays reachable by keyboard and on touch screens, where there is no hover.
+	.je-col-actions {
+		opacity: 0;
+		transition: opacity 120ms ease-out;
+	}
+
+	.je-line:hover .je-col-actions,
+	.je-line:focus-within .je-col-actions {
+		opacity: 1;
+	}
+
+	@media (hover: none) {
+		.je-col-actions {
+			opacity: 1;
+		}
+	}
+
+	.je-footer:empty {
+		display: none;
+	}
+}
+
 .je-chip-editor {
 	display: flex;
 	flex-direction: column;
@@ -368,6 +478,37 @@
 	.je-context-fields .je-field,
 	.je-context-fields .je-picker-trigger {
 		width: 100%;
+	}
+
+	// Read-only: number, account and the row button on the first grid line, the two amounts
+	// under the account on the second.
+	.je-ledger.is-readonly .je-line {
+		grid-template-columns: var(--je-number-width, 0px) minmax(0, 1fr) minmax(0, 1fr) 32px;
+		row-gap: 2px;
+
+		.je-col-number {
+			grid-row: 1;
+			grid-column: 1;
+		}
+
+		.je-col-account {
+			grid-row: 1;
+			grid-column: 2 / 4;
+		}
+
+		.je-col-actions {
+			grid-row: 1;
+			grid-column: 4;
+		}
+
+		.je-col-amount {
+			grid-row: 2;
+			grid-column: 2;
+		}
+
+		.je-col-amount + .je-col-amount {
+			grid-column: 3;
+		}
 	}
 }
 
