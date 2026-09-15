@@ -343,6 +343,13 @@ Item Price selection priority (diverges from upstream ERPNext)
 - get_item_price orders party > company > batch > uom > valid_from (upstream: valid_from first) -> HERE (TestDokosItemPriceSelectionPriority)
 - get_price_list_rate_for defaults transaction_date to nowdate() so validity is always enforced -> HERE (TestDokosItemPriceSelectionPriority)
 
+Item selection margins (origin 8d0434957eb)
+- TransactionBase.process_item_selection ends with set_gross_profit() + set_profit_margins(),
+  so markup / gross profit % are usable before the first save; MR !11873 (upstream PR #59068)
+  anchored the new get_selected_item_row() helper on calculate_taxes_and_totals() and overwrote
+  the @dokos tail block -> controllers/tests/test_profit_margins.py
+  (TestProfitMarginsOnItemSelection)
+
 Item rate calculation (PR #56315 "rewrite item rate calculation")
 - calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd) -> HERE (TestDokosIgnorePricingRuleFlag)
 
