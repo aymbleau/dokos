@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-15 03:17+0000\n"
+"POT-Creation-Date: 2026-09-16 03:16+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -5441,7 +5441,7 @@ msgstr "Type de référence de la contrepartie"
 
 #: erpnext/manufacturing/report/work_order_summary/work_order_summary.js:60
 #: erpnext/manufacturing/report/work_order_summary/work_order_summary.py:259
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:108
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:109
 msgid "Age"
 msgstr "Âge"
 
@@ -9716,7 +9716,7 @@ msgstr "Nomenclature"
 msgid "BOM 1"
 msgstr "Nomenclature 1"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1881
+#: erpnext/manufacturing/doctype/bom/bom.py:1894
 #, python-brace-format
 msgid "BOM 1 {0} and BOM 2 {1} should not be same"
 msgstr "La nomenclature 1 {0} et la nomenclature 2 {1} ne peuvent pas être identiques"
@@ -9987,27 +9987,27 @@ msgstr "nomenclature ne contient aucun article en stock"
 msgid "BOM recursion: {0} cannot be child of {1}"
 msgstr "Récursion de nomenclature: {0} ne peut pas être un enfant de {1}"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:851
+#: erpnext/manufacturing/doctype/bom/bom.py:864
 #, python-brace-format
 msgid "BOM recursion: {1} cannot be parent or child of {0}"
 msgstr "Récursion dans les nomenclatures: {1} ne peut pas être le parent ou l'enfant de {0}"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1599
+#: erpnext/manufacturing/doctype/bom/bom.py:1612
 #, python-brace-format
 msgid "BOM {0} does not belong to Item {1}"
 msgstr "nomenclature {0} n'appartient pas à l'article {1}"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1581
+#: erpnext/manufacturing/doctype/bom/bom.py:1594
 #, python-brace-format
 msgid "BOM {0} must be active"
 msgstr "nomenclature {0} doit être active"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1584
+#: erpnext/manufacturing/doctype/bom/bom.py:1597
 #, python-brace-format
 msgid "BOM {0} must be submitted"
 msgstr "nomenclature {0} doit être soumise"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:934
+#: erpnext/manufacturing/doctype/bom/bom.py:947
 #, python-brace-format
 msgid "BOM {0} not found for the item {1}"
 msgstr "{0} introuvable pour l'article {1}"
@@ -11452,7 +11452,7 @@ msgstr "Facturation de la quantité rejetée dans la facture d'achat"
 #. Label of a Link in the Manufacturing Workspace
 #. Label of the bom_info_section (Section Break) field in DocType 'Stock Entry'
 #. Label of a Workspace Sidebar Item
-#: erpnext/manufacturing/doctype/bom/bom.py:1431
+#: erpnext/manufacturing/doctype/bom/bom.py:1444
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json
 #: erpnext/stock/doctype/material_request/material_request.js:160
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:764
@@ -12090,7 +12090,7 @@ msgstr "Code de la branche"
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:352
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:45
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:122
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:106
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:107
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 #: erpnext/workspace_sidebar/stock.json
@@ -13385,7 +13385,7 @@ msgstr "Impossible de créer des écritures comptables sur des comptes désactiv
 msgid "Cannot create return for consolidated invoice {0}."
 msgstr "Impossible de créer le retour pour la facture consolidée {0}."
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1267
+#: erpnext/manufacturing/doctype/bom/bom.py:1280
 msgid "Cannot deactivate or cancel BOM as it is linked with other BOMs"
 msgstr "Désactivation ou annulation de la nomenclature impossible car elle est liée avec d'autres nomenclatures"
 
@@ -24378,6 +24378,11 @@ msgstr "Compte désactivé sélectionné"
 msgid "Disabled Bank Account"
 msgstr "Compte bancaire désactivé"
 
+#: erpnext/manufacturing/doctype/bom/bom.py:855
+#, python-brace-format
+msgid "Disabled Item {0} cannot be used in BOMs."
+msgstr "L'article désactivé {0} ne peut pas être utilisé dans les nomenclatures."
+
 #: erpnext/controllers/accounts_controller.py:435
 msgid "Disabled Price List"
 msgstr "Liste de prix désactivée"
@@ -29111,7 +29116,7 @@ msgstr "Filtres basés sur"
 msgid "Filter Duration (Months)"
 msgstr "Durée (Mois)"
 
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:60
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:88
 msgid "Filter Total Zero Qty"
 msgstr "Filtrer les totaux pour les qtés égales à zéro"
 
@@ -35740,7 +35745,7 @@ msgstr "Format d'impression invalide"
 msgid "Invalid Priority"
 msgstr "Priorité invalide"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1332
+#: erpnext/manufacturing/doctype/bom/bom.py:1345
 msgid "Invalid Process Loss Configuration"
 msgstr "Configuration des pertes du processus invalide"
 
@@ -37178,7 +37183,7 @@ msgstr "Texte en italique pour les sous-totaux ou notes"
 #: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.js:8
 #: erpnext/stock/report/total_stock_summary/total_stock_summary.py:22
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:40
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:103
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:104
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/templates/emails/reorder_item.html:8
 #: erpnext/templates/form_grid/material_request_grid.html:6
@@ -37714,7 +37719,7 @@ msgstr "Détails de l'article"
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:115
 #: erpnext/stock/report/stock_projection/stock_projection.js:59
 #: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:33
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:105
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:106
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/workspace_sidebar/selling.json
 #: erpnext/workspace_sidebar/stock.json
@@ -38001,7 +38006,7 @@ msgstr "Fabricant d'article"
 #: erpnext/stock/report/stock_projection/stock_projection.py:123
 #: erpnext/stock/report/stock_qty_vs_batch_qty/stock_qty_vs_batch_qty.py:31
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:32
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:104
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:105
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_item/subcontracting_inward_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_service_item/subcontracting_inward_order_service_item.json
 #: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
@@ -43281,7 +43286,7 @@ msgstr "Modèle de courrier électronique manquant pour l'envoi. Veuillez en dé
 msgid "Missing required filter: {0}"
 msgstr "Filtre requis manquant : {0}"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1275
+#: erpnext/manufacturing/doctype/bom/bom.py:1288
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1563
 msgid "Missing value"
 msgstr "Valeur manquante"
@@ -45710,7 +45715,7 @@ msgstr "Catégorie non dépréciable"
 msgid "Non Profit"
 msgstr "À But Non Lucratif"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1693
+#: erpnext/manufacturing/doctype/bom/bom.py:1706
 msgid "Non stock items"
 msgstr "Articles non stockés"
 
@@ -45975,7 +45980,7 @@ msgstr "Note : La date limite dépasse de {0} jours de crédit accordé de {1} j
 msgid "Note: Email will not be sent to disabled users"
 msgstr "Remarque : email ne sera pas envoyé aux utilisateurs désactivés"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:855
+#: erpnext/manufacturing/doctype/bom/bom.py:868
 #, python-brace-format
 msgid "Note: If you want to use the finished good {0} as a raw material, then enable the 'Do Not Explode' checkbox in the Items table against the same raw material."
 msgstr "Pour utiliser l'article fini {0} comme matière première, cochez la case 'Ne pas éclater' dans la table des articles pour la même matière première."
@@ -47246,7 +47251,7 @@ msgstr "Coût d'Exploitation (Devise Société)"
 msgid "Operating Cost Per BOM Quantity"
 msgstr "Coût de revient par quantité de nomenclature"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1798
+#: erpnext/manufacturing/doctype/bom/bom.py:1811
 msgid "Operating Cost as per Work Order / BOM"
 msgstr "Coûts opérationnels de l'ordre de travail / BOM"
 
@@ -47413,7 +47418,7 @@ msgstr "Opérations"
 msgid "Operations Routing"
 msgstr "Routing des opérations"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1284
+#: erpnext/manufacturing/doctype/bom/bom.py:1297
 msgid "Operations cannot be left blank"
 msgstr "Les opérations ne peuvent pas être laissées vides"
 
@@ -53032,7 +53037,7 @@ msgstr "Veuillez sélectionner la Date de comptabilisation avant de sélectionne
 msgid "Please select Posting Date first"
 msgstr "Veuillez d'abord sélectionner la Date de comptabilisation"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1350
+#: erpnext/manufacturing/doctype/bom/bom.py:1363
 msgid "Please select Price List"
 msgstr "Veuillez sélectionner une Liste de prix"
 
@@ -53068,7 +53073,7 @@ msgstr "Veuillez sélectionner un ordre de sous-traitance au lieu de la commande
 msgid "Please select Unrealized Profit / Loss account or add default Unrealized Profit / Loss account account for company {0}"
 msgstr "Veuilez sélectionner un compte de bénéfice/perte non réalisé ou ajoutez-en un pour la société {0}"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1605
+#: erpnext/manufacturing/doctype/bom/bom.py:1618
 msgid "Please select a BOM"
 msgstr "Veuillez sélectionner une nomenclature"
 
@@ -53633,7 +53638,7 @@ msgstr "Veuillez définir {0} par défaut dans la Société {1}"
 msgid "Please set different account for VAT Suspense Account and VAT Control Account"
 msgstr "Veuillez définir des comptes différents pour le compte de TVA en attente et le compte de TVA collectée/déductible"
 
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:120
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:121
 msgid "Please set filter based on Item or Warehouse"
 msgstr "Veuillez définir un filtre basé sur l'Article ou l'Entrepôt"
 
@@ -55333,7 +55338,7 @@ msgstr "Perte pendant le processus"
 msgid "Process Loss %"
 msgstr "% de perte de processus"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1328
+#: erpnext/manufacturing/doctype/bom/bom.py:1341
 msgid "Process Loss Percentage cannot be greater than 100"
 msgstr "Le pourcentage de perte pendant le processus ne peut pas être supérieur à 100"
 
@@ -64448,7 +64453,7 @@ msgstr "Ligne {0} : L'article {1} doit être lié à un {2}."
 msgid "Row {0}: Item {1}'s quantity cannot be higher than the available quantity."
 msgstr "Ligne {0} : La quantité de l'article {1} ne peut pas dépasser la quantité disponible."
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1301
+#: erpnext/manufacturing/doctype/bom/bom.py:1314
 #, python-brace-format
 msgid "Row {0}: Operation time should be greater than 0 for operation {1}"
 msgstr "Ligne {0} : Le temps d'opération doit être supérieur à 0 pour l'opération {1}"
@@ -64623,7 +64628,7 @@ msgstr "Ligne {0} : L'entrepôt est requis"
 msgid "Row {0}: Warehouse {1} is linked to company {2}. Please select a warehouse belonging to company {3}."
 msgstr "Ligne {0} : L'entrepôt {1} est lié à la société {2}. Veuillez sélectionner un entrepôt appartenant à la société {3}."
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1296
+#: erpnext/manufacturing/doctype/bom/bom.py:1309
 #: erpnext/manufacturing/doctype/work_order/work_order.py:425
 #, python-brace-format
 msgid "Row {0}: Workstation or Workstation Type is mandatory for an operation {1}"
@@ -68972,7 +68977,7 @@ msgstr "Définition des valeurs par défaut"
 msgid "Setting up company"
 msgstr "Paramétrage de la société"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1274
+#: erpnext/manufacturing/doctype/bom/bom.py:1287
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1562
 #, python-brace-format
 msgid "Setting {0} is required"
@@ -79149,7 +79154,7 @@ msgstr "Coût d'Achat Total (via les factures d'achat)"
 #. Label of the total_qty (Float) field in DocType 'Serial and Batch Bundle'
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
 #: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:65
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:145
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:156
 msgid "Total Qty"
 msgstr "Qté Totale"
 
@@ -82634,7 +82639,7 @@ msgstr "Frais de type valorisation ne peuvent pas être marqués comme inclus"
 #: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json
 #: erpnext/stock/doctype/shipment_delivery_note/shipment_delivery_note.json
 #: erpnext/stock/report/stock_analytics/stock_analytics.js:26
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:107
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:108
 msgid "Value"
 msgstr "Valeur"
 
@@ -83685,7 +83690,7 @@ msgstr "Sans rendez-vous"
 #: erpnext/stock/report/stock_projection/stock_projection.py:126
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.js:16
 #: erpnext/stock/report/total_stock_summary/total_stock_summary.py:28
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:47
+#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.js:75
 #: erpnext/stock/report/warehouse_wise_stock_balance/warehouse_wise_stock_balance.py:101
 #: erpnext/stock/workspace/stock/stock.json
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json
@@ -86381,7 +86386,7 @@ msgstr "Séries de nommage {0}"
 msgid "{0} Number {1} is already used in {2} {3}"
 msgstr "Le numéro de {0} {1} est déjà utilisé par {2} {3}"
 
-#: erpnext/manufacturing/doctype/bom/bom.py:1752
+#: erpnext/manufacturing/doctype/bom/bom.py:1765
 #, python-brace-format
 msgid "{0} Operating Cost for operation {1}"
 msgstr "Coût opérationnel {0} pour l'opération {1}"
