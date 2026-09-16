@@ -226,7 +226,9 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 				<td class="dk-rate-cell text-right"><span class="dk-amount">${format_currency(
 					p.price_list_rate,
 					p.currency
-				)}</span></td>
+				)}</span>${
+			p.uom ? ` <small class="text-muted">/ ${frappe.utils.escape_html(p.uom)}</small>` : ""
+		}</td>
 				<td class="text-center dk-date-cell">${frappe.datetime.str_to_user(p.valid_from)}</td>
 				<td class="text-center dk-date-cell">${p.valid_upto ? frappe.datetime.str_to_user(p.valid_upto) : "--"}</td>
 				<td class="text-right">${this.getRowActionsHtml()}</td>
