@@ -1430,6 +1430,10 @@ def get_pe_matching_query(
 	ref_condition = pe.reference_no == transaction.reference_number
 	ref_rank = frappe.qb.terms.Case().when(ref_condition, 1).else_(0)
 
+	# @dokos: match on the amount that actually hits this bank account, in that account's
+	# currency — received_* when the bank account is paid_to, paid_* when it is paid_from.
+	# Upstream ranks and filters on pe.paid_amount, which differs from the displayed amount
+	# on an internal transfer with a charge (commit cca0f2cc033).
 	amount_field = pe.received_amount_after_tax if account_from_to == "paid_to" else pe.paid_amount_after_tax
 
 	amount_equality = amount_field == abs(transaction.unallocated_amount)  # @dokos

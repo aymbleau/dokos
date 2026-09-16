@@ -137,9 +137,16 @@ Bank statement import (CSV + OFX)
   abs(transaction.unallocated_amount), not the signed value (a withdrawal-side transaction
   can carry a negative unallocated_amount) (MR !11716, ft-pr-57740, upstream #57740) -> HERE
   (TestDokosBankReconciliationUnallocatedAmountSign)
+- get_pe_matching_query ranks, filters and *displays* the amount that reaches this bank
+  account: received_amount_after_tax when the bank account is paid_to, paid_amount_after_tax
+  when it is paid_from (commit cca0f2cc033, MR !11716). Fork-only and untagged until MR !11884
+                                                            -> HERE
+  (TestDokosBankReconciliationBankSideAmount)
 - test_bank_reconciliation_tool.py keeps get_mode_of_payment_fee_account and
-  reset_multicurrency_exchange_rates imported (used by their own @dokos tests below) ->
-  inline # @dokos in bank_reconciliation_tool/test_bank_reconciliation_tool.py (import block)
+  reset_multicurrency_exchange_rates imported (used by their own @dokos tests below), and keeps
+  the four fork-owned test methods a wholesale re-import of the upstream test file deletes
+  (MR !11884 / ft-pr-58688 dropped both imports and both bank-side-amount tests)   -> HERE
+  (TestDokosBankReconciliationTestModuleIntegrity)
 
 CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
@@ -725,6 +732,8 @@ from erpnext.tests.dokos_specificities.accounts_service_extraction import (
 	TestDokosGLComposerAccountingJournal,
 )
 from erpnext.tests.dokos_specificities.bank_reconciliation import (
+	TestDokosBankReconciliationBankSideAmount,
+	TestDokosBankReconciliationTestModuleIntegrity,
 	TestDokosBankReconciliationUnallocatedAmountSign,
 )
 from erpnext.tests.dokos_specificities.bank_statement import (
@@ -873,6 +882,8 @@ __all__ = [
 	"TestDokosAccountingJournal",
 	"TestDokosAccountsPostgresPort",
 	"TestDokosAccountsServiceExtraction",
+	"TestDokosBankReconciliationBankSideAmount",
+	"TestDokosBankReconciliationTestModuleIntegrity",
 	"TestDokosBankReconciliationUnallocatedAmountSign",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
