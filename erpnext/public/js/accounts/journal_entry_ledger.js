@@ -81,6 +81,9 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		this._journals_company = null;
 		this._abbr = "";
 		this._abbr_company = null;
+		this._account_labels = {};
+		this._account_labels_key = null;
+		this._shared = {};
 		this._templates = null;
 		this._templates_company = null;
 		this._mandatory_journal = null;
@@ -172,6 +175,9 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				return;
 			}
 
+			this.$shell.toggleClass("is-readonly", this.is_readonly());
+			this._shared = this.is_readonly() ? this.shared_dimensions() : {};
+
 			this.$alerts = $('<div class="je-alerts"></div>').appendTo(this.$shell);
 			this.render_context();
 			this.$lines = $('<div class="je-lines"></div>').appendTo(this.$shell);
@@ -180,6 +186,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			this.refresh_balance();
 			this.refresh_alerts();
 			this.load_company_abbr();
+			if (this.is_readonly()) this.load_account_labels();
 		} catch (e) {
 			console.error("[journal_entry_ledger] render failed", e); // eslint-disable-line no-console
 		}
@@ -242,12 +249,54 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		this.$journal_host = $('<div class="je-field je-picker-journal"></div>').appendTo($fields);
 		this.$voucher_host = $('<div class="je-field je-picker-voucher"></div>').appendTo($fields);
 
-		this.make_field("company", { parent: $fields, label: __("Company") });
-		this.make_field("posting_date", { parent: $fields, label: __("Date") });
-		this.make_field("naming_series", { parent: $fields, label: __("Series") });
+		if (this.is_readonly()) {
+			this.render_context_readonly($ctx, $fields);
+		} else {
+			this.make_field("company", { parent: $fields, label: __("Company") });
+			this.make_field("posting_date", { parent: $fields, label: __("Date") });
+			this.make_field("naming_series", { parent: $fields, label: __("Series") });
+		}
 
 		this.render_voucher_picker();
 		this.render_journal_picker();
+	}
+
+	// A submitted entry is a record, not a form: plain values in the text colour instead of
+	// disabled controls, whose grey-on-beige failed contrast and floated their labels above the
+	// pickers'. Series is dropped — on a named entry it only repeats the prefix. Dimensions shared
+	// by every line are shown here once, and render_chips() drops them from the rows.
+	render_context_readonly($ctx, $fields) {
+		const { doc } = this.frm;
+		this.readonly_value(this.field_host($fields), __("Company"), doc.company);
+		this.readonly_value(
+			this.field_host($fields),
+			__("Date"),
+			frappe.datetime.str_to_user(doc.posting_date)
+		);
+		this.dimension_defs().forEach((dimension) => {
+			const value = this._shared[dimension.fieldname];
+			if (!value) return;
+			this.readonly_value(this.field_host($fields), dimension.label, this.strip_abbr(value), value);
+		});
+		if (doc.user_remark) {
+			$('<div class="je-context-remark"></div>').text(doc.user_remark).appendTo($ctx);
+		}
+	}
+
+	field_host($parent) {
+		return $('<div class="je-field"></div>').appendTo($parent);
+	}
+
+	// Fills a header host with a label and its value as text. Rebuilds the host, like
+	// picker_trigger(), so the journal can repaint through it once its list has loaded.
+	readonly_value($host, label, text, title) {
+		$host.empty();
+		$('<label class="je-field-label"></label>').text(label).appendTo($host);
+		$('<div class="je-ro-value"></div>')
+			.text(text == null ? "" : text)
+			.attr("title", title || text || "")
+			.appendTo($host);
+		return $host;
 	}
 
 	// A labelled dropdown trigger, built to read like the native fields beside it: label above,
@@ -290,6 +339,22 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			}
 
 			const selected = journals.find((journal) => journal.name === current);
+
+			if (this.is_readonly()) {
+				this.$journal_trigger = null;
+				if (!selected) {
+					this.$journal_host.empty();
+					return;
+				}
+				this.readonly_value(
+					this.$journal_host,
+					__("Accounting journal"),
+					[selected.journal_code, selected.journal_name || selected.name]
+						.filter(Boolean)
+						.join(" · ")
+				);
+				return;
+			}
 
 			this.$journal_trigger = this.picker_trigger(this.$journal_host, __("Accounting journal"), {
 				label: selected
@@ -341,6 +406,12 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			.then((r) => {
 				this._abbr = (r && r.message && r.message.abbr) || "";
 				this._abbr_company = company;
+				// Read-only, the abbreviation also trims account names and the header's dimension
+				// values, and there is no typing state to lose — repaint the whole screen.
+				if (this.is_readonly()) {
+					this.render();
+					return this._abbr;
+				}
 				(this.frm.doc.accounts || []).forEach((row) => {
 					const controls = this.row_controls[row.name];
 					if (controls && controls.__chips_host) this.render_chips(row, controls.__chips_host);
@@ -348,6 +419,75 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				return this._abbr;
 			})
 			.catch(() => "");
+	}
+
+	// Trailing " - <abbr>" only, never a bare regex on the last dash: a cost centre may
+	// legitimately be named "Atelier - Nord".
+	strip_abbr(value) {
+		const suffix = this._abbr ? ` - ${this._abbr}` : "";
+		const text = String(value);
+		return suffix && text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+	}
+
+	// `cost_center` and `project` are listed explicitly because the shared cache is asymmetric:
+	// fetch_custom_dimensions asks for the dimensions *with* cost center and project, then filters
+	// only Project back out (dimension_tree_filter.js). So Cost Center IS still in there — dedupe
+	// by fieldname, or it renders twice.
+	dimension_defs() {
+		const explicit = [
+			{ fieldname: "cost_center", label: __("Cost center"), options: "Cost Center" },
+			{ fieldname: "project", label: __("Project"), options: "Project" },
+		];
+		const seen = new Set(explicit.map((d) => d.fieldname));
+		return [
+			...explicit,
+			...(erpnext.accounts.dimensions.accounting_dimensions || [])
+				.filter((d) => !seen.has(d.fieldname))
+				.map((d) => ({
+					fieldname: d.fieldname,
+					label: __(d.label || d.document_type),
+					options: d.document_type,
+				})),
+		];
+	}
+
+	// A dimension every line carries with the same value is a property of the entry, not of its
+	// lines. Read-only only: on a draft each chip is also the editor for its own line.
+	shared_dimensions() {
+		const rows = this.frm.doc.accounts || [];
+		const shared = {};
+		if (rows.length < 2) return shared;
+		this.dimension_defs().forEach(({ fieldname }) => {
+			if (!frappe.meta.has_field("Journal Entry Account", fieldname)) return;
+			const value = rows[0][fieldname];
+			if (value && rows.every((row) => row[fieldname] === value)) shared[fieldname] = value;
+		});
+		return shared;
+	}
+
+	// Number and bare name of every account on the entry, for the read-only lines. The Link value
+	// reads "<number> - <name> - <abbr>" only when the company numbers its accounts, so it cannot
+	// be split reliably — ask the Account itself. Without read access the lines fall back to the
+	// Link value, trimmed of its abbreviation.
+	load_account_labels() {
+		const accounts = [
+			...new Set((this.frm.doc.accounts || []).map((row) => row.account).filter(Boolean)),
+		];
+		const key = accounts.join("|");
+		if (!accounts.length || this._account_labels_key === key) return Promise.resolve();
+		this._account_labels_key = key;
+		return frappe.db
+			.get_list("Account", {
+				filters: { name: ["in", accounts] },
+				fields: ["name", "account_number", "account_name"],
+				limit: 0,
+			})
+			.then((labels) => {
+				this._account_labels = {};
+				(labels || []).forEach((label) => (this._account_labels[label.name] = label));
+				if (this.is_readonly()) this.render();
+			})
+			.catch(() => {});
 	}
 
 	load_journals() {
@@ -384,6 +524,12 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const current = this.frm.doc.voucher_type;
 		const primary = JournalEntryLedger.PRIMARY_VOUCHER_TYPES.filter((t) => all.includes(t));
 		const rest = all.filter((t) => !primary.includes(t));
+
+		if (this.is_readonly()) {
+			this.$voucher_trigger = null;
+			this.readonly_value($host, __("Entry type"), current ? __(current) : "");
+			return;
+		}
 
 		this.$voucher_trigger = this.picker_trigger($host, __("Entry type"), {
 			label: current ? __(current) : __("Pick a type"),
@@ -508,6 +654,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 
 		this.$totals.toggleClass("is-balanced", balanced).toggleClass("is-unbalanced", !balanced);
 
+		if (this.is_readonly()) $('<div class="je-col-number"></div>').appendTo(this.$totals);
 		const $status = $('<div class="je-col-account"></div>').appendTo(this.$totals);
 		erpnext.dokos.je_ui
 			.badge({
@@ -518,6 +665,11 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				theme: balanced ? "green" : "amber",
 			})
 			.appendTo($status);
+		if (this.is_readonly()) {
+			$('<span class="je-account-hint"></span>')
+				.text(__("{0} lines", [(doc.accounts || []).length]))
+				.appendTo($status);
+		}
 
 		[doc.total_debit, doc.total_credit].forEach((value) => {
 			$('<div class="je-col-amount je-total-value"></div>')
@@ -559,23 +711,95 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 
 		// No "Details" column any more: the chips wrap onto their own full-width line under the
 		// account, which is what frees the horizontal room the amounts needed.
+		// Read-only, the currency moves into the column headers (single-currency entries only) so
+		// the figures themselves stay bare, and a leading column carries the account number, sized
+		// to the longest one on the entry.
+		const ro = this.is_readonly();
+		const in_header_currency = ro && !this.frm.doc.multi_currency;
+		const currency = erpnext.get_currency(this.frm.doc.company);
 		const $head = $(`
 			<div class="je-line je-line-head">
+				${ro ? `<span class="je-col-number">${__("No.")}</span>` : ""}
 				<span class="je-col-account">${__("Account")}</span>
-				<span class="je-col-amount">${__("Debit")}</span>
-				<span class="je-col-amount">${__("Credit")}</span>
+				<span class="je-col-amount">${in_header_currency ? __("Debit ({0})", [currency]) : __("Debit")}</span>
+				<span class="je-col-amount">${in_header_currency ? __("Credit ({0})", [currency]) : __("Credit")}</span>
 				<span class="je-col-actions"></span>
 			</div>
 		`).appendTo(this.$lines);
-		if (this.is_readonly()) $head.addClass("is-readonly");
+		if (ro) {
+			$head.addClass("is-readonly");
+			const longest = Math.max(
+				0,
+				...rows.map((row) => {
+					const label = this._account_labels[row.account];
+					return label && label.account_number ? String(label.account_number).length : 0;
+				})
+			);
+			this.$lines.css("--je-number-width", longest ? `${Math.max(3, longest)}ch` : "0px");
+		}
 
 		rows.forEach((row) => this.render_line(row));
 
 		this.$totals = $('<div class="je-line je-line-total"></div>').appendTo(this.$lines);
 	}
 
+	// One line of text per row on a submitted entry: number, name, amounts. The disabled controls
+	// it replaces read as "you cannot edit this" rather than as the record, and at #7c7c7c on the
+	// disabled background they failed contrast. Chips sit inline after the name, so every row
+	// keeps one height and the amounts scan as columns; the empty side stays blank.
+	render_line_readonly(row) {
+		const $row = $('<div class="je-line"></div>').appendTo(this.$lines);
+		const label = this._account_labels[row.account];
+		row.__je_currency = row.account_currency || erpnext.get_currency(this.frm.doc.company);
+
+		$('<div class="je-col-number"></div>')
+			.text((label && label.account_number) || "")
+			.attr("title", row.account || "")
+			.appendTo($row);
+
+		const $account = $('<div class="je-col-account"></div>').appendTo($row);
+		$('<span class="je-ro-account"></span>')
+			.text(label && label.account_name ? label.account_name : this.strip_abbr(row.account || ""))
+			.attr("title", row.account || "")
+			.appendTo($account);
+		if (row.account_type) {
+			$('<span class="je-account-hint"></span>').text(__(row.account_type)).appendTo($account);
+		}
+
+		["debit_in_account_currency", "credit_in_account_currency"].forEach((fieldname) => {
+			const value = flt(row[fieldname]);
+			let text = "";
+			if (value) {
+				text = this.frm.doc.multi_currency
+					? format_currency(value, row.__je_currency)
+					: format_number(value, null, precision(fieldname, row));
+			}
+			$('<div class="je-col-amount je-ro-amount"></div>').text(text).appendTo($row);
+		});
+
+		const $actions = $('<div class="je-col-actions"></div>').appendTo($row);
+		erpnext.dokos.je_ui
+			.button({
+				icon: "external-link",
+				variant: "ghost",
+				size: "sm",
+				title: __("Open the full row form"),
+				onclick: () => this.open_row_form(row),
+			})
+			.appendTo($actions);
+
+		// Registered like a draft row's chips host, so sync_row() still repaints them.
+		const $chips = $('<span class="je-col-chips"></span>').appendTo($account);
+		this.row_controls[row.name] = { __chips_host: $chips };
+		this.render_chips(row, $chips);
+	}
+
 	render_line(row) {
 		const ro = this.is_readonly();
+		if (ro) {
+			this.render_line_readonly(row);
+			return;
+		}
 		const $row = $('<div class="je-line"></div>').appendTo(this.$lines);
 		this.row_controls[row.name] = {};
 
@@ -673,13 +897,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		// Jodion". The type is what the icon is for, and it stays in the tooltip; prefixing it
 		// doubled the width of every chip for a word the reader can infer (dokos/dokos#703).
 		// Same reason a dimension drops the " - <abbr>" company suffix that every one of its
-		// values repeats. Trailing " - <abbr>" only, never a bare regex on the last dash: a cost
-		// centre may legitimately be named "Atelier - Nord".
-		const strip_abbr = (value) => {
-			const suffix = this._abbr ? ` - ${this._abbr}` : "";
-			const text = String(value);
-			return suffix && text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
-		};
+		// values repeats (strip_abbr).
 
 		const chip = (opts) => {
 			// An empty chip is a "set this" affordance, so it has no business on a submitted
@@ -789,32 +1007,14 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 			},
 		});
 
-		// Accounting dimensions. `cost_center` and `project` are rendered explicitly because
-		// the shared cache is asymmetric: fetch_custom_dimensions asks for the dimensions
-		// *with* cost center and project, then filters only Project back out
-		// (dimension_tree_filter.js). So Cost Center IS still in there — dedupe by fieldname,
-		// or it renders twice.
-		const explicit = [
-			{ fieldname: "cost_center", label: __("Cost center"), options: "Cost Center" },
-			{ fieldname: "project", label: __("Project"), options: "Project" },
-		];
-		const seen = new Set(explicit.map((d) => d.fieldname));
-		const dimensions = [
-			...explicit,
-			...(erpnext.accounts.dimensions.accounting_dimensions || [])
-				.filter((d) => !seen.has(d.fieldname))
-				.map((d) => ({
-					fieldname: d.fieldname,
-					label: __(d.label || d.document_type),
-					options: d.document_type,
-				})),
-		];
-
-		dimensions.forEach((dimension) => {
+		// Accounting dimensions (dimension_defs). Read-only, a value every line shares is already
+		// in the header, so its chip would only repeat it on each row.
+		this.dimension_defs().forEach((dimension) => {
 			if (!frappe.meta.has_field(row.doctype, dimension.fieldname)) return;
 			const value = row[dimension.fieldname];
+			if (ro && value && this._shared && this._shared[dimension.fieldname] === value) return;
 			chip({
-				label: value ? strip_abbr(value) : dimension.label,
+				label: value ? this.strip_abbr(value) : dimension.label,
 				icon: dimension.fieldname === "project" ? "briefcase" : "building",
 				value,
 				theme: "green",
