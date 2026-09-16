@@ -4,7 +4,7 @@
 import json
 
 import frappe
-from frappe.utils import flt, nowtime, today
+from frappe.utils import add_days, flt, nowtime, today
 
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import (
@@ -1176,12 +1176,16 @@ class TestSerialandBatchBundle(ERPNextTestSuite):
 				row.batch_no = None
 				row.serial_and_batch_bundle = None
 				row.use_serial_batch_fields = 0
+				# v5-dev lacks #56957 (no today/nowtime fallback, no dict args), so set the posting
+				# datetime that fallback would use and pass JSON like the desk does.
+				amended.posting_date = today()
+				amended.posting_time = nowtime()
 
 				# The selector returns an unpriced bundle and copies its rate to the receipt row.
 				bundle = add_serial_batch_ledgers(
 					[{"batch_no": batches[1], "qty": 5}],
-					row.as_dict(),
-					amended.as_dict(),
+					row.as_json(),
+					amended.as_json(),
 					warehouse,
 				)
 				row.serial_and_batch_bundle = bundle.name
@@ -1401,7 +1405,7 @@ def get_batch_from_bundle(bundle):
 
 	batches = get_batch_nos(bundle)
 
-	return list(batches.keys())[0]
+	return next(iter(batches.keys()))
 
 
 def get_serial_nos_from_bundle(bundle):
