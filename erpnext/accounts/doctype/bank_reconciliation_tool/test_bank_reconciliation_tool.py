@@ -134,6 +134,9 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 		self.assertEqual(names, [])
 
 	def test_deposit_matches_amount_received_in_bank_account(self):
+		# @dokos: get_pe_matching_query matches on the bank-side amount (commit cca0f2cc033);
+		# upstream ranks and filters on pe.paid_amount. Fork-owned test — do not replace this
+		# block when re-importing the upstream test file.
 		# money leaves another bank account and lands here minus a charge, so the two sides differ
 		payment = frappe.get_doc(
 			{
@@ -168,6 +171,7 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 		self.assertEqual([m["name"] for m in exact_matches], [payment.name])
 
 	def test_withdrawal_matches_amount_paid_from_bank_account(self):
+		# @dokos: fork-owned twin of the deposit case above (commit cca0f2cc033).
 		payment = create_payment_entry(
 			company=self.company,
 			payment_type="Pay",
@@ -184,6 +188,10 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 		exact_matches = self.get_matching_payment_entries(transaction.name, exact_match=True)
 		self.assertEqual([m["name"] for m in exact_matches], [payment.name])
 		self.assertEqual(exact_matches[0]["paid_amount"], 1250)
+
+	def test_get_linked_payments_without_document_types(self):
+		bank_transaction = self.make_bank_transaction(date=today())
+		self.assertEqual(get_linked_payments(bank_transaction.name), [])
 
 	def test_auto_reconcile_message_for_no_matches(self):
 		message, indicator = get_auto_reconcile_message([], [])
