@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-15 03:16+0000\n"
+"POT-Creation-Date: 2026-09-16 03:14+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -2031,7 +2031,7 @@ msgid "Accepted Qty in Stock UOM"
 msgstr "Qté acceptée en unité de mesure de stock"
 
 #. Label of the qty (Float) field in DocType 'Purchase Receipt Item'
-#: erpnext/public/js/controllers/transaction.js:3038
+#: erpnext/public/js/controllers/transaction.js:3039
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Accepted Quantity"
 msgstr "Quantité Acceptée"
@@ -2186,7 +2186,7 @@ msgstr "Selon la nomenclature {0}, l'article '{1}' est manquant dans l'entrée d
 #: erpnext/accounts/report/payment_ledger/payment_ledger.py:152
 #: erpnext/accounts/report/trial_balance/trial_balance.py:492
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.js:70
-#: erpnext/public/js/accounts/journal_entry_ledger.js:564
+#: erpnext/public/js/accounts/journal_entry_ledger.js:723
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:632
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:1130
@@ -3134,7 +3134,8 @@ msgstr "La période comptable chevauche {0}"
 msgid "Accounting entries are frozen up to this date. Only users with the specified role can create or modify entries before this date."
 msgstr "Les écritures comptables sont gelées jusqu'à cette date. Seuls les utilisateurs ayant le rôle spécifié peuvent créer ou modifier des écritures avant cette date."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:294
+#: erpnext/public/js/accounts/journal_entry_ledger.js:351
+#: erpnext/public/js/accounts/journal_entry_ledger.js:359
 msgid "Accounting journal"
 msgstr "Journal comptable"
 
@@ -4521,7 +4522,7 @@ msgstr "Ajouter une charge à l'écriture de paiement avec le montant de la diff
 msgid "Add a charge to the payment entry with the unallocated amount"
 msgstr "Ajouter une charge à l'écriture de paiement avec le montant non alloué"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:542
+#: erpnext/public/js/accounts/journal_entry_ledger.js:694
 msgid "Add a first line to start recording this entry."
 msgstr "Ajoutez une première ligne pour commencer la saisie."
 
@@ -4529,8 +4530,8 @@ msgstr "Ajoutez une première ligne pour commencer la saisie."
 msgid "Add a forecast"
 msgstr "Ajouter une prévision"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:547
-#: erpnext/public/js/accounts/journal_entry_ledger.js:885
+#: erpnext/public/js/accounts/journal_entry_ledger.js:699
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1085
 msgid "Add a line"
 msgstr "Ajouter une ligne"
 
@@ -4615,7 +4616,7 @@ msgstr "Ajouter aux documents"
 msgid "Add to documents: this entry adds to the invoices and orders already expected. Floor: the period shows at least this value, documents fill it first"
 msgstr "Ajouter aux documents : cette entrée s'ajoute aux factures et commandes déjà attendues. Seuil : la période affiche au moins cette valeur, les documents la remplissent en priorité"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1066
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1266
 msgid "Add to favourites"
 msgstr "Ajouter aux favoris"
 
@@ -5998,7 +5999,7 @@ msgstr "Tous les articles ont déjà été reçus"
 msgid "All items have already been transferred for this Work Order."
 msgstr "Tous les articles ont déjà été transférés pour cet ordre de fabrication."
 
-#: erpnext/public/js/controllers/transaction.js:3150
+#: erpnext/public/js/controllers/transaction.js:3151
 msgid "All items in this document already have a linked Quality Inspection."
 msgstr "Tous les articles dans ce document sont déjà liés avec une inspection de la qualité."
 
@@ -10608,12 +10609,12 @@ msgstr "Le solde doit être"
 msgid "Balance of the suspense accounts at the period end. Informational: never part of the CA3 totals."
 msgstr "Solde des comptes de suspens à la fin de la période. Informationnel : jamais inclus dans les totaux de la CA3."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:897
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1097
 msgid "Balance the difference"
 msgstr "Équilibrer l'écart"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:10
-#: erpnext/public/js/accounts/journal_entry_ledger.js:515
+#: erpnext/public/js/accounts/journal_entry_ledger.js:662
 #: erpnext/public/js/accounts/payment_entry_wizard.js:1332
 msgid "Balanced"
 msgstr "Équilibré"
@@ -11596,7 +11597,7 @@ msgstr "Paramètres des articles par lot"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:89
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:115
-#: erpnext/public/js/controllers/transaction.js:3051
+#: erpnext/public/js/controllers/transaction.js:3052
 #: erpnext/public/js/utils/barcode_scanner.js:286
 #: erpnext/public/js/utils/serial_batch_inline_editor.js:929
 #: erpnext/public/js/utils/serial_no_batch_selector.js:460
@@ -14015,7 +14016,7 @@ msgstr "Impossible de trouver d'entrepôt par défaut pour l'article {0}. Veuill
 msgid "Cannot load {0} details"
 msgstr "Impossible de charger les détails de {0}"
 
-#: erpnext/accounts/party.py:1276
+#: erpnext/accounts/party.py:1286
 #, python-brace-format
 msgid "Cannot merge {0} '{1}' into '{2}' as both have existing accounting entries in different currencies for company '{3}'."
 msgstr "Impossible de fusionner {0} '{1}' dans '{2}' car les deux ont des écritures comptables existantes dans des devises différentes pour la société '{3}'."
@@ -14988,7 +14989,7 @@ msgstr "Vérifiez la ligne {0} pour le compte {1} : Le tiers n'est autorisé que
 msgid "Check the current tax configuration for ambiguities, coverage gaps and parties without a tax category. Safe to run anytime — it never changes your data."
 msgstr "Vérifiez la configuration fiscale actuelle pour détecter les ambiguïtés, les lacunes de couverture et les tiers sans catégorie de taxe. Sans danger à tout moment — ne modifie jamais vos données."
 
-#: erpnext/public/js/controllers/transaction.js:3010
+#: erpnext/public/js/controllers/transaction.js:3011
 msgid "Check the rows you want to inspect, then click Create."
 msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
 
@@ -15075,7 +15076,7 @@ msgstr "Largeur du chèque"
 
 #. Label of the reference_date (Date) field in DocType 'Payment Entry'
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
-#: erpnext/public/js/controllers/transaction.js:2972
+#: erpnext/public/js/controllers/transaction.js:2973
 msgid "Cheque/Reference Date"
 msgstr "Chèque/Date de Référence"
 
@@ -15126,7 +15127,7 @@ msgstr "Nom du document enfant"
 
 #. Label of the child_row_reference (Data) field in DocType 'Quality
 #. Inspection'
-#: erpnext/public/js/controllers/transaction.js:3055
+#: erpnext/public/js/controllers/transaction.js:3056
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Child Row Reference"
 msgstr "Référence de ligne enfant"
@@ -16430,7 +16431,8 @@ msgstr "Sociétés"
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/projects/report/project_summary/project_summary.js:8
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:46
-#: erpnext/public/js/accounts/journal_entry_ledger.js:245
+#: erpnext/public/js/accounts/journal_entry_ledger.js:255
+#: erpnext/public/js/accounts/journal_entry_ledger.js:270
 #: erpnext/public/js/financial_statements.js:423
 #: erpnext/public/js/purchase_trends_filters.js:8
 #: erpnext/public/js/sales_trends_filters.js:51
@@ -18050,7 +18052,7 @@ msgid "Context"
 msgstr "Contexte"
 
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:165
-#: erpnext/public/js/controllers/transaction.js:2986
+#: erpnext/public/js/controllers/transaction.js:2987
 #: erpnext/public/js/shop_floor/shop_floor.js:1514
 #: erpnext/selling/doctype/quotation/quotation.js:434
 msgid "Continue"
@@ -18729,7 +18731,7 @@ msgstr "L'allocation des coûts entre les produits finis et les articles seconda
 msgid "Cost and Freight"
 msgstr "Coût et fret"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:798
+#: erpnext/public/js/accounts/journal_entry_ledger.js:438
 msgid "Cost center"
 msgstr "Centre de coûts"
 
@@ -19154,8 +19156,8 @@ msgstr "Cr"
 #: erpnext/public/js/communication.js:31
 #: erpnext/public/js/communication.js:41
 #: erpnext/public/js/controllers/transaction.js:457
-#: erpnext/public/js/controllers/transaction.js:3091
-#: erpnext/public/js/controllers/transaction.js:3101
+#: erpnext/public/js/controllers/transaction.js:3092
+#: erpnext/public/js/controllers/transaction.js:3102
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:28
 #: erpnext/public/js/sales_order_proforma.js:21
 #: erpnext/public/js/sales_order_proforma.js:158
@@ -19747,7 +19749,7 @@ msgstr "Créer un nouveau {0}"
 msgid "Create a prospect when creating an opportunity from a lead"
 msgstr "Créer un prospect quand on crée une opportunité depuis une piste"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:997
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1197
 msgid "Create a template"
 msgstr "Créer un modèle"
 
@@ -19756,7 +19758,7 @@ msgstr "Créer un modèle"
 msgid "Create a variant with the template image."
 msgstr "Créer une variante avec l'image du modèle."
 
-#: erpnext/stock/stock_ledger.py:2281
+#: erpnext/stock/stock_ledger.py:2300
 msgid "Create an incoming stock transaction for the Item."
 msgstr "Créer une transaction de stock entrant pour l'article."
 
@@ -19817,7 +19819,7 @@ msgstr "Créez votre première tâche"
 msgid "Create your first timesheet"
 msgstr "Créez votre première feuille de temps"
 
-#: erpnext/public/js/controllers/transaction.js:3101
+#: erpnext/public/js/controllers/transaction.js:3102
 #, python-brace-format
 msgid "Create {0} Inspection(s)"
 msgstr "Créer {0} inspection(s)"
@@ -20068,7 +20070,7 @@ msgstr ""
 #: erpnext/accounts/report/trial_balance/trial_balance.py:541
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:217
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:34
-#: erpnext/public/js/accounts/journal_entry_ledger.js:566
+#: erpnext/public/js/accounts/journal_entry_ledger.js:725
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:675
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/doctype/france_vat_account/france_vat_account.json
@@ -20088,6 +20090,7 @@ msgid "Credit (Transaction)"
 msgstr "Crédit (Transaction)"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.py:741
+#: erpnext/public/js/accounts/journal_entry_ledger.js:725
 #, python-brace-format
 msgid "Credit ({0})"
 msgstr "Crédit ({0})"
@@ -21960,7 +21963,8 @@ msgstr "Méthode de récupération des données"
 #: erpnext/manufacturing/page/production_plan_visualizer/production_plan_visualizer.js:986
 #: erpnext/projects/doctype/project_update/project_update.json
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:29
-#: erpnext/public/js/accounts/journal_entry_ledger.js:246
+#: erpnext/public/js/accounts/journal_entry_ledger.js:256
+#: erpnext/public/js/accounts/journal_entry_ledger.js:273
 #: erpnext/public/js/accounts/payment_entry_wizard.js:413
 #: erpnext/public/js/accounts/quick_payment_panel.js:120
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:39
@@ -22322,7 +22326,7 @@ msgstr "Cher Administrateur système,"
 #: erpnext/accounts/report/trial_balance/trial_balance.py:534
 #: erpnext/accounts/report/trial_balance_for_party/trial_balance_for_party.py:210
 #: erpnext/accounts/report/voucher_wise_balance/voucher_wise_balance.py:27
-#: erpnext/public/js/accounts/journal_entry_ledger.js:565
+#: erpnext/public/js/accounts/journal_entry_ledger.js:724
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:666
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:153
@@ -22334,6 +22338,7 @@ msgid "Debit (Transaction)"
 msgstr "Débit (Transaction)"
 
 #: erpnext/accounts/report/general_ledger/general_ledger.py:734
+#: erpnext/public/js/accounts/journal_entry_ledger.js:724
 #, python-brace-format
 msgid "Debit ({0})"
 msgstr "Débit ({0})"
@@ -24624,7 +24629,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:179
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:424
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:55
-#: erpnext/public/js/controllers/transaction.js:3049
+#: erpnext/public/js/controllers/transaction.js:3050
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:190
 #: erpnext/public/js/utils.js:951
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:905
@@ -27711,7 +27716,7 @@ msgstr "Ems (Pica)"
 msgid "Enable 'Allow Alternative Finished Goods' in Manufacturing Settings to make a finished good conversion entry."
 msgstr "Activez 'Autoriser les produits finis alternatifs' dans les Paramètres de fabrication pour créer une entrée de conversion de produit fini."
 
-#: erpnext/public/js/controllers/transaction.js:3122
+#: erpnext/public/js/controllers/transaction.js:3123
 #, python-brace-format
 msgid "Enable <b>{0}</b> on the Item master to proceed with {1} inspection."
 msgstr "Activez <b>{0}</b> sur la fiche article pour procéder à l'inspection {1}."
@@ -28431,7 +28436,7 @@ msgstr "Entrer le montant {0}"
 msgid "Enter {0} name."
 msgstr "Saisissez le nom du {0}."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:889
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1089
 msgid "Enter, from an amount field"
 msgstr "Entrée, depuis un champ de montant"
 
@@ -28479,7 +28484,8 @@ msgstr "Type d'entité"
 msgid "Entry set as reconciled"
 msgstr "Écriture considérée comme rapprochée"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:388
+#: erpnext/public/js/accounts/journal_entry_ledger.js:530
+#: erpnext/public/js/accounts/journal_entry_ledger.js:534
 msgid "Entry type"
 msgstr "Type d'écriture"
 
@@ -28756,7 +28762,7 @@ msgstr "Exemple : ABCD.#####. Si une série est définie et qu'aucun numéro de 
 msgid "Example: If the transaction amount is 200, then this will be calculated as {} = {}"
 msgstr "Exemple : Si le montant de la transaction est 200, alors il sera calculé comme {} = {}"
 
-#: erpnext/stock/stock_ledger.py:2567
+#: erpnext/stock/stock_ledger.py:2586
 #, python-brace-format
 msgid "Example: Serial No {0} reserved in {1}."
 msgstr "Exemple : numéro de série {0} réservé dans {1}."
@@ -30146,7 +30152,7 @@ msgid "Fetching Sales Orders..."
 msgstr "Récupération des commandes client..."
 
 #: erpnext/accounts/doctype/dunning/dunning.js:135
-#: erpnext/public/js/controllers/transaction.js:1674
+#: erpnext/public/js/controllers/transaction.js:1675
 msgid "Fetching exchange rates ..."
 msgstr "Récupération des taux de change..."
 
@@ -30719,7 +30725,7 @@ msgstr "Entrepôt de produits finis"
 msgid "Finished Goods based Operating Cost"
 msgstr "Coûts d'exploitation du produit fini"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1054
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1066
 #, python-brace-format
 msgid "Finished Item {0} does not match with Work Order {1}"
 msgstr "L'article fini {0} ne correspond pas à l'ordre de fabrication {1}"
@@ -31343,7 +31349,7 @@ msgstr "Pour l'article {0}, la quantité disponible {1} est inférieure à la qu
 msgid "For the item {0}, the consumed quantity should be {1} according to the BOM {2}."
 msgstr "Pour l'article {0}, la quantité consommée devrait être {1} selon la nomenclature {2}."
 
-#: erpnext/public/js/controllers/transaction.js:1471
+#: erpnext/public/js/controllers/transaction.js:1472
 #, python-brace-format
 msgctxt "Clear payment terms template and/or payment schedule when due date is changed"
 msgid "For the new {0} to take effect, would you like to clear the current {1}?"
@@ -31605,8 +31611,8 @@ msgstr "Prix de l'article gratuit"
 msgid "Free On Board"
 msgstr "Franco à bord"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:958
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1003
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1158
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1203
 msgid "Free entry"
 msgstr "Saisie libre"
 
@@ -33097,7 +33103,7 @@ msgstr "Bien en transit"
 msgid "Goods Transferred"
 msgstr "Marchandises transférées"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1502
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1514
 #, python-brace-format
 msgid "Goods are already received against the outward entry {0}"
 msgstr "Les marchandises ont déjà été reçues pour l'entrée sortante {0}"
@@ -33948,7 +33954,7 @@ msgstr "**Répartition Mensuelle** vous aide à diviser le Budget / la Cible sur
 msgid "Here are the error logs for the aforementioned failed depreciation entries: {0}"
 msgstr "Voici les journaux d'erreur des écritures d'amortissement en erreur mentionnées ci-dessus: {0}"
 
-#: erpnext/stock/stock_ledger.py:2266
+#: erpnext/stock/stock_ledger.py:2285
 msgid "Here are the options to proceed:"
 msgstr "Voici les options pour continuer :"
 
@@ -34816,7 +34822,7 @@ msgstr "Si aucun prix d'article n'est trouvé pour un article dans la liste de p
 msgid "If no taxes are set, and Taxes and Charges Template is selected, the system will automatically apply the taxes from the chosen template."
 msgstr "Si aucune taxe n'est définie et qu'un modèle de taxes et frais est sélectionné, le système appliquera automatiquement les taxes du modèle choisi."
 
-#: erpnext/stock/stock_ledger.py:2276
+#: erpnext/stock/stock_ledger.py:2295
 msgid "If not, you can Cancel / Submit this entry"
 msgstr "Sinon, vous pouvez annuler / valider cette écriture"
 
@@ -34868,7 +34874,7 @@ msgstr "Si la nomenclature donne lieu à un rebut, l'entrepôt de rebut doit êt
 msgid "If the account is frozen, entries are allowed to restricted users."
 msgstr "Si le compte est gelé, les écritures ne sont autorisés que pour un nombre restreint d'utilisateurs."
 
-#: erpnext/stock/stock_ledger.py:2270
+#: erpnext/stock/stock_ledger.py:2289
 #, python-brace-format
 msgid "If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 msgstr "Si l'article est traité avec un taux de valorisation zéro dans cette écriture, veuillez activer 'Autoriser un taux de valorisation zéro' dans le tableau des articles {0}."
@@ -36656,11 +36662,11 @@ msgstr "Autorisations insuffisantes"
 #: erpnext/stock/doctype/pick_list/pick_list.py:1435
 #: erpnext/stock/serial_batch_bundle.py:1348
 #: erpnext/stock/stock_ledger.py:1928
-#: erpnext/stock/stock_ledger.py:2455
+#: erpnext/stock/stock_ledger.py:2474
 msgid "Insufficient Stock"
 msgstr "Stock Insuffisant"
 
-#: erpnext/stock/stock_ledger.py:2470
+#: erpnext/stock/stock_ledger.py:2489
 msgid "Insufficient Stock for Batch"
 msgstr "Stock insuffisant pour le lot"
 
@@ -37005,7 +37011,7 @@ msgstr "Compte bancaire invalide"
 msgid "Invalid Barcode. There is no Item attached to this barcode."
 msgstr "Code-barres invalide. Aucun article n'est associé à ce code-barres."
 
-#: erpnext/public/js/controllers/transaction.js:3345
+#: erpnext/public/js/controllers/transaction.js:3346
 msgid "Invalid Blanket Order for the selected Customer and Item"
 msgstr "Commande avec limites non valide pour le client et l'article sélectionnés"
 
@@ -37211,7 +37217,7 @@ msgstr "Programme non valide"
 msgid "Invalid Selling Price"
 msgstr "Prix de vente invalide"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1129
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1141
 msgid "Invalid Serial and Batch Bundle"
 msgstr "Lot de numéros de série et de lots invalide"
 
@@ -37327,7 +37333,7 @@ msgstr "Requête de recherche invalide"
 msgid "Invalid status group: {0}"
 msgstr "Groupe de statut invalide : {0}"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1911
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1923
 #, python-brace-format
 msgid "Invalid subcontract order field: {0}"
 msgstr "Champ de sous-traitance invalide : {0}"
@@ -37606,7 +37612,7 @@ msgstr "La facture ne peut pas être faite pour une heure facturée à zéro"
 msgid "Invoice is not blocked. Block the invoice to change the release date."
 msgstr "La facture n'est pas bloquée. Bloquez la facture pour modifier la date de libération."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:760
+#: erpnext/public/js/accounts/journal_entry_ledger.js:978
 msgid "Invoice or entry being settled"
 msgstr "Facture ou écriture à lettrer"
 
@@ -38903,7 +38909,7 @@ msgstr "Article du Panier"
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:128
 #: erpnext/projects/doctype/timesheet/timesheet.js:223
-#: erpnext/public/js/controllers/transaction.js:3026
+#: erpnext/public/js/controllers/transaction.js:3027
 #: erpnext/public/js/stock_reservation.js:112
 #: erpnext/public/js/stock_reservation.js:318
 #: erpnext/public/js/utils.js:643
@@ -39440,7 +39446,7 @@ msgstr "Fabricant de l'article"
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:378
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:138
-#: erpnext/public/js/controllers/transaction.js:3032
+#: erpnext/public/js/controllers/transaction.js:3033
 #: erpnext/public/js/utils.js:896
 #: erpnext/public/js/utils/item_close.js:96
 #: erpnext/public/js/utils/item_close.js:123
@@ -39953,7 +39959,7 @@ msgstr "Nom de l'article"
 msgid "Item operation"
 msgstr "Opération de l'article"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:749
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:761
 #, python-brace-format
 msgid "Item rate has been updated to zero as Allow Zero Valuation Rate is checked for item {0}"
 msgstr "Le tarif de l'article a été mis à zéro car l'option Autoriser un taux de valorisation nul est cochée pour l'article {0}"
@@ -40119,7 +40125,7 @@ msgstr "L'article {0} n'est pas un article de sous-traitance"
 msgid "Item {0} is not a template item."
 msgstr "L'article {0} n'est pas un article modèle."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1425
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1437
 #, python-brace-format
 msgid "Item {0} is not active or end of life has been reached"
 msgstr "L'article {0} n'est pas actif ou sa fin de vie a été atteinte"
@@ -40379,7 +40385,7 @@ msgstr "Les éléments doivent être une liste de codes d'articles"
 msgid "Items not found."
 msgstr "Articles non trouvés."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:745
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:757
 #, python-brace-format
 msgid "Items rate has been updated to zero as Allow Zero Valuation Rate is checked for the following items: {0}"
 msgstr "Le tarif des articles a été mis à zéro car l'option Autoriser un taux de valorisation nul est cochée pour les articles suivants : {0}"
@@ -40859,7 +40865,7 @@ msgstr "Journaux"
 msgid "Journals creation started"
 msgstr "La création des journaux a démarré"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:465
+#: erpnext/public/js/accounts/journal_entry_ledger.js:611
 #, python-brace-format
 msgid "Journals: {0} — rows {1}."
 msgstr "Journaux : {0} — lignes {1}."
@@ -43066,7 +43072,7 @@ msgstr "Mandat"
 #: erpnext/manufacturing/doctype/bom/bom.py:303
 #: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:75
 #: erpnext/public/js/controllers/accounts.js:294
-#: erpnext/public/js/controllers/transaction.js:3501
+#: erpnext/public/js/controllers/transaction.js:3502
 #: erpnext/public/js/utils/party.js:424
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:165
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:207
@@ -43218,8 +43224,8 @@ msgstr "Une écriture manuelle ne peut pas être créée! Désactivez les écrit
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:880
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:897
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:892
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:909
 #: erpnext/stock/doctype/stock_entry_type/stock_entry_type.json
 #: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
@@ -43812,7 +43818,7 @@ msgstr "Consommation de matériel"
 #. Option for the 'Purpose' (Select) field in DocType 'Stock Entry Type'
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:123
 #: erpnext/stock/doctype/stock_entry/stock_entry.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:881
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:893
 #: erpnext/stock/doctype/stock_entry_type/stock_entry_type.json
 msgid "Material Consumption for Manufacture"
 msgstr "Consommation de Matériaux pour la Fabrication"
@@ -44392,7 +44398,7 @@ msgstr "Mégajoule"
 msgid "Megawatt"
 msgstr "Mégawatt"
 
-#: erpnext/stock/stock_ledger.py:2282
+#: erpnext/stock/stock_ledger.py:2301
 msgid "Mention Valuation Rate in the Item master."
 msgstr "Mentionnez le taux d'évaluation dans la fiche article."
 
@@ -44926,7 +44932,7 @@ msgstr "Filtres manquants"
 msgid "Missing Finance Book"
 msgstr "Livre comptable manquant"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1064
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1076
 msgid "Missing Finished Good"
 msgstr "Produit fini manquant"
 
@@ -45658,7 +45664,7 @@ msgstr "Impossible d'utiliser des journaux comptables différents dans la même 
 msgid "Multiple fiscal years exist for the date {0}. Please set company in Fiscal Year"
 msgstr "Plusieurs Exercices existent pour la date {0}. Veuillez définir la société dans l'Exercice"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1071
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1083
 msgid "Multiple items cannot be marked as finished item"
 msgstr "Plusieurs articles ne peuvent pas être marqués comme article terminé"
 
@@ -45670,7 +45676,7 @@ msgstr "Musique"
 #: erpnext/manufacturing/doctype/work_order/work_order.py:925
 #: erpnext/setup/doctype/uom/uom.json
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:267
-#: erpnext/utilities/transaction_base.py:704
+#: erpnext/utilities/transaction_base.py:717
 msgid "Must be Whole Number"
 msgstr "Doit être un nombre entier"
 
@@ -46881,7 +46887,7 @@ msgstr "Aucun compte commençant par {0} n'a été trouvé dans le plan comptabl
 msgid "No accounting entries for the following warehouses"
 msgstr "Aucune écriture comptable pour les entrepôts suivants"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:439
+#: erpnext/public/js/accounts/journal_entry_ledger.js:585
 msgid "No accounting journal"
 msgstr "Aucun journal comptable"
 
@@ -47060,7 +47066,7 @@ msgstr "Aucune entrée trouvée dans le fichier téléchargé"
 msgid "No entries with a payment document in this list."
 msgstr "Aucune écriture avec un document de paiement dans cette liste."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:541
+#: erpnext/public/js/accounts/journal_entry_ledger.js:693
 msgid "No entry lines yet"
 msgstr "Aucune ligne d'écriture"
 
@@ -47119,11 +47125,11 @@ msgstr "Aucun article à fabriquer dans ce plan"
 msgid "No job cards yet."
 msgstr "Aucune fiche de travail pour l'instant."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:991
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1191
 msgid "No journal entry template yet"
 msgstr "Aucun modèle d'écriture"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1092
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1292
 msgid "No line defined."
 msgstr "Aucune ligne définie."
 
@@ -47432,7 +47438,7 @@ msgstr "Aucune tâche liée à ce projet pour le moment."
 msgid "No taxes template can be determined"
 msgstr "Aucun modèle de taxes ne peut être déterminé"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:990
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1190
 msgid "No template matches your search"
 msgstr "Aucun modèle ne correspond à votre recherche"
 
@@ -47478,6 +47484,7 @@ msgid "No {0} found for Inter Company Transactions."
 msgstr "Aucun {0} n'a été trouvé pour les transactions inter-sociétés."
 
 #: erpnext/assets/doctype/asset/asset.js:390
+#: erpnext/public/js/accounts/journal_entry_ledger.js:722
 msgid "No."
 msgstr "N°"
 
@@ -47816,7 +47823,7 @@ msgstr "Non encore déclarée"
 #: erpnext/stock/doctype/item/item.js:1153
 #: erpnext/stock/doctype/item/item.py:702
 #: erpnext/stock/doctype/item_price/item_price.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1072
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1084
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1136
 #: erpnext/templates/pages/timelog_info.html:43
 msgid "Note"
@@ -48606,7 +48613,7 @@ msgstr "Seul un fournisseur peut être marqué comme par défaut dans le tableau
 msgid "Only one version of a Product Bundle can be active at a time for a given Parent Item. Activating a version deactivates the previously active one."
 msgstr "Une seule version d'un lot de produits peut être active à la fois pour un article parent donné. L'activation d'une version désactive la version active précédente."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:896
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:908
 #, python-brace-format
 msgid "Only one {0} entry can be created against the Work Order {1}"
 msgstr "Une seule entrée {0} peut être créée pour l'Ordre de fabrication {1}"
@@ -48935,7 +48942,8 @@ msgstr "Ouvrir dans le rapprochement bancaire"
 msgid "Open reconciliation issue"
 msgstr "Problème de rapprochement ouvert"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:628
+#: erpnext/public/js/accounts/journal_entry_ledger.js:786
+#: erpnext/public/js/accounts/journal_entry_ledger.js:852
 msgid "Open the full row form"
 msgstr "Ouvrir le formulaire complet de la ligne"
 
@@ -49967,7 +49975,7 @@ msgstr "Autres opérations taxables"
 msgid "Other taxes"
 msgstr "Autres impôts et taxes"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:403
+#: erpnext/public/js/accounts/journal_entry_ledger.js:549
 msgid "Other types"
 msgstr "Autres types"
 
@@ -50049,7 +50057,7 @@ msgstr "Rupture de stock"
 msgid "Out of Warranty"
 msgstr "Hors garantie"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:516
+#: erpnext/public/js/accounts/journal_entry_ledger.js:663
 #, python-brace-format
 msgid "Out of balance by {0}"
 msgstr "Déséquilibré de {0}"
@@ -50212,7 +50220,7 @@ msgctxt "Payment Ledger"
 msgid "Outstanding:"
 msgstr "Solde"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:762
+#: erpnext/public/js/accounts/journal_entry_ledger.js:980
 #, python-brace-format
 msgid "Outstanding: {0}"
 msgstr "Restant dû : {0}"
@@ -51720,8 +51728,8 @@ msgstr "Parties par million"
 #: erpnext/crm/doctype/opportunity/opportunity.json
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.js:55
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.py:36
-#: erpnext/public/js/accounts/journal_entry_ledger.js:721
-#: erpnext/public/js/accounts/journal_entry_ledger.js:745
+#: erpnext/public/js/accounts/journal_entry_ledger.js:939
+#: erpnext/public/js/accounts/journal_entry_ledger.js:963
 #: erpnext/public/js/accounts/payment_entry_wizard.js:437
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:646
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:50
@@ -51959,7 +51967,7 @@ msgstr "Articles liés au tiers"
 msgid "Party Type"
 msgstr "Type de tiers"
 
-#: erpnext/accounts/party.py:1016
+#: erpnext/accounts/party.py:1026
 #, python-brace-format
 msgid "Party Type and Party can only be set for Receivable / Payable account<br><br>{0}"
 msgstr "Le type de tiers et le tiers doivent être associés à un compte de type Débiteur/Créditeur<br><br>{0}"
@@ -52017,12 +52025,12 @@ msgid "Party query filters must be a dictionary"
 msgstr "Les filtres de requête de partie doivent être un dictionnaire"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2023
-#: erpnext/public/js/accounts/journal_entry_ledger.js:735
+#: erpnext/public/js/accounts/journal_entry_ledger.js:953
 #: erpnext/public/js/accounts/payment_entry_wizard.js:529
 msgid "Party type"
 msgstr "Type de tiers"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:724
+#: erpnext/public/js/accounts/journal_entry_ledger.js:942
 msgid "Party type and party"
 msgstr "Type de tiers et tiers"
 
@@ -54056,16 +54064,16 @@ msgstr "Sélectionner un n° de série / lot"
 msgid "Pick a Production Plan"
 msgstr "Choisir un Plan de production"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:297
-#: erpnext/public/js/accounts/journal_entry_ledger.js:443
+#: erpnext/public/js/accounts/journal_entry_ledger.js:362
+#: erpnext/public/js/accounts/journal_entry_ledger.js:589
 msgid "Pick a journal"
 msgstr "Choisir un journal"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:935
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1135
 msgid "Pick a template to pre-fill the accounts, or go straight to free entry."
 msgstr "Choisissez un modèle pour pré-remplir les comptes, ou passez directement à la saisie libre."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:389
+#: erpnext/public/js/accounts/journal_entry_ledger.js:535
 msgid "Pick a type"
 msgstr "Choisir un type"
 
@@ -54867,7 +54875,7 @@ msgstr "Veuillez saisir le compte de charges"
 msgid "Please enter Item Code to get Batch Number"
 msgstr "Veuillez entrer le Code d'Article pour obtenir le Numéro de Lot"
 
-#: erpnext/public/js/controllers/transaction.js:3200
+#: erpnext/public/js/controllers/transaction.js:3201
 msgid "Please enter Item Code to get batch no"
 msgstr "Veuillez entrer le Code d'Article pour obtenir n° de lot"
 
@@ -55305,7 +55313,7 @@ msgstr "Veuillez sélectionner une Société"
 #: erpnext/manufacturing/doctype/bom/bom.js:752
 #: erpnext/manufacturing/doctype/bom/bom.py:303
 #: erpnext/public/js/controllers/accounts.js:294
-#: erpnext/public/js/controllers/transaction.js:3501
+#: erpnext/public/js/controllers/transaction.js:3502
 msgid "Please select a Company first."
 msgstr "Veuillez d'abord sélectionner une société."
 
@@ -55911,7 +55919,7 @@ msgstr "Veuillez définir l'un des éléments suivants:"
 msgid "Please set opening number of booked depreciations"
 msgstr "Veuillez saisir le nombre de d'amortissement déjà comptabilisés à la création de l'actif"
 
-#: erpnext/public/js/controllers/transaction.js:2849
+#: erpnext/public/js/controllers/transaction.js:2850
 msgid "Please set recurring after saving"
 msgstr "Veuillez définir la récurrence après avoir sauvegardé"
 
@@ -56049,7 +56057,7 @@ msgstr "Veuillez spécifier la quantité ou le taux d'évaluation ou les deux"
 msgid "Please specify from/to range"
 msgstr "Veuillez spécifier une plage de dates"
 
-#: erpnext/public/js/controllers/transaction.js:2674
+#: erpnext/public/js/controllers/transaction.js:2675
 #, python-brace-format
 msgid "Please specify {0}. It is needed to fetch Item Details."
 msgstr "Veuillez spécifier {0}. Cela est nécessaire pour récupérer les détails de l'article."
@@ -56364,7 +56372,7 @@ msgstr "La date de comptabilisation ne peut pas être une date future"
 msgid "Posting Date inheritance for exchange gain / loss"
 msgstr "Héritage de la date de comptabilisation pour les gains / pertes de change"
 
-#: erpnext/public/js/controllers/transaction.js:1179
+#: erpnext/public/js/controllers/transaction.js:1180
 msgid "Posting Date will change to today's date as Edit Posting Date and Time is unchecked. Are you sure want to proceed?"
 msgstr "La date de publication changera à la date d'aujourd'hui car 'Modifier la date et l'heure de publication' est décochée. Êtes-vous sûr de vouloir continuer ?"
 
@@ -58530,7 +58538,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:35
 #: erpnext/projects/sidebar/projects/projects.json
 #: erpnext/projects/web_form/tasks/tasks.json
-#: erpnext/public/js/accounts/journal_entry_ledger.js:799
+#: erpnext/public/js/accounts/journal_entry_ledger.js:439
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:653
 #: erpnext/public/js/financial_statements.js:528
 #: erpnext/public/js/projects/timer.js:14
@@ -60547,7 +60555,7 @@ msgstr "Inspection de la Qualité"
 msgid "Quality Inspection Analysis"
 msgstr "Analyse des contrôles qualité"
 
-#: erpnext/public/js/controllers/transaction.js:3121
+#: erpnext/public/js/controllers/transaction.js:3122
 msgid "Quality Inspection Not Configured"
 msgstr "Contrôle qualité non configuré"
 
@@ -61039,7 +61047,7 @@ msgstr "La quantité à produire doit être supérieur à 0."
 msgid "Quantity to Scan"
 msgstr "Quantité à scanner"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1086
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1098
 #, python-brace-format
 msgid "Quantity {0} should not be greater than allowed quantity {1}"
 msgstr "La quantité {0} ne doit pas être supérieure à la quantité autorisée {1}"
@@ -62968,8 +62976,8 @@ msgstr "Réf."
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/manufacturing/doctype/work_order/work_order_dashboard.py:13
-#: erpnext/public/js/accounts/journal_entry_ledger.js:755
-#: erpnext/public/js/accounts/journal_entry_ledger.js:784
+#: erpnext/public/js/accounts/journal_entry_ledger.js:973
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1002
 #: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:31
 #: erpnext/setup/setup_wizard/data/marketing_source.txt:2
 #: erpnext/stock/doctype/delivery_note/delivery_note_dashboard.py:23
@@ -63020,7 +63028,7 @@ msgstr "Référence #{0} datée du {1}"
 msgid "Reference Date"
 msgstr "Date de référence"
 
-#: erpnext/public/js/controllers/transaction.js:2985
+#: erpnext/public/js/controllers/transaction.js:2986
 msgid "Reference Date for Early Payment Discount"
 msgstr "Date de référence pour les remises pour paiement anticipé"
 
@@ -63289,7 +63297,7 @@ msgstr "Numéro de référence"
 msgid "Reference number of the invoice from the previous system"
 msgstr "Numéro de référence de la facture du système précédent"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:776
+#: erpnext/public/js/accounts/journal_entry_ledger.js:994
 msgid "Reference type"
 msgstr "Type de référence"
 
@@ -63707,7 +63715,7 @@ msgstr "Supprimer le numéro de ligne parent dans le tableau des articles"
 msgid "Remove Procedure"
 msgstr "Supprimer la procédure"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1066
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1266
 msgid "Remove from favourites"
 msgstr "Retirer des favoris"
 
@@ -63719,7 +63727,7 @@ msgstr "Supprimer l'article si les frais ne s'appliquent pas à cet article"
 msgid "Remove manual forecasts"
 msgstr "Supprimer les prévisions manuelles"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:639
+#: erpnext/public/js/accounts/journal_entry_ledger.js:863
 msgid "Remove this line"
 msgstr "Supprimer cette ligne"
 
@@ -64784,7 +64792,7 @@ msgstr "Quantité réservée"
 msgid "Reserved Quantity for Production"
 msgstr "Quantité réservée pour la production"
 
-#: erpnext/stock/stock_ledger.py:2573
+#: erpnext/stock/stock_ledger.py:2592
 msgid "Reserved Serial No."
 msgstr "N° de série réservé"
 
@@ -64802,7 +64810,7 @@ msgstr "N° de série réservé"
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
 #: erpnext/stock/report/stock_balance/stock_balance.py:573
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:198
-#: erpnext/stock/stock_ledger.py:2557
+#: erpnext/stock/stock_ledger.py:2576
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:204
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:332
 msgid "Reserved Stock"
@@ -64812,7 +64820,7 @@ msgstr "Stock réservé"
 msgid "Reserved Stock (Current)"
 msgstr "Stock réservé (actuel)"
 
-#: erpnext/stock/stock_ledger.py:2602
+#: erpnext/stock/stock_ledger.py:2621
 msgid "Reserved Stock for Batch"
 msgstr "Stock réservé pour le lot"
 
@@ -65989,7 +65997,7 @@ msgstr "Ligne #{0} (Table de paiement): Le montant doit être positif"
 msgid "Row #{0}:"
 msgstr "Ligne #{0} :"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:826
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:838
 #, python-brace-format, python-format
 msgid "Row #{0}: % of Component Cost needs a BOM secondary item. Choose Valuation Rate or Manual for {1}."
 msgstr "Ligne #{0} : % du coût des composants nécessite un article secondaire de nomenclature. Choisissez Taux d'évaluation ou Manuel pour {1}."
@@ -67222,7 +67230,7 @@ msgstr "Ligne {0} : Le montant alloué {1} doit être inférieur ou égal au mon
 msgid "Row {0}: Allocated amount {1} must be less than or equal to remaining payment amount {2}"
 msgstr "Ligne {0} : Le montant alloué {1} doit être inférieur ou égal au montant du paiement restant {2}."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:876
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:888
 #, python-brace-format
 msgid "Row {0}: As {1} is enabled, raw materials cannot be added to {2} entry. Use {3} entry to consume raw materials."
 msgstr "Ligne {0} : Comme {1} est activé, les matières premières ne peuvent pas être ajoutées à l'entrée {2}. Utilisez une entrée {3} pour consommer les matières premières."
@@ -67655,7 +67663,7 @@ msgstr "Ligne {0} : {1} {2} doit être soumis(e)"
 msgid "Row {0}: {2} Item {1} does not exist in {2} {3}"
 msgstr "Ligne {0} : L'article {1} {2} n'existe pas dans {3} {4}"
 
-#: erpnext/utilities/transaction_base.py:700
+#: erpnext/utilities/transaction_base.py:713
 #, python-brace-format
 msgid "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}."
 msgstr "Ligne {1} : La quantité ({0}) ne peut pas être un nombre décimal. Pour autoriser cela, désactivez '{2}' dans l'UM {3}."
@@ -67695,7 +67703,7 @@ msgstr "Les lignes sont triées par cette valeur, puis par nom"
 msgid "Rows of {0} cannot be closed individually"
 msgstr "Les lignes de {0} ne peuvent pas être fermées individuellement"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:464
+#: erpnext/public/js/accounts/journal_entry_ledger.js:610
 msgid "Rows point at different accounting journals"
 msgstr "Les lignes pointent vers des journaux comptables différents"
 
@@ -67992,7 +68000,7 @@ msgstr "Statut de réalisation du SLA"
 msgid "SLA Paused On"
 msgstr "Date de pause du SLA"
 
-#: erpnext/public/js/utils.js:1343
+#: erpnext/public/js/utils.js:1344
 #, python-brace-format
 msgid "SLA is on hold since {0}"
 msgstr "Les accords de niveau de service sont mis en attente depuis le {0}"
@@ -69248,7 +69256,7 @@ msgstr "Entreposage de rétention des échantillons manquant"
 
 #. Label of the sample_size (Float) field in DocType 'Quality Inspection'
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:93
-#: erpnext/public/js/controllers/transaction.js:3045
+#: erpnext/public/js/controllers/transaction.js:3046
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
 msgid "Sample Size"
 msgstr "Taille de l'échantillon"
@@ -69324,7 +69332,7 @@ msgstr "Enregistrer les modifications et charger la nouvelle facture : Charger l
 msgid "Save Payment Entry"
 msgstr "Enregistrer l'écriture de paiement"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:910
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1110
 #: erpnext/public/js/accounts/payment_entry_wizard.js:328
 msgid "Save draft"
 msgstr "Enregistrer le brouillon"
@@ -69675,7 +69683,7 @@ msgstr ""
 "{total_score} (le score total de cette période),\n"
 "{period_number} (le nombre de période jusqu'à aujourd'hui)\n"
 
-#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard_dashboard.py:10
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard_dashboard.py:9
 msgid "Scorecards"
 msgstr "Fiches d'Évaluation"
 
@@ -69761,7 +69769,7 @@ msgstr "Rechercher des sous-ensembles"
 msgid "Search Term Param Name"
 msgstr "Nom du paramètre de terme de recherche"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:945
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1145
 msgid "Search a template…"
 msgstr "Rechercher un modèle…"
 
@@ -70079,7 +70087,7 @@ msgstr "Sélectionner des articles"
 msgid "Select Items based on Delivery Date"
 msgstr "Sélectionnez les articles en fonction de la date de livraison"
 
-#: erpnext/public/js/controllers/transaction.js:3065
+#: erpnext/public/js/controllers/transaction.js:3066
 msgid "Select Items for Quality Inspection"
 msgstr "Sélectionnez des articles pour l'inspection de la qualité"
 
@@ -71021,7 +71029,7 @@ msgstr "Paramètres de l'article à numéro de série"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.js:74
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:114
-#: erpnext/public/js/controllers/transaction.js:3050
+#: erpnext/public/js/controllers/transaction.js:3051
 #: erpnext/public/js/utils/serial_batch_inline_editor.js:928
 #: erpnext/public/js/utils/serial_no_batch_selector.js:443
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
@@ -71255,7 +71263,7 @@ msgstr "N° de série / Lots"
 msgid "Serial Nos are created successfully"
 msgstr "Les N° de série ont été créés avec succès"
 
-#: erpnext/stock/stock_ledger.py:2564
+#: erpnext/stock/stock_ledger.py:2583
 msgid "Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 msgstr "Les N° de série sont réservés dans des entrées de réservation de stock, vous devez les libérer avant de continuer."
 
@@ -71324,7 +71332,7 @@ msgstr "Série et Lot"
 #: erpnext/stock/doctype/pick_list_item/pick_list_item.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1128
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1140
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.json
 #: erpnext/stock/doctype/stock_settings/stock_settings.js:127
@@ -71517,7 +71525,7 @@ msgstr "Le numéro de série est indisponible pour l'article {0} dans l'entrepô
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/projects/doctype/project_update/project_update.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
-#: erpnext/public/js/accounts/journal_entry_ledger.js:247
+#: erpnext/public/js/accounts/journal_entry_ledger.js:257
 #: erpnext/public/js/sales_order_proforma.js:71
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/installation_note/installation_note.json
@@ -71752,12 +71760,12 @@ msgid "Service Stop Date"
 msgstr "Date d'arrêt du service"
 
 #: erpnext/accounts/deferred_revenue.py:45
-#: erpnext/public/js/controllers/transaction.js:1861
+#: erpnext/public/js/controllers/transaction.js:1862
 msgid "Service Stop Date cannot be after Service End Date"
 msgstr "La date d'arrêt du service ne peut pas être postérieure à la date de fin du service"
 
 #: erpnext/accounts/deferred_revenue.py:42
-#: erpnext/public/js/controllers/transaction.js:1858
+#: erpnext/public/js/controllers/transaction.js:1859
 msgid "Service Stop Date cannot be before Service Start Date"
 msgstr "La date d'arrêt du service ne peut pas être antérieure à la date de début du service"
 
@@ -74277,7 +74285,7 @@ msgstr "La date de début doit être antérieure à la date de fin pour l'Articl
 msgid "Start date should be less than end date for task {0}"
 msgstr "La date de début doit être inférieure à la date de fin de la tâche {0}"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:934
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1134
 msgid "Start from a template?"
 msgstr "Partir d'un modèle ?"
 
@@ -76317,7 +76325,7 @@ msgstr "Soumettre la facture automatiquement"
 msgid "Submit Journal entries"
 msgstr "Valider les écritures de journal"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:920
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1120
 msgid "Submit entry"
 msgstr "Valider l'écriture"
 
@@ -79112,12 +79120,12 @@ msgstr "Catégorie de taxe de modèle : {0}"
 msgid "Template {0} is not balanced: it needs at least one debit and one credit row"
 msgstr "Le modèle {0} n'est pas équilibré : il nécessite au moins une ligne de débit et une ligne de crédit."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1187
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1387
 #, python-brace-format
 msgid "Template “{0}” applied"
 msgstr "Modèle « {0} » appliqué"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:992
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1192
 msgid "Templates pre-fill the accounts, the journal and the default amounts."
 msgstr "Les modèles pré-remplissent les comptes, le journal et les montants par défaut."
 
@@ -79525,7 +79533,7 @@ msgstr "L'arborescence du groupe d'articles contient plusieurs nœuds racines ({
 msgid "The Item {0} does not have Serial No or Batch No"
 msgstr "L'article {0} n'a pas de numéro de série ni de numéro de lot"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1591
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1603
 #, python-brace-format
 msgid "The Job Card {0} has only {1} left to produce, but this entry books {2} ({3} finished goods and {4} process loss). Cancel or update its other manufacture entries first."
 msgstr "La fiche de travail {0} n'a plus que {1} à produire, mais cette entrée enregistre {2} ({3} produits finis et {4} perte de processus). Annulez ou mettez à jour d'abord les autres entrées de fabrication."
@@ -79552,7 +79560,7 @@ msgstr "La liste de prélèvement contenant des entrées de réservation de stoc
 msgid "The Process Loss Qty has been reset as per the Job Card's Process Loss Qty"
 msgstr "La quantité de perte de processus a été réinitialisée selon la quantité de perte de processus de la fiche de travail"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1546
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1558
 msgid "The Process Loss Qty has been reset as per the job card's Process Loss Qty"
 msgstr "La quantité de perte de processus a été réinitialisée selon la quantité de perte de processus de la fiche de travail"
 
@@ -79576,7 +79584,7 @@ msgstr "Le numéro de série {0} est réservé pour le/la {1} {2} et ne peut pas
 msgid "The Serial Nos {0} have not been supplied against the {1} {2}"
 msgstr "Les numéros de série {0} n'ont pas été approvisionnés pour le/la {1} {2}"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1127
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1139
 #, python-brace-format
 msgid "The Serial and Batch Bundle {0} is not valid for this transaction. The 'Type of Transaction' should be 'Outward' instead of 'Inward' in Serial and Batch Bundle {0}"
 msgstr "Le lot et le groupe de numéros de série {0} ne sont pas valides pour cette transaction. Le 'Type de transaction' doit être 'Sortant' au lieu de 'Entrant' dans le lot et le groupe de numéros de série {0}"
@@ -80338,7 +80346,7 @@ msgstr "L'entrepôt où vos articles seront transférés lorsque vous commencere
 msgid "The withdrawal or deposit amounts - only required if there's no amount column."
 msgstr "Les montants de retrait ou de dépôt — requis uniquement s'il n'y a pas de colonne de montant."
 
-#: erpnext/public/js/controllers/transaction.js:3559
+#: erpnext/public/js/controllers/transaction.js:3560
 #, python-brace-format
 msgid "The {0} contains Unit Price Items."
 msgstr "La {0} contient des articles à prix unitaire."
@@ -80485,7 +80493,7 @@ msgstr "Il n'y a rien à comptabiliser : la déclaration ne porte aucun montant.
 msgid "There is one unreconciled transaction before {0}."
 msgstr "Il y a une transaction non rapprochée avant le {0}."
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1063
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1075
 msgid "There must be at least 1 Finished Good in this Stock Entry"
 msgstr "Il doit y avoir au moins 1 produit fini dans cette entrée de stock"
 
@@ -80685,7 +80693,7 @@ msgstr "Ce document excède la limite de/d'un {0} de {1} pour l'article {4}. Fai
 msgid "This email was sent from {0}"
 msgstr "Cet e-mail a été envoyé depuis {0}"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:440
+#: erpnext/public/js/accounts/journal_entry_ledger.js:586
 msgid "This entry will be rejected on submission."
 msgstr "L'écriture sera refusée à la validation."
 
@@ -84442,7 +84450,7 @@ msgstr "Valeurs par défaut d'UDM"
 msgid "UOM Name"
 msgstr "Nom de l'UDM"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1936
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1948
 #, python-brace-format
 msgid "UOM conversion factor required for UOM: {0} in Item: {1}"
 msgstr "Un facteur de conversion d'UDM est requis pour l'UDM : {0} dans l'article : {1}"
@@ -84654,7 +84662,7 @@ msgstr "Dans le tableau des temps de travail, vous pouvez ajouter des heures de 
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:355
 #: banking/src/components/features/BankReconciliation/TransferModalContent.tsx:211
 #: banking/src/components/features/BankReconciliation/utils.ts:263
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1190
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1390
 msgid "Undo"
 msgstr "Annuler"
 
@@ -86498,7 +86506,7 @@ msgstr "Taux de valorisation"
 msgid "Valuation Rate (In / Out)"
 msgstr "Taux d'évaluation (Entrée / Sortie)"
 
-#: erpnext/stock/stock_ledger.py:2285
+#: erpnext/stock/stock_ledger.py:2304
 msgid "Valuation Rate Missing"
 msgstr "Taux d'évaluation manquant"
 
@@ -86513,7 +86521,7 @@ msgstr "Les valeurs Taux d'évaluation et Manuel sont appliquées à cet article
 msgid "Valuation Rate cannot be negative."
 msgstr "Le taux d'évaluation ne peut pas être négatif."
 
-#: erpnext/stock/stock_ledger.py:2264
+#: erpnext/stock/stock_ledger.py:2283
 #, python-brace-format
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr "Le taux d'évaluation de l'article {0} est requis pour effectuer les écritures comptables pour {1} {2}."
@@ -89820,7 +89828,7 @@ msgid "across {0} work orders"
 msgstr "sur {0} ordres de fabrication"
 
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:115
-#: erpnext/stock/stock_ledger.py:2277
+#: erpnext/stock/stock_ledger.py:2296
 msgid "after"
 msgstr "Données de base"
 
@@ -90216,7 +90224,7 @@ msgstr "par heure"
 msgid "per month, last 3 months"
 msgstr "par mois, 3 derniers mois"
 
-#: erpnext/stock/stock_ledger.py:2278
+#: erpnext/stock/stock_ledger.py:2297
 msgid "performing either one below:"
 msgstr "en effectuant l'une des opérations suivantes :"
 
@@ -90987,6 +90995,11 @@ msgstr "{0} n'est pas un fichier CSV."
 msgid "{0} is not a French company: its country is {1}."
 msgstr "{0} n'est pas une société française : son pays est {1}."
 
+#: erpnext/utilities/transaction_base.py:439
+#, python-brace-format
+msgid "{0} is not a child table of {1}"
+msgstr "{0} n'est pas une table enfant de {1}"
+
 #: erpnext/selling/doctype/customer/customer.py:263
 #, python-brace-format
 msgid "{0} is not a company bank account"
@@ -91145,7 +91158,8 @@ msgstr "{0} fiches de travail en attente d'entrée de fabrication"
 msgid "{0} languages are marked as default languages. Please select only one of them."
 msgstr "{0} langues sont marquées comme langues par défaut. Veuillez n'en sélectionner qu'une seule."
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:1056
+#: erpnext/public/js/accounts/journal_entry_ledger.js:670
+#: erpnext/public/js/accounts/journal_entry_ledger.js:1256
 #, python-brace-format
 msgid "{0} lines"
 msgstr "{0} lignes"
@@ -91285,7 +91299,7 @@ msgstr "{0} ligne(s) n'ont pas de JournalCode — le journal comptable est manqu
 msgid "{0} row(s) on collective accounts (40x/41x/42x) have no CompAuxNum — the counterparty identifier is required by the DGFiP spec"
 msgstr "{0} ligne(s) sur des comptes collectifs (40x/41x/42x) n'ont pas de CompAuxNum — l'identifiant de la contrepartie est requis par le cahier des charges DGFiP"
 
-#: erpnext/public/js/accounts/journal_entry_ledger.js:320
+#: erpnext/public/js/accounts/journal_entry_ledger.js:385
 #, python-brace-format
 msgid "{0} rows"
 msgstr "{0} lignes"
@@ -91368,14 +91382,14 @@ msgid "{0} units of {1} are required in {2} with the inventory dimension: {3} on
 msgstr "{0} unités de {1} sont nécessaires dans {2} avec la dimension d'inventaire : {3} au {4} {5} pour {6} afin de finaliser la transaction."
 
 #: erpnext/stock/stock_ledger.py:1902
-#: erpnext/stock/stock_ledger.py:2446
-#: erpnext/stock/stock_ledger.py:2461
+#: erpnext/stock/stock_ledger.py:2465
+#: erpnext/stock/stock_ledger.py:2480
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
 msgstr "{0} unités de {1} nécessaires dans {2} au {3} {4} pour {5} afin de finaliser cette transaction."
 
-#: erpnext/stock/stock_ledger.py:2550
-#: erpnext/stock/stock_ledger.py:2595
+#: erpnext/stock/stock_ledger.py:2569
+#: erpnext/stock/stock_ledger.py:2614
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} on {3} {4} to complete this transaction."
 msgstr "{0} unités de {1} nécessaires dans {2} au {3} {4} pour finaliser cette transaction."
