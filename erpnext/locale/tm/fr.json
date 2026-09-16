@@ -13328,6 +13328,7 @@
  "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}.": "{0} est obligatoire. Peut-être qu'un enregistrement de Taux de change n'est pas créé pour {1} et {2}.",
  "{0} is not a CSV file.": "{0} n'est pas un fichier CSV.",
  "{0} is not a French company: its country is {1}.": "{0} n'est pas une société française : son pays est {1}.",
+ "{0} is not a child table of {1}": "{0} n'est pas une table enfant de {1}",
  "{0} is not a company bank account": "{0} n'est pas un compte bancaire de la société",
  "{0} is not a group node. Please select a group node as parent cost center": "{0} n'est pas un noeud de groupe. Veuillez sélectionner un noeud de groupe en tant que centre de coûts parent.",
  "{0} is not a stock Item": "{0} n'est pas un article de stock",
