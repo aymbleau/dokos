@@ -71,6 +71,7 @@ frappe.listview_settings["Purchase Invoice"] = {
 						field: "status",
 						value: "Draft",
 						label: __("To Submit"),
+						description: __("Total including taxes of the invoices to submit"), // @dokos
 						color: "#2563eb",
 						bg: "#dbeafe",
 						icon: "edit",
@@ -82,6 +83,7 @@ frappe.listview_settings["Purchase Invoice"] = {
 						filters: [["Purchase Invoice", "status", "in", ["Unpaid", "Partly Paid"]]], // @dokos
 						aggregate_field: "outstanding_amount", // @dokos
 						label: __("Unpaid"),
+						description: __("Amount still due on unpaid and partly paid invoices"), // @dokos
 						color: "#ea580c",
 						bg: "#ffedd5",
 						icon: "clock",
@@ -92,6 +94,7 @@ frappe.listview_settings["Purchase Invoice"] = {
 						value: "Overdue",
 						aggregate_field: "outstanding_amount", // @dokos: sum what is due, not the invoice total
 						label: __("Overdue"),
+						description: __("Amount still due on invoices past their due date"), // @dokos
 						color: "#dc2626",
 						bg: "#fee2e2",
 						icon: "triangle-alert",
@@ -100,6 +103,7 @@ frappe.listview_settings["Purchase Invoice"] = {
 						field: "status",
 						value: "Paid",
 						label: __("Paid"),
+						description: __("Total including taxes of the fully paid invoices"), // @dokos
 						color: "#16a34a",
 						bg: "#dcfce7",
 						icon: "check-check",
