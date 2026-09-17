@@ -52,6 +52,10 @@ frappe.listview_settings["Sales Invoice"] = {
 			});
 		}
 
+		// @dokos: a partly paid invoice is still unpaid, and only its remainder is due
+		const unpaid_statuses = ["Unpaid", "Partly Paid"]; // @dokos
+		unpaid_statuses.push("Unpaid and Discounted", "Partly Paid and Discounted"); // @dokos
+
 		listview.dashboard = new frappe.ui.ListDashboard({
 			// @dokos
 			list_view: listview,
@@ -60,7 +64,7 @@ frappe.listview_settings["Sales Invoice"] = {
 				args: {
 					doctype: "Sales Invoice",
 					group_by: "status",
-					aggregate_field: "base_net_total",
+					aggregate_field: "base_grand_total", // @dokos: include taxes
 				},
 				cards: [
 					{
@@ -74,6 +78,8 @@ frappe.listview_settings["Sales Invoice"] = {
 					{
 						field: "status",
 						value: "Unpaid",
+						filters: [["Sales Invoice", "status", "in", unpaid_statuses]], // @dokos
+						aggregate_field: "outstanding_amount", // @dokos
 						label: __("Unpaid"),
 						color: "#ea580c",
 						bg: "#ffedd5",
@@ -82,6 +88,8 @@ frappe.listview_settings["Sales Invoice"] = {
 					{
 						field: "status",
 						value: "Overdue",
+						filters: [["Sales Invoice", "status", "in", ["Overdue", "Overdue and Discounted"]]], // @dokos
+						aggregate_field: "outstanding_amount", // @dokos: sum what is due, not the invoice total
 						label: __("Overdue"),
 						color: "#dc2626",
 						bg: "#fee2e2",
