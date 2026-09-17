@@ -541,6 +541,7 @@ def get_project_name(
 	)
 
 	# project_name containing search string 'txt' will be given higher precedence
+	# @dokos: Lower() both operands so Locate()-based ranking is case-insensitive on Postgres too.
 	q = q.orderby(
 		Case()
 		.when(
@@ -1109,7 +1110,9 @@ def get_purchase_receipts(doctype: str, txt: str, searchfield: str, start: int, 
 	return frappe.get_list(
 		"Purchase Receipt",
 		filters=pr_filters,
-		fields=["name"],
+		# @dokos: title + posting_date are the link-dropdown description (Asset form); keep them.
+		# All three are parent-level fields, so group_by name still yields one row per document.
+		fields=["name", "title", "posting_date"],
 		group_by="name",
 		order_by="name",
 		limit_start=start,
@@ -1144,7 +1147,9 @@ def get_purchase_invoices(doctype: str, txt: str, searchfield: str, start: int, 
 	return frappe.get_list(
 		"Purchase Invoice",
 		filters=pi_filters,
-		fields=["name"],
+		# @dokos: title + posting_date are the link-dropdown description (Asset form); keep them.
+		# All three are parent-level fields, so group_by name still yields one row per document.
+		fields=["name", "title", "posting_date"],
 		group_by="name",
 		order_by="name",
 		limit_start=start,

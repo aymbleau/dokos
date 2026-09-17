@@ -438,7 +438,7 @@ def get_import_logs(docname: str):
 
 
 @frappe.whitelist()
-def upload_bank_statement(**args):
+def upload_bank_statement(**args: Any):
 	# The only caller is the Bank Reconciliation Tool's "Upload Bank Statement" button, whose
 	# callback routes straight into a new Bank Statement Import form — so `create` is exactly the
 	# right to require, and both doctypes are System Manager only, which makes it loser-free.

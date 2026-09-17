@@ -220,14 +220,14 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 
 		for fn in (queries.get_purchase_receipts, queries.get_purchase_invoices):
 			src = self._src(fn)
-			self.assertIn(
-				".title",
+			self.assertRegex(
 				src,
+				r"\.title\b|[\"']title[\"']",
 				f"{fn.__name__} must select title for the link-dropdown description",
 			)
-			self.assertIn(
-				".posting_date",
+			self.assertRegex(
 				src,
+				r"\.posting_date\b|[\"']posting_date[\"']",
 				f"{fn.__name__} must select posting_date for the link-dropdown description",
 			)
 

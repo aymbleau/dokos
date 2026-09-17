@@ -983,7 +983,8 @@ class POSInvoice(SalesInvoice):
 
 
 @frappe.whitelist()
-def get_stock_availability(item_code: str | None, warehouse: str):
+def get_stock_availability(item_code: str | None, warehouse: str, product_bundle: str = ""):
+	# @dokos: optional product_bundle selects the bundle version to check
 	# The POS Profile is what entitles a caller to POS stock figures, and it is the only boundary
 	# that fits: `Item` read and `Bin` read both exclude Accounts Manager, `Item` select is granted
 	# to every desk user by `Desk User`, and `POS Invoice` read is granted to `All`.

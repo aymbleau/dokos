@@ -34,9 +34,10 @@ def get_doctypes():
 	# before doing anything; this listed every renameable doctype on the site to any caller.
 	frappe.has_permission("Rename Tool", throw=True)
 
-	return frappe.get_all(
-		"DocType", filters={"allow_rename": 1, "module": ["!=", "Core"]}, order_by="name", pluck="name"
-	)
+	doctypes = frappe.get_all("DocType", filters={"allow_rename": 1, "module": ["!=", "Core"]}, pluck="name")
+	# @dokos: sort by the translated label so the dropdown is alphabetical in the user's language
+	# (an order_by="name" in the query would sort by the untranslated identifier instead)
+	return sorted(doctypes, key=lambda x: _(x))
 
 
 @frappe.whitelist()

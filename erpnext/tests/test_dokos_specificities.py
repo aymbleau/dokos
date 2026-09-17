@@ -128,6 +128,18 @@ Bank statement import (CSV + OFX)
 - duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
 - bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
+- upload_ofx_bank_statement stays whitelisted (BankTransactionImporter.vue OFX path; PR #59100
+  re-imported upstream's dead upload_bank_statement over it)     -> HERE (TestDokosPermissionScopingPort)
+
+Whitelisted-method permission scoping port (PR #59100, MR !11904)
+- pos_invoice.get_stock_availability keeps the product_bundle param -> HERE (TestDokosPermissionScopingPort)
+- selling_controller imports GROSS_PROFIT_CALCULATION_RULES / MANUAL_COST_PRICE_RULE
+                                                            -> HERE (TestDokosPermissionScopingPort)
+- get_bin_details returns {} for an empty item_code (untagged until MR !11904)
+                                                            -> HERE (TestDokosPermissionScopingPort)
+- rename_tool.get_doctypes sorts by the translated label    -> HERE (TestDokosPermissionScopingPort)
+- item.get_item_prices keeps the dokos routing/price_lists shape; the port's record-level
+  scoping is applied as get_match_conditions_qb criteria    -> HERE (TestDokosItemPricingDashboard)
 - add_transactions' "Bio" fixture row (109080) stays a deposit with company="_Test Company"
   (commit cf6c62676d7 flipped it from upstream's withdrawal to match Dokos' debit/credit
   sign convention; commit 7c3aa78da15 added the explicit company). A mis-offset paste while
@@ -806,6 +818,7 @@ from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
 )
+from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosPermissionScopingPort
 from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
 from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosAccountsPostgresPort,
@@ -934,6 +947,7 @@ __all__ = [
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
 	"TestDokosPaymentScheduleServiceExtraction",
+	"TestDokosPermissionScopingPort",
 	"TestDokosPerpetualInventoryDefault",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
