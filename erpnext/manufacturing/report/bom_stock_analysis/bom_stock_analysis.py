@@ -195,32 +195,29 @@ def get_bom_data(filters):
 	bom_item = frappe.qb.DocType(bom_item_table)
 	bin = frappe.qb.DocType("Bin")
 
-	# @dokos
-	# Pre-aggregate stock per item so the bin join stays 1:1 with the BOM line.
-	# Joining Bin directly would duplicate each BOM line once per warehouse and
-	# multiply Sum(qty_consumed_per_unit) by the number of bins.
-	bin_subquery = frappe.qb.from_(bin).select(bin.item_code, Sum(bin.actual_qty).as_("actual_qty"))
-
+	stock_join_condition = bom_item.item_code == bin.item_code
 	if filters.get("warehouse"):
 		warehouse_details = frappe.db.get_value(
 			"Warehouse", filters.get("warehouse"), ["lft", "rgt"], as_dict=1
 		)
 		if warehouse_details:
 			wh = frappe.qb.DocType("Warehouse")
-			bin_subquery = (
-				bin_subquery.join(wh)
-				.on(bin.warehouse == wh.name)
-				.where((wh.lft >= warehouse_details.lft) & (wh.rgt <= warehouse_details.rgt))
+			stock_join_condition &= ExistsCriterion(
+				frappe.qb.from_(wh)
+				.select(wh.name)
+				.where(
+					(wh.lft >= warehouse_details.lft)
+					& (wh.rgt <= warehouse_details.rgt)
+					& (bin.warehouse == wh.name)
+				)
 			)
 		else:
-			bin_subquery = bin_subquery.where(bin.warehouse == filters.get("warehouse"))
-
-	bin_subquery = bin_subquery.groupby(bin.item_code)
+			stock_join_condition &= bin.warehouse == filters.get("warehouse")
 
 	query = (
 		frappe.qb.from_(bom_item)
-		.left_join(bin_subquery)
-		.on(bom_item.item_code == bin_subquery.item_code)
+		.left_join(bin)
+		.on(stock_join_condition)
 		.select(
 			bom_item.item_code,
 			bom_item.description,
