@@ -297,9 +297,16 @@ class ShippingRule(Document):
 		if not tax_on_shipping_row:
 			tax_on_shipping_row = doc.append("taxes", {})
 
-		from erpnext.controllers.accounts_controller import get_taxes_and_charges
+		# @dokos: read the Item Tax Template rows directly. get_taxes_and_charges is a whitelisted
+		# endpoint that only accepts Sales/Purchase Taxes and Charges Templates since PR #59100, and
+		# this server-side path hands it an Item Tax Template.
+		from frappe.model import child_table_fields, default_fields
 
-		tax_template: list = get_taxes_and_charges(tax_template_dt, tax_template_name)
+		excluded_fields = default_fields + child_table_fields
+		tax_template: list = [
+			frappe._dict({k: v for k, v in row.as_dict().items() if k not in excluded_fields})
+			for row in frappe.get_doc(tax_template_dt, tax_template_name).get("taxes")
+		]
 
 		if len(tax_template) != 1:
 			frappe.throw(

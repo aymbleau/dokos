@@ -128,6 +128,9 @@ Bank statement import (CSV + OFX)
 - duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
 - bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
+- upload_ofx_bank_statement stays whitelisted (BankTransactionImporter.vue OFX path; PR #59100
+  re-imported upstream's dead upload_bank_statement over it)     -> HERE (TestDokosPermissionScopingPort)
+
 - add_transactions' "Bio" fixture row (109080) stays a deposit with company="_Test Company"
   (commit cf6c62676d7 flipped it from upstream's withdrawal to match Dokos' debit/credit
   sign convention; commit 7c3aa78da15 added the explicit company). A mis-offset paste while
@@ -147,6 +150,27 @@ Bank statement import (CSV + OFX)
   the four fork-owned test methods a wholesale re-import of the upstream test file deletes
   (MR !11884 / ft-pr-58688 dropped both imports and both bank-side-amount tests)   -> HERE
   (TestDokosBankReconciliationTestModuleIntegrity)
+
+Whitelisted-method permission scoping port (PR #59100, MR !11904)
+- pos_invoice.get_stock_availability keeps the product_bundle param -> HERE (TestDokosPermissionScopingPort)
+- selling_controller imports GROSS_PROFIT_CALCULATION_RULES / MANUAL_COST_PRICE_RULE
+                                                            -> HERE (TestDokosPermissionScopingPort)
+- get_bin_details returns {} for an empty item_code (untagged until MR !11904)
+                                                            -> HERE (TestDokosPermissionScopingPort)
+- rename_tool.get_doctypes sorts by the translated label    -> HERE (TestDokosPermissionScopingPort)
+- item.get_item_prices keeps the dokos routing/price_lists shape; the port's record-level
+  scoping is applied as get_match_conditions_qb criteria    -> HERE (TestDokosItemPricingDashboard)
+- journal_entry.get_default_bank_cash_account skips its new Company/Account checks under
+  frappe.flags.ignore_permissions (payments#29: Payment Request.set_as_paid runs as the gateway
+  webhook user)                                              -> HERE (TestDokosPermissionScopingPort)
+  + behavioural in payment_request/test_payment_request.py
+- shipping_rule.add_tax_on_shipping reads its Item Tax Template directly: get_taxes_and_charges
+  only accepts Sales/Purchase Taxes and Charges Templates    -> HERE (TestDokosPermissionScopingPort)
+  + behavioural in shipping_rule/test_shipping_rule.py (test_with_taxes_on_shipping)
+- CRMActivities skips get_open_activities on an unsaved form (record-level check -> "not
+  found" dialog over new Customer/Supplier/Lead/Opportunity/Prospect forms)
+                                                            -> HERE (TestDokosPermissionScopingPort)
+  + inline // @dokos in public/js/utils/crm_activities.js; cypress/integration/customer.js
 
 CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
@@ -806,6 +830,7 @@ from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
 )
+from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosPermissionScopingPort
 from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
 from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosAccountsPostgresPort,
@@ -934,6 +959,7 @@ __all__ = [
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
 	"TestDokosPaymentScheduleServiceExtraction",
+	"TestDokosPermissionScopingPort",
 	"TestDokosPerpetualInventoryDefault",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
