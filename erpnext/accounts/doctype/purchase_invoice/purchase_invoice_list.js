@@ -64,14 +64,14 @@ frappe.listview_settings["Purchase Invoice"] = {
 				args: {
 					doctype: "Purchase Invoice",
 					group_by: "status",
-					aggregate_field: "base_grand_total", // @dokos: include taxes
+					aggregate_field: "base_grand_total",
 				},
 				cards: [
 					{
 						field: "status",
 						value: "Draft",
 						label: __("To Submit"),
-						description: __("Total including taxes of the invoices to submit"), // @dokos
+						description: __("Total including taxes of the invoices to submit"),
 						color: "#2563eb",
 						bg: "#dbeafe",
 						icon: "edit",
@@ -79,11 +79,10 @@ frappe.listview_settings["Purchase Invoice"] = {
 					{
 						field: "status",
 						value: "Unpaid",
-						// @dokos: a partly paid invoice is still unpaid, and only its remainder is due
-						filters: [["Purchase Invoice", "status", "in", ["Unpaid", "Partly Paid"]]], // @dokos
-						aggregate_field: "outstanding_amount", // @dokos
+						filters: [["Purchase Invoice", "status", "in", ["Unpaid", "Partly Paid"]]],
+						aggregate_field: "outstanding_amount",
 						label: __("Unpaid"),
-						description: __("Amount still due on unpaid and partly paid invoices"), // @dokos
+						description: __("Amount still due on unpaid and partly paid invoices"),
 						color: "#ea580c",
 						bg: "#ffedd5",
 						icon: "clock",
@@ -92,9 +91,9 @@ frappe.listview_settings["Purchase Invoice"] = {
 						id: "Overdue",
 						field: "status",
 						value: "Overdue",
-						aggregate_field: "outstanding_amount", // @dokos: sum what is due, not the invoice total
+						aggregate_field: "outstanding_amount",
 						label: __("Overdue"),
-						description: __("Amount still due on invoices past their due date"), // @dokos
+						description: __("Amount still due on invoices past their due date"),
 						color: "#dc2626",
 						bg: "#fee2e2",
 						icon: "triangle-alert",
@@ -103,7 +102,7 @@ frappe.listview_settings["Purchase Invoice"] = {
 						field: "status",
 						value: "Paid",
 						label: __("Paid"),
-						description: __("Total including taxes of the fully paid invoices"), // @dokos
+						description: __("Total including taxes of the fully paid invoices"),
 						color: "#16a34a",
 						bg: "#dcfce7",
 						icon: "check-check",
