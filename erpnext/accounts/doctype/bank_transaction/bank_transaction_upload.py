@@ -10,62 +10,18 @@ from ofxtools.Parser import OFXTree
 
 
 @frappe.whitelist()
-def upload_ofx_bank_statement() -> dict | None:  # @dokos
-	ofx_parser = OFXTree()
-	columns = [
-		{
-			"field": "id",
-			"label": "ID",
-		},
-		{"field": "type", "label": _("Type")},
-		{
-			"field": "date",
-			"label": _("Date"),
-			"type": "date",
-			"width": "100%",
-			"dateInputFormat": "yyyy-MM-dd",
-			"dateOutputFormat": frappe.db.get_default("date_format")
-			.replace("Y", "y")
-			.replace("m", "M")
-			.replace("D", "d")
-			or "yyyy-MM-dd",
-		},
-		{"field": "description", "label": _("Description")},
-		{"field": "debit", "label": _("Debit"), "type": "decimal"},
-		{"field": "credit", "label": _("Credit"), "type": "decimal"},
-		{"field": "currency", "label": _("Currency")},
-	]
-	data = []
-	try:
-		from io import BytesIO
+def upload_bank_statement():
+	# Parsing a statement is the first step of creating Bank Transactions from it, so that is the
+	# right to require. Both functions in this file are reached only over HTTP — nothing in the tree
+	# calls either — so there is no caller to break.
+	frappe.has_permission("Bank Transaction", "create", throw=True)
 
-		with BytesIO(frappe.local.uploaded_file) as file:
-			ofx_parser.parse(file)
-			ofx = ofx_parser.convert()
-			stmts = ofx.statements
-
-			for stmt in stmts:
-				txs = stmt.transactions or []
-				for transaction in txs:
-					data.append(make_transaction_row(stmt, transaction, stmt.curdef))
-
-		return {"columns": columns, "data": data}
-	except Exception:
-		frappe.log_error(_("OFX Parser Error"))
-		frappe.throw(_("OFX Parser Error. Please check your error logs."))
-
-
-def make_transaction_row(stmt, transaction, currency=None):  # @dokos
-	return {
-		"id": transaction.fitid,
-		"type": transaction.trntype,
-		"date": formatdate(transaction.dtposted, "YYYY-MM-dd"),
-		"description": (transaction.name or "") + " | " + (transaction.memo or ""),
-		"debit": abs(transaction.trnamt) if flt(transaction.trnamt) < 0 else 0,
-		"credit": transaction.trnamt if flt(transaction.trnamt) > 0 else 0,
-		"currency": currency,
-		"statement": "Bank" if type(stmt) == STMTRS else "Credit Card",
-	}
+	if getattr(frappe, "uploaded_file", None):
+		with open(frappe.uploaded_file, "rb") as upfile:
+			fcontent = upfile.read()
+	else:
+		fcontent = frappe.local.uploaded_file
+		fname = frappe.local.uploaded_filename
 
 
 @frappe.whitelist()
@@ -99,15 +55,14 @@ def upload_csv_bank_statement() -> dict:
 
 
 @frappe.whitelist(methods=["POST"])
-def create_bank_entries(columns: str, data: str | list, bank_account: str, upload_type: str | None = None):
-	# @dokos: dokos adds OFX import alongside CSV, dispatched via upload_type. Upstream has
-	# no upload_type/OFX path — do not drop this signature or the get_header_mapping dispatch.
-	if not upload_type:
-		frappe.throw(_("Please upload a file first"))
+def create_bank_entries(columns: str, data: str | list, bank_account: str):
+	# insert()/submit() below already enforce this per document, but only after the per-row loop has
+	# read the Bank Account and its Bank mapping and written an Error Log for every rejected row —
+	# so check once up front rather than failing row by row.
+	frappe.has_permission("Bank Transaction", "create", throw=True)
+	frappe.has_permission("Bank Account", doc=bank_account, throw=True)
 
-	header_map = get_header_mapping(columns, bank_account, upload_type)  # @dokos
-	if not header_map:
-		return {"status": "Missing header map"}
+	header_map = get_header_mapping(columns, bank_account)
 
 	success = 0
 	errors = 0

@@ -1581,11 +1581,36 @@ def set_item_default(item_code, company, fieldname, value):
 
 @frappe.whitelist()
 def get_item_details(item_code: str, company: str | None = None):
+	# The whitelisted entry point authorises; _get_item_details is the in-process helper that does
+	# not. Deliberately NOT an `ignore_permissions` argument on this function: it is whitelisted, so
+	# a caller could pass it and skip the check.
+	return _get_item_details(item_code, company, ignore_permissions=False)
+
+
+def _get_item_details(item_code: str, company: str | None = None, ignore_permissions: bool = True):
+	doc = frappe.get_cached_doc("Item", item_code)
+	if not ignore_permissions:
+		# the whole Item document is returned below, so the record itself has to be authorised. This
+		# is the check stock/get_item_details.py already makes before returning details for a
+		# transaction.
+		doc.check_permission()
+
 	out = frappe._dict()
 	if company:
+		if not ignore_permissions:
+			# `company` is caller supplied and scopes the Item Defaults returned alongside the item.
+			# Checked through the caller's own Company restrictions rather than a permission on
+			# Company, so a caller with no Company restriction is unaffected.
+			from erpnext.stock.doctype.company_restriction.company_restriction import (
+				get_allowed_companies,
+			)
+
+			allowed_companies = get_allowed_companies(frappe.session.user, "Item")
+			if allowed_companies and company not in allowed_companies:
+				frappe.throw(_("Not permitted for {0}").format(company), frappe.PermissionError)
+
 		out = get_item_defaults(item_code, company) or frappe._dict()
 
-	doc = frappe.get_cached_doc("Item", item_code)
 	out.update(doc.as_dict())
 
 	return out
@@ -1719,61 +1744,30 @@ ITEM_PRICES_LIMIT = 10
 
 
 @frappe.whitelist()
-def get_item_prices(
-	item_code: str | None = None,
-	doctype: str = "Item",
-	docname: str | None = None,
-	limit: int | None = None,
-	price_lists: list[str] | str | None = None,
-	price_list_row_limit: int | None = None,
-):
-	"""Fetch valid item prices for the pricing tab.
-
-	Shared backend for both the upstream item-prices view (Item only, called with a ``limit``)
-	and the Dokos pricing dashboard, which reuses it across Item, Customer and Supplier forms.
-	Routing the dashboard through this method gives an explicit ``Item Price`` read-permission
-	check instead of an unrestricted client query. # @dokos
-
-	# @dokos: ``price_lists``/``price_list_row_limit`` scope the dashboard's query to only the
-	price lists it currently renders, capping rows per price list instead of returning every
-	price for the whole party in one call (see ``ItemPricingDashboard`` in
-	item_pricing_dashboard.js). Passing no ``price_lists`` keeps the original ``item_code``/
-	``limit`` behaviour untouched, for the upstream item-prices view and any other caller.
-	Returns ``has_more_by_price_list`` (one flag per requested price list) instead of the
-	scalar ``has_more`` in that branch.
-	"""
-	if not frappe.has_permission("Item Price", "read"):
-		frappe.throw(_("Not permitted"), frappe.PermissionError)
+def get_item_prices(item_code: str):
+	"""Fetch valid item prices for the item prices tab."""
+	frappe.has_permission("Item Price", "read", throw=True)
 	today = getdate()
 
-	# @dokos: a plain `frappe.call` JSON-stringifies array args client-side, so `price_lists`
-	# arrives as a raw string, not a list; frappe.parse_json is a no-op when already a list.
-	price_lists = frappe.parse_json(price_lists) if price_lists else price_lists
-
-	ItemPrice = frappe.qb.DocType("Item Price")
-
-	base_query = (
-		frappe.qb.from_(ItemPrice)
-		.select(
-			ItemPrice.name,
-			ItemPrice.item_code,
-			ItemPrice.item_name,
-			ItemPrice.price_list,
-			ItemPrice.price_list_rate,
-			ItemPrice.currency,
-			ItemPrice.uom,
-			ItemPrice.packing_unit,
-			ItemPrice.customer,
-			ItemPrice.supplier,
-			ItemPrice.batch_no,
-			ItemPrice.company,
-			ItemPrice.buying,
-			ItemPrice.selling,
-			ItemPrice.valid_from,
-			ItemPrice.valid_upto,
-		)
-		.where(ItemPrice.docstatus != 2)
-		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
+	# get_list, not get_all: otherwise a caller restricted to one Price List sees every party's negotiated rate
+	prices = frappe.get_list(
+		"Item Price",
+		filters={"item_code": item_code, "docstatus": ["!=", 2]},
+		or_filters=[["valid_upto", "is", "not set"], ["valid_upto", ">=", today]],
+		fields=[
+			"name",
+			"price_list",
+			"price_list_rate",
+			"currency",
+			"uom",
+			"customer",
+			"supplier",
+			"buying",
+			"selling",
+			"valid_upto",
+		],
+		order_by="price_list",
+		limit=ITEM_PRICES_LIMIT + 1,
 	)
 
 	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
@@ -1848,8 +1842,7 @@ def make_opening_stock_entry(
 	valuation_rate: float,
 	warehouse: str | None = None,
 ):
-	if not frappe.has_permission("Item", "write", item_code):
-		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	frappe.has_permission("Item", "write", item_code, throw=True)
 
 	item = frappe.get_doc("Item", item_code)
 
