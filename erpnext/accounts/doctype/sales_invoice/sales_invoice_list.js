@@ -60,13 +60,14 @@ frappe.listview_settings["Sales Invoice"] = {
 				args: {
 					doctype: "Sales Invoice",
 					group_by: "status",
-					aggregate_field: "base_net_total",
+					aggregate_field: "base_grand_total",
 				},
 				cards: [
 					{
 						field: "status",
 						value: "Draft",
 						label: __("To Submit"),
+						description: __("Total including taxes of the invoices to submit"),
 						color: "#2563eb",
 						bg: "#dbeafe",
 						icon: "edit",
@@ -74,7 +75,22 @@ frappe.listview_settings["Sales Invoice"] = {
 					{
 						field: "status",
 						value: "Unpaid",
+						filters: [
+							[
+								"Sales Invoice",
+								"status",
+								"in",
+								[
+									"Unpaid",
+									"Partly Paid",
+									"Unpaid and Discounted",
+									"Partly Paid and Discounted",
+								],
+							],
+						],
+						aggregate_field: "outstanding_amount",
 						label: __("Unpaid"),
+						description: __("Amount still due on unpaid and partly paid invoices"),
 						color: "#ea580c",
 						bg: "#ffedd5",
 						icon: "clock",
@@ -82,7 +98,10 @@ frappe.listview_settings["Sales Invoice"] = {
 					{
 						field: "status",
 						value: "Overdue",
+						filters: [["Sales Invoice", "status", "in", ["Overdue", "Overdue and Discounted"]]],
+						aggregate_field: "outstanding_amount",
 						label: __("Overdue"),
+						description: __("Amount still due on invoices past their due date"),
 						color: "#dc2626",
 						bg: "#fee2e2",
 						icon: "triangle-alert",
@@ -91,6 +110,7 @@ frappe.listview_settings["Sales Invoice"] = {
 						field: "status",
 						value: "Paid",
 						label: __("Paid"),
+						description: __("Total including taxes of the fully paid invoices"),
 						color: "#16a34a",
 						bg: "#dcfce7",
 						icon: "check-check",

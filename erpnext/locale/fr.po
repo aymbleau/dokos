@@ -84838,6 +84838,26 @@ msgstr "Impayé"
 msgid "Unpaid and Discounted"
 msgstr "Impayée et affacturée"
 
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js
+msgid "Amount still due on unpaid and partly paid invoices"
+msgstr "Montant restant dû sur les factures impayées et partiellement payées"
+
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js
+msgid "Amount still due on invoices past their due date"
+msgstr "Montant restant dû sur les factures dont l'échéance est dépassée"
+
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js
+msgid "Total including taxes of the invoices to submit"
+msgstr "Total TTC des factures à valider"
+
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_list.js
+msgid "Total including taxes of the fully paid invoices"
+msgstr "Total TTC des factures entièrement payées"
+
 #. Option for the 'Stop Reason' (Select) field in DocType 'Downtime Entry'
 #: erpnext/manufacturing/doctype/downtime_entry/downtime_entry.json
 msgid "Unplanned machine maintenance"
