@@ -24,6 +24,13 @@ erpnext.utils.CRMActivities = class CRMActivities {
 			);
 		}
 
+		// @dokos: an unsaved document has no activities, and get_open_activities checks record-level
+		// permission since PR #59100, so asking for one raises a "not found" dialog over the new form.
+		if (this.frm.is_new()) {
+			$(this.open_activities_wrapper).empty();
+			return;
+		}
+
 		// open activities
 		frappe.call({
 			method: "erpnext.crm.utils.get_open_activities",

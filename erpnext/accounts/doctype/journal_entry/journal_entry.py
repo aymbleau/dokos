@@ -1076,7 +1076,10 @@ def get_default_bank_cash_account(
 	# the company is the scope being authorised, and doc= brings User Permissions to bear. `select`,
 	# not `read`: this also runs server-side from get_payment_entry, and Auditor/HR User/Desk User
 	# hold only the select row on Company
-	frappe.has_permission("Company", ptype="select", doc=company, throw=True)
+	# @dokos: honour ignore_permissions, like get_balance_on (payments#29): Payment Request.set_as_paid
+	# reaches this through get_payment_entry as the unprivileged gateway-webhook user.
+	if not frappe.flags.ignore_permissions:
+		frappe.has_permission("Company", ptype="select", doc=company, throw=True)
 
 	if mode_of_payment:
 		account = get_bank_cash_account(mode_of_payment, company).get("account")
@@ -1109,7 +1112,8 @@ def get_default_bank_cash_account(
 		# `account` may be named by the caller outright, so authorise the account actually being
 		# described. get_balance_on() checks this too, but only on the branch that reads a balance,
 		# and `fetch_balance` is a caller-supplied argument.
-		frappe.has_permission("Account", doc=account, throw=True)
+		if not frappe.flags.ignore_permissions:  # @dokos: see the Company check above
+			frappe.has_permission("Account", doc=account, throw=True)
 
 		account_details = frappe.get_cached_value(
 			"Account", account, ["account_currency", "account_type"], as_dict=1

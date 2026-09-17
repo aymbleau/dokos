@@ -5,6 +5,8 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+from pathlib import Path
+
 import frappe
 
 from erpnext.tests.utils import ERPNextTestSuite
@@ -25,7 +27,16 @@ class TestDokosPermissionScopingPort(ERPNextTestSuite):
 
 	- get_item_details.get_bin_details lost its ``if not item_code: return {}`` short-circuit;
 	- rename_tool.get_doctypes went back to ``order_by="name"`` instead of sorting by the
-	  translated label, so the French dropdown is ordered by the English identifier."""
+	  translated label, so the French dropdown is ordered by the English identifier.
+
+	The port's new checks also sit on paths only dokos reaches:
+
+	- get_default_bank_cash_account's Company/Account checks ran for the unprivileged gateway
+	  webhook user settling a Payment Request (payments#29) -> PermissionError;
+	- validate_tax_master rejected the Item Tax Template the dokos shipping-rule taxes pass to
+	  get_taxes_and_charges -> PermissionError on every invoice with a taxed shipping rule;
+	- get_open_activities' record-level check raised "not found" for the unsaved forms
+	  CRMActivities queried, covering new Customer/Supplier forms with a dialog."""
 
 	def test_stock_availability_keeps_product_bundle_param(self):
 		from erpnext.accounts.doctype.pos_invoice.pos_invoice import get_stock_availability
@@ -69,3 +80,59 @@ class TestDokosPermissionScopingPort(ERPNextTestSuite):
 			self.assertEqual(doctypes, sorted(doctypes, key=lambda x: frappe._(x)))
 		finally:
 			frappe.local.lang = previous_lang
+
+	def test_default_bank_cash_account_honours_ignore_permissions(self):
+		from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_bank_cash_account
+
+		previous_flag = frappe.flags.ignore_permissions
+		frappe.set_user("Guest")
+		try:
+			frappe.flags.ignore_permissions = False
+			with self.assertRaises(frappe.PermissionError):
+				get_default_bank_cash_account("_Test Company", "Cash", fetch_balance=False)
+
+			# Payment Request.set_as_paid sets the flag before building the Payment Entry
+			frappe.flags.ignore_permissions = True
+			get_default_bank_cash_account("_Test Company", "Cash", fetch_balance=False)
+		finally:
+			frappe.flags.ignore_permissions = previous_flag
+			frappe.set_user("Administrator")
+
+	def test_shipping_tax_reads_item_tax_template(self):
+		template = frappe.get_doc(
+			{
+				"doctype": "Item Tax Template",
+				"title": "_Test Dokos Shipping Tax Guard",
+				"company": "_Test Company",
+				"taxes": [
+					{"tax_type": "Sales Expenses - _TC", "description": "Shipping Tax", "tax_rate": 20}
+				],
+			}
+		).insert()
+		shipping_rule = frappe.new_doc("Shipping Rule")
+		shipping_rule.label = "Guard"
+
+		invoice = frappe.new_doc("Sales Invoice")
+		shipping_row = invoice.append(
+			"taxes", {"charge_type": "Actual", "account_head": "_Test Account Shipping Charges - _TC"}
+		)
+
+		# the port's validate_tax_master raised PermissionError for an Item Tax Template here
+		shipping_rule.add_tax_on_shipping(invoice, shipping_row, "Item Tax Template", template.name)
+
+		tax_row = invoice.taxes[-1]
+		self.assertEqual(tax_row.account_head, "Sales Expenses - _TC")
+		self.assertEqual(tax_row.rate, 20)
+		self.assertEqual(str(tax_row.row_id), str(shipping_row.idx))
+
+	def test_crm_activities_skip_unsaved_forms(self):
+		source = (
+			Path(frappe.get_app_path("erpnext", "public", "js", "utils", "crm_activities.js"))
+		).read_text()
+		guard = source.find("this.frm.is_new()")
+		call = source.find('method: "erpnext.crm.utils.get_open_activities"')
+		self.assertNotEqual(call, -1)
+		self.assertTrue(
+			0 <= guard < call,
+			"CRMActivities.refresh must return before calling get_open_activities on an unsaved form",
+		)

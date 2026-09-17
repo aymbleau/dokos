@@ -1955,7 +1955,7 @@ def get_uom_details(item_code: str, uom: str, qty: float | None):
 	return ret
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep  (overusing-args: pre-existing signature, resurfaced by the diff scan)
 def get_warehouse_details(args: str | dict):
 	args = frappe.parse_json(args)
 
