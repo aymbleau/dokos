@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-16 03:14+0000\n"
+"POT-Creation-Date: 2026-09-17 03:15+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -3859,7 +3859,7 @@ msgstr "Action sur la nouvelle facture"
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:121
 #: erpnext/public/js/projects/project_task_manager/project_task_manager.js:205
 #: erpnext/public/js/utils/item_pricing_dashboard.js:164
-#: erpnext/public/js/utils/item_pricing_dashboard.js:252
+#: erpnext/public/js/utils/item_pricing_dashboard.js:254
 #: erpnext/public/js/utils/unreconcile.js:29
 #: erpnext/quality_management/doctype/quality_feedback/quality_feedback.json
 #: erpnext/quality_management/doctype/quality_procedure/quality_procedure.json
@@ -4241,7 +4241,7 @@ msgstr "Quantité réelle du produit fini qui sera manufacturé."
 msgid "Actual type tax cannot be included in Item rate in row {0}"
 msgstr "Le type de taxe réel ne peut pas être inclus dans le prix de l'Article à la ligne {0}"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1024
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1035
 msgid "Ad-hoc Qty"
 msgstr "Qté ad-hoc"
 
@@ -4386,7 +4386,7 @@ msgstr "Ajouter un article fantôme"
 msgid "Add Price"
 msgstr "Ajouter un prix"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:548
+#: erpnext/public/js/utils/item_pricing_dashboard.js:550
 msgid "Add Price to"
 msgstr "Ajouter un prix à"
 
@@ -7502,7 +7502,7 @@ msgstr "Une erreur s'est produite lors du processus de mise à jour"
 msgid "An error occurred for certain Items while creating Material Requests based on Re-order level. Please rectify these issues :"
 msgstr "Une erreur s'est produite pour certains articles lors de la création des demandes de matériel basées sur le niveau de réapprovisionnement. Veuillez corriger ces problèmes :"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:750
+#: erpnext/public/js/utils/item_pricing_dashboard.js:752
 msgid "An error occurred while closing prices."
 msgstr "Une erreur s'est produite lors de la clôture des prix."
 
@@ -8234,7 +8234,7 @@ msgstr "Êtes-vous certain·e de vouloir supprimer cet article ?"
 msgid "Are you sure you want to delete this objective?"
 msgstr "Êtes-vous sûr de vouloir supprimer cet objectif ?"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:410
+#: erpnext/public/js/utils/item_pricing_dashboard.js:412
 msgid "Are you sure you want to delete this price permanently?"
 msgstr "Êtes-vous sûr de vouloir supprimer ce prix de façon permanente ?"
 
@@ -8995,7 +8995,7 @@ msgctxt "PM View"
 msgid "Assign"
 msgstr "Affecter"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:761
+#: erpnext/manufacturing/doctype/job_card/job_card.js:760
 msgid "Assign Job to Employee"
 msgstr "Affecter une tâche à un employé"
 
@@ -10056,6 +10056,7 @@ msgstr "Qté de la fiche d'inventaire"
 #: erpnext/manufacturing/report/bom_explorer/bom_explorer.js:8
 #: erpnext/manufacturing/report/bom_explorer/bom_explorer.py:99
 #: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.js:8
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:228
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:118
 #: erpnext/manufacturing/sidebar/manufacturing/manufacturing.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:1544
@@ -10194,7 +10195,7 @@ msgstr "Niveau de la nomenclature"
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/manufacturing/report/bom_variance_report/bom_variance_report.js:8
 #: erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py:31
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1085
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1096
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
@@ -11505,7 +11506,7 @@ msgid "Basis {0} needs the account the tax is paid on"
 msgstr "L'assiette {0} nécessite le compte sur lequel la taxe est payée"
 
 #. Name of a DocType
-#: erpnext/public/js/utils/item_pricing_dashboard.js:245
+#: erpnext/public/js/utils/item_pricing_dashboard.js:247
 #: erpnext/stock/doctype/batch/batch.json
 #: erpnext/stock/report/batch_item_expiry_status/batch_item_expiry_status.py:34
 #: erpnext/stock/report/batch_split_tree/batch_split_tree.py:119
@@ -12768,15 +12769,15 @@ msgid "Bulk Bank Entry"
 msgstr "Écriture bancaire groupée"
 
 #: erpnext/public/js/utils/item_pricing_dashboard.js:212
-#: erpnext/public/js/utils/item_pricing_dashboard.js:709
+#: erpnext/public/js/utils/item_pricing_dashboard.js:711
 msgid "Bulk Close Prices"
 msgstr "Clôture massive des prix"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:593
+#: erpnext/public/js/utils/item_pricing_dashboard.js:595
 msgid "Bulk Decrease Prices"
 msgstr "Baisse massive des prix"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:593
+#: erpnext/public/js/utils/item_pricing_dashboard.js:595
 msgid "Bulk Increase Prices"
 msgstr "Hausse massive des prix"
 
@@ -13733,7 +13734,7 @@ msgstr "Date d'annulation"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1772
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1775
 msgid "Cancelled Job Card cannot be processed."
 msgstr "Une fiche de travail annulée ne peut pas être traitée."
 
@@ -14124,7 +14125,7 @@ msgstr "Impossible de définir une quantité inférieure à la quantité reçue.
 msgid "Cannot set the field <b>{0}</b> for copying in variants"
 msgstr "Impossible de définir le champ <b>{0}</b> pour la copie dans les variantes."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:942
+#: erpnext/manufacturing/doctype/job_card/job_card.py:944
 #, python-brace-format
 msgid "Cannot submit Job Card {0} while it is On Hold. Please resume and complete the job before submission."
 msgstr "Impossible de soumettre la fiche de travail {0} car elle est en attente. Veuillez la reprendre et la terminer avant de la soumettre."
@@ -14148,7 +14149,7 @@ msgstr "URI canonique"
 
 #. Label of the capacity_per_day (Int) field in DocType 'Item Lead Time'
 #. Label of the capacity (Float) field in DocType 'Putaway Rule'
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:966
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:977
 #: erpnext/stock/doctype/item_lead_time/item_lead_time.json
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.json
 msgid "Capacity"
@@ -15414,16 +15415,16 @@ msgstr "Fermer les lignes"
 msgid "Close Loan"
 msgstr "Fermer le prêt"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:434
+#: erpnext/public/js/utils/item_pricing_dashboard.js:436
 msgid "Close Now"
 msgstr "Fermer maintenant"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:257
-#: erpnext/public/js/utils/item_pricing_dashboard.js:424
+#: erpnext/public/js/utils/item_pricing_dashboard.js:259
+#: erpnext/public/js/utils/item_pricing_dashboard.js:426
 msgid "Close Price"
 msgstr "Fermer le prix"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:731
+#: erpnext/public/js/utils/item_pricing_dashboard.js:733
 msgid "Close Prices"
 msgstr "Fermer les prix"
 
@@ -15437,7 +15438,7 @@ msgstr "Fermer les opportunités auxquelles une réponse a été envoyée au bou
 msgid "Close detail / blur search"
 msgstr "Fermer les détails / désactiver la recherche"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:466
+#: erpnext/public/js/utils/item_pricing_dashboard.js:468
 msgid "Close previous price?"
 msgstr "Fermer le prix précédent ?"
 
@@ -16884,7 +16885,7 @@ msgid "Company {0} added multiple times"
 msgstr "Compagnie {0} ajoutée plusieurs fois"
 
 #: erpnext/accounts/doctype/account/account.py:567
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1310
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1329
 #: erpnext/regional/france/tax_obligations.py:248
 #, python-brace-format
 msgid "Company {0} does not exist"
@@ -16995,8 +16996,8 @@ msgstr "Concurrents"
 msgid "Complete"
 msgstr "Terminer"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:447
-#: erpnext/manufacturing/doctype/job_card/job_card.js:712
+#: erpnext/manufacturing/doctype/job_card/job_card.js:446
+#: erpnext/manufacturing/doctype/job_card/job_card.js:711
 msgid "Complete Job"
 msgstr "Terminer le travail"
 
@@ -17165,7 +17166,7 @@ msgstr "Qté complétée"
 msgid "Completed Qty cannot be greater than 'Qty to Manufacture'"
 msgstr "La quantité produite ne peut pas être supérieure à la 'Qty à produire'"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:2124
+#: erpnext/manufacturing/doctype/job_card/job_card.py:2130
 msgid "Completed Qty must be greater than 0"
 msgstr "La quantité complétée doit être supérieure à 0"
 
@@ -17174,16 +17175,20 @@ msgstr "La quantité complétée doit être supérieure à 0"
 msgid "Completed Quantity"
 msgstr "Quantité produite"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1801
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1807
 #, python-brace-format
 msgid "Completed Quantity ({0}), Pending Quantity ({1}) and Process Loss Quantity ({2}) must add up to the Qty to Manufacture ({3})."
 msgstr "Les quantités Terminées ({0}), En attente ({1}) et Pertes de fabrication ({2}) doivent correspondre à la quantité à fabriquer ({3})."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:317
+#: erpnext/manufacturing/doctype/job_card/job_card.js:316
 #: erpnext/public/js/shop_floor/shop_floor.js:831
 #, python-brace-format
 msgid "Completed Quantity cannot be greater than {0}"
 msgstr "La quantité terminée ne peut pas être supérieure à {0}"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:427
+msgid "Completed Quantity cannot be negative"
+msgstr "La quantité terminée ne peut pas être négative"
 
 #: erpnext/public/js/shop_floor/shop_floor.js:934
 msgid "Completed Quantity should be greater than 0"
@@ -17205,10 +17210,19 @@ msgstr "Temps passé"
 msgid "Completed Work Orders"
 msgstr "Ordres de travail terminés"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1782
+msgid "Completed quantity cannot be negative."
+msgstr "La quantité terminée ne peut pas être négative."
+
 #: erpnext/manufacturing/doctype/job_card/job_card.js:290
 #: erpnext/public/js/shop_floor/shop_floor.js:804
 msgid "Completed, Pending and Process Loss quantities must add up to this."
 msgstr "Les quantités Terminées, En attente et Pertes de fabrication doivent correspondre à cette valeur."
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:214
+#, python-brace-format
+msgid "Completed, Process Loss or Pending Qty is required for Job Card {0}, please start and complete the job card before submission"
+msgstr "Les quantités Terminées, Pertes de fabrication ou En attente sont requises pour la fiche de travail {0}. Veuillez démarrer et terminer la fiche de travail avant validation."
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:432
 msgid "Completing Job Card…"
@@ -18370,7 +18384,7 @@ msgstr "Corrective"
 msgid "Corrective Action"
 msgstr "Action corrective"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:492
+#: erpnext/manufacturing/doctype/job_card/job_card.js:491
 msgid "Corrective Job Card"
 msgstr "Carte de travail corrective"
 
@@ -18380,7 +18394,7 @@ msgstr "Les fiches d'ordre correctives ne peuvent pas être créées pour les or
 
 #. Label of the corrective_operation_section (Tab Break) field in DocType 'Job
 #. Card'
-#: erpnext/manufacturing/doctype/job_card/job_card.js:501
+#: erpnext/manufacturing/doctype/job_card/job_card.js:500
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 msgid "Corrective Operation"
 msgstr "Opération corrective"
@@ -19134,8 +19148,8 @@ msgstr "Cr"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:107
 #: erpnext/manufacturing/doctype/job_card/job_card.js:258
 #: erpnext/manufacturing/doctype/job_card/job_card.js:266
-#: erpnext/manufacturing/doctype/job_card/job_card.js:525
-#: erpnext/manufacturing/doctype/job_card/job_card.js:528
+#: erpnext/manufacturing/doctype/job_card/job_card.js:524
+#: erpnext/manufacturing/doctype/job_card/job_card.js:527
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:268
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:198
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:213
@@ -19150,6 +19164,7 @@ msgstr "Cr"
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1014
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1240
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1311
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:242
 #: erpnext/projects/doctype/task/task_tree.js:81
 #: erpnext/public/js/accounts/payment_collection.js:86
 #: erpnext/public/js/communication.js:19
@@ -19758,7 +19773,7 @@ msgstr "Créer un modèle"
 msgid "Create a variant with the template image."
 msgstr "Créer une variante avec l'image du modèle."
 
-#: erpnext/stock/stock_ledger.py:2300
+#: erpnext/stock/stock_ledger.py:2313
 msgid "Create an incoming stock transaction for the Item."
 msgstr "Créer une transaction de stock entrant pour l'article."
 
@@ -20531,7 +20546,7 @@ msgstr "Tasse"
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/public/js/controllers/transaction.js:584
 #: erpnext/public/js/financial_statements.js:510
-#: erpnext/public/js/utils/item_pricing_dashboard.js:360
+#: erpnext/public/js/utils/item_pricing_dashboard.js:362
 #: erpnext/public/js/utils/unreconcile.js:95
 #: erpnext/regional/france/report/profit_and_loss/profit_and_loss.py:451
 #: erpnext/selling/doctype/proforma_invoice/proforma_invoice.json
@@ -21036,8 +21051,8 @@ msgstr "Personnalisé ?"
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:47
 #: erpnext/public/js/sales_trends_filters.js:25
 #: erpnext/public/js/sales_trends_filters.js:39
-#: erpnext/public/js/utils/item_pricing_dashboard.js:244
-#: erpnext/public/js/utils/item_pricing_dashboard.js:540
+#: erpnext/public/js/utils/item_pricing_dashboard.js:246
+#: erpnext/public/js/utils/item_pricing_dashboard.js:542
 #: erpnext/quality_management/doctype/quality_feedback/quality_feedback.json
 #: erpnext/regional/report/electronic_invoice_register/electronic_invoice_register.js:21
 #: erpnext/selling/doctype/customer/customer.json
@@ -22726,6 +22741,7 @@ msgid "Default BOM ({0}) must be active for this item or its template"
 msgstr "La nomenclature par défaut ({0}) doit être active pour cet article ou son modèle"
 
 #: erpnext/manufacturing/doctype/work_order/mapper.py:89
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1355
 #, python-brace-format
 msgid "Default BOM for {0} not found"
 msgstr "nomenclature par défaut {0} introuvable"
@@ -23569,7 +23585,7 @@ msgstr "Récapitulatif des tâches en retard"
 #: erpnext/public/js/projects/pm/PMTaskAssignmentQuickEntryForm.js:44
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:33
 #: erpnext/public/js/projects/project_task_manager/project_task_manager.js:181
-#: erpnext/public/js/utils/item_pricing_dashboard.js:260
+#: erpnext/public/js/utils/item_pricing_dashboard.js:262
 #: erpnext/public/js/utils/party_item_manager.js:82
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:144
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:393
@@ -23781,7 +23797,7 @@ msgstr "Livraison"
 #. Label of the delivery_date (Date) field in DocType 'Sales Order Item'
 #: erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.json
 #: erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1070
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1081
 #: erpnext/public/js/utils.js:960
 #: erpnext/regional/united_arab_emirates/setup.py:36
 #: erpnext/selling/doctype/delivery_schedule_item/delivery_schedule_item.json
@@ -24055,19 +24071,19 @@ msgstr "Livraison à"
 #. DocType 'Master Production Schedule'
 #: erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.json
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:233
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:308
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:377
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:307
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:376
 msgid "Demand"
 msgstr "Demande"
 
 #. Label of the demand_qty (Float) field in DocType 'Sales Forecast Item'
 #: erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1018
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1029
 msgid "Demand Qty"
 msgstr "Qté de demande"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:320
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:389
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:319
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:388
 msgid "Demand vs Supply"
 msgstr "Demande vs Offre"
 
@@ -24315,7 +24331,7 @@ msgstr "Options d'amortissement"
 msgid "Depreciation Posting Date"
 msgstr "Date de comptabilisation de l'amortissement"
 
-#: erpnext/assets/doctype/asset/asset.js:936
+#: erpnext/assets/doctype/asset/asset.js:945
 msgid "Depreciation Posting Date cannot be before Available-for-use Date"
 msgstr "La date de comptabilisation de l'amortissement ne peut pas être avant la date de mise en service"
 
@@ -25990,7 +26006,7 @@ msgstr "Ne pas utiliser la valorisation par lot"
 msgid "Do not warn on Item or Item Group save when an active tax category has no Item Tax Template"
 msgstr "Ne pas avertir lors de la sauvegarde d'un article ou d'un groupe d'articles lorsqu'une catégorie de taxe active ne possède pas de modèle de taxe sur les articles"
 
-#: erpnext/assets/doctype/asset/asset.js:974
+#: erpnext/assets/doctype/asset/asset.js:983
 msgid "Do you really want to restore this scrapped asset?"
 msgstr "Voulez-vous vraiment restaurer cet actif mis au rebut ?"
 
@@ -27238,7 +27254,7 @@ msgstr "La quantité cible ou le montant cible est obligatoire"
 msgid "Either target qty or target amount is mandatory."
 msgstr "La quantité cible ou le montant cible est obligatoire."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:726
+#: erpnext/manufacturing/doctype/job_card/job_card.js:725
 msgid "Elapsed Time"
 msgstr "Temps écoulé"
 
@@ -27684,7 +27700,7 @@ msgstr "L'employé {0} a déjà un utilisateur lié"
 msgid "Employee {0} does not belong to the company {1}"
 msgstr "L'employé {0} n'appartient pas à la société {1}"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:430
+#: erpnext/manufacturing/doctype/job_card/job_card.py:432
 #, python-brace-format
 msgid "Employee {0} is currently working on another workstation. Please assign another employee."
 msgstr "Employé {0} est en train de travailler sur une autre station de travail. Assignez un autre employé."
@@ -28206,7 +28222,7 @@ msgstr "Terminer la session"
 #. Label of the end_time (Time) field in DocType 'Stock Reposting Settings'
 #. Label of the end_time (Time) field in DocType 'Service Day'
 #. Label of the end_time (Datetime) field in DocType 'Call Log'
-#: erpnext/manufacturing/doctype/job_card/job_card.js:418
+#: erpnext/manufacturing/doctype/job_card/job_card.js:417
 #: erpnext/manufacturing/doctype/workstation_working_hour/workstation_working_hour.json
 #: erpnext/projects/doctype/task_assignment/task_assignment.json
 #: erpnext/public/js/shop_floor/shop_floor.js:902
@@ -28356,7 +28372,7 @@ msgstr "Entrez l'email du client"
 msgid "Enter customer's phone number"
 msgstr "Entrez le numéro de téléphone du client"
 
-#: erpnext/assets/doctype/asset/asset.js:945
+#: erpnext/assets/doctype/asset/asset.js:954
 msgid "Enter date to scrap asset"
 msgstr "Saisissez une date de mise au rebut"
 
@@ -28537,7 +28553,7 @@ msgstr "Erg"
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.json
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.json
 #: erpnext/erpnext_integrations/shopify_log/shopify_log_list.js:7
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1120
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1123
 #: erpnext/regional/doctype/fec_import/fec_import.json
 #: erpnext/regional/doctype/fec_import_document/fec_import_document.json
 #: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
@@ -28762,7 +28778,7 @@ msgstr "Exemple : ABCD.#####. Si une série est définie et qu'aucun numéro de 
 msgid "Example: If the transaction amount is 200, then this will be calculated as {} = {}"
 msgstr "Exemple : Si le montant de la transaction est 200, alors il sera calculé comme {} = {}"
 
-#: erpnext/stock/stock_ledger.py:2586
+#: erpnext/stock/stock_ledger.py:2599
 #, python-brace-format
 msgid "Example: Serial No {0} reserved in {1}."
 msgstr "Exemple : numéro de série {0} réservé dans {1}."
@@ -28794,7 +28810,7 @@ msgstr "Transfert de matériel excédentaire"
 msgid "Excess Materials Consumed"
 msgstr "Matériel excédentaire consommé"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1278
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1281
 msgid "Excess Transfer"
 msgstr "Transfert en excès"
 
@@ -29657,7 +29673,7 @@ msgstr "Antécédents professionnels"
 msgid "Extra Consumed Qty"
 msgstr "Qté supplémentaire consommée"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:287
+#: erpnext/manufacturing/doctype/job_card/job_card.py:289
 msgid "Extra Job Card Quantity"
 msgstr "Quantité en trop pour la carte de travail"
 
@@ -31137,7 +31153,7 @@ msgid "For Job Card"
 msgstr "Pour la carte de travail"
 
 #. Label of the for_operation (Link) field in DocType 'Job Card'
-#: erpnext/manufacturing/doctype/job_card/job_card.js:511
+#: erpnext/manufacturing/doctype/job_card/job_card.js:510
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 msgid "For Operation"
 msgstr "Pour l'opération"
@@ -33954,7 +33970,7 @@ msgstr "**Répartition Mensuelle** vous aide à diviser le Budget / la Cible sur
 msgid "Here are the error logs for the aforementioned failed depreciation entries: {0}"
 msgstr "Voici les journaux d'erreur des écritures d'amortissement en erreur mentionnées ci-dessus: {0}"
 
-#: erpnext/stock/stock_ledger.py:2285
+#: erpnext/stock/stock_ledger.py:2298
 msgid "Here are the options to proceed:"
 msgstr "Voici les options pour continuer :"
 
@@ -34822,7 +34838,7 @@ msgstr "Si aucun prix d'article n'est trouvé pour un article dans la liste de p
 msgid "If no taxes are set, and Taxes and Charges Template is selected, the system will automatically apply the taxes from the chosen template."
 msgstr "Si aucune taxe n'est définie et qu'un modèle de taxes et frais est sélectionné, le système appliquera automatiquement les taxes du modèle choisi."
 
-#: erpnext/stock/stock_ledger.py:2295
+#: erpnext/stock/stock_ledger.py:2308
 msgid "If not, you can Cancel / Submit this entry"
 msgstr "Sinon, vous pouvez annuler / valider cette écriture"
 
@@ -34874,7 +34890,7 @@ msgstr "Si la nomenclature donne lieu à un rebut, l'entrepôt de rebut doit êt
 msgid "If the account is frozen, entries are allowed to restricted users."
 msgstr "Si le compte est gelé, les écritures ne sont autorisés que pour un nombre restreint d'utilisateurs."
 
-#: erpnext/stock/stock_ledger.py:2289
+#: erpnext/stock/stock_ledger.py:2302
 #, python-brace-format
 msgid "If the item is transacting as a Zero Valuation Rate item in this entry, please enable 'Allow Zero Valuation Rate' in the {0} Item table."
 msgstr "Si l'article est traité avec un taux de valorisation zéro dans cette écriture, veuillez activer 'Autoriser un taux de valorisation zéro' dans le tableau des articles {0}."
@@ -36512,7 +36528,7 @@ msgstr "Inspecter {0} pour la fiche de travail {1}"
 msgid "Inspected By"
 msgstr "Inspecté Par"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:906
+#: erpnext/manufacturing/doctype/job_card/job_card.py:908
 #: erpnext/public/js/shop_floor/shop_floor.js:1112
 #: erpnext/stock/services/quality_inspection_service.py:162
 msgid "Inspection Rejected"
@@ -36537,7 +36553,7 @@ msgstr "Inspection requise avant la livraison"
 msgid "Inspection Required before Purchase"
 msgstr "Inspection requise avant l'achat"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:896
+#: erpnext/manufacturing/doctype/job_card/job_card.py:898
 #: erpnext/stock/services/quality_inspection_service.py:147
 msgid "Inspection Submission"
 msgstr "Soumission d'inspection"
@@ -36662,11 +36678,11 @@ msgstr "Autorisations insuffisantes"
 #: erpnext/stock/doctype/pick_list/pick_list.py:1435
 #: erpnext/stock/serial_batch_bundle.py:1348
 #: erpnext/stock/stock_ledger.py:1928
-#: erpnext/stock/stock_ledger.py:2474
+#: erpnext/stock/stock_ledger.py:2487
 msgid "Insufficient Stock"
 msgstr "Stock Insuffisant"
 
-#: erpnext/stock/stock_ledger.py:2489
+#: erpnext/stock/stock_ledger.py:2502
 msgid "Insufficient Stock for Batch"
 msgstr "Stock insuffisant pour le lot"
 
@@ -38589,7 +38605,7 @@ msgstr "Texte en italique pour les sous-totaux ou notes"
 #: erpnext/public/js/stock/supply_coverage.js:350
 #: erpnext/public/js/stock_analytics.js:93
 #: erpnext/public/js/utils/item_pricing_dashboard.js:148
-#: erpnext/public/js/utils/item_pricing_dashboard.js:524
+#: erpnext/public/js/utils/item_pricing_dashboard.js:526
 #: erpnext/selling/doctype/party_specific_item/party_specific_item.json
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
 #: erpnext/selling/doctype/sales_order/sales_order.js:341
@@ -38901,8 +38917,9 @@ msgstr "Article du Panier"
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:75
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:166
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:30
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:954
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:990
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:212
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:965
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1001
 #: erpnext/manufacturing/report/production_plan_summary/production_plan_summary.py:159
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:371
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.js:27
@@ -39214,7 +39231,7 @@ msgstr "Paramètres par défaut du groupe d'articles"
 msgid "Item Group Name"
 msgstr "Nom du groupe d'articles"
 
-#: erpnext/setup/doctype/item_group/item_group.js:148
+#: erpnext/setup/doctype/item_group/item_group.js:179
 msgid "Item Group Override"
 msgstr "Remplacement du groupe d'articles"
 
@@ -39227,7 +39244,7 @@ msgstr "Remplacement du groupe d'articles"
 msgid "Item Group Taxes"
 msgstr "Taxes du groupe d'articles"
 
-#: erpnext/setup/doctype/item_group/item_group.js:99
+#: erpnext/setup/doctype/item_group/item_group.js:130
 #: erpnext/startup/boot.py:111
 msgid "Item Group Tree"
 msgstr "Arborescence des groupes d'articles"
@@ -39440,8 +39457,9 @@ msgstr "Fabricant de l'article"
 #: erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py:109
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:106
 #: erpnext/manufacturing/report/job_card_summary/job_card_summary.py:158
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:961
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:997
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:219
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:972
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1008
 #: erpnext/manufacturing/report/production_plan_summary/production_plan_summary.py:165
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:378
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
@@ -39538,7 +39556,7 @@ msgstr "Remplacement de l'article"
 msgid "Item Price"
 msgstr "Prix de l'article"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:332
+#: erpnext/public/js/utils/item_pricing_dashboard.js:334
 msgid "Item Price Details"
 msgstr "Détails du prix de l'article"
 
@@ -40303,7 +40321,7 @@ msgstr "L'article : {0} avec l'UOM de stock : {1} ne peut pas avoir une quantit�
 #: erpnext/selling/doctype/sales_order/sales_order.js:1357
 #: erpnext/selling/doctype/sales_order/sales_order.json
 #: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:26
-#: erpnext/setup/doctype/item_group/item_group.js:104
+#: erpnext/setup/doctype/item_group/item_group.js:135
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:514
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json
 #: erpnext/stock/doctype/material_request/material_request.js:489
@@ -40376,8 +40394,8 @@ msgstr "Articles pour demande de matières premières"
 msgid "Items inherit the taxes of their item group unless they define their own."
 msgstr "Les articles héritent des taxes de leur groupe d'articles sauf s'ils définissent les leurs."
 
-#: erpnext/buying/utils.py:136
-#: erpnext/buying/utils.py:142
+#: erpnext/buying/utils.py:138
+#: erpnext/buying/utils.py:144
 msgid "Items must be a list of Item codes"
 msgstr "Les éléments doivent être une liste de codes d'articles"
 
@@ -40487,7 +40505,7 @@ msgstr "Capacité de la carte"
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/job_card/job_card.json
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1113
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1116
 #: erpnext/manufacturing/doctype/operation/operation.json
 #: erpnext/manufacturing/doctype/work_order/work_order.js:526
 #: erpnext/manufacturing/doctype/work_order/work_order.json
@@ -40517,7 +40535,7 @@ msgstr "Analyse des cartes de travail"
 msgid "Job Card Item"
 msgstr "Poste de travail"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:944
+#: erpnext/manufacturing/doctype/job_card/job_card.py:946
 msgid "Job Card On Hold"
 msgstr "Fiche de travail en attente"
 
@@ -40560,7 +40578,7 @@ msgstr "Journal des heures des cartes de travail"
 msgid "Job Card and Capacity Planning"
 msgstr "Carte de travail et planification de capacité"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1832
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1838
 #, python-brace-format
 msgid "Job Card {0} has been completed"
 msgstr "Carte de travail {0} créée"
@@ -40570,7 +40588,7 @@ msgstr "Carte de travail {0} créée"
 msgid "Job Card {0} is already running. Open its machine or work order to pause or complete it."
 msgstr "La fiche de travail {0} est déjà en cours. Ouvrez sa machine ou son ordre de travail pour la mettre en pause ou la terminer."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:2117
+#: erpnext/manufacturing/doctype/job_card/job_card.py:2123
 #, python-brace-format
 msgid "Job Card {0} is already submitted"
 msgstr "La fiche de travail {0} est déjà validée"
@@ -40591,12 +40609,12 @@ msgstr "Fiche de travail {0} introuvable"
 msgid "Job Card {0} was not found."
 msgstr "La fiche de travail {0} est introuvable."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1546
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1549
 #, python-brace-format
 msgid "Job Card {0}: As per the sequence of the operations in the work order {1}, complete the operation {2} before the operation {3}."
 msgstr "Fiche de travail {0} : selon la séquence des opérations dans l'ordre de travail {1}, veuillez finaliser l'opération {2} avant l'opération {3}."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1574
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1577
 #, python-brace-format
 msgid "Job Card {0}: As per the sequence of the operations in the work order {1}, submit the manufacturing entry for the operation {2} before the operation {3}."
 msgstr "Fiche de travail {0} : Selon la séquence des opérations dans l'ordre de fabrication {1}, soumettez l'entrée de fabrication pour l'opération {2} avant l'opération {3}."
@@ -40990,7 +41008,7 @@ msgstr "Kilowatt"
 msgid "Kilowatt-Hour"
 msgstr "Kilowatt-Heure"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1116
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1119
 #, python-brace-format
 msgid "Kindly cancel the Manufacturing Entries first against the work order {0}."
 msgstr "Veuillez d'abord annuler les écritures de production liées à l'ordre de travail {0}"
@@ -41452,7 +41470,7 @@ msgstr "Source de la piste"
 #. Label of the lead_time (Float) field in DocType 'Work Order'
 #: erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1075
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1086
 #: erpnext/stock/doctype/item/item_dashboard.py:35
 msgid "Lead Time"
 msgstr "Délai"
@@ -41675,7 +41693,7 @@ msgstr "Index gauche"
 msgid "Left column shows inherited defaults (Item Group → Company / Stock Settings). Right column is where you set overrides for this item only."
 msgstr "La colonne de gauche affiche les valeurs par défaut héritées (Groupe d'Article → Société / Paramètres de Stock). La colonne de droite permet de définir des valeurs spécifiques pour cet article uniquement."
 
-#: erpnext/setup/doctype/item_group/item_group.js:165
+#: erpnext/setup/doctype/item_group/item_group.js:196
 msgid "Left column shows system-level defaults (Company / Stock Settings). Right column is where you set overrides for this item group."
 msgstr "La colonne de gauche affiche les valeurs par défaut au niveau système (Société / Paramètres de Stock). La colonne de droite permet de définir des valeurs spécifiques pour ce groupe d'articles."
 
@@ -42136,8 +42154,8 @@ msgstr "Chargement des factures ! Veuillez patienter..."
 msgid "Loading import file..."
 msgstr "Chargement du fichier d'import..."
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:579
-#: erpnext/public/js/utils/item_pricing_dashboard.js:695
+#: erpnext/public/js/utils/item_pricing_dashboard.js:581
+#: erpnext/public/js/utils/item_pricing_dashboard.js:697
 msgid "Loading prices..."
 msgstr "Chargement des prix..."
 
@@ -42152,7 +42170,7 @@ msgstr "Chargement de la prévision..."
 #: banking/src/components/common/LinkFieldCombobox.tsx:273
 #: cashflow/src/components/CellDetails.vue:4
 #: erpnext/public/js/utils/item_catalog/CatalogItemGroupTree.vue:83
-#: erpnext/public/js/utils/item_pricing_dashboard.js:282
+#: erpnext/public/js/utils/item_pricing_dashboard.js:284
 #: erpnext/quality_management/doctype/quality_procedure/quality_procedure.js:251
 msgid "Loading..."
 msgstr "Chargement..."
@@ -42948,6 +42966,7 @@ msgid "Make Payment via Journal Entry"
 msgstr "Effectuer les paiements via une écriture de journal"
 
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:130
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:240
 msgid "Make Purchase / Work Order"
 msgstr "Créer commande d'achat / ordre de travail"
 
@@ -42981,7 +43000,7 @@ msgstr "Faire le numéro de série / lot de l'ordre de travail"
 msgid "Make Stock Entry"
 msgstr "Créer une écriture de stock"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:454
+#: erpnext/manufacturing/doctype/job_card/job_card.js:453
 msgid "Make Subcontracting PO"
 msgstr "Nomenclature de sous-traitance"
 
@@ -44167,7 +44186,7 @@ msgid "Materials are already received against the {0} {1}"
 msgstr "Les matériaux ont déjà été reçus pour {0} {1}"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:205
-#: erpnext/manufacturing/doctype/job_card/job_card.py:922
+#: erpnext/manufacturing/doctype/job_card/job_card.py:924
 #, python-brace-format
 msgid "Materials need to be transferred to the work in progress warehouse for the job card {0}"
 msgstr "Les matériaux doivent être transférés vers l'entrepôt des travaux en cours pour la fiche de travail {0}"
@@ -44398,7 +44417,7 @@ msgstr "Mégajoule"
 msgid "Megawatt"
 msgstr "Mégawatt"
 
-#: erpnext/stock/stock_ledger.py:2301
+#: erpnext/stock/stock_ledger.py:2314
 msgid "Mention Valuation Rate in the Item master."
 msgstr "Mentionnez le taux d'évaluation dans la fiche article."
 
@@ -44724,7 +44743,7 @@ msgid "Min Grade"
 msgstr "Note Minimale"
 
 #. Label of the min_order_qty (Float) field in DocType 'Material Request Item'
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1065
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1076
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 msgid "Min Order Qty"
 msgstr "Qté de Commande Min"
@@ -46436,7 +46455,7 @@ msgstr "Nouvel objectif"
 msgid "New Opportunity (Last 1 Month)"
 msgstr "Nouvelle opportunité (dernier mois)"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:449
+#: erpnext/public/js/utils/item_pricing_dashboard.js:451
 msgid "New Price Revision"
 msgstr "Nouvelle révision de prix"
 
@@ -46479,11 +46498,11 @@ msgstr "Nouvelle revue de qualité"
 msgid "New Quotations"
 msgstr "Nouveaux devis"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:452
+#: erpnext/public/js/utils/item_pricing_dashboard.js:454
 msgid "New Rate"
 msgstr "Nouveau prix unitaire"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:668
+#: erpnext/public/js/utils/item_pricing_dashboard.js:670
 msgid "New Rates Preview"
 msgstr "Aperçu des nouveaux prix unitaires"
 
@@ -46491,7 +46510,7 @@ msgstr "Aperçu des nouveaux prix unitaires"
 msgid "New Review"
 msgstr "Nouvelle revue"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:256
+#: erpnext/public/js/utils/item_pricing_dashboard.js:258
 msgid "New Revision"
 msgstr "Nouvelle révision"
 
@@ -46715,7 +46734,7 @@ msgstr "Aucune société trouvée"
 msgid "No Customer found for Inter Company Transactions which represents company {0}"
 msgstr "Aucun client représentant la société {0} trouvé pour la transaction inter-société"
 
-#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:430
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:437
 msgid "No Customers found with selected options."
 msgstr "Aucun client trouvé avec les options sélectionnées"
 
@@ -46912,7 +46931,7 @@ msgstr "Aucun prix d'article actif trouvé."
 msgid "No active jobs and the queue is empty."
 msgstr "Aucun travail actif et la file d'attente est vide."
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:270
+#: erpnext/public/js/utils/item_pricing_dashboard.js:272
 msgid "No active price entries for this list."
 msgstr "Aucune entrée de prix active pour cette liste."
 
@@ -46961,7 +46980,7 @@ msgstr "Aucun relevé bancaire importé"
 msgid "No bank transactions found"
 msgstr "Aucune transaction bancaire trouvée"
 
-#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:496
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:503
 #, python-brace-format
 msgid "No billing email found for customer: {0}"
 msgstr "Aucun email de facturation trouvé pour le client: {0}"
@@ -47301,7 +47320,7 @@ msgstr "Aucun passif de paie trouvé pour {0}"
 msgid "No pending Material Requests found to link for the given items."
 msgstr "Aucune demande de matériel en attente n'a été trouvée pour créer un lien vers les articles donnés."
 
-#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:503
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:510
 #, python-brace-format
 msgid "No primary email found for customer: {0}"
 msgstr "Aucun email principal trouvé pour le client: {0}"
@@ -47591,8 +47610,8 @@ msgstr "N°"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:294
 #: erpnext/accounts/doctype/sales_invoice/services/pos.py:280
 #: erpnext/accounts/doctype/sales_invoice/services/pos.py:293
-#: erpnext/assets/doctype/asset/asset.js:770
-#: erpnext/assets/doctype/asset/asset.js:785
+#: erpnext/assets/doctype/asset/asset.js:779
+#: erpnext/assets/doctype/asset/asset.js:794
 #: erpnext/controllers/buying_controller.py:284
 #: erpnext/controllers/selling_controller.py:1009
 #: erpnext/manufacturing/doctype/workstation/workstation.py:494
@@ -47774,11 +47793,11 @@ msgstr "Non lié à un produit fini"
 msgid "Not permitted"
 msgstr "Non autorisé"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1304
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1323
 msgid "Not permitted to make Purchase Orders"
 msgstr "Non autorisé à créer des commandes d'achat"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:2025
+#: erpnext/manufacturing/doctype/job_card/job_card.py:2031
 msgid "Not permitted to read Job Card"
 msgstr "Vous n'êtes pas autorisé à lire la Fiche de Travail"
 
@@ -47941,11 +47960,11 @@ msgstr "Rien à appliquer. Exécutez d'abord l'étape de proposition."
 msgid "Nothing to cover on this document."
 msgstr "Rien à couvrir sur ce document."
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1335
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1361
 msgid "Nothing to order from the selected rows"
 msgstr "Rien à commander depuis les lignes sélectionnées"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1333
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1359
 msgid "Nothing to order, the selected rows are already covered by stock or existing orders"
 msgstr "Rien à commander, les lignes sélectionnées sont déjà couvertes par le stock ou des commandes existantes"
 
@@ -48316,7 +48335,7 @@ msgstr "Articles les plus anciens"
 msgid "Oldest Of Invoice Or Advance"
 msgstr "Plus vieille facture ou avance"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1039
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1050
 #: erpnext/public/js/stock/supply_coverage.js:353
 #: erpnext/stock/report/stock_projection/stock_projection.py:132
 msgid "On Hand"
@@ -48781,7 +48800,7 @@ msgid "Open Form View"
 msgstr "Ouvrir le formulaire"
 
 #: erpnext/public/js/accounts/quick_payment_panel.js:164
-#: erpnext/public/js/utils/item_pricing_dashboard.js:401
+#: erpnext/public/js/utils/item_pricing_dashboard.js:403
 msgid "Open Full Form"
 msgstr "Ouvrir le formulaire complet"
 
@@ -49321,7 +49340,7 @@ msgstr "Description de l'opération"
 msgid "Operation ID"
 msgstr "ID de l'Opération"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:572
+#: erpnext/manufacturing/doctype/job_card/job_card.js:571
 msgid "Operation Row"
 msgstr "Ligne d'opération"
 
@@ -49360,17 +49379,17 @@ msgstr "Opération terminée pour combien de produits finis ?"
 msgid "Operation time does not depend on quantity to produce"
 msgstr "Le temps de l'opération ne dépend pas de la quantité à produire"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1425
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1428
 #, python-brace-format
 msgid "Operation {0} does not belong to the work order {1}"
 msgstr "L'opération {0} n'appartient pas à l'ordre de travail {1}"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:575
+#: erpnext/manufacturing/doctype/job_card/job_card.js:574
 #, python-brace-format
 msgid "Operation {0} is added multiple times in the work order {1}"
 msgstr "L'opération {0} est ajoutée plusieurs fois dans l'ordre de fabrication {1}"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1434
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1437
 #, python-brace-format
 msgid "Operation {0} is added multiple times in the work order {1}. Please select the operation row."
 msgstr "L'opération {0} est ajoutée plusieurs fois dans l'ordre de fabrication {1}. Veuillez sélectionner la ligne d'opération."
@@ -50966,7 +50985,7 @@ msgid "Packing Slip(s) cancelled"
 msgstr "Bon(s) de colisage annulé(s)"
 
 #. Label of the packing_unit (Int) field in DocType 'Item Price'
-#: erpnext/public/js/utils/item_pricing_dashboard.js:392
+#: erpnext/public/js/utils/item_pricing_dashboard.js:394
 #: erpnext/stock/doctype/item_price/item_price.json
 msgid "Packing Unit"
 msgstr "Unité d'emballage"
@@ -52115,7 +52134,7 @@ msgstr "Pause"
 msgid "Pause / Resume job"
 msgstr "Mettre en pause / Reprendre le travail"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:711
+#: erpnext/manufacturing/doctype/job_card/job_card.js:710
 msgid "Pause Job"
 msgstr "Mettre le suivi de temps en pause"
 
@@ -53382,13 +53401,13 @@ msgstr "Qté en attente"
 
 #: erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py:54
 #: erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py:44
-#: erpnext/manufacturing/doctype/job_card/job_card.js:329
+#: erpnext/manufacturing/doctype/job_card/job_card.js:328
 #: erpnext/public/js/shop_floor/shop_floor.js:843
 msgid "Pending Quantity"
 msgstr "Quantité en attente"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:72
-#: erpnext/manufacturing/doctype/job_card/job_card.js:346
+#: erpnext/manufacturing/doctype/job_card/job_card.js:345
 #: erpnext/public/js/shop_floor/shop_floor.js:859
 #, python-brace-format
 msgid "Pending Quantity cannot be greater than {0}"
@@ -53436,11 +53455,11 @@ msgstr "En attente de l'accord du client"
 msgid "Pending processing"
 msgstr "En attente de traitement"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1785
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1791
 msgid "Pending quantity cannot be greater than the for quantity."
 msgstr "La quantité en attente ne peut pas être supérieure à la quantité prévue."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1779
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1785
 msgid "Pending quantity cannot be negative."
 msgstr "La quantité en attente ne peut pas être négative."
 
@@ -53571,7 +53590,7 @@ msgstr "Pourcentage du solde du compte de l'année précédente"
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
 #: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/public/js/utils/item_pricing_dashboard.js:607
+#: erpnext/public/js/utils/item_pricing_dashboard.js:609
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
@@ -54359,7 +54378,7 @@ msgstr "Heure de Fin Prévue"
 msgid "Planned Operating Cost"
 msgstr "Coûts de Fonctionnement Prévus"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1045
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1056
 msgid "Planned Purchase Order"
 msgstr "Bon de commande planifié"
 
@@ -54371,7 +54390,7 @@ msgstr "Bon de commande planifié"
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:329
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
 #: erpnext/manufacturing/page/production_plan_visualizer/production_plan_visualizer.js:650
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1033
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1044
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/page/stock_balance/stock_balance.js:62
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:142
@@ -54407,7 +54426,7 @@ msgstr "Date de début prévue"
 msgid "Planned Start Time"
 msgstr "Heure de Début Prévue"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1050
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1061
 msgid "Planned Work Order"
 msgstr "Ordre de travail planifié"
 
@@ -55229,8 +55248,8 @@ msgstr "Veuillez sélectionner une Société Existante pour créer un Plan de Co
 msgid "Please select Finished Good Item for Service Item {0}"
 msgstr "Veuillez sélectionner un article de produit fini pour l'article de service {0}"
 
-#: erpnext/assets/doctype/asset/asset.js:771
-#: erpnext/assets/doctype/asset/asset.js:786
+#: erpnext/assets/doctype/asset/asset.js:780
+#: erpnext/assets/doctype/asset/asset.js:795
 msgid "Please select Item Code first"
 msgstr "Veuillez d'abord sélectionner un code d'article"
 
@@ -55301,6 +55320,11 @@ msgstr "Veuilez sélectionner un compte de bénéfice/perte non réalisé ou ajo
 msgid "Please select a BOM"
 msgstr "Veuillez sélectionner une nomenclature"
 
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:250
+#, python-brace-format
+msgid "Please select a BOM for {0}"
+msgstr "Veuillez sélectionner une nomenclature pour {0}"
+
 #: erpnext/accounts/party.py:503
 #: erpnext/regional/france/report/profit_and_loss/profit_and_loss.py:302
 #: erpnext/regional/report/das2/das2.py:50
@@ -55347,7 +55371,7 @@ msgstr "Veuillez sélectionner un fournisseur"
 msgid "Please select a Warehouse"
 msgstr "Veuillez sélectionner un entrepôt"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1928
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1934
 msgid "Please select a Work Order first."
 msgstr "Veuillez d'abord sélectionner un ordre de travail."
 
@@ -55430,7 +55454,7 @@ msgstr "Veuillez sélectionner une date de comptabilisation après le {0}"
 msgid "Please select a risk"
 msgstr "Veuillez sélectionner un risque"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:135
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:137
 #: erpnext/stock/report/stock_ledger_invariant_check/stock_ledger_invariant_check.js:72
 msgid "Please select a row to create a Reposting Entry"
 msgstr "Veuille sélectionner une ligne pour créer une écriture de correction"
@@ -55506,11 +55530,11 @@ msgstr "Veuillez sélectionner au moins un article pour mettre à jour la quanti
 msgid "Please select at least one operation to create Job Card"
 msgstr "Veuillez sélectionner au moins une opération pour créer la fiche de travail"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:735
+#: erpnext/public/js/utils/item_pricing_dashboard.js:737
 msgid "Please select at least one price to close."
 msgstr "Veuillez sélectionner au moins un prix à fermer."
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:630
+#: erpnext/public/js/utils/item_pricing_dashboard.js:632
 msgid "Please select at least one price."
 msgstr "Veuillez sélectionner au moins un prix."
 
@@ -56077,7 +56101,7 @@ msgstr "Veuillez fournir les articles spécifiés aux meilleurs tarifs possibles
 msgid "Please try again in an hour."
 msgstr "Veuillez réessayer dans une heure."
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:139
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:141
 msgid "Please uncheck 'Show in Bucket View' to create Orders"
 msgstr "Veuillez décocher 'Afficher en vue compartiment' pour créer des commandes"
 
@@ -56717,7 +56741,7 @@ msgstr "Empêche le système d'utiliser automatiquement le tarif de la dernière
 msgid "Preview"
 msgstr "Aperçu"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:614
+#: erpnext/public/js/utils/item_pricing_dashboard.js:616
 msgid "Preview Calculation"
 msgstr "Aperçu du calcul"
 
@@ -56842,7 +56866,7 @@ msgstr "Règles de remise sur le prix"
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.json
 #: erpnext/manufacturing/doctype/bom/bom.json
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
-#: erpnext/public/js/utils/item_pricing_dashboard.js:335
+#: erpnext/public/js/utils/item_pricing_dashboard.js:337
 #: erpnext/selling/doctype/customer/customer.json
 #: erpnext/selling/doctype/quotation/quotation.json
 #: erpnext/selling/doctype/sales_order/sales_order.json
@@ -57043,7 +57067,7 @@ msgstr "Prix non dépendant de l'UOM"
 msgid "Price Per Unit ({0})"
 msgstr "Prix par unité ({0})"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:415
+#: erpnext/public/js/utils/item_pricing_dashboard.js:417
 msgid "Price deleted"
 msgstr "Prix supprimé"
 
@@ -57079,11 +57103,11 @@ msgstr "Prix"
 msgid "Prices HTML"
 msgstr "Prix HTML"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:745
+#: erpnext/public/js/utils/item_pricing_dashboard.js:747
 msgid "Prices closed successfully"
 msgstr "Prix fermés avec succès"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:654
+#: erpnext/public/js/utils/item_pricing_dashboard.js:656
 msgid "Prices updated"
 msgstr "Prix mis à jour"
 
@@ -57709,12 +57733,12 @@ msgstr "Le pourcentage de perte pendant le processus ne peut pas être supérieu
 msgid "Process Loss Qty"
 msgstr "Traiter la perte de Qté"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:360
+#: erpnext/manufacturing/doctype/job_card/job_card.js:359
 #: erpnext/public/js/shop_floor/shop_floor.js:872
 msgid "Process Loss Quantity"
 msgstr "Quantité perdue au cours du processus"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:376
+#: erpnext/manufacturing/doctype/job_card/job_card.js:375
 #: erpnext/public/js/shop_floor/shop_floor.js:888
 #, python-brace-format
 msgid "Process Loss Quantity cannot be greater than {0}"
@@ -57790,7 +57814,7 @@ msgstr "Client de situation de compte client"
 msgid "Process loss booked against the operations of this work order."
 msgstr "Pertes de processus enregistrées contre les opérations de cette ordre de fabrication."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1782
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1788
 msgid "Process loss quantity cannot be negative."
 msgstr "La quantité de perte de traitement ne peut pas être négative."
 
@@ -59571,7 +59595,7 @@ msgstr "Commandes fournisseur déjà créée pour tous les articles de la comman
 msgid "Purchase Order number required for Item {0}"
 msgstr "Numéro de commande d'achat requis pour l'article {0}"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1385
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1411
 #, python-brace-format
 msgid "Purchase Order {0} created"
 msgstr "Bon de commande {0} créé"
@@ -60242,7 +60266,7 @@ msgstr "Quantité à produire"
 msgid "Qty To Manufacture ({0}) cannot be a fraction for the UOM {2}. To allow this, disable '{1}' in the UOM {2}."
 msgstr "La qté réservée ({0}) ne peut pas être une fraction. Pour le permettre, désactivez '{1}' dans l'unité de mesure {2}"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:285
+#: erpnext/manufacturing/doctype/job_card/job_card.py:287
 #, python-brace-format
 msgid "Qty To Manufacture in the job card cannot be greater than Qty To Manufacture in the work order for the operation {0}. <br><br><b>Solution: </b> Either you can reduce the Qty To Manufacture in the job card or set the 'Overproduction Percentage For Work Order' in the {1}."
 msgstr "La qté à fabriquer dans la fiche de travail ne peut pas être supérieure à la qté à fabriquer dans l'ordre de travail pour l'opération {0}. <br><br><b>Solution : </b> Vous pouvez soit réduire la qté à fabriquer dans la fiche de travail, soit définir le 'Pourcentage de surproduction pour l'ordre de travail' dans {1}."
@@ -60308,7 +60332,7 @@ msgstr "Qté pour {0}"
 msgid "Qty in Stock UOM"
 msgstr "Quantité en unité de mesure de stock"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:332
+#: erpnext/manufacturing/doctype/job_card/job_card.js:331
 #: erpnext/public/js/shop_floor/shop_floor.js:846
 msgid "Qty left for a later cycle or for another job card."
 msgstr "Quantité restante pour un cycle ultérieur ou pour une autre fiche de travail."
@@ -60329,7 +60353,7 @@ msgstr "La Qté de l'article produit fini doit être supérieure à 0."
 msgid "Qty of raw materials will be decided based on the qty of the Finished Goods Item"
 msgstr "La Qté des matières premières sera déterminée en fonction de la Qté de l'article produit fini"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:362
+#: erpnext/manufacturing/doctype/job_card/job_card.js:361
 #: erpnext/public/js/shop_floor/shop_floor.js:875
 msgid "Qty scrapped in this cycle, nobody will produce it."
 msgstr "Quantité mise au rebut dans ce cycle, personne ne la produira."
@@ -60626,7 +60650,7 @@ msgstr "Modèle de contrôle qualité manquant"
 msgid "Quality Inspection Template Name"
 msgstr "Nom du modèle de contrôle qualité"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:873
+#: erpnext/manufacturing/doctype/job_card/job_card.py:875
 #, python-brace-format
 msgid "Quality Inspection is required for the item {0} before completing the job card {1}"
 msgstr "Une inspection de qualité est requise pour l'article {0} avant de terminer la fiche de travail {1}"
@@ -60641,12 +60665,12 @@ msgstr "Contrôle qualité {0} / {1}"
 msgid "Quality Inspection {0} is Rejected. Resolve the issue or follow your rejection process before submitting the job card."
 msgstr "Le contrôle qualité {0} est rejeté. Résolvez le problème ou suivez votre processus de rejet avant de soumettre la fiche de travail."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:891
+#: erpnext/manufacturing/doctype/job_card/job_card.py:893
 #, python-brace-format
 msgid "Quality Inspection {0} is not submitted for the item: {1}"
 msgstr "L'inspection de qualité {0} n'est pas validée pour l'article : {1}"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:901
+#: erpnext/manufacturing/doctype/job_card/job_card.py:903
 #, python-brace-format
 msgid "Quality Inspection {0} is rejected for the item: {1}"
 msgstr "L'inspection de qualité {0} est rejetée pour l'article : {1}"
@@ -61026,7 +61050,6 @@ msgid "Quantity required for Item {0} in row {1}"
 msgstr "Quantité requise pour l'Article {0} à la ligne {1}"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:784
-#: erpnext/manufacturing/doctype/job_card/job_card.js:428
 msgid "Quantity should be greater than 0"
 msgstr "Quantité doit être supérieure à 0"
 
@@ -61492,8 +61515,8 @@ msgstr "Plage"
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 #: erpnext/public/js/utils.js:944
 #: erpnext/public/js/utils/item_pricing_dashboard.js:161
-#: erpnext/public/js/utils/item_pricing_dashboard.js:352
-#: erpnext/public/js/utils/item_pricing_dashboard.js:512
+#: erpnext/public/js/utils/item_pricing_dashboard.js:354
+#: erpnext/public/js/utils/item_pricing_dashboard.js:514
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:76
 #: erpnext/selling/doctype/product_bundle_item/product_bundle_item.json
 #: erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.json
@@ -63592,7 +63615,7 @@ msgstr "Relation"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:359
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/buying/doctype/supplier/supplier.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1080
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1091
 msgid "Release Date"
 msgstr "Date de la fin de mise en attente"
 
@@ -64575,7 +64598,7 @@ msgstr "Date Exigée"
 #: erpnext/manufacturing/page/production_plan_visualizer/production_plan_visualizer.js:740
 #: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py:118
 #: erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py:58
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1060
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1071
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:433
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:139
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json
@@ -64792,7 +64815,7 @@ msgstr "Quantité réservée"
 msgid "Reserved Quantity for Production"
 msgstr "Quantité réservée pour la production"
 
-#: erpnext/stock/stock_ledger.py:2592
+#: erpnext/stock/stock_ledger.py:2605
 msgid "Reserved Serial No."
 msgstr "N° de série réservé"
 
@@ -64810,7 +64833,7 @@ msgstr "N° de série réservé"
 #: erpnext/stock/report/reserved_stock/reserved_stock.json
 #: erpnext/stock/report/stock_balance/stock_balance.py:573
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:198
-#: erpnext/stock/stock_ledger.py:2576
+#: erpnext/stock/stock_ledger.py:2589
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:204
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:332
 msgid "Reserved Stock"
@@ -64820,7 +64843,7 @@ msgstr "Stock réservé"
 msgid "Reserved Stock (Current)"
 msgstr "Stock réservé (actuel)"
 
-#: erpnext/stock/stock_ledger.py:2621
+#: erpnext/stock/stock_ledger.py:2634
 msgid "Reserved Stock for Batch"
 msgstr "Stock réservé pour le lot"
 
@@ -65122,7 +65145,7 @@ msgstr "Résultat de l'exercice"
 msgid "Resume"
 msgstr "Reprendre"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:710
+#: erpnext/manufacturing/doctype/job_card/job_card.js:709
 #: erpnext/public/js/templates/shop_floor_template.html:779
 msgid "Resume Job"
 msgstr "Redémarrer le suivi de temps"
@@ -66164,7 +66187,7 @@ msgstr "Ligne #{0} : Impossible de supprimer l'article {1} qui est déjà comman
 msgid "Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
 msgstr "Ligne #{0} : Il n'est pas possible de définir le taux si le montant facturé est supérieur au montant pour l'article {1}."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1271
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1274
 #, python-brace-format
 msgid "Row #{0}: Cannot transfer more than Required Qty {1} for Item {2} against Job Card {3}"
 msgstr "Ligne #{0} : Impossible de transférer plus que la quantité demandée {1} pour l'article {2} en contrepartie de la carte de travail {3}"
@@ -66394,7 +66417,7 @@ msgstr "Ligne #{0} : La fréquence d'amortissement doit être supérieure à zé
 msgid "Row #{0}: From Date cannot be before To Date"
 msgstr "Ligne #{0} : La date de début ne peut pas être antérieure à la date de fin"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:961
+#: erpnext/manufacturing/doctype/job_card/job_card.py:963
 #, python-brace-format
 msgid "Row #{0}: From Time and To Time fields are required"
 msgstr "Ligne #{0} : Les champs Date de Début et Date de Fin sont obligatoires"
@@ -66414,7 +66437,7 @@ msgstr "Ligne #{0} : Article ajouté"
 msgid "Row #{0}: Item {1} cannot be transferred more than {2} against {3} {4}"
 msgstr "N° de ligne {0} : L'article {1} ne peut pas être transféré à plus de {2} contre {3} {4}"
 
-#: erpnext/buying/utils.py:99
+#: erpnext/buying/utils.py:101
 #, python-brace-format
 msgid "Row #{0}: Item {1} does not exist"
 msgstr "Ligne #{0} : L'élément {1} n'existe pas"
@@ -67095,7 +67118,7 @@ msgstr "Ligne #{0} : {1} {2} n'existe pas."
 msgid "Row #{0}:Quantity for Item {1} cannot be zero."
 msgstr "Ligne #{0} : La quantité pour l'article {1} ne peut pas être zéro."
 
-#: erpnext/buying/utils.py:107
+#: erpnext/buying/utils.py:109
 #, python-brace-format
 msgid "Row #{1}: Warehouse is mandatory for stock Item {0}"
 msgstr "Row #{1} : L'entrepôt est obligatoire pour l'article de stock {0}."
@@ -67170,7 +67193,7 @@ msgstr "Ligne de la grille de trésorerie sur laquelle les paiements sont enregi
 msgid "Row {0}"
 msgstr "Ligne {0}"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:825
+#: erpnext/manufacturing/doctype/job_card/job_card.py:827
 #, python-brace-format
 msgid "Row {0} : Operation is required against the raw material item {1}"
 msgstr "Ligne {0}: l'opération est requise pour l'article de matière première {1}"
@@ -67341,7 +67364,7 @@ msgstr "Ligne {0}: Pour le fournisseur {1}, l'adresse email est obligatoire pour
 msgid "Row {0}: From Time and To Time is mandatory."
 msgstr "Ligne {0} : Heure de Début et Heure de Fin obligatoires."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:371
+#: erpnext/manufacturing/doctype/job_card/job_card.py:373
 #, python-brace-format
 msgid "Row {0}: From Time and To Time of {1} are overlapping with {2}"
 msgstr "Ligne {0} : Les horaires de début et de fin de {1} chevauchent {2}"
@@ -67356,7 +67379,7 @@ msgstr "Ligne {0} : Heure de Début et Heure de Fin de {1} sont en conflit avec 
 msgid "Row {0}: From Warehouse is mandatory for internal transfers"
 msgstr "Ligne {0} : L'entrepôt de départ est obligatoire pour les transferts internes"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:352
+#: erpnext/manufacturing/doctype/job_card/job_card.py:354
 #, python-brace-format
 msgid "Row {0}: From time must be less than to time"
 msgstr "Ligne {0}: L'heure de début doit être inférieure à l'heure de fin"
@@ -68066,7 +68089,7 @@ msgstr "Numéro SWIFT"
 #. Item'
 #. Label of the safety_stock (Float) field in DocType 'Item'
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1055
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1066
 #: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:60
 msgid "Safety Stock"
@@ -69217,7 +69240,7 @@ msgstr "Même jour"
 msgid "Same item and warehouse combination already entered."
 msgstr "La combinaison article/entrepôt existe déjà."
 
-#: erpnext/buying/utils.py:65
+#: erpnext/buying/utils.py:67
 msgid "Same item cannot be entered multiple times."
 msgstr "Le même article ne peut pas être entré plusieurs fois."
 
@@ -69981,6 +70004,7 @@ msgstr "Sélectionnez un article alternatif pour la commande client"
 msgid "Select Attribute Values"
 msgstr "Sélectionner les valeurs d'attribut"
 
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:197
 #: erpnext/selling/doctype/sales_order/sales_order.js:1384
 msgid "Select BOM"
 msgstr "Sélectionner nomenclature"
@@ -70021,7 +70045,7 @@ msgstr "Sélectionnez une entreprise"
 msgid "Select Company Address"
 msgstr "Sélectionner l'adresse de la société"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:524
+#: erpnext/manufacturing/doctype/job_card/job_card.js:523
 msgid "Select Corrective Operation"
 msgstr "Sélectionnez Opération corrective"
 
@@ -70062,7 +70086,7 @@ msgstr "Choisir une adresse de dépôt"
 msgid "Select DocType"
 msgstr "Sélectionner le type de document"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:754
+#: erpnext/manufacturing/doctype/job_card/job_card.js:753
 msgid "Select Employees"
 msgstr "Sélectionner les employés"
 
@@ -70117,7 +70141,7 @@ msgstr "Sélectionner l'adresse du sous-traitant"
 msgid "Select Loyalty Program"
 msgstr "Sélectionner un programme de fidélité"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:585
+#: erpnext/manufacturing/doctype/job_card/job_card.js:584
 msgid "Select Operation Row"
 msgstr "Sélectionner la ligne d'opération"
 
@@ -70129,11 +70153,11 @@ msgstr "Sélectionner l'échéancier de paiement"
 msgid "Select Possible Supplier"
 msgstr "Sélectionner le fournisseur possible"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:596
+#: erpnext/public/js/utils/item_pricing_dashboard.js:598
 msgid "Select Prices"
 msgstr "Sélectionner les prix"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:712
+#: erpnext/public/js/utils/item_pricing_dashboard.js:714
 msgid "Select Prices to Close"
 msgstr "Sélectionner les prix à clôturer"
 
@@ -70450,7 +70474,7 @@ msgstr "Sélectionner l'entrepôt"
 msgid "Select the customer or supplier."
 msgstr "Veuillez sélectionner le client ou le fournisseur."
 
-#: erpnext/assets/doctype/asset/asset.js:948
+#: erpnext/assets/doctype/asset/asset.js:957
 msgid "Select the date"
 msgstr "Sélectionner la date"
 
@@ -70569,22 +70593,22 @@ msgstr "Erreur de sélection"
 msgid "Self delivery"
 msgstr "Livraison propre"
 
-#: erpnext/assets/doctype/asset/asset.js:655
+#: erpnext/assets/doctype/asset/asset.js:662
 #: erpnext/stock/doctype/batch/batch_dashboard.py:9
 #: erpnext/stock/doctype/item/item_dashboard.py:20
 msgid "Sell"
 msgstr "Vendre"
 
 #: erpnext/assets/doctype/asset/asset.js:184
-#: erpnext/assets/doctype/asset/asset.js:644
+#: erpnext/assets/doctype/asset/asset.js:651
 msgid "Sell Asset"
 msgstr "Vendre l'actif"
 
-#: erpnext/assets/doctype/asset/asset.js:649
+#: erpnext/assets/doctype/asset/asset.js:656
 msgid "Sell Qty"
 msgstr "Qté de vente"
 
-#: erpnext/assets/doctype/asset/asset.js:665
+#: erpnext/assets/doctype/asset/asset.js:672
 msgid "Sell quantity cannot exceed the asset quantity"
 msgstr "La quantité de vente ne peut pas dépasser la quantité de l'actif"
 
@@ -70593,7 +70617,7 @@ msgstr "La quantité de vente ne peut pas dépasser la quantité de l'actif"
 msgid "Sell quantity cannot exceed the asset quantity. Asset {0} has only {1} item(s)."
 msgstr "La quantité de vente ne peut pas dépasser la quantité de l'actif. L'actif {0} ne possède que {1} article(s)."
 
-#: erpnext/assets/doctype/asset/asset.js:661
+#: erpnext/assets/doctype/asset/asset.js:668
 msgid "Sell quantity must be greater than zero"
 msgstr "La quantité de vente doit être supérieure à zéro"
 
@@ -71263,7 +71287,7 @@ msgstr "N° de série / Lots"
 msgid "Serial Nos are created successfully"
 msgstr "Les N° de série ont été créés avec succès"
 
-#: erpnext/stock/stock_ledger.py:2583
+#: erpnext/stock/stock_ledger.py:2596
 msgid "Serial Nos are reserved in Stock Reservation Entries, you need to unreserve them before proceeding."
 msgstr "Les N° de série sont réservés dans des entrées de réservation de stock, vous devez les libérer avant de continuer."
 
@@ -73869,7 +73893,7 @@ msgstr "Les dépenses pour le compte {0} ({1}) entre {2} et {3} ont déjà dépa
 msgid "Spent"
 msgstr "Dépensé"
 
-#: erpnext/assets/doctype/asset/asset.js:705
+#: erpnext/assets/doctype/asset/asset.js:712
 #: erpnext/stock/doctype/batch/batch.js:138
 #: erpnext/stock/doctype/batch/batch.js:219
 #: erpnext/support/doctype/issue/issue.js:118
@@ -73877,7 +73901,7 @@ msgid "Split"
 msgstr "Fractionner"
 
 #: erpnext/assets/doctype/asset/asset.js:160
-#: erpnext/assets/doctype/asset/asset.js:689
+#: erpnext/assets/doctype/asset/asset.js:696
 msgid "Split Asset"
 msgstr "Diviser l'article"
 
@@ -73901,7 +73925,7 @@ msgstr "Diviser depuis"
 msgid "Split Issue"
 msgstr "Diviser la sortie"
 
-#: erpnext/assets/doctype/asset/asset.js:695
+#: erpnext/assets/doctype/asset/asset.js:702
 msgid "Split Qty"
 msgstr "Qté à diviser"
 
@@ -74017,7 +74041,7 @@ msgid "Standalone"
 msgstr "Autonome"
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/chart_of_accounts.py:142
-#: erpnext/public/js/utils/item_pricing_dashboard.js:246
+#: erpnext/public/js/utils/item_pricing_dashboard.js:248
 msgid "Standard"
 msgstr "Standard"
 
@@ -74211,7 +74235,7 @@ msgstr "La date de début doit être avant la date de fin"
 msgid "Start Import"
 msgstr "Démarrer l'import"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.js:709
+#: erpnext/manufacturing/doctype/job_card/job_card.js:708
 #: erpnext/public/js/shop_floor/shop_floor.js:716
 #: erpnext/public/js/templates/shop_floor_template.html:728
 msgid "Start Job"
@@ -74337,7 +74361,7 @@ msgstr "Débute"
 msgid "Starts In"
 msgstr "Commence dans"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:459
+#: erpnext/public/js/utils/item_pricing_dashboard.js:461
 msgid "Starts On"
 msgstr "Commence le"
 
@@ -75007,7 +75031,7 @@ msgstr "Le type de mouvement de stock {0} ne peut pas être défini comme standa
 msgid "Stock Entry {0} created"
 msgstr "Mouvement de stock {0} créé"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1848
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1854
 #, python-brace-format
 msgid "Stock Entry {0} has been created"
 msgstr "Un mouvement de stock {0} a été créé"
@@ -75908,7 +75932,7 @@ msgstr "Entrepôt de sous-assemblage"
 
 #. Label of the operation (Link) field in DocType 'Job Card Time Log'
 #. Name of a DocType
-#: erpnext/manufacturing/doctype/job_card/job_card.js:396
+#: erpnext/manufacturing/doctype/job_card/job_card.js:395
 #: erpnext/manufacturing/doctype/job_card_time_log/job_card_time_log.json
 #: erpnext/manufacturing/doctype/sub_operation/sub_operation.json
 #: erpnext/public/js/shop_floor/shop_floor.js:916
@@ -76408,7 +76432,7 @@ msgstr "Validez votre devis"
 msgid "Submitted"
 msgstr "Validé"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1775
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1778
 msgid "Submitted Job Card cannot be processed."
 msgstr "Une fiche de travail validée ne peut pas être traitée."
 
@@ -76850,9 +76874,9 @@ msgstr "Qté Fournie"
 #: erpnext/manufacturing/page/production_plan_visualizer/production_plan_visualizer.js:977
 #: erpnext/public/js/purchase_trends_filters.js:50
 #: erpnext/public/js/purchase_trends_filters.js:63
-#: erpnext/public/js/utils/item_pricing_dashboard.js:243
-#: erpnext/public/js/utils/item_pricing_dashboard.js:343
-#: erpnext/public/js/utils/item_pricing_dashboard.js:533
+#: erpnext/public/js/utils/item_pricing_dashboard.js:245
+#: erpnext/public/js/utils/item_pricing_dashboard.js:345
+#: erpnext/public/js/utils/item_pricing_dashboard.js:535
 #: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.json
 #: erpnext/regional/report/irs_1099/irs_1099.py:76
 #: erpnext/selling/doctype/customer/customer.js:272
@@ -77404,8 +77428,8 @@ msgstr "Fournisseurs"
 msgid "Supplies subject to the reverse charge provision"
 msgstr "Biens soumis au mécanisme d'auto-liquidation"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:312
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:381
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:311
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:380
 msgid "Supply"
 msgstr "Approvisionnement"
 
@@ -79698,17 +79722,17 @@ msgstr "La société {0} n'est pas en Afrique du Sud. Le rapport d'audit TVA est
 msgid "The company {0} is not in United Arab Emirates. UAE VAT 201 report is only available for companies in United Arab Emirates."
 msgstr "La société {0} n'est pas aux Émirats arabes unis. Le rapport TVA EAU 201 est uniquement disponible pour les sociétés aux Émirats arabes unis."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1559
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1562
 #, python-brace-format
 msgid "The completed quantity {0} of an operation {1} cannot be greater than the completed quantity {2} of a previous operation {3}."
 msgstr "La quantité terminée {0} d'une opération {1} ne peut pas être supérieure à la quantité terminée {2} d'une opération précédente {3}."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1590
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1593
 #, python-brace-format
 msgid "The completed quantity {0} of an operation {1} cannot be greater than the manufactured quantity {2} of a previous operation {3}, as {4} was booked as process loss there."
 msgstr "La quantité produite {0} d'une opération {1} ne peut pas être supérieure à la quantité manufacturée {2} d'une opération précédente {3}, car {4} avait été enregistrée comme perte de processus."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1603
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1606
 #, python-brace-format
 msgid "The completed quantity {0} of an operation {1} cannot be greater than the manufactured quantity {2} of a previous operation {3}. Submit the manufacturing entry for the operation {3} first."
 msgstr "La quantité terminée {0} d'une opération {1} ne peut pas être supérieure à la quantité fabriquée {2} d'une opération précédente {3}. Veuillez d'abord soumettre l'entrée de fabrication pour l'opération {3}."
@@ -80148,7 +80172,7 @@ msgstr "Le compte de changement sélectionné {0} n'appartient pas à l'entrepri
 msgid "The selected item cannot have Batch"
 msgstr "L'article sélectionné ne peut pas avoir de lot."
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:728
+#: erpnext/public/js/utils/item_pricing_dashboard.js:730
 msgid "The selected prices will no longer be active after this date."
 msgstr "Les prix sélectionnés ne seront plus actifs après cette date."
 
@@ -80163,7 +80187,7 @@ msgstr "La ligne sélectionnée n'appartient pas au {0}"
 msgid "The selected tax category will be set as default on each country and assigned to existing customers, suppliers and addresses from that country."
 msgstr "La catégorie de taxe sélectionnée sera définie par défaut pour chaque pays et attribuée aux clients, fournisseurs et adresses existants de ce pays."
 
-#: erpnext/assets/doctype/asset/asset.js:670
+#: erpnext/assets/doctype/asset/asset.js:677
 msgid "The sell quantity is less than the total asset quantity. The remaining quantity will be split into a new asset. This action cannot be undone. <br><br><b>Do you want to continue?</b>"
 msgstr "La quantité de vente est inférieure à la quantité totale de l'actif. La quantité restante sera divisée dans un nouvel actif. Cette action ne peut pas être annulée. <br><br><b>Voulez-vous continuer ?</b>"
 
@@ -80371,7 +80395,7 @@ msgstr "Le {0} {1} ne correspond pas au {0} {2} dans le {3} {4}"
 msgid "The {0} {1} is in submitted state, please cancel it first"
 msgstr "Le {0} {1} est à l'état Soumis, veuillez l'annuler d'abord"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1112
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1115
 #, python-brace-format
 msgid "The {0} {1} is used to calculate the valuation cost for the finished good {2}."
 msgstr "La {0} {1} est utilisé pour calculer le coût de valorisation du produit fini {2}."
@@ -80536,6 +80560,10 @@ msgstr "Des erreurs se sont produites lors de l'envoi de l'e-mail. Veuillez rée
 #, python-brace-format
 msgid "There were issues unlinking payment entry {0}."
 msgstr "Il y a eu des problèmes pour délier l'entrée de paiement {0}."
+
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:204
+msgid "These items have no default BOM. Select one to create Work Orders."
+msgstr "Ces articles n'ont pas de nomenclature par défaut. Sélectionnez-en une pour créer des ordres de fabrication."
 
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:152
 msgid "Third Party"
@@ -80765,7 +80793,7 @@ msgstr "C'est un groupe de clients racine qui ne peut être modifié."
 msgid "This is a root department and cannot be edited."
 msgstr "Ceci est un département racine et ne peut pas être modifié."
 
-#: erpnext/setup/doctype/item_group/item_group.js:117
+#: erpnext/setup/doctype/item_group/item_group.js:148
 msgid "This is a root item group and cannot be edited."
 msgstr "Il s'agit d'un groupe de niveau racine et ne peut pas être modifié."
 
@@ -81259,7 +81287,7 @@ msgstr "Temps en minutes"
 msgid "Time in mins."
 msgstr "Temps en minutes."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:953
+#: erpnext/manufacturing/doctype/job_card/job_card.py:955
 #, python-brace-format
 msgid "Time logs are required for {0} {1}"
 msgstr "Des feuilles de temps sont nécessaires pour {0} {1}"
@@ -82502,15 +82530,10 @@ msgstr "Total de la Commission"
 msgid "Total Completed Qty"
 msgstr "Qté totale complétée"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:978
+#: erpnext/manufacturing/doctype/job_card/job_card.py:980
 #, python-brace-format
 msgid "Total Completed Qty ({0}), Process Loss Qty ({1}) and Pending Qty ({2}) must add up to the Qty to Manufacture ({3})."
 msgstr "La quantité totale terminée ({0}), la quantité de perte de processus ({1}) et la quantité en attente ({2}) doivent correspondre à la quantité à fabriquer ({3})."
-
-#: erpnext/manufacturing/doctype/job_card/job_card.py:212
-#, python-brace-format
-msgid "Total Completed Qty is required for Job Card {0}, please start and complete the job card before submission"
-msgstr "La quantité totale terminée est requise pour la fiche de travail {0}, veuillez démarrer et terminer la fiche de travail avant la validation"
 
 #. Label of the total_consumed_material_cost (Currency) field in DocType
 #. 'Project'
@@ -83694,7 +83717,7 @@ msgstr "Transaction pour laquelle la taxe est prélevée"
 msgid "Transaction from which tax is withheld"
 msgstr "Transaction à partir de laquelle la taxe est prélevée"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:929
+#: erpnext/manufacturing/doctype/job_card/job_card.py:931
 #: erpnext/stock/doctype/stock_entry/services/stock_entry_base.py:38
 #, python-brace-format
 msgid "Transaction not allowed against stopped Work Order {0}"
@@ -84155,7 +84178,7 @@ msgstr "Bidirectionnel"
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
 #: erpnext/manufacturing/doctype/work_order_additional_item/work_order_additional_item.json
 #: erpnext/manufacturing/page/production_plan_visualizer/production_plan_visualizer.js:985
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1002
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1013
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/report/project_summary/project_summary.py:61
 #: erpnext/public/js/accounts/payment_entry_wizard.js:888
@@ -84327,7 +84350,7 @@ msgstr "Paramètres de TVA UAE"
 #: erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py:110
 #: erpnext/public/js/stock_analytics.js:95
 #: erpnext/public/js/utils.js:905
-#: erpnext/public/js/utils/item_pricing_dashboard.js:384
+#: erpnext/public/js/utils/item_pricing_dashboard.js:386
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:125
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:556
 #: erpnext/quality_management/doctype/quality_goal_objective/quality_goal_objective.json
@@ -85072,7 +85095,7 @@ msgstr "Evénements à venir"
 #: erpnext/accounts/doctype/account/account.js:230
 #: erpnext/accounts/doctype/account/account_tree.js:355
 #: erpnext/accounts/doctype/cost_center/cost_center.js:108
-#: erpnext/manufacturing/doctype/job_card/job_card.js:448
+#: erpnext/manufacturing/doctype/job_card/job_card.js:447
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:531
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:28
 #: erpnext/public/js/utils.js:741
@@ -85245,7 +85268,7 @@ msgstr "Mettre à jour le montant restant dû de cet avoir"
 msgid "Update Price List based on"
 msgstr "Mettre à jour la liste de prix en fonction de"
 
-#: erpnext/public/js/utils/item_pricing_dashboard.js:627
+#: erpnext/public/js/utils/item_pricing_dashboard.js:629
 msgid "Update Prices"
 msgstr "Mettre à jour les prix"
 
@@ -85467,7 +85490,7 @@ msgstr "Utiliser le centre de coût d'arrondi par défaut de la société"
 msgid "Use Company default Cost Center for Round off"
 msgstr "Utiliser le centre de coût par défaut de la société pour les arrondis"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:146
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:181
 msgid "Use Default Warehouse"
 msgstr "Utiliser l'entrepôt par défaut"
 
@@ -86211,9 +86234,9 @@ msgstr "Valeur Ajoutée"
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/accounts/doctype/shipping_tax/shipping_tax.json
 #: erpnext/public/js/utils/item_pricing_dashboard.js:162
-#: erpnext/public/js/utils/item_pricing_dashboard.js:369
-#: erpnext/public/js/utils/item_pricing_dashboard.js:514
-#: erpnext/public/js/utils/item_pricing_dashboard.js:620
+#: erpnext/public/js/utils/item_pricing_dashboard.js:371
+#: erpnext/public/js/utils/item_pricing_dashboard.js:516
+#: erpnext/public/js/utils/item_pricing_dashboard.js:622
 #: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.json
 #: erpnext/stock/doctype/item_price/item_price.json
 #: erpnext/stock/doctype/item_tax/item_tax.json
@@ -86267,9 +86290,9 @@ msgid "Valid Up To date not in Fiscal Year {0}"
 msgstr "La date de fin de validité n'est pas dans l'exercice fiscal {0}"
 
 #: erpnext/public/js/utils/item_pricing_dashboard.js:163
-#: erpnext/public/js/utils/item_pricing_dashboard.js:376
-#: erpnext/public/js/utils/item_pricing_dashboard.js:427
-#: erpnext/public/js/utils/item_pricing_dashboard.js:723
+#: erpnext/public/js/utils/item_pricing_dashboard.js:378
+#: erpnext/public/js/utils/item_pricing_dashboard.js:429
+#: erpnext/public/js/utils/item_pricing_dashboard.js:725
 #: erpnext/stock/doctype/item/item.js:973
 msgid "Valid Upto"
 msgstr "Valide jusqu'au"
@@ -86506,7 +86529,7 @@ msgstr "Taux de valorisation"
 msgid "Valuation Rate (In / Out)"
 msgstr "Taux d'évaluation (Entrée / Sortie)"
 
-#: erpnext/stock/stock_ledger.py:2304
+#: erpnext/stock/stock_ledger.py:2317
 msgid "Valuation Rate Missing"
 msgstr "Taux d'évaluation manquant"
 
@@ -86521,7 +86544,7 @@ msgstr "Les valeurs Taux d'évaluation et Manuel sont appliquées à cet article
 msgid "Valuation Rate cannot be negative."
 msgstr "Le taux d'évaluation ne peut pas être négatif."
 
-#: erpnext/stock/stock_ledger.py:2283
+#: erpnext/stock/stock_ledger.py:2296
 #, python-brace-format
 msgid "Valuation Rate for the Item {0}, is required to do accounting entries for {1} {2}."
 msgstr "Le taux d'évaluation de l'article {0} est requis pour effectuer les écritures comptables pour {1} {2}."
@@ -87619,8 +87642,8 @@ msgstr "Sans rendez-vous"
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:81
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:173
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:43
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:152
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1008
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:187
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1019
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:384
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:427
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.js:8
@@ -88888,7 +88911,7 @@ msgstr "L'ordre de fabrication ne doit faire référence qu'à une seule ligne d
 msgid "Work Order not created"
 msgstr "Ordre de travail non créé"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1414
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1440
 #, python-brace-format
 msgid "Work Order {0} created"
 msgstr "Ordre de travail {0} créé"
@@ -89502,7 +89525,7 @@ msgstr "Vous ne pouvez pas modifier le nœud racine."
 msgid "You cannot enable both the settings '{0}' and '{1}'."
 msgstr "Vous ne pouvez pas activer les deux paramètres '{0}' et '{1}'."
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1615
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1618
 msgid "You cannot make any changes to Job Card since Work Order is closed."
 msgstr "Vous ne pouvez apporter aucune modification au bon de travail car le bon de travail est fermé."
 
@@ -89828,7 +89851,7 @@ msgid "across {0} work orders"
 msgstr "sur {0} ordres de fabrication"
 
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:115
-#: erpnext/stock/stock_ledger.py:2296
+#: erpnext/stock/stock_ledger.py:2309
 msgid "after"
 msgstr "Données de base"
 
@@ -90224,7 +90247,7 @@ msgstr "par heure"
 msgid "per month, last 3 months"
 msgstr "par mois, 3 derniers mois"
 
-#: erpnext/stock/stock_ledger.py:2297
+#: erpnext/stock/stock_ledger.py:2310
 msgid "performing either one below:"
 msgstr "en effectuant l'une des opérations suivantes :"
 
@@ -91382,14 +91405,14 @@ msgid "{0} units of {1} are required in {2} with the inventory dimension: {3} on
 msgstr "{0} unités de {1} sont nécessaires dans {2} avec la dimension d'inventaire : {3} au {4} {5} pour {6} afin de finaliser la transaction."
 
 #: erpnext/stock/stock_ledger.py:1902
-#: erpnext/stock/stock_ledger.py:2465
-#: erpnext/stock/stock_ledger.py:2480
+#: erpnext/stock/stock_ledger.py:2478
+#: erpnext/stock/stock_ledger.py:2493
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} on {3} {4} for {5} to complete this transaction."
 msgstr "{0} unités de {1} nécessaires dans {2} au {3} {4} pour {5} afin de finaliser cette transaction."
 
-#: erpnext/stock/stock_ledger.py:2569
-#: erpnext/stock/stock_ledger.py:2614
+#: erpnext/stock/stock_ledger.py:2582
+#: erpnext/stock/stock_ledger.py:2627
 #, python-brace-format
 msgid "{0} units of {1} needed in {2} on {3} {4} to complete this transaction."
 msgstr "{0} unités de {1} nécessaires dans {2} au {3} {4} pour finaliser cette transaction."
@@ -91444,7 +91467,7 @@ msgstr "{0} sera défini comme {1} dans les articles scannés ultérieurement"
 msgid "{0} workstations"
 msgstr "{0} postes de travail"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1120
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1123
 #, python-brace-format
 msgid "{0} {1}"
 msgstr "{0} {1}"
@@ -91622,7 +91645,7 @@ msgstr "{0} {1} doit être soumis"
 msgid "{0} {1} not allowed to be reposted. You can enable it by adding it '{2}' table in {3}."
 msgstr "{0} {1} ne peut pas être republié. Vous pouvez l'activer en l'ajoutant dans le tableau '{2}' dans {3}."
 
-#: erpnext/buying/utils.py:118
+#: erpnext/buying/utils.py:120
 #, python-brace-format
 msgid "{0} {1} status is {2}."
 msgstr "{0} {1} a le statut {2}."
