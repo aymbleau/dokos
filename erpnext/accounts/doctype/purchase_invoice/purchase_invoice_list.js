@@ -64,7 +64,7 @@ frappe.listview_settings["Purchase Invoice"] = {
 				args: {
 					doctype: "Purchase Invoice",
 					group_by: "status",
-					aggregate_field: "base_net_total",
+					aggregate_field: "base_grand_total", // @dokos: include taxes
 				},
 				cards: [
 					{
@@ -78,6 +78,9 @@ frappe.listview_settings["Purchase Invoice"] = {
 					{
 						field: "status",
 						value: "Unpaid",
+						// @dokos: a partly paid invoice is still unpaid, and only its remainder is due
+						filters: [["Purchase Invoice", "status", "in", ["Unpaid", "Partly Paid"]]], // @dokos
+						aggregate_field: "outstanding_amount", // @dokos
 						label: __("Unpaid"),
 						color: "#ea580c",
 						bg: "#ffedd5",
@@ -87,6 +90,7 @@ frappe.listview_settings["Purchase Invoice"] = {
 						id: "Overdue",
 						field: "status",
 						value: "Overdue",
+						aggregate_field: "outstanding_amount", // @dokos: sum what is due, not the invoice total
 						label: __("Overdue"),
 						color: "#dc2626",
 						bg: "#fee2e2",
