@@ -215,3 +215,25 @@ class TestDokosShippingRule(ERPNextTestSuite):
 		rule.add_shipping_rule_to_tax_table(quotation, 100)
 
 		self.assertEqual(row.project, "_Test Manual Project")
+
+	def test_validate_keeps_dokos_rules(self):
+		"""Porting PR #59142 replaced validate() with upstream's body, dropping the @dokos rules.
+
+		Upstream validate() only knows Fixed / Net Total / Net Weight, so the re-import lost:
+		clearing shipping_taxes off non-Selling rules, the mandatory custom_formula, and the
+		skip of the from/to condition checks for Custom Formula rules.
+		"""
+		# Buying rules carry no shipping taxes (not implemented for purchasing documents).
+		rule = self._shipping_rule(shipping_rule_type="Buying")
+		rule.append("shipping_taxes", {"item_tax_template": "_Test Guard Template"})
+		rule.validate()
+		self.assertFalse(rule.shipping_taxes)
+
+		# Custom Formula is mandatory in that mode.
+		rule = self._shipping_rule(calculate_based_on="Custom Formula", custom_formula=None)
+		self.assertRaises(frappe.MandatoryError, rule.validate)
+
+		# ...and its leftover conditions are not validated as from/to bands.
+		rule = self._shipping_rule(calculate_based_on="Custom Formula", custom_formula="shipping_amount = 10")
+		rule.append("conditions", {"from_value": 100, "to_value": 10, "shipping_amount": 5})
+		rule.validate()

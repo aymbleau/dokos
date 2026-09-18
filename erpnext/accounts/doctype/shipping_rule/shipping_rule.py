@@ -68,9 +68,20 @@ class ShippingRule(Document):
 
 	def validate(self):
 		self.validate_account_company()
-		self.validate_from_to_values()
-		self.sort_shipping_rule_conditions()
-		self.validate_overlapping_shipping_rule_conditions()
+
+		# @dokos: shipping_taxes and the Custom Formula / Hook modes are dokos-only — upstream's
+		# validate() has none of this, so a port re-importing its body silently drops it.
+		if self.shipping_rule_type != "Selling":
+			# Taxes are not yet implemented for purchasing documents
+			self.shipping_taxes = []
+
+		if self.calculate_based_on not in ["Fixed", "Custom Formula"]:
+			self.validate_from_to_values()
+			self.sort_shipping_rule_conditions()
+			self.validate_overlapping_shipping_rule_conditions()
+		if self.calculate_based_on == "Custom Formula":
+			if not self.custom_formula:
+				raise frappe.MandatoryError(f'{self!r}: {_("Custom Formula")}')
 
 	def validate_account_company(self):
 		if not self.company or not self.account:

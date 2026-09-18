@@ -712,6 +712,10 @@ Shipping Rule cost-center port (PR #57355) — auto-generated-types hunk landed 
   described but never implemented -> otherwise the shipping tax row hits an income account
   with no cost center; the rule's Project is propagated to the tax row        -> HERE
   (TestDokosShippingRule)
+- validate() keeps the @dokos rules (non-Selling rules drop shipping_taxes, Custom Formula
+  is mandatory and skips the from/to condition checks); porting PR #59142 replaced the
+  marker-less body with upstream's                                            -> HERE
+  (TestDokosShippingRule.test_validate_keeps_dokos_rules)
 
 Default warehouse lookup
 - the default-warehouse seeding resolves the warehouse by the *translated* name (commit
