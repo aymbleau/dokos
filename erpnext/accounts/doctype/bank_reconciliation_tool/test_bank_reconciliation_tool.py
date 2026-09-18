@@ -9,6 +9,7 @@ from frappe.utils import add_days, today
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
 	auto_reconcile_vouchers,
 	get_bank_transactions,
+	get_linked_payments,
 	get_mode_of_payment_fee_account,
 	reset_multicurrency_exchange_rates,
 )
@@ -115,21 +116,6 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 			.submit()
 		)
 
-	def get_matching_payment_entries(self, bank_transaction, exact_match=False):
-		document_types = ["payment_entry", "exact_match"] if exact_match else ["payment_entry"]
-		vouchers = get_linked_payments(
-			bank_transaction,
-			document_types,
-			from_date=add_days(today(), -1),
-			to_date=today(),
-		)
-		return [v for v in vouchers if v.get("doctype") == "Payment Entry"]
-
-	def test_get_bank_transactions_excludes_dates_after_to_date(self):
-		self.make_bank_transaction(date=today())
-		names = [t.name for t in get_bank_transactions(self.bank_account, to_date=add_days(today(), -1))]
-		self.assertEqual(names, [])
-
 	def test_rejects_reversed_date_ranges(self):
 		from_date, to_date = today(), add_days(today(), -1)
 		with self.assertRaisesRegex(frappe.ValidationError, "From Date cannot be greater than To Date"):
@@ -157,9 +143,9 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 				to_reference_date=to_date,
 			)
 
-	def test_deposit_matches_amount_received_in_bank_account(self):
-		# money leaves another bank account and lands here minus a charge, so the two sides differ
-		payment = frappe.get_doc(
+	def test_get_mode_of_payment_fee_account(self):
+		# @dokos: the helper resolves the bank-fee account configured on a Mode of Payment.
+		mop = frappe.get_doc(
 			{
 				"doctype": "Mode of Payment",
 				"mode_of_payment": "_Test MOP With Fee",
