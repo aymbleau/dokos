@@ -41,17 +41,32 @@ class ShippingRule(Document):
 	custom_formula: str
 
 	def validate(self):
+		self.validate_account_company()
+
+		# @dokos: shipping taxes are dokos-only and not yet implemented for purchasing documents
 		if self.shipping_rule_type != "Selling":
-			# Taxes are not yet implemented for purchasing documents
 			self.shipping_taxes = []
 
+		# @dokos: "Custom Formula" (and "Fixed") rules carry no from/to conditions to validate
 		if self.calculate_based_on not in ["Fixed", "Custom Formula"]:
 			self.validate_from_to_values()
 			self.sort_shipping_rule_conditions()
 			self.validate_overlapping_shipping_rule_conditions()
-		if self.calculate_based_on == "Custom Formula":
+		if self.calculate_based_on == "Custom Formula":  # @dokos
 			if not self.custom_formula:
 				raise frappe.MandatoryError(f'{self!r}: {_("Custom Formula")}')
+
+	def validate_account_company(self):
+		if not self.company or not self.account:
+			return
+
+		if frappe.get_cached_value("Account", self.account, "company") != self.company:
+			throw(
+				_("Shipping Account {0} does not belong to Company {1}").format(
+					frappe.bold(self.account), frappe.bold(self.company)
+				),
+				title=_("Invalid Shipping Account"),
+			)
 
 	def validate_from_to_values(self):
 		if self.calculate_based_on == "Fixed":

@@ -427,6 +427,11 @@ BOM Stock Analysis (erpnext/manufacturing/report/bom_stock_analysis/bom_stock_an
   subquery (never the raw Bin), so Sum(qty_consumed_per_unit) is not multiplied
   by the bin count; PR#59126 (v5 backport of #59116) swapped it back to a raw
   Bin join + ExistsCriterion                                                   -> HERE (TestDokosBomStockAnalysis)
+
+Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.py)
+- validate() keeps the dokos branches: non-Selling rules drop shipping_taxes, "Fixed" /
+  "Custom Formula" rules skip from/to condition checks, and "Custom Formula" is mandatory
+  (upstream PR#59163 port rewrote validate() to the bare upstream body)       -> HERE (TestDokosShippingRuleValidation)
 """
 
 import ast
@@ -6945,3 +6950,40 @@ class TestDokosBomStockAnalysis(ERPNextTestSuite):
 		warehouse = frappe.db.get_value("Warehouse", {}, "name")
 		self.assertTrue(warehouse, "a Warehouse is required to cover the lft/rgt branch")
 		self.assertIsInstance(get_bom_data(frappe._dict(bom=bom, warehouse=warehouse)), list)
+
+
+class TestDokosShippingRuleValidation(ERPNextTestSuite):
+	"""@dokos: ``ShippingRule.validate`` carries dokos-only calculation modes ("Custom Formula",
+	"Hook") and shipping taxes. The upstream port of PR#59163 (account company check) replaced
+	the whole body with upstream's, silently dropping all three branches below.
+	"""
+
+	def _rule(self, **kwargs):
+		rule = frappe.new_doc("Shipping Rule")
+		rule.update({"label": "_Test Dokos Shipping Rule", "shipping_rule_type": "Selling", **kwargs})
+		rule.company = None  # skip validate_account_company: no DB lookups needed
+		rule.account = None
+		return rule
+
+	def test_custom_formula_is_mandatory(self):
+		rule = self._rule(calculate_based_on="Custom Formula", custom_formula=None)
+		with self.assertRaises(frappe.MandatoryError):
+			rule.validate()
+
+	def test_custom_formula_skips_condition_validation(self):
+		rule = self._rule(
+			calculate_based_on="Custom Formula",
+			custom_formula="shipping_amount = 10",
+			conditions=[{"from_value": 100, "to_value": 10, "shipping_amount": 5}],
+		)
+		rule.validate()  # from > to would raise FromGreaterThanToError on a condition-based rule
+
+	def test_buying_rule_drops_shipping_taxes(self):
+		rule = self._rule(
+			shipping_rule_type="Buying",
+			calculate_based_on="Fixed",
+			shipping_amount=10,
+			shipping_taxes=[{"tax_template": "_Test Dokos Tax Template"}],
+		)
+		rule.validate()
+		self.assertEqual(rule.shipping_taxes, [])
