@@ -421,6 +421,12 @@ BOM secondary item costing (erpnext/manufacturing/doctype/bom/bom.py)
 - v5-dev has no BOM Secondary Item.valuation_type (develop-only feat #58431): cost
   allocation keys off is_legacy, and ports of later upstream fixes (e.g. PR#58984) must
   not graft valuation_type / own_cost / allocation_basis back in                -> HERE (TestDokosBOMSecondaryItemCost)
+
+BOM Stock Analysis (erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py)
+- get_bom_data LEFT JOINs a per-item pre-aggregated, warehouse-filtered Bin
+  subquery (never the raw Bin), so Sum(qty_consumed_per_unit) is not multiplied
+  by the bin count; PR#59126 (v5 backport of #59116) swapped it back to a raw
+  Bin join + ExistsCriterion                                                   -> HERE (TestDokosBomStockAnalysis)
 """
 
 import ast
@@ -1519,8 +1525,7 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			dangling,
 			[],
 			"@dokos: cash flow forecast imports a module this branch does not carry. The "
-			"backport is stacked on an earlier one that has not landed yet:\n"
-			+ "\n".join(dangling),
+			"backport is stacked on an earlier one that has not landed yet:\n" + "\n".join(dangling),
 		)
 
 	def test_payroll_liabilities_provider_is_registered_as_an_outflow(self):
@@ -6898,3 +6903,45 @@ class TestDokosBOMSecondaryItemCost(FrappeTestCase):
 		self.assertEqual(bom.cost_allocation, 140.0)
 
 		BOM.validate_total_cost_allocation(bom)  # 70 + 30 + None == 100, must not raise
+
+
+class TestDokosBomStockAnalysis(ERPNextTestSuite):
+	"""@dokos: BOM Stock Analysis pre-aggregates Bin stock into a per-item grouped subquery
+	before joining it 1:1 to the BOM line. Joining the raw Bin table directly duplicates each
+	BOM line once per warehouse and multiplies ``Sum(qty_consumed_per_unit)`` by the number of
+	bins (dokos fix c2d3492131, marked ``# @dokos``).
+
+	The v5 backport of upstream #59116 (PR #59126) replaced the subquery with upstream's raw
+	``left_join(bin)`` + ``ExistsCriterion`` warehouse filter: the ``# @dokos`` block vanished
+	(mode B: the multiplication bug is back) and ``ExistsCriterion`` / ``bin_subquery`` were left
+	undefined (mode A: ``NameError``). The dokos LEFT JOIN on the already warehouse-filtered
+	subquery keeps unstocked components visible, which is all #59116 asks for.
+
+	Mirrors develop's guard, which reads ``get_stock_qty_by_item`` too -- v5-dev keeps the
+	subquery inline in ``get_bom_data``."""
+
+	def test_get_bom_data_preaggregates_bin(self):
+		import inspect
+
+		from erpnext.manufacturing.report.bom_stock_analysis import bom_stock_analysis
+
+		src = inspect.getsource(bom_stock_analysis.get_bom_data)
+		self.assertIn("Sum(bin.actual_qty)", src)
+		self.assertIn(".groupby(bin.item_code)", src)
+		self.assertIn(".left_join(bin_subquery)", src)
+		self.assertNotIn(".left_join(bin)", src)
+		self.assertNotIn(".join(bin)", src)
+
+	def test_get_bom_data_runs_with_and_without_a_warehouse_filter(self):
+		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
+
+		bom = "__nonexistent_dokos_bom__"
+		self.assertIsInstance(get_bom_data(frappe._dict(bom=bom)), list)
+		# unknown warehouse -> the plain `bin.warehouse = ...` branch
+		self.assertIsInstance(
+			get_bom_data(frappe._dict(bom=bom, warehouse="__nonexistent_dokos_warehouse__")), list
+		)
+		# real warehouse -> the lft/rgt descendant branch
+		warehouse = frappe.db.get_value("Warehouse", {}, "name")
+		self.assertTrue(warehouse, "a Warehouse is required to cover the lft/rgt branch")
+		self.assertIsInstance(get_bom_data(frappe._dict(bom=bom, warehouse=warehouse)), list)
