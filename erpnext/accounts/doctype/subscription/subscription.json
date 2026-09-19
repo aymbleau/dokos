@@ -221,7 +221,7 @@
   },
   {
    "default": "0",
-   "depends_on": "eval:doc.prorate_invoice",
+   "depends_on": "eval:doc.cancellation_date",
    "fieldname": "prorate_last_invoice",
    "fieldtype": "Check",
    "label": "Prorate Last Invoice",
