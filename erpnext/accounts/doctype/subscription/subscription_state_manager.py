@@ -293,8 +293,10 @@ class SubscriptionStateManager:
 		)
 
 	def is_billable(self) -> bool:
-		if self.subscription.cancellation_date and getdate(self.subscription.cancellation_date) < getdate(
-			nowdate()
+		if (
+			self.subscription.cancellation_date
+			and getdate(self.subscription.cancellation_date) < getdate(nowdate())
+			and self.subscription.status != "Cancelled and billable"
 		):
 			return False
 
