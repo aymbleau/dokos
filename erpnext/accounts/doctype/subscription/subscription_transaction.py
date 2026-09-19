@@ -223,14 +223,20 @@ class SubscriptionTransactionBase:
 		return items
 
 	def get_prorata_factor(self) -> float:
-		prorate = cint(self.subscription.prorate_last_invoice) and (
-			self.end_date == self.subscription.cancellation_date
+		cancellation_date = getdate(self.subscription.cancellation_date)
+		prorate = (
+			cint(self.subscription.prorate_last_invoice)
+			and cancellation_date
+			and (getdate(self.end_date) == cancellation_date)
 		)
-		consumed = flt(date_diff(self.subscription.cancellation_date, self.start_date) + 1)
-		plan_days = flt(date_diff(self.end_date, self.start_date) + 1) or 1
-		prorata_factor = consumed / plan_days
+		if not prorate:
+			return 1.0
 
-		return prorata_factor if prorate else 1.0
+		consumed = flt(date_diff(cancellation_date, getdate(self.start_date)) + 1)
+		full_period_end = SubscriptionPeriod(self.subscription).get_next_period_end(self.start_date)
+		plan_days = flt(date_diff(full_period_end, getdate(self.start_date)) + 1) or 1
+
+		return consumed / plan_days
 
 	def update_subscription_period(self) -> None:
 		if self.subscription.order_generation_days_before_period and getdate(self.start_date) > getdate(
