@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-18 03:14+0000\n"
+"POT-Creation-Date: 2026-09-19 03:14+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -1707,7 +1707,7 @@ msgstr "Un peu à votre sujet"
 msgid "A logical Warehouse against which stock entries are made."
 msgstr "Un entrepôt logique contre lequel les entrées de stock sont effectuées."
 
-#: erpnext/stock/serial_batch_bundle.py:1631
+#: erpnext/stock/serial_batch_bundle.py:1632
 #, python-brace-format
 msgid "A naming series conflict occurred while creating serial numbers. Please change the naming series for the item {0}."
 msgstr "Un conflit de série de nommage s'est produit lors de la création des numéros de série. Veuillez modifier la série de nommage pour l'article {0}."
@@ -9437,11 +9437,11 @@ msgstr "Opt-in automatique (Pour tous les clients)"
 msgid "Auto Reconcile"
 msgstr "Rapprochement automatique"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1125
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1128
 msgid "Auto Reconciliation"
 msgstr "Rapprochement automatique"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1075
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1078
 msgid "Auto Reconciliation has started in the background"
 msgstr "Le rapprochement automatique a commencé en arrière-plan"
 
@@ -20902,7 +20902,7 @@ msgstr "État financier personnalisé"
 #. Rule'
 #. Label of the custom_formula (Code) field in DocType 'Shipping Rule'
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:80
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:84
 msgid "Custom Formula"
 msgstr "Formule personnalisée"
 
@@ -26842,7 +26842,7 @@ msgstr "Numéro SIREN en double"
 msgid "Duplicate Sales Invoices found"
 msgstr "Factures de vente en double détectées"
 
-#: erpnext/stock/serial_batch_bundle.py:1633
+#: erpnext/stock/serial_batch_bundle.py:1634
 msgid "Duplicate Serial Number Error"
 msgstr "Erreur de numéro de série en double"
 
@@ -31948,6 +31948,8 @@ msgstr "La date de début et la date de fin sont obligatoires"
 msgid "From Date and To Date lie in different Fiscal Year"
 msgstr "De la date et de la date correspondent à un exercice différent"
 
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:194
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1212
 #: erpnext/accounts/report/trial_balance/trial_balance.py:65
 #: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:13
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:14
@@ -32086,6 +32088,11 @@ msgstr "La plage de départ doit être inférieure à la plage d'arrivée"
 msgid "From Reference Date"
 msgstr "Depuis la date de référence"
 
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:193
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1210
+msgid "From Reference Date cannot be greater than To Reference Date"
+msgstr "La date de référence de début ne peut pas être postérieure à la date de référence de fin"
+
 #. Label of the from_shareholder (Link) field in DocType 'Share Transfer'
 #: erpnext/accounts/doctype/share_transfer/share_transfer.json
 msgid "From Shareholder"
@@ -32213,7 +32220,7 @@ msgstr "Créé depuis l'ordre de paiement"
 msgid "From posting date"
 msgstr "Comptabilisation du"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:101
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:117
 #, python-brace-format
 msgid "From value must be less than to value in row {0}"
 msgstr "De la Valeur doit être inférieure à la valeur de la ligne {0}"
@@ -32979,8 +32986,8 @@ msgstr "Obtenir des Fournisseurs"
 msgid "Get Timesheets"
 msgstr "Obtenir des feuilles de temps"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:155
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:158
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:156
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:159
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:83
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:86
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.js:91
@@ -36010,6 +36017,13 @@ msgstr "Inclure les Écritures Réconciliées"
 msgid "Include Returned Invoices (Stand-alone)"
 msgstr "Inclure les factures retournées (autonomes)"
 
+#: erpnext/accounts/report/accounts_payable/accounts_payable.js:159
+#: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:116
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:186
+#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:144
+msgid "Include Revaluation Journals"
+msgstr "Inclure les écritures de réévaluation"
+
 #. Label of the include_safety_stock (Check) field in DocType 'Production Plan'
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 msgid "Include Safety Stock in Required Qty Calculation"
@@ -37251,6 +37265,10 @@ msgstr "Prix de vente invalide"
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1141
 msgid "Invalid Serial and Batch Bundle"
 msgstr "Lot de numéros de série et de lots invalide"
+
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:95
+msgid "Invalid Shipping Account"
+msgstr "Compte d'expédition invalide"
 
 #: erpnext/stock/doctype/stock_entry/services/material_transfer.py:43
 #: erpnext/stock/doctype/stock_entry/services/material_transfer.py:65
@@ -45773,7 +45791,7 @@ msgstr "Doit être une URL Google Sheets accessible publiquement et l'ajout d'un
 msgid "Must be a whole number"
 msgstr "Doit être un nombre entier"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:315
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:331
 msgid "Must have exactly one row"
 msgstr "Doit avoir une seule ligne"
 
@@ -46037,7 +46055,7 @@ msgid "Negative Stock"
 msgstr "Stock négatif"
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:1731
-#: erpnext/stock/serial_batch_bundle.py:1699
+#: erpnext/stock/serial_batch_bundle.py:1700
 msgid "Negative Stock Error"
 msgstr "Erreur de stock négatif"
 
@@ -47220,7 +47238,7 @@ msgstr "Aucune ligne définie."
 msgid "No match for your search"
 msgstr "Aucun résultat pour votre recherche"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1134
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1137
 msgid "No matches occurred via auto reconciliation"
 msgstr "Aucune correspondance trouvée via le rapprochement automatique"
 
@@ -50490,7 +50508,7 @@ msgstr "Tâches en retard"
 msgid "Overdue and Discounted"
 msgstr "En retard et affacturée"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:367
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:383
 msgid "Overlapping conditions found between:"
 msgstr "Conditions qui coincident touvées entre :"
 
@@ -52079,7 +52097,7 @@ msgstr "Le type de tiers et le tiers doivent être associés à un compte de typ
 msgid "Party Type and Party is mandatory for {0} account"
 msgstr "Le type de tiers et le tiers sont obligatoires pour le compte {0}"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:178
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:180
 #, python-brace-format
 msgid "Party Type and Party is required for Receivable / Payable account {0}"
 msgstr "Le type de tiers et le tiers sont requis pour le compte créance / dette {0}"
@@ -55572,7 +55590,7 @@ msgstr "Veuillez sélectionner une valeur pour {0} devis à {1}"
 msgid "Please select a warehouse first."
 msgstr "Veuillez d'abord sélectionner un entrepôt."
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:215
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:231
 msgid "Please select an address from the list of Pick-up Locations"
 msgstr "Veuillez sélectionner une adresse dans la liste des points de retrait"
 
@@ -65498,13 +65516,6 @@ msgstr "Écriture de réévaluation"
 msgid "Revaluation Journal: {0}"
 msgstr "Écriture de réévaluation : {0}"
 
-#: erpnext/accounts/report/accounts_payable/accounts_payable.js:159
-#: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:116
-#: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:186
-#: erpnext/accounts/report/accounts_receivable_summary/accounts_receivable_summary.js:144
-msgid "Revaluation Journals"
-msgstr "Journaux de ré-évaluation"
-
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:210
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:375
 msgid "Revaluation Surplus"
@@ -72734,6 +72745,11 @@ msgstr "Livraison"
 msgid "Shipping Account"
 msgstr "Compte de Livraison"
 
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:92
+#, python-brace-format
+msgid "Shipping Account {0} does not belong to Company {1}"
+msgstr "Le compte d'expédition {0} n'appartient pas à la société {1}"
+
 #. Option for the 'Determine Address Tax Category from' (Select) field in
 #. DocType 'Accounts Settings'
 #. Label of the shipping_address (Text Editor) field in DocType 'POS Invoice'
@@ -72814,11 +72830,11 @@ msgstr "Modèle d'adresse de livraison"
 msgid "Shipping Address does not belong to the {0}"
 msgstr "Adresse de livraison n'appartient pas au {0}"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:193
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:209
 msgid "Shipping Address does not have country, which is required for this Shipping Rule"
 msgstr "L'adresse de livraison n'a pas de pays, ce qui est requis pour cette règle d'expédition"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:212
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:228
 msgid "Shipping Address is required for this Shipping Method"
 msgstr "L'adresse de livraison n'est pas obligatoire pour cette méthode de livraison"
 
@@ -72945,7 +72961,7 @@ msgstr "Étiquette de la règle de livraison"
 msgid "Shipping Rule Type"
 msgstr "Type de règle d'expédition"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:176
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:192
 msgid "Shipping Rule is not applicable"
 msgstr "La règle de livraison n'est pas applicable"
 
@@ -72969,20 +72985,20 @@ msgstr "Taxes associées à la livraison"
 msgid "Shipping Zipcode"
 msgstr "Code postal d'expédition"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:314
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:330
 msgid "Shipping rule has invalid tax template"
 msgstr "La règle de livraison a un modèle de taxes invalide"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:197
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:213
 #, python-brace-format
 msgid "Shipping rule not applicable for country {0} in Shipping Address"
 msgstr "La règle de livraison n'est pas applicable pour le pays {0} dans l'adresse de livraison"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:240
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:256
 msgid "Shipping rule only applicable for Buying"
 msgstr "Règle d'expédition applicable uniquement pour l'achat"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:233
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:249
 msgid "Shipping rule only applicable for Selling"
 msgstr "Règle d'expédition applicable uniquement pour la vente"
 
@@ -79583,7 +79599,7 @@ msgstr "L'entrée de fractionnement de lot {0} doit comporter exactement une lig
 msgid "The Batch Split operation requires a batch tracked raw material to be consumed in the Stock Entry {0}."
 msgstr "L'opération de fractionnement de lot nécessite qu'une matière première traçable par lot soit consommée dans l'entrée de stock {0}."
 
-#: erpnext/stock/serial_batch_bundle.py:1697
+#: erpnext/stock/serial_batch_bundle.py:1698
 #, python-brace-format
 msgid "The Batch {0} has negative batch quantity {1}. To fix this, go to the batch and click on Recalculate Batch Qty. If the issue still persists, create an inward entry."
 msgstr "Le lot {0} a une quantité négative de {1}. Pour corriger cela, allez dans le lot et cliquez sur 'Recalculer la quantité du lot'. Si le problème persiste, créez une entrée de réapprovisionnement."
@@ -80572,7 +80588,7 @@ msgstr "Il peut y avoir plusieurs facteurs de collecte hiérarchisés en fonctio
 msgid "There can only be 1 Account per Company in {0} {1}"
 msgstr "Il ne peut y avoir qu'un Compte par Société dans {0} {1}"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:108
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:124
 msgid "There can only be one Shipping Rule Condition with 0 or blank value for \"To Value\""
 msgstr "Il ne peut y avoir qu'une condition de règle de livraison avec 0 ou une valeur vide pour « A la Valeur\""
 
@@ -80724,7 +80740,7 @@ msgstr "Ce bon de commande a été entièrement sous-traité."
 msgid "This Quarter"
 msgstr "Ce trimestre"
 
-#: erpnext/selling/doctype/sales_order/mapper.py:1310
+#: erpnext/selling/doctype/sales_order/mapper.py:1311
 msgid "This Sales Order has been fully subcontracted."
 msgstr "Cette commande client a été entièrement sous-traitée."
 
@@ -83654,7 +83670,7 @@ msgstr "Créances clients"
 #. Option for the 'Based On' (Select) field in DocType 'Repost Item Valuation'
 #. Default value of the based_on (Select) field in DocType 'Repost Item
 #. Valuation'
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1145
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1148
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/manufacturing/doctype/workstation/workstation_dashboard.py:10
@@ -83846,7 +83862,7 @@ msgstr "La colonne de type de transaction contient des valeurs \"Deposit\"/\"Wit
 #. Group in Bank Account's connections
 #: banking/src/pages/BankReconciliation.tsx:110
 #: erpnext/accounts/doctype/bank_account/bank_account.json
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1145
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1148
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template_dashboard.py:12
 #: erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template_dashboard.py:12
 #: erpnext/manufacturing/doctype/job_card/job_card_dashboard.py:9
@@ -84178,7 +84194,7 @@ msgstr "Tronque la colonne 'Remarques' pour limiter le nombre de caractères"
 msgid "Try adjusting your search or filter criteria."
 msgstr "Essayez d'ajuster vos critères de recherche ou de filtrage."
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:161
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:162
 #, python-brace-format
 msgid "Try the {0} for a better experience."
 msgstr "Essayez {0} pour une meilleure expérience."
@@ -89952,7 +89968,7 @@ msgstr "Données de base"
 msgid "amount"
 msgstr "montant"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:372
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:388
 msgid "and"
 msgstr "et"
 
@@ -90652,7 +90668,7 @@ msgstr "{0} numéros de série ajoutés. Ils seront enregistrés avec le documen
 msgid "{0} Tax Rules match this category; priorities decide"
 msgstr "{0} Les règles de taxe correspondent à cette catégorie ; les priorités décident"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1139
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1142
 #, python-brace-format
 msgid "{0} Transaction(s) Reconciled"
 msgstr "{0} transaction(s) rapprochée(s)"
@@ -91575,7 +91591,7 @@ msgstr "{0} {1}"
 msgid "{0} {1} Manually"
 msgstr "{0} {1} Manuallement"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1143
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1146
 #, python-brace-format
 msgid "{0} {1} Partially Reconciled"
 msgstr "{0} {1} partiellement rapproché(e)"
@@ -91883,7 +91899,7 @@ msgstr "{0} : supprimez la(les) valeur(s) invalide(s) {1}"
 msgid "{0}: select the typed value {1} from the list or clear it"
 msgstr "{0} : sélectionnez la valeur saisie {1} dans la liste ou effacez-la"
 
-#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:313
+#: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:329
 #, python-brace-format
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
