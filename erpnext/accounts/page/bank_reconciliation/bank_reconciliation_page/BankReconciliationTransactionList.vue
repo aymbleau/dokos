@@ -14,6 +14,7 @@
 					type="button"
 					class="rec-segmented__btn"
 					:class="{ 'rec-segmented__btn--active': list_filter == filter.value }"
+					:aria-pressed="list_filter === filter.value"
 					@click="change_filter(filter)"
 				>
 					{{ filter.label }}
@@ -25,6 +26,20 @@
 			:rows="tableData"
 			:columns="columns"
 			selectable
+			server-mode
+			:search="search"
+			:sort-field="sort_field"
+			:sort-order="sort_order"
+			:offset="offset"
+			:page-size="page_size"
+			:total="total"
+			:loading="loading"
+			:error="error"
+			@update:search="change_search"
+			@sort-change="change_sort"
+			@page-change="change_page"
+			@page-size-change="change_page_size"
+			@retry="get_transaction_list"
 			:search-fields="['description', 'reference_number', 'bank_party_name']"
 			:search-placeholder="__('Search description, reference or party')"
 			:placeholder="__('No data available for this period')"
@@ -32,8 +47,13 @@
 		/>
 
 		<div class="rec-panel-actions">
-			<button type="button" class="btn btn-default btn-sm" @click="auto_reconciliation">
-				{{ __("Automatic reconciliation") }}
+			<button
+				type="button"
+				class="btn btn-default btn-sm"
+				:disabled="loading || auto_reconciling || !tableData.length"
+				@click="auto_reconciliation"
+			>
+				{{ __("Automatically reconcile this page") }}
 			</button>
 			<!-- @dokos: treasury category of the selected lines (see cash_flow_forecast.allocation) -->
 			<button
@@ -57,7 +77,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from "vue";
+import { ref, watch, onMounted, onUnmounted } from "vue";
 import ReconciliationTable from "./ReconciliationTable.vue";
 
 const props = defineProps({
@@ -81,6 +101,18 @@ const props = defineProps({
 
 const tableData = ref([]);
 const list_filter = ref("Unreconciled");
+const search = ref("");
+const sort_field = ref("date");
+const sort_order = ref("desc");
+const offset = ref(0);
+const page_size = ref(100);
+const total = ref(0);
+const loading = ref(false);
+const error = ref("");
+const auto_reconciling = ref(false);
+let request_id = 0;
+let search_timer;
+let disposed = false;
 
 const filters = [
 	{ value: "All", label: __("All") },
@@ -171,63 +203,87 @@ const columns = [
 	},
 ];
 
-function get_transaction_list() {
-	if (props.bank_account && props.start_date && props.end_date) {
-		const query_filters = [
-			["Bank Transaction", "bank_account", "=", props.bank_account],
-			["Bank Transaction", "date", "between", [props.start_date, props.end_date]],
-			["Bank Transaction", "docstatus", "=", 1],
-		];
+// @dokos: query changes invalidate both pending responses and actionable selections.
+function invalidate_list() {
+	clearTimeout(search_timer);
+	request_id += 1;
+	tableData.value = [];
+	total.value = 0;
+	error.value = "";
+	loading.value = true;
+	emit("transactionsChange", []);
+	return request_id;
+}
 
-		if (list_filter.value == "Unreconciled") {
-			query_filters.push(["Bank Transaction", "unallocated_amount", "!=", 0]);
-		} else if (list_filter.value == "Reconciled") {
-			query_filters.push(["Bank Transaction", "unallocated_amount", "=", 0]);
-		}
+function query_parameters() {
+	return {
+		bank_account: props.bank_account,
+		start_date: props.start_date,
+		end_date: props.end_date,
+		status: list_filter.value,
+		search: search.value,
+		offset: offset.value,
+		page_size: page_size.value,
+		sort_field: sort_field.value,
+		sort_order: sort_order.value,
+	};
+}
 
-		return frappe
-			.xcall("frappe.client.get_list", {
-				doctype: "Bank Transaction",
-				order_by: "date DESC",
-				fields: [
-					"name",
-					"date",
-					"currency",
-					"debit",
-					"credit",
-					"total_debit",
-					"total_credit",
-					"description",
-					"allocated_amount",
-					"unallocated_amount",
-					"bank_account",
-					"reference_number",
-					"bank_party_name",
-					"cash_flow_category", // @dokos
-					"cash_flow_provenance", // @dokos
-				],
-				filters: query_filters,
-				limit_page_length: 500,
-				limit_start: 0,
-			})
-			.then((r) => {
-				const mapped_transactions = r.map((transaction) => ({
-					...transaction,
-					// Round to the currency precision: the raw subtraction can produce binary
-					// float noise (e.g. 314.41 - 260.29 = 54.120000000000005) that breaks the
-					// server-side amount match against stored document amounts.
-					amount: flt(
-						transaction.credit -
-							transaction.total_debit -
-							(transaction.debit - transaction.total_credit),
-						2
-					),
-					link: frappe.utils.get_form_link("Bank Transaction", transaction.name),
-				}));
-
-				tableData.value = mapped_transactions;
-			});
+async function get_transaction_list() {
+	if (disposed) return;
+	const current_request = invalidate_list();
+	if (!props.bank_account || !props.start_date || !props.end_date) {
+		loading.value = false;
+		return;
 	}
+	try {
+		const result = await frappe.xcall(
+			"erpnext.accounts.page.bank_reconciliation.bank_reconciliation.get_bank_transactions",
+			query_parameters()
+		);
+		if (disposed || current_request !== request_id) return;
+		total.value = result.total;
+		if (offset.value && offset.value >= result.total) {
+			offset.value = Math.max(0, Math.ceil(result.total / page_size.value) - 1) * page_size.value;
+			return get_transaction_list();
+		}
+		tableData.value = result.rows.map((transaction) => ({
+			...transaction,
+			amount: flt(transaction.amount, 2),
+			link: frappe.utils.get_form_link("Bank Transaction", transaction.name),
+		}));
+	} catch (err) {
+		if (!disposed && current_request === request_id) {
+			error.value = __("Unable to load transactions. Please retry.");
+		}
+	} finally {
+		if (!disposed && current_request === request_id) loading.value = false;
+	}
+}
+
+function change_search(value) {
+	search.value = value;
+	offset.value = 0;
+	invalidate_list();
+	search_timer = setTimeout(get_transaction_list, 300);
+}
+
+function change_sort({ field, direction }) {
+	sort_field.value = field;
+	sort_order.value = direction;
+	offset.value = 0;
+	get_transaction_list();
+}
+
+function change_page(value) {
+	offset.value = value;
+	get_transaction_list();
+}
+
+function change_page_size(value) {
+	page_size.value = value;
+	offset.value = 0;
+	get_transaction_list();
 }
 
 // @dokos: categorisation of bank transactions for the cash flow forecast
@@ -279,19 +335,23 @@ function set_cash_flow_category(names) {
 
 function change_filter(filter) {
 	list_filter.value = filter.value;
+	offset.value = 0;
 	get_transaction_list();
 }
 
-function auto_reconciliation() {
-	frappe.show_alert({ message: __(`Automatic reconciliation in progress`), indicator: "green" });
-	frappe
-		.xcall(
+async function auto_reconciliation() {
+	if (loading.value || auto_reconciling.value || !tableData.value.length) return;
+	auto_reconciling.value = true;
+	frappe.show_alert({ message: __("Automatic reconciliation in progress"), indicator: "green" });
+	try {
+		await frappe.xcall(
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
 			{ bank_transactions: tableData.value }
-		)
-		.then(() => {
-			get_transaction_list();
-		});
+		);
+		await get_transaction_list();
+	} finally {
+		auto_reconciling.value = false;
+	}
 }
 
 async function make_journal_entry() {
@@ -503,12 +563,20 @@ function onSelectionChange(selection) {
 watch(
 	() => [props.bank_account, props.start_date, props.end_date],
 	() => {
+		offset.value = 0;
 		get_transaction_list();
-	}
+	},
+	{ flush: "sync" }
 );
 
 onMounted(() => {
 	get_transaction_list();
+});
+
+onUnmounted(() => {
+	disposed = true;
+	request_id += 1;
+	clearTimeout(search_timer);
 });
 
 defineExpose({

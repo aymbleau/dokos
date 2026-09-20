@@ -38,6 +38,26 @@ PARTY_TYPES = {
 
 
 @frappe.whitelist()
+def get_bank_transactions(
+	bank_account: str,
+	start_date: str,
+	end_date: str,
+	status: str = "Unreconciled",
+	search: str = "",
+	offset: int | str | float = 0,
+	page_size: int | str | float = 100,
+	sort_field: str = "date",
+	sort_order: str = "desc",
+) -> dict:
+	"""Search submitted bank transactions with permission-aware sorting and pagination."""
+	from erpnext.accounts.page.bank_reconciliation.transaction_query import BankTransactionQuery
+
+	return BankTransactionQuery(
+		bank_account, start_date, end_date, status, search, offset, page_size, sort_field, sort_order
+	).get_page()
+
+
+@frappe.whitelist()
 def reconcile(
 	bank_transactions: str | list[dict[str, Any]],
 	documents: str | list[dict[str, Any]],
