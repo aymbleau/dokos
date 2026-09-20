@@ -1,5 +1,5 @@
 <template>
-	<div class="rec-table">
+	<div class="rec-table" :aria-busy="loading">
 		<div v-if="searchFields.length || togglableColumns.length" class="rec-table__toolbar">
 			<div v-if="searchFields.length" class="rec-search">
 				<input
@@ -41,7 +41,8 @@
 						<th v-if="selectable" class="rec-table__select-cell">
 							<input
 								type="checkbox"
-								:aria-label="__('Select all')"
+								:aria-label="serverMode ? __('Select all on this page') : __('Select all')"
+								:disabled="loading || !rows.length"
 								:checked="allSelected"
 								:indeterminate.prop="someSelected && !allSelected"
 								@change="toggleSelectAll"
@@ -112,7 +113,39 @@
 			</table>
 		</div>
 
-		<div v-if="rows.length" class="rec-table__footer">
+		<div v-if="serverMode" class="rec-table__footer rec-table__pagination">
+			<span role="status" aria-live="polite">{{ pageStatus }}</span>
+			<button v-if="error" type="button" class="btn btn-default btn-sm" @click="emit('retry')">
+				{{ __("Retry") }}
+			</button>
+			<label>
+				{{ __("Rows per page") }}
+				<select
+					:value="pageSize"
+					:disabled="loading"
+					@change="emit('page-size-change', Number($event.target.value))"
+				>
+					<option v-for="size in [50, 100, 500]" :key="size" :value="size">{{ size }}</option>
+				</select>
+			</label>
+			<button
+				type="button"
+				class="btn btn-default btn-sm"
+				:disabled="loading || !!error || offset === 0"
+				@click="emit('page-change', Math.max(0, offset - pageSize))"
+			>
+				{{ __("Previous") }}
+			</button>
+			<button
+				type="button"
+				class="btn btn-default btn-sm"
+				:disabled="loading || !!error || offset + pageSize >= total"
+				@click="emit('page-change', offset + pageSize)"
+			>
+				{{ __("Next") }}
+			</button>
+		</div>
+		<div v-else-if="rows.length" class="rec-table__footer">
 			{{ __("Showing {0} of {1}", [sortedRows.length, rows.length]) }}
 		</div>
 	</div>
@@ -122,6 +155,15 @@
 import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 
 const props = defineProps({
+	serverMode: { type: Boolean, default: false },
+	search: { type: String, default: "" },
+	sortField: { type: String, default: "date" },
+	sortOrder: { type: String, default: "desc" },
+	offset: { type: Number, default: 0 },
+	pageSize: { type: Number, default: 100 },
+	total: { type: Number, default: 0 },
+	loading: { type: Boolean, default: false },
+	error: { type: String, default: "" },
 	rows: {
 		type: Array,
 		default: () => [],
@@ -153,9 +195,20 @@ const props = defineProps({
 	},
 });
 
-const emit = defineEmits(["update:selection"]);
+const emit = defineEmits([
+	"update:selection",
+	"update:search",
+	"sort-change",
+	"page-change",
+	"page-size-change",
+	"retry",
+]);
 
-const searchQuery = ref("");
+const localSearch = ref("");
+const searchQuery = computed({
+	get: () => (props.serverMode ? props.search : localSearch.value),
+	set: (value) => (props.serverMode ? emit("update:search", value) : (localSearch.value = value)),
+});
 const selectedKeys = ref(new Set());
 
 // Column visibility (session only). A column can be hidden unless it is `fixed`
@@ -178,15 +231,18 @@ function toggleColumn(field) {
 }
 
 // Client-side sorting on the already-loaded rows.
-const sortField = ref(null);
-const sortDir = ref("asc");
+const localSortField = ref(null);
+const localSortDir = ref("asc");
+const sortField = computed(() => (props.serverMode ? props.sortField : localSortField.value));
+const sortDir = computed(() => (props.serverMode ? props.sortOrder : localSortDir.value));
 
 function toggleSort(field) {
-	if (sortField.value === field) {
-		sortDir.value = sortDir.value === "asc" ? "desc" : "asc";
+	const direction = sortField.value === field && sortDir.value === "asc" ? "desc" : "asc";
+	if (props.serverMode) {
+		emit("sort-change", { field, direction });
 	} else {
-		sortField.value = field;
-		sortDir.value = "asc";
+		localSortField.value = field;
+		localSortDir.value = direction;
 	}
 }
 
@@ -201,11 +257,15 @@ function sortIconClass(field) {
 }
 
 const emptyMessage = computed(() => {
+	if (props.loading) return __("Loading transactions…");
+	if (props.error) return props.error;
+	if (props.serverMode && searchQuery.value.trim()) return __("No match for your search");
 	if (props.rows.length && searchQuery.value) return __("No match for your search");
 	return props.placeholder || __("No data available");
 });
 
 const filteredRows = computed(() => {
+	if (props.serverMode) return props.rows;
 	const q = searchQuery.value.trim().toLowerCase();
 	if (!q || !props.searchFields.length) return props.rows;
 	return props.rows.filter((row) =>
@@ -217,6 +277,7 @@ const filteredRows = computed(() => {
 });
 
 const sortedRows = computed(() => {
+	if (props.serverMode) return props.rows;
 	if (!sortField.value) return filteredRows.value;
 	const field = sortField.value;
 	const col = props.columns.find((c) => c.field === field);
@@ -231,6 +292,16 @@ const sortedRows = computed(() => {
 		if (numeric) return (Number(va) - Number(vb)) * dir;
 		return String(va).localeCompare(String(vb)) * dir;
 	});
+});
+
+const pageStatus = computed(() => {
+	if (props.loading) return __("Loading transactions…");
+	if (props.error) return props.error;
+	return __("Showing {0}–{1} of {2}", [
+		props.total ? props.offset + 1 : 0,
+		props.offset + props.rows.length,
+		props.total,
+	]);
 });
 
 function onDocumentClick(event) {
@@ -313,6 +384,22 @@ watch(
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
+}
+
+.rec-table__pagination {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+
+	label {
+		margin: 0;
+	}
+	button:focus-visible,
+	select:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+	}
 }
 
 .rec-table__toolbar {
