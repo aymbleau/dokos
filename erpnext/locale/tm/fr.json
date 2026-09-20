@@ -377,6 +377,7 @@
  "Account {0} cannot be disabled as it is already set as {1} for {2}.": "Le compte {0} ne peut pas être désactivé car il est déjà défini comme {1} pour {2}.",
  "Account {0} carries a balance before {1} but does not belong to company {2}.": "Le compte {0} présente un solde avant {1} mais n'appartient pas à l'entreprise {2}.",
  "Account {0} carries an opening balance but has no account number. The FEC requires one on every line.": "Le compte {0} présente un solde d'ouverture mais ne dispose pas de numéro de compte. Le FEC exige un numéro de compte sur chaque ligne.",
+ "Account {0} does not belong to Company {1}": "Le compte {0} n'appartient pas à la société {1}",
  "Account {0} does not belong to company {1}": "Le compte {0} n'appartient pas à la société {1}",
  "Account {0} does not exist": "Compte {0} n'existe pas",
  "Account {0} does not exists": "Le compte {0} n'existe pas",

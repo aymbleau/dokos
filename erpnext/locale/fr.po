@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-19 03:14+0000\n"
+"POT-Creation-Date: 2026-09-20 03:14+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -2579,6 +2579,11 @@ msgstr "Le compte {0} présente un solde avant {1} mais n'appartient pas à l'en
 #, python-brace-format
 msgid "Account {0} carries an opening balance but has no account number. The FEC requires one on every line."
 msgstr "Le compte {0} présente un solde d'ouverture mais ne dispose pas de numéro de compte. Le FEC exige un numéro de compte sur chaque ligne."
+
+#: erpnext/stock/doctype/warehouse/warehouse.py:83
+#, python-brace-format
+msgid "Account {0} does not belong to Company {1}"
+msgstr "Le compte {0} n'appartient pas à la société {1}"
 
 #: erpnext/accounts/doctype/budget/budget.py:162
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:34
@@ -15156,7 +15161,7 @@ msgstr "Une tâche enfant existe pour cette tâche. Vous ne pouvez pas supprimer
 msgid "Child nodes can be only created under 'Group' type nodes"
 msgstr "Les nœuds enfants ne peuvent être créés que sous des nœuds de type 'Groupe'"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:125
+#: erpnext/stock/doctype/warehouse/warehouse.py:136
 msgid "Child warehouse exists for this warehouse. You can not delete this warehouse."
 msgstr "Des entrepôts enfants existent pour cet entrepôt. Vous ne pouvez pas supprimer cet entrepôt."
 
@@ -18306,7 +18311,7 @@ msgstr "Convertir la description de l'article en HTML propre dans les transactio
 msgid "Convert to Group"
 msgstr "Convertir en groupe"
 
-#: erpnext/stock/doctype/warehouse/warehouse.js:53
+#: erpnext/stock/doctype/warehouse/warehouse.js:59
 msgctxt "Warehouse"
 msgid "Convert to Group"
 msgstr "Convertir en groupe"
@@ -18315,7 +18320,7 @@ msgstr "Convertir en groupe"
 msgid "Convert to Item Based Reposting"
 msgstr "Convertir en repostage basé sur les articles"
 
-#: erpnext/stock/doctype/warehouse/warehouse.js:52
+#: erpnext/stock/doctype/warehouse/warehouse.js:58
 msgctxt "Warehouse"
 msgid "Convert to Ledger"
 msgstr "Convertir en grand livre"
@@ -32600,7 +32605,7 @@ msgstr "Genre"
 msgid "General Ledger"
 msgstr "Grand livre"
 
-#: erpnext/stock/doctype/warehouse/warehouse.js:82
+#: erpnext/stock/doctype/warehouse/warehouse.js:88
 msgctxt "Warehouse"
 msgid "General Ledger"
 msgstr "Grand livre"
@@ -54887,7 +54892,7 @@ msgstr "Veuillez d'abord créer les modèles de taxes d'article"
 msgid "Please create the Tax Categories first (step 1)"
 msgstr "Veuillez d'abord créer les catégories de taxes (étape 1)"
 
-#: erpnext/accounts/doctype/subscription/subscription_transaction.py:379
+#: erpnext/accounts/doctype/subscription/subscription_transaction.py:385
 msgid "Please define a default company bank account"
 msgstr "Veuillez définir un compte bancaire par défaut pour votre société"
 
@@ -74968,7 +74973,7 @@ msgstr "Stock disponible"
 #. Label of a Workspace Sidebar Item
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 #: erpnext/stock/doctype/item/item.js:189
-#: erpnext/stock/doctype/warehouse/warehouse.js:62
+#: erpnext/stock/doctype/warehouse/warehouse.js:68
 #: erpnext/stock/report/stock_balance/stock_balance.json
 #: erpnext/stock/report/warehouse_wise_stock_balance/warehouse_wise_stock_balance.py:107
 #: erpnext/stock/sidebar/stock/stock.json
@@ -75805,7 +75810,7 @@ msgstr "Le stock ne peut pas être mis à jour car la facture contient un articl
 msgid "Stock cannot be updated for Purchase Invoice {0} because a Purchase Receipt {1} has already been created for this transaction. Please disable the 'Update Stock' checkbox in the Purchase Invoice and save the invoice."
 msgstr "Le stock ne peut pas être mis à jour pour la facture d'achat {0} car un bon de réception {1} a déjà été créé pour cette transaction. Veuillez décocher la case 'Mettre à jour le stock' dans la facture d'achat et enregistrer la facture."
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:147
+#: erpnext/stock/doctype/warehouse/warehouse.py:158
 msgid "Stock entries exist with the old account. Changing the account may lead to a mismatch between the warehouse closing balance and the account closing balance. The overall closing balance will still match, but not for the specific account."
 msgstr "Des écritures de stock existent avec l'ancien compte. Le changement de compte peut entraîner une incohérence entre le solde de clôture de l'entrepôt et le solde de clôture du compte. Le solde global restera cohérent, mais pas pour le compte spécifique."
 
@@ -76587,7 +76592,7 @@ msgstr "Abonnement / Répétition"
 msgid "Subscription Details"
 msgstr "Détails de l'abonnement"
 
-#: erpnext/accounts/doctype/subscription/subscription_transaction.py:300
+#: erpnext/accounts/doctype/subscription/subscription_transaction.py:306
 msgid "Subscription Grand Total Simulation Error"
 msgstr "Erreur de simulation du total TTC dans un abonnement"
 
@@ -87144,8 +87149,8 @@ msgstr "Paramètres vidéo"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:207
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.js:218
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:381
-#: erpnext/stock/doctype/warehouse/warehouse.js:69
-#: erpnext/stock/doctype/warehouse/warehouse.js:90
+#: erpnext/stock/doctype/warehouse/warehouse.js:75
+#: erpnext/stock/doctype/warehouse/warehouse.js:96
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js:50
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.js:66
 msgid "View"
@@ -87941,7 +87946,7 @@ msgstr "Balance des stocks par entrepôt"
 msgid "Warehouse and Reference"
 msgstr "Entrepôt et Référence"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:122
+#: erpnext/stock/doctype/warehouse/warehouse.py:133
 msgid "Warehouse can not be deleted as stock ledger entry exists for this warehouse."
 msgstr "L'entrepôt ne peut pas être supprimé car il existe des écritures de stock pour cet entrepôt."
 
@@ -87957,7 +87962,7 @@ msgstr "L'entrepôt est obligatoire"
 msgid "Warehouse is required to get producible FG Items"
 msgstr "L'entrepôt est requis pour obtenir les articles finis productibles"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:275
+#: erpnext/stock/doctype/warehouse/warehouse.py:286
 #, python-brace-format
 msgid "Warehouse not found against the account {0}"
 msgstr "Aucun entrepôt trouvé pour le compte {0}"
@@ -87978,7 +87983,7 @@ msgstr "Âge et valeur du stock par entrepôt et par article"
 msgid "Warehouse wise Stock Value"
 msgstr "Valeur du stock par entrepôt"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:116
+#: erpnext/stock/doctype/warehouse/warehouse.py:127
 #, python-brace-format
 msgid "Warehouse {0} can not be deleted as quantity exists for Item {1}"
 msgstr "L'entrepôt {0} ne peut pas être supprimé car il existe une quantité pour l'article {1}"
@@ -87994,7 +87999,7 @@ msgstr "L'entrepôt {0} n'appartient pas à la société {1}."
 msgid "Warehouse {0} does not belong to company {1}"
 msgstr "L'entrepôt {0} n'appartient pas à la société {1}"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:328
+#: erpnext/stock/doctype/warehouse/warehouse.py:339
 #: erpnext/stock/report/stock_qty_vs_serial_no_count/stock_qty_vs_serial_no_count.py:119
 #, python-brace-format
 msgid "Warehouse {0} does not exist"
@@ -88024,15 +88029,15 @@ msgstr "Entreposage : {0} n'appartient pas à {1}"
 msgid "Warehouses"
 msgstr "Entrepôts"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:169
+#: erpnext/stock/doctype/warehouse/warehouse.py:180
 msgid "Warehouses with child nodes cannot be converted to ledger"
 msgstr "Les entrepôts avec des nœuds enfants ne peuvent pas être convertis en grand livre"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:179
+#: erpnext/stock/doctype/warehouse/warehouse.py:190
 msgid "Warehouses with existing transaction can not be converted to group."
 msgstr "Les entrepôts avec des transactions existantes ne peuvent pas être convertis en groupe."
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:171
+#: erpnext/stock/doctype/warehouse/warehouse.py:182
 msgid "Warehouses with existing transaction can not be converted to ledger."
 msgstr "Les entrepôts avec des transactions existantes ne peuvent pas être convertis en grand livre."
 
@@ -88144,7 +88149,7 @@ msgstr "Avertissement sur le stock négatif"
 msgid "Warning!"
 msgstr "Attention !"
 
-#: erpnext/stock/doctype/warehouse/warehouse.py:144
+#: erpnext/stock/doctype/warehouse/warehouse.py:155
 msgid "Warning: Account changed for warehouse"
 msgstr "Avertissement : Le compte a été modifié pour l'entrepôt"
 
