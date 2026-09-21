@@ -2203,7 +2203,11 @@ def make_inter_company_purchase_order(source_name: str, target_doc: str | Docume
 
 @frappe.whitelist()
 def create_pick_list(source_name: str, target_doc: str | dict | Document | None = None):
-	from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
+	# @dokos: v5-dev resolves product bundles through packed_item.get_product_bundle_name
+	# (which honours the row-selected product_bundle_name); upstream's is_product_bundle
+	# lives in packed_item only on develop. Importing it here raises ImportError on every
+	# "Create > Pick List" from a Sales Order.
+	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
 
 	def validate_sales_order():
 		so = frappe.get_doc("Sales Order", source_name)
