@@ -4,6 +4,7 @@
  "creation": "2020-04-09 01:32:51.332301",
  "doctype": "DocType",
  "document_type": "Document",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/journal-entry-template",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
@@ -112,14 +113,9 @@
    "label": "Color"
   }
  ],
- "links": [
-  {
-   "group": "Journal Entries",
-   "link_doctype": "Journal Entry",
-   "link_fieldname": "from_template"
-  }
- ],
- "modified": "2025-04-20 22:16:38.143085",
+ "links": [],
+ "icon": "notebook-text",
+ "modified": "2024-03-27 13:09:58.814734",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry Template",

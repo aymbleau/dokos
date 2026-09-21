@@ -3,6 +3,8 @@
  "autoname": "field:goal",
  "creation": "2018-10-02 12:17:41.727541",
  "doctype": "DocType",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/quality_goal",
+ "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "procedure_tab",
@@ -96,50 +98,14 @@
    "options": "Quality Goal Objective"
   },
   {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "reviews_tab",
-   "fieldtype": "Tab Break",
-   "label": "Reviews"
-  },
-  {
-   "fieldname": "quality_reviews_html",
-   "fieldtype": "HTML",
-   "label": "Quality Reviews"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "monitoring_tab",
-   "fieldtype": "Tab Break",
-   "label": "Monitoring"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "section_break_uuzw",
-   "fieldtype": "Section Break"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "risks_tab",
-   "fieldtype": "Tab Break",
-   "label": "Risks"
-  },
-  {
-   "fieldname": "risks_html",
-   "fieldtype": "HTML",
-   "label": "Risks HTML"
-  },
-  {
-   "fieldname": "section_break_mfcp",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "risks",
-   "fieldtype": "Table",
-   "hidden": 1,
-   "label": "Risks",
-   "options": "Quality Goal Risks"
+   "fieldname": "goal",
+   "fieldtype": "Data",
+   "label": "Goal",
+   "reqd": 1,
+   "unique": 1
   }
  ],
+ "icon": "target",
  "index_web_pages_for_search": 1,
  "links": [],
  "modified": "2026-04-05 21:02:45.965478",

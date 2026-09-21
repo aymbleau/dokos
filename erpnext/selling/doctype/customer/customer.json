@@ -8,6 +8,7 @@
  "description": "Buyer of Goods and Services.",
  "doctype": "DocType",
  "document_type": "Setup",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/customer",
  "engine": "InnoDB",
  "field_order": [
   "details_tab",
@@ -832,8 +833,7 @@
    "fieldtype": "Section Break"
   }
  ],
- "grid_page_length": 50,
- "icon": "user-star",
+ "icon": "user-round",
  "idx": 363,
  "image_field": "image",
  "index_web_pages_for_search": 1,

@@ -1635,8 +1635,7 @@
    "print_hide": 1
   }
  ],
- "icon": "calendar-range",
- "is_sealed": 1,
+ "icon": "receipt-text",
  "is_submittable": 1,
  "links": [],
  "modified": "2026-08-21 23:11:45.029925",

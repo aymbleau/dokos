@@ -7,6 +7,7 @@
  "default_view": "Tree",
  "doctype": "DocType",
  "document_type": "Setup",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/supplier-group",
  "engine": "InnoDB",
  "field_order": [
   "supplier_group_name",
@@ -119,7 +120,7 @@
    "options": "Role Profile"
   }
  ],
- "icon": "fa fa-flag",
+ "icon": "users",
  "idx": 1,
  "index_web_pages_for_search": 1,
  "is_tree": 1,
