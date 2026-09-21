@@ -833,7 +833,8 @@
    "fieldtype": "Section Break"
   }
  ],
- "icon": "user-round",
+ "grid_page_length": 50,
+ "icon": "user-star",
  "idx": 363,
  "image_field": "image",
  "index_web_pages_for_search": 1,

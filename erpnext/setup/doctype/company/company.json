@@ -1238,7 +1238,7 @@
   }
  ],
  "grid_page_length": 50,
- "icon": "building-complex",
+ "icon": "building",
  "idx": 1,
  "image_field": "company_logo",
  "is_tree": 1,

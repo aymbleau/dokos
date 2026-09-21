@@ -103,6 +103,7 @@
   }
  ],
  "icon": "landmark",
+ "image_field": "bank_logo",
  "links": [],
  "modified": "2026-08-21 23:11:39.423431",
  "modified_by": "Administrator",

@@ -51,7 +51,7 @@
    "options": "1"
   }
  ],
- "hide_toolbar": 0,
+ "hide_toolbar": 1,
  "icon": "settings",
  "issingle": 1,
  "links": [],
