@@ -816,12 +816,10 @@ def create_bulk_payment_entry_and_reconcile(
 			paid_from = account
 			paid_to = transaction_account
 
-		# @dokos: keep the entry currency-aware so foreign-currency accounts let Payment Entry
-		# derive the exchange rates instead of forcing a 1:1 conversion.
+		# @dokos: the bank side of the entry is always the *unsigned* unallocated amount; a
+		# partially reconciled transaction can carry a signed residual and Payment Entry refuses
+		# negative amounts. set_multi_currency_amounts() derives the party side from it.
 		amount = abs(flt(bank_transaction.unallocated_amount))
-		bank_currency = get_account_currency(transaction_account)
-		other_currency = get_account_currency(account)
-		is_multi_currency = bank_currency != other_currency
 
 		payment_entry_doc = frappe.get_doc(
 			{
@@ -834,8 +832,8 @@ def create_bulk_payment_entry_and_reconcile(
 				"party": party,
 				"paid_from": paid_from,
 				"paid_to": paid_to,
-				"paid_from_account_currency": bank_currency if is_withdrawal else other_currency,
-				"paid_to_account_currency": other_currency if is_withdrawal else bank_currency,
+				"paid_amount": amount,
+				"received_amount": amount,
 				"reference_date": bank_transaction.date,
 				"posting_date": bank_transaction.date,
 				"reference_no": (bank_transaction.reference_number or bank_transaction.description or "")[
@@ -844,23 +842,7 @@ def create_bulk_payment_entry_and_reconcile(
 			}
 		)
 
-		if is_multi_currency:
-			# The bank side of the transaction is always in the bank account currency; let
-			# Payment Entry.validate() compute the exchange rate and the other side amount.
-			exc_rate = get_exchange_rate(bank_currency, other_currency, bank_transaction.date)
-			if is_withdrawal:
-				payment_entry_doc.paid_amount = amount
-				payment_entry_doc.received_amount = flt(amount * exc_rate)
-			else:
-				payment_entry_doc.received_amount = amount
-				payment_entry_doc.paid_amount = flt(amount * exc_rate)
-		else:
-			payment_entry_doc.paid_amount = amount
-			payment_entry_doc.base_paid_amount = amount
-			payment_entry_doc.received_amount = amount
-			payment_entry_doc.base_received_amount = amount
-			payment_entry_doc.source_exchange_rate = 1
-			payment_entry_doc.target_exchange_rate = 1
+		set_multi_currency_amounts(payment_entry_doc)
 
 		payment_entry_doc.insert()
 		payment_entry_doc.submit()
@@ -901,7 +883,7 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment
 			"doctype": "Payment Entry",
 		}
 	)
-	reset_multicurrency_exchange_rates(payment_entry)  # @dokos
+	set_multi_currency_amounts(payment_entry)
 	payment_entry.insert()
 	payment_entry.submit()
 	transaction = reconcile_vouchers(
@@ -924,33 +906,36 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment
 	}
 
 
-def reset_multicurrency_exchange_rates(payment_entry):  # @dokos
-	"""When the payment involves a foreign currency, let Payment Entry.validate() derive the real
-	exchange rates (and the exchange gain/loss row) instead of trusting the rate sent by the
-	client. The /banking UI defaults source/target_exchange_rate to 1, and
-	PaymentEntry.set_source_exchange_rate() only recomputes when the rate is falsy, so a
-	hard-coded 1 would otherwise suppress the FX computation for foreign-currency invoices --
-	including the case where the party and bank accounts share a foreign currency that still
-	differs from the company currency.
-	"""
-	paid_from_currency = payment_entry.paid_from_account_currency or (
-		get_account_currency(payment_entry.paid_from) if payment_entry.paid_from else None
+def set_multi_currency_amounts(pe):
+	"""Set real exchange rates when the bank and party accounts differ in currency."""
+	# @dokos: preview_payment_entry() is whitelisted and runs on an in-flight, possibly
+	# half-filled document, so resolve nothing when the accounts are not set yet.
+	if not (pe.company and pe.paid_from and pe.paid_to):
+		return
+
+	company_currency = frappe.get_cached_value("Company", pe.company, "default_currency")
+	pe.paid_from_account_currency = frappe.get_cached_value("Account", pe.paid_from, "account_currency")
+	pe.paid_to_account_currency = frappe.get_cached_value("Account", pe.paid_to, "account_currency")
+
+	pe.source_exchange_rate = (
+		1.0
+		if pe.paid_from_account_currency == company_currency
+		else get_exchange_rate(pe.paid_from_account_currency, company_currency, pe.posting_date)
 	)
-	paid_to_currency = payment_entry.paid_to_account_currency or (
-		get_account_currency(payment_entry.paid_to) if payment_entry.paid_to else None
-	)
-	company_currency = (
-		frappe.get_cached_value("Company", payment_entry.company, "default_currency")
-		if payment_entry.company
-		else None
+	pe.target_exchange_rate = (
+		1.0
+		if pe.paid_to_account_currency == company_currency
+		else get_exchange_rate(pe.paid_to_account_currency, company_currency, pe.posting_date)
 	)
 
-	if company_currency and company_currency not in (paid_from_currency, paid_to_currency):
-		payment_entry.source_exchange_rate = 0
-		payment_entry.target_exchange_rate = 0
-	elif paid_from_currency and paid_to_currency and paid_from_currency != paid_to_currency:
-		payment_entry.source_exchange_rate = 0
-		payment_entry.target_exchange_rate = 0
+	# derive the party-side amount from the authoritative bank-side amount; Payment Entry books any
+	# rounding residual to Exchange Gain/Loss during validation (set_exchange_gain_loss)
+	if pe.payment_type == "Receive" and pe.source_exchange_rate:
+		base_amount = flt(pe.received_amount) * pe.target_exchange_rate
+		pe.paid_amount = flt(base_amount / pe.source_exchange_rate, pe.precision("paid_amount"))
+	elif pe.payment_type == "Pay" and pe.target_exchange_rate:
+		base_amount = flt(pe.paid_amount) * pe.source_exchange_rate
+		pe.received_amount = flt(base_amount / pe.target_exchange_rate, pe.precision("received_amount"))
 
 
 @frappe.whitelist()
@@ -967,7 +952,10 @@ def preview_payment_entry(payment_entry_doc: dict):  # @dokos
 			"doctype": "Payment Entry",
 		}
 	)
-	reset_multicurrency_exchange_rates(pe)
+	# @dokos: run the *same* helper as create_payment_entry_and_reconcile(), otherwise the
+	# preview shows rates and a difference the save path will not reproduce. The /banking UI
+	# defaults source/target_exchange_rate to 1 and only writes the previewed values back.
+	set_multi_currency_amounts(pe)
 	pe.setup_party_account_field()
 	pe.set_missing_values()
 	pe.set_exchange_rate()

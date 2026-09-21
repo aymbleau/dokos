@@ -5,6 +5,8 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+from unittest.mock import patch
+
 import frappe
 
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
@@ -122,7 +124,7 @@ class TestDokosBankReconciliationTestModuleIntegrity(ERPNextTestSuite):
 
 	def test_the_fork_only_helpers_stay_imported(self):
 		module = self._module()
-		for name in ("get_mode_of_payment_fee_account", "reset_multicurrency_exchange_rates"):
+		for name in ("get_mode_of_payment_fee_account",):
 			self.assertTrue(
 				hasattr(module, name),
 				f"@dokos {name} is no longer imported: the fork tests calling it raise NameError",
@@ -134,9 +136,129 @@ class TestDokosBankReconciliationTestModuleIntegrity(ERPNextTestSuite):
 			"test_deposit_matches_amount_received_in_bank_account",
 			"test_withdrawal_matches_amount_paid_from_bank_account",
 			"test_get_mode_of_payment_fee_account",
-			"test_reset_multicurrency_exchange_rates",
 		):
 			self.assertTrue(
 				callable(getattr(suite, name, None)),
 				f"@dokos TestBankReconciliationTool.{name} was dropped by an upstream re-import",
 			)
+
+
+class TestDokosBankReconciliationForkEndpoints(ERPNextTestSuite):
+	"""@dokos: ``preview_payment_entry`` and ``get_mode_of_payment_fee_account`` are fork-only
+	whitelisted endpoints the /banking SPA calls (``RecordPaymentModalContent``), and the desk
+	Bank Reconciliation page imports the second one at module level. MR !11964 (ft-pr-59144,
+	upstream #59144) rewrote the FX block around them and deleted both: the desk page became
+	unimportable and the SPA's live exchange-gain/loss preview and bank-charge prefill 404ed.
+	A port that rewrites this region must keep the endpoints whitelisted, not merely defined."""
+
+	@staticmethod
+	def _module():
+		from erpnext.accounts.doctype.bank_reconciliation_tool import (
+			bank_reconciliation_tool as module,
+		)
+
+		return module
+
+	def test_the_fork_only_endpoints_stay_whitelisted(self):
+		module = self._module()
+		for name in ("preview_payment_entry", "get_mode_of_payment_fee_account"):
+			fn = getattr(module, name, None)
+			self.assertTrue(callable(fn), f"@dokos {name} was dropped: its /banking caller 404s")
+			self.assertIn(
+				fn,
+				frappe.whitelisted,
+				f"@dokos {name} is no longer whitelisted: its /banking caller 404s",
+			)
+
+	def test_the_desk_page_import_of_the_fee_account_helper_resolves(self):
+		from erpnext.accounts.page.bank_reconciliation import bank_reconciliation as page
+
+		self.assertTrue(
+			callable(getattr(page, "get_mode_of_payment_fee_account", None)),
+			"@dokos the desk Bank Reconciliation page no longer imports the fee-account helper",
+		)
+
+	def test_the_preview_shares_the_save_paths_fx_helper(self):
+		"""@dokos: the preview must run the *same* helper as create_payment_entry_and_reconcile,
+		or the rates and difference shown in /banking are not the ones that get saved."""
+		import inspect
+
+		module = self._module()
+		preview = inspect.getsource(module.preview_payment_entry)
+		save = inspect.getsource(module.create_payment_entry_and_reconcile)
+		self.assertIn("set_multi_currency_amounts", preview)
+		self.assertIn("set_multi_currency_amounts", save)
+
+
+class TestDokosBankReconciliationSharedForeignCurrency(ERPNextTestSuite):
+	"""@dokos: the fork's dropped ``reset_multicurrency_exchange_rates`` existed for one case the
+	/banking UI hits and upstream used to get wrong -- the party account and the bank account
+	share a foreign currency that still differs from the company currency. MR !11964 converged on
+	upstream's ``set_multi_currency_amounts``; this pins that it still resolves a real rate on
+	both legs there instead of the 1:1 the SPA sends."""
+
+	def test_shared_foreign_currency_still_resolves_a_real_rate_on_both_legs(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool as module
+
+		pe = frappe._dict(
+			company="_Test Company",
+			paid_from="_Test Bank USD",
+			paid_to="_Test Payable USD",
+			payment_type="Pay",
+			paid_amount=100.0,
+			received_amount=100.0,
+			posting_date="2026-01-01",
+			precision=lambda _fieldname: 2,
+		)
+		currencies = {"_Test Company": "INR", "_Test Bank USD": "USD", "_Test Payable USD": "USD"}
+		with (
+			patch.object(frappe, "get_cached_value", side_effect=lambda _dt, name, _f: currencies[name]),
+			patch.object(module, "get_exchange_rate", return_value=3.0),
+		):
+			module.set_multi_currency_amounts(pe)
+
+		self.assertEqual((pe.source_exchange_rate, pe.target_exchange_rate), (3.0, 3.0))
+		# both legs share the currency, so the bank-side amount carries over untouched
+		self.assertEqual((pe.paid_amount, pe.received_amount), (100.0, 100.0))
+
+	def test_a_half_filled_preview_document_is_left_alone(self):
+		"""@dokos: preview_payment_entry is whitelisted and gets in-flight documents."""
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool as module
+
+		pe = frappe._dict(company="_Test Company", paid_from=None, paid_to=None, payment_type="Pay")
+		module.set_multi_currency_amounts(pe)  # must not raise
+		self.assertIsNone(pe.get("source_exchange_rate"))
+
+
+class TestDokosPaymentEntryUnreconciledLegs(ERPNextTestSuite):
+	"""@dokos: ``PaymentEntry.update_unreconciled_amount`` is a fork-only field pair that Bank
+	Transaction validates every allocation against. It used ``paid_amount`` for BOTH legs, which
+	is only right while paid_amount == received_amount. MR !11964 (ft-pr-59144, upstream #59144)
+	made the reconciliation tool derive the party side from the bank side, so a Receive's
+	paid_to leg became under-stated by the exchange rate and Bank Transaction rejected the
+	bank-side allocation with "allocated amount is greater than the unreconciled amount"."""
+
+	@staticmethod
+	def _pe(payment_type, paid_amount, received_amount):
+		pe = frappe.new_doc("Payment Entry")
+		pe.payment_type = payment_type
+		pe.paid_amount = paid_amount
+		pe.received_amount = received_amount
+		pe.update_unreconciled_amount()
+		return pe
+
+	def test_a_receive_is_unreconciled_for_its_bank_side_amount(self):
+		pe = self._pe("Receive", paid_amount=33.33, received_amount=100.0)
+		self.assertEqual(pe.unreconciled_to_amount, 100.0)
+		self.assertEqual(pe.unreconciled_from_amount, 0.0)
+		self.assertEqual(pe.unreconciled_amount, 100.0)
+
+	def test_a_pay_is_unreconciled_for_its_bank_side_amount(self):
+		pe = self._pe("Pay", paid_amount=100.0, received_amount=33.33)
+		self.assertEqual(pe.unreconciled_from_amount, 100.0)
+		self.assertEqual(pe.unreconciled_to_amount, 0.0)
+		self.assertEqual(pe.unreconciled_amount, 100.0)
+
+	def test_an_internal_transfer_keeps_both_legs_in_their_own_currency(self):
+		pe = self._pe("Internal Transfer", paid_amount=100.0, received_amount=33.33)
+		self.assertEqual((pe.unreconciled_from_amount, pe.unreconciled_to_amount), (100.0, 33.33))
