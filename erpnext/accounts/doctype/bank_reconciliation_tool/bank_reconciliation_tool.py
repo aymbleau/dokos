@@ -791,7 +791,6 @@ def create_bulk_payment_entry_and_reconcile(
 				"deposit",
 				"withdrawal",
 				"bank_account",
-				"company",
 				"currency",
 				"unallocated_amount",
 				"date",
@@ -817,12 +816,10 @@ def create_bulk_payment_entry_and_reconcile(
 			paid_from = account
 			paid_to = transaction_account
 
-		# @dokos: keep the entry currency-aware so foreign-currency accounts let Payment Entry
-		# derive the exchange rates instead of forcing a 1:1 conversion.
+		# @dokos: the bank side of the entry is always the *unsigned* unallocated amount; a
+		# partially reconciled transaction can carry a signed residual and Payment Entry refuses
+		# negative amounts. set_multi_currency_amounts() derives the party side from it.
 		amount = abs(flt(bank_transaction.unallocated_amount))
-		bank_currency = get_account_currency(transaction_account)
-		other_currency = get_account_currency(account)
-		is_multi_currency = bank_currency != other_currency
 
 		payment_entry_doc = frappe.get_doc(
 			{
@@ -835,8 +832,8 @@ def create_bulk_payment_entry_and_reconcile(
 				"party": party,
 				"paid_from": paid_from,
 				"paid_to": paid_to,
-				"paid_amount": bank_transaction.unallocated_amount,
-				"received_amount": bank_transaction.unallocated_amount,
+				"paid_amount": amount,
+				"received_amount": amount,
 				"reference_date": bank_transaction.date,
 				"posting_date": bank_transaction.date,
 				"reference_no": (bank_transaction.reference_number or bank_transaction.description or "")[
@@ -911,6 +908,11 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment
 
 def set_multi_currency_amounts(pe):
 	"""Set real exchange rates when the bank and party accounts differ in currency."""
+	# @dokos: preview_payment_entry() is whitelisted and runs on an in-flight, possibly
+	# half-filled document, so resolve nothing when the accounts are not set yet.
+	if not (pe.company and pe.paid_from and pe.paid_to):
+		return
+
 	company_currency = frappe.get_cached_value("Company", pe.company, "default_currency")
 	pe.paid_from_account_currency = frappe.get_cached_value("Account", pe.paid_from, "account_currency")
 	pe.paid_to_account_currency = frappe.get_cached_value("Account", pe.paid_to, "account_currency")
@@ -934,6 +936,48 @@ def set_multi_currency_amounts(pe):
 	elif pe.payment_type == "Pay" and pe.target_exchange_rate:
 		base_amount = flt(pe.paid_amount) * pe.source_exchange_rate
 		pe.received_amount = flt(base_amount / pe.target_exchange_rate, pe.precision("received_amount"))
+
+
+@frappe.whitelist()
+def preview_payment_entry(payment_entry_doc: dict):  # @dokos
+	"""Compute amounts for an in-flight Payment Entry without saving it.
+
+	Lets the /banking UI show the server-computed exchange gain/loss row and the net
+	difference for multi-currency payments before the user submits. Returns the PE as a dict
+	with `deductions`, `difference_amount`, `unallocated_amount` and the resolved exchange rates.
+	"""
+	pe = frappe.get_doc(
+		{
+			**payment_entry_doc,
+			"doctype": "Payment Entry",
+		}
+	)
+	# @dokos: run the *same* helper as create_payment_entry_and_reconcile(), otherwise the
+	# preview shows rates and a difference the save path will not reproduce. The /banking UI
+	# defaults source/target_exchange_rate to 1 and only writes the previewed values back.
+	set_multi_currency_amounts(pe)
+	pe.setup_party_account_field()
+	pe.set_missing_values()
+	pe.set_exchange_rate()
+	pe.set_amounts()
+	return pe.as_dict()
+
+
+@frappe.whitelist()
+def get_mode_of_payment_fee_account(mode_of_payment: str | None = None, company: str | None = None):  # @dokos
+	"""Return the bank-fee account configured on a Mode of Payment for a company.
+
+	Used by the reconciliation UIs to pre-fill the bank-charges deduction row when a
+	foreign-currency invoice is paid. Returns None when no fee account is configured.
+	"""
+	if not mode_of_payment or not company:
+		return None
+
+	return frappe.db.get_value(
+		"Mode of Payment Account",
+		{"parent": mode_of_payment, "company": company},
+		"fee_account",
+	)
 
 
 @frappe.whitelist(methods=["GET"])

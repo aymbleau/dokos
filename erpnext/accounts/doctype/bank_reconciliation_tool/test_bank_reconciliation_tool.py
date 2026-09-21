@@ -16,7 +16,6 @@ from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool 
 	get_bank_transactions,
 	get_linked_payments,
 	get_mode_of_payment_fee_account,  # @dokos
-	reset_multicurrency_exchange_rates,  # @dokos
 )
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
 from erpnext.accounts.test.accounts_mixin import AccountsTestMixin
@@ -242,6 +241,25 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 		self.assertIn("1 Transaction Partially Reconciled", singular)
 		plural, _ = get_auto_reconcile_message(["p1", "p2"], [])
 		self.assertIn("2 Transactions Partially Reconciled", plural)
+
+	def test_get_mode_of_payment_fee_account(self):
+		# @dokos: the helper resolves the bank-fee account configured on a Mode of Payment.
+		mop = frappe.get_doc(
+			{
+				"doctype": "Mode of Payment",
+				"mode_of_payment": "_Test MOP With Fee",
+				"type": "Bank",
+				"accounts": [
+					{"company": self.company, "default_account": self.bank, "fee_account": self.bank}
+				],
+			}
+		).insert(ignore_if_duplicate=True)
+
+		self.assertEqual(get_mode_of_payment_fee_account(mop.name, self.company), self.bank)
+		# No fee account configured / unknown mode of payment / missing args -> None
+		self.assertIsNone(get_mode_of_payment_fee_account("Cash", self.company))
+		self.assertIsNone(get_mode_of_payment_fee_account(None, self.company))
+		self.assertIsNone(get_mode_of_payment_fee_account(mop.name, None))
 
 	def test_multi_currency_pay_converts_and_balances(self):
 		# withdrawal from an INR bank paying a USD supplier; rate 3.0 makes 100/3 non-exact

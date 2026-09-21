@@ -1587,11 +1587,17 @@ class PaymentEntry(AccountsController):
 		self.set_unallocated_amount()
 
 	def update_unreconciled_amount(self):
+		# @dokos: each leg is unreconciled in *its own* account currency -- paid_from is settled
+		# with paid_amount, paid_to with received_amount. They only coincide on a same-currency
+		# payment; on a multi-currency one (bank reconciliation derives the party side from the
+		# bank side, see set_multi_currency_amounts) using paid_amount on both legs under-states
+		# a Receive by the exchange rate, and Bank Transaction then refuses the bank-side
+		# allocation as "greater than the unreconciled amount".
 		self.unreconciled_from_amount = (
 			self.paid_amount if self.payment_type in ("Pay", "Internal Transfer") else 0.0
 		)
 		self.unreconciled_to_amount = (
-			self.paid_amount if self.payment_type in ("Receive", "Internal Transfer") else 0.0
+			self.received_amount if self.payment_type in ("Receive", "Internal Transfer") else 0.0
 		)
 		self.unreconciled_amount = flt(self.unreconciled_from_amount) + flt(self.unreconciled_to_amount)
 

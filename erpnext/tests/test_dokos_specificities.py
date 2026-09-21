@@ -145,11 +145,30 @@ Bank statement import (CSV + OFX)
   when it is paid_from (commit cca0f2cc033, MR !11716). Fork-only and untagged until MR !11884
                                                             -> HERE
   (TestDokosBankReconciliationBankSideAmount)
-- test_bank_reconciliation_tool.py keeps get_mode_of_payment_fee_account and
-  reset_multicurrency_exchange_rates imported (used by their own @dokos tests below), and keeps
-  the four fork-owned test methods a wholesale re-import of the upstream test file deletes
-  (MR !11884 / ft-pr-58688 dropped both imports and both bank-side-amount tests)   -> HERE
+- test_bank_reconciliation_tool.py keeps get_mode_of_payment_fee_account imported (used by its
+  own @dokos test below), and keeps the three fork-owned test methods a wholesale re-import of
+  the upstream test file deletes (MR !11884 / ft-pr-58688 dropped both imports and both
+  bank-side-amount tests; MR !11964 / ft-pr-59144 ate test_get_mode_of_payment_fee_account)
+                                                            -> HERE
   (TestDokosBankReconciliationTestModuleIntegrity)
+
+Multi-currency FX convergence port (PR #59144, MR !11964)
+- preview_payment_entry and get_mode_of_payment_fee_account stay whitelisted: the /banking SPA
+  (RecordPaymentModalContent) calls both, and the desk Bank Reconciliation page imports the
+  second at module level, so dropping them makes that page unimportable
+                                                            -> HERE (TestDokosBankReconciliationForkEndpoints)
+- preview_payment_entry runs the same FX helper as create_payment_entry_and_reconcile, so the
+  rates and difference /banking shows are the ones that get saved
+                                                            -> HERE (TestDokosBankReconciliationForkEndpoints)
+- set_multi_currency_amounts resolves a real rate on BOTH legs when the party and bank accounts
+  share a foreign currency that still differs from the company currency -- the case the fork's
+  superseded reset_multicurrency_exchange_rates owned -- and leaves a half-filled preview
+  document alone                                            -> HERE
+  (TestDokosBankReconciliationSharedForeignCurrency)
+- PaymentEntry.update_unreconciled_amount settles each leg in its OWN currency: paid_from with
+  paid_amount, paid_to with received_amount. Using paid_amount on both under-states a
+  multi-currency Receive and Bank Transaction then rejects the bank-side allocation
+                                                            -> HERE (TestDokosPaymentEntryUnreconciledLegs)
 
 Whitelisted-method permission scoping port (PR #59100, MR !11904)
 - pos_invoice.get_stock_availability keeps the product_bundle param -> HERE (TestDokosPermissionScopingPort)
@@ -761,8 +780,11 @@ from erpnext.tests.dokos_specificities.accounts_service_extraction import (
 )
 from erpnext.tests.dokos_specificities.bank_reconciliation import (
 	TestDokosBankReconciliationBankSideAmount,
+	TestDokosBankReconciliationForkEndpoints,
+	TestDokosBankReconciliationSharedForeignCurrency,
 	TestDokosBankReconciliationTestModuleIntegrity,
 	TestDokosBankReconciliationUnallocatedAmountSign,
+	TestDokosPaymentEntryUnreconciledLegs,
 )
 from erpnext.tests.dokos_specificities.bank_statement import (
 	TestDokosBankStatementUpload,
@@ -912,8 +934,11 @@ __all__ = [
 	"TestDokosAccountsPostgresPort",
 	"TestDokosAccountsServiceExtraction",
 	"TestDokosBankReconciliationBankSideAmount",
+	"TestDokosBankReconciliationForkEndpoints",
+	"TestDokosBankReconciliationSharedForeignCurrency",
 	"TestDokosBankReconciliationTestModuleIntegrity",
 	"TestDokosBankReconciliationUnallocatedAmountSign",
+	"TestDokosPaymentEntryUnreconciledLegs",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomCreatorItemSelection",
