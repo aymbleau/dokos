@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-20 03:14+0000\n"
+"POT-Creation-Date: 2026-09-21 03:15+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -2175,7 +2175,7 @@ msgstr "Selon la nomenclature {0}, l'article '{1}' est manquant dans l'entrée d
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 #: erpnext/accounts/doctype/tax_withholding_account/tax_withholding_account.json
 #: erpnext/accounts/doctype/unreconcile_payment_entries/unreconcile_payment_entries.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:334
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:394
 #: erpnext/accounts/report/account_balance/account_balance.py:21
 #: erpnext/accounts/report/budget_variance_report/budget_variance_report.py:303
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py:321
@@ -2715,7 +2715,7 @@ msgstr "Comptable"
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 #: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:97
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:129
 #: erpnext/accounts/workspace/accounting/accounting.json
 #: erpnext/buying/doctype/supplier/supplier.json
 #: erpnext/desktop_icon/accounting.json
@@ -5813,7 +5813,7 @@ msgstr "Alias"
 #: erpnext/accounts/doctype/payment_terms_template/payment_terms_template.json
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:86
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:118
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.json
 #: erpnext/buying/doctype/supplier/supplier.json
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:94
@@ -6141,7 +6141,7 @@ msgstr "Alloué"
 #: erpnext/accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.json
 #: erpnext/accounts/doctype/purchase_invoice_advance/purchase_invoice_advance.json
 #: erpnext/accounts/doctype/unreconcile_payment_entries/unreconcile_payment_entries.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:140
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:172
 #: erpnext/accounts/report/gross_profit/gross_profit.py:413
 #: erpnext/public/js/utils/unreconcile.js:87
 msgid "Allocated Amount"
@@ -7166,7 +7166,7 @@ msgstr "Amortissements - Dépréciations"
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 #: erpnext/accounts/doctype/tax_payment/tax_payment.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:72
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:157
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:189
 #: erpnext/accounts/print_format/payment_receipt_voucher/payment_receipt_voucher.html:10
 #: erpnext/accounts/report/bank_clearance_summary/bank_clearance_summary.py:44
 #: erpnext/accounts/report/bank_transaction_categories/bank_transaction_categories.py:17
@@ -9628,14 +9628,11 @@ msgstr "Rapprocher automatiquement"
 msgid "Autoliquidation"
 msgstr "Autoliquidation"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:36
-msgid "Automatic reconciliation"
-msgstr "Réconciliation automatique"
-
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:560
 msgid "Automatic reconciliation completed"
 msgstr "Rapprochement automatique terminé"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:345
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:550
 msgid "Automatic reconciliation in progress"
 msgstr "Rapprochement automatique en cours"
@@ -9702,6 +9699,10 @@ msgstr "Valider automatiquement les écritures comptables de réévaluation"
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Automatically process deferred Accounting entry"
 msgstr "Traiter automatiquement les écritures comptables différées"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:56
+msgid "Automatically reconcile this page"
+msgstr "Rapprocher automatiquement cette page"
 
 #. Label of the automatically_run_rules_on_unreconciled_transactions (Check)
 #. field in DocType 'Accounts Settings'
@@ -10832,7 +10833,7 @@ msgstr "Catégorie bancaire"
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:141
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:228
 #: erpnext/accounts/doctype/invoice_discounting/invoice_discounting.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:469
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:489
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationActions.vue:165
 #: erpnext/accounts/utils.py:2921
 #: erpnext/public/js/accounts/quick_payment_panel.js:128
@@ -11185,13 +11186,17 @@ msgstr "Débit du compte bancaire pour un dépôt"
 msgid "Bank account {0} already exists and could not be created again"
 msgstr "Le compte bancaire {0} existe déjà et ne peut pas être créé une seconde fois"
 
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py:73
+msgid "Bank account, start date and end date are required."
+msgstr "Le compte bancaire, la date de début et la date de fin sont obligatoires."
+
 #: erpnext/erpnext_integrations/doctype/plaid_settings/plaid_settings.js:161
 msgid "Bank accounts added"
 msgstr "Comptes bancaires ajoutés"
 
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:23
 #: cashflow/src/components/CellDetails.vue:321
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:99
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:131
 msgid "Bank category"
 msgstr "Catégorie bancaire"
 
@@ -14382,15 +14387,15 @@ msgstr "Budget de trésorerie"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
 #: erpnext/accounts/doctype/tax_payment/tax_payment.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:150
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:248
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:255
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:182
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:304
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:311
 #: erpnext/setup/install.py:278
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Cash Flow Category"
 msgstr "Catégorie de cash-flow"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:249
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:305
 #, python-brace-format
 msgid "Cash Flow Category for {0} transactions"
 msgstr "Catégorie de flux de trésorerie pour les transactions {0}"
@@ -14660,7 +14665,7 @@ msgstr "Catégorie proposée pour les encaissements de ce client avant leur rapp
 msgid "Category proposed for this supplier's payments before they are reconciled"
 msgstr "Catégorie proposée pour les paiements de ce fournisseur avant leur rapprochement"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:272
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:328
 msgid "Category saved"
 msgstr "Catégorie enregistrée"
 
@@ -15372,7 +15377,7 @@ msgstr "Cliquez sur ce bouton si vous rencontrez une erreur de stock négatif po
 msgid "Click to add email / phone"
 msgstr "Cliquer pour ajouter un email/téléphone"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:109
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:141
 msgid "Click to categorise"
 msgstr "Cliquez pour catégoriser"
 
@@ -18595,7 +18600,7 @@ msgstr "Calcul des coûts"
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/accounts/doctype/sales_taxes_and_charges/sales_taxes_and_charges.json
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:362
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:422
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:28
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:47
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:30
@@ -19797,7 +19802,7 @@ msgstr "Créer une variante avec l'image du modèle."
 msgid "Create an incoming stock transaction for the Item."
 msgstr "Créer une transaction de stock entrant pour l'article."
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:407
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:467
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:705
 msgid "Create and reconcile"
 msgstr "Créer et réconcilier"
@@ -20093,8 +20098,8 @@ msgstr ""
 #: erpnext/accounts/doctype/bank_transaction_rule_accounts/bank_transaction_rule_accounts.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:39
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:132
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:377
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:164
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:437
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:12
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:240
 #: erpnext/accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.py:148
@@ -21969,7 +21974,7 @@ msgstr "Méthode de récupération des données"
 #: erpnext/accounts/doctype/sales_invoice_reference/sales_invoice_reference.json
 #: erpnext/accounts/doctype/share_transfer/share_transfer.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:65
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:119
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:151
 #: erpnext/accounts/report/account_balance/account_balance.js:15
 #: erpnext/accounts/report/accounts_payable/accounts_payable.html:131
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:132
@@ -22349,8 +22354,8 @@ msgstr "Cher Administrateur système,"
 #: erpnext/accounts/doctype/bank_transaction_rule_accounts/bank_transaction_rule_accounts.json
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:38
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:124
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:368
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:156
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:428
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:11
 #: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:233
 #: erpnext/accounts/report/cheques_and_deposits_incorrectly_cleared/cheques_and_deposits_incorrectly_cleared.py:141
@@ -24615,7 +24620,7 @@ msgstr "Élimination de l'amortissement réalisée par rétrocession"
 #: erpnext/accounts/doctype/subscription_plan/subscription_plan.json
 #: erpnext/accounts/doctype/subscription_plan_detail/subscription_plan_detail.json
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:121
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:153
 #: erpnext/accounts/report/delivered_items_to_be_billed/delivered_items_to_be_billed.py:73
 #: erpnext/accounts/report/gross_profit/gross_profit.py:337
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:173
@@ -37387,6 +37392,10 @@ msgstr "Série de nommage invalide (. manquant) pour {0}"
 msgid "Invalid operator '{0}'"
 msgstr "Opérateur invalide '{0}'"
 
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py:83
+msgid "Invalid pagination values."
+msgstr "Valeurs de pagination non valides."
+
 #: erpnext/accounts/doctype/payment_request/payment_request.py:1264
 msgid "Invalid parameter. 'dn' should be of type str"
 msgstr "Paramètre invalide. 'dn' doit être de type str"
@@ -37400,6 +37409,10 @@ msgstr "Type de partie invalide : {0}"
 #, python-brace-format
 msgid "Invalid range. Use the format {0}"
 msgstr "Plage invalide. Utilisez le format {0}"
+
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py:81
+msgid "Invalid reconciliation status."
+msgstr "Statut de rapprochement non valide."
 
 #: erpnext/controllers/queries.py:1253
 msgid "Invalid reference"
@@ -37439,6 +37452,10 @@ msgstr "Champ de sous-traitance invalide : {0}"
 #: erpnext/accounts/services/taxes.py:209
 msgid "Invalid tax master doctype"
 msgstr "DocType de taxe invalide"
+
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py:85
+msgid "Invalid transaction sort order."
+msgstr "Ordre de tri des transactions non valide."
 
 #: erpnext/buying/doctype/supplier/supplier.py:251
 #: erpnext/selling/doctype/customer/customer.py:912
@@ -40861,7 +40878,7 @@ msgstr "Les écritures de journal associées ({0}) on été déliées"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/accounts/doctype/payment_reconciliation_invoice/payment_reconciliation_invoice.json
 #: erpnext/accounts/doctype/tax_payment/tax_payment.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:323
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:383
 #: erpnext/accounts/print_format/journal_auditing_voucher/journal_auditing_voucher.html:10
 #: erpnext/accounts/sidebar/accounts/accounts.json
 #: erpnext/assets/doctype/asset/asset.js:398
@@ -40885,7 +40902,7 @@ msgstr "Compte d'Écriture de journal"
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:307
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:367
 #: erpnext/accounts/sidebar/accounts/accounts.json
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:605
 #: erpnext/workspace_sidebar/accounting.json
@@ -42254,6 +42271,11 @@ msgstr "Chargement de la liste de contrôle qualité..."
 msgid "Loading the forecast..."
 msgstr "Chargement de la prévision..."
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:260
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:298
+msgid "Loading transactions…"
+msgstr "Chargement des transactions…"
+
 #: banking/src/components/common/LinkFieldCombobox.tsx:273
 #: cashflow/src/components/CellDetails.vue:4
 #: erpnext/public/js/utils/item_catalog/CatalogItemGroupTree.vue:83
@@ -43095,7 +43117,7 @@ msgstr "Nomenclature de sous-traitance"
 msgid "Make a call"
 msgstr "Passer un appel"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:406
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:466
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:704
 msgid "Make a new entry and reconcile it"
 msgstr "Faire une nouvelle entrée et la rapprocher"
@@ -43265,7 +43287,7 @@ msgstr "Section obligatoire"
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction_cash_flow_allocation/bank_transaction_cash_flow_allocation.json
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:101
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:133
 #: erpnext/assets/doctype/asset/asset.json
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json
 #: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json
@@ -43869,7 +43891,7 @@ msgstr "Rapprocher ou créer"
 msgid "Match transfers within 'N' days"
 msgstr "Rapprocher les transferts dans un délai de 'N' jours"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:53
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:73
 msgid "Match with a new journal entry"
 msgstr "Rapprocher avec une nouvelle écriture de journal"
 
@@ -46707,6 +46729,7 @@ msgstr "Éditeurs de journaux"
 msgid "Newton"
 msgstr "Newton"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:145
 #: erpnext/public/js/accounts/payment_entry_wizard.js:319
 #: erpnext/www/book_appointment/index.html:33
 msgid "Next"
@@ -47100,11 +47123,11 @@ msgstr "Aucun pays n'a encore de catégorie de taxe par défaut."
 msgid "No customers found with selected options."
 msgstr "Aucun client trouvé avec les options sélectionnées."
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:205
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:264
 msgid "No data available"
 msgstr "Aucune donnée disponible"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:30
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:45
 msgid "No data available for this period"
 msgstr "Aucune donnée disponible pour cette période"
 
@@ -47239,7 +47262,8 @@ msgstr "Aucun modèle d'écriture"
 msgid "No line defined."
 msgstr "Aucune ligne définie."
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:204
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:262
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:263
 msgid "No match for your search"
 msgstr "Aucun résultat pour votre recherche"
 
@@ -51143,6 +51167,10 @@ msgstr "Aperçu de la page"
 msgid "Page {0} of {1}"
 msgstr "Page {0} sur {1}"
 
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py:69
+msgid "Pagination values must be integers."
+msgstr "Les valeurs de pagination doivent être des entiers."
+
 #. Option for the 'Status' (Select) field in DocType 'Payment Request'
 #. Option for the 'Status' (Select) field in DocType 'POS Invoice'
 #. Option for the 'Status' (Select) field in DocType 'Purchase Invoice'
@@ -51829,8 +51857,8 @@ msgstr "Parties par million"
 #: erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.json
 #: erpnext/accounts/doctype/unreconcile_payment_entries/unreconcile_payment_entries.json
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationMatchingBox.vue:66
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:120
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:348
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:152
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:408
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:110
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:82
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:65
@@ -52063,7 +52091,7 @@ msgstr "Articles liés au tiers"
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
 #: erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.json
 #: erpnext/accounts/doctype/unreconcile_payment_entries/unreconcile_payment_entries.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:341
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:401
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:92
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:69
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:52
@@ -52128,7 +52156,7 @@ msgstr "Le tiers ne peut être que l'un des suivants: {0}"
 
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:24
 #: cashflow/src/components/CellDetails.vue:322
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:100
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:132
 msgid "Party default"
 msgstr "Défaut du tiers"
 
@@ -55577,6 +55605,10 @@ msgstr "Veuillez sélectionner un fournisseur pour récupérer les paiements."
 msgid "Please select a valid Purchase Order that is configured for Subcontracting."
 msgstr "Veuillez sélectionner un bon de commande valide configuré pour la sous-traitance."
 
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py:79
+msgid "Please select a valid date range."
+msgstr "Veuillez sélectionner une plage de dates valide."
+
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.py:200
 msgid "Please select a valid document type."
 msgstr "Veuillez sélectionner un type de document valide."
@@ -55612,7 +55644,7 @@ msgid "Please select at least one attribute value"
 msgstr "Veuillez sélectionner au moins une valeur d'attribut"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:199
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:78
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:98
 msgid "Please select at least one bank transaction and one document to reconcile"
 msgstr "Veuillez sélectionner au moins une transaction bancaire et un document à rapprocher"
 
@@ -55678,17 +55710,17 @@ msgid "Please select dates to view the bank reconciliation statement."
 msgstr "Veuillez sélectionner des dates pour afficher le relevé de rapprochement bancaire."
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:220
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:101
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:121
 msgid "Please select documents linked to the same party"
 msgstr "Veuillez sélectionner des documents liés au même tiers"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:237
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:122
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:142
 msgid "Please select documents linked to the same party account"
 msgstr "Veuillez sélectionner des documents liés au même compte de tiers"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:245
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:130
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:150
 #, python-brace-format
 msgid "Please select documents linked to the same {0}"
 msgstr "Veuillez sélectionner des documents liés au·à la même {0}"
@@ -55932,7 +55964,7 @@ msgstr "Veuillez définir un compte de différence de prix d'achat pour l'articl
 msgid "Please set a Temporary Opening account for company {0} to create an Opening Stock reconciliation."
 msgstr "Veuillez définir un compte d'ouverture temporaire pour l'entreprise {0} pour créer une réconciliation des stocks d'ouverture."
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:457
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:477
 #, python-brace-format
 msgid "Please set a bank charges account or a Fee Account on the Mode of Payment {0}"
 msgstr "Veuillez définir un compte de frais bancaires ou un compte de frais sur le mode de paiement {0}"
@@ -56871,6 +56903,10 @@ msgstr "Aperçu des transactions"
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
 msgid "Preview mode"
 msgstr "Mode aperçu"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:137
+msgid "Previous"
+msgstr "Précédent"
 
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:232
 #: erpnext/accounts/report/consolidated_financial_statement/consolidated_financial_statement.py:142
@@ -58607,7 +58643,7 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
 #: erpnext/accounts/doctype/sales_taxes_and_charges/sales_taxes_and_charges.json
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:355
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:415
 #: erpnext/accounts/report/accounts_payable/accounts_payable.js:39
 #: erpnext/accounts/report/accounts_payable_summary/accounts_payable_summary.js:58
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:41
@@ -62635,7 +62671,7 @@ msgstr "Rapprocher la transaction bancaire"
 #: erpnext/accounts/doctype/payment_entry/payment_entry_list.js:63
 #: erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json
 #: erpnext/accounts/doctype/process_payment_reconciliation_log_allocations/process_payment_reconciliation_log_allocations.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:88
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:120
 msgid "Reconciled"
 msgstr "Réconcilié"
 
@@ -62656,7 +62692,7 @@ msgstr "Débit DGFiP rapproché ayant soldé la déclaration."
 msgid "Reconciled Entries"
 msgstr "Entrées réconciliées"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:257
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:313
 msgid "Reconciled transactions take their category from the accounting documents; a category chosen here is kept whatever happens next. Leave empty to go back to the derived category."
 msgstr "Les transactions rapprochées prennent leur catégorie depuis les documents comptables ; une catégorie choisie ici est conservée quelle que soit la suite. Laissez vide pour revenir à la catégorie dérivée."
 
@@ -63312,7 +63348,7 @@ msgstr "Numéro de référence."
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2045
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:146
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:178
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:83
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:130
 msgid "Reference Number"
@@ -65299,6 +65335,7 @@ msgstr "Retrouvé"
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:116
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:72
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.js:51
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:119
 msgid "Retry"
 msgstr "Réessayer"
 
@@ -67825,6 +67862,10 @@ msgstr "Les lignes sont triées par cette valeur, puis par nom"
 msgid "Rows of {0} cannot be closed individually"
 msgstr "Les lignes de {0} ne peuvent pas être fermées individuellement"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:122
+msgid "Rows per page"
+msgstr "Lignes par page"
+
 #: erpnext/public/js/accounts/journal_entry_ledger.js:610
 msgid "Rows point at different accounting journals"
 msgstr "Les lignes pointent vers des journaux comptables différents"
@@ -67858,7 +67899,7 @@ msgstr "Lignes : {0} dans la section {1} sont invalides. Le nom de référence d
 #: cashflow/src/components/CellDetails.vue:320
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/bank_transaction_cash_flow_allocation/bank_transaction_cash_flow_allocation.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:98
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:130
 msgid "Rule"
 msgstr "Règle"
 
@@ -69431,7 +69472,7 @@ msgstr "Samedi"
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:75
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:332
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:369
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:263
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:319
 #: erpnext/public/js/call_popup/call_popup.js:169
 #: erpnext/public/js/print.js:69
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:133
@@ -69915,7 +69956,7 @@ msgstr "Cherchez par code d'article, numéro de série ou code barre"
 msgid "Search company..."
 msgstr "Rechercher une société..."
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:29
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:44
 msgid "Search description, reference or party"
 msgstr "Rechercher une description, une référence ou un tiers"
 
@@ -70434,6 +70475,10 @@ msgstr "Sélectionner une transaction à associer et rapprocher avec des pièces
 msgid "Select all"
 msgstr "Tout sélectionner"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:44
+msgid "Select all on this page"
+msgstr "Tout sélectionner sur cette page"
+
 #: erpnext/stock/doctype/item/item.js:1683
 #: erpnext/stock/doctype/item/item_tour.js:13
 msgid "Select an Item Group."
@@ -70531,7 +70576,7 @@ msgstr "Sélectionnez ou faites glisser sur des créneaux horaires pour créer u
 msgid "Select parent procedure..."
 msgstr "Sélectionner la procédure parente..."
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:85
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:86
 msgid "Select row"
 msgstr "Sélectionner la ligne"
 
@@ -72188,7 +72233,7 @@ msgstr "Déterminé automatiquement à partir de la catégorie de trésorerie lo
 msgid "Set by Item Tax Template"
 msgstr "Définir selon le Modèle de taxes par article"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:45
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:65
 msgid "Set cash flow category"
 msgstr "Définir la catégorie de trésorerie"
 
@@ -73387,7 +73432,7 @@ msgstr "Afficher {0} contrôle(s) ignoré(s)"
 msgid "Showing all {0}"
 msgstr "Affichage de {0}"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:116
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue:149
 #, python-brace-format
 msgid "Showing {0} of {1}"
 msgstr "Affichage de {0} sur {1}"
@@ -73765,7 +73810,7 @@ msgstr "Ordre de tri"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:109
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:141
 #: erpnext/crm/doctype/lead/lead.json
 #: erpnext/crm/doctype/opportunity/opportunity.json
 #: erpnext/crm/report/lead_details/lead_details.py:40
@@ -82688,7 +82733,7 @@ msgstr "Montant total des coûts (via feuilles de temps)"
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:764
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:402
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:462
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:700
 msgid "Total Credit"
 msgstr "Total Crédit"
@@ -82715,7 +82760,7 @@ msgstr "Total des crédits"
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:760
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:392
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:452
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:690
 msgid "Total Debit"
 msgstr "Total Débit"
@@ -84688,6 +84733,10 @@ msgstr "Impossible de trouver un créneau disponible dans les {0} prochains jour
 msgid "Unable to find variable: {0}"
 msgstr "Impossible de trouver la variable : {0}"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:257
+msgid "Unable to load transactions. Please retry."
+msgstr "Impossible de charger les transactions. Veuillez réessayer."
+
 #. Label of a Summary Card Row'Unallocated'
 #: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:102
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:382
@@ -84737,7 +84786,7 @@ msgstr "Débloquer la facture"
 #: cashflow/src/components/CellDetails.vue:168
 #: cashflow/src/components/CellDetails.vue:268
 #: erpnext/accounts/cash_flow_forecast/engine.py:422
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:107
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:139
 msgid "Uncategorised"
 msgstr "Non catégorisé"
 
@@ -85022,7 +85071,7 @@ msgstr "Dé-réconcilier la transaction"
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry.json
 #: erpnext/accounts/doctype/payment_entry/payment_entry_list.js:55
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:87
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:119
 msgid "Unreconciled"
 msgstr "Non réconcilié"
 
@@ -90029,7 +90078,7 @@ msgid "by {}"
 msgstr "par {}"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:213
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:94
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:114
 msgid "company"
 msgstr "société"
 
@@ -90038,7 +90087,7 @@ msgid "complete"
 msgstr "terminé"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:214
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:95
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:115
 msgid "cost center"
 msgstr "centre de coût"
 
@@ -90214,7 +90263,7 @@ msgid "min"
 msgstr "min"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:215
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:96
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation.py:116
 msgid "mode of payment"
 msgstr "Mode de paiement"
 
