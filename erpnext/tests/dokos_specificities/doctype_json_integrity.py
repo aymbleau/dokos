@@ -1,0 +1,285 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""Dokos regression guards — DocType / workspace JSON integrity.
+
+See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
+
+A DocType JSON carries **no** ``@dokos`` marker, so a marker grep proves nothing about
+it. An upstream port that re-exports a ``.json`` therefore drops fork state in total
+silence — the pattern recorded as ``project_upstream_port_doctype_clobber`` and
+``project_restrict_to_domain_clobber``.
+
+MR !11966 (upstream PR #59235, "update icons and documentation links") is the largest
+instance so far: a 319-file sweep that inserted one ``"icon"`` / ``"documentation"`` key
+per file. Because the exporter writes top-level keys in alphabetical order, each insert
+landed on the fork key that happened to sit at that letter and **replaced** it:
+
+    "icon": "landmark"      overwrote  "image_field": "bank_logo"          (Bank)
+    "icon": "receipt-text"  overwrote  "is_sealed": 1                      (POS Invoice)
+    "icon": "user-round"    overwrote  "grid_page_length": 50              (Customer)
+    "icon": "file-plus"     overwrote  "index_web_pages_for_search": 1     (OICT)
+
+and two files were pasted from a *standard-upstream* base instead of patched, which took
+their whole ``fields`` array with them (Subscription lost ``total`` / ``net_total`` /
+``grand_total`` / ``outstanding_amount``, all four read and ``db_set`` by
+``subscription.py``; Quality Goal lost ``risks`` / ``risks_html`` /
+``quality_reviews_html``, all three driven by ``quality_goal.js``).
+
+The tests below assert *invariants* rather than single keys, because the next sweep will
+land on a different letter in a different file.
+"""
+
+import json
+import os
+import re
+from glob import glob
+from typing import ClassVar
+
+import frappe
+
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+def _erpnext_json_files():
+	app_path = frappe.get_app_path("erpnext")
+	for path in glob(os.path.join(app_path, "**", "*.json"), recursive=True):
+		if f"{os.sep}node_modules{os.sep}" in path:
+			continue
+		try:
+			with open(path) as f:
+				yield path, json.load(f)
+		except (OSError, ValueError):
+			continue
+
+
+def _doctype_json_files():
+	for path, doc in _erpnext_json_files():
+		parent = os.path.dirname(path)
+		if os.path.basename(parent) != os.path.basename(path)[: -len(".json")]:
+			continue
+		if os.path.basename(os.path.dirname(parent)) != "doctype":
+			continue
+		yield path, doc
+
+
+class TestDokosDoctypeJsonIntegrity(ERPNextTestSuite):
+	"""A re-exported DocType JSON must not lose fields or gain dangling ``field_order`` rows."""
+
+	# @dokos: DocTypes whose field_order was already inconsistent before MR !11966.
+	# This is a *baseline*, not a target -- shrink it, never grow it. A new entry here
+	# means a port dropped a field definition while leaving its field_order row behind
+	# (or the reverse), which is exactly the clobber this test exists to catch.
+	KNOWN_FIELD_ORDER_DRIFT: ClassVar[set] = {
+		"accounts_settings",
+		"bank_account",
+		"bank_transaction",
+		"bank_transaction_payments",
+		"customer",
+		"employee",
+		"gl_entry",
+		"item",
+		"payment_ledger_entry",
+		"purchase_taxes_and_charges",
+		"quotation_item",
+		"sales_invoice_item",
+		"selling_settings",
+		"supplier",
+		"supplier_quotation_item",
+	}
+
+	def test_field_order_and_fields_stay_in_sync(self):
+		"""@dokos: every ``field_order`` row must name a defined field, and vice versa.
+
+		On MR !11966 the Subscription and Quality Goal JSONs were pasted from an upstream
+		base: ``field_order`` kept the fork's 10 (resp. 8) rows while ``fields`` lost their
+		definitions. Nothing fails at import time -- ``bench migrate`` simply drops the
+		columns, then ``Subscription.set_subscription_status()`` blows up on
+		``db_set("outstanding_amount", ...)`` and the Quality Goal form throws
+		``Cannot read properties of undefined (reading 'wrapper')`` on ``risks_html``.
+		"""
+		drift = {}
+		for path, doc in _doctype_json_files():
+			if doc.get("doctype") != "DocType" or "field_order" not in doc:
+				continue
+			name = os.path.basename(path)[: -len(".json")]
+			if name in self.KNOWN_FIELD_ORDER_DRIFT:
+				continue
+			ordered = set(doc["field_order"])
+			defined = {f.get("fieldname") for f in doc.get("fields", [])}
+			if ordered - defined or defined - ordered:
+				drift[name] = {
+					"in field_order but not defined": sorted(ordered - defined),
+					"defined but not in field_order": sorted(defined - ordered),
+				}
+
+		self.assertEqual(
+			drift,
+			{},
+			"DocType JSON(s) lost field definitions while keeping their field_order rows "
+			"(or the reverse). A port re-exported the file from an upstream base instead of "
+			f"patching it:\n{json.dumps(drift, indent=2)}",
+		)
+
+	def test_every_doctype_json_keeps_a_controller_module(self):
+		"""@dokos: a DocType JSON with no sibling ``.py`` is a DocType dokos deleted.
+
+		Four such JSONs came back on MR !11966 -- Cashier Closing, Process Subscription,
+		Subscription Settings and Transaction Deletion Record -- because the port resolved
+		its add/delete conflicts with ``--theirs``. They carry no controller, so they only
+		announce themselves at ``bench migrate`` time, and Transaction Deletion Record in
+		particular is removed *on purpose* in dokos (project_tdr_removed_in_dokos): every
+		port keeps resurrecting it.
+		"""
+		orphans = [
+			os.path.relpath(path, frappe.get_app_path("erpnext"))
+			for path, _ in _doctype_json_files()
+			if not os.path.exists(path[: -len(".json")] + ".py")
+		]
+		self.assertEqual(
+			orphans,
+			[],
+			"DocType JSON(s) without a controller module -- a port re-added a DocType that "
+			f"dokos deleted: {orphans}",
+		)
+
+
+class TestDokosIconsResolve(ERPNextTestSuite):
+	"""Dodock ships **lucide** only; upstream Frappe ships its own set under other names."""
+
+	# @dokos: icon names that predate the lucide migration (commit 45eead33f8, "remove uil
+	# icons from doctype forms") and are still unresolved on workspaces / summary cards.
+	# Baseline only -- do not add to it.
+	KNOWN_UNRESOLVED_ICONS: ClassVar[set] = {
+		"accounting",
+		"assets",
+		"buying",
+		"crm",
+		"getting-started",
+		"liabilities",
+		"projects",
+		"sell",
+		"setting",
+		"setting-gear",
+		"stock",
+		"support",
+	}
+
+	LEGACY_PREFIXES = ("fa ", "fa-", "icon-", "es-", "octicon")
+
+	@staticmethod
+	def _available_icons() -> set:
+		icons = set()
+		icons_dir = os.path.join(frappe.get_app_path("frappe"), "public", "icons")
+		for path in glob(os.path.join(icons_dir, "**", "*.svg"), recursive=True):
+			with open(path, errors="ignore") as f:
+				icons |= set(re.findall(r'id="icon-([^"]+)"', f.read()))
+		return icons
+
+	def _walk_icons(self, node, found):
+		if isinstance(node, dict):
+			icon = node.get("icon")
+			if isinstance(icon, str) and icon:
+				found.add(icon)
+			for value in node.values():
+				self._walk_icons(value, found)
+		elif isinstance(node, list):
+			for value in node:
+				self._walk_icons(value, found)
+
+	def test_every_icon_name_resolves_in_dodock(self):
+		"""@dokos: an icon name that upstream ships and Dodock does not renders as nothing.
+
+		MR !11966 replaced dokos's ``building-2`` with upstream's ``building-complex`` in
+		nine places (the Dock, the Setup and Dokos Settings sidebars, the Manufacturing
+		workspace, Company), plus ``robot-arm``, ``list-clock``, ``podium`` and
+		``user-group``. None of those five names exists in Dodock's lucide set, so the
+		sidebar entries would have lost their glyph with no error anywhere.
+		"""
+		available = self._available_icons()
+		self.assertTrue(available, "no icon symbols found in frappe/public/icons -- check the checkout")
+
+		unresolved = {}
+		for path, doc in _erpnext_json_files():
+			found = set()
+			self._walk_icons(doc, found)
+			missing = sorted(
+				icon
+				for icon in found
+				if icon not in available
+				and icon not in self.KNOWN_UNRESOLVED_ICONS
+				and not icon.startswith(self.LEGACY_PREFIXES)
+			)
+			if missing:
+				unresolved[os.path.relpath(path, frappe.get_app_path("erpnext"))] = missing
+
+		self.assertEqual(
+			unresolved,
+			{},
+			"icon name(s) that Dodock cannot resolve -- an upstream icon sweep used Frappe's "
+			f"own icon set instead of lucide:\n{json.dumps(unresolved, indent=2)}",
+		)
+
+
+class TestDokosDoctypeJsonForkProperties(ERPNextTestSuite):
+	"""Top-level fork properties an alphabetically-inserted key is apt to overwrite."""
+
+	# @dokos: doctype -> {property: value} that the fork owns and no port may drop.
+	# Each entry below was actually overwritten by MR !11966's "icon" insert.
+	FORK_PROPERTIES: ClassVar[dict] = {
+		"accounts/doctype/bank": {"image_field": "bank_logo"},
+		"accounts/doctype/subscription_plan": {"image_field": "portal_image"},
+		"accounts/doctype/pos_invoice": {"is_sealed": 1},
+		"accounts/doctype/pos_opening_entry": {"is_sealed": 1},
+		"accounts/doctype/pos_settings": {"hide_toolbar": 1},
+		"accounts/doctype/opening_invoice_creation_tool": {"index_web_pages_for_search": 1},
+		"selling/doctype/customer": {"grid_page_length": 50},
+		"stock/doctype/stock_closing_entry": {"grid_page_length": 50},
+	}
+
+	def test_fork_owned_doctype_properties_survive_a_json_re_export(self):
+		"""@dokos: ``is_sealed`` / ``image_field`` / ``grid_page_length`` are fork-only keys.
+
+		``is_sealed`` drives POS document sealing; dropping it silently unseals POS Invoice
+		and POS Opening Entry. ``image_field`` is what renders the bank logo and the
+		subscription plan portal image. None of them carries a marker, and all of them sit
+		next to ``icon`` / ``index_web_pages_for_search`` in the alphabetical export order.
+		"""
+		app_path = frappe.get_app_path("erpnext")
+		wrong = {}
+		for rel, expected in self.FORK_PROPERTIES.items():
+			name = rel.rsplit("/", 1)[1]
+			with open(os.path.join(app_path, rel, f"{name}.json")) as f:
+				doc = json.load(f)
+			for key, value in expected.items():
+				if doc.get(key) != value:
+					wrong[f"{rel}:{key}"] = f"expected {value!r}, found {doc.get(key)!r}"
+
+		self.assertEqual(
+			wrong,
+			{},
+			f"fork-owned DocType JSON propert(ies) dropped by a re-export:\n{json.dumps(wrong, indent=2)}",
+		)
+
+	def test_journal_entry_template_keeps_its_dashboard_link(self):
+		"""@dokos: the Journal Entry Template dashboard lists the entries made from it.
+
+		MR !11966 emptied ``links`` *and* rolled ``modified`` back a year, so a re-sync
+		would not even have reinstated it.
+		"""
+		app_path = frappe.get_app_path("erpnext")
+		with open(
+			os.path.join(
+				app_path, "accounts", "doctype", "journal_entry_template", "journal_entry_template.json"
+			)
+		) as f:
+			doc = json.load(f)
+
+		self.assertIn(
+			{
+				"group": "Journal Entries",
+				"link_doctype": "Journal Entry",
+				"link_fieldname": "from_template",
+			},
+			doc.get("links") or [],
+			"Journal Entry Template lost its Journal Entry dashboard link",
+		)

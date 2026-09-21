@@ -37,6 +37,17 @@ Accounting / GL
 - hooks.py branding (source_link + dokos_logo.svg app_logo_url) -> HERE (TestDokosStructuralGuards)
 - hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
 - Manufacturing DocTypes keep restrict_to_domain in their .json (commit 8821db8aa8) -> HERE (TestDokosDoctypeDomainRestriction)
+- DocType JSON field_order and fields stay in sync; no DocType JSON without a controller
+  (MR !11966 pasted Subscription / Quality Goal from an upstream base and resurrected four
+  deleted DocTypes)                                          -> HERE (TestDokosDoctypeJsonIntegrity)
+- Every "icon" name in erpnext JSON resolves in Dodock's lucide set (MR !11966 introduced
+  building-complex / robot-arm / list-clock / podium / user-group, none of which Dodock ships)
+                                                            -> HERE (TestDokosIconsResolve)
+- Fork-owned top-level DocType JSON keys an alphabetical "icon" insert overwrites:
+  is_sealed (POS Invoice / POS Opening Entry), image_field (Bank / Subscription Plan),
+  grid_page_length (Customer / Stock Closing Entry), hide_toolbar (POS Settings),
+  index_web_pages_for_search (OICT), Journal Entry Template dashboard links
+                                                            -> HERE (TestDokosDoctypeJsonForkProperties)
 - Sales/Purchase/POS Invoice and Payment Entry keep "name_after_submit": 1 in their .json, and
   any test asserting a document name must submit first (a draft keeps a throwaway hash name)
                                                             -> HERE (TestDokosNameAfterSubmit)
@@ -806,6 +817,11 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosCrmActivitiesTemplateEscaping,
 	TestDokosOpportunityItemDetails,
 )
+from erpnext.tests.dokos_specificities.doctype_json_integrity import (
+	TestDokosDoctypeJsonForkProperties,
+	TestDokosDoctypeJsonIntegrity,
+	TestDokosIconsResolve,
+)
 from erpnext.tests.dokos_specificities.down_payments import (
 	TestDokosAdvanceReconciliationSkipsDownPayments,
 	TestDokosDownPayment,
@@ -942,9 +958,9 @@ __all__ = [
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomCreatorItemSelection",
+	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomSecondaryItemCostAllocation",
 	"TestDokosBomSecondaryItemLegacyFields",
-	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomStockAnalysis",
 	"TestDokosCashFlowForecastWiring",
 	"TestDokosCompanyFranceRegionalReset",
@@ -957,6 +973,8 @@ __all__ = [
 	"TestDokosCustomerTimelineData",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDoctypeDomainRestriction",
+	"TestDokosDoctypeJsonForkProperties",
+	"TestDokosDoctypeJsonIntegrity",
 	"TestDokosDoctypePermissionGrants",
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",
@@ -965,6 +983,7 @@ __all__ = [
 	"TestDokosFrenchTrialBalance",
 	"TestDokosGLComposerAccountingJournal",
 	"TestDokosGetItemDetailsPermission",
+	"TestDokosIconsResolve",
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemFormLayout",

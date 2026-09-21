@@ -5,6 +5,7 @@
  "description": "Specify Exchange Rate to convert one currency into another",
  "doctype": "DocType",
  "document_type": "Setup",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/currency-exchange",
  "engine": "InnoDB",
  "field_order": [
   "date",
@@ -70,7 +71,7 @@
    "label": "For Selling"
   }
  ],
- "icon": "fa fa-exchange-alt",
+ "icon": "arrow-right-left",
  "idx": 1,
  "links": [],
  "modified": "2023-02-20 16:33:50.446725",

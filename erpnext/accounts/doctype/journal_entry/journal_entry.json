@@ -6,6 +6,7 @@
  "creation": "2013-03-25 10:53:52",
  "doctype": "DocType",
  "document_type": "Document",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/journal-entry",
  "engine": "InnoDB",
  "field_order": [
   "je_ux_tab",

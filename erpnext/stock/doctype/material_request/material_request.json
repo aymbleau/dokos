@@ -5,6 +5,7 @@
  "creation": "2013-03-07 14:48:38",
  "doctype": "DocType",
  "document_type": "Document",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/material-request",
  "engine": "InnoDB",
  "field_order": [
   "type_section",

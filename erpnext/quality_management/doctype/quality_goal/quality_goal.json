@@ -3,6 +3,8 @@
  "autoname": "field:goal",
  "creation": "2018-10-02 12:17:41.727541",
  "doctype": "DocType",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/quality_goal",
+ "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
   "procedure_tab",
@@ -140,6 +142,7 @@
    "options": "Quality Goal Risks"
   }
  ],
+ "icon": "target",
  "index_web_pages_for_search": 1,
  "links": [],
  "modified": "2026-04-05 21:02:45.965478",
