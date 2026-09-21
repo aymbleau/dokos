@@ -791,7 +791,6 @@ def create_bulk_payment_entry_and_reconcile(
 				"deposit",
 				"withdrawal",
 				"bank_account",
-				"company",
 				"currency",
 				"unallocated_amount",
 				"date",
@@ -817,12 +816,10 @@ def create_bulk_payment_entry_and_reconcile(
 			paid_from = account
 			paid_to = transaction_account
 
-		# @dokos: keep the entry currency-aware so foreign-currency accounts let Payment Entry
-		# derive the exchange rates instead of forcing a 1:1 conversion.
+		# @dokos: a Bank Transaction stores the movement on the deposit/withdrawal side, but the
+		# unallocated amount is signed in some feeds; the entry and its allocation below must both
+		# use the magnitude.
 		amount = abs(flt(bank_transaction.unallocated_amount))
-		bank_currency = get_account_currency(transaction_account)
-		other_currency = get_account_currency(account)
-		is_multi_currency = bank_currency != other_currency
 
 		payment_entry_doc = frappe.get_doc(
 			{
@@ -835,8 +832,8 @@ def create_bulk_payment_entry_and_reconcile(
 				"party": party,
 				"paid_from": paid_from,
 				"paid_to": paid_to,
-				"paid_amount": bank_transaction.unallocated_amount,
-				"received_amount": bank_transaction.unallocated_amount,
+				"paid_amount": amount,
+				"received_amount": amount,
 				"reference_date": bank_transaction.date,
 				"posting_date": bank_transaction.date,
 				"reference_no": (bank_transaction.reference_number or bank_transaction.description or "")[
@@ -886,7 +883,8 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment
 			"doctype": "Payment Entry",
 		}
 	)
-	set_multi_currency_amounts(payment_entry)
+	# @dokos: NOT set_multi_currency_amounts() -- see reset_multicurrency_exchange_rates().
+	reset_multicurrency_exchange_rates(payment_entry)
 	payment_entry.insert()
 	payment_entry.submit()
 	transaction = reconcile_vouchers(
@@ -934,6 +932,85 @@ def set_multi_currency_amounts(pe):
 	elif pe.payment_type == "Pay" and pe.target_exchange_rate:
 		base_amount = flt(pe.paid_amount) * pe.source_exchange_rate
 		pe.received_amount = flt(base_amount / pe.target_exchange_rate, pe.precision("received_amount"))
+
+
+def reset_multicurrency_exchange_rates(payment_entry):  # @dokos
+	"""When the payment involves a foreign currency, let Payment Entry.validate() derive the real
+	exchange rates (and the exchange gain/loss row) instead of trusting the rate sent by the
+	client. The /banking UI defaults source/target_exchange_rate to 1, and
+	PaymentEntry.set_source_exchange_rate() only recomputes when the rate is falsy, so a
+	hard-coded 1 would otherwise suppress the FX computation for foreign-currency invoices --
+	including the case where the party and bank accounts share a foreign currency that still
+	differs from the company currency.
+
+	@dokos: this is deliberately *not* set_multi_currency_amounts(). That helper also overwrites
+	paid_amount/received_amount, deriving the party side from the bank side alone. The /banking
+	modal drives this endpoint with user-entered `references` allocations and non-FX `deductions`
+	(bank charges, see get_mode_of_payment_fee_account and PaymentEntry.set_exchange_gain_loss),
+	so the party-side amount is *not* a function of the bank-side amount here: overwriting it
+	leaves difference_amount == -bank_charges and blocks submission. Only the rates may be reset;
+	the amounts belong to the caller. See dokos/dokos!11965.
+	"""
+	paid_from_currency = payment_entry.paid_from_account_currency or (
+		get_account_currency(payment_entry.paid_from) if payment_entry.paid_from else None
+	)
+	paid_to_currency = payment_entry.paid_to_account_currency or (
+		get_account_currency(payment_entry.paid_to) if payment_entry.paid_to else None
+	)
+	company_currency = (
+		frappe.get_cached_value("Company", payment_entry.company, "default_currency")
+		if payment_entry.company
+		else None
+	)
+
+	if company_currency and company_currency not in (paid_from_currency, paid_to_currency):
+		payment_entry.source_exchange_rate = 0
+		payment_entry.target_exchange_rate = 0
+	elif paid_from_currency and paid_to_currency and paid_from_currency != paid_to_currency:
+		payment_entry.source_exchange_rate = 0
+		payment_entry.target_exchange_rate = 0
+
+
+@frappe.whitelist()
+def preview_payment_entry(payment_entry_doc: dict):  # @dokos
+	"""Compute amounts for an in-flight Payment Entry without saving it.
+
+	Lets the /banking UI show the server-computed exchange gain/loss row and the net
+	difference for multi-currency payments before the user submits. Returns the PE as a dict
+	with `deductions`, `difference_amount`, `unallocated_amount` and the resolved exchange rates.
+
+	Mirrors create_payment_entry_and_reconcile() exactly: whatever is done to the document
+	there before insert() must be done here, or the preview and the saved entry disagree.
+	"""
+	pe = frappe.get_doc(
+		{
+			**payment_entry_doc,
+			"doctype": "Payment Entry",
+		}
+	)
+	reset_multicurrency_exchange_rates(pe)
+	pe.setup_party_account_field()
+	pe.set_missing_values()
+	pe.set_exchange_rate()
+	pe.set_amounts()
+	return pe.as_dict()
+
+
+@frappe.whitelist()
+def get_mode_of_payment_fee_account(mode_of_payment: str | None = None, company: str | None = None):  # @dokos
+	"""Return the bank-fee account configured on a Mode of Payment for a company.
+
+	Used by the reconciliation UIs to pre-fill the bank-charges deduction row when a
+	foreign-currency invoice is paid. Returns None when no fee account is configured.
+	"""
+	if not mode_of_payment or not company:
+		return None
+
+	return frappe.db.get_value(
+		"Mode of Payment Account",
+		{"parent": mode_of_payment, "company": company},
+		"fee_account",
+	)
 
 
 @frappe.whitelist(methods=["GET"])
