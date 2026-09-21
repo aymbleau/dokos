@@ -420,6 +420,15 @@ Forecast providers over existing documents (MR !11735 backported as !11819)
   substituted) to scheduler_events and the Bank Transaction Rule pattern fields
                                                                               -> HERE (TestDokosRecurringPatterns)
 
+Bank reconciliation: multi-currency payment entries (erpnext/accounts/doctype/bank_reconciliation_tool)
+- create_payment_entry_and_reconcile() only *resets the rates* (reset_multicurrency_exchange_rates)
+  and never re-derives one amount from the other: the /banking modal owns both sides and may send
+  non-FX `deductions` (bank charges). Upstream's set_multi_currency_amounts() (PR#59144) belongs to
+  the bulk path only, where the tool builds the entry itself                  -> HERE (TestDokosBankReconciliationMultiCurrency)
+- preview_payment_entry / get_mode_of_payment_fee_account stay whitelisted: the shipped /banking
+  bundle calls both, and accounts/page/bank_reconciliation imports the fee-account helper at
+  module level (dropping it makes the page unimportable)                      -> HERE (TestDokosBankReconciliationMultiCurrency)
+
 BOM secondary item costing (erpnext/manufacturing/doctype/bom/bom.py)
 - v5-dev has no BOM Secondary Item.valuation_type (develop-only feat #58431): cost
   allocation keys off is_legacy, and ports of later upstream fixes (e.g. PR#58984) must
@@ -442,6 +451,7 @@ import contextlib
 import inspect
 import json
 import re
+import textwrap
 import types
 import typing
 from pathlib import Path
@@ -7030,3 +7040,125 @@ class TestDokosShippingRuleValidation(ERPNextTestSuite):
 		)
 		rule.validate()
 		self.assertEqual(rule.shipping_taxes, [])
+
+
+# ---------------------------------------------------------------------------
+# @dokos: multi-currency payments created from the bank reconciliation tool
+#
+# Upstream PR#59144 added set_multi_currency_amounts(), which resolves the rates *and*
+# re-derives the party-side amount from the bank-side amount. That is right for the bulk
+# endpoint, which builds the Payment Entry from the Bank Transaction alone. It is wrong for
+# create_payment_entry_and_reconcile(), which the /banking modal drives with user-entered
+# `references` allocations and non-FX `deductions` (bank charges): overwriting the party
+# amount there leaves difference_amount == -bank_charges and blocks submission.
+#
+# Backporting that PR deleted the three @dokos functions this rule lives in. Two of them are
+# whitelisted and called by the shipped /banking bundle; one of those is also imported at
+# module level by accounts/page/bank_reconciliation, so dropping it makes the page
+# unimportable. See dokos/dokos!11965.
+# ---------------------------------------------------------------------------
+
+
+class TestDokosBankReconciliationMultiCurrency(ERPNextTestSuite):
+	"""@dokos: the reconciliation tool's multi-currency entry points."""
+
+	@staticmethod
+	def _calls(func) -> set[str]:
+		"""Names actually *called* in a function body -- comments and docstrings do not count."""
+		tree = ast.parse(textwrap.dedent(inspect.getsource(func)))
+		return {
+			node.func.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+		}
+
+	@staticmethod
+	def _assigned_attributes(func) -> set[str]:
+		tree = ast.parse(textwrap.dedent(inspect.getsource(func)))
+		return {
+			target.attr
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Assign)
+			for target in node.targets
+			if isinstance(target, ast.Attribute)
+		}
+
+	def test_the_single_entry_path_only_resets_the_rates(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool
+
+		calls = self._calls(bank_reconciliation_tool.create_payment_entry_and_reconcile)
+		self.assertIn(
+			"reset_multicurrency_exchange_rates",
+			calls,
+			"@dokos create_payment_entry_and_reconcile no longer resets the client-sent rates",
+		)
+		self.assertNotIn(
+			"set_multi_currency_amounts",
+			calls,
+			"@dokos set_multi_currency_amounts overwrites paid_amount/received_amount: it "
+			"discards the allocations and the bank charges the /banking modal sends, and the "
+			"resulting difference_amount == -bank_charges blocks submission",
+		)
+
+	def test_reset_multicurrency_exchange_rates_never_touches_the_amounts(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reset_multicurrency_exchange_rates,
+		)
+
+		written = self._assigned_attributes(reset_multicurrency_exchange_rates)
+		self.assertTrue({"source_exchange_rate", "target_exchange_rate"} <= written)
+		for field in ("paid_amount", "received_amount"):
+			self.assertNotIn(
+				field,
+				written,
+				f"@dokos reset_multicurrency_exchange_rates started writing {field}: the caller "
+				"owns both sides of the entry",
+			)
+
+	def test_the_bulk_path_keeps_the_upstream_conversion_and_the_signed_amount(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool
+
+		source = inspect.getsource(bank_reconciliation_tool.create_bulk_payment_entry_and_reconcile)
+		self.assertIn(
+			"set_multi_currency_amounts",
+			self._calls(bank_reconciliation_tool.create_bulk_payment_entry_and_reconcile),
+			"the bulk path builds the entry itself, so it must derive the party side",
+		)
+		self.assertIn(
+			"amount = abs(flt(bank_transaction.unallocated_amount))",
+			source,
+			"@dokos the bulk entry and its allocation must both use the magnitude",
+		)
+
+	def test_the_whitelisted_banking_endpoints_survive(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool
+
+		# both are called by erpnext/public/banking/assets/RecordPaymentModalContent-*.js
+		for name in ("preview_payment_entry", "get_mode_of_payment_fee_account"):
+			method = getattr(bank_reconciliation_tool, name, None)
+			self.assertTrue(callable(method), f"@dokos {name} dropped: the /banking modal calls it")
+			self.assertIn(
+				method,
+				frappe.whitelisted,
+				f"@dokos {name} is no longer whitelisted: the /banking modal gets a 403",
+			)
+
+	def test_the_reconciliation_page_can_still_import_the_fee_account_helper(self):
+		# a module-level import, so losing the helper makes the whole page unimportable
+		from erpnext.accounts.page.bank_reconciliation import bank_reconciliation
+
+		self.assertTrue(callable(bank_reconciliation.get_mode_of_payment_fee_account))
+		self.assertIn(
+			"get_mode_of_payment_fee_account",
+			self._calls(bank_reconciliation.BankReconciliation.add_bank_charges),
+			"@dokos the bank-charges row no longer falls back to the Mode of Payment fee account",
+		)
+
+	def test_the_preview_mirrors_what_the_create_endpoint_does(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool
+
+		self.assertIn(
+			"reset_multicurrency_exchange_rates",
+			self._calls(bank_reconciliation_tool.preview_payment_entry),
+			"@dokos the preview and the saved entry would disagree on the exchange rates",
+		)

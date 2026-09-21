@@ -816,12 +816,10 @@ def create_bulk_payment_entry_and_reconcile(
 			paid_from = account
 			paid_to = transaction_account
 
-		# @dokos: keep the entry currency-aware so foreign-currency accounts let Payment Entry
-		# derive the exchange rates instead of forcing a 1:1 conversion.
+		# @dokos: a Bank Transaction stores the movement on the deposit/withdrawal side, but the
+		# unallocated amount is signed in some feeds; the entry and its allocation below must both
+		# use the magnitude.
 		amount = abs(flt(bank_transaction.unallocated_amount))
-		bank_currency = get_account_currency(transaction_account)
-		other_currency = get_account_currency(account)
-		is_multi_currency = bank_currency != other_currency
 
 		payment_entry_doc = frappe.get_doc(
 			{
@@ -834,8 +832,8 @@ def create_bulk_payment_entry_and_reconcile(
 				"party": party,
 				"paid_from": paid_from,
 				"paid_to": paid_to,
-				"paid_from_account_currency": bank_currency if is_withdrawal else other_currency,
-				"paid_to_account_currency": other_currency if is_withdrawal else bank_currency,
+				"paid_amount": amount,
+				"received_amount": amount,
 				"reference_date": bank_transaction.date,
 				"posting_date": bank_transaction.date,
 				"reference_no": (bank_transaction.reference_number or bank_transaction.description or "")[
@@ -844,23 +842,7 @@ def create_bulk_payment_entry_and_reconcile(
 			}
 		)
 
-		if is_multi_currency:
-			# The bank side of the transaction is always in the bank account currency; let
-			# Payment Entry.validate() compute the exchange rate and the other side amount.
-			exc_rate = get_exchange_rate(bank_currency, other_currency, bank_transaction.date)
-			if is_withdrawal:
-				payment_entry_doc.paid_amount = amount
-				payment_entry_doc.received_amount = flt(amount * exc_rate)
-			else:
-				payment_entry_doc.received_amount = amount
-				payment_entry_doc.paid_amount = flt(amount * exc_rate)
-		else:
-			payment_entry_doc.paid_amount = amount
-			payment_entry_doc.base_paid_amount = amount
-			payment_entry_doc.received_amount = amount
-			payment_entry_doc.base_received_amount = amount
-			payment_entry_doc.source_exchange_rate = 1
-			payment_entry_doc.target_exchange_rate = 1
+		set_multi_currency_amounts(payment_entry_doc)
 
 		payment_entry_doc.insert()
 		payment_entry_doc.submit()
@@ -901,7 +883,8 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment
 			"doctype": "Payment Entry",
 		}
 	)
-	reset_multicurrency_exchange_rates(payment_entry)  # @dokos
+	# @dokos: NOT set_multi_currency_amounts() -- see reset_multicurrency_exchange_rates().
+	reset_multicurrency_exchange_rates(payment_entry)
 	payment_entry.insert()
 	payment_entry.submit()
 	transaction = reconcile_vouchers(
@@ -924,6 +907,33 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment
 	}
 
 
+def set_multi_currency_amounts(pe):
+	"""Set real exchange rates when the bank and party accounts differ in currency."""
+	company_currency = frappe.get_cached_value("Company", pe.company, "default_currency")
+	pe.paid_from_account_currency = frappe.get_cached_value("Account", pe.paid_from, "account_currency")
+	pe.paid_to_account_currency = frappe.get_cached_value("Account", pe.paid_to, "account_currency")
+
+	pe.source_exchange_rate = (
+		1.0
+		if pe.paid_from_account_currency == company_currency
+		else get_exchange_rate(pe.paid_from_account_currency, company_currency, pe.posting_date)
+	)
+	pe.target_exchange_rate = (
+		1.0
+		if pe.paid_to_account_currency == company_currency
+		else get_exchange_rate(pe.paid_to_account_currency, company_currency, pe.posting_date)
+	)
+
+	# derive the party-side amount from the authoritative bank-side amount; Payment Entry books any
+	# rounding residual to Exchange Gain/Loss during validation (set_exchange_gain_loss)
+	if pe.payment_type == "Receive" and pe.source_exchange_rate:
+		base_amount = flt(pe.received_amount) * pe.target_exchange_rate
+		pe.paid_amount = flt(base_amount / pe.source_exchange_rate, pe.precision("paid_amount"))
+	elif pe.payment_type == "Pay" and pe.target_exchange_rate:
+		base_amount = flt(pe.paid_amount) * pe.source_exchange_rate
+		pe.received_amount = flt(base_amount / pe.target_exchange_rate, pe.precision("received_amount"))
+
+
 def reset_multicurrency_exchange_rates(payment_entry):  # @dokos
 	"""When the payment involves a foreign currency, let Payment Entry.validate() derive the real
 	exchange rates (and the exchange gain/loss row) instead of trusting the rate sent by the
@@ -932,6 +942,14 @@ def reset_multicurrency_exchange_rates(payment_entry):  # @dokos
 	hard-coded 1 would otherwise suppress the FX computation for foreign-currency invoices --
 	including the case where the party and bank accounts share a foreign currency that still
 	differs from the company currency.
+
+	@dokos: this is deliberately *not* set_multi_currency_amounts(). That helper also overwrites
+	paid_amount/received_amount, deriving the party side from the bank side alone. The /banking
+	modal drives this endpoint with user-entered `references` allocations and non-FX `deductions`
+	(bank charges, see get_mode_of_payment_fee_account and PaymentEntry.set_exchange_gain_loss),
+	so the party-side amount is *not* a function of the bank-side amount here: overwriting it
+	leaves difference_amount == -bank_charges and blocks submission. Only the rates may be reset;
+	the amounts belong to the caller. See dokos/dokos!11965.
 	"""
 	paid_from_currency = payment_entry.paid_from_account_currency or (
 		get_account_currency(payment_entry.paid_from) if payment_entry.paid_from else None
@@ -960,6 +978,9 @@ def preview_payment_entry(payment_entry_doc: dict):  # @dokos
 	Lets the /banking UI show the server-computed exchange gain/loss row and the net
 	difference for multi-currency payments before the user submits. Returns the PE as a dict
 	with `deductions`, `difference_amount`, `unallocated_amount` and the resolved exchange rates.
+
+	Mirrors create_payment_entry_and_reconcile() exactly: whatever is done to the document
+	there before insert() must be done here, or the preview and the saved entry disagree.
 	"""
 	pe = frappe.get_doc(
 		{
