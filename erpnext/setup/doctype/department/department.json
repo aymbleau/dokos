@@ -94,7 +94,7 @@
  "idx": 1,
  "is_tree": 1,
  "links": [],
- "modified": "2024-08-26 09:28:43.205521",
+ "modified": "2026-09-16 11:42:07.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Department",
@@ -129,6 +129,22 @@
   },
   {
    "role": "Employee",
+   "select": 1
+  },
+  {
+   "role": "Accounts User",
+   "select": 1
+  },
+  {
+   "role": "Projects Manager",
+   "select": 1
+  },
+  {
+   "role": "Projects User",
+   "select": 1
+  },
+  {
+   "role": "Quality Manager",
    "select": 1
   }
  ],

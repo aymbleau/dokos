@@ -584,7 +584,7 @@
    "link_fieldname": "pos_profile"
   }
  ],
- "modified": "2026-02-10 14:24:48.597412",
+ "modified": "2026-09-16 11:42:07.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "POS Profile",
@@ -610,8 +610,7 @@
    "role": "Accounts User"
   },
   {
-   "read": 1,
-   "role": "Sales User",
+   "role": "Sales Manager",
    "select": 1
   }
  ],

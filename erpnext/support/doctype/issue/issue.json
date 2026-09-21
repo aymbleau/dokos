@@ -400,7 +400,7 @@
  "icon": "bug",
  "idx": 7,
  "links": [],
- "modified": "2026-09-30 23:24:44.044604",
+ "modified": "2026-09-16 11:42:07.000000",
  "modified_by": "Administrator",
  "module": "Support",
  "name": "Issue",
@@ -425,6 +425,10 @@
   },
   {
    "role": "HR User",
+   "select": 1
+  },
+  {
+   "role": "Projects User",
    "select": 1
   }
  ],
