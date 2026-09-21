@@ -5,7 +5,7 @@
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
- "is_submittable": 1,
+ "icon": "book-open",
  "field_order": [
   "posting_date",
   "company",

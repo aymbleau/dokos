@@ -1628,8 +1628,7 @@
    "print_hide": 1
   }
  ],
- "icon": "calendar-range",
- "is_sealed": 1,
+ "icon": "receipt-text",
  "is_submittable": 1,
  "links": [],
  "modified": "2026-05-28 12:22:50.253090",
