@@ -121,6 +121,9 @@ Manufacturing
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
+- sales_order.py function-local imports all resolve (create_pick_list's bundle
+  resolver is get_product_bundle_name on v5-dev, not develop's is_product_bundle)
+                                                            -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
@@ -770,6 +773,46 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		# @dokos: product_bundle_name disambiguates when supplied alongside the item code
 		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=bundle))
 		self.assertFalse(is_product_bundle("_Test Dokos Bundle Component"))
+
+	def test_sales_order_function_local_imports_resolve(self):
+		"""@dokos: sales_order.py resolves product bundles through
+		``packed_item.get_product_bundle_name``; ``is_product_bundle`` is a v5-dev
+		module-level wrapper *in sales_order.py itself* (develop moved it into
+		packed_item.py). A port that copies upstream's
+		``from ...packed_item import is_product_bundle`` into ``create_pick_list``
+		compiles fine and raises ImportError on every "Create > Pick List" from a
+		Sales Order -- it happened in the backport of upstream PR#59173 (MR !11955)
+		and errored 27 pick-list tests.
+
+		Function-local imports are invisible to import-time checks, so assert every
+		one of them in sales_order.py actually resolves.
+		"""
+		import ast
+		import importlib
+		import inspect
+
+		import erpnext.selling.doctype.sales_order.sales_order as so_module
+
+		tree = ast.parse(inspect.getsource(so_module))
+		local_imports = [
+			node
+			for fn in ast.walk(tree)
+			if isinstance(fn, ast.FunctionDef | ast.AsyncFunctionDef)
+			for node in ast.walk(fn)
+			if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module
+		]
+		self.assertTrue(local_imports, "sales_order.py should still carry function-local imports")
+
+		for node in local_imports:
+			module = importlib.import_module(node.module)
+			for alias in node.names:
+				self.assertTrue(
+					hasattr(module, alias.name),
+					f"sales_order.py line {node.lineno}: `from {node.module} import "
+					f"{alias.name}` does not resolve -- on v5-dev the pick-list bundle "
+					"resolver is packed_item.get_product_bundle_name, not develop's "
+					"is_product_bundle",
+				)
 
 	def test_delivery_note_packing_list_keyed_by_item_code(self):
 		"""@dokos: DeliveryNote.get_product_bundle_list must return new_item_code values,
