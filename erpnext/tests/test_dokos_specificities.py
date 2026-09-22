@@ -63,6 +63,14 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
 - process-loss derivation kept in sync between StockEntry.set_process_loss_qty
   (validate) and BaseManufactureStockEntry.set_process_loss_qty (Get Items) -> HERE
   (TestDokosStockEntryProcessLoss)
+- warehouse / work-order validation belongs to the handlers only: StockEntry itself
+  must define neither validate_warehouse nor validate_work_order, and
+  validate_difference_account delegates to StockEntryDetail.validate_expense_account
+                                                                        -> HERE
+  (TestDokosStockEntryValidationOwnership)
+- the Add-to-Transit target-warehouse check is wired into the transfer handler's
+  validate_warehouse(), not stranded on the controller                  -> HERE
+  (TestDokosStockEntryValidationOwnership)
 
 Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
 type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
@@ -4108,6 +4116,122 @@ class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
 				f"{module_name} references undefined global names {undefined} -- a fragment of "
 				"another function was spliced in by a bad three-way merge",
 			)
+
+
+class TestDokosStockEntryValidationOwnership(ERPNextTestSuite):
+	"""@dokos: dokos!9526 moved Stock Entry's warehouse and work-order validation off the
+	controller and onto the per-purpose handlers (``stock_entry_handler.*``), and moved the
+	difference-account checks onto the child controller
+	(``StockEntryDetail.validate_expense_account``). ``StockEntry`` therefore has **no**
+	``validate_warehouse`` and **no** ``validate_work_order``, and ``validate()`` never calls
+	either -- upstream's monolith has both, and calls them.
+
+	Every upstream stock_entry port whose hunk context sits inside upstream's
+	``validate_warehouse`` / ``validate_difference_account`` therefore lands the *whole*
+	upstream surroundings as additions. ft-pr-59255 (transit warehouse filter, upstream
+	#59192) did exactly that: it re-inlined upstream's ``validate_difference_account`` body
+	(reaching for ``OpeningEntryAccountError`` / ``bold``, neither imported here -> ``NameError``
+	on every perpetual-inventory entry) and re-added ``validate_warehouse`` +
+	``validate_work_order`` as dead copies -- one of which calls
+	``check_if_operations_completed`` / ``check_duplicate_entry_for_work_order``, methods that
+	do not exist anywhere on the fork.
+
+	The port's actual payload, ``validate_transit_warehouses``, landed inside that dead
+	``validate_warehouse``, so the upstream fix ran for exactly nobody. On the fork it belongs
+	to ``BaseMaterialTransferStockEntry`` -- the only purpose family that exposes
+	``add_to_transit``."""
+
+	def test_stock_entry_does_not_own_warehouse_or_work_order_validation(self):
+		# discriminator: a port re-adds upstream's monolithic methods; they are never called,
+		# so no behavioural test sees them -- but they drag undefined helpers in with them.
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		for method in ("validate_warehouse", "validate_work_order"):
+			# __dict__, not hasattr: StockController legitimately defines validate_warehouse
+			# and subclasses that need it override it -- StockEntry is not one of them.
+			self.assertNotIn(
+				method,
+				vars(StockEntry),
+				f"StockEntry.{method} is back: upstream's pre-dokos!9526 monolith was re-added. "
+				"On the fork this validation lives in stock_entry_handler.*; the controller copy "
+				"is dead code that hides whatever the port meant to change inside it",
+			)
+
+	def test_validate_difference_account_delegates_to_the_child_controller(self):
+		# discriminator: re-inlining upstream's body keeps the method name and the call site,
+		# so only the source says which implementation is live.
+		import inspect
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		source = inspect.getsource(StockEntry.validate_difference_account)
+		self.assertIn(
+			"d.validate_expense_account(",
+			source,
+			"StockEntry.validate_difference_account no longer delegates to "
+			"StockEntryDetail.validate_expense_account -- upstream's inline body was pasted back",
+		)
+		self.assertNotIn(
+			"acc_details",
+			"\n".join(line for line in source.splitlines() if not line.lstrip().startswith("#")),
+			"upstream's inline difference-account body is back in stock_entry.py; it reaches for "
+			"OpeningEntryAccountError / bold, which this module does not import -> NameError",
+		)
+
+	def test_transit_warehouse_check_is_wired_into_the_transfer_handler(self):
+		# discriminator: the check can exist and still never run. Assert the call site.
+		import inspect
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			BaseMaterialTransferStockEntry,
+		)
+
+		self.assertIn(
+			"self.validate_transit_warehouses()",
+			inspect.getsource(BaseMaterialTransferStockEntry.validate_warehouse),
+			"the Add to Transit target-warehouse check is not called from the transfer handler's "
+			"validate_warehouse() -- upstream hangs it off StockEntry.validate_warehouse(), which "
+			"does not exist on the fork, so porting it verbatim leaves it dead",
+		)
+
+	def test_add_to_transit_rejects_a_non_transit_target_warehouse(self):
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferStockEntry,
+		)
+		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
+
+		transit = create_warehouse("_Test Dokos Transit Warehouse", properties={"warehouse_type": "Transit"})
+		regular = create_warehouse("_Test Dokos Regular Warehouse")
+
+		def handler(**doc_kwargs):
+			# frappe._dict(items=[...]) would shadow dict.items() -- see guard-file gotcha.
+			return MaterialTransferStockEntry(SimpleNamespace(company="_Test Company", **doc_kwargs))
+
+		# a non-transit row target is rejected ...
+		with self.assertRaises(frappe.ValidationError):
+			handler(
+				add_to_transit=1,
+				to_warehouse=transit,
+				items=[SimpleNamespace(idx=1, t_warehouse=regular)],
+			).validate_transit_warehouses()
+
+		# ... and so is a non-transit default target ...
+		with self.assertRaises(frappe.ValidationError):
+			handler(
+				add_to_transit=1,
+				to_warehouse=regular,
+				items=[SimpleNamespace(idx=1, t_warehouse=transit)],
+			).validate_transit_warehouses()
+
+		# ... while an all-transit entry passes, and the check is inert without add_to_transit.
+		handler(
+			add_to_transit=1, to_warehouse=transit, items=[SimpleNamespace(idx=1, t_warehouse=transit)]
+		).validate_transit_warehouses()
+		handler(
+			add_to_transit=0, to_warehouse=regular, items=[SimpleNamespace(idx=1, t_warehouse=regular)]
+		).validate_transit_warehouses()
 
 
 class TestDokosStockEntryProcessLoss(ERPNextTestSuite):
