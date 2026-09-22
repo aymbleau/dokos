@@ -4146,7 +4146,9 @@ class TestDokosStockEntryValidationOwnership(ERPNextTestSuite):
 		# so no behavioural test sees them -- but they drag undefined helpers in with them.
 		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
 
-		for method in ("validate_warehouse", "validate_work_order"):
+		# validate_transit_warehouses is listed too: upstream #59192 hangs it off the controller,
+		# so a later re-port would put it back there -- where nothing on the fork calls it.
+		for method in ("validate_warehouse", "validate_work_order", "validate_transit_warehouses"):
 			# __dict__, not hasattr: StockController legitimately defines validate_warehouse
 			# and subclasses that need it override it -- StockEntry is not one of them.
 			self.assertNotIn(
