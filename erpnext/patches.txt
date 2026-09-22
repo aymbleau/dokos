@@ -586,13 +586,4 @@ erpnext.patches.v16_0.set_supplier_quotation_order_status
 erpnext.patches.v16_0.recalculate_holiday_list_totals
 erpnext.patches.v16_0.recalculate_returned_delivery_note_billing_status
 erpnext.patches.v16_0.rename_component_cost_valuation_type
-erpnext.patches.dokos.v5_0.add_cash_flow_category_fields
-# @dokos
-erpnext.patches.dokos.v5_0.fix_vat_tax_type_scope
-# @dokos
-erpnext.patches.dokos.v5_0.create_france_tax_settings
-erpnext.patches.dokos.v5_0.rename_taxes_forecast_source_to_vat
-# @dokos
-erpnext.patches.dokos.v5_0.stamp_declared_vat_gl_entries
-erpnext.patches.dokos.v5_0.split_tax_cash_flow_categories
-erpnext.patches.dokos.v5_0.refresh_default_cash_flow_mappings
+erpnext.patches.v16_0.enable_serial_no_wise_valuation
