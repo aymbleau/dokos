@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-19 03:16+0000\n"
+"POT-Creation-Date: 2026-09-22 03:18+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -4404,7 +4404,7 @@ msgstr "Ajoutez le logo de votre société. Pour information ou pour utiliser da
 msgid "Add {0}"
 msgstr "Ajouter un·e {0}"
 
-#: erpnext/accounts/doctype/coupon_code/coupon_code.js:36
+#: erpnext/accounts/doctype/coupon_code/coupon_code.js:39
 msgid "Add/Edit Coupon Conditions"
 msgstr "Ajouter/Modifier les conditions de la promotion"
 
@@ -9112,11 +9112,11 @@ msgstr "Opt-in automatique (Pour tous les clients)"
 msgid "Auto Reconcile"
 msgstr "Rapprochement automatique"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1128
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1149
 msgid "Auto Reconciliation"
 msgstr "Rapprochement automatique"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1078
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1099
 msgid "Auto Reconciliation has started in the background"
 msgstr "Le rapprochement automatique a commencé en arrière-plan"
 
@@ -13380,7 +13380,7 @@ msgstr "Conversion impossible en Groupe car le type de compte est sélectionné.
 msgid "Cannot create Stock Reservation Entries for future dated Purchase Receipts."
 msgstr "Impossible de créer des écritures de réservation de stock pour les reçus d'achat datés dans le future."
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:2214
+#: erpnext/selling/doctype/sales_order/sales_order.py:2218
 #: erpnext/stock/doctype/pick_list/pick_list.py:261
 #, python-brace-format
 msgid "Cannot create a pick list for Sales Order {0} because it has reserved stock. Please unreserve the stock in order to create a pick list."
@@ -25350,8 +25350,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:2114
-#: erpnext/tests/test_dokos_specificities.py:2117
+#: erpnext/tests/test_dokos_specificities.py:2167
+#: erpnext/tests/test_dokos_specificities.py:2170
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -30730,7 +30730,7 @@ msgid "From Date and To Date lie in different Fiscal Year"
 msgstr "De la date et de la date correspondent à un exercice différent"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:194
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1212
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1233
 #: erpnext/accounts/report/trial_balance/trial_balance.py:65
 #: erpnext/buying/report/item_wise_purchase_history/item_wise_purchase_history.py:13
 #: erpnext/selling/report/item_wise_sales_history/item_wise_sales_history.py:14
@@ -30870,7 +30870,7 @@ msgid "From Reference Date"
 msgstr "Depuis la date de référence"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:193
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1210
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1231
 msgid "From Reference Date cannot be greater than To Reference Date"
 msgstr "La Date de référence initiale ne peut pas être postérieure à la Date de référence finale"
 
@@ -45143,7 +45143,7 @@ msgstr "Aucune donnée de retenue d'impôt trouvée pour la date d'enregistremen
 msgid "No Tax withholding account set for Company {0} in Tax Withholding Category {1}."
 msgstr "Aucun compte de prélèvement à la source défini pour la société {0} dans la catégorie de prélèvement à la source {1}."
 
-#: erpnext/accounts/report/gross_profit/gross_profit.py:992
+#: erpnext/accounts/report/gross_profit/gross_profit.py:1002
 msgid "No Terms"
 msgstr "Aucuns termes de paiement"
 
@@ -45403,7 +45403,7 @@ msgstr "Aucune ligne définie."
 msgid "No match for your search"
 msgstr "Aucun résultat trouvé pour votre recherche"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1137
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1158
 msgid "No matches occurred via auto reconciliation"
 msgstr "Aucune correspondance trouvée via le rapprochement automatique"
 
@@ -52610,7 +52610,7 @@ msgstr "Veuillez d'abord créer les modèles de taxes sur les articles"
 msgid "Please create the Tax Categories first (step 1)"
 msgstr "Veuillez d'abord créer les catégories de taxes (étape 1)"
 
-#: erpnext/accounts/doctype/subscription/subscription_transaction.py:381
+#: erpnext/accounts/doctype/subscription/subscription_transaction.py:387
 msgid "Please define a default company bank account"
 msgstr "Veuillez définir un compte bancaire par défaut pour votre société"
 
@@ -53424,7 +53424,7 @@ msgstr "Veuillez d'abord sélectionner l'entrepôt"
 msgid "Please select the company first"
 msgstr "Veuillez sélectionner la Société en premier"
 
-#: erpnext/accounts/doctype/coupon_code/coupon_code.py:48
+#: erpnext/accounts/doctype/coupon_code/coupon_code.py:51
 msgid "Please select the customer."
 msgstr "Veuillez sélectionner le client."
 
@@ -54878,6 +54878,11 @@ msgstr "La règle de tarification est d'abord sélectionnée en fonction du cham
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.js:48
 msgid "Pricing Rule is made to overwrite Price List / define discount percentage, based on some criteria."
 msgstr "La règle de tarification est conçue pour remplacer la liste de prix / définir le pourcentage de remise, selon certains critères."
+
+#: erpnext/accounts/doctype/coupon_code/coupon_code.py:64
+#, python-brace-format
+msgid "Pricing Rule {0} is disabled"
+msgstr "règle de prix {0} est désactivée"
 
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.py:184
 #, python-brace-format
@@ -66001,7 +66006,7 @@ msgstr "Registre de ventes"
 msgid "Sales Representative"
 msgstr "Représentant commercial"
 
-#: erpnext/accounts/report/gross_profit/gross_profit.py:991
+#: erpnext/accounts/report/gross_profit/gross_profit.py:1001
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:271
 msgid "Sales Return"
 msgstr "Retour de Ventes"
@@ -72959,7 +72964,7 @@ msgstr "Abonnement / Répétition"
 msgid "Subscription Details"
 msgstr "Détails de l'abonnement"
 
-#: erpnext/accounts/doctype/subscription/subscription_transaction.py:302
+#: erpnext/accounts/doctype/subscription/subscription_transaction.py:308
 msgid "Subscription Grand Total Simulation Error"
 msgstr "Erreur de simulation du total TTC dans un abonnement"
 
@@ -76914,7 +76919,7 @@ msgstr "Ce bon de commande a été entièrement sous-traité."
 msgid "This Quarter"
 msgstr "Ce trimestre"
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:2380
+#: erpnext/selling/doctype/sales_order/sales_order.py:2385
 msgid "This Sales Order has been fully subcontracted."
 msgstr "Cette commande client a été entièrement sous-traitée."
 
@@ -79736,7 +79741,7 @@ msgstr "Créances clients"
 #. Option for the 'Based On' (Select) field in DocType 'Repost Item Valuation'
 #. Default value of the based_on (Select) field in DocType 'Repost Item
 #. Valuation'
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1148
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1169
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
 #: erpnext/manufacturing/doctype/workstation/workstation_dashboard.py:10
@@ -79928,7 +79933,7 @@ msgstr "La colonne de type de transaction contient des valeurs \"Deposit\"/\"Wit
 
 #. Group in Bank Account's connections
 #: erpnext/accounts/doctype/bank_account/bank_account.json
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1148
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1169
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template_dashboard.py:12
 #: erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template_dashboard.py:13
 #: erpnext/manufacturing/doctype/job_card/job_card_dashboard.py:9
@@ -86462,7 +86467,7 @@ msgstr "{0} garder un échantillon est basé sur les lots. Veuillez cochez la ca
 msgid "{0} Tax Rules match this category; priorities decide"
 msgstr "{0} règles de taxe correspondent à cette catégorie ; les priorités décident"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1142
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1163
 #, python-brace-format
 msgid "{0} Transaction(s) Reconciled"
 msgstr "{0} transaction(s) rapprochée(s)"
@@ -87288,7 +87293,7 @@ msgstr "{0} {1}"
 msgid "{0} {1} Manually"
 msgstr "{0} {1} Manuallement"
 
-#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1146
+#: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1167
 #, python-brace-format
 msgid "{0} {1} Partially Reconciled"
 msgstr "{0} {1} partiellement rapproché(e)"
