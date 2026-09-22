@@ -8034,6 +8034,7 @@
  "Pricing Rule Item Group": "Groupe d'article de la règle de prix",
  "Pricing Rule is first selected based on 'Apply On' field, which can be Item, Item Group or Brand.": "La règle de tarification est d'abord sélectionnée en fonction du champ 'Appliquer sur', qui peut être Article, Groupe d'articles ou Marque.",
  "Pricing Rule is made to overwrite Price List / define discount percentage, based on some criteria.": "La règle de tarification est conçue pour remplacer la liste de prix / définir le pourcentage de remise, selon certains critères.",
+ "Pricing Rule {0} is disabled": "règle de prix {0} est désactivée",
  "Pricing Rule {0} is updated": "règle de prix {0} est mise à jour",
  "Pricing Rules": "Règles de prix",
  "Pricing Rules are further filtered based on quantity.": "Les règles de tarification sont ensuite filtrées en fonction de la quantité.",
