@@ -542,6 +542,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 			return
 
 		for d in self.get("items"):
+			# @dokos: the difference-account checks live on the Stock Entry Detail child
+			# controller (StockEntryDetail.validate_expense_account), not inline here as
+			# upstream keeps them. Do not re-inline upstream's body: it reaches for
+			# OpeningEntryAccountError / bold, which this module does not import.
 			d.validate_expense_account(self.is_opening, self.purpose)
 
 	def validate_source_stock_entry(self):
