@@ -429,6 +429,7 @@ Projects query-builder port (PR #56142)
 - timesheet.get_time_logs keeps Coalesce/IfNull import (calendar->timesheet) -> HERE (TestDokosTimesheetTimeLogs)
 - timesheet.get_timesheet_details keeps add_to_date import (calendar buckets)  -> HERE (TestDokosTimesheetTimeLogs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
+- Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
@@ -918,6 +919,7 @@ from erpnext.tests.dokos_specificities.pricing import (
 	TestDokosProductPriceImports,
 )
 from erpnext.tests.dokos_specificities.projects import (
+	TestDokosPlanningFields,
 	TestDokosProjectPortalTemplates,
 	TestDokosProjectTasksFromSalesOrder,
 	TestDokosTimesheetTimeLogs,
@@ -1043,6 +1045,7 @@ __all__ = [
 	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPermissionScopingPort",
 	"TestDokosPerpetualInventoryDefault",
+	"TestDokosPlanningFields",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",
 	"TestDokosPostgresZeroDivisorGuards",
