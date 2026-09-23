@@ -1051,9 +1051,10 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(getdate(subscription.current_invoice_end), getdate(period_end))
 		self.assertEqual(subscription.get_state_value("sales_order"), sales_order)
 
-	def test_resuming_is_refused_once_the_order_stops_at_the_cancellation_date(self):
+	def test_resuming_is_refused_until_the_cut_short_order_is_cancelled(self):
 		# @dokos: that order bills the shortened period only, so lifting the cancellation would
-		# leave the rest of the period unbilled
+		# leave the rest of the period unbilled. Once it is cancelled, the resumed period is
+		# ordered again in full.
 		frappe.flags.current_date = today()
 		subscription: Subscription = create_subscription(  # type: ignore[assignment]
 			**{
@@ -1083,6 +1084,55 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.reload()
 		subscription.restart_subscription()
 		self.assertIsNone(frappe.db.get_value("Subscription", subscription.name, "cancellation_date"))
+
+		subscription.reload()
+		subscription.process()
+		reordered = frappe.get_doc("Sales Order", subscription.get_state_value("sales_order"))
+		self.assertNotEqual(reordered.name, sales_order)
+		self.assertEqual(reordered.docstatus, 1)
+		self.assertEqual(getdate(reordered.to_date), getdate(subscription.current_invoice_end))
+		self.assertGreater(getdate(reordered.to_date), getdate(cancellation_date))
+		self.assertTrue(subscription.get_state_value("payment_request"))
+
+	def test_resuming_after_amending_the_cut_short_order_bills_the_period_once(self):
+		# @dokos: the amended order replaces the cancelled one the state still names, instead of
+		# the period being ordered a second time next to it
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_days(today(), -8),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.cancel_subscription(cancellation_date=add_days(today(), 5))
+		subscription.reload()
+		subscription.process()
+		cut_short_order = frappe.get_doc("Sales Order", subscription.get_state_value("sales_order"))
+		period_end = SubscriptionPeriod(subscription).get_next_period_end()
+
+		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
+		cut_short_order.reload()
+		cut_short_order.cancel()
+		amended_order = frappe.copy_doc(cut_short_order)
+		amended_order.docstatus = 0
+		amended_order.amended_from = cut_short_order.name
+		amended_order.to_date = period_end
+		amended_order.insert()
+		amended_order.submit()
+
+		subscription.reload()
+		subscription.restart_subscription()
+		subscription.reload()
+		subscription.process()
+
+		self.assertEqual(subscription.get_state_value("sales_order"), amended_order.name)
+		self.assertEqual(
+			frappe.get_all(
+				"Sales Order", filters={"subscription": subscription.name, "docstatus": 1}, pluck="name"
+			),
+			[amended_order.name],
+		)
 
 	def test_resuming_a_cancellation_at_the_period_end_keeps_the_full_order(self):
 		# @dokos: an order stopping at a cancellation that falls on the period end bills the whole
