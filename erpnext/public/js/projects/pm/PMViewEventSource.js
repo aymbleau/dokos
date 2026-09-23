@@ -68,6 +68,20 @@ function stringHash32(str, hval = 0x811c9dc5) {
 	return hval >>> 0;
 }
 
+/**
+ * @dokos: stable color derived from a string (project, activity type…), used when no
+ * explicit color is set. Shared by the event sources and the Plan mode.
+ * @param {string} key
+ * @returns {string} a hex color
+ */
+export function hashColor(key) {
+	const hue = Math.round(((stringHash32(String(key ?? "")) >>> 16) % 360) % 360);
+	const saturation = 50;
+	const adjust = 20 + 0.5 * hue - (6.2e-2 * hue) ** 2 + (1.895e-2 * hue) ** 3;
+	const lightness = 60 - adjust / 2;
+	return frappe.ui.color.parse_color(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
+}
+
 // Utility functions
 function format_ymd(date) {
 	return moment(date).format("YYYY-MM-DD");
@@ -481,16 +495,7 @@ export class PMViewEventSource {
 		}
 
 		const getValue = (k) => String(info.extendedProps?.[k] ?? "");
-		const key1 = getValue(this.mainKeys[0]);
-		const hash1 = (stringHash32(key1) >>> 16) % 360;
-
-		const hue = Math.round(hash1 % 360);
-		const saturation = 50;
-		const adjust = 20 + 0.5 * hue - (6.2e-2 * hue) ** 2 + (1.895e-2 * hue) ** 3;
-		const lightness = 60 - adjust / 2;
-		color = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
-		color = frappe.ui.color.parse_color(color);
-		return color;
+		return hashColor(getValue(this.mainKeys[0])); // @dokos: shared with the Plan mode
 	}
 
 	/** @protected */ importEventAppearance(info) {

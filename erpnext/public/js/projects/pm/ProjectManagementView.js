@@ -3,13 +3,20 @@
 
 import "./PMTaskAssignmentQuickEntryForm";
 import { PMViewCalendar_Assignments } from "./PMViewCalendar_Assignments";
+import { PMViewCalendar_Plan } from "./PMViewCalendar_Plan";
 import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
+import { h } from "./PMRender";
 
-/** @typedef {"schedule" | "assign" | "log"} pm_mode_t */
+/** @typedef {"plan" | "assign" | "log"} pm_mode_t */
 
-/** @dokos: modes accepted from the URL (`?view=`); the first one is the default. */
-export const ALLOWED_MODES = /** @type {const} */ (["log", "assign"]);
-const DEFAULT_MODE = ALLOWED_MODES[0];
+/** @dokos: modes accepted from the URL (`?view=`). */
+export const ALLOWED_MODES = /** @type {const} */ (["log", "assign", "plan"]);
+/** @dokos: calendar class of each mode. */
+const CALENDARS = {
+	plan: PMViewCalendar_Plan,
+	assign: PMViewCalendar_Assignments,
+	log: PMViewCalendar_Timelog,
+};
 /** @dokos: URL/route keys owned by the PM view, never list filters. */
 const PM_ROUTE_KEYS = ["view", "date"];
 
@@ -20,17 +27,22 @@ const isValidDate = (v) =>
 export class ProjectManagementView extends frappe.views.ListView {
 	constructor(opts) {
 		super(opts);
-		this._mode = DEFAULT_MODE;
+		this._mode = this.default_mode;
 		this._date = "";
 		this.buttons = {};
 		this.restore_pm_route_state(); // @dokos
+	}
+
+	/** @dokos: Plan from the Project list, Log Time from the other lists (backward compatible). */
+	get default_mode() {
+		return this.doctype === "Project" ? "plan" : "log";
 	}
 
 	get mode() {
 		return this._mode;
 	}
 	set mode(v) {
-		this._mode = isValidMode(v) ? v : DEFAULT_MODE; // @dokos
+		this._mode = isValidMode(v) ? v : this.default_mode; // @dokos
 		this.setActiveCalendar();
 	}
 
@@ -118,26 +130,33 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.custom_header = document.createElement("div");
 		this.custom_header.className = "pm-view-header flex flex-between p-3";
 
-		const btn_group = document.createElement("div");
-		btn_group.className = "btn-group";
-
+		// @dokos: Espresso segmented control (one pressed button per mode)
 		const modes = [
-			{ id: "assign", label: __("Assign", null, "PM View"), icon: "es-line-add-people" },
-			{ id: "log", label: __("Log Time", null, "PM View"), icon: "es-line-time" },
+			{ id: "plan", label: __("Plan", null, "PM View"), icon: "chart-gantt" },
+			{ id: "assign", label: __("Assign", null, "PM View"), icon: "user-plus" },
+			{ id: "log", label: __("Log Time", null, "PM View"), icon: "clock" },
 		];
-
-		modes.forEach((m) => {
-			const btn = document.createElement("button");
-			btn.className = "btn btn-default btn-sm";
-			btn.innerHTML = `${frappe.utils.icon(m.icon, "sm")} <span class="hidden-xs">${m.label}</span>`;
-			btn.addEventListener("click", () => {
-				this.mode = m.id;
-			});
-			btn_group.appendChild(btn);
-			this.buttons[m.id] = btn;
+		const segmented = h("div", {
+			class: "pm-segmented",
+			attrs: { role: "group", "aria-label": __("Mode", null, "PM View") },
 		});
-
-		this.custom_header.appendChild(btn_group);
+		for (const m of modes) {
+			const btn = h(
+				"button",
+				{
+					type: "button",
+					class: "pm-segmented-btn",
+					attrs: { "aria-pressed": "false", "data-mode": m.id },
+					on: { click: () => m.id !== this.mode && (this.mode = m.id) },
+				},
+				h("span", { class: "pm-icon", attrs: { "aria-hidden": "true" } }),
+				h("span", { text: m.label })
+			);
+			btn.firstChild.innerHTML = frappe.utils.icon(m.icon, "sm"); // trusted sprite markup
+			segmented.appendChild(btn);
+			this.buttons[m.id] = btn;
+		}
+		this.custom_header.appendChild(segmented);
 
 		this.legendContainer = document.createElement("div");
 		this.legendContainer.className = "pm-legend-container flex align-center";
@@ -155,16 +174,9 @@ export class ProjectManagementView extends frappe.views.ListView {
 	}
 
 	async setActiveCalendar() {
-		Object.keys(this.buttons).forEach((key) => {
-			const btn = this.buttons[key];
-			if (key === this.mode) {
-				btn.classList.add("btn-primary-light");
-				btn.classList.remove("btn-default");
-			} else {
-				btn.classList.remove("btn-primary-light");
-				btn.classList.add("btn-default");
-			}
-		});
+		for (const [key, btn] of Object.entries(this.buttons)) {
+			btn.setAttribute("aria-pressed", key === this.mode ? "true" : "false"); // @dokos
+		}
 
 		await this.rebuildCalendar();
 	}
@@ -178,7 +190,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 
 		this.legendContainer.innerHTML = "";
 
-		let CalendarClass = this.mode === "assign" ? PMViewCalendar_Assignments : PMViewCalendar_Timelog;
+		const CalendarClass = CALENDARS[this.mode] || PMViewCalendar_Timelog; // @dokos
 
 		this.calendar = new CalendarClass({
 			page: this.page,
@@ -192,6 +204,23 @@ export class ProjectManagementView extends frappe.views.ListView {
 
 		await this.calendar.make();
 
+		this.setup_pm_actions(); // @dokos
+	}
+
+	/** @dokos: primary (and secondary) page actions of the current mode. */
+	setup_pm_actions() {
+		this.page.clear_secondary_action();
+		if (this.mode === "plan") {
+			this.page.set_primary_action(__("Add Assignment"), () => this.calendar.openAssignment({}));
+			if (frappe.model.can_create("Project")) {
+				this.page.set_secondary_action(
+					__("Project"),
+					() => this.calendar.openProjectQuickEntry(),
+					"plus"
+				);
+			}
+			return;
+		}
 		const btn_label = this.mode === "assign" ? __("Add Assignment") : __("Add Entry");
 		this.page.set_primary_action(btn_label, () => {
 			this.calendar.eventSources[0].doGuiCreateDocument();
@@ -202,7 +231,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 frappe.views.registerCustomListView?.(
 	"Project Management",
 	"pm",
-	"es-line-time",
+	"chart-gantt", // @dokos: lucide sprite (es-line-* icons no longer exist)
 	ProjectManagementView,
 	(listViewSelect) => {
 		return {

@@ -1,4 +1,6 @@
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
+import { activityColor, getActivityTypeColors } from "./PMRender";
+import { openTaskAssignmentDialog } from "./PMTaskAssignmentDialog";
 import { getCurrentEmployee } from "./PMUtils";
 import { PMViewEventSource } from "./PMViewEventSource";
 
@@ -276,7 +278,54 @@ export class PMSource_TaskAssigmentsAssign extends PMSource_TaskAssigments {
 		project: "project",
 		task: "task",
 		employee: "employee",
+		activity_type: "activity_type", // @dokos
 	};
+
+	/** @dokos: activity type colors are needed to prepare the chips. */
+	async prepareEvents(events) {
+		this.activityColors = await getActivityTypeColors();
+		return super.prepareEvents(events);
+	}
+
+	/** @dokos: chips are colored by activity type (fallback: hash of the project). */
+	grabEventColor(info) {
+		const type = info.extendedProps?.activity_type;
+		if (type) return activityColor(type, this.activityColors?.[type]);
+		return super.grabEventColor(info);
+	}
+
+	/** @dokos */
+	importEventAppearance(info) {
+		super.importEventAppearance(info);
+		info.classNames.push("pm-chip");
+		info.extendedProps.pm_color = this.grabEventColor(info);
+	}
+
+	/** @dokos */
+	onEventDidMount(info) {
+		super.onEventDidMount(info);
+		const color = info.event.extendedProps.pm_color;
+		if (color) info.el.style.setProperty("--pm-color", color);
+	}
+
+	/** @dokos: create/edit through the Task Assignment dialog of the PM view. */
+	async doGuiCreateDocument(info) {
+		const values = {};
+		if (info?.start) {
+			const end = info.end ? moment(info.end).subtract(1, "day") : moment(info.start);
+			values.start_date = moment(info.start).format("YYYY-MM-DD");
+			values.end_date = end.format("YYYY-MM-DD");
+		}
+		const employee = info?.resource?.id;
+		if (employee) values.employees = [employee];
+		return openTaskAssignmentDialog({ values, on_saved: () => this.refreshCalendar() });
+	}
+
+	/** @dokos */
+	async doGuiEditDocument(info) {
+		const { name } = this.grabEventDocinfo(info);
+		return openTaskAssignmentDialog({ name, on_saved: () => this.refreshCalendar() });
+	}
 
 	async getArgs(params) {
 		const args = await super.getArgs(params);
