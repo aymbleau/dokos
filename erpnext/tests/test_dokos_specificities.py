@@ -263,6 +263,8 @@ Item Price selection (diverges from upstream ERPNext, dokos!11264)
 - get_item_prices routes by doctype/docname (Item/Customer/Supplier) + runs the query;
   price_lists/price_list_row_limit additively scope/cap the dashboard's paginated fetch
   (gitlab#699)                                                              -> HERE (TestDokosItemPricingDashboard)
+- Item Price's disabled/missing price list error stays wrapped in _() (upstream
+  throws an untranslatable f-string) with the develop "is disabled" wording -> HERE (TestDokosItemPriceDisabledPriceListMessage)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -3521,6 +3523,37 @@ class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
 			50,
 			"an expired party price must not be returned when no transaction date is given",
 		)
+
+
+class TestDokosItemPriceDisabledPriceListMessage(ERPNextTestSuite):
+	"""@dokos: ``ItemPrice.update_price_list_details`` raises a *translatable* error when its
+	price list is disabled or missing. Upstream throws a bare f-string, so a port restoring the
+	upstream line silently ships the message untranslated (mode B). Saving a transaction on a
+	disabled price list reaches this error through ``insert_item_price`` before
+	``validate_price_list`` runs, hence the upstream "is disabled" wording is kept as well."""
+
+	def test_disabled_price_list_error_is_translatable(self):
+		from erpnext.stock.doctype.item_price import item_price as item_price_module
+
+		price_list = frappe.get_doc(
+			{
+				"doctype": "Price List",
+				"price_list_name": f"_Test Dokos Disabled PL {frappe.generate_hash(length=6)}",
+				"selling": 1,
+				"enabled": 0,
+				"currency": "INR",
+			}
+		).insert()
+		self.addCleanup(frappe.db.rollback)
+
+		doc = frappe.new_doc("Item Price")
+		doc.price_list = price_list.name
+
+		with patch.object(item_price_module, "_", side_effect=lambda msg: f"[translated] {msg}") as tr:
+			with self.assertRaisesRegex(frappe.ValidationError, r"\[translated\] .*is disabled"):
+				doc.update_price_list_details()
+
+		tr.assert_any_call("The price list {0} does not exist or is disabled")
 
 
 class TestDokosPostgresQueryParity(ERPNextTestSuite):

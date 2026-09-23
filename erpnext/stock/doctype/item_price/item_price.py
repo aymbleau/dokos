@@ -70,7 +70,9 @@ class ItemPrice(Document):
 
 			if not price_list_details:
 				link = frappe.utils.get_link_to_form("Price List", self.price_list)
-				frappe.throw(_("The price list {0} does not exists or disabled").format(link))
+				# @dokos: translatable (upstream throws an f-string); keep the "is disabled" wording
+				# of upstream/develop, controllers/tests/test_price_list_validation.py matches it.
+				frappe.throw(_("The price list {0} does not exist or is disabled").format(link))
 
 			self.buying, self.selling, self.currency = price_list_details
 
