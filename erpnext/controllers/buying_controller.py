@@ -26,7 +26,6 @@ from erpnext.stock.get_item_details import (
 	get_item_defaults,
 )
 from erpnext.stock.utils import _get_incoming_rate, is_serial_no_wise_valuation_disabled
-from erpnext.utilities.transaction_base import get_whole_number_uoms
 
 
 class QtyMismatchError(ValidationError):
@@ -970,7 +969,7 @@ class BuyingController(SubcontractingController):
 				continue
 
 			if d.warehouse:
-				pr_qty = get_stock_qty(d, d.qty)
+				pr_qty = flt(flt(d.qty) * flt(d.conversion_factor), d.precision("stock_qty"))
 				source_qty = self.get_source_warehouse_qty(d, pr_qty)
 
 				if pr_qty or source_qty:

@@ -56,6 +56,9 @@ def get(
 	# authorise the account itself, as get_balance_on() does; doc= brings User Permissions with it
 	frappe.has_permission("Account", doc=account, throw=True)
 
+	# authorise the account itself, as get_balance_on() does; doc= brings User Permissions with it
+	frappe.has_permission("Account", doc=account, throw=True)
+
 	if not to_date:
 		to_date = nowdate()
 	if not from_date:

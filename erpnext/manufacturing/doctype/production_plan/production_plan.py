@@ -2029,7 +2029,10 @@ def _iter_mr_rows(doc):
 def get_items_for_material_requests(
 	doc: str | dict, warehouses: str | list[dict] | None = None, get_parent_warehouse_data: bool | None = None
 ):
+	frappe.has_permission("Production Plan", "read", throw=True)
+
 	doc = frappe._dict(json.loads(doc) if isinstance(doc, str) else doc)
+	_authorize_mr_request(doc, warehouses)
 
 	if warehouses:
 		warehouses = list(set(get_warehouse_list(warehouses)))
@@ -2712,9 +2715,7 @@ def get_reserved_qty_for_sub_assembly(item_code, warehouse):
 
 
 @frappe.whitelist()
-def make_stock_reservation_entries(
-	doc: str | Document, items: str | list | None = None, table_name: str | None = None, notify: bool = False
-):
+def make_stock_reservation_entries(doc, items=None, table_name=None, notify=False):
 	"""Whitelisted entry point: authorise the caller against the Production Plan, then reserve."""
 	if isinstance(doc, str):
 		doc = parse_json(doc)
@@ -2762,7 +2763,7 @@ def reserve_stock_for_production_plan(doc, items=None, table_name=None, notify=F
 
 
 @frappe.whitelist()
-def cancel_stock_reservation_entries(doc: str | Document, sre_list: str | list):
+def cancel_stock_reservation_entries(doc, sre_list):
 	"""Whitelisted entry point: authorise the caller against the Production Plan, then unreserve."""
 	if isinstance(doc, str):
 		doc = parse_json(doc)

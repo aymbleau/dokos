@@ -224,12 +224,13 @@ class JobCard(Document):
 				title=_("Job Not Done Yet"),
 			)
 
-	def throw_materials_not_moved(self):
-		still_to_move = [
-			_("{0}: {1} moved out of {2}").format(
-				bold(row.item_code),
-				self.get_qty_with_uom(row.transferred_qty, row.item_code),
-				self.get_qty_with_uom(row.required_qty, row.item_code),
+		if self.docstatus == 1 and not (
+			self.total_completed_qty or self.process_loss_qty or self.pending_qty
+		):
+			frappe.throw(
+				_(
+					"Completed, Process Loss or Pending Qty is required for Job Card {0}, please start and complete the job card before submission"
+				).format(self.name)
 			)
 			for row in self.get_rows_to_move()
 		]
@@ -1114,7 +1115,7 @@ class JobCard(Document):
 
 		self.process_loss_qty = 0.0
 		if should_set_process_loss and self.for_quantity > self.total_completed_qty:
-			self.process_loss_qty = max(
+			self.process_loss_qty = (
 				flt(self.for_quantity, precision)
 				- flt(self.total_completed_qty, precision)
 				- flt(self.pending_qty, precision),

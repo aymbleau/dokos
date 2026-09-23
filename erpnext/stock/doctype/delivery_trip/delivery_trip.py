@@ -381,7 +381,7 @@ def release_delivery_note(note, trip_name, trip_values):
 
 
 @frappe.whitelist()
-def get_contact_and_address(name: str):
+def get_contact_and_address(name):
 	# `select`, not `read`: three of the four roles that run Delivery Trips hold no Customer read row
 	frappe.has_permission("Customer", ptype="select", doc=name, throw=True)
 

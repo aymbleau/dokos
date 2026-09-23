@@ -193,7 +193,7 @@ class AssetCapitalization(StockController):
 				cumulative_qty += flt(d.stock_qty)
 				args = self.get_args_for_incoming_rate(d)
 				args["qty"] = -1 * cumulative_qty
-				cumulative_rate = flt(get_incoming_rate(args, raise_error_if_no_rate=False))
+				cumulative_rate = flt(_get_incoming_rate(args, raise_error_if_no_rate=False))
 				cumulative_value = cumulative_rate * cumulative_qty
 
 				row_value = cumulative_value - prev_cumulative_value
@@ -650,7 +650,7 @@ def check_capitalization_access(company=None):
 
 
 @frappe.whitelist()
-def get_target_item_details(item_code: str | None = None, company: str | None = None):
+def get_target_item_details(item_code: str | None = None, company: str | None = None) -> frappe._dict:
 	check_capitalization_access(company)
 	out = frappe._dict()
 
@@ -677,7 +677,7 @@ def get_target_item_details(item_code: str | None = None, company: str | None = 
 
 
 @frappe.whitelist()
-def get_target_asset_details(asset: str | None = None, company: str | None = None):
+def get_target_asset_details(asset: str | None = None, company: str | None = None) -> frappe._dict:
 	check_capitalization_access(company)
 	out = frappe._dict()
 
@@ -770,14 +770,14 @@ def get_warehouse_details(args):
 		frappe.has_permission("Stock Ledger Entry", throw=True)
 		out = {
 			"actual_qty": get_previous_sle(args).get("qty_after_transaction") or 0,
-			"valuation_rate": get_incoming_rate(args, raise_error_if_no_rate=False),
+			"valuation_rate": _get_incoming_rate(args, raise_error_if_no_rate=False),
 		}
 	return out
 
 
 @frappe.whitelist()
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
-def get_consumed_asset_details(ctx: ItemDetailsCtx) -> frappe._dict:
+def get_consumed_asset_details(ctx):
 	check_capitalization_access(ctx.get("company"))
 
 	# and the Asset the caller named: its depreciation values are returned through the unguarded
@@ -831,7 +831,7 @@ def get_consumed_asset_details(ctx: ItemDetailsCtx) -> frappe._dict:
 
 @frappe.whitelist()
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
-def get_service_item_details(ctx: ItemDetailsCtx) -> frappe._dict:
+def get_service_item_details(ctx):
 	check_capitalization_access(ctx.get("company"))
 
 	out = frappe._dict()

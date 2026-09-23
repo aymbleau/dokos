@@ -9,7 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import Sum
-from frappe.utils import cint, create_batch, cstr, flt, getdate
+from frappe.utils import cint, create_batch, flt, getdate
 
 from erpnext import (
 	_is_permitted,
@@ -890,6 +890,7 @@ def create_bulk_payment_entry_and_reconcile(
 				"deposit",
 				"withdrawal",
 				"bank_account",
+				"company",
 				"currency",
 				"unallocated_amount",
 				"date",
@@ -931,8 +932,8 @@ def create_bulk_payment_entry_and_reconcile(
 				"party": party,
 				"paid_from": paid_from,
 				"paid_to": paid_to,
-				"paid_amount": amount,
-				"received_amount": amount,
+				"paid_amount": bank_transaction.unallocated_amount,
+				"received_amount": bank_transaction.unallocated_amount,
 				"reference_date": bank_transaction.date,
 				"posting_date": bank_transaction.date,
 				"reference_no": (bank_transaction.reference_number or bank_transaction.description or "")[
@@ -991,8 +992,7 @@ def create_payment_entry_and_reconcile(bank_transaction_name: str | int, payment
 			"doctype": "Payment Entry",
 		}
 	)
-	# @dokos: NOT set_multi_currency_amounts() -- see reset_multicurrency_exchange_rates().
-	reset_multicurrency_exchange_rates(payment_entry)
+	set_multi_currency_amounts(payment_entry)
 	payment_entry.insert()
 	payment_entry.submit()
 	transaction = _reconcile_vouchers(
@@ -1040,85 +1040,6 @@ def set_multi_currency_amounts(pe):
 	elif pe.payment_type == "Pay" and pe.target_exchange_rate:
 		base_amount = flt(pe.paid_amount) * pe.source_exchange_rate
 		pe.received_amount = flt(base_amount / pe.target_exchange_rate, pe.precision("received_amount"))
-
-
-def reset_multicurrency_exchange_rates(payment_entry):  # @dokos
-	"""When the payment involves a foreign currency, let Payment Entry.validate() derive the real
-	exchange rates (and the exchange gain/loss row) instead of trusting the rate sent by the
-	client. The /banking UI defaults source/target_exchange_rate to 1, and
-	PaymentEntry.set_source_exchange_rate() only recomputes when the rate is falsy, so a
-	hard-coded 1 would otherwise suppress the FX computation for foreign-currency invoices --
-	including the case where the party and bank accounts share a foreign currency that still
-	differs from the company currency.
-
-	@dokos: this is deliberately *not* set_multi_currency_amounts(). That helper also overwrites
-	paid_amount/received_amount, deriving the party side from the bank side alone. The /banking
-	modal drives this endpoint with user-entered `references` allocations and non-FX `deductions`
-	(bank charges, see get_mode_of_payment_fee_account and PaymentEntry.set_exchange_gain_loss),
-	so the party-side amount is *not* a function of the bank-side amount here: overwriting it
-	leaves difference_amount == -bank_charges and blocks submission. Only the rates may be reset;
-	the amounts belong to the caller. See dokos/dokos!11965.
-	"""
-	paid_from_currency = payment_entry.paid_from_account_currency or (
-		get_account_currency(payment_entry.paid_from) if payment_entry.paid_from else None
-	)
-	paid_to_currency = payment_entry.paid_to_account_currency or (
-		get_account_currency(payment_entry.paid_to) if payment_entry.paid_to else None
-	)
-	company_currency = (
-		frappe.get_cached_value("Company", payment_entry.company, "default_currency")
-		if payment_entry.company
-		else None
-	)
-
-	if company_currency and company_currency not in (paid_from_currency, paid_to_currency):
-		payment_entry.source_exchange_rate = 0
-		payment_entry.target_exchange_rate = 0
-	elif paid_from_currency and paid_to_currency and paid_from_currency != paid_to_currency:
-		payment_entry.source_exchange_rate = 0
-		payment_entry.target_exchange_rate = 0
-
-
-@frappe.whitelist()
-def preview_payment_entry(payment_entry_doc: dict):  # @dokos
-	"""Compute amounts for an in-flight Payment Entry without saving it.
-
-	Lets the /banking UI show the server-computed exchange gain/loss row and the net
-	difference for multi-currency payments before the user submits. Returns the PE as a dict
-	with `deductions`, `difference_amount`, `unallocated_amount` and the resolved exchange rates.
-
-	Mirrors create_payment_entry_and_reconcile() exactly: whatever is done to the document
-	there before insert() must be done here, or the preview and the saved entry disagree.
-	"""
-	pe = frappe.get_doc(
-		{
-			**payment_entry_doc,
-			"doctype": "Payment Entry",
-		}
-	)
-	reset_multicurrency_exchange_rates(pe)
-	pe.setup_party_account_field()
-	pe.set_missing_values()
-	pe.set_exchange_rate()
-	pe.set_amounts()
-	return pe.as_dict()
-
-
-@frappe.whitelist()
-def get_mode_of_payment_fee_account(mode_of_payment: str | None = None, company: str | None = None):  # @dokos
-	"""Return the bank-fee account configured on a Mode of Payment for a company.
-
-	Used by the reconciliation UIs to pre-fill the bank-charges deduction row when a
-	foreign-currency invoice is paid. Returns None when no fee account is configured.
-	"""
-	if not mode_of_payment or not company:
-		return None
-
-	return frappe.db.get_value(
-		"Mode of Payment Account",
-		{"parent": mode_of_payment, "company": company},
-		"fee_account",
-	)
 
 
 @frappe.whitelist(methods=["GET"])
@@ -1189,16 +1110,8 @@ def auto_reconcile_vouchers(
 	from_reference_date: str | date | None = None,
 	to_reference_date: str | date | None = None,
 ):
-	bank_account = cstr(bank_account)
-	if not bank_account or not frappe.has_permission("Bank Account", "read", doc=bank_account):
-		_refuse()
-
 	validate_date_range(from_date, to_date, filter_by_reference_date, from_reference_date, to_reference_date)
-	listed_transactions = get_bank_transactions(bank_account)
-	bank_transactions = []
-	for transaction in listed_transactions:
-		if _is_permitted("Bank Transaction", transaction.name, "write"):
-			bank_transactions.append(transaction)
+	bank_transactions = get_bank_transactions(bank_account)
 
 	if len(bank_transactions) > 10:
 		for bank_transaction_batch in create_batch(bank_transactions, 1000):
@@ -1397,23 +1310,6 @@ def _get_linked_payments(
 		to_reference_date,
 	)
 	return subtract_allocations(gl_account, matching)
-
-
-def get_writable_linked_vouchers(vouchers: list) -> list:
-	reconcilable_doctypes = get_reconcilable_doctypes()
-	writable_vouchers = []
-	for voucher in vouchers:
-		payment_doctype = voucher.get("payment_doctype")
-		if payment_doctype not in reconcilable_doctypes:
-			continue
-		if _is_permitted(payment_doctype, voucher.get("payment_name"), "write"):
-			writable_vouchers.append(voucher)
-
-	return writable_vouchers
-
-
-def get_reconcilable_doctypes() -> list:
-	return [*get_doctypes_for_bank_reconciliation(), "Bank Transaction"]
 
 
 def validate_date_range(

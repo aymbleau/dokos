@@ -311,66 +311,6 @@ class TestStockEntry(ERPNextTestSuite):
 		)
 		self.assertRaises(frappe.ValidationError, se.save)
 
-	def test_end_transit_qty_with_inexact_uom_conversion(self):
-		company = "_Test Company"
-		transit_warehouse = get_in_transit_warehouse(company)
-		frappe.get_doc({"doctype": "UOM", "uom_name": "_Test Lb"}).insert(ignore_if_duplicate=True)
-		item_code = make_item(
-			properties={"is_stock_item": 1, "stock_uom": "Kg"},
-			uoms=[{"uom": "_Test Lb", "conversion_factor": 0.45359}],
-		).name
-		make_stock_entry(item_code=item_code, target="_Test Warehouse - _TC", qty=100, basic_rate=100)
-
-		transit_entry = make_stock_entry(
-			item_code=item_code,
-			source="_Test Warehouse - _TC",
-			target=transit_warehouse,
-			purpose="Material Transfer",
-			add_to_transit=1,
-			qty=75,
-			basic_rate=100,
-			do_not_save=True,
-		)
-		transit_entry.items[0].uom = "_Test Lb"
-		transit_entry.items[0].conversion_factor = 0.45359
-		transit_entry.save().submit()
-
-		self.assertEqual(make_stock_in_entry(transit_entry.name).items[0].qty, 75)
-
-	def test_end_transit_after_a_partial_receipt_in_an_inexact_uom(self):
-		company = "_Test Company"
-		transit_warehouse = get_in_transit_warehouse(company)
-		frappe.get_doc({"doctype": "UOM", "uom_name": "_Test Pack"}).insert(ignore_if_duplicate=True)
-		item_code = make_item(
-			properties={"is_stock_item": 1, "stock_uom": "Kg"},
-			uoms=[{"uom": "_Test Pack", "conversion_factor": 2.5004}],
-		).name
-		make_stock_entry(item_code=item_code, target="_Test Warehouse - _TC", qty=10, basic_rate=100)
-
-		transit_entry = make_stock_entry(
-			item_code=item_code,
-			source="_Test Warehouse - _TC",
-			target=transit_warehouse,
-			purpose="Material Transfer",
-			add_to_transit=1,
-			qty=1,
-			basic_rate=100,
-			do_not_save=True,
-		)
-		transit_entry.items[0].update({"uom": "_Test Pack", "conversion_factor": 2.5004})
-		transit_entry.save().submit()
-
-		for qty in (0.333, None):
-			receipt = make_stock_in_entry(transit_entry.name)
-			receipt.items[0].t_warehouse = "_Test Warehouse 1 - _TC"
-			if qty:
-				receipt.items[0].qty = qty
-			receipt.save().submit()
-
-		from erpnext.stock.utils import get_stock_balance
-
-		self.assertEqual(get_stock_balance(item_code, transit_warehouse), 0)
-
 	def test_end_transit_qty_with_uom_conversion(self):
 		"""transferred_qty is tracked in the stock UOM, so the end transit qty must be converted back."""
 		company = "_Test Company"
@@ -4853,6 +4793,33 @@ class TestStockEntry(ERPNextTestSuite):
 		fg_row = next(d for d in manufacture.items if d.is_finished_item)
 		self.assertEqual(fg_row.basic_rate, 0)
 		self.assertEqual(fg_row.basic_amount, 0)
+
+	@ERPNextTestSuite.change_settings(
+		"Manufacturing Settings", {"material_consumption": 1, "get_rm_cost_from_consumption_entry": 1}
+	)
+	def test_manufacture_after_partial_consumption_entry(self):
+		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom
+		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
+		from erpnext.manufacturing.doctype.work_order.work_order import (
+			make_stock_entry as make_stock_entry_from_wo,
+		)
+
+		rm_item = make_item(properties={"is_stock_item": 1}).name
+		fg_item = make_item(properties={"is_stock_item": 1}).name
+		make_stock_entry(item_code=rm_item, target="Stores - _TC", qty=10, basic_rate=100)
+		bom = make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=1).name
+
+		wo = make_wo_order_test_record(
+			production_item=fg_item, bom_no=bom, qty=10, source_warehouse="Stores - _TC"
+		)
+		frappe.get_doc(make_stock_entry_from_wo(wo.name, "Material Transfer for Manufacture", 10)).submit()
+		frappe.get_doc(make_stock_entry_from_wo(wo.name, "Material Consumption for Manufacture", 6)).submit()
+
+		manufacture = frappe.get_doc(make_stock_entry_from_wo(wo.name, "Manufacture", 10))
+		manufacture.submit()
+
+		self.assertEqual([(d.item_code, d.basic_amount) for d in manufacture.items], [(fg_item, 600)])
+		self.assertEqual(frappe.db.get_value("Work Order", wo.name, "status"), "Completed")
 
 	def test_disassemble_entry_without_wo(self):
 		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom

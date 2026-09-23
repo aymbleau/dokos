@@ -4,7 +4,7 @@ from collections import defaultdict
 
 import frappe
 from frappe.query_builder.functions import Locate, Sum
-from frappe.utils import flt
+from frappe.utils import flt, nowtime
 from pypika import Order
 from pypika.functions import Coalesce, Concat
 from pypika.terms import ExistsCriterion
@@ -96,31 +96,7 @@ class DeprecatedSerialNoValuation:
 				incoming_values += self.serial_no_incoming_rate[serial_no]
 				continue
 
-			table = frappe.qb.DocType("Stock Ledger Entry")
-			stock_ledgers = (
-				frappe.qb.from_(table)
-				.select(table.incoming_rate, table.actual_qty, table.stock_value_difference)
-				.where(
-					(
-						(table.serial_no == serial_no)
-						| (table.serial_no.like(serial_no + "\n%"))
-						| (table.serial_no.like("%\n" + serial_no))
-						| (table.serial_no.like("%\n" + serial_no + "\n%"))
-					)
-					& (table.item_code == self.sle.item_code)
-					& (table.company == self.sle.company)
-					& (table.warehouse == self.sle.warehouse)
-					& (table.serial_and_batch_bundle.isnull())
-					& (table.actual_qty > 0)
-					& (table.is_cancelled == 0)
-					& table.posting_datetime
-					<= posting_datetime
-				)
-				.orderby(table.posting_datetime, order=Order.desc)
-				.limit(1)
-			).run(as_dict=1)
-
-			for sle in stock_ledgers:
+			for sle in self.get_last_inward_sle_for_serial_no(serial_no, posting_datetime):
 				self.serial_no_incoming_rate[serial_no] += flt(sle.incoming_rate)
 				incoming_values += self.serial_no_incoming_rate[serial_no]
 
@@ -174,6 +150,8 @@ class DeprecatedBatchNoValuation:
 		"No known instructions.",
 	)
 	def get_sle_for_batches(self):
+		from erpnext.stock.utils import get_combine_datetime
+
 		if not self.batchwise_valuation_batches or not has_legacy_batch_ledgers(
 			self.sle.item_code, self.sle.warehouse
 		):

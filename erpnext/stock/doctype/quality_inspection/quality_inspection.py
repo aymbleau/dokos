@@ -587,9 +587,7 @@ def item_query(doctype: Any, txt: str | None, searchfield: Any, start: int, page
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def quality_inspection_query(
-	doctype: Any, txt: str | None, searchfield: Any, start: int, page_len: int, filters: dict
-):
+def quality_inspection_query(doctype, txt, searchfield, start, page_len, filters):
 	return frappe.get_list(
 		"Quality Inspection",
 		limit_start=start,

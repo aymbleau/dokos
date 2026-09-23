@@ -610,11 +610,6 @@
    "role": "Accounts User"
   },
   {
-   "read": 1,
-   "role": "Sales User",
-   "select": 1
-  },
-  {
    "role": "Sales Manager",
    "select": 1
   }

@@ -1784,7 +1784,7 @@ def update_regional_gl_entries(gl_list, doc):
 
 
 @frappe.whitelist()
-def make_lcv(doctype: str, docname: str):
+def make_lcv(doctype, docname):
 	# `doctype` is caller-supplied and reaches get_value() as the doctype; only these two carry the fields read below
 	if doctype not in ("Purchase Receipt", "Purchase Invoice"):
 		frappe.throw(_("Invalid document type"), frappe.PermissionError)

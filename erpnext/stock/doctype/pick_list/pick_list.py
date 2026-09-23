@@ -539,7 +539,7 @@ class PickList(TransactionBase):
 			frappe.get_doc("Sales Order", sales_order, for_update=True).update_picking_status()
 
 	@frappe.whitelist(methods=["POST"])
-	def create_stock_reservation_entries(self, notify: bool = True) -> None:
+	def create_stock_reservation_entries(self, notify=True) -> None:
 		"""Creates Stock Reservation Entries for Sales Order Items against Pick List."""
 		self.check_permission("write")
 
@@ -567,7 +567,7 @@ class PickList(TransactionBase):
 				)
 
 	@frappe.whitelist(methods=["POST"])
-	def cancel_stock_reservation_entries(self, notify: bool = True) -> None:
+	def cancel_stock_reservation_entries(self, notify=True) -> None:
 		"""Cancel Stock Reservation Entries for Sales Order Items created against Pick List."""
 		self.check_permission("write")
 
@@ -602,7 +602,7 @@ class PickList(TransactionBase):
 				)
 
 	@frappe.whitelist(methods=["POST"])
-	def set_item_locations(self, save: bool = False):
+	def set_item_locations(self, save=False):
 		# gate up front, but only for a saved list: the mappers reach this on an unsaved one.
 		# Test the record, not is_new() -- `__islocal` arrives in the client's own JSON.
 		if self.name and frappe.db.exists("Pick List", self.name):
@@ -1811,15 +1811,7 @@ def create_stock_entry(pick_list: str | dict):
 
 
 @frappe.whitelist()
-def get_pending_work_orders(
-	doctype: Any,
-	txt: str,
-	searchfield: str,
-	start: int,
-	page_length: int,
-	filters: dict,
-	as_dict: bool = False,
-):
+def get_pending_work_orders(doctype, txt, searchfield, start, page_length, filters, as_dict):
 	# same guard as the sibling get_pick_list_query; a Work Order guard would lose Stock and Manufacturing Manager
 	frappe.has_permission("Pick List", throw=True)
 	wo = frappe.qb.DocType("Work Order")
@@ -1846,9 +1838,7 @@ def get_pending_work_orders(
 
 
 @frappe.whitelist()
-def get_item_details(
-	item_code: str, uom: str | None = None, warehouse: str | None = None, company: str | None = None
-):
+def get_item_details(item_code, uom=None, warehouse=None, company=None):
 	frappe.has_permission("Pick List", throw=True)
 	details = frappe.db.get_value("Item", item_code, "stock_uom", as_dict=1)
 	details.uom = uom or details.stock_uom

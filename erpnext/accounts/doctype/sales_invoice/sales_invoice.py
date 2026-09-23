@@ -3291,12 +3291,11 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 
 @frappe.whitelist()
 def get_received_items(reference_name: str, doctype: str, reference_fieldname: str):
-	# The targets and reference fields the callers use. Stating them rejects a caller-supplied
+	# The only two targets and reference fields the callers use. Stating them rejects a caller-supplied
 	# doctype that would otherwise be filtered on a column it does not have.
 	reference_fields = {
 		"Purchase Invoice": ("inter_company_invoice_reference", "Sales Invoice", "sales_invoice_item"),
 		"Purchase Order": ("inter_company_order_reference", "Sales Order", "sales_order_item"),
-		"Sales Order": ("inter_company_order_reference", "Purchase Order", "purchase_order_item"),
 	}
 	if doctype not in reference_fields:
 		frappe.throw(_("Invalid doctype {0}").format(doctype), frappe.PermissionError)

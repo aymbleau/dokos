@@ -37,7 +37,7 @@ def get_plaid_configuration():
 
 
 @frappe.whitelist(methods=["POST"])
-def add_institution(token: str, response: str):
+def add_institution(token, response):
 	frappe.has_permission("Plaid Settings", throw=True)
 
 	response = frappe.parse_json(response)
@@ -68,7 +68,7 @@ def add_institution(token: str, response: str):
 
 
 @frappe.whitelist(methods=["POST"])
-def add_bank_accounts(response: str | dict, bank: str | dict, company: str):
+def add_bank_accounts(response, bank, company):
 	frappe.has_permission("Plaid Settings", throw=True)
 
 	response = frappe.parse_json(response)
@@ -323,7 +323,7 @@ def enqueue_synchronization():
 
 
 @frappe.whitelist(methods=["POST"])
-def get_link_token_for_update(access_token: str):
+def get_link_token_for_update(access_token):
 	# `access_token` is caller-supplied and mints a link token at Plaid, so this creates state at the
 	# provider even though it writes nothing here.
 	frappe.has_permission("Plaid Settings", throw=True)
@@ -347,7 +347,7 @@ def get_company(bank_account_name):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_bank_account_ids(response: str):
+def update_bank_account_ids(response):
 	frappe.has_permission("Plaid Settings", throw=True)
 
 	data = frappe.parse_json(response)

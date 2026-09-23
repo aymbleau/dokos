@@ -359,7 +359,7 @@ def find_variant(template, args, variant_item_code=None):
 
 
 @frappe.whitelist()
-def create_variant(item: str, args: dict | str, use_template_image: bool = False):
+def create_variant(item, args, use_template_image=False):
 	# Same right as the sibling enqueue_multiple_variant_creation, plus record-level read on the
 	# template it copies from.
 	frappe.has_permission("Item", ptype="create", throw=True)
@@ -390,7 +390,7 @@ def create_variant(item: str, args: dict | str, use_template_image: bool = False
 	return variant
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def enqueue_multiple_variant_creation(item, args, use_template_image=False):
 	frappe.has_permission("Item", ptype="create", throw=True)
 	use_template_image = frappe.parse_json(use_template_image)
@@ -619,7 +619,7 @@ def get_attribute_abbreviation(attr):
 
 
 @frappe.whitelist()
-def create_variant_doc_for_quick_entry(template: str, args: dict | str):
+def create_variant_doc_for_quick_entry(template, args):
 	# get_variant and create_variant carry their own checks; this fails fast rather than relying on them.
 	frappe.has_permission("Item", doc=template, throw=True)
 

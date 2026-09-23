@@ -114,16 +114,15 @@ def get_new_item_code(doctype: str, txt: str, searchfield: str, start: int, page
 	searchfield = searchfield.split(",")
 	searchfield.append("name")
 
-	# @dokos: items that already have a bundle stay selectable (exclusion commented out above)
 	item_filters = [["is_stock_item", "=", 0], ["is_fixed_asset", "=", 0]]
+	if product_bundles:
+		item_filters.append(["name", "not in", product_bundles])
 
 	# get_list applies Item's permission conditions and User Permissions, as item_query() does
 	return frappe.get_list(
 		"Item",
 		filters=item_filters,
-		or_filters=[[fieldname.strip(), "like", f"%{txt}%"] for fieldname in searchfield]
-		if searchfield
-		else None,
+		or_filters=[[fieldname, "like", f"%{txt}%"] for fieldname in searchfield] if searchfield else None,
 		fields=["name", "item_name"],
 		order_by="",  # the query this replaced had no ORDER BY; suppress the injected default
 		limit_start=start,

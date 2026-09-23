@@ -261,7 +261,7 @@ class POSClosingEntry(StatusUpdater):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_cashiers(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+def get_cashiers(doctype, txt, searchfield, start, page_len, filters):
 	pos_profile = filters.get("parent")
 	if not pos_profile or not frappe.db.exists("POS Profile", pos_profile):
 		return []

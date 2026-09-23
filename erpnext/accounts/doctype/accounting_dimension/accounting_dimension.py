@@ -225,7 +225,7 @@ def delete_accounting_dimension(doc):
 
 
 @frappe.whitelist(methods=["POST"])
-def disable_dimension(doc: str):
+def disable_dimension(doc):
 	# toggle_disabling rewrites a Custom Field site-wide, so demand the write that configures dimensions
 	frappe.has_permission("Accounting Dimension", "write", throw=True)
 

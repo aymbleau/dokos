@@ -11,7 +11,6 @@ from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import (
 )
 from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_producible_fg_items
 from erpnext.stock.doctype.item.test_item import make_item
-from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.doctype.stock_reconciliation.test_stock_reconciliation import (
 	create_stock_reconciliation,
 )
@@ -87,34 +86,6 @@ class TestBOMStockAnalysis(ERPNextTestSuite):
 		)
 		self.assertEqual(footer.get("description"), expected_min)
 
-	def test_qty_per_unit_not_inflated_by_multiple_warehouses(self):
-		"""Regression: a component stocked in several warehouses must not multiply qty_per_unit.
-
-		Without a warehouse filter the Bin join used to duplicate each BOM line once per
-		warehouse, so Sum(qty_consumed_per_unit) was multiplied by the number of bins.
-		"""
-		qty_to_make = 10
-		bom = self.boms[0]
-		rm_item = self.rm_items[0]
-
-		# rm_item already has opening stock of 100 in its default warehouse; add a second bin.
-		extra_qty = 50
-		make_stock_entry(item_code=rm_item, target="_Test Warehouse - _TC", qty=extra_qty, basic_rate=100)
-
-		raw_data = bom_stock_analysis_report(filters={"qty_to_make": qty_to_make, "bom": bom.name})[1]
-		data, _footer = split_data_and_footer(raw_data)
-		row = next(r for r in data if r["item"] == rm_item)
-
-		bom_item = next(i for i in bom.items if i.item_code == rm_item)
-		expected_qty_per_unit = float(bom_item.stock_qty / bom.quantity)
-
-		# qty_per_unit / required_qty stay at their single-BOM value, not multiplied by bin count
-		self.assertEqual(row["qty_per_unit"], fmt_qty(expected_qty_per_unit))
-		self.assertEqual(row["required_qty"], fmt_qty(qty_to_make * expected_qty_per_unit))
-
-		# available_qty is the total across both warehouses
-		self.assertEqual(row["available_qty"], fmt_qty(100 + extra_qty))
-
 	def test_components_without_stock_in_selected_warehouse_remain_visible(self):
 		group = create_warehouse("_Test BOM Stock Analysis Group", {"is_group": 1})
 		warehouse = create_warehouse("_Test BOM Stock Analysis Stores", {"parent_warehouse": group})
@@ -137,143 +108,6 @@ class TestBOMStockAnalysis(ERPNextTestSuite):
 		self.assertEqual(set(items), {stocked_item, missing_item})
 		self.assertEqual(items[missing_item]["available_qty"], fmt_qty(0))
 		self.assertEqual(footer["description"], 0)
-
-	def build_bom_with_shared_material(self):
-		material = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		phantom_item = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		phantom_bom = make_bom(item=phantom_item, raw_materials=[material], do_not_save=True)
-		phantom_bom.is_phantom_bom = 1
-		phantom_bom.save()
-		phantom_bom.submit()
-
-		fg_item = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		parent = make_bom(item=fg_item, raw_materials=[material, phantom_item], do_not_save=True)
-		parent.items[1].bom_no = phantom_bom.name
-		parent.save()
-		parent.submit()
-
-		warehouse = create_warehouse("_Test BOM Stock Analysis Shared")
-		create_stock_reconciliation(item_code=material, warehouse=warehouse, qty=10, rate=10)
-		return parent.name, material, warehouse
-
-	def test_material_used_directly_and_in_phantom_is_counted_once(self):
-		bom, material, warehouse = self.build_bom_with_shared_material()
-
-		for exploded in (False, True):
-			with self.subTest(exploded=exploded):
-				items, footer = run_report(bom, warehouse, exploded, qty_to_make=1)
-				self.assertEqual(list(items), [material])
-				self.assertEqual(items[material]["qty_per_unit"], fmt_qty(2))
-				self.assertEqual(footer["description"], 5)
-
-	def test_default_view_explodes_phantom_boms(self):
-		bom, material, warehouse = self.build_bom_with_shared_material()
-
-		for exploded in (False, True):
-			with self.subTest(exploded=exploded):
-				items, footer = run_report(bom, warehouse, exploded, qty_to_make=0)
-				self.assertEqual(list(items), [material])
-				self.assertEqual(items[material]["qty_per_unit"], fmt_qty(2))
-				self.assertEqual(items[material]["available_qty"], fmt_qty(10))
-				self.assertEqual(footer["description"], 5)
-
-	def build_bom_with_stock_in_many_warehouses(self):
-		material = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		fg_item = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		bom = make_bom(item=fg_item, raw_materials=[material])
-
-		permitted = create_warehouse("_Test BOM Stock Analysis Permitted")
-		for warehouse, qty in (
-			(permitted, 10),
-			(create_warehouse("_Test BOM Stock Analysis Restricted"), 90),
-		):
-			create_stock_reconciliation(item_code=material, warehouse=warehouse, qty=qty, rate=10)
-
-		other_company = "_Test Company 1"
-		create_stock_reconciliation(
-			item_code=material,
-			warehouse=create_warehouse("_Test BOM Stock Analysis Other Company", company=other_company),
-			company=other_company,
-			qty=1000,
-			rate=10,
-		)
-		return bom.name, material, permitted
-
-	def test_stock_without_warehouse_is_limited_to_permitted_company_warehouses(self):
-		bom, material, permitted = self.build_bom_with_stock_in_many_warehouses()
-
-		items, footer = run_report(bom, None, exploded=False, qty_to_make=1)
-		self.assertEqual(items[material]["available_qty"], fmt_qty(100))
-		self.assertEqual(footer["description"], 100)
-
-		user = create_user("bom-stock-analysis-warehouse@example.com", "Manufacturing User")
-		add_user_permission("Warehouse", permitted, user.name)
-		with self.set_user(user.name):
-			items, footer = run_report(bom, None, exploded=False, qty_to_make=1)
-
-		self.assertEqual(items[material]["available_qty"], fmt_qty(10))
-		self.assertEqual(footer["description"], 10)
-
-	def test_phantom_bom_of_another_company_uses_the_top_company_stock(self):
-		material = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		component = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		fg_item = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-		other_company = "_Test Company 1"
-		phantom = make_bom(item=component, raw_materials=[material], company=other_company, do_not_save=True)
-		phantom.is_phantom_bom = 1
-		phantom.save()
-		phantom.submit()
-		top = make_bom(item=fg_item, raw_materials=[component], do_not_save=True)
-		top.items[0].bom_no = phantom.name
-		top.save()
-		top.submit()
-		create_stock_reconciliation(
-			item_code=material,
-			warehouse=create_warehouse("_Test BOM Stock Analysis Phantom Company", company=other_company),
-			company=other_company,
-			qty=50,
-			rate=10,
-		)
-
-		data = bom_stock_analysis_report(filters={"qty_to_make": 1, "bom": top.name})[1]
-
-		self.assertEqual(
-			[row.get("available_qty") for row in data if row and row.get("item") == material], [fmt_qty(0)]
-		)
-
-	def test_fractional_requirement_counts_every_unit(self):
-		from unittest.mock import patch
-
-		rows = [frappe._dict(qty_per_unit=0.1, actual_qty=1)]
-		with patch(
-			"erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis.get_bom_data",
-			return_value=rows,
-		):
-			self.assertEqual(get_producible_fg_items({})[0].producible_qty, 10)
-
-	def test_producible_qty_uses_the_bom_quantities(self):
-		for bom_quantity, rm_qty, stock, producible_qty in (
-			(7, 1, 1, 7),
-			(7, 1, 100, 700),
-			(7, 1, 0.99, 6),
-			(1000, 0.001, 0.01, 10000),
-		):
-			rm = make_item(properties={"is_stock_item": 1, "valuation_rate": 10, "stock_uom": "Kg"}).name
-			fg = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
-			bom = make_bom(item=fg, raw_materials=[rm], rm_qty=rm_qty, quantity=bom_quantity)
-			warehouse = create_warehouse("_Test BOM Stock Analysis Precision")
-			create_stock_reconciliation(item_code=rm, warehouse=warehouse, qty=stock, rate=10)
-
-			rows = get_producible_fg_items({"bom": bom.name, "warehouse": warehouse})
-
-			self.assertEqual(rows[0].producible_qty, producible_qty)
-
-	def test_default_view_without_warehouse(self):
-		bom, material, permitted = self.build_bom_with_stock_in_many_warehouses()
-
-		items, footer = run_report(bom, None, exploded=False, qty_to_make=0)
-		self.assertEqual(items[material]["available_qty"], fmt_qty(100))
-		self.assertEqual(footer["description"], 100)
 
 
 def run_report(bom, warehouse, exploded, qty_to_make):

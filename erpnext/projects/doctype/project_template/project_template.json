@@ -57,14 +57,10 @@
    "write": 1
   },
   {
-   "create": 1,
-   "read": 1,
    "role": "Projects Manager",
-   "select": 1,
-   "write": 1
+   "select": 1
   },
   {
-   "read": 1,
    "role": "Projects User",
    "select": 1
   }

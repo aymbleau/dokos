@@ -296,6 +296,8 @@ class LandedCostVoucher(Document):
 	def set_applicable_charges_on_item(self):
 		if self.get("taxes") and self.distribute_charges_based_on != "Distribute Manually":
 			items = self.get("items")
+			total_charges = 0.0
+			item_count = 0
 			based_on_field = frappe.scrub(self.distribute_charges_based_on)
 
 			total_item_cost = sum(flt(item.get(based_on_field)) for item in items)
@@ -308,6 +310,13 @@ class LandedCostVoucher(Document):
 						self.distribute_charges_based_on,
 						_("Qty") if based_on_field == "amount" else _("Amount"),
 					)
+				)
+
+			for item in self.get("items"):
+				item.applicable_charges = flt(
+					flt(item.get(based_on_field))
+					* (flt(self.total_taxes_and_charges) / flt(total_item_cost)),
+					item.precision("applicable_charges"),
 				)
 
 			self.distribute_charges(items, based_on_field, total_item_cost)

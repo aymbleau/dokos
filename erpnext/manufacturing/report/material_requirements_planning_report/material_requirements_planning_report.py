@@ -501,15 +501,8 @@ class MaterialRequirementsPlanningReport:
 			row.type_of_material = get_type_of_material(rm_details.get("is_purchase_item"), row.bom_no)
 			if rm_details.raw_materials:
 				row.capacity = get_item_capacity(row.item_code, self.filters.bucket_size)
-				row.type_of_material = "Manufacture"
-				if row.lead_time and row.required_qty:
-					row.lead_time = math.ceil(row.required_qty / row.lead_time)
-				elif not row.required_qty:
-					row.lead_time = 0
-			else:
-				row.type_of_material = "Purchase"
 
-			self.set_lead_time(row)
+			self.set_lead_time(row, rm_details.raw_materials)
 			data.append(row)
 			if rm_details.raw_materials:
 				self.update_rm_details(
@@ -518,10 +511,38 @@ class MaterialRequirementsPlanningReport:
 
 		return data
 
-	def set_lead_time(self, row):
+	def set_lead_time(self, row, raw_materials=None):
 		lead_time = get_item_lead_time(row.item_code, row.type_of_material, row.required_qty)
+		if (
+			raw_materials
+			and row.required_qty > 0
+			and flt(get_item_lead_time_details(row.item_code).manufacturing_time_in_mins) <= 0
+		):
+			lead_time += self.get_lead_time_from_raw_materials(raw_materials, row.required_qty)
+
 		row.lead_time = math.ceil(lead_time)
 		row.release_date = add_days(row.delivery_date, -row.lead_time)
+
+	def get_lead_time_from_raw_materials(self, raw_materials, qty=1):
+		lead_time = 0
+		for material in raw_materials:
+			material_qty = material.stock_qty * qty
+			# Reuse descendant totals within this report, keeping different net quantities separate.
+			subtree_lead_times = material.setdefault("subtree_lead_times", {})
+			if material_qty not in subtree_lead_times:
+				type_of_material = get_type_of_material(material.get("is_purchase_item"), material.bom_no)
+				material_lead_time = math.ceil(
+					get_item_lead_time(material.item_code, type_of_material, material_qty)
+				)
+				if material.raw_materials:
+					material_lead_time += self.get_lead_time_from_raw_materials(
+						material.raw_materials, material_qty
+					)
+				subtree_lead_times[material_qty] = material_lead_time
+
+			lead_time += subtree_lead_times[material_qty]
+
+		return lead_time
 
 	def add_non_planned_so(self, row):
 		if row.demand_parts is None:
@@ -820,7 +841,7 @@ class MaterialRequirementsPlanningReport:
 				row.capacity = get_item_capacity(material.item_code, self.filters.bucket_size)
 
 			self.update_required_qty(row)
-			self.set_lead_time(row)
+			self.set_lead_time(row, material.raw_materials)
 
 			data.append(row)
 
@@ -1200,97 +1221,6 @@ class MaterialRequirementsPlanningReport:
 		return convert_to_daily_bucket_data(sales_data)
 
 
-def get_stock_reserved_for_work_orders(items, warehouses=None):
-	sre = frappe.qb.DocType("Stock Reservation Entry")
-	query = (
-		frappe.qb.from_(sre)
-		.select(
-			sre.item_code,
-			sre.warehouse,
-			Sum(sre.reserved_qty - sre.delivered_qty - sre.transferred_qty - sre.consumed_qty),
-		)
-		.where(
-			(sre.docstatus == 1)
-			& (sre.voucher_type == "Work Order")
-			& (sre.item_code.isin(items))
-			& (sre.status.notin(["Delivered", "Cancelled", "Closed"]))
-		)
-		.groupby(sre.item_code, sre.warehouse)
-	)
-	if warehouses:
-		query = query.where(sre.warehouse.isin(warehouses))
-
-	reserved_for_production = get_reserved_for_production_by_warehouse(items, warehouses)
-	overlap = {}
-	for item_code, warehouse, qty in query.run():
-		counted = min(flt(qty), reserved_for_production.get((item_code, warehouse), 0.0))
-		overlap[item_code] = overlap.get(item_code, 0.0) + max(counted, 0.0)
-
-	return overlap
-
-
-def get_reserved_for_production_by_warehouse(items, warehouses=None):
-	filters = {"item_code": ("in", items)}
-	if warehouses:
-		filters["warehouse"] = ("in", warehouses)
-
-	return {
-		(row.item_code, row.warehouse): flt(row.reserved_qty_for_production)
-		for row in frappe.get_all(
-			"Bin", filters=filters, fields=["item_code", "warehouse", "reserved_qty_for_production"]
-		)
-	}
-
-
-def apply_dated_supply(row, supply_details):
-	supplied_qty = 0.0
-	if row.required_qty <= 0 or not supply_details:
-		return supplied_qty
-
-	keys = [key for key in supply_details if key[0] == row.item_code]
-	for key in sorted(keys, key=lambda key: getdate(key[1])):
-		covered_qty = cover_demand(row, flt(supply_details[key].qty), getdate(key[1]))
-		supplied_qty += covered_qty
-		supply_details[key].qty = flt(supply_details[key].qty) - covered_qty
-		if supply_details[key].qty <= 0:
-			del supply_details[key]
-
-		if row.required_qty <= 0:
-			break
-
-	return supplied_qty
-
-
-def cover_demand(row, qty, supply_date=None):
-	covered_qty = 0.0
-	for part in row.demand_parts:
-		if qty <= 0:
-			break
-
-		if part[1] <= 0 or (supply_date and part[0] < supply_date):
-			continue
-
-		covered = min(part[1], qty)
-		part[1] -= covered
-		qty -= covered
-		covered_qty += covered
-
-	row.required_qty = flt(row.required_qty) - covered_qty
-	return covered_qty
-
-
-def get_free_stock(bin_details):
-	return flt(bin_details.get("actual_qty")) - sum(
-		flt(bin_details.get(field))
-		for field in (
-			"reserved_stock",
-			"reserved_qty_for_production",
-			"reserved_qty_for_sub_contract",
-			"reserved_qty_for_production_plan",
-		)
-	)
-
-
 def get_type_of_material(is_purchase_item, bom_no):
 	return "Purchase" if is_purchase_item and not bom_no else "Manufacture"
 
@@ -1429,6 +1359,8 @@ def make_order(selected_rows: str | list, company: str, warehouse: str | None = 
 	purchase_orders = {}
 	work_orders = []
 	covered_rows = 0
+	missing_bom = []
+	missing_supplier = []
 	for row in selected_rows:
 		row = frappe._dict(row)
 		# what is left to order once stock and the orders already placed are counted. rounding
@@ -1455,14 +1387,6 @@ def make_order(selected_rows: str | list, company: str, warehouse: str | None = 
 
 	if missing_supplier:
 		frappe.throw(_("Default Supplier for {0} not found").format(", ".join(missing_supplier)))
-
-	if not purchase_orders and not work_orders:
-		frappe.msgprint(
-			_("Nothing to order, the selected rows are already covered by stock or existing orders")
-			if covered_rows
-			else _("Nothing to order from the selected rows")
-		)
-		return
 
 	if not purchase_orders and not work_orders:
 		frappe.msgprint(

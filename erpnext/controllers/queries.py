@@ -6,12 +6,12 @@ import re
 from collections import OrderedDict, defaultdict
 
 import frappe
-from frappe import _, qb
+from frappe import _, qb, scrub
 from frappe.desk.reportview import get_filters_cond, get_match_cond
 from frappe.permissions import has_permission
-from frappe.query_builder import Case, Criterion, DocType
-from frappe.query_builder.functions import Concat, Length, Locate, Lower, Substring, Sum
-from frappe.utils import nowdate, today, unique
+from frappe.query_builder import Case, Criterion
+from frappe.query_builder.functions import Concat, Locate, Sum
+from frappe.utils import cint, nowdate, today, unique
 from pypika import Order
 
 import erpnext
@@ -365,15 +365,7 @@ def get_project_name(
 			list_filters.append(["customer", "in", [filters.get("customer"), ""]])
 
 		if filters.get("company"):
-			qb_filter_and_conditions.append(proj.company == filters.get("company"))
-
-	qb_filter_and_conditions.append(proj.status.notin(["Completed", "Cancelled", "On hold"]))
-
-	q = qb.from_(proj)
-
-	fields = get_fields(doctype, ["name", "project_name"])
-	for x in fields:
-		q = q.select(proj[x])
+			list_filters.append(["company", "=", filters.get("company")])
 
 	# don't consider 'customer' and 'status' fields for pattern search, as they must be exactly matched
 	# permlevel fields go too: get_list refuses to filter on one, failing the whole call.
@@ -419,16 +411,9 @@ def get_project_name(
 		.where(proj.name.isin(permitted))
 	)
 
-	# project_name containing search string 'txt' will be given higher precedence
 	# CASE, not IF(): IF() is MariaDB-only and is emitted verbatim, so it fails on postgres.
-	# @dokos: Lower() both operands so the Locate() ranking is case-insensitive on Postgres too.
 	q = q.orderby(
-		Case()
-		.when(
-			Locate(Lower(txt), Lower(proj.project_name)) > 0,
-			Locate(Lower(txt), Lower(proj.project_name)),
-		)
-		.else_(99999)
+		Case().when(Locate(txt, proj.project_name) > 0, Locate(txt, proj.project_name)).else_(99999)
 	)
 	q = q.orderby(proj.idx, order=Order.desc).orderby(proj.name)
 
@@ -695,28 +680,33 @@ def get_account_list(
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def get_blanket_orders(doctype, txt, searchfield, start, page_len, filters):
-	bo = frappe.qb.DocType("Blanket Order")
-	bo_item = frappe.qb.DocType("Blanket Order Item")
+	bo_filters = [
+		["docstatus", "=", 1],
+		["blanket_order_type", "=", filters.get("blanket_order_type")],
+		["company", "=", filters.get("company")],
+	]
 
-	query = (
-		frappe.qb.from_(bo)
-		.from_(bo_item)
-		.select(bo.name)
-		.distinct()
-		.select(bo.blanket_order_type, bo.to_date)
-		.where(
-			(bo_item.parent == bo.name)
-			& (bo_item.item_code == filters.get("item"))
-			& (bo.blanket_order_type == filters.get("blanket_order_type"))
-			& (bo.company == filters.get("company"))
-			& (bo.docstatus == 1)
+	if frappe.has_permission("Blanket Order", "read"):
+		bo_filters.append(["Blanket Order Item", "item_code", "=", filters.get("item")])
+	else:
+		parents = frappe.get_all(
+			"Blanket Order Item",
+			filters={"item_code": filters.get("item"), "parenttype": "Blanket Order"},
+			pluck="parent",
+			distinct=True,
 		)
-	)
+		bo_filters.append(["name", "in", parents or [""]])
 
 	if currency := filters.get("currency"):
-		query = query.where(bo.currency == currency)
+		bo_filters.append(["currency", "=", currency])
 
-	return query.run()
+	return frappe.get_list(
+		"Blanket Order",
+		filters=bo_filters,
+		fields=["name", "blanket_order_type", "to_date"],
+		group_by="name",
+		as_list=True,
+	)
 
 
 @frappe.whitelist()
@@ -905,7 +895,7 @@ def get_doctype_wise_filters(filters):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_batch_numbers(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+def get_batch_numbers(doctype, txt, searchfield, start, page_len, filters):
 	# get_list applies the select check and the caller's record-level conditions together
 	batch_filters = [["disabled", "=", 0], ["name", "like", f"%{txt}%"]]
 
@@ -947,7 +937,7 @@ def item_manufacturer_query(
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_purchase_receipts(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+def get_purchase_receipts(doctype, txt, searchfield, start, page_len, filters):
 	pr_filters = [["docstatus", "=", 1], ["name", "like", f"%{txt}%"]]
 
 	if filters and filters.get("item_code"):
@@ -969,9 +959,7 @@ def get_purchase_receipts(doctype: str, txt: str, searchfield: str, start: int, 
 	return frappe.get_list(
 		"Purchase Receipt",
 		filters=pr_filters,
-		# @dokos: title + posting_date are the link-dropdown description (Asset form); keep them.
-		# All three are parent-level fields, so group_by name still yields one row per document.
-		fields=["name", "title", "posting_date"],
+		fields=["name"],
 		group_by="name",
 		order_by="name",
 		limit_start=start,
@@ -982,7 +970,7 @@ def get_purchase_receipts(doctype: str, txt: str, searchfield: str, start: int, 
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_purchase_invoices(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+def get_purchase_invoices(doctype, txt, searchfield, start, page_len, filters):
 	pi_filters = [["docstatus", "=", 1], ["name", "like", f"%{txt}%"]]
 
 	if filters and filters.get("item_code"):
@@ -1004,9 +992,7 @@ def get_purchase_invoices(doctype: str, txt: str, searchfield: str, start: int, 
 	return frappe.get_list(
 		"Purchase Invoice",
 		filters=pi_filters,
-		# @dokos: title + posting_date are the link-dropdown description (Asset form); keep them.
-		# All three are parent-level fields, so group_by name still yields one row per document.
-		fields=["name", "title", "posting_date"],
+		fields=["name"],
 		group_by="name",
 		order_by="name",
 		limit_start=start,
@@ -1131,40 +1117,7 @@ def get_payment_terms_for_references(
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_uoms(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):  # @dokos
-	UOM = frappe.qb.DocType("UOM")
-	uom_list = []
-
-	if filters and filters.get("item_code"):
-		UOM_Conversion_Detail = frappe.qb.DocType("UOM Conversion Detail")
-
-		uom_list = (
-			frappe.qb.from_(UOM_Conversion_Detail)
-			.right_join(UOM)
-			.on(UOM_Conversion_Detail.uom == UOM.uom_name)
-			.select(UOM_Conversion_Detail.uom, UOM.must_be_whole_number)
-			.distinct()
-			.where(UOM_Conversion_Detail.parent == filters.get("item_code"))
-			.orderby(UOM_Conversion_Detail.uom, order=frappe.qb.desc)
-		).run()
-
-	if not (filters and filters.get("item_code")) or len(uom_list) < 2:
-		uom_list = frappe.get_list("UOM", fields=["uom_name", "must_be_whole_number"], as_list=True)
-
-	return tuple(
-		[
-			(v[0], v[1] and _("Must be a whole number"))
-			for v in list(uom_list)
-			if v[0] is not None and re.search(re.escape(txt) + ".*", _(v[0]), re.IGNORECASE)
-		]
-	)
-
-
-@frappe.whitelist()
-@frappe.validate_and_sanitize_search_inputs
-def get_filtered_child_rows(
-	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
-):
+def get_filtered_child_rows(doctype, txt, searchfield, start, page_len, filters) -> list:
 	parent = filters.get("parent") if filters else None
 
 	# a plain name, never a filter operator: ["like", "%"] would span parents, only one of which is

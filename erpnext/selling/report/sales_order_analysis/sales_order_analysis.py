@@ -6,10 +6,9 @@ from collections import OrderedDict
 
 import frappe
 from frappe import _, qb
-from frappe.query_builder import Case, CustomFunction
-from frappe.query_builder.functions import Coalesce, Max, Sum
-from frappe.utils import date_diff, flt, nowdate
-from frappe.utils.nestedset import get_descendants_of
+from frappe.query_builder import CustomFunction
+from frappe.query_builder.functions import Max
+from frappe.utils import date_diff, flt
 
 import erpnext
 
@@ -24,7 +23,8 @@ def execute(filters=None):
 	validate_filters(filters)
 
 	columns = get_columns(filters)
-	data = get_data(filters)
+	conditions = get_conditions(filters)
+	data = get_data(conditions, filters)
 	so_elapsed_time = {} if filters.get("group_by_item") else get_so_elapsed_time(data)
 
 	if not data:
@@ -49,11 +49,7 @@ def validate_filters(filters):
 	if filters.get("group_by_so") and filters.get("group_by_item"):
 		frappe.throw(_("Group the report by Sales Order or by Item, not both."))
 
-
-def get_data(filters):
-	permitted_orders = get_permitted_sales_orders(filters)
-	if not permitted_orders:
-		return []
+	conditions += " and so.company = %(company)s"
 
 	so = qb.DocType("Sales Order")
 	soi = qb.DocType("Sales Order Item")
@@ -67,9 +63,47 @@ def get_data(filters):
 	is_closed = so.status == "Closed"
 	no_delay = so.status.isin(["Completed", "To Bill", "Closed"])
 
-	# credit notes don't reduce the order's billed_amt, so exclude them to keep billed qty in step
-	counts_as_billed = (Coalesce(si.is_return, 0) == 0) | (
-		Coalesce(si.update_billed_amount_in_sales_order, 0) == 1
+	if filters.get("warehouse"):
+		conditions += " and soi.warehouse = %(warehouse)s"
+
+	return conditions
+
+
+def get_data(conditions, filters):
+	data = frappe.db.sql(
+		f"""
+		SELECT
+			so.transaction_date as date,
+			soi.delivery_date as delivery_date,
+			so.name as sales_order,
+			so.status, so.customer, soi.item_code, soi.uom,
+			DATEDIFF(CURRENT_DATE, soi.delivery_date) as delay_days,
+			IF(so.status in ('Completed','To Bill'), 0, (SELECT delay_days)) as delay,
+			soi.qty, soi.delivered_qty,
+			(soi.qty - soi.delivered_qty) AS pending_qty,
+			IFNULL(SUM(sii.qty), 0) as billed_qty,
+			soi.base_amount as amount,
+			(soi.delivered_qty * soi.base_rate) as delivered_qty_amount,
+			(soi.billed_amt * IFNULL(so.conversion_rate, 1)) as billed_amount,
+			(soi.base_amount - (soi.billed_amt * IFNULL(so.conversion_rate, 1))) as pending_amount,
+			soi.warehouse as warehouse,
+			so.company, soi.name,
+			soi.description as description
+		FROM
+			`tabSales Order` so,
+			`tabSales Order Item` soi
+		LEFT JOIN `tabSales Invoice Item` sii
+			ON sii.so_detail = soi.name and sii.docstatus = 1
+		WHERE
+			soi.parent = so.name
+			and so.status not in ('Stopped', 'On Hold')
+			and so.docstatus = 1
+			{conditions}
+		GROUP BY soi.name
+		ORDER BY so.transaction_date ASC, soi.item_code ASC
+	""",
+		filters,
+		as_dict=1,
 	)
 
 	query = (
@@ -217,15 +251,13 @@ def prepare_data(data, so_elapsed_time, filters):
 		completed += row["billed_amount"]
 		pending += row["pending_amount"]
 
-		row["qty_to_bill"] = 0 if row["status"] == "Closed" else flt(row["qty"]) - flt(row["billed_qty"])
+		row["qty_to_bill"] = flt(row["qty"]) - flt(row["billed_qty"])
 		row["delay"] = 0 if row["delay"] and row["delay"] < 0 else row["delay"]
 		row["time_taken_to_deliver"] = (
 			so_elapsed_time.get((row.sales_order, row.item_code))
 			if row["status"] in ("To Bill", "Completed")
 			else 0
 		)
-
-		row["status"] = _(row["status"])
 
 	chart_data = prepare_chart_data(pending, completed)
 
@@ -246,16 +278,12 @@ def group_by_sales_order(data):
 			sales_order_map[row["sales_order"]] = copy.deepcopy(row)
 			continue
 
-		group["delay"] = least_delay(group["delay"], row["delay"])
+		group["delay"] = (
+			min(group["delay"], row["delay"]) if row["delay"] and group["delay"] else group["delay"]
+		)
 		add_aggregated_fields(group, row)
 
 	return list(sales_order_map.values())
-
-
-def least_delay(*delays):
-	# completed/closed/not-yet-due lines carry 0; ignore them so none masks an overdue line
-	overdue = [d for d in delays if d]
-	return min(overdue) if overdue else 0
 
 
 def group_by_item(data):

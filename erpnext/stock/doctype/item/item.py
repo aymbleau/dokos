@@ -259,6 +259,8 @@ class Item(Document):
 		self.validate_serial_and_batch_no_enabled_in_stock_settings()
 		self.cant_change()
 		self.validate_serialized_change_with_bundle()
+		self.validate_serial_no_wise_valuation()
+		self.set_valuation_method_for_serial_no_wise_valuation()
 		self.validate_item_tax_net_rate_range()
 
 		# @dokos(start)
@@ -1260,6 +1262,49 @@ class Item(Document):
 
 			frappe.throw(msg, title=_("Linked with submitted documents"))
 
+	def validate_serial_no_wise_valuation(self):
+		if self.is_new() or not self._doc_before_save:
+			return
+
+		if not self.use_serial_no_wise_valuation or self._doc_before_save.use_serial_no_wise_valuation:
+			return
+
+		if frappe.db.exists("Serial No", {"item_code": self.name}):
+			frappe.throw(
+				_(
+					"Serial No Wise Valuation cannot be enabled for Item {0} because Serial Nos already exist for it. Valuation for those Serial Nos was not tracked, so enabling it now would value outward entries incorrectly."
+				).format(frappe.bold(self.name)),
+				title=_("Serial Nos Exist"),
+			)
+
+	def set_valuation_method_for_serial_no_wise_valuation(self):
+		if not self.has_serial_no or self.use_serial_no_wise_valuation:
+			return
+
+		# Only the switch turning off forces Moving Average, because the per serial costs already in the
+		# ledger cannot be replayed as a FIFO queue. An item that has always had the switch off keeps its
+		# own method, so an unrelated save cannot silently revalue a ledger nothing reposts.
+		if self._doc_before_save and not self._doc_before_save.use_serial_no_wise_valuation:
+			return
+
+		if not frappe.db.exists("Stock Ledger Entry", {"item_code": self.name, "is_cancelled": 0}):
+			return
+
+		if (
+			not self.is_new()
+			and self._doc_before_save
+			and self.has_value_changed("valuation_method")
+			and self.valuation_method in ("FIFO", "LIFO")
+		):
+			frappe.throw(
+				_(
+					"Valuation Method for Item {0} must be Moving Average because Serial No Wise Valuation is disabled. Enable Serial No Wise Valuation to use FIFO or LIFO."
+				).format(frappe.bold(self.name)),
+				title=_("Invalid Valuation Method"),
+			)
+
+		self.valuation_method = "Moving Average"
+
 	def validate_serialized_change_with_bundle(self):
 		"""Block turning a serialized item non-serialized while any Serial and Batch Bundle still exists
 		for it. Such bundles carry the item's serial numbers; the user must delete or cancel them first."""
@@ -1671,13 +1716,13 @@ def set_item_default(item_code, company, fieldname, value):
 
 
 @frappe.whitelist()
-def get_item_details(item_code: str, company: str | None = None):
+def get_item_details(item_code, company=None):
 	# The whitelisted entry point authorises; _get_item_details does not. Deliberately not an
 	# `ignore_permissions` argument: this is whitelisted, so a caller could pass it and skip the check.
 	return _get_item_details(item_code, company, ignore_permissions=False)
 
 
-def _get_item_details(item_code: str, company: str | None = None, ignore_permissions: bool = True):
+def _get_item_details(item_code, company=None, ignore_permissions=True):
 	doc = frappe.get_cached_doc("Item", item_code)
 	if not ignore_permissions:
 		# the whole Item document is returned below, so the record itself has to be authorised.
@@ -1819,60 +1864,30 @@ ITEM_PRICES_LIMIT = 10
 
 
 @frappe.whitelist()
-def get_item_prices(
-	item_code: str | None = None,
-	doctype: str = "Item",
-	docname: str | None = None,
-	limit: int | None = None,
-	price_lists: list[str] | str | None = None,
-	price_list_row_limit: int | None = None,
-):
-	"""Fetch valid item prices for the pricing tab.
-
-	Shared backend for both the upstream item-prices view (Item only, called with a ``limit``)
-	and the Dokos pricing dashboard, which reuses it across Item, Customer and Supplier forms.
-	Routing the dashboard through this method gives an explicit ``Item Price`` read-permission
-	check instead of an unrestricted client query. # @dokos
-
-	# @dokos: ``price_lists``/``price_list_row_limit`` scope the dashboard's query to only the
-	price lists it currently renders, capping rows per price list instead of returning every
-	price for the whole party in one call (see ``ItemPricingDashboard`` in
-	item_pricing_dashboard.js). Passing no ``price_lists`` keeps the original ``item_code``/
-	``limit`` behaviour untouched, for the upstream item-prices view and any other caller.
-	Returns ``has_more_by_price_list`` (one flag per requested price list) instead of the
-	scalar ``has_more`` in that branch.
-	"""
+def get_item_prices(item_code: str):
+	"""Fetch valid item prices for the item prices tab."""
 	frappe.has_permission("Item Price", "read", throw=True)
 	today = getdate()
 
-	# @dokos: a plain `frappe.call` JSON-stringifies array args client-side, so `price_lists`
-	# arrives as a raw string, not a list; frappe.parse_json is a no-op when already a list.
-	price_lists = frappe.parse_json(price_lists) if price_lists else price_lists
-
-	ItemPrice = frappe.qb.DocType("Item Price")
-
-	base_query = (
-		frappe.qb.from_(ItemPrice)
-		.select(
-			ItemPrice.name,
-			ItemPrice.item_code,
-			ItemPrice.item_name,
-			ItemPrice.price_list,
-			ItemPrice.price_list_rate,
-			ItemPrice.currency,
-			ItemPrice.uom,
-			ItemPrice.packing_unit,
-			ItemPrice.customer,
-			ItemPrice.supplier,
-			ItemPrice.batch_no,
-			ItemPrice.company,
-			ItemPrice.buying,
-			ItemPrice.selling,
-			ItemPrice.valid_from,
-			ItemPrice.valid_upto,
-		)
-		.where(ItemPrice.docstatus != 2)
-		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
+	# get_list, not get_all: otherwise a caller restricted to one Price List sees every party's negotiated rate
+	prices = frappe.get_list(
+		"Item Price",
+		filters={"item_code": item_code, "docstatus": ["!=", 2]},
+		or_filters=[["valid_upto", "is", "not set"], ["valid_upto", ">=", today]],
+		fields=[
+			"name",
+			"price_list",
+			"price_list_rate",
+			"currency",
+			"uom",
+			"customer",
+			"supplier",
+			"buying",
+			"selling",
+			"valid_upto",
+		],
+		order_by="price_list",
+		limit=11,
 	)
 
 	# Record-level scoping (upstream #59284 moved this to get_list): otherwise a caller restricted

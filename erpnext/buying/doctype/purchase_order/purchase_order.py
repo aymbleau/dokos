@@ -847,7 +847,7 @@ def item_last_purchase_rate(name, conversion_rate, item_code, conversion_factor=
 
 
 @frappe.whitelist(methods=["POST"])
-def close_or_unclose_purchase_orders(names: str, status: str):
+def close_or_unclose_purchase_orders(names, status):
 	frappe.has_permission("Purchase Order", "write", throw=True)
 
 	names = json.loads(names)
@@ -1095,10 +1095,7 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_status(status: str, name: str):
-	if status not in ("Draft", "Submitted", "On Hold", "Closed"):
-		frappe.throw(_("Cannot set the status of a Purchase Order to {0}.").format(status))
-
+def update_status(status, name):
 	po = frappe.get_lazy_doc("Purchase Order", name, check_permission="submit")
 	if po.docstatus != 1:
 		frappe.throw(_("Only a submitted Purchase Order can be held, closed or re-opened."))

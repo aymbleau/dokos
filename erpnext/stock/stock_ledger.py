@@ -362,7 +362,6 @@ def skip_reposts_covered_by_dependant_repost(doc, reposted_dependant_item_wh):
 				& (riv.status == "Queued")
 				& (riv.based_on == "Item and Warehouse")
 				& (CombineDatetime(riv.posting_date, riv.posting_time) >= posting_datetime)
-				& (riv.creation <= doc.get_repost_started_at())
 			)
 		).run()
 
@@ -624,12 +623,13 @@ class update_entries_after:
 		self.prev_sle_dict = frappe._dict({})
 		self.company = frappe.get_cached_value("Warehouse", self.args.warehouse, "company")
 		self.set_precision()
-		self.set_item_settings(self.item_code)
+		self.valuation_method = get_valuation_method(self.item_code, self.company)
+		self.skip_serial_batch_valuation = is_serial_no_wise_valuation_disabled(self.item_code)
 		self.repost_affected_transaction = args.get("repost_affected_transaction") or set()
 
 		self.new_items_found = False
 		self.reposted_dependant_item_wh = {}
-		self.reserved_stock = {}
+		self.reserved_stock = self.get_reserved_stock()
 
 		self.data = frappe._dict()
 
@@ -859,10 +859,8 @@ class update_entries_after:
 			sle.voucher_no
 		)
 
-		# the consumed cost is split over all the entry's outputs, so all of them are reposted,
-		# not only the finished good row the consumed row points at
-		if produced_by_manufacture:
-			dependant_sles = self.get_incoming_sles_of_entry(sle)
+		if sle.voucher_type == "Stock Entry" and is_repack_entry(sle.voucher_no):
+			dependant_sles = self.get_sles_for_repack(sle)
 		else:
 			dependant_sles = get_sle_by_voucher_detail_no(sle.dependant_sle_voucher_detail_no)
 
@@ -998,8 +996,10 @@ class update_entries_after:
 
 	def process_sle_against_current_timestamp(self):
 		sl_entries = get_sle_against_current_voucher(self.args)
-		if self.args.get("cancelled") and sl_entries:
-			self.seed_previous_sle_for_cancellation(sl_entries[0])
+		if self.args.get("cancelled"):
+			# Cancellation flags every entry of the voucher first, so this query usually returns
+			# nothing and the args are the only anchor left to seed the previous values from.
+			self.seed_previous_sle_for_cancellation(sl_entries[0] if sl_entries else self.args)
 		for sle in sl_entries:
 			sle["timestamp"] = sle.posting_datetime
 			self.process_sle(sle)
@@ -1010,7 +1010,7 @@ class update_entries_after:
 			return
 
 		args = frappe._dict(anchor_sle)
-		args["sle_id"] = args.name
+		args["sle_id"] = args.get("name")
 		prev_sle = get_previous_sle_of_current_voucher(args)
 		if prev_sle:
 			self.prev_sle_dict[key] = prev_sle
@@ -1108,7 +1108,7 @@ class update_entries_after:
 				if sle.get(dimension.get("fieldname")):
 					has_dimensions = True
 
-		if self.has_bundle_valuation(sle):
+		if sle.serial_and_batch_bundle and not self.skip_serial_batch_valuation:
 			self.calculate_valuation_for_serial_batch_bundle(sle)
 		elif sle.serial_no and not self.skip_serial_batch_valuation and not self.args.get("sle_id"):
 			# Only run in reposting
@@ -1468,122 +1468,6 @@ class update_entries_after:
 			# no recalculate_rate flag to re-derive it. Value it at the rate running just before it.
 			sle.outgoing_rate = flt(self.wh_data.valuation_rate)
 
-	def has_bundle_valuation(self, sle):
-		return bool(sle.serial_and_batch_bundle and not self.skip_serial_batch_valuation)
-
-	def is_inward_transfer_leg(self, sle):
-		if not (sle.recalculate_rate and flt(sle.actual_qty) > 0):
-			return False
-
-		if sle.voucher_type == "Stock Entry":
-			return True
-
-		if sle.voucher_type not in ("Delivery Note", "Sales Invoice"):
-			return False
-
-		row = frappe.db.get_value(
-			f"{sle.voucher_type} Item", sle.voucher_detail_no, ["item_code", "target_warehouse"], as_dict=True
-		)
-		return bool(row and row.item_code == sle.item_code and row.target_warehouse == sle.warehouse)
-
-	def is_outward_internal_transfer_leg(self, sle):
-		return bool(
-			sle.voucher_type in ("Delivery Note", "Sales Invoice")
-			and sle.dependant_sle_voucher_detail_no
-			and flt(sle.actual_qty) < 0
-		)
-
-	def get_incoming_rate_from_outward_leg(self, sle):
-		outward_value = self.get_outward_leg_value(sle)
-		if outward_value is None:
-			return sle.incoming_rate
-
-		return outward_value / flt(sle.actual_qty)
-
-	def is_produced_row(self, sle):
-		return bool(
-			sle.voucher_type == "Stock Entry"
-			and flt(sle.actual_qty) > 0
-			and is_manufacture_or_repack_entry(sle.voucher_no)
-		)
-
-	def update_bundle_rate(self, bundle, rate):
-		"""Write the rate onto the bundle, so later withdrawals of its serials and batches take the same value."""
-		for entry in bundle.entries:
-			if entry.incoming_rate != rate:
-				entry.db_set({"incoming_rate": rate, "stock_value_difference": flt(entry.qty) * rate})
-
-		bundle.calculate_qty_and_amount(save=True)
-
-	def get_produced_row_rate(self, sle):
-		"""Outputs carry exactly the consumed value plus additional and landed costs. Each output row is
-		rounded on its own, so the largest finished good takes what the rounding left over."""
-		rows = frappe.get_all(
-			"Stock Entry Detail",
-			filters={"parent": sle.voucher_no},
-			fields=[
-				"name",
-				"s_warehouse",
-				"t_warehouse",
-				"amount",
-				"is_finished_item",
-				"set_basic_rate_manually",
-				"allow_zero_valuation_rate",
-				"landed_cost_voucher_amount",
-			],
-			order_by="amount desc, idx asc",
-		)
-		outputs = [d for d in rows if d.t_warehouse and not d.s_warehouse]
-		row = next((d for d in outputs if d.name == sle.voucher_detail_no), None)
-		absorber = next((d for d in outputs if d.is_finished_item and not d.allow_zero_valuation_rate), None)
-		if not row or not absorber or any(d.set_basic_rate_manually for d in outputs):
-			return sle.incoming_rate
-
-		if row.name != absorber.name:
-			return flt(row.amount) / flt(sle.actual_qty)
-
-		consumed = frappe.get_all(
-			"Stock Ledger Entry",
-			filters={
-				"voucher_type": "Stock Entry",
-				"voucher_no": sle.voucher_no,
-				"actual_qty": ("<", 0),
-				"is_cancelled": 0,
-			},
-			pluck="stock_value_difference",
-		)
-		if not consumed:
-			return sle.incoming_rate
-
-		additional_cost = frappe.db.get_value("Stock Entry", sle.voucher_no, "total_additional_costs")
-		landed_cost = sum(flt(d.landed_cost_voucher_amount) for d in outputs)
-		other_outputs = sum(flt(d.amount) for d in outputs if d.name != row.name)
-		value = -sum(flt(v) for v in consumed) + flt(additional_cost) + landed_cost - other_outputs
-		return max(value, 0) / flt(sle.actual_qty)
-
-	def get_outward_leg_value(self, sle):
-		"""Value that left the source warehouse for this transfer row, plus the row's additional cost."""
-		outward_value = frappe.db.get_value(
-			"Stock Ledger Entry",
-			{
-				"voucher_type": sle.voucher_type,
-				"voucher_no": sle.voucher_no,
-				"voucher_detail_no": sle.voucher_detail_no,
-				"item_code": sle.item_code,
-				"actual_qty": ("<", 0),
-				"is_cancelled": 0,
-			},
-			"stock_value_difference",
-		)
-		if outward_value is None:
-			return None
-
-		if sle.voucher_type != "Stock Entry":
-			return abs(flt(outward_value))
-
-		additional_cost = frappe.db.get_value("Stock Entry Detail", sle.voucher_detail_no, "additional_cost")
-		return abs(flt(outward_value)) + flt(additional_cost)
-
 	def has_stale_serial_no_wise_outgoing_rate(self, sle):
 		return bool(
 			self.skip_serial_batch_valuation
@@ -1619,11 +1503,9 @@ class update_entries_after:
 					get_rate_for_return,  # don't move this import to top
 				)
 
-				if (
-					self.valuation_method == "Moving Average"
-					and not sle.get("serial_no")
-					and not sle.get("batch_no")
-					and not sle.get("serial_and_batch_bundle")
+				if self.valuation_method == "Moving Average" and (
+					self.skip_serial_batch_valuation
+					or not (sle.get("serial_no") or sle.get("batch_no") or sle.get("serial_and_batch_bundle"))
 				):
 					rate = self.get_moving_average_rate_for_return(sle)
 
@@ -3005,15 +2887,6 @@ def get_incoming_rate_for_serial_and_batch(item_code, row, sn_obj, company):
 @frappe.request_cache
 def is_repack_entry(stock_entry_id):
 	return frappe.get_cached_value("Stock Entry", stock_entry_id, "purpose") == "Repack"
-
-
-def is_manufactured_finished_good(sle):
-	return bool(
-		sle.voucher_type == "Stock Entry"
-		and flt(sle.actual_qty) > 0
-		and frappe.get_cached_value("Stock Entry", sle.voucher_no, "purpose") == "Manufacture"
-		and frappe.db.get_value("Stock Entry Detail", sle.voucher_detail_no, "is_finished_item", cache=True)
-	)
 
 
 def is_manufacture_or_repack_entry(stock_entry_id):

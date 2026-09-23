@@ -11,7 +11,7 @@ from frappe.core.doctype.communication.email import make
 from frappe.desk.form.load import get_attachments
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
-from frappe.utils import flt, get_url
+from frappe.utils import get_url
 from frappe.utils.print_format import download_pdf
 from frappe.utils.user import get_user_fullname
 
@@ -770,9 +770,7 @@ def get_supplier_tag():
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_rfq_containing_supplier(
-	doctype: str | None, txt: str, searchfield: str | None, start: int, page_len: int, filters: dict
-):
+def get_rfq_containing_supplier(doctype, txt, searchfield, start, page_len, filters):
 	rfq_filters = [
 		["docstatus", "=", 1],
 		["company", "=", filters.get("company")],

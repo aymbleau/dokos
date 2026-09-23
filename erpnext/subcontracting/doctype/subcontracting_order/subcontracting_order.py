@@ -607,7 +607,7 @@ class SubcontractingOrder(SubcontractingController):
 		sre.update_reserved_stock_in_bin()
 
 	@frappe.whitelist()
-	def cancel_stock_reservation_entries(self, sre_list: list | None = None, notify: bool = True):
+	def cancel_stock_reservation_entries(self, sre_list=None, notify=True) -> None:
 		# same guard as the sibling method on Pick List; run_doc_method only gates on `read`
 		self.check_permission("write")
 

@@ -568,12 +568,6 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		if self.get("reserve_stock") and not self.get("is_subcontracted"):
 			self._create_stock_reservation_entries()
 
-		if self.base_grand_total == 0.0 and not frappe.flags.in_test:  # @dokos
-			self.update_status("Closed")
-
-		self.make_subscription()  # @dokos
-		update_sales_order_collection([self.name])  # @dokos
-
 	def delete_removed_delivery_schedule_items(self):
 		items = [d.name for d in self.get("items")]
 		doctype = frappe.qb.DocType("Delivery Schedule Item")
@@ -946,6 +940,16 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		from_voucher_type: Literal["Pick List", "Purchase Receipt"] = None,
 		notify=True,
 	) -> None:
+		"""Whitelisted entry point: authorise the caller, then reserve."""
+		self.check_permission("write")
+		self._create_stock_reservation_entries(items_details, from_voucher_type, notify)
+
+	def _create_stock_reservation_entries(
+		self,
+		items_details: list[dict] | None = None,
+		from_voucher_type: Literal["Pick List", "Purchase Receipt"] = None,
+		notify=True,
+	) -> None:
 		"""Creates Stock Reservation Entries for Sales Order Items.
 
 		Internal: no permission check. Pick List and Purchase Receipt reserve against someone
@@ -1154,7 +1158,7 @@ def is_enable_cutoff_date_on_bulk_delivery_note_creation():
 
 
 @frappe.whitelist(methods=["POST"])
-def close_or_unclose_sales_orders(names: str, status: str):
+def close_or_unclose_sales_orders(names, status):
 	frappe.has_permission("Sales Order", "write", throw=True)
 
 	names = json.loads(names)
@@ -2252,7 +2256,7 @@ def make_production_plan(source_name: str, target_doc: str | Document | None = N
 
 
 @frappe.whitelist(methods=["POST"])
-def update_status(status: str, name: str):
+def update_status(status, name):
 	so = frappe.get_doc("Sales Order", name, check_permission="submit")
 	so.update_status(status)
 
@@ -2332,11 +2336,7 @@ def make_inter_company_purchase_order(source_name: str, target_doc: str | Docume
 
 @frappe.whitelist()
 def create_pick_list(source_name: str, target_doc: str | dict | Document | None = None):
-	# @dokos: v5-dev resolves product bundles through packed_item.get_product_bundle_name
-	# (which honours the row-selected product_bundle_name); upstream's is_product_bundle
-	# lives in packed_item only on develop. Importing it here raises ImportError on every
-	# "Create > Pick List" from a Sales Order.
-	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+	from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
 
 	def validate_sales_order():
 		so = frappe.get_doc("Sales Order", source_name)

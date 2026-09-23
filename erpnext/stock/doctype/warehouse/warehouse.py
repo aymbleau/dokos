@@ -71,8 +71,19 @@ class Warehouse(NestedSet):
 		self.set_onload("stock_exists", self.check_if_sle_exists(non_cancelled_only=True))
 
 	def validate(self):
+		self.validate_warehouse_account()
 		self.validate_inventory_account()
 		self.warn_about_multiple_warehouse_account()
+
+	def validate_warehouse_account(self):
+		if self.account and self.company:
+			account_company = frappe.get_cached_value("Account", self.account, "company")
+			if account_company and account_company != self.company:
+				frappe.throw(
+					_("Account {0} does not belong to Company {1}").format(
+						frappe.bold(self.account), frappe.bold(self.company)
+					)
+				)
 
 	def validate_inventory_account(self):
 		if (
@@ -228,7 +239,7 @@ def add_node():
 
 
 @frappe.whitelist(methods=["POST"])
-def convert_to_group_or_ledger(docname: str | None = None):
+def convert_to_group_or_ledger(docname=None):
 	if not docname:
 		docname = frappe.form_dict.docname
 
@@ -317,9 +328,7 @@ def apply_warehouse_filter(query, sle, filters):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_warehouses_for_reorder(
-	doctype: str, txt: Any, searchfield: Any, start: int, page_len: int, filters: dict
-):
+def get_warehouses_for_reorder(doctype, txt, searchfield, start, page_len, filters):
 	# Reached from the Item form's reorder table; `read` on Warehouse costs none of the roles that can
 	# edit an Item.
 	frappe.has_permission("Warehouse", throw=True)

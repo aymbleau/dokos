@@ -153,7 +153,7 @@ def get_loyalty_program_details(
 
 
 @frappe.whitelist()
-def get_redeemption_factor(loyalty_program: str | None = None, customer: str | None = None):
+def get_redeemption_factor(loyalty_program=None, customer=None):
 	# both call sites send only `loyalty_program`, so the calling form is the boundary; the customer branch stays guarded
 	if not (frappe.has_permission("Sales Invoice") or frappe.has_permission("POS Invoice")):
 		frappe.throw(_("Not permitted"), frappe.PermissionError)

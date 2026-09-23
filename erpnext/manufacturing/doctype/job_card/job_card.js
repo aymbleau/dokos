@@ -426,7 +426,7 @@ frappe.ui.form.on("Job Card", {
 				fieldtype: "Float",
 				label: __("Completed Quantity"),
 				fieldname: "completed_qty",
-				default: completed_qty,
+				default: pending_qty,
 				change() {
 					const dialog = frm.job_completion_dialog;
 					const remaining =

@@ -11,7 +11,7 @@ from frappe import _, msgprint
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.query_builder import Order
-from frappe.query_builder.functions import Sum
+from frappe.query_builder.functions import Min, Sum
 from frappe.utils import (
 	cint,
 	comma_and,
@@ -1043,9 +1043,7 @@ def get_material_requests_based_on_supplier(
 		.orderby(Min(mr_item.item_code), order=Order.asc)
 		.limit(cint(page_len))
 		.offset(cint(start))
-		# @dokos: rows as dicts, as v5-dev returned before the #59284 port (and develop's get_list does);
-		# callers read row["name"] (see 8cce4d00520).
-	).run(as_dict=True)
+	).run()
 
 
 @frappe.whitelist()

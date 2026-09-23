@@ -2064,7 +2064,7 @@ def download_blank_csv_template(content: str | list):
 
 
 @frappe.whitelist()
-def upload_csv_file(item_code: str, file_path: str):
+def upload_csv_file(item_code, file_path):
 	frappe.has_permission("Item", ptype="select", throw=True)
 
 	serial_nos, batch_nos = [], []
@@ -2183,7 +2183,7 @@ def get_serial_batch_from_data(item_code, kwargs):
 
 
 @frappe.whitelist()
-def create_serial_nos(item_code: str, serial_nos: list | str):
+def create_serial_nos(item_code, serial_nos):
 	frappe.has_permission("Item", ptype="select", throw=True)
 
 	serial_nos = get_serial_batch_from_data(
@@ -3860,9 +3860,7 @@ def get_batch_no_from_serial_no(serial_no: str):
 
 
 @frappe.whitelist()
-def is_serial_batch_no_exists(
-	item_code: str, type_of_transaction: str, serial_no: str | None = None, batch_no: str | None = None
-):
+def is_serial_batch_no_exists(item_code, type_of_transaction, serial_no=None, batch_no=None):
 	frappe.has_permission("Item", ptype="select", throw=True)
 
 	if serial_no and not frappe.db.exists("Serial No", serial_no):

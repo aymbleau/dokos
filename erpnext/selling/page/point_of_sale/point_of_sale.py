@@ -134,9 +134,7 @@ def check_pos_profile_access(pos_profile):
 
 
 @frappe.whitelist()
-def get_parent_item_group(pos_profile: str):
-	# A deterministic default: get_item_groups() is list(set(...)), so [0] could land on a
-	# narrow/empty subtree and hide most of the catalog after a worker restart.
+def get_parent_item_group(pos_profile):
 	check_pos_profile_access(pos_profile)
 
 	item_groups = get_item_groups(pos_profile)
@@ -160,19 +158,12 @@ def get_common_ancestor_item_group(item_groups: list[str]) -> str:
 
 
 @frappe.whitelist()
-def get_items(
-	start: str | int,
-	page_length: str | int,
-	price_list: str | None,
-	item_group: str,
-	pos_profile: str,
-	search_term: str = "",
-):
+def get_items(start, page_length, price_list, item_group, pos_profile, search_term=""):
 	check_pos_profile_access(pos_profile)
 
-	warehouse, hide_unavailable_items, company = frappe.db.get_value(  # @dokos
-		"POS Profile", pos_profile, ["warehouse", "hide_unavailable_items", "company"]
-	)  # @dokos
+	warehouse, hide_unavailable_items = frappe.db.get_value(
+		"POS Profile", pos_profile, ["warehouse", "hide_unavailable_items"]
+	)
 
 	result = []
 
@@ -359,7 +350,8 @@ def item_group_query(doctype, txt, searchfield, start, page_len, filters):
 		if item_groups:
 			item_filters.append(["name", "in", item_groups])
 
-	return frappe.get_all(
+	# get_list, not get_all: it adds the caller's Item Group User Permissions; a Desk User select row keeps everyone in
+	return frappe.get_list(
 		"Item Group",
 		filters=item_filters,
 		fields=["name"],
@@ -372,7 +364,7 @@ def item_group_query(doctype, txt, searchfield, start, page_len, filters):
 
 
 @frappe.whitelist()
-def check_opening_entry(user: str):
+def check_opening_entry(user):
 	# `user` was caller input, so anyone could enumerate another's open POS sessions; this is a POS Opening Entry question
 	if user != frappe.session.user:
 		frappe.has_permission("POS Opening Entry", throw=True)
@@ -388,7 +380,7 @@ def check_opening_entry(user: str):
 
 
 @frappe.whitelist(methods=["POST"])
-def create_opening_voucher(pos_profile: str, company: str, balance_details: str):
+def create_opening_voucher(pos_profile, company, balance_details):
 	# submit() enforces this per document, but only after the profile and company are accepted from
 	# the caller -- check the profile the session is opened against.
 	check_pos_profile_access(pos_profile)
@@ -565,7 +557,7 @@ def set_customer_info(fieldname: str, customer: str, value: str = ""):
 
 
 @frappe.whitelist()
-def get_pos_profile_data(pos_profile: str):
+def get_pos_profile_data(pos_profile):
 	check_pos_profile_access(pos_profile)
 
 	pos_profile = frappe.get_doc("POS Profile", pos_profile)

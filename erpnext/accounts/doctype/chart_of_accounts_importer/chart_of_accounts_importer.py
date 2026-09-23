@@ -46,7 +46,7 @@ def validate_columns(data):
 
 
 @frappe.whitelist()
-def validate_company(company: str):
+def validate_company(company):
 	frappe.has_permission("Chart of Accounts Importer", throw=True)
 
 	parent_company, allow_account_creation_against_child_company = frappe.get_cached_value(
@@ -320,7 +320,7 @@ def build_response_as_excel(writer):
 
 
 @frappe.whitelist()
-def download_template(file_type: str, template_type: str, company: str):
+def download_template(file_type, template_type, company):
 	frappe.has_permission("Chart of Accounts Importer", throw=True)
 
 	writer = get_template(template_type, company)
@@ -375,7 +375,7 @@ def get_sample_template(writer, company):
 	return writer
 
 
-def validate_accounts(file_doc: Document, extension: str):
+def validate_accounts(file_doc, extension):
 	if extension == "csv":
 		accounts = generate_data_from_csv(file_doc, as_dict=True)
 	else:

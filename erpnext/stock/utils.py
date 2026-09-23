@@ -201,7 +201,7 @@ def get_serial_nos_data(serial_nos):
 
 
 @frappe.whitelist()
-def get_latest_stock_qty(item_code: str, warehouse: str | None = None):
+def get_latest_stock_qty(item_code, warehouse=None):
 	# Same guard as get_stock_balance above, which returns the same Bin quantity. Loser-free for the
 	# only caller: Work Order write is held by Manufacturing User, who holds Item read.
 	frappe.has_permission("Item", "read", throw=True)
@@ -330,16 +330,13 @@ def _get_incoming_rate(args: dict | str, raise_error_if_no_rate: bool = True, fa
 		as_dict=1,
 	)
 
+	use_moving_avg_for_batch = frappe.get_single_value("Stock Settings", "do_not_use_batchwise_valuation")
 	skip_serial_batch_valuation = bool(
 		item_details and item_details.has_serial_no and not item_details.use_serial_no_wise_valuation
 	)
 
 	if isinstance(args, dict):
 		args = frappe._dict(args)
-
-	use_moving_avg_for_batch = frappe.get_single_value(
-		"Stock Settings", "do_not_use_batchwise_valuation"
-	) and not has_batchwise_valued_batch(args.get("batch_no"), args.get("serial_and_batch_bundle"))
 
 	if (
 		item_details

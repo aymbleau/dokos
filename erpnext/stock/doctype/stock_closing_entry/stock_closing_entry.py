@@ -7,17 +7,7 @@ import frappe
 from frappe import _
 from frappe.desk.form.load import get_attachments
 from frappe.model.document import Document
-from frappe.utils import (
-	add_days,
-	flt,
-	get_date_str,
-	get_link_to_form,
-	getdate,
-	now_datetime,
-	nowdate,
-	nowtime,
-	parse_json,
-)
+from frappe.utils import add_days, flt, get_date_str, get_link_to_form, nowtime, parse_json
 from frappe.utils.background_jobs import enqueue
 from frappe.utils.caching import request_cache
 
@@ -354,9 +344,7 @@ class StockClosing:
 		from a batch total that already nets out and strand a phantom balance value in the closing.
 		"""
 		if dimension_fields != ("item_code", "warehouse"):
-			if row.sabb_stock_value_difference is not None:
-				return flt(row.sabb_stock_value_difference)
-			return flt(row.stock_value_difference)
+			return flt(row.sabb_stock_value_difference or row.stock_value_difference)
 
 		# Only the first of an entry's fanned out rows carries the entry level value.
 		if row.name:
@@ -404,9 +392,7 @@ class StockClosing:
 		# A carried forward Stock Closing Balance row has no qty_after_transaction, so an item that
 		# closed at zero qty (what an is_adjustment_entry write-off leaves behind) would seed the
 		# entry with None and break the next closing's `actual_qty +=`.
-		actual_qty = flt(
-			row.sabb_qty if row.sabb_qty is not None else row.actual_qty or row.qty_after_transaction
-		)
+		actual_qty = flt(row.sabb_qty or row.actual_qty or row.qty_after_transaction)
 
 		entry = frappe._dict(
 			{

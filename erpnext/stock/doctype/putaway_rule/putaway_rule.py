@@ -111,34 +111,6 @@ def apply_putaway_rule(
 	sync: str | bool | None = None,
 	purpose: str | None = None,
 ):
-	if doctype not in ("Purchase Receipt", "Stock Entry"):
-		_refuse()
-	frappe.has_permission(doctype, "write", throw=True)
-	allowed_companies = get_allowed_docs_for_doctype(
-		get_user_permissions(frappe.session.user).get("Company", []), doctype
-	)
-	if allowed_companies and company not in allowed_companies:
-		_refuse()
-	if not frappe.has_permission("Item", "read"):
-		return
-
-	return _apply_putaway_rule(doctype, items, company, sync, purpose)
-
-
-def get_row_conversion_factor(item):
-	if item.uom and item.item_code:
-		return flt(get_conversion_factor(item.item_code, item.uom).get("conversion_factor")) or 1.0
-
-	return 1.0
-
-
-def _apply_putaway_rule(
-	doctype: str,
-	items: InstanceOf[list] | str,
-	company: str,
-	sync: str | bool | None = None,
-	purpose: str | None = None,
-):
 	"""Applies Putaway Rule on line items.
 
 	items: List of Purchase Receipt/Stock Entry Items, updated in place.

@@ -1807,7 +1807,7 @@ def get_bom_items_as_dict(
 
 
 @frappe.whitelist()
-def get_bom_items(bom: str, company: str, qty: float = 1, fetch_exploded: int = 1):
+def get_bom_items(bom, company, qty=1, fetch_exploded=1):
 	frappe.has_permission("BOM", "read", doc=bom, throw=True)
 
 	items = get_bom_items_as_dict(

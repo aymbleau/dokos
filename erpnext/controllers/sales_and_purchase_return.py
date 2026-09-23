@@ -1422,7 +1422,7 @@ RETURNABLE_INVOICE_DOCTYPES = ("Sales Invoice", "POS Invoice")
 
 
 @frappe.whitelist()
-def get_payment_data(invoice: str):
+def get_payment_data(invoice):
 	# `invoice` may be a Sales Invoice or a POS Invoice -- both share the Sales Invoice Payment child
 	# table -- so resolve which before authorising.
 	parenttype = frappe.db.get_value("Sales Invoice Payment", {"parent": invoice}, "parenttype")
@@ -1446,7 +1446,7 @@ def validate_returnable_invoice(doctype, invoice):
 
 
 @frappe.whitelist()
-def get_invoice_item_returned_qty(doctype: str, invoice: str, customer: str, item_row_name: str):
+def get_invoice_item_returned_qty(doctype, invoice, customer, item_row_name):
 	validate_returnable_invoice(doctype, invoice)
 
 	is_return, docstatus = frappe.db.get_value(doctype, invoice, ["is_return", "docstatus"])
@@ -1455,7 +1455,7 @@ def get_invoice_item_returned_qty(doctype: str, invoice: str, customer: str, ite
 
 
 @frappe.whitelist()
-def is_invoice_returnable(doctype: str, invoice: str):
+def is_invoice_returnable(doctype, invoice):
 	validate_returnable_invoice(doctype, invoice)
 
 	is_return, docstatus, customer = frappe.db.get_value(

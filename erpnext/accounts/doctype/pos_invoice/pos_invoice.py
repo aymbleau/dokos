@@ -975,7 +975,7 @@ class POSInvoice(SalesInvoice):
 
 
 @frappe.whitelist()
-def get_stock_availability(item_code: str | None, warehouse: str):
+def get_stock_availability(item_code, warehouse):
 	# select-or-read on POS Profile: a bare check defaults to `read`, which Sales Manager lacks.
 	# The profile is the only boundary that fits -- Item and Bin read both exclude Accounts Manager.
 	ptype = "select" if frappe.only_has_select_perm("POS Profile") else "read"

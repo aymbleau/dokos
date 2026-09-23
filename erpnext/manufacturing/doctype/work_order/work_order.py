@@ -1142,6 +1142,7 @@ class WorkOrder(Document):
 			job_card.discard()
 
 	def update_stock_reservation(self):
+		self.set_qty_change()
 		reserve_stock_for_work_order(self)
 		self.db_set("status", self.get_status())
 
@@ -2788,9 +2789,7 @@ class WorkOrder(Document):
 
 
 @frappe.whitelist()
-def make_stock_reservation_entries(
-	doc: str | Document, items: str | list | None = None, is_transfer: bool = True, notify: bool = False
-):
+def make_stock_reservation_entries(doc, items=None, is_transfer=True, notify=False):
 	"""Whitelisted entry point: authorise the caller against the Work Order, then reserve."""
 	if isinstance(doc, str):
 		doc = parse_json(doc)
@@ -2837,16 +2836,13 @@ def reserve_stock_for_work_order(doc, items=None, is_transfer=True, notify=False
 
 
 @frappe.whitelist()
-def cancel_stock_reservation_entries(doc: str | dict, sre_list: str | list):
+def cancel_stock_reservation_entries(doc, sre_list):
 	"""Whitelisted entry point: authorise the caller against the Work Order, then unreserve."""
 	if isinstance(doc, str):
 		doc = parse_json(doc)
 		doc = frappe.get_doc("Work Order", doc.get("name"))
 
 	frappe.has_permission("Work Order", "write", doc=doc, throw=True)
-	if isinstance(sre_list, str):
-		sre_list = parse_json(sre_list)
-
 	unreserve_stock_for_work_order(doc, sre_list)
 
 
@@ -2951,7 +2947,7 @@ def get_work_order_allocated_qty(scio_item_name: str, rm_item_codes: list[str]) 
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_bom_operations(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
+def get_bom_operations(doctype, txt, searchfield, start, page_len, filters):
 	parent = filters.get("parent")
 	parenttype = filters.get("parenttype") or "BOM"
 	if not parent or not frappe.db.exists(parenttype, parent):
@@ -3259,105 +3255,8 @@ def get_default_warehouse(company: str):
 	}
 
 
-def distribute_transfers_over_rows(rows, qty_by_item_warehouse_and_operation):
-	"""Split each transfer over the rows of its item, keeping a Job Card's transfer on its operation."""
-	rows_by_item = {}
-	for row in rows:
-		rows_by_item.setdefault(row.item_code, []).append(row)
-
-	qty_by_row = {row.name: 0.0 for row in rows}
-	for key, qty in qty_by_item_warehouse_and_operation.items():
-		item_code, warehouse, operation_row_id, operation = key
-		item_rows = rows_by_item.get(item_code)
-		if not item_rows:
-			continue
-
-		if operation:
-			job_card_operation = frappe._dict(operation_row_id=operation_row_id, operation=operation)
-			item_rows = [
-				row for row in item_rows if is_row_of_operation(row, job_card_operation)
-			] or item_rows
-
-		share_by_row = {}
-		matching_rows = [row for row in item_rows if row.source_warehouse == warehouse] or item_rows
-		split_item_qty(matching_rows, flt(qty), share_by_row)
-		for name, share in share_by_row.items():
-			qty_by_row[name] += share
-
-	return qty_by_row
-
-
-def is_row_of_operation(row, operation):
-	"""Whether a required item row belongs to a Job Card's operation."""
-	if cint(row.operation_row_id) and cint(operation.operation_row_id):
-		return cint(row.operation_row_id) == cint(operation.operation_row_id)
-
-	return not row.operation or row.operation == operation.operation
-
-
-def distribute_over_rows(rows, qty_by_item):
-	rows_by_item = {}
-	for row in rows:
-		rows_by_item.setdefault(row.item_code, []).append(row)
-
-	qty_by_row = {}
-	for item_code, item_rows in rows_by_item.items():
-		split_item_qty(item_rows, flt(qty_by_item.get(item_code)), qty_by_row)
-	return qty_by_row
-
-
-def split_item_qty(rows, qty, qty_by_row):
-	required_qty = sum(flt(row.required_qty) for row in rows)
-	remaining_qty = qty
-	for row in rows[:-1]:
-		share = qty * flt(row.required_qty) / required_qty if required_qty else 0.0
-		qty_by_row[row.name] = share
-		remaining_qty -= share
-	qty_by_row[rows[-1].name] = remaining_qty
-
-
-def find_bom_item(item_dict, row):
-	for key in ((row.item_code, row.operation), (row.item_code, row.operation_row_id), row.item_code):
-		if key in item_dict:
-			return item_dict[key]
-
-
-def get_batch_size_flags(operation_names):
-	names = {name for name in operation_names if name}
-	if not names:
-		return {}
-
-	return dict(
-		frappe.get_all(
-			"Operation",
-			filters={"name": ["in", list(names)]},
-			fields=["name", "create_job_card_based_on_batch_size"],
-			as_list=True,
-			limit_page_length=0,
-		)
-	)
-
-
-def get_operation_time_per_unit(d, qty, units, exploded, batch_size_flags):
-	if batch_size_flags.get(d.operation) and flt(d.batch_size):
-		return d.time_in_mins * flt(units) / flt(d.batch_size)
-	return d.time_in_mins * flt(qty) if exploded else d.time_in_mins / flt(qty)
-
-
-def qty_against_sales_order(wo, open_qty):
-	return Case().when(wo.status == "Closed", wo.produced_qty).else_(open_qty)
-
-
-def validate_status_change(work_order, status, allowed_statuses):
-	if status not in allowed_statuses:
-		frappe.throw(_("Work Order status cannot be set to {0}").format(frappe.bold(status)))
-
-	if work_order.docstatus != 1:
-		frappe.throw(_("Only a submitted Work Order can be closed, stopped or resumed"))
-
-
 @frappe.whitelist(methods=["POST"])
-def stop_unstop(work_order: str, status: str):
+def stop_unstop(work_order, status):
 	"""Called from client side on Stop/Unstop event"""
 
 	frappe.has_permission("Work Order", "write", throw=True)
@@ -3365,7 +3264,6 @@ def stop_unstop(work_order: str, status: str):
 	# the check above is doctype level, so on its own it lets a caller restricted to one company stop
 	# another company's orders.
 	pro_order = frappe.get_doc("Work Order", work_order, check_permission="write")
-	validate_status_change(pro_order, status, ("Stopped", "Resumed"))
 
 	if pro_order.status == "Closed":
 		frappe.throw(_("Closed Work Order can not be stopped or Re-opened"))
@@ -3431,15 +3329,11 @@ def get_operation_details(name, work_order, parent_bom):
 
 
 @frappe.whitelist(methods=["POST"])
-def close_work_order(work_order: str, status: str):
+def close_work_order(work_order, status):
 	frappe.has_permission("Work Order", "write", throw=True)
 
 	# doctype level above, record level here — see stop_unstop()
 	work_order = frappe.get_doc("Work Order", work_order, check_permission="write")
-	validate_status_change(work_order, status, ("Closed",))
-	if work_order.status == "Closed":
-		frappe.throw(_("Work Order {0} is already Closed").format(work_order.name))
-
 	if work_order.get("operations"):
 		job_cards = frappe.get_list(
 			"Job Card",

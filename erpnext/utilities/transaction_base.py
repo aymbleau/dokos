@@ -10,7 +10,7 @@ from frappe.utils import cint, flt, format_datetime, get_datetime, get_time, now
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
-from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, _get_item_details, validate_item_exists
+from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, get_item_details
 from erpnext.stock.utils import _get_incoming_rate
 
 

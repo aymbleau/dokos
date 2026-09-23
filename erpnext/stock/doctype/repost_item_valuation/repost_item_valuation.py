@@ -467,12 +467,12 @@ class RepostItemValuation(Document):
 
 
 @frappe.whitelist(methods=["POST"])
-def bulk_restart_reposting(names: str):
+def bulk_restart_reposting(names):
 	# restart_reposting() checks write per document, but only after each is loaded and its status read.
 	# Gate first; this denies exactly who the per-document check would.
 	frappe.has_permission("Repost Item Valuation", "write", throw=True)
 
-	names = json.loads(names)
+	names = frappe.parse_json(names)
 	for name in names:
 		doc = frappe.get_doc("Repost Item Valuation", name)
 		if doc.status != "Failed":
@@ -923,14 +923,6 @@ def execute_repost_item_valuation():
 	"""Execute repost item valuation via scheduler."""
 	# Force-enqueues the site-wide reposting job, so it needs the same right as restarting one.
 	frappe.has_permission("Repost Item Valuation", "write", throw=True)
-
-	if not in_configured_timeslot():
-		frappe.msgprint(
-			_("Reposting will start within the timeslot configured in {0}").format(
-				get_link_to_form("Stock Reposting Settings", "Stock Reposting Settings")
-			)
-		)
-		return False
 
 	method = "erpnext.stock.doctype.repost_item_valuation.repost_item_valuation.repost_entries"
 	if frappe.db.get_single_value("Stock Reposting Settings", "enable_parallel_reposting"):
