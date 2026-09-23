@@ -76453,8 +76453,8 @@ msgstr "La date de début de période ne peut être postérieure à la date de f
 
 #: erpnext/stock/doctype/item_price/item_price.py:73
 #, python-brace-format
-msgid "The price list {0} does not exists or disabled"
-msgstr "La liste de prix n'existe pas ou a été désactivée"
+msgid "The price list {0} does not exist or is disabled"
+msgstr "La liste de prix {0} n'existe pas ou est désactivée."
 
 #. Description of the 'Last Purchase Rate' (Float) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json

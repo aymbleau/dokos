@@ -11071,7 +11071,7 @@
  "The percentage you are allowed to transfer more against the quantity ordered. For example, if you have ordered 100 units, and your Allowance is 10%, then you are allowed transfer 110 units.": "Le pourcentage que vous êtes autorisé à transférer est supérieur à la quantité commandée. Par exemple, si vous avez commandé 100 unités, et que votre allocation est de 10%, vous êtes autorisé à transférer 110 unités.",
  "The period must start on the first day of a month": "La période doit commencer le premier jour d'un mois",
  "The period start cannot be after the period end.": "La date de début de période ne peut être postérieure à la date de fin de période.",
- "The price list {0} does not exists or disabled": "La liste de prix n'existe pas ou a été désactivée",
+ "The price list {0} does not exist or is disabled": "La liste de prix {0} n'existe pas ou est désactivée.",
  "The rate at which this item was last purchased via a Purchase Invoice. Auto-updated by the system.": "Le taux auquel cet article a été acheté pour la dernière fois via une facture d'achat. Mis à jour automatiquement par le système.",
  "The reference date will also be used in the bank reconciliation process.": "La date de référence sera également utilisée dans le processus de rapprochement bancaire",
  "The reference number of the transaction": "Le numéro de référence de la transaction",
