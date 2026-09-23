@@ -597,3 +597,4 @@ erpnext.patches.dokos.v5_0.stamp_declared_vat_gl_entries
 erpnext.patches.dokos.v5_0.split_tax_cash_flow_categories
 erpnext.patches.dokos.v5_0.refresh_default_cash_flow_mappings
 erpnext.patches.v16_0.enable_serial_no_wise_valuation
+erpnext.patches.v16_0.add_voucher_index_to_repost_item_valuation
