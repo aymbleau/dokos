@@ -1022,6 +1022,103 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(invoice.to_date, cancellation_date)
 		self.assertEqual(invoice.net_total, 150)
 
+	def test_resuming_a_scheduled_cancellation_keeps_the_period_under_way(self):
+		# @dokos: resuming used to move the period start past the cancellation date, which the
+		# shortened period end then refused ("End date cannot be before start date")
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_days(today(), -8),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.process()
+		period_start, period_end = subscription.current_invoice_start, subscription.current_invoice_end
+		sales_order = subscription.get_state_value("sales_order")
+
+		subscription.cancel_subscription(cancellation_date=add_days(today(), 5), prorate_last_invoice=1)
+		subscription.reload()
+		subscription.process()
+		self.assertEqual(getdate(subscription.current_invoice_end), getdate(add_days(today(), 5)))
+
+		subscription.restart_subscription()
+
+		subscription.reload()
+		self.assertIsNone(subscription.cancellation_date)
+		self.assertFalse(subscription.prorate_last_invoice)
+		self.assertEqual(getdate(subscription.current_invoice_start), getdate(period_start))
+		self.assertEqual(getdate(subscription.current_invoice_end), getdate(period_end))
+		self.assertEqual(subscription.get_state_value("sales_order"), sales_order)
+
+	def test_resuming_is_refused_once_the_order_stops_at_the_cancellation_date(self):
+		# @dokos: that order bills the shortened period only, so lifting the cancellation would
+		# leave the rest of the period unbilled
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_days(today(), -8),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		cancellation_date = add_days(today(), 5)
+		subscription.cancel_subscription(cancellation_date=cancellation_date)
+		subscription.reload()
+		subscription.process()
+		sales_order = subscription.get_state_value("sales_order")
+		self.assertEqual(
+			frappe.db.get_value("Sales Order", sales_order, "to_date"), getdate(cancellation_date)
+		)
+
+		self.assertRaisesRegex(frappe.ValidationError, sales_order, subscription.restart_subscription)
+
+		self.assertEqual(
+			frappe.db.get_value("Subscription", subscription.name, "cancellation_date"),
+			getdate(cancellation_date),
+		)
+
+		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
+		frappe.get_doc("Sales Order", sales_order).cancel()
+		subscription.reload()
+		subscription.restart_subscription()
+		self.assertIsNone(frappe.db.get_value("Subscription", subscription.name, "cancellation_date"))
+
+	def test_resuming_a_cancellation_at_the_period_end_keeps_the_full_order(self):
+		# @dokos: an order stopping at a cancellation that falls on the period end bills the whole
+		# period, so nothing is left unbilled and resuming stays allowed
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": add_days(today(), -8),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.process()
+		subscription.cancel_subscription()
+		subscription.reload()
+
+		subscription.restart_subscription()
+
+		self.assertIsNone(frappe.db.get_value("Subscription", subscription.name, "cancellation_date"))
+
+	def test_restarting_a_cancelled_subscription_starts_after_the_cancellation(self):
+		# @dokos: guards the restart of an already cancelled subscription while resuming changes
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Monthly", "generate_invoice_at_period_start": 1}
+		)
+		subscription.process()
+		self.cancel_and_process(subscription)
+		cancellation_date = subscription.cancellation_date
+
+		subscription.restart_subscription()
+
+		subscription.reload()
+		self.assertEqual(subscription.status, "Active")
+		self.assertIsNone(subscription.cancellation_date)
+		self.assertEqual(getdate(subscription.current_invoice_start), getdate(add_days(cancellation_date, 1)))
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
