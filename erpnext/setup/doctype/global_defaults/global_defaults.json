@@ -18,7 +18,13 @@
   "disable_in_words",
   "column_break_hnew",
   "use_posting_datetime_for_naming_documents",
-  "enable_item_search_index"
+  "enable_item_search_index",
+  "pappers_tab",
+  "pappers_help",
+  "enable_pappers",
+  "section_break_cdgg",
+  "pappers_api_key",
+  "pappers_update_interval"
  ],
  "fields": [
   {
