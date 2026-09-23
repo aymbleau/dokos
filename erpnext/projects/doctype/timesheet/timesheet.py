@@ -16,9 +16,11 @@ from frappe.query_builder.functions import (  # @dokos: IfNull used by get_time_
 	Round,
 )
 from frappe.utils import (  # @dokos: add_to_date used by get_timesheet_details
+	add_days,  # @dokos: weekly bucketing in find_ts_for_time_log
 	add_to_date,
 	flt,
 	get_datetime,
+	get_first_day_of_week,  # @dokos: weekly bucketing in find_ts_for_time_log
 	getdate,
 )
 from frappe.utils.deprecations import deprecated
@@ -656,6 +658,14 @@ def find_ts_for_time_log(values: dict) -> Timesheet | None:
 		"parent_project": ["=", values.get("project")],
 	}
 
+	# @dokos: one draft Timesheet per employee and week — only reuse a draft whose dates lie
+	# within the week (System Settings first day of the week) of the time log.
+	if log_date := values.get("from_time") or values.get("date"):
+		week_start = get_first_day_of_week(log_date)
+		week_end = add_days(week_start, 6)
+		ts_filters["start_date"] = ["between", [week_start, week_end]]  # @dokos
+		ts_filters["end_date"] = ["between", [week_start, week_end]]  # @dokos
+
 	if m := frappe.get_list("Timesheet", filters=ts_filters, fields=["name"], limit=1):
 		return frappe.get_doc("Timesheet", m[0].name)  # type: ignore
 
@@ -686,6 +696,8 @@ def add_time_log(values: str | dict):
 				"parent_project": None,
 			}
 		)
+		if values.employee and (company := frappe.db.get_value("Employee", values.employee, "company")):
+			ts.company = company  # @dokos
 
 	# Insert timelog
 	ts.append("time_logs", values)
