@@ -408,3 +408,39 @@ class TestDokosPyprojectDependencies(ERPNextTestSuite):
 			declared,
 			"googlemaps re-declared in erpnext/pyproject.toml — it is already provided by Dodock",
 		)
+
+
+class TestDokosPackageJsonIntegrity(ERPNextTestSuite):
+	"""@dokos: the root package.json is a marker-less clobber hotspot (JSON takes no comment).
+
+	Dokos ships a second Vite app, ``cashflow/`` (the treasury / cash-flow-forecast widget),
+	that the root ``postinstall`` and ``build`` scripts must install and build next to
+	``banking/``; and the package metadata names Dodock / Dokos SAS, not Frappe. A port that
+	adds a script re-imports upstream's whole file: PR #59276 (MR !12008, which only meant to
+	add ``test:js``) dropped the cashflow steps, so ``bench build`` stopped shipping the
+	forecast widget, and restored Frappe's metadata. Same clobber pattern as
+	TestDokosPyprojectDependencies."""
+
+	def _package(self) -> dict:
+		import json
+		import os
+
+		path = os.path.join(os.path.dirname(frappe.get_app_path("erpnext")), "package.json")
+		with open(path) as f:
+			return json.load(f)
+
+	def test_cashflow_app_is_installed_and_built(self):
+		scripts = self._package()["scripts"]
+		for script in ("postinstall", "build"):
+			self.assertIn(
+				"cd ../cashflow",
+				scripts.get(script, ""),
+				f"package.json `{script}` no longer covers the @dokos cashflow app "
+				"(bench build would stop shipping the cash-flow forecast widget)",
+			)
+
+	def test_package_metadata_stays_dokos(self):
+		package = self._package()
+		self.assertIn("Dodock", package["description"])
+		self.assertIn("gitlab.com/dokos/dokos", package["repository"]["url"])
+		self.assertEqual(package["author"], "Dokos SAS")

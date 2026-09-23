@@ -390,6 +390,10 @@ pyproject.toml dependencies (marker-less clobber hotspot, PR #57339)
 - no duplicated distribution (symptom of a pasted upstream dependency block) -> HERE (TestDokosPyprojectDependencies)
 - googlemaps stays un-declared (@dokos: provided by Dodock)     -> HERE (TestDokosPyprojectDependencies)
 
+package.json (marker-less clobber hotspot, PR #59276 / MR !12008)
+- root postinstall/build keep installing and building the cashflow/ Vite app -> HERE (TestDokosPackageJsonIntegrity)
+- package metadata stays Dodock / Dokos SAS / gitlab.com/dokos  -> HERE (TestDokosPackageJsonIntegrity)
+
 Workspace / desktop-icon fixtures (marker-less clobber hotspot, icon-port PR #56864)
 - Selling/Buying workspaces keep their dokos number cards       -> HERE (TestDokosWorkspaceFixtureIntegrity)
 - CRM/Support desktop icons stay visible; Accounting icon_type stays Link -> HERE (TestDokosWorkspaceFixtureIntegrity)
@@ -803,6 +807,7 @@ from erpnext.tests.dokos_specificities.bank_statement import (
 )
 from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosErpnextBundleImports,
+	TestDokosPackageJsonIntegrity,
 	TestDokosPatchesTxtIntegrity,
 	TestDokosPyprojectDependencies,
 	TestDokosWorkspaceFixtureIntegrity,
@@ -996,6 +1001,7 @@ __all__ = [
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",
+	"TestDokosPackageJsonIntegrity",
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntryOverviewUX",
