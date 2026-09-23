@@ -442,11 +442,7 @@ pre_submit_validation_doctypes = [
 	"Sales Order",
 ]
 
-# Documents a payment can be made *for* — implement the payments app's PaymentReferenceDocument
-# protocol (on_payment_paid / on_payment_failed / get_tx_data). Consumed by payments.controllers.
-payment_reference_doctypes = {
-	"Payment Request": "erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest"
-}
+sqlite_search = ["erpnext.stock.doctype.item.item_search.ItemSearch"]
 
 doc_events = {
 	"*": {
@@ -468,6 +464,10 @@ doc_events = {
 	},
 	("Item", "Customer", "Supplier"): {
 		"validate": "erpnext.stock.doctype.company_restriction.company_restriction.validate_allowed_companies",
+	},
+	"Item": {
+		"on_update": "erpnext.stock.doctype.item.item_search.reindex_item",
+		"after_rename": "erpnext.stock.doctype.item.item_search.reindex_renamed_item",
 	},
 	"Stock Entry": {
 		"on_submit": "erpnext.stock.doctype.material_request.material_request.update_completed_and_requested_qty",
