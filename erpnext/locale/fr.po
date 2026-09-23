@@ -65747,6 +65747,11 @@ msgstr "La commande client {0} n'est pas validée"
 msgid "Sales Order {0} is not valid"
 msgstr "Commande Client {0} invalide"
 
+#: erpnext/accounts/doctype/subscription/subscription.py:306
+#, python-brace-format
+msgid "Sales Order {0} only bills this period up to {1}, the cancellation date. Cancel or amend that order before resuming the subscription."
+msgstr "La commande client {0} ne facture cette période que jusqu'au {1}, date de résiliation. Annulez ou modifiez cette commande avant de reprendre l'abonnement."
+
 #. Option for the 'Forecast Source' (Select) field in DocType 'Cash Flow
 #. Category'
 #. Option for the 'Source' (Select) field in DocType 'Cash Flow Forecast
