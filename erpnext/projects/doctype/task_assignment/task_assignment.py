@@ -97,6 +97,7 @@ class TaskAssignment(Document):
 
 		from erpnext.projects.doctype.task_assignment_row.task_assignment_row import TaskAssignmentRow
 
+		activity_type: DF.Link | None
 		assigned_by: DF.Link | None
 		assigned_to: DF.TableMultiSelect[TaskAssignmentRow]
 		duration: DF.Duration

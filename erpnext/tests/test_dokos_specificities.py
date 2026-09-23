@@ -457,6 +457,7 @@ Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.p
 
 Projects (pm view: planning, capacity, time logs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
+- Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
 """
 
 import ast
@@ -7418,3 +7419,21 @@ class TestDokosBankReconciliationMultiCurrency(ERPNextTestSuite):
 			self._calls(bank_reconciliation_tool.preview_payment_entry),
 			"@dokos the preview and the saved entry would disagree on the exchange rates",
 		)
+
+
+class TestDokosPlanningFields(ERPNextTestSuite):
+	"""@dokos: the Project Management view planning redesign (Plan / Assign / Log Time)
+	relies on two fields added by Dokos:
+	  - ``Activity Type.color`` — colours the plan chips; Activity Type is an *upstream*
+	    DocType, so an upstream JSON re-export would silently drop the field (DocType JSON
+	    is a marker-less clobber hotspot);
+	  - ``Task Assignment.activity_type`` — the activity carried by an assignment (dokos-owned
+	    DocType), used for chips, capacity load and the weekly time grid."""
+
+	def test_activity_type_has_color(self):
+		self.assertTrue(frappe.get_meta("Activity Type").has_field("color"))
+
+	def test_task_assignment_has_activity_type(self):
+		field = frappe.get_meta("Task Assignment").get_field("activity_type")
+		self.assertIsNotNone(field)
+		self.assertEqual(field.options, "Activity Type")
