@@ -87,6 +87,22 @@ class TestDokosSalesOrderSubscription(ERPNextTestSuite):
 		self.assertTrue(sales_order.to_date, "to_date not set from Recurrence Period")
 		self.assertGreater(getdate(sales_order.to_date), getdate(sales_order.from_date))
 
+	def test_validate_runs_subscription_validations(self):
+		# PR #59217 removed validate_serial_no_based_delivery() from validate() and took the
+		# neighbouring validate_recurring_items() / validate_subscription_dates() calls with it:
+		# the methods survived, so the guards above stayed green while recurring Sales Orders
+		# were saved without a billing window. Go through validate() to guard the call sites.
+		from unittest.mock import patch
+
+		from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		sales_order = make_sales_order(do_not_save=True)
+		for name in ("validate_recurring_items", "validate_subscription_dates"):
+			with patch.object(SalesOrder, name, autospec=True) as method:
+				sales_order.validate()
+			method.assert_called_once_with(sales_order)
+
 	def test_validate_subscription_dates_keeps_a_shortened_period(self):
 		# A Subscription cancelled mid-period clamps its own end date and passes it down to
 		# the generated Sales Order; recomputing to_date from the Recurrence Period restored
