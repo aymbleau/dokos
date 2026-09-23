@@ -5,6 +5,7 @@ import "./PMTaskAssignmentQuickEntryForm";
 import { PMViewCalendar_Assignments } from "./PMViewCalendar_Assignments";
 import { PMViewCalendar_Plan } from "./PMViewCalendar_Plan";
 import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
+import { PMViewGrid_Timelog } from "./PMViewGrid_Timelog";
 import { h } from "./PMRender";
 
 /** @typedef {"plan" | "assign" | "log"} pm_mode_t */
@@ -17,6 +18,8 @@ const CALENDARS = {
 	assign: PMViewCalendar_Assignments,
 	log: PMViewCalendar_Timelog,
 };
+/** @dokos: layouts of the Log Time mode (user setting `pm_view.log_layout`). */
+const LOG_LAYOUTS = { grid: PMViewGrid_Timelog, calendar: PMViewCalendar_Timelog };
 /** @dokos: URL/route keys owned by the PM view, never list filters. */
 const PM_ROUTE_KEYS = ["view", "date"];
 
@@ -30,6 +33,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this._mode = this.default_mode;
 		this._date = "";
 		this.buttons = {};
+		this.pm_buttons = []; // @dokos: page buttons added by the current mode
 		this.restore_pm_route_state(); // @dokos
 	}
 
@@ -44,6 +48,19 @@ export class ProjectManagementView extends frappe.views.ListView {
 	set mode(v) {
 		this._mode = isValidMode(v) ? v : this.default_mode; // @dokos
 		this.setActiveCalendar();
+	}
+
+	/** @dokos: "grid" (weekly grid) or "calendar" layout of the Log Time mode. */
+	get log_layout() {
+		const saved = frappe.get_user_settings(this.doctype, "pm_view")?.log_layout;
+		const layout = this._log_layout || saved;
+		return LOG_LAYOUTS[layout] ? layout : "grid";
+	}
+	set log_layout(layout) {
+		if (!LOG_LAYOUTS[layout] || layout === this.log_layout) return;
+		this._log_layout = layout;
+		frappe.model.user_settings.save(this.doctype, "pm_view", { log_layout: layout });
+		this.rebuildCalendar();
 	}
 
 	get date() {
@@ -162,6 +179,10 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.legendContainer.className = "pm-legend-container flex align-center";
 		this.custom_header.appendChild(this.legendContainer);
 
+		// @dokos: Grid / Calendar switch of the Log Time mode
+		this.layoutContainer = h("div", { class: "pm-layout-switch-container" });
+		this.custom_header.appendChild(this.layoutContainer);
+
 		this.$result[0].parentNode.insertBefore(this.custom_header, this.$result[0]);
 	}
 
@@ -189,8 +210,13 @@ export class ProjectManagementView extends frappe.views.ListView {
 		}
 
 		this.legendContainer.innerHTML = "";
+		this.render_layout_switch(); // @dokos
 
-		const CalendarClass = CALENDARS[this.mode] || PMViewCalendar_Timelog; // @dokos
+		// @dokos: the Log Time mode has two layouts
+		const CalendarClass =
+			this.mode === "log"
+				? LOG_LAYOUTS[this.log_layout]
+				: CALENDARS[this.mode] || PMViewCalendar_Timelog;
 
 		this.calendar = new CalendarClass({
 			page: this.page,
@@ -207,9 +233,61 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.setup_pm_actions(); // @dokos
 	}
 
+	/** @dokos: Grid / Calendar segmented control, only in the Log Time mode. */
+	render_layout_switch() {
+		this.layoutContainer.replaceChildren();
+		if (this.mode !== "log") return;
+		const group = h("div", {
+			class: "pm-segmented pm-layout-switch",
+			attrs: { role: "group", "aria-label": __("Layout", null, "PM View") },
+		});
+		for (const [layout, label] of [
+			["grid", __("Grid", null, "PM View")],
+			["calendar", __("Calendar")],
+		]) {
+			group.appendChild(
+				h("button", {
+					type: "button",
+					class: "pm-segmented-btn",
+					text: label,
+					attrs: { "aria-pressed": layout === this.log_layout ? "true" : "false" },
+					on: { click: () => (this.log_layout = layout) },
+				})
+			);
+		}
+		this.layoutContainer.appendChild(group);
+	}
+
+	/** @dokos: an inner page button owned by the current mode (removed on mode change). */
+	add_pm_button(label, action) {
+		const button = this.page.add_inner_button(label, action);
+		if (button) this.pm_buttons.push({ label, button });
+	}
+
+	/** @dokos: remove the mode's inner buttons and their mobile menu items. */
+	clear_pm_buttons() {
+		for (const { label, button } of this.pm_buttons) {
+			button.remove();
+			this.page.menu
+				?.find(`.menu-item-label[data-label="${encodeURIComponent(label)}"]`)
+				.closest("li")
+				.remove();
+		}
+		this.pm_buttons = [];
+	}
+
 	/** @dokos: primary (and secondary) page actions of the current mode. */
 	setup_pm_actions() {
 		this.page.clear_secondary_action();
+		this.clear_pm_buttons();
+		if (this.mode === "log" && this.calendar?.getPageActions) {
+			// weekly grid: Add Entry + Fill from assignments / Submit / Cancel Timesheet
+			this.page.set_primary_action(__("Add Entry"), () => this.calendar.openTimeLogDialog());
+			for (const { label, action } of this.calendar.getPageActions()) {
+				this.add_pm_button(label, action);
+			}
+			return;
+		}
 		if (this.mode === "plan") {
 			this.page.set_primary_action(__("Add Assignment"), () => this.calendar.openAssignment({}));
 			if (frappe.model.can_create("Project")) {
