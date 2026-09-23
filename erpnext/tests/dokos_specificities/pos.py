@@ -62,3 +62,43 @@ class TestDokosPOSCustomerEmailValidation(ERPNextTestSuite):
 		emails = [e.email_id for e in frappe.get_doc("Contact", contact).email_ids]
 		# control: a valid email still goes through (proves the guard is not over-blocking)
 		self.assertIn("pos-valid@example.com", emails)
+
+
+class TestDokosPOSEmptyUOMItemPrice(ERPNextTestSuite):
+	"""@dokos: point_of_sale.get_items falls back to the item's stock UOM when the first
+	matching Item Price has an empty UOM (legacy/imported rows that bypassed the mandatory
+	check). Upstream passes None to get_conversion_factor. Added in dokos!10649 with a test in
+	tests/test_point_of_sale.py, which the port of upstream PR #59332 (ft-pr-59332) deleted by
+	re-importing that file from the upstream base; this guard lives outside the upstream test
+	file so the next port cannot take it too."""
+
+	def test_empty_uom_item_price_falls_back_to_stock_uom(self):
+		from erpnext.accounts.doctype.pos_profile.test_pos_profile import make_pos_profile
+		from erpnext.selling.page.point_of_sale.point_of_sale import get_items
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+
+		pos_profile = make_pos_profile(name="_Test Dokos POS Empty UOM")
+		item = make_item("_Test Dokos Empty UOM Item", {"is_stock_item": 1, "stock_uom": "Nos"})
+		make_stock_entry(item_code=item.item_code, qty=5, to_warehouse="_Test Warehouse - _TC", rate=100)
+		item_price = frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item.item_code,
+				"price_list": "_Test Price List",
+				"price_list_rate": 100,
+			}
+		).insert()
+		frappe.db.set_value("Item Price", item_price.name, "uom", None, update_modified=False)
+
+		items = get_items(
+			start=0,
+			page_length=20,
+			price_list="_Test Price List",
+			item_group=item.item_group,
+			pos_profile=pos_profile.name,
+			search_term=item.item_code,
+		).get("items")
+
+		self.assertEqual([d["item_code"] for d in items], [item.item_code])
+		self.assertEqual(items[0]["uom"], "Nos")
