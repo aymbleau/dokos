@@ -224,6 +224,7 @@ Subscription
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
+  (and keeps its Subscriber/Disabled/Frozen/Enabled chain next to upstream's On Hold, #59303)
                                                             -> HERE (TestDokosCustomerStatus)
 
 Manufacturing / shop floor

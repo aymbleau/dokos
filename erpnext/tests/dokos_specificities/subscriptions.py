@@ -241,3 +241,20 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		patch = "erpnext.patches.dokos.v5_0.normalize_customer_status"
 		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
 			self.assertIn(patch, f.read().split(), f"{patch} missing from patches.txt")
+
+	def test_list_indicator_keeps_the_dokos_status_chain(self):
+		# The port of upstream #59303 ("put a customer on hold") replaced customer_list.js
+		# wholesale with upstream's single "On Hold" pill, dropping the dokos
+		# Subscriber/Disabled/Frozen/Enabled chain and the add_fields it reads -- every
+		# customer not on hold rendered with no indicator at all.
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "customer", "customer_list.js")
+		with open(path) as f:
+			source = f.read()
+
+		for field in ('"status"', '"disabled"', '"is_frozen"', '"on_hold"', '"release_date"'):
+			self.assertIn(field, source, f"customer_list.js add_fields lost {field}")
+		for pill in ('__("Subscriber")', '__("Disabled")', '__("Frozen")', '__("Enabled")', '__("On Hold")'):
+			self.assertIn(pill, source, f"customer_list.js get_indicator lost {pill}")
+		# never trust a raw status other than "Subscriber" (legacy "Active" values in the wild)
+		self.assertNotIn('doc.status === "Enabled"', source)
+		self.assertNotIn('doc.status === "Disabled"', source)
