@@ -271,22 +271,15 @@ frappe.ui.form.on("Opportunity Item", {
 	rate: function (frm, cdt, cdn) {
 		frm.trigger("calculate", cdt, cdn);
 	},
+	// @dokos: opportunity items carry a price, re-fetched on item or UOM change (qty/uom sent to the server)
+	uom: function (frm, cdt, cdn) {
+		get_item_details(frm, cdt, cdn);
+	},
 	item_code: function (frm, cdt, cdn) {
-		let d = locals[cdt][cdn];
-		if (d.item_code) {
-			return frappe.call({
-				method: "erpnext.crm.doctype.opportunity.opportunity.get_item_details",
-				args: { item_code: d.item_code },
-				callback: function (r) {
-					if (r.message) {
-						$.each(r.message, function (k, v) {
-							frappe.model.set_value(cdt, cdn, k, v);
-						});
-						refresh_field("image_view", d.name, "items");
-					}
-				},
-			});
-		}
+		get_item_details(frm, cdt, cdn);
+	},
+	items_remove: function (frm, cdt, cdn) {
+		frm.trigger("calculate_total");
 	},
 });
 
@@ -392,3 +385,30 @@ erpnext.crm.Opportunity = class Opportunity extends frappe.ui.form.Controller {
 };
 
 frappe.ui.form.set_controller("Opportunity", erpnext.crm.Opportunity);
+
+// @dokos
+const get_item_details = (frm, cdt, cdn) => {
+	const d = locals[cdt][cdn];
+	if (d.item_code) {
+		return frappe.call({
+			method: "erpnext.crm.doctype.opportunity.opportunity.get_item_details",
+			args: {
+				item_code: d.item_code,
+				qty: d.qty,
+				uom: d.uom,
+			},
+			callback: function (r) {
+				if (r.message) {
+					$.each(r.message, function (k, v) {
+						frappe.model.set_value(cdt, cdn, k, v);
+						if (k == "price") {
+							frappe.model.set_value(cdt, cdn, "rate", v);
+						}
+						refresh_field(k, d.name, "items");
+					});
+					refresh_field("image_view", d.name, "items");
+				}
+			},
+		});
+	}
+};

@@ -772,6 +772,17 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 		this.toggle_get_items();
 	}
 
+	open_quick_payment_panel() {
+		// @dokos
+		if (!this._quick_payment_panel) {
+			this._quick_payment_panel = new erpnext.accounts.QuickPaymentPanel({
+				frm: this.frm,
+				make_payment_entry_fn: this.make_payment_entry.bind(this),
+			});
+		}
+		this._quick_payment_panel.show();
+	}
+
 	make_delivery_note() {
 		frappe.model.open_mapped_doc({
 			method: "erpnext.accounts.doctype.sales_invoice.mapper.make_delivery_note",

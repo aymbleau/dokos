@@ -286,14 +286,20 @@ frappe.ui.form.on("Company", {
 	},
 });
 
+// __("Standard") __("Standard with Numbers")
 erpnext.company.set_chart_of_accounts_options = function (frm) {
+	// @dokos: avoid error when creating a linked document from the Company doctype
+	if (!frm.fields.map((f) => f.df.fieldname).includes("chart_of_accounts")) {
+		return;
+	}
+
 	var selected_value = frm.doc.chart_of_accounts;
 	if (frm.doc.country) {
 		return frappe.call({
 			method: "erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country",
 			args: {
 				country: frm.doc.country,
-				with_standard: true,
+				with_standard: false, // @dokos: offer the generic "Standard" charts only when the country has none
 			},
 			callback: function (r) {
 				if (!r.exc) {

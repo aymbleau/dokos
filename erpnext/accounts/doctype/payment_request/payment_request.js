@@ -1,6 +1,13 @@
 frappe.ui.form.on("Payment Request", {
-	setup: function (frm) {
-		frm.add_fetch("payment_gateway_account", "message", "message");
+	setup(frm) {
+		// @dokos: restrict references to the doctypes dokos can request a payment for
+		frm.set_query("reference_doctype", function () {
+			return {
+				filters: {
+					name: ["in", ["Sales Order", "Sales Invoice", "Subscription", "Purchase Invoice"]],
+				},
+			};
+		});
 
 		frm.set_query("party_type", function () {
 			return {

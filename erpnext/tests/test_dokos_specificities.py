@@ -597,6 +597,22 @@ Postgres query-builder port (PR #56178) — drift caught & fixed during the port
 - QualityProcedure.on_trash forwards allow_root_deletion (re-tagged @dokos)    -> inline # @dokos in quality_management/.../quality_procedure.py
 - rename_tool get_doctypes keeps translation-aware sort (sorted key=_())       -> inline comment in utilities/doctype/rename_tool/rename_tool.py
 
+cur_frm -> frm sweep (PR #59315, MR !12027) — ported from an upstream base onto dokos-rewritten scripts
+- every erpnext/*/doctype/*/*.js still parses (quotation.js got upstream's `if (...) {` head
+  pasted onto the dokos `const can_order` expression)               -> HERE (TestDokosClientScriptIntegrity)
+- every this.<method>() in a form controller resolves (sales_invoice.js lost
+  open_quick_payment_panel under upstream's new make_delivery_note)  -> HERE (TestDokosClientScriptIntegrity)
+- expired-quotation Sales Order button always shown, explained on click (#656)
+                                                            -> inline // @dokos in selling/.../quotation/quotation.js
+- toggle_naming_series preselects the default series, shows the field only when there is a choice
+                                                            -> inline // @dokos in public/js/utils.js
+- Opportunity item price re-fetched on item/UOM change with qty/uom, "price" -> rate, total on remove
+                                                            -> inline // @dokos in crm/.../opportunity/opportunity.js
+- Payment Request reference_doctype query, no message add_fetch    -> inline // @dokos in accounts/.../payment_request/payment_request.js
+- Bank Guarantee fetches swift_number from bank_account (not bank)  -> inline // @dokos in accounts/.../bank_guarantee/bank_guarantee.js
+- Company chart-of-accounts options: guard for linked quick entry, with_standard false
+                                                            -> inline // @dokos in setup/doctype/company/company.js
+
 Journal Entry client refactor (PR #56141) — JS-only @dokos accounting-journal wiring
 - set_accounting_journal called on load + on company change                    -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 - accounting_journal header value propagated to every account row              -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
@@ -808,6 +824,7 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosPyprojectDependencies,
 	TestDokosWorkspaceFixtureIntegrity,
 )
+from erpnext.tests.dokos_specificities.client_scripts import TestDokosClientScriptIntegrity
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
 	TestDokosPortalRoleMessageTranslation,
@@ -969,6 +986,7 @@ __all__ = [
 	"TestDokosCompanyRestrictionPermlevel",
 	"TestDokosControllerReExports",
 	"TestDokosCostCenterMerge",
+	"TestDokosClientScriptIntegrity",
 	"TestDokosCrmActivitiesTemplateEscaping",
 	"TestDokosCustomerStatus",
 	"TestDokosCustomerTimelineData",

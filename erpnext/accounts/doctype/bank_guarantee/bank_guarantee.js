@@ -7,7 +7,7 @@ frappe.ui.form.on("Bank Guarantee", {
 		frm.add_fetch("bank_account", "bank_account_no", "bank_account_no");
 		frm.add_fetch("bank_account", "iban", "iban");
 		frm.add_fetch("bank_account", "branch_code", "branch_code");
-		frm.add_fetch("bank", "swift_number", "swift_number");
+		frm.add_fetch("bank_account", "swift_number", "swift_number"); // @dokos: swift_number lives on Bank Account
 
 		frm.set_query("reference_doctype", function () {
 			return {

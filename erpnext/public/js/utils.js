@@ -112,7 +112,17 @@ $.extend(erpnext, {
 	// nosemgrep: frappe-semgrep-rules.rules.frappe-cur-frm-usage
 	toggle_naming_series: function (frm = cur_frm) {
 		if (frm?.fields_dict.naming_series && frm.meta.naming_rule == 'By "Naming Series" field') {
-			frm.toggle_display("naming_series", frm.doc.__islocal ? true : false);
+			// @dokos: preselect the default series and only show the field when there is a choice to make
+			const naming_series = frm.get_field("naming_series");
+			const options =
+				typeof naming_series.df.options == "object"
+					? naming_series.df.options
+					: naming_series.df.options.split("\n");
+			if (frm.doc.__islocal && !naming_series.value) {
+				frm.set_value("naming_series", naming_series.default || options[0]?.value || options[0]);
+			}
+
+			frm.toggle_display("naming_series", Boolean(frm.doc.__islocal && options.length > 1));
 		}
 	},
 

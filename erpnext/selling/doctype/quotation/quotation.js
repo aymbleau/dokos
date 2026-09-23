@@ -135,15 +135,22 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 				const can_order =
 					frappe.boot.sysdefaults.allow_sales_order_creation_for_expired_quotation ||
 					!doc.valid_till ||
-					frappe.datetime.get_diff(doc.valid_till, frappe.datetime.get_today()) >= 0)
-			) {
-				this.frm.add_custom_button(__("Sales Order"), () => this.make_sales_order(), __("Create"));
+					frappe.datetime.get_diff(doc.valid_till, frappe.datetime.get_today()) >= 0;
+
+				this.frm.add_custom_button(
+					__("Sales Order"),
+					() => (can_order ? this.make_sales_order() : this.show_expired_quotation_message()),
+					__("Create")
+				);
 				this.frm.page.set_inner_btn_group_as_primary(__("Create"));
-				this.frm.add_custom_button(__("Update Items"), () => {
-					erpnext.utils.update_child_items({
-						frm: this.frm,
-						child_docname: "items",
-						cannot_add_row: false,
+
+				if (can_order) {
+					this.frm.add_custom_button(__("Update Items"), () => {
+						erpnext.utils.update_child_items({
+							frm: this.frm,
+							child_docname: "items",
+							cannot_add_row: false,
+						});
 					});
 				}
 			}
