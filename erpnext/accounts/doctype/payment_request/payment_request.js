@@ -1,12 +1,6 @@
 frappe.ui.form.on("Payment Request", {
-	setup(frm) {
-		frm.set_query("reference_doctype", function () {
-			return {
-				filters: {
-					name: ["in", ["Sales Order", "Sales Invoice", "Subscription", "Purchase Invoice"]],
-				},
-			};
-		});
+	setup: function (frm) {
+		frm.add_fetch("payment_gateway_account", "message", "message");
 
 		frm.set_query("party_type", function () {
 			return {

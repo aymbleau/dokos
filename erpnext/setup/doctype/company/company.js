@@ -219,7 +219,7 @@ frappe.ui.form.on("Company", {
 			frm.set_value("reporting_currency", "");
 		}
 
-		erpnext.company.set_chart_of_accounts_options(frm.doc);
+		erpnext.company.set_chart_of_accounts_options(frm);
 	},
 
 	make_default_tax_template: function (frm) {
@@ -234,7 +234,7 @@ frappe.ui.form.on("Company", {
 	},
 
 	country: function (frm) {
-		erpnext.company.set_chart_of_accounts_options(frm.doc);
+		erpnext.company.set_chart_of_accounts_options(frm);
 	},
 
 	delete_company_transactions: function (frm) {
@@ -286,26 +286,20 @@ frappe.ui.form.on("Company", {
 	},
 });
 
-// __("Standard") __("Standard with Numbers")
-erpnext.company.set_chart_of_accounts_options = function (doc) {
-	// Avoid error when creating a linked document from the Company doctype
-	if (!cur_frm.fields.map((f) => f.df.fieldname).includes("chart_of_accounts")) {
-		return;
-	}
-
-	var selected_value = doc.chart_of_accounts;
-	if (doc.country) {
+erpnext.company.set_chart_of_accounts_options = function (frm) {
+	var selected_value = frm.doc.chart_of_accounts;
+	if (frm.doc.country) {
 		return frappe.call({
 			method: "erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country",
 			args: {
-				country: doc.country,
-				with_standard: false,
+				country: frm.doc.country,
+				with_standard: true,
 			},
 			callback: function (r) {
 				if (!r.exc) {
 					set_field_options("chart_of_accounts", [""].concat(r.message).join("\n"));
 					if (r.message.includes(selected_value))
-						cur_frm.set_value("chart_of_accounts", selected_value);
+						frm.set_value("chart_of_accounts", selected_value);
 				}
 			},
 		});
