@@ -62,8 +62,8 @@ class TestDokosSalesOrderSubscription(ERPNextTestSuite):
 		self.assertFalse(sales_order.get("subscription"))
 
 	def test_validate_subscription_dates_sets_period_window(self):
-		# validate_subscription_dates() fills from_date/to_date from the Recurrence Period
-		# for a recurring SO; it is called from validate(), so a drop fails every save.
+		# Guard the call site, not the method: the #59217 backport dropped the call from
+		# validate() and every recurring SO silently lost its billing window.
 		from frappe.utils import add_days, getdate, nowdate
 
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
@@ -81,7 +81,7 @@ class TestDokosSalesOrderSubscription(ERPNextTestSuite):
 		sales_order.to_date = None
 		sales_order.delivery_date = add_days(nowdate(), 10)
 
-		sales_order.validate_subscription_dates()
+		sales_order.insert()
 
 		self.assertTrue(sales_order.from_date, "from_date not set from Recurrence Period")
 		self.assertTrue(sales_order.to_date, "to_date not set from Recurrence Period")
