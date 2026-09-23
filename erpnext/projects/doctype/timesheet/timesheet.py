@@ -744,23 +744,100 @@ def delete_time_log(values: str | dict):
 	update_time_log(values, delete=True)
 
 
+# @dokos: filters accepted by get_time_logs, per table (anything else is refused)
+TIME_LOG_FILTER_FIELDS = {
+	"Timesheet": {
+		"name",
+		"employee",
+		"company",
+		"department",
+		"customer",
+		"parent_project",
+		"status",
+		"docstatus",
+	},
+	"Timesheet Detail": {"project", "task", "activity_type"},
+}
+TIME_LOG_FILTER_OPERATORS = {"=", "!=", "in", "not in", "like"}  # @dokos
+
+
+def _normalize_time_log_filters(filters) -> list[tuple[str, str, str, object]]:  # @dokos
+	"""Normalize list/dict filters to ``(doctype, fieldname, operator, value)`` tuples.
+
+	Accepts ``[doctype, field, op, value]``, ``[field, op, value]``, ``[field, value]`` and
+	``{field: value | [op, value]}``. Only whitelisted fields/operators are allowed."""
+	if isinstance(filters, str):
+		filters = json.loads(filters) if filters else []
+	if isinstance(filters, dict):
+		filters = [
+			[field, *value] if isinstance(value, list | tuple) else [field, "=", value]
+			for field, value in filters.items()
+		]
+
+	normalized = []
+	for f in filters or []:
+		if isinstance(f, dict):
+			f = [f.get("doctype"), f.get("fieldname"), f.get("operator", "="), f.get("value")]
+		f = list(f)
+		if len(f) == 2:
+			f = [None, f[0], "=", f[1]]
+		elif len(f) == 3:
+			f = [None, *f]
+		elif len(f) != 4:
+			frappe.throw(_("Invalid filter: {0}").format(f))
+
+		doctype, fieldname, operator, value = f
+		operator = str(operator or "=").strip().lower()
+		if not doctype:
+			doctype = next((dt for dt, fields in TIME_LOG_FILTER_FIELDS.items() if fieldname in fields), None)
+
+		if fieldname not in TIME_LOG_FILTER_FIELDS.get(doctype, ()):
+			frappe.throw(_("Filtering time logs on {0} is not allowed").format(f"{doctype}.{fieldname}"))
+		if operator not in TIME_LOG_FILTER_OPERATORS:
+			frappe.throw(_("Operator {0} is not allowed to filter time logs").format(operator))
+		if operator in ("in", "not in") and isinstance(value, str):
+			value = [v.strip() for v in value.split(",") if v.strip()]
+
+		normalized.append((doctype, fieldname, operator, value))
+	return normalized
+
+
+def _qb_time_log_condition(field, operator: str, value):  # @dokos
+	if operator == "=":
+		return field == value
+	if operator == "!=":
+		return field != value
+	if operator == "in":
+		return field.isin(value or [""])
+	if operator == "not in":
+		return field.notin(value) if value else None
+	return field.like(value)
+
+
 @frappe.whitelist()
-def get_time_logs(start: str, end: str, filters: str | dict | None = None):
-	# @dokos
-	filters = json.loads(filters) if filters else []
+def get_time_logs(start: str, end: str, filters: str | dict | list | None = None):
+	# @dokos: calendar backend of the Project Management view. Only returns time logs of
+	# Timesheets the user can read (permission queries + user permissions via get_list).
+	frappe.has_permission("Timesheet", "read", throw=True)
+	filters = _normalize_time_log_filters(filters)
 
 	Timesheet = frappe.qb.DocType("Timesheet")
 	TL = frappe.qb.DocType("Timesheet Detail")
 
-	meta = frappe.get_meta("Timesheet Detail")
-
-	start_date = IfNull(TL.from_time, "0001-01-01 00:00:00")
-	end_date = IfNull(TL.to_time, "2999-12-31 00:00:00")
-	filters += [
-		["Timesheet", "docstatus", "<", 2],
-		["Timesheet Detail", start_date, "<=", end],
-		["Timesheet Detail", end_date, ">=", start],
+	# Permitted timesheets overlapping the window (list filters on Timesheet apply here)
+	sheet_filters = [
+		[fieldname, operator, value] for dt, fieldname, operator, value in filters if dt == "Timesheet"
 	]
+	sheet_filters += [
+		["docstatus", "<", 2],
+		["start_date", "<=", getdate(end)],
+		["end_date", ">=", getdate(start)],
+	]
+	timesheets = frappe.get_list("Timesheet", filters=sheet_filters, pluck="name", limit_page_length=0)
+	if not timesheets:
+		return []
+
+	meta = frappe.get_meta("Timesheet Detail")
 
 	base_fields = [
 		TL.parent,
@@ -808,15 +885,20 @@ def get_time_logs(start: str, end: str, filters: str | dict | None = None):
 		.inner_join(TL)
 		.on(Timesheet.name == TL.parent)
 		.select(*all_fields)
+		.where(Timesheet.name.isin(timesheets))
 		.where(Timesheet.docstatus < 2)
-		.where(Coalesce(TL.from_time, "0001-01-01 00:00:00") <= end)
+		.where(IfNull(TL.from_time, "0001-01-01 00:00:00") <= end)
 		.where(Coalesce(TL.to_time, "2999-12-31 00:00:00") >= start)
 		.orderby(TL.from_time, order=frappe.qb.desc)
 	)
 
-	events = query.run(as_dict=True)
+	for doctype, fieldname, operator, value in filters:
+		table = Timesheet if doctype == "Timesheet" else TL
+		condition = _qb_time_log_condition(table[fieldname], operator, value)
+		if condition is not None:
+			query = query.where(condition)
 
-	return events
+	return query.run(as_dict=True)
 
 
 @frappe.whitelist()
