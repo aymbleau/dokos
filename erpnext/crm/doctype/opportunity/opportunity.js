@@ -42,7 +42,7 @@ frappe.ui.form.on("Opportunity", {
 			erpnext.utils.map_current_doc({
 				method: "erpnext.crm.doctype.lead.mapper.make_opportunity",
 				source_name: frm.doc.party_name,
-				frm: frm,
+				target: frm,
 			});
 		}
 	},
@@ -73,7 +73,7 @@ frappe.ui.form.on("Opportunity", {
 	refresh: function (frm) {
 		var doc = frm.doc;
 		frm.trigger("setup_opportunity_from");
-		erpnext.toggle_naming_series();
+		erpnext.toggle_naming_series(frm);
 
 		if (!frm.is_new() && doc.status !== "Lost") {
 			if (doc.items.length) {
@@ -271,11 +271,12 @@ frappe.ui.form.on("Opportunity Item", {
 	rate: function (frm, cdt, cdn) {
 		frm.trigger("calculate", cdt, cdn);
 	},
+	// @dokos: opportunity items carry a price, re-fetched on item or UOM change (qty/uom sent to the server)
 	uom: function (frm, cdt, cdn) {
-		get_item_details(frm.doc, cdt, cdn);
+		get_item_details(frm, cdt, cdn);
 	},
 	item_code: function (frm, cdt, cdn) {
-		get_item_details(frm.doc, cdt, cdn);
+		get_item_details(frm, cdt, cdn);
 	},
 	items_remove: function (frm, cdt, cdn) {
 		frm.trigger("calculate_total");
@@ -383,10 +384,11 @@ erpnext.crm.Opportunity = class Opportunity extends frappe.ui.form.Controller {
 	}
 };
 
-extend_cscript(cur_frm.cscript, new erpnext.crm.Opportunity({ frm: cur_frm }));
+frappe.ui.form.set_controller("Opportunity", erpnext.crm.Opportunity);
 
-const get_item_details = (doc, cdt, cdn) => {
-	var d = locals[cdt][cdn];
+// @dokos
+const get_item_details = (frm, cdt, cdn) => {
+	const d = locals[cdt][cdn];
 	if (d.item_code) {
 		return frappe.call({
 			method: "erpnext.crm.doctype.opportunity.opportunity.get_item_details",
@@ -395,7 +397,7 @@ const get_item_details = (doc, cdt, cdn) => {
 				qty: d.qty,
 				uom: d.uom,
 			},
-			callback: function (r, rt) {
+			callback: function (r) {
 				if (r.message) {
 					$.each(r.message, function (k, v) {
 						frappe.model.set_value(cdt, cdn, k, v);

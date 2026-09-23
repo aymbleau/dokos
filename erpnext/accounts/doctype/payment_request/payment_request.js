@@ -1,5 +1,6 @@
 frappe.ui.form.on("Payment Request", {
 	setup(frm) {
+		// @dokos: restrict references to the doctypes dokos can request a payment for
 		frm.set_query("reference_doctype", function () {
 			return {
 				filters: {
