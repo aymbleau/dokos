@@ -260,6 +260,9 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		self.validate_warehouse()
 		self.validate_drop_ship()
 		SalesOrderStockReservation(self).validate_reserved_stock()
+		# @dokos: recurring orders; upstream refactors keep dropping these untagged calls
+		self.validate_recurring_items()
+		self.validate_subscription_dates()
 		validate_against_blanket_order(self)
 		validate_inter_company_party(
 			self.doctype, self.customer, self.company, self.inter_company_order_reference
