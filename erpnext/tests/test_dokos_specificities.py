@@ -31,6 +31,8 @@ Accounting / GL
 - Per-entry accounting journal fallback                    -> accounting_journal/test_accounting_journal.py
 - Accounting-entry numbering (AEN- series)                 -> HERE (TestDokosAccountingJournal)
 - check_accounting_journal() cint import (mandatory journal) -> HERE (TestDokosAccountingJournal)
+- General Ledger "Accounting Journal" + "VAT Declaration" columns (PR #59342 column-block
+  clobber)                                                  -> HERE (TestDokosAccountingJournal)
 - Explicit per-voucher accounting_journal assignment       -> accounting_journal/test_accounting_journal.py
 - Unique-journal-in-transaction validation                 -> accounting_journal/test_accounting_journal.py
 - "No deletion allowed" on submitted vouchers              -> controllers/tests/test_accounts_controller.py

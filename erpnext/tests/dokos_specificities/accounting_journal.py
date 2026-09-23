@@ -38,6 +38,21 @@ class TestDokosAccountingJournal(ERPNextTestSuite):
 			with self.assertRaises(frappe.ValidationError):
 				GLEntry.check_accounting_journal(doc)
 
+	def test_general_ledger_shows_journal_and_vat_declaration_columns(self):
+		"""@dokos: the General Ledger fetches accounting_journal and vat_declaration on both
+		query paths and shows them as columns right before Voucher Type. The #59342 port
+		(voucher_type Data -> Link DocType) rewrote that column block from the upstream base
+		and dropped both columns while the data kept being fetched."""
+		from erpnext.accounts.report.general_ledger.general_ledger import get_columns
+
+		fieldnames = [
+			c["fieldname"]
+			for c in get_columns(frappe._dict(company="_Test Company", presentation_currency="INR"))
+		]
+		self.assertIn("accounting_journal", fieldnames)
+		self.assertIn("vat_declaration", fieldnames)
+		self.assertLess(fieldnames.index("vat_declaration"), fieldnames.index("voucher_type"))
+
 
 class TestDokosCostCenterMerge(ERPNextTestSuite):
 	"""@dokos: accounts.utils.update_cost_center must skip validate_field_number
