@@ -454,6 +454,9 @@ Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.p
 - validate() keeps the dokos branches: non-Selling rules drop shipping_taxes, "Fixed" /
   "Custom Formula" rules skip from/to condition checks, and "Custom Formula" is mandatory
   (upstream PR#59163 port rewrote validate() to the bare upstream body)       -> HERE (TestDokosShippingRuleValidation)
+
+Projects (pm view: planning, capacity, time logs)
+- timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
 """
 
 import ast
@@ -3771,6 +3774,100 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 
 		result = get_timesheet_details(range="today")
 		self.assertIsInstance(result, dict)
+
+	# @dokos: get_time_logs used to ignore its ``filters`` and skip permission checks, so the
+	# PM view "Log Time" calendar showed every employee's logs to everyone.
+	def _make_logs_for_two_employees(self):
+		from erpnext.projects.doctype.timesheet.test_timesheet import make_timesheet
+		from erpnext.setup.doctype.employee.test_employee import make_employee
+
+		emp1 = make_employee("dokos-tl-emp1@example.com", company="_Test Company")
+		emp2 = make_employee("dokos-tl-emp2@example.com", company="_Test Company")
+		ts1 = make_timesheet(emp1, simulate=True, do_not_submit=True)
+		ts2 = make_timesheet(emp2, simulate=True, do_not_submit=True)
+		return emp1, emp2, ts1, ts2
+
+	def _window(self, *timesheets):
+		from frappe.utils import add_days, getdate
+
+		dates = [getdate(tl.from_time) for ts in timesheets for tl in ts.time_logs]
+		return f"{add_days(min(dates), -1)} 00:00:00", f"{add_days(max(dates), 1)} 23:59:59"
+
+	def test_get_time_logs_applies_employee_filter(self):
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		emp1, emp2, ts1, ts2 = self._make_logs_for_two_employees()
+		start, end = self._window(ts1, ts2)
+
+		unfiltered = {r.parent for r in get_time_logs(start, end)}
+		self.assertTrue({ts1.name, ts2.name} <= unfiltered)
+
+		# list-style filter, as sent by eventSources.js (JSON string over the wire)
+		filtered = get_time_logs(start, end, frappe.as_json([["Timesheet", "employee", "=", emp1]]))
+		self.assertIn(ts1.name, {r.parent for r in filtered})
+		self.assertEqual({r.employee for r in filtered}, {emp1})
+
+		# 3-element and dict forms, plus a Timesheet Detail field
+		self.assertEqual(
+			{r.employee for r in get_time_logs(start, end, [["employee", "in", [emp2]]])}, {emp2}
+		)
+		self.assertEqual(
+			get_time_logs(
+				start, end, {"employee": emp1, "activity_type": "_Test Activity Type That Doesnt Exist"}
+			),
+			[],
+		)
+
+		# the returned field set is what the JS relies on
+		row = next(r for r in filtered if r.parent == ts1.name)
+		for key in (
+			"parent",
+			"docstatus",
+			"name",
+			"from_time",
+			"to_time",
+			"hours",
+			"activity_type",
+			"project",
+			"task",
+			"description",
+			"employee",
+		):
+			self.assertIn(key, row)
+
+	def test_get_time_logs_refuses_unknown_filters(self):
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		with self.assertRaises(frappe.ValidationError):
+			get_time_logs("2026-01-01", "2026-01-02", [["Timesheet", "owner", "=", "x"]])
+		with self.assertRaises(frappe.ValidationError):
+			get_time_logs("2026-01-01", "2026-01-02", [["Timesheet", "employee", ">", "x"]])
+
+	def test_get_time_logs_hides_other_employees_logs(self):
+		# A plain Employee user is restricted to their own Employee by User Permission, so
+		# they must not see another employee's time logs, even without any filter.
+		from frappe.permissions import add_user_permission
+
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		emp1, emp2, ts1, ts2 = self._make_logs_for_two_employees()
+		start, end = self._window(ts1, ts2)
+		user = "dokos-tl-emp1@example.com"
+		if not frappe.db.exists("User Permission", {"user": user, "allow": "Employee", "for_value": emp1}):
+			add_user_permission("Employee", emp1, user, ignore_permissions=True)
+		frappe.get_doc("User", user).add_roles("Employee")
+
+		with self.set_user(user):
+			parents = {r.parent for r in get_time_logs(start, end)}
+
+		self.assertIn(ts1.name, parents)
+		self.assertNotIn(ts2.name, parents)
+
+	def test_get_time_logs_requires_timesheet_read_permission(self):
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
+			get_time_logs("2026-01-01 00:00:00", "2026-01-02 00:00:00")
 
 
 class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):

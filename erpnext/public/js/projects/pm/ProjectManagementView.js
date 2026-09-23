@@ -6,19 +6,31 @@ import { PMViewCalendar_Assignments } from "./PMViewCalendar_Assignments";
 import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 
 /** @typedef {"schedule" | "assign" | "log"} pm_mode_t */
+
+/** @dokos: modes accepted from the URL (`?view=`); the first one is the default. */
+export const ALLOWED_MODES = /** @type {const} */ (["log", "assign"]);
+const DEFAULT_MODE = ALLOWED_MODES[0];
+/** @dokos: URL/route keys owned by the PM view, never list filters. */
+const PM_ROUTE_KEYS = ["view", "date"];
+
+const isValidMode = (v) => ALLOWED_MODES.includes(v); // @dokos
+const isValidDate = (v) =>
+	typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && moment(v, "YYYY-MM-DD", true).isValid(); // @dokos
+
 export class ProjectManagementView extends frappe.views.ListView {
 	constructor(opts) {
 		super(opts);
-		this._mode = "log";
+		this._mode = DEFAULT_MODE;
 		this._date = "";
 		this.buttons = {};
+		this.restore_pm_route_state(); // @dokos
 	}
 
 	get mode() {
 		return this._mode;
 	}
 	set mode(v) {
-		this._mode = v || "log";
+		this._mode = isValidMode(v) ? v : DEFAULT_MODE; // @dokos
 		this.setActiveCalendar();
 	}
 
@@ -35,8 +47,58 @@ export class ProjectManagementView extends frappe.views.ListView {
 	get_search_params() {
 		const params = super.get_search_params();
 		params.append("view", this.mode);
-		params.append("date", this.date);
+		// @dokos: don't write an empty `date=` (it can't be restored)
+		const date = this.date;
+		if (date) {
+			params.append("date", date);
+		}
 		return params;
+	}
+
+	/**
+	 * @dokos: read `view`/`date` from the URL (or `frappe.route_options`) and
+	 * strip them so the list view doesn't turn them into filters.
+	 * @returns {{mode?: string, date?: string}}
+	 */
+	pop_pm_route_state() {
+		const state = {};
+		const url = new URL(window.location.href);
+		for (const key of PM_ROUTE_KEYS) {
+			const value = url.searchParams.get(key) ?? frappe.route_options?.[key];
+			if (value != null) {
+				state[key === "view" ? "mode" : key] = value;
+			}
+			url.searchParams.delete(key);
+			if (frappe.route_options) {
+				delete frappe.route_options[key];
+			}
+		}
+		if (url.href !== window.location.href) {
+			history.replaceState(history.state, "", url.toString());
+		}
+		return state;
+	}
+
+	/** @dokos: apply the route state; before the first render only the backing fields are set. */
+	restore_pm_route_state() {
+		const { mode, date } = this.pop_pm_route_state();
+		const new_mode = isValidMode(mode) ? mode : null;
+		const new_date = isValidDate(date) ? date : null;
+
+		if (!this.calendar) {
+			if (new_mode) this._mode = new_mode;
+			if (new_date) this._date = new_date;
+			return;
+		}
+		// Move the current calendar first: a mode switch rebuilds on its displayed date.
+		if (new_date) this.date = new_date;
+		if (new_mode && new_mode !== this.mode) this.mode = new_mode;
+	}
+
+	/** @dokos: `view`/`date` are PM view state, not filters. */
+	parse_filters_from_route_options() {
+		this.restore_pm_route_state();
+		return super.parse_filters_from_route_options();
 	}
 
 	setup_defaults() {
@@ -109,6 +171,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 
 	async rebuildCalendar() {
 		this.update_url_with_filters();
+		this._date = this.date; // @dokos: keep the displayed date when switching modes
 		if (this.calendar?.destroy) {
 			this.calendar.destroy();
 		}
