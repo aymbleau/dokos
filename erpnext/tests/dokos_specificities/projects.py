@@ -290,3 +290,56 @@ class TestDokosPlanningFields(ERPNextTestSuite):
 		field = frappe.get_meta("Task Assignment").get_field("activity_type")
 		self.assertIsNotNone(field)
 		self.assertEqual(field.options, "Activity Type")
+
+
+class TestDokosWeeklyTimesheetBucketing(ERPNextTestSuite):
+	"""@dokos: timesheet.find_ts_for_time_log only reuses a draft Timesheet whose dates lie in
+	the week of the new time log, so ``add_time_log`` keeps one draft Timesheet per employee
+	and per week (the PM view "Log Time" weekly grid is built on that). Upstream appends every
+	time log to the first draft Timesheet of the employee, whatever its dates: an upstream
+	re-sync of find_ts_for_time_log would silently drop the week filter."""
+
+	def test_time_logs_of_two_weeks_land_in_two_timesheets(self):
+		from erpnext.projects.doctype.task_assignment.test_task_assignment import ensure_activity_type
+		from erpnext.projects.doctype.timesheet.timesheet import add_time_log
+		from erpnext.setup.doctype.employee.test_employee import make_employee
+
+		employee = make_employee("dokos-weekly-ts@example.com", company="_Test Company")
+		activity_type = ensure_activity_type("_Test Dokos Weekly Activity")
+		names = [
+			add_time_log(
+				frappe._dict(
+					employee=employee,
+					activity_type=activity_type,
+					hours=1,
+					from_time=f"{day} 09:00:00",
+				)
+			)
+			for day in ("2027-05-04", "2027-05-11")  # two Tuesdays, one week apart
+		]
+		self.assertNotEqual(names[0], names[1], "time logs of two weeks share one draft Timesheet")
+		self.assertEqual(frappe.db.get_value("Timesheet", names[0], "docstatus"), 0)
+		self.assertEqual(frappe.db.get_value("Timesheet", names[1], "docstatus"), 0)
+
+
+class TestDokosPMViewEndpoints(ERPNextTestSuite):
+	"""@dokos: the Project Management view (erpnext/public/js/projects/pm) calls a set of
+	dokos-only whitelisted endpoints in erpnext.projects.project_management and
+	erpnext.projects.capacity. A renamed or un-whitelisted endpoint breaks the Plan and Log
+	Time modes only at runtime, in the browser."""
+
+	ENDPOINTS = (
+		"erpnext.projects.project_management.get_plan",
+		"erpnext.projects.project_management.create_task_quick",
+		"erpnext.projects.project_management.create_project_with_plan",
+		"erpnext.projects.project_management.get_week",
+		"erpnext.projects.project_management.save_week",
+		"erpnext.projects.project_management.submit_week",
+		"erpnext.projects.project_management.cancel_week",
+		"erpnext.projects.capacity.get_availability",
+	)
+
+	def test_endpoints_are_whitelisted(self):
+		for path in self.ENDPOINTS:
+			with self.subTest(path=path):
+				self.assertIn(frappe.get_attr(path), frappe.whitelisted, f"{path} is not whitelisted")

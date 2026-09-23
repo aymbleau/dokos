@@ -430,6 +430,8 @@ Projects query-builder port (PR #56142)
 - timesheet.get_timesheet_details keeps add_to_date import (calendar buckets)  -> HERE (TestDokosTimesheetTimeLogs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
 - Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
+- add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
+- PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
@@ -920,9 +922,11 @@ from erpnext.tests.dokos_specificities.pricing import (
 )
 from erpnext.tests.dokos_specificities.projects import (
 	TestDokosPlanningFields,
+	TestDokosPMViewEndpoints,
 	TestDokosProjectPortalTemplates,
 	TestDokosProjectTasksFromSalesOrder,
 	TestDokosTimesheetTimeLogs,
+	TestDokosWeeklyTimesheetBucketing,
 )
 from erpnext.tests.dokos_specificities.purchase_invoice import (
 	TestDokosPurchaseInvoiceHoldAmendment,
@@ -1029,6 +1033,7 @@ __all__ = [
 	"TestDokosNameAfterSubmit",
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
+	"TestDokosPMViewEndpoints",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",
 	"TestDokosPackageJsonIntegrity",
@@ -1084,6 +1089,7 @@ __all__ = [
 	"TestDokosUnreconcileTestHelper",
 	"TestDokosUtilitiesImportGuards",
 	"TestDokosUtilitiesProductPort",
+	"TestDokosWeeklyTimesheetBucketing",
 	"TestDokosWorkOrderPreviewRoute",
 	"TestDokosWorkspaceFixtureIntegrity",
 ]
