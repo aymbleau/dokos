@@ -513,10 +513,7 @@ def make_customer_from_contact(contact_doc, ignore_permissions=False):  # @dokos
 
 
 @frappe.whitelist()
-def make_quotation(source_name: str, target_doc: str | Document | None = None):
-	def set_missing_values(source, target):
-		_set_missing_values(source, target)
-
+def make_quotation(source_name: str, target_doc: str | Document | None = None) -> Document:
 	target_doc = get_mapped_doc(
 		"Customer",
 		source_name,
@@ -528,7 +525,6 @@ def make_quotation(source_name: str, target_doc: str | Document | None = None):
 			}
 		},
 		target_doc,
-		set_missing_values,
 	)
 
 	target_doc.quotation_to = "Customer"
