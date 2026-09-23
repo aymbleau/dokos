@@ -264,13 +264,54 @@ class Subscription(Document):
 		self.save(ignore_permissions=kwargs.get("ignore_permissions"))
 
 	def restart_subscription(self) -> None:
+		if (  # @dokos
+			self.status != "Cancelled"  # @dokos
+			and self.cancellation_date  # @dokos
+			and getdate(self.cancellation_date) >= getdate(nowdate())  # @dokos
+		):  # @dokos
+			self.lift_scheduled_cancellation()  # @dokos
+			return  # @dokos
+
 		self.status = "Active"
 		self.current_invoice_start = (
 			add_days(self.cancellation_date, 1) if self.cancellation_date else nowdate()
 		)
+		# @dokos: the period end still sits on the cancellation date, before the new start
+		self.current_invoice_end = SubscriptionPeriod(self).get_next_period_end()  # @dokos
 		self.cancellation_date = None
 		self.prorate_last_invoice = 0
 		self.save()
+
+	# @dokos: a cancellation still ahead only lifts the shortened end, the period under way and its
+	# order carry on. An order generated after the cancellation was scheduled stops short at the
+	# cancellation date, so lifting it would leave the rest of that period unbilled. A cancelled
+	# order no longer bills anything, so it does not block the resume it was cancelled for.
+	def lift_scheduled_cancellation(self) -> None:  # @dokos
+		period = SubscriptionPeriod(self)  # @dokos
+		order = frappe.db.get_value(  # @dokos
+			"Sales Order",  # @dokos
+			{"name": self.get_state_value("sales_order"), "docstatus": 1},  # @dokos
+			["name", "from_date", "to_date"],  # @dokos
+			as_dict=True,  # @dokos
+		)  # @dokos
+		if (  # @dokos
+			order  # @dokos
+			and order.to_date  # @dokos
+			and getdate(order.to_date) == getdate(self.cancellation_date)  # @dokos
+			and getdate(order.to_date) < getdate(period.get_next_period_end(order.from_date))  # @dokos
+		):  # @dokos
+			frappe.throw(  # @dokos
+				_(  # @dokos
+					"Sales Order {0} only bills this period up to {1}, the cancellation date. Cancel or amend that order before resuming the subscription."  # @dokos
+				).format(order.name, global_date_format(order.to_date))  # @dokos
+			)  # @dokos
+
+		is_period_shortened = getdate(self.current_invoice_end) == getdate(self.cancellation_date)  # @dokos
+		if self.current_invoice_end and is_period_shortened:  # @dokos
+			self.current_invoice_end = period.get_next_period_end()  # @dokos
+		self.cancellation_date = None  # @dokos
+		self.prorate_last_invoice = 0  # @dokos
+		self.save()  # @dokos
 
 	def add_plan(self, plan: str) -> None:
 		plan_doc: SubscriptionPlan = frappe.get_doc("Subscription Plan", plan)  # type: ignore
