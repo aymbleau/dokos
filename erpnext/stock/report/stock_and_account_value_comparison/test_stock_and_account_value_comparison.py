@@ -4,6 +4,8 @@
 import frappe
 from frappe.utils import add_days, getdate, today
 
+from erpnext.stock.doctype.item.test_item import make_item
+from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.doctype.warehouse.warehouse import get_warehouses_based_on_account
@@ -15,6 +17,7 @@ from erpnext.stock.report.stock_and_account_value_comparison.stock_and_account_v
 from erpnext.tests.utils import ERPNextTestSuite
 
 COMPANY = "_Test Company with perpetual inventory"
+PI_STORES = "Stores - TCP1"
 
 
 class TestStockAndAccountValueComparison(ERPNextTestSuite):
