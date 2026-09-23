@@ -369,6 +369,11 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		self.add_secondary_items_from_job_card()
 
 	def add_raw_materials(self):
+		# The raw materials are costed from the consumption entries: the manufacture entry
+		# must not consume them again (upstream PR#59312, `get_items` on version-16).
+		if self.doc.is_rm_cost_from_consumption_entries():
+			return
+
 		if not frappe.db.get_single_value("Manufacturing Settings", "material_consumption"):
 			if self.backflush_based_on == "BOM" or self.wo_doc.skip_transfer:
 				self.add_raw_materials_based_on_work_order()
