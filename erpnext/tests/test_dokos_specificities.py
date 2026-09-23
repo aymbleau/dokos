@@ -441,6 +441,8 @@ Purchase Invoice hold (PR #57825)
   (TestDokosPaymentOrderFromPurchaseInvoice)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
+- POS get_items falls back to stock UOM on an empty-UOM Item Price (dokos!10649; test deleted by
+  the ft-pr-59332 port of upstream #59332)                  -> HERE (TestDokosPOSEmptyUOMItemPrice)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
@@ -879,7 +881,10 @@ from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestResendEmail,
 )
 from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosPermissionScopingPort
-from erpnext.tests.dokos_specificities.pos import TestDokosPOSCustomerEmailValidation
+from erpnext.tests.dokos_specificities.pos import (
+	TestDokosPOSCustomerEmailValidation,
+	TestDokosPOSEmptyUOMItemPrice,
+)
 from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosAccountsPostgresPort,
 	TestDokosPaymentEntrySavepointPort,
@@ -1002,6 +1007,7 @@ __all__ = [
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosPOSCustomerEmailValidation",
+	"TestDokosPOSEmptyUOMItemPrice",
 	"TestDokosPackageJsonIntegrity",
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",

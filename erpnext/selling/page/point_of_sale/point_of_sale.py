@@ -261,6 +261,8 @@ def get_items(
 				item_uom_price = sales_uom_price
 
 		if item_prices and not item_uom_price:
+			# @dokos: an Item Price with an empty UOM (legacy/imported rows) falls back to the stock UOM
+			# instead of passing None to get_conversion_factor (dokos!10649)
 			item_uom = item_prices[0].get("uom") or item.stock_uom
 			item_uom_price = item_prices[0]
 
