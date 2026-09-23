@@ -18,11 +18,13 @@ from frappe.utils.data import (
 	add_days,
 	add_months,
 	date_diff,
+	flt,
 	getdate,
 	nowdate,
 	today,
 )
 
+from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -951,6 +953,74 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(subscription.get_state_value("payment_request"), payment_request)
 		payment_requests = frappe.get_all("Payment Request", filters={"subscription": subscription.name})
 		self.assertEqual(len(payment_requests), 1)
+
+	def test_prorated_last_invoice_uses_the_full_period_length(self):
+		# @dokos (#707): the last invoice of a subscription cancelled mid-period must prorate
+		# against the full, unclamped period length -- dividing by the already-shortened end
+		# date instead made consumed == plan_days and the factor always 1.
+		"""period_2_end comes from SubscriptionPeriod itself, like period_2_start already does
+		below, rather than a naive add_months(...) - 1 day guess: Recurrence Period.get_end_date()
+		special-cases invoicing_day in {1, 28, 29, 30, 31} to clamp to the month's last days, which
+		a hand-rolled formula would get wrong for a start date landing in that range some months."""
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.process()
+
+		period_2_start = add_days(subscription.current_invoice_end, 1)
+		period_2_end = SubscriptionPeriod(subscription).get_next_period_end(period_2_start)
+		consumed_days = 16
+		cancellation_date = add_days(period_2_start, consumed_days - 1)
+
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+		subscription.reload()
+
+		while getdate(frappe.flags.current_date) < getdate(period_2_start):
+			frappe.flags.current_date = add_days(nowdate(), 1)
+			subscription.process()
+
+		plan_days = date_diff(period_2_end, period_2_start) + 1
+		expected_net_total = flt(150 * consumed_days / plan_days, 2)
+
+		invoice = frappe.get_doc("Sales Invoice", subscription.get_state_value("sales_invoice"))
+		self.assertEqual(invoice.from_date, period_2_start)
+		self.assertEqual(invoice.to_date, cancellation_date)
+		self.assertEqual(invoice.net_total, expected_net_total)
+
+	def test_unprorated_last_invoice_keeps_the_full_rate(self):
+		# @dokos (#707): with Prorate Last Invoice unticked, the shortened last period must
+		# still bill the full plan rate.
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.process()
+
+		period_2_start = add_days(subscription.current_invoice_end, 1)
+		cancellation_date = add_days(period_2_start, 15)
+
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=0)
+		subscription.reload()
+
+		while getdate(frappe.flags.current_date) < getdate(period_2_start):
+			frappe.flags.current_date = add_days(nowdate(), 1)
+			subscription.process()
+
+		invoice = frappe.get_doc("Sales Invoice", subscription.get_state_value("sales_invoice"))
+		self.assertEqual(invoice.from_date, period_2_start)
+		self.assertEqual(invoice.to_date, cancellation_date)
+		self.assertEqual(invoice.net_total, 150)
 
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
