@@ -1,0 +1,574 @@
+// Copyright (c) 2026, Dokos SAS and Contributors
+// License: GNU General Public License v3. See license.txt
+// @dokos: Log Time mode of the Project Management view — weekly grid, mobile day layout
+// and the Grid / Calendar switch. Colors come from the desk CSS variables (dark theme).
+
+$pm-log-radius: var(--border-radius-md, var(--border-radius, 8px));
+$pm-log-radius-sm: var(--border-radius-sm, 6px);
+$pm-log-blue: var(--blue-500);
+$pm-log-blue-soft: color-mix(in srgb, var(--blue-500) 16%, var(--fg-color));
+$pm-log-day-width: 110px;
+$pm-log-weekend-width: 72px;
+
+@mixin pm-log-planned-stripes {
+	border: 1px solid color-mix(in srgb, var(--blue-500) 45%, var(--fg-color));
+	background: repeating-linear-gradient(135deg, $pm-log-blue-soft 0 3px, var(--fg-color) 3px 6px);
+}
+
+@mixin pm-log-focus {
+	outline: 2px solid var(--primary);
+	outline-offset: 1px;
+}
+
+// -----------------------------------------------------------------------------
+// Grid / Calendar switch (pm header)
+// -----------------------------------------------------------------------------
+.pm-layout-switch-container {
+	display: flex;
+	margin-left: auto;
+}
+
+// -----------------------------------------------------------------------------
+// Toolbar
+// -----------------------------------------------------------------------------
+.pm-log {
+	padding: var(--padding-md, 12px);
+	font-size: var(--text-sm);
+	color: var(--text-color);
+}
+
+.pm-log-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: var(--margin-md, 12px);
+}
+
+.pm-log-nav,
+.pm-log-toolbar-side {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.pm-log-week-label {
+	margin: 0 0 0 6px;
+	font-size: var(--text-lg, 16px);
+	font-weight: var(--weight-semibold, 600);
+}
+
+.pm-log-employee {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 200px;
+
+	.frappe-control {
+		margin: 0;
+		width: 100%;
+	}
+}
+
+.pm-log-employee-name {
+	font-weight: var(--weight-medium, 500);
+}
+
+.pm-log-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.pm-log-save-state {
+	min-width: 60px;
+	font-size: var(--text-xs);
+}
+
+.pm-log-legend-swatch {
+	display: inline-block;
+	width: 22px;
+	height: 14px;
+	border-radius: 4px;
+
+	&.is-planned {
+		@include pm-log-planned-stripes;
+	}
+
+	&.is-draft {
+		border: 1px solid $pm-log-blue;
+		background: var(--fg-color);
+	}
+
+	&.is-submitted {
+		border: 1px solid $pm-log-blue;
+		background: $pm-log-blue;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Weekly grid
+// -----------------------------------------------------------------------------
+.pm-log-scroll {
+	overflow-x: auto;
+	border: 1px solid var(--border-color);
+	border-radius: $pm-log-radius;
+	background: var(--fg-color);
+}
+
+.pm-log-grid {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	table-layout: fixed;
+	min-width: calc(260px + 5 * #{$pm-log-day-width} + 2 * #{$pm-log-weekend-width} + 100px);
+
+	th,
+	td {
+		padding: 6px;
+		vertical-align: middle;
+		border-bottom: 1px solid var(--border-color);
+	}
+
+	thead th {
+		font-size: var(--text-xs);
+		font-weight: var(--weight-medium, 500);
+		color: var(--text-muted);
+		background: var(--subtle-fg, var(--bg-light-gray));
+	}
+
+	tbody tr:hover {
+		background: var(--subtle-fg, var(--bg-light-gray));
+	}
+
+	tfoot tr:last-child > * {
+		border-bottom: 0;
+	}
+}
+
+.pm-log-label-col {
+	width: 260px;
+	text-align: left;
+	font-weight: normal;
+}
+
+.pm-log-day {
+	width: $pm-log-day-width;
+	border-left: 1px solid var(--border-color);
+	text-align: center;
+
+	&.is-weekend {
+		width: $pm-log-weekend-width;
+		background: color-mix(in srgb, var(--gray-500) 6%, var(--fg-color));
+		color: var(--text-muted);
+	}
+
+	&.is-today {
+		background: color-mix(in srgb, var(--blue-500) 6%, var(--fg-color));
+	}
+}
+
+thead .pm-log-day {
+	white-space: nowrap;
+
+	.pm-log-dow {
+		text-transform: capitalize;
+	}
+
+	.pm-log-daynum {
+		margin-left: 5px;
+		padding: 1px 6px;
+		border-radius: 10px;
+		font-size: var(--text-sm);
+		font-weight: var(--weight-semibold, 600);
+		color: var(--text-color);
+	}
+
+	&.is-weekend .pm-log-daynum {
+		color: var(--text-muted);
+	}
+
+	&.is-today .pm-log-daynum {
+		background: $pm-log-blue;
+		color: var(--white, #fff);
+	}
+}
+
+.pm-log-total-col {
+	width: 100px;
+	border-left: 1px solid var(--border-color);
+	text-align: right;
+}
+
+.pm-log-row-label {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.pm-log-project {
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+}
+
+.pm-log-task {
+	font-weight: var(--weight-medium, 500);
+	color: var(--text-color);
+
+	&:hover {
+		text-decoration: underline;
+	}
+
+	&:focus-visible {
+		@include pm-log-focus;
+	}
+}
+
+.pm-log-row-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+}
+
+.pm-log-tag {
+	padding: 1px 6px;
+	border-radius: 8px;
+	font-size: var(--text-xs);
+	font-weight: var(--weight-medium, 500);
+	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 16%, var(--fg-color));
+	color: color-mix(in srgb, var(--pm-color, var(--gray-500)) 70%, var(--text-color));
+}
+
+.pm-log-unplanned {
+	font-size: var(--text-xs);
+	font-style: italic;
+	color: var(--text-muted);
+}
+
+.pm-log-cell {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 3px;
+}
+
+.pm-log-planned {
+	align-self: flex-end;
+	padding: 0 5px;
+	border-radius: 4px;
+	font-size: 10px;
+	font-weight: var(--weight-semibold, 600);
+	line-height: 14px;
+	color: color-mix(in srgb, var(--blue-500) 80%, var(--text-color));
+	@include pm-log-planned-stripes;
+
+	&.is-none {
+		visibility: hidden;
+		border-color: transparent;
+		background: none;
+	}
+}
+
+// Cell input states: empty / draft / submitted / invalid
+.pm-log-input {
+	width: 100%;
+	height: 30px;
+	padding: 0 8px;
+	border: 1px solid transparent;
+	border-radius: $pm-log-radius-sm;
+	background: var(--control-bg);
+	color: var(--text-color);
+	font: inherit;
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold, 600);
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+
+	&::placeholder {
+		color: var(--text-light, var(--gray-500));
+		font-weight: normal;
+	}
+
+	&:focus-visible {
+		@include pm-log-focus;
+	}
+
+	&.is-draft {
+		border-color: $pm-log-blue;
+		background: var(--fg-color);
+	}
+
+	&.is-submitted,
+	&.is-submitted:disabled {
+		border-color: $pm-log-blue;
+		background: $pm-log-blue;
+		color: var(--white, #fff);
+		opacity: 1;
+	}
+
+	&.is-invalid {
+		border-color: var(--red-500);
+		background: var(--bg-red);
+		color: var(--text-on-red, var(--red-600));
+	}
+
+	&:disabled:not(.is-submitted) {
+		cursor: not-allowed;
+		opacity: 0.6;
+	}
+}
+
+.pm-log.is-saving .pm-log-save-state::before {
+	content: "";
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	margin-right: 4px;
+	border-radius: 50%;
+	background: $pm-log-blue;
+	vertical-align: middle;
+}
+
+.pm-log-row-total {
+	font-weight: var(--weight-semibold, 600);
+	font-variant-numeric: tabular-nums;
+}
+
+.pm-log-row-planned {
+	font-size: var(--text-xs);
+}
+
+.pm-log-add-row td {
+	padding: 4px 6px;
+}
+
+.pm-log-add-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-muted);
+
+	&:hover {
+		color: var(--text-color);
+	}
+
+	&:focus-visible {
+		@include pm-log-focus;
+	}
+}
+
+.pm-log-day-totals {
+	background: var(--subtle-fg, var(--bg-light-gray));
+}
+
+.pm-log-totals-title {
+	font-weight: var(--weight-semibold, 600);
+}
+
+.pm-log-totals-help {
+	font-size: var(--text-xs);
+}
+
+.pm-log-day-total-cell {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 5px;
+
+	.pm-bar {
+		width: 100%;
+		// blue while filling, green within 30 min of the capacity, red over it
+		.pm-bar-fill {
+			background: $pm-log-blue;
+		}
+
+		&.pm-level--full .pm-bar-fill {
+			background: var(--green-500);
+		}
+
+		&.pm-level--over .pm-bar-fill {
+			background: var(--red-500);
+		}
+	}
+}
+
+.pm-log-day-total {
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold, 600);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+
+	&.is-over {
+		color: var(--red-500);
+	}
+}
+
+.pm-log-week-total {
+	white-space: nowrap;
+
+	.pm-log-week-logged {
+		font-size: var(--text-base, 14px);
+		font-weight: var(--weight-semibold, 600);
+	}
+
+	.text-muted {
+		display: block;
+		font-size: var(--text-xs);
+	}
+}
+
+.pm-log-empty {
+	padding: var(--padding-lg, 20px);
+	text-align: center;
+}
+
+.pm-log-hint {
+	margin: var(--margin-sm, 8px) 0 0;
+	font-size: var(--text-xs);
+}
+
+// -----------------------------------------------------------------------------
+// Mobile: one day at a time (layout chosen in JS from the container width)
+// -----------------------------------------------------------------------------
+.pm-log--mobile {
+	padding: var(--padding-sm, 8px);
+
+	.pm-log-toolbar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.pm-log-week-label {
+		font-size: var(--text-base, 14px);
+	}
+
+	.pm-log-employee {
+		min-width: 0;
+		flex: 1;
+	}
+}
+
+.pm-log-chips {
+	display: flex;
+	gap: 6px;
+	overflow-x: auto;
+	padding-bottom: 4px;
+}
+
+.pm-log-chip {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex: 1 0 64px;
+	gap: 2px;
+	padding: 6px 4px;
+	border: 1px solid var(--border-color);
+	border-radius: $pm-log-radius;
+	background: var(--fg-color);
+	color: var(--text-color);
+	font-size: var(--text-xs);
+	cursor: pointer;
+
+	.pm-log-chip-day {
+		font-weight: var(--weight-semibold, 600);
+		text-transform: capitalize;
+	}
+
+	.pm-log-chip-total {
+		color: var(--text-muted);
+		white-space: nowrap;
+	}
+
+	&.is-weekend {
+		opacity: 0.75;
+	}
+
+	&.is-today .pm-log-chip-day {
+		color: $pm-log-blue;
+	}
+
+	&[aria-pressed="true"] {
+		border-color: $pm-log-blue;
+		background: $pm-log-blue-soft;
+	}
+
+	&:focus-visible {
+		@include pm-log-focus;
+	}
+}
+
+.pm-log-cards {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: var(--margin-md, 12px);
+}
+
+.pm-log-card {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 12px;
+	border: 1px solid var(--border-color);
+	border-radius: $pm-log-radius;
+	background: var(--fg-color);
+}
+
+.pm-log-card-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px;
+
+	.pm-log-planned {
+		align-self: flex-start;
+		font-size: var(--text-xs);
+		line-height: 18px;
+	}
+}
+
+.pm-log-stepper {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+
+	.pm-log-input {
+		flex: 1;
+		height: 40px;
+		font-size: var(--text-base, 14px);
+		text-align: center;
+	}
+
+	.pm-log-step {
+		min-width: 40px;
+		height: 40px;
+		font-size: var(--text-lg, 16px);
+	}
+}
+
+.pm-log-quick {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.pm-log-mobile-footer {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: var(--margin-md, 12px);
+	padding: 10px 12px;
+	border-top: 1px solid var(--border-color);
+	background: var(--fg-color);
+
+	.pm-log-week-total .text-muted {
+		display: inline;
+	}
+}

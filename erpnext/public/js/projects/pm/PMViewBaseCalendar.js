@@ -40,7 +40,7 @@ export class PMViewBaseCalendar {
 	}
 
 	getFilters() {
-		return this.view.getFilters();
+		return this.view?.get_filters_for_args?.() ?? []; // @dokos: list API (view.getFilters does not exist)
 	}
 
 	get_calendar_options() {
@@ -67,6 +67,8 @@ export class PMViewBaseCalendar {
 
 			// Views
 			initialView: "dayGridWeek",
+			initialDate: this.view?._date || undefined, // @dokos: restored from the URL (?date=)
+			datesSet: () => this.view?.update_url_with_filters?.(), // @dokos: keep ?date= in sync
 			headerToolbar: {
 				left: "prev,next today",
 				center: "title",

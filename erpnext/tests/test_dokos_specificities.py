@@ -454,6 +454,12 @@ Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.p
 - validate() keeps the dokos branches: non-Selling rules drop shipping_taxes, "Fixed" /
   "Custom Formula" rules skip from/to condition checks, and "Custom Formula" is mandatory
   (upstream PR#59163 port rewrote validate() to the bare upstream body)       -> HERE (TestDokosShippingRuleValidation)
+
+Projects (pm view: planning, capacity, time logs)
+- timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
+- Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
+- add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
+- PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 """
 
 import ast
@@ -3771,6 +3777,100 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 
 		result = get_timesheet_details(range="today")
 		self.assertIsInstance(result, dict)
+
+	# @dokos: get_time_logs used to ignore its ``filters`` and skip permission checks, so the
+	# PM view "Log Time" calendar showed every employee's logs to everyone.
+	def _make_logs_for_two_employees(self):
+		from erpnext.projects.doctype.timesheet.test_timesheet import make_timesheet
+		from erpnext.setup.doctype.employee.test_employee import make_employee
+
+		emp1 = make_employee("dokos-tl-emp1@example.com", company="_Test Company")
+		emp2 = make_employee("dokos-tl-emp2@example.com", company="_Test Company")
+		ts1 = make_timesheet(emp1, simulate=True, do_not_submit=True)
+		ts2 = make_timesheet(emp2, simulate=True, do_not_submit=True)
+		return emp1, emp2, ts1, ts2
+
+	def _window(self, *timesheets):
+		from frappe.utils import add_days, getdate
+
+		dates = [getdate(tl.from_time) for ts in timesheets for tl in ts.time_logs]
+		return f"{add_days(min(dates), -1)} 00:00:00", f"{add_days(max(dates), 1)} 23:59:59"
+
+	def test_get_time_logs_applies_employee_filter(self):
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		emp1, emp2, ts1, ts2 = self._make_logs_for_two_employees()
+		start, end = self._window(ts1, ts2)
+
+		unfiltered = {r.parent for r in get_time_logs(start, end)}
+		self.assertTrue({ts1.name, ts2.name} <= unfiltered)
+
+		# list-style filter, as sent by eventSources.js (JSON string over the wire)
+		filtered = get_time_logs(start, end, frappe.as_json([["Timesheet", "employee", "=", emp1]]))
+		self.assertIn(ts1.name, {r.parent for r in filtered})
+		self.assertEqual({r.employee for r in filtered}, {emp1})
+
+		# 3-element and dict forms, plus a Timesheet Detail field
+		self.assertEqual(
+			{r.employee for r in get_time_logs(start, end, [["employee", "in", [emp2]]])}, {emp2}
+		)
+		self.assertEqual(
+			get_time_logs(
+				start, end, {"employee": emp1, "activity_type": "_Test Activity Type That Doesnt Exist"}
+			),
+			[],
+		)
+
+		# the returned field set is what the JS relies on
+		row = next(r for r in filtered if r.parent == ts1.name)
+		for key in (
+			"parent",
+			"docstatus",
+			"name",
+			"from_time",
+			"to_time",
+			"hours",
+			"activity_type",
+			"project",
+			"task",
+			"description",
+			"employee",
+		):
+			self.assertIn(key, row)
+
+	def test_get_time_logs_refuses_unknown_filters(self):
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		with self.assertRaises(frappe.ValidationError):
+			get_time_logs("2026-01-01", "2026-01-02", [["Timesheet", "owner", "=", "x"]])
+		with self.assertRaises(frappe.ValidationError):
+			get_time_logs("2026-01-01", "2026-01-02", [["Timesheet", "employee", ">", "x"]])
+
+	def test_get_time_logs_hides_other_employees_logs(self):
+		# A plain Employee user is restricted to their own Employee by User Permission, so
+		# they must not see another employee's time logs, even without any filter.
+		from frappe.permissions import add_user_permission
+
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		emp1, emp2, ts1, ts2 = self._make_logs_for_two_employees()
+		start, end = self._window(ts1, ts2)
+		user = "dokos-tl-emp1@example.com"
+		if not frappe.db.exists("User Permission", {"user": user, "allow": "Employee", "for_value": emp1}):
+			add_user_permission("Employee", emp1, user, ignore_permissions=True)
+		frappe.get_doc("User", user).add_roles("Employee")
+
+		with self.set_user(user):
+			parents = {r.parent for r in get_time_logs(start, end)}
+
+		self.assertIn(ts1.name, parents)
+		self.assertNotIn(ts2.name, parents)
+
+	def test_get_time_logs_requires_timesheet_read_permission(self):
+		from erpnext.projects.doctype.timesheet.timesheet import get_time_logs
+
+		with self.set_user("Guest"), self.assertRaises(frappe.PermissionError):
+			get_time_logs("2026-01-01 00:00:00", "2026-01-02 00:00:00")
 
 
 class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
@@ -7321,3 +7421,74 @@ class TestDokosBankReconciliationMultiCurrency(ERPNextTestSuite):
 			self._calls(bank_reconciliation_tool.preview_payment_entry),
 			"@dokos the preview and the saved entry would disagree on the exchange rates",
 		)
+
+
+class TestDokosPlanningFields(ERPNextTestSuite):
+	"""@dokos: the Project Management view planning redesign (Plan / Assign / Log Time)
+	relies on two fields added by Dokos:
+	  - ``Activity Type.color`` — colours the plan chips; Activity Type is an *upstream*
+	    DocType, so an upstream JSON re-export would silently drop the field (DocType JSON
+	    is a marker-less clobber hotspot);
+	  - ``Task Assignment.activity_type`` — the activity carried by an assignment (dokos-owned
+	    DocType), used for chips, capacity load and the weekly time grid."""
+
+	def test_activity_type_has_color(self):
+		self.assertTrue(frappe.get_meta("Activity Type").has_field("color"))
+
+	def test_task_assignment_has_activity_type(self):
+		field = frappe.get_meta("Task Assignment").get_field("activity_type")
+		self.assertIsNotNone(field)
+		self.assertEqual(field.options, "Activity Type")
+
+
+class TestDokosWeeklyTimesheetBucketing(ERPNextTestSuite):
+	"""@dokos: timesheet.find_ts_for_time_log only reuses a draft Timesheet whose dates lie in
+	the week of the new time log, so ``add_time_log`` keeps one draft Timesheet per employee
+	and per week (the PM view "Log Time" weekly grid is built on that). Upstream appends every
+	time log to the first draft Timesheet of the employee, whatever its dates: an upstream
+	re-sync of find_ts_for_time_log would silently drop the week filter."""
+
+	def test_time_logs_of_two_weeks_land_in_two_timesheets(self):
+		from erpnext.projects.doctype.task_assignment.test_task_assignment import ensure_activity_type
+		from erpnext.projects.doctype.timesheet.timesheet import add_time_log
+		from erpnext.setup.doctype.employee.test_employee import make_employee
+
+		employee = make_employee("dokos-weekly-ts@example.com", company="_Test Company")
+		activity_type = ensure_activity_type("_Test Dokos Weekly Activity")
+		names = [
+			add_time_log(
+				frappe._dict(
+					employee=employee,
+					activity_type=activity_type,
+					hours=1,
+					from_time=f"{day} 09:00:00",
+				)
+			)
+			for day in ("2027-05-04", "2027-05-11")  # two Tuesdays, one week apart
+		]
+		self.assertNotEqual(names[0], names[1], "time logs of two weeks share one draft Timesheet")
+		self.assertEqual(frappe.db.get_value("Timesheet", names[0], "docstatus"), 0)
+		self.assertEqual(frappe.db.get_value("Timesheet", names[1], "docstatus"), 0)
+
+
+class TestDokosPMViewEndpoints(ERPNextTestSuite):
+	"""@dokos: the Project Management view (erpnext/public/js/projects/pm) calls a set of
+	dokos-only whitelisted endpoints in erpnext.projects.project_management and
+	erpnext.projects.capacity. A renamed or un-whitelisted endpoint breaks the Plan and Log
+	Time modes only at runtime, in the browser."""
+
+	ENDPOINTS = (
+		"erpnext.projects.project_management.get_plan",
+		"erpnext.projects.project_management.create_task_quick",
+		"erpnext.projects.project_management.create_project_with_plan",
+		"erpnext.projects.project_management.get_week",
+		"erpnext.projects.project_management.save_week",
+		"erpnext.projects.project_management.submit_week",
+		"erpnext.projects.project_management.cancel_week",
+		"erpnext.projects.capacity.get_availability",
+	)
+
+	def test_endpoints_are_whitelisted(self):
+		for path in self.ENDPOINTS:
+			with self.subTest(path=path):
+				self.assertIn(frappe.get_attr(path), frappe.whitelisted, f"{path} is not whitelisted")
