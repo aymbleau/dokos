@@ -1,0 +1,723 @@
+// Copyright (c) 2026, Dokos SAS and Contributors
+// License: GNU General Public License v3. See license.txt
+// @dokos: Project Management view — mode switch, Plan mode, work chips and dialogs.
+// Colors come from the desk CSS variables so the dark theme follows.
+
+$pm-radius: var(--border-radius-md, var(--border-radius, 8px));
+$pm-radius-sm: var(--border-radius-sm, 6px);
+
+// -----------------------------------------------------------------------------
+// Mode switch (segmented control)
+// -----------------------------------------------------------------------------
+.pm-segmented {
+	display: inline-flex;
+	gap: 2px;
+	padding: 2px;
+	background: var(--control-bg);
+	border-radius: $pm-radius;
+}
+
+.pm-segmented-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 26px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: $pm-radius-sm;
+	background: transparent;
+	color: var(--text-muted);
+	font-size: var(--text-sm);
+	white-space: nowrap;
+	cursor: pointer;
+
+	.pm-icon {
+		display: inline-flex;
+	}
+
+	&:hover {
+		color: var(--text-color);
+	}
+
+	&[aria-pressed="true"] {
+		background: var(--fg-color);
+		color: var(--text-color);
+		font-weight: var(--weight-medium, 500);
+		box-shadow: var(--shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.1));
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 1px;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Shared bits: icons, swatches, pills, avatars, status dots, bars
+// -----------------------------------------------------------------------------
+.pm-icon {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+}
+
+.pm-swatch {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	flex-shrink: 0;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 18%, var(--fg-color));
+	box-shadow: inset 3px 0 0 var(--pm-color, var(--gray-500));
+
+	&--over {
+		background: var(--bg-red);
+		box-shadow: inset 0 0 0 1px var(--red-500);
+	}
+}
+
+.pm-pill {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+	padding: 1px 7px;
+	border-radius: 10px;
+	font-size: var(--text-xs);
+	font-weight: var(--weight-medium, 500);
+	line-height: 1.4;
+	white-space: nowrap;
+
+	@each $color in "green", "orange", "blue", "gray", "red" {
+		&--#{$color} {
+			background: var(--bg-#{$color});
+			color: var(--text-on-#{$color});
+		}
+	}
+}
+
+.pm-avatar {
+	position: relative;
+	flex-shrink: 0;
+
+	.avatar-frame {
+		font-size: 10px;
+		font-weight: var(--weight-semibold, 600);
+		line-height: 1;
+		overflow: hidden;
+	}
+
+	// @dokos: the image covers the initials; it is removed when it fails to load
+	.pm-avatar-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 50%;
+	}
+
+	&--xs {
+		width: 22px;
+		height: 22px;
+	}
+
+	&--sm {
+		width: 26px;
+		height: 26px;
+	}
+}
+
+.pm-avatar-stack {
+	display: inline-flex;
+	align-items: center;
+	flex-shrink: 0;
+
+	.pm-avatar {
+		box-shadow: 0 0 0 2px var(--fg-color);
+		border-radius: 50%;
+
+		& + .pm-avatar {
+			margin-left: -5px;
+		}
+	}
+}
+
+.pm-status-dot {
+	width: 12px;
+	height: 12px;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	border-radius: 50%;
+	border: 2px solid var(--gray-400);
+
+	&--working {
+		border-color: var(--orange-500);
+		background: linear-gradient(90deg, var(--orange-500) 50%, transparent 50%);
+	}
+
+	&--review {
+		border-color: var(--orange-500);
+	}
+
+	&--overdue {
+		border-color: var(--red-500);
+	}
+
+	&--done {
+		border-color: var(--green-500);
+		background: var(--green-500);
+	}
+
+	&--cancelled {
+		border-style: dashed;
+	}
+}
+
+.pm-bar {
+	display: block;
+	height: 4px;
+	border-radius: 2px;
+	background: var(--gray-200);
+	overflow: hidden;
+
+	.pm-bar-fill {
+		display: block;
+		height: 100%;
+		border-radius: 2px;
+		background: var(--green-500);
+	}
+}
+
+.pm-level--high .pm-bar-fill {
+	background: var(--orange-500);
+}
+
+.pm-level--over {
+	.pm-bar-fill {
+		background: var(--red-500);
+	}
+
+	.pm-ratio-label {
+		color: var(--red-500);
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Work chips (Plan and Assign modes)
+// -----------------------------------------------------------------------------
+.fc--project-management-view .fc-event.pm-chip {
+	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 16%, var(--fg-color)) !important;
+	border: 0 !important;
+	box-shadow: inset 3px 0 0 var(--pm-color, var(--gray-500));
+	color: var(--text-color) !important;
+	text-shadow: none;
+
+	.fc-event-main {
+		color: inherit;
+		padding: 2px 6px 2px 8px;
+	}
+
+	&.pm-over {
+		background: var(--bg-red) !important;
+		box-shadow: inset 0 0 0 1px var(--red-500);
+		color: var(--text-on-red) !important;
+	}
+}
+
+// @dokos: the desk calendar fades past events to 0.5, which reads as "disabled";
+// past chips and task bars stay readable, only slightly muted.
+.fc--project-management-view .fc-event.fc-event-past {
+	&.pm-chip,
+	&.pm-task-bar {
+		opacity: 0.8;
+	}
+}
+
+.pm-chip-body {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.2;
+}
+
+.pm-chip-hours {
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold, 600);
+}
+
+.pm-chip-type {
+	font-size: var(--text-2xs, 10px);
+	opacity: 0.85;
+}
+
+.pm-chip-assign {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+
+	.pm-chip-title {
+		font-size: var(--text-xs);
+		font-weight: var(--weight-medium, 500);
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Plan mode — timeline
+// -----------------------------------------------------------------------------
+.fc--project-management-view.fc--pm-plan {
+	--pm-event-base-height: 34px;
+
+	.fc-datagrid-header .fc-datagrid-cell-main,
+	.fc-timeline-slot-label {
+		font-size: var(--text-xs);
+		font-weight: var(--weight-medium, 500);
+		color: var(--text-muted);
+	}
+
+	.fc-timeline-slot-label .fc-timeline-slot-cushion {
+		text-transform: capitalize;
+	}
+
+	// The project toggle replaces FullCalendar's (mouse-only) expander
+	.fc-datagrid-expander {
+		display: none;
+	}
+
+	.fc-datagrid-cell-cushion {
+		padding: 0 8px;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.fc-datagrid-cell-main {
+		display: block;
+		width: 100%;
+		min-width: 0;
+	}
+
+	// Weekends muted, today highlighted
+	.fc-timeline-slot.fc-day-sat,
+	.fc-timeline-slot.fc-day-sun {
+		background: var(--subtle-fg, var(--bg-light-gray));
+	}
+
+	.fc-timeline-slot.fc-day-today {
+		background: color-mix(in srgb, var(--primary) 7%, transparent);
+	}
+
+	.fc-timeline-slot-label.fc-day-today .fc-timeline-slot-cushion {
+		color: var(--primary);
+		font-weight: var(--weight-semibold, 600);
+	}
+
+	// Row kinds (lanes stay translucent: the weekend/today slots show through)
+	.pm-res--project,
+	.pm-res--load {
+		background: var(--subtle-fg, var(--bg-light-gray));
+	}
+
+	.pm-lane--project,
+	.pm-lane--load {
+		background: color-mix(in srgb, var(--text-color) 3%, transparent);
+	}
+
+	.pm-res--load,
+	.pm-lane--load {
+		border-top: 2px solid var(--border-color);
+	}
+
+	.pm-res--add .fc-datagrid-cell-frame,
+	.pm-lane--add {
+		opacity: 0.95;
+	}
+
+	// Events
+	.fc-timeline-event-harness {
+		padding: 2px 1px;
+	}
+
+	.fc-bg-event.fc-event {
+		height: auto !important;
+		opacity: 1;
+		background: transparent !important;
+		cursor: default;
+		box-shadow: none;
+	}
+
+	.pm-task-bar.fc-event {
+		height: 26px !important;
+		margin-top: 5px;
+		background: var(--fg-color) !important;
+		border: 1px solid var(--pm-color, var(--gray-400)) !important;
+		color: var(--text-color) !important;
+		text-shadow: none;
+
+		.fc-event-main {
+			padding: 0 8px;
+			display: flex;
+			align-items: center;
+			color: inherit;
+		}
+
+		&.pm-task-bar--unassigned {
+			border-style: dashed !important;
+			border-color: var(--gray-400) !important;
+			color: var(--text-muted) !important;
+		}
+	}
+
+	.pm-task-bar-body {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		font-size: var(--text-xs);
+		font-weight: var(--weight-medium, 500);
+
+		.pm-swatch {
+			width: 6px;
+			height: 6px;
+			border-radius: 50%;
+			background: var(--pm-color);
+			box-shadow: none;
+		}
+	}
+
+	.pm-sum-body,
+	.pm-load-body {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 5px;
+		height: 100%;
+		padding: 0 6px;
+		text-align: center;
+
+		.pm-ratio-label {
+			font-size: var(--text-xs);
+			font-weight: var(--weight-semibold, 600);
+			color: var(--text-muted);
+		}
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Plan mode — resource cells
+// -----------------------------------------------------------------------------
+.pm-cell {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 40px;
+	font-size: var(--text-sm);
+
+	&--project {
+		min-height: 52px;
+		gap: 6px;
+	}
+
+	&--employee {
+		min-height: 44px;
+		padding-left: 24px;
+	}
+
+	&--task {
+		padding-left: 24px;
+	}
+
+	&--add {
+		min-height: 38px;
+		margin: 0;
+		padding-left: 26px;
+		color: var(--text-muted);
+		font-weight: normal;
+		cursor: text;
+	}
+
+	&--load {
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		gap: 2px;
+		min-height: 48px;
+
+		.pm-cell-title {
+			font-weight: var(--weight-semibold, 600);
+		}
+	}
+}
+
+.pm-cell-main {
+	display: flex;
+	flex-direction: column;
+	flex-grow: 1;
+	min-width: 0;
+}
+
+.pm-cell-line {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.pm-cell-title {
+	color: var(--text-color);
+	font-weight: var(--weight-medium, 500);
+
+	.pm-cell--project & {
+		font-weight: var(--weight-semibold, 600);
+	}
+}
+
+a.pm-cell-title,
+.pm-cell-link {
+	color: var(--text-color);
+	text-decoration: none;
+
+	&:hover {
+		text-decoration: underline;
+	}
+}
+
+.pm-cell-link {
+	flex-grow: 1;
+	min-width: 0;
+}
+
+.pm-cell-sub {
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+}
+
+.pm-toggle,
+.pm-assign-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+
+	&:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 1px;
+	}
+}
+
+.pm-toggle {
+	width: 22px;
+	height: 22px;
+	border-radius: $pm-radius-sm;
+
+	.pm-icon {
+		transition: transform 120ms ease;
+	}
+
+	&.is-expanded .pm-icon {
+		transform: rotate(90deg);
+	}
+
+	&:hover {
+		background: var(--control-bg);
+		color: var(--text-color);
+	}
+}
+
+.pm-assign-btn {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	border: 1px dashed var(--gray-400);
+	background: var(--fg-color);
+
+	&:hover {
+		color: var(--text-color);
+		border-color: var(--text-muted);
+	}
+}
+
+.pm-add-input {
+	flex-grow: 1;
+	min-width: 0;
+	border: 0;
+	outline: none;
+	background: transparent;
+	color: var(--text-color);
+	font: inherit;
+
+	&::placeholder {
+		color: var(--text-light, var(--text-muted));
+	}
+
+	&:focus-visible {
+		box-shadow: 0 1px 0 var(--primary);
+	}
+}
+
+.pm-res-planned {
+	.fc-datagrid-cell-cushion {
+		text-align: right;
+	}
+}
+
+.pm-planned {
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+	white-space: nowrap;
+}
+
+.pm-planned-stack {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+}
+
+.pm-planned-main {
+	font-weight: var(--weight-semibold, 600);
+	color: var(--text-color);
+}
+
+// Legend swatches of the Plan mode
+.pm-legend-container .pm-legend-item {
+	gap: 6px;
+	margin-bottom: 0;
+}
+
+// -----------------------------------------------------------------------------
+// Dialogs
+// -----------------------------------------------------------------------------
+.pm-recent-types,
+.pm-presets {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	font-size: var(--text-xs);
+}
+
+.pm-recent-types {
+	margin-top: calc(-1 * var(--margin-sm, 8px));
+	margin-bottom: var(--margin-sm, 8px);
+}
+
+.pm-type-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 8px;
+	border: 1px solid var(--border-color);
+	border-radius: 12px;
+	background: var(--fg-color);
+	color: var(--text-color);
+	font-size: var(--text-xs);
+	cursor: pointer;
+
+	&[aria-pressed="true"] {
+		border-color: var(--text-color);
+		font-weight: var(--weight-medium, 500);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 1px;
+	}
+}
+
+.pm-presets-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: var(--margin-md, 12px);
+}
+
+.pm-preset[aria-pressed="true"] {
+	background: var(--gray-200);
+	font-weight: var(--weight-medium, 500);
+}
+
+.pm-total-duration {
+	font-size: var(--text-sm);
+	color: var(--text-muted);
+
+	b {
+		color: var(--text-color);
+	}
+}
+
+.pm-availability {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: var(--margin-md, 12px);
+	padding: 10px 12px;
+	border-radius: $pm-radius;
+	background: var(--subtle-fg, var(--bg-light-gray));
+}
+
+.pm-availability-title {
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold, 600);
+	color: var(--text-muted);
+}
+
+.pm-availability-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: 220px;
+	overflow-y: auto;
+}
+
+.pm-availability-day {
+	display: grid;
+	grid-template-columns: 64px minmax(60px, 1fr) minmax(120px, auto);
+	align-items: center;
+	gap: 10px;
+	font-size: var(--text-xs);
+
+	.pm-availability-date {
+		color: var(--text-muted);
+		text-transform: capitalize;
+	}
+
+	.pm-availability-value {
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	&.is-over {
+		.pm-bar-fill {
+			background: var(--red-500);
+		}
+
+		.pm-availability-value {
+			color: var(--red-500);
+			font-weight: var(--weight-medium, 500);
+		}
+	}
+
+	&.is-off .pm-availability-value {
+		color: var(--text-muted);
+	}
+}
+
+.pm-availability-warning {
+	padding: 6px 8px;
+	border-radius: $pm-radius-sm;
+	background: var(--bg-red);
+	color: var(--text-on-red);
+	font-size: var(--text-xs);
+}
+
+.pm-dialog-summary {
+	font-size: var(--text-sm);
+}

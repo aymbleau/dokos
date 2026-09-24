@@ -90,6 +90,6 @@ export class PMViewCalendar_Timelog extends PMViewBaseCalendar {
 			}
 			out[key].push(event);
 		}
-		return Object.entries(out).sort(([k1], [k2]) => k1 - k2);
+		return Object.entries(out).sort(([k1], [k2]) => k1.localeCompare(k2)); // @dokos: keys are strings
 	}
 }

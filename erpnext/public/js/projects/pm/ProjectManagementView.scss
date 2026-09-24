@@ -263,59 +263,17 @@
 }
 
 // -----------------------------------------------------------------------------
-// Sidebar Components
-// -----------------------------------------------------------------------------
-.taskview-sidebar {
-	padding: var(--padding-lg);
-	background-color: var(--bg-color);
-	border-left: 1px solid var(--border-color);
-
-	.form-group {
-		margin-bottom: var(--margin-md);
-	}
-
-	.btn {
-		width: 100%;
-		justify-content: center;
-	}
-}
-
-// -----------------------------------------------------------------------------
-// Timesheet Summary Widget
-// -----------------------------------------------------------------------------
-.timesheet-summary {
-	padding: var(--padding-md);
-	background-color: var(--bg-light-gray);
-	border-radius: var(--border-radius-md);
-	margin-bottom: var(--margin-lg);
-
-	.summary-item {
-		display: flex;
-		justify-content: space-between;
-		padding: var(--padding-xs) 0;
-		font-size: var(--text-sm);
-
-		&:not(:last-child) {
-			border-bottom: 1px solid var(--border-color);
-		}
-
-		.label {
-			color: var(--text-muted);
-		}
-
-		.value {
-			font-weight: var(--weight-semibold);
-			color: var(--text-color);
-		}
-	}
-}
-
-// -----------------------------------------------------------------------------
 // Frappe List Overrides
 // -----------------------------------------------------------------------------
-.frappe-list .result {
+// @dokos: scoped to the PM view (was a global `.frappe-list .result` override)
+.frappe-list .pm-view-header ~ .result {
 	margin-top: 0 !important;
 }
+
+// @dokos: Plan mode, segmented control, dialogs
+@import "./ProjectManagementPlan";
+// @dokos: Log Time mode (weekly grid)
+@import "./ProjectManagementLog";
 
 // -----------------------------------------------------------------------------
 // Responsive Design

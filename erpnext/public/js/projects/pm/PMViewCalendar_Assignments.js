@@ -6,7 +6,10 @@ import dayGridPlugin from "@fullcalendar/daygrid";
 
 import { PMViewBaseCalendar } from "./PMViewBaseCalendar";
 import { PMSource_TaskAssigmentsAssign } from "./eventSources";
+import { h, renderChip } from "./PMRender";
 import { getDocumentTitle } from "./PMViewEventSource";
+
+const USER_SETTINGS_KEY = "pm_view"; // @dokos
 
 export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 	eventSources = [new PMSource_TaskAssigmentsAssign()];
@@ -27,12 +30,57 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 			doctype: this.eventSources[0].doctype,
 			resource: "assigned_to.employee",
 		});
+		// @dokos: employees added with "+ Row" are kept in the user settings
+		const known = new Set(resources.map((r) => r.id));
+		const extra = this.getExtraEmployees().filter((emp) => !known.has(emp));
+		const titles = await Promise.all(extra.map((emp) => getDocumentTitle("Employee", emp)));
+		extra.forEach((emp, i) => resources.push({ id: emp, title: titles[i] || emp }));
 		return callback(resources);
 	}
 
-	/** @override */ get_calendar_options() {
+	/** @dokos: employees added with "+ Row", persisted per list doctype. */
+	getExtraEmployees() {
+		const settings = frappe.get_user_settings(this.view?.doctype, USER_SETTINGS_KEY) || {};
+		return Array.isArray(settings.extra_employees) ? settings.extra_employees : [];
+	}
+
+	/** @dokos */
+	saveExtraEmployee(employee) {
+		const doctype = this.view?.doctype;
+		if (!doctype) return;
+		const extra = [...new Set([...this.getExtraEmployees(), employee])];
+		frappe.model.user_settings.save(doctype, USER_SETTINGS_KEY, { extra_employees: extra });
+	}
+
+	/** @dokos: work chip (project, hours per day and activity type). */
+	eventContent(info) {
+		const props = info.event.extendedProps;
+		if (props.doctype !== "Task Assignment") return super.eventContent(info);
+		const title = props.html_title?.firstChild?.textContent || props.project || "";
+		const minutes = Math.round((Number(props.duration) || 0) / 60);
 		return {
-			...super.get_calendar_options(),
+			domNodes: [
+				h(
+					"div",
+					{ class: "pm-chip-assign" },
+					h("span", { class: "pm-chip-title ellipsis", text: title }),
+					renderChip({
+						minutes,
+						activityType: props.activity_type,
+						suffix: __("/d", null, "PM View"),
+					})
+				),
+			],
+		};
+	}
+
+	/** @override */ get_calendar_options() {
+		const options = super.get_calendar_options();
+		return {
+			...options,
+			// @dokos: pmMonth is already labelled "Month"; the global per-view buttonText
+			// wins over a view-level one, so the month grid is relabelled here
+			buttonText: { ...options.buttonText, dayGridMonth: __("Calendar") },
 
 			schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
 			plugins: [
@@ -118,7 +166,7 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 
 		const button = document.createElement("button");
 		button.classList.add("btn", "btn-default", "btn-sm", "flex", "justify-between", "align-center");
-		button.innerHTML = `${frappe.utils.icon("es-line-add", "xs")}&nbsp;<span>${__("Row")}</span>`;
+		button.innerHTML = `${frappe.utils.icon("plus", "xs")}&nbsp;<span>${__("Row")}</span>`; // @dokos: lucide icon
 		main.appendChild(button);
 
 		const input_wrapper = document.createElement("div");
@@ -145,6 +193,7 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 						id: new_resource,
 						title: await getDocumentTitle("Employee", new_resource),
 					});
+					this.saveExtraEmployee(new_resource); // @dokos
 					// this.refresh();
 				},
 			},

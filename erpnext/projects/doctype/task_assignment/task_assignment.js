@@ -17,6 +17,20 @@ frappe.ui.form.on("Task Assignment", {
 		}));
 	},
 
+	// @dokos
+	async onload(frm) {
+		if (!frm.is_new() || frm.doc.activity_type) return;
+		const last = await frappe.db.get_list("Task Assignment", {
+			filters: { owner: frappe.session.user, activity_type: ["is", "set"] },
+			fields: ["activity_type"],
+			order_by: "creation desc",
+			limit: 1,
+		});
+		if (last?.length && !frm.doc.activity_type) {
+			frm.set_value("activity_type", last[0].activity_type);
+		}
+	},
+
 	start_time(frm) {
 		frm.trigger("_compute_end_time");
 		frm.trigger("_compute_total_duration");
