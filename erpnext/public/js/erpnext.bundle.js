@@ -50,5 +50,18 @@ import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
 import "./stock_balance_report.js";
 import "./subcontracting_inward_report_filters.js";
+// @dokos: dokos entry points below — upstream ports append at the tail and have
+// overwritten this block three times (PR #56309, PR #59321, PR #59395); keep new upstream
+// imports above.
+import "./controllers/taxes_table_ui.js"; // @dokos
+import "./utils/item_pricing_dashboard.js"; // @dokos
+import "./utils/party_item_manager.js"; // @dokos
+import "./controllers/down_payments.js"; // @dokos
+import "./accounts/quick_payment_panel.js"; // @dokos
+// @dokos: keep these 5 entry-point imports — PR #56309 (naming series → framework) dropped them
+// alongside the legitimate removal of the naming_series entry, orphaning the bundled features.
+import "./accounts/payment_request_panel.js"; // @dokos
+import "./accounts/payment_collection.js"; // @dokos
+import "./stock/supply_coverage.js"; // @dokos
 
 // import { sum } from 'frappe/public/utils/util.js'

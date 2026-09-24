@@ -684,6 +684,8 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
   (PR #59321 pasted its tail-appended stock_balance_report import over all 8 dokos
   imports) -> HERE (TestDokosErpnextBundleImports; + structural "every module in
   public/js/{accounts,stock}/ is imported" guard)
+- same 8-import block dropped again by PR #59395 (tail-appended
+  subcontracting_inward_report_filters pasted over it)  -> HERE (TestDokosErpnextBundleImports)
 
 Postgres zero-divisor guards (PR #56368)
 - get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
