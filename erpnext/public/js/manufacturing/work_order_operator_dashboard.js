@@ -439,6 +439,15 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	}
 
 	async _transferJobCardMaterialsInBackground(jcName) {
+		// @dokos: preview quantities to transfer vs. available stock before submitting
+		this._openTransferPreview(
+			{ job_card: jcName },
+			() => this._submitJobCardTransfer(jcName),
+			() => this._transferJobCardMaterialsManually(jcName)
+		);
+	}
+
+	async _submitJobCardTransfer(jcName) {
 		try {
 			const name = await frappe.xcall(
 				"erpnext.manufacturing.doctype.job_card.job_card.quick_transfer_job_card_materials",
@@ -446,12 +455,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				"POST",
 				{ freeze: true, freeze_message: __("Transferring Materials…") }
 			);
-			frappe.show_alert({
-				message: __("Materials transferred: {0}", [name]),
-				indicator: "green",
-			});
-			await this.frm.reload_doc();
-			await this.render();
+			await this._showQuickEntryOutcome(name, __("Materials transferred: {0}", [name]));
 		} catch (e) {
 			frappe.msgprint(__("Error transferring materials: {0}", [e.message]));
 		}
@@ -468,24 +472,28 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	_transferMaterialsInBackground() {
 		erpnext.work_order
 			.show_prompt_for_qty_input(this.frm, "Material Transfer for Manufacture")
-			.then(async (data) => {
-				try {
-					const name = await frappe.xcall(
-						"erpnext.manufacturing.doctype.work_order.work_order.quick_transfer_raw_materials",
-						{ work_order_id: this.doc.name, qty: data.qty },
-						"POST",
-						{ freeze: true, freeze_message: __("Transferring Materials…") }
-					);
-					frappe.show_alert({
-						message: __("Materials transferred: {0}", [name]),
-						indicator: "green",
-					});
-					await this.frm.reload_doc();
-					await this.render();
-				} catch (e) {
-					frappe.msgprint(__("Error transferring materials: {0}", [e.message]));
-				}
+			.then((data) => {
+				// @dokos: preview quantities to transfer vs. available stock before submitting
+				this._openTransferPreview(
+					{ work_order: this.doc.name, qty: data.qty },
+					() => this._submitWorkOrderTransfer(data.qty),
+					() => this._transferMaterialsManually()
+				);
 			});
+	}
+
+	async _submitWorkOrderTransfer(qty) {
+		try {
+			const name = await frappe.xcall(
+				"erpnext.manufacturing.doctype.work_order.work_order.quick_transfer_raw_materials",
+				{ work_order_id: this.doc.name, qty: qty },
+				"POST",
+				{ freeze: true, freeze_message: __("Transferring Materials…") }
+			);
+			await this._showQuickEntryOutcome(name, __("Materials transferred: {0}", [name]));
+		} catch (e) {
+			frappe.msgprint(__("Error transferring materials: {0}", [e.message]));
+		}
 	}
 
 	_transferMaterialsManually() {
@@ -501,16 +509,138 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					"POST",
 					{ freeze: true, freeze_message: __("Creating Finished Goods…") }
 				);
-				frappe.show_alert({
-					message: __("Finished goods entry created: {0}", [name]),
-					indicator: "green",
-				});
-				await this.frm.reload_doc();
-				await this.render();
+				await this._showQuickEntryOutcome(name, __("Finished goods entry created: {0}", [name]));
 			} catch (e) {
 				frappe.msgprint(__("Error creating finished goods: {0}", [e.message]));
 			}
 		});
+	}
+
+	async _showQuickEntryOutcome(name, successMessage) {
+		// @dokos: quick actions keep the Stock Entry as a draft when stock runs short,
+		// so only report success when it was actually submitted.
+		const { message } = await frappe.db.get_value("Stock Entry", name, "docstatus");
+		if (cint(message?.docstatus) === 1) {
+			frappe.show_alert({ message: successMessage, indicator: "green" });
+		} else {
+			frappe.show_alert(
+				{
+					message: __("Stock Entry {0} was kept as a draft", [
+						`<a href="/app/stock-entry/${encodeURIComponent(name)}">${frappe.utils.escape_html(
+							name
+						)}</a>`,
+					]),
+					indicator: "orange",
+				},
+				10
+			);
+		}
+		await this.frm.reload_doc();
+		await this.render();
+	}
+
+	async _openTransferPreview(args, onConfirm, onManual) {
+		// @dokos
+		const { items, pending_drafts } = await frappe.xcall(
+			"erpnext.manufacturing.utils.get_transfer_preview",
+			args,
+			"GET",
+			{ freeze: true, freeze_message: __("Checking stock…") }
+		);
+		const blocking = items.filter((row) => row.shortfall > 0 && !row.negative_allowed);
+
+		const dialog = new frappe.ui.Dialog({
+			title: __("Transfer Materials"),
+			size: "large",
+			fields: [{ fieldtype: "HTML", fieldname: "preview_html" }],
+			primary_action_label: __("Transfer"),
+			primary_action: () => {
+				dialog.hide();
+				onConfirm();
+			},
+			secondary_action_label: __("Open Stock Entry to Complete Manually"),
+			secondary_action: () => {
+				dialog.hide();
+				onManual();
+			},
+		});
+		dialog.fields_dict.preview_html.$wrapper.html(
+			this._buildTransferPreviewHTML(items, pending_drafts, blocking.length)
+		);
+		if (blocking.length) {
+			dialog.get_primary_btn().prop("disabled", true);
+		}
+		dialog.show();
+	}
+
+	_buildTransferPreviewHTML(items, pendingDrafts, blockingCount) {
+		const esc = frappe.utils.escape_html;
+		const fmt = (value) => flt(value, 3);
+		const draftLinks = pendingDrafts
+			.map((name) => `<a href="/app/stock-entry/${encodeURIComponent(name)}">${esc(name)}</a>`)
+			.join(", ");
+
+		const rows = items
+			.map((row) => {
+				const short = row.shortfall > 0;
+				const status = !short
+					? ""
+					: row.negative_allowed
+					? `<span class="indicator-pill orange">${__("Negative stock allowed")}</span>`
+					: `<span class="indicator-pill red">${__("Insufficient stock")}</span>`;
+				return `
+				<tr${short ? ' style="background: var(--surface-red-1, var(--bg-red));"' : ""}>
+					<td>
+						${esc(row.item_name || row.item_code)}
+						<div class="text-muted small">${esc(row.item_code)}</div>
+					</td>
+					<td>${esc(row.s_warehouse)}</td>
+					<td class="text-right">${fmt(row.transfer_qty)} ${esc(row.stock_uom || "")}</td>
+					<td class="text-right" title="${esc(
+						__("In stock: {0} · Reserved for other documents: {1}", [
+							fmt(row.actual_qty),
+							fmt(row.reserved_qty),
+						])
+					)}">${fmt(row.available_qty)}</td>
+					<td class="text-right">${short ? `<strong>${fmt(row.shortfall)}</strong>` : "—"}</td>
+					<td>${status}</td>
+				</tr>`;
+			})
+			.join("");
+
+		return `
+		${
+			pendingDrafts.length
+				? `<div class="alert alert-warning" role="status">
+					${__("A draft transfer already exists: {0}. Complete it instead of creating a new one.", [draftLinks])}
+				</div>`
+				: ""
+		}
+		${
+			blockingCount
+				? `<div class="alert alert-danger" role="alert">
+					${__(
+						"{0} item(s) lack stock in their source warehouse. Receive or move stock first, or open the Stock Entry to adjust quantities.",
+						[blockingCount]
+					)}
+				</div>`
+				: ""
+		}
+		<div class="table-responsive">
+			<table class="table table-bordered table-sm">
+				<thead>
+					<tr>
+						<th scope="col">${__("Item")}</th>
+						<th scope="col">${__("Source Warehouse")}</th>
+						<th scope="col" class="text-right">${__("To Transfer")}</th>
+						<th scope="col" class="text-right">${__("Available")}</th>
+						<th scope="col" class="text-right">${__("Shortfall")}</th>
+						<th scope="col"><span class="sr-only">${__("Status")}</span></th>
+					</tr>
+				</thead>
+				<tbody>${rows || `<tr><td colspan="6" class="text-muted">${__("No materials to transfer")}</td></tr>`}</tbody>
+			</table>
+		</div>`;
 	}
 
 	_createFinishedGoodsManually() {

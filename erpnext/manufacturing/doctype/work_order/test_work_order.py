@@ -182,6 +182,35 @@ class TestWorkOrder(ERPNextTestSuite):
 			"the row that did have stock must be rolled back as well",
 		)
 
+	def test_transfer_preview_follows_requested_qty(self):  # @dokos
+		"""@dokos: the Work Order transfer preview sizes rows on the qty the operator entered
+		and reports the shortfall the submit would hit, without creating a Stock Entry."""
+		from erpnext.manufacturing.utils import get_transfer_preview
+
+		source = "_Test Warehouse - _TC"
+		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
+		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
+		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
+		entries_before = frappe.db.count("Stock Entry")
+
+		one = {
+			row["item_code"]: row for row in get_transfer_preview(work_order=wo_order.name, qty=1)["items"]
+		}
+		two = {
+			row["item_code"]: row for row in get_transfer_preview(work_order=wo_order.name, qty=2)["items"]
+		}
+
+		self.assertEqual(frappe.db.count("Stock Entry"), entries_before)
+		self.assertEqual(set(one), set(two))
+		for item_code in one:
+			self.assertEqual(two[item_code]["transfer_qty"], one[item_code]["transfer_qty"] * 2)
+			self.assertEqual(two[item_code]["s_warehouse"], source)
+		self.assertEqual(two["_Test Item"]["shortfall"], 0)
+		self.assertTrue(
+			any(row["shortfall"] > 0 for code, row in two.items() if code != "_Test Item"),
+			"the unstocked raw material must report a shortfall",
+		)
+
 	def test_quick_create_finished_goods_keeps_draft_on_insufficient_stock(self):  # @dokos
 		"""@dokos: the Manufacture quick action rolls its submit back the same way."""
 		from erpnext.manufacturing.doctype.work_order.work_order import quick_create_finished_goods
