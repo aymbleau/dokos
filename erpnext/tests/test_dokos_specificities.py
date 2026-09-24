@@ -672,6 +672,10 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
 - erpnext.bundle.js keeps ./utils/event_slot_booking_quick_entry (marker-less dokos-only
   entry point; PR #58839 pasted its new item_quick_entry import ON that line) -> HERE
   (TestDokosErpnextBundleImports; + structural "every *_quick_entry.js is bundled" guard)
+- erpnext.bundle.js keeps payment_request_panel, payment_collection, supply_coverage
+  (PR #59321 pasted its tail-appended stock_balance_report import over all 8 dokos
+  imports) -> HERE (TestDokosErpnextBundleImports; + structural "every module in
+  public/js/{accounts,stock}/ is imported" guard)
 
 Postgres zero-divisor guards (PR #56368)
 - get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
