@@ -176,7 +176,7 @@ def item_query(
 	searchfield: str,
 	start: int,
 	page_len: int,
-	filters: dict | str | None = None,
+	filters: dict | list | str | None,
 	as_dict: bool = False,
 ):
 	"""
@@ -318,9 +318,29 @@ def item_query(
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def bom(
+def subcontracted_item_query(
 	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict | str | None = None
 ):
+	"""Sub-contracted stock items with a default BOM of their own or of their template."""
+	bom_filter = ["default_bom", "is", "set"]
+	if templates := frappe.get_all(
+		"Item", filters={"has_variants": 1, "default_bom": ["is", "set"]}, pluck="name"
+	):
+		bom_filter = [bom_filter, "or", ["variant_of", "in", templates]]
+
+	subcontracted_filters = [
+		["is_stock_item", "=", 1],
+		"and",
+		["is_sub_contracted_item", "=", 1],
+		"and",
+		bom_filter,
+	]
+	return item_query(doctype, txt, searchfield, start, page_len, subcontracted_filters)
+
+
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def bom(doctype, txt, searchfield, start, page_len, filters):
 	doctype = "BOM"
 	conditions = []
 	fields = get_fields(doctype, ["name", "item"])
