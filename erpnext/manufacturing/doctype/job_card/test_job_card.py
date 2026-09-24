@@ -356,6 +356,54 @@ class TestJobCard(ERPNextTestSuite):
 		)
 		self.assertEqual(frappe.db.get_value("Job Card", job_card_name, "transferred_qty"), 0)
 
+	def test_transfer_preview_reports_shortfall_without_creating_entries(self):  # @dokos
+		"""@dokos: the operator dashboard preview compares qty to transfer vs. available stock
+		per row, flags the per-Item negative-stock override, lists pending draft transfers, and
+		never creates a Stock Entry itself."""
+		from erpnext.manufacturing.doctype.job_card.job_card import quick_transfer_job_card_materials
+		from erpnext.manufacturing.utils import get_transfer_preview
+
+		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
+		self.transfer_material_against = "Job Card"
+		self.source_warehouse = "Stores - _TC"
+
+		work_order = self.work_order
+		first_rm = work_order.required_items[0]
+		make_stock_entry(
+			item_code=first_rm.item_code,
+			target=self.source_warehouse,
+			qty=first_rm.required_qty * 2,
+			basic_rate=100,
+		)
+		job_card_name = frappe.db.get_value("Job Card", {"work_order": work_order.name})
+		entries_before = frappe.db.count("Stock Entry")
+
+		preview = get_transfer_preview(job_card=job_card_name)
+
+		self.assertEqual(frappe.db.count("Stock Entry"), entries_before)
+		rows = {row["item_code"]: row for row in preview["items"]}
+		self.assertEqual(rows[first_rm.item_code]["shortfall"], 0)
+		short_rows = [row for row in preview["items"] if row["shortfall"] > 0]
+		self.assertTrue(short_rows, "rows without stock must report a shortfall")
+		for row in short_rows:
+			self.assertEqual(row["shortfall"], row["transfer_qty"] - row["available_qty"])
+			self.assertFalse(row["negative_allowed"])
+		self.assertEqual(preview["pending_drafts"], [])
+
+		short_item = short_rows[0]["item_code"]
+		frappe.db.set_value("Item", short_item, "allow_negative_stock", 1)
+		self.addCleanup(frappe.db.set_value, "Item", short_item, "allow_negative_stock", 0)
+		frappe.clear_document_cache("Item", short_item)
+		preview = get_transfer_preview(job_card=job_card_name)
+		rows = {row["item_code"]: row for row in preview["items"]}
+		self.assertTrue(rows[short_item]["negative_allowed"])
+		frappe.db.set_value("Item", short_item, "allow_negative_stock", 0)
+		frappe.clear_document_cache("Item", short_item)
+
+		draft = quick_transfer_job_card_materials(job_card_name)
+		self.assertEqual(frappe.db.get_value("Stock Entry", draft, "docstatus"), 0)
+		self.assertEqual(get_transfer_preview(job_card=job_card_name)["pending_drafts"], [draft])
+
 	def test_job_card_multiple_materials_transfer(self):
 		"Test transferring RMs separately against Job Card with multiple RMs."
 		self.transfer_material_against = "Job Card"
