@@ -48,6 +48,9 @@ import "./financial_statements.js";
 import "./projects/pm/ProjectManagementView.js";
 import "./sales_trends_filters.js";
 import "./purchase_trends_filters.js";
+import "./stock_balance_report.js";
+// @dokos: dokos entry points below — upstream ports append at the tail and have
+// overwritten this block twice (PR #56309, PR #59321); keep new upstream imports above.
 import "./controllers/taxes_table_ui.js"; // @dokos
 import "./utils/item_pricing_dashboard.js"; // @dokos
 import "./utils/party_item_manager.js"; // @dokos

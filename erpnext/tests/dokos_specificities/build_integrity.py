@@ -213,7 +213,17 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 		# @dokos: marker-less dokos-only entry point — PR #58839 pasted its new
 		# `./utils/item_quick_entry` import ON this line instead of appending.
 		"./utils/event_slot_booking_quick_entry",
+		# @dokos: PR #59321 (serial & batch wise stock balance) pasted its tail-appended
+		# `./stock_balance_report.js` import over the whole dokos block, dropping these 3
+		# along with the 5 above.
+		"./accounts/payment_request_panel.js",
+		"./accounts/payment_collection.js",
+		"./stock/supply_coverage.js",
 	)
+
+	# dokos-owned front-end directories: every module in them is a dokos feature entry point
+	# (or a helper of one), so each must be imported by the bundle or by a sibling module.
+	DOKOS_MODULE_DIRS = ("accounts", "stock")
 
 	def _read_bundle(self) -> str:
 		import os
@@ -255,6 +265,38 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 			[],
 			f"quick-entry modules exist but are never imported by erpnext.bundle.js: {unbundled}",
 		)
+
+	def test_every_dokos_module_is_imported(self):
+		"""Structural guard: a module in a dokos-owned directory that nothing imports is dead code.
+
+		The named list above only covers the entry points known today; PR #59321 dropped 8
+		of them at once, 3 of which were not in the list yet. A dropped bundle import raises
+		nothing in the browser — the feature just never loads — so assert reachability: an
+		``import`` from another public/js module, or a ``doctype_js`` path in hooks.py.
+		"""
+		import glob
+		import os
+		import re
+
+		app_path = frappe.get_app_path("erpnext")
+		js_root = os.path.join(app_path, "public/js")
+		with open(os.path.join(app_path, "hooks.py")) as f:
+			hooks = f.read()
+		sources = {}
+		for path in glob.glob(os.path.join(js_root, "**", "*.js"), recursive=True):
+			with open(path) as f:
+				sources[path] = f.read()
+
+		orphans = []
+		for directory in self.DOKOS_MODULE_DIRS:
+			for path in sorted(glob.glob(os.path.join(js_root, directory, "*.js"))):
+				stem = re.escape(os.path.basename(path)[: -len(".js")])
+				pattern = re.compile(rf"""import\b[^;]*?["'][^"']*/{stem}(?:\.js)?["']""")
+				if f'"public/js/{directory}/{os.path.basename(path)}"' in hooks:
+					continue
+				if not any(pattern.search(src) for other, src in sources.items() if other != path):
+					orphans.append(os.path.relpath(path, js_root))
+		self.assertEqual(orphans, [], f"dokos front-end modules are never imported: {orphans}")
 
 	def test_bundle_does_not_resurrect_naming_series(self):
 		# naming_series.js moved to the Dodock framework; the file is deleted in dokos.
