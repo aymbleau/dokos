@@ -7,6 +7,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import inspect
 import os
+import re
 
 import frappe
 
@@ -269,3 +270,30 @@ class TestDokosPaymentRequestBaseUrl(ERPNextTestSuite):
 			"set_payment_request_url must build the link via the argument-free "
 			"get_payment_request_base_url(), not upstream's get_payment_url(payment_gateway)",
 		)
+
+
+class TestDokosPaymentRequestButtonReplaced(ERPNextTestSuite):
+	"""@dokos: Sales Invoice and Sales Order have no technical "Create > Payment Request" button.
+
+	``40caee70ae feat: functional "Request Payment" flow`` replaced it with the single
+	"Request Payment" entry point wired in ``public/js/accounts/payment_collection.js`` (itself
+	gated on ``can_create`` and ``in_create``). Upstream still ships the button, so any port that
+	rewrites the surrounding block brings it back: MR !12051 (upstream PR #59367, which only
+	wraps the Create buttons in permission checks) re-imported upstream's block and put the
+	Payment Request button back on Sales Invoice, next to the dokos one — two entry points for
+	the same action, one of them the technical form the feature was built to hide.
+	"""
+
+	FORM_SCRIPTS = (
+		"accounts/doctype/sales_invoice/sales_invoice.js",
+		"selling/doctype/sales_order/sales_order.js",
+	)
+
+	def test_no_technical_payment_request_button(self):
+		for name in self.FORM_SCRIPTS:
+			with self.subTest(form_script=name):
+				self.assertIsNone(
+					re.search(r'add_custom_button\(\s*__\("Payment Request"\)', _payment_request_js(name)),
+					"the technical Payment Request button is replaced by payment_collection.js's "
+					"'Request Payment' entry point on this doctype",
+				)
