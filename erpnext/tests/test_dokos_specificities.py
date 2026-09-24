@@ -298,6 +298,10 @@ Payment Request from a transaction (PR #57050 / payment-schedule feature ae7f791
   -> HERE (TestDokosPaymentRequestModeOfPayment)
 - Payment Reference rows carry the transaction currency (amount options="currency")
   -> HERE (TestDokosPaymentRequestModeOfPayment)
+- Sales Invoice / Sales Order form scripts carry no technical "Payment Request" button
+  (replaced by payment_collection.js's "Request Payment"; PR #59367 / MR !12051 re-imported
+  upstream's Create block and put it back on Sales Invoice)
+  -> HERE (TestDokosPaymentRequestButtonReplaced)
 
 Payment Request resend email (PR #57201 clobber — mis-offset paste, 4 breakages, 1 marker)
 - the @dokos gateway-fee helpers get_total_fees / get_payment_gateway_fees survive and keep
@@ -896,6 +900,7 @@ from erpnext.tests.dokos_specificities.payment_reconciliation import (
 )
 from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestBaseUrl,
+	TestDokosPaymentRequestButtonReplaced,
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
 )
