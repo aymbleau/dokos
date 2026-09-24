@@ -266,13 +266,75 @@ class Subscription(Document):
 		self.save(ignore_permissions=kwargs.get("ignore_permissions"))
 
 	def restart_subscription(self) -> None:
+		# @dokos: a cancellation still ahead is lifted, not restarted after the fact
+		if (
+			self.status != "Cancelled"
+			and self.cancellation_date
+			and getdate(self.cancellation_date) >= getdate(nowdate())
+		):
+			self.lift_scheduled_cancellation()
+			return
+
 		self.status = "Active"
 		self.current_invoice_start = (
 			add_days(self.cancellation_date, 1) if self.cancellation_date else nowdate()
 		)
+		# @dokos: the period end still sits on the cancellation date, before the new start
+		self.current_invoice_end = SubscriptionPeriod(self).get_next_period_end()
 		self.cancellation_date = None
 		self.prorate_last_invoice = 0
 		self.save()
+
+	# @dokos: a cancellation still ahead only lifts the shortened end, the period under way and its
+	# order carry on. An order generated after the cancellation was scheduled stops short at the
+	# cancellation date, so lifting it would leave the rest of that period unbilled. A cancelled
+	# order no longer bills anything, so it does not block the resume it was cancelled for.
+	def lift_scheduled_cancellation(self) -> None:
+		period = SubscriptionPeriod(self)
+		order = self.get_current_period_order()
+		if (
+			order
+			and order.to_date
+			and getdate(order.to_date) == getdate(self.cancellation_date)
+			and getdate(order.to_date) < getdate(period.get_next_period_end(order.from_date))
+		):
+			frappe.throw(
+				_(
+					"Sales Order {0} only bills this period up to {1}, the cancellation date. Cancel or amend that order before resuming the subscription."
+				).format(order.name, global_date_format(order.to_date))
+			)
+
+		self.track_current_period_order(order)
+		if self.current_invoice_end and getdate(self.current_invoice_end) == getdate(self.cancellation_date):
+			self.current_invoice_end = period.get_next_period_end()
+		self.cancellation_date = None
+		self.prorate_last_invoice = 0
+		self.save()
+
+	# @dokos: looked up by its subscription link rather than the state, so an amended order is
+	# found in place of the cancelled one the state still names
+	def get_current_period_order(self) -> frappe._dict | None:
+		orders = frappe.get_all(
+			"Sales Order",
+			filters={"subscription": self.name, "docstatus": 1, "from_date": self.current_invoice_start},
+			fields=["name", "from_date", "to_date"],
+			order_by="creation desc",
+			limit=1,
+		)
+		return orders[0] if orders else None
+
+	# @dokos: nothing hooks an order's cancellation back to its subscription. A cancelled or deleted
+	# order left in the state reads as unpaid, so the subscription would stay payable and never
+	# order the period again. Only a resume repairs it: an operator may cancel an order on purpose
+	# to leave a period unbilled, and the scheduler must not bill it behind their back.
+	def track_current_period_order(self, order: frappe._dict | None) -> None:
+		tracked_order = self.get_state_value("sales_order")
+		if not tracked_order or frappe.db.exists("Sales Order", {"name": tracked_order, "docstatus": 1}):
+			return
+
+		self.clear_period_state()
+		if order:
+			self.set_state("sales_order", order.name)
 
 	def add_plan(self, plan: str) -> None:
 		plan_doc: SubscriptionPlan = frappe.get_doc("Subscription Plan", plan)  # type: ignore
