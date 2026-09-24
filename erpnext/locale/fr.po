@@ -88403,3 +88403,36 @@ msgstr "— solde de l'ensemble des mouvements comptabilisés antérieurement au
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
 msgstr "← Retour"
+
+msgid "A Job Card or a Work Order is required"
+msgstr "Une carte de travail ou un ordre de fabrication est requis"
+
+msgid "Stock Entry {0} was kept as a draft"
+msgstr "L'écriture de stock {0} a été conservée en brouillon"
+
+msgid "Checking stock…"
+msgstr "Vérification du stock…"
+
+msgid "Negative stock allowed"
+msgstr "Stock négatif autorisé"
+
+msgid "Insufficient stock"
+msgstr "Stock insuffisant"
+
+msgid "In stock: {0} · Reserved for other documents: {1}"
+msgstr "En stock : {0} · Réservé pour d'autres documents : {1}"
+
+msgid "A draft transfer already exists: {0}. Complete it instead of creating a new one."
+msgstr "Un transfert en brouillon existe déjà : {0}. Complétez-le plutôt que d'en créer un nouveau."
+
+msgid "{0} item(s) lack stock in their source warehouse. Receive or move stock first, or open the Stock Entry to adjust quantities."
+msgstr "{0} article(s) manquent de stock dans leur entrepôt source. Réceptionnez ou déplacez d'abord du stock, ou ouvrez l'écriture de stock pour ajuster les quantités."
+
+msgid "To Transfer"
+msgstr "À transférer"
+
+msgid "Shortfall"
+msgstr "Manquant"
+
+msgid "No materials to transfer"
+msgstr "Aucune matière à transférer"
