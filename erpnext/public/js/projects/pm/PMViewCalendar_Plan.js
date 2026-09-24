@@ -14,12 +14,14 @@ import {
 	activityColor,
 	avatar,
 	avatarStack,
+	formatDay,
 	formatHours,
 	formatMinutes,
 	h,
 	icon,
 	projectStatusPill,
 	renderChip,
+	safeBoldHtml,
 	swatch,
 	taskStatusDot,
 	ymd,
@@ -46,10 +48,6 @@ const addDays = (date, days) => moment(date, "YYYY-MM-DD").add(days, "days").for
 const datePart = (value) => (value ? String(value).slice(0, 10) : null);
 /** Whole days between two local midnights (rounded: a DST day lasts 23 or 25 hours). */
 const dayDelta = (from, to) => Math.round(moment(to).diff(moment(from), "hours") / 24);
-
-/** Server messages echo the typed text inside <b>: escape everything but that tag. */
-const safeBoldHtml = (message) =>
-	frappe.utils.escape_html(String(message ?? "")).replace(/&lt;(\/?)(b|strong)&gt;/g, "<$1$2>");
 
 /** @dokos */
 export class PMViewCalendar_Plan extends PMViewBaseCalendar {
@@ -276,10 +274,10 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				extendedProps: {
 					kind: "chip",
 					data: ev,
-					color: activityColor(ev.activity_type, ev.activity_color),
+					color: activityColor(ev.activity_type, ev.activity_color, ev.project), // @dokos: hash fallback
 					tooltip: [
 						employee.employee_name || ev.employee,
-						moment(ev.date).format("ddd D MMM"),
+						formatDay(ev.date, "weekdayDayMonth"),
 						[formatMinutes(ev.minutes), ev.activity_type && __(ev.activity_type)]
 							.filter(Boolean)
 							.join(" "),
@@ -331,7 +329,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 						task,
 						assignees,
 						activityType: type?.name,
-						color: type ? activityColor(type.name, type.color) : null,
+						color: activityColor(type?.name, type?.color, project.name),
 					},
 				});
 			}

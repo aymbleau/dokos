@@ -42,6 +42,14 @@ export function h(tag, props = {}, ...children) {
 	return node;
 }
 
+/**
+ * @dokos: server messages echo the typed text inside <b>/<strong>: escape everything but
+ * that tag.
+ */
+export function safeBoldHtml(message) {
+	return frappe.utils.escape_html(String(message ?? "")).replace(/&lt;(\/?)(b|strong)&gt;/g, "<$1$2>");
+}
+
 /** @dokos: an icon of the desk sprite (trusted markup from frappe.utils.icon). */
 export function icon(name, size = "sm") {
 	const span = document.createElement("span");
@@ -72,14 +80,18 @@ export function formatHours(hours) {
 }
 
 /**
- * @dokos: color of an activity type: its own `color`, else a stable hash color.
+ * @dokos: color of an activity type: its own `color`, else a stable hash color of the
+ * activity type name, else of `fallbackKey` (e.g. the project), else grey.
  * @param {string?} activityType
  * @param {string?} color
+ * @param {string?} [fallbackKey]
  */
-export function activityColor(activityType, color) {
+export function activityColor(activityType, color, fallbackKey) {
+	const hashKey = activityType || fallbackKey;
 	if (color && frappe.ui.color.validate_hex(color)) return color;
-	if (color) return frappe.ui.color.get_color_shade(color, "default") || hashColor(activityType);
-	return activityType ? hashColor(activityType) : "var(--gray-500)";
+	const shade = color && frappe.ui.color.get_color_shade(color, "default");
+	if (shade) return shade;
+	return hashKey ? hashColor(hashKey) : "var(--gray-500)";
 }
 
 let activityTypesPromise = null;
@@ -136,8 +148,10 @@ export function swatch(color) {
 }
 
 /**
- * @dokos: avatar of an employee (image, else initials on a palette color).
- * @param {{employee_name?: string, image?: string, employee?: string}} person
+ * @dokos: avatar of an employee: initials on a palette color, covered by the employee
+ * (or linked user) image once it has loaded. A broken image (404/500) is dropped so the
+ * initials stay visible instead of an empty grey circle.
+ * @param {{employee_name?: string, image?: string, employee?: string, user_id?: string}} person
  * @param {"xs"|"sm"|"md"} [size]
  */
 export function avatar(person, size = "sm") {
@@ -146,18 +160,28 @@ export function avatar(person, size = "sm") {
 		class: ["avatar", `pm-avatar pm-avatar--${size}`],
 		title: name,
 	});
-	const frame = h("span", { class: "avatar-frame" });
-	if (person?.image) {
-		frame.style.backgroundImage = `url("${encodeURI(person.image)}")`;
-		frame.style.backgroundSize = "cover";
-	} else {
-		const [bg, fg] = frappe.get_palette(name) || [];
-		frame.classList.add("standard-image");
-		if (bg) frame.style.backgroundColor = `var(${bg})`;
-		if (fg) frame.style.color = `var(${fg})`;
-		frame.textContent = frappe.get_abbr(name, 2);
-	}
+	const [bg, fg] = frappe.get_palette(name) || [];
+	const frame = h("span", {
+		class: "avatar-frame standard-image",
+		text: frappe.get_abbr(name, 2),
+		style: {
+			backgroundColor: bg ? `var(${bg})` : null,
+			color: fg ? `var(${fg})` : null,
+		},
+	});
 	node.append(frame);
+
+	const image = person?.image || (person?.user_id && frappe.user_info(person.user_id)?.image);
+	if (image) {
+		const img = h("img", {
+			class: "pm-avatar-img",
+			alt: "",
+			attrs: { "aria-hidden": "true" },
+			on: { error: () => img.remove() },
+		});
+		img.src = image;
+		node.append(img);
+	}
 	return node;
 }
 
@@ -219,6 +243,63 @@ export function taskStatusDot(status) {
 		title: __(status || "Open"),
 		attrs: { role: "img", "aria-label": __(status || "Open") },
 	});
+}
+
+// -----------------------------------------------------------------------------------
+// @dokos: localized dates. moment's locale data is not loaded in the desk (its "fr"
+// locale formats in English), so labels go through Intl in the user language.
+// -----------------------------------------------------------------------------------
+
+const dateFormatters = new Map();
+/** @dokos: cached Intl.DateTimeFormat in the user language (falls back to the browser's). */
+function dateFormatter(options) {
+	const key = JSON.stringify(options);
+	if (!dateFormatters.has(key)) {
+		let formatter;
+		try {
+			formatter = new Intl.DateTimeFormat(frappe.boot?.lang || undefined, options);
+		} catch {
+			formatter = new Intl.DateTimeFormat(undefined, options);
+		}
+		dateFormatters.set(key, formatter);
+	}
+	return dateFormatters.get(key);
+}
+
+/** @dokos: local Date of an ISO day "YYYY-MM-DD" (or any moment-able value). */
+function toDate(day) {
+	return moment(day, "YYYY-MM-DD").toDate();
+}
+
+/** @dokos: named date formats of the view (Intl options). */
+const DATE_FORMATS = {
+	weekday: { weekday: "short" }, // "mar." / "Tue"
+	weekdayDay: { weekday: "short", day: "numeric" }, // "mar. 22" / "22 Tue"
+	weekdayDayMonth: { weekday: "short", day: "numeric", month: "short" }, // "mar. 22 sept."
+	longDay: { weekday: "long", day: "numeric", month: "long" }, // "mardi 22 septembre"
+	fullDay: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+};
+
+/**
+ * @dokos: a day formatted in the user language.
+ * @param {string|Date} day ISO day or Date
+ * @param {keyof DATE_FORMATS} [format]
+ */
+export function formatDay(day, format = "weekdayDay") {
+	return dateFormatter(DATE_FORMATS[format] || DATE_FORMATS.weekdayDay).format(toDate(day));
+}
+
+/**
+ * @dokos: "21–27 sept. 2026" / "28 sept. – 4 oct. 2026" in the user language.
+ * @param {string} start ISO day
+ * @param {string} end ISO day
+ */
+export function formatDayRange(start, end) {
+	const formatter = dateFormatter({ day: "numeric", month: "short", year: "numeric" });
+	if (typeof formatter.formatRange === "function") {
+		return formatter.formatRange(toDate(start), toDate(end));
+	}
+	return `${formatter.format(toDate(start))} – ${formatter.format(toDate(end))}`;
 }
 
 /** @dokos: YYYY-MM-DD of a Date / moment-able value. */
