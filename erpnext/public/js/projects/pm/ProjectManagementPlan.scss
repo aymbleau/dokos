@@ -96,11 +96,24 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 }
 
 .pm-avatar {
+	position: relative;
 	flex-shrink: 0;
 
 	.avatar-frame {
 		font-size: 10px;
 		font-weight: var(--weight-semibold, 600);
+		line-height: 1;
+		overflow: hidden;
+	}
+
+	// @dokos: the image covers the initials; it is removed when it fails to load
+	.pm-avatar-img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 50%;
 	}
 
 	&--xs {
@@ -208,6 +221,15 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 		background: var(--bg-red) !important;
 		box-shadow: inset 0 0 0 1px var(--red-500);
 		color: var(--text-on-red) !important;
+	}
+}
+
+// @dokos: the desk calendar fades past events to 0.5, which reads as "disabled";
+// past chips and task bars stay readable, only slightly muted.
+.fc--project-management-view .fc-event.fc-event-past {
+	&.pm-chip,
+	&.pm-task-bar {
+		opacity: 0.8;
 	}
 }
 

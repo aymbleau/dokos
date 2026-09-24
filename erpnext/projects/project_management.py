@@ -396,13 +396,19 @@ def _assign_task_to_employee(task: str, employee: str | None) -> bool:  # @dokos
 	return True
 
 
-def _daily_duration(expected_time, start, end) -> int:  # @dokos
-	"""Seconds per day (rounded to minutes) spreading ``expected_time`` hours over the
-	calendar days of [start, end] — Task Assignments apply their duration to every day."""
-	days = (getdate(end) - getdate(start)).days + 1
-	if days <= 0 or flt(expected_time) <= 0:
-		return 0
-	return 60 * round(flt(expected_time) * 60 / days)
+def _working_stretches(employee: str, start, end) -> list[tuple[datetime.date, datetime.date]]:  # @dokos
+	"""Contiguous runs of days of [start, end] where ``employee`` has a capacity > 0
+	(contract, holidays and leaves applied, see ``capacity.get_capacity``)."""
+	per_day = get_capacity([employee], start, end).get(employee, {})
+	stretches = []
+	for day in date_range(start, end):
+		if not per_day.get(day.isoformat()):
+			continue
+		if stretches and stretches[-1][1] == day - datetime.timedelta(days=1):
+			stretches[-1] = (stretches[-1][0], day)
+		else:
+			stretches.append((day, day))
+	return stretches
 
 
 def _make_task_assignment(project, task, activity_type, employee, start, end, duration) -> str:  # @dokos
@@ -422,12 +428,61 @@ def _make_task_assignment(project, task, activity_type, employee, start, end, du
 	return ta.name
 
 
+def _plan_assignments(
+	project,
+	task,
+	activity_type,
+	employee,
+	start,
+	end,
+	*,
+	total_hours: float | None = None,
+	daily_seconds: int | None = None,
+	warnings: list | None = None,
+) -> list[str]:  # @dokos
+	"""Create the Task Assignments of ``employee`` over [start, end], skipping the days
+	without capacity (weekends, holidays, leaves): one assignment per contiguous working
+	stretch, since an assignment applies its duration to every day it covers.
+
+	The daily duration is either ``daily_seconds`` or ``total_hours`` spread over the
+	working days (rounded to minutes). Without any working day in the range, the whole
+	range is used and a warning is appended to ``warnings``."""
+	start, end = getdate(start), getdate(end or start)
+	if end < start:
+		start, end = end, start
+	stretches = _working_stretches(employee, start, end)
+	no_working_day = not stretches
+	if no_working_day:
+		stretches = [(start, end)]
+
+	if daily_seconds is None:
+		days = sum((last - first).days + 1 for first, last in stretches)
+		daily_seconds = 60 * round(flt(total_hours) * 60 / days) if flt(total_hours) > 0 else 0
+	if daily_seconds <= 0:
+		return []
+
+	if no_working_day and warnings is not None:
+		warnings.append(
+			_("{0} has no working day between {1} and {2}: the assignment covers the whole period").format(
+				frappe.bold(frappe.db.get_value("Employee", employee, "employee_name") or employee),
+				frappe.format(start, "Date"),
+				frappe.format(end, "Date"),
+			)
+		)
+
+	return [
+		_make_task_assignment(project, task, activity_type, employee, first, last, daily_seconds)
+		for first, last in stretches
+	]
+
+
 @frappe.whitelist()
 def create_task_quick(project: str, text: str) -> dict:  # @dokos
 	"""Create a Task from a one-line entry (see ``parse_quick_task``), assign it to the
-	parsed employee and, with dates and a duration, create the Task Assignment.
+	parsed employee and, with dates and a duration, create the Task Assignments (one per
+	working stretch of the employee, see ``_plan_assignments``).
 
-	Returns ``{"task", "task_assignment", "parsed", "warnings"}``."""
+	Returns ``{"task", "task_assignment" (first one), "task_assignments", "parsed", "warnings"}``."""
 	frappe.has_permission("Task", "create", throw=True)
 	frappe.has_permission("Project", "read", doc=project, throw=True)
 
@@ -465,23 +520,28 @@ def create_task_quick(project: str, text: str) -> dict:  # @dokos
 	if employee and not _assign_task_to_employee(task.name, employee):
 		warnings.append(_("Employee {0} has no user: the task was not assigned").format(employee))
 
-	task_assignment = None
+	task_assignments = []
 	if employee and parsed["exp_start_date"]:
-		duration = _daily_duration(parsed["expected_time"], parsed["exp_start_date"], parsed["exp_end_date"])
-		if duration:
-			task_assignment = _make_task_assignment(
-				project,
-				task.name,
-				parsed["activity_type"],
-				employee,
-				parsed["exp_start_date"],
-				parsed["exp_end_date"],
-				duration,
-			)
-		else:
+		task_assignments = _plan_assignments(
+			project,
+			task.name,
+			parsed["activity_type"],
+			employee,
+			parsed["exp_start_date"],
+			parsed["exp_end_date"],
+			total_hours=parsed["expected_time"],
+			warnings=warnings,
+		)
+		if not task_assignments:
 			warnings.append(_("No duration given: no assignment was planned"))
 
-	return {"task": task.name, "task_assignment": task_assignment, "parsed": parsed, "warnings": warnings}
+	return {
+		"task": task.name,
+		"task_assignment": task_assignments[0] if task_assignments else None,
+		"task_assignments": task_assignments,
+		"parsed": parsed,
+		"warnings": warnings,
+	}
 
 
 # ---------------------------------------------------------------------------------------
@@ -504,7 +564,10 @@ def create_project_with_plan(
 	  exp_start_date?, exp_end_date?}]; with an employee, dates and expected time a Task
 	  Assignment is created for the task too.
 
-	Returns ``{"project", "tasks": [names], "task_assignments": [names]}``."""
+	Task Assignments only cover the working days of each employee (one per contiguous
+	working stretch, see ``_plan_assignments``).
+
+	Returns ``{"project", "tasks": [names], "task_assignments": [names], "warnings"}``."""
 	frappe.has_permission("Project", "create", throw=True)
 	values = frappe._dict(_parse(project, {}))
 	team = [frappe._dict(r) for r in _parse(team, []) if r and r.get("employee")]
@@ -528,7 +591,7 @@ def create_project_with_plan(
 		}
 	).insert()
 
-	task_names, assignment_names = [], []
+	task_names, assignment_names, warnings = [], [], []
 	for row in tasks:
 		task = frappe.get_doc(
 			{
@@ -543,37 +606,38 @@ def create_project_with_plan(
 		task_names.append(task.name)
 		_assign_task_to_employee(task.name, row.assigned_to)
 		if row.assigned_to and row.exp_start_date and flt(row.expected_time):
-			end = row.exp_end_date or row.exp_start_date
-			if duration := _daily_duration(row.expected_time, row.exp_start_date, end):
-				assignment_names.append(
-					_make_task_assignment(
-						project_doc.name,
-						task.name,
-						row.activity_type,
-						row.assigned_to,
-						row.exp_start_date,
-						end,
-						duration,
-					)
-				)
+			assignment_names += _plan_assignments(
+				project_doc.name,
+				task.name,
+				row.activity_type,
+				row.assigned_to,
+				row.exp_start_date,
+				row.exp_end_date or row.exp_start_date,
+				total_hours=row.expected_time,
+				warnings=warnings,
+			)
 
 	for row in team:
 		duration = cint(row.duration) or round(flt(row.hours) * 3600)
 		if duration <= 0:
 			frappe.throw(_("Please set a daily duration for {0}").format(frappe.bold(row.employee)))
-		assignment_names.append(
-			_make_task_assignment(
-				project_doc.name,
-				None,
-				row.activity_type,
-				row.employee,
-				values.expected_start_date,
-				values.expected_end_date,
-				duration,
-			)
+		assignment_names += _plan_assignments(
+			project_doc.name,
+			None,
+			row.activity_type,
+			row.employee,
+			values.expected_start_date,
+			values.expected_end_date,
+			daily_seconds=duration,
+			warnings=warnings,
 		)
 
-	return {"project": project_doc.name, "tasks": task_names, "task_assignments": assignment_names}
+	return {
+		"project": project_doc.name,
+		"tasks": task_names,
+		"task_assignments": assignment_names,
+		"warnings": warnings,
+	}
 
 
 # ---------------------------------------------------------------------------------------

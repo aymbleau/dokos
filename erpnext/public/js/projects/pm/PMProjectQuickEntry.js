@@ -4,7 +4,7 @@
 // team (one Task Assignment per member over the project dates) and its first tasks,
 // created in one request by `create_project_with_plan`.
 
-import { h } from "./PMRender";
+import { h, safeBoldHtml } from "./PMRender";
 
 const CREATE_METHOD = "erpnext.projects.project_management.create_project_with_plan";
 
@@ -76,7 +76,7 @@ export class PMProjectQuickEntry {
 				{
 					fieldtype: "Table",
 					fieldname: "team",
-					label: __("Team", null, "PM View"),
+					// @dokos: no label, the section break above already says "Team"
 					in_place_edit: true,
 					data: [],
 					fields: [
@@ -110,7 +110,7 @@ export class PMProjectQuickEntry {
 				{
 					fieldtype: "Table",
 					fieldname: "tasks",
-					label: __("Tasks"),
+					// @dokos: no label, the section break above already says "Tasks"
 					in_place_edit: true,
 					data: [],
 					fields: [
@@ -255,6 +255,9 @@ export class PMProjectQuickEntry {
 				message: __("Project {0} created", [link.outerHTML], "PM View"),
 				indicator: "green",
 			});
+			for (const warning of result.warnings || []) {
+				frappe.show_alert({ message: safeBoldHtml(warning), indicator: "orange" }, 8);
+			}
 			this.on_saved?.(result);
 		} finally {
 			this.dialog.enable_primary_action();

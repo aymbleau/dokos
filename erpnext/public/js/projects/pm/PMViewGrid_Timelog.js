@@ -9,7 +9,7 @@
 // make / destroy / refresh / setupLegend and a `fullcalendar` shim for the current date.
 
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
-import { activityColor, getActivityTypeColors, h, icon } from "./PMRender";
+import { activityColor, formatDay, formatDayRange, getActivityTypeColors, h, icon } from "./PMRender";
 import { formatDuration, getCurrentEmployee, parseDuration, viewAsAnotherEmployee } from "./PMUtils";
 
 const API = "erpnext.projects.project_management";
@@ -40,13 +40,9 @@ export function weekDays(date) {
 	return Array.from({ length: 7 }, (_, i) => start.clone().add(i, "days").format("YYYY-MM-DD"));
 }
 
-/** @dokos: "21 – 27 Sep 2026" / "28 Sep – 4 Oct 2026" / "28 Dec 2026 – 3 Jan 2027". */
+/** @dokos: "21–27 sept. 2026" / "28 sept. – 4 oct. 2026" (user language). */
 export function weekLabel(days) {
-	const a = moment(days[0], "YYYY-MM-DD");
-	const b = moment(days[days.length - 1], "YYYY-MM-DD");
-	if (a.year() !== b.year()) return `${a.format("D MMM YYYY")} – ${b.format("D MMM YYYY")}`;
-	if (a.month() !== b.month()) return `${a.format("D MMM")} – ${b.format("D MMM YYYY")}`;
-	return `${a.format("D")} – ${b.format("D MMM YYYY")}`;
+	return formatDayRange(days[0], days[days.length - 1]);
 }
 
 const isWeekend = (day) => moment(day, "YYYY-MM-DD").isoWeekday() >= 6;
@@ -966,13 +962,16 @@ export class PMViewGrid_Timelog {
 			})
 		);
 		for (const day of days) {
-			const m = moment(day, "YYYY-MM-DD");
 			headRow.append(
 				h(
 					"th",
-					{ scope: "col", class: colClass(day), attrs: { "aria-label": m.format("dddd LL") } },
-					h("span", { class: "pm-log-dow", text: m.format("ddd") }),
-					h("span", { class: "pm-log-daynum", text: m.format("D") })
+					{
+						scope: "col",
+						class: colClass(day),
+						attrs: { "aria-label": formatDay(day, "fullDay") },
+					},
+					h("span", { class: "pm-log-dow", text: formatDay(day, "weekday") }),
+					h("span", { class: "pm-log-daynum", text: String(Number(day.slice(8, 10))) })
 				)
 			);
 		}
@@ -988,7 +987,7 @@ export class PMViewGrid_Timelog {
 				h("th", { scope: "row", class: "pm-log-label-col" }, this.renderRowLabel(row))
 			);
 			days.forEach((day, i) => {
-				const dayLabel = moment(day, "YYYY-MM-DD").format("dddd D MMMM");
+				const dayLabel = formatDay(day, "longDay");
 				const ref = this.renderInput(row, i, dayLabel);
 				tr.append(
 					h(
@@ -1123,7 +1122,6 @@ export class PMViewGrid_Timelog {
 			attrs: { role: "group", "aria-label": __("Day", null, "PM View") },
 		});
 		days.forEach((day, i) => {
-			const m = moment(day, "YYYY-MM-DD");
 			const total = h("span", { class: "pm-log-chip-total" });
 			const button = h(
 				"button",
@@ -1133,7 +1131,7 @@ export class PMViewGrid_Timelog {
 					attrs: { "aria-pressed": i === dayIndex ? "true" : "false" },
 					on: { click: () => this.selectDay(i) },
 				},
-				h("span", { class: "pm-log-chip-day", text: `${m.format("ddd")} ${m.format("D")}` }),
+				h("span", { class: "pm-log-chip-day", text: formatDay(day, "weekdayDay") }),
 				total
 			);
 			this.refs.chips.push({ button, total });
@@ -1141,7 +1139,7 @@ export class PMViewGrid_Timelog {
 		});
 		wrapper.append(chips);
 
-		const dayLabel = moment(days[dayIndex], "YYYY-MM-DD").format("dddd D MMMM");
+		const dayLabel = formatDay(days[dayIndex], "longDay");
 		const cards = h("div", { class: "pm-log-cards" });
 		for (const row of this.rows) {
 			const planned = row.planned[dayIndex] || 0;
@@ -1267,15 +1265,19 @@ export class PMViewGrid_Timelog {
 			if (!el) continue;
 			const logged = sum(days.map((_, i) => this.effective(row, i)));
 			const planned = sum(row.planned);
-			el.replaceChildren(
+			// @dokos: native replaceChildren() would render a null child as the text "null"
+			const children = [
 				h("div", { class: "pm-log-row-total", text: logged ? formatDuration(logged) : "—" }),
-				planned
-					? h("div", {
-							class: "pm-log-row-planned text-muted",
-							text: __("of {0}", [formatDuration(planned)], "PM View"),
-					  })
-					: null
-			);
+			];
+			if (planned) {
+				children.push(
+					h("div", {
+						class: "pm-log-row-planned text-muted",
+						text: __("of {0}", [formatDuration(planned)], "PM View"),
+					})
+				);
+			}
+			el.replaceChildren(...children);
 		}
 
 		this.refs.dayTotals.forEach(({ label, fill, bar }, i) => {

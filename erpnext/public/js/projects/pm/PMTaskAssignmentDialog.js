@@ -4,7 +4,15 @@
 // modes): assignees, project/task, activity type, daily duration with presets, live
 // availability of the assignees and splitting around non-working days.
 
-import { activityColor, daysBetween, formatMinutes, getActivityTypeColors, h, swatch } from "./PMRender";
+import {
+	activityColor,
+	daysBetween,
+	formatDay,
+	formatMinutes,
+	getActivityTypeColors,
+	h,
+	swatch,
+} from "./PMRender";
 
 const DOCTYPE = "Task Assignment";
 const AVAILABILITY_METHOD = "erpnext.projects.capacity.get_availability";
@@ -61,6 +69,7 @@ export class PMTaskAssignmentDialog {
 		this.make();
 		this.dialog.show();
 		await this.set_initial_values();
+		if (this.dialog.display) this.focus_first_empty_field(); // @dokos: values may land after "shown"
 		this.render_recent_types();
 		this.render_presets();
 		this.refresh_availability();
@@ -78,6 +87,8 @@ export class PMTaskAssignmentDialog {
 			primary_action: () => this.save(),
 		});
 		this.dialog.$wrapper.addClass("pm-ta-dialog");
+		// @dokos: the default focus lands on "Assigned To", whose dropdown then covers the form
+		this.dialog.focus_on_first_input = () => this.focus_first_empty_field();
 
 		if (!can_write) {
 			this.dialog.get_primary_btn().prop("disabled", true);
@@ -105,6 +116,22 @@ export class PMTaskAssignmentDialog {
 				"warning"
 			);
 		}
+	}
+
+	/**
+	 * @dokos: focus the first empty required field that does not open a popup on focus
+	 * (multiselect, link and date dropdowns would cover the form) — usually the duration.
+	 */
+	focus_first_empty_field() {
+		const popup_types = ["Table MultiSelect", "Link", "Date", "Datetime", "Check"];
+		const field = this.dialog.fields_list.find(
+			(f) =>
+				f.df.reqd &&
+				!popup_types.includes(f.df.fieldtype) &&
+				!f.get_value() &&
+				typeof f.set_focus === "function"
+		);
+		field?.set_focus();
 	}
 
 	get_fields() {
@@ -501,7 +528,7 @@ export class PMTaskAssignmentDialog {
 							class: ["pm-availability-day", over && "is-over", cap === 0 && "is-off"],
 							attrs: { role: "listitem" },
 						},
-						h("span", { class: "pm-availability-date", text: moment(day).format("ddd D") }),
+						h("span", { class: "pm-availability-date", text: formatDay(day, "weekdayDay") }),
 						h(
 							"span",
 							{ class: "pm-bar", attrs: { "aria-hidden": "true" } },

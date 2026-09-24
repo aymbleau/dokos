@@ -75,8 +75,12 @@ export class PMViewCalendar_Assignments extends PMViewBaseCalendar {
 	}
 
 	/** @override */ get_calendar_options() {
+		const options = super.get_calendar_options();
 		return {
-			...super.get_calendar_options(),
+			...options,
+			// @dokos: pmMonth is already labelled "Month"; the global per-view buttonText
+			// wins over a view-level one, so the month grid is relabelled here
+			buttonText: { ...options.buttonText, dayGridMonth: __("Calendar") },
 
 			schedulerLicenseKey: frappe.boot.fullcalendar_scheduler_licence_key,
 			plugins: [

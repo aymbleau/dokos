@@ -189,6 +189,67 @@ class TestQuickCreation(TestProjectManagementBase):  # @dokos
 		durations = sorted(frappe.get_all("Task Assignment", {"project": out["project"]}, pluck="duration"))
 		self.assertEqual(durations, [3600, 2 * 3600, 4 * 3600])
 
+	def _assignments_of(self, names):
+		return [
+			(str(ta.start_date), str(ta.end_date), ta.duration)
+			for ta in sorted(
+				(frappe.get_doc("Task Assignment", n) for n in names), key=lambda ta: ta.start_date
+			)
+		]
+
+	def test_create_task_quick_skips_non_working_days(self):
+		# Friday → Monday: 4h over the 2 working days, one assignment per working stretch
+		out = pm.create_task_quick(self.project.name, "Deploy @dokos-pm-alice 4h 05/03/2027→08/03/2027")
+		self.assertEqual(
+			self._assignments_of(out["task_assignments"]),
+			[("2027-03-05", "2027-03-05", 2 * 3600), ("2027-03-08", "2027-03-08", 2 * 3600)],
+		)
+		self.assertEqual(out["task_assignment"], out["task_assignments"][0])
+		self.assertEqual(out["warnings"], [])
+
+	def test_create_task_quick_without_working_day_falls_back_to_range(self):
+		out = pm.create_task_quick(self.project.name, "Weekend fix @dokos-pm-alice 4h 06/03/2027→07/03/2027")
+		self.assertEqual(
+			self._assignments_of(out["task_assignments"]),
+			[("2027-03-06", "2027-03-07", 2 * 3600)],
+		)
+		self.assertEqual(len(out["warnings"]), 1)
+
+	def test_create_project_with_plan_team_skips_weekends(self):
+		out = pm.create_project_with_plan(
+			{
+				"project_name": "_Test PM Weekend Project",
+				"company": "_Test Company",
+				"expected_start_date": MONDAY,
+				"expected_end_date": self.day(8),  # next Tuesday
+			},
+			team=[{"employee": self.employee, "hours": 4}],
+			tasks=[
+				{
+					"subject": "Across the weekend",
+					"assigned_to": self.other,
+					"expected_time": 6,
+					"exp_start_date": self.day(4),  # Friday
+					"exp_end_date": self.day(8),  # Tuesday
+				}
+			],
+		)
+		team_names = frappe.get_all(
+			"Task Assignment", {"project": out["project"], "task": ("is", "not set")}, pluck="name"
+		)
+		self.assertEqual(
+			self._assignments_of(team_names),
+			[(MONDAY, self.day(4), 4 * 3600), (self.day(7), self.day(8), 4 * 3600)],
+		)
+		task_names = frappe.get_all(
+			"Task Assignment", {"project": out["project"], "task": ("is", "set")}, pluck="name"
+		)
+		self.assertEqual(
+			self._assignments_of(task_names),
+			[(self.day(4), self.day(4), 2 * 3600), (self.day(7), self.day(8), 2 * 3600)],
+		)
+		self.assertEqual(out["warnings"], [])
+
 	def test_create_project_with_team_requires_dates(self):
 		with self.assertRaises(frappe.ValidationError):
 			pm.create_project_with_plan(

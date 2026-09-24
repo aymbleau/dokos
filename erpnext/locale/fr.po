@@ -87378,6 +87378,11 @@ msgstr "{0} a été utilisé {1} fois. La quantité autorisée est dépassée."
 msgid "{0} has been waiting since {1}."
 msgstr "{0} attend depuis le {1}."
 
+#: erpnext/projects/project_management.py:466
+#, python-brace-format
+msgid "{0} has no working day between {1} and {2}: the assignment covers the whole period"
+msgstr "{0} n'a aucun jour travaillé entre le {1} et le {2} : l'affectation couvre toute la période"
+
 #: erpnext/projects/doctype/project/project_dashboard.html:15
 #, python-brace-format
 msgid "{0} hours"

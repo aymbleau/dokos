@@ -143,6 +143,13 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.setup_pm_header();
 	}
 
+	/** @dokos: the calendars load their own range: the list page-size buttons don't apply. */
+	setup_paging_area() {
+		super.setup_paging_area();
+		// `hidden` is !important, it wins over the list's `$paging_area.toggle()`
+		this.$paging_area.addClass("hidden");
+	}
+
 	setup_pm_header() {
 		this.custom_header = document.createElement("div");
 		this.custom_header.className = "pm-view-header flex flex-between p-3";
