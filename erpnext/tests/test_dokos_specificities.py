@@ -460,6 +460,10 @@ Projects (pm view: planning, capacity, time logs)
 - Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
 - add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
+
+package.json (marker-less clobber hotspot, PR #59276 / MR !12008, v5-dev PR #59313 / MR !12077)
+- root postinstall/build keep installing and building the cashflow/ Vite app -> HERE (TestDokosPackageJsonIntegrity)
+- package metadata stays Dodock / Dokos SAS / gitlab.com/dokos  -> HERE (TestDokosPackageJsonIntegrity)
 """
 
 import ast
@@ -7492,3 +7496,34 @@ class TestDokosPMViewEndpoints(ERPNextTestSuite):
 		for path in self.ENDPOINTS:
 			with self.subTest(path=path):
 				self.assertIn(frappe.get_attr(path), frappe.whitelisted, f"{path} is not whitelisted")
+
+
+class TestDokosPackageJsonIntegrity(ERPNextTestSuite):
+	"""@dokos: the root package.json is a marker-less clobber hotspot (JSON takes no comment).
+
+	Dokos ships a second Vite app, ``cashflow/`` (the treasury / cash-flow-forecast widget),
+	that the root ``postinstall`` and ``build`` scripts must install and build next to
+	``banking/``; and the package metadata names Dodock / Dokos SAS, not Frappe. A port that
+	adds a script re-imports upstream's whole file: PR #59276 (MR !12008) and its v5 backport
+	PR #59313 (MR !12077), which only meant to add ``test:js``, dropped the cashflow steps,
+	so ``bench build`` stopped shipping the forecast widget, and restored Frappe's metadata."""
+
+	def _package(self) -> dict:
+		path = Path(frappe.get_app_path("erpnext")).parent / "package.json"
+		return json.loads(path.read_text())
+
+	def test_cashflow_app_is_installed_and_built(self):
+		scripts = self._package()["scripts"]
+		for script in ("postinstall", "build"):
+			self.assertIn(
+				"cd ../cashflow",
+				scripts.get(script, ""),
+				f"package.json `{script}` no longer covers the @dokos cashflow app "
+				"(bench build would stop shipping the cash-flow forecast widget)",
+			)
+
+	def test_package_metadata_stays_dokos(self):
+		package = self._package()
+		self.assertIn("Dodock", package["description"])
+		self.assertIn("gitlab.com/dokos/dokos", package["repository"]["url"])
+		self.assertEqual(package["author"], "Dokos SAS")
