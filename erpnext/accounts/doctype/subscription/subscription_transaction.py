@@ -47,10 +47,11 @@ class SubscriptionTransactionBase:
 
 	def get_start_date(self):
 		if self.subscription.order_generation_days_before_period:
-			# A period under way that was never ordered is ordered late rather than skipped
+			# A period under way with no live order is ordered late rather than skipped. A cancelled
+			# order is left out: it blocks billing from the state until a resume clears it.
 			if self.subscription.current_invoice_start and (
 				getdate(self.subscription.current_invoice_start) >= getdate(nowdate())  # type: ignore
-				or not self.is_current_period_ordered()
+				or not self.subscription.get_current_period_order()
 			):
 				return self.subscription.current_invoice_start
 
@@ -58,19 +59,6 @@ class SubscriptionTransactionBase:
 				return start
 
 		return self.subscription.current_invoice_start or self.subscription.start
-
-	def is_current_period_ordered(self) -> bool:
-		# A cancelled order counts: an operator may cancel it to leave the period unbilled on purpose
-		return bool(
-			frappe.db.exists(
-				"Sales Order",
-				{
-					"subscription": self.subscription.name,
-					"from_date": self.subscription.current_invoice_start,
-					"docstatus": ("!=", 0),
-				},
-			)
-		)
 
 	def get_end_date(self):
 		if self.subscription.order_generation_days_before_period:

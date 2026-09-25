@@ -1273,6 +1273,55 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(renewal.net_total, flt(150 * consumed_days / plan_days, 2))
 		self.assertEqual(getdate(subscription.current_invoice_end), cancellation_date)
 
+	def test_resuming_after_cancelling_the_cut_short_order_orders_the_period_under_way(self):
+		# @dokos: with orders generated ahead, the cancelled cut-short order still counted as the
+		# period's order, so the resume ordered the next period early and left this one unbilled
+		frappe.flags.current_date = today()
+		period_start = add_days(today(), -8)
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": period_start, "recurrence_period": "Yearly Generate 10 Days Before"}
+		)
+		cancellation_date = add_days(today(), 5)
+		subscription.cancel_subscription(cancellation_date=cancellation_date)
+		subscription.reload()
+		subscription.process()
+		sales_order = subscription.get_state_value("sales_order")
+		self.assertEqual(
+			frappe.db.get_value("Sales Order", sales_order, "to_date"), getdate(cancellation_date)
+		)
+
+		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
+		frappe.get_doc("Sales Order", sales_order).cancel()
+		subscription.reload()
+		subscription.restart_subscription()
+
+		subscription.reload()
+		subscription.process()
+		reordered = frappe.get_doc("Sales Order", subscription.get_state_value("sales_order"))
+		self.assertEqual(
+			(reordered.from_date, reordered.to_date),
+			(getdate(period_start), SubscriptionPeriod(subscription).get_next_period_end(period_start)),
+		)
+
+	def test_cancelling_the_order_leaves_the_period_unbilled_until_a_resume(self):
+		# @dokos: get_start_date ignores cancelled orders because the state keeps a period whose order
+		# an operator cancelled on purpose from being ordered again, even at the renewal
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Yearly Generate 10 Days Before"}
+		)
+		subscription.process()
+		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
+		frappe.get_doc("Sales Order", subscription.get_state_value("sales_order")).cancel()
+
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
+		subscription.process()
+
+		self.assertFalse(
+			frappe.get_all("Sales Order", filters={"subscription": subscription.name, "docstatus": 1})
+		)
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
