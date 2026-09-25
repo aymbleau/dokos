@@ -2,13 +2,20 @@
 	<div
 		class="overflow-hidden rounded-lg border border-outline-gray-1 bg-surface-base"
 		:class="{ 'opacity-60': loading }"
+		:aria-busy="loading"
 	>
 		<div ref="scroller" class="cf-grid-scroll">
 			<table class="w-full min-w-[960px] border-separate border-spacing-0 text-sm">
+				<caption class="sr-only">
+					{{
+						__("Cash flow forecast by category and period")
+					}}
+				</caption>
 				<thead>
 					<tr>
 						<th
-							class="sticky left-0 top-0 z-30 min-w-[260px] border-b border-outline-gray-2 bg-surface-base px-3 py-2 text-left font-medium text-ink-gray-5"
+							scope="col"
+							class="sticky left-0 top-0 z-30 min-w-[260px] border-b border-outline-gray-2 bg-surface-base px-3 py-2 text-left font-medium text-ink-gray-6"
 						>
 							{{ __("Category") }}
 						</th>
@@ -16,8 +23,9 @@
 							v-for="period in periods"
 							:key="period.key"
 							:data-period="period.key"
+							scope="col"
 							class="sticky top-0 z-20 min-w-[140px] border-b border-outline-gray-2 px-3 py-2 text-right font-medium"
-							:class="period.band === 'current' ? 'text-ink-gray-8' : 'text-ink-gray-5'"
+							:class="period.band === 'current' ? 'text-ink-gray-8' : 'text-ink-gray-6'"
 							:style="
 								period.band === 'current'
 									? { background: 'var(--cf-highlight)' }
@@ -25,7 +33,7 @@
 							"
 						>
 							<span
-								class="block text-[10px] font-semibold uppercase tracking-wide text-ink-gray-4"
+								class="block text-[11px] font-semibold uppercase tracking-wide text-ink-gray-6"
 								>{{ bandLabel(period.band) }}</span
 							>
 							{{ period.label }}
@@ -34,8 +42,9 @@
 				</thead>
 				<tbody>
 					<tr v-for="row in rows" :key="row.id" :class="rowClass(row)">
-						<td
-							class="sticky left-0 z-10 border-b border-outline-gray-1 px-3 py-0 text-left"
+						<th
+							scope="row"
+							class="sticky left-0 z-10 border-b border-outline-gray-1 px-3 py-0 text-left [font-weight:inherit]"
 							:class="labelClass(row)"
 							:style="{
 								background: 'var(--surface-base)',
@@ -46,14 +55,16 @@
 								<button
 									v-if="row.type === 'category' && row.is_group"
 									type="button"
-									class="w-4 text-ink-gray-4 hover:text-ink-gray-7"
-									:aria-label="collapsed.has(row.id) ? __('Expand') : __('Collapse')"
+									class="w-4 rounded text-ink-gray-6 hover:text-ink-gray-8 focus-visible:focus-ring"
+									:aria-label="__('Categories under {0}', [row.label])"
+									:aria-expanded="!collapsed.has(row.id)"
 									@click="toggle(row.id)"
 								>
-									{{ collapsed.has(row.id) ? "▸" : "▾" }}
+									<span aria-hidden="true">{{ collapsed.has(row.id) ? "▸" : "▾" }}</span>
 								</button>
 								<i
 									v-else-if="row.type === 'category' && row.color"
+									aria-hidden="true"
 									class="inline-block h-1.5 w-1.5 rounded-full"
 									:style="{ background: row.color }"
 								></i>
@@ -67,7 +78,7 @@
 									>{{ __("{0} to sort", [uncategorisedCount(row)]) }}</Badge
 								>
 							</div>
-						</td>
+						</th>
 						<td
 							v-for="period in periods"
 							:key="period.key"
@@ -78,29 +89,47 @@
 									? { background: 'var(--cf-highlight)' }
 									: undefined
 							"
-							@click="onClick(row, period)"
-							@dblclick="onDoubleClick(row, period)"
 						>
 							<template v-if="row.type !== 'section'">
+								<!-- a real button: the drill-down is reached with Tab and Enter, the editor
+								     with F2, and the toolbar below shows on focus as well as on hover -->
+								<button
+									v-if="isOpenable(row)"
+									type="button"
+									class="-mx-3 flex h-[34px] w-[calc(100%+1.5rem)] items-center justify-end px-3 focus-visible:focus-ring"
+									@click="onClick(row, period, $event)"
+									@dblclick="onDoubleClick(row, period)"
+									@keydown="onKeydown($event, row, period)"
+								>
+									<span class="sr-only">{{ row.label }}, {{ period.label }}: </span>
+									<CellValue
+										:cell="displayCell(row, period)"
+										:currency="currency"
+										:is-balance="false"
+									/>
+								</button>
 								<CellValue
+									v-else
 									:cell="displayCell(row, period)"
 									:currency="currency"
 									:is-balance="row.type === 'opening' || row.type === 'closing'"
 								/>
 								<div
 									v-if="isEditable(row, period)"
-									class="absolute -top-6 right-1 z-20 hidden gap-0.5 rounded-md border border-outline-gray-2 bg-surface-base p-0.5 shadow-md group-hover:flex"
+									class="absolute -top-6 right-1 z-20 hidden gap-0.5 rounded-md border border-outline-gray-2 bg-surface-base p-0.5 shadow-md group-focus-within:flex group-hover:flex"
 									@click.stop
 									@dblclick.stop
 								>
 									<button
 										type="button"
-										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8"
+										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8 focus-visible:focus-ring"
 										:title="__('Edit')"
+										:aria-label="__('Edit')"
 										@click="emit('edit-cell', row, period)"
 									>
 										<svg
 											class="h-3.5 w-3.5"
+											aria-hidden="true"
 											viewBox="0 0 24 24"
 											fill="none"
 											stroke="currentColor"
@@ -111,12 +140,14 @@
 									</button>
 									<button
 										type="button"
-										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8"
+										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8 focus-visible:focus-ring"
 										:title="__('Average of past periods')"
+										:aria-label="__('Average of past periods')"
 										@click="emit('generator', row, 'Average of past periods')"
 									>
 										<svg
 											class="h-3.5 w-3.5"
+											aria-hidden="true"
 											viewBox="0 0 24 24"
 											fill="none"
 											stroke="currentColor"
@@ -127,12 +158,14 @@
 									</button>
 									<button
 										type="button"
-										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8"
+										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8 focus-visible:focus-ring"
 										:title="__('Average + growth')"
+										:aria-label="__('Average + growth')"
 										@click="emit('generator', row, 'Custom')"
 									>
 										<svg
 											class="h-3.5 w-3.5"
+											aria-hidden="true"
 											viewBox="0 0 24 24"
 											fill="none"
 											stroke="currentColor"
@@ -143,12 +176,14 @@
 									</button>
 									<button
 										type="button"
-										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8"
+										class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8 focus-visible:focus-ring"
 										:title="__('Fixed value on the horizon')"
+										:aria-label="__('Fixed value on the horizon')"
 										@click="emit('edit-cell', row, period, { propagate: true })"
 									>
 										<svg
 											class="h-3.5 w-3.5"
+											aria-hidden="true"
 											viewBox="0 0 24 24"
 											fill="none"
 											stroke="currentColor"
@@ -160,11 +195,13 @@
 									<Dropdown :options="moreOptions(row)">
 										<button
 											type="button"
-											class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8"
+											class="rounded px-1.5 py-1 text-ink-gray-6 hover:bg-surface-gray-2 hover:text-ink-gray-8 focus-visible:focus-ring"
 											:title="__('More options')"
+											:aria-label="__('More options')"
 										>
 											<svg
 												class="h-3.5 w-3.5"
+												aria-hidden="true"
 												viewBox="0 0 24 24"
 												fill="none"
 												stroke="currentColor"
@@ -237,7 +274,7 @@ function cellClass(row: Row, period: Period) {
 	return {
 		"bg-surface-gray-1": row.type === "section" || row.type === "opening" || row.type === "closing",
 		"border-t border-outline-gray-2": row.type === "total" || row.type === "net",
-		"cursor-pointer hover:bg-surface-gray-2": row.type !== "section" && row.type !== "opening",
+		"cursor-pointer hover:bg-surface-gray-2": isOpenable(row),
 	};
 }
 
@@ -245,14 +282,21 @@ function uncategorisedCount(row: Row) {
 	return Object.values(row.cells).reduce((sum, cell) => sum + (cell.actual_count || 0), 0);
 }
 
+/** Rows whose cells drill down into their documents and bank movements. */
+function isOpenable(row: Row) {
+	return !["section", "opening", "closing", "net", "total"].includes(row.type);
+}
+
 // a double-click fires two clicks first: hold the drill-down long enough to tell them apart
 let pendingClick: ReturnType<typeof setTimeout> | null = null;
 
-function onClick(row: Row, period: Period) {
-	if (row.type === "section" || row.type === "opening" || row.type === "closing" || row.type === "net")
-		return;
-	if (row.type === "total") return;
+function onClick(row: Row, period: Period, event: MouseEvent) {
 	if (pendingClick) clearTimeout(pendingClick);
+	// Enter and Space click with detail 0: no double-click follows, open at once
+	if (event.detail === 0) {
+		emit("open-cell", row, period);
+		return;
+	}
 	pendingClick = setTimeout(() => {
 		pendingClick = null;
 		emit("open-cell", row, period);
@@ -265,6 +309,12 @@ function onDoubleClick(row: Row, period: Period) {
 		pendingClick = null;
 	}
 	if (isEditable(row, period)) emit("edit-cell", row, period);
+}
+
+function onKeydown(event: KeyboardEvent, row: Row, period: Period) {
+	if (event.key !== "F2" || !isEditable(row, period)) return;
+	event.preventDefault();
+	emit("edit-cell", row, period);
 }
 
 function moreOptions(row: Row) {

@@ -2,8 +2,7 @@
 	<section
 		v-if="visible.length"
 		class="rounded-md border border-outline-gray-2 bg-surface-gray-1"
-		role="status"
-		aria-live="polite"
+		:aria-label="__('Forecast checks')"
 	>
 		<button
 			type="button"
@@ -12,9 +11,10 @@
 			aria-controls="cf-diagnostics-list"
 			@click="open = !open"
 		>
-			<span class="shrink-0 text-base" aria-hidden="true">{{ icon(visible[0].severity) }}</span>
+			<SeverityIcon :severity="visible[0].severity" />
 			<span class="flex-1 truncate">
-				<span class="font-medium">{{ headline }}</span>
+				<!-- only the count is announced when it changes, not every expand and collapse -->
+				<span class="font-medium" role="status">{{ headline }}</span>
 				<span class="text-ink-gray-6"> · {{ visible[0].title }}</span>
 			</span>
 			<!-- self-contained strings: a bare "Review" collides with the noun sense elsewhere -->
@@ -29,10 +29,10 @@
 			<li
 				v-for="diagnostic in visible"
 				:key="diagnostic.code"
-				class="rounded border border-outline-gray-1 bg-surface-white p-3"
+				class="rounded border border-outline-gray-1 bg-surface-base p-3"
 			>
 				<div class="flex items-start gap-2">
-					<span class="shrink-0 text-base" aria-hidden="true">{{ icon(diagnostic.severity) }}</span>
+					<SeverityIcon class="mt-0.5" :severity="diagnostic.severity" />
 					<div class="flex-1">
 						<p class="text-sm font-medium">
 							<span class="sr-only">{{ severityLabel(diagnostic.severity) }} · </span>
@@ -104,6 +104,7 @@
 import { computed, ref } from "vue";
 import { Button } from "frappe-ui";
 import { frappeRequest } from "frappe-ui";
+import SeverityIcon from "./SeverityIcon.vue";
 import { __ } from "../translation";
 import { formatMoney } from "../lib/format";
 import type { Diagnostic } from "../types";
@@ -155,11 +156,6 @@ const visible = computed(() =>
 
 const headline = computed(() => __("{0} check(s) need your attention", [visible.value.length]));
 const money = (value: number) => formatMoney(value, props.currency);
-
-function icon(severity: string): string {
-	if (severity === "critical") return "⛔";
-	return severity === "warning" ? "⚠️" : "ℹ️";
-}
 
 function severityLabel(severity: string): string {
 	if (severity === "critical") return __("Critical");
