@@ -1006,6 +1006,32 @@ class TestSubscription(ERPNextTestSuite):
 
 		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
 
+	def test_cancelling_inside_the_next_period_prorates_the_renewal_order(self):
+		# @dokos: with orders generated ahead, the renewal order ran to the full period end whatever
+		# the cancellation date, so a member leaving a few days into that period paid for all of it
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Yearly Generate 10 Days Before"}
+		)
+		subscription.process()
+		self.pay_pending_payment_request(subscription)
+
+		renewal_start = add_days(subscription.current_invoice_end, 1)
+		renewal_end = SubscriptionPeriod(subscription).get_next_period_end(renewal_start)
+		consumed_days = 3
+		cancellation_date = add_days(renewal_start, consumed_days - 1)
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
+		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
+		subscription.process()
+
+		renewal = frappe.get_doc("Sales Order", subscription.get_state_value("sales_order"))
+		plan_days = date_diff(renewal_end, renewal_start) + 1
+		self.assertEqual((renewal.from_date, renewal.to_date), (renewal_start, cancellation_date))
+		self.assertEqual(renewal.net_total, flt(150 * consumed_days / plan_days, 2))
+		self.assertEqual(getdate(subscription.current_invoice_end), cancellation_date)
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
