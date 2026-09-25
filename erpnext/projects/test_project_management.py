@@ -425,7 +425,8 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 		subjects = {t["subject"] for t in project["tasks"]}
 		self.assertEqual(subjects, {"_Test PM planned task", "_Test PM undated task"})
 		planned = next(t for t in project["tasks"] if t["name"] == task.name)
-		self.assertEqual(planned["assigned_employees"], [self.other])
+		# ToDo assignees first, then the employees planned on the task
+		self.assertEqual(planned["assigned_employees"], [self.other, self.employee])
 		self.assertEqual(project["planned_hours"], 17)
 		self.assertEqual(project["allocated_hours"], 18)
 
@@ -440,6 +441,74 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 			frappe.as_json([["Project", "name", "in", [self.project.name, other_project.name]]]),
 		)
 		self.assertEqual({p["name"] for p in plan["projects"]}, {self.project.name, other_project.name})
+
+	def test_team_and_extra_employees(self):
+		carol = make_employee("dokos-pm-carol@example.com", company="_Test Company")
+		make_assignment(self.project.name, self.employee, MONDAY, self.day(1), 4)
+		filters = [["Project", "name", "=", self.project.name]]
+
+		plan = pm.get_plan(MONDAY, self.day(6), filters)
+		self.assertEqual([e["employee"] for e in plan["team"]], [self.employee])
+		self.assertNotIn(carol, plan["capacity"])
+
+		# Extra Team members: capacity and load even without any assignment in the plan
+		plan = pm.get_plan(MONDAY, self.day(6), filters, frappe.as_json([carol, self.employee]))
+		self.assertEqual({e["employee"] for e in plan["team"]}, {self.employee, carol})
+		self.assertEqual(plan["capacity"][carol][MONDAY], 480)
+		self.assertEqual(plan["load"][carol], {})
+		self.assertEqual(
+			[e["employee"] for e in plan["projects"][0]["employees"]], [self.employee]
+		)  # not a project member
+
+		# Unknown employees are ignored
+		plan = pm.get_plan(MONDAY, self.day(6), filters, ["_Test PM unknown employee"])
+		self.assertEqual([e["employee"] for e in plan["team"]], [self.employee])
+
+
+class TestAssignTaskToEmployees(TestProjectManagementBase):  # @dokos
+	def make_task(self):
+		return frappe.get_doc(
+			{"doctype": "Task", "subject": "_Test PM assign task", "project": self.project.name}
+		).insert()
+
+	def test_assigns_users_once(self):
+		task = self.make_task()
+		result = pm.assign_task_to_employees(task.name, frappe.as_json([self.employee, self.other]))
+		self.assertEqual(result["assigned"], ["dokos-pm-alice@example.com", "dokos-pm-bob@example.com"])
+		self.assertEqual(result["without_user"], [])
+		assigned = set(pm._assign_users(frappe.db.get_value("Task", task.name, "_assign")))
+		self.assertEqual(assigned, {"dokos-pm-alice@example.com", "dokos-pm-bob@example.com"})
+
+		# Idempotent: already assigned users are skipped
+		result = pm.assign_task_to_employees(task.name, [self.employee])
+		self.assertEqual(result["assigned"], [])
+		self.assertEqual(
+			frappe.db.count(
+				"ToDo",
+				{
+					"reference_type": "Task",
+					"reference_name": task.name,
+					"allocated_to": "dokos-pm-alice@example.com",
+					"status": "Open",
+				},
+			),
+			1,
+		)
+
+	def test_employee_without_user(self):
+		task = self.make_task()
+		carol = make_employee("dokos-pm-carol@example.com", company="_Test Company")
+		frappe.db.set_value("Employee", carol, "user_id", None)
+		result = pm.assign_task_to_employees(task.name, [carol, self.employee])
+		self.assertEqual(result["without_user"], [carol])
+		self.assertEqual(result["assigned"], ["dokos-pm-alice@example.com"])
+
+	def test_requires_task_write_permission(self):
+		task = self.make_task()
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("dokos-pm-bob@example.com")  # Employee role only
+		with self.assertRaises(frappe.PermissionError):
+			pm.assign_task_to_employees(task.name, [self.employee])
 
 
 class TestWeekGrid(TestProjectManagementBase):  # @dokos
