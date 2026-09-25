@@ -12,7 +12,7 @@ from frappe import _
 from frappe.query_builder.functions import IfNull
 from frappe.utils import add_days, add_to_date, cint, flt, get_datetime, get_first_day_of_week, getdate
 
-from erpnext.projects.capacity import date_range, get_capacity, get_load
+from erpnext.projects.capacity import _clean_employees, date_range, get_capacity, get_load
 
 PLAN_PROJECT_LIMIT = 200  # @dokos
 PLAN_TASK_LIMIT = 5000  # @dokos
@@ -62,11 +62,14 @@ def _overlaps(start, end, range_start, range_end) -> bool:  # @dokos
 
 
 @frappe.whitelist()
-def get_plan(start: str, end: str, filters: str | list | dict | None = None) -> dict:  # @dokos
+def get_plan(
+	start: str, end: str, filters: str | list | dict | None = None, employees: str | list | None = None
+) -> dict:  # @dokos
 	"""Data of the Plan mode for the projects matching the Project list ``filters``.
 
-	Returns ``{projects, events, capacity, load, activity_types}`` — see the docstring of
-	each part below; every date is an ISO string."""
+	``employees`` are extra members of the Team section (added by the planner, readable
+	Employees only). Returns ``{projects, events, team, capacity, load, activity_types}`` —
+	see the docstring of each part below; every date is an ISO string."""
 	start, end = getdate(start), getdate(end)
 	if start > end:
 		frappe.throw(_("The end date must be after the start date"))
@@ -172,6 +175,12 @@ def get_plan(start: str, end: str, filters: str | list | dict | None = None) -> 
 				)
 				allocated_minutes[ta.project] += minutes
 
+	# @dokos: employees planned on a task through a Task Assignment are its assignees too
+	planned_on_task = {}
+	for ta in assignments:
+		if ta.task:
+			planned_on_task.setdefault(ta.task, []).extend(assignees.get(ta.name, []))
+
 	# Tasks: planned budget on every task, rows only for tasks overlapping the range
 	employee_of_user = _employees_by_user(u for t in tasks for u in _assign_users(t._assign))
 	planned_hours = dict.fromkeys(project_names, 0.0)
@@ -181,8 +190,9 @@ def get_plan(start: str, end: str, filters: str | list | dict | None = None) -> 
 		if not _overlaps(t.exp_start_date, t.exp_end_date, start, end):
 			continue
 		users = _assign_users(t._assign)
-		employees = [employee_of_user[u] for u in users if u in employee_of_user]
-		for employee in employees:
+		task_employees = [employee_of_user[u] for u in users if u in employee_of_user]
+		task_employees = list(dict.fromkeys(task_employees + planned_on_task.get(t.name, [])))
+		for employee in task_employees:
 			if employee not in project_employees[t.project]:
 				project_employees[t.project].append(employee)
 		tasks_by_project[t.project].append(
@@ -198,11 +208,18 @@ def get_plan(start: str, end: str, filters: str | list | dict | None = None) -> 
 				"parent_task": t.parent_task,
 				"is_group": cint(t.is_group),
 				"assigned_users": users,
-				"assigned_employees": employees,
+				"assigned_employees": task_employees,
 			}
 		)
 
 	all_employees = list(dict.fromkeys(e for emps in project_employees.values() for e in emps))
+	extra_employees = [e for e in _clean_employees(employees) if e not in all_employees]
+	if extra_employees:
+		# @dokos: extra Team members must be readable by the planner (picked from a Link field)
+		readable = set(
+			frappe.get_list("Employee", filters={"name": ["in", extra_employees]}, pluck="name", limit=0)
+		)
+		all_employees += [e for e in extra_employees if e in readable]
 	employee_info = {}
 	if all_employees:
 		# Only employees already visible through a readable assignment/task are exposed,
@@ -241,11 +258,14 @@ def get_plan(start: str, end: str, filters: str | list | dict | None = None) -> 
 			}
 		)
 
+	team = sorted((_employee(e) for e in all_employees), key=lambda e: (e["employee_name"] or "").lower())
+
 	return {
 		"start": start.isoformat(),
 		"end": end.isoformat(),
 		"projects": result_projects,
 		"events": events,
+		"team": team,
 		"capacity": get_capacity(all_employees, start, end),
 		"load": get_load(all_employees, start, end),
 		"activity_types": [{"name": a.name, "color": a.color} for a in activity_types],
@@ -394,6 +414,25 @@ def _assign_task_to_employee(task: str, employee: str | None) -> bool:  # @dokos
 
 	add_assignment({"assign_to": [user], "doctype": "Task", "name": task})
 	return True
+
+
+@frappe.whitelist()
+def assign_task_to_employees(task: str, employees: str | list) -> dict:  # @dokos
+	"""ToDo-assign ``task`` to the users of ``employees`` (Plan mode "Add to the task's
+	Assigned To"). Users already assigned are skipped. Returns ``{assigned, without_user}``:
+	the users added and the employees that have no user."""
+	frappe.has_permission("Task", "write", task, throw=True)
+	employees = _clean_employees(employees)
+	already = set(_assign_users(frappe.db.get_value("Task", task, "_assign")))
+	assigned, without_user = [], []
+	for employee in employees:
+		user = frappe.db.get_value("Employee", employee, "user_id")
+		if not user:
+			without_user.append(employee)
+		elif user not in already and _assign_task_to_employee(task, employee):
+			already.add(user)
+			assigned.append(user)
+	return {"assigned": assigned, "without_user": without_user}
 
 
 def _working_stretches(employee: str, start, end) -> list[tuple[datetime.date, datetime.date]]:  # @dokos
