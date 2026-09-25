@@ -46,14 +46,14 @@
 								:key="detail.label"
 								class="flex items-baseline justify-between gap-3 text-xs text-ink-gray-7"
 							>
-								<button
+								<a
 									v-if="detail.route"
-									type="button"
-									class="truncate text-left underline underline-offset-2"
-									@click="emit('navigate', detail.route)"
+									:href="targetHref(detailTarget(detail), deskBase)"
+									class="truncate rounded text-left underline underline-offset-2 focus-visible:focus-ring"
+									@click="followLink($event, detailTarget(detail))"
 								>
 									{{ detail.label }}
-								</button>
+								</a>
 								<span v-else class="truncate">{{ detail.label }}</span>
 								<span v-if="detail.amount !== null" class="shrink-0 tabular-nums">{{
 									money(detail.amount)
@@ -105,18 +105,20 @@ import { computed, ref } from "vue";
 import { Button } from "frappe-ui";
 import { frappeRequest } from "frappe-ui";
 import SeverityIcon from "./SeverityIcon.vue";
+import { doc, isNewTabClick, list, route, targetHref, type LinkTarget } from "../lib/links";
 import { __ } from "../translation";
 import { formatMoney } from "../lib/format";
-import type { Diagnostic } from "../types";
+import type { Diagnostic, DiagnosticDetail } from "../types";
 
 const props = defineProps<{
 	diagnostics: Diagnostic[];
 	currency: string;
 	company: string;
+	deskBase: string;
 }>();
 
 const emit = defineEmits<{
-	(event: "navigate", route: string): void;
+	(event: "navigate", target: LinkTarget): void;
 	(event: "changed"): void;
 }>();
 
@@ -162,6 +164,17 @@ function severityLabel(severity: string): string {
 	return severity === "warning" ? __("Warning") : __("Information");
 }
 
+function detailTarget(detail: DiagnosticDetail): LinkTarget {
+	return detail.doctype && detail.name ? doc(detail.doctype, detail.name) : route(detail.route!);
+}
+
+// a real href lets ctrl, cmd, shift and middle clicks open the form in a new tab natively
+function followLink(event: MouseEvent, target: LinkTarget) {
+	if (isNewTabClick(event)) return;
+	event.preventDefault();
+	emit("navigate", target);
+}
+
 function dismiss(diagnostic: Diagnostic) {
 	dismissedAt.value = { ...dismissedAt.value, [diagnostic.code]: signature(diagnostic) };
 	try {
@@ -175,7 +188,10 @@ async function run(diagnostic: Diagnostic) {
 	const action = diagnostic.action;
 	if (!action) return;
 	if (action.route) {
-		emit("navigate", action.route);
+		emit(
+			"navigate",
+			action.doctype ? list(action.doctype, { company: props.company }) : route(action.route)
+		);
 		return;
 	}
 	if (!action.method) return;

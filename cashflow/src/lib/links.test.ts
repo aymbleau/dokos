@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { deskHref, isNewTabClick } from "./links";
+import {
+  deskHref,
+  doc,
+  isNewTabClick,
+  list,
+  opensInDialog,
+  route,
+  single,
+  targetHref,
+} from "./links";
 
 const click = { ctrlKey: false, metaKey: false, shiftKey: false, button: 0 };
 
@@ -31,5 +40,44 @@ describe("isNewTabClick", () => {
     ["middle button", { ...click, button: 1 }],
   ])("is true for a %s click", (_, event) => {
     expect(isNewTabClick(event)).toBe(true);
+  });
+});
+
+describe("targetHref", () => {
+  it("points a document at its form, name encoded", () => {
+    expect(targetHref(doc("Sales Invoice", "ACC SINV/1"), "desk")).toBe(
+      "/desk/sales-invoice/ACC%20SINV%2F1",
+    );
+  });
+
+  it("points a single at its page", () => {
+    expect(targetHref(single("Cash Flow Forecast Settings"), "desk")).toBe(
+      "/desk/cash-flow-forecast-settings",
+    );
+  });
+
+  it("carries a list's filters as route options, blanks left out", () => {
+    expect(
+      targetHref(
+        list("Bank Transaction Rule", { company: "Dokos SAS", forecast_enabled: 1, x: null }),
+        "desk",
+      ),
+    ).toBe("/desk/bank-transaction-rule?company=Dokos+SAS&forecast_enabled=1");
+  });
+
+  it("leaves other routes as they are", () => {
+    expect(targetHref(route("/banking"), "desk")).toBe("/banking");
+  });
+});
+
+describe("opensInDialog", () => {
+  it("keeps documents, singles and lists on the page", () => {
+    expect(opensInDialog(doc("Account", "512"))).toBe(true);
+    expect(opensInDialog(single("Cash Flow Forecast Settings"))).toBe(true);
+    expect(opensInDialog(list("Cash Flow Forecast Scenario"))).toBe(true);
+  });
+
+  it("navigates for full desk pages", () => {
+    expect(opensInDialog(route("/app/query-report/Cash Flow Budget"))).toBe(false);
   });
 });

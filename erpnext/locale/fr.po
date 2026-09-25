@@ -92982,3 +92982,71 @@ msgstr "Week-end"
 msgctxt "PM View"
 msgid "{0} planned out of {1} of tasks"
 msgstr "{0} planifiées sur {1} de tâches"
+
+#: cashflow/src/components/ForecastGrid.vue
+msgid "Cash flow forecast by category and period"
+msgstr "Prévision de trésorerie par catégorie et par période"
+
+#: cashflow/src/components/ForecastGrid.vue
+msgid "Categories under {0}"
+msgstr "Catégories sous {0}"
+
+#: cashflow/src/components/CellValue.vue
+msgid "{0} documents"
+msgstr "{0} documents"
+
+#: cashflow/src/components/CellValue.vue
+msgid "of a forecast of"
+msgstr "sur une prévision de"
+
+#: cashflow/src/components/CellValue.vue
+msgid "below the threshold"
+msgstr "sous le seuil"
+
+#: cashflow/src/components/KpiCards.vue
+msgid "Below the threshold"
+msgstr "Sous le seuil"
+
+#: cashflow/src/components/Toolbar.vue
+msgid "History shown"
+msgstr "Historique affiché"
+
+#: cashflow/src/components/Toolbar.vue
+msgid "Forecast horizon"
+msgstr "Horizon de prévision"
+
+#: cashflow/src/components/Toolbar.vue
+msgid "Forecast basis"
+msgstr "Base de prévision"
+
+#: cashflow/src/components/DiagnosticsBanner.vue
+msgid "Forecast checks"
+msgstr "Contrôles de la prévision"
+
+#: cashflow/src/components/ForecastChart.vue
+msgid "Compared scenario"
+msgstr "Scénario comparé"
+
+#: cashflow/src/components/LinkDialog.vue
+msgid "Back to {0}"
+msgstr "Retour à {0}"
+
+#: cashflow/src/components/LinkDialog.vue
+msgid "Open full list"
+msgstr "Ouvrir la liste complète"
+
+#: cashflow/src/components/DocumentPreview.vue
+msgid "This document could not be opened."
+msgstr "Ce document n'a pas pu être ouvert."
+
+#: cashflow/src/components/DocumentPreview.vue
+msgid "This document has no details to show."
+msgstr "Ce document n'a aucun détail à afficher."
+
+#: cashflow/src/components/ListPreview.vue
+msgid "This list could not be loaded."
+msgstr "Cette liste n'a pas pu être chargée."
+
+#: cashflow/src/components/ListPreview.vue
+msgid "Showing the first {0}: open the full list to see the rest."
+msgstr "Seuls les {0} premiers sont affichés : ouvrez la liste complète pour voir la suite."
