@@ -1,4 +1,6 @@
 # @dokos
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, getdate, today
 
@@ -395,8 +397,22 @@ class TestOpeningBalances(ERPNextTestSuite):
 		self.assertNotIn(income, myunisoft, "The result belongs on 120/129, not on class 7")
 		self.assertIn(block.result_account, myunisoft)
 
+		# @dokos: v5-dev withholds the à-nouveaux from the FEC until the previous exercice has a
+		# Period Closing Voucher (opening_block_is_emitted, d02cdda8eb) — MyUnisoft's PUSH_ALWAYS
+		# does not wait. That gate is guarded in TestDokosFranceRegional; here it is lifted so the
+		# comparison is about the figures, which must be the same block either way.
+		self.assertEqual(
+			get_opening_entries_for_fec(COMPANY, self.fiscal_year, "EUR"),
+			[],
+			"An unclosed previous exercice must keep its à-nouveaux out of the FEC",
+		)
+
 		# And the FEC rows are that same block, only formatted.
-		fec_rows = get_opening_entries_for_fec(COMPANY, self.fiscal_year, "EUR")
+		with patch(
+			"erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.opening_block_is_emitted",
+			return_value=True,
+		):
+			fec_rows = get_opening_entries_for_fec(COMPANY, self.fiscal_year, "EUR")
 		fec_net = {}
 		for row in fec_rows:
 			amount = float(row["Debit"].replace(",", ".")) - float(row["Credit"].replace(",", "."))
