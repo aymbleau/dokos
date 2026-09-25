@@ -92967,3 +92967,18 @@ msgstr "Retirer de mes lignes d'équipe"
 msgctxt "PM View"
 msgid "Remove {0} from my team rows"
 msgstr "Retirer {0} de mes lignes d'équipe"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Nothing planned"
+msgstr "Rien de planifié"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Weekend"
+msgstr "Week-end"
+
+#: erpnext/public/js/projects/pm/PMRecordDialog.js
+msgctxt "PM View"
+msgid "{0} planned out of {1} of tasks"
+msgstr "{0} planifiées sur {1} de tâches"

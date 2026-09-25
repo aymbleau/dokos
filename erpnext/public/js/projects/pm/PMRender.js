@@ -127,15 +127,31 @@ export function clearActivityTypeColors() {
  * @param {number} opts.minutes
  * @param {string?} [opts.activityType]
  * @param {string} [opts.suffix] appended to the hours (e.g. "/d")
+ * @param {boolean} [opts.over] over capacity: a warning mark, not only a color
  * @returns {HTMLElement}
  */
-export function renderChip({ minutes, activityType, suffix = "" }) {
+export function renderChip({ minutes, activityType, suffix = "", over = false }) {
 	return h(
 		"div",
 		{ class: "pm-chip-body" },
-		h("span", { class: "pm-chip-hours", text: formatMinutes(minutes) + suffix }),
+		h("span", { class: "pm-chip-hours" }, over ? overMark() : null, formatMinutes(minutes) + suffix),
 		activityType ? h("span", { class: "pm-chip-type ellipsis", text: __(activityType) }) : null
 	);
+}
+
+const OVER_ICON =
+	'<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 1.5 15 14.5H1z"/></svg>';
+
+/**
+ * @dokos: "over capacity" mark: a triangle (not only a color) and, for screen readers,
+ * the words.
+ * @param {boolean} [withText] add the visually hidden text (off in the legend, which has a label)
+ */
+export function overMark(withText = true) {
+	const mark = h("span", { class: "pm-over-mark" });
+	mark.innerHTML = OVER_ICON; // static markup
+	if (withText) mark.append(h("span", { class: "sr-only", text: __("Over capacity", null, "PM View") }));
+	return mark;
 }
 
 /** @dokos: small colored square used in legends and activity type chips. */
@@ -236,13 +252,17 @@ const TASK_STATUS_CLASS = {
 	Cancelled: "cancelled",
 	Template: "open",
 };
-/** @dokos: status dot of a Task (the status is its accessible label). */
+/** @dokos: status dot of a Task, next to its status in words (`taskStatusLabel`). */
 export function taskStatusDot(status) {
 	return h("span", {
 		class: ["pm-status-dot", `pm-status-dot--${TASK_STATUS_CLASS[status] || "open"}`],
-		title: __(status || "Open"),
-		attrs: { role: "img", "aria-label": __(status || "Open") },
+		attrs: { "aria-hidden": "true" },
 	});
+}
+
+/** @dokos: translated status of a Task. */
+export function taskStatusLabel(status) {
+	return __(status || "Open");
 }
 
 // -----------------------------------------------------------------------------------
