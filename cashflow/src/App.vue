@@ -15,7 +15,8 @@
 
 		<div
 			v-if="error"
-			class="rounded-md border border-outline-red-2 bg-surface-red-1 px-3 py-2 text-sm text-ink-red-4"
+			role="alert"
+			class="rounded-md border border-outline-red-2 bg-surface-red-1 px-3 py-2 text-sm text-ink-red-7"
 		>
 			{{ error }}
 		</div>
@@ -49,6 +50,7 @@
 			}"
 		>
 			<svg
+				aria-hidden="true"
 				class="h-4 w-4 shrink-0"
 				viewBox="0 0 24 24"
 				fill="none"

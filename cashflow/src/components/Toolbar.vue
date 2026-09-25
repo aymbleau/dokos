@@ -2,6 +2,7 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<div class="w-56">
 			<Link
+				:aria-label="__('Company')"
 				doctype="Company"
 				:model-value="filters.company"
 				:placeholder="__('Company')"
@@ -19,17 +20,20 @@
 		<span class="mx-1 h-5 w-px bg-outline-gray-2" aria-hidden="true"></span>
 
 		<TabButtons
+			:aria-label="__('Granularity')"
 			:options="granularities"
 			:model-value="filters.granularity"
 			@update:model-value="(value) => (filters.granularity = value as Granularity)"
 		/>
 
 		<Select
+			:aria-label="__('History shown')"
 			:options="historyOptions"
 			:model-value="String(filters.history_months)"
 			@update:model-value="(value) => (filters.history_months = Number(value))"
 		/>
 		<Select
+			:aria-label="__('Forecast horizon')"
 			:options="horizonOptions"
 			:model-value="String(filters.horizon_months)"
 			@update:model-value="(value) => (filters.horizon_months = Number(value))"
@@ -38,6 +42,7 @@
 		<span class="mx-1 h-5 w-px bg-outline-gray-2" aria-hidden="true"></span>
 
 		<TabButtons
+			:aria-label="__('Forecast basis')"
 			:options="modes"
 			:model-value="filters.mode"
 			@update:model-value="(value) => (filters.mode = value as Mode)"
@@ -46,12 +51,14 @@
 		<span class="flex-1"></span>
 
 		<Select
+			:aria-label="__('Scenario')"
 			:options="scenarioOptions"
 			:model-value="filters.scenario || ''"
 			:placeholder="__('Scenario')"
 			@update:model-value="(value) => (filters.scenario = (value as string) || null)"
 		/>
 		<Select
+			:aria-label="__('Compare with')"
 			:options="compareOptions"
 			:model-value="filters.compare_scenario || ''"
 			:placeholder="__('Compare with')"
