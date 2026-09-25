@@ -2,20 +2,20 @@
 // MIT License. See license.txt
 
 import "./PMTaskAssignmentQuickEntryForm";
-import { PMViewCalendar_Assignments } from "./PMViewCalendar_Assignments";
 import { PMViewCalendar_Plan } from "./PMViewCalendar_Plan";
 import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 import { PMViewGrid_Timelog } from "./PMViewGrid_Timelog";
 import { h } from "./PMRender";
 
-/** @typedef {"plan" | "assign" | "log"} pm_mode_t */
+/** @typedef {"plan" | "log"} pm_mode_t */
 
 /** @dokos: modes accepted from the URL (`?view=`). */
-export const ALLOWED_MODES = /** @type {const} */ (["log", "assign", "plan"]);
+export const ALLOWED_MODES = /** @type {const} */ (["log", "plan"]);
+/** @dokos: former modes, still accepted from old links (the Assign mode is part of Plan). */
+const MODE_ALIASES = { assign: "plan" };
 /** @dokos: calendar class of each mode. */
 const CALENDARS = {
 	plan: PMViewCalendar_Plan,
-	assign: PMViewCalendar_Assignments,
 	log: PMViewCalendar_Timelog,
 };
 /** @dokos: layouts of the Log Time mode (user setting `pm_view.log_layout`). */
@@ -23,7 +23,8 @@ const LOG_LAYOUTS = { grid: PMViewGrid_Timelog, calendar: PMViewCalendar_Timelog
 /** @dokos: URL/route keys owned by the PM view, never list filters. */
 const PM_ROUTE_KEYS = ["view", "date"];
 
-const isValidMode = (v) => ALLOWED_MODES.includes(v); // @dokos
+const resolveMode = (v) => MODE_ALIASES[v] || v; // @dokos
+const isValidMode = (v) => ALLOWED_MODES.includes(resolveMode(v)); // @dokos
 const isValidDate = (v) =>
 	typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && moment(v, "YYYY-MM-DD", true).isValid(); // @dokos
 
@@ -46,7 +47,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 		return this._mode;
 	}
 	set mode(v) {
-		this._mode = isValidMode(v) ? v : this.default_mode; // @dokos
+		this._mode = isValidMode(v) ? resolveMode(v) : this.default_mode; // @dokos
 		this.setActiveCalendar();
 	}
 
@@ -111,7 +112,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 	/** @dokos: apply the route state; before the first render only the backing fields are set. */
 	restore_pm_route_state() {
 		const { mode, date } = this.pop_pm_route_state();
-		const new_mode = isValidMode(mode) ? mode : null;
+		const new_mode = isValidMode(mode) ? resolveMode(mode) : null;
 		const new_date = isValidDate(date) ? date : null;
 
 		if (!this.calendar) {
@@ -157,7 +158,6 @@ export class ProjectManagementView extends frappe.views.ListView {
 		// @dokos: Espresso segmented control (one pressed button per mode)
 		const modes = [
 			{ id: "plan", label: __("Plan", null, "PM View"), icon: "chart-gantt" },
-			{ id: "assign", label: __("Assign", null, "PM View"), icon: "user-plus" },
 			{ id: "log", label: __("Log Time", null, "PM View"), icon: "clock" },
 		];
 		const segmented = h("div", {
@@ -306,8 +306,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 			}
 			return;
 		}
-		const btn_label = this.mode === "assign" ? __("Add Assignment") : __("Add Entry");
-		this.page.set_primary_action(btn_label, () => {
+		this.page.set_primary_action(__("Add Entry"), () => {
 			this.calendar.eventSources[0].doGuiCreateDocument();
 		});
 	}

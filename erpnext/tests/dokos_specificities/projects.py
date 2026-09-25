@@ -332,6 +332,7 @@ class TestDokosPMViewEndpoints(ERPNextTestSuite):
 		"erpnext.projects.project_management.get_plan",
 		"erpnext.projects.project_management.create_task_quick",
 		"erpnext.projects.project_management.create_project_with_plan",
+		"erpnext.projects.project_management.assign_task_to_employees",
 		"erpnext.projects.project_management.get_week",
 		"erpnext.projects.project_management.save_week",
 		"erpnext.projects.project_management.submit_week",

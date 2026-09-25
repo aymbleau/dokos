@@ -203,7 +203,7 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 }
 
 // -----------------------------------------------------------------------------
-// Work chips (Plan and Assign modes)
+// Work chips
 // -----------------------------------------------------------------------------
 .fc--project-management-view .fc-event.pm-chip {
 	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 16%, var(--fg-color)) !important;
@@ -248,18 +248,6 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 .pm-chip-type {
 	font-size: var(--text-2xs, 10px);
 	opacity: 0.85;
-}
-
-.pm-chip-assign {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	min-width: 0;
-
-	.pm-chip-title {
-		font-size: var(--text-xs);
-		font-weight: var(--weight-medium, 500);
-	}
 }
 
 // -----------------------------------------------------------------------------
@@ -436,10 +424,7 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	}
 
 	&--load {
-		flex-direction: column;
-		align-items: flex-start;
-		justify-content: center;
-		gap: 2px;
+		gap: 6px; // @dokos: toggle + title/subtitle column
 		min-height: 48px;
 
 		.pm-cell-title {
@@ -539,6 +524,31 @@ a.pm-cell-title,
 		color: var(--text-color);
 		border-color: var(--text-muted);
 	}
+}
+
+// @dokos: Team section (former Assign mode)
+.pm-remove-btn {
+	opacity: 0.6;
+
+	&:hover,
+	&:focus-visible {
+		opacity: 1;
+		background: var(--control-bg);
+	}
+}
+
+.pm-cell--team-add {
+	min-height: 38px;
+}
+
+.pm-employee-picker {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.pm-employee-picker-popover {
+	width: 220px;
 }
 
 .pm-add-input {
