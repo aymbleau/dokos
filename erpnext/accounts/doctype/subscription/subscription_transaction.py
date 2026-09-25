@@ -47,15 +47,30 @@ class SubscriptionTransactionBase:
 
 	def get_start_date(self):
 		if self.subscription.order_generation_days_before_period:
-			if self.subscription.current_invoice_start and getdate(
-				self.subscription.current_invoice_start
-			) >= getdate(nowdate()):  # type: ignore
+			# A period under way that was never ordered is ordered late rather than skipped
+			if self.subscription.current_invoice_start and (
+				getdate(self.subscription.current_invoice_start) >= getdate(nowdate())  # type: ignore
+				or not self.is_current_period_ordered()
+			):
 				return self.subscription.current_invoice_start
 
 			if start := SubscriptionPeriod(self.subscription).get_next_period_start():
 				return start
 
 		return self.subscription.current_invoice_start or self.subscription.start
+
+	def is_current_period_ordered(self) -> bool:
+		# A cancelled order counts: an operator may cancel it to leave the period unbilled on purpose
+		return bool(
+			frappe.db.exists(
+				"Sales Order",
+				{
+					"subscription": self.subscription.name,
+					"from_date": self.subscription.current_invoice_start,
+					"docstatus": ("!=", 0),
+				},
+			)
+		)
 
 	def get_end_date(self):
 		if self.subscription.order_generation_days_before_period:
@@ -262,7 +277,8 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 		else:
 			invoice = make_sales_invoice(sales_order.name, ignore_permissions=True)
-			self.add_subscription_dates(invoice)
+			# Not the generator's dates: once the order covers the period under way, they point to the next one
+			invoice.from_date, invoice.to_date = sales_order.from_date, sales_order.to_date
 
 		invoice.tax_id = frappe.db.get_value("Customer", invoice.customer, "tax_id")
 		invoice.currency = self.subscription.currency
@@ -279,8 +295,6 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 		invoice.flags.ignore_mandatory = True
 		invoice.set_missing_values()
-
-		self.update_subscription_period()
 
 		return invoice
 
