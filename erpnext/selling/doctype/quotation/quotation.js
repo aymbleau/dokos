@@ -129,10 +129,12 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 		}
 
 		if (doc.docstatus == 1 && !["Lost", "Ordered"].includes(doc.status)) {
-			if (
-				doc.is_active &&
-				frappe.model.can_create("Sales Order") &&
-				(frappe.boot.sysdefaults.allow_sales_order_creation_for_expired_quotation ||
+			if (doc.is_active && frappe.model.can_create("Sales Order")) {
+				// @dokos: an expired quotation used to render no "Sales Order" button at all,
+				// leaving no clue that a Selling Settings option lifts the restriction (#656).
+				// Show it either way and explain on click, instead of silently hiding it.
+				const can_order =
+					frappe.boot.sysdefaults.allow_sales_order_creation_for_expired_quotation ||
 					!doc.valid_till ||
 					frappe.datetime.get_diff(doc.valid_till, frappe.datetime.get_today()) >= 0;
 

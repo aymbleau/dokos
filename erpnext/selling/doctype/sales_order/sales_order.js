@@ -1293,7 +1293,7 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 							company: me.frm.doc.company,
 							docstatus: 1,
 							is_active: 1,
-							status: ["not in", ["Lost", "Ordered"]],
+							status: ["not in", excluded_statuses], // @dokos
 						},
 						allow_child_item_selection: true,
 						child_fieldname: "items",

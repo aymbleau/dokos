@@ -621,7 +621,8 @@ class TestQuotation(ERPNextTestSuite):
 	def test_revision_keeps_the_company_of_the_original(self):
 		quotation = make_quotation()
 		revision = make_revision(quotation.name)
-		revision.company = "_Test Company 1"
+		# @dokos: the dokos test company has a default address, validated against the new company
+		revision.update({"company": "_Test Company 1", "company_address": None})
 
 		self.assertRaisesRegex(frappe.ValidationError, "same company", revision.insert)
 
@@ -644,7 +645,9 @@ class TestQuotation(ERPNextTestSuite):
 		quotation.party_name = lead.name
 		quotation.insert()
 		quotation.submit()
-		customer = make_customer(lead.name).insert(ignore_permissions=True)
+		customer = make_customer(lead.name)
+		customer.customer_group = "_Test Customer Group"  # @dokos: dokos sites default to a group node
+		customer.insert(ignore_permissions=True)
 
 		unrelated_revision = make_revision(quotation.name)
 		unrelated_revision.update({"quotation_to": "Customer", "party_name": "_Test Customer"})

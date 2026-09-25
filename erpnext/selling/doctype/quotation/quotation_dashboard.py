@@ -11,7 +11,8 @@ def get_data():
 		},
 		"transactions": [
 			{"label": _("Sales Order"), "items": ["Sales Order"]},
-			{"label": _("Subscription"), "items": ["Auto Repeat"]},
+			# @dokos: "Subscription" is dokos' own doctype; Auto Repeat is labelled "Repeat" everywhere
+			{"label": _("Repeat"), "items": ["Auto Repeat"]},
 			{"label": _("Versions"), "items": ["Quotation"]},
 		],
 	}

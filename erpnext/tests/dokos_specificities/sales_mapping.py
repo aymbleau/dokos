@@ -50,3 +50,77 @@ class TestDokosQuotationMapperFlagsArgs(ERPNextTestSuite):
 
 		self.assertEqual(so.doctype, "Sales Order")
 		self.assertEqual(so.items[0].prevdoc_docname, quotation.name)
+
+
+class TestDokosQuotationRevisionPort(ERPNextTestSuite):
+	"""@dokos: the upstream "revise quotations without cancelling" port (PR #59378, MR !12076)
+	was written against upstream's Quotation and dropped three untagged fork behaviours:
+
+	- ``Quotation.validate`` lost ``validate_recurring_items()`` (the dokos subscription engine:
+	  a recurring item must list the quotation's ``recurrence_period``) — upstream's
+	  ``validate_revision()`` was pasted over it;
+	- the Sales Order "Get items from Quotation" picker lost its ``excluded_statuses`` filter
+	  (expired quotations are hidden unless the Selling Settings option allows them), leaving
+	  the ``@dokos`` list computed but unused;
+	- the Quotation dashboard relabelled Auto Repeat "Subscription" — a dokos doctype of its
+	  own — where every other dokos dashboard says "Repeat"."""
+
+	def _recurrence_period(self, title, count):
+		if not frappe.db.exists("Recurrence Period", title):
+			frappe.get_doc(
+				{
+					"doctype": "Recurrence Period",
+					"title": title,
+					"billing_interval": "Month",
+					"periodicity": "Month",
+					"billing_interval_count": count,
+				}
+			).insert()
+		return title
+
+	def test_quotation_validates_recurring_items(self):
+		from erpnext.selling.doctype.quotation.test_quotation import make_quotation
+		from erpnext.stock.doctype.item.test_item import make_item
+
+		monthly = self._recurrence_period("_Test Dokos Quotation Monthly", 1)
+		yearly = self._recurrence_period("_Test Dokos Quotation Yearly", 12)
+		item = make_item(
+			"_Test Dokos Recurring Quotation Item",
+			{
+				"is_stock_item": 0,
+				"is_recurring_item": 1,
+				"recurrence_periods": [{"recurrence_period": monthly}],
+			},
+		)
+
+		quotation = make_quotation(item_code=item.name, do_not_save=1)
+		quotation.recurrence_period = yearly
+		self.assertRaisesRegex(frappe.ValidationError, "not compatible", quotation.insert)
+
+		quotation.recurrence_period = monthly
+		quotation.insert()
+
+	def test_sales_order_quotation_picker_excludes_expired(self):
+		from pathlib import Path
+
+		source = Path(
+			frappe.get_app_path("erpnext", "selling/doctype/sales_order/sales_order.js")
+		).read_text()
+		self.assertIn('excluded_statuses.push("Expired")', source)
+		self.assertIn('status: ["not in", excluded_statuses]', source)
+
+	def test_auto_repeat_dashboard_label_is_repeat(self):
+		from pathlib import Path
+
+		labels = {}
+		for path in Path(frappe.get_app_path("erpnext")).glob("*/doctype/*/*_dashboard.py"):
+			module = ".".join(
+				path.relative_to(Path(frappe.get_app_path("erpnext")).parent).with_suffix("").parts
+			)
+			for group in frappe.get_module(module).get_data().get("transactions", []):
+				if "Auto Repeat" in group.get("items", []):
+					labels[path.stem] = group["label"]
+
+		self.assertEqual(labels.get("quotation_dashboard"), frappe._("Repeat"))
+		# "Subscription" is dokos' own doctype: Auto Repeat must never be grouped under it
+		self.assertEqual({k: v for k, v in labels.items() if v == frappe._("Subscription")}, {})
