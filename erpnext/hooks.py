@@ -611,7 +611,16 @@ scheduler_events = {
 		"erpnext.accounts.cash_flow_forecast.alerts.check_thresholds",  # @dokos
 		"erpnext.accounts.cash_flow_forecast.tax_obligations.refresh_all_tax_payments",  # @dokos
 	],
-	"daily_long": [],
+	"daily_long": [
+		# @dokos — MyUnisoft, ordered: entries out, entries in (staged for review only), then
+		# their attachments, then the reconciliation that judges the day's result on both
+		# directions.
+		"erpnext.regional.france.integrations.myunisoft.tasks.sync_entries",
+		"erpnext.regional.france.integrations.myunisoft.tasks.push_attachments",
+		"erpnext.regional.france.integrations.myunisoft.tasks.stage_imports",
+		"erpnext.regional.france.integrations.myunisoft.tasks.reconcile",
+		"erpnext.regional.france.integrations.myunisoft.tasks.run_all_health_checks",
+	],
 	"daily_maintenance": [
 		"erpnext.support.doctype.issue.issue.auto_close_tickets",
 		"erpnext.crm.doctype.opportunity.opportunity.auto_close_opportunity",
@@ -893,6 +902,8 @@ extend_bootinfo = [
 
 default_log_clearing_doctypes = {
 	"Repost Item Valuation": 60,
+	"MyUnisoft Entry Sync": 120,  # @dokos
+	"MyUnisoft Import Log": 120,  # @dokos
 }
 
 export_python_type_annotations = True
