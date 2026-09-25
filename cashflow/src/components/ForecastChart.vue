@@ -42,7 +42,7 @@
 					<span v-if="forecast.compare" class="flex items-center gap-1"
 						><i
 							class="inline-block w-4 border-t-2 border-dashed"
-							:style="{ borderColor: 'var(--amber-600, #c27d0e)' }"
+							:style="{ borderColor: 'var(--cf-compare)' }"
 						></i
 						>{{ forecast.compare.scenario }}</span
 					>
@@ -66,6 +66,8 @@ import {
 } from "echarts/components";
 import { __ } from "../translation";
 import { formatMoney } from "../lib/format";
+import { resolveColor } from "../lib/color";
+import { useDeskTheme } from "../lib/theme";
 import type { Forecast } from "../types";
 
 registerChartModules([
@@ -80,21 +82,23 @@ registerChartModules([
 
 const props = defineProps<{ forecast: Forecast; currency: string }>();
 const container = ref<HTMLElement>();
+const theme = useDeskTheme();
 
+// echarts gets sRGB: the desk tokens are oklch, which it cannot derive hover states from
 function cssVar(name: string, fallback: string) {
 	const root = container.value?.closest("#cash-flow-forecast") as HTMLElement | null;
-	return (
-		getComputedStyle(root || document.documentElement)
-			.getPropertyValue(name)
-			.trim() || fallback
-	);
+	return resolveColor(getComputedStyle(root || document.documentElement).getPropertyValue(name), fallback);
 }
 
 function hatched(color: string) {
 	return { background: `repeating-linear-gradient(135deg, ${color} 0 2px, transparent 2px 5px)` };
 }
 
+// the plot is read through the axis pointer and the tooltip: nothing lifts or fades on hover
+const BAR_EMPHASIS = { disabled: true };
+
 const option = computed(() => {
+	theme.value;
 	const points = props.forecast.chart.points;
 	const inColor = cssVar("--cf-in", "#268c5c");
 	const outColor = cssVar("--cf-out", "#ce2c2c");
@@ -103,6 +107,10 @@ const option = computed(() => {
 	const grid = cssVar("--outline-gray-1", "#ededed");
 	const highlight = cssVar("--cf-highlight", "#f3f3f3");
 	const alert = cssVar("--cf-alert-fg", "#6e4507");
+	const compareColor = cssVar("--cf-compare", "#c27d0e");
+	const surface = cssVar("--surface-modal", cssVar("--surface-white", "#ffffff"));
+	const border = cssVar("--outline-gray-2", "#e2e2e2");
+	const text = cssVar("--ink-gray-8", "#383838");
 	const decal = {
 		symbol: "rect",
 		dashArrayX: [1, 0],
@@ -136,6 +144,7 @@ const option = computed(() => {
 			data: inActual,
 			itemStyle: { color: inColor, borderRadius: [2, 2, 0, 0] },
 			barMaxWidth: 28,
+			emphasis: BAR_EMPHASIS,
 		},
 		{
 			name: __("Expected in"),
@@ -144,6 +153,7 @@ const option = computed(() => {
 			data: inExpected,
 			itemStyle: { color: inColor, decal, opacity: 0.85, borderRadius: [2, 2, 0, 0] },
 			barMaxWidth: 28,
+			emphasis: BAR_EMPHASIS,
 		},
 		{
 			name: __("Paid out"),
@@ -152,6 +162,7 @@ const option = computed(() => {
 			data: outActual,
 			itemStyle: { color: outColor, borderRadius: [2, 2, 0, 0] },
 			barMaxWidth: 28,
+			emphasis: BAR_EMPHASIS,
 		},
 		{
 			name: __("Expected out"),
@@ -160,6 +171,7 @@ const option = computed(() => {
 			data: outExpected,
 			itemStyle: { color: outColor, decal, opacity: 0.85, borderRadius: [2, 2, 0, 0] },
 			barMaxWidth: 28,
+			emphasis: BAR_EMPHASIS,
 		},
 		{
 			name: __("Balance"),
@@ -170,6 +182,7 @@ const option = computed(() => {
 			symbolSize: 6,
 			lineStyle: { color: accent, width: 2 },
 			itemStyle: { color: accent },
+			emphasis: { focus: "none", scale: false, lineStyle: { width: 2 } },
 			z: 5,
 		},
 		{
@@ -181,6 +194,7 @@ const option = computed(() => {
 			symbolSize: 5,
 			lineStyle: { color: accent, width: 2, type: "dotted" },
 			itemStyle: { color: accent },
+			emphasis: { focus: "none", scale: false, lineStyle: { width: 2 } },
 			z: 5,
 			markLine: props.forecast.threshold
 				? {
@@ -208,7 +222,8 @@ const option = computed(() => {
 			yAxisIndex: 1,
 			data: compare,
 			symbol: "none",
-			lineStyle: { color: cssVar("--amber-600", "#c27d0e"), width: 2, type: "dashed" },
+			lineStyle: { color: compareColor, width: 2, type: "dashed" },
+			emphasis: { focus: "none", lineStyle: { width: 2 } },
 			z: 4,
 		});
 	}
@@ -218,6 +233,10 @@ const option = computed(() => {
 		grid: { left: 56, right: 64, top: 16, bottom: 28 },
 		tooltip: {
 			trigger: "axis",
+			backgroundColor: surface,
+			borderColor: border,
+			textStyle: { color: text, fontSize: 12 },
+			axisPointer: { type: "line", lineStyle: { color: ink, type: "dashed" } },
 			valueFormatter: (value: number) => formatMoney(value, props.currency),
 		},
 		xAxis: {
