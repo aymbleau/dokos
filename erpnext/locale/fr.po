@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-24 03:17+0000\n"
+"POT-Creation-Date: 2026-09-25 03:17+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -679,7 +679,7 @@ msgstr "17:00"
 msgid "17:00:00"
 msgstr "17:00:00"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:393
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:420
 msgctxt "PM View"
 msgid "1h"
 msgstr "1 h"
@@ -690,8 +690,8 @@ msgstr "1 h"
 msgid "1st day of the month"
 msgstr "1er du mois"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:107
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:113
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:108
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:114
 #, python-brace-format
 msgid "1{0}"
 msgstr "1{0}"
@@ -708,7 +708,7 @@ msgstr "2"
 msgid "2 Yearly"
 msgstr "Tous les deux ans"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:414
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:412
 msgctxt "PM View"
 msgid "2 weeks"
 msgstr "2 semaines"
@@ -766,7 +766,7 @@ msgstr "2099-12-31"
 msgid "24"
 msgstr "24"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:394
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:421
 msgctxt "PM View"
 msgid "2h"
 msgstr "2 h"
@@ -1539,7 +1539,7 @@ msgstr ""
 msgid "= Calculated Bank Statement Balance"
 msgstr "= Solde du relevé bancaire calculé"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1168
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1166
 msgctxt "PM View"
 msgid "= assigned"
 msgstr "= affecté"
@@ -1562,6 +1562,10 @@ msgstr "Un groupe de clients existe avec le même nom, veuillez changer le nom d
 #: erpnext/manufacturing/doctype/workstation/workstation.js:73
 msgid "A Holiday List can be added to exclude counting these days for the Workstation."
 msgstr "Une liste de vacances peut être ajoutée pour exclure le comptage de ces jours pour le poste de travail."
+
+#: erpnext/manufacturing/utils.py:72
+msgid "A Job Card or a Work Order is required"
+msgstr "Une carte de travail ou un ordre de fabrication est requis"
 
 #: erpnext/crm/doctype/lead/lead.py:144
 msgid "A Lead requires either a person's name or an organization's name"
@@ -1629,6 +1633,11 @@ msgstr "Un client doit avoir un email de contact principal."
 #, python-brace-format
 msgid "A draft reverse journal for {0} has been created: {1}"
 msgstr "Un brouillon de journal inverse pour {0} a été créé : {1}"
+
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:615
+#, python-brace-format
+msgid "A draft transfer already exists: {0}. Complete it instead of creating a new one."
+msgstr "Un transfert en brouillon existe déjà : {0}. Complétez-le plutôt que d'en créer un nouveau."
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:39
 msgid "A driver must be set to submit."
@@ -3863,15 +3872,21 @@ msgstr "Récapitulatif d'activité"
 #. Label of the activity_type (Link) field in DocType 'Activity Cost'
 #. Name of a DocType
 #. Label of the activity_type (Data) field in DocType 'Activity Type'
+#. Label of the activity_type (Link) field in DocType 'Task Assignment'
 #. Label of the activity_type (Link) field in DocType 'Timesheet Detail'
 #. Label of a Link in the Projects Workspace
 #. Label of a Workspace Sidebar Item
 #: erpnext/accounts/doctype/sales_invoice_timesheet/sales_invoice_timesheet.json
 #: erpnext/projects/doctype/activity_cost/activity_cost.json
 #: erpnext/projects/doctype/activity_type/activity_type.json
+#: erpnext/projects/doctype/task_assignment/task_assignment.json
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json
 #: erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py:32
 #: erpnext/projects/workspace/projects/projects.json
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:95
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:136
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:177
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:529
 #: erpnext/public/js/projects/timer.js:9
 #: erpnext/templates/pages/timelog_info.html:25
 #: erpnext/workspace_sidebar/projects.json
@@ -4073,7 +4088,7 @@ msgstr "Durée réelle en heures (via les feuilles de temps)"
 msgid "Actual type tax cannot be included in Item rate in row {0}"
 msgstr "Le type de taxe réel ne peut pas être inclus dans le prix de l'Article à la ligne {0}"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1029
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1035
 msgid "Ad-hoc Qty"
 msgstr "Qté ad-hoc"
 
@@ -4095,7 +4110,8 @@ msgstr "Qté ad-hoc"
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:294
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:433
 #: erpnext/public/js/controllers/taxes_table_ui.js:166
-#: erpnext/public/js/utils/crm_activities.js:174
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:533
+#: erpnext/public/js/utils/crm_activities.js:179
 #: erpnext/public/js/utils/party_item_manager.js:25
 #: erpnext/public/js/utils/party_item_manager.js:152
 #: erpnext/public/js/utils/serial_no_batch_selector.js:17
@@ -4112,22 +4128,23 @@ msgstr "Ajouter"
 msgid "Add / Edit Prices"
 msgstr "Ajouter / Modifier Prix"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1163
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1161
 msgctxt "PM View"
 msgid "Add 1 hour"
 msgstr "Ajouter 1 heure"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1196
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1194
 msgctxt "PM View"
 msgid "Add 15 minutes"
 msgstr "Ajouter 15 minutes"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1162
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1160
 msgctxt "PM View"
 msgid "Add 30 minutes"
 msgstr "Ajouter 30 minutes"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:132
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:299
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:309
 msgid "Add Assignment"
 msgstr "Ajouter une affectation"
 
@@ -4150,7 +4167,8 @@ msgstr "Ajouter des coûts d'opération corrective dans la valorisation du produ
 msgid "Add Discount"
 msgstr "Ajouter une remise"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:132
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:292
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:309
 msgid "Add Entry"
 msgstr "Ajouter une entrée"
 
@@ -4343,7 +4361,7 @@ msgstr "Ajouter des Feuilles de Temps"
 msgid "Add Weekly Holidays"
 msgstr "Ajouter des jours fériés hebdomadaires"
 
-#: erpnext/public/js/utils/crm_activities.js:146
+#: erpnext/public/js/utils/crm_activities.js:151
 msgid "Add a Note"
 msgstr "Ajouter une note"
 
@@ -4368,7 +4386,7 @@ msgstr "Ajouter une prévision"
 msgid "Add a line"
 msgstr "Ajouter une ligne"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:494
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:490
 msgctxt "PM View"
 msgid "Add a row"
 msgstr "Ajouter une ligne"
@@ -4377,12 +4395,12 @@ msgstr "Ajouter une ligne"
 msgid "Add a row with the difference amount"
 msgstr "Ajouter une ligne avec le montant de la différence"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1044
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1043
 msgctxt "PM View"
 msgid "Add a row: project, task, activity type"
 msgstr "Ajouter une ligne : projet, tâche, type d'activité"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:596
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:594
 msgctxt "PM View"
 msgid "Add a task — e.g. Write specs @Alice #Design 12h 22/09→25/09"
 msgstr "Ajouter une tâche — ex. Rédiger les specs @Alice #Conception 12h 22/09→25/09"
@@ -7050,7 +7068,7 @@ msgstr "Montant"
 msgid "Amount & review"
 msgstr "Montant & révision"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:34
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:35
 msgid "Amount (AED)"
 msgstr "Montant (AED)"
 
@@ -8750,7 +8768,7 @@ msgstr "Actifs non créés pour le code d'article {item_code}. Vous devrez crée
 msgid "Assets {assets_link} created for {item_code}"
 msgstr "Actifs {assets_link} créés pour le code article {item_code}"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:63
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:160
 msgctxt "PM View"
 msgid "Assign"
 msgstr "Affecter"
@@ -8767,12 +8785,12 @@ msgstr "Affecter une tâche à un employé"
 msgid "Assign To"
 msgstr "Assigner à"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:564
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:562
 msgctxt "PM View"
 msgid "Assign someone to this task"
 msgstr "Affecter quelqu'un à cette tâche"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:565
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:563
 #, python-brace-format
 msgctxt "PM View"
 msgid "Assign someone to {0}"
@@ -8788,11 +8806,13 @@ msgstr "Assigner aux clients, fournisseurs et adresses"
 msgid "Assign to Name"
 msgstr "Nom de la personne attribuée"
 
-#: erpnext/public/js/projects/pm/eventSources.js:49
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:158
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:931
+#: erpnext/public/js/projects/pm/eventSources.js:51
 msgid "Assigned"
 msgstr "Assigné"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:484
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:482
 msgctxt "PM View"
 msgid "Assigned / available (holidays and leave applied)"
 msgstr "Affecté / disponible (jours fériés et congés déduits)"
@@ -8806,6 +8826,8 @@ msgstr "Assigné par"
 #. Assignment'
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.js:32
 #: erpnext/projects/doctype/task_assignment/task_assignment.json
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:128
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:143
 #: erpnext/support/report/issue_analytics/issue_analytics.js:82
 #: erpnext/support/report/issue_summary/issue_summary.js:69
 msgid "Assigned To"
@@ -9475,6 +9497,7 @@ msgstr "Disponibilité des créneaux"
 
 #: erpnext/manufacturing/doctype/workstation/workstation.js:547
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:384
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:636
 msgid "Available"
 msgstr "Disponible"
 
@@ -9668,7 +9691,7 @@ msgstr "Valeur moyenne des commandes de vente"
 msgid "Average Share Rate"
 msgstr "Taux moyen par action"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:498
+#: erpnext/accounts/doctype/subscription/subscription.py:560
 msgid "Average invoicing"
 msgstr "Facturation moyenne"
 
@@ -9925,7 +9948,7 @@ msgstr "Niveau de la nomenclature"
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/manufacturing/report/bom_variance_report/bom_variance_report.js:8
 #: erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py:31
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1090
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1096
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json
@@ -12856,7 +12879,8 @@ msgstr "Formule de calcul"
 msgid "Calculations"
 msgstr "Calculs"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:246
+#: erpnext/public/js/projects/pm/PMViewCalendar_Assignments.js:83
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:253
 msgid "Calendar"
 msgstr "Calendrier"
 
@@ -13157,7 +13181,7 @@ msgstr "Annuler la Visite Matérielle {0} avant d'annuler cette Réclamation de 
 msgid "Cancel Material Visits {0} before cancelling this Maintenance Visit"
 msgstr "Annuler les Visites Matérielles {0} avant d'annuler cette Visite de Maintenance"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:182
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:178
 msgid "Cancel Timesheet"
 msgstr "Annuler la feuille de temps"
 
@@ -13169,7 +13193,7 @@ msgstr "Annuler mon abonnement"
 msgid "Cancel request"
 msgstr "Annuler la demande"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:460
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:456
 msgctxt "PM View"
 msgid "Cancel the submitted timesheets of this week?"
 msgstr "Annuler les feuilles de temps validées de cette semaine ?"
@@ -13680,7 +13704,7 @@ msgstr "URI canonique"
 
 #. Label of the capacity_per_day (Int) field in DocType 'Item Lead Time'
 #. Label of the capacity (Float) field in DocType 'Putaway Rule'
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:971
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:977
 #: erpnext/stock/doctype/item_lead_time/item_lead_time.json
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.json
 msgid "Capacity"
@@ -14536,6 +14560,10 @@ msgstr "Vérifié le"
 msgid "Checking coverage…"
 msgstr "Vérification de la couverture…"
 
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:548
+msgid "Checking stock…"
+msgstr "Vérification du stock…"
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:62
 msgid "Checking the configuration..."
 msgstr "Vérification de la configuration..."
@@ -15215,7 +15243,7 @@ msgstr "Réduire"
 msgid "Collapse All"
 msgstr "Tout réduire"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:501
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:499
 #, python-brace-format
 msgctxt "PM View"
 msgid "Collapse {0}"
@@ -15288,6 +15316,7 @@ msgstr "Niveaux de collecte"
 #. Scoring Standing'
 #. Label of the standing_color (Select) field in DocType 'Supplier Scorecard
 #. Standing'
+#. Label of the color (Color) field in DocType 'Activity Type'
 #. Label of the color (Color) field in DocType 'Task'
 #. Label of the color (Color) field in DocType 'Holiday List'
 #. Label of the color (Data) field in DocType 'Vehicle'
@@ -15296,6 +15325,7 @@ msgstr "Niveaux de collecte"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 #: erpnext/buying/doctype/supplier_scorecard_scoring_standing/supplier_scorecard_scoring_standing.json
 #: erpnext/buying/doctype/supplier_scorecard_standing/supplier_scorecard_standing.json
+#: erpnext/projects/doctype/activity_type/activity_type.json
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/setup/doctype/holiday_list/holiday_list.json
 #: erpnext/setup/doctype/vehicle/vehicle.json
@@ -16312,7 +16342,7 @@ msgid "Company {0} added multiple times"
 msgstr "Compagnie {0} ajoutée plusieurs fois"
 
 #: erpnext/accounts/doctype/account/account.py:536
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1323
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1336
 #: erpnext/regional/france/tax_obligations.py:248
 #, python-brace-format
 msgid "Company {0} does not exist"
@@ -18316,7 +18346,7 @@ msgstr "Impossible de résoudre la fonction de score pondéré. Assurez-vous que
 msgid "Could not update the header row."
 msgstr "Impossible de mettre à jour la ligne d'en-tête."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:892
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:890
 #, python-brace-format
 msgctxt "PM View"
 msgid "Could not update {0} {1}"
@@ -19280,7 +19310,7 @@ msgstr "Création du planning de livraison..."
 msgid "Creating Dimensions..."
 msgstr "Création des dimensions"
 
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:502
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:510
 msgid "Creating Finished Goods…"
 msgstr "Création des produits finis…"
 
@@ -20371,6 +20401,7 @@ msgstr "Personnalisé ?"
 #: erpnext/projects/doctype/timesheet/timesheet.js:232
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:46
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:46
 #: erpnext/public/js/sales_trends_filters.js:25
 #: erpnext/public/js/sales_trends_filters.js:39
 #: erpnext/public/js/utils/item_pricing_dashboard.js:246
@@ -21468,7 +21499,7 @@ msgstr "Dates mises à jour"
 msgid "Day"
 msgstr "Jour"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1123
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1122
 msgctxt "PM View"
 msgid "Day"
 msgstr "Jour"
@@ -21522,7 +21553,7 @@ msgstr "Jour du mois d'échéance de l'acompte, limité à la longueur du mois"
 msgid "Day of the month, clamped to the length of the month"
 msgstr "Jour du mois, limité à la longueur du mois"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:492
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:519
 msgctxt "PM View"
 msgid "Day off"
 msgstr "Jour non travaillé"
@@ -21532,7 +21563,7 @@ msgstr "Jour non travaillé"
 msgid "Day to Send"
 msgstr "Jour d'envoi"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1057
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1056
 msgctxt "PM View"
 msgid "Day total"
 msgstr "Total du jour"
@@ -22071,6 +22102,7 @@ msgid "Default BOM ({0}) must be active for this item or its template"
 msgstr "nomenclature par défaut ({0}) doit être actif pour ce produit ou son modèle"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2370
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1358
 #, python-brace-format
 msgid "Default BOM for {0} not found"
 msgstr "nomenclature par défaut {0} introuvable"
@@ -22457,6 +22489,11 @@ msgstr "Méthode de valorisation du stock par défaut"
 #: erpnext/regional/doctype/fec_import_settings/fec_import_settings.json
 msgid "Default Supplier Group"
 msgstr "Groupe de fournisseurs par défaut"
+
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1361
+#, python-brace-format
+msgid "Default Supplier for {0} not found"
+msgstr "Fournisseur par défaut pour {0} introuvable"
 
 #. Label of the default_target_warehouse (Link) field in DocType 'BOM'
 #. Label of the to_warehouse (Link) field in DocType 'Stock Entry'
@@ -22877,6 +22914,7 @@ msgstr "Récapitulatif des tâches en retard"
 
 #: banking/src/components/features/BankReconciliation/BankBalance.tsx:321
 #: banking/src/components/features/Settings/Rules/RuleList.tsx:304
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:98
 #: erpnext/public/js/projects/pm/PMTaskAssignmentQuickEntryForm.js:44
 #: erpnext/public/js/projects/pm/PMTimeLogDialog.js:33
 #: erpnext/public/js/projects/project_task_manager/project_task_manager.js:181
@@ -22909,7 +22947,7 @@ msgstr "Supprimer la tâche {0} et ses sous-tâches ?"
 msgid "Delete this forecast"
 msgstr "Supprimer ce prévisionnel"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:654
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:681
 msgid "Deleted"
 msgstr "Supprimé"
 
@@ -23070,7 +23108,7 @@ msgstr "Livraison"
 #. Label of the delivery_date (Date) field in DocType 'Sales Order Item'
 #: erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.json
 #: erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1075
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1081
 #: erpnext/public/js/utils.js:931
 #: erpnext/regional/united_arab_emirates/setup.py:36
 #: erpnext/selling/doctype/delivery_schedule_item/delivery_schedule_item.json
@@ -23303,7 +23341,7 @@ msgstr "Demande"
 
 #. Label of the demand_qty (Float) field in DocType 'Sales Forecast Item'
 #: erpnext/manufacturing/doctype/sales_forecast_item/sales_forecast_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1023
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1029
 msgid "Demand Qty"
 msgstr "Qté de demande"
 
@@ -25452,7 +25490,7 @@ msgstr "Ne pas réserver la quantité des commandes client lors d'un retour sur 
 
 #: erpnext/accounts/doctype/financial_report_template/financial_report_template.js:211
 #: erpnext/public/js/templates/crm_activities.html:74
-#: erpnext/public/js/utils/crm_activities.js:217
+#: erpnext/public/js/utils/crm_activities.js:222
 msgid "Done"
 msgstr "Terminé"
 
@@ -25486,8 +25524,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:2177
-#: erpnext/tests/test_dokos_specificities.py:2180
+#: erpnext/tests/test_dokos_specificities.py:2183
+#: erpnext/tests/test_dokos_specificities.py:2186
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -25705,7 +25743,8 @@ msgstr "Dt/Ct"
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/public/js/accounts/payment_collection.js:93
-#: erpnext/public/js/projects/pm/eventSources.js:114
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:159
+#: erpnext/public/js/projects/pm/eventSources.js:116
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation_list.js:15
 #: erpnext/regional/report/vat_status/vat_status.py:123
@@ -25743,7 +25782,7 @@ msgstr "Factures en brouillon"
 msgid "Drag a box to move it, or drag a corner to resize. The table is re-read from the new region automatically."
 msgstr "Faites glisser un cadre pour le déplacer, ou faites glisser un coin pour le redimensionner. Le tableau est relu automatiquement depuis la nouvelle zone."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:725
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:723
 msgctxt "PM View"
 msgid "Drag to move the whole assignment (every day of it)."
 msgstr "Faites glisser pour déplacer toute l'affectation (tous ses jours)."
@@ -26074,12 +26113,12 @@ msgstr "Durée en jours"
 msgid "Duration of this session"
 msgstr "Durée de cette session"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:176
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:203
 msgctxt "PM View"
 msgid "Duration per day"
 msgstr "Durée par jour"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:401
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:428
 msgctxt "PM View"
 msgid "Duration presets"
 msgstr "Durées prédéfinies"
@@ -26277,6 +26316,8 @@ msgstr "Modifier la capacité"
 msgid "Edit Cart"
 msgstr "Modifier le panier"
 
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:157
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:96
 #: erpnext/public/js/utils/serial_no_batch_selector.js:31
 msgid "Edit Full Form"
 msgstr "Modifier le formulaire complet"
@@ -26285,7 +26326,7 @@ msgstr "Modifier le formulaire complet"
 msgid "Edit Not Allowed"
 msgstr "La modification n'est pas autorisée"
 
-#: erpnext/public/js/utils/crm_activities.js:188
+#: erpnext/public/js/utils/crm_activities.js:193
 msgid "Edit Note"
 msgstr "Modifier la note"
 
@@ -26353,6 +26394,7 @@ msgstr "Modifier les écritures de prélèvement à la source"
 msgid "Edit this rule"
 msgstr "Modifier cette règle"
 
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:83
 #: erpnext/public/js/projects/pm/PMTaskAssignmentQuickEntryForm.js:29
 #, python-brace-format
 msgid "Edit {0}"
@@ -26710,6 +26752,10 @@ msgstr "Emirat"
 #: erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py:27
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.js:10
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.js:45
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:86
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:793
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:804
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:815
 #: erpnext/quality_management/doctype/non_conformance/non_conformance.json
 #: erpnext/setup/doctype/company/company.json
 #: erpnext/setup/doctype/department/department.json
@@ -26836,7 +26882,7 @@ msgstr "L'employé {0} a déjà un utilisateur lié"
 msgid "Employee {0} does not belong to the company {1}"
 msgstr "L'employé {0} n'appartient pas à la société {1}"
 
-#: erpnext/projects/project_management.py:466
+#: erpnext/projects/project_management.py:521
 #, python-brace-format
 msgid "Employee {0} has no user: the task was not assigned"
 msgstr "L'employé {0} n'a pas d'utilisateur : la tâche n'a pas été assignée"
@@ -26846,6 +26892,7 @@ msgstr "L'employé {0} n'a pas d'utilisateur : la tâche n'a pas été assignée
 msgid "Employee {0} is currently working on another workstation. Please assign another employee."
 msgstr "Employé {0} est en train de travailler sur une autre station de travail. Assignez un autre employé."
 
+#: erpnext/projects/project_management.py:651
 #: erpnext/setup/doctype/employee/employee.py:606
 #, python-brace-format
 msgid "Employee {0} not found"
@@ -27309,6 +27356,7 @@ msgstr "Date d'encaissement"
 #: erpnext/projects/doctype/timesheet/timesheet.json
 #: erpnext/projects/report/project_summary/project_summary.py:82
 #: erpnext/public/js/financial_statements.js:440
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:195
 #: erpnext/public/js/setup_wizard.js:57
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:23
 #: erpnext/setup/doctype/vehicle/vehicle.json
@@ -27446,7 +27494,7 @@ msgstr "Entrer une valeur"
 msgid "Enter Visit Details"
 msgstr "Entrez les détails de la visite"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:676
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:672
 msgctxt "PM View"
 msgid "Enter a duration like 1h30, 1:30, 1.5 or 90m (24h at most)"
 msgstr "Saisissez une durée comme 1h30, 1:30, 1.5 ou 90m (24h au maximum)"
@@ -27472,7 +27520,7 @@ msgstr "Entrer le montant à déduire"
 msgid "Enter an Item Code, the name will be auto-filled the same as Item Code on clicking inside the Item Name field."
 msgstr "Saisissez un code d'élément, le nom sera rempli automatiquement de la même manière que le code d'élément lorsque vous cliquez dans le champ Nom de l'élément."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:597
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:595
 msgctxt "PM View"
 msgid "Enter creates the Task and its Task Assignment"
 msgstr "Entrée crée la tâche et son affectation"
@@ -27706,7 +27754,7 @@ msgstr "Une erreur a eu lieu"
 msgid "Error completing job card: {0}"
 msgstr "Erreur lors de la finalisation de la fiche de travail : {0}"
 
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:511
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:514
 #, python-brace-format
 msgid "Error creating finished goods: {0}"
 msgstr "Erreur lors de la création des produits finis : {0}"
@@ -27724,8 +27772,8 @@ msgstr "Erreur lors de l'évaluation de la formule du critère"
 msgid "Error in party matching for Bank Transaction {0}"
 msgstr "Erreur lors de la détermination du tiers pour la transaction bancaire {0}"
 
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:456
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:486
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:460
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:495
 #, python-brace-format
 msgid "Error transferring materials: {0}"
 msgstr "Erreur lors du transfert des matières : {0}"
@@ -28116,7 +28164,7 @@ msgstr "Assistant de direction"
 msgid "Executive Search"
 msgstr "Recrutement de Cadres"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:79
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:80
 msgid "Exempt Supplies"
 msgstr "Fournitures exemptées"
 
@@ -28208,7 +28256,7 @@ msgstr "Développer"
 msgid "Expand All"
 msgstr "Tout développer"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:502
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:500
 #, python-brace-format
 msgctxt "PM View"
 msgid "Expand {0}"
@@ -28281,6 +28329,7 @@ msgstr "La date de livraison prévue doit être après la date indiquée sur la 
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:125
 #: erpnext/projects/web_form/tasks/tasks.json
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:65
 #: erpnext/templates/pages/task_info.html:55
 msgid "Expected End Date"
 msgstr "Date de fin prévue"
@@ -28312,6 +28361,7 @@ msgstr "Date de paiement attendue"
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:119
 #: erpnext/projects/web_form/tasks/tasks.json
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:60
 #: erpnext/templates/pages/task_info.html:50
 msgid "Expected Start Date"
 msgstr "Date de début prévue"
@@ -29299,7 +29349,7 @@ msgstr "Type de fichier"
 msgid "File to Rename"
 msgstr "Fichier à Renommer"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:174
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:170
 msgctxt "PM View"
 msgid "Fill from assignments"
 msgstr "Remplir depuis les affectations"
@@ -29376,7 +29426,7 @@ msgstr "Filtrer sur un compte bancaire"
 msgid "Filter transactions"
 msgstr "Filtrer les transactions"
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:807
+#: erpnext/projects/doctype/timesheet/timesheet.py:753
 #, python-brace-format
 msgid "Filtering time logs on {0} is not allowed"
 msgstr "Le filtrage des temps enregistrés sur {0} n'est pas autorisé"
@@ -29754,7 +29804,7 @@ msgstr "Les articles terminés {0} ne correspondent pas avec l'ordre de travail 
 msgid "Finished good quantity being consumed ({0} in stock UOM) must equal the quantity to disassemble ({1}). Do not change the UOM, conversion factor or quantity of the finished good row."
 msgstr "La quantité de produit fini consommée ({0} en UDM de stock) doit être égale à la quantité à désassembler ({1}). Ne modifiez pas l'UDM, le facteur de conversion ni la quantité de la ligne du produit fini."
 
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:505
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:512
 #, python-brace-format
 msgid "Finished goods entry created: {0}"
 msgstr "Écriture de produits finis créée : {0}"
@@ -31070,6 +31120,7 @@ msgstr "De l'actionnaire"
 #. Label of the project_template (Link) field in DocType 'Project'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/projects/doctype/project/project.json
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:53
 msgid "From Template"
 msgstr "Depuis le modèle"
 
@@ -31284,7 +31335,7 @@ msgstr "Le nom complet, l'e-mail ou le téléphone/mobile de l'utilisateur sont 
 msgid "Full and Final Statement"
 msgstr "Relevé complet et final"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:396
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:423
 msgctxt "PM View"
 msgid "Full day"
 msgstr "Journée complète"
@@ -32345,7 +32396,7 @@ msgstr "Titre de bienvenue"
 msgid "Greetings Section"
 msgstr "Section de bienvenue"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:245
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:252
 msgctxt "PM View"
 msgid "Grid"
 msgstr "Grille"
@@ -32649,7 +32700,7 @@ msgstr "HSN/SAC"
 msgid "Half Yearly"
 msgstr "Semestriel"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:395
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:422
 msgctxt "PM View"
 msgid "Half day"
 msgstr "Demi-journée"
@@ -34624,6 +34675,11 @@ msgstr "A la ligne {0} des créneaux de prise de rendez-vous: l'\"heure de fin\"
 msgid "In stock"
 msgstr "En stock"
 
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:602
+#, python-brace-format
+msgid "In stock: {0} · Reserved for other documents: {1}"
+msgstr "En stock : {0} · Réservé pour d'autres documents : {1}"
+
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:26
 msgid "In the case of multi-tier program, Customers will be auto assigned to the concerned tier as per their spent"
 msgstr "Dans le cas d'un programme à plusieurs échelons, les clients seront automatiquement affectés au niveau approprié en fonction de leurs dépenses"
@@ -35515,7 +35571,7 @@ msgid "Insufficient Permissions"
 msgstr "Autorisations insuffisantes"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:472
-#: erpnext/manufacturing/utils.py:37
+#: erpnext/manufacturing/utils.py:39
 #: erpnext/stock/doctype/pick_list/pick_list.py:150
 #: erpnext/stock/doctype/pick_list/pick_list.py:168
 #: erpnext/stock/doctype/pick_list/pick_list.py:1136
@@ -35532,6 +35588,10 @@ msgstr "Stock insuffisant pour le lot"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:450
 msgid "Insufficient Stock for Product Bundle Items"
 msgstr "Stock insuffisant pour les articles du lot de produits"
+
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:590
+msgid "Insufficient stock"
+msgstr "Stock insuffisant"
 
 #. Label of the insurance_section (Section Break) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -36093,15 +36153,15 @@ msgstr "Expression de condition invalide"
 msgid "Invalid filter formula. Please check the syntax."
 msgstr "Formule de filtre invalide. Veuillez vérifier la syntaxe."
 
+#: erpnext/projects/doctype/timesheet/timesheet.py:745
+#, python-brace-format
+msgid "Invalid filter: {0}"
+msgstr "Filtre invalide : {0}"
+
 #: erpnext/accounts/doctype/financial_report_template/financial_report_validation.py:158
 #, python-brace-format
 msgid "Invalid line reference format: '{0}'. Must start with letter and contain only letters, numbers, underscores, and hyphens"
 msgstr "Format de référence de ligne invalide : '{0}'. Doit commencer par une lettre et ne contenir que des lettres, chiffres, underscores et tirets"
-
-#: erpnext/projects/doctype/timesheet/timesheet.py:799
-#, python-brace-format
-msgid "Invalid filter: {0}"
-msgstr "Filtre invalide : {0}"
 
 #: erpnext/selling/doctype/quotation/quotation.py:285
 #, python-brace-format
@@ -36393,7 +36453,7 @@ msgstr "Type de facture"
 msgid "Invoice Type Created via POS Screen"
 msgstr "Type de facture créé via l'écran PDV"
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:429
+#: erpnext/projects/doctype/timesheet/timesheet.py:436
 msgid "Invoice already created for all billing hours"
 msgstr "Facture déjà créée pour toutes les heures facturées"
 
@@ -36403,7 +36463,7 @@ msgstr "Facture déjà créée pour toutes les heures facturées"
 msgid "Invoice and Billing"
 msgstr "Facturation"
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:426
+#: erpnext/projects/doctype/timesheet/timesheet.py:433
 msgid "Invoice can't be made for zero billing hour"
 msgstr "La facture ne peut pas être faite pour une heure facturée à zéro"
 
@@ -36416,7 +36476,7 @@ msgid "Invoice or entry being settled"
 msgstr "Facture ou écriture à lettrer"
 
 #. Label of a Summary Card Row'Invoiced'
-#: erpnext/accounts/doctype/subscription/subscription.py:493
+#: erpnext/accounts/doctype/subscription/subscription.py:555
 #: erpnext/buying/summary_card/purchase_invoices/purchase_invoices.json
 #: erpnext/selling/summary_card/sales_invoices/sales_invoices.json
 msgid "Invoiced"
@@ -37388,6 +37448,7 @@ msgstr "Texte en italique pour les sous-totaux ou notes"
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:204
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:242
 #: erpnext/public/js/bom_configurator/bom_configurator.bundle.js:393
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:633
 #: erpnext/public/js/purchase_trends_filters.js:48
 #: erpnext/public/js/purchase_trends_filters.js:63
 #: erpnext/public/js/sales_trends_filters.js:23
@@ -37691,8 +37752,8 @@ msgstr "Article du Panier"
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:75
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:166
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:30
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:959
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:995
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:965
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1001
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:364
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.js:27
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:86
@@ -38214,8 +38275,8 @@ msgstr "Fabricant d'article"
 #: erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py:109
 #: erpnext/manufacturing/report/cost_of_poor_quality_report/cost_of_poor_quality_report.py:106
 #: erpnext/manufacturing/report/job_card_summary/job_card_summary.py:158
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:966
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1002
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:972
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1008
 #: erpnext/manufacturing/report/production_plan_summary/production_plan_summary.py:153
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:371
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:92
@@ -40058,7 +40119,7 @@ msgstr "Le plus tard"
 msgid "Latitude"
 msgstr "Latitude"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:242
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:249
 msgctxt "PM View"
 msgid "Layout"
 msgstr "Disposition"
@@ -40159,7 +40220,7 @@ msgstr "Source de la piste"
 #. Label of the lead_time (Float) field in DocType 'Work Order'
 #: erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1080
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1086
 #: erpnext/stock/doctype/item/item_dashboard.py:35
 msgid "Lead Time"
 msgstr "Délai"
@@ -40407,7 +40468,7 @@ msgstr "Forme légale"
 msgid "Legal reserve"
 msgstr "Réserve légale"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:31
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:32
 msgid "Legend"
 msgstr "Légende"
 
@@ -40844,6 +40905,7 @@ msgstr "Chargement du prévisionnel..."
 
 #: banking/src/components/common/LinkFieldCombobox.tsx:268
 #: cashflow/src/components/CellDetails.vue:4
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:848
 #: erpnext/public/js/utils/item_catalog/CatalogItemGroupTree.vue:83
 #: erpnext/public/js/utils/item_pricing_dashboard.js:284
 #: erpnext/quality_management/doctype/quality_procedure/quality_procedure.js:251
@@ -40947,12 +41009,12 @@ msgstr "Écritures de log"
 msgid "Log Time"
 msgstr "Comptabiliser du temps"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:64
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:161
 msgctxt "PM View"
 msgid "Log Time"
 msgstr "Enregistrer le temps"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1173
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1171
 #, python-brace-format
 msgid "Log the assigned {0}"
 msgstr "Enregistrer le temps affecté ({0})"
@@ -40962,18 +41024,18 @@ msgstr "Enregistrer le temps affecté ({0})"
 msgid "Log the selling and buying rate of an Item"
 msgstr "Enregistrer le prix de vente et d'achat d'un article"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1224
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1222
 msgctxt "PM View"
 msgid "Log time on another task"
 msgstr "Enregistrer du temps sur une autre tâche"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:426
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:422
 #, python-brace-format
 msgctxt "PM View"
 msgid "Log {0} on {1} day(s) from your assignments up to today?"
 msgstr "Enregistrer {0} sur {1} jour(s) à partir de vos affectations jusqu'à aujourd'hui ?"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1060
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1059
 msgctxt "PM View"
 msgid "Logged / working hours"
 msgstr "Enregistré / heures travaillées"
@@ -42765,8 +42827,8 @@ msgstr "Les matériaux ont déjà été reçus pour {0} {1}"
 msgid "Materials needs to be transferred to the work in progress warehouse for the job card {0}"
 msgstr "Les matériaux doivent être transférés à l'entrepôt des travaux en cours pour la fiche de travail {0}"
 
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:450
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:480
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:458
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:493
 #, python-brace-format
 msgid "Materials transferred: {0}"
 msgstr "Matières transférées : {0}"
@@ -43323,7 +43385,7 @@ msgid "Min Grade"
 msgstr "Note Minimale"
 
 #. Label of the min_order_qty (Float) field in DocType 'Material Request Item'
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1070
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1076
 #: erpnext/stock/doctype/material_request_item/material_request_item.json
 msgid "Min Order Qty"
 msgstr "Qté de Commande Min"
@@ -43651,7 +43713,7 @@ msgstr "N° mobile"
 msgid "Mobile Number"
 msgstr "Numéro de mobile"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:158
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:165
 msgctxt "PM View"
 msgid "Mode"
 msgstr "Mode"
@@ -43838,6 +43900,7 @@ msgstr "Montantdevise et Idevise : renseignés pour les seules écritures passé
 #: erpnext/accounts/doctype/monthly_distribution_percentage/monthly_distribution_percentage.json
 #: erpnext/accounts/doctype/tax_obligation_schedule/tax_obligation_schedule.json
 #: erpnext/public/js/projects/pm/PMViewBaseCalendar.js:60
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:418
 #: erpnext/public/js/utils/naming_series_dialog.js:93
 #: erpnext/selling/doctype/recurrence_period/recurrence_period.json
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:61
@@ -44539,6 +44602,10 @@ msgstr "Taux de valorisation Négatif n'est pas autorisé"
 msgid "Negative in Balance Sheet"
 msgstr "Montant négatif au bilan"
 
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:589
+msgid "Negative stock allowed"
+msgstr "Stock négatif autorisé"
+
 #: erpnext/setup/setup_wizard/data/sales_stage.txt:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:487
 msgid "Negotiation/Review"
@@ -44950,7 +45017,7 @@ msgid "New End Date"
 msgstr "Nouvelle date de fin"
 
 #: erpnext/public/js/templates/crm_activities.html:14
-#: erpnext/public/js/utils/crm_activities.js:89
+#: erpnext/public/js/utils/crm_activities.js:94
 msgid "New Event"
 msgstr "Nouvel événement"
 
@@ -45087,7 +45154,7 @@ msgid "New Serial No cannot have Warehouse. Warehouse must be set by Stock Entry
 msgstr "Les Nouveaux N° de série ne peuvent avoir d'entrepot. L'Entrepôt doit être établi par Écriture de stock ou Reçus d'Achat"
 
 #: erpnext/public/js/templates/crm_activities.html:8
-#: erpnext/public/js/utils/crm_activities.js:71
+#: erpnext/public/js/utils/crm_activities.js:76
 msgid "New Task"
 msgstr "Nouvelle Tâche"
 
@@ -45138,13 +45205,15 @@ msgstr "Nouveau budget révisé créé avec succès"
 msgid "New task"
 msgstr "Nouvelle tâche"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:598
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:596
 #, python-brace-format
 msgctxt "PM View"
 msgid "New task in {0}"
 msgstr "Nouvelle tâche dans {0}"
 
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:290
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:34
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:82
 #: erpnext/public/js/projects/pm/PMTaskAssignmentQuickEntryForm.js:27
 #, python-brace-format
 msgid "New {0}"
@@ -45190,8 +45259,8 @@ msgstr "Prochaine date attendue"
 msgid "Next email will be sent on:"
 msgstr "Le prochain email sera envoyé le :"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:762
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:763
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:758
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:759
 msgctxt "PM View"
 msgid "Next week"
 msgstr "Semaine suivante"
@@ -45250,7 +45319,7 @@ msgstr "Suivant →"
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/regional/doctype/vat_configuration_tool/analysis_summary.html:23
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:30
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:31
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 #: erpnext/setup/doctype/employee/employee.json
 #: erpnext/setup/doctype/global_defaults/global_defaults.json
@@ -45456,7 +45525,7 @@ msgstr "Aucun compte trouvé."
 msgid "No active BOM found for item {0}. Delivery by Serial No cannot be ensured"
 msgstr "Aucune nomenclature active trouvée pour l'article {0}. La livraison par numéro de série ne peut être assurée."
 
-#: erpnext/projects/project_management.py:591
+#: erpnext/projects/project_management.py:655
 msgid "No active employee is linked to your user"
 msgstr "Aucun employé actif n'est lié à votre utilisateur"
 
@@ -45476,7 +45545,7 @@ msgstr "Aucune catégorie de taxe active n'est configurée pour l'instant."
 msgid "No active tax category is configured. Run the analysis and create tax categories (step 1) to enable item level tax determination."
 msgstr "Aucune catégorie de taxe active n'est configurée. Exécutez l'analyse et créez des catégories de taxes (étape 1) pour activer la détermination des taxes au niveau des articles."
 
-#: erpnext/projects/project_management.py:450
+#: erpnext/projects/project_management.py:505
 #, python-brace-format
 msgid "No activity type matches {0}"
 msgstr "Aucun type d'activité ne correspond à {0}"
@@ -45489,8 +45558,8 @@ msgstr "Aucun champ supplémentaire disponible"
 msgid "No anomalies detected. The FEC appears compliant with DGFiP requirements."
 msgstr "Aucune anomalie détectée. Le FEC semble conforme aux exigences de la DGFiP."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1014
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1206
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1013
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1204
 msgctxt "PM View"
 msgid "No assignment nor time logged this week. Add a row to log time."
 msgstr "Aucune affectation ni temps enregistré cette semaine. Ajoutez une ligne pour enregistrer du temps."
@@ -45583,7 +45652,7 @@ msgstr "Aucune Description"
 msgid "No difference found for stock account {0}"
 msgstr "Aucune différence trouvée pour le compte de stock {0}"
 
-#: erpnext/projects/project_management.py:482
+#: erpnext/projects/project_management.py:536
 msgid "No duration given: no assignment was planned"
 msgstr "Aucune durée indiquée : aucune affectation n'a été planifiée"
 
@@ -45596,7 +45665,7 @@ msgstr "Aucun email"
 msgid "No email found for {0} {1}"
 msgstr "Aucun email trouvé pour {0} {1}"
 
-#: erpnext/projects/project_management.py:447
+#: erpnext/projects/project_management.py:502
 #, python-brace-format
 msgid "No employee matches {0}"
 msgstr "Aucun employé ne correspond à {0}"
@@ -45701,6 +45770,10 @@ msgstr "Aucune transaction correspondante à afficher"
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1039
 msgid "No material request created"
 msgstr "Aucune demande de matériel créée"
+
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:641
+msgid "No materials to transfer"
+msgstr "Aucune matière à transférer"
 
 #: erpnext/accounts/doctype/bisect_accounting_statements/bisect_accounting_statements.py:199
 msgid "No more children on Left"
@@ -45858,11 +45931,11 @@ msgstr "Aucun email principal trouvé pour le client: {0}"
 msgid "No processes added yet"
 msgstr "Aucun processus ajouté pour le moment"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:896
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:892
 msgid "No project"
 msgstr "Sans projet"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:884
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:880
 msgctxt "PM View"
 msgid "No project"
 msgstr "Sans projet"
@@ -45931,7 +46004,7 @@ msgstr "Aucune ligne à afficher."
 msgid "No rules setup yet"
 msgstr "Aucune règle configurée"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:599
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:626
 #, python-brace-format
 msgid "No selected employee works in this period. Uncheck {0} to plan it anyway."
 msgstr "Aucun employé sélectionné ne travaille sur cette période. Décochez {0} pour planifier malgré tout."
@@ -46271,11 +46344,11 @@ msgstr "En Rupture de Stock"
 msgid "Not permitted"
 msgstr "Non autorisé"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1317
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1330
 msgid "Not permitted to make Purchase Orders"
 msgstr "Non autorisé à créer des commandes d'achat"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:832
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:828
 msgctxt "PM View"
 msgid "Not started"
 msgstr "Non commencée"
@@ -46427,10 +46500,18 @@ msgstr "Rien à appliquer. Exécutez d'abord l'étape de proposition."
 msgid "Nothing to cover on this document."
 msgstr "Rien à couvrir sur ce document."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:418
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:414
 msgctxt "PM View"
 msgid "Nothing to fill: every assigned day is already logged"
 msgstr "Rien à remplir : le temps de tous les jours affectés est déjà enregistré"
+
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1367
+msgid "Nothing to order from the selected rows"
+msgstr "Rien à commander parmi les lignes sélectionnées"
+
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1365
+msgid "Nothing to order, the selected rows are already covered by stock or existing orders"
+msgstr "Rien à commander, les lignes sélectionnées sont déjà couvertes par le stock ou des commandes existantes"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_reconciliation.py:174
 #, python-brace-format
@@ -46799,7 +46880,7 @@ msgstr "Plus vieille facture ou avance"
 msgid "Omitted — the previous exercice is not closed. {0} line(s) are waiting."
 msgstr "Omis — l'exercice précédent n'est pas clôturé. {0} ligne(s) en attente."
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1044
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1050
 #: erpnext/public/js/stock/supply_coverage.js:353
 #: erpnext/stock/report/stock_projection/stock_projection.py:132
 msgid "On Hand"
@@ -46941,14 +47022,14 @@ msgstr "Une fois que l'ordre de travail est fermé, il ne peut pas être ré-ouv
 msgid "One Item Tax Template per VAT rate found in your invoices, covering both the sales and purchase VAT accounts."
 msgstr "Un modèle de taxe par article pour chaque taux de TVA présent dans vos factures, couvrant à la fois les comptes de TVA ventes et achats."
 
-#: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:39
-msgid "One customer can be part of only single Loyalty Program."
-msgstr "Un client ne peut faire partie que d'un seul programme de fidélité."
-
 #: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:70
 msgctxt "PM View"
 msgid "One Task Assignment per person, over the project dates"
 msgstr "Une affectation par personne, sur les dates du projet"
+
+#: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:39
+msgid "One customer can be part of only single Loyalty Program."
+msgstr "Un client ne peut faire partie que d'un seul programme de fidélité."
 
 #. Description of a DocType
 #: erpnext/accounts/doctype/payroll_summary_line/payroll_summary_line.json
@@ -47083,7 +47164,7 @@ msgstr "N'afficher que les articles de ces groupes d'articles"
 msgid "Only show card charges linked to a card bank transaction up to this date. Leave blank to show all outstanding card entries."
 msgstr "Afficher uniquement les charges de carte liées à une transaction bancaire par carte jusqu'à cette date. Laisser vide pour afficher toutes les entrées de carte en suspens."
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:523
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:550
 #, python-brace-format
 msgctxt "PM View"
 msgid "Only the first {0} days are shown."
@@ -47161,6 +47242,8 @@ msgstr "Seules les {0} sont supportées"
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/web_form/tasks/tasks.json
+#: erpnext/public/js/projects/pm/PMRender.js:243
+#: erpnext/public/js/projects/pm/PMRender.js:244
 #: erpnext/quality_management/doctype/non_conformance/non_conformance.json
 #: erpnext/quality_management/doctype/quality_action/quality_action.json
 #: erpnext/quality_management/doctype/quality_action_resolution/quality_action_resolution.json
@@ -47304,6 +47387,7 @@ msgstr "Ouvrir une commande de vente"
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:162
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:254
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:324
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:561
 msgid "Open Stock Entry to Complete Manually"
 msgstr "Ouvrir l'écriture de stock pour compléter manuellement"
 
@@ -47805,7 +47889,7 @@ msgstr "L'opérateur '{0}' nécessite une valeur de type liste"
 msgid "Operator Dashboard"
 msgstr "Tableau de bord opérateur"
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:809
+#: erpnext/projects/doctype/timesheet/timesheet.py:755
 #, python-brace-format
 msgid "Operator {0} is not allowed to filter time logs"
 msgstr "L'opérateur {0} n'est pas autorisé pour filtrer les temps enregistrés"
@@ -48554,7 +48638,7 @@ msgstr "Encours Total (Devise société)"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 #: erpnext/accounts/doctype/subscription/subscription.json
-#: erpnext/accounts/doctype/subscription/subscription.py:494
+#: erpnext/accounts/doctype/subscription/subscription.py:556
 #: erpnext/accounts/report/accounts_payable/accounts_payable.html:140
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:141
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.py:1268
@@ -48630,7 +48714,7 @@ msgstr "Commande sortante"
 msgid "Over"
 msgstr "Dépassement"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:550
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:548
 msgctxt "PM View"
 msgid "Over"
 msgstr "Dépassé"
@@ -48689,17 +48773,17 @@ msgstr "Tolérance au sur-transfert (%)"
 msgid "Over Withheld"
 msgstr "Trop prélevé"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:776
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:774
 msgctxt "PM View"
 msgid "Over capacity"
 msgstr "Capacité dépassée"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:549
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:547
 msgctxt "PM View"
 msgid "Over capacity on at least one day"
 msgstr "Capacité dépassée sur au moins un jour"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:532
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:559
 #, python-brace-format
 msgctxt "PM View"
 msgid "Over capacity on {0} day(s): the assignees already have other assignments, a holiday or leave."
@@ -49805,14 +49889,14 @@ msgstr "Réservation de stock partielle"
 msgid "Partial Success"
 msgstr "Succès partiel"
 
-#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:145
-msgid "Partial period — the file carries no opening entries."
-msgstr "Période partielle — le fichier ne contient pas d'écritures d'ouverture."
-
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:493
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:520
 msgctxt "PM View"
 msgid "Partial day"
 msgstr "Journée partielle"
+
+#: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:145
+msgid "Partial period — the file carries no opening entries."
+msgstr "Période partielle — le fichier ne contient pas d'écritures d'ouverture."
 
 #. Description of the 'Allow partial reservation' (Check) field in DocType
 #. 'Stock Settings'
@@ -52121,7 +52205,7 @@ msgstr "Adresse Permanente"
 msgid "Permanent Address Is"
 msgstr "L'Adresse Permanente Est"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:651
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:678
 #, python-brace-format
 msgid "Permanently delete {0}?"
 msgstr "Supprimer définitivement {0} ?"
@@ -52512,7 +52596,7 @@ msgstr "Plaid : Le jeton public est manquant"
 msgid "Plan"
 msgstr "Plan"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:152
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:159
 msgctxt "PM View"
 msgid "Plan"
 msgstr "Planifier"
@@ -52556,7 +52640,7 @@ msgstr "Planifier des feuilles de temps en dehors des heures de travail de la st
 msgid "Planned"
 msgstr "Programmé"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:448
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:446
 msgctxt "PM View"
 msgid "Planned"
 msgstr "Planifié"
@@ -52585,7 +52669,7 @@ msgstr "Heure de Fin Prévue"
 msgid "Planned Operating Cost"
 msgstr "Coûts de Fonctionnement Prévus"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1050
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1056
 msgid "Planned Purchase Order"
 msgstr "Bon de commande planifié"
 
@@ -52595,7 +52679,7 @@ msgstr "Bon de commande planifié"
 #. Label of the planned_qty (Float) field in DocType 'Bin'
 #: erpnext/manufacturing/doctype/master_production_schedule_item/master_production_schedule_item.json
 #: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1038
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1044
 #: erpnext/stock/doctype/bin/bin.json
 #: erpnext/stock/page/stock_balance/stock_balance.js:62
 #: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:151
@@ -52627,7 +52711,7 @@ msgstr "Date de début prévue"
 msgid "Planned Start Time"
 msgstr "Heure de Début Prévue"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1055
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1061
 msgid "Planned Work Order"
 msgstr "Ordre de travail planifié"
 
@@ -53140,7 +53224,7 @@ msgstr "Veuillez entrer un entrepôt et une date"
 msgid "Please enter Write Off Account"
 msgstr "Veuillez entrer un Compte de Reprise"
 
-#: erpnext/projects/project_management.py:436
+#: erpnext/projects/project_management.py:491
 msgid "Please enter a subject for the task"
 msgstr "Veuillez saisir un sujet pour la tâche"
 
@@ -53656,7 +53740,7 @@ msgstr "Veuillez sélectionner au moins une valeur d'attribut"
 msgid "Please select at least one bank transaction and one document to reconcile"
 msgstr "Veuillez sélectionner au moins une transaction bancaire et un document à rapprocher"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:579
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:606
 msgctxt "PM View"
 msgid "Please select at least one employee"
 msgstr "Veuillez sélectionner au moins un employé"
@@ -53969,7 +54053,7 @@ msgstr "Veuillez sélectionner un centre de coûts pour l'actif ou une définir 
 msgid "Please set a bank charges account or a Fee Account on the Mode of Payment {0}"
 msgstr "Veuillez définir un compte de frais bancaires ou un compte de frais sur le mode de paiement {0}"
 
-#: erpnext/projects/project_management.py:563
+#: erpnext/projects/project_management.py:623
 #, python-brace-format
 msgid "Please set a daily duration for {0}"
 msgstr "Veuillez définir une durée quotidienne pour {0}"
@@ -53980,7 +54064,7 @@ msgstr "Veuillez définir une durée quotidienne pour {0}"
 msgid "Please set a default Holiday List for Company {0}"
 msgstr "Veuillez définir une liste de vacances par défaut pour la société {0}."
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:587
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:614
 msgctxt "PM View"
 msgid "Please set a duration per day"
 msgstr "Veuillez définir une durée par jour"
@@ -54116,7 +54200,7 @@ msgstr "Veuillez saisir l'entrepôt de travaux en cours dans la carte de travail
 msgid "Please set the cost center field in {0} or setup a default Cost Center for the Company."
 msgstr "Veuillez définir le champ du centre de coût dans {0} ou configurer un centre de coût par défaut pour la société."
 
-#: erpnext/projects/project_management.py:517
+#: erpnext/projects/project_management.py:580
 msgid "Please set the expected start and end dates of the project to plan its team"
 msgstr "Veuillez définir les dates de début et de fin prévues du projet pour planifier son équipe"
 
@@ -54891,8 +54975,8 @@ msgstr "TVA de l'année précédente"
 msgid "Previous Year is not closed, please close it first"
 msgstr "L'exercice précédent n'est pas fermé, veuillez le clôturer d'abord"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:751
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:752
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:747
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:748
 msgctxt "PM View"
 msgid "Previous week"
 msgstr "Semaine précédente"
@@ -56533,6 +56617,9 @@ msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100
 #: erpnext/public/js/accounts/journal_entry_ledger.js:439
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:653
 #: erpnext/public/js/financial_statements.js:498
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:151
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:496
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:302
 #: erpnext/public/js/projects/timer.js:14
 #: erpnext/public/js/purchase_trends_filters.js:52
 #: erpnext/public/js/sales_trends_filters.js:28
@@ -56576,7 +56663,7 @@ msgstr "Invitation de Collaboration à un Projet"
 msgid "Project Id"
 msgstr "ID du Projet"
 
-#: erpnext/public/js/projects/pm/ProjectManagementView.js:44
+#: erpnext/public/js/projects/pm/ProjectManagementView.js:135
 msgid "Project Management"
 msgstr "Gestion de projet"
 
@@ -56592,6 +56679,7 @@ msgstr "Chef de Projet"
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.json
 #: erpnext/projects/report/project_summary/project_summary.py:56
 #: erpnext/projects/report/project_wise_stock_tracking/project_wise_stock_tracking.py:43
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:40
 msgid "Project Name"
 msgstr "Nom du projet"
 
@@ -56695,12 +56783,12 @@ msgctxt "PM View"
 msgid "Project {0} created"
 msgstr "Projet {0} créé"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:442
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:440
 msgctxt "PM View"
 msgid "Project · Employee · Task"
 msgstr "Projet · Employé · Tâche"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:965
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:961
 msgctxt "PM View"
 msgid "Project · Task · Activity Type"
 msgstr "Projet · Tâche · Type d'activité"
@@ -57552,7 +57640,7 @@ msgstr "Commandes fournisseur déjà créée pour tous les articles de la comman
 msgid "Purchase Order number required for Item {0}"
 msgstr "Numéro de commande fournisseur requis pour l'Article {0}"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1381
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1417
 #, python-brace-format
 msgid "Purchase Order {0} created"
 msgstr "Bon de commande {0} créé"
@@ -60207,12 +60295,12 @@ msgstr "Commandes récentes"
 msgid "Recent Transactions"
 msgstr "Transactions récentes"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:348
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:375
 msgctxt "PM View"
 msgid "Recent activity types"
 msgstr "Types d'activité récents"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:350
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:377
 msgctxt "PM View"
 msgid "Recent:"
 msgstr "Récents :"
@@ -61389,7 +61477,7 @@ msgstr "Relation"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:359
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/buying/doctype/supplier/supplier.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1085
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1091
 msgid "Release Date"
 msgstr "Date de la fin de mise en attente"
 
@@ -61510,7 +61598,7 @@ msgstr "Remarques:"
 msgid "Remove"
 msgstr "Supprimer"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1194
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1192
 msgctxt "PM View"
 msgid "Remove 15 minutes"
 msgstr "Retirer 15 minutes"
@@ -62321,7 +62409,7 @@ msgstr "Requis Pour"
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 #: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py:118
 #: erpnext/manufacturing/report/bom_variance_report/bom_variance_report.py:58
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1065
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1071
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:426
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.py:139
 #: erpnext/subcontracting/doctype/subcontracting_inward_order_received_item/subcontracting_inward_order_received_item.json
@@ -63638,7 +63726,7 @@ msgstr "Routage"
 msgid "Routing Name"
 msgstr "Nom du routage"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Assignments.js:121
+#: erpnext/public/js/projects/pm/PMViewCalendar_Assignments.js:169
 msgid "Row"
 msgstr "Ligne"
 
@@ -64752,7 +64840,7 @@ msgstr "Ligne #{0} : Le compte {1} et le type de tiers {2} ont des types de comp
 msgid "Row {0}: Accounting Dimension {1} is mandatory for account {2}. Set it on this Taxes and Charges row, or on Item Row {3} ({4})."
 msgstr "Ligne {0} : La dimension comptable {1} est obligatoire pour le compte {2}. Définissez-la sur cette ligne de Taxes et Charges, ou sur la ligne d'article {3} ({4})."
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:166
+#: erpnext/projects/doctype/timesheet/timesheet.py:173
 #, python-brace-format
 msgid "Row {0}: Activity Type is mandatory."
 msgstr "Ligne {0} : Le Type d'Activité est obligatoire."
@@ -64888,13 +64976,13 @@ msgstr "Ligne {0} : Le compte comptable a été changé en {1} parce que la dép
 msgid "Row {0}: For Supplier {1}, Email Address is Required to send an email"
 msgstr "Ligne {0}: Pour le fournisseur {1}, l'adresse email est obligatoire pour envoyer un email"
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:163
+#: erpnext/projects/doctype/timesheet/timesheet.py:170
 #, python-brace-format
 msgid "Row {0}: From Time and To Time is mandatory."
 msgstr "Ligne {0} : Heure de Début et Heure de Fin obligatoires."
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:333
-#: erpnext/projects/doctype/timesheet/timesheet.py:227
+#: erpnext/projects/doctype/timesheet/timesheet.py:234
 #, python-brace-format
 msgid "Row {0}: From Time and To Time of {1} is overlapping with {2}"
 msgstr "Ligne {0} : Heure de Début et Heure de Fin de {1} sont en conflit avec {2}"
@@ -64909,7 +64997,7 @@ msgstr "Ligne {0}: L'entrepôt de départ est obligatoire pour les transferts in
 msgid "Row {0}: From time must be less than to time"
 msgstr "Ligne {0}: L'heure de début doit être inférieure à l'heure de fin"
 
-#: erpnext/projects/doctype/timesheet/timesheet.py:169
+#: erpnext/projects/doctype/timesheet/timesheet.py:176
 #, python-brace-format
 msgid "Row {0}: Hours value must be greater than zero."
 msgstr "Ligne {0} : La valeur des heures doit être supérieure à zéro."
@@ -65591,7 +65679,7 @@ msgstr "Numéro SWIFT"
 #. Item'
 #. Label of the safety_stock (Float) field in DocType 'Item'
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1060
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1066
 #: erpnext/stock/doctype/item/item.json
 #: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:60
 msgid "Safety Stock"
@@ -66177,7 +66265,7 @@ msgstr "La commande client {0} n'est pas validée"
 msgid "Sales Order {0} is not valid"
 msgstr "Commande Client {0} invalide"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:301
+#: erpnext/accounts/doctype/subscription/subscription.py:303
 #, python-brace-format
 msgid "Sales Order {0} only bills this period up to {1}, the cancellation date. Cancel or amend that order before resuming the subscription."
 msgstr "La commande client {0} ne facture cette période que jusqu'au {1}, date de résiliation. Annulez ou modifiez cette commande avant de reprendre l'abonnement."
@@ -66770,6 +66858,8 @@ msgstr "Samedi"
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:263
 #: erpnext/public/js/call_popup/call_popup.js:169
 #: erpnext/public/js/print.js:69
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:153
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:86
 #: erpnext/quality_management/doctype/quality_goal/quality_goal.js:133
 #: erpnext/selling/page/point_of_sale/pos_payment.js:73
 msgid "Save"
@@ -66798,7 +66888,8 @@ msgstr "Enregistrer le formulaire actuellement ouvert"
 msgid "Save the subscription to see its overview."
 msgstr "Enregistrez l'abonnement pour voir son aperçu."
 
-#: erpnext/public/js/projects/pm/eventSources.js:117
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:657
+#: erpnext/public/js/projects/pm/eventSources.js:119
 msgid "Saved"
 msgstr "Enregistré"
 
@@ -66806,7 +66897,7 @@ msgstr "Enregistré"
 msgid "Saving"
 msgstr "Enregistrement en cours"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:350
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:346
 msgid "Saving..."
 msgstr "Enregistrement..."
 
@@ -67647,7 +67738,7 @@ msgstr "Sélectionnez un type de paiement"
 msgid "Select a procedure from your library"
 msgstr "Sélectionner une procédure dans votre bibliothèque"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:540
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:536
 msgctxt "PM View"
 msgid "Select a project, a task or an activity type"
 msgstr "Sélectionnez un projet, une tâche ou un type d'activité"
@@ -67726,7 +67817,7 @@ msgstr "Sélectionner d'abord le nom de la société."
 msgid "Select date"
 msgstr "Sélectionner une date"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:84
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:82
 msgctxt "PM View"
 msgid "Select days on a row to create a Task Assignment. Drag a chip to move its whole assignment; drag or stretch a task bar to change the task dates."
 msgstr "Sélectionnez des jours sur une ligne pour créer une affectation. Faites glisser une pastille pour déplacer toute son affectation ; faites glisser ou étirez une barre de tâche pour modifier les dates de la tâche."
@@ -67748,7 +67839,7 @@ msgstr "Sélectionner le nombre de jours"
 msgid "Select one or more lines to reconcile"
 msgstr "Sélectionnez une ou plusieurs lignes à rapprocher"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Assignments.js:102
+#: erpnext/public/js/projects/pm/PMViewCalendar_Assignments.js:150
 msgid "Select or drag across time slots to create a new event."
 msgstr "Sélectionnez ou faites glisser sur des créneaux horaires pour créer un nouvel événement."
 
@@ -69633,7 +69724,7 @@ msgstr "Paramétrez votre organisation"
 msgid "Several bank accounts share one ledger account"
 msgstr "Plusieurs comptes bancaires partagent le même compte comptable"
 
-#: erpnext/projects/project_management.py:442
+#: erpnext/projects/project_management.py:497
 #, python-brace-format
 msgid "Several employees match {0}: {1}"
 msgstr "Plusieurs employés correspondent à {0} : {1}"
@@ -70128,6 +70219,10 @@ msgstr "Qté de Pénurie"
 msgid "Shortcut"
 msgstr "Raccourci"
 
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:637
+msgid "Shortfall"
+msgstr "Manquant"
+
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:47
 msgid "Should be checked if this template is disabled"
 msgstr "Doit être coché si ce modèle est désactivé"
@@ -70616,7 +70711,7 @@ msgstr "Sauter le transfert d'articles vers l'encours de production"
 msgid "Skip Material Transfer to WIP Warehouse"
 msgstr "Ignorer le transfert de matériaux à l'entrepôt de travaux en cours"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:191
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:218
 msgctxt "PM View"
 msgid "Skip holidays and approved leave"
 msgstr "Ignorer les jours fériés et les congés approuvés"
@@ -70891,6 +70986,7 @@ msgstr "Type de source"
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json
 #: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:126
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:634
 #: erpnext/public/js/utils/sales_common.js:893
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json
 #: erpnext/stock/dashboard/item_dashboard.js:230
@@ -71166,7 +71262,7 @@ msgstr "Achat Standard"
 msgid "Standard Description"
 msgstr "Description standard"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:127
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:128
 msgid "Standard Rated Expenses"
 msgstr "Charges au taux standard"
 
@@ -71194,8 +71290,8 @@ msgstr "Modèle Standard"
 msgid "Standard Terms and Conditions that can be added to Sales and Purchases. Examples: Validity of the offer, Payment Terms, Safety and Usage, etc."
 msgstr "Conditions générales standard pouvant être ajoutées aux ventes et aux achats. Exemples : validité de l'offre, conditions de paiement, sécurité et utilisation, etc."
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:108
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:114
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:109
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:115
 #, python-brace-format
 msgid "Standard rated supplies in {0}"
 msgstr "Biens au taux standard à {0}"
@@ -71280,6 +71376,7 @@ msgstr "Démarrer / Reprendre"
 #: erpnext/projects/report/project_summary/project_summary.py:78
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.js:47
 #: erpnext/public/js/financial_statements.js:433
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:187
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.js:16
 #: erpnext/setup/doctype/vehicle/vehicle.json
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.json
@@ -71712,6 +71809,7 @@ msgstr "Côté de l'état"
 #: erpnext/projects/report/project_summary/project_summary.js:23
 #: erpnext/projects/report/project_summary/project_summary.py:66
 #: erpnext/projects/web_form/tasks/tasks.json
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:638
 #: erpnext/public/js/plant_floor_visual/visual_plant.js:111
 #: erpnext/public/js/projects/project_task_manager/project_task_manager.js:202
 #: erpnext/public/js/stock/supply_coverage.js:347
@@ -72037,6 +72135,11 @@ msgstr "Écriture de stock {0} créée"
 #, python-brace-format
 msgid "Stock Entry {0} is not submitted"
 msgstr "Écriture de stock {0} n'est pas soumise"
+
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:528
+#, python-brace-format
+msgid "Stock Entry {0} was kept as a draft"
+msgstr "L'écriture de stock {0} a été conservée en brouillon"
 
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts.py:88
 #: erpnext/accounts/doctype/account/chart_of_accounts/verified/standard_chart_of_accounts_with_account_number.py:147
@@ -73252,6 +73355,7 @@ msgstr "Subdivision"
 #: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:105
 #: erpnext/projects/web_form/tasks/tasks.json
 #: erpnext/public/js/accounts/payment_request_panel.js:106
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:120
 #: erpnext/public/js/projects/project_task_manager/project_task_manager.js:201
 #: erpnext/quality_management/doctype/non_conformance/non_conformance.json
 #: erpnext/support/doctype/issue/issue.js:112
@@ -73315,8 +73419,8 @@ msgstr "Valider la facture automatiquement"
 msgid "Submit Journal entries"
 msgstr "Valider les écritures de journal"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:179
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1246
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:175
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1244
 msgid "Submit Timesheet"
 msgstr "Valider la feuille de temps"
 
@@ -73336,7 +73440,7 @@ msgstr "Valider la déclaration avant de comptabiliser la déclaration de TVA."
 msgid "Submit the declaration before recording its payment."
 msgstr "Valider la déclaration avant d'enregistrer son paiement."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:452
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:448
 msgctxt "PM View"
 msgid "Submit the timesheets of this week? Their time logs will be locked."
 msgstr "Valider les feuilles de temps de cette semaine ? Leurs temps enregistrés seront verrouillés."
@@ -73390,6 +73494,8 @@ msgstr "Validez votre devis"
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
 #: erpnext/manufacturing/doctype/work_order/work_order.json
 #: erpnext/projects/doctype/timesheet/timesheet.json
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:160
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:674
 #: erpnext/selling/doctype/installation_note/installation_note.json
 #: erpnext/stock/doctype/material_request/material_request.json
 #: erpnext/stock/doctype/shipment/shipment.json
@@ -73524,7 +73630,7 @@ msgstr "Abonnement {0}"
 #. Label of the subscription_tab (Tab Break) field in DocType 'Item'
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 #: erpnext/accounts/doctype/cash_flow_forecast_excluded_source/cash_flow_forecast_excluded_source.json
-#: erpnext/accounts/doctype/subscription/subscription.py:551
+#: erpnext/accounts/doctype/subscription/subscription.py:613
 #: erpnext/selling/doctype/customer/customer_dashboard.py:58
 #: erpnext/stock/doctype/item/item.json
 msgid "Subscriptions"
@@ -74361,8 +74467,8 @@ msgstr "Fournisseur(s)"
 msgid "Suppliers"
 msgstr "Fournisseurs"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:72
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:134
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:73
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:135
 msgid "Supplies subject to the reverse charge provision"
 msgstr "Biens soumis au mécanisme d'auto-liquidation"
 
@@ -75022,6 +75128,8 @@ msgstr "Tarif"
 #: erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py:33
 #: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:104
 #: erpnext/projects/web_form/tasks/tasks.json
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:160
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:510
 #: erpnext/public/js/projects/timer.js:15
 #: erpnext/support/doctype/issue/issue.js:33
 #: erpnext/templates/pages/projects.html:57
@@ -75089,18 +75197,18 @@ msgstr "Poids de la tâche"
 msgid "Task converted to group"
 msgstr "Tâche convertie en groupe"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:735
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:733
 msgctxt "PM View"
 msgid "Task expected dates"
 msgstr "Dates prévues de la tâche"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:907
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:905
 #, python-brace-format
 msgctxt "PM View"
 msgid "Task {0} and its assignment created"
 msgstr "Tâche {0} et son affectation créées"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:908
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:906
 #, python-brace-format
 msgctxt "PM View"
 msgid "Task {0} created"
@@ -75122,6 +75230,7 @@ msgstr "La tâche {0} dépend de la tâche {1}. Veuillez ajouter la tâche {1} �
 #: erpnext/assets/doctype/asset_maintenance/asset_maintenance.json
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/projects/doctype/project_template/project_template.json
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:109
 #: erpnext/templates/pages/projects.html:36
 #: erpnext/templates/pages/projects.html:46
 msgid "Tasks"
@@ -75465,7 +75574,7 @@ msgstr "Taux de taxe"
 msgid "Tax Refund provided to Tourists (AED)"
 msgstr "Remboursement de TVA pour les touristes (AED)"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:64
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:65
 msgid "Tax Refunds provided to Tourists under the Tax Refunds for Tourists Scheme"
 msgstr "Remboursements de taxe fournis aux touristes dans le cadre du schéma de remboursement de taxe pour les touristes."
 
@@ -75946,7 +76055,6 @@ msgid "Team"
 msgstr "Équipe"
 
 #: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:69
-#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:79
 msgctxt "PM View"
 msgid "Team"
 msgstr "Équipe"
@@ -75956,8 +76064,8 @@ msgstr "Équipe"
 msgid "Team Member"
 msgstr "Membre de l'équipe"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:242
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:481
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:240
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:479
 msgctxt "PM View"
 msgid "Team load"
 msgstr "Charge de l'équipe"
@@ -76559,7 +76667,7 @@ msgstr "Les comptes sont pré-remplis pour vous — ajustez si nécessaire."
 msgid "The accounts of these templates do not appear in any determination template, and Accounts Settings does not add missing tax rows automatically (Add Taxes from Item Tax Template)"
 msgstr "Les comptes de ces modèles n'apparaissent dans aucun modèle de détermination, et les paramètres des comptes ne ajoutent pas automatiquement les lignes de taxes manquantes (Ajouter les taxes depuis le modèle de taxes par article)"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:480
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:476
 msgctxt "PM View"
 msgid "The action failed"
 msgstr "L'action a échoué"
@@ -76610,7 +76718,7 @@ msgstr "La société à laquelle ce modèle est lié"
 msgid "The company {0} is not in South Africa. VAT Audit Report is only available for companies in South Africa."
 msgstr "La société {0} n'est pas en Afrique du Sud. Le rapport d'audit TVA est uniquement disponible pour les sociétés situées en Afrique du Sud."
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:22
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:23
 #, python-brace-format
 msgid "The company {0} is not in United Arab Emirates. UAE VAT 201 report is only available for companies in United Arab Emirates."
 msgstr "La société {0} n'est pas aux Émirats arabes unis. Le rapport TVA EAU 201 est uniquement disponible pour les sociétés aux Émirats arabes unis."
@@ -76666,15 +76774,15 @@ msgstr "Le document a été créé et rapproché. Téléchargement des pièces j
 msgid "The duration you enter below will be added to this total."
 msgstr "La durée que vous saisissez ci-dessous sera ajoutée à ce total."
 
+#: erpnext/projects/project_management.py:72
+#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:209
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:610
+msgid "The end date must be after the start date"
+msgstr "La date de fin doit être postérieure à la date de début"
+
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.py:426
 msgid "The export covers a fraction of the exercice, so it carries no à-nouveaux. The file balances on its own but does not restate the opening position."
 msgstr "L'export couvre une fraction de l'exercice, donc il ne contient pas d'à-nouveaux. Le fichier s'équilibre seul mais ne reprend pas la position d'ouverture."
-
-#: erpnext/projects/project_management.py:72
-#: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:209
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:583
-msgid "The end date must be after the start date"
-msgstr "La date de fin doit être postérieure à la date de début"
 
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:150
 #: erpnext/accounts/doctype/share_transfer/share_transfer.py:158
@@ -76866,7 +76974,7 @@ msgstr "La nouvelle nomenclature après remplacement"
 msgid "The next invoice will be generated on"
 msgstr "La prochaine facture sera générée le"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:527
+#: erpnext/accounts/doctype/subscription/subscription.py:589
 #, python-brace-format
 msgid "The next invoice will be generated on {0}"
 msgstr "La prochaine facture sera générée le {0}"
@@ -77130,7 +77238,7 @@ msgstr "Le modèle de taxes et frais fournit les comptes de taxes sur la transac
 msgid "The template's title. Should help you find it in transaction."
 msgstr "Le titre de ce modèle. Doit vous aider à le trouver dans les transactions."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:332
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:328
 msgctxt "PM View"
 msgid "The time logs could not be saved"
 msgstr "Les temps enregistrés n'ont pas pu être enregistrés"
@@ -77207,7 +77315,7 @@ msgstr "L'entrepôt où vous stockez vos matières premières. Chaque article re
 msgid "The warehouse where your Items will be transferred when you begin production. Group Warehouse can also be selected as a Work in Progress warehouse."
 msgstr "L'entrepôt où vos articles seront transférés lorsque vous commencerez la production. L'entrepôt de groupe peut également être sélectionné comme entrepôt de travail en cours."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:844
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:840
 msgctxt "PM View"
 msgid "The week could not be loaded. Check that your user is linked to an active employee."
 msgstr "La semaine n'a pas pu être chargée. Vérifiez que votre utilisateur est lié à un employé actif."
@@ -77491,7 +77599,7 @@ msgstr "Cela permet la création de commandes client à partir de devis dont la 
 msgid "This asset category is marked as non-depreciable. Please disable depreciation calculation or choose a different category."
 msgstr "Cette catégorie d'actifs est marquée comme non amortissable. Veuillez désactiver le calcul de l'amortissement ou choisir une autre catégorie."
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:100
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:111
 msgctxt "PM View"
 msgid "This assignment uses start and end times. Saving it here converts it to a daily duration."
 msgstr "Cette affectation utilise des heures de début et de fin. L'enregistrer ici la convertit en durée quotidienne."
@@ -77771,7 +77879,7 @@ msgstr "Ce rapport est spécifique à l'Afrique du sud. Veuillez définir les co
 msgid "This report shows all entries in the system where the <strong>clearance date is before the posting date</strong> which is incorrect."
 msgstr "Ce rapport affiche toutes les entrées du système où la <strong>date de rapprochement est antérieure à la date de comptabilisation</strong>, ce qui est incorrect."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:548
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:544
 msgctxt "PM View"
 msgid "This row is already in the week"
 msgstr "Cette ligne est déjà dans la semaine"
@@ -77854,16 +77962,16 @@ msgstr "Cette section permet à l'utilisateur de définir le corps du texte et l
 msgid "This statement has already been imported."
 msgstr "Ce relevé a déjà été importé."
 
-#: erpnext/accounts/doctype/subscription/subscription.py:517
+#: erpnext/accounts/doctype/subscription/subscription.py:579
 #, python-brace-format
 msgid "This subscription has been cancelled on {0}"
 msgstr "Cet abonnement a été annulé le {0}"
 
-#: erpnext/accounts/doctype/subscription/subscription.py:522
+#: erpnext/accounts/doctype/subscription/subscription.py:584
 msgid "This subscription is not active yet.<br>You can activate it by clicking on 'Fetch Subscription Updates' or wait until the next automatic update (once an hour)."
 msgstr "Cet abonnement n'est pas encore actif.<br>Vous pouvez l'activer en cliquant sur 'Vérifier si l'abonnement est à jour' ou attendre jusqu'à la prochaine mise à jour automatique (toutes les heures)."
 
-#: erpnext/accounts/doctype/subscription/subscription.py:513
+#: erpnext/accounts/doctype/subscription/subscription.py:575
 #, python-brace-format
 msgid "This subscription will be cancelled on {0}"
 msgstr "Cet abonnement sera annulé le {0}"
@@ -77895,7 +78003,7 @@ msgstr "Cette transaction a été rapprochée avec le(s) document(s) suivant(s) 
 msgid "This value shall be used when no matching Common Code for a record is found."
 msgstr "La valeur sera utilisée lorsque aucun code commun n'est trouvé pour enregistrer une entrée."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1237
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1235
 msgctxt "PM View"
 msgid "This week"
 msgstr "Cette semaine"
@@ -78093,7 +78201,7 @@ msgstr "Temps en minutes"
 msgid "Time in mins."
 msgstr "Temps en minutes."
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:954
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:950
 #, python-brace-format
 msgid "Time logged by day for the week of {0}"
 msgstr "Temps enregistré par jour pour la semaine du {0}"
@@ -78107,7 +78215,7 @@ msgstr "Des feuilles de temps sont nécessaires pour {0} {1}"
 msgid "Time slot is not available"
 msgstr "Le créneau horaire n'est pas disponible"
 
-#: erpnext/projects/project_management.py:836
+#: erpnext/projects/project_management.py:900
 msgid "Time spent cannot be negative"
 msgstr "Le temps passé ne peut pas être négatif"
 
@@ -78151,6 +78259,7 @@ msgstr "La minuterie a dépassé les heures configurées."
 #: erpnext/projects/report/daily_timesheet_summary/daily_timesheet_summary.py:26
 #: erpnext/projects/report/timesheet_billing_summary/timesheet_billing_summary.py:59
 #: erpnext/projects/workspace/projects/projects.json
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:830
 #: erpnext/templates/pages/projects.html:66
 #: erpnext/workspace_sidebar/projects.json
 msgid "Timesheet"
@@ -78182,12 +78291,12 @@ msgstr "Détails de la feuille de temps"
 msgid "Timesheet Working Hours"
 msgstr "Heures de travail des feuilles de temps"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:462
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:458
 msgctxt "PM View"
 msgid "Timesheet cancelled"
 msgstr "Feuille de temps annulée"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:454
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:450
 msgctxt "PM View"
 msgid "Timesheet submitted"
 msgstr "Feuille de temps validée"
@@ -78197,12 +78306,12 @@ msgstr "Feuille de temps validée"
 msgid "Timesheet {0} cannot be invoiced in its current state"
 msgstr "La feuille de temps {0} ne peut pas être facturée dans son état actuel"
 
-#: erpnext/projects/project_management.py:805
+#: erpnext/projects/project_management.py:869
 #, python-brace-format
 msgid "Timesheet {0} is submitted: cancel it to change its time logs"
 msgstr "La feuille de temps {0} est validée : annulez-la pour modifier ses temps enregistrés"
 
-#: erpnext/projects/project_management.py:842
+#: erpnext/projects/project_management.py:906
 #, python-brace-format
 msgid "Timesheet {0} is submitted: cancel it to change the time of {1}"
 msgstr "La feuille de temps {0} est validée : annulez-la pour modifier le temps du {1}"
@@ -78210,7 +78319,7 @@ msgstr "La feuille de temps {0} est validée : annulez-la pour modifier le temps
 #. Label of the timesheet_sb (Section Break) field in DocType 'Projects
 #. Settings'
 #: erpnext/projects/doctype/projects_settings/projects_settings.json
-#: erpnext/projects/doctype/timesheet/timesheet.py:583
+#: erpnext/projects/doctype/timesheet/timesheet.py:590
 #: erpnext/templates/pages/projects.html:61
 msgid "Timesheets"
 msgstr "Feuilles de temps"
@@ -78720,6 +78829,10 @@ msgstr "L'heure de fin ne peut pas être avant la date de début"
 msgid "To Track inbound purchase"
 msgstr "Pour suivre les achats entrants"
 
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:635
+msgid "To Transfer"
+msgstr "À transférer"
+
 #. Label of the to_value (Float) field in DocType 'Shipping Rule Condition'
 #: erpnext/accounts/doctype/shipping_rule_condition/shipping_rule_condition.json
 msgid "To Value"
@@ -78876,6 +78989,7 @@ msgid "To use a different finance book, please uncheck 'Include Default FB Entri
 msgstr "Pour utiliser un livre financier différent, veuillez décocher 'Inclure les écritures FB par défaut'"
 
 #: erpnext/public/js/projects/pm/PMViewBaseCalendar.js:59
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:767
 #: erpnext/public/js/stock/supply_coverage.js:314
 msgid "Today"
 msgstr "Aujourd'hui"
@@ -79037,6 +79151,7 @@ msgstr "Torr"
 #: erpnext/buying/report/purchase_order_trends/purchase_order_trends.py:47
 #: erpnext/controllers/trends.py:265
 #: erpnext/crm/doctype/opportunity/opportunity.json
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:978
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:96
 #: erpnext/regional/doctype/vat_configuration_tool/overview.html:109
 #: erpnext/regional/france/report/balance_sheet/balance_sheet.py:528
@@ -79449,7 +79564,7 @@ msgstr "Demande totale (données passées)"
 msgid "Total Duration"
 msgstr "Durée totale"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:422
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:449
 msgctxt "PM View"
 msgid "Total Duration"
 msgstr "Durée totale"
@@ -80579,6 +80694,7 @@ msgstr "Opérations · {0}"
 #: erpnext/assets/doctype/asset_movement/asset_movement.json
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:398
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:246
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:556
 #: erpnext/stock/doctype/item_reorder/item_reorder.json
 #: erpnext/stock/doctype/serial_no/serial_no.json
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.js:646
@@ -80614,6 +80730,7 @@ msgstr "Transférer le matériel contre"
 
 #: erpnext/manufacturing/doctype/workstation/workstation_job_card.html:92
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:156
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:553
 msgid "Transfer Materials"
 msgstr "Transfert de matériel"
 
@@ -80689,8 +80806,8 @@ msgstr "Transféré depuis"
 msgid "Transferred to"
 msgstr "Transféré vers"
 
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:447
-#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:477
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:456
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:491
 msgid "Transferring Materials…"
 msgstr "Transfert des matières…"
 
@@ -80936,7 +81053,7 @@ msgstr "A double-sens"
 #: erpnext/manufacturing/doctype/bom_secondary_item/bom_secondary_item.json
 #: erpnext/manufacturing/doctype/job_card_secondary_item/job_card_secondary_item.json
 #: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1007
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1013
 #: erpnext/projects/doctype/task/task.json
 #: erpnext/projects/report/project_summary/project_summary.py:61
 #: erpnext/public/js/utils/party_item_manager.js:60
@@ -80954,7 +81071,7 @@ msgstr "A double-sens"
 msgid "Type"
 msgstr "Type"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1085
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1084
 msgctxt "PM View"
 msgid "Type 1h30, 1:30, 1.5 or 90m. Each cell is one time log on your weekly Timesheet; Enter or ↑/↓ move between rows, Esc reverts."
 msgstr "Saisissez 1h30, 1:30, 1.5 ou 90m. Chaque cellule correspond à un temps enregistré sur votre feuille de temps hebdomadaire ; Entrée ou ↑/↓ passent d'une ligne à l'autre, Échap annule la saisie."
@@ -81366,8 +81483,8 @@ msgstr "Montant non alloué"
 msgid "Unallocated amount ({0}) is less than voucher total ({1})"
 msgstr "Le montant non alloué ({0}) est inférieur au total du justificatif ({1})"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:677
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:733
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:675
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:731
 msgctxt "PM View"
 msgid "Unassigned"
 msgstr "Non affecté"
@@ -82621,7 +82738,7 @@ msgstr "Comptes de TVA"
 msgid "VAT Amount"
 msgstr "Montant de TVA"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:40
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:41
 msgid "VAT Amount (AED)"
 msgstr "Montant de TVA (AED)"
 
@@ -82867,12 +82984,12 @@ msgid "VAT of the previous year, basis of the régime simplifié instalments (55
 msgstr "TVA de l'année précédente, base des acomptes du régime simplifié (55 % en juillet, 40 % en décembre)."
 
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.html:47
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:123
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:124
 msgid "VAT on Expenses and All Other Inputs"
 msgstr "TVA sur les charges et autres entrées"
 
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.html:15
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:57
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:58
 msgid "VAT on Sales and All Other Outputs"
 msgstr "TVA sur les produits et autres sorties"
 
@@ -84268,7 +84385,7 @@ msgstr "Sans rendez-vous"
 #: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.py:173
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:43
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:152
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1013
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1019
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:377
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:420
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.js:8
@@ -84893,6 +85010,7 @@ msgstr "Mercredi"
 #. Name of a UOM
 #: cashflow/src/components/Toolbar.vue:99
 #: erpnext/public/js/projects/pm/PMViewBaseCalendar.js:61
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:406
 #: erpnext/selling/doctype/recurrence_period/recurrence_period.json
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Week"
@@ -85462,7 +85580,7 @@ msgstr "L'ordre de fabrication est obligatoire"
 msgid "Work Order not created"
 msgstr "Ordre de travail non créé"
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1410
+#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1446
 #, python-brace-format
 msgid "Work Order {0} created"
 msgstr "Ordre de travail {0} créé"
@@ -85922,15 +86040,15 @@ msgstr ""
 "Vous importez des données pour la liste de codes : Vous importez des données pour la liste de codes :\n"
 "   Importation de données pour la liste de codes : Liste de codes en cours d'importation"
 
+#: erpnext/projects/project_management.py:668
+#, python-brace-format
+msgid "You are not allowed to access the timesheets of employee {0}"
+msgstr "Vous n'êtes pas autorisé à accéder aux feuilles de temps de l'employé {0}"
+
 #: erpnext/controllers/accounts_controller.py:4625
 #, python-brace-format
 msgid "You are not allowed to update as per the conditions set in {} Workflow."
 msgstr "Vous n'êtes pas autorisé à mettre à jour d'après les conditions définies dans le flux de travail {}"
-
-#: erpnext/projects/project_management.py:604
-#, python-brace-format
-msgid "You are not allowed to access the timesheets of employee {0}"
-msgstr "Vous n'êtes pas autorisé à accéder aux feuilles de temps de l'employé {0}"
 
 #: erpnext/accounts/general_ledger.py:960
 #, python-brace-format
@@ -86318,7 +86436,7 @@ msgstr "Code Postal"
 msgid "Zero Balance"
 msgstr "Solde à zéro"
 
-#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:77
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:78
 msgid "Zero Rated"
 msgstr "Taux zéro"
 
@@ -86420,7 +86538,7 @@ msgstr "en pourcentage de la quantité de l'article fini"
 msgid "as of {0}"
 msgstr "au {0}"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:915
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:911
 #, python-brace-format
 msgid "assigned {0}"
 msgstr "{0} affecté"
@@ -86636,7 +86754,7 @@ msgstr "nom"
 msgid "net rate"
 msgstr "prix unitaire net"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:889
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:885
 msgctxt "PM View"
 msgid "no assignment"
 msgstr "aucune affectation"
@@ -86678,11 +86796,14 @@ msgid "numéro du document à l'origine de l'écriture"
 msgstr "numéro du document à l'origine de l'écriture"
 
 #: cashflow/src/components/CellDetails.vue:95
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:619
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1276
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1303
 #, python-brace-format
 msgid "of {0}"
 msgstr "de {0}"
 
-#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1310
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js:1312
 #, python-brace-format
 msgid "of {0} assigned"
 msgstr "sur {0} affecté"
@@ -86728,7 +86849,7 @@ msgstr "or its descendants"
 msgid "out of 5"
 msgstr "sur 5"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:286
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:284
 msgctxt "PM View"
 msgid "over capacity"
 msgstr "capacité dépassée"
@@ -86782,7 +86903,7 @@ msgstr "par heure"
 msgid "per month, last 3 months"
 msgstr "par mois, sur les 3 derniers mois"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:426
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:453
 msgctxt "PM View"
 msgid "per person"
 msgstr "par personne"
@@ -87089,7 +87210,7 @@ msgstr "Demande de {0} pour {1}"
 msgid "{0} Retain Sample is based on batch, please check Has Batch No to retain sample of item"
 msgstr "{0} garder un échantillon est basé sur les lots. Veuillez cochez la case A un numéro de lot pour garder un échantillon de l'article"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:625
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:652
 #, python-brace-format
 msgctxt "PM View"
 msgid "{0} Task Assignments saved (non-working days skipped)"
@@ -87513,7 +87634,7 @@ msgstr "Ajoutez un {0} dans la table"
 msgid "{0} is not enabled in {1}"
 msgstr "{0} n'est pas activé dans les {1}"
 
-#: erpnext/projects/project_management.py:833
+#: erpnext/projects/project_management.py:897
 #, python-brace-format
 msgid "{0} is not in the week of {1}"
 msgstr "{0} n'est pas dans la semaine du {1}"
@@ -87550,6 +87671,11 @@ msgstr "{0} est obligatoire lorsque {1} est {2}"
 #, python-brace-format
 msgid "{0} item group / tax category combinations have no Item Tax Template"
 msgstr "{0} combinaisons groupe d'articles / catégorie de taxe n'ont pas de modèle de taxe sur les articles"
+
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:622
+#, python-brace-format
+msgid "{0} item(s) lack stock in their source warehouse. Receive or move stock first, or open the Stock Entry to adjust quantities."
+msgstr "{0} article(s) manquent de stock dans leur entrepôt source. Réceptionnez ou déplacez d'abord du stock, ou ouvrez l'écriture de stock pour ajuster les quantités."
 
 #: erpnext/regional/doctype/vat_configuration_tool/diagnostics.html:76
 #, python-brace-format
@@ -88165,7 +88291,7 @@ msgstr "{0} {1} : Un montant est requis au débit ou au crédit pour {2}"
 msgid "{0} {1}: Supplier is required against Payable account {2}"
 msgstr "{0} {1} : Un Fournisseur est requis pour le Compte Créditeur {2}"
 
-#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:481
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:508
 #, python-brace-format
 msgctxt "PM View"
 msgid "{0} · availability"
@@ -88279,7 +88405,7 @@ msgstr "{0} : {1}, arrive {2}"
 msgid "{0}: {1}, needed {2}"
 msgstr "{0} : {1}, nécessaire {2}"
 
-#: erpnext/manufacturing/utils.py:34
+#: erpnext/manufacturing/utils.py:36
 #, python-brace-format
 msgid "{0}<br><br>Stock Entry {1} was kept as a draft for manual review."
 msgstr "{0}<br><br>L'Entrée de stock {1} a été conservée en brouillon pour révision manuelle."
@@ -88403,36 +88529,3 @@ msgstr "— solde de l'ensemble des mouvements comptabilisés antérieurement au
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
 msgstr "← Retour"
-
-msgid "A Job Card or a Work Order is required"
-msgstr "Une carte de travail ou un ordre de fabrication est requis"
-
-msgid "Stock Entry {0} was kept as a draft"
-msgstr "L'écriture de stock {0} a été conservée en brouillon"
-
-msgid "Checking stock…"
-msgstr "Vérification du stock…"
-
-msgid "Negative stock allowed"
-msgstr "Stock négatif autorisé"
-
-msgid "Insufficient stock"
-msgstr "Stock insuffisant"
-
-msgid "In stock: {0} · Reserved for other documents: {1}"
-msgstr "En stock : {0} · Réservé pour d'autres documents : {1}"
-
-msgid "A draft transfer already exists: {0}. Complete it instead of creating a new one."
-msgstr "Un transfert en brouillon existe déjà : {0}. Complétez-le plutôt que d'en créer un nouveau."
-
-msgid "{0} item(s) lack stock in their source warehouse. Receive or move stock first, or open the Stock Entry to adjust quantities."
-msgstr "{0} article(s) manquent de stock dans leur entrepôt source. Réceptionnez ou déplacez d'abord du stock, ou ouvrez l'écriture de stock pour ajuster les quantités."
-
-msgid "To Transfer"
-msgstr "À transférer"
-
-msgid "Shortfall"
-msgstr "Manquant"
-
-msgid "No materials to transfer"
-msgstr "Aucune matière à transférer"
