@@ -51,7 +51,7 @@
 		</template>
 		<template #actions>
 			<div class="flex items-center justify-between gap-2">
-				<Button variant="ghost" @click="emit('navigate', fullFormRoute)">{{
+				<Button variant="ghost" @click="emit('navigate', route(fullFormRoute))">{{
 					__("Open full form")
 				}}</Button>
 				<div class="flex gap-2">
@@ -70,6 +70,7 @@ import { computed, ref, watch } from "vue";
 import { Button, Dialog, FormControl, Select, TabButtons } from "frappe-ui";
 import { api } from "../api";
 import { __ } from "../translation";
+import { route, type LinkTarget } from "../lib/links";
 import type { Filters, Forecast, Period } from "../types";
 
 const props = defineProps<{
@@ -82,7 +83,7 @@ const props = defineProps<{
 const emit = defineEmits<{
 	(e: "update:open", value: boolean): void;
 	(e: "saved"): void;
-	(e: "navigate", route: string): void;
+	(e: "navigate", target: LinkTarget): void;
 }>();
 
 const category = ref("");

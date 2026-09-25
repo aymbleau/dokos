@@ -9,7 +9,7 @@
 			:loading="loading"
 			@refresh="load"
 			@export="exportCsv"
-			@navigate="navigate"
+			@navigate="openLink"
 			@new-entry="openNewEntry()"
 		/>
 
@@ -36,7 +36,8 @@
 			:diagnostics="forecast.diagnostics"
 			:currency="currency"
 			:company="filters.company"
-			@navigate="navigate"
+			:desk-base="deskBase"
+			@navigate="openLink"
 			@changed="load"
 		/>
 
@@ -112,7 +113,7 @@
 			:currency="currency"
 			:desk-base="deskBase"
 			@changed="load"
-			@navigate="navigate"
+			@navigate="openLink"
 			@new-entry="openNewEntry"
 		/>
 		<CellEditor
@@ -139,6 +140,13 @@
 			:category="entry.category"
 			:period="entry.period"
 			@saved="load"
+			@navigate="openLink"
+		/>
+		<LinkDialog
+			:open="link.open"
+			:target="link.target"
+			:desk-base="deskBase"
+			@update:open="onLinkDialogOpen"
 			@navigate="navigate"
 		/>
 	</div>
@@ -156,10 +164,12 @@ import CellDetails from "./components/CellDetails.vue";
 import CellEditor from "./components/CellEditor.vue";
 import GeneratorDialog from "./components/GeneratorDialog.vue";
 import ForecastEntryDialog from "./components/ForecastEntryDialog.vue";
+import LinkDialog from "./components/LinkDialog.vue";
 import { api } from "./api";
 import { __ } from "./translation";
 import { formatMoney } from "./lib/format";
 import { toCsv } from "./lib/gridModel";
+import { opensInDialog, targetRoute, type LinkTarget } from "./lib/links";
 import type { Filters, Forecast, Period, Row } from "./types";
 import type { MountProps } from "./main";
 
@@ -288,6 +298,8 @@ function closeOverlays() {
 	editor.open = false;
 	generator.open = false;
 	entry.open = false;
+	link.open = false;
+	link.reopenDetails = false;
 }
 
 defineExpose({ closeOverlays });
@@ -386,6 +398,30 @@ function exportCsv() {
 	link.download = `cash-flow-forecast-${filters.company}.csv`;
 	link.click();
 	URL.revokeObjectURL(link.href);
+}
+
+// ---- links --------------------------------------------------------------
+
+const link = reactive({ open: false, target: null as LinkTarget | null, reopenDetails: false });
+
+/** Documents and lists open in the page's own dialog; full desk pages are navigated to. */
+async function openLink(target: LinkTarget) {
+	if (!opensInDialog(target)) return navigate(targetRoute(target));
+	// one modal at a time: the drill-down comes back when the preview is closed
+	const reopenDetails = details.open;
+	closeOverlays();
+	await bodyReleased();
+	link.target = target;
+	link.reopenDetails = reopenDetails;
+	link.open = true;
+}
+
+async function onLinkDialogOpen(value: boolean) {
+	link.open = value;
+	if (value || !link.reopenDetails) return;
+	link.reopenDetails = false;
+	await bodyReleased();
+	details.open = true;
 }
 
 async function navigate(route: string) {

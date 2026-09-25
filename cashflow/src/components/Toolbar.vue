@@ -76,6 +76,7 @@ import { computed } from "vue";
 import { Button, Dropdown, Select, TabButtons } from "frappe-ui";
 import { Link } from "@framework/ui/components/Link/index.ts";
 import AccountsPopover from "./AccountsPopover.vue";
+import { list, route, single, type LinkTarget } from "../lib/links";
 import { __ } from "../translation";
 import type { BankAccount, Filters, Granularity, Mode } from "../types";
 
@@ -91,7 +92,7 @@ const emit = defineEmits<{
 	(e: "update:filters", value: Filters): void;
 	(e: "refresh"): void;
 	(e: "export"): void;
-	(e: "navigate", route: string): void;
+	(e: "navigate", target: LinkTarget): void;
 	(e: "new-entry"): void;
 }>();
 
@@ -146,29 +147,31 @@ const actions = computed(() => [
 		onClick: () =>
 			emit(
 				"navigate",
-				`/app/bank-transaction-rule?company=${encodeURIComponent(filters.company || "")}` +
-					(props.proposals ? "&proposal_status=Proposed" : "&forecast_enabled=1")
+				list("Bank Transaction Rule", {
+					company: filters.company,
+					...(props.proposals ? { proposal_status: "Proposed" } : { forecast_enabled: 1 }),
+				})
 			),
 	},
 	{
 		label: __("Categories"),
 		icon: "lucide-list-tree",
-		onClick: () => emit("navigate", "/app/cash-flow-category/view/tree"),
+		onClick: () => emit("navigate", route("/app/cash-flow-category/view/tree")),
 	},
 	{
 		label: __("Scenarios"),
 		icon: "lucide-git-branch",
-		onClick: () => emit("navigate", "/app/cash-flow-forecast-scenario"),
+		onClick: () => emit("navigate", list("Cash Flow Forecast Scenario")),
 	},
 	{
 		label: __("Report view"),
 		icon: "lucide-table",
-		onClick: () => emit("navigate", "/app/query-report/Cash Flow Budget"),
+		onClick: () => emit("navigate", route("/app/query-report/Cash Flow Budget")),
 	},
 	{
 		label: __("Settings"),
 		icon: "lucide-settings",
-		onClick: () => emit("navigate", "/app/cash-flow-forecast-settings"),
+		onClick: () => emit("navigate", single("Cash Flow Forecast Settings")),
 	},
 ]);
 </script>

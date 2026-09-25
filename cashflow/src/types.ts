@@ -130,11 +130,16 @@ export interface DiagnosticDetail {
   label: string;
   amount: number | null;
   route?: string;
+  /** the record behind `route`, which the widget previews instead of leaving the page */
+  doctype?: string;
+  name?: string;
 }
 
 export interface DiagnosticAction {
   label: string;
   route?: string;
+  /** a list of this doctype, previewed in the widget, filtered on the company */
+  doctype?: string;
   method?: string;
   args?: Record<string, unknown>;
 }
