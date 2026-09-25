@@ -66,6 +66,9 @@ class TestDokosQuotationRevisionPort(ERPNextTestSuite):
 	  own — where every other dokos dashboard says "Repeat"."""
 
 	def _recurrence_period(self, title, count):
+		# billing_interval links to a UOM that fresh CI sites don't ship
+		if not frappe.db.exists("UOM", "Month"):
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(ignore_permissions=True)
 		if not frappe.db.exists("Recurrence Period", title):
 			frappe.get_doc(
 				{
