@@ -13,21 +13,25 @@ import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 
 import { PMViewBaseCalendar } from "./PMViewBaseCalendar";
 import { openProjectQuickEntry } from "./PMProjectQuickEntry";
+import { openProjectDialog, openTaskDialog } from "./PMRecordDialog";
 import {
 	activityColor,
 	avatar,
 	avatarStack,
 	employeePicker,
 	formatDay,
+	formatDayRange,
 	formatHours,
 	formatMinutes,
 	h,
 	icon,
+	overMark,
 	projectStatusPill,
 	renderChip,
 	safeBoldHtml,
 	swatch,
 	taskStatusDot,
+	taskStatusLabel,
 	ymd,
 } from "./PMRender";
 import { openTaskAssignmentDialog } from "./PMTaskAssignmentDialog";
@@ -324,6 +328,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				extendedProps: {
 					kind: "chip",
 					data: ev,
+					over,
 					color: activityColor(ev.activity_type, ev.activity_color, ev.project), // @dokos: hash fallback
 					tooltip: [
 						employee.employee_name || ev.employee,
@@ -585,10 +590,12 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				h(
 					"div",
 					{ class: "pm-cell-line" },
-					h("a", {
+					this.dialogLink({
 						class: "pm-cell-title ellipsis",
-						href: frappe.utils.get_form_link("Project", project.name),
+						doctype: "Project",
+						name: project.name,
 						text: project.project_name || project.name,
+						open: () => this.openProject(project),
 					}),
 					projectStatusPill(project.status)
 				),
@@ -769,12 +776,19 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			"div",
 			{ class: "pm-cell pm-cell--task" },
 			taskStatusDot(task.status),
-			h("a", {
-				class: "pm-cell-link ellipsis",
-				href: frappe.utils.get_form_link("Task", task.name),
-				text: task.subject || task.name,
-				title: task.subject || task.name,
-			}),
+			h(
+				"div",
+				{ class: "pm-cell-main" },
+				this.dialogLink({
+					class: "pm-cell-link ellipsis",
+					doctype: "Task",
+					name: task.name,
+					text: task.subject || task.name,
+					open: () => this.openTask(task.name),
+				}),
+				// @dokos: the status in words, the dot alone relies on color and shape
+				h("span", { class: "pm-cell-sub ellipsis", text: taskStatusLabel(task.status) })
+			),
 			assign
 		);
 	}
@@ -802,16 +816,30 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		const props = resource.extendedProps;
 		const text = (value, cls = "") => h("span", { class: `pm-planned ${cls}`, text: value });
 		switch (props.kind) {
-			case "project":
+			case "project": {
+				const { allocated_hours: allocated, planned_hours: planned } = props.project;
+				// @dokos: "—" instead of "0h of 0h", so rows with work stand out
+				if (!allocated && !planned) {
+					return h(
+						"div",
+						{ class: "pm-planned-stack" },
+						text("—", "pm-planned-main pm-planned-empty"),
+						text(__("Nothing planned", null, "PM View"), "pm-planned-sub")
+					);
+				}
+				const ratio = planned ? Math.min(1, allocated / planned) : 1;
 				return h(
 					"div",
 					{ class: "pm-planned-stack" },
-					text(formatHours(props.project.allocated_hours), "pm-planned-main"),
-					text(
-						__("of {0}", [formatHours(props.project.planned_hours)], "PM View"),
-						"pm-planned-sub"
+					text(formatHours(allocated), "pm-planned-main"),
+					text(__("of {0}", [formatHours(planned)], "PM View"), "pm-planned-sub"),
+					h(
+						"span",
+						{ class: "pm-bar pm-planned-bar", attrs: { "aria-hidden": "true" } },
+						h("span", { class: "pm-bar-fill", style: { width: `${Math.round(ratio * 100)}%` } })
 					)
 				);
+			}
 			case "employee":
 			case "team":
 				return text(formatMinutes(props.minutes));
@@ -848,7 +876,11 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			case "chip":
 				return {
 					domNodes: [
-						renderChip({ minutes: props.data.minutes, activityType: props.data.activity_type }),
+						renderChip({
+							minutes: props.data.minutes,
+							activityType: props.data.activity_type,
+							over: props.over,
+						}),
 					],
 				};
 			case "sum":
@@ -897,7 +929,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		return h(
 			"div",
 			{ class: [cls, `pm-level--${level}`] },
-			h("span", { class: "pm-ratio-label", text: label }),
+			h("span", { class: "pm-ratio-label" }, level === "over" ? overMark() : null, label),
 			h(
 				"span",
 				{ class: "pm-bar", attrs: { "aria-hidden": "true" } },
@@ -919,15 +951,20 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			el.title = [props.tooltip, hint].filter(Boolean).join("\n");
 			el.setAttribute("aria-label", props.tooltip);
 		} else if (props.kind === "task") {
-			el.title = [
+			const summary = [
 				props.task.subject,
 				props.assignees.map((a) => a.employee_name || a.employee).join(", ") ||
 					__("Unassigned", null, "PM View"),
 				props.task.expected_time ? formatHours(props.task.expected_time) : null,
-				__("Task expected dates", null, "PM View"),
-			]
-				.filter(Boolean)
-				.join(" · ");
+			];
+			el.title = [...summary, __("Task expected dates", null, "PM View")].filter(Boolean).join(" · ");
+			// @dokos: FullCalendar makes the bar focusable (eventInteractive); name it with its dates
+			const last = moment(event.end).subtract(1, "day");
+			el.setAttribute(
+				"aria-label",
+				[...summary, formatDayRange(ymd(event.start), ymd(last))].filter(Boolean).join(", ")
+			);
+			el.setAttribute("aria-haspopup", "dialog");
 		}
 	}
 
@@ -960,13 +997,17 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				)
 			);
 		}
+		// @dokos: every mark of the timeline, each one distinct without color
+		const item = (mark, label) =>
+			h("span", { class: "pm-legend-item" }, mark, h("span", { class: "legend-label", text: label }));
+		const box = (cls) => h("span", { class: `pm-swatch ${cls}`, attrs: { "aria-hidden": "true" } });
 		container.append(
-			h(
-				"span",
-				{ class: "pm-legend-item" },
-				h("span", { class: "pm-swatch pm-swatch--over", attrs: { "aria-hidden": "true" } }),
-				h("span", { class: "legend-label", text: __("Over capacity", null, "PM View") })
-			)
+			item(box("pm-swatch--unassigned"), __("Unassigned", null, "PM View")),
+			item(
+				h("span", { class: "pm-swatch pm-swatch--over" }, overMark(false)),
+				__("Over capacity", null, "PM View")
+			),
+			item(box("pm-swatch--weekend"), __("Weekend", null, "PM View"))
 		);
 	}
 
@@ -984,6 +1025,41 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 	openProjectQuickEntry() {
 		return openProjectQuickEntry({ on_saved: () => this.refresh() });
+	}
+
+	/** @dokos: quick edit dialog of a project of the plan. */
+	openProject(project) {
+		return openProjectDialog(project.name, {
+			summary: { allocated_hours: project.allocated_hours, planned_hours: project.planned_hours },
+			on_saved: () => this.refresh(),
+		});
+	}
+
+	/** @dokos: quick edit dialog of a task. */
+	openTask(name) {
+		return openTaskDialog(name, { on_saved: () => this.refresh() });
+	}
+
+	/**
+	 * @dokos: link to the form that opens the quick dialog on a plain click; Ctrl/Cmd,
+	 * Shift and middle clicks keep the link (new tab or window).
+	 */
+	dialogLink({ doctype, name, text, open, class: cls }) {
+		return h("a", {
+			class: cls,
+			href: frappe.utils.get_form_link(doctype, name),
+			text,
+			title: text,
+			attrs: { "aria-haspopup": "dialog" },
+			on: {
+				click: (e) => {
+					if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+					e.preventDefault();
+					e.stopPropagation(); // the desk router would follow the link
+					open();
+				},
+			},
+		});
 	}
 
 	/** @override */ onSelect(info) {
@@ -1012,7 +1088,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		if (props.kind === "chip") {
 			this.openAssignment({}, props.data.task_assignment);
 		} else if (props.kind === "task") {
-			frappe.set_route("Form", "Task", props.task.name);
+			this.openTask(props.task.name); // @dokos: quick dialog, "Edit Full Form" in it
 		}
 	}
 
