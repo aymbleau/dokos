@@ -88526,8 +88526,9 @@ msgstr "— les soldes nuls ne donnent pas lieu à écriture."
 msgid "— solde de l'ensemble des mouvements comptabilisés antérieurement au premier jour de l'exercice, compte par compte ;"
 msgstr "— solde de l'ensemble des mouvements comptabilisés antérieurement au premier jour de l'exercice, compte par compte ;"
 
-msgid "No materials to transfer"
-msgstr "Aucune matière à transférer"
+#: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
+msgid "← Back"
+msgstr "← Retour"
 
 #: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js
 msgctxt "PM View"
