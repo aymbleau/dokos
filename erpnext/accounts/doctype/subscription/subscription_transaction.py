@@ -72,7 +72,12 @@ class SubscriptionTransactionBase:
 
 	def get_end_date(self):
 		if self.subscription.order_generation_days_before_period:
-			return SubscriptionPeriod(self.subscription).get_next_period_end(self.start_date)
+			end = SubscriptionPeriod(self.subscription).get_next_period_end(self.start_date)
+			# Stops at a cancellation inside the period, as the period itself does: prorating keys on it
+			cancellation_date = self.subscription.cancellation_date
+			if cancellation_date and getdate(self.start_date) <= getdate(cancellation_date) < getdate(end):
+				return getdate(cancellation_date)
+			return end
 
 		return self.subscription.current_invoice_end
 
