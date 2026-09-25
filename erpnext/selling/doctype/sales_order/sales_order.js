@@ -1292,7 +1292,8 @@ erpnext.selling.SalesOrderController = class SalesOrderController extends erpnex
 						get_query_filters: {
 							company: me.frm.doc.company,
 							docstatus: 1,
-							status: ["not in", excluded_statuses],
+							is_active: 1,
+							status: ["not in", excluded_statuses], // @dokos
 						},
 						allow_child_item_selection: true,
 						child_fieldname: "items",

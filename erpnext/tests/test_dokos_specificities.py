@@ -214,6 +214,10 @@ Mapping / inter-company
 - make_subscription (SO -> Subscription)                    -> HERE (TestDokosSubscriptionMapping)
 - Relaxed material-request validations                      -> sales_order/test_sales_order.py
 - Quotation->SO mapper guards frappe.flags.args is None      -> HERE (TestDokosQuotationMapperFlagsArgs)
+- Quotation revisions port (PR #59378): Quotation.validate keeps validate_recurring_items,
+  SO quotation picker keeps excluded_statuses (expired), Auto Repeat labelled "Repeat"
+                                                            -> HERE (TestDokosQuotationRevisionPort)
+  + inline // @dokos in quotation.js (expired-quotation SO button) / sales_order.js
 
 Subscription
 - Simulation guard (no Subscription load while unsaved)     -> subscription/test_subscription.py
@@ -947,7 +951,10 @@ from erpnext.tests.dokos_specificities.repost_accounting_ledger import (
 	TestDokosNoLinkedLedgerDeletionOnTrash,
 	TestDokosRepostAccountingLedger,
 )
-from erpnext.tests.dokos_specificities.sales_mapping import TestDokosQuotationMapperFlagsArgs
+from erpnext.tests.dokos_specificities.sales_mapping import (
+	TestDokosQuotationMapperFlagsArgs,
+	TestDokosQuotationRevisionPort,
+)
 from erpnext.tests.dokos_specificities.setup import (
 	TestDokosCompanyRegionalValidation,
 	TestDokosDefaultWarehouseLookup,
@@ -1076,6 +1083,7 @@ __all__ = [
 	"TestDokosQuickPayment",
 	"TestDokosQuickStockEntryRollback",
 	"TestDokosQuotationMapperFlagsArgs",
+	"TestDokosQuotationRevisionPort",
 	"TestDokosRepostAccountingLedger",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosSetupDefaults",
