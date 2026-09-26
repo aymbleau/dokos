@@ -51,13 +51,9 @@
 								<td class="py-1.5 pr-3">
 									<a
 										v-if="item.voucher_no && item.voucher_type"
-										:href="
-											deskHref(formRoute(item.voucher_type, item.voucher_no), deskBase)
-										"
+										:href="targetHref(doc(item.voucher_type, item.voucher_no), deskBase)"
 										class="text-ink-blue-link hover:underline"
-										@click="
-											followLink($event, formRoute(item.voucher_type, item.voucher_no))
-										"
+										@click="followLink($event, doc(item.voucher_type, item.voucher_no))"
 										>{{ item.meta?.label || item.voucher_no }}</a
 									>
 									<span v-else>{{ item.meta?.label || __(item.source || "") }}</span>
@@ -135,18 +131,10 @@
 								<td class="py-1.5 pr-3">
 									<a
 										:href="
-											deskHref(
-												formRoute('Bank Transaction', transaction.name),
-												deskBase
-											)
+											targetHref(doc('Bank Transaction', transaction.name), deskBase)
 										"
 										class="text-ink-blue-link hover:underline"
-										@click="
-											followLink(
-												$event,
-												formRoute('Bank Transaction', transaction.name)
-											)
-										"
+										@click="followLink($event, doc('Bank Transaction', transaction.name))"
 										>{{ transaction.description || transaction.name }}</a
 									>
 									<span v-if="transaction.party" class="ml-1 text-xs text-ink-gray-5">{{
@@ -204,14 +192,16 @@
 				<Button
 					v-if="details?.transactions.length"
 					variant="ghost"
-					@click="emit('navigate', details!.reconciliation_link)"
+					@click="emit('navigate', route(details!.reconciliation_link))"
 					>{{ __("Open in bank reconciliation") }}</Button
 				>
 				<span v-else></span>
 				<div class="flex gap-2">
-					<Button variant="ghost" @click="emit('navigate', '/app/query-report/Cash Flow Budget')">{{
-						__("Report")
-					}}</Button>
+					<Button
+						variant="ghost"
+						@click="emit('navigate', route('/app/query-report/Cash Flow Budget'))"
+						>{{ __("Report") }}</Button
+					>
 					<Button variant="subtle" @click="emit('new-entry', category, periodKey)">{{
 						__("Add a forecast")
 					}}</Button>
@@ -227,7 +217,7 @@ import { Badge, Button, Dialog, Select, TabButtons } from "frappe-ui";
 import { api } from "../api";
 import { __ } from "../translation";
 import { formatDate, formatMoney } from "../lib/format";
-import { deskHref, isNewTabClick } from "../lib/links";
+import { doc, isNewTabClick, route, targetHref, type LinkTarget } from "../lib/links";
 import type { CellDetails, Filters, Forecast } from "../types";
 
 const props = defineProps<{
@@ -244,7 +234,7 @@ const props = defineProps<{
 const emit = defineEmits<{
 	(e: "update:open", value: boolean): void;
 	(e: "changed"): void;
-	(e: "navigate", route: string): void;
+	(e: "navigate", target: LinkTarget): void;
 	(e: "new-entry", category: string | null, periodKey: string): void;
 }>();
 
@@ -302,15 +292,11 @@ async function deleteEntry(name: string) {
 	emit("changed");
 }
 
-function formRoute(doctype: string, name: string) {
-	return `/app/${doctype.toLowerCase().replace(/ /g, "-")}/${encodeURIComponent(name)}`;
-}
-
 // a real href lets ctrl, cmd, shift and middle clicks open the form in a new tab natively
-function followLink(event: MouseEvent, route: string) {
+function followLink(event: MouseEvent, target: LinkTarget) {
 	if (isNewTabClick(event)) return;
 	event.preventDefault();
-	emit("navigate", route);
+	emit("navigate", target);
 }
 
 function provenanceLabel(value: string | null) {

@@ -15,9 +15,11 @@
 	color: var(--ink-gray-9);
 	--cf-radius: var(--border-radius, 8px);
 	--cf-accent: var(--btn-primary, var(--primary, var(--surface-gray-10)));
-	--cf-highlight: var(--highlight-color, var(--surface-gray-2));
+	/* not the desk's --highlight-color: in dark mode it is light enough to wash out the ink on it */
+	--cf-highlight: var(--surface-gray-2);
 	--cf-in: var(--green-600);
 	--cf-out: var(--red-600);
+	--cf-compare: var(--amber-600, #c27d0e);
 	--cf-alert-fg: var(--ink-amber-8, #6e4507);
 	--cf-alert-bg: var(--surface-amber-2, #fff4d9);
 	--cf-alert-line: var(--outline-amber-3, #ffe4a8);
@@ -26,7 +28,7 @@
 [data-theme="dark"] {
 	--cf-in: var(--green-500);
 	--cf-out: var(--red-500);
-	--cf-highlight: var(--highlight-color, var(--surface-gray-3));
+	--cf-compare: var(--amber-500, #e79913);
 }
 
 /* the desk page head indents its content by --padding-md: line the widget up with it */

@@ -118,7 +118,13 @@ def _check_unmonitored_bank_accounts(engine, result):
 
 	balances = _ledger_balances(engine.company, orphans, engine.today)
 	rows = [
-		{"label": account, "amount": balance, "route": f"/app/account/{account}"}
+		{
+			"label": account,
+			"amount": balance,
+			"route": f"/app/account/{account}",
+			"doctype": "Account",
+			"name": account,
+		}
 		for account, balance in sorted(balances.items(), key=lambda kv: -abs(kv[1]))
 		if abs(balance) > LEDGER_DELTA_TOLERANCE
 	]
@@ -181,7 +187,13 @@ def _check_shared_ledger_accounts(engine, result):
 		).format(len(rows)),
 		count=len(rows),
 		details=[
-			{"label": row["bank_account"], "amount": row["balance"], "route": f"/app/bank-account/{row['bank_account']}"}
+			{
+				"label": row["bank_account"],
+				"amount": row["balance"],
+				"route": f"/app/bank-account/{row['bank_account']}",
+				"doctype": "Bank Account",
+				"name": row["bank_account"],
+			}
 			for row in rows[:MAX_DETAILS]
 		],
 		more=max(0, len(rows) - MAX_DETAILS),
@@ -245,6 +257,8 @@ def _check_unreconciled_overlap(engine, result):
 					"label": _("{0} · {1}").format(transaction.name, invoice),
 					"amount": amount,
 					"route": f"/app/bank-transaction/{transaction.name}",
+					"doctype": "Bank Transaction",
+					"name": transaction.name,
 				}
 			)
 
@@ -285,7 +299,11 @@ def _check_outflow_coverage(engine, result):
 			"{0} per month of outflows are projected against {1} actually spent over the last {2} months. Recurring payments made without a document -- rent, insurance, loans, payroll -- are missing."
 		).format(_money(projected, result), _money(realised, result), COVERAGE_MONTHS),
 		amount=projected - realised,
-		action={"label": _("Review recurring patterns"), "route": "/app/bank-transaction-rule"},
+		action={
+			"label": _("Review recurring patterns"),
+			"route": "/app/bank-transaction-rule",
+			"doctype": "Bank Transaction Rule",
+		},
 	)
 
 
@@ -361,7 +379,9 @@ def _realised_monthly_outflow(engine) -> float:
 	"""What the company actually spent per month over the last complete months."""
 	end = get_first_day(engine.today)
 	start = get_first_day(add_months(engine.today, -COVERAGE_MONTHS))
-	actuals = get_actuals(engine.company, start, frappe.utils.add_days(end, -1), bank_accounts=engine.bank_accounts)
+	actuals = get_actuals(
+		engine.company, start, frappe.utils.add_days(end, -1), bank_accounts=engine.bank_accounts
+	)
 	total = sum(
 		flt(cell["amount"])
 		for (_category, flow), dates in actuals.items()

@@ -7,7 +7,7 @@
 				:sparkline="{ data: pastBalances, color: 'var(--cf-accent)' }"
 			>
 				<template #caption>
-					<span class="truncate text-ink-gray-5"
+					<span class="text-ink-gray-6"
 						>{{
 							__("{0} since the start of the period", [
 								formatSigned(realisedThisPeriod, currency),
@@ -29,8 +29,23 @@
 			<NumberCard :title="__('Lowest projected balance')" :value="money(kpis.lowest_balance)">
 				<template #caption>
 					<span
-						class="cf-kpi-caption truncate"
-						:class="kpis.lowest_balance < threshold ? 'font-medium' : 'text-ink-gray-5'"
+						class="cf-kpi-caption"
+						:class="kpis.lowest_balance < threshold ? 'font-medium' : 'text-ink-gray-6'"
+						><!-- the amber ink alone does not say "alert": the icon and the hidden words do
+						--><svg
+							v-if="kpis.lowest_balance < threshold"
+							aria-hidden="true"
+							class="mr-1 inline h-3.5 w-3.5 align-[-2px]"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+						>
+							<path
+								d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"
+							/></svg
+						><span v-if="kpis.lowest_balance < threshold" class="sr-only"
+							>{{ __("Below the threshold") }} · </span
 						>{{ kpis.lowest_balance_period }} ·
 						{{ __("threshold {0}", [formatMoney(threshold, currency)]) }}</span
 					>
@@ -39,7 +54,7 @@
 		</div>
 		<NumberCard :title="__('End of horizon')" :value="money(kpis.closing_balance)">
 			<template #caption>
-				<span class="truncate text-ink-gray-5">{{ periods[periods.length - 1]?.label }}</span>
+				<span class="text-ink-gray-6">{{ periods[periods.length - 1]?.label }}</span>
 			</template>
 		</NumberCard>
 		<div class="overflow-hidden rounded-lg">
@@ -53,7 +68,7 @@
 				}"
 			>
 				<template #caption>
-					<span class="truncate text-ink-gray-5"
+					<span class="text-ink-gray-6"
 						>{{ __("per month, last 3 months")
 						}}<template v-if="kpis.runway_months !== null">
 							· {{ __("runway {0} months", [formatMonths(kpis.runway_months)]) }}</template
@@ -67,7 +82,7 @@
 			:value="__('{0} d', [Math.round(kpis.customer_delay_days)])"
 		>
 			<template #caption>
-				<span class="truncate text-ink-gray-5">{{
+				<span class="text-ink-gray-6">{{
 					__("median · suppliers {0} d", [Math.round(kpis.supplier_delay_days)])
 				}}</span>
 			</template>
