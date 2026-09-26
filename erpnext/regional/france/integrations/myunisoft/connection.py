@@ -1,0 +1,142 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+
+"""Per-company resolution of the MyUnisoft connection.
+
+Configuration is per Company: there is no Single doctype and no ambient default, so every
+public entry point in this package takes ``company`` as its first argument.
+"""
+
+import frappe
+from frappe import _
+from frappe.utils import now_datetime
+
+from erpnext.regional.france.integrations.myunisoft.client import MyUnisoftAPIError, MyUnisoftClient
+
+
+def get_connection(company: str, enabled_only: bool = True):
+	"""Return the ``MyUnisoft Connection`` of a company.
+
+	Raises when there is none, or when it exists but is disabled and the caller asked for
+	an enabled one.
+	"""
+	name = frappe.db.get_value("MyUnisoft Connection", {"company": company})
+	if not name:
+		frappe.throw(
+			_("No MyUnisoft connection is configured for company {0}.").format(company),
+			title=_("MyUnisoft"),
+		)
+
+	connection = frappe.get_doc("MyUnisoft Connection", name)
+	if enabled_only and not connection.enabled:
+		frappe.throw(
+			_("The MyUnisoft connection for company {0} is disabled.").format(company),
+			title=_("MyUnisoft"),
+		)
+	return connection
+
+
+def get_client(company: str, enabled_only: bool = True) -> MyUnisoftClient:
+	return MyUnisoftClient(get_connection(company, enabled_only=enabled_only))
+
+
+def get_active_connections() -> list[str]:
+	"""Companies with an enabled connection, for the scheduler to iterate over."""
+	return frappe.get_all("MyUnisoft Connection", filters={"enabled": 1}, pluck="company", order_by="company")
+
+
+def check_health(company: str, store: bool = True) -> dict:
+	"""Probe the credentials and report without raising.
+
+	Hits ``GET /key/info?mode=extended``, which is also the documented activation call: a
+	freshly generated connector key stays pending in MyUnisoft until it succeeds once.
+	"""
+	try:
+		connection = get_connection(company, enabled_only=False)
+	except frappe.ValidationError as exc:
+		return {"status": "error", "message": str(exc)}
+
+	try:
+		info = MyUnisoftClient(connection).key_info()
+	except MyUnisoftAPIError as exc:
+		message = _("{0} — {1}").format(exc.code, exc.raw_message)
+		if exc.is_auth_error:
+			message = _("Credentials rejected ({0}): {1}").format(exc.code, exc.raw_message)
+		result = {"status": "error", "message": message}
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "MyUnisoft health check")
+		result = {"status": "error", "message": _("Unexpected error, see the Error Log.")}
+	else:
+		result = {"status": "ok", "message": _describe_key(info), "info": info}
+
+	if store:
+		connection.db_set(
+			{
+				"last_health_status": result["status"],
+				"last_health_check": now_datetime(),
+				"last_health_message": result["message"],
+			},
+			update_modified=False,
+		)
+	return result
+
+
+def _describe_key(info: dict) -> str:
+	"""One-line summary of a ``key/info`` payload for the health field."""
+	target = info.get("target") or {}
+	activated = info.get("isActivated")
+	return _("Activated: {0} — society {1}, schema {2} — {3} routes available").format(
+		_("yes") if activated else _("no"),
+		target.get("societyId") or "?",
+		target.get("schemaId") or "?",
+		len(info.get("routes") or []),
+	)
+
+
+@frappe.whitelist()
+def test_connection(company: str) -> dict:
+	"""Desk button. Never raises — the result is rendered as a message."""
+	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	return check_health(company, store=True)
+
+
+@frappe.whitelist()
+def fetch_society(company: str) -> dict:
+	"""Read the folder identity and store the ids the entry payload needs.
+
+	``etablissement_id`` defaults to the society id: a folder with no secondary
+	establishment books everything against the main one.
+	"""
+	frappe.has_permission("MyUnisoft Connection", "write", throw=True)
+	connection = get_connection(company, enabled_only=False)
+	society = MyUnisoftClient(connection).society(mode=1)
+
+	society_id = society.get("society_id")
+	if not society_id:
+		frappe.throw(_("MyUnisoft did not return a society id for company {0}.").format(company))
+
+	connection.myunisoft_society_id = society_id
+	if not connection.etablissement_id:
+		connection.etablissement_id = society_id
+	connection.save()
+
+	secondary = society.get("secondary_establishments") or []
+	return {
+		"name": society.get("name"),
+		"siret": society.get("siret"),
+		"society_id": society_id,
+		"etablissement_id": connection.etablissement_id,
+		"secondary_establishments": [{"id": e.get("society_id"), "name": e.get("name")} for e in secondary],
+	}
+
+
+def run_all_health_checks() -> None:
+	"""Daily scheduler task.
+
+	One broken connection must never stop the others, so each is isolated.
+	"""
+	for company in get_active_connections():
+		try:
+			check_health(company, store=True)
+		except Exception:
+			frappe.log_error(frappe.get_traceback(), f"MyUnisoft health check: {company}")

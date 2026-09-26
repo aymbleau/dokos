@@ -278,6 +278,9 @@ Regional / France (VAT on payments — TVA sur encaissements)
   enqueue_after_commit is load-bearing for the VAT-account ordering)  -> HERE (TestDokosFranceRegional)
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
                                                     -> regional/france/tests/test_journal_entry_templates.py
+- MyUnisoft log doctypes (Entry Sync / Import Log) clear old logs through
+  erpnext.utilities.clear_logs_with_references, a develop helper (upstream
+  8c3f0e8e27) carried onto v5-dev with the backport          -> HERE (TestDokosMyUnisoftLogCleanup)
 
 Default letter heads
 - letterheads are HTML in accounts/letterhead/, created by setup/install.py create_letter_head()
@@ -7527,3 +7530,35 @@ class TestDokosPackageJsonIntegrity(ERPNextTestSuite):
 		self.assertIn("Dodock", package["description"])
 		self.assertIn("gitlab.com/dokos/dokos", package["repository"]["url"])
 		self.assertEqual(package["author"], "Dokos SAS")
+
+
+class TestDokosMyUnisoftLogCleanup(ERPNextTestSuite):
+	"""@dokos: the MyUnisoft integration was backported from develop, where its two log
+	doctypes clear old logs through ``erpnext.utilities.clear_logs_with_references`` (upstream
+	8c3f0e8e27). v5-dev never received that upstream fix, so the backport imported a name that
+	did not exist: every controller of ``MyUnisoft Entry Sync`` / ``MyUnisoft Import Log`` failed
+	to import, which killed install/migrate (log clearing hooks) and therefore every test job."""
+
+	def test_log_controllers_import(self):
+		import importlib
+
+		for module_name in (
+			"erpnext.regional.doctype.myunisoft_entry_sync.myunisoft_entry_sync",
+			"erpnext.regional.doctype.myunisoft_import_log.myunisoft_import_log",
+		):
+			with self.subTest(module=module_name):
+				importlib.import_module(module_name)
+
+	def test_clear_logs_with_references_drops_the_timeline(self):
+		from erpnext.utilities import clear_logs_with_references
+
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "MyUnisoft log guard"}).insert()
+		comment = todo.add_comment("Comment", "orphan-to-be")
+
+		clear_logs_with_references("ToDo", {"name": todo.name})
+
+		self.assertFalse(frappe.db.exists("ToDo", todo.name))
+		self.assertFalse(
+			frappe.db.exists("Comment", comment.name),
+			"clearing a log must take its timeline comments with it, not orphan them",
+		)

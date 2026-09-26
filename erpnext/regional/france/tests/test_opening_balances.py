@@ -1,4 +1,6 @@
 # @dokos
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, getdate, today
 
@@ -347,3 +349,84 @@ class TestOpeningBalances(ERPNextTestSuite):
 		profit, loss = resolve_result_accounts(COMPANY)
 		self.assertTrue(profit, "A profit result account must resolve on the PCG chart")
 		self.assertTrue(loss, "A loss result account must resolve on the PCG chart")
+
+	# -------------------------------------------------------------------------
+	# Consumers must agree — the reason the derivation is shared at all
+	# -------------------------------------------------------------------------
+
+	def test_myunisoft_and_the_fec_report_the_same_opening_position(self):
+		"""MyUnisoft's opening entry and the FEC's à-nouveaux are the same figures.
+
+		They used to be computed twice. MyUnisoft's ledger fallback excluded
+		Period Closing Voucher entries, so an unclosed exercice left its result on classes 6
+		and 7 rather than on 120/129 — and the two sides disagreed by exactly that amount,
+		which is precisely what the balance reconciliation is meant to detect rather than
+		cause. This pins them to one derivation.
+		"""
+		from erpnext.regional.france.integrations.myunisoft.opening import (
+			PUSH_ALWAYS,
+			get_opening_balances,
+		)
+		from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables import (
+			get_opening_entries_for_fec,
+		)
+
+		income = self._account("701")
+		receivable = self._account("411")
+		customer = frappe.db.get_value("Customer", {}, "name")
+		if not customer:
+			self.skipTest("A customer is needed to exercise the third-party collapse")
+
+		# An unclosed profit plus third-party detail: the two shapes that used to diverge.
+		self._post(
+			[
+				{"account": self._account("512"), "debit": 4000},
+				{"account": receivable, "debit": 1000, "party_type": "Customer", "party": customer},
+				{"account": income, "credit": 5000},
+			]
+		)
+
+		myunisoft = get_opening_balances(COMPANY, self.fiscal_year, PUSH_ALWAYS)["balances"]
+		block = self._block()
+
+		self.assertEqual(
+			myunisoft,
+			block.as_account_map(),
+			"MyUnisoft and the FEC must derive the same opening position",
+		)
+		self.assertNotIn(income, myunisoft, "The result belongs on 120/129, not on class 7")
+		self.assertIn(block.result_account, myunisoft)
+
+		# @dokos: v5-dev withholds the à-nouveaux from the FEC until the previous exercice has a
+		# Period Closing Voucher (opening_block_is_emitted, d02cdda8eb) — MyUnisoft's PUSH_ALWAYS
+		# does not wait. That gate is guarded in TestDokosFranceRegional; here it is lifted so the
+		# comparison is about the figures, which must be the same block either way.
+		self.assertEqual(
+			get_opening_entries_for_fec(COMPANY, self.fiscal_year, "EUR"),
+			[],
+			"An unclosed previous exercice must keep its à-nouveaux out of the FEC",
+		)
+
+		# And the FEC rows are that same block, only formatted.
+		with patch(
+			"erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables.opening_block_is_emitted",
+			return_value=True,
+		):
+			fec_rows = get_opening_entries_for_fec(COMPANY, self.fiscal_year, "EUR")
+		fec_net = {}
+		for row in fec_rows:
+			amount = float(row["Debit"].replace(",", ".")) - float(row["Credit"].replace(",", "."))
+			fec_net[row["CompteNum"]] = fec_net.get(row["CompteNum"], 0.0) + amount
+
+		by_number = {}
+		for account, net in myunisoft.items():
+			number = frappe.db.get_value("Account", account, "account_number")
+			by_number[number] = by_number.get(number, 0.0) + net
+
+		for number, net in by_number.items():
+			self.assertAlmostEqual(
+				fec_net.get(number, 0.0),
+				net,
+				places=2,
+				msg=f"Account {number} differs between the FEC rows and the MyUnisoft balances",
+			)
