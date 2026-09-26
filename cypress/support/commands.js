@@ -132,20 +132,33 @@ Cypress.Commands.add("create_from", (target_doctype, label, group = "Create") =>
 		.click();
 
 	const slug = target_doctype.toLowerCase().replace(/ /g, "-");
-	cy.location("pathname", { timeout: 30000 }).should("contain", `/desk/${slug}/new-${slug}-`);
+	cy.assert_desk_route(`${slug}/new-${slug}-`, { exact: false, timeout: 30000 });
 	cy.window().its("cur_frm.doc.doctype").should("eq", target_doctype);
 	cy.await_form_idle();
+});
+
+/**
+ * Assert the desk route, whatever module shell the router writes in front of it.
+ *
+ * Dodock spells a doctype route under the module sidebar it was reached from
+ * (`/desk/stock/item/...`) and leaves it bare when there is none, so a spec can pin neither.
+ * With `exact: false` the route only has to start with `route`.
+ */
+Cypress.Commands.add("assert_desk_route", (route, { exact = true, timeout } = {}) => {
+	const escaped = route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const pattern = new RegExp(`^/desk/(?:[\\w-]+/)?${escaped}${exact ? "$" : ""}`);
+	cy.location("pathname", timeout ? { timeout } : {}).should("match", pattern);
 });
 
 /**
  * Search from the desk's global search.
  *
  * Not frappe's cy.awesomebar: in Dodock the awesomebar lives in a modal opened from the
- * workspace dock, so `#navbar-search` doesn't exist until that modal is up.
+ * sidebar's Search item, so `#navbar-search` doesn't exist until that modal is up.
  */
 Cypress.Commands.add("desk_search", (text) => {
 	cy.get("body").type("{esc}");
-	cy.get(".workspace-dock .navbar-modal-search-mobile").click();
+	cy.get(".body-sidebar .navbar-modal-search-mobile").click();
 	cy.get("#navbar-search").should("be.visible").type(text);
 	// Accept the first suggestion; an arrow key would land on whatever ranks second.
 	cy.get(".awesomplete").findByRole("listbox").should("be.visible");
