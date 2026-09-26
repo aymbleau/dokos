@@ -233,8 +233,9 @@ class TestCompanyRestriction(ERPNextTestSuite):
 
 	def test_dynamic_link_inherits_master_company_restriction(self):
 		item = make_item()
-		restricted = make_customer("_Test Dynamic Link Restricted Customer")
-		allowed = make_customer("_Test Dynamic Link Allowed Customer")
+		# @dokos: make_restrictable_customer, not upstream's make_customer (see its comment).
+		restricted = self.make_restrictable_customer("_Test Dynamic Link Restricted Customer")
+		allowed = self.make_restrictable_customer("_Test Dynamic Link Allowed Customer")
 		self.restrict_to_companies("Customer", restricted, ["_Test Company 1"])
 		records = {
 			customer: self.make_party_specific_item(customer, item.name) for customer in (restricted, allowed)
@@ -264,9 +265,10 @@ class TestCompanyRestriction(ERPNextTestSuite):
 		)
 
 	def test_optional_company_record_inherits_master_company_restriction(self):
-		restricted = make_customer("_Test Optional Company Restricted Customer")
-		restricted_later = make_customer("_Test Optional Company Restricted Later Customer")
-		allowed = make_customer("_Test Optional Company Allowed Customer")
+		# @dokos: make_restrictable_customer, not upstream's make_customer (see its comment).
+		restricted = self.make_restrictable_customer("_Test Optional Company Restricted Customer")
+		restricted_later = self.make_restrictable_customer("_Test Optional Company Restricted Later Customer")
+		allowed = self.make_restrictable_customer("_Test Optional Company Allowed Customer")
 		self.restrict_to_companies("Customer", restricted, ["_Test Company 1"])
 		leads = {
 			restricted: self.make_lead(restricted),
@@ -289,7 +291,8 @@ class TestCompanyRestriction(ERPNextTestSuite):
 			self.assertTrue(frappe.has_permission("Lead", doc=leads[allowed]))
 
 	def test_transaction_hides_when_master_is_restricted_later(self):
-		customer = make_customer("_Test Restricted Later Quotation Customer")
+		# @dokos: make_restrictable_customer, not upstream's make_customer (see its comment).
+		customer = self.make_restrictable_customer("_Test Restricted Later Quotation Customer")
 		quotation = make_quotation(party_name=customer, do_not_submit=1)
 
 		user = self.make_user_with_roles("test_quotation_restriction@example.com", ["Sales User"])

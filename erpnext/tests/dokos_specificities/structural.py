@@ -393,6 +393,21 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"a port pasted code whose prerequisites (imports/constants/classes) were left behind",
 		)
 
+	def test_company_restriction_test_module_has_no_unbound_globals(self):
+		# @dokos: the fork drops upstream's `make_customer` import from this test module and
+		# builds customers through make_restrictable_customer (upstream's helper leaves
+		# customer_group unset, which a Dokos site rejects). Upstream PR #59462 added three
+		# tests calling the bare make_customer(); pasted as-is they raise NameError at run
+		# time only, so bind-check the test module the same way as the controller.
+		from erpnext.stock.doctype.company_restriction import test_company_restriction
+
+		self.assertEqual(
+			unbound_global_names(test_company_restriction),
+			[],
+			"test_company_restriction.py references names that are never imported or defined -- "
+			"route new customers through make_restrictable_customer instead of make_customer",
+		)
+
 	def test_setup_install_modules_have_no_unbound_globals(self):
 		# @dokos: upstream PR#57217 (i18n get_label context) replaced the
 		# `from erpnext.setup.utils import identity as _` import with `from frappe import N_
