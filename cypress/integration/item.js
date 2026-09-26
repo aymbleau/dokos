@@ -17,7 +17,7 @@ context("Item", () => {
 
 		// Dodock renders the document title in the breadcrumb, not in a .title-text
 		// node, so assert on the route and the model instead.
-		cy.location("pathname").should("eq", `/desk/item/${item_code}`);
+		cy.assert_desk_route(`item/${item_code}`);
 		cy.current_doc_name().should("eq", item_code);
 	});
 
