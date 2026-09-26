@@ -550,6 +550,10 @@ Company-restriction perf follow-up (PR #57356) — unported-prerequisite paste
   came over, leaving 6 NameErrors in code no marker drop and no dangling-reference scan
   could see, because nothing called it either)                                      -> HERE
   (TestDokosStructuralGuards)
+- test_company_restriction.py binds every global it reads (PR #59462 added tests calling
+  upstream's make_customer, whose import the fork replaced by make_restrictable_customer
+  -> NameError)                                                                     -> HERE
+  (TestDokosStructuralGuards)
 
 Portal users → Contact link port (PR #57179) — 2nd hit of the CRMNote import clobber
 - supplier.py/customer.py top-level class bases stay bound at module level (the port
