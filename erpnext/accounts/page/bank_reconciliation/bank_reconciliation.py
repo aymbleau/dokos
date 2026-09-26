@@ -20,6 +20,9 @@ if TYPE_CHECKING:
 from erpnext.accounts.doctype.invoice_discounting.invoice_discounting import (
 	get_party_account_based_on_invoice_discounting,
 )
+from erpnext.accounts.doctype.payment_entry.payment_entry import (  # @dokos
+	set_accounting_dimensions_from_references,
+)
 from erpnext.accounts.utils import get_account_currency
 
 PARTY_FIELD = {
@@ -432,6 +435,7 @@ class BankReconciliation:
 
 		self.add_bank_charges(pe)  # @dokos
 
+		set_accounting_dimensions_from_references(pe)  # @dokos
 		pe.setup_party_account_field()
 		pe.set_missing_values()
 		if self.party_account and bank_account:
