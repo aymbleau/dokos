@@ -9,6 +9,11 @@ export function setLocale(value: string | undefined) {
       : value.replace("_", "-");
 }
 
+/** The Intl locale of the desk user, as `setLocale` resolved it. */
+export function getLocale(): string {
+  return locale;
+}
+
 export function formatMoney(
   value: number | null | undefined,
   currency: string,

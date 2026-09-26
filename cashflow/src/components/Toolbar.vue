@@ -2,6 +2,7 @@
 	<div class="flex flex-wrap items-center gap-2">
 		<div class="w-56">
 			<Link
+				:aria-label="__('Company')"
 				doctype="Company"
 				:model-value="filters.company"
 				:placeholder="__('Company')"
@@ -19,17 +20,20 @@
 		<span class="mx-1 h-5 w-px bg-outline-gray-2" aria-hidden="true"></span>
 
 		<TabButtons
+			:aria-label="__('Granularity')"
 			:options="granularities"
 			:model-value="filters.granularity"
 			@update:model-value="(value) => (filters.granularity = value as Granularity)"
 		/>
 
 		<Select
+			:aria-label="__('History shown')"
 			:options="historyOptions"
 			:model-value="String(filters.history_months)"
 			@update:model-value="(value) => (filters.history_months = Number(value))"
 		/>
 		<Select
+			:aria-label="__('Forecast horizon')"
 			:options="horizonOptions"
 			:model-value="String(filters.horizon_months)"
 			@update:model-value="(value) => (filters.horizon_months = Number(value))"
@@ -38,6 +42,7 @@
 		<span class="mx-1 h-5 w-px bg-outline-gray-2" aria-hidden="true"></span>
 
 		<TabButtons
+			:aria-label="__('Forecast basis')"
 			:options="modes"
 			:model-value="filters.mode"
 			@update:model-value="(value) => (filters.mode = value as Mode)"
@@ -46,12 +51,14 @@
 		<span class="flex-1"></span>
 
 		<Select
+			:aria-label="__('Scenario')"
 			:options="scenarioOptions"
 			:model-value="filters.scenario || ''"
 			:placeholder="__('Scenario')"
 			@update:model-value="(value) => (filters.scenario = (value as string) || null)"
 		/>
 		<Select
+			:aria-label="__('Compare with')"
 			:options="compareOptions"
 			:model-value="filters.compare_scenario || ''"
 			:placeholder="__('Compare with')"
@@ -69,6 +76,7 @@ import { computed } from "vue";
 import { Button, Dropdown, Select, TabButtons } from "frappe-ui";
 import { Link } from "@framework/ui/components/Link/index.ts";
 import AccountsPopover from "./AccountsPopover.vue";
+import { list, route, single, type LinkTarget } from "../lib/links";
 import { __ } from "../translation";
 import type { BankAccount, Filters, Granularity, Mode } from "../types";
 
@@ -84,7 +92,7 @@ const emit = defineEmits<{
 	(e: "update:filters", value: Filters): void;
 	(e: "refresh"): void;
 	(e: "export"): void;
-	(e: "navigate", route: string): void;
+	(e: "navigate", target: LinkTarget): void;
 	(e: "new-entry"): void;
 }>();
 
@@ -139,29 +147,31 @@ const actions = computed(() => [
 		onClick: () =>
 			emit(
 				"navigate",
-				`/app/bank-transaction-rule?company=${encodeURIComponent(filters.company || "")}` +
-					(props.proposals ? "&proposal_status=Proposed" : "&forecast_enabled=1")
+				list("Bank Transaction Rule", {
+					company: filters.company,
+					...(props.proposals ? { proposal_status: "Proposed" } : { forecast_enabled: 1 }),
+				})
 			),
 	},
 	{
 		label: __("Categories"),
 		icon: "lucide-list-tree",
-		onClick: () => emit("navigate", "/app/cash-flow-category/view/tree"),
+		onClick: () => emit("navigate", route("/app/cash-flow-category/view/tree")),
 	},
 	{
 		label: __("Scenarios"),
 		icon: "lucide-git-branch",
-		onClick: () => emit("navigate", "/app/cash-flow-forecast-scenario"),
+		onClick: () => emit("navigate", list("Cash Flow Forecast Scenario")),
 	},
 	{
 		label: __("Report view"),
 		icon: "lucide-table",
-		onClick: () => emit("navigate", "/app/query-report/Cash Flow Budget"),
+		onClick: () => emit("navigate", route("/app/query-report/Cash Flow Budget")),
 	},
 	{
 		label: __("Settings"),
 		icon: "lucide-settings",
-		onClick: () => emit("navigate", "/app/cash-flow-forecast-settings"),
+		onClick: () => emit("navigate", single("Cash Flow Forecast Settings")),
 	},
 ]);
 </script>

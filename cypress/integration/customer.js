@@ -22,7 +22,7 @@ context("Customer", () => {
 		cy.save();
 
 		// Dodock renders the document title in the breadcrumb, not in a .title-text node.
-		cy.location("pathname").should("contain", "/desk/customer/");
+		cy.assert_desk_route("customer/", { exact: false });
 		cy.get_field("customer_name").should("have.value", name);
 	});
 
