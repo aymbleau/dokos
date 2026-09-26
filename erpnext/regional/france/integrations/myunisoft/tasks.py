@@ -121,7 +121,7 @@ def run_reconciliation_for(company: str) -> dict:
 	if result["status"] != "Balanced":
 		notify_discrepancy(connection, result, difference)
 
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep
 	return {"status": result["status"], "difference": difference}
 
 
@@ -135,13 +135,7 @@ def notify_discrepancy(connection, result: dict, difference: float) -> None:
 	actionable = [
 		row for row in result["rows"] if row["diagnosis"] not in ("balanced", "rounding", "accountant_entry")
 	]
-	rows = "".join(
-		f"<tr><td>{frappe.utils.escape_html(row['myunisoft_account_number'])}</td>"
-		f"<td>{row['dokos_balance']}</td><td>{row['myunisoft_balance']}</td>"
-		f"<td>{row['difference']}</td>"
-		f"<td>{frappe.utils.escape_html(row['message'])}</td></tr>"
-		for row in actionable[:25]
-	)
+	rows = "".join(discrepancy_row(row) for row in actionable[:25])
 
 	frappe.sendmail(
 		recipients=recipients,
@@ -162,6 +156,15 @@ def notify_discrepancy(connection, result: dict, difference: float) -> None:
 		),
 		reference_doctype="MyUnisoft Connection",
 		reference_name=connection.name,
+	)
+
+
+def discrepancy_row(row: dict) -> str:
+	account = frappe.utils.escape_html(row["myunisoft_account_number"])
+	message = frappe.utils.escape_html(row["message"])
+	return (
+		f"<tr><td>{account}</td><td>{row['dokos_balance']}</td><td>{row['myunisoft_balance']}</td>"
+		f"<td>{row['difference']}</td><td>{message}</td></tr>"
 	)
 
 

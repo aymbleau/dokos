@@ -6,17 +6,21 @@ from frappe import _
 
 from erpnext.regional.france.integrations.myunisoft.coa import compare
 
-#: Rendered in the row so the operator sees the verdict, not a slug.
-DIAGNOSIS_LABELS = {
-	"match": _("Match"),
-	"consolidated": _("Consolidated"),
-	"label_differs": _("Label differs"),
-	"missing_in_myunisoft": _("Missing in MyUnisoft"),
-	"missing_in_dokos": _("Missing in Dokos"),
-	"blocked_in_myunisoft": _("Blocked in MyUnisoft"),
-	"invalid_number": _("Invalid number"),
-	"missing_number": _("No account number"),
-}
+
+# Rendered in the row so the operator sees the verdict, not a slug.
+def get_diagnosis_labels() -> dict[str, str]:
+	# Built per call so labels follow the current user's language.
+	return {
+		"match": _("Match"),
+		"consolidated": _("Consolidated"),
+		"label_differs": _("Label differs"),
+		"missing_in_myunisoft": _("Missing in MyUnisoft"),
+		"missing_in_dokos": _("Missing in Dokos"),
+		"blocked_in_myunisoft": _("Blocked in MyUnisoft"),
+		"invalid_number": _("Invalid number"),
+		"missing_number": _("No account number"),
+	}
+
 
 #: Diagnoses that need the operator to do something.
 ACTIONABLE = (
@@ -70,7 +74,7 @@ def get_columns():
 
 def _format(row: dict) -> dict:
 	return {
-		"diagnosis": DIAGNOSIS_LABELS.get(row["diagnosis"], row["diagnosis"]),
+		"diagnosis": get_diagnosis_labels().get(row["diagnosis"], row["diagnosis"]),
 		"diagnosis_key": row["diagnosis"],
 		"myunisoft_account_number": row.get("myunisoft_account_number"),
 		"account": row.get("account"),

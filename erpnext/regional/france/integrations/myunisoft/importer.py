@@ -424,7 +424,7 @@ def stage_import(company: str, from_date: str, to_date: str) -> dict:
 		else:
 			staged += 1
 
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep
 	summary = _("Staged {0}, blocked {1}, already reviewed {2}").format(staged, blocked, already_reviewed)
 	connection.db_set(
 		{"last_import_at": now_datetime(), "last_import_summary": summary}, update_modified=False

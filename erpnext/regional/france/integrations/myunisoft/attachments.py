@@ -144,7 +144,7 @@ def push_attachments(company: str, limit: int = 200) -> dict:
 		result["skipped"] += len(outcome["skipped"])
 		result["failed"] += len(outcome["failed"])
 		result["errors"].extend(outcome["failed"][:3])
-		frappe.db.commit()
+		frappe.db.commit()  # nosemgrep
 
 	return result
 

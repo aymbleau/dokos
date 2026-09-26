@@ -9,18 +9,22 @@ from erpnext.regional.france.integrations.myunisoft.reconciliation import (
 	reconcile,
 )
 
-DIAGNOSIS_LABELS = {
-	"balanced": _("Balanced"),
-	"rounding": _("Rounding"),
-	"accountant_entry": _("Accountant entry"),
-	"not_pushed": _("Not pushed"),
-	"skipped": _("Skipped"),
-	"unmapped_journal": _("Unmapped journal"),
-	"missing_in_myunisoft": _("Missing in MyUnisoft"),
-	"missing_in_dokos": _("Missing in Dokos"),
-	"opening_mismatch": _("Opening mismatch"),
-	"unexplained": _("Unexplained"),
-}
+
+def get_diagnosis_labels() -> dict[str, str]:
+	# Built per call so labels follow the current user's language.
+	return {
+		"balanced": _("Balanced"),
+		"rounding": _("Rounding"),
+		"accountant_entry": _("Accountant entry"),
+		"not_pushed": _("Not pushed"),
+		"skipped": _("Skipped"),
+		"unmapped_journal": _("Unmapped journal"),
+		"missing_in_myunisoft": _("Missing in MyUnisoft"),
+		"missing_in_dokos": _("Missing in Dokos"),
+		"opening_mismatch": _("Opening mismatch"),
+		"unexplained": _("Unexplained"),
+	}
+
 
 #: Neither an error nor something to act on — expected divergence or noise.
 BENIGN = ("balanced", "rounding", "accountant_entry")
@@ -82,7 +86,7 @@ def get_columns():
 def _format(row: dict) -> dict:
 	return {
 		**row,
-		"diagnosis": DIAGNOSIS_LABELS.get(row["diagnosis"], row["diagnosis"]),
+		"diagnosis": get_diagnosis_labels().get(row["diagnosis"], row["diagnosis"]),
 		"diagnosis_key": row["diagnosis"],
 	}
 

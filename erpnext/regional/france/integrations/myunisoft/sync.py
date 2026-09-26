@@ -61,9 +61,9 @@ def push_entries(company: str, from_date, to_date, only_pending: bool = False) -
 			push_one(client, row, entry, account_ids, result)
 
 		if index % COMMIT_EVERY == 0:
-			frappe.db.commit()
+			frappe.db.commit()  # nosemgrep
 
-	frappe.db.commit()
+	frappe.db.commit()  # nosemgrep
 	record_run(connection, result)
 	return result
 
