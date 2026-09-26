@@ -1261,7 +1261,9 @@ class TestForecastWeightingAndAgeing(ERPNextTestSuite):
 	def item(self, **fields):
 		from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem
 
-		fields.setdefault("date", getdate(add_days(nowdate(), 5)))
+		# Today, not a few days ahead: near month end that would fall into the next
+		# period while the tests read period_list[0].
+		fields.setdefault("date", getdate(nowdate()))
 		fields.setdefault("amount", 1000.0)
 		return CashFlowItem(**fields)
 
