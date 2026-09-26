@@ -39,6 +39,7 @@ from frappe.utils import (
 	create_batch,
 	flt,
 	fmt_money,
+	formatdate,
 	get_first_day,
 	get_last_day,
 	getdate,
@@ -195,6 +196,8 @@ class FranceTaxDeclarationPreparation(Document):
 		if self.period_start and self.period_end and getdate(self.period_start) > getdate(self.period_end):
 			frappe.throw(_("The period start cannot be after the period end."))
 
+		self.validate_period_after_declared_until(settings)
+
 		# `date` is kept only so existing reports and integrations keep working.
 		self.date = self.period_end
 
@@ -209,6 +212,26 @@ class FranceTaxDeclarationPreparation(Document):
 
 		if not self.title:
 			self.title = _("VAT Declaration") + f" {self.period_start or ''}"
+
+	def validate_period_after_declared_until(self, settings=None):
+		"""@dokos: a period covered by ``France Tax Settings.vat_declared_until`` was declared
+		outside Dokos; declaring it again here would file its VAT twice."""
+		cutoff = self.get_vat_declared_until(settings)
+		if cutoff and self.period_end and getdate(self.period_end) <= cutoff:
+			frappe.throw(
+				_(
+					"The VAT of the entries posted up to {0} was declared outside Dokos (see France "
+					"Tax Settings). Choose a period ending after this date."
+				).format(frappe.bold(formatdate(cutoff))),
+				title=_("Period already declared"),
+			)
+
+	def get_vat_declared_until(self, settings=None):
+		"""@dokos: the date up to which the VAT was declared outside Dokos, or ``None``."""
+		if not self.company:
+			return None
+		settings = settings or get_settings(self.company)
+		return getdate(settings.vat_declared_until) if settings.get("vat_declared_until") else None
 
 	def compute_due_date(self):
 		"""Period end + 1 month, on ``France Tax Settings.vat_due_day``, capped to the month length."""
@@ -354,21 +377,24 @@ class FranceTaxDeclarationPreparation(Document):
 			.where(gl_entry.posting_date <= self.period_end)
 			.where(gl_entry.vat_declaration.isnull() | (gl_entry.vat_declaration == (self.name or "")))
 			.where(self._not_a_clearing_voucher(gl_entry))
-			.select(
-				gl_entry.name.as_("gl_entry"),
-				gl_entry.accounting_entry_number,
-				gl_entry.posting_date.as_("date"),
-				gl_entry.remarks,
-				gl_entry.voucher_type,
-				gl_entry.voucher_no,
-				gl_entry.against,
-				gl_entry.debit,
-				gl_entry.credit,
-				gl_entry.account,
-				gl_entry.fiscal_year,
-			)
-			.orderby(gl_entry.posting_date)
 		)
+		# @dokos: entries up to ``vat_declared_until`` were declared outside Dokos — never candidates.
+		cutoff = self.get_vat_declared_until()
+		if cutoff:
+			query = query.where(gl_entry.posting_date > cutoff)
+		query = query.select(
+			gl_entry.name.as_("gl_entry"),
+			gl_entry.accounting_entry_number,
+			gl_entry.posting_date.as_("date"),
+			gl_entry.remarks,
+			gl_entry.voucher_type,
+			gl_entry.voucher_no,
+			gl_entry.against,
+			gl_entry.debit,
+			gl_entry.credit,
+			gl_entry.account,
+			gl_entry.fiscal_year,
+		).orderby(gl_entry.posting_date)
 		return query.run(as_dict=True)
 
 	def _not_a_clearing_voucher(self, gl_entry):
