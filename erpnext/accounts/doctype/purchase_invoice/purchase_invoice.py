@@ -35,7 +35,6 @@ from erpnext.accounts.utils import (
 	get_account_currency,
 	get_fiscal_year,
 	pre_submit_validation,
-	refresh_subscription_status,
 	update_voucher_outstanding,
 )
 from erpnext.assets.doctype.asset.asset import is_cwip_accounting_enabled
