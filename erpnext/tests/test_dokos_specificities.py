@@ -414,6 +414,9 @@ Item / pricing dashboard
 - get_item_prices scopes to the requested item_code / rejects a filterless call -> HERE (TestDokosItemPricingDashboard)
 - the row cap stays opt-in (`limit`); the dashboard fetches every price -> HERE (TestDokosItemPricingDashboard)
   + inline // @dokos in stock/doctype/item/item.js (the EmbeddedList xcall must pass `limit`)
+- Item Prices report "Stock Items Only" filter (upstream PR #59463 / MR !12106 overwrote it with
+  the company-restriction condition)                         -> HERE (TestDokosItemPricesStockItemsFilter)
+  + inline // @dokos in stock/report/item_prices/item_prices.js
 
 Item Price selection priority (diverges from upstream ERPNext)
 - get_item_price orders party > company > batch > uom > valid_from (upstream: valid_from first) -> HERE (TestDokosItemPriceSelectionPriority)
@@ -932,6 +935,7 @@ from erpnext.tests.dokos_specificities.postgres_ports import (
 )
 from erpnext.tests.dokos_specificities.pricing import (
 	TestDokosItemPriceSelectionPriority,
+	TestDokosItemPricesStockItemsFilter,
 	TestDokosItemPricingDashboard,
 	TestDokosProductPriceImports,
 )
@@ -1044,6 +1048,7 @@ __all__ = [
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemFormLayout",
 	"TestDokosItemPriceSelectionPriority",
+	"TestDokosItemPricesStockItemsFilter",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryLedgerUX",
 	"TestDokosMapperArgsSlot",

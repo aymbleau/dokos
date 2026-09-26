@@ -7,7 +7,6 @@ from erpnext.accounts.party import get_party_details
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier.test_supplier import create_supplier
 from erpnext.controllers.queries import party_query
-from erpnext.selling.doctype.customer.test_customer import make_customer
 from erpnext.selling.doctype.quotation.test_quotation import make_quotation
 from erpnext.stock.doctype.company_restriction.company_restriction import CompanyRestrictionError
 from erpnext.stock.doctype.item.test_item import make_item
@@ -69,7 +68,7 @@ class TestCompanyRestriction(ERPNextTestSuite):
 		create_purchase_order(supplier=supplier.name, do_not_submit=1)
 
 	def test_party_query_filters_customer_and_supplier_by_transaction_company(self):
-		customer = make_customer("_Test Company Query Restricted Customer")
+		customer = self.make_restrictable_customer("_Test Company Query Restricted Customer")
 		supplier = create_supplier(supplier_name="_Test Company Query Restricted Supplier")
 
 		for doctype, party in (("Customer", customer), ("Supplier", supplier.name)):
@@ -96,7 +95,7 @@ class TestCompanyRestriction(ERPNextTestSuite):
 			self.assertIn(party, [row[0] for row in results])
 
 	def test_get_party_details_checks_transaction_company_restriction(self):
-		customer = make_customer("_Test Party Details Restricted Customer")
+		customer = self.make_restrictable_customer("_Test Party Details Restricted Customer")
 		supplier = create_supplier(supplier_name="_Test Party Details Restricted Supplier")
 
 		for doctype, party in (("Customer", customer), ("Supplier", supplier.name)):
@@ -111,7 +110,7 @@ class TestCompanyRestriction(ERPNextTestSuite):
 			)
 
 	def test_unrestricted_party_ignores_company_permission(self):
-		customer = make_customer("_Test Party Details Company Permission Customer")
+		customer = self.make_restrictable_customer("_Test Party Details Company Permission Customer")
 		user = self.make_user_with_roles("test_party_details_company@example.com", ["Sales User"])
 		self.allow_company(user, "_Test Company 1")
 
@@ -311,8 +310,8 @@ class TestCompanyRestriction(ERPNextTestSuite):
 	def test_trial_balance_for_party_hides_restricted_customers(self):
 		from erpnext.accounts.utils import get_fiscal_year
 
-		restricted = make_customer("_Test Trial Balance Restricted Customer")
-		allowed = make_customer("_Test Trial Balance Allowed Customer")
+		restricted = self.make_restrictable_customer("_Test Trial Balance Restricted Customer")
+		allowed = self.make_restrictable_customer("_Test Trial Balance Allowed Customer")
 		self.restrict_to_companies("Customer", restricted, ["_Test Company 1"])
 		filters = {
 			"company": "_Test Company",
@@ -330,8 +329,8 @@ class TestCompanyRestriction(ERPNextTestSuite):
 
 	def test_converted_query_reports_hide_restricted_masters(self):
 		restricted_item, allowed_item = make_item(), make_item()
-		restricted_customer = make_customer("_Test Query Report Restricted Customer")
-		allowed_customer = make_customer("_Test Query Report Allowed Customer")
+		restricted_customer = self.make_restrictable_customer("_Test Query Report Restricted Customer")
+		allowed_customer = self.make_restrictable_customer("_Test Query Report Allowed Customer")
 		self.restrict_to_companies("Item", restricted_item.name, ["_Test Company 1"])
 		self.restrict_to_companies("Customer", restricted_customer, ["_Test Company 1"])
 
