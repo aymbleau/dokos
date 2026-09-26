@@ -27,7 +27,7 @@ context("Payment Entry", () => {
 		cy.get('[data-label="Payment"]:visible').first().click();
 		cy.get(".qpp-full-form-btn", { timeout: 20000 }).should("be.visible").click();
 
-		cy.location("pathname").should("contain", "/desk/payment-entry/");
+		cy.assert_desk_route("payment-entry/", { exact: false });
 		cy.await_form_idle();
 
 		cy.window().its("cur_frm.doc.payment_type").should("eq", "Receive");

@@ -132,33 +132,33 @@ Cypress.Commands.add("create_from", (target_doctype, label, group = "Create") =>
 		.click();
 
 	const slug = target_doctype.toLowerCase().replace(/ /g, "-");
-	cy.location("pathname", { timeout: 30000 }).should("contain", `/desk/${slug}/new-${slug}-`);
+	cy.assert_desk_route(`${slug}/new-${slug}-`, { exact: false, timeout: 30000 });
 	cy.window().its("cur_frm.doc.doctype").should("eq", target_doctype);
 	cy.await_form_idle();
 });
 
 /**
- * Search from the desk's global search and open the suggestion that routes to `route`.
+ * Assert the desk route, whatever module shell the router writes in front of it.
  *
- * Not frappe's cy.awesomebar: in Dodock the awesomebar lives in a modal, so
- * `#navbar-search` doesn't exist until the sidebar's search button opens it —
- * Ctrl+K is only a shortcut for clicking that same button.
+ * Dodock spells a doctype route under the module sidebar it was reached from
+ * (`/desk/stock/item/...`) and leaves it bare when there is none, so a spec can pin neither.
+ * With `exact: false` the route only has to start with `route`.
+ */
+Cypress.Commands.add("assert_desk_route", (route, { exact = true, timeout } = {}) => {
+	const escaped = route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+	const pattern = new RegExp(`^/desk/(?:[\\w-]+/)?${escaped}${exact ? "$" : ""}`);
+	cy.location("pathname", timeout ? { timeout } : {}).should("match", pattern);
+});
+
+/**
+ * Search from the desk's global search.
  *
- * The suggestion is clicked rather than accepted with {enter}: the dropdown is sorted by
- * score and the catch-all "Search for ..." entry outranks every real result here, so
- * Awesomplete's autoFirst has it selected and Enter opens the global-search dialog
- * instead of navigating.
- *
- * It is matched on its own href rather than on its label, which is neither clean text
- * (each label is prefixed with an inline <svg> whose whitespace lands in the element's
- * text) nor unambiguous ("Website Item List" contains "Item List").
+ * Not frappe's cy.awesomebar: in Dodock the awesomebar lives in a modal opened from the
+ * sidebar's Search item, so `#navbar-search` doesn't exist until that modal is up.
  */
 Cypress.Commands.add("desk_search", (text, route) => {
 	cy.get("body").type("{esc}");
-	// force: the search button renders with its own class attribute (it does not keep
-	// .sidebar-item-container) and can sit in a collapsed sidebar; the click handler is
-	// bound to the element itself, so visibility is irrelevant here.
-	cy.get("#navbar-modal-search").click({ force: true });
+	cy.get(".body-sidebar .navbar-modal-search-mobile").click();
 	cy.get("#navbar-search").should("be.visible").type(text);
 	cy.get(".awesomplete").findByRole("listbox").should("be.visible");
 	cy.get(`.awesomplete li a[href="${route}"]`).first().click();
