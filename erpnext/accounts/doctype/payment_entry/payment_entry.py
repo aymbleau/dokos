@@ -3177,6 +3177,43 @@ def update_accounting_dimensions(pe, doc):
 		pe.set(dimension, doc.get(dimension))
 
 
+def set_accounting_dimensions_from_references(pe):
+	"""@dokos: fill the accounting dimensions shared by every referenced document.
+
+	Used when a payment is built from a bank transaction: a dimension is copied only when all
+	the referenced documents carry the same non-empty value; mixed or missing values leave the
+	Payment Entry untouched, and a value already set on it is never overwritten.
+	"""
+	from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
+		get_accounting_dimensions,
+	)
+
+	dimensions = [dimension for dimension in get_accounting_dimensions() if not pe.get(dimension)]
+	references = {}
+	for row in pe.get("references") or []:
+		if row.reference_doctype and row.reference_name:
+			references.setdefault(row.reference_doctype, set()).add(row.reference_name)
+	if not dimensions or not references:
+		return
+
+	values = {dimension: set() for dimension in dimensions}
+	for doctype, names in references.items():
+		meta = frappe.get_meta(doctype)
+		for dimension in dimensions:
+			if not meta.has_field(dimension):
+				values[dimension].add(None)
+		fields = [dimension for dimension in dimensions if meta.has_field(dimension)]
+		if not fields:
+			continue
+		for document in frappe.get_all(doctype, filters={"name": ("in", list(names))}, fields=fields):
+			for dimension in fields:
+				values[dimension].add(document.get(dimension) or None)
+
+	for dimension, found in values.items():
+		if len(found) == 1 and None not in found:
+			pe.set(dimension, found.pop())
+
+
 def get_bank_cash_account(doc, bank_account):
 	bank = get_default_bank_cash_account(
 		doc.company,
