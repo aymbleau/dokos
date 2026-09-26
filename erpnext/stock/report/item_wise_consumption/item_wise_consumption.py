@@ -7,6 +7,8 @@ from frappe import _
 from frappe.query_builder.functions import IfNull
 from frappe.utils import flt
 
+from erpnext.stock.doctype.company_restriction.company_restriction import get_allowed_companies_condition
+
 
 def execute(filters=None):
 	columns = get_columns(filters)
@@ -53,19 +55,19 @@ def execute(filters=None):
 def get_columns(filters):
 	"""return columns based on filters"""
 
-	columns = (
-		[_("Item") + ":Link/Item:100"]
-		+ [_("Item Name") + "::100"]
-		+ [_("Description") + "::150"]
-		+ [_("UOM") + ":Link/UOM:90"]
-		+ [_("Consumed Qty") + ":Float:110"]
-		+ [_("Consumed Amount") + ":Currency:130"]
-		+ [_("Delivered Qty") + ":Float:110"]
-		+ [_("Delivered Amount") + ":Currency:130"]
-		+ [_("Total Qty") + ":Float:110"]
-		+ [_("Total Amount") + ":Currency:130"]
-		+ [_("Supplier(s)") + "::250"]
-	)
+	columns = [
+		_("Item") + ":Link/Item:100",
+		_("Item Name") + "::100",
+		_("Description") + "::150",
+		_("UOM") + ":Link/UOM:90",
+		_("Consumed Qty") + ":Float:110",
+		_("Consumed Amount") + ":Currency:130",
+		_("Delivered Qty") + ":Float:110",
+		_("Delivered Amount") + ":Currency:130",
+		_("Total Qty") + ":Float:110",
+		_("Total Amount") + ":Currency:130",
+		_("Supplier(s)") + "::250",
+	]
 
 	return columns
 
@@ -94,6 +96,9 @@ def get_consumed_details(filters):
 		query = query.where(
 			(sle.posting_date >= filters.get("from_date")) & (sle.posting_date <= filters.get("to_date"))
 		)
+
+	if condition := get_allowed_companies_condition(sle.company, "Stock Ledger Entry"):
+		query = query.where(condition)
 
 	consumed_details = {}
 	for d in query.run(as_dict=True):
@@ -128,6 +133,9 @@ def get_suppliers_details(filters):
 		)
 	)
 
+	if condition := get_allowed_companies_condition(pr.company, "Purchase Receipt"):
+		query = query.where(condition)
+
 	for d in query.run(as_dict=True):
 		item_supplier_map.setdefault(d.item_code, []).append(d.supplier)
 
@@ -152,6 +160,9 @@ def get_suppliers_details(filters):
 			)
 		)
 	)
+
+	if condition := get_allowed_companies_condition(pi.company, "Purchase Invoice"):
+		query = query.where(condition)
 
 	for d in query.run(as_dict=True):
 		if d.item_code not in item_supplier_map:

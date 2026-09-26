@@ -8,6 +8,8 @@ from frappe import _
 from frappe.utils import flt
 from frappe.utils.nestedset import get_descendants_of
 
+from erpnext.stock.doctype.company_restriction.company_restriction import get_allowed_companies_condition
+
 SLE_FIELDS = (
 	"name",
 	"item_code",
@@ -44,14 +46,14 @@ def get_stock_ledger_entries(filters):
 
 	if filters.warehouse:
 		children = get_descendants_of("Warehouse", filters.warehouse)
-		sle_filters["warehouse"] = ("in", children + [filters.warehouse])
+		sle_filters["warehouse"] = ("in", [*children, filters.warehouse])
 
 	if filters.item_code:
 		sle_filters["item_code"] = filters.item_code
 	elif filters.get("item_group"):
 		item_group = filters.get("item_group")
 		children = get_descendants_of("Item Group", item_group)
-		item_group_filter = {"item_group": ("in", children + [item_group])}
+		item_group_filter = {"item_group": ("in", [*children, item_group])}
 		sle_filters["item_code"] = (
 			"in",
 			frappe.get_all("Item", filters=item_group_filter, pluck="name", order_by=None),
@@ -62,10 +64,15 @@ def get_stock_ledger_entries(filters):
 	if filters.to_date:
 		sle_filters["posting_date"] = ("<=", filters.to_date)
 
+	ledger_filters = [sle_filters]
+	sle = frappe.qb.DocType("Stock Ledger Entry")
+	if condition := get_allowed_companies_condition(sle.company, "Stock Ledger Entry"):
+		ledger_filters.append(condition)
+
 	return frappe.get_all(
 		"Stock Ledger Entry",
 		fields=SLE_FIELDS,
-		filters=sle_filters,
+		filters=ledger_filters,
 		order_by="posting_datetime, creation",
 	)
 
