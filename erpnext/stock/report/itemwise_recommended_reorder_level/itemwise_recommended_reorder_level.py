@@ -6,6 +6,8 @@ from frappe import _
 from frappe.query_builder.functions import Abs, Sum
 from frappe.utils import flt, getdate
 
+from erpnext.stock.doctype.company_restriction.company_restriction import get_allowed_masters_condition
+
 
 def execute(filters=None):
 	if not filters:
@@ -24,9 +26,7 @@ def execute(filters=None):
 
 	data = []
 	for item in items:
-		total_outgoing = flt(consumed_item_map.get(item.name, 0)) + flt(
-			delivered_item_map.get(item.name, 0)
-		)
+		total_outgoing = flt(consumed_item_map.get(item.name, 0)) + flt(delivered_item_map.get(item.name, 0))
 		avg_daily_outgoing = flt(total_outgoing / diff, float_precision)
 		reorder_level = (avg_daily_outgoing * flt(item.lead_time_days)) + flt(item.safety_stock)
 
@@ -104,6 +104,9 @@ def get_item_info(filters):
 			items = [items]
 		conditions = []
 		query = query.where(item.name.isin(items))
+
+	if condition := get_allowed_masters_condition(item.name, "Item"):
+		query = query.where(condition)
 
 	return query.run(as_dict=True)
 

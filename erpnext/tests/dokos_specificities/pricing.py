@@ -313,3 +313,24 @@ class TestDokosProductPriceImports(ERPNextTestSuite):
 			IfNull(IP.valid_upto, "2999-12-31"): (">=", nowdate()),
 		}
 		self.assertEqual(len(filters), 2)
+
+
+class TestDokosItemPricesStockItemsFilter(ERPNextTestSuite):
+	"""@dokos: the Item Prices report has a "Stock Items Only" checkbox (item_prices.js) that
+	upstream never had. Upstream PR #59463 (MR !12106, company-restricted masters in reports)
+	anchored its restriction condition on the very lines of that filter and replaced them:
+	the checkbox stayed on the form but no longer filtered anything (mode B)."""
+
+	def test_stock_items_only_excludes_non_stock_items(self):
+		from erpnext.stock.report.item_prices.item_prices import get_item_details
+
+		stock_item = _ensure_item("_Test Dokos Item Prices Stock Item", is_stock_item=1)
+		service_item = _ensure_item("_Test Dokos Item Prices Service Item", is_stock_item=0)
+
+		unfiltered = get_item_details({"items": "All Items"})
+		self.assertIn(stock_item, unfiltered)
+		self.assertIn(service_item, unfiltered)
+
+		stock_only = get_item_details({"items": "All Items", "stock_items": 1})
+		self.assertIn(stock_item, stock_only)
+		self.assertNotIn(service_item, stock_only)

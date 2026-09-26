@@ -7,7 +7,6 @@ from erpnext.accounts.party import get_party_details
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier.test_supplier import create_supplier
 from erpnext.controllers.queries import party_query
-from erpnext.selling.doctype.customer.test_customer import make_customer
 from erpnext.selling.doctype.quotation.test_quotation import make_quotation
 from erpnext.stock.doctype.company_restriction.company_restriction import CompanyRestrictionError
 from erpnext.stock.doctype.item.test_item import make_item
@@ -69,7 +68,7 @@ class TestCompanyRestriction(ERPNextTestSuite):
 		create_purchase_order(supplier=supplier.name, do_not_submit=1)
 
 	def test_party_query_filters_customer_and_supplier_by_transaction_company(self):
-		customer = make_customer("_Test Company Query Restricted Customer")
+		customer = self.make_restrictable_customer("_Test Company Query Restricted Customer")
 		supplier = create_supplier(supplier_name="_Test Company Query Restricted Supplier")
 
 		for doctype, party in (("Customer", customer), ("Supplier", supplier.name)):
@@ -96,7 +95,7 @@ class TestCompanyRestriction(ERPNextTestSuite):
 			self.assertIn(party, [row[0] for row in results])
 
 	def test_get_party_details_checks_transaction_company_restriction(self):
-		customer = make_customer("_Test Party Details Restricted Customer")
+		customer = self.make_restrictable_customer("_Test Party Details Restricted Customer")
 		supplier = create_supplier(supplier_name="_Test Party Details Restricted Supplier")
 
 		for doctype, party in (("Customer", customer), ("Supplier", supplier.name)):
@@ -111,7 +110,7 @@ class TestCompanyRestriction(ERPNextTestSuite):
 			)
 
 	def test_unrestricted_party_ignores_company_permission(self):
-		customer = make_customer("_Test Party Details Company Permission Customer")
+		customer = self.make_restrictable_customer("_Test Party Details Company Permission Customer")
 		user = self.make_user_with_roles("test_party_details_company@example.com", ["Sales User"])
 		self.allow_company(user, "_Test Company 1")
 
@@ -255,3 +254,107 @@ class TestCompanyRestriction(ERPNextTestSuite):
 			doc.reload()
 			self.assertEqual(doc.restrict_to_companies, 1)
 			self.assertEqual([row.company for row in doc.allowed_companies], ["_Test Company"])
+
+	def make_report_user(self):
+		user = self.make_user_with_roles(
+			"test_company_restriction_reports@example.com", ["Stock User", "Sales User", "Accounts User"]
+		)
+		self.allow_company(user, "_Test Company")
+		return user
+
+	def run_report(self, module, report, filters):
+		execute = frappe.get_attr(f"erpnext.{module}.report.{report}.{report}.execute")
+		return execute(frappe._dict(filters))[1]
+
+	def test_item_prices_report_hides_restricted_items(self):
+		restricted, allowed = make_item(), make_item()
+		self.restrict_to_companies("Item", restricted.name, ["_Test Company 1"])
+
+		items = {row[0] for row in self.run_report("stock", "item_prices", {})}
+		self.assertTrue({restricted.name, allowed.name} <= items)
+
+		with self.set_user(self.make_report_user()):
+			items = {row[0] for row in self.run_report("stock", "item_prices", {})}
+			self.assertIn(allowed.name, items)
+			self.assertNotIn(restricted.name, items)
+
+	def test_variant_reports_hide_restricted_variants(self):
+		from erpnext.controllers.item_variant import create_variant
+
+		template = make_item(properties={"has_variants": 1, "attributes": [{"attribute": "Test Size"}]})
+		restricted = create_variant(template.name, {"Test Size": "Small"}).insert()
+		allowed = create_variant(template.name, {"Test Size": "Large"}).insert()
+		self.restrict_to_companies("Item", restricted.name, ["_Test Company 1"])
+
+		with self.set_user(self.make_report_user()):
+			rows = self.run_report("stock", "item_variant_details", {"item": template.name})
+			self.assertEqual([row["variant_name"] for row in rows], [allowed.name])
+
+			rows = self.run_report("stock", "item_where_used", {"item": template.name})
+			self.assertEqual([row.related_item for row in rows], [allowed.name])
+
+	def test_bom_search_hides_restricted_product_bundles(self):
+		from erpnext.selling.doctype.product_bundle.test_product_bundle import make_product_bundle
+
+		component = make_item()
+		restricted = make_product_bundle(make_item(properties={"is_stock_item": 0}).name, [component.name])
+		allowed = make_product_bundle(make_item(properties={"is_stock_item": 0}).name, [component.name])
+		self.restrict_to_companies("Item", restricted.new_item_code, ["_Test Company 1"])
+
+		with self.set_user(self.make_report_user()):
+			rows = self.run_report(
+				"stock", "bom_search", {"search_sub_assemblies": 0, "item1": component.name}
+			)
+			self.assertEqual([row[0] for row in rows], [allowed.name])
+
+	def test_trial_balance_for_party_hides_restricted_customers(self):
+		from erpnext.accounts.utils import get_fiscal_year
+
+		restricted = self.make_restrictable_customer("_Test Trial Balance Restricted Customer")
+		allowed = self.make_restrictable_customer("_Test Trial Balance Allowed Customer")
+		self.restrict_to_companies("Customer", restricted, ["_Test Company 1"])
+		filters = {
+			"company": "_Test Company",
+			"fiscal_year": get_fiscal_year(frappe.utils.nowdate(), company="_Test Company")[0],
+			"party_type": "Customer",
+			"show_zero_values": 1,
+			"exclude_zero_balance_parties": 0,
+		}
+
+		with self.set_user(self.make_report_user()):
+			rows = self.run_report("accounts", "trial_balance_for_party", filters)
+			parties = {row.get("party") for row in rows}
+			self.assertIn(allowed, parties)
+			self.assertNotIn(restricted, parties)
+
+	def test_converted_query_reports_hide_restricted_masters(self):
+		restricted_item, allowed_item = make_item(), make_item()
+		restricted_customer = self.make_restrictable_customer("_Test Query Report Restricted Customer")
+		allowed_customer = self.make_restrictable_customer("_Test Query Report Allowed Customer")
+		self.restrict_to_companies("Item", restricted_item.name, ["_Test Company 1"])
+		self.restrict_to_companies("Customer", restricted_customer, ["_Test Company 1"])
+
+		with self.set_user(self.make_report_user()):
+			items = {row.item_code for row in self.run_report("stock", "item_balance", {})}
+			self.assertIn(allowed_item.name, items)
+			self.assertNotIn(restricted_item.name, items)
+
+			rows = self.run_report("selling", "customers_without_any_sales_transactions", {})
+			customers = {row.customer for row in rows}
+			self.assertIn(allowed_customer, customers)
+			self.assertNotIn(restricted_customer, customers)
+
+	def test_batch_split_tree_hides_chosen_batch_of_restricted_item(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+
+		item = make_item(
+			properties={"has_batch_no": 1, "create_new_batch": 1, "batch_number_series": "SPLIT-.#####"}
+		).name
+		entry = make_stock_entry(item_code=item, qty=5, to_warehouse="Stores - _TC", basic_rate=100)
+		batch = frappe.db.get_value("Batch", {"reference_name": entry.name})
+		self.restrict_to_companies("Item", item, ["_Test Company 1"])
+
+		self.assertEqual(len(self.run_report("stock", "batch_split_tree", {"batch": batch})), 1)
+
+		with self.set_user(self.make_report_user()):
+			self.assertEqual(self.run_report("stock", "batch_split_tree", {"batch": batch}), [])

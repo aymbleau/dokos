@@ -10,6 +10,7 @@ frappe.query_reports["Item Prices"] = {
 			options: "Enabled Items only\nDisabled Items only\nAll Items",
 			default: "Enabled Items only",
 		},
+		// @dokos: "Stock Items Only" -- upstream has no such filter (read in item_prices.py)
 		{
 			fieldname: "stock_items",
 			label: __("Stock Items Only"),
