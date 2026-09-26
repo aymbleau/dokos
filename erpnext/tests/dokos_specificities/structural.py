@@ -149,6 +149,50 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				"stop being settled instead of raising",
 			)
 
+	def test_invoice_controllers_import_no_phantom_utils_symbol(self):
+		# @dokos: upstream's accounts.utils has `refresh_subscription_status`; dokos never ported
+		# it (subscriptions live elsewhere). The port of erpnext#59472 (MR !12111) rewrote the
+		# `from erpnext.accounts.utils import (...)` block of both invoice controllers from the
+		# upstream base, dragging that name in -> ImportError the moment either module loads,
+		# i.e. no Sales/Purchase Invoice can be opened, saved or submitted.
+		import importlib
+
+		from erpnext.accounts import utils
+
+		self.assertFalse(hasattr(utils, "refresh_subscription_status"))
+		for module in (
+			"erpnext.accounts.doctype.sales_invoice.sales_invoice",
+			"erpnext.accounts.doctype.purchase_invoice.purchase_invoice",
+		):
+			src = Path(importlib.util.find_spec(module).origin).read_text()
+			self.assertNotIn(
+				"refresh_subscription_status", src, f"{module} imports an upstream-only accounts.utils name"
+			)
+			importlib.reload(importlib.import_module(module))
+
+	def test_pre_submit_validation_wired_into_controllers(self):
+		# @dokos: erpnext#59472 moved the preview-mode pre-submit checks from a doc_events hook
+		# into each controller's validate(). Keep every doctype that ran them wired with the
+		# checks that actually execute (Purchase Receipt / Delivery Note never had
+		# check_prev_docstatus, so dropping it there is behaviour-neutral).
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import PurchaseInvoice
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+		from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+		from erpnext.stock.doctype.delivery_note.delivery_note import DeliveryNote
+
+		expected = {
+			SalesInvoice: ("check_prev_docstatus=True", "check_credit_limit=True"),
+			PurchaseInvoice: ("check_prev_docstatus=True",),
+			SalesOrder: ("check_credit_limit=True",),
+			DeliveryNote: ("check_credit_limit=True", "check_packed_qty=True"),
+		}
+		for cls, flags in expected.items():
+			src = inspect.getsource(cls.validate)
+			call = re.search(r"pre_submit_validation\(self[^)]*\)", src)
+			self.assertIsNotNone(call, f"{cls.__name__}.validate no longer runs pre_submit_validation")
+			for flag in flags:
+				self.assertIn(flag, call.group(0), f"{cls.__name__} lost {flag}")
+
 	def test_hooks_keep_dokos_branding(self):
 		# @dokos: source_link + app_logo_url point at the dokos fork, not upstream
 		# frappe/erpnext. PR #56656 re-exported the workspaces from a *stock* ERPNext

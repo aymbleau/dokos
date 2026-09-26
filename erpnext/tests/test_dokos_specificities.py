@@ -534,6 +534,12 @@ Company-restriction follow-up port (PR #57352) — 3rd/4th hit of the same impor
   PaymentReferenceDocument protocol to Payment Request through it; the port deleted it
   while rewriting the adjacent doc_events block — silent, no traceback)             -> HERE
   (TestDokosStructuralGuards)
+- sales_invoice.py/purchase_invoice.py import no upstream-only `refresh_subscription_status`
+  from accounts.utils (MR !12111 import-block rewrite → ImportError on load)        -> HERE
+  (TestDokosStructuralGuards)
+- pre_submit_validation stays wired into SI/PI/SO/DN validate() with its flags after the
+  doc_events hook moved into the controllers (MR !12111)                            -> HERE
+  (TestDokosStructuralGuards)
 - supplier.py/customer.py `from erpnext.crm.utils import CRMNote` (3rd drop)         -> HERE
   (TestDokosStructuralGuards)
 - Item.validate keeps validate_allow_to_set_serial_batch() (2nd drop)               -> HERE
