@@ -584,6 +584,30 @@ class TestFranceTaxDeclarationPreparation(ERPNextTestSuite):
 		self.assertEqual(flt(april.collected_total, 2), 60.0)
 		self.assertEqual(april.late_entries_count, 1, "the March entry must be flagged as late")
 
+	# ------------------------------------------------------------------ VAT declared outside Dokos
+
+	def test_entries_up_to_vat_declared_until_are_never_candidates(self):
+		self.collect_vat("2025-02-20", 500)  # declared outside Dokos, e.g. imported history
+		self.collect_vat("2025-03-15", 200)
+		self.set_tax_settings(vat_declared_until="2025-02-28")
+
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(march.collected_total, 2), 200.0, "the February entry must be ignored")
+		self.assertEqual(march.late_entries_count, 0, "an entry declared outside Dokos is not late")
+
+	def test_without_vat_declared_until_older_entries_are_still_late(self):
+		self.collect_vat("2025-02-20", 500)
+		self.collect_vat("2025-03-15", 200)
+
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(march.collected_total, 2), 700.0)
+		self.assertEqual(march.late_entries_count, 1)
+
+	def test_a_period_covered_by_vat_declared_until_is_refused(self):
+		self.set_tax_settings(vat_declared_until="2025-03-31")
+		with self.assertRaises(frappe.ValidationError):
+			self.make_declaration("2025-03-01")
+
 	# ------------------------------------------------------------------ stamping
 
 	def test_the_gl_stamp_is_set_on_submit_and_cleared_on_cancel(self):
