@@ -418,7 +418,7 @@ class FECImportDocumentCreator:
 				continue
 
 			self.grouped_data[d["EcritureDate"]][
-				f'{d["JournalCode"]} | {d.get("EcritureNum") or d.get("PieceRef") or 1}'
+				f"{d['JournalCode']} | {d.get('EcritureNum') or d.get('PieceRef') or 1}"
 			].append(frappe._dict(d))
 
 	@staticmethod
@@ -473,9 +473,10 @@ class FECImportDocumentCreator:
 	def process_fec_import_documents(self):
 		groups = {"Transaction": [], "Payment": [], "Miscellaneous": []}
 
+		# @dokos: only this import's documents, never the pending ones of other imports
 		for doc in frappe.get_all(
 			"FEC Import Document",
-			filters={"status": "Pending"},
+			filters={"status": "Pending", "fec_import": self.settings.name},
 			fields=["name", "import_type"],
 			order_by="gl_entries_date",
 		):
