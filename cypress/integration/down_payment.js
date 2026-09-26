@@ -30,7 +30,9 @@ context("Down payment invoice", () => {
 
 		cy.contains(".option-tile", "Down Payment Invoice").click();
 		cy.fill_field("down_payment_label", "Down payment 30%");
-		cy.contains(".btn.btn-primary", "Save").click();
+		// Scope to the assistant dialog: the form's own (hidden) sidebar Save button is also
+		// a .btn-primary labelled "Save" and comes first in the DOM.
+		cy.get_open_dialog().contains(".btn.btn-primary", "Save").click();
 
 		// The generated item row carries no item_code, so nothing derives its conversion
 		// factor from an Item/UOM lookup: erpnext.down_payment.set_down_payment_lines must
