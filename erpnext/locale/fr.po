@@ -88529,3 +88529,50 @@ msgstr "— solde de l'ensemble des mouvements comptabilisés antérieurement au
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:250
 msgid "← Back"
 msgstr "← Retour"
+
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js
+msgctxt "PM View"
+msgid "Add to the task's Assigned To"
+msgstr "Ajouter aux personnes assignées de la tâche"
+
+#: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "{0} has no user: not added to the task's Assigned To"
+msgstr "{0} n'a pas d'utilisateur : non ajouté aux personnes assignées de la tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Select days on a row, or use the assign buttons, to create a Task Assignment. Drag a chip to move its whole assignment, or onto another employee of the project to reassign it; drag or stretch a task bar to change the task dates."
+msgstr "Sélectionnez des jours sur une ligne, ou utilisez les boutons d'affectation, pour créer une affectation. Faites glisser une pastille pour déplacer toute son affectation, ou sur un autre employé du projet pour la réaffecter ; faites glisser ou étirez une barre de tâche pour modifier les dates de la tâche."
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Collapse the team"
+msgstr "Replier l'équipe"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Expand the team"
+msgstr "Déplier l'équipe"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Added by you"
+msgstr "Ajouté par vous"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "All projects"
+msgstr "Tous les projets"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Remove from my team rows"
+msgstr "Retirer de mes lignes d'équipe"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Remove {0} from my team rows"
+msgstr "Retirer {0} de mes lignes d'équipe"

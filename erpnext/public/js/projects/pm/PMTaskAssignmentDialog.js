@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Dokos SAS and Contributors
 // License: GNU General Public License v3. See license.txt
-// @dokos: "Task Assignment" dialog of the Project Management view (Plan and Assign
-// modes): assignees, project/task, activity type, daily duration with presets, live
+// @dokos: "Task Assignment" dialog of the Project Management view (Plan mode):
+// assignees, project/task, activity type, daily duration with presets, live
 // availability of the assignees and splitting around non-working days.
 
 import {
@@ -19,6 +19,7 @@ const AVAILABILITY_METHOD = "erpnext.projects.capacity.get_availability";
 const DEFAULT_DAY_MINUTES = 8 * 60;
 const MAX_AVAILABILITY_DAYS = 31;
 const RECENT_TYPES_COUNT = 4;
+const ASSIGN_TASK_METHOD = "erpnext.projects.project_management.assign_task_to_employees"; // @dokos
 
 /**
  * @typedef {Object} TaskAssignmentValues
@@ -221,6 +222,15 @@ export class PMTaskAssignmentDialog {
 					this.render_presets();
 					this.render_availability();
 				},
+			},
+			{
+				// @dokos: also ToDo-assign the task to the employees' users
+				fieldtype: "Check",
+				fieldname: "add_to_task_assignees",
+				label: __("Add to the task's Assigned To", null, "PM View"),
+				default: 1,
+				depends_on: "eval:doc.task",
+				hidden: !frappe.model.can_write("Task"),
 			},
 		];
 	}
@@ -646,6 +656,7 @@ export class PMTaskAssignmentDialog {
 				saved.push(await this.insert({ ...values, start_date: start, end_date: end }));
 			}
 			this.dialog.hide();
+			await this.add_to_task_assignees(values);
 			frappe.show_alert({
 				message:
 					saved.length > 1
@@ -667,6 +678,36 @@ export class PMTaskAssignmentDialog {
 			throw e;
 		} finally {
 			this.dialog.enable_primary_action();
+		}
+	}
+
+	/** @dokos: "Add to the task's Assigned To": the assignment is saved even if this fails. */
+	async add_to_task_assignees(values) {
+		if (!values.task || !this.dialog.get_value("add_to_task_assignees")) return;
+		if (!frappe.model.can_write("Task")) return;
+		try {
+			const { without_user = [] } = await frappe.xcall(ASSIGN_TASK_METHOD, {
+				task: values.task,
+				employees: values.assigned_to.map((r) => r.employee),
+			});
+			if (without_user.length) {
+				const names = without_user.map((e) =>
+					frappe.utils.escape_html(frappe.utils.get_link_title("Employee", e) || e)
+				);
+				frappe.show_alert(
+					{
+						message: __(
+							"{0} has no user: not added to the task's Assigned To",
+							[names.join(", ")],
+							"PM View"
+						),
+						indicator: "orange",
+					},
+					8
+				);
+			}
+		} catch (e) {
+			console.error(e);
 		}
 	}
 

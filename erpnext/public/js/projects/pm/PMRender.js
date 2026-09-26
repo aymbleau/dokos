@@ -322,3 +322,75 @@ export function daysBetween(start, end) {
 	}
 	return out;
 }
+
+/**
+ * @dokos: a button opening a popover with an Employee Link control. The resource area
+ * has several `overflow: hidden` parents, so the control lives in a popover mounted in
+ * `container` rather than inline.
+ * @param {Object} opts
+ * @param {string} opts.label button text
+ * @param {HTMLElement} opts.container popover container (e.g. the page parent)
+ * @param {() => string[]} [opts.exclude] employees not offered
+ * @param {(employee: string) => void} opts.onPick
+ * @returns {HTMLElement}
+ */
+export function employeePicker({ label, container, exclude = () => [], onPick }) {
+	const button = h(
+		"button",
+		{ type: "button", class: "btn btn-default btn-xs pm-employee-picker" },
+		icon("plus", "xs"),
+		h("span", { text: label })
+	);
+	const wrapper = h("div", { class: "pm-employee-picker-popover" });
+	const control = frappe.ui.form.make_control({
+		parent: wrapper,
+		df: {
+			fieldtype: "Link",
+			fieldname: "pm_pick_employee",
+			options: "Employee",
+			placeholder: __("Employee"),
+			get_query: () => {
+				const filters = { status: "Active" };
+				const excluded = exclude();
+				if (excluded.length) filters.name = ["not in", excluded];
+				return { filters };
+			},
+			change: () => {
+				const employee = control.get_value();
+				if (!employee) return;
+				control.set_value("");
+				hide();
+				onPick(employee);
+			},
+		},
+		render_input: true,
+		only_input: true,
+	});
+
+	$(button).popover({
+		html: true,
+		animation: false,
+		content: wrapper,
+		placement: "right",
+		trigger: "manual",
+		container,
+	});
+	const isShown = () => {
+		const tip = $(button).data("bs.popover")?.tip;
+		return tip?.classList.contains("show") && tip?.isConnected;
+	};
+	const hide = () => {
+		if (isShown()) {
+			$(button).popover("hide");
+			button.focus();
+		}
+	};
+	button.addEventListener("click", () => {
+		if (isShown()) return hide();
+		$(button).popover("show");
+		control.$input.focus();
+	});
+	control.$input.on("awesomplete-close", hide);
+	control.$input.on("keydown", (e) => e.key === "Escape" && hide());
+	return button;
+}

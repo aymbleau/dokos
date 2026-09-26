@@ -2,7 +2,10 @@
 // License: GNU General Public License v3. See license.txt
 // @dokos: Plan mode of the Project Management view. One resource-timeline row per
 // project, with its employees (daily work chips), its tasks (bars over their expected
-// dates) and a quick "add a task" row; a "Team load" row sums load / capacity per day.
+// dates) and a quick "add a task" row; a "Team load" row sums load / capacity per day and
+// expands into one row per employee (load across all projects), as the former Assign mode.
+// Projects and tasks have an "assign" button; a chip dropped on another employee row of
+// its project reassigns its Task Assignment.
 // Resources and events come from ONE `get_plan` request per date range and filters.
 
 import interactionPlugin from "@fullcalendar/interaction";
@@ -14,6 +17,7 @@ import {
 	activityColor,
 	avatar,
 	avatarStack,
+	employeePicker,
 	formatDay,
 	formatHours,
 	formatMinutes,
@@ -31,7 +35,11 @@ import { openTaskAssignmentDialog } from "./PMTaskAssignmentDialog";
 const PLAN_METHOD = "erpnext.projects.project_management.get_plan";
 const QUICK_TASK_METHOD = "erpnext.projects.project_management.create_task_quick";
 const LOAD_RESOURCE_ID = "__load__";
-const SELECTABLE_KINDS = ["project", "employee", "task"];
+const TEAM_ADD_RESOURCE_ID = "__team_add__"; // @dokos
+const TEAM_EXPANDED_KEY = "__team__"; // @dokos: Team section state in `expandedProjects`
+const SELECTABLE_KINDS = ["project", "employee", "task", "team"];
+const USER_SETTINGS_KEY = "pm_view"; // @dokos: `extra_employees` of the Team section
+const DEFAULT_ASSIGNMENT_DAYS = 5; // @dokos: default length of an assignment from a project row
 
 /** @dokos: expanded state of the project rows, kept for the whole desk session. */
 const expandedProjects = new Map();
@@ -41,6 +49,7 @@ const resourceId = {
 	employee: (project, employee) => `emp::${project}::${employee}`,
 	task: (task) => `task::${task}`,
 	add: (project) => `add::${project}`,
+	team: (employee) => `team::${employee}`,
 };
 
 const kindOf = (resource) => resource?.extendedProps?.kind;
@@ -62,6 +71,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	constructor(opts) {
 		super(opts);
 		this.page = opts.page;
+		this.pickers = []; // @dokos: employee pickers (their popovers outlive the cells)
 		this._cache = { key: null, promise: null };
 		this.payload = null;
 		this.legendContainer = null;
@@ -80,7 +90,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			this.footnote_area,
 			this.parent,
 			__(
-				"Select days on a row to create a Task Assignment. Drag a chip to move its whole assignment; drag or stretch a task bar to change the task dates.",
+				"Select days on a row, or use the assign buttons, to create a Task Assignment. Drag a chip to move its whole assignment, or onto another employee of the project to reassign it; drag or stretch a task bar to change the task dates.",
 				null,
 				"PM View"
 			)
@@ -89,8 +99,14 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	}
 
 	destroy() {
+		this.disposePickers();
 		super.destroy();
 		this.footnote_area?.remove();
+	}
+
+	disposePickers() {
+		for (const picker of this.pickers) $(picker).popover("dispose");
+		this.pickers = [];
 	}
 
 	refresh() {
@@ -117,6 +133,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			start: ymd(start),
 			end: ymd(moment(end).subtract(1, "day")), // exclusive in FullCalendar
 			filters: this.getPlanFilters(),
+			employees: this.getExtraEmployees(), // @dokos: Team section members added by hand
 		};
 		const key = JSON.stringify(args);
 		if (this._cache.key !== key || !this._cache.promise) {
@@ -158,6 +175,22 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		}
 		payload._index = { employees, chipsByProjectEmployee, minutesByProjectDay, typeByTask };
 		return payload;
+	}
+
+	/** @dokos: employees added with "+ Employee", kept in the user settings of the list. */
+	getExtraEmployees() {
+		const settings = frappe.get_user_settings(this.view?.doctype, USER_SETTINGS_KEY) || {};
+		return Array.isArray(settings.extra_employees) ? settings.extra_employees : [];
+	}
+
+	/** @dokos */
+	async setExtraEmployees(employees) {
+		const doctype = this.view?.doctype;
+		if (!doctype) return;
+		await frappe.model.user_settings.save(doctype, USER_SETTINGS_KEY, {
+			extra_employees: [...new Set(employees)],
+		});
+		this.refresh();
 	}
 
 	isOver(employee, day) {
@@ -235,11 +268,28 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			}
 		});
 
+		const teamExpanded = expandedProjects.get(TEAM_EXPANDED_KEY) || false;
 		push({
 			id: LOAD_RESOURCE_ID,
 			title: __("Team load", null, "PM View"),
-			extendedProps: { kind: "load" },
+			extendedProps: { kind: "load", expanded: teamExpanded },
 		});
+		if (teamExpanded) {
+			const extra = new Set(this.getExtraEmployees());
+			for (const emp of payload.team || []) {
+				push({
+					id: resourceId.team(emp.employee),
+					title: emp.employee_name,
+					extendedProps: {
+						kind: "team",
+						employee: emp,
+						extra: extra.has(emp.employee),
+						minutes: Object.values(payload.load?.[emp.employee] || {}).reduce((a, b) => a + b, 0),
+					},
+				});
+			}
+			push({ id: TEAM_ADD_RESOURCE_ID, title: "", extendedProps: { kind: "teamadd" } });
+		}
 		return resources;
 	}
 
@@ -269,7 +319,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				allDay: true,
 				editable: canWriteTA,
 				durationEditable: false,
-				resourceEditable: false,
+				resourceEditable: canWriteTA, // @dokos: drop on another employee row = reassign
 				classNames: ["pm-chip", over ? "pm-over" : ""].filter(Boolean),
 				extendedProps: {
 					kind: "chip",
@@ -347,6 +397,28 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				classNames: ["pm-load"],
 				extendedProps: { kind: "load", ...totals },
 			});
+		}
+
+		// @dokos: Team section, load / capacity per employee and day (all projects)
+		if (expandedProjects.get(TEAM_EXPANDED_KEY)) {
+			const days = this.visibleDays(payload);
+			for (const emp of payload.team || []) {
+				for (const day of days) {
+					const load = payload.load?.[emp.employee]?.[day] || 0;
+					const capacity = payload.capacity?.[emp.employee]?.[day] || 0;
+					if (!load && !capacity) continue;
+					events.push({
+						id: `team::${emp.employee}::${day}`,
+						resourceId: resourceId.team(emp.employee),
+						start: day,
+						end: addDays(day, 1),
+						allDay: true,
+						display: "background",
+						classNames: ["pm-load"],
+						extendedProps: { kind: "load", load, capacity },
+					});
+				}
+			}
 		}
 		return events;
 	}
@@ -454,6 +526,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 			eventOrder: "start,title",
 			selectAllow: (info) => SELECTABLE_KINDS.includes(kindOf(info.resource)),
+			eventAllow: (info, event) => this.eventAllow(info, event), // @dokos
 		};
 	}
 
@@ -473,15 +546,11 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			case "add":
 				return this.renderAddCell(props);
 			case "load":
-				return h(
-					"div",
-					{ class: "pm-cell pm-cell--load" },
-					h("span", { class: "pm-cell-title", text: __("Team load", null, "PM View") }),
-					h("span", {
-						class: "pm-cell-sub",
-						text: __("Assigned / available (holidays and leave applied)", null, "PM View"),
-					})
-				);
+				return this.renderLoadCell(props);
+			case "team":
+				return this.renderTeamCell(props);
+			case "teamadd":
+				return this.renderTeamAddCell();
 			default:
 				return h("span", { text: resource.title });
 		}
@@ -525,8 +594,141 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				),
 				subtitle ? h("span", { class: "pm-cell-sub ellipsis", text: subtitle }) : null
 			),
-			avatarStack(project.employees)
+			avatarStack(project.employees),
+			this.assignButton(
+				__("Assign someone to {0}", [project.project_name || project.name], "PM View"),
+				() => this.openAssignment({ project: project.name, ...this.defaultAssignmentDates(project) })
+			)
 		);
+	}
+
+	/** @dokos: "assign someone" icon button of the project and task rows. */
+	assignButton(label, action) {
+		if (!frappe.model.can_create("Task Assignment")) return null;
+		return h(
+			"button",
+			{
+				type: "button",
+				class: "pm-assign-btn",
+				title: label,
+				attrs: { "aria-label": label },
+				on: { click: action },
+			},
+			icon("user-plus", "xs")
+		);
+	}
+
+	/** @dokos: from today (or the first visible day) to the project end, within the view. */
+	defaultAssignmentDates(project) {
+		const view = this.fullcalendar?.view;
+		const first = view ? ymd(view.activeStart) : frappe.datetime.get_today();
+		const last = view ? addDays(ymd(view.activeEnd), -1) : addDays(first, 30);
+		const today = frappe.datetime.get_today();
+		const start = today > first && today <= last ? today : first;
+		const projectEnd = datePart(project.expected_end_date);
+		let end =
+			projectEnd && projectEnd >= start ? projectEnd : addDays(start, DEFAULT_ASSIGNMENT_DAYS - 1);
+		if (end > last) end = last;
+		return { start_date: start, end_date: end };
+	}
+
+	/** @dokos: the task expected dates, else the project defaults (undated task). */
+	taskAssignmentDates(project, task) {
+		const start = datePart(task.exp_start_date) || datePart(task.exp_end_date);
+		if (!start) return this.defaultAssignmentDates(project);
+		const end = datePart(task.exp_end_date) || start;
+		return { start_date: start, end_date: end < start ? start : end };
+	}
+
+	/** @dokos: the Team load row, with the toggle of the Team section. */
+	renderLoadCell({ expanded }) {
+		const toggle = h(
+			"button",
+			{
+				type: "button",
+				class: ["pm-toggle", expanded && "is-expanded"],
+				attrs: {
+					"aria-expanded": expanded ? "true" : "false",
+					"aria-label": expanded
+						? __("Collapse the team", null, "PM View")
+						: __("Expand the team", null, "PM View"),
+				},
+				on: { click: () => this.toggleProject(TEAM_EXPANDED_KEY, !expanded, LOAD_RESOURCE_ID) },
+			},
+			icon("chevron-right", "sm")
+		);
+		return h(
+			"div",
+			{ class: "pm-cell pm-cell--load" },
+			toggle,
+			h(
+				"div",
+				{ class: "pm-cell-main" },
+				h("span", { class: "pm-cell-title", text: __("Team load", null, "PM View") }),
+				h("span", {
+					class: "pm-cell-sub",
+					text: __("Assigned / available (holidays and leave applied)", null, "PM View"),
+				})
+			)
+		);
+	}
+
+	/** @dokos: one employee of the Team section (load across all projects). */
+	renderTeamCell({ employee, extra }) {
+		const over = this.isOverAnyDay(employee.employee);
+		const name = employee.employee_name || employee.employee;
+		return h(
+			"div",
+			{ class: "pm-cell pm-cell--employee pm-cell--team" },
+			avatar(employee, "sm"),
+			h(
+				"div",
+				{ class: "pm-cell-main" },
+				h("span", { class: "pm-cell-title ellipsis", text: name }),
+				h("span", {
+					class: "pm-cell-sub ellipsis",
+					text: extra ? __("Added by you", null, "PM View") : __("All projects", null, "PM View"),
+				})
+			),
+			over
+				? h("span", {
+						class: "pm-pill pm-pill--red",
+						title: __("Over capacity on at least one day", null, "PM View"),
+						text: __("Over", null, "PM View"),
+				  })
+				: null,
+			extra
+				? h(
+						"button",
+						{
+							type: "button",
+							class: "pm-toggle pm-remove-btn",
+							title: __("Remove from my team rows", null, "PM View"),
+							attrs: { "aria-label": __("Remove {0} from my team rows", [name], "PM View") },
+							on: {
+								click: () =>
+									this.setExtraEmployees(
+										this.getExtraEmployees().filter((e) => e !== employee.employee)
+									),
+							},
+						},
+						icon("x", "xs")
+				  )
+				: null
+		);
+	}
+
+	/** @dokos: "+ Employee" row of the Team section. */
+	renderTeamAddCell() {
+		this.disposePickers(); // the previous render of this row is gone
+		const picker = employeePicker({
+			label: __("Employee"),
+			container: this.page.parent?.[0] || document.body,
+			exclude: () => (this.payload?.team || []).map((e) => e.employee),
+			onPick: (employee) => this.setExtraEmployees([...this.getExtraEmployees(), employee]),
+		});
+		this.pickers.push(picker);
+		return h("div", { class: "pm-cell pm-cell--employee pm-cell--team-add" }, picker);
 	}
 
 	renderEmployeeCell({ employee, activityType }) {
@@ -552,27 +754,17 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	}
 
 	renderTaskCell({ project, task, assignees }) {
-		const assign = assignees.length
-			? avatarStack(assignees, 2)
-			: h(
-					"button",
-					{
-						type: "button",
-						class: "pm-assign-btn",
-						title: __("Assign someone to this task", null, "PM View"),
-						attrs: { "aria-label": __("Assign someone to {0}", [task.subject], "PM View") },
-						on: {
-							click: () =>
-								this.openAssignment({
-									project: project.name,
-									task: task.name,
-									start_date: datePart(task.exp_start_date),
-									end_date: datePart(task.exp_end_date),
-								}),
-						},
-					},
-					icon("plus", "xs")
-			  );
+		// @dokos: the assign button stays next to the assignees (several people per task)
+		const assign = [
+			assignees.length ? avatarStack(assignees, 2) : null,
+			this.assignButton(__("Assign someone to {0}", [task.subject || task.name], "PM View"), () =>
+				this.openAssignment({
+					project: project.name,
+					task: task.name,
+					...this.taskAssignmentDates(project, task),
+				})
+			),
+		];
 		return h(
 			"div",
 			{ class: "pm-cell pm-cell--task" },
@@ -621,6 +813,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					)
 				);
 			case "employee":
+			case "team":
 				return text(formatMinutes(props.minutes));
 			case "task":
 				return text(props.task.expected_time ? formatHours(props.task.expected_time) : "");
@@ -634,12 +827,13 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		}
 	}
 
-	toggleProject(project, expanded) {
+	toggleProject(project, expanded, rowId = resourceId.project(project)) {
 		expandedProjects.set(project, expanded);
 		this.fullcalendar?.refetchResources();
+		if (project === TEAM_EXPANDED_KEY) this.fullcalendar?.refetchEvents(); // @dokos: team load events
 		// the row is re-rendered: give the focus back to its (new) toggle
 		setTimeout(() => {
-			const id = CSS.escape(resourceId.project(project));
+			const id = CSS.escape(rowId);
 			this.calendar_element?.querySelector(`td[data-resource-id="${id}"] .pm-toggle`)?.focus();
 		}, 50);
 	}
@@ -802,6 +996,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		if (props.kind === "employee") {
 			values.employees = [props.employee.employee];
 			values.activity_type = props.activityType || undefined;
+		} else if (props.kind === "team") {
+			values.employees = [props.employee.employee]; // @dokos: the project is chosen in the dialog
 		} else if (props.kind === "task") {
 			values.task = props.task.name;
 			values.employees = props.task.assigned_employees.slice(0, 1);
@@ -820,11 +1016,27 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		}
 	}
 
+	/** @dokos: a chip can only land on an employee row of its own project. */
+	eventAllow(info, event) {
+		const props = event.extendedProps;
+		if (props.kind !== "chip") return true;
+		const target = info.resource?.extendedProps;
+		return target?.kind === "employee" && target.project?.name === props.data.project;
+	}
+
 	/** @override */ async onEventDrop(info) {
 		const props = info.event.extendedProps;
 		const delta = dayDelta(info.oldEvent.start, info.event.start);
+		const newEmployee = info.newResource?.extendedProps?.employee?.employee; // @dokos
 		try {
-			if (props.kind === "chip") {
+			if (props.kind === "chip" && newEmployee && newEmployee !== props.data.employee) {
+				await this.reassignAssignment(
+					props.data.task_assignment,
+					props.data.employee,
+					newEmployee,
+					delta
+				);
+			} else if (props.kind === "chip") {
 				await this.moveAssignment(props.data.task_assignment, delta);
 			} else if (props.kind === "task") {
 				await this.updateTaskDates(props.task, delta, delta);
@@ -866,6 +1078,30 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			start_date: addDays(start_date, delta),
 			end_date: addDays(end_date, delta),
 		});
+	}
+
+	/** @dokos: replace `from` by `to` in the assignees (whole assignment), shifted by `delta` days. */
+	async reassignAssignment(name, from, to, delta) {
+		try {
+			const doc = await frappe.xcall("frappe.client.get", { doctype: "Task Assignment", name });
+			const rows = doc.assigned_to || [];
+			if (rows.some((r) => r.employee === to)) {
+				doc.assigned_to = rows.filter((r) => r.employee !== from);
+			} else {
+				for (const row of rows) if (row.employee === from) row.employee = to;
+			}
+			if (delta) {
+				doc.start_date = addDays(doc.start_date, delta);
+				doc.end_date = addDays(doc.end_date, delta);
+			}
+			await frappe.xcall("frappe.client.save", { doc });
+		} catch (e) {
+			frappe.show_alert({
+				message: __("Could not update {0} {1}", [__("Task Assignment"), name], "PM View"),
+				indicator: "red",
+			});
+			throw e;
+		}
 	}
 
 	/** Shift the Task expected dates (Datetime: the time of day is kept). */
