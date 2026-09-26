@@ -50,7 +50,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 		).insert(ignore_if_duplicate=True)
 		return transaction
 
-	def create_sales_invoice(self, customer, amount, date="2026-02-04"):
+	def create_sales_invoice(self, customer, amount, date="2026-02-04", **values):
 		si = frappe.get_doc(
 			{
 				"doctype": "Sales Invoice",
@@ -59,11 +59,69 @@ class TestBankReconciliation(ERPNextTestSuite):
 				"posting_date": date,
 				"debit_to": "Debtors - _TC",
 				"items": [{"item_code": "_Test Item", "qty": 1, "rate": amount}],
+				**values,
 			}
 		)
 		si.insert()
 		si.submit()
 		return si
+
+	def test_payment_entry_inherits_dimensions_shared_by_its_invoices(self):
+		# @dokos: a payment built from a bank transaction carries the accounting dimensions
+		# that every reconciled invoice shares.
+		department = "_Test Department 1 - _TC"
+		si = self.create_sales_invoice("_Test Customer", 100, department=department)
+		bt = self.create_bank_transaction(100).submit()
+
+		BankReconciliation(
+			[
+				{
+					"name": bt.name,
+					"bank_account": self.bank_account,
+					"date": "2026-02-04",
+					"unallocated_amount": 100,
+					"amount": 100,
+				}
+			],
+			[si.as_dict()],
+		).reconcile()
+
+		bt.reload()
+		payment_entry = bt.payment_entries[0].payment_entry
+		self.assertEqual(frappe.db.get_value("Payment Entry", payment_entry, "department"), department)
+
+	def test_dimensions_are_copied_only_when_all_references_agree(self):
+		# @dokos
+		from erpnext.accounts.doctype.payment_entry.payment_entry import (
+			set_accounting_dimensions_from_references,
+		)
+
+		same = [
+			self.create_sales_invoice("_Test Customer", 100, department="_Test Department 1 - _TC")
+			for _ in range(2)
+		]
+		mixed = [
+			self.create_sales_invoice("_Test Customer", 100, department="_Test Department - _TC"),
+			self.create_sales_invoice("_Test Customer", 100, department="_Test Department 1 - _TC"),
+		]
+
+		def payment_for(invoices, **values):
+			pe = frappe.new_doc("Payment Entry")
+			pe.update(values)
+			for invoice in invoices:
+				pe.append(
+					"references", {"reference_doctype": invoice.doctype, "reference_name": invoice.name}
+				)
+			set_accounting_dimensions_from_references(pe)
+			return pe
+
+		self.assertEqual(payment_for(same).department, "_Test Department 1 - _TC")
+		self.assertFalse(payment_for(mixed).department)
+		self.assertEqual(
+			payment_for(same, department="_Test Department - _TC").department,
+			"_Test Department - _TC",
+			"a value already set on the payment must be kept",
+		)
 
 	def test_add_bank_charges_books_fee_deduction(self):
 		# @dokos: reconciling with bank charges adds a deduction on the given charges account so the
