@@ -7,7 +7,7 @@ from typing import Any
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, get_year_ending, get_year_start, getdate
+from frappe.utils import cint, flt, get_year_ending, get_year_start, getdate
 from tenacity import retry, retry_if_result, stop_after_attempt
 
 from erpnext.accounts.utils import FiscalYearError, get_fiscal_years
@@ -413,7 +413,7 @@ class FECImportDocument(Document):
 					sales_invoice.flags.draft_name_set = True
 				sales_invoice.insert()
 
-				if frappe.db.get_value("FEC Import Settings", self.settings, "submit_sales_invoices"):
+				if self.submit_after_import("Sales Invoice"):
 					if self.pieceref:
 						sales_invoice.flags.name_set = True
 
@@ -460,7 +460,7 @@ class FECImportDocument(Document):
 				purchase_invoice.bill_no = self.pieceref
 				purchase_invoice.insert()
 
-				if frappe.db.get_value("FEC Import Settings", self.settings, "submit_sales_invoices"):
+				if self.submit_after_import("Purchase Invoice"):
 					purchase_invoice.flags.ignore_version = True
 					purchase_invoice.submit()
 
@@ -556,9 +556,25 @@ class FECImportDocument(Document):
 
 			self.check_account_is_not_a_group(line.account)
 
+	def submit_after_import(self, doctype: str) -> bool:
+		"""@dokos: whether the import settings submit the invoices of ``doctype`` once created."""
+		fieldname = {
+			"Sales Invoice": "submit_sales_invoices",
+			"Purchase Invoice": "submit_purchase_invoices",
+		}[doctype]
+		return bool(cint(frappe.db.get_value("FEC Import Settings", self.settings, fieldname)))
+
 	def check_account_is_not_a_group(self, account):
+		"""@dokos: refuse a group account instead of silently turning it into a ledger account,
+		which would corrupt the chart of accounts (a group may have children)."""
 		if frappe.db.get_value("Account", account, "is_group"):
-			frappe.db.set_value("Account", account, "is_group", 0)
+			frappe.throw(
+				_(
+					"Account {0} is a group account and cannot receive entries. Map the account "
+					"number of the FEC line to a ledger account."
+				).format(frappe.bold(account)),
+				title=_("Group account"),
+			)
 
 
 @frappe.whitelist()
