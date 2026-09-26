@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Dokos VERSION\n"
 "Report-Msgid-Bugs-To: hello@dokos.io\n"
-"POT-Creation-Date: 2026-09-25 03:17+0000\n"
+"POT-Creation-Date: 2026-09-26 03:16+0000\n"
 "PO-Revision-Date: 2025-06-02 16:39+0200\n"
 "Last-Translator: hello@dokos.io\n"
 "Language-Team: hello@dokos.io\n"
@@ -1143,7 +1143,7 @@ msgstr "<div class=\"columnHeading\">Autres détails</div>"
 msgid "<div class=\"text-muted text-center\">No Matching Bank Transactions Found</div>"
 msgstr "<div class=\"text-muted text-center\">Aucune transaction bancaire correspondante trouvée</div>"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:262
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:331
 #, python-brace-format
 msgid "<div class=\"text-muted text-center\">{0}</div>"
 msgstr "<div class=\"text-muted text-center\">{0}</div>"
@@ -1863,17 +1863,17 @@ msgstr "L'abréviation est obligatoire"
 msgid "Abbreviation: {0} must appear only once"
 msgstr "Abbréviation: {0} ne peut apparaître qu'une seule fois"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:37
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:38
 #, python-brace-format
 msgid "About {0} minute remaining"
 msgstr "Environ {0} minute restante"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:38
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:39
 #, python-brace-format
 msgid "About {0} minutes remaining"
 msgstr "Environ {0} minutes restantes"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:35
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:36
 #, python-brace-format
 msgid "About {0} seconds remaining"
 msgstr "Environ {0} secondes restantes"
@@ -3589,7 +3589,7 @@ msgstr "Acre (US)"
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:86
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
 #: erpnext/crm/doctype/lead/lead.js:42
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:175
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:244
 msgid "Action"
 msgstr "Action"
 
@@ -10836,21 +10836,16 @@ msgstr "Conditions de description de la règle de transaction bancaire"
 msgid "Bank Transaction Total"
 msgstr "Total des transactions bancaires"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:508
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:682
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:581
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:683
 #, python-brace-format
 msgid "Bank Transaction {0} Matched"
 msgstr "Transaction bancaire {0} rapprochée"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:557
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:604
 #, python-brace-format
-msgid "Bank Transaction {0} added as Journal Entry"
-msgstr "Transaction bancaire {0} ajoutée comme écriture de journal"
-
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:532
-#, python-brace-format
-msgid "Bank Transaction {0} added as Payment Entry"
-msgstr "Transaction bancaire {0} ajoutée comme écriture de paiement"
+msgid "Bank Transaction {0} added as {1}"
+msgstr "La transaction bancaire {0} a été ajoutée en tant que {1}"
 
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.py:152
 #, python-brace-format
@@ -10862,7 +10857,7 @@ msgstr "La transaction bancaire {0} est une opération en attente annoncée par 
 msgid "Bank Transaction {0} is already fully reconciled"
 msgstr "La transaction bancaire {0} est déjà entièrement rapprochée"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:577
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:621
 #, python-brace-format
 msgid "Bank Transaction {0} updated"
 msgstr "Transaction bancaire {0} mise à jour"
@@ -13514,6 +13509,11 @@ msgstr "Impossible de créer des écritures comptables sur des comptes désactiv
 msgid "Cannot create return for consolidated invoice {0}."
 msgstr "Impossible de créer le retour pour la facture consolidée {0}."
 
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:592
+#, python-brace-format
+msgid "Cannot create {0} from a Bank Transaction"
+msgstr "Impossible de créer {0} à partir d'une transaction bancaire"
+
 #: erpnext/manufacturing/doctype/bom/bom.py:1280
 msgid "Cannot deactivate or cancel BOM as it is linked with other BOMs"
 msgstr "Désactivation ou annulation de la nomenclature impossible car elle est liée avec d'autres nomenclatures"
@@ -15362,7 +15362,7 @@ msgstr "Nom de la colonne"
 msgid "Column in Bank File"
 msgstr "Colonne dans le fichier bancaire"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:453
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:454
 #: erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.py:244
 #, python-brace-format
 msgid "Column {0}"
@@ -25303,7 +25303,7 @@ msgstr "Document"
 #: erpnext/manufacturing/report/production_plan_summary/production_plan_summary.py:168
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.js:42
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:102
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:111
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:180
 #: erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.json
 msgid "Document Name"
 msgstr "Nom du document"
@@ -25349,8 +25349,8 @@ msgstr "N° de document"
 #: erpnext/maintenance/doctype/maintenance_visit_purpose/maintenance_visit_purpose.json
 #: erpnext/manufacturing/report/production_plan_summary/production_plan_summary.py:162
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:100
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:106
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:186
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:175
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:255
 #: erpnext/quality_management/doctype/quality_meeting_minutes/quality_meeting_minutes.json
 #: erpnext/regional/italy/setup.py:63
 #: erpnext/selling/doctype/installation_note_item/installation_note_item.json
@@ -25524,8 +25524,8 @@ msgstr "Montant de l'acompte"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1526
 #: erpnext/patches/dokos/v4_0/add_down_payment_invoice_heading.py:8
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:324
-#: erpnext/tests/test_dokos_specificities.py:2183
-#: erpnext/tests/test_dokos_specificities.py:2186
+#: erpnext/tests/test_dokos_specificities.py:2187
+#: erpnext/tests/test_dokos_specificities.py:2190
 msgid "Down Payment Invoice"
 msgstr "Facture d'acompte"
 
@@ -28693,11 +28693,11 @@ msgstr "Exporter des données"
 msgid "Export E-Invoices"
 msgstr "Exporter des e-Invoices"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:94
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:95
 msgid "Export Errored Rows"
 msgstr "Exporter les lignes en erreur"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:591
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:592
 msgid "Export Import Log"
 msgstr "Journal d'import/export"
 
@@ -29049,7 +29049,7 @@ msgstr "Échec de la mise à jour des paramètres de classification automatique 
 msgid "Failed to update rule priorities"
 msgstr "Échec de la mise à jour des priorités des règles"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:532
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:533
 msgid "Failure"
 msgstr "Échec"
 
@@ -29448,7 +29448,7 @@ msgstr "Le filtrage des temps enregistrés sur {0} n'est pas autorisé"
 #: erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.json
 #: erpnext/accounts/doctype/tax_rule/tax_rule.json
 #: erpnext/manufacturing/doctype/production_plan/production_plan.json
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:196
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:265
 #: erpnext/regional/doctype/fec_import/fec_import.json
 msgid "Filters"
 msgstr "Filtres"
@@ -32101,7 +32101,7 @@ msgstr "Aller au bureau"
 msgid "Go to the <a href='/banking' target='_blank' style='text-decoration: underline;'>Banking module</a> to setup this rule."
 msgstr "Accédez au <a href='/banking' target='_blank' style='text-decoration: underline;'>module Bancaire</a> pour configurer cette règle."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:98
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:99
 #, python-brace-format
 msgid "Go to {0} List"
 msgstr "Aller à la liste {0}"
@@ -34333,7 +34333,7 @@ msgstr "Importer le format MT940"
 msgid "Import Preview"
 msgstr "Aperçu de l'import"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:51
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:52
 msgid "Import Progress"
 msgstr "Progression de l'import"
 
@@ -34436,7 +34436,7 @@ msgstr "L'importation de listes de codes depuis des URL distantes n'est pas auto
 msgid "Importing Common Codes"
 msgstr "Importation de codes communs"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:45
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:46
 #, python-brace-format
 msgid "Importing {0} of {1}, {2}"
 msgstr "Importation de {0} sur {1}, {2}"
@@ -34527,7 +34527,7 @@ msgstr "En production"
 #. Option for the 'Tracking Status' (Select) field in DocType 'Shipment'
 #. Option for the 'Status' (Select) field in DocType 'Stock Closing Entry'
 #. Option for the 'Status' (Select) field in DocType 'Call Log'
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:52
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:53
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:19
 #: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:46
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
@@ -40890,7 +40890,7 @@ msgstr "Chargement"
 msgid "Loading Invoices! Please Wait..."
 msgstr "Chargement des factures ! Veuillez patienter..."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:309
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:310
 msgid "Loading import file..."
 msgstr "Chargement du fichier d'import..."
 
@@ -43131,7 +43131,7 @@ msgstr "Fusionner {0} de {1}"
 #. Label of the message (Text Editor) field in DocType 'Payment Request'
 #. Label of the message (Text) field in DocType 'Project'
 #. Label of the message (Text) field in DocType 'SMS Center'
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:561
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:562
 #: erpnext/accounts/doctype/payment_request/payment_request.json
 #: erpnext/projects/doctype/project/project.json
 #: erpnext/public/js/accounts/payment_request_panel.js:114
@@ -45687,7 +45687,7 @@ msgstr "Aucune écriture avec un document de paiement dans cette liste."
 msgid "No entry lines yet"
 msgstr "Aucune ligne d'écriture"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:552
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:553
 msgid "No failed logs"
 msgstr "Aucun journal d'échec"
 
@@ -50176,7 +50176,7 @@ msgstr "Parties par million"
 #: erpnext/public/js/accounts/journal_entry_ledger.js:963
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:646
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:50
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:135
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:204
 #: erpnext/regional/doctype/fec_import_line/fec_import_line.json
 #: erpnext/regional/doctype/france_tax_declaration_preparation_details/france_tax_declaration_preparation_details.json
 #: erpnext/selling/doctype/quotation/quotation.json
@@ -52995,7 +52995,7 @@ msgstr "Veuillez configurer les comptes pour la règle d'écriture bancaire."
 msgid "Please configure an accounting journal for this transaction type and account: {0} - {1}"
 msgstr "Veuillez configurer un journal comptable pour ce type de transaction et ce compte : {0} - {1}"
 
-#: erpnext/accounts/doctype/subscription/subscription_transaction.py:128
+#: erpnext/accounts/doctype/subscription/subscription_transaction.py:136
 msgid "Please configure at least one active item for your subscription."
 msgstr "Veuillez configurer au moins un article actif pour votre abonnement."
 
@@ -53058,7 +53058,7 @@ msgstr "Veuillez d'abord créer les modèles de taxes sur les articles"
 msgid "Please create the Tax Categories first (step 1)"
 msgstr "Veuillez d'abord créer les catégories de taxes (étape 1)"
 
-#: erpnext/accounts/doctype/subscription/subscription_transaction.py:387
+#: erpnext/accounts/doctype/subscription/subscription_transaction.py:394
 msgid "Please define a default company bank account"
 msgstr "Veuillez définir un compte bancaire par défaut pour votre société"
 
@@ -60403,7 +60403,7 @@ msgstr "Lettrer depuis un ordre de paiement"
 msgid "Reconcile on Advance Payment Date"
 msgstr "Rapprocher le paiement à la date de l'avance"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:221
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:290
 msgid "Reconcile the Bank Transaction"
 msgstr "Rapprocher la transaction bancaire"
 
@@ -60469,7 +60469,7 @@ msgstr "Date de réconciliation"
 msgid "Reconciliation Error Log"
 msgstr "Journal des erreurs de réconciliation"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:688
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:689
 msgid "Reconciliation Failed"
 msgstr "Échec du lettrage"
 
@@ -60929,7 +60929,7 @@ msgstr "Référence #{0} datée du {1}"
 #: erpnext/accounts/doctype/sepa_direct_debit_details/sepa_direct_debit_details.json
 #: erpnext/accounts/report/tax_withholding_details/tax_withholding_details.py:255
 #: erpnext/accounts/report/transactions_tax_summary/transactions_tax_summary.py:177
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:119
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:188
 msgid "Reference Date"
 msgstr "Date de référence"
 
@@ -61093,7 +61093,7 @@ msgstr "Numéro de référence."
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2034
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:146
 #: erpnext/public/js/bank_reconciliation_tool/data_table_manager.js:83
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:130
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:199
 msgid "Reference Number"
 msgstr "Numéro de référence"
 
@@ -61490,7 +61490,7 @@ msgstr "La date de fin de mise en attente doit être dans le futur"
 msgid "Relieving Date"
 msgstr "Date de départ"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:125
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:194
 msgid "Remaining"
 msgstr "Restant"
 
@@ -61882,7 +61882,7 @@ msgstr "Rapport"
 msgid "Report Date"
 msgstr "Date du rapport"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:225
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:226
 msgid "Report Error"
 msgstr "Erreur de rapport"
 
@@ -62971,7 +62971,7 @@ msgstr "Bénéfices non distribués"
 msgid "Retried"
 msgstr "Retrouvé"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:116
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:117
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:72
 #: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.js:51
 msgid "Retry"
@@ -64795,7 +64795,7 @@ msgstr "Row #{} : {} {} n'appartient pas à la société {}. Veuillez sélection
 msgid "Row No {0}: Warehouse is required. Please set a Default Warehouse for Item {1} and Company {2}"
 msgstr "Row No {0} : L'entrepôt est obligatoire. Veuillez définir un entrepôt par défaut pour l'article {1} et la société {2}."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:559
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:560
 msgid "Row Number"
 msgstr "Numéro de ligne"
 
@@ -64805,7 +64805,7 @@ msgstr "Numéro de ligne"
 msgid "Row of the treasury grid the payments land on"
 msgstr "Ligne de la grille de trésorerie sur laquelle atterrissent les paiements"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:442
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:443
 #, python-brace-format
 msgid "Row {0}"
 msgstr "Ligne {0}"
@@ -66850,7 +66850,7 @@ msgstr "Samedi"
 #: banking/src/components/features/Settings/KeyboardShortcuts.tsx:46
 #: cashflow/src/components/CellEditor.vue:34
 #: cashflow/src/components/ForecastEntryDialog.vue:60
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:119
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:120
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:783
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:75
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:332
@@ -67634,7 +67634,7 @@ msgstr "Veuillez sélectionner un créneau"
 msgid "Select View"
 msgstr "Sélectionnez une vue"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:251
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:320
 msgid "Select Vouchers to Match"
 msgstr "Sélectionner les bons à faire correspondre"
 
@@ -70403,7 +70403,7 @@ msgstr "Afficher les vendeurs"
 msgid "Show Stock Ageing Data"
 msgstr "Afficher les données de balance agée des stock"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:523
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:524
 msgid "Show Traceback"
 msgstr "Afficher la trace"
 
@@ -70733,7 +70733,7 @@ msgstr "Ignorer les jours fériés et les congés approuvés"
 msgid "Skipped"
 msgstr "A sauté"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:49
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:50
 #, python-brace-format
 msgid "Skipping {0} of {1}, {2}"
 msgstr "Ignorer {0} sur {1}, {2}"
@@ -71391,7 +71391,7 @@ msgstr "La date de début ne peut pas être avant la date du jour"
 msgid "Start Date should be lower than End Date"
 msgstr "La date de début doit être avant la date de fin"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:116
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:117
 msgid "Start Import"
 msgstr "Démarrer l'import"
 
@@ -71712,7 +71712,7 @@ msgstr "Côté de l'état"
 #: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:116
 #: banking/src/pages/BankStatementImporter.tsx:252
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:560
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:561
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
 #: erpnext/accounts/doctype/bank_statement_import_log/bank_statement_import_log.json
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
@@ -73557,7 +73557,7 @@ msgstr "Abonnement / Répétition"
 msgid "Subscription Details"
 msgstr "Détails de l'abonnement"
 
-#: erpnext/accounts/doctype/subscription/subscription_transaction.py:308
+#: erpnext/accounts/doctype/subscription/subscription_transaction.py:315
 msgid "Subscription Grand Total Simulation Error"
 msgstr "Erreur de simulation du total TTC dans un abonnement"
 
@@ -73661,7 +73661,7 @@ msgstr "Entrées réussies"
 
 #. Option for the 'Status' (Select) field in DocType 'Bank Statement Import'
 #. Option for the 'Status' (Select) field in DocType 'Ledger Merge'
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:532
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:533
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.json
 #: erpnext/erpnext_integrations/shopify_log/shopify_log_list.js:5
@@ -73699,27 +73699,27 @@ msgstr "Fournisseur défini avec succès"
 msgid "Successfully changed Stock UOM, please redefine conversion factors for new UOM."
 msgstr "Le changement d'UdM du stock a été effectué avec succès, veuillez redéfinir les facteurs de conversion pour la nouvelle UdM."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:496
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:497
 #, python-brace-format
 msgid "Successfully imported {0}"
 msgstr "Import de {0} réussi"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:173
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:174
 #, python-brace-format
 msgid "Successfully imported {0} record out of {1}. Click on Export Errored Rows, fix the errors and import again."
 msgstr "{0} enregistrement importé avec succès sur {1}. Cliquez sur Exporter les lignes erronées, corrigez les erreurs et importez à nouveau."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:157
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:158
 #, python-brace-format
 msgid "Successfully imported {0} record."
 msgstr "{0} enregistrement importé avec succès."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:169
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:170
 #, python-brace-format
 msgid "Successfully imported {0} records out of {1}. Click on Export Errored Rows, fix the errors and import again."
 msgstr "{0} enregistrements importés avec succès sur {1}. Cliquez sur Exporter les lignes erronées, corrigez les erreurs et importez à nouveau."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:156
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:157
 #, python-brace-format
 msgid "Successfully imported {0} records."
 msgstr "{0} enregistrements importés avec succès."
@@ -73737,27 +73737,27 @@ msgstr "Succès de la liaison avec le fournisseur"
 msgid "Successfully merged {0} out of {1}."
 msgstr "Fusionné avec succès {0} sur {1}."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:504
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:505
 #, python-brace-format
 msgid "Successfully updated {0}"
 msgstr "Mise à jour de {0} réussie"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:184
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:185
 #, python-brace-format
 msgid "Successfully updated {0} record out of {1}. Click on Export Errored Rows, fix the errors and import again."
 msgstr "{0} enregistrement mis à jour avec succès sur {1}. Cliquez sur Exporter les lignes erronées, corrigez les erreurs et importez à nouveau."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:162
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:163
 #, python-brace-format
 msgid "Successfully updated {0} record."
 msgstr "{0} enregistrement mis à jour avec succès."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:180
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:181
 #, python-brace-format
 msgid "Successfully updated {0} records out of {1}. Click on Export Errored Rows, fix the errors and import again."
 msgstr "{0} enregistrements mis à jour avec succès sur {1}. Cliquez sur Exporter les lignes erronées, corrigez les erreurs et importez à nouveau."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:161
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:162
 #, python-brace-format
 msgid "Successfully updated {0} records."
 msgstr "{0} enregistrements mis à jour avec succès."
@@ -82265,7 +82265,7 @@ msgstr "Mise à jour des détails."
 msgid "Updating item groups"
 msgstr "Mise à jour des groupes d'articles"
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:46
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:47
 #, python-brace-format
 msgid "Updating {0} of {1}, {2}"
 msgstr "Mise à jour de {0} sur {1}, {2}"
@@ -88223,7 +88223,7 @@ msgstr "{0} {1} a le statut {2}."
 msgid "{0} {1} via CSV File"
 msgstr "{0} {1} via un fichier CSV"
 
-#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:692
+#: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:693
 #, python-brace-format
 msgid "{0} {1} was submitted but could not be reconciled against Bank Transaction {2}. Match it manually from the Bank Reconciliation Tool."
 msgstr "{0} {1} a été validé mais n'a pas pu être rapproché avec la transaction bancaire {2}. Rapprochez-les manuellement depuis l'outil de rapprochement bancaire."
