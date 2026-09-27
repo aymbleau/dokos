@@ -8,6 +8,9 @@ from frappe.utils.dateutils import parse_date
 
 from erpnext.accounts.doctype.bank_account.bank_account import BankAccount, get_party_bank_account
 from erpnext.accounts.doctype.journal_entry.journal_entry import JournalEntry
+from erpnext.accounts.doctype.payment_entry.payment_entry import (  # @dokos
+	set_accounting_dimensions_from_references,
+)
 from erpnext.accounts.party import get_party_account
 from erpnext.accounts.utils import get_account_currency
 
@@ -470,6 +473,7 @@ class BankReconciliation:
 
 			total_allocated_amount += allocated_amount
 
+		set_accounting_dimensions_from_references(pe)  # @dokos
 		pe.setup_party_account_field()
 		pe.set_missing_values()
 		if self.party_account and bank_account:
