@@ -18,6 +18,7 @@
   "vat_refund_policy",
   "vat_refund_threshold",
   "vat_previous_year_amount",
+  "vat_declared_until",
   "vat_accounts_section",
   "vat_accounts"
  ],
@@ -108,6 +109,12 @@
    "options": "Company:company:default_currency"
   },
   {
+   "description": "VAT of the ledger entries posted up to this date was declared outside Dokos, e.g. entries imported from a previous accounting system. VAT declarations ignore them and cannot cover a period ending on or before this date.",
+   "fieldname": "vat_declared_until",
+   "fieldtype": "Date",
+   "label": "VAT Declared Outside Dokos Until"
+  },
+  {
    "fieldname": "vat_accounts_section",
    "fieldtype": "Section Break",
    "label": "VAT Accounts"
@@ -122,7 +129,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-07 09:00:00.000000",
+ "modified": "2026-09-26 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Settings",
