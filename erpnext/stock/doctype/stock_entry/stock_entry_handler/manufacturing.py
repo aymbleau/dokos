@@ -790,8 +790,11 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		self._validate_work_order()
 		if self.doc.fg_completed_qty:
 			self.wo_doc.run_method("update_work_order_qty")
-			self.wo_doc.run_method("update_planned_qty")
 		self.wo_doc.run_method("update_status")
+		# planned qty (stock_balance.get_planned_qty) excludes Completed/Stopped/Closed work orders,
+		# so it must be refreshed after the status update or the bin keeps the pre-status figure.
+		if self.doc.fg_completed_qty:
+			self.wo_doc.run_method("update_planned_qty")
 		if not self.wo_doc.operations:
 			self.wo_doc.set_actual_dates()
 
