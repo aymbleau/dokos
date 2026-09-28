@@ -241,6 +241,8 @@ Expired quotation guidance (#656)
 - sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
 - hooks source_link / app_logo_url stay on the dokos fork; dokos_logo.svg exists (#56656)   -> HERE (TestDokosStructuralGuards)
 - Request Payment "Payment Collection" tab/section/HTML fields on SI / SO / Subscription    -> HERE (TestDokosStructuralGuards)
+- Sales Invoice form has no technical "Payment Request" Create button (replaced by the
+  functional "Request Payment" entry point; resurrected by PR #59375)         -> HERE (TestDokosStructuralGuards)
 
 Landed cost charge dimensions (port of upstream PR #58548)
 - StockController.add_gl_entry writes its `project` argument into the GL dict; v5-dev never
@@ -1462,6 +1464,25 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				df = meta.get_field(fieldname)
 				self.assertIsNotNone(df, f"{doctype}.{fieldname} missing")
 				self.assertEqual(df.fieldtype, fieldtype, f"{doctype}.{fieldname} should be {fieldtype}")
+
+	def test_sales_invoice_has_no_technical_payment_request_button(self):
+		# @dokos: the "Payment Request" Create button on Sales Invoice is replaced by the
+		# functional "Request Payment" entry point in payment_collection.js. The
+		# permission-gating port (PR #59375) rewrote the surrounding block and
+		# resurrected it, giving users two competing payment-request entry points.
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "accounts/doctype/sales_invoice/sales_invoice.js")
+		with open(path) as f:
+			content = f.read()
+		self.assertNotIn(
+			'__("Payment Request")',
+			content,
+			"sales_invoice.js re-adds the technical Payment Request button (@dokos: use Request Payment)",
+		)
+		self.assertNotIn("make_payment_request_with_schedule", content)
+		# the upstream Invoice Discounting action must stay alongside it
+		self.assertIn('__("Invoice Discounting")', content)
 
 	def test_party_module_class_bases_are_bound(self):
 		# @dokos: the portal-contact-link port (PR #57211, and PR #57179 on develop) rewrote
