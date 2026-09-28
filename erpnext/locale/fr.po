@@ -89103,3 +89103,23 @@ msgstr "Valeurs par défaut des lignes du plan, copiées dans l'abonnement lors 
 #: erpnext/accounts/doctype/subscription_plan_detail/subscription_plan_detail.json
 msgid "Leave a field empty to use the subscription's value."
 msgstr "Laissez un champ vide pour utiliser la valeur de l'abonnement."
+
+#. Description of the 'From Date' (Date) field in DocType 'Stock Closing
+#. Entry'
+#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.json
+msgid "Set automatically to the day after the previous Stock Closing Entry, or to the first stock transaction's date"
+msgstr "Défini automatiquement au lendemain de la précédente écriture de clôture de stock, ou à la date de la première transaction de stock"
+
+#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py
+#, python-brace-format
+msgid "To Date must be after {0}, the To Date of the last Stock Closing Entry {1}"
+msgstr "La date de fin doit être postérieure au {0}, date de fin de la dernière écriture de clôture de stock {1}"
+
+#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py
+#, python-brace-format
+msgid "Cannot cancel Stock Closing Entry {0} because the later Stock Closing Entry {1} is built on it. Cancel {1} first."
+msgstr "Impossible d'annuler l'écriture de clôture de stock {0} car l'écriture de clôture de stock ultérieure {1} repose sur elle. Annulez d'abord {1}."
+
+#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py
+msgid "Later Stock Closing Entry Exists"
+msgstr "Une écriture de clôture de stock ultérieure existe"
