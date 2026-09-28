@@ -182,7 +182,7 @@ class StockClosing:
 							row.sabb_stock_value_difference or row.stock_value_difference
 						)
 
-						if not row.actual_qty and row.qty_after_transaction:
+						if not row.actual_qty and row.qty_after_transaction is not None:
 							closing_stock[key].actual_qty = row.qty_after_transaction
 
 						fifo_queue = closing_stock[key].fifo_queue
