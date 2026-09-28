@@ -1318,6 +1318,7 @@ class TestItem(ERPNextTestSuite):
 		self.assertFalse(duplicate.opening_stock, "opening_stock must not be copied to the duplicate")
 		self.assertFalse(duplicate.valuation_rate, "valuation_rate must not be copied to the duplicate")
 
+	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
 	def test_opening_stock_for_serial_batch(self):
 		items = {
 			"Test Opening Stock for Serial No": {
