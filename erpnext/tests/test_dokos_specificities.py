@@ -206,6 +206,8 @@ Whitelisted-method permission scoping port (PR #59100, MR !11904)
 
 CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
+- crm.utils.link_open_events links the target via Event.add_reference, not add_participant
+  (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> forktool hotspots: erpnext/crm-deal-label-i18n
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 
@@ -873,6 +875,7 @@ from erpnext.tests.dokos_specificities.controllers import (
 from erpnext.tests.dokos_specificities.crm import (
 	TestDokosAppointmentEventParticipants,
 	TestDokosCrmActivitiesTemplateEscaping,
+	TestDokosLinkOpenEventsUsesReference,
 	TestDokosOpportunityItemDetails,
 )
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
@@ -1041,6 +1044,7 @@ __all__ = [
 	"TestDokosCrmActivitiesTemplateEscaping",
 	"TestDokosCustomerStatus",
 	"TestDokosCustomerTimelineData",
+	"TestDokosLinkOpenEventsUsesReference",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDoctypeDomainRestriction",
 	"TestDokosDoctypeJsonForkProperties",

@@ -101,6 +101,56 @@ class TestDokosAppointmentEventParticipants(ERPNextTestSuite):
 		)
 
 
+class TestDokosLinkOpenEventsUsesReference(ERPNextTestSuite):
+	"""@dokos: ``crm.utils.link_open_events`` carries a Lead/Opportunity's open Events over to
+	the Opportunity/Prospect by adding an Event *link* (``Event.add_reference``).
+
+	Upstream PR #59572 (read-access check before carrying forward activities) also switched
+	the call to ``event_doc.add_participant(doc.doctype, doc.name)`` — upstream's Event
+	Participants row is a (reference_doctype, reference_docname) pair. Dodock's
+	``Event.add_participant(contact)`` takes a single Contact name (see
+	TestDokosAppointmentEventParticipants), so the port raised ``TypeError`` on every
+	Lead -> Opportunity conversion that had an open Event. Mode: silent schema-divergence
+	revert (the call carried no ``@dokos`` marker)."""
+
+	def test_open_event_is_linked_not_participated(self):
+		from erpnext.crm.utils import link_open_events
+
+		def make_lead(first_name):
+			return frappe.get_doc(
+				{
+					"doctype": "Lead",
+					"first_name": first_name,
+					"email_id": frappe.generate_hash(length=8) + "@example.com",
+				}
+			).insert(ignore_permissions=True)
+
+		lead = make_lead("_Test Dokos Link Events Source")
+		event = frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "_Test Dokos open event",
+				"starts_on": frappe.utils.add_days(frappe.utils.now_datetime(), 1),
+				"event_type": "Private",
+				"links": [{"link_doctype": "Lead", "link_name": lead.name}],
+			}
+		).insert(ignore_permissions=True)
+
+		target = make_lead("_Test Dokos Link Events Target")
+		link_open_events("Lead", lead.name, target, ignore_permissions=True)
+
+		event.reload()
+		self.assertIn(
+			("Lead", target.name),
+			[(l.link_doctype, l.link_name) for l in event.links],
+			"@dokos: link_open_events must add the target as an Event link (Event.add_reference)",
+		)
+		self.assertFalse(
+			event.event_participants,
+			"@dokos: link_open_events must not add participants — Dodock participants are Contacts",
+		)
+
+
 class TestDokosCrmActivitiesTemplateEscaping(ERPNextTestSuite):
 	"""@dokos: erpnext/public/js/templates/crm_activities.html (the CRM Activities portal
 	widget) carries a dokos-specific layout that predates and diverges from upstream's.
