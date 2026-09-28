@@ -93050,3 +93050,31 @@ msgstr "Cette liste n'a pas pu être chargée."
 #: cashflow/src/components/ListPreview.vue
 msgid "Showing the first {0}: open the full list to see the rest."
 msgstr "Seuls les {0} premiers sont affichés : ouvrez la liste complète pour voir la suite."
+
+#. Label in the builder print formats
+msgid "Bill From:"
+msgstr "Émis par :"
+
+#. Label in the builder print formats
+msgid "Bill To:"
+msgstr "Facturé à :"
+
+#. Label in the builder print formats
+msgid "Billed To"
+msgstr "Facturé à"
+
+#. Label in the builder print formats
+msgid "Company:"
+msgstr "Société :"
+
+#. Label in the builder print formats
+msgid "Supplier:"
+msgstr "Fournisseur :"
+
+#. Label of the total in the builder print formats
+msgid "Sub Total"
+msgstr "Sous-total"
+
+#. Label of the amount in words in the builder print formats
+msgid "In Words:"
+msgstr "En lettres :"
