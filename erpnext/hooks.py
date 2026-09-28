@@ -108,6 +108,7 @@ before_install = [  # @dokos
 ]
 
 after_install = "erpnext.setup.install.after_install"
+after_migrate = "erpnext.setup.insights_dashboards.set_dashboard_links"
 
 # @dokos: re-anchors the Pappers "Public Information" tab on Customer/Supplier after every
 # migrate. Upstream has no after_migrate hook, so ports that add hooks in this region tend to
