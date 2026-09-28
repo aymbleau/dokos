@@ -318,6 +318,18 @@ class Quotation(SellingController):
 		self.update_opportunity("Open")
 		self.update_lead()
 
+	def carry_forward_communication(self):
+		from erpnext.crm.utils import copy_comments, link_communications
+
+		if not (
+			self.opportunity
+			and frappe.get_single_value("CRM Settings", "carry_forward_communication_and_comments")
+		):
+			return
+
+		copy_comments("Opportunity", self.opportunity, self, self.flags.ignore_permissions)
+		link_communications("Opportunity", self.opportunity, self, self.flags.ignore_permissions)
+
 	def print_other_charges(self, docname):
 		print_lst = []
 		for d in self.get("taxes"):
