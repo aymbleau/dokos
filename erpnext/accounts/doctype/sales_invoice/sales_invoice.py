@@ -644,6 +644,9 @@ class SalesInvoice(SellingController):
 		self.update_billed_qty_in_scio()
 		update_collection_of_invoice(self.name)  # @dokos
 
+		if self.is_return and self.return_against:
+			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
+
 	def validate_pos_return(self):
 		if self.is_consolidated:
 			# pos return is already validated in pos invoice
@@ -782,6 +785,9 @@ class SalesInvoice(SellingController):
 
 		self.update_billed_qty_in_scio()
 		update_collection_of_invoice(self.name)  # @dokos
+
+		if self.is_return and self.return_against:
+			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
 
 	def update_status_updater_args(self):
 		if not cint(self.update_stock):
