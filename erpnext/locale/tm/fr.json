@@ -9278,6 +9278,7 @@
  "Row #{0}: Cannot transfer more than Required Qty {1} for Item {2} against Job Card {3}": "Ligne #{0} : Impossible de transférer plus que la quantité demandée {1} pour l'article {2} en contrepartie de la carte de travail {3}",
  "Row #{0}: Cannot transfer {1} {2} of Item {3}. Maximum transferable quantity is {4} {2}.": "Ligne #{0} : Impossible de transférer {1} {2} de l'article {3}. La quantité maximale transférable est de {4} {2}.",
  "Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save": "Ligne #{0} : Le sous-article ne doit pas être un ensemble de produit. Veuillez retirer l'article `{1}` et enregistrer",
+ "Row #{0}: Company {1} does not match with the company {2} in Serial and Batch Bundle {3}.": "Ligne n°{0} : La société {1} ne correspond pas à la société {2} dans le lot de séries et numéros {3}.",
  "Row #{0}: Consumed Asset {1} cannot be Draft": "Ligne #{0} : L'actif consommé {1} ne peut pas être en brouillon",
  "Row #{0}: Consumed Asset {1} cannot be cancelled": "Ligne #{0} : L'actif consommé {1} ne peut pas être annulé",
  "Row #{0}: Consumed Asset {1} cannot be the same as the Target Asset": "Ligne #{0} : L'actif consommé {1} ne peut pas être identique à l'actif cible",

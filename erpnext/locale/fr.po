@@ -63936,6 +63936,11 @@ msgstr "Ligne #{0} : Impossible de transférer {1} {2} de l'article {3}. La quan
 msgid "Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save"
 msgstr "Ligne #{0} : Le sous-article ne doit pas être un ensemble de produit. Veuillez retirer l'article `{1}` et enregistrer"
 
+#: erpnext/controllers/stock_controller.py:134
+#, python-brace-format
+msgid "Row #{0}: Company {1} does not match with the company {2} in Serial and Batch Bundle {3}."
+msgstr "Ligne n°{0} : La société {1} ne correspond pas à la société {2} dans le lot de séries et numéros {3}."
+
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:276
 #, python-brace-format
 msgid "Row #{0}: Consumed Asset {1} cannot be Draft"
