@@ -899,8 +899,7 @@ class FranceTaxDeclarationPreparation(Document):
 				amounts[row["account"]] -= flt(row["tax_amount"])
 
 		payable_account = self._single_account(ROLE_PAYABLE, _("VAT payable account (44551)"))
-		# 44567 is a group account in the stock Plan Comptable Général, so a company that has
-		# not opened a detail account under it settles its credit on the payable account —
+		# A company whose chart has no 44567 ledger settles its credit on the payable account —
 		# the net position is the same, and the accountant can add the 44567 role later.
 		credit_account = self._optional_account(ROLE_CREDIT) or payable_account
 

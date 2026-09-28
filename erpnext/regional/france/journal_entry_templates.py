@@ -5,7 +5,8 @@
 The dense Journal Entry entry screen (``erpnext/public/js/accounts/journal_entry_ledger.js``)
 opens on a template gallery. Without seeded templates that gallery is an empty page, so a
 France + "Plan Comptable Général" company gets the 20 *écritures d'opérations diverses* below
-at setup time.
+at setup time. The "Plan Comptable Associatif" has no capital or dividend accounts, so its
+companies do not get them.
 
 Scope rule
 ----------
@@ -38,6 +39,8 @@ import frappe
 from frappe import _
 from frappe.utils import cstr
 
+from erpnext.regional.france.chart_of_accounts import PCG
+
 TREASURY = "#2490EF"
 TAX = "#7C3AED"
 PAYROLL = "#F5A623"
@@ -45,7 +48,6 @@ FINANCING = "#0EA5E9"
 CLOSING = "#6E7C87"
 OPENING = "#29CD42"
 
-PCG = "Plan Comptable Général"
 
 # Row recipes reused across templates. Each carries everything needed to CREATE the account,
 # not just to look it up: `resolve_or_create_account` falls back to creating it under
@@ -74,17 +76,17 @@ VAT_PAYABLE = {
 }
 BANK = {
 	"account_number": "5121",
-	"account_name": "Comptes en monnaie nationale",
+	"account_name": "Comptes en euros",
 	"root_type": "Asset",
 	"account_type": "Bank",
 	"parent_number": "512",
 }
 CASH = {
-	"account_number": "5311",
-	"account_name": "Caisse en monnaie nationale",
+	"account_number": "530",
+	"account_name": "Caisse",
 	"root_type": "Asset",
 	"account_type": "Cash",
-	"parent_number": "531",
+	"parent_number": "53",
 }
 
 
@@ -143,8 +145,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "641",
-						"account_name": "Rémunérations du personnel",
+						"account_number": "6411",
+						"account_name": "Salaires, appointements",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -153,8 +155,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "645",
-						"account_name": "Charges de Sécurité sociale et de prévoyance",
+						"account_number": "6451",
+						"account_name": "Cotisations à l'Urssaf",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -173,10 +175,9 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "430",
-						"account_name": "Sécurité Sociale et autres organismes sociaux",
+						"account_number": "431",
+						"account_name": "Sécurité sociale",
 						"root_type": "Liability",
-						"account_type": "Payable",
 					},
 					"credit",
 					_("Social security bodies"),
@@ -194,8 +195,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "641",
-						"account_name": "Rémunérations du personnel",
+						"account_number": "6411",
+						"account_name": "Salaires, appointements",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -204,8 +205,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "645",
-						"account_name": "Charges de Sécurité sociale et de prévoyance",
+						"account_number": "6451",
+						"account_name": "Cotisations à l'Urssaf",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -214,20 +215,19 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "428",
-						"account_name": "Personnel - Charges à payer et produits à recevoir",
+						"account_number": "4282",
+						"account_name": "Dettes provisionnées pour congés à payer",
 						"root_type": "Liability",
-						"account_type": "Payable",
 					},
 					"credit",
 					_("Accrued payroll liability"),
 				),
 				_row(
 					{
-						"account_number": "4482",
-						"account_name": "Charges fiscales à payer sur congés à payer",
+						"account_number": "44811",
+						"account_name": "Charges fiscales sur congés à payer",
 						"root_type": "Liability",
-						"parent_number": "448",
+						"parent_number": "4481",
 					},
 					"credit",
 					_("Accrued payroll taxes"),
@@ -245,8 +245,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "627",
-						"account_name": "Services bancaires et assimilés",
+						"account_number": "6278",
+						"account_name": "Autres frais et commissions sur prestations de services",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -304,8 +304,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "606",
-						"account_name": "Achats non stockés de matière et fournitures",
+						"account_number": "6068",
+						"account_name": "Autres matières et fournitures",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -327,7 +327,7 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "580",
+						"account_number": "58",
 						"account_name": "Virements internes",
 						"root_type": "Asset",
 						"account_type": "Bank",
@@ -350,10 +350,9 @@ def get_default_journal_entry_templates() -> list[dict]:
 				_row(BANK, "debit", _("Bank")),
 				_row(
 					{
-						"account_number": "164",
+						"account_number": "1640",
 						"account_name": "Emprunts auprès des établissements de crédit",
 						"root_type": "Liability",
-						"account_type": "Payable",
 					},
 					"credit",
 					_("Loan principal"),
@@ -371,18 +370,17 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "164",
+						"account_number": "1640",
 						"account_name": "Emprunts auprès des établissements de crédit",
 						"root_type": "Liability",
-						"account_type": "Payable",
 					},
 					"debit",
 					_("Principal repayment"),
 				),
 				_row(
 					{
-						"account_number": "661",
-						"account_name": "Charges d'intérêts",
+						"account_number": "66116",
+						"account_name": "Intérêts des emprunts et dettes assimilées",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -412,8 +410,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "613",
-						"account_name": "Locations",
+						"account_number": "6132",
+						"account_name": "Locations immobilières",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -443,7 +441,7 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "487",
+						"account_number": "4870",
 						"account_name": "Produits constatés d'avance",
 						"root_type": "Liability",
 					},
@@ -463,8 +461,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "606",
-						"account_name": "Achats non stockés de matière et fournitures",
+						"account_number": "6068",
+						"account_name": "Autres matières et fournitures",
 						"root_type": "Expense",
 						"account_type": "Expense Account",
 					},
@@ -475,10 +473,10 @@ def get_default_journal_entry_templates() -> list[dict]:
 					{
 						"account_number": "44586",
 						"account_name": "Taxes sur le chiffre d'affaires sur factures non parvenues",
-						# Liability, not Asset: the whole 4458 subtree hangs under 445
-						# "Dettes fiscales et sociales" in the PCG, deductible or not.
-						"root_type": "Liability",
-						"parent_number": "4458",
+						# Asset: deductible VAT sits under "C - Créances" in the PCG, while
+						# 44587 (collected) sits under "Dettes fiscales et sociales".
+						"root_type": "Asset",
+						"parent_number": "4456",
 					},
 					"debit",
 					_("VAT on invoices not received"),
@@ -505,8 +503,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "418",
-						"account_name": "Clients - Produits non encore facturés",
+						"account_number": "4181",
+						"account_name": "Clients - Factures à établir",
 						"root_type": "Asset",
 					},
 					"debit",
@@ -545,8 +543,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "603",
-						"account_name": "Variation des stocks (approvisionnements et marchandises)",
+						"account_number": "6031",
+						"account_name": "Variation des stocks de matières premières et fournitures",
 						"root_type": "Expense",
 						"account_type": "Stock Adjustment",
 					},
@@ -555,8 +553,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "310",
-						"account_name": "Matières premières (et fournitures)",
+						"account_number": "31",
+						"account_name": "Matières premières et fournitures",
 						"root_type": "Asset",
 						"account_type": "Stock",
 					},
@@ -576,8 +574,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "681",
-						"account_name": "Dotations aux amortissements, dépréciations et provisions",
+						"account_number": "68174",
+						"account_name": "Dotations aux dépréciations des créances",
 						"root_type": "Expense",
 						"account_type": "Depreciation",
 					},
@@ -587,7 +585,7 @@ def get_default_journal_entry_templates() -> list[dict]:
 				_row(
 					{
 						"account_number": "491",
-						"account_name": "Dépréciation des comptes de clients",
+						"account_name": "Dépréciations des comptes de clients",
 						"root_type": "Asset",
 					},
 					"credit",
@@ -606,8 +604,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "695",
-						"account_name": "Impôts sur les bénéfices",
+						"account_number": "6951",
+						"account_name": "Impôts dus en France",
 						"root_type": "Expense",
 						"account_type": "Tax",
 					},
@@ -637,8 +635,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "120",
-						"account_name": "Résultat de l'exercice",
+						"account_number": "1200",
+						"account_name": "Résultat de l'exercice - bénéfice",
 						"root_type": "Equity",
 						"account_type": "Equity",
 					},
@@ -691,8 +689,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 			"rows": [
 				_row(
 					{
-						"account_number": "218",
-						"account_name": "Autres immobilisations corporelles",
+						"account_number": "2183",
+						"account_name": "Matériel de bureau et matériel informatique",
 						"root_type": "Asset",
 						"account_type": "Fixed Asset",
 					},
@@ -701,8 +699,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "310",
-						"account_name": "Matières premières (et fournitures)",
+						"account_number": "31",
+						"account_name": "Matières premières et fournitures",
 						"root_type": "Asset",
 						"account_type": "Stock",
 					},
@@ -711,8 +709,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "411",
-						"account_name": "Clients",
+						"account_number": "4111",
+						"account_name": "Clients - Ventes de biens ou de prestations de services",
 						"root_type": "Asset",
 						"account_type": "Receivable",
 					},
@@ -722,8 +720,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				_row(BANK, "debit", _("Bank")),
 				_row(
 					{
-						"account_number": "281",
-						"account_name": "Amortissements des immobilisations corporelles",
+						"account_number": "28183",
+						"account_name": "Amortissements du matériel de bureau et matériel informatique",
 						"root_type": "Asset",
 						"account_type": "Accumulated Depreciation",
 					},
@@ -732,8 +730,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "101",
-						"account_name": "Capital",
+						"account_number": "10131",
+						"account_name": "Capital non amorti",
 						"root_type": "Equity",
 						"account_type": "Equity",
 					},
@@ -752,8 +750,8 @@ def get_default_journal_entry_templates() -> list[dict]:
 				),
 				_row(
 					{
-						"account_number": "401",
-						"account_name": "Fournisseurs",
+						"account_number": "4011",
+						"account_name": "Fournisseurs - Achats de biens et prestations de services",
 						"root_type": "Liability",
 						"account_type": "Payable",
 					},
@@ -808,10 +806,9 @@ def build_context(company_doc) -> frappe._dict:
 def resolve_or_create_account(context: frappe._dict, row_spec: dict) -> str:
 	"""Return the account for a row spec, creating it when the chart does not carry it.
 
-	Account numbers are matched as exact stripped STRINGS, not through ``cint()`` as the
-	neighbouring ``regional.france.setup.default_accounts_mapping`` does: ``cint`` cannot
-	distinguish "445720" from a zero-padded variant, and the six-digit VAT accounts sit right
-	next to five-digit ones in the PCG.
+	Account numbers are matched as exact stripped STRINGS, never through ``cint()``: ``cint``
+	cannot distinguish "445720" from a zero-padded variant, and the six-digit VAT accounts sit
+	right next to five-digit ones in the PCG.
 	"""
 	number = cstr(row_spec["account_number"]).strip()
 
@@ -939,8 +936,8 @@ def create_default_journal_entry_templates(company: str, refresh_journals: bool 
 	result = {"created": [], "existing": [], "skipped": [], "created_accounts": []}
 
 	company_doc = frappe.get_cached_doc("Company", company)
-	# Both guards matter: the job runs asynchronously, and account NUMBERS only carry meaning
-	# under the PCG (same guard `regional.france.setup.make_fixtures` uses).
+	# Both guards matter: the job runs asynchronously, and these account NUMBERS are those of
+	# the PCG chart.
 	if company_doc.country != "France" or company_doc.chart_of_accounts != PCG:
 		return result
 
