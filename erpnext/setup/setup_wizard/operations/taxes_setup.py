@@ -95,6 +95,12 @@ def from_detailed_data(company_name, data):
 	coa_name = frappe.db.get_value("Company", charts_company_name, "chart_of_accounts")
 	coa_data = data.get("chart_of_accounts", {})
 	tax_templates = coa_data.get(coa_name) or coa_data.get("*", {})
+	# @dokos: the associative chart has the same VAT accounts as the Plan Comptable Général
+	if not tax_templates:
+		from erpnext.regional.france.chart_of_accounts import FRENCH_CHARTS, PCG
+
+		if coa_name in FRENCH_CHARTS:
+			tax_templates = coa_data.get(PCG, {})
 	tax_categories = data.get("tax_categories")
 	sales_tax_templates = tax_templates.get("sales_tax_templates") or tax_templates.get("*", {})
 	purchase_tax_templates = tax_templates.get("purchase_tax_templates") or tax_templates.get("*", {})

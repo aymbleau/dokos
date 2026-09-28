@@ -236,7 +236,7 @@ class TestVATForFrance(ERPNextTestSuite):
 			credit_to=self.credit_account.name,
 			cost_center=f"Main - {company_abbr}",
 			warehouse=frappe.db.get_value("Warehouse", dict(is_group=0, company=company.name)),
-			expense_account=f"600 - Achats - {company_abbr}",
+			expense_account=f"6068 - Autres matières et fournitures - {company_abbr}",
 			do_not_save=1,
 		)
 		pi.taxes_and_charges = f"TVA déductible sur encaissements - 20% - {company_abbr}"
@@ -296,7 +296,7 @@ def create_sales_tax_templates(company):
 		account.company = company.name
 		account.account_type = "Tax"
 		account.parent_account = (
-			f"4457 - Taxes sur le chiffre d'affaires collectées par l'entreprise - {company.abbr}"
+			f"4457 - Taxes sur le chiffre d'affaires collectées - {company.abbr}"
 		)
 		account.tax_rate = 10.0
 		account.insert(ignore_if_duplicate=True)
