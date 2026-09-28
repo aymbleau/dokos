@@ -757,7 +757,7 @@
 				},
 				"Reprises sur amortissements, dépréciations et provisions": {
 					"account_number": "781",
-					"account_type": "Depreciation"
+					"account_type": "Income Account"
 				},
 				"account_number": "A",
 				"do_not_show_account_number": 1
@@ -801,7 +801,7 @@
 				},
 				"Reprises sur dépréciations et provisions": {
 					"account_number": "786",
-					"account_type": "Depreciation"
+					"account_type": "Income Account"
 				},
 				"account_number": "B",
 				"do_not_show_account_number": 1
@@ -837,7 +837,7 @@
 				},
 				"Reprises sur dépréciations et provisions": {
 					"account_number": "787",
-					"account_type": "Depreciation"
+					"account_type": "Income Account"
 				},
 				"account_number": "C",
 				"do_not_show_account_number": 1
