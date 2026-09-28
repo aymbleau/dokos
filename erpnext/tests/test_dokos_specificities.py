@@ -71,6 +71,10 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
 - the Add-to-Transit target-warehouse check is wired into the transfer handler's
   validate_warehouse(), not stranded on the controller                  -> HERE
   (TestDokosStockEntryValidationOwnership)
+- work order update on Manufacture lives on ManufactureStockEntry, not a re-added
+  StockEntry.update_work_order monolith (StockEntry.pro_doc kept), and refreshes
+  planned qty after update_status (upstream #59423)                     -> HERE
+  (TestDokosStockEntryWorkOrderUpdate)
 
 Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
 type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
@@ -4374,6 +4378,62 @@ class TestDokosStockEntryValidationOwnership(ERPNextTestSuite):
 		handler(
 			add_to_transit=0, to_warehouse=regular, items=[SimpleNamespace(idx=1, t_warehouse=regular)]
 		).validate_transit_warehouses()
+
+
+class TestDokosStockEntryWorkOrderUpdate(ERPNextTestSuite):
+	"""@dokos: on the fork, a Manufacture entry updates its Work Order from
+	``ManufactureStockEntry._update_work_order_on_manufacture`` (dokos!9526), not from
+	upstream's ``StockEntry.update_work_order`` monolith. ft-pr-59423 (upstream #59423,
+	"refresh planned qty after work order status update") re-added that monolith --
+	with an undefined ``ProductionPlanWorkOrderQuantities`` and at the cost of the
+	``pro_doc`` property still read by ``StockEntry.set_default_bom`` -- and put the fix
+	there, where nothing calls it.
+
+	The fix itself is an ordering one: ``stock_balance.get_planned_qty`` excludes
+	Completed/Stopped/Closed work orders, so ``update_planned_qty`` must run *after*
+	``update_status`` or the bin keeps the planned qty of a work order that just completed."""
+
+	def test_stock_entry_does_not_own_work_order_update(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		for method in ("update_work_order", "update_disassembled_order"):
+			self.assertFalse(
+				method in vars(StockEntry),
+				f"StockEntry.{method} is back: upstream's pre-dokos!9526 monolith was re-added. "
+				"On the fork the work order is updated from stock_entry_handler.*",
+			)
+		self.assertIsInstance(
+			vars(StockEntry).get("pro_doc"),
+			property,
+			"StockEntry.pro_doc was dropped, but set_default_bom still reads it -> AttributeError",
+		)
+
+	def test_planned_qty_is_refreshed_after_status(self):
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		calls = []
+		handler = ManufactureStockEntry(SimpleNamespace(work_order="_Test WO Guard", fg_completed_qty=1))
+		# pre-seed the lazy `wo_doc` property so the update runs without a real Work Order
+		handler._wo_doc = SimpleNamespace(
+			docstatus=1,
+			status="Completed",
+			operations=[{"operation": "_Test Operation"}],
+			run_method=lambda method, *args: calls.append(method),
+		)
+
+		handler._update_work_order_on_manufacture()
+
+		self.assertIn("update_planned_qty", calls)
+		self.assertLess(
+			calls.index("update_status"),
+			calls.index("update_planned_qty"),
+			"planned qty must be recomputed after the work order status (upstream #59423): "
+			"get_planned_qty skips Completed work orders",
+		)
 
 
 class TestDokosStockEntryProcessLoss(ERPNextTestSuite):
