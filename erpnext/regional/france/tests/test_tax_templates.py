@@ -33,7 +33,7 @@ class TestTaxTemplatesForFrance(ERPNextTestSuite):
 		all_accounts = frappe.get_all("Account", {"company": "_Test French Company 2"}, pluck="name")
 		for account in [
 			"201 - Frais d'établissement - _FC2",
-			"320 - Autres approvisionnements - _FC2",
+			"32 - Autres approvisionnements - _FC2",
 			"411 - Clients - _FC2",
 			"486 - Charges constatées d'avance - _FC2",
 		]:

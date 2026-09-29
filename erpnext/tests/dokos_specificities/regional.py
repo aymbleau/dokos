@@ -34,7 +34,7 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 		"""@dokos: Company must keep discount_allowed_account / discount_received_account.
 
 		regional/france/setup.py::default_accounts_mapping maps them to PCG accounts
-		709 / 609 and writes them via frappe.db.set_value("Company", ...). Upstream frappe
+		7096 / 6098 and writes them via frappe.db.set_value("Company", ...). Upstream frappe
 		PR#56748 (ignore_user_permissions) dropped the two field definitions from
 		company.json; on dokos that would crash French company setup with Unknown column.
 		This guard fails if either field is dropped again."""

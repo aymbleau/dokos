@@ -173,11 +173,12 @@ def get_charts_for_country(country: str, with_standard: bool = False):
 	if not charts or sbool(with_standard):
 		charts += ["Standard", "Standard with Numbers"]
 
-	# @dokos: Move standard chart of accounts in first position
+	# @dokos: list the French charts first, the general one first of all
 	if country == "France":
-		if "Plan Comptable Général" in charts:
-			charts.remove("Plan Comptable Général")
-			charts.insert(0, "Plan Comptable Général")
+		from erpnext.regional.france.chart_of_accounts import FRENCH_CHARTS
+
+		french = [chart for chart in FRENCH_CHARTS if chart in charts]
+		charts = french + [chart for chart in charts if chart not in french]
 
 	return charts
 

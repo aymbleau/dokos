@@ -6,9 +6,13 @@ from typing import TYPE_CHECKING
 import frappe
 from frappe import _
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-from frappe.utils import cint, flt
+from frappe.utils import cstr, flt
 
 from erpnext.regional.france import vat_accounts  # @dokos
+from erpnext.regional.france.chart_of_accounts import (  # @dokos
+	FRENCH_CHARTS,
+	default_account_numbers,
+)
 from erpnext.regional.france.journal_entry_templates import (  # @dokos
 	create_default_journal_entry_templates,
 )
@@ -295,7 +299,8 @@ def make_fixtures(company=None):
 	company = company if company else frappe.db.get_value("Global Defaults", None, "default_company")
 	company_doc: Company = frappe.get_doc("Company", company)  # type: ignore
 
-	if company_doc.chart_of_accounts == "Plan Comptable Général":
+	# @dokos: both French charts carry the same numbers for the company defaults
+	if company_doc.chart_of_accounts in FRENCH_CHARTS:
 		accounts = frappe.get_all(
 			"Account",
 			filters={"disabled": 0, "is_group": 0, "company": company},
@@ -307,37 +312,16 @@ def make_fixtures(company=None):
 
 
 def default_accounts_mapping(accounts, company):
-	account_map = {
-		"inter_banks_transfer_account": 580,
-		"default_receivable_account": 411,
-		"round_off_account": 658,
-		"write_off_account": 658,
-		"discount_allowed_account": 709,
-		"discount_received_account": 609,
-		"exchange_gain_loss_account": 666,
-		"unrealized_exchange_gain_loss_account": 686,
-		"default_payable_account": 401,
-		"default_expense_account": 600,
-		"default_income_account": 701,
-		"default_deferred_revenue_account": 487,
-		"default_deferred_expense_account": 486,
-		"default_inventory_account": 310,
-		"stock_adjustment_account": 603,
-		"stock_received_but_not_billed": 4081,
-		"stock_delivered_but_not_billed": 418,
-		"default_provisional_account": 4081,
-		"accumulated_depreciation_account": 281,
-		"depreciation_expense_account": 681,
-		"disposal_account": 675,
-		"capital_work_in_progress_account": 231,
-		"asset_received_but_not_billed": 722,
-		"default_advance_received_account": 4191,
-		"default_advance_paid_account": 4091,
-	}
+	"""@dokos: the company default accounts found by number in the French chart.
 
+	A number the company's chart does not have is left out, so it never clears the value
+	``Company.set_default_accounts`` already found by account type.
+	"""
+	by_number = {cstr(account.account_number).strip(): account.name for account in accounts}
 	return {
-		x: ([y.name for y in accounts if cint(y.account_number) == account_map[x]] or [""])[0]
-		for x in account_map
+		field: by_number[number]
+		for field, number in default_account_numbers(company.chart_of_accounts).items()
+		if number in by_number
 	}
 
 

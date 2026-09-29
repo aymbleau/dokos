@@ -147,7 +147,8 @@ def sync_financial_report_templates(chart_of_accounts=None, existing_company=Non
 	disable_default_financial_report_template = False
 	if chart_of_accounts:
 		coa = get_chart(chart_of_accounts)
-		if coa.get("disable_default_financial_report_template", False):
+		# @dokos: a company may still name a template that no longer exists
+		if coa and coa.get("disable_default_financial_report_template", False):
 			disable_default_financial_report_template = True
 
 	installed_apps = frappe.get_installed_apps()
