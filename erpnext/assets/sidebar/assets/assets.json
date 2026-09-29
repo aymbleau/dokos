@@ -1,7 +1,7 @@
 {
  "app": "erpnext",
  "doctype": "Sidebar",
- "header_icon": "assets",
+ "header_icon": "asset-hand-duotone",
  "items": [
   {
    "child": 0,

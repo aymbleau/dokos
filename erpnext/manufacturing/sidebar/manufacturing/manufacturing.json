@@ -1,7 +1,7 @@
 {
  "app": "erpnext",
  "doctype": "Sidebar",
- "header_icon": "organization",
+ "header_icon": "factory-duotone",
  "items": [
   {
    "child": 0,

@@ -1,7 +1,7 @@
 {
  "app": "erpnext",
  "doctype": "Sidebar",
- "header_icon": "project",
+ "header_icon": "gantt-chart-duotone",
  "items": [
   {
    "child": 0,
