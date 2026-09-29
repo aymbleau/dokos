@@ -1024,6 +1024,17 @@ erpnext.work_order = {
 		return flt(max, precision("qty"));
 	},
 
+	// Ported from frappe/erpnext#58256 (JS half only): process loss booked on the
+	// operations (job cards) that the work order has not absorbed yet.
+	get_pending_operation_process_loss: (frm) => {
+		if (!(frm.doc.operations || []).length) {
+			return 0;
+		}
+
+		const total_loss = Math.max(...frm.doc.operations.map((row) => flt(row.process_loss_qty)));
+		return flt(Math.max(total_loss - flt(frm.doc.process_loss_qty), 0), precision("qty"));
+	},
+
 	show_disassembly_prompt: function (frm) {
 		let max_qty = flt(frm.doc.produced_qty - frm.doc.disassembled_qty);
 
@@ -1080,6 +1091,8 @@ erpnext.work_order = {
 
 	show_prompt_for_qty_input: function (frm, purpose, qty, additional_transfer_entry) {
 		let max = !additional_transfer_entry ? this.get_max_transferable_qty(frm, purpose) : qty;
+		const pending_process_loss =
+			purpose === "Manufacture" ? this.get_pending_operation_process_loss(frm) : 0;
 
 		let fields = [
 			{
@@ -1116,6 +1129,20 @@ erpnext.work_order = {
 					if (data.qty > max) {
 						frappe.msgprint(__("Quantity must not be more than {0}", [max]));
 						reject();
+						return;
+					}
+					if (
+						pending_process_loss &&
+						flt(flt(data.qty) - pending_process_loss, precision("qty")) <= 0
+					) {
+						frappe.msgprint(
+							__(
+								"Qty for Manufacture must be greater than the process loss of {0} to produce a finished good.",
+								[pending_process_loss]
+							)
+						);
+						reject();
+						return;
 					}
 					data.purpose = purpose;
 					resolve(data);
