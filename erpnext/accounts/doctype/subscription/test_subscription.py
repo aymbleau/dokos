@@ -1346,8 +1346,9 @@ class TestSubscription(ERPNextTestSuite):
 		frappe.delete_doc("Sales Order", sales_order)
 		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
 
-	def test_cancelling_the_invoice_requests_payment_against_the_order(self):
-		# @dokos: a cancelled invoice left in the state must not be offered as the payment target
+	def test_cancelling_the_invoice_leaves_nothing_to_request_until_a_resume(self):
+		# @dokos: falling back to the order would request the full period again, although the
+		# invoice may have been cancelled to waive it or after it was paid
 		subscription: Subscription = create_subscription(  # type: ignore[assignment]
 			**{
 				"start": today(),
@@ -1360,12 +1361,7 @@ class TestSubscription(ERPNextTestSuite):
 		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
 		frappe.get_doc("Sales Invoice", subscription.get_state_value("sales_invoice")).cancel()
 
-		context = get_payment_request_context("Subscription", subscription.name)
-
-		self.assertEqual(
-			(context["reference_doctype"], context["reference_name"]),
-			("Sales Order", subscription.get_state_value("sales_order")),
-		)
+		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
 
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
