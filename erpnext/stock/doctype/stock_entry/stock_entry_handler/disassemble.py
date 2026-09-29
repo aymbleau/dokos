@@ -495,13 +495,13 @@ def get_available_materials(work_order, stock_entry_doc=None) -> dict:
 def _get_material_key(row, stock_entry_doc):
 	if stock_entry_doc and stock_entry_doc.purpose == "Disassemble":
 		return (row.item_code, row.s_warehouse or row.warehouse)
-	if row.purpose != "Material Transfer for Manufacture":
+	if row.purpose != "Material Transfer for Manufacture" or row.is_return:
 		return (row.item_code, row.s_warehouse)
 	return (row.item_code, row.warehouse)
 
 
 def _update_material_qty(item_data, row, stock_entry_doc):
-	is_inward = row.purpose == "Material Transfer for Manufacture" or (
+	is_inward = (row.purpose == "Material Transfer for Manufacture" and not row.is_return) or (
 		stock_entry_doc and stock_entry_doc.purpose == "Disassemble" and row.purpose == "Manufacture"
 	)
 	if is_inward:
@@ -581,6 +581,7 @@ def _build_stock_entry_base_query(se, sed, work_order):
 			sed.batch_no,
 			sed.serial_no,
 			se.purpose,
+			se.is_return,
 			se.name,
 		)
 		.where((se.name == sed.parent) & (se.work_order == work_order) & (se.docstatus == 1))
@@ -618,6 +619,6 @@ def _enrich_with_bundle_data(data, stock_entry_doc):
 def _get_bundle_key(row, stock_entry_doc):
 	if stock_entry_doc and stock_entry_doc.purpose == "Disassemble":
 		return (row.item_code, row.s_warehouse or row.warehouse, row.name)
-	if row.purpose != "Material Transfer for Manufacture":
+	if row.purpose != "Material Transfer for Manufacture" or row.is_return:
 		return (row.item_code, row.s_warehouse, row.name)
 	return (row.item_code, row.warehouse, row.name)
