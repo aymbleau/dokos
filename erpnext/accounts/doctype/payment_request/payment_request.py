@@ -1926,9 +1926,8 @@ def resolve_payment_reference(reference_doctype: str, reference_name: str):  # @
 	current Sales Invoice (preferred) or Sales Order, mirroring
 	SubscriptionPaymentRequestGenerator.
 
-	A cancelled or deleted invoice or order stays in the state and leaves the period
-	unbilled until the subscription is resumed (see Subscription.track_current_period_order),
-	so there is nothing to request against rather than a crash on the Subscription form.
+	A cancelled or deleted invoice or order leaves nothing to request against,
+	rather than a crash on the Subscription form.
 	"""
 	if reference_doctype == "Subscription":
 		subscription = frappe.get_doc("Subscription", reference_name)
