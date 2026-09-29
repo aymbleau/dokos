@@ -144,6 +144,13 @@ class PartyImportProvider(ImportProvider):
 			else:
 				row["address_type"] = row.get("address_type") or "Billing"
 				row["address_title"] = row.get("address_title") or party.get(self._field("name"))
+				# @dokos: flag the primary on insert rather than saving it afterwards. Dokos's
+				# Address permissions (setup/custom/address.json) give the "All"/if_owner row
+				# create but not write, so the Sales/Purchase Master Manager importing parties
+				# could insert an address but not save() it. Address.validate clears the
+				# party's previous primary on insert exactly as save() did.
+				if flagged or primary is None:
+					row["is_primary_address"] = 1
 				address = frappe.get_doc(
 					{
 						"doctype": "Address",
@@ -157,8 +164,9 @@ class PartyImportProvider(ImportProvider):
 				primary = address
 		if primary:
 			# save() clears the party's other primary address; set_value would leave two.
-			primary.is_primary_address = 1
-			primary.save()
+			if not primary.is_primary_address:  # @dokos: only an existing, non-primary match needs write
+				primary.is_primary_address = 1
+				primary.save()
 			party.db_set(self._field("primary_address"), primary.name)
 			party.db_set("primary_address", get_address_display(primary.name))
 

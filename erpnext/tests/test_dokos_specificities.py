@@ -724,6 +724,11 @@ Utilities message rewrite (PR #53976, "chore: rewrite user-facing messages")
 - RECURRENCE (PR #57342): same clobber redone while adding an upstream installed-apps
   precheck; the fork keeps BOTH the precheck (payments AND webshop) and the guards -> HERE (TestDokosUtilitiesImportGuards)
 
+Party import provider (PR #57932, Customer/Supplier + Contacts/Addresses in one file)
+- the primary Address is flagged on insert, never save()d after it: dokos's
+  setup/custom/address.json withholds write from the "All"/if_owner row, so a Sales/Purchase
+  Master Manager import would raise PermissionError        -> HERE (TestDokosPartyImportAddressPermission)
+
 mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses dropped)
 - get_item_defaults & get_item_group_defaults take the dokos 3rd tax_category arg -> HERE
   (TestDokosMapperSpecificities)
@@ -1010,6 +1015,7 @@ from erpnext.tests.dokos_specificities.tax_model import (
 	TestDokosTaxServiceTaxCategory,
 )
 from erpnext.tests.dokos_specificities.utilities import (
+	TestDokosPartyImportAddressPermission,
 	TestDokosUtilitiesImportGuards,
 	TestDokosUtilitiesProductPort,
 )
@@ -1070,6 +1076,7 @@ __all__ = [
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",
 	"TestDokosPackageJsonIntegrity",
+	"TestDokosPartyImportAddressPermission",
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntryOverviewUX",

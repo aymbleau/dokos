@@ -97,3 +97,64 @@ class TestDokosUtilitiesImportGuards(ERPNextTestSuite):
 			self.assertIn("get_installed_apps()", src, f"{app} guard lost the installed-apps precheck")
 			self.assertIn(f'"{app}" not in', src)
 			self.assertIn("frappe.AppNotInstalledError", src)
+
+
+class TestDokosPartyImportAddressPermission(ERPNextTestSuite):
+	"""@dokos: the party import provider (PR #57932) inserted each Address and then
+	``save()``d the primary one. Dokos's ``setup/custom/address.json`` gives the "All"
+	role create/read/delete on its own addresses but no write (upstream Frappe grants
+	write), so a Sales/Purchase Master Manager importing a Customer with addresses got a
+	PermissionError and the whole row was rolled back. The provider flags the primary on
+	insert instead, and only saves an existing non-primary match."""
+
+	USER = "dokos-party-import-guard@example.com"
+
+	def test_master_manager_imports_addresses_without_write(self):
+		from frappe.core.doctype.data_import.import_provider import get_import_provider
+
+		if not frappe.db.exists("User", self.USER):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": self.USER,
+					"first_name": "Party Import Guard",
+					"send_welcome_email": 0,
+					"roles": [{"role": "Sales Master Manager"}],
+				}
+			).insert(ignore_permissions=True)
+		customer = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": "_Test Dokos Party Import Guard",
+				"customer_group": "_Test Customer Group",
+				"territory": "_Test Territory",
+			}
+		).insert()
+
+		provider = get_import_provider("Customer")
+		rows = [
+			{"address_line1": "1 Rue de la Paix", "city": "Paris", "country": "France"},
+			{
+				"address_line1": "2 Quai Perrache",
+				"city": "Lyon",
+				"country": "France",
+				"is_primary_address": 1,
+			},
+		]
+		with self.set_user(self.USER):
+			provider._create_addresses(customer, rows, find_existing=False)
+
+		addresses = frappe.get_all(
+			"Address",
+			filters=[
+				["Dynamic Link", "link_doctype", "=", "Customer"],
+				["Dynamic Link", "link_name", "=", customer.name],
+			],
+			fields=["name", "address_line1", "is_primary_address"],
+		)
+		self.assertEqual(len(addresses), 2)
+		primary = [a for a in addresses if a.is_primary_address]
+		self.assertEqual([a.address_line1 for a in primary], ["2 Quai Perrache"])
+		self.assertEqual(
+			frappe.db.get_value("Customer", customer.name, "customer_primary_address"), primary[0].name
+		)
