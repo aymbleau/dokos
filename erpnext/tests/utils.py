@@ -216,7 +216,6 @@ class BootStrapTestData:
 		self.make_contact()
 		self.update_support_settings()
 		self.update_selling_settings()
-		self.update_stock_settings()
 
 		frappe.db.commit()  # nosemgrep
 
