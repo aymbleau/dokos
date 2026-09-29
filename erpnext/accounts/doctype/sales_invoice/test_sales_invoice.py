@@ -4124,8 +4124,8 @@ class TestSalesInvoice(ERPNextTestSuite):
 	# @dokos: regression test for dokos/dokos#697, pending upstream fix
 	def test_credit_note_against_invoice_settled_by_advance(self):
 		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-		from erpnext.accounts.doctype.sales_invoice.mapper import make_sales_return
-		from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice as make_si_from_so
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
+		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice as make_si_from_so
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
 		# billing half the order leaves part of the advance open, which the credit note must not pick up
