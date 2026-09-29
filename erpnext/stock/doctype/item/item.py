@@ -263,7 +263,6 @@ class Item(Document):
 		self.set_valuation_method_for_serial_no_wise_valuation()
 		self.validate_standard_cost_change()
 		self.validate_item_tax_net_rate_range()
-		self.validate_allow_to_set_serial_batch()
 
 		# @dokos(start)
 		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
@@ -281,18 +280,6 @@ class Item(Document):
 		self.update_item_price()
 		clear_valuation_method_cache()
 		queue_item(self.name)
-
-	def validate_allow_to_set_serial_batch(self):
-		if not self.has_serial_no and not self.has_batch_no:
-			return
-
-		if not frappe.db.get_single_value("Stock Settings", "enable_serial_and_batch_no_for_item"):
-			frappe.throw(
-				_(
-					"Please check the 'Enable Serial and Batch No for Item' checkbox in the {0} to set Serial No or Batch No for the item."
-				).format(get_link_to_form("Stock Settings", "Stock Settings")),
-				title=_("Serial and Batch No for Item Disabled"),
-			)
 
 	def validate_description(self):
 		"""Clean HTML description if set"""
@@ -1349,6 +1336,51 @@ class Item(Document):
 					),
 					title=_("Serial / Batch No Not Activated"),
 				)
+
+	# @dokos: recurring-item (subscription) price check. Upstream appends methods at this spot,
+	# which has already overwritten it once (PR #59573 port) — keep it after upstream additions.
+	def validate_subscription_prices(self):
+		if not self.is_recurring_item:
+			return
+
+		recurrences = [
+			frappe.get_cached_value("Recurrence Period", recurrence.recurrence_period, "billing_interval")
+			for recurrence in self.recurrence_periods
+		]
+		ip = frappe.qb.DocType("Item Price")
+		query = (
+			frappe.qb.from_(ip)
+			.select(ip.uom, ip.price_list, ip.price_list_rate)
+			.where((ip.item_code == self.name) & (ip.selling == 1))
+			.where(
+				(IfNull(ip.valid_from, "2000-01-01") <= getdate())
+				& (IfNull(ip.valid_upto, "2500-12-31") >= getdate())
+			)
+			.orderby(ip.uom, order=frappe.qb.desc)
+		)
+
+		prices = query.run(as_dict=True)
+		price_uoms = [p.uom for p in prices]
+
+		missing_prices = set()
+		for recurrence in recurrences:
+			if recurrence not in price_uoms:
+				missing_prices.add(_(recurrence))
+
+		if missing_prices:
+			price_list_table = "<table class= 'table table-condensed'>"
+			price_list_table += f"<thead><td>{_('Unit of measure')}</td><td>{_('Price List')}</td><td>{_('Rate')}</td></thead><body>"
+			for price in prices:
+				price_list_table += f"<tr><td>{price.uom}</td><td>{price.price_list}</td><td>{price.price_list_rate}</td></tr>"
+			price_list_table += "</body></table>"
+
+			msg = (
+				_("Please add a price for the following billing intervals:") + " " + ", ".join(missing_prices)
+			)
+			msg += "<br>"
+			msg += _("Current price list is the following:")
+			msg += price_list_table
+			frappe.msgprint(msg)
 
 
 def convert_erpnext_to_barcodenumber(erpnext_number, barcode):

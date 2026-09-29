@@ -230,6 +230,8 @@ Subscription
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
+- Item.validate_subscription_prices kept at the Item controller tail (PR #59573 port pasted
+  the new serial/batch activation validator over it, MR !12175) -> HERE (TestDokosItemSubscriptionPrices)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
   (and keeps its Subscriber/Disabled/Frozen/Enabled chain next to upstream's On Hold, #59303)
@@ -506,8 +508,9 @@ Structural guards (cheap signals that would have caught the original drops)
   (TestDokosStructuralGuards)
 
 Company-wise master restriction port (PR #57124) — marker-less clobbers on a 3-file port
-- Item.validate keeps the @dokos tax-coverage alert AND upstream's
-  validate_allow_to_set_serial_batch() call (the port appended by *overwriting* the tail) -> HERE
+- Item.validate keeps the @dokos tax-coverage alert (the port appended by *overwriting* the
+  tail; Item.validate_allow_to_set_serial_batch was later retired in favour of upstream's
+  validate_serial_and_batch_no_enabled_in_stock_settings, PR #59573 / MR !12175)   -> HERE
   (TestDokosStructuralGuards)
 - global_defaults.json keeps the Pappers tab field *order* (enable_pappers above the
   pappers_api_key / pappers_update_interval fields that depend_on it; the port re-imported
@@ -543,8 +546,6 @@ Company-restriction follow-up port (PR #57352) — 3rd/4th hit of the same impor
   doc_events hook moved into the controllers (MR !12111)                            -> HERE
   (TestDokosStructuralGuards)
 - supplier.py/customer.py `from erpnext.crm.utils import CRMNote` (3rd drop)         -> HERE
-  (TestDokosStructuralGuards)
-- Item.validate keeps validate_allow_to_set_serial_batch() (2nd drop)               -> HERE
   (TestDokosStructuralGuards)
 - buying.js / sales_common.js item_query filter objects keep the @dokos const + marker
   (the port inlined a duplicate literal, orphaning the tagged const)   -> inline // @dokos in
@@ -1002,6 +1003,7 @@ from erpnext.tests.dokos_specificities.structural import (
 from erpnext.tests.dokos_specificities.subcontracting import TestDokosSubcontractingService
 from erpnext.tests.dokos_specificities.subscriptions import (
 	TestDokosCustomerStatus,
+	TestDokosItemSubscriptionPrices,
 	TestDokosSalesOrderSubscription,
 	TestDokosSubscriptionEngine,
 	TestDokosSubscriptionMapping,
@@ -1043,6 +1045,7 @@ __all__ = [
 	"TestDokosClientScriptIntegrity",
 	"TestDokosCrmActivitiesTemplateEscaping",
 	"TestDokosCustomerStatus",
+	"TestDokosItemSubscriptionPrices",
 	"TestDokosCustomerTimelineData",
 	"TestDokosLinkOpenEventsUsesReference",
 	"TestDokosDefaultWarehouseLookup",
