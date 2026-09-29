@@ -567,6 +567,10 @@ erpnext.patches.dokos.v5_0.stamp_declared_vat_gl_entries
 # @dokos
 erpnext.patches.dokos.v5_0.split_tax_cash_flow_categories
 erpnext.patches.dokos.v5_0.refresh_default_cash_flow_mappings
+# @dokos
+erpnext.patches.dokos.v5_0.fix_income_accounts_typed_depreciation
+# @dokos
+erpnext.patches.dokos.v5_0.remap_replaced_french_charts
 # Upstream entries go BELOW the dokos block above (see the note further up): every port
 # appends over the last line, and doing that on a dokos entry has already dropped it.
 erpnext.patches.v16_0.recalculate_holiday_list_totals

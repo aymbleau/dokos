@@ -284,6 +284,11 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - france/setup.py keeps the enqueue seeding the 20 default Journal Entry Templates
   (the generator module is pure-dokos; only the CALL SITE can be clobbered, and
   enqueue_after_commit is load-bearing for the VAT-account ordering)  -> HERE (TestDokosFranceRegional)
+- French charts (2025 PCG) listed first by get_charts_for_country            -> HERE (TestDokosFranceRegional)
+- sync_financial_report_templates tolerates a removed French chart name      -> HERE (TestDokosFranceRegional)
+- Plan Comptable Associatif falls back to the PCG VAT templates (taxes_setup) -> HERE (TestDokosFranceRegional)
+- committed French charts match build.py / pcg_2025.csv, 781/786/787 typed income
+                                                    -> regional/france/tests/test_chart_of_accounts.py
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
                                                     -> regional/france/tests/test_journal_entry_templates.py
 - MyUnisoft log doctypes (Entry Sync / Import Log) clear old logs through
@@ -3040,6 +3045,57 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			"enqueue_after_commit=True",
 			source,
 			"@dokos: the JE template seeding must stay enqueued after commit",
+		)
+
+	def test_french_charts_listed_first(self):
+		"""@dokos: get_charts_for_country("France") lists the two French charts first.
+
+		chart_of_accounts.py is an upstream file; the ordering hook is the only thing that
+		puts the Plan Comptable Général ahead of the other templates in the setup wizard."""
+		from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import (
+			get_charts_for_country,
+		)
+		from erpnext.regional.france.chart_of_accounts import FRENCH_CHARTS
+
+		charts = get_charts_for_country("France", with_standard=True)
+		self.assertEqual(tuple(charts[: len(FRENCH_CHARTS)]), FRENCH_CHARTS)
+
+	def test_financial_report_sync_tolerates_removed_chart(self):
+		"""@dokos: a company may still name a French template removed with the 2025 PCG.
+
+		get_chart() returns None for it, and upstream's sync_financial_report_templates
+		calls .get() on the result: AttributeError on every such company."""
+		from erpnext.accounts.doctype.financial_report_template import financial_report_template
+		from erpnext.regional.france.chart_of_accounts import REPLACED_CHARTS
+
+		with patch.object(financial_report_template, "_sync_templates_for") as sync:
+			financial_report_template.sync_financial_report_templates(
+				chart_of_accounts=next(iter(REPLACED_CHARTS))
+			)
+		self.assertIn("erpnext", [call.args[0] for call in sync.call_args_list])
+
+	def test_associative_chart_reuses_pcg_tax_templates(self):
+		"""@dokos: the Plan Comptable Associatif gets the PCG VAT templates.
+
+		country_wise_tax.json only keys the templates under "Plan Comptable Général";
+		taxes_setup.from_detailed_data (an upstream file) falls back to them for the
+		associative chart. Without it, an association is created with no VAT template."""
+		from erpnext.regional.france.chart_of_accounts import PCA, PCG
+		from erpnext.setup.setup_wizard.operations import taxes_setup
+
+		data = {"chart_of_accounts": {PCG: {"sales_tax_templates": [{"title": "_Dokos TVA"}]}}}
+		with (
+			patch.object(
+				taxes_setup.frappe.db,
+				"get_value",
+				side_effect=lambda doctype, name, field: PCA if field == "chart_of_accounts" else None,
+			),
+			patch.object(taxes_setup, "make_taxes_and_charges_template") as make_template,
+		):
+			taxes_setup.from_detailed_data("_Dokos Association", data)
+
+		make_template.assert_called_once_with(
+			"_Dokos Association", "Sales Taxes and Charges Template", {"title": "_Dokos TVA"}
 		)
 
 

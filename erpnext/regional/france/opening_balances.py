@@ -447,9 +447,10 @@ def _get_accounts(company: str) -> dict:
 def _account_by_number(company: str, account_number: str) -> str | None:
 	"""The company's account carrying ``account_number``, preferring a postable one.
 
-	The 2025 Plan Comptable Général models 120 as a group with a single child, so the
-	postable-only lookup used elsewhere finds nothing. The block never posts — it only
-	needs a number and a label — so a group account is accepted as a last resort.
+	The regulation subdivides 120 (1209 "Acomptes sur dividendes"), so a chart may carry it
+	as a group and the postable-only lookup used elsewhere finds nothing. The block never
+	posts — it only needs a number and a label — so a group account is accepted as a last
+	resort.
 	"""
 	for is_group in (0, 1):
 		account = frappe.db.get_value(

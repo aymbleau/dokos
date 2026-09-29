@@ -3,400 +3,1323 @@
 	"name": "Plan Comptable Général",
 	"tree": {
 		"Actifs": {
+			"account_number": "A",
+			"do_not_show_account_number": 1,
+			"root_type": "Asset",
 			"Actif immobilisé": {
+				"account_number": "A",
+				"do_not_show_account_number": 1,
 				"Immobilisations incorporelles": {
-					"Frais d'établissement": {
-						"account_number": "201",
-						"account_type": "Fixed Asset"
-					},
-					"Frais de recherche et de développement": {
-						"account_number": "203",
-						"account_type": "Fixed Asset"
-					},
-					"Concessions et droits similaires, brevets, licences, marques, procédés, logiciels, droits et valeurs similaires": {
-						"account_number": "205",
-						"account_type": "Fixed Asset"
-					},
-					"Droit au bail": {
-						"account_number": "206",
-						"account_type": "Fixed Asset"
-					},
-					"Fonds commercial": {
-						"account_number": "207",
-						"account_type": "Fixed Asset"
-					},
-					"Autres immobilisations incorporelles": {
-						"account_number": "208",
-						"account_type": "Fixed Asset"
+					"account_number": "A",
+					"do_not_show_account_number": 1,
+					"Immobilisations incorporelles et frais d'établissement": {
+						"account_number": "20",
+						"Frais d'établissement": {
+							"account_number": "201",
+							"Frais de constitution": {
+								"account_number": "2011",
+								"account_type": "Fixed Asset"
+							},
+							"Frais de premier établissement": {
+								"account_number": "2012",
+								"Frais de prospection": {
+									"account_number": "20121",
+									"account_type": "Fixed Asset"
+								},
+								"Frais de publicité": {
+									"account_number": "20122",
+									"account_type": "Fixed Asset"
+								}
+							},
+							"Frais d'augmentation de capital et d'opérations diverses - fusions, scissions, transformations": {
+								"account_number": "2013",
+								"account_type": "Fixed Asset"
+							}
+						},
+						"Frais de développement": {
+							"account_number": "203",
+							"account_type": "Fixed Asset"
+						},
+						"Concessions et droits similaires, brevets, licences, marques, procédés, solutions informatiques, droits et valeurs similaires": {
+							"account_number": "205",
+							"account_type": "Fixed Asset"
+						},
+						"Droit au bail": {
+							"account_number": "206",
+							"account_type": "Fixed Asset"
+						},
+						"Fonds commercial": {
+							"account_number": "207",
+							"account_type": "Fixed Asset"
+						},
+						"Autres immobilisations incorporelles": {
+							"account_number": "208",
+							"Mali de fusion sur actifs incorporels": {
+								"account_number": "2081",
+								"account_type": "Fixed Asset"
+							}
+						}
 					},
 					"Immobilisations incorporelles en cours": {
 						"account_number": "232",
-						"account_type": "Fixed Asset"
+						"account_type": "Capital Work in Progress"
 					},
 					"Avances et acomptes versés sur commandes d'immobilisations incorporelles": {
 						"account_number": "237"
 					},
-					"Amortissements des immobilisations incorporelles": {
+					"Amortissements des immobilisations incorporelles et des frais d'établissement": {
 						"account_number": "280",
-						"account_type": "Accumulated Depreciation"
+						"Frais d'établissement": {
+							"account_number": "2801",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Frais de développement": {
+							"account_number": "2803",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Concessions et droits similaires, brevets, licences, solutions informatiques, droits et valeurs similaires": {
+							"account_number": "2805",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Droit au bail": {
+							"account_number": "2806",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Fonds commercial": {
+							"account_number": "2807",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Autres immobilisations incorporelles": {
+							"account_number": "2808",
+							"account_type": "Accumulated Depreciation"
+						}
 					},
-					"account_number": "A",
-					"do_not_show_account_number": 1
+					"Dépréciations des immobilisations incorporelles": {
+						"account_number": "290",
+						"Frais d'établissement": {
+							"account_number": "2901",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Frais de développement": {
+							"account_number": "2903",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Marques, procédés, droits et valeurs similaires": {
+							"account_number": "2905",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Droit au bail": {
+							"account_number": "2906",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Fonds commercial": {
+							"account_number": "2907",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Autres immobilisations incorporelles": {
+							"account_number": "2908",
+							"Dépréciation du mali de fusion sur actifs incorporels": {
+								"account_number": "29081",
+								"account_type": "Accumulated Depreciation"
+							}
+						}
+					},
+					"Dépréciations des immobilisations en cours - Immobilisations incorporelles en cours": {
+						"account_number": "2932",
+						"account_type": "Accumulated Depreciation"
+					}
 				},
 				"Immobilisations corporelles": {
+					"account_number": "B",
+					"do_not_show_account_number": 1,
 					"Immobilisations corporelles": {
-						"account_number": "210",
-						"account_type": "Fixed Asset"
+						"account_number": "21",
+						"Terrains": {
+							"account_number": "211",
+							"Terrains nus": {
+								"account_number": "2111",
+								"account_type": "Fixed Asset"
+							},
+							"Terrains aménagés": {
+								"account_number": "2112",
+								"account_type": "Fixed Asset"
+							},
+							"Sous-sols et sur-sols": {
+								"account_number": "2113",
+								"account_type": "Fixed Asset"
+							},
+							"Terrains de carrières (Tréfonds)": {
+								"account_number": "2114",
+								"account_type": "Fixed Asset"
+							},
+							"Terrains bâtis": {
+								"account_number": "2115",
+								"account_type": "Fixed Asset"
+							}
+						},
+						"Agencements et aménagements de terrains": {
+							"account_number": "212",
+							"account_type": "Fixed Asset"
+						},
+						"Constructions": {
+							"account_number": "213",
+							"Bâtiments": {
+								"account_number": "2131",
+								"account_type": "Fixed Asset"
+							},
+							"Installations générales - agencements - aménagements des constructions": {
+								"account_number": "2135",
+								"account_type": "Fixed Asset"
+							},
+							"Ouvrages d'infrastructure": {
+								"account_number": "2138",
+								"account_type": "Fixed Asset"
+							}
+						},
+						"Constructions sur sol d'autrui": {
+							"account_number": "214",
+							"account_type": "Fixed Asset"
+						},
+						"Installations techniques, matériels et outillages industriels": {
+							"account_number": "215",
+							"Installations complexes spécialisées": {
+								"account_number": "2151",
+								"Installations complexes spécialisées sur sol propre": {
+									"account_number": "21511",
+									"account_type": "Fixed Asset"
+								},
+								"Installations complexes spécialisées sur sol d'autrui": {
+									"account_number": "21514",
+									"account_type": "Fixed Asset"
+								}
+							},
+							"Installations à caractère spécifique": {
+								"account_number": "2153",
+								"Installations à caractère spécifique sur sol propre": {
+									"account_number": "21531",
+									"account_type": "Fixed Asset"
+								},
+								"Installations à caractère spécifique sur sol d'autrui": {
+									"account_number": "21534",
+									"account_type": "Fixed Asset"
+								}
+							},
+							"Matériels industriels": {
+								"account_number": "2154",
+								"account_type": "Fixed Asset"
+							},
+							"Outillages industriels": {
+								"account_number": "2155",
+								"account_type": "Fixed Asset"
+							},
+							"Agencements et aménagements des matériels et outillages industriels": {
+								"account_number": "2157",
+								"account_type": "Fixed Asset"
+							}
+						},
+						"Autres immobilisations corporelles": {
+							"account_number": "218",
+							"Installations générales, agencements, aménagements divers": {
+								"account_number": "2181",
+								"account_type": "Fixed Asset"
+							},
+							"Matériel de transport": {
+								"account_number": "2182",
+								"account_type": "Fixed Asset"
+							},
+							"Matériel de bureau et matériel informatique": {
+								"account_number": "2183",
+								"account_type": "Fixed Asset"
+							},
+							"Mobilier": {
+								"account_number": "2184",
+								"account_type": "Fixed Asset"
+							},
+							"Cheptel": {
+								"account_number": "2185",
+								"account_type": "Fixed Asset"
+							},
+							"Emballages récupérables": {
+								"account_number": "2186",
+								"account_type": "Fixed Asset"
+							},
+							"Mali de fusion sur actifs corporels": {
+								"account_number": "2187",
+								"account_type": "Fixed Asset"
+							}
+						}
 					},
-					"Terrains": {
-						"account_number": "211",
-						"account_type": "Fixed Asset"
-					},
-					"Agencements et aménagements de terrains": {
-						"account_number": "212",
-						"account_type": "Fixed Asset"
-					},
-					"Constructions": {
-						"account_number": "213",
-						"account_type": "Fixed Asset"
-					},
-					"Constructions sur sol d'autrui": {
-						"account_number": "214",
-						"account_type": "Fixed Asset"
-					},
-					"Installations techniques, matériel et outillage industriels": {
-						"account_number": "215",
-						"account_type": "Fixed Asset"
-					},
-					"Autres immobilisations corporelles": {
-						"account_number": "218",
-						"account_type": "Fixed Asset"
+					"Immobilisations mises en concession": {
+						"account_number": "22",
+						"Droits du concédant": {
+							"account_number": "229",
+							"account_type": "Fixed Asset"
+						}
 					},
 					"Immobilisations corporelles en cours": {
 						"account_number": "231",
-						"account_type": "Fixed Asset"
+						"account_type": "Capital Work in Progress"
 					},
 					"Avances et acomptes versés sur commandes d'immobilisations corporelles": {
 						"account_number": "238"
 					},
 					"Amortissements des immobilisations corporelles": {
 						"account_number": "281",
+						"Agencements, aménagements de terrains": {
+							"account_number": "2812",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Constructions": {
+							"account_number": "2813",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Constructions sur sol d'autrui": {
+							"account_number": "2814",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Installations, matériel et outillage industriels": {
+							"account_number": "2815",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Autres immobilisations corporelles": {
+							"account_number": "2818",
+							"Installations générales, agencements, aménagements divers": {
+								"account_number": "28181",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Matériel de transport": {
+								"account_number": "28182",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Matériel de bureau et matériel informatique": {
+								"account_number": "28183",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Mobilier": {
+								"account_number": "28184",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Cheptel": {
+								"account_number": "28185",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Emballages récupérables": {
+								"account_number": "28186",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Amortissement du mali de fusion sur actifs corporels": {
+								"account_number": "28187",
+								"account_type": "Accumulated Depreciation"
+							}
+						}
+					},
+					"Amortissements des immobilisations mises en concession": {
+						"account_number": "282",
 						"account_type": "Accumulated Depreciation"
 					},
-					"account_number": "B",
-					"do_not_show_account_number": 1
+					"Dépréciations des immobilisations corporelles": {
+						"account_number": "291",
+						"Terrains": {
+							"account_number": "2911",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Agencements et aménagements de terrains": {
+							"account_number": "2912",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Constructions": {
+							"account_number": "2913",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Constructions sur sol d'autrui": {
+							"account_number": "2914",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Installations techniques, matériels et outillages industriels": {
+							"account_number": "2915",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Autres immobilisations corporelles": {
+							"account_number": "2918",
+							"Autres immobilisations corporelles": {
+								"account_number": "29180",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Dépréciation du mali de fusion sur actifs corporels": {
+								"account_number": "29187",
+								"account_type": "Accumulated Depreciation"
+							}
+						}
+					},
+					"Dépréciations des immobilisations mises en concession": {
+						"account_number": "292",
+						"account_type": "Accumulated Depreciation"
+					},
+					"Dépréciations des immobilisations en cours - Immobilisations corporelles en cours": {
+						"account_number": "2931",
+						"account_type": "Accumulated Depreciation"
+					}
 				},
 				"Immobilisations financières": {
-					"Parts dans des entreprises liées et créances dans des entreprises liées": {
-						"account_number": "25",
-						"account_type": "Fixed Asset"
-					},
+					"account_number": "C",
+					"do_not_show_account_number": 1,
 					"Participations et créances rattachées à des participations": {
+						"account_number": "26",
 						"Titres de participation": {
 							"account_number": "261",
-							"account_type": "Fixed Asset"
+							"Actions": {
+								"account_number": "2611"
+							},
+							"Autres titres": {
+								"account_number": "2618"
+							}
+						},
+						"Titres évalués par équivalence": {
+							"account_number": "262"
 						},
 						"Autres formes de participation": {
 							"account_number": "266",
-							"account_type": "Fixed Asset"
+							"Droits représentatifs d'actifs nets remis en fiducie": {
+								"account_number": "2661"
+							}
 						},
 						"Créances rattachées à des participations": {
 							"account_number": "267",
-							"account_type": "Fixed Asset"
+							"Créances rattachées à des participations - groupe": {
+								"account_number": "2671"
+							},
+							"Créances rattachées à des participations - hors groupe": {
+								"account_number": "2674"
+							},
+							"Versements représentatifs d'apports non capitalisés - appel de fonds": {
+								"account_number": "2675"
+							},
+							"Avances consolidables": {
+								"account_number": "2676"
+							},
+							"Autres créances rattachées à des participations": {
+								"account_number": "2677"
+							},
+							"Intérêts courus": {
+								"account_number": "2678"
+							}
 						},
 						"Créances rattachées à des sociétés en participation": {
 							"account_number": "268",
-							"account_type": "Fixed Asset"
+							"Principal": {
+								"account_number": "2681"
+							},
+							"Intérêts courus": {
+								"account_number": "2688"
+							}
 						},
-						"account_number": "26"
+						"Versements restant à effectuer sur titres de participation non libérés": {
+							"account_number": "269"
+						}
 					},
 					"Autres immobilisations financières": {
+						"account_number": "27",
 						"Titres immobilisés autres que les titres immobilisés de l'activité de portefeuille (droit de propriété)": {
 							"account_number": "271",
-							"account_type": "Fixed Asset"
+							"Actions": {
+								"account_number": "2711"
+							},
+							"Autres titres": {
+								"account_number": "2718"
+							}
 						},
-						"Titres immobilisés (Droit de créance)": {
+						"Titres immobilisés (droit de créance)": {
 							"account_number": "272",
-							"account_type": "Fixed Asset"
+							"Obligations": {
+								"account_number": "2721"
+							},
+							"Bons": {
+								"account_number": "2722"
+							}
 						},
 						"Titres immobilisés de l'activité de portefeuille": {
-							"account_number": "273",
-							"account_type": "Fixed Asset"
+							"account_number": "273"
 						},
 						"Prêts": {
 							"account_number": "274",
-							"account_type": "Fixed Asset"
+							"Prêts participatifs": {
+								"account_number": "2741"
+							},
+							"Prêts aux associés": {
+								"account_number": "2742"
+							},
+							"Prêts au personnel": {
+								"account_number": "2743"
+							},
+							"Autres prêts": {
+								"account_number": "2748"
+							}
 						},
 						"Dépôts et cautionnements versés": {
 							"account_number": "275",
-							"account_type": "Fixed Asset"
+							"Dépôts": {
+								"account_number": "2751"
+							},
+							"Cautionnements": {
+								"account_number": "2755"
+							}
 						},
 						"Autres créances immobilisées": {
 							"account_number": "276",
-							"account_type": "Fixed Asset"
+							"Créances diverses": {
+								"account_number": "2761"
+							},
+							"Intérêts courus": {
+								"account_number": "2768",
+								"Intérêts courus sur titres immobilisés (droit de créance)": {
+									"account_number": "27682"
+								},
+								"Intérêts courus sur prêts": {
+									"account_number": "27684"
+								},
+								"Intérêts courus sur dépôts et cautionnements": {
+									"account_number": "27685"
+								},
+								"Intérêts courus sur créances diverses": {
+									"account_number": "27688"
+								}
+							}
 						},
-						"(Actions propres ou parts propres)": {
+						"Actions propres ou parts propres": {
 							"account_number": "277",
-							"account_type": "Fixed Asset"
+							"Actions propres ou parts propres": {
+								"account_number": "2771"
+							},
+							"Actions propres ou parts propres en voie d'annulation": {
+								"account_number": "2772"
+							}
 						},
-						"account_number": "27"
+						"Mali de fusion sur actifs financiers": {
+							"account_number": "278"
+						},
+						"Versements restant à effectuer sur titres immobilisés non libérés": {
+							"account_number": "279"
+						}
 					},
-					"Dépréciations": {
-						"Dépréciation des participations et créances rattachées à des participations": {
-							"account_number": "296"
+					"Dépréciations des participations et créances rattachées à des participations": {
+						"account_number": "296",
+						"Titres de participation": {
+							"account_number": "2961",
+							"account_type": "Accumulated Depreciation"
 						},
-						"Dépréciations des autres immobilisations financières": {
-							"account_number": "297"
+						"Titres évalués par équivalence": {
+							"account_number": "2962",
+							"account_type": "Accumulated Depreciation"
 						},
-						"account_number": "29"
+						"Autres formes de participation": {
+							"account_number": "2966",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Créances rattachées à des participations": {
+							"account_number": "2967",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Créances rattachées à des sociétés en participation": {
+							"account_number": "2968",
+							"account_type": "Accumulated Depreciation"
+						}
 					},
-					"account_number": "C",
-					"do_not_show_account_number": 1
-				},
-				"account_number": "A",
-				"do_not_show_account_number": 1
+					"Dépréciations des autres immobilisations financières": {
+						"account_number": "297",
+						"Titres immobilisés autres que les titres immobilisés de l'activité de portefeuille (droit de propriété)": {
+							"account_number": "2971",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Titres immobilisés (droit de créance)": {
+							"account_number": "2972",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Titres immobilisés de l'activité de portefeuille": {
+							"account_number": "2973",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Prêts": {
+							"account_number": "2974",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Dépôts et cautionnements versés": {
+							"account_number": "2975",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Autres créances immobilisées": {
+							"account_number": "2976",
+							"account_type": "Accumulated Depreciation"
+						}
+					}
+				}
 			},
 			"Actif circulant": {
+				"account_number": "B",
+				"do_not_show_account_number": 1,
 				"Stocks et en-cours": {
-					"Matières premières (et fournitures)": {
-						"account_number": "310",
+					"account_number": "A",
+					"do_not_show_account_number": 1,
+					"Matières premières et fournitures": {
+						"account_number": "31",
 						"account_type": "Stock"
 					},
 					"Autres approvisionnements": {
-						"account_number": "320",
-						"account_type": "Stock"
+						"account_number": "32",
+						"Matières consommables": {
+							"account_number": "321",
+							"account_type": "Stock"
+						},
+						"Fournitures consommables": {
+							"account_number": "322",
+							"Combustibles": {
+								"account_number": "3221",
+								"account_type": "Stock"
+							},
+							"Produits d'entretien": {
+								"account_number": "3222",
+								"account_type": "Stock"
+							},
+							"Fournitures d'atelier et d'usine": {
+								"account_number": "3223",
+								"account_type": "Stock"
+							},
+							"Fournitures de magasin": {
+								"account_number": "3224",
+								"account_type": "Stock"
+							},
+							"Fournitures de bureau": {
+								"account_number": "3225",
+								"account_type": "Stock"
+							}
+						},
+						"Emballages": {
+							"account_number": "326",
+							"Emballages perdus": {
+								"account_number": "3261",
+								"account_type": "Stock"
+							},
+							"Emballages récupérables non identifiables": {
+								"account_number": "3265",
+								"account_type": "Stock"
+							},
+							"Emballages à usage mixte": {
+								"account_number": "3267",
+								"account_type": "Stock"
+							}
+						}
 					},
 					"En-cours de production de biens": {
-						"account_number": "330",
-						"account_type": "Stock"
+						"account_number": "33",
+						"Produits en cours": {
+							"account_number": "331",
+							"account_type": "Stock"
+						},
+						"Travaux en cours": {
+							"account_number": "335",
+							"account_type": "Stock"
+						}
 					},
 					"En-cours de production de services": {
-						"account_number": "340",
-						"account_type": "Stock"
+						"account_number": "34",
+						"Études en cours": {
+							"account_number": "341",
+							"account_type": "Stock"
+						},
+						"Prestations de services en cours": {
+							"account_number": "345",
+							"account_type": "Stock"
+						}
 					},
 					"Stocks de produits": {
-						"account_number": "350",
-						"account_type": "Stock"
+						"account_number": "35",
+						"Produits intermédiaires": {
+							"account_number": "351",
+							"account_type": "Stock"
+						},
+						"Produits finis": {
+							"account_number": "355",
+							"account_type": "Stock"
+						},
+						"Produits résiduels ou matières de récupération": {
+							"account_number": "358",
+							"Déchets": {
+								"account_number": "3581",
+								"account_type": "Stock"
+							},
+							"Rebuts": {
+								"account_number": "3585",
+								"account_type": "Stock"
+							},
+							"Matières de récupération": {
+								"account_number": "3586",
+								"account_type": "Stock"
+							}
+						}
 					},
 					"Stocks provenant d'immobilisations": {
-						"account_number": "360",
+						"account_number": "36"
+					},
+					"Stocks de marchandises": {
+						"account_number": "37",
 						"account_type": "Stock"
 					},
-					"Marchandises": {
-						"Stocks de marchandises": {
-							"account_number": "370"
-						},
-						"Dépréciation des stocks de marchandises": {
-							"account_number": "397"
-						},
-						"account_number": "37"
-					},
-					"Stocks en voie d'acheminement": {
-						"account_number": "380",
+					"Stocks en voie d'acheminement, mis en dépôt ou donnés en consignation": {
+						"account_number": "38",
 						"account_type": "Stock"
 					},
-					"Dépréciations": {
-						"Dépréciation des matières premières (et fournitures)": {
-							"account_number": "391"
+					"Dépréciations des stocks et en-cours": {
+						"account_number": "39",
+						"Dépréciations des matières premières et fournitures": {
+							"account_number": "391",
+							"account_type": "Accumulated Depreciation"
 						},
-						"Dépréciation des autres approvisionnements": {
-							"account_number": "392"
+						"Dépréciations des autres approvisionnements": {
+							"account_number": "392",
+							"account_type": "Accumulated Depreciation"
 						},
-						"Dépréciation des en-cours de production de biens": {
-							"account_number": "393"
+						"Dépréciations des en-cours de production de biens": {
+							"account_number": "393",
+							"account_type": "Accumulated Depreciation"
 						},
-						"Dépréciation des en-cours de production de services": {
-							"account_number": "394"
+						"Dépréciations des en-cours de production de services": {
+							"account_number": "394",
+							"account_type": "Accumulated Depreciation"
 						},
-						"Dépréciation des stocks de produits": {
-							"account_number": "395"
+						"Dépréciations des stocks de produits": {
+							"account_number": "395",
+							"account_type": "Accumulated Depreciation"
 						},
-						"account_number": "39"
-					},
-					"account_number": "A",
-					"do_not_show_account_number": 1
+						"Dépréciations des stocks de marchandises": {
+							"account_number": "397",
+							"account_type": "Accumulated Depreciation"
+						}
+					}
 				},
 				"Avances et acomptes versés sur commandes": {
+					"account_number": "B",
+					"do_not_show_account_number": 1,
 					"Fournisseurs - Avances et acomptes versés sur commandes": {
 						"account_number": "4091",
 						"account_type": "Payable"
-					},
-					"account_number": "B",
-					"do_not_show_account_number": 1
+					}
 				},
 				"Créances": {
-					"Clients et comptes rattachés": {
-						"Clients et comptes rattachés": {
-							"account_number": "410",
+					"account_number": "C",
+					"do_not_show_account_number": 1,
+					"Actionnaires : capital souscrit - non appelé": {
+						"account_number": "109"
+					},
+					"Fournisseurs - Créances pour emballages et matériel à rendre": {
+						"account_number": "4096",
+						"account_type": "Payable"
+					},
+					"Fournisseurs - Autres avoirs": {
+						"account_number": "4097",
+						"Fournisseurs d'exploitation": {
+							"account_number": "40971",
+							"account_type": "Payable"
+						},
+						"Fournisseurs d'immobilisations": {
+							"account_number": "40974",
+							"account_type": "Payable"
+						}
+					},
+					"Rabais, remises, ristournes à obtenir et autres avoirs non encore reçus": {
+						"account_number": "4098",
+						"account_type": "Payable"
+					},
+					"Clients": {
+						"account_number": "411",
+						"Clients - Ventes de biens ou de prestations de services": {
+							"account_number": "4111",
 							"account_type": "Receivable"
 						},
-						"Clients": {
-							"account_number": "411",
+						"Clients - Retenues de garantie": {
+							"account_number": "4117",
 							"account_type": "Receivable"
-						},
-						"Clients - Effets à recevoir": {
-							"account_number": "413",
-							"account_type": "Receivable"
-						},
-						"Clients douteux ou litigieux": {
-							"account_number": "416",
-							"account_type": "Receivable"
-						},
-						"Clients - Produits non encore facturés": {
-							"account_number": "418",
+						}
+					},
+					"Clients - Effets à recevoir": {
+						"account_number": "413",
+						"account_type": "Receivable"
+					},
+					"Clients douteux ou litigieux": {
+						"account_number": "416",
+						"account_type": "Receivable"
+					},
+					"Clients - Produits non encore facturés": {
+						"account_number": "418",
+						"Clients - Factures à établir": {
+							"account_number": "4181",
 							"account_type": "Stock Delivered But Not Billed"
 						},
-						"account_number": "41"
+						"Clients - Intérêts courus": {
+							"account_number": "4188"
+						}
 					},
-					"Débiteurs divers et créditeurs divers": {
-						"account_number": "460"
+					"Personnel - Avances et acomptes et autres comptes débiteurs": {
+						"account_number": "425",
+						"account_type": "Payable"
 					},
-					"Charges à répartir sur plusieurs exercices": {
-						"account_number": "481"
+					"Organismes sociaux - Produits à recevoir": {
+						"account_number": "439"
 					},
-					"Dépréciation des comptes de clients": {
-						"account_number": "491"
+					"État - Subventions et aides à recevoir": {
+						"account_number": "441"
 					},
-					"Dépréciations des comptes de débiteurs divers": {
-						"account_number": "496"
+					"Taxes sur le chiffre d'affaires déductibles": {
+						"account_number": "4456",
+						"account_type": "Tax",
+						"TVA sur immobilisations": {
+							"account_number": "44562",
+							"account_type": "Tax"
+						},
+						"TVA transférée par d'autres entités": {
+							"account_number": "44563",
+							"account_type": "Tax"
+						},
+						"TVA sur autres biens et services": {
+							"account_number": "44566",
+							"account_type": "Tax"
+						},
+						"Crédit de TVA à reporter": {
+							"account_number": "44567",
+							"account_type": "Tax"
+						},
+						"Taxes assimilées à la TVA": {
+							"account_number": "44568",
+							"account_type": "Tax"
+						}
 					},
-					"account_number": "C",
-					"do_not_show_account_number": 1
+					"Acomptes - Régime simplifié d'imposition": {
+						"account_number": "44581"
+					},
+					"Remboursement de taxes sur le chiffre d'affaires demandé": {
+						"account_number": "44583"
+					},
+					"Taxes sur le chiffre d'affaires sur factures non parvenues": {
+						"account_number": "44586"
+					},
+					"État - Produits à recevoir": {
+						"account_number": "4482"
+					},
+					"Apporteurs - Capital appelé, non versé": {
+						"account_number": "4562",
+						"Actionnaires - Capital souscrit et appelé, non versé": {
+							"account_number": "45621"
+						},
+						"Associés - Capital appelé, non versé": {
+							"account_number": "45625"
+						}
+					},
+					"Actionnaires défaillants": {
+						"account_number": "4566"
+					},
+					"Créances sur cessions d'immobilisations": {
+						"account_number": "462"
+					},
+					"Créances sur cessions de valeurs mobilières de placement": {
+						"account_number": "465"
+					},
+					"Divers comptes débiteurs et produits à recevoir": {
+						"account_number": "467"
+					},
+					"Comptes d'attente": {
+						"account_number": "471",
+						"account_type": "Temporary"
+					},
+					"Différences d'évaluation - Actif": {
+						"account_number": "474",
+						"Différences d'évaluation sur instruments financiers à terme - Actif": {
+							"account_number": "4741"
+						},
+						"Différences d'évaluation sur jetons détenus - Actif": {
+							"account_number": "4742"
+						},
+						"Différences d'évaluation de jetons sur des passifs - Actif": {
+							"account_number": "4746"
+						}
+					},
+					"Autres comptes transitoires": {
+						"account_number": "478",
+						"Mali de fusion sur actif circulant": {
+							"account_number": "4781"
+						}
+					},
+					"Dépréciations des comptes de tiers": {
+						"account_number": "49",
+						"Dépréciations des comptes de clients": {
+							"account_number": "491",
+							"account_type": "Accumulated Depreciation"
+						},
+						"Dépréciations des comptes du groupe et des associés": {
+							"account_number": "495",
+							"Comptes du groupe": {
+								"account_number": "4951",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Comptes courants des associés": {
+								"account_number": "4955",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Opérations faites en commun et en GIE": {
+								"account_number": "4958",
+								"account_type": "Accumulated Depreciation"
+							}
+						},
+						"Dépréciations des comptes de débiteurs divers": {
+							"account_number": "496",
+							"Créances sur cessions d'immobilisations": {
+								"account_number": "4962",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Créances sur cessions de valeurs mobilières de placement": {
+								"account_number": "4965",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Autres comptes débiteurs": {
+								"account_number": "4967",
+								"account_type": "Accumulated Depreciation"
+							}
+						}
+					}
 				},
 				"Disponibilités": {
-					"Valeurs mobilières de placement": {
-						"account_number": "500",
-						"account_type": "Bank"
+					"account_number": "D",
+					"do_not_show_account_number": 1,
+					"Actions propres": {
+						"account_number": "502",
+						"Actions destinées à être attribuées aux employés et affectées à des plans déterminés": {
+							"account_number": "5021"
+						},
+						"Actions disponibles pour être attribuées aux employés ou pour la régularisation des cours de bourse": {
+							"account_number": "5022"
+						}
+					},
+					"Actions": {
+						"account_number": "503",
+						"Titres cotés": {
+							"account_number": "5031"
+						},
+						"Titres non cotés": {
+							"account_number": "5035"
+						}
+					},
+					"Autres titres conférant un droit de propriété": {
+						"account_number": "504"
+					},
+					"Obligations et bons émis par la société et rachetés par elle": {
+						"account_number": "505"
+					},
+					"Obligations": {
+						"account_number": "506",
+						"Titres cotés": {
+							"account_number": "5061"
+						},
+						"Titres non cotés": {
+							"account_number": "5065"
+						}
+					},
+					"Bons du Trésor et bons de caisse à court terme": {
+						"account_number": "507"
+					},
+					"Autres valeurs mobilières de placement et autres créances assimilées": {
+						"account_number": "508",
+						"Autres valeurs mobilières": {
+							"account_number": "5081"
+						},
+						"Bons de souscription": {
+							"account_number": "5082"
+						},
+						"Intérêts courus sur obligations, bons et valeurs assimilés": {
+							"account_number": "5088"
+						}
+					},
+					"Valeurs à l'encaissement": {
+						"account_number": "511",
+						"Coupons échus à l'encaissement": {
+							"account_number": "5111"
+						},
+						"Chèques à encaisser": {
+							"account_number": "5112"
+						},
+						"Effets à l'encaissement": {
+							"account_number": "5113"
+						},
+						"Effets à l'escompte": {
+							"account_number": "5114"
+						}
 					},
 					"Banques": {
-						"Comptes en monnaie nationale": {
+						"account_number": "512",
+						"account_type": "Bank",
+						"Comptes en euros": {
 							"account_number": "5121",
 							"account_type": "Bank"
 						},
-						"Comptes en devise": {
+						"Comptes en devises": {
 							"account_number": "5124",
 							"account_type": "Bank"
+						}
+					},
+					"Autres organismes financiers": {
+						"account_number": "517"
+					},
+					"Intérêts courus à recevoir": {
+						"account_number": "5188"
+					},
+					"Instruments financiers à terme et jetons détenus": {
+						"account_number": "52",
+						"Instruments financiers à terme": {
+							"account_number": "521"
 						},
-						"account_number": "512",
-						"account_type": "Bank"
+						"Jetons détenus": {
+							"account_number": "522"
+						},
+						"Jetons auto-détenus": {
+							"account_number": "523"
+						},
+						"Jetons empruntés": {
+							"account_number": "524"
+						}
 					},
 					"Caisse": {
-						"Caisse siège social": {
-							"Caisse en monnaie nationale": {
-								"account_number": "5311",
-								"account_type": "Cash"
-							},
-							"Caisse en devises": {
-								"account_number": "5314",
-								"account_type": "Cash"
-							},
-							"account_number": "531"
-						},
+						"account_number": "53",
 						"account_type": "Cash",
-						"account_number": "53"
+						"Caisse": {
+							"account_number": "530",
+							"account_type": "Cash"
+						}
 					},
 					"Virements internes": {
-						"account_number": "580",
+						"account_number": "58",
 						"account_type": "Bank"
 					},
-					"Dépréciation des valeurs mobilières de placement": {
-						"account_number": "590",
-						"account_type": "Accumulated Depreciation"
-					},
-					"account_number": "D",
-					"do_not_show_account_number": 1
+					"Dépréciations des comptes financiers": {
+						"account_number": "59",
+						"Dépréciations des valeurs mobilières de placement": {
+							"account_number": "590",
+							"Actions": {
+								"account_number": "5903",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Autres titres conférant un droit de propriété": {
+								"account_number": "5904",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Obligations": {
+								"account_number": "5906",
+								"account_type": "Accumulated Depreciation"
+							},
+							"Autres valeurs mobilières de placement et créances assimilées": {
+								"account_number": "5908",
+								"account_type": "Accumulated Depreciation"
+							}
+						}
+					}
 				},
 				"Charges constatées d'avance": {
+					"account_number": "E",
+					"do_not_show_account_number": 1,
+					"Primes de remboursement des emprunts": {
+						"account_number": "169"
+					},
+					"Frais d'émission des emprunts": {
+						"account_number": "481"
+					},
 					"Charges constatées d'avance": {
 						"account_number": "486"
 					},
-					"account_number": "E",
-					"do_not_show_account_number": 1
+					"Répartition périodique des charges": {
+						"account_number": "4886"
+					}
 				},
 				"Écarts de conversion - Actif": {
-					"Différences de conversion - Actif": {
-						"account_number": "476",
-						"is_group": 1
-					},
 					"account_number": "F",
-					"do_not_show_account_number": 1
-				},
-				"account_number": "B",
-				"do_not_show_account_number": 1
-			},
-			"root_type": "Asset",
-			"account_number": "A",
-			"do_not_show_account_number": 1
+					"do_not_show_account_number": 1,
+					"Différence de conversion - Actif": {
+						"account_number": "476",
+						"Diminution des créances": {
+							"account_number": "4761"
+						},
+						"Augmentation des dettes": {
+							"account_number": "4762"
+						},
+						"Différences compensées par couverture de change": {
+							"account_number": "4768"
+						}
+					}
+				}
+			}
 		},
 		"Passifs": {
+			"account_number": "C",
+			"do_not_show_account_number": 1,
+			"root_type": "Liability",
 			"Provisions": {
-				"Provisions pour risques": {
-					"account_number": "151"
-				},
 				"account_number": "A",
-				"do_not_show_account_number": 1
+				"do_not_show_account_number": 1,
+				"Provisions": {
+					"account_number": "15",
+					"Provisions pour risques": {
+						"account_number": "151",
+						"Provisions pour litiges": {
+							"account_number": "1511"
+						},
+						"Provisions pour garanties données aux clients": {
+							"account_number": "1512"
+						},
+						"Provisions pour amendes et pénalités": {
+							"account_number": "1514"
+						},
+						"Provisions pour pertes de change": {
+							"account_number": "1515"
+						},
+						"Provisions pour pertes sur contrats": {
+							"account_number": "1516"
+						},
+						"Autres provisions pour risques": {
+							"account_number": "1518"
+						}
+					},
+					"Provisions pour charges": {
+						"account_number": "152",
+						"Provisions pour pensions et obligations similaires": {
+							"account_number": "1521"
+						},
+						"Provisions pour restructurations": {
+							"account_number": "1522"
+						},
+						"Provisions pour impôts": {
+							"account_number": "1523"
+						},
+						"Provisions pour renouvellement des immobilisations - entreprises concessionnaires": {
+							"account_number": "1524"
+						},
+						"Provisions pour gros entretien ou grandes révisions": {
+							"account_number": "1525"
+						},
+						"Provisions pour remise en état": {
+							"account_number": "1526"
+						},
+						"Autres provisions pour charges": {
+							"account_number": "1527"
+						}
+					}
+				}
 			},
 			"Dettes": {
+				"account_number": "B",
+				"do_not_show_account_number": 1,
 				"Emprunts obligataires convertibles": {
+					"account_number": "A",
+					"do_not_show_account_number": 1,
 					"Emprunts obligataires convertibles": {
 						"account_number": "161",
-						"account_type": "Payable"
-					},
-					"account_number": "A",
-					"do_not_show_account_number": 1
+						"Emprunts obligataires convertibles": {
+							"account_number": "1610"
+						},
+						"Intérêts courus sur emprunts obligataires convertibles": {
+							"account_number": "1618"
+						}
+					}
 				},
 				"Autres emprunts obligataires": {
+					"account_number": "B",
+					"do_not_show_account_number": 1,
+					"Obligations représentatives de passifs nets remis en fiducie": {
+						"account_number": "162"
+					},
 					"Autres emprunts obligataires": {
 						"account_number": "163",
-						"account_type": "Payable"
-					},
-					"account_number": "B",
-					"do_not_show_account_number": 1
+						"Autres emprunts obligataires": {
+							"account_number": "1630"
+						},
+						"Intérêts courus sur autres emprunts obligataires": {
+							"account_number": "1638"
+						}
+					}
 				},
 				"Emprunts auprès des établissements de crédit": {
+					"account_number": "C",
+					"do_not_show_account_number": 1,
 					"Emprunts auprès des établissements de crédit": {
 						"account_number": "164",
-						"account_type": "Payable"
+						"Emprunts auprès des établissements de crédit": {
+							"account_number": "1640"
+						},
+						"Intérêts courus sur emprunts auprès des établissements de crédit": {
+							"account_number": "1648"
+						}
 					},
-					"account_number": "C",
-					"do_not_show_account_number": 1
+					"Intérêts courus à payer": {
+						"account_number": "5181"
+					},
+					"Concours bancaires courants": {
+						"account_number": "519",
+						"Crédit de mobilisation de créances commerciales": {
+							"account_number": "5191"
+						},
+						"Mobilisation de créances nées à l'étranger": {
+							"account_number": "5193"
+						},
+						"Intérêts courus sur concours bancaires courants": {
+							"account_number": "5198"
+						}
+					}
 				},
 				"Emprunts et dettes financières divers": {
+					"account_number": "D",
+					"do_not_show_account_number": 1,
 					"Dépôts et cautionnements reçus": {
 						"account_number": "165",
-						"account_type": "Payable"
+						"Dépôts": {
+							"account_number": "1651"
+						},
+						"Cautionnements": {
+							"account_number": "1655"
+						},
+						"Intérêts courus sur dépôts et cautionnements reçus": {
+							"account_number": "1658"
+						}
 					},
-					"Participation des salariés au résultat": {
+					"Participation des salariés aux résultats": {
 						"account_number": "166",
-						"account_type": "Payable"
+						"Comptes bloqués": {
+							"account_number": "1661"
+						},
+						"Fonds de participation": {
+							"account_number": "1662"
+						},
+						"Intérêts courus sur participation des salariés aux résultats": {
+							"account_number": "1668"
+						}
 					},
 					"Emprunts et dettes assortis de conditions particulières": {
 						"account_number": "167",
-						"account_type": "Payable"
+						"Émissions de titres participatifs": {
+							"account_number": "1671",
+							"Émissions de titres participatifs": {
+								"account_number": "16710"
+							},
+							"Intérêts courus sur titres participatifs": {
+								"account_number": "16718"
+							}
+						},
+						"Avances conditionnées de l'État": {
+							"account_number": "1674",
+							"Avances conditionnées de l'État": {
+								"account_number": "16740"
+							},
+							"Intérêts courus sur avances conditionnées": {
+								"account_number": "16748"
+							}
+						},
+						"Emprunts participatifs": {
+							"account_number": "1675",
+							"Emprunts participatifs": {
+								"account_number": "16750"
+							},
+							"Intérêts courus sur emprunts participatifs": {
+								"account_number": "16758"
+							}
+						}
 					},
 					"Autres emprunts et dettes assimilées": {
 						"account_number": "168",
-						"account_type": "Payable"
+						"Autres emprunts": {
+							"account_number": "1681"
+						},
+						"Rentes viagères capitalisées": {
+							"account_number": "1685"
+						},
+						"Autres dettes": {
+							"account_number": "1687"
+						},
+						"Intérêts courus sur autres emprunts et dettes assimilées": {
+							"account_number": "1688"
+						}
 					},
-					"account_number": "D",
-					"do_not_show_account_number": 1
+					"Dettes rattachées à des participations": {
+						"account_number": "17",
+						"Dettes rattachées à des participations - groupe": {
+							"account_number": "171"
+						},
+						"Dettes rattachées à des participations - hors groupe": {
+							"account_number": "174"
+						},
+						"Dettes rattachées à des sociétés en participation": {
+							"account_number": "178"
+						}
+					},
+					"Comptes de liaison des établissements et sociétés en participation": {
+						"account_number": "18",
+						"Comptes de liaison des établissements": {
+							"account_number": "181"
+						},
+						"Biens et prestations de services échangés entre établissements - charges": {
+							"account_number": "186"
+						},
+						"Biens et prestations de services échangés entre établissements - produits": {
+							"account_number": "187"
+						},
+						"Comptes de liaison des sociétés en participation": {
+							"account_number": "188"
+						}
+					},
+					"Groupe": {
+						"account_number": "451"
+					},
+					"Associés - Comptes courants": {
+						"account_number": "455",
+						"Associés - Comptes courants - Principal": {
+							"account_number": "4551",
+							"account_type": "Payable"
+						},
+						"Associés - Comptes courants - Intérêts courus": {
+							"account_number": "4558"
+						}
+					},
+					"Associés - Comptes d'apport en société": {
+						"account_number": "4561",
+						"Apports en nature": {
+							"account_number": "45611"
+						},
+						"Apports en numéraire": {
+							"account_number": "45615"
+						}
+					},
+					"Associés - Versements reçus sur augmentation de capital": {
+						"account_number": "4563"
+					},
+					"Associés - Versements anticipés": {
+						"account_number": "4564"
+					},
+					"Associés - Capital à rembourser": {
+						"account_number": "4567"
+					}
 				},
 				"Avances et acomptes reçus sur commandes en cours": {
-					"Clients créditeurs": {
+					"account_number": "E",
+					"do_not_show_account_number": 1,
+					"Clients - Avances et acomptes reçus sur commandes": {
 						"account_number": "4191",
 						"account_type": "Receivable"
-					},
-					"account_number": "E",
-					"do_not_show_account_number": 1
+					}
 				},
 				"Dettes fournisseurs et comptes rattachés": {
-					"Fournisseurs et comptes rattachés": {
-						"account_number": "400",
-						"account_type": "Payable"
-					},
+					"account_number": "F",
+					"do_not_show_account_number": 1,
 					"Fournisseurs": {
 						"account_number": "401",
-						"account_type": "Payable"
+						"Fournisseurs - Achats de biens et prestations de services": {
+							"account_number": "4011",
+							"account_type": "Payable"
+						},
+						"Fournisseurs - Retenues de garantie": {
+							"account_number": "4017",
+							"account_type": "Payable"
+						}
 					},
 					"Fournisseurs - Effets à payer": {
 						"account_number": "403",
@@ -406,148 +1329,156 @@
 						"account_number": "4081",
 						"account_type": "Stock Received But Not Billed"
 					},
-					"Fournisseurs - Créances pour emballages et matériel à rendre": {
-						"account_number": "4096",
-						"account_type": "Payable"
-					},
-					"Fournisseurs - Autres avoirs": {
-						"account_number": "4097",
-						"account_type": "Payable"
-					},
-					"Rabais, remises, ristournes à obtenir et autres avoirs non encore reçus": {
-						"account_number": "4098",
-						"account_type": "Payable"
-					},
-					"account_number": "F",
-					"do_not_show_account_number": 1
+					"Fournisseurs - Intérêts courus": {
+						"account_number": "4088"
+					}
 				},
 				"Dettes fiscales et sociales": {
+					"account_number": "G",
+					"do_not_show_account_number": 1,
 					"Personnel - Rémunérations dues": {
 						"account_number": "421",
 						"account_type": "Payable"
 					},
-					"Personnel - Avances et acomptes": {
-						"account_number": "425",
-						"account_type": "Payable"
+					"Comité social et économique": {
+						"account_number": "422"
 					},
-					"Personnel - Charges à payer et produits à recevoir": {
+					"Participation des salariés aux résultats": {
+						"account_number": "424",
+						"Réserve spéciale": {
+							"account_number": "4246"
+						},
+						"Comptes courants": {
+							"account_number": "4248"
+						}
+					},
+					"Personnel - Dépôts": {
+						"account_number": "426"
+					},
+					"Personnel - Oppositions": {
+						"account_number": "427"
+					},
+					"Personnel - Charges à payer": {
 						"account_number": "428",
-						"account_type": "Payable"
+						"Dettes provisionnées pour congés à payer": {
+							"account_number": "4282"
+						},
+						"Dettes provisionnées pour participation des salariés aux résultats": {
+							"account_number": "4284"
+						},
+						"Autres charges à payer": {
+							"account_number": "4286"
+						}
 					},
-					"Sécurité Sociale et autres organismes sociaux": {
-						"account_number": "430",
-						"account_type": "Payable"
+					"Sécurité sociale": {
+						"account_number": "431"
+					},
+					"Autres organismes sociaux": {
+						"account_number": "437"
+					},
+					"Organismes sociaux - Charges à payer": {
+						"account_number": "438",
+						"Charges sociales sur congés à payer": {
+							"account_number": "4382"
+						},
+						"Autres charges à payer": {
+							"account_number": "4386"
+						}
+					},
+					"Contributions, impôts et taxes recouvrés pour le compte de l'État": {
+						"account_number": "442",
+						"Prélèvements à la source (Impôt sur le revenu)": {
+							"account_number": "4421"
+						},
+						"Prélèvements forfaitaires non libératoires": {
+							"account_number": "4422"
+						},
+						"Retenues et prélèvements sur les distributions": {
+							"account_number": "4423"
+						}
 					},
 					"État - Impôts sur les bénéfices": {
 						"account_number": "444",
 						"account_type": "Tax"
 					},
-					"État - Taxes sur le chiffre d'affaires": {
-						"TVA due intracommunautaire": {
-							"account_number": "4452",
+					"TVA due intracommunautaire": {
+						"account_number": "4452",
+						"account_type": "Tax"
+					},
+					"Taxes sur le chiffre d'affaires à décaisser": {
+						"account_number": "4455",
+						"TVA à décaisser": {
+							"account_number": "44551"
+						},
+						"Taxes assimilées à la TVA": {
+							"account_number": "44558"
+						}
+					},
+					"Taxes sur le chiffre d'affaires collectées": {
+						"account_number": "4457",
+						"TVA collectée": {
+							"account_number": "44571",
+							"account_type": "Tax",
 							"is_group": 1
 						},
-						"Taxes sur le chiffre d'affaires à décaisser": {
-							"TVA à décaisser": {
-								"account_number": "44551"
-							},
-							"Taxes assimilées à la TVA": {
-								"account_number": "44558"
-							},
-							"account_number": "4455"
-						},
-						"Taxes sur le chiffre d'affaires déductibles": {
-							"TVA déductible": {
-								"account_number": "44561",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"TVA sur immobilisations": {
-								"account_number": "44562",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"TVA transférée par d'autres entreprises": {
-								"account_number": "44563",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"TVA sur autres biens et services": {
-								"account_number": "44566",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"Crédit de TVA à reporter": {
-								"account_number": "44567",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"Taxes assimilées à la TVA": {
-								"account_number": "44568",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"account_number": "4456",
+						"Taxes assimilées à la TVA": {
+							"account_number": "44578",
 							"account_type": "Tax"
-						},
-						"Taxes sur le chiffre d'affaires collectées par l'entreprise": {
-							"TVA collectée": {
-								"account_number": "44571",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"Taxes assimilées à la TVA": {
-								"account_number": "44578",
-								"account_type": "Tax",
-								"is_group": 1
-							},
-							"account_number": "4457",
-							"account_type": "Tax"
-						},
-						"Taxes sur le chiffre d'affaires à régulariser ou en attente": {
-							"Acomptes - Régime simplifié d'imposition": {
-								"account_number": "44581"
-							},
-							"Acomptes - Régime du forfait": {
-								"account_number": "44582"
-							},
-							"Remboursement de taxes sur le chiffre d'affaires demandé": {
-								"account_number": "44583"
-							},
-							"TVA récupérée d'avance": {
-								"account_number": "44584"
-							},
-							"Taxes sur le chiffre d'affaires sur factures non parvenues": {
-								"account_number": "44586"
-							},
-							"Taxes sur le chiffre d'affaires sur factures à établir": {
-								"account_number": "44587"
-							},
-							"account_number": "4458"
-						},
-						"account_number": "445"
+						}
+					},
+					"TVA récupérée d'avance": {
+						"account_number": "44584"
+					},
+					"Taxes sur le chiffre d'affaires sur factures à établir": {
+						"account_number": "44587"
+					},
+					"Obligations cautionnées": {
+						"account_number": "446"
 					},
 					"Autres impôts, taxes et versements assimilés": {
 						"account_number": "447",
 						"account_type": "Tax"
 					},
-					"État - Charges à payer et produits à recevoir": {
-						"Charges fiscales à payer sur congés à payer": {
-							"account_number": "4482"
+					"État - Charges à Payer": {
+						"account_number": "4481",
+						"Charges fiscales sur congés à payer": {
+							"account_number": "44811"
 						},
 						"Charges à payer": {
-							"account_number": "4486"
-						},
-						"Produits à recevoir": {
-							"account_number": "4487"
-						},
-						"account_number": "448"
+							"account_number": "44812"
+						}
 					},
-					"account_number": "G",
-					"do_not_show_account_number": 1
+					"Quotas d'émission à acquérir": {
+						"account_number": "449"
+					}
+				},
+				"Dettes sur immobilisations et comptes rattachés": {
+					"account_number": "H",
+					"do_not_show_account_number": 1,
+					"Fournisseurs d'immobilisations": {
+						"account_number": "404",
+						"Fournisseurs - Achats d'immobilisations": {
+							"account_number": "4041",
+							"account_type": "Payable"
+						},
+						"Fournisseurs d'immobilisations - Retenues de garantie": {
+							"account_number": "4047",
+							"account_type": "Payable"
+						}
+					},
+					"Fournisseurs d'immobilisations - Effets à payer": {
+						"account_number": "405",
+						"account_type": "Payable"
+					},
+					"Fournisseurs d'immobilisations - Factures non parvenues": {
+						"account_number": "4084",
+						"account_type": "Asset Received But Not Billed"
+					}
 				},
 				"Autres dettes": {
-					"Clients - Dettes pour emballages et matériels consignés": {
+					"account_number": "I",
+					"do_not_show_account_number": 1,
+					"Clients - Dettes sur emballages et matériels consignés": {
 						"account_number": "4196",
 						"account_type": "Receivable"
 					},
@@ -559,60 +1490,170 @@
 						"account_number": "4198",
 						"account_type": "Receivable"
 					},
-					"Associés - Comptes courants": {
-						"account_number": "455",
-						"account_type": "Payable"
-					},
 					"Associés - Dividendes à payer": {
 						"account_number": "457",
 						"account_type": "Payable"
 					},
-					"Débiteurs divers et créditeurs divers": {
-						"account_number": "46",
-						"is_group": 1
+					"Associés - Opérations faites en commun et en GIE": {
+						"account_number": "458",
+						"Opérations faites en commun - Opérations courantes": {
+							"account_number": "4581"
+						},
+						"Opérations faites en commun - Intérêts courus": {
+							"account_number": "4588"
+						}
 					},
-					"account_number": "H",
-					"do_not_show_account_number": 1
+					"Dettes sur acquisitions de valeurs mobilières de placement": {
+						"account_number": "464"
+					},
+					"Divers comptes créditeurs et charges à payer": {
+						"account_number": "468"
+					},
+					"Différences d'évaluation - Passif": {
+						"account_number": "475",
+						"Différences d'évaluation sur instruments financiers à terme - Passif": {
+							"account_number": "4751"
+						},
+						"Différences d'évaluation sur jetons détenus - Passif": {
+							"account_number": "4752"
+						},
+						"Différences d'évaluation de jetons sur des passifs - Passif": {
+							"account_number": "4756"
+						}
+					},
+					"Versements restant à effectuer sur valeurs mobilières de placement non libérées": {
+						"account_number": "509"
+					}
 				},
 				"Produits constatés d'avance": {
+					"account_number": "J",
+					"do_not_show_account_number": 1,
 					"Produits constatés d'avance": {
-						"account_number": "487"
+						"account_number": "487",
+						"Produits constatés d'avance": {
+							"account_number": "4870"
+						},
+						"Produits constatés d'avance sur jetons émis": {
+							"account_number": "4871"
+						}
 					},
-					"account_number": "I",
-					"do_not_show_account_number": 1
+					"Répartition périodique des produits": {
+						"account_number": "4887"
+					}
 				},
 				"Différences de conversion - Passif": {
+					"account_number": "K",
+					"do_not_show_account_number": 1,
 					"Différences de conversion - Passif": {
 						"account_number": "477",
-						"is_group": 1
-					},
-					"account_number": "J",
-					"do_not_show_account_number": 1
-				},
-				"account_number": "B",
-				"do_not_show_account_number": 1
-			},
-			"root_type": "Liability",
-			"account_number": "C",
-			"do_not_show_account_number": 1
+						"Augmentation des créances": {
+							"account_number": "4771"
+						},
+						"Diminution des dettes": {
+							"account_number": "4772"
+						},
+						"Différences compensées par couverture de change": {
+							"account_number": "4778"
+						}
+					}
+				}
+			}
 		},
 		"Capitaux Propres": {
+			"account_number": "B",
+			"do_not_show_account_number": 1,
+			"root_type": "Equity",
 			"Capital": {
+				"account_number": "A",
+				"do_not_show_account_number": 1,
 				"Capital": {
 					"account_number": "101",
+					"account_type": "Equity",
+					"Capital souscrit - non appelé": {
+						"account_number": "1011",
+						"account_type": "Equity"
+					},
+					"Capital souscrit - appelé, non versé": {
+						"account_number": "1012",
+						"account_type": "Equity"
+					},
+					"Capital souscrit - appelé, versé": {
+						"account_number": "1013",
+						"account_type": "Equity",
+						"Capital non amorti": {
+							"account_number": "10131",
+							"account_type": "Equity"
+						},
+						"Capital amorti": {
+							"account_number": "10132",
+							"account_type": "Equity"
+						}
+					},
+					"Capital souscrit soumis à des réglementations particulières": {
+						"account_number": "1018",
+						"account_type": "Equity"
+					}
+				},
+				"Fonds fiduciaires": {
+					"account_number": "102",
 					"account_type": "Equity"
 				},
 				"Compte de l'exploitant": {
 					"account_number": "108",
-					"account_type": "Payable"
+					"account_type": "Equity"
+				}
+			},
+			"Primes d'émission, de fusion, d'apport": {
+				"account_number": "B",
+				"do_not_show_account_number": 1,
+				"Primes liées au capital": {
+					"account_number": "104",
+					"account_type": "Equity",
+					"Primes d'émission": {
+						"account_number": "1041",
+						"account_type": "Equity"
+					},
+					"Primes de fusion": {
+						"account_number": "1042",
+						"account_type": "Equity"
+					},
+					"Primes d'apport": {
+						"account_number": "1043",
+						"account_type": "Equity"
+					},
+					"Primes de conversion d'obligations en actions": {
+						"account_number": "1044",
+						"account_type": "Equity"
+					},
+					"Bons de souscription d'actions": {
+						"account_number": "1045",
+						"account_type": "Equity"
+					}
+				}
+			},
+			"Écarts de réévaluation et d'équivalence": {
+				"account_number": "C",
+				"do_not_show_account_number": 1,
+				"Écarts de réévaluation": {
+					"account_number": "105",
+					"account_type": "Equity"
 				},
-				"account_number": "A",
-				"do_not_show_account_number": 1
+				"Écart d'équivalence": {
+					"account_number": "107",
+					"account_type": "Equity"
+				}
 			},
 			"Réserves": {
+				"account_number": "D",
+				"do_not_show_account_number": 1,
 				"Réserves": {
+					"account_number": "106",
 					"Réserve légale": {
 						"account_number": "1061",
+						"account_type": "Equity"
+					},
+					"Réserves indisponibles": {
+						"account_number": "1062",
 						"account_type": "Equity"
 					},
 					"Réserves statutaires ou contractuelles": {
@@ -626,30 +1667,71 @@
 					"Autres réserves": {
 						"account_number": "1068",
 						"account_type": "Equity"
-					},
-					"account_number": "106"
-				},
-				"account_number": "B",
-				"do_not_show_account_number": 1
+					}
+				}
 			},
 			"Report à nouveau": {
+				"account_number": "E",
+				"do_not_show_account_number": 1,
 				"Report à nouveau": {
-					"account_number": "110",
-					"account_type": "Equity"
-				},
-				"account_number": "C",
-				"do_not_show_account_number": 1
+					"account_number": "11",
+					"Report à nouveau - solde créditeur": {
+						"account_number": "110",
+						"account_type": "Equity"
+					},
+					"Report à nouveau - solde débiteur": {
+						"account_number": "119",
+						"account_type": "Equity"
+					}
+				}
 			},
 			"Résultat de l'exercice": {
+				"account_number": "F",
+				"do_not_show_account_number": 1,
 				"Résultat de l'exercice": {
-					"account_number": "120",
-					"account_type": "Equity"
-				},
-				"account_number": "D",
-				"do_not_show_account_number": 1
+					"account_number": "12",
+					"Résultat de l'exercice - bénéfice": {
+						"account_number": "120",
+						"account_type": "Equity",
+						"Résultat de l'exercice - bénéfice": {
+							"account_number": "1200",
+							"account_type": "Equity"
+						},
+						"Acomptes sur dividendes": {
+							"account_number": "1209",
+							"account_type": "Equity"
+						}
+					},
+					"Résultat de l'exercice - perte": {
+						"account_number": "129",
+						"account_type": "Equity"
+					}
+				}
+			},
+			"Subventions d'investissement": {
+				"account_number": "G",
+				"do_not_show_account_number": 1,
+				"Subventions d'investissement": {
+					"account_number": "13",
+					"Subventions d'investissement octroyées": {
+						"account_number": "131",
+						"account_type": "Equity"
+					},
+					"Subventions d'investissement inscrites au compte de résultat": {
+						"account_number": "139",
+						"account_type": "Equity"
+					}
+				}
 			},
 			"Provisions réglementées": {
+				"account_number": "H",
+				"do_not_show_account_number": 1,
 				"Provisions réglementées": {
+					"account_number": "14",
+					"Provisions réglementées pour hausse de prix": {
+						"account_number": "143",
+						"account_type": "Equity"
+					},
 					"Amortissements dérogatoires": {
 						"account_number": "145",
 						"account_type": "Equity"
@@ -657,492 +1739,1370 @@
 					"Autres provisions réglementées": {
 						"account_number": "148",
 						"account_type": "Equity"
-					},
-					"account_number": "14"
-				},
-				"account_number": "E",
-				"do_not_show_account_number": 1
-			},
-			"root_type": "Equity",
-			"account_number": "B",
-			"do_not_show_account_number": 1
+					}
+				}
+			}
 		},
 		"Produits": {
+			"account_number": "D",
+			"do_not_show_account_number": 1,
+			"root_type": "Income",
 			"Produits d'exploitation": {
-				"Ventes de produits finis": {
-					"account_number": "701",
-					"account_type": "Income Account"
-				},
-				"Ventes de produits intermédiaires": {
-					"account_number": "702",
-					"account_type": "Income Account"
-				},
-				"Ventes de produits résiduels": {
-					"account_number": "703",
-					"account_type": "Income Account"
-				},
-				"Travaux": {
-					"account_number": "704",
-					"account_type": "Income Account"
-				},
-				"Études": {
-					"account_number": "705",
-					"account_type": "Income Account"
-				},
-				"Prestations de services": {
-					"account_number": "706",
-					"account_type": "Income Account"
-				},
-				"Ventes de marchandises": {
-					"account_number": "707",
-					"account_type": "Income Account"
-				},
-				"Produits des activités annexes": {
-					"account_number": "708",
-					"account_type": "Income Account"
-				},
-				"Rabais, remises et ristournes accordés par l'entreprise": {
-					"account_number": "709",
-					"account_type": "Income Account"
-				},
-				"Variation des stocks (en-cours de production, produits)": {
-					"account_number": "713",
-					"account_type": "Stock Adjustment"
-				},
-				"Production immobilisé": {
-					"account_number": "720",
-					"account_type": "Income Account"
-				},
-				"Immobilisations incorporelles": {
-					"account_number": "721",
-					"account_type": "Income Account"
-				},
-				"Immobilisations corporelles": {
-					"account_number": "722",
-					"account_type": "Income Account"
-				},
-				"Subventions d'exploitation": {
-					"account_number": "740",
-					"account_type": "Income Account"
-				},
-				"Autres produits de gestion courante": {
-					"Redevances pour concessions, brevets, licences, marques, procédés, logiciels, droits et valeurs similaires": {
-						"account_number": "751",
+				"account_number": "A",
+				"do_not_show_account_number": 1,
+				"Ventes de produits fabriqués, prestations de services, marchandises": {
+					"account_number": "70",
+					"Ventes de produits finis": {
+						"account_number": "701",
 						"account_type": "Income Account"
 					},
-					"Revenus des immeubles non affectés aux activités professionnelles": {
+					"Ventes de produits intermédiaires": {
+						"account_number": "702",
+						"account_type": "Income Account"
+					},
+					"Ventes de produits résiduels": {
+						"account_number": "703",
+						"account_type": "Income Account"
+					},
+					"Travaux": {
+						"account_number": "704",
+						"account_type": "Income Account"
+					},
+					"Études": {
+						"account_number": "705",
+						"account_type": "Income Account"
+					},
+					"Prestations de services": {
+						"account_number": "706",
+						"account_type": "Income Account"
+					},
+					"Ventes de marchandises": {
+						"account_number": "707",
+						"account_type": "Income Account"
+					},
+					"Produits des activités annexes": {
+						"account_number": "708",
+						"Produits des services exploités dans l'intérêt du personnel": {
+							"account_number": "7081",
+							"account_type": "Income Account"
+						},
+						"Commissions et courtages": {
+							"account_number": "7082",
+							"account_type": "Income Account"
+						},
+						"Locations diverses": {
+							"account_number": "7083",
+							"account_type": "Income Account"
+						},
+						"Mise à disposition de personnel facturée": {
+							"account_number": "7084",
+							"account_type": "Income Account"
+						},
+						"Ports et frais accessoires facturés": {
+							"account_number": "7085",
+							"account_type": "Income Account"
+						},
+						"Bonis sur reprises d'emballages consignés": {
+							"account_number": "7086",
+							"account_type": "Income Account"
+						},
+						"Bonifications obtenues des clients et primes sur ventes": {
+							"account_number": "7087",
+							"account_type": "Income Account"
+						},
+						"Autres produits d'activités annexes (cessions d'approvisionnements)": {
+							"account_number": "7088",
+							"account_type": "Income Account"
+						}
+					},
+					"Rabais, remises et ristournes accordés": {
+						"account_number": "709",
+						"Rabais, remises et ristournes accordés sur ventes de produits finis": {
+							"account_number": "7091",
+							"account_type": "Income Account"
+						},
+						"Rabais, remises et ristournes accordés sur ventes de produits intermédiaires": {
+							"account_number": "7092",
+							"account_type": "Income Account"
+						},
+						"Rabais, remises et ristournes accordés sur travaux": {
+							"account_number": "7094",
+							"account_type": "Income Account"
+						},
+						"Rabais, remises et ristournes accordés sur études": {
+							"account_number": "7095",
+							"account_type": "Income Account"
+						},
+						"Rabais, remises et ristournes accordés sur prestations de services": {
+							"account_number": "7096",
+							"account_type": "Income Account"
+						},
+						"Rabais, remises et ristournes accordés sur ventes de marchandises": {
+							"account_number": "7097",
+							"account_type": "Income Account"
+						},
+						"Rabais, remises et ristournes accordés sur produits des activités annexes": {
+							"account_number": "7098",
+							"account_type": "Income Account"
+						}
+					}
+				},
+				"Production stockée (ou déstockage)": {
+					"account_number": "71",
+					"Variation des stocks des en-cours de production et de produits": {
+						"account_number": "713",
+						"Variation des en-cours de production de biens": {
+							"account_number": "7133",
+							"Produits en cours": {
+								"account_number": "71331",
+								"account_type": "Income Account"
+							},
+							"Travaux en cours": {
+								"account_number": "71335",
+								"account_type": "Income Account"
+							}
+						},
+						"Variation des en-cours de production de services": {
+							"account_number": "7134",
+							"Études en cours": {
+								"account_number": "71341",
+								"account_type": "Income Account"
+							},
+							"Prestations de services en cours": {
+								"account_number": "71345",
+								"account_type": "Income Account"
+							}
+						},
+						"Variation des stocks de produits": {
+							"account_number": "7135",
+							"Produits intermédiaires": {
+								"account_number": "71351",
+								"account_type": "Income Account"
+							},
+							"Produits finis": {
+								"account_number": "71355",
+								"account_type": "Income Account"
+							},
+							"Produits résiduels": {
+								"account_number": "71358",
+								"account_type": "Income Account"
+							}
+						}
+					}
+				},
+				"Production immobilisée": {
+					"account_number": "72",
+					"Immobilisations incorporelles": {
+						"account_number": "721",
+						"account_type": "Income Account"
+					},
+					"Immobilisations corporelles": {
+						"account_number": "722",
+						"account_type": "Income Account"
+					}
+				},
+				"Subventions": {
+					"account_number": "74",
+					"Subventions d'exploitation": {
+						"account_number": "741",
+						"account_type": "Income Account"
+					},
+					"Subventions d'équilibre": {
+						"account_number": "742",
+						"account_type": "Income Account"
+					},
+					"Quote-part des subventions d'investissement virée au résultat de l'exercice": {
+						"account_number": "747",
+						"account_type": "Income Account"
+					}
+				},
+				"Autres produits de gestion courante": {
+					"account_number": "75",
+					"Redevances pour concessions, brevets, licences, marques, procédés, solutions informatiques, droits et valeurs similaires": {
+						"account_number": "751",
+						"Redevances pour concessions, brevets, licences, marques, procédés, solutions informatiques": {
+							"account_number": "7511",
+							"account_type": "Income Account"
+						},
+						"Droits d'auteur et de reproduction": {
+							"account_number": "7516",
+							"account_type": "Income Account"
+						},
+						"Autres droits et valeurs similaires": {
+							"account_number": "7518",
+							"account_type": "Income Account"
+						}
+					},
+					"Revenus des immeubles non affectés à des activités professionnelles": {
 						"account_number": "752",
 						"account_type": "Income Account"
 					},
-					"Jetons de présence et rémunérations d'administrateurs, gérants...": {
+					"Rémunérations de l'activité des administrateurs et des gérants": {
 						"account_number": "753",
 						"account_type": "Income Account"
 					},
-					"Ristournes perçues des coopératives (provenant des excédents)": {
+					"Ristournes perçues des coopératives provenant des excédents": {
 						"account_number": "754",
 						"account_type": "Income Account"
 					},
-					"Quotes-parts de résultats sur opérations faites en commun": {
+					"Quote-part de résultat sur opérations faites en commun": {
 						"account_number": "755",
-						"account_type": "Income Account"
+						"Quote-part de perte transférée - comptabilité du gérant": {
+							"account_number": "7551",
+							"account_type": "Income Account"
+						},
+						"Quote-part de bénéfice attribuée - comptabilité des associés non-gérants": {
+							"account_number": "7555",
+							"account_type": "Income Account"
+						}
 					},
 					"Gains de change sur créances et dettes commerciales": {
 						"account_number": "756",
 						"account_type": "Income Account"
 					},
-					"Produits divers de gestion courante": {
+					"Produits des cessions d'immobilisations incorporelles et corporelles": {
+						"account_number": "757",
+						"account_type": "Income Account"
+					},
+					"Indemnités et autres produits": {
 						"account_number": "758",
+						"Autres produits divers de gestion courante": {
+							"account_number": "7580",
+							"account_type": "Income Account"
+						},
+						"Dédits et pénalités perçus sur achats et ventes": {
+							"account_number": "7581",
+							"account_type": "Income Account"
+						},
+						"Libéralités reçues": {
+							"account_number": "7582",
+							"account_type": "Income Account"
+						},
+						"Rentrées sur créances amorties": {
+							"account_number": "7583",
+							"account_type": "Income Account"
+						},
+						"Dégrèvements d'impôts autres qu'impôts sur les bénéfices": {
+							"account_number": "7584",
+							"account_type": "Income Account"
+						},
+						"Bonis provenant de clauses d'indexation": {
+							"account_number": "7585",
+							"account_type": "Income Account"
+						},
+						"Lots": {
+							"account_number": "7586",
+							"account_type": "Income Account"
+						},
+						"Indemnités d'assurance": {
+							"account_number": "7587",
+							"account_type": "Income Account"
+						},
+						"Opérations de constitution ou liquidation des fiducies": {
+							"account_number": "7588",
+							"account_type": "Income Account"
+						}
+					}
+				},
+				"Reprises sur amortissements, dépréciations et provisions (à inscrire dans les produits d'exploitation)": {
+					"account_number": "781",
+					"Reprises sur amortissements des immobilisations incorporelles et corporelles": {
+						"account_number": "7811",
+						"Immobilisations incorporelles": {
+							"account_number": "78111",
+							"account_type": "Income Account"
+						},
+						"Immobilisations corporelles": {
+							"account_number": "78112",
+							"account_type": "Income Account"
+						}
+					},
+					"Reprises sur provisions d'exploitation": {
+						"account_number": "7815",
+						"account_type": "Income Account"
+					},
+					"Reprises sur dépréciations des immobilisations incorporelles et corporelles": {
+						"account_number": "7816",
+						"Immobilisations incorporelles": {
+							"account_number": "78161",
+							"account_type": "Income Account"
+						},
+						"Immobilisations corporelles": {
+							"account_number": "78162",
+							"account_type": "Income Account"
+						}
+					},
+					"Reprises sur dépréciations des actifs circulants": {
+						"account_number": "7817",
+						"Stocks et en-cours": {
+							"account_number": "78173",
+							"account_type": "Income Account"
+						},
+						"Créances": {
+							"account_number": "78174",
+							"account_type": "Income Account"
+						}
+					}
+				}
+			},
+			"Produits financiers": {
+				"account_number": "B",
+				"do_not_show_account_number": 1,
+				"Produits financiers": {
+					"account_number": "76",
+					"Produits de participations": {
+						"account_number": "761",
+						"Revenus des titres de participation": {
+							"account_number": "7611",
+							"account_type": "Income Account"
+						},
+						"Produits de la fiducie, résultat de la période": {
+							"account_number": "7612",
+							"account_type": "Income Account"
+						},
+						"Revenus sur autres formes de participation": {
+							"account_number": "7616",
+							"account_type": "Income Account"
+						},
+						"Revenus des créances rattachées à des participations": {
+							"account_number": "7617",
+							"account_type": "Income Account"
+						}
+					},
+					"Produits des autres immobilisations financières": {
+						"account_number": "762",
+						"Revenus des titres immobilisés": {
+							"account_number": "7621",
+							"account_type": "Income Account"
+						},
+						"Revenus des prêts": {
+							"account_number": "7626",
+							"account_type": "Income Account"
+						},
+						"Revenus des créances immobilisées": {
+							"account_number": "7627",
+							"account_type": "Income Account"
+						}
+					},
+					"Revenus des autres créances": {
+						"account_number": "763",
+						"Revenus des créances commerciales": {
+							"account_number": "7631",
+							"account_type": "Income Account"
+						},
+						"Revenus des créances diverses": {
+							"account_number": "7638",
+							"account_type": "Income Account"
+						}
+					},
+					"Revenus des valeurs mobilières de placement": {
+						"account_number": "764",
+						"account_type": "Income Account"
+					},
+					"Escomptes obtenus": {
+						"account_number": "765",
+						"account_type": "Income Account"
+					},
+					"Gains de change financiers": {
+						"account_number": "766",
+						"account_type": "Income Account"
+					},
+					"Produits sur cession d'éléments financiers": {
+						"account_number": "767",
+						"Produits des cessions d'immobilisations financières": {
+							"account_number": "7671",
+							"account_type": "Income Account"
+						},
+						"Produits nets sur cessions de titres immobilisés de l'activité de portefeuille": {
+							"account_number": "7672",
+							"account_type": "Income Account"
+						},
+						"Produits nets sur cessions de valeurs mobilières de placement": {
+							"account_number": "7673",
+							"account_type": "Income Account"
+						},
+						"Produits nets sur cessions de jetons": {
+							"account_number": "7674",
+							"account_type": "Income Account"
+						}
+					},
+					"Autres produits financiers": {
+						"account_number": "768",
+						"Bonis provenant du rachat par l'entreprise d'actions et d'obligations émises par elle-même": {
+							"account_number": "7683",
+							"account_type": "Income Account"
+						}
+					}
+				},
+				"Reprises sur dépréciations et provisions (à inscrire dans les produits financiers)": {
+					"account_number": "786",
+					"Reprises sur provisions financières": {
+						"account_number": "7865",
+						"account_type": "Income Account"
+					},
+					"Reprises sur dépréciations des éléments financiers": {
+						"account_number": "7866",
+						"Immobilisations financières": {
+							"account_number": "78662",
+							"account_type": "Income Account"
+						},
+						"Valeurs mobilières de placement": {
+							"account_number": "78665",
+							"account_type": "Income Account"
+						}
+					}
+				}
+			},
+			"Produits exceptionnels": {
+				"account_number": "C",
+				"do_not_show_account_number": 1,
+				"Produits exceptionnels": {
+					"account_number": "77",
+					"Produits sur exercices antérieurs": {
+						"account_number": "772",
+						"account_type": "Income Account"
+					},
+					"Autres produits exceptionnels": {
+						"account_number": "778",
 						"account_type": "Income Account"
 					}
 				},
-				"Reprises sur amortissements, dépréciations et provisions": {
-					"account_number": "781",
-					"account_type": "Depreciation"
-				},
-				"account_number": "A",
-				"do_not_show_account_number": 1
-			},
-			"Produits financiers": {
-				"Produits financiers": {
-					"account_number": "760",
-					"account_type": "Income Account"
-				},
-				"Produits de participations": {
-					"account_number": "761",
-					"account_type": "Income Account"
-				},
-				"Produits des autres immobilisations financières": {
-					"account_number": "762",
-					"account_type": "Income Account"
-				},
-				"Revenus des autres créances": {
-					"account_number": "763",
-					"account_type": "Income Account"
-				},
-				"Revenus des valeurs mobilières de placement": {
-					"account_number": "764",
-					"account_type": "Income Account"
-				},
-				"Escomptes obtenus": {
-					"account_number": "765",
-					"account_type": "Income Account"
-				},
-				"Gains de change financières": {
-					"account_number": "766",
-					"account_type": "Income Account"
-				},
-				"Produits net sur cessions de valeurs mobilières de placement": {
-					"account_number": "767",
-					"account_type": "Income Account"
-				},
-				"Autres produits financiers": {
-					"account_number": "768",
-					"account_type": "Income Account"
-				},
-				"Reprises sur dépréciations et provisions": {
-					"account_number": "786",
-					"account_type": "Depreciation"
-				},
-				"account_number": "B",
-				"do_not_show_account_number": 1
-			},
-			"Produits exceptionnels": {
-				"Produits exceptionnels": {
-					"account_number": "770",
-					"account_type": "Income Account"
-				},
-				"Produits exceptionnels sur opérations de gestion": {
-					"account_number": "771",
-					"account_type": "Income Account"
-				},
-				"(Compte à la disposition des entités pour enregistrer, en cours d'exercice, les produits sur exercices antérieurs)": {
-					"account_number": "772",
-					"account_type": "Income Account"
-				},
-				"Opérations de constitution ou liquidation des fiducies": {
-					"account_number": "774",
-					"account_type": "Income Account"
-				},
-				"Produits des cessions d'éléments d'actif": {
-					"account_number": "775",
-					"account_type": "Income Account"
-				},
-				"Quote-part des subventions d'investissement virée au résultat de l'exercice": {
-					"account_number": "777",
-					"account_type": "Income Account"
-				},
-				"Autres produits exceptionnels": {
-					"account_number": "778",
-					"account_type": "Income Account"
-				},
-				"Reprises sur dépréciations et provisions": {
+				"Reprises sur dépréciations et provisions (à inscrire dans les produits exceptionnels)": {
 					"account_number": "787",
-					"account_type": "Depreciation"
-				},
-				"account_number": "C",
-				"do_not_show_account_number": 1
-			},
-			"root_type": "Income",
-			"account_number": "D",
-			"do_not_show_account_number": 1
+					"Reprises sur provisions réglementées (immobilisations)": {
+						"account_number": "7872",
+						"Amortissements dérogatoires": {
+							"account_number": "78725",
+							"account_type": "Income Account"
+						}
+					},
+					"Reprises sur provisions réglementées (stocks)": {
+						"account_number": "7873",
+						"account_type": "Income Account"
+					},
+					"Reprises sur autres provisions réglementées": {
+						"account_number": "7874",
+						"account_type": "Income Account"
+					},
+					"Reprises sur provisions exceptionnelles": {
+						"account_number": "7875",
+						"account_type": "Income Account"
+					},
+					"Reprises sur dépréciations exceptionnelles": {
+						"account_number": "7876",
+						"account_type": "Income Account"
+					}
+				}
+			}
 		},
 		"Charges": {
-			"Charge d'exploitation": {
-				"Achats": {
-					"account_number": "600",
-					"account_type": "Cost of Goods Sold"
-				},
-				"Achats stockés - Matières premières (et fourniture)": {
-					"account_number": "601",
-					"account_type": "Expenses Included In Valuation"
-				},
-				"Achats stockés - Autres approvisonnements": {
-					"account_number": "602",
-					"account_type": "Expenses Included In Valuation"
-				},
-				"Variation des stocks (approvisionnements et marchandises)": {
-					"account_number": "603",
-					"account_type": "Stock Adjustment"
-				},
-				"Achats d'études et prestations de service": {
-					"account_number": "604",
-					"account_type": "Expense Account"
-				},
-				"Achats de matériel, équipement et travaux": {
-					"account_number": "605",
-					"account_type": "Expense Account"
-				},
-				"Achats non stockés de matière et fournitures": {
-					"account_number": "606",
-					"account_type": "Expense Account"
-				},
-				"Achats de marchandises": {
-					"account_number": "607",
-					"account_type": "Expense Account"
-				},
-				"Compte réservé, le cas échéant, à la récapitulation des frais accessoires incorporés aux achats": {
-					"account_number": "608",
-					"account_type": "Expenses Included In Valuation"
-				},
-				"Rabais, remises et ristournes obtenus sur achats": {
-					"account_number": "609",
-					"account_type": "Expenses Included In Valuation"
-				},
-				"Autres charges externes": {
-					"Services extérieurs": {
-						"Sous-traitance générale": {
-							"account_number": "611",
-							"account_type": "Expense Account"
-						},
-						"Redevances de crédit-bail": {
-							"account_number": "612",
-							"account_type": "Expense Account"
-						},
-						"Locations": {
-							"account_number": "613",
-							"account_type": "Expense Account"
-						},
-						"Charges locatives et de copropriété": {
-							"account_number": "614",
-							"account_type": "Expense Account"
-						},
-						"Entretien et réparations": {
-							"account_number": "615",
-							"account_type": "Expense Account"
-						},
-						"Primes d'assurance": {
-							"account_number": "616",
-							"account_type": "Expense Account"
-						},
-						"Études et recherches": {
-							"account_number": "617",
-							"account_type": "Expense Account"
-						},
-						"Divers": {
-							"account_number": "618",
-							"account_type": "Expense Account"
-						},
-						"Rabais, remises et ristournes obtenus sur services extérieurs": {
-							"account_number": "619",
-							"account_type": "Expenses Included In Valuation"
-						},
-						"account_number": "61"
+			"account_number": "E",
+			"do_not_show_account_number": 1,
+			"root_type": "Expense",
+			"Charges d'exploitation": {
+				"account_number": "A",
+				"do_not_show_account_number": 1,
+				"Achats (sauf 603)": {
+					"account_number": "60",
+					"Achats stockés - Matières premières et fournitures": {
+						"account_number": "601",
+						"account_type": "Expenses Included In Valuation"
 					},
-					"Autres services extérieurs": {
-						"Personnel extérieur à l'entreprise": {
-							"account_number": "621",
+					"Achats stockés - Autres approvisionnements": {
+						"account_number": "602",
+						"Matières consommables": {
+							"account_number": "6021",
+							"account_type": "Expenses Included In Valuation"
+						},
+						"Fournitures consommables": {
+							"account_number": "6022",
+							"Combustibles": {
+								"account_number": "60221",
+								"account_type": "Expenses Included In Valuation"
+							},
+							"Produits d'entretien": {
+								"account_number": "60222",
+								"account_type": "Expenses Included In Valuation"
+							},
+							"Fournitures d'atelier et d'usine": {
+								"account_number": "60223",
+								"account_type": "Expenses Included In Valuation"
+							},
+							"Fournitures de magasin": {
+								"account_number": "60224",
+								"account_type": "Expenses Included In Valuation"
+							},
+							"Fourniture de bureau": {
+								"account_number": "60225",
+								"account_type": "Expenses Included In Valuation"
+							}
+						},
+						"Emballages": {
+							"account_number": "6026",
+							"Emballages perdus": {
+								"account_number": "60261",
+								"account_type": "Expenses Included In Valuation"
+							},
+							"Malis sur emballage": {
+								"account_number": "60262",
+								"account_type": "Expenses Included In Valuation"
+							},
+							"Emballages récupérables non identifiables": {
+								"account_number": "60265",
+								"account_type": "Expenses Included In Valuation"
+							},
+							"Emballages à usage mixte": {
+								"account_number": "60267",
+								"account_type": "Expenses Included In Valuation"
+							}
+						}
+					},
+					"Variation des stocks d'approvisionnements et de marchandises": {
+						"account_number": "603",
+						"Variation des stocks de matières premières et fournitures": {
+							"account_number": "6031",
+							"account_type": "Stock Adjustment"
+						},
+						"Variation des stocks des autres approvisionnements": {
+							"account_number": "6032",
+							"account_type": "Stock Adjustment"
+						},
+						"Variation des stocks de marchandises": {
+							"account_number": "6037",
+							"account_type": "Stock Adjustment"
+						}
+					},
+					"Achats d'études et prestations de services": {
+						"account_number": "604",
+						"account_type": "Expense Account"
+					},
+					"Achats de matériel, équipements et travaux": {
+						"account_number": "605",
+						"account_type": "Expense Account"
+					},
+					"Achats non stockés de matière et fournitures": {
+						"account_number": "606",
+						"Fournitures non stockables (eau, énergie, etc.)": {
+							"account_number": "6061",
 							"account_type": "Expense Account"
 						},
-						"Rémunérations d'intermédiaires et honoraires": {
-							"account_number": "622",
+						"Fournitures d'entretien et de petit équipement": {
+							"account_number": "6063",
 							"account_type": "Expense Account"
 						},
-						"Publicité, publications, relations publiques": {
-							"account_number": "623",
+						"Fournitures administratives": {
+							"account_number": "6064",
 							"account_type": "Expense Account"
 						},
-						"Transports de biens et transports collectifs du personnel": {
-							"account_number": "624",
+						"Autres matières et fournitures": {
+							"account_number": "6068",
+							"account_type": "Expense Account"
+						}
+					},
+					"Achats de marchandises": {
+						"account_number": "607",
+						"account_type": "Cost of Goods Sold"
+					},
+					"Frais accessoires incorporés aux achats": {
+						"account_number": "608",
+						"account_type": "Expenses Included In Valuation"
+					},
+					"Rabais, remises et ristournes obtenus sur achats": {
+						"account_number": "609",
+						"Rabais, remises et ristournes non affectés": {
+							"account_number": "6098",
+							"account_type": "Expenses Included In Valuation"
+						}
+					}
+				},
+				"Services extérieurs": {
+					"account_number": "61",
+					"Sous-traitance générale": {
+						"account_number": "611",
+						"account_type": "Expense Account"
+					},
+					"Redevances de crédit-bail": {
+						"account_number": "612",
+						"Crédit-bail mobilier": {
+							"account_number": "6122",
 							"account_type": "Expense Account"
 						},
-						"Déplacements, missions et réceptions": {
-							"Voyages et déplacements": {
-								"account_number": "6251",
+						"Crédit-bail immobilier": {
+							"account_number": "6125",
+							"account_type": "Expense Account"
+						}
+					},
+					"Locations": {
+						"account_number": "613",
+						"Locations immobilières": {
+							"account_number": "6132",
+							"account_type": "Expense Account"
+						},
+						"Locations mobilières": {
+							"account_number": "6135",
+							"account_type": "Expense Account"
+						}
+					},
+					"Charges locatives et de copropriété": {
+						"account_number": "614",
+						"account_type": "Expense Account"
+					},
+					"Entretien et réparation": {
+						"account_number": "615",
+						"Entretien et réparation sur biens immobiliers": {
+							"account_number": "6152",
+							"account_type": "Expense Account"
+						},
+						"Entretien et réparation sur biens mobiliers": {
+							"account_number": "6155",
+							"account_type": "Expense Account"
+						},
+						"Maintenance": {
+							"account_number": "6156",
+							"account_type": "Expense Account"
+						}
+					},
+					"Primes d'assurances": {
+						"account_number": "616",
+						"Multirisques": {
+							"account_number": "6161",
+							"account_type": "Expense Account"
+						},
+						"Assurance obligatoire dommage construction": {
+							"account_number": "6162",
+							"account_type": "Expense Account"
+						},
+						"Assurance - transport": {
+							"account_number": "6163",
+							"Assurance - transport sur achats": {
+								"account_number": "61636",
 								"account_type": "Expense Account"
 							},
-							"Frais de déménagement": {
-								"account_number": "6255",
+							"Assurance - transport sur ventes": {
+								"account_number": "61637",
 								"account_type": "Expense Account"
 							},
-							"Missions": {
-								"account_number": "6256",
+							"Assurance - transport sur autres biens": {
+								"account_number": "61638",
 								"account_type": "Expense Account"
-							},
-							"Réceptions": {
-								"account_number": "6257",
-								"account_type": "Expense Account"
-							},
-							"account_number": "625"
+							}
 						},
-						"Frais postaux et télécommunications": {
-							"account_number": "626",
+						"Risques d'exploitation": {
+							"account_number": "6164",
 							"account_type": "Expense Account"
 						},
-						"Services bancaires et assimilés": {
-							"account_number": "627",
+						"Insolvabilité clients": {
+							"account_number": "6165",
+							"account_type": "Expense Account"
+						}
+					},
+					"Études et recherches": {
+						"account_number": "617",
+						"account_type": "Expense Account"
+					},
+					"Divers": {
+						"account_number": "618",
+						"Documentation générale": {
+							"account_number": "6181",
+							"account_type": "Expense Account"
+						},
+						"Documentation technique": {
+							"account_number": "6183",
+							"account_type": "Expense Account"
+						},
+						"Frais de colloques, séminaires, conférences": {
+							"account_number": "6185",
+							"account_type": "Expense Account"
+						}
+					},
+					"Rabais, remises et ristournes obtenus sur services extérieurs": {
+						"account_number": "619",
+						"account_type": "Expenses Included In Valuation"
+					}
+				},
+				"Autres services extérieurs": {
+					"account_number": "62",
+					"Personnel extérieur à l'entité": {
+						"account_number": "621",
+						"Personnel intérimaire": {
+							"account_number": "6211",
+							"account_type": "Expense Account"
+						},
+						"Personnel détaché ou prêté à l'entité": {
+							"account_number": "6214",
+							"account_type": "Expense Account"
+						}
+					},
+					"Rémunérations d'intermédiaires et honoraires": {
+						"account_number": "622",
+						"Commissions et courtages sur achats": {
+							"account_number": "6221",
+							"account_type": "Expense Account"
+						},
+						"Commissions et courtages sur ventes": {
+							"account_number": "6222",
+							"account_type": "Expense Account"
+						},
+						"Rémunérations des transitaires": {
+							"account_number": "6224",
+							"account_type": "Expense Account"
+						},
+						"Rémunérations d'affacturage": {
+							"account_number": "6225",
+							"account_type": "Expense Account"
+						},
+						"Honoraires": {
+							"account_number": "6226",
+							"account_type": "Expense Account"
+						},
+						"Frais d'actes et de contentieux": {
+							"account_number": "6227",
 							"account_type": "Expense Account"
 						},
 						"Divers": {
-							"account_number": "628",
+							"account_number": "6228",
+							"account_type": "Expense Account"
+						}
+					},
+					"Publicité, publications, relations publiques": {
+						"account_number": "623",
+						"Annonces et insertions": {
+							"account_number": "6231",
 							"account_type": "Expense Account"
 						},
-						"Rabais, remises et ristournes obtenus sur autres services extérieurs": {
-							"account_number": "629",
-							"account_type": "Expenses Included In Valuation"
+						"Échantillons": {
+							"account_number": "6232",
+							"account_type": "Expense Account"
 						},
-						"account_number": "62"
+						"Foires et expositions": {
+							"account_number": "6233",
+							"account_type": "Expense Account"
+						},
+						"Cadeaux à la clientèle": {
+							"account_number": "6234",
+							"account_type": "Expense Account"
+						},
+						"Primes": {
+							"account_number": "6235",
+							"account_type": "Expense Account"
+						},
+						"Catalogues et imprimés": {
+							"account_number": "6236",
+							"account_type": "Expense Account"
+						},
+						"Publications": {
+							"account_number": "6237",
+							"account_type": "Expense Account"
+						},
+						"Divers (pourboires, dons courants)": {
+							"account_number": "6238",
+							"account_type": "Expense Account"
+						}
+					},
+					"Transports de biens et transports collectifs du personnel": {
+						"account_number": "624",
+						"Transports sur achats": {
+							"account_number": "6241",
+							"account_type": "Expense Account"
+						},
+						"Transports sur ventes": {
+							"account_number": "6242",
+							"account_type": "Expense Account"
+						},
+						"Transports entre établissements ou chantiers": {
+							"account_number": "6243",
+							"account_type": "Expense Account"
+						},
+						"Transports administratifs": {
+							"account_number": "6244",
+							"account_type": "Expense Account"
+						},
+						"Transports collectifs du personnel": {
+							"account_number": "6247",
+							"account_type": "Expense Account"
+						},
+						"Divers": {
+							"account_number": "6248",
+							"account_type": "Expense Account"
+						}
+					},
+					"Déplacements, missions et réceptions": {
+						"account_number": "625",
+						"Voyages et déplacements": {
+							"account_number": "6251",
+							"account_type": "Expense Account"
+						},
+						"Frais de déménagement": {
+							"account_number": "6255",
+							"account_type": "Expense Account"
+						},
+						"Missions": {
+							"account_number": "6256",
+							"account_type": "Expense Account"
+						},
+						"Réceptions": {
+							"account_number": "6257",
+							"account_type": "Expense Account"
+						}
+					},
+					"Frais postaux et de télécommunications": {
+						"account_number": "626",
+						"account_type": "Expense Account"
+					},
+					"Services bancaires et assimilés": {
+						"account_number": "627",
+						"Frais sur titres (achat, vente, garde)": {
+							"account_number": "6271",
+							"account_type": "Expense Account"
+						},
+						"Commissions et frais sur émission d'emprunts": {
+							"account_number": "6272",
+							"account_type": "Expense Account"
+						},
+						"Frais sur effets": {
+							"account_number": "6275",
+							"account_type": "Expense Account"
+						},
+						"Location de coffres": {
+							"account_number": "6276",
+							"account_type": "Expense Account"
+						},
+						"Autres frais et commissions sur prestations de services": {
+							"account_number": "6278",
+							"account_type": "Expense Account"
+						}
+					},
+					"Divers": {
+						"account_number": "628",
+						"Concours divers (cotisations)": {
+							"account_number": "6281",
+							"account_type": "Expense Account"
+						},
+						"Frais de recrutement de personnel": {
+							"account_number": "6284",
+							"account_type": "Expense Account"
+						}
+					},
+					"Rabais, remises et ristournes obtenus sur autres services extérieurs": {
+						"account_number": "629",
+						"account_type": "Expenses Included In Valuation"
 					}
 				},
 				"Impôts, taxes et versements assimilés": {
-					"Impôts, taxes et versements assimilés": {
-						"account_number": "630",
-						"account_type": "Tax"
-					},
+					"account_number": "63",
 					"Impôts, taxes et versements assimilés sur rémunérations (administrations des impôts)": {
 						"account_number": "631",
-						"account_type": "Tax"
+						"Taxe sur les salaires": {
+							"account_number": "6311",
+							"account_type": "Tax"
+						},
+						"Cotisation pour défaut d'investissement obligatoire dans la construction": {
+							"account_number": "6314",
+							"account_type": "Tax"
+						},
+						"Autres": {
+							"account_number": "6318",
+							"account_type": "Tax"
+						}
 					},
 					"Impôts, taxes et versements assimilés sur rémunérations (autres organismes)": {
 						"account_number": "633",
-						"account_type": "Tax"
+						"Versement de transport": {
+							"account_number": "6331",
+							"account_type": "Tax"
+						},
+						"Allocations logement": {
+							"account_number": "6332",
+							"account_type": "Tax"
+						},
+						"Contribution unique des employeurs à la formation professionnelle": {
+							"account_number": "6333",
+							"account_type": "Tax"
+						},
+						"Participation des employeurs à l'effort de construction": {
+							"account_number": "6334",
+							"account_type": "Tax"
+						},
+						"Versements libératoires ouvrant droit à l'exonération de la taxe d'apprentissage": {
+							"account_number": "6335",
+							"account_type": "Tax"
+						},
+						"Autres": {
+							"account_number": "6338",
+							"account_type": "Tax"
+						}
 					},
 					"Autres impôts, taxes et versements assimilés (administrations des impôts)": {
 						"account_number": "635",
-						"account_type": "Tax"
+						"Impôts directs (sauf impôts sur les bénéfices)": {
+							"account_number": "6351",
+							"Contribution économique territoriale": {
+								"account_number": "63511",
+								"account_type": "Tax"
+							},
+							"Taxes foncières": {
+								"account_number": "63512",
+								"account_type": "Tax"
+							},
+							"Autres impôts locaux": {
+								"account_number": "63513",
+								"account_type": "Tax"
+							},
+							"Taxe sur les véhicules des sociétés": {
+								"account_number": "63514",
+								"account_type": "Tax"
+							}
+						},
+						"Taxe sur le chiffre d'affaires non récupérables": {
+							"account_number": "6352",
+							"account_type": "Tax"
+						},
+						"Impôts indirects": {
+							"account_number": "6353",
+							"account_type": "Tax"
+						},
+						"Droits d'enregistrement et de timbre": {
+							"account_number": "6354",
+							"Droits de mutation": {
+								"account_number": "63541",
+								"account_type": "Tax"
+							}
+						},
+						"Autres droits": {
+							"account_number": "6358",
+							"account_type": "Tax"
+						}
 					},
 					"Autres impôts, taxes et versements assimilés (autres organismes)": {
 						"account_number": "637",
+						"Contribution sociale de solidarité à la charge des sociétés": {
+							"account_number": "6371",
+							"account_type": "Tax"
+						},
+						"Taxes perçues par les organismes publics internationaux": {
+							"account_number": "6372",
+							"account_type": "Tax"
+						},
+						"Impôts et taxes exigibles à l'étranger": {
+							"account_number": "6374",
+							"account_type": "Tax"
+						},
+						"Taxes diverses": {
+							"account_number": "6378",
+							"account_type": "Tax"
+						}
+					},
+					"Rappel d'impôts (autres qu'impôts sur les bénéfices)": {
+						"account_number": "638",
 						"account_type": "Tax"
 					}
 				},
 				"Charges de personnel": {
-					"Charges du personnel": {
-						"account_number": "640",
-						"account_type": "Expense Account"
-					},
+					"account_number": "64",
 					"Rémunérations du personnel": {
 						"account_number": "641",
-						"account_type": "Expense Account"
+						"Salaires, appointements": {
+							"account_number": "6411",
+							"account_type": "Expense Account"
+						},
+						"Congés payés": {
+							"account_number": "6412",
+							"account_type": "Expense Account"
+						},
+						"Primes et gratifications": {
+							"account_number": "6413",
+							"account_type": "Expense Account"
+						},
+						"Indemnités et avantages divers": {
+							"account_number": "6414",
+							"account_type": "Expense Account"
+						},
+						"Supplément familial": {
+							"account_number": "6415",
+							"account_type": "Expense Account"
+						}
 					},
 					"Rémunération du travail de l'exploitant": {
 						"account_number": "644",
 						"account_type": "Expense Account"
 					},
-					"Charges de Sécurité sociale et de prévoyance": {
+					"Cotisations de sécurité sociale et de prévoyance": {
 						"account_number": "645",
-						"account_type": "Expense Account"
+						"Cotisations à l'Urssaf": {
+							"account_number": "6451",
+							"account_type": "Expense Account"
+						},
+						"Cotisations aux mutuelles": {
+							"account_number": "6452",
+							"account_type": "Expense Account"
+						},
+						"Cotisations aux caisses de retraites": {
+							"account_number": "6453",
+							"account_type": "Expense Account"
+						},
+						"Cotisations à Pôle emploi": {
+							"account_number": "6454",
+							"account_type": "Expense Account"
+						},
+						"Cotisations aux autres organismes sociaux": {
+							"account_number": "6458",
+							"account_type": "Expense Account"
+						}
 					},
 					"Cotisations sociales personnelles de l'exploitant": {
 						"account_number": "646",
 						"account_type": "Expense Account"
 					},
-					"Autres charges sociales": {
+					"Autres cotisations sociales": {
 						"account_number": "647",
-						"account_type": "Expense Account"
+						"Prestations directes": {
+							"account_number": "6471",
+							"account_type": "Expense Account"
+						},
+						"Versements au comité social et économique": {
+							"account_number": "6472",
+							"account_type": "Expense Account"
+						},
+						"Versements aux autres œuvres sociales": {
+							"account_number": "6474",
+							"account_type": "Expense Account"
+						},
+						"Médecine du travail, pharmacie": {
+							"account_number": "6475",
+							"account_type": "Expense Account"
+						}
 					},
 					"Autres charges de personnel": {
 						"account_number": "648",
 						"account_type": "Expense Account"
+					},
+					"Remboursements de charges de personnel": {
+						"account_number": "649",
+						"account_type": "Expense Account"
 					}
 				},
 				"Autres charges de gestion courante": {
-					"Autres charges de gestion courante": {
-						"account_number": "650",
-						"account_type": "Expense Account"
-					},
-					"Redevances pour concessions, brevets, licences, marques, procédés, logiciels, droits et valeurs similaires": {
+					"account_number": "65",
+					"Redevances pour concessions, brevets, licences, marques, procédés, solutions informatiques, droits et valeurs similaires": {
 						"account_number": "651",
-						"account_type": "Expense Account"
+						"Redevances pour concessions, brevets, licences, marques, procédés, solutions informatiques": {
+							"account_number": "6511",
+							"account_type": "Expense Account"
+						},
+						"Droits d'auteur et de reproduction": {
+							"account_number": "6516",
+							"account_type": "Expense Account"
+						},
+						"Autres droits et valeurs similaires": {
+							"account_number": "6518",
+							"account_type": "Expense Account"
+						}
 					},
-					"Jetons de présence": {
+					"Rémunérations de l'activité des administrateurs et des gérants": {
 						"account_number": "653",
 						"account_type": "Expense Account"
 					},
 					"Pertes sur créances irrécouvrables": {
 						"account_number": "654",
-						"account_type": "Expense Account"
+						"Créances de l'exercice": {
+							"account_number": "6541",
+							"account_type": "Expense Account"
+						},
+						"Créances des exercices antérieurs": {
+							"account_number": "6544",
+							"account_type": "Expense Account"
+						}
 					},
-					"Quotes-parts de résultat sur opérations faites en commun": {
+					"Quote-part de résultat sur opérations faites en commun": {
 						"account_number": "655",
-						"account_type": "Expense Account"
+						"Quote-part de bénéfice transférée - comptabilité du gérant": {
+							"account_number": "6551",
+							"account_type": "Expense Account"
+						},
+						"Quote-part de perte supportée - comptabilité des associés non gérants": {
+							"account_number": "6555",
+							"account_type": "Expense Account"
+						}
 					},
 					"Pertes de change sur créances et dettes commerciales": {
 						"account_number": "656",
 						"account_type": "Expense Account"
 					},
-					"Charges diverses de gestion courante": {
+					"Valeurs comptables des immobilisations incorporelles et corporelles cédées": {
+						"account_number": "657",
+						"account_type": "Expense Account"
+					},
+					"Pénalités et autres charges": {
 						"account_number": "658",
+						"Autres charges diverses de gestion courante": {
+							"account_number": "6580",
+							"account_type": "Round Off"
+						},
+						"Pénalités sur marchés (et dédits payés sur achats et ventes)": {
+							"account_number": "6581",
+							"account_type": "Expense Account"
+						},
+						"Pénalités, amendes fiscales et pénales": {
+							"account_number": "6582",
+							"account_type": "Expense Account"
+						},
+						"Malis provenant de clauses d'indexation": {
+							"account_number": "6583",
+							"account_type": "Expense Account"
+						},
+						"Lots": {
+							"account_number": "6584",
+							"account_type": "Expense Account"
+						},
+						"Opérations de constitution ou liquidation des fiducies": {
+							"account_number": "6588",
+							"account_type": "Expense Account"
+						}
+					}
+				},
+				"Dotations aux amortissements, aux dépréciations et aux provisions (à inscrire dans les charges d'exploitation)": {
+					"account_number": "681",
+					"Dotations aux amortissements sur immobilisations incorporelles et corporelles": {
+						"account_number": "6811",
+						"Immobilisations incorporelles et frais d'établissement": {
+							"account_number": "68111",
+							"account_type": "Depreciation"
+						},
+						"Immobilisations corporelles": {
+							"account_number": "68112",
+							"account_type": "Depreciation"
+						}
+					},
+					"Dotations aux provisions d'exploitation": {
+						"account_number": "6815",
+						"account_type": "Depreciation"
+					},
+					"Dotations pour dépréciations des immobilisations incorporelles et corporelles": {
+						"account_number": "6816",
+						"Immobilisations incorporelles": {
+							"account_number": "68161",
+							"account_type": "Depreciation"
+						},
+						"Immobilisations corporelles": {
+							"account_number": "68162",
+							"account_type": "Depreciation"
+						}
+					},
+					"Dotations pour dépréciations des actifs circulants": {
+						"account_number": "6817",
+						"Stocks et en-cours": {
+							"account_number": "68173",
+							"account_type": "Depreciation"
+						},
+						"Créances": {
+							"account_number": "68174",
+							"account_type": "Depreciation"
+						}
+					}
+				}
+			},
+			"Charges financières": {
+				"account_number": "B",
+				"do_not_show_account_number": 1,
+				"Charges financières": {
+					"account_number": "66",
+					"Charges d'intérêts": {
+						"account_number": "661",
+						"Intérêts des emprunts et dettes": {
+							"account_number": "6611",
+							"Intérêts des emprunts et dettes assimilées": {
+								"account_number": "66116",
+								"account_type": "Expense Account"
+							},
+							"Intérêts des dettes rattachées à des participations": {
+								"account_number": "66117",
+								"account_type": "Expense Account"
+							}
+						},
+						"Charges de la fiducie, résultat de la période": {
+							"account_number": "6612",
+							"account_type": "Expense Account"
+						},
+						"Intérêts des comptes courants et des dépôts créditeurs": {
+							"account_number": "6615",
+							"account_type": "Expense Account"
+						},
+						"Intérêts bancaires et sur opérations de financement (escompte…)": {
+							"account_number": "6616",
+							"account_type": "Expense Account"
+						},
+						"Intérêts des obligations cautionnées": {
+							"account_number": "6617",
+							"account_type": "Expense Account"
+						},
+						"Intérêts des autres dettes": {
+							"account_number": "6618",
+							"Intérêts des dettes commerciales": {
+								"account_number": "66181",
+								"account_type": "Expense Account"
+							},
+							"Intérêts des dettes diverses": {
+								"account_number": "66188",
+								"account_type": "Expense Account"
+							}
+						}
+					},
+					"Pertes sur créances liées à des participations": {
+						"account_number": "664",
+						"account_type": "Expense Account"
+					},
+					"Escomptes accordés": {
+						"account_number": "665",
+						"account_type": "Expense Account"
+					},
+					"Pertes de change financières": {
+						"account_number": "666",
+						"account_type": "Expense Account"
+					},
+					"Charges sur cession d'éléments financiers": {
+						"account_number": "667",
+						"Valeurs comptables des immobilisations financières cédées": {
+							"account_number": "6671",
+							"account_type": "Expense Account"
+						},
+						"Charges nettes sur cessions de titres immobilisés de l'activité de portefeuille": {
+							"account_number": "6672",
+							"account_type": "Expense Account"
+						},
+						"Charges nettes sur cessions de valeurs mobilières de placement": {
+							"account_number": "6673",
+							"account_type": "Expense Account"
+						},
+						"Charges nettes sur cessions de jetons": {
+							"account_number": "6674",
+							"account_type": "Expense Account"
+						}
+					},
+					"Autres charges financières": {
+						"account_number": "668",
+						"Mali provenant du rachat par l'entité d'actions et obligations émises par elle- même": {
+							"account_number": "6683",
+							"account_type": "Expense Account"
+						}
+					}
+				},
+				"Dotations aux amortissements, aux dépréciations et aux provisions (à inscrire dans les charges financières)": {
+					"account_number": "686",
+					"Dotations aux amortissements des primes de remboursement des emprunts": {
+						"account_number": "6861",
+						"account_type": "Depreciation"
+					},
+					"Dotations aux amortissements des frais d'émission des emprunts": {
+						"account_number": "6862",
+						"account_type": "Depreciation"
+					},
+					"Dotations aux provisions financières": {
+						"account_number": "6865",
+						"account_type": "Depreciation"
+					},
+					"Dotations pour dépréciation des éléments financiers": {
+						"account_number": "6866",
+						"Immobilisations financières": {
+							"account_number": "68662",
+							"account_type": "Depreciation"
+						},
+						"Valeurs mobilières de placement": {
+							"account_number": "68665",
+							"account_type": "Depreciation"
+						}
+					}
+				}
+			},
+			"Charges exceptionnelles": {
+				"account_number": "C",
+				"do_not_show_account_number": 1,
+				"Charges exceptionnelles": {
+					"account_number": "67",
+					"Charges sur exercices antérieurs": {
+						"account_number": "672",
+						"account_type": "Expense Account"
+					},
+					"Autres charges exceptionnelles": {
+						"account_number": "678",
 						"account_type": "Expense Account"
 					}
 				},
-				"Dotations aux amortissements, dépréciations et provisions": {
-					"account_number": "681",
-					"account_type": "Depreciation"
-				},
-				"account_number": "A",
-				"do_not_show_account_number": 1
-			},
-			"Charges financières": {
-				"Charges financières": {
-					"account_number": "660",
-					"account_type": "Expense Account"
-				},
-				"Charges d'intérêts": {
-					"account_number": "661",
-					"account_type": "Expense Account"
-				},
-				"Pertes sur créances liées à des participations": {
-					"account_number": "664",
-					"account_type": "Expense Account"
-				},
-				"Escomptes accordés": {
-					"account_number": "665",
-					"account_type": "Expense Account"
-				},
-				"Pertes de change financières": {
-					"account_number": "666",
-					"account_type": "Expense Account"
-				},
-				"Charges nettes sur cessions de valeurs mobilières de placement": {
-					"account_number": "667",
-					"account_type": "Expense Account"
-				},
-				"Autres charges financières": {
-					"account_number": "668",
-					"account_type": "Expense Account"
-				},
-				"Dotations aux amortissements, dépréciations et provisions": {
-					"account_number": "686",
-					"account_type": "Depreciation"
-				},
-				"account_number": "B",
-				"do_not_show_account_number": 1
-			},
-			"Charges exceptionnelles": {
-				"Charges exceptionnelles": {
-					"account_number": "670",
-					"account_type": "Expense Account"
-				},
-				"Valeurs comptables des éléments d'actif cédés": {
-					"account_number": "675",
-					"account_type": "Expense Account"
-				},
-				"Dotations aux amortissements, dépréciations et provisions": {
+				"Dotations aux amortissements, aux dépréciations et aux provisions (à inscrire dans les charges exceptionnelles)": {
 					"account_number": "687",
-					"account_type": "Depreciation"
-				},
-				"Participation des salariés aux résultats": {
-					"account_number": "691",
-					"account_type": "Expense Account"
-				},
-				"Impôts sur les bénéfices": {
-					"account_number": "695",
-					"account_type": "Tax"
-				},
-				"Imposition forfaitaire annuelle des sociétés": {
-					"account_number": "697",
-					"account_type": "Tax"
-				},
-				"Produits - Reports en arrière des déficits": {
-					"account_number": "699",
-					"account_type": "Expense Account"
-				},
-				"account_number": "C",
-				"do_not_show_account_number": 1
+					"Dotations aux amortissements exceptionnels des immobilisations": {
+						"account_number": "6871",
+						"account_type": "Depreciation"
+					},
+					"Dotations aux provisions réglementées (immobilisations)": {
+						"account_number": "6872",
+						"Amortissements dérogatoires": {
+							"account_number": "68725",
+							"account_type": "Depreciation"
+						}
+					},
+					"Dotations aux provisions réglementées (stocks)": {
+						"account_number": "6873",
+						"account_type": "Depreciation"
+					},
+					"Dotations aux autres provisions réglementées": {
+						"account_number": "6874",
+						"account_type": "Depreciation"
+					},
+					"Dotations aux provisions exceptionnelles": {
+						"account_number": "6875",
+						"account_type": "Depreciation"
+					},
+					"Dotations pour dépréciations exceptionnelles": {
+						"account_number": "6876",
+						"account_type": "Depreciation"
+					}
+				}
 			},
-			"root_type": "Expense",
-			"account_number": "E",
-			"do_not_show_account_number": 1
+			"Participation des salariés et impôts sur les bénéfices": {
+				"account_number": "D",
+				"do_not_show_account_number": 1,
+				"Participation des salariés - Impôts sur les bénéfices et assimilés": {
+					"account_number": "69",
+					"Participation des salariés aux résultats": {
+						"account_number": "691",
+						"account_type": "Expense Account"
+					},
+					"Impôts sur les bénéfices": {
+						"account_number": "695",
+						"Impôts dus en France": {
+							"account_number": "6951",
+							"account_type": "Tax"
+						},
+						"Contribution additionnelle à l'impôt sur les bénéfices": {
+							"account_number": "6952",
+							"account_type": "Tax"
+						},
+						"Impôts dus à l'étranger": {
+							"account_number": "6954",
+							"account_type": "Tax"
+						}
+					},
+					"Suppléments d'impôt sur les sociétés liés aux distributions": {
+						"account_number": "696",
+						"account_type": "Expense Account"
+					},
+					"Intégration fiscale": {
+						"account_number": "698",
+						"Intégration fiscale - Charges": {
+							"account_number": "6981",
+							"account_type": "Expense Account"
+						},
+						"Intégration fiscale - Produits": {
+							"account_number": "6989",
+							"account_type": "Expense Account"
+						}
+					},
+					"Produits - Reports en arrière des déficits": {
+						"account_number": "699",
+						"account_type": "Expense Account"
+					}
+				}
+			}
 		}
 	}
 }

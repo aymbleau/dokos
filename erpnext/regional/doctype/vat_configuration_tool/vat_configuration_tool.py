@@ -300,7 +300,7 @@ class VATConfigurationTool(Document):
 	def _get_tax_account_rates(self) -> dict[str, dict]:
 		accounts = frappe.get_all(
 			"Account",
-			filters={"account_type": "Tax", "disabled": 0, "company": self.company},
+			filters={"account_type": "Tax", "is_group": 0, "disabled": 0, "company": self.company},
 			fields=["name", "account_number", "tax_rate"],
 		)
 		return {account.name: account for account in accounts}
