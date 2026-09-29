@@ -15,6 +15,7 @@ from frappe.utils.data import (
 	today,
 )
 
+from erpnext.accounts.doctype.payment_request.payment_request import get_payment_request_context  # @dokos
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -943,6 +944,38 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(subscription.get_state_value("payment_request"), payment_request)
 		payment_requests = frappe.get_all("Payment Request", filters={"subscription": subscription.name})
 		self.assertEqual(len(payment_requests), 1)
+
+	def test_deleting_the_order_keeps_the_subscription_form_loadable(self):
+		# @dokos: the state still named the deleted order, so the Payment Collection panel raised
+		# DoesNotExistError and the desk bounced the user back to the Subscription list
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "recurrence_period": "Monthly", "generate_invoice_at_period_start": 1}
+		)
+		subscription.process()
+		sales_order = subscription.get_state_value("sales_order")
+		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
+		frappe.get_doc("Sales Order", sales_order).cancel()
+		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
+
+		frappe.delete_doc("Sales Order", sales_order)
+		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
+
+	def test_cancelling_the_invoice_leaves_nothing_to_request_until_a_resume(self):
+		# @dokos: falling back to the order would request the full period again, although the
+		# invoice may have been cancelled to waive it or after it was paid
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.process()
+		frappe.get_doc("Payment Request", subscription.get_state_value("payment_request")).cancel()
+		frappe.get_doc("Sales Invoice", subscription.get_state_value("sales_invoice")).cancel()
+
+		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
 
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
