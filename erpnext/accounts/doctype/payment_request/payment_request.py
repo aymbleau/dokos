@@ -1916,17 +1916,19 @@ def resolve_payment_reference(reference_doctype: str, reference_name: str):  # @
 	current Sales Invoice (preferred) or Sales Order, mirroring
 	SubscriptionPaymentRequestGenerator.
 
-	The subscription state keeps the names of a cancelled or deleted invoice or order until
-	the subscription is resumed, so those are skipped rather than crashing the Subscription form.
+	A cancelled or deleted invoice or order stays in the state and leaves the period
+	unbilled until the subscription is resumed (see Subscription.track_current_period_order),
+	so there is nothing to request against rather than a crash on the Subscription form.
 	"""
 	if reference_doctype == "Subscription":
 		subscription = frappe.get_doc("Subscription", reference_name)
-		invoice = subscription.get_state_value("sales_invoice")
-		if invoice and frappe.db.exists("Sales Invoice", {"name": invoice, "docstatus": ["<", 2]}):
-			return "Sales Invoice", invoice
-		order = subscription.get_state_value("sales_order")
-		if order and frappe.db.exists("Sales Order", {"name": order, "docstatus": ["<", 2]}):
-			return "Sales Order", order
+		if invoice := subscription.get_state_value("sales_invoice"):
+			target_doctype, target_name = "Sales Invoice", invoice
+		else:
+			target_doctype, target_name = "Sales Order", subscription.get_state_value("sales_order")
+
+		if target_name and frappe.db.exists(target_doctype, {"name": target_name, "docstatus": ["<", 2]}):
+			return target_doctype, target_name
 		return None, None
 
 	return reference_doctype, reference_name
