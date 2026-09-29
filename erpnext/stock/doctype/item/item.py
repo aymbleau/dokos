@@ -256,13 +256,13 @@ class Item(Document):
 		self.update_defaults_from_item_group()
 		self.validate_item_defaults()
 		self.validate_auto_reorder_enabled_in_stock_settings()
+		self.validate_serial_and_batch_no_enabled_in_stock_settings()
 		self.cant_change()
 		self.validate_serialized_change_with_bundle()
 		self.validate_serial_no_wise_valuation()
 		self.set_valuation_method_for_serial_no_wise_valuation()
 		self.validate_standard_cost_change()
 		self.validate_item_tax_net_rate_range()
-		self.validate_allow_to_set_serial_batch()
 
 		# @dokos(start)
 		from erpnext.regional.france.taxes import warn_missing_item_tax_coverage
@@ -280,18 +280,6 @@ class Item(Document):
 		self.update_item_price()
 		clear_valuation_method_cache()
 		queue_item(self.name)
-
-	def validate_allow_to_set_serial_batch(self):
-		if not self.has_serial_no and not self.has_batch_no:
-			return
-
-		if not frappe.db.get_single_value("Stock Settings", "enable_serial_and_batch_no_for_item"):
-			frappe.throw(
-				_(
-					"Please check the 'Enable Serial and Batch No for Item' checkbox in the {0} to set Serial No or Batch No for the item."
-				).format(get_link_to_form("Stock Settings", "Stock Settings")),
-				title=_("Serial and Batch No for Item Disabled"),
-			)
 
 	def validate_description(self):
 		"""Clean HTML description if set"""
@@ -1333,6 +1321,24 @@ class Item(Document):
 					indicator="orange",
 				)
 
+	def validate_serial_and_batch_no_enabled_in_stock_settings(self):
+		if frappe.get_single_value("Stock Settings", "enable_serial_and_batch_no_for_item"):
+			return
+
+		doc_before_save = self.get_doc_before_save()
+		for fieldname in ("has_serial_no", "has_batch_no"):
+			if self.get(fieldname) and not (doc_before_save and doc_before_save.get(fieldname)):
+				frappe.throw(
+					_("Cannot enable {0} as {1} is disabled in {2}").format(
+						bold(self.meta.get_label(fieldname)),
+						bold(_("Activate Serial / Batch No for Item")),
+						get_link_to_form("Stock Settings", "Stock Settings"),
+					),
+					title=_("Serial / Batch No Not Activated"),
+				)
+
+	# @dokos: recurring-item (subscription) price check. Upstream appends methods at this spot,
+	# which has already overwritten it once (PR #59573 port) — keep it after upstream additions.
 	def validate_subscription_prices(self):
 		if not self.is_recurring_item:
 			return

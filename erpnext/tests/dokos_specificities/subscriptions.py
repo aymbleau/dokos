@@ -163,6 +163,44 @@ class TestDokosSubscriptionEngine(ERPNextTestSuite):
 		self.assertFalse(pe.is_down_payment(), "is_down_payment must be False with no references")
 
 
+class TestDokosItemSubscriptionPrices(ERPNextTestSuite):
+	"""@dokos: ``Item.validate_subscription_prices`` sits at the tail of the Item controller,
+	exactly where upstream appends new validators. The PR #59573 port (MR !12175) pasted
+	``validate_serial_and_batch_no_enabled_in_stock_settings`` over it, deleting the method."""
+
+	def test_missing_billing_interval_price_is_reported(self):
+		from types import SimpleNamespace
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.item.item import Item
+
+		item = SimpleNamespace(
+			name="_Test Item Without Any Price",
+			is_recurring_item=1,
+			recurrence_periods=[SimpleNamespace(recurrence_period="_Test Recurrence")],
+		)
+		with (
+			patch.object(frappe, "get_cached_value", return_value="Month"),
+			patch.object(frappe, "msgprint") as msgprint,
+		):
+			Item.validate_subscription_prices(item)
+
+		msgprint.assert_called_once()
+		self.assertIn(
+			frappe._("Please add a price for the following billing intervals:"), msgprint.call_args[0][0]
+		)
+
+	def test_non_recurring_item_is_skipped(self):
+		from types import SimpleNamespace
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.item.item import Item
+
+		with patch.object(frappe, "msgprint") as msgprint:
+			Item.validate_subscription_prices(SimpleNamespace(is_recurring_item=0))
+		msgprint.assert_not_called()
+
+
 class TestDokosCustomerStatus(ERPNextTestSuite):
 	"""@dokos: ``Customer.status`` is a hidden, denormalized Select
 	(Subscriber/Enabled/Disabled) added in v3, fed by ``status_map["Customer"]`` in
