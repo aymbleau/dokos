@@ -2213,7 +2213,8 @@ def make_purchase_receipt(
 
 
 @frappe.whitelist()
-def make_payment_order(source_name: str, target_doc: str | None = None):
+# @dokos: target_doc accepts a Document — map_docs feeds the previous result back in
+def make_payment_order(source_name: str, target_doc: str | Document | None = None):
 	from frappe.model.mapper import get_mapped_doc
 
 	def set_missing_values(source, target):
