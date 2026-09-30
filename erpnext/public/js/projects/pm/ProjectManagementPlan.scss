@@ -411,6 +411,32 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 		font-weight: var(--weight-semibold, 600);
 	}
 
+	// @dokos: the hovered day is outlined in neutral ink and its date gets a lighter pill
+	@media (hover: hover) {
+		.fc-timeline-slot-lane:hover {
+			box-shadow: inset 1px 0 0 color-mix(in srgb, var(--text-color) 18%, transparent),
+				inset -1px 0 0 color-mix(in srgb, var(--text-color) 18%, transparent);
+		}
+
+		.fc-timeline-slot-lane.fc-day-today:hover {
+			background: var(--pm-today-bg);
+			box-shadow: inset 1px 0 0 var(--pm-today-rule), inset -1px 0 0 var(--pm-today-rule);
+		}
+
+		// header labels and lanes share their column index (month view: 31 days at most)
+		@for $i from 1 through 31 {
+			&:has(.fc-timeline-slots tr > td:nth-child(#{$i}):hover)
+				.fc-timeline-header
+				tr:last-child
+				> th:nth-child(#{$i}):not(.fc-day-today)
+				.fc-timeline-slot-cushion {
+				padding: 1px 8px;
+				border-radius: 10px;
+				background: color-mix(in srgb, var(--text-color) 8%, transparent);
+			}
+		}
+	}
+
 	// Row kinds (lanes stay translucent: the weekend/today slots show through)
 	.pm-res--project,
 	.pm-res--load {
