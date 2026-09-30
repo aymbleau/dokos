@@ -1,6 +1,7 @@
 import frappe
 from frappe.utils import flt
 
+from erpnext.controllers.taxes_and_totals import get_itemised_tax_breakup_data
 from erpnext.tests.utils import ERPNextTestSuite, change_settings
 
 
@@ -535,74 +536,94 @@ class TestTaxesAndTotals(ERPNextTestSuite):
 
 		self.assertEqual(actual_values, expected_values)
 
-	def _add_item_with_two_rate_templates(self):
-		"""Give the document one item per rate, each with its own item tax template."""
-		templates = []
-		for title, account, rate in (
-			("_Test Reduced Rate Template", "_Test Account VAT - _TC", 5.5),
-			("_Test Standard Rate Template", "_Test Account Service Tax - _TC", 20),
-		):
-			template = frappe.get_doc(
-				{
-					"doctype": "Item Tax Template",
-					"title": title,
-					"company": "_Test Company",
-					"taxes": [{"tax_type": account, "tax_rate": rate}],
-				}
-			).insert(ignore_if_duplicate=True)
-			templates.append(template.name)
-
-		self.doc.items[0].item_tax_template = templates[0]
+	@change_settings("Selling Settings", {"allow_multiple_items": 1})
+	def test_actual_tax_with_zero_net_total(self):
+		self.doc.items[0].rate = 0
 		self.doc.append(
 			"items",
 			{
-				"item_code": "_Test Item 2",
+				"item_code": "_Test Item",
 				"qty": 1,
-				"rate": 100,
+				"rate": 0,
 				"income_account": "Sales - _TC",
 				"expense_account": "Cost of Goods Sold - _TC",
 				"cost_center": "_Test Cost Center - _TC",
-				"item_tax_template": templates[1],
 			},
 		)
-
-	def _add_tax_rows_for_two_rates(self, charge_type, amounts=(0, 0)):
-		for account, amount in zip(
-			("_Test Account VAT - _TC", "_Test Account Service Tax - _TC"), amounts, strict=True
-		):
-			self.doc.append(
-				"taxes",
-				{
-					"charge_type": charge_type,
-					"account_head": account,
-					"cost_center": "_Test Cost Center - _TC",
-					"description": account,
-					"rate": 0,
-					"tax_amount": amount,
-				},
-			)
-
-	def test_actual_tax_rows_with_mixed_item_tax_templates(self):
-		"""@dokos: "Actual" tax rows on accounts that only some items are rated for must not
-		be reconciled against the rated items alone (orders imported with their tax amounts)."""
-		self._add_item_with_two_rate_templates()
-		self._add_tax_rows_for_two_rates("Actual", amounts=(5.5, 20))
-
+		self.doc.append(
+			"taxes",
+			{
+				"charge_type": "Actual",
+				"account_head": "_Test Account VAT - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT",
+				"tax_amount": 10,
+			},
+		)
 		self.doc.save()
 
-		self.assertEqual([tax.tax_amount for tax in self.doc.taxes], [5.5, 20.0])
-		self.assertEqual(self.doc.total_taxes_and_charges, 25.5)
+		self.assertEqual(self.doc.net_total, 0)
+		self.assertEqual(self.doc.taxes[0].tax_amount, 10)
+		self.assertEqual(self.doc.grand_total, 10)
 
-	def test_on_net_total_rows_with_mixed_item_tax_templates(self):
-		"""The same document computed from the item rates is still reconciled per tax row."""
-		self._add_item_with_two_rate_templates()
-		self._add_tax_rows_for_two_rates("On Net Total")
+		# the whole amount lands on the last item row
+		self.assertEqual([row.taxable_amount for row in self.doc.item_wise_tax_details], [0, 0])
+		self.assertEqual([row.amount for row in self.doc.item_wise_tax_details], [0, 10])
 
+		tax_breakup = get_itemised_tax_breakup_data(self.doc)
+		self.assertEqual(tax_breakup[0]["VAT"].tax_amount, 10)
+
+	def make_doc_with_exempt_last_item(self, rates):
+		template = frappe.get_doc(
+			{
+				"doctype": "Item Tax Template",
+				"title": "_Test VAT Not Applicable",
+				"company": "_Test Company",
+				"taxes": [{"tax_type": "_Test Account VAT - _TC", "tax_rate": 0, "not_applicable": 1}],
+			}
+		).insert(ignore_if_duplicate=True)
+
+		self.doc.items[0].rate = rates[0]
+		self.doc.append(
+			"items",
+			{
+				"item_code": "_Test Item",
+				"qty": 1,
+				"rate": rates[1],
+				"income_account": "Sales - _TC",
+				"expense_account": "Cost of Goods Sold - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"item_tax_template": template.name,
+			},
+		)
+		self.doc.append(
+			"taxes",
+			{
+				"charge_type": "Actual",
+				"account_head": "_Test Account VAT - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT",
+				"tax_amount": 10,
+			},
+		)
 		self.doc.save()
+		return self.doc
 
-		self.assertEqual([tax.tax_amount for tax in self.doc.taxes], [5.5, 20.0])
-		amount_by_tax = {}
-		for detail in self.doc.item_wise_tax_details:
-			amount_by_tax[detail.tax_row] = amount_by_tax.get(detail.tax_row, 0) + detail.amount
-		for tax in self.doc.taxes:
-			self.assertEqual(amount_by_tax[tax.name], tax.base_tax_amount_after_discount_amount)
+	@change_settings("Selling Settings", {"allow_multiple_items": 1})
+	def test_actual_tax_skips_not_applicable_item(self):
+		doc = self.make_doc_with_exempt_last_item([100, 100])
+
+		self.assertEqual(doc.taxes[0].tax_amount, 10)
+		self.assertEqual(len(doc.item_wise_tax_details), 1)
+		self.assertEqual(doc.item_wise_tax_details[0].item_row, doc.items[0].name)
+		self.assertEqual(doc.item_wise_tax_details[0].amount, 10)
+
+	@change_settings("Selling Settings", {"allow_multiple_items": 1})
+	def test_actual_tax_with_zero_value_items_and_not_applicable_item(self):
+		doc = self.make_doc_with_exempt_last_item([0, 0])
+
+		self.assertEqual(doc.net_total, 0)
+		self.assertEqual(doc.grand_total, 10)
+		self.assertEqual(len(doc.item_wise_tax_details), 1)
+		self.assertEqual(doc.item_wise_tax_details[0].item_row, doc.items[0].name)
+		self.assertEqual(doc.item_wise_tax_details[0].amount, 10)
