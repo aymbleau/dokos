@@ -75,7 +75,7 @@
   {
    "fieldname": "project_name",
    "fieldtype": "Data",
-   "in_preview": 1,
+   "in_global_search": 1,
    "label": "Project Name",
    "oldfieldtype": "Data",
    "reqd": 1
@@ -499,7 +499,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-07-14 14:20:50.418911",
+ "modified": "2026-09-30 23:24:44.044604",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
