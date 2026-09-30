@@ -79,6 +79,7 @@
 <script setup>
 import { ref, watch, onMounted, onUnmounted } from "vue";
 import ReconciliationTable from "./ReconciliationTable.vue";
+import { show_auto_reconciliation_proposals } from "../auto_reconciliation_proposals.js"; // @dokos
 
 const props = defineProps({
 	bank_account: {
@@ -350,6 +351,7 @@ async function auto_reconciliation() {
 		);
 		show_auto_reconciliation_summary(summary); // @dokos
 		await get_transaction_list();
+		show_auto_reconciliation_proposals(summary?.proposals, get_transaction_list); // @dokos
 	} finally {
 		auto_reconciling.value = false;
 	}
@@ -364,7 +366,11 @@ function show_auto_reconciliation_summary(summary) {
 			"<br>" +
 			__("{0} transaction(s) left for manual reconciliation (ambiguous match)", [summary.skipped]);
 	}
-	frappe.show_alert({ message, indicator: summary.skipped ? "orange" : "green" }, 7);
+	if (summary.proposals?.length) {
+		message += "<br>" + __("{0} proposal(s) to review", [summary.proposals.length]);
+	}
+	const needs_attention = summary.skipped || summary.proposals?.length;
+	frappe.show_alert({ message, indicator: needs_attention ? "orange" : "green" }, 7);
 }
 
 async function make_journal_entry() {

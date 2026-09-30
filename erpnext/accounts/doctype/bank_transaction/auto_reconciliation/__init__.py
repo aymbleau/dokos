@@ -16,9 +16,12 @@ from erpnext.accounts.doctype.bank_transaction.auto_reconciliation.stancer_recon
 from erpnext.accounts.doctype.bank_transaction.auto_reconciliation.stripe_reconciliation import (
 	reconcile_stripe_payouts,
 )
-from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
-	PARTY_FIELD,  # @dokos
-	BankReconciliation,
+from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import BankReconciliation
+from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (  # @dokos
+	PROPOSE,
+	RECONCILE,
+	build_multi_party_proposal,
+	get_reconciliation_mode,
 )
 
 AUTO_RECONCILIATION_SAVEPOINT = "auto_bank_reconciliation"  # @dokos
@@ -39,7 +42,7 @@ def _reconcile_transactions(bank_transactions: str | list):
 	full_transactions = [
 		frappe.get_cached_doc("Bank Transaction", transaction) for transaction in bank_transactions
 	]
-	summary = {"reconciled": 0, "skipped": 0}  # @dokos
+	summary = {"reconciled": 0, "skipped": 0, "proposals": []}  # @dokos
 	for bank_transaction in full_transactions:
 		if not bank_transaction.get("amount"):
 			continue
@@ -54,6 +57,8 @@ def _reconcile_transactions(bank_transactions: str | list):
 			bank_reconciliation = AutoBankReconciliation(bank_transaction)
 			if bank_reconciliation.reconcile():
 				summary["reconciled"] += 1
+			elif bank_reconciliation.proposal:
+				summary["proposals"].append(bank_reconciliation.proposal)
 			elif bank_reconciliation.skipped:
 				summary["skipped"] += 1
 		except frappe.ValidationError:
@@ -76,6 +81,7 @@ class AutoBankReconciliation:
 		)
 		self.documents = []
 		self.skipped = False  # @dokos
+		self.proposal = None  # @dokos
 
 	def reconcile(self):
 		# Reconcile by document name in references
@@ -90,22 +96,18 @@ class AutoBankReconciliation:
 			return False
 
 		documents = list({d["name"]: d for d in self.documents}.values())
-		# @dokos: never guess between documents of different types or parties, leave it to the user
-		if not self._has_consistent_documents(documents):
+		# @dokos: never guess. Invoices of several parties become a proposal for the user to
+		# validate, and documents of different types are left for manual reconciliation.
+		mode = get_reconciliation_mode(documents)
+		if mode == PROPOSE:
+			self.proposal = build_multi_party_proposal(self.bank_transaction, documents)
+			return False
+		if mode != RECONCILE:
 			self.skipped = True
 			return False
 
 		BankReconciliation([self.bank_transaction], documents).reconcile()
 		return True
-
-	@staticmethod
-	def _has_consistent_documents(documents):  # @dokos
-		doctypes = {d.get("doctype") for d in documents}
-		if len(doctypes) != 1:
-			return False
-
-		party_field = PARTY_FIELD.get(next(iter(doctypes)))
-		return not party_field or len({d.get(party_field) for d in documents}) == 1
 
 	def reconciliation_by_id(self):
 		matching_names = set()
