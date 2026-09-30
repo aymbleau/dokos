@@ -73,6 +73,10 @@ type -> secondary_item_type rename; PR#57120 is a backport from a branch predati
 CRM / i18n
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
+- FR "Check" is ambiguous: the context-free entry stays "Vérifier" (as in Frappe), the  -> forktool hotspots: erpnext/check-contextual-translations
+  cheque meaning lives under msgctxt "Mode of Payment" (US "Check" Mode of Payment) and the
+  bank-rule condition label under its DocType context (erpnext/contextual_translations.py,
+  dodock#112). A context-free "Chèque" leaked into every fieldtype Select in the desk.
 
 Portal users → Contact link port (PR #57211) — marker-less clobbers
 - supplier.py/customer.py top-level class bases stay bound at module level (the port
