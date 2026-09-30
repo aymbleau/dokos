@@ -201,3 +201,39 @@ class TestDokosJournalEntryLedgerUX(ERPNextTestSuite):
 			f"journal_entry_ledger.js calls je_ui.{missing} but journal_entry_ledger_ui.js does "
 			"not provide it — add the primitive to the façade (on EVERY branch) before using it",
 		)
+
+	def test_template_lines_are_fetched_through_the_parent_permission(self):
+		# `Journal Entry Template Account` is a child table with no permission rows: queried
+		# on its own, reportview checks it against itself and only Administrator passes
+		# ("Insufficient Permission"). `parent_doctype` makes the check use the template's
+		# roles. `parent:` is NOT the same kwarg — DatabaseQuery.execute() rejects it (TypeError).
+		overlay = frappe.read_file(
+			frappe.get_app_path("erpnext", "public", "js", "accounts", "journal_entry_ledger.js")
+		)
+		call = overlay.split('.get_list("Journal Entry Template Account", {', 1)
+		self.assertEqual(len(call), 2, "the ledger no longer fetches Journal Entry Template Account rows")
+		args = call[1].split("})", 1)[0]
+		self.assertIn('parent_doctype: "Journal Entry Template"', args)
+		self.assertNotRegex(args, r'(?m)^\s*parent:\s*"Journal Entry Template"')
+
+	def test_accounts_roles_can_read_template_lines(self):
+		from frappe.desk.reportview import execute
+
+		for role in ("Accounts User", "Accounts Manager"):
+			user = f"je-template-{role.lower().replace(' ', '-')}@example.com"
+			if not frappe.db.exists("User", user):
+				frappe.get_doc(
+					{"doctype": "User", "email": user, "first_name": role, "send_welcome_email": 0}
+				).insert(ignore_permissions=True)
+			frappe.get_doc("User", user).add_roles(role)
+
+			with self.set_user(user):
+				execute(
+					"Journal Entry Template Account",
+					parent_doctype="Journal Entry Template",
+					fields=["parent", "account"],
+					filters={"parenttype": "Journal Entry Template"},
+					limit=1,
+				)
+				with self.assertRaises(frappe.PermissionError):
+					execute("Journal Entry Template Account", fields=["parent"], limit=1)
