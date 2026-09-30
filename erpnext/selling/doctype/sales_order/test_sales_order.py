@@ -3800,6 +3800,33 @@ class TestSalesOrder(ERPNextTestSuite):
 		)
 		self.assertNotIn("shipping_contact_person", purchase_details)
 
+	# @dokos: an order created with its own contact must not borrow the default contact's details
+	def test_contact_details_come_from_the_order_contact(self):
+		default_contact = "_Test Contact for _Test Customer-_Test Customer"
+		order_contact = "_Test Contact 2 for _Test Customer-_Test Customer"
+		frappe.db.set_value(
+			"Contact", default_contact, {"is_primary_contact": 1, "mobile_no": "+32 470 00 00 00"}
+		)
+
+		so = make_sales_order(customer="_Test Customer", do_not_save=True)
+		so.contact_person = order_contact
+		so.insert()
+		so.submit()
+
+		for document in (so, make_sales_invoice(so.name)):
+			with self.subTest(doctype=document.doctype):
+				self.assertEqual(document.contact_display, "_Test Contact 2 for _Test Customer")
+				self.assertEqual(document.contact_email, "test_contact_two_customer@example.com")
+				self.assertFalse(document.contact_mobile)
+
+	# @dokos: naming a contact of another customer must not reveal that contact's details
+	def test_contact_details_of_another_customer_are_not_read(self):
+		so = make_sales_order(customer="_Test Customer 1", do_not_save=True)
+		so.contact_person = "_Test Contact 2 for _Test Customer-_Test Customer"
+		so.set_missing_values()
+
+		self.assertNotEqual(so.contact_email, "test_contact_two_customer@example.com")
+
 
 def compare_payment_schedules(doc, doc1, doc2):
 	for index, schedule in enumerate(doc1.get("payment_schedule")):
