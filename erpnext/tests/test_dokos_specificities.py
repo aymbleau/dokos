@@ -479,6 +479,23 @@ Purchase Invoice hold (PR #57825)
   (services/settlement.py), returns reopen the invoice (services/returns.py), Bank Transaction
   refreshes the orders of its Journal Entries, released orders stay in the cash flow forecast
   -> HERE (TestDokosPaymentOrderRelease); behaviour in payment_order/test_payment_order_release.py
+- Payment Order form UX: payment_order_dokos.js (progress strip, checks with "Add bank details",
+  SEPA file / release / cancel release buttons), purchase_invoice_dokos.js (Create > Payment Order)
+  and purchase_invoice_list_dokos.js ("Pay selected") registered in hooks.py; get_preflight,
+  create_payment_order_from_invoices, set_reference_bank_details whitelisted; total_amount,
+  number_of_transfers and row due_date; row bank_account not mandatory on draft
+  -> HERE (TestDokosPaymentOrderForms); behaviour in payment_order/test_payment_order.py
+  (TestCreatePaymentOrderFromInvoices) and test_payment_order_release.py (TestPaymentOrderPreflight)
+- Sepa Direct Debit collecting Sales Invoices (pain.008) through the transit account of the direct
+  debit settings: get_invoices_to_collect (company, one active mandate, not in another file),
+  accounts/sepa/file_builder.DirectDebitFileBuilder (validated XML, FRST/RCUR per mandate), release
+  on submit pays each customer from the transit account on the collection date, cancel reopens the
+  invoices and reverts the mandates, ONE clearing Journal Entry at bank reconciliation
+  (services/settlement.py, "Or reconcile from a direct debit file" on the bank reconciliation page),
+  returns reopen the invoices with the bank fee (services/returns.py); the legacy generation is
+  limited to the file's company and dated on the collection date
+  -> HERE (TestDokosSepaDirectDebitCollection); behaviour in
+  sepa_direct_debit/test_sepa_direct_debit_collection.py
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items falls back to stock UOM on an empty-UOM Item Price (dokos!10649; test deleted by
@@ -949,6 +966,7 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 )
 from erpnext.tests.dokos_specificities.payment_order import (
 	TestDokosPaymentOrderExecutionStatus,
+	TestDokosPaymentOrderForms,
 	TestDokosPaymentOrderFromPurchaseInvoice,
 	TestDokosPaymentOrderRelease,
 	TestDokosPaymentOrderValidation,
@@ -1000,6 +1018,7 @@ from erpnext.tests.dokos_specificities.sales_mapping import (
 	TestDokosQuotationMapperFlagsArgs,
 	TestDokosQuotationRevisionPort,
 )
+from erpnext.tests.dokos_specificities.sepa_direct_debit import TestDokosSepaDirectDebitCollection
 from erpnext.tests.dokos_specificities.setup import (
 	TestDokosCompanyRegionalValidation,
 	TestDokosDefaultWarehouseLookup,
@@ -1112,6 +1131,7 @@ __all__ = [
 	"TestDokosPaymentEntryPermissionSplit",
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderExecutionStatus",
+	"TestDokosPaymentOrderForms",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentOrderRelease",
 	"TestDokosPaymentOrderValidation",
@@ -1140,6 +1160,7 @@ __all__ = [
 	"TestDokosQuotationRevisionPort",
 	"TestDokosRepostAccountingLedger",
 	"TestDokosSalesOrderSubscription",
+	"TestDokosSepaDirectDebitCollection",
 	"TestDokosSetupDefaults",
 	"TestDokosShareLedgerPort",
 	"TestDokosShippingRule",

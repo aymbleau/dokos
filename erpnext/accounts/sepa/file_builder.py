@@ -14,6 +14,16 @@ Sepa Direct Debit created from an order both go through it.
   row records the identifier of its transaction (``Payment Order Reference.end_to_end_id``): the
   bank sends it back with a returned payment.
 - **Execution date**: the order's posting date, moved to today when it is in the past.
+
+``DirectDebitFileBuilder`` builds the pain.008 file of a Sepa Direct Debit that collects Sales
+Invoices (``sepa_direct_debit/services/collection.py``):
+
+- **Creditor**: the Settings' bank account, creditor identifier and instrument (CORE/B2B).
+- **Transactions**: one debit per customer and mandate, summing the customer's invoices (split
+  when the remittance information exceeds 140 characters), EndToEndId ``<file name>-<n>``.
+- **Sequence type**: ``OOFF``/``FNAL`` when the file asks for it, otherwise per mandate ``FRST``
+  for a mandate never collected and ``RCUR`` afterwards: sepaxml puts each sequence type in its
+  own payment information block, so one file can mix them.
 """
 
 import re
@@ -45,6 +55,40 @@ def normalize_iban(iban: str | None) -> str:
 
 def normalize_bic(bic: str | None) -> str:
 	return "".join(cstr(bic).split()).upper()
+
+
+def to_cents(amount) -> int:
+	return round(flt(amount, 2) * 100)
+
+
+def make_end_to_end_id(name: str, index: int) -> str:
+	"""``<name>-<index>``, at most 35 characters: the bank sends it back with a returned payment."""
+	suffix = f"-{index}"
+	return sepa_text(name)[: MAX_ID_LENGTH - len(suffix)] + suffix
+
+
+def split_remittance(rows, prefix: str | None, get_reference) -> list[dict]:
+	"""Group ``rows`` so that the remittance information of each group fits in 140 characters.
+
+	Returns ``[{"rows": [...], "description": "<prefix> / <ref>, <ref>"}]``; ``get_reference(row)``
+	gives the reference of a row sent to the counterparty.
+	"""
+	prefix = sepa_text(prefix)
+	head = f"{prefix} / " if prefix else ""
+	room = max(MAX_REMITTANCE_LENGTH - len(head), 1)
+
+	chunks = []
+	current_rows, current_text = [], ""
+	for row in rows:
+		reference = sepa_text(get_reference(row))[:room]
+		candidate = f"{current_text}, {reference}" if current_text else reference
+		if current_rows and len(candidate) > room:
+			chunks.append({"rows": current_rows, "description": head + current_text})
+			current_rows, candidate = [], reference
+		current_rows.append(row)
+		current_text = candidate
+	chunks.append({"rows": current_rows, "description": head + current_text})
+	return chunks
 
 
 def get_execution_date(posting_date=None):
@@ -270,30 +314,18 @@ class CreditTransferFileBuilder:
 
 	def _split_remittance(self, rows, references) -> list[dict]:
 		"""Group the rows so that each transfer's remittance information fits in 140 characters."""
-		prefix = sepa_text(self.settings.reference_prefix)
-		head = f"{prefix} / " if prefix else ""
-		room = max(MAX_REMITTANCE_LENGTH - len(head), 1)
-
-		chunks = []
-		current_rows, current_text = [], ""
-		for row in rows:
-			reference = sepa_text(references[row.name].get("reference") or row.reference_name)[:room]
-			candidate = f"{current_text}, {reference}" if current_text else reference
-			if current_rows and len(candidate) > room:
-				chunks.append({"rows": current_rows, "description": head + current_text})
-				current_rows, candidate = [], reference
-			current_rows.append(row)
-			current_text = candidate
-		chunks.append({"rows": current_rows, "description": head + current_text})
-		return chunks
+		return split_remittance(
+			rows,
+			self.settings.reference_prefix,
+			lambda row: references[row.name].get("reference") or row.reference_name,
+		)
 
 	def _end_to_end_id(self, index: int) -> str:
-		suffix = f"-{index}"
-		return sepa_text(self.order.name)[: MAX_ID_LENGTH - len(suffix)] + suffix
+		return make_end_to_end_id(self.order.name, index)
 
 	@staticmethod
 	def _cents(amount) -> int:
-		return round(flt(amount, 2) * 100)
+		return to_cents(amount)
 
 	def _get_payment(self, transaction) -> dict:
 		payment = {
@@ -301,6 +333,293 @@ class CreditTransferFileBuilder:
 			"IBAN": transaction.iban,
 			"amount": transaction.cents,
 			"execution_date": self.execution_date,
+			"description": transaction.description,
+			"endtoend_id": transaction.end_to_end_id,
+		}
+		if transaction.bic:
+			payment["BIC"] = transaction.bic
+		return payment
+
+
+# ----------------------------------------------------------------------
+# @dokos: direct debit (pain.008)
+# ----------------------------------------------------------------------
+
+SEQUENCE_TYPES = {"One-off": "OOFF", "First": "FRST", "Recurrent": "RCUR", "Final": "FNAL"}
+
+
+def get_active_mandates(customers) -> dict[str, list[str]]:
+	"""``{customer: [active non-GoCardless Sepa Mandates]}`` of the given customers."""
+	mandates = {}
+	if not customers:
+		return mandates
+	for mandate in frappe.get_all(
+		"Sepa Mandate",
+		filters={
+			"customer": ["in", list(set(customers))],
+			"status": "Active",
+			"registered_on_gocardless": 0,
+		},
+		fields=["name", "customer"],
+		order_by="name asc",
+	):
+		mandates.setdefault(mandate.customer, []).append(mandate.name)
+	return mandates
+
+
+def get_sequence_type(direct_debit_type: str | None, mandate) -> str:
+	"""OOFF/FNAL when the file asks for it; otherwise FRST for a mandate never collected, else RCUR."""
+	requested = SEQUENCE_TYPES.get(direct_debit_type or "")
+	if requested in ("OOFF", "FNAL"):
+		return requested
+	return "RCUR" if mandate.first_collected_on else "FRST"
+
+
+class DirectDebitFileBuilder:
+	"""Build the pain.008 file of a Sepa Direct Debit collecting Sales Invoices."""
+
+	def __init__(self, sepa_direct_debit):
+		if isinstance(sepa_direct_debit, str):
+			sepa_direct_debit = frappe.get_doc("Sepa Direct Debit", sepa_direct_debit)
+		self.doc = sepa_direct_debit
+		self.settings = frappe.get_doc("Sepa Direct Debit Settings", self.doc.settings)
+		if not (self.settings.schema or "").startswith("pain.008"):
+			frappe.throw(
+				_("Sepa Direct Debit Settings {0} is not a direct debit (pain.008) schema").format(
+					frappe.bold(self.settings.name)
+				)
+			)
+		if not self.doc.collection_date:
+			frappe.throw(_("Please set the Requested Collection Date"))
+		self.collection_date = getdate(self.doc.collection_date)
+		self.currency = self.doc.currency or frappe.get_cached_value(
+			"Company", self.doc.company, "default_currency"
+		)
+
+	# ------------------------------------------------------------------
+	# public API
+	# ------------------------------------------------------------------
+
+	def build(self, msg_id: str | None = None, validate: bool = True) -> tuple[bytes, dict]:
+		"""Return the XML file and its metadata ``{msg_id, total, count, collection_date, transactions}``."""
+		from sepaxml import SepaDD
+
+		transactions = self.get_transactions()
+		sepa = SepaDD(self._get_creditor_config(), schema=self.settings.schema, clean=True)
+		if msg_id:
+			sepa.msg_id = msg_id
+			sepa._xml.find(f"{sepa.root_el}/GrpHdr/MsgId").text = msg_id
+
+		for transaction in transactions:
+			sepa.add_payment(self._get_payment(transaction))
+
+		try:
+			xml = sepa.export(validate=validate)
+		except Exception as e:
+			frappe.throw(
+				_("The SEPA file of {0} is not valid: {1}").format(
+					frappe.bold(self.doc.name), cstr(e.__cause__ or e)
+				),
+				title=_("Invalid SEPA file"),
+			)
+
+		return xml, frappe._dict(
+			msg_id=sepa.msg_id,
+			total=flt(sum(t.cents for t in transactions) / 100.0, 2),
+			count=len(transactions),
+			collection_date=self.collection_date,
+			transactions=transactions,
+		)
+
+	def get_transactions(self) -> list[frappe._dict]:
+		"""The debits of the file, in the order of the rows, each with the rows (invoices) it collects."""
+		rows = [row for row in self.doc.payment_entries if row.payment_entry]
+		if not rows:
+			frappe.throw(_("{0} has no invoice to collect").format(frappe.bold(self.doc.name)))
+		for row in rows:
+			if row.payment_document != "Sales Invoice":
+				frappe.throw(
+					_("Row {0}: only Sales Invoices can be collected, not {1} {2}").format(
+						row.idx, _(row.payment_document), frappe.bold(row.payment_entry)
+					)
+				)
+
+		customers = self._get_customers(rows)
+		mandates = self._get_mandates(rows, customers)
+		groups = OrderedDict()
+		for row in rows:
+			groups.setdefault((customers[row.payment_entry], mandates[row.name].name), []).append(row)
+
+		transactions = []
+		for (customer, _mandate), group_rows in groups.items():
+			mandate = mandates[group_rows[0].name]
+			debtor = self._get_debtor(customer, mandate)
+			sequence_type = get_sequence_type(self.doc.direct_debit_type, mandate)
+			for chunk in split_remittance(
+				group_rows, self.settings.reference_prefix, lambda row: row.payment_entry
+			):
+				cents = sum(to_cents(row.amount) for row in chunk["rows"])
+				transactions.append(
+					frappe._dict(
+						end_to_end_id=make_end_to_end_id(self.doc.name, len(transactions) + 1),
+						customer=customer,
+						mandate=mandate.name,
+						mandate_id=debtor.mandate_id,
+						mandate_date=debtor.mandate_date,
+						sequence_type=sequence_type,
+						name=debtor.name,
+						iban=debtor.iban,
+						bic=debtor.bic,
+						cents=cents,
+						amount=flt(cents / 100.0, 2),
+						description=chunk["description"],
+						rows=[row.name for row in chunk["rows"]],
+					)
+				)
+		return transactions
+
+	# ------------------------------------------------------------------
+	# creditor
+	# ------------------------------------------------------------------
+
+	def _get_creditor_config(self) -> dict:
+		iban, bic = frappe.db.get_value(
+			"Bank Account", self.settings.bank_account, ["iban", "swift_number"]
+		) or (
+			None,
+			None,
+		)
+		if not normalize_iban(iban):
+			frappe.throw(
+				_("Please add an IBAN to the company bank account {0}").format(
+					frappe.bold(self.settings.bank_account)
+				)
+			)
+		creditor_id = cstr(self.settings.creditor_identifier).replace(" ", "").upper()
+		if not creditor_id:
+			frappe.throw(
+				_("Please set the Creditor Identifier of Sepa Direct Debit Settings {0}").format(
+					frappe.bold(self.settings.name)
+				)
+			)
+
+		config = {
+			"name": sepa_text(self.settings.company_name, MAX_NAME_LENGTH),
+			"IBAN": normalize_iban(iban),
+			"batch": bool(cint(self.doc.batch_booking)),
+			"currency": self.currency,
+			"creditor_id": creditor_id,
+			"instrument": self.settings.instrument or "CORE",
+		}
+		if normalize_bic(bic):
+			config["BIC"] = normalize_bic(bic)
+		elif self.settings.schema == "pain.008.001.02":
+			frappe.throw(
+				_("Please add a SWIFT Number to the company bank account {0}").format(
+					frappe.bold(self.settings.bank_account)
+				)
+			)
+		return config
+
+	# ------------------------------------------------------------------
+	# debtors
+	# ------------------------------------------------------------------
+
+	@staticmethod
+	def _get_customers(rows) -> dict[str, str]:
+		invoices = {row.payment_entry for row in rows}
+		return {
+			invoice.name: invoice.customer
+			for invoice in frappe.get_all(
+				"Sales Invoice", filters={"name": ["in", list(invoices)]}, fields=["name", "customer"]
+			)
+		}
+
+	def _get_mandates(self, rows, customers) -> dict[str, frappe._dict]:
+		"""``{row name: mandate}``: the mandate recorded on the row, else the customer's only active one."""
+		active = get_active_mandates(customers.values())
+		names = {}
+		for row in rows:
+			customer = customers.get(row.payment_entry)
+			if not customer:
+				frappe.throw(_("Row {0}: Sales Invoice {1} not found").format(row.idx, row.payment_entry))
+			if row.get("sepa_mandate"):
+				names[row.name] = row.sepa_mandate
+				continue
+			customer_mandates = active.get(customer, [])
+			if not customer_mandates:
+				frappe.throw(
+					_("Please create or activate a SEPA Mandate for customer {0}").format(
+						frappe.bold(customer)
+					)
+				)
+			if len(customer_mandates) > 1:
+				frappe.throw(
+					_(
+						"Customer {0} has several active mandates. Please keep only one active mandate."
+					).format(frappe.bold(customer))
+				)
+			names[row.name] = customer_mandates[0]
+
+		mandates = {
+			mandate.name: mandate
+			for mandate in frappe.get_all(
+				"Sepa Mandate",
+				filters={"name": ["in", list(set(names.values()))]},
+				fields=["name", "mandate", "customer", "creation_date", "bank_account", "first_collected_on"],
+			)
+		}
+		return {row: mandates[name] for row, name in names.items()}
+
+	def _get_debtor(self, customer: str, mandate) -> frappe._dict:
+		if not mandate.bank_account:
+			frappe.throw(
+				_("Please add a bank account in mandate {0} for customer {1}").format(
+					frappe.bold(mandate.name), frappe.bold(customer)
+				)
+			)
+		mandate_id = cstr(mandate.mandate).strip()
+		if not mandate_id or len(mandate_id) > MAX_ID_LENGTH:
+			frappe.throw(
+				_("Mandate {0}: the mandate reference must have between 1 and 35 characters").format(
+					frappe.bold(mandate.name)
+				)
+			)
+		if not mandate.creation_date:
+			frappe.throw(_("Mandate {0} has no signature date").format(frappe.bold(mandate.name)))
+
+		iban, bic = frappe.db.get_value("Bank Account", mandate.bank_account, ["iban", "swift_number"]) or (
+			None,
+			None,
+		)
+		if not normalize_iban(iban):
+			frappe.throw(
+				_("Please add an IBAN in bank account {0} for customer {1}").format(
+					frappe.bold(mandate.bank_account), frappe.bold(customer)
+				)
+			)
+		name = frappe.db.get_value("Customer", customer, "customer_name")
+		return frappe._dict(
+			name=sepa_text(name or customer, MAX_NAME_LENGTH),
+			iban=normalize_iban(iban),
+			bic=normalize_bic(bic),
+			mandate_id=mandate_id,
+			mandate_date=getdate(mandate.creation_date),
+		)
+
+	# ------------------------------------------------------------------
+	# transactions
+	# ------------------------------------------------------------------
+
+	def _get_payment(self, transaction) -> dict:
+		payment = {
+			"name": transaction.name,
+			"IBAN": transaction.iban,
+			"amount": transaction.cents,
+			"type": transaction.sequence_type,
+			"collection_date": self.collection_date,
+			"mandate_id": transaction.mandate_id,
+			"mandate_date": transaction.mandate_date,
 			"description": transaction.description,
 			"endtoend_id": transaction.end_to_end_id,
 		}

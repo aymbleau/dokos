@@ -89,8 +89,8 @@
    "reqd": 1
   },
   {
-   "depends_on": "eval:doc.schema && doc.schema.startsWith('pain.001')",
-   "description": "Balance sheet account the supplier payments are booked on when a Payment Order is released to the bank. It is cleared against the bank account when the bank transaction is reconciled. Leave empty to book the payments at reconciliation.",
+   "depends_on": "eval:doc.schema && (doc.schema.startsWith('pain.001') || doc.schema.startsWith('pain.008'))",
+   "description": "Balance sheet account the payments are booked on when a SEPA file is released to the bank: supplier payments of a Payment Order (pain.001), customer collections of a direct debit (pain.008). It is cleared against the bank account when the bank transaction is reconciled. Leave empty to book the payments at reconciliation.",
    "fieldname": "transit_account",
    "fieldtype": "Link",
    "label": "Transit Account",
@@ -105,7 +105,7 @@
    "link_fieldname": "settings"
   }
  ],
- "modified": "2026-09-30 12:00:00.000000",
+ "modified": "2026-09-30 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit Settings",

@@ -10,9 +10,115 @@ frappe.ui.form.on("Sepa Direct Debit", {
 		}
 	},
 	refresh: function (frm) {
-		if (frm.doc.docstatus == 0 && frm.doc.mode_of_payment) {
-			frm.trigger("add_payment_btn");
+		// @dokos: with a transit account on the Settings, a direct debit collects Sales Invoices
+		frm.trigger("set_collection_mode");
+		frm.trigger("show_collection_status");
+	},
+	settings(frm) {
+		frm.trigger("set_collection_mode");
+	},
+	set_collection_mode(frm) {
+		const is_direct_debit = (frm.doc.schema || "").startsWith("pain.008") && !frm.doc.payment_order;
+		const has_invoices = (frm.doc.payment_entries || []).some(
+			(row) => row.payment_document === "Sales Invoice"
+		);
+		const toggle = (is_collection) => {
+			frm.__is_collection = is_collection;
+			frm.toggle_display(["get_payment_entries", "include_generated_entries"], !is_collection);
+			if (frm.doc.docstatus != 0) return;
+			if (is_collection) {
+				frm.add_custom_button(__("Get invoices to collect"), () =>
+					frm.trigger("get_invoices_to_collect")
+				);
+			} else if (frm.doc.mode_of_payment) {
+				frm.trigger("add_payment_btn");
+			}
+		};
+		if (!is_direct_debit || !frm.doc.settings) {
+			toggle(false);
+		} else if (has_invoices || frm.doc.transit_account) {
+			toggle(true);
+		} else {
+			frappe.db
+				.get_value("Sepa Direct Debit Settings", frm.doc.settings, "transit_account")
+				.then((r) => toggle(!!r.message?.transit_account));
 		}
+	},
+	get_invoices_to_collect(frm) {
+		if (!frm.doc.company) {
+			frappe.msgprint(__("Please select a company"));
+			return;
+		}
+		const dialog = new frappe.ui.Dialog({
+			title: __("Get invoices to collect"),
+			fields: [
+				{
+					fieldtype: "HTML",
+					options: `<p class="text-muted">${__(
+						"Submitted Sales Invoices of the company with an outstanding amount, due between the two dates, whose customer has exactly one active SEPA mandate. Invoices already in another direct debit are left out."
+					)}</p>`,
+				},
+				{
+					fieldname: "from_date",
+					fieldtype: "Date",
+					label: __("Due From"),
+					default: frm.doc.from_date,
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "to_date",
+					fieldtype: "Date",
+					label: __("Due To"),
+					default: frm.doc.to_date,
+					reqd: 1,
+				},
+			],
+			primary_action_label: __("Get invoices"),
+			primary_action(values) {
+				dialog.hide();
+				frappe
+					.xcall(
+						"erpnext.accounts.doctype.sepa_direct_debit.services.collection.get_invoices_to_collect",
+						{
+							company: frm.doc.company,
+							from_date: values.from_date,
+							to_date: values.to_date,
+							currency: frm.doc.currency,
+							sepa_direct_debit: frm.is_new() ? null : frm.doc.name,
+						}
+					)
+					.then((rows) => {
+						frm.set_value("from_date", values.from_date);
+						frm.set_value("to_date", values.to_date);
+						frm.clear_table("payment_entries");
+						(rows || []).forEach((row) => frm.add_child("payment_entries", row));
+						frm.set_value(
+							"total_amount",
+							(rows || []).reduce((total, row) => total + flt(row.amount), 0)
+						);
+						frm.refresh_field("payment_entries");
+						if (!(rows || []).length) {
+							frappe.show_alert({ message: __("No invoice to collect"), indicator: "orange" });
+						}
+					});
+			},
+		});
+		dialog.show();
+	},
+	show_collection_status(frm) {
+		if (frm.doc.docstatus != 1 || !frm.doc.transit_account) return;
+		const rows = frm.doc.payment_entries || [];
+		const count = (status) => rows.filter((row) => row.execution_status === status).length;
+		const status = frm.doc.clearing_journal_entry
+			? __("Credited by the bank ({0})", [frm.doc.clearing_journal_entry])
+			: __("Released: waiting for the bank credit");
+		frm.dashboard.set_headline(
+			`${status} &middot; ${__("{0} released, {1} executed, {2} returned", [
+				count("Released"),
+				count("Executed"),
+				count("Returned"),
+			])}`
+		);
 	},
 	company: function (frm) {
 		if (frm.doc.company) {
@@ -51,7 +157,11 @@ frappe.ui.form.on("Sepa Direct Debit", {
 	},
 	generate_xml_file: function (frm) {
 		// @dokos: any credit transfer schema (pain.001.*) needs no direct debit type
-		if ((frm.doc.schema || "").startsWith("pain.001") || frm.doc.direct_debit_type) {
+		if (
+			(frm.doc.schema || "").startsWith("pain.001") ||
+			frm.doc.direct_debit_type ||
+			frm.__is_collection
+		) {
 			frm.save();
 			return frappe.call({
 				method: "generate_xml_file",
@@ -71,7 +181,7 @@ frappe.ui.form.on("Sepa Direct Debit", {
 		}
 	},
 	mode_of_payment(frm) {
-		if (frm.doc.docstatus == 0 && frm.doc.mode_of_payment) {
+		if (frm.doc.docstatus == 0 && frm.doc.mode_of_payment && !frm.__is_collection) {
 			frm.trigger("add_payment_btn");
 		}
 	},

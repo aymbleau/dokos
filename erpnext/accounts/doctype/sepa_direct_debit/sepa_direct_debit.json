@@ -32,6 +32,8 @@
   "message_id",
   "file_version",
   "file_hash",
+  "transit_account",
+  "clearing_journal_entry",
   "amended_from"
  ],
  "fields": [
@@ -125,6 +127,7 @@
   },
   {
    "depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
+   "description": "For a collection of Sales Invoices, First or Recurrent is chosen for each mandate (First for a mandate never collected, Recurrent afterwards); One-off and Final apply to every debit of the file.",
    "fieldname": "direct_debit_type",
    "fieldtype": "Select",
    "label": "Direct Debit Type",
@@ -206,12 +209,31 @@
    "label": "File Hash (SHA-256)",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "depends_on": "transit_account",
+   "description": "The customer collections of this file are booked on this account at release, until the bank credits the file.",
+   "fieldname": "transit_account",
+   "fieldtype": "Link",
+   "label": "Transit Account",
+   "no_copy": 1,
+   "options": "Account",
+   "read_only": 1
+  },
+  {
+   "depends_on": "clearing_journal_entry",
+   "fieldname": "clearing_journal_entry",
+   "fieldtype": "Link",
+   "label": "Clearing Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
   }
  ],
  "icon": "fa fa-check",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-30 12:00:00.000000",
+ "modified": "2026-09-30 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit",

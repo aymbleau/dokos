@@ -10,7 +10,16 @@
   "amount",
   "column_break_5",
   "posting_date",
-  "reference_date"
+  "reference_date",
+  "collection_section",
+  "sepa_mandate",
+  "sequence_type",
+  "end_to_end_id",
+  "execution_status",
+  "column_break_collection",
+  "collection_payment_entry",
+  "return_journal_entry",
+  "return_reason_code"
  ],
  "fields": [
   {
@@ -70,10 +79,77 @@
    "fieldtype": "Date",
    "label": "Reference Date",
    "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.payment_document=='Sales Invoice'",
+   "fieldname": "collection_section",
+   "fieldtype": "Section Break",
+   "label": "Collection"
+  },
+  {
+   "fieldname": "sepa_mandate",
+   "fieldtype": "Link",
+   "label": "Sepa Mandate",
+   "no_copy": 1,
+   "options": "Sepa Mandate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sequence_type",
+   "fieldtype": "Select",
+   "label": "Sequence Type",
+   "no_copy": 1,
+   "options": "\nFRST\nRCUR\nOOFF\nFNAL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "end_to_end_id",
+   "fieldtype": "Data",
+   "label": "End to End ID",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "execution_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Execution Status",
+   "no_copy": 1,
+   "options": "\nReleased\nExecuted\nReturned",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_collection",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "collection_payment_entry",
+   "fieldtype": "Link",
+   "label": "Collection Payment Entry",
+   "no_copy": 1,
+   "options": "Payment Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_journal_entry",
+   "fieldtype": "Link",
+   "label": "Return Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_reason_code",
+   "fieldtype": "Data",
+   "label": "Return Reason Code",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "istable": 1,
- "modified": "2019-10-11 11:48:47.704871",
+ "modified": "2026-09-30 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit Details",

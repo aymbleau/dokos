@@ -41,7 +41,8 @@ class SepaDirectDebitSettings(Document):
 		self.validate_transit_account()  # @dokos
 
 	def validate_transit_account(self):  # @dokos
-		"""The transit account holds released supplier payments until the bank books them.
+		"""The transit account holds released payments until the bank books them: supplier payments
+		of a Payment Order (pain.001) or customer collections of a direct debit (pain.008).
 
 		It must be a ledger (non-group) balance sheet account of the company, and neither a bank/cash
 		account (the payments would look settled) nor a party account (every line would need a party).
@@ -49,7 +50,7 @@ class SepaDirectDebitSettings(Document):
 		if not self.transit_account:
 			return
 
-		if not (self.schema or "").startswith("pain.001"):
+		if not (self.schema or "").startswith(("pain.001", "pain.008")):
 			self.transit_account = None
 			return
 

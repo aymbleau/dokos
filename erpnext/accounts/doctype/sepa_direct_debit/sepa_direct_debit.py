@@ -26,6 +26,7 @@ class SepaDirectDebit(Document):
 
 		amended_from: DF.Link | None
 		batch_booking: DF.Check
+		clearing_journal_entry: DF.Link | None
 		collection_date: DF.Date | None
 		company: DF.Link
 		currency: DF.Link
@@ -43,6 +44,7 @@ class SepaDirectDebit(Document):
 		settings: DF.Link
 		to_date: DF.Date | None
 		total_amount: DF.Currency
+		transit_account: DF.Link | None
 	# end: auto-generated types
 
 	def validate(self):
@@ -50,6 +52,10 @@ class SepaDirectDebit(Document):
 		for entry in self.payment_entries:
 			self.total_amount += flt(entry.amount)
 		self.validate_collection_date()
+		if self.is_direct_debit_collection():  # @dokos
+			from erpnext.accounts.doctype.sepa_direct_debit.services.collection import validate_collection
+
+			validate_collection(self)
 
 	def validate_collection_date(self):
 		# A collection date in the past gets the whole file rejected by the bank.
@@ -69,10 +75,29 @@ class SepaDirectDebit(Document):
 
 				write_sepa_file(self)
 			return
+		# @dokos: a collection of Sales Invoices is released to the bank through the transit account
+		if self.is_direct_debit_collection():
+			from erpnext.accounts.doctype.sepa_direct_debit.services.collection import release_direct_debit
+
+			release_direct_debit(self)
+			return
 		self.generate_xml_file()
+
+	def on_cancel(self):  # @dokos
+		if self.is_direct_debit_collection() and self.transit_account:
+			from erpnext.accounts.doctype.sepa_direct_debit.services.collection import (
+				cancel_direct_debit_release,
+			)
+
+			cancel_direct_debit_release(self)
 
 	def is_payment_order_credit_transfer(self) -> bool:  # @dokos
 		return bool(self.payment_order and (self.schema or "").startswith("pain.001"))
+
+	def is_direct_debit_collection(self) -> bool:  # @dokos
+		from erpnext.accounts.doctype.sepa_direct_debit.services.collection import is_collection
+
+		return is_collection(self)
 
 	@frappe.whitelist()
 	def get_payment_entries(self):
@@ -132,6 +157,12 @@ class SepaDirectDebit(Document):
 
 		if self.is_payment_order_credit_transfer():  # @dokos: one implementation, the file builder
 			return self.write_payment_order_file()
+		if self.is_direct_debit_collection():  # @dokos: draft pain.008 file of a collection
+			from erpnext.accounts.doctype.sepa_direct_debit.services.collection import write_direct_debit_file
+
+			if self.docstatus != 0:
+				frappe.throw(_("The SEPA file of a submitted record cannot be regenerated"))
+			return write_direct_debit_file(self).file_url
 
 		sepa_settings = frappe.get_doc("Sepa Direct Debit Settings", self.settings)
 		company_iban, company_bic = frappe.db.get_value(
@@ -364,6 +395,7 @@ class SepaDirectDebit(Document):
 			open_invoices = frappe.get_all(
 				"Sales Invoice",
 				filters={
+					"company": self.company,  # @dokos: only the invoices of the file's company
 					"status": ["in", ("Unpaid", "Overdue")],
 					"due_date": ["between", (self.from_date, self.to_date)],
 				},
@@ -380,6 +412,8 @@ class SepaDirectDebit(Document):
 						open_invoice.customer[:10] + "/" + open_invoice.name
 					)  # Must be limited to 35 characters
 					payment_entry.reference_date = open_invoice.due_date
+					if self.collection_date:  # @dokos: the money arrives on the collection date
+						payment_entry.posting_date = self.collection_date
 					payment_entry.insert()
 					payment_entry.submit()
 
