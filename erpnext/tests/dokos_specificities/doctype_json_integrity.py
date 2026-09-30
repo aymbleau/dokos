@@ -162,24 +162,50 @@ class TestDokosIconsResolve(ERPNextTestSuite):
 		"setting-gear",
 		"stock",
 		"support",
+		# legacy Workspace Sidebar header_icons, already unresolved on develop when header_icon
+		# joined the scan (MR !12200) -- same baseline rule
+		"organization",
+		"project",
+		"quality",
 	}
 
 	LEGACY_PREFIXES = ("fa ", "fa-", "icon-", "es-", "octicon")
 
 	@staticmethod
-	def _available_icons() -> set:
+	def _erpnext_sprites() -> list[str]:
+		"""The sprites erpnext injects into the desk itself, through its ``app_include_icons`` hook.
+
+		@dokos: an icon erpnext ships in its own sprite resolves as surely as a lucide one (MR !12200,
+		upstream PR #59590, added ``module-icons.svg`` for the dual-tone dock and sidebar icons). Read
+		from the hook, not from ``public/icons/``, so a sprite that is on disk but never loaded -- the
+		icon still renders as nothing -- does not count.
+		"""
+		sprites = []
+		for url in frappe.get_hooks("app_include_icons", app_name="erpnext"):
+			prefix = "/assets/erpnext/"
+			if url.startswith(prefix):
+				# not frappe.get_app_path(...): it scrubs every segment, turning "module-icons" into "module_icons"
+				sprites.append(
+					os.path.join(frappe.get_app_path("erpnext"), "public", *url[len(prefix) :].split("/"))
+				)
+		return sprites
+
+	@classmethod
+	def _available_icons(cls) -> set:
 		icons = set()
 		icons_dir = os.path.join(frappe.get_app_path("frappe"), "public", "icons")
-		for path in glob(os.path.join(icons_dir, "**", "*.svg"), recursive=True):
+		for path in glob(os.path.join(icons_dir, "**", "*.svg"), recursive=True) + cls._erpnext_sprites():
 			with open(path, errors="ignore") as f:
 				icons |= set(re.findall(r'id="icon-([^"]+)"', f.read()))
 		return icons
 
 	def _walk_icons(self, node, found):
 		if isinstance(node, dict):
-			icon = node.get("icon")
-			if isinstance(icon, str) and icon:
-				found.add(icon)
+			# @dokos: a Sidebar's header_icon is drawn through the same frappe.utils.icon() sprite lookup
+			for key in ("icon", "header_icon"):
+				icon = node.get(key)
+				if isinstance(icon, str) and icon:
+					found.add(icon)
 			for value in node.values():
 				self._walk_icons(value, found)
 		elif isinstance(node, list):
