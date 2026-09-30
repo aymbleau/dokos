@@ -283,6 +283,35 @@ class TestSubscription(ERPNextTestSuite):
 		sales_invoice = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
 		self.assertEqual(len(sales_invoice), 0)
 
+	# @dokos: generated documents must not mix the subscription's contact with the default one
+	def test_generated_documents_keep_the_subscription_contact_details(self):
+		"""On a customer shared by several people, the default contact is someone else: their
+		name and mobile number must not end up beside the subscription's own contact."""
+		default_contact = "_Test Contact for _Test Customer-_Test Customer"
+		subscription_contact = "_Test Contact 2 for _Test Customer-_Test Customer"
+		frappe.db.set_value(
+			"Contact", default_contact, {"is_primary_contact": 1, "mobile_no": "+32 470 00 00 00"}
+		)
+
+		subscription = create_subscription(
+			**{
+				"start": today(),
+				"recurrence_period": "Daily",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+				"contact_person": subscription_contact,
+			}
+		)
+		subscription.process()
+
+		for doctype in ("Sales Order", "Sales Invoice"):
+			document = frappe.get_last_doc(doctype, {"subscription": subscription.name})
+			with self.subTest(doctype=doctype):
+				self.assertEqual(document.contact_person, subscription_contact)
+				self.assertEqual(document.contact_display, "_Test Contact 2 for _Test Customer")
+				self.assertEqual(document.contact_email, "test_contact_two_customer@example.com")
+				self.assertFalse(document.contact_mobile)
+
 	def test_no_upfront_invoice_for_future_period(self):
 		"""A subscription whose first period starts in the future must not
 		generate an invoice upfront, even with generate_invoice_before_payment
@@ -1411,6 +1440,7 @@ def create_subscription(*args, **kwargs):
 	subscription.customer = "_Test Customer"
 	subscription.company = "_Test Company"
 	subscription.currency = "INR"
+	subscription.contact_person = kwargs.get("contact_person")  # @dokos
 
 	subscription.start = kwargs.get("start") or today()
 
