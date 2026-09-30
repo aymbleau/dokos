@@ -7,7 +7,101 @@ reconciliation) create the Payment Entries of an order. They record the entry on
 Payment Order Reference row they pay, so running them again never pays a row twice.
 """
 
+from itertools import groupby
+
 import frappe
+from frappe.utils import flt
+
+
+def make_supplier_payment_entries(
+	payment_order,
+	rows,
+	paid_from: str | None = None,
+	posting_date=None,
+	company_bank_account: str | None = None,
+) -> list:
+	"""Create and submit one Payment Entry per supplier of the given rows, and link it to them.
+
+	- ``paid_from``: the account the payments leave; the order's bank account by default, the
+	  transit account when the order is released to the bank;
+	- ``posting_date``: today by default (the execution date at release, the bank transaction date
+	  at reconciliation);
+	- ``company_bank_account``: the company Bank Account set on the entries (none for transit
+	  entries: they never reach the bank and must not be offered in the bank reconciliation).
+	"""
+	payment_entries = []
+	for _supplier, group in groupby(
+		sorted(rows, key=lambda row: row.supplier or ""), lambda row: row.supplier
+	):
+		entries = list(group)
+		payment_entry = build_supplier_payment_entry(
+			payment_order,
+			entries,
+			paid_from=paid_from,
+			posting_date=posting_date,
+			company_bank_account=company_bank_account,
+		)
+		payment_entry.insert()
+		payment_entry.submit()
+		link_payment_entry(entries, payment_entry.name)
+		payment_entries.append(payment_entry)
+	return payment_entries
+
+
+def build_supplier_payment_entry(
+	payment_order,
+	rows,
+	paid_from: str | None = None,
+	posting_date=None,
+	company_bank_account: str | None = None,
+):
+	"""A draft Payment Entry paying the rows of one supplier, each row for its own amount."""
+	from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+	from erpnext.accounts.utils import get_account_currency
+
+	paid_from = paid_from or payment_order.account
+	supplier = rows[0].supplier
+	payment_entry = get_payment_entry(
+		rows[0].reference_doctype,
+		rows[0].reference_name,
+		party_amount=sum(flt(row.amount) for row in rows),
+		bank_account=paid_from,
+		reference_date=payment_order.posting_date,
+	)
+	if posting_date:
+		payment_entry.posting_date = posting_date
+	payment_entry.mode_of_payment = frappe.get_cached_value("Supplier", supplier, "mode_of_payment")
+	payment_entry.bank_account = company_bank_account
+	if paid_from and payment_entry.paid_from != paid_from:
+		# the invoice's mode of payment takes precedence over `bank_account` in get_payment_entry
+		payment_entry.paid_from = paid_from
+		payment_entry.paid_from_account_currency = get_account_currency(paid_from)
+		payment_entry.paid_from_account_type = frappe.get_cached_value("Account", paid_from, "account_type")
+	if len(party_bank_accounts := {row.bank_account for row in rows}) == 1:
+		payment_entry.party_bank_account = party_bank_accounts.pop()
+
+	# get_payment_entry allocates the whole party amount to the first reference
+	for reference in payment_entry.references:
+		if (reference.reference_doctype, reference.reference_name) == (
+			rows[0].reference_doctype,
+			rows[0].reference_name,
+		):
+			reference.allocated_amount = rows[0].amount
+
+	for row in rows[1:]:
+		payment_entry.append(
+			"references",
+			{
+				"reference_doctype": row.reference_doctype,
+				"reference_name": row.reference_name,
+				"allocated_amount": row.amount,
+			},
+		)
+
+	payment_entry.reference_no = (supplier or "")[:10] + "/" + payment_order.name  # at most 35 characters
+	payment_entry.reference_date = posting_date or payment_order.posting_date
+	payment_entry.payment_order = payment_order.name
+	return payment_entry
 
 
 def get_unpaid_references(payment_order) -> list:

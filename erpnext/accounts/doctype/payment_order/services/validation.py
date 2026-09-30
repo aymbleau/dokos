@@ -151,7 +151,9 @@ def _check_duplicates(doc, rows) -> list[dict]:
 
 
 def _check_other_open_orders(doc, rows) -> list[dict]:
-	"""A document can only be in one open (submitted, not executed) Payment Order at a time."""
+	"""A document can only be in one open (submitted, not executed) Payment Order at a time.
+
+	A row whose payment was returned by the bank doesn't hold its document any more."""
 	keys = {key for row in rows if (key := _reference_key(doc, row))}
 	if not keys:
 		return []
@@ -172,6 +174,11 @@ def _check_other_open_orders(doc, rows) -> list[dict]:
 		.where(PaymentOrderReference.parenttype == "Payment Order")
 		.where(PaymentOrder.docstatus == 1)
 		.where(PaymentOrder.status.isnull() | (PaymentOrder.status != "Executed"))
+		# a returned payment leaves its document open again
+		.where(
+			PaymentOrderReference.execution_status.isnull()
+			| (PaymentOrderReference.execution_status != "Returned")
+		)
 	)
 	if doc.name:
 		query = query.where(PaymentOrder.name != doc.name)

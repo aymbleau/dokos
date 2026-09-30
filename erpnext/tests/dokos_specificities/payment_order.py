@@ -109,8 +109,76 @@ class TestDokosPaymentOrderValidation(ERPNextTestSuite):
 
 	def test_batch_payments_record_their_payment_entry(self):
 		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+		from erpnext.accounts.doctype.payment_order.services import payments
 
 		source = inspect.getsource(PaymentOrder)
 		self.assertIn("get_unpaid_references(self)", source)
-		self.assertIn("link_payment_entry(entries, payment_entry.name)", source)
-		self.assertIn("bank_account=self.account", source)
+		self.assertIn("make_supplier_payment_entries(", source)
+		self.assertIn("paid_from=self.account", source)
+		# the shared helper pays each row for its own amount and records its Payment Entry
+		helper = inspect.getsource(payments)
+		self.assertIn("link_payment_entry(entries, payment_entry.name)", helper)
+		self.assertIn('"allocated_amount": row.amount', helper)
+
+
+class TestDokosPaymentOrderRelease(ERPNextTestSuite):
+	"""@dokos: SEPA release of a Payment Order through a transit (clearing) account.
+
+	At release (``payment_order/services/release.py``) the pain.001 file is built by
+	``accounts/sepa/file_builder.py`` and frozen on the order's Sepa Direct Debit record, and every
+	supplier is paid from the transit account of the credit transfer settings, dated the execution
+	date. The bank line is matched with ONE Journal Entry Dr transit / Cr bank
+	(``services/settlement.py``) instead of Payment Entries; a returned transfer is booked by
+	``services/returns.py``. Without transit account, the Payment Entries created at reconciliation
+	are dated on the bank transaction date. Behaviour: payment_order/test_payment_order_release.py."""
+
+	def test_order_actions_are_whitelisted(self):
+		from erpnext.accounts.doctype.payment_order import payment_order
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+
+		for name in ("generate_sepa_file", "release_to_bank", "cancel_release", "record_return"):
+			method = getattr(PaymentOrder, name, None)
+			self.assertTrue(callable(method), f"@dokos PaymentOrder.{name} dropped")
+			self.assertIn(method, frappe.whitelisted, f"PaymentOrder.{name} must stay whitelisted")
+		self.assertIn(payment_order.get_payment_order_file, frappe.whitelisted)
+
+	def test_release_pays_from_the_transit_account(self):
+		from erpnext.accounts.doctype.payment_order.services import release
+
+		source = inspect.getsource(release)
+		self.assertIn("paid_from=transit_account, posting_date=execution_date", source)
+		self.assertIn("for_update=True", source)
+		self.assertIn('order.db_set("status", "Released")', source)
+
+	def test_reconciliation_clears_the_transit_account(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			PaymentOrderReconciliation,
+			get_matching_payment_order,
+		)
+
+		source = inspect.getsource(PaymentOrderReconciliation)
+		self.assertIn("if self.payment_order.transit_account:", source)
+		self.assertIn("get_clearing_vouchers(self.payment_order, self.bank_transaction)", source)
+		self.assertIn("posting_date=self.bank_transaction.date", source)
+		self.assertIn("clearing_journal_entry", inspect.getsource(get_matching_payment_order))
+
+	def test_bank_transaction_refreshes_orders_of_journal_entries(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		source = inspect.getsource(BankTransaction)
+		self.assertIn("get_payment_orders_for_journal_entries", source)
+		self.assertIn("_journal_entries_before_cancel", source)
+
+	def test_sepa_direct_debit_of_an_order_uses_the_builder(self):
+		from erpnext.accounts.doctype.sepa_direct_debit.sepa_direct_debit import SepaDirectDebit
+
+		source = inspect.getsource(SepaDirectDebit)
+		self.assertIn("return self.write_payment_order_file()", source)
+		self.assertIn("if self.is_payment_order_credit_transfer():", source)
+		self.assertIn("write_sepa_file(self)", source)
+
+	def test_released_orders_stay_in_the_cash_flow_forecast(self):
+		from erpnext.accounts.cash_flow_forecast.providers import payment_orders
+
+		self.assertIn("Released", payment_orders.OPEN_STATUSES)
+		self.assertIn("is_released_via_transit", inspect.getsource(payment_orders.PaymentOrders))

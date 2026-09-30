@@ -191,6 +191,7 @@ class BankTransaction(StatusUpdater):
 	def before_cancel(self):
 		# @dokos: collect linked payment orders before clearing entries
 		self._payment_entries_before_cancel = self._get_allocated_payment_entries()
+		self._journal_entries_before_cancel = self._get_allocated_payment_entries(doctype="Journal Entry")
 
 		for entry in self.payment_entries:
 			self.set_unreconciled_amount(entry, False)
@@ -208,16 +209,18 @@ class BankTransaction(StatusUpdater):
 		self.set_status()
 		self._update_linked_payment_orders()  # @dokos
 
-	def _get_allocated_payment_entries(self, doc=None) -> set[str]:  # @dokos
+	def _get_allocated_payment_entries(self, doc=None, doctype: str = "Payment Entry") -> set[str]:  # @dokos
 		return {
 			row.payment_entry
 			for row in (doc or self).get("payment_entries") or []
-			if row.payment_document == "Payment Entry"
+			if row.payment_document == doctype
 		}
 
 	def _update_linked_payment_orders(self, doc_before_save=None) -> None:  # @dokos
-		"""Refresh the execution status of the Payment Orders paid by the (un)reconciled Payment Entries."""
+		"""Refresh the execution status of the Payment Orders paid by the (un)reconciled Payment Entries,
+		or cleared/returned by the (un)reconciled Journal Entries."""
 		from erpnext.accounts.doctype.payment_order.payment_order import (
+			get_payment_orders_for_journal_entries,
 			get_payment_orders_for_payment_entries,
 			update_payment_orders_execution_status,
 		)
@@ -225,10 +228,17 @@ class BankTransaction(StatusUpdater):
 		payment_entries = getattr(self, "_payment_entries_before_cancel", set()) | (
 			self._get_allocated_payment_entries()
 		)
+		journal_entries = getattr(self, "_journal_entries_before_cancel", set()) | (
+			self._get_allocated_payment_entries(doctype="Journal Entry")
+		)
 		if doc_before_save:
 			payment_entries |= self._get_allocated_payment_entries(doc_before_save)
+			journal_entries |= self._get_allocated_payment_entries(doc_before_save, "Journal Entry")
 
-		update_payment_orders_execution_status(get_payment_orders_for_payment_entries(payment_entries))
+		update_payment_orders_execution_status(
+			get_payment_orders_for_payment_entries(payment_entries)
+			| get_payment_orders_for_journal_entries(journal_entries)
+		)
 
 	def add_payment_entries(self, vouchers, is_new_voucher: bool = False):
 		"""

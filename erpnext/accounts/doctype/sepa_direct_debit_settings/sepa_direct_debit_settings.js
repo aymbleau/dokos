@@ -11,5 +11,16 @@ frappe.ui.form.on("Sepa Direct Debit Settings", {
 				},
 			};
 		});
+		// @dokos: the transit (clearing) account of released Payment Orders
+		frm.set_query("transit_account", function () {
+			return {
+				filters: {
+					company: frm.doc.company,
+					is_group: 0,
+					report_type: "Balance Sheet",
+					account_type: ["not in", ["Bank", "Cash", "Receivable", "Payable"]],
+				},
+			};
+		});
 	},
 });

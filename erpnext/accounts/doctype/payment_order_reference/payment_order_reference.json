@@ -12,6 +12,10 @@
   "supplier",
   "payment_request",
   "payment_entry",
+  "execution_status",
+  "end_to_end_id",
+  "return_journal_entry",
+  "return_reason_code",
   "mode_of_payment",
   "bank_account_details",
   "bank_account",
@@ -114,12 +118,45 @@
    "fieldtype": "Link",
    "label": "Payment Entry",
    "options": "Payment Entry",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "execution_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Execution Status",
+   "no_copy": 1,
+   "options": "\nOrdered\nReleased\nExecuted\nReturned",
+   "read_only": 1
+  },
+  {
+   "fieldname": "end_to_end_id",
+   "fieldtype": "Data",
+   "label": "End-to-End ID",
+   "no_copy": 1,
+   "read_only": 1,
+   "description": "Identifier of the transfer in the SEPA file, sent back by the bank with a returned payment"
+  },
+  {
+   "fieldname": "return_journal_entry",
+   "fieldtype": "Link",
+   "label": "Return Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_reason_code",
+   "fieldtype": "Data",
+   "label": "Return Reason Code",
+   "no_copy": 1,
    "read_only": 1
   }
  ],
  "istable": 1,
  "links": [],
- "modified": "2024-03-27 13:10:10.347330",
+ "modified": "2026-09-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Order Reference",

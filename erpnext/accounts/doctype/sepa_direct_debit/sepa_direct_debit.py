@@ -30,8 +30,11 @@ class SepaDirectDebit(Document):
 		company: DF.Link
 		currency: DF.Link
 		direct_debit_type: DF.Literal["", "One-off", "First", "Recurrent", "Final"]
+		file_hash: DF.Data | None
+		file_version: DF.Int
 		from_date: DF.Date | None
 		include_generated_entries: DF.Check
+		message_id: DF.Data | None
 		mode_of_payment: DF.Link
 		naming_series: DF.Literal["ACC-SEPA-.YYYY.-"]
 		payment_entries: DF.Table[SepaDirectDebitDetails]
@@ -58,7 +61,18 @@ class SepaDirectDebit(Document):
 			)
 
 	def on_submit(self):
+		# @dokos: the file of a Payment Order is built (and frozen) by its release: submitting the
+		# record must not produce a second attachment with another message id
+		if self.is_payment_order_credit_transfer():
+			if not self.message_id:
+				from erpnext.accounts.doctype.payment_order.services.release import write_sepa_file
+
+				write_sepa_file(self)
+			return
 		self.generate_xml_file()
+
+	def is_payment_order_credit_transfer(self) -> bool:  # @dokos
+		return bool(self.payment_order and (self.schema or "").startswith("pain.001"))
 
 	@frappe.whitelist()
 	def get_payment_entries(self):
@@ -115,6 +129,9 @@ class SepaDirectDebit(Document):
 	@frappe.whitelist()
 	def generate_xml_file(self):
 		from sepaxml import SepaDD, SepaTransfer
+
+		if self.is_payment_order_credit_transfer():  # @dokos: one implementation, the file builder
+			return self.write_payment_order_file()
 
 		sepa_settings = frappe.get_doc("Sepa Direct Debit Settings", self.settings)
 		company_iban, company_bic = frappe.db.get_value(
@@ -220,7 +237,18 @@ class SepaDirectDebit(Document):
 
 		return sepa_export
 
+	def write_payment_order_file(self) -> str:  # @dokos
+		"""Build the credit transfer file of the source Payment Order (see accounts/sepa/file_builder.py)."""
+		from erpnext.accounts.doctype.payment_order.services.release import write_sepa_file
+
+		if self.docstatus != 0:
+			frappe.throw(_("The SEPA file of a submitted record cannot be regenerated"))
+		return write_sepa_file(self)
+
 	def add_credit_transfer_payments(self, sepa, sepa_settings):
+		if self.payment_order:  # @dokos: a Payment Order's file is built by CreditTransferFileBuilder
+			return self.write_payment_order_file()
+
 		payment_order_date = frappe.db.get_value("Payment Order", self.payment_order, "posting_date")
 		order_bank_accounts = self.get_payment_order_bank_accounts()  # @dokos
 		for payment_entry in self.payment_entries:
@@ -288,11 +316,24 @@ class SepaDirectDebit(Document):
 			).format(row.idx, _(row.payment_document), frappe.bold(row.payment_entry))
 		)
 
-	def save_sepa_export(self, sepa_export, replace=False):
+	def save_sepa_export(self, sepa_export, replace=True):
+		# @dokos: one file per record, replaced when it is generated again
+		if replace:
+			for previous in frappe.get_all(
+				"File",
+				filters={
+					"attached_to_doctype": self.doctype,
+					"attached_to_name": self.name,
+					"file_name": ["like", f"{self.name}-%.xml"],
+				},
+				pluck="name",
+			):
+				frappe.delete_doc("File", previous, ignore_permissions=True)
+
 		_file = frappe.get_doc(
 			{
 				"doctype": "File",
-				"file_name": self.name + "-" + str(now_datetime()) + ".xml",
+				"file_name": self.name + "-" + (self.message_id or str(now_datetime())) + ".xml",
 				"attached_to_doctype": self.doctype,
 				"attached_to_name": self.name,
 				"is_private": True,
@@ -300,6 +341,7 @@ class SepaDirectDebit(Document):
 			}
 		)
 		_file.save()
+		return _file
 
 	@frappe.whitelist()
 	def create_sepa_payment_entries(self):

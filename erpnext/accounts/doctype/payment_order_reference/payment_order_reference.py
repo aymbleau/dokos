@@ -17,6 +17,8 @@ class PaymentOrderReference(Document):
 		account: DF.Link | None
 		amount: DF.Currency
 		bank_account: DF.Link
+		end_to_end_id: DF.Data | None
+		execution_status: DF.Literal["", "Ordered", "Released", "Executed", "Returned"]
 		mode_of_payment: DF.Link | None
 		parent: DF.Data
 		parentfield: DF.Data
@@ -26,6 +28,8 @@ class PaymentOrderReference(Document):
 		payment_request: DF.Link | None
 		reference_doctype: DF.Link
 		reference_name: DF.DynamicLink
+		return_journal_entry: DF.Link | None
+		return_reason_code: DF.Data | None
 		supplier: DF.Link | None
 	# end: auto-generated types
 

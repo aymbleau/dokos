@@ -50,7 +50,8 @@ frappe.ui.form.on("Sepa Direct Debit", {
 		});
 	},
 	generate_xml_file: function (frm) {
-		if (frm.doc.schema == "pain.001.001.03" || frm.doc.direct_debit_type) {
+		// @dokos: any credit transfer schema (pain.001.*) needs no direct debit type
+		if ((frm.doc.schema || "").startsWith("pain.001") || frm.doc.direct_debit_type) {
 			frm.save();
 			return frappe.call({
 				method: "generate_xml_file",

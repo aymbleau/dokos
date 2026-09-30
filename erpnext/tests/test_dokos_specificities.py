@@ -473,6 +473,12 @@ Purchase Invoice hold (PR #57825)
   amount above outstanding, bank account owner/company, IBAN on submit); make_payments_in_batch
   pays from the order's account and records Payment Order Reference.payment_entry -> HERE
   (TestDokosPaymentOrderValidation); behaviour in payment_order/test_payment_order.py
+- Payment Order release to the bank: accounts/sepa/file_builder.py builds the pain.001 file (also
+  for "Sepa Direct Debit" records of an order), release pays the suppliers from the transit
+  account of the credit transfer settings, reconciliation clears it with ONE Journal Entry
+  (services/settlement.py), returns reopen the invoice (services/returns.py), Bank Transaction
+  refreshes the orders of its Journal Entries, released orders stay in the cash flow forecast
+  -> HERE (TestDokosPaymentOrderRelease); behaviour in payment_order/test_payment_order_release.py
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items falls back to stock UOM on an empty-UOM Item Price (dokos!10649; test deleted by
@@ -944,6 +950,8 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 from erpnext.tests.dokos_specificities.payment_order import (
 	TestDokosPaymentOrderExecutionStatus,
 	TestDokosPaymentOrderFromPurchaseInvoice,
+	TestDokosPaymentOrderRelease,
+	TestDokosPaymentOrderValidation,
 )
 from erpnext.tests.dokos_specificities.payment_reconciliation import (
 	TestDokosPaymentReconciliationStrictPermissions,
@@ -1103,7 +1111,10 @@ __all__ = [
 	"TestDokosPaymentEntryOverviewUX",
 	"TestDokosPaymentEntryPermissionSplit",
 	"TestDokosPaymentEntrySavepointPort",
+	"TestDokosPaymentOrderExecutionStatus",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
+	"TestDokosPaymentOrderRelease",
+	"TestDokosPaymentOrderValidation",
 	"TestDokosPaymentReconciliationStrictPermissions",
 	"TestDokosPaymentRequestBaseUrl",
 	"TestDokosPaymentRequestModeOfPayment",
