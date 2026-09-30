@@ -188,6 +188,9 @@ Other
   frappe.xcall form-encodes JS null to "")                -> HERE (TestDokosQuickPayment)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
+- Payment Order status follows the bank reconciliation of its invoices, including invoices
+  reconciled one by one with Payment Entries not linked to the order -> HERE
+  (TestDokosPaymentOrderExecutionStatus)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
 
@@ -7752,3 +7755,30 @@ class TestDokosLinkOpenEventsUsesReference(ERPNextTestSuite):
 			event.event_participants,
 			"@dokos: link_open_events must not add participants — Dodock participants are Contacts",
 		)
+
+
+class TestDokosPaymentOrderExecutionStatus(ERPNextTestSuite):
+	"""@dokos: a Payment Order's status follows the bank reconciliation of its references.
+
+	``BankTransaction`` refreshes the Payment Orders paid by the Payment Entries it (un)reconciles,
+	whatever the reconciliation path: the order-level "Reconcile from Payment Order" action, or
+	invoices matched one by one on the bank reconciliation page with Payment Entries that aren't
+	linked to the order. Without these hooks, every order stays "Payment Ordered" forever."""
+
+	def test_bank_transaction_refreshes_payment_orders(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		source = inspect.getsource(BankTransaction)
+		self.assertIn("_payment_entries_before_cancel", source)
+		self.assertIn("self._update_linked_payment_orders(self._doc_before_save)", source)
+		self.assertIn("get_payment_orders_for_payment_entries", source)
+
+	def test_status_helpers_exist(self):
+		from erpnext.accounts.doctype.payment_order import payment_order
+
+		for name in (
+			"get_executed_references",
+			"get_payment_orders_for_payment_entries",
+			"update_payment_orders_execution_status",
+		):
+			self.assertTrue(callable(getattr(payment_order, name, None)), f"@dokos {name} dropped")
