@@ -554,12 +554,18 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 				bank_transactions: this.checked_items,
 			},
 			callback: (r) => {
-				console.log(r.message);
 				if (!r.exc) {
-					frappe.show_alert({
-						message: __(`Automatic reconciliation completed`),
-						indicator: "green",
-					});
+					// @dokos
+					const summary = r.message || {};
+					let message = __("Automatic reconciliation completed");
+					if (summary.skipped) {
+						message +=
+							"<br>" +
+							__("{0} transaction(s) left for manual reconciliation (ambiguous match)", [
+								summary.skipped,
+							]);
+					}
+					frappe.show_alert({ message, indicator: summary.skipped ? "orange" : "green" });
 					this.render_transaction_list();
 					this.list_view.refresh();
 				}
