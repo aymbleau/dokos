@@ -332,6 +332,50 @@ class TestBankTransaction(ERPNextTestSuite):
 		reconciler.check_transaction_references(["FAC-2605-"], matches)
 		self.assertIn("fac-2605-0006", matches)
 
+	def test_auto_reconcile_skips_ambiguous_or_failing_transactions(self):
+		# @dokos: auto-reconciliation must not guess between documents of different types or
+		# parties, and one transaction failing validation must not abort the whole batch.
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.bank_transaction.auto_reconciliation import (
+			AutoBankReconciliation,
+			_reconcile_transactions,
+		)
+
+		consistent = AutoBankReconciliation._has_consistent_documents
+		self.assertTrue(consistent([{"doctype": "Sales Invoice", "customer": "A"}] * 2))
+		self.assertFalse(
+			consistent(
+				[{"doctype": "Sales Invoice", "customer": "A"}, {"doctype": "Sales Invoice", "customer": "B"}]
+			)
+		)
+		self.assertFalse(
+			consistent(
+				[{"doctype": "Payment Entry", "party": "A"}, {"doctype": "Purchase Invoice", "supplier": "A"}]
+			)
+		)
+
+		transactions = {
+			name: frappe._dict(name=name, amount=100, bank_account=None, description=name)
+			for name in ("FAIL", "OK")
+		}
+
+		def reconcile(auto_reconciliation):
+			if auto_reconciliation.bank_transaction.description == "FAIL":
+				frappe.throw("Please select documents linked to the same party")
+			return True
+
+		message_count = len(frappe.message_log)
+		with (
+			patch.object(AutoBankReconciliation, "reconcile", reconcile),
+			patch("frappe.get_cached_doc", lambda doctype, name: transactions[name]),
+			patch("frappe.get_cached_value", return_value=None),
+		):
+			summary = _reconcile_transactions(list(transactions))
+
+		self.assertEqual(summary, {"reconciled": 1, "skipped": 1})
+		self.assertEqual(len(frappe.message_log), message_count)
+
 	def test_get_balance_date_resolves_filter_operators(self):
 		# The balance dashboard reports a closing balance *as on* a single date, but the list
 		# view `date` filter may be a period token, a range or a plain date. Each must resolve

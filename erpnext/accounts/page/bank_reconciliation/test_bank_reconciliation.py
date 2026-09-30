@@ -397,3 +397,82 @@ class TestBankReconciliation(ERPNextTestSuite):
 				frappe.get_meta(document_type).has_field(fieldname),
 				f"{document_type} has no field {fieldname}",
 			)
+
+	def auto_reconciliation_entry(self, amount, description):
+		# @dokos
+		bt = self.create_bank_transaction(amount).submit()
+		return {
+			"name": bt.name,
+			"bank_account": self.bank_account,
+			"date": "2026-02-04",
+			"unallocated_amount": amount,
+			"amount": amount,
+			"description": description,
+		}
+
+	def test_auto_reconciliation_skips_documents_of_different_parties(self):
+		# @dokos: a bank line quoting invoices of two customers is ambiguous. It must be left for
+		# manual reconciliation instead of aborting the whole batch ("same party" ValidationError).
+		from erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation import (
+			_reconcile_transactions,
+		)
+
+		first = self.create_sales_invoice("_Test Customer", 100)
+		second = self.create_sales_invoice("_Test Customer 1", 100)
+		single = self.create_sales_invoice("_Test Customer 2", 100)
+
+		ambiguous = self.auto_reconciliation_entry(200, f"VIR {first.name} {second.name}")
+		clean = self.auto_reconciliation_entry(100, f"VIR {single.name}")
+
+		summary = _reconcile_transactions([ambiguous, clean])
+
+		self.assertEqual(summary, {"reconciled": 1, "skipped": 1})
+		self.assertEqual(frappe.db.get_value("Bank Transaction", ambiguous["name"], "status"), "Unreconciled")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", single.name, "outstanding_amount"), 0)
+		self.assertEqual(frappe.db.get_value("Sales Invoice", first.name, "outstanding_amount"), 100)
+
+	def test_auto_reconciliation_rejects_mixed_document_types(self):
+		# @dokos
+		from erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation import (
+			AutoBankReconciliation,
+		)
+
+		consistent = AutoBankReconciliation._has_consistent_documents
+		self.assertTrue(consistent([{"doctype": "Sales Invoice", "customer": "A"}] * 2))
+		self.assertFalse(
+			consistent(
+				[{"doctype": "Sales Invoice", "customer": "A"}, {"doctype": "Sales Invoice", "customer": "B"}]
+			)
+		)
+		self.assertFalse(
+			consistent(
+				[{"doctype": "Payment Entry", "party": "A"}, {"doctype": "Purchase Invoice", "supplier": "A"}]
+			)
+		)
+
+	def test_auto_reconciliation_isolates_a_failing_transaction(self):
+		# @dokos: any validation error on one transaction is rolled back and counted as skipped,
+		# without leaking its message to the user or stopping the following transactions.
+		from unittest.mock import patch
+
+		from erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation import (
+			AutoBankReconciliation,
+			_reconcile_transactions,
+		)
+
+		transactions = [
+			self.auto_reconciliation_entry(100, "FAIL"),
+			self.auto_reconciliation_entry(100, "OK"),
+		]
+
+		def reconcile(auto_reconciliation):
+			if auto_reconciliation.bank_transaction.get("description") == "FAIL":
+				frappe.throw("Please select documents linked to the same party")
+			return True
+
+		message_count = len(frappe.message_log)
+		with patch.object(AutoBankReconciliation, "reconcile", reconcile):
+			summary = _reconcile_transactions(transactions)
+
+		self.assertEqual(summary, {"reconciled": 1, "skipped": 1})
+		self.assertEqual(len(frappe.message_log), message_count)

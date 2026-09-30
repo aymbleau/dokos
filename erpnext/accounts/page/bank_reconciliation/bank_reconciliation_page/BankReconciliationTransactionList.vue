@@ -282,16 +282,32 @@ function change_filter(filter) {
 	get_transaction_list();
 }
 
-function auto_reconciliation() {
-	frappe.show_alert({ message: __(`Automatic reconciliation in progress`), indicator: "green" });
-	frappe
-		.xcall(
+async function auto_reconciliation() {
+	if (loading.value || auto_reconciling.value || !tableData.value.length) return;
+	auto_reconciling.value = true;
+	frappe.show_alert({ message: __("Automatic reconciliation in progress"), indicator: "green" });
+	try {
+		const summary = await frappe.xcall(
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
 			{ bank_transactions: tableData.value }
-		)
-		.then(() => {
-			get_transaction_list();
-		});
+		);
+		show_auto_reconciliation_summary(summary); // @dokos
+		await get_transaction_list();
+	} finally {
+		auto_reconciling.value = false;
+	}
+}
+
+// @dokos
+function show_auto_reconciliation_summary(summary) {
+	if (!summary) return;
+	let message = __("{0} transaction(s) reconciled", [summary.reconciled]);
+	if (summary.skipped) {
+		message +=
+			"<br>" +
+			__("{0} transaction(s) left for manual reconciliation (ambiguous match)", [summary.skipped]);
+	}
+	frappe.show_alert({ message, indicator: summary.skipped ? "orange" : "green" }, 7);
 }
 
 async function make_journal_entry() {
