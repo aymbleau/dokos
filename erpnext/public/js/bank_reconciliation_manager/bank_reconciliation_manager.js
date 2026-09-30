@@ -262,6 +262,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 					filters: {
 						docstatus: 1,
 						payment_order_type: ["in", ["Purchase Invoice", "Payment Entry"]],
+						status: ["!=", "Executed"],
 					},
 				}),
 				change: () => {
