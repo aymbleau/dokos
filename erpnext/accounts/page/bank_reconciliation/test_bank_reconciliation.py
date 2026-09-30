@@ -468,44 +468,142 @@ class TestBankReconciliation(ERPNextTestSuite):
 			"description": description,
 		}
 
-	def test_auto_reconciliation_skips_documents_of_different_parties(self):
-		# @dokos: a bank line quoting invoices of two customers is ambiguous. It must be left for
-		# manual reconciliation instead of aborting the whole batch ("same party" ValidationError).
+	def create_deposit(self, amount, description):
+		# @dokos: a submitted incoming bank transaction and its bank reconciliation page row
+		bt = frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"bank_account": self.bank_account,
+				"date": "2026-02-04",
+				"credit": amount,
+				"currency": "INR",
+				"description": description,
+			}
+		).insert()
+		bt.submit()
+		return {
+			"name": bt.name,
+			"bank_account": self.bank_account,
+			"date": "2026-02-04",
+			"unallocated_amount": amount,
+			"amount": amount,
+			"description": description,
+			"currency": "INR",
+		}
+
+	def test_auto_reconciliation_proposes_invoices_of_different_parties(self):
+		# @dokos: a bank line quoting invoices of two customers is not reconciled automatically
+		# (it used to abort the whole batch with "same party"): it becomes a proposal to validate.
 		from erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation import (
 			_reconcile_transactions,
 		)
 
-		first = self.create_sales_invoice("_Test Customer", 100)
-		second = self.create_sales_invoice("_Test Customer 1", 100)
+		later = self.create_sales_invoice("_Test Customer", 250, set_posting_time=1, due_date="2026-02-20")
+		earlier = self.create_sales_invoice(
+			"_Test Customer 1", 100, set_posting_time=1, due_date="2026-02-10"
+		)
 		single = self.create_sales_invoice("_Test Customer 2", 100)
 
-		ambiguous = self.auto_reconciliation_entry(200, f"VIR {first.name} {second.name}")
-		clean = self.auto_reconciliation_entry(100, f"VIR {single.name}")
+		ambiguous = self.create_deposit(300, f"VIR {later.name} {earlier.name}")
+		clean = self.create_deposit(100, f"VIR {single.name}")
 
 		summary = _reconcile_transactions([ambiguous, clean])
 
-		self.assertEqual(summary, {"reconciled": 1, "skipped": 1})
+		self.assertEqual((summary["reconciled"], summary["skipped"]), (1, 0))
 		self.assertEqual(frappe.db.get_value("Bank Transaction", ambiguous["name"], "status"), "Unreconciled")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", later.name, "outstanding_amount"), 250)
 		self.assertEqual(frappe.db.get_value("Sales Invoice", single.name, "outstanding_amount"), 0)
-		self.assertEqual(frappe.db.get_value("Sales Invoice", first.name, "outstanding_amount"), 100)
 
-	def test_auto_reconciliation_rejects_mixed_document_types(self):
+		(proposal,) = summary["proposals"]
+		self.assertEqual(proposal["bank_transaction"], ambiguous["name"])
+		# oldest due date first, the last party only gets what is left of the bank amount
+		self.assertEqual(
+			[(g["party"], g["proposed_allocation"]) for g in proposal["groups"]],
+			[("_Test Customer 1", 100), ("_Test Customer", 200)],
+		)
+		self.assertEqual(proposal["remaining"], 0)
+
+	def test_reconcile_multi_party_proposal_creates_one_payment_per_party(self):
 		# @dokos
-		from erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation import (
-			AutoBankReconciliation,
+		from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (
+			reconcile_multi_party_proposal,
 		)
 
-		consistent = AutoBankReconciliation._has_consistent_documents
-		self.assertTrue(consistent([{"doctype": "Sales Invoice", "customer": "A"}] * 2))
-		self.assertFalse(
-			consistent(
-				[{"doctype": "Sales Invoice", "customer": "A"}, {"doctype": "Sales Invoice", "customer": "B"}]
-			)
+		first = self.create_sales_invoice("_Test Customer", 100, set_posting_time=1, due_date="2026-02-10")
+		second = self.create_sales_invoice("_Test Customer 1", 250, set_posting_time=1, due_date="2026-02-20")
+		deposit = self.create_deposit(300, f"VIR {first.name} {second.name}")
+
+		result = reconcile_multi_party_proposal(
+			deposit["name"],
+			[
+				{"doctype": "Sales Invoice", "name": second.name},
+				{"doctype": "Sales Invoice", "name": first.name},
+			],
 		)
-		self.assertFalse(
-			consistent(
-				[{"doctype": "Payment Entry", "party": "A"}, {"doctype": "Purchase Invoice", "supplier": "A"}]
-			)
+
+		self.assertEqual(len(result["payment_entries"]), 2)
+		self.assertEqual(
+			{frappe.db.get_value("Payment Entry", pe, "party") for pe in result["payment_entries"]},
+			{"_Test Customer", "_Test Customer 1"},
+		)
+		self.assertEqual(frappe.db.get_value("Sales Invoice", first.name, "outstanding_amount"), 0)
+		self.assertEqual(frappe.db.get_value("Sales Invoice", second.name, "outstanding_amount"), 50)
+		bt = frappe.get_doc("Bank Transaction", deposit["name"])
+		self.assertEqual(bt.unallocated_amount, 0)
+		self.assertEqual(bt.status, "Reconciled")
+
+	def test_reconcile_multi_party_proposal_rejects_invalid_documents(self):
+		# @dokos: only document references come from the client, each one is checked again
+		from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (
+			reconcile_multi_party_proposal,
+		)
+
+		invoice = self.create_sales_invoice("_Test Customer", 100)
+		deposit = self.create_deposit(100, "VIR")
+
+		self.assertRaises(frappe.ValidationError, reconcile_multi_party_proposal, deposit["name"], [])
+
+		invoice.reload()
+		invoice.cancel()
+		self.assertRaises(
+			frappe.ValidationError,
+			reconcile_multi_party_proposal,
+			deposit["name"],
+			[{"doctype": "Sales Invoice", "name": invoice.name}],
+		)
+
+	def test_reconciliation_mode(self):
+		# @dokos
+		from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (
+			PROPOSE,
+			RECONCILE,
+			SKIP,
+			get_reconciliation_mode,
+		)
+
+		def si(customer):
+			return {"doctype": "Sales Invoice", "name": frappe.generate_hash(), "customer": customer}
+
+		self.assertEqual(get_reconciliation_mode([si("A"), si("A")]), RECONCILE)
+		self.assertEqual(get_reconciliation_mode([si("A"), si("B")]), PROPOSE)
+		# different document types are never mixed
+		self.assertEqual(
+			get_reconciliation_mode([si("A"), {"doctype": "Purchase Invoice", "name": "x", "supplier": "A"}]),
+			SKIP,
+		)
+		# existing payments of different parties are allocated in one go, as before
+		self.assertEqual(
+			get_reconciliation_mode(
+				[
+					{"doctype": "Payment Entry", "name": "x", "party": "A"},
+					{"doctype": "Payment Entry", "name": "y", "party": "B"},
+				]
+			),
+			RECONCILE,
+		)
+		# POS invoices are already paid: no party payment is created for them
+		self.assertEqual(
+			get_reconciliation_mode([{**si("A"), "is_pos": 1}, {**si("B"), "is_pos": 1}]), RECONCILE
 		)
 
 	def test_auto_reconciliation_isolates_a_failing_transaction(self):
@@ -532,5 +630,5 @@ class TestBankReconciliation(ERPNextTestSuite):
 		with patch.object(AutoBankReconciliation, "reconcile", reconcile):
 			summary = _reconcile_transactions(transactions)
 
-		self.assertEqual(summary, {"reconciled": 1, "skipped": 1})
+		self.assertEqual(summary, {"reconciled": 1, "skipped": 1, "proposals": []})
 		self.assertEqual(len(frappe.message_log), message_count)

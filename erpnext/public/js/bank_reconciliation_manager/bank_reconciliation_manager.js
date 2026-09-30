@@ -1,3 +1,5 @@
+import { show_auto_reconciliation_proposals } from "../../../accounts/page/bank_reconciliation/auto_reconciliation_proposals.js"; // @dokos
+
 frappe.provide("erpnext.accounts");
 
 erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
@@ -565,9 +567,17 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 								summary.skipped,
 							]);
 					}
-					frappe.show_alert({ message, indicator: summary.skipped ? "orange" : "green" });
+					if (summary.proposals?.length) {
+						message += "<br>" + __("{0} proposal(s) to review", [summary.proposals.length]);
+					}
+					const needs_attention = summary.skipped || summary.proposals?.length;
+					frappe.show_alert({ message, indicator: needs_attention ? "orange" : "green" });
 					this.render_transaction_list();
 					this.list_view.refresh();
+					show_auto_reconciliation_proposals(summary.proposals, () => {
+						this.render_transaction_list();
+						this.list_view.refresh();
+					});
 				}
 			},
 		});
