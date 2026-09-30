@@ -43,7 +43,9 @@ Accounting / GL
   (MR !11966 pasted Subscription / Quality Goal from an upstream base and resurrected four
   deleted DocTypes)                                          -> HERE (TestDokosDoctypeJsonIntegrity)
 - Every "icon" name in erpnext JSON resolves in Dodock's lucide set (MR !11966 introduced
-  building-complex / robot-arm / list-clock / podium / user-group, none of which Dodock ships)
+  building-complex / robot-arm / list-clock / podium / user-group, none of which Dodock ships);
+  "icon" and Sidebar "header_icon" both count, and a sprite erpnext loads through its own
+  app_include_icons hook resolves too (MR !12200, module-icons.svg duotone set)
                                                             -> HERE (TestDokosIconsResolve)
 - Fork-owned top-level DocType JSON keys an alphabetical "icon" insert overwrites:
   is_sealed (POS Invoice / POS Opening Entry), image_field (Bank / Subscription Plan),
