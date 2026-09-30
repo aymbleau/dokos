@@ -156,9 +156,7 @@ def link_open_events(ref_doctype, ref_docname, doc, ignore_permissions=False):
 	events = get_open_events(ref_doctype, ref_docname)
 	for event in events:
 		event_doc = frappe.get_doc("Event", event.name)
-		# @dokos: Dodock's Event.add_participant(contact) takes a single Contact name (Event
-		# Participants is a Contact link) - the target document is carried as an Event link.
-		event_doc.add_reference(doc.doctype, doc.name)
+		event_doc.add_participant(doc.doctype, doc.name)
 		event_doc.save(ignore_permissions=ignore_permissions)
 
 

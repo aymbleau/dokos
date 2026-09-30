@@ -454,14 +454,10 @@ class StockReservationEntry(Document):
 
 	def validate_reservation_based_on_serial_and_batch(self) -> None:
 		"""Validates `Reserved Qty`, `Serial and Batch Nos` when `Reservation Based On` is `Serial and Batch`."""
-		is_production_voucher = self.voucher_type in ["Work Order", "Subcontracting Order"]
-		if is_production_voucher:
-			if self.from_voucher_type:
-				return
-
-			self.validate_with_allowed_qty(self.reserved_qty)
-			if not self.sb_entries:
-				return
+		if self.voucher_type in ["Work Order", "Subcontracting Order"]:
+			if not self.from_voucher_type:
+				self.validate_with_allowed_qty(self.reserved_qty)
+			return
 
 		if self.reservation_based_on == "Serial and Batch":
 			allow_partial_reservation = frappe.get_single_value("Stock Settings", "allow_partial_reservation")
@@ -753,7 +749,7 @@ class StockReservationEntry(Document):
 			self.voucher_no,
 			self.voucher_detail_no,
 			ignore_sre=self.name,
-			warehouse=None if self.voucher_type == "Sales Order" else self.warehouse,
+			warehouse=self.warehouse,
 			from_voucher_detail_no=from_voucher_detail_no,
 		)
 
@@ -1375,7 +1371,7 @@ class StockReservation:
 			sre.voucher_no = item.get("voucher_no") or self.doc.name
 			sre.voucher_detail_no = item.get(child_doctype) or item.name or item.get("voucher_detail_no")
 			sre.available_qty = self.available_qty_to_reserve
-			sre.voucher_qty = qty
+			sre.voucher_qty = self.get_voucher_qty(item, sre.voucher_detail_no) or qty
 			sre.reserved_qty = self.qty_to_be_reserved
 			sre.company = self.doc.company
 			sre.stock_uom = item_details.stock_uom
@@ -1399,8 +1395,8 @@ class StockReservation:
 		return is_sre_created
 
 	def get_voucher_qty(self, item, voucher_detail_no):
-		"""Returns the voucher row's full requirement, unless the limit is scoped to the source row."""
-		if item.get("from_voucher_type") in ["Stock Entry", "Production Plan"]:
+		"""Returns the voucher row's full requirement for a direct reservation."""
+		if item.get("from_voucher_type"):
 			return None
 
 		rows = self.doc.get(self.table_name, {"name": voucher_detail_no})

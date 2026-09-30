@@ -845,13 +845,6 @@ class StockReconciliation(StockController):
 		and create stock ledger entries based on the difference"""
 		from erpnext.stock.stock_ledger import get_previous_sle
 
-		if self.purpose == ADJUSTMENT_ENTRY:
-			if self.docstatus == 2:
-				AdjustmentEntry(self).cancel()
-			else:
-				AdjustmentEntry(self).post()
-			return
-
 		if self.docstatus == 2:
 			self.make_sle_on_cancel(allow_negative_stock)
 			return

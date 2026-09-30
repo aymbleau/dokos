@@ -6,7 +6,7 @@ import re
 from collections import OrderedDict, defaultdict
 
 import frappe
-from frappe import _, qb, scrub
+from frappe import _, qb
 from frappe.desk.reportview import get_filters_cond, get_match_cond
 from frappe.permissions import has_permission
 from frappe.query_builder import Case, Criterion
@@ -16,7 +16,7 @@ from pypika import Order
 
 import erpnext
 from erpnext.accounts.utils import build_qb_match_conditions
-from erpnext.selling.doctype.party_specific_item.party_specific_item import get_restricted_items_condition
+from erpnext.selling.doctype.party_specific_item.party_specific_item import get_party_item_restrictions
 from erpnext.stock.doctype.item.item_search import get_item_search_candidates
 from erpnext.stock.get_item_details import ItemDetailsCtx, _get_item_tax_template
 from erpnext.stock.utils import get_combine_datetime
@@ -176,23 +176,47 @@ def item_query(
 	searchfield: str,
 	start: int,
 	page_len: int,
-	filters: dict | str | None = None,
+	filters: dict | str | None,
 	as_dict: bool = False,
 ):
-	"""
-	Fetch items for link fields
-	"""
 	doctype = "Item"
 
 	if isinstance(filters, str):
 		filters = json.loads(filters)
 
-	restricted_items_condition = None
+	# Get searchfields from meta and use in Item Link field query
+	meta = frappe.get_meta(doctype, cached=True)
+	searchfields = meta.get_search_fields()
+
+	columns = ""
+	extra_searchfields = [field for field in searchfields if field not in ["name", "description"]]
+
+	if extra_searchfields:
+		columns += ", " + ", ".join(extra_searchfields)
+
+	if "description" in searchfields:
+		columns += """, if(length(tabItem.description) > 40, \
+			concat(substr(tabItem.description, 1, 40), "..."), description) as description"""
+
+	searchfields = searchfields + [
+		field
+		for field in [
+			searchfield or "name",
+			"item_code",
+			"item_group",
+			"item_name",
+		]
+		if field not in searchfields
+	]
+	searched_fields = list(searchfields)
+	searchfields = " or ".join([field + " like %(txt)s" for field in searchfields])
+
 	if filters and isinstance(filters, dict):
 		if filters.get("customer") or filters.get("supplier"):
 			party_type = "Customer" if filters.get("customer") else "Supplier"
 			party = filters.get("customer") or filters.get("supplier")
-			restricted_items_condition = get_restricted_items_condition(party_type, party)
+			for field, values in get_party_item_restrictions(party_type, party).items():
+				filters[field] = ["not in", list(values)]
 
 			if filters.get("customer"):
 				del filters["customer"]
@@ -202,50 +226,54 @@ def item_query(
 			filters.pop("customer", None)
 			filters.pop("supplier", None)
 
-	item = DocType(doctype)
+	description_cond = ""
+	if frappe.db.estimate_count(doctype) < 50000:
+		# scan description only if items are less than 50000
+		description_cond = "or tabItem.description LIKE %(txt)s"
+		searched_fields.append("description")
 
-	# Condition for the date
-	eol = item.end_of_life
-	date_conditions = [eol > nowdate(), eol.isnull()]
-	#  Add the condition if the db can evaluate it
-	if frappe.db.db_type not in ["postgres"]:
-		date_conditions.append(eol == "0000-00-00")
+	candidate_cond = ""
+	candidates = get_item_search_candidates(txt, searched_fields)
+	if candidates is not None:
+		if not candidates:
+			return [] if as_dict else ()
 
-	date_condition = Criterion.any(date_conditions)
+		candidate_cond = "and tabItem.name in %(candidates)s"
 
-	# Condition for the searchfields
-	meta = frappe.get_meta("Item", cached=True)
-	searchfields = meta.get_search_fields()
-	query_select = []
-
-	extra_searchfields = [field for field in searchfields if field not in ["name", "description"]]
-
-	for field in extra_searchfields:
-		query_select.append(item[field])
-
-	if "description" in searchfields:
-		description_col = (
-			Case()
-			.when(Length(item.description) > 40, Concat(Substring(item.description, 1, 40), "..."))
-			.else_(item.description)
-		).as_("description")
-
-		query_select.append(description_col)
-
-	fields_to_process = list(
-		dict.fromkeys(
-			searchfields
-			+ [
-				field
-				for field in [
-					searchfield or "name",
-					"item_code",
-					"item_group",
-					"item_name",
-				]
-				if field not in searchfields
-			]
-		)
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
+	return frappe.db.sql(
+		"""select
+			tabItem.name {columns}
+		from tabItem
+		where tabItem.docstatus < 2
+			and tabItem.disabled=0
+			and tabItem.has_variants=0
+			and (tabItem.end_of_life > %(today)s or ifnull(tabItem.end_of_life, '0000-00-00')='0000-00-00')
+			and ({scond} or tabItem.item_code IN (select parent from `tabItem Barcode` where barcode LIKE %(txt)s)
+				{description_cond})
+			{fcond} {mcond} {candidate_cond}
+		order by
+			if(locate(%(_txt)s, name), locate(%(_txt)s, name), 99999),
+			if(locate(%(_txt)s, item_name), locate(%(_txt)s, item_name), 99999),
+			idx desc,
+			name, item_name
+		limit %(start)s, %(page_len)s """.format(
+			columns=columns,
+			scond=searchfields,
+			fcond=get_filters_cond(doctype, filters, conditions).replace("%", "%%"),
+			mcond=get_match_cond(doctype).replace("%", "%%"),
+			description_cond=description_cond,
+			candidate_cond=candidate_cond,
+		),
+		{
+			"today": nowdate(),
+			"txt": "%%%s%%" % txt,
+			"_txt": txt.replace("%", ""),
+			"start": start,
+			"page_len": page_len,
+			"candidates": tuple(candidates or ()),
+		},
+		as_dict=as_dict,
 	)
 	db_fields = [f.fieldname for f in meta.fields] + ["name"]
 	search_str = f"%{txt}%"

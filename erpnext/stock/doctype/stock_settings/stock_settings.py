@@ -161,6 +161,16 @@ class StockSettings(Document):
 					)
 				)
 
+	def validate_warehouses(self):
+		warehouse_fields = ["default_warehouse", "sample_retention_warehouse"]
+		for field in warehouse_fields:
+			if frappe.db.get_value("Warehouse", self.get(field), "is_group"):
+				frappe.throw(
+					_(
+						"Cannot disable Serial and Batch No for Item, as there are items with serial / batch enabled."
+					)
+				)
+
 	def cant_change_valuation_method(self):
 		doc_before_save = self.get_doc_before_save()
 		if not doc_before_save:

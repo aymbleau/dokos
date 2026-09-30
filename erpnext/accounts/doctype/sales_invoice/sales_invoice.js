@@ -166,6 +166,13 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 						__("Create")
 					);
 				}
+				if (frappe.model.can_create("Invoice Discounting")) {
+					this.frm.add_custom_button(
+						__("Invoice Discounting"),
+						this.make_invoice_discounting.bind(this),
+						__("Create")
+					);
+				}
 
 				const payment_is_overdue = doc.payment_schedule
 					.map((row) => Date.parse(row.due_date) < Date.now())

@@ -1392,49 +1392,6 @@ class Item(Document):
 					indicator="orange",
 				)
 
-	def validate_subscription_prices(self):
-		if not self.is_recurring_item:
-			return
-
-		recurrences = [
-			frappe.get_cached_value("Recurrence Period", recurrence.recurrence_period, "billing_interval")
-			for recurrence in self.recurrence_periods
-		]
-		ip = frappe.qb.DocType("Item Price")
-		query = (
-			frappe.qb.from_(ip)
-			.select(ip.uom, ip.price_list, ip.price_list_rate)
-			.where((ip.item_code == self.name) & (ip.selling == 1))
-			.where(
-				(IfNull(ip.valid_from, "2000-01-01") <= getdate())
-				& (IfNull(ip.valid_upto, "2500-12-31") >= getdate())
-			)
-			.orderby(ip.uom, order=frappe.qb.desc)
-		)
-
-		prices = query.run(as_dict=True)
-		price_uoms = [p.uom for p in prices]
-
-		missing_prices = set()
-		for recurrence in recurrences:
-			if recurrence not in price_uoms:
-				missing_prices.add(_(recurrence))
-
-		if missing_prices:
-			price_list_table = "<table class= 'table table-condensed'>"
-			price_list_table += f"<thead><td>{_('Unit of measure')}</td><td>{_('Price List')}</td><td>{_('Rate')}</td></thead><body>"
-			for price in prices:
-				price_list_table += f"<tr><td>{price.uom}</td><td>{price.price_list}</td><td>{price.price_list_rate}</td></tr>"
-			price_list_table += "</body></table>"
-
-			msg = (
-				_("Please add a price for the following billing intervals:") + " " + ", ".join(missing_prices)
-			)
-			msg += "<br>"
-			msg += _("Current price list is the following:")
-			msg += price_list_table
-			frappe.msgprint(msg)
-
 	def validate_serial_and_batch_no_enabled_in_stock_settings(self):
 		if frappe.get_single_value("Stock Settings", "enable_serial_and_batch_no_for_item"):
 			return

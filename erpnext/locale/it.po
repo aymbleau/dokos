@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
 "POT-Creation-Date: 2026-09-20 09:36+0000\n"
-"PO-Revision-Date: 2026-09-21 04:08\n"
+"PO-Revision-Date: 2026-09-28 04:08\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: Italian\n"
 "MIME-Version: 1.0\n"
@@ -32143,7 +32143,7 @@ msgstr ""
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
 #: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
 msgid "Manual"
-msgstr "Manuale"
+msgstr ""
 
 #. Label of the manual_inspection (Check) field in DocType 'Quality Inspection'
 #. Label of the manual_inspection (Check) field in DocType 'Quality Inspection
@@ -46977,21 +46977,6 @@ msgstr "Registra un trasferimento interno verso un altro conto bancario, carta d
 #: banking/src/components/features/BankReconciliation/TransferModal.tsx:19
 msgid "Record an internal transfer to another bank/credit card/cash account."
 msgstr "Registra un trasferimento interno verso un altro conto bancario, carta di credito o cassa."
-
-#. Description of the Onboarding Step 'Log time against it'
-#: erpnext/projects/onboarding_step/create_timesheet/create_timesheet.json
-msgid "Record the hours spent on tasks. Bill them to the customer or use them to cost the project. See [Timesheet](https://docs.frappe.io/erpnext/user/manual/en/timesheets)."
-msgstr "Registra le ore dedicate alle attività. Fatturale al cliente oppure usale per calcolare il costo del progetto. Vedi [Foglio ore](https://docs.frappe.io/erpnext/user/manual/en/timesheets)."
-
-#. Description of the Onboarding Step 'Inspect goods coming in or going out'
-#: erpnext/quality_management/onboarding_step/create_quality_inspection/create_quality_inspection.json
-msgid "Record the results against a receipt or a delivery, and accept or reject the goods. See [Quality Inspection](https://docs.frappe.io/erpnext/user/manual/en/quality-inspection)."
-msgstr "Registra i risultati su una ricevuta o una consegna e accetta o rifiuta la merce. Vedi [Controllo qualità](https://docs.frappe.io/erpnext/user/manual/en/quality-inspection)."
-
-#. Description of the Onboarding Step 'Hand it to a person or place'
-#: erpnext/assets/onboarding_step/create_asset_movement/create_asset_movement.json
-msgid "Record who has it and where it is, so you always know. See [Asset Movement](https://docs.frappe.io/erpnext/user/manual/en/asset-movement)."
-msgstr "Registri chi lo possiede e dove si trova, così da saperlo sempre. Vedi [Movimento cespiti](https://docs.frappe.io/erpnext/user/manual/en/asset-movement)."
 
 #. Label of the recording_html (HTML) field in DocType 'Call Log'
 #: erpnext/telephony/doctype/call_log/call_log.json
@@ -66053,7 +66038,7 @@ msgstr "Entro 4 giorni"
 
 #: banking/src/components/features/Settings/Preferences.tsx:74
 msgid "Within 5 days"
-msgstr ""
+msgstr "Entro 5 giorni"
 
 #. Label of a chart in the CRM Workspace
 #: erpnext/crm/workspace/crm/crm.json

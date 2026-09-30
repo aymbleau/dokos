@@ -1539,8 +1539,8 @@ class WorkOrder(Document):
 
 			doc = frappe.get_doc("Production Plan", self.production_plan)
 			doc.flags.ignore_permissions = True
-			doc.set_status()
-			doc.db_set("status", doc.status)
+			doc.update_status_and_bin_qty()
+			doc.update_raw_material_bin_qty({d.item_code for d in self.required_items})
 
 	def update_work_order_qty_in_so(self):
 		if (not self.sales_order and not self.sales_order_item) or self.production_plan_sub_assembly_item:
@@ -2102,11 +2102,6 @@ class WorkOrder(Document):
 				transferred_qty = flt(transferred_qty) - qty_to_update
 
 				if qty_to_update < 0:
-					continue
-
-				if doc.docstatus == 2:
-					doc.db_set("transferred_qty", flt(qty_to_update), update_modified=False)
-					doc.release_reversed_usage("transferred_qty", row_wise_serial_batch)
 					continue
 
 				if (doc.has_batch_no or doc.has_serial_no) and doc.reservation_based_on == "Serial and Batch":

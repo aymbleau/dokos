@@ -5,6 +5,7 @@
 import json
 import math
 from collections import defaultdict
+from functools import cached_property
 
 import frappe
 from frappe import _
@@ -358,6 +359,8 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.validate_uom_is_integer("uom", "qty")
 		self.validate_uom_is_integer("stock_uom", "transfer_qty")
 		self.validate_warehouse_of_sabb()
+		self.validate_work_order()
+		self.validate_work_order_status_for_return()
 		self.validate_source_stock_entry()
 		self.validate_bom()
 		self.set_process_loss_qty()
@@ -746,6 +749,17 @@ class StockEntry(StockController, SubcontractingInwardController):
 				self.check_duplicate_entry_for_work_order()
 		elif self.purpose != "Material Transfer":
 			self.work_order = None
+
+	def validate_work_order_status_for_return(self):
+		if not (self.is_return and self.pro_doc) or self.pro_doc.status in ("Completed", "Closed"):
+			return
+
+		frappe.throw(
+			_("Components can be returned only after Work Order {0} is Completed or Closed").format(
+				get_link_to_form("Work Order", self.work_order)
+			),
+			title=_("Work Order Not Finished"),
+		)
 
 	def validate_source_stock_entry(self):
 		if not self.get("source_stock_entry"):
@@ -2024,26 +2038,13 @@ class StockEntry(StockController, SubcontractingInwardController):
 				gl_dict.update(get_custom_dimension_overrides(entry))
 				gl_entries.append(gl_dict)
 
-				# Reclass leg: keeps the item's dimensions so it nets against the base item entry
-				# posted to the same expense account.
-				account_currency = get_account_currency(item.expense_account)
+				pro_doc.run_method("update_work_order_qty")
 
-				gl_entries.append(
-					self.get_gl_dict(
-						{
-							"account": item.expense_account,
-							"against": _inv_dict["account"],
-							"cost_center": item.cost_center,
-							"debit": 0.0,
-							"credit": credit_amount * -1,
-							"remarks": _("Accounting Entry for LCV in Stock Entry {0}").format(self.name),
-							"debit_in_account_currency": flt(entry.amount),
-							"account_currency": account_currency,
-							"project": item.project,
-						},
-						item=item,
-					)
-				)
+			pro_doc.run_method("update_status")
+			if self.fg_completed_qty and self.purpose == "Manufacture":
+				pro_doc.run_method("update_planned_qty")
+			if not pro_doc.operations:
+				pro_doc.set_actual_dates()
 
 	@property
 	def pro_doc(self):
@@ -2168,6 +2169,17 @@ class StockEntry(StockController, SubcontractingInwardController):
 	def release_work_order_reservation_for_preview(self):
 		"""Releases the Work Order's own reservation as submit does, inside the rolled-back preview."""
 		if not self.is_stock_reserve_for_work_order():
+			return
+
+		self.db_set("docstatus", 1, update_modified=False)
+		frappe.get_doc("Work Order", self.work_order).update_required_items()
+
+	def update_wo_reservation_for_subcontracting(self):
+		# A "Send to Subcontractor" entry never keeps its `work_order` (validate clears it for this
+		# purpose), so the owning Work Order is derived from the Subcontracting Order / Purchase Order
+		# that raised the transfer. Each such Work Order that reserves stock gets its reservation for
+		# the sent items released, so the negative-stock guard stops blocking the consumption.
+		if self.purpose != "Send to Subcontractor":
 			return
 
 		self.db_set("docstatus", 1, update_modified=False)
@@ -3146,9 +3158,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 			row.stock_qty -= flt(used_secondary_items.get(key))
 			row.stock_qty = (row.stock_qty) * flt(self.fg_completed_qty) / flt(pending_qty)
 
-			if used_secondary_items.get(key):
-				used_secondary_items[key] -= row.stock_qty
-
 			if cint(frappe.get_cached_value("UOM", row.stock_uom, "must_be_whole_number")):
 				row.stock_qty = frappe.utils.ceil(row.stock_qty)
 
@@ -3162,7 +3171,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 		StockEntry = frappe.qb.DocType("Stock Entry")
 		StockEntryDetail = frappe.qb.DocType("Stock Entry Detail")
-		data = (
+		query = (
 			frappe.qb.from_(StockEntry)
 			.inner_join(StockEntryDetail)
 			.on(StockEntryDetail.parent == StockEntry.name)
@@ -3182,9 +3191,11 @@ class StockEntry(StockController, SubcontractingInwardController):
 				& (StockEntry.docstatus == 1)
 				& (StockEntry.purpose.isin(["Repack", "Manufacture"]))
 			)
-		).run(as_dict=1)
+		)
+		if self.job_card:
+			query = query.where(StockEntry.job_card == self.job_card)
 
-		for row in data:
+		for row in query.run(as_dict=1):
 			used_secondary_items[get_secondary_item_key(row)] += row.qty
 
 		return used_secondary_items
@@ -3254,7 +3265,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			if row.batch_details:
 				row.batches_to_be_consume = defaultdict(float)
-				batches = row.batch_details
+				batches = self.get_batches_to_consume(row, qty)
 				self.update_batches_to_be_consume(batches, row, qty)
 
 			elif row.serial_nos:
@@ -3263,6 +3274,46 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			if flt(qty, precision) != 0.0:
 				self.update_item_in_stock_entry_detail(row, item, qty)
+
+	def get_batches_to_consume(self, row, qty):
+		"""Batch qty not reserved by other vouchers when it covers the qty, else the transferred batches."""
+		if not frappe.get_single_value("Stock Settings", "enable_stock_reservation"):
+			return row.batch_details
+
+		unreserved_qty = self.get_unreserved_batch_qty(row)
+		batches = {
+			batch_no: min(batch_qty, unreserved_qty[batch_no])
+			for batch_no, batch_qty in row.batch_details.items()
+			if batch_qty > 0 and batch_no in unreserved_qty
+		}
+		precision = frappe.get_precision("Stock Entry Detail", "qty")
+		if flt(sum(batches.values()), precision) >= flt(qty, precision):
+			return batches
+
+		return row.batch_details
+
+	def get_unreserved_batch_qty(self, row):
+		from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import get_auto_batch_nos
+
+		batches = get_auto_batch_nos(
+			frappe._dict(
+				item_code=row.item_details.item_code,
+				warehouse=row.item_details.warehouse,
+				batch_no=list(row.batch_details),
+				posting_date=self.posting_date,
+				posting_time=self.posting_time,
+				ignore_voucher_nos=self.work_order_reservations,
+			)
+		)
+		return {batch.batch_no: batch.qty for batch in batches}
+
+	@cached_property
+	def work_order_reservations(self):
+		return frappe.get_all(
+			"Stock Reservation Entry",
+			filters={"voucher_type": "Work Order", "voucher_no": self.work_order, "docstatus": 1},
+			pluck="name",
+		)
 
 	def update_batches_to_be_consume(self, batches, row, qty):
 		qty_to_be_consumed = qty
@@ -3948,11 +3999,11 @@ def set_fg_mapping_on_submit(doc):
 	if doc.purpose not in ("Manufacture", "Repack"):
 		return
 
-	fg_values = get_fg_values(doc.name)
-	fg_targets = [(row.fg_field, row.value) for row in fg_values]
-	raw_materials = get_raw_material_entries(doc.name)
-	if not fg_targets or not raw_materials:
-		return
+	available_materials = {}
+	for row in data:
+		key = (row.item_code, row.warehouse)
+		if row.purpose != "Material Transfer for Manufacture" or row.is_return:
+			key = (row.item_code, row.s_warehouse)
 
 	# a finished good batch of 3 takes three times the raw material serials of a single finished good serial
 	fg_qty = {(row.fg_field, row.value): row.qty or 1 for row in fg_values}
@@ -3970,8 +4021,12 @@ def set_fg_mapping_on_submit(doc):
 		row.fg_target = target if target[1] else None
 		rows_by_item[row.item_code].append(row)
 
-	if not frappe.get_single_value("Stock Settings", "auto_map_raw_materials_to_finished_goods"):
-		return
+		if (row.purpose == "Material Transfer for Manufacture" and not row.is_return) or (
+			stock_entry_doc and stock_entry_doc.purpose == "Disassemble" and row.purpose == "Manufacture"
+		):
+			item_data.qty += row.qty
+			if row.batch_no:
+				item_data.batch_details[row.batch_no] += row.qty
 
 	entries_by_fg_target = defaultdict(list)
 	for rows in rows_by_item.values():
@@ -4019,8 +4074,34 @@ def get_fg_target(target, fg_targets, stock_entry):
 	else:
 		fg_field, value = None, target
 
-	if not value:
-		return None, None
+	data = (
+		frappe.qb.from_(stock_entry)
+		.from_(stock_entry_detail)
+		.select(
+			stock_entry_detail.item_name,
+			stock_entry_detail.original_item,
+			stock_entry_detail.item_code,
+			stock_entry_detail.qty,
+			(stock_entry_detail.t_warehouse).as_("warehouse"),
+			(stock_entry_detail.s_warehouse).as_("s_warehouse"),
+			stock_entry_detail.description,
+			stock_entry_detail.stock_uom,
+			stock_entry_detail.expense_account,
+			stock_entry_detail.cost_center,
+			stock_entry_detail.serial_and_batch_bundle,
+			stock_entry_detail.batch_no,
+			stock_entry_detail.serial_no,
+			stock_entry.purpose,
+			stock_entry.is_return,
+			stock_entry.name,
+		)
+		.where(
+			(stock_entry.name == stock_entry_detail.parent)
+			& (stock_entry.work_order == work_order)
+			& (stock_entry.docstatus == 1)
+		)
+		.orderby(stock_entry.creation, stock_entry_detail.item_code, stock_entry_detail.idx)
+	)
 
 	matches = [(field, val) for field, val in fg_targets if val == value and fg_field in (None, field)]
 	if not matches:
@@ -4037,7 +4118,28 @@ def get_fg_target(target, fg_targets, stock_entry):
 			)
 		)
 
-	return matches[0]
+		data = data.where(stock_entry_detail.s_warehouse.isnotnull())
+
+	data = data.run(as_dict=1)
+
+	if not data:
+		return []
+
+	voucher_nos = [row.get("name") for row in data if row.get("name")]
+	if voucher_nos:
+		bundle_data = get_voucher_wise_serial_batch_from_bundle(voucher_no=voucher_nos)
+		for row in data:
+			key = (row.item_code, row.warehouse, row.name)
+			if row.purpose != "Material Transfer for Manufacture" or row.is_return:
+				key = (row.item_code, row.s_warehouse, row.name)
+
+			if stock_entry_doc and stock_entry_doc.purpose == "Disassemble":
+				key = (row.item_code, row.s_warehouse or row.warehouse, row.name)
+
+			if bundle_data.get(key):
+				row.update(bundle_data.get(key))
+
+	return data
 
 
 def get_stock_entry_for_fg_mapping(stock_entry, permission_type):

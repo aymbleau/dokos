@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.desk.form.load import get_attachments
 from frappe.model.document import Document
-from frappe.utils import add_days, flt, get_date_str, get_link_to_form, nowtime, parse_json
+from frappe.utils import add_days, flt, get_date_str, get_link_to_form, getdate, nowtime, parse_json
 from frappe.utils.background_jobs import enqueue
 from frappe.utils.caching import request_cache
 
@@ -68,7 +68,7 @@ class StockClosingEntry(Document):
 		company: DF.Link
 		from_date: DF.Date | None
 		naming_series: DF.Literal["CBAL-.#####"]
-		status: DF.Literal["Draft", "Queued", "In Progress", "Completed", "Outdated", "Failed", "Cancelled"]
+		status: DF.Literal["Draft", "Queued", "In Progress", "Completed", "Failed", "Cancelled"]
 		to_date: DF.Date
 	# end: auto-generated types
 
@@ -90,13 +90,8 @@ class StockClosingEntry(Document):
 			self.db_set("status", self.status)
 
 	def validate(self):
-		self.validate_to_date()
 		self.set_from_date()
 		self.validate_duplicate()
-
-	def validate_to_date(self):
-		if self.to_date and getdate(self.to_date) > getdate(nowdate()):
-			frappe.throw(_("To Date cannot be a future date"))
 
 	def set_from_date(self):
 		"""Closing balances are chained, so a closing always starts the day after the previous one
@@ -176,6 +171,29 @@ class StockClosingEntry(Document):
 		self.validate_closed_period_lock()
 		self.set_status(save=True)
 		self.remove_stock_closing()
+
+	def validate_later_closing_entry(self):
+		# A later closing is built on top of this one's balance, so cancelling this one would leave
+		# the later balance resting on figures that no longer exist.
+		later_entry = frappe.db.get_value(
+			"Stock Closing Entry",
+			{
+				"company": self.company,
+				"docstatus": 1,
+				"to_date": (">", self.to_date),
+				"name": ("!=", self.name),
+			},
+			"name",
+			order_by="to_date desc",
+		)
+
+		if later_entry:
+			frappe.throw(
+				_(
+					"Cannot cancel Stock Closing Entry {0} because the later Stock Closing Entry {1} is built on it. Cancel {1} first."
+				).format(self.name, get_link_to_form("Stock Closing Entry", later_entry)),
+				title=_("Later Stock Closing Entry Exists"),
+			)
 
 	def validate_closed_period_lock(self):
 		pcv = frappe.db.get_value(
@@ -316,11 +334,7 @@ class StockClosing:
 						closing_stock[key].actual_qty += actual_qty
 						closing_stock[key].stock_value_difference += value_difference
 
-						if (
-							row.sabb_qty is None
-							and not row.actual_qty
-							and row.qty_after_transaction is not None
-						):
+						if not row.actual_qty and row.qty_after_transaction is not None:
 							closing_stock[key].actual_qty = row.qty_after_transaction
 
 						fifo_queue = closing_stock[key].fifo_queue
@@ -445,7 +459,6 @@ class StockClosing:
 				},
 			)
 
-			# get_initial_fifo_queue only carries a FIFO queue forward from rows tagged this way.
 			for row in closing_balances:
 				row.from_closing_balance = True
 
