@@ -600,6 +600,8 @@ erpnext.patches.dokos.v5_0.refresh_default_cash_flow_mappings
 erpnext.patches.dokos.v5_0.fix_income_accounts_typed_depreciation
 # @dokos
 erpnext.patches.dokos.v5_0.remap_replaced_french_charts
+# @dokos
+erpnext.patches.dokos.v5_0.refresh_payment_order_execution_status
 erpnext.patches.v16_0.enable_serial_no_wise_valuation
 erpnext.patches.v16_0.add_voucher_index_to_repost_item_valuation
 erpnext.patches.v16_0.set_blanket_order_status

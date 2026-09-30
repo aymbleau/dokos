@@ -462,6 +462,9 @@ Purchase Invoice hold (PR #57825)
 - purchase_invoice.mapper.make_payment_order (Payment Order "Get Payments from →
   Purchase Invoice"; dropped by the mapper-move refactor, no @dokos marker) -> HERE
   (TestDokosPaymentOrderFromPurchaseInvoice)
+- Payment Order status follows the bank reconciliation of its invoices, including invoices
+  reconciled one by one with Payment Entries not linked to the order -> HERE
+  (TestDokosPaymentOrderExecutionStatus)
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items falls back to stock UOM on an empty-UOM Item Price (dokos!10649; test deleted by
@@ -931,6 +934,7 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosQuickPayment,
 )
 from erpnext.tests.dokos_specificities.payment_order import (
+	TestDokosPaymentOrderExecutionStatus,
 	TestDokosPaymentOrderFromPurchaseInvoice,
 )
 from erpnext.tests.dokos_specificities.payment_reconciliation import (
