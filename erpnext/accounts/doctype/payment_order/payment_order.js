@@ -61,59 +61,9 @@ frappe.ui.form.on("Payment Order", {
 			});
 		}
 
-		// payment Entry
-		if (
-			frm.doc.docstatus === 1 &&
-			["Payment Request", "Purchase Invoice"].includes(frm.doc.payment_order_type)
-		) {
-			frm.add_custom_button(
-				__("Journal entries for one supplier"),
-				function () {
-					frm.trigger("make_payment_records");
-				},
-				__("Create")
-			);
-
-			frm.add_custom_button(
-				__("Payment entries in batch"),
-				function () {
-					return frappe
-						.call({
-							method: "make_payments_in_batch",
-							doc: frm.doc,
-							freeze: true,
-						})
-						.then((r) => {
-							frappe.show_alert({
-								indicator: "green",
-								message: __("Payments created"),
-							});
-							frm.reload_doc();
-						});
-				},
-				__("Create")
-			);
-
-			frm.add_custom_button(
-				__("Sepa Credit Transfer"),
-				function () {
-					return frappe
-						.call({
-							method: "make_sepa_credit_transfer",
-							doc: frm.doc,
-							freeze: true,
-						})
-						.then((r) => {
-							frappe.show_alert({
-								indicator: "green",
-								message: __("SEPA credit transfer created in draft"),
-							});
-							frm.reload_doc();
-						});
-				},
-				__("Create")
-			);
-		}
+		// @dokos: the actions of a submitted order (SEPA file, release to the bank, batch
+		// payments fallback) live in payment_order_dokos.js, driven by get_preflight. The
+		// "Journal entries for one supplier" action is retired (make_payment_records is kept).
 	},
 
 	remove_row_if_empty: function (frm) {

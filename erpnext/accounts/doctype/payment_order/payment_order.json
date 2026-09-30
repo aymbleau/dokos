@@ -17,6 +17,9 @@
   "company_bank",
   "company_bank_account",
   "account",
+  "column_break_summary",
+  "total_amount",
+  "number_of_transfers",
   "section_break_5",
   "references",
   "bank_execution_section",
@@ -60,7 +63,8 @@
    "fieldname": "posting_date",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Posting Date"
+   "label": "Execution Date",
+   "description": "Date the bank executes the transfers (moved to today when it is in the past)"
   },
   {
    "fieldname": "section_break_5",
@@ -160,6 +164,26 @@
    "options": "Journal Entry",
    "read_only": 1,
    "description": "Journal Entry clearing the transit account against the bank when the bank transaction is reconciled"
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Amount",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "number_of_transfers",
+   "fieldtype": "Int",
+   "label": "Number of Transfers",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "icon": "send",
@@ -171,7 +195,7 @@
    "link_fieldname": "payment_order"
   }
  ],
- "modified": "2026-09-30 12:00:00.000000",
+ "modified": "2026-09-30 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Order",

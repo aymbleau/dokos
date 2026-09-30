@@ -29,18 +29,22 @@ class PaymentOrder(Document):
 		company_bank: DF.Link | None
 		company_bank_account: DF.Link
 		naming_series: DF.Literal["PMO-"]
+		number_of_transfers: DF.Int
 		party: DF.Link | None
 		payment_order_type: DF.Literal["", "Payment Request", "Payment Entry", "Purchase Invoice"]
 		posting_date: DF.Date | None
 		references: DF.Table[PaymentOrderReference]
 		sepa_file: DF.Link | None
 		status: DF.Literal["", "Payment Ordered", "Released", "Partially Executed", "Executed"]
+		total_amount: DF.Currency
 		transit_account: DF.Link | None
 	# end: auto-generated types
 
 	def validate(self):  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.summary import set_order_summary
 		from erpnext.accounts.doctype.payment_order.services.validation import validate_payment_order
 
+		set_order_summary(self)
 		action = getattr(self, "_action", "save")
 		if action in ("save", "submit"):
 			validate_payment_order(self, for_submit=action == "submit")
@@ -177,6 +181,42 @@ def get_payment_order_file(payment_order: str) -> str | None:  # @dokos
 
 	frappe.has_permission("Payment Order", "read", doc=payment_order, throw=True)
 	return get_file_url(frappe.db.get_value("Payment Order", payment_order, "sepa_file"))
+
+
+@frappe.whitelist()
+def get_preflight(name: str) -> dict:  # @dokos
+	"""Stage, next step, checks and available actions of a Payment Order (form progress strip)."""
+	from erpnext.accounts.doctype.payment_order.services.preflight import get_preflight
+
+	return get_preflight(name)
+
+
+@frappe.whitelist()
+def create_payment_order_from_invoices(
+	invoices: list[str] | str, company_bank_account: str, execution_date: str | None = None
+) -> str:  # @dokos
+	"""Draft Payment Order paying the Purchase Invoices selected in their list ("Pay selected")."""
+	from erpnext.accounts.doctype.payment_order.services.creation import (
+		create_payment_order_from_invoices,
+	)
+
+	if isinstance(invoices, str):
+		invoices = frappe.parse_json(invoices)
+	return create_payment_order_from_invoices(invoices, company_bank_account, execution_date)
+
+
+@frappe.whitelist()
+def set_reference_bank_details(
+	payment_order: str,
+	reference_row: str,
+	iban: str,
+	bic: str | None = None,
+	bank: str | None = None,
+) -> str:  # @dokos
+	"""The "Add bank details" fix of the Payment Order checks (a missing IBAN or bank account)."""
+	from erpnext.accounts.doctype.payment_order.services.bank_details import set_reference_bank_details
+
+	return set_reference_bank_details(payment_order, reference_row, iban, bic, bank)
 
 
 def _readable_payment_order(filters: dict) -> str | None:

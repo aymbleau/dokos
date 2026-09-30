@@ -5,7 +5,7 @@ import json
 import unittest
 
 import frappe
-from frappe.utils import getdate, nowdate
+from frappe.utils import add_days, getdate, nowdate
 
 from erpnext.accounts.doctype.bank_transaction.test_bank_transaction import (
 	create_bank_account,
@@ -581,6 +581,107 @@ class TestMakePaymentsInBatch(ERPNextTestSuite):
 			frappe.db.count("Payment Entry", {"payment_order": po.name, "docstatus": 1}),
 			1,
 		)
+
+
+class TestCreatePaymentOrderFromInvoices(ERPNextTestSuite):
+	"""@dokos: "Pay selected" in the Purchase Invoice list (services/creation.py) and the order's
+	summary fields (services/summary.py)."""
+
+	def setUp(self):
+		uniq_identifier = frappe.generate_hash(length=10)
+		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		self.bank_account = create_bank_account(
+			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+		set_test_iban(self.bank_account)
+
+	def create(self, invoices, execution_date=None):
+		from erpnext.accounts.doctype.payment_order.payment_order import (
+			create_payment_order_from_invoices,
+		)
+
+		return create_payment_order_from_invoices(
+			json.dumps([invoice.name for invoice in invoices]), self.bank_account, execution_date
+		)
+
+	def test_draft_order_pays_the_selected_invoices(self):
+		invoices = [
+			make_purchase_invoice(),
+			make_purchase_invoice(),
+			make_purchase_invoice(supplier="_Test Supplier 1"),
+		]
+		execution_date = add_days(nowdate(), 3)
+
+		order = frappe.get_doc("Payment Order", self.create(invoices, execution_date))
+
+		self.assertEqual(order.docstatus, 0)
+		self.assertEqual(order.company, "_Test Company")
+		self.assertEqual(order.payment_order_type, "Purchase Invoice")
+		self.assertEqual(order.company_bank_account, self.bank_account)
+		self.assertEqual(getdate(order.posting_date), getdate(execution_date))
+		self.assertEqual([row.reference_name for row in order.references], [pi.name for pi in invoices])
+		for row, invoice in zip(order.references, invoices, strict=True):
+			self.assertEqual(row.amount, invoice.outstanding_amount)
+			self.assertEqual(row.supplier, invoice.supplier)
+			self.assertEqual(getdate(row.due_date), getdate(invoice.due_date))
+		self.assertEqual(order.total_amount, sum(pi.outstanding_amount for pi in invoices))
+		# one transfer per supplier and beneficiary account
+		self.assertEqual(order.number_of_transfers, 2)
+
+	def test_rejects_held_already_ordered_and_draft_invoices(self):
+		held = make_purchase_invoice()
+		frappe.db.set_value("Purchase Invoice", held.name, "on_hold", 1)
+		ordered = make_purchase_invoice()
+		create_payment_order_against_purchase_invoice(ordered.name, self.bank_account)
+		draft = make_purchase_invoice(do_not_submit=True)
+
+		with self.assertRaises(frappe.ValidationError) as error:
+			self.create([held, ordered, draft])
+
+		message = str(error.exception)
+		self.assertIn(held.name, message)
+		self.assertIn(ordered.name, message)
+		self.assertIn(draft.name, message)
+		self.assertFalse(
+			frappe.db.exists("Payment Order Reference", {"reference_name": held.name, "docstatus": 0})
+		)
+
+	def test_rejects_invoices_of_several_companies(self):
+		first = make_purchase_invoice()
+		second = make_purchase_invoice()
+		frappe.db.set_value("Purchase Invoice", second.name, "company", "_Test Company 1")
+
+		with self.assertRaises(frappe.ValidationError) as error:
+			self.create([first, second])
+		self.assertIn("_Test Company 1", str(error.exception))
+
+	def test_rejects_a_bank_account_of_another_company(self):
+		frappe.db.set_value("Bank Account", self.bank_account, "company", "_Test Company 1")
+
+		with self.assertRaises(frappe.ValidationError):
+			self.create([make_purchase_invoice()])
+
+	def test_existing_rows_get_their_due_date_on_save(self):
+		invoice = make_purchase_invoice()
+		order = frappe.get_doc("Payment Order", self.create([invoice]))
+		frappe.db.set_value("Payment Order Reference", order.references[0].name, "due_date", None)
+
+		order.reload()
+		order.save()
+
+		self.assertEqual(getdate(order.references[0].due_date), getdate(invoice.due_date))
+		self.assertEqual(order.total_amount, invoice.outstanding_amount)
+		self.assertEqual(order.number_of_transfers, 1)
+
+	def test_draft_without_supplier_bank_account_can_be_saved_but_not_submitted(self):
+		invoice = make_purchase_invoice()
+		frappe.db.set_value("Supplier", invoice.supplier, "default_bank_account", None)
+
+		order = frappe.get_doc("Payment Order", self.create([invoice]))
+
+		self.assertFalse(order.references[0].bank_account)
+		with self.assertRaises(frappe.ValidationError):
+			order.submit()
 
 
 # ──────────────────────────────────────────────────────────────────────────────

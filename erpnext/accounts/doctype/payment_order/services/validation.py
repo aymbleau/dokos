@@ -7,7 +7,9 @@ the upcoming pre-flight panel can reuse the same collector. An issue is a dict w
 
 - ``level``: ``"error"`` (blocks saving or submitting) or ``"warning"`` (informative only);
 - ``message``: a translated, human readable message;
-- ``reference_row``: the ``idx`` of the Payment Order Reference row concerned, if any.
+- ``reference_row``: the ``idx`` of the Payment Order Reference row concerned, if any;
+- ``code``: a machine readable kind, for the issues the form offers to fix (``missing_iban``,
+  ``missing_bank_account``), if any.
 """
 
 from collections import defaultdict
@@ -18,6 +20,10 @@ from frappe.utils import flt
 
 ERROR = "error"
 WARNING = "warning"
+
+# issues the form offers to fix with the "Add bank details" dialog
+MISSING_IBAN = "missing_iban"
+MISSING_BANK_ACCOUNT = "missing_bank_account"
 
 # Order types whose rows reference a document of the same doctype. The rows of a
 # "Payment Request" order reference the requested document (a Purchase Order or Invoice)
@@ -49,10 +55,12 @@ def collect_payment_order_issues(doc, for_submit: bool = False) -> list[dict]:
 	return issues
 
 
-def _issue(level: str, message: str, row=None) -> dict:
+def _issue(level: str, message: str, row=None, code: str | None = None) -> dict:
 	issue = {"level": level, "message": message}
 	if row is not None:
 		issue["reference_row"] = row.idx
+	if code:
+		issue["code"] = code
 	return issue
 
 
@@ -307,7 +315,12 @@ def _check_row_bank_accounts(doc, rows, for_submit: bool) -> list[dict]:
 		if not row.bank_account:
 			if for_submit:
 				issues.append(
-					_issue(ERROR, _("{0}: supplier {1} has no bank account").format(label, supplier), row)
+					_issue(
+						ERROR,
+						_("{0}: supplier {1} has no bank account").format(label, supplier),
+						row,
+						code=MISSING_BANK_ACCOUNT,
+					)
 				)
 			continue
 
@@ -363,6 +376,7 @@ def _check_row_bank_accounts(doc, rows, for_submit: bool) -> list[dict]:
 					ERROR if for_submit else WARNING,
 					_("Supplier {0}: bank account {1} has no IBAN").format(supplier, bank_account),
 					row,
+					code=MISSING_IBAN,
 				)
 			)
 		if not account.swift_number:

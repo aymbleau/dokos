@@ -16,7 +16,8 @@ class PaymentOrderReference(Document):
 
 		account: DF.Link | None
 		amount: DF.Currency
-		bank_account: DF.Link
+		bank_account: DF.Link | None
+		due_date: DF.Date | None
 		end_to_end_id: DF.Data | None
 		execution_status: DF.Literal["", "Ordered", "Released", "Executed", "Returned"]
 		mode_of_payment: DF.Link | None

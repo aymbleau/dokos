@@ -467,6 +467,173 @@ class TestPaymentOrderReleaseWithoutTransit(PaymentOrderReleaseTestCase):
 			order.make_payments_in_batch()
 
 
+class TestPaymentOrderPreflight(PaymentOrderReleaseTestCase):
+	"""@dokos: the form's progress strip and checks (services/preflight.py) along the order's life."""
+
+	def preflight(self, order) -> dict:
+		from erpnext.accounts.doctype.payment_order.payment_order import get_preflight
+
+		return get_preflight(order.name)
+
+	def test_stages_through_generate_release_cancel_and_execution(self):
+		order = self.make_order()
+		total = flt(sum(row.amount for row in order.references))
+
+		submitted = self.preflight(order)
+		self.assertEqual(submitted["stage"], "submitted")
+		# the test bank account isn't flagged as a company account: a warning only
+		self.assertEqual([issue for issue in submitted["issues"] if issue["level"] == "error"], [])
+		self.assertTrue(submitted["can_generate_file"])
+		self.assertTrue(submitted["can_release"])
+		self.assertFalse(submitted["can_cancel_release"])
+		self.assertFalse(submitted["file_url"])
+		self.assertEqual(submitted["transit_account"], self.transit_account)
+		self.assertEqual(submitted["total_amount"], total)
+		self.assertEqual(submitted["number_of_transfers"], 2)
+
+		order.generate_sepa_file()
+		order.reload()
+		generated = self.preflight(order)
+		self.assertEqual(generated["stage"], "file_generated")
+		self.assertTrue(generated["file_url"])
+		self.assertTrue(generated["can_release"])
+
+		order.release_to_bank()
+		order.reload()
+		released = self.preflight(order)
+		self.assertEqual(released["stage"], "released")
+		self.assertEqual(released["issues"], [])
+		self.assertFalse(released["can_release"])
+		self.assertFalse(released["can_generate_file"])
+		self.assertTrue(released["can_cancel_release"])
+		self.assertTrue(released["file_url"])
+
+		order.cancel_release()
+		order.reload()
+		cancelled = self.preflight(order)
+		self.assertEqual(cancelled["stage"], "submitted")
+		self.assertFalse(cancelled["can_cancel_release"])
+		self.assertTrue(cancelled["can_release"])
+
+		order.release_to_bank()
+		self.reconcile(order, create_test_bank_transaction(self.bank_account, total))
+		executed = self.preflight(order)
+		self.assertEqual(executed["stage"], "executed")
+		self.assertFalse(executed["can_cancel_release"])
+
+	def test_draft_lists_the_missing_iban_with_its_fix(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import set_reference_bank_details
+
+		supplier_account = self.make_supplier_bank_account("_Test Supplier")
+		invoice = make_purchase_invoice()
+		order = frappe.new_doc("Payment Order")
+		order.update(
+			{
+				"company": COMPANY,
+				"payment_order_type": "Purchase Invoice",
+				"company_bank_account": self.bank_account,
+				"posting_date": nowdate(),
+			}
+		)
+		order.append(
+			"references",
+			{
+				"reference_doctype": "Purchase Invoice",
+				"reference_name": invoice.name,
+				"supplier": invoice.supplier,
+				"amount": invoice.outstanding_amount,
+				"bank_account": supplier_account,
+			},
+		)
+		order.insert()
+
+		draft = self.preflight(order)
+		self.assertEqual(draft["stage"], "draft")
+		self.assertFalse(draft["can_release"])
+		missing = [issue for issue in draft["issues"] if issue.get("code") == "missing_iban"]
+		self.assertEqual(len(missing), 1)
+		self.assertEqual(missing[0]["level"], "error")
+		self.assertEqual(missing[0]["reference_row"], 1)
+
+		set_reference_bank_details(
+			order.name, order.references[0].name, "fr76 3000 6000 0112 3456 7890 189", TEST_BIC
+		)
+
+		self.assertEqual(
+			frappe.db.get_value("Bank Account", supplier_account, "iban"), "FR7630006000011234567890189"
+		)
+		self.assertFalse(
+			[issue for issue in self.preflight(order)["issues"] if issue.get("code") == "missing_iban"]
+		)
+
+	def test_bank_details_create_the_missing_supplier_account(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import set_reference_bank_details
+
+		supplier = "_Test Supplier 1"
+		frappe.db.set_value("Supplier", supplier, "default_bank_account", None)
+		invoice = make_purchase_invoice(supplier=supplier)
+		order = frappe.new_doc("Payment Order")
+		order.update(
+			{
+				"company": COMPANY,
+				"payment_order_type": "Purchase Invoice",
+				"company_bank_account": self.bank_account,
+				"posting_date": nowdate(),
+			}
+		)
+		order.append(
+			"references",
+			{
+				"reference_doctype": "Purchase Invoice",
+				"reference_name": invoice.name,
+				"supplier": supplier,
+				"amount": invoice.outstanding_amount,
+			},
+		)
+		order.insert()
+		self.assertIn(
+			"missing_bank_account", {issue.get("code") for issue in self.preflight(order)["issues"]}
+		)
+
+		iban = "DE89370400440532013000"
+		with self.assertRaises(frappe.ValidationError):  # a new account needs its bank
+			set_reference_bank_details(order.name, order.references[0].name, iban)
+		with self.assertRaises(frappe.ValidationError):
+			set_reference_bank_details(order.name, order.references[0].name, "FR00 1234", bank="Citi Bank")
+
+		account = set_reference_bank_details(order.name, order.references[0].name, iban, bank="Citi Bank")
+
+		order.reload()
+		self.assertEqual(order.references[0].bank_account, account)
+		self.assertEqual(frappe.db.get_value("Supplier", supplier, "default_bank_account"), account)
+		self.assertEqual(
+			frappe.db.get_value("Bank Account", account, ["party_type", "party", "iban"]),
+			("Supplier", supplier, iban),
+		)
+
+	def test_missing_settings_block_the_release(self):
+		frappe.db.set_value("Sepa Direct Debit Settings", self.settings, "company", "_Test Company 1")
+		order = self.make_order([make_purchase_invoice()])
+
+		preflight = self.preflight(order)
+		self.assertIn("missing_settings", {issue.get("code") for issue in preflight["issues"]})
+		self.assertFalse(preflight["can_release"])
+		self.assertFalse(preflight["can_generate_file"])
+
+	@staticmethod
+	def make_supplier_bank_account(supplier: str) -> str:
+		account = frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": "_Test Supplier Account " + frappe.generate_hash(length=6),
+				"bank": "Citi Bank",
+				"party_type": "Supplier",
+				"party": supplier,
+			}
+		).insert()
+		return account.name
+
+
 class TestTransitAccountSettings(PaymentOrderReleaseTestCase):
 	with_transit = False
 

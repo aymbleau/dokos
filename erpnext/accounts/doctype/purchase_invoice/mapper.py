@@ -158,13 +158,21 @@ def make_payment_order(source_name: str, target_doc: str | None = None):  # @dok
 				"amount": source.outstanding_amount,
 				"supplier": source.supplier,
 				"bank_account": bank_account,
+				"due_date": source.due_date,  # @dokos: shown in the order's references grid
 			},
 		)
 
 	return get_mapped_doc(
 		"Purchase Invoice",
 		source_name,
-		{"Purchase Invoice": {"doctype": "Payment Order", "validation": {"docstatus": ["=", 1]}}},
+		{
+			"Purchase Invoice": {
+				"doctype": "Payment Order",
+				"validation": {"docstatus": ["=", 1]},
+				# @dokos: the order's posting date is its execution date, not the invoice's date
+				"field_no_map": ["posting_date"],
+			}
+		},
 		target_doc,
 		set_missing_values,
 	)

@@ -7,6 +7,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import inspect
 import os
+from typing import ClassVar
 
 import frappe
 
@@ -182,3 +183,67 @@ class TestDokosPaymentOrderRelease(ERPNextTestSuite):
 
 		self.assertIn("Released", payment_orders.OPEN_STATUSES)
 		self.assertIn("is_released_via_transit", inspect.getsource(payment_orders.PaymentOrders))
+
+
+class TestDokosPaymentOrderForms(ERPNextTestSuite):
+	"""@dokos: the Payment Order / Purchase Invoice form UX (Scenario A).
+
+	The UI lives in dokos files registered through ``hooks.py`` (``doctype_js`` /
+	``doctype_list_js``) so the upstream controllers stay untouched: an upstream port that rewrites
+	``hooks.py`` or the whitelisted wrappers of ``payment_order.py`` silently removes the progress
+	strip, the checks, the bank actions and "Pay selected". Behaviour:
+	payment_order/test_payment_order.py (TestCreatePaymentOrderFromInvoices) and
+	payment_order/test_payment_order_release.py (TestPaymentOrderPreflight)."""
+
+	FORM_FILES: ClassVar[dict[str, dict[str, str]]] = {
+		"doctype_js": {
+			"Payment Order": "accounts/doctype/payment_order/payment_order_dokos.js",
+			"Purchase Invoice": "accounts/doctype/purchase_invoice/purchase_invoice_dokos.js",
+		},
+		"doctype_list_js": {
+			"Purchase Invoice": "accounts/doctype/purchase_invoice/purchase_invoice_list_dokos.js",
+		},
+	}
+
+	def test_form_and_list_files_are_registered(self):
+		from erpnext import hooks
+
+		for hook, files in self.FORM_FILES.items():
+			registered = getattr(hooks, hook)
+			for doctype, path in files.items():
+				paths = registered.get(doctype)
+				paths = paths if isinstance(paths, list) else [paths]
+				self.assertIn(path, paths, f"@dokos {hook}[{doctype!r}] must load {path}")
+				self.assertTrue(
+					os.path.exists(frappe.get_app_path("erpnext", path)), f"@dokos {path} is missing"
+				)
+
+	def test_form_endpoints_are_whitelisted(self):
+		from erpnext.accounts.doctype.payment_order import payment_order
+
+		for name in ("get_preflight", "create_payment_order_from_invoices", "set_reference_bank_details"):
+			method = getattr(payment_order, name, None)
+			self.assertTrue(callable(method), f"@dokos payment_order.{name} dropped")
+			self.assertIn(method, frappe.whitelisted, f"payment_order.{name} must stay whitelisted")
+
+	def test_order_summary_and_row_due_date(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+		from erpnext.accounts.doctype.purchase_invoice import mapper
+
+		self.assertIn("set_order_summary(self)", inspect.getsource(PaymentOrder))
+		self.assertIn('"due_date": source.due_date', inspect.getsource(mapper.make_payment_order))
+		meta = frappe.get_meta("Payment Order")
+		for fieldname in ("total_amount", "number_of_transfers"):
+			self.assertTrue(meta.has_field(fieldname), f"@dokos Payment Order.{fieldname} dropped")
+		self.assertEqual(meta.get_label("posting_date"), "Execution Date")
+		reference_meta = frappe.get_meta("Payment Order Reference")
+		self.assertTrue(reference_meta.has_field("due_date"))
+		# a draft may wait for its bank details ("Add bank details"): submit checks them instead
+		self.assertFalse(reference_meta.get_field("bank_account").reqd)
+
+	def test_upstream_controller_no_longer_exposes_the_retired_buttons(self):
+		path = frappe.get_app_path("erpnext", "accounts/doctype/payment_order/payment_order.js")
+		with open(path) as f:
+			source = f.read()
+		self.assertNotIn('__("Journal entries for one supplier")', source)
+		self.assertNotIn('__("Sepa Credit Transfer")', source)
