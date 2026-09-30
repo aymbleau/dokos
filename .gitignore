@@ -86,3 +86,4 @@ computing gzip size...
 $ cp ../erpnext/public/banking/index.html ../erpnext/www/banking.html
 Done in 0.94s. in cashflow/)
 erpnext/public/cashflow
+erpnext/public/payments_hub
