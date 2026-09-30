@@ -289,9 +289,22 @@ function auto_reconciliation() {
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
 			{ bank_transactions: tableData.value }
 		)
-		.then(() => {
+		.then((summary) => {
+			show_auto_reconciliation_summary(summary); // @dokos
 			get_transaction_list();
 		});
+}
+
+// @dokos
+function show_auto_reconciliation_summary(summary) {
+	if (!summary) return;
+	let message = __("{0} transaction(s) reconciled", [summary.reconciled]);
+	if (summary.skipped) {
+		message +=
+			"<br>" +
+			__("{0} transaction(s) left for manual reconciliation (ambiguous match)", [summary.skipped]);
+	}
+	frappe.show_alert({ message, indicator: summary.skipped ? "orange" : "green" }, 7);
 }
 
 async function make_journal_entry() {
