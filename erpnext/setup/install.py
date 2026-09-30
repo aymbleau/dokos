@@ -24,6 +24,7 @@ def after_install():
 		frappe.get_doc({"doctype": "Role", "role_name": "Analytics"}).insert()
 
 	create_shop_floor_roles()
+	create_payment_approver_role()  # @dokos
 
 	set_single_defaults()
 	setup_repost_defaults()
@@ -88,6 +89,14 @@ def create_shop_floor_roles():
 			frappe.get_doc({"doctype": "Role", "role_name": role_name, "desk_access": 1}).insert(
 				ignore_permissions=True
 			)
+
+
+def create_payment_approver_role():  # @dokos
+	"""The role approving the Payment Orders above the approval threshold of the Accounts Settings."""
+	if not frappe.db.exists("Role", "Payment Approver"):
+		frappe.get_doc({"doctype": "Role", "role_name": "Payment Approver", "desk_access": 1}).insert(
+			ignore_permissions=True
+		)
 
 
 def set_single_defaults():

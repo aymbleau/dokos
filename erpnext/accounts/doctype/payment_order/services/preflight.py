@@ -9,6 +9,7 @@ the form may offer."""
 import frappe
 from frappe import _
 
+from erpnext.accounts.doctype.payment_order.services.approval import PENDING, can_approve
 from erpnext.accounts.doctype.payment_order.services.release import RELEASABLE_ORDER_TYPES, get_file_url
 from erpnext.accounts.doctype.payment_order.services.summary import (
 	count_transfers,
@@ -53,6 +54,7 @@ def get_preflight(name: str) -> dict:
 
 	has_errors = any(issue["level"] == ERROR for issue in issues)
 	can_submit = doc.has_permission("submit")
+	pending_approval = doc.get("approval_status") == PENDING
 	rows = get_payable_rows(doc)
 	return {
 		"stage": stage,
@@ -71,6 +73,7 @@ def get_preflight(name: str) -> dict:
 			and doc.payment_order_type in RELEASABLE_ORDER_TYPES
 			and settings
 			and not has_errors
+			and not pending_approval
 		),
 		"can_cancel_release": bool(can_submit and can_cancel_release(doc)),
 		"transit_account": settings.transit_account if settings else None,
@@ -78,6 +81,9 @@ def get_preflight(name: str) -> dict:
 		"currency": frappe.get_cached_value("Company", doc.company, "default_currency"),
 		"number_of_transfers": count_transfers(rows),
 		"execution_date": get_execution_date(doc.posting_date) if doc.docstatus < 2 else None,
+		"needs_approval": pending_approval,
+		"approval_status": doc.get("approval_status") or None,
+		"can_approve": can_approve(doc),
 	}
 
 
@@ -108,6 +114,8 @@ def get_next_step(doc, stage: str, has_errors: bool) -> str:
 		if has_errors:
 			return _("Fix the checks below, then generate the SEPA file")
 		return _("Generate the SEPA file and check it")
+	if stage in (SUBMITTED, FILE_GENERATED) and doc.get("approval_status") == PENDING:
+		return _("A Payment Approver other than its creator must approve the order before its release")
 	if stage == FILE_GENERATED:
 		return _("Upload the SEPA file to your bank, then release the order")
 	if stage == RELEASED:

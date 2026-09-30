@@ -196,6 +196,20 @@ erpnext.dokos.payment_order = {
 		if (preflight.file_url) {
 			frm.add_custom_button(__("Download SEPA file"), () => window.open(preflight.file_url), group);
 		}
+		if (preflight.can_approve) {
+			// @dokos: above the approval threshold, a Payment Approver (not the creator) approves first
+			frm.add_custom_button(__("Approve"), () =>
+				frappe
+					.call({
+						method: "erpnext.accounts.doctype.payment_order.payment_order.approve_payment_order",
+						args: { name: frm.doc.name },
+						freeze: true,
+					})
+					.then(() => frm.reload_doc())
+			)
+				.removeClass("btn-default")
+				.addClass("btn-primary");
+		}
 		if (preflight.can_release) {
 			const button = frm.add_custom_button(__("Release to bank"), () => this.release(frm, preflight));
 			// the file comes first: release once it has been generated and checked

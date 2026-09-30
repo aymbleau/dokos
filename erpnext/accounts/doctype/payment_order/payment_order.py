@@ -24,6 +24,9 @@ class PaymentOrder(Document):
 
 		account: DF.Data | None
 		amended_from: DF.Link | None
+		approval_status: DF.Literal["", "Not Required", "Pending", "Approved"]
+		approved_by: DF.Link | None
+		approved_on: DF.Datetime | None
 		clearing_journal_entry: DF.Link | None
 		company: DF.Link
 		company_bank: DF.Link | None
@@ -50,7 +53,10 @@ class PaymentOrder(Document):
 			validate_payment_order(self, for_submit=action == "submit")
 
 	def on_submit(self):
+		from erpnext.accounts.doctype.payment_order.services.approval import set_approval_status  # @dokos
+
 		self.update_payment_status()
+		set_approval_status(self)  # @dokos
 
 	def on_cancel(self):
 		self.update_payment_status(cancel=True)
@@ -189,6 +195,14 @@ def get_preflight(name: str) -> dict:  # @dokos
 	from erpnext.accounts.doctype.payment_order.services.preflight import get_preflight
 
 	return get_preflight(name)
+
+
+@frappe.whitelist()
+def approve_payment_order(name: str) -> None:  # @dokos
+	"""Approve an order above the approval threshold (Payment Approver, not its creator)."""
+	from erpnext.accounts.doctype.payment_order.services.approval import approve_payment_order
+
+	approve_payment_order(name)
 
 
 @frappe.whitelist()

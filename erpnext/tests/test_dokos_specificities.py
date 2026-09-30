@@ -875,6 +875,12 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
 - get_allowance_for falls back to the global allowance when item_code is empty or points at a
   deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
   None instead of a tuple -> TypeError on submit)          -> HERE (TestDokosStatusUpdaterRowCondition)
+- Payments Hub desk page (accounts/page/payments_hub, roles Accounts User/Manager + System
+  Manager, loads the erpnext/payments_hub Vite widget), its "Payments Hub" link right after the
+  Payments "Home" in accounts/sidebar/accounts/accounts.json and its Payments workspace shortcut,
+  accounts/payments_hub/api.py endpoints whitelisted; Payment Order approval (Accounts Settings
+  payment_approval_threshold, "Payment Approver" role, four-eyes, release refused while Pending)
+  -> HERE (TestDokosPaymentsHub); behaviour in accounts/payments_hub/test_api.py
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -980,6 +986,7 @@ from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
 )
+from erpnext.tests.dokos_specificities.payments_hub import TestDokosPaymentsHub
 from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosPermissionScopingPort
 from erpnext.tests.dokos_specificities.pos import (
 	TestDokosPOSCustomerEmailValidation,
@@ -1135,6 +1142,7 @@ __all__ = [
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentOrderRelease",
 	"TestDokosPaymentOrderValidation",
+	"TestDokosPaymentsHub",
 	"TestDokosPaymentReconciliationStrictPermissions",
 	"TestDokosPaymentRequestBaseUrl",
 	"TestDokosPaymentRequestModeOfPayment",

@@ -22,6 +22,11 @@
   "number_of_transfers",
   "section_break_5",
   "references",
+  "approval_section",
+  "approval_status",
+  "column_break_approval",
+  "approved_by",
+  "approved_on",
   "bank_execution_section",
   "sepa_file",
   "transit_account",
@@ -184,6 +189,45 @@
    "label": "Number of Transfers",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.approval_status && doc.approval_status != 'Not Required'",
+   "fieldname": "approval_section",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "fieldname": "approval_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Approval Status",
+   "no_copy": 1,
+   "options": "\nNot Required\nPending\nApproved",
+   "print_hide": 1,
+   "read_only": 1,
+   "description": "Orders above the payment approval threshold of the Accounts Settings must be approved by a Payment Approver before their release"
+  },
+  {
+   "fieldname": "column_break_approval",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "no_copy": 1,
+   "options": "User",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "icon": "send",
@@ -195,7 +239,7 @@
    "link_fieldname": "payment_order"
   }
  ],
- "modified": "2026-09-30 18:00:00.000000",
+ "modified": "2026-09-30 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Order",

@@ -22,6 +22,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt
 
+from erpnext.accounts.doctype.payment_order.services.approval import validate_approved_for_release
 from erpnext.accounts.doctype.payment_order.services.payments import (
 	get_unpaid_references,
 	make_supplier_payment_entries,
@@ -149,6 +150,7 @@ def release_payment_order(payment_order: str) -> dict:
 	"""Release the order to the bank (see the module docstring). Refused once released."""
 	order = _get_order_for_update(payment_order)
 	_validate_can_release(order)
+	validate_approved_for_release(order)
 
 	file_record = get_or_create_file_record(order)
 	transit_account = frappe.db.get_value(
