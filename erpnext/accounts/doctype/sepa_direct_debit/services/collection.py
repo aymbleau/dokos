@@ -4,10 +4,12 @@
 
 A Sepa Direct Debit whose rows are Sales Invoices (``get_invoices_to_collect``) is a *collection*:
 
-- **Release** (submit): the pain.008 file is built by ``DirectDebitFileBuilder`` and frozen (one
-  attachment, message id, SHA-256, version); each customer's invoices are paid by one Payment Entry
-  Dr transit / Cr customer, dated the collection date; each mandate records its first collection
-  and last sequence type (FRST, then RCUR).
+- **Release** (submit): the pain.008 file is frozen (one attachment, message id, SHA-256,
+  version). A draft file generated earlier is kept as is (same message id) when its content
+  fingerprint still matches the collection; it is only rebuilt by ``DirectDebitFileBuilder`` when
+  there is none yet or the rows, mandates, dates or amounts changed since. Each customer's
+  invoices are paid by one Payment Entry Dr transit / Cr customer, dated the collection date;
+  each mandate records its first collection and last sequence type (FRST, then RCUR).
 - **Clearing**: the bank credit of the file is matched with one Journal Entry Dr bank / Cr transit
   (``services/settlement.py``).
 - **Return**: a debit rejected by the customer's bank reopens its invoices (``services/returns.py``).
@@ -26,7 +28,7 @@ from frappe import _
 from frappe.query_builder.functions import IfNull
 from frappe.utils import cint, flt, getdate
 
-from erpnext.accounts.doctype.payment_order.services.release import make_message_id
+from erpnext.accounts.doctype.payment_order.services.release import get_file_url, make_message_id
 from erpnext.accounts.sepa.file_builder import DirectDebitFileBuilder, get_active_mandates
 
 COLLECTED_DOCTYPE = "Sales Invoice"
@@ -189,6 +191,7 @@ def write_direct_debit_file(doc):
 		"message_id": meta.msg_id,
 		"file_version": version,
 		"file_hash": hashlib.sha256(xml).hexdigest(),
+		"content_fingerprint": meta.fingerprint,
 	}
 	if doc.docstatus == 0:
 		doc.update(values)
@@ -197,7 +200,26 @@ def write_direct_debit_file(doc):
 		doc.db_set(values, update_modified=False)
 
 	meta.file_url = doc.save_sepa_export(xml).file_url
+	meta.regenerated = True
 	return meta
+
+
+def freeze_direct_debit_file(doc):  # @dokos
+	"""The file to release: the draft file already generated when its content is unchanged (same
+	message id and version), a new one otherwise. Return the build meta (``regenerated`` tells)."""
+	builder = DirectDebitFileBuilder(doc)
+	transactions = builder.get_transactions()
+	file_url = get_file_url(doc.name)
+	if (
+		file_url
+		and doc.message_id
+		and doc.content_fingerprint
+		and doc.content_fingerprint == builder.get_fingerprint(transactions)
+	):
+		return frappe._dict(
+			msg_id=doc.message_id, transactions=transactions, file_url=file_url, regenerated=False
+		)
+	return write_direct_debit_file(doc)
 
 
 # ----------------------------------------------------------------------
@@ -216,7 +238,7 @@ def release_direct_debit(doc) -> list[str]:
 			title=_("Missing transit account"),
 		)
 
-	meta = write_direct_debit_file(doc)
+	meta = freeze_direct_debit_file(doc)
 	rows = {row.name: row for row in doc.payment_entries}
 	for transaction in meta.transactions:
 		for row_name in transaction.rows:

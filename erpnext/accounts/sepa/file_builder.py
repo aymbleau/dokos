@@ -26,6 +26,8 @@ Invoices (``sepa_direct_debit/services/collection.py``):
   own payment information block, so one file can mix them.
 """
 
+import hashlib
+import json
 import re
 from collections import OrderedDict
 
@@ -89,6 +91,21 @@ def split_remittance(rows, prefix: str | None, get_reference) -> list[dict]:
 		current_text = candidate
 	chunks.append({"rows": current_rows, "description": head + current_text})
 	return chunks
+
+
+def content_fingerprint(schema: str | None, config: dict, payments: list[dict], transactions) -> str:
+	"""SHA-256 of what a SEPA file says, without its message id and creation time.
+
+	Two builds with the same fingerprint carry the same debtor/creditor, dates, amounts, bank
+	accounts, remittance information and EndToEndIds: a file generated earlier can be released as
+	is (same MsgId) instead of being rebuilt."""
+	content = {
+		"schema": schema,
+		"config": config,
+		"payments": payments,
+		"rows": [transaction.rows for transaction in transactions],
+	}
+	return hashlib.sha256(json.dumps(content, sort_keys=True, default=str).encode()).hexdigest()
 
 
 def get_execution_date(posting_date=None):
@@ -177,6 +194,17 @@ class CreditTransferFileBuilder:
 			count=len(transactions),
 			execution_date=self.execution_date,
 			transactions=transactions,
+			fingerprint=self.get_fingerprint(transactions),
+		)
+
+	def get_fingerprint(self, transactions=None) -> str:
+		"""The content fingerprint of the file this builder would produce (see ``content_fingerprint``)."""
+		transactions = transactions if transactions is not None else self.get_transactions()
+		return content_fingerprint(
+			self.settings.schema,
+			self._get_debtor_config(),
+			[self._get_payment(transaction) for transaction in transactions],
+			transactions,
 		)
 
 	def get_transactions(self) -> list[frappe._dict]:
@@ -429,6 +457,17 @@ class DirectDebitFileBuilder:
 			count=len(transactions),
 			collection_date=self.collection_date,
 			transactions=transactions,
+			fingerprint=self.get_fingerprint(transactions),
+		)
+
+	def get_fingerprint(self, transactions=None) -> str:
+		"""The content fingerprint of the file this builder would produce (see ``content_fingerprint``)."""
+		transactions = transactions if transactions is not None else self.get_transactions()
+		return content_fingerprint(
+			self.settings.schema,
+			self._get_creditor_config(),
+			[self._get_payment(transaction) for transaction in transactions],
+			transactions,
 		)
 
 	def get_transactions(self) -> list[frappe._dict]:

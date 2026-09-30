@@ -89,6 +89,18 @@ export const api = {
   getDirectDebitRun: (name: string) => call<DirectDebitRun>("get_direct_debit_run", { name }),
   releaseDirectDebitRun: (name: string) =>
     call<DirectDebitRun>("release_direct_debit_run", { name }),
+  recordDirectDebitRunReturn: (
+    name: string,
+    row: string,
+    values: { reasonCode?: string; bankTransaction?: string; feeAmount?: number },
+  ) =>
+    call<DirectDebitRun>("record_direct_debit_run_return", {
+      name,
+      row,
+      reason_code: values.reasonCode,
+      bank_transaction: values.bankTransaction,
+      fee_amount: values.feeAmount,
+    }),
   sendPaymentLink: (salesInvoice: string) =>
     call<{ payment_request: string }>("send_payment_link", { sales_invoice: salesInvoice }),
   createReminder: (salesInvoice: string) =>

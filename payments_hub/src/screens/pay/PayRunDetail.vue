@@ -230,7 +230,7 @@
 								>
 									{{
 										__(
-											"Upload this file in your bank's online portal, then release the run. Regenerating replaces the file and records a new version."
+											"Check this file, then release the run: the release freezes this exact file (same message id), to be uploaded to your bank. Regenerating replaces the file and records a new version."
 										)
 									}}
 								</p>
@@ -267,6 +267,33 @@
 						</Panel>
 						<Panel :title="__('Settlement')">
 							<div class="flex flex-col gap-3 text-sm">
+								<div
+									v-if="run.status === 'Released' && run.file"
+									role="status"
+									class="flex flex-wrap items-center gap-3 rounded-md border border-outline-blue-2 bg-surface-blue-1 p-3 text-ink-blue-8"
+								>
+									<p class="min-w-0 flex-1">
+										<span class="font-semibold">{{
+											__("Download the released file and upload it to your bank.")
+										}}</span>
+										<span class="block text-xs">
+											{{
+												__("version {0} · message {1}", [
+													run.file.version,
+													run.file.message_id,
+												])
+											}}
+										</span>
+									</p>
+									<a
+										:href="run.file.url"
+										:download="fileName"
+										class="ph-focus inline-flex h-7 items-center gap-1.5 rounded border border-outline-gray-2 bg-surface-base px-2 text-sm text-ink-gray-8 hover:bg-surface-gray-2"
+									>
+										<LucideDownload class="h-4 w-4" aria-hidden="true" />
+										{{ __("Download the released file") }}
+									</a>
+								</div>
 								<p v-if="run.status !== 'Executed'" class="text-ink-gray-7">
 									{{
 										run.transit_account
@@ -303,7 +330,7 @@
 										{{ __("Open bank reconciliation") }}
 									</Button>
 									<a
-										v-if="run.file"
+										v-if="run.file && run.status !== 'Released'"
 										:href="run.file.url"
 										:download="fileName"
 										class="ph-focus inline-flex h-7 items-center gap-1.5 rounded border border-outline-gray-2 bg-surface-base px-2 text-sm text-ink-gray-8 hover:bg-surface-gray-2"
@@ -354,6 +381,7 @@
 			:date="run.preflight.execution_date || run.execution_date"
 			:bank-account="hub.bankAccountLabel(run.company_bank_account)"
 			:transit-account="run.transit_account || run.preflight.transit_account"
+			:has-file="Boolean(run.file)"
 			:loading="busy.busy.value === 'release'"
 			@confirm="doRelease"
 		/>
@@ -375,6 +403,8 @@
 			:party="returning.party"
 			:amount="returning.amount"
 			:currency="currency"
+			:bank-account="run?.company_bank_account"
+			direction="deposit"
 			:loading="busy.busy.value === 'return'"
 			@confirm="doReturn"
 		/>
@@ -402,7 +432,7 @@ import { formatMoney, sum, todayISO } from "../../lib/format";
 import { openForm, setRoute, toast } from "../../lib/desk";
 import { useBusy, useHub, useLoader } from "../../lib/hub";
 import { isApprovalPending, runStage } from "../../lib/runs";
-import type { PreflightIssue, Run, RunGroup, RunLine } from "../../types";
+import type { PreflightIssue, ReturnValues, Run, RunGroup, RunLine } from "../../types";
 
 const props = defineProps<{ name: string }>();
 const hub = useHub();
@@ -491,8 +521,23 @@ function generate() {
 
 const release = reactive({ open: false });
 async function doRelease() {
-	await act("release", () => api.releaseRun(props.name), __("Run released to the bank"));
+	const hadFile = Boolean(run.value?.file);
+	const result = await busy.run("release", () => api.releaseRun(props.name));
 	release.open = false;
+	if (!result) return;
+	run.value = result;
+	// the frozen file is the one to upload: say so when it is not the one downloaded before
+	if (hadFile && result.release?.file_regenerated) {
+		toast(
+			__(
+				"The run changed since its file was generated: version {0} was produced and released. Download it and upload this version to your bank.",
+				[result.release.file_version]
+			),
+			"warning"
+		);
+	} else {
+		toast(__("Run released: download the released file and upload it to your bank"));
+	}
 }
 
 const cancelling = ref(false);
@@ -528,7 +573,7 @@ function openReturn(line: RunLine, group: RunGroup) {
 	returning.open = true;
 }
 
-async function doReturn(value: { reasonCode: string; bankTransaction: string }) {
+async function doReturn(value: ReturnValues) {
 	await act(
 		"return",
 		() =>

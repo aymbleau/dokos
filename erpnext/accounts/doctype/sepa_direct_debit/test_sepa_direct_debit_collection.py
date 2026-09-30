@@ -384,6 +384,56 @@ class TestDirectDebitRelease(DirectDebitCollectionTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			doc.generate_xml_file()  # a released file is frozen
 
+	def test_release_keeps_the_draft_file_when_unchanged(self):
+		# @dokos: submitting does not change the message id of a draft file generated earlier
+		doc = self.new_file([self.make_invoice(rate=40), self.make_invoice(rate=60)])
+		doc.insert()
+		file_url = doc.generate_xml_file()
+		doc.reload()
+		generated = (doc.message_id, doc.file_version, doc.file_hash, doc.content_fingerprint)
+		self.assertTrue(doc.content_fingerprint)
+		self.assertEqual(doc.file_version, 1)
+
+		doc.submit()
+		doc.reload()
+
+		self.assertEqual(
+			(doc.message_id, doc.file_version, doc.file_hash, doc.content_fingerprint), generated
+		)
+		self.assertEqual(
+			frappe.get_all(
+				"File",
+				filters={"attached_to_doctype": "Sepa Direct Debit", "attached_to_name": doc.name},
+				pluck="file_url",
+			),
+			[file_url],
+		)
+		for row in doc.payment_entries:
+			self.assertEqual(row.execution_status, "Released")
+			self.assertEqual(row.end_to_end_id, f"{doc.name}-1")
+			self.assertEqual(row.sequence_type, "FRST")
+
+	def test_release_regenerates_the_draft_file_when_changed(self):
+		doc = self.new_file([self.make_invoice(rate=40), self.make_invoice(rate=60)])
+		doc.insert()
+		doc.generate_xml_file()
+		doc.reload()
+		first_message_id = doc.message_id
+
+		doc.collection_date = add_days(nowdate(), 7)  # the file says another collection date
+		doc.save()
+		doc.submit()
+		doc.reload()
+
+		self.assertEqual(doc.file_version, 2)
+		self.assertNotEqual(doc.message_id, first_message_id)
+		self.assertEqual(
+			frappe.db.count(
+				"File", {"attached_to_doctype": "Sepa Direct Debit", "attached_to_name": doc.name}
+			),
+			1,
+		)
+
 	def test_cancel_reopens_the_invoices_and_reverts_the_mandate(self):
 		doc = self.release()
 		payment_entry = doc.payment_entries[0].collection_payment_entry

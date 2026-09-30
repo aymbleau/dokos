@@ -301,8 +301,13 @@ class TestPaymentsHubRuns(PaymentsHubPayTestCase):
 		self.assertEqual(run["file"]["version"], 1)
 		self.assertTrue(run["file"]["url"])
 
+		generated = run["file"]
 		run = api.release_run(order.name)
 		self.assertEqual(run["status"], "Released")
+		# @dokos: the generated file is the one released (same message id, no new version)
+		self.assertFalse(run["release"]["file_regenerated"])
+		self.assertEqual(run["file"]["message_id"], generated["message_id"])
+		self.assertEqual(run["file"]["version"], 1)
 		self.assertTrue(run["timeline"][2]["done"])
 		self.assertTrue(all(line["payment_entry"] for g in run["groups"] for line in g["lines"]))
 
@@ -443,6 +448,64 @@ class TestPaymentsHubCollect(DirectDebitCollectionTestCase):
 			{r["name"]: r for r in api.list_runs(COMPANY, "collect")}[name]["status"], "Released"
 		)
 		frappe.json.dumps(run)
+
+	def test_direct_debit_run_return(self):
+		from unittest.mock import patch
+
+		invoice = self.make_invoice(rate=120)
+		name = api.create_direct_debit_run(COMPANY, [invoice.name], add_days(nowdate(), 3))["name"]
+		run = api.release_direct_debit_run(name)
+		row = run["lines"][0]["row"]
+		self.assertEqual(run["bank_account"], self.bank_account)
+		self.assertEqual(run["lines"][0]["end_to_end_id"], f"{name}-1")
+
+		refund = self.make_bank_transaction(withdrawal=flt(invoice.outstanding_amount) + 3)
+		with patch(
+			"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_mode_of_payment_fee_account",
+			return_value=self.get_fee_account(),
+		):
+			run = api.record_direct_debit_run_return(
+				name, row, bank_transaction=refund.name, reason_code="MD06", fee_amount="3"
+			)
+
+		line = run["lines"][0]
+		self.assertEqual(line["execution_status"], "Returned")
+		self.assertEqual(line["return_reason_code"], "MD06")
+		self.assertTrue(line["return_journal_entry"])
+		self.assertEqual(self.outstanding(invoice.name), flt(invoice.outstanding_amount))
+		self.assertEqual(frappe.db.get_value("Bank Transaction", refund.name, "status"), "Reconciled")
+		frappe.json.dumps(run)
+
+		# a debit is returned once
+		self.assertRaises(frappe.ValidationError, api.record_direct_debit_run_return, name, row)
+
+	def test_direct_debit_run_return_needs_hub_access(self):
+		invoice = self.make_invoice(rate=80)
+		name = api.create_direct_debit_run(COMPANY, [invoice.name], add_days(nowdate(), 3))["name"]
+		row = api.release_direct_debit_run(name)["lines"][0]["row"]
+
+		frappe.set_user(make_user(["Customer"]))
+		try:
+			self.assertRaises(frappe.PermissionError, api.record_direct_debit_run_return, name, row)
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(
+			frappe.db.get_value("Sepa Direct Debit Details", row, "execution_status"), "Released"
+		)
+
+	def get_fee_account(self) -> str:
+		fee_account = "_Test Bank Charges - _TC"
+		if not frappe.db.exists("Account", fee_account):
+			frappe.get_doc(
+				{
+					"doctype": "Account",
+					"company": COMPANY,
+					"parent_account": "Indirect Expenses - _TC",
+					"account_name": "_Test Bank Charges",
+					"is_group": 0,
+				}
+			).insert()
+		return fee_account
 
 	def test_send_payment_link(self):
 		invoice = self.make_invoice(rate=80)

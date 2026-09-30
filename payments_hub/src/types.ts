@@ -176,6 +176,8 @@ export interface Run {
   groups: RunGroup[];
   preflight: Preflight;
   timeline: TimelineStep[];
+  /** Only in the answer of a release: whether the frozen file is a new version. */
+  release?: { file_regenerated: boolean; file_version: number; message_id: string };
 }
 
 export interface DirectDebitLine {
@@ -187,6 +189,9 @@ export interface DirectDebitLine {
   mandate: string | null;
   sequence_type: string | null;
   execution_status: string | null;
+  end_to_end_id: string | null;
+  return_reason_code: string | null;
+  return_journal_entry: string | null;
 }
 
 export interface DirectDebitRun {
@@ -194,7 +199,8 @@ export interface DirectDebitRun {
   docstatus: 0 | 1 | 2;
   collection_date: string;
   total: number;
-  file: { url: string; version: number } | null;
+  bank_account: string | null;
+  file: { url: string; version: number; message_id: string } | null;
   lines: DirectDebitLine[];
   checks: { level: "error" | "warning" | "ok"; message: string }[];
 }
@@ -207,4 +213,11 @@ export interface HubException {
   amount: number;
   reason_code: string | null;
   date: string | null;
+}
+
+/** What the return dialog answers with. */
+export interface ReturnValues {
+  reasonCode: string;
+  bankTransaction: string;
+  feeAmount: number;
 }

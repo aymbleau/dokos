@@ -32,6 +32,7 @@
   "message_id",
   "file_version",
   "file_hash",
+  "content_fingerprint",
   "transit_account",
   "clearing_journal_entry",
   "amended_from"
@@ -207,6 +208,15 @@
    "fieldname": "file_hash",
    "fieldtype": "Data",
    "label": "File Hash (SHA-256)",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "SHA-256 of the file content without its message id: the release keeps the generated file when the content is unchanged.",
+   "fieldname": "content_fingerprint",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Content Fingerprint",
    "no_copy": 1,
    "read_only": 1
   },

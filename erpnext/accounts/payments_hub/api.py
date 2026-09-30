@@ -145,8 +145,15 @@ def release_run(name: str) -> dict:
 	from erpnext.accounts.doctype.payment_order.services.release import release_payment_order
 
 	check_hub_access()
-	release_payment_order(name)
-	return _runs.get_run(name)
+	result = release_payment_order(name)
+	run = _runs.get_run(name)
+	# @dokos: tell the UI whether the frozen file is the one generated earlier or a new version
+	run["release"] = {
+		"file_regenerated": bool(result.get("file_regenerated")),
+		"file_version": result.get("file_version"),
+		"message_id": result.get("message_id"),
+	}
+	return run
 
 
 @frappe.whitelist()
@@ -207,6 +214,24 @@ def get_direct_debit_run(name: str) -> dict:
 def release_direct_debit_run(name: str) -> dict:
 	check_hub_access()
 	_runs.release_direct_debit_run(name)
+	return _runs.get_direct_debit_run(name)
+
+
+@frappe.whitelist()
+def record_direct_debit_run_return(
+	name: str,
+	row: str,
+	bank_transaction: str | None = None,
+	reason_code: str | None = None,
+	fee_amount: float | str | None = 0,
+) -> dict:
+	"""Book the return of one debit of a released collection (see ``services/returns.py``)."""
+	from erpnext.accounts.doctype.sepa_direct_debit.services.returns import record_direct_debit_return
+
+	check_hub_access()
+	record_direct_debit_return(
+		name, row, bank_transaction=bank_transaction, reason_code=reason_code, fee_amount=fee_amount
+	)
 	return _runs.get_direct_debit_run(name)
 
 

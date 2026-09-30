@@ -495,7 +495,10 @@ def get_direct_debit_run(name: str) -> dict:
 		"docstatus": doc.docstatus,
 		"collection_date": date_str(doc.collection_date),
 		"total": flt(doc.total_amount),
-		"file": {"url": get_file_url(doc.name), "version": doc.file_version} if doc.message_id else None,
+		"bank_account": frappe.db.get_value("Sepa Direct Debit Settings", doc.settings, "bank_account"),
+		"file": {"url": get_file_url(doc.name), "version": doc.file_version, "message_id": doc.message_id}
+		if doc.message_id
+		else None,
 		"lines": [
 			{
 				"row": row.name,
@@ -506,6 +509,9 @@ def get_direct_debit_run(name: str) -> dict:
 				"mandate": row.sepa_mandate,
 				"sequence_type": row.sequence_type or (mandates.get(row.sepa_mandate) or {}).get("sequence"),
 				"execution_status": row.execution_status or None,
+				"end_to_end_id": row.end_to_end_id,
+				"return_reason_code": row.return_reason_code,
+				"return_journal_entry": row.return_journal_entry,
 			}
 			for row in rows
 		],

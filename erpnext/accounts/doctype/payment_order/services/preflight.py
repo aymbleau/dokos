@@ -117,11 +117,15 @@ def get_next_step(doc, stage: str, has_errors: bool) -> str:
 	if stage in (SUBMITTED, FILE_GENERATED) and doc.get("approval_status") == PENDING:
 		return _("A Payment Approver other than its creator must approve the order before its release")
 	if stage == FILE_GENERATED:
-		return _("Upload the SEPA file to your bank, then release the order")
+		return _(
+			"Check the SEPA file, then release the order: this exact file is frozen, to be uploaded to your bank"
+		)
 	if stage == RELEASED:
 		if doc.status == "Partially Executed":
 			return _("Some payments are executed: reconcile the remaining bank transactions")
-		return _("Reconcile the bank transaction of the transfer when it reaches your account")
+		return _(
+			"Download the released SEPA file and upload it to your bank, then reconcile the bank transaction of the transfer when it reaches your account"
+		)
 	if stage == EXECUTED:
 		return _("Every payment of this order is executed")
 	return _("This order is cancelled")

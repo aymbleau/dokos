@@ -269,7 +269,17 @@ erpnext.dokos.payment_order = {
 		} else {
 			lines.push(__("The payments will be booked when the bank transaction is reconciled."));
 		}
-		lines.push(__("The SEPA file will be frozen: upload this exact file to your bank."));
+		// @dokos: the release freezes the generated file as is (same message id); it is only rebuilt
+		// when the order changed since it was generated
+		lines.push(
+			preflight.file_url
+				? __(
+						"The SEPA file already generated is frozen as is, unless the order changed since: a new version is then produced. Download the released file and upload it to your bank."
+				  )
+				: __(
+						"The SEPA file is generated and frozen. Download the released file and upload it to your bank."
+				  )
+		);
 
 		frappe.confirm(
 			`<p>${__("Release this Payment Order to the bank?")}</p><ul>${lines
@@ -283,8 +293,25 @@ erpnext.dokos.payment_order = {
 						freeze: true,
 						freeze_message: __("Releasing the order..."),
 					})
-					.then(() => {
-						frappe.show_alert({ indicator: "green", message: __("Payment Order released") });
+					.then((r) => {
+						const result = r.message || {};
+						if (preflight.file_url && result.file_regenerated) {
+							frappe.msgprint({
+								title: __("New SEPA file version"),
+								indicator: "orange",
+								message: __(
+									"The order changed since its SEPA file was generated: version {0} was produced and frozen. Download it and upload this version to your bank, not the previous one.",
+									[result.file_version]
+								),
+							});
+						} else {
+							frappe.show_alert({
+								indicator: "green",
+								message: __(
+									"Payment Order released: download the released SEPA file and upload it to your bank"
+								),
+							});
+						}
 						frm.reload_doc();
 					})
 		);

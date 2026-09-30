@@ -42,7 +42,10 @@
 										<th scope="col">{{ __("Mandate") }}</th>
 										<th scope="col">{{ __("Sequence") }}</th>
 										<th scope="col" class="ph-r">{{ __("Amount") }}</th>
-										<th v-if="run.file" scope="col">{{ __("Status") }}</th>
+										<th v-if="released" scope="col">{{ __("Status") }}</th>
+										<th v-if="canReturn" scope="col">
+											<span class="sr-only">{{ __("Actions") }}</span>
+										</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -74,8 +77,24 @@
 											/>
 										</td>
 										<td class="ph-r ph-num">{{ money(line.amount) }}</td>
-										<td v-if="run.file">
+										<td v-if="released">
 											<StatusPill :status="line.execution_status || 'Released'" />
+											<span
+												v-if="line.return_reason_code"
+												class="ml-1 text-xs text-ink-gray-5"
+												>{{ line.return_reason_code }}</span
+											>
+										</td>
+										<td v-if="canReturn" class="ph-r">
+											<Button
+												v-if="isReturnable(line)"
+												size="sm"
+												variant="ghost"
+												:aria-label="__('Record a return for {0}', [line.invoice])"
+												@click="openReturn(line)"
+											>
+												{{ __("Record return") }}
+											</Button>
 										</td>
 									</tr>
 									<tr>
@@ -89,16 +108,17 @@
 										<td class="ph-r ph-num font-semibold text-ink-gray-9">
 											{{ money(run.total) }}
 										</td>
-										<td v-if="run.file" />
+										<td v-if="released" />
+										<td v-if="canReturn" />
 									</tr>
 								</tbody>
 							</table>
 						</div>
 					</Panel>
 
-					<Panel :title="run.file ? __('File and settlement') : __('Pre-flight checks')">
+					<Panel :title="released ? __('File and settlement') : __('Pre-flight checks')">
 						<div class="flex flex-col gap-3 text-sm">
-							<ul v-if="!run.file" class="flex flex-col gap-2.5">
+							<ul v-if="!released" class="flex flex-col gap-2.5">
 								<li
 									v-for="(check, index) in run.checks"
 									:key="index"
@@ -130,7 +150,14 @@
 								</li>
 							</ul>
 
-							<template v-if="run.file">
+							<template v-if="released && run.file">
+								<p
+									v-if="!allExecuted"
+									role="status"
+									class="rounded-md border border-outline-blue-2 bg-surface-blue-1 p-3 font-semibold text-ink-blue-8"
+								>
+									{{ __("Download the released file and upload it to your bank.") }}
+								</p>
 								<div
 									class="flex flex-wrap items-center gap-3 rounded-lg border border-outline-gray-2 bg-surface-gray-1 p-3"
 								>
@@ -144,11 +171,15 @@
 										<p class="font-semibold text-ink-gray-9">{{ fileName }}</p>
 										<p class="text-xs text-ink-gray-5">
 											{{
-												__("pain.008 · version {0} · {1} debits · {2}", [
-													run.file.version,
-													run.lines.length,
-													money(run.total),
-												])
+												__(
+													"pain.008 · version {0} · {1} debits · {2} · message {3}",
+													[
+														run.file.version,
+														run.lines.length,
+														money(run.total),
+														run.file.message_id,
+													]
+												)
 											}}
 										</p>
 									</div>
@@ -210,8 +241,21 @@
 			:transit-account="
 				hub.context.value?.has_transit ? __('configured in the Sepa Direct Debit Settings') : null
 			"
+			:has-file="Boolean(run.file)"
 			:loading="busy.busy.value === 'release'"
 			@confirm="doRelease"
+		/>
+		<ReturnDialog
+			v-if="run"
+			v-model:open="returning.open"
+			:party="returning.party"
+			:amount="returning.amount"
+			:currency="hub.currency.value"
+			:bank-account="run.bank_account"
+			direction="withdrawal"
+			with-fee
+			:loading="busy.busy.value === 'return'"
+			@confirm="doReturn"
 		/>
 	</div>
 </template>
@@ -225,6 +269,7 @@ import Panel from "../../components/Panel.vue";
 import StatusPill from "../../components/StatusPill.vue";
 import RunStepper from "../../components/RunStepper.vue";
 import ReleaseConfirmDialog from "../../components/ReleaseConfirmDialog.vue";
+import ReturnDialog from "../../components/ReturnDialog.vue";
 import LucideCircleCheck from "~icons/lucide/circle-check";
 import LucideTriangleAlert from "~icons/lucide/triangle-alert";
 import LucideX from "~icons/lucide/x";
@@ -233,6 +278,7 @@ import { __ } from "../../translation";
 import { formatDate, formatMoney } from "../../lib/format";
 import { openForm, setRoute, stripHtml, toast } from "../../lib/desk";
 import { useBusy, useHub, useLoader } from "../../lib/hub";
+import type { DirectDebitLine, ReturnValues } from "../../types";
 
 const props = defineProps<{ name: string }>();
 const hub = useHub();
@@ -259,14 +305,21 @@ const allExecuted = computed(
 		Boolean(run.value?.lines.length) &&
 		run.value!.lines.every((line) => line.execution_status === "Executed")
 );
-const stage = computed(() => (!run.value?.file ? 0 : allExecuted.value ? 3 : 2));
+// a draft may already have a generated file: only the submission releases it
+const released = computed(() => run.value?.docstatus === 1);
+const stage = computed(() => (!released.value ? 0 : allExecuted.value ? 3 : 2));
 const statusText = computed(() => {
 	if (!run.value) return "";
 	if (run.value.docstatus === 2) return "Cancelled";
 	if (allExecuted.value) return "Executed";
 	if (run.value.lines.some((line) => line.execution_status === "Returned")) return "Partially Executed";
-	return run.value.file ? "Released" : "Draft";
+	return released.value ? "Released" : "Draft";
 });
+const canReturn = computed(() => released.value && run.value!.lines.some(isReturnable));
+
+function isReturnable(line: DirectDebitLine): boolean {
+	return ["Released", "Executed"].includes(line.execution_status || "");
+}
 
 const steps = [
 	{ key: "review", label: __("Review"), hint: __("Mandates and pre-flight checks") },
@@ -280,8 +333,48 @@ async function doRelease() {
 	release.open = false;
 	if (!result) return;
 	run.value = result;
-	toast(__("Direct debit run released"));
+	toast(__("Direct debit run released: download the released file and upload it to your bank"));
 }
 
-defineExpose({ focusHeading: () => head.value?.focus(), closeOverlays: () => (release.open = false) });
+// ---- returns ----------------------------------------------------------------------
+
+const returning = reactive({ open: false, row: "", party: "", amount: 0 });
+
+function openReturn(line: DirectDebitLine) {
+	returning.row = line.row;
+	returning.party = line.customer_name || line.customer;
+	// every invoice of the same debit (EndToEndId) is returned with it
+	returning.amount = (run.value?.lines || [])
+		.filter(
+			(other) =>
+				other.row === line.row ||
+				(line.end_to_end_id &&
+					other.end_to_end_id === line.end_to_end_id &&
+					other.execution_status !== "Returned")
+		)
+		.reduce((total, other) => total + other.amount, 0);
+	returning.open = true;
+}
+
+async function doReturn(value: ReturnValues) {
+	const result = await busy.run("return", () =>
+		api.recordDirectDebitRunReturn(props.name, returning.row, {
+			reasonCode: value.reasonCode,
+			bankTransaction: value.bankTransaction || undefined,
+			feeAmount: value.feeAmount || undefined,
+		})
+	);
+	returning.open = false;
+	if (!result) return;
+	run.value = result;
+	toast(__("Return recorded: the invoices of the debit are open again"));
+}
+
+defineExpose({
+	focusHeading: () => head.value?.focus(),
+	closeOverlays: () => {
+		release.open = false;
+		returning.open = false;
+	},
+});
 </script>

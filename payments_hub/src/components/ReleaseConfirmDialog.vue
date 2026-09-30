@@ -62,13 +62,15 @@
 					}}
 				</div>
 
-				<Checkbox v-model="uploaded" :label="uploadLabel" />
+				<p class="rounded-md bg-surface-gray-1 p-3 text-ink-gray-7">
+					{{ fileText }}
+				</p>
 			</div>
 		</template>
 		<template #actions>
 			<div class="flex justify-end gap-2">
 				<Button variant="ghost" @click="emit('update:open', false)">{{ __("Cancel") }}</Button>
-				<Button variant="solid" :disabled="!uploaded" :loading="loading" @click="emit('confirm')">
+				<Button variant="solid" :loading="loading" @click="emit('confirm')">
 					{{ __("Release to bank") }}
 				</Button>
 			</div>
@@ -77,8 +79,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
-import { Button, Checkbox, Dialog } from "frappe-ui";
+import { computed } from "vue";
+import { Button, Dialog } from "frappe-ui";
 import { __ } from "../translation";
 import { formatDate, formatMoney } from "../lib/format";
 import type { Lane } from "../lib/route";
@@ -93,23 +95,22 @@ const props = defineProps<{
 	date: string | null;
 	bankAccount?: string | null;
 	transitAccount: string | null;
+	/** A file was generated before the release: it is frozen as is unless the run changed. */
+	hasFile?: boolean;
 	loading?: boolean;
 }>();
 const emit = defineEmits<{ (e: "update:open", value: boolean): void; (e: "confirm"): void }>();
 
-const uploaded = ref(false);
-watch(
-	() => props.open,
-	(open) => {
-		if (open) uploaded.value = false;
-	}
-);
-
 const countLabel = computed(() => (props.lane === "pay" ? __("Transfers") : __("Debits")));
 const dateLabel = computed(() => (props.lane === "pay" ? __("Execution date") : __("Collection date")));
-const uploadLabel = computed(() =>
-	props.lane === "pay"
-		? __("I uploaded the SEPA file to the bank")
-		: __("The direct debit file will be uploaded to the bank")
+// the release freezes the file: the one to upload to the bank is the released one
+const fileText = computed(() =>
+	props.hasFile
+		? __(
+				"The SEPA file already generated is frozen as is, unless the run changed since: a new version is then produced. Once released, download the released file and upload it to your bank."
+		  )
+		: __(
+				"The SEPA file is generated and frozen by the release. Once released, download the released file and upload it to your bank."
+		  )
 );
 </script>

@@ -7,7 +7,11 @@ it carries the message id, the SHA-256 and the version of the one XML attachment
 
 - ``generate_sepa_file``: (re)build the draft file; each call bumps the version and the message id
   and replaces the attachment. Allowed until the order is released.
-- ``release_payment_order``: in one transaction, freeze the file (the record is submitted) and,
+- ``release_payment_order``: in one transaction, freeze **the file already generated** (the record
+  is submitted, the message id is kept) when its content fingerprint (amounts, bank accounts,
+  dates, remittance information: everything but the message id) still matches the order; the file
+  is only rebuilt, with a new version and message id, when there is none yet or the order changed
+  since it was generated (the result says so, so the user downloads the new one). Then,
   when the credit transfer settings define a transit account, pay every supplier from it with a
   Payment Entry dated the execution date: the invoices are paid at once and the transit account
   is cleared against the bank when the bank transaction is reconciled
@@ -98,21 +102,14 @@ def write_sepa_file(file_record, order=None) -> str:
 	"""Build the XML of the order, record its identity and replace the attachment. Return its URL."""
 	order = order or frappe.get_doc("Payment Order", file_record.payment_order)
 	version = cint(file_record.file_version) + 1
-	xml, meta = CreditTransferFileBuilder(
-		order, settings=file_record.settings, batch_booking=file_record.batch_booking
-	).build(msg_id=make_message_id(order.name, version))
-
-	end_to_end_ids = {
-		row: transaction.end_to_end_id for transaction in meta.transactions for row in transaction.rows
-	}
-	for reference in order.references:
-		if reference.end_to_end_id != end_to_end_ids.get(reference.name):
-			reference.db_set("end_to_end_id", end_to_end_ids.get(reference.name), update_modified=False)
+	xml, meta = _get_builder(file_record, order).build(msg_id=make_message_id(order.name, version))
+	_set_end_to_end_ids(order, meta.transactions)
 
 	values = {
 		"message_id": meta.msg_id,
 		"file_version": version,
 		"file_hash": hashlib.sha256(xml).hexdigest(),
+		"content_fingerprint": meta.fingerprint,
 	}
 	if file_record.docstatus == 0:
 		file_record.update(values)
@@ -121,6 +118,40 @@ def write_sepa_file(file_record, order=None) -> str:
 		file_record.db_set(values, update_modified=False)
 
 	return file_record.save_sepa_export(xml).file_url
+
+
+def freeze_current_file(file_record, order) -> tuple[str, bool]:  # @dokos
+	"""Make sure the file record holds the file of the order as it is now: keep the generated file
+	(same message id and version) when its content is unchanged, rebuild it otherwise.
+
+	Return ``(file URL, regenerated)``."""
+	builder = _get_builder(file_record, order)
+	transactions = builder.get_transactions()
+	file_url = get_file_url(file_record.name)
+	if (
+		file_url
+		and file_record.message_id
+		and file_record.content_fingerprint
+		and file_record.content_fingerprint == builder.get_fingerprint(transactions)
+	):
+		_set_end_to_end_ids(order, transactions)
+		return file_url, False
+	return write_sepa_file(file_record, order), True
+
+
+def _get_builder(file_record, order) -> CreditTransferFileBuilder:
+	return CreditTransferFileBuilder(
+		order, settings=file_record.settings, batch_booking=file_record.batch_booking
+	)
+
+
+def _set_end_to_end_ids(order, transactions) -> None:
+	end_to_end_ids = {
+		row: transaction.end_to_end_id for transaction in transactions for row in transaction.rows
+	}
+	for reference in order.references:
+		if reference.end_to_end_id != end_to_end_ids.get(reference.name):
+			reference.db_set("end_to_end_id", end_to_end_ids.get(reference.name), update_modified=False)
 
 
 def make_message_id(order_name: str, version: int) -> str:
@@ -158,7 +189,9 @@ def release_payment_order(payment_order: str) -> dict:
 	)
 	rows = _get_rows_to_pay_from_transit(order) if transit_account else []
 
-	file_url = write_sepa_file(file_record, order)
+	# @dokos: the file the user downloaded (and maybe uploaded) is the one frozen, unless the order
+	# changed since it was generated
+	file_url, regenerated = freeze_current_file(file_record, order)
 	file_record.reload()
 	file_record.submit()
 
@@ -177,6 +210,9 @@ def release_payment_order(payment_order: str) -> dict:
 	return {
 		"sepa_file": file_record.name,
 		"file_url": file_url,
+		"file_regenerated": regenerated,
+		"file_version": file_record.file_version,
+		"message_id": file_record.message_id,
 		"payment_entries": [payment_entry.name for payment_entry in payment_entries],
 		"execution_date": execution_date,
 	}

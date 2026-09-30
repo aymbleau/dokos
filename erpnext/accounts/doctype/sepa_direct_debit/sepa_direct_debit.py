@@ -29,6 +29,7 @@ class SepaDirectDebit(Document):
 		clearing_journal_entry: DF.Link | None
 		collection_date: DF.Date | None
 		company: DF.Link
+		content_fingerprint: DF.Data | None
 		currency: DF.Link
 		direct_debit_type: DF.Literal["", "One-off", "First", "Recurrent", "Final"]
 		file_hash: DF.Data | None

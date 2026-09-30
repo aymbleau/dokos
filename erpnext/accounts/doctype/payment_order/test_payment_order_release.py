@@ -287,6 +287,67 @@ class TestPaymentOrderReleaseWithTransit(PaymentOrderReleaseTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			order.generate_sepa_file()
 
+	def file_identity(self, order) -> frappe._dict:
+		return frappe.db.get_value(
+			"Sepa Direct Debit",
+			frappe.db.get_value("Payment Order", order.name, "sepa_file"),
+			["message_id", "file_version", "file_hash", "content_fingerprint"],
+			as_dict=True,
+		)
+
+	def test_release_freezes_the_generated_file_when_unchanged(self):
+		# @dokos: the file the user downloaded before the release is the one frozen (same MsgId)
+		order = self.make_order(posting_date=add_days(nowdate(), 3))
+		file_url = order.generate_sepa_file()
+		generated = self.file_identity(order)
+		self.assertTrue(generated.content_fingerprint)
+
+		result = order.release_to_bank()
+
+		self.assertFalse(result["file_regenerated"])
+		self.assertEqual(result["file_url"], file_url)
+		self.assertEqual(result["message_id"], generated.message_id)
+		self.assertEqual(result["file_version"], 1)
+		self.assertEqual(self.file_identity(order), generated)
+		self.assertEqual(
+			frappe.db.count(
+				"File", {"attached_to_doctype": "Sepa Direct Debit", "attached_to_name": result["sepa_file"]}
+			),
+			1,
+		)
+		order.reload()
+		self.assertTrue(all(row.end_to_end_id for row in order.references))
+
+	def test_release_regenerates_the_file_when_the_order_changed(self):
+		order = self.make_order(posting_date=add_days(nowdate(), 3))
+		first_url = order.generate_sepa_file()
+		generated = self.file_identity(order)
+
+		# the execution date moved since the file was generated: the file is stale
+		frappe.db.set_value("Payment Order", order.name, "posting_date", add_days(nowdate(), 5))
+		result = order.release_to_bank()
+
+		self.assertTrue(result["file_regenerated"])
+		self.assertEqual(result["file_version"], 2)
+		self.assertNotEqual(result["message_id"], generated.message_id)
+		self.assertNotEqual(result["file_url"], first_url)
+		released = self.file_identity(order)
+		self.assertNotEqual(released.content_fingerprint, generated.content_fingerprint)
+		self.assertEqual(released.message_id, result["message_id"])
+		self.assertEqual(
+			frappe.db.count(
+				"File", {"attached_to_doctype": "Sepa Direct Debit", "attached_to_name": result["sepa_file"]}
+			),
+			1,
+		)
+
+	def test_release_without_a_generated_file_builds_it(self):
+		order = self.make_order()
+		result = order.release_to_bank()
+		self.assertTrue(result["file_regenerated"])
+		self.assertEqual(result["file_version"], 1)
+		self.assertTrue(result["file_url"])
+
 	def test_past_execution_date_is_moved_to_today(self):
 		order = self.make_order(posting_date=add_days(nowdate(), -5))
 		order.release_to_bank()
