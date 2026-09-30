@@ -145,6 +145,19 @@ if (frappe.boot.sysdefaults.country === "France") {
 	if (group_filter) group_filter.hidden = 1;
 
 	tb_filters.push(
+		// account-number range, compared as prefixes: 401 → 409 keeps every 401… to 409…
+		{
+			fieldname: "from_account_number",
+			label: __("From Account"),
+			fieldtype: "Data",
+			description: __("Account number or root, e.g. 401"),
+		},
+		{
+			fieldname: "to_account_number",
+			label: __("To Account"),
+			fieldtype: "Data",
+			description: __("Account number or root, e.g. 409"),
+		},
 		{
 			fieldname: "pcg_detail_level",
 			label: __("Level of Detail"),

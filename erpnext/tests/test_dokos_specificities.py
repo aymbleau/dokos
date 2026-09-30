@@ -5118,6 +5118,7 @@ class TestDokosFrenchTrialBalance(ERPNextTestSuite):
 		self.assertEqual(doc["module"], "Regional")
 		self.assertIn("report_columns.length > 10", doc["html"], "the column guard was not raised")
 		self.assertIn("row.pcg_folder", doc["html"], "account-number folders no longer print bold")
+		self.assertIn("filters.from_account_number", doc["html"], "the account range is no longer printed")
 
 	def test_account_number_folders_client_side(self):
 		"""@dokos: the France block of the shared trial_balance.js drives the folders.
@@ -5131,6 +5132,8 @@ class TestDokosFrenchTrialBalance(ERPNextTestSuite):
 
 		self.assertIn('fieldname: "pcg_detail_level"', france, "the level of detail filter is gone")
 		self.assertIn("data?.pcg_folder", france, "folder rows render as links again")
+		for fieldname in ("from_account_number", "to_account_number"):
+			self.assertIn(f'fieldname: "{fieldname}"', france, f"the {fieldname} range filter is gone")
 
 	def test_upstream_group_netting_semantics(self):
 		"""@dokos: pin what upstream prepare_data actually does to group rows.
