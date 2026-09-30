@@ -146,6 +146,7 @@ class SellingController(StockController):
 			)
 			if not self.meta.get_field("sales_team"):
 				party_details.pop("sales_team")
+			self.use_own_contact_details(party_details, customer)  # @dokos
 			self.update_if_missing(party_details)
 
 		elif lead:
@@ -164,6 +165,24 @@ class SellingController(StockController):
 			taxes = get_taxes_and_charges("Sales Taxes and Charges Template", self.taxes_and_charges)
 			for tax in taxes:
 				self.append("taxes", tax)
+
+	# @dokos: a document naming its own contact is completed from that contact, not from the
+	# customer's default one, who is another person on customers shared by several people
+	def use_own_contact_details(self, party_details, customer):
+		from erpnext.accounts.party import complete_contact_details
+
+		contact = self.get("contact_person")
+		if not contact or contact == party_details.contact_person:
+			return
+
+		# A contact of another party is rejected on save: its details must not be read before that.
+		is_contact_of_customer = frappe.db.exists(
+			"Dynamic Link",
+			{"parenttype": "Contact", "parent": contact, "link_doctype": "Customer", "link_name": customer},
+		)
+		if is_contact_of_customer:
+			party_details.contact_person = contact
+			complete_contact_details(party_details)
 
 	def set_price_list_and_item_details(self, for_validate=False):
 		self.set_price_list_currency("Selling")
