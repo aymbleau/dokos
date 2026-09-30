@@ -5117,6 +5117,20 @@ class TestDokosFrenchTrialBalance(ERPNextTestSuite):
 		self.assertEqual(doc["print_format_type"], "JS")
 		self.assertEqual(doc["module"], "Regional")
 		self.assertIn("report_columns.length > 10", doc["html"], "the column guard was not raised")
+		self.assertIn("row.pcg_folder", doc["html"], "account-number folders no longer print bold")
+
+	def test_account_number_folders_client_side(self):
+		"""@dokos: the France block of the shared trial_balance.js drives the folders.
+
+		It lives in an upstream file, so a re-import of trial_balance.js drops the level of
+		detail filter (folders silently never built) and the formatter that keeps folder
+		rows from rendering as General Ledger links to their synthetic key."""
+		path = Path(frappe.get_app_path("erpnext", "accounts", "report", "trial_balance", "trial_balance.js"))
+		source = path.read_text(encoding="utf-8")
+		france = source[source.index('frappe.boot.sysdefaults.country === "France"') :]
+
+		self.assertIn('fieldname: "pcg_detail_level"', france, "the level of detail filter is gone")
+		self.assertIn("data?.pcg_folder", france, "folder rows render as links again")
 
 	def test_upstream_group_netting_semantics(self):
 		"""@dokos: pin what upstream prepare_data actually does to group rows.

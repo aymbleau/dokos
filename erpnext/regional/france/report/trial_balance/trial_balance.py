@@ -11,7 +11,11 @@ ledger. This override therefore:
   number, which is where the standard report diverges: it sorts by ``lft``, and
   ``sort_accounts`` orders the roots Asset → Liability → Equity → Income → Expense, which
   scatters the PCG 1→7 sequence;
-* optionally breaks the list on each PCG class with a subtotal;
+* optionally groups the list into collapsible **account-number folders** — class (1 digit),
+  then 2 and 3 digits — each carrying the non-netted totals of the accounts inside it. The
+  folders come from the account number, never from the Account tree: French charts are
+  built as balance-sheet headings (Actif circulant > Créances…), which would put 409 and
+  401 in unrelated branches;
 * optionally recaps the effective balance-sheet side in the footer, so the balance ties
   back to the bilan and the compte de résultat;
 * optionally exposes, per account, *where* its balance lands in the bilan — including the
@@ -19,26 +23,34 @@ ledger. This override therefore:
   sign reverses.
 
 **No balance is ever moved or netted differently from the standard report.** Only the row
-order, the extra subtotal rows and two descriptive columns differ.
+order, the extra folder and recap rows and two descriptive columns differ. A folder adds up
+the debit balances and the credit balances of its accounts separately (Σ soldes débiteurs /
+Σ soldes créditeurs), like the grand total: a credit-balance bank never offsets a debit one.
 
 Non-compensation comes for free: with ``show_group_accounts = 0`` the standard
 ``calculate_total_row`` sums the detail rows, so the grand total is Σ soldes débiteurs =
 Σ soldes créditeurs rather than the compensated root-level figure.
 """
 
+import re
+
 import frappe
 from frappe import _
-from frappe.utils import cstr, flt
+from frappe.utils import cint, cstr, flt
 
 import erpnext
 from erpnext.accounts.report.trial_balance.trial_balance import value_fields
+from erpnext.accounts.utils import get_currency_precision
 from erpnext.regional.france.balance_sheet_presentation import (
 	get_balance_sheet_presentation,
 	get_mirror_map,
 )
+from erpnext.regional.france.pcg_labels import PCG_ROOT_LABELS
 
 #: Filters added to the shared trial_balance.js on French sites.
-CLASS_SUBTOTALS_FILTER = "show_class_subtotals"
+DETAIL_LEVEL_FILTER = "pcg_detail_level"
+#: Superseded by DETAIL_LEVEL_FILTER; still honoured for saved reports and links.
+LEGACY_CLASS_SUBTOTALS_FILTER = "show_class_subtotals"
 STATEMENT_RECAP_FILTER = "show_statement_recap"
 MAPPING_FILTER = "show_balance_sheet_mapping"
 
@@ -67,6 +79,12 @@ ROOT_TYPE_SIDES = {
 
 #: Footer recap order.
 RECAP_SIDES = ("Assets", "Liabilities", "Expenses", "Income")
+
+#: Deepest folder level: class, 2 digits, 3 digits.
+MAX_DETAIL_LEVEL = 3
+
+#: Folder key of the accounts whose number does not start with a digit.
+UNNUMBERED_FOLDER = "'-'"
 
 
 def execute(filters=None):
@@ -112,8 +130,10 @@ def apply_french_presentation(columns, data, filters):
 		columns = _extend_columns(columns)
 
 	body = list(details)
-	if filters.get(CLASS_SUBTOTALS_FILTER):
-		body = _with_class_subtotals(body, company_currency)
+	detail_level = get_detail_level(filters)
+	if detail_level:
+		labels = _prefix_labels(filters.company)
+		body = _with_prefix_folders(body, detail_level, labels, company_currency)
 
 	recap = []
 	if filters.get(STATEMENT_RECAP_FILTER):
@@ -154,12 +174,6 @@ def _sort_by_account_number(rows):
 	return sorted(rows, key=_sort_key)
 
 
-def _pcg_class(row):
-	"""The PCG class of a row, or ``None`` when the account carries no number."""
-	number = cstr(row.get("acc_number")).strip()
-	return number[0] if number and number[0] in PCG_CLASSES else None
-
-
 def _destination(row, mirror_map):
 	"""Where one row's closing balance lands: ``(side, bilan_group)``.
 
@@ -189,6 +203,7 @@ def _annotate_rows(rows, mirror_map):
 
 def _total_row(label, rows, company_currency):
 	"""A bold subtotal row, shaped like the standard ``calculate_total_row`` output."""
+	precision = get_currency_precision()
 	row = {
 		"account": f"'{label}'",
 		"account_name": f"'{label}'",
@@ -200,31 +215,139 @@ def _total_row(label, rows, company_currency):
 		"currency": company_currency,
 	}
 	for field in value_fields:
-		row[field] = sum(flt(source.get(field)) for source in rows)
+		row[field] = flt(sum(flt(source.get(field)) for source in rows), precision)
 	return row
 
 
-def _with_class_subtotals(rows, company_currency):
-	"""Insert a subtotal row after each PCG class."""
-	out, bucket, current = [], [], None
+def get_detail_level(filters):
+	"""The folder depth asked for: 0 (flat list) to MAX_DETAIL_LEVEL."""
+	level = filters.get(DETAIL_LEVEL_FILTER)
+	if level in (None, ""):
+		return 1 if cint(filters.get(LEGACY_CLASS_SUBTOTALS_FILTER)) else 0
+	return min(max(cint(level), 0), MAX_DETAIL_LEVEL)
 
-	def flush():
-		nonlocal bucket, current
-		if current is not None and bucket:
-			label = _("Total class {0} - {1}").format(current, _(PCG_CLASSES[current]))
-			out.append(_total_row(label, bucket, company_currency))
-		bucket, current = [], None
 
+def _number_digits(row):
+	"""The leading digits of the account number, whitespace removed.
+
+	``"512 10000"`` -> ``"51210000"``; ``"400ADESATT…"`` -> ``"400"``; no number -> ``""``.
+	"""
+	number = re.sub(r"\s+", "", cstr(row.get("acc_number")))
+	return re.match(r"\d*", number).group()
+
+
+def _prefix_labels(company):
+	"""Account names keyed by their whitespace-free number, for naming folders.
+
+	A folder takes the name of the company's own account carrying exactly its number
+	(``401 - Fournisseurs``) before the generic PCG label.
+	"""
+	labels = {}
+	for account in frappe.get_all(
+		"Account",
+		filters={"company": company, "account_number": ("is", "set")},
+		fields=["account_number", "account_name"],
+		order_by="is_group desc, lft",
+	):
+		number = re.sub(r"\s+", "", cstr(account.account_number))
+		if number.isdigit() and len(number) <= MAX_DETAIL_LEVEL:
+			labels.setdefault(number, account.account_name)
+	return labels
+
+
+def _folder_label(prefix, labels):
+	if prefix in labels:
+		return labels[prefix]
+	if len(prefix) == 1:
+		return _(PCG_CLASSES[prefix]) if prefix in PCG_CLASSES else ""
+	return PCG_ROOT_LABELS.get(prefix, "")
+
+
+def _group_by_prefix(rows, level, depth):
+	"""Nest the rows into ``(prefix, rows, children)`` folders, ``level`` digits deep.
+
+	Rows whose number is shorter than ``level`` stay loose at this level. Below the
+	class, a folder holding a single entry is dissolved into its parent: its header
+	would only repeat that entry.
+	"""
+	nodes, index = [], {}
 	for row in rows:
-		pcg_class = _pcg_class(row)
-		if pcg_class != current:
-			flush()
-			current = pcg_class
-		if pcg_class is not None:
-			bucket.append(row)
-		out.append(row)
+		digits = _number_digits(row)
+		if len(digits) < level:
+			nodes.append(row)
+			continue
+		prefix = digits[:level]
+		if prefix not in index:
+			index[prefix] = (prefix, [], [])
+			nodes.append(index[prefix])
+		index[prefix][1].append(row)
 
-	flush()
+	out = []
+	for node in nodes:
+		if isinstance(node, dict):
+			out.append(node)
+			continue
+		prefix, members, children = node
+		children.extend(_group_by_prefix(members, level + 1, depth) if level < depth else members)
+		if level > 1 and len(children) == 1:
+			out.append(children[0])
+		else:
+			out.append(node)
+	return out
+
+
+def _folder_row(key, label, members, parent, indent, company_currency):
+	"""A folder header: bold, collapsible, carrying the non-netted totals of its accounts."""
+	row = _total_row(label, members, company_currency)
+	row.update(
+		{
+			"account": key,
+			# unquoted: the account column displays account_name
+			"account_name": label,
+			"parent_account": parent,
+			"indent": indent,
+			"is_group_account": 1,
+			"pcg_folder": 1,
+		}
+	)
+	return row
+
+
+def _flatten(nodes, parent, indent, labels, company_currency, out):
+	for node in nodes:
+		if isinstance(node, dict):
+			node["parent_account"] = parent
+			node["indent"] = indent
+			out.append(node)
+			continue
+		prefix, members, children = node
+		name = _folder_label(prefix, labels)
+		label = f"{prefix} - {name}" if name else prefix
+		folder = _folder_row(f"'{prefix}'", label, members, parent, indent, company_currency)
+		folder["acc_number"], folder["acc_name"] = prefix, name
+		out.append(folder)
+		_flatten(children, folder["account"], indent + 1, labels, company_currency, out)
+
+
+def _with_prefix_folders(rows, depth, labels, company_currency):
+	"""Group the sorted detail rows into account-number folders, ``depth`` levels deep.
+
+	Every account ends up inside a class folder; accounts whose number does not start
+	with a digit are gathered in a last folder of their own. Detail rows are re-parented
+	to their folder and re-indented so the report tree collapses them; their amounts are
+	never touched, and folder rows never enter the grand total or the recap.
+	"""
+	numbered = [row for row in rows if _number_digits(row)]
+	unnumbered = [row for row in rows if not _number_digits(row)]
+
+	out = []
+	_flatten(_group_by_prefix(numbered, 1, depth), None, 0, labels, company_currency, out)
+	if unnumbered:
+		folder = _folder_row(
+			UNNUMBERED_FOLDER, _("Accounts without number"), unnumbered, None, 0, company_currency
+		)
+		out.append(folder)
+		_flatten(unnumbered, folder["account"], 1, labels, company_currency, out)
 	return out
 
 
