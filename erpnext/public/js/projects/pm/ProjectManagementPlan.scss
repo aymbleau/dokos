@@ -10,6 +10,7 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 // automatic themes all follow. Never the --surface-/--ink-/--outline- aliases: they only
 // flip under `.dark`, which the desk does not set (it sets [data-theme]).
 .fc--project-management-view,
+.pm-plan-m,
 .pm-legend-container,
 .pm-record-dialog {
 	--pm-grid-line: color-mix(in oklch, var(--text-color) 16%, var(--fg-color));

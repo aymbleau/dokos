@@ -9,13 +9,26 @@
 // make / destroy / refresh / setupLegend and a `fullcalendar` shim for the current date.
 
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
-import { activityColor, formatDay, formatDayRange, getActivityTypeColors, h, icon } from "./PMRender";
-import { formatDuration, getCurrentEmployee, parseDuration, viewAsAnotherEmployee } from "./PMUtils";
+import {
+	activityColor,
+	formatDay,
+	formatDayRange,
+	getActivityTypeColors,
+	h,
+	icon,
+	scrollIntoStrip,
+} from "./PMRender";
+import {
+	MOBILE_WIDTH,
+	formatDuration,
+	getCurrentEmployee,
+	parseDuration,
+	viewAsAnotherEmployee,
+} from "./PMUtils";
 
 const API = "erpnext.projects.project_management";
 const SAVE_DELAY = 800;
 const STEP = 15;
-const MOBILE_WIDTH = 768;
 const MAX_MINUTES = 24 * 60;
 /** @dokos: roles allowed to open another employee's week (WEEK_MANAGER_ROLES server side). */
 export const WEEK_MANAGER_ROLES = [
@@ -686,6 +699,9 @@ export class PMViewGrid_Timelog {
 		this.employeeControl = null;
 		this.root.classList.toggle("pm-log--mobile", this.isMobile);
 		this.root.replaceChildren(this.renderToolbar(), this.renderBody());
+		// @dokos: the day chips scroll on a phone: keep the selected day in sight
+		const chips = this.root.querySelector(".pm-log-chips");
+		scrollIntoStrip(chips, chips?.querySelector('[aria-pressed="true"]'));
 		this.restoreFocus(focus);
 	}
 
