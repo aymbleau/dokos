@@ -27,6 +27,7 @@ class TestPaymentOrder(ERPNextTestSuite):
 		self.bank_account = create_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
+		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
 
 	def test_payment_order_creation_against_payment_entry(self):
 		purchase_invoice = make_purchase_invoice()
@@ -56,6 +57,7 @@ class TestPaymentOrderStatus(ERPNextTestSuite):
 		self.bank_account = create_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
+		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
 
 	def test_status_is_payment_ordered_on_submit(self):
 		invoice = make_purchase_invoice()
@@ -148,6 +150,7 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 		self.bank_account = create_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
+		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
 
 	def test_reconcile_from_payment_order_pe_path(self):
 		"""When PEs already exist, reconcile them with the bank transaction."""
@@ -313,6 +316,7 @@ class TestPaymentOrderStatusFromInvoiceReconciliation(ERPNextTestSuite):
 		self.bank_account = create_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
+		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
 
 	def make_unlinked_payment(self, invoice_name: str):
 		pe = get_payment_entry("Purchase Invoice", invoice_name, bank_account=self.gl_account)
@@ -419,6 +423,166 @@ class TestPaymentOrderStatusFromInvoiceReconciliation(ERPNextTestSuite):
 		self.assertEqual(po.status, "Executed")
 
 
+class TestPaymentOrderValidation(ERPNextTestSuite):
+	"""@dokos: PaymentOrder.validate (services/validation.py) lists every blocking issue at once."""
+
+	def setUp(self):
+		uniq_identifier = frappe.generate_hash(length=10)
+		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		self.bank_account = create_bank_account(
+			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+		set_test_iban(self.bank_account)
+
+	def make_order(self, rows: list[dict]):
+		po = frappe.new_doc("Payment Order")
+		po.company = "_Test Company"
+		po.payment_order_type = "Purchase Invoice"
+		po.company_bank_account = self.bank_account
+		po.posting_date = nowdate()
+		for row in rows:
+			po.append(
+				"references",
+				{
+					"reference_doctype": "Purchase Invoice",
+					"supplier": "_Test Supplier",
+					"bank_account": self.bank_account,
+					**row,
+				},
+			)
+		return po
+
+	def test_duplicate_rows_are_rejected(self):
+		invoice = make_purchase_invoice()
+		row = {"reference_name": invoice.name, "amount": 100}
+		po = self.make_order([row, row])
+
+		with self.assertRaises(frappe.ValidationError) as error:
+			po.insert()
+		self.assertIn(invoice.name, str(error.exception))
+
+	def test_invoice_in_another_open_order_is_rejected(self):
+		invoice = make_purchase_invoice()
+		first = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		with self.assertRaises(frappe.ValidationError) as error:
+			self.make_order([{"reference_name": invoice.name, "amount": 250}]).insert()
+		self.assertIn(first.name, str(error.exception))
+
+		# a cancelled order releases its invoices
+		first.cancel()
+		self.make_order([{"reference_name": invoice.name, "amount": 250}]).insert()
+
+	def test_amount_above_outstanding_is_rejected(self):
+		invoice = make_purchase_invoice()
+		po = self.make_order([{"reference_name": invoice.name, "amount": invoice.outstanding_amount + 1}])
+
+		with self.assertRaises(frappe.ValidationError):
+			po.insert()
+
+	def test_missing_iban_blocks_submit_and_lists_the_supplier(self):
+		from erpnext.accounts.doctype.payment_order.services.validation import (
+			collect_payment_order_issues,
+		)
+
+		supplier_account = frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": "_Test Supplier Account " + frappe.generate_hash(length=6),
+				"bank": frappe.db.get_value("Bank Account", self.bank_account, "bank"),
+				"party_type": "Supplier",
+				"party": "_Test Supplier",
+			}
+		).insert()
+		invoice = make_purchase_invoice()
+		po = self.make_order(
+			[{"reference_name": invoice.name, "amount": 250, "bank_account": supplier_account.name}]
+		)
+		po.insert()  # saving a draft is allowed, the IBAN is only a warning there
+		self.assertIn("warning", {issue["level"] for issue in collect_payment_order_issues(po)})
+
+		with self.assertRaises(frappe.ValidationError) as error:
+			po.submit()
+		self.assertIn("_Test Supplier", str(error.exception))
+		self.assertIn(supplier_account.name, str(error.exception))
+
+	def test_bank_account_of_another_supplier_is_rejected(self):
+		other_account = frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": "_Test Other Supplier Account " + frappe.generate_hash(length=6),
+				"bank": frappe.db.get_value("Bank Account", self.bank_account, "bank"),
+				"party_type": "Supplier",
+				"party": "_Test Supplier 1",
+			}
+		).insert()
+		invoice = make_purchase_invoice()
+		po = self.make_order(
+			[{"reference_name": invoice.name, "amount": 250, "bank_account": other_account.name}]
+		)
+
+		with self.assertRaises(frappe.ValidationError):
+			po.insert()
+
+	def test_mixed_order_types_are_rejected(self):
+		invoice = make_purchase_invoice()
+		po = self.make_order([{"reference_name": invoice.name, "amount": 250}])
+		po.payment_order_type = "Payment Entry"
+
+		with self.assertRaises(frappe.ValidationError):
+			po.insert()
+
+
+class TestMakePaymentsInBatch(ERPNextTestSuite):
+	"""@dokos: make_payments_in_batch pays from the order's bank account, once per reference."""
+
+	def setUp(self):
+		uniq_identifier = frappe.generate_hash(length=10)
+		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		self.bank_account = create_bank_account(
+			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+		set_test_iban(self.bank_account)
+
+	def test_payments_are_created_once_from_the_order_bank_account(self):
+		invoice1 = make_purchase_invoice()
+		invoice2 = make_purchase_invoice()
+		po = create_payment_order_with_multiple_invoices([invoice1.name, invoice2.name], self.bank_account)
+
+		po.make_payments_in_batch()
+		po.make_payments_in_batch()  # must not pay the references twice
+
+		payment_entries = frappe.get_all(
+			"Payment Entry",
+			filters={"payment_order": po.name, "docstatus": 1},
+			fields=["name", "paid_from", "bank_account", "paid_amount"],
+		)
+		self.assertEqual(len(payment_entries), 1)
+		payment_entry = payment_entries[0]
+		self.assertEqual(payment_entry.paid_from, self.gl_account)
+		self.assertEqual(payment_entry.bank_account, self.bank_account)
+		self.assertEqual(payment_entry.paid_amount, 500)
+
+		po.reload()
+		self.assertEqual({row.payment_entry for row in po.references}, {payment_entry.name})
+
+	def test_reconciliation_does_not_pay_a_batch_paid_order_again(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			reconcile_from_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+		po.make_payments_in_batch()
+
+		reconcile_from_payment_order(create_test_bank_transaction(self.bank_account, 250).name, po.name)
+
+		self.assertEqual(
+			frappe.db.count("Payment Entry", {"payment_order": po.name, "docstatus": 1}),
+			1,
+		)
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Test helpers
 # ──────────────────────────────────────────────────────────────────────────────
@@ -497,3 +661,11 @@ def create_test_bank_transaction(bank_account: str, amount: float):
 	bt.insert()
 	bt.submit()
 	return bt
+
+
+TEST_IBAN = "FR7630006000011234567890189"
+
+
+def set_test_iban(bank_account: str, iban: str = TEST_IBAN) -> None:  # @dokos
+	"""A Payment Order can only be submitted once every beneficiary account has an IBAN."""
+	frappe.db.set_value("Bank Account", bank_account, "iban", iban)

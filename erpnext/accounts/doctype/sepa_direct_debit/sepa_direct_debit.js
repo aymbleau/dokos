@@ -75,7 +75,9 @@ frappe.ui.form.on("Sepa Direct Debit", {
 		}
 	},
 	add_payment_btn(frm) {
-		if (frm.doc.payment_order) {
+		// @dokos: payment entries are only generated here for direct debits (pain.008); a credit
+		// transfer's are created from its Payment Order
+		if (frm.doc.payment_order || !(frm.doc.schema || "").startsWith("pain.008")) {
 			return;
 		}
 

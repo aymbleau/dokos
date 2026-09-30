@@ -9,6 +9,7 @@ from frappe.model.document import Document
 from frappe.utils import flt, get_url_to_form, nowdate
 
 from erpnext.accounts.party import get_party_account
+from erpnext.accounts.utils import get_account_currency  # @dokos
 
 
 class PaymentOrder(Document):
@@ -36,6 +37,13 @@ class PaymentOrder(Document):
 		references: DF.Table[PaymentOrderReference]
 		status: DF.Literal["", "Payment Ordered", "Partially Executed", "Executed"]
 	# end: auto-generated types
+
+	def validate(self):  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.validation import validate_payment_order
+
+		action = getattr(self, "_action", "save")
+		if action in ("save", "submit"):
+			validate_payment_order(self, for_submit=action == "submit")
 
 	def on_submit(self):
 		self.update_payment_status()
@@ -98,18 +106,45 @@ class PaymentOrder(Document):
 	@frappe.whitelist()
 	def make_payments_in_batch(self):
 		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+		from erpnext.accounts.doctype.payment_order.services.payments import (  # @dokos
+			get_unpaid_references,
+			link_payment_entry,
+		)
 
-		sorted_payment_rows = sorted(self.references, key=lambda x: x.supplier)
+		# @dokos: only the rows no Payment Entry pays yet, so the action can run twice
+		unpaid_rows = get_unpaid_references(self)
+		if not unpaid_rows:
+			frappe.msgprint(_("Every reference of this Payment Order is already paid"))
+			return
+
+		sorted_payment_rows = sorted(unpaid_rows, key=lambda x: x.supplier or "")
 		for supplier, group in groupby(sorted_payment_rows, lambda x: x.supplier):
 			entries = list(group)
 			supplier_doc = frappe.get_doc("Supplier", supplier)
 			payment_entry = get_payment_entry(
-				"Purchase Invoice",
+				entries[0].reference_doctype,  # @dokos: was hard-coded to "Purchase Invoice"
 				entries[0].reference_name,
 				party_amount=sum(flt(entry.amount) for entry in entries),
+				bank_account=self.account,  # @dokos: pay from the order's bank account
 				reference_date=self.posting_date,
 			)
 			payment_entry.mode_of_payment = supplier_doc.mode_of_payment
+			# @dokos: the order's company bank account and the beneficiary account of its rows
+			payment_entry.bank_account = self.company_bank_account
+			if self.account and payment_entry.paid_from != self.account:
+				# the invoice's mode of payment takes precedence over `bank_account` in get_payment_entry
+				payment_entry.paid_from = self.account
+				payment_entry.paid_from_account_currency = get_account_currency(self.account)
+			if len(party_bank_accounts := {entry.bank_account for entry in entries}) == 1:
+				payment_entry.party_bank_account = party_bank_accounts.pop()
+
+			# @dokos: get_payment_entry allocates the whole party amount to the first reference
+			for reference in payment_entry.references:
+				if (reference.reference_doctype, reference.reference_name) == (
+					entries[0].reference_doctype,
+					entries[0].reference_name,
+				):
+					reference.allocated_amount = entries[0].amount
 
 			for entry in entries[1:]:
 				payment_entry.append(
@@ -126,6 +161,7 @@ class PaymentOrder(Document):
 			payment_entry.payment_order = self.name
 			payment_entry.insert()
 			payment_entry.submit()
+			link_payment_entry(entries, payment_entry.name)  # @dokos
 
 	@frappe.whitelist()
 	def make_sepa_credit_transfer(self):

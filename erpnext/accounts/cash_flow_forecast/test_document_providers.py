@@ -181,6 +181,9 @@ class TestPaymentOrdersProvider(DocumentProviderTestCase):
 		return make_purchase_invoice(company=COMPANY, qty=1, rate=800, do_not_save=False, submit=True)
 
 	def make_order(self, invoice, **overrides):
+		from erpnext.accounts.doctype.payment_order.test_payment_order import set_test_iban
+
+		set_test_iban(self.bank_account)  # an order can't be submitted without the beneficiary's IBAN
 		order = frappe.new_doc("Payment Order")
 		order.company = COMPANY
 		order.payment_order_type = "Purchase Invoice"

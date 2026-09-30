@@ -469,6 +469,10 @@ Purchase Invoice hold (PR #57825)
 - Payment Order status follows the bank reconciliation of its invoices, including invoices
   reconciled one by one with Payment Entries not linked to the order -> HERE
   (TestDokosPaymentOrderExecutionStatus)
+- PaymentOrder.validate -> payment_order/services/validation.py (duplicates, other open order,
+  amount above outstanding, bank account owner/company, IBAN on submit); make_payments_in_batch
+  pays from the order's account and records Payment Order Reference.payment_entry -> HERE
+  (TestDokosPaymentOrderValidation); behaviour in payment_order/test_payment_order.py
 - POS set_customer_info validates email before persisting  -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items falls back to stock UOM on an empty-UOM Item Price (dokos!10649; test deleted by

@@ -87,3 +87,30 @@ class TestDokosPaymentOrderExecutionStatus(ERPNextTestSuite):
 			"update_payment_orders_execution_status",
 		):
 			self.assertTrue(callable(getattr(payment_order, name, None)), f"@dokos {name} dropped")
+
+
+class TestDokosPaymentOrderValidation(ERPNextTestSuite):
+	"""@dokos: a Payment Order is validated by ``payment_order/services/validation.py``.
+
+	Upstream's Payment Order has no ``validate``: duplicate references, an invoice already in
+	another open order, an amount above the outstanding or a beneficiary account without IBAN all
+	went through. The checks live in a dokos module so an upstream port of the controller only
+	has the one-line ``validate`` hook to keep."""
+
+	def test_validate_is_wired_to_the_services_module(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+		from erpnext.accounts.doctype.payment_order.services import validation
+
+		source = inspect.getsource(PaymentOrder)
+		self.assertIn("def validate(self)", source, "@dokos PaymentOrder.validate dropped")
+		self.assertIn("validate_payment_order(self", source)
+		for name in ("collect_payment_order_issues", "validate_payment_order"):
+			self.assertTrue(callable(getattr(validation, name, None)), f"@dokos {name} dropped")
+
+	def test_batch_payments_record_their_payment_entry(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+
+		source = inspect.getsource(PaymentOrder)
+		self.assertIn("get_unpaid_references(self)", source)
+		self.assertIn("link_payment_entry(entries, payment_entry.name)", source)
+		self.assertIn("bank_account=self.account", source)

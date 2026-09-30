@@ -1563,6 +1563,10 @@ class TestPayablesFollowThePaymentOrder(ERPNextTestSuite):
 		)
 
 	def make_payment_order(self, invoice, posting_date):
+		from erpnext.accounts.doctype.payment_order.test_payment_order import set_test_iban
+
+		supplier_bank_account = self.supplier_bank_account(invoice.supplier)
+		set_test_iban(supplier_bank_account)  # an order can't be submitted without the beneficiary's IBAN
 		order = frappe.get_doc(
 			{
 				"doctype": "Payment Order",
@@ -1577,7 +1581,7 @@ class TestPayablesFollowThePaymentOrder(ERPNextTestSuite):
 						"reference_name": invoice.name,
 						"amount": flt(invoice.grand_total),
 						"supplier": invoice.supplier,
-						"bank_account": self.supplier_bank_account(invoice.supplier),
+						"bank_account": supplier_bank_account,
 					}
 				],
 			}

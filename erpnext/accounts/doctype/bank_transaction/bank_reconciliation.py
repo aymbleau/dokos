@@ -125,9 +125,14 @@ class PaymentOrderReconciliation:  # @dokos
 		from itertools import groupby
 
 		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+		from erpnext.accounts.doctype.payment_order.services.payments import (
+			get_unpaid_references,
+			link_payment_entry,
+		)
 
 		created = []
-		sorted_refs = sorted(self.payment_order.references, key=lambda r: r.supplier or "")
+		# only the rows no Payment Entry pays yet: the other payment path may have run already
+		sorted_refs = sorted(get_unpaid_references(self.payment_order), key=lambda r: r.supplier or "")
 
 		for supplier, group in groupby(sorted_refs, key=lambda r: r.supplier):
 			refs = list(group)
@@ -157,6 +162,7 @@ class PaymentOrderReconciliation:  # @dokos
 			pe.insert()
 			pe.submit()
 			pe.reload()
+			link_payment_entry(refs, pe.name)
 			created.append(pe)
 
 		return created
