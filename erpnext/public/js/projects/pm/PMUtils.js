@@ -1,3 +1,12 @@
+/** @dokos: below this width (px) of the view, the modes switch to their mobile layout. */
+export const MOBILE_WIDTH = 768;
+
+/** @dokos: whether `element` is narrower than the mobile breakpoint. */
+export function isMobileWidth(element) {
+	const width = element?.getBoundingClientRect().width;
+	return Boolean(width) && width < MOBILE_WIDTH;
+}
+
 let myOwnEmployee = "";
 let overridenEmployee = "";
 
