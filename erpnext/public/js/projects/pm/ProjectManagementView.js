@@ -5,7 +5,9 @@ import "./PMTaskAssignmentQuickEntryForm";
 import { PMViewCalendar_Plan } from "./PMViewCalendar_Plan";
 import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 import { PMViewGrid_Timelog } from "./PMViewGrid_Timelog";
+import { PMViewMobile_Plan } from "./PMViewMobile_Plan";
 import { h } from "./PMRender";
+import { isMobileWidth } from "./PMUtils";
 
 /** @typedef {"plan" | "log"} pm_mode_t */
 
@@ -158,7 +160,13 @@ export class ProjectManagementView extends frappe.views.ListView {
 		// @dokos: Espresso segmented control (one pressed button per mode)
 		const modes = [
 			{ id: "plan", label: __("Plan", null, "PM View"), icon: "chart-gantt" },
-			{ id: "log", label: __("Log Time", null, "PM View"), icon: "clock" },
+			// @dokos: `short` fits the mode switch on a phone
+			{
+				id: "log",
+				label: __("Log Time", null, "PM View"),
+				short: __("Time", null, "PM View"),
+				icon: "clock",
+			},
 		];
 		const segmented = h("div", {
 			class: "pm-segmented",
@@ -170,11 +178,14 @@ export class ProjectManagementView extends frappe.views.ListView {
 				{
 					type: "button",
 					class: "pm-segmented-btn",
-					attrs: { "aria-pressed": "false", "data-mode": m.id },
+					// @dokos: the name stays the full label when the short one shows (phone)
+					attrs: { "aria-pressed": "false", "aria-label": m.label, "data-mode": m.id },
 					on: { click: () => m.id !== this.mode && (this.mode = m.id) },
 				},
 				h("span", { class: "pm-icon", attrs: { "aria-hidden": "true" } }),
-				h("span", { text: m.label })
+				h("span", { class: m.short && "pm-label-full", text: m.label }),
+				m.short &&
+					h("span", { class: "pm-label-short", text: m.short, attrs: { "aria-hidden": "true" } })
 			);
 			btn.firstChild.innerHTML = frappe.utils.icon(m.icon, "sm"); // trusted sprite markup
 			segmented.appendChild(btn);
@@ -190,7 +201,54 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.layoutContainer = h("div", { class: "pm-layout-switch-container" });
 		this.custom_header.appendChild(this.layoutContainer);
 
+		this.setup_legend_toggle(); // @dokos
 		this.$result[0].parentNode.insertBefore(this.custom_header, this.$result[0]);
+		this.observe_width(); // @dokos
+	}
+
+	/** @dokos: on a phone the legend is a popover opened by an "i" button (hidden on desktop). */
+	setup_legend_toggle() {
+		this.legendContainer.id = `pm-legend-${frappe.utils.get_random(6)}`;
+		const toggle = h("button", {
+			type: "button",
+			class: "btn btn-default icon-btn pm-legend-toggle",
+			title: __("Legend"),
+			attrs: {
+				"aria-label": __("Legend"),
+				"aria-expanded": "false",
+				"aria-controls": this.legendContainer.id,
+			},
+		});
+		toggle.innerHTML = frappe.utils.icon("info", "sm"); // trusted sprite markup
+		const setOpen = (open) => {
+			toggle.setAttribute("aria-expanded", open ? "true" : "false");
+			this.legendContainer.classList.toggle("is-open", open);
+		};
+		toggle.addEventListener("click", () => setOpen(!this.legendContainer.classList.contains("is-open")));
+		this.custom_header.addEventListener("keydown", (e) => {
+			if (e.key === "Escape" && this.legendContainer.classList.contains("is-open")) {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+		document.addEventListener("click", (e) => {
+			if (!this.custom_header.contains(e.target)) setOpen(false);
+		});
+		this.custom_header.appendChild(toggle);
+	}
+
+	/** @dokos: the Plan mode has a timeline and a phone layout, chosen from the width. */
+	get plan_calendar() {
+		return isMobileWidth(this.$result[0]) ? PMViewMobile_Plan : PMViewCalendar_Plan;
+	}
+
+	/** @dokos: rebuild the Plan mode when the width crosses the mobile breakpoint. */
+	observe_width() {
+		this.resizeObserver = new ResizeObserver(() => {
+			if (this.mode !== "plan" || !this.calendar) return;
+			if (this.calendar.constructor !== this.plan_calendar) this.rebuildCalendar();
+		});
+		this.resizeObserver.observe(this.$result[0]);
 	}
 
 	async render() {
@@ -223,6 +281,8 @@ export class ProjectManagementView extends frappe.views.ListView {
 		const CalendarClass =
 			this.mode === "log"
 				? LOG_LAYOUTS[this.log_layout]
+				: this.mode === "plan"
+				? this.plan_calendar // @dokos: timeline or phone layout
 				: CALENDARS[this.mode] || PMViewCalendar_Timelog;
 
 		this.calendar = new CalendarClass({
@@ -248,19 +308,28 @@ export class ProjectManagementView extends frappe.views.ListView {
 			class: "pm-segmented pm-layout-switch",
 			attrs: { role: "group", "aria-label": __("Layout", null, "PM View") },
 		});
-		for (const [layout, label] of [
-			["grid", __("Grid", null, "PM View")],
-			["calendar", __("Calendar")],
+		for (const [layout, label, iconName] of [
+			["grid", __("Grid", null, "PM View"), "table"],
+			["calendar", __("Calendar"), "calendar"],
 		]) {
-			group.appendChild(
-				h("button", {
+			// @dokos: the icon alone on a phone (the label stays the accessible name)
+			const btn = h(
+				"button",
+				{
 					type: "button",
 					class: "pm-segmented-btn",
-					text: label,
-					attrs: { "aria-pressed": layout === this.log_layout ? "true" : "false" },
+					title: label,
+					attrs: {
+						"aria-label": label,
+						"aria-pressed": layout === this.log_layout ? "true" : "false",
+					},
 					on: { click: () => (this.log_layout = layout) },
-				})
+				},
+				h("span", { class: "pm-icon pm-layout-icon", attrs: { "aria-hidden": "true" } }),
+				h("span", { class: "pm-layout-label", text: label })
 			);
+			btn.firstChild.innerHTML = frappe.utils.icon(iconName, "sm"); // trusted sprite markup
+			group.appendChild(btn);
 		}
 		this.layoutContainer.appendChild(group);
 	}

@@ -8796,6 +8796,12 @@ msgctxt "PM View"
 msgid "Assign someone to {0}"
 msgstr "Affecter quelqu'un à {0}"
 
+#: erpnext/public/js/projects/pm/PMViewMobile_Plan.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Assign {0} on {1}"
+msgstr "Affecter {0} le {1}"
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:374
 msgid "Assign to Customers, Suppliers and Addresses"
 msgstr "Assigner aux clients, fournisseurs et adresses"
@@ -78208,6 +78214,11 @@ msgstr "Serre"
 #: erpnext/selling/doctype/sales_order/sales_order.json
 msgid "Time"
 msgstr "Heure"
+
+#: erpnext/public/js/projects/pm/ProjectManagementView.js
+msgctxt "PM View"
+msgid "Time"
+msgstr "Temps"
 
 #. Label of the time_in_mins (Float) field in DocType 'Job Card Scheduled Time'
 #: erpnext/manufacturing/doctype/job_card_scheduled_time/job_card_scheduled_time.json

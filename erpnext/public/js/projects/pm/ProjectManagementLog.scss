@@ -448,15 +448,18 @@ thead .pm-log-day {
 
 	.pm-log-employee {
 		min-width: 0;
-		flex: 1;
+		flex: 1 1 100%; // @dokos: its own line, the status and save state under it
 	}
 }
 
 .pm-log-chips {
+	position: relative; // @dokos: offset parent of the chips (scrollIntoStrip)
 	display: flex;
 	gap: 6px;
 	overflow-x: auto;
 	padding-bottom: 4px;
+	scroll-snap-type: x proximity; // @dokos: 7 chips don't fit a phone, they scroll
+	scrollbar-width: none;
 }
 
 .pm-log-chip {
@@ -472,6 +475,7 @@ thead .pm-log-day {
 	color: var(--text-color);
 	font-size: var(--text-xs);
 	cursor: pointer;
+	scroll-snap-align: start; // @dokos
 
 	.pm-log-chip-day {
 		font-weight: var(--weight-semibold, 600);
