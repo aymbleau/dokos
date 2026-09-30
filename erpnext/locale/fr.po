@@ -14560,7 +14560,17 @@ msgstr "Discussion"
 #. Description Conditions'
 #: erpnext/accounts/doctype/bank_transaction_rule_description_conditions/bank_transaction_rule_description_conditions.json
 msgid "Check"
+msgstr "Vérifier"
+
+#: erpnext/contextual_translations.py:6
+msgctxt "Mode of Payment"
+msgid "Check"
 msgstr "Chèque"
+
+#: erpnext/contextual_translations.py:8
+msgctxt "Bank Transaction Rule Description Conditions"
+msgid "Check"
+msgstr "Condition"
 
 #. Label of the warehouse_group (Link) field in DocType 'Item Reorder'
 #: erpnext/stock/doctype/item_reorder/item_reorder.json
