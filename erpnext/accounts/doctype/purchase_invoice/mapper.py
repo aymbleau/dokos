@@ -134,7 +134,7 @@ def make_purchase_receipt(
 
 
 @frappe.whitelist()
-def make_payment_order(source_name: str, target_doc: str | None = None):  # @dokos
+def make_payment_order(source_name: str, target_doc: str | dict | Document | None = None):  # @dokos
 	# @dokos: dokos-specific mapper (Purchase Invoice → Payment Order). Dropped by the
 	# upstream "move mapping functions to mapper.py" refactor (1dd3bdf5aa), which only
 	# re-added the upstream mappers and left no @dokos marker to flag this one; restored
