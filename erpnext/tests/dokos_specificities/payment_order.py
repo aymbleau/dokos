@@ -65,6 +65,8 @@ class TestDokosPaymentOrderFromPurchaseInvoice(ERPNextTestSuite):
 		# The multi-select dialog goes through frappe.model.mapper.map_docs, which feeds the
 		# Document returned by the first call back in as ``target_doc``. A ``str | None``
 		# annotation on target_doc made the 2nd invoice raise FrappeTypeError.
+		# map_docs itself requires a target_doc: the dialog sends the open Payment Order
+		# (``frm.doc``) as JSON, so mirror that rather than passing None.
 		from frappe.model.mapper import map_docs
 
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
@@ -74,7 +76,7 @@ class TestDokosPaymentOrderFromPurchaseInvoice(ERPNextTestSuite):
 		payment_order = map_docs(
 			method="erpnext.accounts.doctype.purchase_invoice.mapper.make_payment_order",
 			source_names=frappe.as_json([pi1.name, pi2.name]),
-			target_doc=None,
+			target_doc=frappe.new_doc("Payment Order").as_json(),
 		)
 
 		self.assertEqual(
