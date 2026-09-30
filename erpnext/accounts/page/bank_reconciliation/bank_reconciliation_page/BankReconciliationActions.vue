@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 
 const emit = defineEmits(["resetList"]);
 
@@ -89,6 +89,7 @@ onMounted(() => {
 				filters: {
 					docstatus: 1,
 					payment_order_type: ["in", ["Purchase Invoice", "Payment Entry"]],
+					status: ["!=", "Executed"],
 				},
 			}),
 		},
@@ -100,6 +101,29 @@ onMounted(() => {
 		payment_order_name.value = po_control.get_value();
 	});
 });
+
+// @dokos: pre-fill the open Payment Order paying exactly the selected withdrawal
+watch(
+	() => props.selected_transactions.map((t) => t.name).join(),
+	() => {
+		if (!po_control || props.selected_transactions.length !== 1) return;
+		const bank_transaction_name = props.selected_transactions[0].name;
+		frappe
+			.xcall(
+				"erpnext.accounts.doctype.bank_transaction.bank_reconciliation.get_matching_payment_order",
+				{
+					bank_transaction_name,
+				}
+			)
+			.then((match) => {
+				// Ignore stale answers and never overwrite the user's own choice
+				if (!match || payment_order_name.value) return;
+				if (props.selected_transactions[0]?.name !== bank_transaction_name) return;
+				po_control.set_value(match);
+				payment_order_name.value = match;
+			});
+	}
+);
 
 onUnmounted(() => {
 	if (po_control?.$input) {

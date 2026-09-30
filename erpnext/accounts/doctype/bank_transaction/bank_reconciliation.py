@@ -40,6 +40,38 @@ def reconcile_from_payment_order(bank_transaction_name: str, payment_order_name:
 	PaymentOrderReconciliation(bank_transaction_name, payment_order_name).reconcile()
 
 
+@frappe.whitelist()
+def get_matching_payment_order(bank_transaction_name: str) -> str | None:  # @dokos
+	"""Return the only open Payment Order whose total is the unallocated amount of a withdrawal."""
+	from frappe.query_builder.functions import Abs, Sum
+
+	bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
+	bank_transaction.check_permission("read")
+	unallocated_amount = abs(flt(bank_transaction.unallocated_amount))
+	if bank_transaction.docstatus != 1 or flt(bank_transaction.withdrawal) <= 0 or not unallocated_amount:
+		return None
+
+	PaymentOrder = frappe.qb.DocType("Payment Order")
+	PaymentOrderReference = frappe.qb.DocType("Payment Order Reference")
+	matches = (
+		frappe.qb.from_(PaymentOrder)
+		.inner_join(PaymentOrderReference)
+		.on(PaymentOrderReference.parent == PaymentOrder.name)
+		.select(PaymentOrder.name)
+		.where(PaymentOrderReference.parenttype == "Payment Order")
+		.where(PaymentOrder.docstatus == 1)
+		.where(PaymentOrder.company_bank_account == bank_transaction.bank_account)
+		.where(PaymentOrder.payment_order_type.isin(["Purchase Invoice", "Payment Entry"]))
+		.where(PaymentOrder.status.isnull() | (PaymentOrder.status != "Executed"))
+		.groupby(PaymentOrder.name)
+		.having(Abs(Sum(PaymentOrderReference.amount) - unallocated_amount) < 0.005)
+	).run(pluck=True)
+
+	if len(matches) != 1 or not frappe.has_permission("Payment Order", "read", matches[0]):
+		return None
+	return matches[0]
+
+
 class PaymentOrderReconciliation:  # @dokos
 	"""
 	Reconcile all vouchers linked to a Payment Order with a Bank Transaction.

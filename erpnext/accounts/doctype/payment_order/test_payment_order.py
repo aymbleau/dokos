@@ -303,6 +303,122 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 		self.assertEqual(po.status, "Payment Ordered")
 
 
+class TestPaymentOrderStatusFromInvoiceReconciliation(ERPNextTestSuite):
+	"""The order status follows its invoices even when they are paid and reconciled one by one,
+	with Payment Entries that aren't linked to the order."""
+
+	def setUp(self):
+		uniq_identifier = frappe.generate_hash(length=10)
+		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		self.bank_account = create_bank_account(
+			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+
+	def make_unlinked_payment(self, invoice_name: str):
+		pe = get_payment_entry("Purchase Invoice", invoice_name, bank_account=self.gl_account)
+		pe.reference_no = "Ref-" + frappe.generate_hash(length=5)
+		pe.reference_date = nowdate()
+		pe.party_bank_account = self.bank_account
+		pe.insert()
+		pe.submit()
+		return pe
+
+	def reconcile(self, bank_transaction: str, payment_entries: list):
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reconcile_vouchers,
+		)
+
+		reconcile_vouchers(
+			bank_transaction,
+			json.dumps(
+				[
+					{"payment_doctype": "Payment Entry", "payment_name": pe.name, "amount": pe.paid_amount}
+					for pe in payment_entries
+				]
+			),
+		)
+
+	def test_unpaid_order_stays_payment_ordered(self):
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		self.assertEqual(po.check_execution_status(), "Payment Ordered")
+
+	def test_paid_but_unreconciled_invoice_stays_payment_ordered(self):
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+		self.make_unlinked_payment(invoice.name)
+
+		self.assertEqual(po.check_execution_status(), "Payment Ordered")
+
+	def test_invoice_by_invoice_reconciliation_executes_the_order(self):
+		invoice1 = make_purchase_invoice()
+		invoice2 = make_purchase_invoice()
+		po = create_payment_order_with_multiple_invoices([invoice1.name, invoice2.name], self.bank_account)
+		pe1 = self.make_unlinked_payment(invoice1.name)
+		pe2 = self.make_unlinked_payment(invoice2.name)
+		bt = create_test_bank_transaction(self.bank_account, 500)
+
+		self.reconcile(bt.name, [pe1])
+		po.reload()
+		self.assertEqual(po.status, "Partially Executed")
+
+		self.reconcile(bt.name, [pe2])
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+		bt.reload()
+		bt.cancel()
+		po.reload()
+		self.assertEqual(po.status, "Payment Ordered")
+
+	def test_payment_entry_order_is_executed_on_reconciliation(self):
+		invoice = make_purchase_invoice()
+		pe = self.make_unlinked_payment(invoice.name)
+		po = create_payment_order_against_payment_entry(pe, "Payment Entry", self.bank_account)
+		bt = create_test_bank_transaction(self.bank_account, 250)
+
+		self.reconcile(bt.name, [pe])
+
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+	def test_matching_payment_order_is_suggested_for_its_withdrawal(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			get_matching_payment_order,
+		)
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+
+		self.assertEqual(
+			get_matching_payment_order(create_test_bank_transaction(self.bank_account, 250).name), po.name
+		)
+		self.assertIsNone(
+			get_matching_payment_order(create_test_bank_transaction(self.bank_account, 100).name)
+		)
+
+		po.db_set("status", "Executed")
+		self.assertIsNone(
+			get_matching_payment_order(create_test_bank_transaction(self.bank_account, 250).name)
+		)
+
+	def test_patch_refreshes_existing_orders(self):
+		from erpnext.patches.dokos.v5_0.refresh_payment_order_execution_status import execute
+
+		invoice = make_purchase_invoice()
+		po = create_payment_order_against_purchase_invoice(invoice.name, self.bank_account)
+		pe = self.make_unlinked_payment(invoice.name)
+		bt = create_test_bank_transaction(self.bank_account, 250)
+		self.reconcile(bt.name, [pe])
+		po.db_set("status", "")
+
+		execute()
+
+		po.reload()
+		self.assertEqual(po.status, "Executed")
+
+
 # ──────────────────────────────────────────────────────────────────────────────
 # Test helpers
 # ──────────────────────────────────────────────────────────────────────────────
