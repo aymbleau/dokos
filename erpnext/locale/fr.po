@@ -93148,3 +93148,27 @@ msgstr "Comptes spéciaux"
 #: erpnext/regional/france/report/trial_balance/trial_balance.py
 msgid "Analytical accounts"
 msgstr "Comptes analytiques"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "From Account"
+msgstr "Du compte"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "To Account"
+msgstr "Au compte"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "Account number or root, e.g. 401"
+msgstr "Numéro ou racine de compte, ex. 401"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "Account number or root, e.g. 409"
+msgstr "Numéro ou racine de compte, ex. 409"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "The From Account number {0} comes after the To Account number {1}."
+msgstr "Le compte de début {0} est situé après le compte de fin {1}."
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Invalid account range"
+msgstr "Plage de comptes invalide"
