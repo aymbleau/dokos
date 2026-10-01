@@ -93099,3 +93099,87 @@ msgstr "Sous-total"
 #. Label of the amount in words in the builder print formats
 msgid "In Words:"
 msgstr "En lettres :"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js:149
+msgid "Level of Detail"
+msgstr "Niveau de détail"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js:153
+msgid "Accounts only"
+msgstr "Comptes uniquement"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js:154
+msgid "Class"
+msgstr "Classe"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js:155
+msgid "Class + 2 digits"
+msgstr "Classe + 2 chiffres"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js:156
+msgid "Class + 2 + 3 digits"
+msgstr "Classe + 2 + 3 chiffres"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Accounts without number"
+msgstr "Comptes sans numéro"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Capital accounts"
+msgstr "Comptes de capitaux"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Fixed asset accounts"
+msgstr "Comptes d'immobilisations"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Inventory accounts"
+msgstr "Comptes de stocks et en-cours"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Third-party accounts"
+msgstr "Comptes de tiers"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Financial accounts"
+msgstr "Comptes financiers"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Expense accounts"
+msgstr "Comptes de charges"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Revenue accounts"
+msgstr "Comptes de produits"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Special accounts"
+msgstr "Comptes spéciaux"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Analytical accounts"
+msgstr "Comptes analytiques"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "From Account"
+msgstr "Du compte"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "To Account"
+msgstr "Au compte"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "Account number or root, e.g. 401"
+msgstr "Numéro ou racine de compte, ex. 401"
+
+#: erpnext/accounts/report/trial_balance/trial_balance.js
+msgid "Account number or root, e.g. 409"
+msgstr "Numéro ou racine de compte, ex. 409"
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "The From Account number {0} comes after the To Account number {1}."
+msgstr "Le compte de début {0} est situé après le compte de fin {1}."
+
+#: erpnext/regional/france/report/trial_balance/trial_balance.py
+msgid "Invalid account range"
+msgstr "Plage de comptes invalide"
