@@ -19,15 +19,16 @@ const COVERAGE_CONTEXT_METHOD = "erpnext.stock.projection.get_supply_coverage_co
 
 // Two vocabularies, one per mode. A demand document asks whether it is covered; a supply document
 // asks whether anyone is waiting. The names never collide, so one map serves both.
+// @dokos: translated with a context — the bare "Short" belongs to the shop floor ("Court")
 const STATUS_LABEL = {
 	// demand
-	short: __("Short"),
-	at_risk: __("At risk"),
-	covered: __("Covered"),
+	short: __("Short", null, "Supply Coverage"),
+	at_risk: __("At risk", null, "Supply Coverage"),
+	covered: __("Covered", null, "Supply Coverage"),
 	// supply
-	late: __("Late"),
-	tight: __("Tight"),
-	on_time: __("On time"),
+	late: __("Late", null, "Supply Coverage"),
+	tight: __("Tight", null, "Supply Coverage"),
+	on_time: __("On time", null, "Supply Coverage"),
 };
 
 const MODE_SUPPLY = "supply";
@@ -130,6 +131,8 @@ erpnext.stock._render_headline = function (frm, context) {
 			erpnext.dokos.ui.pill({
 				label: `${count} ${STATUS_LABEL[status]}`,
 				theme: STATUS_THEME[status],
+				// outline: a subtle pill would vanish into the banner of the same tone
+				variant: "outline",
 			})
 		);
 	});
@@ -216,6 +219,8 @@ erpnext.stock._render_axis = function (scale) {
 		const day = Math.round((scale.span * i) / ticks);
 		const date = frappe.datetime.add_days(scale.start, day);
 		const left = (day / scale.span) * 100;
+		// @dokos: the last tick is right-aligned; drop an inner tick that would overlap it
+		if (i > 0 && i < ticks && 100 - left < 16) continue;
 		const cls = i === 0 ? "sc-first" : i === ticks ? "sc-last" : "";
 		$axis.append(
 			$(`<span class="${cls}" style="left:${left}%"></span>`).text(frappe.datetime.str_to_user(date))

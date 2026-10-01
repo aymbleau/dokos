@@ -54,9 +54,9 @@
 	--sc-status-width: 4.5rem;
 	--sc-bar-height: 1.125rem;
 	--sc-ok: var(--dk-tone-green);
-	--sc-gap: var(--dk-tone-red);
+	--sc-gap: var(--surface-red-2);
 	// Hatching, not just colour: the uncovered stretch stays legible without hue.
-	--sc-hatch: repeating-linear-gradient(135deg, var(--surface-red-2) 0 3px, transparent 3px 7px);
+	--sc-hatch: repeating-linear-gradient(135deg, var(--outline-red-2) 0 2px, transparent 2px 7px);
 	--sc-pin: var(--dk-ink-title);
 	--sc-now: var(--dk-tone-blue);
 

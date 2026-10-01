@@ -54,7 +54,6 @@ frappe.provide("erpnext.dokos");
 			"in progress",
 			"working",
 			"started",
-			"pending",
 			"queued",
 			"processing",
 			"initiated",
@@ -73,6 +72,7 @@ frappe.provide("erpnext.dokos");
 		],
 		amber: [
 			"requested",
+			"pending",
 			"pending review",
 			"partially paid",
 			"partly paid",
@@ -196,10 +196,17 @@ frappe.provide("erpnext.dokos");
 		};
 	}
 
+	// No label and no icon → nothing at all, rather than an empty grey capsule (rows whose
+	// status field is blank).
+	const is_empty = (o) => !o.label && !o.icon;
 	function pill(opts) {
-		return frappe.ui.badge(pill_opts(opts));
+		const o = pill_opts(opts);
+		return is_empty(o) ? $() : frappe.ui.badge(o);
 	}
-	pill.html = (opts) => frappe.ui.badge.html(pill_opts(opts));
+	pill.html = (opts) => {
+		const o = pill_opts(opts);
+		return is_empty(o) ? "" : frappe.ui.badge.html(o);
+	};
 
 	// Banner. `theme` follows the pill vocabulary ("amber" for warnings).
 	function alert_opts(opts = {}) {
