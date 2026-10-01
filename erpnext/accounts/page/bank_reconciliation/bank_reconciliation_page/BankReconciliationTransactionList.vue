@@ -32,7 +32,12 @@
 			:search-placeholder="__('Search description, reference or party')"
 			:placeholder="__('No data available for this period')"
 			@update:selection="onSelectionChange"
-		/>
+		>
+			<!-- @dokos: money in / money out filter -->
+			<template #toolbar>
+				<div ref="direction_tabs_ref"></div>
+			</template>
+		</ReconciliationTable>
 
 		<div class="rec-panel-actions">
 			<button
@@ -119,6 +124,25 @@ const filters = [
 	{ value: "Reconciled", label: __("Reconciled", null, "Bank Transaction") },
 ];
 const filter_tabs_ref = ref(null);
+
+// @dokos: money in / money out filter, applied by the server query like the status
+const direction = ref("All");
+const direction_tabs_ref = ref(null);
+const directions = [
+	{ value: "All", label: __("All") },
+	{
+		value: "In",
+		label: __("Money in"),
+		icon_left: "arrow-down-left",
+		css_class: "rec-direction-in",
+	},
+	{
+		value: "Out",
+		label: __("Money out"),
+		icon_left: "arrow-up-right",
+		css_class: "rec-direction-out",
+	},
+];
 
 const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
 // @dokos: one money format for the whole page (the currency's own precision)
@@ -227,6 +251,7 @@ function query_parameters() {
 		start_date: props.start_date,
 		end_date: props.end_date,
 		status: list_filter.value,
+		direction: direction.value, // @dokos
 		search: search.value,
 		offset: offset.value,
 		page_size: page_size.value,
@@ -603,6 +628,20 @@ onMounted(() => {
 			on_change: (value) => change_filter({ value }),
 		})
 	);
+	// @dokos: money in / money out filter
+	$(direction_tabs_ref.value).append(
+		erpnext.dokos.ui.tab_buttons({
+			label: __("Transaction direction"),
+			type: "ghost",
+			options: directions,
+			value: direction.value,
+			on_change: (value) => {
+				direction.value = value;
+				offset.value = 0;
+				get_transaction_list();
+			},
+		})
+	);
 	get_transaction_list();
 });
 
@@ -623,6 +662,14 @@ defineExpose({
 	display: flex;
 	flex-direction: column;
 	gap: calc(var(--dk-space) * 3);
+}
+
+/* @dokos: direction arrows; the tabs are appended outside Vue, hence :deep */
+.transactions-table :deep(.rec-direction-in > svg) {
+	--icon-stroke: var(--ink-green-7);
+}
+.transactions-table :deep(.rec-direction-out > svg) {
+	--icon-stroke: var(--ink-red-7);
 }
 
 /* cash flow category chips rendered inside the child table */
