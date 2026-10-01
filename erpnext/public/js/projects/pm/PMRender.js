@@ -297,6 +297,7 @@ const DATE_FORMATS = {
 	weekdayDay: { weekday: "short", day: "numeric" }, // "mar. 22" / "22 Tue"
 	weekdayDayMonth: { weekday: "short", day: "numeric", month: "short" }, // "mar. 22 sept."
 	longDay: { weekday: "long", day: "numeric", month: "long" }, // "mardi 22 septembre"
+	dayMonth: { day: "numeric", month: "short" }, // "22 sept." / "Sep 22"
 	fullDay: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
 };
 
@@ -320,6 +321,17 @@ export function formatDayRange(start, end) {
 		return formatter.formatRange(toDate(start), toDate(end));
 	}
 	return `${formatter.format(toDate(start))} – ${formatter.format(toDate(end))}`;
+}
+
+/**
+ * @dokos: horizontally scroll a strip of buttons (mobile day chips) so `item` is centered,
+ * without scrolling the page vertically as `scrollIntoView` would.
+ * @param {HTMLElement} strip scrollable container (`position: relative`)
+ * @param {HTMLElement?} item
+ */
+export function scrollIntoStrip(strip, item) {
+	if (!strip || !item) return;
+	strip.scrollLeft = Math.max(0, item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2);
 }
 
 /** @dokos: YYYY-MM-DD of a Date / moment-able value. */

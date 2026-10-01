@@ -1,0 +1,332 @@
+// Copyright (c) 2026, Dokos SAS and Contributors
+// License: GNU General Public License v3. See license.txt
+// @dokos: Plan mode of the Project Management view on a phone (PMViewMobile_Plan) —
+// toolbar, day strip with the team load, project cards. Reuses the timeline cells
+// (.pm-cell, .pm-toggle, .pm-assign-btn…) with touch-sized targets.
+
+$pm-m-radius: var(--border-radius-md, var(--border-radius, 8px));
+$pm-m-radius-sm: var(--border-radius-sm, 6px);
+
+@mixin pm-m-focus {
+	outline: 2px solid var(--primary);
+	outline-offset: 2px;
+}
+
+.pm-plan-m {
+	font-size: var(--text-sm);
+	color: var(--text-color);
+
+	&.is-loading .pm-plan-m-body {
+		opacity: 0.6;
+		transition: opacity 150ms ease;
+	}
+
+	// touch targets (the timeline sizes them for a mouse)
+	.pm-toggle {
+		width: 40px;
+		height: 40px;
+	}
+
+	.pm-assign-btn {
+		width: 36px;
+		height: 36px;
+	}
+
+	.pm-cell--employee,
+	.pm-cell--task,
+	.pm-cell--team-add {
+		padding-left: 0;
+	}
+
+	.pm-cell--add {
+		padding: 0 12px;
+	}
+
+	// 16px: iOS zooms into a focused field under that size
+	.pm-add-input,
+	.pm-plan-m-range {
+		font-size: 16px;
+	}
+}
+
+// -----------------------------------------------------------------------------
+// Toolbar
+// -----------------------------------------------------------------------------
+.pm-plan-m-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 12px 6px;
+	background: var(--fg-color);
+
+	.icon-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 36px;
+		height: 36px;
+	}
+}
+
+.pm-plan-m-title {
+	flex: 1 1 90px;
+	min-width: 0;
+	margin: 0 0 0 4px;
+	font-size: var(--text-base, 14px);
+	font-weight: var(--weight-semibold, 600);
+}
+
+.pm-plan-m-range.form-control {
+	flex: none;
+	width: auto;
+	height: 36px;
+	padding-block: 0;
+}
+
+// -----------------------------------------------------------------------------
+// Day strip
+// -----------------------------------------------------------------------------
+.pm-plan-m-days {
+	position: relative; // offset parent of the chips (scrollIntoStrip)
+	display: flex;
+	gap: 6px;
+	overflow-x: auto;
+	padding: 4px 12px 12px;
+	background: var(--fg-color);
+	border-bottom: 1px solid var(--border-color);
+	scroll-snap-type: x proximity;
+	scrollbar-width: none;
+}
+
+.pm-plan-m-day {
+	display: flex;
+	flex: 1 0 60px;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 4px;
+	min-height: 64px;
+	padding: 6px;
+	border: 1px solid var(--border-color);
+	border-radius: $pm-m-radius;
+	background: var(--fg-color);
+	color: var(--text-color);
+	font-size: var(--text-xs);
+	scroll-snap-align: start;
+	cursor: pointer;
+
+	.pm-plan-m-day-label {
+		font-weight: var(--weight-semibold, 600);
+		text-align: center;
+		text-transform: capitalize;
+		white-space: nowrap;
+	}
+
+	&.is-weekend {
+		background: var(--pm-weekend-pattern);
+	}
+
+	&.is-today .pm-plan-m-day-label {
+		color: var(--primary);
+	}
+
+	&[aria-pressed="true"] {
+		border-color: var(--primary);
+		box-shadow: inset 0 0 0 1px var(--primary);
+		background: var(--pm-today-bg);
+	}
+
+	&:focus-visible {
+		@include pm-m-focus;
+	}
+}
+
+// "7h" / "32h / 40h" + a bar (renderRatio), in the day chips and the rows
+.pm-plan-m-ratio {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	font-size: var(--text-xs);
+
+	.pm-ratio-label {
+		white-space: nowrap;
+	}
+
+	.pm-bar {
+		width: 100%;
+	}
+}
+
+.pm-plan-m-none {
+	color: var(--text-muted);
+}
+
+// -----------------------------------------------------------------------------
+// Body: day summary and cards
+// -----------------------------------------------------------------------------
+.pm-plan-m-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 12px 16px;
+}
+
+.pm-plan-m-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 4px 2px;
+
+	.pm-plan-m-summary-day {
+		margin: 0;
+		font-size: var(--text-base, 14px);
+		font-weight: var(--weight-semibold, 600);
+
+		&::first-letter {
+			text-transform: uppercase;
+		}
+	}
+}
+
+.pm-plan-m-summary-load {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-left: auto;
+	font-size: var(--text-xs);
+	white-space: nowrap;
+
+	.pm-plan-m-ratio {
+		width: 88px;
+	}
+}
+
+.pm-plan-m-empty {
+	margin: 0;
+	padding: var(--padding-lg, 20px);
+	text-align: center;
+}
+
+.pm-plan-m-card {
+	overflow: hidden;
+	background: var(--fg-color);
+	border: 1px solid var(--border-color);
+	border-radius: $pm-m-radius;
+}
+
+.pm-plan-m-card-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 12px 4px 4px;
+
+	> .pm-cell {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	// the employees are listed once the card is expanded
+	.pm-avatar-stack {
+		display: none;
+	}
+
+	// the project name on up to 2 lines, the status pill wraps under it
+	.pm-cell-line {
+		flex-wrap: wrap;
+		row-gap: 2px;
+	}
+
+	.pm-cell-title {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		white-space: normal;
+	}
+
+	.pm-planned-stack {
+		flex: none;
+		width: 64px;
+		text-align: right;
+	}
+
+	// "—" is enough when nothing is planned
+	.pm-planned-stack:has(.pm-planned-empty) .pm-planned-sub {
+		display: none;
+	}
+}
+
+.pm-plan-m-rows {
+	display: flex;
+	flex-direction: column;
+	border-top: 1px solid var(--border-color);
+}
+
+.pm-plan-m-row {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 6px 12px;
+	border-bottom: 1px solid var(--pm-grid-line, var(--border-color));
+
+	&:last-child {
+		border-bottom: 0;
+	}
+}
+
+.pm-plan-m-row-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+
+	> .pm-cell {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.pm-plan-m-ratio {
+		flex: none;
+		width: 76px;
+	}
+}
+
+.pm-plan-m-meta {
+	margin-top: -8px;
+	padding-left: 16px; // under the title, after the status dot
+	font-size: var(--text-xs);
+	color: var(--text-muted);
+}
+
+// the day's work chips of an employee, then the "assign on this day" button
+.pm-plan-m-work {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding-left: 36px; // under the name, after the avatar
+}
+
+.pm-plan-m-chip {
+	min-width: 64px;
+	min-height: 40px;
+	padding: 4px 10px 4px 12px;
+	border: 0;
+	border-radius: $pm-m-radius-sm;
+	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 16%, var(--fg-color));
+	box-shadow: inset 3px 0 0 var(--pm-color, var(--gray-500));
+	color: var(--text-color);
+	text-align: left;
+	cursor: pointer;
+
+	&.pm-over {
+		background: var(--bg-red);
+		box-shadow: inset 0 0 0 1px var(--red-500);
+		color: var(--text-on-red);
+	}
+
+	&:focus-visible {
+		@include pm-m-focus;
+	}
+}

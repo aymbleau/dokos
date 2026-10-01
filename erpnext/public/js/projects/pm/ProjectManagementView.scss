@@ -46,8 +46,9 @@
 	.fc-timeline-slot {
 		border-color: var(--border-color);
 
+		// @dokos: neutral hover tint (--bg-light-gray is blue-tinted and reads as a second "today")
 		&:hover {
-			background-color: var(--bg-light-gray);
+			background-color: color-mix(in srgb, var(--text-color) 4%, transparent);
 		}
 	}
 
@@ -268,24 +269,103 @@
 // @dokos: scoped to the PM view (was a global `.frappe-list .result` override)
 .frappe-list .pm-view-header ~ .result {
 	margin-top: 0 !important;
+	// @dokos: the list's `display: table` (a more specific desk rule) grows with its
+	// widest child, a phone overflowed sideways: the modes scroll their own wide parts
+	display: block !important;
+	min-width: 0;
+}
+
+// @dokos: short labels and the legend button only show on a phone
+.pm-label-short,
+.pm-legend-toggle {
+	display: none !important;
 }
 
 // @dokos: Plan mode, segmented control, dialogs
 @import "./ProjectManagementPlan";
+// @dokos: Plan mode on a phone (day strip and project cards)
+@import "./ProjectManagementPlanMobile";
 // @dokos: Log Time mode (weekly grid)
 @import "./ProjectManagementLog";
 
 // -----------------------------------------------------------------------------
 // Responsive Design
 // -----------------------------------------------------------------------------
+// @dokos: one header row on a phone: mode switch, layout switch, legend button (popover)
 @media (max-width: 768px) {
 	.pm-view-header {
-		flex-direction: column;
-		align-items: flex-start;
-	}
+		position: relative;
+		flex-wrap: nowrap;
+		align-items: center;
+		gap: 8px;
+		padding: var(--padding-sm, 8px) var(--padding-md, 12px);
 
-	.pm-legend-container {
-		width: 100%;
+		> .pm-segmented {
+			flex: 1 1 auto;
+			min-width: 0;
+
+			.pm-segmented-btn {
+				flex: 1 1 0;
+				justify-content: center;
+				min-width: 0;
+				height: 40px;
+				padding: 0 8px;
+			}
+		}
+
+		.pm-label-full,
+		.pm-layout-label {
+			display: none;
+		}
+
+		.pm-label-short {
+			display: inline !important;
+		}
+
+		.pm-layout-switch-container {
+			flex-shrink: 0;
+			margin-left: 0;
+
+			.pm-segmented-btn {
+				height: 40px;
+				padding: 0 10px;
+			}
+		}
+
+		.pm-legend-toggle {
+			display: inline-flex !important;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+			width: 40px;
+			height: 40px;
+		}
+
+		.pm-legend-container {
+			display: none;
+			position: absolute;
+			top: calc(100% + 4px);
+			right: var(--padding-md, 12px);
+			z-index: 10;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 8px;
+			width: max-content;
+			max-width: calc(100% - 2 * var(--padding-md, 12px));
+			padding: var(--padding-md, 12px);
+			background: var(--fg-color);
+			border: 1px solid var(--border-color);
+			border-radius: var(--border-radius-md, 8px);
+			box-shadow: var(--shadow-md);
+
+			&.is-open {
+				display: flex;
+			}
+
+			.pm-legend-item {
+				margin: 0;
+			}
+		}
 	}
 
 	.fc--project-management-view {
