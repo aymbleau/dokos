@@ -36,6 +36,7 @@
 						@documentsChange="documents_change"
 					/>
 					<hr class="dk-divider" />
+					<div v-if="selection_warning" v-html="selection_warning"></div>
 					<BankReconciliationActions
 						:selected_transactions="selectedTransactions"
 						:selected_documents="selectedDocuments"
@@ -119,23 +120,26 @@ erpnext.bank_reconciliation.on("refresh", () => {
 
 function transactions_change(selection) {
 	selectedTransactions.value = selection;
-	check_selected_rows();
 }
 
 function documents_change(selection) {
 	selectedDocuments.value = selection;
-	check_selected_rows();
 }
 
-function check_selected_rows() {
-	if (selectedTransactions.length > 1 && selectedDocuments.length > 1) {
-		frappe.msgprint(
-			__(
+// @dokos: a reconciliation matches one transaction to many documents or many transactions to one
+// document. The old check read `.length` on the refs themselves (always undefined), so it never
+// warned; it is now an inline banner that follows the selection instead of a modal per click.
+const selection_warning = computed(() => {
+	if (selectedTransactions.value.length > 1 && selectedDocuments.value.length > 1) {
+		return erpnext.dokos.ui.alert.html({
+			theme: "amber",
+			title: __(
 				"Please select only one bank transaction and multiple documents or multiple bank transactions and only one document."
-			)
-		);
+			),
+		});
 	}
-}
+	return "";
+});
 
 function reset_list() {
 	transactionsList.value.get_transaction_list();
