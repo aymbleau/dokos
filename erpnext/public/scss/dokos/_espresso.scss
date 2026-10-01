@@ -215,6 +215,20 @@
 	border-radius: var(--dk-radius-md);
 }
 
+// for tables whose rows open a dropdown menu: let the menu escape the wrapper (no horizontal
+// scroll), keep the rounded corners on the header band instead
+.dk-table-wrap--menus {
+	overflow: visible;
+
+	.dk-table thead tr th:first-child {
+		border-top-left-radius: var(--dk-radius-md);
+	}
+
+	.dk-table thead tr th:last-child {
+		border-top-right-radius: var(--dk-radius-md);
+	}
+}
+
 .dk-table {
 	width: 100%;
 	margin: 0;
@@ -269,6 +283,11 @@
 	tr.dk-empty-row td {
 		color: var(--dk-ink-meta);
 		text-align: center;
+	}
+
+	tbody tr.dk-selected td,
+	tbody tr.selected td {
+		background: var(--surface-blue-1, var(--dk-surface-muted));
 	}
 
 	tbody tr.dk-clickable {
@@ -358,6 +377,12 @@
 	height: 8px;
 	border-radius: 2px;
 	background: var(--surface-gray-3);
+
+	@each $tone in "gray", "blue", "green", "amber", "red" {
+		&[data-tone="#{$tone}"] {
+			background: var(--dk-tone-#{$tone});
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -395,6 +420,15 @@
 	gap: calc(var(--dk-space) * 2);
 	padding: calc(var(--dk-space) * 3) calc(var(--dk-space) * 4);
 	border-bottom: 1px solid var(--dk-line);
+}
+
+// the title takes the free space, so a header pill and the close button sit on the right
+.dk-panel__title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .dk-panel__body {

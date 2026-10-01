@@ -45,6 +45,7 @@ frappe.provide("erpnext.dokos");
 			"template",
 			"disabled",
 			"inactive",
+			"draft invoices",
 			"unknown",
 		],
 		blue: [
@@ -58,7 +59,9 @@ frappe.provide("erpnext.dokos");
 			"processing",
 			"initiated",
 			"material transferred",
+			"work in progress",
 			"not started yet",
+			"trial",
 			"submitted",
 			"to deliver and bill",
 			"to bill",
@@ -81,6 +84,9 @@ frappe.provide("erpnext.dokos");
 			"under-consumed",
 			"under consumed",
 			"upcoming",
+			"billable",
+			"payable",
+			"cancelled and billable",
 			"on hold",
 			"hold",
 			"unpaid",
@@ -115,8 +121,10 @@ frappe.provide("erpnext.dokos");
 			"over-consumed",
 			"over consumed",
 			"added",
+			"added (not in bom)",
 			"unbalanced",
 			"error",
+			"billing failed",
 			"late",
 			"blocked",
 		],
@@ -150,6 +158,14 @@ frappe.provide("erpnext.dokos");
 	function status_theme(status, fallback = "gray") {
 		if (!status) return fallback;
 		return STATUS_INDEX[String(status).trim().toLowerCase()] || fallback;
+	}
+
+	// Theme → legacy indicator colour, for APIs that still take one (frm.page.set_indicator,
+	// list get_indicator, set_indicator_formatter). "amber" is spelled "orange" there.
+	const INDICATOR_COLORS = { gray: "gray", blue: "blue", green: "green", amber: "orange", red: "red" };
+	function indicator_color(status_or_theme) {
+		const theme = THEMES.includes(status_or_theme) ? status_or_theme : status_theme(status_or_theme);
+		return INDICATOR_COLORS[theme] || "gray";
 	}
 
 	function indicator_theme(color) {
@@ -226,6 +242,41 @@ frappe.provide("erpnext.dokos");
 		return frappe.ui.button(opts);
 	}
 	button.html = (opts) => frappe.ui.button.html(opts);
+
+	// A link that looks like a button: navigation stays a real <a> (middle-click, copy link,
+	// open in new tab) instead of a <button> calling window.open.
+	// { label, href, icon?, icon_right?, variant?, title?, css_class?, new_tab?, attrs? }
+	function link_button_html(opts = {}) {
+		const escape = frappe.utils.escape_html;
+		const icon = (name) => (name ? frappe.utils.icon(name, "sm", "", "", "", true) : "");
+		const attrs = [`href="${escape(opts.href || "#")}"`];
+		if (opts.variant && opts.variant !== "subtle") attrs.push(`data-variant="${opts.variant}"`);
+		if (opts.title) attrs.push(`title="${escape(opts.title)}"`);
+		if (opts.new_tab) attrs.push('target="_blank" rel="noopener noreferrer"');
+		Object.entries(opts.attrs || {}).forEach(([key, value]) =>
+			attrs.push(value === true ? escape(key) : `${escape(key)}="${escape(value)}"`)
+		);
+		const classes = escape(["es-button", opts.css_class].filter(Boolean).join(" "));
+		const label = opts.label ? `<span class="es-button__label">${escape(opts.label)}</span>` : "";
+		return `<a class="${classes}" ${attrs.join(" ")}>${icon(opts.icon)}${label}${icon(
+			opts.icon_right
+		)}</a>`;
+	}
+	function link_button(opts) {
+		return $(link_button_html(opts));
+	}
+	link_button.html = link_button_html;
+
+	// Money in a currency's own number-format precision. Plain format_currency falls back to
+	// float_precision (3) when currency_precision is unset, which printed "775 609,875 €".
+	function format_money(value, currency) {
+		const decimals = get_number_format_info(get_number_format(currency)).precision;
+		return format_currency(value, currency, decimals);
+	}
+
+	function format_percent(value, decimals = 2) {
+		return `${format_number(value, null, decimals)} %`;
+	}
 
 	function empty_state(opts) {
 		return frappe.ui.empty_state(opts);
@@ -319,6 +370,7 @@ frappe.provide("erpnext.dokos");
 	erpnext.dokos.ui = {
 		status_theme,
 		indicator_theme,
+		indicator_color,
 		pill,
 		badge: pill,
 		alert,
@@ -326,6 +378,9 @@ frappe.provide("erpnext.dokos");
 		stepper,
 		tab_buttons,
 		button,
+		link_button,
+		format_money,
+		format_percent,
 		empty_state,
 		skeleton,
 		stat,

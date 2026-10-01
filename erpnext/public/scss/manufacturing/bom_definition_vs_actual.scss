@@ -1,0 +1,118 @@
+// @dokos: BOM Definition vs Actual page on the shared Espresso layer (replaces the page's inline
+// styles). Cards, section headers, stat tiles, pills, legend and empty states come from the dk-*
+// primitives and the façade; this sheet only lays them out and draws the variance bar.
+.bom-dva-filters {
+	margin: calc(var(--dk-space) * 4) calc(var(--dk-space) * 4) 0;
+	padding: calc(var(--dk-space) * 3);
+}
+
+.bom-dva-summary {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 2);
+	margin: calc(var(--dk-space) * 4) calc(var(--dk-space) * 4) 0;
+
+	&:empty {
+		display: none;
+	}
+}
+
+.bom-dva-layout {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: calc(var(--dk-space) * 4);
+	margin: calc(var(--dk-space) * 4);
+}
+
+.bom-dva-col.dk-card {
+	flex: 1;
+	min-width: min(320px, 100%);
+	margin-top: 0;
+	padding: calc(var(--dk-space) * 3);
+}
+
+.bom-dva-head {
+	margin-bottom: calc(var(--dk-space) * 2);
+}
+
+.bom-dva-tree,
+.bom-dva-actual {
+	min-height: 300px;
+	overflow: auto;
+}
+
+// legend swatches take the status tone
+// per-node figures, floated right of the tree label
+.bom-dva-node-meta {
+	margin-right: calc(var(--dk-space) * 5);
+}
+
+.bom-dva-actual-meta {
+	display: inline-flex;
+	align-items: center;
+	gap: calc(var(--dk-space) * 2);
+
+	&.is-match {
+		opacity: 0.5;
+	}
+}
+
+.bom-dva-ratio {
+	min-width: 72px;
+	text-align: right;
+}
+
+.bom-dva-dev {
+	min-width: 36px;
+	font-size: var(--text-sm);
+	text-align: right;
+}
+
+.bom-dva-muted {
+	opacity: 0.6;
+}
+
+// Variance bar: a fixed track whose midline is "as planned"; overage past it is red.
+.bom-dva-var {
+	position: relative;
+	width: 72px;
+	height: 8px;
+	border-radius: var(--dk-radius-sm);
+	background: var(--surface-gray-3);
+}
+
+.bom-dva-var__fill,
+.bom-dva-var__over,
+.bom-dva-var__added {
+	position: absolute;
+	top: 0;
+	height: 100%;
+}
+
+.bom-dva-var__fill {
+	left: 0;
+	border-radius: var(--dk-radius-sm) 0 0 var(--dk-radius-sm);
+	background: var(--dk-tone-gray);
+}
+
+.bom-dva-var__over {
+	left: 50%;
+	background: var(--dk-tone-red);
+}
+
+.bom-dva-var__added {
+	left: 0;
+	width: 100%;
+	border-radius: var(--dk-radius-sm);
+	background: var(--dk-tone-red);
+}
+
+.bom-dva-var__tick {
+	position: absolute;
+	left: 50%;
+	top: -1px;
+	width: 1px;
+	height: 10px;
+	background: var(--dk-ink-meta);
+}

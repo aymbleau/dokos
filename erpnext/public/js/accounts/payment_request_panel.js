@@ -33,6 +33,9 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 			parent: $(this.frm.page.wrapper).find(".page-overlay"),
 		});
 
+		// @dokos: the drawer only slides; the shared panel scaffold draws header, body and footer
+		this.panel = erpnext.accounts.mount_drawer_panel(this.overlay, { title: __("Request Payment") });
+
 		this._render_header();
 		this._render_body();
 		this._render_footer();
@@ -44,44 +47,39 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 
 	// ── DOM construction ──────────────────────────────────────────────────
 
+	// @dokos: amount pill in the panel header (amber: money still owed), document + party in the body
 	_render_header() {
-		this.overlay.titleSection.textContent = "";
-		this.overlay.titleSection.classList.add("prp-header-meta");
+		this.$amount_pill = $(`<span class="dk-num"></span>`).insertAfter(this.panel.$title);
+		this._render_amount();
 
-		const refEl = document.createElement("div");
-		refEl.className = "prp-doc-ref";
-		refEl.textContent = this.context.reference_name || this.frm.doc.name;
-
-		const partyEl = document.createElement("div");
-		partyEl.className = "prp-party-name";
-		partyEl.textContent = this.context.party_name || "";
-
-		this.overlay.titleSection.appendChild(refEl);
-		this.overlay.titleSection.appendChild(partyEl);
-
-		this._badgeEl = document.createElement("span");
-		this._badgeEl.className = "prp-amount-badge";
-		this._badgeEl.textContent = format_currency(this.amount, this.currency);
-		this.overlay.rightSection.insertBefore(this._badgeEl, this.overlay.closingButton);
-
-		this.overlay.topSection.style.background = "var(--subtle-fg)";
+		$(`<div class="dk-muted"></div>`)
+			.text(
+				[this.context.reference_name || this.frm.doc.name, this.context.party_name]
+					.filter(Boolean)
+					.join(" · ")
+			)
+			.appendTo(this.panel.$body);
 	}
 
-	_render_body() {
-		this.overlay.mainSection.className =
-			"list-overlay-body flex-grow-1 overflow-auto p-4 d-flex flex-column";
-		this.overlay.mainSection.style.gap = "1rem";
+	_render_amount() {
+		this.$amount_pill.html(
+			erpnext.dokos.ui.pill.html({
+				label: format_currency(this.amount, this.currency),
+				theme: "amber",
+				title: __("Amount"),
+			})
+		);
+	}
 
-		const titleEl = document.createElement("div");
-		titleEl.className = "prp-section-title";
-		titleEl.textContent = __("Request Payment");
-		this.overlay.mainSection.appendChild(titleEl);
+	// @dokos: inline messages, schedules and fields in dk-panel__section blocks
+	_render_body() {
+		this.$messages = $(`<div class="dk-panel__section"></div>`).appendTo(this.panel.$body).hide();
 
 		// Schedules (rendered lazily into this container when applicable)
-		this._schedulesWrap = document.createElement("div");
-		this._schedulesWrap.className = "prp-schedules";
-		this._schedulesWrap.style.display = "none";
-		this.overlay.mainSection.appendChild(this._schedulesWrap);
+		this.$schedules = $(`<div class="dk-panel__section dk-field"></div>`)
+			.appendTo(this.panel.$body)
+			.hide();
+		this.$fields = $(`<div class="dk-panel__section"></div>`).appendTo(this.panel.$body);
 
 		this._add_control({
 			fieldtype: "Data",
@@ -121,36 +119,45 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 		});
 
 		if (!this.context.default_payment_gateway) {
-			const note = document.createElement("div");
-			note.className = "prp-note text-muted small";
-			note.textContent = __(
-				"No payment gateway is configured by default — the recipient will choose an available method on the payment page."
+			this.$fields.append(
+				erpnext.dokos.ui.alert({
+					theme: "blue",
+					title: __(
+						"No payment gateway is configured by default — the recipient will choose an available method on the payment page."
+					),
+				})
 			);
-			this.overlay.mainSection.appendChild(note);
 		}
+
+		// Escape hatch – the technical Payment Request form
+		$(`<div class="dk-panel__section"></div>`)
+			.append(
+				erpnext.dokos.ui.button({
+					label: __("Open full Payment Request form"),
+					icon: "external-link",
+					variant: "ghost",
+					onclick: () => this._open_full_form(),
+				})
+			)
+			.appendTo(this.panel.$body);
 	}
 
+	// @dokos: subtle Cancel, subtle "create only" and ONE solid primary action in the sticky footer
 	_render_footer() {
-		this.overlay.bottomSection.className = "list-overlay-footer border-top p-3 d-flex flex-column";
-		this.overlay.bottomSection.style.gap = "0.5rem";
-
-		this._sendBtn = document.createElement("button");
-		this._sendBtn.className = "btn btn-primary";
-		this._sendBtn.textContent = __("Send Payment Link");
-		this._sendBtn.addEventListener("click", () => this._submit(true));
-		this.overlay.bottomSection.appendChild(this._sendBtn);
-
-		const createBtn = document.createElement("button");
-		createBtn.className = "btn btn-secondary";
-		createBtn.textContent = __("Create without Sending");
-		createBtn.addEventListener("click", () => this._submit(false));
-		this.overlay.bottomSection.appendChild(createBtn);
-
-		const fullFormBtn = document.createElement("button");
-		fullFormBtn.className = "btn btn-link btn-sm text-muted";
-		fullFormBtn.textContent = __("Open full Payment Request form");
-		fullFormBtn.addEventListener("click", () => this._open_full_form());
-		this.overlay.bottomSection.appendChild(fullFormBtn);
+		this.panel.$footer.append(
+			erpnext.dokos.ui.button({ label: __("Cancel"), onclick: () => this.hide() }),
+			erpnext.dokos.ui.button({
+				label: __("Create without Sending"),
+				loading_label: __("Creating…"),
+				onclick: () => this._submit(false),
+			}),
+			erpnext.dokos.ui.button({
+				label: __("Send Payment Link"),
+				loading_label: __("Sending…"),
+				variant: "solid",
+				onclick: () => this._submit(true),
+			})
+		);
 	}
 
 	// ── Schedules ─────────────────────────────────────────────────────────
@@ -167,38 +174,34 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 		if (!message?.length) return;
 
 		this.schedules = message.map((row) => ({ ...row, __selected: true }));
-		this._schedulesWrap.style.display = "";
-		this._schedulesWrap.innerHTML = "";
 
-		const heading = document.createElement("div");
-		heading.className = "prp-field-label";
-		heading.textContent = __("Payment Schedules");
-		this._schedulesWrap.appendChild(heading);
+		// @dokos: dk-field label + a dk-table of checkable schedule rows
+		this.$schedules.empty().show();
+		$(`<label></label>`).text(__("Payment Schedules")).appendTo(this.$schedules);
+		const $tbody = $(`<tbody></tbody>`);
+		$(`<div class="dk-table-wrap"><table class="dk-table"></table></div>`)
+			.appendTo(this.$schedules)
+			.find("table")
+			.append($tbody);
 
 		this.schedules.forEach((row, idx) => {
-			const line = document.createElement("label");
-			line.className = "prp-schedule-row d-flex align-items-center justify-content-between";
+			const $row = $(`<tr class="dk-clickable">
+				<td class="dk-act"><input type="checkbox" checked></td>
+				<td class="prp-schedule-term"></td>
+				<td class="dk-r"></td>
+			</tr>`).appendTo($tbody);
+			$row.find(".prp-schedule-term").text(`${row.payment_term || row.name} · ${row.due_date || ""}`);
+			$row.find(".dk-r").text(format_currency(row.payment_amount, this.currency));
 
-			const left = document.createElement("span");
-			const cb = document.createElement("input");
-			cb.type = "checkbox";
-			cb.checked = true;
-			cb.className = "mr-2";
-			cb.addEventListener("change", () => {
-				this.schedules[idx].__selected = cb.checked;
+			const $cb = $row.find("input");
+			$cb.on("change", () => {
+				this.schedules[idx].__selected = $cb.prop("checked");
 				this._recompute_amount();
 			});
-			left.appendChild(cb);
-			left.appendChild(
-				document.createTextNode(`${row.payment_term || row.name} · ${row.due_date || ""}`)
-			);
-
-			const right = document.createElement("span");
-			right.textContent = format_currency(row.payment_amount, this.currency);
-
-			line.appendChild(left);
-			line.appendChild(right);
-			this._schedulesWrap.appendChild(line);
+			// the whole row toggles, like the <label> it replaces
+			$row.on("click", (e) => {
+				if (e.target !== $cb[0]) $cb.prop("checked", !$cb.prop("checked")).trigger("change");
+			});
 		});
 
 		this._recompute_amount();
@@ -210,7 +213,7 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 				.filter((r) => r.__selected)
 				.reduce((sum, r) => sum + flt(r.payment_amount), 0);
 		}
-		this._badgeEl.textContent = format_currency(this.amount, this.currency);
+		this._render_amount(); // @dokos
 	}
 
 	_selected_schedules() {
@@ -239,10 +242,10 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 
 	// ── Controls ──────────────────────────────────────────────────────────
 
+	// @dokos: controls go into the fields section of the panel
 	_add_control(df) {
 		const wrap = document.createElement("div");
-		wrap.className = "prp-field";
-		this.overlay.mainSection.appendChild(wrap);
+		this.$fields.append(wrap);
 
 		const ctrl = frappe.ui.form.make_control({ df, parent: wrap, render_input: true });
 		ctrl.refresh();
@@ -263,6 +266,7 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 	// ── Visibility ────────────────────────────────────────────────────────
 
 	show() {
+		this._set_messages([]); // @dokos
 		this.overlay.open();
 		this.controls.email_to?.$input?.focus();
 	}
@@ -273,7 +277,9 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 
 	destroy() {
 		this.overlay.close();
-		$(this.overlay.wrapper).remove();
+		// @dokos: the drawer element is `sidebar` (there is no `wrapper`), plus its backdrop
+		$(this.overlay.sidebar).remove();
+		$(this.overlay._backdropEl).remove();
 	}
 
 	_open_full_form() {
@@ -295,14 +301,9 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 			errors.push(__("Select at least one payment schedule"));
 		if (!flt(this.amount)) errors.push(__("Amount must be greater than 0"));
 
-		if (errors.length) {
-			frappe.msgprint({ title: __("Validation"), indicator: "red", message: errors.join("<br>") });
-			return;
-		}
-
-		this._sendBtn.disabled = true;
-		const original_label = this._sendBtn.textContent;
-		this._sendBtn.textContent = send_email ? __("Sending…") : __("Creating…");
+		// @dokos: validation problems show inline in the panel, not in a modal
+		this._set_messages(errors);
+		if (errors.length) return;
 
 		try {
 			const result = await frappe.xcall(
@@ -337,9 +338,16 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 				this.hide();
 				this.frm.reload_doc();
 			}
-		} finally {
-			this._sendBtn.disabled = false;
-			this._sendBtn.textContent = original_label;
+		} catch (e) {
+			// @dokos: the server error is already shown by frappe.call; keep the buttons usable
+			console.error(e);
 		}
+	}
+
+	// @dokos: inline outcome banners at the top of the panel body (server exceptions keep msgprint)
+	_set_messages(errors) {
+		this.$messages.empty().toggle(errors.length > 0);
+		errors.forEach((title) => this.$messages.append(erpnext.dokos.ui.alert({ title, theme: "red" })));
+		if (errors.length) this.$messages[0].scrollIntoView({ block: "nearest" });
 	}
 };

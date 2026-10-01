@@ -19,17 +19,18 @@ erpnext.ui.project_task_manager = class ProjectTaskManager {
 		await this.refresh();
 	}
 
+	// @dokos: façade segmented control (List / Gantt) and solid "Add Task" button
 	setup_layout() {
 		this.wrapper.innerHTML = `
-			<div class="task-manager-controls mb-3 d-flex justify-content-between align-items-center">
-				<div class="view-switcher btn-group hide">
-					<button class="btn btn-xs btn-default btn-view-list active">${__("List")}</button>
-					<button class="btn btn-xs btn-default btn-view-gantt">${__("Gantt")}</button>
-				</div>
-				<div class="actions-area">
-					<button class="btn btn-xs btn-primary btn-add-task">
-						<i class="fa fa-plus"></i> ${__("Add Task")}
-					</button>
+			<div class="task-manager-controls dk-sh">
+				<div class="view-switcher hide"></div>
+				<div class="actions-area dk-sh__actions">
+					${erpnext.dokos.ui.button.html({
+						label: __("Add Task"),
+						icon: "plus",
+						variant: "solid",
+						css_class: "btn-add-task",
+					})}
 				</div>
 			</div>
 			<div class="task-manager-content"></div>
@@ -42,22 +43,33 @@ erpnext.ui.project_task_manager = class ProjectTaskManager {
 		this.gantt_container = this.wrapper.querySelector("#gantt-container");
 		this.switcher = this.wrapper.querySelector(".view-switcher");
 
-		this.wrapper.querySelector(".btn-view-list").onclick = () => this.switch_view("list");
-		this.wrapper.querySelector(".btn-view-gantt").onclick = () => this.switch_view("gantt");
+		const $tabs = erpnext.dokos.ui.tab_buttons({
+			label: __("View"),
+			options: [
+				{ label: __("List"), value: "list", css_class: "btn-view-list" },
+				{ label: __("Gantt"), value: "gantt", css_class: "btn-view-gantt" },
+			],
+			value: this.view_mode,
+			on_change: (mode) => this.switch_view(mode),
+		});
+		this.view_tabs = $tabs.data("es-tab-buttons");
+		$(this.switcher).append($tabs);
+
 		this.wrapper.querySelector(".btn-add-task").onclick = () => this.open_quick_entry();
 	}
 
+	// @dokos: the segmented control tracks the mode (silently when switched from code)
 	switch_view(mode) {
 		this.view_mode = mode;
-		this.wrapper.querySelectorAll(".btn-group button").forEach((btn) => btn.classList.remove("active"));
+		if (this.view_tabs && this.view_tabs.get_value() !== mode) {
+			this.view_tabs.set_value(mode, { silent: true });
+		}
 
 		if (mode === "list") {
-			this.wrapper.querySelector(".btn-view-list").classList.add("active");
 			this.gantt_container.classList.add("hide");
 			this.content_area.classList.remove("hide");
 			this.render_list();
 		} else {
-			this.wrapper.querySelector(".btn-view-gantt").classList.add("active");
 			this.content_area.classList.add("hide");
 			this.gantt_container.classList.remove("hide");
 			this.render_gantt();
@@ -121,92 +133,98 @@ erpnext.ui.project_task_manager = class ProjectTaskManager {
 		frappe.show_alert({ message: __("Dates updated"), indicator: "green" });
 	}
 
+	// @dokos: dk-table row, façade pill / progress, one ghost "more" button opening the row actions
 	get_task_row_html(task) {
-		const indentLevel = this.tasks.filter((t) => t.lft < task.lft && t.rgt > task.rgt).length;
-		const indentStyle = `style="margin-left: ${indentLevel * 20}px"`;
+		const esc = frappe.utils.escape_html;
+		const depth = this.tasks.filter((t) => t.lft < task.lft && t.rgt > task.rgt).length;
 
-		const statusSlug = task.status.toLowerCase().replace(/\s+/g, "-");
-		const statusClass = `status-${statusSlug}`;
+		// Conditional action based on is_group status
+		const first_action = task.is_group
+			? `<a class="dropdown-item btn-add-child" href="#">${__("Add Sub-task")}</a>`
+			: `<a class="dropdown-item btn-convert-group" href="#">${__("Convert to Group")}</a>`;
 
-		// Conditional buttons based on is_group status
-		let action_button = "";
-		if (task.is_group) {
-			action_button = `
-				<button class="btn btn-default btn-xs btn-add-child" title="${__("Add Sub-task")}">
-					${frappe.utils.icon("add", "xs")}
-				</button>
-			`;
-		} else {
-			action_button = `
-				<button class="btn btn-default btn-xs btn-convert-group" title="${__("Convert to Group")}">
-					${frappe.utils.icon("folder-normal", "xs")}
-				</button>
-			`;
-		}
+		// exp_end_date is a Datetime that only ever carries a date: show the date part
+		const deadline = task.exp_end_date
+			? frappe.datetime.str_to_user(String(task.exp_end_date).split(" ")[0])
+			: "—";
 
 		return `
-			<div class="task-row ${task.is_group ? "is-group" : ""}" data-name="${task.name}">
-				<div class="task-subject" ${indentStyle}>
-					${
-						task.is_group
-							? `<span class="text-primary mr-2">${frappe.utils.icon(
-									"folder-open",
-									"sm"
-							  )}</span>`
-							: `<span class="text-muted mr-2">${frappe.utils.icon(
-									"primitive-dot",
-									"sm"
-							  )}</span>`
-					}
-					<span class="clickable-task-name" style="cursor:pointer; font-weight: ${task.is_group ? "600" : "400"};">
-						${task.subject}
-					</span>
-				</div>
-				<div>
-					<span class="status-badge ${statusClass}">${__(task.status)}</span>
-				</div>
-				<div class="task-progress">
-					<div class="progress" style="height: 6px; width: 80%;">
-						<div class="progress-bar" style="width: ${task.progress}%"></div>
+			<tr class="task-row ${task.is_group ? "is-group" : ""}" data-name="${esc(task.name)}">
+				<td>
+					<div class="task-subject" style="--ptm-depth: ${depth}">
+						<span class="task-subject-icon">${frappe.utils.icon(task.is_group ? "folder-open" : "dot", "sm")}</span>
+						<a class="clickable-task-name">${esc(task.subject)}</a>
 					</div>
-				</div>
-				<div class="text-muted" style="font-size: 12px;">
-					${task.exp_end_date ? frappe.datetime.str_to_user(task.exp_end_date) : "-"}
-				</div>
-				<div class="task-actions">
-					${action_button}
-					<button class="btn btn-default btn-xs btn-edit-task" title="${__("Edit")}">
-						${frappe.utils.icon("edit", "xs")}
-					</button>
-					<button class="btn btn-default btn-xs btn-delete-task" title="${__("Delete")}">
-						${frappe.utils.icon("trash", "xs")}
-					</button>
-				</div>
-			</div>
+				</td>
+				<td>${erpnext.dokos.ui.pill.html({ status: task.status })}</td>
+				<td class="task-progress">${erpnext.dokos.ui.progress.html({
+					value: task.progress,
+					status: task.status,
+					label: __("Progress"),
+				})}</td>
+				<td class="dk-num task-deadline">${deadline}</td>
+				<td class="dk-act">
+					<div class="task-actions dropdown">
+						${erpnext.dokos.ui.button.html({
+							icon: "ellipsis",
+							variant: "ghost",
+							title: __("More actions"),
+							css_class: "btn-task-actions",
+							attrs: {
+								"data-toggle": "dropdown",
+								"aria-haspopup": "true",
+								"aria-expanded": "false",
+							},
+						})}
+						<div class="dropdown-menu dropdown-menu-right">
+							${first_action}
+							<a class="dropdown-item btn-edit-task" href="#">${__("Edit")}</a>
+							<a class="dropdown-item btn-delete-task" href="#">${__("Delete")}</a>
+						</div>
+					</div>
+				</td>
+			</tr>
 		`;
 	}
 
+	// @dokos: dk-table and Espresso empty state
 	render_list() {
 		if (!this.tasks.length) {
-			this.content_area.innerHTML = `
-				<div class="text-center p-5 border-dashed" style="border: 1px dashed #d1d8dd; border-radius: 4px;">
-					<p class="text-muted mb-0">${__("No tasks linked to this project yet.")}</p>
-				</div>`;
+			$(this.content_area)
+				.empty()
+				.append(
+					erpnext.dokos.ui.empty_state({
+						icon: "list-todo",
+						title: __("No tasks linked to this project yet."),
+						actions: [
+							{
+								label: __("Add Task"),
+								icon: "plus",
+								variant: "solid",
+								onclick: () => this.open_quick_entry(),
+							},
+						],
+					})
+				);
 			return;
 		}
 
 		this.content_area.innerHTML = `
-			<div class="task-container">
-				<div class="task-header">
-					<div>${__("Subject")}</div>
-					<div>${__("Status")}</div>
-					<div>${__("Progress")}</div>
-					<div>${__("Deadline")}</div>
-					<div class="text-right">${__("Actions")}</div>
-				</div>
-				<div class="task-body">
-					${this.tasks.map((task) => this.get_task_row_html(task)).join("")}
-				</div>
+			<div class="task-container dk-table-wrap dk-table-wrap--menus">
+				<table class="dk-table">
+					<thead>
+						<tr>
+							<th>${__("Subject")}</th>
+							<th>${__("Status")}</th>
+							<th>${__("Progress")}</th>
+							<th>${__("Deadline")}</th>
+							<th class="dk-act"><span class="sr-only">${__("Actions")}</span></th>
+						</tr>
+					</thead>
+					<tbody class="task-body">
+						${this.tasks.map((task) => this.get_task_row_html(task)).join("")}
+					</tbody>
+				</table>
 			</div>
 		`;
 		this.bind_list_events();
@@ -244,7 +262,7 @@ erpnext.ui.project_task_manager = class ProjectTaskManager {
 			const btnAdd = row.querySelector(".btn-add-child");
 			if (btnAdd) {
 				btnAdd.onclick = (e) => {
-					e.stopPropagation();
+					e.preventDefault(); // @dokos: dropdown item; let the click bubble so Bootstrap closes the menu
 					this.open_quick_entry(name);
 				};
 			}
@@ -253,18 +271,18 @@ erpnext.ui.project_task_manager = class ProjectTaskManager {
 			const btnConvert = row.querySelector(".btn-convert-group");
 			if (btnConvert) {
 				btnConvert.onclick = (e) => {
-					e.stopPropagation();
+					e.preventDefault(); // @dokos: dropdown item; let the click bubble so Bootstrap closes the menu
 					this.convert_to_group(name);
 				};
 			}
 
 			row.querySelector(".btn-edit-task").onclick = (e) => {
-				e.stopPropagation();
+				e.preventDefault(); // @dokos: dropdown item; let the click bubble so Bootstrap closes the menu
 				frappe.set_route("Form", "Task", name);
 			};
 
 			row.querySelector(".btn-delete-task").onclick = (e) => {
-				e.stopPropagation();
+				e.preventDefault(); // @dokos: dropdown item; let the click bubble so Bootstrap closes the menu
 				this.delete_task(name);
 			};
 
@@ -291,14 +309,5 @@ erpnext.ui.project_task_manager = class ProjectTaskManager {
 			await frappe.call("frappe.client.delete", { doctype: "Task", name: taskName });
 			this.refresh();
 		});
-	}
-
-	get_empty_state_html() {
-		return `
-			<div class="text-center p-5 border-dashed">
-				<p class="text-muted">${__("No tasks found for this project.")}</p>
-				<button class="btn btn-primary btn-add-main-task">${__("Create your first task")}</button>
-			</div>
-		`;
 	}
 };

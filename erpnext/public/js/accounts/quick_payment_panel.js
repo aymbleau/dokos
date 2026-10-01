@@ -1,5 +1,17 @@
 frappe.provide("erpnext.accounts"); // @dokos
 
+// @dokos: host the shared panel scaffold inside a frappe.views.dodock_drawer. The drawer keeps the
+// slide-in mechanics (width, backdrop, open / close); the panel draws the header (title + close),
+// the scrolling body and the sticky footer. The drawer's own header and footer are hidden by
+// `.dokos-drawer-panel` (quick_payment_panel.scss). Shared by the Quick Payment panel, the Payment
+// Request panel and the Bank Reconciliation Manager overlay.
+erpnext.accounts.mount_drawer_panel = (drawer, { title, on_close } = {}) => {
+	const parts = erpnext.dokos.ui.panel({ title, on_close: on_close || (() => drawer.close()) });
+	drawer.sidebar.classList.add("dokos-drawer-panel");
+	$(drawer.mainSection).empty().append(parts.$el);
+	return parts;
+};
+
 /**
  * QuickPaymentPanel – a slide-in side panel for recording a Payment Entry
  * directly from a submitted Sales Invoice or Purchase Invoice form.
@@ -42,6 +54,11 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 			parent: $(this.frm.page.wrapper).find(".page-overlay"),
 		});
 
+		// @dokos: the drawer only slides; the shared panel scaffold draws header, body and footer
+		this.panel = erpnext.accounts.mount_drawer_panel(this.overlay, {
+			title: this.isReturn ? __("Record Refund") : __("Record Payment"),
+		});
+
 		this._render_header();
 		this._render_body();
 		this._render_footer();
@@ -50,124 +67,142 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 
 	// ── DOM construction ──────────────────────────────────────────────────
 
+	// @dokos: amount pill in the panel header (amber: money still owed), document + party in the body
 	_render_header() {
 		const doc = this.frm.doc;
-
-		this.overlay.titleSection.textContent = "";
-		this.overlay.titleSection.classList.add("qpp-header-meta");
-
-		this._refEl = document.createElement("div");
-		this._refEl.className = "qpp-invoice-ref";
-		this._refEl.textContent = doc.name;
+		this.panel.$title.after(
+			erpnext.dokos.ui.pill({
+				label: format_currency(doc.outstanding_amount, doc.currency),
+				theme: "amber",
+				title: __("Outstanding Amount"),
+				css_class: "dk-num",
+			})
+		);
 
 		// Works for both Sales Invoice (customer) and Purchase Invoice (supplier)
-		this._partyEl = document.createElement("div");
-		this._partyEl.className = "qpp-party-name";
-		this._partyEl.textContent =
-			doc.customer_name || doc.customer || doc.supplier_name || doc.supplier || "";
-
-		this.overlay.titleSection.appendChild(this._refEl);
-		this.overlay.titleSection.appendChild(this._partyEl);
-
-		this._badgeEl = document.createElement("span");
-		this._badgeEl.className = "qpp-outstanding-badge";
-		this._badgeEl.textContent = format_currency(doc.outstanding_amount, doc.currency);
-		this.overlay.rightSection.insertBefore(this._badgeEl, this.overlay.closingButton);
-
-		this.overlay.topSection.style.background = "var(--subtle-fg)";
+		const party = doc.customer_name || doc.customer || doc.supplier_name || doc.supplier || "";
+		$(`<div class="dk-muted"></div>`)
+			.text([doc.name, party].filter(Boolean).join(" · "))
+			.appendTo(this.panel.$body);
 	}
 
+	// @dokos: inline outcome messages, then the fields grouped in dk-panel__section blocks
 	_render_body() {
-		this.overlay.mainSection.className =
-			"list-overlay-body flex-grow-1 overflow-auto p-4 d-flex flex-column";
-		this.overlay.mainSection.style.gap = "1rem";
+		this.$messages = $(`<div class="dk-panel__section"></div>`).appendTo(this.panel.$body).hide();
+		this.$payment_section = $(`<div class="dk-panel__section"></div>`).appendTo(this.panel.$body);
+		this.$charges_section = $(`<div class="dk-panel__section"></div>`).appendTo(this.panel.$body);
 
-		const titleEl = document.createElement("div");
-		titleEl.className = "qpp-section-title";
-		titleEl.textContent = this.isReturn ? __("Record Refund") : __("Record Payment");
-		this.overlay.mainSection.appendChild(titleEl);
+		this._add_control(
+			{
+				fieldtype: "Link",
+				fieldname: "mode_of_payment",
+				label: __("Mode of Payment"),
+				options: "Mode of Payment",
+				get_query: () => ({ filters: { enabled: 1 } }),
+				onchange: () => this._on_mode_of_payment_change(),
+			},
+			this.$payment_section
+		);
 
-		this._add_control({
-			fieldtype: "Link",
-			fieldname: "mode_of_payment",
-			label: __("Mode of Payment"),
-			options: "Mode of Payment",
-			get_query: () => ({ filters: { enabled: 1 } }),
-			onchange: () => this._on_mode_of_payment_change(),
-		});
-
-		this._add_control({
-			fieldtype: "Currency",
-			fieldname: "paid_amount",
-			label: __("Amount"),
-			options: this.bankCurrency,
-			default: Math.abs(flt(this.frm.doc.outstanding_amount)),
-			reqd: 1,
-		});
+		this._add_control(
+			{
+				fieldtype: "Currency",
+				fieldname: "paid_amount",
+				label: __("Amount"),
+				options: this.bankCurrency,
+				default: Math.abs(flt(this.frm.doc.outstanding_amount)),
+				reqd: 1,
+			},
+			this.$payment_section
+		);
 
 		// Bank → company exchange rate. Only relevant when the bank account is not in
 		// the company currency; toggled in _refresh_fx_visibility().
-		this._add_control({
-			fieldtype: "Float",
-			fieldname: "exchange_rate",
-			label: __("Exchange Rate"),
-			precision: 9,
-		});
+		this._add_control(
+			{
+				fieldtype: "Float",
+				fieldname: "exchange_rate",
+				label: __("Exchange Rate"),
+				precision: 9,
+			},
+			this.$payment_section
+		);
 
-		this._add_control({
-			fieldtype: "Date",
-			fieldname: "posting_date",
-			label: __("Date"),
-			default: frappe.datetime.nowdate(),
-			reqd: 1,
-		});
+		this._add_control(
+			{
+				fieldtype: "Date",
+				fieldname: "posting_date",
+				label: __("Date"),
+				default: frappe.datetime.nowdate(),
+				reqd: 1,
+			},
+			this.$payment_section
+		);
 
-		this._add_control({
-			fieldtype: "Currency",
-			fieldname: "bank_charges_amount",
-			label: __("Bank Charges"),
-			options: this.companyCurrency,
-		});
+		this._add_control(
+			{
+				fieldtype: "Data",
+				fieldname: "reference_no",
+				label: __("Reference No"),
+				placeholder: __("Optional"),
+			},
+			this.$payment_section
+		);
 
-		this._add_control({
-			fieldtype: "Link",
-			fieldname: "bank_charges_account",
-			label: __("Bank Charges Account"),
-			options: "Account",
-			get_query: () => ({
-				filters: { company: this.frm.doc.company, is_group: 0 },
-			}),
-		});
+		this._add_control(
+			{
+				fieldtype: "Currency",
+				fieldname: "bank_charges_amount",
+				label: __("Bank Charges"),
+				options: this.companyCurrency,
+			},
+			this.$charges_section
+		);
 
-		this._add_control({
-			fieldtype: "Data",
-			fieldname: "reference_no",
-			label: __("Reference No"),
-			placeholder: __("Optional"),
-		});
+		this._add_control(
+			{
+				fieldtype: "Link",
+				fieldname: "bank_charges_account",
+				label: __("Bank Charges Account"),
+				options: "Account",
+				get_query: () => ({
+					filters: { company: this.frm.doc.company, is_group: 0 },
+				}),
+			},
+			this.$charges_section
+		);
+
+		// Escape hatch – opens the full Payment Entry form
+		if (this.make_payment_entry_fn) {
+			$(`<div class="dk-panel__section"></div>`)
+				.append(
+					erpnext.dokos.ui.button({
+						label: __("Open Full Form"),
+						icon: "external-link",
+						variant: "ghost",
+						css_class: "qpp-full-form-btn",
+						onclick: () => {
+							this.hide();
+							this.make_payment_entry_fn();
+						},
+					})
+				)
+				.appendTo(this.panel.$body);
+		}
 	}
 
+	// @dokos: subtle Cancel + one solid primary action in the panel's sticky footer
 	_render_footer() {
-		this.overlay.bottomSection.className = "list-overlay-footer border-top p-3 d-flex flex-column";
-		this.overlay.bottomSection.style.gap = "0.5rem";
-
-		this._submitBtn = document.createElement("button");
-		this._submitBtn.className = "btn btn-primary qpp-submit-btn";
-		this._submitBtn.textContent = this._submit_label();
-		this._submitBtn.addEventListener("click", () => this._submit());
-		this.overlay.bottomSection.appendChild(this._submitBtn);
-
-		// Secondary button – opens the full Payment Entry form
-		if (this.make_payment_entry_fn) {
-			const fullFormBtn = document.createElement("button");
-			fullFormBtn.className = "btn btn-secondary qpp-full-form-btn";
-			fullFormBtn.textContent = __("Open Full Form");
-			fullFormBtn.addEventListener("click", () => {
-				this.hide();
-				this.make_payment_entry_fn();
-			});
-			this.overlay.bottomSection.appendChild(fullFormBtn);
-		}
+		this.panel.$footer.append(
+			erpnext.dokos.ui.button({ label: __("Cancel"), onclick: () => this.hide() }),
+			erpnext.dokos.ui.button({
+				label: this._submit_label(),
+				loading_label: __("Saving…"),
+				variant: "solid",
+				css_class: "qpp-submit-btn",
+				onclick: () => this._submit(),
+			})
+		);
 	}
 
 	_submit_label() {
@@ -179,10 +214,10 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 
 	// ── Controls ──────────────────────────────────────────────────────────
 
-	_add_control(df) {
+	// @dokos: controls go into a panel section
+	_add_control(df, $section) {
 		const wrap = document.createElement("div");
-		wrap.className = "qpp-field";
-		this.overlay.mainSection.appendChild(wrap);
+		$section.append(wrap);
 
 		const ctrl = frappe.ui.form.make_control({
 			df,
@@ -200,7 +235,7 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 
 	_toggle_field(fieldname, show) {
 		if (this.wraps[fieldname]) {
-			this.wraps[fieldname].style.display = show ? "" : "none";
+			this.wraps[fieldname].hidden = !show; // @dokos
 		}
 	}
 
@@ -293,6 +328,7 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 	// ── Visibility ────────────────────────────────────────────────────────
 
 	show() {
+		this._set_messages([]); // @dokos
 		this.overlay.open();
 		this.controls.paid_amount?.$input?.focus();
 	}
@@ -303,7 +339,9 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 
 	destroy() {
 		this.overlay.close();
-		$(this.overlay.wrapper).remove();
+		// @dokos: the drawer element is `sidebar` (there is no `wrapper`), plus its backdrop
+		$(this.overlay.sidebar).remove();
+		$(this.overlay._backdropEl).remove();
 	}
 
 	// ── Submit ────────────────────────────────────────────────────────────
@@ -319,13 +357,9 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 		if (flt(vals.bank_charges_amount) > 0 && !vals.bank_charges_account)
 			errors.push(__("Bank Charges Account is required"));
 
-		if (errors.length) {
-			frappe.msgprint({ title: __("Validation"), indicator: "red", message: errors.join("<br>") });
-			return;
-		}
-
-		this._submitBtn.disabled = true;
-		this._submitBtn.textContent = __("Saving…");
+		// @dokos: validation problems show inline in the panel, not in a modal
+		this._set_messages(errors);
+		if (errors.length) return;
 
 		try {
 			// Derive the backend method and param name from the doctype:
@@ -373,9 +407,16 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 				this.hide();
 				this.frm.reload_doc();
 			}
-		} finally {
-			this._submitBtn.disabled = false;
-			this._submitBtn.textContent = this._submit_label();
+		} catch (e) {
+			// @dokos: the server error is already shown by frappe.call; keep the button usable
+			console.error(e);
 		}
+	}
+
+	// @dokos: inline outcome banners at the top of the panel body (server exceptions keep msgprint)
+	_set_messages(errors) {
+		this.$messages.empty().toggle(errors.length > 0);
+		errors.forEach((title) => this.$messages.append(erpnext.dokos.ui.alert({ title, theme: "red" })));
+		if (errors.length) this.$messages[0].scrollIntoView({ block: "nearest" });
 	}
 };

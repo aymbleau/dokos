@@ -1,0 +1,29 @@
+// @dokos: booking credit balance (template rendered by the bookings app on Customer and Booking
+// Credit dashboards): one row per credit type — label, bar, value.
+.booking-credit-dashboard {
+	.bcd-grid {
+		display: grid;
+		grid-template-columns: minmax(0, max-content) minmax(80px, 1fr) max-content;
+		align-items: center;
+		gap: calc(var(--dk-space) * 2.5) calc(var(--dk-space) * 4);
+	}
+
+	.bcd-label {
+		font-size: var(--text-sm);
+		color: var(--dk-ink);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.bcd-value {
+		font-size: var(--text-sm);
+		font-weight: var(--dk-weight-medium);
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.bcd-value.dk-muted {
+		font-weight: var(--dk-weight-regular);
+	}
+}
