@@ -93250,3 +93250,61 @@ msgstr "Le compte de début {0} est situé après le compte de fin {1}."
 #: erpnext/regional/france/report/trial_balance/trial_balance.py
 msgid "Invalid account range"
 msgstr "Plage de comptes invalide"
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every customer can buy this item."
+msgstr "Tous les clients peuvent acheter cet article."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every customer can buy the items in this group."
+msgstr "Tous les clients peuvent acheter les articles de ce groupe."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every customer can buy the items of this brand."
+msgstr "Tous les clients peuvent acheter les articles de cette marque."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every supplier can supply this item."
+msgstr "Tous les fournisseurs peuvent fournir cet article."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every supplier can supply the items in this group."
+msgstr "Tous les fournisseurs peuvent fournir les articles de ce groupe."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every supplier can supply the items of this brand."
+msgstr "Tous les fournisseurs peuvent fournir les articles de cette marque."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "This customer can buy every item."
+msgstr "Ce client peut acheter tous les articles."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "This supplier can supply every item."
+msgstr "Ce fournisseur peut fournir tous les articles."
+
+#: erpnext/public/js/accounts/payment_collection.js
+msgid "No payment requested yet"
+msgstr "Aucun paiement demandé pour le moment"
+
+#: erpnext/public/js/accounts/payment_collection.js
+msgid "Send a payment link for the {0} still due on this document."
+msgstr "Envoyez un lien de paiement pour les {0} restant dus sur ce document."
+
+#: erpnext/public/js/accounts/payment_collection.js
+msgid "Payment requests and gateway activity for this document will appear here."
+msgstr "Les demandes de paiement et l'activité de la passerelle de ce document apparaîtront ici."
+
+#: erpnext/public/js/templates/booking_credit_dashboard.html
+msgid "Zero balance"
+msgstr "Solde nul"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgctxt "Payment Entry"
+msgid "Unreconciled"
+msgstr "Non rapproché"
+
+#: erpnext/public/js/accounts/payment_entry_wizard.js
+msgctxt "Payment Entry"
+msgid "Reconciled"
+msgstr "Rapproché"
