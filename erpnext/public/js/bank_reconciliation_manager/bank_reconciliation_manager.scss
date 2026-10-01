@@ -1,68 +1,63 @@
+// @dokos: Bank Reconciliation Manager overlay (Bank Transaction list, rows checked). The overlay is
+// the list's dodock_drawer hosting the shared panel scaffold (see quick_payment_panel.scss for
+// `.dokos-drawer-panel`); only the layout specific to this panel lives here.
+
+// Every dodock_drawer gets its surface from here — frappe's drawer has none, and the payments app's
+// drawers (gateway settings) rely on it too. !important beats the Bootstrap bg-* utilities.
 .list-overlay-sidebar,
 .list-overlay-footer {
-	background-color: var(--bg-color) !important;
-
-	[data-fieldname="date_filter"] .control-label {
-		font-weight: 600;
-	}
+	background-color: var(--dk-surface) !important;
 }
 
 .list-overlay-title {
 	width: 80%;
 }
 
-.sidebar-body-transactions {
-	.nav {
-		font-size: 1rem;
+.dokos-drawer-panel {
+	.brm-filter {
+		flex: 1 1 12rem;
+		min-width: 0;
+	}
+
+	// five document types: the segmented control scrolls sideways in a narrow overlay
+	.brm-tabs {
+		max-width: 100%;
+		overflow-x: auto;
 	}
 
 	.transaction-list {
-		.card {
+		min-width: 0;
+
+		details summary {
 			cursor: pointer;
-			border-radius: 0;
-			border-left: 4px solid transparent;
-			transition: background-color 0.2s ease, border-color 0.2s ease;
-
-			&.selected {
-				background-color: var(--bg-yellow);
-				border-color: var(--border-selected);
-			}
-		}
-
-		.card + .card {
-			border-top: none;
-		}
-
-		.card:first-child {
-			border-top-left-radius: var(--border-radius-md) !important;
-			border-top-right-radius: var(--border-radius-md) !important;
-		}
-
-		.card:last-child {
-			border-bottom-left-radius: var(--border-radius-md) !important;
-			border-bottom-right-radius: var(--border-radius-md) !important;
 		}
 	}
-}
 
-.transaction-list,
-.sidebar-title {
-	.amount-pill {
-		font-weight: 600;
-		padding: 0.25rem 0.75rem;
-		border-radius: var(--border-radius-full);
-		font-size: 0.875rem;
-		white-space: nowrap;
-		max-height: 26px;
+	.brm-doc-title {
+		color: var(--dk-ink-title);
+		font-weight: var(--dk-weight-medium);
+		overflow-wrap: anywhere;
 	}
 
-	.green {
-		color: var(--text-on-green);
-		background-color: var(--bg-green);
+	.brm-doc-meta {
+		overflow-wrap: anywhere;
 	}
 
-	.red {
-		color: var(--text-on-red);
-		background-color: var(--bg-red);
+	.brm-totals {
+		display: flex;
+		flex: 1 1 12rem;
+		flex-direction: column;
+		gap: calc(var(--dk-space) * 0.5);
+		min-width: 0;
+	}
+
+	.brm-total {
+		display: flex;
+		justify-content: space-between;
+		gap: calc(var(--dk-space) * 2);
+	}
+
+	.dk-panel__footer {
+		align-items: center;
 	}
 }

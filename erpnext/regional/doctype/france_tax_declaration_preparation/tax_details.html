@@ -1,32 +1,44 @@
-<div class="tax-break-up" style="overflow-x: auto;">
-	<table class="table table-bordered table-hover">
+{# @dokos: shared dk-table primitive (the wrap scrolls sideways), right-aligned tabular amounts, a total row and an empty row #}
+{% set totals = namespace(taxable=0, tax=0, adjustment=0) %}
+<div class="tax-break-up dk-table-wrap">
+	<table class="dk-table">
 		<thead>
 			<tr>
-				<th class="text-left">{{ _("Account") }}</th>
-				<th class="text-left">{{ _("Tax Rate") }}</th>
-				<th class="text-left">{{ _("Taxable Amount") }}</th>
-				<th class="text-left">{{ _("Tax Amount") }}</th>
-				<th class="text-left">{{ _("Adjustments Amount") }}</th>
+				<th>{{ _("Account") }}</th>
+				<th class="dk-r">{{ _("Tax Rate") }}</th>
+				<th class="dk-r">{{ _("Taxable Amount") }}</th>
+				<th class="dk-r">{{ _("Tax Amount") }}</th>
+				<th class="dk-r">{{ _("Adjustments Amount") }}</th>
 			</tr>
 		</thead>
 		<tbody>
 			{% for account in details %}
 				{% for rate in details[account] %}
+				{% set row = details[account][rate] %}
+				{% set totals.taxable = totals.taxable + row.get("taxable_amount", 0) %}
+				{% set totals.tax = totals.tax + row.get("tax_amount", 0) %}
+				{% set totals.adjustment = totals.adjustment + row.get("adjustment_amount", 0) %}
 				<tr>
 					<td>{{ account }}</td>
-					<td>{{ rate }} %</td>
-					<td class='text-right'>
-						{{ frappe.utils.fmt_money(details[account][rate].get("taxable_amount", 0)) }}
-					</td>
-					<td class='text-right'>
-						{{ frappe.utils.fmt_money(details[account][rate].get("tax_amount", 0)) }}
-					</td>
-					<td class='text-right'>
-						{{ frappe.utils.fmt_money(details[account][rate].get("adjustment_amount", 0)) }}
-					</td>
+					<td class="dk-r">{{ rate }} %</td>
+					<td class="dk-r">{{ frappe.utils.fmt_money(row.get("taxable_amount", 0)) }}</td>
+					<td class="dk-r">{{ frappe.utils.fmt_money(row.get("tax_amount", 0)) }}</td>
+					<td class="dk-r">{{ frappe.utils.fmt_money(row.get("adjustment_amount", 0)) }}</td>
 				</tr>
 				{% endfor %}
+			{% else %}
+				<tr class="dk-empty-row">
+					<td colspan="5">{{ _("No Data") }}</td>
+				</tr>
 			{% endfor %}
+			{% if details %}
+			<tr class="dk-tot">
+				<td colspan="2">{{ _("Total") }}</td>
+				<td class="dk-r">{{ frappe.utils.fmt_money(totals.taxable) }}</td>
+				<td class="dk-r">{{ frappe.utils.fmt_money(totals.tax) }}</td>
+				<td class="dk-r">{{ frappe.utils.fmt_money(totals.adjustment) }}</td>
+			</tr>
+			{% endif %}
 		</tbody>
 	</table>
 </div>

@@ -38,9 +38,10 @@ erpnext.show_quality_inspection_dialog = function (qi_names, frm) {
 			{
 				fieldtype: "HTML",
 				fieldname: "item_info",
-				options: `<div style="margin-bottom:12px">
-					<strong>${frappe.utils.escape_html(qi_doc.item_code)}</strong>
-					${qi_doc.item_name ? " &mdash; " + frappe.utils.escape_html(qi_doc.item_name) : ""}
+				// @dokos: Espresso section header instead of inline styles
+				options: `<div class="dk-sh">
+					<span class="dk-sh__title">${frappe.utils.escape_html(qi_doc.item_code)}</span>
+					${qi_doc.item_name ? `<span class="dk-sh__meta">${frappe.utils.escape_html(qi_doc.item_name)}</span>` : ""}
 				</div>`,
 			},
 		];
@@ -94,18 +95,10 @@ erpnext.show_quality_inspection_dialog = function (qi_names, frm) {
 			{
 				fieldtype: "HTML",
 				fieldname: "status_toggle",
-				options: `<div style="margin-bottom: var(--margin-md)">
-					<div class="control-label" style="margin-bottom: var(--margin-sm); font-size: var(--text-sm); color: var(--text-muted); font-weight: 400;">
-						${__("Overall Status")}
-					</div>
-					<div class="qi-status-btns" style="display: flex; gap: 8px;">
-						<button type="button" data-value="Accepted" class="btn btn-default btn-sm qi-status-btn" style="flex: 1;">
-							${frappe.utils.icon("check", "sm")} ${__("Accepted")}
-						</button>
-						<button type="button" data-value="Rejected" class="btn btn-default btn-sm qi-status-btn" style="flex: 1;">
-							${frappe.utils.icon("close", "sm")} ${__("Rejected")}
-						</button>
-					</div>
+				// @dokos: dk-field label + a segmented control (mounted after show), no inline styles
+				options: `<div class="dk-field">
+					<label>${__("Overall Status")}</label>
+					<div class="qi-status-btns"></div>
 				</div>`,
 			},
 			{ fieldtype: "Small Text", fieldname: "remarks", label: __("Remarks") }
@@ -160,23 +153,23 @@ erpnext.show_quality_inspection_dialog = function (qi_names, frm) {
 
 		qi_dialog.show();
 
-		// Render the active state on the pill toggle
-		const set_active = (val) => {
-			selected_status = val;
-			qi_dialog.$wrapper.find(".qi-status-btn").each(function () {
-				const is_active = $(this).data("value") === val;
-
-				$(this)
-					.toggleClass("btn-success", is_active && val === "Accepted")
-					.toggleClass("btn-danger", is_active && val === "Rejected")
-					.toggleClass("btn-default", !is_active);
-			});
-		};
-
-		set_active(selected_status);
-		qi_dialog.$wrapper.find(".qi-status-btns").on("click", ".qi-status-btn", function () {
-			set_active($(this).data("value"));
-		});
+		// @dokos: Accepted / Rejected as Espresso tab buttons — the choice is kept in `selected_status`
+		qi_dialog.$wrapper.find(".qi-status-btns").append(
+			erpnext.dokos.ui.tab_buttons({
+				label: __("Overall Status"),
+				value: selected_status,
+				options: [
+					{
+						label: __("Accepted"),
+						value: "Accepted",
+						icon_left: "check",
+						css_class: "qi-status-btn",
+					},
+					{ label: __("Rejected"), value: "Rejected", icon_left: "x", css_class: "qi-status-btn" },
+				],
+				on_change: (value) => (selected_status = value),
+			})
+		);
 	};
 
 	next();

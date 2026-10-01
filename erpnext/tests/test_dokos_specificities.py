@@ -7842,6 +7842,15 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 		"public/scss/supply_coverage.scss",
 		"public/scss/item/item_pricing_dashboard.scss",
 		"public/scss/item/party_item_manager.scss",
+		"public/scss/quick_payment_panel.scss",
+		"public/js/bank_reconciliation_manager/bank_reconciliation_manager.scss",
+		"accounts/doctype/subscription/subscription.css",
+		"public/scss/manufacturing/work_order_operator_dashboard.scss",
+		"public/scss/manufacturing/bom_definition_vs_actual.scss",
+		"public/scss/project/project_task_manager.scss",
+		"public/scss/project/project_dashboard.scss",
+		"public/scss/vat_configuration_tool.scss",
+		"public/scss/booking_credit_dashboard.scss",
 	]
 
 	def test_facade_covers_every_call_site(self):
