@@ -2667,13 +2667,17 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		const status = __(status_value, null, "Payment Entry");
 		const status_theme = this.status_theme(frm.doc.status, frm.doc.docstatus);
 
+		// @dokos: an action, not a status — a small subtle button (as on develop), so it does not
+		// read as a third pill next to the status and the balance verdict
 		const reconcile_pill =
 			frm.doc.docstatus === 1 && flt(frm.doc.unreconciled_amount) > 0
-				? `<button type="button" class="pe-pill pe-pill-amber pe-reconcile" title="${__(
-						"Mark this payment as reconciled"
-				  )}">${frappe.utils.icon("tick", "xs")} ${__("Unreconciled {0} — reconcile", [
-						this.fmt(frm.doc.unreconciled_amount),
-				  ])}</button>`
+				? erpnext.dokos.ui.button.html({
+						label: __("Unreconciled {0} — reconcile", [this.fmt(frm.doc.unreconciled_amount)]),
+						size: "xs",
+						icon_left: "check",
+						title: __("Mark this payment as reconciled"),
+						css_class: "pe-reconcile",
+				  })
 				: "";
 
 		const party_label = frm.doc.payment_type === "Receive" ? __("Receive from") : __("Pay to");

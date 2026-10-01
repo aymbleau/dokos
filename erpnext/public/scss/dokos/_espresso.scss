@@ -1502,3 +1502,10 @@
 		animation: none;
 	}
 }
+
+// @dokos (v5): the desk's global `.icon { stroke: var(--icon-stroke) }` beats the
+// `stroke="currentColor"` attribute, so an icon on a solid (navy) button stayed dark grey and
+// vanished. Inside the Espresso components the icon follows the text colour.
+:is(.es-button, .es-badge, .es-alert, .es-tab-buttons, .es-stepper, .es-empty-state) svg.icon {
+	stroke: currentColor;
+}
