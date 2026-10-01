@@ -43,10 +43,18 @@
 
 	// status → fill colour, one map shared with erpnext.dokos.ui.status_theme()
 	--dk-tone-gray: var(--ink-gray-4);
-	--dk-tone-blue: var(--ink-blue-3);
-	--dk-tone-green: var(--ink-green-3);
-	--dk-tone-amber: var(--ink-amber-3);
-	--dk-tone-red: var(--ink-red-3);
+
+	// Hue steps differ per branch: on develop the ink scale runs 1–10 and the text-strength step is
+	// 7 (600) / the fill step 6 (500) — `-3` there is a PALE tint (200). v5 only ships 1–3 and its
+	// `-3` is the dark text colour. Never read a hue step directly; go through these aliases.
+	--dk-ink-blue: var(--ink-blue-7, var(--ink-blue-3));
+	--dk-ink-green: var(--ink-green-7, var(--ink-green-3));
+	--dk-ink-amber: var(--ink-amber-7, var(--ink-amber-3));
+	--dk-ink-red: var(--ink-red-7, var(--ink-red-3));
+	--dk-tone-blue: var(--ink-blue-6, var(--ink-blue-3));
+	--dk-tone-green: var(--ink-green-6, var(--ink-green-3));
+	--dk-tone-amber: var(--ink-amber-6, var(--ink-amber-3));
+	--dk-tone-red: var(--ink-red-6, var(--ink-red-3));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -70,15 +78,15 @@
 }
 
 .dk-ink-red {
-	color: var(--ink-red-4, var(--ink-red-3));
+	color: var(--dk-ink-red);
 }
 
 .dk-ink-green {
-	color: var(--ink-green-4, var(--ink-green-3));
+	color: var(--dk-ink-green);
 }
 
 .dk-ink-amber {
-	color: var(--ink-amber-4, var(--ink-amber-3));
+	color: var(--dk-ink-amber);
 }
 
 .dk-row {
@@ -181,13 +189,13 @@
 	overflow-wrap: anywhere;
 
 	&[data-tone="red"] {
-		color: var(--ink-red-4, var(--ink-red-3));
+		color: var(--dk-ink-red);
 	}
 	&[data-tone="green"] {
-		color: var(--ink-green-4, var(--ink-green-3));
+		color: var(--dk-ink-green);
 	}
 	&[data-tone="amber"] {
-		color: var(--ink-amber-4, var(--ink-amber-3));
+		color: var(--dk-ink-amber);
 	}
 }
 

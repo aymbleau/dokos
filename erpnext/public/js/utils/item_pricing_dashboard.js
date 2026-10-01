@@ -114,7 +114,12 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		Object.assign(this.hasMoreByPriceList, hasMoreByPriceList);
 	}
 
+	// @dokos: Espresso alignment. One shared dk-table for every price list: each list is a <tbody>
+	// opened by a tr.dk-grp header row. Layout classes use the `ipd-` prefix (the `dk-` namespace
+	// belongs to the shared primitives); buttons and pills come from the erpnext.dokos.ui façade; every class
+	// bindEvents() selects on (btn-*) is kept.
 	render() {
+		const dimensionHeader = this.doctype === "Item" ? __("Partner / Batch") : __("Item");
 		const sections = this.price_lists
 			.map((pl) => {
 				const prices = this.groupedPrices[pl.name] || [];
@@ -126,16 +131,28 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		const showMore = this.price_lists.length > 0 && this.price_lists.length % 20 === 0;
 
 		this.container.innerHTML = `
-			<div class="dk-pricing-wrapper">
-				${sections}
+			<div class="ipd-wrapper">
+				<div class="dk-table-wrap">
+					<table class="dk-table">
+						<thead>
+							<tr>
+								<th class="ipd-col-details"></th>
+								<th>${dimensionHeader}</th>
+								<th class="dk-r">${__("Rate")}</th>
+								<th class="ipd-date">${__("Valid From")}</th>
+								<th class="ipd-date">${__("Valid Upto")}</th>
+								<th class="dk-act">${__("Actions")}</th>
+							</tr>
+						</thead>
+						${sections}
+					</table>
+				</div>
 				${
 					showMore
-						? `
-					<div class="text-center margin-top">
-						<button class="btn btn-default btn-sm btn-load-more">
-							${__("More")}...
-						</button>
-					</div>`
+						? `<div class="ipd-more">${erpnext.dokos.ui.button.html({
+								label: `${__("More")}...`,
+								css_class: "btn-load-more",
+						  })}</div>`
 						: ""
 				}
 			</div>`;
@@ -145,62 +162,58 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 
 	getSectionHtml(pl, prices) {
 		const hasPrices = prices.length > 0;
-		const dimensionHeader = this.doctype === "Item" ? __("Partner / Batch") : __("Item");
 		// @dokos: prices are capped per price list (ROW_LIMIT_PER_GROUP); surface a link to the
 		// full list instead of silently truncating.
 		const hasMore = !!this.hasMoreByPriceList[pl.name];
 
 		return `
-			<div class="dk-price-group">
+			<tbody class="ipd-group">
 				${this.getHeaderHtml(pl, hasPrices)}
-				<table class="dk-table">
-					<thead>
-						<tr>
-							<th class="dk-col-details"></th>
-							<th>${dimensionHeader}</th>
-							<th class="text-right">${__("Rate")}</th>
-							<th class="text-center">${__("Valid From")}</th>
-							<th class="text-center">${__("Valid Upto")}</th>
-							<th class="text-right">${__("Actions")}</th>
-						</tr>
-					</thead>
-					<tbody>
-						${hasPrices ? prices.map((p) => this.getRowHtml(p)).join("") : this.getEmptyRowHtml()}
-					</tbody>
-				</table>
+				${hasPrices ? prices.map((p) => this.getRowHtml(p)).join("") : this.getEmptyRowHtml()}
 				${
 					hasMore
-						? `<div class="text-right dk-view-all-wrapper">
+						? `<tr class="ipd-view-all"><td colspan="6" class="dk-r">
 							<a class="btn-view-all-prices" data-pl="${pl.name}">${__("View all prices in this list")}</a>
-						</div>`
+						</td></tr>`
 						: ""
 				}
-			</div>`;
+			</tbody>`;
 	}
 
 	getHeaderHtml(pl, hasPrices) {
 		const plTypeLabel = pl.buying ? __("Buying") : __("Selling");
 		return `
-			<div class="dk-group-header">
-				<div class="dk-header-left">
-					<span class="dk-badge-pl">${pl.name}</span>
-					<small class="text-muted ml-2">(${plTypeLabel})</small>
-				</div>
-				<div class="dk-header-actions">
-					${hasPrices ? this.getBulkMenuHtml(pl.name) : ""}
-					<button class="btn btn-xs btn-secondary btn-add-new-price" data-pl='${JSON.stringify(pl)}'>
-						${frappe.utils.icon("add", "xs")} ${__("Add Price")}
-					</button>
-				</div>
-			</div>`;
+			<tr class="dk-grp">
+				<td colspan="6">
+					<div class="ipd-group-header">
+						${erpnext.dokos.ui.pill.html({ label: pl.name, theme: "gray" })}
+						<span class="dk-muted">${plTypeLabel}</span>
+						<div class="ipd-header-actions">
+							${hasPrices ? this.getBulkMenuHtml(pl.name) : ""}
+							${erpnext.dokos.ui.button.html({
+								label: __("Add Price"),
+								icon: "plus",
+								variant: "ghost",
+								size: "sm",
+								css_class: "btn-add-new-price",
+								attrs: { "data-pl": JSON.stringify(pl) },
+							})}
+						</div>
+					</div>
+				</td>
+			</tr>`;
 	}
 
 	getBulkMenuHtml(plName) {
 		return `
 			<div class="dropdown inline-block">
-				<button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown">
-					${__("Bulk Actions")} <span class="caret"></span>
-				</button>
+				${erpnext.dokos.ui.button.html({
+					label: __("Bulk Actions"),
+					icon_right: "chevron-down",
+					variant: "ghost",
+					size: "sm",
+					attrs: { "data-toggle": "dropdown" },
+				})}
 				<ul class="dropdown-menu dropdown-menu-right">
 					<li><a class="dropdown-item btn-bulk-adjust" data-type="increase" data-pl='${plName}'>${__(
 			"Increase Prices (%)"
@@ -221,25 +234,26 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 
 		return `
 			<tr class="${isFuture ? "is-future" : ""}" data-name="${p.name}" data-info="${rowData}">
-				<td class="dk-col-details"><a class="btn-view-details">${frappe.utils.icon("info", "sm")}</a></td>
-				<td class="dk-dimension-cell">${dimensionLabel}</td>
-				<td class="dk-rate-cell text-right"><span class="dk-amount">${format_currency(
-					p.price_list_rate,
-					p.currency
-				)}</span>${
-			p.uom ? ` <small class="text-muted">/ ${frappe.utils.escape_html(p.uom)}</small>` : ""
+				<td class="ipd-col-details">${erpnext.dokos.ui.button.html({
+					icon: "info",
+					variant: "ghost",
+					size: "sm",
+					title: __("Item Price Details"),
+					css_class: "btn-view-details",
+				})}</td>
+				<td>${dimensionLabel}</td>
+				<td class="dk-r"><span class="ipd-amount">${format_currency(p.price_list_rate, p.currency)}</span>${
+			p.uom ? ` <span class="dk-muted">/ ${frappe.utils.escape_html(p.uom)}</span>` : ""
 		}</td>
-				<td class="text-center dk-date-cell">${frappe.datetime.str_to_user(p.valid_from)}</td>
-				<td class="text-center dk-date-cell">${p.valid_upto ? frappe.datetime.str_to_user(p.valid_upto) : "--"}</td>
-				<td class="text-right">${this.getRowActionsHtml()}</td>
+				<td class="ipd-date">${frappe.datetime.str_to_user(p.valid_from)}</td>
+				<td class="ipd-date">${p.valid_upto ? frappe.datetime.str_to_user(p.valid_upto) : "--"}</td>
+				<td class="dk-act">${this.getRowActionsHtml()}</td>
 			</tr>`;
 	}
 
 	getDimensionLabel(p) {
 		if (this.doctype !== "Item") {
-			return `<strong>${p.item_code}</strong> <br><small class="text-muted">${
-				p.item_name || ""
-			}</small>`;
+			return `<strong>${p.item_code}</strong> <br><span class="dk-muted">${p.item_name || ""}</span>`;
 		}
 		const dims = [];
 		if (p.supplier) dims.push(`<strong>${__("Supplier")}:</strong> ${p.supplier}`);
@@ -251,9 +265,13 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 	getRowActionsHtml() {
 		return `
 			<div class="dropdown">
-				<button class="btn btn-xs btn-default dropdown-toggle" data-toggle="dropdown">${__(
-					"Actions"
-				)} <span class="caret"></span></button>
+				${erpnext.dokos.ui.button.html({
+					icon: "ellipsis",
+					variant: "ghost",
+					size: "sm",
+					title: __("Actions"),
+					attrs: { "data-toggle": "dropdown" },
+				})}
 				<ul class="dropdown-menu dropdown-menu-right">
 					<li><a class="dropdown-item btn-new-revision">${__("New Revision")}</a></li>
 					<li><a class="dropdown-item btn-close-price">${__("Close Price")}</a></li>
@@ -269,9 +287,9 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 	}
 
 	getEmptyRowHtml() {
-		return `<tr><td colspan="6" class="text-center text-muted p-4"><small>${__(
+		return `<tr class="dk-empty-row"><td colspan="6">${__(
 			"No active price entries for this list."
-		)}</small></td></tr>`;
+		)}</td></tr>`;
 	}
 
 	bindEvents() {
@@ -666,7 +684,8 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 			const sorted_prices = selected.map((id) => pricesToAdjust.find((v) => v.name == id));
 			const factor = type === "increase" ? 1 + val / 100 : 1 - val / 100;
 
-			let html = `<div class="dk-preview-container">
+			// @dokos: ipd- layout classes, dk-muted instead of Bootstrap text utilities
+			let html = `<div class="ipd-preview">
 				<label class="control-label">${__("New Rates Preview")}</label>
 				<ul class="list-unstyled">`;
 
@@ -675,11 +694,11 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 				.forEach((p) => {
 					const new_rate = p.price_list_rate * factor;
 					html += `
-					<li class="dk-preview-item">
+					<li class="ipd-preview-item">
 						<span>${p.item_code}&nbsp;:&nbsp;</span>
-						<span class="text-muted">${format_currency(p.price_list_rate, p.currency)}</span>
-						<span class="mx-2">→</span>
-						<strong class="text-primary">${format_currency(new_rate, p.currency)}</strong>
+						<span class="dk-muted">${format_currency(p.price_list_rate, p.currency)}</span>
+						<span class="ipd-preview-arrow">→</span>
+						<strong class="ipd-preview-new">${format_currency(new_rate, p.currency)}</strong>
 					</li>`;
 				});
 

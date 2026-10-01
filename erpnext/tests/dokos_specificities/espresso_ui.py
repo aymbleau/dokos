@@ -31,6 +31,11 @@ _LEGACY_VAR = re.compile(
 	r"control-bg|subtle-fg|bg-light-gray|bg-beige)\b"
 )
 _HEX = re.compile(r"(?<![\w&])#[0-9a-fA-F]{3,8}\b")
+# The ink hue scale is NOT the same across branches: develop runs 1-10 with `-3` a pale tint
+# (200) and the text step at 7; v5 ships 1-3 with `-3` the dark text colour. A direct
+# `--ink-red-3` is therefore pale text on develop and `--ink-red-7` is transparent on v5.
+# Components must go through --dk-ink-{hue} / --dk-tone-{hue}, which resolve per branch.
+_INK_HUE_STEP = re.compile(r"--ink-(?:red|green|amber|blue|orange|violet)-\d+")
 
 
 def _app_path(*parts: str) -> str:
@@ -47,6 +52,12 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 	# a hex literal again (comments are stripped before matching).
 	MIGRATED_STYLESHEETS: ClassVar[list[str]] = [
 		"public/scss/dokos/_espresso.scss",
+		"public/scss/payment_entry.scss",
+		"public/scss/journal_entry.scss",
+		"public/scss/payment_collection.scss",
+		"public/scss/supply_coverage.scss",
+		"public/scss/item/item_pricing_dashboard.scss",
+		"public/scss/item/party_item_manager.scss",
 	]
 
 	def test_facade_covers_every_call_site(self):
@@ -72,7 +83,10 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 				path = os.path.join(dirpath, filename)
 				with open(path, encoding="utf-8", errors="ignore") as f:
 					content = f.read()
-				used = set(_FACADE_CALL.findall(content)) - provided
+				# comments mention the façade in prose ("erpnext.dokos.ui. Every …"); only code counts
+				code = re.sub(r"/\*.*?\*/", "", content, flags=re.S)
+				code = re.sub(r"(?m)(^|[^:\\])//.*$", r"\1", code)
+				used = set(_FACADE_CALL.findall(code)) - provided
 				# `.html` twins hang off a provided builder (`ui.pill.html`), not off `ui` itself
 				if used:
 					missing[os.path.relpath(path, root)] = sorted(used)
@@ -107,7 +121,10 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 			self.assertTrue(content, f"{rel} is missing")
 			code = re.sub(r"/\*.*?\*/", "", content, flags=re.S)
 			code = re.sub(r"(?m)//.*$", "", code)
-			found = sorted(set(_LEGACY_VAR.findall(code)) | set(_HEX.findall(code)))
+			found = set(_LEGACY_VAR.findall(code)) | set(_HEX.findall(code))
+			if not rel.endswith("dokos/_espresso.scss"):
+				found |= set(_INK_HUE_STEP.findall(code))
+			found = sorted(found)
 			if found:
 				offences[rel] = found
 		self.assertFalse(

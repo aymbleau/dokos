@@ -85643,8 +85643,8 @@ msgid "Unclosed Fiscal Years Profit / Loss (Credit)"
 msgstr "Bénéfice / Perte (Crédit) des Exercices Non Clos"
 
 #: erpnext/public/js/stock/supply_coverage.js:312
-msgid "Uncovered stretch"
-msgstr "Période non couverte"
+msgid "Not covered"
+msgstr "Non couvert"
 
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:31
 msgid "Under"

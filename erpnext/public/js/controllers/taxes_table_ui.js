@@ -242,30 +242,17 @@ class TaxesTableUiRow {
 		right.append(desc);
 		desc.textContent = this.tax.description;
 
+		// @dokos: the tax category is a neutral label, not a good/warning status — a shared pill,
+		// gray for a document-level tax, blue for an item-level one.
 		if (isVAT) {
-			if (isItemVAT) {
-				const badge = document.createElement("div");
-				right.append(badge);
-				badge.classList.add(
-					"indicator-pill",
-					"no-indicator-dot",
-					"whitespace-nowrap",
-					"small",
-					"green"
-				);
-				badge.textContent = __("Item Tax");
-			} else {
-				const badge = document.createElement("div");
-				right.append(badge);
-				badge.classList.add(
-					"indicator-pill",
-					"no-indicator-dot",
-					"whitespace-nowrap",
-					"small",
-					"yellow"
-				);
-				badge.textContent = __("Tax");
-			}
+			right.insertAdjacentHTML(
+				"beforeend",
+				erpnext.dokos.ui.pill.html({
+					label: isItemVAT ? __("Item Tax") : __("Tax"),
+					theme: isItemVAT ? "blue" : "gray",
+					css_class: "whitespace-nowrap",
+				})
+			);
 		}
 
 		if (isRateWrite) {
@@ -346,7 +333,11 @@ class TaxesTableUiRow {
 				default: this.tax[key],
 				change: () => {
 					const value = control.get_value();
-					if (value && this.tax.hasOwnProperty(key) && value !== this.tax[key]) {
+					if (
+						value &&
+						Object.prototype.hasOwnProperty.call(this.tax, key) /* @dokos: lint */ &&
+						value !== this.tax[key]
+					) {
 						frappe.model.set_value(this.tax.doctype, this.tax.name, key, value);
 					}
 				},

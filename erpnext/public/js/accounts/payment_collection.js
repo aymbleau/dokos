@@ -21,33 +21,8 @@ const PR_CONTEXT_METHOD =
 // through `run_doc_method` — this card renders from a plain object, not a loaded form.
 const RESEND_EMAIL_METHOD = "resend_payment_email";
 
-// Payment Request status → Espresso badge theme (fallback when a request has no gateway session).
-const REQUEST_BADGE_THEME = {
-	Draft: "gray",
-	Requested: "amber",
-	Initiated: "amber",
-	Pending: "blue",
-	"Partially Paid": "blue",
-	Paid: "green",
-	Completed: "green",
-	Failed: "red",
-	Cancelled: "gray",
-};
-
-// Payment Session Log status → Espresso badge theme. Escalated sessions are handled separately.
-const SESSION_BADGE_THEME = {
-	Created: "gray",
-	Initiated: "amber",
-	Started: "amber",
-	Queued: "blue",
-	Processing: "blue",
-	Paid: "green",
-	Failed: "red",
-	Error: "amber",
-	Abandoned: "gray",
-	Refunded: "violet",
-	"Partially Refunded": "violet",
-};
+// @dokos: Payment Request / Payment Session Log statuses are coloured by the shared status map
+// (erpnext.dokos.ui.status_theme), not by a local table — see _status_theme / _event_tone.
 
 const OPEN_REQUEST_STATES = ["Draft", "Requested", "Initiated", "Pending", "Partially Paid"];
 
@@ -122,20 +97,32 @@ erpnext.accounts._render_payment_section = function (frm, context) {
 	if ($timeline) erpnext.accounts._render_timeline(request, sessions, currency, $timeline);
 };
 
+// @dokos: the shared empty state — a title, one sentence naming what would be requested, and
+// the "Request Payment" action when the user may create one.
 erpnext.accounts._render_empty = function (frm, context, $wrap) {
 	const eligible = context && context.eligible && flt(context.amount_due) > 0;
-	$wrap.append($('<div class="pc-empty">').text(__("No payment has been requested yet.")));
-	if (eligible && context.can_create) {
-		$wrap.append(
-			frappe.ui.button({
-				label: __("Request Payment"),
-				variant: "solid",
-				size: "sm",
-				icon: "plus",
-				onclick: () => erpnext.accounts._open_panel(frm, context),
-			})
-		);
-	}
+	$wrap.append(
+		erpnext.dokos.ui.empty_state({
+			icon: "credit-card",
+			title: __("No payment requested yet"),
+			description: eligible
+				? __("Send a payment link for the {0} still due on this document.", [
+						format_currency(flt(context.amount_due), context.currency),
+				  ])
+				: __("Payment requests and gateway activity for this document will appear here."),
+			actions:
+				eligible && context.can_create
+					? [
+							{
+								label: __("Request Payment"),
+								variant: "solid",
+								icon: "plus",
+								onclick: () => erpnext.accounts._open_panel(frm, context),
+							},
+					  ]
+					: [],
+		})
+	);
 };
 
 // ---------------------------------------------------------------------------
@@ -156,7 +143,8 @@ erpnext.accounts._render_summary = function (frm, context, request, session, cur
 
 	const $headline = $('<div class="pc-headline">').appendTo($main);
 	$headline.append(
-		frappe.ui.badge({
+		// @dokos: shared pill, coloured through the status map
+		erpnext.dokos.ui.pill({
 			label: erpnext.accounts._status_label(request, session),
 			theme: erpnext.accounts._status_theme(request, session),
 		})
@@ -174,7 +162,7 @@ erpnext.accounts._render_summary = function (frm, context, request, session, cur
 		.forEach(($btn) => $actions.append($btn));
 
 	const alert = erpnext.accounts._summary_alert(stage, session);
-	if (alert) $card.append(frappe.ui.alert(alert));
+	if (alert) $card.append(erpnext.dokos.ui.alert(alert)); // @dokos
 
 	return $card;
 };
@@ -185,14 +173,15 @@ erpnext.accounts._summary_alert = function (stage, session) {
 		return { title: __("Why it failed"), description: session.error_message, theme: "red" };
 	}
 	if (stage.key === "stuck") {
-		return { title: __("Gateway response"), description: session.error_message, theme: "yellow" };
+		// @dokos: "amber" is the one spelling of the warning theme (status vocabulary)
+		return { title: __("Gateway response"), description: session.error_message, theme: "amber" };
 	}
 	return null;
 };
 
 erpnext.accounts._summary_actions = function (frm, context, request, session, stage) {
 	const buttons = [];
-	const btn = (opts) => frappe.ui.button(Object.assign({ size: "sm" }, opts));
+	const btn = (opts) => erpnext.dokos.ui.button(Object.assign({ size: "sm" }, opts)); // @dokos
 	const isOpen = request && OPEN_REQUEST_STATES.includes(request.status);
 
 	if (stage.key === "paid" || stage.key === "refunded") {
@@ -370,8 +359,22 @@ erpnext.accounts._render_timeline = function (request, sessions, currency, $wrap
 		.text(erpnext.accounts._details_meta(events.length, lastUpdate))
 		.appendTo($wrap);
 
-	const $events = $('<ol class="pc-events">').appendTo($wrap);
-	events.forEach((event) => $events.append(erpnext.accounts._render_event(event)));
+	// @dokos: the shared timeline primitive; each label carries its own source tag and document
+	// link, whose clicks are routed in-desk through one delegated handler.
+	$wrap.append(
+		erpnext.dokos.ui.timeline.html(
+			events.map((event) => ({
+				label: erpnext.accounts._event_label_html(event),
+				time: event.when ? frappe.utils.escape_html(frappe.datetime.str_to_user(event.when)) : "",
+				theme: event.tone,
+			}))
+		)
+	);
+	$wrap.off("click.pc_event").on("click.pc_event", ".pc-event-link", (clickEvent) => {
+		clickEvent.preventDefault();
+		const $link = $(clickEvent.currentTarget);
+		frappe.set_route("Form", $link.attr("data-doctype"), $link.attr("data-name"));
+	});
 };
 
 erpnext.accounts._details_meta = function (eventCount, lastUpdate) {
@@ -435,33 +438,23 @@ erpnext.accounts._event_link = function (event, session) {
 	return null;
 };
 
-erpnext.accounts._render_event = function (event) {
-	const $event = $(`<li class="pc-event pc-event-${event.tone || "default"}">`);
-	$('<span class="pc-event-dot">').appendTo($event);
-
-	const $content = $('<div class="pc-event-content">').appendTo($event);
-	const $row = $('<div class="pc-event-row">').appendTo($content);
-	$('<time class="pc-event-time">')
-		.text(event.when ? frappe.datetime.str_to_user(event.when) : "")
-		.appendTo($row);
-	$('<span class="pc-event-label">').text(event.label).appendTo($row);
+// @dokos: one event's label for erpnext.dokos.ui.timeline — text, source tag and document link,
+// all escaped (the timeline takes the label as HTML).
+erpnext.accounts._event_label_html = function (event) {
+	const esc = frappe.utils.escape_html;
+	const parts = [`<span class="pc-event-label">${esc(event.label || "")}</span>`];
 	if (event.source) {
-		$('<span class="pc-event-source">').text(event.source).appendTo($row);
+		parts.push(`<span class="pc-event-source">${esc(event.source)}</span>`);
 	}
 	if (event.link && event.link.name) {
-		$('<a class="pc-event-link">')
-			.text(event.link.name)
-			.attr(
-				"href",
-				`/app/${frappe.router.slug(event.link.doctype)}/${encodeURIComponent(event.link.name)}`
-			)
-			.on("click", (clickEvent) => {
-				clickEvent.preventDefault();
-				frappe.set_route("Form", event.link.doctype, event.link.name);
-			})
-			.appendTo($row);
+		const href = `/app/${frappe.router.slug(event.link.doctype)}/${encodeURIComponent(event.link.name)}`;
+		parts.push(
+			`<a class="pc-event-link" href="${esc(href)}" data-doctype="${esc(
+				event.link.doctype
+			)}" data-name="${esc(event.link.name)}">${esc(event.link.name)}</a>`
+		);
 	}
-	return $event;
+	return `<span class="pc-event-row">${parts.join("")}</span>`;
 };
 
 // ---------------------------------------------------------------------------
@@ -545,11 +538,13 @@ erpnext.accounts._status_label = function (request, session) {
 	return __((request && request.status) || "Draft");
 };
 
+// @dokos: through the shared status map. An escalated session is the one override: it is
+// waiting on a human check of the gateway, which the vocabulary spells amber.
 erpnext.accounts._status_theme = function (request, session) {
 	if (session) {
-		return session.escalated ? "amber" : SESSION_BADGE_THEME[session.status] || "gray";
+		return session.escalated ? "amber" : erpnext.dokos.ui.status_theme(session.status);
 	}
-	return REQUEST_BADGE_THEME[(request && request.status) || "Draft"] || "gray";
+	return erpnext.dokos.ui.status_theme((request && request.status) || "Draft");
 };
 
 erpnext.accounts._session_status_label = function (session) {
@@ -598,11 +593,9 @@ erpnext.accounts._event_label = function (event, gateway) {
 	}
 };
 
+// @dokos: timeline dot colour, through the shared status map (unknown statuses stay gray).
 erpnext.accounts._event_tone = function (toStatus) {
-	if (["Paid", "Refunded", "Partially Refunded"].includes(toStatus)) return "green";
-	if (toStatus === "Failed") return "red";
-	if (toStatus === "Error") return "amber";
-	return "default";
+	return erpnext.dokos.ui.status_theme(toStatus);
 };
 
 ["Sales Invoice", "Sales Order", "Subscription"].forEach((doctype) => {
