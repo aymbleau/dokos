@@ -29,6 +29,12 @@
   "batch_booking",
   "section_break_15",
   "generate_xml_file",
+  "message_id",
+  "file_version",
+  "file_hash",
+  "content_fingerprint",
+  "transit_account",
+  "clearing_journal_entry",
   "amended_from"
  ],
  "fields": [
@@ -58,12 +64,12 @@
    "mandatory_depends_on": "eval:!doc.payment_order"
   },
   {
-   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
    "description": "Date the bank is requested to collect the direct debit (ReqdColltnDt). Choose a future bank business day (weekends and holidays excluded), typically at least one working day ahead, so the bank can process it.",
    "fieldname": "collection_date",
    "fieldtype": "Date",
    "label": "Requested Collection Date",
-   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "mandatory_depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
    "no_copy": 1
   },
   {
@@ -121,11 +127,12 @@
    "label": "Options"
   },
   {
-   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
+   "description": "For a collection of Sales Invoices, First or Recurrent is chosen for each mandate (First for a mandate never collected, Recurrent afterwards); One-off and Final apply to every debit of the file.",
    "fieldname": "direct_debit_type",
    "fieldtype": "Select",
    "label": "Direct Debit Type",
-   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "mandatory_depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
    "options": "\nOne-off\nFirst\nRecurrent\nFinal"
   },
   {
@@ -135,13 +142,12 @@
    "label": "Batch Booking"
   },
   {
-   "depends_on": "eval:doc.docstatus==0",
    "fieldname": "section_break_15",
    "fieldtype": "Section Break",
    "label": "SEPA XML"
   },
   {
-   "depends_on": "eval: !doc.__islocal",
+   "depends_on": "eval: !doc.__islocal && doc.docstatus==0",
    "fieldname": "generate_xml_file",
    "fieldtype": "Button",
    "label": "Generate XML File"
@@ -183,12 +189,61 @@
    "fieldtype": "Link",
    "label": "From payment order",
    "options": "Payment Order"
+  },
+  {
+   "fieldname": "message_id",
+   "fieldtype": "Data",
+   "label": "Message ID",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_version",
+   "fieldtype": "Int",
+   "label": "File Version",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "file_hash",
+   "fieldtype": "Data",
+   "label": "File Hash (SHA-256)",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "SHA-256 of the file content without its message id: the release keeps the generated file when the content is unchanged.",
+   "fieldname": "content_fingerprint",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Content Fingerprint",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "transit_account",
+   "description": "The customer collections of this file are booked on this account at release, until the bank credits the file.",
+   "fieldname": "transit_account",
+   "fieldtype": "Link",
+   "label": "Transit Account",
+   "no_copy": 1,
+   "options": "Account",
+   "read_only": 1
+  },
+  {
+   "depends_on": "clearing_journal_entry",
+   "fieldname": "clearing_journal_entry",
+   "fieldtype": "Link",
+   "label": "Clearing Journal Entry",
+   "no_copy": 1,
+   "options": "Journal Entry",
+   "read_only": 1
   }
  ],
  "icon": "fa fa-check",
  "is_submittable": 1,
  "links": [],
- "modified": "2023-12-08 16:03:01.935070",
+ "modified": "2026-09-30 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit",

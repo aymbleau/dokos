@@ -1,0 +1,223 @@
+/** Shapes returned by `erpnext.accounts.payments_hub.api`. */
+
+export interface AmountCount {
+  amount: number;
+  count: number;
+}
+
+export interface BankAccount {
+  name: string;
+  account_name: string;
+  bank: string | null;
+  iban_masked: string | null;
+  gl_account: string | null;
+  balance: number | null;
+  balance_date: string | null;
+}
+
+export interface HubContext {
+  company: string;
+  companies: string[];
+  currency: string;
+  bank_accounts: BankAccount[];
+  default_bank_account: string | null;
+  approval_threshold: number | null;
+  can_approve: boolean;
+  has_transit: boolean;
+}
+
+export type AttentionKind = "missing_iban" | "missing_bic" | "on_hold" | "discount";
+
+export interface AttentionItem {
+  kind: AttentionKind;
+  supplier: string;
+  supplier_name: string;
+  invoice: string | null;
+  amount: number | null;
+  message: string;
+  bank_account: string | null;
+}
+
+export interface PayOverview {
+  kpis: {
+    overdue: AmountCount;
+    due_7: AmountCount;
+    blocked: { count: number };
+    scheduled: AmountCount;
+    awaiting_debit: AmountCount;
+  };
+  attention: AttentionItem[];
+  projection: { date: string; balance: number }[];
+}
+
+export interface Payable {
+  name: string;
+  supplier: string;
+  supplier_name: string;
+  bill_no: string | null;
+  posting_date: string;
+  due_date: string | null;
+  outstanding_amount: number;
+  currency: string;
+  on_hold: boolean | 0 | 1;
+  hold_comment: string | null;
+  release_date: string | null;
+  bank_account: string | null;
+  iban_ok: boolean | 0 | 1;
+  bic_ok: boolean | 0 | 1;
+  in_order: string | null | boolean;
+  discount: { until: string; amount: number; percent: number } | null;
+}
+
+export interface Receivable {
+  name: string;
+  customer: string;
+  customer_name: string;
+  due_date: string | null;
+  outstanding_amount: number;
+  currency: string;
+  mandate: { name: string; status: string; sequence: string } | null;
+  in_direct_debit: string | null | boolean;
+  payment_request: string | null;
+  dunning_count: number;
+  is_public: boolean | 0 | 1;
+}
+
+export interface CollectOverview {
+  kpis: {
+    overdue: AmountCount;
+    collectable_dd: AmountCount;
+    links_out: { count: number };
+    dso: { days: number | null; target: number | null };
+  };
+}
+
+export interface RunSummary {
+  name: string;
+  execution_date: string;
+  count: number;
+  total: number;
+  status: string;
+  approval_status: string | null;
+  exceptions: number;
+}
+
+export interface RunLine {
+  row: string;
+  invoice: string;
+  bill_no: string | null;
+  due_date: string | null;
+  amount: number;
+  execution_status: string | null;
+  payment_entry: string | null;
+  end_to_end_id: string | null;
+}
+
+export interface RunGroup {
+  supplier: string;
+  supplier_name: string;
+  bank_account: string | null;
+  iban_masked: string | null;
+  total: number;
+  lines: RunLine[];
+}
+
+export interface PreflightIssue {
+  level: "error" | "warning";
+  /** server-built HTML (translated, names in bold) */
+  message: string;
+  code?: string;
+  /** the idx of the Payment Order Reference row */
+  reference_row?: number;
+}
+
+export interface Preflight {
+  stage: "draft" | "submitted" | "file_generated" | "released" | "executed" | "cancelled";
+  next_step: string;
+  issues: PreflightIssue[];
+  file_url: string | null;
+  can_generate_file: boolean;
+  can_release: boolean;
+  can_cancel_release: boolean;
+  needs_approval: boolean;
+  approval_status: string | null;
+  can_approve: boolean;
+  transit_account: string | null;
+  total: number;
+  number_of_transfers: number;
+  execution_date: string | null;
+  currency: string;
+}
+
+export interface TimelineStep {
+  key: string;
+  label: string;
+  done: boolean;
+  date: string | null;
+  by: string | null;
+}
+
+export interface Run {
+  name: string;
+  docstatus: 0 | 1 | 2;
+  status: string;
+  approval_status: string | null;
+  approved_by: string | null;
+  company: string;
+  company_bank_account: string;
+  iban_masked: string | null;
+  execution_date: string;
+  currency: string;
+  total: number;
+  number_of_transfers: number;
+  transit_account: string | null;
+  file: { url: string; version: number; message_id: string } | null;
+  clearing_journal_entry: string | null;
+  groups: RunGroup[];
+  preflight: Preflight;
+  timeline: TimelineStep[];
+  /** Only in the answer of a release: whether the frozen file is a new version. */
+  release?: { file_regenerated: boolean; file_version: number; message_id: string };
+}
+
+export interface DirectDebitLine {
+  row: string;
+  customer: string;
+  customer_name: string;
+  invoice: string;
+  amount: number;
+  mandate: string | null;
+  sequence_type: string | null;
+  execution_status: string | null;
+  end_to_end_id: string | null;
+  return_reason_code: string | null;
+  return_journal_entry: string | null;
+}
+
+export interface DirectDebitRun {
+  name: string;
+  docstatus: 0 | 1 | 2;
+  collection_date: string;
+  total: number;
+  bank_account: string | null;
+  file: { url: string; version: number; message_id: string } | null;
+  lines: DirectDebitLine[];
+  checks: { level: "error" | "warning" | "ok"; message: string }[];
+}
+
+export interface HubException {
+  kind: "returned";
+  run: string;
+  row: string;
+  party: string;
+  amount: number;
+  reason_code: string | null;
+  date: string | null;
+}
+
+/** What the return dialog answers with. */
+export interface ReturnValues {
+  reasonCode: string;
+  bankTransaction: string;
+  feeAmount: number;
+}

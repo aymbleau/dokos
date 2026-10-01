@@ -140,6 +140,14 @@ def make_payment_order(source_name: str, target_doc: str | dict | Document | Non
 	# re-added the upstream mappers and left no @dokos marker to flag this one; restored
 	# here so payment_order.js "Get Payments from → Purchase Invoice" works again.
 	def set_missing_values(source, target):
+		# @dokos: same rules as the "Get Payments from" dialog of the Payment Order
+		if source.on_hold:
+			frappe.throw(_("Purchase Invoice {0} is on hold").format(frappe.bold(source.name)))
+		if source.payment_order_status == "Payment Ordered":
+			frappe.throw(
+				_("Purchase Invoice {0} is already in a Payment Order").format(frappe.bold(source.name))
+			)
+
 		target.payment_order_type = "Purchase Invoice"
 		bank_account = frappe.db.get_value("Supplier", source.supplier, "default_bank_account")
 		target.append(
@@ -150,13 +158,21 @@ def make_payment_order(source_name: str, target_doc: str | dict | Document | Non
 				"amount": source.outstanding_amount,
 				"supplier": source.supplier,
 				"bank_account": bank_account,
+				"due_date": source.due_date,  # @dokos: shown in the order's references grid
 			},
 		)
 
 	return get_mapped_doc(
 		"Purchase Invoice",
 		source_name,
-		{"Purchase Invoice": {"doctype": "Payment Order"}},
+		{
+			"Purchase Invoice": {
+				"doctype": "Payment Order",
+				"validation": {"docstatus": ["=", 1]},
+				# @dokos: the order's posting date is its execution date, not the invoice's date
+				"field_no_map": ["posting_date"],
+			}
+		},
 		target_doc,
 		set_missing_values,
 	)

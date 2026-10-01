@@ -1,6 +1,21 @@
 // Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 // For license information, please see license.txt
 
+// @dokos: the order type the imported rows lock the order to (replaces the former
+// `remove_button`, whose reduce() never matched and which looked for the buttons in a
+// "Get from" group that doesn't exist)
+function get_locked_order_type(frm) {
+	const has_rows = (frm.doc.references || []).some((row) => row.reference_name);
+	return has_rows ? frm.doc.payment_order_type : null;
+}
+
+// @dokos: drop the empty filters instead of sending `undefined`/"" to the dialog query
+function compact_filters(filters) {
+	return Object.fromEntries(
+		Object.entries(filters).filter(([, value]) => value !== undefined && value !== null && value !== "")
+	);
+}
+
 frappe.ui.form.on("Payment Order", {
 	setup: function (frm) {
 		frm.set_query("company_bank_account", function () {
@@ -25,106 +40,36 @@ frappe.ui.form.on("Payment Order", {
 	},
 	refresh: function (frm) {
 		if (frm.doc.docstatus == 0) {
-			frm.add_custom_button(
-				__("Payment Request"),
-				function () {
-					frm.trigger("get_from_payment_request");
-				},
-				__("Get Payments from")
-			);
-
-			frm.add_custom_button(
-				__("Payment Entry"),
-				function () {
-					frm.trigger("get_from_payment_entry");
-				},
-				__("Get Payments from")
-			);
-
-			frm.add_custom_button(
-				__("Purchase Invoice"),
-				function () {
-					frm.trigger("get_from_purchase_invoice");
-				},
-				__("Get Payments from")
-			);
-
-			frm.trigger("remove_button");
+			// @dokos: once rows of one type are imported, only that type's source remains
+			const sources = {
+				"Payment Request": "get_from_payment_request",
+				"Payment Entry": "get_from_payment_entry",
+				"Purchase Invoice": "get_from_purchase_invoice",
+			};
+			const locked_type = get_locked_order_type(frm);
+			Object.entries(sources).forEach(([order_type, trigger]) => {
+				if (locked_type && locked_type !== order_type) {
+					return;
+				}
+				frm.add_custom_button(
+					__(order_type),
+					function () {
+						frm.trigger(trigger);
+					},
+					__("Get Payments from")
+				);
+			});
 		}
 
-		// payment Entry
-		if (
-			frm.doc.docstatus === 1 &&
-			["Payment Request", "Purchase Invoice"].includes(frm.doc.payment_order_type)
-		) {
-			frm.add_custom_button(
-				__("Journal entries for one supplier"),
-				function () {
-					frm.trigger("make_payment_records");
-				},
-				__("Create")
-			);
-
-			frm.add_custom_button(
-				__("Payment entries in batch"),
-				function () {
-					return frappe
-						.call({
-							method: "make_payments_in_batch",
-							doc: frm.doc,
-							freeze: true,
-						})
-						.then((r) => {
-							frappe.show_alert({
-								indicator: "green",
-								message: __("Payments created"),
-							});
-							frm.reload_doc();
-						});
-				},
-				__("Create")
-			);
-
-			frm.add_custom_button(
-				__("Sepa Credit Transfer"),
-				function () {
-					return frappe
-						.call({
-							method: "make_sepa_credit_transfer",
-							doc: frm.doc,
-							freeze: true,
-						})
-						.then((r) => {
-							frappe.show_alert({
-								indicator: "green",
-								message: __("SEPA credit transfer created in draft"),
-							});
-							frm.reload_doc();
-						});
-				},
-				__("Create")
-			);
-		}
+		// @dokos: the actions of a submitted order (SEPA file, release to the bank, batch
+		// payments fallback) live in payment_order_dokos.js, driven by get_preflight. The
+		// "Journal entries for one supplier" action is retired (make_payment_records is kept).
 	},
 
 	remove_row_if_empty: function (frm) {
 		// remove if first row is empty
 		if (frm.doc.references.length > 0 && !frm.doc.references[0].reference_name) {
 			frm.doc.references = [];
-		}
-	},
-
-	remove_button: function (frm) {
-		// remove custom button of order type that is not imported
-
-		let label = ["Payment Request", "Payment Entry"];
-
-		if (frm.doc.references.length > 0 && frm.doc.payment_order_type) {
-			label = label.reduce((x) => {
-				x != frm.doc.payment_order_type;
-				return x;
-			});
-			frm.remove_custom_button(label, "Get from");
 		}
 	},
 
@@ -137,16 +82,19 @@ frappe.ui.form.on("Payment Order", {
 			date_field: "posting_date",
 			setters: {
 				party_type: "Supplier",
-				party: frm.doc.supplier || "",
+				party: frm.doc.party || "", // @dokos: the order's field is `party`
 			},
-			get_query_filters: {
-				bank: frm.doc.bank,
+			// @dokos: `company_bank` and `party` are the order's real fields
+			get_query_filters: compact_filters({
+				bank: frm.doc.company_bank,
 				docstatus: 1,
 				payment_type: ["!=", "Receive"],
+				party_type: "Supplier",
+				party: frm.doc.party,
 				bank_account: frm.doc.company_bank_account,
 				paid_from: frm.doc.account,
 				payment_order_status: ["=", "Initiated"],
-			},
+			}),
 		});
 	},
 
@@ -158,13 +106,16 @@ frappe.ui.form.on("Payment Order", {
 			target: frm,
 			setters: {
 				party_type: "Supplier",
-				party: frm.doc.supplier || "",
+				party: frm.doc.party || "", // @dokos: the order's field is `party`
 			},
-			get_query_filters: {
-				bank: frm.doc.bank,
+			// @dokos: a Payment Request has no `bank` field; filter on the supplier instead
+			get_query_filters: compact_filters({
 				docstatus: 1,
 				status: ["=", "Initiated"],
-			},
+				company: frm.doc.company,
+				party_type: "Supplier",
+				party: frm.doc.party,
+			}),
 		});
 	},
 
@@ -179,16 +130,19 @@ frappe.ui.form.on("Payment Order", {
 			target: frm,
 			date_field: "due_date",
 			setters: {
-				supplier: frm.doc.supplier || "",
+				supplier: frm.doc.party || "",
 				posting_date: null,
 				due_date: null,
 				company: frm.doc.company,
 				outstanding_amount: null,
 			},
-			get_query_filters: {
+			get_query_filters: compact_filters({
 				docstatus: 1,
 				outstanding_amount: [">", 0.0],
-			},
+				supplier: frm.doc.party,
+				on_hold: 0,
+				payment_order_status: ["!=", "Payment Ordered"],
+			}),
 		});
 	},
 

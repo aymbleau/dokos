@@ -12,6 +12,11 @@ Two de-duplications matter here:
 
 1. a reference that already produced a **Payment Entry** is cash that
    ``UnreconciledPayments`` forecasts · those rows are skipped;
+   · except the payments of an order released via a **transit account**
+   (@dokos): they are booked on the transit account, not on a bank account, so
+   ``UnreconciledPayments`` ignores them and the invoices are already paid. Until
+   the bank books the transfer (the row is "Executed") or returns it, the row is
+   still expected at the execution date, for its full amount;
 2. a reference that an earlier provider of the same run already emitted (the
    payables of an invoice waiting to be paid) is skipped too, so the order
    never adds a second outflow for the same invoice. The order's date is still
@@ -27,7 +32,20 @@ from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem, Cas
 
 PAYMENT_ORDER_CONFIDENCE = 0.9
 
-OPEN_STATUSES = ("Payment Ordered", "Partially Executed")
+OPEN_STATUSES = ("Payment Ordered", "Released", "Partially Executed")  # @dokos: Released
+
+
+def is_released_via_transit(row, transit_orders) -> bool:  # @dokos
+	"""The row's payment sits on the transit account until the bank books it."""
+	return row.parent in transit_orders and row.execution_status == "Released"
+
+
+def _is_owned_by_unreconciled_payments(row, transit_orders) -> bool:
+	# a reference that already produced a payment entry is owned by
+	# UnreconciledPayments, and a reference *on* a payment entry is that payment
+	if row.reference_doctype == "Payment Entry":
+		return True
+	return bool(row.payment_entry) and not is_released_via_transit(row, transit_orders)
 
 
 def get_payment_order_dates(company: str, today=None) -> dict:
@@ -41,23 +59,24 @@ def get_payment_order_dates(company: str, today=None) -> dict:
 	orders = frappe.get_all(
 		"Payment Order",
 		filters={"docstatus": 1, "company": company, "status": ("in", OPEN_STATUSES)},
-		fields=["name", "posting_date"],
+		fields=["name", "posting_date", "transit_account"],
 	)
 	if not orders:
 		return {}
 
 	today = getdate(today or nowdate())
 	dates = {order.name: max(getdate(order.posting_date), today) for order in orders}
+	transit_orders = {order.name for order in orders if order.transit_account}
 
 	references = {}
 	for row in frappe.get_all(
 		"Payment Order Reference",
 		filters={"parenttype": "Payment Order", "parent": ("in", list(dates)), "docstatus": 1},
-		fields=["parent", "reference_doctype", "reference_name", "payment_entry"],
+		fields=["parent", "reference_doctype", "reference_name", "payment_entry", "execution_status"],
 	):
-		# a reference that already produced a payment entry is owned by
-		# UnreconciledPayments, and a reference *on* a payment entry is that payment
-		if not row.reference_name or row.reference_doctype == "Payment Entry" or row.payment_entry:
+		if not row.reference_name or row.execution_status in ("Executed", "Returned"):
+			continue
+		if _is_owned_by_unreconciled_payments(row, transit_orders):
 			continue
 		references[(row.reference_doctype, row.reference_name)] = dates[row.parent]
 	return references
@@ -76,11 +95,12 @@ class PaymentOrders(CashFlowProvider):
 				"company": self.context.company,
 				"status": ("in", OPEN_STATUSES),
 			},
-			fields=["name", "party", "posting_date"],
+			fields=["name", "party", "posting_date", "transit_account"],
 		)
 		if not orders:
 			return []
 
+		self.transit_orders = {order.name for order in orders if order.transit_account}
 		references = self._references([order.name for order in orders])
 		if not references:
 			return []
@@ -120,18 +140,19 @@ class PaymentOrders(CashFlowProvider):
 				"amount",
 				"supplier",
 				"payment_entry",
+				"execution_status",
 			],
 		)
 		return [row for row in rows if self._is_pending(row)]
 
-	@staticmethod
-	def _is_pending(row):
+	def _is_pending(self, row):
 		if not row.reference_name:
 			return False
-		# a reference on a payment entry *is* the payment: UnreconciledPayments owns it
-		if row.reference_doctype == "Payment Entry" or row.payment_entry:
+		# @dokos: the bank booked it, or sent it back
+		if row.execution_status in ("Executed", "Returned"):
 			return False
-		return True
+		# a reference on a payment entry *is* the payment: UnreconciledPayments owns it
+		return not _is_owned_by_unreconciled_payments(row, getattr(self, "transit_orders", set()))
 
 	def _payment_date(self, posting_date):
 		"""An order whose date has passed is still expected: it moves to today."""
@@ -170,10 +191,12 @@ class PaymentOrders(CashFlowProvider):
 		weights = voucher_account_weights(reference.reference_doctype, reference.reference_name)
 		return self.split_by_accounts(item, weights)
 
-	@staticmethod
-	def _amount(reference):
+	def _amount(self, reference):
 		"""The ordered amount, capped by what the document still owes."""
 		amount = abs(flt(reference.amount))
+		# @dokos: released via transit, the invoice is paid but the cash has not left the bank yet
+		if is_released_via_transit(reference, getattr(self, "transit_orders", set())):
+			return amount
 		meta = frappe.get_meta(reference.reference_doctype)
 		if not meta.has_field("outstanding_amount"):
 			return amount

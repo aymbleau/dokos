@@ -36,6 +36,26 @@
 				</button>
 			</div>
 		</div>
+		<!-- @dokos: Reconcile the bank credit of a released direct debit file -->
+		<div v-show="is_single_deposit" class="actions-payment-order">
+			<label class="text-muted small">
+				{{ __("Or reconcile from a direct debit file", null, "Bank Transaction") }}
+			</label>
+			<div class="d-flex align-items-center gap-2">
+				<div ref="dd_field_ref" class="payment-order-link-field"></div>
+				<button
+					type="button"
+					:class="
+						!direct_debit_name || !is_single_deposit || dd_btn_clicked
+							? 'btn btn-default btn-sm disabled'
+							: 'btn btn-default btn-sm'
+					"
+					@click="reconcile_from_direct_debit"
+				>
+					{{ dd_btn_clicked ? __("In progress...") : __("Reconcile", null, "Bank Transaction") }}
+				</button>
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -86,7 +106,63 @@ onMounted(() => {
 	po_control.$input.on("change awesomplete-selectcomplete", () => {
 		payment_order_name.value = po_control.get_value();
 	});
+
+	// @dokos: Reconcile from a direct debit file
+	if (!dd_field_ref.value) return;
+	dd_control = frappe.ui.form.make_control({
+		df: {
+			fieldtype: "Link",
+			fieldname: "direct_debit_input",
+			options: "Sepa Direct Debit",
+			label: __("Sepa Direct Debit", null, "Bank Transaction"),
+			get_query: () => ({
+				filters: {
+					docstatus: 1,
+					schema: ["like", "pain.008%"],
+					transit_account: ["is", "set"],
+					clearing_journal_entry: ["is", "not set"],
+				},
+			}),
+		},
+		parent: dd_field_ref.value,
+		only_input: false,
+	});
+	dd_control.refresh();
+	dd_control.$input.on("change awesomplete-selectcomplete", () => {
+		direct_debit_name.value = dd_control.get_value();
+	});
 });
+
+// @dokos: Reconcile from a direct debit file (the bank credit of a released pain.008 file)
+const direct_debit_name = ref("");
+const dd_btn_clicked = ref(false);
+const dd_field_ref = ref(null);
+let dd_control = null;
+
+const is_single_deposit = computed(
+	() => props.selected_transactions.length === 1 && props.selected_transactions[0].amount > 0
+);
+
+// @dokos: pre-fill the released direct debit whose total is exactly the selected deposit
+watch(
+	() => props.selected_transactions.map((t) => t.name).join(),
+	() => {
+		if (!dd_control || !is_single_deposit.value) return;
+		const bank_transaction = props.selected_transactions[0].name;
+		frappe
+			.xcall(
+				"erpnext.accounts.doctype.sepa_direct_debit.services.settlement.get_matching_direct_debit",
+				{ bank_transaction }
+			)
+			.then((match) => {
+				// Ignore stale answers and never overwrite the user's own choice
+				if (!match || direct_debit_name.value) return;
+				if (props.selected_transactions[0]?.name !== bank_transaction) return;
+				dd_control.set_value(match);
+				direct_debit_name.value = match;
+			});
+	}
+);
 
 // @dokos: pre-fill the open Payment Order paying exactly the selected withdrawal
 watch(
@@ -114,6 +190,9 @@ watch(
 onUnmounted(() => {
 	if (po_control?.$input) {
 		po_control.$input.off("change awesomplete-selectcomplete");
+	}
+	if (dd_control?.$input) {
+		dd_control.$input.off("change awesomplete-selectcomplete");
 	}
 });
 
@@ -277,6 +356,32 @@ function reconcile_from_payment_order() {
 		})
 		.catch(() => {
 			po_btn_clicked.value = false;
+		});
+}
+
+// @dokos
+function reconcile_from_direct_debit() {
+	if (!direct_debit_name.value || !is_single_deposit.value || dd_btn_clicked.value) {
+		return;
+	}
+	dd_btn_clicked.value = true;
+	frappe
+		.xcall("erpnext.accounts.doctype.sepa_direct_debit.services.settlement.reconcile_from_direct_debit", {
+			bank_transaction: props.selected_transactions[0].name,
+			sepa_direct_debit: direct_debit_name.value,
+		})
+		.then(() => {
+			dd_btn_clicked.value = false;
+			direct_debit_name.value = "";
+			dd_control?.set_value("");
+			emit("resetList");
+			frappe.show_alert({
+				message: __("Reconciliation successful", null, "Bank Transaction"),
+				indicator: "green",
+			});
+		})
+		.catch(() => {
+			dd_btn_clicked.value = false;
 		});
 }
 

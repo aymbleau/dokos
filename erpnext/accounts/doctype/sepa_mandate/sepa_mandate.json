@@ -13,7 +13,11 @@
   "creation_date",
   "registered_on_gocardless",
   "section_break_8",
-  "bank_account"
+  "bank_account",
+  "collection_section",
+  "first_collected_on",
+  "column_break_collection",
+  "last_sequence_type"
  ],
  "fields": [
   {
@@ -66,11 +70,36 @@
    "fieldname": "creation_date",
    "fieldtype": "Date",
    "label": "Creation Date"
+  },
+  {
+   "fieldname": "collection_section",
+   "fieldtype": "Section Break",
+   "label": "Collections"
+  },
+  {
+   "description": "Collection date of the first direct debit released with this mandate: the next debits are sent as recurrent (RCUR).",
+   "fieldname": "first_collected_on",
+   "fieldtype": "Date",
+   "label": "First Collected On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_collection",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_sequence_type",
+   "fieldtype": "Select",
+   "label": "Last Sequence Type",
+   "no_copy": 1,
+   "options": "\nFRST\nRCUR\nOOFF\nFNAL",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2022-03-15 09:35:44.280934",
+ "modified": "2026-09-30 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Mandate",

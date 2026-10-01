@@ -78,6 +78,9 @@ doctype_js = {
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
 	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
+	# @dokos: Payment Order progress strip, checks and bank actions; "Create > Payment Order"
+	"Payment Order": "accounts/doctype/payment_order/payment_order_dokos.js",
+	"Purchase Invoice": "accounts/doctype/purchase_invoice/purchase_invoice_dokos.js",
 }
 doctype_list_js = {
 	"Code List": [
@@ -86,6 +89,8 @@ doctype_list_js = {
 	"Common Code": [
 		"edi/doctype/code_list/code_list_import.js",
 	],
+	# @dokos: "Pay selected" → draft Payment Order
+	"Purchase Invoice": "accounts/doctype/purchase_invoice/purchase_invoice_list_dokos.js",
 }
 
 doctype_css = {

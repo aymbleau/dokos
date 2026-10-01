@@ -45,6 +45,10 @@ def get_matching_payment_order(bank_transaction_name: str) -> str | None:  # @do
 	"""Return the only open Payment Order whose total is the unallocated amount of a withdrawal."""
 	from frappe.query_builder.functions import Abs, Sum
 
+	# A pre-fill suggestion: a missing transaction must not raise an error dialog
+	if not frappe.db.exists("Bank Transaction", bank_transaction_name):
+		return None
+
 	bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
 	bank_transaction.check_permission("read")
 	unallocated_amount = abs(flt(bank_transaction.unallocated_amount))
@@ -63,6 +67,8 @@ def get_matching_payment_order(bank_transaction_name: str) -> str | None:  # @do
 		.where(PaymentOrder.company_bank_account == bank_transaction.bank_account)
 		.where(PaymentOrder.payment_order_type.isin(["Purchase Invoice", "Payment Entry"]))
 		.where(PaymentOrder.status.isnull() | (PaymentOrder.status != "Executed"))
+		# a Released order is matched too, unless its transit account is already cleared
+		.where(PaymentOrder.clearing_journal_entry.isnull() | (PaymentOrder.clearing_journal_entry == ""))
 		.groupby(PaymentOrder.name)
 		.having(Abs(Sum(PaymentOrderReference.amount) - unallocated_amount) < 0.005)
 	).run(pluck=True)
@@ -77,9 +83,13 @@ class PaymentOrderReconciliation:  # @dokos
 	Reconcile all vouchers linked to a Payment Order with a Bank Transaction.
 
 	Flow:
+	  - If the order was released via a transit account, create one Journal Entry
+	    Dr transit / Cr bank on the bank transaction date and reconcile it
+	    (payment_order/services/settlement.py).
 	  - If Payment Entries already exist for the order (created via make_payments_in_batch),
 	    reconcile those PEs with the bank transaction.
-	  - If no PEs exist (direct SEPA flow), create a PE per supplier group, then reconcile.
+	  - If no PEs exist (direct SEPA flow), create a PE per supplier group, dated the bank
+	    transaction date, then reconcile.
 	Warns if some vouchers are already fully reconciled; errors on double-allocation.
 	"""
 
@@ -122,46 +132,27 @@ class PaymentOrderReconciliation:  # @dokos
 			)
 
 	def _create_payment_entries_for_invoices(self) -> list:
-		from itertools import groupby
+		from erpnext.accounts.doctype.payment_order.services.payments import (
+			get_unpaid_references,
+			make_supplier_payment_entries,
+		)
 
-		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
-
-		created = []
-		sorted_refs = sorted(self.payment_order.references, key=lambda r: r.supplier or "")
-
-		for supplier, group in groupby(sorted_refs, key=lambda r: r.supplier):
-			refs = list(group)
-			pe = get_payment_entry(
-				"Purchase Invoice",
-				refs[0].reference_name,
-				party_amount=sum(flt(r.amount) for r in refs),
-				bank_account=self.payment_order.account,
-				reference_date=self.payment_order.posting_date,
-			)
-			supplier_doc = frappe.get_cached_doc("Supplier", supplier)
-			pe.mode_of_payment = supplier_doc.mode_of_payment
-			pe.reference_no = self.payment_order.name
-			pe.reference_date = self.payment_order.posting_date
-
-			for ref in refs[1:]:
-				pe.append(
-					"references",
-					{
-						"reference_doctype": ref.reference_doctype,
-						"reference_name": ref.reference_name,
-						"allocated_amount": ref.amount,
-					},
-				)
-
-			pe.payment_order = self.payment_order.name
-			pe.insert()
-			pe.submit()
-			pe.reload()
-			created.append(pe)
-
-		return created
+		# only the rows no Payment Entry pays yet: the other payment path may have run already.
+		# The payment leaves the bank on the bank transaction date, not on the day it is reconciled.
+		return make_supplier_payment_entries(
+			self.payment_order,
+			get_unpaid_references(self.payment_order),
+			paid_from=self.payment_order.account,
+			posting_date=self.bank_transaction.date,
+			company_bank_account=self.payment_order.company_bank_account,
+		)
 
 	def _build_vouchers(self) -> list[dict]:
+		if self.payment_order.transit_account:
+			from erpnext.accounts.doctype.payment_order.services.settlement import get_clearing_vouchers
+
+			return get_clearing_vouchers(self.payment_order, self.bank_transaction)
+
 		existing_pes = self._get_existing_payment_entries()
 
 		if existing_pes:

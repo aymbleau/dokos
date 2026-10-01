@@ -79,6 +79,8 @@
   "fetch_payment_schedule_in_payment_request",
   "enable_loyalty_point_program",
   "column_break_ctam",
+  "payment_approval_section",
+  "payment_approval_threshold",
   "invoicing_settings_tab",
   "accounts_transactions_settings_section",
   "make_payment_via_journal_entry",
@@ -832,6 +834,19 @@
    "fieldname": "disable_include_dimensions",
    "fieldtype": "Check",
    "label": "Disable \"Consider Accounting Dimension\" Filter"
+  },
+  {
+   "fieldname": "payment_approval_section",
+   "fieldtype": "Section Break",
+   "label": "Payment Approval"
+  },
+  {
+   "default": "0",
+   "description": "Submitted Payment Orders above this amount (in the company currency) must be approved by a user with the Payment Approver role, other than their creator, before their release to the bank. 0 disables the approval.",
+   "fieldname": "payment_approval_threshold",
+   "fieldtype": "Currency",
+   "label": "Payment Approval Threshold",
+   "non_negative": 1
   }
  ],
  "grid_page_length": 50,
@@ -840,7 +855,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-09-04 10:08:30.115003",
+ "modified": "2026-09-30 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",

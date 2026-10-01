@@ -15,17 +15,18 @@
   "company",
   "company_name",
   "bank_account",
+  "transit_account",
   "section_break_7",
   "reference_prefix"
  ],
  "fields": [
   {
-   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
    "fieldname": "creditor_identifier",
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Creditor Identifier",
-   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\""
+   "mandatory_depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')"
   },
   {
    "fieldname": "mode_of_payment",
@@ -65,11 +66,11 @@
   },
   {
    "default": "CORE",
-   "depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
    "fieldname": "instrument",
    "fieldtype": "Select",
    "label": "Instrument",
-   "mandatory_depends_on": "eval:doc.schema == \"pain.008.001.02\"",
+   "mandatory_depends_on": "eval:doc.schema && doc.schema.startsWith('pain.008')",
    "options": "CORE\nB2B"
   },
   {
@@ -77,7 +78,7 @@
    "fieldname": "schema",
    "fieldtype": "Select",
    "label": "Schema",
-   "options": "pain.008.001.02\npain.001.001.03",
+   "options": "pain.008.001.02\npain.008.001.08\npain.001.001.03\npain.001.001.09",
    "reqd": 1
   },
   {
@@ -86,6 +87,14 @@
    "label": "Bank Account",
    "options": "Bank Account",
    "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.schema && (doc.schema.startsWith('pain.001') || doc.schema.startsWith('pain.008'))",
+   "description": "Balance sheet account the payments are booked on when a SEPA file is released to the bank: supplier payments of a Payment Order (pain.001), customer collections of a direct debit (pain.008). It is cleared against the bank account when the bank transaction is reconciled. Leave empty to book the payments at reconciliation.",
+   "fieldname": "transit_account",
+   "fieldtype": "Link",
+   "label": "Transit Account",
+   "options": "Account"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -96,7 +105,7 @@
    "link_fieldname": "settings"
   }
  ],
- "modified": "2024-01-22 11:08:42.574496",
+ "modified": "2026-09-30 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sepa Direct Debit Settings",

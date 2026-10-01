@@ -7,6 +7,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import inspect
 import os
+from typing import ClassVar
 
 import frappe
 
@@ -110,3 +111,162 @@ class TestDokosPaymentOrderExecutionStatus(ERPNextTestSuite):
 			"update_payment_orders_execution_status",
 		):
 			self.assertTrue(callable(getattr(payment_order, name, None)), f"@dokos {name} dropped")
+
+
+class TestDokosPaymentOrderValidation(ERPNextTestSuite):
+	"""@dokos: a Payment Order is validated by ``payment_order/services/validation.py``.
+
+	Upstream's Payment Order has no ``validate``: duplicate references, an invoice already in
+	another open order, an amount above the outstanding or a beneficiary account without IBAN all
+	went through. The checks live in a dokos module so an upstream port of the controller only
+	has the one-line ``validate`` hook to keep."""
+
+	def test_validate_is_wired_to_the_services_module(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+		from erpnext.accounts.doctype.payment_order.services import validation
+
+		source = inspect.getsource(PaymentOrder)
+		self.assertIn("def validate(self)", source, "@dokos PaymentOrder.validate dropped")
+		self.assertIn("validate_payment_order(self", source)
+		for name in ("collect_payment_order_issues", "validate_payment_order"):
+			self.assertTrue(callable(getattr(validation, name, None)), f"@dokos {name} dropped")
+
+	def test_batch_payments_record_their_payment_entry(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+		from erpnext.accounts.doctype.payment_order.services import payments
+
+		source = inspect.getsource(PaymentOrder)
+		self.assertIn("get_unpaid_references(self)", source)
+		self.assertIn("make_supplier_payment_entries(", source)
+		self.assertIn("paid_from=self.account", source)
+		# the shared helper pays each row for its own amount and records its Payment Entry
+		helper = inspect.getsource(payments)
+		self.assertIn("link_payment_entry(entries, payment_entry.name)", helper)
+		self.assertIn('"allocated_amount": row.amount', helper)
+
+
+class TestDokosPaymentOrderRelease(ERPNextTestSuite):
+	"""@dokos: SEPA release of a Payment Order through a transit (clearing) account.
+
+	At release (``payment_order/services/release.py``) the pain.001 file is built by
+	``accounts/sepa/file_builder.py`` and frozen on the order's Sepa Direct Debit record, and every
+	supplier is paid from the transit account of the credit transfer settings, dated the execution
+	date. The bank line is matched with ONE Journal Entry Dr transit / Cr bank
+	(``services/settlement.py``) instead of Payment Entries; a returned transfer is booked by
+	``services/returns.py``. Without transit account, the Payment Entries created at reconciliation
+	are dated on the bank transaction date. Behaviour: payment_order/test_payment_order_release.py."""
+
+	def test_order_actions_are_whitelisted(self):
+		from erpnext.accounts.doctype.payment_order import payment_order
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+
+		for name in ("generate_sepa_file", "release_to_bank", "cancel_release", "record_return"):
+			method = getattr(PaymentOrder, name, None)
+			self.assertTrue(callable(method), f"@dokos PaymentOrder.{name} dropped")
+			self.assertIn(method, frappe.whitelisted, f"PaymentOrder.{name} must stay whitelisted")
+		self.assertIn(payment_order.get_payment_order_file, frappe.whitelisted)
+
+	def test_release_pays_from_the_transit_account(self):
+		from erpnext.accounts.doctype.payment_order.services import release
+
+		source = inspect.getsource(release)
+		self.assertIn("paid_from=transit_account, posting_date=execution_date", source)
+		self.assertIn("for_update=True", source)
+		self.assertIn('order.db_set("status", "Released")', source)
+
+	def test_reconciliation_clears_the_transit_account(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import (
+			PaymentOrderReconciliation,
+			get_matching_payment_order,
+		)
+
+		source = inspect.getsource(PaymentOrderReconciliation)
+		self.assertIn("if self.payment_order.transit_account:", source)
+		self.assertIn("get_clearing_vouchers(self.payment_order, self.bank_transaction)", source)
+		self.assertIn("posting_date=self.bank_transaction.date", source)
+		self.assertIn("clearing_journal_entry", inspect.getsource(get_matching_payment_order))
+
+	def test_bank_transaction_refreshes_orders_of_journal_entries(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		source = inspect.getsource(BankTransaction)
+		self.assertIn("get_payment_orders_for_journal_entries", source)
+		self.assertIn("_journal_entries_before_cancel", source)
+
+	def test_sepa_direct_debit_of_an_order_uses_the_builder(self):
+		from erpnext.accounts.doctype.sepa_direct_debit.sepa_direct_debit import SepaDirectDebit
+
+		source = inspect.getsource(SepaDirectDebit)
+		self.assertIn("return self.write_payment_order_file()", source)
+		self.assertIn("if self.is_payment_order_credit_transfer():", source)
+		self.assertIn("write_sepa_file(self)", source)
+
+	def test_released_orders_stay_in_the_cash_flow_forecast(self):
+		from erpnext.accounts.cash_flow_forecast.providers import payment_orders
+
+		self.assertIn("Released", payment_orders.OPEN_STATUSES)
+		self.assertIn("is_released_via_transit", inspect.getsource(payment_orders.PaymentOrders))
+
+
+class TestDokosPaymentOrderForms(ERPNextTestSuite):
+	"""@dokos: the Payment Order / Purchase Invoice form UX (Scenario A).
+
+	The UI lives in dokos files registered through ``hooks.py`` (``doctype_js`` /
+	``doctype_list_js``) so the upstream controllers stay untouched: an upstream port that rewrites
+	``hooks.py`` or the whitelisted wrappers of ``payment_order.py`` silently removes the progress
+	strip, the checks, the bank actions and "Pay selected". Behaviour:
+	payment_order/test_payment_order.py (TestCreatePaymentOrderFromInvoices) and
+	payment_order/test_payment_order_release.py (TestPaymentOrderPreflight)."""
+
+	FORM_FILES: ClassVar[dict[str, dict[str, str]]] = {
+		"doctype_js": {
+			"Payment Order": "accounts/doctype/payment_order/payment_order_dokos.js",
+			"Purchase Invoice": "accounts/doctype/purchase_invoice/purchase_invoice_dokos.js",
+		},
+		"doctype_list_js": {
+			"Purchase Invoice": "accounts/doctype/purchase_invoice/purchase_invoice_list_dokos.js",
+		},
+	}
+
+	def test_form_and_list_files_are_registered(self):
+		from erpnext import hooks
+
+		for hook, files in self.FORM_FILES.items():
+			registered = getattr(hooks, hook)
+			for doctype, path in files.items():
+				paths = registered.get(doctype)
+				paths = paths if isinstance(paths, list) else [paths]
+				self.assertIn(path, paths, f"@dokos {hook}[{doctype!r}] must load {path}")
+				self.assertTrue(
+					os.path.exists(frappe.get_app_path("erpnext", path)), f"@dokos {path} is missing"
+				)
+
+	def test_form_endpoints_are_whitelisted(self):
+		from erpnext.accounts.doctype.payment_order import payment_order
+
+		for name in ("get_preflight", "create_payment_order_from_invoices", "set_reference_bank_details"):
+			method = getattr(payment_order, name, None)
+			self.assertTrue(callable(method), f"@dokos payment_order.{name} dropped")
+			self.assertIn(method, frappe.whitelisted, f"payment_order.{name} must stay whitelisted")
+
+	def test_order_summary_and_row_due_date(self):
+		from erpnext.accounts.doctype.payment_order.payment_order import PaymentOrder
+		from erpnext.accounts.doctype.purchase_invoice import mapper
+
+		self.assertIn("set_order_summary(self)", inspect.getsource(PaymentOrder))
+		self.assertIn('"due_date": source.due_date', inspect.getsource(mapper.make_payment_order))
+		meta = frappe.get_meta("Payment Order")
+		for fieldname in ("total_amount", "number_of_transfers"):
+			self.assertTrue(meta.has_field(fieldname), f"@dokos Payment Order.{fieldname} dropped")
+		self.assertEqual(meta.get_label("posting_date"), "Execution Date")
+		reference_meta = frappe.get_meta("Payment Order Reference")
+		self.assertTrue(reference_meta.has_field("due_date"))
+		# a draft may wait for its bank details ("Add bank details"): submit checks them instead
+		self.assertFalse(reference_meta.get_field("bank_account").reqd)
+
+	def test_upstream_controller_no_longer_exposes_the_retired_buttons(self):
+		path = frappe.get_app_path("erpnext", "accounts/doctype/payment_order/payment_order.js")
+		with open(path) as f:
+			source = f.read()
+		self.assertNotIn('__("Journal entries for one supplier")', source)
+		self.assertNotIn('__("Sepa Credit Transfer")', source)

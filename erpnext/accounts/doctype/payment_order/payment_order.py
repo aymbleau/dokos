@@ -1,12 +1,10 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
-from itertools import groupby
-
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, get_url_to_form, nowdate
+from frappe.utils import get_url_to_form, nowdate
 
 from erpnext.accounts.party import get_party_account
 
@@ -26,19 +24,39 @@ class PaymentOrder(Document):
 
 		account: DF.Data | None
 		amended_from: DF.Link | None
+		approval_status: DF.Literal["", "Not Required", "Pending", "Approved"]
+		approved_by: DF.Link | None
+		approved_on: DF.Datetime | None
+		clearing_journal_entry: DF.Link | None
 		company: DF.Link
 		company_bank: DF.Link | None
 		company_bank_account: DF.Link
 		naming_series: DF.Literal["PMO-"]
+		number_of_transfers: DF.Int
 		party: DF.Link | None
 		payment_order_type: DF.Literal["", "Payment Request", "Payment Entry", "Purchase Invoice"]
 		posting_date: DF.Date | None
 		references: DF.Table[PaymentOrderReference]
-		status: DF.Literal["", "Payment Ordered", "Partially Executed", "Executed"]
+		sepa_file: DF.Link | None
+		status: DF.Literal["", "Payment Ordered", "Released", "Partially Executed", "Executed"]
+		total_amount: DF.Currency
+		transit_account: DF.Link | None
 	# end: auto-generated types
 
+	def validate(self):  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.summary import set_order_summary
+		from erpnext.accounts.doctype.payment_order.services.validation import validate_payment_order
+
+		set_order_summary(self)
+		action = getattr(self, "_action", "save")
+		if action in ("save", "submit"):
+			validate_payment_order(self, for_submit=action == "submit")
+
 	def on_submit(self):
+		from erpnext.accounts.doctype.payment_order.services.approval import set_approval_status  # @dokos
+
 		self.update_payment_status()
+		set_approval_status(self)  # @dokos
 
 	def on_cancel(self):
 		self.update_payment_status(cancel=True)
@@ -60,103 +78,159 @@ class PaymentOrder(Document):
 
 		# @dokos: mettre à jour le statut de l'ordre lui-même
 		self.db_set("status", "Payment Ordered" if not cancel else "")
+		for d in self.references:  # @dokos
+			d.db_set("execution_status", "Ordered" if not cancel else "", update_modified=False)
 
 	@frappe.whitelist()
 	def check_execution_status(self) -> str | None:  # @dokos
 		"""
-		Update the Payment Order status based on the bank reconciliation state of its references.
+		Update the Payment Order status, and its rows', from the bank reconciliation of its references.
 
 		A reference is executed once its payment is reconciled with a bank transaction:
+		- order released via a transit account: its clearing Journal Entry is reconciled
 		- Payment Entry: the entry has no unreconciled amount left
 		- Purchase Invoice: the invoice has no outstanding amount left and every submitted
 		  Payment Entry allocated to it has no unreconciled amount left
 
 		The payments don't need to be linked to the order, so invoices paid and reconciled
 		one by one from the bank reconciliation page are taken into account too.
+		Returned references are never executed (see services/execution.py).
 		"""
+		from erpnext.accounts.doctype.payment_order.services.execution import (
+			get_order_status,
+			get_row_execution_statuses,
+		)
+
 		if self.payment_order_type not in ("Purchase Invoice", "Payment Entry"):
 			return None
 
-		total = len(self.references)
-		if not total:
+		if not self.references:
 			return None
 
-		executed = get_executed_references(self.references)
-		settled = sum(1 for ref in self.references if (ref.reference_doctype, ref.reference_name) in executed)
+		statuses = get_row_execution_statuses(self)
+		for ref in self.references:
+			if ref.execution_status != statuses[ref.name]:
+				ref.db_set("execution_status", statuses[ref.name], update_modified=False)
 
-		if settled == 0:
-			new_status = "Payment Ordered"
-		elif settled < total:
-			new_status = "Partially Executed"
-		else:
-			new_status = "Executed"
-
+		new_status = get_order_status(self, statuses)
 		if self.status != new_status:
 			self.db_set("status", new_status)
 		return new_status
 
 	@frappe.whitelist()
 	def make_payments_in_batch(self):
-		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+		from erpnext.accounts.doctype.payment_order.services.payments import (  # @dokos
+			get_unpaid_references,
+			make_supplier_payment_entries,
+		)
 
-		sorted_payment_rows = sorted(self.references, key=lambda x: x.supplier)
-		for supplier, group in groupby(sorted_payment_rows, lambda x: x.supplier):
-			entries = list(group)
-			supplier_doc = frappe.get_doc("Supplier", supplier)
-			payment_entry = get_payment_entry(
-				"Purchase Invoice",
-				entries[0].reference_name,
-				party_amount=sum(flt(entry.amount) for entry in entries),
-				reference_date=self.posting_date,
-			)
-			payment_entry.mode_of_payment = supplier_doc.mode_of_payment
+		# @dokos: a released order is paid from its transit account (or at reconciliation)
+		if self.status == "Released" or self.transit_account:
+			frappe.throw(_("This Payment Order is released to the bank: its payments are already booked"))
 
-			for entry in entries[1:]:
-				payment_entry.append(
-					"references",
-					{
-						"reference_doctype": entry.reference_doctype,
-						"reference_name": entry.reference_name,
-						"allocated_amount": entry.amount,
-					},
-				)
+		# @dokos: only the rows no Payment Entry pays yet, so the action can run twice
+		unpaid_rows = get_unpaid_references(self)
+		if not unpaid_rows:
+			frappe.msgprint(_("Every reference of this Payment Order is already paid"))
+			return
 
-			payment_entry.reference_no = supplier[:10] + "/" + self.name  # Must be limited to 35 characters
-			payment_entry.reference_date = self.posting_date
-			payment_entry.payment_order = self.name
-			payment_entry.insert()
-			payment_entry.submit()
+		# @dokos: one entry per supplier from the order's bank account, each row for its own amount
+		make_supplier_payment_entries(
+			self, unpaid_rows, paid_from=self.account, company_bank_account=self.company_bank_account
+		)
 
 	@frappe.whitelist()
 	def make_sepa_credit_transfer(self):
-		settings = frappe.db.get_value(
-			"Sepa Direct Debit Settings", {"company": self.company, "schema": "pain.001.001.03"}
-		)
-		if not settings:
-			frappe.throw(
-				_(
-					"Please create a <a href='{0}'>Sepa Direct Debit Settings</a> document to configure the generation of your XML file"
-				).format(get_url_to_form("Sepa Direct Debit Settings"))
-			)
+		# @dokos: one file record per order (Payment Order.sepa_file), any pain.001 schema,
+		# resolved from the order's company bank account
+		from erpnext.accounts.doctype.payment_order.services.release import get_or_create_file_record
 
-		sepa_file = frappe.new_doc("Sepa Direct Debit")
-		sepa_file.payment_order = self.name
-		sepa_file.company = self.company
-		sepa_file.settings = settings
-		sepa_file.currency = frappe.db.get_value("Account", self.account, "account_currency")
+		self.check_permission("submit")
+		return get_or_create_file_record(self).name
 
-		for reference in self.references:
-			sepa_file.append(
-				"payment_entries",
-				{
-					"payment_document": reference.reference_doctype,
-					"payment_entry": reference.reference_name,
-					"against_account": reference.supplier,
-					"amount": reference.amount,
-				},
-			)
+	@frappe.whitelist()
+	def generate_sepa_file(self) -> str | None:  # @dokos
+		"""(Re)build the draft SEPA file of the order and return its URL."""
+		from erpnext.accounts.doctype.payment_order.services.release import generate_sepa_file, get_file_url
 
-		sepa_file.insert()
+		return get_file_url(generate_sepa_file(self.name).name)
+
+	@frappe.whitelist()
+	def release_to_bank(self) -> dict:  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.release import release_payment_order
+
+		return release_payment_order(self.name)
+
+	@frappe.whitelist()
+	def cancel_release(self) -> None:  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.release import cancel_release
+
+		cancel_release(self.name)
+
+	@frappe.whitelist()
+	def record_return(
+		self,
+		reference_row_name: str,
+		bank_transaction: str | None = None,
+		reason_code: str | None = None,
+		posting_date: str | None = None,
+	) -> str:  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.returns import record_return
+
+		return record_return(self.name, reference_row_name, bank_transaction, reason_code, posting_date)
+
+
+@frappe.whitelist()
+def get_payment_order_file(payment_order: str) -> str | None:  # @dokos
+	"""URL of the SEPA file of a Payment Order."""
+	from erpnext.accounts.doctype.payment_order.services.release import get_file_url
+
+	frappe.has_permission("Payment Order", "read", doc=payment_order, throw=True)
+	return get_file_url(frappe.db.get_value("Payment Order", payment_order, "sepa_file"))
+
+
+@frappe.whitelist()
+def get_preflight(name: str) -> dict:  # @dokos
+	"""Stage, next step, checks and available actions of a Payment Order (form progress strip)."""
+	from erpnext.accounts.doctype.payment_order.services.preflight import get_preflight
+
+	return get_preflight(name)
+
+
+@frappe.whitelist()
+def approve_payment_order(name: str) -> None:  # @dokos
+	"""Approve an order above the approval threshold (Payment Approver, not its creator)."""
+	from erpnext.accounts.doctype.payment_order.services.approval import approve_payment_order
+
+	approve_payment_order(name)
+
+
+@frappe.whitelist()
+def create_payment_order_from_invoices(
+	invoices: list[str] | str, company_bank_account: str, execution_date: str | None = None
+) -> str:  # @dokos
+	"""Draft Payment Order paying the Purchase Invoices selected in their list ("Pay selected")."""
+	from erpnext.accounts.doctype.payment_order.services.creation import (
+		create_payment_order_from_invoices,
+	)
+
+	if isinstance(invoices, str):
+		invoices = frappe.parse_json(invoices)
+	return create_payment_order_from_invoices(invoices, company_bank_account, execution_date)
+
+
+@frappe.whitelist()
+def set_reference_bank_details(
+	payment_order: str,
+	reference_row: str,
+	iban: str,
+	bic: str | None = None,
+	bank: str | None = None,
+) -> str:  # @dokos
+	"""The "Add bank details" fix of the Payment Order checks (a missing IBAN or bank account)."""
+	from erpnext.accounts.doctype.payment_order.services.bank_details import set_reference_bank_details
+
+	return set_reference_bank_details(payment_order, reference_row, iban, bic, bank)
 
 
 def _readable_payment_order(filters: dict) -> str | None:
@@ -348,6 +422,32 @@ def get_payment_orders_for_payment_entries(payment_entries: list[str] | set[str]
 	).run(pluck=True)
 
 	return set(linked_orders) | set(referencing_orders)
+
+
+def get_payment_orders_for_journal_entries(journal_entries: list[str] | set[str]) -> set[str]:  # @dokos
+	"""Return the submitted Payment Orders cleared or returned by the given Journal Entries."""
+	if not journal_entries:
+		return set()
+
+	journal_entries = list(journal_entries)
+	PaymentOrder = frappe.qb.DocType("Payment Order")
+	PaymentOrderReference = frappe.qb.DocType("Payment Order Reference")
+
+	cleared = (
+		frappe.qb.from_(PaymentOrder)
+		.select(PaymentOrder.name)
+		.where(PaymentOrder.docstatus == 1)
+		.where(PaymentOrder.clearing_journal_entry.isin(journal_entries))
+	).run(pluck=True)
+	returned = (
+		frappe.qb.from_(PaymentOrderReference)
+		.select(PaymentOrderReference.parent)
+		.distinct()
+		.where(PaymentOrderReference.parenttype == "Payment Order")
+		.where(PaymentOrderReference.docstatus == 1)
+		.where(PaymentOrderReference.return_journal_entry.isin(journal_entries))
+	).run(pluck=True)
+	return set(cleared) | set(returned)
 
 
 def update_payment_orders_execution_status(payment_orders: set[str]) -> None:  # @dokos
