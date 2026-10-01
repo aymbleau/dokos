@@ -276,6 +276,8 @@ Stock / product bundle
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
 - stock_controller.submit_quality_inspection (guided QI dialog endpoint; upstream PR #59049 /
   MR !12249 pasted get_first_serial_id over it)             -> HERE (TestDokosStockEntryQualityInspection)
+- Serial and Batch Bundle follows a name_after_submit voucher's submit rename (db_set link
+  never evicts the dynamic-link cache; MR !12249 CI)      -> HERE (TestDokosBundleFollowsSubmitRename)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
   upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
   that raises/catches them lands an unresolvable import  -> HERE (TestDokosStockExceptionsModule)
@@ -1010,6 +1012,7 @@ from erpnext.tests.dokos_specificities.setup import (
 from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBomStockAnalysis,
+	TestDokosBundleFollowsSubmitRename,
 	TestDokosGetItemDetailsPermission,
 	TestDokosItemFormLayout,
 	TestDokosPerpetualInventoryDefault,
@@ -1064,6 +1067,7 @@ __all__ = [
 	"TestDokosBomSecondaryItemCostAllocation",
 	"TestDokosBomSecondaryItemLegacyFields",
 	"TestDokosBomStockAnalysis",
+	"TestDokosBundleFollowsSubmitRename",
 	"TestDokosCashFlowForecastWiring",
 	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCompanyRegionalValidation",

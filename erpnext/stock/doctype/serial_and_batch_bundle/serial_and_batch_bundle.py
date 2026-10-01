@@ -10,6 +10,7 @@ import frappe
 import frappe.query_builder
 from frappe import _, _dict, bold
 from frappe.model.document import Document
+from frappe.model.dynamic_links import invalidate_distinct_link_doctypes  # @dokos
 from frappe.model.naming import make_autoname
 from frappe.query_builder.functions import Concat_ws, Max, Sum
 from frappe.utils import (
@@ -1007,6 +1008,13 @@ class SerialandBatchBundle(Document):
 
 		if values_to_set:
 			self.db_set(values_to_set)
+
+		# @dokos: name_after_submit vouchers (Sales/Purchase Invoice) are renamed on submit, and
+		# rename_dynamic_links only rewrites voucher_no for voucher types in the cached distinct
+		# voucher_type list. db_set skips link validation, so a first bundle of that type never
+		# evicts the cache and keeps the draft name -> SLE "bundle does not belong to voucher".
+		if values_to_set.get("voucher_no") and self.voucher_type:
+			invalidate_distinct_link_doctypes(self.doctype, "voucher_type", self.voucher_type)
 
 		self.calculate_total_qty(save=True)
 

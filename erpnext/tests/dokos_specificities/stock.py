@@ -597,3 +597,36 @@ class TestDokosItemFormLayout(ERPNextTestSuite):
 					f"{seen.get(label)!r}; both show up identically in the Item filter selector",
 				)
 				seen[label] = child_df["fieldname"]
+
+
+class TestDokosBundleFollowsSubmitRename(ERPNextTestSuite):
+	"""A Sales Invoice is ``name_after_submit``: its bundle must follow the submit rename.
+
+	The bundle is inserted without ``voucher_no`` and linked later by ``db_set``, which never
+	evicts frappe's cached distinct ``voucher_type`` list. ``rename_dynamic_links`` then skips the
+	bundle and the SLE rejects it (MR !12249 CI). Simulate the stale cache a fresh site has.
+	"""
+
+	def test_serial_bundle_follows_sales_invoice_rename(self):
+		from frappe.model.dynamic_links import _dynamic_link_map_key
+
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+
+		item = make_item(
+			"_Test Dokos Renamed Voucher Serial Item",
+			{"has_serial_no": 1, "serial_no_series": "DKRV-.#####", "is_stock_item": 1},
+		).name
+		make_stock_entry(item_code=item, qty=1, rate=100, to_warehouse="_Test Warehouse - _TC")
+		serial = frappe.get_all(
+			"Serial No", filters={"item_code": item, "status": "Active"}, pluck="name", limit=1
+		)[0]
+
+		frappe.cache.set_value(
+			_dynamic_link_map_key("Serial and Batch Bundle", "voucher_type"), ["Stock Entry"]
+		)
+		si = create_sales_invoice(item_code=item, qty=1, serial_no=[serial], update_stock=1)
+
+		bundle = si.items[0].serial_and_batch_bundle
+		self.assertEqual(frappe.db.get_value("Serial and Batch Bundle", bundle, "voucher_no"), si.name)
