@@ -45,14 +45,14 @@ def get_setup_stages(args=None):  # nosemgrep
 		},
 	]
 
-	if args.get("setup_demo"):
-		stages.append(
-			{
-				"status": _("Adding demo data"),
-				"fail_msg": _("We couldn't add the demo data"),
-				"tasks": [{"fn": setup_demo, "args": args, "fail_msg": _("We couldn't add the demo data")}],
-			}
-		)
+	# if args.get("setup_demo"): @dokos
+	# 	stages.append(
+	# 		{
+	# 			"status": _("Adding demo data"),
+	# 			"fail_msg": _("We couldn't add the demo data"),
+	# 			"tasks": [{"fn": setup_demo, "args": args, "fail_msg": _("We couldn't add the demo data")}],
+	# 		}
+	# 	)
 
 	return stages
 
