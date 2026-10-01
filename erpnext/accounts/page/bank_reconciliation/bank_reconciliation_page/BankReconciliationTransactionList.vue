@@ -17,8 +17,14 @@
 			:search-fields="['description', 'reference_number', 'bank_party_name']"
 			:search-placeholder="__('Search description, reference or party')"
 			:placeholder="__('No data available for this period')"
+			:row-filter="direction_filter"
 			@update:selection="onSelectionChange"
-		/>
+		>
+			<!-- @dokos: money in / money out filter -->
+			<template #toolbar>
+				<div ref="direction_tabs_ref"></div>
+			</template>
+		</ReconciliationTable>
 
 		<div class="rec-panel-actions">
 			<button
@@ -52,7 +58,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import ReconciliationTable from "./ReconciliationTable.vue";
 import { show_auto_reconciliation_proposals } from "../auto_reconciliation_proposals.js"; // @dokos
 
@@ -90,6 +96,32 @@ const filters = [
 	{ value: "Reconciled", label: __("Reconciled", null, "Bank Transaction") },
 ];
 const filter_tabs_ref = ref(null);
+
+// @dokos: money in / money out filter over the loaded rows (v5 has no server pagination),
+// keyed on the bank line's own sign: a reconciled line's amount nets to zero
+const movement = (row) => flt(row.credit) - flt(row.debit);
+const money_direction = ref("All");
+const direction_tabs_ref = ref(null);
+const directions = [
+	{ value: "All", label: __("All") },
+	{
+		value: "In",
+		label: __("Money in"),
+		icon_left: "arrow-down-left",
+		css_class: "rec-direction-in",
+	},
+	{
+		value: "Out",
+		label: __("Money out"),
+		icon_left: "arrow-up-right",
+		css_class: "rec-direction-out",
+	},
+];
+const direction_filter = computed(() => {
+	if (money_direction.value == "In") return (row) => movement(row) > 0;
+	if (money_direction.value == "Out") return (row) => movement(row) < 0;
+	return null;
+});
 
 const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
 // @dokos: one money format for the whole page (the currency's own precision)
@@ -296,7 +328,12 @@ function auto_reconciliation() {
 	frappe
 		.xcall(
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
-			{ bank_transactions: tableData.value }
+			// @dokos: only the transactions the direction filter shows
+			{
+				bank_transactions: direction_filter.value
+					? tableData.value.filter(direction_filter.value)
+					: tableData.value,
+			}
 		)
 		.then(async (summary) => {
 			show_auto_reconciliation_summary(summary); // @dokos
@@ -544,6 +581,16 @@ onMounted(() => {
 			on_change: (value) => change_filter({ value }),
 		})
 	);
+	// @dokos: money in / money out filter
+	$(direction_tabs_ref.value).append(
+		erpnext.dokos.ui.tab_buttons({
+			label: __("Transaction direction"),
+			type: "ghost",
+			options: directions,
+			value: money_direction.value,
+			on_change: (value) => (money_direction.value = value),
+		})
+	);
 	get_transaction_list();
 });
 
@@ -558,6 +605,24 @@ defineExpose({
 	display: flex;
 	flex-direction: column;
 	gap: calc(var(--dk-space) * 3);
+}
+
+/* @dokos: money in / money out, label and arrow in the direction's colour;
+   the tabs are appended outside Vue, hence :deep */
+.transactions-table :deep(.es-pill.rec-direction-in) {
+	color: var(--text-on-green);
+	--icon-stroke: currentColor;
+}
+.transactions-table :deep(.es-pill.rec-direction-out) {
+	color: var(--text-on-red);
+	--icon-stroke: currentColor;
+}
+/* text-on-* turn near-white in dark, and the ink tokens are too light for small text in light */
+[data-theme="dark"] .transactions-table :deep(.es-pill.rec-direction-in) {
+	color: var(--ink-green-3);
+}
+[data-theme="dark"] .transactions-table :deep(.es-pill.rec-direction-out) {
+	color: var(--ink-red-4);
 }
 
 /* cash flow category chips rendered inside the child table */

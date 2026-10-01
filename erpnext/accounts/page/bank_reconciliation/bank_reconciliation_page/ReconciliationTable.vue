@@ -1,6 +1,6 @@
 <template>
 	<div class="rec-table">
-		<div v-if="searchFields.length || togglableColumns.length" class="rec-table__toolbar">
+		<div v-if="searchFields.length || togglableColumns.length || $slots.toolbar" class="rec-table__toolbar">
 			<div v-if="searchFields.length" class="rec-search">
 				<span class="rec-search__icon" aria-hidden="true" v-html="icons.search"></span>
 				<input
@@ -11,6 +11,8 @@
 					:aria-label="searchPlaceholder || __('Search')"
 				/>
 			</div>
+			<!-- @dokos: extra filters next to the search (the money in / money out pills) -->
+			<slot name="toolbar"></slot>
 			<div v-if="togglableColumns.length" ref="columnsMenuRef" class="rec-columns">
 				<button
 					type="button"
@@ -162,6 +164,11 @@ const props = defineProps({
 		type: String,
 		default: "",
 	},
+	// @dokos: client-side row filter (money in / money out)
+	rowFilter: {
+		type: Function,
+		default: null,
+	},
 });
 
 const emit = defineEmits(["update:selection"]);
@@ -230,13 +237,15 @@ const emptyStateHtml = computed(
 
 const emptyMessage = computed(() => {
 	if (props.rows.length && searchQuery.value) return __("No match for your search");
+	if (props.rows.length && props.rowFilter) return __("No transactions match this filter"); // @dokos
 	return props.placeholder || __("No data available");
 });
 
 const filteredRows = computed(() => {
+	const rows = props.rowFilter ? props.rows.filter(props.rowFilter) : props.rows; // @dokos
 	const q = searchQuery.value.trim().toLowerCase();
-	if (!q || !props.searchFields.length) return props.rows;
-	return props.rows.filter((row) =>
+	if (!q || !props.searchFields.length) return rows;
+	return rows.filter((row) =>
 		props.searchFields.some((field) => {
 			const value = row[field];
 			return value != null && String(value).toLowerCase().includes(q);
@@ -323,6 +332,20 @@ function toggleSelectAll() {
 	selectedKeys.value = next;
 	emitSelection();
 }
+
+// @dokos: rows hidden by the row filter must not stay selected, actions apply to the selection
+watch(
+	() => props.rowFilter,
+	(rowFilter) => {
+		if (!rowFilter) return;
+		const visibleKeys = new Set(props.rows.filter(rowFilter).map((row) => row[props.rowKey]));
+		const next = new Set([...selectedKeys.value].filter((key) => visibleKeys.has(key)));
+		if (next.size !== selectedKeys.value.size) {
+			selectedKeys.value = next;
+			emitSelection();
+		}
+	}
+);
 
 // New data set => stale selection no longer applies.
 watch(
