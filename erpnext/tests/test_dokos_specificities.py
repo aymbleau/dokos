@@ -274,6 +274,8 @@ Stock / product bundle
   to upstream's version-less `product_bundle_qty_map[item_code]` lookup -> guaranteed KeyError)
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
+- stock_controller.submit_quality_inspection (guided QI dialog endpoint; upstream PR #59049 /
+  MR !12249 pasted get_first_serial_id over it)             -> HERE (TestDokosStockEntryQualityInspection)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
   upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
   that raises/catches them lands an unresolvable import  -> HERE (TestDokosStockExceptionsModule)
@@ -389,7 +391,8 @@ Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clo
 - crm_activities keeps its dokos layout (task/event history sections)      -> HERE (TestDokosCrmActivitiesTemplateEscaping)
 - crm_activities name (PR #58273) and subject (PR #58286) interpolations escaped via
   frappe.utils.escape_html                                                -> HERE (TestDokosCrmActivitiesTemplateEscaping)
-- POS returned-serial lookup case-folds serial_no              -> HERE (TestDokosPostgresQueryParity)
+- POS returned-serial lookup case-folds serial_no (since PR #59049 via SerialBatchIdentity's
+  Postgres Lower() key)                                          -> HERE (TestDokosPostgresQueryParity)
 - lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
 
 Postgres savepoint series (PR #56630) — drift in the per-row savepoint commits
@@ -429,6 +432,9 @@ Item / pricing dashboard
 - get_item_prices scopes to the requested item_code / rejects a filterless call -> HERE (TestDokosItemPricingDashboard)
 - the row cap stays opt-in (`limit`); the dashboard fetches every price -> HERE (TestDokosItemPricingDashboard)
   + inline // @dokos in stock/doctype/item/item.js (the EmbeddedList xcall must pass `limit`)
+- get_item_prices exposes `batch_number` (Batch hash-named since upstream PR #59049) for the
+  dashboard label                                             -> HERE (TestDokosItemPricingDashboard)
+  + inline // @dokos in public/js/utils/item_pricing_dashboard.js
 - Item Prices report "Stock Items Only" filter (upstream PR #59463 / MR !12106 overwrote it with
   the company-restriction condition)                         -> HERE (TestDokosItemPricesStockItemsFilter)
   + inline // @dokos in stock/report/item_prices/item_prices.js

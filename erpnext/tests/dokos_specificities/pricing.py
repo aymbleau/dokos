@@ -175,6 +175,39 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 		self.assertEqual(len(unlimited["prices"]), 3)
 		self.assertFalse(unlimited["has_more_by_price_list"][price_list])
 
+	def test_get_item_prices_exposes_the_physical_batch_number(self):
+		# @dokos: upstream PR #59049 made Batch hash-named, so ``batch_no`` is an opaque ID.
+		# The dashboard's dimension label renders ``batch_number`` (the physical batch_id);
+		# without it every batch-specific price shows a random hash.
+		from erpnext.stock.doctype.item.item import get_item_prices
+
+		item = _ensure_item("_Test Dokos Pricing Batch Item")
+		frappe.db.set_value("Item", item, "has_batch_no", 1)
+		batch = frappe.get_doc(
+			{"doctype": "Batch", "item": item, "batch_id": "_TEST-DOKOS-PRICE-BATCH"}
+		).insert(ignore_permissions=True)
+		price_list = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Selling PL"}, {"selling": 1, "currency": "INR"}
+		)
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item,
+				"price_list": price_list,
+				"price_list_rate": 10,
+				"batch_no": batch.name,
+			}
+		).insert(ignore_permissions=True)
+
+		for result in (
+			get_item_prices(item_code=item),
+			get_item_prices(item_code=item, limit=5),
+			get_item_prices(item_code=item, price_lists=[price_list]),
+		):
+			rows = [p for p in result["prices"] if p.get("batch_no") == batch.name]
+			self.assertTrue(rows)
+			self.assertEqual(rows[0].get("batch_number"), "_TEST-DOKOS-PRICE-BATCH")
+
 
 class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
 	"""@dokos: ``get_item_price()`` orders candidate Item Prices by *specificity*:

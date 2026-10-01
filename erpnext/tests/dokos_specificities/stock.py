@@ -106,6 +106,19 @@ class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 		# a doctype not in the map and not Stock Entry still returns nothing (control)
 		self.assertEqual(check_item_quality_inspection("Material Request", 0, items), [])
 
+	def test_guided_dialog_submit_endpoint_is_whitelisted(self):
+		# @dokos: quality_inspection_dialog.js submits each draft QI through this endpoint.
+		# Upstream PR #59049's port pasted get_first_serial_id over it -> the dialog's
+		# "Submit" button raised "method not found".
+		from erpnext.controllers import stock_controller
+
+		fn = getattr(stock_controller, "submit_quality_inspection", None)
+		self.assertTrue(
+			fn in frappe.whitelisted, "submit_quality_inspection dropped or no longer whitelisted"
+		)
+		js = Path(frappe.get_app_path("erpnext", "public/js/controllers/quality_inspection_dialog.js"))
+		self.assertIn("erpnext.controllers.stock_controller.submit_quality_inspection", js.read_text())
+
 	def test_item_level_delivery_flag_forces_qi_on_excluded_purpose(self):
 		"""@dokos: because Stock Entry is in INSPECTION_FIELDNAME_MAP, the item-level
 		``inspection_required_before_delivery`` flag forces a Quality Inspection even for a

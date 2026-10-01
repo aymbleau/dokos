@@ -1930,7 +1930,7 @@ def get_item_prices(
 				has_more_by_price_list[pl] = False
 			prices.extend(pl_rows)
 
-		return {"prices": prices, "has_more_by_price_list": has_more_by_price_list}
+		return {"prices": _add_batch_numbers(prices), "has_more_by_price_list": has_more_by_price_list}
 
 	query = base_query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
 
@@ -1940,10 +1940,22 @@ def get_item_prices(
 	if limit:
 		limit = cint(limit)
 		prices = query.limit(limit + 1).run(as_dict=True)
-		return {"prices": prices[:limit], "has_more": len(prices) > limit}
+		return {"prices": _add_batch_numbers(prices[:limit]), "has_more": len(prices) > limit}
 
 	prices = query.run(as_dict=True)
-	return {"prices": prices, "has_more": False}
+	return {"prices": _add_batch_numbers(prices), "has_more": False}
+
+
+def _add_batch_numbers(prices):
+	"""@dokos: Batch is hash-named since upstream PR #59049, so ``batch_no`` is an opaque ID.
+	Expose the physical batch number as ``batch_number`` for the pricing dashboard label."""
+	batch_numbers = SerialBatchIdentity("Batch").get_number_map(
+		[row.batch_no for row in prices if row.get("batch_no")]
+	)
+	for row in prices:
+		if row.get("batch_no"):
+			row.batch_number = batch_numbers.get(row.batch_no) or row.batch_no
+	return prices
 
 
 @frappe.whitelist()

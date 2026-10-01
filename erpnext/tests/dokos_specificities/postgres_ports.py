@@ -151,7 +151,9 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	- queries.item_query / get_project_name: Locate() ranking wrapped in Lower() (case-fold)
 	- pick_list.get_pending_work_orders: WO-name Locate() ranking wrapped in Lower()
 	- pick_list.get_pick_list_query: joined Sales Order customer added to GROUP BY
-	- pos_invoice.validate_return_items_qty: returned-serial lookup case-folds both operands
+	- pos_invoice.validate_return_serial_nos: returned serials resolve through
+	  SerialBatchIdentity, which case-folds on Postgres (upstream PR #59049 replaced the
+	  dokos Lower(POI.serial_no) lookup with this upstream-native equivalent)
 	- lead_conversion_time.get_communication_details: empty first-contact result guarded
 	- queries.get_purchase_receipts / get_purchase_invoices: keep name + title + posting_date
 	  in the SELECT (the Asset-form link-dropdown description); the qb conversion (PR #56249)
@@ -202,13 +204,20 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 		)
 
 	def test_pos_returned_serial_lookup_is_case_folded(self):
-		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+		from frappe.query_builder.functions import Lower
 
-		src = self._src(POSInvoice.validate_return_items_qty)
-		self.assertIn(
-			"Lower(POI.serial_no)",
-			src,
-			"@dokos Postgres parity: returned-serial lookup must Lower() the stored serial_no",
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+		from erpnext.stock.serial_batch_identity import SerialBatchIdentity
+
+		# the return check compares resolved Serial No IDs, never raw POI.serial_no text
+		src = self._src(POSInvoice.validate_return_serial_nos)
+		self.assertIn("get_serial_batch_list_from_item", src)
+		self.assertNotIn(".serial_no ==", src)
+		# and the number -> ID resolution must case-fold on Postgres
+		with patch.object(frappe.db, "db_type", "postgres"):
+			key = SerialBatchIdentity("Serial No")._number_key(frappe.qb.DocType("Serial No").serial_no)
+		self.assertIsInstance(
+			key, Lower, "@dokos Postgres parity: serial number matching must Lower() on Postgres"
 		)
 
 	def test_purchase_receipt_invoice_queries_keep_description_columns(self):
