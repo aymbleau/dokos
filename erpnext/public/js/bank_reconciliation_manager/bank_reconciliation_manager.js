@@ -1,3 +1,5 @@
+import { show_auto_reconciliation_proposals } from "../../../accounts/page/bank_reconciliation/auto_reconciliation_proposals.js"; // @dokos
+
 frappe.provide("erpnext.accounts");
 
 erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
@@ -555,14 +557,28 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 				bank_transactions: this.checked_items,
 			},
 			callback: (r) => {
-				console.log(r.message);
 				if (!r.exc) {
-					frappe.show_alert({
-						message: __(`Automatic reconciliation completed`),
-						indicator: "green",
-					});
+					// @dokos
+					const summary = r.message || {};
+					let message = __("Automatic reconciliation completed");
+					if (summary.skipped) {
+						message +=
+							"<br>" +
+							__("{0} transaction(s) left for manual reconciliation (ambiguous match)", [
+								summary.skipped,
+							]);
+					}
+					if (summary.proposals?.length) {
+						message += "<br>" + __("{0} proposal(s) to review", [summary.proposals.length]);
+					}
+					const needs_attention = summary.skipped || summary.proposals?.length;
+					frappe.show_alert({ message, indicator: needs_attention ? "orange" : "green" });
 					this.render_transaction_list();
 					this.list_view.refresh();
+					show_auto_reconciliation_proposals(summary.proposals, () => {
+						this.render_transaction_list();
+						this.list_view.refresh();
+					});
 				}
 			},
 		});

@@ -79,6 +79,7 @@
 <script setup>
 import { ref, watch, onMounted, onUnmounted } from "vue";
 import ReconciliationTable from "./ReconciliationTable.vue";
+import { show_auto_reconciliation_proposals } from "../auto_reconciliation_proposals.js"; // @dokos
 
 const props = defineProps({
 	bank_account: {
@@ -344,14 +345,32 @@ async function auto_reconciliation() {
 	auto_reconciling.value = true;
 	frappe.show_alert({ message: __("Automatic reconciliation in progress"), indicator: "green" });
 	try {
-		await frappe.xcall(
+		const summary = await frappe.xcall(
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
 			{ bank_transactions: tableData.value }
 		);
+		show_auto_reconciliation_summary(summary); // @dokos
 		await get_transaction_list();
+		show_auto_reconciliation_proposals(summary?.proposals, get_transaction_list); // @dokos
 	} finally {
 		auto_reconciling.value = false;
 	}
+}
+
+// @dokos
+function show_auto_reconciliation_summary(summary) {
+	if (!summary) return;
+	let message = __("{0} transaction(s) reconciled", [summary.reconciled]);
+	if (summary.skipped) {
+		message +=
+			"<br>" +
+			__("{0} transaction(s) left for manual reconciliation (ambiguous match)", [summary.skipped]);
+	}
+	if (summary.proposals?.length) {
+		message += "<br>" + __("{0} proposal(s) to review", [summary.proposals.length]);
+	}
+	const needs_attention = summary.skipped || summary.proposals?.length;
+	frappe.show_alert({ message, indicator: needs_attention ? "orange" : "green" }, 7);
 }
 
 async function make_journal_entry() {

@@ -12,6 +12,12 @@ from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankRe
 from erpnext.accounts.page.bank_reconciliation.gocardless_reconciliation import (
 	reconcile_gocardless_payouts,
 )
+from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (  # @dokos
+	PROPOSE,
+	RECONCILE,
+	build_multi_party_proposal,
+	get_reconciliation_mode,
+)
 from erpnext.accounts.page.bank_reconciliation.stancer_reconciliation import (
 	reconcile_stancer_payouts,
 )
@@ -19,10 +25,12 @@ from erpnext.accounts.page.bank_reconciliation.stripe_reconciliation import (
 	reconcile_stripe_payouts,
 )
 
+AUTO_RECONCILIATION_SAVEPOINT = "auto_bank_reconciliation"  # @dokos
+
 
 @frappe.whitelist()
 def auto_bank_reconciliation(bank_transactions: str | list):
-	_reconcile_transactions(bank_transactions)
+	return _reconcile_transactions(bank_transactions)
 
 
 def _reconcile_transactions(bank_transactions: str | list):
@@ -32,19 +40,35 @@ def _reconcile_transactions(bank_transactions: str | list):
 	if not bank_transactions:
 		frappe.throw(_("Please select a period with at least one transaction to reconcile"))
 
+	summary = {"reconciled": 0, "skipped": 0, "proposals": []}  # @dokos
 	for bank_transaction in bank_transactions:
 		if not bank_transaction.get("amount"):
 			continue
 
-		for hook in frappe.get_hooks("auto_reconciliation_methods"):
-			frappe.get_attr(hook)(bank_transaction)
+		# @dokos: one transaction that cannot be reconciled must not abort the whole batch
+		message_count = len(frappe.message_log)
+		frappe.db.savepoint(AUTO_RECONCILIATION_SAVEPOINT)
+		try:
+			for hook in frappe.get_hooks("auto_reconciliation_methods"):
+				frappe.get_attr(hook)(bank_transaction)
 
-		bank_reconciliation = AutoBankReconciliation(bank_transaction)
-		bank_reconciliation.reconcile()
+			bank_reconciliation = AutoBankReconciliation(bank_transaction)
+			if bank_reconciliation.reconcile():
+				summary["reconciled"] += 1
+			elif bank_reconciliation.proposal:
+				summary["proposals"].append(bank_reconciliation.proposal)
+			elif bank_reconciliation.skipped:
+				summary["skipped"] += 1
+		except frappe.ValidationError:
+			frappe.db.rollback(save_point=AUTO_RECONCILIATION_SAVEPOINT)
+			del frappe.message_log[message_count:]
+			summary["skipped"] += 1
 
 	reconcile_stripe_payouts(bank_transactions)
 	reconcile_gocardless_payouts(bank_transactions)
 	reconcile_stancer_payouts(bank_transactions)
+
+	return summary  # @dokos
 
 
 class AutoBankReconciliation:
@@ -54,6 +78,8 @@ class AutoBankReconciliation:
 			"Bank Account", self.bank_transaction.get("bank_account"), "account"
 		)
 		self.documents = []
+		self.skipped = False  # @dokos
+		self.proposal = None  # @dokos
 
 	def reconcile(self):
 		# Reconcile by document name in references
@@ -64,10 +90,22 @@ class AutoBankReconciliation:
 		# Call regional reconciliation features
 		regional_reconciliation(self)
 
-		if self.documents:
-			BankReconciliation(
-				[self.bank_transaction], list({d["name"]: d for d in self.documents}.values())
-			).reconcile()
+		if not self.documents:
+			return False
+
+		documents = list({d["name"]: d for d in self.documents}.values())
+		# @dokos: never guess. Invoices of several parties become a proposal for the user to
+		# validate, and documents of different types are left for manual reconciliation.
+		mode = get_reconciliation_mode(documents)
+		if mode == PROPOSE:
+			self.proposal = build_multi_party_proposal(self.bank_transaction, documents)
+			return False
+		if mode != RECONCILE:
+			self.skipped = True
+			return False
+
+		BankReconciliation([self.bank_transaction], documents).reconcile()
+		return True
 
 	def reconciliation_by_id(self):
 		matching_names = set()
