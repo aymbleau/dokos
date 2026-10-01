@@ -16,7 +16,7 @@ from pypika import Order
 
 import erpnext
 from erpnext.accounts.utils import build_qb_match_conditions
-from erpnext.selling.doctype.party_specific_item.party_specific_item import get_party_item_restrictions
+from erpnext.selling.doctype.party_specific_item.party_specific_item import get_restricted_items_condition
 from erpnext.stock.get_item_details import ItemDetailsCtx, _get_item_tax_template
 from erpnext.stock.utils import get_combine_datetime
 
@@ -186,12 +186,12 @@ def item_query(
 	if isinstance(filters, str):
 		filters = json.loads(filters)
 
+	restricted_items_condition = None
 	if filters and isinstance(filters, dict):
 		if filters.get("customer") or filters.get("supplier"):
 			party_type = "Customer" if filters.get("customer") else "Supplier"
 			party = filters.get("customer") or filters.get("supplier")
-			for field, values in get_party_item_restrictions(party_type, party).items():
-				filters[field] = ["not in", list(values)]
+			restricted_items_condition = get_restricted_items_condition(party_type, party)
 
 			if filters.get("customer"):
 				del filters["customer"]
@@ -298,6 +298,9 @@ def item_query(
 		.limit(page_len)
 		.offset(start)
 	)
+
+	if restricted_items_condition is not None:
+		query = query.where(~restricted_items_condition)
 
 	return query.run(as_dict=as_dict)
 
