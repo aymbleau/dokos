@@ -93437,3 +93437,7 @@ msgstr "Ajouté"
 msgctxt "BOM consumption deviation status"
 msgid "Not used"
 msgstr "Non utilisé"
+
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js
+msgid "{0} required"
+msgstr "{0} requis"

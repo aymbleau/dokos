@@ -136,9 +136,9 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					${frappe.utils.escape_html(item.item_name || item.item_code)}
 					<span class="wo-material-code">${frappe.utils.escape_html(item.item_code)}</span>
 				</div>
-				<div class="wo-material-qty">${req} ${__("req")}</div>
+				<div class="wo-material-qty">${__("{0} required", [this._qty(req)])}</div>
 				<div>${this._progressBar(trans, req, this._fillTone(trans, req))}</div>
-				<div class="wo-material-ratio dk-num">${trans} / ${req}</div>
+				<div class="wo-material-ratio dk-num">${this._qty(trans)} / ${this._qty(req)}</div>
 			</div>`;
 			})
 			.join("");
@@ -287,7 +287,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					</div>
 					<div class="wo-jc-material-bar">
 						${this._progressBar(trans, req, this._fillTone(trans, req))}
-						<span class="wo-jc-material-ratio dk-num">${trans} / ${req}</span>
+						<span class="wo-jc-material-ratio dk-num">${this._qty(trans)} / ${this._qty(req)}</span>
 					</div>
 				</div>`;
 			})
@@ -666,6 +666,15 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	}
 
 	// @dokos: done → green, started → amber, nothing yet → gray
+	// @dokos: quantities at the system float precision, without trailing zeros and in the user's
+	// number format ("155,333", "932") — the raw float printed "155.333333333".
+	_qty(value) {
+		const precision = cint(frappe.boot.sysdefaults.float_precision) || 3;
+		const rounded = flt(value, precision);
+		const decimals = (String(rounded).split(".")[1] || "").length;
+		return format_number(rounded, null, decimals);
+	}
+
 	_fillTone(value, total) {
 		if (flt(total) > 0 && flt(value) >= flt(total)) return "green";
 		return flt(value) > 0 ? "amber" : "gray";
