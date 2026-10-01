@@ -461,5 +461,8 @@ frappe.provide("erpnext.dokos");
 		popover: (opts) => new Popover(opts),
 		hover_card: (trigger, opts) => new HoverCard(trigger, opts),
 		toast,
+		// @dokos: the shared status → theme map (erpnext.dokos.ui, bundled in erpnext.bundle.js), so
+		// the ledger's balance pill is coloured exactly like every other Dokos component's.
+		status_theme: (status) => erpnext.dokos.ui.status_theme(status),
 	};
 })();

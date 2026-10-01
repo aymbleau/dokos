@@ -40,6 +40,8 @@ frappe.ui.form.on("Quality Procedure", {
 /**
  * Class-based Hierarchy Editor
  */
+// @dokos: one dk-card — header with the type as a segmented control, then either the breadcrumb
+// (parent › … › current) or the sub-procedures as outline pills. `qp-*` classes are layout only.
 class HierarchyEditor {
 	constructor(frm) {
 		this.frm = frm;
@@ -52,33 +54,38 @@ class HierarchyEditor {
 		this.wrapper.innerHTML = "";
 
 		const container = document.createElement("div");
-		container.className = "procedure-hierarchy-section";
+		container.className = "dk-card qp-hierarchy";
+
+		const body = document.createElement("div");
+		body.className = "dk-card__body";
+		container.appendChild(body);
 
 		const current_type = this.get_current_type();
 
-		// Create header
+		// Create header (title + type selector)
 		const header = this.create_header();
-		container.appendChild(header);
-
-		// Create type selector
-		const typeSelector = this.create_type_selector(current_type);
-		container.appendChild(typeSelector);
+		header.querySelector(".dk-sh__actions").appendChild(this.create_type_selector(current_type));
+		body.appendChild(header);
 
 		// Add conditional sections based on type
 		if (current_type === "child") {
 			const parentSection = this.create_parent_selector();
-			container.appendChild(parentSection);
+			body.appendChild(parentSection);
 		}
 
 		if (current_type === "group") {
 			const childrenSection = this.create_children_preview();
-			container.appendChild(childrenSection);
+			body.appendChild(childrenSection);
+		}
+
+		if (current_type === "standalone") {
+			const hint = document.createElement("div");
+			hint.className = "dk-muted";
+			hint.textContent = __("Independent procedure");
+			body.appendChild(hint);
 		}
 
 		this.wrapper.appendChild(container);
-
-		// Setup event listeners
-		this.setup_type_selector_events(typeSelector);
 	}
 
 	get_current_type() {
@@ -94,109 +101,138 @@ class HierarchyEditor {
 	}
 
 	create_header() {
-		const header = document.createElement("div");
-		header.className = "hierarchy-header";
-		header.innerHTML = `<h6 class="hierarchy-title">${__("Procedure Hierarchy")}</h6>`;
-		return header;
+		return erpnext.dokos.ui.section_header({ title: __("Procedure Hierarchy") })[0];
 	}
 
+	// @dokos: the three types are one choice → Espresso segmented control (was three shadowed cards)
 	create_type_selector(current_type) {
-		const typeSelector = document.createElement("div");
-		typeSelector.className = "hierarchy-type-selector";
-
 		const types = [
 			{
 				value: "standalone",
-				icon: "file-text",
+				icon_left: "file-text",
 				label: __("Standalone"),
-				description: __("Independent procedure"),
+				title: __("Independent procedure"),
 			},
 			{
 				value: "child",
-				icon: "corner-down-right",
+				icon_left: "corner-down-right",
 				label: __("Sub-Procedure"),
-				description: __("Part of another procedure"),
+				title: __("Part of another procedure"),
 			},
 			{
 				value: "group",
-				icon: "folder",
+				icon_left: "folder",
 				label: __("Group"),
-				description: __("Contains sub-procedures"),
+				title: __("Contains sub-procedures"),
 			},
 		];
 
-		types.forEach((type) => {
-			const option = document.createElement("div");
-			option.className = `hierarchy-type-option ${current_type === type.value ? "active" : ""}`;
-			option.dataset.type = type.value;
-			option.innerHTML = `
-				<div class="type-icon">
-					<svg class="icon icon-md">
-						<use href="#icon-${type.icon}"></use>
-					</svg>
-				</div>
-				<div class="type-content">
-					<div class="type-label">${type.label}</div>
-					<div class="type-description">${type.description}</div>
-				</div>
-			`;
-			typeSelector.appendChild(option);
+		const $selector = erpnext.dokos.ui.tab_buttons({
+			options: types,
+			value: current_type,
+			label: __("Procedure Hierarchy"),
+			css_class: "qp-type-selector hierarchy-type-selector",
+			on_change: (selectedType) => this.select_type(selectedType),
 		});
 
-		return typeSelector;
+		return $selector[0];
+	}
+
+	// @dokos: link to a procedure form — a real <a> (middle-click, copy link), routed in-app on click
+	procedure_link(name, label, css_class = "") {
+		const escape = frappe.utils.escape_html;
+		return `<a class="qp-crumb ${css_class}" href="${escape(
+			frappe.utils.get_form_link("Quality Procedure", name)
+		)}" data-procedure="${escape(name)}">${escape(label || name)}</a>`;
+	}
+
+	bind_procedure_links(section) {
+		section.querySelectorAll("[data-procedure]").forEach((link) => {
+			link.addEventListener("click", (e) => {
+				if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+				e.preventDefault();
+				frappe.set_route("Form", "Quality Procedure", link.dataset.procedure);
+			});
+		});
+	}
+
+	breadcrumb_html(ancestors) {
+		const separator = `<span class="qp-crumb-sep">${frappe.utils.icon("chevron-right", "xs")}</span>`;
+		const crumbs = ancestors.map((a) =>
+			this.procedure_link(a.name, a.quality_procedure_name, "breadcrumb-link")
+		);
+		crumbs.push(
+			`<span class="qp-crumb qp-crumb--current" aria-current="page">${frappe.utils.escape_html(
+				this.frm.doc.quality_procedure_name || this.frm.doc.name
+			)}</span>`
+		);
+		return crumbs.join(separator);
+	}
+
+	// @dokos: the whole ancestor chain (nested set), parent first shown immediately
+	load_ancestors(section) {
+		const parent = this.frm.doc.parent_quality_procedure;
+		frappe.db
+			.get_value("Quality Procedure", parent, ["lft", "rgt"])
+			.then(({ message }) => {
+				if (!message || message.lft == null) return;
+				return frappe.db.get_list("Quality Procedure", {
+					filters: [
+						["lft", "<=", message.lft],
+						["rgt", ">=", message.rgt],
+					],
+					fields: ["name", "quality_procedure_name"],
+					order_by: "lft asc",
+					limit: 50,
+				});
+			})
+			.then((ancestors) => {
+				// the parent may have changed while loading
+				if (!ancestors?.length || this.frm.doc.parent_quality_procedure !== parent) return;
+				const trail = section.querySelector(".hierarchy-breadcrumb");
+				if (!trail) return;
+				trail.innerHTML = this.breadcrumb_html(ancestors);
+				this.bind_procedure_links(trail);
+			});
 	}
 
 	create_parent_selector() {
 		const section = document.createElement("div");
-		section.className = "parent-selector-section";
+		section.className = "qp-block parent-selector-section";
 
 		// If parent is already selected, show read-only view with modify button
 		if (this.frm.doc.parent_quality_procedure) {
 			section.innerHTML = `
-				<div class="parent-selector-header">
-					<label class="parent-selector-label">${__("Parent Procedure")}</label>
-					<button class="btn btn-xs btn-secondary btn-modify-parent">
-						<svg class="icon icon-xs"><use href="#icon-edit"></use></svg>
-						<span>${__("Modify")}</span>
-					</button>
+				<div class="dk-sh">
+					<span class="dk-overline">${__("Parent Procedure")}</span>
+					<span class="dk-sh__actions">${erpnext.dokos.ui.button.html({
+						label: __("Modify"),
+						icon: "pencil",
+						variant: "ghost",
+						size: "xs",
+						css_class: "btn-modify-parent",
+					})}</span>
 				</div>
-				<div class="hierarchy-breadcrumb">
-					<a href="#" class="breadcrumb-link" data-procedure="${this.frm.doc.parent_quality_procedure}">
-						<svg class="icon icon-xs"><use href="#icon-folder"></use></svg>
-						<span>${frappe.utils.escape_html(this.frm.doc.parent_quality_procedure)}</span>
-					</a>
-					<svg class="icon icon-xs breadcrumb-separator"><use href="#icon-chevron-right"></use></svg>
-					<span class="current-procedure">${frappe.utils.escape_html(
-						this.frm.doc.quality_procedure_name || this.frm.doc.name
-					)}</span>
-				</div>
+				<nav class="qp-breadcrumb hierarchy-breadcrumb" aria-label="${__("Procedure Hierarchy")}">
+					${this.breadcrumb_html([
+						{
+							name: this.frm.doc.parent_quality_procedure,
+							quality_procedure_name: this.frm.doc.parent_quality_procedure,
+						},
+					])}
+				</nav>
 			`;
 
-			// Add event listeners
-			setTimeout(() => {
-				const modifyBtn = section.querySelector(".btn-modify-parent");
-				if (modifyBtn) {
-					modifyBtn.addEventListener("click", (e) => {
-						e.preventDefault();
-						this.modify_parent();
-					});
-				}
-
-				const breadcrumbLink = section.querySelector(".breadcrumb-link");
-				if (breadcrumbLink) {
-					breadcrumbLink.addEventListener("click", (e) => {
-						e.preventDefault();
-						const procedure = breadcrumbLink.dataset.procedure;
-						frappe.set_route("Form", "Quality Procedure", procedure);
-					});
-				}
-			}, 0);
+			section.querySelector(".btn-modify-parent").addEventListener("click", (e) => {
+				e.preventDefault();
+				this.modify_parent();
+			});
+			this.bind_procedure_links(section);
+			this.load_ancestors(section);
 		} else {
 			// No parent selected - show selector
 			section.innerHTML = `
-				<div class="parent-selector-header">
-					<label class="parent-selector-label">${__("Parent Procedure")}</label>
-				</div>
+				<span class="dk-overline">${__("Parent Procedure")}</span>
 				<div class="parent-selector-field"></div>
 			`;
 
@@ -239,19 +275,21 @@ class HierarchyEditor {
 		return section;
 	}
 
+	// @dokos: sub-procedures as outline pills with a count pill; skeleton while loading
 	create_children_preview() {
+		const ui = erpnext.dokos.ui;
 		const section = document.createElement("div");
-		section.className = "children-preview-section";
+		section.className = "qp-block children-preview-section";
 
 		section.innerHTML = `
-			<div class="children-preview-header">
-				<label class="children-preview-label">${__("Sub-Procedures")}</label>
-				<span class="children-count-badge">
-					<svg class="icon icon-xs"><use href="#icon-loader"></use></svg>
-					<span>${__("Loading...")}</span>
-				</span>
+			<div class="dk-sh">
+				<span class="dk-overline">${__("Sub-Procedures")}</span>
+				<span class="children-count-badge">${ui.skeleton.html({ width: "24px", height: "16px" })}</span>
 			</div>
-			<div class="children-list"></div>
+			<div class="qp-children children-list" aria-busy="true">
+				${ui.skeleton.html({ width: "120px", height: "20px" })}
+				${ui.skeleton.html({ width: "96px", height: "20px" })}
+			</div>
 		`;
 
 		// Fetch children
@@ -274,47 +312,41 @@ class HierarchyEditor {
 	}
 
 	render_children_list(section, children) {
+		const ui = erpnext.dokos.ui;
 		const countBadge = section.querySelector(".children-count-badge");
 		const childrenList = section.querySelector(".children-list");
 
-		countBadge.innerHTML = `
-			<svg class="icon icon-xs"><use href="#icon-file-text"></use></svg>
-			<span>${children.length} ${children.length === 1 ? __("procedure") : __("procedures")}</span>
-		`;
+		countBadge.innerHTML = ui.pill.html({ label: String(children.length), theme: "gray" });
+		childrenList.removeAttribute("aria-busy");
+		childrenList.innerHTML = "";
 
 		if (children.length === 0) {
-			childrenList.innerHTML = `
-				<div class="children-empty-state">
-					<svg class="icon icon-lg"><use href="#icon-folder"></use></svg>
-					<p class="empty-text">${__("No sub-procedures yet")}</p>
-					<p class="empty-hint">${__("Create sub-procedures and link them to this group")}</p>
-				</div>
-			`;
+			childrenList.appendChild(
+				ui.empty_state({
+					icon: "folder",
+					title: __("No sub-procedures yet"),
+					description: __("Create sub-procedures and link them to this group"),
+					css_class: "qp-empty",
+				})[0]
+			);
 		} else {
-			const list = document.createElement("ul");
-			list.className = "children-items";
+			childrenList.innerHTML = children
+				.map(
+					(child) =>
+						`<a class="qp-child btn-view-child" href="${frappe.utils.escape_html(
+							frappe.utils.get_form_link("Quality Procedure", child.name)
+						)}" data-name="${frappe.utils.escape_html(child.name)}">${ui.pill.html({
+							label: child.quality_procedure_name || child.name,
+							icon: "file-text",
+							variant: "outline",
+						})}</a>`
+				)
+				.join("");
 
-			children.forEach((child) => {
-				const item = document.createElement("li");
-				item.className = "child-item";
-				item.innerHTML = `
-					<div class="child-info">
-						<svg class="icon icon-sm"><use href="#icon-file-text"></use></svg>
-						<span class="child-name">${frappe.utils.escape_html(child.quality_procedure_name || child.name)}</span>
-					</div>
-					<button class="btn btn-xs btn-secondary btn-view-child" data-name="${child.name}">
-						<svg class="icon icon-xs"><use href="#icon-external-link"></use></svg>
-						<span>${__("View")}</span>
-					</button>
-				`;
-				list.appendChild(item);
-			});
-
-			childrenList.appendChild(list);
-
-			// Add event listeners for view buttons
-			list.querySelectorAll(".btn-view-child").forEach((btn) => {
+			// Add event listeners for view links (in-app routing; modifier-click opens a tab)
+			childrenList.querySelectorAll(".btn-view-child").forEach((btn) => {
 				btn.addEventListener("click", (e) => {
+					if (e.ctrlKey || e.metaKey || e.shiftKey) return;
 					e.preventDefault();
 					const name = btn.dataset.name;
 					frappe.set_route("Form", "Quality Procedure", name);
@@ -323,40 +355,23 @@ class HierarchyEditor {
 		}
 	}
 
-	setup_type_selector_events(typeSelector) {
-		typeSelector.querySelectorAll(".hierarchy-type-option").forEach((option) => {
-			option.addEventListener("click", (e) => {
-				// Prevent any default behavior and event bubbling
-				e.preventDefault();
-				e.stopPropagation();
+	// @dokos: was the click handler of the three type cards; now the segmented control's on_change
+	select_type(selectedType) {
+		// Get current type before changes
+		const current_type = this.get_current_type();
 
-				const selectedType = option.dataset.type;
+		// Don't do anything if already selected
+		if (current_type === selectedType) {
+			return;
+		}
 
-				// Get current type before changes
-				const current_type = this.get_current_type();
+		// Update the document based on selected type
+		this.update_type(selectedType);
 
-				// Don't do anything if already selected
-				if (current_type === selectedType) {
-					return;
-				}
-
-				// Remove active class from all options
-				typeSelector.querySelectorAll(".hierarchy-type-option").forEach((opt) => {
-					opt.classList.remove("active");
-				});
-
-				// Add active class to selected option
-				option.classList.add("active");
-
-				// Update the document based on selected type
-				this.update_type(selectedType);
-
-				// Re-render the section after a short delay to allow field updates
-				setTimeout(() => {
-					this.render(selectedType);
-				}, 150);
-			});
-		});
+		// Re-render the section after a short delay to allow field updates
+		setTimeout(() => {
+			this.render(selectedType);
+		}, 150);
 	}
 
 	update_type(selectedType) {
@@ -399,48 +414,39 @@ class ProcedureEditor {
 		this.render_builder();
 	}
 
+	// @dokos: processes as an ordered list inside one dk-card (was a shadowed builder box)
 	render_builder() {
+		const ui = erpnext.dokos.ui;
 		const container = document.createElement("div");
-		container.className = "quality-procedure-section";
+		container.className = "qp-section";
 
-		const header = document.createElement("div");
-		header.className = "section-header";
-		header.innerHTML = `
-			<div class="section-title-group">
-				<h5 class="section-title">${__("Processes")}</h5>
-			</div>
-			<div class="procedure-actions">
-				<button class="btn btn-sm btn-primary btn-add-step">
-					<svg class="icon icon-xs">
-						<use href="#icon-add"></use>
-					</svg>
-					<span>${__("Add Process")}</span>
-				</button>
-			</div>
-		`;
+		const header = ui.section_header({
+			title: __("Processes"),
+			actions: ui.button.html({
+				label: __("Add Process"),
+				icon: "plus",
+				css_class: "btn-add-step",
+			}),
+		})[0];
 
 		const builderContent = document.createElement("div");
-		builderContent.className = "procedure-builder";
+		builderContent.className = "dk-card qp-procedure";
 
-		const list = document.createElement("div");
-		list.className = "procedure-steps";
+		const list = document.createElement("ol");
+		list.className = "qp-steps procedure-steps";
 		list.id = "steps-sortable";
 
 		const processes = this.frm.doc.processes || [];
 
 		if (processes.length === 0) {
-			const emptyMsg = document.createElement("div");
-			emptyMsg.className = "empty-state";
-			emptyMsg.innerHTML = `
-				<div class="empty-state-icon">
-					<svg class="icon icon-xl">
-						<use href="#icon-list"></use>
-					</svg>
-				</div>
-				<p class="empty-state-text">${__("No processes added yet")}</p>
-				<p class="empty-state-hint">${__("Click 'Add Process' to begin building your procedure")}</p>
-			`;
-			list.appendChild(emptyMsg);
+			builderContent.appendChild(
+				ui.empty_state({
+					icon: "list",
+					title: __("No processes added yet"),
+					description: __("List the processes in the order they are carried out."),
+					css_class: "qp-empty",
+				})[0]
+			);
 		} else {
 			processes
 				.sort((a, b) => a.idx - b.idx)
@@ -458,47 +464,46 @@ class ProcedureEditor {
 	}
 
 	create_step_row(process, index) {
-		const row = document.createElement("div");
-		row.className = "procedure-step";
+		const ui = erpnext.dokos.ui;
+		const row = document.createElement("li");
+		row.className = "qp-step procedure-step";
 		row.draggable = true;
 		row.dataset.name = process.name || `temp_${index}`;
 
+		// @dokos: process_description is a Text Editor field (sanitised HTML)
 		row.innerHTML = `
-			<div class="step-drag-handle">
-				<svg class="icon icon-sm">
-					<use href="#icon-drag"></use>
-				</svg>
-			</div>
-			<div class="step-content">
-				<div class="step-main">
-					<div class="step-index">${index + 1}</div>
-					<div class="step-description">${process.process_description || __("No description")}</div>
-				</div>
+			<span class="qp-step__handle step-drag-handle">${frappe.utils.icon("grip-vertical", "sm")}</span>
+			<span class="qp-step__index dk-num">${index + 1}</span>
+			<div class="qp-step__content">
+				<div class="qp-step__description">${process.process_description || __("No description")}</div>
 				${
 					process.procedure
-						? `
-					<div class="step-linked-procedure">
-						<svg class="icon icon-xs">
-							<use href="#icon-link"></use>
-						</svg>
-						<span>${frappe.utils.escape_html(process.procedure)}</span>
-					</div>
-				`
+						? `<a class="qp-child step-linked-procedure" href="${frappe.utils.escape_html(
+								frappe.utils.get_form_link("Quality Procedure", process.procedure)
+						  )}">${ui.pill.html({
+								label: process.procedure,
+								icon: "link",
+								variant: "outline",
+						  })}</a>`
 						: ""
 				}
 			</div>
-			<div class="step-actions">
-				<button class="btn btn-icon btn-xs btn-edit" title="${__("Edit")}">
-					<svg class="icon icon-sm">
-						<use href="#icon-edit"></use>
-					</svg>
-				</button>
-				<button class="btn btn-icon btn-xs btn-delete" title="${__("Delete")}">
-					<svg class="icon icon-sm">
-						<use href="#icon-delete"></use>
-					</svg>
-				</button>
-			</div>
+			<span class="qp-step__actions step-actions">
+				${ui.button.html({
+					icon: "pencil",
+					variant: "ghost",
+					size: "xs",
+					title: __("Edit"),
+					css_class: "btn-edit",
+				})}
+				${ui.button.html({
+					icon: "trash-2",
+					variant: "ghost",
+					size: "xs",
+					title: __("Delete"),
+					css_class: "btn-delete",
+				})}
+			</span>
 		`;
 
 		row.querySelector(".btn-edit").addEventListener("click", () => this.open_step_editor(process));
@@ -508,6 +513,8 @@ class ProcedureEditor {
 		if (linkedProcedure) {
 			linkedProcedure.addEventListener("click", (e) => {
 				e.stopPropagation();
+				if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+				e.preventDefault();
 				frappe.set_route("Form", "Quality Procedure", process.procedure);
 			});
 		}

@@ -82,6 +82,24 @@ export function hashColor(key) {
 	return frappe.ui.color.parse_color(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
 }
 
+/** @dokos: colour names that map onto the Espresso tones (status-map vocabulary). */
+const NAMED_TONES = ["gray", "grey", "blue", "green", "amber", "orange", "yellow", "red"];
+
+/**
+ * @dokos: `{accent, tint}` CSS values of an event colour. A named hue resolves to tokens
+ * (`--dk-tone-{hue}` accent on `--surface-{hue}-2`); an arbitrary colour (activity type,
+ * project hash) is mixed into the surface for the tint, so it follows the theme.
+ * @param {string} color hex or a NAMED_TONES name
+ */
+export function eventTone(color) {
+	const name = String(color || "").toLowerCase();
+	if (NAMED_TONES.includes(name)) {
+		const tone = erpnext.dokos.ui.indicator_theme(name);
+		return { accent: `var(--dk-tone-${tone})`, tint: `var(--surface-${tone}-2)` };
+	}
+	return { accent: color, tint: `color-mix(in srgb, ${color} 18%, var(--dk-surface))` };
+}
+
 // Utility functions
 function format_ymd(date) {
 	return moment(date).format("YYYY-MM-DD");
@@ -477,17 +495,15 @@ export class PMViewEventSource {
 		return "solid";
 	}
 
+	/** @dokos: a named hue ("blue"…) kept as a name (it maps onto tokens), else a hex colour. */
 	grabEventColor(info) {
 		let color = info.color ?? info.extendedProps?.color;
 
-		if (!frappe.ui.color.validate_hex(color) || !color) {
+		if (color && !frappe.ui.color.validate_hex(color)) {
 			// color name as text
-			if (color) {
-				color = frappe.ui.color.get_color_shade(color, "default");
-			} else {
-				// color = frappe.ui.color.get("blue", "default");
-				color = null;
-			}
+			color = NAMED_TONES.includes(String(color).toLowerCase())
+				? String(color).toLowerCase()
+				: frappe.ui.color.get_color_shade(color, "default");
 		}
 
 		if (color) {
@@ -498,56 +514,47 @@ export class PMViewEventSource {
 		return hashColor(getValue(this.mainKeys[0])); // @dokos: shared with the Plan mode
 	}
 
-	/** @protected */ importEventAppearance(info) {
+	/**
+	 * @dokos: event colours as CSS values, contrast held by the tokens in both themes — no JS
+	 * colour maths, no #000 / #fff text, no text-shadow: a tint of the colour on the surface
+	 * (background), the colour itself as the accent (border / stripe), the title ink as text.
+	 * The tint is at most 18% of the colour, so the title ink reads on it in light and dark.
+	 * @protected
+	 */
+	importEventAppearance(info) {
 		info.classNames = info.classNames || [];
 
-		const color = this.grabEventColor(info);
-		// const contrastColor = frappe.ui.color.get_contrast_color(color);
-		const emptyColor = "var(--fc-page-bg-color)";
-
+		const { accent, tint } = eventTone(this.grabEventColor(info));
 		const style = this.grabEventStyle(info);
 		info.classNames.push("ellipsis", `pm-style--${style}`);
 
-		if (style === "dashed" || style === "border") {
-			info.backgroundColor = emptyColor;
-			info.borderColor = color;
-			info.textColor = color;
-		} else if (style === "striped") {
-			info.backgroundColor = color;
-			info.borderColor = color;
-			info.textColor = "#000";
-		} else {
-			info.backgroundColor = color;
-			info.borderColor = color;
-			info.textColor = "#fff";
-		}
-		info.color = info.textColor;
+		info.borderColor = accent;
+		info.backgroundColor = style === "dashed" || style === "border" ? "var(--dk-surface)" : tint;
+		info.textColor = "var(--dk-ink-title)";
 	}
 
 	setupLegend(/** @type {HTMLElement} */ _container) {
 		// pass
 	}
 
+	/** @dokos: a dk-legend item: a dk-swatch with the event look, then the label. */
 	makeLegendItem(label, props) {
-		const item = document.createElement("div");
-		item.classList.add("flex", "flex-row", "align-center");
+		const item = document.createElement("span");
+		item.className = "pm-legend-item";
 
-		const rect = document.createElement("div");
-		item.append(rect);
 		const info = { classNames: [], ...props, extendedProps: props };
 		this.importEventAppearance(info);
-		rect.style.width = "1.6em";
-		rect.style.height = "1em";
-		rect.style.border = "2px solid " + info.borderColor;
-		rect.style.borderRadius = "3px";
-		rect.style.backgroundColor = info.backgroundColor;
-		rect.style.color = info.textColor;
-		rect.classList.add(...info.classNames);
+		const swatch = document.createElement("span");
+		swatch.className = ["dk-swatch", ...info.classNames.filter((c) => c !== "ellipsis")].join(" ");
+		swatch.setAttribute("aria-hidden", "true");
+		swatch.style.backgroundColor = info.backgroundColor;
+		swatch.style.borderColor = info.borderColor;
+		item.append(swatch);
 
-		const text = document.createElement("div");
+		const text = document.createElement("span");
+		text.className = "legend-label";
+		text.textContent = label;
 		item.append(text);
-		text.classList.add("mx-2", "bold");
-		text.innerText = label;
 
 		return item;
 	}

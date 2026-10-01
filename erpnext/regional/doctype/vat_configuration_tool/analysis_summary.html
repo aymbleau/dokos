@@ -1,14 +1,16 @@
+{# @dokos: dk-table / dk-muted primitives, Espresso badges and alerts #}
+{%- from "erpnext/regional/doctype/vat_configuration_tool/espresso_macros.html" import badge, alert -%}
 <div class="france-vat-migration-summary">
 	<div class="vat-summary-grid">
-		<div class="vat-summary-card">
-			<h5 class="vat-summary-card-title">{{ _("Taxes and Charges Templates in use") }}</h5>
-			<table class="table table-sm vat-data-table">
+		<div class="vat-summary-card dk-card">
+			<h5 class="vat-summary-card-title dk-sh__title">{{ _("Taxes and Charges Templates in use") }}</h5>
+			<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Template") }}</th>
 						<th>{{ _("Type") }}</th>
-						<th class="text-right">{{ _("Invoices") }}</th>
-						<th class="text-right">{{ _("Main VAT Rate") }}</th>
+						<th class="dk-r">{{ _("Invoices") }}</th>
+						<th class="dk-r">{{ _("Main VAT Rate") }}</th>
 						<th>{{ _("VAT Inclusive") }}</th>
 					</tr>
 				</thead>
@@ -18,33 +20,30 @@
 					<tr>
 						<td>{{ name }}</td>
 						<td>{{ _(tax_type) }}</td>
-						<td class="text-right">{{ details.usage }}</td>
-						<td class="text-right">{{ details.main_rate }}%</td>
+						<td class="dk-r">{{ details.usage }}</td>
+						<td class="dk-r">{{ details.main_rate }}%</td>
 						<td>{{ _("Yes") if details.vat_inclusive else _("No") }}</td>
 					</tr>
 					{%- endfor -%}
 					{%- endfor -%}
 				</tbody>
-			</table>
+			</table></div>
 			{%- if analysis.manual_taxes.Sales or analysis.manual_taxes.Purchase -%}
-			<div class="vat-callout vat-callout--info">
-				<span class="vat-callout-icon">i</span>
-				<span>{{ _("{0} sales and {1} purchase invoices have taxes without a template. They were ignored in the analysis.").format(
-					analysis.manual_taxes.Sales, analysis.manual_taxes.Purchase) }}</span>
-			</div>
+			{{ alert(_("{0} sales and {1} purchase invoices have taxes without a template. They were ignored in the analysis.").format(
+				analysis.manual_taxes.Sales, analysis.manual_taxes.Purchase), "blue") }}
 			{%- endif -%}
 		</div>
 
-		<div class="vat-summary-card">
-			<h5 class="vat-summary-card-title">{{ _("Customer and Supplier Countries") }}</h5>
-			<table class="table table-sm vat-data-table">
+		<div class="vat-summary-card dk-card">
+			<h5 class="vat-summary-card-title dk-sh__title">{{ _("Customer and Supplier Countries") }}</h5>
+			<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Country") }}</th>
 						<th>{{ _("Classification") }}</th>
-						<th class="text-right">{{ _("Customers") }}</th>
-						<th class="text-right">{{ _("Suppliers") }}</th>
-						<th class="text-right">{{ _("Addresses") }}</th>
+						<th class="dk-r">{{ _("Customers") }}</th>
+						<th class="dk-r">{{ _("Suppliers") }}</th>
+						<th class="dk-r">{{ _("Addresses") }}</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -52,28 +51,25 @@
 					<tr>
 						<td>{{ country }}</td>
 						<td>{{ _(counts.classification) }}</td>
-						<td class="text-right">{{ counts.customers }}</td>
-						<td class="text-right">{{ counts.suppliers }}</td>
-						<td class="text-right">{{ counts.addresses }}</td>
+						<td class="dk-r">{{ counts.customers }}</td>
+						<td class="dk-r">{{ counts.suppliers }}</td>
+						<td class="dk-r">{{ counts.addresses }}</td>
 					</tr>
 					{%- endfor -%}
 				</tbody>
-			</table>
+			</table></div>
 			{%- if analysis.parties_without_address.customers or analysis.parties_without_address.suppliers -%}
-			<div class="vat-callout vat-callout--info">
-				<span class="vat-callout-icon">i</span>
-				<span>{{ _("{0} customers and {1} suppliers have no address and cannot be classified by country.").format(
-					analysis.parties_without_address.customers, analysis.parties_without_address.suppliers) }}</span>
-			</div>
+			{{ alert(_("{0} customers and {1} suppliers have no address and cannot be classified by country.").format(
+				analysis.parties_without_address.customers, analysis.parties_without_address.suppliers), "blue") }}
 			{%- endif -%}
 		</div>
 
-		<div class="vat-summary-card">
-			<h5 class="vat-summary-card-title">{{ _("VAT Rates found") }}</h5>
-			<table class="table table-sm vat-data-table">
+		<div class="vat-summary-card dk-card">
+			<h5 class="vat-summary-card-title dk-sh__title">{{ _("VAT Rates found") }}</h5>
+			<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 				<thead>
 					<tr>
-						<th class="text-right">{{ _("Rate") }}</th>
+						<th class="dk-r">{{ _("Rate") }}</th>
 						<th>{{ _("Sales VAT Account") }}</th>
 						<th>{{ _("Purchase VAT Account") }}</th>
 					</tr>
@@ -81,59 +77,59 @@
 				<tbody>
 					{%- for rate in analysis.vat_rates -%}
 					<tr>
-						<td class="text-right">{{ rate.rate }}%</td>
+						<td class="dk-r">{{ rate.rate }}%</td>
 						<td>{{ rate.sales_account or "" }}</td>
 						<td>{{ rate.purchase_account or "" }}</td>
 					</tr>
 					{%- endfor -%}
 				</tbody>
-			</table>
+			</table></div>
 		</div>
 
 		{%- if analysis.group_ttc -%}
-		<div class="vat-summary-card">
-			<h5 class="vat-summary-card-title">{{ _("VAT Inclusive invoicing by group") }}</h5>
-			<table class="table table-sm vat-data-table">
+		<div class="vat-summary-card dk-card">
+			<h5 class="vat-summary-card-title dk-sh__title">{{ _("VAT Inclusive invoicing by group") }}</h5>
+			<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Group") }}</th>
-						<th class="text-right">{{ _("Invoices") }}</th>
-						<th class="text-right">{{ _("VAT Inclusive Share") }}</th>
+						<th class="dk-r">{{ _("Invoices") }}</th>
+						<th class="dk-r">{{ _("VAT Inclusive Share") }}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{%- for row in analysis.group_ttc -%}
 					<tr>
 						<td>{{ row.party_group }} ({{ _(row.group_type) }})</td>
-						<td class="text-right">{{ row.invoices }}</td>
-						<td class="text-right">{{ row.ttc_share }}%</td>
+						<td class="dk-r">{{ row.invoices }}</td>
+						<td class="dk-r">{{ row.ttc_share }}%</td>
 					</tr>
 					{%- endfor -%}
 				</tbody>
-			</table>
+			</table></div>
 		</div>
 		{%- endif -%}
 
-		<div class="vat-summary-card">
-			<h5 class="vat-summary-card-title">{{ _("Item Groups") }}</h5>
-			<table class="table table-sm vat-data-table">
+		<div class="vat-summary-card dk-card">
+			<h5 class="vat-summary-card-title dk-sh__title">{{ _("Item Groups") }}</h5>
+			<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 				<thead>
 					<tr>
 						<th>{{ _("Item Group") }}</th>
-						<th class="text-right">{{ _("Items") }}</th>
-						<th class="text-right">{{ _("Dominant VAT Rate") }}</th>
+						<th class="dk-r">{{ _("Items") }}</th>
+						<th class="dk-r">{{ _("Dominant VAT Rate") }}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{%- for row in analysis.item_groups -%}
 					<tr>
 						<td>{{ row.item_group }}</td>
-						<td class="text-right">{{ row["items"] }}</td>
-						<td class="text-right">{{ row.dominant_rate }}%</td>
+						<td class="dk-r">{{ row["items"] }}</td>
+						<td class="dk-r">{{ row.dominant_rate }}%</td>
 					</tr>
 					{%- endfor -%}
 				</tbody>
-			</table>
+			</table></div>
 		</div>
 	</div>
 </div>

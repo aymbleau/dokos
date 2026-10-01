@@ -228,21 +228,28 @@ export function avatarStack(people, limit = 3) {
 	return stack;
 }
 
-const PROJECT_STATUS_COLORS = {
-	Open: "green",
-	"On hold": "orange",
-	Completed: "blue",
-	Cancelled: "gray",
-};
-/** @dokos: status pill of a Project. */
-export function projectStatusPill(status) {
-	if (!status) return null;
-	return h("span", {
-		class: ["pm-pill", `pm-pill--${PROJECT_STATUS_COLORS[status] || "gray"}`],
-		text: __(status),
-	});
+/**
+ * @dokos: translated status NOUN of a Project / Task. "Open" alone is translated as the verb
+ * by some apps' catalogues (fr: "Ouvrir", the merged catalogue's last word), so it carries the
+ * doctype as context — the context the desk Select formatter uses (`__(value, null, df.parent)`),
+ * which also gives the gender ("Ouvert" project, "Ouverte" task).
+ * @param {"Project"|"Task"} doctype
+ * @param {string} status English doc value
+ */
+export function statusLabel(doctype, status) {
+	if (status === "Open") {
+		return doctype === "Task" ? __("Open", null, "Task") : __("Open", null, "Project");
+	}
+	return __(status);
 }
 
+/** @dokos: status pill of a Project (es-badge, colour from the shared status map). */
+export function projectStatusPill(status) {
+	if (!status) return null;
+	return erpnext.dokos.ui.pill({ label: statusLabel("Project", status), status })[0];
+}
+
+// @dokos: dot look per Task status; the colours follow the status map (pm-status-dot--*)
 const TASK_STATUS_CLASS = {
 	Open: "open",
 	Working: "working",
@@ -250,7 +257,7 @@ const TASK_STATUS_CLASS = {
 	Overdue: "overdue",
 	Completed: "done",
 	Cancelled: "cancelled",
-	Template: "open",
+	Template: "template",
 };
 /** @dokos: status dot of a Task, next to its status in words (`taskStatusLabel`). */
 export function taskStatusDot(status) {
@@ -260,9 +267,9 @@ export function taskStatusDot(status) {
 	});
 }
 
-/** @dokos: translated status of a Task. */
+/** @dokos: translated status of a Task (a noun: "Open" goes through its context). */
 export function taskStatusLabel(status) {
-	return __(status || "Open");
+	return statusLabel("Task", status || "Open");
 }
 
 // -----------------------------------------------------------------------------------
@@ -367,12 +374,13 @@ export function daysBetween(start, end) {
  * @returns {HTMLElement}
  */
 export function employeePicker({ label, container, exclude = () => [], onPick }) {
-	const button = h(
-		"button",
-		{ type: "button", class: "btn btn-default btn-xs pm-employee-picker" },
-		icon("plus", "xs"),
-		h("span", { text: label })
-	);
+	// @dokos: an es-button (façade); the popover is wired below, not through onclick
+	const button = erpnext.dokos.ui.button({
+		label,
+		icon: "plus",
+		size: "sm",
+		css_class: "pm-employee-picker",
+	})[0];
 	const wrapper = h("div", { class: "pm-employee-picker-popover" });
 	const control = frappe.ui.form.make_control({
 		parent: wrapper,
