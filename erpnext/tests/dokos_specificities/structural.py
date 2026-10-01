@@ -216,6 +216,30 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		logo_path = os.path.join(frappe.get_app_path("erpnext"), "public/images/dokos_logo.svg")
 		self.assertTrue(os.path.exists(logo_path), "dokos_logo.svg missing from erpnext/public/images")
 
+	def test_hooks_apps_screen_keeps_dokos_logo_and_route(self):
+		# @dokos: the apps-screen entry carries the dokos logo and the "/desk" route. PR #59709
+		# (setup-wizard copy) re-imported upstream's block and pointed it at erpnext-logo.svg,
+		# which does not exist in this fork, and at app_home.
+		from erpnext import hooks
+
+		entry = next(app for app in hooks.add_to_apps_screen if app["name"] == "erpnext")
+		self.assertEqual(entry["logo"], "/assets/erpnext/images/dokos_logo.svg")
+		self.assertEqual(entry["route"], "/desk")
+
+	def test_setup_wizard_has_no_demo_data_stage(self):
+		# @dokos: dokos ships no demo-data stage (setup_demo is commented out in setup_wizard.py and
+		# the checkbox is absent from setup_wizard.js). PR #59709 re-enabled the stage, which
+		# references the undefined `setup_demo` -> NameError on every setup with the box ticked.
+		from erpnext.setup.setup_wizard.setup_wizard import get_setup_stages
+
+		stages = get_setup_stages(frappe._dict(setup_demo=1))
+		fns = [task["fn"].__name__ for stage in stages for task in stage["tasks"]]
+		self.assertNotIn("setup_demo", fns)
+
+		js_path = os.path.join(frappe.get_app_path("erpnext"), "public/js/setup_wizard.js")
+		with open(js_path) as f:
+			self.assertNotIn('fieldname: "setup_demo"', f.read())
+
 	def test_payment_collection_fields_present(self):
 		# @dokos: the "Request Payment" UX adds a standard "Payment Collection" tab +
 		# section + HTML field to Sales Invoice / Sales Order / Subscription. These live
