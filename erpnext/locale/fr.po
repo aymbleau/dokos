@@ -81621,6 +81621,10 @@ msgstr "Bénéfice / Perte (Crédit) des Exercices Non Clos"
 msgid "Uncovered stretch"
 msgstr "Étirement non couvert"
 
+#: erpnext/public/js/stock/supply_coverage.js
+msgid "Not covered"
+msgstr "Non couvert"
+
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:31
 msgid "Under"
 msgstr "Inférieur"

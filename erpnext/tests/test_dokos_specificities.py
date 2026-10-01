@@ -7835,6 +7835,13 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 	# a hex literal again (comments are stripped before matching).
 	MIGRATED_STYLESHEETS: typing.ClassVar[list[str]] = [
 		"public/scss/dokos/_espresso.scss",
+		"public/scss/payment_entry.scss",
+		"public/scss/journal_entry.scss",
+		# v5-dev: no public/scss/payment_collection.scss — the v5 Payment Collection section
+		# draws only with the shared dk-* primitives and the façade
+		"public/scss/supply_coverage.scss",
+		"public/scss/item/item_pricing_dashboard.scss",
+		"public/scss/item/party_item_manager.scss",
 	]
 
 	def test_facade_covers_every_call_site(self):

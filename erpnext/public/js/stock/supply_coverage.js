@@ -38,7 +38,17 @@ const COUNT_ORDER = {
 	supply: ["on_time", "tight", "late"],
 };
 
-const TONE_CLASS = { red: "sc-tone-red", amber: "sc-tone-amber", green: "sc-tone-green" };
+// @dokos: status → façade theme (erpnext.dokos.ui), so pills, banner and row labels speak the shared
+// status vocabulary. Demand and supply share the same three tones.
+const STATUS_THEME = {
+	short: "red",
+	at_risk: "amber",
+	covered: "green",
+	late: "red",
+	tight: "amber",
+	on_time: "green",
+};
+const BANNER_THEMES = ["red", "amber", "green"];
 
 // A one-day gap on a six-month horizon is sub-pixel. Floor it so a real shortage stays visible;
 // this overstates very short gaps slightly, which is the right way round to be wrong.
@@ -105,26 +115,30 @@ erpnext.stock._render_coverage = function (frm, context) {
 // Zone 1 — the headline
 // ---------------------------------------------------------------------------
 
+// @dokos: the summary is an Espresso banner (subtle fill, no border) rather than a bordered box —
+// a shortage is a warning to act on, not an error dialog. Counts and actions ride in its footer.
 erpnext.stock._render_headline = function (frm, context) {
-	const tone = TONE_CLASS[context.tone] || TONE_CLASS.green;
-	const $card = $(`<div class="sc-summary ${tone}"></div>`);
+	const theme = BANNER_THEMES.includes(context.tone) ? context.tone : "green";
 
-	$card.append($("<p class='sc-headline'></p>").text(context.headline));
-
+	const $footer = $("<div class='sc-summary-footer'></div>");
 	const counts = context.counts || {};
-	const $counts = $("<div class='sc-counts'></div>").appendTo($card);
+	const $counts = $("<div class='sc-counts'></div>").appendTo($footer);
 	(COUNT_ORDER[context.mode] || COUNT_ORDER.demand).forEach((status) => {
 		const count = counts[status];
 		if (!count) return;
 		$counts.append(
-			$(`<span class="sc-pill sc-${status}"></span>`).text(`${count} ${STATUS_LABEL[status]}`)
+			erpnext.dokos.ui.pill({
+				label: `${count} ${STATUS_LABEL[status]}`,
+				theme: STATUS_THEME[status],
+			})
 		);
 	});
 
+	let sub = "";
 	if (context.coverage_date) {
 		// Same slot, opposite reading: on a supply document the date is when somebody started
 		// waiting, not when cover arrives.
-		const sub =
+		sub =
 			context.mode === MODE_SUPPLY
 				? __("{0} has been waiting since {1}.", [
 						context.blocking_item || "",
@@ -134,18 +148,26 @@ erpnext.stock._render_headline = function (frm, context) {
 						frappe.datetime.str_to_user(context.coverage_date),
 						context.blocking_item || "",
 				  ]);
-		$card.append($("<p class='sc-sub'></p>").text(sub));
 	}
 
-	const $actions = $("<div class='sc-actions'></div>").appendTo($card);
+	const $actions = $("<div class='sc-actions'></div>").appendTo($footer);
 	(context.actions || []).forEach((action) => {
-		$(`<button class="btn btn-sm ${action.primary ? "btn-primary" : "btn-default"}"></button>`)
-			.text(action.label)
-			.on("click", () => erpnext.stock._run_action(frm, action))
-			.appendTo($actions);
+		$actions.append(
+			erpnext.dokos.ui.button({
+				label: action.label,
+				variant: action.primary ? "solid" : "subtle",
+				onclick: () => erpnext.stock._run_action(frm, action),
+			})
+		);
 	});
 
-	return $card;
+	return erpnext.dokos.ui.alert({
+		title: context.headline,
+		description: sub,
+		theme,
+		css_class: "sc-summary",
+		footer: $footer,
+	});
 };
 
 // ---------------------------------------------------------------------------
@@ -254,7 +276,10 @@ erpnext.stock._render_row = function (line, scale, mode) {
 			)
 	);
 
-	$(`<span class="sc-status sc-${status}"></span>`).text(STATUS_LABEL[status]).appendTo($row);
+	// @dokos: row status text coloured through the shared status map
+	$(`<span class="sc-status dk-ink-${STATUS_THEME[status] || "green"}"></span>`)
+		.text(STATUS_LABEL[status])
+		.appendTo($row);
 	return $row;
 };
 
@@ -302,14 +327,16 @@ erpnext.stock._render_segments = function (line, scale, mode) {
 	return segments;
 };
 
+// @dokos: shared dk-legend / dk-swatch primitives; every swatch is painted with the same tokens as
+// the track mark it explains (see supply_coverage.scss).
 erpnext.stock._render_legend = function (mode) {
 	const supply = mode === MODE_SUPPLY;
-	const $legend = $("<div class='sc-legend'></div>");
+	const $legend = $("<div class='dk-legend sc-legend'></div>");
 	[
 		// The bar means the mirror thing on each side, and so does its legend: on a supply document
 		// the hatch is somebody waiting, and the pin is when the delivery lands.
 		["sc-sw-ok", supply ? __("In stock") : __("Covered")],
-		["sc-sw-gap", supply ? __("Waiting") : __("Uncovered stretch")],
+		["sc-sw-gap", supply ? __("Waiting") : __("Not covered")],
 		["sc-sw-pin", supply ? __("Arrives") : __("Required date")],
 		["sc-sw-now", __("Today")],
 		["sc-sw-dot", __("Supply lands")],
@@ -317,7 +344,7 @@ erpnext.stock._render_legend = function (mode) {
 		.filter(([cls]) => !(supply && cls === "sc-sw-dot"))
 		.forEach(([cls, label]) => {
 			$legend.append(
-				$(`<span><i class="sc-sw ${cls}"></i></span>`).append(document.createTextNode(label))
+				$(`<span><i class="dk-swatch ${cls}"></i></span>`).append(document.createTextNode(label))
 			);
 		});
 	return $legend;
@@ -357,9 +384,10 @@ erpnext.stock._render_lines = function (frm, context) {
 				__("Status"),
 		  ];
 
+	// @dokos: shared dk-table primitive; numeric columns use dk-r
 	const $table = $(`
-		<div class="sc-table-wrap">
-			<table class="table table-sm">
+		<div class="dk-table-wrap">
+			<table class="dk-table">
 				<thead><tr></tr></thead>
 				<tbody></tbody>
 			</table>
@@ -369,13 +397,13 @@ erpnext.stock._render_lines = function (frm, context) {
 	columns.forEach((label, index) => {
 		// First column is the item link, last is the status pill; everything between is numeric.
 		const numeric = index > 0 && index < columns.length - 1;
-		$(`<th class="${numeric ? "sc-num" : ""}"></th>`)
+		$(`<th class="${numeric ? "dk-r" : ""}"></th>`)
 			.text(label)
 			.appendTo($head);
 	});
 
 	const $body = $table.find("tbody");
-	const cell = ($tr, text) => $("<td class='sc-num'></td>").text(text).appendTo($tr);
+	const cell = ($tr, text) => $("<td class='dk-r'></td>").text(text).appendTo($tr); // @dokos
 
 	lines.forEach((line) => {
 		const $tr = $("<tr></tr>").appendTo($body);
@@ -386,12 +414,12 @@ erpnext.stock._render_lines = function (frm, context) {
 			cell($tr, frappe.datetime.str_to_user(line.required_date));
 			cell($tr, line.needed_by ? frappe.datetime.str_to_user(line.needed_by) : "—");
 			cell($tr, line.days_late ? __("{0} days", [line.days_late]) : "—");
-			$("<td class='sc-num'></td>").html(erpnext.stock._waiting_cell(line)).appendTo($tr);
+			$("<td class='dk-r'></td>").html(erpnext.stock._waiting_cell(line)).appendTo($tr);
 		} else {
 			cell($tr, format_number(line.required_qty));
 			cell($tr, frappe.datetime.str_to_user(line.required_date));
 			cell($tr, format_number(line.on_hand || 0));
-			$("<td class='sc-num'></td>").html(erpnext.stock._incoming_cell(line)).appendTo($tr);
+			$("<td class='dk-r'></td>").html(erpnext.stock._incoming_cell(line)).appendTo($tr);
 			cell($tr, line.short_qty ? format_number(line.short_qty) : "0");
 			cell(
 				$tr,
@@ -400,8 +428,13 @@ erpnext.stock._render_lines = function (frm, context) {
 		}
 
 		$("<td></td>")
-			.append($(`<span class="sc-pill sc-${line.status}"></span>`).text(STATUS_LABEL[line.status]))
-			.appendTo($tr);
+			.append(
+				erpnext.dokos.ui.pill({
+					label: STATUS_LABEL[line.status],
+					theme: STATUS_THEME[line.status],
+				})
+			)
+			.appendTo($tr); // @dokos
 	});
 
 	$wrap.append($table);
@@ -414,7 +447,8 @@ erpnext.stock._render_lines = function (frm, context) {
  */
 erpnext.stock._waiting_cell = function (line) {
 	const waiting = line.waiting || [];
-	if (!waiting.length) return `<span class="text-muted">${frappe.utils.escape_html(__("nobody"))}</span>`;
+	// @dokos: dk-muted replaces Bootstrap text-muted
+	if (!waiting.length) return `<span class="dk-muted">${frappe.utils.escape_html(__("nobody"))}</span>`;
 
 	return waiting
 		.map((entry) => `${format_number(entry.qty)} · ${frappe.utils.escape_html(entry.voucher)}`)
@@ -423,7 +457,7 @@ erpnext.stock._waiting_cell = function (line) {
 
 erpnext.stock._incoming_cell = function (line) {
 	const incoming = line.incoming || [];
-	if (!incoming.length) return `<span class="text-muted">—</span>`;
+	if (!incoming.length) return `<span class="dk-muted">—</span>`; // @dokos
 
 	return incoming
 		.map(

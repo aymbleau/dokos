@@ -1,103 +1,29 @@
+// @dokos: Party Specific Item manager (public/js/utils/party_item_manager.js).
+//
+// Espresso alignment: the container is a `dk-card` with a `dk-sh` header, the list is the shared
+// `dk-table`, the type is a façade pill and the empty state is erpnext.dokos.ui.empty_state — so
+// only the frame and the link colour are left to style here, all through `--dk-*` aliases.
 .party-specific-container {
-	margin: var(--margin-md) 0;
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-	background-color: var(--card-bg);
+	margin: calc(var(--dk-space) * 3) 0;
 	overflow: hidden;
 
 	.party-specific-header {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		padding: var(--padding-sm) var(--padding-md);
-		background-color: var(--secondary);
-		border-bottom: 1px solid var(--border-color);
-
-		.header-title {
-			font-weight: 600;
-			font-size: var(--text-md);
-			color: var(--text-color);
-		}
+		padding: calc(var(--dk-space) * 2.5) calc(var(--dk-space) * 4);
+		border-bottom: 1px solid var(--dk-line);
 	}
 
-	.party-table-row {
-		display: flex;
-		align-items: center;
-		padding: var(--padding-sm) var(--padding-md);
-		border-bottom: 1px solid var(--border-color);
-		gap: var(--margin-md);
-
-		&:last-child {
-			border-bottom: none;
-		}
-
-		.col-main {
-			flex: 2;
-		}
-		.col-type {
-			flex: 1;
-			text-align: left;
-		}
-		.col-actions {
-			flex: 1;
-			text-align: right;
-		}
-	}
-
-	.party-table-head {
-		background-color: var(--bg-surface-color);
-		font-size: var(--text-xs);
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		color: var(--text-muted);
-		font-weight: 700;
-	}
-
-	.party-data-row {
-		background-color: var(--card-bg);
-		transition: background-color 0.2s ease;
+	.party-id-link {
+		font-weight: var(--dk-weight-medium);
+		color: var(--dk-ink-title);
+		cursor: pointer;
+		text-decoration: none;
 
 		&:hover {
-			background-color: var(--bg-light-gray);
-		}
-
-		.party-id-link {
-			font-weight: 500;
-			color: var(--primary-color);
-			cursor: pointer;
-			text-decoration: none;
-
-			&:hover {
-				text-decoration: underline;
-			}
-		}
-	}
-
-	.pill-type {
-		display: inline-flex;
-		align-items: center;
-		padding: 2px 10px;
-		border-radius: var(--border-radius-full, 999px);
-		font-size: var(--text-xs);
-		background-color: var(--bg-gray);
-		color: var(--text-muted);
-		border: 1px solid var(--border-color);
-		white-space: nowrap;
-	}
-
-	.btn-delete-row {
-		color: var(--text-muted);
-
-		&:hover {
-			color: var(--red-500);
-			background-color: var(--red-50);
+			text-decoration: underline;
 		}
 	}
 
 	.party-empty-state {
-		padding: var(--padding-xl);
-		text-align: center;
-		color: var(--text-muted);
-		background-color: var(--card-bg);
+		padding: calc(var(--dk-space) * 6) calc(var(--dk-space) * 4);
 	}
 }

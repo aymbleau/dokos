@@ -62,6 +62,9 @@
 	--dk-tone-green: var(--ink-green-6, var(--ink-green-3));
 	--dk-tone-amber: var(--ink-amber-6, var(--ink-amber-3));
 	--dk-tone-red: var(--ink-red-6, var(--ink-red-3));
+	// v5-dev only: violet ships a single ink step (`-1`, the text colour) here; the v5 JE badge
+	// and the es-badge violet theme read it through this alias
+	--dk-ink-violet: var(--ink-violet-7, var(--ink-violet-1));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -578,11 +581,11 @@
 	}
 
 	&[data-theme="violet"] {
-		--c-solid-bg: var(--ink-violet-1);
+		--c-solid-bg: var(--dk-ink-violet);
 		--c-solid-fg: var(--ink-white);
 		--c-fill: var(--surface-violet-1);
 		--c-line: var(--outline-gray-2);
-		--c-fg: var(--ink-violet-1);
+		--c-fg: var(--dk-ink-violet);
 	}
 
 	&[data-variant="solid"] {

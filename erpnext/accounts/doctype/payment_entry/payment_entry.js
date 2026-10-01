@@ -2636,13 +2636,10 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		};
 	}
 
+	// @dokos: the shared status → theme map (erpnext.dokos.ui, bundled in erpnext.bundle.js), so
+	// the wizard's pills colour a status exactly like every other Dokos component.
 	status_theme(status, docstatus) {
-		const s = (status || "").toLowerCase();
-		if (s.includes("reconcil") && !s.includes("un")) return "green";
-		if (s.includes("unreconcil")) return "amber";
-		if (s.includes("cancel")) return "red";
-		if (docstatus === 1) return "blue";
-		return "gray";
+		return erpnext.dokos.ui.status_theme(status || (docstatus === 1 ? "Submitted" : "Draft"));
 	}
 
 	reconcile() {
@@ -2663,7 +2660,11 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		if (!f.envelope && !f.headline) return;
 
 		const EPS = PaymentEntryWizard.EPS;
-		const status = this.esc(frm.doc.status || (frm.doc.docstatus === 1 ? __("Submitted") : __("Draft")));
+		// @dokos: doc.status is a raw Select value — keep the English value for the shared status
+		// map and translate only the label (in the Payment Entry context, falling back to the
+		// plain msgid), so the pill never shows the raw "Unreconciled" next to French chrome.
+		const status_value = frm.doc.status || (frm.doc.docstatus === 1 ? "Submitted" : "Draft");
+		const status = __(status_value, null, "Payment Entry");
 		const status_theme = this.status_theme(frm.doc.status, frm.doc.docstatus);
 
 		const reconcile_pill =
@@ -2714,13 +2715,13 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 				: "",
 		].join("");
 
-		const status_word = f.balanced
-			? `<span class="pe-status pe-status-ok">${frappe.utils.icon("tick", "xs")} ${__(
-					"Balanced"
-			  )}</span>`
-			: `<span class="pe-status pe-status-warn"><span class="pe-status-dot"></span> ${__(
-					"Unbalanced"
-			  )}</span>`;
+		// @dokos: the balance verdict is a pill coloured by the shared map (Balanced → green with a
+		// check, Unbalanced → red), never bare coloured text.
+		const status_word = erpnext.dokos.ui.pill.html({
+			label: f.balanced ? __("Balanced") : __("Unbalanced"),
+			theme: erpnext.dokos.ui.status_theme(f.balanced ? "Balanced" : "Unbalanced"),
+			icon: f.balanced ? "circle-check" : "triangle-alert",
+		});
 
 		const chips = f.chips.length
 			? `<div class="pe-chips">${f.chips
@@ -2742,7 +2743,7 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 						<span class="pe-paid">${this.fmt(f.headline)}</span>
 					</div>
 					<div class="pe-balance-meta">
-						<span class="pe-pill pe-pill-${status_theme}">${status}</span>
+						${erpnext.dokos.ui.pill.html({ label: status, theme: status_theme })}
 						${reconcile_pill}
 						${status_word}
 					</div>
