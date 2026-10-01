@@ -138,56 +138,36 @@ erpnext.sales_common = {
 					0
 				);
 
+				// @dokos: dk-sh title + dk-stat tiles; colour only on the value (negative → red).
+				// Amounts in the document currency with its own precision, percentages to 2 decimals.
+				const percent = (value) => erpnext.dokos.ui.format_percent(value);
 				const kpis = [
 					{
 						label: __("Gross Profit"),
-						value: total_gross_profit,
-						fieldtype: "Currency",
-						options: frm.doc.currency,
-						theme: total_gross_profit >= 0 ? "green" : "red",
+						value: erpnext.dokos.ui.format_money(total_gross_profit, frm.doc.currency),
+						tone: total_gross_profit < 0 ? "red" : null,
 					},
 					{
 						label: __("Gross Profit %"),
-						value: gp_pct,
-						fieldtype: "Percent",
-						theme: gp_pct >= 0 ? "yellow" : "red",
+						value: percent(gp_pct),
+						tone: gp_pct < 0 ? "red" : null,
 					},
 					{
 						label: __("Markup %"),
-						value: markup_pct,
-						fieldtype: "Percent",
-						theme: "blue",
+						value: percent(markup_pct),
+						tone: markup_pct < 0 ? "red" : null,
 					},
 				];
 
 				// Remove any previously rendered section before re-drawing
 				frm.dashboard.stats_area_row.find(".selling-profit-margin-cards").remove();
 
-				const container = document.createElement("div");
-				container.className = "kpi-category-container selling-profit-margin-cards";
-				container.innerHTML = `<div class="kpi-category-title">${__("Profitability")}</div>`;
-
-				const grid = document.createElement("div");
-				grid.className = "project-financial-grid";
-
-				kpis.forEach((kpi) => {
-					const formatted = frappe.format(
-						kpi.value,
-						{ fieldtype: kpi.fieldtype, options: kpi.options },
-						{ inline: 1 },
-						frm.doc
-					);
-					const card = document.createElement("div");
-					card.className = `financial-card card-${kpi.theme}`;
-					card.innerHTML = `
-						<div class="financial-label">${kpi.label}</div>
-						<div class="financial-value">${formatted}</div>
-					`;
-					grid.appendChild(card);
-				});
-
-				container.appendChild(grid);
-				frm.dashboard.stats_area_row[0].appendChild(container);
+				$('<div class="kpi-category-container selling-profit-margin-cards"></div>')
+					.append(
+						erpnext.dokos.ui.section_header({ title: __("Profitability") }),
+						erpnext.dokos.ui.stat_grid(kpis)
+					)
+					.appendTo(frm.dashboard.stats_area_row);
 				frm.dashboard.stats_area.show();
 				frm.dashboard.show();
 			}

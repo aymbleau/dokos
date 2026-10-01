@@ -24,8 +24,8 @@
 //   5. References grid — the real `references` grid, so allocation edits fire the native cascade
 //
 // Presentation goes through `erpnext.dokos.pe_ui` (payment_entry_wizard_ui.js), never through
-// `frappe.ui.*` directly — see that file for why. Everything else resolves to desk CSS variables,
-// so it matches frappe-ui and respects dark mode automatically.
+// `frappe.ui.*` directly — see that file for why. Everything else resolves to the `--dk-*`
+// Espresso aliases (scss/dokos/_espresso.scss), so it matches frappe-ui and respects dark mode.
 // ─────────────────────────────────────────────────────────────────────────────
 
 frappe.provide("erpnext.dokos");
@@ -1227,15 +1227,6 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		};
 	}
 
-	status_theme(status, docstatus) {
-		const s = (status || "").toLowerCase();
-		if (s.includes("reconcil") && !s.includes("un")) return "green";
-		if (s.includes("unreconcil")) return "amber";
-		if (s.includes("cancel")) return "red";
-		if (docstatus === 1) return "blue";
-		return "gray";
-	}
-
 	reconcile() {
 		return frappe
 			.xcall("erpnext.accounts.doctype.payment_entry.payment_entry.set_payment_entry_as_reconciled", {
@@ -1255,8 +1246,11 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		if (!f.envelope && !f.headline) return;
 
 		const EPS = PaymentEntryWizard.EPS;
-		// doc.status is a raw Select value, so it needs translating like any other status label
-		const status = __(frm.doc.status || (frm.doc.docstatus === 1 ? "Submitted" : "Draft"));
+		// @dokos: doc.status is a raw Select value — keep the English value for the shared status
+		// map and translate only the label (in the Payment Entry context, falling back to the
+		// plain msgid), so the pill never shows the raw "Unreconciled" next to French chrome.
+		const status_value = frm.doc.status || (frm.doc.docstatus === 1 ? "Submitted" : "Draft");
+		const status = __(status_value, null, "Payment Entry");
 		const party_label = frm.doc.payment_type === "Receive" ? __("Receive from") : __("Pay to");
 
 		const segments = [
@@ -1312,9 +1306,7 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 		`);
 
 		const $meta = $bar.find(".pe-balance-meta");
-		$meta.append(
-			ui.badge({ label: status, theme: this.status_theme(frm.doc.status, frm.doc.docstatus) })
-		);
+		$meta.append(ui.badge({ label: status, theme: ui.status_theme(status_value) })); // @dokos
 
 		if (frm.doc.docstatus === 1 && flt(frm.doc.unreconciled_amount) > 0) {
 			$meta.append(
@@ -1327,10 +1319,12 @@ erpnext.dokos.PaymentEntryWizard = class PaymentEntryWizard {
 			);
 		}
 
+		// @dokos: the balance verdict is a pill coloured by the shared map (Balanced → green with a
+		// check, Unbalanced → red), never bare coloured text.
 		$meta.append(
 			ui.badge({
 				label: f.balanced ? __("Balanced") : __("Unbalanced"),
-				theme: f.balanced ? "green" : "amber",
+				theme: ui.status_theme(f.balanced ? "Balanced" : "Unbalanced"),
 				icon: f.balanced ? "circle-check" : "triangle-alert",
 			})
 		);

@@ -262,7 +262,7 @@ erpnext.accounts.bankReconciliationPage = class BankReconciliationPage {
 			.css({
 				width: "100%",
 				"justify-content": "space-between",
-				"--bt-fill-bg": "var(--control-bg)", // match the input-xs fields
+				"--bt-fill-bg": "var(--surface-gray-2)", // @dokos: the input-xs fill, as an Espresso token
 			})
 			.appendTo($wrapper);
 

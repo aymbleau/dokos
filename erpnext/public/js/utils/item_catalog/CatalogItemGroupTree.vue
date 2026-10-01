@@ -64,6 +64,10 @@ const sortedChildren = computed(() => {
 	return array;
 });
 
+// @dokos: Espresso skeleton rows while the item group tree loads (was plain "Loading..." text)
+const skeleton = () =>
+	["80%", "60%", "70%"].map((width) => erpnext.dokos.ui.skeleton.html({ width, height: "14px" })).join("");
+
 watch(
 	() => props.node,
 	async () => {
@@ -79,23 +83,20 @@ watch(
 
 <template>
 	<div v-if="tree == false"></div>
-	<div v-else-if="!tree">
-		<div class="text-muted">{{ __("Loading...") }}</div>
-	</div>
-	<details v-else-if="tree.name && sortedChildren?.length" :open="depth < 2">
-		<summary>
-			<button class="btn btn-xs btn-link text-left p-0" @click="emitFilter(tree.name)">
-				<!-- <span v-html="frappe.utils.icon('filter', 'sm')" style="margin-right: 2px" /> -->
-				<span>{{ tree.title || tree.name }}</span>
+	<div v-else-if="!tree" class="catalog-tree__loading" aria-busy="true" v-html="skeleton()"></div>
+	<details v-else-if="tree.name && sortedChildren?.length" class="catalog-tree" :open="depth < 2">
+		<summary class="catalog-tree__summary">
+			<button
+				type="button"
+				class="es-button catalog-tree__node"
+				data-variant="ghost"
+				data-size="xs"
+				@click="emitFilter(tree.name)"
+			>
+				<span class="es-button__label">{{ tree.title || tree.name }}</span>
 			</button>
 		</summary>
-		<div
-			style="
-				padding-inline-start: 6px;
-				margin-inline-start: 4px;
-				border-inline-start: 1px solid var(--border-color);
-			"
-		>
+		<div class="catalog-tree__children">
 			<CatalogItemGroupTree
 				:depth="depth + 1"
 				:node="child"
@@ -104,10 +105,15 @@ watch(
 			/>
 		</div>
 	</details>
-	<div v-else-if="tree.name">
-		<button class="btn btn-xs btn-link text-left p-0" @click="emitFilter(tree.name)">
-			<!-- <span v-html="frappe.utils.icon('filter', 'sm')" style="margin-right: 2px" /> -->
-			<span>{{ tree.title || tree.name }}</span>
+	<div v-else-if="tree.name" class="catalog-tree__leaf">
+		<button
+			type="button"
+			class="es-button catalog-tree__node"
+			data-variant="ghost"
+			data-size="xs"
+			@click="emitFilter(tree.name)"
+		>
+			<span class="es-button__label">{{ tree.title || tree.name }}</span>
 		</button>
 	</div>
 	<template v-else>
@@ -119,3 +125,39 @@ watch(
 		/>
 	</template>
 </template>
+
+<style scoped>
+/* @dokos: the tree's indent guide and ghost node buttons on tokens (was a multi-line inline
+   style reading --border-color, and Bootstrap btn-xs btn-link p-0) */
+.catalog-tree__summary {
+	display: list-item;
+	cursor: pointer;
+	color: var(--dk-ink-meta);
+}
+
+.catalog-tree__children {
+	padding-inline-start: calc(var(--dk-space) * 1.5);
+	margin-inline-start: var(--dk-space);
+	border-inline-start: 1px solid var(--dk-line);
+}
+
+.catalog-tree__node {
+	max-width: 100%;
+	justify-content: flex-start;
+	color: var(--dk-ink);
+	text-align: start;
+}
+
+.catalog-tree__node .es-button__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.catalog-tree__loading {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 2);
+	padding: calc(var(--dk-space) * 2) 0;
+}
+</style>

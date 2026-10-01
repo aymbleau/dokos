@@ -5,13 +5,10 @@
 // declaration is either Declared (filed, waiting for the debit) or Paid.
 frappe.listview_settings["France Tax Declaration Preparation"] = {
 	add_fields: ["status", "period_start", "period_end", "amount_to_pay"],
+	// @dokos: colours from the shared status map — Draft gray (it was red), Prepared / Declared
+	// blue, Paid green
 	get_indicator(doc) {
-		const colors = {
-			Draft: "red",
-			Prepared: "orange",
-			Declared: "blue",
-			Paid: "green",
-		};
-		return [__(doc.status || "Draft"), colors[doc.status] || "gray", "status,=," + doc.status];
+		const status = doc.status || "Draft";
+		return [__(status), erpnext.dokos.ui.indicator_color(status), "status,=," + doc.status];
 	},
 };

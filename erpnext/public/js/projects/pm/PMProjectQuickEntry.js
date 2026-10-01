@@ -186,7 +186,7 @@ export class PMProjectQuickEntry {
 			text += " " + __("(plus the tasks of the template)", null, "PM View");
 		}
 		wrapper.replaceChildren(
-			h("div", { class: "pm-dialog-summary text-muted", attrs: { "aria-live": "polite" }, text })
+			h("div", { class: "pm-dialog-summary dk-muted", attrs: { "aria-live": "polite" }, text })
 		);
 	}
 

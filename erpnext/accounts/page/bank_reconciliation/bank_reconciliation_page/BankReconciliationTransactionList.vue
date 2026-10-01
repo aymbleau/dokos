@@ -2,24 +2,12 @@
 	<div class="transactions-table" @click.capture="on_table_click">
 		<div class="rec-panel-head">
 			<div class="rec-panel-head__titles">
-				<h4 class="rec-panel-head__title">{{ __("Bank Transactions") }}</h4>
-				<p class="rec-panel-head__subtitle">
+				<h4 class="dk-sh__title rec-panel-head__title">{{ __("Bank Transactions") }}</h4>
+				<p class="dk-sh__meta rec-panel-head__subtitle">
 					{{ __("Select one or more lines to reconcile") }}
 				</p>
 			</div>
-			<div class="rec-segmented" role="group" :aria-label="__('Filter transactions')">
-				<button
-					v-for="(filter, i) in filters"
-					:key="i"
-					type="button"
-					class="rec-segmented__btn"
-					:class="{ 'rec-segmented__btn--active': list_filter == filter.value }"
-					:aria-pressed="list_filter === filter.value"
-					@click="change_filter(filter)"
-				>
-					{{ filter.label }}
-				</button>
-			</div>
+			<div ref="filter_tabs_ref" class="rec-panel-head__filter"></div>
 		</div>
 
 		<ReconciliationTable
@@ -49,28 +37,32 @@
 		<div class="rec-panel-actions">
 			<button
 				type="button"
-				class="btn btn-default btn-sm"
+				class="es-button"
+				:title="__('Automatically reconcile this page')"
 				:disabled="loading || auto_reconciling || !tableData.length"
+				:aria-busy="auto_reconciling ? 'true' : undefined"
 				@click="auto_reconciliation"
 			>
-				{{ __("Automatically reconcile this page") }}
+				<span class="es-spinner" aria-hidden="true"></span>
+				<span class="es-button__label">{{ __("Auto Reconcile") }}</span>
 			</button>
 			<!-- @dokos: treasury category of the selected lines (see cash_flow_forecast.allocation) -->
 			<button
 				v-if="selected_transactions.length"
 				type="button"
-				class="btn btn-default btn-sm"
+				class="es-button"
 				@click="set_cash_flow_category(selected_transactions.map((t) => t.name))"
 			>
-				{{ __("Set cash flow category") }}
+				<span class="es-button__label">{{ __("Set cash flow category") }}</span>
 			</button>
 			<button
 				v-if="selected_transactions.length"
 				type="button"
-				class="btn btn-primary btn-sm"
+				class="es-button"
+				data-variant="solid"
 				@click="make_journal_entry"
 			>
-				{{ __("Match with a new journal entry") }}
+				<span class="es-button__label">{{ __("Match with a new journal entry") }}</span>
 			</button>
 		</div>
 	</div>
@@ -98,6 +90,11 @@ const props = defineProps({
 		type: Array,
 		default: () => [],
 	},
+	// @dokos: the bank account's currency, the fallback when a row carries none
+	currency: {
+		type: String,
+		default: null,
+	},
 });
 
 const tableData = ref([]);
@@ -115,16 +112,24 @@ let request_id = 0;
 let search_timer;
 let disposed = false;
 
+// @dokos: "Bank Transaction" context = the bank verb ("Rapproché"), not "Réconcilié"
 const filters = [
 	{ value: "All", label: __("All") },
-	{ value: "Unreconciled", label: __("Unreconciled") },
-	{ value: "Reconciled", label: __("Reconciled") },
+	{ value: "Unreconciled", label: __("Unreconciled", null, "Bank Transaction") },
+	{ value: "Reconciled", label: __("Reconciled", null, "Bank Transaction") },
 ];
+const filter_tabs_ref = ref(null);
 
 const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
-const formatAmount = (value, row) => (value ? format_currency(value, row.currency) : "");
+// @dokos: one money format for the whole page (the currency's own precision)
+const formatAmount = (value, row) =>
+	value ? erpnext.dokos.ui.format_money(value, row.currency || props.currency) : "";
 const formatLink = (value) =>
-	value ? `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>` : "";
+	value
+		? `<a href="${value}" target="_blank" rel="noopener noreferrer" title="${frappe.utils.escape_html(
+				__("Open")
+		  )}">${frappe.utils.icon("external-link", "sm", "", "", "", true)}</a>`
+		: "";
 
 const PROVENANCE_LABELS = {
 	Voucher: __("Accounting"),
@@ -589,6 +594,15 @@ watch(
 );
 
 onMounted(() => {
+	// @dokos: the status filter is the framework segmented control (es-tab-buttons)
+	$(filter_tabs_ref.value).append(
+		erpnext.dokos.ui.tab_buttons({
+			label: __("Filter transactions"),
+			options: filters,
+			value: list_filter.value,
+			on_change: (value) => change_filter({ value }),
+		})
+	);
 	get_transaction_list();
 });
 
@@ -603,101 +617,37 @@ defineExpose({
 });
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
+/* @dokos: scoped — these rules used to leak into the whole desk */
 .transactions-table {
-	margin-bottom: 50px;
-	margin-top: 1rem;
-}
-
-.rec-panel-head {
 	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 12px;
-	flex-wrap: wrap;
-	padding-bottom: 12px;
-	margin-bottom: 12px;
-	border-bottom: 1px solid var(--border-color);
-
-	&__title {
-		font-size: 16px;
-		font-weight: 600;
-		margin: 0 0 2px;
-	}
-
-	&__subtitle {
-		font-size: 12px;
-		color: var(--text-muted);
-		margin: 0;
-	}
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 3);
 }
 
-.rec-segmented {
-	display: inline-flex;
-	gap: 4px;
-	padding: 3px;
-	background: var(--bg-color);
-	border: 1px solid var(--border-color);
-	border-radius: 999px;
-
-	&__btn {
-		border: none;
-		background: transparent;
-		color: var(--text-muted);
-		font-size: 12px;
-		font-weight: 600;
-		padding: 4px 12px;
-		border-radius: 999px;
-		cursor: pointer;
-		transition: all 0.15s;
-
-		&:hover {
-			color: var(--text-color);
-		}
-
-		&--active {
-			background: var(--primary);
-			color: white;
-
-			&:hover {
-				color: white;
-			}
-		}
-	}
-}
-
-.rec-panel-actions {
-	display: flex;
-	justify-content: center;
-	gap: 8px;
-	margin-top: 16px;
-}
-</style>
-
-<style scoped>
-/* @dokos: cash flow category chips rendered inside the child table */
+/* cash flow category chips rendered inside the child table */
 .transactions-table :deep(.cf-category-chip) {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
-	padding: 1px 8px;
-	border-radius: var(--radius-full, 999px);
-	background: var(--surface-gray-2, var(--bg-light-gray));
-	color: var(--ink-gray-8, var(--text-color));
-	font-size: var(--text-xs, 12px);
+	gap: calc(var(--dk-space) * 1.5);
+	padding: 1px calc(var(--dk-space) * 2);
+	border-radius: var(--dk-radius-full);
+	background: var(--surface-gray-2);
+	color: var(--dk-ink);
+	font-size: var(--text-xs);
 	text-decoration: none;
 	white-space: nowrap;
 }
 .transactions-table :deep(.cf-category-chip:hover) {
-	background: var(--surface-gray-3, var(--gray-200));
+	background: var(--surface-gray-3);
 	text-decoration: none;
 }
 .transactions-table :deep(.cf-category-chip--empty) {
-	background: var(--surface-amber-2, #fff4d9);
-	color: var(--ink-amber-8, #6e4507);
+	background: var(--surface-amber-2);
+	color: var(--dk-ink-amber);
 }
 .transactions-table :deep(.cf-category-chip__provenance) {
-	color: var(--ink-gray-5, var(--text-muted));
-	font-size: var(--text-tiny, 11px);
+	color: var(--dk-ink-meta);
+	font-size: var(--text-xs);
 }
 </style>

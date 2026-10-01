@@ -1,136 +1,67 @@
 // @dokos
-// Styles for the VAT Configuration Tool guided wizard.
-// Inspired by the conectt Assignment Rule wizard house style.
+// Styles for the VAT Configuration Tool guided wizard, on the shared Espresso layer: the stepper,
+// buttons, tables (dk-table), badges and alerts come from the façade / primitives (the Jinja
+// templates emit the same markup); this sheet only lays them out.
 
 .vat-wizard {
-	padding: 16px 0;
+	padding: calc(var(--dk-space) * 4) 0;
 	display: flex;
 	flex-direction: column;
-	gap: 24px;
+	gap: calc(var(--dk-space) * 6);
 }
 
 .vat-steps-nav {
-	display: flex;
-	align-items: center;
-	gap: 0;
-	padding: 16px 20px;
-	background: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-}
-
-.vat-step-sep {
-	flex: 1;
-	height: 1px;
-	background: var(--border-color);
-	margin: 0 8px;
-}
-
-.vat-step-item {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 6px;
-	cursor: pointer;
-	min-width: 72px;
-
-	&:hover .vat-step-circle {
-		border-color: var(--primary);
-	}
-}
-
-.vat-step-circle {
-	width: 32px;
-	height: 32px;
-	border-radius: 999px;
-	border: 2px solid var(--border-color);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--text-muted);
-	background: var(--fg-color);
-	transition: all 0.15s ease;
-}
-
-.vat-step-label {
-	font-size: 11px;
-	color: var(--text-muted);
-	font-weight: 500;
-	white-space: nowrap;
-}
-
-.vat-step-active {
-	.vat-step-circle {
-		border-color: var(--primary);
-		background: var(--primary);
-		color: white;
-	}
-
-	.vat-step-label {
-		color: var(--primary);
-		font-weight: 600;
-	}
-}
-
-.vat-step-done {
-	.vat-step-circle {
-		border-color: var(--green-500);
-		background: var(--green-500);
-		color: white;
-	}
-
-	.vat-step-label {
-		color: var(--green-600);
-	}
+	// seven steps do not fit a form-width card and the framework stepper never shrinks a step:
+	// wrap onto a second line instead of running past the card edge
+	flex-wrap: wrap;
+	row-gap: calc(var(--dk-space) * 2);
+	padding: calc(var(--dk-space) * 4) calc(var(--dk-space) * 5);
+	background: var(--dk-surface);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
 }
 
 .vat-step-content {
-	background: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-	padding: 24px;
+	background: var(--dk-surface);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+	padding: calc(var(--dk-space) * 6);
 	display: flex;
 	flex-direction: column;
-	gap: 20px;
+	gap: calc(var(--dk-space) * 5);
 }
 
 .vat-step-header {
-	padding-bottom: 16px;
-	border-bottom: 1px solid var(--border-color);
+	padding-bottom: calc(var(--dk-space) * 4);
+	border-bottom: 1px solid var(--dk-line);
 }
 
 .vat-step-title {
-	font-size: 16px;
-	font-weight: 600;
-	color: var(--text-color);
-	margin: 0 0 4px;
+	display: block;
+	font-size: var(--text-lg);
+	margin: 0 0 calc(var(--dk-space) * 1);
 }
 
 .vat-step-subtitle {
-	font-size: 13px;
-	color: var(--text-muted);
+	font-size: var(--text-sm);
+	color: var(--dk-ink-meta);
 	margin: 0;
 }
 
 .vat-action-bar {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: calc(var(--dk-space) * 2);
 	flex-wrap: wrap;
 }
 
 .vat-step-section {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: calc(var(--dk-space) * 2);
 }
 
 .vat-step-section-title {
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--text-color);
 	margin: 0;
 }
 
@@ -150,59 +81,37 @@
 .vat-wizard-footer {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 16px 20px;
-	background: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-}
-
-.vat-footer-spacer {
-	flex: 1;
+	gap: calc(var(--dk-space) * 2);
+	padding: calc(var(--dk-space) * 4) calc(var(--dk-space) * 5);
+	background: var(--dk-surface);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
 }
 
 // --- Rendered report blocks (analysis summary / diagnostics / overview) -----
-// Match the native Frappe report-table house style: a quiet header strip, light
-// horizontal row rules, no heavy outer grid, and a subtle hover.
-.vat-data-table.table {
-	margin-bottom: 0;
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius);
-	border-collapse: separate;
-	border-spacing: 0;
-	overflow: hidden;
-	font-size: var(--text-sm);
-
-	thead th {
-		background: var(--subtle-fg);
-		color: var(--text-muted);
-		font-weight: 600;
-		font-size: var(--text-sm);
-		border-bottom: 1px solid var(--border-color);
-		border-top: none;
-		white-space: nowrap;
-		vertical-align: middle;
+// The templates emit dk-table-wrap / dk-table, es-badge and es-alert markup directly.
+.vat-configuration-diagnostics,
+.vat-overview,
+.france-vat-migration-summary {
+	.dk-table-wrap,
+	.vat-alert {
+		margin-bottom: calc(var(--dk-space) * 3);
 	}
 
-	tbody td {
-		border-top: 1px solid var(--border-color);
-		vertical-align: middle;
-		color: var(--text-color);
+	.vat-block-title {
+		display: block;
+		margin: calc(var(--dk-space) * 5) 0 calc(var(--dk-space) * 2);
 	}
 
-	tbody tr:first-child td {
-		border-top: none;
-	}
-
-	tbody tr:hover td {
-		background: var(--subtle-fg);
+	.vat-flag + .vat-flag {
+		margin-top: calc(var(--dk-space) * 1);
 	}
 }
 
 // --- Analysis summary: card masonry instead of ragged float columns ----------
 .vat-summary-grid {
 	column-count: 2;
-	column-gap: 16px;
+	column-gap: calc(var(--dk-space) * 4);
 
 	@media (max-width: 991px) {
 		column-count: 1;
@@ -211,72 +120,37 @@
 
 .vat-summary-card {
 	break-inside: avoid;
-	margin: 0 0 16px;
-	padding: 16px;
-	background: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
+	margin: 0 0 calc(var(--dk-space) * 4);
+	padding: calc(var(--dk-space) * 4);
 
-	// The card already draws the frame, so let the table sit flush inside it.
-	.vat-data-table.table {
-		border-left: none;
-		border-right: none;
-		border-bottom: none;
-		border-radius: 0;
+	// masonry columns space the cards; cancel the stacked-card gap of .dk-card
+	& + & {
+		margin-top: 0;
+	}
+
+	.vat-alert {
+		margin: calc(var(--dk-space) * 3) 0 0;
 	}
 }
 
 .vat-summary-card-title {
-	font-size: var(--text-base);
-	font-weight: 600;
-	color: var(--text-color);
-	margin: 0 0 12px;
-}
-
-// --- Info callout: replaces the low-contrast yellow warning text -------------
-.vat-callout {
-	display: flex;
-	align-items: flex-start;
-	gap: 8px;
-	margin-top: 12px;
-	padding: 10px 12px;
-	border-radius: var(--border-radius-md);
-	font-size: var(--text-sm);
-	line-height: 1.5;
-	background: var(--alert-bg-info);
-	color: var(--alert-text-info);
-}
-
-.vat-callout-icon {
-	flex-shrink: 0;
-	width: 18px;
-	height: 18px;
-	margin-top: 1px;
-	border-radius: 999px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 12px;
-	font-weight: 700;
-	font-style: italic;
-	font-family: var(--font-stack);
-	background: var(--blue-500);
-	color: var(--white, #fff);
+	display: block;
+	margin: 0 0 calc(var(--dk-space) * 3);
 }
 
 // Company / generated-on strip — replaces the old em-dash separator.
 .vat-meta {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 24px;
-	margin: 0 0 16px;
+	gap: calc(var(--dk-space) * 1) calc(var(--dk-space) * 6);
+	margin: 0 0 calc(var(--dk-space) * 4);
 
 	b {
-		font-weight: 600;
+		font-weight: var(--dk-weight-semibold);
 	}
 }
 
 // Standalone print window body (the overview opened via "Print Overview").
 .vat-overview-print {
-	padding: 32px;
+	padding: calc(var(--dk-space) * 8);
 }

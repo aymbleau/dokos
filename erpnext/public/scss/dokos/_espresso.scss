@@ -1,0 +1,482 @@
+// Copyright (c) 2026, Dokos SAS and Contributors
+// License: GNU General Public License v3. See license.txt
+
+// @dokos: shared Espresso layer for the Dokos desk components.
+//
+// Two parts:
+//
+// 1. `--dk-*` aliases. Component SCSS reads ONLY these and the Espresso colour tokens
+//    (`--ink-*`, `--surface-*`, `--outline-*`) that every branch ships, never the legacy
+//    `--text-muted` / `--border-color` / `--fg-color` family and never a literal. On `develop`
+//    each alias resolves to the Espresso token; on `v5-dev`, which lacks the radius / elevation /
+//    spacing / weight tokens, the fallback inside the same `var()` takes over. That is what lets
+//    the component files stay byte-identical across branches — only this file differs.
+//
+// 2. `dk-*` primitives for the shapes the framework has no component for: card, section
+//    header, stat tile, data table, timeline, legend, coverage track, slide-in panel scaffold,
+//    field. Pills, buttons, steppers, progress bars, alerts, empty states, skeletons and
+//    segmented controls come from the framework through `erpnext.dokos.ui` — do not re-style
+//    them here.
+//
+// Design reference: https://claude.ai/artifact/WHZhFPAttov2VrpbXu9RwC
+
+:root {
+	--dk-radius-sm: var(--radius-sm, var(--border-radius-sm, 4px));
+	--dk-radius-md: var(--radius-md, var(--border-radius-md, 10px));
+	--dk-radius-lg: var(--radius-lg, var(--border-radius-lg, 12px));
+	--dk-radius-full: var(--radius-full, 9999px);
+	--dk-shadow-sm: var(--elevation-sm, var(--shadow-sm));
+	--dk-shadow-lg: var(--elevation-lg, var(--shadow-lg, var(--shadow-md)));
+	--dk-weight-regular: var(--font-weight-regular, 400);
+	--dk-weight-medium: var(--font-weight-medium, 500);
+	--dk-weight-semibold: var(--font-weight-semibold, 600);
+	--dk-space: var(--spacing, 0.25rem);
+
+	// semantic shorthands, all built from tokens both branches ship
+	--dk-ink-title: var(--ink-gray-9);
+	--dk-ink: var(--ink-gray-8);
+	--dk-ink-meta: var(--ink-gray-5);
+	--dk-surface: var(--surface-base, var(--surface-white));
+	--dk-surface-muted: var(--surface-gray-1);
+	--dk-line: var(--outline-gray-1);
+	--dk-line-strong: var(--outline-gray-2);
+
+	// status → fill colour, one map shared with erpnext.dokos.ui.status_theme()
+	--dk-tone-gray: var(--ink-gray-4);
+
+	// Hue steps differ per branch: on develop the ink scale runs 1–10 and the text-strength step is
+	// 7 (600) / the fill step 6 (500) — `-3` there is a PALE tint (200). v5 only ships 1–3 and its
+	// `-3` is the dark text colour. Never read a hue step directly; go through these aliases.
+	--dk-ink-blue: var(--ink-blue-7, var(--ink-blue-3));
+	--dk-ink-green: var(--ink-green-7, var(--ink-green-3));
+	--dk-ink-amber: var(--ink-amber-7, var(--ink-amber-3));
+	--dk-ink-red: var(--ink-red-7, var(--ink-red-3));
+	--dk-tone-blue: var(--ink-blue-6, var(--ink-blue-3));
+	--dk-tone-green: var(--ink-green-6, var(--ink-green-3));
+	--dk-tone-amber: var(--ink-amber-6, var(--ink-amber-3));
+	--dk-tone-red: var(--ink-red-6, var(--ink-red-3));
+}
+
+// ---------------------------------------------------------------------------------------------
+// text helpers
+// ---------------------------------------------------------------------------------------------
+.dk-muted {
+	color: var(--dk-ink-meta);
+	font-size: var(--text-sm);
+}
+
+.dk-num {
+	font-variant-numeric: tabular-nums;
+}
+
+.dk-overline {
+	font-size: var(--text-xs);
+	font-weight: var(--dk-weight-semibold);
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--dk-ink-meta);
+}
+
+.dk-ink-red {
+	color: var(--dk-ink-red);
+}
+
+.dk-ink-green {
+	color: var(--dk-ink-green);
+}
+
+.dk-ink-amber {
+	color: var(--dk-ink-amber);
+}
+
+.dk-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: calc(var(--dk-space) * 2);
+}
+
+.dk-divider {
+	height: 1px;
+	margin: 0;
+	border: 0;
+	background: var(--dk-line);
+}
+
+// ---------------------------------------------------------------------------------------------
+// card + section header
+// ---------------------------------------------------------------------------------------------
+.dk-card {
+	background: var(--dk-surface);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+	min-width: 0;
+
+	& + & {
+		margin-top: calc(var(--dk-space) * 3);
+	}
+}
+
+.dk-card__body {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 3);
+	padding: calc(var(--dk-space) * 3.5) calc(var(--dk-space) * 4);
+}
+
+.dk-card--selected {
+	border-color: transparent;
+	box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+
+.dk-sh {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: calc(var(--dk-space) * 2.5);
+	min-width: 0;
+}
+
+.dk-sh__title {
+	font-size: var(--text-base);
+	font-weight: var(--dk-weight-semibold);
+	color: var(--dk-ink-title);
+	min-width: 0;
+}
+
+.dk-sh__meta {
+	font-size: var(--text-sm);
+	color: var(--dk-ink-meta);
+}
+
+.dk-sh__actions {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--dk-space) * 1.5);
+	margin-left: auto;
+}
+
+// ---------------------------------------------------------------------------------------------
+// stat tile — label, value, optional delta; colour lives on the value, never on a decoration
+// ---------------------------------------------------------------------------------------------
+.dk-stat-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: calc(var(--dk-space) * 2);
+}
+
+.dk-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+	padding: calc(var(--dk-space) * 2.5) calc(var(--dk-space) * 3);
+	background: var(--dk-surface);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+}
+
+.dk-stat__label {
+	font-size: var(--text-sm);
+	color: var(--dk-ink-meta);
+}
+
+.dk-stat__value {
+	font-size: var(--text-lg);
+	font-weight: var(--dk-weight-semibold);
+	color: var(--dk-ink-title);
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+
+	&[data-tone="red"] {
+		color: var(--dk-ink-red);
+	}
+	&[data-tone="green"] {
+		color: var(--dk-ink-green);
+	}
+	&[data-tone="amber"] {
+		color: var(--dk-ink-amber);
+	}
+}
+
+.dk-stat__delta {
+	font-size: var(--text-sm);
+	color: var(--dk-ink-meta);
+	font-variant-numeric: tabular-nums;
+}
+
+// ---------------------------------------------------------------------------------------------
+// data table — grey header band, hairline rows, right-aligned tabular numbers
+// ---------------------------------------------------------------------------------------------
+.dk-table-wrap {
+	overflow-x: auto;
+	background: var(--dk-surface);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+}
+
+// for tables whose rows open a dropdown menu: let the menu escape the wrapper (no horizontal
+// scroll), keep the rounded corners on the header band instead
+.dk-table-wrap--menus {
+	overflow: visible;
+
+	.dk-table thead tr th:first-child {
+		border-top-left-radius: var(--dk-radius-md);
+	}
+
+	.dk-table thead tr th:last-child {
+		border-top-right-radius: var(--dk-radius-md);
+	}
+}
+
+.dk-table {
+	width: 100%;
+	margin: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: var(--text-sm);
+
+	th {
+		padding: calc(var(--dk-space) * 1.5) calc(var(--dk-space) * 2.5);
+		background: var(--dk-surface-muted);
+		border-bottom: 1px solid var(--dk-line);
+		color: var(--dk-ink-meta);
+		font-weight: var(--dk-weight-medium);
+		text-align: left;
+		white-space: nowrap;
+	}
+
+	td {
+		padding: calc(var(--dk-space) * 1.75) calc(var(--dk-space) * 2.5);
+		border-bottom: 1px solid var(--dk-line);
+		color: var(--dk-ink);
+		vertical-align: middle;
+	}
+
+	tr:last-child td {
+		border-bottom: 0;
+	}
+
+	.dk-r,
+	th.dk-r {
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.dk-act {
+		width: 1%;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	tr.dk-grp td {
+		background: var(--dk-surface-muted);
+		color: var(--dk-ink-title);
+		font-weight: var(--dk-weight-semibold);
+	}
+
+	tr.dk-tot td {
+		background: var(--dk-surface-muted);
+		font-weight: var(--dk-weight-semibold);
+	}
+
+	tr.dk-empty-row td {
+		color: var(--dk-ink-meta);
+		text-align: center;
+	}
+
+	tbody tr.dk-selected td,
+	tbody tr.selected td {
+		background: var(--surface-blue-1, var(--dk-surface-muted));
+	}
+
+	tbody tr.dk-clickable {
+		cursor: pointer;
+
+		&:hover td {
+			background: var(--dk-surface-muted);
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// timeline
+// ---------------------------------------------------------------------------------------------
+.dk-timeline {
+	display: flex;
+	flex-direction: column;
+}
+
+.dk-tl {
+	position: relative;
+	display: grid;
+	grid-template-columns: 16px minmax(0, 1fr) auto;
+	gap: calc(var(--dk-space) * 2.5);
+	padding-bottom: calc(var(--dk-space) * 3);
+	font-size: var(--text-sm);
+	color: var(--dk-ink);
+
+	&::before {
+		content: "";
+		position: absolute;
+		left: 7px;
+		top: 14px;
+		bottom: 0;
+		width: 1px;
+		background: var(--dk-line-strong);
+	}
+
+	&:last-child::before {
+		display: none;
+	}
+}
+
+.dk-tl__dot {
+	width: 9px;
+	height: 9px;
+	margin: 4px 0 0 3px;
+	border-radius: 50%;
+	background: var(--dk-tone-gray);
+	box-shadow: 0 0 0 3px var(--dk-surface);
+
+	@each $tone in "blue", "green", "amber", "red" {
+		&[data-tone="#{$tone}"] {
+			background: var(--dk-tone-#{$tone});
+		}
+	}
+}
+
+.dk-tl__time {
+	color: var(--dk-ink-meta);
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+// ---------------------------------------------------------------------------------------------
+// legend + coverage track
+// ---------------------------------------------------------------------------------------------
+.dk-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(var(--dk-space) * 1) calc(var(--dk-space) * 3.5);
+	font-size: var(--text-xs);
+	color: var(--dk-ink-meta);
+
+	> span {
+		display: inline-flex;
+		align-items: center;
+		gap: calc(var(--dk-space) * 1.5);
+	}
+}
+
+.dk-swatch {
+	display: inline-block;
+	flex: none;
+	width: 14px;
+	height: 8px;
+	border-radius: 2px;
+	background: var(--surface-gray-3);
+
+	@each $tone in "gray", "blue", "green", "amber", "red" {
+		&[data-tone="#{$tone}"] {
+			background: var(--dk-tone-#{$tone});
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// progress tone — frappe.ui.progress has no colour option; wrap it in .dk-progress[data-tone]
+// ---------------------------------------------------------------------------------------------
+.dk-progress {
+	min-width: 0;
+
+	.es-progress__track {
+		background: var(--surface-gray-3);
+	}
+
+	@each $tone in "gray", "blue", "green", "amber", "red" {
+		&[data-tone="#{$tone}"] .es-progress__fill,
+		&[data-tone="#{$tone}"] .es-progress__segment[data-filled] {
+			background: var(--dk-tone-#{$tone});
+		}
+	}
+}
+
+// ---------------------------------------------------------------------------------------------
+// slide-in panel scaffold (dodock_drawer content) — header, scrolling body, sticky footer
+// ---------------------------------------------------------------------------------------------
+.dk-panel {
+	display: flex;
+	flex-direction: column;
+	min-height: 100%;
+	background: var(--dk-surface);
+	color: var(--dk-ink);
+}
+
+.dk-panel__header {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--dk-space) * 2);
+	padding: calc(var(--dk-space) * 3) calc(var(--dk-space) * 4);
+	border-bottom: 1px solid var(--dk-line);
+}
+
+// the title takes the free space, so a header pill and the close button sit on the right
+.dk-panel__title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.dk-panel__body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 3);
+	padding: calc(var(--dk-space) * 4);
+	overflow-y: auto;
+}
+
+.dk-panel__footer {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	justify-content: flex-end;
+	gap: calc(var(--dk-space) * 2);
+	padding: calc(var(--dk-space) * 2.5) calc(var(--dk-space) * 4);
+	background: var(--dk-surface-muted);
+	border-top: 1px solid var(--dk-line);
+}
+
+.dk-panel__section {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 2);
+}
+
+// ---------------------------------------------------------------------------------------------
+// field label (for hand-built inputs outside a frappe form layout)
+// ---------------------------------------------------------------------------------------------
+.dk-field {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 1);
+	min-width: 0;
+
+	> label {
+		margin: 0;
+		font-size: var(--text-sm);
+		font-weight: var(--dk-weight-regular);
+		color: var(--dk-ink-meta);
+	}
+}
+
+.dk-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: calc(var(--dk-space) * 2) calc(var(--dk-space) * 3);
+}

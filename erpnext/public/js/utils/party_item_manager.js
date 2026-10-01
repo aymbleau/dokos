@@ -1,5 +1,19 @@
 frappe.provide("erpnext.ui");
 
+// @dokos: what an empty restriction list means, per (party type, host doctype). Party documents
+// restrict items; Item / Item Group / Brand restrict parties. Built on call so translations are loaded.
+const party_item_empty_description = (party_type, doctype) =>
+	({
+		"Customer:Item": __("Every customer can buy this item."),
+		"Customer:Item Group": __("Every customer can buy the items in this group."),
+		"Customer:Brand": __("Every customer can buy the items of this brand."),
+		"Customer:Customer": __("This customer can buy every item."),
+		"Supplier:Item": __("Every supplier can supply this item."),
+		"Supplier:Item Group": __("Every supplier can supply the items in this group."),
+		"Supplier:Brand": __("Every supplier can supply the items of this brand."),
+		"Supplier:Supplier": __("This supplier can supply every item."),
+	}[`${party_type}:${doctype}`]);
+
 erpnext.ui.party_item_manager = class PartyItemManager {
 	constructor(wrapper, frm, partyType) {
 		this.wrapper = wrapper;
@@ -17,13 +31,18 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 			? __("{0} restrictions", [__(this.partyType)])
 			: __("Limited to {0}", [__(this.partyType).toLowerCase()]);
 
+		// @dokos: dk-card + dk-sh section header, façade button (keeps .btn-add-party-specific)
 		this.wrapper.innerHTML = `
-			<div class="party-specific-container">
-				<div class="party-specific-header">
-					<span class="header-title">${title}</span>
-					<button class="btn btn-secondary btn-xs btn-add-party-specific">
-						<i class="fa fa-plus"></i> ${__("Add")}
-					</button>
+			<div class="party-specific-container dk-card">
+				<div class="party-specific-header dk-sh">
+					<span class="dk-sh__title">${title}</span>
+					<span class="dk-sh__actions">${erpnext.dokos.ui.button.html({
+						label: __("Add"),
+						icon: "plus",
+						variant: "ghost",
+						size: "sm",
+						css_class: "btn-add-party-specific",
+					})}</span>
 				</div>
 				<div class="party-specific-body"></div>
 			</div>
@@ -48,18 +67,39 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 			fields: ["name", "party", "restrict_based_on", "based_on_value"],
 		});
 
+		// @dokos: Espresso empty state that says what "no restriction" means
 		if (!entries.length) {
-			body.innerHTML = `<div class="party-empty-state">${__("No restrictions defined.")}</div>`;
+			$(body)
+				.empty()
+				.append(
+					erpnext.dokos.ui.empty_state({
+						icon: "inbox",
+						title: __("No restrictions defined."),
+						description: party_item_empty_description(this.partyType, this.frm.doctype),
+						actions: [
+							{
+								label: __("Add"),
+								icon: "plus",
+								onclick: () => this.addRow(),
+							},
+						],
+						css_class: "party-empty-state",
+					})
+				);
 			return;
 		}
 
-		// Construction du tableau
+		// @dokos: shared dk-table primitive, façade pill and ghost icon button
 		let html = `
-			<div class="party-table-row party-table-head">
-				<div class="col-main">${__("ID / Name")}</div>
-				<div class="col-type">${__("Type")}</div>
-				<div class="col-actions"></div>
-			</div>
+			<table class="dk-table">
+				<thead>
+					<tr>
+						<th>${__("ID / Name")}</th>
+						<th>${__("Type")}</th>
+						<th class="dk-act"></th>
+					</tr>
+				</thead>
+				<tbody>
 		`;
 
 		entries.forEach((row) => {
@@ -67,27 +107,24 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 			const typeLabel = this.isPartyDoc ? row.restrict_based_on : this.partyType;
 
 			html += `
-				<div class="party-table-row party-data-row">
-					<div class="col-main">
-						<a class="party-id-link" data-type="${typeLabel}" data-name="${mainValue}">
-							${mainValue}
-						</a>
-					</div>
-					<div class="col-type">
-						<span class="pill-type">${__(typeLabel)}</span>
-					</div>
-					<div class="col-actions">
-						<button class="btn btn-xs btn-ghost btn-delete-row btn-remove-party-specific" data-docname="${
-							row.name
-						}" title="${__("Delete")}">
-							${frappe.utils.icon("trash", "sm")}
-						</button>
-					</div>
-				</div>
+				<tr>
+					<td>
+						<a class="party-id-link" data-type="${typeLabel}" data-name="${mainValue}">${mainValue}</a>
+					</td>
+					<td>${erpnext.dokos.ui.pill.html({ label: __(typeLabel), theme: "gray" })}</td>
+					<td class="dk-act">${erpnext.dokos.ui.button.html({
+						icon: "trash-2",
+						variant: "ghost",
+						size: "sm",
+						title: __("Delete"),
+						css_class: "btn-remove-party-specific",
+						attrs: { "data-docname": row.name },
+					})}</td>
+				</tr>
 			`;
 		});
 
-		body.innerHTML = html;
+		body.innerHTML = `${html}</tbody></table>`;
 		this.bindRowEvents();
 	}
 

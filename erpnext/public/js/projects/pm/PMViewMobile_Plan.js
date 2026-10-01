@@ -15,7 +15,6 @@ import {
 	formatHours,
 	formatMinutes,
 	h,
-	icon,
 	renderChip,
 	scrollIntoStrip,
 	ymd,
@@ -166,36 +165,38 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 		this.root.replaceChildren(this.renderToolbar(), strip, this.renderBody());
 		scrollIntoStrip(strip, strip.querySelector('[aria-pressed="true"]'));
 		if (focusKey) {
-			this.root.querySelector(`[data-pm-key="${CSS.escape(focusKey)}"]`)?.focus();
+			const target = this.root.querySelector(`[data-pm-key="${CSS.escape(focusKey)}"]`);
+			// @dokos: a tab-buttons group is not focusable itself: focus its selected pill
+			(target?.matches(".es-tab-buttons")
+				? target.querySelector('[aria-checked="true"]')
+				: target
+			)?.focus();
 		}
 	}
 
 	renderToolbar() {
 		const days = this.days();
+		// @dokos: es-buttons (façade), icon-only and named by their title
 		const iconButton = (label, name, key, onClick) =>
-			h(
-				"button",
-				{
-					type: "button",
-					class: "btn btn-default btn-sm icon-btn",
-					title: label,
-					attrs: { "aria-label": label, "data-pm-key": key },
-					on: { click: onClick },
-				},
-				icon(name)
-			);
-		const range = h("select", {
-			class: "form-control form-control-sm pm-plan-m-range",
-			attrs: { "aria-label": __("Period"), "data-pm-key": "range" },
-			on: { change: (e) => this.setRange(e.target.value) },
-		});
-		for (const [value, label] of [
-			["week", __("Week")],
-			["2weeks", __("2 weeks", null, "PM View")],
-			["month", __("Month")],
-		]) {
-			range.append(h("option", { value, text: label, selected: value === this.range }));
-		}
+			erpnext.dokos.ui.button({
+				icon: name,
+				title: label,
+				attrs: { "data-pm-key": key },
+				onclick: onClick,
+			})[0];
+		// @dokos: the period switch is the same es-tab-buttons as the timeline's (was a <select>)
+		const range = erpnext.dokos.ui.tab_buttons({
+			label: __("Period"),
+			value: this.range,
+			css_class: "pm-period-switch",
+			options: [
+				{ value: "week", label: __("Week") },
+				{ value: "2weeks", label: __("2 weeks", null, "PM View") },
+				{ value: "month", label: __("Month") },
+			],
+			on_change: (value) => this.setRange(value),
+		})[0];
+		range.dataset.pmKey = "range";
 		return h(
 			"div",
 			{ class: "pm-plan-m-toolbar" },
@@ -251,7 +252,15 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 	renderBody() {
 		const body = h("div", { class: "pm-plan-m-body" });
 		if (!this.payload) {
-			body.append(h("p", { class: "pm-plan-m-empty text-muted", text: __("Loading...") }));
+			// @dokos: skeleton while the plan loads
+			body.append(
+				h(
+					"div",
+					{ class: "pm-plan-m-empty", attrs: { "aria-busy": "true" } },
+					erpnext.dokos.ui.skeleton({ width: "100%", height: "120px" })[0],
+					h("span", { class: "sr-only", text: __("Loading...") })
+				)
+			);
 			return body;
 		}
 		const day = this.currentDay();
@@ -264,7 +273,7 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 				h(
 					"div",
 					{ class: "pm-plan-m-summary-load" },
-					h("span", { class: "text-muted", text: __("Team load", null, "PM View") }),
+					h("span", { class: "dk-muted", text: __("Team load", null, "PM View") }),
 					this.renderRatio(load, capacity, "pm-plan-m-ratio", true)
 				)
 			)
@@ -273,8 +282,13 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 			body.append(this.renderProjectCard(project, index, day))
 		);
 		if (!this.payload.projects.length) {
+			// @dokos: façade empty state
 			body.append(
-				h("p", { class: "pm-plan-m-empty text-muted", text: __("No {0} found", [__("Project")]) })
+				erpnext.dokos.ui.empty_state({
+					icon: "folder-open",
+					title: __("No {0} found", [__("Project")]),
+					css_class: "pm-plan-m-empty",
+				})[0]
 			);
 		}
 		body.append(this.renderTeamCard(day));

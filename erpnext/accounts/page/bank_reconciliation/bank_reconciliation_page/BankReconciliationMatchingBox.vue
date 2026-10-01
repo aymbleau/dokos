@@ -1,49 +1,49 @@
 <template>
-	<div v-show="props.transactions.length" class="matching-box">
+	<div class="matching-box">
 		<div class="rec-panel-head">
 			<div class="rec-panel-head__titles">
-				<h4 class="rec-panel-head__title">{{ __("Documents") }}</h4>
-				<p class="rec-panel-head__subtitle">
+				<h4 class="dk-sh__title rec-panel-head__title">{{ __("Documents") }}</h4>
+				<p class="dk-sh__meta rec-panel-head__subtitle">
 					{{ __("Pick the documents that match the selected transaction") }}
 				</p>
 			</div>
-			<div class="rec-segmented" role="group" :aria-label="__('Document type')">
-				<button
-					v-for="(dt, i) in Object.keys(matching_documents)"
-					:key="i"
-					type="button"
-					class="rec-segmented__btn"
-					:class="{ 'rec-segmented__btn--active': document_type == dt }"
-					@click="change_doctype(dt)"
-				>
-					{{ __(dt) }}
-				</button>
-			</div>
+			<div
+				v-show="props.transactions.length"
+				ref="doctype_tabs_ref"
+				class="rec-panel-head__filter"
+			></div>
 		</div>
 
-		<ReconciliationTable
-			:rows="tableData"
-			:columns="columns"
-			selectable
-			:search-fields="['party', 'party_name', 'reference_string', 'mode_of_payment', 'amount']"
-			:search-placeholder="__('Search party, reference or amount')"
-			:placeholder="__('No matching document found for your selection')"
-			@update:selection="onSelectionChange"
-		/>
+		<!-- @dokos: an explicit empty state instead of a panel that vanishes until a line is picked -->
+		<div v-if="!props.transactions.length" v-html="empty_html"></div>
 
-		<div class="rec-panel-actions">
-			<button type="button" class="btn btn-default btn-sm" @click="get_linked_docs(false)">
-				{{ __("Show the full list") }}
-			</button>
-			<button type="button" class="btn btn-primary btn-sm" @click="create_new_document">
-				{{ __("Create a new {0}", [__(document_type)]) }}
-			</button>
+		<!-- v-show, not v-if: the table must stay mounted so clearing the transactions still
+			 clears (and emits) the document selection -->
+		<div v-show="props.transactions.length" class="matching-box">
+			<ReconciliationTable
+				:rows="tableData"
+				:columns="columns"
+				selectable
+				:search-fields="['party', 'party_name', 'reference_string', 'mode_of_payment', 'amount']"
+				:search-placeholder="__('Search party, reference or amount')"
+				:placeholder="__('No matching document found for your selection')"
+				@update:selection="onSelectionChange"
+			/>
+
+			<div class="rec-panel-actions">
+				<button type="button" class="es-button" @click="get_linked_docs(false)">
+					<span class="es-button__label">{{ __("Show the full list") }}</span>
+				</button>
+				<button type="button" class="es-button" data-variant="outline" @click="create_new_document">
+					<span class="es-button__label">{{ __("Create a new {0}", [__(document_type)]) }}</span>
+				</button>
+			</div>
 		</div>
 	</div>
 </template>
 
 <script setup>
-import { ref, watch } from "vue";
+import { ref, watch, onMounted } from "vue";
 import ReconciliationTable from "./ReconciliationTable.vue";
 
 const props = defineProps({
@@ -51,15 +51,33 @@ const props = defineProps({
 		type: Array,
 		default: () => [],
 	},
+	// @dokos: the bank account's currency, the fallback when a document row carries none
+	currency: {
+		type: String,
+		default: null,
+	},
 });
 
 const tableData = ref([]);
 const document_type = ref("Payment Entry");
 
 const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
-const formatAmount = (value, row) => (value ? format_currency(value, row.currency) : "");
+// @dokos: one money format for the whole page (the currency's own precision)
+const formatAmount = (value, row) =>
+	value ? erpnext.dokos.ui.format_money(value, row.currency || props.currency) : "";
 const formatLink = (value) =>
-	value ? `<a href="${value}" target="_blank"><i class='uil uil-external-link-alt'></i></a>` : "";
+	value
+		? `<a href="${value}" target="_blank" rel="noopener noreferrer" title="${frappe.utils.escape_html(
+				__("Open")
+		  )}">${frappe.utils.icon("external-link", "sm", "", "", "", true)}</a>`
+		: "";
+
+const doctype_tabs_ref = ref(null);
+let doctype_tabs = null;
+const empty_html = erpnext.dokos.ui.empty_state({
+	icon: "mouse-pointer-click",
+	title: __("Select one or more lines to reconcile"),
+})[0].outerHTML;
 
 const columns = [
 	{ field: "date", label: __("Date"), format: formatDate, sortable: true },
@@ -107,6 +125,17 @@ function change_doctype(dt) {
 	get_linked_docs(true);
 }
 
+// @dokos: the document type switch is the framework segmented control (es-tab-buttons)
+onMounted(() => {
+	doctype_tabs = erpnext.dokos.ui.tab_buttons({
+		label: __("Document type"),
+		options: Object.keys(matching_documents).map((dt) => ({ label: __(dt), value: dt })),
+		value: document_type.value,
+		on_change: (value) => change_doctype(value),
+	});
+	$(doctype_tabs_ref.value).append(doctype_tabs);
+});
+
 function get_linked_docs(match) {
 	frappe
 		.xcall("erpnext.accounts.page.bank_reconciliation.bank_transaction_match.get_linked_payments", {
@@ -151,12 +180,11 @@ watch(
 );
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
+/* @dokos: scoped — these rules used to leak into the whole desk */
 .matching-box {
-	margin-top: 1rem;
-}
-
-.documents-table {
-	margin-top: 15px;
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 3);
 }
 </style>

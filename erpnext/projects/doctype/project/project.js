@@ -266,21 +266,18 @@ frappe.ui.form.on("Project", {
 			{
 				label: __("Sales Amount"),
 				fieldname: "total_sales_amount",
-				theme: "green",
 				category: __("Revenue"),
 				link_doctype: "Sales Order",
 			},
 			{
 				label: __("Billed Amount"),
 				fieldname: "total_billed_amount",
-				theme: "blue",
 				category: __("Revenue"),
 				link_doctype: "Sales Invoice",
 			},
 			{
 				label: __("Billable Amount"),
 				fieldname: "total_billable_amount",
-				theme: "blue",
 				category: __("Revenue"),
 				link_doctype: "Timesheet",
 			},
@@ -289,34 +286,29 @@ frappe.ui.form.on("Project", {
 			{
 				label: __("Estimated Cost"),
 				fieldname: "estimated_costing",
-				theme: "grey",
 				category: __("Costs"),
 			},
 			{
 				label: __("Purchase Cost"),
 				fieldname: "total_purchase_cost",
-				theme: "red",
 				category: __("Costs"),
 				link_doctype: "Purchase Invoice",
 			},
 			{
 				label: __("Timesheet Cost"),
 				fieldname: "total_costing_amount",
-				theme: "red",
 				category: __("Costs"),
 				link_doctype: "Timesheet",
 			},
 			{
 				label: __("Material Cost"),
 				fieldname: "total_consumed_material_cost",
-				theme: "orange",
 				category: __("Costs"),
 				link_doctype: "Stock Entry",
 			},
 			{
 				label: __("Expense Claims"),
 				fieldname: "total_expense_claim",
-				theme: "orange",
 				category: __("Costs"),
 				link_doctype: "Expense Claim",
 			},
@@ -325,51 +317,54 @@ frappe.ui.form.on("Project", {
 			{
 				label: __("Gross Margin"),
 				fieldname: "gross_margin",
-				theme: "green",
 				category: __("Profitability"),
+				signed: true, // @dokos
 			},
 			{
 				label: __("Margin %"),
 				fieldname: "per_gross_margin",
-				theme: "yellow",
 				category: __("Profitability"),
+				signed: true, // @dokos
+				percent: true, // @dokos
 			},
 		];
 
-		// Grouping logic
+		// @dokos: dk-sh title + dk-stat tiles; colour only on the value (a negative margin turns
+		// red). Amounts are formatted in the company currency with its number-format precision
+		// (not the 3-decimal float precision the generic formatter fell back to).
+		const currency = erpnext.get_currency(frm.doc.company);
+		const format_kpi = (kpi, value) =>
+			kpi.percent
+				? erpnext.dokos.ui.format_percent(value)
+				: erpnext.dokos.ui.format_money(value, currency);
 		const categories = [...new Set(kpis.map((item) => item.category))];
 
 		categories.forEach((cat) => {
-			const cat_wrapper = document.createElement("div");
-			cat_wrapper.className = "kpi-category-container";
-
-			cat_wrapper.innerHTML = `<div class="kpi-category-title">${cat}</div>`;
-
-			const grid = document.createElement("div");
-			grid.className = "project-financial-grid";
+			const $category = $('<div class="kpi-category-container"></div>');
+			const $grid = $('<div class="dk-stat-grid"></div>');
 
 			kpis.filter((k) => k.category === cat).forEach((kpi) => {
-				const df = frappe.meta.get_docfield("Project", kpi.fieldname);
-				const value = frm.doc[kpi.fieldname] || 0;
-				const formatted = frappe.format(value, df, { inline: 1 }, frm.doc);
-
-				const card = document.createElement("div");
-				card.className = `financial-card card-${kpi.theme} ${kpi.link_doctype ? "is-clickable" : ""}`;
-				card.innerHTML = `
-					<div class="financial-label">${kpi.label}</div>
-					<div class="financial-value">${formatted}</div>
-				`;
+				const value = flt(frm.doc[kpi.fieldname]);
+				const $stat = erpnext.dokos.ui.stat({
+					label: kpi.label,
+					value: format_kpi(kpi, value),
+					tone: kpi.signed && value < 0 ? "red" : null,
+				});
 
 				if (kpi.link_doctype) {
-					card.addEventListener("click", () => {
-						frappe.set_route("List", kpi.link_doctype, { project: frm.doc.name });
-					});
+					$stat
+						.addClass("is-clickable")
+						.attr({ role: "link", tabindex: 0 })
+						.on("click keydown", (e) => {
+							if (e.type === "keydown" && e.key !== "Enter") return;
+							frappe.set_route("List", kpi.link_doctype, { project: frm.doc.name });
+						});
 				}
-				grid.appendChild(card);
+				$grid.append($stat);
 			});
 
-			cat_wrapper.appendChild(grid);
-			frm.dashboard.stats_area_row[0].appendChild(cat_wrapper);
+			$category.append(erpnext.dokos.ui.section_header({ title: cat }), $grid);
+			frm.dashboard.stats_area_row.append($category);
 		});
 
 		if (kpis.length > 0) {

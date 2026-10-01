@@ -50,15 +50,11 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 		}
 	},
 
+	// @dokos: colours from the shared status map (Draft gray, Prepared / Declared blue, Paid green);
+	// set_indicator takes the legacy indicator colour names
 	set_status_indicator(frm) {
-		const colors = {
-			Draft: "red",
-			Prepared: "orange",
-			Declared: "blue",
-			Paid: "green",
-		};
 		if (frm.doc.status) {
-			frm.page.set_indicator(__(frm.doc.status), colors[frm.doc.status] || "gray");
+			frm.page.set_indicator(__(frm.doc.status), erpnext.dokos.ui.indicator_color(frm.doc.status));
 		}
 	},
 
@@ -208,7 +204,7 @@ const highlight_inconsistencies = (frm, cdt, cdn) => {
 	if (Math.round(row.tax_rate * row.taxable_amount, 2) != Math.round(row.vat_amount * 100, 2)) {
 		frm.get_field(row.parentfield)
 			.$wrapper.find(`[data-idx="${row.idx}"]`)
-			.css("background-color", "var(--red-50)");
+			.css("background-color", "var(--surface-red-1)"); // @dokos: Espresso surface token
 	} else {
 		frm.get_field(row.parentfield).$wrapper.find(`[data-idx="${row.idx}"]`).css("background-color", "");
 	}

@@ -28,4 +28,7 @@ erpnext.dokos.pe_ui = {
 	alert: (opts) => frappe.ui.alert(opts),
 	empty_state: (opts) => frappe.ui.empty_state(opts),
 	tab_buttons: (opts) => frappe.ui.tab_buttons(opts),
+	// @dokos: the shared status → theme map (erpnext.dokos.ui, bundled in erpnext.bundle.js), so
+	// the wizard's pills colour a status exactly like every other Dokos component.
+	status_theme: (status) => erpnext.dokos.ui.status_theme(status),
 };

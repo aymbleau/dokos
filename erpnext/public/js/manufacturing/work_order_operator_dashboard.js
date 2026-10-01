@@ -59,6 +59,10 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	_renderHTML(jobCards) {
 		const wrapper = $(this.frm.fields_dict.operator_dashboard_html.wrapper);
 		wrapper.html(this._buildHTML(jobCards));
+		// @dokos: Espresso empty state (element form, so it is mounted after the markup)
+		wrapper
+			.find(".wo-jc-empty")
+			.append(erpnext.dokos.ui.empty_state({ icon: "inbox", title: __("No job cards yet.") }));
 	}
 
 	_buildHTML(jobCards) {
@@ -67,16 +71,16 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		const qty = flt(doc.qty);
 		const transferred = flt(doc.material_transferred_for_manufacturing);
 		const progressPct = qty > 0 ? Math.min(100, Math.round((produced / qty) * 100)) : 0;
-		const statusClass = this._statusClass(doc.status);
 
 		const materialsHtml = this._buildMaterialsHTML(doc);
 		const jobCardsHtml = this._buildJobCardsHTML(jobCards);
 		const actionsHtml = this._buildActionsHTML(doc, transferred, produced);
 
+		// @dokos: dk-card, façade status pill and progress bar
 		return `
 <div class="wo-operator-dashboard">
 
-	<div class="wo-card">
+	<div class="wo-card dk-card">
 		<div class="wo-header-row">
 			<div>
 				<div class="wo-title">${frappe.utils.escape_html(doc.item_name || doc.production_item)}</div>
@@ -91,14 +95,14 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					${doc.planned_end_date ? ` → ${frappe.format(doc.planned_end_date, { fieldtype: "Date" })}` : ""}
 				</div>
 			</div>
-			<span class="indicator-pill ${statusClass}">${frappe.utils.escape_html(doc.status)}</span>
+			${this._statusPill(doc.status)}
 		</div>
 
 		<div class="wo-progress-header">
 			<span class="wo-progress-label">${__("Production Progress")}</span>
 			<span class="wo-progress-value">${produced} / ${qty} ${frappe.utils.escape_html(doc.stock_uom || "")}</span>
 		</div>
-		${this._progressBar(produced, qty, "var(--surface-blue-3)")}
+		${this._progressBar(produced, qty, produced >= qty && qty > 0 ? "green" : "blue")}
 
 		<div class="wo-progress-stats">
 			<span><strong>${transferred}</strong> / ${qty} ${__("transferred")}</span>
@@ -126,43 +130,36 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			.map((item) => {
 				const req = flt(item.required_qty);
 				const trans = flt(item.transferred_qty);
-				const pct = req > 0 ? Math.min(100, Math.round((trans / req) * 100)) : 0;
-				const fillColor =
-					pct >= 100
-						? "var(--surface-green-3)"
-						: pct > 0
-						? "var(--surface-amber-3)"
-						: "var(--surface-gray-4)";
 				return `
 			<div class="wo-material-row">
 				<div class="wo-material-name">
 					${frappe.utils.escape_html(item.item_name || item.item_code)}
 					<span class="wo-material-code">${frappe.utils.escape_html(item.item_code)}</span>
 				</div>
-				<div class="wo-material-qty">${req} ${__("req")}</div>
-				<div>${this._progressBar(trans, req, fillColor)}</div>
-				<div class="wo-material-ratio">${trans} / ${req}</div>
+				<div class="wo-material-qty">${__("{0} required", [this._qty(req)])}</div>
+				<div>${this._progressBar(trans, req, this._fillTone(trans, req))}</div>
+				<div class="wo-material-ratio dk-num">${this._qty(trans)} / ${this._qty(req)}</div>
 			</div>`;
 			})
 			.join("");
 
+		// @dokos: dk-card + dk-sh section header, façade split button
 		return `
-	<div class="wo-card">
-		<div class="wo-section-header">
-			<h4 class="wo-section-title">${__("Raw Materials")}</h4>
+	<div class="wo-card dk-card">
+		<div class="wo-section-header dk-sh">
+			<h4 class="wo-section-title dk-sh__title">${__("Raw Materials")}</h4>
 			${
 				showTransferBtn
-					? `<div class="btn-group wo-transfer-group">
-						<button class="btn btn-sm btn-primary wo-transfer-btn">${__("Transfer Materials")}</button>
-						<button class="btn btn-sm btn-primary dropdown-toggle dropdown-toggle-split wo-transfer-toggle"
-							data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-						</button>
-						<div class="dropdown-menu dropdown-menu-right">
-							<a class="dropdown-item wo-transfer-manual-btn" href="#">
+					? `<span class="dk-sh__actions">${this._splitButton({
+							label: __("Transfer Materials"),
+							variant: "solid",
+							css_class: "wo-transfer-btn",
+							toggle_class: "wo-transfer-toggle",
+							group_class: "wo-transfer-group",
+							menu_item: `<a class="dropdown-item wo-transfer-manual-btn" href="#">
 								${__("Open Stock Entry to Complete Manually")}
-							</a>
-						</div>
-					</div>`
+							</a>`,
+					  })}</span>`
 					: ""
 			}
 		</div>
@@ -171,11 +168,12 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 	}
 
 	_buildJobCardsHTML(jobCards) {
+		// @dokos: the empty state is mounted into .wo-jc-empty by _renderHTML
 		if (!jobCards.length) {
 			return `
-		<div class="wo-card">
-			<h4 class="wo-section-title">${__("Job Cards")}</h4>
-			<p class="wo-empty">${__("No job cards yet.")}</p>
+		<div class="wo-card dk-card">
+			<div class="dk-sh"><h4 class="wo-section-title dk-sh__title">${__("Job Cards")}</h4></div>
+			<div class="wo-jc-empty"></div>
 		</div>`;
 		}
 
@@ -183,7 +181,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 
 		const cards = jobCards
 			.map((jc) => {
-				const statusClass = this._statusClass(jc.status);
 				const done = flt(jc.total_completed_qty);
 				const forQty = flt(jc.for_quantity);
 				const timeActual = flt(jc.total_time_in_mins, 2);
@@ -196,74 +193,73 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					isActive &&
 					!jc.skip_material_transfer &&
 					flt(jc.transferred_qty) < flt(jc.for_quantity);
-				const fillColor =
-					done >= forQty && forQty > 0
-						? "var(--surface-green-3)"
-						: done > 0
-						? "var(--surface-amber-3)"
-						: "var(--surface-gray-4)";
-
 				const jcItems = (this._itemsByJc || {})[jc.name] || [];
 				const itemsHtml =
 					isJobCardTransfer && !jc.skip_material_transfer && jcItems.length
 						? this._buildJobCardItemsHTML(jcItems)
 						: "";
 
+				// @dokos: façade pill, progress and buttons; "Complete" is the card's only solid CTA
 				return `
 			<div class="wo-job-card">
 				<div class="wo-job-card-header">
 					<div class="wo-job-card-title" title="${frappe.utils.escape_html(jc.operation)}">
 						${frappe.utils.escape_html(jc.operation)}
 					</div>
-					<span class="indicator-pill ${statusClass}" style="flex-shrink:0;">
-						${frappe.utils.escape_html(jc.status)}
-					</span>
+					${this._statusPill(jc.status, "wo-job-card-status")}
 				</div>
 				${jc.workstation ? `<div class="wo-job-card-ws">${frappe.utils.escape_html(jc.workstation)}</div>` : ""}
 
 				<div>
 					<div class="wo-job-card-qty-row">
 						<span>${__("Qty")}</span>
-						<span class="wo-job-card-qty-value">${done} / ${forQty}</span>
+						<span class="wo-job-card-qty-value dk-num">${done} / ${forQty}</span>
 					</div>
-					${this._progressBar(done, forQty, fillColor)}
+					${this._progressBar(done, forQty, this._fillTone(done, forQty))}
 				</div>
 
 				${itemsHtml}
 
-				<div class="wo-job-card-time">⏱ ${timeActual} / ${timePlanned} ${__("min")}</div>
+				<div class="wo-job-card-time dk-num">
+					${frappe.utils.icon("clock", "xs")} ${timeActual} / ${timePlanned} ${__("min")}
+				</div>
 
 				<div class="wo-job-card-actions">
-					<a href="/app/job-card/${encodeURIComponent(jc.name)}" target="_blank"
-						class="btn btn-sm btn-default" style="flex:1; text-align:center;">
-						${__("View")} ↗
-					</a>
+					${erpnext.dokos.ui.link_button.html({
+						label: __("View"),
+						icon_right: "external-link",
+						href: `/app/job-card/${encodeURIComponent(jc.name)}`,
+						new_tab: true,
+						css_class: "wo-jc-view",
+					})}
 					${
 						canTransfer
-							? `<div class="btn-group" style="flex:1;">
-								<button class="btn btn-sm btn-primary btn-transfer-jc"
-									data-jc="${frappe.utils.escape_html(jc.name)}" style="flex:1;">
-									↑ ${__("Transfer")}
-								</button>
-								<button class="btn btn-sm btn-primary dropdown-toggle dropdown-toggle-split btn-transfer-jc-toggle"
-									data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-								</button>
-								<div class="dropdown-menu dropdown-menu-right">
-									<a class="dropdown-item btn-transfer-jc-manual" href="#"
+							? this._splitButton({
+									label: __("Transfer"),
+									icon: "arrow-up",
+									css_class: "btn-transfer-jc",
+									toggle_class: "btn-transfer-jc-toggle",
+									attrs: { "data-jc": jc.name },
+									menu_item: `<a class="dropdown-item btn-transfer-jc-manual" href="#"
 										data-jc="${frappe.utils.escape_html(jc.name)}">
 										${__("Open Stock Entry to Complete Manually")}
-									</a>
-								</div>
-							</div>`
+									</a>`,
+							  })
 							: ""
 					}
 					${
 						canComplete
-							? `<button class="btn btn-sm btn-success btn-complete-jc"
-							data-jc="${frappe.utils.escape_html(jc.name)}" data-qty="${forQty}" data-time="${timeActual}"
-							style="flex:1;">
-							✓ ${__("Complete")}
-						</button>`
+							? erpnext.dokos.ui.button.html({
+									label: __("Complete"),
+									icon: "check",
+									variant: "solid",
+									css_class: "btn-complete-jc",
+									attrs: {
+										"data-jc": jc.name,
+										"data-qty": forQty,
+										"data-time": timeActual,
+									},
+							  })
 							: ""
 					}
 				</div>
@@ -272,8 +268,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			.join("");
 
 		return `
-	<div class="wo-card">
-		<h4 class="wo-section-title">${__("Job Cards")}</h4>
+	<div class="wo-card dk-card">
+		<div class="dk-sh"><h4 class="wo-section-title dk-sh__title">${__("Job Cards")}</h4></div>
 		<div class="wo-job-cards-grid">${cards}</div>
 	</div>`;
 	}
@@ -283,12 +279,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			.map((item) => {
 				const req = flt(item.required_qty);
 				const trans = flt(item.transferred_qty);
-				const fillColor =
-					req > 0 && trans >= req
-						? "var(--surface-green-3)"
-						: trans > 0
-						? "var(--surface-amber-3)"
-						: "var(--surface-gray-4)";
 				return `
 				<div class="wo-jc-material-item">
 					<div class="wo-jc-material-name">
@@ -296,8 +286,8 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 						<span class="wo-material-code">${frappe.utils.escape_html(item.item_code)}</span>
 					</div>
 					<div class="wo-jc-material-bar">
-						${this._progressBar(trans, req, fillColor)}
-						<span class="wo-jc-material-ratio">${trans} / ${req}</span>
+						${this._progressBar(trans, req, this._fillTone(trans, req))}
+						<span class="wo-jc-material-ratio dk-num">${this._qty(trans)} / ${this._qty(req)}</span>
 					</div>
 				</div>`;
 			})
@@ -310,21 +300,21 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			doc.docstatus === 1 && (produced < transferred || (doc.skip_transfer && produced < flt(doc.qty)));
 		if (!canFinish) return "";
 
+		// @dokos: façade split button
 		return `
 	<div class="wo-actions-footer">
-		<div class="btn-group wo-finish-group">
-			<button class="btn btn-primary wo-finish-btn">
-				${__("Create Finished Goods")} →
-			</button>
-			<button class="btn btn-primary dropdown-toggle dropdown-toggle-split wo-finish-toggle"
-				data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-			</button>
-			<div class="dropdown-menu dropdown-menu-right">
-				<a class="dropdown-item wo-finish-manual-btn" href="#">
-					${__("Open Stock Entry to Complete Manually")}
-				</a>
-			</div>
-		</div>
+		${this._splitButton({
+			label: __("Create Finished Goods"),
+			icon_right: "arrow-right",
+			variant: "solid",
+			size: "md",
+			css_class: "wo-finish-btn",
+			toggle_class: "wo-finish-toggle",
+			group_class: "wo-finish-group",
+			menu_item: `<a class="dropdown-item wo-finish-manual-btn" href="#">
+				${__("Open Stock Entry to Complete Manually")}
+			</a>`,
+		})}
 	</div>`;
 	}
 
@@ -365,21 +355,19 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 
 	_openCompleteDialog(jcName, forQty, totalTimeInMins) {
 		const alreadySpent = flt(totalTimeInMins, 2);
-		const timeInfoHTML = `
-			<div style="padding: 8px 12px; margin-bottom: 4px; background: var(--alert-bg-warning, #fff8e1);
-				border-left: 3px solid var(--yellow-400, #ffc107); border-radius: 4px; font-size: 13px;">
-				${
-					alreadySpent > 0
-						? `⏱ ${__("Already recorded for this job card")}: <strong>${alreadySpent} ${__(
-								"min"
-						  )}</strong><br>
-						   <span style="color: var(--text-muted);">${__(
-								"The duration you enter below will be added to this total."
-							)}</span>`
-						: `⏱ ${__("No time recorded yet for this job card.")}<br>
-						   <span style="color: var(--text-muted);">${__("Enter the duration to record for this session.")}</span>`
-				}
-			</div>`;
+		// @dokos: Espresso alert instead of a hand-styled box
+		const timeInfoHTML = erpnext.dokos.ui.alert.html({
+			theme: "amber",
+			icon: "clock",
+			title:
+				alreadySpent > 0
+					? `${__("Already recorded for this job card")}: ${alreadySpent} ${__("min")}`
+					: __("No time recorded yet for this job card."),
+			description:
+				alreadySpent > 0
+					? __("The duration you enter below will be added to this total.")
+					: __("Enter the duration to record for this session."),
+		});
 
 		frappe.prompt(
 			[
@@ -564,9 +552,10 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				onManual();
 			},
 		});
-		dialog.fields_dict.preview_html.$wrapper.html(
-			this._buildTransferPreviewHTML(items, pending_drafts, blocking.length)
-		);
+		// @dokos: element form, so the draft-transfer alert can carry its links in a footer
+		dialog.fields_dict.preview_html.$wrapper
+			.empty()
+			.append(this._buildTransferPreviewHTML(items, pending_drafts, blocking.length));
 		if (blocking.length) {
 			dialog.get_primary_btn().prop("disabled", true);
 		}
@@ -586,87 +575,141 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				const status = !short
 					? ""
 					: row.negative_allowed
-					? `<span class="indicator-pill orange">${__("Negative stock allowed")}</span>`
-					: `<span class="indicator-pill red">${__("Insufficient stock")}</span>`;
+					? erpnext.dokos.ui.pill.html({ label: __("Negative stock allowed"), theme: "amber" })
+					: erpnext.dokos.ui.pill.html({ label: __("Insufficient stock"), theme: "red" });
 				return `
-				<tr${short ? ' style="background: var(--surface-red-1, var(--bg-red));"' : ""}>
+				<tr${short ? ' class="wo-row-short"' : ""}>
 					<td>
 						${esc(row.item_name || row.item_code)}
-						<div class="text-muted small">${esc(row.item_code)}</div>
+						<div class="dk-muted">${esc(row.item_code)}</div>
 					</td>
 					<td>${esc(row.s_warehouse)}</td>
-					<td class="text-right">${fmt(row.transfer_qty)} ${esc(row.stock_uom || "")}</td>
-					<td class="text-right" title="${esc(
+					<td class="dk-r">${fmt(row.transfer_qty)} ${esc(row.stock_uom || "")}</td>
+					<td class="dk-r" title="${esc(
 						__("In stock: {0} · Reserved for other documents: {1}", [
 							fmt(row.actual_qty),
 							fmt(row.reserved_qty),
 						])
 					)}">${fmt(row.available_qty)}</td>
-					<td class="text-right">${short ? `<strong>${fmt(row.shortfall)}</strong>` : "—"}</td>
+					<td class="dk-r">${short ? `<strong>${fmt(row.shortfall)}</strong>` : "—"}</td>
 					<td>${status}</td>
 				</tr>`;
 			})
 			.join("");
 
-		return `
-		${
-			pendingDrafts.length
-				? `<div class="alert alert-warning" role="status">
-					${__("A draft transfer already exists: {0}. Complete it instead of creating a new one.", [draftLinks])}
-				</div>`
-				: ""
+		// @dokos: Espresso alerts and dk-table; returns elements (the draft alert links live in its footer)
+		const $out = $("<div>");
+		if (pendingDrafts.length) {
+			$out.append(
+				erpnext.dokos.ui.alert({
+					theme: "amber",
+					title: __(
+						"A draft transfer already exists: {0}. Complete it instead of creating a new one.",
+						[pendingDrafts.join(", ")]
+					),
+					footer: $(`<div class="dk-row">${draftLinks}</div>`),
+					css_class: "wo-preview-alert",
+				})
+			);
 		}
-		${
-			blockingCount
-				? `<div class="alert alert-danger" role="alert">
-					${__(
+		if (blockingCount) {
+			$out.append(
+				erpnext.dokos.ui.alert({
+					theme: "red",
+					title: __(
 						"{0} item(s) lack stock in their source warehouse. Receive or move stock first, or open the Stock Entry to adjust quantities.",
 						[blockingCount]
-					)}
-				</div>`
-				: ""
+					),
+					css_class: "wo-preview-alert",
+				})
+			);
 		}
-		<div class="table-responsive">
-			<table class="table table-bordered table-sm">
+		$out.append(`
+		<div class="dk-table-wrap">
+			<table class="dk-table">
 				<thead>
 					<tr>
 						<th scope="col">${__("Item")}</th>
 						<th scope="col">${__("Source Warehouse")}</th>
-						<th scope="col" class="text-right">${__("To Transfer")}</th>
-						<th scope="col" class="text-right">${__("Available")}</th>
-						<th scope="col" class="text-right">${__("Shortfall")}</th>
+						<th scope="col" class="dk-r">${__("To Transfer")}</th>
+						<th scope="col" class="dk-r">${__("Available")}</th>
+						<th scope="col" class="dk-r">${__("Shortfall")}</th>
 						<th scope="col"><span class="sr-only">${__("Status")}</span></th>
 					</tr>
 				</thead>
-				<tbody>${rows || `<tr><td colspan="6" class="text-muted">${__("No materials to transfer")}</td></tr>`}</tbody>
+				<tbody>${
+					rows ||
+					`<tr class="dk-empty-row"><td colspan="6">${__("No materials to transfer")}</td></tr>`
+				}</tbody>
 			</table>
-		</div>`;
+		</div>`);
+		return $out.children();
 	}
 
 	_createFinishedGoodsManually() {
 		erpnext.work_order.make_se(this.frm, "Manufacture");
 	}
 
-	_statusClass(status) {
-		const map = {
-			Open: "blue",
-			"Work In Progress": "orange",
-			"Material Transferred": "purple",
-			"In Process": "orange",
-			Completed: "green",
-			Cancelled: "red",
-			Stopped: "red",
-			Draft: "gray",
-			"Not Started": "gray",
-		};
-		return map[status] || "gray";
+	// @dokos: statuses resolve through the shared map. Job Card's "Work In Progress" is not in it
+	// (the Work Order spelling is "In Process"), so it is aliased here.
+	_statusTheme(status) {
+		return status === "Work In Progress" ? "blue" : erpnext.dokos.ui.status_theme(status);
 	}
 
-	_progressBar(value, total, fillColor) {
+	// @dokos
+	_statusPill(status, css_class) {
+		return erpnext.dokos.ui.pill.html({
+			label: __(status),
+			theme: this._statusTheme(status),
+			css_class,
+		});
+	}
+
+	// @dokos: done → green, started → amber, nothing yet → gray
+	// @dokos: quantities at the system float precision, without trailing zeros and in the user's
+	// number format ("155,333", "932") — the raw float printed "155.333333333".
+	_qty(value) {
+		const precision = cint(frappe.boot.sysdefaults.float_precision) || 3;
+		const rounded = flt(value, precision);
+		const decimals = (String(rounded).split(".")[1] || "").length;
+		return format_number(rounded, null, decimals);
+	}
+
+	_fillTone(value, total) {
+		if (flt(total) > 0 && flt(value) >= flt(total)) return "green";
+		return flt(value) > 0 ? "amber" : "gray";
+	}
+
+	// @dokos: façade bar coloured through a tone
+	_progressBar(value, total, tone) {
 		const pct = total > 0 ? Math.min(100, Math.round((flt(value) / flt(total)) * 100)) : 0;
-		return `
-		<div class="wo-progress-track">
-			<div class="wo-progress-fill" style="background:${fillColor}; width:${pct}%;"></div>
+		return erpnext.dokos.ui.progress.html({ value: pct, theme: tone });
+	}
+
+	// @dokos: façade button + chevron toggle opening a Bootstrap dropdown with one item
+	_splitButton({
+		label,
+		icon,
+		icon_right,
+		variant,
+		size,
+		css_class,
+		toggle_class,
+		group_class,
+		attrs,
+		menu_item,
+	}) {
+		return `<div class="btn-group wo-split ${group_class || ""}">
+			${erpnext.dokos.ui.button.html({ label, icon, icon_right, variant, size, css_class, attrs })}
+			${erpnext.dokos.ui.button.html({
+				icon: "chevron-down",
+				variant,
+				size,
+				title: __("More actions"),
+				css_class: toggle_class,
+				attrs: { "data-toggle": "dropdown", "aria-haspopup": "true", "aria-expanded": "false" },
+			})}
+			<div class="dropdown-menu dropdown-menu-right">${menu_item}</div>
 		</div>`;
 	}
 };

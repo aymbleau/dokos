@@ -12,13 +12,10 @@ frappe.pages["bom-definition-vs-actual"].on_page_load = function (wrapper) {
 	new erpnext.BOMDefinitionVsActual(page);
 };
 
-const STATUS_COLORS = {
-	"Added (not in BOM)": "red",
-	"Over-consumed": "red",
-	"Under-consumed": "orange",
-	"Not used": "gray",
-	Match: "green",
-};
+// @dokos: statuses resolve through the shared status map; "Added (not in BOM)" is not in it
+// (the map knows "Added"), so it is aliased here.
+const status_tone = (status) =>
+	status === "Added (not in BOM)" ? "red" : erpnext.dokos.ui.status_theme(status);
 
 // Short labels for the dense summary band and legend. Scoped with a translation context so the
 // bare words ("Over", "Under", "Added", "Match"...) are translated as production consumption
@@ -75,32 +72,27 @@ erpnext.BOMDefinitionVsActual = class BOMDefinitionVsActual {
 			body: this.page.body,
 		});
 		this.filters.make();
-		$(this.filters.wrapper)
-			.addClass("frappe-card")
-			.css({ padding: "var(--padding-md)", margin: "var(--margin-md) var(--margin-md) 0" });
+		$(this.filters.wrapper).addClass("dk-card bom-dva-filters"); // @dokos
 	}
 
+	// @dokos: dk-card columns with dk-sh headers; layout lives in bom_definition_vs_actual.scss
 	make_layout() {
-		this.$summary = $(
-			`<div class="bom-dva-summary" style="margin: var(--margin-md) var(--margin-md) 0;"></div>`
-		).appendTo(this.page.body);
+		this.$summary = $(`<div class="bom-dva-summary"></div>`).appendTo(this.page.body);
 
 		this.layout = $(`
-			<div class="bom-dva-layout" style="display:flex; flex-wrap:wrap; gap:var(--margin-md); margin:var(--margin-md); align-items:flex-start;">
-				<div class="bom-dva-col frappe-card" style="flex:1; min-width:320px; padding:var(--padding-md);">
-					<div class="bom-dva-head text-muted" style="font-weight:600; margin-bottom:var(--margin-sm);">${__(
-						"Definition BOM",
-						null,
-						PANEL_CONTEXT
-					)}</div>
-					<div class="bom-dva-tree" style="min-height:300px; overflow:auto;"></div>
-				</div>
-				<div class="bom-dva-col frappe-card" style="flex:1; min-width:320px; padding:var(--padding-md);">
-					<div class="bom-dva-head" style="display:flex; justify-content:space-between; align-items:center; gap:var(--margin-sm); margin-bottom:var(--margin-sm); flex-wrap:wrap;">
-						<span class="text-muted" style="font-weight:600;">${__("Actual Consumption", null, PANEL_CONTEXT)}</span>
-						<span class="bom-dva-legend">${this.legend_html()}</span>
+			<div class="bom-dva-layout">
+				<div class="bom-dva-col dk-card">
+					<div class="bom-dva-head dk-sh">
+						<span class="dk-sh__title">${__("Definition BOM", null, PANEL_CONTEXT)}</span>
 					</div>
-					<div class="bom-dva-actual" style="min-height:300px; overflow:auto;"></div>
+					<div class="bom-dva-tree"></div>
+				</div>
+				<div class="bom-dva-col dk-card">
+					<div class="bom-dva-head dk-sh">
+						<span class="dk-sh__title">${__("Actual Consumption", null, PANEL_CONTEXT)}</span>
+						<span class="bom-dva-legend dk-legend dk-sh__actions">${this.legend_html()}</span>
+					</div>
+					<div class="bom-dva-actual"></div>
 				</div>
 			</div>
 		`).appendTo(this.page.body);
@@ -111,13 +103,15 @@ erpnext.BOMDefinitionVsActual = class BOMDefinitionVsActual {
 		this.placeholder(this.$actual, __("Select a BOM to load actual consumption."));
 	}
 
+	// @dokos: dk-legend swatches coloured through the status map
 	legend_html() {
 		// Skip "Match" — the legend is about what to look for, not the non-events.
 		return STATUS_ORDER.filter((s) => s !== "Match")
 			.map(
 				(status) =>
-					`<span class="small text-muted" style="margin-left:var(--margin-sm); white-space:nowrap;">
-						<span class="indicator ${STATUS_COLORS[status]}"></span>${STATUS_SHORT[status]}</span>`
+					`<span><span class="dk-swatch" data-tone="${status_tone(status)}"></span>${
+						STATUS_SHORT[status]
+					}</span>`
 			)
 			.join("");
 	}
@@ -146,33 +140,30 @@ erpnext.BOMDefinitionVsActual = class BOMDefinitionVsActual {
 			.then((r) => this.draw_summary(bom_no, r.message || {}));
 	}
 
+	// @dokos: dk-sh header + dk-stat tiles; colour on the value (over/added → red, under → amber)
 	draw_summary(bom_no, data) {
 		const counts = data.counts || {};
 		const wo = data.work_orders || 0;
-		const pills = STATUS_ORDER.filter((s) => counts[s]).map(
-			(s) =>
-				`<span class="indicator-pill ${STATUS_COLORS[s]}" style="font-variant-numeric:tabular-nums;">
-					${counts[s]} ${STATUS_SHORT[s]}</span>`
-		);
+		const stats = ["Match", "Over-consumed", "Under-consumed", "Added (not in BOM)", "Not used"]
+			.filter((s) => s !== "Added (not in BOM)" || counts[s])
+			.map((s) => {
+				const tone = status_tone(s);
+				return {
+					label: STATUS_SHORT[s],
+					value: format_number(counts[s] || 0, null, 0),
+					tone: counts[s] && ["red", "amber"].includes(tone) ? tone : null,
+				};
+			});
 
-		this.$summary.html(`
-			<div class="frappe-card" style="padding:var(--padding-md); display:flex; justify-content:space-between;
-				align-items:center; gap:var(--margin-md); flex-wrap:wrap;">
-				<div>
-					<span style="font-weight:600;">${frappe.utils.escape_html(
-						data.item_name || data.production_item || bom_no
-					)}</span>
-					<span class="text-muted"> · ${frappe.utils.escape_html(
-						[data.production_item, bom_no].filter(Boolean).join(" · ")
-					)}</span>
-				</div>
-				<div style="display:flex; gap:var(--margin-xs); align-items:center; flex-wrap:wrap;">
-					${pills.join("")}
-					<span class="text-muted small" style="margin-left:var(--margin-sm);">
-						${__("across {0} work orders", [wo])}</span>
-				</div>
-			</div>
-		`);
+		this.$summary.empty().append(
+			erpnext.dokos.ui.section_header({
+				title: data.item_name || data.production_item || bom_no,
+				meta: [data.production_item, bom_no, __("across {0} work orders", [wo])]
+					.filter(Boolean)
+					.join(" · "),
+			}),
+			erpnext.dokos.ui.stat_grid(stats)
+		);
 	}
 
 	render_tree() {
@@ -225,50 +216,50 @@ erpnext.BOMDefinitionVsActual = class BOMDefinitionVsActual {
 		});
 	}
 
+	// @dokos: façade pill
 	render_qty_pill(node) {
 		if (node.is_root || !node.data || node.data.qty == null) {
 			return;
 		}
 		const qty = format_number(node.data.qty);
 		const uom = node.data.uom || "";
-		$(`
-			<div class="pill small pull-right" style="
-				background-color: var(--bg-white);
-				color: var(--text-on-gray);
-				border: 1px solid var(--bg-gray);
-				margin-right: var(--margin-lg);
-				font-weight: 450;
-				font-variant-numeric: tabular-nums;
-			">
-				<span>${qty} ${__(uom)}</span>
-			</div>
-		`).insertBefore(node.$ul);
+		$(
+			erpnext.dokos.ui.pill.html({
+				label: `${qty} ${__(uom)}`,
+				theme: "gray",
+				css_class: "pull-right bom-dva-node-meta dk-num",
+			})
+		).insertBefore(node.$ul);
 	}
 
+	// @dokos: façade pill, tone classes instead of inline colours
 	render_actual_pill(node) {
 		if (node.is_root || !node.data || !node.data.status) {
 			return;
 		}
 		const d = node.data;
-		const color = STATUS_COLORS[d.status] || "";
+		const tone = status_tone(d.status);
 		const is_match = d.status === "Match";
 		const dev = flt(d.deviation_qty);
 		const dev_str = `${dev > 0 ? "+" : ""}${format_number(dev)}`;
+		const ink = ["red", "amber", "green"].includes(tone) ? `dk-ink-${tone}` : "dk-muted";
 
 		const $pill = $(`
-			<div class="pull-right" style="margin-right:var(--margin-lg); display:inline-flex;
-				gap:var(--margin-sm); align-items:center; ${is_match ? "opacity:0.5;" : ""}">
-				<span class="text-muted small" style="font-variant-numeric:tabular-nums; min-width:72px; text-align:right;">
+			<div class="pull-right bom-dva-node-meta bom-dva-actual-meta ${is_match ? "is-match" : ""}">
+				<span class="bom-dva-ratio dk-muted dk-num">
 					${format_number(d.net_consumed_qty)} / ${format_number(d.required_qty)}</span>
 				${this.variance_bar(d)}
-				<span class="small" style="color:var(--text-on-${color}); font-variant-numeric:tabular-nums; min-width:36px; text-align:right;">${dev_str}</span>
-				<span class="indicator-pill ${color}">${STATUS_SHORT[d.status] || frappe.utils.escape_html(d.status)}</span>
+				<span class="bom-dva-dev dk-num ${ink}">${dev_str}</span>
+				${erpnext.dokos.ui.pill.html({
+					label: STATUS_SHORT[d.status] || d.status,
+					theme: tone,
+				})}
 			</div>
 		`).insertBefore(node.$ul);
 
 		// Mute matching rows so deviations carry the contrast.
 		if (is_match) {
-			node.$tree_link.css("opacity", 0.6);
+			node.$tree_link.addClass("bom-dva-muted");
 		}
 		return $pill;
 	}
@@ -276,30 +267,30 @@ erpnext.BOMDefinitionVsActual = class BOMDefinitionVsActual {
 	// Fixed-width track where the midline = "as planned". Fill up to the midline is consumption
 	// within plan; anything past the midline is overage, drawn in red. Shortfall reads as the gap
 	// before the midline. Items added (no plan) are a full red bar.
+	// @dokos: classes in bom_definition_vs_actual.scss; only the fill widths stay inline
 	variance_bar(d) {
 		const R = flt(d.required_qty);
 		const C = flt(d.net_consumed_qty);
-		const track = `position:relative; width:72px; height:8px; border-radius:3px; background:var(--gray-200);`;
-		const tick = `<div style="position:absolute; left:50%; top:-1px; height:10px; width:1px; background:var(--gray-500);"></div>`;
 
 		if (R <= 0) {
-			return `<div style="${track}">
-				<div style="position:absolute; left:0; top:0; height:100%; width:100%; border-radius:3px; background:var(--red-500);"></div>
+			return `<div class="bom-dva-var" aria-hidden="true">
+				<div class="bom-dva-var__added"></div>
 			</div>`;
 		}
 
 		const fill_pct = Math.max(0, Math.min(C / (2 * R), 1)) * 100;
 		const over_pct = Math.max(0, fill_pct - 50);
-		const over = over_pct
-			? `<div style="position:absolute; left:50%; top:0; height:100%; width:${over_pct}%; background:var(--red-500);"></div>`
-			: "";
-		return `<div style="${track}">
-			<div style="position:absolute; left:0; top:0; height:100%; width:${fill_pct}%; border-radius:3px 0 0 3px; background:var(--gray-500);"></div>
-			${over}${tick}
+		const over = over_pct ? `<div class="bom-dva-var__over" style="width: ${over_pct}%"></div>` : "";
+		return `<div class="bom-dva-var" aria-hidden="true">
+			<div class="bom-dva-var__fill" style="width: ${fill_pct}%"></div>
+			${over}<div class="bom-dva-var__tick"></div>
 		</div>`;
 	}
 
+	// @dokos: Espresso empty state
 	placeholder($el, text) {
-		$el.html(`<div class="text-muted" style="padding:var(--padding-lg) 0;">${text}</div>`);
+		$el.empty().append(
+			erpnext.dokos.ui.empty_state({ icon: "list-tree", title: text, css_class: "bom-dva-empty" })
+		);
 	}
 };

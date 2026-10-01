@@ -196,41 +196,23 @@ class VatConfigurationWizard {
 		this._render_footer();
 	}
 
+	// @dokos: the shared Espresso stepper (same step indices; every step stays reachable)
 	_render_nav() {
-		const nav = document.createElement("div");
-		nav.className = "vat-steps-nav";
-
-		this.steps.forEach((step, idx) => {
-			const is_done = step.done ? step.done(this.frm) : false;
-			const item = document.createElement("div");
-			item.className = [
-				"vat-step-item",
-				idx === this.current_step ? "vat-step-active" : "",
-				is_done && idx !== this.current_step ? "vat-step-done" : "",
-			].join(" ");
-
-			item.innerHTML = `
-				<div class="vat-step-circle">
-					${is_done && idx !== this.current_step ? "✓" : idx + 1}
-				</div>
-				<div class="vat-step-label">${step.label()}</div>
-			`;
-
-			item.addEventListener("click", () => {
+		const $stepper = erpnext.dokos.ui.stepper({
+			steps: this.steps.map((step) => ({ label: step.label() })),
+			current: this.current_step,
+			label: __("Steps"),
+			is_completed: (idx) => {
+				const step = this.steps[idx];
+				return !!(step.done && step.done(this.frm));
+			},
+			on_step_click: (idx) => {
 				this.current_step = idx;
 				this._draw();
-			});
-
-			nav.appendChild(item);
-
-			if (idx < this.steps.length - 1) {
-				const sep = document.createElement("div");
-				sep.className = "vat-step-sep";
-				nav.appendChild(sep);
-			}
+			},
+			css_class: "vat-steps-nav",
 		});
-
-		this.container.appendChild(nav);
+		this.container.appendChild($stepper[0]);
 	}
 
 	_render_content() {
@@ -240,37 +222,39 @@ class VatConfigurationWizard {
 		this.container.appendChild(content);
 	}
 
+	// @dokos: façade buttons
 	_render_footer() {
-		const footer = document.createElement("div");
-		footer.className = "vat-wizard-footer";
+		const $footer = $('<div class="vat-wizard-footer"></div>');
 
 		if (this.current_step > 0) {
-			const prev = document.createElement("button");
-			prev.className = "btn btn-default";
-			prev.textContent = __("← Back");
-			prev.addEventListener("click", () => {
-				this.current_step--;
-				this._draw();
-			});
-			footer.appendChild(prev);
+			$footer.append(
+				erpnext.dokos.ui.button({
+					label: __("Back"),
+					icon: "arrow-left",
+					onclick: () => {
+						this.current_step--;
+						this._draw();
+					},
+				})
+			);
 		}
-
-		const spacer = document.createElement("div");
-		spacer.className = "vat-footer-spacer";
-		footer.appendChild(spacer);
 
 		if (this.current_step < this.steps.length - 1) {
-			const next = document.createElement("button");
-			next.className = "btn btn-primary";
-			next.textContent = __("Next →");
-			next.addEventListener("click", () => {
-				this.current_step++;
-				this._draw();
-			});
-			footer.appendChild(next);
+			$footer.append(
+				erpnext.dokos.ui.button({
+					label: __("Next"),
+					icon_right: "arrow-right",
+					variant: "solid",
+					css_class: "ml-auto",
+					onclick: () => {
+						this.current_step++;
+						this._draw();
+					},
+				})
+			);
 		}
 
-		this.container.appendChild(footer);
+		this.container.appendChild($footer[0]);
 	}
 
 	// --- Steps ---------------------------------------------------------------
@@ -492,7 +476,7 @@ class VatConfigurationWizard {
 			}
 		}
 		if (!summary) {
-			summary = `<p class="text-muted">${__(
+			summary = `<p class="dk-muted">${__(
 				"Run the analysis to get an overview of your current tax configuration."
 			)}</p>`;
 		}
@@ -515,35 +499,38 @@ class VatConfigurationWizard {
 		}
 	}
 
+	// @dokos: façade buttons (solid for the step's primary action, subtle otherwise)
 	_action_bar(container, actions) {
-		const bar = document.createElement("div");
-		bar.className = "vat-action-bar";
+		const $bar = $('<div class="vat-action-bar"></div>');
 		actions.forEach((action) => {
-			const btn = document.createElement("button");
-			btn.className = action.primary ? "btn btn-primary btn-sm" : "btn btn-default btn-sm";
-			btn.textContent = action.label;
-			btn.addEventListener("click", action.onclick);
-			bar.appendChild(btn);
+			$bar.append(
+				erpnext.dokos.ui.button({
+					label: action.label,
+					variant: action.primary ? "solid" : "subtle",
+					onclick: action.onclick,
+				})
+			);
 		});
-		container.appendChild(bar);
+		container.appendChild($bar[0]);
 	}
 
 	_section(container, title, build) {
 		const section = document.createElement("div");
 		section.className = "vat-step-section";
 		const title_el = document.createElement("p");
-		title_el.className = "vat-step-section-title";
+		title_el.className = "vat-step-section-title dk-sh__title"; // @dokos
 		title_el.textContent = title;
 		section.appendChild(title_el);
 		build(section);
 		container.appendChild(section);
 	}
 
+	// @dokos: dk-sh title
 	_step_header(container, title, subtitle) {
 		const header = document.createElement("div");
 		header.className = "vat-step-header";
 		header.innerHTML = `
-			<h4 class="vat-step-title">${title}</h4>
+			<h4 class="vat-step-title dk-sh__title">${title}</h4>
 			${subtitle ? `<p class="vat-step-subtitle">${subtitle}</p>` : ""}
 		`;
 		container.appendChild(header);
