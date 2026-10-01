@@ -27,7 +27,7 @@ export class PMViewBaseCalendar {
 		this.fullcalendar = new Calendar(this.calendar_element, calendar_options);
 		this.fullcalendar.render();
 
-		$(this.parent).find(".fc-today-button").prepend(frappe.utils.icon("today"));
+		// @dokos: no icon on "Today" ("today" is not in the Lucide sprite: it rendered an empty slot)
 		this.forwardToEventSources("mount", this);
 	}
 
@@ -72,7 +72,7 @@ export class PMViewBaseCalendar {
 			headerToolbar: {
 				left: "prev,next today",
 				center: "title",
-				right: "dayGridMonth,dayGridWeek,dayGridDay,listWeek",
+				right: "", // @dokos: the period switch is an es-tab-buttons in the view header
 			},
 
 			// Features
@@ -156,6 +156,37 @@ export class PMViewBaseCalendar {
 		} else {
 			return String(info.event.title ?? "");
 		}
+	}
+
+	/** @dokos: `[view type, label]` offered by the period switch of the view header. */
+	getPeriodViews() {
+		return [
+			["dayGridMonth", __("Month")],
+			["dayGridWeek", __("Week")],
+			["dayGridDay", __("Day")],
+			["listWeek", __("List")],
+		];
+	}
+
+	/**
+	 * @dokos: the period switch (es-tab-buttons) replacing FullCalendar's view buttons, so the
+	 * view has one segmented-control look. Calendars without a FullCalendar (grid, phone
+	 * layouts) have no `changeView` and render their own period control.
+	 * @param {HTMLElement} container
+	 */
+	setupPeriodSwitch(container) {
+		const calendar = this.fullcalendar;
+		const views = this.getPeriodViews();
+		if (typeof calendar?.changeView !== "function" || !views.length) return;
+		container.prepend(
+			erpnext.dokos.ui.tab_buttons({
+				label: __("Period"),
+				value: calendar.view?.type,
+				css_class: "pm-period-switch",
+				options: views.map(([value, label]) => ({ value, label })),
+				on_change: (value) => calendar.changeView(value),
+			})[0]
+		);
 	}
 
 	refresh() {

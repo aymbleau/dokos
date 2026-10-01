@@ -1,52 +1,38 @@
 <template>
 	<div class="actions-wrapper">
-		<div class="actions-amounts">
-			<div class="amount-recap">
-				<span class="amount-recap__label">{{ __("Bank Transactions") }}</span>
-				<span class="amount-recap__value">{{ transactions_formatted_amount }}</span>
-			</div>
-			<div class="amount-recap amount-recap--diff" :class="diff_class">
-				<span class="amount-recap__label">
-					{{ is_balanced ? __("Balanced") : __("Difference") }}
-				</span>
-				<span class="amount-recap__value">{{ difference_formatted_amount }}</span>
-			</div>
-			<div class="amount-recap">
-				<span class="amount-recap__label">{{ __("Documents") }}</span>
-				<span class="amount-recap__value">{{ documents_formatted_amount }}</span>
-			</div>
-		</div>
 		<div class="actions-primary">
 			<button
-				type="submit"
-				:class="
-					is_reconciliation_disabled || btn_clicked ? 'btn btn-success disabled' : 'btn btn-success'
-				"
+				type="button"
+				class="es-button"
+				data-variant="solid"
+				:disabled="is_reconciliation_disabled || btn_clicked"
+				:aria-busy="btn_clicked ? 'true' : undefined"
 				@click="reconcile_entries"
 			>
-				<span>{{
+				<span class="es-spinner" aria-hidden="true"></span>
+				<span class="es-button__label">{{
 					btn_clicked ? __("In progress...") : __("Reconcile", null, "Bank Transaction")
 				}}</span>
-				<i v-show="!btn_clicked" class="uil uil-check"></i>
 			</button>
 		</div>
 		<!-- @dokos: Reconcile from Payment Order -->
-		<div class="actions-payment-order">
-			<label class="text-muted small">
+		<div class="actions-payment-order dk-field">
+			<label>
 				{{ __("Or reconcile from Payment Order", null, "Bank Transaction") }}
 			</label>
-			<div class="d-flex align-items-center gap-2">
+			<div class="actions-payment-order__row">
 				<div ref="po_field_ref" class="payment-order-link-field"></div>
 				<button
 					type="button"
-					:class="
-						!payment_order_name || !selected_transactions.length || po_btn_clicked
-							? 'btn btn-default btn-sm disabled'
-							: 'btn btn-default btn-sm'
-					"
+					class="es-button"
+					:disabled="!payment_order_name || !selected_transactions.length || po_btn_clicked"
+					:aria-busy="po_btn_clicked ? 'true' : undefined"
 					@click="reconcile_from_payment_order"
 				>
-					{{ po_btn_clicked ? __("In progress...") : __("Reconcile", null, "Bank Transaction") }}
+					<span class="es-spinner" aria-hidden="true"></span>
+					<span class="es-button__label">{{
+						po_btn_clicked ? __("In progress...") : __("Reconcile", null, "Bank Transaction")
+					}}</span>
 				</button>
 			</div>
 		</div>
@@ -54,7 +40,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 
 const emit = defineEmits(["resetList"]);
 
@@ -89,6 +75,7 @@ onMounted(() => {
 				filters: {
 					docstatus: 1,
 					payment_order_type: ["in", ["Purchase Invoice", "Payment Entry"]],
+					status: ["!=", "Executed"],
 				},
 			}),
 		},
@@ -100,6 +87,29 @@ onMounted(() => {
 		payment_order_name.value = po_control.get_value();
 	});
 });
+
+// @dokos: pre-fill the open Payment Order paying exactly the selected withdrawal
+watch(
+	() => props.selected_transactions.map((t) => t.name).join(),
+	() => {
+		if (!po_control || props.selected_transactions.length !== 1) return;
+		const bank_transaction_name = props.selected_transactions[0].name;
+		frappe
+			.xcall(
+				"erpnext.accounts.doctype.bank_transaction.bank_reconciliation.get_matching_payment_order",
+				{
+					bank_transaction_name,
+				}
+			)
+			.then((match) => {
+				// Ignore stale answers and never overwrite the user's own choice
+				if (!match || payment_order_name.value) return;
+				if (props.selected_transactions[0]?.name !== bank_transaction_name) return;
+				po_control.set_value(match);
+				payment_order_name.value = match;
+			});
+	}
+);
 
 onUnmounted(() => {
 	if (po_control?.$input) {
@@ -121,10 +131,6 @@ function get_documents_amount() {
 			return p + v.amount;
 		}, 0)
 	);
-}
-
-function get_currency() {
-	return props.selected_transactions[0]?.currency;
 }
 
 // @dokos: decide whether to ask for bank fees, then reconcile. The invoice is "foreign" when its
@@ -165,8 +171,9 @@ function prompt_bank_charges(callback) {
 		title: __("Bank Charges"),
 		fields: [
 			{
+				// @dokos: Espresso text helper
 				fieldtype: "HTML",
-				options: `<p class="text-muted">${__(
+				options: `<p class="dk-muted">${__(
 					"This invoice is in a foreign currency. Enter any bank fees (in company currency); the exchange gain or loss is computed automatically."
 				)}</p>`,
 			},
@@ -215,36 +222,6 @@ const is_reconciliation_disabled = computed(() => {
 const is_pos = () => {
 	return props.selected_documents.filter((f) => f.is_pos == 1 || f.is_paid == 1);
 };
-
-const transactions_formatted_amount = computed(() => {
-	return format_currency(get_transactions_amount(), get_currency());
-});
-
-const documents_formatted_amount = computed(() => {
-	return format_currency(get_documents_amount(), get_currency());
-});
-
-const difference = computed(() => {
-	return get_transactions_amount() - get_documents_amount();
-});
-
-const is_balanced = computed(() => {
-	const precision = cint(frappe.boot.sysdefaults && frappe.boot.sysdefaults.currency_precision) || 2;
-	return (
-		get_transactions_amount() > 0 && get_documents_amount() > 0 && flt(difference.value, precision) === 0
-	);
-});
-
-const difference_formatted_amount = computed(() => {
-	return format_currency(Math.abs(difference.value), get_currency());
-});
-
-const diff_class = computed(() => {
-	if (!props.selected_transactions.length || !props.selected_documents.length) {
-		return "amount-recap--neutral";
-	}
-	return is_balanced.value ? "amount-recap--balanced" : "amount-recap--unbalanced";
-});
 
 function reconcile_entries() {
 	if (is_reconciliation_disabled.value || btn_clicked.value) {
@@ -324,86 +301,31 @@ function call_reconciliation(bank_charges, bank_charges_account) {
 </script>
 
 <style lang="scss" scoped>
+/* @dokos: the actions close the matching panel; the amounts recap lives in the page's stat row */
 .actions-wrapper {
-	width: 60%;
-	max-width: 640px;
-	margin: 24px auto 0;
-	padding: 20px 24px;
-	background-color: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-
-	@media (max-width: 768px) {
-		width: 100%;
-	}
-}
-
-.actions-amounts {
-	display: flex;
-	align-items: stretch;
-	justify-content: center;
-	gap: 8px;
-}
-
-.amount-recap {
-	flex: 1;
 	display: flex;
 	flex-direction: column;
-	align-items: center;
-	gap: 4px;
-	padding: 10px 12px;
-	text-align: center;
-	border-radius: var(--border-radius);
-
-	&__label {
-		font-size: 11px;
-		font-weight: 600;
-		text-transform: uppercase;
-		letter-spacing: 0.03em;
-		color: var(--text-muted);
-	}
-
-	&__value {
-		font-size: 16px;
-		font-weight: 600;
-		color: var(--text-color);
-		font-variant-numeric: tabular-nums;
-	}
-}
-
-.amount-recap--diff {
-	background: var(--bg-color);
-
-	&.amount-recap--balanced {
-		background: var(--bg-green);
-		.amount-recap__label,
-		.amount-recap__value {
-			color: var(--green-600);
-		}
-	}
-
-	&.amount-recap--unbalanced {
-		background: var(--bg-orange);
-		.amount-recap__label,
-		.amount-recap__value {
-			color: var(--orange-600);
-		}
-	}
+	gap: calc(var(--dk-space) * 3);
 }
 
 .actions-primary {
 	display: flex;
-	justify-content: center;
-	margin-top: 16px;
+	justify-content: flex-end;
 }
 
-.actions-payment-order {
+.actions-payment-order__row {
 	display: flex;
-	flex-direction: column;
 	align-items: center;
-	gap: 8px;
-	margin-top: 16px;
-	padding-top: 16px;
-	border-top: 1px solid var(--border-color);
+	gap: calc(var(--dk-space) * 2);
+
+	.payment-order-link-field {
+		flex: 1;
+		min-width: 0;
+	}
+
+	// the Link control brings its own form-group margin
+	.payment-order-link-field :deep(.form-group) {
+		margin-bottom: 0;
+	}
 }
 </style>

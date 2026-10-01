@@ -14,10 +14,9 @@ frappe.ui.form.on("Subscription", {
 		};
 	},
 
+	// @dokos: plan rows coloured through the shared status map (Active green, Upcoming amber, else gray)
 	setup_formatters(frm) {
-		frm.set_indicator_formatter("item", (doc) =>
-			doc.status === "Active" ? "green" : doc.status === "Upcoming" ? "orange" : "darkgrey"
-		);
+		frm.set_indicator_formatter("item", (doc) => erpnext.dokos.ui.indicator_color(doc.status));
 	},
 
 	setup_queries(frm) {
@@ -338,6 +337,8 @@ frappe.ui.form.on("Subscription Plan Detail", {
 	},
 });
 
+// @dokos: Espresso stat tiles, alerts and progress bar (was hand-built cards, FontAwesome icons and
+// hex-fallback alert boxes)
 function render_subscription_overview(frm) {
 	const wrapper = frm.fields_dict.subscription_overview_html?.wrapper;
 	if (!wrapper) return;
@@ -363,129 +364,93 @@ function render_subscription_overview(frm) {
 		}
 	}
 
-	const progressBarColor =
-		progress >= 90 ? "var(--red-500)" : progress >= 70 ? "var(--orange-500)" : "var(--blue-500)";
-
 	if (frm.is_new()) {
-		wrapper.innerHTML = `
-			<div class="dk-new-hint">
-				<span class="text-muted">${__("Save the subscription to see its overview.")}</span>
-			</div>`;
+		wrapper.innerHTML = `<div class="dk-muted sub-new-hint">${__(
+			"Save the subscription to see its overview."
+		)}</div>`;
 		return;
 	}
 
-	const cancellationBanner = frm.doc.cancellation_date
-		? `
-		<div class="dk-alert dk-alert-warning">
-			<i class="fa fa-calendar-times-o"></i>
-			${__("Scheduled to cancel on")} <strong>${d(frm.doc.cancellation_date)}</strong>
-		</div>`
-		: "";
+	const ui = erpnext.dokos.ui;
+	const $root = $(`<div class="sub-overview"></div>`).appendTo(wrapper);
 
-	const trialBanner =
-		frm.doc.status === "Trial" && frm.doc.trial_period_end
-			? `
-		<div class="dk-alert dk-alert-info">
-			<i class="fa fa-hourglass-half"></i>
-			${__("Trial period ends on")} <strong>${d(frm.doc.trial_period_end)}</strong>
-		</div>`
-			: "";
+	if (frm.doc.cancellation_date) {
+		$root.append(
+			ui.alert({
+				theme: "amber",
+				icon: "calendar-x",
+				title: `${__("Scheduled to cancel on")} ${d(frm.doc.cancellation_date)}`,
+			})
+		);
+	}
 
-	const adjustBtn =
-		frm.doc.current_invoice_end && frm.doc.status !== "Cancelled"
-			? `
-		<button
-			class="btn btn-xs btn-default dk-cycle-adjust-btn"
-			onclick="cur_frm.trigger('modify_current_invoicing_end_date')"
-			title="${__("Adjust the current billing cycle end date")}">
-			<i class="fa fa-pencil"></i> ${__("Adjust Cycle End")}
-		</button>`
-			: "";
+	if (frm.doc.status === "Trial" && frm.doc.trial_period_end) {
+		$root.append(
+			ui.alert({
+				theme: "blue",
+				icon: "hourglass",
+				title: `${__("Trial period ends on")} ${d(frm.doc.trial_period_end)}`,
+			})
+		);
+	}
 
-	const daysLeftLabel =
-		daysLeft !== null
-			? `
-		<span class="dk-days-left">${daysLeft} ${__("days left")}</span>`
-			: "";
-
-	const outstandingBadge =
+	const outstanding_pill =
 		frm.doc.outstanding_amount > 0
-			? `
-		<span class="indicator-pill red" style="margin-left: 8px;">
-			${__("Outstanding")}: ${curr(frm.doc.outstanding_amount)}
-		</span>`
+			? ui.pill.html({
+					label: `${__("Outstanding")}: ${curr(frm.doc.outstanding_amount)}`,
+					theme: "amber",
+			  })
 			: "";
 
-	wrapper.innerHTML = `
-		<div class="dk-overview-root">
+	const elapsed_label = `${Math.round(progress)}% ${__("elapsed")}`;
+	const cycle_meta = [elapsed_label, daysLeft !== null ? `${daysLeft} ${__("days left")}` : ""]
+		.filter(Boolean)
+		.join(" · ");
+	const adjust_btn =
+		frm.doc.current_invoice_end && frm.doc.status !== "Cancelled"
+			? ui.button.html({
+					label: __("Adjust Cycle End"),
+					icon: "pencil",
+					variant: "ghost",
+					size: "xs",
+					title: __("Adjust the current billing cycle end date"),
+					css_class: "sub-cycle-adjust-btn",
+			  })
+			: "";
 
-			${cancellationBanner}
-			${trialBanner}
+	$root.append(
+		ui.stat_grid([
+			{
+				label: __("Status"),
+				value: `<span class="dk-row">${ui.pill.html({
+					status: frm.doc.status,
+				})}${outstanding_pill}</span>`,
+				delta: `${__("Since")} ${d(frm.doc.start)}`,
+			},
+			{
+				label: __("Current Billing Cycle"),
+				value: `${d(frm.doc.current_invoice_start)} → ${d(frm.doc.current_invoice_end)}`,
+				delta: `<span class="sub-cycle">
+					${ui.progress.html({
+						value: progress,
+						theme: progress >= 90 ? "red" : progress >= 70 ? "amber" : "blue",
+						label: elapsed_label,
+					})}
+					<span class="dk-row">${frappe.utils.escape_html(cycle_meta)}${adjust_btn}</span>
+				</span>`,
+			},
+			{
+				label: __("Net Total"),
+				value: curr(frm.doc.net_total),
+				delta: __("After discounts, before taxes"),
+			},
+			{
+				label: __("Grand Total"),
+				value: curr(frm.doc.grand_total),
+				delta: __("Per billing period"),
+			},
+		])
+	);
 
-			<div class="dk-overview-grid dk-overview-top">
-
-				<div class="dk-overview-card dk-card-status">
-					<div class="dk-card-header">${__("Status")}</div>
-					<div class="dk-card-body" style="display:flex; align-items:center; gap:8px;">
-						<span style="font-size: var(--text-sm);">
-							${__(frm.doc.status)}
-						</span>
-						${outstandingBadge}
-					</div>
-					<div class="dk-card-sub">
-						${__("Since")} ${d(frm.doc.start)}
-					</div>
-				</div>
-
-				<div class="dk-overview-card">
-					<div class="dk-card-header">${__("Plans Total")}</div>
-					<div class="dk-card-body dk-amount">${curr(frm.doc.total)}</div>
-					<div class="dk-card-sub">${__("Before discounts & taxes")}</div>
-				</div>
-
-				<div class="dk-overview-card">
-					<div class="dk-card-header">${__("Net Total")}</div>
-					<div class="dk-card-body dk-amount">${curr(frm.doc.net_total)}</div>
-					<div class="dk-card-sub">${__("After discounts, before taxes")}</div>
-				</div>
-
-				<div class="dk-overview-card">
-					<div class="dk-card-header">${__("Grand Total")}</div>
-					<div class="dk-card-body dk-amount dk-amount-grand">${curr(frm.doc.grand_total)}</div>
-					<div class="dk-card-sub">${__("Per billing period")}</div>
-				</div>
-
-			</div>
-
-			<div class="dk-overview-card dk-card-cycle">
-				<div class="dk-cycle-header">
-					<div>
-						<div class="dk-card-header">${__("Current Billing Cycle")}</div>
-						<div class="dk-cycle-dates">
-							<span>${d(frm.doc.current_invoice_start)}</span>
-							<span class="dk-cycle-arrow">→</span>
-							<span>${d(frm.doc.current_invoice_end)}</span>
-						</div>
-					</div>
-					<div style="display:flex; align-items:center; gap: 12px;">
-						${daysLeftLabel}
-						${adjustBtn}
-					</div>
-				</div>
-				<div class="dk-progress-track">
-					<div
-						class="dk-progress-fill"
-						style="width:${progress}%; background:${progressBarColor};"
-						title="${Math.round(progress)}% ${__("elapsed")}">
-					</div>
-				</div>
-				<div class="dk-progress-labels">
-					<span class="dk-stat-label">${d(frm.doc.current_invoice_start)}</span>
-					<span class="dk-stat-label">${Math.round(progress)}% ${__("elapsed")}</span>
-					<span class="dk-stat-label">${d(frm.doc.current_invoice_end)}</span>
-				</div>
-			</div>
-
-		</div>
-	`;
+	$root.find(".sub-cycle-adjust-btn").on("click", () => frm.trigger("modify_current_invoicing_end_date"));
 }

@@ -8796,6 +8796,12 @@ msgctxt "PM View"
 msgid "Assign someone to {0}"
 msgstr "Affecter quelqu'un à {0}"
 
+#: erpnext/public/js/projects/pm/PMViewMobile_Plan.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Assign {0} on {1}"
+msgstr "Affecter {0} le {1}"
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:374
 msgid "Assign to Customers, Suppliers and Addresses"
 msgstr "Assigner aux clients, fournisseurs et adresses"
@@ -9380,6 +9386,73 @@ msgstr "Autoliquidation"
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:36
 msgid "Automatic reconciliation"
 msgstr "Réconciliation automatique"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js
+msgid "{0} transaction(s) left for manual reconciliation (ambiguous match)"
+msgstr "{0} transaction(s) à rapprocher manuellement (correspondance ambiguë)"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "{0} transaction(s) reconciled"
+msgstr "{0} transaction(s) rapprochée(s)"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Proposed reconciliations ({0})"
+msgstr "Rapprochements proposés ({0})"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "These bank transactions quote invoices of several parties. Each checked party gets its own payment, starting with the oldest due date. Nothing is saved before validation."
+msgstr "Ces transactions bancaires citent des factures de plusieurs tiers. Chaque tiers coché reçoit son propre paiement, en commençant par l'échéance la plus ancienne. Rien n'est enregistré avant validation."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Reconcile selection ({0})"
+msgstr "Rapprocher la sélection ({0})"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "due {0}"
+msgstr "échéance {0}"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Party and invoices"
+msgstr "Tiers et factures"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Proposed payment"
+msgstr "Paiement proposé"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Left for manual reconciliation:"
+msgstr "Reste à rapprocher manuellement :"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Not reconciled:"
+msgstr "Reste non rapproché :"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Some transactions could not be reconciled"
+msgstr "Certaines transactions n'ont pas pu être rapprochées"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js
+msgid "{0} proposal(s) to review"
+msgstr "{0} proposition(s) à valider"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "Bank Transaction {0} must be submitted"
+msgstr "La transaction bancaire {0} doit être validée"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "Please select at least one document to reconcile"
+msgstr "Veuillez sélectionner au moins un document à rapprocher"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "{0} {1} is not an open submitted document"
+msgstr "{0} {1} n'est pas un document validé avec un solde restant"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "Please select invoices of the same type"
+msgstr "Veuillez sélectionner des factures du même type"
 
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:560
 msgid "Automatic reconciliation completed"
@@ -14493,7 +14566,17 @@ msgstr "Discussion"
 #. Description Conditions'
 #: erpnext/accounts/doctype/bank_transaction_rule_description_conditions/bank_transaction_rule_description_conditions.json
 msgid "Check"
+msgstr "Vérifier"
+
+#: erpnext/contextual_translations.py:6
+msgctxt "Mode of Payment"
+msgid "Check"
 msgstr "Chèque"
+
+#: erpnext/contextual_translations.py:8
+msgctxt "Bank Transaction Rule Description Conditions"
+msgid "Check"
+msgstr "Condition"
 
 #. Label of the warehouse_group (Link) field in DocType 'Item Reorder'
 #: erpnext/stock/doctype/item_reorder/item_reorder.json
@@ -78132,6 +78215,11 @@ msgstr "Serre"
 msgid "Time"
 msgstr "Heure"
 
+#: erpnext/public/js/projects/pm/ProjectManagementView.js
+msgctxt "PM View"
+msgid "Time"
+msgstr "Temps"
+
 #. Label of the time_in_mins (Float) field in DocType 'Job Card Scheduled Time'
 #: erpnext/manufacturing/doctype/job_card_scheduled_time/job_card_scheduled_time.json
 #: erpnext/manufacturing/report/bom_operations_time/bom_operations_time.py:125
@@ -81532,6 +81620,10 @@ msgstr "Bénéfice / Perte (Crédit) des Exercices Non Clos"
 #: erpnext/public/js/stock/supply_coverage.js:312
 msgid "Uncovered stretch"
 msgstr "Étirement non couvert"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgid "Not covered"
+msgstr "Non couvert"
 
 #: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js:31
 msgid "Under"
@@ -88680,3 +88772,194 @@ msgstr "Cette liste n'a pas pu être chargée."
 #: cashflow/src/components/ListPreview.vue
 msgid "Showing the first {0}: open the full list to see the rest."
 msgstr "Seuls les {0} premiers sont affichés : ouvrez la liste complète pour voir la suite."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every customer can buy this item."
+msgstr "Tous les clients peuvent acheter cet article."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every customer can buy the items in this group."
+msgstr "Tous les clients peuvent acheter les articles de ce groupe."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every customer can buy the items of this brand."
+msgstr "Tous les clients peuvent acheter les articles de cette marque."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every supplier can supply this item."
+msgstr "Tous les fournisseurs peuvent fournir cet article."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every supplier can supply the items in this group."
+msgstr "Tous les fournisseurs peuvent fournir les articles de ce groupe."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "Every supplier can supply the items of this brand."
+msgstr "Tous les fournisseurs peuvent fournir les articles de cette marque."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "This customer can buy every item."
+msgstr "Ce client peut acheter tous les articles."
+
+#: erpnext/public/js/utils/party_item_manager.js
+msgid "This supplier can supply every item."
+msgstr "Ce fournisseur peut fournir tous les articles."
+
+#: erpnext/public/js/accounts/payment_collection.js
+msgid "No payment requested yet"
+msgstr "Aucun paiement demandé pour le moment"
+
+#: erpnext/public/js/accounts/payment_collection.js
+msgid "Send a payment link for the {0} still due on this document."
+msgstr "Envoyez un lien de paiement pour les {0} restant dus sur ce document."
+
+#: erpnext/public/js/accounts/payment_collection.js
+msgid "Payment requests and gateway activity for this document will appear here."
+msgstr "Les demandes de paiement et l'activité de la passerelle de ce document apparaîtront ici."
+
+#: erpnext/public/js/templates/booking_credit_dashboard.html
+msgid "Zero balance"
+msgstr "Solde nul"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgctxt "Payment Entry"
+msgid "Unreconciled"
+msgstr "Non rapproché"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgctxt "Payment Entry"
+msgid "Reconciled"
+msgstr "Rapproché"
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Objectives are the measurable targets this goal is reviewed against."
+msgstr "Les objectifs sont les cibles mesurables au regard desquelles cet objectif qualité est évalué."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Add the risks that threaten this goal and how they are controlled."
+msgstr "Ajoutez les risques qui menacent cet objectif et la manière dont ils sont maîtrisés."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Record a review to compare each objective's reading with its target."
+msgstr "Enregistrez une revue pour comparer la mesure de chaque objectif à sa cible."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "No procedure linked yet"
+msgstr "Aucune procédure liée pour le moment"
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Create a procedure for this goal or link one from your library."
+msgstr "Créez une procédure pour cet objectif ou liez-en une de votre bibliothèque."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "List the steps in the order they are carried out."
+msgstr "Listez les étapes dans l'ordre où elles sont réalisées."
+
+#: erpnext/quality_management/doctype/quality_procedure/quality_procedure.js
+msgid "List the processes in the order they are carried out."
+msgstr "Listez les processus dans l'ordre où ils sont réalisés."
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue
+msgid "No company bank account"
+msgstr "Aucun compte bancaire de société"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue
+msgid "An OFX file exported from your bank."
+msgstr "Un fichier OFX exporté depuis votre banque."
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue
+msgid "A CSV, XLS or XLSX file exported from your bank, read with the bank's header mapping."
+msgstr "Un fichier CSV, XLS ou XLSX exporté depuis votre banque, lu avec la correspondance des en-têtes de la banque."
+
+#: erpnext/public/js/projects/pm/PMRender.js
+msgctxt "Project"
+msgid "Open"
+msgstr "Ouvert"
+
+#: erpnext/public/js/projects/pm/PMRender.js
+msgctxt "Task"
+msgid "Open"
+msgstr "Ouverte"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "The week could not be loaded"
+msgstr "La semaine n'a pas pu être chargée"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "Check that your user is linked to an active employee."
+msgstr "Vérifiez que votre utilisateur est lié à un employé actif."
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "No assignment nor time logged this week"
+msgstr "Aucune affectation ni temps enregistré cette semaine"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "Add a row to log time."
+msgstr "Ajoutez une ligne pour enregistrer du temps."
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Short"
+msgstr "Manquant"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "At risk"
+msgstr "À risque"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Covered"
+msgstr "Couvert"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Late"
+msgstr "En retard"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Tight"
+msgstr "Juste à temps"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "On time"
+msgstr "À temps"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue
+msgid "Showing {0}–{1} of {2}"
+msgstr "Affichage de {0} à {1} sur {2}"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Match"
+msgstr "Conforme"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Over"
+msgstr "Surconsommé"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Under"
+msgstr "Sous-consommé"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Added"
+msgstr "Ajouté"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Not used"
+msgstr "Non utilisé"
+
+#: erpnext/public/js/manufacturing/work_order_operator_dashboard.js
+msgid "{0} required"
+msgstr "{0} requis"

@@ -1,3 +1,5 @@
+{# @dokos: dk-table / dk-muted primitives, Espresso badges and alerts #}
+{%- from "erpnext/regional/doctype/vat_configuration_tool/espresso_macros.html" import badge, alert -%}
 <div class="vat-configuration-diagnostics">
 	<div class="vat-meta">
 		<span><b>{{ _("Company") }}</b> {{ company }}</span>
@@ -5,14 +7,12 @@
 	</div>
 
 	{%- if not categories -%}
-	<div class="alert alert-warning">
-		{{ _("No active tax category is configured. Run the analysis and create tax categories (step 1) to enable item level tax determination.") }}
-	</div>
+	{{ alert(_("No active tax category is configured. Run the analysis and create tax categories (step 1) to enable item level tax determination.")) }}
 	{%- else -%}
 
-	<h5>{{ _("Taxes template determination by tax category") }}</h5>
-	<p class="text-muted">{{ _("Resolution order: Tax Rule, then the template carrying the tax category, then the default template.") }}</p>
-	<table class="table table-sm vat-data-table">
+	<h5 class="vat-block-title dk-sh__title">{{ _("Taxes template determination by tax category") }}</h5>
+	<p class="dk-muted">{{ _("Resolution order: Tax Rule, then the template carrying the tax category, then the default template.") }}</p>
+	<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 		<thead>
 			<tr>
 				<th>{{ _("Tax Category") }}</th>
@@ -31,13 +31,11 @@
 				<td>{{ row.template or "" }}</td>
 				<td>
 					{%- if not row.flags -%}
-					<span class="indicator-pill green">{{ _("OK") }}</span>
+					{{ badge(_("OK"), "green") }}
 					{%- else -%}
 					{%- for flag in row.flags -%}
-					<div>
-						<span class="indicator-pill {{ 'red' if flag.severity == 'error' else 'orange' if flag.severity == 'warning' else 'blue' }}">
-							{{ flag.message }}
-						</span>
+					<div class="vat-flag">
+						{{ badge(flag.message, "red" if flag.severity == "error" else "amber" if flag.severity == "warning" else "blue") }}
 					</div>
 					{%- endfor -%}
 					{%- endif -%}
@@ -45,17 +43,13 @@
 			</tr>
 			{%- endfor -%}
 		</tbody>
-	</table>
-	<p class="text-muted">{{ _("Fix issues in step 4 (Determination).") }}</p>
+	</table></div>
+	<p class="dk-muted">{{ _("Fix issues in step 4 (Determination).") }}</p>
 
-	<h5>{{ _("Item tax coverage") }}</h5>
+	<h5 class="vat-block-title dk-sh__title">{{ _("Item tax coverage") }}</h5>
 	{%- if item_coverage.missing -%}
-	<p>
-		<span class="indicator-pill orange">
-			{{ _("{0} item group / tax category combinations have no Item Tax Template").format(item_coverage.missing | length) }}
-		</span>
-	</p>
-	<table class="table table-sm vat-data-table">
+	{{ alert(_("{0} item group / tax category combinations have no Item Tax Template").format(item_coverage.missing | length)) }}
+	<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 		<thead>
 			<tr><th>{{ _("Item Group") }}</th><th>{{ _("Tax Category") }}</th></tr>
 		</thead>
@@ -64,25 +58,21 @@
 			<tr><td>{{ row.item_group }}</td><td>{{ row.tax_category }}</td></tr>
 			{%- endfor -%}
 			{%- if item_coverage.missing | length > 30 -%}
-			<tr><td colspan="2" class="text-muted">{{ _("and {0} more").format(item_coverage.missing | length - 30) }}</td></tr>
+			<tr><td colspan="2" class="dk-muted">{{ _("and {0} more").format(item_coverage.missing | length - 30) }}</td></tr>
 			{%- endif -%}
 		</tbody>
-	</table>
-	<p class="text-muted">{{ _("Fix in step 3 (Item Taxes).") }}</p>
+	</table></div>
+	<p class="dk-muted">{{ _("Fix in step 3 (Item Taxes).") }}</p>
 	{%- else -%}
-	<p><span class="indicator-pill green">{{ _("All {0} item groups cover every active tax category").format(item_coverage.groups_total) }}</span></p>
+	{{ alert(_("All {0} item groups cover every active tax category").format(item_coverage.groups_total), "green") }}
 	{%- endif -%}
 	{%- if item_coverage.items_with_own_taxes -%}
-	<p class="text-muted">{{ _("{0} items define their own taxes and override their item group configuration.").format(item_coverage.items_with_own_taxes) }}</p>
+	<p class="dk-muted">{{ _("{0} items define their own taxes and override their item group configuration.").format(item_coverage.items_with_own_taxes) }}</p>
 	{%- endif -%}
 
 	{%- if orphan_item_tax_templates -%}
-	<h5>{{ _("Item tax templates that never apply") }}</h5>
-	<p>
-		<span class="indicator-pill red">
-			{{ _("The accounts of these templates do not appear in any determination template, and Accounts Settings does not add missing tax rows automatically (Add Taxes from Item Tax Template)") }}
-		</span>
-	</p>
+	<h5 class="vat-block-title dk-sh__title">{{ _("Item tax templates that never apply") }}</h5>
+	{{ alert(_("The accounts of these templates do not appear in any determination template, and Accounts Settings does not add missing tax rows automatically (Add Taxes from Item Tax Template)"), "red") }}
 	<ul>
 		{%- for orphan in orphan_item_tax_templates -%}
 		<li>{{ orphan.template }} ({{ orphan.accounts | join(", ") }})</li>
@@ -90,44 +80,40 @@
 	</ul>
 	{%- endif -%}
 
-	<h5>{{ _("Customers, suppliers and addresses") }}</h5>
-	<table class="table table-sm vat-data-table">
+	<h5 class="vat-block-title dk-sh__title">{{ _("Customers, suppliers and addresses") }}</h5>
+	<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 		<thead>
-			<tr><th></th><th class="text-right">{{ _("Without tax category") }}</th><th class="text-right">{{ _("Total") }}</th></tr>
+			<tr><th></th><th class="dk-r">{{ _("Without tax category") }}</th><th class="dk-r">{{ _("Total") }}</th></tr>
 		</thead>
 		<tbody>
 			<tr>
 				<td>{{ _("Customers") }}</td>
-				<td class="text-right">{{ party_coverage.customers.missing }}</td>
-				<td class="text-right">{{ party_coverage.customers.total }}</td>
+				<td class="dk-r">{{ party_coverage.customers.missing }}</td>
+				<td class="dk-r">{{ party_coverage.customers.total }}</td>
 			</tr>
 			<tr>
 				<td>{{ _("Suppliers") }}</td>
-				<td class="text-right">{{ party_coverage.suppliers.missing }}</td>
-				<td class="text-right">{{ party_coverage.suppliers.total }}</td>
+				<td class="dk-r">{{ party_coverage.suppliers.missing }}</td>
+				<td class="dk-r">{{ party_coverage.suppliers.total }}</td>
 			</tr>
 			<tr>
 				<td>{{ _("Addresses") }}</td>
-				<td class="text-right">{{ party_coverage.addresses.missing }}</td>
-				<td class="text-right">{{ party_coverage.addresses.total }}</td>
+				<td class="dk-r">{{ party_coverage.addresses.missing }}</td>
+				<td class="dk-r">{{ party_coverage.addresses.total }}</td>
 			</tr>
 		</tbody>
-	</table>
+	</table></div>
 	{%- if party_coverage.address_drift -%}
-	<p><span class="indicator-pill orange">{{ _("{0} addresses have a tax category different from their country default").format(party_coverage.address_drift) }}</span></p>
+	{{ alert(_("{0} addresses have a tax category different from their country default").format(party_coverage.address_drift)) }}
 	{%- endif -%}
 	{%- if party_coverage.countries_without_default -%}
-	<p><span class="indicator-pill orange">{{ _("Countries with addresses but no default tax category: {0}").format(party_coverage.countries_without_default | join(", ")) }}</span></p>
+	{{ alert(_("Countries with addresses but no default tax category: {0}").format(party_coverage.countries_without_default | join(", "))) }}
 	{%- endif -%}
-	<p class="text-muted">{{ _("Fix in step 2 (Countries & Parties).") }}</p>
+	<p class="dk-muted">{{ _("Fix in step 2 (Countries & Parties).") }}</p>
 
 	{%- if manual_taxes.Sales or manual_taxes.Purchase -%}
-	<h5>{{ _("Invoices with manual taxes") }}</h5>
-	<p>
-		<span class="indicator-pill orange">
-			{{ _("{0} sales and {1} purchase invoices in the analysis period have taxes without a taxes and charges template").format(manual_taxes.Sales, manual_taxes.Purchase) }}
-		</span>
-	</p>
+	<h5 class="vat-block-title dk-sh__title">{{ _("Invoices with manual taxes") }}</h5>
+	{{ alert(_("{0} sales and {1} purchase invoices in the analysis period have taxes without a taxes and charges template").format(manual_taxes.Sales, manual_taxes.Purchase)) }}
 	{%- endif -%}
 
 	{%- endif -%}

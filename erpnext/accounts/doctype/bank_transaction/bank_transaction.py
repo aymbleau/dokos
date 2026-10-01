@@ -186,15 +186,11 @@ class BankTransaction(StatusUpdater):
 	def on_update_after_submit(self):
 		self.set_payment_entries_clearance_date()
 		self.set_status(update=True)
+		self._update_linked_payment_orders(self._doc_before_save)  # @dokos
 
 	def before_cancel(self):
 		# @dokos: collect linked payment orders before clearing entries
-		self._payment_order_names_to_update: set[str] = set()
-		for entry in self.payment_entries:
-			if entry.payment_document == "Payment Entry":
-				po_name = frappe.db.get_value("Payment Entry", entry.payment_entry, "payment_order")
-				if po_name:
-					self._payment_order_names_to_update.add(po_name)
+		self._payment_entries_before_cancel = self._get_allocated_payment_entries()
 
 		for entry in self.payment_entries:
 			self.set_unreconciled_amount(entry, False)
@@ -212,10 +208,27 @@ class BankTransaction(StatusUpdater):
 		self.set_status()
 		self._update_linked_payment_orders()  # @dokos
 
-	def _update_linked_payment_orders(self) -> None:  # @dokos
-		for po_name in getattr(self, "_payment_order_names_to_update", set()):
-			po = frappe.get_doc("Payment Order", po_name)
-			po.check_execution_status()
+	def _get_allocated_payment_entries(self, doc=None) -> set[str]:  # @dokos
+		return {
+			row.payment_entry
+			for row in (doc or self).get("payment_entries") or []
+			if row.payment_document == "Payment Entry"
+		}
+
+	def _update_linked_payment_orders(self, doc_before_save=None) -> None:  # @dokos
+		"""Refresh the execution status of the Payment Orders paid by the (un)reconciled Payment Entries."""
+		from erpnext.accounts.doctype.payment_order.payment_order import (
+			get_payment_orders_for_payment_entries,
+			update_payment_orders_execution_status,
+		)
+
+		payment_entries = getattr(self, "_payment_entries_before_cancel", set()) | (
+			self._get_allocated_payment_entries()
+		)
+		if doc_before_save:
+			payment_entries |= self._get_allocated_payment_entries(doc_before_save)
+
+		update_payment_orders_execution_status(get_payment_orders_for_payment_entries(payment_entries))
 
 	def add_payment_entries(self, vouchers, is_new_voucher: bool = False):
 		"""

@@ -9,13 +9,25 @@
 // make / destroy / refresh / setupLegend and a `fullcalendar` shim for the current date.
 
 import { PMTimeLogDialog } from "./PMTimeLogDialog";
-import { activityColor, formatDay, formatDayRange, getActivityTypeColors, h, icon } from "./PMRender";
-import { formatDuration, getCurrentEmployee, parseDuration, viewAsAnotherEmployee } from "./PMUtils";
+import {
+	activityColor,
+	formatDay,
+	formatDayRange,
+	getActivityTypeColors,
+	h,
+	scrollIntoStrip,
+} from "./PMRender";
+import {
+	MOBILE_WIDTH,
+	formatDuration,
+	getCurrentEmployee,
+	parseDuration,
+	viewAsAnotherEmployee,
+} from "./PMUtils";
 
 const API = "erpnext.projects.project_management";
 const SAVE_DELAY = 800;
 const STEP = 15;
-const MOBILE_WIDTH = 768;
 const MAX_MINUTES = 24 * 60;
 /** @dokos: roles allowed to open another employee's week (WEEK_MANAGER_ROLES server side). */
 export const WEEK_MANAGER_ROLES = [
@@ -25,7 +37,8 @@ export const WEEK_MANAGER_ROLES = [
 	"HR User",
 	"System Manager",
 ];
-const STATUS_PILL = { Empty: "gray", Draft: "red", Submitted: "blue", Mixed: "orange" };
+// @dokos: timesheet week status → status-map theme (Draft was red: a draft is not an error)
+const STATUS_THEME = { Empty: "gray", Draft: "gray", Submitted: "blue", Mixed: "amber" };
 
 const cellKey = (row, i) => `${row.key}@${i}`;
 const sum = (values) => values.reduce((a, b) => a + (Number(b) || 0), 0);
@@ -151,7 +164,11 @@ export class PMViewGrid_Timelog {
 			h(
 				"span",
 				{ class: "pm-legend-item" },
-				h("span", { class: ["pm-log-legend-swatch", cls], attrs: { "aria-hidden": "true" } }),
+				// @dokos: dk-swatch size, the cell-state look (stripes / outline / fill)
+				h("span", {
+					class: ["dk-swatch pm-log-legend-swatch", cls],
+					attrs: { "aria-hidden": "true" },
+				}),
 				h("span", { class: "legend-label", text: label })
 			);
 		container.append(
@@ -686,6 +703,9 @@ export class PMViewGrid_Timelog {
 		this.employeeControl = null;
 		this.root.classList.toggle("pm-log--mobile", this.isMobile);
 		this.root.replaceChildren(this.renderToolbar(), this.renderBody());
+		// @dokos: the day chips scroll on a phone: keep the selected day in sight
+		const chips = this.root.querySelector(".pm-log-chips");
+		scrollIntoStrip(chips, chips?.querySelector('[aria-pressed="true"]'));
 		this.restoreFocus(focus);
 	}
 
@@ -736,37 +756,21 @@ export class PMViewGrid_Timelog {
 		const days = this.days();
 		const bar = h("div", { class: "pm-log-toolbar" });
 
+		// @dokos: es-buttons (façade): icon-only arrows named by their title
 		const nav = h(
 			"div",
 			{ class: "pm-log-nav" },
-			h(
-				"button",
-				{
-					type: "button",
-					class: "btn btn-default btn-sm icon-btn",
-					attrs: { "aria-label": __("Previous week", null, "PM View") },
-					title: __("Previous week", null, "PM View"),
-					on: { click: () => this.shiftWeek(-1) },
-				},
-				icon("chevron-left")
-			),
-			h(
-				"button",
-				{
-					type: "button",
-					class: "btn btn-default btn-sm icon-btn",
-					attrs: { "aria-label": __("Next week", null, "PM View") },
-					title: __("Next week", null, "PM View"),
-					on: { click: () => this.shiftWeek(1) },
-				},
-				icon("chevron-right")
-			),
-			h("button", {
-				type: "button",
-				class: "btn btn-default btn-sm",
-				text: __("Today"),
-				on: { click: () => this.goto(today()) },
-			}),
+			erpnext.dokos.ui.button({
+				icon: "chevron-left",
+				title: __("Previous week", null, "PM View"),
+				onclick: () => this.shiftWeek(-1),
+			})[0],
+			erpnext.dokos.ui.button({
+				icon: "chevron-right",
+				title: __("Next week", null, "PM View"),
+				onclick: () => this.shiftWeek(1),
+			})[0],
+			erpnext.dokos.ui.button({ label: __("Today"), onclick: () => this.goto(today()) })[0],
 			h("h3", { class: "pm-log-week-label", text: weekLabel(days), attrs: { "aria-live": "polite" } })
 		);
 		bar.append(nav);
@@ -776,7 +780,7 @@ export class PMViewGrid_Timelog {
 		this.refs.status = h("span", { class: "pm-log-status" });
 		side.append(this.refs.status);
 		this.refs.saveState = h("span", {
-			class: "pm-log-save-state text-muted",
+			class: "pm-log-save-state dk-muted",
 			attrs: { role: "status", "aria-live": "polite" },
 		});
 		side.append(this.refs.saveState);
@@ -790,7 +794,7 @@ export class PMViewGrid_Timelog {
 		if (!this.isManager()) {
 			const name = this.payload?.employee_name || this.payload?.employee || "";
 			wrapper.append(
-				h("span", { class: "text-muted", text: __("Employee") + ": " }),
+				h("span", { class: "dk-muted", text: __("Employee") + ": " }),
 				h("span", { class: "pm-log-employee-name", text: name })
 			);
 			return wrapper;
@@ -827,27 +831,43 @@ export class PMViewGrid_Timelog {
 		if (!status) return;
 		const label = status === "Empty" ? __("Not started", null, "PM View") : __(status);
 		el.append(
-			h("span", { class: "text-muted", text: __("Timesheet") }),
-			h("span", { class: ["pm-pill", `pm-pill--${STATUS_PILL[status] || "gray"}`], text: label })
+			h("span", { class: "dk-muted", text: __("Timesheet") }),
+			erpnext.dokos.ui.pill({
+				label,
+				theme: STATUS_THEME[status] || erpnext.dokos.ui.status_theme(status),
+			})[0] // @dokos
 		);
 	}
 
 	renderBody() {
+		// @dokos: façade empty state / skeleton instead of a muted paragraph
 		if (this.error) {
-			return h(
-				"div",
-				{ class: "pm-log-empty text-muted" },
-				__(
-					"The week could not be loaded. Check that your user is linked to an active employee.",
-					null,
-					"PM View"
-				)
-			);
+			return erpnext.dokos.ui.empty_state({
+				icon: "user-x",
+				title: __("The week could not be loaded", null, "PM View"),
+				description: __("Check that your user is linked to an active employee.", null, "PM View"),
+				css_class: "pm-log-empty",
+			})[0];
 		}
 		if (!this.payload) {
-			return h("div", { class: "pm-log-empty text-muted", text: __("Loading...") });
+			return h(
+				"div",
+				{ class: "pm-log-empty", attrs: { "aria-busy": "true" } },
+				erpnext.dokos.ui.skeleton({ width: "100%", height: "160px" })[0],
+				h("span", { class: "sr-only", text: __("Loading...") })
+			);
 		}
 		return this.isMobile ? this.renderMobile() : this.renderGrid();
+	}
+
+	/** @dokos: empty week (façade empty state); the add-a-row action sits right under it. */
+	renderEmptyWeek() {
+		return erpnext.dokos.ui.empty_state({
+			icon: "clock",
+			title: __("No assignment nor time logged this week", null, "PM View"),
+			description: __("Add a row to log time.", null, "PM View"),
+			css_class: "pm-empty-week",
+		})[0];
 	}
 
 	renderActivityTag(activityType) {
@@ -877,7 +897,7 @@ export class PMViewGrid_Timelog {
 			);
 		} else if (!row.project) {
 			label.append(
-				h("div", { class: "pm-log-task text-muted", text: __("No project", null, "PM View") })
+				h("div", { class: "pm-log-task dk-muted", text: __("No project", null, "PM View") })
 			);
 		}
 		const meta = h("div", { class: "pm-log-row-meta" }, this.renderActivityTag(row.activity_type));
@@ -1007,15 +1027,7 @@ export class PMViewGrid_Timelog {
 				h(
 					"tr",
 					{},
-					h("td", {
-						class: "pm-log-empty text-muted",
-						colSpan: days.length + 2,
-						text: __(
-							"No assignment nor time logged this week. Add a row to log time.",
-							null,
-							"PM View"
-						),
-					})
+					h("td", { class: "pm-log-empty", colSpan: days.length + 2 }, this.renderEmptyWeek())
 				)
 			);
 		}
@@ -1031,18 +1043,13 @@ export class PMViewGrid_Timelog {
 					h(
 						"td",
 						{ colSpan: days.length + 2 },
-						h(
-							"button",
-							{
-								type: "button",
-								class: "btn btn-link btn-sm pm-log-add-btn",
-								on: { click: () => this.openAddRow() },
-							},
-							icon("plus"),
-							h("span", {
-								text: __("Add a row: project, task, activity type", null, "PM View"),
-							})
-						)
+						erpnext.dokos.ui.button({
+							label: __("Add a row: project, task, activity type", null, "PM View"),
+							icon: "plus",
+							variant: "ghost",
+							css_class: "pm-log-add-btn",
+							onclick: () => this.openAddRow(),
+						})[0]
 					)
 				)
 			);
@@ -1055,7 +1062,7 @@ export class PMViewGrid_Timelog {
 				{ scope: "row", class: "pm-log-label-col" },
 				h("div", { class: "pm-log-totals-title", text: __("Day total", null, "PM View") }),
 				h("div", {
-					class: "pm-log-totals-help text-muted",
+					class: "pm-log-totals-help dk-muted",
 					text: __("Logged / working hours", null, "PM View"),
 				})
 			)
@@ -1080,7 +1087,7 @@ export class PMViewGrid_Timelog {
 			{ class: "pm-log-body" },
 			h("div", { class: "pm-log-scroll" }, table),
 			h("p", {
-				class: "pm-log-hint text-muted",
+				class: "pm-log-hint dk-muted",
 				text: __(
 					"Type 1h30, 1:30, 1.5 or 90m. Each cell is one time log on your weekly Timesheet; Enter or ↑/↓ move between rows, Esc reverts.",
 					null,
@@ -1145,25 +1152,23 @@ export class PMViewGrid_Timelog {
 			const planned = row.planned[dayIndex] || 0;
 			const ref = this.renderInput(row, dayIndex, dayLabel);
 			const locked = this.isLocked(row, dayIndex);
-			const stepBtn = (text, label, delta) =>
-				h("button", {
-					type: "button",
-					class: "btn btn-default btn-sm pm-log-step",
-					text,
+			// @dokos: es-buttons; the visible text is a symbol, the name says what it does
+			const stepBtn = (text, label, delta, css_class = "") =>
+				erpnext.dokos.ui.button({
+					label: text,
 					disabled: locked,
+					css_class,
 					attrs: { "aria-label": label },
-					on: { click: () => this.setCellMinutes(ref, this.effective(ref.row, ref.i) + delta) },
-				});
+					onclick: () => this.setCellMinutes(ref, this.effective(ref.row, ref.i) + delta),
+				})[0];
 			const quick = h(
 				"div",
 				{ class: "pm-log-quick" },
 				stepBtn("+30m", __("Add 30 minutes", null, "PM View"), 30),
 				stepBtn("+1h", __("Add 1 hour", null, "PM View"), 60),
 				planned
-					? h("button", {
-							type: "button",
-							class: "btn btn-default btn-sm",
-							text: __("= assigned", null, "PM View"),
+					? erpnext.dokos.ui.button({
+							label: __("= assigned", null, "PM View"),
 							disabled: locked,
 							attrs: {
 								"aria-label": __(
@@ -1172,8 +1177,8 @@ export class PMViewGrid_Timelog {
 									"PM View"
 								),
 							},
-							on: { click: () => this.setCellMinutes(ref, planned) },
-					  })
+							onclick: () => this.setCellMinutes(ref, planned),
+					  })[0]
 					: null
 			);
 			cards.append(
@@ -1189,38 +1194,25 @@ export class PMViewGrid_Timelog {
 					h(
 						"div",
 						{ class: "pm-log-stepper" },
-						stepBtn("−", __("Remove 15 minutes", null, "PM View"), -STEP),
+						stepBtn("−", __("Remove 15 minutes", null, "PM View"), -STEP, "pm-log-step"),
 						ref.input,
-						stepBtn("+", __("Add 15 minutes", null, "PM View"), STEP)
+						stepBtn("+", __("Add 15 minutes", null, "PM View"), STEP, "pm-log-step")
 					),
 					quick
 				)
 			);
 		}
 		if (!this.rows.length) {
-			cards.append(
-				h("p", {
-					class: "pm-log-empty text-muted",
-					text: __(
-						"No assignment nor time logged this week. Add a row to log time.",
-						null,
-						"PM View"
-					),
-				})
-			);
+			cards.append(h("div", { class: "pm-log-empty" }, this.renderEmptyWeek()));
 		}
 		if (this.canWrite() && this.payload.status !== "Submitted") {
 			cards.append(
-				h(
-					"button",
-					{
-						type: "button",
-						class: "btn btn-default btn-sm pm-log-add-btn",
-						on: { click: () => this.openAddRow() },
-					},
-					icon("plus"),
-					h("span", { text: __("Log time on another task", null, "PM View") })
-				)
+				erpnext.dokos.ui.button({
+					label: __("Log time on another task", null, "PM View"),
+					icon: "plus",
+					css_class: "pm-log-add-btn",
+					onclick: () => this.openAddRow(),
+				})[0]
 			);
 		}
 		wrapper.append(cards);
@@ -1232,18 +1224,17 @@ export class PMViewGrid_Timelog {
 			h(
 				"div",
 				{},
-				h("div", { class: "text-muted", text: __("This week", null, "PM View") }),
+				h("div", { class: "dk-muted", text: __("This week", null, "PM View") }),
 				this.refs.week
 			)
 		);
 		if (this.canSubmit()) {
 			footer.append(
-				h("button", {
-					type: "button",
-					class: "btn btn-primary btn-sm",
-					text: __("Submit Timesheet"),
-					on: { click: () => this.submitWeek() },
-				})
+				erpnext.dokos.ui.button({
+					label: __("Submit Timesheet"),
+					variant: "solid",
+					onclick: () => this.submitWeek(),
+				})[0]
 			);
 		}
 		wrapper.append(footer);
@@ -1272,7 +1263,7 @@ export class PMViewGrid_Timelog {
 			if (planned) {
 				children.push(
 					h("div", {
-						class: "pm-log-row-planned text-muted",
+						class: "pm-log-row-planned dk-muted",
 						text: __("of {0}", [formatDuration(planned)], "PM View"),
 					})
 				);
@@ -1308,7 +1299,7 @@ export class PMViewGrid_Timelog {
 			this.refs.week.replaceChildren(
 				h("span", { class: "pm-log-week-logged", text: formatDuration(weekLogged) }),
 				h("span", {
-					class: "text-muted",
+					class: "dk-muted",
 					text: " " + __("of {0} assigned", [formatDuration(weekPlanned)], "PM View"),
 				})
 			);

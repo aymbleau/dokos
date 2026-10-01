@@ -1,88 +1,20 @@
+// @dokos: project financial KPIs and the selling margin cards — dk-sh title + dk-stat tiles.
+// Colour lives on the value (data-tone), never on a decoration.
 .kpi-category-container {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 2);
 	width: 100%;
-	margin-bottom: var(--margin-lg);
-	padding: 0 var(--padding-md);
+	margin-bottom: calc(var(--dk-space) * 4);
+	padding: 0 calc(var(--dk-space) * 3);
 }
 
-.kpi-category-title {
-	font-size: var(--text-sm);
-	font-weight: 700;
-	color: var(--text-color);
-	margin-bottom: var(--margin-sm);
-	padding-bottom: var(--padding-xs);
-	border-bottom: 1px solid var(--border-color);
-}
-
-.project-financial-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-	gap: var(--margin-md);
-	width: 100%;
-	//padding: var(--padding-sm);
-}
-
-.financial-card {
-	padding: var(--padding-md);
-	background-color: var(--bg-light-gray);
-	border-radius: var(--border-radius-md);
-	transition: all 0.2s ease;
-	border: 1px solid transparent;
-}
-
-.financial-card::before {
-	content: "";
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	margin-bottom: var(--margin-xs);
-	display: block;
-}
-
-.card-green::before {
-	background-color: var(--green-500);
-}
-.card-blue::before {
-	background-color: var(--blue-500);
-}
-.card-red::before {
-	background-color: var(--red-500);
-}
-.card-orange::before {
-	background-color: var(--orange-500);
-}
-.card-grey::before {
-	background-color: var(--gray-400);
-}
-.card-yellow::before {
-	background-color: var(--yellow-400);
-}
-
-.financial-label {
-	font-size: var(--text-xs);
-	color: var(--text-muted);
-	font-weight: 500;
-	letter-spacing: 0.02em;
-	margin-bottom: 2px;
-}
-
-.financial-value {
-	font-size: var(--text-md);
-	font-weight: 600;
-	color: var(--text-color);
-}
-
-.is-clickable {
+.kpi-category-container .dk-stat.is-clickable {
 	cursor: pointer;
-}
 
-.is-clickable:hover {
-	background-color: var(--bg-gray);
-	border-color: var(--border-color);
-	cursor: pointer;
-}
-
-@media (max-width: 767px) {
-	.project-financial-grid {
-		grid-template-columns: repeat(2, 1fr);
+	&:hover,
+	&:focus-visible {
+		background: var(--dk-surface-muted);
+		border-color: var(--dk-line-strong);
 	}
 }

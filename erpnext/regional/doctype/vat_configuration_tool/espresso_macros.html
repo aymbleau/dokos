@@ -1,0 +1,11 @@
+{# @dokos: Espresso badge and alert markup (the same markup frappe.ui.badge / frappe.ui.alert
+   emit). These templates are rendered server-side and cannot call the JS façade. #}
+{%- macro badge(label, theme="gray") -%}
+<span class="es-badge" data-size="sm"{% if theme != "gray" %} data-theme="{{ theme }}"{% endif %}>{{ label }}</span>
+{%- endmacro -%}
+
+{#- theme: yellow (warning), red, green or blue (information) -#}
+{%- macro alert(title, theme="yellow") -%}
+{%- set icons = {"yellow": "triangle-alert", "blue": "info", "red": "circle-x", "green": "circle-check"} -%}
+<div class="es-alert vat-alert" role="alert" data-theme="{{ theme }}"><svg class="icon icon-sm" stroke="currentColor" aria-hidden="true"><use href="#icon-{{ icons[theme] }}"></use></svg><div class="es-alert__content"><span class="es-alert__title">{{ title }}</span></div></div>
+{%- endmacro -%}

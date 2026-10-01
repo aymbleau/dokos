@@ -1,3 +1,5 @@
+import { show_auto_reconciliation_proposals } from "../../../accounts/page/bank_reconciliation/auto_reconciliation_proposals.js"; // @dokos
+
 frappe.provide("erpnext.accounts");
 
 erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
@@ -36,8 +38,9 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		}
 	}
 
+	// @dokos: the list overlay hosts the shared panel scaffold (header, scrolling body, sticky footer)
 	build() {
-		this.clear_sidebar();
+		this.panel = erpnext.accounts.mount_drawer_panel(this.wrapper, {});
 		const no_errors = this.validate_checked_transactions();
 
 		if (no_errors) {
@@ -61,7 +64,8 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 			}
 		}
 
-		if (this.currencies.length > 1) {
+		// @dokos: `currencies` is a Set — `.length` was always undefined, so the check never ran
+		if (this.currencies.size > 1) {
 			this.display_error(__("Please select transactions linked to the same currency"));
 			return false;
 		}
@@ -69,19 +73,16 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		return true;
 	}
 
+	// @dokos: selection problems are an Espresso alert in the panel body
 	display_error(error) {
-		const error_div = document.createElement("div");
-		error_div.className = "flex h-100";
-		const emptyMsg = document.createElement("div");
-		emptyMsg.className = "text-muted small m-auto";
-		emptyMsg.textContent = error;
-		error_div.appendChild(emptyMsg);
-		this.wrapper.mainSection.appendChild(error_div);
+		this.panel.$title.text(__("Selection error"));
+		this.panel.$body.append(erpnext.dokos.ui.alert({ title: error, theme: "red" }));
+		this.panel.$footer.hide();
+	}
 
-		const title = document.createElement("div");
-		title.classList.add("sidebar-title", "font-weight-bold", "flex", "justify-content-between");
-		title.innerText = __("Selection error");
-		this.wrapper.titleSection.appendChild(title);
+	// @dokos: the one currency of the checked transactions (a Set has no index)
+	get currency() {
+		return [...this.currencies][0];
 	}
 
 	calculate_selected_amount() {
@@ -97,20 +98,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		this.render_header_actions();
 		this.render_tabs();
 		this.render_transaction_list();
-	}
-
-	clear_sidebar() {
-		while (this.wrapper.titleSection.firstChild) {
-			this.wrapper.titleSection.removeChild(this.wrapper.titleSection.firstChild);
-		}
-
-		while (this.wrapper.mainSection.firstChild) {
-			this.wrapper.mainSection.removeChild(this.wrapper.mainSection.firstChild);
-		}
-
-		while (this.wrapper.bottomSection.firstChild) {
-			this.wrapper.bottomSection.removeChild(this.wrapper.bottomSection.firstChild);
-		}
+		this.render_footer_actions();
 	}
 
 	clear_transactions_section() {
@@ -119,117 +107,76 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		}
 	}
 
+	// @dokos: panel sections instead of Bootstrap utility classes
 	make_layout() {
-		// Important : mainSection doit grandir dans wrapper (qui est déjà flex-column)
-		this.wrapper.mainSection.className =
-			"list-overlay-body d-flex flex-column flex-grow-1 overflow-hidden p-2";
+		this.$messages = $(`<div class="dk-panel__section"></div>`).hide();
+		this.header_actions_section = $(`<div class="dk-panel__section sidebar-header-actions"></div>`)[0];
+		this.tabs_section = $(`<div class="dk-panel__section sidebar-body-transactions"></div>`)[0];
 
-		// bottomSection reste normal
-		this.wrapper.bottomSection.className = "list-overlay-footer border-top bg-white p-0";
-
-		// Header actions
-		this.header_actions_section = document.createElement("div");
-		this.header_actions_section.className = "sidebar-header-actions py-2";
-
-		// Section centrale scrollable
-		this.tabs_section = document.createElement("div");
-		this.tabs_section.className = "sidebar-body-transactions overflow-auto flex-grow-1";
-
-		// Section d'action en bas
-		this.actions_section = document.createElement("div");
-		this.actions_section.className = "sidebar-body-actions p-3";
-
-		this.footer_actions_section = document.createElement("div");
-		this.primary_action_section = document.createElement("div");
-		this.actions_section.appendChild(this.footer_actions_section);
-		this.actions_section.appendChild(this.primary_action_section);
-
-		this.wrapper.mainSection.appendChild(this.header_actions_section);
-		this.wrapper.mainSection.appendChild(this.tabs_section);
-		this.wrapper.bottomSection.appendChild(this.actions_section);
-
-		this.wrapper.bottomSection.style.display = "block";
+		this.panel.$body.append(this.$messages, this.header_actions_section, this.tabs_section);
+		this.panel.$footer.show();
 	}
 
+	// @dokos: bank account as the panel title, unallocated amount as a header pill, then the
+	// transaction dates and descriptions as meta lines in the body
 	render_title() {
-		const section = document.createElement("div");
+		this.panel.$title.text(this.bank_account);
+		this.panel.$title.after(
+			erpnext.dokos.ui.pill({
+				label: format_currency(this.unallocated_amount, this.currency),
+				theme: this.unallocated_amount >= 0 ? "green" : "red",
+				css_class: "dk-num",
+			})
+		);
 
-		// Titre principal (compte bancaire)
-		const title = document.createElement("div");
-		title.classList.add("sidebar-title", "font-weight-bold", "flex", "justify-content-between");
-		const left_title = document.createElement("div");
-		left_title.innerText = this.bank_account;
-
-		const amount_section = document.createElement("div");
-		amount_section.classList.add(this.unallocated_amount >= 0 ? "green" : "red", "amount-pill");
-		amount_section.innerText = format_currency(this.unallocated_amount, this.currencies[0]);
-
-		title.appendChild(left_title);
-		title.appendChild(amount_section);
-
-		// Dates
-		const subtitle = document.createElement("div");
-		subtitle.innerText = [
-			...new Set(this.checked_items.map((item) => frappe.datetime.str_to_user(item.date))),
-		].join(", ");
-
-		// Élément rétractable : <details>/<summary>
-		const collapsible = document.createElement("details");
-		const summary = document.createElement("summary");
-		summary.innerText = __("Description");
-		summary.classList.add("text-muted", "small");
-
-		const description = document.createElement("div");
-		description.classList.add("text-muted", "small", "mt-1");
-		description.innerText = this.checked_items.map((item) => item.description).join(" | ");
-
-		collapsible.appendChild(summary);
-		collapsible.appendChild(description);
-
-		// Ajout des éléments à la section
-		section.appendChild(title);
-		section.appendChild(subtitle);
-		section.appendChild(collapsible);
-
-		// Ajout au wrapper
-		this.wrapper.titleSection.innerHTML = ""; // Efface l'ancien contenu si nécessaire
-		this.wrapper.titleSection.appendChild(section);
+		const $meta = $(`<div class="dk-panel__section"></div>`).prependTo(this.panel.$body);
+		$(`<div class="dk-muted"></div>`)
+			.text(
+				[...new Set(this.checked_items.map((item) => frappe.datetime.str_to_user(item.date)))].join(
+					", "
+				)
+			)
+			.appendTo($meta);
+		$meta.append(this.make_description(this.checked_items.map((item) => item.description).join(" | ")));
 	}
 
+	// @dokos: collapsible description, shared by the header and the document rows
+	make_description(text) {
+		const $details = $(`<details class="dk-muted"><summary></summary><div></div></details>`);
+		$details.find("summary").text(__("Description"));
+		$details.find("div").text(text);
+		return $details;
+	}
+
+	// @dokos: secondary actions are subtle buttons; the solid primary action lives in the footer
 	render_header_actions() {
+		const $actions = $(`<div class="dk-row"></div>`).appendTo(this.header_actions_section);
+
 		// Auto Reconciliation
-		const section = document.createElement("div");
-		section.className = "flex justify-content-start";
-		const auto_reconcile_button = document.createElement("button");
-		auto_reconcile_button.className = "btn-primary btn mr-2";
-		auto_reconcile_button.classList.add("sidebar-header-action");
-		auto_reconcile_button.innerText = __("Auto-reconcile");
-
-		auto_reconcile_button.addEventListener("click", (e) => {
-			this.auto_reconcile_transactions();
-		});
-
-		section.appendChild(auto_reconcile_button);
+		$actions.append(
+			erpnext.dokos.ui.button({
+				label: __("Auto-reconcile"),
+				icon: "sparkles",
+				css_class: "sidebar-header-action",
+				onclick: () => this.auto_reconcile_transactions(),
+			})
+		);
 
 		// New Journal entry
-		const journal_entry_button = document.createElement("button");
-		journal_entry_button.className = "btn-secondary btn mr-2";
-		journal_entry_button.classList.add("sidebar-header-action");
-		journal_entry_button.innerText = __("New journal entry from template");
-
-		journal_entry_button.addEventListener("click", (e) => {
-			this.new_journal_entry();
-		});
-
-		section.appendChild(journal_entry_button);
+		$actions.append(
+			erpnext.dokos.ui.button({
+				label: __("New journal entry from template"),
+				css_class: "sidebar-header-action",
+				onclick: () => this.new_journal_entry(),
+			})
+		);
 
 		// New Document
-		this.new_document_div = document.createElement("div");
-		section.appendChild(this.new_document_div);
+		this.new_document_div = $(`<span></span>`).appendTo($actions)[0];
 		this.add_new_document_button("payment entry");
 
-		const dates_section = document.createElement("div");
-		dates_section.classList.add("text-center", "my-2", "pt-2");
+		const filters = $(`<div class="dk-toolbar"></div>`).appendTo(this.header_actions_section)[0];
+		const dates_section = $(`<div class="brm-filter"></div>`).appendTo(filters)[0];
 		const input = frappe.ui.form.make_control({
 			df: {
 				fieldtype: "DateRange",
@@ -246,12 +193,8 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		input.set_value(this.date_range);
 		input.refresh();
 
-		this.header_actions_section.appendChild(section);
-		this.header_actions_section.appendChild(dates_section);
-
 		// @dokos: Reconcile from Payment Order
-		const po_section = document.createElement("div");
-		po_section.classList.add("text-center", "my-2", "pt-2");
+		const po_section = $(`<div class="brm-filter"></div>`).appendTo(filters)[0];
 		const po_input = frappe.ui.form.make_control({
 			df: {
 				fieldtype: "Link",
@@ -262,6 +205,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 					filters: {
 						docstatus: 1,
 						payment_order_type: ["in", ["Purchase Invoice", "Payment Entry"]],
+						status: ["!=", "Executed"],
 					},
 				}),
 				change: () => {
@@ -274,7 +218,6 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 			parent: po_section,
 		});
 		po_input.refresh();
-		this.header_actions_section.appendChild(po_section);
 	}
 
 	clear_new_document_div() {
@@ -283,175 +226,120 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		}
 	}
 
+	// @dokos: façade button (keeps .sidebar-header-action)
 	add_new_document_button() {
-		const new_doc_button = document.createElement("button");
-		new_doc_button.className = "btn-secondary btn";
-		new_doc_button.classList.add("sidebar-header-action");
-		new_doc_button.innerText = __("New {0}", [__(frappe.unscrub(this.current_tab))]);
-
-		new_doc_button.addEventListener("click", () => {
-			this.create_new_document();
-		});
-		this.new_document_div.appendChild(new_doc_button);
+		$(this.new_document_div).append(
+			erpnext.dokos.ui.button({
+				label: __("New {0}", [__(frappe.unscrub(this.current_tab))]),
+				icon: "plus",
+				css_class: "sidebar-header-action",
+				onclick: () => this.create_new_document(),
+			})
+		);
 	}
 
+	// @dokos: document type switch is a segmented control (was Bootstrap nav-tabs)
 	render_tabs() {
-		const navTabs = document.createElement("ul");
-		navTabs.className = "nav nav-tabs mb-2 pt-2";
-		navTabs.setAttribute("role", "tablist");
-
 		const tabs = [
-			{
-				label: __("Payment Entry"),
-				value: "payment_entry",
-				active: this.current_tab == "payment_entry",
-			},
-			{
-				label: __("Journal Entry"),
-				value: "journal_entry",
-				active: this.current_tab == "journal_entry",
-			},
-			{
-				label: __("Sales Invoice"),
-				value: "sales_invoice",
-				active: this.current_tab == "sales_invoice",
-			},
-			{
-				label: __("Purchase Invoice"),
-				value: "purchase_invoice",
-				active: this.current_tab == "purchase_invoice",
-			},
-			{
-				label: __("Expense Claim"),
-				value: "expense_claim",
-				active: this.current_tab == "expense_claim",
-			},
+			{ label: __("Payment Entry"), value: "payment_entry" },
+			{ label: __("Journal Entry"), value: "journal_entry" },
+			{ label: __("Sales Invoice"), value: "sales_invoice" },
+			{ label: __("Purchase Invoice"), value: "purchase_invoice" },
+			{ label: __("Expense Claim"), value: "expense_claim" },
 		];
 
-		tabs.forEach((tab) => {
-			const li = document.createElement("li");
-			li.className = "nav-item";
+		$(`<div class="brm-tabs"></div>`)
+			.append(
+				erpnext.dokos.ui.tab_buttons({
+					label: __("Documents"),
+					options: tabs,
+					value: this.current_tab,
+					on_change: (value) => {
+						this.current_tab = value;
 
-			const a = document.createElement("a");
-			a.className = "nav-link" + (tab.active ? " active" : "");
-			a.dataset.tab = tab.value;
-			a.textContent = tab.label;
-			a.href = "#";
-
-			a.addEventListener("click", (e) => {
-				e.preventDefault();
-
-				// Remove 'active' class from all tabs
-				const allLinks = navTabs.querySelectorAll(".nav-link");
-				allLinks.forEach((link) => link.classList.remove("active"));
-
-				// Add 'active' to the clicked tab
-				a.classList.add("active");
-				this.current_tab = tab.value;
-
-				// Render list for selected tab
-				this.render_transaction_list();
-				this.clear_new_document_div();
-				this.add_new_document_button();
-			});
-
-			li.appendChild(a);
-			navTabs.appendChild(li);
-		});
-
-		this.tabs_section.appendChild(navTabs);
+						// Render list for selected tab
+						this.render_transaction_list();
+						this.clear_new_document_div();
+						this.add_new_document_button();
+					},
+				})
+			)
+			.appendTo(this.tabs_section);
 
 		// Conteneur principal de la liste
-		this.transactions_list = document.createElement("div");
-		this.transactions_list.className = "transaction-list my-3 h-100";
-		this.tabs_section.appendChild(this.transactions_list);
+		this.transactions_list = $(`<div class="transaction-list"></div>`).appendTo(this.tabs_section)[0];
 	}
 
+	// @dokos: candidate documents are dk-table rows (was one Bootstrap card each); the selection
+	// shows as a checked box and a highlighted row
 	async render_transaction_list() {
-		this.clear_transactions_section();
-
 		// Sélection des transactions selon l'onglet actif
 		const transactions = await this.get_transaction_list(this.current_tab);
+		this.clear_transactions_section();
 
 		// Si aucune transaction
 		if (!transactions.length) {
-			const emptySection = document.createElement("div");
-			emptySection.className = "flex h-100";
-			const emptyMsg = document.createElement("div");
-			emptyMsg.className = "text-muted small m-auto";
-			emptyMsg.textContent = __("No matching transaction to display");
-			emptySection.appendChild(emptyMsg);
-			this.transactions_list.appendChild(emptySection);
+			$(this.transactions_list).append(
+				erpnext.dokos.ui.empty_state({
+					icon: "search",
+					title: __("No matching transaction to display"),
+				})
+			);
 			return;
 		}
 
+		const $tbody = $(`<tbody></tbody>`);
+		$(`<div class="dk-table-wrap"><table class="dk-table"></table></div>`)
+			.appendTo(this.transactions_list)
+			.find("table")
+			.append($tbody);
+
 		// Affichage des transactions
 		transactions.forEach((item) => {
-			const card = document.createElement("div");
-			card.className = "card mx-3 p-3 border d-flex flex-column gap-2 shadow-sm";
-
-			const topRow = document.createElement("div");
-			topRow.className = "d-flex justify-content-between align-items-center";
+			const selected = this.selected_transactions.some((f) => f.name == item.name);
+			const amount = item.unreconciled_amount;
+			const $row = $(`<tr class="dk-clickable">
+				<td class="dk-act"><input type="checkbox" tabindex="-1"></td>
+				<td>
+					<div class="brm-doc-title"></div>
+					<div class="dk-muted brm-doc-meta"></div>
+				</td>
+				<td class="dk-r"></td>
+			</tr>`).appendTo($tbody);
 
 			// Titre (nom du tiers ou titre)
-			const nameDiv = document.createElement("div");
-			const nameStrong = document.createElement("strong");
-			nameStrong.textContent = item.title || item.party || "";
-			nameDiv.appendChild(nameStrong);
-
-			// Montant avec couleur dynamique
-			const detailDiv = document.createElement("div");
-			const amount = item.unreconciled_amount;
-			detailDiv.classList.add("amount-pill", amount >= 0 ? "green" : "red");
-			detailDiv.textContent = format_currency(amount, item.account_currency);
-
-			topRow.appendChild(nameDiv);
-			topRow.appendChild(detailDiv);
-
+			$row.find(".brm-doc-title").text(item.title || item.party || "");
 			// Sous-titre : nom du document + date
-			const subtitleDiv = document.createElement("div");
-			subtitleDiv.classList.add("text-muted", "small", "text-break");
-			subtitleDiv.textContent = `${item.name} — ${frappe.datetime.str_to_user(item.posting_date)}`;
-
-			card.appendChild(topRow);
-			card.appendChild(subtitleDiv);
+			$row.find(".brm-doc-meta").text(
+				`${item.name} — ${frappe.datetime.str_to_user(item.posting_date)}`
+			);
+			// Montant, en rouge s'il est négatif
+			$row.find(".dk-r")
+				.toggleClass("dk-ink-red", amount < 0)
+				.text(format_currency(amount, item.account_currency));
 
 			// Description facultative
 			if (item.remarks || item.description) {
-				// Élément rétractable : <details>/<summary>
-				const collapsible = document.createElement("details");
-				const summary = document.createElement("summary");
-				summary.innerText = __("Description");
-				summary.classList.add("text-muted", "small");
-
-				const description = document.createElement("div");
-				description.classList.add("text-muted", "small", "mt-1");
-				description.textContent = item.remarks || item.description;
-
-				collapsible.appendChild(summary);
-				collapsible.appendChild(description);
-
-				card.appendChild(collapsible);
+				const $details = this.make_description(item.remarks || item.description);
+				$details.on("click", (e) => e.stopPropagation());
+				$row.children().eq(1).append($details);
 			}
 
-			this.transactions_list.appendChild(card);
+			$row.toggleClass("selected", selected).find("input").prop("checked", selected);
 
-			card.addEventListener("click", (e) => {
-				//e.preventDefault();
-
-				if (!this.selected_transactions.includes(item)) {
+			$row.on("click", () => {
+				if (!this.selected_transactions.some((f) => f.name == item.name)) {
 					this.selected_transactions.push(item);
-					card.classList.add("selected");
 				} else {
 					this.selected_transactions = this.selected_transactions.filter(
 						(f) => f.name != item.name
 					);
-					card.classList.remove("selected");
 				}
+				const is_selected = this.selected_transactions.some((f) => f.name == item.name);
+				$row.toggleClass("selected", is_selected).find("input").prop("checked", is_selected);
 
 				this.calculate_selected_amount();
 				this.render_footer_actions();
-				this.render_primary_action_button();
 			});
 		});
 	}
@@ -465,65 +353,39 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 		});
 	}
 
+	// @dokos: totals on the left of the sticky footer, ONE solid primary action on the right
 	render_footer_actions() {
-		// Comparison
-		this.comparison_section = document.createElement("div");
-		this.comparison_section.className = "sidebar-section mt-3";
+		const total = (label, value) => {
+			const $line = $(
+				`<div class="brm-total"><span class="dk-muted"></span><span class="dk-num"></span></div>`
+			);
+			$line.find(".dk-muted").text(label);
+			$line.find(".dk-num").text(format_currency(value, this.currency));
+			return $line;
+		};
 
-		const bank_transaction_section = document.createElement("div");
-		bank_transaction_section.className = "flex justify-content-between";
-		const bank_transaction_label = document.createElement("strong");
-		bank_transaction_label.innerText = __("Bank Transaction Total");
-		const bank_transaction_total = document.createElement("span");
-		bank_transaction_total.innerText = format_currency(this.unallocated_amount, this.currencies[0]);
-
-		bank_transaction_section.appendChild(bank_transaction_label);
-		bank_transaction_section.appendChild(bank_transaction_total);
-
-		const documents_section = document.createElement("div");
-		documents_section.className = "flex justify-content-between";
-		const documents_label = document.createElement("strong");
-		documents_label.innerText = __("Selected Documents Total");
-		const documents_total = document.createElement("span");
-		documents_total.innerText = format_currency(this.selected_amount, this.currencies[0]);
-
-		documents_section.appendChild(documents_label);
-		documents_section.appendChild(documents_total);
-
-		this.comparison_section.innerHTML = "";
-		this.footer_actions_section.innerHTML = "";
-		this.comparison_section.appendChild(bank_transaction_section);
-		this.comparison_section.appendChild(documents_section);
-		this.footer_actions_section.appendChild(this.comparison_section);
+		this.panel.$footer.empty().append(
+			$(`<div class="brm-totals"></div>`).append(
+				total(__("Bank Transaction Total"), this.unallocated_amount),
+				total(__("Selected Documents Total"), this.selected_amount)
+			),
+			erpnext.dokos.ui.button({
+				label: __("Reconcile"),
+				variant: "solid",
+				disabled: !this.selected_transactions.length,
+				css_class: "btn-reconcile",
+				onclick: () => this.reconcile_transactions(),
+			})
+		);
 	}
 
-	render_primary_action_button() {
-		if (!this.selected_transactions.length) {
-			this.clear_primary_action_button();
-			return;
-		}
-
-		if (!this.primary_action_section.firstChild) {
-			this.primary_btn_section = document.createElement("div");
-			this.primary_btn_section.className = "sidebar-section mt-3";
-
-			const button = document.createElement("button");
-			button.className = "btn btn-primary btn-block btn-reconcile";
-			button.textContent = __("Reconcile");
-
-			button.addEventListener("click", () => {
-				this.reconcile_transactions();
-			});
-
-			this.primary_action_section.appendChild(button);
-			this.primary_action_section.appendChild(this.primary_btn_section);
-		}
-	}
-
-	clear_primary_action_button() {
-		while (this.primary_action_section.firstChild) {
-			this.primary_action_section.removeChild(this.primary_action_section.firstChild);
-		}
+	// @dokos: inline outcome banner at the top of the panel body
+	show_message(title, theme = "red") {
+		this.$messages
+			.empty()
+			.show()
+			.append(erpnext.dokos.ui.alert({ title, theme, dismissible: true }));
+		this.$messages[0].scrollIntoView({ block: "nearest" });
 	}
 
 	reconcile_transactions() {
@@ -554,14 +416,28 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 				bank_transactions: this.checked_items,
 			},
 			callback: (r) => {
-				console.log(r.message);
 				if (!r.exc) {
-					frappe.show_alert({
-						message: __(`Automatic reconciliation completed`),
-						indicator: "green",
-					});
+					// @dokos
+					const summary = r.message || {};
+					let message = __("Automatic reconciliation completed");
+					if (summary.skipped) {
+						message +=
+							"<br>" +
+							__("{0} transaction(s) left for manual reconciliation (ambiguous match)", [
+								summary.skipped,
+							]);
+					}
+					if (summary.proposals?.length) {
+						message += "<br>" + __("{0} proposal(s) to review", [summary.proposals.length]);
+					}
+					const needs_attention = summary.skipped || summary.proposals?.length;
+					frappe.show_alert({ message, indicator: needs_attention ? "orange" : "green" });
 					this.render_transaction_list();
 					this.list_view.refresh();
+					show_auto_reconciliation_proposals(summary.proposals, () => {
+						this.render_transaction_list();
+						this.list_view.refresh();
+					});
 				}
 			},
 		});
@@ -570,7 +446,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 	reconcile_from_payment_order(payment_order_name) {
 		// @dokos
 		if (this.checked_items.length !== 1) {
-			frappe.msgprint(__("Please select exactly one Bank Transaction", null, "Bank Transaction"));
+			this.show_message(__("Please select exactly one Bank Transaction", null, "Bank Transaction"));
 			return;
 		}
 
@@ -711,7 +587,7 @@ erpnext.accounts.bankReconciliationManager = class BankReconciliationManager {
 				if (flt(values.debit, precision) != flt(values.credit, precision)) {
 					frappe.show_alert({
 						message: __(`Total debit should be equal to total credit`),
-						indicator: "green",
+						indicator: "red", // @dokos: an error, not a success
 					});
 					return;
 				}

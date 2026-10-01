@@ -1,171 +1,151 @@
-// --- 1. Layout Container ---
-.dk-pricing-wrapper {
+// @dokos: Item / Customer / Supplier pricing dashboard (public/js/utils/item_pricing_dashboard.js).
+//
+// Espresso alignment: one shared `dk-table` (grey header band, `tr.dk-grp` price-list rows,
+// `tr.dk-empty-row`), pills and buttons from erpnext.dokos.ui, colours from the `--dk-*` aliases
+// and Espresso tokens only — so dark mode follows the tokens and needs no rules of its own. Layout
+// classes use the `ipd-` prefix: the `dk-` namespace belongs to the shared primitives.
+
+// --- 1. Layout container ---
+.ipd-wrapper {
 	display: flex;
 	flex-direction: column;
-	gap: var(--margin-lg);
-	margin-top: var(--margin-md);
+	gap: calc(var(--dk-space) * 4);
+	margin-top: calc(var(--dk-space) * 3);
 	padding-bottom: 120px; // Spacing for dropdown menus
+
+	// row and header dropdowns must escape the table frame
+	.dk-table-wrap {
+		overflow: visible;
+	}
+
+	// with overflow visible the header band must round its own corners
+	.dk-table thead th:first-child {
+		border-top-left-radius: var(--dk-radius-md);
+	}
+	.dk-table thead th:last-child {
+		border-top-right-radius: var(--dk-radius-md);
+	}
+
+	.ipd-more {
+		text-align: center;
+	}
 }
 
-// --- 2. Price Group Card & Header ---
-.dk-price-group {
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-	background-color: var(--card-bg);
-	margin-bottom: var(--margin-md);
-	box-shadow: var(--shadow-sm);
-	overflow: visible;
+// --- 2. Price-list group rows ---
+.ipd-wrapper .dk-table {
+	tbody + tbody tr.dk-grp td {
+		border-top: 1px solid var(--dk-line);
+	}
 
-	.dk-group-header {
-		background-color: var(--secondary);
-		padding: var(--padding-sm) var(--padding-md);
+	.ipd-group-header {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
-		border-bottom: 1px solid var(--border-color);
-		border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
-
-		.dk-badge-pl {
-			font-weight: 600;
-			color: var(--text-color);
-			font-size: var(--text-md);
-		}
-
-		.text-muted {
-			font-size: var(--text-xs);
-			color: var(--text-muted) !important;
-		}
+		gap: calc(var(--dk-space) * 2);
+		font-weight: var(--dk-weight-regular);
 	}
 
-	[data-theme="dark"] & {
-		background-color: var(--card-bg);
-		border-color: var(--border-color);
+	.ipd-header-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--dk-space);
+		margin-left: auto;
 
-		.dk-group-header {
-			background-color: var(--secondary);
-		}
-	}
-}
-
-.dk-header-actions {
-	display: flex;
-	align-items: center;
-	gap: var(--margin-xs);
-
-	.dropdown-menu {
-		margin-top: 5px;
-		min-width: 200px;
-	}
-}
-
-// --- 3. Data Table ---
-.dk-table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: var(--text-sm);
-
-	// Common Header Styling
-	th {
-		background-color: var(--subtle-fg);
-		color: var(--text-muted);
-		font-weight: 600;
-		font-size: var(--text-xs);
-		padding: var(--padding-sm) var(--padding-md);
-		border-bottom: 1px solid var(--border-color);
-		letter-spacing: 0.02em;
-		text-align: left;
-	}
-
-	// Row Styling
-	tr {
-		background-color: transparent;
-		transition: background-color 0.1s ease;
-
-		&:hover {
-			background-color: var(--subtle-fg);
-		}
-		&:last-child td {
-			border-bottom: none;
-		}
-
-		&.is-future td:not(.dk-col-actions) {
-			color: var(--text-muted);
-			font-style: italic;
+		.dropdown-menu {
+			margin-top: var(--dk-space);
+			min-width: 200px;
 		}
 	}
 
-	// Cell Styling
-	td {
-		padding: var(--padding-sm) var(--padding-md);
-		border-bottom: 1px solid var(--border-color);
-		vertical-align: middle;
-		color: var(--text-color);
-	}
-
-	.dk-amount {
-		font-weight: 700;
-		font-family: var(--font-stack-monospaced);
-		color: var(--text-color);
-	}
-
-	.dk-col-actions {
+	// --- 3. Price rows ---
+	.ipd-col-details {
 		width: 1%;
 		white-space: nowrap;
+	}
+
+	.ipd-date {
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.ipd-amount {
+		font-weight: var(--dk-weight-semibold);
+		color: var(--dk-ink-title);
+		font-variant-numeric: tabular-nums;
+	}
+
+	tr.is-future td:not(.dk-act) {
+		color: var(--dk-ink-meta);
+		font-style: italic;
+	}
+
+	.dk-act {
 		position: relative;
 		overflow: visible;
-		opacity: 1 !important;
 	}
 
-	[data-theme="dark"] & th {
-		background-color: var(--secondary);
-	}
-}
-
-// --- 4. Dropdowns & Menus ---
-.dropdown-menu {
+	// --- 4. Dropdowns & menus ---
 	.btn-bulk-close {
-		color: var(--orange-600);
-		&:hover {
-			background-color: var(--orange-50);
-			color: var(--orange-700) !important;
-		}
+		color: var(--dk-ink-amber);
 
-		[data-theme="dark"] & {
-			&:hover {
-				background-color: var(--orange-900);
-				color: var(--orange-200) !important;
-			}
+		&:hover {
+			background-color: var(--surface-amber-1);
+			color: var(--dk-ink-amber) !important;
 		}
 	}
 }
 
-// --- 5. Dialog Components (Bulk Preview) ---
-.dk-preview-container {
-	background-color: var(--bg-light-gray);
-	padding: var(--padding-sm);
-	border-radius: var(--border-radius-sm);
-	border: 1px solid var(--border-color);
+// --- 5. Dialog components (bulk preview) ---
+.ipd-preview {
+	background-color: var(--dk-surface-muted);
+	padding: calc(var(--dk-space) * 2);
+	border-radius: var(--dk-radius-sm);
+	border: 1px solid var(--dk-line);
 	max-height: 200px;
 	overflow-y: auto;
 
-	.dk-preview-item {
+	.ipd-preview-item {
 		display: flex;
 		justify-content: flex-start;
 		align-items: center;
 		font-size: var(--text-xs);
-		padding: 4px 0;
-		border-bottom: 1px solid var(--border-color);
+		padding: var(--dk-space) 0;
+		border-bottom: 1px solid var(--dk-line);
 
 		&:last-child {
 			border-bottom: none;
 		}
+	}
 
-		.mx-2 {
-			margin: 0 8px;
+	.ipd-preview-arrow {
+		margin: 0 calc(var(--dk-space) * 2);
+	}
+
+	.ipd-preview-new {
+		color: var(--primary);
+		font-weight: var(--dk-weight-semibold);
+	}
+}
+
+// @dokos: narrow hosts (half-width form column, tablets): the table cannot scroll sideways
+// (dropdowns must escape it), so drop the least useful column and wrap the group actions.
+.ipd-wrapper {
+	container-type: inline-size;
+}
+
+@container (max-width: 40rem) {
+	.ipd-wrapper .dk-table {
+		th.ipd-date + th.ipd-date,
+		td.ipd-date + td.ipd-date {
+			display: none;
 		}
-		.text-primary {
-			color: var(--primary) !important;
-			font-weight: 600;
+
+		.ipd-group-header {
+			flex-wrap: wrap;
+		}
+
+		.ipd-header-actions {
+			margin-left: 0;
+			flex-basis: 100%;
 		}
 	}
 }

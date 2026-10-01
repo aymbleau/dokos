@@ -1,14 +1,16 @@
+{# @dokos: dk-table / dk-muted primitives, Espresso badges and alerts #}
+{%- from "erpnext/regional/doctype/vat_configuration_tool/espresso_macros.html" import badge, alert -%}
 <div class="vat-overview">
 	<h2>{{ _("VAT Determination Overview") }}</h2>
-	<div class="vat-meta text-muted">
+	<div class="vat-meta dk-muted">
 		<span><b>{{ _("Company") }}</b> {{ company }}</span>
 		<span><b>{{ _("Generated on") }}</b> {{ generated_on }}</span>
 	</div>
 
 	<h3>{{ _("1. Tax category by country") }}</h3>
-	<p class="text-muted">{{ _("The tax category of a transaction comes from the address (set from the country default), or from the customer / supplier when the address has none.") }}</p>
+	<p class="dk-muted">{{ _("The tax category of a transaction comes from the address (set from the country default), or from the customer / supplier when the address has none.") }}</p>
 	{%- if countries -%}
-	<table class="table table-sm vat-data-table">
+	<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 		<thead>
 			<tr>
 				<th>{{ _("Country") }}</th>
@@ -23,15 +25,15 @@
 			</tr>
 			{%- endfor -%}
 		</tbody>
-	</table>
+	</table></div>
 	{%- else -%}
-	<p class="text-danger">{{ _("No country has a default tax category yet.") }}</p>
+	{{ alert(_("No country has a default tax category yet."), "red") }}
 	{%- endif -%}
 
 	<h3>{{ _("2. Taxes template by tax category") }}</h3>
-	<p class="text-muted">{{ _("The taxes and charges template provides the tax accounts on the transaction; item tax templates then override the rates per item. Resolution order: Tax Rule, then the template carrying the tax category, then the default template.") }}</p>
+	<p class="dk-muted">{{ _("The taxes and charges template provides the tax accounts on the transaction; item tax templates then override the rates per item. Resolution order: Tax Rule, then the template carrying the tax category, then the default template.") }}</p>
 	{%- if determination -%}
-	<table class="table table-sm vat-data-table">
+	<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 		<thead>
 			<tr>
 				<th>{{ _("Tax Category") }}</th>
@@ -50,28 +52,28 @@
 					{%- if entry.mechanism -%}
 					{{ _(entry.mechanism) }}
 					{%- else -%}
-					<span class="indicator-pill red">{{ _("Unresolved") }}</span>
+					{{ badge(_("Unresolved"), "red") }}
 					{%- endif -%}
 				</td>
 				<td>{{ entry.template or "" }}</td>
 				<td>
 					{%- if entry.template in inclusive_templates -%}
-					<span class="indicator-pill orange">{{ _("VAT Inclusive") }}</span>
+					{{ badge(_("VAT Inclusive"), "blue") }}
 					{%- elif entry.template -%}
-					<span class="indicator-pill green">{{ _("VAT Exclusive") }}</span>
+					{{ badge(_("VAT Exclusive"), "gray") }}
 					{%- endif -%}
 				</td>
 			</tr>
 			{%- endfor -%}
 		</tbody>
-	</table>
+	</table></div>
 	{%- else -%}
-	<p class="text-danger">{{ _("No active tax category is configured yet.") }}</p>
+	{{ alert(_("No active tax category is configured yet."), "red") }}
 	{%- endif -%}
 
 	<h3>{{ _("3. Item tax template by item group and tax category") }}</h3>
-	<p class="text-muted">{{ _("Items inherit the taxes of their item group unless they define their own.") }}</p>
-	<table class="table table-sm vat-data-table">
+	<p class="dk-muted">{{ _("Items inherit the taxes of their item group unless they define their own.") }}</p>
+	<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 		<thead>
 			<tr>
 				<th>{{ _("Item Group") }}</th>
@@ -92,41 +94,41 @@
 					{%- if template in template_rates %} ({{ template_rates[template] }}%){% endif -%}
 				</td>
 				{%- else -%}
-				<td><span class="indicator-pill red">{{ _("Missing") }}</span></td>
+				<td>{{ badge(_("Missing"), "red") }}</td>
 				{%- endif -%}
 				{%- endfor -%}
 			</tr>
 			{%- endfor -%}
 		</tbody>
-	</table>
+	</table></div>
 
 	<h3>{{ _("4. Coverage") }}</h3>
-	<table class="table table-sm vat-data-table">
+	<div class="dk-table-wrap"><table class="dk-table vat-data-table">
 		<thead>
 			<tr>
 				<th></th>
-				<th class="text-right">{{ _("With tax category") }}</th>
-				<th class="text-right">{{ _("Total") }}</th>
+				<th class="dk-r">{{ _("With tax category") }}</th>
+				<th class="dk-r">{{ _("Total") }}</th>
 			</tr>
 		</thead>
 		<tbody>
 			<tr>
 				<td>{{ _("Customers") }}</td>
-				<td class="text-right">{{ coverage.customers.with_tax_category }}</td>
-				<td class="text-right">{{ coverage.customers.total }}</td>
+				<td class="dk-r">{{ coverage.customers.with_tax_category }}</td>
+				<td class="dk-r">{{ coverage.customers.total }}</td>
 			</tr>
 			<tr>
 				<td>{{ _("Suppliers") }}</td>
-				<td class="text-right">{{ coverage.suppliers.with_tax_category }}</td>
-				<td class="text-right">{{ coverage.suppliers.total }}</td>
+				<td class="dk-r">{{ coverage.suppliers.with_tax_category }}</td>
+				<td class="dk-r">{{ coverage.suppliers.total }}</td>
 			</tr>
 			<tr>
 				<td>{{ _("Addresses") }}</td>
-				<td class="text-right">{{ coverage.addresses.with_tax_category }}</td>
-				<td class="text-right">{{ coverage.addresses.total }}</td>
+				<td class="dk-r">{{ coverage.addresses.with_tax_category }}</td>
+				<td class="dk-r">{{ coverage.addresses.total }}</td>
 			</tr>
 		</tbody>
-	</table>
+	</table></div>
 
 	<h3>{{ _("Notes") }}</h3>
 	<ul>

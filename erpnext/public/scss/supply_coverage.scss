@@ -6,109 +6,59 @@
 // sits inside a native collapsible "Details" section, so the collapse behaviour and chevron are
 // Frappe's own.
 //
-// Styled entirely through Espresso semantic tokens, so light and dark themes follow automatically.
-// Interactive atoms (buttons, pills) are real frappe.ui components; what lives here is layout plus
-// the one widget Espresso has no component for — the timeline.
+// @dokos: Espresso alignment — reads only the `--dk-*` aliases and Espresso tokens that both develop
+// and v5-dev ship (hue steps 1–3), so light and dark themes follow automatically. The summary is a
+// frappe.ui alert, pills and buttons come from erpnext.dokos.ui, the legend and line table use the
+// shared dk-legend / dk-table primitives; what lives here is layout plus the one widget Espresso
+// has no component for — the coverage track.
 //
 // Why a timeline and not the payment panel's stepper: payment is a lifecycle, one object moving
 // through ordered states. Coverage is a portfolio over time — many lines, each with its own
 // required date, each independently covered or not. A stepper cannot express that.
 
+// @dokos: summary banner (erpnext.dokos.ui.alert) — layout of its footer only, colours are the alert's
 .sc-section {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
-	margin-bottom: 1.5rem;
+	gap: calc(var(--dk-space) * 5);
+	margin-bottom: calc(var(--dk-space) * 6);
 
 	// No empty state: when there is nothing to cover the tab is hidden outright, so there is never
 	// an empty panel to style.
 
-	// --- Summary card -----------------------------------------------------
-	.sc-summary {
+	.sc-summary-footer {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem 1.25rem;
-		padding: 1rem 1.25rem;
-		border: 1px solid var(--outline-gray-2);
-		border-radius: var(--radius-lg);
-		background: var(--surface-gray-1);
+		gap: calc(var(--dk-space) * 2) calc(var(--dk-space) * 3);
+	}
 
-		&.sc-tone-green {
-			background: var(--surface-green-1);
-			border-color: var(--outline-green-2);
-		}
-		&.sc-tone-amber {
-			background: var(--surface-amber-1);
-			border-color: var(--outline-amber-2);
-		}
-		&.sc-tone-red {
-			background: var(--surface-red-1);
-			border-color: var(--outline-red-2);
-		}
+	.sc-counts,
+	.sc-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: calc(var(--dk-space) * 1.5);
+	}
 
-		.sc-headline {
-			flex: 1 1 18rem;
-			margin: 0;
-			font-weight: 600;
-			color: var(--ink-gray-8);
-		}
-
-		.sc-counts {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 0.375rem;
-		}
-
-		.sc-sub {
-			flex-basis: 100%;
-			margin: 0;
-			font-size: var(--text-sm);
-			color: var(--ink-gray-6);
-		}
-
-		.sc-actions {
-			display: flex;
-			gap: 0.5rem;
-		}
+	.sc-actions {
+		margin-left: auto;
 	}
 }
 
-// --- Status pills ---------------------------------------------------------
-// Colour is never the only carrier: every pill states its status in words, so the panel survives
-// a monochrome print and a colour-vision deficiency.
-.sc-pill {
-	display: inline-block;
-	padding: 0.125rem 0.5rem;
-	border-radius: var(--radius-full);
-	border: 1px solid currentColor;
-	font-size: var(--text-xs);
-	white-space: nowrap;
-
-	// Demand vocabulary, then its supply mirror — same three tones, so a user reading either
-	// document type learns one colour language.
-	&.sc-covered,
-	&.sc-on_time {
-		color: var(--ink-green-6);
-		background: var(--surface-green-1);
-	}
-	&.sc-at_risk,
-	&.sc-tight {
-		color: var(--ink-amber-6);
-		background: var(--surface-amber-1);
-	}
-	&.sc-short,
-	&.sc-late {
-		color: var(--ink-red-6);
-		background: var(--surface-red-1);
-	}
-}
-
-// --- Coverage timeline ----------------------------------------------------
+// @dokos: the coverage track. Every colour below is shared with its legend swatch, so the legend
+// always shows what the bar draws. Hue steps stay within 1–3 (all v5-dev ships): the former
+// `--ink-{green,red,blue}-5` did not exist there, which left both the bars and three legend
+// swatches transparent.
 .sc-timeline {
 	--sc-label-width: 7.5rem;
 	--sc-status-width: 4.5rem;
 	--sc-bar-height: 1.125rem;
+	--sc-ok: var(--dk-tone-green);
+	--sc-gap: var(--surface-red-2);
+	// Hatching, not just colour: the uncovered stretch stays legible without hue.
+	--sc-hatch: repeating-linear-gradient(135deg, var(--outline-red-2) 0 2px, transparent 2px 7px);
+	--sc-pin: var(--dk-ink-title);
+	--sc-now: var(--dk-tone-blue);
 
 	display: flex;
 	flex-direction: column;
@@ -118,10 +68,10 @@
 	.sc-axis {
 		position: relative;
 		height: 1.25rem;
-		margin-left: calc(var(--sc-label-width) + 0.625rem);
-		margin-right: calc(var(--sc-status-width) + 0.625rem);
+		margin-left: calc(var(--sc-label-width) + var(--dk-space) * 2.5);
+		margin-right: calc(var(--sc-status-width) + var(--dk-space) * 2.5);
 		font-size: var(--text-xs);
-		color: var(--ink-gray-4);
+		color: var(--dk-ink-meta);
 
 		span {
 			position: absolute;
@@ -149,13 +99,13 @@
 		display: grid;
 		grid-template-columns: var(--sc-label-width) 1fr var(--sc-status-width);
 		align-items: center;
-		gap: 0.625rem;
-		padding: 0.25rem 0;
+		gap: calc(var(--dk-space) * 2.5);
+		padding: var(--dk-space) 0;
 	}
 
 	.sc-label {
 		font-size: var(--text-xs);
-		color: var(--ink-gray-6);
+		color: var(--dk-ink-meta);
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -164,16 +114,16 @@
 	// The worst line is first and carries a little more weight, so the eye lands on it.
 	.sc-row-short .sc-label,
 	.sc-row-late .sc-label {
-		color: var(--ink-gray-8);
-		font-weight: 600;
+		color: var(--dk-ink);
+		font-weight: var(--dk-weight-semibold);
 	}
 
 	.sc-track {
 		position: relative;
 		height: var(--sc-bar-height);
-		border-radius: var(--radius-sm);
+		border-radius: var(--dk-radius-sm);
 		background: var(--surface-gray-2);
-		border: 1px solid var(--outline-gray-2);
+		border: 1px solid var(--dk-line-strong);
 	}
 
 	.sc-seg-ok,
@@ -182,28 +132,12 @@
 		top: 0;
 		bottom: 0;
 	}
-	.sc-seg-ok {
-		background: var(--ink-green-5);
-	}
-	// Hatching, not just colour: the uncovered stretch stays legible without hue.
-	.sc-seg-gap {
-		background: var(--ink-red-5);
-		background-image: repeating-linear-gradient(
-			45deg,
-			rgba(255, 255, 255, 0.45) 0 3px,
-			transparent 3px 7px
-		);
-	}
 
 	.sc-pin {
 		position: absolute;
-		top: -0.25rem;
-		bottom: -0.25rem;
+		top: calc(var(--dk-space) * -1);
+		bottom: calc(var(--dk-space) * -1);
 		width: 2px;
-		background: var(--ink-gray-9);
-	}
-	.sc-pin.sc-now {
-		background: var(--ink-blue-5);
 	}
 
 	.sc-dot {
@@ -212,109 +146,60 @@
 		width: 0.5rem;
 		height: 0.5rem;
 		margin: -0.25rem 0 0 -0.25rem;
-		border-radius: var(--radius-full);
-		background: var(--surface-base);
-		border: 2px solid var(--ink-gray-9);
 	}
 
 	.sc-status {
 		font-size: var(--text-xs);
 		text-align: right;
-
-		&.sc-covered,
-		&.sc-on_time {
-			color: var(--ink-green-6);
-		}
-		&.sc-at_risk,
-		&.sc-tight {
-			color: var(--ink-amber-6);
-		}
-		&.sc-short,
-		&.sc-late {
-			color: var(--ink-red-6);
-		}
 	}
 
 	.sc-legend {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.375rem 1.125rem;
-		margin-top: 0.75rem;
-		padding-top: 0.625rem;
-		border-top: 1px dashed var(--outline-gray-2);
-		font-size: var(--text-xs);
-		color: var(--ink-gray-5);
-
-		span {
-			display: inline-flex;
-			align-items: center;
-			gap: 0.375rem;
-		}
+		margin-top: calc(var(--dk-space) * 3);
+		padding-top: calc(var(--dk-space) * 2.5);
+		border-top: 1px dashed var(--dk-line-strong);
 	}
 
-	.sc-sw {
-		display: inline-block;
-		width: 0.9375rem;
-		height: 0.5rem;
-		border-radius: 2px;
-	}
-	.sc-sw-ok {
-		background: var(--ink-green-5);
-	}
-	.sc-sw-gap {
-		background: var(--ink-red-5);
-		background-image: repeating-linear-gradient(
-			45deg,
-			rgba(255, 255, 255, 0.45) 0 3px,
-			transparent 3px 7px
-		);
-	}
-	.sc-sw-pin {
-		width: 3px;
-		height: 0.8125rem;
-		background: var(--ink-gray-9);
-	}
+	.sc-sw-pin,
 	.sc-sw-now {
 		width: 3px;
 		height: 0.8125rem;
-		background: var(--ink-blue-5);
+		border-radius: 0;
 	}
+
 	.sc-sw-dot {
 		width: 0.6875rem;
 		height: 0.6875rem;
-		border-radius: var(--radius-full);
-		background: var(--surface-base);
-		border: 2px solid var(--ink-gray-9);
+	}
+
+	// one paint per mark, applied to the track and its swatch alike
+	.sc-seg-ok,
+	.sc-sw-ok {
+		background: var(--sc-ok);
+	}
+	.sc-seg-gap,
+	.sc-sw-gap {
+		background-color: var(--sc-gap);
+		background-image: var(--sc-hatch);
+	}
+	.sc-pin,
+	.sc-sw-pin {
+		background: var(--sc-pin);
+	}
+	.sc-pin.sc-now,
+	.sc-sw-now {
+		background: var(--sc-now);
+	}
+	.sc-dot,
+	.sc-sw-dot {
+		border-radius: var(--dk-radius-full);
+		background: var(--dk-surface);
+		border: 2px solid var(--sc-pin);
 	}
 }
 
-// --- Line table -----------------------------------------------------------
-.sc-lines {
-	.sc-table-wrap {
-		overflow-x: auto;
-	}
-
-	table {
-		margin-bottom: 0;
-		font-size: var(--text-sm);
-	}
-
-	th {
-		color: var(--ink-gray-5);
-		font-weight: 500;
-		white-space: nowrap;
-	}
-
-	td {
-		color: var(--ink-gray-7);
-		vertical-align: middle;
-	}
-
-	.sc-num {
-		text-align: right;
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
-	}
+// @dokos: line table is the shared dk-table; only keep dates and quantities on one line
+.sc-lines .dk-table .dk-r {
+	white-space: nowrap;
 }
 
 @media (max-width: 45rem) {

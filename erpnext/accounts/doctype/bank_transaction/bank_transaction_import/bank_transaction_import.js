@@ -35,26 +35,23 @@ erpnext.accounts.bankTransactionUpload = class bankTransactionUpload {
 		this.dialog.show();
 		this.show_uploader();
 
+		// @dokos: a façade button that toggles its own label/icon (was a Bootstrap btn-secondary
+		// with hand-assembled icon markup)
 		erpnext.bank_transaction.on("add_credit_card", (transactions) => {
-			const add_text = `<span class="mr-1">${frappe.utils.icon("solid-success", "sm")}</span><span>${__(
-				"{0} credit card transactions included in import",
-				[transactions]
-			)}</span>`;
-			const remove_text = `<span class="mr-1">${frappe.utils.icon(
-				"solid-warning",
-				"sm"
-			)}</span><span>${__("{0} credit card transactions excluded from import", [transactions])}</span>`;
+			const make_button = () =>
+				erpnext.dokos.ui.button({
+					label: this.includes_credit_cards
+						? __("{0} credit card transactions included in import", [transactions])
+						: __("{0} credit card transactions excluded from import", [transactions]),
+					icon: this.includes_credit_cards ? "solid-success" : "solid-warning",
+					attrs: { "aria-pressed": this.includes_credit_cards ? "true" : "false" },
+					onclick: () => {
+						this.includes_credit_cards = !this.includes_credit_cards;
+						$credit_card_btn.empty().append(make_button());
+					},
+				});
 
-			const $credit_card_btn = $(`
-				<div class="mt-2 text-center">
-					<button class="btn btn-secondary">${this.includes_credit_cards ? add_text : remove_text}</button>
-				</div>
-			`);
-
-			$credit_card_btn.on("click", () => {
-				this.includes_credit_cards = !this.includes_credit_cards;
-				$credit_card_btn.find(".btn").html(this.includes_credit_cards ? add_text : remove_text);
-			});
+			const $credit_card_btn = $(`<div class="mt-2 text-center"></div>`).append(make_button());
 
 			this.dialog.fields_dict.credit_card.$wrapper.html($credit_card_btn);
 		});

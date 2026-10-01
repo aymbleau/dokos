@@ -1,6 +1,13 @@
-// =============================================================================
-// PROJECT MANAGEMENT CALENDAR STYLES
-// =============================================================================
+// Copyright (c) 2026, Dokos SAS and Contributors
+// License: GNU General Public License v3. See license.txt
+// @dokos: Project Management view — FullCalendar overrides, event looks, view header
+// (mode / period / layout switches) and the legend row.
+//
+// Espresso migration: colours, radii, weights and elevation come ONLY from the `--dk-*`
+// aliases of `scss/dokos/_espresso.scss` and the Espresso colour tokens both branches ship
+// (`--surface-*`, `--outline-*`, hue steps 1–3 of surfaces). No legacy desk variable, no hex,
+// no direct `--ink-{hue}-{n}` step. The segmented controls are `erpnext.dokos.ui.tab_buttons`
+// and are not re-styled here.
 
 // -----------------------------------------------------------------------------
 // Variables & Tokens
@@ -8,9 +15,22 @@
 .fc--project-management-view {
 	--pm-event-base-height: 48px;
 	--pm-event-gap: 1px;
-	--pm-event-padding-inline: var(--padding-xs);
-	--pm-event-padding-block: var(--padding-xs);
-	--pm-transition-duration: var(--transition-base, 150ms);
+	--pm-event-padding-inline: calc(var(--dk-space) * 1.5);
+	--pm-event-padding-block: calc(var(--dk-space) * 1.5);
+	--pm-transition-duration: 150ms;
+
+	// FullCalendar reads its own variables: map them onto the Espresso tokens
+	--fc-border-color: var(--dk-line);
+	--fc-page-bg-color: var(--dk-surface);
+	--fc-neutral-bg-color: var(--dk-surface-muted);
+	--fc-today-bg-color: var(--pm-today-bg);
+	--fc-button-text-color: var(--dk-ink);
+	--fc-button-bg-color: var(--surface-gray-2);
+	--fc-button-border-color: transparent;
+	--fc-button-hover-bg-color: var(--surface-gray-3);
+	--fc-button-hover-border-color: transparent;
+	--fc-button-active-bg-color: var(--surface-gray-3);
+	--fc-button-active-border-color: transparent;
 }
 
 // -----------------------------------------------------------------------------
@@ -18,8 +38,8 @@
 // -----------------------------------------------------------------------------
 .fc--project-management-view {
 	&.fc {
-		margin-top: var(--margin-lg);
-		--fc-border-color: var(--border-color);
+		margin-top: calc(var(--dk-space) * 4);
+		color: var(--dk-ink);
 	}
 
 	// Grid & Layout
@@ -33,21 +53,47 @@
 
 	// Column Headers
 	.fc-col-header-cell {
-		padding: var(--padding-xs) !important;
+		padding: calc(var(--dk-space) * 1.5) !important;
 		border-bottom: 0 !important;
 		text-align: center !important;
 		text-transform: capitalize !important;
-		font-weight: var(--weight-medium);
-		color: var(--text-muted);
+		font-weight: var(--dk-weight-medium);
+		color: var(--dk-ink-meta);
 		font-size: var(--text-sm);
+	}
+
+	// @dokos: toolbar — the title and Espresso-looking prev / next / today buttons (the
+	// period switch is an es-tab-buttons in the view header, see ProjectManagementView.js)
+	.fc-toolbar-title {
+		font-size: var(--text-lg);
+		font-weight: var(--dk-weight-semibold);
+		color: var(--dk-ink-title);
+	}
+
+	&.fc .fc-button {
+		min-height: 28px;
+		padding: 0 calc(var(--dk-space) * 2.5);
+		border-radius: var(--dk-radius-sm);
+		font-size: var(--text-sm);
+		font-weight: var(--dk-weight-regular);
+		box-shadow: none;
+		text-transform: none;
+	}
+
+	&.fc .fc-button:focus-visible,
+	.fc-event:focus-visible {
+		outline: 2px solid var(--primary);
+		outline-offset: 2px;
+		box-shadow: none;
 	}
 
 	// Timeline Slots
 	.fc-timeline-slot {
-		border-color: var(--border-color);
+		border-color: var(--dk-line);
 
+		// @dokos: neutral hover tint, not a second "today"
 		&:hover {
-			background-color: var(--bg-light-gray);
+			background-color: var(--surface-gray-1);
 		}
 	}
 
@@ -63,25 +109,16 @@
 // -----------------------------------------------------------------------------
 .fc--project-management-view {
 	.fc-event {
-		border-radius: var(--border-radius-md);
+		border-radius: var(--dk-radius-sm);
 		align-items: flex-start;
 		cursor: pointer;
-		transition: box-shadow var(--pm-transition-duration) ease;
-
-		&:hover {
-			box-shadow: var(--shadow-sm);
-		}
-
-		&:focus-visible {
-			outline: 2px solid var(--primary);
-			outline-offset: 2px;
-		}
+		text-shadow: none;
 	}
 
 	.fc-event-main {
 		padding: var(--pm-event-padding-block) var(--pm-event-padding-inline);
 		font-size: var(--text-sm);
-		line-height: var(--line-height-sm);
+		line-height: 1.3;
 	}
 
 	// Timeline Events
@@ -99,10 +136,10 @@
 		}
 	}
 
-	// Dragging State
+	// Dragging State — the only floating layer of the grid
 	.fc-event-dragging {
-		opacity: 0.8;
-		box-shadow: var(--shadow-md);
+		opacity: 0.9;
+		box-shadow: var(--dk-shadow-lg);
 		z-index: var(--z-index-modal);
 	}
 
@@ -115,150 +152,98 @@
 }
 
 // -----------------------------------------------------------------------------
-// Event Style Variations (Global - applies to events & legends)
+// @dokos: event looks of the event sources (PMViewEventSource.importEventAppearance).
+// The JS hands FullCalendar a tint (background), an accent (border) and the title ink as
+// CSS values; contrast comes from the tokens, never from a computed #000 / #fff.
+// Also used by the legend swatches (.dk-swatch.pm-style--*).
 // -----------------------------------------------------------------------------
 
-// Solid Style (default)
+// Solid (default): tint + accent stripe on the leading edge
 .pm-style--solid {
-	border-style: solid;
-	border-width: 1px;
+	border-style: solid !important;
+	border-width: 0 0 0 3px !important;
 }
 
-// Border Style (hollow with colored border)
+// Border (hollow with an accent border)
 .pm-style--border {
-	background-color: var(--fg-color) !important;
-	color: var(--fc-event-border-color) !important;
-	border-width: 2px !important;
+	border-width: 1.5px !important;
 	border-style: solid !important;
 }
 
-// Dashed Style (hollow with dashed border)
+// Dashed (hollow with a dashed accent border)
 .pm-style--dashed {
-	background-color: var(--fg-color) !important;
-	color: var(--fc-event-border-color) !important;
-	border-width: 2px !important;
+	border-width: 1.5px !important;
 	border-style: dashed !important;
 }
 
-// Pattern Styles Base
+// Stripes over the tint: the surface colour shows through, so both themes keep it subtle
 .pm-style--solid-alt,
 .pm-style--striped {
-	border: 0 !important;
-	--fc-event-border-color: transparent;
-	color: white;
-	text-shadow: 0 0 4px rgba(0, 0, 0, 0.8), 0 0 4px rgba(0, 0, 0, 0.8), 1px 0 4px rgba(0, 0, 0, 0.8),
-		0 1px 4px rgba(0, 0, 0, 0.8);
+	border-style: dashed !important;
+	border-width: 1px !important;
+	--pm-stripe: color-mix(in srgb, var(--dk-surface) 55%, transparent);
 }
 
-// Diagonal Stripes Pattern
+// Draft time log: wide diagonal stripes
 .pm-style--solid-alt {
-	--smoothing: 1px;
-	--width: 4px;
-	--blank: 4px;
-	--angle: 45deg;
-	--c1: hsla(0, 0%, 100%, 0.3);
-	--c2: hsla(0, 0%, 100%, 0.4);
-
 	background-image: repeating-linear-gradient(
-		var(--angle),
-		var(--c1) 0px,
-		var(--c2) calc(var(--smoothing)),
-		var(--c2) calc(var(--smoothing) + var(--blank)),
-		var(--c1) calc(2 * var(--smoothing) + var(--blank)),
-		var(--c1) calc(2 * var(--smoothing) + var(--blank) + var(--width))
+		45deg,
+		var(--pm-stripe) 0 4px,
+		transparent 4px 8px
 	) !important;
 }
 
-// Fine Stripes Pattern
+// Assigned (not logged yet): fine stripes
 .pm-style--striped {
-	--smoothing: 1px;
-	--width: 1px;
-	--blank: 1px;
-	--angle: 111deg;
-	--c1: hsla(0, 0%, 100%, 0.7);
-	--c2: hsla(0, 0%, 100%, 0.9);
-
 	background-image: repeating-linear-gradient(
-		var(--angle),
-		var(--c1) 0px,
-		var(--c2) calc(var(--smoothing)),
-		var(--c2) calc(var(--smoothing) + var(--blank)),
-		var(--c1) calc(2 * var(--smoothing) + var(--blank)),
-		var(--c1) calc(2 * var(--smoothing) + var(--blank) + var(--width))
+		111deg,
+		var(--pm-stripe) 0 2px,
+		transparent 2px 4px
 	) !important;
 }
 
 // -----------------------------------------------------------------------------
-// View Header & Legend
+// View header: toolbar (mode switch · period / layout switches · legend button)
+// then the quiet legend row
 // -----------------------------------------------------------------------------
 .pm-view-header {
+	position: relative;
 	display: flex;
-	background-color: var(--fg-color);
-	border-bottom: 1px solid var(--border-color);
-	gap: 15px;
-	flex-wrap: wrap;
-	padding: var(--padding-md);
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 2);
+	padding: calc(var(--dk-space) * 3) calc(var(--dk-space) * 4);
+	background-color: var(--dk-surface);
+	border-bottom: 1px solid var(--dk-line);
 }
 
-.pm-legend-container {
+.pm-view-toolbar {
 	display: flex;
-	gap: 12px;
-	font-size: var(--text-sm);
-	color: var(--text-muted);
 	flex-wrap: wrap;
-}
-
-.pm-legend-item {
-	display: inline-flex;
 	align-items: center;
-	gap: 5px;
-	margin-right: var(--margin-sm);
-	margin-bottom: var(--margin-xs);
-	font-size: var(--text-sm);
+	gap: calc(var(--dk-space) * 2) calc(var(--dk-space) * 3);
+}
 
-	.legend-label {
-		color: var(--text-color);
-		white-space: nowrap;
+// period switch (Plan / calendar layout) and Grid / Calendar switch, on the right
+.pm-view-switches {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: calc(var(--dk-space) * 2);
+	margin-left: auto;
+
+	&:empty {
+		display: none;
 	}
 }
 
-.pm-legend-dot {
-	width: 10px;
-	height: 10px;
-	border-radius: 50%;
-	flex-shrink: 0;
-}
+// @dokos: the legend is a quiet dk-legend row under the toolbar (popover on a phone)
+.pm-legend-container {
+	&:empty {
+		display: none;
+	}
 
-// Legend Color Indicators (with style support)
-.legend-item,
-.calendar-legend-item,
-.pm-legend-item {
-	.legend-color,
-	.color-indicator {
-		width: 24px;
-		height: 16px;
-		border-radius: var(--border-radius-sm);
-		flex-shrink: 0;
-
-		// Apply the same styles as events
-		&.pm-style--solid {
-			border: 1px solid;
-		}
-
-		&.pm-style--border {
-			background-color: var(--fg-color) !important;
-			border: 2px solid;
-		}
-
-		&.pm-style--dashed {
-			background-color: var(--fg-color) !important;
-			border: 2px dashed;
-		}
-
-		&.pm-style--solid-alt,
-		&.pm-style--striped {
-			border: 0;
-		}
+	.legend-label {
+		white-space: nowrap;
 	}
 }
 
@@ -268,30 +253,102 @@
 // @dokos: scoped to the PM view (was a global `.frappe-list .result` override)
 .frappe-list .pm-view-header ~ .result {
 	margin-top: 0 !important;
+	// @dokos: the list's `display: table` (a more specific desk rule) grows with its
+	// widest child, a phone overflowed sideways: the modes scroll their own wide parts
+	display: block !important;
+	min-width: 0;
 }
 
-// @dokos: Plan mode, segmented control, dialogs
+// @dokos: short labels and the legend button only show on a phone
+.pm-label-short,
+.pm-legend-toggle {
+	display: none !important;
+}
+
+// @dokos: Plan mode, shared marks, dialogs
 @import "./ProjectManagementPlan";
+// @dokos: Plan mode on a phone (day strip and project cards)
+@import "./ProjectManagementPlanMobile";
 // @dokos: Log Time mode (weekly grid)
 @import "./ProjectManagementLog";
 
 // -----------------------------------------------------------------------------
 // Responsive Design
 // -----------------------------------------------------------------------------
+// @dokos: one header row on a phone: mode switch, switches, legend button (popover)
 @media (max-width: 768px) {
 	.pm-view-header {
-		flex-direction: column;
-		align-items: flex-start;
+		padding: calc(var(--dk-space) * 2) calc(var(--dk-space) * 3);
 	}
 
-	.pm-legend-container {
-		width: 100%;
+	// the mode switch, the switches and the legend button share a row; a wide period switch
+	// (calendar layout of Log Time) wraps under them instead of overflowing
+	.pm-view-toolbar {
+		gap: calc(var(--dk-space) * 2);
+
+		> .pm-mode-switch {
+			flex: 1 1 auto;
+			min-width: 0;
+
+			.es-pill {
+				flex: 1 1 0;
+				min-width: 0;
+				min-height: 36px;
+			}
+		}
+	}
+
+	.pm-view-switches {
+		flex-shrink: 0;
+
+		.es-pill {
+			min-height: 36px;
+		}
+	}
+
+	.pm-label-full,
+	.pm-layout-label {
+		display: none;
+	}
+
+	.pm-label-short {
+		display: inline !important;
+	}
+
+	.pm-legend-toggle {
+		display: inline-flex !important;
+		flex-shrink: 0;
+		min-width: 36px;
+		min-height: 36px;
+	}
+
+	// floating popover: the one place in the header that gets an elevation
+	.pm-view-header .pm-legend-container {
+		display: none;
+		position: absolute;
+		top: calc(100% + 4px);
+		right: calc(var(--dk-space) * 3);
+		z-index: 10;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: calc(var(--dk-space) * 2);
+		width: max-content;
+		max-width: calc(100% - var(--dk-space) * 6);
+		padding: calc(var(--dk-space) * 3);
+		background: var(--dk-surface);
+		border: 1px solid var(--dk-line);
+		border-radius: var(--dk-radius-md);
+		box-shadow: var(--dk-shadow-lg);
+
+		&.is-open:not(:empty) {
+			display: flex;
+		}
 	}
 
 	.fc--project-management-view {
 		.fc-col-header-cell {
 			font-size: var(--text-xs);
-			padding: var(--padding-xxs) !important;
+			padding: calc(var(--dk-space) * 0.5) !important;
 		}
 
 		.fc-event-main {

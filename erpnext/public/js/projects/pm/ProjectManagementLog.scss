@@ -1,18 +1,18 @@
 // Copyright (c) 2026, Dokos SAS and Contributors
 // License: GNU General Public License v3. See license.txt
-// @dokos: Log Time mode of the Project Management view — weekly grid, mobile day layout
-// and the Grid / Calendar switch. Colors come from the desk CSS variables (dark theme).
+// @dokos: Log Time mode of the Project Management view — weekly grid and mobile day layout.
+//
+// Espresso migration: `--dk-*` aliases and Espresso surface / outline tokens only (they flip
+// with `[data-theme="dark"]`); blue = the time-log hue of the status map ("Submitted"), read
+// through `--dk-tone-blue` / `--dk-ink-blue`, never a hue step. Buttons are es-buttons
+// (erpnext.dokos.ui.button), pills es-badges, empty states erpnext.dokos.ui.empty_state.
 
-$pm-log-radius: var(--border-radius-md, var(--border-radius, 8px));
-$pm-log-radius-sm: var(--border-radius-sm, 6px);
-$pm-log-blue: var(--blue-500);
-$pm-log-blue-soft: color-mix(in srgb, var(--blue-500) 16%, var(--fg-color));
 $pm-log-day-width: 110px;
 $pm-log-weekend-width: 72px;
 
 @mixin pm-log-planned-stripes {
-	border: 1px solid color-mix(in srgb, var(--blue-500) 45%, var(--fg-color));
-	background: repeating-linear-gradient(135deg, $pm-log-blue-soft 0 3px, var(--fg-color) 3px 6px);
+	border: 1px solid color-mix(in srgb, var(--dk-tone-blue) 45%, var(--dk-surface));
+	background: repeating-linear-gradient(135deg, var(--surface-blue-2) 0 3px, var(--dk-surface) 3px 6px);
 }
 
 @mixin pm-log-focus {
@@ -21,20 +21,12 @@ $pm-log-weekend-width: 72px;
 }
 
 // -----------------------------------------------------------------------------
-// Grid / Calendar switch (pm header)
-// -----------------------------------------------------------------------------
-.pm-layout-switch-container {
-	display: flex;
-	margin-left: auto;
-}
-
-// -----------------------------------------------------------------------------
 // Toolbar
 // -----------------------------------------------------------------------------
 .pm-log {
-	padding: var(--padding-md, 12px);
+	padding: calc(var(--dk-space) * 3);
 	font-size: var(--text-sm);
-	color: var(--text-color);
+	color: var(--dk-ink);
 }
 
 .pm-log-toolbar {
@@ -43,7 +35,7 @@ $pm-log-weekend-width: 72px;
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
-	margin-bottom: var(--margin-md, 12px);
+	margin-bottom: calc(var(--dk-space) * 3);
 }
 
 .pm-log-nav,
@@ -56,8 +48,9 @@ $pm-log-weekend-width: 72px;
 
 .pm-log-week-label {
 	margin: 0 0 0 6px;
-	font-size: var(--text-lg, 16px);
-	font-weight: var(--weight-semibold, 600);
+	font-size: var(--text-lg);
+	font-weight: var(--dk-weight-semibold);
+	color: var(--dk-ink-title);
 }
 
 .pm-log-employee {
@@ -73,7 +66,8 @@ $pm-log-weekend-width: 72px;
 }
 
 .pm-log-employee-name {
-	font-weight: var(--weight-medium, 500);
+	font-weight: var(--dk-weight-medium);
+	color: var(--dk-ink-title);
 }
 
 .pm-log-status {
@@ -87,35 +81,33 @@ $pm-log-weekend-width: 72px;
 	font-size: var(--text-xs);
 }
 
+// legend swatches (dk-swatch size): assigned = stripes, draft = outline, submitted = fill
 .pm-log-legend-swatch {
-	display: inline-block;
-	width: 22px;
-	height: 14px;
-	border-radius: 4px;
+	box-sizing: border-box;
 
 	&.is-planned {
 		@include pm-log-planned-stripes;
 	}
 
 	&.is-draft {
-		border: 1px solid $pm-log-blue;
-		background: var(--fg-color);
+		border: 1px solid var(--dk-tone-blue);
+		background: var(--dk-surface);
 	}
 
 	&.is-submitted {
-		border: 1px solid $pm-log-blue;
-		background: $pm-log-blue;
+		border: 1px solid var(--dk-tone-blue);
+		background: var(--surface-blue-2);
 	}
 }
 
 // -----------------------------------------------------------------------------
-// Weekly grid
+// Weekly grid (dk-table look: grey header band, hairline rows)
 // -----------------------------------------------------------------------------
 .pm-log-scroll {
 	overflow-x: auto;
-	border: 1px solid var(--border-color);
-	border-radius: $pm-log-radius;
-	background: var(--fg-color);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+	background: var(--dk-surface);
 }
 
 .pm-log-grid {
@@ -129,18 +121,18 @@ $pm-log-weekend-width: 72px;
 	td {
 		padding: 6px;
 		vertical-align: middle;
-		border-bottom: 1px solid var(--border-color);
+		border-bottom: 1px solid var(--dk-line);
 	}
 
 	thead th {
 		font-size: var(--text-xs);
-		font-weight: var(--weight-medium, 500);
-		color: var(--text-muted);
-		background: var(--subtle-fg, var(--bg-light-gray));
+		font-weight: var(--dk-weight-medium);
+		color: var(--dk-ink-meta);
+		background: var(--dk-surface-muted);
 	}
 
 	tbody tr:hover {
-		background: var(--subtle-fg, var(--bg-light-gray));
+		background: var(--dk-surface-muted);
 	}
 
 	tfoot tr:last-child > * {
@@ -151,22 +143,22 @@ $pm-log-weekend-width: 72px;
 .pm-log-label-col {
 	width: 260px;
 	text-align: left;
-	font-weight: normal;
+	font-weight: var(--dk-weight-regular);
 }
 
 .pm-log-day {
 	width: $pm-log-day-width;
-	border-left: 1px solid var(--border-color);
+	border-left: 1px solid var(--dk-line);
 	text-align: center;
 
 	&.is-weekend {
 		width: $pm-log-weekend-width;
-		background: color-mix(in srgb, var(--gray-500) 6%, var(--fg-color));
-		color: var(--text-muted);
+		background: var(--dk-surface-muted);
+		color: var(--dk-ink-meta);
 	}
 
 	&.is-today {
-		background: color-mix(in srgb, var(--blue-500) 6%, var(--fg-color));
+		background: color-mix(in srgb, var(--dk-tone-blue) 6%, var(--dk-surface));
 	}
 }
 
@@ -180,25 +172,25 @@ thead .pm-log-day {
 	.pm-log-daynum {
 		margin-left: 5px;
 		padding: 1px 6px;
-		border-radius: 10px;
+		border-radius: var(--dk-radius-full);
 		font-size: var(--text-sm);
-		font-weight: var(--weight-semibold, 600);
-		color: var(--text-color);
+		font-weight: var(--dk-weight-semibold);
+		color: var(--dk-ink-title);
 	}
 
 	&.is-weekend .pm-log-daynum {
-		color: var(--text-muted);
+		color: var(--dk-ink-meta);
 	}
 
 	&.is-today .pm-log-daynum {
-		background: $pm-log-blue;
-		color: var(--white, #fff);
+		background: var(--surface-blue-2);
+		color: var(--dk-ink-blue);
 	}
 }
 
 .pm-log-total-col {
 	width: 100px;
-	border-left: 1px solid var(--border-color);
+	border-left: 1px solid var(--dk-line);
 	text-align: right;
 }
 
@@ -211,14 +203,15 @@ thead .pm-log-day {
 
 .pm-log-project {
 	font-size: var(--text-xs);
-	color: var(--text-muted);
+	color: var(--dk-ink-meta);
 }
 
 .pm-log-task {
-	font-weight: var(--weight-medium, 500);
-	color: var(--text-color);
+	font-weight: var(--dk-weight-medium);
+	color: var(--dk-ink-title);
 
 	&:hover {
+		color: var(--dk-ink-title);
 		text-decoration: underline;
 	}
 
@@ -234,19 +227,21 @@ thead .pm-log-day {
 	gap: 6px;
 }
 
+// activity type tag: a tint of its (arbitrary) colour, title ink on it
 .pm-log-tag {
 	padding: 1px 6px;
-	border-radius: 8px;
+	border-radius: var(--dk-radius-full);
 	font-size: var(--text-xs);
-	font-weight: var(--weight-medium, 500);
-	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 16%, var(--fg-color));
-	color: color-mix(in srgb, var(--pm-color, var(--gray-500)) 70%, var(--text-color));
+	font-weight: var(--dk-weight-medium);
+	background: color-mix(in srgb, var(--pm-color, var(--dk-tone-gray)) 16%, var(--dk-surface));
+	color: var(--dk-ink-title);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pm-color, var(--dk-tone-gray)) 35%, transparent);
 }
 
 .pm-log-unplanned {
 	font-size: var(--text-xs);
 	font-style: italic;
-	color: var(--text-muted);
+	color: var(--dk-ink-meta);
 }
 
 .pm-log-cell {
@@ -259,11 +254,12 @@ thead .pm-log-day {
 .pm-log-planned {
 	align-self: flex-end;
 	padding: 0 5px;
-	border-radius: 4px;
-	font-size: 10px;
-	font-weight: var(--weight-semibold, 600);
+	border-radius: var(--dk-radius-sm);
+	font-size: var(--text-2xs);
+	font-weight: var(--dk-weight-semibold);
+	font-variant-numeric: tabular-nums;
 	line-height: 14px;
-	color: color-mix(in srgb, var(--blue-500) 80%, var(--text-color));
+	color: var(--dk-ink-blue);
 	@include pm-log-planned-stripes;
 
 	&.is-none {
@@ -279,18 +275,18 @@ thead .pm-log-day {
 	height: 30px;
 	padding: 0 8px;
 	border: 1px solid transparent;
-	border-radius: $pm-log-radius-sm;
-	background: var(--control-bg);
-	color: var(--text-color);
+	border-radius: var(--dk-radius-sm);
+	background: var(--surface-gray-2);
+	color: var(--dk-ink-title);
 	font: inherit;
 	font-size: var(--text-sm);
-	font-weight: var(--weight-semibold, 600);
+	font-weight: var(--dk-weight-semibold);
 	font-variant-numeric: tabular-nums;
 	text-align: right;
 
 	&::placeholder {
-		color: var(--text-light, var(--gray-500));
-		font-weight: normal;
+		color: var(--dk-ink-meta);
+		font-weight: var(--dk-weight-regular);
 	}
 
 	&:focus-visible {
@@ -298,22 +294,22 @@ thead .pm-log-day {
 	}
 
 	&.is-draft {
-		border-color: $pm-log-blue;
-		background: var(--fg-color);
+		border-color: var(--dk-tone-blue);
+		background: var(--dk-surface);
 	}
 
 	&.is-submitted,
 	&.is-submitted:disabled {
-		border-color: $pm-log-blue;
-		background: $pm-log-blue;
-		color: var(--white, #fff);
+		border-color: var(--dk-tone-blue);
+		background: var(--surface-blue-2);
+		color: var(--dk-ink-blue);
 		opacity: 1;
 	}
 
 	&.is-invalid {
-		border-color: var(--red-500);
-		background: var(--bg-red);
-		color: var(--text-on-red, var(--red-600));
+		border-color: var(--dk-tone-red);
+		background: var(--surface-red-2);
+		color: var(--dk-ink-red);
 	}
 
 	&:disabled:not(.is-submitted) {
@@ -329,13 +325,14 @@ thead .pm-log-day {
 	height: 6px;
 	margin-right: 4px;
 	border-radius: 50%;
-	background: $pm-log-blue;
+	background: var(--dk-tone-blue);
 	vertical-align: middle;
 }
 
 .pm-log-row-total {
-	font-weight: var(--weight-semibold, 600);
+	font-weight: var(--dk-weight-semibold);
 	font-variant-numeric: tabular-nums;
+	color: var(--dk-ink-title);
 }
 
 .pm-log-row-planned {
@@ -346,27 +343,17 @@ thead .pm-log-day {
 	padding: 4px 6px;
 }
 
-.pm-log-add-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	color: var(--text-muted);
-
-	&:hover {
-		color: var(--text-color);
-	}
-
-	&:focus-visible {
-		@include pm-log-focus;
-	}
+.pm-log-add-btn:focus-visible {
+	@include pm-log-focus;
 }
 
 .pm-log-day-totals {
-	background: var(--subtle-fg, var(--bg-light-gray));
+	background: var(--dk-surface-muted);
 }
 
 .pm-log-totals-title {
-	font-weight: var(--weight-semibold, 600);
+	font-weight: var(--dk-weight-semibold);
+	color: var(--dk-ink-title);
 }
 
 .pm-log-totals-help {
@@ -383,27 +370,27 @@ thead .pm-log-day {
 		width: 100%;
 		// blue while filling, green within 30 min of the capacity, red over it
 		.pm-bar-fill {
-			background: $pm-log-blue;
+			background: var(--dk-tone-blue);
 		}
 
 		&.pm-level--full .pm-bar-fill {
-			background: var(--green-500);
+			background: var(--dk-tone-green);
 		}
 
 		&.pm-level--over .pm-bar-fill {
-			background: var(--red-500);
+			background: var(--dk-tone-red);
 		}
 	}
 }
 
 .pm-log-day-total {
 	font-size: var(--text-xs);
-	font-weight: var(--weight-semibold, 600);
+	font-weight: var(--dk-weight-semibold);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 
 	&.is-over {
-		color: var(--red-500);
+		color: var(--dk-ink-red);
 	}
 }
 
@@ -411,23 +398,29 @@ thead .pm-log-day {
 	white-space: nowrap;
 
 	.pm-log-week-logged {
-		font-size: var(--text-base, 14px);
-		font-weight: var(--weight-semibold, 600);
+		font-size: var(--text-base);
+		font-weight: var(--dk-weight-semibold);
+		font-variant-numeric: tabular-nums;
+		color: var(--dk-ink-title);
 	}
 
-	.text-muted {
+	.dk-muted {
 		display: block;
 		font-size: var(--text-xs);
 	}
 }
 
+// an empty state inside the grid row / under the cards
 .pm-log-empty {
-	padding: var(--padding-lg, 20px);
+	padding: calc(var(--dk-space) * 4);
+}
+
+td.pm-log-empty {
 	text-align: center;
 }
 
 .pm-log-hint {
-	margin: var(--margin-sm, 8px) 0 0;
+	margin: calc(var(--dk-space) * 2) 0 0;
 	font-size: var(--text-xs);
 }
 
@@ -435,7 +428,7 @@ thead .pm-log-day {
 // Mobile: one day at a time (layout chosen in JS from the container width)
 // -----------------------------------------------------------------------------
 .pm-log--mobile {
-	padding: var(--padding-sm, 8px);
+	padding: calc(var(--dk-space) * 2);
 
 	.pm-log-toolbar {
 		flex-direction: column;
@@ -443,22 +436,32 @@ thead .pm-log-day {
 	}
 
 	.pm-log-week-label {
-		font-size: var(--text-base, 14px);
+		font-size: var(--text-base);
 	}
 
 	.pm-log-employee {
 		min-width: 0;
-		flex: 1;
+		flex: 1 1 100%; // @dokos: its own line, the status and save state under it
+	}
+
+	// touch targets
+	.pm-log-nav .es-button {
+		min-width: 36px;
+		min-height: 36px;
 	}
 }
 
 .pm-log-chips {
+	position: relative; // @dokos: offset parent of the chips (scrollIntoStrip)
 	display: flex;
 	gap: 6px;
 	overflow-x: auto;
 	padding-bottom: 4px;
+	scroll-snap-type: x proximity; // @dokos: 7 chips don't fit a phone, they scroll
+	scrollbar-width: none;
 }
 
+// @dokos: day selector of the phone layout (a pressed button per day, with its total)
 .pm-log-chip {
 	display: flex;
 	flex-direction: column;
@@ -466,34 +469,38 @@ thead .pm-log-day {
 	flex: 1 0 64px;
 	gap: 2px;
 	padding: 6px 4px;
-	border: 1px solid var(--border-color);
-	border-radius: $pm-log-radius;
-	background: var(--fg-color);
-	color: var(--text-color);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+	background: var(--dk-surface);
+	color: var(--dk-ink);
 	font-size: var(--text-xs);
 	cursor: pointer;
+	scroll-snap-align: start; // @dokos
 
 	.pm-log-chip-day {
-		font-weight: var(--weight-semibold, 600);
+		font-weight: var(--dk-weight-semibold);
 		text-transform: capitalize;
 	}
 
 	.pm-log-chip-total {
-		color: var(--text-muted);
+		color: var(--dk-ink-meta);
 		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 
 	&.is-weekend {
-		opacity: 0.75;
+		background: var(--dk-surface-muted);
 	}
 
 	&.is-today .pm-log-chip-day {
-		color: $pm-log-blue;
+		color: var(--dk-ink-blue);
 	}
 
+	// selection: the one place --primary is used in this sheet
 	&[aria-pressed="true"] {
-		border-color: $pm-log-blue;
-		background: $pm-log-blue-soft;
+		border-color: transparent;
+		background: var(--surface-blue-1, var(--dk-surface-muted));
+		box-shadow: inset 0 0 0 1.5px var(--primary);
 	}
 
 	&:focus-visible {
@@ -505,17 +512,17 @@ thead .pm-log-day {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-	margin-top: var(--margin-md, 12px);
+	margin-top: calc(var(--dk-space) * 3);
 }
 
 .pm-log-card {
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
-	padding: 12px;
-	border: 1px solid var(--border-color);
-	border-radius: $pm-log-radius;
-	background: var(--fg-color);
+	padding: calc(var(--dk-space) * 3);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+	background: var(--dk-surface);
 }
 
 .pm-log-card-head {
@@ -531,6 +538,7 @@ thead .pm-log-day {
 	}
 }
 
+// @dokos: −/+ number spinner around a cell input (not a step sequence)
 .pm-log-stepper {
 	display: flex;
 	align-items: center;
@@ -539,14 +547,14 @@ thead .pm-log-day {
 	.pm-log-input {
 		flex: 1;
 		height: 40px;
-		font-size: var(--text-base, 14px);
+		font-size: var(--text-base);
 		text-align: center;
 	}
 
 	.pm-log-step {
 		min-width: 40px;
-		height: 40px;
-		font-size: var(--text-lg, 16px);
+		min-height: 40px;
+		font-size: var(--text-lg);
 	}
 }
 
@@ -554,6 +562,10 @@ thead .pm-log-day {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 6px;
+
+	.es-button {
+		min-height: 32px;
+	}
 }
 
 .pm-log-mobile-footer {
@@ -563,12 +575,17 @@ thead .pm-log-day {
 	align-items: center;
 	justify-content: space-between;
 	gap: 10px;
-	margin-top: var(--margin-md, 12px);
-	padding: 10px 12px;
-	border-top: 1px solid var(--border-color);
-	background: var(--fg-color);
+	margin-top: calc(var(--dk-space) * 3);
+	padding: calc(var(--dk-space) * 2.5) calc(var(--dk-space) * 3);
+	border-top: 1px solid var(--dk-line);
+	background: var(--dk-surface);
 
-	.pm-log-week-total .text-muted {
+	.pm-log-week-total .dk-muted {
 		display: inline;
 	}
+}
+
+// @dokos: the empty-week state sits inside the grid / the card list: no tall min-height
+.pm-log-empty .pm-empty-week {
+	min-height: 0;
 }

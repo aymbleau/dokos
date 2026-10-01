@@ -662,7 +662,8 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 					? __("Balanced")
 					: __("Out of balance by {0}", [format_currency(Math.abs(difference), currency)]),
 				icon: balanced ? "check" : "triangle-alert",
-				theme: balanced ? "green" : "amber",
+				// @dokos: coloured by the shared status map (Balanced → green, Unbalanced → red)
+				theme: erpnext.dokos.je_ui.status_theme(balanced ? "Balanced" : "Unbalanced"),
 			})
 			.appendTo($status);
 		if (this.is_readonly()) {
@@ -1222,7 +1223,7 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 		const liked = frappe.ui.is_liked(template);
 		const $card = $(`
 			<div class="je-card" style="--je-card-accent:${frappe.utils.escape_html(
-				template.color || "var(--border-color)"
+				template.color || "var(--dk-line)" // @dokos: Espresso alias, not the legacy --border-color
 			)}">
 				<div class="je-card-main">
 					<div class="je-card-title"></div>
