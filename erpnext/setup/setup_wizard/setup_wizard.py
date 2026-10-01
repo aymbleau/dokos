@@ -11,32 +11,47 @@ from .operations import install_fixtures as fixtures
 def get_setup_stages(args=None):
 	stages = [
 		{
-			"status": _("Installing presets"),
-			"fail_msg": _("Failed to install presets"),
-			"tasks": [{"fn": stage_fixtures, "args": args, "fail_msg": _("Failed to install presets")}],
+			"status": _("Setting up the basics"),
+			"fail_msg": _("We couldn't set up the basics"),
+			"tasks": [{"fn": stage_fixtures, "args": args, "fail_msg": _("We couldn't set up the basics")}],
 		},
 		{
-			"status": _("Setting up company"),
-			"fail_msg": _("Failed to setup company"),
-			"tasks": [{"fn": setup_company, "args": args, "fail_msg": _("Failed to setup company")}],
+			"status": _("Creating your company"),
+			"fail_msg": _("We couldn't create your company"),
+			"tasks": [{"fn": setup_company, "args": args, "fail_msg": _("We couldn't create your company")}],
 		},
 		{
-			"status": _("Setting defaults"),
-			"fail_msg": _("Failed to set defaults"),
+			"status": _("Applying recommended settings"),
+			"fail_msg": _("We couldn't apply the recommended settings"),
 			"tasks": [
-				{"fn": setup_defaults, "args": args, "fail_msg": _("Failed to setup defaults")},
+				{
+					"fn": setup_defaults,
+					"args": args,
+					"fail_msg": _("We couldn't apply the recommended settings"),
+				},
+			],
+		},
+		{
+			"status": _("Personalizing your setup"),
+			"fail_msg": _("We couldn't personalize your setup"),
+			"tasks": [
+				{
+					"fn": capture_user_persona,
+					"args": args,
+					"fail_msg": _("We couldn't personalize your setup"),
+				}
 			],
 		},
 	]
 
-	# if args.get("setup_demo"): @dokos
-	# 	stages.append(
-	# 		{
-	# 			"status": _("Creating demo data"),
-	# 			"fail_msg": _("Failed to create demo data"),
-	# 			"tasks": [{"fn": setup_demo, "args": args, "fail_msg": _("Failed to create demo data")}],
-	# 		}
-	# 	)
+	if args.get("setup_demo"):
+		stages.append(
+			{
+				"status": _("Adding demo data"),
+				"fail_msg": _("We couldn't add the demo data"),
+				"tasks": [{"fn": setup_demo, "args": args, "fail_msg": _("We couldn't add the demo data")}],
+			}
+		)
 
 	return stages
 
