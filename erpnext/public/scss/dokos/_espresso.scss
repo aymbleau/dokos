@@ -643,10 +643,12 @@
 // button (+ spinner)
 // ---------------------------------------------------------------------------------------------
 .es-button {
-	--bt-solid-bg: var(--es-solid-bg);
-	--bt-solid-bg-hover: var(--surface-gray-6);
-	--bt-solid-bg-active: var(--surface-gray-5);
-	--bt-solid-fg: var(--es-solid-fg);
+	// v5 desk: primary actions are Dodock navy (btn-primary), not develop's near-black — a solid
+	// façade button must read as the same kind of action as the form's own Save button.
+	--bt-solid-bg: var(--primary);
+	--bt-solid-bg-hover: color-mix(in oklab, var(--primary) 88%, var(--dk-ink-title));
+	--bt-solid-bg-active: color-mix(in oklab, var(--primary) 80%, var(--dk-ink-title));
+	--bt-solid-fg: var(--ink-white, var(--surface-white));
 	--bt-fill-bg: var(--surface-gray-2);
 	--bt-fill-bg-hover: var(--surface-gray-3);
 	--bt-fill-bg-active: var(--surface-gray-4);
