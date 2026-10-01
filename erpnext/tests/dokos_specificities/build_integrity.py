@@ -308,6 +308,62 @@ class TestDokosErpnextBundleImports(ERPNextTestSuite):
 		)
 
 
+class TestDokosScssBundleImports(ERPNextTestSuite):
+	"""@dokos: every SCSS partial must stay reachable from a ``*.bundle.scss`` entry point.
+
+	erpnext.bundle.scss is the stylesheet twin of erpnext.bundle.js: upstream's version is
+	four lines, dokos appends one ``@import`` per front-end feature. PR #59376 (Customer
+	Overview) re-imported the upstream file to add ``./customer_overview`` and dropped all
+	14 dokos imports below it — the PM view, bank reconciliation manager, item/project/
+	quality/work-order dashboards, VAT tool, payment entry, payment collection, journal
+	entry and supply coverage panels. Nothing raises: the features render unstyled.
+
+	Assert reachability instead of a named list, so a partial added tomorrow is covered too.
+	"""
+
+	# @dokos: partials deliberately not bundled. Keep this tiny and justified.
+	UNBUNDLED: ClassVar[set] = {
+		# upstream leftover of the shopping cart (moved to webshop); referenced by nothing
+		"scss/shopping_cart.scss",
+	}
+
+	def test_every_scss_partial_is_bundled(self):
+		import glob
+		import os
+		import re
+
+		public = os.path.join(frappe.get_app_path("erpnext"), "public")
+		files = {
+			os.path.relpath(p, public): p
+			for p in glob.glob(os.path.join(public, "**", "*.scss"), recursive=True)
+			if "node_modules" not in p
+		}
+		import_re = re.compile(r"""@(?:import|use)\s+["']([^"']+)["']""")
+
+		def resolve(src, target):
+			base = os.path.normpath(os.path.join(os.path.dirname(src), target))
+			head, tail = os.path.split(base)
+			for candidate in (f"{base}.scss", os.path.join(head, f"_{tail}.scss"), base):
+				rel = os.path.relpath(candidate, public)
+				if rel in files:
+					return rel
+
+		reached = set()
+		pending = [rel for rel in files if rel.endswith(".bundle.scss")]
+		while pending:
+			rel = pending.pop()
+			if rel in reached:
+				continue
+			reached.add(rel)
+			with open(files[rel]) as f:
+				for target in import_re.findall(f.read()):
+					if (dep := resolve(files[rel], target)) and dep not in reached:
+						pending.append(dep)
+
+		orphans = sorted(set(files) - reached - self.UNBUNDLED)
+		self.assertEqual(orphans, [], f"SCSS partials no bundle imports (styles silently lost): {orphans}")
+
+
 class TestDokosWorkspaceFixtureIntegrity(ERPNextTestSuite):
 	"""@dokos: workspace / desktop-icon JSON fixtures are a marker-less clobber hotspot.
 

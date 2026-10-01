@@ -59,6 +59,7 @@ web_include_icons = [
 
 doctype_js = {
 	"Address": "public/js/address.js",
+	"Customer": "public/js/customer_overview.js",
 	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
 	# @dokos: the _ui façade must load FIRST — the overlay calls erpnext.dokos.je_ui at render
 	# time. It is a separate file so the overlay stays byte-identical across branches; only the
