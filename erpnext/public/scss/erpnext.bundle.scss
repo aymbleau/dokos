@@ -3,18 +3,4 @@
 @import "./dokos/espresso"; // @dokos: shared Espresso layer (--dk-* aliases + dk-* primitives) — keep before the component sheets
 @import "./quick_payment_panel"; // @dokos
 @import "./point-of-sale";
-@import "../js/projects/pm/ProjectManagementView";
-@import "../js/bank_reconciliation_manager/bank_reconciliation_manager";
-@import "./item/item_pricing_dashboard"; // @dokos
-@import "./item/party_item_manager"; // @dokos
-@import "./project/project_task_manager"; // @dokos
-@import "./project/project_dashboard"; // @dokos
-@import "./quality_management/quality_goal"; // @dokos
-@import "./quality_management/quality_procedure"; // @dokos
-@import "./manufacturing/work_order_operator_dashboard"; // @dokos
-@import "./manufacturing/bom_definition_vs_actual"; // @dokos
-@import "./vat_configuration_tool"; // @dokos
-@import "./booking_credit_dashboard"; // @dokos
-@import "./payment_entry"; // @dokos: balance-bar UX layer
-@import "./journal_entry"; // @dokos: journal entry ledger UX layer
-@import "./supply_coverage"; // @dokos: supply & coverage timeline panel
+@import "./customer_overview";
