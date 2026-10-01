@@ -720,6 +720,12 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
   public/js/{accounts,stock}/ is imported" guard)
 - same 8-import block dropped again by PR #59395 (tail-appended
   subcontracting_inward_report_filters pasted over it)  -> HERE (TestDokosErpnextBundleImports)
+- erpnext.bundle.scss keeps its 14 dokos partial imports (PR #59376 re-imported the
+  upstream file to add ./customer_overview and dropped them all; features render
+  unstyled) -> HERE (TestDokosScssBundleImports; structural "every SCSS partial is
+  reachable from a *.bundle.scss" guard)
+- same port dropped the @dokos Journal Entry / Payment Entry doctype_js entries
+  -> HERE (existing journal_entry_ux / payment_entry hook guards)
 
 Postgres zero-divisor guards (PR #56368)
 - get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
@@ -884,6 +890,7 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosPackageJsonIntegrity,
 	TestDokosPatchesTxtIntegrity,
 	TestDokosPyprojectDependencies,
+	TestDokosScssBundleImports,
 	TestDokosWorkspaceFixtureIntegrity,
 )
 from erpnext.tests.dokos_specificities.client_scripts import TestDokosClientScriptIntegrity
@@ -1156,5 +1163,6 @@ __all__ = [
 	"TestDokosUtilitiesProductPort",
 	"TestDokosWeeklyTimesheetBucketing",
 	"TestDokosWorkOrderPreviewRoute",
+	"TestDokosScssBundleImports",
 	"TestDokosWorkspaceFixtureIntegrity",
 ]
