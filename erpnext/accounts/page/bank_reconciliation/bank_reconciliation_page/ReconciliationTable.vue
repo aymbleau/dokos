@@ -2,6 +2,7 @@
 	<div class="rec-table">
 		<div v-if="searchFields.length || togglableColumns.length" class="rec-table__toolbar">
 			<div v-if="searchFields.length" class="rec-search">
+				<span class="rec-search__icon" aria-hidden="true" v-html="icons.search"></span>
 				<input
 					v-model="searchQuery"
 					type="text"
@@ -13,14 +14,13 @@
 			<div v-if="togglableColumns.length" ref="columnsMenuRef" class="rec-columns">
 				<button
 					type="button"
-					class="rec-columns__btn"
+					class="es-button rec-columns__btn"
+					data-variant="ghost"
 					:aria-label="__('Configure columns')"
 					:aria-expanded="columnsMenuOpen"
 					@click.stop="columnsMenuOpen = !columnsMenuOpen"
-				>
-					<i class="uil uil-setting"></i>
-					<span>{{ __("Columns") }}</span>
-				</button>
+					v-html="icons.columns + columnsLabelHtml"
+				></button>
 				<div v-if="columnsMenuOpen" class="rec-columns__menu" role="menu">
 					<label v-for="col in togglableColumns" :key="col.field" class="rec-columns__item">
 						<input
@@ -34,8 +34,8 @@
 			</div>
 		</div>
 
-		<div class="rec-table__scroll">
-			<table class="rec-table__table">
+		<div class="dk-table-wrap rec-table__scroll">
+			<table class="dk-table rec-table__table">
 				<thead>
 					<tr>
 						<th v-if="selectable" class="rec-table__select-cell">
@@ -52,7 +52,7 @@
 							:key="col.field"
 							:class="[
 								'rec-table__th',
-								col.align === 'right' && 'rec-table__cell--right',
+								col.align === 'right' && 'dk-r rec-table__cell--right',
 								col.align === 'center' && 'rec-table__cell--center',
 								col.sortable && 'rec-table__th--sortable',
 							]"
@@ -65,7 +65,12 @@
 								@click="toggleSort(col.field)"
 							>
 								<span>{{ col.label }}</span>
-								<i class="uil rec-table__sort-icon" :class="sortIconClass(col.field)"></i>
+								<span
+									class="rec-table__sort-icon"
+									:class="{ 'rec-table__sort-icon--idle': sortField !== col.field }"
+									aria-hidden="true"
+									v-html="sortIcon(col.field)"
+								></span>
 							</button>
 							<template v-else>{{ col.label }}</template>
 						</th>
@@ -75,7 +80,11 @@
 					<tr
 						v-for="row in sortedRows"
 						:key="row[rowKey]"
-						:class="['rec-table__row', isSelected(row) && 'rec-table__row--selected']"
+						:class="[
+							'rec-table__row',
+							selectable && 'dk-clickable',
+							isSelected(row) && 'dk-selected rec-table__row--selected',
+						]"
 						:aria-selected="selectable ? isSelected(row) : undefined"
 						@click="selectable && toggleRow(row)"
 					>
@@ -92,10 +101,10 @@
 							:key="col.field"
 							:class="[
 								'rec-table__td',
-								col.align === 'right' && 'rec-table__cell--right',
+								col.align === 'right' && 'dk-r rec-table__cell--right',
 								col.align === 'center' && 'rec-table__cell--center',
 								col.primary && 'rec-table__cell--primary',
-								col.numeric && 'rec-table__cell--numeric',
+								col.numeric && 'dk-num rec-table__cell--numeric',
 							]"
 							@click="col.noSelect ? $event.stopPropagation() : null"
 						>
@@ -103,10 +112,12 @@
 							<span v-else>{{ renderCell(col, row) }}</span>
 						</td>
 					</tr>
-					<tr v-if="!sortedRows.length">
-						<td :colspan="visibleColumns.length + (selectable ? 1 : 0)" class="rec-table__empty">
-							{{ emptyMessage }}
-						</td>
+					<tr v-if="!sortedRows.length" class="rec-table__empty-row">
+						<td
+							:colspan="visibleColumns.length + (selectable ? 1 : 0)"
+							class="rec-table__empty"
+							v-html="emptyStateHtml"
+						></td>
 					</tr>
 				</tbody>
 			</table>
@@ -195,10 +206,27 @@ function ariaSort(field) {
 	return sortDir.value === "asc" ? "ascending" : "descending";
 }
 
-function sortIconClass(field) {
-	if (sortField.value !== field) return "uil-sort";
-	return sortDir.value === "asc" ? "uil-angle-up" : "uil-angle-down";
+// @dokos: Espresso (lucide) icons instead of Unicons
+const icon = (name) => frappe.utils.icon(name, "sm", "", "", "", true);
+const icons = {
+	search: icon("search"),
+	columns: icon("settings-2"),
+};
+const columnsLabelHtml = `<span class="es-button__label">${frappe.utils.escape_html(__("Columns"))}</span>`;
+
+function sortIcon(field) {
+	if (sortField.value !== field) return icon("chevrons-up-down");
+	return icon(sortDir.value === "asc" ? "chevron-up" : "chevron-down");
 }
+
+// @dokos: the framework empty state for an empty table
+const emptyStateHtml = computed(
+	() =>
+		erpnext.dokos.ui.empty_state({
+			icon: "inbox",
+			title: emptyMessage.value,
+		})[0].outerHTML
+);
 
 const emptyMessage = computed(() => {
 	if (props.rows.length && searchQuery.value) return __("No match for your search");
@@ -309,17 +337,18 @@ watch(
 </script>
 
 <style lang="scss" scoped>
+/* @dokos: dk-table / es-button primitives; only the toolbar, sorting and sticky header are local */
 .rec-table {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: calc(var(--dk-space) * 2);
 }
 
 .rec-table__toolbar {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 8px;
+	gap: calc(var(--dk-space) * 2);
 }
 
 .rec-columns {
@@ -327,54 +356,36 @@ watch(
 	margin-left: auto;
 }
 
-.rec-columns__btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 6px 10px;
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--text-muted);
-	background: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-	cursor: pointer;
-	transition: color 0.15s, border-color 0.15s;
-
-	&:hover {
-		color: var(--text-color);
-		border-color: var(--text-muted);
-	}
-}
-
+// floating layer: the one place in this page that takes a shadow
 .rec-columns__menu {
 	position: absolute;
-	top: calc(100% + 4px);
+	top: calc(100% + var(--dk-space));
 	right: 0;
 	z-index: 10;
 	min-width: 180px;
 	max-height: 300px;
 	overflow-y: auto;
-	padding: 6px;
-	background: var(--fg-color);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
+	padding: calc(var(--dk-space) * 1.5);
+	background: var(--dk-surface);
+	border: 1px solid var(--dk-line);
+	border-radius: var(--dk-radius-md);
+	box-shadow: var(--dk-shadow-lg);
 }
 
 .rec-columns__item {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	padding: 6px 8px;
+	gap: calc(var(--dk-space) * 2);
+	padding: calc(var(--dk-space) * 1.5) calc(var(--dk-space) * 2);
 	margin: 0;
-	font-size: 13px;
-	font-weight: 400;
-	color: var(--text-color);
-	border-radius: var(--border-radius);
+	font-size: var(--text-sm);
+	font-weight: var(--dk-weight-regular);
+	color: var(--dk-ink);
+	border-radius: var(--dk-radius-sm);
 	cursor: pointer;
 
 	&:hover {
-		background: var(--bg-blue);
+		background: var(--dk-surface-muted);
 	}
 
 	input {
@@ -386,67 +397,54 @@ watch(
 	position: relative;
 	width: 100%;
 	max-width: 280px;
+}
 
-	&::after {
-		content: "";
-		position: absolute;
-		top: 0;
-		bottom: 0;
-		right: 10px;
-		width: 1em;
-		background-repeat: no-repeat;
-		background-position: right center;
-		pointer-events: none;
-		opacity: 0.6;
-		background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500"><g transform="translate(-4 -560)"><path d="M233 615A154 154 0 0 0 79 769a154 154 0 0 0 154 154 154 154 0 0 0 154-154 154 154 0 0 0-154-154Zm0 27a130 127 0 0 1 130 127 130 127 0 0 1-130 127 130 127 0 0 1-130-127 130 127 0 0 1 130-127Z"/><rect width="173" height="36.2" x="795" y="320" rx="33.2" ry="18.1" transform="rotate(49) skewX(12)"/></g></svg>');
-	}
+.rec-search__icon {
+	position: absolute;
+	top: 50%;
+	right: calc(var(--dk-space) * 2.5);
+	display: inline-flex;
+	color: var(--dk-ink-meta);
+	transform: translateY(-50%);
+	pointer-events: none;
 }
 
 .rec-search__input {
 	width: 100%;
-	padding: 6px 28px 6px 10px;
-	font-size: 13px;
-	color: var(--text-color);
-	background: var(--control-bg);
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius);
-	transition: border-color 0.15s;
+	padding: calc(var(--dk-space) * 1.5) calc(var(--dk-space) * 8) calc(var(--dk-space) * 1.5)
+		calc(var(--dk-space) * 2.5);
+	font-size: var(--text-sm);
+	color: var(--dk-ink);
+	background: var(--surface-gray-2);
+	border: 1px solid transparent;
+	border-radius: var(--dk-radius-sm);
+
+	&::placeholder {
+		color: var(--dk-ink-meta);
+	}
 
 	&:focus {
 		outline: none;
-		border-color: var(--primary);
-		box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.12);
+		background: var(--dk-surface);
+		border-color: var(--dk-line-strong);
 	}
 }
 
 .rec-table__scroll {
 	max-height: 460px;
 	overflow-y: auto;
-	border: 1px solid var(--border-color);
-	border-radius: var(--border-radius-md);
-	background: var(--fg-color);
 }
 
-.rec-table__table {
-	width: 100%;
-	border-collapse: collapse;
-	font-size: 13px;
-}
-
-.rec-table__th {
+// sticky header band inside the scrolling wrapper
+.rec-table__th,
+.rec-table__select-cell {
 	position: sticky;
 	top: 0;
 	z-index: 1;
-	text-align: left;
-	font-size: 11px;
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.03em;
-	color: var(--text-muted);
-	background: var(--bg-color);
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--border-color);
-	white-space: nowrap;
+}
+
+tbody .rec-table__select-cell {
+	position: static;
 }
 
 .rec-table__th--sortable {
@@ -464,57 +462,30 @@ watch(
 .rec-table__sort {
 	display: inline-flex;
 	align-items: center;
-	gap: 2px;
+	gap: calc(var(--dk-space) * 0.5);
 	width: 100%;
-	padding: 8px 12px;
+	padding: calc(var(--dk-space) * 1.5) calc(var(--dk-space) * 2.5);
 	font: inherit;
-	text-transform: inherit;
-	letter-spacing: inherit;
 	color: inherit;
 	background: transparent;
 	border: none;
 	cursor: pointer;
 
 	&:hover {
-		color: var(--text-color);
+		color: var(--dk-ink-title);
 	}
 }
 
 .rec-table__sort-icon {
-	font-size: 14px;
-	opacity: 0.7;
+	display: inline-flex;
 
-	&.uil-sort {
-		opacity: 0.4;
+	&--idle {
+		opacity: 0.5;
 	}
 }
 
-.rec-table__row {
-	cursor: pointer;
-	transition: background 0.12s;
-
-	&:hover {
-		background: var(--bg-blue);
-	}
-
-	&--selected {
-		background: var(--bg-blue);
-
-		.rec-table__cell--primary {
-			color: var(--primary);
-		}
-	}
-}
-
-.rec-table__td {
-	padding: 8px 12px;
-	border-bottom: 1px solid var(--border-color);
-	color: var(--text-color);
-	vertical-align: middle;
-}
-
-.rec-table__cell--right {
-	text-align: right;
+.rec-table__row--selected .rec-table__cell--primary {
+	color: var(--primary);
 }
 
 .rec-table__cell--center {
@@ -522,19 +493,16 @@ watch(
 }
 
 .rec-table__cell--primary {
-	font-weight: 600;
+	font-weight: var(--dk-weight-medium);
 }
 
 .rec-table__cell--numeric {
-	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
 }
 
 .rec-table__select-cell {
 	width: 36px;
-	padding: 8px 0 8px 12px;
 	text-align: center;
-	vertical-align: middle;
 
 	input {
 		cursor: pointer;
@@ -542,15 +510,12 @@ watch(
 }
 
 .rec-table__empty {
-	padding: 40px 12px;
-	text-align: center;
-	color: var(--text-muted);
+	padding: calc(var(--dk-space) * 4);
 }
 
 .rec-table__footer {
-	font-size: 11px;
-	color: var(--text-muted);
+	font-size: var(--text-xs);
+	color: var(--dk-ink-meta);
 	text-align: right;
-	padding-right: 2px;
 }
 </style>

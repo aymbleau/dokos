@@ -62,6 +62,14 @@ const datePart = (value) => (value ? String(value).slice(0, 10) : null);
 /** Whole days between two local midnights (rounded: a DST day lasts 23 or 25 hours). */
 const dayDelta = (from, to) => Math.round(moment(to).diff(moment(from), "hours") / 24);
 
+/** @dokos: "Over" pill of an employee over capacity on at least one day (red = needs action). */
+const overPill = () =>
+	erpnext.dokos.ui.pill({
+		label: __("Over", null, "PM View"),
+		theme: "red",
+		title: __("Over capacity on at least one day", null, "PM View"),
+	})[0];
+
 /** @dokos */
 export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	eventSources = [];
@@ -121,6 +129,15 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	setupLegend(container) {
 		this.legendContainer = container;
 		this.renderLegend();
+	}
+
+	/** @override @dokos: the timeline periods (same views as before, now an es-tab-buttons). */
+	getPeriodViews() {
+		return [
+			["pmWeek", __("Week")],
+			["pm2Weeks", __("2 weeks", null, "PM View")],
+			["pmMonth", __("Month")],
+		];
 	}
 
 	// -------------------------------------------------------------------------------
@@ -498,7 +515,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			headerToolbar: {
 				left: "prev,next today",
 				center: "title",
-				right: "pmWeek,pm2Weeks,pmMonth",
+				right: "", // @dokos: period switch in the view header (setupPeriodSwitch)
 			},
 
 			editable: true,
@@ -698,11 +715,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				})
 			),
 			over
-				? h("span", {
-						class: "pm-pill pm-pill--red",
-						title: __("Over capacity on at least one day", null, "PM View"),
-						text: __("Over", null, "PM View"),
-				  })
+				? overPill() // @dokos: es-badge through the status map
 				: null,
 			extra
 				? h(
@@ -751,11 +764,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				activityType ? h("span", { class: "pm-cell-sub ellipsis", text: __(activityType) }) : null
 			),
 			over
-				? h("span", {
-						class: "pm-pill pm-pill--red",
-						title: __("Over capacity on at least one day", null, "PM View"),
-						text: __("Over", null, "PM View"),
-				  })
+				? overPill() // @dokos: es-badge through the status map
 				: null
 		);
 	}
@@ -814,17 +823,26 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 	renderPlannedCell(resource) {
 		const props = resource.extendedProps;
-		const text = (value, cls = "") => h("span", { class: `pm-planned ${cls}`, text: value });
+		// @dokos: the full value as a tooltip, the column cuts a long one with an ellipsis
+		const text = (value, cls = "") =>
+			h("span", { class: `pm-planned ${cls}`, text: value, title: value || null });
 		switch (props.kind) {
 			case "project": {
 				const { allocated_hours: allocated, planned_hours: planned } = props.project;
-				// @dokos: "—" instead of "0h of 0h", so rows with work stand out
+				// @dokos: "—" instead of "0h of 0h", so rows with work stand out. The words are
+				// the tooltip and the accessible name only: "Nothing planned" clipped in the
+				// 90px column ("ien de planifié").
 				if (!allocated && !planned) {
+					const nothing = __("Nothing planned", null, "PM View");
 					return h(
 						"div",
-						{ class: "pm-planned-stack" },
-						text("—", "pm-planned-main pm-planned-empty"),
-						text(__("Nothing planned", null, "PM View"), "pm-planned-sub")
+						{ class: "pm-planned-stack", title: nothing },
+						h("span", {
+							class: "pm-planned pm-planned-main pm-planned-empty",
+							text: "—",
+							attrs: { "aria-hidden": "true" },
+						}),
+						h("span", { class: "sr-only", text: nothing })
 					);
 				}
 				const ratio = planned ? Math.min(1, allocated / planned) : 1;
@@ -987,24 +1005,20 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				used.set(ev.activity_type, activityColor(ev.activity_type, ev.activity_color));
 			}
 		}
-		for (const [name, color] of used) {
-			container.append(
-				h(
-					"span",
-					{ class: "pm-legend-item" },
-					swatch(color),
-					h("span", { class: "legend-label", text: __(name) })
-				)
-			);
-		}
-		// @dokos: every mark of the timeline, each one distinct without color
+		// @dokos: dk-legend row items (the container is a .dk-legend)
 		const item = (mark, label) =>
 			h("span", { class: "pm-legend-item" }, mark, h("span", { class: "legend-label", text: label }));
+		for (const [name, color] of used) container.append(item(swatch(color), __(name)));
+		// @dokos: every mark of the timeline, each one distinct without color
 		const box = (cls) => h("span", { class: `pm-swatch ${cls}`, attrs: { "aria-hidden": "true" } });
 		container.append(
 			item(box("pm-swatch--unassigned"), __("Unassigned", null, "PM View")),
 			item(
-				h("span", { class: "pm-swatch pm-swatch--over" }, overMark(false)),
+				h(
+					"span",
+					{ class: "pm-swatch pm-swatch--over", attrs: { "aria-hidden": "true" } },
+					overMark(false)
+				),
 				__("Over capacity", null, "PM View")
 			),
 			item(box("pm-swatch--weekend"), __("Weekend", null, "PM View"))

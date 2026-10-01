@@ -1,22 +1,6 @@
 <template>
-	<div class="flex flex-wrap justify-center align-center">
-		<div class="balance-info-card">
-			<div class="text-center balance-info-box">
-				<div class="balance-info">
-					<p class="strong">{{ transaction_initial_balance }}</p>
-					<p>{{ __("Initial balance") }}</p>
-				</div>
-			</div>
-		</div>
-		<div class="balance-info-card">
-			<div class="text-center balance-info-box">
-				<div class="balance-info">
-					<p class="strong">{{ transaction_final_balance }}</p>
-					<p>{{ __("Final balance") }}</p>
-				</div>
-			</div>
-		</div>
-	</div>
+	<!-- @dokos: one full-width stat row (dk-stat) — period balances, then the selection recap -->
+	<div class="dk-stat-grid bank-reconciliation-info" v-html="stats_html"></div>
 </template>
 
 <script>
@@ -35,12 +19,71 @@ export default {
 			type: String,
 			default: null,
 		},
+		// @dokos: the bank account's currency, shared by every amount on the page
+		currency: {
+			type: String,
+			default: null,
+		},
+		selected_transactions: {
+			type: Array,
+			default: () => [],
+		},
+		selected_documents: {
+			type: Array,
+			default: () => [],
+		},
 	},
 	data() {
 		return {
 			transaction_initial_balance: 0,
 			transaction_final_balance: 0,
+			balance_currency: null,
 		};
+	},
+	computed: {
+		// @dokos: amounts are formatted here, in one currency format, rather than taken
+		// pre-formatted from the server (which printed "0,00" next to the client's "€ 0,000")
+		amount_currency() {
+			return this.currency || this.balance_currency || this.selected_transactions[0]?.currency;
+		},
+		transactions_amount() {
+			return Math.abs(this.selected_transactions.reduce((total, row) => total + flt(row.amount), 0));
+		},
+		documents_amount() {
+			return Math.abs(this.selected_documents.reduce((total, row) => total + flt(row.amount), 0));
+		},
+		difference() {
+			return this.transactions_amount - this.documents_amount;
+		},
+		is_balanced() {
+			const precision =
+				cint(frappe.boot.sysdefaults && frappe.boot.sysdefaults.currency_precision) || 2;
+			return (
+				this.transactions_amount > 0 &&
+				this.documents_amount > 0 &&
+				flt(this.difference, precision) === 0
+			);
+		},
+		difference_tone() {
+			if (!this.selected_transactions.length || !this.selected_documents.length) return null;
+			return this.is_balanced ? "green" : "amber";
+		},
+		stats_html() {
+			const money = (value) => erpnext.dokos.ui.format_money(value, this.amount_currency);
+			return [
+				{ label: __("Initial balance"), value: money(this.transaction_initial_balance) },
+				{ label: __("Final balance"), value: money(this.transaction_final_balance) },
+				{ label: __("Bank Transactions"), value: money(this.transactions_amount) },
+				{ label: __("Documents"), value: money(this.documents_amount) },
+				{
+					label: this.is_balanced ? __("Balanced") : __("Difference"),
+					value: money(Math.abs(this.difference)),
+					tone: this.difference_tone,
+				},
+			]
+				.map((stat) => erpnext.dokos.ui.stat.html(stat))
+				.join("");
+		},
 	},
 	mounted() {
 		this.get_initial_balance();
@@ -71,7 +114,8 @@ export default {
 					)
 					.then((r) => {
 						if (r) {
-							this.transaction_initial_balance = r.formatted_balance;
+							this.transaction_initial_balance = flt(r.balance);
+							this.balance_currency = r.currency || this.balance_currency;
 						}
 					});
 			}
@@ -88,7 +132,8 @@ export default {
 					)
 					.then((r) => {
 						if (r) {
-							this.transaction_final_balance = r.formatted_balance;
+							this.transaction_final_balance = flt(r.balance);
+							this.balance_currency = r.currency || this.balance_currency;
 						}
 					});
 			}
@@ -96,29 +141,3 @@ export default {
 	},
 };
 </script>
-
-<style lang="scss" scoped>
-.balance-info-card {
-	width: 25%;
-	padding-right: 15px;
-	padding-bottom: 15px;
-	position: relative;
-	margin: 5px;
-
-	.balance-info-box {
-		background: var(--fg-color);
-		border: 1px solid var(--border-color);
-		border-radius: var(--border-radius-md);
-	}
-
-	.balance-info {
-		p {
-			margin: 5px 0px;
-		}
-
-		p.strong {
-			font-variant-numeric: tabular-nums;
-		}
-	}
-}
-</style>

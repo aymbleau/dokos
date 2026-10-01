@@ -23,7 +23,8 @@ export function show_auto_reconciliation_proposals(proposals, on_done) {
 			{
 				fieldtype: "HTML",
 				fieldname: "intro",
-				options: `<p class="text-muted small">${__(
+				// @dokos: Espresso layer — the bank-reconciliation page styles .rec-proposals
+				options: `<p class="dk-muted">${__(
 					"These bank transactions quote invoices of several parties. Each checked party gets its own payment, starting with the oldest due date. Nothing is saved before validation."
 				)}</p>`,
 			},
@@ -92,22 +93,25 @@ function render_proposal(proposal, index, selection) {
 	const has_remaining = selection.checked && remaining > 0;
 	const amount = flt(proposal.amount);
 
+	const money = (value) => erpnext.dokos.ui.format_money(value, currency);
+
+	// @dokos: dk-card + dk-table + amber alert instead of inline styles and legacy colour vars
 	const rows = proposal.groups
 		.map((group, group_index) => {
 			const group_id = `${proposal_id}-group-${group_index}`;
 			const allocation = allocations[group_index];
 			return `
 			<tr>
-				<td style="width: 32px">
+				<td class="rec-proposals__check">
 					<input type="checkbox" id="${group_id}" data-proposal="${index}" data-group="${group_index}"
 						${selection.checked && selection.groups[group_index] ? "checked" : ""}
 						${selection.checked ? "" : "disabled"}>
 				</td>
 				<td>
-					<label for="${group_id}" class="mb-0" style="cursor: pointer; font-weight: normal">
-						<span style="font-weight: 500">${frappe.utils.escape_html(group.party_name || group.party)}</span>
-						<span class="text-muted">· ${get_party_type_label(group.party_type)}</span>
-						<div class="text-muted small">${group.documents
+					<label for="${group_id}" class="rec-proposals__label">
+						<span class="rec-proposals__party">${frappe.utils.escape_html(group.party_name || group.party)}</span>
+						<span class="dk-muted">· ${get_party_type_label(group.party_type)}</span>
+						<div class="dk-muted">${group.documents
 							.map(
 								(d) =>
 									`${frappe.utils.escape_html(d.name)} · ${__("due {0}", [
@@ -117,58 +121,48 @@ function render_proposal(proposal, index, selection) {
 							.join(", ")}</div>
 					</label>
 				</td>
-				<td class="text-right text-muted" style="font-variant-numeric: tabular-nums">
-					${format_currency(group.outstanding, currency)}
-				</td>
-				<td class="text-right" style="font-weight: 600; font-variant-numeric: tabular-nums">
-					${allocation === null ? "—" : format_currency(allocation, currency)}
-				</td>
+				<td class="dk-r dk-muted">${money(group.outstanding)}</td>
+				<td class="dk-r rec-proposals__strong">${allocation === null ? "—" : money(allocation)}</td>
 			</tr>`;
 		})
 		.join("");
 
-	const remaining_style = has_remaining
-		? "background: var(--bg-orange); color: var(--text-on-orange)"
-		: "color: var(--text-muted)";
-	const warning_icon = has_remaining
-		? `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"
-			stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-			<path d="M8 1.8l6.5 11.4H1.5z"></path><path d="M8 6.5v3"></path><path d="M8 11.6v.1"></path></svg>`
-		: "";
+	const remaining_label = has_remaining ? __("Left for manual reconciliation:") : __("Not reconciled:");
+	const remaining_value = money(selection.checked ? remaining : Math.abs(amount));
+	const footer = has_remaining
+		? erpnext.dokos.ui.alert.html({
+				theme: "amber",
+				title: remaining_label,
+				description: remaining_value,
+		  })
+		: `<div class="dk-row rec-proposals__footer dk-muted">
+				<span>${remaining_label}</span>
+				<span class="dk-num rec-proposals__strong">${remaining_value}</span>
+			</div>`;
 
 	return `
-	<section class="mb-3" style="border: 1px solid var(--border-color); border-radius: var(--border-radius-md, 8px);
-		overflow: hidden">
-		<div class="d-flex align-items-center" style="gap: 12px; padding: 10px 12px; background: var(--subtle-fg)">
+	<section class="dk-card rec-proposals" ${selection.checked ? "" : "data-unchecked"}>
+		<div class="dk-row rec-proposals__head">
 			<input type="checkbox" id="${proposal_id}" data-proposal="${index}" ${selection.checked ? "checked" : ""}>
-			<label for="${proposal_id}" class="mb-0 flex-grow-1" style="cursor: pointer">
-				<div style="font-weight: 600">
-					${frappe.datetime.str_to_user(proposal.date)} · ${frappe.utils.escape_html(proposal.description || "")}
-				</div>
+			<label for="${proposal_id}" class="rec-proposals__label rec-proposals__title">
+				${frappe.datetime.str_to_user(proposal.date)} · ${frappe.utils.escape_html(proposal.description || "")}
 			</label>
-			<span style="font-weight: 600; font-variant-numeric: tabular-nums">
-				${amount > 0 ? "+" : "−"}${format_currency(Math.abs(amount), currency)}
+			<span class="dk-num rec-proposals__strong">
+				${amount > 0 ? "+" : "−"}${money(Math.abs(amount))}
 			</span>
 		</div>
-		<table class="table table-sm mb-0" style="${selection.checked ? "" : "opacity: 0.55"}">
-			<thead class="text-muted small">
+		<table class="dk-table rec-proposals__table">
+			<thead>
 				<tr>
 					<th></th>
 					<th>${__("Party and invoices")}</th>
-					<th class="text-right">${__("Outstanding")}</th>
-					<th class="text-right">${__("Proposed payment")}</th>
+					<th class="dk-r">${__("Outstanding")}</th>
+					<th class="dk-r">${__("Proposed payment")}</th>
 				</tr>
 			</thead>
 			<tbody>${rows}</tbody>
 		</table>
-		<div class="d-flex align-items-center justify-content-end" style="gap: 8px; padding: 8px 12px;
-			border-top: 1px solid var(--border-color); ${remaining_style}">
-			${warning_icon}
-			<span>${has_remaining ? __("Left for manual reconciliation:") : __("Not reconciled:")}</span>
-			<span style="font-weight: 600; font-variant-numeric: tabular-nums">
-				${format_currency(selection.checked ? remaining : Math.abs(amount), currency)}
-			</span>
-		</div>
+		<div class="rec-proposals__foot">${footer}</div>
 	</section>`;
 }
 

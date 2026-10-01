@@ -7851,6 +7851,12 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 		"public/scss/project/project_dashboard.scss",
 		"public/scss/vat_configuration_tool.scss",
 		"public/scss/booking_credit_dashboard.scss",
+		"public/scss/quality_management/quality_goal.scss",
+		"public/scss/quality_management/quality_procedure.scss",
+		"public/js/projects/pm/ProjectManagementView.scss",
+		"public/js/projects/pm/ProjectManagementPlan.scss",
+		"public/js/projects/pm/ProjectManagementLog.scss",
+		"public/js/projects/pm/ProjectManagementPlanMobile.scss",
 	]
 
 	def test_facade_covers_every_call_site(self):
