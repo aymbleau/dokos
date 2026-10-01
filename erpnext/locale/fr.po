@@ -88535,6 +88535,22 @@ msgstr "— solde de l'ensemble des mouvements comptabilisés antérieurement au
 msgid "← Back"
 msgstr "← Retour"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Money in"
+msgstr "Entrées"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Money out"
+msgstr "Sorties"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Transaction direction"
+msgstr "Sens de la transaction"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue
+msgid "No transactions match this filter"
+msgstr "Aucune transaction ne correspond à ce filtre"
+
 #: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js
 msgctxt "PM View"
 msgid "Add to the task's Assigned To"
