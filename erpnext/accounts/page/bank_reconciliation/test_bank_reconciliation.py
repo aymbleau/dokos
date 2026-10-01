@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
 from erpnext.tests.utils import ERPNextTestSuite
@@ -50,7 +51,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 		).insert(ignore_if_duplicate=True)
 		return transaction
 
-	def create_sales_invoice(self, customer, amount, date="2026-02-04"):
+	def create_sales_invoice(self, customer, amount, date="2026-02-04", **values):
 		si = frappe.get_doc(
 			{
 				"doctype": "Sales Invoice",
@@ -59,6 +60,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 				"posting_date": date,
 				"debit_to": "Debtors - _TC",
 				"items": [{"item_code": "_Test Item", "qty": 1, "rate": amount}],
+				**values,
 			}
 		)
 		si.insert()
@@ -565,7 +567,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 
 		def reconcile(auto_reconciliation):
 			if auto_reconciliation.bank_transaction.get("description") == "FAIL":
-				frappe.throw("Please select documents linked to the same party")
+				frappe.throw(_("Please select documents linked to the same party"))
 			return True
 
 		message_count = len(frappe.message_log)
