@@ -11,6 +11,8 @@ ledger. This override therefore:
   number, which is where the standard report diverges: it sorts by ``lft``, and
   ``sort_accounts`` orders the roots Asset → Liability → Equity → Income → Expense, which
   scatters the PCG 1→7 sequence;
+* optionally restricts the list to a range of account numbers (401 to 409), the grand
+  total then covering that range only;
 * optionally groups the list into collapsible **account-number folders** — class (1 digit),
   then 2 and 3 digits — each carrying the non-netted totals of the accounts inside it. The
   folders come from the account number, never from the Account tree: French charts are
@@ -52,6 +54,8 @@ DETAIL_LEVEL_FILTER = "pcg_detail_level"
 #: Superseded by DETAIL_LEVEL_FILTER; still honoured for saved reports and links.
 LEGACY_CLASS_SUBTOTALS_FILTER = "show_class_subtotals"
 STATEMENT_RECAP_FILTER = "show_statement_recap"
+FROM_ACCOUNT_FILTER = "from_account_number"
+TO_ACCOUNT_FILTER = "to_account_number"
 MAPPING_FILTER = "show_balance_sheet_mapping"
 
 #: Plan Comptable Général top-level classes, keyed by the account number's first digit.
@@ -106,12 +110,48 @@ def execute_snapshot_report(filters=None):
 
 
 def _french_filters(filters):
-	"""Copy the filters and impose the flat presentation."""
+	"""Copy the filters, impose the flat presentation and check the account range."""
 	filters = frappe._dict(filters or {})
 	# A French balance générale is always flat: group rows would reintroduce a
 	# categorisation the PCG does not have, and their subtotals are compensated upstream.
 	filters.show_group_accounts = 0
+	_validate_account_range(filters)
 	return filters
+
+
+def _account_range(filters):
+	"""The ``(from, to)`` account-number bounds, whitespace removed; ``""`` when unset."""
+	return tuple(
+		re.sub(r"\s+", "", cstr(filters.get(key))) for key in (FROM_ACCOUNT_FILTER, TO_ACCOUNT_FILTER)
+	)
+
+
+def _validate_account_range(filters):
+	low, high = _account_range(filters)
+	if low and high and low[: len(high)] > high:
+		frappe.throw(
+			_("The From Account number {0} comes after the To Account number {1}.").format(
+				frappe.bold(low), frappe.bold(high)
+			),
+			title=_("Invalid account range"),
+		)
+
+
+def in_account_range(number, low, high):
+	"""Whether an account number falls in ``[low, high]``, compared as PCG prefixes.
+
+	Both bounds are inclusive prefixes, in the same lexicographic order as the report:
+	``401`` → ``409`` keeps ``401``, ``40100000`` and ``409XYZ`` but not ``400ADESATT``
+	nor ``41``. An account without a number never falls in a range.
+	"""
+	number = re.sub(r"\s+", "", cstr(number))
+	if not number:
+		return not (low or high)
+	if low and number < low:
+		return False
+	if high and number[: len(high)] > high:
+		return False
+	return True
 
 
 def apply_french_presentation(columns, data, filters):
@@ -121,6 +161,14 @@ def apply_french_presentation(columns, data, filters):
 		return columns, data
 
 	company_currency = filters.presentation_currency or erpnext.get_company_currency(filters.company)
+
+	low, high = _account_range(filters)
+	if low or high:
+		details = [row for row in details if in_account_range(row.get("acc_number"), low, high)]
+		if not details:
+			return columns, []
+		_restate_totals(tail, details)
+
 	mirror_map = get_mirror_map(filters.company)
 
 	details = _sort_by_account_number(details)
@@ -157,6 +205,15 @@ def _split_rows(data):
 			continue
 		break
 	return list(data[:cut]), list(data[cut:])
+
+
+def _restate_totals(tail, details):
+	"""Make the standard grand total cover the accounts kept by the range only."""
+	precision = get_currency_precision()
+	for row in tail:
+		if row:
+			for field in value_fields:
+				row[field] = flt(sum(flt(source.get(field)) for source in details), precision)
 
 
 def _sort_key(row):

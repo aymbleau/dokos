@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import cstr, flt
 
 from erpnext.accounts.report.trial_balance.trial_balance import value_fields
 from erpnext.regional.france import balance_sheet_presentation as bsp
@@ -355,6 +355,83 @@ class TestFrenchTrialBalancePresentation(ERPNextTestSuite):
 			with self.subTest(filters=filters):
 				self.assertEqual(fr_tb.get_detail_level(frappe._dict(filters)), expected)
 
+	def test_account_range_bounds(self):
+		"""Both bounds are inclusive prefixes, compared in the report's order."""
+		cases = [
+			("40100000", "401", "409", True),
+			("401", "401", "409", True),
+			("409XYZ", "401", "409", True),
+			("4081", "401", "409", True),
+			("400ADESATT", "401", "409", False),
+			("41", "401", "409", False),
+			("411000", "401", "409", False),
+			("40100000", "401", "401", True),  # a single root
+			("402", "401", "401", False),
+			("512 10000", "5121", "5121", True),  # whitespace ignored
+			("60630000", "6", "", True),  # open upper bound
+			("512", "", "4", False),  # open lower bound
+			("", "", "", True),  # no range: everything, unnumbered included
+			("", "1", "", False),  # a range never keeps an unnumbered account
+		]
+		for number, low, high, expected in cases:
+			with self.subTest(number=number, low=low, high=high):
+				self.assertEqual(fr_tb.in_account_range(number, low, high), expected)
+
+	def test_account_range_restricts_rows_and_total(self):
+		"""401 → 409: only those accounts, and a grand total covering them only."""
+		_cols, data = fr_tb.apply_french_presentation(
+			_columns(), _nested_data(), _filters(from_account_number="401", to_account_number="409")
+		)
+		kept = [r["account"] for r in _details(data)]
+
+		self.assertEqual(
+			kept, ["Suppliers root", "Suppliers", "OpenAI", "Unbilled root", "Unbilled", "Supplier advances"]
+		)
+		total = data[-1]
+		self.assertEqual(total["account"], "'" + _("Total") + "'")
+		for field in value_fields:
+			with self.subTest(field):
+				self.assertEqual(total[field], sum(flt(r[field]) for r in _details(data)))
+		self.assertEqual(total["closing_credit"], 49050.0)
+		self.assertEqual(total["closing_debit"], 3000.0)
+
+	def test_account_range_with_folders_and_recap(self):
+		"""Folders and the recap are built from the accounts in range only."""
+		_cols, data = fr_tb.apply_french_presentation(
+			_columns(),
+			_data(),
+			_filters(
+				from_account_number="4", to_account_number="5", pcg_detail_level="1", show_statement_recap=1
+			),
+		)
+
+		self.assertEqual([f["account"] for f in _folders(data)], ["'4'", "'5'"])
+		recap = [r for r in _subtotals(data) if not r.get("pcg_folder") and r is not data[-1]]
+		for field in value_fields:
+			with self.subTest(field):
+				self.assertEqual(sum(flt(r[field]) for r in recap), data[-1][field])
+
+	def test_account_range_excludes_unnumbered_accounts(self):
+		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(from_account_number="1"))
+		self.assertNotIn("Unnumbered", [r["account"] for r in _details(data)])
+		self.assertEqual(len(_details(data)), len(DETAILS) - 1)
+
+	def test_account_range_without_match_returns_nothing(self):
+		columns = _columns()
+		out_columns, data = fr_tb.apply_french_presentation(
+			columns, _data(), _filters(from_account_number="8", to_account_number="9")
+		)
+		self.assertEqual(out_columns, columns)
+		self.assertEqual(data, [])
+
+	def test_account_range_must_be_in_order(self):
+		with self.assertRaises(frappe.ValidationError):
+			fr_tb._french_filters(frappe._dict(from_account_number="409", to_account_number="401"))
+		with self.assertRaises(frappe.ValidationError):
+			fr_tb._french_filters(frappe._dict(from_account_number="41", to_account_number="409"))
+		# a longer lower bound inside the upper root is a valid range
+		fr_tb._french_filters(frappe._dict(from_account_number="4010", to_account_number="401"))
+
 	def test_statement_recap_balances(self):
 		"""The four recap rows add up to the grand total, side by side."""
 		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(show_statement_recap=1))
@@ -565,6 +642,27 @@ class TestFrenchTrialBalanceEndToEnd(ERPNextTestSuite):
 			with self.subTest(row["account"]):
 				self.assertIn(row["parent_account"], folders)
 				self.assertEqual(row["indent"], folders[row["parent_account"]]["indent"] + 1)
+
+	def test_account_range_through_the_real_pipeline(self):
+		"""A one-class range keeps exactly that class's rows of the flat run, and totals them."""
+		_columns_out, flat = fr_tb.execute(self._filters())
+		numbered = [r for r in _details(flat) if r.get("acc_number")]
+		if not numbered:
+			self.skipTest("no numbered account carries a balance on this site")
+		pcg_class = cstr(numbered[-1]["acc_number"])[0]
+
+		_columns_out, ranged = fr_tb.execute(
+			self._filters(from_account_number=pcg_class, to_account_number=pcg_class)
+		)
+		expected = {r["account"]: r for r in numbered if cstr(r["acc_number"]).startswith(pcg_class)}
+		self.assertLess(len(expected), len(_details(flat)), "the range kept every row: nothing tested")
+
+		self.assertEqual({r["account"] for r in _details(ranged)}, set(expected))
+		for field in value_fields:
+			with self.subTest(field):
+				self.assertAlmostEqual(
+					flt(ranged[-1][field]), sum(flt(r[field]) for r in expected.values()), places=2
+				)
 
 	def _closing_balance(self, account, **filters):
 		"""The account's netted closing balance in the French report, debit-positive."""
