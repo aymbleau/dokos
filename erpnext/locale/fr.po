@@ -88884,3 +88884,62 @@ msgstr "Aucune affectation ni temps enregistré cette semaine"
 msgctxt "PM View"
 msgid "Add a row to log time."
 msgstr "Ajoutez une ligne pour enregistrer du temps."
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Short"
+msgstr "Manquant"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "At risk"
+msgstr "À risque"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Covered"
+msgstr "Couvert"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Late"
+msgstr "En retard"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "Tight"
+msgstr "Juste à temps"
+
+#: erpnext/public/js/stock/supply_coverage.js
+msgctxt "Supply Coverage"
+msgid "On time"
+msgstr "À temps"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/ReconciliationTable.vue
+msgid "Showing {0}–{1} of {2}"
+msgstr "Affichage de {0} à {1} sur {2}"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Match"
+msgstr "Conforme"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Over"
+msgstr "Surconsommé"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Under"
+msgstr "Sous-consommé"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Added"
+msgstr "Ajouté"
+
+#: erpnext/manufacturing/page/bom_definition_vs_actual/bom_definition_vs_actual.js
+msgctxt "BOM consumption deviation status"
+msgid "Not used"
+msgstr "Non utilisé"

@@ -11,6 +11,10 @@
 }
 
 .vat-steps-nav {
+	// seven steps do not fit a form-width card and the framework stepper never shrinks a step:
+	// wrap onto a second line instead of running past the card edge
+	flex-wrap: wrap;
+	row-gap: calc(var(--dk-space) * 2);
 	padding: calc(var(--dk-space) * 4) calc(var(--dk-space) * 5);
 	background: var(--dk-surface);
 	border: 1px solid var(--dk-line);

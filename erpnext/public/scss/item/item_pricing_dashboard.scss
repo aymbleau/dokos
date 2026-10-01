@@ -125,3 +125,27 @@
 		font-weight: var(--dk-weight-semibold);
 	}
 }
+
+// @dokos: narrow hosts (half-width form column, tablets): the table cannot scroll sideways
+// (dropdowns must escape it), so drop the least useful column and wrap the group actions.
+.ipd-wrapper {
+	container-type: inline-size;
+}
+
+@container (max-width: 40rem) {
+	.ipd-wrapper .dk-table {
+		th.ipd-date + th.ipd-date,
+		td.ipd-date + td.ipd-date {
+			display: none;
+		}
+
+		.ipd-group-header {
+			flex-wrap: wrap;
+		}
+
+		.ipd-header-actions {
+			margin-left: 0;
+			flex-basis: 100%;
+		}
+	}
+}
