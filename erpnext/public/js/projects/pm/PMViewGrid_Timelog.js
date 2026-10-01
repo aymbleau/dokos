@@ -21,6 +21,7 @@ import {
 	MOBILE_WIDTH,
 	formatDuration,
 	getCurrentEmployee,
+	getOverriddenEmployee,
 	parseDuration,
 	viewAsAnotherEmployee,
 } from "./PMUtils";
@@ -138,11 +139,18 @@ export class PMViewGrid_Timelog {
 		});
 		this.resizeObserver.observe(this.root);
 
-		const [employee, colors] = await Promise.all([getCurrentEmployee(), getActivityTypeColors()]);
-		this.employee = employee || null;
-		this.colors = colors || {};
+		// @dokos: the week is requested with the employee and the colours, not after them
+		// (get_week defaults to the session user's employee): one round trip, not two
 		this.render();
-		await this.load();
+		const lookups = Promise.all([getCurrentEmployee(), getActivityTypeColors()]).then(
+			([employee, colors]) => {
+				if (this.destroyed) return;
+				this.employee ||= employee || null;
+				this.colors = colors || {};
+				if (this.payload) this.render();
+			}
+		);
+		await Promise.all([lookups, this.load()]);
 	}
 
 	destroy() {
@@ -241,7 +249,7 @@ export class PMViewGrid_Timelog {
 		const id = ++this.loadId;
 		try {
 			const payload = await frappe.xcall(`${API}.get_week`, {
-				employee: this.employee,
+				employee: this.employee || getOverriddenEmployee() || null, // @dokos
 				week_start: this.anchor,
 			});
 			if (id !== this.loadId || this.destroyed) return;
