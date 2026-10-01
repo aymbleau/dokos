@@ -28,8 +28,30 @@
 			:search-fields="['description', 'reference_number', 'bank_party_name']"
 			:search-placeholder="__('Search description, reference or party')"
 			:placeholder="__('No data available for this period')"
+			:row-filter="direction_filter"
 			@update:selection="onSelectionChange"
-		/>
+		>
+			<!-- @dokos: money in / money out filter, styled like the status filter -->
+			<template #toolbar>
+				<div class="rec-segmented" role="group" :aria-label="__('Transaction direction')">
+					<button
+						v-for="option in directions"
+						:key="option.value"
+						type="button"
+						class="rec-segmented__btn"
+						:class="[
+							option.css_class,
+							{ 'rec-segmented__btn--active': direction == option.value },
+						]"
+						:aria-pressed="direction == option.value"
+						@click="direction = option.value"
+					>
+						<span v-if="option.icon" class="rec-direction__icon" v-html="option.icon"></span>
+						{{ option.label }}
+					</button>
+				</div>
+			</template>
+		</ReconciliationTable>
 
 		<div class="rec-panel-actions">
 			<button type="button" class="btn btn-default btn-sm" @click="auto_reconciliation">
@@ -57,7 +79,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted } from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import ReconciliationTable from "./ReconciliationTable.vue";
 
 const props = defineProps({
@@ -87,6 +109,31 @@ const filters = [
 	{ value: "Unreconciled", label: __("Unreconciled") },
 	{ value: "Reconciled", label: __("Reconciled") },
 ];
+
+// @dokos: money in / money out filter over the loaded rows (v5 has no server pagination),
+// keyed on the bank line's own sign: a reconciled line's amount nets to zero
+const movement = (row) => flt(row.credit) - flt(row.debit);
+const direction = ref("All");
+const directions = [
+	{ value: "All", label: __("All") },
+	{
+		value: "In",
+		label: __("Money in"),
+		icon: frappe.utils.icon("arrow-down-left", "sm"),
+		css_class: "rec-direction--in",
+	},
+	{
+		value: "Out",
+		label: __("Money out"),
+		icon: frappe.utils.icon("arrow-up-right", "sm"),
+		css_class: "rec-direction--out",
+	},
+];
+const direction_filter = computed(() => {
+	if (direction.value == "In") return (row) => movement(row) > 0;
+	if (direction.value == "Out") return (row) => movement(row) < 0;
+	return null;
+});
 
 const formatDate = (value) => (value ? frappe.datetime.str_to_user(value) : "");
 const formatAmount = (value, row) => (value ? format_currency(value, row.currency) : "");
@@ -577,6 +624,50 @@ defineExpose({
 			}
 		}
 	}
+}
+
+// @dokos: money in / money out pills, coloured by direction (word and arrow)
+.rec-segmented__btn.rec-direction--in,
+.rec-segmented__btn.rec-direction--out {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	--icon-stroke: currentColor;
+}
+
+.rec-segmented__btn.rec-direction--in,
+.rec-segmented__btn.rec-direction--in:hover {
+	color: var(--text-on-green);
+}
+
+.rec-segmented__btn.rec-direction--out,
+.rec-segmented__btn.rec-direction--out:hover {
+	color: var(--text-on-red);
+}
+
+// text-on-* turn near-white in dark, and the ink tokens are too light for small text in light
+[data-theme="dark"] {
+	.rec-segmented__btn.rec-direction--in,
+	.rec-segmented__btn.rec-direction--in:hover {
+		color: var(--ink-green-3);
+	}
+
+	.rec-segmented__btn.rec-direction--out,
+	.rec-segmented__btn.rec-direction--out:hover {
+		color: var(--ink-red-4);
+	}
+}
+
+.rec-segmented__btn--active.rec-direction--in {
+	background: var(--surface-green-2);
+}
+
+.rec-segmented__btn--active.rec-direction--out {
+	background: var(--surface-red-2);
+}
+
+.rec-direction__icon {
+	display: inline-flex;
 }
 
 .rec-panel-actions {
