@@ -52,6 +52,11 @@ Accounting / GL
   grid_page_length (Customer / Stock Closing Entry), hide_toolbar (POS Settings),
   index_web_pages_for_search (OICT), Journal Entry Template dashboard links
                                                             -> HERE (TestDokosDoctypeJsonForkProperties)
+- Every fork-only field flag a whole-file JSON snapshot drops: is_personal_identification_data
+  (data retention / GDPR anonymization -- Customer, Supplier, Lead, Employee, Driver, Bank
+  Account), in_preview fields and show_preview_popup DocTypes (MR !12233 dropped 10 PII flags,
+  2 in_preview and Journal Entry's popup while toggling in_global_search)
+                                                            -> HERE (TestDokosDoctypeJsonPiiAndPreviewManifest)
 - Sales/Purchase/POS Invoice and Payment Entry keep "name_after_submit": 1 in their .json, and
   any test asserting a document name must submit first (a draft keeps a throwaway hash name)
                                                             -> HERE (TestDokosNameAfterSubmit)
@@ -896,6 +901,7 @@ from erpnext.tests.dokos_specificities.crm import (
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
 	TestDokosDoctypeJsonForkProperties,
 	TestDokosDoctypeJsonIntegrity,
+	TestDokosDoctypeJsonPiiAndPreviewManifest,
 	TestDokosIconsResolve,
 )
 from erpnext.tests.dokos_specificities.down_payments import (
@@ -1068,6 +1074,7 @@ __all__ = [
 	"TestDokosDoctypeDomainRestriction",
 	"TestDokosDoctypeJsonForkProperties",
 	"TestDokosDoctypeJsonIntegrity",
+	"TestDokosDoctypeJsonPiiAndPreviewManifest",
 	"TestDokosDoctypePermissionGrants",
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",

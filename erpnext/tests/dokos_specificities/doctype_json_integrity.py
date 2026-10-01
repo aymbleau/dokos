@@ -309,3 +309,177 @@ class TestDokosDoctypeJsonForkProperties(ERPNextTestSuite):
 			doc.get("links") or [],
 			"Journal Entry Template lost its Journal Entry dashboard link",
 		)
+
+
+class TestDokosDoctypeJsonPiiAndPreviewManifest(ERPNextTestSuite):
+	"""Fork-only field flags that a whole-file DocType JSON snapshot silently drops.
+
+	MR !12233 (upstream PR #59694, "better defaults for global search") toggled
+	``in_global_search`` on ~70 fields; the port pasted upstream's files instead of patching
+	them, and every fork-only flag sitting next to an edited key went with them: 10x
+	``is_personal_identification_data`` (Customer, Supplier, Lead, Employee), 2x ``in_preview``
+	and Journal Entry's ``show_preview_popup``. Per-DocType guards only named Customer and
+	Supplier contact fields, so the tax_id / Lead / Employee losses would have passed. These
+	manifests list *every* fork-only flag (upstream carries none of them) so the next sweep
+	is caught whichever file it lands on.
+	"""
+
+	# @dokos: data retention policies (origin 731e76a5f4) -- DataRetentionPolicy.get_pii_fields()
+	# anonymizes exactly these fields. Losing one is a GDPR leak, not a cosmetic change.
+	PII_FIELDS: ClassVar[dict] = {
+		"Bank Account": {"iban", "bank_account_no"},
+		"Customer": {"gender", "image", "tax_id", "mobile_no", "email_id", "first_name", "last_name"},
+		"Driver": {"full_name", "cell_number", "license_number", "issuing_date", "expiry_date"},
+		"Employee": {
+			"first_name",
+			"middle_name",
+			"last_name",
+			"employee_name",
+			"image",
+			"gender",
+			"date_of_birth",
+			"emergency_phone_number",
+			"person_to_be_contacted",
+			"bank_name",
+			"bank_ac_no",
+			"cell_number",
+			"prefered_email",
+			"company_email",
+			"personal_email",
+			"permanent_address",
+			"current_address",
+			"bio",
+			"passport_number",
+			"date_of_issue",
+			"valid_upto",
+			"place_of_issue",
+			"marital_status",
+			"blood_group",
+			"family_background",
+			"health_details",
+			"attendance_device_id",
+			"ctc",
+			"iban",
+		},
+		"Lead": {
+			"lead_name",
+			"email_id",
+			"gender",
+			"image",
+			"phone",
+			"mobile_no",
+			"fax",
+			"first_name",
+			"middle_name",
+			"last_name",
+			"whatsapp_no",
+		},
+		"Supplier": {"supplier_name", "tax_id", "image", "mobile_no", "gender"},
+	}
+
+	# @dokos: list-view preview popup -- fields shown in the hover preview.
+	PREVIEW_FIELDS: ClassVar[dict] = {
+		"Bank Transaction": {
+			"status",
+			"bank_account",
+			"debit",
+			"credit",
+			"description",
+			"unallocated_amount",
+			"category",
+		},
+		"Bank Transaction Category": {"cash_flow_category"},
+		"Customer Group": {"default_price_list"},
+		"Journal Entry": {"posting_date", "total_debit", "total_credit", "remark"},
+		"Lead": {"gender", "contact_html", "phone", "mobile_no"},
+		"Payment Entry": {"payment_type", "party", "paid_amount"},
+		"Pick-up Location": {"enabled", "address_name"},
+		"Project": {
+			"project_name",
+			"status",
+			"project_type",
+			"is_active",
+			"percent_complete_method",
+			"expected_end_date",
+			"priority",
+			"customer",
+			"sales_order",
+		},
+		"Purchase Invoice": {"supplier_name", "net_total", "grand_total"},
+		"Purchase Invoice Item": {"asset_category"},
+		"Purchase Receipt Item": {"asset_category"},
+		"Sales Invoice": {"customer_name", "net_total", "grand_total"},
+		"Shipping Rule": {"description"},
+		"Task Assignment": {
+			"project",
+			"task",
+			"activity_type",
+			"duration",
+			"assigned_by",
+			"start_date",
+			"start_time",
+			"end_date",
+			"end_time",
+			"total_duration",
+			"assigned_to",
+		},
+	}
+
+	PREVIEW_POPUP_DOCTYPES: ClassVar[set] = {
+		"Customer",
+		"Department",
+		"Employee",
+		"Fiscal Year",
+		"Journal Entry",
+		"Lead",
+		"Mode of Payment",
+		"Opportunity",
+		"Party Type",
+		"Payment Entry",
+		"Pick-up Location",
+		"Project",
+		"Purchase Invoice",
+		"Purchase Order",
+		"Sales Invoice",
+		"Sales Person",
+		"Subscription",
+		"Supplier",
+		"Task Assignment",
+		"UOM Conversion Factor",
+	}
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.schemas = {doc.get("name"): doc for _path, doc in _doctype_json_files() if doc.get("name")}
+
+	def _missing_field_flags(self, manifest, flag):
+		missing = {}
+		for doctype, fieldnames in manifest.items():
+			fields = self.schemas[doctype].get("fields") or []
+			flagged = {f.get("fieldname") for f in fields if f.get(flag)}
+			if lost := sorted(fieldnames - flagged):
+				missing[doctype] = lost
+		return missing
+
+	def test_pii_flags_survive_a_json_re_export(self):
+		self.assertEqual(
+			self._missing_field_flags(self.PII_FIELDS, "is_personal_identification_data"),
+			{},
+			"@dokos: field(s) lost is_personal_identification_data -- DataRetentionPolicy will no "
+			"longer anonymize them (GDPR leak). A DocType JSON re-import dropped the flag; re-add it.",
+		)
+
+	def test_list_preview_flags_survive_a_json_re_export(self):
+		self.assertEqual(
+			self._missing_field_flags(self.PREVIEW_FIELDS, "in_preview"),
+			{},
+			"@dokos: field(s) lost in_preview -- a DocType JSON re-import dropped them.",
+		)
+		self.assertEqual(
+			sorted(
+				dt for dt in self.PREVIEW_POPUP_DOCTYPES if not self.schemas[dt].get("show_preview_popup")
+			),
+			[],
+			"@dokos: DocType(s) lost show_preview_popup -- a DocType JSON re-import dropped it.",
+		)
