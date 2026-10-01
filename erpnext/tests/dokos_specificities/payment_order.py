@@ -61,6 +61,29 @@ class TestDokosPaymentOrderFromPurchaseInvoice(ERPNextTestSuite):
 		self.assertEqual(ref.reference_name, pi.name)
 		self.assertEqual(ref.supplier, pi.supplier)
 
+	def test_make_payment_order_accepts_multiple_purchase_invoices(self):
+		# The multi-select dialog goes through frappe.model.mapper.map_docs, which feeds the
+		# Document returned by the first call back in as ``target_doc``. A ``str | None``
+		# annotation on target_doc made the 2nd invoice raise FrappeTypeError.
+		# map_docs itself requires a target_doc: the dialog sends the open Payment Order
+		# (``frm.doc``) as JSON, so mirror that rather than passing None.
+		from frappe.model.mapper import map_docs
+
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		pi1, pi2 = make_purchase_invoice(), make_purchase_invoice()
+
+		payment_order = map_docs(
+			method="erpnext.accounts.doctype.purchase_invoice.mapper.make_payment_order",
+			source_names=frappe.as_json([pi1.name, pi2.name]),
+			target_doc=frappe.new_doc("Payment Order").as_json(),
+		)
+
+		self.assertEqual(
+			{ref.reference_name for ref in payment_order.references},
+			{pi1.name, pi2.name},
+		)
+
 
 class TestDokosPaymentOrderExecutionStatus(ERPNextTestSuite):
 	"""@dokos: a Payment Order's status follows the bank reconciliation of its references.
