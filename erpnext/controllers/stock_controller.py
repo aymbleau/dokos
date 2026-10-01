@@ -34,6 +34,7 @@ from erpnext.stock.exceptions import (
 	QualityInspectionRejectedError,
 	QualityInspectionRequiredError,
 )
+from erpnext.stock.serial_batch_identity import SerialBatchIdentity
 from erpnext.stock.services.internal_transfer import StockInternalTransferService
 from erpnext.stock.stock_ledger import get_items_to_be_repost
 
@@ -776,7 +777,7 @@ def make_quality_inspections(
 				"item_code": item.get("item_code"),
 				"description": item.get("description"),
 				"sample_size": flt(item.get("sample_size")),
-				"item_serial_no": item.get("serial_no").split("\n")[0] if item.get("serial_no") else None,
+				"item_serial_no": get_first_serial_id(item),
 				"batch_no": item.get("batch_no"),
 				"child_row_reference": item.get("child_row_reference"),
 			}
@@ -787,33 +788,16 @@ def make_quality_inspections(
 	return inspections
 
 
-# @dokos — submit a draft Quality Inspection from the guided inspection dialog
-@frappe.whitelist()
-def submit_quality_inspection(
-	qi_name: str, status: str, readings: str | list | None = None, remarks: str | None = None
-):
-	if isinstance(readings, str):
-		readings = json.loads(readings)
+def get_first_serial_id(item):
+	from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 
-	doc = frappe.get_doc("Quality Inspection", qi_name)
-
-	# Apply the per-row readings/status edited in the dialog (rows are sent in table order)
-	for idx, row in enumerate(readings or []):
-		if idx >= len(doc.readings):
-			break
-		reading = doc.readings[idx]
-		if "reading_1" in row:
-			reading.reading_1 = row.get("reading_1")
-		if row.get("status"):
-			reading.status = row.get("status")
-
-	doc.status = status
-	if remarks is not None:
-		doc.remarks = remarks
-
-	doc.submit()
-
-	return doc.name
+	serial_numbers = get_serial_nos(item.get("serial_no"))
+	if not serial_numbers:
+		return None
+	records = SerialBatchIdentity("Serial No").get_records(
+		item.get("item_code"), serial_numbers[:1], ["name"]
+	)
+	return records[0].name if records else None
 
 
 def is_reposting_pending():
