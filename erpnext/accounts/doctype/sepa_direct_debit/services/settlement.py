@@ -125,6 +125,10 @@ def get_matching_direct_debit(bank_transaction: str) -> str | None:
 	"""The only released, uncleared direct debit whose total is the unallocated amount of a credit."""
 	from frappe.query_builder.functions import Abs
 
+	# A pre-fill suggestion: a missing transaction must not raise an error dialog
+	if not frappe.db.exists("Bank Transaction", bank_transaction):
+		return None
+
 	transaction = frappe.get_doc("Bank Transaction", bank_transaction)
 	transaction.check_permission("read")
 	unallocated_amount = abs(flt(transaction.unallocated_amount))

@@ -45,6 +45,10 @@ def get_matching_payment_order(bank_transaction_name: str) -> str | None:  # @do
 	"""Return the only open Payment Order whose total is the unallocated amount of a withdrawal."""
 	from frappe.query_builder.functions import Abs, Sum
 
+	# A pre-fill suggestion: a missing transaction must not raise an error dialog
+	if not frappe.db.exists("Bank Transaction", bank_transaction_name):
+		return None
+
 	bank_transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
 	bank_transaction.check_permission("read")
 	unallocated_amount = abs(flt(bank_transaction.unallocated_amount))

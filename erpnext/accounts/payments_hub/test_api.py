@@ -155,7 +155,7 @@ class TestPaymentsHubPayables(PaymentsHubPayTestCase):
 		self.assertEqual(payables[invoice.name]["in_order"], run["name"])
 
 	def test_permission_denied_without_accounts_roles(self):
-		user = make_user(["Blogger"])
+		user = make_user(["Customer"])
 		with self.set_user(user):
 			self.assertRaises(frappe.PermissionError, api.get_payables, COMPANY)
 			self.assertRaises(frappe.PermissionError, api.get_context, COMPANY)
