@@ -126,7 +126,7 @@ const filters = [
 const filter_tabs_ref = ref(null);
 
 // @dokos: money in / money out filter, applied by the server query like the status
-const direction = ref("All");
+const money_direction = ref("All");
 const direction_tabs_ref = ref(null);
 const directions = [
 	{ value: "All", label: __("All") },
@@ -251,7 +251,7 @@ function query_parameters() {
 		start_date: props.start_date,
 		end_date: props.end_date,
 		status: list_filter.value,
-		direction: direction.value, // @dokos
+		direction: money_direction.value, // @dokos
 		search: search.value,
 		offset: offset.value,
 		page_size: page_size.value,
@@ -366,6 +366,13 @@ function set_cash_flow_category(names) {
 
 function change_filter(filter) {
 	list_filter.value = filter.value;
+	offset.value = 0;
+	get_transaction_list();
+}
+
+// @dokos: money in / money out filter
+function change_direction(value) {
+	money_direction.value = value;
 	offset.value = 0;
 	get_transaction_list();
 }
@@ -634,12 +641,8 @@ onMounted(() => {
 			label: __("Transaction direction"),
 			type: "ghost",
 			options: directions,
-			value: direction.value,
-			on_change: (value) => {
-				direction.value = value;
-				offset.value = 0;
-				get_transaction_list();
-			},
+			value: money_direction.value,
+			on_change: change_direction,
 		})
 	);
 	get_transaction_list();
