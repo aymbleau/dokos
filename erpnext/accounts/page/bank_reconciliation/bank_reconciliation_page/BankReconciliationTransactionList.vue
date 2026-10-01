@@ -334,7 +334,12 @@ function auto_reconciliation() {
 	frappe
 		.xcall(
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
-			{ bank_transactions: tableData.value }
+			// @dokos: only the transactions the direction filter shows
+			{
+				bank_transactions: direction_filter.value
+					? tableData.value.filter(direction_filter.value)
+					: tableData.value,
+			}
 		)
 		.then(() => {
 			get_transaction_list();

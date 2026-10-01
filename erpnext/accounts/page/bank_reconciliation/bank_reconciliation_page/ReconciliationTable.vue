@@ -305,11 +305,12 @@ function toggleSelectAll() {
 	emitSelection();
 }
 
-// @dokos: rows hidden by the filter must not stay selected, actions apply to the selection
+// @dokos: rows hidden by the row filter must not stay selected, actions apply to the selection
 watch(
 	() => props.rowFilter,
-	() => {
-		const visibleKeys = new Set(filteredRows.value.map((row) => row[props.rowKey]));
+	(rowFilter) => {
+		if (!rowFilter) return;
+		const visibleKeys = new Set(props.rows.filter(rowFilter).map((row) => row[props.rowKey]));
 		const next = new Set([...selectedKeys.value].filter((key) => visibleKeys.has(key)));
 		if (next.size !== selectedKeys.value.size) {
 			selectedKeys.value = next;
