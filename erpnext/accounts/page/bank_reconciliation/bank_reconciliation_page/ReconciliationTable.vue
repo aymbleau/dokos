@@ -1,6 +1,6 @@
 <template>
 	<div class="rec-table" :aria-busy="loading">
-		<div v-if="searchFields.length || togglableColumns.length" class="rec-table__toolbar">
+		<div v-if="searchFields.length || togglableColumns.length || $slots.toolbar" class="rec-table__toolbar">
 			<div v-if="searchFields.length" class="rec-search">
 				<span class="rec-search__icon" aria-hidden="true" v-html="icons.search"></span>
 				<input
@@ -11,6 +11,8 @@
 					:aria-label="searchPlaceholder || __('Search')"
 				/>
 			</div>
+			<!-- @dokos: extra filters next to the search (the money in / money out tabs) -->
+			<slot name="toolbar"></slot>
 			<div v-if="togglableColumns.length" ref="columnsMenuRef" class="rec-columns">
 				<button
 					type="button"
