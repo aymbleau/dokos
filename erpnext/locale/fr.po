@@ -92976,6 +92976,22 @@ msgstr "Éditeur"
 msgid "← Back"
 msgstr "← Retour"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Money in"
+msgstr "Entrées"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Money out"
+msgstr "Sorties"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Transaction direction"
+msgstr "Sens de la transaction"
+
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py
+msgid "Invalid transaction direction."
+msgstr "Sens de transaction invalide."
+
 msgid "A Job Card or a Work Order is required"
 msgstr "Une carte de travail ou un ordre de fabrication est requis"
 
