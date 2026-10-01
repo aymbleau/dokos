@@ -16,9 +16,10 @@ develop_version = "6.x.x-develop"
 add_to_apps_screen = [
 	{
 		"name": app_name,
-		"logo": "/assets/erpnext/images/dokos_logo.svg",
-		"title": "Dokos",
-		"route": "/desk",
+		"logo": "/assets/erpnext/images/erpnext-logo.svg",
+		"title": app_title,
+		"route": app_home,
+		"setup_wizard_text": "Let's give your business a home.",
 		"has_permission": "erpnext.check_app_permission",
 		"sequence_id": 1,
 	}
