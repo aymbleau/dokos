@@ -108,6 +108,24 @@ class TestTransactionQuery(ERPNextTestSuite):
 		self.assertEqual(result.name, name)
 		self.assertEqual(result.amount, 54.12)
 
+	# @dokos: money in / money out filter, keyed on the bank line's own sign
+	def test_direction_follows_the_bank_line_sign(self):
+		money_in = self.transaction(credit=120, debit=0)
+		money_out = self.transaction(credit=0, debit=80)
+		# Fully reconciled lines net to a zero amount but keep their direction.
+		reconciled_in = self.transaction(credit=50, debit=0, total_debit=50, unallocated_amount=0)
+		reconciled_out = self.transaction(credit=0, debit=30, total_credit=30, unallocated_amount=0)
+		self.transaction(credit=10, debit=10)
+		self.assertEqual(
+			{row.name for row in self.query(direction="In")["rows"]}, {money_in, reconciled_in}
+		)
+		self.assertEqual(
+			{row.name for row in self.query(direction="Out")["rows"]}, {money_out, reconciled_out}
+		)
+		reconciled = self.query(direction="In", status="Reconciled")
+		self.assertEqual([row.name for row in reconciled["rows"]], [reconciled_in])
+		self.assertEqual(self.query()["total"], 5)
+
 	def test_invalid_parameters(self):
 		for kwargs in (
 			{"offset": -1},
@@ -116,6 +134,7 @@ class TestTransactionQuery(ERPNextTestSuite):
 			{"page_size": 0},
 			{"page_size": 501},
 			{"status": "Invalid"},
+			{"direction": "Sideways"},  # @dokos
 			{"sort_field": "date; DROP TABLE"},
 			{"sort_order": "invalid"},
 			{"start_date": "2027-01-01"},
