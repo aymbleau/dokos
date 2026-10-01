@@ -669,6 +669,13 @@ Journal Entry client refactor (PR #56141) — JS-only @dokos accounting-journal 
 - accounting_journal link queries scoped to company (header + rows)            -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 - from_template copies the template's accounting_journal                       -> inline // @dokos in accounts/.../journal_entry/journal_entry.js
 
+Shared Espresso layer for the desk components (erpnext.dokos.ui + scss/dokos/_espresso.scss)
+- every erpnext.dokos.ui.<name> call site is provided by the façade (component files are
+  byte-identical across branches; only the façade differs)                   -> HERE (TestDokosEspressoUI)
+- erpnext.bundle.js / .scss keep importing the façade and the shared layer   -> HERE (TestDokosEspressoUI)
+- migrated component stylesheets stay off legacy colour vars / hex literals  -> HERE (TestDokosEspressoUI)
+- the status -> theme map keeps the design-review decisions                  -> HERE (TestDokosEspressoUI)
+
 Journal Entry ledger UX layer — a PARALLEL entry screen on a leading "Data Entry" tab.
 None of this leaves a marker inside a .json, so a form-builder save or a doctype re-import
 drops it silently; the guards read the JSON from disk and assert field ORDER, not presence.
@@ -910,6 +917,7 @@ from erpnext.tests.dokos_specificities.down_payments import (
 	TestDokosInvoiceCreationAssistant,
 	TestDokosPurchaseInvoiceExpenseAccount,
 )
+from erpnext.tests.dokos_specificities.espresso_ui import TestDokosEspressoUI
 from erpnext.tests.dokos_specificities.financial_reports import (
 	TestDokosFrenchStatementRule,
 	TestDokosFrenchTrialBalance,
@@ -1091,6 +1099,7 @@ __all__ = [
 	"TestDokosItemPricesStockItemsFilter",
 	"TestDokosItemPricingDashboard",
 	"TestDokosJournalEntryLedgerUX",
+	"TestDokosEspressoUI",
 	"TestDokosMapperArgsSlot",
 	"TestDokosMapperSpecificities",
 	"TestDokosNameAfterSubmit",
