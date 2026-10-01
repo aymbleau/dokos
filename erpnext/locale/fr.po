@@ -9263,9 +9263,72 @@ msgstr "Rapprocher automatiquement"
 msgid "Autoliquidation"
 msgstr "Autoliquidation"
 
-#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:36
-msgid "Automatic reconciliation"
-msgstr "Réconciliation automatique"
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js
+msgid "{0} transaction(s) left for manual reconciliation (ambiguous match)"
+msgstr "{0} transaction(s) à rapprocher manuellement (correspondance ambiguë)"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "{0} transaction(s) reconciled"
+msgstr "{0} transaction(s) rapprochée(s)"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Proposed reconciliations ({0})"
+msgstr "Rapprochements proposés ({0})"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "These bank transactions quote invoices of several parties. Each checked party gets its own payment, starting with the oldest due date. Nothing is saved before validation."
+msgstr "Ces transactions bancaires citent des factures de plusieurs tiers. Chaque tiers coché reçoit son propre paiement, en commençant par l'échéance la plus ancienne. Rien n'est enregistré avant validation."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Reconcile selection ({0})"
+msgstr "Rapprocher la sélection ({0})"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "due {0}"
+msgstr "échéance {0}"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Party and invoices"
+msgstr "Tiers et factures"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Proposed payment"
+msgstr "Paiement proposé"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Left for manual reconciliation:"
+msgstr "Reste à rapprocher manuellement :"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Not reconciled:"
+msgstr "Reste non rapproché :"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Some transactions could not be reconciled"
+msgstr "Certaines transactions n'ont pas pu être rapprochées"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+#: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js
+msgid "{0} proposal(s) to review"
+msgstr "{0} proposition(s) à valider"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "Bank Transaction {0} must be submitted"
+msgstr "La transaction bancaire {0} doit être validée"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "Please select at least one document to reconcile"
+msgstr "Veuillez sélectionner au moins un document à rapprocher"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "{0} {1} is not an open submitted document"
+msgstr "{0} {1} n'est pas un document validé avec un solde restant"
+
+#: erpnext/accounts/page/bank_reconciliation/multi_party_reconciliation.py
+msgid "Please select invoices of the same type"
+msgstr "Veuillez sélectionner des factures du même type"
 
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:560
 msgid "Automatic reconciliation completed"

@@ -4,7 +4,7 @@
 import json
 
 import frappe
-from frappe import utils
+from frappe import _, utils
 from frappe.model.docstatus import DocStatus
 
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
@@ -331,6 +331,36 @@ class TestBankTransaction(ERPNextTestSuite):
 		matches = set()
 		reconciler.check_transaction_references(["FAC-2605-"], matches)
 		self.assertIn("fac-2605-0006", matches)
+
+	def test_auto_reconcile_isolates_a_failing_transaction(self):
+		# @dokos: one transaction failing validation must not abort the whole batch.
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.bank_transaction.auto_reconciliation import (
+			AutoBankReconciliation,
+			_reconcile_transactions,
+		)
+
+		transactions = {
+			name: frappe._dict(name=name, amount=100, bank_account=None, description=name)
+			for name in ("FAIL", "OK")
+		}
+
+		def reconcile(auto_reconciliation):
+			if auto_reconciliation.bank_transaction.description == "FAIL":
+				frappe.throw(_("Please select documents linked to the same party"))
+			return True
+
+		message_count = len(frappe.message_log)
+		with (
+			patch.object(AutoBankReconciliation, "reconcile", reconcile),
+			patch("frappe.get_cached_doc", lambda doctype, name: transactions[name]),
+			patch("frappe.get_cached_value", return_value=None),
+		):
+			summary = _reconcile_transactions(list(transactions))
+
+		self.assertEqual(summary, {"reconciled": 1, "skipped": 1, "proposals": []})
+		self.assertEqual(len(frappe.message_log), message_count)
 
 	def test_get_balance_date_resolves_filter_operators(self):
 		# The balance dashboard reports a closing balance *as on* a single date, but the list
