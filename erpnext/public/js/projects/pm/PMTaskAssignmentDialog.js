@@ -384,7 +384,7 @@ export class PMTaskAssignmentDialog {
 			class: "pm-recent-types",
 			attrs: { role: "group", "aria-label": __("Recent activity types", null, "PM View") },
 		});
-		group.append(h("span", { class: "text-muted", text: __("Recent:", null, "PM View") }));
+		group.append(h("span", { class: "dk-muted", text: __("Recent:", null, "PM View") }));
 		for (const type of this._recent_types) {
 			group.append(
 				h(
@@ -438,15 +438,16 @@ export class PMTaskAssignmentDialog {
 			attrs: { role: "group", "aria-label": __("Duration presets", null, "PM View") },
 		});
 		for (const preset of presets) {
+			// @dokos: es-buttons (façade); a toggle, so the pressed one is aria-pressed
 			group.append(
-				h("button", {
-					type: "button",
-					class: "pm-preset btn btn-default btn-xs",
-					text: preset.label,
+				erpnext.dokos.ui.button({
+					label: preset.label,
+					size: "xs",
 					title: formatMinutes(preset.minutes),
+					css_class: "pm-preset",
 					attrs: { "aria-pressed": current === preset.minutes ? "true" : "false" },
-					on: { click: () => this.dialog.set_value("duration", preset.minutes * 60) },
-				})
+					onclick: () => this.dialog.set_value("duration", preset.minutes * 60),
+				})[0]
 			);
 		}
 
@@ -556,22 +557,23 @@ export class PMTaskAssignmentDialog {
 		if (days.length > shown.length) {
 			panel.append(
 				h("div", {
-					class: "text-muted small",
+					class: "dk-muted pm-availability-note",
 					text: __("Only the first {0} days are shown.", [MAX_AVAILABILITY_DAYS], "PM View"),
 				})
 			);
 		}
 		if (overbooked) {
+			// @dokos: façade alert (red = needs action), was a hand-built red box
 			panel.append(
-				h("div", {
-					class: "pm-availability-warning",
-					attrs: { role: "status" },
-					text: __(
+				erpnext.dokos.ui.alert({
+					theme: "red",
+					title: __(
 						"Over capacity on {0} day(s): the assignees already have other assignments, a holiday or leave.",
 						[overbooked],
 						"PM View"
 					),
-				})
+					css_class: "pm-availability-warning",
+				})[0]
 			);
 		}
 		wrapper.append(panel);

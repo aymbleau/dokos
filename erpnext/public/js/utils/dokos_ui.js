@@ -102,6 +102,7 @@ frappe.provide("erpnext.dokos");
 			"matched",
 			"active",
 			"accepted",
+			"passed",
 			"delivered",
 			"received",
 			"billed",

@@ -93308,3 +93308,73 @@ msgstr "Non rapproché"
 msgctxt "Payment Entry"
 msgid "Reconciled"
 msgstr "Rapproché"
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Objectives are the measurable targets this goal is reviewed against."
+msgstr "Les objectifs sont les cibles mesurables au regard desquelles cet objectif qualité est évalué."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Add the risks that threaten this goal and how they are controlled."
+msgstr "Ajoutez les risques qui menacent cet objectif et la manière dont ils sont maîtrisés."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Record a review to compare each objective's reading with its target."
+msgstr "Enregistrez une revue pour comparer la mesure de chaque objectif à sa cible."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "No procedure linked yet"
+msgstr "Aucune procédure liée pour le moment"
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "Create a procedure for this goal or link one from your library."
+msgstr "Créez une procédure pour cet objectif ou liez-en une de votre bibliothèque."
+
+#: erpnext/quality_management/doctype/quality_goal/quality_goal.js
+msgid "List the steps in the order they are carried out."
+msgstr "Listez les étapes dans l'ordre où elles sont réalisées."
+
+#: erpnext/quality_management/doctype/quality_procedure/quality_procedure.js
+msgid "List the processes in the order they are carried out."
+msgstr "Listez les processus dans l'ordre où ils sont réalisés."
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue
+msgid "No company bank account"
+msgstr "Aucun compte bancaire de société"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue
+msgid "An OFX file exported from your bank."
+msgstr "Un fichier OFX exporté depuis votre banque."
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue
+msgid "A CSV, XLS or XLSX file exported from your bank, read with the bank's header mapping."
+msgstr "Un fichier CSV, XLS ou XLSX exporté depuis votre banque, lu avec la correspondance des en-têtes de la banque."
+
+#: erpnext/public/js/projects/pm/PMRender.js
+msgctxt "Project"
+msgid "Open"
+msgstr "Ouvert"
+
+#: erpnext/public/js/projects/pm/PMRender.js
+msgctxt "Task"
+msgid "Open"
+msgstr "Ouverte"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "The week could not be loaded"
+msgstr "La semaine n'a pas pu être chargée"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "Check that your user is linked to an active employee."
+msgstr "Vérifiez que votre utilisateur est lié à un employé actif."
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "No assignment nor time logged this week"
+msgstr "Aucune affectation ni temps enregistré cette semaine"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "Add a row to log time."
+msgstr "Ajoutez une ligne pour enregistrer du temps."

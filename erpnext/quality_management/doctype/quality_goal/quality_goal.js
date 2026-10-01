@@ -17,89 +17,123 @@ frappe.ui.form.on("Quality Goal", {
 	},
 });
 
+// @dokos: the goal sections draw through the shared Espresso layer (erpnext.dokos.ui + dk-*
+// primitives); `qg-*` classes only carry this form's layout. Bindings keep their own hook classes
+// (add-objective-btn, edit-obj-btn, add-risk-btn, edit-risk-btn, btn-create-review,
+// btn-view-review, btn-create-new, btn-select-existing, btn-remove-procedure, btn-add-step,
+// btn-edit, btn-delete, procedure-step).
+
+// @dokos: Quality Risk severity and Quality Review status are not document statuses of the shared
+// map ("Passed", "High"…), so their tone is pinned here; anything else goes through the map.
+const QG_SEVERITY_THEMES = { High: "red", Medium: "amber", Low: "blue" };
+const QG_REVIEW_THEMES = { Passed: "green", Failed: "red", Open: "blue" };
+
+// @dokos: one section = a header row (title, count, actions) above its content
+function make_qg_section({ title, count, actions } = {}) {
+	const container = document.createElement("div");
+	container.className = "qg-section";
+
+	const header = erpnext.dokos.ui.section_header({
+		title,
+		meta: count ? String(count) : "",
+		actions,
+	})[0];
+	header.classList.add("qg-section__header");
+	container.appendChild(header);
+
+	return { container, header };
+}
+
 /**
  * Objective Management
  */
+// @dokos: objectives as flat dk-cards; empty list → shared empty state carrying the add action
 function render_objective_cards(frm) {
 	const wrapper = frm.fields_dict.objectives_cards_html.wrapper;
 	wrapper.innerHTML = "";
 
-	const container = document.createElement("div");
-	container.className = "quality-goal-section";
-
-	const header = document.createElement("div");
-	header.className = "section-header";
-	header.innerHTML = `
-		<h5 class="section-title">${__("Objectives")}</h5>
-		<button class="btn btn-sm btn-primary add-objective-btn">
-			<svg class="icon icon-xs">
-				<use href="#icon-add"></use>
-			</svg>
-			<span>${__("Add Objective")}</span>
-		</button>
-	`;
-
-	const grid = document.createElement("div");
-	grid.className = "objective-card-grid";
-
 	const objectives = frm.doc.objectives || [];
+	const add_objective = () => {
+		const new_row = frm.add_child("objectives");
+		open_objective_dialog(frm, new_row);
+	};
+
+	const { container, header } = make_qg_section({
+		title: __("Objectives"),
+		count: objectives.length,
+		actions: objectives.length
+			? erpnext.dokos.ui.button.html({
+					label: __("Add Objective"),
+					icon: "plus",
+					css_class: "add-objective-btn",
+			  })
+			: "",
+	});
 
 	if (objectives.length === 0) {
-		const emptyState = document.createElement("div");
-		emptyState.className = "empty-state";
-		emptyState.innerHTML = `
-			<div class="empty-state-icon">
-				<svg class="icon icon-xl">
-					<use href="#icon-target"></use>
-				</svg>
-			</div>
-			<p class="empty-state-text">${__("No objectives defined yet")}</p>
-			<p class="empty-state-hint">${__("Click 'Add Objective' to get started")}</p>
-		`;
-		grid.appendChild(emptyState);
+		container.appendChild(
+			erpnext.dokos.ui.empty_state({
+				icon: "target",
+				title: __("No objectives defined yet"),
+				description: __("Objectives are the measurable targets this goal is reviewed against."),
+				actions: [
+					{
+						label: __("Add Objective"),
+						icon: "plus",
+						css_class: "add-objective-btn",
+						onclick: add_objective,
+					},
+				],
+				css_class: "qg-empty",
+			})[0]
+		);
 	} else {
+		const grid = document.createElement("div");
+		grid.className = "qg-grid";
+
 		objectives.forEach((obj, idx) => {
 			const card = document.createElement("div");
-			card.className = "objective-card";
+			card.className = "dk-card qg-card";
 			card.innerHTML = `
-				<div class="objective-card-header">
-					<h6 class="objective-title">${frappe.utils.escape_html(obj.objective || "")}</h6>
-					<button class="btn btn-xs btn-icon edit-obj-btn" data-idx="${idx}">
-						<svg class="icon icon-sm">
-							<use href="#icon-edit"></use>
-						</svg>
-					</button>
-				</div>
-				<div class="objective-card-body">
-					<div class="objective-metric">
-						<span class="metric-label">${__("Target")}</span>
-						<div class="metric-value-group">
-							<span class="metric-value">${obj.target || "0"}</span>
-							<span class="metric-unit">${frappe.utils.escape_html(obj.uom || "")}</span>
-						</div>
+				<div class="dk-card__body">
+					<div class="dk-sh">
+						<span class="dk-sh__title qg-card__title">${frappe.utils.escape_html(obj.objective || "")}</span>
+						<span class="dk-sh__actions">${erpnext.dokos.ui.button.html({
+							icon: "pencil",
+							variant: "ghost",
+							size: "xs",
+							title: __("Edit"),
+							css_class: "edit-obj-btn",
+							attrs: { "data-idx": String(idx) },
+						})}</span>
+					</div>
+					<div class="qg-metric">
+						<span class="dk-overline">${__("Target")}</span>
+						<span class="qg-metric__value dk-num">${frappe.utils.escape_html(
+							String(obj.target || "0")
+						)}<span class="qg-metric__unit">${frappe.utils.escape_html(
+				obj.uom || ""
+			)}</span></span>
 					</div>
 				</div>
 			`;
 			grid.appendChild(card);
 		});
+
+		container.appendChild(grid);
+
+		header.querySelector(".add-objective-btn").addEventListener("click", add_objective);
+
+		grid.querySelectorAll(".edit-obj-btn").forEach((btn) => {
+			btn.addEventListener("click", () => {
+				const idx = btn.getAttribute("data-idx");
+				const row = frm.doc.objectives[idx];
+				open_objective_dialog(frm, row);
+			});
+		});
 	}
 
-	container.appendChild(header);
-	container.appendChild(grid);
 	wrapper.appendChild(container);
-
-	header.querySelector(".add-objective-btn").addEventListener("click", () => {
-		const new_row = frm.add_child("objectives");
-		open_objective_dialog(frm, new_row);
-	});
-
-	grid.querySelectorAll(".edit-obj-btn").forEach((btn) => {
-		btn.addEventListener("click", () => {
-			const idx = btn.getAttribute("data-idx");
-			const row = frm.doc.objectives[idx];
-			open_objective_dialog(frm, row);
-		});
-	});
 }
 
 function open_objective_dialog(frm, row) {
@@ -173,51 +207,47 @@ function open_objective_dialog(frm, row) {
 /**
  * Quality Risk Management
  */
+// @dokos: risks as flat dk-cards (severity pill through the theme map, category as a tag pill)
 function render_quality_risks(frm) {
 	const wrapper = frm.fields_dict.risks_html.wrapper;
 	wrapper.innerHTML = "";
 
-	const container = document.createElement("div");
-	container.className = "quality-goal-section";
-
-	const header = document.createElement("div");
-	header.className = "section-header";
-	header.innerHTML = `
-		<h5 class="section-title">${__("Quality Risks")}</h5>
-		<button class="btn btn-sm btn-primary add-risk-btn">
-			<svg class="icon icon-xs">
-				<use href="#icon-add"></use>
-			</svg>
-			<span>${__("Add Risk")}</span>
-		</button>
-	`;
-
-	const grid = document.createElement("div");
-	grid.className = "risk-card-grid";
-
 	const risks = frm.doc.risks || [];
 
-	if (risks.length === 0) {
-		const emptyState = document.createElement("div");
-		emptyState.className = "empty-state";
-		emptyState.innerHTML = `
-			<div class="empty-state-icon">
-				<svg class="icon icon-xl">
-					<use href="#icon-alert-triangle"></use>
-				</svg>
-			</div>
-			<p class="empty-state-text">${__("No risks identified yet")}</p>
-			<p class="empty-state-hint">${__("Click 'Add Risk' to identify potential risks")}</p>
-		`;
-		grid.appendChild(emptyState);
-		container.appendChild(header);
-		container.appendChild(grid);
-		wrapper.appendChild(container);
+	const { container, header } = make_qg_section({
+		title: __("Quality Risks"),
+		count: risks.length,
+		actions: risks.length
+			? erpnext.dokos.ui.button.html({
+					label: __("Add Risk"),
+					icon: "plus",
+					css_class: "add-risk-btn",
+			  })
+			: "",
+	});
 
-		header.querySelector(".add-risk-btn").addEventListener("click", () => {
-			open_risk_dialog(frm, null);
-		});
+	if (risks.length === 0) {
+		container.appendChild(
+			erpnext.dokos.ui.empty_state({
+				icon: "triangle-alert",
+				title: __("No risks identified yet"),
+				description: __("Add the risks that threaten this goal and how they are controlled."),
+				actions: [
+					{
+						label: __("Add Risk"),
+						icon: "plus",
+						css_class: "add-risk-btn",
+						onclick: () => open_risk_dialog(frm, null),
+					},
+				],
+				css_class: "qg-empty",
+			})[0]
+		);
+		wrapper.appendChild(container);
 	} else {
+		const grid = document.createElement("div");
+		grid.className = "qg-grid qg-grid--wide";
+
 		const risk_names = risks.map((r) => r.risk).filter(Boolean);
 
 		if (risk_names.length === 0) {
@@ -246,53 +276,46 @@ function render_quality_risks(frm) {
 }
 
 function render_risk_cards(frm, container, header, grid, risks, risk_data) {
+	const ui = erpnext.dokos.ui;
 	grid.innerHTML = "";
 
 	risks.forEach((risk, idx) => {
 		const risk_info = risk_data[risk.risk] || {};
 		const card = document.createElement("div");
-		card.className = "risk-card";
+		card.className = "dk-card qg-card";
 
-		const severityClass = getSeverityClass(risk_info.severity);
-
+		// @dokos: description is a Text Editor field (sanitised HTML); names are escaped
 		card.innerHTML = `
-			<div class="risk-card-header">
-				<div class="risk-title-group">
-					<h6 class="risk-title">${frappe.utils.escape_html(
+			<div class="dk-card__body">
+				<div class="dk-sh">
+					<span class="dk-sh__title qg-card__title">${frappe.utils.escape_html(
 						risk_info.risk_name || risk.risk || __("Unnamed Risk")
-					)}</h6>
+					)}</span>
 					${
 						risk_info.severity
-							? `<span class="badge badge-${severityClass} badge-sm">${__(
-									risk_info.severity
-							  )}</span>`
+							? ui.pill.html({
+									label: __(risk_info.severity),
+									theme: get_severity_theme(risk_info.severity),
+							  })
 							: ""
 					}
+					<span class="dk-sh__actions">${ui.button.html({
+						icon: "pencil",
+						variant: "ghost",
+						size: "xs",
+						title: __("Edit"),
+						css_class: "edit-risk-btn",
+						attrs: { "data-idx": String(idx) },
+					})}</span>
 				</div>
-				<button class="btn btn-xs btn-icon edit-risk-btn" data-idx="${idx}">
-					<svg class="icon icon-sm">
-						<use href="#icon-edit"></use>
-					</svg>
-				</button>
-			</div>
-			<div class="risk-card-body">
-				${
-					risk_info.description
-						? `
-					<p class="risk-description">${risk_info.description}</p>
-				`
-						: ""
-				}
+				${risk_info.description ? `<div class="qg-card__text">${risk_info.description}</div>` : ""}
 				${
 					risk_info.risk_category
-						? `
-					<div class="risk-category">
-						<svg class="icon icon-xs">
-							<use href="#icon-tag"></use>
-						</svg>
-						<span>${risk_info.risk_category}</span>
-					</div>
-				`
+						? `<div>${ui.pill.html({
+								label: risk_info.risk_category,
+								icon: "tag",
+								theme: "gray",
+						  })}</div>`
 						: ""
 				}
 			</div>
@@ -300,7 +323,6 @@ function render_risk_cards(frm, container, header, grid, risks, risk_data) {
 		grid.appendChild(card);
 	});
 
-	container.appendChild(header);
 	container.appendChild(grid);
 
 	header.querySelector(".add-risk-btn").addEventListener("click", () => {
@@ -316,13 +338,9 @@ function render_risk_cards(frm, container, header, grid, risks, risk_data) {
 	});
 }
 
-function getSeverityClass(severity) {
-	const severityMap = {
-		High: "danger",
-		Medium: "warning",
-		Low: "info",
-	};
-	return severityMap[severity] || "secondary";
+// @dokos: severity → pill theme (was a Bootstrap badge-* class)
+function get_severity_theme(severity) {
+	return QG_SEVERITY_THEMES[severity] || "gray";
 }
 
 function open_risk_dialog(frm, row) {
@@ -440,73 +458,87 @@ function render_quality_reviews(frm) {
 	});
 }
 
+// @dokos: reviews as a dk-table (date, reference, status pill, open action) instead of hover cards
 function render_review_container(frm, wrapper, reviews) {
-	const container = document.createElement("div");
-	container.className = "quality-goal-section";
-
-	const header = document.createElement("div");
-	header.className = "section-header";
-	header.innerHTML = `
-		<h5 class="section-title">${__("Quality Reviews")}</h5>
-		<button class="btn btn-sm btn-primary btn-create-review">
-			<svg class="icon icon-xs">
-				<use href="#icon-add"></use>
-			</svg>
-			<span>${__("New Review")}</span>
-		</button>
-	`;
-	header.querySelector(".btn-create-review").onclick = () => create_new_review(frm);
-
-	const list = document.createElement("div");
-	list.className = "review-list";
+	const ui = erpnext.dokos.ui;
+	const { container, header } = make_qg_section({
+		title: __("Quality Reviews"),
+		count: reviews.length,
+		actions: reviews.length
+			? ui.button.html({
+					label: __("New Review"),
+					icon: "plus",
+					css_class: "btn-create-review",
+			  })
+			: "",
+	});
 
 	if (reviews.length === 0) {
-		const emptyState = document.createElement("div");
-		emptyState.className = "empty-state";
-		emptyState.innerHTML = `
-			<div class="empty-state-icon">
-				<svg class="icon icon-xl">
-					<use href="#icon-list"></use>
-				</svg>
-			</div>
-			<p class="empty-state-text">${__("No reviews recorded yet")}</p>
-			<p class="empty-state-hint">${__("Create your first quality review")}</p>
-		`;
-		list.appendChild(emptyState);
+		container.appendChild(
+			ui.empty_state({
+				icon: "clipboard-check",
+				title: __("No reviews recorded yet"),
+				description: __("Record a review to compare each objective's reading with its target."),
+				actions: [
+					{
+						label: __("New Review"),
+						icon: "plus",
+						css_class: "btn-create-review",
+						onclick: () => create_new_review(frm),
+					},
+				],
+				css_class: "qg-empty",
+			})[0]
+		);
 	} else {
+		header.querySelector(".btn-create-review").onclick = () => create_new_review(frm);
+
+		const table = document.createElement("div");
+		table.className = "dk-table-wrap";
+		table.innerHTML = `
+			<table class="dk-table">
+				<thead>
+					<tr>
+						<th>${__("Date")}</th>
+						<th>${__("Quality Review")}</th>
+						<th>${__("Status")}</th>
+						<th class="dk-act"></th>
+					</tr>
+				</thead>
+				<tbody></tbody>
+			</table>
+		`;
+		const tbody = table.querySelector("tbody");
+
 		reviews.forEach((rev) => {
-			const item = document.createElement("div");
-			item.className = "review-item";
-
-			const statusClass =
-				rev.status === "Passed" ? "success" : rev.status === "Failed" ? "danger" : "warning";
-
+			const item = document.createElement("tr");
 			item.innerHTML = `
-				<div class="review-item-main">
-					<div class="review-info">
-						<span class="review-date">${frappe.datetime.str_to_user(rev.date)}</span>
-						<span class="review-name">${rev.name}</span>
-					</div>
-					<span class="badge badge-${statusClass}">${rev.status}</span>
-				</div>
-				<button class="btn btn-xs btn-secondary btn-view-review" data-name="${rev.name}">
-					<svg class="icon icon-xs">
-						<use href="#icon-arrow-right"></use>
-					</svg>
-					<span>${__("View")}</span>
-				</button>
+				<td class="dk-num">${frappe.datetime.str_to_user(rev.date)}</td>
+				<td>${frappe.utils.escape_html(rev.name)}</td>
+				<td>${ui.pill.html({
+					label: __(rev.status),
+					theme: QG_REVIEW_THEMES[rev.status] || ui.status_theme(rev.status),
+				})}</td>
+				<td class="dk-act">${ui.button.html({
+					label: __("View"),
+					icon_right: "arrow-right",
+					variant: "ghost",
+					size: "xs",
+					css_class: "btn-view-review",
+					attrs: { "data-name": rev.name },
+				})}</td>
 			`;
 
 			item.querySelector(".btn-view-review").onclick = () => {
 				frappe.set_route("Form", "Quality Review", rev.name);
 			};
 
-			list.appendChild(item);
+			tbody.appendChild(item);
 		});
+
+		container.appendChild(table);
 	}
 
-	container.appendChild(header);
-	container.appendChild(list);
 	wrapper.appendChild(container);
 }
 
@@ -676,48 +708,32 @@ class ProcedureEditor {
 		});
 	}
 
+	// @dokos: no procedure yet → the shared empty state with both ways in (create / link)
 	render_empty_state() {
-		const container = document.createElement("div");
-		container.className = "quality-goal-section";
+		const { container } = make_qg_section({ title: __("Quality Procedure") });
 
-		const header = document.createElement("div");
-		header.className = "section-header";
-		header.innerHTML = `<h5 class="section-title">${__("Quality Procedure")}</h5>`;
+		const emptyState = erpnext.dokos.ui.empty_state({
+			icon: "list-ordered",
+			title: __("No procedure linked yet"),
+			description: __("Create a procedure for this goal or link one from your library."),
+			actions: [
+				{
+					label: __("Create New"),
+					icon: "plus",
+					variant: "solid",
+					css_class: "btn-create-new",
+					onclick: () => this.open_init_dialog(),
+				},
+				{
+					label: __("Link Existing"),
+					icon: "link",
+					css_class: "btn-select-existing",
+					onclick: () => this.open_selection_dialog(),
+				},
+			],
+			css_class: "qg-empty",
+		})[0];
 
-		const emptyState = document.createElement("div");
-		emptyState.className = "procedure-empty-state";
-		emptyState.innerHTML = `
-			<div class="empty-state-actions">
-				<div class="empty-state-card btn-create-new">
-					<div class="card-icon">
-						<svg class="icon icon-xl">
-							<use href="#icon-add"></use>
-						</svg>
-					</div>
-					<h5 class="card-title">${__("Create New")}</h5>
-					<p class="card-description">${__("Design a bespoke procedure for this goal")}</p>
-				</div>
-				<div class="empty-state-card btn-select-existing">
-					<div class="card-icon">
-						<svg class="icon icon-xl">
-							<use href="#icon-link"></use>
-						</svg>
-					</div>
-					<h5 class="card-title">${__("Link Existing")}</h5>
-					<p class="card-description">${__("Select a procedure from your library")}</p>
-				</div>
-			</div>
-		`;
-
-		emptyState.querySelector(".btn-create-new").addEventListener("click", () => {
-			this.open_init_dialog();
-		});
-
-		emptyState.querySelector(".btn-select-existing").addEventListener("click", () => {
-			this.open_selection_dialog();
-		});
-
-		container.appendChild(header);
 		container.appendChild(emptyState);
 		this.wrapper.appendChild(container);
 	}
@@ -773,56 +789,52 @@ class ProcedureEditor {
 		d.show();
 	}
 
+	// @dokos: steps as an ordered list inside one dk-card; draft state is a pill, not a 2px border
 	render_builder(doc) {
+		const ui = erpnext.dokos.ui;
 		const container = document.createElement("div");
-		container.className = "quality-goal-section";
+		container.className = "qg-section";
 
 		const header = document.createElement("div");
-		header.className = "section-header";
+		header.className = "dk-sh qg-section__header";
 		header.innerHTML = `
-			<div class="section-title-group">
-				<h5 class="section-title">${__("Quality Procedure")}</h5>
-				<span class="section-subtitle">${frappe.utils.escape_html(doc.quality_procedure_name || doc.name)}</span>
-				${this.is_draft ? '<span class="badge badge-warning badge-sm">Draft</span>' : ""}
-			</div>
-			<div class="procedure-actions">
-				<button class="btn btn-sm btn-secondary btn-remove-procedure" title="${__("Remove Procedure")}">
-					<svg class="icon icon-xs">
-						<use href="#icon-close"></use>
-					</svg>
-					<span>${__("Remove")}</span>
-				</button>
-				<button class="btn btn-sm btn-primary btn-add-step">
-					<svg class="icon icon-xs">
-						<use href="#icon-add"></use>
-					</svg>
-					<span>${__("Add Step")}</span>
-				</button>
-			</div>
+			<span class="dk-sh__title">${__("Quality Procedure")}</span>
+			<span class="dk-sh__meta">${frappe.utils.escape_html(doc.quality_procedure_name || doc.name)}</span>
+			${this.is_draft ? ui.pill.html({ status: "Draft" }) : ""}
+			<span class="dk-sh__actions">
+				${ui.button.html({
+					label: __("Remove"),
+					icon: "x",
+					variant: "ghost",
+					title: __("Remove Procedure"),
+					css_class: "btn-remove-procedure",
+				})}
+				${ui.button.html({
+					label: __("Add Step"),
+					icon: "plus",
+					css_class: "btn-add-step",
+				})}
+			</span>
 		`;
 
 		const builderContent = document.createElement("div");
-		builderContent.className = `procedure-builder ${this.is_draft ? "is-draft" : ""}`;
+		builderContent.className = `dk-card qg-procedure ${this.is_draft ? "is-draft" : ""}`;
 
-		const list = document.createElement("div");
-		list.className = "procedure-steps";
+		const list = document.createElement("ol");
+		list.className = "qg-steps procedure-steps";
 		list.id = "steps-sortable";
 
 		const processes = doc.processes || [];
 
 		if (processes.length === 0) {
-			const emptyMsg = document.createElement("div");
-			emptyMsg.className = "empty-state";
-			emptyMsg.innerHTML = `
-				<div class="empty-state-icon">
-					<svg class="icon icon-xl">
-						<use href="#icon-list"></use>
-					</svg>
-				</div>
-				<p class="empty-state-text">${__("No steps added yet")}</p>
-				<p class="empty-state-hint">${__("Click 'Add Step' to begin building your procedure")}</p>
-			`;
-			list.appendChild(emptyMsg);
+			builderContent.appendChild(
+				ui.empty_state({
+					icon: "list",
+					title: __("No steps added yet"),
+					description: __("List the steps in the order they are carried out."),
+					css_class: "qg-empty",
+				})[0]
+			);
 		} else {
 			processes
 				.sort((a, b) => a.idx - b.idx)
@@ -840,47 +852,45 @@ class ProcedureEditor {
 	}
 
 	create_step_row(process, index) {
-		const row = document.createElement("div");
-		row.className = "procedure-step";
+		const ui = erpnext.dokos.ui;
+		const row = document.createElement("li");
+		row.className = "qg-step procedure-step";
 		row.draggable = true;
 		row.dataset.name = process.name || `temp_${index}`;
 
+		// @dokos: process_description is a Text Editor field (sanitised HTML)
 		row.innerHTML = `
-			<div class="step-drag-handle">
-				<svg class="icon icon-sm">
-					<use href="#icon-drag"></use>
-				</svg>
-			</div>
-			<div class="step-content">
-				<div class="step-main">
-					<div class="step-index">${index + 1}</div>
-					<div class="step-description">${process.process_description || __("No description")}</div>
-				</div>
+			<span class="qg-step__handle step-drag-handle">${frappe.utils.icon("grip-vertical", "sm")}</span>
+			<span class="qg-step__index dk-num">${index + 1}</span>
+			<div class="qg-step__content">
+				<div class="qg-step__description">${process.process_description || __("No description")}</div>
 				${
 					process.procedure
-						? `
-					<div class="step-linked-procedure">
-						<svg class="icon icon-xs">
-							<use href="#icon-link"></use>
-						</svg>
-						<span>${process.procedure}</span>
-					</div>
-				`
+						? ui.pill.html({
+								label: process.procedure,
+								icon: "link",
+								variant: "outline",
+								css_class: "step-linked-procedure",
+						  })
 						: ""
 				}
 			</div>
-			<div class="step-actions">
-				<button class="btn btn-icon btn-xs btn-edit" title="${__("Edit")}">
-					<svg class="icon icon-sm">
-						<use href="#icon-edit"></use>
-					</svg>
-				</button>
-				<button class="btn btn-icon btn-xs btn-delete" title="${__("Delete")}">
-					<svg class="icon icon-sm">
-						<use href="#icon-delete"></use>
-					</svg>
-				</button>
-			</div>
+			<span class="qg-step__actions step-actions">
+				${ui.button.html({
+					icon: "pencil",
+					variant: "ghost",
+					size: "xs",
+					title: __("Edit"),
+					css_class: "btn-edit",
+				})}
+				${ui.button.html({
+					icon: "trash-2",
+					variant: "ghost",
+					size: "xs",
+					title: __("Delete"),
+					css_class: "btn-delete",
+				})}
+			</span>
 		`;
 
 		row.querySelector(".btn-edit").addEventListener("click", () => this.open_step_editor(process));

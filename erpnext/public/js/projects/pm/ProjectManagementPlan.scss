@@ -1,28 +1,30 @@
 // Copyright (c) 2026, Dokos SAS and Contributors
 // License: GNU General Public License v3. See license.txt
-// @dokos: Project Management view — mode switch, Plan mode, work chips and dialogs.
-// Colors come from the desk CSS variables so the dark theme follows.
+// @dokos: Project Management view — Plan mode, shared marks (swatches, bars, avatars,
+// status dots), work chips and dialogs.
+//
+// Espresso migration: every colour is a `--dk-*` alias or an Espresso `--surface-*` /
+// `--outline-*` token (hue steps 1–3 only, the ones both branches ship); the Espresso tokens
+// flip with the desk theme (`[data-theme="dark"]`), so no hand-made dark rules are needed.
+// Status pills are `erpnext.dokos.ui.pill` (es-badge) and are not styled here.
 
-$pm-radius: var(--border-radius-md, var(--border-radius, 8px));
-$pm-radius-sm: var(--border-radius-sm, 6px);
-
-// @dokos: contrast tokens of the view, mixed from the theme tokens so the light, dark and
-// automatic themes all follow. Never the --surface-/--ink-/--outline- aliases: they only
-// flip under `.dark`, which the desk does not set (it sets [data-theme]).
+// @dokos: the view's own names for its lines and tints — thin aliases of Espresso tokens,
+// so the light, dark and automatic themes all follow.
 .fc--project-management-view,
 .pm-plan-m,
 .pm-legend-container,
-.pm-record-dialog {
-	--pm-grid-line: color-mix(in oklch, var(--text-color) 16%, var(--fg-color));
-	--pm-strong-line: color-mix(in oklch, var(--text-color) 32%, var(--fg-color));
-	--pm-header-rule: color-mix(in oklch, var(--text-color) 50%, var(--fg-color));
-	--pm-row-project-bg: color-mix(in oklch, var(--text-color) 6%, var(--fg-color));
-	--pm-lane-project-bg: color-mix(in oklch, var(--text-color) 4%, transparent);
-	--pm-today-bg: color-mix(in oklch, var(--primary) 12%, transparent);
-	--pm-today-rule: color-mix(in oklch, var(--primary) 55%, var(--fg-color));
-	--pm-weekend-bg: color-mix(in oklch, var(--text-color) 4%, var(--fg-color));
-	--pm-weekend-hatch: color-mix(in oklch, var(--text-color) 14%, var(--fg-color));
-	--pm-track: color-mix(in oklch, var(--text-color) 15%, var(--fg-color));
+.pm-record-dialog,
+.pm-log {
+	--pm-grid-line: var(--dk-line);
+	--pm-strong-line: var(--dk-line-strong);
+	--pm-header-rule: var(--outline-gray-3);
+	--pm-row-project-bg: var(--dk-surface-muted);
+	--pm-lane-project-bg: color-mix(in oklch, var(--surface-gray-2) 50%, transparent);
+	--pm-today-bg: color-mix(in oklch, var(--dk-tone-blue) 10%, transparent);
+	--pm-today-rule: color-mix(in oklch, var(--dk-tone-blue) 50%, transparent);
+	--pm-weekend-bg: var(--dk-surface-muted);
+	--pm-weekend-hatch: var(--surface-gray-3);
+	--pm-track: var(--surface-gray-3);
 	--pm-weekend-pattern: repeating-linear-gradient(
 		135deg,
 		var(--pm-weekend-bg) 0 6px,
@@ -30,81 +32,8 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	);
 }
 
-// @dokos: FullCalendar buttons of the view (the desk sets them to 0.8em, underlined when active)
-.fc--project-management-view {
-	.fc-button {
-		min-height: 32px;
-		padding: 0 12px;
-		font-size: var(--text-sm);
-	}
-
-	.fc-button-active {
-		background: var(--primary) !important;
-		border-color: var(--primary) !important;
-		color: var(--fg-color) !important;
-		text-decoration: none !important;
-	}
-
-	.fc-button:focus-visible,
-	.fc-event:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-		box-shadow: none;
-	}
-}
-
 // -----------------------------------------------------------------------------
-// Mode switch (segmented control)
-// -----------------------------------------------------------------------------
-.pm-segmented {
-	display: inline-flex;
-	gap: 2px;
-	padding: 2px;
-	background: var(--control-bg);
-	border-radius: $pm-radius;
-}
-
-.pm-segmented-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	height: 32px;
-	padding: 0 12px;
-	border: 0;
-	border-radius: $pm-radius-sm;
-	background: transparent;
-	color: var(--text-color);
-	font-size: var(--text-sm);
-	white-space: nowrap;
-	cursor: pointer;
-
-	.pm-icon {
-		display: inline-flex;
-	}
-
-	&:hover {
-		color: var(--text-color);
-	}
-
-	&:hover {
-		background: var(--fg-color);
-	}
-
-	// @dokos: the active mode is filled, not only a shadow
-	&[aria-pressed="true"] {
-		background: var(--primary);
-		color: var(--fg-color);
-		font-weight: var(--weight-medium, 500);
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
-}
-
-// -----------------------------------------------------------------------------
-// Shared bits: icons, swatches, pills, avatars, status dots, bars
+// Shared bits: icons, swatches, avatars, status dots, bars
 // -----------------------------------------------------------------------------
 .pm-icon {
 	display: inline-flex;
@@ -112,14 +41,14 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	flex-shrink: 0;
 }
 
+// @dokos: an activity-type colour mark (arbitrary colour in --pm-color), sized like dk-swatch
 .pm-swatch {
 	display: inline-block;
-	width: 10px;
-	height: 10px;
-	flex-shrink: 0;
-	border-radius: 3px;
-	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 18%, var(--fg-color));
-	box-shadow: inset 3px 0 0 var(--pm-color, var(--gray-500));
+	flex: none;
+	width: 14px;
+	height: 8px;
+	border-radius: 2px;
+	background: var(--pm-color, var(--dk-tone-gray));
 
 	&--over {
 		display: inline-flex;
@@ -127,22 +56,22 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 		justify-content: center;
 		width: 16px;
 		height: 14px;
-		background: var(--bg-red);
-		box-shadow: inset 0 0 0 1px var(--red-500);
-		color: var(--text-on-red);
+		background: var(--surface-red-2);
+		color: var(--dk-ink-red);
 	}
 
 	&--unassigned {
-		width: 18px;
-		background: var(--fg-color);
-		box-shadow: none;
-		border: 1.5px dashed var(--text-muted);
+		width: 16px;
+		height: 10px;
+		background: var(--dk-surface);
+		border: 1.5px dashed var(--dk-ink-meta);
 	}
 
 	&--weekend {
-		width: 18px;
+		width: 16px;
+		height: 10px;
 		background: var(--pm-weekend-pattern);
-		box-shadow: inset 0 0 0 1px var(--pm-strong-line);
+		border: 1px solid var(--pm-strong-line);
 	}
 }
 
@@ -158,32 +87,13 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	}
 }
 
-.pm-pill {
-	display: inline-flex;
-	align-items: center;
-	flex-shrink: 0;
-	padding: 1px 7px;
-	border-radius: 10px;
-	font-size: var(--text-xs);
-	font-weight: var(--weight-medium, 500);
-	line-height: 1.4;
-	white-space: nowrap;
-
-	@each $color in "green", "orange", "blue", "gray", "red" {
-		&--#{$color} {
-			background: var(--bg-#{$color});
-			color: var(--text-on-#{$color});
-		}
-	}
-}
-
 .pm-avatar {
 	position: relative;
 	flex-shrink: 0;
 
 	.avatar-frame {
-		font-size: 10px;
-		font-weight: var(--weight-semibold, 600);
+		font-size: var(--text-2xs);
+		font-weight: var(--dk-weight-semibold);
 		line-height: 1;
 		overflow: hidden;
 	}
@@ -214,8 +124,9 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	align-items: center;
 	flex-shrink: 0;
 
+	// a ring in the surface colour separates the overlapping avatars (not an elevation)
 	.pm-avatar {
-		box-shadow: 0 0 0 2px var(--fg-color);
+		box-shadow: 0 0 0 2px var(--dk-surface);
 		border-radius: 50%;
 
 		& + .pm-avatar {
@@ -224,81 +135,88 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	}
 }
 
+// @dokos: task status dot, coloured through the status map (gray / blue / amber / green / red)
 .pm-status-dot {
 	width: 12px;
 	height: 12px;
 	flex-shrink: 0;
 	box-sizing: border-box;
 	border-radius: 50%;
-	border: 2px solid var(--text-muted);
+	border: 2px solid var(--dk-tone-gray);
+
+	&--open {
+		border-color: var(--dk-tone-blue);
+	}
 
 	&--working {
-		border-color: var(--orange-500);
-		background: linear-gradient(90deg, var(--orange-500) 50%, transparent 50%);
+		border-color: var(--dk-tone-blue);
+		background: linear-gradient(90deg, var(--dk-tone-blue) 50%, transparent 50%);
 	}
 
 	&--review {
-		border-color: var(--orange-500);
+		border-color: var(--dk-tone-amber);
 	}
 
 	&--overdue {
-		border-color: var(--red-500);
+		border-color: var(--dk-tone-red);
 	}
 
 	&--done {
-		border-color: var(--green-500);
-		background: var(--green-500);
+		border-color: var(--dk-tone-green);
+		background: var(--dk-tone-green);
 	}
 
 	&--cancelled {
+		border-color: var(--dk-tone-gray);
 		border-style: dashed;
 	}
 }
 
+// @dokos: a thin load bar (track + fill); the fill follows the load level
 .pm-bar {
 	display: block;
 	height: 4px;
-	border-radius: 2px;
-	background: var(--pm-track, var(--gray-200));
+	border-radius: var(--dk-radius-full);
+	background: var(--pm-track, var(--surface-gray-3));
 	overflow: hidden;
 
 	.pm-bar-fill {
 		display: block;
 		height: 100%;
-		border-radius: 2px;
-		background: var(--green-500);
+		border-radius: var(--dk-radius-full);
+		background: var(--dk-tone-green);
 	}
 }
 
 .pm-level--high .pm-bar-fill {
-	background: var(--orange-500);
+	background: var(--dk-tone-amber);
 }
 
 .pm-level--over {
 	.pm-bar-fill {
-		background: var(--red-500);
+		background: var(--dk-tone-red);
 	}
 
-	// @dokos: a pill (red-500 text alone is under 4.5:1) with the triangle mark
+	// @dokos: a subtle red pill (red text alone is too weak) with the triangle mark
 	.pm-ratio-label {
 		display: inline-flex;
 		align-items: center;
 		align-self: center;
 		padding: 0 6px;
-		border-radius: 10px;
-		background: var(--bg-red);
-		color: var(--text-on-red) !important;
+		border-radius: var(--dk-radius-full);
+		background: var(--surface-red-2);
+		color: var(--dk-ink-red) !important;
 	}
 }
 
 // -----------------------------------------------------------------------------
-// Work chips
+// Work chips: a tint of the activity colour, an accent stripe, title ink
 // -----------------------------------------------------------------------------
 .fc--project-management-view .fc-event.pm-chip {
-	background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 16%, var(--fg-color)) !important;
+	background: color-mix(in srgb, var(--pm-color, var(--dk-tone-gray)) 16%, var(--dk-surface)) !important;
 	border: 0 !important;
-	box-shadow: inset 3px 0 0 var(--pm-color, var(--gray-500));
-	color: var(--text-color) !important;
+	box-shadow: inset 3px 0 0 var(--pm-color, var(--dk-tone-gray));
+	color: var(--dk-ink-title) !important;
 	text-shadow: none;
 
 	.fc-event-main {
@@ -307,9 +225,9 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	}
 
 	&.pm-over {
-		background: var(--bg-red) !important;
-		box-shadow: inset 0 0 0 1px var(--red-500);
-		color: var(--text-on-red) !important;
+		background: var(--surface-red-2) !important;
+		box-shadow: inset 0 0 0 1px var(--dk-tone-red);
+		color: var(--dk-ink-red) !important;
 	}
 }
 
@@ -331,12 +249,13 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 
 .pm-chip-hours {
 	font-size: var(--text-sm);
-	font-weight: var(--weight-semibold, 600);
+	font-weight: var(--dk-weight-semibold);
+	font-variant-numeric: tabular-nums;
 }
 
 .pm-chip-type {
-	font-size: var(--text-2xs, 10px);
-	opacity: 0.85;
+	font-size: var(--text-2xs);
+	color: var(--dk-ink-meta);
 }
 
 // -----------------------------------------------------------------------------
@@ -350,13 +269,18 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	.fc-datagrid-header .fc-datagrid-cell-main,
 	.fc-timeline-slot-label {
 		font-size: var(--text-sm);
-		font-weight: var(--weight-medium, 500);
-		color: var(--text-color);
+		font-weight: var(--dk-weight-medium);
+		color: var(--dk-ink);
 	}
 
-	// @dokos: a strong rule under the header
+	// @dokos: a grey header band with a rule under it (dk-table look)
+	.fc-datagrid-header,
+	.fc-timeline-header {
+		background: var(--dk-surface-muted);
+	}
+
 	.fc-scrollgrid-section-header > * {
-		border-bottom: 2px solid var(--pm-header-rule);
+		border-bottom: 1px solid var(--pm-header-rule);
 	}
 
 	// the resource area and the timeline are split by a visible rule
@@ -375,7 +299,7 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	}
 
 	.fc-datagrid-cell-cushion {
-		padding: 0 8px;
+		padding: 0 calc(var(--dk-space) * 2);
 		width: 100%;
 		box-sizing: border-box;
 	}
@@ -395,7 +319,7 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	.fc-timeline-slot-label.fc-day-sat,
 	.fc-timeline-slot-label.fc-day-sun {
 		background: var(--pm-weekend-bg);
-		color: var(--text-muted);
+		color: var(--dk-ink-meta);
 	}
 
 	.fc-timeline-slot.fc-day-today {
@@ -405,17 +329,16 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 
 	.fc-timeline-slot-label.fc-day-today .fc-timeline-slot-cushion {
 		padding: 1px 8px;
-		border-radius: 10px;
-		background: var(--primary);
-		color: var(--fg-color);
-		font-weight: var(--weight-semibold, 600);
+		border-radius: var(--dk-radius-full);
+		background: var(--surface-blue-2);
+		color: var(--dk-ink-blue);
+		font-weight: var(--dk-weight-semibold);
 	}
 
 	// @dokos: the hovered day is outlined in neutral ink and its date gets a lighter pill
 	@media (hover: hover) {
 		.fc-timeline-slot-lane:hover {
-			box-shadow: inset 1px 0 0 color-mix(in srgb, var(--text-color) 18%, transparent),
-				inset -1px 0 0 color-mix(in srgb, var(--text-color) 18%, transparent);
+			box-shadow: inset 1px 0 0 var(--dk-line-strong), inset -1px 0 0 var(--dk-line-strong);
 		}
 
 		.fc-timeline-slot-lane.fc-day-today:hover {
@@ -431,8 +354,8 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 				> th:nth-child(#{$i}):not(.fc-day-today)
 				.fc-timeline-slot-cushion {
 				padding: 1px 8px;
-				border-radius: 10px;
-				background: color-mix(in srgb, var(--text-color) 8%, transparent);
+				border-radius: var(--dk-radius-full);
+				background: var(--surface-gray-3);
 			}
 		}
 	}
@@ -480,9 +403,13 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	.pm-task-bar.fc-event {
 		height: 30px !important;
 		margin-top: 4px;
-		background: color-mix(in srgb, var(--pm-color, var(--gray-500)) 16%, var(--fg-color)) !important;
-		border: 1px solid var(--pm-color, var(--gray-400)) !important;
-		color: var(--text-color) !important;
+		background: color-mix(
+			in srgb,
+			var(--pm-color, var(--dk-tone-gray)) 16%,
+			var(--dk-surface)
+		) !important;
+		border: 1px solid var(--pm-color, var(--dk-line-strong)) !important;
+		color: var(--dk-ink-title) !important;
 		text-shadow: none;
 
 		.fc-event-main {
@@ -493,9 +420,9 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 		}
 
 		&.pm-task-bar--unassigned {
-			background: var(--fg-color) !important;
-			border: 1.5px dashed var(--text-muted) !important;
-			color: var(--text-color) !important;
+			background: var(--dk-surface) !important;
+			border: 1.5px dashed var(--dk-ink-meta) !important;
+			color: var(--dk-ink) !important;
 		}
 	}
 
@@ -504,14 +431,12 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 		align-items: center;
 		gap: 6px;
 		font-size: var(--text-xs);
-		font-weight: var(--weight-medium, 500);
+		font-weight: var(--dk-weight-medium);
 
 		.pm-swatch {
 			width: 6px;
 			height: 6px;
 			border-radius: 50%;
-			background: var(--pm-color);
-			box-shadow: none;
 		}
 	}
 
@@ -527,8 +452,9 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 
 		.pm-ratio-label {
 			font-size: var(--text-xs);
-			font-weight: var(--weight-semibold, 600);
-			color: var(--text-color);
+			font-weight: var(--dk-weight-semibold);
+			font-variant-numeric: tabular-nums;
+			color: var(--dk-ink);
 		}
 	}
 }
@@ -563,8 +489,8 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 		min-height: 38px;
 		margin: 0;
 		padding-left: 26px;
-		color: var(--text-muted);
-		font-weight: normal;
+		color: var(--dk-ink-meta);
+		font-weight: var(--dk-weight-regular);
 		cursor: text;
 	}
 
@@ -573,7 +499,7 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 		min-height: 48px;
 
 		.pm-cell-title {
-			font-weight: var(--weight-semibold, 600);
+			font-weight: var(--dk-weight-semibold);
 		}
 	}
 }
@@ -590,28 +516,34 @@ $pm-radius-sm: var(--border-radius-sm, 6px);
 	align-items: center;
 	gap: 6px;
 	min-width: 0;
+
+	// the status pill keeps its size, the title gives way
+	.es-badge {
+		flex-shrink: 0;
+	}
 }
 
 .pm-cell-title {
-	color: var(--text-color);
-	font-weight: var(--weight-medium, 500);
+	color: var(--dk-ink-title);
+	font-weight: var(--dk-weight-medium);
 
 	.pm-cell--project & {
-		font-size: var(--text-md);
-		font-weight: var(--weight-semibold, 600);
+		font-size: var(--text-base);
+		font-weight: var(--dk-weight-semibold);
 	}
 }
 
 // @dokos: titles open the quick dialog: they look actionable on hover and focus
 a.pm-cell-title,
 .pm-cell-link {
-	color: var(--text-color);
+	color: var(--dk-ink-title);
 	text-decoration: underline;
 	text-decoration-color: transparent;
 	text-underline-offset: 3px;
 	border-radius: 2px;
 
 	&:hover {
+		color: var(--dk-ink-title);
 		text-decoration-color: currentColor;
 	}
 
@@ -624,12 +556,12 @@ a.pm-cell-title,
 .pm-cell-link {
 	display: block;
 	min-width: 0;
-	font-weight: var(--weight-medium, 500);
+	font-weight: var(--dk-weight-medium);
 }
 
 .pm-cell-sub {
 	font-size: var(--text-xs);
-	color: var(--text-muted);
+	color: var(--dk-ink-meta);
 }
 
 .pm-toggle,
@@ -641,7 +573,7 @@ a.pm-cell-title,
 	padding: 0;
 	border: 0;
 	background: transparent;
-	color: var(--text-muted);
+	color: var(--dk-ink-meta);
 	cursor: pointer;
 
 	&:focus-visible {
@@ -653,7 +585,7 @@ a.pm-cell-title,
 .pm-toggle {
 	width: 28px;
 	height: 28px;
-	border-radius: $pm-radius-sm;
+	border-radius: var(--dk-radius-sm);
 
 	.pm-icon {
 		transition: transform 120ms ease;
@@ -664,8 +596,8 @@ a.pm-cell-title,
 	}
 
 	&:hover {
-		background: var(--control-bg);
-		color: var(--text-color);
+		background: var(--surface-gray-2);
+		color: var(--dk-ink);
 	}
 }
 
@@ -673,12 +605,12 @@ a.pm-cell-title,
 	width: 26px;
 	height: 26px;
 	border-radius: 50%;
-	border: 1px dashed var(--text-muted);
-	background: var(--fg-color);
+	border: 1px dashed var(--dk-ink-meta);
+	background: var(--dk-surface);
 
 	&:hover {
-		color: var(--text-color);
-		border-color: var(--text-muted);
+		color: var(--dk-ink);
+		background: var(--surface-gray-2);
 	}
 }
 
@@ -689,18 +621,12 @@ a.pm-cell-title,
 	&:hover,
 	&:focus-visible {
 		opacity: 1;
-		background: var(--control-bg);
+		background: var(--surface-gray-2);
 	}
 }
 
 .pm-cell--team-add {
 	min-height: 38px;
-}
-
-.pm-employee-picker {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
 }
 
 .pm-employee-picker-popover {
@@ -713,11 +639,11 @@ a.pm-cell-title,
 	border: 0;
 	outline: none;
 	background: transparent;
-	color: var(--text-color);
+	color: var(--dk-ink);
 	font: inherit;
 
 	&::placeholder {
-		color: var(--text-muted);
+		color: var(--dk-ink-meta);
 	}
 
 	&:focus-visible {
@@ -725,15 +651,23 @@ a.pm-cell-title,
 	}
 }
 
+// @dokos: the "Planned" column — right-aligned numbers that never clip: a long value is cut
+// with an ellipsis (its full text in the title), an empty row shows a dash
 .pm-res-planned {
 	.fc-datagrid-cell-cushion {
 		text-align: right;
+		overflow: hidden;
 	}
 }
 
 .pm-planned {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	font-size: var(--text-xs);
-	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	color: var(--dk-ink-meta);
 	white-space: nowrap;
 }
 
@@ -742,33 +676,28 @@ a.pm-cell-title,
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 2px;
+	min-width: 0;
 }
 
 .pm-planned-main {
 	font-size: var(--text-sm);
-	font-weight: var(--weight-semibold, 600);
-	color: var(--text-color);
+	font-weight: var(--dk-weight-semibold);
+	color: var(--dk-ink-title);
 }
 
 .pm-planned-empty {
-	color: var(--text-muted);
-	font-weight: normal;
+	color: var(--dk-ink-meta);
+	font-weight: var(--dk-weight-regular);
 }
 
 .pm-planned-bar {
 	width: 56px;
+	max-width: 100%;
 	margin-top: 2px;
 
 	.pm-bar-fill {
-		background: var(--primary);
+		background: var(--dk-tone-blue);
 	}
-}
-
-// Legend swatches of the Plan mode
-.pm-legend-container .pm-legend-item {
-	gap: 6px;
-	margin-bottom: 0;
-	color: var(--text-color);
 }
 
 // -----------------------------------------------------------------------------
@@ -784,26 +713,33 @@ a.pm-cell-title,
 }
 
 .pm-recent-types {
-	margin-top: calc(-1 * var(--margin-sm, 8px));
-	margin-bottom: var(--margin-sm, 8px);
+	margin-top: calc(var(--dk-space) * -2);
+	margin-bottom: calc(var(--dk-space) * 2);
 }
 
+// @dokos: activity-type toggle chips, in the es-badge shape (outline, full radius)
 .pm-type-chip {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
 	height: 24px;
 	padding: 0 8px;
-	border: 1px solid var(--border-color);
-	border-radius: 12px;
-	background: var(--fg-color);
-	color: var(--text-color);
+	border: 1px solid var(--dk-line-strong);
+	border-radius: var(--dk-radius-full);
+	background: var(--dk-surface);
+	color: var(--dk-ink);
 	font-size: var(--text-xs);
 	cursor: pointer;
 
+	&:hover {
+		background: var(--dk-surface-muted);
+	}
+
 	&[aria-pressed="true"] {
-		border-color: var(--text-color);
-		font-weight: var(--weight-medium, 500);
+		border-color: var(--outline-gray-3);
+		background: var(--surface-gray-2);
+		color: var(--dk-ink-title);
+		font-weight: var(--dk-weight-medium);
 	}
 
 	&:focus-visible {
@@ -818,20 +754,22 @@ a.pm-cell-title,
 	align-items: center;
 	justify-content: space-between;
 	gap: 8px;
-	margin-bottom: var(--margin-md, 12px);
+	margin-bottom: calc(var(--dk-space) * 3);
 }
 
+// pressed preset (es-button): the subtle fill one step darker
 .pm-preset[aria-pressed="true"] {
-	background: var(--gray-200);
-	font-weight: var(--weight-medium, 500);
+	background: var(--surface-gray-4, var(--surface-gray-3));
+	color: var(--dk-ink-title);
+	font-weight: var(--dk-weight-medium);
 }
 
 .pm-total-duration {
 	font-size: var(--text-sm);
-	color: var(--text-muted);
+	color: var(--dk-ink-meta);
 
 	b {
-		color: var(--text-color);
+		color: var(--dk-ink-title);
 	}
 }
 
@@ -839,16 +777,16 @@ a.pm-cell-title,
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
-	margin-bottom: var(--margin-md, 12px);
-	padding: 10px 12px;
-	border-radius: $pm-radius;
-	background: var(--subtle-fg, var(--bg-light-gray));
+	margin-bottom: calc(var(--dk-space) * 3);
+	padding: calc(var(--dk-space) * 2.5) calc(var(--dk-space) * 3);
+	border-radius: var(--dk-radius-md);
+	background: var(--dk-surface-muted);
 }
 
 .pm-availability-title {
 	font-size: var(--text-xs);
-	font-weight: var(--weight-semibold, 600);
-	color: var(--text-muted);
+	font-weight: var(--dk-weight-semibold);
+	color: var(--dk-ink-meta);
 }
 
 .pm-availability-grid {
@@ -867,36 +805,33 @@ a.pm-cell-title,
 	font-size: var(--text-xs);
 
 	.pm-availability-date {
-		color: var(--text-muted);
+		color: var(--dk-ink-meta);
 		text-transform: capitalize;
 	}
 
 	.pm-availability-value {
 		text-align: right;
 		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 
 	&.is-over {
 		.pm-bar-fill {
-			background: var(--red-500);
+			background: var(--dk-tone-red);
 		}
 
 		.pm-availability-value {
-			color: var(--red-500);
-			font-weight: var(--weight-medium, 500);
+			color: var(--dk-ink-red);
+			font-weight: var(--dk-weight-medium);
 		}
 	}
 
 	&.is-off .pm-availability-value {
-		color: var(--text-muted);
+		color: var(--dk-ink-meta);
 	}
 }
 
-.pm-availability-warning {
-	padding: 6px 8px;
-	border-radius: $pm-radius-sm;
-	background: var(--bg-red);
-	color: var(--text-on-red);
+.pm-availability-note {
 	font-size: var(--text-xs);
 }
 
@@ -909,12 +844,12 @@ a.pm-cell-title,
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	margin-bottom: var(--margin-md, 12px);
-	padding: 10px 12px;
-	border-radius: $pm-radius;
+	margin-bottom: calc(var(--dk-space) * 3);
+	padding: calc(var(--dk-space) * 2.5) calc(var(--dk-space) * 3);
+	border-radius: var(--dk-radius-md);
 	background: var(--pm-row-project-bg);
 	font-size: var(--text-sm);
-	color: var(--text-color);
+	color: var(--dk-ink);
 
 	.pm-bar {
 		flex-grow: 1;
@@ -922,6 +857,6 @@ a.pm-cell-title,
 	}
 
 	.pm-bar-fill {
-		background: var(--primary);
+		background: var(--dk-tone-blue);
 	}
 }

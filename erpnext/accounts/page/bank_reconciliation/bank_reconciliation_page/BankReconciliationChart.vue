@@ -1,5 +1,6 @@
 <template>
-	<div class="card my-3 chart-card">
+	<!-- @dokos: a flat dk-card, shown only when there is a chart to draw -->
+	<div v-show="showChart" class="dk-card chart-card">
 		<frappe-charts
 			v-if="showChart"
 			ref="chart"
@@ -87,7 +88,8 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
+/* @dokos: dk-card carries the border; just give the chart breathing room */
 .chart-card {
-	border: none;
+	padding: calc(var(--dk-space) * 2) calc(var(--dk-space) * 3);
 }
 </style>

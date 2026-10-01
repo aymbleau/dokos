@@ -35,7 +35,6 @@ export class ProjectManagementView extends frappe.views.ListView {
 		super(opts);
 		this._mode = this.default_mode;
 		this._date = "";
-		this.buttons = {};
 		this.pm_buttons = []; // @dokos: page buttons added by the current mode
 		this.restore_pm_route_state(); // @dokos
 	}
@@ -153,78 +152,81 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.$paging_area.addClass("hidden");
 	}
 
+	/**
+	 * @dokos: view header (Espresso): a toolbar with the mode switch, the period / layout
+	 * switches and the phone legend button, then the legend as a quiet dk-legend row.
+	 */
 	setup_pm_header() {
-		this.custom_header = document.createElement("div");
-		this.custom_header.className = "pm-view-header flex flex-between p-3";
+		this.custom_header = h("div", { class: "pm-view-header" });
+		const toolbar = h("div", { class: "pm-view-toolbar" });
 
-		// @dokos: Espresso segmented control (one pressed button per mode)
+		// @dokos: one es-tab-buttons per choice; `short` fits the mode switch on a phone (the
+		// title keeps the full name as the accessible name there)
 		const modes = [
-			{ id: "plan", label: __("Plan", null, "PM View"), icon: "chart-gantt" },
-			// @dokos: `short` fits the mode switch on a phone
+			{ value: "plan", label: __("Plan", null, "PM View"), icon: "chart-gantt" },
 			{
-				id: "log",
+				value: "log",
 				label: __("Log Time", null, "PM View"),
 				short: __("Time", null, "PM View"),
 				icon: "clock",
 			},
 		];
-		const segmented = h("div", {
-			class: "pm-segmented",
-			attrs: { role: "group", "aria-label": __("Mode", null, "PM View") },
+		this.modeSwitch = erpnext.dokos.ui.tab_buttons({
+			label: __("Mode", null, "PM View"),
+			value: this.mode,
+			css_class: "pm-mode-switch",
+			options: modes.map((m) => ({
+				value: m.value,
+				icon_left: m.icon,
+				title: m.label,
+				suffix: () =>
+					h(
+						"span",
+						{},
+						h("span", { class: m.short && "pm-label-full", text: m.label }),
+						m.short &&
+							h("span", {
+								class: "pm-label-short",
+								text: m.short,
+								attrs: { "aria-hidden": "true" },
+							})
+					),
+			})),
+			on_change: (value) => value !== this.mode && (this.mode = value),
 		});
-		for (const m of modes) {
-			const btn = h(
-				"button",
-				{
-					type: "button",
-					class: "pm-segmented-btn",
-					// @dokos: the name stays the full label when the short one shows (phone)
-					attrs: { "aria-pressed": "false", "aria-label": m.label, "data-mode": m.id },
-					on: { click: () => m.id !== this.mode && (this.mode = m.id) },
-				},
-				h("span", { class: "pm-icon", attrs: { "aria-hidden": "true" } }),
-				h("span", { class: m.short && "pm-label-full", text: m.label }),
-				m.short &&
-					h("span", { class: "pm-label-short", text: m.short, attrs: { "aria-hidden": "true" } })
-			);
-			btn.firstChild.innerHTML = frappe.utils.icon(m.icon, "sm"); // trusted sprite markup
-			segmented.appendChild(btn);
-			this.buttons[m.id] = btn;
-		}
-		this.custom_header.appendChild(segmented);
+		toolbar.appendChild(this.modeSwitch[0]);
 
-		this.legendContainer = document.createElement("div");
-		this.legendContainer.className = "pm-legend-container flex align-center";
+		// @dokos: period switch (from the calendar) and Grid / Calendar switch (Log Time mode)
+		this.switchesContainer = h("div", { class: "pm-view-switches" });
+		toolbar.appendChild(this.switchesContainer);
+		this.custom_header.appendChild(toolbar);
+
+		this.legendContainer = h("div", {
+			class: "pm-legend-container dk-legend",
+			attrs: { role: "group", "aria-label": __("Legend") },
+		});
 		this.custom_header.appendChild(this.legendContainer);
 
-		// @dokos: Grid / Calendar switch of the Log Time mode
-		this.layoutContainer = h("div", { class: "pm-layout-switch-container" });
-		this.custom_header.appendChild(this.layoutContainer);
-
-		this.setup_legend_toggle(); // @dokos
+		this.setup_legend_toggle(toolbar); // @dokos
 		this.$result[0].parentNode.insertBefore(this.custom_header, this.$result[0]);
 		this.observe_width(); // @dokos
 	}
 
 	/** @dokos: on a phone the legend is a popover opened by an "i" button (hidden on desktop). */
-	setup_legend_toggle() {
+	setup_legend_toggle(toolbar) {
 		this.legendContainer.id = `pm-legend-${frappe.utils.get_random(6)}`;
-		const toggle = h("button", {
-			type: "button",
-			class: "btn btn-default icon-btn pm-legend-toggle",
-			title: __("Legend"),
-			attrs: {
-				"aria-label": __("Legend"),
-				"aria-expanded": "false",
-				"aria-controls": this.legendContainer.id,
-			},
-		});
-		toggle.innerHTML = frappe.utils.icon("info", "sm"); // trusted sprite markup
 		const setOpen = (open) => {
 			toggle.setAttribute("aria-expanded", open ? "true" : "false");
 			this.legendContainer.classList.toggle("is-open", open);
 		};
-		toggle.addEventListener("click", () => setOpen(!this.legendContainer.classList.contains("is-open")));
+		const toggle = erpnext.dokos.ui.button({
+			icon: "info",
+			variant: "ghost",
+			title: __("Legend"),
+			css_class: "pm-legend-toggle",
+			attrs: { "aria-expanded": "false", "aria-controls": this.legendContainer.id },
+			onclick: () => setOpen(!this.legendContainer.classList.contains("is-open")),
+		})[0];
 		this.custom_header.addEventListener("keydown", (e) => {
 			if (e.key === "Escape" && this.legendContainer.classList.contains("is-open")) {
 				setOpen(false);
@@ -234,7 +236,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 		document.addEventListener("click", (e) => {
 			if (!this.custom_header.contains(e.target)) setOpen(false);
 		});
-		this.custom_header.appendChild(toggle);
+		toolbar.appendChild(toggle);
 	}
 
 	/** @dokos: the Plan mode has a timeline and a phone layout, chosen from the width. */
@@ -260,9 +262,8 @@ export class ProjectManagementView extends frappe.views.ListView {
 	}
 
 	async setActiveCalendar() {
-		for (const [key, btn] of Object.entries(this.buttons)) {
-			btn.setAttribute("aria-pressed", key === this.mode ? "true" : "false"); // @dokos
-		}
+		// @dokos: the mode can change from the URL too: keep the switch in sync (silently)
+		this.modeSwitch?.data("es-tab-buttons")?.set_value(this.mode, { silent: true });
 
 		await this.rebuildCalendar();
 	}
@@ -274,7 +275,8 @@ export class ProjectManagementView extends frappe.views.ListView {
 			this.calendar.destroy();
 		}
 
-		this.legendContainer.innerHTML = "";
+		this.legendContainer.replaceChildren();
+		this.switchesContainer.replaceChildren(); // @dokos
 		this.render_layout_switch(); // @dokos
 
 		// @dokos: the Log Time mode has two layouts
@@ -297,41 +299,34 @@ export class ProjectManagementView extends frappe.views.ListView {
 
 		await this.calendar.make();
 
+		// @dokos: the calendar's period switch (before the Grid / Calendar switch of Log Time)
+		this.calendar.setupPeriodSwitch?.(this.switchesContainer);
+
 		this.setup_pm_actions(); // @dokos
 	}
 
-	/** @dokos: Grid / Calendar segmented control, only in the Log Time mode. */
+	/** @dokos: Grid / Calendar switch (es-tab-buttons), only in the Log Time mode. */
 	render_layout_switch() {
-		this.layoutContainer.replaceChildren();
 		if (this.mode !== "log") return;
-		const group = h("div", {
-			class: "pm-segmented pm-layout-switch",
-			attrs: { role: "group", "aria-label": __("Layout", null, "PM View") },
-		});
-		for (const [layout, label, iconName] of [
+		const layouts = [
 			["grid", __("Grid", null, "PM View"), "table"],
 			["calendar", __("Calendar"), "calendar"],
-		]) {
-			// @dokos: the icon alone on a phone (the label stays the accessible name)
-			const btn = h(
-				"button",
-				{
-					type: "button",
-					class: "pm-segmented-btn",
+		];
+		this.switchesContainer.appendChild(
+			erpnext.dokos.ui.tab_buttons({
+				label: __("Layout", null, "PM View"),
+				value: this.log_layout,
+				css_class: "pm-layout-switch",
+				// @dokos: the icon alone on a phone (the title stays the accessible name)
+				options: layouts.map(([value, label, iconName]) => ({
+					value,
+					icon_left: iconName,
 					title: label,
-					attrs: {
-						"aria-label": label,
-						"aria-pressed": layout === this.log_layout ? "true" : "false",
-					},
-					on: { click: () => (this.log_layout = layout) },
-				},
-				h("span", { class: "pm-icon pm-layout-icon", attrs: { "aria-hidden": "true" } }),
-				h("span", { class: "pm-layout-label", text: label })
-			);
-			btn.firstChild.innerHTML = frappe.utils.icon(iconName, "sm"); // trusted sprite markup
-			group.appendChild(btn);
-		}
-		this.layoutContainer.appendChild(group);
+					suffix: () => h("span", { class: "pm-layout-label", text: label }),
+				})),
+				on_change: (layout) => (this.log_layout = layout),
+			})[0]
+		);
 	}
 
 	/** @dokos: an inner page button owned by the current mode (removed on mode change). */
