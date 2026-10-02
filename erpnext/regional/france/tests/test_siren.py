@@ -82,6 +82,19 @@ class TestSirenNumber(ERPNextTestSuite):
 			"saving a duplicate SIREN must report the party already using it",
 		)
 
+	# @dokos: a legacy SIRET locked a portal user out of /bookings-ui
+	def test_stored_invalid_siren_does_not_block_unrelated_saves(self):
+		customer = make_customer("_Test SIREN Legacy")
+		customer.insert()
+		customer.db_set("siren_number", "55210055400013")
+		customer.reload()
+
+		customer.append("portal_users", {"user": "test@example.com"})
+		customer.save()  # must not raise
+
+		customer.siren_number = "123456789"
+		self.assertRaisesRegex(frappe.ValidationError, "not a valid SIREN", customer.save)
+
 	def test_foreign_tax_id_does_not_derive_a_siren(self):
 		# a US EIN like "04-1234567" is not a French VAT number: no SIREN must be derived
 		# from it, and the party must save without tripping the SIREN validation.
