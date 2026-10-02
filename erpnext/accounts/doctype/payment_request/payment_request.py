@@ -481,6 +481,14 @@ class PaymentRequest(Document):
 		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 
 		si = make_sales_invoice(self.reference_name, ignore_permissions=True)
+		# @dokos: the payment entry may have billed it already
+		if not si.items:
+			return
+
+		# @dokos: the subscription links the invoice by these dates
+		si.from_date, si.to_date = frappe.db.get_value(
+			"Sales Order", self.reference_name, ["from_date", "to_date"]
+		)
 		si.allocate_advances_automatically = True
 		si = si.insert(ignore_permissions=True)
 		si.submit()
