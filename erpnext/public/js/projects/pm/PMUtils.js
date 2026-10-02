@@ -7,7 +7,8 @@ export function isMobileWidth(element) {
 	return Boolean(width) && width < MOBILE_WIDTH;
 }
 
-let myOwnEmployee = "";
+/** @dokos: the session user's employee, fetched once (a user without one is cached too). */
+let myOwnEmployee = null;
 let overridenEmployee = "";
 
 export async function getCurrentEmployee() {
@@ -15,14 +16,23 @@ export async function getCurrentEmployee() {
 		return overridenEmployee;
 	}
 	if (!myOwnEmployee) {
-		const res = await frappe.db.get_value("Employee", { user_id: frappe.session.user }, "name");
-		myOwnEmployee = res?.message?.name;
+		myOwnEmployee = frappe.db
+			.get_value("Employee", { user_id: frappe.session.user }, "name")
+			.then((res) => res?.message?.name)
+			.catch(() => {
+				myOwnEmployee = null; // retry on the next call
+			});
 	}
 	return myOwnEmployee;
 }
 
 export function viewAsAnotherEmployee(employee = "") {
 	overridenEmployee = employee;
+}
+
+/** @dokos: the employee whose week is viewed instead of the user's own ("" when none). */
+export function getOverriddenEmployee() {
+	return overridenEmployee;
 }
 
 // @dokos: typed durations of the Log Time grid.

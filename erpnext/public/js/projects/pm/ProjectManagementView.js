@@ -6,8 +6,8 @@ import { PMViewCalendar_Plan } from "./PMViewCalendar_Plan";
 import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 import { PMViewGrid_Timelog } from "./PMViewGrid_Timelog";
 import { PMViewMobile_Plan } from "./PMViewMobile_Plan";
-import { h } from "./PMRender";
-import { isMobileWidth } from "./PMUtils";
+import { getActivityTypeColors, h } from "./PMRender";
+import { getCurrentEmployee, isMobileWidth } from "./PMUtils";
 
 /** @typedef {"plan" | "log"} pm_mode_t */
 
@@ -138,6 +138,9 @@ export class ProjectManagementView extends frappe.views.ListView {
 	}
 
 	setup_view() {
+		// @dokos: warm the Log Time lookups (cached) so the first switch only waits for its week
+		getCurrentEmployee();
+		getActivityTypeColors();
 		// Hide standard sort selectors that don't apply to calendar views
 		if (this.sort_selector) {
 			this.sort_selector.wrapper[0].classList.add("hidden");
