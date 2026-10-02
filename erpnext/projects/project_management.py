@@ -82,6 +82,7 @@ def get_plan(
 			"project_name",
 			"status",
 			"customer",
+			"project_type",
 			"expected_start_date",
 			"expected_end_date",
 			"percent_complete",
@@ -89,6 +90,8 @@ def get_plan(
 		order_by="expected_start_date asc, modified desc",
 		limit=PLAN_PROJECT_LIMIT,
 	)
+	# @dokos: grouped by project type (alphabetical, types are user-defined), untyped last
+	projects.sort(key=lambda p: (not p.project_type, (p.project_type or "").lower()))
 	project_names = [p.name for p in projects]
 
 	activity_types = frappe.get_list(
@@ -185,9 +188,22 @@ def get_plan(
 	employee_of_user = _employees_by_user(u for t in tasks for u in _assign_users(t._assign))
 	planned_hours = dict.fromkeys(project_names, 0.0)
 	tasks_by_project = {name: [] for name in project_names}
+	# @dokos: a parent's expected time sums its subtasks; only leaves count in the budget.
+	# A parent is shown whenever one of its subtasks is, so the tree is never broken.
+	task_by_name = {t.name: t for t in tasks}
+	parents = {t.parent_task for t in tasks if t.parent_task}
+	shown = set()
 	for t in tasks:
-		planned_hours[t.project] += flt(t.expected_time)
 		if not _overlaps(t.exp_start_date, t.exp_end_date, start, end):
+			continue
+		node = t
+		while node and node.name not in shown:
+			shown.add(node.name)
+			node = task_by_name.get(node.parent_task)
+	for t in tasks:
+		if t.name not in parents:
+			planned_hours[t.project] += flt(t.expected_time)
+		if t.name not in shown:
 			continue
 		users = _assign_users(t._assign)
 		task_employees = [employee_of_user[u] for u in users if u in employee_of_user]
@@ -248,6 +264,7 @@ def get_plan(
 				"project_name": p.project_name,
 				"status": p.status,
 				"customer": p.customer,
+				"project_type": p.project_type,
 				"expected_start_date": p.expected_start_date and str(p.expected_start_date),
 				"expected_end_date": p.expected_end_date and str(p.expected_end_date),
 				"percent_complete": flt(p.percent_complete),

@@ -256,6 +256,26 @@
 	}
 }
 
+// @dokos: the Tasks | Team switch wraps under the subtitle when the card is narrow
+.pm-plan-m .pm-cell-line--sub {
+	flex-wrap: wrap;
+	row-gap: 4px;
+}
+
+// @dokos: a task with a switch drops its avatars on a phone (its Team tab lists them)
+.pm-plan-m .pm-cell--task:has(.pm-row-switch) .pm-avatar-stack {
+	display: none;
+}
+
+// @dokos: a Project Type separator between the cards
+.pm-plan-m-group {
+	margin-top: calc(var(--dk-space) * 2);
+
+	.pm-cell--group {
+		min-height: 40px;
+	}
+}
+
 .pm-plan-m-rows {
 	display: flex;
 	flex-direction: column;
@@ -267,6 +287,7 @@
 	flex-direction: column;
 	gap: 6px;
 	padding: 6px 12px;
+	padding-left: calc(12px + var(--pm-depth, 0) * 16px); // @dokos: subtasks and task Team rows
 	border-bottom: 1px solid var(--pm-grid-line, var(--dk-line));
 
 	&:last-child {
