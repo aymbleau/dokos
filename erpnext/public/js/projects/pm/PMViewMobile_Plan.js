@@ -278,9 +278,19 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 				)
 			)
 		);
-		this.payload.projects.forEach((project, index) =>
-			body.append(this.renderProjectCard(project, index, day))
-		);
+		// @dokos: the timeline's rows (Project Type groups, Tasks | Team, task tree) as cards
+		let card = null;
+		for (const row of this.planRows(this.payload)) {
+			if (row.props.kind === "group") {
+				body.append(this.renderGroupHeader(row.props));
+				card = null;
+			} else if (row.props.kind === "project") {
+				card = { props: row.props };
+				body.append(this.renderProjectCard(card));
+			} else if (card) {
+				card.el.querySelector(".pm-plan-m-rows").append(this.renderPlanRow(row.props, day));
+			}
+		}
 		if (!this.payload.projects.length) {
 			// @dokos: façade empty state
 			body.append(
@@ -295,11 +305,17 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 		return body;
 	}
 
-	renderProjectCard(project, index, day) {
-		const expanded = this.isExpanded(project.name, index);
-		const cell = this.renderProjectCell({ project, expanded });
+	/** @dokos: a Project Type separator between the cards. */
+	renderGroupHeader(props) {
+		return h("div", { class: "pm-plan-m-group" }, this.renderGroupCell(props));
+	}
+
+	/** A project card; its rows are appended to `.pm-plan-m-rows` by `renderBody`. */
+	renderProjectCard(card) {
+		const { project, expanded } = card.props;
+		const cell = this.renderProjectCell(card.props);
 		cell.querySelector(".pm-toggle")?.setAttribute("data-pm-key", `toggle::${project.name}`);
-		const card = h(
+		card.el = h(
 			"section",
 			{
 				class: ["pm-plan-m-card", expanded && "is-expanded"],
@@ -310,25 +326,30 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 				{ class: "pm-plan-m-card-head" },
 				cell,
 				this.renderPlannedCell({ extendedProps: { kind: "project", project } })
-			)
+			),
+			expanded ? h("div", { class: "pm-plan-m-rows" }) : null
 		);
-		if (!expanded) return card;
+		return card.el;
+	}
 
-		const { chipsByProjectEmployee } = this.payload._index;
-		const rows = h("div", { class: "pm-plan-m-rows" });
-		for (const emp of project.employees) {
-			const chips = chipsByProjectEmployee[`${project.name}::${emp.employee}`] || [];
-			rows.append(this.renderEmployeeRow(project, emp, chips, day));
+	/** @dokos: one row of a project card (see `planRows`). */
+	renderPlanRow(props, day) {
+		switch (props.kind) {
+			case "employee":
+			case "taskemployee":
+				return this.renderEmployeeRow(props, day);
+			case "task":
+				return this.renderTaskRow(props);
+			case "add":
+				return this.renderAddCell(props);
+			default:
+				return h("div");
 		}
-		for (const task of project.tasks) rows.append(this.renderTaskRow(project, task));
-		if (frappe.model.can_create("Task")) rows.append(this.renderAddCell({ project }));
-		card.append(rows);
-		return card;
 	}
 
 	/** An employee of the project: load / capacity of the day (all projects), the day's chips. */
-	renderEmployeeRow(project, emp, chips, day) {
-		const activityType = this.mainActivityType(chips);
+	renderEmployeeRow(props, day) {
+		const { project, task, employee: emp, chips, activityType } = props;
 		const name = emp.employee_name || emp.employee;
 		const load = this.payload.load?.[emp.employee]?.[day] || 0;
 		const capacity = this.payload.capacity?.[emp.employee]?.[day] || 0;
@@ -365,6 +386,7 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 			() =>
 				this.openAssignment({
 					project: project.name,
+					task: task?.name, // @dokos: an employee of a task Team row
 					employees: [emp.employee],
 					activity_type: activityType || undefined,
 					start_date: day,
@@ -374,11 +396,11 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 		if (assign) work.append(assign); // null without the create permission
 		return h(
 			"div",
-			{ class: "pm-plan-m-row" },
+			{ class: "pm-plan-m-row", style: props.depth ? { "--pm-depth": props.depth } : null },
 			h(
 				"div",
 				{ class: "pm-plan-m-row-head" },
-				this.renderEmployeeCell({ employee: emp, activityType }),
+				this.renderEmployeeCell(props),
 				load || capacity ? this.renderRatio(load, capacity, "pm-plan-m-ratio", true) : null
 			),
 			work
@@ -386,9 +408,8 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 	}
 
 	/** A task of the project, with its expected dates and hours under the timeline cell. */
-	renderTaskRow(project, task) {
-		const { employees } = this.payload._index;
-		const assignees = task.assigned_employees.map((e) => employees[e] || { employee: e });
+	renderTaskRow(props) {
+		const { task, assignees, depth } = props;
 		const start = datePart(task.exp_start_date) || datePart(task.exp_end_date);
 		const end = datePart(task.exp_end_date) || start;
 		const dates = start
@@ -403,8 +424,11 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 		].filter(Boolean);
 		return h(
 			"div",
-			{ class: ["pm-plan-m-row", "pm-plan-m-row--task", !assignees.length && "is-unassigned"] },
-			this.renderTaskCell({ project, task, assignees }),
+			{
+				class: ["pm-plan-m-row", "pm-plan-m-row--task", !assignees.length && "is-unassigned"],
+				style: { "--pm-depth": depth },
+			},
+			this.renderTaskCell(props),
 			meta.length ? h("div", { class: "pm-plan-m-meta", text: meta.join(" · ") }) : null
 		);
 	}
