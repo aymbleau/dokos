@@ -170,94 +170,6 @@ class TestCustomAPIValidation(FinancialReportTemplateTestCase):
 			self.assertEqual(len(frappe.local.message_log), message_count)
 
 
-class TestAccountFilter(FinancialReportTemplateTestCase):
-	"""Filter fields must be validated on the account-filter parser path."""
-
-	@staticmethod
-	def _row(formula, **extra):
-		return frappe._dict(calculation_formula=formula, idx=1, **extra)
-
-	def test_validate_filter_enforces_allow_list_without_data_source(self):
-		# the parser path has no `data_source`; the field allow-list must still apply
-		validator = AccountFilterValidator()
-		self.assertFalse(validator.validate_filter(self._row('["bad_field", "=", "x"]')).is_valid)
-		self.assertTrue(validator.validate_filter(self._row('["root_type", "=", "Income"]')).is_valid)
-
-	def test_validate_gate_still_opts_out_for_non_account_data(self):
-		# validate() is the dispatch gate: it must not validate non "Account Data" rows
-		validator = AccountFilterValidator()
-		row = self._row('["bad_field", "=", "x"]', data_source="Custom API")
-		self.assertTrue(validator.validate(row).is_valid)
-
-	def test_error_message_labels_and_escapes_field(self):
-		validator = AccountFilterValidator()
-		result = validator.validate_filter(self._row('["<script>", "=", "x"]'))
-		self.assertIn("[Account Filter]", str(result.issues[0]))
-
-		# escaping happens where the message is rendered, not where it is built
-		frappe.clear_messages()
-		with self.assertRaises(frappe.ValidationError):
-			result.notify_user()
-		message = frappe.get_message_log()[-1]["message"]
-		self.assertIn("&lt;script&gt;", message)
-		self.assertNotIn("<script>", message)
-
-	def test_build_conditions_raises_on_invalid_field_when_opted_in(self):
-		from erpnext.accounts.doctype.financial_report_template.financial_report_engine import (
-			FilterExpressionParser,
-		)
-
-		account = frappe.qb.DocType("Account")
-		rows = [self._row('["bad_field", "=", "x"]')]
-		parser = FilterExpressionParser()
-
-		# default: invalid rows are skipped, not raised
-		self.assertIsNone(parser.build_conditions(rows, account))
-
-		# opted in (the get_filtered_accounts path): invalid rows raise
-		self.assertRaises(
-			frappe.ValidationError, parser.build_conditions, rows, account, raise_on_invalid=True
-		)
-
-	def test_build_conditions_empty_returns_none(self):
-		from erpnext.accounts.doctype.financial_report_template.financial_report_engine import (
-			FilterExpressionParser,
-		)
-
-		account = frappe.qb.DocType("Account")
-		self.assertIsNone(FilterExpressionParser().build_conditions([], account))
-
-	def test_endpoint_requires_company(self):
-		from erpnext.accounts.doctype.financial_report_template.financial_report_engine import (
-			get_filtered_accounts,
-		)
-
-		self.assertRaises(frappe.ValidationError, get_filtered_accounts, "", "[]")
-
-	def test_endpoint_rejects_invalid_field(self):
-		from erpnext.accounts.doctype.financial_report_template.financial_report_engine import (
-			get_filtered_accounts,
-		)
-
-		company = frappe.get_all("Company", limit=1, pluck="name")[0]
-		rows = frappe.as_json([{"calculation_formula": '["bad_field", "=", "x"]'}])
-		self.assertRaises(frappe.ValidationError, get_filtered_accounts, company, rows)
-
-	def test_endpoint_empty_rows_returns_all_company_accounts(self):
-		# filters are optional: no filter returns every enabled, non-group account of the company
-		from erpnext.accounts.doctype.financial_report_template.financial_report_engine import (
-			get_filtered_accounts,
-		)
-
-		company = frappe.get_all("Company", limit=1, pluck="name")[0]
-		expected = frappe.get_all(
-			"Account",
-			filters={"company": company, "disabled": 0, "is_group": 0},
-			pluck="name",
-		)
-		self.assertEqual(sorted(get_filtered_accounts(company, "[]")), sorted(expected))
-
-
 class TestFormulaEnvironment(FinancialReportTemplateTestCase):
 	"""Validator and engine must evaluate a formula in the same environment."""
 
@@ -328,16 +240,18 @@ class TestFilterOperatorCase(FinancialReportTemplateTestCase):
 
 	@staticmethod
 	def _row(formula):
-		return frappe._dict(calculation_formula=formula, idx=1)
+		# @dokos: v5-dev has no `validate_filter` (develop-only account-filter API); go through
+		# the `validate()` gate, which only checks "Account Data" rows
+		return frappe._dict(calculation_formula=formula, idx=1, data_source="Account Data")
 
 	def test_uppercase_in_requires_a_list_value(self):
 		validator = AccountFilterValidator()
-		self.assertFalse(validator.validate_filter(self._row('["root_type", "IN", "Income"]')).is_valid)
-		self.assertFalse(validator.validate_filter(self._row('["root_type", "NOT IN", "Income"]')).is_valid)
+		self.assertFalse(validator.validate(self._row('["root_type", "IN", "Income"]')).is_valid)
+		self.assertFalse(validator.validate(self._row('["root_type", "NOT IN", "Income"]')).is_valid)
 
 	def test_uppercase_in_accepts_a_list_value(self):
 		validator = AccountFilterValidator()
-		self.assertTrue(validator.validate_filter(self._row('["root_type", "IN", ["Income"]]')).is_valid)
+		self.assertTrue(validator.validate(self._row('["root_type", "IN", ["Income"]]')).is_valid)
 
 
 class TestLineReferenceNames(FinancialReportTemplateTestCase):
