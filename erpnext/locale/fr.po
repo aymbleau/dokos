@@ -89047,3 +89047,35 @@ msgstr "Le compte de début {0} est situé après le compte de fin {1}."
 #: erpnext/regional/france/report/trial_balance/trial_balance.py
 msgid "Invalid account range"
 msgstr "Plage de comptes invalide"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Tasks"
+msgstr "Tâches"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Subtasks"
+msgstr "Sous-tâches"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "1 subtask"
+msgstr "1 sous-tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "{0} subtasks"
+msgstr "{0} sous-tâches"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Show in {0}"
+msgstr "Afficher dans {0}"
+
+#: erpnext/public/js/projects/pm/PMRender.js
+msgctxt "PM View"
+msgid "No project type"
+msgstr "Sans type de projet"

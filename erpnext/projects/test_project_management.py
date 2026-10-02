@@ -464,6 +464,61 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 		plan = pm.get_plan(MONDAY, self.day(6), filters, ["_Test PM unknown employee"])
 		self.assertEqual([e["employee"] for e in plan["team"]], [self.employee])
 
+	def test_projects_grouped_by_type(self):
+		for project_type in ("_Test PM Zeta", "_Test PM Alpha"):
+			if not frappe.db.exists("Project Type", project_type):
+				frappe.get_doc({"doctype": "Project Type", "project_type": project_type}).insert()
+		zeta = make_project({"project_name": "_Test PM Zeta Project", "start_date": MONDAY})
+		zeta.db_set("project_type", "_Test PM Zeta")
+		alpha = make_project({"project_name": "_Test PM Alpha Project", "start_date": MONDAY})
+		alpha.db_set("project_type", "_Test PM Alpha")
+		self.project.db_set("project_type", None)
+
+		names = [self.project.name, zeta.name, alpha.name]
+		plan = pm.get_plan(MONDAY, self.day(6), [["Project", "name", "in", names]])
+		# types in alphabetical order (they are user-defined), projects without a type last
+		self.assertEqual([p["name"] for p in plan["projects"]], [alpha.name, zeta.name, self.project.name])
+		self.assertEqual(
+			[p["project_type"] for p in plan["projects"]], ["_Test PM Alpha", "_Test PM Zeta", None]
+		)
+
+	def test_subtasks_keep_their_parent(self):
+		def task(subject, **values):
+			return frappe.get_doc(
+				{"doctype": "Task", "subject": subject, "project": self.project.name, **values}
+			).insert()
+
+		# the parent is planned after the range, only its first subtask overlaps it
+		parent = task(
+			"_Test PM parent task",
+			is_group=1,
+			expected_time=8,
+			exp_start_date=f"{self.day(10)} 00:00:00",
+			exp_end_date=f"{self.day(20)} 00:00:00",
+		)
+		child = task(
+			"_Test PM subtask",
+			parent_task=parent.name,
+			expected_time=3,
+			exp_start_date=f"{self.day(1)} 00:00:00",
+			exp_end_date=f"{self.day(2)} 00:00:00",
+		)
+		task(
+			"_Test PM later subtask",
+			parent_task=parent.name,
+			expected_time=5,
+			exp_start_date=f"{self.day(12)} 00:00:00",
+			exp_end_date=f"{self.day(14)} 00:00:00",
+		)
+
+		plan = pm.get_plan(MONDAY, self.day(6), [["Project", "name", "=", self.project.name]])
+		project = plan["projects"][0]
+		tasks = {t["name"]: t for t in project["tasks"]}
+		self.assertEqual(set(tasks), {parent.name, child.name})
+		self.assertEqual(tasks[child.name]["parent_task"], parent.name)
+		# the parent's expected time sums its subtasks': only the subtasks are counted
+		self.assertEqual(project["planned_hours"], 8)
+
 
 class TestAssignTaskToEmployees(TestProjectManagementBase):  # @dokos
 	def make_task(self):
