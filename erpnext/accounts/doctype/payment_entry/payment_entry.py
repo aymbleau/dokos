@@ -224,6 +224,29 @@ class PaymentEntry(AccountsController):
 		self.update_outstanding_amounts()
 		self.update_linked_dunnings()
 		self.set_status()
+		self.make_invoices_for_paid_requests()  # @dokos
+
+	# @dokos: a subscription not invoicing before payment relies on its request to bill the order
+	# once paid, which only `PaymentRequest.set_as_paid` did: a desk payment left the period unbilled.
+	# Subscription orders only, as any other order's request may be a deposit worth part of it.
+	# Runs once the advance is booked so the invoice takes it.
+	def make_invoices_for_paid_requests(self):
+		has_made_invoice = False
+		for name in {row.payment_request for row in self.references if row.payment_request}:
+			payment_request = frappe.get_doc("Payment Request", name)
+			if (
+				payment_request.reference_doctype == "Sales Order"
+				and payment_request.make_sales_invoice
+				and payment_request.status == "Paid"
+				and frappe.db.get_value("Sales Order", payment_request.reference_name, "subscription")
+			):
+				payment_request.make_invoice()
+				has_made_invoice = True
+
+		# The invoice takes this entry as its advance and saves it pointing to itself; without a
+		# reload the desk form gets the stale entry back and refuses to cancel it.
+		if has_made_invoice:
+			self.reload()
 
 	def update_linked_dunnings(self):
 		from erpnext.accounts.doctype.dunning.dunning import update_dunnings_linked_to_payment
