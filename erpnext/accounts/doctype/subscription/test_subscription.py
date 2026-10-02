@@ -440,6 +440,65 @@ class TestSubscription(ERPNextTestSuite):
 		so_status = frappe.db.get_value("Sales Order", dict(subscription=subscription.name), "status")
 		self.assertEqual(so_status, "Completed")
 
+		# @dokos
+		subscription.reload()
+		self.assertEqual(
+			subscription.get_state_value("sales_invoice"),
+			frappe.db.get_value("Sales Invoice", dict(subscription=subscription.name)),
+		)
+
+	def test_payment_on_sales_order_with_over_billing_allowance(self):
+		# @dokos
+		frappe.db.set_single_value("Accounts Settings", "over_billing_allowance", 10)
+		self.addCleanup(frappe.db.set_single_value, "Accounts Settings", "over_billing_allowance", 0)
+
+		subscription = create_subscription(
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.process()
+
+		payment_request = frappe.get_doc("Payment Request", dict(subscription=subscription.name))
+		payment_request.run_method("set_as_paid")
+
+		self.assertEqual(len(frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})), 1)
+
+	def test_desk_payment_on_sales_order(self):
+		# @dokos
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+		subscription = create_subscription(
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.process()
+		sales_order = subscription.get_state_value("sales_order")
+
+		payment_entry = get_payment_entry("Sales Order", sales_order)
+		payment_entry.reference_no = "DESK-PAYMENT"
+		payment_entry.reference_date = today()
+		payment_entry.insert()
+		payment_entry.submit()
+
+		sales_invoice = frappe.db.get_value("Sales Invoice", dict(subscription=subscription.name))
+		self.assertTrue(sales_invoice)
+		self.assertEqual(payment_entry.references[0].reference_name, sales_invoice)
+		self.assertEqual(
+			str(payment_entry.modified),
+			str(frappe.db.get_value("Payment Entry", payment_entry.name, "modified")),
+		)
+		self.assertEqual(frappe.db.get_value("Sales Invoice", sales_invoice, "status"), "Paid")
+		self.assertEqual(frappe.db.get_value("Sales Order", sales_order, "status"), "Completed")
+
+		subscription.reload()
+		self.assertEqual(subscription.get_state_value("sales_invoice"), sales_invoice)
+
 	def test_end_of_period_invoicing(self):
 		"""
 		When invoicing occurs at the end of the period, the sales order should be generated at the beginning of the next period.
