@@ -226,10 +226,8 @@ class PaymentEntry(AccountsController):
 		self.set_status()
 		self.make_invoices_for_paid_requests()  # @dokos
 
-	# @dokos: a subscription not invoicing before payment relies on its request to bill the order
-	# once paid, which only `PaymentRequest.set_as_paid` did: a desk payment left the period unbilled.
-	# Subscription orders only, as any other order's request may be a deposit worth part of it.
-	# Runs once the advance is booked so the invoice takes it.
+	# @dokos: bill subscription orders paid from the desk, as `set_as_paid` does for gateways.
+	# Other orders' requests may only be deposits.
 	def make_invoices_for_paid_requests(self):
 		has_made_invoice = False
 		for name in {row.payment_request for row in self.references if row.payment_request}:
@@ -243,8 +241,7 @@ class PaymentEntry(AccountsController):
 				payment_request.make_invoice()
 				has_made_invoice = True
 
-		# The invoice takes this entry as its advance and saves it pointing to itself; without a
-		# reload the desk form gets the stale entry back and refuses to cancel it.
+		# The invoice re-saved this entry as its advance
 		if has_made_invoice:
 			self.reload()
 

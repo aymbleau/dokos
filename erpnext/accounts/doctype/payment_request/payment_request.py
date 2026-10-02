@@ -480,13 +480,11 @@ class PaymentRequest(Document):
 		from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
 
 		si = make_sales_invoice(self.reference_name, ignore_permissions=True)
-		# @dokos: both the payment entry and `set_as_paid` bill the order once paid, and whichever
-		# runs second finds nothing left to bill. `is_reference_fully_billed` cannot tell: it counts
-		# the over-billing allowance, and an order with a closed line never reaches 100%.
+		# @dokos: the payment entry may have billed it already
 		if not si.items:
 			return
 
-		# @dokos: a subscription only records the invoice as its period's when these dates match
+		# @dokos: the subscription links the invoice by these dates
 		si.from_date, si.to_date = frappe.db.get_value(
 			"Sales Order", self.reference_name, ["from_date", "to_date"]
 		)

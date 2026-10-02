@@ -440,7 +440,7 @@ class TestSubscription(ERPNextTestSuite):
 		so_status = frappe.db.get_value("Sales Order", dict(subscription=subscription.name), "status")
 		self.assertEqual(so_status, "Completed")
 
-		# @dokos: the invoice made on payment must be recorded as the period's invoice
+		# @dokos
 		subscription.reload()
 		self.assertEqual(
 			subscription.get_state_value("sales_invoice"),
@@ -448,8 +448,7 @@ class TestSubscription(ERPNextTestSuite):
 		)
 
 	def test_payment_on_sales_order_with_over_billing_allowance(self):
-		# @dokos: within the allowance the billed order still looks billable, and the gateway path
-		# tried to bill it a second time after its payment entry had already done so
+		# @dokos
 		frappe.db.set_single_value("Accounts Settings", "over_billing_allowance", 10)
 		self.addCleanup(frappe.db.set_single_value, "Accounts Settings", "over_billing_allowance", 0)
 
@@ -468,7 +467,7 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(len(frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})), 1)
 
 	def test_desk_payment_on_sales_order(self):
-		# @dokos: a payment entered from the desk must bill the order like one confirmed by a gateway
+		# @dokos
 		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
 
 		subscription = create_subscription(
@@ -489,7 +488,6 @@ class TestSubscription(ERPNextTestSuite):
 
 		sales_invoice = frappe.db.get_value("Sales Invoice", dict(subscription=subscription.name))
 		self.assertTrue(sales_invoice)
-		# the desk form shows the submitted entry as returned, so it must already point at the invoice
 		self.assertEqual(payment_entry.references[0].reference_name, sales_invoice)
 		self.assertEqual(
 			str(payment_entry.modified),
