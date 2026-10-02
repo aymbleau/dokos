@@ -9263,6 +9263,10 @@ msgstr "Rapprocher automatiquement"
 msgid "Autoliquidation"
 msgstr "Autoliquidation"
 
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:36
+msgid "Automatic reconciliation"
+msgstr "Réconciliation automatique"
+
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js
 msgid "{0} transaction(s) left for manual reconciliation (ambiguous match)"

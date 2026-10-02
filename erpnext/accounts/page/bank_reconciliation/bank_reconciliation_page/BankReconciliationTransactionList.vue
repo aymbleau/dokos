@@ -82,6 +82,7 @@ const props = defineProps({
 
 const tableData = ref([]);
 const list_filter = ref("Unreconciled");
+const auto_reconciling = ref(false); // @dokos: blocks a second run while one is in progress
 
 const filters = [
 	{ value: "All", label: __("All") },
@@ -284,7 +285,7 @@ function change_filter(filter) {
 }
 
 async function auto_reconciliation() {
-	if (loading.value || auto_reconciling.value || !tableData.value.length) return;
+	if (auto_reconciling.value || !tableData.value.length) return;
 	auto_reconciling.value = true;
 	frappe.show_alert({ message: __("Automatic reconciliation in progress"), indicator: "green" });
 	try {
