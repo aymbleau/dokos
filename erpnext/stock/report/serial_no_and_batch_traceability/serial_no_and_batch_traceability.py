@@ -129,6 +129,9 @@ class ReportData:
 	def prepare_source_data(self, data):
 		source_data = frappe._dict({})
 		for row in data:
+			if row.serial_no:
+				self.set_inward_reference_for_item(row, row.item_code)
+
 			key = (row.item_code, row.reference_name)
 
 			value = row.serial_no or row.batch_no
@@ -156,10 +159,12 @@ class ReportData:
 				sabb_entry.qty,
 				sabb_entry.warehouse,
 				sabb_entry.posting_datetime,
+				sabb.creation,
 			)
 			.where(
 				(sabb.voucher_type == row.reference_doctype)
 				& (sabb.voucher_no == row.reference_name)
+				& (sabb.item_code == row.item_code)
 				& (sabb.is_cancelled == 0)
 				& (sabb_entry.docstatus == 1)
 			)
@@ -177,60 +182,86 @@ class ReportData:
 		if qty:
 			sabb_data.qty = qty
 
-		if visited is None:
-			visited = set()
+		if "raw_materials" not in sabb_data:
+			sabb_data.raw_materials = frappe._dict({})
 
-		# @dokos: guard against cyclic manufacturing/repack chains (e.g. a component whose
-		# inward Stock Entry leads transitively back to an ancestor Stock Entry via
-		# rework/repack loops), which would otherwise recurse until RecursionError.
-		# get_materials() explodes the Stock Entry identified by reference_name, so
-		# that reference plus the serial/batch value uniquely identifies a node.
-		# Scoped to the current recursion path so legitimate DAGs (a shared
-		# sub-assembly reached via two branches) still expand under each parent.
-		node_key = (sabb_data.get("reference_name"), sabb_data.get("serial_no") or sabb_data.get("batch_no"))
-		if node_key in visited:
-			return sabb_data
-		visited.add(node_key)
+		materials = self.get_materials(sabb_data)
+		for material in materials:
+			# Recursive: batch has sub-components
+			if material.serial_no or material.batch_no:
+				key = (material.item_code, material.reference_name, material.name)
+				value = material.serial_no or material.batch_no
 
-		try:
-			if "raw_materials" not in sabb_data:
-				sabb_data.raw_materials = frappe._dict({})
+				if key not in sabb_data.raw_materials:
+					details = self.get_serial_no_batches(value)
+					if not details:
+						inward_data = self.get_sabb_entries(value, "Inward")
+						if inward_data:
+							details = inward_data[-1]
+					elif material.serial_no:
+						self.set_inward_reference_for_item(details, material.item_code, consumed_in=sabb_data)
 
-			materials = self.get_materials(sabb_data)
-			for material in materials:
-				# Recursive: batch has sub-components
-				if material.serial_no or material.batch_no:
-					key = (material.item_code, material.reference_name, material.name)
-					value = material.serial_no or material.batch_no
+					if details:
+						details.update(self.get_data_from_sabb(details))
+						sabb_data.raw_materials[key] = details
 
-					if key not in sabb_data.raw_materials:
-						details = self.get_serial_no_batches(value)
-						if not details:
-							inward_data = self.get_sabb_entries(value, "Inward")
-							if inward_data:
-								details = inward_data[-1]
-
-						if details:
-							details.update(self.get_data_from_sabb(details))
-							sabb_data.raw_materials[key] = details
-
-					if sabb_data.raw_materials.get(key):
-						self.set_backward_data(sabb_data.raw_materials[key], material.qty, visited)
-				else:
-					sub_key = (material.item_code, material.name)
-					if sub_key not in sabb_data.raw_materials:
-						sabb_data.raw_materials[sub_key] = frappe._dict(
-							{
-								"item_code": material.item_code,
-								"item_name": material.item_name,
-								"qty": material.qty or material.quantity,
-								"warehouse": material.warehouse,
-							}
-						)
-		finally:
-			visited.discard(node_key)
+				if sabb_data.raw_materials.get(key):
+					self.set_backward_data(sabb_data.raw_materials[key], material.qty)
+			else:
+				sub_key = (material.item_code, material.name)
+				if sub_key not in sabb_data.raw_materials:
+					sabb_data.raw_materials[sub_key] = frappe._dict(
+						{
+							"item_code": material.item_code,
+							"item_name": material.item_name,
+							"qty": material.qty or material.quantity,
+							"warehouse": material.warehouse,
+						}
+					)
 
 		return sabb_data
+
+	def set_inward_reference_for_item(self, row, item_code, consumed_in=None):
+		"""Trace a serial no from the entry that moved it to `item_code`.
+
+		A Repack or Manufacture entry can move a serial no to another item. The Serial No
+		still references the entry that created it, under the first item. For a consumed
+		serial no, `consumed_in` is the entry that consumed it, so only earlier moves count.
+		"""
+		moves = self.get_moves_to_item(row.serial_no, item_code)
+		if consumed_in:
+			consumed_at = (consumed_in.posting_datetime, consumed_in.creation)
+			moves = [move for move in moves if (move.posting_datetime, move.creation) < consumed_at]
+
+		if moves:
+			latest_move = moves[-1]
+			row.update(
+				{
+					"item_name": latest_move.item_name,
+					"reference_doctype": latest_move.reference_doctype,
+					"reference_name": latest_move.reference_name,
+				}
+			)
+		elif row.item_code != item_code:
+			# No earlier move: `item_code` created the serial no, so its reference is correct
+			row.item_name = frappe.get_cached_value("Item", item_code, "item_name")
+
+		row.item_code = item_code
+
+	def get_moves_to_item(self, serial_no, item_code):
+		"""Return the inward entries under `item_code` that consume the serial no under another item."""
+		consumed_under_other_item = {
+			(entry.reference_doctype, entry.reference_name)
+			for entry in self.get_sabb_entries(serial_no, "Outward")
+			if entry.item_code != item_code
+		}
+
+		return [
+			entry
+			for entry in self.get_sabb_entries(serial_no, "Inward")
+			if entry.item_code == item_code
+			and (entry.reference_doctype, entry.reference_name) in consumed_under_other_item
+		]
 
 	def get_serial_no_batches(self, name=None):
 		batches = self.filters.get("batches", [])
@@ -373,6 +404,7 @@ class ReportData:
 				SABB.item_code,
 				SABB.item_name,
 				SABB.posting_datetime,
+				SABB.creation,
 				SABB.warehouse,
 			)
 			.where(
@@ -381,6 +413,7 @@ class ReportData:
 				& (SABB.type_of_transaction == type_of_transaction)
 			)
 			.orderby(SABB.posting_datetime)
+			.orderby(SABB.creation)
 		)
 
 		query = query.where((SABE.serial_no == value) | (SABE.batch_no == value))
