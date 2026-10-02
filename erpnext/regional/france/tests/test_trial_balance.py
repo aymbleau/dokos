@@ -4,7 +4,7 @@
 
 The presentation logic is exercised without a database: ``apply_french_presentation``
 takes the standard report's rows and returns rows, so synthetic input covers ordering,
-class subtotals, the statement recap and the annotation exactly. One integration test
+the account-number folders, the statement recap and the annotation exactly. One integration test
 then runs the whole override against a real PCG company.
 """
 
@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe import _
-from frappe.utils import flt
+from frappe.utils import cstr, flt
 
 from erpnext.accounts.report.trial_balance.trial_balance import value_fields
 from erpnext.regional.france import balance_sheet_presentation as bsp
@@ -133,6 +133,41 @@ def _subtotals(data):
 	return [r for r in data if r.get("account") and str(r["account"]).startswith("'")]
 
 
+def _folders(data):
+	return [r for r in data if r.get("pcg_folder")]
+
+
+def _outline(data):
+	"""``(account, indent, parent)`` for every folder and detail row, in display order."""
+	return [
+		(r["account"], r["indent"], r["parent_account"])
+		for r in data
+		if r.get("pcg_folder") or r in _details(data)
+	]
+
+
+#: Account numbers in the shapes found on real French charts: short PCG roots that are
+#: also ledgers (401, 4081), 20-character FEC imports, alphanumeric auxiliary-style
+#: numbers and numbers with spaces. Built out of order on purpose.
+NESTED = [
+	_row("Bank 2", "51200002", closing_credit=1200.0),
+	_row("Customers", "411000", closing_debit=117000.0),
+	_row("Suppliers", "40100000", closing_credit=40000.0),
+	_row("Bank 1", "512 10000", closing_debit=58000.0),
+	_row("OpenAI", "40108OpenAI", closing_credit=1250.0),
+	_row("Suppliers root", "401", closing_credit=2000.0),
+	_row("ADESATT", "400ADESATT", closing_credit=310.0),
+	_row("Unbilled root", "4081", closing_credit=5000.0),
+	_row("Unbilled", "40810000", closing_credit=800.0),
+	_row("Supplier advances", "40900000", closing_debit=3000.0),
+]
+
+
+def _nested_data():
+	rows = [dict(r) for r in NESTED]
+	return [*rows, {}, _total_row(rows)]
+
+
 class TestFrenchTrialBalancePresentation(ERPNextTestSuite):
 	"""apply_french_presentation, on synthetic rows — no database involved."""
 
@@ -141,6 +176,10 @@ class TestFrenchTrialBalancePresentation(ERPNextTestSuite):
 		self.mirror = patch.object(fr_tb, "get_mirror_map", return_value=MIRROR_MAP)
 		self.mirror.start()
 		self.addCleanup(self.mirror.stop)
+		# folder names come from the company's accounts; none here, so the PCG labels
+		self.labels = patch.object(fr_tb, "_prefix_labels", return_value={})
+		self.labels.start()
+		self.addCleanup(self.labels.stop)
 		# the rule itself must be evaluable on a non-French test site
 		self.enabled = patch.object(bsp, "mirror_fields_available", return_value=bsp.MIRROR_FIELDS)
 		self.enabled.start()
@@ -159,7 +198,7 @@ class TestFrenchTrialBalancePresentation(ERPNextTestSuite):
 	def test_no_amount_is_changed(self):
 		"""The override re-orders and annotates; it never touches a balance."""
 		_cols, data = fr_tb.apply_french_presentation(
-			_columns(), _data(), _filters(show_class_subtotals=1, show_statement_recap=1)
+			_columns(), _data(), _filters(pcg_detail_level="3", show_statement_recap=1)
 		)
 		by_account = {r["account"]: r for r in _details(data)}
 
@@ -184,43 +223,214 @@ class TestFrenchTrialBalancePresentation(ERPNextTestSuite):
 		self.assertEqual(len(_subtotals(data)), 1)  # the standard Total row only
 		self.assertNotIn("bs_side", data[0])
 
-	def test_class_subtotals(self):
-		"""One break per PCG class, summing that class only, and rendered bold."""
-		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(show_class_subtotals=1))
-		breaks = [r for r in _subtotals(data) if "class" in r["account"].lower()]
+	def test_class_folders(self):
+		"""Level 1: one bold folder per PCG class, ahead of its accounts, summing that class only."""
+		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(pcg_detail_level="1"))
+		folders = _folders(data)
 
-		self.assertEqual(len(breaks), 6, "classes 1, 2, 4, 5, 6 and 7 each carry a balance")
+		self.assertEqual(
+			[f["account"] for f in folders],
+			["'1'", "'2'", "'4'", "'5'", "'6'", "'7'", fr_tb.UNNUMBERED_FOLDER],
+		)
 
 		by_class = {}
 		for row in DETAILS:
-			if row["acc_number"]:
-				by_class.setdefault(row["acc_number"][0], []).append(row)
+			key = f"'{row['acc_number'][0]}'" if row["acc_number"] else fr_tb.UNNUMBERED_FOLDER
+			by_class.setdefault(key, []).append(row)
 
-		for row in breaks:
-			pcg_class = next(c for c in by_class if f"class {c}" in row["account"])
-			with self.subTest(pcg_class=pcg_class):
+		for folder in folders:
+			with self.subTest(folder=folder["account"]):
 				for field in value_fields:
-					self.assertEqual(row[field], sum(flt(r[field]) for r in by_class[pcg_class]))
-				self.assertIsNone(row["parent_account"], "subtotals must render bold")
+					self.assertEqual(folder[field], sum(flt(r[field]) for r in by_class[folder["account"]]))
+				self.assertIsNone(folder["parent_account"], "class folders must render bold")
+				self.assertEqual(folder["indent"], 0)
 
-	def test_class_subtotals_follow_their_class(self):
-		"""Each break sits immediately after the last account of its class."""
-		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(show_class_subtotals=1))
-		body = [r for r in data if r.get("account")]
+		current = None
+		for account, indent, parent in _outline(data):
+			if account.startswith("'"):
+				current = account
+			else:
+				self.assertEqual(parent, current, f"{account} is not under its class folder")
+				self.assertEqual(indent, 1)
 
-		seen = []
-		for row in body:
-			account = str(row["account"])
-			if account.startswith("'") and "class" in account.lower():
-				seen.append(account)
-			elif not account.startswith("'") and row.get("acc_number"):
-				# the pending class must not already have been closed
-				self.assertNotIn(f"class {row['acc_number'][0]}", " ".join(seen))
+	def test_folders_are_not_netted(self):
+		"""A credit-balance bank does not offset a debit one inside their folder."""
+		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(pcg_detail_level="1"))
+		class_5 = next(f for f in _folders(data) if f["account"] == "'5'")
 
-	def test_unnumbered_accounts_get_no_class_break(self):
-		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(show_class_subtotals=1))
-		breaks = [r for r in _subtotals(data) if "class" in r["account"].lower()]
-		self.assertTrue(all("None" not in r["account"] for r in breaks))
+		self.assertEqual(class_5["closing_debit"], 12000.0)
+		self.assertEqual(class_5["closing_credit"], 30000.0)
+
+	def test_nested_folders(self):
+		"""Level 3 on real-world numbers: prefixes stop at the first non-digit, spaces are
+		ignored, a number that is also a root sits first in its own folder, and single-entry
+		folders dissolve into their parent."""
+		_cols, data = fr_tb.apply_french_presentation(
+			_columns(), _nested_data(), _filters(pcg_detail_level="3")
+		)
+
+		self.assertEqual(
+			_outline(data),
+			[
+				("'4'", 0, None),
+				("'40'", 1, "'4'"),
+				("ADESATT", 2, "'40'"),  # 400 holds one account: no folder
+				("'401'", 2, "'40'"),
+				("Suppliers root", 3, "'401'"),
+				("Suppliers", 3, "'401'"),
+				("OpenAI", 3, "'401'"),
+				("'408'", 2, "'40'"),
+				("Unbilled root", 3, "'408'"),
+				("Unbilled", 3, "'408'"),
+				("Supplier advances", 2, "'40'"),  # 409 holds one account: no folder
+				("Customers", 1, "'4'"),  # 41 holds one account: no folder
+				("'5'", 0, None),
+				("'512'", 1, "'5'"),  # 51 only holds 512: dissolved, 512 moves up
+				("Bank 1", 2, "'512'"),
+				("Bank 2", 2, "'512'"),
+			],
+		)
+
+		folders = {f["account"]: f for f in _folders(data)}
+		self.assertEqual(folders["'512'"]["closing_debit"], 58000.0)
+		self.assertEqual(folders["'512'"]["closing_credit"], 1200.0)
+		self.assertEqual(folders["'40'"]["closing_debit"], 3000.0)
+		self.assertEqual(folders["'40'"]["closing_credit"], 49360.0)
+		for folder in folders.values():
+			self.assertTrue(folder["is_group_account"], "sub-folders must render bold")
+
+	def test_detail_levels_nest(self):
+		"""Each level adds one layer of folders on top of the previous one."""
+		keys = {}
+		for level in ("1", "2", "3"):
+			_cols, data = fr_tb.apply_french_presentation(
+				_columns(), _nested_data(), _filters(pcg_detail_level=level)
+			)
+			keys[level] = [f["account"] for f in _folders(data)]
+
+		self.assertEqual(keys["1"], ["'4'", "'5'"])
+		self.assertEqual(keys["2"], ["'4'", "'40'", "'5'", "'51'"])  # 41 holds a single entry
+		self.assertEqual(keys["3"], ["'4'", "'40'", "'401'", "'408'", "'5'", "'512'"])
+
+	def test_folder_labels(self):
+		"""The company's own account first, then the PCG label, then the bare number."""
+		with patch.object(fr_tb, "_prefix_labels", return_value={"401": "Fournisseurs DOKOS"}):
+			_cols, data = fr_tb.apply_french_presentation(
+				_columns(),
+				[*_nested_data()[:-2], _row("Other", "400999", closing_credit=1.0)],
+				_filters(pcg_detail_level="3"),
+			)
+		labels = {f["account"]: f["account_name"] for f in _folders(data)}
+
+		self.assertEqual(labels["'401'"], "401 - Fournisseurs DOKOS")
+		self.assertEqual(labels["'408'"], "408 - Fournisseurs – Factures non parvenues")
+		self.assertEqual(labels["'400'"], "400")
+		self.assertEqual(labels["'4'"], "4 - " + _("Third-party accounts"))
+
+	def test_grand_total_is_the_same_at_every_level(self):
+		"""Folders never enter the total: it only ever sums the accounts."""
+		totals = set()
+		for level in ("0", "1", "2", "3"):
+			data_in = _nested_data()
+			expected = dict(data_in[-1])
+			_cols, data = fr_tb.apply_french_presentation(
+				_columns(), data_in, _filters(pcg_detail_level=level, show_statement_recap=1)
+			)
+			with self.subTest(level=level):
+				self.assertEqual(data[-1], expected)
+			totals.add(tuple(data[-1][f] for f in value_fields))
+		self.assertEqual(len(totals), 1)
+
+	def test_detail_level_filter(self):
+		"""The select wins; the legacy class checkbox still maps to the class level."""
+		cases = [
+			({}, 0),
+			({"pcg_detail_level": ""}, 0),
+			({"show_class_subtotals": 1}, 1),
+			({"pcg_detail_level": "3", "show_class_subtotals": 1}, 3),
+			({"pcg_detail_level": "0", "show_class_subtotals": 1}, 0),
+			({"pcg_detail_level": "9"}, 3),
+		]
+		for filters, expected in cases:
+			with self.subTest(filters=filters):
+				self.assertEqual(fr_tb.get_detail_level(frappe._dict(filters)), expected)
+
+	def test_account_range_bounds(self):
+		"""Both bounds are inclusive prefixes, compared in the report's order."""
+		cases = [
+			("40100000", "401", "409", True),
+			("401", "401", "409", True),
+			("409XYZ", "401", "409", True),
+			("4081", "401", "409", True),
+			("400ADESATT", "401", "409", False),
+			("41", "401", "409", False),
+			("411000", "401", "409", False),
+			("40100000", "401", "401", True),  # a single root
+			("402", "401", "401", False),
+			("512 10000", "5121", "5121", True),  # whitespace ignored
+			("60630000", "6", "", True),  # open upper bound
+			("512", "", "4", False),  # open lower bound
+			("", "", "", True),  # no range: everything, unnumbered included
+			("", "1", "", False),  # a range never keeps an unnumbered account
+		]
+		for number, low, high, expected in cases:
+			with self.subTest(number=number, low=low, high=high):
+				self.assertEqual(fr_tb.in_account_range(number, low, high), expected)
+
+	def test_account_range_restricts_rows_and_total(self):
+		"""401 → 409: only those accounts, and a grand total covering them only."""
+		_cols, data = fr_tb.apply_french_presentation(
+			_columns(), _nested_data(), _filters(from_account_number="401", to_account_number="409")
+		)
+		kept = [r["account"] for r in _details(data)]
+
+		self.assertEqual(
+			kept, ["Suppliers root", "Suppliers", "OpenAI", "Unbilled root", "Unbilled", "Supplier advances"]
+		)
+		total = data[-1]
+		self.assertEqual(total["account"], "'" + _("Total") + "'")
+		for field in value_fields:
+			with self.subTest(field):
+				self.assertEqual(total[field], sum(flt(r[field]) for r in _details(data)))
+		self.assertEqual(total["closing_credit"], 49050.0)
+		self.assertEqual(total["closing_debit"], 3000.0)
+
+	def test_account_range_with_folders_and_recap(self):
+		"""Folders and the recap are built from the accounts in range only."""
+		_cols, data = fr_tb.apply_french_presentation(
+			_columns(),
+			_data(),
+			_filters(
+				from_account_number="4", to_account_number="5", pcg_detail_level="1", show_statement_recap=1
+			),
+		)
+
+		self.assertEqual([f["account"] for f in _folders(data)], ["'4'", "'5'"])
+		recap = [r for r in _subtotals(data) if not r.get("pcg_folder") and r is not data[-1]]
+		for field in value_fields:
+			with self.subTest(field):
+				self.assertEqual(sum(flt(r[field]) for r in recap), data[-1][field])
+
+	def test_account_range_excludes_unnumbered_accounts(self):
+		_cols, data = fr_tb.apply_french_presentation(_columns(), _data(), _filters(from_account_number="1"))
+		self.assertNotIn("Unnumbered", [r["account"] for r in _details(data)])
+		self.assertEqual(len(_details(data)), len(DETAILS) - 1)
+
+	def test_account_range_without_match_returns_nothing(self):
+		columns = _columns()
+		out_columns, data = fr_tb.apply_french_presentation(
+			columns, _data(), _filters(from_account_number="8", to_account_number="9")
+		)
+		self.assertEqual(out_columns, columns)
+		self.assertEqual(data, [])
+
+	def test_account_range_must_be_in_order(self):
+		with self.assertRaises(frappe.ValidationError):
+			fr_tb._french_filters(frappe._dict(from_account_number="409", to_account_number="401"))
+		with self.assertRaises(frappe.ValidationError):
+			fr_tb._french_filters(frappe._dict(from_account_number="41", to_account_number="409"))
+		# a longer lower bound inside the upper root is a valid range
+		fr_tb._french_filters(frappe._dict(from_account_number="4010", to_account_number="401"))
 
 	def test_statement_recap_balances(self):
 		"""The four recap rows add up to the grand total, side by side."""
@@ -292,7 +502,7 @@ class TestFrenchTrialBalancePresentation(ERPNextTestSuite):
 		data_in = _data()
 		expected = dict(data_in[-1])
 		_cols, data = fr_tb.apply_french_presentation(
-			_columns(), data_in, _filters(show_class_subtotals=1, show_statement_recap=1)
+			_columns(), data_in, _filters(pcg_detail_level="3", show_statement_recap=1)
 		)
 
 		self.assertEqual(data[-1], expected)
@@ -414,6 +624,45 @@ class TestFrenchTrialBalanceEndToEnd(ERPNextTestSuite):
 		for field in value_fields:
 			with self.subTest(field):
 				self.assertAlmostEqual(flt(total[field]), sum(flt(r[field]) for r in details), places=2)
+
+	def test_folders_through_the_real_pipeline(self):
+		"""Folders on: every account sits in a folder, and the numbers match the flat run."""
+		_columns_out, flat = fr_tb.execute(self._filters())
+		_columns_out, nested = fr_tb.execute(self._filters(pcg_detail_level="3"))
+
+		self.assertEqual(nested[-1], flat[-1], "the grand total depends on the level of detail")
+		self.assertEqual(
+			{r["account"]: tuple(r[f] for f in value_fields) for r in _details(nested)},
+			{r["account"]: tuple(r[f] for f in value_fields) for r in _details(flat)},
+		)
+
+		folders = {r["account"]: r for r in _folders(nested)}
+		self.assertTrue(folders, "no folder was built")
+		for row in _details(nested):
+			with self.subTest(row["account"]):
+				self.assertIn(row["parent_account"], folders)
+				self.assertEqual(row["indent"], folders[row["parent_account"]]["indent"] + 1)
+
+	def test_account_range_through_the_real_pipeline(self):
+		"""A one-class range keeps exactly that class's rows of the flat run, and totals them."""
+		_columns_out, flat = fr_tb.execute(self._filters())
+		numbered = [r for r in _details(flat) if r.get("acc_number")]
+		if not numbered:
+			self.skipTest("no numbered account carries a balance on this site")
+		pcg_class = cstr(numbered[-1]["acc_number"])[0]
+
+		_columns_out, ranged = fr_tb.execute(
+			self._filters(from_account_number=pcg_class, to_account_number=pcg_class)
+		)
+		expected = {r["account"]: r for r in numbered if cstr(r["acc_number"]).startswith(pcg_class)}
+		self.assertLess(len(expected), len(_details(flat)), "the range kept every row: nothing tested")
+
+		self.assertEqual({r["account"] for r in _details(ranged)}, set(expected))
+		for field in value_fields:
+			with self.subTest(field):
+				self.assertAlmostEqual(
+					flt(ranged[-1][field]), sum(flt(r[field]) for r in expected.values()), places=2
+				)
 
 	def _closing_balance(self, account, **filters):
 		"""The account's netted closing balance in the French report, debit-positive."""

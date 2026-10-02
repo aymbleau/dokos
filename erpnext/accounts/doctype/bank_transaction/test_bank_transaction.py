@@ -4,7 +4,7 @@
 import json
 
 import frappe
-from frappe import utils
+from frappe import _, utils
 from frappe.model.docstatus import DocStatus
 
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
@@ -348,7 +348,7 @@ class TestBankTransaction(ERPNextTestSuite):
 
 		def reconcile(auto_reconciliation):
 			if auto_reconciliation.bank_transaction.description == "FAIL":
-				frappe.throw("Please select documents linked to the same party")
+				frappe.throw(_("Please select documents linked to the same party"))
 			return True
 
 		message_count = len(frappe.message_log)

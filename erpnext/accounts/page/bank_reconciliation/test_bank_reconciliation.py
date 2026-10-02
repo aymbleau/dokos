@@ -2,6 +2,7 @@
 # For license information, please see license.txt
 
 import frappe
+from frappe import _
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
 from erpnext.tests.utils import ERPNextTestSuite
@@ -623,7 +624,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 
 		def reconcile(auto_reconciliation):
 			if auto_reconciliation.bank_transaction.get("description") == "FAIL":
-				frappe.throw("Please select documents linked to the same party")
+				frappe.throw(_("Please select documents linked to the same party"))
 			return True
 
 		message_count = len(frappe.message_log)

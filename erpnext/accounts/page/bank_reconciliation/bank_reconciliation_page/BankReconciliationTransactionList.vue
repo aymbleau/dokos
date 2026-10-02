@@ -88,6 +88,7 @@ const props = defineProps({
 
 const tableData = ref([]);
 const list_filter = ref("Unreconciled");
+const auto_reconciling = ref(false); // @dokos: blocks a second run while one is in progress
 
 // @dokos: "Bank Transaction" context = the bank verb ("Rapproché"), not "Réconcilié"
 const filters = [
@@ -323,10 +324,12 @@ function change_filter(filter) {
 	get_transaction_list();
 }
 
-function auto_reconciliation() {
-	frappe.show_alert({ message: __(`Automatic reconciliation in progress`), indicator: "green" });
-	frappe
-		.xcall(
+async function auto_reconciliation() {
+	if (auto_reconciling.value || !tableData.value.length) return;
+	auto_reconciling.value = true;
+	frappe.show_alert({ message: __("Automatic reconciliation in progress"), indicator: "green" });
+	try {
+		const summary = await frappe.xcall(
 			"erpnext.accounts.page.bank_reconciliation.auto_bank_reconciliation.auto_bank_reconciliation",
 			// @dokos: only the transactions the direction filter shows
 			{
@@ -334,12 +337,13 @@ function auto_reconciliation() {
 					? tableData.value.filter(direction_filter.value)
 					: tableData.value,
 			}
-		)
-		.then(async (summary) => {
-			show_auto_reconciliation_summary(summary); // @dokos
-			await get_transaction_list();
-			show_auto_reconciliation_proposals(summary?.proposals, get_transaction_list); // @dokos
-		});
+		);
+		show_auto_reconciliation_summary(summary); // @dokos
+		await get_transaction_list();
+		show_auto_reconciliation_proposals(summary?.proposals, get_transaction_list); // @dokos
+	} finally {
+		auto_reconciling.value = false;
+	}
 }
 
 // @dokos

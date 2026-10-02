@@ -132,7 +132,9 @@ erpnext.utils.add_dimensions("Trial Balance", 6);
 // @dokos: France — balance générale. A French balance is a flat list ordered by account
 // number (PCG classes 1 to 7), so the regional override in
 // erpnext/regional/france/report/trial_balance/ forces show_group_accounts = 0 server
-// side and re-sorts the rows. These three checkboxes drive the optional blocks it adds.
+// side and re-sorts the rows. The level of detail groups them into collapsible
+// account-number folders (class, 2 digits, 3 digits); the checkboxes drive the optional
+// blocks it adds.
 // Guarded on the *site* country, matching erpnext.get_region(): frappe.local.flags.company
 // is not set while a report runs, so the regional dispatch reads System Settings.
 if (frappe.boot.sysdefaults.country === "France") {
@@ -143,11 +145,30 @@ if (frappe.boot.sysdefaults.country === "France") {
 	if (group_filter) group_filter.hidden = 1;
 
 	tb_filters.push(
+		// account-number range, compared as prefixes: 401 → 409 keeps every 401… to 409…
 		{
-			fieldname: "show_class_subtotals",
-			label: __("Subtotals by Account Class"),
-			fieldtype: "Check",
-			default: 1,
+			fieldname: "from_account_number",
+			label: __("From Account"),
+			fieldtype: "Data",
+			description: __("Account number or root, e.g. 401"),
+		},
+		{
+			fieldname: "to_account_number",
+			label: __("To Account"),
+			fieldtype: "Data",
+			description: __("Account number or root, e.g. 409"),
+		},
+		{
+			fieldname: "pcg_detail_level",
+			label: __("Level of Detail"),
+			fieldtype: "Select",
+			options: [
+				{ value: "0", label: __("Accounts only") },
+				{ value: "1", label: __("Class") },
+				{ value: "2", label: __("Class + 2 digits") },
+				{ value: "3", label: __("Class + 2 + 3 digits") },
+			],
+			default: "2",
 		},
 		{
 			fieldname: "show_statement_recap",
@@ -162,4 +183,14 @@ if (frappe.boot.sysdefaults.country === "France") {
 			default: 0,
 		}
 	);
+
+	// A folder row groups many accounts: render its name as plain text rather than a
+	// General Ledger link to its synthetic key.
+	const base_formatter = frappe.query_reports["Trial Balance"].formatter;
+	frappe.query_reports["Trial Balance"].formatter = function (value, row, column, data, ...rest) {
+		if (data?.pcg_folder && column.fieldname === "account") {
+			column = { ...column, fieldtype: "Data", options: null };
+		}
+		return base_formatter(value, row, column, data, ...rest);
+	};
 }
