@@ -47,9 +47,12 @@ class SubscriptionTransactionBase:
 
 	def get_start_date(self):
 		if self.subscription.order_generation_days_before_period:
-			if self.subscription.current_invoice_start and getdate(
-				self.subscription.current_invoice_start
-			) >= getdate(nowdate()):  # type: ignore
+			# A period under way with no live order is ordered late rather than skipped. A cancelled
+			# order is left out: it blocks billing from the state until a resume clears it.
+			if self.subscription.current_invoice_start and (
+				getdate(self.subscription.current_invoice_start) >= getdate(nowdate())  # type: ignore
+				or not self.subscription.get_current_period_order()
+			):
 				return self.subscription.current_invoice_start
 
 			if start := SubscriptionPeriod(self.subscription).get_next_period_start():
@@ -59,7 +62,12 @@ class SubscriptionTransactionBase:
 
 	def get_end_date(self):
 		if self.subscription.order_generation_days_before_period:
-			return SubscriptionPeriod(self.subscription).get_next_period_end(self.start_date)
+			end = SubscriptionPeriod(self.subscription).get_next_period_end(self.start_date)
+			# Stops at a cancellation inside the period, as the period itself does: prorating keys on it
+			cancellation_date = self.subscription.cancellation_date
+			if cancellation_date and getdate(self.start_date) <= getdate(cancellation_date) < getdate(end):
+				return getdate(cancellation_date)
+			return end
 
 		return self.subscription.current_invoice_end
 
@@ -223,14 +231,20 @@ class SubscriptionTransactionBase:
 		return items
 
 	def get_prorata_factor(self) -> float:
-		prorate = cint(self.subscription.prorate_last_invoice) and (
-			self.end_date == self.subscription.cancellation_date
+		cancellation_date = getdate(self.subscription.cancellation_date)
+		prorate = (
+			cint(self.subscription.prorate_last_invoice)
+			and cancellation_date
+			and (getdate(self.end_date) == cancellation_date)
 		)
-		consumed = flt(date_diff(self.subscription.cancellation_date, self.start_date) + 1)
-		plan_days = flt(date_diff(self.end_date, self.start_date) + 1) or 1
-		prorata_factor = consumed / plan_days
+		if not prorate:
+			return 1.0
 
-		return prorata_factor if prorate else 1.0
+		consumed = flt(date_diff(cancellation_date, getdate(self.start_date)) + 1)
+		full_period_end = SubscriptionPeriod(self.subscription).get_next_period_end(self.start_date)
+		plan_days = flt(date_diff(full_period_end, getdate(self.start_date)) + 1) or 1
+
+		return consumed / plan_days
 
 	def update_subscription_period(self) -> None:
 		if self.subscription.order_generation_days_before_period and getdate(self.start_date) > getdate(
@@ -256,7 +270,8 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 		else:
 			invoice = make_sales_invoice(sales_order.name, ignore_permissions=True)
-			self.add_subscription_dates(invoice)
+			# Not the generator's dates: once the order covers the period under way, they point to the next one
+			invoice.from_date, invoice.to_date = sales_order.from_date, sales_order.to_date
 
 		invoice.tax_id = frappe.db.get_value("Customer", invoice.customer, "tax_id")
 		invoice.currency = self.subscription.currency
@@ -273,8 +288,6 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 
 		invoice.flags.ignore_mandatory = True
 		invoice.set_missing_values()
-
-		self.update_subscription_period()
 
 		return invoice
 

@@ -295,8 +295,10 @@ class SubscriptionStateManager:
 		)
 
 	def is_billable(self) -> bool:
-		if self.subscription.cancellation_date and getdate(self.subscription.cancellation_date) < getdate(
-			nowdate()
+		if (
+			self.subscription.cancellation_date
+			and getdate(self.subscription.cancellation_date) < getdate(nowdate())
+			and self.subscription.status != "Cancelled and billable"
 		):
 			return False
 
@@ -371,6 +373,14 @@ class SubscriptionStateManager:
 		return False
 
 	def order_can_be_generated_before_period_start(self) -> bool:
+		# A subscription ending with its current period has no next period to order
+		if (
+			self.subscription.cancellation_date
+			and self.subscription.current_invoice_end
+			and getdate(self.subscription.cancellation_date) <= getdate(self.subscription.current_invoice_end)
+		):
+			return False
+
 		if (
 			self.subscription.order_generation_days_before_period
 			and self.subscription.generate_invoice_at_period_start
