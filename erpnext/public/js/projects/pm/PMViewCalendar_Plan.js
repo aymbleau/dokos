@@ -1,8 +1,10 @@
 // Copyright (c) 2026, Dokos SAS and Contributors
 // License: GNU General Public License v3. See license.txt
-// @dokos: Plan mode of the Project Management view. One resource-timeline row per
-// project, with its employees (daily work chips), its tasks (bars over their expected
-// dates) and a quick "add a task" row; a "Team load" row sums load / capacity per day and
+// @dokos: Plan mode of the Project Management view. Projects are grouped by Project Type;
+// one resource-timeline row per project shows, on a Tasks | Team switch, either its task
+// tree (bars over their expected dates, subtasks under their parent, then a quick "add a
+// task" row) or its employees (daily work chips). A task with subtasks or assignees has the
+// same Subtasks | Team switch; a "Team load" row sums load / capacity per day and
 // expands into one row per employee (load across all projects), as the former Assign mode.
 // Projects and tasks have an "assign" button; a chip dropped on another employee row of
 // its project reassigns its Task Assignment.
@@ -23,6 +25,7 @@ import {
 	formatDayRange,
 	formatHours,
 	formatMinutes,
+	groupProjectsByType,
 	h,
 	icon,
 	overMark,
@@ -32,6 +35,7 @@ import {
 	swatch,
 	taskStatusDot,
 	taskStatusLabel,
+	taskTree,
 	ymd,
 } from "./PMRender";
 import { openTaskAssignmentDialog } from "./PMTaskAssignmentDialog";
@@ -41,17 +45,21 @@ const QUICK_TASK_METHOD = "erpnext.projects.project_management.create_task_quick
 const LOAD_RESOURCE_ID = "__load__";
 const TEAM_ADD_RESOURCE_ID = "__team_add__"; // @dokos
 export const TEAM_EXPANDED_KEY = "__team__"; // @dokos: Team section state in `expandedProjects`
-const SELECTABLE_KINDS = ["project", "employee", "task", "team"];
+const SELECTABLE_KINDS = ["project", "employee", "task", "taskemployee", "team"];
 const USER_SETTINGS_KEY = "pm_view"; // @dokos: `extra_employees` of the Team section
 const DEFAULT_ASSIGNMENT_DAYS = 5; // @dokos: default length of an assignment from a project row
 
-/** @dokos: expanded state of the project rows, kept for the whole desk session. */
+/** @dokos: expanded state of the group, project and task rows, kept for the whole desk session. */
 const expandedProjects = new Map();
+/** @dokos: Tasks | Team choice of the project rows, Subtasks | Team of the task rows. */
+const rowModes = new Map();
 
 const resourceId = {
+	group: (type) => `group::${type || ""}`,
 	project: (project) => `project::${project}`,
 	employee: (project, employee) => `emp::${project}::${employee}`,
 	task: (task) => `task::${task}`,
+	taskEmployee: (task, employee) => `taskemp::${task}::${employee}`,
 	add: (project) => `add::${project}`,
 	team: (employee) => `team::${employee}`,
 };
@@ -181,20 +189,48 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		const chipsByProjectEmployee = {};
 		const minutesByProjectDay = {};
 		const typeByTask = {};
+		// @dokos: task tree per project; a task's team and chips include its subtasks'
+		const trees = {};
+		const taskParent = {};
+		const taskTeam = {};
+		const chipsByTaskEmployee = {};
 		for (const project of payload.projects) {
 			for (const emp of project.employees) employees[emp.employee] = emp;
+			const tree = (trees[project.name] = taskTree(project.tasks));
+			Object.assign(taskParent, tree.parent);
+			const teamOf = (task) => {
+				const team = new Set(task.assigned_employees);
+				for (const child of tree.children[task.name] || [])
+					for (const e of teamOf(child)) team.add(e);
+				taskTeam[task.name] = [...team];
+				return team;
+			};
+			tree.roots.forEach(teamOf);
 		}
 		for (const ev of payload.events) {
 			const key = `${ev.project}::${ev.employee}`;
 			chipsByProjectEmployee[key] = chipsByProjectEmployee[key] || [];
 			chipsByProjectEmployee[key].push(ev);
+			for (let task = ev.task; task; task = taskParent[task]) {
+				const taskKey = `${task}::${ev.employee}`;
+				(chipsByTaskEmployee[taskKey] = chipsByTaskEmployee[taskKey] || []).push(ev);
+			}
 			const day = (minutesByProjectDay[ev.project] = minutesByProjectDay[ev.project] || {});
 			day[ev.date] = (day[ev.date] || 0) + (ev.minutes || 0);
 			if (ev.task && ev.activity_type && !typeByTask[ev.task]) {
 				typeByTask[ev.task] = { name: ev.activity_type, color: ev.activity_color };
 			}
 		}
-		payload._index = { employees, chipsByProjectEmployee, minutesByProjectDay, typeByTask };
+		payload._index = {
+			employees,
+			chipsByProjectEmployee,
+			chipsByTaskEmployee,
+			minutesByProjectDay,
+			typeByTask,
+			trees,
+			taskParent,
+			taskTeam,
+		};
 		return payload;
 	}
 
@@ -239,55 +275,139 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		return this.buildEvents(payload);
 	}
 
+	/** @dokos: a saved expanded state, else `fallback`. */
+	isOpen(key, fallback) {
+		return expandedProjects.has(key) ? expandedProjects.get(key) : fallback;
+	}
+
+	/** @dokos: the saved switch choice of a row if it is still `allowed`, else the first allowed. */
+	modeOf(key, allowed) {
+		const mode = rowModes.get(key);
+		return allowed.includes(mode) ? mode : allowed[0];
+	}
+
+	setMode(key, mode, rowId) {
+		rowModes.set(key, mode);
+		this.fullcalendar?.refetchResources();
+		// the row is re-rendered: give the focus back to its (new) switch
+		setTimeout(() => {
+			const id = CSS.escape(rowId);
+			this.calendar_element
+				?.querySelector(`td[data-resource-id="${id}"] .es-tab-buttons [aria-checked="true"]`)
+				?.focus();
+		}, 50);
+	}
+
+	/**
+	 * @dokos: the project rows in display order, as `{id, title, props}`: shared by the
+	 * timeline (resources) and the phone layout (cards).
+	 */
+	planRows(payload) {
+		const rows = [];
+		const groups = groupProjectsByType(payload.projects);
+		const withGroups = groups.some((group) => group.type); // no header for "untyped" alone
+		let index = 0;
+		for (const group of groups) {
+			const id = resourceId.group(group.type);
+			const expanded = withGroups ? this.isOpen(id, true) : true;
+			if (withGroups) {
+				rows.push({ id, title: group.label, props: { kind: "group", group, expanded } });
+			}
+			for (const project of group.projects) {
+				const projectIndex = index++;
+				if (expanded) rows.push(...this.projectRows(payload, project, projectIndex));
+			}
+		}
+		return rows;
+	}
+
+	projectRows(payload, project, index) {
+		const { chipsByProjectEmployee, trees } = payload._index;
+		const expanded = this.isExpanded(project.name, index);
+		// @dokos: Tasks stays available without tasks, for the "add a task" row
+		const modes = project.employees.length ? ["tasks", "team"] : ["tasks"];
+		const mode = this.modeOf(project.name, modes);
+		const rows = [
+			{
+				id: resourceId.project(project.name),
+				title: project.project_name || project.name,
+				props: { kind: "project", project, expanded, mode },
+			},
+		];
+		if (!expanded) return rows;
+
+		if (mode === "team") {
+			for (const emp of project.employees) {
+				const chips = chipsByProjectEmployee[`${project.name}::${emp.employee}`] || [];
+				rows.push({
+					id: resourceId.employee(project.name, emp.employee),
+					title: emp.employee_name,
+					props: this.employeeProps("employee", { project, employee: emp, chips }),
+				});
+			}
+			return rows;
+		}
+		for (const task of trees[project.name].roots) this.pushTaskRows(payload, rows, project, task, 0);
+		if (frappe.model.can_create("Task")) {
+			rows.push({ id: resourceId.add(project.name), title: "", props: { kind: "add", project } });
+		}
+		return rows;
+	}
+
+	/** @dokos: a task row, then (expanded) its subtasks or its team, recursively. */
+	pushTaskRows(payload, rows, project, task, depth) {
+		const { employees, chipsByTaskEmployee, trees, taskTeam } = payload._index;
+		const children = trees[project.name].children[task.name] || [];
+		const team = (taskTeam[task.name] || []).map((e) => employees[e] || { employee: e });
+		const key = resourceId.task(task.name);
+		const modes = [children.length && "subtasks", team.length && "team"].filter(Boolean);
+		// subtasks are shown under their parent by default, a task's team on demand
+		const expanded = modes.length > 0 && this.isOpen(key, children.length > 0);
+		const mode = this.modeOf(key, modes);
+		rows.push({
+			id: key,
+			title: task.subject,
+			props: { kind: "task", project, task, assignees: team, depth, children, expanded, mode },
+		});
+		if (!expanded) return;
+		if (mode === "subtasks") {
+			for (const child of children) this.pushTaskRows(payload, rows, project, child, depth + 1);
+			return;
+		}
+		for (const emp of team) {
+			const chips = chipsByTaskEmployee[`${task.name}::${emp.employee}`] || [];
+			rows.push({
+				id: resourceId.taskEmployee(task.name, emp.employee),
+				title: emp.employee_name,
+				props: this.employeeProps("taskemployee", {
+					project,
+					task,
+					employee: emp,
+					chips,
+					depth: depth + 1,
+				}),
+			});
+		}
+	}
+
+	employeeProps(kind, { chips, ...props }) {
+		return {
+			kind,
+			...props,
+			chips,
+			minutes: chips.reduce((sum, ev) => sum + (ev.minutes || 0), 0),
+			activityType: this.mainActivityType(chips),
+		};
+	}
+
 	buildResources(payload) {
-		const { employees: employeeInfo, chipsByProjectEmployee } = payload._index;
 		const resources = [];
 		let order = 0;
 		const push = (resource) => resources.push({ ...resource, order: order++ });
 
-		payload.projects.forEach((project, index) => {
-			const expanded = this.isExpanded(project.name, index);
-			push({
-				id: resourceId.project(project.name),
-				title: project.project_name || project.name,
-				extendedProps: { kind: "project", project, expanded },
-			});
-			if (!expanded) return;
-
-			for (const emp of project.employees) {
-				const chips = chipsByProjectEmployee[`${project.name}::${emp.employee}`] || [];
-				push({
-					id: resourceId.employee(project.name, emp.employee),
-					title: emp.employee_name,
-					extendedProps: {
-						kind: "employee",
-						project,
-						employee: emp,
-						minutes: chips.reduce((sum, ev) => sum + (ev.minutes || 0), 0),
-						activityType: this.mainActivityType(chips),
-					},
-				});
-			}
-			for (const task of project.tasks) {
-				push({
-					id: resourceId.task(task.name),
-					title: task.subject,
-					extendedProps: {
-						kind: "task",
-						project,
-						task,
-						assignees: task.assigned_employees.map((e) => employeeInfo[e] || { employee: e }),
-					},
-				});
-			}
-			if (frappe.model.can_create("Task")) {
-				push({
-					id: resourceId.add(project.name),
-					title: "",
-					extendedProps: { kind: "add", project },
-				});
-			}
-		});
+		for (const { id, title, props } of this.planRows(payload)) {
+			push({ id, title, extendedProps: props });
+		}
 
 		const teamExpanded = expandedProjects.get(TEAM_EXPANDED_KEY) || false;
 		push({
@@ -323,42 +443,23 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	}
 
 	buildEvents(payload) {
-		const { employees, minutesByProjectDay, typeByTask } = payload._index;
+		const { employees, minutesByProjectDay, typeByTask, taskParent, taskTeam, trees } = payload._index;
 		const canWriteTA = frappe.model.can_write("Task Assignment");
 		const canWriteTask = frappe.model.can_write("Task");
 		const events = [];
 
-		// Daily work chips on the employee rows
+		// Daily work chips on the employee rows of the project (Team), and of its task and
+		// every parent task (task Team rows); rows that are not displayed ignore theirs
 		for (const ev of payload.events) {
-			const employee = employees[ev.employee] || { employee: ev.employee };
-			const over = this.isOver(ev.employee, ev.date);
-			events.push({
-				id: ev.id,
-				resourceId: resourceId.employee(ev.project, ev.employee),
-				start: ev.date,
-				end: addDays(ev.date, 1),
-				allDay: true,
-				editable: canWriteTA,
-				durationEditable: false,
-				resourceEditable: canWriteTA, // @dokos: drop on another employee row = reassign
-				classNames: ["pm-chip", over ? "pm-over" : ""].filter(Boolean),
-				extendedProps: {
-					kind: "chip",
-					data: ev,
-					over,
-					color: activityColor(ev.activity_type, ev.activity_color, ev.project), // @dokos: hash fallback
-					tooltip: [
-						employee.employee_name || ev.employee,
-						formatDay(ev.date, "weekdayDayMonth"),
-						[formatMinutes(ev.minutes), ev.activity_type && __(ev.activity_type)]
-							.filter(Boolean)
-							.join(" "),
-						over ? __("over capacity", null, "PM View") : null,
-					]
-						.filter(Boolean)
-						.join(" · "),
-				},
-			});
+			const rows = [{ id: ev.id, resourceId: resourceId.employee(ev.project, ev.employee) }];
+			for (let task = ev.task; task; task = taskParent[task]) {
+				rows.push({
+					id: `${ev.id}::${task}`,
+					resourceId: resourceId.taskEmployee(task, ev.employee),
+					task,
+				});
+			}
+			for (const row of rows) events.push(this.chipEvent(ev, row, employees, canWriteTA));
 		}
 
 		// Daily totals on the project rows
@@ -383,7 +484,11 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				const start = datePart(task.exp_start_date) || datePart(task.exp_end_date);
 				if (!start) continue;
 				const end = datePart(task.exp_end_date) || start;
-				const assignees = task.assigned_employees.map((e) => employees[e] || { employee: e });
+				const isParent = Boolean(trees[project.name].children[task.name]);
+				// @dokos: a parent bar names the people of its subtasks
+				const assignees = (isParent ? taskTeam[task.name] : task.assigned_employees).map(
+					(e) => employees[e] || { employee: e }
+				);
 				const type = typeByTask[task.name];
 				events.push({
 					id: resourceId.task(task.name),
@@ -393,9 +498,12 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					allDay: true,
 					editable: canWriteTask,
 					resourceEditable: false,
-					classNames: ["pm-task-bar", assignees.length ? "" : "pm-task-bar--unassigned"].filter(
-						Boolean
-					),
+					classNames: [
+						"pm-task-bar",
+						// @dokos: a parent task spans its subtasks, it is drawn lighter than them and
+						// its own assignees are not the point (its subtasks carry the work)
+						isParent ? "pm-task-bar--parent" : assignees.length ? "" : "pm-task-bar--unassigned",
+					].filter(Boolean),
 					extendedProps: {
 						kind: "task",
 						task,
@@ -445,6 +553,40 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		return events;
 	}
 
+	/** A daily work chip of `ev` on the row `row.resourceId` (`row.task`: a task Team row). */
+	chipEvent(ev, row, employees, canWriteTA) {
+		const employee = employees[ev.employee] || { employee: ev.employee };
+		const over = this.isOver(ev.employee, ev.date);
+		return {
+			id: row.id,
+			resourceId: row.resourceId,
+			start: ev.date,
+			end: addDays(ev.date, 1),
+			allDay: true,
+			editable: canWriteTA,
+			durationEditable: false,
+			resourceEditable: canWriteTA, // @dokos: drop on another employee row = reassign
+			classNames: ["pm-chip", over ? "pm-over" : ""].filter(Boolean),
+			extendedProps: {
+				kind: "chip",
+				data: ev,
+				rowTask: row.task || null, // @dokos: chip of a task Team row
+				over,
+				color: activityColor(ev.activity_type, ev.activity_color, ev.project), // @dokos: hash fallback
+				tooltip: [
+					employee.employee_name || ev.employee,
+					formatDay(ev.date, "weekdayDayMonth"),
+					[formatMinutes(ev.minutes), ev.activity_type && __(ev.activity_type)]
+						.filter(Boolean)
+						.join(" "),
+					over ? __("over capacity", null, "PM View") : null,
+				]
+					.filter(Boolean)
+					.join(" · "),
+			},
+		};
+	}
+
 	/** `{day: {load, capacity}}` summed over every employee of the plan. */
 	teamLoad(payload) {
 		const out = {};
@@ -483,7 +625,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 			height: "auto",
 			stickyHeaderDates: true,
-			resourceAreaWidth: "420px",
+			resourceAreaWidth: "460px", // @dokos: room for the Tasks | Team switch
 
 			initialView: "pm2Weeks",
 			views: {
@@ -559,9 +701,12 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	renderResourceCell(resource) {
 		const props = resource.extendedProps;
 		switch (props.kind) {
+			case "group":
+				return this.renderGroupCell(props);
 			case "project":
 				return this.renderProjectCell(props);
 			case "employee":
+			case "taskemployee":
 				return this.renderEmployeeCell(props);
 			case "task":
 				return this.renderTaskCell(props);
@@ -578,8 +723,9 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		}
 	}
 
-	renderProjectCell({ project, expanded }) {
-		const toggle = h(
+	/** @dokos: chevron of a group, project or task row. */
+	toggleButton({ expanded, name, key, rowId }) {
+		return h(
 			"button",
 			{
 				type: "button",
@@ -587,13 +733,60 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				attrs: {
 					"aria-expanded": expanded ? "true" : "false",
 					"aria-label": expanded
-						? __("Collapse {0}", [project.project_name], "PM View")
-						: __("Expand {0}", [project.project_name], "PM View"),
+						? __("Collapse {0}", [name], "PM View")
+						: __("Expand {0}", [name], "PM View"),
 				},
-				on: { click: () => this.toggleProject(project.name, !expanded) },
+				on: { click: () => this.toggleProject(key, !expanded, rowId) },
 			},
 			icon("chevron-right", "sm")
 		);
+	}
+
+	/**
+	 * @dokos: Tasks | Team (project) or Subtasks | Team (task) switch of an expanded row.
+	 * @param {Array<[string, string, number]>} choices `[mode, label, count]`
+	 */
+	modeSwitch({ key, rowId, mode, choices, name }) {
+		const count = (n) => h("span", { class: "pm-mode-count", text: String(n) });
+		const el = erpnext.dokos.ui.tab_buttons({
+			label: __("Show in {0}", [name], "PM View"),
+			value: mode,
+			css_class: "pm-row-switch",
+			options: choices.map(([value, label, n]) => ({
+				value,
+				label,
+				suffix: () => count(n),
+			})),
+			on_change: (value) => this.setMode(key, value, rowId),
+		})[0];
+		el.setAttribute("data-pm-key", `mode::${key}`); // @dokos: focus kept on the phone layout
+		return el;
+	}
+
+	/** @dokos: a Project Type separator; the projects without a type come last. */
+	renderGroupCell({ group, expanded }) {
+		const id = resourceId.group(group.type);
+		const toggle = this.toggleButton({ expanded, name: group.label, key: id, rowId: id });
+		toggle.setAttribute("data-pm-key", `toggle::${id}`);
+		return h(
+			"div",
+			{ class: "pm-cell pm-cell--group" },
+			toggle,
+			h("span", { class: "pm-group-title ellipsis", text: group.label }),
+			h("span", { class: "pm-group-count", text: String(group.projects.length) })
+		);
+	}
+
+	renderProjectCell({ project, expanded, mode }) {
+		const name = project.project_name || project.name;
+		const toggle = this.toggleButton({
+			expanded,
+			name,
+			key: project.name,
+			rowId: resourceId.project(project.name),
+		});
+		// @dokos: nothing to switch to without a team
+		const withSwitch = expanded && project.employees.length > 0;
 		const subtitle = [project.name !== project.project_name ? project.name : null, project.customer]
 			.filter(Boolean)
 			.join(" · ");
@@ -616,7 +809,26 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					}),
 					projectStatusPill(project.status)
 				),
-				subtitle ? h("span", { class: "pm-cell-sub ellipsis", text: subtitle }) : null
+				// @dokos: the switch sits under the title, which keeps the whole width
+				subtitle || withSwitch
+					? h(
+							"div",
+							{ class: "pm-cell-line pm-cell-line--sub" },
+							subtitle ? h("span", { class: "pm-cell-sub ellipsis", text: subtitle }) : null,
+							withSwitch
+								? this.modeSwitch({
+										key: project.name,
+										rowId: resourceId.project(project.name),
+										mode,
+										name,
+										choices: [
+											["tasks", __("Tasks", null, "PM View"), project.tasks.length],
+											["team", __("Team", null, "PM View"), project.employees.length],
+										],
+								  })
+								: null
+					  )
+					: null
 			),
 			avatarStack(project.employees),
 			this.assignButton(
@@ -751,11 +963,14 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		return h("div", { class: "pm-cell pm-cell--employee pm-cell--team-add" }, picker);
 	}
 
-	renderEmployeeCell({ employee, activityType }) {
+	renderEmployeeCell({ kind, employee, activityType, depth }) {
 		const over = this.isOverAnyDay(employee.employee);
 		return h(
 			"div",
-			{ class: "pm-cell pm-cell--employee" },
+			{
+				class: ["pm-cell", "pm-cell--employee", kind === "taskemployee" && "pm-cell--task-employee"],
+				style: kind === "taskemployee" ? { "--pm-depth": depth } : null,
+			},
 			avatar(employee, "sm"),
 			h(
 				"div",
@@ -769,7 +984,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		);
 	}
 
-	renderTaskCell({ project, task, assignees }) {
+	renderTaskCell({ project, task, assignees, depth = 0, children = [], expanded = false, mode }) {
 		// @dokos: the assign button stays next to the assignees (several people per task)
 		const assign = [
 			assignees.length ? avatarStack(assignees, 2) : null,
@@ -781,9 +996,39 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				})
 			),
 		];
+		// @dokos: subtasks under their parent; a task opens on its subtasks or its team
+		const name = task.subject || task.name;
+		const rowId = resourceId.task(task.name);
+		const expandable = children.length > 0 || assignees.length > 0;
+		const toggle = expandable
+			? this.toggleButton({ expanded, name, key: rowId, rowId })
+			: h("span", { class: "pm-toggle-spacer", attrs: { "aria-hidden": "true" } });
+		toggle.setAttribute("data-pm-key", `toggle::${rowId}`);
+		let detail = null;
+		if (expanded && children.length && assignees.length) {
+			detail = this.modeSwitch({
+				key: rowId,
+				rowId,
+				mode,
+				name,
+				choices: [
+					["subtasks", __("Subtasks", null, "PM View"), children.length],
+					["team", __("Team", null, "PM View"), assignees.length],
+				],
+			});
+		} else if (!expanded && children.length) {
+			detail = h("span", {
+				class: "pm-subtask-count",
+				text:
+					children.length === 1
+						? __("1 subtask", null, "PM View")
+						: __("{0} subtasks", [children.length], "PM View"),
+			});
+		}
 		return h(
 			"div",
-			{ class: "pm-cell pm-cell--task" },
+			{ class: "pm-cell pm-cell--task", style: { "--pm-depth": depth } },
+			toggle,
 			taskStatusDot(task.status),
 			h(
 				"div",
@@ -796,7 +1041,19 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					open: () => this.openTask(task.name),
 				}),
 				// @dokos: the status in words, the dot alone relies on color and shape
-				h("span", { class: "pm-cell-sub ellipsis", text: taskStatusLabel(task.status) })
+				h(
+					"div",
+					{ class: "pm-cell-line pm-cell-line--sub" },
+					// the status in words gives way to the switch (visible as the dot, read aloud)
+					h("span", {
+						class: [
+							"pm-cell-sub ellipsis",
+							detail?.classList.contains("es-tab-buttons") && "sr-only",
+						],
+						text: taskStatusLabel(task.status),
+					}),
+					detail
+				)
 			),
 			assign
 		);
@@ -859,6 +1116,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				);
 			}
 			case "employee":
+			case "taskemployee":
 			case "team":
 				return text(formatMinutes(props.minutes));
 			case "task":
@@ -1091,6 +1349,10 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		} else if (props.kind === "task") {
 			values.task = props.task.name;
 			values.employees = props.task.assigned_employees.slice(0, 1);
+		} else if (props.kind === "taskemployee") {
+			values.task = props.task.name; // @dokos: an employee of a task Team row
+			values.employees = [props.employee.employee];
+			values.activity_type = props.activityType || undefined;
 		}
 		this.fullcalendar.unselect();
 		this.openAssignment(values);
@@ -1111,6 +1373,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		const props = event.extendedProps;
 		if (props.kind !== "chip") return true;
 		const target = info.resource?.extendedProps;
+		// @dokos: a chip of a task Team row stays on that task's Team rows
+		if (props.rowTask) return target?.kind === "taskemployee" && target.task?.name === props.rowTask;
 		return target?.kind === "employee" && target.project?.name === props.data.project;
 	}
 

@@ -434,3 +434,48 @@ export function employeePicker({ label, container, exclude = () => [], onPick })
 	control.$input.on("keydown", (e) => e.key === "Escape" && hide());
 	return button;
 }
+
+/**
+ * @dokos: the task tree of a plan. Siblings keep the payload order; a task whose parent is
+ * not in the plan is a root.
+ * @param {Array} tasks tasks of one project (`name`, `parent_task`)
+ * @returns {{roots: Array, children: Object<string, Array>, parent: Object<string, string>}}
+ */
+export function taskTree(tasks) {
+	const names = new Set(tasks.map((t) => t.name));
+	const roots = [];
+	const children = {};
+	const parent = {};
+	for (const task of tasks) {
+		if (task.parent_task && task.parent_task !== task.name && names.has(task.parent_task)) {
+			(children[task.parent_task] = children[task.parent_task] || []).push(task);
+			parent[task.name] = task.parent_task;
+		} else {
+			roots.push(task);
+		}
+	}
+	return { roots, children, parent };
+}
+
+/**
+ * @dokos: consecutive projects of the same Project Type (the server sorts them by type,
+ * untyped last).
+ * @returns {Array<{type: string|null, label: string, projects: Array}>}
+ */
+export function groupProjectsByType(projects) {
+	const groups = [];
+	for (const project of projects) {
+		const type = project.project_type || null;
+		let group = groups[groups.length - 1];
+		if (!group || group.type !== type) {
+			group = {
+				type,
+				label: type ? __(type) : __("No project type", null, "PM View"),
+				projects: [],
+			};
+			groups.push(group);
+		}
+		group.projects.push(project);
+	}
+	return groups;
+}

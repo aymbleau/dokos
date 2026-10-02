@@ -357,6 +357,13 @@
 		border-top: 2px solid var(--pm-header-rule);
 	}
 
+	// @dokos: a Project Type separator, lighter than a project row
+	.pm-res--group,
+	.pm-lane--group {
+		background: var(--dk-surface);
+		border-top: 2px solid var(--pm-header-rule);
+	}
+
 	.pm-res--add .fc-datagrid-cell-frame,
 	.pm-lane--add {
 		opacity: 0.95;
@@ -399,6 +406,15 @@
 			border: 1.5px dashed var(--dk-ink-meta) !important;
 			color: var(--dk-ink) !important;
 		}
+	}
+
+	// @dokos: a parent task spans its subtasks: a thinner, quieter bar
+	.pm-task-bar.fc-event.pm-task-bar--parent {
+		height: 20px !important;
+		margin-top: 9px;
+		background: var(--pm-track) !important;
+		border-color: transparent !important;
+		color: var(--dk-ink) !important;
 	}
 
 	.pm-task-bar-body {
@@ -457,7 +473,19 @@
 
 	&--task {
 		min-height: 44px;
-		padding-left: 24px;
+		gap: 6px;
+		// @dokos: toggle (or its spacer) then the status dot; one step per subtask level
+		padding-left: calc(12px + var(--pm-depth, 0) * 20px);
+	}
+
+	// @dokos: an employee of a task Team row, under the task title
+	&--task-employee {
+		padding-left: calc(48px + var(--pm-depth, 1) * 20px);
+	}
+
+	&--group {
+		min-height: 34px;
+		gap: 6px;
 	}
 
 	&--add {
@@ -495,6 +523,15 @@
 	// the status pill keeps its size, the title gives way
 	.es-badge {
 		flex-shrink: 0;
+	}
+}
+
+// @dokos: subtitle line of a project / task, with its Tasks | Team switch at the end
+.pm-cell-line--sub {
+	min-height: 18px;
+
+	.pm-row-switch {
+		margin-left: auto;
 	}
 }
 
@@ -574,6 +611,49 @@ a.pm-cell-title,
 		background: var(--surface-gray-2);
 		color: var(--dk-ink);
 	}
+}
+
+// @dokos: keeps the task titles aligned when a task has no toggle
+.pm-toggle-spacer {
+	flex: none;
+	width: 28px;
+}
+
+// @dokos: Project Type separator
+.pm-group-title {
+	font-size: var(--text-xs);
+	font-weight: var(--dk-weight-semibold);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--dk-ink-meta);
+}
+
+.pm-group-count {
+	flex: none;
+	padding: 0 6px;
+	border-radius: var(--dk-radius-full);
+	background: var(--surface-gray-2);
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--dk-ink-meta);
+}
+
+// @dokos: Tasks | Team / Subtasks | Team switch of an expanded row
+.pm-row-switch {
+	flex: none;
+}
+
+.pm-mode-count {
+	margin-left: 4px;
+	font-variant-numeric: tabular-nums;
+	color: var(--dk-ink-meta);
+}
+
+.pm-subtask-count {
+	flex: none;
+	font-size: var(--text-xs);
+	color: var(--dk-ink-meta);
+	white-space: nowrap;
 }
 
 .pm-assign-btn {
