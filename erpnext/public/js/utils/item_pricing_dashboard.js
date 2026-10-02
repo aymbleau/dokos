@@ -258,7 +258,8 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		const dims = [];
 		if (p.supplier) dims.push(`<strong>${__("Supplier")}:</strong> ${p.supplier}`);
 		if (p.customer) dims.push(`<strong>${__("Customer")}:</strong> ${p.customer}`);
-		if (p.batch_no) dims.push(`<strong>${__("Batch")}:</strong> ${p.batch_no}`);
+		// @dokos: batch_no is a hashed Batch ID since upstream PR #59049; show the physical number
+		if (p.batch_no) dims.push(`<strong>${__("Batch")}:</strong> ${p.batch_number || p.batch_no}`);
 		return dims.length > 0 ? dims.join(" | ") : `<em>${__("Standard")}</em>`;
 	}
 
