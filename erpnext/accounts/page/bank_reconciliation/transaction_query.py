@@ -6,7 +6,7 @@
 import frappe
 from frappe import _
 from frappe.query_builder import Criterion
-from frappe.query_builder.functions import Lower
+from frappe.query_builder.functions import IfNull, Lower  # @dokos: IfNull for the direction filter
 from frappe.utils import flt, getdate
 
 
@@ -43,11 +43,13 @@ class BankTransactionQuery:
 		page_size: int | str | float,
 		sort_field: str,
 		sort_order: str,
+		direction: str = "All",  # @dokos: money in / money out filter
 	) -> None:
 		self.offset = self._integer(offset)
 		self.page_size = self._integer(page_size)
 		self.sort_field = sort_field
 		self.sort_order = sort_order
+		self.direction = direction  # @dokos
 		self.search = (search or "").strip().lower()
 		self._validate(bank_account, start_date, end_date, status)
 		self.filters = {
@@ -79,6 +81,9 @@ class BankTransactionQuery:
 			frappe.throw(_("Please select a valid date range."))
 		if status not in ("All", "Unreconciled", "Reconciled"):
 			frappe.throw(_("Invalid reconciliation status."))
+		# @dokos: money in / money out filter
+		if self.direction not in ("All", "In", "Out"):
+			frappe.throw(_("Invalid transaction direction."))
 		if self.offset < 0 or self.page_size not in (50, 100, 500):
 			frappe.throw(_("Invalid pagination values."))
 		if self.sort_field not in ("date", "amount") or self.sort_order not in ("asc", "desc"):
@@ -86,6 +91,12 @@ class BankTransactionQuery:
 
 	def _query(self, fields, **kwargs):
 		query = frappe.get_list("Bank Transaction", fields=fields, filters=self.filters, run=False, **kwargs)
+		# @dokos: money in / money out filter
+		if self.direction != "All":
+			table = frappe.qb.DocType("Bank Transaction")
+			# @dokos: the bank line's own sign, not the unallocated amount: a reconciled line nets to zero
+			movement = IfNull(table.credit, 0) - IfNull(table.debit, 0)
+			query = query.where(movement > 0 if self.direction == "In" else movement < 0)
 		if self.search:
 			# Escape LIKE metacharacters to retain literal substring search.
 			pattern = "%" + self.search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"

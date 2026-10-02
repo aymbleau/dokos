@@ -51,12 +51,22 @@ def get_bank_transactions(
 	page_size: int | str | float = 100,
 	sort_field: str = "date",
 	sort_order: str = "desc",
+	direction: str = "All",  # @dokos: money in / money out filter
 ) -> dict:
 	"""Search submitted bank transactions with permission-aware sorting and pagination."""
 	from erpnext.accounts.page.bank_reconciliation.transaction_query import BankTransactionQuery
 
 	return BankTransactionQuery(
-		bank_account, start_date, end_date, status, search, offset, page_size, sort_field, sort_order
+		bank_account,
+		start_date,
+		end_date,
+		status,
+		search,
+		offset,
+		page_size,
+		sort_field,
+		sort_order,
+		direction,  # @dokos
 	).get_page()
 
 
