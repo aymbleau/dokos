@@ -7,8 +7,8 @@ The ``siren_number`` field is a custom field added by the France regional setup
 validated it: any string was accepted and two parties could silently share a SIREN.
 
 A SIREN is 9 digits whose last digit is a Luhn check digit. A malformed one is refused
-outright; a duplicate is only reported, so imports and sites that already carry duplicates
-keep working.
+when it is entered or changed; one already stored is left alone, and a duplicate is only
+reported, so imports and sites that already carry bad data keep working.
 """
 
 from __future__ import annotations
@@ -61,6 +61,12 @@ def validate_siren_number(doc: Document) -> None:
 		return
 
 	if not is_valid_siren(siren):
+		# @dokos: a SIREN stored before this validation existed must not lock the party: the portal
+		# saves the customer when it registers a portal user, and refusing that save locks
+		# the user out. Only a value being entered or changed is refused.
+		if not doc.has_value_changed("siren_number"):
+			return
+
 		frappe.throw(
 			_("{0} is not a valid SIREN number: it must be 9 digits with a valid check digit.").format(
 				frappe.bold(doc.get("siren_number"))
