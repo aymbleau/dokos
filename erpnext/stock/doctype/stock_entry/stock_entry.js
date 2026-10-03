@@ -604,7 +604,6 @@ frappe.ui.form.on("Stock Entry", {
 		frm.fields_dict.items.grid.refresh();
 		frm.cscript.toggle_related_fields(frm.doc);
 	},
-
 	validate_purpose_consumption: function (frm) {
 		frappe
 			.call({
@@ -1582,8 +1581,8 @@ erpnext.stock.StockEntry = class StockEntry extends erpnext.stock.StockControlle
 	items_add(doc, cdt, cdn) {
 		var row = frappe.get_doc(cdt, cdn);
 
-		if (!(row.expense_account && row.cost_center)) {
-			this.frm.script_manager.copy_from_first_row("items", row, ["expense_account", "cost_center"]);
+		if (!row.expense_account) {
+			this.frm.script_manager.copy_from_first_row("items", row, ["expense_account"]);
 		}
 
 		if (this.frm.doc.from_warehouse) row.s_warehouse = this.frm.doc.from_warehouse;
