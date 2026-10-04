@@ -1639,7 +1639,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-21 23:11:45.029925",
+ "modified": "2026-09-29 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "POS Invoice",
@@ -1685,13 +1685,7 @@
    "role": "All"
   },
   {
-   "amend": 1,
-   "create": 1,
-   "email": 1,
-   "export": 1,
-   "print": 1,
    "read": 1,
-   "report": 1,
    "role": "Sales Manager",
    "select": 1,
    "share": 1,
@@ -1699,12 +1693,6 @@
    "write": 1
   },
   {
-   "amend": 1,
-   "create": 1,
-   "delete": 1,
-   "email": 1,
-   "if_owner": 1,
-   "print": 1,
    "read": 1,
    "role": "Sales User",
    "select": 1,
