@@ -728,6 +728,14 @@ Returned-record permission checks (upstream PR #59360 port, MR !13036)
   term counted from the delivery date is still split per delivery date      -> HERE (TestDokosReturnedRecordsPermissionPort)
 - POS Invoice: Sales User keeps only its own invoices (upstream adds read on the select row; the
   fork grants Sales User an if_owner row, as on develop)                     -> HERE (TestDokosReturnedRecordsPermissionPort)
+
+Tax template access checks (upstream PR #59787 port, MR !13037)
+- get_default_taxes_and_charges keeps its dokos tax_category through the new select gate
+                                                                             -> HERE (TestDokosItemTaxRateModel)
+- party.set_taxes falls back on the private _get_default_taxes_and_charges: the webshop cart
+  calls it as a website user, who has no select on tax templates          -> HERE (TestDokosTaxTemplateAccessPort)
+- the tax template DocPerms fold upstream's select rows into the fork rows (no duplicate
+  Accounts User row)                                                         -> HERE (TestDokosTaxTemplateAccessPort)
 """
 
 import ast
@@ -10433,3 +10441,40 @@ class TestDokosReturnedRecordsPermissionPort(ERPNextTestSuite):
 			any(perm.get("read") for perm in rows),
 			"Sales User must not read every POS Invoice: the fork scopes it to its own (if_owner row)",
 		)
+
+
+class TestDokosTaxTemplateAccessPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #59787 (MR !13037) puts a select check on the whitelisted tax
+	template lookups. Internal callers must use the private helpers: party.set_taxes is reached
+	by website users through the webshop cart and has no select on the templates."""
+
+	def test_set_taxes_default_template_does_not_need_template_access(self):
+		from erpnext.accounts.party import set_taxes
+
+		frappe.set_user("Guest")
+		try:
+			with (
+				patch("erpnext.accounts.doctype.tax_rule.tax_rule.get_tax_template", return_value=None),
+				patch(
+					"erpnext.controllers.accounts_controller._get_default_taxes_and_charges",
+					return_value={"taxes_and_charges": "_Test Sales Taxes and Charges Template - _TC"},
+				),
+			):
+				template = set_taxes(None, "Customer", None, "_Test Company", doctype="Quotation")
+		finally:
+			frappe.set_user("Administrator")
+
+		self.assertEqual(template, "_Test Sales Taxes and Charges Template - _TC")
+
+	def test_tax_template_docperms_have_no_duplicate_rows(self):
+		for doctype in ("sales_taxes_and_charges_template", "purchase_taxes_and_charges_template"):
+			path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", doctype, f"{doctype}.json"))
+			keys = [
+				(perm["role"], perm.get("permlevel", 0), perm.get("if_owner", 0))
+				for perm in json.loads(path.read_text())["permissions"]
+			]
+			self.assertEqual(
+				sorted({key for key in keys if keys.count(key) > 1}),
+				[],
+				f"{doctype}: fold upstream's select row into the existing fork row",
+			)

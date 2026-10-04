@@ -33,7 +33,7 @@ from frappe.utils import (
 )
 
 import erpnext
-from erpnext import _refuse
+from erpnext import _refuse, require_permission
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 	get_dimensions,
@@ -1502,7 +1502,7 @@ class AccountsController(TransactionBase):
 		if self.get("taxes_and_charges"):
 			if not tax_master_doctype:
 				tax_master_doctype = self.meta.get_field("taxes_and_charges").options
-			self.extend("taxes", get_taxes_and_charges(tax_master_doctype, self.get("taxes_and_charges")))
+			self.extend("taxes", _get_taxes_and_charges(tax_master_doctype, self.get("taxes_and_charges")))
 
 	def append_taxes_from_item_tax_template(self):
 		if not frappe.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template"):
@@ -3996,8 +3996,17 @@ def get_default_taxes_and_charges(
 	master_doctype: str,
 	tax_template: str | None = None,
 	company: str | None = None,
-	tax_category: str | None = None,
-):  # @dokos
+	tax_category: str | None = None,  # @dokos
+):
+	default = _get_default_taxes_and_charges(master_doctype, tax_template, company, tax_category)
+	if default and default.get("taxes_and_charges"):
+		require_permission(master_doctype, default["taxes_and_charges"], "select")
+	return default
+
+
+def _get_default_taxes_and_charges(
+	master_doctype, tax_template=None, company=None, tax_category=None
+):  # @dokos: tax_category
 	if not company:
 		return {}
 
@@ -4021,12 +4030,18 @@ def get_default_taxes_and_charges(
 
 	return {
 		"taxes_and_charges": default_tax,
-		"taxes": get_taxes_and_charges(master_doctype, default_tax),
+		"taxes": _get_taxes_and_charges(master_doctype, default_tax),
 	}
 
 
 @frappe.whitelist()
 def get_taxes_and_charges(master_doctype: str, master_name: str | None = None):
+	if master_name:
+		require_permission(master_doctype, master_name, "select")
+	return _get_taxes_and_charges(master_doctype, master_name)
+
+
+def _get_taxes_and_charges(master_doctype, master_name=None):
 	if not master_name:
 		return
 

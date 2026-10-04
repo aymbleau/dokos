@@ -881,7 +881,9 @@ def set_taxes(
 	doctype: str | None = None,  # @dokos
 ):
 	from erpnext.accounts.doctype.tax_rule.tax_rule import get_tax_rule_party_details, get_tax_template
-	from erpnext.controllers.accounts_controller import get_default_taxes_and_charges  # @dokos
+	# @dokos: the private helper -- the webshop cart calls set_taxes as a website user, who has no
+	# select on the tax templates the whitelisted get_default_taxes_and_charges now checks
+	from erpnext.controllers.accounts_controller import _get_default_taxes_and_charges
 
 	args = {frappe.scrub(party_type): party, "company": company}
 
@@ -923,7 +925,7 @@ def set_taxes(
 	if not tax_template and doctype:
 		taxes_and_charges_field = frappe.get_meta(doctype).get_field("taxes_and_charges")
 		if taxes_and_charges_field:
-			tax_template_details = get_default_taxes_and_charges(
+			tax_template_details = _get_default_taxes_and_charges(
 				master_doctype=taxes_and_charges_field.options, company=company, tax_category=tax_category
 			)
 			if tax_template_details:
