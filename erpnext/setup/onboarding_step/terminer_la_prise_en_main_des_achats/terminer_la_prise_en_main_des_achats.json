@@ -1,0 +1,22 @@
+{
+ "action": "Complete Onboarding",
+ "action_label": "Ouvrir les achats",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Ajoutez un fournisseur, passez-lui commande et réglez sa facture.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module_onboarding": "Achats",
+ "name": "Terminer la prise en main des achats",
+ "owner": "Administrator",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Commandez auprès de vos fournisseurs",
+ "validate_action": 1
+}

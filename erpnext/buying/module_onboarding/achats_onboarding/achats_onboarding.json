@@ -14,7 +14,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Achats",
@@ -22,25 +22,39 @@
  "reference_module_onboarding": "Buying Onboarding",
  "steps": [
   {
+   "is_optional": 0,
    "step": "Créer un fournisseur"
   },
   {
-   "step": "Créer un article"
+   "is_optional": 0,
+   "step": "Créer un article acheté"
   },
   {
+   "is_optional": 1,
+   "step": "Créer un devis fournisseur"
+  },
+  {
+   "is_optional": 1,
    "step": "Créer une commande d’achat"
   },
   {
+   "is_optional": 0,
    "step": "Créer une facture d’achat"
   },
   {
-   "step": "Analyse des commandes d’achat"
+   "is_optional": 0,
+   "step": "Payer un fournisseur"
   },
   {
-   "step": "Paramètres des achats"
+   "is_optional": 1,
+   "step": "Voir les comptes fournisseurs"
+  },
+  {
+   "is_optional": 1,
+   "step": "Analyse des commandes d’achat"
   }
  ],
  "subtitle": "Fournisseurs, commandes, factures et plus.",
  "success_message": "Vous êtes prêt à utiliser le module des achats !",
- "title": "Configurer les achats"
+ "title": "Commandez auprès de vos fournisseurs"
 }

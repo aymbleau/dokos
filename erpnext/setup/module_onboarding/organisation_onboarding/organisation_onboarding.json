@@ -23,7 +23,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Organisation",
@@ -31,22 +31,43 @@
  "reference_module_onboarding": "Organization Onboarding",
  "steps": [
   {
-   "step": "Configurer la société"
-  },
-  {
+   "is_optional": 0,
    "step": "Inviter des utilisateurs"
   },
   {
-   "step": "Configurer la messagerie"
+   "is_optional": 0,
+   "step": "Terminer la prise en main de la comptabilité"
   },
   {
-   "step": "Gérer les permissions"
+   "is_optional": 0,
+   "step": "Terminer la prise en main des ventes"
   },
   {
-   "step": "Paramètres système"
+   "is_optional": 0,
+   "step": "Terminer la prise en main des achats"
+  },
+  {
+   "is_optional": 0,
+   "step": "Terminer la prise en main du stock"
+  },
+  {
+   "is_optional": 0,
+   "step": "Terminer la prise en main de la production"
+  },
+  {
+   "is_optional": 0,
+   "step": "Terminer la prise en main des projets"
+  },
+  {
+   "is_optional": 0,
+   "step": "Terminer la prise en main des actifs"
+  },
+  {
+   "is_optional": 0,
+   "step": "Terminer la prise en main de la qualité"
   }
  ],
- "subtitle": "Société, utilisateurs, permissions et plus.",
+ "subtitle": "Votre équipe, puis chaque module pas à pas.",
  "success_message": "Votre organisation est configurée !",
- "title": "Configurer l’organisation"
+ "title": "Découvrir Dokos"
 }

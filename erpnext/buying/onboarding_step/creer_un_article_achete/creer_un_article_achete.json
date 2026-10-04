@@ -1,0 +1,23 @@
+{
+ "action": "Create Entry",
+ "action_label": "Ajouter un article",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Les biens ou services que vous achetez à vos fournisseurs.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Créer un article acheté",
+ "owner": "Administrator",
+ "reference_document": "Item",
+ "route_options": "{\n    \"is_purchase_item\": 1\n}",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Ajoutez un article que vous achetez",
+ "validate_action": 1
+}

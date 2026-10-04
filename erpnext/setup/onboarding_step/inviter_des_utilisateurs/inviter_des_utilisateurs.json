@@ -1,7 +1,8 @@
 {
  "action": "Create Entry",
- "action_label": "Inviter des utilisateurs",
+ "action_label": "Ajouter un utilisateur",
  "creation": "2026-03-09 00:00:00.000000",
+ "description": "Ajoutez les personnes avec qui vous travaillez et choisissez ce qu’elles peuvent voir.",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,
@@ -9,13 +10,13 @@
  "is_single": 0,
  "is_skipped": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "name": "Inviter des utilisateurs",
  "owner": "Administrator",
  "reference_document": "User",
  "show_form_tour": 0,
  "show_full_form": 0,
- "title": "Inviter des utilisateurs",
+ "title": "Invitez votre équipe",
  "validate_action": 1
 }

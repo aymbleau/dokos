@@ -14,7 +14,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Production",
@@ -22,28 +22,35 @@
  "reference_module_onboarding": "Manufacturing Onboarding",
  "steps": [
   {
+   "is_optional": 0,
    "step": "Créer des matières premières"
   },
   {
+   "is_optional": 0,
    "step": "Créer des produits finis"
   },
   {
-   "step": "Créer des opérations"
-  },
-  {
+   "is_optional": 0,
    "step": "Créer une nomenclature"
   },
   {
+   "is_optional": 0,
    "step": "Créer un ordre de production"
   },
   {
-   "step": "Résumé des ordres de production"
+   "is_optional": 0,
+   "step": "Terminer un ordre de production"
   },
   {
-   "step": "Paramètres de production"
+   "is_optional": 1,
+   "step": "Créer un plan de production"
+  },
+  {
+   "is_optional": 1,
+   "step": "Résumé des ordres de production"
   }
  ],
  "subtitle": "Nomenclature, ordres de production et plus.",
  "success_message": "Vous êtes prêt à utiliser le module de production !",
- "title": "Configurer la production"
+ "title": "Planifiez et lancez la production"
 }

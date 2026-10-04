@@ -17,7 +17,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Assets",
  "name": "Actifs",
@@ -25,25 +25,35 @@
  "reference_module_onboarding": "Asset Onboarding",
  "steps": [
   {
-   "step": "Découvrir les actifs"
-  },
-  {
+   "is_optional": 0,
    "step": "Créer une catégorie d’actif"
   },
   {
+   "is_optional": 0,
    "step": "Créer un article immobilisé"
   },
   {
-   "step": "Créer un emplacement"
-  },
-  {
+   "is_optional": 0,
    "step": "Créer un actif existant"
   },
   {
-   "step": "Voir le bilan"
+   "is_optional": 1,
+   "step": "Voir les amortissements"
+  },
+  {
+   "is_optional": 1,
+   "step": "Créer un mouvement d’actif"
+  },
+  {
+   "is_optional": 1,
+   "step": "Créer une maintenance d’actif"
+  },
+  {
+   "is_optional": 1,
+   "step": "Voir le registre des amortissements"
   }
  ],
  "subtitle": "Immobilisations, amortissements et plus.",
  "success_message": "Vous êtes prêt à utiliser le module des actifs !",
- "title": "Configurer les actifs"
+ "title": "Suivez ce que possède votre entreprise"
 }

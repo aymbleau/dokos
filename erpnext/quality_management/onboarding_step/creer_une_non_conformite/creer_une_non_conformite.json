@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Créer une non-conformité",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Lorsque quelque chose s’écarte de la procédure, notez ce qui s’est passé, la cause et ce que vous allez faire.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Créer une non-conformité",
+ "owner": "Administrator",
+ "reference_document": "Non Conformance",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Signalez un problème",
+ "validate_action": 1
+}

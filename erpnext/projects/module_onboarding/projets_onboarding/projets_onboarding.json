@@ -14,7 +14,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Projets",
@@ -22,19 +22,31 @@
  "reference_module_onboarding": "Projects Onboarding",
  "steps": [
   {
+   "is_optional": 0,
    "step": "Créer un projet"
   },
   {
+   "is_optional": 0,
    "step": "Créer des tâches"
   },
   {
+   "is_optional": 0,
    "step": "Créer une feuille de temps"
   },
   {
+   "is_optional": 1,
+   "step": "Créer un modèle de projet"
+  },
+  {
+   "is_optional": 1,
    "step": "Résumé des projets"
+  },
+  {
+   "is_optional": 1,
+   "step": "Voir les tâches en retard"
   }
  ],
  "subtitle": "Projets, tâches, feuilles de temps et plus.",
  "success_message": "Vous êtes prêt à utiliser le module des projets !",
- "title": "Configurer les projets"
+ "title": "Planifiez et livrez vos projets"
 }

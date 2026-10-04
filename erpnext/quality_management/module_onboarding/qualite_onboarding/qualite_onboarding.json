@@ -1,0 +1,55 @@
+{
+ "allow_roles": [
+  {
+   "role": "Quality Manager"
+  },
+  {
+   "role": "Maintenance Manager"
+  }
+ ],
+ "creation": "2026-10-05 02:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Module Onboarding",
+ "idx": 0,
+ "is_complete": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Quality Management",
+ "name": "Qualité",
+ "owner": "Administrator",
+ "reference_module_onboarding": "Quality Onboarding",
+ "steps": [
+  {
+   "is_optional": 0,
+   "step": "Créer un objectif qualité"
+  },
+  {
+   "is_optional": 0,
+   "step": "Créer une procédure qualité"
+  },
+  {
+   "is_optional": 0,
+   "step": "Créer un modèle d’inspection qualité"
+  },
+  {
+   "is_optional": 1,
+   "step": "Créer une inspection qualité"
+  },
+  {
+   "is_optional": 1,
+   "step": "Créer une non-conformité"
+  },
+  {
+   "is_optional": 1,
+   "step": "Créer une revue de la qualité"
+  },
+  {
+   "is_optional": 1,
+   "step": "Créer un échéancier d’entretien"
+  }
+ ],
+ "subtitle": "Objectifs, procédures, inspections et plus.",
+ "success_message": "Vous êtes prêt à utiliser le module de qualité !",
+ "title": "Gardez la qualité sous contrôle"
+}

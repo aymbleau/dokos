@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Créer un plan de production",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Récupérez les commandes client en cours et déterminez ce qu’il faut fabriquer, et acheter, pour les honorer.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Créer un plan de production",
+ "owner": "Administrator",
+ "reference_document": "Production Plan",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Planifiez la production à partir de vos commandes",
+ "validate_action": 1
+}

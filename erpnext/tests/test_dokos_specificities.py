@@ -918,6 +918,11 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   and every listed step must exist, or the French flow silently stops being shown (ft-pr-59766
   deleted "Subcontracting Onboarding" under its French twin)
   -> HERE (TestDokosDashboardAndOnboardingJson)
+- Each standard Module Onboarding has a French twin that mirrors it step for step (same action,
+  target and optional flag; a "Complete Onboarding" step leads to the twin of the onboarding the
+  standard step leads to). The twin is shown instead of the standard one, so a twin left behind
+  hides what a port adds (ft-pr-59766: first-transaction flows, Home leading to each module)
+  -> HERE (TestDokosDashboardAndOnboardingJson)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
