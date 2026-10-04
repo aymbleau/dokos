@@ -3,7 +3,7 @@
  "allow_import": 1,
  "allow_rename": 1,
  "autoname": "field:company_name",
- "creation": "2022-01-25 10:29:55.938239",
+ "creation": "2013-04-10 08:35:39",
  "description": "A legal entity with its own books, like your business or a subsidiary.",
  "doctype": "DocType",
  "document_type": "Setup",

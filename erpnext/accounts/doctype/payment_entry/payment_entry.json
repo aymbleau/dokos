@@ -217,6 +217,7 @@
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
    "in_import_template": 1,
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Party",
    "options": "party_type"

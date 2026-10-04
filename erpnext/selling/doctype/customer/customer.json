@@ -257,6 +257,7 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_import_template": 1,
+   "is_personal_identification_data": 1,
    "label": "Tax ID"
   },
   {
