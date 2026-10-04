@@ -1,6 +1,7 @@
 {
  "autoname": "Prompt",
  "creation": "2019-06-05 11:48:30.572795",
+ "description": "A channel customers reach you on, like a phone line.",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
