@@ -127,6 +127,25 @@ class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 							f"doc_events[{doctype!r}][{event!r}] -> {handler} does not resolve ({reason})",
 						)
 
+	def test_install_hooks_are_importable(self):
+		# @dokos: `before_install` runs `erpnext.setup.install.check_frappe_version` (Dokos/Dodock
+		# major-version check), a function upstream does not have. PR #59358 inserted
+		# `grant_address_read_to_accounts_manager` over it while hooks.py kept the reference, so
+		# installing the app died resolving the hook. Resolve every install hook up front.
+		from erpnext import hooks
+
+		for hook in ("before_install", "after_install"):
+			for handler in iter_hook_strings(getattr(hooks, hook, None)):
+				with self.subTest(hook=hook, handler=handler):
+					try:
+						target = frappe.get_attr(handler)
+					except Exception as e:
+						target = None
+						reason = f"{type(e).__name__}: {e}"
+					else:
+						reason = "not callable"
+					self.assertTrue(callable(target), f"{hook} -> {handler} does not resolve ({reason})")
+
 	def test_transaction_deletion_record_controller_stays_removed(self):
 		# re-introduction guard: the orphan controller file must not come back.
 		import os
