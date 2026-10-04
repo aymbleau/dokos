@@ -272,3 +272,37 @@ class TestDokosTaxServiceTaxCategory(ERPNextTestSuite):
 		TaxService(quotation).set_taxes()
 
 		self.assertEqual(quotation.taxes_and_charges, default_template)
+
+
+class TestDokosPartySetTaxesDefaultTemplate(ERPNextTestSuite):
+	"""@dokos: ``erpnext.accounts.party.set_taxes`` takes a ``doctype`` and, when no Tax Rule
+	matches, falls back to that doctype's default taxes template for the Tax Category
+	(``get_default_taxes_and_charges``). Upstream has neither the argument nor the fallback.
+
+	Regression (PR #59358): the port renamed the tax_rule import on the line above and
+	overwrote the fork's ``get_default_taxes_and_charges`` import while the call stayed, so
+	every party change on a document without a matching Tax Rule raised ``NameError``.
+	"""
+
+	def test_set_taxes_falls_back_to_the_default_template_of_the_doctype(self):
+		from erpnext.accounts.party import set_taxes
+
+		with (
+			patch("erpnext.accounts.doctype.tax_rule.tax_rule.get_tax_template", return_value=None),
+			patch(
+				"erpnext.controllers.accounts_controller.get_default_taxes_and_charges",
+				return_value={"taxes_and_charges": "_Test Dokos Default Taxes"},
+			) as get_default,
+		):
+			template = set_taxes(
+				"_Test Customer",
+				"Customer",
+				frappe.utils.nowdate(),
+				"_Test Company",
+				tax_category="_Test Dokos Tax Category",
+				doctype="Sales Invoice",
+			)
+
+		self.assertEqual(template, "_Test Dokos Default Taxes")
+		self.assertEqual(get_default.call_args.kwargs["master_doctype"], "Sales Taxes and Charges Template")
+		self.assertEqual(get_default.call_args.kwargs["tax_category"], "_Test Dokos Tax Category")

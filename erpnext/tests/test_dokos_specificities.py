@@ -110,6 +110,9 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
   stock/doctype/item/test_item.py (test_item_tax_template)
 - get_item_tax_map returns list[dict] with "account"       -> HERE (TestDokosTaxModel)
 - get_default_taxes_and_charges prefers tax_category        -> HERE (TestDokosTaxModel)
+- party.set_taxes keeps its get_default_taxes_and_charges fallback for the document's
+  doctype (PR #59358 overwrote the import, NameError on party change)  -> HERE
+  (TestDokosPartySetTaxesDefaultTemplate)
 - append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
 - add_taxes_from_item_template preserves per-row add_deduct_tax -> HERE (TestDokosTaxModel)
@@ -373,6 +376,8 @@ Postgres query-builder port (PR #56134) — Setup/Utilities/Templates/Regional
 - product.get_price keeps IfNull/DocType/nowdate imports (@dokos company/customer pricing) -> HERE (TestDokosUtilitiesProductPort)
 - "Transaction Deletion Record" doctype stays removed in Dokos              -> HERE (TestDokosTransactionDeletionRecordRemoved)
 - Company.on_trash does not delete the removed Transaction Deletion Record  -> HERE (TestDokosTransactionDeletionRecordRemoved)
+- before_install / after_install hooks resolve: erpnext.setup.install.check_frappe_version
+  stays defined (PR #59358 pasted a new function over it)   -> HERE (TestDokosTransactionDeletionRecordRemoved)
 
 Postgres link/search query parity (PR #56105) — only manifest on Postgres
 - item_query / get_project_name Locate() ranking case-folded  -> HERE (TestDokosPostgresQueryParity)
@@ -1111,6 +1116,7 @@ from erpnext.tests.dokos_specificities.subscriptions import (
 from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh
 from erpnext.tests.dokos_specificities.tax_model import (
 	TestDokosIgnorePricingRuleFlag,
+	TestDokosPartySetTaxesDefaultTemplate,
 	TestDokosTaxModel,
 	TestDokosTaxServiceTaxCategory,
 )
@@ -1183,6 +1189,7 @@ __all__ = [
 	"TestDokosPOSEmptyUOMItemPrice",
 	"TestDokosPackageJsonIntegrity",
 	"TestDokosPartyImportAddressPermission",
+	"TestDokosPartySetTaxesDefaultTemplate",
 	"TestDokosPatchesTxtIntegrity",
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntryOverviewUX",

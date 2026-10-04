@@ -891,6 +891,7 @@ def set_taxes(
 	doctype: str | None = None,  # @dokos
 ):
 	from erpnext.accounts.doctype.tax_rule.tax_rule import get_tax_rule_party_details, get_tax_template
+	from erpnext.controllers.accounts_controller import get_default_taxes_and_charges
 
 	args = {frappe.scrub(party_type): party, "company": company}
 

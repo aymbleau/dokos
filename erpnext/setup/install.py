@@ -10,6 +10,7 @@ from frappe import N_ as _
 from frappe.core.doctype.domain_settings.domain_settings import update_domains  # @dokos
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.desk.page.setup_wizard.setup_wizard import add_all_roles_to
+from frappe.modules.utils import sync_customizations_for_doctype
 from frappe.permissions import (
 	add_permission,
 	get_all_perms,
@@ -58,6 +59,28 @@ def after_install():
 	set_default_print_formats()
 	toggle_hidden_fields()
 	frappe.db.commit()
+
+
+def check_frappe_version():
+	# @dokos
+	import erpnext
+
+	def major_version(v: str) -> str:
+		return v.split(".")[0]
+
+	frappe_version = major_version(frappe.__version__)
+	erpnext_version = major_version(erpnext.__version__)
+
+	if frappe_version == erpnext_version:
+		return
+
+	click.secho(
+		f"You're attempting to install Dokos version {erpnext_version} with Dodock version {frappe_version}. "
+		"This is not supported and will result in broken install. Switch to correct branch before installing.",
+		fg="red",
+	)
+
+	raise SystemExit(1)
 
 
 def grant_address_read_to_accounts_manager():

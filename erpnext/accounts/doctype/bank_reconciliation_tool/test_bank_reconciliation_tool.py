@@ -19,6 +19,7 @@ from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool 
 	get_auto_reconcile_message,
 	get_bank_transactions,
 	get_linked_payments,
+	get_mode_of_payment_fee_account,  # @dokos
 	reconcile_vouchers,
 	update_clearance_date,
 )

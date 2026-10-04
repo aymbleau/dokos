@@ -8,8 +8,22 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import Coalesce, Concat, Date, Round
-from frappe.utils import cstr, flt, get_datetime, getdate
+from frappe.query_builder.functions import (  # @dokos: IfNull used by get_time_logs (calendar->timesheet)
+	Coalesce,
+	Concat,
+	Date,
+	IfNull,
+	Round,
+)
+from frappe.utils import (  # @dokos: add_to_date used by get_timesheet_details
+	add_days,  # @dokos: weekly bucketing in find_ts_for_time_log
+	add_to_date,
+	cstr,
+	flt,
+	get_datetime,
+	get_first_day_of_week,  # @dokos: weekly bucketing in find_ts_for_time_log
+	getdate,
+)
 from frappe.utils.deprecations import deprecated
 
 from erpnext import _refuse
