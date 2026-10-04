@@ -1068,14 +1068,17 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 		def merge_log_kwargs(name):
 			return {"invoices": [{"name": name}]}
 
+		# @dokos: Sales User only reads its own POS Invoices (if_owner), so the fence is tested with Sales Manager
 		outside = make_fenced_user(
-			"pos-fenced@example.com", ["Sales User"], [("Customer", "_Test Customer 1")]
+			"pos-fenced@example.com", ["Sales Manager"], [("Customer", "_Test Customer 1")]
 		)
 		with as_user(outside):
 			assert_refused_for_names(
 				self, make_merge_log, merge_log_kwargs, [invoice.name], caller_supplied=True
 			)
-		inside = make_fenced_user("pos-fenced@example.com", ["Sales User"], [("Customer", "_Test Customer")])
+		inside = make_fenced_user(
+			"pos-fenced@example.com", ["Sales Manager"], [("Customer", "_Test Customer")]
+		)
 		with as_user(inside):
 			merge_log = make_merge_log([{"name": invoice.name}])
 		self.assertEqual(merge_log["pos_invoices"][0]["pos_invoice"], invoice.name)
