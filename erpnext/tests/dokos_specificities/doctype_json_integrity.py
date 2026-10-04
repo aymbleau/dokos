@@ -246,6 +246,59 @@ class TestDokosIconsResolve(ERPNextTestSuite):
 		)
 
 
+class TestDokosDashboardAndOnboardingJson(ERPNextTestSuite):
+	"""Fork state in dashboard-chart and onboarding JSON, which a workspace sweep re-exports wholesale."""
+
+	def test_profit_and_loss_chart_keeps_the_fork_filters(self):
+		"""@dokos: the chart plots the year month by month, accumulated.
+
+		MR !12280 (upstream PR #59766) only added ``empty_state_message`` to this file, but the port
+		pasted upstream's copy and so reset ``filters_json`` to upstream's single Yearly bar.
+		"""
+		path = frappe.get_app_path(
+			"erpnext", "accounts", "dashboard_chart", "profit_and_loss", "profit_and_loss.json"
+		)
+		with open(path) as f:
+			filters = json.loads(json.load(f)["filters_json"])
+		self.assertEqual(filters.get("periodicity"), "Monthly")
+		self.assertEqual(filters.get("accumulated_values"), 1)
+
+	def test_localised_onboardings_reference_shipped_onboardings_and_steps(self):
+		"""@dokos: a localised Module Onboarding replaces the one it references, by name.
+
+		``frappe.desk.desktop.get_onboarding_doc`` looks the twin up through
+		``reference_module_onboarding`` + ``language``. When a port deletes or renames the standard
+		onboarding, the twin is no longer found and French users get the English flow with no error
+		anywhere (MR !12280 deleted "Subcontracting Onboarding" under "Sous-traitance").
+		"""
+		app = frappe.get_app_path("erpnext")
+		onboardings, steps = {}, set()
+		for path in glob(os.path.join(app, "*", "module_onboarding", "*", "*.json")):
+			with open(path) as f:
+				doc = json.load(f)
+			onboardings[doc["name"]] = doc
+		for path in glob(os.path.join(app, "*", "onboarding_step", "*", "*.json")):
+			with open(path) as f:
+				steps.add(json.load(f)["name"])
+
+		localised = {name: doc for name, doc in onboardings.items() if doc.get("language")}
+		self.assertTrue(localised, "no localised Module Onboarding found -- the French twins were dropped")
+
+		dangling = {
+			name: doc.get("reference_module_onboarding")
+			for name, doc in localised.items()
+			if doc.get("reference_module_onboarding") not in onboardings
+		}
+		self.assertEqual(dangling, {}, "localised onboarding(s) that reference no shipped onboarding")
+
+		missing_steps = {
+			name: missing
+			for name, doc in onboardings.items()
+			if (missing := [row["step"] for row in doc.get("steps", []) if row["step"] not in steps])
+		}
+		self.assertEqual(missing_steps, {}, "onboarding(s) that list a step no file defines")
+
+
 class TestDokosDoctypeJsonForkProperties(ERPNextTestSuite):
 	"""Top-level fork properties an alphabetically-inserted key is apt to overwrite."""
 

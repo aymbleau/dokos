@@ -65,16 +65,19 @@ class TestDokosPaymentsHub(ERPNextTestSuite):
 		self.assertIn('id="payments-hub"', script)
 
 	def test_sidebar_and_workspace_link_the_page(self):
+		# @dokos: upstream PR #59766 ("simpler sidebars") dropped the Payments section this link sat in
+		# and rewrote the file from its own copy, which took the link with it. It is now a top-level
+		# entry right after Payment Entry -- top-level because a child of a closed section is hidden.
 		items = _load("sidebar", "accounts", "accounts.json")["items"]
-		home = next(
+		payment_entry = next(
 			i
 			for i, item in enumerate(items)
-			if item.get("link_type") == "Workspace" and item.get("link_to") == "Payments"
+			if item.get("link_type") == "DocType" and item.get("link_to") == "Payment Entry"
 		)
-		hub = items[home + 1]
+		hub = items[payment_entry + 1]
 		self.assertEqual(
-			(hub["type"], hub["link_type"], hub["link_to"], hub["label"]),
-			("Link", "Page", "payments-hub", "Payments Hub"),
+			(hub["type"], hub["link_type"], hub["link_to"], hub["label"], hub["child"]),
+			("Link", "Page", "payments-hub", "Payments Hub", 0),
 		)
 		shortcuts = _load("workspace", "payments", "payments.json")["shortcuts"]
 		self.assertIn(("Page", "payments-hub"), [(s["type"], s["link_to"]) for s in shortcuts])
