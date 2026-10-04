@@ -5,6 +5,7 @@
  "allow_rename": 1,
  "autoname": "naming_series:",
  "creation": "2022-02-08 13:14:41.083327",
+ "description": "Someone who might buy from you.",
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/lead",
@@ -110,6 +111,7 @@
    "fieldname": "company_name",
    "fieldtype": "Data",
    "in_global_search": 1,
+   "in_import_template": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Organization Name",
@@ -121,7 +123,7 @@
    "fieldname": "email_id",
    "fieldtype": "Data",
    "in_global_search": 1,
-   "is_personal_identification_data": 1,
+   "in_import_template": 1,
    "label": "Email",
    "oldfieldname": "email_id",
    "oldfieldtype": "Data",
@@ -225,8 +227,7 @@
    "fieldname": "mobile_no",
    "fieldtype": "Data",
    "in_global_search": 1,
-   "in_preview": 1,
-   "is_personal_identification_data": 1,
+   "in_import_template": 1,
    "label": "Mobile No",
    "oldfieldname": "mobile_no",
    "oldfieldtype": "Data",
@@ -291,6 +292,7 @@
   {
    "fieldname": "territory",
    "fieldtype": "Link",
+   "in_import_template": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Territory",
@@ -328,7 +330,7 @@
   {
    "fieldname": "first_name",
    "fieldtype": "Data",
-   "is_personal_identification_data": 1,
+   "in_import_template": 1,
    "label": "First Name",
    "mandatory_depends_on": "eval: !(doc.company_name)"
   },
@@ -341,7 +343,7 @@
   {
    "fieldname": "last_name",
    "fieldtype": "Data",
-   "is_personal_identification_data": 1,
+   "in_import_template": 1,
    "label": "Last Name"
   },
   {
@@ -531,6 +533,7 @@
   {
    "fieldname": "utm_source",
    "fieldtype": "Link",
+   "in_import_template": 1,
    "label": "Source",
    "oldfieldname": "source",
    "oldfieldtype": "Select",
