@@ -14,7 +14,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Comptabilité",
@@ -22,25 +22,43 @@
  "reference_module_onboarding": "Accounting Onboarding",
  "steps": [
   {
+   "is_optional": 0,
    "step": "Plan comptable"
   },
   {
+   "is_optional": 0,
    "step": "Configurer les taxes de vente"
   },
   {
-   "step": "Créer une facture de vente"
+   "is_optional": 0,
+   "step": "Ajouter un compte bancaire"
   },
   {
-   "step": "Créer un paiement"
+   "is_optional": 1,
+   "step": "Saisir une facture fournisseur"
   },
   {
+   "is_optional": 1,
+   "step": "Créer une écriture de journal"
+  },
+  {
+   "is_optional": 1,
+   "step": "Ouvrir la banque"
+  },
+  {
+   "is_optional": 1,
+   "step": "Voir le grand livre"
+  },
+  {
+   "is_optional": 1,
+   "step": "Voir le compte de résultat"
+  },
+  {
+   "is_optional": 1,
    "step": "Voir le bilan"
-  },
-  {
-   "step": "Paramètres comptables"
   }
  ],
  "subtitle": "Facturation, taxes, paiements et plus.",
  "success_message": "Vous êtes prêt à utiliser le module de comptabilité !",
- "title": "Configurer la comptabilité"
+ "title": "Préparez votre comptabilité"
 }

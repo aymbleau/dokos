@@ -1,0 +1,23 @@
+{
+ "action": "Create Entry",
+ "action_label": "Créer un rapprochement des stocks",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "La quantité de chaque article en rayon, et sa valeur. À partir de là, chaque réception et chaque livraison le tiennent à jour.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Saisir le stock initial",
+ "owner": "Administrator",
+ "reference_document": "Stock Reconciliation",
+ "route_options": "{\n    \"purpose\": \"Opening Stock\"\n}",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Saisissez le stock dont vous disposez aujourd’hui",
+ "validate_action": 1
+}

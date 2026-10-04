@@ -1,7 +1,8 @@
 {
  "action": "Go to Page",
- "action_label": "Configurer les taxes de vente",
+ "action_label": "Ouvrir les modèles de taxes de vente",
  "creation": "2026-03-09 00:00:00.000000",
+ "description": "Les taxes qui se renseignent automatiquement sur chaque facture. Nous avons ajouté celles de votre pays lorsqu’elles étaient disponibles ; vérifiez que les taux correspondent à ceux que vous appliquez. Les taxes d’achat se trouvent dans les [modèles de taxes et frais d’achat](/desk/purchase-taxes-and-charges-template).",
  "docstatus": 0,
  "doctype": "Onboarding Step",
  "idx": 0,
@@ -9,14 +10,13 @@
  "is_single": 0,
  "is_skipped": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "name": "Configurer les taxes de vente",
  "owner": "Administrator",
- "path": "/desk/sales-taxes-and-charges-template",
- "reference_document": "Sales Taxes and Charges Template",
+ "path": "List/Sales Taxes and Charges Template",
  "show_form_tour": 0,
  "show_full_form": 0,
- "title": "Configurer les taxes de vente",
+ "title": "Vérifiez vos taxes",
  "validate_action": 1
 }

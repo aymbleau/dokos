@@ -904,11 +904,25 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
   None instead of a tuple -> TypeError on submit)          -> HERE (TestDokosStatusUpdaterRowCondition)
 - Payments Hub desk page (accounts/page/payments_hub, roles Accounts User/Manager + System
-  Manager, loads the erpnext/payments_hub Vite widget), its "Payments Hub" link right after the
-  Payments "Home" in accounts/sidebar/accounts/accounts.json and its Payments workspace shortcut,
+  Manager, loads the erpnext/payments_hub Vite widget), its top-level "Payments Hub" link right
+  after Payment Entry in accounts/sidebar/accounts/accounts.json (ft-pr-59766 rewrote the sidebar
+  from upstream's copy and dropped it) and its Payments workspace shortcut,
   accounts/payments_hub/api.py endpoints whitelisted; Payment Order approval (Accounts Settings
   payment_approval_threshold, "Payment Approver" role, four-eyes, release refused while Pending)
   -> HERE (TestDokosPaymentsHub); behaviour in accounts/payments_hub/test_api.py
+- Dashboard Chart "Profit and Loss" keeps the fork's filters (Monthly, accumulated values);
+  ft-pr-59766 added one key to the file and pasted upstream's Yearly filters_json over it
+  -> HERE (TestDokosDashboardAndOnboardingJson)
+- Localised Module Onboardings (language "fr", reference_module_onboarding) replace the standard
+  one in frappe.desk.desktop.get_onboarding_doc: every reference must name a shipped onboarding
+  and every listed step must exist, or the French flow silently stops being shown (ft-pr-59766
+  deleted "Subcontracting Onboarding" under its French twin)
+  -> HERE (TestDokosDashboardAndOnboardingJson)
+- Each standard Module Onboarding has a French twin that mirrors it step for step (same action,
+  target and optional flag; a "Complete Onboarding" step leads to the twin of the onboarding the
+  standard step leads to). The twin is shown instead of the standard one, so a twin left behind
+  hides what a port adds (ft-pr-59766: first-transaction flows, Home leading to each module)
+  -> HERE (TestDokosDashboardAndOnboardingJson)
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
@@ -956,6 +970,7 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosOpportunityItemDetails,
 )
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
+	TestDokosDashboardAndOnboardingJson,
 	TestDokosDoctypeJsonForkProperties,
 	TestDokosDoctypeJsonIntegrity,
 	TestDokosDoctypeJsonPiiAndPreviewManifest,
@@ -1137,6 +1152,7 @@ __all__ = [
 	"TestDokosLinkOpenEventsUsesReference",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDoctypeDomainRestriction",
+	"TestDokosDashboardAndOnboardingJson",
 	"TestDokosDoctypeJsonForkProperties",
 	"TestDokosDoctypeJsonIntegrity",
 	"TestDokosDoctypeJsonPiiAndPreviewManifest",

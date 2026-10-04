@@ -246,6 +246,123 @@ class TestDokosIconsResolve(ERPNextTestSuite):
 		)
 
 
+class TestDokosDashboardAndOnboardingJson(ERPNextTestSuite):
+	"""Fork state in dashboard-chart and onboarding JSON, which a workspace sweep re-exports wholesale."""
+
+	def test_profit_and_loss_chart_keeps_the_fork_filters(self):
+		"""@dokos: the chart plots the year month by month, accumulated.
+
+		MR !12280 (upstream PR #59766) only added ``empty_state_message`` to this file, but the port
+		pasted upstream's copy and so reset ``filters_json`` to upstream's single Yearly bar.
+		"""
+		path = frappe.get_app_path(
+			"erpnext", "accounts", "dashboard_chart", "profit_and_loss", "profit_and_loss.json"
+		)
+		with open(path) as f:
+			filters = json.loads(json.load(f)["filters_json"])
+		self.assertEqual(filters.get("periodicity"), "Monthly")
+		self.assertEqual(filters.get("accumulated_values"), 1)
+
+	# @dokos: what a French step must share with the standard step it stands in for. The text
+	# (title, description, labels) is the translation; everything that drives the widget is not.
+	MIRRORED_STEP_FIELDS = (
+		"action",
+		"reference_document",
+		"reference_report",
+		"path",
+		"route_options",
+		"form_tour",
+		"field",
+		"value_to_validate",
+		"validate_action",
+	)
+
+	@staticmethod
+	def _onboardings_and_steps() -> tuple[dict, dict]:
+		app = frappe.get_app_path("erpnext")
+		onboardings, steps = {}, {}
+		for path in glob(os.path.join(app, "*", "module_onboarding", "*", "*.json")):
+			with open(path) as f:
+				doc = json.load(f)
+			onboardings[doc["name"]] = doc
+		for path in glob(os.path.join(app, "*", "onboarding_step", "*", "*.json")):
+			with open(path) as f:
+				doc = json.load(f)
+			steps[doc["name"]] = doc
+		return onboardings, steps
+
+	def test_french_onboardings_mirror_the_standard_ones_step_for_step(self):
+		"""@dokos: a French user gets the twin *instead of* the standard onboarding.
+
+		So a twin that is not kept in step hides whatever the standard flow gained. MR !12280
+		(upstream PR #59766) rewrote every standard onboarding around a first transaction and made
+		Home lead to each module; the twins still listed the old settings tours, and Home had no
+		"Complete Onboarding" step at all. When this fails after a port, update the twin.
+		"""
+		onboardings, steps = self._onboardings_and_steps()
+		twins = {
+			doc["reference_module_onboarding"]: doc
+			for doc in onboardings.values()
+			if doc.get("language") == "fr"
+		}
+		standard = {name for name, doc in onboardings.items() if not doc.get("language")}
+		self.assertEqual(standard - set(twins), set(), "standard onboarding(s) with no French twin")
+
+		drift = {}
+		for name in sorted(standard):
+			expected, actual = onboardings[name]["steps"], twins[name]["steps"]
+			if len(expected) != len(actual):
+				drift[name] = f"{len(expected)} steps, its twin has {len(actual)}"
+				continue
+			for position, (row, twin_row) in enumerate(zip(expected, actual, strict=True)):
+				step, twin_step = steps[row["step"]], steps[twin_row["step"]]
+				differing = [
+					field
+					for field in self.MIRRORED_STEP_FIELDS
+					if (step.get(field) or None) != (twin_step.get(field) or None)
+				]
+				if bool(row.get("is_optional")) != bool(twin_row.get("is_optional")):
+					differing.append("is_optional")
+				# a step that leads to another onboarding must lead to that onboarding's twin, or the
+				# French user finishes "Ventes" and Home still waits on "Selling Onboarding"
+				if step.get("module_onboarding") and (
+					onboardings.get(twin_step.get("module_onboarding"), {}).get("reference_module_onboarding")
+					!= step["module_onboarding"]
+				):
+					differing.append("module_onboarding")
+				if differing:
+					drift.setdefault(name, {})[f"{position}: {twin_row['step']}"] = differing
+
+		self.assertEqual(drift, {}, "French onboarding(s) out of step with the standard one")
+
+	def test_localised_onboardings_reference_shipped_onboardings_and_steps(self):
+		"""@dokos: a localised Module Onboarding replaces the one it references, by name.
+
+		``frappe.desk.desktop.get_onboarding_doc`` looks the twin up through
+		``reference_module_onboarding`` + ``language``. When a port deletes or renames the standard
+		onboarding, the twin is no longer found and French users get the English flow with no error
+		anywhere (MR !12280 deleted "Subcontracting Onboarding" under "Sous-traitance").
+		"""
+		onboardings, steps = self._onboardings_and_steps()
+
+		localised = {name: doc for name, doc in onboardings.items() if doc.get("language")}
+		self.assertTrue(localised, "no localised Module Onboarding found -- the French twins were dropped")
+
+		dangling = {
+			name: doc.get("reference_module_onboarding")
+			for name, doc in localised.items()
+			if doc.get("reference_module_onboarding") not in onboardings
+		}
+		self.assertEqual(dangling, {}, "localised onboarding(s) that reference no shipped onboarding")
+
+		missing_steps = {
+			name: missing
+			for name, doc in onboardings.items()
+			if (missing := [row["step"] for row in doc.get("steps", []) if row["step"] not in steps])
+		}
+		self.assertEqual(missing_steps, {}, "onboarding(s) that list a step no file defines")
+
+
 class TestDokosDoctypeJsonForkProperties(ERPNextTestSuite):
 	"""Top-level fork properties an alphabetically-inserted key is apt to overwrite."""
 

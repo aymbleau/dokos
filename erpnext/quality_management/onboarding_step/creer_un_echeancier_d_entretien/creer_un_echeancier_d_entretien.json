@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Créer un échéancier d’entretien",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Des visites d’entretien régulières pour les équipements que vous avez vendus, planifiées à l’avance pour toute la durée du contrat.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Créer un échéancier d’entretien",
+ "owner": "Administrator",
+ "reference_document": "Maintenance Schedule",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Planifiez les visites de maintenance",
+ "validate_action": 1
+}

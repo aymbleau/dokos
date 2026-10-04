@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Créer une facture d’achat",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Elle enregistre la charge, et ce que vous devez au fournisseur, dans votre comptabilité.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Saisir une facture fournisseur",
+ "owner": "Administrator",
+ "reference_document": "Purchase Invoice",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Saisissez la facture d’un fournisseur",
+ "validate_action": 1
+}

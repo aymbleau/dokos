@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Créer une inspection qualité",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Enregistrez les résultats sur une réception ou une livraison, et acceptez ou rejetez les marchandises.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Créer une inspection qualité",
+ "owner": "Administrator",
+ "reference_document": "Quality Inspection",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Inspectez les marchandises entrantes ou sortantes",
+ "validate_action": 1
+}

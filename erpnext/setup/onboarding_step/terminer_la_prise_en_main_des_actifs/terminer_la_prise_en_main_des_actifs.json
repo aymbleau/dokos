@@ -1,0 +1,22 @@
+{
+ "action": "Complete Onboarding",
+ "action_label": "Ouvrir les actifs",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Enregistrez un actif et suivez sa valeur année après année.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "module_onboarding": "Actifs",
+ "name": "Terminer la prise en main des actifs",
+ "owner": "Administrator",
+ "show_form_tour": 0,
+ "show_full_form": 0,
+ "title": "Suivez ce que possède votre entreprise",
+ "validate_action": 1
+}

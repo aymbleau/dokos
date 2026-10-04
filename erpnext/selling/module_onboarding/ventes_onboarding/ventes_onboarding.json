@@ -14,7 +14,7 @@
  "idx": 0,
  "is_complete": 0,
  "language": "fr",
- "modified": "2026-03-09 00:00:00.000000",
+ "modified": "2026-10-05 02:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Ventes",
@@ -22,25 +22,39 @@
  "reference_module_onboarding": "Selling Onboarding",
  "steps": [
   {
+   "is_optional": 0,
    "step": "Créer un client"
   },
   {
-   "step": "Créer un article"
+   "is_optional": 0,
+   "step": "Créer un article vendu"
   },
   {
+   "is_optional": 1,
+   "step": "Créer un devis"
+  },
+  {
+   "is_optional": 1,
    "step": "Créer une commande client"
   },
   {
+   "is_optional": 0,
    "step": "Créer une facture de vente"
   },
   {
-   "step": "Analyse des commandes client"
+   "is_optional": 0,
+   "step": "Créer un paiement"
   },
   {
-   "step": "Paramètres des ventes"
+   "is_optional": 1,
+   "step": "Voir les comptes clients"
+  },
+  {
+   "is_optional": 1,
+   "step": "Voir l’analyse des ventes"
   }
  ],
  "subtitle": "Clients, commandes, factures et plus.",
  "success_message": "Vous êtes prêt à utiliser le module des ventes !",
- "title": "Configurer les ventes"
+ "title": "Réalisez votre première vente"
 }

@@ -1,0 +1,22 @@
+{
+ "action": "Create Entry",
+ "action_label": "Créer une écriture de journal",
+ "creation": "2026-10-05 02:00:00.000000",
+ "description": "Pour tout ce qui n’est ni une facture ni un paiement : charges à payer, amortissements ou correction d’une erreur.",
+ "docstatus": 0,
+ "doctype": "Onboarding Step",
+ "idx": 0,
+ "is_complete": 0,
+ "is_single": 0,
+ "is_skipped": 0,
+ "language": "fr",
+ "modified": "2026-10-05 02:00:00.000000",
+ "modified_by": "Administrator",
+ "name": "Créer une écriture de journal",
+ "owner": "Administrator",
+ "reference_document": "Journal Entry",
+ "show_form_tour": 0,
+ "show_full_form": 1,
+ "title": "Passez une écriture de journal",
+ "validate_action": 1
+}
