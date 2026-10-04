@@ -295,6 +295,11 @@ Stock / product bundle
 - get_item_details' Item read check (upstream #57515) exempts privileged internal callers
   (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
   unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
+- Serial No and Batch Traceability backward trace survives cyclic manufacturing/repack
+  chains (path-scoped `visited` set in set_backward_data, commit 538f4454658; upstream
+  PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError)
+                                                            -> serial_no_and_batch_traceability/test_serial_no_and_batch_traceability.py
+  (test_backward_trace_survives_cyclic_bom)
 
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
