@@ -451,8 +451,8 @@ Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
   (Coalesce, IfNull, add_days, add_to_date, get_first_day_of_week), and sales_invoice.py keeps
   update_collection_of_invoice (Sales Order payment collection on submit/cancel)
                                                                              -> HERE (TestDokosTimesheetPortIntegrity)
-- TimesheetDetail.update_cost reads rates through get_activity_cost: upstream's private
-  _get_activity_cost does not exist on v5                                    -> HERE (TestDokosTimesheetPortIntegrity)
+- TimesheetDetail.update_cost reads rates through the private _get_activity_cost (added by the
+  #59360 port, MR !13036), never the gated endpoint, and keeps the currency  -> HERE (TestDokosTimesheetPortIntegrity)
 - the same timesheet.py import block was clobbered again by ft-pr-60465 (backport of #60280,
   dokos!12966), which also used Sum in sales_and_purchase_return.py without importing it
   (v5 imports only Abs there)                                                -> HERE (TestDokosTimesheetPortIntegrity)
@@ -719,6 +719,15 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
 - Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
   the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
                                                                 -> HERE (TestDokosTraceabilityCycleGuard)
+
+Returned-record permission checks (upstream PR #59360 port, MR !13036)
+- -Xtheirs on 20 files: party.set_taxes lost the get_default_taxes_and_charges import (NameError
+  when no Tax Rule matches); dokos tests and test helpers were deleted (default company bank
+  account, BRT exchange-rate stub, make_timesheet_without_employee)          -> HERE (TestDokosReturnedRecordsPermissionPort)
+- the get_payment_terms endpoint and the internal _get_payment_terms keep delivery_amounts, so a
+  term counted from the delivery date is still split per delivery date      -> HERE (TestDokosReturnedRecordsPermissionPort)
+- POS Invoice: Sales User keeps only its own invoices (upstream adds read on the select row; the
+  fork grants Sales User an if_owner row, as on develop)                     -> HERE (TestDokosReturnedRecordsPermissionPort)
 """
 
 import ast
@@ -4848,8 +4857,10 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 	- ``sales_invoice.py`` lost ``update_collection_of_invoice``, called on every Sales Invoice
 	  submit and cancel to refresh the Sales Order payment collection -> ``NameError``.
 	- ``TimesheetDetail.update_cost`` imported ``_get_activity_cost``. Upstream split
-	  ``get_activity_cost`` into a permission-checking endpoint and that private lookup; v5 has
-	  only the public function -> ``ImportError`` on every Timesheet save.
+	  ``get_activity_cost`` into a permission-checking endpoint and that private lookup; v5 had
+	  only the public function -> ``ImportError`` on every Timesheet save. The #59360 port
+	  (dokos!13036) brought the split: a save now uses the private lookup, because the endpoint
+	  refuses callers without Timesheet read / Activity Type and Employee select.
 
 	ft-pr-60465 (backport of #60280, dokos!12966) replayed the same ``timesheet.py`` import
 	clobber (plus ``nowdate``), and its ``get_returned_packed_items`` used ``Sum`` in
@@ -4926,11 +4937,16 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 
 		row = frappe.new_doc("Timesheet Detail")
 		row.update({"activity_type": "_Test Activity Type", "hours": 2, "is_billable": 1})
-		with patch(
-			"erpnext.projects.doctype.timesheet.timesheet.get_activity_cost",
-			return_value={"costing_rate": 20, "billing_rate": 50},
-		) as get_activity_cost:
-			row.update_cost(None, "EUR", 1.0)
+		# as Guest the whitelisted get_activity_cost refuses: only the private lookup may run
+		frappe.set_user("Guest")
+		try:
+			with patch(
+				"erpnext.projects.doctype.timesheet.timesheet._get_activity_cost",
+				return_value={"costing_rate": 20, "billing_rate": 50},
+			) as get_activity_cost:
+				row.update_cost(None, "EUR", 1.0)
+		finally:
+			frappe.set_user("Administrator")
 
 		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR")
 		self.assertEqual((row.costing_amount, row.billing_amount), (40, 100))
@@ -10359,3 +10375,61 @@ class TestDokosValuationRateEntryPoint(ERPNextTestSuite):
 		self.assertEqual(hints.get("item_code"), str)
 		self.assertEqual(hints.get("company"), str)
 		self.assertEqual(hints.get("warehouse"), str | None)
+
+
+class TestDokosReturnedRecordsPermissionPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #59360 (MR !13036) gates whitelisted methods on the records they
+	return. forktool resolved its 20 conflicts with -Xtheirs, which dropped the fork side: the
+	set_taxes default-taxes import, the delivery-date split of the payment terms behind the new
+	get_payment_terms gate, and the POS Invoice Sales User scoping."""
+
+	modules = (
+		"erpnext.accounts.party",
+		"erpnext.accounts.doctype.bank_account.bank_account",
+		"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool",
+		"erpnext.accounts.doctype.pos_invoice.pos_invoice",
+		"erpnext.accounts.doctype.tax_rule.tax_rule",
+		"erpnext.accounts.doctype.unreconcile_payment.unreconcile_payment",
+		"erpnext.assets.doctype.asset.asset",
+		"erpnext.controllers.accounts_controller",
+		"erpnext.manufacturing.doctype.bom_update_tool.bom_update_tool",
+		"erpnext.projects.doctype.timesheet.timesheet",
+		"erpnext.projects.doctype.timesheet_detail.timesheet_detail",
+		"erpnext.stock.doctype.quick_stock_balance.quick_stock_balance",
+		"erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle",
+	)
+
+	def test_modules_have_no_undefined_names(self):
+		# party.set_taxes lost its function-local get_default_taxes_and_charges import
+		TestDokosTimesheetPortIntegrity.test_modules_have_no_undefined_names(self)
+		TestDokosTimesheetPortIntegrity.test_function_local_imports_resolve(self)
+
+	def test_payment_terms_keep_the_delivery_amounts(self):
+		from erpnext.controllers import accounts_controller
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		delivery_amounts = {"2026-07-15": 60, "2026-08-15": 40}
+		with patch.object(accounts_controller, "_get_payment_terms", return_value=[]) as get_terms:
+			accounts_controller.get_payment_terms(
+				"_Test Payment Term Template", "2026-05-29", 100, 100, delivery_amounts=delivery_amounts
+			)
+		self.assertEqual(get_terms.call_args.kwargs.get("delivery_amounts"), delivery_amounts)
+		self.assertIn(
+			"delivery_amounts", inspect.signature(accounts_controller._get_payment_terms).parameters
+		)
+
+		source = inspect.getsource(AccountsController.set_payment_schedule)
+		self.assertIn("delivery_amounts=get_order_delivery_amounts(self)", source)
+
+	def test_pos_invoice_sales_user_reads_only_its_own_invoices(self):
+		path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", "pos_invoice", "pos_invoice.json"))
+		rows = [
+			perm
+			for perm in json.loads(path.read_text())["permissions"]
+			if perm["role"] == "Sales User" and not perm.get("permlevel") and not perm.get("if_owner")
+		]
+		self.assertTrue(rows)
+		self.assertFalse(
+			any(perm.get("read") for perm in rows),
+			"Sales User must not read every POS Invoice: the fork scopes it to its own (if_owner row)",
+		)

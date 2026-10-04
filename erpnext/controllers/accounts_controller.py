@@ -6,9 +6,10 @@ import json
 from collections import defaultdict
 
 import frappe
-from frappe import _, bold, qb, throw
+from frappe import _, _dict, bold, qb, throw
 from frappe.automation.doctype.auto_repeat.auto_repeat import month_map
 from frappe.contacts.doctype.address.address import get_address_display
+from frappe.model.document import Document
 from frappe.model.workflow import get_workflow_name
 from frappe.query_builder import Criterion, DocType
 from frappe.query_builder.custom import ConstantColumn
@@ -19,6 +20,7 @@ from frappe.utils import (
 	add_months,
 	cint,
 	comma_and,
+	cstr,
 	date_diff,
 	flt,
 	fmt_money,
@@ -31,6 +33,7 @@ from frappe.utils import (
 )
 
 import erpnext
+from erpnext import _refuse
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (
 	get_accounting_dimensions,
 	get_dimensions,
@@ -3047,7 +3050,7 @@ class AccountsController(TransactionBase):
 				if self.get("payment_terms_template"):
 					self.ignore_default_payment_terms_template = 1
 			elif self.get("payment_terms_template"):
-				data = get_payment_terms(
+				data = _get_payment_terms(
 					self.payment_terms_template,
 					posting_date,
 					grand_total,
@@ -4453,12 +4456,37 @@ def update_invoice_status():
 
 @frappe.whitelist()
 def get_payment_terms(
-	terms_template: str,
+	terms_template: str | None,
 	posting_date: DateTimeLikeObject | None = None,
 	grand_total: float | None = None,
 	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
-	delivery_amounts: str | dict | None = None,
+	delivery_amounts: str | dict | None = None,  # @dokos
+):
+	if not terms_template:
+		return
+
+	terms_template = cstr(terms_template)
+	if not frappe.has_permission("Payment Terms Template", "read", doc=terms_template):
+		_refuse()
+
+	return _get_payment_terms(
+		terms_template,
+		posting_date,
+		grand_total,
+		base_grand_total,
+		bill_date,
+		delivery_amounts=delivery_amounts,  # @dokos
+	)
+
+
+def _get_payment_terms(
+	terms_template,
+	posting_date=None,
+	grand_total=None,
+	base_grand_total=None,
+	bill_date=None,
+	delivery_amounts=None,  # @dokos
 ):
 	if not terms_template:
 		return
@@ -4491,7 +4519,7 @@ def get_payment_terms(
 
 @frappe.whitelist()
 def get_payment_term_details(
-	term: str | frappe._dict,
+	term: str | _dict | Document,
 	posting_date: DateTimeLikeObject | None = None,
 	grand_total: float | None = None,
 	base_grand_total: float | None = None,
@@ -4500,7 +4528,11 @@ def get_payment_term_details(
 ):
 	term_details = frappe._dict()
 	if isinstance(term, str):
+		if not term or not frappe.has_permission("Payment Term", "select", doc=term):
+			_refuse()
 		term = frappe.get_doc("Payment Term", term)
+	elif not hasattr(term, "payment_term"):
+		_refuse()
 	else:
 		term_details.payment_term = term.payment_term
 
