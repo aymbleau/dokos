@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "creation": "2013-06-20 15:40:29",
- "description": "Specify Exchange Rate to convert one currency into another",
+ "description": "The rate to convert one currency into another.",
  "doctype": "DocType",
  "document_type": "Setup",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/currency-exchange",
