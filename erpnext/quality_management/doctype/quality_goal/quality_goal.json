@@ -146,7 +146,7 @@
  "icon": "target",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-04-05 21:02:45.965478",
+ "modified": "2026-10-05 14:52:57.768508",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Goal",
@@ -173,9 +173,15 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Desk User",
+   "role": "Quality Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Desk User"
   }
  ],
  "row_format": "Dynamic",
