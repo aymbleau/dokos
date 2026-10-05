@@ -1064,8 +1064,10 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		# @dokos: the Banking Workspace has been retired. All its specific entries
 		# (Bank Transaction, Bank Statement Import, Plaid Settings, etc.) have been merged
 		# into the Payments Workspace. The banking.json workspace_sidebar file must be
-		# deleted, the Banking sidebar must not exist in the DB, and Payments sidebar
-		# must render those items instead.
+		# deleted, the Banking sidebar must not exist in the DB, and the Accounts sidebar
+		# must render those items instead. Dodock v5-dev (dokos/dodock!11448) no longer syncs
+		# workspace_sidebar/*.json: the Payments fixture now lives in the per-module Accounts
+		# `Sidebar` that `bench convert-sidebar-fixtures` exported.
 		import os
 
 		# 1. Check directory file is gone
@@ -1076,9 +1078,9 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		# 2. Check DB sidebar is gone
 		self.assertFalse(frappe.db.exists("Workspace Sidebar", "Banking"))
 
-		# 3. Check Payments sidebar has merged banking items
-		payments_doc = frappe.get_doc("Workspace Sidebar", "Payments")
-		links = [item.link_to for item in payments_doc.items if item.type == "Link"]
+		# 3. Check the Accounts sidebar has merged banking items
+		accounts_doc = frappe.get_doc("Sidebar", "Accounts")
+		links = [item.link_to for item in accounts_doc.items if item.type == "Link"]
 		for doctype_name in ("Bank Transaction", "Bank Statement Import", "Plaid Settings"):
 			self.assertIn(doctype_name, links, f"Payments workspace should contain link to {doctype_name}")
 
@@ -7295,7 +7297,9 @@ class TestDokosVatDeclaration(ERPNextTestSuite):
 		)
 
 	def test_the_accounting_sidebar_keeps_the_tax_returns_section(self):
-		path = self.APP / "workspace_sidebar" / "accounting.json"
+		# the Accounting workspace's fixture was merged into the Accounts module sidebar
+		# (`bench convert-sidebar-fixtures`, Dodock v5-dev no longer syncs workspace_sidebar/)
+		path = self.APP / "accounts" / "sidebar" / "accounts" / "accounts.json"
 		sidebar = frappe.parse_json(path.read_text())
 		labels = [item.get("label") for item in sidebar["items"]]
 
