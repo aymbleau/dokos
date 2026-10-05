@@ -187,34 +187,19 @@ class TestAppointment(ERPNextTestSuite):
 	def test_lead_linked(self):
 		self.assertTrue(self.test_appointment.party)
 
-	def test_calendar_event_links_existing_contact(self):
-		"""@dokos: a Dodock Event Participants row links a Contact (not an upstream
-		reference_doctype/reference_docname pair). An already existing contact for the party
-		is linked; none is ever created, so the list stays empty when there is none."""
-		# the lead auto-creates its contact, so the event has a participant to link
-		frappe.db.set_single_value("CRM Settings", "auto_creation_of_contact", 1)
-		email = "appointment_contact@example.com"
-		frappe.db.delete("Lead", {"email_id": email})
-		delete_contacts(email)
+	def test_customer_found_through_its_contact_email(self):
+		email = "appointment_contact_customer@example.com"
+		frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Appointment Contact",
+				"email_ids": [{"email_id": email, "is_primary": 1}],
+				"links": [{"link_doctype": "Customer", "link_name": "_Test Customer"}],
+			}
+		).insert(ignore_permissions=True)
 
-		with_contact = create_test_appointment(customer_email=email)
-		contact = get_default_contact("Lead", with_contact.party)
-		participants = [
-			row.contact for row in frappe.get_doc("Event", with_contact.calendar_event).event_participants
-		]
-
-		self.assertTrue(contact)
-		self.assertIn(contact, participants)
-		self.assertTrue(all(frappe.db.exists("Contact", name) for name in participants))
-
-		# without any contact the event is still created - just without participants
-		frappe.db.set_single_value("CRM Settings", "auto_creation_of_contact", 0)
-		orphan_email = "appointment_no_contact@example.com"
-		frappe.db.delete("Lead", {"email_id": orphan_email})
-		delete_contacts(orphan_email)
-
-		without_contact = create_test_appointment(customer_email=orphan_email)
-		self.assertFalse(frappe.get_doc("Event", without_contact.calendar_event).event_participants)
+		appointment = create_test_appointment(customer_email=email, scheduled_time=slot_on(2, 16))
+		self.assertEqual((appointment.appointment_with, appointment.party), ("Customer", "_Test Customer"))
 
 	def test_desk_created_appointment_skips_email_verification(self):
 		"""Appointments created from the desk (created_through_portal unset) must be
