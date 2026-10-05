@@ -107,8 +107,15 @@ def get_order_amount(leads, customers):
 		frappe.qb.from_(so_item)
 		.select(Sum(so_item.base_net_amount))
 		.where(
-			so_item.prevdoc_docname.isin(
-				frappe.qb.from_(quotation).select(quotation.name).where(party_condition)
+			(so_item.docstatus == 1)
+			& so_item.prevdoc_docname.isin(
+				frappe.qb.from_(quotation)
+				.select(quotation.name)
+				.where(
+					(quotation.status == "Ordered")
+					& (quotation.quotation_to == "Lead")
+					& quotation.party_name.isin(leads)
+				)
 			)
 		)
 		.run()
