@@ -33,11 +33,13 @@ class SupplierScorecard(Document):
 		# deleted in dokos (commit 10e0493e15), so make_all_scorecards(self.name) -> NameError.
 		if self.flags.in_rescore:
 			return
-		self.flags.in_rescore = True
-		try:
-			self.make_all_scorecards()
-		finally:
-			self.flags.in_rescore = False
+		if create_scorecard_periods(self) > 0:
+			# New periods were created; re-save to refresh score and standings.
+			self.flags.in_rescore = True
+			try:
+				self.save()
+			finally:
+				self.flags.in_rescore = False
 
 	def validate_standings(self):
 		# Standings must form a continuous chain of bands covering 0 to 100 with no gaps or overlaps
@@ -196,15 +198,19 @@ def daterange(start_date, end_date):
 def refresh_scorecards():
 	scorecards = frappe.get_list("Supplier Scorecard", fields=["name"], pluck="name", limit_page_length=0)
 	for sc_name in scorecards:
-		# Check to see if any new scorecard periods are created
-		if make_all_scorecards(sc_name) > 0:
-			# Save the scorecard to update the score and standings
-			frappe.get_doc("Supplier Scorecard", sc_name).save()
+		make_all_scorecards(sc_name)
 
 
 @frappe.whitelist(methods=["POST"])
 def make_all_scorecards(docname: str):
 	sc = frappe.get_doc("Supplier Scorecard", docname)
+	scp_count = create_scorecard_periods(sc)
+	if scp_count > 0:
+		sc.save()
+	return scp_count
+
+
+def create_scorecard_periods(sc):
 	supplier = frappe.get_doc("Supplier", sc.supplier)
 	supplier.check_permission("write")
 
@@ -217,8 +223,8 @@ def make_all_scorecards(docname: str):
 	last_end_date = todays
 
 	while (start_date < todays) and (end_date <= todays):
-		if not has_overlapping_period(docname, start_date, end_date):
-			period_card = make_supplier_scorecard(docname, None)
+		if not has_overlapping_period(sc.name, start_date, end_date):
+			period_card = make_supplier_scorecard(sc.name, None)
 			period_card.start_date = start_date
 			period_card.end_date = end_date
 			period_card.insert(ignore_permissions=True)
