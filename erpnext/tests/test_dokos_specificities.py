@@ -310,6 +310,12 @@ Subcontracting (Purchase Order)
 Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
+- test_payment_entry.py keeps the fork-owned
+  test_multicurrency_payment_with_bank_charges_nets_to_zero_difference (guards the
+  set_exchange_gain_loss() rewrite, 7aa73251e2); PR #56301 and PR #59783 / MR !12295 both
+  overwrote it with a new upstream test at the same anchor
+                                                            -> HERE
+  (TestDokosPaymentEntryTestModuleIntegrity)
 
 Payment Entry get_payment_entry / _get_payment_entry split (upstream #58555 permission checks)
 - the whitelisted get_payment_entry stays a thin wrapper with no ignore_billing_status param;
@@ -1024,6 +1030,7 @@ from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosPaymentEntryExtras,
 	TestDokosPaymentEntryOverviewUX,
 	TestDokosPaymentEntryPermissionSplit,
+	TestDokosPaymentEntryTestModuleIntegrity,
 	TestDokosQuickPayment,
 )
 from erpnext.tests.dokos_specificities.payment_order import (
@@ -1199,6 +1206,7 @@ __all__ = [
 	"TestDokosPaymentEntryExtras",
 	"TestDokosPaymentEntryOverviewUX",
 	"TestDokosPaymentEntryPermissionSplit",
+	"TestDokosPaymentEntryTestModuleIntegrity",
 	"TestDokosPaymentEntrySavepointPort",
 	"TestDokosPaymentOrderExecutionStatus",
 	"TestDokosPaymentOrderForms",
