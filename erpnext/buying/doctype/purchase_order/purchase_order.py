@@ -1048,9 +1048,15 @@ def get_list_context(context=None):
 	return list_context
 
 
-@frappe.whitelist()
-def update_status(status: str, name: str):
+@frappe.whitelist(methods=["POST"])
+def update_status(status, name):
+	if status not in ("Draft", "Submitted", "On Hold", "Closed"):
+		frappe.throw(_("Cannot set the status of a Purchase Order to {0}.").format(status))
+
 	po = frappe.get_lazy_doc("Purchase Order", name, check_permission="submit")
+	if po.docstatus != 1:
+		frappe.throw(_("Only a submitted Purchase Order can be held, closed or re-opened."))
+
 	po.update_status(status)
 	po.update_delivered_qty_in_sales_order()
 
