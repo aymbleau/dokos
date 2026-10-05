@@ -534,6 +534,14 @@ def make_sales_invoice(
 
 		return pending_qty_by_item[source.name]
 
+	def is_qty_billed_below_amount(source):
+		billed_qty = get_billed_qty_by_item().get(source.name, 0)
+		return (
+			source.name not in mapped_qty_by_item
+			and flt(flt(source.qty) - billed_qty, source.precision("qty")) <= 0
+			and abs(flt(source.billed_amt)) < abs(flt(source.amount))
+		)
+
 	def postprocess(source, target):
 		if (frappe.flags.args or {}).get("is_down_payment_invoice"):  # @dokos
 			target.is_down_payment_invoice = True
@@ -776,8 +784,10 @@ def make_sales_invoice(
 					if is_unit_price_row(doc)
 					else (
 						doc.qty
-						and (doc.base_amount == 0 or is_amount_billable(doc))
-						and get_pending_qty(doc) > 0
+						and (
+							((doc.base_amount == 0 or is_amount_billable(doc)) and get_pending_qty(doc) > 0)
+							or is_qty_billed_below_amount(doc)
+						)
 					)
 				),
 			},
