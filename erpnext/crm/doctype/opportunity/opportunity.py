@@ -440,21 +440,9 @@ class Opportunity(TransactionBase, CRMNote):
 
 
 @frappe.whitelist()
-def get_item_details(
-	item_code: str, qty: float | None = 0.0, customer: str | None = None, uom: str | None = None
-):
-	# @dokos: Dokos lets Opportunity items carry a price. opportunity.js passes qty/uom
-	# (and optionally customer) and maps the returned "price" onto the row "rate".
-	# Keep the price-list resolution here — porting the Item fetch to the query builder
-	# must NOT drop the params or the "price" key, or rate auto-fill breaks silently.
-	from erpnext.accounts.party import get_default_price_list
-	from erpnext.stock.get_item_details import get_conversion_factor, get_price_list_rate_for
-
-	default_price_list = None
-	if customer:
-		default_price_list = get_default_price_list(frappe.get_doc("Customer", customer))
-	if not default_price_list:
-		default_price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
+def get_item_details(item_code: str):
+	if frappe.db.exists("Item", item_code):
+		frappe.has_permission("Item", "read", item_code, throw=True)
 
 	item = frappe.db.get_value(
 		"Item",
