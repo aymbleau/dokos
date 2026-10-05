@@ -352,7 +352,7 @@ $.extend(erpnext.utils, {
 							label: __(dimension["label"]),
 							fieldtype: "MultiSelectList",
 							get_data: function (txt) {
-								return frappe.db.get_link_options(dimension["document_type"], txt);
+								return erpnext.utils.get_link_options(dimension["document_type"], txt);
 							},
 						});
 					} else {
@@ -386,9 +386,14 @@ $.extend(erpnext.utils, {
 										? "eval:doc.show_dimension_wise_stock === 1"
 										: "",
 								get_data: function (txt) {
-									return frappe.db.get_link_options(dimension["doctype"], txt);
+									return erpnext.utils.get_link_options(dimension["doctype"], txt);
 								},
 							});
+						} else {
+							existing_filter[0]["fieldtype"] = "MultiSelectList";
+							existing_filter[0]["get_data"] = function (txt) {
+								return erpnext.utils.get_link_options(dimension["doctype"], txt);
+							};
 						}
 					});
 				}
@@ -549,8 +554,6 @@ $.extend(erpnext.utils, {
 		});
 	},
 
-	// @dokos: helper from upstream 208519c2a15 (develop only), needed by v16 report
-	// ports that call it in MultiSelectList get_data (Item Variant Details, !13515).
 	get_link_options: function (doctype, txt, filters) {
 		const page_length = cint(frappe.boot.sysdefaults?.link_field_results_limit) || 10;
 		return frappe.db.get_link_options(doctype, txt, filters, page_length);
