@@ -265,6 +265,8 @@ class Project(Document):
 			return
 
 		frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
+		self.update_sales_amount()
+		self.db_set("total_sales_amount", self.total_sales_amount)
 
 	def create_tasks_from_sales_order(self) -> None:
 		# @dokos: dokos-specific feature (restored in 1eea396f12 after a previous upstream
