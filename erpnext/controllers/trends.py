@@ -92,7 +92,8 @@ def get_data(filters, conditions):
 			posting_date = "t1." + filters.period_based_on
 
 	if filters.get("based_on") == "Project":
-		cond = " and " + conditions["based_on_select"].split(",")[0] + " != ''"
+		project_field = conditions["group_by"].split(",")[0]
+		cond = f" and ifnull({project_field}, '') != ''"
 
 	if not filters.get("include_closed_orders"):
 		if conditions.get("trans") in ["Sales Order", "Purchase Order"]:
