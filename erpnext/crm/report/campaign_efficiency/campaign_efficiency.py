@@ -64,8 +64,8 @@ def get_lead_data(filters, based_on):
 	return data
 
 
-def get_converted_customers(leads):
-	return frappe.get_list("Customer", filters={"lead_name": ["in", leads]}, pluck="name")
+def get_lead_quotation_count(leads):
+	return frappe.db.count("Quotation", {"docstatus": 1, "quotation_to": "Lead", "party_name": ["in", leads]})
 
 
 def get_lead_quotation_count(leads, customers):
