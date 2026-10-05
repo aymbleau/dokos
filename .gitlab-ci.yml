@@ -13,11 +13,18 @@ stages:
 
 variables:
   DOCLI_IMAGE: "registry.gitlab.com/dokos/docli:ci-next"
+  # Merges into develop/vN-dev/vN-fix were already tested by the merged-results
+  # MR pipeline; those branches get a nightly schedule instead (see docli).
+  SKIP_INTEGRATION_PUSH_PIPELINES: "true"
 
 tests:
   image: $DOCLI_IMAGE
   stage: Test
   parallel: 4
+  # Start without waiting for the Semgrep/Lint stages, and let a newer pipeline
+  # on the same MR cancel this one instead of finishing a superseded run.
+  needs: []
+  interruptible: true
 
   rules:
     - if: $SKIP_TESTS == "true"
@@ -89,7 +96,16 @@ ui_tests:
   rules:
     - if: $SKIP_TESTS == "true"
       when: never
-    - when: always
+    # Opt-in on MRs: nightly, manual runs, the `ui-tests` label, or a front-end change.
+    - if: $CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web"
+    - if: $CI_MERGE_REQUEST_LABELS =~ /(^|,)ui-tests(,|$)/
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        - "**/*.{js,ts,vue,html,css,scss,less}"
+        - "**/package.json"
+        - "**/yarn.lock"
+        - cypress/**/*
+        - .gitlab-ci.yml
 
   services:
     - name: mariadb:11.2
@@ -309,6 +325,11 @@ semgrep:
   script: semgrep ci --config ./frappe-semgrep-rules/rules --config r/python.lang.correctness
   needs: []
 
+  # Python-only rules: skip MRs that touch no Python. No retry: the job is
+  # allow_failure, so a retry only re-runs a scan nobody gates on.
   rules:
-  - if: $CI_MERGE_REQUEST_IID
-  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  - if: $CI_PIPELINE_SOURCE == "schedule"
+  - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    changes:
+      - "**/*.py"
+      - .gitlab-ci.yml
