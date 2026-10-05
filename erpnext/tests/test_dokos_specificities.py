@@ -113,6 +113,10 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - party.set_taxes keeps its get_default_taxes_and_charges fallback for the document's
   doctype (PR #59358 overwrote the import, NameError on party change)  -> HERE
   (TestDokosPartySetTaxesDefaultTemplate)
+- party.set_taxes reaches the unchecked _get_default_taxes_and_charges (PR #59784 put a
+  "select" check on the whitelisted one; the fallback runs for portal/webhook sessions), the
+  helper keeps the tax_category param, and the tax templates keep one rule per role
+                                                            -> HERE (TestDokosPartySetTaxesDefaultTemplate)
 - append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
 - add_taxes_from_item_template preserves per-row add_deduct_tax -> HERE (TestDokosTaxModel)

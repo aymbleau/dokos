@@ -282,6 +282,12 @@ class TestDokosPartySetTaxesDefaultTemplate(ERPNextTestSuite):
 	Regression (PR #59358): the port renamed the tax_rule import on the line above and
 	overwrote the fork's ``get_default_taxes_and_charges`` import while the call stayed, so
 	every party change on a document without a matching Tax Rule raised ``NameError``.
+
+	Regression (PR #59784): upstream put a "select" check on the whitelisted
+	``get_default_taxes_and_charges`` and moved its own server-side callers to the unchecked
+	``_get_default_taxes_and_charges``. The fork's fallback is not upstream code, so it stayed
+	on the checked one and raised ``PermissionError`` for sessions without that permission.
+	The new inner helper also lost the ``tax_category`` parameter its body reads.
 	"""
 
 	def test_set_taxes_falls_back_to_the_default_template_of_the_doctype(self):
@@ -290,7 +296,7 @@ class TestDokosPartySetTaxesDefaultTemplate(ERPNextTestSuite):
 		with (
 			patch("erpnext.accounts.doctype.tax_rule.tax_rule.get_tax_template", return_value=None),
 			patch(
-				"erpnext.controllers.accounts_controller.get_default_taxes_and_charges",
+				"erpnext.accounts.services.taxes._get_default_taxes_and_charges",
 				return_value={"taxes_and_charges": "_Test Dokos Default Taxes"},
 			) as get_default,
 		):
@@ -306,3 +312,38 @@ class TestDokosPartySetTaxesDefaultTemplate(ERPNextTestSuite):
 		self.assertEqual(template, "_Test Dokos Default Taxes")
 		self.assertEqual(get_default.call_args.kwargs["master_doctype"], "Sales Taxes and Charges Template")
 		self.assertEqual(get_default.call_args.kwargs["tax_category"], "_Test Dokos Tax Category")
+
+	def test_set_taxes_fallback_skips_the_template_permission_check(self):
+		from erpnext.accounts.party import set_taxes
+		from erpnext.tests.permission_test_utils import as_user, make_fenced_user
+
+		default_template = _make_sales_taxes_template("_Test Dokos Default Taxes", is_default=1)
+		roleless = make_fenced_user("dokos-taxes-roleless@example.com", [])
+
+		with (
+			patch("erpnext.accounts.doctype.tax_rule.tax_rule.get_tax_template", return_value=None),
+			as_user(roleless),
+		):
+			self.assertFalse(frappe.has_permission("Sales Taxes and Charges Template", "select"))
+			template = set_taxes(
+				"_Test Customer",
+				"Customer",
+				frappe.utils.nowdate(),
+				"_Test Company",
+				doctype="Sales Invoice",
+			)
+
+		self.assertEqual(template, default_template)
+
+	def test_tax_templates_have_one_rule_per_role(self):
+		"""The port appended an "Accounts User" select rule to a template where the fork
+		already grants that role read + select; a second rule for the same role and level
+		makes the DocType unsaveable ("Only one rule allowed with the same Role...")."""
+		for doctype in ("sales_taxes_and_charges_template", "purchase_taxes_and_charges_template"):
+			# the shipped JSON, not the meta: a site's Custom DocPerm rows replace these
+			path = frappe.get_app_path("erpnext", "accounts", "doctype", doctype, f"{doctype}.json")
+			rules = [
+				(perm["role"], perm.get("permlevel", 0), perm.get("if_owner", 0))
+				for perm in frappe.get_file_json(path)["permissions"]
+			]
+			self.assertEqual(len(rules), len(set(rules)), doctype)

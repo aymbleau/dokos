@@ -234,14 +234,17 @@ def get_default_taxes_and_charges(
 	company: str | None = None,
 	tax_category: str | None = None,  # @dokos
 ) -> dict | None:
-	default = _get_default_taxes_and_charges(master_doctype, tax_template, company)
+	default = _get_default_taxes_and_charges(master_doctype, tax_template, company, tax_category)  # @dokos
 	if default and default.get("taxes_and_charges"):
 		require_permission(master_doctype, default["taxes_and_charges"], "select")
 	return default
 
 
 def _get_default_taxes_and_charges(
-	master_doctype: str, tax_template: str | None = None, company: str | None = None
+	master_doctype: str,
+	tax_template: str | None = None,
+	company: str | None = None,
+	tax_category: str | None = None,  # @dokos
 ) -> dict | None:
 	if not company:
 		return {}
