@@ -30,6 +30,10 @@ class TestCommunicationMedium(ERPNextTestSuite):
 
 		self.assertEqual(popup_users_at(medium, "20:30:00"), {"medium-fallback@example.com"})
 
+	def test_reversed_timeslot_is_refused(self):
+		with self.assertRaises(frappe.ValidationError):
+			make_medium([make_slot("22:00:00", "06:00:00", self.day_group)])
+
 
 def make_employee_group(name: str, user: str) -> str:
 	if not frappe.db.exists("Employee Group", name):
