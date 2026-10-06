@@ -17,31 +17,23 @@ from frappe.utils import add_days, now, today
 from erpnext.accounts.utils import get_fiscal_year
 from erpnext.regional.doctype.myunisoft_import_log.myunisoft_import_log import MyUnisoftImportLog
 from erpnext.regional.france.integrations.myunisoft.importer import accept_import_log, reject_import_log
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 
 COMPANY = "_Test MyUnisoft Import Company"
 DIARY_ID = 5001
 
 
-class TestMyUnisoftImportLog(ERPNextTestSuite):
+class TestMyUnisoftImportLog(FrenchCompanyTestCase):
+	COMPANY = COMPANY
+	# the site country was never set here
+	SITE_COUNTRY = None
+
 	def setUp(self):
 		super().setUp()
-		create_company(
-			company_name=COMPANY,
-			country="France",
-			currency="EUR",
-			chart_of_accounts="Plan Comptable Général",
-		)
 		self.fiscal_year, *_ = get_fiscal_year(today(), company=COMPANY)
 		self.journal = self._ensure_accounting_journal()
 		self.debit_account, self.credit_account = self._two_leaf_accounts()
 		self.connection = self._create_connection()
-
-	def tearDown(self):
-		super().tearDown()
-		clear_france_regional_settings()
 
 	# -------------------------------------------------------------------------- fixtures
 

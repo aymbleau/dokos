@@ -38,8 +38,7 @@ from erpnext.regional.france.dgfip_labels import (
 	parse_dgfip_label,
 )
 from erpnext.regional.france.setup import setup_suspense_accounts
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 from erpnext.regional.france.vat_accounts import REFUND_POLICY_REQUEST
 from erpnext.regional.france.vat_lines import (
 	CA12_LINES,
@@ -277,21 +276,8 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		self.assertIsNone(find_vat_declaration("Whatever", parsed))
 
 
-class TestFranceTaxDeclarationPreparation(ERPNextTestSuite):
-	def setUp(self):
-		self.company = create_company(
-			company_name="_Test VAT Declaration Company",
-			country="France",
-			currency="EUR",
-			chart_of_accounts="Plan Comptable Général",
-		)
-		frappe.flags.country = "France"
-		self.abbr = frappe.db.get_value("Company", self.company, "abbr")
-
-	def tearDown(self):
-		super().tearDown()
-		frappe.clear_document_cache("France Tax Settings", self.company)
-		clear_france_regional_settings()
+class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
+	COMPANY = "_Test VAT Declaration Company"
 
 	# ------------------------------------------------------------------ helpers
 

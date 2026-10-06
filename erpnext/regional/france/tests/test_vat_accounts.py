@@ -9,8 +9,7 @@ from erpnext.patches.dokos.v5_0.create_france_tax_settings import execute as cre
 from erpnext.patches.dokos.v5_0.fix_vat_tax_type_scope import execute as fix_vat_tax_type_scope
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_or_create
 from erpnext.regional.france.setup import setup_suspense_accounts
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 from erpnext.regional.france.vat_accounts import (
 	ROLE_AUTOLIQUIDATION,
 	ROLE_COLLECTED_CONTROL,
@@ -28,7 +27,6 @@ from erpnext.regional.france.vat_accounts import (
 	resolve_role,
 	setup_vat_settings,
 )
-from erpnext.tests.utils import ERPNextTestSuite
 
 # account_number -> (account_name, parent account number, tax_rate, account_type)
 TEST_ACCOUNTS = {
@@ -42,34 +40,27 @@ TEST_ACCOUNTS = {
 }
 
 
-class TestFrenchVATAccounts(ERPNextTestSuite):
+class TestFrenchVATAccounts(FrenchCompanyTestCase):
+	COMPANY = "_Test French VAT Company"
+
+	@classmethod
+	def setup_class_fixtures(cls):
+		cls.create_test_accounts()
+
 	def setUp(self):
-		self.company = create_company(
-			company_name="_Test French VAT Company",
-			country="France",
-			currency="EUR",
-			chart_of_accounts="Plan Comptable Général",
-		)
-		frappe.flags.country = "France"
-		self.abbr = frappe.db.get_value("Company", self.company, "abbr")
-		self.create_test_accounts()
+		super().setUp()
 		# the France regional setup maps the VAT accounts when the company is created,
 		# i.e. before the test accounts above exist: start every test from an empty map
 		# so the reads exercise the discovery, not that partial snapshot
 		self.clear_vat_accounts()
 
-	def tearDown(self):
-		super().tearDown()
-		clear_france_regional_settings()
-
-	def create_test_accounts(self):
+	@classmethod
+	def create_test_accounts(cls):
 		for number, (name, parent_number, tax_rate, account_type) in TEST_ACCOUNTS.items():
-			if self.account(number):
+			if cls.account(number):
 				# already seeded by the chart or by create_default_tax_template()
 				continue
-			parent = frappe.db.get_value(
-				"Account", {"account_number": parent_number, "company": self.company}
-			)
+			parent = frappe.db.get_value("Account", {"account_number": parent_number, "company": cls.company})
 			if not parent:
 				continue
 			account = frappe.new_doc("Account")
@@ -77,7 +68,7 @@ class TestFrenchVATAccounts(ERPNextTestSuite):
 				{
 					"account_number": number,
 					"account_name": name,
-					"company": self.company,
+					"company": cls.company,
 					"parent_account": parent,
 					"account_type": account_type,
 					"tax_rate": tax_rate,
@@ -85,8 +76,9 @@ class TestFrenchVATAccounts(ERPNextTestSuite):
 			)
 			account.insert(ignore_if_duplicate=True)
 
-	def account(self, number):
-		return frappe.db.get_value("Account", {"account_number": number, "company": self.company})
+	@classmethod
+	def account(cls, number):
+		return frappe.db.get_value("Account", {"account_number": number, "company": cls.company})
 
 	def settings(self):
 		"""The ``France Tax Settings`` of the test company, created on first use."""
