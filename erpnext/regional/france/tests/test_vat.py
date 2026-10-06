@@ -6,21 +6,18 @@ from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.services.taxes import TaxService
 from erpnext.regional.france.setup import setup_suspense_accounts
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 
 
-class TestVATForFrance(ERPNextTestSuite):
-	def setUp(self):
-		company = "_Test French Company 3"
-		self.company = create_company(
-			company_name=company, country="France", currency="EUR", chart_of_accounts="Plan Comptable Général"
-		)
-		frappe.flags.country = "France"
+class TestVATForFrance(FrenchCompanyTestCase):
+	COMPANY = "_Test French Company 3"
 
-		self.debit_account = frappe.new_doc("Account")
-		self.debit_account.update(
+	@classmethod
+	def setup_class_fixtures(cls):
+		company = cls.company
+
+		cls.debit_account = frappe.new_doc("Account")
+		cls.debit_account.update(
 			{
 				"account_name": "_Test Receivable EUR",
 				"parent_account": "C - Créances" + " - " + frappe.db.get_value("Company", company, "abbr"),
@@ -30,10 +27,10 @@ class TestVATForFrance(ERPNextTestSuite):
 				"account_currency": "EUR",
 			}
 		)
-		self.debit_account.insert(ignore_if_duplicate=True)
+		cls.debit_account.insert(ignore_if_duplicate=True)
 
-		self.credit_account = frappe.new_doc("Account")
-		self.credit_account.update(
+		cls.credit_account = frappe.new_doc("Account")
+		cls.credit_account.update(
 			{
 				"account_name": "_Test Payables EUR",
 				"parent_account": "F - Dettes fournisseurs et comptes rattachés - Liability"
@@ -45,10 +42,10 @@ class TestVATForFrance(ERPNextTestSuite):
 				"account_currency": "EUR",
 			}
 		)
-		self.credit_account.insert(ignore_if_duplicate=True)
+		cls.credit_account.insert(ignore_if_duplicate=True)
 
-		self.customer = frappe.new_doc("Customer")
-		self.customer.update(
+		cls.customer = frappe.new_doc("Customer")
+		cls.customer.update(
 			{
 				"customer_group": "_Test Customer Group",
 				"customer_name": "_Test Customer EUR",
@@ -57,10 +54,10 @@ class TestVATForFrance(ERPNextTestSuite):
 				"default_currency": "EUR",
 			}
 		)
-		self.customer.insert(ignore_if_duplicate=True)
+		cls.customer.insert(ignore_if_duplicate=True)
 
-		self.supplier = frappe.new_doc("Supplier")
-		self.supplier.update(
+		cls.supplier = frappe.new_doc("Supplier")
+		cls.supplier.update(
 			{
 				"supplier_group": "_Test Supplier Group",
 				"supplier_name": "_Test Supplier EUR",
@@ -68,16 +65,12 @@ class TestVATForFrance(ERPNextTestSuite):
 				"default_currency": "EUR",
 			}
 		)
-		self.supplier.insert(ignore_if_duplicate=True)
+		cls.supplier.insert(ignore_if_duplicate=True)
 
 		if tax_template := frappe.db.get_value(
 			"Sales Taxes and Charges Template", dict(company=company, is_default=True)
 		):
 			frappe.db.set_value("Sales Taxes and Charges Template", tax_template, "is_default", 0)
-
-	def tearDown(self):
-		super().tearDown()
-		clear_france_regional_settings()
 
 	def test_accounts_are_created(self):
 		all_accounts = frappe.get_all(
@@ -296,9 +289,7 @@ def create_sales_tax_templates(company):
 		account.account_name = "TVA collectée sur encaissements - 10%"
 		account.company = company.name
 		account.account_type = "Tax"
-		account.parent_account = (
-			f"4457 - Taxes sur le chiffre d'affaires collectées - {company.abbr}"
-		)
+		account.parent_account = f"4457 - Taxes sur le chiffre d'affaires collectées - {company.abbr}"
 		account.tax_rate = 10.0
 		account.insert(ignore_if_duplicate=True)
 
