@@ -187,8 +187,10 @@ class TestPurchaseOrderTrends(ERPNextTestSuite):
 		)
 		after_chart, after_total = self._chart_and_table_total(filters)
 
-		self.assertGreater(chart_total, 0)
-		self.assertEqual(chart_total, 300)
+		self.assertEqual(after_total - before_total, 300)
+		# zeroing the lone _Test Supplier detail row would leave the chart short of the table
+		self.assertEqual(after_chart - before_chart, 300)
+		self.assertEqual(after_chart, after_total)
 
 	def test_based_on_project_leaves_out_rows_without_a_project(self):
 		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
