@@ -5,7 +5,6 @@
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
- "is_submittable": 1,
  "field_order": [
   "posting_date",
   "company",
@@ -170,8 +169,10 @@
    "search_index": 1
   }
  ],
+ "icon": "book-open",
  "in_create": 1,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
  "modified": "2025-04-20 21:58:25.199014",
  "modified_by": "Administrator",

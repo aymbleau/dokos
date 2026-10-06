@@ -3,8 +3,9 @@
  "allow_import": 1,
  "allow_rename": 1,
  "creation": "2013-06-20 11:53:21",
- "description": "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item",
+ "description": "Sells several items together as one item.",
  "doctype": "DocType",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/product-bundle",
  "engine": "InnoDB",
  "field_order": [
   "basic_section",
@@ -82,7 +83,7 @@
    "label": "Calculate Product Bundle Price based on Child Items' Rates"
   }
  ],
- "icon": "fa fa-sitemap",
+ "icon": "boxes",
  "idx": 1,
  "links": [],
  "modified": "2025-03-06 11:46:14.675103",

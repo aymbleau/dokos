@@ -93,6 +93,7 @@
    "label": "Upload XML Invoices"
   }
  ],
+ "icon": "file-input",
  "links": [],
  "modified": "2025-05-26 12:31:08.717991",
  "modified_by": "Administrator",

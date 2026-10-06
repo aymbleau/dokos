@@ -4,7 +4,6 @@
  "creation": "2024-10-16 16:57:12.085072",
  "doctype": "DocType",
  "engine": "InnoDB",
- "is_submittable": 1,
  "field_order": [
   "company",
   "voucher_type",
@@ -99,8 +98,10 @@
   }
  ],
  "grid_page_length": 50,
+ "icon": "book-open",
  "in_create": 1,
  "index_web_pages_for_search": 1,
+ "is_submittable": 1,
  "links": [],
  "modified": "2025-11-13 12:45:03.014555",
  "modified_by": "Administrator",

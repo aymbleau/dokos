@@ -1250,6 +1250,36 @@ class TestItem(ERPNextTestSuite):
 			msg="Different Variant UOM should not be allowed when `allow_different_uom` is disabled.",
 		)
 
+	def test_opening_stock_field_visible_and_not_copied(self):
+		# #54853 hid `opening_stock`, so it no longer appeared when creating an item. On v5-dev
+		# the field is unhidden again for inline entry at creation. `no_copy` guards duplication:
+		# without it the copied value would be consumed by `after_insert`, silently creating a
+		# phantom opening Stock Reconciliation with the source quantity.
+		path = frappe.get_app_path("erpnext", "stock", "doctype", "item", "item.json")
+		with open(path) as f:
+			fields = {df["fieldname"]: df for df in json.load(f)["fields"]}
+
+		opening = fields["opening_stock"]
+		self.assertFalse(opening.get("hidden"), "Opening Stock must be visible at item creation")
+		self.assertTrue(opening.get("depends_on"), "Opening Stock must keep its creation-time depends_on")
+		self.assertTrue(
+			opening.get("no_copy"), "Opening Stock must be no_copy so duplication doesn't carry it"
+		)
+		self.assertTrue(fields["valuation_rate"].get("no_copy"), "Valuation Rate must be no_copy")
+
+	def test_duplicate_item_drops_opening_stock(self):
+		# Duplicating an item that had an opening stock must not carry the value, otherwise
+		# `after_insert` re-creates an opening Stock Reconciliation with the source qty.
+		source = make_item(properties={"is_stock_item": 1})
+		source.db_set("opening_stock", 7)
+		source.db_set("valuation_rate", 50)
+
+		# ignore_no_copy=False mirrors the desk "Duplicate" action (create_new.js), which
+		# strips no_copy fields; frappe.copy_doc defaults to keeping them.
+		duplicate = frappe.copy_doc(frappe.get_doc("Item", source.name), ignore_no_copy=False)
+		self.assertFalse(duplicate.opening_stock, "opening_stock must not be copied to the duplicate")
+		self.assertFalse(duplicate.valuation_rate, "valuation_rate must not be copied to the duplicate")
+
 	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
 	def test_opening_stock_for_serial_batch(self):
 		items = {
@@ -1280,43 +1310,24 @@ class TestItem(ERPNextTestSuite):
 		for item_code, properties in items.items():
 			make_item(item_code, properties)
 
-			serial_and_batch_bundle = frappe.db.get_value(
+			stock_entry_bundle = frappe.db.get_value(
 				"Stock Entry Detail", {"docstatus": 1, "item_code": item_code}, "serial_and_batch_bundle"
+			)
+			self.assertFalse(stock_entry_bundle)
+
+			serial_and_batch_bundle = frappe.db.get_value(
+				"Stock Ledger Entry",
+				{
+					"voucher_type": "Stock Reconciliation",
+					"is_cancelled": 0,
+					"item_code": item_code,
+				},
+				"serial_and_batch_bundle",
 			)
 			self.assertTrue(serial_and_batch_bundle)
 
 			sabb_qty = frappe.db.get_value("Serial and Batch Bundle", serial_and_batch_bundle, "total_qty")
-			self.assertEqual(sabb_qty, properties["opening_stock"])
-
-	def test_opening_stock_field_visible_and_not_copied(self):
-		# #54853 hid `opening_stock`, so it no longer appeared when creating an item. On v5-dev
-		# the field is unhidden again for inline entry at creation. `no_copy` guards duplication:
-		# without it the copied value would be consumed by `after_insert`, silently creating a
-		# phantom opening Stock Reconciliation with the source quantity.
-		path = frappe.get_app_path("erpnext", "stock", "doctype", "item", "item.json")
-		with open(path) as f:
-			fields = {df["fieldname"]: df for df in json.load(f)["fields"]}
-
-		opening = fields["opening_stock"]
-		self.assertFalse(opening.get("hidden"), "Opening Stock must be visible at item creation")
-		self.assertTrue(opening.get("depends_on"), "Opening Stock must keep its creation-time depends_on")
-		self.assertTrue(
-			opening.get("no_copy"), "Opening Stock must be no_copy so duplication doesn't carry it"
-		)
-		self.assertTrue(fields["valuation_rate"].get("no_copy"), "Valuation Rate must be no_copy")
-
-	def test_duplicate_item_drops_opening_stock(self):
-		# Duplicating an item that had an opening stock must not carry the value, otherwise
-		# `after_insert` re-creates an opening Stock Reconciliation with the source qty.
-		source = make_item(properties={"is_stock_item": 1})
-		source.db_set("opening_stock", 7)
-		source.db_set("valuation_rate", 50)
-
-		# ignore_no_copy=False mirrors the desk "Duplicate" action (create_new.js), which
-		# strips no_copy fields; frappe.copy_doc defaults to keeping them.
-		duplicate = frappe.copy_doc(frappe.get_doc("Item", source.name), ignore_no_copy=False)
-		self.assertFalse(duplicate.opening_stock, "opening_stock must not be copied to the duplicate")
-		self.assertFalse(duplicate.valuation_rate, "valuation_rate must not be copied to the duplicate")
+			self.assertEqual(abs(sabb_qty), properties["opening_stock"])
 
 
 def set_item_variant_settings(fields):

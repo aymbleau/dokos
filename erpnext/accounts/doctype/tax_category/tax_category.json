@@ -3,7 +3,9 @@
  "allow_rename": 1,
  "autoname": "field:title",
  "creation": "2018-11-22 23:38:39.668804",
+ "description": "Picks the right tax template for a customer, supplier or address.",
  "doctype": "DocType",
+ "documentation": "https://docs.frappe.io/erpnext/user/manual/en/tax-category",
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
@@ -70,6 +72,7 @@
    "options": "\nDébits\nEncaissements"
   }
  ],
+ "icon": "badge-percent",
  "index_web_pages_for_search": 1,
  "links": [],
  "modified": "2024-03-27 13:10:51.976600",

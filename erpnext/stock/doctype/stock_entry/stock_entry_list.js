@@ -52,7 +52,9 @@ frappe.listview_settings["Stock Entry"] = {
 					doc.from_warehouse +
 					" </span>";
 			}
-
+			// if(doc.from_warehouse || doc.to_warehouse) {
+			// 	html += '${frappe.utils.icon("arrow-right")} ';
+			// }
 			if (doc.to_warehouse) {
 				html +=
 					'<span class="filterable h6"\
