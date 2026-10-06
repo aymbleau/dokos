@@ -105,6 +105,7 @@
   }
  ],
  "icon": "landmark",
+ "image_field": "bank_logo",
  "links": [],
  "modified": "2024-03-27 13:06:36.896195",
  "modified_by": "Administrator",

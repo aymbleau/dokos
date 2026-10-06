@@ -77,6 +77,7 @@
    "fieldname": "project_name",
    "fieldtype": "Data",
    "in_global_search": 1,
+   "in_preview": 1,
    "label": "Project Name",
    "oldfieldtype": "Data",
    "reqd": 1
@@ -86,6 +87,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "in_import_template": 1,
+   "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Status",
    "no_copy": 1,
@@ -194,6 +196,7 @@
    "fieldtype": "Link",
    "in_global_search": 1,
    "in_import_template": 1,
+   "in_preview": 1,
    "label": "Customer",
    "no_copy": 1,
    "oldfieldname": "customer",
@@ -500,7 +503,7 @@
    "label": "Tasks"
   }
  ],
- "icon": "folder-kanban",
+ "icon": "puzzle",
  "idx": 29,
  "links": [],
  "max_attachments": 4,

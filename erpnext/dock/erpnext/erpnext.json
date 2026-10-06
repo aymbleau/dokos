@@ -79,7 +79,7 @@
   },
   {
    "added": 0,
-   "hidden": 1,
+   "hidden": 0,
    "icon": "handshake",
    "link_to": "CRM",
    "link_type": "Sidebar",
@@ -87,7 +87,7 @@
   },
   {
    "added": 0,
-   "hidden": 1,
+   "hidden": 0,
    "icon": "headset",
    "link_to": "Support",
    "link_type": "Sidebar",

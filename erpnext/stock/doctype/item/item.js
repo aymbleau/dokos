@@ -858,6 +858,12 @@ $.extend(erpnext.item, {
 
 	render_item_prices: function (frm) {
 		if (frm.doc.__islocal) return;
+		// @dokos: the Dokos pricing dashboard (add_pricing_dashboard) is the visible pricing UI;
+		// this upstream view is kept but its field is hidden (item.json prices_html.hidden), so
+		// skip the redundant fetch/render. Do NOT toggle_display it back on — that resurrects the
+		// double pricing UI. The upstream permission gating below only matters where the field
+		// is actually shown (non-Dokos layouts).
+		if (frm.fields_dict["prices_html"].df.hidden) return;
 
 		if (!frappe.model.can_read("Item Price")) {
 			frm.toggle_display("prices_html", false);
@@ -885,8 +891,11 @@ $.extend(erpnext.item, {
 			},
 			on_row_click: (row) => frappe.set_route("Form", "Item Price", row.name),
 			get_data() {
+				// @dokos: pass the row cap explicitly — get_item_prices is shared with the Dokos
+				// pricing dashboard, which needs every price, so no limit means "no cap" (and
+				// has_more always false, i.e. no "View All Prices" link).
 				return frappe
-					.xcall("erpnext.stock.doctype.item.item.get_item_prices", { item_code })
+					.xcall("erpnext.stock.doctype.item.item.get_item_prices", { item_code, limit: 10 })
 					.then((r) => {
 						this._has_more = r.has_more;
 						return r.prices;

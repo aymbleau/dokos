@@ -25,7 +25,7 @@
   "defaults_tab",
   "default_currency",
   "default_bank_account",
-  "column_break_14",
+  "column_break_yvyu",
   "default_price_list",
   "contact_and_address_tab",
   "address_contacts",
@@ -226,6 +226,7 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_import_template": 1,
+   "is_personal_identification_data": 1,
    "label": "Tax ID"
   },
   {
@@ -341,6 +342,7 @@
    "fieldtype": "Read Only",
    "hidden": 1,
    "in_global_search": 1,
+   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "no_copy": 1,
    "options": "Mobile"
@@ -351,6 +353,7 @@
    "fieldtype": "Read Only",
    "hidden": 1,
    "in_global_search": 1,
+   "is_personal_identification_data": 1,
    "label": "Email Id",
    "no_copy": 1,
    "options": "Email"
@@ -794,7 +797,8 @@
    "unique": 1
   }
  ],
- "icon": "user-round",
+ "grid_page_length": 50,
+ "icon": "user-star",
  "idx": 363,
  "image_field": "image",
  "index_web_pages_for_search": 1,

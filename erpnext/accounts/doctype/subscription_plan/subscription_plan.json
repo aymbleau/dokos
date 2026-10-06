@@ -63,6 +63,7 @@
   }
  ],
  "icon": "calendar-sync",
+ "image_field": "portal_image",
  "links": [],
  "modified": "2024-03-27 13:10:47.998597",
  "modified_by": "Administrator",

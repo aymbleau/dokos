@@ -139,7 +139,7 @@
    "fieldtype": "Column Break"
   }
  ],
- "icon": "folder-lock",
+ "icon": "calendar-range",
  "idx": 1,
  "is_submittable": 1,
  "links": [],

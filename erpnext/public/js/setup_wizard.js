@@ -153,13 +153,7 @@ erpnext.setup.slides_settings = [
 			{ fieldname: "fy_start_date", label: __("Financial Year Begins On"), fieldtype: "Date", reqd: 1 },
 			// end date should be hidden (auto calculated)
 			{ fieldname: "fy_end_date", label: __("End Date"), fieldtype: "Date", reqd: 1, hidden: 1 },
-			{ fieldtype: "Section Break" },
-			{
-				fieldname: "setup_demo",
-				label: __("Add demo data so you can explore"),
-				fieldtype: "Check",
-				description: __("You can delete it anytime."),
-			},
+			// @dokos: no "setup_demo" checkbox -- the demo-data stage is disabled in setup_wizard.py
 		],
 
 		onload: function (slide) {
@@ -364,6 +358,24 @@ erpnext.setup.slides_settings = [
 		},
 	},
 ];
+
+// Modules pre-selected on the persona slide based on the chosen industry.
+// Keys must match the persona_industry option values. Accounting is always on.
+erpnext.setup.industry_modules = {
+	Manufacturing: ["accounting", "stock", "manufacturing"],
+	Retail: ["accounting", "stock"],
+	"Wholesale / Distribution": ["accounting", "stock"],
+	"E-commerce": ["accounting", "stock"],
+	"Services / Consulting": ["accounting", "projects"],
+	"Construction / Real Estate": ["accounting", "stock", "projects"],
+	"Technology / Software": ["accounting", "projects"],
+	Healthcare: ["accounting", "stock"],
+	Education: ["accounting", "projects"],
+	Agriculture: ["accounting", "stock"],
+	"Food & Beverage": ["accounting", "stock", "manufacturing"],
+	"Non Profit": ["accounting", "projects"],
+	Other: ["accounting"],
+};
 
 // Source: https://en.wikipedia.org/wiki/Fiscal_year
 // default 1st Jan - 31st Dec

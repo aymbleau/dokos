@@ -218,6 +218,21 @@
    "indent": 0,
    "is_default_module": 0,
    "keep_closed": 0,
+   "label": "Stock Projection",
+   "link_to": "Stock Projection",
+   "link_type": "Report",
+   "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "added": 0,
+   "child": 1,
+   "collapsible": 1,
+   "hidden": 0,
+   "indent": 0,
+   "is_default_module": 0,
+   "keep_closed": 0,
    "label": "Stock Ageing",
    "link_to": "Stock Ageing",
    "link_type": "Report",
@@ -481,7 +496,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-04 22:30:00.000000",
+ "modified": "2026-10-06 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Stock",

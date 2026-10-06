@@ -1363,7 +1363,15 @@ def get_children(
 
 	# extra columns the tree views render as badges / clean labels
 	node_fields = {
-		"Account": ["root_type", "account_name", "account_number", "account_currency", "freeze_account"],
+		# @dokos: do_not_show_account_number feeds the tree's update dialog so a rename keeps the flag
+		"Account": [
+			"root_type",
+			"account_name",
+			"account_number",
+			"account_currency",
+			"freeze_account",
+			"do_not_show_account_number",
+		],
 		"Cost Center": ["cost_center_name", "cost_center_number"],
 	}
 	fields += node_fields.get(doctype, [])

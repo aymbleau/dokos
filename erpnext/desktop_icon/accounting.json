@@ -6,7 +6,7 @@
  "doctype": "Desktop Icon",
  "hidden": 0,
  "icon": "wallet",
- "icon_type": "Folder",
+ "icon_type": "Link",
  "idx": 1,
  "label": "Accounting",
  "link_to": "Accounting",

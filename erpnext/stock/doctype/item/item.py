@@ -20,7 +20,6 @@ from frappe.utils import (
 	get_link_to_form,
 	getdate,
 	now_datetime,
-	nowtime,
 	strip,
 )
 from frappe.utils.html_utils import clean_html
@@ -1654,6 +1653,8 @@ def get_child_warehouses(warehouse):
 	return get_child_warehouses(warehouse)
 
 
+# Row cap of the upstream item-prices view; item.js passes it as ``limit``.
+# @dokos: it is *not* a server-side default — the Dokos pricing dashboard calls without a limit.
 ITEM_PRICES_LIMIT = 10
 
 
@@ -1685,31 +1686,98 @@ def get_item_prices(
 		frappe.throw(_("Not permitted"), frappe.PermissionError)
 	today = getdate()
 
-	# get_list, not get_all: otherwise a caller restricted to one Price List sees every party's negotiated rate
-	prices = frappe.get_list(
-		"Item Price",
-		filters={"item_code": item_code, "docstatus": ["!=", 2]},
-		or_filters=[["valid_upto", "is", "not set"], ["valid_upto", ">=", today]],
-		fields=[
-			"name",
-			"price_list",
-			"price_list_rate",
-			"currency",
-			"uom",
-			"customer",
-			"supplier",
-			"buying",
-			"selling",
-			"valid_upto",
-		],
-		order_by="price_list",
-		limit=ITEM_PRICES_LIMIT + 1,
+	# @dokos: a plain `frappe.call` JSON-stringifies array args client-side, so `price_lists`
+	# arrives as a raw string, not a list; frappe.parse_json is a no-op when already a list.
+	price_lists = frappe.parse_json(price_lists) if price_lists else price_lists
+
+	ItemPrice = frappe.qb.DocType("Item Price")
+
+	base_query = (
+		frappe.qb.from_(ItemPrice)
+		.select(
+			ItemPrice.name,
+			ItemPrice.item_code,
+			ItemPrice.item_name,
+			ItemPrice.price_list,
+			ItemPrice.price_list_rate,
+			ItemPrice.currency,
+			ItemPrice.uom,
+			ItemPrice.packing_unit,
+			ItemPrice.customer,
+			ItemPrice.supplier,
+			ItemPrice.batch_no,
+			ItemPrice.company,
+			ItemPrice.buying,
+			ItemPrice.selling,
+			ItemPrice.valid_from,
+			ItemPrice.valid_upto,
+		)
+		.where(ItemPrice.docstatus != 2)
+		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
 	)
 
-	return {
-		"prices": prices[:ITEM_PRICES_LIMIT],
-		"has_more": len(prices) > ITEM_PRICES_LIMIT,
-	}
+	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
+	if doctype == "Supplier" and docname:
+		base_query = base_query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
+	elif doctype == "Customer" and docname:
+		base_query = base_query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
+	else:
+		if not item_code:
+			frappe.throw(_("Item Code is required"))
+		base_query = base_query.where(ItemPrice.item_code == item_code)
+
+	# @dokos: price-list-scoped, per-group-capped path used by the pricing dashboard. Each
+	# price list gets its own capped subquery (still filtered/permission-checked via
+	# base_query); the subqueries are combined with a single UNION ALL so this stays one
+	# round trip regardless of how many price lists are requested.
+	if price_lists is not None:
+		if not price_lists:
+			return {"prices": [], "has_more_by_price_list": {}}
+
+		row_limit = cint(price_list_row_limit) if price_list_row_limit else None
+		subqueries = []
+		for pl in price_lists:
+			pl_query = base_query.where(ItemPrice.price_list == pl).orderby(
+				ItemPrice.valid_from, order=Order.desc
+			)
+			if row_limit:
+				pl_query = pl_query.limit(row_limit + 1)
+			subqueries.append(pl_query)
+
+		combined = subqueries[0]
+		for pl_query in subqueries[1:]:
+			combined = combined.union_all(pl_query)
+		rows = combined.run(as_dict=True)
+
+		grouped = defaultdict(list)
+		for row in rows:
+			grouped[row.price_list].append(row)
+
+		prices = []
+		has_more_by_price_list = {}
+		for pl in price_lists:
+			pl_rows = grouped.get(pl, [])
+			if row_limit:
+				has_more_by_price_list[pl] = len(pl_rows) > row_limit
+				pl_rows = pl_rows[:row_limit]
+			else:
+				has_more_by_price_list[pl] = False
+			prices.extend(pl_rows)
+
+		return {"prices": prices, "has_more_by_price_list": has_more_by_price_list}
+
+	query = base_query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
+
+	# @dokos: the cap stays opt-in. Upstream's item-prices view asks for ITEM_PRICES_LIMIT rows and
+	# renders a "View All Prices" link from ``has_more``; the Dokos pricing dashboard groups every
+	# price per price list and passes no limit, so a default cap would silently truncate it.
+	if limit:
+		limit = cint(limit)
+		prices = query.limit(limit + 1).run(as_dict=True)
+		return {"prices": prices[:limit], "has_more": len(prices) > limit}
+
+	prices = query.run(as_dict=True)
+	return {"prices": prices, "has_more": False}
 
 
 @frappe.whitelist()

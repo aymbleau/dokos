@@ -46,13 +46,6 @@ def get(
 			).format(company)
 		)
 
-	if not frappe.db.exists("Account", account) and chart_name:
-		frappe.throw(
-			_("Account {0} does not exists in the dashboard chart {1}").format(
-				account, get_link_to_form("Dashboard Chart", chart_name)
-			)
-		)
-
 	if not company and not account:
 		frappe.throw(_("Company and account filters not set!"))
 	if not company:

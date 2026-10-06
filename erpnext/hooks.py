@@ -4,8 +4,8 @@ app_publisher = "Dokos SAS"
 app_description = """ERP made simple"""
 app_email = "hello@dokos.io"
 app_license = "GNU General Public License (v3)"
-source_link = "https://github.com/frappe/erpnext"
-app_logo_url = "/assets/erpnext/images/erpnext-logo.svg"
+source_link = "https://gitlab.com/dokos/dokos"  # @dokos: dokos repo, not upstream frappe/erpnext
+app_logo_url = "/assets/erpnext/images/dokos_logo.svg"  # @dokos: dokos logo, not erpnext-logo.svg
 app_home = "/desk/home"
 
 develop_version = "6.x.x-develop"
@@ -14,9 +14,9 @@ required_apps = ["payments"]
 add_to_apps_screen = [
 	{
 		"name": app_name,
-		"logo": "/assets/erpnext/images/erpnext-logo.svg",
+		"logo": "/assets/erpnext/images/dokos_logo.svg",  # @dokos: dokos logo, not erpnext-logo.svg
 		"title": app_title,
-		"route": app_home,
+		"route": "/desk",  # @dokos
 		"setup_wizard_text": "Let's give your business a home.",
 		"has_permission": "erpnext.check_app_permission",
 		"sequence_id": 1,
@@ -46,7 +46,6 @@ code_only_modules = {
 	"Maintenance": ["Quality Management"],
 }
 
-develop_version = "15.x.x-develop"
 
 app_include_js = "erpnext.bundle.js"
 app_include_css = "erpnext.bundle.css"

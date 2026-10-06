@@ -736,30 +736,6 @@
    "label": "Production Item Info"
   },
   {
-   "fieldname": "additional_costs_section",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "non_stock_items",
-   "fieldtype": "Table",
-   "is_virtual": 1,
-   "label": "Additional Costs (as per BOM)",
-   "options": "Work Order Additional Item",
-   "read_only": 1
-  },
-  {
-   "fieldname": "secondary_items_section",
-   "fieldtype": "Section Break"
-  },
-  {
-   "fieldname": "secondary_items",
-   "fieldtype": "Table",
-   "is_virtual": 1,
-   "label": "Secondary Items (as per BOM)",
-   "options": "Work Order Additional Item",
-   "read_only": 1
-  },
-  {
    "fieldname": "column_break_dqlq",
    "fieldtype": "Column Break"
   },

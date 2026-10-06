@@ -99,11 +99,48 @@
    "options": "Quality Goal Objective"
   },
   {
-   "fieldname": "goal",
-   "fieldtype": "Data",
-   "label": "Goal",
-   "reqd": 1,
-   "unique": 1
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "reviews_tab",
+   "fieldtype": "Tab Break",
+   "label": "Reviews"
+  },
+  {
+   "fieldname": "quality_reviews_html",
+   "fieldtype": "HTML",
+   "label": "Quality Reviews"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "monitoring_tab",
+   "fieldtype": "Tab Break",
+   "label": "Monitoring"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "section_break_uuzw",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "risks_tab",
+   "fieldtype": "Tab Break",
+   "label": "Risks"
+  },
+  {
+   "fieldname": "risks_html",
+   "fieldtype": "HTML",
+   "label": "Risks HTML"
+  },
+  {
+   "fieldname": "section_break_mfcp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "risks",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Risks",
+   "options": "Quality Goal Risks"
   }
  ],
  "icon": "target",

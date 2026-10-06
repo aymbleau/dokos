@@ -310,8 +310,6 @@
    "allow_on_submit": 1,
    "fieldname": "project",
    "fieldtype": "Link",
-   "hide_days": 1,
-   "hide_seconds": 1,
    "label": "Project",
    "oldfieldname": "project_name",
    "oldfieldtype": "Link",
@@ -402,8 +400,6 @@
    "depends_on": "eval:doc.docstatus==0",
    "fieldname": "set_posting_time",
    "fieldtype": "Check",
-   "hide_days": 1,
-   "hide_seconds": 1,
    "in_import_template": 1,
    "label": "Edit Posting Date and Time",
    "print_hide": 1
@@ -462,8 +458,6 @@
    "allow_on_submit": 1,
    "fieldname": "po_no",
    "fieldtype": "Data",
-   "hide_days": 1,
-   "hide_seconds": 1,
    "in_global_search": 1,
    "label": "Customer's Purchase Order",
    "no_copy": 1,
@@ -502,8 +496,6 @@
   {
    "fieldname": "contact_person",
    "fieldtype": "Link",
-   "hide_days": 1,
-   "hide_seconds": 1,
    "label": "Contact Person",
    "options": "Contact",
    "print_hide": 1

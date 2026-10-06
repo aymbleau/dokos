@@ -496,6 +496,21 @@ develop builders emit, and _espresso.scss carries the matching es-* styles on v5
 - erpnext.bundle.js / .scss keep importing the façade and the shared layer   -> HERE (TestDokosEspressoUI)
 - migrated component stylesheets stay off legacy colour vars / hex literals  -> HERE (TestDokosEspressoUI)
 - the status -> theme map keeps the design-review decisions                  -> HERE (TestDokosEspressoUI)
+
+v16 "polished" roll-up (upstream #59443, MR !12293) -- all -> HERE (TestDokosV16PolishedPort)
+- no JSON-only doctype orphans (Process Subscription, Subscription Settings, Cashier Closing,
+  Transaction Deletion Record re-added by upstream icon/description sweeps -> migrate crash)
+- hooks: single develop_version "6.x.x-develop", apps-screen logo dokos_logo.svg
+- DocType JSON fork properties: POS Invoice / POS Opening Entry is_sealed (NF525), Payment
+  Ledger Entry is_submittable, Subscription Plan image_field, PII flags on party/employee fields
+- Subscription / Quality Goal keep their fork fields (resolve-conflict amputation)
+- Work Order tables resolve (develop-only "Work Order Additional Item" not ported)
+- setup/workspace/dokos_settings stays "Dokos Settings"
+- CRM and Support stay visible on the erpnext dock (a3059798b8)
+- Sidebar records keep dokos-only links (Accounting Journal, FEC, SEPA, bank-reconciliation,
+  Quality Risk, Stock Projection, Recurrence Period) and link only existing doctypes
+- get_item_prices keeps Customer/Supplier routing -> TestDokosItemPricingDashboard
+- setup wizard: capture_user_persona defined, erpnext.setup.industry_modules in setup_wizard.js
 """
 
 import ast
@@ -7992,3 +8007,122 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 		self.assertEqual(themes.get("partially paid"), "amber")
 		self.assertEqual(themes.get("paid"), "green")
 		self.assertEqual(themes.get("overdue"), "red")
+
+
+class TestDokosV16PolishedPort(ERPNextTestSuite):
+	"""Port of upstream frappe/erpnext#59443 ("version-16 polished", MR !12293).
+
+	The 54-commit v16 UX roll-up was written against stock ERPNext and, on v5-dev, re-added
+	JSON-only orphans of doctypes Dokos removed (migrate died with "Module import failed for
+	Process Subscription"), rebranded hooks.py, and reverted untagged DocType-JSON fork
+	properties, the Dokos Settings workspace and the dokos-only sidebar entries. These guards
+	read the shipped files, so they turn red on the next port without needing a migrate."""
+
+	APP = Path(frappe.get_app_path("erpnext"))
+
+	def load(self, *parts):
+		return json.loads(self.APP.joinpath(*parts).read_text())
+
+	def fields(self, module, doctype):
+		meta = self.load(module, "doctype", doctype, f"{doctype}.json")
+		return {df["fieldname"]: df for df in meta.get("fields", [])}, meta
+
+	def test_no_json_only_doctype_orphans(self):
+		# @dokos: a doctype JSON with no controller module crashes `bench migrate`
+		# ("Module import failed for <DocType>") -- the removed Process Subscription,
+		# Subscription Settings, Cashier Closing and Transaction Deletion Record came back
+		# this way when upstream touched their icons/descriptions.
+		orphans = [
+			str(path.relative_to(self.APP))
+			for path in self.APP.glob("*/doctype/*/*.json")
+			if path.stem == path.parent.name and not path.with_suffix(".py").exists()
+		]
+		self.assertEqual(orphans, [], "@dokos: JSON-only doctype orphans re-added by a port")
+
+	def test_hooks_keep_dokos_identity(self):
+		# @dokos: the port appended upstream's `develop_version = "15.x.x-develop"` (shadowing
+		# dokos' value) and pointed the apps screen at the missing erpnext-logo.svg.
+		source = (self.APP / "hooks.py").read_text()
+		self.assertEqual(len(re.findall(r"^develop_version\s*=", source, re.M)), 1)
+		from erpnext import hooks
+
+		self.assertEqual(hooks.develop_version, "6.x.x-develop")
+		self.assertTrue(hooks.add_to_apps_screen[0]["logo"].endswith("/dokos_logo.svg"))
+
+	def test_doctype_json_fork_properties(self):
+		# @dokos: untagged DocType-JSON properties the upstream JSON re-export reverted.
+		self.assertEqual(self.fields("accounts", "pos_invoice")[1].get("is_sealed"), 1)
+		self.assertEqual(self.fields("accounts", "pos_opening_entry")[1].get("is_sealed"), 1)
+		self.assertEqual(self.fields("accounts", "payment_ledger_entry")[1].get("is_submittable"), 1)
+		self.assertEqual(self.fields("accounts", "subscription_plan")[1].get("image_field"), "portal_image")
+		pii = {
+			("selling", "customer"): ("tax_id", "mobile_no", "email_id"),
+			("buying", "supplier"): ("tax_id", "mobile_no"),
+			("crm", "lead"): ("email_id", "mobile_no", "first_name", "last_name"),
+			("setup", "employee"): ("last_name", "cell_number", "personal_email", "company_email"),
+		}
+		for (module, doctype), names in pii.items():
+			fields = self.fields(module, doctype)[0]
+			for name in names:
+				self.assertEqual(
+					fields[name].get("is_personal_identification_data"), 1, f"{doctype}.{name} PII flag"
+				)
+
+	def test_resolved_doctypes_keep_their_fork_fields(self):
+		# @dokos: resolve-conflict deleted these fork fields but left them in field_order.
+		for module, doctype, names in (
+			("accounts", "subscription", ("subscription_state", "grand_total", "outstanding_amount")),
+			("quality_management", "quality_goal", ("risks", "risks_tab", "reviews_tab", "monitoring_tab")),
+		):
+			fields, meta = self.fields(module, doctype)
+			self.assertTrue(set(names) <= set(fields), f"{doctype} lost fork fields")
+			self.assertEqual([f for f in meta["field_order"] if f not in fields], [], doctype)
+			self.assertEqual(len(meta["fields"]), len(fields), f"{doctype} has duplicate fields")
+
+	def test_work_order_tables_resolve(self):
+		# @dokos: #59228 added Work Order tables on "Work Order Additional Item", a doctype that
+		# exists only on develop; a Table field on a missing doctype breaks migrate.
+		for df in self.fields("manufacturing", "work_order")[0].values():
+			if df.get("fieldtype") in ("Table", "Table MultiSelect"):
+				self.assertTrue(frappe.db.exists("DocType", df["options"]), df["fieldname"])
+
+	def test_dokos_settings_workspace_kept(self):
+		# @dokos: the port overwrote dokos_settings.json with upstream's "ERPNext Settings".
+		workspace = self.load("setup", "workspace", "dokos_settings", "dokos_settings.json")
+		self.assertEqual(workspace["name"], "Dokos Settings")
+
+	def test_dock_keeps_crm_and_support_visible(self):
+		# @dokos: upstream hides CRM and Support on the dock (#59208, develop moves them to
+		# separate apps); dokos ships curated CRM and Support sidebars on v5 (a3059798b8).
+		dock = {item["title"]: item for item in self.load("dock", "erpnext", "erpnext.json")["items"]}
+		for title in ("CRM", "Support"):
+			self.assertEqual(dock[title]["hidden"], 0, f"{title} hidden on the dock")
+
+	def test_sidebars_keep_dokos_entries(self):
+		# @dokos: #58476 shipped upstream Sidebar records over the converted dokos sidebars
+		# (dokos!12340), dropping every dokos-only link.
+		expected = {
+			("accounts", "accounts"): {"Accounting Journal", "FEC Import", "Sepa Mandate", "bank-reconciliation"},
+			("quality_management", "quality"): {"Quality Risk"},
+			("stock", "stock"): {"Stock Projection"},
+			("selling", "selling"): {"Recurrence Period"},
+		}
+		for (module, name), links in expected.items():
+			sidebar = self.load(module, "sidebar", name, f"{name}.json")
+			present = {item.get("link_to") for item in sidebar["items"]}
+			self.assertTrue(links <= present, f"{name} sidebar lost {links - present}")
+
+	def test_sidebar_links_resolve(self):
+		# @dokos: links to doctypes Dokos removed (Subscription Settings, Transaction
+		# Deletion Record) render as dead entries.
+		for path in self.APP.glob("*/sidebar/*/*.json"):
+			for item in json.loads(path.read_text())["items"]:
+				if item.get("type") == "Link" and item.get("link_type") == "DocType":
+					self.assertTrue(frappe.db.exists("DocType", item["link_to"]), f"{path.name}: {item['link_to']}")
+
+	def test_setup_wizard_names_resolve(self):
+		# @dokos: the port referenced capture_user_persona / setup_demo without defining them.
+		from erpnext.setup.setup_wizard import setup_wizard
+
+		self.assertTrue(hasattr(setup_wizard, "capture_user_persona"))
+		self.assertIn("erpnext.setup.industry_modules", (self.APP / "public/js/setup_wizard.js").read_text())
