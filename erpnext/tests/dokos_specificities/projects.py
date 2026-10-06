@@ -417,3 +417,27 @@ class TestDokosProjectFormUXPort(ERPNextTestSuite):
 		for fieldname in ("customer", "expected_end_date"):
 			with self.subTest(fieldname=fieldname):
 				self.assertTrue(fields[fieldname].get("in_preview"))
+
+
+class TestDokosTaskProgressMessageNotPythonFormat(ERPNextTestSuite):
+	"""@dokos: Task.validate_progress raises a msgid without "%". Babel flags any msgid containing
+	"% f" (e.g. "Progress % for ...") as python-format, and the catalog check then rejects a
+	translation that drops the spec. Dokos reworded it to "Progress percentage ...". PR #59870
+	widened the check to refuse negative progress and pasted upstream's "Progress % for a task
+	must be between 0 and 100." back."""
+
+	def test_progress_msgid_is_not_python_format(self):
+		from babel.messages.catalog import Message
+
+		from erpnext.projects.doctype.task import task as taskmod
+
+		doc = types.SimpleNamespace(progress=-5, status="Open")
+		with (
+			patch.object(taskmod, "_", side_effect=lambda msg: msg),
+			self.assertRaises(frappe.ValidationError) as cm,
+		):
+			taskmod.Task.validate_progress(doc)
+
+		msgid = str(cm.exception)
+		self.assertIn("between 0 and 100", msgid)
+		self.assertFalse(Message(msgid).python_format, msgid)

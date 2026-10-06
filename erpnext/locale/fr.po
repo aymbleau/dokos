@@ -60408,8 +60408,8 @@ msgid "Progress of the run"
 msgstr "Avancement du lot"
 
 #: erpnext/projects/doctype/task/task.py:173
-msgid "Progress percentage for a task cannot be more than 100."
-msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100."
+msgid "Progress percentage for a task must be between 0 and 100."
+msgstr "Le pourcentage d'avancement d'une tâche doit être compris entre 0 et 100."
 
 #. Label of the project (Link) field in DocType 'Account Closing Balance'
 #. Label of the project (Link) field in DocType 'Advance Taxes and Charges'
