@@ -149,7 +149,7 @@
    "link_fieldname": "procedure"
   }
  ],
- "modified": "2026-01-05 15:32:51.396381",
+ "modified": "2026-10-05 14:52:56.725983",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Procedure",
@@ -177,9 +177,15 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Desk User",
+   "role": "Quality Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Desk User"
   }
  ],
  "restrict_to_domain": "Quality",
