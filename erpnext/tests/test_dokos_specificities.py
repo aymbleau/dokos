@@ -570,6 +570,8 @@ Projects
   expected_end_date (PR #59586 "Project UX cleanup")
                                                              -> HERE (TestDokosProjectFormUXPort)
   + inline // @dokos in projects/doctype/project/project.js
+- Task.validate_progress msgid stays free of "% f" (babel python-format) after PR #59870
+  re-imported "Progress % for a task ..."                     -> HERE (TestDokosTaskProgressMessageNotPythonFormat)
 
 Structural guards (cheap signals that would have caught the original drops)
 - general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
@@ -1085,6 +1087,7 @@ from erpnext.tests.dokos_specificities.projects import (
 	TestDokosProjectFormUXPort,
 	TestDokosProjectPortalTemplates,
 	TestDokosProjectTasksFromSalesOrder,
+	TestDokosTaskProgressMessageNotPythonFormat,
 	TestDokosTimesheetTimeLogs,
 	TestDokosWeeklyTimesheetBucketing,
 )
@@ -1269,6 +1272,7 @@ __all__ = [
 	"TestDokosSupplierScorecardRefresh",
 	"TestDokosTaxModel",
 	"TestDokosTaxServiceTaxCategory",
+	"TestDokosTaskProgressMessageNotPythonFormat",
 	"TestDokosTimesheetTimeLogs",
 	"TestDokosTransactionDeletionRecordRemoved",
 	"TestDokosTwentyFourHourClock",

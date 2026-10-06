@@ -187,7 +187,8 @@ class Task(NestedSet):
 
 	def validate_progress(self):
 		if not 0 <= flt(self.progress) <= 100:
-			frappe.throw(_("Progress % for a task must be between 0 and 100."))
+			# @dokos: no "%" in the msgid: babel reads "% f" as a python-format spec and the catalog check rejects translations that drop it
+			frappe.throw(_("Progress percentage for a task must be between 0 and 100."))
 
 		if self.status == "Completed":
 			self.progress = 100
