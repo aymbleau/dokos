@@ -543,6 +543,8 @@ Purchase Invoice hold (PR #57825)
   removed module-level make_all_scorecards(name) (PR #56703 recursion-guard port) -> HERE (TestDokosSupplierScorecardRefresh)
 - No module imports the removed module-level make_all_scorecards (PR #59079 test-import paste)
   -> HERE (TestDokosSupplierScorecardRefresh)
+- No module-level twin of make_all_scorecards creates scorecard periods (PR #59869 port moved
+  on_update/refresh onto create_scorecard_periods) -> HERE (TestDokosSupplierScorecardRefresh)
 
 Manufacturing
 - BOM secondary-item costing keys the own-cost branch on `valuation_type` (#58431) and lets the

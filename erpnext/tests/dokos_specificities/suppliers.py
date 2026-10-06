@@ -108,22 +108,19 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 		scheduler ran the inclusive one, then on_update re-ran the exclusive one, which did not
 		see the just-created (d, d) period and *manufactured the duplicate the PR set out to fix*.
 
-		So assert the overlap check on the Document method itself is inclusive.
+		So assert the overlap check on the Document method itself is inclusive. Since PR #59869
+		the method delegates the check to supplier_scorecard_period.get_overlapping_period_end, so
+		the guard follows that call when the method no longer filters inline.
 		"""
 		from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import SupplierScorecard
+		from erpnext.buying.doctype.supplier_scorecard_period.supplier_scorecard_period import (
+			get_overlapping_period_end,
+		)
 
-		src = textwrap.dedent(inspect.getsource(SupplierScorecard.make_all_scorecards))
-		ops = {
-			key.value: node.elts[0].value
-			for node in ast.walk(ast.parse(src))
-			if isinstance(node, ast.Dict)
-			for key, node in zip(node.keys, node.values, strict=True)
-			if isinstance(key, ast.Constant)
-			and key.value in ("start_date", "end_date")
-			and isinstance(node, ast.List)
-			and node.elts
-			and isinstance(node.elts[0], ast.Constant)
-		}
+		method_src = textwrap.dedent(inspect.getsource(SupplierScorecard.make_all_scorecards))
+		ops = _period_overlap_ops(method_src)
+		if not ops and _calls(method_src, "get_overlapping_period_end"):
+			ops = _period_overlap_ops(inspect.getsource(get_overlapping_period_end))
 		self.assertEqual(
 			ops,
 			{"start_date": "<=", "end_date": ">="},
@@ -132,6 +129,27 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 			"(upstream #57115). Exclusive bounds re-create the period on every save. If this is "
 			"red, the fix was most likely applied to a reintroduced module-level twin instead of "
 			"to this method — the live path.",
+		)
+
+	def test_no_module_level_twin_creates_scorecard_periods(self):
+		# @dokos: PR #59869 kept the @dokos method but added a module-level twin
+		# (create_scorecard_periods + make_all_scorecards(docname)), moved on_update and
+		# refresh_scorecards onto it, and landed the PR's period fixes there only. The method
+		# stayed, so the other guards could not see that it was dead. Only the method may create
+		# periods: no module-level function of the controller may call the period mapper.
+		from erpnext.buying.doctype.supplier_scorecard import supplier_scorecard as scmod
+
+		tree = ast.parse(inspect.getsource(scmod))
+		offenders = [
+			node.name
+			for node in tree.body
+			if isinstance(node, ast.FunctionDef) and _calls(ast.unparse(node), "make_supplier_scorecard")
+		]
+		self.assertEqual(
+			offenders,
+			[],
+			"these module-level functions create Supplier Scorecard Periods next to the @dokos "
+			"SupplierScorecard.make_all_scorecards() method; port the fix onto the method instead",
 		)
 
 	def test_no_module_imports_the_removed_module_level_make_all_scorecards(self):
@@ -159,3 +177,28 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 			"these files import module-level make_all_scorecards (removed in dokos) -> ImportError; "
 			"call the SupplierScorecard.make_all_scorecards() method instead",
 		)
+
+
+def _calls(source, name):
+	return any(
+		isinstance(node, ast.Call)
+		and (
+			(isinstance(node.func, ast.Name) and node.func.id == name)
+			or (isinstance(node.func, ast.Attribute) and node.func.attr == name)
+		)
+		for node in ast.walk(ast.parse(textwrap.dedent(source)))
+	)
+
+
+def _period_overlap_ops(source):
+	return {
+		key.value: value.elts[0].value
+		for node in ast.walk(ast.parse(textwrap.dedent(source)))
+		if isinstance(node, ast.Dict)
+		for key, value in zip(node.keys, node.values, strict=True)
+		if isinstance(key, ast.Constant)
+		and key.value in ("start_date", "end_date")
+		and isinstance(value, ast.List)
+		and value.elts
+		and isinstance(value.elts[0], ast.Constant)
+	}
