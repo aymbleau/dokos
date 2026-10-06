@@ -216,15 +216,15 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		logo_path = os.path.join(frappe.get_app_path("erpnext"), "public/images/dokos_logo.svg")
 		self.assertTrue(os.path.exists(logo_path), "dokos_logo.svg missing from erpnext/public/images")
 
-	def test_hooks_apps_screen_keeps_dokos_logo_and_route(self):
-		# @dokos: the apps-screen entry carries the dokos logo and the "/desk" route. PR #59709
-		# (setup-wizard copy) re-imported upstream's block and pointed it at erpnext-logo.svg,
-		# which does not exist in this fork, and at app_home.
+	def test_hooks_apps_screen_keeps_dokos_logo(self):
+		# @dokos: the apps-screen entry carries the dokos logo. PR #59709 (setup-wizard copy)
+		# re-imported upstream's block and pointed it at erpnext-logo.svg, which does not exist
+		# in this fork. The route stays upstream's app_home: "/desk" is the apps screen itself,
+		# so the Dokos tile would route to the page it is on and do nothing.
 		from erpnext import hooks
 
 		entry = next(app for app in hooks.add_to_apps_screen if app["name"] == "erpnext")
 		self.assertEqual(entry["logo"], "/assets/erpnext/images/dokos_logo.svg")
-		self.assertEqual(entry["route"], "/desk")
 
 	def test_setup_wizard_has_no_demo_data_stage(self):
 		# @dokos: dokos ships no demo-data stage (setup_demo is commented out in setup_wizard.py and
