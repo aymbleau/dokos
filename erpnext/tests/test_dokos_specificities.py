@@ -8048,6 +8048,8 @@ class TestDokosV16PolishedPort(ERPNextTestSuite):
 
 		self.assertEqual(hooks.develop_version, "6.x.x-develop")
 		self.assertTrue(hooks.add_to_apps_screen[0]["logo"].endswith("/dokos_logo.svg"))
+		# "/desk" is the apps screen itself: the Dokos tile would route to the page it is on.
+		self.assertEqual(hooks.add_to_apps_screen[0]["route"], hooks.app_home)
 
 	def test_doctype_json_fork_properties(self):
 		# @dokos: untagged DocType-JSON properties the upstream JSON re-export reverted.
@@ -8102,7 +8104,12 @@ class TestDokosV16PolishedPort(ERPNextTestSuite):
 		# @dokos: #58476 shipped upstream Sidebar records over the converted dokos sidebars
 		# (dokos!12340), dropping every dokos-only link.
 		expected = {
-			("accounts", "accounts"): {"Accounting Journal", "FEC Import", "Sepa Mandate", "bank-reconciliation"},
+			("accounts", "accounts"): {
+				"Accounting Journal",
+				"FEC Import",
+				"Sepa Mandate",
+				"bank-reconciliation",
+			},
 			("quality_management", "quality"): {"Quality Risk"},
 			("stock", "stock"): {"Stock Projection"},
 			("selling", "selling"): {"Recurrence Period"},
@@ -8118,7 +8125,9 @@ class TestDokosV16PolishedPort(ERPNextTestSuite):
 		for path in self.APP.glob("*/sidebar/*/*.json"):
 			for item in json.loads(path.read_text())["items"]:
 				if item.get("type") == "Link" and item.get("link_type") == "DocType":
-					self.assertTrue(frappe.db.exists("DocType", item["link_to"]), f"{path.name}: {item['link_to']}")
+					self.assertTrue(
+						frappe.db.exists("DocType", item["link_to"]), f"{path.name}: {item['link_to']}"
+					)
 
 	def test_setup_wizard_names_resolve(self):
 		# @dokos: the port referenced capture_user_persona / setup_demo without defining them.
