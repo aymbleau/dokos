@@ -16,6 +16,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import inspect
+from unittest.mock import patch
 
 import frappe
 
@@ -80,3 +81,16 @@ class TestDokosAccountsServiceExtraction(ERPNextTestSuite):
 
 		src = inspect.getsource(advances.create_advance_and_reconcile)
 		self.assertEqual(src.count('tax_category=doc.get("tax_category")'), 2)
+
+	def test_sales_invoice_recomputes_contribution_on_update_after_submit(self):
+		"""Sales team rows stay editable after submit in dokos, so the allocated amounts and
+		incentives must be recomputed when the invoice is updated. The #59876 port overwrote
+		this call with upstream's version of the method."""
+		si = frappe.new_doc("Sales Invoice")
+		with (
+			patch.object(si, "calculate_contribution") as calculate_contribution,
+			patch.object(si, "check_if_fields_updated", return_value=False),
+		):
+			si.on_update_after_submit()
+
+		calculate_contribution.assert_called_once_with()
