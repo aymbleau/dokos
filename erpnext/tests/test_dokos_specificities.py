@@ -202,6 +202,7 @@ Multi-currency FX convergence port (PR #59144, MR !11964)
 Whitelisted-method permission scoping port (PR #59100, MR !11904)
 - pos_invoice.get_stock_availability keeps the product_bundle param -> HERE (TestDokosPermissionScopingPort)
 - selling_controller imports GROSS_PROFIT_CALCULATION_RULES / MANUAL_COST_PRICE_RULE
+  (dropped again by the UOM-restriction port, PR #59754, MR !12308)
                                                             -> HERE (TestDokosPermissionScopingPort)
 - get_bin_details returns {} for an empty item_code (untagged until MR !11904)
                                                             -> HERE (TestDokosPermissionScopingPort)
