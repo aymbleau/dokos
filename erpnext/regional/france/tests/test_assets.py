@@ -9,16 +9,19 @@ from erpnext.assets.doctype.asset.test_asset import (
 from erpnext.assets.doctype.asset_depreciation_schedule.asset_depreciation_schedule import (
 	get_depr_schedule,
 )
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
-from erpnext.tests.utils import ERPNextTestSuite
 
 
-class TestAssetForFrance(ERPNextTestSuite):
-	def setUp(self):
-		super().setUp()
-		company = "_Test French Company"
-		create_company(**dict(company_name=company, country="France", currency="EUR"))
+class TestAssetForFrance(FrenchCompanyTestCase):
+	COMPANY = "_Test French Company"
+	CHART_OF_ACCOUNTS = "Standard"
+
+	@classmethod
+	def setup_class_fixtures(cls):
+		company = cls.COMPANY
+		# the receipt below was always made before the site country is set
+		frappe.flags.country = None
 		set_depreciation_settings_in_company(company)
 
 		if not frappe.db.exists("Asset Category", "Computers"):
@@ -50,10 +53,6 @@ class TestAssetForFrance(ERPNextTestSuite):
 		)
 		frappe.flags.country = "France"
 
-	def tearDown(self):
-		clear_france_regional_settings()
-		super().tearDown()
-
 	def test_schedule_for_prorated_straight_line_method(self):
 		asset = create_asset(
 			calculate_depreciation=1,
@@ -84,24 +83,6 @@ class TestAssetForFrance(ERPNextTestSuite):
 		]
 
 		self.assertEqual(schedules, expected_schedules)
-
-
-def create_company(**args):
-	frappe.local.flags.ignore_chart_of_accounts = False
-	args = frappe._dict(args)
-	frappe.delete_doc("Company", args.company_name, force=True)
-	company = frappe.get_doc(
-		{
-			"doctype": "Company",
-			"company_name": args.company_name,
-			"country": args.country,
-			"default_currency": args.currency,
-			"chart_of_accounts": args.chart_of_accounts or "Standard",
-			"siren_number": frappe.generate_hash(length=9),
-		}
-	)
-	company.insert(ignore_if_duplicate=True)
-	return company.name
 
 
 def set_depreciation_settings_in_company(company):

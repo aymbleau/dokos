@@ -6,8 +6,7 @@ from frappe.utils import add_days, getdate, today
 
 from erpnext.accounts.utils import get_fiscal_year
 from erpnext.regional.france.opening_balances import get_opening_block
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings, post_gl_entries
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase, post_gl_entries
 from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritures_comptables import (
 	get_fec_analytics,
 	get_fec_anomalies,
@@ -15,41 +14,34 @@ from erpnext.regional.report.fichier_des_ecritures_comptables.fichier_des_ecritu
 	get_result,
 	validate_before_export,
 )
-from erpnext.tests.utils import ERPNextTestSuite
 
 COMPANY = "_Test French FEC Company"
 
 
-class TestFichierDesEcrituresComptables(ERPNextTestSuite):
+class TestFichierDesEcrituresComptables(FrenchCompanyTestCase):
 	"""Tests for the FEC (Fichier des Écritures Comptables) DGFiP-compliant export."""
+
+	COMPANY = COMPANY
+
+	@classmethod
+	def setup_class_fixtures(cls):
+		cls.fiscal_year, cls.fy_start, cls.fy_end = get_fiscal_year(today(), company=COMPANY)
+		cls.closing_journal = cls._ensure_accounting_journal("OD", "Opérations Diverses", "Miscellaneous")
+		cls.opening_journal = cls._ensure_accounting_journal("AN", "À-nouveaux", "Opening")
 
 	def setUp(self):
 		super().setUp()
-		create_company(
-			company_name=COMPANY,
-			country="France",
-			currency="EUR",
-			chart_of_accounts="Plan Comptable Général",
-		)
-		frappe.flags.country = "France"
-		self.abbr = frappe.db.get_value("Company", COMPANY, "abbr")
-		self.fiscal_year, self.fy_start, self.fy_end = get_fiscal_year(today(), company=COMPANY)
-		self.closing_journal = self._ensure_accounting_journal("OD", "Opérations Diverses", "Miscellaneous")
-		self.opening_journal = self._ensure_accounting_journal("AN", "À-nouveaux", "Opening")
 		# The à-nouveaux only reach the file once the previous exercice is closed, so a
 		# company exporting a compliant full-year FEC has closed it. Tests about the
 		# withholding itself call _reopen_previous_exercice.
 		self.previous_closing = self._close_previous_exercice()
 
-	def tearDown(self):
-		super().tearDown()
-		clear_france_regional_settings()
-
 	# -------------------------------------------------------------------------
 	# Helpers
 	# -------------------------------------------------------------------------
 
-	def _ensure_accounting_journal(self, code, name, journal_type):
+	@classmethod
+	def _ensure_accounting_journal(cls, code, name, journal_type):
 		doc = frappe.get_doc(
 			{
 				"doctype": "Accounting Journal",

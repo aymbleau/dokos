@@ -15,9 +15,7 @@ from erpnext.regional.france.chart_of_accounts import (
 	default_account_numbers,
 )
 from erpnext.regional.france.journal_entry_templates import get_default_journal_entry_templates
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase, create_company
 
 #: VAT rate accounts come from country_wise_tax.json, not from the chart.
 TAX_SETUP_ACCOUNTS = ("445620", "445720")
@@ -46,10 +44,11 @@ def chart_accounts(chart):
 	return accounts
 
 
-class TestFrenchChartOfAccounts(ERPNextTestSuite):
-	def tearDown(self):
-		super().tearDown()
-		clear_france_regional_settings()
+class TestFrenchChartOfAccounts(FrenchCompanyTestCase):
+	# the PCG company the patch and journal-entry tests share; the PCA one is built in its test
+	COMPANY = "_Test French Company CoA"
+	CHART_OF_ACCOUNTS = PCG
+	SITE_COUNTRY = None
 
 	def test_only_the_two_french_charts_are_offered(self):
 		from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import (
@@ -83,7 +82,9 @@ class TestFrenchChartOfAccounts(ERPNextTestSuite):
 		for chart in FRENCH_CHARTS:
 			for number, (account_type, root_type, _is_group) in chart_accounts(get_chart(chart)).items():
 				if account_type in expected_roots:
-					self.assertIn(root_type, expected_roots[account_type], f"{chart}: {number} {account_type}")
+					self.assertIn(
+						root_type, expected_roots[account_type], f"{chart}: {number} {account_type}"
+					)
 
 	def test_every_ledger_is_numbered_once(self):
 		for chart in FRENCH_CHARTS:
@@ -125,12 +126,7 @@ class TestFrenchChartOfAccounts(ERPNextTestSuite):
 					self.assertFalse(accounts[number][2], f"{spec['key']}: {number} is a group")
 
 	def test_reversal_accounts_accept_journal_entries(self):
-		company = create_company(
-			company_name="_Test French Company CoA",
-			country="France",
-			currency="EUR",
-			chart_of_accounts=PCG,
-		)
+		company = self.company
 		reversal = frappe.db.get_value("Account", {"company": company, "account_number": "7815"})
 		provision = frappe.db.get_value("Account", {"company": company, "account_number": "1518"})
 		self.assertEqual(frappe.db.get_value("Account", reversal, "account_type"), "Income Account")
@@ -164,7 +160,9 @@ class TestFrenchChartOfAccounts(ERPNextTestSuite):
 			self.assertEqual(frappe.db.get_value("Account", account, "account_number"), number, field)
 
 		self.assertTrue(
-			frappe.db.exists("Sales Taxes and Charges Template", {"company": company, "title": "TVA 20% Collectée"})
+			frappe.db.exists(
+				"Sales Taxes and Charges Template", {"company": company, "title": "TVA 20% Collectée"}
+			)
 		)
 		collected = frappe.db.get_value(
 			"Account", {"company": company, "account_number": "445720"}, "parent_account"
@@ -172,12 +170,7 @@ class TestFrenchChartOfAccounts(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Account", collected, "account_number"), "44571")
 
 	def test_patch_retypes_income_accounts(self):
-		company = create_company(
-			company_name="_Test French Company CoA",
-			country="France",
-			currency="EUR",
-			chart_of_accounts=PCG,
-		)
+		company = self.company
 		reversal = frappe.db.get_value("Account", {"company": company, "account_number": "7815"})
 		expense = frappe.db.get_value("Account", {"company": company, "account_number": "68112"})
 		frappe.db.set_value("Account", reversal, "account_type", "Depreciation")
@@ -188,12 +181,7 @@ class TestFrenchChartOfAccounts(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Account", expense, "account_type"), "Depreciation")
 
 	def test_patch_remaps_replaced_charts(self):
-		company = create_company(
-			company_name="_Test French Company CoA",
-			country="France",
-			currency="EUR",
-			chart_of_accounts=PCG,
-		)
+		company = self.company
 		frappe.db.set_value(
 			"Company", company, "chart_of_accounts", "France - Plan Comptable General 2025 avec code"
 		)
