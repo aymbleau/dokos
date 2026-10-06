@@ -115,13 +115,7 @@
   }
  ],
  "icon": "notebook-text",
- "links": [
-  {
-   "group": "Journal Entries",
-   "link_doctype": "Journal Entry",
-   "link_fieldname": "from_template"
-  }
- ],
+ "links": [],
  "modified": "2024-03-27 13:09:58.814734",
  "modified_by": "Administrator",
  "module": "Accounts",

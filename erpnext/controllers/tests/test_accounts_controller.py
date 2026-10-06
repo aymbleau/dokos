@@ -19,7 +19,6 @@ from erpnext.buying.doctype.purchase_order.test_purchase_order import (
 )
 from erpnext.controllers.accounts_controller import get_payment_term_details, get_payment_terms
 from erpnext.projects.doctype.project.test_project import make_project
-from erpnext.stock.doctype.item.test_item import create_item
 from erpnext.tests.permission_test_utils import (
 	as_user,
 	assert_refused_for_names,

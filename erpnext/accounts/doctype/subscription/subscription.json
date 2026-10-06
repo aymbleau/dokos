@@ -464,69 +464,11 @@
    "options": "\nTrial\nActive\nCancelled\nUnpaid\nPaid\nBillable\nBilling failed\nPayable\nDraft invoices\nCancelled and billable\nPending"
   },
   {
-   "fieldname": "subscription_state",
-   "fieldtype": "JSON",
-   "hidden": 1,
-   "label": "Subscription State"
-  },
-  {
-   "fieldname": "total",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "label": "Plans Total",
-   "read_only": 1
-  },
-  {
-   "description": "Recurring revenue for one billing period: after discounts, before taxes",
-   "fieldname": "net_total",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "label": "Net Total",
-   "read_only": 1
-  },
-  {
-   "fieldname": "grand_total",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "in_list_view": 1,
-   "label": "Grand Total",
-   "read_only": 1
-  },
-  {
-   "fieldname": "outstanding_amount",
-   "fieldtype": "Currency",
-   "hidden": 1,
-   "label": "Outstanding Amount",
-   "read_only": 1
-  },
-  {
-   "fieldname": "dates_section",
-   "fieldtype": "Section Break",
-   "hidden": 1,
-   "label": "Dates"
-  },
-  {
-   "fieldname": "column_break_mnkn",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "totals_section",
-   "fieldtype": "Section Break",
-   "hidden": 1,
-   "label": "Totals"
-  },
-  {
-   "fieldname": "column_break_bvzk",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_czaq",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "state_section",
-   "fieldtype": "Section Break",
-   "label": "State"
+   "depends_on": "eval:doc.generate_invoice_at === \"Days before the current subscription period\"",
+   "fieldname": "number_of_days",
+   "fieldtype": "Int",
+   "label": "Number of Days",
+   "mandatory_depends_on": "eval:doc.generate_invoice_at === \"Days before the current subscription period\""
   }
  ],
  "icon": "calendar-sync",

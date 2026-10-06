@@ -141,7 +141,7 @@ class TaxRule(Document):
 
 
 @frappe.whitelist()
-def get_party_details(party: str | None, party_type: str, args: dict | None = None):
+def get_party_details(party: str, party_type: str, args: dict | None = None):
 	if party_type in ("customer", "supplier"):
 		party_type = party_type.title()
 	if party:
@@ -173,31 +173,21 @@ def get_party_address_names(party, party_type, args=None) -> tuple:
 			if args.get(fieldname) and not isinstance(args.get(fieldname), str):
 				frappe.throw(_("Invalid address"), frappe.PermissionError)
 
-		if args.get("billing_address"):
-			billing_address = frappe.get_doc("Address", args.get("billing_address"))
-		if args.get("shipping_address"):
-			shipping_address = frappe.get_doc("Address", args.get("shipping_address"))
-	else:
-		billing_address_name = get_default_address(party_type, party)
-		shipping_address_name = get_default_address(party_type, party, "is_shipping_address")
-		if billing_address_name:
-			billing_address = frappe.get_doc("Address", billing_address_name)
-		if shipping_address_name:
-			shipping_address = frappe.get_doc("Address", shipping_address_name)
+		return args.get("billing_address"), args.get("shipping_address")
 
-	if billing_address:
-		out["billing_city"] = billing_address.city
-		out["billing_county"] = billing_address.county
-		out["billing_state"] = billing_address.state
-		out["billing_zipcode"] = billing_address.pincode
-		out["billing_country"] = billing_address.country
+	return (
+		get_default_address(party_type, party),
+		get_default_address(party_type, party, "is_shipping_address"),
+	)
 
-	if shipping_address:
-		out["shipping_city"] = shipping_address.city
-		out["shipping_county"] = shipping_address.county
-		out["shipping_state"] = shipping_address.state
-		out["shipping_zipcode"] = shipping_address.pincode
-		out["shipping_country"] = shipping_address.country
+
+def get_address_details(billing_address_name=None, shipping_address_name=None) -> dict:
+	out = {}
+	if billing_address_name:
+		out.update(get_address_fields(billing_address_name, "billing"))
+
+	if shipping_address_name:
+		out.update(get_address_fields(shipping_address_name, "shipping"))
 
 	return out
 

@@ -90,7 +90,6 @@ def get_stock_ledger_entries(report_filters):
 		"qty_after_transaction",
 		"batch_no",
 		"is_adjustment_entry",
-		"voucher_detail_no",
 	]
 
 	for field in ["warehouse", "item_code", "company"]:

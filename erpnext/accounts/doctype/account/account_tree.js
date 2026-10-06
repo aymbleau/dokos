@@ -351,13 +351,6 @@ frappe.treeview_settings["Account"] = {
 							label: __("Account Number"),
 							default: node.data.account_number,
 						},
-						// @dokos: update_account_number overwrites this flag, so carry the current value
-						{
-							fieldtype: "Check",
-							fieldname: "do_not_show_account_number",
-							label: __("Do not show account number in reports"),
-							default: node.data.do_not_show_account_number,
-						},
 					],
 					primary_action_label: __("Update"),
 					primary_action(values) {
@@ -369,8 +362,6 @@ frappe.treeview_settings["Account"] = {
 								name: node.label,
 								account_name: values.account_name,
 								account_number: values.account_number,
-								// @dokos
-								do_not_show_account_number_in_reports: values.do_not_show_account_number,
 							},
 							callback: function (r) {
 								if (r.exc) return;

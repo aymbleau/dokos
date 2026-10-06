@@ -24,7 +24,7 @@ def execute(filters=None):
 	include_uom = filters.get("include_uom")
 	columns = get_columns(filters)
 	items = get_items(filters)
-	if items == [] or not apply_permitted_warehouses(filters):
+	if items == []:
 		return columns, []
 
 	sl_entries = get_stock_ledger_entries(filters, items)

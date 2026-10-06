@@ -6,14 +6,11 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.permissions import has_user_permission
-from frappe.query_builder import Order
-from frappe.query_builder.functions import Sum
-from frappe.utils import cstr, flt
+from frappe.utils import cstr
 from frappe.utils.nestedset import get_descendants_of
-from pypika import analytics as an
 
 from erpnext import _refuse, require_user_permission
-from erpnext.stock.utils import get_stock_value_on
+from erpnext.stock.utils import get_stock_balance, get_stock_value_on
 
 
 class QuickStockBalance(Document):

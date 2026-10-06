@@ -99,22 +99,16 @@
    "options": "Quality Goal Objective"
   },
   {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "reviews_tab",
-   "fieldtype": "Tab Break",
-   "label": "Reviews"
-  },
-  {
-   "fieldname": "quality_reviews_html",
-   "fieldtype": "HTML",
-   "label": "Quality Reviews"
-  },
-  {
-   "depends_on": "eval:!doc.__islocal",
-   "fieldname": "monitoring_tab",
-   "fieldtype": "Tab Break",
-   "label": "Monitoring"
-  },
+   "fieldname": "goal",
+   "fieldtype": "Data",
+   "label": "Goal",
+   "reqd": 1,
+   "unique": 1
+  }
+ ],
+ "icon": "target",
+ "index_web_pages_for_search": 1,
+ "links": [
   {
    "depends_on": "eval:!doc.__islocal",
    "fieldname": "section_break_uuzw",
@@ -143,10 +137,7 @@
    "options": "Quality Goal Risks"
   }
  ],
- "icon": "target",
- "index_web_pages_for_search": 1,
- "links": [],
- "modified": "2026-10-05 16:00:00.000000",
+ "modified": "2026-10-05 14:52:57.768508",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Goal",

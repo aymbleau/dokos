@@ -435,6 +435,10 @@ class FIFOSlots:
 			return
 
 		if row.has_batch_no:
+			# a batch an Adjustment Entry changed arrives or leaves at its own value
+			if row.get("is_adjustment_entry"):
+				return
+
 			if flt(row.actual_qty) > 0:
 				self._revalue_reconciled_batch_slots(fifo_queue, batch_nos)
 			return

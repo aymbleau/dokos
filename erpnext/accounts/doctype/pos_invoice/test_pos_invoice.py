@@ -449,14 +449,14 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 		set_allow_partial_payment(self.pos_profile, 0)
 
 	def test_discounted_invoice_status(self):
-		set_allow_partial_payment(self.pos_profile, 1)
+		allow_partial_payment = self.pos_profile.allow_partial_payment
+		self.pos_profile.db_set("allow_partial_payment", 1)
+		self.addCleanup(self.pos_profile.db_set, "allow_partial_payment", allow_partial_payment)
 		pos_inv = create_pos_invoice(
 			pos_profile=self.pos_profile.name, rate=100, is_discounted=1, do_not_save=1
 		)
 		pos_inv.append("payments", {"mode_of_payment": "Cash", "amount": 90})
 		pos_inv.insert()
-		# @dokos: name_after_submit renames the invoice on submit, so link the discounting to the final name
-		pos_inv.submit()
 
 		# Seed the lookup records because Invoice Discounting only accepts Sales Invoice links.
 		discounting = frappe.get_doc(
@@ -476,8 +476,8 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 			docstatus=1,
 		).db_insert()
 
+		pos_inv.submit()
 		pos_inv.reload()
-		pos_inv.set_status()
 		self.assertEqual(pos_inv.docstatus, 1)
 		self.assertEqual(pos_inv.outstanding_amount, 10)
 		self.assertEqual(pos_inv.status, "Partly Paid and Discounted")
@@ -1109,15 +1109,13 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 		outside = create_pos_invoice(
 			customer="_Test Customer 1", pos_profile=self.pos_profile.name, do_not_submit=1
 		)
-		# @dokos: Sales User only reads the POS Invoices it owns, and an owner keeps those rights
-		# whatever its User Permissions say. Sales Manager reads every POS Invoice.
-		user = make_fenced_user("pos-merge-log-user@example.com", ["Sales Manager"])
+		user = make_fenced_user("pos-merge-log-user@example.com", ["Sales User"])
 
 		with as_user(user):
 			merge_log = make_merge_log([{"name": outside.name}])
 		self.assertEqual(merge_log.get("customer"), "_Test Customer 1")
 
-		make_fenced_user(user, ["Sales Manager"], [("Customer", "_Test Customer")])
+		make_fenced_user(user, ["Sales User"], [("Customer", "_Test Customer")])
 		with as_user(user):
 			merge_log = make_merge_log([{"name": inside.name}])
 			self.assertEqual(merge_log.get("customer"), "_Test Customer")
@@ -1138,43 +1136,6 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 				return {"invoices": [{"name": name}]}
 
 			assert_refused_for_names(self, make_merge_log, build_kwargs, [], caller_supplied=True)
-
-	def test_serial_and_batch_item_with_only_batch_in_fields(self):
-		from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
-			get_batch_from_bundle,
-		)
-
-		item_code = make_item(
-			properties={
-				"is_stock_item": 1,
-				"has_batch_no": 1,
-				"create_new_batch": 1,
-				"batch_number_series": "PSB-.#####",
-				"has_serial_no": 1,
-				"serial_no_series": "PSS-.#####",
-			}
-		).name
-		se = make_stock_entry(item_code=item_code, target="_Test Warehouse - _TC", qty=5, basic_rate=100)
-		batch_no = get_batch_from_bundle(se.items[0].serial_and_batch_bundle)
-
-		with self.change_settings("Stock Settings", {"auto_create_serial_and_batch_bundle_for_outward": 1}):
-			pos = create_pos_invoice(
-				item=item_code, qty=2, rate=100, use_serial_batch_fields=1, batch_no=batch_no, do_not_save=1
-			)
-			pos.items[0].update({"has_serial_no": 1, "has_batch_no": 1})
-			pos.append("payments", {"mode_of_payment": "Cash", "amount": 200, "default": 1})
-			pos.insert()
-			self.assertFalse(pos.items[0].serial_no)
-
-			pos.submit()
-			pos.reload()
-			entries = frappe.get_all(
-				"Serial and Batch Entry",
-				{"parent": pos.items[0].serial_and_batch_bundle},
-				["serial_no", "batch_no"],
-			)
-			self.assertEqual(len({d.serial_no for d in entries if d.serial_no}), 2)
-			self.assertEqual({d.batch_no for d in entries}, {batch_no})
 
 
 def create_pos_invoice(**args):

@@ -2,10 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 
-from __future__ import annotations
-
 from collections import defaultdict
-from datetime import timedelta
 
 import frappe
 from frappe import _, bold, json, msgprint
@@ -25,6 +22,7 @@ from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle impor
 )
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 from erpnext.stock.utils import _get_incoming_rate, get_stock_balance
+from erpnext.stock.valuation_adjustment import ADJUSTMENT_ENTRY, AdjustmentEntry
 
 
 class OpeningEntryAccountError(frappe.ValidationError):
@@ -844,6 +842,13 @@ class StockReconciliation(StockController):
 		"""find difference between current and expected entries
 		and create stock ledger entries based on the difference"""
 		from erpnext.stock.stock_ledger import get_previous_sle
+
+		if self.purpose == ADJUSTMENT_ENTRY:
+			if self.docstatus == 2:
+				AdjustmentEntry(self).cancel()
+			else:
+				AdjustmentEntry(self).post()
+			return
 
 		if self.docstatus == 2:
 			self.make_sle_on_cancel(allow_negative_stock)

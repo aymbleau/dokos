@@ -859,10 +859,6 @@ def set_taxes(
 ):
 	from erpnext.accounts.doctype.tax_rule.tax_rule import get_tax_rule_party_details, get_tax_template
 
-	# @dokos: the private helper -- the webshop cart calls set_taxes as a website user, who has no
-	# select on the tax templates the whitelisted get_default_taxes_and_charges now checks
-	from erpnext.controllers.accounts_controller import _get_default_taxes_and_charges
-
 	args = {frappe.scrub(party_type): party, "company": company}
 
 	if tax_category:

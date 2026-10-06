@@ -3,7 +3,9 @@ import inspect
 from typing import TypeVar
 
 import frappe
+from frappe.model.document import Document
 from frappe.utils import cstr
+from frappe.utils.user import is_website_user
 
 __version__ = "16.37.0"
 
@@ -224,7 +226,7 @@ def normalize_ctx_input(T: type) -> callable:
 	return decorator
 
 
-def require_party_permission(party_type: str | None, party) -> None:
+def require_party_permission(party_type, party):
 	party = cstr(party)
 	if not party:
 		return
@@ -236,7 +238,7 @@ def require_party_permission(party_type: str | None, party) -> None:
 		_refuse()
 
 
-def _is_permitted(doctype: str, name, ptype: str) -> bool:
+def _is_permitted(doctype, name, ptype):
 	name = cstr(name)
 	if not name:
 		return False
@@ -250,17 +252,17 @@ def _is_permitted(doctype: str, name, ptype: str) -> bool:
 		frappe.local.message_log = saved_messages
 
 
-def require_permission(doctype: str, name, ptype: str = "read") -> None:
+def require_permission(doctype, name, ptype="read"):
 	if not _is_permitted(doctype, name, ptype):
 		_refuse()
 
 
-def require_user_permission(doctype: str, name) -> None:
+def require_user_permission(doctype, name):
 	if not _is_within_user_permissions(doctype, name):
 		_refuse()
 
 
-def _is_within_user_permissions(doctype: str, name) -> bool:
+def _is_within_user_permissions(doctype, name):
 	from frappe.permissions import has_user_permission
 
 	name = cstr(name)
@@ -276,6 +278,6 @@ def _is_within_user_permissions(doctype: str, name) -> bool:
 		frappe.local.message_log = saved_messages
 
 
-def _refuse() -> None:
+def _refuse():
 	frappe.flags.disable_traceback = True
 	frappe.throw_permission_error()

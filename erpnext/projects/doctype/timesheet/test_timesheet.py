@@ -11,6 +11,7 @@ from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sal
 from erpnext.projects.doctype.task.test_task import create_task
 from erpnext.projects.doctype.timesheet.timesheet import (
 	OverlapError,
+	get_activity_cost,
 	get_projectwise_timesheet_data,
 	make_sales_invoice,
 )
@@ -643,27 +644,6 @@ class TestTimesheet(ERPNextTestSuite):
 			"activity_cost_fenced@example.com", ["Projects User"], "_Test Company"
 		)
 
-	def test_portal_lists_only_submitted_timesheets(self):
-		from erpnext.projects.doctype.timesheet.timesheet import get_timesheets_list
-
-		portal_user = make_portal_user("_Test Customer")
-		project = frappe.get_doc(
-			{
-				"doctype": "Project",
-				"project_name": "_Test Timesheet Portal Project",
-				"company": "_Test Company",
-				"customer": "_Test Customer",
-			}
-		).insert()
-		emp = make_employee("test_employee_6@salary.com", company="_Test Company")
-		draft = make_timesheet(emp, simulate=True, project=project.name, do_not_submit=True)
-		submitted = make_timesheet(emp, simulate=True, project=project.name)
-
-		with as_user(portal_user):
-			names = [row.name for row in get_timesheets_list("Timesheet", None, {}, 0, 500)]
-		self.assertIn(submitted.name, names)
-		self.assertNotIn(draft.name, names)
-
 	def assert_rates(self, rate, costing_rate, billing_rate):
 		self.assertEqual(rate.costing_rate, costing_rate)
 		self.assertEqual(rate.billing_rate, billing_rate)
@@ -765,107 +745,6 @@ class TestTimesheet(ERPNextTestSuite):
 				self, get_activity_cost, as_activity_type, [], type_gated=True, caller_supplied=True
 			)
 			assert_refused(self, get_activity_cost)
-
-	def test_employee_activity_cost_is_converted_to_the_timesheet_currency(self):
-		from erpnext.projects.doctype.timesheet.timesheet import get_activity_cost
-
-		emp = make_employee("test_employee_6@salary.com", company="_Test Company")
-		frappe.get_doc(
-			{
-				"doctype": "Activity Cost",
-				"employee": emp,
-				"activity_type": "_Test Activity Type",
-				"billing_rate": 1000,
-				"costing_rate": 600,
-			}
-		).insert()
-		timesheet = frappe.get_doc(
-			{
-				"doctype": "Timesheet",
-				"company": "_Test Company",
-				"employee": emp,
-				"currency": "USD",
-				"exchange_rate": 2,
-				"time_logs": [
-					{
-						"activity_type": "_Test Activity Type",
-						"is_billable": 1,
-						"from_time": now_datetime(),
-						"hours": 2,
-					}
-				],
-			}
-		)
-
-		with patch("erpnext.projects.doctype.timesheet.timesheet.get_exchange_rate", return_value=0.5):
-			self.assertEqual(get_activity_cost(emp, "_Test Activity Type", "USD")["billing_rate"], 500)
-			timesheet.insert()
-
-		self.assertEqual(timesheet.time_logs[0].billing_rate, 500)
-		self.assertEqual(timesheet.time_logs[0].costing_rate, 300)
-
-	def test_activity_cost_refuses_a_missing_exchange_rate(self):
-		from erpnext.projects.doctype.timesheet.timesheet import get_activity_cost
-
-		with patch("erpnext.projects.doctype.timesheet.timesheet.get_exchange_rate", return_value=0):
-			self.assertRaises(frappe.ValidationError, get_activity_cost, None, "_Test Activity Type", "EUR")
-
-			timesheet = frappe.get_doc(
-				{
-					"doctype": "Timesheet",
-					"company": "_Test Company",
-					"currency": "EUR",
-					"exchange_rate": 80,
-					"time_logs": [
-						{
-							"activity_type": "_Test Activity Type",
-							"is_billable": 1,
-							"from_time": now_datetime(),
-							"hours": 2,
-							"billing_rate": 50,
-							"costing_rate": 20,
-						}
-					],
-				}
-			).insert()
-
-		self.assertEqual(timesheet.time_logs[0].billing_rate, 50)
-
-	def test_default_activity_cost_applies_to_employees_without_their_own(self):
-		from erpnext.projects.doctype.timesheet.timesheet import get_activity_cost
-
-		update_activity_type("_Test Activity Type")
-		emp = make_employee("test_employee_6@salary.com", company="_Test Company")
-		frappe.get_doc(
-			{
-				"doctype": "Activity Cost",
-				"activity_type": "_Test Activity Type",
-				"billing_rate": 80,
-				"costing_rate": 40,
-			}
-		).insert()
-
-		rate = get_activity_cost(emp, "_Test Activity Type")
-		self.assertEqual(rate["billing_rate"], 80)
-		self.assertEqual(rate["costing_rate"], 40)
-
-
-def make_portal_user(customer):
-	user = make_fenced_user("_test_timesheet_portal_user@example.com", ["Customer"])
-	customer = frappe.get_doc("Customer", customer)
-	customer.append("portal_users", {"user": user})
-	customer.save()
-	return user
-
-
-def make_timesheet_without_employee(start, hours):
-	return frappe.get_doc(
-		{
-			"doctype": "Timesheet",
-			"company": "_Test Company",
-			"time_logs": [{"from_time": start, "to_time": add_to_date(start, hours=hours)}],
-		}
-	)
 
 
 def make_timesheet(

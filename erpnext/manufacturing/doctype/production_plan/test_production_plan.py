@@ -3093,16 +3093,6 @@ class TestProductionPlan(ERPNextTestSuite):
 		# the group is only an availability scope; the row targets For Warehouse
 		self.assertEqual(rm_rows[0].get("warehouse"), data.for_wh)
 
-	def test_pooled_bin_details_sum_group_warehouse_children(self):
-		data = self._setup_group_rm_warehouse()
-
-		bin_details = get_pooled_bin_details(
-			{"item_code": data.rm_item}, "_Test Company", data.group_warehouse
-		)
-
-		self.assertEqual(flt(bin_details["actual_qty"]), 7.0)
-		self.assertEqual(flt(bin_details["projected_qty"]), 7.0)
-
 	def test_group_raw_material_warehouse_transfers_from_child_warehouses(self):
 		"Material is transferred only from actual child warehouses, never the group node."
 		data = self._setup_group_rm_warehouse()

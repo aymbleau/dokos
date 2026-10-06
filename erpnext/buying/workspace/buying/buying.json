@@ -349,7 +349,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-06 12:00:00.000000",
+ "modified": "2026-10-04 21:30:00.000000",
  "modified_by": "Administrator",
  "module": "Buying",
  "module_onboarding": "Buying Onboarding",
@@ -366,14 +366,6 @@
   {
    "label": "Annual Purchase",
    "number_card_name": "Annual Purchase"
-  },
-  {
-   "label": "Active Suppliers",
-   "number_card_name": "Active Suppliers"
-  },
-  {
-   "label": "Outstanding Payables",
-   "number_card_name": "Outstanding Payables"
   }
  ],
  "owner": "Administrator",

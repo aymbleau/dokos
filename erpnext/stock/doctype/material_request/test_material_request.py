@@ -43,10 +43,11 @@ class TestMaterialRequest(ERPNextTestSuite):
 	def test_production_plan_qty_with_repeated_references(self):
 		from unittest.mock import patch
 
-		plan_items = {
-			name: frappe._dict(name=name, quantity=quantity, requested_qty=0, conversion_factor=2)
-			for name, quantity in (("plan-item-1", 10), ("plan-item-2", 10), ("plan-item-3", 0.3))
-		}
+		plan_items = [
+			frappe._dict(name="plan-item-1", available_qty=10),
+			frappe._dict(name="plan-item-2", available_qty=10),
+			frappe._dict(name="plan-item-3", available_qty=0.3),
+		]
 		cases = [
 			("above availability", [("plan-item-1", 6), ("plan-item-1", 6)], True),
 			("equal to availability", [("plan-item-1", 6), ("plan-item-1", 4)], False),
@@ -73,7 +74,8 @@ class TestMaterialRequest(ERPNextTestSuite):
 						},
 					)
 
-				with patch.object(type(mr), "get_plan_items", return_value=plan_items):
+				with patch("frappe.qb.from_") as query:
+					query.return_value.select.return_value.where.return_value.run.return_value = plan_items
 					if should_raise:
 						with self.assertRaises(frappe.ValidationError):
 							mr.validate_pp_qty()
@@ -180,51 +182,6 @@ class TestMaterialRequest(ERPNextTestSuite):
 		self.assertEqual(remaining_po.items[0].uom, "Test UOM")
 		self.assertEqual(remaining_po.items[0].conversion_factor, 3)
 
-		# only the finished good without a Subcontracting BOM is reported
-		message = frappe.get_message_log()[-1]["message"]
-		self.assertNotIn(mr.items[0].item_code, message)
-		self.assertIn(mr.items[1].item_code, message)
-
-	def test_subcontracting_material_request_item_validation(self):
-		from erpnext.stock.doctype.item.test_item import make_item
-
-		service_item = make_item(properties={"is_stock_item": 0, "is_sub_contracted_item": 1})
-		stock_item = make_item(properties={"is_stock_item": 1, "is_sub_contracted_item": 0})
-
-		for item in (service_item, stock_item):
-			mr = frappe.copy_doc(self.globalTestRecords["Material Request"][0])
-			mr.material_request_type = "Subcontracting"
-			mr.items = mr.items[:1]
-			mr.items[0].item_code = item.name
-			self.assertRaises(frappe.ValidationError, mr.insert)
-
-		frappe.db.set_value("Item", stock_item.name, "is_sub_contracted_item", 1)
-		mr.insert()
-		self.assertEqual(mr.items[0].item_code, stock_item.name)
-
-	def test_subcontracted_purchase_order_without_subcontracting_bom(self):
-		mr = frappe.copy_doc(self.globalTestRecords["Material Request"][0]).insert()
-		mr.submit()
-
-		frappe.clear_messages()
-		make_purchase_order(mr.name)
-		self.assertFalse(frappe.get_message_log())
-
-		mr = frappe.copy_doc(self.globalTestRecords["Material Request"][0]).insert()
-		for row in mr.items:
-			frappe.db.set_value("Item", row.item_code, "is_sub_contracted_item", 1)
-
-		mr.material_request_type = "Subcontracting"
-		mr.submit()
-
-		po = make_purchase_order(mr.name)
-		self.assertFalse(po.items[0].item_code)
-		self.assertEqual(po.items[0].fg_item, mr.items[0].item_code)
-
-		message = frappe.get_message_log()[-1]["message"]
-		self.assertIn("No active Subcontracting BOM found", message)
-		self.assertIn(mr.items[0].item_code, message)
-
 	def test_make_supplier_quotation(self):
 		mr = frappe.copy_doc(self.globalTestRecords["Material Request"][0]).insert()
 
@@ -279,15 +236,9 @@ class TestMaterialRequest(ERPNextTestSuite):
 	def test_material_request_transfer_inventory_dimensions(self):
 		from unittest.mock import patch
 
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
-			MaterialRequestStockEntry,
-		)
-
 		mr = make_material_request(material_request_type="Material Transfer")
 		se = make_stock_entry(mr.name)
 		se.items[0].s_warehouse = se.items[0].t_warehouse
-		# @dokos: the check lives on the per-purpose handler, not on StockEntry
-		handler = MaterialRequestStockEntry(se)
 		with patch(
 			"erpnext.stock.doctype.inventory_dimension.inventory_dimension.get_inventory_dimensions",
 			return_value=[frappe._dict(source_fieldname="rack")],
@@ -299,11 +250,11 @@ class TestMaterialRequest(ERPNextTestSuite):
 					with self.assertRaisesRegex(
 						frappe.ValidationError, "Inventory Dimensions cannot be the exact same"
 					):
-						handler.validate_same_source_target_warehouse()
+						se.validate_same_source_target_warehouse_during_material_transfer()
 
 			se.items[0].rack = "A"
 			se.items[0].to_rack = "B"
-			handler.validate_same_source_target_warehouse()
+			se.validate_same_source_target_warehouse_during_material_transfer()
 
 	def test_partial_make_stock_entry(self):
 		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry as _make_stock_entry
@@ -1483,6 +1434,137 @@ class TestMaterialRequest(ERPNextTestSuite):
 		self.assertEqual(material_request.per_ordered, 100)
 		self.assertEqual(material_request.status, "Transferred")
 		self.assertEqual(material_request.transfer_status, "Completed")
+
+	def test_get_material_requests_based_on_supplier(self):
+		"""The supplier-based Material Request picker must run on every engine.
+
+		It deduplicated requests with SELECT DISTINCT while ordering by an item
+		column that is not in the select list; PostgreSQL rejects that, so the
+		picker has to group and order by an aggregate instead.
+		"""
+		from frappe.core.doctype.user.test_user import test_user
+
+		from erpnext.stock.doctype.material_request.material_request import (
+			get_material_requests_based_on_supplier,
+		)
+
+		item = create_item("_Test MR Default Supplier Item")
+		item.set("item_defaults", [])
+		item.append(
+			"item_defaults",
+			{
+				"company": "_Test Company",
+				"default_warehouse": "_Test Warehouse - _TC",
+				"default_supplier": "_Test Supplier",
+			},
+		)
+		item.save()
+
+		mr1 = make_material_request(item_code=item.name, qty=5)
+		mr2 = make_material_request(item_code=item.name, qty=7)
+
+		result = get_material_requests_based_on_supplier(
+			doctype="Material Request",
+			txt="",
+			searchfield="name",
+			start=0,
+			page_len=20,
+			filters={"supplier": "_Test Supplier", "company": "_Test Company"},
+		)
+		returned = {row[0] for row in result}
+		self.assertIn(mr1.name, returned)
+		self.assertIn(mr2.name, returned)
+
+		with test_user(first_name="mr-supplier-picker", roles=["Purchase Manager"]) as user:
+			with self.set_user(user.name):
+				self.assertFalse(frappe.has_permission("Item", "read"))
+				result = get_material_requests_based_on_supplier(
+					doctype="Material Request",
+					txt="",
+					searchfield="name",
+					start=0,
+					page_len=20,
+					filters={"supplier": "_Test Supplier", "company": "_Test Company"},
+				)
+				returned = {row[0] for row in result}
+				self.assertIn(mr1.name, returned)
+				self.assertIn(mr2.name, returned)
+
+	def test_default_supplier_item_permissions(self):
+		from frappe.core.doctype.user.test_user import test_user
+		from frappe.permissions import add_user_permission
+
+		from erpnext.stock.doctype.material_request.material_request import (
+			get_items_based_on_default_supplier,
+		)
+
+		allowed_item = create_item_with_default_supplier("_Test MR Allowed Supplier Item", "_Test Supplier")
+		restricted_item = create_item_with_default_supplier(
+			"_Test MR Restricted Supplier Item", "_Test Supplier"
+		)
+		for role in ("Purchase User", "Purchase Manager"):
+			with (
+				self.subTest(role=role),
+				test_user(first_name=f"mr-{frappe.scrub(role)}", roles=[role]) as user,
+			):
+				with self.set_user(user.name):
+					self.assertTrue(frappe.has_permission("Item", "select"))
+					self.assertEqual(frappe.has_permission("Item", "read"), role == "Purchase User")
+					items = get_items_based_on_default_supplier("_Test Supplier")
+					self.assertIn(allowed_item, items)
+					self.assertIn(restricted_item, items)
+
+				add_user_permission("Item", allowed_item, user.name)
+				with self.set_user(user.name):
+					self.assertEqual(get_items_based_on_default_supplier("_Test Supplier"), [allowed_item])
+					self.assertEqual(get_items_based_on_default_supplier("_Test Supplier 1"), [])
+
+	def test_default_supplier_items_deny_missing_access(self):
+		from frappe.core.doctype.user.test_user import test_user
+
+		from erpnext.stock.doctype.material_request.material_request import (
+			get_items_based_on_default_supplier,
+		)
+
+		with test_user(first_name="mr-no-item-access", roles=[], user_type="Website User") as user:
+			for username in (user.name, "Guest"):
+				with self.subTest(user=username), self.set_user(username):
+					self.assertFalse(frappe.has_permission("Item", "select"))
+					self.assertRaises(
+						frappe.PermissionError, get_items_based_on_default_supplier, "_Test Supplier"
+					)
+
+	def test_default_supplier_items_preserve_order_and_duplicates(self):
+		from erpnext.stock.doctype.material_request.material_request import (
+			get_items_based_on_default_supplier,
+		)
+
+		self.load_test_records("Company")
+		item_code = create_item_with_default_supplier("_Test MR Supplier Z", "_Test Supplier")
+		item = frappe.get_doc("Item", item_code)
+		warehouse = create_warehouse(
+			"_Test MR Supplier Warehouse", properties={"parent_warehouse": None}, company="_Test Company 1"
+		)
+		item.append(
+			"item_defaults",
+			{
+				"company": "_Test Company 1",
+				"default_supplier": "_Test Supplier",
+				"default_warehouse": warehouse,
+			},
+		)
+		item.save()
+		other_item = create_item_with_default_supplier("_Test MR Supplier A", "_Test Supplier")
+		for index, row in enumerate(
+			[*item.item_defaults, frappe.get_doc("Item", other_item).item_defaults[0]]
+		):
+			frappe.db.set_value("Item Default", row.name, "creation", f"2020-01-0{index + 1} 00:00:00")
+
+		expected = frappe.get_all(
+			"Item Default", {"default_supplier": "_Test Supplier", "parenttype": "Item"}, pluck="parent"
+		)
+		self.assertEqual(expected.count(item_code), 2)
+		self.assertEqual(get_items_based_on_default_supplier("_Test Supplier"), expected)
 
 	def test_get_item_default_suppliers(self):
 		from erpnext.stock.doctype.material_request.material_request import get_item_default_suppliers

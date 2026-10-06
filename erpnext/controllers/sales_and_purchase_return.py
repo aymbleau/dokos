@@ -395,7 +395,7 @@ def get_already_returned_items(doc):
 
 	items = {}
 	if doc.doctype == "Delivery Note":
-		for d in data + get_returned_packed_items(doc.return_against):
+		for d in data:
 			item_total = items.setdefault(d.item_code, frappe._dict(qty=0, stock_qty=0))
 			item_total.qty += flt(d.qty)
 			item_total.stock_qty += flt(d.stock_qty)

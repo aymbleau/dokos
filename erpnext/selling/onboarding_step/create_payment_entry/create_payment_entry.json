@@ -11,7 +11,7 @@
  "is_skipped": 0,
  "modified": "2026-10-04 01:34:49.142035",
  "modified_by": "Administrator",
- "name": "Create Payment Entry",
+ "name": "Créer un paiement",
  "owner": "Administrator",
  "reference_document": "Payment Entry",
  "route_options": "{\n    \"payment_type\": \"Receive\",\n    \"party_type\": \"Customer\"\n}",

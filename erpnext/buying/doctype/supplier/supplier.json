@@ -142,7 +142,6 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_import_template": 1,
-   "is_personal_identification_data": 1,
    "label": "Tax ID"
   },
   {
@@ -421,7 +420,6 @@
    "fieldtype": "Read Only",
    "hidden": 1,
    "in_global_search": 1,
-   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "no_copy": 1
   },
@@ -669,7 +667,7 @@
   }
  ],
  "grid_page_length": 50,
- "icon": "user-round-cog",
+ "icon": "truck",
  "idx": 370,
  "image_field": "image",
  "links": [
@@ -679,7 +677,7 @@
    "link_fieldname": "party"
   }
  ],
- "modified": "2026-09-16 11:42:07.000000",
+ "modified": "2026-09-30 23:24:44.044604",
  "modified_by": "Administrator",
  "module": "Buying",
  "name": "Supplier",

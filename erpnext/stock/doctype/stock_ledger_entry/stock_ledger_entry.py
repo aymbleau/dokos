@@ -18,6 +18,7 @@ from erpnext.stock.doctype.inventory_dimension.inventory_dimension import get_in
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos as get_parsed_serial_nos
 from erpnext.stock.serial_batch_bundle import SerialBatchBundle, get_serial_nos
 from erpnext.stock.stock_ledger import get_previous_sle
+from erpnext.stock.valuation_adjustment import validate_no_later_adjustment_entry
 
 
 class StockFreezeError(frappe.ValidationError):

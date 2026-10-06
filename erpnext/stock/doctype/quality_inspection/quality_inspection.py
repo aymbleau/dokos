@@ -77,7 +77,12 @@ class QualityInspection(Document):
 			self.get_item_specification_details()
 
 		if self.inspection_type == "In Process" and self.reference_type == "Job Card":
-			self.set_acceptance_criteria_from_template()
+			item_qi_template = frappe.db.get_value("Item", self.item_code, "quality_inspection_template")
+			parameters = get_template_details(item_qi_template)
+			for reading in self.readings:
+				for d in parameters:
+					if reading.specification == d.specification:
+						reading.update(d)
 
 		if self.readings:
 			self.validate_reading_number_format()

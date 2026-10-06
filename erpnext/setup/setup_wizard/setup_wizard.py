@@ -43,14 +43,16 @@ def get_setup_stages(args=None):  # nosemgrep
 				}
 			],
 		},
-		{
-			"status": _("Personalizing your setup"),
-			"fail_msg": _("Failed to personalize your setup"),
-			"tasks": [
-				{"fn": capture_user_persona, "args": args, "fail_msg": _("Failed to personalize your setup")}
-			],
-		},
 	]
+
+	if args.get("setup_demo"):
+		stages.append(
+			{
+				"status": _("Adding demo data"),
+				"fail_msg": _("We couldn't add the demo data"),
+				"tasks": [{"fn": setup_demo, "args": args, "fail_msg": _("We couldn't add the demo data")}],
+			}
+		)
 
 	return stages
 

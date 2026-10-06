@@ -124,7 +124,6 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_import_template": 1,
-   "is_personal_identification_data": 1,
    "label": "Email",
    "oldfieldname": "email_id",
    "oldfieldtype": "Data",
@@ -229,8 +228,6 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_import_template": 1,
-   "in_preview": 1,
-   "is_personal_identification_data": 1,
    "label": "Mobile No",
    "oldfieldname": "mobile_no",
    "oldfieldtype": "Data",
@@ -334,7 +331,6 @@
    "fieldname": "first_name",
    "fieldtype": "Data",
    "in_import_template": 1,
-   "is_personal_identification_data": 1,
    "label": "First Name",
    "mandatory_depends_on": "eval: !(doc.company_name)"
   },
@@ -348,7 +344,6 @@
    "fieldname": "last_name",
    "fieldtype": "Data",
    "in_import_template": 1,
-   "is_personal_identification_data": 1,
    "label": "Last Name"
   },
   {
@@ -570,7 +565,7 @@
  "idx": 5,
  "image_field": "image",
  "links": [],
- "modified": "2026-09-16 11:42:07.000000",
+ "modified": "2026-09-30 23:24:44.044604",
  "modified_by": "Administrator",
  "module": "CRM",
  "name": "Lead",

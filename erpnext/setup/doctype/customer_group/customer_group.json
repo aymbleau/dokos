@@ -73,7 +73,6 @@
    "fieldtype": "Link",
    "ignore_user_permissions": 1,
    "in_import_template": 1,
-   "in_preview": 1,
    "label": "Default Price List",
    "options": "Price List"
   },

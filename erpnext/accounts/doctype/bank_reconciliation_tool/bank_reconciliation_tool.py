@@ -9,7 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import Sum
-from frappe.utils import cint, create_batch, flt, getdate
+from frappe.utils import cint, create_batch, cstr, flt, getdate
 
 from erpnext import (
 	_is_permitted,
@@ -1110,8 +1110,16 @@ def auto_reconcile_vouchers(
 	from_reference_date: str | date | None = None,
 	to_reference_date: str | date | None = None,
 ):
+	bank_account = cstr(bank_account)
+	if not bank_account or not frappe.has_permission("Bank Account", "read", doc=bank_account):
+		_refuse()
+
 	validate_date_range(from_date, to_date, filter_by_reference_date, from_reference_date, to_reference_date)
-	bank_transactions = get_bank_transactions(bank_account)
+	listed_transactions = get_bank_transactions(bank_account)
+	bank_transactions = []
+	for transaction in listed_transactions:
+		if _is_permitted("Bank Transaction", transaction.name, "write"):
+			bank_transactions.append(transaction)
 
 	if len(bank_transactions) > 10:
 		for bank_transaction_batch in create_batch(bank_transactions, 1000):
@@ -1290,6 +1298,31 @@ def _get_linked_payments(
 	from_reference_date: str | date | None = None,
 	to_reference_date: str | date | None = None,
 ):
+	bank_transaction_name = cstr(bank_transaction_name)
+	if not bank_transaction_name or not frappe.has_permission(
+		"Bank Transaction", "read", doc=bank_transaction_name
+	):
+		_refuse()
+	return _get_linked_payments(
+		bank_transaction_name,
+		document_types,
+		from_date,
+		to_date,
+		filter_by_reference_date,
+		from_reference_date,
+		to_reference_date,
+	)
+
+
+def _get_linked_payments(
+	bank_transaction_name: str | int,
+	document_types: str | list[str] | None = None,
+	from_date: str | date | None = None,
+	to_date: str | date | None = None,
+	filter_by_reference_date: bool | None = None,
+	from_reference_date: str | date | None = None,
+	to_reference_date: str | date | None = None,
+):
 	# get all matching payments for a bank transaction
 	validate_date_range(from_date, to_date, filter_by_reference_date, from_reference_date, to_reference_date)
 	transaction = frappe.get_doc("Bank Transaction", bank_transaction_name)
@@ -1310,6 +1343,23 @@ def _get_linked_payments(
 		to_reference_date,
 	)
 	return subtract_allocations(gl_account, matching)
+
+
+def get_writable_linked_vouchers(vouchers: list) -> list:
+	reconcilable_doctypes = get_reconcilable_doctypes()
+	writable_vouchers = []
+	for voucher in vouchers:
+		payment_doctype = voucher.get("payment_doctype")
+		if payment_doctype not in reconcilable_doctypes:
+			continue
+		if _is_permitted(payment_doctype, voucher.get("payment_name"), "write"):
+			writable_vouchers.append(voucher)
+
+	return writable_vouchers
+
+
+def get_reconcilable_doctypes() -> list:
+	return [*get_doctypes_for_bank_reconciliation(), "Bank Transaction"]
 
 
 def validate_date_range(

@@ -710,6 +710,69 @@ def remove_transaction_discount(doc, pricing_rules):
 		indicator="orange",
 	)
 
+	if has_rule_discount and not applied_rules:
+		remove_transaction_discount(doc, previously_applied_rules)
+
+	set_transaction_pricing_rules(doc, applied_rules)
+
+	if flt(doc.get("grand_total")) != flt(grand_total):
+		# payment schedule is validated before pricing rules are applied, so it has to be reset as per the new total
+		doc.validate_all_documents_schedule()
+
+
+def get_transaction_pricing_rules(doc):
+	"""Transaction level pricing rules are tracked as rows without an item in the pricing rules table"""
+	rows = list(doc.get("pricing_rules") or [])
+	if doc_before_save := doc.get_doc_before_save():
+		rows += doc_before_save.get("pricing_rules") or []
+
+	return {d.pricing_rule for d in rows if d.pricing_rule and not d.item_code and not d.child_docname}
+
+
+def set_transaction_pricing_rules(doc, applied_rules):
+	if not doc.meta.has_field("pricing_rules"):
+		return
+
+	doc.set(
+		"pricing_rules",
+		[d for d in doc.get("pricing_rules") if d.item_code or d.child_docname],
+	)
+
+	for pricing_rule in dict.fromkeys(applied_rules):
+		doc.append("pricing_rules", {"pricing_rule": pricing_rule, "rule_applied": 1})
+
+
+def is_transaction_discount_changed(doc):
+	"""Check if the user has changed the discount in this save"""
+	doc_before_save = doc.get_doc_before_save()
+	if not doc_before_save:
+		return False
+
+	if flt(doc.additional_discount_percentage) != flt(doc_before_save.additional_discount_percentage):
+		return True
+
+	return not doc.additional_discount_percentage and flt(doc.discount_amount) != flt(
+		doc_before_save.discount_amount
+	)
+
+
+def remove_transaction_discount(doc, pricing_rules):
+	"""Reset the discount set by a transaction level pricing rule which is no longer applicable"""
+	if not flt(doc.additional_discount_percentage) and not flt(doc.discount_amount):
+		return
+
+	doc.additional_discount_percentage = 0
+	doc.discount_amount = 0
+	doc.calculate_taxes_and_totals()
+
+	frappe.msgprint(
+		_("Additional Discount has been removed as Pricing Rule {0} is no longer applicable").format(
+			", ".join(get_link_to_form("Pricing Rule", d) for d in sorted(pricing_rules))
+		),
+		title=_("Discount Removed"),
+		indicator="orange",
+	)
+
 
 def remove_free_item(doc):
 	for d in doc.items:

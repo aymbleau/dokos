@@ -2,7 +2,7 @@
  "actions": [],
  "allow_import": 1,
  "allow_rename": 1,
- "creation": "2018-11-22 22:45:00.370913",
+ "creation": "2022-01-19 01:09:13.297137",
  "description": "Tax rates for items that are taxed differently from the rest.",
  "doctype": "DocType",
  "document_type": "Setup",

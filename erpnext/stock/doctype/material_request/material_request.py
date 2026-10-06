@@ -274,18 +274,19 @@ class MaterialRequest(BuyingController):
 		if not items_from_pp:
 			return
 
-		plan_items = self.get_plan_items(items_from_pp)
-		requested_qty = {}
-		for item in items_from_pp:
-			row = plan_items[item.material_request_plan_item]
-			precision = item.precision("qty")
-			available_qty = flt(flt(row.quantity) - flt(row.requested_qty), precision)
-			qty = get_qty_in_plan_uom(item, row)
-			requested_qty[row.name] = requested_qty.get(row.name, 0) + qty
-			if max(flt(qty, precision), flt(requested_qty[row.name], precision)) > available_qty:
-				frappe.throw(
-					_("Quantity cannot be greater than {0} for Item {1}").format(
-						available_qty, item.item_code
+			requested_qty = {}
+			for item in items_from_pp:
+				plan_item = item.material_request_plan_item
+				requested_qty[plan_item] = requested_qty.get(plan_item, 0) + item.qty
+				row = next(r for r in result if r.name == item.material_request_plan_item)
+				if (
+					item.qty > row.available_qty
+					or flt(requested_qty[plan_item], item.precision("qty")) > row.available_qty
+				):
+					frappe.throw(
+						_("Quantity cannot be greater than {0} for Item {1}").format(
+							row.available_qty, item.item_code
+						)
 					)
 				)
 

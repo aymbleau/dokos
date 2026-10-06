@@ -12,7 +12,7 @@ from frappe import _, _dict, bold
 from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 from frappe.permissions import get_user_permissions
-from frappe.query_builder.functions import Abs, Coalesce, Concat_ws, Sum
+from frappe.query_builder.functions import Abs, Concat_ws, Sum
 from frappe.utils import (
 	cint,
 	cstr,
@@ -28,6 +28,7 @@ from frappe.utils import (
 )
 from frappe.utils.csvutils import build_csv_response
 
+from erpnext import _is_within_user_permissions, _refuse, require_permission
 from erpnext.stock.doctype.purchase_receipt_item.purchase_receipt_item import PurchaseReceiptItem
 from erpnext.stock.serial_batch_bundle import (
 	BatchNoValuation,
@@ -2329,7 +2330,7 @@ def get_serial_batch_ledgers(
 	docstatus: str | list | int | None = None,
 	voucher_no: str | None = None,
 	name: str | list | None = None,
-	child_row: dict | str | None = None,
+	child_row: str | _dict | dict | None = None,
 ):
 	if isinstance(child_row, dict):
 		child_row = _dict(child_row)

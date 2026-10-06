@@ -1664,7 +1664,7 @@ def get_material_request_items(
 	shortage_bin,
 ):
 	required_qty = _required_qty_for_mr(
-		row, ignore_existing_ordered_qty, warehouse, bin_dict, consumed_qty, include_safety_stock
+		row, ignore_existing_ordered_qty, warehouse, shortage_bin, consumed_qty, include_safety_stock
 	)
 
 	item_group_defaults = get_item_group_defaults(row.item_code, company)
@@ -1991,6 +1991,7 @@ def get_items_for_material_requests(
 
 	doc = frappe._dict(json.loads(doc) if isinstance(doc, str) else doc)
 	_authorize_mr_request(doc, warehouses)
+	_validate_group_warehouse_target(doc)
 
 	if warehouses:
 		warehouses = list(set(get_warehouse_list(warehouses)))
@@ -2164,17 +2165,17 @@ def get_items_for_material_requests(
 		item_dict = so_item_details[sales_order]
 		for details in item_dict.values():
 			fallback = details.get("source_warehouse") or details.get("default_warehouse")
-			row_scope_warehouse = scope_warehouse or fallback
-			row_target_warehouse = target_warehouse or fallback
+			scope_warehouse = scope_warehouse or fallback
+			target_warehouse = target_warehouse or fallback
 			# get_bin_details scopes to the warehouse's descendants, returning one row per
 			# child warehouse; sum them so a group warehouse reflects combined child stock.
-			bins = get_bin_details(details, doc.company, row_scope_warehouse)
+			bins = get_bin_details(details, doc.company, scope_warehouse)
 			bin_dict = _aggregate_bin_details(bins)
-			shortage_warehouse, shortage_bin = row_scope_warehouse, bin_dict
-			if is_transfer and row_scope_warehouse != row_target_warehouse:
-				shortage_warehouse = row_target_warehouse
+			shortage_warehouse, shortage_bin = scope_warehouse, bin_dict
+			if is_transfer and scope_warehouse != target_warehouse:
+				shortage_warehouse = target_warehouse
 				shortage_bin = _aggregate_bin_details(
-					row for row in bins if row.warehouse == row_target_warehouse
+					row for row in bins if row.warehouse == target_warehouse
 				)
 
 			if details.qty > 0:
@@ -2186,7 +2187,7 @@ def get_items_for_material_requests(
 					ignore_existing_ordered_qty,
 					include_safety_stock,
 					shortage_warehouse,
-					row_target_warehouse,
+					target_warehouse,
 					bin_dict,
 					consumed_qty,
 					shortage_bin,
@@ -2228,6 +2229,32 @@ def get_items_for_material_requests(
 		frappe.msgprint(message, title=_("Note"))
 
 	return mr_items
+
+
+def _validate_group_warehouse_target(doc):
+	# the group only scopes availability; raw materials still need a concrete
+	# receiving warehouse, so for_warehouse is required once we generate items.
+	if doc.get("raw_material_group_warehouse") and not doc.get("for_warehouse"):
+		frappe.throw(
+			_("{0} is required to get raw materials when {1} is set.").format(
+				frappe.bold(_("For Warehouse")), frappe.bold(_("Raw Material Group Warehouse"))
+			)
+		)
+
+
+def _aggregate_bin_details(bin_list):
+	qty_fields = (
+		"projected_qty",
+		"actual_qty",
+		"ordered_qty",
+		"reserved_qty_for_production",
+		"planned_qty",
+	)
+	aggregated = {field: 0 for field in qty_fields}
+	for row in bin_list or []:
+		for field in qty_fields:
+			aggregated[field] += flt(row.get(field))
+	return aggregated
 
 
 def get_materials_from_other_locations(

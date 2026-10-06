@@ -797,6 +797,40 @@
    "label": "Secondary Items (as per BOM)",
    "options": "Work Order Additional Item",
    "read_only": 1
+  },
+  {
+   "fieldname": "column_break_dqlq",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "job_card_tab",
+   "fieldtype": "Tab Break",
+   "label": "Job Cards"
+  },
+  {
+   "fieldname": "job_card_list_html",
+   "fieldtype": "HTML",
+   "label": "Job Cards"
+  },
+  {
+   "fieldname": "material_request_tab",
+   "fieldtype": "Tab Break",
+   "label": "Material Requests"
+  },
+  {
+   "fieldname": "material_request_list_html",
+   "fieldtype": "HTML",
+   "label": "Material Requests"
+  },
+  {
+   "fieldname": "stock_entry_tab",
+   "fieldtype": "Tab Break",
+   "label": "Stock Entries"
+  },
+  {
+   "fieldname": "stock_entry_list_html",
+   "fieldtype": "HTML",
+   "label": "Stock Entries"
   }
  ],
  "grid_page_length": 50,
@@ -805,7 +839,7 @@
  "image_field": "image",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-08-08 12:00:00.000000",
+ "modified": "2026-09-30 23:24:44.044604",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "Work Order",

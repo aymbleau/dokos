@@ -36,8 +36,7 @@ class TestSalesTaxesandChargesTemplate(ERPNextTestSuite):
 
 		outside = make_company_fenced_user("taxes-fenced@example.com", ["Sales User"], OTHER_COMPANY)
 		with as_user(outside):
-			# @dokos: master_name stays typed on v5, so non-string names fail the type check first
-			assert_refused_for_names(self, get_taxes_and_charges, taxes_kwargs, [template], type_gated=True)
+			assert_refused_for_names(self, get_taxes_and_charges, taxes_kwargs, [template])
 		roleless = make_fenced_user("taxes-roleless@example.com", [])
 		with as_user(roleless):
 			assert_refused(self, get_taxes_and_charges, **taxes_kwargs(template))

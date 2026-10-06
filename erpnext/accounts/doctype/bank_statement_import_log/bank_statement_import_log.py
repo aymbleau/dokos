@@ -560,7 +560,7 @@ class BankStatementImportLog(Document):
 		)
 
 		if self.closing_balance is not None and self.end_date:
-			set_closing_balance_as_per_statement(
+			_set_closing_balance_as_per_statement(
 				self.bank_account, frappe.utils.getdate(self.end_date), self.closing_balance
 			)
 

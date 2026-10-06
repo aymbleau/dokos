@@ -137,6 +137,8 @@ def check_pos_profile_access(pos_profile):
 def get_parent_item_group(pos_profile):
 	check_pos_profile_access(pos_profile)
 
+	# A deterministic default: get_item_groups() is list(set(...)), so [0] could land on a
+	# narrow/empty subtree and hide most of the catalog after a worker restart.
 	item_groups = get_item_groups(pos_profile)
 	if item_groups:
 		return get_common_ancestor_item_group(item_groups)

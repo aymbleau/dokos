@@ -458,7 +458,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-06 12:00:00.000000",
+ "modified": "2026-10-04 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "module_onboarding": "Selling Onboarding",
@@ -475,10 +475,6 @@
   {
    "label": "Annual Sales",
    "number_card_name": "Annual Sales"
-  },
-  {
-   "label": "Outstanding Receivables",
-   "number_card_name": "Outstanding Receivables"
   }
  ],
  "owner": "Administrator",

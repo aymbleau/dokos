@@ -2159,6 +2159,8 @@ def add_operations_cost(stock_entry, work_order=None, expense_account=None, job_
 
 @frappe.whitelist()
 def get_bom_diff(bom1: str, bom2: str):
+	from frappe.model import table_fields
+
 	if bom1 == bom2:
 		frappe.throw(
 			_("BOM 1 {0} and BOM 2 {1} should not be same").format(frappe.bold(bom1), frappe.bold(bom2))
@@ -2200,10 +2202,29 @@ def diff_table_field(df, doc1, doc2, out):
 	for row in doc1.get(df.fieldname):
 		old_rows.setdefault(row.get(identifier), []).append(row)
 
-	unmatched_rows = []
-	for index, row in enumerate(doc2.get(df.fieldname)):
-		if not pop_unchanged_row(old_rows.get(row.get(identifier), []), row):
-			unmatched_rows.append((index, row))
+	for df in meta.fields:
+		old_value, new_value = doc1.get(df.fieldname), doc2.get(df.fieldname)
+
+		if df.fieldtype in table_fields:
+			identifier = identifiers.get(df.fieldname)
+			if not identifier:
+				continue
+
+			# make maps
+			old_row_by_identifier, new_row_by_identifier = {}, {}
+			for d in old_value:
+				old_row_by_identifier[d.get(identifier)] = d
+			for d in new_value:
+				new_row_by_identifier[d.get(identifier)] = d
+
+			# check rows for additions, changes
+			for i, d in enumerate(new_value):
+				if d.get(identifier) in old_row_by_identifier:
+					diff = get_diff(old_row_by_identifier[d.get(identifier)], d, for_child=True)
+					if diff and diff.changed:
+						out.row_changed.append((df.fieldname, i, d.get(identifier), diff.changed))
+				else:
+					out.added.append([df.fieldname, d.as_dict()])
 
 	collect_row_changes(df, identifier, old_rows, unmatched_rows, out)
 	for rows in old_rows.values():

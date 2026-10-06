@@ -186,7 +186,7 @@ class Task(NestedSet):
 			if not self.completed_on:
 				self.completed_on = today()
 
-			close_all_assignments(self.doctype, self.name, ignore_permissions=True)
+			close_all_assignments(self.doctype, self.name)
 
 	def validate_progress(self):
 		if not 0 <= flt(self.progress) <= 100:

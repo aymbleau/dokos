@@ -9,7 +9,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.functions import Date
-from frappe.utils import flt, get_datetime, getdate
+from frappe.utils import cstr, flt, get_datetime, getdate
 from frappe.utils.deprecations import deprecated
 
 from erpnext import _refuse

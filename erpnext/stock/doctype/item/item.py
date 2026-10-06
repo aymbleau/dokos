@@ -365,7 +365,11 @@ class Item(Document):
 
 	def set_opening_stock(self):
 		"""set opening stock"""
-		if not self.is_stock_item:
+		if (
+			not self.is_stock_item
+			or (self.has_serial_no and not self.serial_no_series)
+			or (self.has_batch_no and (not self.create_new_batch or not self.batch_number_series))
+		):
 			return
 
 		if self.valuation_rate is None and not self.is_customer_provided_item:
@@ -1815,8 +1819,6 @@ def get_child_warehouses(warehouse):
 	return get_child_warehouses(warehouse)
 
 
-# Row cap of the upstream item-prices view; item.js passes it as ``limit``.
-# @dokos: it is *not* a server-side default — the Dokos pricing dashboard calls without a limit.
 ITEM_PRICES_LIMIT = 10
 
 
@@ -1844,81 +1846,13 @@ def get_item_prices(item_code: str):
 			"valid_upto",
 		],
 		order_by="price_list",
-		limit=11,
+		limit=ITEM_PRICES_LIMIT + 1,
 	)
 
-	# Record-level scoping (upstream #59284 moved this to get_list): otherwise a caller restricted
-	# to one Price List sees every party's negotiated rate. @dokos: applied as query-builder criteria
-	# because the dashboard's per-price-list UNION ALL below cannot be expressed through get_list.
-	from frappe.database.query import Engine
-
-	engine = Engine()
-	engine.get_query("Item Price", ignore_permissions=False, db_query_compat=True)
-	if (permission_condition := engine.get_permission_conditions("Item Price", ItemPrice)) is not None:
-		base_query = base_query.where(permission_condition)
-
-	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
-	if doctype == "Supplier" and docname:
-		base_query = base_query.where((ItemPrice.supplier == docname) & (ItemPrice.buying == 1))
-	elif doctype == "Customer" and docname:
-		base_query = base_query.where((ItemPrice.customer == docname) & (ItemPrice.selling == 1))
-	else:
-		if not item_code:
-			frappe.throw(_("Item Code is required"))
-		base_query = base_query.where(ItemPrice.item_code == item_code)
-
-	# @dokos: price-list-scoped, per-group-capped path used by the pricing dashboard. Each
-	# price list gets its own capped subquery (still filtered/permission-checked via
-	# base_query); the subqueries are combined with a single UNION ALL so this stays one
-	# round trip regardless of how many price lists are requested.
-	if price_lists is not None:
-		if not price_lists:
-			return {"prices": [], "has_more_by_price_list": {}}
-
-		row_limit = cint(price_list_row_limit) if price_list_row_limit else None
-		subqueries = []
-		for pl in price_lists:
-			pl_query = base_query.where(ItemPrice.price_list == pl).orderby(
-				ItemPrice.valid_from, order=Order.desc
-			)
-			if row_limit:
-				pl_query = pl_query.limit(row_limit + 1)
-			subqueries.append(pl_query)
-
-		combined = subqueries[0]
-		for pl_query in subqueries[1:]:
-			combined = combined.union_all(pl_query)
-		rows = combined.run(as_dict=True)
-
-		grouped = defaultdict(list)
-		for row in rows:
-			grouped[row.price_list].append(row)
-
-		prices = []
-		has_more_by_price_list = {}
-		for pl in price_lists:
-			pl_rows = grouped.get(pl, [])
-			if row_limit:
-				has_more_by_price_list[pl] = len(pl_rows) > row_limit
-				pl_rows = pl_rows[:row_limit]
-			else:
-				has_more_by_price_list[pl] = False
-			prices.extend(pl_rows)
-
-		return {"prices": prices, "has_more_by_price_list": has_more_by_price_list}
-
-	query = base_query.orderby(ItemPrice.price_list).orderby(ItemPrice.valid_from, order=Order.desc)
-
-	# @dokos: the cap stays opt-in. Upstream's item-prices view asks for ITEM_PRICES_LIMIT rows and
-	# renders a "View All Prices" link from ``has_more``; the Dokos pricing dashboard groups every
-	# price per price list and passes no limit, so a default cap would silently truncate it.
-	if limit:
-		limit = cint(limit)
-		prices = query.limit(limit + 1).run(as_dict=True)
-		return {"prices": prices[:limit], "has_more": len(prices) > limit}
-
-	prices = query.run(as_dict=True)
-	return {"prices": prices, "has_more": False}
+	return {
+		"prices": prices[:ITEM_PRICES_LIMIT],
+		"has_more": len(prices) > ITEM_PRICES_LIMIT,
+	}
 
 
 @frappe.whitelist()
@@ -2069,8 +2003,11 @@ def get_default_warehouse_for_opening_stock(item, company: str, warehouse: str |
 		if default.company == company and default.default_warehouse:
 			return default.default_warehouse
 
-	if company_warehouse := frappe.get_cached_value("Company", company, "default_warehouse"):
-		return company_warehouse
+	settings_warehouse = frappe.get_single_value("Stock Settings", "default_warehouse")
+	if settings_warehouse:
+		warehouse_company = frappe.db.get_value("Warehouse", settings_warehouse, "company")
+		if warehouse_company == company:
+			return settings_warehouse
 
 	stores_warehouse = frappe.db.get_value("Warehouse", {"warehouse_name": _("Stores"), "company": company})
 
@@ -2079,6 +2016,6 @@ def get_default_warehouse_for_opening_stock(item, company: str, warehouse: str |
 
 	frappe.throw(
 		_(
-			"No warehouse found for company {0}. Please set a Default Warehouse in Item Defaults or Company."
+			"No warehouse found for company {0}. Please set a Default Warehouse in Item Defaults or Stock Settings."
 		).format(frappe.bold(company))
 	)

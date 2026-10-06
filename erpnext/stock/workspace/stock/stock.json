@@ -330,7 +330,7 @@
    "link_to": "Delayed Item Report",
    "link_type": "Report",
    "onboard": 0,
-   "type": "Link"
+   "type": "Card Break"
   },
   {
    "hidden": 0,
@@ -376,16 +376,16 @@
    "hidden": 0,
    "is_query_report": 0,
    "label": "Item Reports",
-   "link_count": 4,
+   "link_count": 5,
    "onboard": 0,
    "type": "Card Break"
   },
   {
    "hidden": 0,
    "is_query_report": 1,
-   "label": "Item Prices",
+   "label": "Delayed Item Report",
    "link_count": 0,
-   "link_to": "Item Prices",
+   "link_to": "Delayed Item Report",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -416,6 +416,16 @@
    "label": "Item Variant Details",
    "link_count": 0,
    "link_to": "Item Variant Details",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Item Where Used",
+   "link_count": 0,
+   "link_to": "Item Where Used",
    "link_type": "Report",
    "onboard": 0,
    "type": "Link"
@@ -765,7 +775,7 @@
    "type": "Link"
   }
  ],
- "modified": "2026-10-06 12:00:00.000000",
+ "modified": "2026-10-04 23:10:00.000000",
  "modified_by": "Administrator",
  "module": "Stock",
  "module_onboarding": "Stock Onboarding",
@@ -1114,6 +1124,19 @@
    "link_to": "Serial and Batch Bundle",
    "link_type": "DocType",
    "open_in_new_tab": 0,
+   "show_arrow": 0,
+   "type": "Link"
+  },
+  {
+   "child": 1,
+   "collapsible": 1,
+   "default_workspace": 0,
+   "indent": 0,
+   "keep_closed": 0,
+   "label": "Item Standard Cost",
+   "link_to": "Item Standard Cost",
+   "link_type": "DocType",
+   "open_in_new_tab": 1,
    "show_arrow": 0,
    "type": "Link"
   },
