@@ -721,6 +721,9 @@ def create_duplicate_project(prev_doc: str | dict, project_name: str):
 
 	project.db_set("project_template", prev_doc.get("project_template"))
 
+	# @dokos: project_name is not unique in dokos, so the form opens the new project by its name
+	return project.name
+
 
 def get_projects_for_collect_progress(frequency, fields):
 	fields.extend(["name"])

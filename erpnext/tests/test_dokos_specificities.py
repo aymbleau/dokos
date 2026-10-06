@@ -557,6 +557,12 @@ Manufacturing
 
 Projects
 - Project.create_tasks_from_sales_order (SO items -> Tasks)  -> HERE (TestDokosProjectTasksFromSalesOrder)
+- Project form keeps the dokos task manager in tasks_html, the show_dashboard /
+  setup_project_ui / render_financial_cards triggers, opens a duplicate by the name the
+  server returns (project_name not unique) and keeps in_preview on customer /
+  expected_end_date (PR #59586 "Project UX cleanup")
+                                                             -> HERE (TestDokosProjectFormUXPort)
+  + inline // @dokos in projects/doctype/project/project.js
 
 Structural guards (cheap signals that would have caught the original drops)
 - general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
@@ -1068,6 +1074,7 @@ from erpnext.tests.dokos_specificities.pricing import (
 from erpnext.tests.dokos_specificities.projects import (
 	TestDokosPlanningFields,
 	TestDokosPMViewEndpoints,
+	TestDokosProjectFormUXPort,
 	TestDokosProjectPortalTemplates,
 	TestDokosProjectTasksFromSalesOrder,
 	TestDokosTimesheetTimeLogs,
@@ -1223,6 +1230,7 @@ __all__ = [
 	"TestDokosPostgresZeroDivisorGuards",
 	"TestDokosProductBundle",
 	"TestDokosProductPriceImports",
+	"TestDokosProjectFormUXPort",
 	"TestDokosProjectPortalTemplates",
 	"TestDokosProjectTasksFromSalesOrder",
 	"TestDokosPurchaseInvoiceExpenseAccount",
