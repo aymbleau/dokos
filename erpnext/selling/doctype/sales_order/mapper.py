@@ -171,8 +171,8 @@ def make_material_request(source_name: str, target_doc: str | dict | Document | 
 @frappe.whitelist()
 def make_project(source_name: str, target_doc: str | dict | Document | None = None):
 	def postprocess(source, doc):
-		if frappe.db.exists("Project Type", "External"):
-			doc.project_type = "External"
+		# @dokos: use the configured default Project Type rather than hard-coding "External"
+		doc.project_type = frappe.db.get_value("Project Type", dict(is_default=1))  # @dokos
 		doc.project_name = source.name
 
 	doc = get_mapped_doc(

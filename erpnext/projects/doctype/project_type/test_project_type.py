@@ -13,4 +13,5 @@ class TestProjectType(ERPNextTestSuite):
 		frappe.db.delete("Project Type", "External")
 		project = make_project(make_sales_order().name)
 		project.insert()
-		self.assertFalse(project.project_type)
+		# @dokos: the project takes the default Project Type, not "External"
+		self.assertEqual(project.project_type, frappe.db.get_value("Project Type", {"is_default": 1}))
