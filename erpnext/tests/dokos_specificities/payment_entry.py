@@ -68,6 +68,22 @@ class TestDokosPaymentEntryPermissionSplit(ERPNextTestSuite):
 		self.assertNotIn("check_permission", internal_source)
 
 
+class TestDokosPaymentEntryTestModuleIntegrity(ERPNextTestSuite):
+	"""@dokos: ``test_payment_entry.py`` carries a fork-owned regression test for the
+	``set_exchange_gain_loss()`` rewrite (7aa73251e2). Upstream ports that insert a test at the
+	same anchor overwrite it: PR #56301 and PR #59783 (MR !12295) both did. Guarded by binding:
+	a method is only on the class if it is actually defined."""
+
+	def test_the_fork_owned_tests_stay_defined(self):
+		from erpnext.accounts.doctype.payment_entry.test_payment_entry import TestPaymentEntry
+
+		for name in ("test_multicurrency_payment_with_bank_charges_nets_to_zero_difference",):
+			self.assertTrue(
+				hasattr(TestPaymentEntry, name),
+				f"@dokos {name} was dropped from test_payment_entry.py by an upstream port",
+			)
+
+
 class TestDokosInterBankTransferAccount(ERPNextTestSuite):
 	"""@dokos: an Internal Transfer is routed through the company's transit account
 	(French PCG 580 "Virements internes"), so each bank ledger faces the transit account
