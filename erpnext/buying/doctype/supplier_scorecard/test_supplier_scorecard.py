@@ -9,14 +9,12 @@ from frappe.utils import add_days, add_months, get_last_day, getdate, nowdate
 
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
-	get_scorecard_date,
-	make_all_scorecards,
-	refresh_scorecards,
-)
-from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
-	make_supplier_scorecard as make_scorecard_period,
+	get_scorecard_date,  # @dokos: make_all_scorecards is a method, not a module-level function
 )
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard_dashboard import get_data
+from erpnext.buying.doctype.supplier_scorecard_period.supplier_scorecard_period import (
+	make_supplier_scorecard as make_scorecard_period,
+)
 from erpnext.setup.doctype.employee.test_employee import make_employee
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -115,7 +113,7 @@ class TestSupplierScorecard(ERPNextTestSuite):
 		legacy_period.submit()
 		frappe.db.set_value("Supplier", supplier, "creation", start)
 
-		make_all_scorecards(doc.name)
+		doc.make_all_scorecards()
 
 		periods = frappe.get_all(
 			"Supplier Scorecard Period",
@@ -165,30 +163,8 @@ class TestSupplierScorecard(ERPNextTestSuite):
 
 		frappe.db.delete("Supplier Scorecard Period", {"scorecard": doc.name})
 		frappe.db.set_value("Supplier Scorecard Criteria", "Delivery", "formula", "10")
-		self.assertGreater(make_all_scorecards(doc.name), 0)
+		self.assertGreater(doc.make_all_scorecards(), 0)
 		self.assertEqual(frappe.db.get_value("Supplier Scorecard", doc.name, "status"), "Very Poor")
-
-	def test_refresh_continues_after_a_failing_scorecard(self):
-		scorecards = []
-		for supplier_name in ("_Test Supplier SC Refresh Broken", "_Test Supplier SC Refresh Healthy"):
-			supplier = create_test_supplier(supplier_name)
-			frappe.db.set_value("Supplier", supplier, "creation", add_days(nowdate(), -75))
-			doc = make_supplier_scorecard()
-			doc.supplier = supplier
-			doc.insert()
-			scorecards.append(doc.name)
-		broken, healthy = scorecards
-
-		frappe.db.delete("Supplier Scorecard Period", {"scorecard": ["in", scorecards]})
-		frappe.db.set_value("Supplier Scorecard", broken, "weighting_function", "{total_score} +")
-		refresh_scorecards()
-
-		self.assertTrue(frappe.db.exists("Supplier Scorecard Period", {"scorecard": healthy}))
-		self.assertTrue(
-			frappe.db.exists(
-				"Error Log", {"reference_doctype": "Supplier Scorecard", "reference_name": broken}
-			)
-		)
 
 	def test_deleting_scorecard_clears_supplier_flags(self):
 		doc = make_very_poor_scorecard("_Test Supplier SC Delete")
