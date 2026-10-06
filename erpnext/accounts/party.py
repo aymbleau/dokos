@@ -764,6 +764,20 @@ def validate_party_accounts(doc):
 				_("Debtor/Creditor Advance", context="Account Validation"),  # @dokos
 			)
 
+		validate_party_account_type(doc.doctype, account)
+
+
+def validate_party_account_type(party_type, row):
+	account_type = erpnext.get_party_account_type(party_type)
+	for account in (row.account, row.advance_account):
+		if account and frappe.get_cached_value("Account", account, "account_type") != account_type:
+			frappe.throw(
+				_("Row {0}: Account {1} must be a {2} account").format(
+					row.idx, frappe.bold(account), _(account_type)
+				),
+				title=_("Invalid Account"),
+			)
+
 
 @frappe.whitelist()
 def get_due_date(

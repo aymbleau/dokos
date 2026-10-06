@@ -145,6 +145,9 @@ Down payments (acompte)
 - Invoice creation assistant (SI/PI onload -> display_setup_options) survives the empty
   row auto-created for the mandatory `items` table, and only offers Down Payment Invoice
   when a filled order-bound line exists      -> HERE (TestDokosInvoiceCreationAssistant)
+- JournalEntry.validate flags rows against a down-payment invoice as advances (marker-less
+  call; PR #59871 overwrote it with ensure_supplier_is_not_blocked())
+                                             -> HERE (TestDokosJournalEntryDownPaymentAdvance)
 - update_against_document_in_jv skips down-payment advances (they are knocked off by
   DownPaymentService on the final invoice; reconciling them too double-books the advance).
   The skip carries no marker, and PR #57839 overwrote its `down_payment = ...` assignment
@@ -1012,6 +1015,7 @@ from erpnext.tests.dokos_specificities.down_payments import (
 	TestDokosAdvanceReconciliationSkipsDownPayments,
 	TestDokosDownPayment,
 	TestDokosInvoiceCreationAssistant,
+	TestDokosJournalEntryDownPaymentAdvance,
 	TestDokosPurchaseInvoiceExpenseAccount,
 )
 from erpnext.tests.dokos_specificities.espresso_ui import TestDokosEspressoUI
@@ -1207,6 +1211,7 @@ __all__ = [
 	"TestDokosItemPriceSelectionPriority",
 	"TestDokosItemPricesStockItemsFilter",
 	"TestDokosItemPricingDashboard",
+	"TestDokosJournalEntryDownPaymentAdvance",
 	"TestDokosJournalEntryLedgerUX",
 	"TestDokosEspressoUI",
 	"TestDokosMapperArgsSlot",

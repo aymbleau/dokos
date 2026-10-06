@@ -463,3 +463,74 @@ class TestDokosInvoiceCreationAssistant(ERPNextTestSuite):
 				f"{relative_path}: checking every() over the raw items table breaks as soon as "
 				f"one comment/title row (no {detail_field}) is present — filter to item_rows first",
 			)
+
+
+class TestDokosJournalEntryDownPaymentAdvance(ERPNextTestSuite):
+	"""@dokos: JournalEntry.validate flags rows against a down-payment invoice as advances.
+
+	The call to ``set_advance_for_down_payment_entries()`` carries no marker. PR #59871
+	inserted ``ensure_supplier_is_not_blocked()`` after ``validate_party()`` by overwriting
+	that call, so the method stayed defined but was never reached.
+	"""
+
+	class _Stop(Exception):
+		pass
+
+	def _validated_is_advance(self, is_down_payment_invoice: int) -> str:
+		"""Run JournalEntry.validate up to validate_entries_for_advance and return the flag
+		that the row against a Sales Invoice carries at that point."""
+		from erpnext.accounts.doctype.journal_entry.journal_entry import JournalEntry
+
+		je = frappe.new_doc("Journal Entry")
+		je.update({"company": "_Test Company", "voucher_type": "Journal Entry", "is_opening": "No"})
+		je.append(
+			"accounts",
+			{
+				"account": "Debtors - _TC",
+				"party_type": "Customer",
+				"party": "_Test Customer",
+				"credit_in_account_currency": 100,
+				"reference_type": "Sales Invoice",
+				"reference_name": "_Test Dokos DP SI",
+				"is_advance": "No",
+			},
+		)
+
+		get_value = frappe.db.get_value
+		seen = {}
+
+		def stop(doc):
+			seen["is_advance"] = doc.accounts[0].is_advance
+			raise self._Stop
+
+		with (
+			patch.object(JournalEntry, "validate_account_company"),
+			patch.object(JournalEntry, "validate_party"),
+			patch.object(JournalEntry, "ensure_supplier_is_not_blocked"),
+			patch.object(JournalEntry, "validate_entries_for_advance", autospec=True, side_effect=stop),
+			patch.object(
+				frappe.db,
+				"get_value",
+				side_effect=lambda doctype, *args, **kwargs: (
+					is_down_payment_invoice
+					if doctype == "Sales Invoice"
+					else get_value(doctype, *args, **kwargs)
+				),
+			),
+		):
+			with self.assertRaises(self._Stop):
+				je.validate()
+
+		return seen["is_advance"]
+
+	def test_row_against_down_payment_invoice_is_an_advance(self):
+		self.assertEqual(
+			self._validated_is_advance(is_down_payment_invoice=1),
+			"Yes",
+			"JournalEntry.validate must call set_advance_for_down_payment_entries() "
+			"before validate_entries_for_advance()",
+		)
+
+	def test_row_against_regular_invoice_is_unchanged(self):
+		"""Control: only down-payment invoices are flagged."""
+		self.assertEqual(self._validated_is_advance(is_down_payment_invoice=0), "No")
