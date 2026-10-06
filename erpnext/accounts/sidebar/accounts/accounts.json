@@ -1,7 +1,7 @@
 {
  "app": "erpnext",
  "doctype": "Sidebar",
- "header_icon": "receipt-text",
+ "header_icon": "calculator-duotone",
  "items": [
   {
    "child": 0,

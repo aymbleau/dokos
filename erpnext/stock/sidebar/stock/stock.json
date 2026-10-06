@@ -1,7 +1,7 @@
 {
  "app": "erpnext",
  "doctype": "Sidebar",
- "header_icon": "stock",
+ "header_icon": "shelf-rack-duotone",
  "items": [
   {
    "child": 0,

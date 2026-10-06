@@ -1,7 +1,7 @@
 {
  "app": "erpnext",
  "doctype": "Sidebar",
- "header_icon": "sell",
+ "header_icon": "storefront-duotone",
  "items": [
   {
    "child": 0,
