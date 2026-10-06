@@ -17,6 +17,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import inspect
+from types import SimpleNamespace
 
 import frappe
 
@@ -118,6 +119,28 @@ class TestDokosMapperSpecificities(ERPNextTestSuite):
 		src = self._src(rfq_mapper.add_items)
 		self.assertIn("allow_zero_qty_in_supplier_quotation", src)
 		self.assertIn("allow_zero_qty", src)
+
+	def test_rfq_add_items_skips_zero_qty_rows_unless_allowed(self):
+		"""Behavioural twin of the source guard above. PR #59855's port kept the `if ... or
+		allow_zero_qty` line but dropped the setting read (NameError) and dedented the body out
+		of the `if`, so every row was appended again."""
+		from erpnext.buying.doctype.request_for_quotation import mapper as rfq_mapper
+
+		# SimpleNamespace, not frappe._dict: `_dict.items` is the dict method, not the rows
+		rfq = SimpleNamespace(
+			name="RFQ-GUARD",
+			items=[
+				frappe._dict(name="row-1", parent="RFQ-GUARD", item_code="_Test Item", uom="Nos"),
+				frappe._dict(name="row-2", parent="RFQ-GUARD", item_code="_Test Item", uom="Nos"),
+			],
+		)
+		posted = [{"name": "row-1", "idx": 1, "qty": 2, "rate": 5}, {"name": "row-2", "idx": 2, "qty": 0}]
+
+		for allowed, expected in ((0, ["row-1"]), (1, ["row-1", "row-2"])):
+			with self.change_settings("Buying Settings", {"allow_zero_qty_in_supplier_quotation": allowed}):
+				sq_doc = frappe.new_doc("Supplier Quotation")
+				rfq_mapper.add_items(sq_doc, "_Test Supplier", rfq, [dict(row) for row in posted])
+				self.assertEqual([row.request_for_quotation_item for row in sq_doc.items], expected)
 
 	def test_pick_list_groups_sales_orders_by_company_and_currency(self):
 		"""Each group is seeded from one arbitrary member, so grouping Sales Orders of different
