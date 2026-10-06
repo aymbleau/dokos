@@ -50,7 +50,7 @@ class TestProjectTemplate(ERPNextTestSuite):
 			self.assertRaises(frappe.ValidationError, template.insert)
 
 
-def make_project_template(project_template_name, project_tasks: list):
+def make_project_template(project_template_name, project_tasks: list | None = None):
 	if not frappe.db.exists("Project Template", project_template_name):
 		project_tasks = project_tasks or [
 			create_task(subject="_Test Template Task 1", is_template=1, begin=0, duration=3),
