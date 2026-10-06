@@ -157,8 +157,11 @@ class TestPappers(FrenchCompanyTestCase):
 			frappe.clear_cache(doctype=dt)
 			self.assertFalse(is_public_information_tab_last(dt))
 
-		# Pappers is enabled in setUp, so after_migrate rebuilds the fields in place.
-		after_migrate()
+		# Pappers is enabled for the class, so after_migrate rebuilds the fields in place.
+		# The test reads the metadata only: skip the ALTER TABLE, its implicit commit
+		# would release the test savepoint.
+		with patch.object(frappe.db, "updatedb"):
+			after_migrate()
 
 		for dt in ("Customer", "Supplier"):
 			self.assertTrue(is_public_information_tab_last(dt))
