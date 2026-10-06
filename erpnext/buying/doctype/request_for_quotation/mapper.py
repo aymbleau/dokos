@@ -126,11 +126,19 @@ def validate_existing_supplier_quotation(supplier, request_for_quotation):
 
 
 def add_items(sq_doc, supplier, rfq, items):
+	# @dokos: a zero-qty row is only allowed through when Buying Settings enables it. Otherwise
+	# validate_qty_is_not_zero throws on the Supplier Quotation, and create_supplier_quotation
+	# swallows the exception -- so the supplier portal would silently create nothing at all.
+	allow_zero_qty = frappe.db.get_single_value(
+		"Buying Settings", "allow_zero_qty_in_supplier_quotation"
+	)  # @dokos
 	rfq_rows = {row.name: row for row in rfq.items}
 	for data in items:
-		if flt(data.get("qty")) > 0 or allow_zero_qty:  # @dokos
-			if isinstance(data, dict):
-				data = frappe._dict(data)
+		if not (flt(data.get("qty")) > 0 or allow_zero_qty):  # @dokos
+			continue
+
+		if isinstance(data, dict):
+			data = frappe._dict(data)
 
 		if data.name not in rfq_rows:
 			frappe.throw(_("Row {0} is not part of Request for Quotation {1}.").format(data.idx, rfq.name))

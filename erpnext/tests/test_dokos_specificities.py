@@ -839,7 +839,8 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   last year, per day, adding same-day counts across doctypes; unfiltered it summed whole
   tables under one date and could time out the Connections counts -> HERE
   (TestDokosCustomerTimelineData)
-- RFQ honours allow_zero_qty_in_supplier_quotation         -> HERE (TestDokosMapperSpecificities)
+- RFQ honours allow_zero_qty_in_supplier_quotation (source +
+  behavioural; PR #59855 dropped the setting read and dedented the body) -> HERE (TestDokosMapperSpecificities)
 - Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
   (TestDokosStockEntryOverTransferGuard)
