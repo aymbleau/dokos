@@ -344,3 +344,76 @@ class TestDokosPMViewEndpoints(ERPNextTestSuite):
 		for path in self.ENDPOINTS:
 			with self.subTest(path=path):
 				self.assertIn(frappe.get_attr(path), frappe.whitelisted, f"{path} is not whitelisted")
+
+
+class TestDokosProjectFormUXPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #59586 ("Project UX cleanup") reworked the Project form. Dokos
+	already had a ``tasks_tab`` / ``tasks_html`` pair, which hosts the dokos project task
+	manager (``project.bundle.js``). Upstream added a field with the same name for its own
+	embedded Task list. The port kept upstream's ``refresh`` and so:
+	  - dropped the ``setup_project_ui`` / ``render_financial_cards`` triggers (both
+	    ``// @dokos``) and the ``show_dashboard`` trigger (timesheet activity summary;
+	    upstream deleted that method long ago, dokos kept it). The handlers stayed in
+	    place with nothing calling them;
+	  - rendered upstream's embedded list into ``tasks_html`` instead of the task manager.
+	It also opened the duplicated project with a lookup by ``project_name``, which upstream
+	makes unique and dokos does not, and dropped ``in_preview`` from customer and
+	expected_end_date (``show_preview_popup`` is a dokos setting)."""
+
+	def _project_js(self) -> str:
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "projects/doctype/project/project.js")
+		with open(path) as f:
+			return f.read()
+
+	def _refresh_body(self) -> str:
+		source = self._project_js()
+		start = source.index("\trefresh: function (frm) {")
+		return source[start : source.index("\n\t},", start)]
+
+	def test_refresh_triggers_dokos_panels(self):
+		body = self._refresh_body()
+		for handler in ("show_dashboard", "setup_project_ui", "render_financial_cards"):
+			with self.subTest(handler=handler):
+				self.assertIn(f'frm.trigger("{handler}")', body)
+
+	def test_tasks_html_is_not_taken_by_upstream_task_list(self):
+		source = self._project_js()
+		self.assertIn("erpnext.ui.project_task_manager", source)
+		self.assertNotIn("EmbeddedList", source)
+
+	def test_duplicate_opens_the_project_created_by_the_server(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		class _FakeProject(types.SimpleNamespace):
+			def insert(self):
+				# the naming series names the project, whatever name the copy carried
+				self.name = "PROJ-DOKOS-0002"
+
+			def db_set(self, *args):
+				pass
+
+		new_project = _FakeProject()
+		with (
+			patch.object(prjmod.frappe, "has_permission"),
+			patch.object(prjmod.frappe, "copy_doc", return_value=new_project),
+			patch.object(prjmod.frappe, "get_all", return_value=[]),
+		):
+			name = prjmod.create_duplicate_project(
+				{"name": "PROJ-DOKOS-0001", "project_name": "Dokos"}, "Dokos copy"
+			)
+
+		self.assertEqual(name, "PROJ-DOKOS-0002")
+		self.assertNotIn("project_name: values.project_name }", self._project_js())
+
+	def test_preview_popup_fields(self):
+		# read the shipped JSON, not the site's synced meta, so an unmigrated site can't hide a drop
+		doctype = frappe.get_file_json(
+			frappe.get_app_path("erpnext", "projects/doctype/project/project.json")
+		)
+		fields = {df["fieldname"]: df for df in doctype["fields"]}
+		self.assertTrue(doctype.get("show_preview_popup"))
+		for fieldname in ("customer", "expected_end_date"):
+			with self.subTest(fieldname=fieldname):
+				self.assertTrue(fields[fieldname].get("in_preview"))

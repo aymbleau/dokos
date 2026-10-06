@@ -67,6 +67,22 @@ frappe.ui.form.on("Project", {
 				},
 			};
 		});
+
+		frm.set_query("customer", () => {
+			return {
+				filters: {
+					disabled: 0,
+				},
+			};
+		});
+
+		frm.set_query("project_template", () => {
+			return {
+				filters: {
+					disabled: 0,
+				},
+			};
+		});
 	},
 
 	refresh: function (frm) {
@@ -75,11 +91,17 @@ frappe.ui.form.on("Project", {
 		if (!frm.doc.__islocal) {
 			frm.add_web_link("/projects?project=" + encodeURIComponent(frm.doc.name));
 
-			frm.trigger("show_dashboard");
+			frm.trigger("show_dashboard"); // @dokos
 		}
 		frm.trigger("set_custom_buttons");
+
+		// the Tasks tab holds only this field, so hiding it hides the tab, as for the Gantt and Kanban views
+		frm.toggle_display("tasks_html", frappe.model.can_read("Task"));
+
+		// @dokos: tasks_html hosts the dokos project task manager (project.bundle.js), not
+		// upstream's embedded Task list (#59586) — both render into the same field.
 		frm.trigger("setup_project_ui"); // @dokos
-		frm.trigger("render_financial_cards"); //@dokos
+		frm.trigger("render_financial_cards"); // @dokos
 	},
 
 	set_custom_buttons: function (frm) {
@@ -181,20 +203,24 @@ frappe.ui.form.on("Project", {
 	},
 
 	create_duplicate: function (frm) {
-		return new Promise((resolve) => {
-			frappe.prompt("Project Name", (data) => {
+		frappe.prompt(
+			{ fieldname: "project_name", fieldtype: "Data", label: __("Project Name"), reqd: 1 },
+			(values) => {
 				frappe
 					.xcall("erpnext.projects.doctype.project.project.create_duplicate_project", {
 						prev_doc: frm.doc,
-						project_name: data.value,
+						project_name: values.project_name,
 					})
-					.then(() => {
-						frappe.set_route("Form", "Project", data.value);
+					// @dokos: project_name is not unique in dokos, so open the project the server created
+					// rather than looking it up by Project Name (upstream #59586)
+					.then((name) => {
+						frappe.set_route("Form", "Project", name);
 						frappe.show_alert(__("Duplicate project has been created"));
 					});
-				resolve();
-			});
-		});
+			},
+			__("Duplicate Project with Tasks"),
+			__("Create")
+		);
 	},
 
 	set_status: function (frm, status) {

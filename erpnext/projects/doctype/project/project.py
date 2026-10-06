@@ -53,7 +53,7 @@ class Project(Document):
 		per_gross_margin: DF.Percent
 		percent_complete: DF.Percent
 		percent_complete_method: DF.Literal["Manual", "Task Completion", "Task Progress", "Task Weight"]
-		priority: DF.Literal["Medium", "Low", "High"]
+		priority: DF.Literal["Low", "Medium", "High"]
 		project_name: DF.Data
 		project_template: DF.Link | None
 		project_type: DF.Link | None
@@ -720,6 +720,9 @@ def create_duplicate_project(prev_doc: str | dict, project_name: str):
 		new_task.insert()
 
 	project.db_set("project_template", prev_doc.get("project_template"))
+
+	# @dokos: project_name is not unique in dokos, so the form opens the new project by its name
+	return project.name
 
 
 def get_projects_for_collect_progress(frequency, fields):
