@@ -522,11 +522,10 @@ erpnext.buying.RequestforQuotationController = class RequestforQuotationControll
 				dialog.hide();
 
 				//Remove blanks
-				for (var j = 0; j < frm.doc.suppliers.length; j++) {
-					if (!Object.prototype.hasOwnProperty.call(frm.doc.suppliers[j], "supplier")) {
-						frm.get_field("suppliers").grid.grid_rows[j].remove();
-					}
-				}
+				// @dokos: remove through the model, the grid is not rendered when the table is hidden
+				frm.doc.suppliers
+					.filter((row) => !Object.prototype.hasOwnProperty.call(row, "supplier"))
+					.forEach((row) => erpnext.utils.remove_child_row(frm, row));
 
 				function load_suppliers(r) {
 					if (r.message) {
