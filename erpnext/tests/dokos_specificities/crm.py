@@ -22,7 +22,11 @@ class TestDokosOpportunityItemDetails(ERPNextTestSuite):
 	to frappe.db.get_value -- gutted the function back to a bare item fetch: it dropped
 	the qty/customer/uom params AND the "price" key (mode A). It still parses and the
 	JS frappe.call drops the now-unknown kwargs silently, so nothing crashes -- the item
-	rate simply stops being filled. Origin: ft-pr-37400 / 'fix: keep Dokos customizations'."""
+	rate simply stops being filled. Origin: ft-pr-37400 / 'fix: keep Dokos customizations'.
+
+	Hit again by PR #59890 (MR !12382): adding the Item read-permission check reverted the
+	signature to upstream's ``get_item_details(item_code)`` and dropped the price-list block,
+	but kept the "price" return -- a NameError on ``uom``/``customer`` at every call."""
 
 	def test_signature_keeps_pricing_params(self):
 		# mode A: opportunity.js passes qty/uom; customer is part of the @dokos contract.
@@ -45,6 +49,30 @@ class TestDokosOpportunityItemDetails(ERPNextTestSuite):
 			result,
 			"@dokos opportunity.get_item_details must return a 'price' key (opportunity.js maps it to row rate)",
 		)
+
+
+class TestDokosOpportunityStatusFallback(ERPNextTestSuite):
+	"""@dokos: the Opportunity status map starts with an ``["Open", None]`` catch-all
+	(18b0b5697c0, 2020), so a status that no rule backs any more falls back to Open.
+	Upstream has no catch-all: ``get_status`` then keeps the stale status.
+
+	PR #59890 (MR !12382) added upstream's ``["Open", "eval:self.status=='Quotation'"]``
+	row in the place of the catch-all (it carried no marker, mode B). A Converted
+	Opportunity whose ordered quotation is gone then stayed Converted."""
+
+	def test_unbacked_status_falls_back_to_open(self):
+		from erpnext.controllers.status_updater import status_map
+
+		self.assertIn(
+			["Open", None],
+			status_map["Opportunity"],
+			"@dokos: the Opportunity status map lost its ['Open', None] catch-all",
+		)
+
+		opportunity = frappe.new_doc("Opportunity")
+		opportunity.name = "_Test Dokos Opportunity Without Quotation"
+		opportunity.status = "Converted"
+		self.assertEqual(opportunity.get_status()["status"], "Open")
 
 
 class TestDokosAppointmentEventParticipants(ERPNextTestSuite):
