@@ -54,34 +54,58 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 		Pinning one patch name only guards that patch, so assert the *invariant* instead --
 		every module under ``erpnext/patches/dokos/`` is listed, except a small documented set.
 		"""
-		import os
-
-		app_path = frappe.get_app_path("erpnext")
-		dokos_patches_dir = os.path.join(app_path, "patches", "dokos")
-
-		on_disk = set()
-		for dirpath, _dirnames, filenames in os.walk(dokos_patches_dir):
-			for filename in filenames:
-				if not filename.endswith(".py") or filename == "__init__.py":
-					continue
-				module_path = os.path.join(dirpath, filename)[: -len(".py")]
-				on_disk.add("erpnext." + os.path.relpath(module_path, app_path).replace(os.sep, "."))
-
-		listed = set()
-		with open(os.path.join(app_path, "patches.txt")) as f:
-			for raw in f:
-				line = raw.split("#", 1)[0].strip()
-				if not line or line.startswith("["):
-					continue
-				listed.add(line.split()[0].split(":")[0])
-
-		unlisted = sorted(on_disk - listed - self.UNLISTED_DOKOS_PATCHES)
+		unlisted = sorted(
+			self._patch_modules_on_disk("dokos") - self._listed_patches() - self.UNLISTED_DOKOS_PATCHES
+		)
 		self.assertEqual(
 			unlisted,
 			[],
 			"dokos patch modules exist on disk but are not listed in patches.txt "
 			f"(they will never run): {unlisted}",
 		)
+
+	def test_every_v16_patch_module_stays_listed(self):
+		"""@dokos: every module under ``erpnext/patches/v16_0/`` must stay listed.
+
+		The tail of patches.txt is not always a ``dokos.*`` line: once a port has appended an
+		upstream ``v16_0`` entry there, the *next* port overwrites that one instead. MR !12375
+		(PR #59867) replaced ``v16_0.remove_invalid_fetch_from_italy_payment_schedule_swift_number``
+		(PR #59944) with its own ``set_user_on_timesheets`` line, so the SWIFT fix would never
+		have run. Same invariant as above, for the series ports append to.
+		"""
+		unlisted = sorted(self._patch_modules_on_disk("v16_0") - self._listed_patches())
+		self.assertEqual(
+			unlisted,
+			[],
+			f"v16_0 patch modules exist on disk but are not listed in patches.txt (they will never run): {unlisted}",
+		)
+
+	@staticmethod
+	def _patch_modules_on_disk(subdir: str) -> set:
+		import os
+
+		app_path = frappe.get_app_path("erpnext")
+		on_disk = set()
+		for dirpath, _dirnames, filenames in os.walk(os.path.join(app_path, "patches", subdir)):
+			for filename in filenames:
+				if not filename.endswith(".py") or filename == "__init__.py":
+					continue
+				module_path = os.path.join(dirpath, filename)[: -len(".py")]
+				on_disk.add("erpnext." + os.path.relpath(module_path, app_path).replace(os.sep, "."))
+		return on_disk
+
+	@staticmethod
+	def _listed_patches() -> set:
+		import os
+
+		listed = set()
+		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
+			for raw in f:
+				line = raw.split("#", 1)[0].strip()
+				if not line or line.startswith("["):
+					continue
+				listed.add(line.split()[0].split(":")[0])
+		return listed
 
 	def test_drop_orphan_banking_sidebar_patch_stays_listed(self):
 		"""@dokos: erpnext.patches.v16_0.drop_orphan_banking_sidebar must stay listed.
