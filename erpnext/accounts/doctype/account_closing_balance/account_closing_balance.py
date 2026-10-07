@@ -51,7 +51,7 @@ def make_closing_entries(closing_entries, voucher_name, company, closing_date):
 
 	merged_entries = aggregate_with_last_account_closing_balance(combined_entries, accounting_dimensions)
 
-	for key, value in merged_entries.items():
+	for value in merged_entries.values():
 		cle = frappe.new_doc("Account Closing Balance")
 		cle.update(value)
 		cle.update(value["dimensions"])
