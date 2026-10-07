@@ -228,6 +228,8 @@ CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
   (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
+- crm.utils.open_leads_opportunities_based_on_todays_event reads the Event's Dynamic Link
+  link_doctype/link_name, not upstream's reference_doctype (PR #59891) -> HERE (TestDokosTodaysEventReopensViaEventLinks)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> forktool hotspots: erpnext/crm-deal-label-i18n
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 - FR "Check" is ambiguous: the context-free entry stays "Vérifier" (as in Frappe), the  -> forktool hotspots: erpnext/check-contextual-translations
@@ -1003,6 +1005,7 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosCrmActivitiesTemplateEscaping,
 	TestDokosLinkOpenEventsUsesReference,
 	TestDokosOpportunityItemDetails,
+	TestDokosTodaysEventReopensViaEventLinks,
 )
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
 	TestDokosDashboardAndOnboardingJson,
@@ -1190,6 +1193,7 @@ __all__ = [
 	"TestDokosItemSubscriptionPrices",
 	"TestDokosCustomerTimelineData",
 	"TestDokosLinkOpenEventsUsesReference",
+	"TestDokosTodaysEventReopensViaEventLinks",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDoctypeDomainRestriction",
 	"TestDokosDashboardAndOnboardingJson",

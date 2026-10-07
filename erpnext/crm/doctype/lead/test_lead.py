@@ -43,16 +43,24 @@ class TestLead(ERPNextTestSuite):
 	def test_lead_converts_to_one_customer_only(self):
 		from erpnext.crm.doctype.lead.mapper import make_customer
 
+		def customer_from_lead(lead_name):
+			# @dokos: the test site's global customer_group default is a group node, which Customer refuses
+			customer = make_customer(lead_name)
+			customer.customer_group = "_Test Customer Group"
+			return customer
+
 		lead = make_lead()
-		make_customer(lead.name).insert()
-		self.assertRaises(frappe.DuplicateEntryError, make_customer(lead.name).insert)
+		customer_from_lead(lead.name).insert()
+		self.assertRaises(frappe.DuplicateEntryError, customer_from_lead(lead.name).insert)
 
 	def test_customer_from_lead_without_contact_gets_one(self):
 		from erpnext.crm.doctype.lead.mapper import make_customer
 
 		frappe.db.set_single_value("CRM Settings", "auto_creation_of_contact", 0)
 		lead = make_lead()
-		customer = make_customer(lead.name).insert()
+		customer = make_customer(lead.name)
+		customer.customer_group = "_Test Customer Group"  # @dokos: global default is a group node
+		customer.insert()
 
 		contact = frappe.db.get_value("Customer", customer.name, "customer_primary_contact")
 		self.assertEqual(frappe.db.get_value("Contact", contact, "email_id"), lead.email_id)
