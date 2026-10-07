@@ -12,26 +12,31 @@ class TestBank(ERPNextTestSuite):
 	# @dokos
 	def setUp(self):
 		self.bank = frappe.get_doc({"doctype": "Bank", "bank_name": "_Test Disabled Bank"}).insert()
+		self.bank_accounts = [
+			self.make_bank_account(account_name, disabled)
+			for account_name, disabled in (("_Test Enabled BA", 0), ("_Test Already Disabled BA", 1))
+		]
+
+	# @dokos
+	def make_bank_account(self, account_name, disabled):
+		# A GL account can back only one company bank account
 		gl_account = create_account(
-			account_name="_Test Disabled Bank Acc",
+			account_name=f"{account_name} Acc",
 			parent_account="Bank Accounts - _TC",
 			company="_Test Company",
 			account_type="Bank",
 		)
-		self.bank_accounts = [
-			frappe.get_doc(
-				{
-					"doctype": "Bank Account",
-					"account_name": account_name,
-					"bank": self.bank.name,
-					"company": "_Test Company",
-					"account": gl_account,
-					"is_company_account": 1,
-					"disabled": disabled,
-				}
-			).insert()
-			for account_name, disabled in (("_Test Enabled BA", 0), ("_Test Already Disabled BA", 1))
-		]
+		return frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": account_name,
+				"bank": self.bank.name,
+				"company": "_Test Company",
+				"account": gl_account,
+				"is_company_account": 1,
+				"disabled": disabled,
+			}
+		).insert()
 
 	# @dokos
 	def get_disabled_flags(self):
