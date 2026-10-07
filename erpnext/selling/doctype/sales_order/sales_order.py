@@ -995,6 +995,15 @@ def get_stock_reservation_status():
 	return frappe.get_single_value("Stock Settings", "enable_stock_reservation")
 
 
+def get_credit_note_return_criterion(invoice):
+	"""Match return invoices that reverse both the delivery and the billing of Sales Order rows."""
+	return (
+		(invoice.is_return == 1)
+		& (invoice.update_stock == 1)
+		& (invoice.update_billed_amount_in_sales_order == 1)
+	)
+
+
 def get_billed_qty_query(sales_order_item):
 	"""Return the qty billed against a Sales Order Item by submitted Sales Invoices."""
 	invoice_item = qb.DocType("Sales Invoice Item")
@@ -1003,6 +1012,12 @@ def get_billed_qty_query(sales_order_item):
 		.select(IfNull(Sum(invoice_item.qty), 0))
 		.where((invoice_item.docstatus == 1) & (invoice_item.so_detail == sales_order_item.name))
 	)
+
+
+def get_pending_qty_criterion(sales_order_item, billed_qty):
+	"""Mirror the mapper's pending quantity check."""
+	invoice = qb.DocType("Sales Invoice")
+	invoice_item = qb.DocType("Sales Invoice Item")
 	credit_note_returned_qty = (
 		qb.from_(invoice_item)
 		.inner_join(invoice)
@@ -1016,9 +1031,6 @@ def get_billed_qty_query(sales_order_item):
 	)
 	returned_qty = sales_order_item.returned_qty - credit_note_returned_qty
 
-
-def get_pending_qty_criterion(sales_order_item, billed_qty):
-	"""Mirror the mapper's pending quantity check."""
 	qty_precision = frappe.get_precision("Sales Order Item", "qty")
 	has_unbilled_ordered_qty = Round(sales_order_item.qty - billed_qty, qty_precision) > 0
 	has_unbilled_delivered_qty = (

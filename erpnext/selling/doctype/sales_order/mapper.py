@@ -535,10 +535,10 @@ def make_sales_invoice(
 		return pending_qty_by_item[source.name]
 
 	def is_qty_billed_below_amount(source):
-		billed_qty = get_billed_qty_by_item().get(source.name, 0)
+		invoiced = get_invoiced_qty_by_item().get(source.name, frappe._dict())
 		return (
 			source.name not in mapped_qty_by_item
-			and flt(flt(source.qty) - billed_qty, source.precision("qty")) <= 0
+			and flt(flt(source.qty) - flt(invoiced.billed_qty), source.precision("qty")) <= 0
 			and abs(flt(source.billed_amt)) < abs(flt(source.amount))
 		)
 
