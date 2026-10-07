@@ -27,7 +27,7 @@ def get_data(filters):
 
 def validate_data(itewise_balance_qty):
 	res = []
-	for key, data in itewise_balance_qty.items():
+	for data in itewise_balance_qty.values():
 		row = get_incorrect_data(data)
 		if row:
 			res.append(row)
@@ -40,7 +40,8 @@ def get_incorrect_data(data):
 	balance_qty = 0.0
 	for row in data:
 		balance_qty += row.actual_qty
-		if row.voucher_type == "Stock Reconciliation" and not row.batch_no:
+		# the reset of an Adjustment Entry moves stock, it does not set a balance
+		if row.voucher_type == "Stock Reconciliation" and not row.batch_no and not row.is_adjustment_entry:
 			balance_qty = flt(row.qty_after_transaction)
 
 		row.expected_balance_qty = balance_qty
@@ -63,6 +64,7 @@ def get_stock_ledger_entries(report_filters):
 		"warehouse",
 		"qty_after_transaction",
 		"batch_no",
+		"is_adjustment_entry",
 	]
 
 	for field in ["warehouse", "item_code", "company"]:
