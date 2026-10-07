@@ -1001,7 +1001,7 @@ def _get_item_tax_template(
 			if ctx.doctype in sales_doctypes
 			else ("Purchases" if ctx.doctype in purchase_doctypes else None)
 		)
-		if tax_template.transaction_type and tax_template.applicable_for not in (None, "", transaction_type):
+		if transaction_type and tax_template.applicable_for not in (None, "", transaction_type):
 			continue
 		# @dokos(end)
 
