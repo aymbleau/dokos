@@ -1341,7 +1341,7 @@ frappe.ui.form.on("Payment Entry", {
 		);
 
 		if (!exchange_gain_loss) {
-			frm.events.delete_exchange_gain_loss(frm);
+			await frm.events.delete_exchange_gain_loss(frm);
 			return;
 		}
 
@@ -1365,14 +1365,14 @@ frappe.ui.form.on("Payment Entry", {
 		frm.events.set_unallocated_amount(frm);
 	},
 
-	delete_exchange_gain_loss: function (frm) {
+	delete_exchange_gain_loss: async function (frm) {
 		const exchange_gain_loss_row = (frm.doc.deductions || []).find((row) => row.is_exchange_gain_loss);
 
 		if (!exchange_gain_loss_row) return;
 
 		exchange_gain_loss_row.amount = 0;
-		frm.get_field("deductions").grid.grid_rows[exchange_gain_loss_row.idx - 1].remove();
-		frm.refresh_field("deductions");
+		// @dokos: the grid is not rendered when the deductions table is hidden
+		await erpnext.utils.remove_child_row(frm, exchange_gain_loss_row);
 	},
 
 	set_write_off_deduction: async function (frm) {
