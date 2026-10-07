@@ -43,7 +43,7 @@ class QualityProcedure(NestedSet):
 		self.add_child_to_parent()
 		self.remove_child_from_old_parent()
 
-	def on_trash(self):
+	def on_trash(self, allow_root_deletion=True):  # @dokos
 		# clear from child table (sub procedures)
 		qpp = frappe.qb.DocType("Quality Procedure Process")
 		frappe.qb.update(qpp).set(qpp["procedure"], "").where(qpp["procedure"] == self.name).run()

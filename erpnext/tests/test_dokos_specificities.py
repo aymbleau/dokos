@@ -715,8 +715,14 @@ Postgres query-builder port (PR #56178) — drift caught & fixed during the port
   "Event Participants.reference_doctype/docname" (nonexistent columns -> crash) -> utilities/test_transaction_base.py
 - support get_favorite_articles_by_page_view keeps `logged_in` (call-site arity)
   and re-applies login_required=0 so gated articles stay hidden from Guests   -> www/support/test_support_index.py
-- QualityProcedure.on_trash forwards allow_root_deletion (re-tagged @dokos)    -> inline # @dokos in quality_management/.../quality_procedure.py
+- QualityProcedure.on_trash forwards allow_root_deletion (re-tagged @dokos)    -> HERE (TestDokosQualityManagement)
 - rename_tool get_doctypes keeps translation-aware sort (sorted key=_())       -> inline comment in utilities/doctype/rename_tool/rename_tool.py
+
+Quality Management bug review (PR #59872, MR !12376)
+- on_trash keeps allow_root_deletion (dropped -> NameError on every delete) -> HERE (TestDokosQualityManagement)
+- review() Annually branch reads `today`, not upstream's removed `day`     -> HERE (TestDokosQualityManagement)
+- Quality Goal keeps the hidden `procedure` Link (weekday hunk overwrote it)
+                                                                          -> HERE (TestDokosQualityManagement)
 
 cur_frm -> frm sweep (PR #59315, MR !12027) — ported from an upstream base onto dokos-rewritten scripts
 - every erpnext/*/doctype/*/*.js still parses (quotation.js got upstream's `if (...) {` head
@@ -1101,6 +1107,7 @@ from erpnext.tests.dokos_specificities.projects import (
 from erpnext.tests.dokos_specificities.purchase_invoice import (
 	TestDokosPurchaseInvoiceHoldAmendment,
 )
+from erpnext.tests.dokos_specificities.quality_management import TestDokosQualityManagement
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
 from erpnext.tests.dokos_specificities.repost_accounting_ledger import (
 	TestDokosNoLinkedLedgerDeletionOnTrash,
@@ -1256,6 +1263,7 @@ __all__ = [
 	"TestDokosPurchaseInvoiceExpenseAccount",
 	"TestDokosPurchaseInvoiceHoldAmendment",
 	"TestDokosPyprojectDependencies",
+	"TestDokosQualityManagement",
 	"TestDokosQueryPaymentLedgerIsAdvance",
 	"TestDokosQuickPayment",
 	"TestDokosQuickStockEntryRollback",
