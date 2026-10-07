@@ -243,6 +243,12 @@ def get_period_list(
 
 	# Resolve the report's overall date range (with validation).
 	if filter_based_on == "Fiscal Year":
+		# @dokos: fall back to the current fiscal year when none is given (61adf8b2eb9),
+		# instead of letting get_fiscal_year_data run with empty bounds.
+		if not from_fiscal_year and not to_fiscal_year:
+			default_fiscal_year = (get_fiscal_year() or {}).get("name")
+			from_fiscal_year = to_fiscal_year = default_fiscal_year
+
 		fy_data = get_fiscal_year_data(from_fiscal_year, to_fiscal_year)
 		validate_fiscal_year(fy_data, from_fiscal_year, to_fiscal_year)
 		year_start_date, year_end_date = getdate(fy_data.year_start_date), getdate(fy_data.year_end_date)
