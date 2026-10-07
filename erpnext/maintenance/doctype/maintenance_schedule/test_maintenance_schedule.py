@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.contacts.doctype.contact.contact import get_contact_name  # @dokos
 from frappe.utils import format_date
 from frappe.utils.data import add_days, formatdate, getdate, today
 
@@ -249,15 +250,17 @@ class TestMaintenanceSchedule(ERPNextTestSuite):
 		self.assertEqual(len(get_events(ms)), len(ms.schedules))
 
 	def test_events_are_visible_to_the_sales_person(self):
+		# @dokos: Dodock's Event Participants rows link a Contact, so the sales person needs one
+		if not get_contact_name("test@example.com"):
+			contact = frappe.new_doc("Contact", first_name="_Test Sales Person Contact")
+			contact.add_email("test@example.com", is_primary=True)
+			contact.insert(ignore_permissions=True)
+
 		ms = make_maintenance_schedule()
 		ms.items[0].sales_person = "_Test Sales Person"
 		ms.save()
 		ms.submit()
-		events = frappe.get_all(
-			"Event Participants",
-			filters={"reference_doctype": ms.doctype, "reference_docname": ms.name},
-			pluck="parent",
-		)
+		events = [event.parent for event in get_events(ms)]
 
 		with self.set_user("test@example.com"):
 			visible = frappe.get_list("Event", filters={"name": ("in", events)}, pluck="name")
@@ -375,6 +378,7 @@ def get_events(ms):
 	return frappe.get_all(
 		"Dynamic Link",
 		filters={"link_doctype": ms.doctype, "link_name": ms.name, "parenttype": "Event"},
+		fields=["parent"],
 	)
 
 

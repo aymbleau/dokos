@@ -4,6 +4,7 @@
 
 import frappe
 from frappe import _, throw
+from frappe.contacts.doctype.contact.contact import get_contact_name  # @dokos
 from frappe.model.document import Document
 from frappe.query_builder.functions import Max
 from frappe.utils import add_days, cint, cstr, date_diff, escape_html, formatdate, getdate
@@ -149,16 +150,11 @@ class MaintenanceSchedule(TransactionBase):
 						"event_type": "Private",
 					}
 				)
-				event.add_participant(self.doctype, self.name)
-				if email_map.get(d.sales_person):
-					event.append(
-						"event_participants",
-						{
-							"reference_doctype": "Sales Person",
-							"reference_docname": d.sales_person,
-							"email": email_map[d.sales_person],
-						},
-					)
+				event.add_reference(self.doctype, self.name)
+				# @dokos: Dodock's Event Participants row is a mandatory Contact, not a reference pair
+				sales_person_email = email_map.get(d.sales_person)
+				if sales_person_email and (contact := get_contact_name(sales_person_email)):
+					event.append("event_participants", {"contact": contact, "email": sales_person_email})
 				event.insert(ignore_permissions=1)
 
 		self.db_set("status", "Submitted")
