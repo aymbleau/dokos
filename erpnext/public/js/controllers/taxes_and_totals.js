@@ -2,6 +2,8 @@
 // License: GNU General Public License v3. See license.txt
 
 const NOT_APPLICABLE_TAX = "N/A";
+// @dokos: taxes computed on another row, which never stand in for an item tax row
+const ROW_BASED_CHARGE_TYPES = ["On Previous Row Amount", "On Previous Row Total"];
 
 // Per-charge_type base resolvers, mirror of the `erpnext_taxable_base_resolvers`
 // server hook. A localization registers `fn(calc, item, tax)` returning the per-item
@@ -461,7 +463,8 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 				item_tax_map.forEach((tax) => {
 					// @dokos: a tax on another row on the same account (e.g. VAT on shipping) is not the item tax row
 					let found = (me.frm.doc.taxes || []).find(
-						(d) => d.account_head === tax.account && d.charge_type === "On Net Total"
+						(d) =>
+							d.account_head === tax.account && !ROW_BASED_CHARGE_TYPES.includes(d.charge_type)
 					);
 					if (!found) {
 						let child = frappe.model.add_child(me.frm.doc, "taxes");
@@ -481,7 +484,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 					}
 
 					let found = (me.frm.doc.taxes || []).find(
-						(d) => d.account_head === tax && d.charge_type === "On Net Total"
+						(d) => d.account_head === tax && !ROW_BASED_CHARGE_TYPES.includes(d.charge_type)
 					);
 					if (!found) {
 						let child = frappe.model.add_child(me.frm.doc, "taxes");

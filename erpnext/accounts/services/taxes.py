@@ -107,12 +107,11 @@ class TaxService:
 
 			for row in item_tax_rate or []:
 				account_head = row.get("account")  # @dokos
-				charge_type = row.get("charge_type") or "On Net Total"  # @dokos
-				if not self.get_tax_row(account_head, charge_type):
+				if not self.get_tax_row(account_head):
 					doc.append(
 						"taxes",
 						{
-							"charge_type": charge_type,  # @dokos
+							"charge_type": row.get("charge_type") or "On Net Total",  # @dokos
 							"add_deduct_tax": row.get("add_deduct_tax") or "Add",  # @dokos
 							"account_head": account_head,
 							"rate": 0,
@@ -123,12 +122,14 @@ class TaxService:
 						},
 					)
 
-	def get_tax_row(self, account_head, charge_type="On Net Total"):
-		# @dokos: match the charge type too, so a tax on another row on the same account
-		# (e.g. the VAT a shipping rule adds on its shipping charge) does not stand in for
-		# the item tax row.
+	def get_tax_row(self, account_head):
+		# @dokos: a tax on another row on the same account (e.g. the VAT a shipping rule adds
+		# on its shipping charge) does not stand in for the item tax row.
 		for row in self.doc.taxes:
-			if row.account_head == account_head and row.charge_type == charge_type:
+			if row.account_head == account_head and row.charge_type not in (
+				"On Previous Row Amount",
+				"On Previous Row Total",
+			):
 				return row
 
 	def set_other_charges(self) -> None:
