@@ -329,7 +329,8 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		from erpnext.accounts.report.balance_sheet.balance_sheet import execute
 		from erpnext.accounts.report.financial_statements import build_period_list
 
-		company = "Test PCV Company"
+		# @dokos: upstream relies on an earlier test having created the company; create it so the test runs on its own
+		company = create_company()
 		cc1 = create_cost_center("Test Cost Center 1")
 		cc2 = create_cost_center("Test Cost Center 2")
 
