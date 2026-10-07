@@ -51,7 +51,7 @@ def make_closing_entries(closing_entries, voucher_name, company, closing_date):
 
 	merged_entries = aggregate_with_last_account_closing_balance(combined_entries, accounting_dimensions)
 
-	for key, value in merged_entries.items():
+	for value in merged_entries.values():
 		cle = frappe.new_doc("Account Closing Balance")
 		cle.update(value)
 		cle.update(value["dimensions"])
@@ -157,6 +157,9 @@ def set_amount_in_reporting_currency(cle, company, closing_date):
 	default_currency, reporting_currency = frappe.get_cached_value(
 		"Company", company, ["default_currency", "reporting_currency"]
 	)
+
+	if not reporting_currency:
+		return
 
 	reporting_currency_exchange_rate = get_exchange_rate(default_currency, reporting_currency, closing_date)
 	if not reporting_currency_exchange_rate:
