@@ -182,7 +182,8 @@ class TaxesTableUI {
 			const row = taxes[i];
 			// A row is considered empty if account_head is not set
 			if (!row.account_head) {
-				this.frm.get_field("taxes").grid.grid_rows[i].remove();
+				// @dokos: the grid is not rendered when the taxes table is hidden
+				await erpnext.utils.remove_child_row(this.frm, row);
 			}
 		}
 

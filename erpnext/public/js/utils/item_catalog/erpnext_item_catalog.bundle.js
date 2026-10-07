@@ -41,7 +41,8 @@ erpnext.ItemCatalogRender = class ItemCatalogRender {
 		if (table) {
 			const row = this.frm.doc.items[0];
 			if (row && !row.item_code && !row.item_name && !row.qty && !row.rate) {
-				table.grid.grid_rows[0].remove();
+				// @dokos: the grid is not rendered when the items table is hidden
+				erpnext.utils.remove_child_row(this.frm, row);
 			}
 		}
 	}

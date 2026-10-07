@@ -1341,7 +1341,7 @@ frappe.ui.form.on("Payment Entry", {
 		);
 
 		if (!exchange_gain_loss) {
-			frm.events.delete_exchange_gain_loss(frm);
+			await frm.events.delete_exchange_gain_loss(frm);
 			return;
 		}
 
@@ -1365,19 +1365,14 @@ frappe.ui.form.on("Payment Entry", {
 		frm.events.set_unallocated_amount(frm);
 	},
 
-	delete_exchange_gain_loss: function (frm) {
+	delete_exchange_gain_loss: async function (frm) {
 		const exchange_gain_loss_row = (frm.doc.deductions || []).find((row) => row.is_exchange_gain_loss);
 
 		if (!exchange_gain_loss_row) return;
 
 		exchange_gain_loss_row.amount = 0;
-		// remove the row from the model: the grid has no rows when the table is hidden
-		frappe.model.clear_doc(exchange_gain_loss_row.doctype, exchange_gain_loss_row.name);
-		frm.refresh_field("deductions");
-		frm.events.set_unallocated_amount(frm);
-		frm.dirty();
-		// clear_doc does not fire deductions_remove, which re-renders the summary
-		frm._pe_ux && frm._pe_ux.schedule_render();
+		// @dokos: the grid is not rendered when the deductions table is hidden
+		await erpnext.utils.remove_child_row(frm, exchange_gain_loss_row);
 	},
 
 	set_write_off_deduction: async function (frm) {

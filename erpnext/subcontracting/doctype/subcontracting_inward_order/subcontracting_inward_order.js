@@ -17,9 +17,10 @@ frappe.ui.form.on("Subcontracting Inward Order Item", {
 	},
 	before_items_remove(frm, cdt, cdn) {
 		const row = locals[cdt][cdn];
-		frm.toggle_enable(["service_items"], true);
-		frm.get_field("service_items").grid.grid_rows[row.idx - 1].remove();
-		frm.toggle_enable(["service_items"], false);
+		// @dokos: remove through the model, the service_items grid is read-only and not
+		// rendered when the table is hidden
+		const service_item = frm.doc.service_items[row.idx - 1];
+		if (service_item) erpnext.utils.remove_child_row(frm, service_item);
 	},
 });
 
