@@ -197,6 +197,8 @@ Other
   (TestDokosPaymentOrderExecutionStatus)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
+- get_period_list falls back to the current fiscal year when none is given
+  (dropped by the #54650 group-by-dimension port)            -> HERE (TestDokosPeriodListDefaultFiscalYear)
 
 Structural guards
 - general_ledger re-exports the accounting-journal helpers                    -> HERE (TestDokosStructuralGuards)
@@ -8135,3 +8137,22 @@ class TestDokosV16PolishedPort(ERPNextTestSuite):
 
 		self.assertTrue(hasattr(setup_wizard, "capture_user_persona"))
 		self.assertIn("erpnext.setup.industry_modules", (self.APP / "public/js/setup_wizard.js").read_text())
+
+
+class TestDokosPeriodListDefaultFiscalYear(FrappeTestCase):
+	"""@dokos: get_period_list uses the current fiscal year when no fiscal year is given."""
+
+	def test_defaults_to_current_fiscal_year(self):
+		from erpnext.accounts.report import financial_statements
+
+		fiscal_year = frappe._dict(year_start_date="2026-01-01", year_end_date="2026-12-31")
+		with (
+			patch.object(financial_statements, "get_fiscal_year", return_value={"name": "FY-DOKOS"}),
+			patch.object(financial_statements, "get_fiscal_year_data", return_value=fiscal_year) as fy_data,
+		):
+			period_list = financial_statements.get_period_list(
+				None, None, None, None, "Fiscal Year", "Yearly", ignore_fiscal_year=True
+			)
+
+		fy_data.assert_called_once_with("FY-DOKOS", "FY-DOKOS")
+		self.assertEqual(str(period_list[0].from_date), "2026-01-01")
