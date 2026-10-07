@@ -634,6 +634,25 @@ $.extend(erpnext.utils, {
 	},
 });
 
+// @dokos: remove a child row through the model instead of grid.grid_rows. A table hidden with
+// Customize Form has no rendered grid, so grid_rows is undefined and the removal throws.
+// Mirrors GridRow.remove(): before_<table>_remove, clear_doc, <table>_remove, dirty, refresh.
+erpnext.utils.remove_child_row = async function (frm, row) {
+	const parentfield = row.parentfield;
+	try {
+		await frm.script_manager.trigger(`before_${parentfield}_remove`, row.doctype, row.name);
+	} catch (e) {
+		// aborted by the before_remove handler
+		console.trace(e);
+		return false;
+	}
+	frappe.model.clear_doc(row.doctype, row.name);
+	frm.script_manager.trigger(`${parentfield}_remove`, row.doctype, row.name);
+	frm.dirty();
+	frm.refresh_field(parentfield);
+	return true;
+};
+
 erpnext.utils.confirm_negative_stock = function (frm) {
 	if (!frm.doc.allow_negative_stock) return;
 

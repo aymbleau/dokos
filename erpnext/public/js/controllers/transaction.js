@@ -824,7 +824,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		if (item.item_code || item.serial_no) {
 			if (!this.validate_company_and_party()) {
-				this.frm.fields_dict["items"].grid.grid_rows[item.idx - 1].remove();
+				// @dokos: the grid is not rendered when the items table is hidden
+				erpnext.utils.remove_child_row(this.frm, item);
 			} else {
 				item.pricing_rules = "";
 				return this.frm.call({
@@ -2210,7 +2211,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				if (d.item_code) {
 					if (d.is_free_item) {
 						// Simply remove free items
-						me.frm.get_field("items").grid.grid_rows[i].remove();
+						// @dokos: the grid is not rendered when the items table is hidden
+						erpnext.utils.remove_child_row(me.frm, d);
 					} else {
 						item_list.push({
 							doctype: d.doctype,
