@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe import _
 from frappe.contacts.address_and_contact import (
 	delete_contact_and_address,
 	load_address_and_contact,
@@ -14,6 +15,27 @@ class Bank(Document):
 	def onload(self):
 		"""Load address and contacts in `__onload`"""
 		load_address_and_contact(self)
+
+	# @dokos
+	def on_update(self):
+		if self.has_value_changed("disabled") and self.disabled:
+			self.disable_bank_accounts()
+
+	# @dokos
+	def disable_bank_accounts(self):
+		"""Disable every enabled Bank Account of this bank. Re-enabling the bank leaves them disabled."""
+		bank_accounts = frappe.get_all("Bank Account", {"bank": self.name, "disabled": 0}, pluck="name")
+		if not bank_accounts:
+			return
+
+		BankAccount = frappe.qb.DocType("Bank Account")
+		frappe.qb.update(BankAccount).set(BankAccount.disabled, 1).where(
+			BankAccount.name.isin(bank_accounts)
+		).run()
+		frappe.msgprint(
+			_("{0} bank account(s) linked to this bank were disabled.").format(len(bank_accounts)),
+			alert=True,
+		)
 
 	def on_trash(self):
 		delete_contact_and_address("Bank", self.name)
