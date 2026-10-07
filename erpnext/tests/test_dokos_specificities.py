@@ -542,6 +542,8 @@ Purchase Invoice hold (PR #57825)
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
+  (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
+  now targets the SupplierScorecard.make_all_scorecards method)
 - Supplier Scorecard on_update calls self.make_all_scorecards() method, not the
   removed module-level make_all_scorecards(name) (PR #56703 recursion-guard port) -> HERE (TestDokosSupplierScorecardRefresh)
 - No module imports the removed module-level make_all_scorecards (PR #59079 test-import paste)
