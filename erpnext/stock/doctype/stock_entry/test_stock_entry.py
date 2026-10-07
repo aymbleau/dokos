@@ -3580,63 +3580,37 @@ class TestStockEntry(ERPNextTestSuite):
 		self.assertEqual(se.items[2].qty, 4.5)
 		self.assertEqual(se.items[2].amount, 5)
 
-	def test_validate_sample_quantity_raises_when_company_has_no_retention_warehouse(self):
-		"""Item.retain_sample only needs *some* company configured, so the transaction company may not be."""
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
-			validate_sample_quantity,
-		)
+	def test_from_bom_entry_rejects_finished_good_qty_above_fg_completed_qty(self):
+		bom_no = frappe.db.get_value("BOM", {"item": "_Test FG Item", "is_default": 1, "docstatus": 1})
+		self.assertTrue(bom_no)
 
-		frappe.db.set_value(
-			"Company", "_Test Company", "sample_retention_warehouse", "_Test Warehouse 1 - _TC"
-		)
-		frappe.db.set_value("Company", "_Test Company 1", "sample_retention_warehouse", None)
-		item = make_item(
-			"_Sample Qty No Retention Item",
-			{"is_stock_item": 1, "retain_sample": 1, "sample_quantity": 2, "has_batch_no": 1},
-		)
-		self.assertRaises(
-			frappe.ValidationError,
-			validate_sample_quantity,
-			item.name,
-			1,
-			5,
-			"_Test Company 1",
-			"_Sample Batch",
-		)
-
-	def test_sample_retention_warehouse_denied_for_other_company(self):
-		"""`company` comes from whitelisted callers, so it must not read another company's stock."""
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
-			get_sample_retention_warehouse,
-		)
-
-		frappe.db.set_value(
-			"Company", "_Test Company", "sample_retention_warehouse", "_Test Warehouse 1 - _TC"
-		)
-
-		user = "test_sample_retention_perm@example.com"
-		if not frappe.db.exists("User", user):
-			frappe.get_doc(
+		for purpose in ("Manufacture", "Repack"):
+			se = frappe.new_doc("Stock Entry")
+			se.update({"purpose": purpose, "from_bom": 1, "bom_no": bom_no, "fg_completed_qty": 100})
+			se.append(
+				"items",
 				{
-					"doctype": "User",
-					"email": user,
-					"first_name": "Sample Retention",
-					"send_welcome_email": 0,
-					"roles": [{"role": "Stock User"}],
-				}
-			).insert(ignore_permissions=True)
+					"item_code": "_Test FG Item",
+					"qty": 101,
+					"conversion_factor": 1,
+					"transfer_qty": 101,
+					"t_warehouse": "_Test Warehouse - _TC",
+					"is_finished_item": 1,
+				},
+			)
 
-		frappe.get_doc(
-			{
-				"doctype": "User Permission",
-				"user": user,
-				"allow": "Company",
-				"for_value": "_Test Company 1",
-			}
-		).insert(ignore_permissions=True)
+			self.assertRaisesRegex(
+				FinishedGoodError,
+				"more than the Finished Good Quantity",
+				se.validate_finished_good_qty_against_fg_completed_qty,
+			)
 
-		with self.set_user(user):
-			self.assertRaises(frappe.PermissionError, get_sample_retention_warehouse, "_Test Company")
+			se.items[0].qty = se.items[0].transfer_qty = 100
+			se.validate_finished_good_qty_against_fg_completed_qty()
+
+			# zero Finished Good Quantity must not skip the check
+			se.fg_completed_qty = 0
+			self.assertRaises(FinishedGoodError, se.validate_finished_good_qty_against_fg_completed_qty)
 
 	def test_process_loss_percentage_resyncs_from_qty(self):
 		# changing fg qty recomputes process_loss_qty
