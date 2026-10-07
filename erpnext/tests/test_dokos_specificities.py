@@ -487,6 +487,8 @@ Item rate calculation (PR #56315 "rewrite item rate calculation")
 
 CRM query-builder port (PR #56125)
 - opportunity.get_item_details keeps qty/customer/uom params + "price" key -> HERE (TestDokosOpportunityItemDetails)
+  (hit again by PR #59890 / MR !12382: the item read-permission check reverted the signature)
+- Opportunity status map keeps its ["Open", None] catch-all (PR #59890)    -> HERE (TestDokosOpportunityStatusFallback)
 - get_price() query-builder filter keys (IfNull/DocType/nowdate imports survive Postgres-fix reverts) -> HERE (TestDokosProductPriceImports)
 
 Projects query-builder port (PR #56142)
@@ -1020,6 +1022,7 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosLinkOpenEventsUsesReference,
 	TestDokosOpportunityItemDetails,
 	TestDokosTodaysEventReopensViaEventLinks,
+	TestDokosOpportunityStatusFallback,
 )
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
 	TestDokosDashboardAndOnboardingJson,
@@ -1239,6 +1242,7 @@ __all__ = [
 	"TestDokosNameAfterSubmit",
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
+	"TestDokosOpportunityStatusFallback",
 	"TestDokosPMViewEndpoints",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",
