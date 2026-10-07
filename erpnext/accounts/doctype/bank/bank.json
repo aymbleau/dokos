@@ -15,6 +15,7 @@
   "bank_name",
   "bank_logo",
   "branch_code",
+  "disabled",
   "column_break_1",
   "address_and_contact",
   "address_html",
@@ -102,12 +103,18 @@
    "fieldtype": "Attach Image",
    "hidden": 1,
    "label": "Bank Logo"
+  },
+  {
+   "default": "0",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
   }
  ],
  "icon": "landmark",
  "image_field": "bank_logo",
  "links": [],
- "modified": "2026-08-21 23:11:39.423431",
+ "modified": "2026-10-07 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank",
