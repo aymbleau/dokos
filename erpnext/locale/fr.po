@@ -87415,6 +87415,11 @@ msgstr "{0} actif ne peut pas être transféré"
 msgid "{0} bank accounts book to the same ledger account, so the ledger balance is compared against their total, not one by one."
 msgstr "{0} comptes bancaires s'imputent sur le même compte comptable : le solde comptable est comparé à leur total et non à chacun d'eux."
 
+#: erpnext/accounts/doctype/bank/bank.py:36
+#, python-brace-format
+msgid "{0} bank account(s) linked to this bank were disabled."
+msgstr "{0} compte(s) bancaire(s) lié(s) à cette banque ont été désactivé(s)."
+
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction_import/BankTransactionImporter.vue:175
 #, python-brace-format
 msgid "{0} bank transaction(s) created"
