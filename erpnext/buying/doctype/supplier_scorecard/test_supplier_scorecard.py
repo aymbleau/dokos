@@ -9,6 +9,7 @@ from frappe.utils import add_days, add_months, get_last_day, getdate, nowdate
 
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
+	SupplierScorecard,  # @dokos
 	get_scorecard_date,  # @dokos: make_all_scorecards is a method, not a module-level function
 )
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard_dashboard import get_data
@@ -25,7 +26,10 @@ class TestSupplierScorecard(ERPNextTestSuite):
 		self.assertEqual(doc.name, valid_scorecard[0].get("supplier"))
 
 	def test_make_all_scorecards_is_not_whitelisted(self):
-		self.assertRaises(frappe.PermissionError, frappe.is_whitelisted, make_all_scorecards)
+		# @dokos: make_all_scorecards is a Document method, not a module-level function
+		self.assertRaises(
+			frappe.PermissionError, frappe.is_whitelisted, SupplierScorecard.make_all_scorecards
+		)
 
 	def test_criteria_weight(self):
 		my_doc = make_supplier_scorecard()

@@ -54,6 +54,18 @@ class TestProjectSummary(ERPNextTestSuite):
 		self.assertEqual(row["total_tasks"], 4)
 		self.assertEqual(row["completed_tasks"], 2)
 		self.assertEqual(row["overdue_tasks"], 1)
+		self.assertEqual(row["remaining_tasks"], 1)
+
+	def test_chart_plots_remaining_tasks(self):
+		project = self.make_project()
+		self.make_task(project, "Completed")
+		self.make_task(project, "Open")
+		self.make_task(project, "Open")
+
+		_columns, _data, _message, chart, _summary = self.run_report(project)
+		datasets = {d["name"]: d["values"] for d in chart["data"]["datasets"]}
+		index = chart["data"]["labels"].index(project.project_name)
+		self.assertEqual(datasets[_("Other Remaining Tasks")][index], 2)
 
 	def test_report_summary_totals(self):
 		project = self.make_project()

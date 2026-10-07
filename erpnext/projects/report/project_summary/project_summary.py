@@ -47,6 +47,10 @@ def set_task_counts(projects):
 		project["total_tasks"] = sum(counts.values())
 		project["completed_tasks"] = counts.get("Completed", 0)
 		project["overdue_tasks"] = counts.get("Overdue", 0)
+		# get_chart_data plots remaining_tasks as the "Other Remaining Tasks" series
+		project["remaining_tasks"] = (
+			project["total_tasks"] - project["completed_tasks"] - project["overdue_tasks"]
+		)
 
 
 def get_columns():
