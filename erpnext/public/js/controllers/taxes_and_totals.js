@@ -459,7 +459,10 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 			if (Array.isArray(item_tax_map)) {
 				// @dokos: list format [{"account": ..., "rate": ..., "add_deduct_tax": ..., ...}]
 				item_tax_map.forEach((tax) => {
-					let found = (me.frm.doc.taxes || []).find((d) => d.account_head === tax.account);
+					// @dokos: a tax on another row on the same account (e.g. VAT on shipping) is not the item tax row
+					let found = (me.frm.doc.taxes || []).find(
+						(d) => d.account_head === tax.account && d.charge_type === "On Net Total"
+					);
 					if (!found) {
 						let child = frappe.model.add_child(me.frm.doc, "taxes");
 						child.charge_type = "On Net Total";
@@ -477,7 +480,9 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 						return;
 					}
 
-					let found = (me.frm.doc.taxes || []).find((d) => d.account_head === tax);
+					let found = (me.frm.doc.taxes || []).find(
+						(d) => d.account_head === tax && d.charge_type === "On Net Total"
+					);
 					if (!found) {
 						let child = frappe.model.add_child(me.frm.doc, "taxes");
 						child.charge_type = "On Net Total";
