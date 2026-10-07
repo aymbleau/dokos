@@ -4,6 +4,9 @@ from frappe.model.document import Document
 from frappe.utils import cstr, now, today
 from pypika import functions
 
+# pre-sales statuses an event today moves to Open; others (Converted, Lost, ...) are kept
+STATUSES_REOPENED_BY_EVENT = {"Lead": ("Lead", "Replied", "Interested"), "Opportunity": ("Replied",)}
+
 
 def disable_opportunity_creation_on_contact_us_disabled(doc, method):
 	if doc.is_disabled:
@@ -11,29 +14,21 @@ def disable_opportunity_creation_on_contact_us_disabled(doc, method):
 
 
 def update_lead_phone_numbers(contact, method):
-	if contact.phone_nos:
-		contact_lead = contact.get_link_for("Lead")
-		if contact_lead:
-			phone = mobile_no = contact.phone_nos[0].phone
+	"""Copy the contact's primary phone and mobile number to its Lead, including ones cleared on edit."""
+	lead = contact.get_link_for("Lead")
+	numbers = {
+		field: contact.get(field) or ""
+		for field in ("phone", "mobile_no")
+		if contact.get(field) or (not contact.is_new() and contact.has_value_changed(field))
+	}
+	if not (lead and numbers):
+		return
 
-			if len(contact.phone_nos) > 1:
-				# get the default phone number
-				primary_phones = [
-					phone_doc.phone for phone_doc in contact.phone_nos if phone_doc.is_primary_phone
-				]
-				if primary_phones:
-					phone = primary_phones[0]
-
-				# get the default mobile number
-				primary_mobile_nos = [
-					phone_doc.phone for phone_doc in contact.phone_nos if phone_doc.is_primary_mobile_no
-				]
-				if primary_mobile_nos:
-					mobile_no = primary_mobile_nos[0]
-
-			lead = frappe.get_doc("Lead", contact_lead)
-			lead.db_set("phone", phone)
-			lead.db_set("mobile_no", mobile_no)
+	current = frappe.db.get_value("Lead", lead, list(numbers), as_dict=True)
+	if changed := {
+		field: number for field, number in numbers.items() if (current.get(field) or "") != number
+	}:
+		frappe.db.set_value("Lead", lead, changed, update_modified=False)
 
 
 def copy_comments(doctype, docname, doc, ignore_permissions=False):
@@ -288,8 +283,15 @@ def open_leads_opportunities_based_on_todays_event():
 	)
 	data = query.run(as_dict=True)
 
+	# @dokos: Dodock links an Event to its Lead/Opportunity through Dynamic Link rows
+	# (link_doctype/link_name); upstream's Event.reference_doctype/reference_docname don't exist here
 	for d in data:
-		frappe.db.set_value(d.link_doctype, d.link_name, "status", "Open")
+		frappe.db.set_value(
+			d.link_doctype,
+			{"name": d.link_name, "status": ("in", STATUSES_REOPENED_BY_EVENT[d.link_doctype])},
+			"status",
+			"Open",
+		)
 
 
 class CRMNote(Document):

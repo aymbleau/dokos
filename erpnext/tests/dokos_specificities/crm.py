@@ -215,3 +215,47 @@ class TestDokosCrmActivitiesTemplateEscaping(ERPNextTestSuite):
 		self.assertNotIn(
 			"open-events pl-1", content, "upstream's nested Open Events wrapper div was merged in"
 		)
+
+
+class TestDokosTodaysEventReopensViaEventLinks(ERPNextTestSuite):
+	"""@dokos: ``crm.utils.open_leads_opportunities_based_on_todays_event`` (daily scheduler)
+	finds the Lead/Opportunity of today's open Events through Dodock's Dynamic Link rows, so
+	its query selects ``link_doctype``/``link_name``.
+
+	Upstream PR #59891 (reopen only pre-sales leads) rewrote the loop body against
+	upstream's ``Event.reference_doctype``/``reference_docname`` columns. The query kept the
+	dokos select, so every row read ``None`` and the job raised ``KeyError: None`` on the
+	first Event of the day. Mode: silent schema-divergence revert (no ``@dokos`` marker)."""
+
+	def test_todays_event_reopens_a_pre_sales_lead_only(self):
+		from erpnext.crm.utils import open_leads_opportunities_based_on_todays_event
+
+		def make_lead(status):
+			lead = frappe.get_doc(
+				{
+					"doctype": "Lead",
+					"first_name": "_Test Dokos Todays Event",
+					"email_id": frappe.generate_hash(length=8) + "@example.com",
+				}
+			).insert(ignore_permissions=True)
+			lead.db_set("status", status)
+			return lead
+
+		reopened, kept = make_lead("Replied"), make_lead("Converted")
+		frappe.get_doc(
+			{
+				"doctype": "Event",
+				"subject": "_Test Dokos todays event",
+				"starts_on": frappe.utils.now_datetime(),
+				"event_type": "Private",
+				"links": [
+					{"link_doctype": "Lead", "link_name": reopened.name},
+					{"link_doctype": "Lead", "link_name": kept.name},
+				],
+			}
+		).insert(ignore_permissions=True)
+
+		open_leads_opportunities_based_on_todays_event()
+
+		self.assertEqual(frappe.db.get_value("Lead", reopened.name, "status"), "Open")
+		self.assertEqual(frappe.db.get_value("Lead", kept.name, "status"), "Converted")
