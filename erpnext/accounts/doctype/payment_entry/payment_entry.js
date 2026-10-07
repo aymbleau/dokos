@@ -1382,8 +1382,11 @@ frappe.ui.form.on("Payment Entry", {
 		if (!exchange_gain_loss_row) return;
 
 		exchange_gain_loss_row.amount = 0;
-		frm.get_field("deductions").grid.grid_rows[exchange_gain_loss_row.idx - 1].remove();
+		// remove the row from the model: the grid has no rows when the table is hidden
+		frappe.model.clear_doc(exchange_gain_loss_row.doctype, exchange_gain_loss_row.name);
 		frm.refresh_field("deductions");
+		frm.events.set_unallocated_amount(frm);
+		frm.dirty();
 	},
 
 	set_write_off_deduction: async function (frm) {
