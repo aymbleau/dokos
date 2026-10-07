@@ -8139,7 +8139,7 @@ class TestDokosV16PolishedPort(ERPNextTestSuite):
 		self.assertIn("erpnext.setup.industry_modules", (self.APP / "public/js/setup_wizard.js").read_text())
 
 
-class TestDokosPeriodListDefaultFiscalYear(FrappeTestCase):
+class TestDokosPeriodListDefaultFiscalYear(ERPNextTestSuite):
 	"""@dokos: get_period_list uses the current fiscal year when no fiscal year is given."""
 
 	def test_defaults_to_current_fiscal_year(self):
