@@ -10,6 +10,8 @@ from erpnext.stock.report.stock_ledger.stock_ledger import execute
 from erpnext.stock.serial_batch_bundle import get_serial_nos_from_bundle
 from erpnext.tests.utils import ERPNextTestSuite
 
+WAREHOUSE = "Stores - _TC"
+
 
 class TestStockLedgerReport(ERPNextTestSuite):
 	"""Correctness tests for the Stock Ledger report.

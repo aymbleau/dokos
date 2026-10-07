@@ -15,14 +15,15 @@ def execute(filters=None):
 
 	columns = get_columns()
 
-	filters.get("date")
+	query_filters = {"is_company": 0}
+	if filters.get("shareholder"):
+		query_filters = {"name": filters.get("shareholder")}
 
 	data = []
 
 	for shareholder in frappe.get_all("Shareholder", filters=query_filters, pluck="name"):
 		share_type, no_of_shares, rate, amount = 1, 2, 3, 4
-
-		all_shares = get_all_shares(filters.get("shareholder"))
+		all_shares = get_all_shares(shareholder)
 		for share_entry in all_shares:
 			row = False
 			for datum in data:

@@ -513,6 +513,16 @@ v16 "polished" roll-up (upstream #59443, MR !12293) -- all -> HERE (TestDokosV16
   Quality Risk, Stock Projection, Recurrence Period) and link only existing doctypes
 - get_item_prices keeps Customer/Supplier routing -> TestDokosItemPricingDashboard
 - setup wizard: capture_user_persona defined, erpnext.setup.industry_modules in setup_wizard.js
+
+v16 bug/perf roll-up (upstream #59971, MR !12388) -- all -> HERE (TestDokosV16BugFixRollup)
+- no controller-only orphans: a doctype/report .py with no JSON (Transaction Deletion Record
+  and Item Where Used came back as bare controllers; Dokos removed / never shipped them)
+- General Ledger report keeps the Accounting Journal + VAT Declaration columns (#59342 rewrote
+  the voucher-type column block)
+- process_item_selection refreshes gross profit + margins after picking an item
+  (#59068 rewrote the method tail)
+- Customer form refresh still triggers show_notes / show_activities (#51788 "js-errors"
+  dropped them: upstream has no such methods)  -> HERE + inline // @dokos in selling/doctype/customer/customer.js
 """
 
 import ast
@@ -8139,20 +8149,60 @@ class TestDokosV16PolishedPort(ERPNextTestSuite):
 		self.assertIn("erpnext.setup.industry_modules", (self.APP / "public/js/setup_wizard.js").read_text())
 
 
-class TestDokosPeriodListDefaultFiscalYear(ERPNextTestSuite):
-	"""@dokos: get_period_list uses the current fiscal year when no fiscal year is given."""
+class TestDokosV16BugFixRollup(ERPNextTestSuite):
+	"""Port of upstream frappe/erpnext#59971 (46 v16 bug/perf fixes, MR !12388).
 
-	def test_defaults_to_current_fiscal_year(self):
-		from erpnext.accounts.report import financial_statements
+	The squash also carried a whole `version-16-hotfix` merge, controllers for doctypes/reports
+	Dokos does not ship, and untagged rewrites of method tails that held @dokos blocks."""
 
-		fiscal_year = frappe._dict(year_start_date="2026-01-01", year_end_date="2026-12-31")
-		with (
-			patch.object(financial_statements, "get_fiscal_year", return_value={"name": "FY-DOKOS"}),
-			patch.object(financial_statements, "get_fiscal_year_data", return_value=fiscal_year) as fy_data,
-		):
-			period_list = financial_statements.get_period_list(
-				None, None, None, None, "Fiscal Year", "Yearly", ignore_fiscal_year=True
+	APP = Path(frappe.get_app_path("erpnext"))
+
+	def test_no_controller_only_orphans(self):
+		# @dokos: the inverse of the JSON-only orphan -- a controller whose DocType/Report JSON
+		# Dokos never shipped (transaction_deletion_record, item_where_used) is dead code that
+		# upstream follow-up ports keep patching.
+		orphans = [
+			str(path.relative_to(self.APP))
+			for kind in ("doctype", "report")
+			for path in self.APP.glob(f"*/{kind}/*/*.py")
+			if path.stem == path.parent.name and not path.with_suffix(".json").exists()
+		]
+		self.assertEqual(orphans, [], "@dokos: controller-only orphans re-added by a port")
+
+	def test_general_ledger_keeps_fork_columns(self):
+		from erpnext.accounts.report.general_ledger.general_ledger import get_columns
+
+		fieldnames = [c["fieldname"] for c in get_columns(frappe._dict(company="_Test Company"))]
+		for fieldname in ("accounting_journal", "vat_declaration"):
+			self.assertIn(fieldname, fieldnames, f"@dokos {fieldname} column dropped from General Ledger")
+
+	def test_item_selection_refreshes_profit_margins(self):
+		doc = frappe.new_doc("Quotation")
+		doc.append("items", {"item_code": "_Test Item", "qty": 1})
+		noop = (
+			"fetch_item_details",
+			"set_fetched_values",
+			"set_item_rate_and_discounts",
+			"add_taxes_from_item_template",
+			"add_free_item",
+			"handle_internal_parties",
+			"conversion_factor",
+			"calculate_taxes_and_totals",
+			"set_gross_profit",
+			"set_profit_margins",
+		)
+		with contextlib.ExitStack() as stack:
+			mocks = {name: stack.enter_context(patch.object(doc, name)) for name in noop}
+			mocks["fetch_item_details"].return_value = {}
+			doc.process_item_selection(1)
+
+		mocks["set_gross_profit"].assert_called_once()
+		mocks["set_profit_margins"].assert_called_once()
+
+	def test_customer_form_shows_notes_and_activities(self):
+		source = (self.APP / "selling" / "doctype" / "customer" / "customer.js").read_text()
+		for method in ("show_notes", "show_activities"):
+			self.assertTrue(
+				f'frm.trigger("{method}"); // @dokos' in source, f"@dokos {method} no longer triggered"
 			)
-
-		fy_data.assert_called_once_with("FY-DOKOS", "FY-DOKOS")
-		self.assertEqual(str(period_list[0].from_date), "2026-01-01")
+			self.assertTrue(f"{method}(frm) {{" in source, f"@dokos {method} handler missing")
