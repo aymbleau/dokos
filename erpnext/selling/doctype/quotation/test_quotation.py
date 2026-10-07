@@ -796,6 +796,18 @@ class TestQuotation(ERPNextTestSuite):
 
 		self.assertEqual(frappe.db.get_value("Opportunity", opportunity.name, "status"), "Open")
 
+	def test_header_opportunity_is_updated_besides_item_opportunities(self):
+		item_opportunity = make_opportunity(with_items=1)
+		header_opportunity = make_opportunity(with_items=0)
+		quotation = make_quotation(do_not_save=1)
+		quotation.opportunity = header_opportunity.name
+		quotation.items[0].prevdoc_doctype = "Opportunity"
+		quotation.items[0].prevdoc_docname = item_opportunity.name
+		quotation.insert()
+		quotation.submit()
+
+		self.assertEqual(frappe.db.get_value("Opportunity", header_opportunity.name, "status"), "Quotation")
+
 	def test_inactive_quotation_is_not_an_active_offer(self):
 		opportunity = make_opportunity(with_items=1)
 		quotation = make_quotation(do_not_save=1)

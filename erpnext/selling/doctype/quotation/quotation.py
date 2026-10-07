@@ -326,7 +326,7 @@ class Quotation(SellingController):
 				self.update_opportunity_status(status, opportunity)
 
 		if self.opportunity:
-			self.update_opportunity_status(status, opportunity)
+			self.update_opportunity_status(status)
 
 	def update_opportunity_status(self, status, opportunity=None):
 		if not opportunity:
