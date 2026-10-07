@@ -1001,6 +1001,56 @@ class TestAccountsController(ERPNextTestSuite):
 		"Accounts Settings",
 		{"add_taxes_from_item_tax_template": 1, "add_taxes_from_taxes_and_charges_template": 0},
 	)
+	def test_19c_item_tax_row_added_next_to_a_tax_on_shipping(self):
+		# @dokos: a shipping rule adds its charge and a tax on that charge on the item tax
+		# account before the item tax rows are added; the item tax row must still be added.
+		tax_account = "_Test Account Excise Duty - _TC"
+		sinv = frappe.new_doc("Sales Invoice")
+		sinv.customer = self.customer
+		sinv.company = self.company
+		sinv.currency = "INR"
+		sinv.append(
+			"items",
+			{
+				"item_code": "_Test Item",
+				"qty": 1,
+				"rate": 50,
+				"item_tax_template": "_Test Account Excise Duty @ 10 - _TC",
+			},
+		)
+		sinv.append(
+			"taxes",
+			{
+				"charge_type": "Actual",
+				"account_head": "_Test Account Shipping Charges - _TC",
+				"description": "Shipping",
+				"tax_amount": 20,
+			},
+		)
+		sinv.append(
+			"taxes",
+			{
+				"charge_type": "On Previous Row Amount",
+				"row_id": 1,
+				"account_head": tax_account,
+				"description": "Tax on shipping",
+				"rate": 10,
+			},
+		)
+		sinv.append_taxes_from_item_tax_template()
+		# calling it again must not duplicate the item tax row
+		sinv.append_taxes_from_item_tax_template()
+
+		item_tax_rows = [
+			row for row in sinv.taxes if row.account_head == tax_account and row.charge_type == "On Net Total"
+		]
+		self.assertEqual(len(item_tax_rows), 1)
+		self.assertEqual(len(sinv.taxes), 3)
+
+	@ERPNextTestSuite.change_settings(
+		"Accounts Settings",
+		{"add_taxes_from_item_tax_template": 1, "add_taxes_from_taxes_and_charges_template": 0},
+	)
 	def test_19b_fetch_taxes_from_item_tax_template_purchase_invoice(self):
 		pinv = frappe.new_doc("Purchase Invoice")
 		pinv.supplier = "_Test Supplier"
