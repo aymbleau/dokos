@@ -4,19 +4,21 @@
 
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
-Two divergences are guarded here:
+Three divergences are guarded here:
 
 * the PCG sign rule (a class 4 or 5 account is presented on the actif or the passif
   depending on the sign of its balance) must keep a **single reader**,
   ``erpnext.regional.france.balance_sheet_presentation``. It used to be buried in the
   French balance-sheet fork, where every upstream refactor could quietly drop it;
 * the balance générale is a regional override of ``Trial Balance``, which only works
-  while the two upstream entry points keep ``@erpnext.allow_regional``.
+  while the two upstream entry points keep ``@erpnext.allow_regional``;
+* ``get_period_list`` falls back to the current fiscal year when none is given.
 """
 
 import ast
 import inspect
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
 
@@ -331,3 +333,22 @@ class TestDokosFrenchTrialBalance(ERPNextTestSuite):
 			"this now returns 10000/2000 the upstream bug was fixed — good, but check the "
 			"French balance and consolidated_trial_balance before updating this guard.",
 		)
+
+
+class TestDokosPeriodListDefaultFiscalYear(ERPNextTestSuite):
+	"""@dokos: get_period_list uses the current fiscal year when no fiscal year is given."""
+
+	def test_defaults_to_current_fiscal_year(self):
+		from erpnext.accounts.report import financial_statements
+
+		fiscal_year = frappe._dict(year_start_date="2026-01-01", year_end_date="2026-12-31")
+		with (
+			patch.object(financial_statements, "get_fiscal_year", return_value={"name": "FY-DOKOS"}),
+			patch.object(financial_statements, "get_fiscal_year_data", return_value=fiscal_year) as fy_data,
+		):
+			period_list = financial_statements.get_period_list(
+				None, None, None, None, "Fiscal Year", "Yearly", ignore_fiscal_year=True
+			)
+
+		fy_data.assert_called_once_with("FY-DOKOS", "FY-DOKOS")
+		self.assertEqual(str(period_list[0].from_date), "2026-01-01")

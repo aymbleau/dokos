@@ -700,6 +700,10 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
                                                     -> regional/france/tests/test_journal_entry_templates.py
 
+Financial statements (shared)
+- get_period_list falls back to the current fiscal year when none is given
+  (dropped by the #54650 group-by-dimension port)            -> HERE (TestDokosPeriodListDefaultFiscalYear)
+
 Regional / France (PCG statements — bilan & balance générale)
 - The class 4/5 sign rule keeps a single reader
   (regional/france/balance_sheet_presentation)               -> HERE (TestDokosFrenchStatementRule)
@@ -1035,6 +1039,7 @@ from erpnext.tests.dokos_specificities.espresso_ui import TestDokosEspressoUI
 from erpnext.tests.dokos_specificities.financial_reports import (
 	TestDokosFrenchStatementRule,
 	TestDokosFrenchTrialBalance,
+	TestDokosPeriodListDefaultFiscalYear,
 )
 from erpnext.tests.dokos_specificities.infra import (
 	TestDokosCompanyFranceRegionalReset,
@@ -1307,4 +1312,5 @@ __all__ = [
 	"TestDokosWorkOrderPreviewRoute",
 	"TestDokosScssBundleImports",
 	"TestDokosWorkspaceFixtureIntegrity",
+	"TestDokosPeriodListDefaultFiscalYear",
 ]
