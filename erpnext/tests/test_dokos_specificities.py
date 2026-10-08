@@ -374,6 +374,8 @@ patches.txt tail (dokos-only entries live on the last lines, where every port ap
 - erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars stays listed -> HERE (TestDokosPatchesTxtIntegrity)
 - every erpnext/patches/dokos/** module on disk has a patches.txt entry
   (the invariant behind the four per-patch tests above)                     -> HERE (TestDokosPatchesTxtIntegrity)
+- no merge-conflict markers, and every execute:from ... import name resolves
+  (both invisible to the module check; dokos!12420)                         -> HERE (TestDokosPatchesTxtIntegrity)
 
 Job Card completion / semi-finished-goods manufacture entry
 - complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
@@ -4200,6 +4202,41 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"dokos patch modules exist on disk but are not listed in patches.txt -- a port "
 			f"most likely overwrote their entry, so they silently stop running: {sorted(unregistered)}",
 		)
+
+	def test_no_merge_conflict_markers(self):
+		# ft-pr-60169 (dokos!12420) shipped patches.txt with its <<<<<<< / ======= / >>>>>>>
+		# lines still in place. test_every_patch_entry_resolves_to_a_module skips any line that
+		# does not start with "erpnext.", so it never saw them -- but migrate would try to run
+		# "<<<<<<<" as a patch.
+		import os
+		import re
+
+		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
+			markers = re.findall(r"(?m)^(?:<{7}|={7}|>{7})(?:[ \t].*)?$", f.read())
+		self.assertEqual(markers, [], f"unresolved merge conflict left in patches.txt: {markers}")
+
+	def test_every_execute_entry_resolves(self):
+		# Same port dragged in "execute:from erpnext.setup.install import
+		# grant_address_read_to_accounts_manager; ..." from an upstream base where that helper
+		# exists. It does not on v5-*, so migrate dies with ImportError -- and the module check
+		# above skips execute: lines.
+		import importlib
+		import os
+		import re
+
+		unresolved = []
+		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
+			for raw in f:
+				for module, names in re.findall(r"from\s+(erpnext[\w.]*)\s+import\s+([\w\s,]+)", raw):
+					if not raw.lstrip().startswith("execute:"):
+						continue
+					imported = importlib.import_module(module)
+					unresolved += [
+						f"{module}.{name.strip()}"
+						for name in names.split(",")
+						if name.strip() and not hasattr(imported, name.strip())
+					]
+		self.assertEqual(unresolved, [], f"patches.txt execute: lines import missing names: {unresolved}")
 
 
 class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):
