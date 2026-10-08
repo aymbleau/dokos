@@ -226,6 +226,8 @@ Whitelisted-method permission scoping port (PR #59100, MR !11904)
 
 CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
+  + crm/doctype/appointment/test_appointment.py::test_calendar_event_links_existing_contact
+    (dropped by the PR #59892 port's test-file re-import, MR !12401 - restored)
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
   (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
 - crm.utils.open_leads_opportunities_based_on_todays_event reads the Event's Dynamic Link
@@ -1021,8 +1023,8 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosCrmActivitiesTemplateEscaping,
 	TestDokosLinkOpenEventsUsesReference,
 	TestDokosOpportunityItemDetails,
-	TestDokosTodaysEventReopensViaEventLinks,
 	TestDokosOpportunityStatusFallback,
+	TestDokosTodaysEventReopensViaEventLinks,
 )
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
 	TestDokosDashboardAndOnboardingJson,
