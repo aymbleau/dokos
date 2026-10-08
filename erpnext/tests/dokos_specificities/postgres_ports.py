@@ -13,6 +13,46 @@ import frappe
 from erpnext.tests.utils import ERPNextTestSuite
 
 
+class TestDokosShareBalanceAllShareholders(ERPNextTestSuite):
+	"""@dokos: run without a shareholder filter, the Share Balance report lists every
+	non-company shareholder (b3b5dfa77e2); upstream returns no rows. The as-on-date port
+	(PR #56723/#56760) passed ``filters.get("shareholder")`` to ``get_all_shares`` instead of
+	the loop variable, so the unfiltered report came back empty."""
+
+	def test_unfiltered_report_lists_each_shareholder_holding(self):
+		from erpnext.accounts.report.share_balance.share_balance import execute
+
+		if not frappe.db.exists("Share Type", "_Test Dokos Share Type"):
+			frappe.get_doc({"doctype": "Share Type", "title": "_Test Dokos Share Type"}).insert()
+		holder = (
+			frappe.get_doc(
+				{"doctype": "Shareholder", "title": "_Test Dokos Share Holder", "company": "_Test Company"}
+			)
+			.insert()
+			.name
+		)
+		frappe.get_doc(
+			{
+				"doctype": "Share Transfer",
+				"transfer_type": "Issue",
+				"date": "2026-06-01",
+				"to_shareholder": holder,
+				"share_type": "_Test Dokos Share Type",
+				"from_no": 1,
+				"to_no": 50,
+				"no_of_shares": 50,
+				"rate": 2,
+				"company": "_Test Company",
+				"asset_account": "Cash - _TC",
+				"equity_or_liability_account": "Creditors - _TC",
+			}
+		).submit()
+
+		data = execute(frappe._dict({"date": "2026-06-05", "company": "_Test Company"}))[1]
+
+		self.assertIn([holder, "_Test Dokos Share Type", 50, 2, 100], data)
+
+
 class TestDokosShareLedgerPort(ERPNextTestSuite):
 	"""The postgres query-builder port (PR #56051) rewrote Share Ledger's
 	``get_all_transfers`` from a conditional query to ``frappe.get_all``. The Share Ledger

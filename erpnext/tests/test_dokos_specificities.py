@@ -398,6 +398,11 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
 
+Share Balance report (accounts/report/share_balance/share_balance.py)
+- no shareholder filter lists every non-company shareholder (query_filters loop,
+  each row read for the loop shareholder, not the filter value; PR #56723/#56760
+  port passed the filter value) -> HERE (TestDokosShareBalanceAllShareholders)
+
 Postgres query-builder port (PR #56134) — Setup/Utilities/Templates/Regional
 - product.get_price keeps IfNull/DocType/nowdate imports (@dokos company/customer pricing) -> HERE (TestDokosUtilitiesProductPort)
 - "Transaction Deletion Record" doctype stays removed in Dokos              -> HERE (TestDokosTransactionDeletionRecordRemoved)
@@ -1106,6 +1111,7 @@ from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosPaymentEntrySavepointPort,
 	TestDokosPostgresQueryParity,
 	TestDokosQueryPaymentLedgerIsAdvance,
+	TestDokosShareBalanceAllShareholders,
 	TestDokosShareLedgerPort,
 )
 from erpnext.tests.dokos_specificities.pricing import (
@@ -1295,6 +1301,7 @@ __all__ = [
 	"TestDokosSalesOrderSubscription",
 	"TestDokosSepaDirectDebitCollection",
 	"TestDokosSetupDefaults",
+	"TestDokosShareBalanceAllShareholders",
 	"TestDokosShareLedgerPort",
 	"TestDokosShippingRule",
 	"TestDokosShopFloorSubOperations",

@@ -17,11 +17,25 @@ class TestShareBalanceReport(ERPNextTestSuite):
 	def test_date_filter_is_mandatory(self):
 		self.assertRaises(frappe.ValidationError, execute, frappe._dict({"shareholder": self.shareholder}))
 
-	def test_no_shareholder_returns_empty_data(self):
-		# `shareholder` is optional; without it the report yields no rows.
-		columns, data = execute(frappe._dict({"date": "2026-06-01", "company": COMPANY}))
-		self.assertEqual(data, [])
+	def test_no_shareholder_lists_every_shareholder(self):
+		# @dokos: `shareholder` is optional; without it the report lists every non-company
+		# shareholder holding shares (upstream returns no rows).
+		create_share_transfer(
+			transfer_type="Issue",
+			to_shareholder=self.shareholder,
+			share_type=self.share_type,
+			from_no=1,
+			to_no=100,
+			no_of_shares=100,
+			rate=10,
+			date="2026-06-01",
+		)
+		company_shareholder = frappe.db.get_value("Shareholder", {"company": COMPANY, "is_company": 1})
+
+		columns, data = execute(frappe._dict({"date": "2026-06-05", "company": COMPANY}))
 		self.assertEqual(len(columns), 5)
+		self.assertIn([self.shareholder, self.share_type, 100, 10, 1000], data)
+		self.assertNotIn(company_shareholder, [row[0] for row in data])
 
 	def test_balance_after_issue(self):
 		create_share_transfer(
