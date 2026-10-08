@@ -209,6 +209,8 @@ Structural guards
 - PI whitelisted mappers (make_inter_company_sales_invoice / make_purchase_receipt
   / make_payment_order) kept on v5-dev; develop moved them, so a backport can drop
   them while JS button call sites remain                                      -> HERE (TestDokosStructuralGuards)
+- Non-test modules import no develop-only erpnext module at module level (PR #60181 port
+  added `erpnext.controllers.mapper` to purchase_invoice.py -> ModuleNotFoundError)       -> HERE (TestDokosStructuralGuards)
 - delivery_note.make_sales_invoice / sales_invoice.create_dunning entrypoints kept in the
   live controller (dokos!10516 backport landed the fix in a dead develop-only mapper.py)   -> HERE (TestDokosStructuralGuards)
 - quotation.make_sales_order / make_sales_invoice kept in the live controller, and no
@@ -1086,6 +1088,36 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			fn = getattr(purchase_invoice, name, None)
 			self.assertTrue(callable(fn), f"purchase_invoice.{name} missing")
 			self.assertIn(fn, frappe.whitelisted, f"purchase_invoice.{name} not @frappe.whitelist()")
+
+	def test_module_level_erpnext_imports_resolve_on_this_branch(self):
+		# A develop-based port can carry over an import of a develop-only module through
+		# conflict context: the transaction-date exchange rate port (PR #60181) added
+		# `from erpnext.controllers.mapper import get_qty_already_mapped` to purchase_invoice.py.
+		# controllers/mapper.py does not exist on v5-dev, so the controller fails to import
+		# and every Purchase Invoice path dies with ModuleNotFoundError. Ruff cannot see it
+		# (unresolved modules are not F401/F821). Test modules are skipped: a dead import
+		# there only breaks that one test file.
+		app_path = Path(frappe.get_app_path("erpnext"))
+		app_root = app_path.parent
+		dangling = []
+		for path in sorted(app_path.rglob("*.py")):
+			if path.name.startswith(("test_", "ui_test_")):
+				continue
+			for node in ast.parse(path.read_text(), str(path)).body:
+				if not isinstance(node, ast.ImportFrom) or node.level:
+					continue
+				if not node.module or not node.module.startswith("erpnext."):
+					continue
+				target = app_root / node.module.replace(".", "/")
+				if target.with_suffix(".py").exists() or (target / "__init__.py").exists():
+					continue
+				dangling.append(f"{path.relative_to(app_root)}:{node.lineno} -> {node.module}")
+		self.assertEqual(
+			dangling,
+			[],
+			"Module-level import of a module this branch does not carry (develop-only "
+			"mapper.py / services/ spillover from a port):\n" + "\n".join(dangling),
+		)
 
 	def test_banking_workspace_retirement(self):
 		# @dokos: the Banking Workspace has been retired. All its specific entries

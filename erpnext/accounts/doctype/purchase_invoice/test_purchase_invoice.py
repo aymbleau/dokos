@@ -580,6 +580,12 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 			"GL Entry", {"account": exchange_gain_loss_account, "voucher_no": pi.name}, "credit"
 		)
 
+		discrepancy_caused_by_exchange_rate_diff = abs(
+			pi.items[1].base_net_amount - pr.items[1].base_net_amount
+		)
+
+		self.assertEqual(flt(discrepancy_caused_by_exchange_rate_diff, 2), amount)
+
 	@ERPNextTestSuite.change_settings(
 		"Buying Settings",
 		{"use_transaction_date_exchange_rate": 1, "set_landed_cost_based_on_purchase_invoice_rate": 0},
