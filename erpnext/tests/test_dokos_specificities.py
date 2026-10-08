@@ -156,6 +156,13 @@ Stock / product bundle
 - StockEntry.__init__ calls _configure_purpose_class() (purpose_cls dispatch;
   __setattr__ alone never fires for dict-built / DB-loaded docs)             -> HERE (TestDokosStockEntryPurposeClass)
 
+Pricing context (erpnext/stock/get_item_details.py, erpnext/utilities/transaction_base.py)
+- PRICING_TRANSACTION_DOCTYPES carried on v5-dev (upstream #59284 never ported; the #59860
+  validate_pricing_context backport needs it)                               -> HERE (TestDokosPricingContext)
+- TransactionBase._apply_price_list passes ctx=, not upstream's cts= typo, and
+  transaction_base imports v5-dev's get_incoming_rate (no _get_incoming_rate) -> HERE (TestDokosPricingContext)
+- whitelisted apply_price_list / get_batch_based_item_price keep their type hints -> HERE (TestDokosPricingContext)
+
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
 
@@ -8371,3 +8378,43 @@ class TestDokosV16BugFixRollup(ERPNextTestSuite):
 				f'frm.trigger("{method}"); // @dokos' in source, f"@dokos {method} no longer triggered"
 			)
 			self.assertTrue(f"{method}(frm) {{" in source, f"@dokos {method} handler missing")
+
+
+class TestDokosPricingContext(ERPNextTestSuite):
+	"""Port of upstream #59860 onto v5-dev, which lacks upstream's #59284 pricing groundwork."""
+
+	def test_validate_pricing_context_allow_list(self):
+		from erpnext.accounts.doctype.pricing_rule.pricing_rule import validate_pricing_context
+
+		validate_pricing_context(frappe._dict(doctype="Quotation"))
+		with self.assertRaises(frappe.PermissionError):
+			validate_pricing_context(frappe._dict(doctype="ToDo"))
+
+	def test_server_side_price_list_refresh_passes_ctx(self):
+		"""@dokos: _apply_price_list(ctx=...) — upstream's cts= raises TypeError (5a039c80d73)."""
+		from erpnext.utilities.transaction_base import TransactionBase
+
+		class Doc(types.SimpleNamespace):
+			# not frappe._dict: its `items` would be dict.items, not the rows
+			def __getattr__(self, name):
+				return None
+
+			def get(self, name, default=None):
+				return getattr(self, name, default)
+
+		row = types.SimpleNamespace(name="row-1", as_dict=lambda: {"item_code": "_Test Item"})
+		doc = Doc(doctype="Quotation", name="new-quotation-1", items=[row])
+		item = frappe._dict(selling_price_list="Standard Selling")
+		with patch("erpnext.stock.get_item_details._apply_price_list", autospec=True) as apply:
+			TransactionBase._apply_price_list(doc, item, True)
+
+		apply.assert_called_once()
+		self.assertEqual(apply.call_args.kwargs["ctx"]["doctype"], "Quotation")
+
+	def test_whitelisted_pricing_endpoints_keep_type_hints(self):
+		from erpnext.stock.get_item_details import apply_price_list, get_batch_based_item_price
+
+		params = inspect.signature(apply_price_list).parameters
+		self.assertIs(params["as_doc"].annotation, bool)
+		params = inspect.signature(get_batch_based_item_price).parameters
+		self.assertIs(params["item_code"].annotation, str)
