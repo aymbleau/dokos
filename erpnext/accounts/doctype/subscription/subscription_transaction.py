@@ -30,6 +30,11 @@ if TYPE_CHECKING:
 	from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
 
 
+def get_dimension_fields() -> list[str]:
+	"""Return the cost center, project and custom dimension fields a subscription passes on."""
+	return ["cost_center", "project", *get_accounting_dimensions()]
+
+
 class SubscriptionTransactionBase:
 	def __init__(self, subscription: Subscription) -> None:
 		self.subscription = subscription
@@ -223,10 +228,16 @@ class SubscriptionTransactionBase:
 					"discount_percentage": 100
 					if (plan.price_determination == "Fixed rate" and not rate)
 					else None,
+					**self.get_line_dimensions(plan),
 				}
 			)
 
 		return items
+
+	def get_line_dimensions(self, plan) -> dict:
+		# A plan line overrides the subscription. Empty values are left out, so item defaults still apply.
+		values = {field: plan.get(field) or self.subscription.get(field) for field in get_dimension_fields()}
+		return {field: value for field, value in values.items() if value}
 
 	def get_prorata_factor(self) -> float:
 		cancellation_date = getdate(self.subscription.cancellation_date)
@@ -278,9 +289,7 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 		)  # Keep explicit as it is a no-copy field
 
 		# Add dimensions in invoice for subscription:
-		accounting_dimensions = get_accounting_dimensions()
-
-		for dimension in accounting_dimensions:
+		for dimension in get_dimension_fields():
 			if self.subscription.get(dimension):
 				invoice.update({dimension: self.subscription.get(dimension)})
 

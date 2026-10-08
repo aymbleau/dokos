@@ -20,10 +20,12 @@ class SubscriptionPlan(Document):
 			SubscriptionPlanDetail,
 		)
 
+		cost_center: DF.Link | None
 		disabled: DF.Check
 		plan_name: DF.Data
 		portal_description: DF.TextEditor | None
 		portal_image: DF.AttachImage | None
+		project: DF.Link | None
 		subscription_plans_template: DF.Table[SubscriptionPlanDetail]
 	# end: auto-generated types
 	pass

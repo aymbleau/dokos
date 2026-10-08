@@ -6,6 +6,8 @@ frappe.ui.form.on("Subscription", {
 		frm.trigger("setup_listeners");
 		frm.trigger("setup_formatters");
 		frm.trigger("setup_queries");
+		// @dokos: dimensions passed on to the generated orders and invoices, filtered by company
+		erpnext.accounts.dimensions.setup_dimension_filters(frm, frm.doctype);
 
 		// @dokos: the technical "Payment Request" make-method is replaced by the
 		// functional "Request Payment" entry point wired in payment_collection.js.
@@ -39,6 +41,21 @@ frappe.ui.form.on("Subscription", {
 		frm.set_query("tax_template", () => ({
 			filters: { company: frm.doc.company },
 		}));
+
+		// @dokos
+		const project_query = () => ({
+			filters: {
+				company: frm.doc.company,
+				...(frm.doc.customer ? { customer: ["in", [frm.doc.customer, ""]] } : {}),
+			},
+		});
+		frm.set_query("project", project_query);
+		frm.set_query("project", "plans", project_query);
+	},
+
+	// @dokos
+	company(frm) {
+		erpnext.accounts.dimensions.update_dimension(frm, frm.doctype);
 	},
 
 	refresh(frm) {

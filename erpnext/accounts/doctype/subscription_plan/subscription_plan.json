@@ -13,6 +13,10 @@
   "plan_name",
   "portal_image",
   "subscription_plans_template",
+  "accounting_dimensions_section",
+  "cost_center",
+  "dimension_col_break",
+  "project",
   "section_break_blyp",
   "column_break_ygxk",
   "portal_description"
@@ -32,6 +36,29 @@
    "fieldtype": "Table",
    "label": "Subscription Plans Template",
    "options": "Subscription Plan Detail"
+  },
+  {
+   "collapsible": 1,
+   "description": "Default values for the plan lines, copied into a subscription when the plan is selected.",
+   "fieldname": "accounting_dimensions_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Dimensions"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "dimension_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
   },
   {
    "fieldname": "portal_image",
@@ -65,7 +92,7 @@
  "icon": "calendar-sync",
  "image_field": "portal_image",
  "links": [],
- "modified": "2024-03-27 13:10:47.998597",
+ "modified": "2026-10-08 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription Plan",
