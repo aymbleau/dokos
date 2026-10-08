@@ -396,6 +396,7 @@ class Company(NestedSet):
 
 	@frappe.whitelist()
 	def create_default_tax_template(self):
+		frappe.only_for(("System Manager", "Accounts Manager"))
 		setup_taxes_and_charges(self.name, self.country)
 
 	def validate_default_accounts(self):
@@ -522,6 +523,10 @@ class Company(NestedSet):
 
 		if not frappe.db.get_value("Cost Center", {"is_group": 0, "company": self.name}):
 			self.create_default_cost_center()
+
+		if frappe.flags.country_change:
+			install_country_fixtures(self.name, self.country)
+			setup_taxes_and_charges(self.name, self.country)
 
 		if not frappe.db.get_value("Department", {"company": self.name}):
 			self.create_default_departments()
