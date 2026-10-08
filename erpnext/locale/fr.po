@@ -88477,7 +88477,8 @@ msgstr "{0} : attendu « {1} », obtenu « {2} »"
 msgid "{0}: {1}"
 msgstr "{0} : {1}"
 
-#: erpnext/controllers/accounts_controller.py:645
+#: erpnext/accounts/doctype/subscription/subscription.py
+#: erpnext/controllers/accounts_controller.py:586
 #, python-brace-format
 msgid "{0}: {1} does not belong to the Company: {2}"
 msgstr "{0} : {1} n'appartient pas à la Société {2}"
@@ -89084,3 +89085,21 @@ msgstr "Afficher dans {0}"
 msgctxt "PM View"
 msgid "No project type"
 msgstr "Sans type de projet"
+
+#. Description of the 'Accounting Dimensions' (Section Break) field in DocType
+#. 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Applies to every order and invoice line. A plan line can override it."
+msgstr "S'applique à chaque ligne de commande et de facture. Une ligne de plan peut la remplacer."
+
+#. Description of the 'Accounting Dimensions' (Section Break) field in DocType
+#. 'Subscription Plan'
+#: erpnext/accounts/doctype/subscription_plan/subscription_plan.json
+msgid "Default values for the plan lines, copied into a subscription when the plan is selected."
+msgstr "Valeurs par défaut des lignes du plan, copiées dans l'abonnement lors de la sélection du plan."
+
+#. Description of the 'Accounting Dimensions' (Section Break) field in DocType
+#. 'Subscription Plan Detail'
+#: erpnext/accounts/doctype/subscription_plan_detail/subscription_plan_detail.json
+msgid "Leave a field empty to use the subscription's value."
+msgstr "Laissez un champ vide pour utiliser la valeur de l'abonnement."

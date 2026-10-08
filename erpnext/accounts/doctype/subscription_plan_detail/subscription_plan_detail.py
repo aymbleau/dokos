@@ -14,6 +14,7 @@ class SubscriptionPlanDetail(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		cost_center: DF.Link | None
 		description: DF.TextEditor | None
 		edit_on_portal: DF.Check
 		fixed_rate: DF.Currency
@@ -24,6 +25,7 @@ class SubscriptionPlanDetail(Document):
 		parentfield: DF.Data
 		parenttype: DF.Data
 		price_determination: DF.Literal["", "Fixed rate", "Based on price list"]
+		project: DF.Link | None
 		qty: DF.Float
 		rate: DF.Currency
 		status: DF.Literal["Active", "Upcoming", "Inactive"]

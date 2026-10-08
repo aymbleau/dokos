@@ -1475,6 +1475,138 @@ class TestSubscription(ERPNextTestSuite):
 		invoice = frappe.get_last_doc("Sales Invoice", filters={"subscription": subscription.name})
 		self.assertEqual(invoice.net_total, subscription.net_total)
 
+	# @dokos: accounting dimensions of the subscription reach every generated order and invoice line
+	def test_dimensions_reach_the_order_and_invoice_lines(self):
+		subscription = create_subscription(
+			**{"generate_invoice_before_payment": 1, "generate_invoice_at_period_start": 1}
+		)
+		subscription.cost_center = "_Test Cost Center 2 - _TC"
+		subscription.department = "_Test Department - _TC"
+		subscription.save()
+		subscription.process()
+
+		for doctype in ("Sales Order", "Sales Invoice"):
+			document = frappe.get_last_doc(doctype, filters={"subscription": subscription.name})
+			with self.subTest(doctype=doctype):
+				self.assertEqual(document.cost_center, "_Test Cost Center 2 - _TC")
+				self.assertEqual(document.department, "_Test Department - _TC")
+				for item in document.items:
+					self.assertEqual(item.cost_center, "_Test Cost Center 2 - _TC")
+					self.assertEqual(item.department, "_Test Department - _TC")
+
+	def test_dimensions_reach_an_invoice_without_order(self):
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionInvoiceGenerator,
+		)
+
+		subscription = create_subscription()
+		subscription.cost_center = "_Test Cost Center 2 - _TC"
+		subscription.department = "_Test Department - _TC"
+		subscription.save()
+
+		invoice = SubscriptionInvoiceGenerator(subscription).create_invoice()
+
+		self.assertEqual(invoice.cost_center, "_Test Cost Center 2 - _TC")
+		self.assertEqual(invoice.department, "_Test Department - _TC")
+		self.assertEqual(invoice.items[0].cost_center, "_Test Cost Center 2 - _TC")
+		self.assertEqual(invoice.items[0].department, "_Test Department - _TC")
+
+	def test_plan_line_dimensions_override_the_subscription(self):
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionInvoiceGenerator,
+		)
+
+		subscription = create_subscription()
+		subscription.cost_center = "_Test Cost Center 2 - _TC"
+		subscription.department = "_Test Department - _TC"
+		subscription.append(
+			"plans",
+			{
+				**PLANS[0],
+				"cost_center": "_Test Write Off Cost Center - _TC",
+				"department": "_Test Department 1 - _TC",
+			},
+		)
+		subscription.save()
+
+		invoice = SubscriptionInvoiceGenerator(subscription).create_invoice()
+
+		self.assertEqual(
+			[(item.cost_center, item.department) for item in invoice.items],
+			[
+				("_Test Cost Center 2 - _TC", "_Test Department - _TC"),
+				("_Test Write Off Cost Center - _TC", "_Test Department 1 - _TC"),
+			],
+		)
+
+	def test_lines_without_dimensions_keep_the_item_cost_center(self):
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionInvoiceGenerator,
+		)
+
+		subscription = create_subscription()
+		invoice = SubscriptionInvoiceGenerator(subscription).create_invoice()
+
+		# the selling cost center of "_Test Non Stock Item"
+		self.assertEqual(invoice.items[0].cost_center, "_Test Cost Center - _TC")
+
+	def test_plan_dimensions_fill_the_empty_plan_lines(self):
+		from erpnext.accounts.doctype.subscription.subscription import get_subscription_plan
+
+		plan = frappe.get_doc(
+			{
+				"doctype": "Subscription Plan",
+				"plan_name": "_Test Plan With Dimensions",
+				"cost_center": "_Test Cost Center 2 - _TC",
+				"department": "_Test Department - _TC",
+				"subscription_plans_template": [
+					{**PLANS[0], "department": "_Test Department 1 - _TC"},
+				],
+			}
+		).insert(ignore_if_duplicate=True)
+
+		lines = get_subscription_plan(plan.name)
+		self.assertEqual(lines[0]["cost_center"], "_Test Cost Center 2 - _TC")
+		self.assertEqual(lines[0]["department"], "_Test Department 1 - _TC")
+
+		subscription = create_subscription()
+		subscription.add_plan(plan.name)
+		self.assertEqual(subscription.plans[-1].cost_center, "_Test Cost Center 2 - _TC")
+		self.assertEqual(subscription.plans[-1].department, "_Test Department 1 - _TC")
+
+	def test_dimension_of_another_company_is_refused(self):
+		subscription = create_subscription()
+		subscription.cost_center = "Main - _TC1"
+		self.assertRaises(frappe.ValidationError, subscription.save)
+
+		subscription.reload()
+		subscription.plans[0].cost_center = "Main - _TC1"
+		self.assertRaises(frappe.ValidationError, subscription.save)
+
+	def test_subscription_from_sales_order_keeps_its_dimensions(self):
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "Monthly"
+		sales_order.delivery_date = add_days(sales_order.transaction_date, 10)
+		sales_order.cost_center = "_Test Cost Center 2 - _TC"
+		sales_order.department = "_Test Department - _TC"
+		sales_order.append(
+			"items",
+			{
+				"item_code": "_Test Non Stock Item",
+				"qty": 1,
+				"uom": "Unit",
+				"description": "Test Item",
+				"department": "_Test Department 1 - _TC",
+			},
+		)
+		sales_order.insert()
+		sales_order.submit()
+
+		subscription = frappe.get_doc("Subscription", sales_order.reload().subscription)
+		self.assertEqual(subscription.cost_center, "_Test Cost Center 2 - _TC")
+		self.assertEqual(subscription.department, "_Test Department - _TC")
+		self.assertEqual(subscription.plans[0].department, "_Test Department 1 - _TC")
+
 
 def create_portal_user(email="_test_portal_subscriber@example.com"):
 	if not frappe.db.exists("User", email):
