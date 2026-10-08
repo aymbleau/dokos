@@ -354,9 +354,50 @@ class TestCompany(ERPNextTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			company.save()
 
-	# @dokos: no clear_demo_data test -- dokos ships no demo data (no setup/demo_data/ files, no
-	# demo_master_doctypes hook, no Global Defaults.demo_company field), so PR #60658's test errors
-	# with "Field demo_company does not exist on Global Defaults".
+	def test_invalid_default_accounts_and_cost_centers(self):
+		company = frappe.get_doc("Company", "_Test Company")
+		original_inventory = company.default_inventory_account
+		company.default_inventory_account = frappe.db.get_value(
+			"Account", {"company": company.name, "root_type": "Expense", "is_group": 0}
+		)
+		with self.assertRaises(frappe.ValidationError):
+			company.save()
+
+		company.default_inventory_account = original_inventory
+		company.default_operating_cost_account = frappe.db.get_value(
+			"Account", {"company": company.name, "root_type": "Asset", "is_group": 0}
+		)
+		with self.assertRaises(frappe.ValidationError):
+			company.save()
+
+		company.default_operating_cost_account = None
+		company.cost_center = frappe.db.get_value("Cost Center", {"company": company.name, "is_group": 1})
+		with self.assertRaises(frappe.ValidationError):
+			company.save()
+
+	def test_clear_demo_data(self):
+		from erpnext.setup.demo import clear_demo_data, read_data_file_using_hooks
+
+		company = frappe.get_doc(
+			{
+				"doctype": "Company",
+				"company_name": "_Test Company (Demo)",
+				"abbr": "_TCD",
+				"default_currency": "INR",
+				"country": "India",
+			}
+		).insert()
+		frappe.db.set_single_value("Global Defaults", "demo_company", company.name)
+		for doctype in frappe.get_hooks("demo_master_doctypes"):
+			for record in json.loads(read_data_file_using_hooks(doctype)):
+				frappe.get_doc(record).insert(ignore_if_duplicate=True)
+
+		clear_demo_data()
+
+		self.assertFalse(frappe.db.exists("Company", company.name))
+		self.assertFalse(frappe.db.get_single_value("Global Defaults", "demo_company"))
+		self.assertFalse(frappe.db.exists("Customer", {"customer_name": "Grant Plastics Ltd."}))
+		self.assertFalse(frappe.db.exists("Item", "SKU001"))
 
 
 def create_company_communication(doctype, docname):
