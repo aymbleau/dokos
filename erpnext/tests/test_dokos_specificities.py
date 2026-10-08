@@ -18,6 +18,10 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
+Share Balance report (erpnext/accounts/report/share_balance/share_balance.py)
+- no shareholder filter lists every non-company shareholder (query_filters
+  loop, each row read for the loop shareholder, not the filter value)        -> HERE (TestDokosShareBalanceAllShareholders)
+
 Tax model (erpnext/controllers/taxes_and_totals.py)
 - item_tax_rate parsed as list[dict] {account, rate}, matched by "account" field
   (NOT ERPNext's {account_head: rate} dict key lookup) in `_get_tax_rate`     -> HERE (TestDokosTaxModel)
@@ -3224,6 +3228,47 @@ class TestDokosUnreconcileTestHelper(ERPNextTestSuite):
 			params,
 			"create_sales_invoice lost its @dokos do_not_save passthrough (callers pass do_not_save=True)",
 		)
+
+
+class TestDokosShareBalanceAllShareholders(ERPNextTestSuite):
+	"""@dokos: run without a shareholder filter, the Share Balance report lists every
+	non-company shareholder (b3b5dfa77e2); upstream returns no rows. The as-on-date port
+	(PR #59980, !12415) dropped the ``query_filters`` block (NameError on every run) and
+	develop's port passes ``filters.get("shareholder")`` instead of the loop variable, so
+	the unfiltered report came back empty."""
+
+	def test_unfiltered_report_lists_each_shareholder_holding(self):
+		from erpnext.accounts.report.share_balance.share_balance import execute
+
+		if not frappe.db.exists("Share Type", "_Test Dokos Share Type"):
+			frappe.get_doc({"doctype": "Share Type", "title": "_Test Dokos Share Type"}).insert()
+		holder = (
+			frappe.get_doc(
+				{"doctype": "Shareholder", "title": "_Test Dokos Share Holder", "company": "_Test Company"}
+			)
+			.insert()
+			.name
+		)
+		frappe.get_doc(
+			{
+				"doctype": "Share Transfer",
+				"transfer_type": "Issue",
+				"date": "2026-06-01",
+				"to_shareholder": holder,
+				"share_type": "_Test Dokos Share Type",
+				"from_no": 1,
+				"to_no": 50,
+				"no_of_shares": 50,
+				"rate": 2,
+				"company": "_Test Company",
+				"asset_account": "Cash - _TC",
+				"equity_or_liability_account": "Creditors - _TC",
+			}
+		).submit()
+
+		data = execute(frappe._dict({"date": "2026-06-05", "company": "_Test Company"}))[1]
+
+		self.assertIn([holder, "_Test Dokos Share Type", 50, 2, 100], data)
 
 
 class TestDokosShareLedgerPort(ERPNextTestSuite):

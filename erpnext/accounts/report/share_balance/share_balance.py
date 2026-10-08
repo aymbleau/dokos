@@ -17,12 +17,19 @@ def execute(filters=None):
 
 	columns = get_columns()
 
+	# @dokos: without a shareholder filter the report lists every non-company shareholder
+	# (b3b5dfa77e2); upstream returns no rows in that case.
+	query_filters = {"is_company": 0}
+	if filters.get("shareholder"):
+		query_filters = {"name": filters.get("shareholder")}
+
 	data = []
 
 	for shareholder in frappe.get_all("Shareholder", filters=query_filters, pluck="name"):
 		share_type, no_of_shares, rate, amount = 1, 2, 3, 4
 
-		all_shares = get_all_shares(filters.get("shareholder"), filters.get("date"), filters.get("company"))
+		# @dokos: read each listed shareholder's holding, not the (possibly empty) filter value
+		all_shares = get_all_shares(shareholder, filters.get("date"), filters.get("company"))
 		for share_entry in all_shares:
 			row = False
 			for datum in data:
