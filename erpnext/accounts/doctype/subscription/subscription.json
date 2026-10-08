@@ -51,6 +51,10 @@
   "tax_template",
   "column_break_21",
   "shipping_rule",
+  "accounting_dimensions_section",
+  "cost_center",
+  "dimension_col_break",
+  "project",
   "discounts_section",
   "apply_additional_discount",
   "cb_2",
@@ -252,6 +256,29 @@
    "fieldtype": "Link",
    "label": "Shipping Rule",
    "options": "Shipping Rule"
+  },
+  {
+   "collapsible": 1,
+   "description": "Applies to every order and invoice line. A plan line can override it.",
+   "fieldname": "accounting_dimensions_section",
+   "fieldtype": "Section Break",
+   "label": "Accounting Dimensions"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "dimension_col_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "project",
+   "fieldtype": "Link",
+   "label": "Project",
+   "options": "Project"
   },
   {
    "fieldname": "discounts_section",
@@ -517,7 +544,7 @@
  "icon": "calendar-sync",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-02-27 15:16:22.617806",
+ "modified": "2026-10-08 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",

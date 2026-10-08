@@ -731,6 +731,7 @@ accounting_dimension_doctypes = [
 	"Opening Invoice Creation Tool Item",
 	"Subscription",
 	"Subscription Plan",
+	"Subscription Plan Detail",  # @dokos
 	"POS Invoice",
 	"POS Invoice Item",
 	"Purchase Order",
