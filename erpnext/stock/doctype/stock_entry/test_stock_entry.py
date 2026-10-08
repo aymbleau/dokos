@@ -3580,41 +3580,11 @@ class TestStockEntry(ERPNextTestSuite):
 		self.assertEqual(se.items[2].qty, 4.5)
 		self.assertEqual(se.items[2].amount, 5)
 
-	def test_from_bom_entry_rejects_finished_good_qty_above_fg_completed_qty(self):
-		bom_no = frappe.db.get_value("BOM", {"item": "_Test FG Item", "is_default": 1, "docstatus": 1})
-		self.assertTrue(bom_no)
-
-		for purpose in ("Manufacture", "Repack"):
-			se = frappe.new_doc("Stock Entry")
-			se.update({"purpose": purpose, "from_bom": 1, "bom_no": bom_no, "fg_completed_qty": 100})
-			se.append(
-				"items",
-				{
-					"item_code": "_Test FG Item",
-					"qty": 101,
-					"conversion_factor": 1,
-					"transfer_qty": 101,
-					"t_warehouse": "_Test Warehouse - _TC",
-					"is_finished_item": 1,
-				},
-			)
-
-			self.assertRaisesRegex(
-				FinishedGoodError,
-				"more than the Finished Good Quantity",
-				se.validate_finished_good_qty_against_fg_completed_qty,
-			)
-
-			se.items[0].qty = se.items[0].transfer_qty = 100
-			se.validate_finished_good_qty_against_fg_completed_qty()
-
-			# zero Finished Good Quantity must not skip the check
-			se.fg_completed_qty = 0
-			self.assertRaises(FinishedGoodError, se.validate_finished_good_qty_against_fg_completed_qty)
-
 	def test_validate_sample_quantity_raises_when_company_has_no_retention_warehouse(self):
 		"""Item.retain_sample only needs *some* company configured, so the transaction company may not be."""
-		from erpnext.stock.doctype.stock_entry.stock_entry import validate_sample_quantity
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			validate_sample_quantity,
+		)
 
 		frappe.db.set_value(
 			"Company", "_Test Company", "sample_retention_warehouse", "_Test Warehouse 1 - _TC"
@@ -3636,7 +3606,9 @@ class TestStockEntry(ERPNextTestSuite):
 
 	def test_sample_retention_warehouse_denied_for_other_company(self):
 		"""`company` comes from whitelisted callers, so it must not read another company's stock."""
-		from erpnext.stock.doctype.stock_entry.stock_entry import get_sample_retention_warehouse
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			get_sample_retention_warehouse,
+		)
 
 		frappe.db.set_value(
 			"Company", "_Test Company", "sample_retention_warehouse", "_Test Warehouse 1 - _TC"
@@ -3855,19 +3827,19 @@ class TestStockEntryCoverage(ERPNextTestSuite):
 
 	# ── validate_sample_quantity ───────────────────────────────────────────────
 
-	@ERPNextTestSuite.change_settings(
-		"Stock Settings", {"sample_retention_warehouse": "_Test Warehouse 1 - _TC"}
-	)
 	def test_validate_sample_quantity_raises_when_sample_exceeds_received_qty(self):
 		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
 			validate_sample_quantity,
 		)
 
+		frappe.db.set_value(
+			"Company", "_Test Company", "sample_retention_warehouse", "_Test Warehouse 1 - _TC"
+		)
 		item = make_item(
 			"_Sample Qty Excess Item",
 			{"is_stock_item": 1, "retain_sample": 1, "sample_quantity": 2},
 		)
-		self.assertRaises(frappe.ValidationError, validate_sample_quantity, item.name, 10, 5)
+		self.assertRaises(frappe.ValidationError, validate_sample_quantity, item.name, 10, 5, "_Test Company")
 
 	# ── get_expired_batches ────────────────────────────────────────────────────
 

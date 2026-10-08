@@ -241,6 +241,14 @@ class Company(NestedSet):
 				title=_("Cannot Change Inventory Account Setting"),
 			)
 
+		# @dokos: dispatch to the country-specific Company validation. `erpnext.allow_regional`
+		# resolves the region from `frappe.flags.company`, so the flag must be set before the call
+		# — without it `get_region` falls back to the *session* country and the wrong (or no)
+		# override runs. Upstream has no regional Company validation, so a port that rewrites the
+		# tail of this method drops both lines and leaves `regional_validation` with no caller.
+		frappe.flags.company = self.name
+		regional_validation(self)
+
 	def validate_warehouses(self):
 		for fieldname in (
 			"default_warehouse",
