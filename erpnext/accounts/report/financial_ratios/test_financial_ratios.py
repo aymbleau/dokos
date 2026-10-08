@@ -2,6 +2,7 @@
 # MIT License. See license.txt
 
 import frappe
+from frappe import qb  # @dokos
 from frappe.utils import add_days, today
 
 from erpnext.accounts.report.financial_ratios.financial_ratios import (
@@ -17,16 +18,16 @@ class TestFinancialRatios(ERPNextTestSuite):
 	def setUp(self):
 		self.company = "_Test Company"
 		self.abbr = "_TC"
-		# The report aggregates the whole company ledger, so wipe transactional
+		# @dokos: the report aggregates the whole company ledger, so wipe transactional
 		# rows leaked by other test classes that also use _Test Company; otherwise
-		# their revenue/asset balances skew the computed ratios.
+		# their revenue/asset balances skew the computed ratios (dokos!10649).
 		self.clear_old_entries()
 		# The report matches the group accounts by their account_type, which the
 		# standard chart of accounts does not set on group accounts by default.
 		self.set_account_type("Fixed Assets", "Fixed Asset")
 		self.set_account_type("Direct Income", "Direct Income")
 
-	def clear_old_entries(self):
+	def clear_old_entries(self):  # @dokos
 		doctype_list = [
 			"Sales Invoice",
 			"Purchase Invoice",
@@ -93,6 +94,7 @@ class TestFinancialRatios(ERPNextTestSuite):
 				"cost_center": f"Main - {self.abbr}",
 				"closing_account_head": f"Capital Stock - {self.abbr}",
 				"remarks": "test",
+				"accounting_journal_for_closing_voucher": self.get_closing_journal(),  # @dokos
 			}
 		)
 		period_closing_voucher.submit()
@@ -123,6 +125,20 @@ class TestFinancialRatios(ERPNextTestSuite):
 		journal_entry.submit()
 
 		self.assertEqual(average_debtors() - before, 4000)
+
+	def get_closing_journal(self):  # @dokos
+		# @dokos: a Period Closing Voucher requires an accounting journal. Built here rather than
+		# imported from test_period_closing_voucher, whose import chain hits the sales order mapper cycle.
+		journal = frappe.new_doc("Accounting Journal")
+		journal.update(
+			{
+				"company": self.company,
+				"journal_code": "OD",
+				"journal_name": "Miscellaneous Operation",
+				"type": "Miscellaneous",
+			}
+		)
+		return journal.insert(ignore_if_duplicate=True).name
 
 	def get_period_list(self, filters):
 		return get_period_list(
