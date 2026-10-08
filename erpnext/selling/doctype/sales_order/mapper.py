@@ -22,7 +22,6 @@ from erpnext.manufacturing.doctype.production_plan.production_plan import (
 	get_sales_orders,
 )
 from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
-from erpnext.selling.doctype.sales_order.sales_order import get_credit_note_return_criterion
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock.doctype.item.item import get_item_defaults
 from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle, make_packing_list
@@ -501,6 +500,9 @@ def make_sales_invoice(
 		nonlocal invoiced_qty_by_item
 
 		if invoiced_qty_by_item is None:
+			# sales_order.py re-exports make_sales_invoice from this module: import late to avoid a cycle
+			from erpnext.selling.doctype.sales_order.sales_order import get_credit_note_return_criterion
+
 			invoice = frappe.qb.DocType("Sales Invoice")
 			invoice_item = frappe.qb.DocType("Sales Invoice Item")
 			sales_order_item = frappe.qb.DocType("Sales Order Item")
