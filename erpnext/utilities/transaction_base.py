@@ -11,7 +11,7 @@ from frappe.utils import cint, flt, format_datetime, get_datetime, get_time, now
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
 from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, _get_item_details
-from erpnext.stock.utils import _get_incoming_rate
+from erpnext.stock.utils import get_incoming_rate
 
 
 class UOMMustBeIntegerError(frappe.ValidationError):
@@ -668,7 +668,9 @@ class TransactionBase(StatusUpdater):
 			"is_internal_customer": self.is_internal_customer,
 		}
 		# TODO: test method call impact on document
-		_apply_price_list(cts=args, as_doc=True, doc=self)
+		# @dokos: ctx=, not upstream's cts= typo: normalize_ctx_input takes ctx positionally,
+		# so cts= raises TypeError on every server-side price-list refresh (5a039c80d73)
+		_apply_price_list(ctx=args, as_doc=True, doc=self)
 
 
 def delete_events(ref_type, ref_name):
