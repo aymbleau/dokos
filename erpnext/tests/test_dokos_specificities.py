@@ -391,6 +391,9 @@ Accounts/payments Postgres port (PR #56057)
 Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 - TestUnreconcilePayment.create_sales_invoice do_not_save passthrough -> HERE (TestDokosUnreconcileTestHelper)
 - test_company keeps clear_france_regional_settings import + tearDown call (PR #56070 SDBNB port) -> HERE (TestDokosCompanyFranceRegionalReset)
+- Financial Ratios tests wipe _Test Company ledger rows in setUp (needs `from frappe import qb`;
+  PR #59887's import rewrite dropped it) and give their Period Closing Voucher the mandatory
+  dokos accounting journal   -> inline # @dokos in report/financial_ratios/test_financial_ratios.py
 
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
