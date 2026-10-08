@@ -68,6 +68,9 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   validate_difference_account delegates to StockEntryDetail.validate_expense_account
                                                                         -> HERE
   (TestDokosStockEntryValidationOwnership)
+- outward bundle auto-creation belongs to StockEntrySABB only, and hands the batch qty
+  picked by earlier rows (already_picked_batches) to later rows       -> HERE
+  (TestDokosStockEntryOutwardBundle)
 - the Add-to-Transit target-warehouse check is wired into the transfer handler's
   validate_warehouse(), not stranded on the controller                  -> HERE
   (TestDokosStockEntryValidationOwnership)
@@ -4558,6 +4561,91 @@ class TestDokosStockEntryWorkOrderUpdate(ERPNextTestSuite):
 			"planned qty must be recomputed after the work order status (upstream #59423): "
 			"get_planned_qty skips Completed work orders",
 		)
+
+
+class TestDokosStockEntryOutwardBundle(ERPNextTestSuite):
+	"""@dokos: outward Serial and Batch Bundles of a Stock Entry are auto-created by
+	``StockEntrySABB.make_serial_and_batch_bundle_for_outward`` (dokos!9526), not by upstream's
+	``StockEntry.make_serial_and_batch_bundle_for_outward``. ft-pr-60121 (upstream #60121,
+	"do not auto-pick the same batch qty for every Stock Entry row") re-added that monolith --
+	plus ``set_serial_batch_fields_for_subcontracting_inward``, a truncated
+	``validate_subcontract_order`` and second copies of ``set_stock_entry_type`` /
+	``set_purpose_for_stock_entry`` -- and put the fix there, where nothing calls it.
+
+	The fix itself: every row's bundle is built before any ledger entry posts, so the batch qty
+	already claimed by earlier rows (``already_picked_batches``) must be handed to the next
+	row's ``SerialBatchCreation`` or every row picks the same first batch."""
+
+	def test_stock_entry_does_not_own_outward_bundle_creation(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		for method in (
+			"make_serial_and_batch_bundle_for_outward",
+			"set_serial_batch_fields_for_subcontracting_inward",
+			"validate_subcontract_order",
+		):
+			self.assertNotIn(
+				method,
+				vars(StockEntry),
+				f"StockEntry.{method} is back: upstream's pre-dokos!9526 monolith was re-added. "
+				"On the fork it lives in stock_entry_handler.*",
+			)
+
+	def test_earlier_rows_batch_qty_is_passed_to_later_rows(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import serial_batch
+
+		received = []
+
+		class FakeCreation:
+			def __init__(self, kwargs):
+				self.kwargs = frappe._dict(kwargs)
+				# snapshot: the dict is mutated after this row's bundle is built
+				received.append(
+					{k: frappe._dict(v) for k, v in kwargs.get("already_picked_batches", {}).items()}
+				)
+
+			def make_serial_and_batch_bundle(self, **_kwargs):
+				return frappe._dict(
+					name=f"SABB-{len(received)}",
+					warehouse=self.kwargs.warehouse,
+					entries=[frappe._dict(serial_no=None, batch_no="B-1", qty=self.kwargs.qty)],
+				)
+
+		rows = [
+			frappe._dict(
+				name=f"row-{i}",
+				item_code="_Test Batch Item",
+				s_warehouse="Stores - _TC",
+				transfer_qty=1,
+				use_serial_batch_fields=0,
+				serial_and_batch_bundle=None,
+			)
+			for i in range(2)
+		]
+		# SimpleNamespace, not frappe._dict: _dict.items is the dict method, not the rows
+		doc = types.SimpleNamespace(
+			doctype="Stock Entry",
+			items=rows,
+			purpose="Material Transfer",
+			company="_Test Company",
+			posting_date="2026-01-01",
+			posting_time="10:00:00",
+		)
+
+		with (
+			patch.object(serial_batch, "SerialBatchCreation", FakeCreation),
+			patch.object(serial_batch, "get_serial_or_batch_items", return_value=["_Test Batch Item"]),
+			patch.object(frappe, "get_single_value", return_value=1),
+		):
+			serial_batch.StockEntrySABB(doc).make_serial_and_batch_bundle_for_outward()
+
+		self.assertEqual(received[0], {})
+		self.assertEqual(
+			received[1].get(("B-1", "Stores - _TC"), {}).get("qty"),
+			-1,
+			"row 2 must see the batch qty row 1 already picked (upstream #60121)",
+		)
+		self.assertEqual([r.serial_and_batch_bundle for r in rows], ["SABB-1", "SABB-2"])
 
 
 class TestDokosStockEntryProcessLoss(ERPNextTestSuite):
