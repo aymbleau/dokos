@@ -1451,8 +1451,13 @@ class AccountsController(TransactionBase):
 					)
 
 	def get_tax_row(self, account_head):
+		# @dokos: a tax computed on another row on the same account (e.g. the VAT a shipping
+		# rule adds on its shipping charge) does not stand in for the item tax row.
 		for row in self.taxes:
-			if row.account_head == account_head:
+			if row.account_head == account_head and row.charge_type not in (
+				"On Previous Row Amount",
+				"On Previous Row Total",
+			):
 				return row
 
 	def set_other_charges(self):
