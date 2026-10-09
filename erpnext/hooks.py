@@ -506,6 +506,9 @@ doc_events = {
 		# from picking them up and cancelling the period out.
 		"on_submit": "erpnext.regional.doctype.france_tax_declaration_preparation.france_tax_declaration_preparation.stamp_vat_return_journal_entry",
 	},
+	"Company": {
+		"after_rename": "erpnext.regional.rename_vat_settings",
+	},
 	"Address": {
 		"validate": [
 			"erpnext.regional.italy.utils.set_state_code",
