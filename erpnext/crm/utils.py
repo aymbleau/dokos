@@ -14,21 +14,39 @@ def disable_opportunity_creation_on_contact_us_disabled(doc, method):
 
 
 def update_lead_phone_numbers(contact, method):
-	"""Copy the contact's primary phone and mobile number to its Lead, including ones cleared on edit."""
-	lead = contact.get_link_for("Lead")
-	numbers = {
-		field: contact.get(field) or ""
-		for field in ("phone", "mobile_no")
-		if contact.get(field) or (not contact.is_new() and contact.has_value_changed(field))
-	}
-	if not (lead and numbers):
-		return
+	if contact.phone_nos:
+		contact_lead = contact.get_link_for("Lead")
+		if contact_lead:
+			phone = mobile_no = contact.phone_nos[0].phone
 
-	current = frappe.db.get_value("Lead", lead, list(numbers), as_dict=True)
-	if changed := {
-		field: number for field, number in numbers.items() if (current.get(field) or "") != number
-	}:
-		frappe.db.set_value("Lead", lead, changed, update_modified=False)
+			if len(contact.phone_nos) > 1:
+				# get the default phone number
+				primary_phones = [
+					phone_doc.phone for phone_doc in contact.phone_nos if phone_doc.is_primary_phone
+				]
+				if primary_phones:
+					phone = primary_phones[0]
+
+				# get the default mobile number
+				primary_mobile_nos = [
+					phone_doc.phone for phone_doc in contact.phone_nos if phone_doc.is_primary_mobile_no
+				]
+				if primary_mobile_nos:
+					mobile_no = primary_mobile_nos[0]
+
+			lead = frappe.get_doc("Lead", contact_lead)
+			numbers_changed = (lead.phone, lead.mobile_no) != (phone, mobile_no)
+			lead.db_set("phone", phone)
+			lead.db_set("mobile_no", mobile_no)
+			if numbers_changed:
+				link_existing_conversations_of_lead(lead)
+
+
+def link_existing_conversations_of_lead(lead: Document):
+	# db_set does not run the Lead's on_update hook that links past calls
+	from erpnext.telephony.doctype.call_log.call_log import link_existing_conversations
+
+	link_existing_conversations(lead, "on_update")
 
 
 def copy_comments(doctype, docname, doc, ignore_permissions=False):
