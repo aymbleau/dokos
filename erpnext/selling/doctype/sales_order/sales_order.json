@@ -194,6 +194,14 @@
   "proforma_tab",
   "proforma_html",
   "dokos_payment_collection_tab",
+  "dokos_collection_section",
+  "collection_status",
+  "per_collected",
+  "dokos_collection_column_break",
+  "collected_amount",
+  "amount_to_collect",
+  "base_amount_to_collect",
+  "requested_amount",
   "dokos_payment_request_section",
   "dokos_payment_request_status",
   "dokos_payment_details_section",
@@ -1597,6 +1605,78 @@
    "label": "Payment Collection"
   },
   {
+   "fieldname": "dokos_collection_section",
+   "fieldtype": "Section Break",
+   "label": "Collection"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "collection_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Collection Status",
+   "no_copy": 1,
+   "options": "\nUnpaid\nRequested\nPartly Paid\nOverdue\nPaid",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "per_collected",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "% Collected",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "dokos_collection_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "collected_amount",
+   "fieldtype": "Currency",
+   "label": "Collected Amount",
+   "no_copy": 1,
+   "options": "currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "amount_to_collect",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount to Collect",
+   "no_copy": 1,
+   "options": "currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "base_amount_to_collect",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Amount to Collect (Company Currency)",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "requested_amount",
+   "fieldtype": "Currency",
+   "label": "Requested Amount",
+   "no_copy": 1,
+   "options": "currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "dokos_payment_request_section",
    "fieldtype": "Section Break"
   },
@@ -1948,7 +2028,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-30 23:24:44.044604",
+ "modified": "2026-10-09 22:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",

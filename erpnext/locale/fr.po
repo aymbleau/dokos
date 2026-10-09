@@ -95763,3 +95763,58 @@ msgstr "Valeurs par défaut des lignes du plan, copiées dans l'abonnement lors 
 #: erpnext/accounts/doctype/subscription_plan_detail/subscription_plan_detail.json
 msgid "Leave a field empty to use the subscription's value."
 msgstr "Laissez un champ vide pour utiliser la valeur de l'abonnement."
+
+#. Label of the collection_status (Select) field in DocType 'Sales Order'
+#: erpnext/selling/doctype/sales_order/sales_order.json
+msgid "Collection Status"
+msgstr "Statut d'encaissement"
+
+#. Label of the per_collected (Percent) field in DocType 'Sales Order'
+#: erpnext/selling/doctype/sales_order/sales_order.json
+msgid "% Collected"
+msgstr "% encaissé"
+
+#. Label of the collected_amount (Currency) field in DocType 'Sales Order'
+#: erpnext/selling/doctype/sales_order/sales_order.json
+msgid "Collected Amount"
+msgstr "Montant encaissé"
+
+#. Label of the amount_to_collect (Currency) field in DocType 'Sales Order'
+#: erpnext/selling/doctype/sales_order/sales_order.json
+msgid "Amount to Collect"
+msgstr "Reste à encaisser"
+
+#. Label of the base_amount_to_collect (Currency) field in DocType 'Sales Order'
+#: erpnext/selling/doctype/sales_order/sales_order.json
+msgid "Amount to Collect (Company Currency)"
+msgstr "Reste à encaisser (devise de la société)"
+
+#. Label of the requested_amount (Currency) field in DocType 'Sales Order'
+#: erpnext/selling/doctype/sales_order/sales_order.json
+msgid "Requested Amount"
+msgstr "Montant demandé"
+
+#: erpnext/selling/doctype/sales_order/sales_order_list.js
+msgid "To Collect"
+msgstr "À encaisser"
+
+#: erpnext/selling/doctype/sales_order/sales_order_list.js
+msgid "Payment Overdue"
+msgstr "Paiement en retard"
+
+#: erpnext/selling/doctype/sales_order/sales_order.js
+msgid "Amount Due"
+msgstr "Montant dû"
+
+#: erpnext/selling/doctype/sales_order/sales_order.js
+msgid "Invoiced, Unpaid"
+msgstr "Facturé, non payé"
+
+#: erpnext/selling/doctype/sales_order/sales_order.js
+msgid "Collected"
+msgstr "Encaissé"
+
+#: erpnext/selling/doctype/sales_order/sales_order.js
+#, python-brace-format
+msgid "{0}% collected"
+msgstr "{0} % encaissé"

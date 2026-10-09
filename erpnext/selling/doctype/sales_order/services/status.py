@@ -9,6 +9,7 @@ from frappe.desk.notifications import clear_doctype_notifications
 from frappe.utils import cint, cstr, flt
 
 from erpnext.controllers.item_close import validate_parent_reopen
+from erpnext.selling.doctype.sales_order.payment_collection import update_sales_order_collection
 from erpnext.selling.doctype.sales_order.services.subcontracting import SubcontractingService
 
 
@@ -39,6 +40,7 @@ class StatusService:
 			doc.check_credit_limit()
 		doc.update_reserved_qty()
 		SubcontractingService(doc).update_subcontracting_order_status()
+		update_sales_order_collection([doc.name])  # @dokos: a closed order owes only what was billed
 		doc.notify_update()
 		clear_doctype_notifications(doc)
 		doc.update_blanket_order()
