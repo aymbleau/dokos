@@ -20,6 +20,7 @@ from erpnext.buying.doctype.supplier_scorecard_variable.supplier_scorecard_varia
 
 class SupplierScorecardPeriod(Document):
 	def validate(self):
+		self.supplier = frappe.db.get_value("Supplier Scorecard", self.scorecard, "supplier")
 		self.validate_from_to_dates("start_date", "end_date")
 		self.validate_overlapping_period()
 		self.validate_criteria_weights()
