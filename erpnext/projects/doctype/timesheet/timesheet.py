@@ -8,16 +8,8 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import Coalesce, Date, IfNull  # @dokos: Coalesce, IfNull
-from frappe.utils import (
-	add_days,  # @dokos: weekly bucketing in find_ts_for_time_log
-	add_to_date,
-	flt,
-	get_datetime,
-	get_first_day_of_week,  # @dokos: weekly bucketing in find_ts_for_time_log
-	getdate,
-	nowdate,
-)
+from frappe.query_builder.functions import Coalesce, Date
+from frappe.utils import cstr, flt, get_datetime, getdate
 from frappe.utils.deprecations import deprecated
 
 from erpnext.controllers.queries import get_match_cond
@@ -361,15 +353,15 @@ def get_projectwise_timesheet_data(
 			(tsd.parenttype == "Timesheet")
 			& (tsd.docstatus == 1)
 			& (tsd.is_billable == 1)
-			& tsd.sales_invoice.isnull()
+			& (Coalesce(tsd.sales_invoice, "") == "")
 			& (tsd.parent.isin(allowed_timesheets))
 		)
 	)
 
 	if allowed_projects:
-		query = query.where((tsd.project.isin(allowed_projects)) | (tsd.project.isnull()))
+		query = query.where((tsd.project.isin(allowed_projects)) | (Coalesce(tsd.project, "") == ""))
 	else:
-		query = query.where(tsd.project.isnull())
+		query = query.where(Coalesce(tsd.project, "") == "")
 
 	if project:
 		query = query.where(tsd.project == project)
