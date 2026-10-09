@@ -24,6 +24,7 @@ from erpnext.accounts.doctype.subscription.subscription_transaction import (
 	SubscriptionPaymentEntryGenerator,
 	SubscriptionPaymentRequestGenerator,
 	SubscriptionSalesOrderGenerator,
+	get_dimension_fields,
 )
 from erpnext.accounts.party import get_default_contact
 
@@ -58,6 +59,7 @@ class Subscription(Document):
 		company: DF.Link
 		contact_email: DF.Data | None
 		contact_person: DF.Link | None
+		cost_center: DF.Link | None
 		currency: DF.Link
 		current_invoice_end: DF.Date | None
 		current_invoice_start: DF.Date | None
@@ -78,6 +80,7 @@ class Subscription(Document):
 		po_date: DF.Date | None
 		po_no: DF.Data | None
 		print_format: DF.Link | None
+		project: DF.Link | None
 		prorate_last_invoice: DF.Check
 		recurrence_period: DF.Link
 		shipping_rule: DF.Link | None
@@ -112,6 +115,7 @@ class Subscription(Document):
 		self.get_billing_contact()
 		self.validate_trial_period()
 		self.validate_end_date()
+		self.validate_dimensions_company()
 		SubscriptionPlansManager(self).set_plans_status()
 		SubscriptionPlansManager(self).set_plans_rates()
 		self.calculate_total()
@@ -120,6 +124,23 @@ class Subscription(Document):
 
 	def on_update(self) -> None:
 		self.set_customer_status()
+
+	def validate_dimensions_company(self) -> None:
+		# The scheduler submits the orders: catch another company's value while a user can fix it
+		for row in [self, *self.plans]:
+			for field in get_dimension_fields():
+				df = row.meta.get_field(field)
+				value = row.get(field)
+				if not (df and value and frappe.get_meta(df.options).has_field("company")):
+					continue
+
+				company = frappe.get_cached_value(df.options, value, "company")
+				if company and company != self.company:
+					frappe.throw(
+						_("{0}: {1} does not belong to the Company: {2}").format(
+							_(df.options), frappe.bold(value), self.company
+						)
+					)
 
 	def validate_trial_period(self) -> None:
 		if (
@@ -340,7 +361,10 @@ class Subscription(Document):
 		plan_doc: SubscriptionPlan = frappe.get_doc("Subscription Plan", plan)  # type: ignore
 		for plan_line in plan_doc.subscription_plans_template:
 			line = copy.deepcopy(plan_line)
-			self.append("plans", dict(line.as_dict(), **{"from_date": nowdate(), "name": None}))
+			self.append(
+				"plans",
+				set_plan_dimensions(plan_doc, dict(line.as_dict(), **{"from_date": nowdate(), "name": None})),
+			)
 
 	def remove_plan(self, line: str) -> None:
 		for plan_line in self.plans:
@@ -516,7 +540,18 @@ def get_subscription_plan(plan: str) -> list[dict]:
 	plan = frappe.get_doc("Subscription Plan", plan)
 	meta = frappe.get_meta("Subscription Plan Detail")
 	fields = [f.fieldname for f in meta.fields if f.fieldtype not in no_value_fields + default_fields]
-	return [{f: p.get(f) for f in fields} for p in plan.subscription_plans_template]
+	return [
+		set_plan_dimensions(plan, {f: p.get(f) for f in fields}) for p in plan.subscription_plans_template
+	]
+
+
+def set_plan_dimensions(plan: SubscriptionPlan, line: dict) -> dict:
+	# An empty plan line takes the plan's own values
+	for field in get_dimension_fields():
+		if not line.get(field) and plan.get(field):
+			line[field] = plan.get(field)
+
+	return line
 
 
 @frappe.whitelist()
