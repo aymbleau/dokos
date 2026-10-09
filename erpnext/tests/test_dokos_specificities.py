@@ -330,6 +330,12 @@ Default letter heads
   letter_head_for ("DocType" / "Report") in company.js setup()                                -> HERE (TestDokosDefaultLetterheads)
                                                                                               + inline // @dokos in erpnext/setup/doctype/company/company.js
 
+Company regional validation (PR #57571 / backport #60188) — tail clobber, untagged
+- Company.validate_inventory_account_settings sets frappe.flags.company and calls the
+  regionally-overridable regional_validation hook; the port appended validate_warehouses over
+  the tail, leaving regional_validation defined but callerless (marker diff stayed clean)
+                                                           -> HERE (TestDokosCompanyRegionalValidation)
+
 Setup defaults (issue #669)
 - New sites seed Stock Settings.stock_uom with "Unit" ("Unité"), not upstream's "Nos";
   the literal lives in both install_fixtures.update_stock_settings and
@@ -5216,6 +5222,66 @@ class TestDokosSetupDefaults(ERPNextTestSuite):
 		)
 
 
+class TestDokosCompanyRegionalValidation(ERPNextTestSuite):
+	"""@dokos: ``Company.validate_inventory_account_settings`` ends by setting ``frappe.flags.company``
+	and calling the regionally-overridable ``regional_validation`` hook (commits c3973fe88f0 /
+	0a3bd0962d6). Upstream has no regional Company validation at all, so the two lines sit —
+	untagged, historically — at the *tail* of an upstream method.
+
+	Upstream #57571 appended ``validate_warehouses`` right after them and swallowed both (mode A,
+	tail clobber): ``regional_validation`` stayed defined but lost its only caller, so every
+	country-specific Company check silently stopped running. No ``@dokos`` marker was dropped, so
+	the marker-count diff was clean — hence this structural guard.
+
+	``frappe.flags.company`` matters as much as the call: ``erpnext.allow_regional`` resolves the
+	region from it, and without it ``get_region`` falls back to the session country."""
+
+	def test_validate_inventory_account_settings_dispatches_to_regional_validation(self):
+		from erpnext.setup.doctype.company import company
+
+		self.assertTrue(
+			callable(getattr(company, "regional_validation", None)),
+			"@dokos: company.regional_validation must exist — it is the extension point for "
+			"country-specific Company validation.",
+		)
+
+		tree = ast.parse(
+			textwrap.dedent(inspect.getsource(company.Company.validate_inventory_account_settings))
+		)
+
+		called = {
+			node.func.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+		}
+		self.assertIn(
+			"regional_validation",
+			called,
+			"@dokos: Company.validate_inventory_account_settings must call regional_validation — "
+			"without it the hook keeps its definition but loses its only caller and every "
+			"country-specific Company check silently stops running.",
+		)
+
+		flag_assignments = [
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Assign)
+			and any(
+				isinstance(target, ast.Attribute)
+				and target.attr == "company"
+				and isinstance(target.value, ast.Attribute)
+				and target.value.attr == "flags"
+				for target in node.targets
+			)
+		]
+		self.assertTrue(
+			flag_assignments,
+			"@dokos: Company.validate_inventory_account_settings must set frappe.flags.company "
+			"before dispatching — erpnext.allow_regional resolves the region from that flag, so "
+			"without it get_region falls back to the session country and the wrong override runs.",
+		)
+
+
 class TestDokosCustomerStatus(ERPNextTestSuite):
 	"""@dokos: ``Customer.status`` is a hidden, denormalized Select
 	(Subscriber/Enabled/Disabled) added in v3, fed by ``status_map["Customer"]`` in
@@ -6292,12 +6358,8 @@ class TestDokosNonStockItemWarehouseOnUpdateItems(ERPNextTestSuite):
 		so = make_sales_order(item_code="_Test Item", qty=4)
 		existing_item = so.get("items")[0]
 
-		# no default anywhere: Item Master / Item Group / Brand / Stock Settings
-		stock_settings_default = frappe.db.get_single_value("Stock Settings", "default_warehouse")
-		frappe.db.set_single_value("Stock Settings", "default_warehouse", None)
-		self.addCleanup(
-			frappe.db.set_single_value, "Stock Settings", "default_warehouse", stock_settings_default
-		)
+		# no default anywhere: Item Master / Item Group / Brand / Company
+		frappe.db.set_value("Company", so.company, "default_warehouse", None)
 
 		update_child_qty_rate(
 			"Sales Order",
