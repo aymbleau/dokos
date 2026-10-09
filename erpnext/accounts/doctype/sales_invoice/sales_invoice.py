@@ -54,6 +54,7 @@ from erpnext.controllers.accounts_controller import validate_account_head
 from erpnext.controllers.selling_controller import SellingController
 from erpnext.projects.doctype.timesheet.timesheet import get_projectwise_timesheet_data
 from erpnext.setup.doctype.company.company import update_company_current_month_sales
+from erpnext.selling.doctype.sales_order.payment_collection import update_collection_of_invoice
 from erpnext.stock.doctype.delivery_note.delivery_note import update_billed_amount_based_on_so
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
@@ -613,6 +614,7 @@ class SalesInvoice(SellingController):
 
 		self.process_common_party_accounting()
 		self.update_billed_qty_in_scio()
+		update_collection_of_invoice(self.name)  # @dokos
 
 	def validate_pos_return(self):
 		if self.is_consolidated:
@@ -748,6 +750,7 @@ class SalesInvoice(SellingController):
 			self.cancel_pos_invoice_credit_note_generated_during_sales_invoice_mode()
 
 		self.update_billed_qty_in_scio()
+		update_collection_of_invoice(self.name)  # @dokos
 
 	def update_status_updater_args(self):
 		if not cint(self.update_stock):

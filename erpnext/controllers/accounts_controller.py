@@ -2654,6 +2654,11 @@ class AccountsController(TransactionBase):
 		self.db_set("advance_paid", advance_paid)
 		self.set_advance_payment_status()
 
+		if self.doctype == "Sales Order":  # @dokos
+			from erpnext.selling.doctype.sales_order.payment_collection import update_sales_order_collection
+
+			update_sales_order_collection([self.name])
+
 	def set_advance_payment_status(self):
 		new_status = None
 
