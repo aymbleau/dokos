@@ -580,6 +580,7 @@ erpnext.patches.dokos.v5_0.create_accounting_dimensions_in_subscription_plan_det
 # appends over the last line, and doing that on a dokos entry has already dropped it.
 erpnext.patches.v16_0.recalculate_holiday_list_totals
 erpnext.patches.v16_0.recalculate_subcontracting_order_service_cost
+erpnext.patches.v16_0.replace_legacy_print_formats_with_classic
 erpnext.patches.v16_0.set_stock_value_in_stock_closing_balance
 erpnext.patches.v16_0.reset_fifo_queue_in_stock_closing_balance
 erpnext.patches.v16_0.move_warehouse_defaults_to_company
