@@ -1205,7 +1205,7 @@ def get_item_and_warehouses(item_code, warehouse):
 def get_items_for_stock_reco(warehouse, company):
 	lft, rgt = frappe.db.get_value("Warehouse", warehouse, ["lft", "rgt"])
 	items = frappe.db.sql(
-		f"""
+		"""
 		select
 			i.name as item_code, i.item_name, bin.warehouse as warehouse, i.has_serial_no, i.has_batch_no,
 			i.stock_uom
@@ -1217,9 +1217,10 @@ def get_items_for_stock_reco(warehouse, company):
 			and i.is_stock_item = 1
 			and i.has_variants = 0
 			and exists(
-				select name from `tabWarehouse` where lft >= {lft} and rgt <= {rgt} and name = bin.warehouse and is_group = 0
+				select name from `tabWarehouse` where lft >= %s and rgt <= %s and name = bin.warehouse and is_group = 0
 			)
 	""",
+		(lft, rgt),
 		as_dict=1,
 	)
 
