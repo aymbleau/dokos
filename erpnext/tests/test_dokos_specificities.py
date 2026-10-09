@@ -155,6 +155,9 @@ Stock / product bundle
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 - StockEntry.__init__ calls _configure_purpose_class() (purpose_cls dispatch;
   __setattr__ alone never fires for dict-built / DB-loaded docs)             -> HERE (TestDokosStockEntryPurposeClass)
+- Company.enable_perpetual_inventory defaults to "0" (upstream ships "1", port ft-pr-37400);
+  every is_perpetual_inventory_enabled()-gated feature is dormant by default, so ported
+  upstream tests for them assert nothing unless they opt in -> HERE (TestDokosPerpetualInventoryDefault)
 
 Pricing context (erpnext/stock/get_item_details.py, erpnext/utilities/transaction_base.py)
 - PRICING_TRANSACTION_DOCTYPES carried on v5-dev (upstream #59284 never ported; the #59860
@@ -311,6 +314,9 @@ Regional / France (VAT on payments — TVA sur encaissements)
   enqueue_after_commit is load-bearing for the VAT-account ordering)  -> HERE (TestDokosFranceRegional)
 - French charts (2025 PCG) listed first by get_charts_for_country            -> HERE (TestDokosFranceRegional)
 - sync_financial_report_templates tolerates a removed French chart name      -> HERE (TestDokosFranceRegional)
+- PCV validates the currency of closing_account_head_loss too (FEC 120/129 routing,
+  commit 6100f9107f); PR #57811 pasted before_submit over the tail of
+  check_closing_account_currency and ate it, untagged   -> HERE (TestDokosFranceRegional)
 - Plan Comptable Associatif falls back to the PCG VAT templates (taxes_setup) -> HERE (TestDokosFranceRegional)
 - committed French charts match build.py / pcg_2025.csv, 781/786/787 typed income
                                                     -> regional/france/tests/test_chart_of_accounts.py
@@ -3196,6 +3202,47 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 		make_template.assert_called_once_with(
 			"_Dokos Association", "Sales Taxes and Charges Template", {"title": "_Dokos TVA"}
 		)
+
+	def test_pcv_validates_loss_closing_account_currency(self):
+		"""@dokos: closing_account_head_loss gets the same company-currency check as closing_account_head.
+
+		The FEC 120/129 routing (commit 6100f9107f) lets a loss-making period close onto a
+		separate account (PCG compte 129) instead of compte 120. Both accounts land in the
+		same closing GL entries, so both must be in the company currency — a loss account in
+		a foreign currency would post an unconvertible closing entry.
+
+		The upstream port of PR #57811 pasted ``before_submit`` over the tail of
+		``check_closing_account_currency`` and ate this half of the check. It carried no
+		``@dokos`` marker, so every marker-count scan stayed green. Behavioural assert: the
+		currency check must fire on the loss account alone, with the main account valid."""
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.period_closing_voucher import (
+			period_closing_voucher as pcv_module,
+		)
+
+		doc = frappe._dict(
+			company="_Test Dokos FEC Currency Co",
+			closing_account_head="120 - Result",
+			closing_account_head_loss="129 - Loss",
+		)
+		currencies = {"120 - Result": "EUR", "129 - Loss": "USD"}
+
+		with (
+			patch.object(pcv_module, "get_account_currency", side_effect=currencies.get),
+			patch.object(pcv_module.frappe, "get_cached_value", return_value="EUR"),
+		):
+			with self.assertRaises(
+				frappe.ValidationError,
+				msg="@dokos: Period Closing Voucher no longer validates the currency of "
+				"closing_account_head_loss — the FEC 120/129 routing can close a period onto a "
+				"foreign-currency compte 129.",
+			):
+				pcv_module.PeriodClosingVoucher.check_closing_account_currency(doc)
+
+			# and it must stay silent when both accounts are in the company currency
+			currencies["129 - Loss"] = "EUR"
+			pcv_module.PeriodClosingVoucher.check_closing_account_currency(doc)
 
 
 class TestDokosCostCenterMerge(ERPNextTestSuite):
@@ -8517,3 +8564,38 @@ class TestDokosPricingContext(ERPNextTestSuite):
 		self.assertIs(params["as_doc"].annotation, bool)
 		params = inspect.signature(get_batch_based_item_price).parameters
 		self.assertIs(params["item_code"].annotation, str)
+
+
+class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
+	"""Company.enable_perpetual_inventory ships off on dokos (upstream ships it on)."""
+
+	def test_perpetual_inventory_defaults_to_off(self):
+		"""@dokos: Company.enable_perpetual_inventory keeps default "0" (port ft-pr-37400).
+
+		Upstream ERPNext ships this Check with default "1". Dokos flipped it off, so a dokos
+		company posts no stock GL entries unless the user opts in.
+
+		Anything gated on is_perpetual_inventory_enabled() is therefore dormant by default —
+		including PeriodClosingVoucher.has_stock_transactions(), the entry point of the whole
+		stock-value / Stock Closing Entry validation added by PR #57811. Upstream tests for
+		such features silently assert nothing on dokos unless they turn the flag on first
+		(see test_period_closing_voucher.enable_perpetual_inventory).
+
+		Asserted against the doctype JSON, not the meta: a form-builder save or an upstream
+		re-import lands in the source file, and a meta check only turns red after the next
+		migrate — too late to catch it in review."""
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "doctype", "company", "company.json")
+		with open(path) as f:
+			doctype = json.load(f)
+
+		field = next((f for f in doctype["fields"] if f["fieldname"] == "enable_perpetual_inventory"), None)
+		self.assertIsNotNone(field, "@dokos: Company.enable_perpetual_inventory was dropped.")
+		self.assertEqual(
+			str(field.get("default", "")),
+			"0",
+			"@dokos: Company.enable_perpetual_inventory no longer defaults to off — a company "
+			"re-import brought upstream's default back on, silently enabling stock GL posting "
+			"and the period-closing stock validations for every new dokos company.",
+		)
