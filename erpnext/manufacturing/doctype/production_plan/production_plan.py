@@ -1644,6 +1644,23 @@ def get_bin_details(
 	return query.run(as_dict=True)
 
 
+def _aggregate_bin_details(bin_list):
+	# @dokos: upstream ships this helper with #59759 (group warehouse raw materials),
+	# which only reached develop; get_bin_details returns one row per child warehouse.
+	qty_fields = (
+		"projected_qty",
+		"actual_qty",
+		"ordered_qty",
+		"reserved_qty_for_production",
+		"planned_qty",
+	)
+	aggregated = {field: 0 for field in qty_fields}
+	for row in bin_list or []:
+		for field in qty_fields:
+			aggregated[field] += flt(row.get(field))
+	return aggregated
+
+
 @frappe.whitelist()
 def get_so_details(sales_order: str):
 	return frappe.db.get_value(
