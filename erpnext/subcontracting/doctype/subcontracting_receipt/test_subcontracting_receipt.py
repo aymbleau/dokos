@@ -507,7 +507,7 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		)
 		self.assertEqual(additional_costs, 40)
 
-	def test_return_takes_back_additional_costs_of_rows_with_rejected_qty(self):
+	def test_return_takes_back_additional_costs_that_net_to_zero(self):
 		sco = get_subcontracting_order(
 			company="_Test Company with perpetual inventory",
 			warehouse="Stores - TCP1",
@@ -521,33 +521,25 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 			itemwise_details=copy.deepcopy(itemwise_details),
 		)
 
-		additional_costs_account = "Expenses Included In Valuation - TCP1"
 		scr = make_subcontracting_receipt(sco.name)
-		scr.items[0].qty = 8
-		scr.items[0].rejected_qty = 2
-		scr.items[0].rejected_warehouse = "Finished Goods - TCP1"
-		scr.append(
-			"additional_costs",
-			{
-				"expense_account": additional_costs_account,
-				"description": "Test Additional Costs",
-				"amount": 100,
-				"base_amount": 100,
-			},
-		)
+		for description, amount in (("Freight", 100), ("Rebate", -100)):
+			scr.append(
+				"additional_costs",
+				{
+					"expense_account": "Expenses Included In Valuation - TCP1",
+					"description": description,
+					"amount": amount,
+					"base_amount": amount,
+				},
+			)
 		scr.save()
 		scr.submit()
 
 		scr_return = make_return_subcontracting_receipt(
-			scr_name=scr.name, qty=-8, supplier_warehouse=scr.supplier_warehouse
+			scr_name=scr.name, supplier_warehouse=scr.supplier_warehouse
 		)
 
-		additional_costs = sum(
-			gle.debit - gle.credit
-			for gle in get_gl_entries("Subcontracting Receipt", scr_return.name)
-			if gle.account == additional_costs_account
-		)
-		self.assertEqual(additional_costs, 100)
+		self.assertEqual([row.amount for row in scr_return.additional_costs], [-100, 100])
 
 	def test_return_takes_back_additional_costs_allocated_by_amount(self):
 		service_items = [
@@ -605,7 +597,7 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		)
 		self.assertEqual(additional_costs, flt(scr.items[0].additional_cost_per_qty * 5, 2))
 
-	def test_multi_row_return_keeps_original_additional_cost_per_qty(self):
+	def make_amount_distributed_receipt_with_rejected_qty(self):
 		service_items = [
 			{
 				"warehouse": "Stores - TCP1",
@@ -650,6 +642,24 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		)
 		scr.save()
 		scr.submit()
+		return scr
+
+	def test_partial_return_of_amount_distributed_receipt_balances_the_ledger(self):
+		scr = self.make_amount_distributed_receipt_with_rejected_qty()
+
+		scr_return = make_return_doc("Subcontracting Receipt", scr.name)
+		scr_return.items = [scr_return.items[1]]
+		scr_return.save()
+		scr_return.submit()
+
+		original_row = scr.items[1]
+		self.assertEqual(
+			flt(scr_return.total_additional_costs, 2),
+			flt(-1 * original_row.qty * original_row.additional_cost_per_qty, 2),
+		)
+
+	def test_multi_row_return_keeps_original_additional_cost_per_qty(self):
+		scr = self.make_amount_distributed_receipt_with_rejected_qty()
 
 		scr_return = make_return_doc("Subcontracting Receipt", scr.name)
 		scr_return.save()
