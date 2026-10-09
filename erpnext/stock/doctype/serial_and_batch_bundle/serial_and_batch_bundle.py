@@ -840,10 +840,6 @@ class SerialandBatchBundle(Document):
 		transfer_rates = self.get_transfer_rates()
 		precision = frappe.get_precision("Serial and Batch Entry", "incoming_rate")
 		for d in self.entries:
-			fifo_batch_wise_val = True
-			if valuation_method == "FIFO" and d.batch_no in batches:
-				fifo_batch_wise_val = False
-
 			if (d.serial_no, d.batch_no) in transfer_rates:
 				rate = transfer_rates[d.serial_no, d.batch_no]
 
@@ -1148,13 +1144,10 @@ class SerialandBatchBundle(Document):
 
 	def get_transfer_rates(self) -> dict:
 		"""Rate of each serial/batch where the same Stock Entry row took it out, plus the row's additional cost."""
-		from erpnext.stock.utils import is_serial_no_wise_valuation_disabled
-
-		if (
-			self.voucher_type != "Stock Entry"
-			or not self.voucher_detail_no
-			or is_serial_no_wise_valuation_disabled(self.item_code)
-		):
+		# @dokos: upstream also bails out when the item disables serial-no-wise valuation
+		# (is_serial_no_wise_valuation_disabled, frappe/erpnext#59082); that switch does not exist
+		# on v5-dev, where serial nos are always valued serial-wise.
+		if self.voucher_type != "Stock Entry" or not self.voucher_detail_no:
 			return {}
 
 		outward_bundle = frappe.db.get_value(
