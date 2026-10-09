@@ -419,7 +419,7 @@ class SubcontractingReceipt(SubcontractingController):
 				self.add_secondary_items_of_fg_row(item)
 
 		if recalculate_rate:
-			self.calculate_additional_costs()
+			self.set_additional_costs()
 			self.calculate_items_qty_and_amount()
 
 	def calculate_percentage_secondary_rows(self, percentage_rows, secondary_items_cost_map):
@@ -556,11 +556,14 @@ class SubcontractingReceipt(SubcontractingController):
 	@frappe.whitelist()
 	def set_missing_values(self):
 		self.set_available_qty_for_consumption()
+		self.set_additional_costs()
+		self.calculate_items_qty_and_amount()
+
+	def set_additional_costs(self):
 		if self.is_return and self.return_against:
 			self.set_additional_costs_for_return()
-		self.set_additional_costs_base_amount()
-		self.calculate_additional_costs()
-		self.calculate_items_qty_and_amount()
+		else:
+			self.calculate_additional_costs()
 
 	def set_additional_costs_for_return(self):
 		"""Take back the original receipt's additional costs allocated to the accepted qty returned."""
@@ -569,18 +572,13 @@ class SubcontractingReceipt(SubcontractingController):
 		returned_cost = 0.0
 		for row in self.items:
 			original_row = original_rows.get(row.subcontracting_receipt_item)
-			if (
-				original_row
-				and flt(original_row.qty)
-				and row.warehouse
-				and row.warehouse != original_row.rejected_warehouse
-			):
-				cost_per_accepted_qty = (
-					flt(original_row.additional_cost_per_qty)
-					* flt(original_row.received_qty)
-					/ flt(original_row.qty)
-				)
-				returned_cost += flt(row.qty) * cost_per_accepted_qty
+			if not original_row:
+				continue
+
+			row.additional_cost_per_qty = 0.0
+			if row.warehouse and row.warehouse != original_row.rejected_warehouse:
+				row.additional_cost_per_qty = flt(original_row.additional_cost_per_qty)
+				returned_cost += flt(row.qty) * row.additional_cost_per_qty
 		total_cost = flt(original.total_additional_costs)
 		ratio = returned_cost / total_cost if total_cost else 0.0
 
@@ -597,6 +595,7 @@ class SubcontractingReceipt(SubcontractingController):
 					"base_amount": flt(row.base_amount * ratio, row.precision("base_amount")),
 				},
 			)
+		self.total_additional_costs = sum(flt(row.amount) for row in self.additional_costs)
 
 	def set_additional_costs_base_amount(self):
 		for row in self.get("additional_costs"):
