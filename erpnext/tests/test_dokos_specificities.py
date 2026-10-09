@@ -183,6 +183,10 @@ Bank statement import (CSV + OFX)
   bank-side-amount tests; MR !11964 / ft-pr-59144 ate test_get_mode_of_payment_fee_account)
                                                             -> HERE
   (TestDokosBankReconciliationTestModuleIntegrity)
+- Bank Reconciliation Statement report keeps get_section_header_row and the frappe
+  query_builder import (sectioned dokos report; MR !12436 / ft-pr-60024 resolved on upstream's
+  flat report and deleted both while their call sites stayed)  -> HERE
+  (TestDokosBankReconciliationStatementSections)
 
 Multi-currency FX convergence port (PR #59144, MR !11964)
 - preview_payment_entry and get_mode_of_payment_fee_account stay whitelisted: the /banking SPA
@@ -1004,6 +1008,7 @@ from erpnext.tests.dokos_specificities.bank_reconciliation import (
 	TestDokosBankReconciliationBankSideAmount,
 	TestDokosBankReconciliationForkEndpoints,
 	TestDokosBankReconciliationSharedForeignCurrency,
+	TestDokosBankReconciliationStatementSections,
 	TestDokosBankReconciliationTestModuleIntegrity,
 	TestDokosBankReconciliationUnallocatedAmountSign,
 	TestDokosPaymentEntryUnreconciledLegs,
@@ -1200,6 +1205,7 @@ __all__ = [
 	"TestDokosBankReconciliationBankSideAmount",
 	"TestDokosBankReconciliationForkEndpoints",
 	"TestDokosBankReconciliationSharedForeignCurrency",
+	"TestDokosBankReconciliationStatementSections",
 	"TestDokosBankReconciliationTestModuleIntegrity",
 	"TestDokosBankReconciliationUnallocatedAmountSign",
 	"TestDokosPaymentEntryUnreconciledLegs",

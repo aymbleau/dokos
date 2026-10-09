@@ -262,3 +262,25 @@ class TestDokosPaymentEntryUnreconciledLegs(ERPNextTestSuite):
 	def test_an_internal_transfer_keeps_both_legs_in_their_own_currency(self):
 		pe = self._pe("Internal Transfer", paid_amount=100.0, received_amount=33.33)
 		self.assertEqual((pe.unreconciled_from_amount, pe.unreconciled_to_amount), (100.0, 33.33))
+
+
+class TestDokosBankReconciliationStatementSections(ERPNextTestSuite):
+	"""@dokos: the Bank Reconciliation Statement report is sectioned (outstanding / incorrectly
+	cleared / card accounts / Bank Transaction verification): execute() heads every section with
+	get_section_header_row, and the incorrectly-cleared and card Payment Entry queries build an
+	IF() through ``frappe.query_builder``. MR !12436 (ft-pr-60024, upstream #60024) resolved its
+	conflict on upstream's flat report, deleting the helper and the import while every call site
+	stayed -> NameError on every run of the report."""
+
+	def test_section_header_helper_present(self):
+		from erpnext.accounts.report.bank_reconciliation_statement import bank_reconciliation_statement
+
+		row = bank_reconciliation_statement.get_section_header_row("Section", "EUR")
+		self.assertEqual(row["is_section_header"], 1)
+		self.assertEqual(row["account_currency"], "EUR")
+
+	def test_incorrectly_cleared_payment_entry_query_runs(self):
+		from erpnext.accounts.report.bank_reconciliation_statement import bank_reconciliation_statement
+
+		filters = frappe._dict(account="_Test Bank - _TC", company="_Test Company", report_date="2000-01-01")
+		self.assertEqual(bank_reconciliation_statement._get_incorrectly_cleared_pe(filters), [])
