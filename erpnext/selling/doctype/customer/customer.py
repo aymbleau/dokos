@@ -16,7 +16,14 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 from frappe.model.utils.rename_doc import update_linked_doctypes
 from frappe.query_builder import Criterion, CustomFunction, Field, functions
-from frappe.query_builder.functions import Cast, Coalesce, IfNull, Max, Substring, Sum  # @dokos: customer naming
+from frappe.query_builder.functions import (  # @dokos: customer naming
+	Cast,
+	Coalesce,
+	IfNull,
+	Max,
+	Substring,
+	Sum,
+)
 from frappe.utils import cint, cstr, flt, fmt_money, get_formatted_email, get_link_to_form, getdate, today
 from frappe.utils.user import get_users_with_role
 
@@ -240,8 +247,8 @@ class Customer(TransactionBase, CRMNote):
 		self.payment_terms = self.default_price_list = ""
 
 		tables = [
-			["accounts", ["account"]],
-			["credit_limits", ["credit_limit", "overdue_billing_threshold"]],
+			["accounts", ["account", "advance_account"]],
+			["credit_limits", ["credit_limit", "overdue_billing_threshold", "bypass_credit_limit_check"]],
 		]
 		fields = ["payment_terms", "default_price_list"]
 
