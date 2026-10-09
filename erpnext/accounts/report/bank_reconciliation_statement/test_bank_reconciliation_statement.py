@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.utils import strip_html
 
 from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
@@ -31,8 +32,8 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 
 		rows = self.get_summary_rows("2025-09-08")
 
-		self.assertEqual(rows["Cheques and Deposits incorrectly cleared"].credit, 900)
-		self.assertEqual(rows["Calculated Bank Statement balance"].debit, 9100)
+		self.assertEqual(rows["Total Incorrectly Cleared"].credit, 900)
+		self.assertEqual(rows["= Calculated Bank Statement Balance"].debit, 9100)
 
 	def test_foreign_currency_invoices_listed_in_bank_currency(self):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -59,10 +60,10 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 
 		rows = self.get_summary_rows("2025-09-10", include_pos_transactions=1)
 
-		self.assertEqual(rows["Bank Statement balance as per General Ledger"].debit, 96000)
-		self.assertEqual(rows["Outstanding Cheques and Deposits to clear"].debit, 4000)
-		self.assertEqual(rows["Outstanding Cheques and Deposits to clear"].credit, 8000)
-		self.assertEqual(rows["Calculated Bank Statement balance"].debit, 100000)
+		self.assertEqual(rows["Balance as per General Ledger"].debit, 96000)
+		self.assertEqual(rows["Total Outstanding Cheques and Deposits"].debit, 4000)
+		self.assertEqual(rows["Total Outstanding Cheques and Deposits"].credit, 8000)
+		self.assertEqual(rows["= Calculated Bank Statement Balance"].debit, 100000)
 
 	def test_invoice_paid_from_bank_in_third_currency(self):
 		self.bank = create_account(
@@ -79,14 +80,35 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 		rows = self.get_summary_rows("2025-09-10")
 
 		self.assertEqual(rows[invoice.name].credit, 100)
-		self.assertEqual(rows["Bank Statement balance as per General Ledger"].credit, 100)
-		self.assertEqual(rows["Calculated Bank Statement balance"].credit, 0)
+		self.assertEqual(rows["Balance as per General Ledger"].credit, 100)
+		self.assertEqual(rows["= Calculated Bank Statement Balance"].credit, 0)
 
 	def get_summary_rows(self, report_date, **filters):
-		filters = frappe._dict(company="_Test Company", account=self.bank, report_date=report_date, **filters)
+		# @dokos: the report is driven by a Bank Account (it reads Bank Transactions and linked
+		# cards) and labels its rows in bold, so key the rows by their plain label
+		filters = frappe._dict(
+			company="_Test Company", bank_account=self.get_bank_account(), report_date=report_date, **filters
+		)
 		return {
-			row["payment_entry"]: frappe._dict(row) for row in execute(filters)[1] if row.get("payment_entry")
+			strip_html(row["payment_entry"]): frappe._dict(row)
+			for row in execute(filters)[1]
+			if row.get("payment_entry")
 		}
+
+	def get_bank_account(self):
+		frappe.get_doc({"doctype": "Bank", "bank_name": "_Test BRS Bank"}).insert(ignore_if_duplicate=True)
+		return (
+			frappe.get_doc(
+				{
+					"doctype": "Bank Account",
+					"account_name": self.bank,
+					"bank": "_Test BRS Bank",
+					"account": self.bank,
+				}
+			)
+			.insert(ignore_if_duplicate=True)
+			.name
+		)
 
 	def make_payment(self, payment_type, amount):
 		is_pay = payment_type == "Pay"

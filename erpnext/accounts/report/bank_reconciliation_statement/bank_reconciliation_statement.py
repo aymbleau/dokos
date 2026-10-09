@@ -3,7 +3,7 @@
 
 
 import frappe
-from frappe import _
+from frappe import _, query_builder  # @dokos: IF() in the incorrectly-cleared/card queries
 from frappe.query_builder import Case, Field
 from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import Coalesce, Sum
@@ -707,6 +707,16 @@ def get_amount_in_bank_currency(filters: dict, amount: Field, base_amount: Field
 	bank_currency = frappe.get_cached_value("Account", filters.account, "account_currency")
 	company_currency = frappe.get_cached_value("Company", filters.company, "default_currency")
 	return base_amount if bank_currency == company_currency else amount
+
+
+# @dokos: the sectioned report (outstanding / incorrectly cleared / cards / verification) heads
+# each section with this row; upstream's flat report has no such helper (MR !12436 dropped it)
+def get_section_header_row(label, account_currency):
+	return {
+		"payment_entry": frappe.bold(label),
+		"account_currency": account_currency,
+		"is_section_header": 1,
+	}
 
 
 def get_balance_row(label, amount, account_currency):
