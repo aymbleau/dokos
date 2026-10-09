@@ -127,7 +127,10 @@ def get_item_details(
 	for_validate: bool | None = False,
 	overwrite_warehouse: bool = True,
 ):
-	validate_pricing_context(ctx)
+	# @dokos: an already-privileged server caller (webhook-confirmed Payment Request,
+	# webshop cart) runs as a portal user who cannot read the transaction doctype
+	if not is_privileged_item_details_call(doc):
+		validate_pricing_context(ctx)
 	return _get_item_details(ctx, doc, for_validate, overwrite_warehouse)
 
 
