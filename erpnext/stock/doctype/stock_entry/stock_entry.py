@@ -279,7 +279,11 @@ class StockEntry(StockController, SubcontractingInwardController):
 		apply_rule = self.apply_putaway_rule and (self.purpose in ["Material Transfer", "Material Receipt"])
 
 		if self.get("items") and apply_rule:
-			_apply_putaway_rule(self.doctype, self.get("items"), self.company, purpose=self.purpose)
+			# @dokos: the putaway rule returns a rebuilt (deep-copied) table, it does not mutate rows in place (dokos!9526)
+			if items := _apply_putaway_rule(
+				self.doctype, self.get("items"), self.company, purpose=self.purpose
+			):
+				self.items = items
 
 		if self.project:
 			for item in self.items:

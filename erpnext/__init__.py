@@ -3,6 +3,7 @@ import inspect
 from typing import TypeVar
 
 import frappe
+from frappe.utils import cstr
 
 __version__ = "5.18.1"
 
@@ -221,3 +222,29 @@ def normalize_ctx_input(T: type) -> callable:
 		return wrapper
 
 	return decorator
+
+
+def require_user_permission(doctype: str, name) -> None:
+	if not _is_within_user_permissions(doctype, name):
+		_refuse()
+
+
+def _is_within_user_permissions(doctype: str, name) -> bool:
+	from frappe.permissions import has_user_permission
+
+	name = cstr(name)
+	if not name:
+		return False
+	saved_messages = frappe.get_message_log()
+	frappe.clear_messages()
+	try:
+		return has_user_permission(frappe.get_doc(doctype, name), frappe.session.user)
+	except frappe.DoesNotExistError:
+		return False
+	finally:
+		frappe.local.message_log = saved_messages
+
+
+def _refuse() -> None:
+	frappe.flags.disable_traceback = True
+	frappe.throw_permission_error()

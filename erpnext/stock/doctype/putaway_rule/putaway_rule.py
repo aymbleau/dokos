@@ -71,7 +71,7 @@ class PutawayRule(Document):
 
 
 @frappe.whitelist()
-def get_available_putaway_capacity(rule):
+def get_available_putaway_capacity(rule: str):
 	frappe.has_permission("Putaway Rule", "read", doc=rule, throw=True)
 
 	return _get_available_putaway_capacity(rule)
