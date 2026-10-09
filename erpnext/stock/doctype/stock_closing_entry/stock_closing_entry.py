@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.desk.form.load import get_attachments
 from frappe.model.document import Document
-from frappe.utils import add_days, get_date_str, get_link_to_form, nowtime, parse_json
+from frappe.utils import add_days, flt, get_date_str, get_link_to_form, getdate, nowtime, parse_json
 from frappe.utils.background_jobs import enqueue
 from frappe.utils.caching import request_cache
 
@@ -69,7 +69,7 @@ class StockClosingEntry(Document):
 		from_date: DF.Date | None
 		naming_series: DF.Literal["CBAL-.#####"]
 		status: DF.Literal["Draft", "Queued", "In Progress", "Completed", "Failed", "Cancelled"]
-		to_date: DF.Date | None
+		to_date: DF.Date
 	# end: auto-generated types
 
 	def on_discard(self):
@@ -90,7 +90,45 @@ class StockClosingEntry(Document):
 			self.db_set("status", self.status)
 
 	def validate(self):
+		self.set_from_date()
 		self.validate_duplicate()
+
+	def set_from_date(self):
+		"""Closing balances are chained, so a closing always starts the day after the previous one
+		ends, or from the first stock ledger entry when it is the company's first closing."""
+
+		if not self.to_date:
+			frappe.throw(_("To Date is mandatory"))
+
+		previous = frappe.db.get_value(
+			"Stock Closing Entry",
+			{"company": self.company, "docstatus": 1, "name": ("!=", self.name)},
+			["name", "to_date"],
+			order_by="to_date desc",
+			as_dict=True,
+		)
+
+		if previous:
+			if getdate(previous.to_date) >= getdate(self.to_date):
+				frappe.throw(
+					_("To Date must be after {0}, the To Date of the last Stock Closing Entry {1}").format(
+						frappe.bold(frappe.format(previous.to_date, "Date")),
+						get_link_to_form("Stock Closing Entry", previous.name),
+					)
+				)
+
+			self.from_date = add_days(previous.to_date, 1)
+			return
+
+		first_posting_date = frappe.db.get_value(
+			"Stock Ledger Entry",
+			{"company": self.company, "is_cancelled": 0, "docstatus": 1},
+			[{"MIN": "posting_date"}],
+		)
+
+		self.from_date = first_posting_date or self.to_date
+		if getdate(self.from_date) > getdate(self.to_date):
+			self.from_date = self.to_date
 
 	def validate_duplicate(self):
 		table = frappe.qb.DocType("Stock Closing Entry")
@@ -126,6 +164,9 @@ class StockClosingEntry(Document):
 		self.set_status(save=True)
 		self.enqueue_job()
 
+	def before_cancel(self):
+		self.validate_later_closing_entry()
+
 	def on_cancel(self):
 		self.validate_closed_period_lock()
 		self.set_status(save=True)
@@ -144,6 +185,29 @@ class StockClosingEntry(Document):
 					"Stock Closing Entry {0} belongs to a closed accounting period. Cancel the Period Closing Voucher {1} first."
 				).format(self.name, get_link_to_form("Period Closing Voucher", pcv)),
 				title=_("Closed Period"),
+			)
+
+	def validate_later_closing_entry(self):
+		# A later closing is built on top of this one's balance, so cancelling this one would leave
+		# the later balance resting on figures that no longer exist.
+		later_entry = frappe.db.get_value(
+			"Stock Closing Entry",
+			{
+				"company": self.company,
+				"docstatus": 1,
+				"to_date": (">", self.to_date),
+				"name": ("!=", self.name),
+			},
+			"name",
+			order_by="to_date desc",
+		)
+
+		if later_entry:
+			frappe.throw(
+				_(
+					"Cannot cancel Stock Closing Entry {0} because the later Stock Closing Entry {1} is built on it. Cancel {1} first."
+				).format(self.name, get_link_to_form("Stock Closing Entry", later_entry)),
+				title=_("Later Stock Closing Entry Exists"),
 			)
 
 	def remove_stock_closing(self):
@@ -181,6 +245,7 @@ class StockClosingEntry(Document):
 			if row.fifo_queue is not None:
 				row.fifo_queue = json.dumps(row.fifo_queue)
 
+			set_stock_value_and_valuation_rate(row)
 			new_doc = frappe.new_doc("Stock Closing Balance")
 			new_doc.update(row)
 			new_doc.posting_date = self.to_date
@@ -201,6 +266,11 @@ class StockClosingEntry(Document):
 			return parse_json(data)
 
 		return frappe._dict({})
+
+
+def set_stock_value_and_valuation_rate(row):
+	row.stock_value = flt(row.stock_value_difference)
+	row.valuation_rate = flt(row.stock_value / row.actual_qty) if row.actual_qty else 0.0
 
 
 def prepare_closing_stock_balance(name):
@@ -237,7 +307,7 @@ class StockClosing:
 					if key in closing_stock:
 						actual_qty = row.sabb_qty or row.actual_qty
 						closing_stock[key].actual_qty += actual_qty
-						closing_stock[key].stock_value_difference += (
+						closing_stock[key].stock_value_difference += flt(
 							row.sabb_stock_value_difference or row.stock_value_difference
 						)
 
@@ -245,7 +315,7 @@ class StockClosing:
 							closing_stock[key].actual_qty = row.qty_after_transaction
 
 						fifo_queue = closing_stock[key].fifo_queue
-						if fifo_queue:
+						if fifo_queue is not None:
 							self.update_fifo_queue(fifo_queue, actual_qty, row.posting_date)
 							closing_stock[key].fifo_queue = fifo_queue
 					else:
@@ -257,17 +327,27 @@ class StockClosing:
 	def update_fifo_queue(self, fifo_queue, actual_qty, posting_date):
 		if actual_qty > 0:
 			fifo_queue.append([actual_qty, get_date_str(posting_date)])
-		else:
-			remaining_qty = actual_qty
-			for idx, queue in enumerate(fifo_queue):
-				if queue[0] + remaining_qty >= 0:
-					queue[0] += remaining_qty
-					if queue[0] == 0:
-						fifo_queue.pop(idx)
-					break
-				else:
-					remaining_qty += queue[0]
-					fifo_queue.pop(0)
+			return
+
+		qty_to_consume = abs(actual_qty)
+		while qty_to_consume > 0 and fifo_queue:
+			if fifo_queue[0][0] > qty_to_consume:
+				fifo_queue[0][0] -= qty_to_consume
+				break
+
+			qty_to_consume -= fifo_queue[0][0]
+			fifo_queue.pop(0)
+
+	def get_initial_fifo_queue(self, row, actual_qty, has_serial_no):
+		if has_serial_no:
+			return None
+
+		if row.from_closing_balance and row.fifo_queue:
+			fifo_queue = json.loads(row.fifo_queue)
+			if not flt(sum(slot[0] for slot in fifo_queue) - actual_qty, 6):
+				return fifo_queue
+
+		return [[actual_qty, get_date_str(row.posting_date)]] if actual_qty else []
 
 	def get_initialized_entry(self, row, dimension_fields):
 		item_details = frappe.get_cached_value(
@@ -285,14 +365,12 @@ class StockClosing:
 				"item_code": row.item_code,
 				"warehouse": row.warehouse,
 				"actual_qty": actual_qty,
-				"stock_value_difference": row.sabb_stock_value_difference or row.stock_value_difference,
+				"stock_value_difference": flt(row.sabb_stock_value_difference or row.stock_value_difference),
 				"item_group": item_details.item_group,
 				"item_name": item_details.item_name,
 				"stock_uom": item_details.stock_uom,
 				"inventory_dimension_key": inventory_dimension_key,
-				"fifo_queue": [[actual_qty, get_date_str(row.posting_date)]]
-				if not item_details.has_serial_no
-				else [],
+				"fifo_queue": self.get_initial_fifo_queue(row, actual_qty, item_details.has_serial_no),
 			}
 		)
 
@@ -310,7 +388,7 @@ class StockClosing:
 		sl_entries = []
 		if self.last_closing_balance:
 			self.from_date = add_days(self.last_closing_balance.to_date, 1)
-			sl_entries += self.get_entries(
+			closing_balances = self.get_entries(
 				"Stock Closing Balance",
 				fields=[
 					"item_code",
@@ -319,16 +397,24 @@ class StockClosing:
 					"posting_time",
 					"posting_datetime",
 					"batch_no",
+					"inventory_dimension_key",
 					"actual_qty",
 					"valuation_rate",
 					"stock_value",
 					"stock_value_difference",
+					"fifo_queue",
 				],
 				filters={
 					"company": self.company,
 					"stock_closing_entry": self.last_closing_balance.name,
 				},
 			)
+
+			# get_initial_fifo_queue only carries a FIFO queue forward from rows tagged this way.
+			for row in closing_balances:
+				row.from_closing_balance = True
+
+			sl_entries += closing_balances
 
 		if not self.last_closing_balance:
 			self.from_date = "1900-01-01"
@@ -413,6 +499,19 @@ class StockClosing:
 		return entries[0] if entries else frappe._dict()
 
 	def get_keys(self, row):
+		# A carried forward balance is already a total for exactly one key. Spreading a batch or
+		# inventory dimension row onto the item and warehouse key as well would add it on top of
+		# the item and warehouse row that already includes it.
+		if row.from_closing_balance:
+			if row.inventory_dimension_key:
+				fields = tuple(json.loads(row.inventory_dimension_key))
+			elif row.batch_no:
+				fields = ("item_code", "warehouse", "batch_no")
+			else:
+				fields = ("item_code", "warehouse")
+
+			return [{fields: tuple(row.get(field) for field in fields)}]
+
 		keys = []
 
 		keys.append({("item_code", "warehouse"): (row.item_code, row.warehouse)})
