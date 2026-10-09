@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.desk.form.load import get_attachments
 from frappe.model.document import Document
-from frappe.utils import add_days, get_date_str, get_link_to_form, getdate, nowtime, parse_json
+from frappe.utils import add_days, flt, get_date_str, get_link_to_form, getdate, nowtime, parse_json
 from frappe.utils.background_jobs import enqueue
 from frappe.utils.caching import request_cache
 
@@ -307,7 +307,7 @@ class StockClosing:
 					if key in closing_stock:
 						actual_qty = row.sabb_qty or row.actual_qty
 						closing_stock[key].actual_qty += actual_qty
-						closing_stock[key].stock_value_difference += (
+						closing_stock[key].stock_value_difference += flt(
 							row.sabb_stock_value_difference or row.stock_value_difference
 						)
 
@@ -365,7 +365,7 @@ class StockClosing:
 				"item_code": row.item_code,
 				"warehouse": row.warehouse,
 				"actual_qty": actual_qty,
-				"stock_value_difference": row.sabb_stock_value_difference or row.stock_value_difference,
+				"stock_value_difference": flt(row.sabb_stock_value_difference or row.stock_value_difference),
 				"item_group": item_details.item_group,
 				"item_name": item_details.item_name,
 				"stock_uom": item_details.stock_uom,
@@ -410,6 +410,7 @@ class StockClosing:
 				},
 			)
 
+			# get_initial_fifo_queue only carries a FIFO queue forward from rows tagged this way.
 			for row in closing_balances:
 				row.from_closing_balance = True
 
