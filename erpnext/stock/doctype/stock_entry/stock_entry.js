@@ -604,6 +604,7 @@ frappe.ui.form.on("Stock Entry", {
 		frm.fields_dict.items.grid.refresh();
 		frm.cscript.toggle_related_fields(frm.doc);
 	},
+
 	validate_purpose_consumption: function (frm) {
 		frappe
 			.call({

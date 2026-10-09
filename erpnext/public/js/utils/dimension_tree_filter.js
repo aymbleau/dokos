@@ -3,6 +3,10 @@ frappe.provide("erpnext.accounts");
 erpnext.accounts.dimensions = {
 	bound_events: new Set(),
 	tax_doctypes: ["Sales Taxes and Charges", "Purchase Taxes and Charges", "Advance Taxes and Charges"],
+	// @dokos: rows of these tables override the header dimensions (the server falls back to the
+	// header for empty rows, see SubscriptionTransaction.get_line_dimensions), so the header is
+	// never copied into them: it would overwrite every per-line override.
+	override_doctypes: ["Subscription Plan Detail"],
 
 	setup_dimension_filters(frm, doctype) {
 		this.accounting_dimensions = [];
@@ -134,14 +138,13 @@ erpnext.accounts.dimensions = {
 	},
 
 	get_tables_with_dimensions(doctype, fieldnames) {
-		return frappe.meta
-			.get_docfields(doctype)
-			.filter(
-				(df) =>
-					df.fieldtype === "Table" &&
-					!this.tax_doctypes.includes(df.options) &&
-					fieldnames.some((fieldname) => frappe.meta.has_field(df.options, fieldname))
-			);
+		return frappe.meta.get_docfields(doctype).filter(
+			(df) =>
+				df.fieldtype === "Table" &&
+				!this.tax_doctypes.includes(df.options) &&
+				!this.override_doctypes.includes(df.options) && // @dokos
+				fieldnames.some((fieldname) => frappe.meta.has_field(df.options, fieldname))
+		);
 	},
 
 	set_dimensions_in_new_row(frm, row, fieldnames) {

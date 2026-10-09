@@ -130,6 +130,10 @@ Subscription
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 - generate_invoice gates submit() on submit_invoice (draft opt-out) -> HERE (TestDokosSubscriptionEngine)
+- plan rows override the header dimensions: the header -> row dimension copy
+  (dimension_tree_filter.js, #59753) skips Subscription Plan Detail
+                                                            -> HERE (TestDokosStructuralGuards)
+  + inline // @dokos in erpnext/public/js/utils/dimension_tree_filter.js
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
                                                             -> HERE (TestDokosCustomerStatus)
@@ -1366,6 +1370,34 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			f"erpnext.utils.{helper} is undefined on v5-dev (develop-only draft_link_guard.js) "
 			f"but still called from: {', '.join(callers)} — TypeError on click",
 		)
+
+	def test_header_dimension_copy_skips_subscription_plan_rows(self):
+		# A subscription plan row's cost center / project / dimension overrides the header, and an
+		# empty row falls back to it (SubscriptionTransaction.get_line_dimensions). Upstream #59753
+		# copies every header dimension into every child row on change, which would overwrite each
+		# per-line override. The JS has no Python test, so check the exclusion in the source.
+		import pathlib
+		import re
+
+		js = pathlib.Path(
+			frappe.get_app_path("erpnext", "public", "js", "utils", "dimension_tree_filter.js")
+		).read_text()
+
+		excluded = re.search(r"override_doctypes:\s*\[([^\]]*)\]", js)
+		self.assertIsNotNone(excluded, "dimension_tree_filter.js lost its override_doctypes list")
+		self.assertIn('"Subscription Plan Detail"', excluded.group(1))
+
+		tables = re.search(r"get_tables_with_dimensions\(doctype, fieldnames\) \{(.*?)\n\t\},", js, re.S)
+		self.assertIsNotNone(tables, "get_tables_with_dimensions not found in dimension_tree_filter.js")
+		self.assertIn(
+			"this.override_doctypes.includes(df.options)",
+			tables.group(1),
+			"the header -> row dimension copy no longer skips Subscription plan rows",
+		)
+
+		plans = frappe.get_meta("Subscription").get_field("plans")
+		self.assertEqual(plans.options, "Subscription Plan Detail")
+		self.assertTrue(frappe.get_meta("Subscription Plan Detail").has_field("cost_center"))
 
 	def test_material_transfer_excess_guard_uses_wo_doc(self):
 		# Pick-list-sourced transfers carry fg_completed_qty = 0, so the per-BOM component check
