@@ -2314,8 +2314,11 @@ class SalesInvoice(SellingController):
 
 	def on_recurring(self, reference_doc, auto_repeat_doc):
 		self.set("write_off_amount", reference_doc.get("write_off_amount"))
-
+		self.po_no = reference_doc.po_no
+		# The payment schedule is rebuilt from the template, relative to the new posting date.
+		self.payment_terms_template = reference_doc.payment_terms_template
 		self.due_date = None
+		self.shift_service_dates(reference_doc, auto_repeat_doc)
 
 	def update_project(self):
 		unique_projects = list(set([d.project for d in self.get("items") if d.project]))
@@ -3068,7 +3071,11 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 				"doctype": target_doctype,
 				"postprocess": update_details,
 				"set_target_warehouse": "set_from_warehouse",
-				"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse", "cost_center"],  # @dokos: don't leak party/warehouse/cost_center across companies
+				"field_no_map": [
+					*CROSS_PARTY_FIELD_NO_MAP,
+					"set_warehouse",
+					"cost_center",
+				],  # @dokos: don't leak party/warehouse/cost_center across companies
 			},
 			doctype + " Item": item_field_map,
 		},
