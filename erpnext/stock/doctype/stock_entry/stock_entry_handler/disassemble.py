@@ -230,7 +230,7 @@ class DisassembleStockEntry(BaseStockEntry):
 			"t_warehouse": t_warehouse,
 			"is_finished_item": source_row.is_finished_item,
 			"secondary_item_type": source_row.secondary_item_type,
-			"is_legacy_scrap_item": source_row.is_legacy_scrap_item,
+			"valuation_type": source_row.valuation_type,
 			"bom_secondary_item": source_row.bom_secondary_item,
 			"bom_no": source_row.bom_no,
 			"use_serial_batch_fields": 1 if (source_row.batch_no or source_row.serial_no) else 0,
@@ -284,7 +284,7 @@ class DisassembleStockEntry(BaseStockEntry):
 			for field in fields:
 				item_args[field] = row.get(field)
 
-			item_args["is_legacy_scrap_item"] = row.get("is_legacy")
+			item_args["valuation_type"] = row.get("valuation_type")
 			item_args["s_warehouse"] = self.doc.from_warehouse
 			item_args["uom"] = item_args.get("uom") or item_args.get("stock_uom")
 			item_args["bom_secondary_item"] = row.get("name")
@@ -330,7 +330,7 @@ class DisassembleStockEntry(BaseStockEntry):
 			SED.conversion_factor,
 			SED.is_finished_item,
 			SED.secondary_item_type,
-			SED.is_legacy_scrap_item,
+			SED.valuation_type,
 			SED.bom_secondary_item,
 			SED.batch_no,
 			SED.serial_no,
@@ -495,13 +495,13 @@ def get_available_materials(work_order, stock_entry_doc=None) -> dict:
 def _get_material_key(row, stock_entry_doc):
 	if stock_entry_doc and stock_entry_doc.purpose == "Disassemble":
 		return (row.item_code, row.s_warehouse or row.warehouse)
-	if row.purpose != "Material Transfer for Manufacture":
+	if row.purpose != "Material Transfer for Manufacture" or row.is_return:
 		return (row.item_code, row.s_warehouse)
 	return (row.item_code, row.warehouse)
 
 
 def _update_material_qty(item_data, row, stock_entry_doc):
-	is_inward = row.purpose == "Material Transfer for Manufacture" or (
+	is_inward = (row.purpose == "Material Transfer for Manufacture" and not row.is_return) or (
 		stock_entry_doc and stock_entry_doc.purpose == "Disassemble" and row.purpose == "Manufacture"
 	)
 	if is_inward:
@@ -581,6 +581,7 @@ def _build_stock_entry_base_query(se, sed, work_order):
 			sed.batch_no,
 			sed.serial_no,
 			se.purpose,
+			se.is_return,
 			se.name,
 		)
 		.where((se.name == sed.parent) & (se.work_order == work_order) & (se.docstatus == 1))
@@ -618,6 +619,6 @@ def _enrich_with_bundle_data(data, stock_entry_doc):
 def _get_bundle_key(row, stock_entry_doc):
 	if stock_entry_doc and stock_entry_doc.purpose == "Disassemble":
 		return (row.item_code, row.s_warehouse or row.warehouse, row.name)
-	if row.purpose != "Material Transfer for Manufacture":
+	if row.purpose != "Material Transfer for Manufacture" or row.is_return:
 		return (row.item_code, row.s_warehouse, row.name)
 	return (row.item_code, row.warehouse, row.name)

@@ -78,6 +78,10 @@
   "has_batch_no",
   "column_break_18",
   "batch_size",
+  "additional_costs_section",
+  "non_stock_items",
+  "secondary_items_section",
+  "secondary_items",
   "reference_section",
   "update_consumed_material_cost_in_project",
   "project",
@@ -768,6 +772,30 @@
    "fieldname": "stock_entry_list_html",
    "fieldtype": "HTML",
    "label": "Stock Entries"
+  },
+  {
+   "fieldname": "additional_costs_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "non_stock_items",
+   "fieldtype": "Table",
+   "is_virtual": 1,
+   "label": "Additional Costs (as per BOM)",
+   "options": "Work Order Additional Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "secondary_items_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "secondary_items",
+   "fieldtype": "Table",
+   "is_virtual": 1,
+   "label": "Secondary Items (as per BOM)",
+   "options": "Work Order Additional Item",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
