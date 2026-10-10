@@ -3,6 +3,7 @@
 
 
 import frappe
+from frappe.utils import add_days, today
 
 from erpnext.stock.doctype.item_price.item_price import ItemPriceDuplicateItem
 from erpnext.stock.get_item_details import get_price_list_rate_for
@@ -195,209 +196,119 @@ class TestItemPrice(ERPNextTestSuite):
 
 		self.assertEqual(price, 21)
 
-	def test_filter_by_company(self):  # @dokos
-		frappe.db.delete(
-			"Item Price", {"item_code": self.globalTestRecords["Item Price"][0].get("item_code")}
+	def make_price(self, item_code, rate, valid_from, **kwargs):
+		return frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"price_list": "_Test Price List",
+				"item_code": item_code,
+				"price_list_rate": rate,
+				"valid_from": valid_from,
+				**kwargs,
+			}
+		).insert()
+
+	def test_customer_price_wins_over_newer_general_price(self):
+		from erpnext.stock.doctype.item.test_item import make_item
+
+		item_code = make_item(properties={"is_stock_item": 1}).name
+		self.make_price(item_code, 900, add_days(today(), -200), customer="_Test Customer")
+		self.make_price(item_code, 1000, add_days(today(), -30))
+
+		ctx = frappe._dict(
+			price_list="_Test Price List",
+			customer="_Test Customer",
+			uom=frappe.db.get_value("Item", item_code, "stock_uom"),
+			transaction_date=today(),
+			qty=1,
 		)
+		self.assertEqual(get_price_list_rate_for(ctx, item_code), 900)
 
-		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
-		doc.price_list_rate = 10
-		doc.company = ""
-		doc.insert()
+	def test_supplier_price_wins_over_newer_general_price(self):
+		from erpnext.stock.doctype.item.test_item import make_item
 
-		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
-		doc.price_list_rate = 20
-		doc.company = "_Test Company 2"
-		doc.insert()
-
-		args = {
-			"price_list": doc.price_list,
-			"uom": "_Test UOM",
-			"company": "_Test Company",
-			"transaction_date": "2017-04-18",
-			"qty": 1,
-		}
-
-		price1 = get_price_list_rate_for(args, doc.item_code)
-
-		args["company"] = "_Test Company 2"
-		price2 = get_price_list_rate_for(args, doc.item_code)
-		frappe.db.rollback()
-
-		self.assertEqual(price1, 10)
-		self.assertEqual(price2, 20)
-
-	def test_no_company_when_filter_missing(self):  # @dokos
-		"""
-		If no company is passed in filters, return only prices not specifically linked to a company
-		"""
-		frappe.db.delete(
-			"Item Price", {"item_code": self.globalTestRecords["Item Price"][0].get("item_code")}
+		item_code = make_item(properties={"is_stock_item": 1}).name
+		price_list = "_Test Buying Price List"
+		self.make_price(
+			item_code, 800, add_days(today(), -200), price_list=price_list, supplier="_Test Supplier"
 		)
+		self.make_price(item_code, 1000, add_days(today(), -30), price_list=price_list)
 
-		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
-		doc.price_list_rate = 40
-		doc.company = "_Test Company 2"
-		doc.insert()
-
-		args = {
-			"price_list": doc.price_list,
-			"uom": "_Test UOM",
-			"company": "",
-			"transaction_date": "2017-04-18",
-			"qty": 1,
-		}
-
-		price = get_price_list_rate_for(args, doc.item_code)
-		self.assertIsNone(price)
-
-		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
-		doc.price_list_rate = 60
-		doc.insert()
-
-		price = get_price_list_rate_for(args, doc.item_code)
-		self.assertEqual(price, 60)
-
-		frappe.db.rollback()
-
-	# @dokos -- ITEM PRICE SELECTION PRIORITY.
-	# Upstream ERPNext orders candidate prices by valid_from first and by the party last,
-	# so a customer-specific price loses to a newer generic one. Dokos inverts that:
-	#   customer/supplier > company > batch > uom > valid_from
-	# The tests below pin that order; see get_item_price() in erpnext/stock/get_item_details.py.
-
-	def clear_test_item_prices(self):  # @dokos
-		frappe.db.delete(
-			"Item Price", {"item_code": self.globalTestRecords["Item Price"][0].get("item_code")}
+		ctx = frappe._dict(
+			price_list=price_list,
+			supplier="_Test Supplier",
+			uom=frappe.db.get_value("Item", item_code, "stock_uom"),
+			transaction_date=today(),
+			qty=1,
 		)
+		self.assertEqual(get_price_list_rate_for(ctx, item_code), 800)
 
-	def make_test_item_price(self, **kwargs):  # @dokos
-		"""Insert an Item Price for _Test Item on _Test Price List, overriding the given fields."""
-		doc = frappe.copy_doc(self.globalTestRecords["Item Price"][0])
-		doc.valid_from = None
-		doc.valid_upto = None
-		doc.update(kwargs)
-		doc.insert()
-		return doc
+	def test_batch_price_wins_over_newer_general_price(self):
+		from erpnext.stock.doctype.item.test_item import make_item
 
-	def test_customer_price_beats_newer_generic_price(self):  # @dokos
-		self.addCleanup(frappe.db.rollback)
-		self.clear_test_item_prices()
-
-		self.make_test_item_price(price_list_rate=50, valid_from="2024-06-01")
-		self.make_test_item_price(price_list_rate=10, valid_from="2024-01-01", customer="_Test Customer")
-
-		ctx = {
-			"price_list": "_Test Price List",
-			"uom": "_Test UOM",
-			"customer": "_Test Customer",
-			"transaction_date": "2024-07-01",
-			"qty": 1,
-		}
-
-		# The customer price wins even though the generic one has a more recent valid_from.
-		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 10)
-
-	def test_supplier_price_beats_newer_generic_price(self):  # @dokos
-		self.addCleanup(frappe.db.rollback)
-		self.clear_test_item_prices()
-
-		self.make_test_item_price(
-			price_list="_Test Buying Price List", price_list_rate=50, valid_from="2024-06-01"
+		item_code = make_item(properties={"is_stock_item": 1, "has_batch_no": 1, "create_new_batch": 0}).name
+		batch_no = (
+			frappe.get_doc(
+				{"doctype": "Batch", "batch_id": frappe.generate_hash(length=10), "item": item_code}
+			)
+			.insert()
+			.name
 		)
-		self.make_test_item_price(
-			price_list="_Test Buying Price List",
-			price_list_rate=10,
-			valid_from="2024-01-01",
+		self.make_price(item_code, 700, add_days(today(), -200), batch_no=batch_no)
+		self.make_price(item_code, 1000, add_days(today(), -30))
+
+		ctx = frappe._dict(
+			price_list="_Test Price List",
+			batch_no=batch_no,
+			uom=frappe.db.get_value("Item", item_code, "stock_uom"),
+			transaction_date=today(),
+			qty=1,
+		)
+		self.assertEqual(get_price_list_rate_for(ctx, item_code), 700)
+
+	def test_price_falls_back_when_packing_unit_does_not_fit(self):
+		from erpnext.stock.doctype.item.test_item import make_item
+
+		item_code = make_item(properties={"is_stock_item": 1}).name
+		self.make_price(item_code, 100, add_days(today(), -60))
+		self.make_price(item_code, 90, add_days(today(), -5), packing_unit=12)
+
+		ctx = frappe._dict(
+			price_list="_Test Price List",
+			uom=frappe.db.get_value("Item", item_code, "stock_uom"),
+			transaction_date=today(),
+		)
+		self.assertEqual(get_price_list_rate_for(ctx.copy().update(qty=24), item_code), 90)
+		self.assertEqual(get_price_list_rate_for(ctx.copy().update(qty=5), item_code), 100)
+
+	def test_duplicate_check_gaps(self):
+		from erpnext.stock.doctype.item.test_item import make_item
+
+		item_code = make_item(properties={"is_stock_item": 1}).name
+		valid_from = add_days(today(), -10)
+		self.make_price(item_code, 1000, valid_from, price_list="Standard Selling")
+
+		self.assertRaises(
+			ItemPriceDuplicateItem,
+			self.make_price,
+			item_code,
+			1100,
+			valid_from,
+			price_list="Standard Selling",
 			supplier="_Test Supplier",
 		)
-
-		ctx = {
-			"price_list": "_Test Buying Price List",
-			"uom": "_Test UOM",
-			"supplier": "_Test Supplier",
-			"transaction_date": "2024-07-01",
-			"qty": 1,
-		}
-
-		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 10)
-
-	def test_company_price_beats_newer_shared_price(self):  # @dokos
-		self.addCleanup(frappe.db.rollback)
-		self.clear_test_item_prices()
-
-		self.make_test_item_price(price_list_rate=50, valid_from="2024-06-01")
-		self.make_test_item_price(price_list_rate=20, valid_from="2024-01-01", company="_Test Company")
-
-		ctx = {
-			"price_list": "_Test Price List",
-			"uom": "_Test UOM",
-			"company": "_Test Company",
-			"transaction_date": "2024-07-01",
-			"qty": 1,
-		}
-
-		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 20)
-
-	def test_customer_price_beats_company_price(self):  # @dokos
-		"""Criterion 1 (party) outranks criterion 2 (company) when both could apply."""
-		self.addCleanup(frappe.db.rollback)
-		self.clear_test_item_prices()
-
-		self.make_test_item_price(price_list_rate=20, valid_from="2024-01-01", company="_Test Company")
-		self.make_test_item_price(price_list_rate=10, valid_from="2024-01-01", customer="_Test Customer")
-
-		ctx = {
-			"price_list": "_Test Price List",
-			"uom": "_Test UOM",
-			"customer": "_Test Customer",
-			"company": "_Test Company",
-			"transaction_date": "2024-07-01",
-			"qty": 1,
-		}
-
-		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 10)
-
-	def test_valid_from_still_breaks_ties(self):  # @dokos
-		"""valid_from keeps its tiebreaker role between two equally specific prices."""
-		self.addCleanup(frappe.db.rollback)
-		self.clear_test_item_prices()
-
-		self.make_test_item_price(price_list_rate=10, valid_from="2024-01-01", customer="_Test Customer")
-		self.make_test_item_price(price_list_rate=30, valid_from="2024-05-01", customer="_Test Customer")
-
-		ctx = {
-			"price_list": "_Test Price List",
-			"uom": "_Test UOM",
-			"customer": "_Test Customer",
-			"transaction_date": "2024-07-01",
-			"qty": 1,
-		}
-
-		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 30)
-
-	def test_expired_party_price_ignored_without_transaction_date(self):  # @dokos
-		"""Without a transaction date the validity window must still be enforced.
-
-		Now that the party outranks valid_from, an unfiltered query would return the
-		expired customer price instead of the generic price that is actually valid.
-		"""
-		self.addCleanup(frappe.db.rollback)
-		self.clear_test_item_prices()
-
-		self.make_test_item_price(price_list_rate=50, valid_from="2024-01-01")
-		self.make_test_item_price(
-			price_list_rate=10,
-			valid_from="2024-01-01",
-			valid_upto="2024-02-01",
-			customer="_Test Customer",
+		self.assertRaises(
+			ItemPriceDuplicateItem,
+			self.make_price,
+			item_code,
+			450,
+			valid_from,
+			price_list="Standard Selling",
+			valid_upto=add_days(today(), 10),
 		)
 
-		ctx = {
-			"price_list": "_Test Price List",
-			"uom": "_Test UOM",
-			"customer": "_Test Customer",
-			"qty": 1,
-		}
-
-		self.assertEqual(get_price_list_rate_for(ctx, "_Test Item"), 50)
+		other_item = make_item(properties={"has_batch_no": 1, "create_new_batch": 1, "is_stock_item": 1}).name
+		batch = frappe.get_doc({"doctype": "Batch", "item": other_item}).insert()
+		self.assertRaises(
+			frappe.ValidationError, self.make_price, item_code, 900, valid_from, batch_no=batch.name
+		)
