@@ -28,6 +28,11 @@ Mapping rules
 
 Ordering: :func:`build_lines` returns the lines in the order they are typed on the form —
 operations, then bases per rate, then the VAT due, then the deductible block, then the totals.
+
+The form itself — which lines exist, in which order, their official labels, which rate each rate
+line carries and how line 23 adds up — is data: the box catalogue of
+:mod:`erpnext.regional.france.vat_forms.catalogue`, one file per millésime. This module keeps the
+*rules* (which operation goes where); a yearly change of the DGFiP form does not touch it.
 """
 
 from collections import OrderedDict
@@ -35,6 +40,8 @@ from collections import OrderedDict
 import frappe
 from frappe import _
 from frappe.utils import flt
+
+from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, Form, get_form
 
 # --- operation lines (base only) -------------------------------------------------------
 LINE_A1 = "A1"
@@ -71,14 +78,10 @@ LINE_32 = "32"
 #: Everything no rule could place. Never merged away, never dropped.
 LINE_UNMAPPED = "??"
 
-#: The lines that carry the taxable base *and* its VAT, keyed by the VAT rate (3310-CA3-SD 2026:
-#: 08 = 20 %, 09 = 5.5 %, 9B = 10 %, T6 = 2.1 % in metropolitan France).
-RATE_LINES: dict[float, str] = {
-	20.0: LINE_08,
-	5.5: LINE_09,
-	10.0: LINE_9B,
-	2.1: LINE_T6,
-}
+#: The lines that carry the taxable base *and* its VAT, keyed by the VAT rate, on the current form
+#: (3310-CA3-SD 2026: 08 = 20 %, 09 = 5.5 %, 9B = 10 %, T6 = 2.1 % in metropolitan France).
+#: Read from the catalogue; :func:`build_lines` uses the form of the declared period.
+RATE_LINES: dict[float, str] = get_form(FORM_CA3).rate_lines()
 
 #: ``Tax Category.vat_classification`` -> operation line.
 CLASSIFICATION_LINES: dict[str, str] = {
@@ -103,34 +106,8 @@ EXONERATED_OPERATION_LINES = (LINE_E1, LINE_E2, LINE_F2)
 #: ``account_number`` prefix of the deductible VAT on fixed assets (CA3 line 19).
 FIXED_ASSETS_VAT_PREFIX = "44562"
 
-#: Order in which the lines are typed on the form.
-LINE_ORDER = (
-	LINE_A1,
-	LINE_A2,
-	LINE_A3,
-	LINE_B2,
-	LINE_B4,
-	LINE_E1,
-	LINE_E2,
-	LINE_F2,
-	LINE_08,
-	LINE_09,
-	LINE_9B,
-	LINE_11,
-	LINE_T6,
-	LINE_17,
-	LINE_19,
-	LINE_20,
-	LINE_21,
-	LINE_22,
-	LINE_23,
-	LINE_25,
-	LINE_26,
-	LINE_27,
-	LINE_28,
-	LINE_32,
-	LINE_UNMAPPED,
-)
+#: Order in which the lines are typed on the current form, from the catalogue.
+LINE_ORDER = (*get_form(FORM_CA3).lines(), LINE_UNMAPPED)
 
 #: CA3 line -> CA12 (form 3517-S, régime simplifié) line. The annual form declares the same
 #: operations under its own numbering; keeping the correspondence in one table means the
@@ -170,35 +147,16 @@ DECLARATION_TYPE_CA12 = "CA12"
 DECLARATION_TYPE_INSTALMENT = "Instalment"
 
 
-def get_line_labels() -> dict[str, str]:
-	"""Line code -> label, resolved at call time so ``_()`` follows the active language."""
-	return {
-		LINE_A1: _("Sales and services rendered"),
-		LINE_A2: _("Other taxable operations"),
-		LINE_A3: _("Intra-EU services purchased (reverse charge)"),
-		LINE_B2: _("Intra-EU acquisitions"),
-		LINE_B4: _("Imports (reverse charge)"),
-		LINE_E1: _("Exports outside the EU"),
-		LINE_E2: _("Other non taxable operations"),
-		LINE_F2: _("Intra-EU deliveries"),
-		LINE_08: _("Taxable base at the standard rate (20 %)"),
-		LINE_09: _("Taxable base at the reduced rate (5.5 %)"),
-		LINE_9B: _("Taxable base at the reduced rate (10 %)"),
-		LINE_11: _("Taxable base at the reduced rate in the overseas departments (2.1 %)"),
-		LINE_T6: _("Taxable base at the 2.1 % rate in metropolitan France"),
-		LINE_17: _("VAT due on intra-EU acquisitions and imports"),
-		LINE_19: _("Deductible VAT on fixed assets"),
-		LINE_20: _("Deductible VAT on other goods and services"),
-		LINE_21: _("Other deductible VAT"),
-		LINE_22: _("VAT credit carried forward from the previous period"),
-		LINE_23: _("Total deductible VAT"),
-		LINE_25: _("VAT credit"),
-		LINE_26: _("Refund requested"),
-		LINE_27: _("VAT credit carried forward"),
-		LINE_28: _("Net VAT due"),
-		LINE_32: _("Total to pay"),
-		LINE_UNMAPPED: _("To be allocated"),
-	}
+def get_line_label(line_code: str, form: Form | None = None) -> str:
+	"""The official label of a line, as printed on the form (French, like the form itself)."""
+	if line_code == LINE_UNMAPPED:
+		return _("To be allocated")
+	return (form or get_form(FORM_CA3)).line_label(line_code) or line_code
+
+
+def get_line_order(form: Form | None = None) -> tuple[str, ...]:
+	"""Lines in the order of ``form``, the "to be allocated" pseudo-line last."""
+	return (*(form or get_form(FORM_CA3)).lines(), LINE_UNMAPPED)
 
 
 def get_line_code(line_code: str, declaration_type: str = DECLARATION_TYPE_CA3) -> str:
@@ -220,11 +178,12 @@ def resolve_operation_line(classification: str | None, autoliquidation: bool = F
 	return LINE_B2 if autoliquidation else LINE_A1
 
 
-def resolve_rate_line(tax_rate: float | None) -> str | None:
+def resolve_rate_line(tax_rate: float | None, form: Form | None = None) -> str | None:
 	"""``08`` / ``09`` / ``9B`` / ``T6``, or ``None`` when the rate is not a French one."""
 	if not tax_rate:
 		return None
-	return RATE_LINES.get(round(flt(tax_rate), 2))
+	rate_lines = form.rate_lines() if form else RATE_LINES
+	return rate_lines.get(round(flt(tax_rate), 2))
 
 
 def resolve_deductible_line(account_number: str | None) -> str:
@@ -259,6 +218,8 @@ def build_lines(context: frappe._dict) -> list[dict]:
 
 	``declaration_type``
 	    ``CA3`` (default), ``CA12`` or ``Instalment`` — only changes the printed code.
+	``period_end``
+	    end of the declared period; picks the millésime of the form. Without it, the current form.
 	``collected`` / ``deductible``
 	    the per-account, per-rate rows the controller aggregated. Each row is a dict with
 	    ``account_number``, ``tax_rate``, ``taxable_amount``, ``tax_amount``,
@@ -273,10 +234,11 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	"""
 	context = frappe._dict(context or {})
 	declaration_type = context.get("declaration_type") or DECLARATION_TYPE_CA3
+	form = get_form(FORM_CA3, context.get("period_end"))
 	acc = _Accumulator()
 
 	for row in context.get("collected") or []:
-		_add_collected_row(acc, frappe._dict(row))
+		_add_collected_row(acc, frappe._dict(row), form)
 
 	for row in context.get("deductible") or []:
 		_add_deductible_row(acc, frappe._dict(row))
@@ -285,8 +247,8 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	if credit_carried_in:
 		acc.add(LINE_22, tax=credit_carried_in)
 
-	deductible_total = acc.get(LINE_19)[1] + acc.get(LINE_20)[1] + acc.get(LINE_21)[1] + credit_carried_in
-	acc.add(LINE_23, tax=deductible_total)
+	# line 23 adds up as the form says (19 + 20 + 21 + 22 + 2C)
+	acc.add(LINE_23, tax=form.total(LINE_23, acc.tax))
 
 	net_due = flt(context.get("net_due"))
 	if net_due > 0:
@@ -299,10 +261,12 @@ def build_lines(context: frappe._dict) -> list[dict]:
 		acc.add(LINE_27, tax=flt(context.get("credit_carried_out")))
 
 	always_printed = (LINE_23, LINE_25, LINE_26, LINE_27, LINE_28, LINE_32)
-	labels = get_line_labels()
+	order = get_line_order(form)
+	# a line the form of this period does not have is still printed, before "to be allocated"
+	order = (*order[:-1], *(code for code in acc.base if code not in order), LINE_UNMAPPED)
 
 	lines = []
-	for line_code in LINE_ORDER:
+	for line_code in order:
 		base, tax = acc.get(line_code)
 		if not acc.touched(line_code):
 			continue
@@ -311,7 +275,7 @@ def build_lines(context: frappe._dict) -> list[dict]:
 		lines.append(
 			{
 				"line_code": get_line_code(line_code, declaration_type),
-				"label": labels.get(line_code, line_code),
+				"label": get_line_label(line_code, form),
 				"base_amount": flt(base, 2),
 				"tax_amount": flt(tax, 2),
 				"source": "Computed",
@@ -321,7 +285,7 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	return lines
 
 
-def _add_collected_row(acc: _Accumulator, row: frappe._dict) -> None:
+def _add_collected_row(acc: _Accumulator, row: frappe._dict, form: Form | None = None) -> None:
 	"""One aggregated collected row -> its operation line, then its rate or 17."""
 	base = flt(row.get("taxable_amount"))
 	tax = flt(row.get("tax_amount"))
@@ -349,7 +313,7 @@ def _add_collected_row(acc: _Accumulator, row: frappe._dict) -> None:
 			acc.add(LINE_UNMAPPED, tax=tax)
 		return
 
-	rate_line = resolve_rate_line(row.get("tax_rate"))
+	rate_line = resolve_rate_line(row.get("tax_rate"), form)
 	if rate_line:
 		acc.add(rate_line, base=base, tax=tax)
 	else:

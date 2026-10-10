@@ -87,6 +87,28 @@ class Form:
 	def by_edi_code(self) -> dict[str, Box]:
 		return {box.edi_code: box for box in self.boxes if box.edi_code}
 
+	def lines(self) -> list[str]:
+		"""Line codes in the order of the form. A rate line counts once for its base and tax boxes."""
+		codes = []
+		for box in self.boxes:
+			if box.get("kind") != "amount" or (box.get("part_of") and "-" in box.key):
+				continue
+			code = box.get("line") or box.key
+			if code not in codes:
+				codes.append(code)
+		return codes
+
+	def line_label(self, code: str) -> str | None:
+		"""Official label of a line; for a rate line, the label shared by its base and tax boxes."""
+		for box in self.boxes:
+			if (box.get("line") or box.key) == code:
+				return box.get("line_label") or box.get("label")
+		return None
+
+	def total(self, key: str, values: dict[str, float]) -> float:
+		"""One total from values, without rounding. values must hold the totals it depends on."""
+		return self._apply(self._by_key[key]["formula"], values)
+
 	def rate_lines(self, region: str = "metropole", source: str = "computed") -> dict[float, str]:
 		"""Rate -> line code of the rate lines Dokos fills from the ledger."""
 		return {
@@ -134,7 +156,7 @@ class Form:
 		return ordered
 
 	@staticmethod
-	def _apply(formula: dict, values: dict[str, int]) -> int:
+	def _apply(formula: dict, values: dict) -> float:
 		amount = sum(values.get(key, 0) for key in formula.get("add", ()))
 		amount -= sum(values.get(key, 0) for key in formula.get("subtract", ()))
 		if "ceiling" in formula:

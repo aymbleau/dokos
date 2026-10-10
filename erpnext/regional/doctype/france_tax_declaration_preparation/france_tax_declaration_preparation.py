@@ -784,6 +784,7 @@ class FranceTaxDeclarationPreparation(Document):
 			build_lines(
 				frappe._dict(
 					declaration_type=self.declaration_type or DECLARATION_TYPE_CA3,
+					period_end=self.period_end,
 					collected=collected_rows,
 					deductible=deductible_rows,
 					credit_carried_in=credit_carried_in,
