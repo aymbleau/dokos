@@ -887,6 +887,7 @@ class PurchaseInvoice(BuyingController):
 			"Payment Ledger Entry",
 			"Archived Document",  # @dokos
 			"Serial and Batch Bundle",
+			"Quality Inspection",
 			"Tax Withholding Entry",
 		)
 
