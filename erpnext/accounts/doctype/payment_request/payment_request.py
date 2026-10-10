@@ -845,6 +845,7 @@ class PaymentRequest(Document):
 			# only to carry the party and the accounts — its references are dropped just below.
 			ignore_billing_status=settlement_reference is None,
 		)
+		payment_entry.set_missing_ref_details(force=True)
 
 		# @dokos
 		if settlement_reference is None:
