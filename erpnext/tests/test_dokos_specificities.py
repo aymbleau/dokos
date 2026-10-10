@@ -553,6 +553,11 @@ v16 bug/perf roll-up (upstream #59971, MR !12388) -- all -> HERE (TestDokosV16Bu
   (#59068 rewrote the method tail)
 - Customer form refresh still triggers show_notes / show_activities (#51788 "js-errors"
   dropped them: upstream has no such methods)  -> HERE + inline // @dokos in selling/doctype/customer/customer.js
+
+Putaway rule (erpnext/stock/doctype/putaway_rule/putaway_rule.py, upstream #60261 port)
+- `_apply_putaway_rule` returns a rebuilt, deep-copied table (dokos!9526); Purchase
+  Receipt and Stock Entry before_validate must assign it back to `items` (upstream
+  mutates in place and drops the assignment)                                 -> HERE (TestDokosPutawayRuleAssignment)
 """
 
 import ast
@@ -8599,3 +8604,37 @@ class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
 			"re-import brought upstream's default back on, silently enabling stock GL posting "
 			"and the period-closing stock validations for every new dokos company.",
 		)
+
+
+class TestDokosPutawayRuleAssignment(ERPNextTestSuite):
+	"""@dokos: v5-dev's putaway rule returns a new table; the callers must assign it.
+
+	Upstream mutates the rows in place and calls the rule without using the result. A port that
+	adopts the upstream call shape leaves the original rows untouched, so a server-side save
+	silently ignores every putaway rule.
+	"""
+
+	def assert_rule_result_assigned(self, doc):
+		rebuilt = [frappe._dict(item_code="_Test Item", qty=1, warehouse="Rebuilt - _TC")]
+		with patch(
+			"erpnext.stock.doctype.putaway_rule.putaway_rule._apply_putaway_rule", return_value=rebuilt
+		):
+			doc.before_validate()
+
+		self.assertEqual(
+			[row.warehouse for row in doc.items],
+			["Rebuilt - _TC"],
+			f"@dokos: {doc.doctype}.before_validate dropped the table returned by _apply_putaway_rule.",
+		)
+
+	def test_purchase_receipt_assigns_putaway_table(self):
+		doc = frappe.new_doc("Purchase Receipt", company="_Test Company", apply_putaway_rule=1)
+		doc.append("items", {"item_code": "_Test Item", "qty": 1, "warehouse": "Stores - _TC"})
+		self.assert_rule_result_assigned(doc)
+
+	def test_stock_entry_assigns_putaway_table(self):
+		doc = frappe.new_doc(
+			"Stock Entry", company="_Test Company", purpose="Material Receipt", apply_putaway_rule=1
+		)
+		doc.append("items", {"item_code": "_Test Item", "qty": 1, "t_warehouse": "Stores - _TC"})
+		self.assert_rule_result_assigned(doc)
