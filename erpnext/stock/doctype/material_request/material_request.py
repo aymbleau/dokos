@@ -1017,6 +1017,19 @@ def make_stock_entry(source_name: str, target_doc: str | Document | None = None)
 				target.fg_completed_qty = job_card_details[0].for_quantity
 				target.from_bom = 1
 
+		if source.work_order:
+			work_order_details = frappe.db.get_value(
+				"Work Order", source.work_order, ["bom_no", "use_multi_level_bom"], as_dict=True
+			)
+
+			if work_order_details:
+				target.bom_no = work_order_details.bom_no
+				target.use_multi_level_bom = work_order_details.use_multi_level_bom
+				target.from_bom = 1
+				if not source.job_card:
+					# not fg-qty-driven, mirrors the Pick List -> Stock Entry transfer for this Work Order
+					target.fg_completed_qty = 0
+
 	doclist = get_mapped_doc(
 		"Material Request",
 		source_name,
