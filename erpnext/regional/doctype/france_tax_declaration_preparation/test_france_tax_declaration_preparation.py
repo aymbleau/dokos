@@ -46,7 +46,6 @@ from erpnext.regional.france.vat_lines import (
 	LINE_08,
 	LINE_09,
 	LINE_9B,
-	LINE_11,
 	LINE_17,
 	LINE_19,
 	LINE_20,
@@ -60,6 +59,7 @@ from erpnext.regional.france.vat_lines import (
 	LINE_B2,
 	LINE_E1,
 	LINE_F2,
+	LINE_T6,
 	LINE_UNMAPPED,
 	build_lines,
 )
@@ -91,9 +91,11 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 			)
 		)
 		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
-		self.assertEqual(lines[LINE_09]["tax_amount"], 50)
-		self.assertEqual(lines[LINE_9B]["tax_amount"], 11)
-		self.assertEqual(lines[LINE_11]["tax_amount"], 2.1)
+		# 3310-CA3-SD: 09 is 5.5 %, 9B is 10 %, T6 is 2.1 % in metropolitan France
+		self.assertEqual(lines[LINE_09]["tax_amount"], 11)
+		self.assertEqual(lines[LINE_9B]["tax_amount"], 50)
+		self.assertEqual(lines[LINE_T6]["tax_amount"], 2.1)
+		self.assertNotIn("11", lines)
 		# every base also feeds the A1 "ventes et prestations" operation line
 		self.assertEqual(lines[LINE_A1]["base_amount"], 1800)
 		self.assertNotIn(LINE_UNMAPPED, lines)
@@ -241,6 +243,26 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		)
 		self.assertIn(CA12_LINES[LINE_08], lines)
 		self.assertNotIn(LINE_08, lines)
+
+	def test_ca12_keeps_its_code_per_rate(self):
+		"""Correcting the CA3 rate lines does not move a rate on the CA12."""
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					declaration_type=DECLARATION_TYPE_CA12,
+					collected=[
+						{"tax_rate": 10.0, "taxable_amount": 500, "tax_amount": 50},
+						{"tax_rate": 5.5, "taxable_amount": 200, "tax_amount": 11},
+						{"tax_rate": 2.1, "taxable_amount": 100, "tax_amount": 2.1},
+					],
+					net_due=63.1,
+					amount_to_pay=63.1,
+				)
+			)
+		)
+		self.assertEqual(lines["5B"]["tax_amount"], 50)
+		self.assertEqual(lines["6A"]["tax_amount"], 11)
+		self.assertEqual(lines["6B"]["tax_amount"], 2.1)
 
 	# ------------------------------------------------------------------ DGFiP labels
 

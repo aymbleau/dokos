@@ -81462,9 +81462,13 @@ msgstr "Assiette taxable au taux réduit (10 %)"
 msgid "Taxable base at the reduced rate (5.5 %)"
 msgstr "Assiette taxable au taux réduit (5,5 %)"
 
-#: erpnext/regional/france/vat_lines.py:179
-msgid "Taxable base at the special rate (2.1 %)"
-msgstr "Assiette taxable au taux spécial (2,1 %)"
+#: erpnext/regional/france/vat_lines.py:188
+msgid "Taxable base at the 2.1 % rate in metropolitan France"
+msgstr "Assiette taxable au taux de 2,1 % en France continentale"
+
+#: erpnext/regional/france/vat_lines.py:187
+msgid "Taxable base at the reduced rate in the overseas departments (2.1 %)"
+msgstr "Assiette taxable au taux réduit dans les DOM (2,1 %)"
 
 #: erpnext/regional/france/vat_lines.py:176
 msgid "Taxable base at the standard rate (20 %)"
