@@ -603,6 +603,26 @@ def make_mrp_plan(test_case, planned_qty=10, rm_qty=2):
 	)
 
 
+def get_mrp_rows(mps):
+	# Changing settings and refreshing the report happens in separate requests in Desk.
+	frappe.local.request_cache.clear()
+	_, rows, _, _ = execute(
+		frappe._dict(
+			{
+				"company": mps.company,
+				"warehouse": mps.parent_warehouse,
+				"mps": mps.name,
+				"from_date": mps.from_date,
+				"to_date": mps.to_date,
+				"type_of_material": "All",
+				"bucket_size": "Daily",
+				"add_safety_stock": 0,
+			}
+		)
+	)
+	return {row.item_code: row for row in rows if row.get("item_code")}
+
+
 def get_ordered_items(doctype, order):
 	child_doctype = "Purchase Order Item" if doctype == "Purchase Order" else None
 	if not child_doctype:

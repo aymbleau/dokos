@@ -1339,6 +1339,8 @@ def make_order(selected_rows: str | list, company: str, warehouse: str | None = 
 	purchase_orders = {}
 	work_orders = []
 	covered_rows = 0
+	missing_bom = []
+	missing_supplier = []
 	for row in selected_rows:
 		row = frappe._dict(row)
 		# what is left to order once stock and the orders already placed are counted. rounding
@@ -1365,14 +1367,6 @@ def make_order(selected_rows: str | list, company: str, warehouse: str | None = 
 
 	if missing_supplier:
 		frappe.throw(_("Default Supplier for {0} not found").format(", ".join(missing_supplier)))
-
-	if not purchase_orders and not work_orders:
-		frappe.msgprint(
-			_("Nothing to order, the selected rows are already covered by stock or existing orders")
-			if covered_rows
-			else _("Nothing to order from the selected rows")
-		)
-		return
 
 	if not purchase_orders and not work_orders:
 		frappe.msgprint(
