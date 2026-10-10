@@ -1,0 +1,98 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+
+import copy
+
+from erpnext.regional.france.vat_forms.catalogue import (
+	FORM_CA3,
+	Form,
+	check_form,
+	get_form,
+	get_forms,
+	round_to_euro,
+)
+from erpnext.regional.france.vat_lines import RATE_LINES
+from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestVatCatalogue(ERPNextTestSuite):
+	"""The box catalogue of the French VAT forms, without a database."""
+
+	def test_every_shipped_catalogue_is_sound(self):
+		forms = get_forms(FORM_CA3)
+		self.assertTrue(forms)
+		for form in forms:
+			self.assertEqual(check_form(form), [], form)
+
+	def test_ca3_2026_has_every_line_of_the_form(self):
+		form = get_form(FORM_CA3, "2026-06-30")
+		self.assertEqual(form.millesime, 2026)
+		lines = {box.get("line") or box.key for box in form.boxes}
+		for line in (
+			"A1", "A4", "B2", "B5", "E1", "E3", "F2", "F8", "F9", "08", "09", "9B", "11", "T6", "I1",
+			"15", "5B", "16", "17", "18", "19", "20", "21", "22", "2C", "23", "24", "25", "TD", "26",
+			"AA", "27", "28", "29", "AB", "32", "0001", "0005", "0010", "BA",
+		):  # fmt: skip
+			self.assertIn(line, lines)
+
+	def test_line_28_uses_the_2026_edi_code(self):
+		# KA in the 2022 specification, ND since the 2025 energy-excise frame
+		self.assertEqual(get_form(FORM_CA3).get("28").edi_code, "ND")
+		self.assertEqual(get_form(FORM_CA3).get("TD").edi_code, "KA")
+
+	def test_the_rate_lines_agree_with_the_line_map(self):
+		"""vat_lines and the catalogue must put a rate on the same CA3 line."""
+		self.assertEqual(get_form(FORM_CA3).rate_lines(), RATE_LINES)
+
+	def test_the_form_version_follows_the_period_end(self):
+		form = get_form(FORM_CA3, "2026-12-31")
+		self.assertEqual(form.millesime, 2026)
+		# older than every shipped version: the oldest one, the caller warns
+		self.assertEqual(get_form(FORM_CA3, "2020-01-31"), get_forms(FORM_CA3)[0])
+
+	def test_amounts_are_rounded_to_the_nearest_euro(self):
+		self.assertEqual(round_to_euro(10.5), 11)
+		self.assertEqual(round_to_euro(10.49), 10)
+		self.assertEqual(round_to_euro(0.5), 1)
+		self.assertEqual(round_to_euro(None), 0)
+
+	def test_totals_of_a_return_with_vat_to_pay(self):
+		values = get_form(FORM_CA3).evaluate(
+			{"08-base": 10000.4, "08-tax": 2000.08, "9B-tax": 100.5, "20": 600.2, "22": 300, "29": 50}
+		)
+		self.assertEqual(values["16"], 2000 + 101)
+		self.assertEqual(values["23"], 600 + 300)
+		self.assertEqual(values["TD"], 1201)
+		self.assertEqual(values["25"], 0)
+		self.assertEqual(values["28"], 1201)
+		self.assertEqual(values["32"], 1201 + 50)
+
+	def test_totals_of_a_return_in_credit(self):
+		values = get_form(FORM_CA3).evaluate({"08-tax": 200, "20": 1000, "26": 500})
+		self.assertEqual(values["25"], 800)
+		self.assertEqual(values["TD"], 0)
+		self.assertEqual(values["27"], 300)
+		self.assertEqual(values["32"], 0)
+
+	def test_energy_excise_credit_is_capped_by_the_vat_due(self):
+		values = get_form(FORM_CA3).evaluate({"08-tax": 100, "X1": 150})
+		self.assertEqual(values["X4"], 150)
+		self.assertEqual(values["X5"], 100)
+		self.assertEqual(values["28"], 0)
+
+	def test_check_form_reports_a_broken_catalogue(self):
+		data = copy.deepcopy(get_form(FORM_CA3).data)
+		by_key = {row["key"]: row for row in data["boxes"]}
+		by_key["16"]["formula"]["add"].append("ZZ")
+		by_key["09-base"]["edi"]["code"] = "FP"
+		by_key["9B-tax"]["base_box"] = "08-base"
+		problems = check_form(Form(data))
+		self.assertTrue(any("unknown box ZZ" in p for p in problems), problems)
+		self.assertTrue(any("FP already used" in p for p in problems), problems)
+		self.assertTrue(any("9B-tax: base box" in p for p in problems), problems)
+
+	def test_check_form_reports_a_circular_formula(self):
+		data = copy.deepcopy(get_form(FORM_CA3).data)
+		by_key = {row["key"]: row for row in data["boxes"]}
+		by_key["23"]["formula"]["add"].append("25")
+		self.assertTrue(any("circular" in p for p in check_form(Form(data))))

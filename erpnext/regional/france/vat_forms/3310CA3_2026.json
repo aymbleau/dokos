@@ -1,0 +1,2141 @@
+{
+ "form": "3310CA3",
+ "title": "TVA et taxes assimilées – régime du réel normal – mini réel",
+ "cerfa": "10963*31",
+ "notice": "3310-NOT-CA3-SD n° 50449#29",
+ "millesime": 2026,
+ "applicable_from": "2026-01-01",
+ "edi_form_code": "3310CA3",
+ "sources": [
+  "https://www.impots.gouv.fr/sites/default/files/formulaires/3310-ca3-sd/2026/3310-ca3-sd_5377.pdf",
+  "https://www.impots.gouv.fr/node/11105 (EDI-TVA, palier 2022)"
+ ],
+ "boxes": [
+  {
+   "key": "0001",
+   "label": "Représentant d'un assujetti unique (article 256 C du CGI)",
+   "frame": "header",
+   "kind": "flag",
+   "source": "settings",
+   "paper_code": "0001",
+   "edi": {
+    "code": "LS",
+    "segment": "CCI",
+    "nref": "912158"
+   }
+  },
+  {
+   "key": "0005",
+   "label": "Membre d'un groupe de consolidation du paiement de la TVA (article 1693 ter du CGI)",
+   "frame": "header",
+   "kind": "flag",
+   "source": "settings",
+   "paper_code": "0005",
+   "edi": {
+    "code": "HJ",
+    "segment": "CCI",
+    "nref": "902353"
+   }
+  },
+  {
+   "key": "0010",
+   "label": "Déclaration néant",
+   "frame": "header",
+   "kind": "flag",
+   "source": "computed",
+   "paper_code": "0010",
+   "edi": {
+    "code": "KF",
+    "segment": "CCI",
+    "nref": "100117"
+   }
+  },
+  {
+   "key": "BB",
+   "label": "Paiement par imputation (imprimé n° 3516)",
+   "frame": "header",
+   "kind": "flag",
+   "source": "manual",
+   "edi": {
+    "code": "BB",
+    "segment": "CCI",
+    "nref": "100123"
+   }
+  },
+  {
+   "key": "BC",
+   "label": "Mention expresse",
+   "frame": "header",
+   "kind": "flag",
+   "source": "manual",
+   "edi": {
+    "code": "BC",
+    "segment": "CCI",
+    "nref": "100124"
+   }
+  },
+  {
+   "key": "BA",
+   "label": "Cadre réservé à la correspondance",
+   "frame": "header",
+   "kind": "text",
+   "source": "computed",
+   "edi": {
+    "code": "BA",
+    "segment": "FTX",
+    "nref": "100447"
+   },
+   "max_lines": 5,
+   "max_length": 512
+  },
+  {
+   "key": "A1",
+   "label": "Ventes, prestations de services",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0979",
+   "edi": {
+    "code": "CA",
+    "segment": "MOA",
+    "nref": "100071"
+   }
+  },
+  {
+   "key": "A2",
+   "label": "Autres opérations imposables",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0981",
+   "edi": {
+    "code": "CB",
+    "segment": "MOA",
+    "nref": "100072"
+   }
+  },
+  {
+   "key": "A3",
+   "label": "Achats de prestations de services réalisés auprès d'un assujetti non établi en France (article 283-2 du CGI)",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0044",
+   "edi": {
+    "code": "KH",
+    "segment": "MOA",
+    "nref": "900774"
+   }
+  },
+  {
+   "key": "A4",
+   "label": "Importations (autres que les produits pétroliers)",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0056",
+   "edi": {
+    "code": "DK",
+    "segment": "MOA",
+    "nref": "911589"
+   }
+  },
+  {
+   "key": "A5",
+   "label": "Sorties de régime fiscal suspensif (autres que les produits pétroliers) et sorties de régime particulier douanier",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0051",
+   "edi": {
+    "code": "KV",
+    "segment": "MOA",
+    "nref": "911590"
+   }
+  },
+  {
+   "key": "B1",
+   "label": "Mises à la consommation de produits pétroliers",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0048",
+   "edi": {
+    "code": "CH",
+    "segment": "MOA",
+    "nref": "910758"
+   }
+  },
+  {
+   "key": "B2",
+   "label": "Acquisitions intracommunautaires",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0031",
+   "edi": {
+    "code": "CC",
+    "segment": "MOA",
+    "nref": "100073"
+   }
+  },
+  {
+   "key": "B3",
+   "label": "Achats d'électricité, de gaz naturel, de chaleur ou de froid imposables en France",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0030",
+   "edi": {
+    "code": "CF",
+    "segment": "MOA",
+    "nref": "100121"
+   }
+  },
+  {
+   "key": "B4",
+   "label": "Achats de biens ou de prestations de services réalisés auprès d'un assujetti non établi en France (article 283-1 du CGI)",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0040",
+   "edi": {
+    "code": "CG",
+    "segment": "MOA",
+    "nref": "100505"
+   }
+  },
+  {
+   "key": "B5",
+   "label": "Régularisations",
+   "frame": "A_taxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0036",
+   "edi": {
+    "code": "CE",
+    "segment": "MOA",
+    "nref": "100118"
+   }
+  },
+  {
+   "key": "E1",
+   "label": "Exportations hors UE",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0032",
+   "edi": {
+    "code": "DA",
+    "segment": "MOA",
+    "nref": "100075"
+   }
+  },
+  {
+   "key": "E2",
+   "label": "Autres opérations non imposables",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0033",
+   "edi": {
+    "code": "DB",
+    "segment": "MOA",
+    "nref": "100076"
+   }
+  },
+  {
+   "key": "E3",
+   "label": "Ventes à distance taxables dans un autre État membre au profit des personnes non assujetties – ventes B to C",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0047",
+   "edi": {
+    "code": "DH",
+    "segment": "MOA",
+    "nref": "908462"
+   }
+  },
+  {
+   "key": "E4",
+   "label": "Importations (autres que les produits pétroliers)",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0052",
+   "edi": {
+    "code": "KW",
+    "segment": "MOA",
+    "nref": "911591"
+   }
+  },
+  {
+   "key": "E5",
+   "label": "Sorties de régime fiscal suspensif (autres que les produits pétroliers)",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0053",
+   "edi": {
+    "code": "KX",
+    "segment": "MOA",
+    "nref": "911592"
+   }
+  },
+  {
+   "key": "E6",
+   "label": "Importations placées sous régime fiscal suspensif (autres que les produits pétroliers)",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0054",
+   "edi": {
+    "code": "KY",
+    "segment": "MOA",
+    "nref": "911593"
+   }
+  },
+  {
+   "key": "F1",
+   "label": "Acquisitions intracommunautaires",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0055",
+   "edi": {
+    "code": "KZ",
+    "segment": "MOA",
+    "nref": "911594"
+   }
+  },
+  {
+   "key": "F2",
+   "label": "Livraisons intracommunautaires à destination d'une personne assujettie – ventes B to B",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0034",
+   "edi": {
+    "code": "DC",
+    "segment": "MOA",
+    "nref": "100077"
+   }
+  },
+  {
+   "key": "F3",
+   "label": "Livraisons d'électricité, de gaz naturel, de chaleur ou de froid non imposables en France",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0029",
+   "edi": {
+    "code": "DF",
+    "segment": "MOA",
+    "nref": "100122"
+   }
+  },
+  {
+   "key": "F4",
+   "label": "Mises à la consommation de produits pétroliers",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0049",
+   "edi": {
+    "code": "DJ",
+    "segment": "MOA",
+    "nref": "910759"
+   }
+  },
+  {
+   "key": "F5",
+   "label": "Importations de produits pétroliers placées sous régime fiscal suspensif",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0050",
+   "edi": {
+    "code": "LA",
+    "segment": "MOA",
+    "nref": "911595"
+   }
+  },
+  {
+   "key": "F6",
+   "label": "Achats en franchise",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0037",
+   "edi": {
+    "code": "DD",
+    "segment": "MOA",
+    "nref": "100104"
+   }
+  },
+  {
+   "key": "F7",
+   "label": "Ventes de biens ou prestations de services réalisées par un assujetti non établi en France (article 283-1 du CGI)",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0043",
+   "edi": {
+    "code": "DG",
+    "segment": "MOA",
+    "nref": "100506"
+   }
+  },
+  {
+   "key": "F8",
+   "label": "Régularisations",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0039",
+   "edi": {
+    "code": "DE",
+    "segment": "MOA",
+    "nref": "100119"
+   }
+  },
+  {
+   "key": "F9",
+   "label": "Opérations internes réalisées entre membres d'un assujetti unique",
+   "frame": "A_untaxed",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0061",
+   "edi": {
+    "code": "LR",
+    "segment": "MOA",
+    "nref": "912152"
+   }
+  },
+  {
+   "key": "08-base",
+   "label": "Taux normal 20 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0207",
+   "edi": {
+    "code": "FP",
+    "segment": "MOA",
+    "nref": "904065"
+   },
+   "line": "08",
+   "part": "base",
+   "rate": 20.0,
+   "region": "metropole"
+  },
+  {
+   "key": "08-tax",
+   "label": "Taux normal 20 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0207",
+   "edi": {
+    "code": "GP",
+    "segment": "MOA",
+    "nref": "904066"
+   },
+   "line": "08",
+   "part": "tax",
+   "rate": 20.0,
+   "region": "metropole",
+   "base_box": "08-base"
+  },
+  {
+   "key": "09-base",
+   "label": "Taux réduit 5,5 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0105",
+   "edi": {
+    "code": "FB",
+    "segment": "MOA",
+    "nref": "100078"
+   },
+   "line": "09",
+   "part": "base",
+   "rate": 5.5,
+   "region": "metropole"
+  },
+  {
+   "key": "09-tax",
+   "label": "Taux réduit 5,5 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0105",
+   "edi": {
+    "code": "GB",
+    "segment": "MOA",
+    "nref": "100079"
+   },
+   "line": "09",
+   "part": "tax",
+   "rate": 5.5,
+   "region": "metropole",
+   "base_box": "09-base"
+  },
+  {
+   "key": "9B-base",
+   "label": "Taux réduit 10 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0151",
+   "edi": {
+    "code": "FR",
+    "segment": "MOA",
+    "nref": "904069"
+   },
+   "line": "9B",
+   "part": "base",
+   "rate": 10.0,
+   "region": "metropole"
+  },
+  {
+   "key": "9B-tax",
+   "label": "Taux réduit 10 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0151",
+   "edi": {
+    "code": "GR",
+    "segment": "MOA",
+    "nref": "904070"
+   },
+   "line": "9B",
+   "part": "tax",
+   "rate": 10.0,
+   "region": "metropole",
+   "base_box": "9B-base"
+  },
+  {
+   "key": "10-base",
+   "label": "DOM – taux normal 8,5 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0201",
+   "edi": {
+    "code": "FM",
+    "segment": "MOA",
+    "nref": "100113"
+   },
+   "line": "10",
+   "part": "base",
+   "rate": 8.5,
+   "region": "dom"
+  },
+  {
+   "key": "10-tax",
+   "label": "DOM – taux normal 8,5 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0201",
+   "edi": {
+    "code": "GM",
+    "segment": "MOA",
+    "nref": "100114"
+   },
+   "line": "10",
+   "part": "tax",
+   "rate": 8.5,
+   "region": "dom",
+   "base_box": "10-base"
+  },
+  {
+   "key": "11-base",
+   "label": "DOM – taux réduit 2,1 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0100",
+   "edi": {
+    "code": "FN",
+    "segment": "MOA",
+    "nref": "100115"
+   },
+   "line": "11",
+   "part": "base",
+   "rate": 2.1,
+   "region": "dom"
+  },
+  {
+   "key": "11-tax",
+   "label": "DOM – taux réduit 2,1 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0100",
+   "edi": {
+    "code": "GN",
+    "segment": "MOA",
+    "nref": "100116"
+   },
+   "line": "11",
+   "part": "tax",
+   "rate": 2.1,
+   "region": "dom",
+   "base_box": "11-base"
+  },
+  {
+   "key": "T1-base",
+   "label": "Opérations réalisées dans les DOM et imposables au taux de 1,75 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1120",
+   "edi": {
+    "code": "BQ",
+    "segment": "MOA",
+    "nref": "100042"
+   },
+   "line": "T1",
+   "part": "base",
+   "rate": 1.75,
+   "region": "dom"
+  },
+  {
+   "key": "T1-tax",
+   "label": "Opérations réalisées dans les DOM et imposables au taux de 1,75 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1120",
+   "edi": {
+    "code": "CQ",
+    "segment": "MOA"
+   },
+   "line": "T1",
+   "part": "tax",
+   "rate": 1.75,
+   "region": "dom",
+   "base_box": "T1-base"
+  },
+  {
+   "key": "T2-base",
+   "label": "Opérations réalisées dans les DOM et imposables au taux de 1,05 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1110",
+   "edi": {
+    "code": "BP",
+    "segment": "MOA",
+    "nref": "100040"
+   },
+   "line": "T2",
+   "part": "base",
+   "rate": 1.05,
+   "region": "dom"
+  },
+  {
+   "key": "T2-tax",
+   "label": "Opérations réalisées dans les DOM et imposables au taux de 1,05 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1110",
+   "edi": {
+    "code": "CP",
+    "segment": "MOA"
+   },
+   "line": "T2",
+   "part": "tax",
+   "rate": 1.05,
+   "region": "dom",
+   "base_box": "T2-base"
+  },
+  {
+   "key": "TC-base",
+   "label": "Opérations réalisées en Corse et imposables au taux de 13 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1090",
+   "edi": {
+    "code": "NN",
+    "segment": "MOA",
+    "nref": "100015"
+   },
+   "line": "TC",
+   "part": "base",
+   "rate": 13.0,
+   "region": "corse"
+  },
+  {
+   "key": "TC-tax",
+   "label": "Opérations réalisées en Corse et imposables au taux de 13 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1090",
+   "edi": {
+    "code": "NP",
+    "segment": "MOA"
+   },
+   "line": "TC",
+   "part": "tax",
+   "rate": 13.0,
+   "region": "corse",
+   "base_box": "TC-base"
+  },
+  {
+   "key": "T3-base",
+   "label": "Opérations réalisées en Corse et imposables au taux de 10 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1081",
+   "edi": {
+    "code": "BS",
+    "segment": "MOA",
+    "nref": "904063"
+   },
+   "line": "T3",
+   "part": "base",
+   "rate": 10.0,
+   "region": "corse"
+  },
+  {
+   "key": "T3-tax",
+   "label": "Opérations réalisées en Corse et imposables au taux de 10 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1081",
+   "edi": {
+    "code": "CS",
+    "segment": "MOA"
+   },
+   "line": "T3",
+   "part": "tax",
+   "rate": 10.0,
+   "region": "corse",
+   "base_box": "T3-base"
+  },
+  {
+   "key": "T4-base",
+   "label": "Opérations réalisées en Corse et imposables au taux de 2,1 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1050",
+   "edi": {
+    "code": "BF",
+    "segment": "MOA",
+    "nref": "100011"
+   },
+   "line": "T4",
+   "part": "base",
+   "rate": 2.1,
+   "region": "corse"
+  },
+  {
+   "key": "T4-tax",
+   "label": "Opérations réalisées en Corse et imposables au taux de 2,1 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1050",
+   "edi": {
+    "code": "MC",
+    "segment": "MOA"
+   },
+   "line": "T4",
+   "part": "tax",
+   "rate": 2.1,
+   "region": "corse",
+   "base_box": "T4-base"
+  },
+  {
+   "key": "T5-base",
+   "label": "Opérations réalisées en Corse et imposables au taux de 0,9 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1040",
+   "edi": {
+    "code": "BE",
+    "segment": "MOA",
+    "nref": "100009"
+   },
+   "line": "T5",
+   "part": "base",
+   "rate": 0.9,
+   "region": "corse"
+  },
+  {
+   "key": "T5-tax",
+   "label": "Opérations réalisées en Corse et imposables au taux de 0,9 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "1040",
+   "edi": {
+    "code": "MA",
+    "segment": "MOA"
+   },
+   "line": "T5",
+   "part": "tax",
+   "rate": 0.9,
+   "region": "corse",
+   "base_box": "T5-base"
+  },
+  {
+   "key": "T6-base",
+   "label": "Opérations réalisées en France continentale au taux de 2,1 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "1010",
+   "edi": {
+    "code": "MF",
+    "segment": "MOA",
+    "nref": "100003"
+   },
+   "line": "T6",
+   "part": "base",
+   "rate": 2.1,
+   "region": "metropole"
+  },
+  {
+   "key": "T6-tax",
+   "label": "Opérations réalisées en France continentale au taux de 2,1 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "1010",
+   "edi": {
+    "code": "ME",
+    "segment": "MOA"
+   },
+   "line": "T6",
+   "part": "tax",
+   "rate": 2.1,
+   "region": "metropole",
+   "base_box": "T6-base"
+  },
+  {
+   "key": "T7-base",
+   "label": "Retenue de TVA sur droits d'auteur : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0990",
+   "edi": {
+    "code": "MG",
+    "segment": "MOA",
+    "nref": "100001"
+   },
+   "line": "T7",
+   "part": "base",
+   "rate": 9.2,
+   "region": "metropole"
+  },
+  {
+   "key": "T7-tax",
+   "label": "Retenue de TVA sur droits d'auteur : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0990",
+   "edi": {
+    "code": "MD",
+    "segment": "MOA"
+   },
+   "line": "T7",
+   "part": "tax",
+   "rate": 9.2,
+   "region": "metropole",
+   "base_box": "T7-base"
+  },
+  {
+   "key": "13-base",
+   "label": "Anciens taux : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0900",
+   "edi": {
+    "code": "FC",
+    "segment": "MOA",
+    "nref": "100080"
+   },
+   "line": "13",
+   "part": "base",
+   "rate": null,
+   "region": null
+  },
+  {
+   "key": "13-tax",
+   "label": "Anciens taux : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0900",
+   "edi": {
+    "code": "GC",
+    "segment": "MOA",
+    "nref": "100081"
+   },
+   "line": "13",
+   "part": "tax",
+   "rate": null,
+   "region": null,
+   "base_box": "13-base"
+  },
+  {
+   "key": "P1-base",
+   "label": "Produits pétroliers – taux normal 20 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0208",
+   "edi": {
+    "code": "GS",
+    "segment": "MOA",
+    "nref": "910572"
+   },
+   "line": "P1",
+   "part": "base",
+   "rate": 20.0,
+   "region": "metropole"
+  },
+  {
+   "key": "P1-tax",
+   "label": "Produits pétroliers – taux normal 20 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0208",
+   "edi": {
+    "code": "GT",
+    "segment": "MOA",
+    "nref": "910573"
+   },
+   "line": "P1",
+   "part": "tax",
+   "rate": 20.0,
+   "region": "metropole",
+   "base_box": "P1-base"
+  },
+  {
+   "key": "P2-base",
+   "label": "Produits pétroliers – taux réduit 13 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0152",
+   "edi": {
+    "code": "GU",
+    "segment": "MOA",
+    "nref": "910574"
+   },
+   "line": "P2",
+   "part": "base",
+   "rate": 13.0,
+   "region": "metropole"
+  },
+  {
+   "key": "P2-tax",
+   "label": "Produits pétroliers – taux réduit 13 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0152",
+   "edi": {
+    "code": "GV",
+    "segment": "MOA",
+    "nref": "910575"
+   },
+   "line": "P2",
+   "part": "tax",
+   "rate": 13.0,
+   "region": "metropole",
+   "base_box": "P2-base"
+  },
+  {
+   "key": "I1-base",
+   "label": "Importations – taux normal 20 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0210",
+   "edi": {
+    "code": "LB",
+    "segment": "MOA",
+    "nref": "911596"
+   },
+   "line": "I1",
+   "part": "base",
+   "rate": 20.0,
+   "region": null
+  },
+  {
+   "key": "I1-tax",
+   "label": "Importations – taux normal 20 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0210",
+   "edi": {
+    "code": "LC",
+    "segment": "MOA",
+    "nref": "911597"
+   },
+   "line": "I1",
+   "part": "tax",
+   "rate": 20.0,
+   "region": null,
+   "base_box": "I1-base"
+  },
+  {
+   "key": "I2-base",
+   "label": "Importations – taux réduit 10 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0211",
+   "edi": {
+    "code": "LD",
+    "segment": "MOA",
+    "nref": "911598"
+   },
+   "line": "I2",
+   "part": "base",
+   "rate": 10.0,
+   "region": null
+  },
+  {
+   "key": "I2-tax",
+   "label": "Importations – taux réduit 10 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0211",
+   "edi": {
+    "code": "LE",
+    "segment": "MOA",
+    "nref": "911599"
+   },
+   "line": "I2",
+   "part": "tax",
+   "rate": 10.0,
+   "region": null,
+   "base_box": "I2-base"
+  },
+  {
+   "key": "I3-base",
+   "label": "Importations – taux réduit 8,5 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0212",
+   "edi": {
+    "code": "LF",
+    "segment": "MOA",
+    "nref": "911600"
+   },
+   "line": "I3",
+   "part": "base",
+   "rate": 8.5,
+   "region": null
+  },
+  {
+   "key": "I3-tax",
+   "label": "Importations – taux réduit 8,5 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0212",
+   "edi": {
+    "code": "LG",
+    "segment": "MOA",
+    "nref": "911601"
+   },
+   "line": "I3",
+   "part": "tax",
+   "rate": 8.5,
+   "region": null,
+   "base_box": "I3-base"
+  },
+  {
+   "key": "I4-base",
+   "label": "Importations – taux réduit 5,5 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0213",
+   "edi": {
+    "code": "LH",
+    "segment": "MOA",
+    "nref": "911602"
+   },
+   "line": "I4",
+   "part": "base",
+   "rate": 5.5,
+   "region": null
+  },
+  {
+   "key": "I4-tax",
+   "label": "Importations – taux réduit 5,5 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0213",
+   "edi": {
+    "code": "LJ",
+    "segment": "MOA",
+    "nref": "911603"
+   },
+   "line": "I4",
+   "part": "tax",
+   "rate": 5.5,
+   "region": null,
+   "base_box": "I4-base"
+  },
+  {
+   "key": "I5-base",
+   "label": "Importations – taux réduit 2,1 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0214",
+   "edi": {
+    "code": "LK",
+    "segment": "MOA",
+    "nref": "911604"
+   },
+   "line": "I5",
+   "part": "base",
+   "rate": 2.1,
+   "region": null
+  },
+  {
+   "key": "I5-tax",
+   "label": "Importations – taux réduit 2,1 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0214",
+   "edi": {
+    "code": "LL",
+    "segment": "MOA",
+    "nref": "911605"
+   },
+   "line": "I5",
+   "part": "tax",
+   "rate": 2.1,
+   "region": null,
+   "base_box": "I5-base"
+  },
+  {
+   "key": "I6-base",
+   "label": "Importations – taux réduit 1,05 % : base hors taxe",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0215",
+   "edi": {
+    "code": "LM",
+    "segment": "MOA",
+    "nref": "911606"
+   },
+   "line": "I6",
+   "part": "base",
+   "rate": 1.05,
+   "region": null
+  },
+  {
+   "key": "I6-tax",
+   "label": "Importations – taux réduit 1,05 % : taxe due",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "prefilled",
+   "paper_code": "0215",
+   "edi": {
+    "code": "LN",
+    "segment": "MOA",
+    "nref": "911607"
+   },
+   "line": "I6",
+   "part": "tax",
+   "rate": 1.05,
+   "region": null,
+   "base_box": "I6-base"
+  },
+  {
+   "key": "15",
+   "label": "TVA antérieurement déduite à reverser",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0600",
+   "edi": {
+    "code": "GG",
+    "segment": "MOA",
+    "nref": "100087"
+   }
+  },
+  {
+   "key": "15-oil",
+   "label": "dont TVA sur les produits pétroliers",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "GA",
+    "segment": "MOA",
+    "nref": "910761"
+   },
+   "part_of": "15"
+  },
+  {
+   "key": "15-import",
+   "label": "dont TVA sur les produits importés hors produits pétroliers",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LQ",
+    "segment": "MOA",
+    "nref": "911609"
+   },
+   "part_of": "15"
+  },
+  {
+   "key": "5B",
+   "label": "Sommes à ajouter, y compris acompte congés",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0602",
+   "edi": {
+    "code": "KS",
+    "segment": "MOA",
+    "nref": "905877"
+   }
+  },
+  {
+   "key": "16",
+   "label": "Total de la TVA brute due (lignes 08 à 5B)",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "GH",
+    "segment": "MOA",
+    "nref": "100088"
+   },
+   "formula": {
+    "add": [
+     "08-tax",
+     "09-tax",
+     "9B-tax",
+     "10-tax",
+     "11-tax",
+     "T1-tax",
+     "T2-tax",
+     "TC-tax",
+     "T3-tax",
+     "T4-tax",
+     "T5-tax",
+     "T6-tax",
+     "T7-tax",
+     "13-tax",
+     "P1-tax",
+     "P2-tax",
+     "I1-tax",
+     "I2-tax",
+     "I3-tax",
+     "I4-tax",
+     "I5-tax",
+     "I6-tax",
+     "15",
+     "5B"
+    ]
+   }
+  },
+  {
+   "key": "17",
+   "label": "Dont TVA sur acquisitions intracommunautaires",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0035",
+   "edi": {
+    "code": "GJ",
+    "segment": "MOA",
+    "nref": "100089"
+   },
+   "part_of": "16"
+  },
+  {
+   "key": "18",
+   "label": "Dont TVA sur opérations à destination de Monaco",
+   "frame": "B_due",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0038",
+   "edi": {
+    "code": "GK",
+    "segment": "MOA",
+    "nref": "100105"
+   },
+   "part_of": "16"
+  },
+  {
+   "key": "19",
+   "label": "Biens constituant des immobilisations",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0703",
+   "edi": {
+    "code": "HA",
+    "segment": "MOA",
+    "nref": "100090"
+   }
+  },
+  {
+   "key": "20",
+   "label": "Autres biens et services",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0702",
+   "edi": {
+    "code": "HB",
+    "segment": "MOA",
+    "nref": "100091"
+   }
+  },
+  {
+   "key": "21",
+   "label": "Autre TVA à déduire",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0059",
+   "edi": {
+    "code": "HC",
+    "segment": "MOA",
+    "nref": "100092"
+   }
+  },
+  {
+   "key": "21-oil",
+   "label": "dont régularisation de TVA sur les produits pétroliers",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "HK",
+    "segment": "MOA",
+    "nref": "910762"
+   },
+   "part_of": "21"
+  },
+  {
+   "key": "21-import",
+   "label": "dont régularisation de TVA sur les produits importés hors produits pétroliers",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LP",
+    "segment": "MOA",
+    "nref": "911608"
+   },
+   "part_of": "21"
+  },
+  {
+   "key": "21-other",
+   "label": "dont régularisation de TVA collectée sur autres produits ou prestations de services ou de TVA déductible",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "edi": {
+    "code": "HH",
+    "segment": "MOA",
+    "nref": "100120"
+   },
+   "part_of": "21"
+  },
+  {
+   "key": "22",
+   "label": "Report du crédit apparaissant ligne 27 de la précédente déclaration",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "8001",
+   "edi": {
+    "code": "HD",
+    "segment": "MOA",
+    "nref": "100093"
+   }
+  },
+  {
+   "key": "2C",
+   "label": "Sommes à imputer, y compris acompte congés",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "0603",
+   "edi": {
+    "code": "KU",
+    "segment": "MOA",
+    "nref": "905882"
+   }
+  },
+  {
+   "key": "23",
+   "label": "Total TVA déductible (lignes 19 à 2C)",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "HG",
+    "segment": "MOA",
+    "nref": "100095"
+   },
+   "formula": {
+    "add": [
+     "19",
+     "20",
+     "21",
+     "22",
+     "2C"
+    ]
+   }
+  },
+  {
+   "key": "22A",
+   "label": "Coefficient de taxation unique applicable pour la période s'il est différent de 100 %",
+   "frame": "B_deductible",
+   "kind": "percent",
+   "source": "manual",
+   "edi": {
+    "code": "HE",
+    "segment": "PCD",
+    "nref": "100094"
+   }
+  },
+  {
+   "key": "24",
+   "label": "Dont TVA déductible sur importations hors produits pétroliers",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "0710",
+   "edi": {
+    "code": "HF",
+    "segment": "MOA",
+    "nref": "909864"
+   },
+   "part_of": "23"
+  },
+  {
+   "key": "2E",
+   "label": "Dont TVA déductible sur les produits pétroliers",
+   "frame": "B_deductible",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "0711",
+   "edi": {
+    "code": "HL",
+    "segment": "MOA",
+    "nref": "910763"
+   },
+   "part_of": "23"
+  },
+  {
+   "key": "25",
+   "label": "Crédit de TVA (ligne 23 – ligne 16)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "0705",
+   "edi": {
+    "code": "JA",
+    "segment": "MOA",
+    "nref": "100096"
+   },
+   "formula": {
+    "add": [
+     "23"
+    ],
+    "subtract": [
+     "16"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "TD",
+   "label": "TVA due (ligne 16 – ligne 23)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8900",
+   "edi": {
+    "code": "KA",
+    "segment": "MOA",
+    "nref": "100099"
+   },
+   "formula": {
+    "add": [
+     "16"
+    ],
+    "subtract": [
+     "23"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "X1",
+   "label": "Accise sur l'électricité – crédit imputé sur la TVA",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8100",
+   "edi": {
+    "code": "MJ",
+    "segment": "MOA",
+    "nref": "912235"
+   }
+  },
+  {
+   "key": "X2",
+   "label": "Accise sur les gaz naturels – crédit imputé sur la TVA",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8101",
+   "edi": {
+    "code": "MK",
+    "segment": "MOA",
+    "nref": "912236"
+   }
+  },
+  {
+   "key": "X3",
+   "label": "Accise sur les charbons – crédit imputé sur la TVA",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8102",
+   "edi": {
+    "code": "ML",
+    "segment": "MOA",
+    "nref": "912237"
+   }
+  },
+  {
+   "key": "XA",
+   "label": "Accise sur les autres produits énergétiques – crédit imputé sur la TVA",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8105",
+   "edi": {
+    "code": "NW",
+    "segment": "MOA",
+    "nref": "913745"
+   }
+  },
+  {
+   "key": "M1",
+   "label": "Majoration de l'accise sur l'électricité – crédit imputé sur la TVA",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8200",
+   "edi": {
+    "code": "XR",
+    "segment": "MOA",
+    "nref": "913951"
+   }
+  },
+  {
+   "key": "M2",
+   "label": "Majoration de l'accise sur les gaz naturels – crédit imputé sur la TVA",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8201",
+   "edi": {
+    "code": "XV",
+    "segment": "MOA",
+    "nref": "913955"
+   }
+  },
+  {
+   "key": "M3",
+   "label": "Majoration de l'accise sur les charbons – crédit imputé sur la TVA",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8202",
+   "edi": {
+    "code": "XZ",
+    "segment": "MOA",
+    "nref": "913959"
+   }
+  },
+  {
+   "key": "Y1",
+   "label": "Accise sur l'électricité – reliquat de crédit à rembourser",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8110",
+   "edi": {
+    "code": "MP",
+    "segment": "MOA",
+    "nref": "912239"
+   }
+  },
+  {
+   "key": "Y2",
+   "label": "Accise sur les gaz naturels – reliquat de crédit à rembourser",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8111",
+   "edi": {
+    "code": "MQ",
+    "segment": "MOA",
+    "nref": "912240"
+   }
+  },
+  {
+   "key": "Y3",
+   "label": "Accise sur les charbons – reliquat de crédit à rembourser",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8112",
+   "edi": {
+    "code": "MR",
+    "segment": "MOA",
+    "nref": "912241"
+   }
+  },
+  {
+   "key": "YA",
+   "label": "Accise sur les autres produits énergétiques – reliquat de crédit à rembourser",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8115",
+   "edi": {
+    "code": "NX",
+    "segment": "MOA",
+    "nref": "913746"
+   }
+  },
+  {
+   "key": "M4",
+   "label": "Majoration de l'accise sur l'électricité – reliquat de crédit à rembourser",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8210",
+   "edi": {
+    "code": "XS",
+    "segment": "MOA",
+    "nref": "913952"
+   }
+  },
+  {
+   "key": "M5",
+   "label": "Majoration de l'accise sur les gaz naturels – reliquat de crédit à rembourser",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8211",
+   "edi": {
+    "code": "XW",
+    "segment": "MOA",
+    "nref": "913956"
+   }
+  },
+  {
+   "key": "M6",
+   "label": "Majoration de l'accise sur les charbons – reliquat de crédit à rembourser",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8212",
+   "edi": {
+    "code": "YA",
+    "segment": "MOA",
+    "nref": "913960"
+   }
+  },
+  {
+   "key": "Z1",
+   "label": "Accise sur l'électricité – taxe due",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8120",
+   "edi": {
+    "code": "NG",
+    "segment": "MOA",
+    "nref": "912939"
+   }
+  },
+  {
+   "key": "Z2",
+   "label": "Accise sur les gaz naturels – taxe due",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8121",
+   "edi": {
+    "code": "NH",
+    "segment": "MOA",
+    "nref": "912940"
+   }
+  },
+  {
+   "key": "Z3",
+   "label": "Accise sur les charbons – taxe due",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8122",
+   "edi": {
+    "code": "NJ",
+    "segment": "MOA",
+    "nref": "912941"
+   }
+  },
+  {
+   "key": "ZB",
+   "label": "Accise sur le gazole non routier agricole – taxe due",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8125",
+   "edi": {
+    "code": "NY",
+    "segment": "MOA",
+    "nref": "913747"
+   }
+  },
+  {
+   "key": "M7",
+   "label": "Majoration de l'accise sur l'électricité – taxe due",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8220",
+   "edi": {
+    "code": "XT",
+    "segment": "MOA",
+    "nref": "913953"
+   }
+  },
+  {
+   "key": "M8",
+   "label": "Majoration de l'accise sur les gaz naturels – taxe due",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8221",
+   "edi": {
+    "code": "XX",
+    "segment": "MOA",
+    "nref": "913957"
+   }
+  },
+  {
+   "key": "M9",
+   "label": "Majoration de l'accise sur les charbons – taxe due",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8222",
+   "edi": {
+    "code": "YB",
+    "segment": "MOA",
+    "nref": "913961"
+   }
+  },
+  {
+   "key": "Xa-1",
+   "label": "Accise sur l'électricité – crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "NM",
+    "segment": "MOA",
+    "nref": "912935"
+   }
+  },
+  {
+   "key": "Xa-2",
+   "label": "Accise sur les gaz naturels – crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "NK",
+    "segment": "MOA",
+    "nref": "912936"
+   }
+  },
+  {
+   "key": "Xa-3",
+   "label": "Accise sur les charbons – crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "NL",
+    "segment": "MOA",
+    "nref": "912937"
+   }
+  },
+  {
+   "key": "Xa-A",
+   "label": "Accise sur les autres produits énergétiques – crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "NV",
+    "segment": "MOA",
+    "nref": "913744"
+   }
+  },
+  {
+   "key": "Xa-M1",
+   "label": "Majoration de l'accise sur l'électricité – crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "NZ",
+    "segment": "MOA",
+    "nref": "913950"
+   }
+  },
+  {
+   "key": "Xa-M2",
+   "label": "Majoration de l'accise sur les gaz naturels – crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "XU",
+    "segment": "MOA",
+    "nref": "913954"
+   }
+  },
+  {
+   "key": "Xa-M3",
+   "label": "Majoration de l'accise sur les charbons – crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "XY",
+    "segment": "MOA",
+    "nref": "913958"
+   }
+  },
+  {
+   "key": "X4",
+   "label": "Total du crédit imputé sur la TVA (X1 + X2 + X3 + XA + M1 + M2 + M3)",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "MM",
+    "segment": "MOA",
+    "nref": "912252"
+   },
+   "formula": {
+    "add": [
+     "X1",
+     "X2",
+     "X3",
+     "XA",
+     "M1",
+     "M2",
+     "M3"
+    ]
+   }
+  },
+  {
+   "key": "Y4",
+   "label": "Total du reliquat de crédit à rembourser (Y1 + Y2 + Y3 + YA + M4 + M5 + M6)",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "MS",
+    "segment": "MOA",
+    "nref": "912253"
+   },
+   "formula": {
+    "add": [
+     "Y1",
+     "Y2",
+     "Y3",
+     "YA",
+     "M4",
+     "M5",
+     "M6"
+    ]
+   }
+  },
+  {
+   "key": "Z4",
+   "label": "Total de la taxe due (Z1 + Z2 + Z3 + ZB + M7 + M8 + M9)",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "MX",
+    "segment": "MOA",
+    "nref": "912254"
+   },
+   "formula": {
+    "add": [
+     "Z1",
+     "Z2",
+     "Z3",
+     "ZB",
+     "M7",
+     "M8",
+     "M9"
+    ]
+   }
+  },
+  {
+   "key": "Xa",
+   "label": "Total du crédit constaté",
+   "frame": "excise",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "NB",
+    "segment": "MOA",
+    "nref": "912251"
+   },
+   "formula": {
+    "add": [
+     "Xa-1",
+     "Xa-2",
+     "Xa-3",
+     "Xa-A",
+     "Xa-M1",
+     "Xa-M2",
+     "Xa-M3"
+    ]
+   }
+  },
+  {
+   "key": "26",
+   "label": "Remboursement de crédit de TVA demandé sur formulaire n° 3519",
+   "frame": "result",
+   "kind": "amount",
+   "source": "computed",
+   "paper_code": "8002",
+   "edi": {
+    "code": "JB",
+    "segment": "MOA",
+    "nref": "100097"
+   }
+  },
+  {
+   "key": "AA",
+   "label": "Crédit de TVA transféré à la société tête de groupe sur la déclaration récapitulative 3310-CA3G",
+   "frame": "result",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "8005",
+   "edi": {
+    "code": "KJ",
+    "segment": "MOA",
+    "nref": "902351"
+   }
+  },
+  {
+   "key": "27",
+   "label": "Crédit de TVA à reporter (ligne 25 – ligne 26), à reporter ligne 22 de la prochaine déclaration",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8003",
+   "edi": {
+    "code": "JC",
+    "segment": "MOA",
+    "nref": "100098"
+   },
+   "formula": {
+    "add": [
+     "25"
+    ],
+    "subtract": [
+     "26",
+     "AA"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "X5",
+   "label": "Crédit d'accise sur les énergies des consommateurs imputé sur la TVA (report de la ligne X4)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8103",
+   "edi": {
+    "code": "MN",
+    "segment": "MOA",
+    "nref": "912238"
+   },
+   "formula": {
+    "add": [
+     "X4"
+    ],
+    "ceiling": "TD"
+   }
+  },
+  {
+   "key": "28",
+   "label": "TVA nette due (ligne TD – ligne X5)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8901",
+   "edi": {
+    "code": "ND",
+    "segment": "MOA",
+    "nref": "912255"
+   },
+   "formula": {
+    "add": [
+     "TD"
+    ],
+    "subtract": [
+     "X5"
+    ],
+    "floor": 0
+   }
+  },
+  {
+   "key": "29",
+   "label": "Taxes assimilées calculées sur l'annexe n° 3310-A",
+   "frame": "result",
+   "kind": "amount",
+   "source": "annex",
+   "paper_code": "9979",
+   "edi": {
+    "code": "KB",
+    "segment": "MOA",
+    "nref": "100100"
+   }
+  },
+  {
+   "key": "Y5",
+   "label": "Remboursement de reliquat d'accise sur les énergies demandé par les consommateurs (report de la ligne Y4)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8113",
+   "edi": {
+    "code": "MT",
+    "segment": "MOA",
+    "nref": "912242"
+   }
+  },
+  {
+   "key": "Y6",
+   "label": "Remboursement de reliquat d'accise sur les énergies transféré à la société tête de groupe (report de la ligne Y4)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "unsupported",
+   "paper_code": "8114",
+   "edi": {
+    "code": "MH",
+    "segment": "MOA",
+    "nref": "912243"
+   }
+  },
+  {
+   "key": "Z5",
+   "label": "Total de l'accise sur les énergies dû par les consommateurs (report de la ligne Z4)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "8123",
+   "edi": {
+    "code": "NC",
+    "segment": "MOA",
+    "nref": "912247"
+   },
+   "formula": {
+    "add": [
+     "Z4"
+    ]
+   }
+  },
+  {
+   "key": "AB",
+   "label": "Total à payer acquitté par la société tête de groupe sur la déclaration récapitulative 3310-CA3G (lignes 28 + 29 + Z5)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "manual",
+   "paper_code": "9991",
+   "edi": {
+    "code": "KL",
+    "segment": "MOA",
+    "nref": "902352"
+   }
+  },
+  {
+   "key": "32",
+   "label": "Total à payer (lignes 28 + 29 + Z5 – AB)",
+   "frame": "result",
+   "kind": "amount",
+   "source": "total",
+   "paper_code": "9992",
+   "edi": {
+    "code": "KE",
+    "segment": "MOA",
+    "nref": "100103"
+   },
+   "formula": {
+    "add": [
+     "28",
+     "29",
+     "Z5"
+    ],
+    "subtract": [
+     "AB"
+    ],
+    "floor": 0
+   }
+  }
+ ]
+}
