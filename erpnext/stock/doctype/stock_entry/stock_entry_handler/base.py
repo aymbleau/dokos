@@ -3,6 +3,9 @@ from frappe import _
 from frappe.utils import flt
 
 from erpnext.manufacturing.doctype.bom.bom import get_backflush_based_on
+from erpnext.manufacturing.doctype.production_plan.work_order_quantities import (
+	ProductionPlanWorkOrderQuantities,
+)
 
 
 class BaseStockEntry:
@@ -39,3 +42,7 @@ class BaseStockEntry:
 
 		if msg:
 			frappe.throw(msg)
+
+	def _lock_production_plan_row(self):
+		if self.wo_doc and self.wo_doc.production_plan:
+			ProductionPlanWorkOrderQuantities(self.wo_doc.production_plan).lock_plan_row(self.wo_doc)

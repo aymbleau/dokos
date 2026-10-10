@@ -756,6 +756,7 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 
 	def _update_work_order_on_manufacture(self):
 		self._validate_work_order()
+		self._lock_production_plan_row()
 		if self.doc.fg_completed_qty:
 			self.wo_doc.run_method("update_work_order_qty")
 		self.wo_doc.run_method("update_status")
