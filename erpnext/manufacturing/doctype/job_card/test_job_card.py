@@ -2560,8 +2560,11 @@ class TestJobCard(ERPNextTestSuite):
 			{"secondary_item_type": None, "valuation_type": "Valuation Rate"},
 		)
 
+		# @dokos: on v5-dev the secondary item logic lives in the Manufacture handler
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import ManufactureStockEntry
+
 		stock_entry = frappe.get_doc({"doctype": "Stock Entry", "work_order": self.work_order.name})
-		used_secondary_items = stock_entry.get_used_secondary_items()
+		used_secondary_items = ManufactureStockEntry(stock_entry).get_used_secondary_items()
 		self.assertEqual(used_secondary_items[("_Test Item", "Scrap")], 2)
 
 	def test_secondary_items_from_multiple_boms_stay_separate(self):
