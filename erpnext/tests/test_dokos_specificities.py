@@ -4759,6 +4759,8 @@ class TestDokosStockEntryWorkOrderUpdate(ERPNextTestSuite):
 		handler._wo_doc = SimpleNamespace(
 			docstatus=1,
 			status="Completed",
+			# no Production Plan: the handler locks the plan row only for a planned Work Order
+			production_plan=None,
 			operations=[{"operation": "_Test Operation"}],
 			run_method=lambda method, *args: calls.append(method),
 		)
