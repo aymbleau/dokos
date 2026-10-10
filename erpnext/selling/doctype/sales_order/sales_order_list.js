@@ -11,7 +11,24 @@ frappe.listview_settings["Sales Order"] = {
 		"order_type",
 		"skip_delivery_note",
 		"name",
+		"amount_to_collect", // @dokos
+		"collection_status", // @dokos
 	],
+	formatters: {
+		// @dokos: the amount still owed, flagged when it is overdue or a payment link is out
+		amount_to_collect(value, df, doc) {
+			if (doc.docstatus !== 1) return "";
+			if (doc.collection_status === "Paid") {
+				return `<span class="text-muted">${__("Paid")}</span>`;
+			}
+			const amount = frappe.format(value, df, { only_value: true }, doc);
+			const flagged = ["Overdue", "Requested"].includes(doc.collection_status);
+			const pill = flagged
+				? erpnext.dokos.ui.pill.html({ status: doc.collection_status, size: "sm" })
+				: "";
+			return `<span class="tabular-nums">${amount}</span> ${pill}`;
+		},
+	},
 	get_indicator: function (doc) {
 		if (doc.status === "Closed") {
 			// Closed
@@ -109,6 +126,28 @@ frappe.listview_settings["Sales Order"] = {
 							["Sales Order", "status", "!=", "Closed"],
 							["Sales Order", "docstatus", "=", 1],
 						],
+					},
+					{
+						// @dokos: what customers still owe on submitted orders, in company currency
+						id: "to_collect",
+						label: __("To Collect"),
+						color: "#7c3aed",
+						bg: "#ede9fe",
+						icon: "wallet",
+						aggregate_field: "base_amount_to_collect",
+						filters: [
+							["Sales Order", "amount_to_collect", ">", 0],
+							["Sales Order", "docstatus", "=", 1],
+						],
+					},
+					{
+						id: "payment_overdue",
+						label: __("Payment Overdue"),
+						color: "#dc2626",
+						bg: "#fee2e2",
+						icon: "alarm-clock",
+						aggregate_field: "base_amount_to_collect",
+						filters: [["Sales Order", "collection_status", "=", "Overdue"]],
 					},
 					{
 						field: "status",

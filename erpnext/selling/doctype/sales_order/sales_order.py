@@ -26,6 +26,7 @@ from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
 	validate_against_blanket_order,
 )
 from erpnext.selling.doctype.customer.customer import check_credit_limit
+from erpnext.selling.doctype.sales_order.payment_collection import update_sales_order_collection
 from erpnext.selling.doctype.sales_order.services.delivery_schedule import DeliveryScheduleService
 from erpnext.selling.doctype.sales_order.services.reservation import SalesOrderStockReservation
 from erpnext.selling.doctype.sales_order.services.status import StatusService
@@ -79,9 +80,11 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 			"Not Requested", "Requested", "Partially Paid", "Fully Paid", "Pending", "Failed"
 		]
 		amended_from: DF.Link | None
+		amount_to_collect: DF.Currency
 		amount_eligible_for_commission: DF.Currency
 		apply_discount_on: DF.Literal["", "Grand Total", "Net Total"]
 		auto_repeat: DF.Link | None
+		base_amount_to_collect: DF.Currency
 		base_discount_amount: DF.Currency
 		base_grand_total: DF.Currency
 		base_in_words: DF.Data | None
@@ -91,6 +94,8 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		base_total: DF.Currency
 		base_total_taxes_and_charges: DF.Currency
 		billing_status: DF.Literal["Not Billed", "Fully Billed", "Partly Billed", "Closed"]
+		collected_amount: DF.Currency
+		collection_status: DF.Literal["", "Unpaid", "Requested", "Partly Paid", "Overdue", "Paid"]
 		commission_rate: DF.Float
 		company: DF.Link
 		company_address: DF.Link | None
@@ -147,6 +152,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		payment_schedule: DF.Table[PaymentSchedule]
 		payment_terms_template: DF.Link | None
 		per_billed: DF.Percent
+		per_collected: DF.Percent
 		per_delivered: DF.Percent
 		per_picked: DF.Percent
 		plc_conversion_rate: DF.Float
@@ -157,6 +163,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		project: DF.Link | None
 		recurrence_period: DF.Link | None
 		represents_company: DF.Link | None
+		requested_amount: DF.Currency
 		reserve_stock: DF.Check
 		rounded_total: DF.Currency
 		rounding_adjustment: DF.Currency
@@ -572,6 +579,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 			self.update_status("Closed")
 
 		self.make_subscription()  # @dokos
+		update_sales_order_collection([self.name])  # @dokos
 
 	def on_cancel(self):
 		self.ignore_linked_doctypes = (
@@ -595,6 +603,16 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		self.update_prevdoc_status("cancel")
 
 		self.db_set("status", "Cancelled")
+		# @dokos: a cancelled order is no longer owed
+		self.db_set(
+			{
+				"collection_status": "",
+				"amount_to_collect": 0,
+				"base_amount_to_collect": 0,
+				"requested_amount": 0,
+			},
+			update_modified=False,
+		)
 
 		self.update_blanket_order()
 		self.cancel_stock_reservation_entries()
@@ -667,6 +685,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		self.calculate_commission()
 		self.calculate_contribution()
 		self.check_credit_limit()
+		update_sales_order_collection([self.name])  # @dokos: totals change on update items
 
 	def before_update_after_submit(self):
 		self.validate_po()

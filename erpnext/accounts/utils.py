@@ -2269,6 +2269,11 @@ def update_voucher_outstanding(voucher_type, voucher_no, account, party_type, pa
 	ref_doc.set_status(update=True)
 	ref_doc.notify_update()
 
+	if voucher_type == "Sales Invoice":  # @dokos: keep the orders' amount to collect in step
+		from erpnext.selling.doctype.sales_order.payment_collection import update_collection_of_invoice
+
+		update_collection_of_invoice(voucher_no)
+
 
 def delink_original_entry(pl_entry, partial_cancel=False):
 	if not pl_entry:

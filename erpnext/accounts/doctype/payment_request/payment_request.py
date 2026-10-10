@@ -293,6 +293,7 @@ class PaymentRequest(Document):
 
 	def on_submit(self):
 		self.update_reference_advance_payment_status()
+		self.update_reference_collection()  # @dokos
 
 	def _process_v2_gateway(self):
 		"""Process payment using the new PaymentController interface (v2 gateways)."""
@@ -467,6 +468,7 @@ class PaymentRequest(Document):
 		self.check_if_payment_entry_exists()
 		self.set_as_cancelled()
 		self.update_reference_advance_payment_status()
+		self.update_reference_collection()  # @dokos
 
 		advance_payment_doctypes = frappe.get_hooks("advance_payment_receivable_doctypes") + frappe.get_hooks(
 			"advance_payment_payable_doctypes"
@@ -998,6 +1000,13 @@ class PaymentRequest(Document):
 
 	def set_failed(self):
 		self.db_set("status", "Failed")
+		self.update_reference_collection()  # @dokos
+
+	def update_reference_collection(self):  # @dokos
+		"""Refresh the requested amount shown on the Sales Order behind this request."""
+		from erpnext.selling.doctype.sales_order.payment_collection import update_collection_of_reference
+
+		update_collection_of_reference(self.reference_doctype, self.reference_name)
 
 	# --- v2 PaymentReferenceDocument protocol (payments app) ---
 	# Explicit contract the v2 PaymentController calls, replacing the duck-typed

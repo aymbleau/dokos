@@ -27,6 +27,7 @@ from erpnext.accounts.party import get_due_date, get_party_account
 from erpnext.accounts.utils import pre_submit_validation, update_voucher_outstanding
 from erpnext.controllers.accounts_controller import validate_account_head
 from erpnext.controllers.selling_controller import SellingController
+from erpnext.selling.doctype.sales_order.payment_collection import update_collection_of_invoice
 from erpnext.setup.doctype.company.company import update_company_current_month_sales
 from erpnext.stock.doctype.delivery_note.services.billing_status import (
 	update_billed_amount_based_on_so,
@@ -534,6 +535,7 @@ class SalesInvoice(SellingController):
 
 		self.process_common_party_accounting()
 		self.update_billed_qty_in_scio()
+		update_collection_of_invoice(self.name)  # @dokos
 
 	def before_cancel(self):
 		POSService(self).check_if_created_using_pos_and_pos_closing_entry_generated()
@@ -623,6 +625,7 @@ class SalesInvoice(SellingController):
 			POSService(self).cancel_pos_invoice_credit_note_generated_during_sales_invoice_mode()
 
 		self.update_billed_qty_in_scio()
+		update_collection_of_invoice(self.name)  # @dokos
 
 	def update_status_updater_args(self):
 		if not cint(self.update_stock):
