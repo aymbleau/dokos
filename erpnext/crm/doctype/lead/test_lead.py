@@ -41,12 +41,14 @@ class TestLead(ERPNextTestSuite):
 			self.assertEqual(contact_doc.has_link(customer.doctype, customer.name), True)
 
 	def test_customer_from_lead_keeps_records_the_user_cannot_write(self):
-		from erpnext.buying.test_utils import create_user_with_roles
 		from erpnext.crm.doctype.lead.lead import make_customer
 		from erpnext.crm.doctype.opportunity.test_opportunity import make_opportunity
 
+		# @dokos: erpnext.buying.test_utils.create_user_with_roles is develop-only; use v5's helper
+		from erpnext.tests.permission_test_utils import make_fenced_user
+
 		user = "_test_lead_master_manager@example.com"
-		create_user_with_roles(user, "Sales Master Manager")
+		make_fenced_user(user, ["Sales Master Manager"])
 		lead = make_lead()
 		opportunity = make_opportunity(opportunity_from="Lead", lead=lead.name)
 		customer = make_customer(lead.name)
