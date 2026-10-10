@@ -6,7 +6,7 @@ import json
 from collections import defaultdict
 
 import frappe
-from frappe import _, _dict, bold, qb, throw
+from frappe import _, bold, qb, throw
 from frappe.automation.doctype.auto_repeat.auto_repeat import month_map
 from frappe.contacts.doctype.address.address import get_address_display
 from frappe.model.workflow import get_workflow_name, is_transition_condition_satisfied
@@ -19,7 +19,6 @@ from frappe.utils import (
 	add_months,
 	cint,
 	comma_and,
-	cstr,
 	date_diff,
 	flt,
 	fmt_money,
