@@ -164,10 +164,178 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 			)
 		)
 		self.assertEqual(lines[LINE_B2]["base_amount"], 1000)
-		self.assertEqual(lines[LINE_17]["tax_amount"], 200)
 		self.assertEqual(lines[LINE_20]["tax_amount"], 200)
-		# cash-neutral: nothing on a rate line
+		# the VAT due sits on its rate line; 17 repeats it ("dont TVA sur acquisitions
+		# intracommunautaires" is a share of line 16, not a line of its own)
+		self.assertEqual(lines[LINE_08]["base_amount"], 1000)
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+		self.assertEqual(lines[LINE_17]["tax_amount"], 200)
+
+	def reverse_charge_lines(self, classification, account_number="445718", rate=20.0):
+		return lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"account_number": account_number,
+							"tax_rate": rate,
+							"taxable_amount": 1000,
+							"tax_amount": 1000 * rate / 100,
+							"classification": classification,
+							"autoliquidation": True,
+						}
+					]
+				)
+			)
+		)
+
+	def sale_lines(self, classification, tax_amount=0.0, rate=0.0):
+		return lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"tax_rate": rate,
+							"taxable_amount": 1000,
+							"tax_amount": tax_amount,
+							"classification": classification,
+						}
+					]
+				)
+			)
+		)
+
+	def test_one_tax_category_serves_sales_and_purchases(self):
+		"""``EU goods`` is an intra-EU delivery for a sale and an acquisition for a purchase."""
+		sale = self.sale_lines("EU goods")
+		self.assertEqual(sale["F2"]["base_amount"], 1000)
+		self.assertNotIn(LINE_B2, sale)
+
+		purchase = self.reverse_charge_lines("EU goods")
+		self.assertEqual(purchase[LINE_B2]["base_amount"], 1000)
+		self.assertEqual(purchase[LINE_08]["tax_amount"], 200)
+		self.assertEqual(purchase[LINE_17]["tax_amount"], 200)
+		self.assertNotIn("F2", purchase)
+		self.assertNotIn(LINE_UNMAPPED, purchase)
+
+	def test_eu_services_bought_go_to_a3_and_sold_to_e2(self):
+		purchase = self.reverse_charge_lines("EU services")
+		self.assertEqual(purchase["A3"]["base_amount"], 1000)
+		self.assertEqual(purchase[LINE_08]["tax_amount"], 200)
+		# line 17 is for the acquisitions of goods only
+		self.assertNotIn(LINE_17, purchase)
+
+		self.assertEqual(self.sale_lines("EU services")["E2"]["base_amount"], 1000)
+
+	def test_imports_have_their_own_lines(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 1000,
+							"tax_amount": 200,
+							"classification": "Import",
+							"autoliquidation": True,
+						},
+						{
+							"tax_rate": 5.5,
+							"taxable_amount": 200,
+							"tax_amount": 11,
+							"classification": "Import",
+							"autoliquidation": True,
+						},
+					],
+					deductible=[
+						{"account_number": "445663", "tax_amount": 211, "classification": "Import"},
+						{"account_number": "445660", "tax_amount": 80},
+					],
+				)
+			)
+		)
+		self.assertEqual(lines["A4"]["base_amount"], 1200)
+		self.assertEqual(lines["I1"]["base_amount"], 1000)
+		self.assertEqual(lines["I1"]["tax_amount"], 200)
+		self.assertEqual(lines["I4"]["tax_amount"], 11)
+		# not on the lines of the sales, not on line 17
 		self.assertNotIn(LINE_08, lines)
+		self.assertNotIn(LINE_17, lines)
+		# deductible on 20, the import share repeated on 24
+		self.assertEqual(lines[LINE_20]["tax_amount"], 291)
+		self.assertEqual(lines["24"]["tax_amount"], 211)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 291)
+
+	def test_domestic_reverse_charge(self):
+		buyer = self.reverse_charge_lines("Domestic reverse charge")
+		self.assertEqual(buyer["A2"]["base_amount"], 1000)
+		self.assertEqual(buyer[LINE_08]["tax_amount"], 200)
+		# the seller invoices without VAT
+		self.assertEqual(self.sale_lines("Domestic reverse charge")["E2"]["base_amount"], 1000)
+
+	def test_a_reverse_charge_left_on_the_default_classification_reads_the_account(self):
+		"""``Domestic`` is the default of the field: the PCG account tells the two cases apart."""
+		self.assertIn(LINE_B2, self.reverse_charge_lines("Domestic", account_number="445200"))
+		self.assertIn("A2", self.reverse_charge_lines("Domestic", account_number="445718"))
+
+	def test_purchases_from_a_non_established_supplier_go_to_b4(self):
+		lines = self.reverse_charge_lines("Non-established supplier")
+		self.assertEqual(lines["B4"]["base_amount"], 1000)
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+
+	def test_distance_sales_monaco_and_franchise_purchases(self):
+		self.assertEqual(self.sale_lines("EU distance sales")["E3"]["base_amount"], 1000)
+
+		monaco = self.sale_lines("Monaco", tax_amount=200, rate=20.0)
+		self.assertEqual(monaco[LINE_A1]["base_amount"], 1000)
+		self.assertEqual(monaco[LINE_08]["tax_amount"], 200)
+		self.assertEqual(monaco["18"]["tax_amount"], 200)
+
+		franchise = lines_by_code(
+			build_lines(
+				frappe._dict(
+					untaxed_purchases=[{"classification": "Franchise purchases", "taxable_amount": 700}]
+				)
+			)
+		)
+		self.assertEqual(franchise["F6"]["base_amount"], 700)
+
+	def test_a_classification_in_the_wrong_direction_is_to_be_allocated(self):
+		# an export has no reverse charge, an import is not a sale
+		self.assertIn(LINE_UNMAPPED, self.reverse_charge_lines("Export"))
+		self.assertIn(LINE_UNMAPPED, self.sale_lines("Import", tax_amount=200, rate=20.0))
+
+	def test_the_bases_of_cadre_a_equal_the_bases_of_the_rate_lines(self):
+		"""The DGFiP check: taxed operations (cadre A) = bases of the VAT due (cadre B)."""
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 20.0, "taxable_amount": 5000, "tax_amount": 1000},
+						{"tax_rate": 5.5, "taxable_amount": 400, "tax_amount": 22},
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 600,
+							"tax_amount": 120,
+							"classification": "EU goods",
+							"autoliquidation": True,
+						},
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 300,
+							"tax_amount": 60,
+							"classification": "EU services",
+							"autoliquidation": True,
+						},
+						{"tax_rate": 0.0, "taxable_amount": 900, "tax_amount": 0, "classification": "Export"},
+					]
+				)
+			)
+		)
+		cadre_a = sum(lines[code]["base_amount"] for code in (LINE_A1, "A3", LINE_B2))
+		cadre_b = sum(lines[code]["base_amount"] for code in (LINE_08, LINE_09))
+		self.assertEqual(cadre_a, cadre_b)
+		self.assertEqual(cadre_a, 6300)
 
 	def test_deductible_fixed_assets_go_to_line_19(self):
 		lines = lines_by_code(

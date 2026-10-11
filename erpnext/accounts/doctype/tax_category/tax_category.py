@@ -21,7 +21,18 @@ class TaxCategory(Document):
 		receivable_accounts: DF.Table[PartyAccount]
 		title: DF.Data
 		vat_classification: DF.Literal[  # @dokos
-			"Domestic", "EU goods", "EU services", "Export", "Import", "Autoliquidation", "Not taxable"
+			"Domestic",
+			"EU goods",
+			"EU services",
+			"Export",
+			"Import",
+			"Autoliquidation",
+			"Not taxable",
+			"Domestic reverse charge",
+			"Non-established supplier",
+			"EU distance sales",
+			"Franchise purchases",
+			"Monaco",
 		]
 	# end: auto-generated types
 
