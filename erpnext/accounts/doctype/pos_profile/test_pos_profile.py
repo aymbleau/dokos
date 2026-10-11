@@ -80,6 +80,41 @@ class TestPOSProfile(ERPNextTestSuite):
 
 			self.assertEqual(pos_profile.disabled, 1)
 
+	def test_item_group_names_are_escaped_in_pos_queries(self):
+		"""get_item_groups() returns raw names; the POS page queries must quote them themselves."""
+		from erpnext.selling.page.point_of_sale.point_of_sale import (
+			get_item_group_condition,
+			get_items,
+			item_group_query,
+		)
+
+		group_name = "_Test POS Group' OR '1'='1"
+		if not frappe.db.exists("Item Group", group_name):
+			frappe.get_doc(
+				{
+					"doctype": "Item Group",
+					"item_group_name": group_name,
+					"parent_item_group": "All Item Groups",
+				}
+			).insert()
+
+		make_pos_profile(name="_Test POS Profile Escaping")
+		pos_profile = frappe.get_doc("POS Profile", "_Test POS Profile Escaping")
+		pos_profile.append("item_groups", {"item_group": group_name})
+		pos_profile.save()
+
+		rows = item_group_query("Item Group", "", "name", 0, 20, {"pos_profile": pos_profile.name})
+		self.assertEqual([row[0] for row in rows], [group_name])
+
+		self.assertEqual(
+			get_item_group_condition(pos_profile.name),
+			f"and item.item_group in ({frappe.db.escape(group_name)})",
+		)
+
+		# the restriction holds: no item is in that group, so the selector is empty
+		items = get_items(0, 20, "_Test Price List", "All Item Groups", pos_profile.name)
+		self.assertFalse(items)
+
 
 def get_customers_list(pos_profile=None):
 	if pos_profile is None:
