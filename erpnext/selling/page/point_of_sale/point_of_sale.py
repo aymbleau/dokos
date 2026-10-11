@@ -303,23 +303,25 @@ def get_item_group_condition(pos_profile):
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
 def item_group_query(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
-	cond = "1=1"
-	values = {"txt": "%%%s%%" % txt}
-	pos_profile = filters.get("pos_profile")
+	item_group = DocType("Item Group")
+	query = (
+		frappe.qb.from_(item_group)
+		.select(item_group.name)
+		.distinct()
+		.where(item_group.name.like(f"%{txt}%"))
+		.limit(cint(page_len))
+		.offset(cint(start))
+	)
 
+	pos_profile = filters.get("pos_profile")
 	if pos_profile:
 		item_groups = get_item_groups(pos_profile)
 
 		if item_groups:
-			# get_item_groups() returns raw names: bind them, never paste them in the SQL text
-			cond = "name in %(item_groups)s"
-			values["item_groups"] = tuple(item_groups)
+			# get_item_groups() returns raw names: the query builder binds them
+			query = query.where(item_group.name.isin(item_groups))
 
-	return frappe.db.sql(
-		f""" select distinct name from `tabItem Group`
-			where {cond} and (name like %(txt)s) limit {cint(page_len)} offset {cint(start)}""",
-		values,
-	)
+	return query.run()
 
 
 @frappe.whitelist()

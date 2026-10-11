@@ -88,6 +88,9 @@ class TestPOSProfile(ERPNextTestSuite):
 			item_group_query,
 		)
 
+		# an earlier test of the class can leave the session on a cashier user
+		frappe.set_user("Administrator")
+
 		group_name = "_Test POS Group' OR '1'='1"
 		if not frappe.db.exists("Item Group", group_name):
 			frappe.get_doc(
