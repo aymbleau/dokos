@@ -522,6 +522,9 @@ Other
 Purchase Invoice hold (PR #57825)
 - an amendment does not inherit on_hold, so a held (and sealed, NF203) Purchase Invoice stays
   amendable; a plain draft still cannot be held -> HERE (TestDokosPurchaseInvoiceHoldAmendment)
+- is_paid / mode_of_payment / cash_bank_account stay no_copy on Purchase Invoice, so the debit
+  note of a paid invoice is not paid by itself (upstream copies them; the IRS 1099 test of
+  PR #59896 is adapted for it) -> HERE (TestDokosPurchaseInvoicePaidFieldsNoCopy)
 - purchase_invoice.mapper.make_payment_order (Payment Order "Get Payments from →
   Purchase Invoice"; dropped by the mapper-move refactor, no @dokos marker) -> HERE
   (TestDokosPaymentOrderFromPurchaseInvoice)
@@ -1137,6 +1140,7 @@ from erpnext.tests.dokos_specificities.projects import (
 )
 from erpnext.tests.dokos_specificities.purchase_invoice import (
 	TestDokosPurchaseInvoiceHoldAmendment,
+	TestDokosPurchaseInvoicePaidFieldsNoCopy,
 )
 from erpnext.tests.dokos_specificities.quality_management import TestDokosQualityManagement
 from erpnext.tests.dokos_specificities.regional import TestDokosFranceRegional
@@ -1296,6 +1300,7 @@ __all__ = [
 	"TestDokosProjectTasksFromSalesOrder",
 	"TestDokosPurchaseInvoiceExpenseAccount",
 	"TestDokosPurchaseInvoiceHoldAmendment",
+	"TestDokosPurchaseInvoicePaidFieldsNoCopy",
 	"TestDokosPyprojectDependencies",
 	"TestDokosQualityManagement",
 	"TestDokosQueryPaymentLedgerIsAdvance",

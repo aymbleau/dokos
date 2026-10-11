@@ -5,6 +5,9 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import json
+from pathlib import Path
+
 import frappe
 from frappe.utils import add_days, nowdate
 
@@ -51,3 +54,37 @@ class TestDokosPurchaseInvoiceHoldAmendment(ERPNextTestSuite):
 		pi.on_hold = 1
 
 		self.assertRaisesRegex(frappe.ValidationError, "can be held after submitting", pi.save)
+
+
+class TestDokosPurchaseInvoicePaidFieldsNoCopy(ERPNextTestSuite):
+	"""@dokos: the "paid at invoice" fields of a Purchase Invoice are never copied.
+
+	``is_paid``, ``mode_of_payment`` and ``cash_bank_account`` are ``no_copy`` on dokos and
+	are copied upstream. A duplicate, an amendment or a debit note built from a paid invoice
+	therefore books no cash movement unless the user marks it as paid. Upstream code and tests
+	that expect the debit note of a paid invoice to refund itself (IRS 1099, PR #59896) do not
+	hold here, and a Purchase Invoice JSON re-import silently drops the three flags.
+	"""
+
+	PAID_FIELDS = ("is_paid", "mode_of_payment", "cash_bank_account")
+
+	def test_paid_fields_are_no_copy(self):
+		# Assert the JSON source, not the meta: a meta assert stays green until migrate runs.
+		path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", "purchase_invoice"))
+		schema = json.loads((path / "purchase_invoice.json").read_text())
+		fields = {f["fieldname"]: f for f in schema["fields"]}
+
+		for fieldname in self.PAID_FIELDS:
+			with self.subTest(fieldname=fieldname):
+				self.assertEqual(fields[fieldname].get("no_copy"), 1)
+
+	def test_debit_note_of_a_paid_invoice_is_not_paid(self):
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+		from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+		pi = make_purchase_invoice(is_paid=1, cash_bank_account="Cash - _TC")
+		debit_note = make_return_doc("Purchase Invoice", pi.name)
+
+		self.assertFalse(debit_note.is_paid)
+		self.assertFalse(debit_note.cash_bank_account)
+		self.assertFalse(debit_note.mode_of_payment)
