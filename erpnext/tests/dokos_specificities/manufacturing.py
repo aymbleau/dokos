@@ -7,6 +7,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import ast
 import inspect
+import re
 import textwrap
 from pathlib import Path
 
@@ -368,12 +369,17 @@ class TestDokosBomSecondaryItemLegacyFields(ERPNextTestSuite):
 	them (it reads them behind ``frappe.db.has_column``). Any other live reference means
 	a backport was written against a base that predates the rename -- the read silently
 	returns ``None`` instead of raising, which is how MR !11846 stayed green locally.
+
+	The names are matched as whole identifiers: upstream #59885 added the gross profit
+	test ``test_undelivered_invoices_use_valuation_rate_of_their_date``, which only
+	contains one of them (MR !12555).
 	"""
 
 	LEGACY_FIELDS = ("is_legacy", "is_legacy_scrap_item", "use_valuation_rate")
 	ALLOWED = ("erpnext/patches/v16_0/set_secondary_item_valuation_type.py",)
 	# the guard suite itself names the dropped columns, in this class and in the catalog.
 	SKIPPED_DIRS = ("erpnext/tests/",)
+	LEGACY_FIELD_PATTERN = re.compile(r"(?<![A-Za-z0-9_])(%s)(?![A-Za-z0-9_])" % "|".join(LEGACY_FIELDS))
 
 	def test_no_live_reference_to_the_removed_columns(self):
 		app_root = Path(frappe.get_app_path("erpnext"))
@@ -389,9 +395,8 @@ class TestDokosBomSecondaryItemLegacyFields(ERPNextTestSuite):
 				continue
 
 			text = path.read_text(encoding="utf-8", errors="ignore")
-			for field in self.LEGACY_FIELDS:
-				if field in text:
-					offenders.append(f"{rel}: {field}")
+			for field in sorted(set(self.LEGACY_FIELD_PATTERN.findall(text))):
+				offenders.append(f"{rel}: {field}")
 
 		self.assertFalse(
 			offenders,
