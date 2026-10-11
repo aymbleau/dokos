@@ -1761,6 +1761,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 			is_internal_supplier = 0
 			return_against = None
 			project = None
+			accounting_journal = None  # @dokos
 
 			def __init__(self, is_return, defaults):
 				self.is_return = is_return
