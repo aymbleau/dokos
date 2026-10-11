@@ -719,6 +719,11 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
                                                     -> regional/france/tests/test_journal_entry_templates.py
 
+Regional (all countries)
+- erpnext.regional has no check_deletion_permission (Nepal deletion lock, dropped with its
+  on_trash hooks); the PR #59903 UAE VAT settings port pasted it back from the upstream base
+                                                             -> HERE (TestDokosFranceRegional)
+
 Financial statements (shared)
 - get_period_list falls back to the current fiscal year when none is given
   (dropped by the #54650 group-by-dimension port)            -> HERE (TestDokosPeriodListDefaultFiscalYear)

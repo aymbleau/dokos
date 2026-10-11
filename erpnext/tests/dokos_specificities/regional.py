@@ -114,3 +114,23 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			"@dokos: the JE template seeding must stay enqueued after commit — the VAT "
 			"accounts it needs are created after install_country_fixtures()",
 		)
+
+	def test_nepal_deletion_lock_stays_removed(self):
+		"""@dokos: erpnext.regional carries no check_deletion_permission and no doc_event calls it.
+
+		The fork dropped upstream's Nepal deletion lock (hooks.py: "@dokos: not needed"). The
+		frappe PR#59903 port (UAE VAT settings) appended rename_vat_settings to the module from
+		the upstream base and pasted the function back, with its get_region import."""
+		import erpnext.regional
+
+		self.assertFalse(
+			hasattr(erpnext.regional, "check_deletion_permission"),
+			"@dokos: check_deletion_permission was pasted back into erpnext/regional/__init__.py",
+		)
+		for doctype, events in frappe.get_hooks("doc_events").items():
+			for event, handlers in events.items():
+				self.assertNotIn(
+					"erpnext.regional.check_deletion_permission",
+					handlers,
+					f"@dokos: the Nepal deletion lock is hooked again on {doctype}.{event}",
+				)
