@@ -63,7 +63,10 @@ from erpnext.regional.france.vat_accounts import (
 )
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
+	EXONERATED_OPERATION_LINES,
 	LINE_21,
+	SALE_LINES,
+	UNTAXED_PURCHASE_LINES,
 	build_lines,
 )
 
@@ -523,6 +526,8 @@ class FranceTaxDeclarationPreparation(Document):
 			row = self.append(table if gl_entry.get("taxable_amount") else adjustments_table, {})
 			row.update(gl_entry)
 
+		self.append_untaxed_operations(side)
+
 		prefix = "deductible" if is_deductible else "collected"
 		self.set(f"{prefix}_taxable_amount", output["taxable_amount"])
 		self.set(f"{prefix}_tax_amount", output["tax_amount"])
@@ -534,6 +539,101 @@ class FranceTaxDeclarationPreparation(Document):
 		)
 		self.set(f"{prefix}_details", details)
 		return details
+
+	# ------------------------------------------------------------------ operations without VAT
+
+	def append_untaxed_operations(self, side: str) -> None:
+		"""Add the invoices without VAT of one side to its detail table.
+
+		An export, an intra-EU delivery or a purchase in franchise posts nothing on a VAT account,
+		so the ledger query above never sees it; the form still wants its base (E1, E2, E3, F2,
+		F6). The base is read from the invoice. The row points at the party entry of the invoice
+		(receivable or payable), which is stamped like every consumed entry: a late invoice then
+		rolls into the next declaration, and a declared one cannot be cancelled.
+		"""
+		is_deductible = side == "deductible"
+		table = "deductible_vat" if is_deductible else "collected_vat"
+
+		# the part of an invoice that did carry VAT is already in the table
+		taxed_base = defaultdict(float)
+		for row in self.get(table) or []:
+			taxed_base[(row.voucher_type, row.voucher_no)] += flt(row.taxable_amount)
+
+		seen = set()
+		for entry in self.get_untaxed_invoice_entries(side):
+			voucher = (entry.voucher_type, entry.voucher_no)
+			# several party entries (payment terms): the base goes on the first, all are stamped
+			base = 0.0 if voucher in seen else flt(entry.pop("base_net_total")) - taxed_base[voucher]
+			entry.pop("base_net_total", None)
+			seen.add(voucher)
+			entry.update(
+				{
+					"against": (entry.get("against") or "")[:140],
+					"tax_rate": 0.0,
+					"taxable_amount": flt(base, 2),
+					"vat_amount": 0.0,
+				}
+			)
+			self.append(table, entry)
+
+	def get_untaxed_invoice_entries(self, side: str) -> list[dict]:
+		"""Unstamped party entries of the invoices whose Tax Category carries no VAT."""
+		if not (self.company and self.period_end):
+			return []
+
+		if side == "deductible":
+			doctype, party_account, classifications = (
+				"Purchase Invoice",
+				"credit_to",
+				list(UNTAXED_PURCHASE_LINES),
+			)
+		else:
+			doctype, party_account, classifications = (
+				"Sales Invoice",
+				"debit_to",
+				[name for name, line in SALE_LINES.items() if line in EXONERATED_OPERATION_LINES],
+			)
+
+		categories = frappe.get_all(
+			"Tax Category", filters={"vat_classification": ("in", classifications)}, pluck="name"
+		)
+		if not categories:
+			return []
+
+		gl_entry = frappe.qb.DocType("GL Entry")
+		invoice = frappe.qb.DocType(doctype)
+		query = (
+			frappe.qb.from_(gl_entry)
+			.join(invoice)
+			.on(gl_entry.voucher_no == invoice.name)
+			.where(gl_entry.voucher_type == doctype)
+			.where(gl_entry.company == self.company)
+			.where(gl_entry.is_cancelled == 0)
+			.where(gl_entry.is_opening == "No")
+			.where(gl_entry.account == invoice[party_account])
+			.where(gl_entry.posting_date <= self.period_end)
+			.where(gl_entry.vat_declaration.isnull() | (gl_entry.vat_declaration == (self.name or "")))
+			.where(invoice.tax_category.isin(categories))
+		)
+		cutoff = self.get_vat_declared_until()
+		if cutoff:
+			query = query.where(gl_entry.posting_date > cutoff)
+		return (
+			query.select(
+				gl_entry.name.as_("gl_entry"),
+				gl_entry.accounting_entry_number,
+				gl_entry.posting_date.as_("date"),
+				gl_entry.remarks,
+				gl_entry.voucher_type,
+				gl_entry.voucher_no,
+				gl_entry.against,
+				gl_entry.account,
+				gl_entry.fiscal_year,
+				invoice.base_net_total,
+			)
+			.orderby(gl_entry.posting_date, gl_entry.name)
+			.run(as_dict=True)
+		)
 
 	def _split_invoice_entry(self, gl_entry, all_tax_accounts, account_numbers):
 		"""Split one invoice GL line per rate through ``item_tax_rate``, keeping adjustments."""
@@ -663,7 +763,7 @@ class FranceTaxDeclarationPreparation(Document):
 		return self._classifications[key]
 
 	def aggregate_rows(self, side: str) -> list[dict]:
-		"""Aggregate the stored detail rows of one side per (account, rate, classification)."""
+		"""Aggregate the stored detail rows of one side per (account, rate, classification, direction)."""
 		is_deductible = side == "deductible"
 		tables = (
 			("deductible_vat", "deductible_tax_adjustments")
@@ -677,7 +777,12 @@ class FranceTaxDeclarationPreparation(Document):
 		for table in tables:
 			for row in self.get(table) or []:
 				classification = self.get_classification(row.voucher_type, row.voucher_no)
-				key = (row.account, flt(row.tax_rate), classification)
+				# VAT collected on a purchase is VAT the buyer owes: a reverse charge, whatever
+				# the account it was booked on.
+				reverse_charge = row.account in autoliquidation_accounts or (
+					not is_deductible and row.voucher_type == "Purchase Invoice"
+				)
+				key = (row.account, flt(row.tax_rate), classification, reverse_charge)
 				entry = aggregated.setdefault(
 					key,
 					{
@@ -685,7 +790,7 @@ class FranceTaxDeclarationPreparation(Document):
 						"account_number": numbers.get(row.account),
 						"tax_rate": flt(row.tax_rate),
 						"classification": classification,
-						"autoliquidation": row.account in autoliquidation_accounts,
+						"autoliquidation": reverse_charge,
 						"taxable_amount": 0.0,
 						"tax_amount": 0.0,
 					},
@@ -787,6 +892,11 @@ class FranceTaxDeclarationPreparation(Document):
 					period_end=self.period_end,
 					collected=collected_rows,
 					deductible=deductible_rows,
+					untaxed_purchases=[
+						row
+						for row in deductible_rows
+						if row.get("classification") in UNTAXED_PURCHASE_LINES and not row.get("tax_amount")
+					],
 					credit_carried_in=credit_carried_in,
 					collected_total=collected_total,
 					deductible_total=deductible_total,

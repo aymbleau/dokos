@@ -164,10 +164,178 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 			)
 		)
 		self.assertEqual(lines[LINE_B2]["base_amount"], 1000)
-		self.assertEqual(lines[LINE_17]["tax_amount"], 200)
 		self.assertEqual(lines[LINE_20]["tax_amount"], 200)
-		# cash-neutral: nothing on a rate line
+		# the VAT due sits on its rate line; 17 repeats it ("dont TVA sur acquisitions
+		# intracommunautaires" is a share of line 16, not a line of its own)
+		self.assertEqual(lines[LINE_08]["base_amount"], 1000)
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+		self.assertEqual(lines[LINE_17]["tax_amount"], 200)
+
+	def reverse_charge_lines(self, classification, account_number="445718", rate=20.0):
+		return lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"account_number": account_number,
+							"tax_rate": rate,
+							"taxable_amount": 1000,
+							"tax_amount": 1000 * rate / 100,
+							"classification": classification,
+							"autoliquidation": True,
+						}
+					]
+				)
+			)
+		)
+
+	def sale_lines(self, classification, tax_amount=0.0, rate=0.0):
+		return lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"tax_rate": rate,
+							"taxable_amount": 1000,
+							"tax_amount": tax_amount,
+							"classification": classification,
+						}
+					]
+				)
+			)
+		)
+
+	def test_one_tax_category_serves_sales_and_purchases(self):
+		"""``EU goods`` is an intra-EU delivery for a sale and an acquisition for a purchase."""
+		sale = self.sale_lines("EU goods")
+		self.assertEqual(sale["F2"]["base_amount"], 1000)
+		self.assertNotIn(LINE_B2, sale)
+
+		purchase = self.reverse_charge_lines("EU goods")
+		self.assertEqual(purchase[LINE_B2]["base_amount"], 1000)
+		self.assertEqual(purchase[LINE_08]["tax_amount"], 200)
+		self.assertEqual(purchase[LINE_17]["tax_amount"], 200)
+		self.assertNotIn("F2", purchase)
+		self.assertNotIn(LINE_UNMAPPED, purchase)
+
+	def test_eu_services_bought_go_to_a3_and_sold_to_e2(self):
+		purchase = self.reverse_charge_lines("EU services")
+		self.assertEqual(purchase["A3"]["base_amount"], 1000)
+		self.assertEqual(purchase[LINE_08]["tax_amount"], 200)
+		# line 17 is for the acquisitions of goods only
+		self.assertNotIn(LINE_17, purchase)
+
+		self.assertEqual(self.sale_lines("EU services")["E2"]["base_amount"], 1000)
+
+	def test_imports_have_their_own_lines(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 1000,
+							"tax_amount": 200,
+							"classification": "Import",
+							"autoliquidation": True,
+						},
+						{
+							"tax_rate": 5.5,
+							"taxable_amount": 200,
+							"tax_amount": 11,
+							"classification": "Import",
+							"autoliquidation": True,
+						},
+					],
+					deductible=[
+						{"account_number": "445663", "tax_amount": 211, "classification": "Import"},
+						{"account_number": "445660", "tax_amount": 80},
+					],
+				)
+			)
+		)
+		self.assertEqual(lines["A4"]["base_amount"], 1200)
+		self.assertEqual(lines["I1"]["base_amount"], 1000)
+		self.assertEqual(lines["I1"]["tax_amount"], 200)
+		self.assertEqual(lines["I4"]["tax_amount"], 11)
+		# not on the lines of the sales, not on line 17
 		self.assertNotIn(LINE_08, lines)
+		self.assertNotIn(LINE_17, lines)
+		# deductible on 20, the import share repeated on 24
+		self.assertEqual(lines[LINE_20]["tax_amount"], 291)
+		self.assertEqual(lines["24"]["tax_amount"], 211)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 291)
+
+	def test_domestic_reverse_charge(self):
+		buyer = self.reverse_charge_lines("Domestic reverse charge")
+		self.assertEqual(buyer["A2"]["base_amount"], 1000)
+		self.assertEqual(buyer[LINE_08]["tax_amount"], 200)
+		# the seller invoices without VAT
+		self.assertEqual(self.sale_lines("Domestic reverse charge")["E2"]["base_amount"], 1000)
+
+	def test_a_reverse_charge_left_on_the_default_classification_reads_the_account(self):
+		"""``Domestic`` is the default of the field: the PCG account tells the two cases apart."""
+		self.assertIn(LINE_B2, self.reverse_charge_lines("Domestic", account_number="445200"))
+		self.assertIn("A2", self.reverse_charge_lines("Domestic", account_number="445718"))
+
+	def test_purchases_from_a_non_established_supplier_go_to_b4(self):
+		lines = self.reverse_charge_lines("Non-established supplier")
+		self.assertEqual(lines["B4"]["base_amount"], 1000)
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+
+	def test_distance_sales_monaco_and_franchise_purchases(self):
+		self.assertEqual(self.sale_lines("EU distance sales")["E3"]["base_amount"], 1000)
+
+		monaco = self.sale_lines("Monaco", tax_amount=200, rate=20.0)
+		self.assertEqual(monaco[LINE_A1]["base_amount"], 1000)
+		self.assertEqual(monaco[LINE_08]["tax_amount"], 200)
+		self.assertEqual(monaco["18"]["tax_amount"], 200)
+
+		franchise = lines_by_code(
+			build_lines(
+				frappe._dict(
+					untaxed_purchases=[{"classification": "Franchise purchases", "taxable_amount": 700}]
+				)
+			)
+		)
+		self.assertEqual(franchise["F6"]["base_amount"], 700)
+
+	def test_a_classification_in_the_wrong_direction_is_to_be_allocated(self):
+		# an export has no reverse charge, an import is not a sale
+		self.assertIn(LINE_UNMAPPED, self.reverse_charge_lines("Export"))
+		self.assertIn(LINE_UNMAPPED, self.sale_lines("Import", tax_amount=200, rate=20.0))
+
+	def test_the_bases_of_cadre_a_equal_the_bases_of_the_rate_lines(self):
+		"""The DGFiP check: taxed operations (cadre A) = bases of the VAT due (cadre B)."""
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 20.0, "taxable_amount": 5000, "tax_amount": 1000},
+						{"tax_rate": 5.5, "taxable_amount": 400, "tax_amount": 22},
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 600,
+							"tax_amount": 120,
+							"classification": "EU goods",
+							"autoliquidation": True,
+						},
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 300,
+							"tax_amount": 60,
+							"classification": "EU services",
+							"autoliquidation": True,
+						},
+						{"tax_rate": 0.0, "taxable_amount": 900, "tax_amount": 0, "classification": "Export"},
+					]
+				)
+			)
+		)
+		cadre_a = sum(lines[code]["base_amount"] for code in (LINE_A1, "A3", LINE_B2))
+		cadre_b = sum(lines[code]["base_amount"] for code in (LINE_08, LINE_09))
+		self.assertEqual(cadre_a, cadre_b)
+		self.assertEqual(cadre_a, 6300)
 
 	def test_deductible_fixed_assets_go_to_line_19(self):
 		lines = lines_by_code(
@@ -591,6 +759,169 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		april = self.make_declaration("2025-04-01")
 		self.assertEqual(flt(april.collected_total, 2), 60.0)
 		self.assertEqual(april.late_entries_count, 1, "the March entry must be flagged as late")
+
+	# ------------------------------------------------------------------ operations without VAT
+
+	def tax_category(self, classification):
+		title = f"_Test VAT {classification}"
+		if not frappe.db.exists("Tax Category", title):
+			frappe.get_doc(
+				{"doctype": "Tax Category", "title": title, "vat_classification": classification}
+			).insert()
+		return title
+
+	def make_untaxed_sales_invoice(self, posting_date, classification, rate=1000, customer=None, **kwargs):
+		invoice = create_sales_invoice(
+			company=self.company,
+			currency="EUR",
+			customer=customer or self.make_customer().name,
+			debit_to=self.make_receivable_account(),
+			cost_center=f"Main - {self.abbr}",
+			income_account=f"701 - Ventes de produits finis - {self.abbr}",
+			rate=rate,
+			do_not_save=1,
+			**kwargs,
+		)
+		invoice.posting_date = posting_date
+		invoice.set_posting_time = 1
+		invoice.due_date = posting_date
+		invoice.tax_category = self.tax_category(classification)
+		invoice.taxes_and_charges = ""
+		invoice.taxes = []
+		invoice.insert()
+		invoice.submit()
+		self.assertFalse(invoice.taxes, "the test needs an invoice without VAT")
+		return invoice
+
+	def make_untaxed_purchase_invoice(self, posting_date, classification, rate=700):
+		invoice = frappe.new_doc("Purchase Invoice")
+		invoice.update(
+			{
+				"company": self.company,
+				"supplier": "_Test Supplier",
+				"currency": "EUR",
+				"conversion_rate": 1,
+				"posting_date": posting_date,
+				"set_posting_time": 1,
+				"due_date": posting_date,
+				"bill_no": f"FR-{posting_date}",
+				"bill_date": posting_date,
+				"tax_category": self.tax_category(classification),
+				"credit_to": frappe.db.get_value("Company", self.company, "default_payable_account"),
+			}
+		)
+		invoice.append(
+			"items",
+			{
+				"item_code": "_Test Non Stock Item",
+				"qty": 1,
+				"rate": rate,
+				"expense_account": frappe.db.get_value("Company", self.company, "default_expense_account"),
+				"cost_center": f"Main - {self.abbr}",
+			},
+		)
+		invoice.taxes_and_charges = ""
+		invoice.taxes = []
+		invoice.insert()
+		invoice.submit()
+		self.assertFalse(invoice.taxes, "the test needs an invoice without VAT")
+		return invoice
+
+	def party_stamps(self, invoice):
+		account = invoice.get("debit_to") or invoice.get("credit_to")
+		return frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": invoice.name, "account": account, "is_cancelled": 0},
+			pluck="vat_declaration",
+		)
+
+	def declared_lines(self, declaration):
+		return {line.line_code: line for line in declaration.lines}
+
+	def test_an_export_without_vat_is_declared_on_e1(self):
+		"""An export posts nothing on a VAT account: its base comes from the invoice."""
+		self.collect_vat("2025-03-10", 200)
+		export = self.make_untaxed_sales_invoice("2025-03-12", "Export", rate=1000)
+		delivery = self.make_untaxed_sales_invoice("2025-03-20", "EU goods", rate=400)
+
+		march = self.make_declaration("2025-03-01")
+		lines = self.declared_lines(march)
+		self.assertEqual(flt(lines["E1"].base_amount, 2), 1000.0)
+		self.assertEqual(flt(lines["F2"].base_amount, 2), 400.0)
+		# no VAT, so the totals do not move
+		self.assertEqual(flt(march.collected_total, 2), 200.0)
+		self.assertEqual(march.late_entries_count, 0)
+		self.assertEqual(self.party_stamps(export), [None])
+
+		march.submit()
+		self.assertEqual(self.party_stamps(export), [march.name])
+		self.assertEqual(self.party_stamps(delivery), [march.name])
+
+		# declared once: April does not take it again
+		april = self.make_declaration("2025-04-01")
+		self.assertNotIn("E1", self.declared_lines(april))
+
+	def test_a_late_export_rolls_into_the_next_declaration(self):
+		self.collect_vat("2025-03-10", 200)
+		self.make_declaration("2025-03-01", submit=True)
+
+		self.make_untaxed_sales_invoice("2025-03-28", "Export", rate=300)
+
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(self.declared_lines(april)["E1"].base_amount, 2), 300.0)
+		self.assertEqual(april.late_entries_count, 1)
+
+	def test_a_credit_note_reduces_the_export_base(self):
+		export = self.make_untaxed_sales_invoice("2025-03-12", "Export", rate=1000)
+		self.make_untaxed_sales_invoice(
+			"2025-03-18",
+			"Export",
+			rate=1000,
+			qty=-1,
+			is_return=1,
+			return_against=export.name,
+			customer=export.customer,
+		)
+		self.make_untaxed_sales_invoice("2025-03-25", "Export", rate=250)
+
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(self.declared_lines(march)["E1"].base_amount, 2), 250.0)
+
+	def test_a_domestic_invoice_without_vat_is_not_an_untaxed_operation(self):
+		"""Only a Tax Category that says so makes an invoice an operation without VAT."""
+		self.make_untaxed_sales_invoice("2025-03-12", "Domestic", rate=1000)
+		march = self.make_declaration("2025-03-01")
+		self.assertFalse([line for line in march.lines if flt(line.base_amount)])
+
+	def test_a_purchase_in_franchise_is_declared_on_f6(self):
+		purchase = self.make_untaxed_purchase_invoice("2025-03-14", "Franchise purchases", rate=700)
+
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(self.declared_lines(march)["F6"].base_amount, 2), 700.0)
+		self.assertEqual(flt(march.deductible_total, 2), 0.0)
+		self.assertEqual(self.party_stamps(purchase), [march.name])
+
+	def test_the_untaxed_backfill_patch_stamps_the_declared_periods(self):
+		from erpnext.patches.dokos.v5_0.stamp_declared_untaxed_vat_operations import execute
+
+		self.collect_vat("2025-03-10", 200)
+		export = self.make_untaxed_sales_invoice("2025-03-12", "Export", rate=1000)
+		march = self.make_declaration("2025-03-01", submit=True)
+		later = self.make_untaxed_sales_invoice("2025-04-08", "Export", rate=500)
+
+		# a declaration submitted before this release never stamped the invoices without VAT
+		gl_entry = frappe.qb.DocType("GL Entry")
+		(
+			frappe.qb.update(gl_entry)
+			.set(gl_entry.vat_declaration, None)
+			.where(gl_entry.voucher_no == export.name)
+		).run()
+		self.assertEqual(self.party_stamps(export), [None])
+
+		execute()
+		execute()
+		self.assertEqual(self.party_stamps(export), [march.name])
+		self.assertEqual(self.party_stamps(later), [None], "after the declared period: still to declare")
 
 	# ------------------------------------------------------------------ VAT declared outside Dokos
 

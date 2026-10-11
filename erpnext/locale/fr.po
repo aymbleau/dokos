@@ -27835,6 +27835,36 @@ msgstr "Biens UE"
 
 #. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
 #: erpnext/accounts/doctype/tax_category/tax_category.json
+msgid "Domestic reverse charge"
+msgstr "Autoliquidation interne"
+
+#. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
+#: erpnext/accounts/doctype/tax_category/tax_category.json
+msgid "Non-established supplier"
+msgstr "Fournisseur non établi en France"
+
+#. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
+#: erpnext/accounts/doctype/tax_category/tax_category.json
+msgid "EU distance sales"
+msgstr "Ventes à distance UE (B to C)"
+
+#. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
+#: erpnext/accounts/doctype/tax_category/tax_category.json
+msgid "Franchise purchases"
+msgstr "Achats en franchise"
+
+#. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
+#: erpnext/accounts/doctype/tax_category/tax_category.json
+msgid "Monaco"
+msgstr "Monaco"
+
+#. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
+#: erpnext/accounts/doctype/tax_category/tax_category.json
+msgid "How the operations of this tax category are declared on the French VAT return (CA3). The line also depends on the direction: for example EU goods is line F2 for a sale and line B2 for a purchase. Read by erpnext.regional.france.vat_lines."
+msgstr "Mode de déclaration des opérations de cette catégorie de taxe sur la déclaration de TVA (CA3). La ligne dépend aussi du sens de l'opération : par exemple « Biens UE » correspond à la ligne F2 pour une vente et à la ligne B2 pour un achat. Lu par erpnext.regional.france.vat_lines."
+
+#. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
+#: erpnext/accounts/doctype/tax_category/tax_category.json
 msgid "EU services"
 msgstr "Services UE"
 
