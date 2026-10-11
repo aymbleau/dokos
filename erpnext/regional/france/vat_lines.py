@@ -13,7 +13,7 @@ Mapping rules
    row lands on comes from the ``vat_classification`` of the invoice's Tax Category
    (:data:`CLASSIFICATION_LINES`); a row with no classification is domestic (``A1``), which is
    what a plain 20 % French sale is.
-2. **Rate lines** (``08``, ``09``, ``9B``, ``11``) carry base *and* VAT, but only for the
+2. **Rate lines** (``08``, ``09``, ``9B``, ``T6``) carry base *and* VAT, but only for the
    operations that are actually taxable in France — i.e. those that landed on ``A1`` / ``A2``.
    An exonerated operation (``E1``, ``E2``, ``F2``) has no VAT line.
 3. **Autoliquidation** (intra-EU acquisitions, imports, services bought abroad) declares the
@@ -50,7 +50,10 @@ LINE_F2 = "F2"
 LINE_08 = "08"
 LINE_09 = "09"
 LINE_9B = "9B"
+#: DOM reduced rate (2.1 %). Not reached by a rate: Dokos does not tell DOM operations apart yet.
 LINE_11 = "11"
+#: Metropolitan France 2.1 % (press, medicines).
+LINE_T6 = "T6"
 
 # --- VAT due / deductible / totals -----------------------------------------------------
 LINE_17 = "17"
@@ -68,12 +71,13 @@ LINE_32 = "32"
 #: Everything no rule could place. Never merged away, never dropped.
 LINE_UNMAPPED = "??"
 
-#: The lines that carry the taxable base *and* its VAT, keyed by the VAT rate.
+#: The lines that carry the taxable base *and* its VAT, keyed by the VAT rate (3310-CA3-SD 2026:
+#: 08 = 20 %, 09 = 5.5 %, 9B = 10 %, T6 = 2.1 % in metropolitan France).
 RATE_LINES: dict[float, str] = {
 	20.0: LINE_08,
-	10.0: LINE_09,
-	5.5: LINE_9B,
-	2.1: LINE_11,
+	5.5: LINE_09,
+	10.0: LINE_9B,
+	2.1: LINE_T6,
 }
 
 #: ``Tax Category.vat_classification`` -> operation line.
@@ -87,7 +91,7 @@ CLASSIFICATION_LINES: dict[str, str] = {
 	"Not taxable": LINE_E2,
 }
 
-#: Operation lines whose base feeds a rate line (08 / 09 / 9B / 11).
+#: Operation lines whose base feeds a rate line (08 / 09 / 9B / T6).
 TAXABLE_OPERATION_LINES = (LINE_A1, LINE_A2)
 
 #: Operation lines settled by autoliquidation: VAT due on 17, deducted on 20.
@@ -113,6 +117,7 @@ LINE_ORDER = (
 	LINE_09,
 	LINE_9B,
 	LINE_11,
+	LINE_T6,
 	LINE_17,
 	LINE_19,
 	LINE_20,
@@ -129,7 +134,9 @@ LINE_ORDER = (
 
 #: CA3 line -> CA12 (form 3517-S, régime simplifié) line. The annual form declares the same
 #: operations under its own numbering; keeping the correspondence in one table means the
-#: controller, the print format and the report only ever deal in CA3 codes.
+#: controller, the print format and the report only ever deal in CA3 codes. The rate lines keep
+#: the CA12 code each *rate* had before the CA3 rate lines were corrected (10 % -> 5B,
+#: 5.5 % -> 6A, 2.1 % -> 6B): the CA12 ends with 2026 and is not reworked.
 CA12_LINES: dict[str, str] = {
 	LINE_A1: "01",
 	LINE_A2: "02",
@@ -140,9 +147,10 @@ CA12_LINES: dict[str, str] = {
 	LINE_E2: "05",
 	LINE_F2: "06",
 	LINE_08: "5A",
-	LINE_09: "5B",
-	LINE_9B: "6A",
+	LINE_09: "6A",
+	LINE_9B: "5B",
 	LINE_11: "6B",
+	LINE_T6: "6B",
 	LINE_17: "17",
 	LINE_19: "20",
 	LINE_20: "21",
@@ -174,9 +182,10 @@ def get_line_labels() -> dict[str, str]:
 		LINE_E2: _("Other non taxable operations"),
 		LINE_F2: _("Intra-EU deliveries"),
 		LINE_08: _("Taxable base at the standard rate (20 %)"),
-		LINE_09: _("Taxable base at the reduced rate (10 %)"),
-		LINE_9B: _("Taxable base at the reduced rate (5.5 %)"),
-		LINE_11: _("Taxable base at the special rate (2.1 %)"),
+		LINE_09: _("Taxable base at the reduced rate (5.5 %)"),
+		LINE_9B: _("Taxable base at the reduced rate (10 %)"),
+		LINE_11: _("Taxable base at the reduced rate in the overseas departments (2.1 %)"),
+		LINE_T6: _("Taxable base at the 2.1 % rate in metropolitan France"),
 		LINE_17: _("VAT due on intra-EU acquisitions and imports"),
 		LINE_19: _("Deductible VAT on fixed assets"),
 		LINE_20: _("Deductible VAT on other goods and services"),
@@ -212,7 +221,7 @@ def resolve_operation_line(classification: str | None, autoliquidation: bool = F
 
 
 def resolve_rate_line(tax_rate: float | None) -> str | None:
-	"""``08`` / ``09`` / ``9B`` / ``11``, or ``None`` when the rate is not a French one."""
+	"""``08`` / ``09`` / ``9B`` / ``T6``, or ``None`` when the rate is not a French one."""
 	if not tax_rate:
 		return None
 	return RATE_LINES.get(round(flt(tax_rate), 2))
