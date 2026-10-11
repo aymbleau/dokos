@@ -1,9 +1,93 @@
 import frappe
 
+from erpnext.tests.utils import ERPNextTestSuite
+
 
 def clear_france_regional_settings():
 	frappe.flags.country = None
 	frappe.delete_doc("Custom Field", "Company-siren_number", ignore_missing=True)
+
+
+def create_company(**args):
+	frappe.local.flags.ignore_chart_of_accounts = False
+	args = frappe._dict(args)
+	frappe.delete_doc("Company", args.company_name, force=True)
+	company = frappe.get_doc(
+		{
+			"doctype": "Company",
+			"company_name": args.company_name,
+			"country": args.country,
+			"default_currency": args.currency,
+			"chart_of_accounts": args.chart_of_accounts or "Standard",
+			"siren_number": frappe.generate_hash(length=9),
+		}
+	)
+	company.insert(ignore_if_duplicate=True)
+	return company.name
+
+
+# @dokos
+class FrenchCompanyTestCase(ERPNextTestSuite):
+	"""One French company for the whole class, rolled back to a savepoint after each test.
+
+	Building a company with its chart of accounts is the slow part of these tests, so the class
+	builds it once in ``setUpClass`` and each test runs inside a savepoint taken right after.
+	Rolling back to that savepoint gives each test the same database a fresh build would.
+
+	A test that commits (``frappe.db.commit()`` or DDL) releases the savepoint: the rollback in
+	``tearDown`` then raises, so the leak fails the test instead of passing silently.
+	"""
+
+	COMPANY: str | None = None
+	CHART_OF_ACCOUNTS = "Plan Comptable Général"
+	#: ``frappe.flags.country`` during the tests: the regional overrides read it
+	SITE_COUNTRY: str | None = "France"
+	SAVEPOINT = "france_company_test"
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		frappe.db.rollback()
+		if cls.COMPANY:
+			cls.company = create_company(
+				company_name=cls.COMPANY,
+				country="France",
+				currency="EUR",
+				chart_of_accounts=cls.CHART_OF_ACCOUNTS,
+			)
+			cls.abbr = frappe.db.get_value("Company", cls.company, "abbr")
+		# set after the build, as the per-test setUps did
+		frappe.flags.country = cls.SITE_COUNTRY
+		cls.setup_class_fixtures()
+
+	@classmethod
+	def setup_class_fixtures(cls):
+		"""Data that every test of the class reads and none keeps: built once, before the savepoint."""
+
+	def setUp(self):
+		super().setUp()
+		frappe.flags.country = self.SITE_COUNTRY
+		frappe.db.savepoint(self.SAVEPOINT)
+
+	def tearDown(self):
+		# no super(): its full rollback would also drop the class company
+		frappe.db.rollback(save_point=self.SAVEPOINT)
+		# a savepoint rollback keeps the commit callbacks of the test (e.g. enqueue_after_commit)
+		frappe.db.before_commit.reset()
+		frappe.db.after_commit.reset()
+		frappe.local.request_cache.clear()
+		if hasattr(frappe.local, "future_sle"):
+			frappe.local.future_sle.clear()
+		# the document cache is not transactional: drop what the test may have written there
+		if self.COMPANY:
+			frappe.clear_document_cache("Company", self.company)
+			frappe.clear_document_cache("France Tax Settings", self.company)
+
+	@classmethod
+	def tearDownClass(cls):
+		frappe.db.rollback()
+		clear_france_regional_settings()
+		super().tearDownClass()
 
 
 # @dokos

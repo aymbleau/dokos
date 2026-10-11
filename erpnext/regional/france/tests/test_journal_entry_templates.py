@@ -13,9 +13,7 @@ from erpnext.regional.france.journal_entry_templates import (
 	make_journal_entry_template,
 	resolve_or_create_account,
 )
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 
 COMPANY = "_Test French Company 3"
 
@@ -24,21 +22,8 @@ COMPANY = "_Test French Company 3"
 TAX_SETUP_ACCOUNTS = {"445720", "445620"}
 
 
-class TestFrenchJournalEntryTemplates(ERPNextTestSuite):
-	def setUp(self):
-		super().setUp()
-		create_company(
-			company_name=COMPANY,
-			country="France",
-			currency="EUR",
-			chart_of_accounts="Plan Comptable Général",
-		)
-		frappe.flags.country = "France"
-		self.abbr = frappe.db.get_value("Company", COMPANY, "abbr")
-
-	def tearDown(self):
-		clear_france_regional_settings()
-		super().tearDown()
+class TestFrenchJournalEntryTemplates(FrenchCompanyTestCase):
+	COMPANY = COMPANY
 
 	# The enqueue in regional.france.setup is deliberately NOT exercised here:
 	# `enqueue_after_commit=True` defers to the commit hook and the suite rolls back, so the

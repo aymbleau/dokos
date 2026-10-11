@@ -10,15 +10,13 @@ from erpnext.regional.france.opening_balances import (
 	resolve_opening_journal,
 	resolve_result_accounts,
 )
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings, post_gl_entries
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase, create_company, post_gl_entries
 
 COMPANY = "_Test French Opening Company"
 OTHER_COMPANY = "_Test French Opening Company B"
 
 
-class TestOpeningBalances(ERPNextTestSuite):
+class TestOpeningBalances(FrenchCompanyTestCase):
 	"""The à-nouveau block derived from the ledger — see erpnext.regional.france.opening_balances.
 
 	Assertions are deltas against a baseline block taken in setUp: the chart, the shared test
@@ -27,30 +25,25 @@ class TestOpeningBalances(ERPNextTestSuite):
 	rather than a total and is asserted in every scenario.
 	"""
 
+	COMPANY = COMPANY
+
+	@classmethod
+	def setup_class_fixtures(cls):
+		cls.fiscal_year, cls.fy_start, cls.fy_end = get_fiscal_year(today(), company=COMPANY)
+		cls.before_fy = add_days(getdate(cls.fy_start), -30)
+		cls.opening_journal = cls._ensure_journal("AN", "À-nouveaux", "Opening")
+		cls.misc_journal = cls._ensure_journal("OD", "Opérations Diverses", "Miscellaneous")
+
 	def setUp(self):
 		super().setUp()
-		create_company(
-			company_name=COMPANY,
-			country="France",
-			currency="EUR",
-			chart_of_accounts="Plan Comptable Général",
-		)
-		frappe.flags.country = "France"
-		self.fiscal_year, self.fy_start, self.fy_end = get_fiscal_year(today(), company=COMPANY)
-		self.before_fy = add_days(getdate(self.fy_start), -30)
-		self.opening_journal = self._ensure_journal("AN", "À-nouveaux", "Opening")
-		self.misc_journal = self._ensure_journal("OD", "Opérations Diverses", "Miscellaneous")
 		self.baseline = self._net_by_account()
-
-	def tearDown(self):
-		super().tearDown()
-		clear_france_regional_settings()
 
 	# -------------------------------------------------------------------------
 	# Helpers
 	# -------------------------------------------------------------------------
 
-	def _ensure_journal(self, code, name, journal_type, company=COMPANY):
+	@classmethod
+	def _ensure_journal(cls, code, name, journal_type, company=COMPANY):
 		doc = frappe.get_doc(
 			{
 				"doctype": "Accounting Journal",

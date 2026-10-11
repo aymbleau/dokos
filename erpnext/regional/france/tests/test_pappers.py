@@ -12,31 +12,22 @@ from erpnext.regional.france.pappers.document import PappersDocument
 from erpnext.regional.france.pappers.entreprise import PappersEntreprise
 from erpnext.regional.france.pappers.jetons import PappersJetons
 from erpnext.regional.france.pappers.recherche import PappersRecherche
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 
 
-class TestPappers(ERPNextTestSuite):
-	def setUp(self):
-		super().setUp()
-		company = "_Test French Company for Pappers"
-		create_company(
-			company_name=company, country="France", currency="EUR", chart_of_accounts="Plan Comptable Général"
-		)
-		frappe.flags.country = "France"
+class TestPappers(FrenchCompanyTestCase):
+	COMPANY = "_Test French Company for Pappers"
+
+	@classmethod
+	def setup_class_fixtures(cls):
 		setup_custom_fields()
 
 		# Set up Global Defaults for Pappers
-		self.global_defaults = frappe.get_single("Global Defaults")
-		self.global_defaults.enable_pappers = 1
-		self.global_defaults.pappers_api_key = "test_api_key"
-		self.global_defaults.pappers_update_interval = 0
-		self.global_defaults.save()
-
-	def tearDown(self) -> None:
-		super().tearDown()
-		clear_france_regional_settings()
+		cls.global_defaults = frappe.get_single("Global Defaults")
+		cls.global_defaults.enable_pappers = 1
+		cls.global_defaults.pappers_api_key = "test_api_key"
+		cls.global_defaults.pappers_update_interval = 0
+		cls.global_defaults.save()
 
 	@patch("requests.Session.get")
 	def test_pappers_entreprise_api(self, mock_get):
@@ -166,8 +157,11 @@ class TestPappers(ERPNextTestSuite):
 			frappe.clear_cache(doctype=dt)
 			self.assertFalse(is_public_information_tab_last(dt))
 
-		# Pappers is enabled in setUp, so after_migrate rebuilds the fields in place.
-		after_migrate()
+		# Pappers is enabled for the class, so after_migrate rebuilds the fields in place.
+		# The test reads the metadata only: skip the ALTER TABLE, its implicit commit
+		# would release the test savepoint.
+		with patch.object(frappe.db, "updatedb"):
+			after_migrate()
 
 		for dt in ("Customer", "Supplier"):
 			self.assertTrue(is_public_information_tab_last(dt))

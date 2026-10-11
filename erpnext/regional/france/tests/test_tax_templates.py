@@ -1,21 +1,10 @@
 import frappe
 
-from erpnext.regional.france.tests.test_assets import create_company
-from erpnext.regional.france.tests.utils import clear_france_regional_settings
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase, clear_france_regional_settings
 
 
-class TestTaxTemplatesForFrance(ERPNextTestSuite):
-	def setUp(self):
-		company = "_Test French Company 2"
-		create_company(
-			company_name=company, country="France", currency="EUR", chart_of_accounts="Plan Comptable Général"
-		)
-		frappe.flags.country = "France"
-
-	def tearDown(self):
-		super().tearDown()
-		clear_france_regional_settings()
+class TestTaxTemplatesForFrance(FrenchCompanyTestCase):
+	COMPANY = "_Test French Company 2"
 
 	def test_france_tax_templates(self):
 		self.assertListEqual(
