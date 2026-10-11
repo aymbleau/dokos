@@ -159,6 +159,7 @@ class TestAppointment(ERPNextTestSuite):
 		"""
 		parsed, params = parse_verify_url(verify_url or appointment._get_verify_url())
 
+		had_request = hasattr(frappe.local, "request")
 		old_request = getattr(frappe.local, "request", None)
 		old_form_dict = frappe.local.form_dict
 		old_user = frappe.session.user
@@ -175,7 +176,12 @@ class TestAppointment(ERPNextTestSuite):
 			return context
 		finally:
 			frappe.set_user(old_user)
-			frappe.local.request = old_request
+			# Outside a request there is no attribute at all: leaving `None` behind breaks
+			# every later `hasattr(frappe.local, "request")` check, e.g. the print view router.
+			if had_request:
+				frappe.local.request = old_request
+			else:
+				del frappe.local.request
 			frappe.local.form_dict = old_form_dict
 			frappe.local.flags.commit = False
 
