@@ -760,6 +760,169 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(flt(april.collected_total, 2), 60.0)
 		self.assertEqual(april.late_entries_count, 1, "the March entry must be flagged as late")
 
+	# ------------------------------------------------------------------ operations without VAT
+
+	def tax_category(self, classification):
+		title = f"_Test VAT {classification}"
+		if not frappe.db.exists("Tax Category", title):
+			frappe.get_doc(
+				{"doctype": "Tax Category", "title": title, "vat_classification": classification}
+			).insert()
+		return title
+
+	def make_untaxed_sales_invoice(self, posting_date, classification, rate=1000, customer=None, **kwargs):
+		invoice = create_sales_invoice(
+			company=self.company,
+			currency="EUR",
+			customer=customer or self.make_customer().name,
+			debit_to=self.make_receivable_account(),
+			cost_center=f"Main - {self.abbr}",
+			income_account=f"701 - Ventes de produits finis - {self.abbr}",
+			rate=rate,
+			do_not_save=1,
+			**kwargs,
+		)
+		invoice.posting_date = posting_date
+		invoice.set_posting_time = 1
+		invoice.due_date = posting_date
+		invoice.tax_category = self.tax_category(classification)
+		invoice.taxes_and_charges = ""
+		invoice.taxes = []
+		invoice.insert()
+		invoice.submit()
+		self.assertFalse(invoice.taxes, "the test needs an invoice without VAT")
+		return invoice
+
+	def make_untaxed_purchase_invoice(self, posting_date, classification, rate=700):
+		invoice = frappe.new_doc("Purchase Invoice")
+		invoice.update(
+			{
+				"company": self.company,
+				"supplier": "_Test Supplier",
+				"currency": "EUR",
+				"conversion_rate": 1,
+				"posting_date": posting_date,
+				"set_posting_time": 1,
+				"due_date": posting_date,
+				"bill_no": f"FR-{posting_date}",
+				"bill_date": posting_date,
+				"tax_category": self.tax_category(classification),
+				"credit_to": frappe.db.get_value("Company", self.company, "default_payable_account"),
+			}
+		)
+		invoice.append(
+			"items",
+			{
+				"item_code": "_Test Non Stock Item",
+				"qty": 1,
+				"rate": rate,
+				"expense_account": frappe.db.get_value("Company", self.company, "default_expense_account"),
+				"cost_center": f"Main - {self.abbr}",
+			},
+		)
+		invoice.taxes_and_charges = ""
+		invoice.taxes = []
+		invoice.insert()
+		invoice.submit()
+		self.assertFalse(invoice.taxes, "the test needs an invoice without VAT")
+		return invoice
+
+	def party_stamps(self, invoice):
+		account = invoice.get("debit_to") or invoice.get("credit_to")
+		return frappe.get_all(
+			"GL Entry",
+			filters={"voucher_no": invoice.name, "account": account, "is_cancelled": 0},
+			pluck="vat_declaration",
+		)
+
+	def declared_lines(self, declaration):
+		return {line.line_code: line for line in declaration.lines}
+
+	def test_an_export_without_vat_is_declared_on_e1(self):
+		"""An export posts nothing on a VAT account: its base comes from the invoice."""
+		self.collect_vat("2025-03-10", 200)
+		export = self.make_untaxed_sales_invoice("2025-03-12", "Export", rate=1000)
+		delivery = self.make_untaxed_sales_invoice("2025-03-20", "EU goods", rate=400)
+
+		march = self.make_declaration("2025-03-01")
+		lines = self.declared_lines(march)
+		self.assertEqual(flt(lines["E1"].base_amount, 2), 1000.0)
+		self.assertEqual(flt(lines["F2"].base_amount, 2), 400.0)
+		# no VAT, so the totals do not move
+		self.assertEqual(flt(march.collected_total, 2), 200.0)
+		self.assertEqual(march.late_entries_count, 0)
+		self.assertEqual(self.party_stamps(export), [None])
+
+		march.submit()
+		self.assertEqual(self.party_stamps(export), [march.name])
+		self.assertEqual(self.party_stamps(delivery), [march.name])
+
+		# declared once: April does not take it again
+		april = self.make_declaration("2025-04-01")
+		self.assertNotIn("E1", self.declared_lines(april))
+
+	def test_a_late_export_rolls_into_the_next_declaration(self):
+		self.collect_vat("2025-03-10", 200)
+		self.make_declaration("2025-03-01", submit=True)
+
+		self.make_untaxed_sales_invoice("2025-03-28", "Export", rate=300)
+
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(self.declared_lines(april)["E1"].base_amount, 2), 300.0)
+		self.assertEqual(april.late_entries_count, 1)
+
+	def test_a_credit_note_reduces_the_export_base(self):
+		export = self.make_untaxed_sales_invoice("2025-03-12", "Export", rate=1000)
+		self.make_untaxed_sales_invoice(
+			"2025-03-18",
+			"Export",
+			rate=1000,
+			qty=-1,
+			is_return=1,
+			return_against=export.name,
+			customer=export.customer,
+		)
+		self.make_untaxed_sales_invoice("2025-03-25", "Export", rate=250)
+
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(self.declared_lines(march)["E1"].base_amount, 2), 250.0)
+
+	def test_a_domestic_invoice_without_vat_is_not_an_untaxed_operation(self):
+		"""Only a Tax Category that says so makes an invoice an operation without VAT."""
+		self.make_untaxed_sales_invoice("2025-03-12", "Domestic", rate=1000)
+		march = self.make_declaration("2025-03-01")
+		self.assertFalse([line for line in march.lines if flt(line.base_amount)])
+
+	def test_a_purchase_in_franchise_is_declared_on_f6(self):
+		purchase = self.make_untaxed_purchase_invoice("2025-03-14", "Franchise purchases", rate=700)
+
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(self.declared_lines(march)["F6"].base_amount, 2), 700.0)
+		self.assertEqual(flt(march.deductible_total, 2), 0.0)
+		self.assertEqual(self.party_stamps(purchase), [march.name])
+
+	def test_the_untaxed_backfill_patch_stamps_the_declared_periods(self):
+		from erpnext.patches.dokos.v5_0.stamp_declared_untaxed_vat_operations import execute
+
+		self.collect_vat("2025-03-10", 200)
+		export = self.make_untaxed_sales_invoice("2025-03-12", "Export", rate=1000)
+		march = self.make_declaration("2025-03-01", submit=True)
+		later = self.make_untaxed_sales_invoice("2025-04-08", "Export", rate=500)
+
+		# a declaration submitted before this release never stamped the invoices without VAT
+		gl_entry = frappe.qb.DocType("GL Entry")
+		(
+			frappe.qb.update(gl_entry)
+			.set(gl_entry.vat_declaration, None)
+			.where(gl_entry.voucher_no == export.name)
+		).run()
+		self.assertEqual(self.party_stamps(export), [None])
+
+		execute()
+		execute()
+		self.assertEqual(self.party_stamps(export), [march.name])
+		self.assertEqual(self.party_stamps(later), [None], "after the declared period: still to declare")
+
 	# ------------------------------------------------------------------ VAT declared outside Dokos
 
 	def test_entries_up_to_vat_declared_until_are_never_candidates(self):
