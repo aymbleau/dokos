@@ -439,14 +439,14 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 		set_allow_partial_payment(self.pos_profile, 0)
 
 	def test_discounted_invoice_status(self):
-		allow_partial_payment = self.pos_profile.allow_partial_payment
-		self.pos_profile.db_set("allow_partial_payment", 1)
-		self.addCleanup(self.pos_profile.db_set, "allow_partial_payment", allow_partial_payment)
+		set_allow_partial_payment(self.pos_profile, 1)
 		pos_inv = create_pos_invoice(
 			pos_profile=self.pos_profile.name, rate=100, is_discounted=1, do_not_save=1
 		)
 		pos_inv.append("payments", {"mode_of_payment": "Cash", "amount": 90})
 		pos_inv.insert()
+		# @dokos: name_after_submit renames the invoice on submit, so link the discounting to the final name
+		pos_inv.submit()
 
 		# Seed the lookup records because Invoice Discounting only accepts Sales Invoice links.
 		discounting = frappe.get_doc(
@@ -466,8 +466,8 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 			docstatus=1,
 		).db_insert()
 
-		pos_inv.submit()
 		pos_inv.reload()
+		pos_inv.set_status()
 		self.assertEqual(pos_inv.docstatus, 1)
 		self.assertEqual(pos_inv.outstanding_amount, 10)
 		self.assertEqual(pos_inv.status, "Partly Paid and Discounted")
