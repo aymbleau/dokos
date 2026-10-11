@@ -82,6 +82,10 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   StockEntry.update_work_order monolith (StockEntry.pro_doc kept), and refreshes
   planned qty after update_status (upstream #59423)                     -> HERE
   (TestDokosStockEntryWorkOrderUpdate)
+- the alternative-item split of raw materials (upstream #60091) lives in
+  stock_entry_handler.manufacturing, not on a re-added StockEntry monolith, and
+  WorkOrder.add_additional_items still saves the submitted work order   -> HERE
+  (TestDokosStockEntryAlternativeItemSplit)
 
 Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
 type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
@@ -8701,3 +8705,80 @@ class TestDokosPutawayRuleAssignment(ERPNextTestSuite):
 		)
 		doc.append("items", {"item_code": "_Test Item", "qty": 1, "t_warehouse": "Stores - _TC"})
 		self.assert_rule_result_assigned(doc)
+
+
+class TestDokosStockEntryAlternativeItemSplit(ERPNextTestSuite):
+	"""@dokos: on the fork the raw materials of a work order entry are built and checked by the
+	per-purpose handlers (dokos!9526): ``add_raw_materials_based_on_work_order`` /
+	``add_unconsumed_raw_materials`` / ``_check_bom_component_qty`` in
+	``stock_entry_handler.manufacturing`` and ``_validate_no_excess_transfer`` in
+	``stock_entry_handler.material_transfer``. Upstream #60091 ("consume alternative items in the
+	ratio they were transferred") patches the monolith's ``get_bom_raw_materials`` /
+	``get_unconsumed_raw_materials`` / ``validate_component_and_quantities`` instead.
+
+	ft-pr-60091 re-inserted ~1800 lines of that monolith into ``stock_entry.py`` (an
+	``IndentationError``, so every test job died at import) and, in the same port, dropped
+	``ignore_validate_update_after_submit`` from ``WorkOrder.add_additional_items``: the work
+	order is submitted when a transfer adds an item to it, so its ``save()`` was rejected."""
+
+	def test_stock_entry_does_not_own_the_alternative_item_split(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import manufacturing
+
+		for method in (
+			"split_alternative_items",
+			"get_unconsumed_raw_materials",
+			"get_matched_items",
+			"validate_component_and_quantities",
+			"_validate_no_excess_transfer",
+			"get_pro_order_required_items",
+		):
+			self.assertNotIn(
+				method,
+				vars(StockEntry),
+				f"StockEntry.{method} is back: upstream's pre-dokos!9526 monolith was re-added. "
+				"On the fork the raw materials are built by stock_entry_handler.*",
+			)
+
+		for helper in ("get_alternative_items_for_work_order", "split_qty_by_alternative_items"):
+			self.assertTrue(
+				hasattr(manufacturing, helper),
+				f"{helper} must live next to the handlers that call it",
+			)
+
+	def test_additional_item_is_added_to_a_submitted_work_order(self):
+		from types import SimpleNamespace
+
+		from erpnext.manufacturing.doctype.work_order.test_work_order import make_wo_order_test_record
+
+		frappe.db.set_single_value("Manufacturing Settings", "validate_components_quantities_per_bom", 0)
+		wo = make_wo_order_test_record(qty=1)
+		self.assertEqual(wo.docstatus, 1)
+
+		item = frappe.get_cached_doc("Item", "_Test Item Home Desktop 200")
+		self.assertNotIn(item.name, [d.item_code for d in wo.required_items])
+		stock_entry = SimpleNamespace(
+			purpose="Material Transfer for Manufacture",
+			reload=lambda: None,
+			items=[
+				frappe._dict(
+					name="_Test Additional Item Row",
+					item_code=item.name,
+					original_item=None,
+					item_name=item.item_name,
+					description=item.description,
+					stock_uom=item.stock_uom,
+					s_warehouse="_Test Warehouse - _TC",
+					transfer_qty=2,
+					basic_rate=10,
+					amount=20,
+				)
+			],
+		)
+
+		# discriminator: without the flag, saving the submitted work order raises
+		wo.add_additional_items(stock_entry)
+
+		wo.reload()
+		row = next(d for d in wo.required_items if d.item_code == item.name)
+		self.assertEqual((row.is_additional_item, row.required_qty), (1, 2))
