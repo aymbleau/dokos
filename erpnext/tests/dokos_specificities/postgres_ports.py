@@ -194,7 +194,7 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	- pos_invoice.validate_return_serial_nos: returned serials resolve through
 	  SerialBatchIdentity, which case-folds on Postgres (upstream PR #59049 replaced the
 	  dokos Lower(POI.serial_no) lookup with this upstream-native equivalent)
-	- lead_conversion_time.get_communication_details: empty first-contact result guarded
+	- lead_conversion_time.get_first_contact_date: empty first-contact result returns None
 	- queries.get_purchase_receipts / get_purchase_invoices: keep name + title + posting_date
 	  in the SELECT (the Asset-form link-dropdown description); the qb conversion (PR #56249)
 	  reduced both to name-only while adding DISTINCT -- a silent description regression.
@@ -283,12 +283,17 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	def test_lead_conversion_guards_empty_first_contact(self):
 		from erpnext.crm.report.lead_conversion_time import lead_conversion_time
 
-		src = self._src(lead_conversion_time.get_communication_details)
-		# without the guard, `frappe.db.sql(...)[0][0]` raises IndexError when a contact has
-		# no Communication row -> the whole report 500s.
-		self.assertIn(
-			"if first_contact else None",
-			src,
+		# a contact that only ever wrote in (no Communication addressed to it) has no first
+		# contact: indexing the empty result raised IndexError -> the whole report 500s.
+		# Upstream PR #59909 moved the lookup into get_first_contact_date, so the guard checks
+		# the behaviour, not a literal.
+		email = "_test_dokos_lead_conv_no_first_contact@example.com"
+		frappe.get_doc(
+			{"doctype": "Communication", "subject": "inbound only", "sender": email, "recipients": ""}
+		).insert(ignore_permissions=True)
+
+		self.assertIsNone(
+			lead_conversion_time.get_first_contact_date(email),
 			"empty first-contact result must be guarded before indexing (no IndexError)",
 		)
 
