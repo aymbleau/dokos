@@ -426,6 +426,7 @@
     "nref": "904065"
    },
    "line": "08",
+   "line_label": "Taux normal 20 %",
    "part": "base",
    "rate": 20.0,
    "region": "metropole"
@@ -443,6 +444,7 @@
     "nref": "904066"
    },
    "line": "08",
+   "line_label": "Taux normal 20 %",
    "part": "tax",
    "rate": 20.0,
    "region": "metropole",
@@ -461,6 +463,7 @@
     "nref": "100078"
    },
    "line": "09",
+   "line_label": "Taux réduit 5,5 %",
    "part": "base",
    "rate": 5.5,
    "region": "metropole"
@@ -478,6 +481,7 @@
     "nref": "100079"
    },
    "line": "09",
+   "line_label": "Taux réduit 5,5 %",
    "part": "tax",
    "rate": 5.5,
    "region": "metropole",
@@ -496,6 +500,7 @@
     "nref": "904069"
    },
    "line": "9B",
+   "line_label": "Taux réduit 10 %",
    "part": "base",
    "rate": 10.0,
    "region": "metropole"
@@ -513,6 +518,7 @@
     "nref": "904070"
    },
    "line": "9B",
+   "line_label": "Taux réduit 10 %",
    "part": "tax",
    "rate": 10.0,
    "region": "metropole",
@@ -531,6 +537,7 @@
     "nref": "100113"
    },
    "line": "10",
+   "line_label": "DOM – taux normal 8,5 %",
    "part": "base",
    "rate": 8.5,
    "region": "dom"
@@ -548,6 +555,7 @@
     "nref": "100114"
    },
    "line": "10",
+   "line_label": "DOM – taux normal 8,5 %",
    "part": "tax",
    "rate": 8.5,
    "region": "dom",
@@ -566,6 +574,7 @@
     "nref": "100115"
    },
    "line": "11",
+   "line_label": "DOM – taux réduit 2,1 %",
    "part": "base",
    "rate": 2.1,
    "region": "dom"
@@ -583,6 +592,7 @@
     "nref": "100116"
    },
    "line": "11",
+   "line_label": "DOM – taux réduit 2,1 %",
    "part": "tax",
    "rate": 2.1,
    "region": "dom",
@@ -601,6 +611,7 @@
     "nref": "100042"
    },
    "line": "T1",
+   "line_label": "Opérations réalisées dans les DOM et imposables au taux de 1,75 %",
    "part": "base",
    "rate": 1.75,
    "region": "dom"
@@ -617,6 +628,7 @@
     "segment": "MOA"
    },
    "line": "T1",
+   "line_label": "Opérations réalisées dans les DOM et imposables au taux de 1,75 %",
    "part": "tax",
    "rate": 1.75,
    "region": "dom",
@@ -635,6 +647,7 @@
     "nref": "100040"
    },
    "line": "T2",
+   "line_label": "Opérations réalisées dans les DOM et imposables au taux de 1,05 %",
    "part": "base",
    "rate": 1.05,
    "region": "dom"
@@ -651,6 +664,7 @@
     "segment": "MOA"
    },
    "line": "T2",
+   "line_label": "Opérations réalisées dans les DOM et imposables au taux de 1,05 %",
    "part": "tax",
    "rate": 1.05,
    "region": "dom",
@@ -669,6 +683,7 @@
     "nref": "100015"
    },
    "line": "TC",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 13 %",
    "part": "base",
    "rate": 13.0,
    "region": "corse"
@@ -685,6 +700,7 @@
     "segment": "MOA"
    },
    "line": "TC",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 13 %",
    "part": "tax",
    "rate": 13.0,
    "region": "corse",
@@ -703,6 +719,7 @@
     "nref": "904063"
    },
    "line": "T3",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 10 %",
    "part": "base",
    "rate": 10.0,
    "region": "corse"
@@ -719,6 +736,7 @@
     "segment": "MOA"
    },
    "line": "T3",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 10 %",
    "part": "tax",
    "rate": 10.0,
    "region": "corse",
@@ -737,6 +755,7 @@
     "nref": "100011"
    },
    "line": "T4",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 2,1 %",
    "part": "base",
    "rate": 2.1,
    "region": "corse"
@@ -753,6 +772,7 @@
     "segment": "MOA"
    },
    "line": "T4",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 2,1 %",
    "part": "tax",
    "rate": 2.1,
    "region": "corse",
@@ -771,6 +791,7 @@
     "nref": "100009"
    },
    "line": "T5",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 0,9 %",
    "part": "base",
    "rate": 0.9,
    "region": "corse"
@@ -787,6 +808,7 @@
     "segment": "MOA"
    },
    "line": "T5",
+   "line_label": "Opérations réalisées en Corse et imposables au taux de 0,9 %",
    "part": "tax",
    "rate": 0.9,
    "region": "corse",
@@ -805,6 +827,7 @@
     "nref": "100003"
    },
    "line": "T6",
+   "line_label": "Opérations réalisées en France continentale au taux de 2,1 %",
    "part": "base",
    "rate": 2.1,
    "region": "metropole"
@@ -821,6 +844,7 @@
     "segment": "MOA"
    },
    "line": "T6",
+   "line_label": "Opérations réalisées en France continentale au taux de 2,1 %",
    "part": "tax",
    "rate": 2.1,
    "region": "metropole",
@@ -839,6 +863,7 @@
     "nref": "100001"
    },
    "line": "T7",
+   "line_label": "Retenue de TVA sur droits d'auteur",
    "part": "base",
    "rate": 9.2,
    "region": "metropole"
@@ -855,6 +880,7 @@
     "segment": "MOA"
    },
    "line": "T7",
+   "line_label": "Retenue de TVA sur droits d'auteur",
    "part": "tax",
    "rate": 9.2,
    "region": "metropole",
@@ -873,6 +899,7 @@
     "nref": "100080"
    },
    "line": "13",
+   "line_label": "Anciens taux",
    "part": "base",
    "rate": null,
    "region": null
@@ -890,6 +917,7 @@
     "nref": "100081"
    },
    "line": "13",
+   "line_label": "Anciens taux",
    "part": "tax",
    "rate": null,
    "region": null,
@@ -908,6 +936,7 @@
     "nref": "910572"
    },
    "line": "P1",
+   "line_label": "Produits pétroliers – taux normal 20 %",
    "part": "base",
    "rate": 20.0,
    "region": "metropole"
@@ -925,6 +954,7 @@
     "nref": "910573"
    },
    "line": "P1",
+   "line_label": "Produits pétroliers – taux normal 20 %",
    "part": "tax",
    "rate": 20.0,
    "region": "metropole",
@@ -943,6 +973,7 @@
     "nref": "910574"
    },
    "line": "P2",
+   "line_label": "Produits pétroliers – taux réduit 13 %",
    "part": "base",
    "rate": 13.0,
    "region": "metropole"
@@ -960,6 +991,7 @@
     "nref": "910575"
    },
    "line": "P2",
+   "line_label": "Produits pétroliers – taux réduit 13 %",
    "part": "tax",
    "rate": 13.0,
    "region": "metropole",
@@ -978,6 +1010,7 @@
     "nref": "911596"
    },
    "line": "I1",
+   "line_label": "Importations – taux normal 20 %",
    "part": "base",
    "rate": 20.0,
    "region": null
@@ -995,6 +1028,7 @@
     "nref": "911597"
    },
    "line": "I1",
+   "line_label": "Importations – taux normal 20 %",
    "part": "tax",
    "rate": 20.0,
    "region": null,
@@ -1013,6 +1047,7 @@
     "nref": "911598"
    },
    "line": "I2",
+   "line_label": "Importations – taux réduit 10 %",
    "part": "base",
    "rate": 10.0,
    "region": null
@@ -1030,6 +1065,7 @@
     "nref": "911599"
    },
    "line": "I2",
+   "line_label": "Importations – taux réduit 10 %",
    "part": "tax",
    "rate": 10.0,
    "region": null,
@@ -1048,6 +1084,7 @@
     "nref": "911600"
    },
    "line": "I3",
+   "line_label": "Importations – taux réduit 8,5 %",
    "part": "base",
    "rate": 8.5,
    "region": null
@@ -1065,6 +1102,7 @@
     "nref": "911601"
    },
    "line": "I3",
+   "line_label": "Importations – taux réduit 8,5 %",
    "part": "tax",
    "rate": 8.5,
    "region": null,
@@ -1083,6 +1121,7 @@
     "nref": "911602"
    },
    "line": "I4",
+   "line_label": "Importations – taux réduit 5,5 %",
    "part": "base",
    "rate": 5.5,
    "region": null
@@ -1100,6 +1139,7 @@
     "nref": "911603"
    },
    "line": "I4",
+   "line_label": "Importations – taux réduit 5,5 %",
    "part": "tax",
    "rate": 5.5,
    "region": null,
@@ -1118,6 +1158,7 @@
     "nref": "911604"
    },
    "line": "I5",
+   "line_label": "Importations – taux réduit 2,1 %",
    "part": "base",
    "rate": 2.1,
    "region": null
@@ -1135,6 +1176,7 @@
     "nref": "911605"
    },
    "line": "I5",
+   "line_label": "Importations – taux réduit 2,1 %",
    "part": "tax",
    "rate": 2.1,
    "region": null,
@@ -1153,6 +1195,7 @@
     "nref": "911606"
    },
    "line": "I6",
+   "line_label": "Importations – taux réduit 1,05 %",
    "part": "base",
    "rate": 1.05,
    "region": null
@@ -1170,6 +1213,7 @@
     "nref": "911607"
    },
    "line": "I6",
+   "line_label": "Importations – taux réduit 1,05 %",
    "part": "tax",
    "rate": 1.05,
    "region": null,

@@ -40,9 +40,26 @@ class TestVatCatalogue(ERPNextTestSuite):
 		self.assertEqual(get_form(FORM_CA3).get("28").edi_code, "ND")
 		self.assertEqual(get_form(FORM_CA3).get("TD").edi_code, "KA")
 
-	def test_the_rate_lines_agree_with_the_line_map(self):
-		"""vat_lines and the catalogue must put a rate on the same CA3 line."""
-		self.assertEqual(get_form(FORM_CA3).rate_lines(), RATE_LINES)
+	def test_the_rate_lines_of_the_2026_form(self):
+		expected = {20.0: "08", 5.5: "09", 10.0: "9B", 2.1: "T6"}
+		self.assertEqual(get_form(FORM_CA3, "2026-06-30").rate_lines(), expected)
+		# the line map reads them from the catalogue
+		self.assertEqual(RATE_LINES, expected)
+
+	def test_lines_follow_the_order_of_the_form(self):
+		lines = get_form(FORM_CA3).lines()
+		self.assertEqual(len(lines), len(set(lines)))
+		for before, after in (
+			("A1", "E1"),
+			("F9", "08"),
+			("9B", "T6"),
+			("5B", "16"),
+			("21", "22"),
+			("22", "23"),
+		):
+			self.assertLess(lines.index(before), lines.index(after))
+		self.assertEqual(get_form(FORM_CA3).line_label("08"), "Taux normal 20 %")
+		self.assertEqual(get_form(FORM_CA3).line_label("A1"), "Ventes, prestations de services")
 
 	def test_the_form_version_follows_the_period_end(self):
 		form = get_form(FORM_CA3, "2026-12-31")
