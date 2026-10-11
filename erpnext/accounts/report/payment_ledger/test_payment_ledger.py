@@ -109,10 +109,24 @@ class TestPaymentLedger(ERPNextTestSuite):
 			income_account=self.income_account,
 			warehouse=self.warehouse,
 		)
-		partyless = make_journal_entry(self.debit_to, self.income_account, 100, save=False)
+		partyless = make_journal_entry(
+			self.debit_to,
+			self.income_account,
+			100,
+			cost_center=self.cost_center,
+			company=self.company,
+			save=False,
+		)
 		partyless.party_not_required = 1
 		partyless.submit()
-		no_party = make_journal_entry(self.debit_to, self.income_account, 100, save=False)
+		no_party = make_journal_entry(
+			self.debit_to,
+			self.income_account,
+			100,
+			cost_center=self.cost_center,
+			company=self.company,
+			save=False,
+		)
 		no_party.party_not_required = 1
 		no_party.accounts[0].party_type = "Customer"
 		no_party.submit()
