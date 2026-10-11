@@ -2278,6 +2278,8 @@ class WorkOrder(Document):
 			if item_code not in required_items:
 				additional_items.setdefault(item_code, []).append(row)
 
+		self.flags.ignore_validate_update_after_submit = True
+
 		for item_code, rows in additional_items.items():
 			for row in rows:
 				self.append(

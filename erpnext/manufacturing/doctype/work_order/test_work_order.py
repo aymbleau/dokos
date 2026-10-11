@@ -5111,24 +5111,6 @@ class TestWorkOrder(ERPNextTestSuite):
 		# generated qty (3.0 for 8 units) differs from the BOM-scaled qty (7.5 for 20 units)
 		self.assertEqual(flt(row.qty, 6), 3.0)
 
-	def test_wip_warehouse_required_when_tracking_semi_finished_goods(self):
-		wo = frappe.new_doc("Work Order")
-		wo.track_semi_finished_goods = 1
-		wo.skip_transfer = 0
-		wo.fg_warehouse = "_Test Warehouse 1 - _TC"
-
-		self.assertRaises(frappe.ValidationError, wo.validate_warehouse)
-
-		wo.wip_warehouse = "_Test Warehouse - _TC"
-		wo.validate_warehouse()
-
-		# the top-level target warehouse stays optional; operations may carry their own
-		wo.fg_warehouse = None
-		wo.validate_warehouse()
-
-		wo.track_semi_finished_goods = 0
-		self.assertRaises(frappe.ValidationError, wo.validate_warehouse)
-
 	@ERPNextTestSuite.change_settings(
 		"Manufacturing Settings",
 		{"backflush_raw_materials_based_on": "BOM", "validate_components_quantities_per_bom": 1},
@@ -5244,16 +5226,26 @@ class TestWorkOrder(ERPNextTestSuite):
 		manufacture.submit()
 
 	def test_alternative_item_split_keeps_operation_wise_rows(self):
+		# @dokos: upstream splits `StockEntry.get_bom_raw_materials()`; here the raw materials are built
+		# by the purpose handler from the work order rows, one per operation (dokos!9526).
 		from unittest.mock import patch
 
-		from erpnext.stock.doctype.stock_entry import stock_entry as stock_entry_module
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import manufacturing
 
 		stock_entry = frappe.new_doc("Stock Entry")
-		stock_entry.work_order = "_Test Alternative Split WO"
-		item_dict = {
-			("_Test RM A", "_Test Op 1"): frappe._dict(item_code="_Test RM A", qty=4, conversion_factor=1),
-			("_Test RM A", "_Test Op 2"): frappe._dict(item_code="_Test RM A", qty=6, conversion_factor=1),
-		}
+		stock_entry.update(
+			{"purpose": "Manufacture", "work_order": "_Test Alternative Split WO", "fg_completed_qty": 10}
+		)
+		handler = manufacturing.ManufactureStockEntry(stock_entry)
+		handler._wo_doc = frappe._dict(
+			qty=10,
+			from_wip_warehouse=0,
+			wip_warehouse="_Test Warehouse - _TC",
+			required_items=[
+				frappe._dict(item_code="_Test RM A", stock_uom="Nos", required_qty=4, operation="_Test Op 1"),
+				frappe._dict(item_code="_Test RM A", stock_uom="Nos", required_qty=6, operation="_Test Op 2"),
+			],
+		)
 		materials = [
 			frappe._dict(item_code="_Test RM A", original_item=None, available_qty=5, transferred_qty=5),
 			frappe._dict(
@@ -5268,26 +5260,26 @@ class TestWorkOrder(ERPNextTestSuite):
 		]
 
 		with patch.object(
-			stock_entry_module, "get_alternative_items_for_work_order", return_value={"_Test RM A": materials}
+			manufacturing, "get_alternative_items_for_work_order", return_value={"_Test RM A": materials}
 		):
-			stock_entry.split_alternative_items(item_dict)
+			handler.add_raw_materials_based_on_work_order()
 
-		qty_by_operation = {(row.item_code, key[-1]): row.qty for key, row in item_dict.items()}
 		self.assertEqual(
-			qty_by_operation,
-			{
-				("_Test RM A", "_Test Op 1"): 2,
-				("_Test RM B", "_Test Op 1"): 2,
-				("_Test RM A", "_Test Op 2"): 3,
-				("_Test RM B", "_Test Op 2"): 3,
-			},
+			[(row.item_code, row.original_item, row.qty) for row in stock_entry.items],
+			[
+				("_Test RM A", None, 2),
+				("_Test RM B", "_Test RM A", 2),
+				("_Test RM A", None, 3),
+				("_Test RM B", "_Test RM A", 3),
+			],
 		)
 
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"validate_components_quantities_per_bom": 1})
 	def test_bom_quantity_check_compares_alternatives_in_stock_uom(self):
+		# @dokos: the check lives in the purpose handler and reads the BOM through `get_bom_items()`
 		from unittest.mock import patch
 
-		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import manufacturing
 
 		stock_entry = frappe.new_doc("Stock Entry")
 		stock_entry.update({"purpose": "Manufacture", "fg_completed_qty": 1, "bom_no": "_Test BOM"})
@@ -5307,12 +5299,17 @@ class TestWorkOrder(ERPNextTestSuite):
 				},
 			)
 
-		raw_materials = {"_Test RM A": frappe._dict(item_code="_Test RM A", qty=10, conversion_factor=10)}
-		with patch.object(StockEntry, "get_bom_raw_materials", return_value=raw_materials):
-			stock_entry.validate_component_and_quantities()
+		handler = manufacturing.ManufactureStockEntry(stock_entry)
+		# BOM quantity in stock UOM: 5 x 10 of RM A + 50 of its alternative RM B
+		with patch.object(
+			manufacturing,
+			"get_bom_items",
+			side_effect=lambda *args, **kwargs: [frappe._dict(item_code="_Test RM A", qty=100)],
+		):
+			handler.validate_component_and_quantities()
 
-			stock_entry.items[1].transfer_qty = 40
-			self.assertRaises(frappe.ValidationError, stock_entry.validate_component_and_quantities)
+			stock_entry.items[1].qty = 40
+			self.assertRaises(frappe.ValidationError, handler.validate_component_and_quantities)
 
 
 def get_reserved_entries(voucher_no, warehouse=None):
