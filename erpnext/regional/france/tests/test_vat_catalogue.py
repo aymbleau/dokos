@@ -58,6 +58,8 @@ class TestVatCatalogue(ERPNextTestSuite):
 			("22", "23"),
 		):
 			self.assertLess(lines.index(before), lines.index(after))
+		# a share without a code of its own follows its line
+		self.assertEqual(lines.index("21-other"), lines.index("21") + 3)
 		self.assertEqual(get_form(FORM_CA3).line_label("08"), "Taux normal 20 %")
 		self.assertEqual(get_form(FORM_CA3).line_label("A1"), "Ventes, prestations de services")
 
