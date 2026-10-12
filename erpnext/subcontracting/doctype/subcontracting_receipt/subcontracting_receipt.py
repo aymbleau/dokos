@@ -580,8 +580,15 @@ class SubcontractingReceipt(SubcontractingController):
 
 			row.additional_cost_per_qty = 0.0
 			if flt(original_row.qty) and row.warehouse and row.warehouse != original_row.rejected_warehouse:
-				row.additional_cost_per_qty = flt(original_row.additional_cost_per_qty)
-				returned_cost += flt(row.qty) * row.additional_cost_per_qty
+				row_returned_cost = (
+					flt(row.qty)
+					* flt(original_row.additional_cost_per_qty)
+					* self.get_qty_for_costing(original_row)
+					/ flt(original_row.qty)
+				)
+				costing_qty = self.get_qty_for_costing(row)
+				row.additional_cost_per_qty = row_returned_cost / costing_qty if costing_qty else 0.0
+				returned_cost += row_returned_cost
 				returned_basis += flt(row.qty) * flt(original_row.get(basis)) / flt(original_row.qty)
 
 		if total_cost:
@@ -709,17 +716,18 @@ class SubcontractingReceipt(SubcontractingController):
 				)
 
 			if item.bom:
-				item.received_qty = flt(item.qty) + flt(item.rejected_qty) + flt(item.process_loss_qty)
-				costed_qty = (
-					flt(item.qty) * received_qty_ratios[item.name]
-					if item.name in received_qty_ratios
-					else flt(item.received_qty)
-				)
-				item.amount = (
-					costed_qty
-					* flt(item.rate)
-					* (frappe.get_value("BOM", item.bom, "cost_allocation_per") / 100)
-				)
+				item.received_qty = self.get_qty_for_costing(item)
+				if item.name in received_qty_ratios:
+					additional_cost = flt(item.received_qty) * flt(item.additional_cost_per_qty)
+					amount = (
+						flt(item.qty)
+						* received_qty_ratios[item.name]
+						* (flt(item.rate) - flt(item.additional_cost_per_qty))
+						+ additional_cost
+					)
+				else:
+					amount = flt(item.received_qty) * flt(item.rate)
+				item.amount = amount * (frappe.get_value("BOM", item.bom, "cost_allocation_per") / 100)
 				item.rate = item.amount / (item.qty or item.rejected_qty)
 			else:
 				item.qty = flt(item.received_qty) - flt(item.process_loss_qty)
