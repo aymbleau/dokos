@@ -233,6 +233,13 @@ class TestOpportunity(ERPNextTestSuite):
 			)
 			self.assertEqual(len(get_linked_communication_list(doc.doctype, doc.name)), 1)
 
+	def test_opportunity_from_communication_is_made_once(self):
+		lead = make_lead()
+		communication = create_communication("Lead", lead.name, lead.email_id, sent_or_received="Received")
+
+		first = make_opportunity_from_communication(communication.name, "_Test Company")
+		self.assertEqual(make_opportunity_from_communication(communication.name, "_Test Company"), first)
+
 	def test_get_notification_email(self):
 		admin_email = frappe.db.get_value("User", "Administrator", "email")
 		opp = frappe.new_doc("Opportunity")
