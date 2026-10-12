@@ -16,6 +16,7 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 		frm.trigger("set_status_indicator");
 		frm.trigger("add_custom_buttons");
 		frm.trigger("render_controls");
+		frm.trigger("render_late_entries");
 		frm.trigger("highlight_inconsistencies");
 		frm.trigger("get_summary");
 
@@ -115,6 +116,66 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 					.appendTo($body);
 			}
 		});
+	},
+
+	// The entries dated before the period, per original month, and their mention for the
+	// correspondence frame of the form.
+	render_late_entries(frm) {
+		const field = frm.get_field("controls_html");
+		let late = frm.doc.late_entries;
+		if (typeof late === "string") {
+			try {
+				late = JSON.parse(late);
+			} catch {
+				late = null;
+			}
+		}
+		const groups = (late && late.groups) || [];
+		if (!groups.length) return;
+		frm.toggle_display("controls_section", true);
+
+		const months = moment.months();
+		const money = (value) => format_currency(value, frm.doc.currency || "EUR", 0);
+		const $panel = $('<div class="vat-controls vat-late-entries">').appendTo(field.$wrapper);
+		$('<div class="vat-controls-header">')
+			.append($('<span class="vat-control-title">').text(__("Late entries")))
+			.append($('<span class="indicator-pill blue">').text(frm.doc.late_entries_count))
+			.appendTo($panel);
+
+		groups.forEach((group) => {
+			const $row = $('<div class="vat-control vat-control-warning">').appendTo($panel);
+			$row.append('<span class="vat-control-dot"></span>');
+			const $body = $("<div>").appendTo($row);
+			const side = group.side === "deductible" ? __("Deductible VAT") : __("Collected VAT");
+			const rate = group.tax_rate ? ` · ${group.tax_rate} %` : "";
+			$('<div class="vat-control-title">')
+				.text(`${months[group.month - 1]} ${group.year} · ${side}${rate}`)
+				.appendTo($body);
+			const parts = [];
+			if (group.base_amount) parts.push(__("Base {0}", [money(group.base_amount)]));
+			if (group.tax_amount) parts.push(__("VAT {0}", [money(group.tax_amount)]));
+			if (group.line_code) parts.push(__("line {0}", [group.line_code]));
+			$('<div class="vat-control-detail">').html(parts.join(" · ")).appendTo($body);
+		});
+
+		$('<pre class="vat-late-correspondence">').text(late.correspondence).appendTo($panel);
+		if (frm.doc.docstatus === 0) {
+			$('<div class="vat-late-action">')
+				.append(
+					$('<button class="btn btn-default btn-xs">')
+						.text(__("Add to the correspondence"))
+						.on("click", () => {
+							const current = (frm.doc.correspondence || "").trim();
+							if (current.includes(late.correspondence)) return;
+							frm.set_value(
+								"correspondence",
+								current ? `${current}\n${late.correspondence}` : late.correspondence
+							);
+							frm.scroll_to_field("correspondence");
+						})
+				)
+				.appendTo($panel);
+		}
 	},
 
 	add_custom_buttons(frm) {
