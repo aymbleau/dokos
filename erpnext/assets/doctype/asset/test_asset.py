@@ -2363,6 +2363,31 @@ def create_monthly_depreciating_asset(**args):
 	)
 
 
+def set_mandatory_dimension_default_for_other_company():
+	"""Make Department mandatory for P&L in _Test Company 1 with a default that belongs to it."""
+	department = frappe.get_doc(
+		{
+			"doctype": "Department",
+			"department_name": "_Test Asset Dimension Department",
+			"company": "_Test Company 1",
+			"parent_department": "All Departments",
+		}
+	).insert(ignore_if_duplicate=True)
+
+	dimension = frappe.get_doc("Accounting Dimension", "Department")
+	dimension.append(
+		"dimension_defaults",
+		{
+			"company": "_Test Company 1",
+			"reference_document": "Department",
+			"default_dimension": department.name,
+			"mandatory_for_pl": 1,
+		},
+	)
+	dimension.save()
+	return department.name
+
+
 def create_asset_category(enable_cwip=1):
 	asset_category = frappe.new_doc("Asset Category")
 	asset_category.asset_category_name = "Computers"

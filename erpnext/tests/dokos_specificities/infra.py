@@ -5,6 +5,8 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import ast
+import builtins
 import inspect
 
 from erpnext.tests.utils import ERPNextTestSuite
@@ -51,4 +53,38 @@ class TestDokosCompanyFranceRegionalReset(ERPNextTestSuite):
 			inspect.getsource(test_company),
 			"TestCompany no longer calls clear_france_regional_settings() to reset "
 			"France regional overrides between tests",
+		)
+
+
+class TestDokosAssetTestHelpersResolve(ERPNextTestSuite):
+	"""test_asset keeps its module-level helpers next to each other, so a port that adds a
+	helper there can replace its neighbour instead of landing beside it. The asset review
+	port (upstream PR #59901, MR !12710) put create_monthly_depreciating_asset() over
+	set_mandatory_dimension_default_for_other_company() while
+	test_depreciation_ignores_dimension_defaults_of_other_companies still calls it
+	-> NameError, and the only test of the per-company dimension defaults (30f1025f5cc) is
+	lost. This guards every bare-name call in the module, not only that helper."""
+
+	def test_every_called_helper_is_defined(self):
+		from erpnext.assets.doctype.asset import test_asset
+
+		tree = ast.parse(inspect.getsource(test_asset))
+		bound = set(vars(test_asset)) | set(vars(builtins))
+		for node in ast.walk(tree):
+			if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+				bound.add(node.id)
+			elif isinstance(node, ast.arg):
+				bound.add(node.arg)
+			elif isinstance(node, ast.Import | ast.ImportFrom):
+				# imports made inside a test method
+				bound.update((alias.asname or alias.name).split(".")[0] for alias in node.names)
+
+		called = {
+			node.func.id
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+		}
+		self.assertFalse(
+			sorted(called - bound),
+			"test_asset calls helpers it no longer defines or imports (a port replaced them)",
 		)
