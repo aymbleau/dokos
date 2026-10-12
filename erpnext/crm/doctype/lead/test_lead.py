@@ -66,7 +66,9 @@ class TestLead(ERPNextTestSuite):
 		quotation.insert()
 		quotation.submit()
 
-		customer = make_customer(lead.name).insert()
+		customer = make_customer(lead.name)
+		customer.customer_group = "_Test Customer Group"  # @dokos: global default is a group node
+		customer.insert()
 
 		self.assertEqual(
 			frappe.db.get_value("Quotation", quotation.name, ["quotation_to", "party_name"]),
@@ -84,6 +86,7 @@ class TestLead(ERPNextTestSuite):
 		lead = make_lead()
 		opportunity = make_opportunity(opportunity_from="Lead", lead=lead.name)
 		customer = make_customer(lead.name)
+		customer.customer_group = "_Test Customer Group"  # @dokos: global default is a group node
 
 		with self.set_user(make_user("_test_lead_master_manager@example.com", "Sales Master Manager")):
 			customer.insert()
