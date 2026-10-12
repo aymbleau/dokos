@@ -749,6 +749,8 @@ def create_company():
 			"company_name": "Test PCV Company",
 			"country": "United States",
 			"default_currency": "USD",
+			# The accounts used by these tests belong to the Standard chart
+			"chart_of_accounts": "Standard",
 		}
 	)
 	company.insert(ignore_if_duplicate=True)

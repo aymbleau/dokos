@@ -18,6 +18,8 @@ class TestTaxes(ERPNextTestSuite):
 				"abbr": "".join(s[0] for s in uuid4().split("-")),
 				"default_currency": "USD",
 				"country": "United States",
+				# The tax account below hangs off a group of the Standard chart
+				"chart_of_accounts": "Standard",
 			}
 		).insert()
 		self.account = frappe.get_doc(
