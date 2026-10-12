@@ -663,14 +663,14 @@ class TestQuotation(ERPNextTestSuite):
 		from erpnext.crm.doctype.lead.test_lead import make_lead
 
 		lead = make_lead()
+		customer = make_customer(lead.name)
+		customer.customer_group = "_Test Customer Group"  # @dokos: dokos sites default to a group node
+		customer.insert(ignore_permissions=True)
 		quotation = make_quotation(do_not_save=1)
 		quotation.quotation_to = "Lead"
 		quotation.party_name = lead.name
 		quotation.insert()
 		quotation.submit()
-		customer = make_customer(lead.name)
-		customer.customer_group = "_Test Customer Group"  # @dokos: dokos sites default to a group node
-		customer.insert(ignore_permissions=True)
 
 		unrelated_revision = make_revision(quotation.name)
 		unrelated_revision.update({"quotation_to": "Customer", "party_name": "_Test Customer"})
