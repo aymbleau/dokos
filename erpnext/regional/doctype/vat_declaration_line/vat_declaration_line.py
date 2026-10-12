@@ -13,13 +13,14 @@ class VATDeclarationLine(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		account: DF.Link | None
 		base_amount: DF.Currency
 		label: DF.Data | None
 		line_code: DF.Data
 		parent: DF.Data
 		parentfield: DF.Data
 		parenttype: DF.Data
-		source: DF.Literal["Computed", "Manual"]
+		source: DF.Literal["Computed", "Manual", "Prefilled"]
 		tax_amount: DF.Currency
 	# end: auto-generated types
 

@@ -11,7 +11,8 @@
   "column_break_lbl",
   "base_amount",
   "tax_amount",
-  "source"
+  "source",
+  "account"
  ],
  "fields": [
   {
@@ -51,17 +52,25 @@
   {
    "columns": 1,
    "default": "Computed",
+   "description": "Computed: from the ledger. Manual: typed by the accountant, added to the line. Prefilled: the amount the DGFiP prefilled, kept to compare; it does not enter the declaration.",
    "fieldname": "source",
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Source",
-   "options": "Computed\nManual"
+   "options": "Computed\nManual\nPrefilled"
+  },
+  {
+   "description": "Account of a manual VAT amount in the VAT return entry: debited for VAT due, credited for deductible VAT.",
+   "fieldname": "account",
+   "fieldtype": "Link",
+   "label": "Account",
+   "options": "Account"
   }
  ],
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-06 09:00:00.000000",
+ "modified": "2026-10-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "VAT Declaration Line",

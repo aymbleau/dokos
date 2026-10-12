@@ -26304,6 +26304,63 @@ msgstr "UE"
 msgid "EU goods"
 msgstr "Biens intracommunautaires"
 
+msgid "Manual Lines"
+msgstr "Lignes manuelles"
+
+msgid "Form Year"
+msgstr "Millésime du formulaire"
+
+msgid "Nil Return"
+msgstr "Déclaration néant"
+
+msgid "Express Mention"
+msgstr "Mention expresse"
+
+msgid "Rectificative Return"
+msgstr "Déclaration rectificative"
+
+msgid "Rectifies"
+msgstr "Rectifie"
+
+msgid "Filed On"
+msgstr "Déposée le"
+
+msgid "Filing Reference"
+msgstr "Référence de dépôt"
+
+msgid "Correspondence"
+msgstr "Cadre de correspondance"
+
+msgid "VAT filing"
+msgstr "Dépôt de la TVA"
+
+msgid "SIRET of the Filing Establishment"
+msgstr "SIRET de l'établissement déclarant"
+
+msgid "Prefilled"
+msgstr "Prérempli"
+
+msgid "An express mention needs its reason in the correspondence."
+msgstr "Une mention expresse doit être motivée dans le cadre de correspondance."
+
+msgid "Manual lines, row #{0}: {1} is not a line of the form {2} that takes a manual amount. A total is computed by the form."
+msgstr "Lignes manuelles, ligne n° {0} : {1} n'est pas une ligne du formulaire {2} qui accepte un montant saisi. Un total est calculé par le formulaire."
+
+msgid "Manual lines, row #{0}: line {1} carries a base, not a VAT amount."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne {1} porte une base, pas un montant de TVA."
+
+msgid "Manual lines, row #{0}: line {1} carries a VAT amount, not a base."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne {1} porte un montant de TVA, pas une base."
+
+msgid "Manual lines, row #{0}: set the account of line {1} to book its amount in the VAT return entry."
+msgstr "Lignes manuelles, ligne n° {0} : renseignez le compte de la ligne {1} pour comptabiliser son montant dans l'écriture de liquidation de TVA."
+
+msgid "The SIRET of the filing establishment has 14 digits."
+msgstr "Le SIRET de l'établissement déclarant comporte 14 chiffres."
+
+msgid "The ROF is TVA followed by a number without a leading zero, for example TVA1."
+msgstr "La ROF est « TVA » suivi d'un numéro sans zéro initial, par exemple TVA1."
+
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py
 msgid "The VAT accounts and the declared amounts differ by {0}: this is more than the rounding of the declaration can explain. Check the declaration before booking it."
 msgstr "Les comptes de TVA et les montants déclarés diffèrent de {0} : c'est plus que ce que l'arrondi de la déclaration peut expliquer. Vérifiez la déclaration avant de la comptabiliser."
