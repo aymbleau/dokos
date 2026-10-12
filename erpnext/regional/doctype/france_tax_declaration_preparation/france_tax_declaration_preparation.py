@@ -665,7 +665,7 @@ class FranceTaxDeclarationPreparation(Document):
 		return self._classifications[key]
 
 	def aggregate_rows(self, side: str) -> list[dict]:
-		"""Aggregate the stored detail rows of one side per (account, rate, classification)."""
+		"""Aggregate the stored detail rows of one side per (account, rate, classification, direction)."""
 		is_deductible = side == "deductible"
 		tables = (
 			("deductible_vat", "deductible_tax_adjustments")
@@ -679,7 +679,12 @@ class FranceTaxDeclarationPreparation(Document):
 		for table in tables:
 			for row in self.get(table) or []:
 				classification = self.get_classification(row.voucher_type, row.voucher_no)
-				key = (row.account, flt(row.tax_rate), classification)
+				# VAT collected on a purchase is VAT the buyer owes: a reverse charge, whatever
+				# the account it was booked on.
+				reverse_charge = row.account in autoliquidation_accounts or (
+					not is_deductible and row.voucher_type == "Purchase Invoice"
+				)
+				key = (row.account, flt(row.tax_rate), classification, reverse_charge)
 				entry = aggregated.setdefault(
 					key,
 					{
@@ -687,7 +692,7 @@ class FranceTaxDeclarationPreparation(Document):
 						"account_number": numbers.get(row.account),
 						"tax_rate": flt(row.tax_rate),
 						"classification": classification,
-						"autoliquidation": row.account in autoliquidation_accounts,
+						"autoliquidation": reverse_charge,
 						"taxable_amount": 0.0,
 						"tax_amount": 0.0,
 					},

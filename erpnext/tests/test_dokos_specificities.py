@@ -7728,15 +7728,23 @@ class TestDokosVatDeclaration(ERPNextTestSuite):
 		schema = frappe.parse_json(path.read_text())
 		by_name = {field["fieldname"]: field for field in schema["fields"]}
 
-		from erpnext.regional.france.vat_lines import CLASSIFICATION_LINES
+		from erpnext.regional.france.vat_lines import (
+			CLASSIFICATIONS,
+			REVERSE_CHARGE_LINES,
+			SALE_LINES,
+			UNTAXED_PURCHASE_LINES,
+		)
 
 		self.assertIn("vat_classification", schema["field_order"])
 		self.assertEqual(
 			by_name["vat_classification"]["options"].split("\n"),
-			list(CLASSIFICATION_LINES),
-			"@dokos Tax Category.vat_classification diverged from vat_lines.CLASSIFICATION_LINES: "
+			list(CLASSIFICATIONS),
+			"@dokos Tax Category.vat_classification diverged from vat_lines.CLASSIFICATIONS: "
 			"a classification with no line silently falls into the '??' line",
 		)
+		# every classification places at least one direction of operation
+		placed = set(SALE_LINES) | set(REVERSE_CHARGE_LINES) | set(UNTAXED_PURCHASE_LINES)
+		self.assertEqual(set(CLASSIFICATIONS) - placed, set())
 		self.assertIn("exigibility", schema["field_order"])
 
 		item_tax_template = frappe.parse_json(

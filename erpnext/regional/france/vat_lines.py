@@ -9,22 +9,27 @@ format and the "VAT status" report all read the same table.
 
 Mapping rules
 -------------
-1. **Operation lines** (``A1``…``F2``) carry the *base* (HT amount) of the period. Which one a
-   row lands on comes from the ``vat_classification`` of the invoice's Tax Category
-   (:data:`CLASSIFICATION_LINES`); a row with no classification is domestic (``A1``), which is
-   what a plain 20 % French sale is.
-2. **Rate lines** (``08``, ``09``, ``9B``, ``T6``) carry base *and* VAT, but only for the
-   operations that are actually taxable in France — i.e. those that landed on ``A1`` / ``A2``.
-   An exonerated operation (``E1``, ``E2``, ``F2``) has no VAT line.
-3. **Autoliquidation** (intra-EU acquisitions, imports, services bought abroad) declares the
-   base on ``B2`` / ``B4`` / ``A3``, the VAT *due* on ``17`` and the very same VAT as
-   deductible on ``20`` — cash-neutral, but declared on both sides.
-4. **Deductible VAT** splits on the account number: the PCG puts fixed assets on ``44562``
+1. **Operation lines** (``A1``…``F9``) carry the *base* (HT amount) of the period. Which one a
+   row lands on comes from the ``vat_classification`` of the invoice's Tax Category **and from the
+   direction of the operation**: one Tax Category serves the sales and the purchases of a
+   territory. A sale reads :data:`SALE_LINES`; a purchase whose VAT the buyer owes (reverse
+   charge) reads :data:`REVERSE_CHARGE_LINES`. A row with no classification is a domestic sale
+   (``A1``), or an intra-EU acquisition (``B2``) when it sits on the collected side of a purchase.
+2. **Rate lines** (``08``, ``09``, ``9B``, ``T6``) carry base *and* VAT of every operation taxed in
+   France: the sales of ``A1`` and the reverse-charged purchases of ``A2`` / ``A3`` / ``B2`` /
+   ``B4``. The form checks that the bases of cadre A equal the bases of the rate lines.
+3. **Reverse charge** declares the VAT twice: due on its rate line, and deductible on ``20`` by the
+   paired deductible account — cash-neutral. Lines ``17`` (intra-EU acquisitions) and ``18``
+   (Monaco) are *shares* of the VAT due total: they repeat a part of it, they do not add to it.
+4. **Imports** have their own lines since 2022: base on ``A4``, base and VAT on ``I1``…``I6`` by
+   rate, and the deductible VAT repeated on ``24``.
+5. **Deductible VAT** splits on the account number: the PCG puts fixed assets on ``44562``
    (line ``19``) and everything else on ``44566`` (line ``20``). Line ``21`` stays for the
    manual "autre TVA à déduire" rows the accountant adds by hand.
-5. **Nothing is ever dropped.** An unknown classification, a rate outside the four French
-   rates, or VAT on an exonerated operation goes to the pseudo-line :data:`LINE_UNMAPPED`
-   ("??", *à affecter*) so it shows up on the form instead of silently vanishing.
+6. **Nothing is ever dropped.** An unknown classification, a classification that makes no sense
+   in this direction, a rate the form has no line for, or VAT on an exonerated operation goes to
+   the pseudo-line :data:`LINE_UNMAPPED` ("??", *à affecter*) so it shows up on the form instead
+   of silently vanishing.
 
 Ordering: :func:`build_lines` returns the lines in the order they are typed on the form —
 operations, then bases per rate, then the VAT due, then the deductible block, then the totals.
@@ -47,11 +52,14 @@ from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, Form, get_form
 LINE_A1 = "A1"
 LINE_A2 = "A2"
 LINE_A3 = "A3"
+LINE_A4 = "A4"
 LINE_B2 = "B2"
 LINE_B4 = "B4"
 LINE_E1 = "E1"
 LINE_E2 = "E2"
+LINE_E3 = "E3"
 LINE_F2 = "F2"
+LINE_F6 = "F6"
 
 # --- base per rate (base + VAT) --------------------------------------------------------
 LINE_08 = "08"
@@ -64,11 +72,13 @@ LINE_T6 = "T6"
 
 # --- VAT due / deductible / totals -----------------------------------------------------
 LINE_17 = "17"
+LINE_18 = "18"
 LINE_19 = "19"
 LINE_20 = "20"
 LINE_21 = "21"
 LINE_22 = "22"
 LINE_23 = "23"
+LINE_24 = "24"
 LINE_25 = "25"
 LINE_26 = "26"
 LINE_27 = "27"
@@ -83,25 +93,71 @@ LINE_UNMAPPED = "??"
 #: Read from the catalogue; :func:`build_lines` uses the form of the declared period.
 RATE_LINES: dict[float, str] = get_form(FORM_CA3).rate_lines()
 
-#: ``Tax Category.vat_classification`` -> operation line.
-CLASSIFICATION_LINES: dict[str, str] = {
-	"Domestic": LINE_A1,
-	"EU goods": LINE_F2,
-	"EU services": LINE_A3,
-	"Export": LINE_E1,
-	"Import": LINE_B4,
-	"Autoliquidation": LINE_B2,
-	"Not taxable": LINE_E2,
+# --- Tax Category.vat_classification ---------------------------------------------------
+CLASS_DOMESTIC = "Domestic"
+CLASS_EU_GOODS = "EU goods"
+CLASS_EU_SERVICES = "EU services"
+CLASS_EXPORT = "Export"
+CLASS_IMPORT = "Import"
+CLASS_AUTOLIQUIDATION = "Autoliquidation"
+CLASS_NOT_TAXABLE = "Not taxable"
+CLASS_DOMESTIC_REVERSE_CHARGE = "Domestic reverse charge"
+CLASS_NON_ESTABLISHED_SUPPLIER = "Non-established supplier"
+CLASS_EU_DISTANCE_SALES = "EU distance sales"
+CLASS_FRANCHISE_PURCHASES = "Franchise purchases"
+CLASS_MONACO = "Monaco"
+
+#: The options of ``Tax Category.vat_classification``, in the order of the field. A guard test
+#: keeps the DocType in step with this tuple.
+CLASSIFICATIONS = (
+	CLASS_DOMESTIC,
+	CLASS_EU_GOODS,
+	CLASS_EU_SERVICES,
+	CLASS_EXPORT,
+	CLASS_IMPORT,
+	CLASS_AUTOLIQUIDATION,
+	CLASS_NOT_TAXABLE,
+	CLASS_DOMESTIC_REVERSE_CHARGE,
+	CLASS_NON_ESTABLISHED_SUPPLIER,
+	CLASS_EU_DISTANCE_SALES,
+	CLASS_FRANCHISE_PURCHASES,
+	CLASS_MONACO,
+)
+
+#: Classification -> operation line of a **sale**.
+SALE_LINES: dict[str, str] = {
+	CLASS_DOMESTIC: LINE_A1,
+	CLASS_MONACO: LINE_A1,
+	CLASS_EU_GOODS: LINE_F2,
+	# a service to a taxable customer abroad is taxed at the customer's place
+	CLASS_EU_SERVICES: LINE_E2,
+	CLASS_EXPORT: LINE_E1,
+	CLASS_NOT_TAXABLE: LINE_E2,
+	CLASS_EU_DISTANCE_SALES: LINE_E3,
+	# the seller of a reverse-charged domestic operation (building subcontracting…) invoices no VAT
+	CLASS_DOMESTIC_REVERSE_CHARGE: LINE_E2,
 }
 
-#: Operation lines whose base feeds a rate line (08 / 09 / 9B / T6).
-TAXABLE_OPERATION_LINES = (LINE_A1, LINE_A2)
+#: Classification -> operation line of a **purchase whose VAT the buyer owes** (reverse charge).
+REVERSE_CHARGE_LINES: dict[str, str] = {
+	CLASS_EU_GOODS: LINE_B2,
+	CLASS_AUTOLIQUIDATION: LINE_B2,
+	CLASS_EU_SERVICES: LINE_A3,
+	CLASS_IMPORT: LINE_A4,
+	CLASS_DOMESTIC_REVERSE_CHARGE: LINE_A2,
+	CLASS_NON_ESTABLISHED_SUPPLIER: LINE_B4,
+}
 
-#: Operation lines settled by autoliquidation: VAT due on 17, deducted on 20.
-AUTOLIQUIDATION_OPERATION_LINES = (LINE_A3, LINE_B2, LINE_B4)
+#: Classification -> operation line of a **purchase without VAT**.
+UNTAXED_PURCHASE_LINES: dict[str, str] = {
+	CLASS_FRANCHISE_PURCHASES: LINE_F6,
+}
+
+#: ``account_number`` prefix of the VAT due on intra-EU acquisitions (PCG 4452).
+INTRA_EU_VAT_DUE_PREFIX = "4452"
 
 #: Operation lines that carry no VAT at all.
-EXONERATED_OPERATION_LINES = (LINE_E1, LINE_E2, LINE_F2)
+EXONERATED_OPERATION_LINES = (LINE_E1, LINE_E2, LINE_E3, LINE_F2, LINE_F6)
 
 #: ``account_number`` prefix of the deductible VAT on fixed assets (CA3 line 19).
 FIXED_ASSETS_VAT_PREFIX = "44562"
@@ -166,16 +222,35 @@ def get_line_code(line_code: str, declaration_type: str = DECLARATION_TYPE_CA3) 
 	return line_code
 
 
-def resolve_operation_line(classification: str | None, autoliquidation: bool = False) -> str:
-	"""Operation line of a row, or :data:`LINE_UNMAPPED` when its classification is unknown.
+def resolve_operation_line(
+	classification: str | None, reverse_charge: bool = False, account_number: str | None = None
+) -> str:
+	"""Operation line of a row, or :data:`LINE_UNMAPPED` when nothing places it.
 
-	No classification at all is *domestic* — a plain French sale carries no Tax Category on
-	most sites — unless the row sits on an autoliquidation account, which is an intra-EU
-	acquisition until a classification says otherwise.
+	``reverse_charge`` says the row is the VAT a buyer owes on a purchase. No classification at
+	all is a *domestic sale* — a plain French sale carries no Tax Category on most sites — or an
+	intra-EU acquisition for a reverse-charged purchase. ``Domestic`` is the default of the field,
+	so a reverse-charged purchase still tagged ``Domestic`` is read from its account: the PCG
+	account of the VAT due on intra-EU acquisitions means ``B2``, anything else a domestic
+	reverse charge (``A2``).
 	"""
-	if classification:
-		return CLASSIFICATION_LINES.get(classification, LINE_UNMAPPED)
-	return LINE_B2 if autoliquidation else LINE_A1
+	if not reverse_charge:
+		return SALE_LINES.get(classification or CLASS_DOMESTIC, LINE_UNMAPPED)
+
+	if not classification:
+		return LINE_B2
+	if classification == CLASS_DOMESTIC:
+		is_intra_eu = (account_number or "").strip().startswith(INTRA_EU_VAT_DUE_PREFIX)
+		return LINE_B2 if is_intra_eu else LINE_A2
+	return REVERSE_CHARGE_LINES.get(classification, LINE_UNMAPPED)
+
+
+def resolve_import_rate_line(tax_rate: float | None, form: Form | None = None) -> str | None:
+	"""``I1``…``I6`` for the rate of an import, or ``None`` when the form has no line for it."""
+	if not tax_rate:
+		return None
+	rate_lines = (form or get_form(FORM_CA3)).rate_lines(region=None, source="prefilled")
+	return rate_lines.get(round(flt(tax_rate), 2))
 
 
 def resolve_rate_line(tax_rate: float | None, form: Form | None = None) -> str | None:
@@ -223,7 +298,8 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	``collected`` / ``deductible``
 	    the per-account, per-rate rows the controller aggregated. Each row is a dict with
 	    ``account_number``, ``tax_rate``, ``taxable_amount``, ``tax_amount``,
-	    ``classification`` and ``autoliquidation``.
+	    ``classification`` and ``autoliquidation`` (on the collected side: the row is the VAT a
+	    buyer owes on a purchase).
 	``credit_carried_in``, ``collected_total``, ``deductible_total``, ``net_due``,
 	``credit_carried_out``, ``refund_requested``, ``amount_to_pay``
 	    the frozen totals computed by ``compute_totals()``.
@@ -242,6 +318,9 @@ def build_lines(context: frappe._dict) -> list[dict]:
 
 	for row in context.get("deductible") or []:
 		_add_deductible_row(acc, frappe._dict(row))
+
+	for row in context.get("untaxed_purchases") or []:
+		_add_untaxed_purchase_row(acc, frappe._dict(row))
 
 	credit_carried_in = flt(context.get("credit_carried_in"))
 	if credit_carried_in:
@@ -286,14 +365,16 @@ def build_lines(context: frappe._dict) -> list[dict]:
 
 
 def _add_collected_row(acc: _Accumulator, row: frappe._dict, form: Form | None = None) -> None:
-	"""One aggregated collected row -> its operation line, then its rate or 17."""
+	"""One aggregated collected row -> its operation line, then its rate line and its shares."""
 	base = flt(row.get("taxable_amount"))
 	tax = flt(row.get("tax_amount"))
 	if not base and not tax:
 		return
 
-	autoliquidation = bool(row.get("autoliquidation"))
-	operation_line = resolve_operation_line(row.get("classification"), autoliquidation)
+	classification = row.get("classification")
+	operation_line = resolve_operation_line(
+		classification, bool(row.get("autoliquidation")), row.get("account_number")
+	)
 
 	if operation_line == LINE_UNMAPPED:
 		acc.add(LINE_UNMAPPED, base=base, tax=tax)
@@ -301,30 +382,42 @@ def _add_collected_row(acc: _Accumulator, row: frappe._dict, form: Form | None =
 
 	acc.add(operation_line, base=base)
 
-	if operation_line in AUTOLIQUIDATION_OPERATION_LINES:
-		# Reverse charge: the VAT is due on 17 and deducted again on 20 by the paired
-		# deductible account, so it never reaches a rate line.
-		acc.add(LINE_17, tax=tax)
-		return
-
 	if operation_line in EXONERATED_OPERATION_LINES:
 		# An exonerated operation must carry no VAT; if it does, the accountant has to see it.
 		if tax:
 			acc.add(LINE_UNMAPPED, tax=tax)
 		return
 
-	rate_line = resolve_rate_line(row.get("tax_rate"), form)
-	if rate_line:
-		acc.add(rate_line, base=base, tax=tax)
+	if operation_line == LINE_A4:
+		rate_line = resolve_import_rate_line(row.get("tax_rate"), form)
 	else:
+		rate_line = resolve_rate_line(row.get("tax_rate"), form)
+
+	if not rate_line:
 		acc.add(LINE_UNMAPPED, base=base, tax=tax)
+		return
+	acc.add(rate_line, base=base, tax=tax)
+
+	# Shares of the VAT due total: they repeat a part of line 16, they do not add to it.
+	if operation_line == LINE_B2:
+		acc.add(LINE_17, tax=tax)
+	if classification == CLASS_MONACO:
+		acc.add(LINE_18, tax=tax)
+
+
+def _add_untaxed_purchase_row(acc: _Accumulator, row: frappe._dict) -> None:
+	"""A purchase without VAT that the form still wants (purchases in franchise, ``F6``)."""
+	base = flt(row.get("taxable_amount"))
+	line = UNTAXED_PURCHASE_LINES.get(row.get("classification"))
+	if base and line:
+		acc.add(line, base=base)
 
 
 def _add_deductible_row(acc: _Accumulator, row: frappe._dict) -> None:
 	"""One aggregated deductible row -> line 19 (fixed assets) or 20 (everything else).
 
 	The base is deliberately not accumulated: CA3 lines 19 and 20 carry VAT only. The base of
-	an intra-EU acquisition is declared once, on B2 / B4 / A3, from its *collected* side.
+	a reverse-charged purchase is declared once, on its operation line, from its *collected* side.
 	"""
 	tax = flt(row.get("tax_amount"))
 	if not tax:
@@ -332,3 +425,6 @@ def _add_deductible_row(acc: _Accumulator, row: frappe._dict) -> None:
 	# A row may name its own line (the 4458x acomptes go to 21, "autre TVA à déduire").
 	line = row.get("line_code") or resolve_deductible_line(row.get("account_number"))
 	acc.add(line, tax=tax)
+	if row.get("classification") == CLASS_IMPORT:
+		# a share of line 23: the deductible VAT on imports is repeated on 24
+		acc.add(LINE_24, tax=tax)
