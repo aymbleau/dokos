@@ -2018,7 +2018,10 @@ def get_bom_diff(bom1: str, bom2: str):
 		old_value, new_value = doc1.get(df.fieldname), doc2.get(df.fieldname)
 
 		if df.fieldtype in table_fields:
-			identifier = identifiers[df.fieldname]
+			identifier = identifiers.get(df.fieldname)
+			if not identifier:
+				continue
+
 			# make maps
 			old_row_by_identifier, new_row_by_identifier = {}, {}
 			for d in old_value:
