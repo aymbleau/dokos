@@ -52,6 +52,9 @@ def get_transfer_preview(
 	Builds the same Stock Entry the operator dashboard's quick transfer would submit, without
 	inserting it, so the operator can see shortfalls before confirming. `submit_or_keep_draft`
 	remains the authoritative guard, since stock can move between preview and submit.
+
+	Rows tracked by serial or batch number are flagged when the submit will pick the numbers
+	itself, which the operator cannot review from the dashboard.
 	"""
 	from erpnext.stock.stock_ledger import is_negative_stock_allowed
 
@@ -75,10 +78,16 @@ def get_transfer_preview(
 	se.posting_time = se.posting_time or nowtime()
 	se.set_actual_qty()
 
+	tracked_items = _get_serial_batch_tracked_items([item.item_code for item in se.items])
+
 	rows = []
 	for item in se.items:
 		if not item.s_warehouse:
 			continue
+
+		tracking = tracked_items.get(item.item_code) or frappe._dict()
+		# Numbers already set on the row are used as they are; the submit only picks the rest.
+		picks_itself = not (item.serial_and_batch_bundle or item.serial_no or item.batch_no)
 
 		transfer_qty = flt(item.qty) * flt(item.conversion_factor or 1)
 		# The Stock Entry releases its own Work Order's reservation before posting, so only
@@ -97,10 +106,38 @@ def get_transfer_preview(
 				"available_qty": available,
 				"shortfall": max(0.0, transfer_qty - available),
 				"negative_allowed": is_negative_stock_allowed(item_code=item.item_code),
+				"picks_serial_no": bool(tracking.has_serial_no and picks_itself),
+				"picks_batch_no": bool(tracking.has_batch_no and picks_itself),
 			}
 		)
 
-	return {"items": rows, "pending_drafts": _get_pending_draft_transfers(job_card, work_order)}
+	return {
+		"items": rows,
+		"pending_drafts": _get_pending_draft_transfers(job_card, work_order),
+		"serial_batch_pick": _get_serial_batch_pick_rule(),
+	}
+
+
+def _get_serial_batch_tracked_items(item_codes: list[str]) -> dict:  # @dokos
+	if not item_codes:
+		return {}
+
+	items = frappe.get_all(
+		"Item",
+		filters={"name": ["in", item_codes]},
+		or_filters={"has_serial_no": 1, "has_batch_no": 1},
+		fields=["name", "has_serial_no", "has_batch_no"],
+	)
+	return {item.name: item for item in items}
+
+
+def _get_serial_batch_pick_rule() -> dict:  # @dokos
+	"""How a submit picks the serial and batch numbers that a Stock Entry row does not set."""
+	settings = frappe.get_cached_doc("Stock Settings")
+	return {
+		"auto": bool(settings.auto_create_serial_and_batch_bundle_for_outward),
+		"based_on": settings.pick_serial_and_batch_based_on or "FIFO",
+	}
 
 
 def _get_reserved_for_others(item_code: str, warehouse: str, work_order: str | None) -> float:  # @dokos

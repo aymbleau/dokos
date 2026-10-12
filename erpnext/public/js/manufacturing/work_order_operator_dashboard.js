@@ -554,13 +554,16 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 
 	async _openTransferPreview(args, onConfirm, onManual) {
 		// @dokos
-		const { items, pending_drafts } = await frappe.xcall(
+		const { items, pending_drafts, serial_batch_pick } = await frappe.xcall(
 			"erpnext.manufacturing.utils.get_transfer_preview",
 			args,
 			"GET",
 			{ freeze: true, freeze_message: __("Checking stock…") }
 		);
 		const blocking = items.filter((row) => row.shortfall > 0 && !row.negative_allowed);
+		// @dokos: the submit picks these serial and batch numbers itself, or fails when it may not
+		const picked = items.filter((row) => row.picks_serial_no || row.picks_batch_no);
+		const cannotPick = picked.length > 0 && !serial_batch_pick.auto;
 
 		const dialog = new frappe.ui.Dialog({
 			title: __("Transfer Materials"),
@@ -580,14 +583,37 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		// @dokos: element form, so the draft-transfer alert can carry its links in a footer
 		dialog.fields_dict.preview_html.$wrapper
 			.empty()
-			.append(this._buildTransferPreviewHTML(items, pending_drafts, blocking.length));
-		if (blocking.length) {
+			.append(
+				this._buildTransferPreviewHTML(items, pending_drafts, blocking.length, serial_batch_pick)
+			);
+		if (blocking.length || cannotPick) {
 			dialog.get_primary_btn().prop("disabled", true);
 		}
 		dialog.show();
 	}
 
-	_buildTransferPreviewHTML(items, pendingDrafts, blockingCount) {
+	_serialBatchPickRule(basedOn) {
+		// @dokos: the order follows the creation of the Serial No or Batch, not the receipt date
+		return (
+			{
+				LIFO: __("most recently created first"),
+				Expiry: __("earliest expiry date first"),
+			}[basedOn] || __("oldest created first")
+		);
+	}
+
+	_serialBatchPickPill(row, pick) {
+		if (!row.picks_serial_no && !row.picks_batch_no) return "";
+		let label = __("Batch picked automatically");
+		if (!pick.auto) {
+			label = __("Serial or batch number to select");
+		} else if (row.picks_serial_no) {
+			label = __("Serial No picked automatically");
+		}
+		return erpnext.dokos.ui.pill.html({ label, theme: pick.auto ? "amber" : "red" });
+	}
+
+	_buildTransferPreviewHTML(items, pendingDrafts, blockingCount, pick) {
 		const esc = frappe.utils.escape_html;
 		const fmt = (value) => flt(value, 3);
 		const draftLinks = pendingDrafts
@@ -602,6 +628,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					: row.negative_allowed
 					? erpnext.dokos.ui.pill.html({ label: __("Negative stock allowed"), theme: "amber" })
 					: erpnext.dokos.ui.pill.html({ label: __("Insufficient stock"), theme: "red" });
+				const pickPill = this._serialBatchPickPill(row, pick);
 				return `
 				<tr${short ? ' class="wo-row-short"' : ""}>
 					<td>
@@ -617,7 +644,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 						])
 					)}">${fmt(row.available_qty)}</td>
 					<td class="dk-r">${short ? `<strong>${fmt(row.shortfall)}</strong>` : "—"}</td>
-					<td>${status}</td>
+					<td>${status}${status && pickPill ? " " : ""}${pickPill}</td>
 				</tr>`;
 			})
 			.join("");
@@ -645,6 +672,24 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 						"{0} item(s) lack stock in their source warehouse. Receive or move stock first, or open the Stock Entry to adjust quantities.",
 						[blockingCount]
 					),
+					css_class: "wo-preview-alert",
+				})
+			);
+		}
+		const pickedCount = items.filter((row) => row.picks_serial_no || row.picks_batch_no).length;
+		if (pickedCount) {
+			$out.append(
+				erpnext.dokos.ui.alert({
+					theme: pick.auto ? "amber" : "red",
+					title: __("{0} item(s) are tracked by serial or batch number.", [pickedCount]),
+					description: pick.auto
+						? __(
+								"The system picks the numbers itself ({0}). Open the Stock Entry to choose them yourself.",
+								[this._serialBatchPickRule(pick.based_on)]
+						  )
+						: __(
+								"Automatic picking is disabled in Stock Settings. Open the Stock Entry to select the numbers."
+						  ),
 					css_class: "wo-preview-alert",
 				})
 			);
