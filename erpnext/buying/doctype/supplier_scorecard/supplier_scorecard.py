@@ -123,12 +123,9 @@ class SupplierScorecard(Document):
 			self.supplier_score = 100
 
 	def update_standing(self):
-		# Get the setup document
-
+		highest_grade = max((s.max_grade for s in self.standings if s.max_grade), default=0)
 		for standing in self.standings:
-			if (not standing.min_grade or (standing.min_grade <= self.supplier_score)) and (
-				not standing.max_grade or (standing.max_grade > self.supplier_score)
-			):
+			if self.score_within_standing(standing, highest_grade):
 				self.status = standing.standing_name
 				self.indicator_color = standing.standing_color
 				self.notify_supplier = standing.notify_supplier
@@ -140,57 +137,12 @@ class SupplierScorecard(Document):
 					self.set(fieldname, standing.get(fieldname))
 					frappe.db.set_value("Supplier", self.supplier, fieldname, self.get(fieldname))
 
-	def make_all_scorecards(self):  # @dokos
-		supplier = frappe.get_doc("Supplier", self.supplier)
-
-		start_date = getdate(supplier.creation)
-		end_date = get_scorecard_date(self.period, start_date)
-		todays = getdate(nowdate())
-
-		scp_count = 0
-		first_start_date = todays
-		last_end_date = todays
-
-		while (start_date < todays) and (end_date <= todays):
-			# check to make sure there is no scorecard period already created
-			# (inclusive bounds: a single-day period — supplier created on a month's last day,
-			# so get_scorecard_date returns that same day — must match its own window, else it
-			# is re-created on every run. Upstream #57115 fixed this; on dokos the fix belongs
-			# HERE, on the @dokos Document method, which is the path on_update/save actually run)
-			scorecards = frappe.get_all(
-				"Supplier Scorecard Period",
-				fields=["name"],
-				filters={
-					"scorecard": self.name,
-					"docstatus": 1,
-					"start_date": ["<=", end_date],
-					"end_date": [">=", start_date],
-				},
-				order_by="end_date desc",
-			)
-			if len(scorecards) == 0:
-				period_card = make_supplier_scorecard(self.name, None)
-				period_card.start_date = start_date
-				period_card.end_date = end_date
-				period_card.insert(ignore_permissions=True)
-				period_card.submit()
-				scp_count = scp_count + 1
-				if start_date < first_start_date:
-					first_start_date = start_date
-				last_end_date = end_date
-
-			start_date = getdate(add_days(end_date, 1))
-			end_date = get_scorecard_date(self.period, start_date)
-		if scp_count > 0:
-			self.save()
-			frappe.msgprint(
-				_("Created {0} scorecards for {1} between:").format(scp_count, self.supplier)
-				+ " "
-				+ str(first_start_date)
-				+ " - "
-				+ str(last_end_date)
-			)
-		return scp_count
+	def score_within_standing(self, standing, highest_grade):
+		score = self.supplier_score
+		above_min = not standing.min_grade or standing.min_grade <= score
+		if standing.max_grade and standing.max_grade == highest_grade:
+			return above_min and score <= standing.max_grade
+		return above_min and (not standing.max_grade or standing.max_grade > score)
 
 
 @frappe.whitelist()
