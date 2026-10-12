@@ -49,6 +49,7 @@ from erpnext.regional.france.vat_lines import (
 	LINE_17,
 	LINE_19,
 	LINE_20,
+	LINE_21,
 	LINE_22,
 	LINE_23,
 	LINE_25,
@@ -299,6 +300,56 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 			)
 		)
 		self.assertEqual(franchise["F6"]["base_amount"], 700)
+
+	def test_a_customer_credit_note_goes_to_b5_and_21(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 20.0, "taxable_amount": 1000, "tax_amount": 200},
+						{"tax_rate": 20.0, "taxable_amount": -100, "tax_amount": -20, "credit_note": True},
+						{
+							"tax_rate": 0.0,
+							"taxable_amount": -300,
+							"tax_amount": 0,
+							"classification": "Export",
+							"credit_note": True,
+						},
+					]
+				)
+			)
+		)
+		# the sales lines are not reduced
+		self.assertEqual(lines[LINE_A1]["base_amount"], 1000)
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+		self.assertEqual(lines["B5"]["base_amount"], 100)
+		self.assertEqual(lines["F8"]["base_amount"], 300)
+		self.assertEqual(lines[LINE_21]["tax_amount"], 20)
+		self.assertEqual(lines["21-other"]["tax_amount"], 20)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 20)
+		self.assertNotIn(LINE_UNMAPPED, lines)
+
+	def test_a_supplier_credit_note_pays_the_vat_back_on_15(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					deductible=[
+						{"account_number": "445660", "tax_amount": 100},
+						{"account_number": "445660", "tax_amount": -30, "credit_note": True},
+						{
+							"account_number": "445663",
+							"tax_amount": -11,
+							"classification": "Import",
+							"credit_note": True,
+						},
+					]
+				)
+			)
+		)
+		self.assertEqual(lines[LINE_20]["tax_amount"], 100)
+		self.assertEqual(lines["15"]["tax_amount"], 41)
+		self.assertEqual(lines["15-import"]["tax_amount"], 11)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 100)
 
 	def test_a_classification_in_the_wrong_direction_is_to_be_allocated(self):
 		# an export has no reverse charge, an import is not a sale
@@ -871,7 +922,8 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(flt(self.declared_lines(april)["E1"].base_amount, 2), 300.0)
 		self.assertEqual(april.late_entries_count, 1)
 
-	def test_a_credit_note_reduces_the_export_base(self):
+	def test_a_credit_note_on_an_export_goes_to_f8(self):
+		"""Line F8 must not change the other lines of cadre A (notice 3310-NOT-CA3-SD)."""
 		export = self.make_untaxed_sales_invoice("2025-03-12", "Export", rate=1000)
 		self.make_untaxed_sales_invoice(
 			"2025-03-18",
@@ -885,7 +937,44 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.make_untaxed_sales_invoice("2025-03-25", "Export", rate=250)
 
 		march = self.make_declaration("2025-03-01")
-		self.assertEqual(flt(self.declared_lines(march)["E1"].base_amount, 2), 250.0)
+		lines = self.declared_lines(march)
+		self.assertEqual(flt(lines["E1"].base_amount, 2), 1250.0)
+		self.assertEqual(flt(lines["F8"].base_amount, 2), 1000.0)
+
+	def make_credit_note(self, invoice, posting_date):
+		credit_note = frappe.copy_doc(invoice)
+		credit_note.is_return = 1
+		credit_note.return_against = invoice.name
+		credit_note.posting_date = posting_date
+		credit_note.set_posting_time = 1
+		for item in credit_note.items:
+			item.qty = -abs(item.qty)
+		credit_note.calculate_taxes_and_totals()
+		credit_note.insert()
+		credit_note.reload()
+		credit_note.submit()
+		return credit_note
+
+	def test_a_customer_credit_note_is_a_regularisation(self):
+		"""Base on B5, VAT given back on 21: the lines of the sales stay as they were."""
+		invoice = self.make_sales_invoice("2025-03-10", "TVA 20% Collectée", rate=1000)
+		self.make_sales_invoice("2025-03-11", "TVA 20% Collectée", rate=500)
+		self.make_credit_note(invoice, "2025-03-20")
+
+		march = self.make_declaration("2025-03-01")
+		lines = self.declared_lines(march)
+		self.assertEqual(flt(lines[LINE_A1].base_amount, 2), 1500.0)
+		self.assertEqual(flt(lines[LINE_08].base_amount, 2), 1500.0)
+		self.assertEqual(flt(lines[LINE_08].tax_amount, 2), 300.0)
+		self.assertEqual(flt(lines["B5"].base_amount, 2), 1000.0)
+		self.assertEqual(flt(lines[LINE_21].tax_amount, 2), 200.0)
+		self.assertEqual(flt(lines["21-other"].tax_amount, 2), 200.0)
+		self.assertEqual(flt(lines[LINE_23].tax_amount, 2), 200.0)
+		# the VAT to pay is the same as with a netted credit note
+		self.assertEqual(flt(march.net_due, 2), 100.0)
+		self.assertFalse(
+			[line.line_code for line in march.lines if line.base_amount < 0 or line.tax_amount < 0]
+		)
 
 	def test_a_domestic_invoice_without_vat_is_not_an_untaxed_operation(self):
 		"""Only a Tax Category that says so makes an invoice an operation without VAT."""
