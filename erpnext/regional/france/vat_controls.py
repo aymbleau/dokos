@@ -383,7 +383,51 @@ def check_document(doc, result: frappe._dict) -> list[dict]:
 	controls = [*_check_credit_carried_in(doc, result.amounts), _check_ledger(doc)]
 	if drafts := _check_drafts(doc):
 		controls.append(drafts)
+	if doc.late_entries_count:
+		controls.append(_check_late_entries(doc))
+	if deadline := _check_deduction_deadline(doc):
+		controls.append(deadline)
 	return controls
+
+
+def _check_late_entries(doc) -> dict:
+	"""Late entries are in the lines of the return; the correspondence frame must say so."""
+	failed = not (doc.correspondence or "").strip()
+	return control(
+		"late_entries",
+		LEVEL_WARNING,
+		_("The correspondence mentions the late entries"),
+		failed=failed,
+		detail=_(
+			"{0} entries dated before the period are in this return. Add their mention to the correspondence."
+		).format(doc.late_entries_count)
+		if failed
+		else None,
+	)
+
+
+def _check_deduction_deadline(doc) -> dict | None:
+	"""A deduction omitted in year N is lost after 31 December of year N + 2."""
+	from erpnext.regional.france.vat_late_entries import SIDE_DEDUCTIBLE, is_forfeit_deduction
+
+	rows = [
+		row
+		for side, row in doc.get_detail_rows()
+		if side == SIDE_DEDUCTIBLE
+		and flt(row.vat_amount) > 0
+		and is_forfeit_deduction(row.date, doc.period_end)
+	]
+	if not rows:
+		return None
+	return control(
+		"deduction_deadline",
+		LEVEL_WARNING,
+		_("No deduction is past its deadline"),
+		failed=True,
+		detail=_(
+			"{0} of deductible VAT in {1} entries is dated more than two years before the year of this return. The right to deduct it ended on 31 December of the second year after the omission."
+		).format(fmt_money(sum(flt(row.vat_amount) for row in rows), currency=doc.get_currency()), len(rows)),
+	)
 
 
 def _check_credit_carried_in(doc, amounts) -> list[dict]:

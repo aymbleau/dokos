@@ -63,6 +63,13 @@ from erpnext.regional.france.vat_accounts import (
 )
 from erpnext.regional.france.vat_controls import get_blocking, run_controls
 from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
+from erpnext.regional.france.vat_late_entries import (
+	SIDE_COLLECTED,
+	SIDE_DEDUCTIBLE,
+	build_correspondence,
+	group_late_entries,
+	is_omitted_deduction,
+)
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
 	EXONERATED_OPERATION_LINES,
@@ -162,6 +169,7 @@ class FranceTaxDeclarationPreparation(Document):
 		filing_reference: DF.Data | None
 		is_rectificative: DF.Check
 		journal_entry: DF.Link | None
+		late_entries: DF.JSON | None
 		late_entries_count: DF.Int
 		lines: DF.Table[VATDeclarationLine]
 		manual_lines: DF.Table[VATDeclarationLine]
@@ -890,7 +898,20 @@ class FranceTaxDeclarationPreparation(Document):
 				reverse_charge = row.account in autoliquidation_accounts or (
 					not is_deductible and row.voucher_type == "Purchase Invoice"
 				)
-				key = (row.account, flt(row.tax_rate), classification, reverse_charge, facts.is_return)
+				# a deduction omitted on more than the previous declaration is declared on line 21
+				omitted = (
+					is_deductible
+					and not facts.is_return
+					and is_omitted_deduction(row.date, self.period_start, self.period_end)
+				)
+				key = (
+					row.account,
+					flt(row.tax_rate),
+					classification,
+					reverse_charge,
+					facts.is_return,
+					omitted,
+				)
 				entry = aggregated.setdefault(
 					key,
 					{
@@ -900,6 +921,7 @@ class FranceTaxDeclarationPreparation(Document):
 						"classification": classification,
 						"autoliquidation": reverse_charge,
 						"credit_note": facts.is_return,
+						"line_code": LINE_21 if omitted else None,
 						"taxable_amount": 0.0,
 						"tax_amount": 0.0,
 					},
@@ -1013,7 +1035,7 @@ class FranceTaxDeclarationPreparation(Document):
 		# box 0010: no amount at all on the form
 		self.nil_return = int(not any(values.values()))
 		self.not_yet_exigible_total = flt(self.get_not_yet_exigible(), 2)
-		self.late_entries_count = self.count_late_entries()
+		self.set_late_entries()
 		self.payment_due_date = self.compute_due_date()
 
 		self.set("lines", build_lines(context))
@@ -1031,23 +1053,48 @@ class FranceTaxDeclarationPreparation(Document):
 		result = result or evaluate_return(self.get_return_context(self.refund_requested))
 		self.controls = frappe.as_json(run_controls(self, result), indent=None)
 
-	def count_late_entries(self) -> int:
-		"""Consumed entries posted before the period start — the previous periods' leftovers."""
-		if not self.period_start:
-			return 0
+	def get_detail_rows(self):
+		"""``(side, row)`` for every consumed row of the declaration."""
+		for side, tables in (
+			(SIDE_COLLECTED, ("collected_vat", "collected_tax_adjustments")),
+			(SIDE_DEDUCTIBLE, ("deductible_vat", "deductible_tax_adjustments")),
+		):
+			for table in tables:
+				for row in self.get(table) or []:
+					yield side, row
+
+	def set_late_entries(self):
+		"""Group the entries dated before the period, and write their mention for the DGFiP.
+
+		They are the leftovers of the declared periods: vouchers posted, or dated, after their
+		declaration. They are in the lines of this declaration; the group shows them apart.
+		"""
+		self.late_entries = None
+		self.late_entries_count = 0
+		if not (self.period_start and self.period_end):
+			return
+
 		period_start = getdate(self.period_start)
-		return len(
-			[
-				row
-				for table in (
-					"collected_vat",
-					"deductible_vat",
-					"collected_tax_adjustments",
-					"deductible_tax_adjustments",
-				)
-				for row in (self.get(table) or [])
-				if row.date and getdate(row.date) < period_start
-			]
+		numbers = self.get_account_numbers()
+		late_rows = [
+			{
+				"side": side,
+				"date": row.date,
+				"tax_rate": row.tax_rate,
+				"taxable_amount": row.taxable_amount,
+				"vat_amount": row.vat_amount,
+				"account_number": numbers.get(row.account),
+			}
+			for side, row in self.get_detail_rows()
+			if row.date and getdate(row.date) < period_start
+		]
+		self.late_entries_count = len(late_rows)
+		if not late_rows:
+			return
+
+		groups = group_late_entries(late_rows, self.period_start, self.period_end)
+		self.late_entries = frappe.as_json(
+			{"groups": groups, "correspondence": build_correspondence(groups)}, indent=None
 		)
 
 	# ------------------------------------------------------------------ GL stamping

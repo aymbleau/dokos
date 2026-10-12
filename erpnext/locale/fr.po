@@ -96087,3 +96087,42 @@ msgstr "Ouvrir la liste"
 
 msgid "View the ledger"
 msgstr "Voir le grand livre"
+
+msgid "The correspondence mentions the late entries"
+msgstr "Le cadre de correspondance mentionne les écritures tardives"
+
+msgid "{0} entries dated before the period are in this return. Add their mention to the correspondence."
+msgstr "{0} écritures datées avant la période sont dans cette déclaration. Ajoutez leur mention au cadre de correspondance."
+
+msgid "No deduction is past its deadline"
+msgstr "Aucune déduction n'a dépassé son délai"
+
+msgid "{0} of deductible VAT in {1} entries is dated more than two years before the year of this return. The right to deduct it ended on 31 December of the second year after the omission."
+msgstr "{0} de TVA déductible, sur {1} écritures, datent de plus de deux ans avant l'année de cette déclaration. Le droit à déduction a pris fin le 31 décembre de la deuxième année qui suit l'omission."
+
+msgid "The VAT of the entries posted up to {0} was declared outside Dokos: the VAT of this entry will be in no return. Post it at a later date to declare it."
+msgstr "La TVA des écritures passées jusqu'au {0} a été déclarée hors de Dokos : la TVA de cette écriture ne sera dans aucune déclaration. Comptabilisez-la à une date postérieure pour la déclarer."
+
+msgid "The VAT of this period is already declared in {0}. The VAT of this entry will go to the next return, as a late entry."
+msgstr "La TVA de cette période est déjà déclarée dans {0}. La TVA de cette écriture ira dans la prochaine déclaration, comme écriture tardive."
+
+msgid "VAT period already declared"
+msgstr "Période de TVA déjà déclarée"
+
+msgid "Late entries"
+msgstr "Écritures tardives"
+
+msgid "Late Entries Details"
+msgstr "Détail des écritures tardives"
+
+msgid "Base {0}"
+msgstr "Base {0}"
+
+msgid "VAT {0}"
+msgstr "TVA {0}"
+
+msgid "line {0}"
+msgstr "ligne {0}"
+
+msgid "Add to the correspondence"
+msgstr "Ajouter au cadre de correspondance"
