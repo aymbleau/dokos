@@ -19,6 +19,11 @@
   "vat_refund_threshold",
   "vat_previous_year_amount",
   "vat_declared_until",
+  "vat_filing_section",
+  "vat_filing_siret",
+  "vat_rof",
+  "vat_filing_column_break",
+  "vat_sie",
   "vat_accounts_section",
   "vat_accounts"
  ],
@@ -125,11 +130,38 @@
    "fieldtype": "Table",
    "label": "VAT Accounts",
    "options": "France VAT Account"
+  },
+  {
+   "fieldname": "vat_filing_section",
+   "fieldtype": "Section Break",
+   "label": "VAT filing"
+  },
+  {
+   "description": "SIRET of the establishment that files the VAT return. The EDI filing identifies the company by its SIREN, the first 9 digits.",
+   "fieldname": "vat_filing_siret",
+   "fieldtype": "Data",
+   "label": "SIRET of the Filing Establishment"
+  },
+  {
+   "description": "Référence d'obligation fiscale given by the DGFiP: TVA followed by a number, TVA1 in most cases. Required by the EDI filing.",
+   "fieldname": "vat_rof",
+   "fieldtype": "Data",
+   "label": "ROF"
+  },
+  {
+   "fieldname": "vat_filing_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Service des impôts des entreprises that manages the company.",
+   "fieldname": "vat_sie",
+   "fieldtype": "Data",
+   "label": "SIE"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-26 12:00:00.000000",
+ "modified": "2026-10-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Settings",

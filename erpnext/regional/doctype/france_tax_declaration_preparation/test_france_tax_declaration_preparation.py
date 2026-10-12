@@ -447,6 +447,47 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		self.assertNotIn(LINE_28, lines)
 		self.assertNotIn(LINE_32, lines)
 
+	def test_a_manual_amount_is_added_to_its_line(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 20.0, "taxable_amount": 1000, "tax_amount": 200},
+						{"tax_rate": 20.0, "taxable_amount": -100, "tax_amount": -20, "credit_note": True},
+					],
+					manual=[
+						{"line_code": "5B", "tax_amount": 100},
+						{"line_code": "21", "tax_amount": 30},
+						{"line_code": "10", "base_amount": 1000, "tax_amount": 85},
+						{"line_code": "A5", "base_amount": 400},
+					],
+				)
+			)
+		)
+		self.assertEqual(lines["5B"]["tax_amount"], 100)
+		self.assertEqual(lines["5B"]["source"], "Manual")
+		# added to what the ledger gave: 20 of credit note + 30 typed
+		self.assertEqual(lines[LINE_21]["tax_amount"], 50)
+		self.assertEqual(lines[LINE_21]["source"], "Manual")
+		self.assertEqual(lines["10"]["base_amount"], 1000)
+		self.assertEqual(lines["10"]["tax_amount"], 85)
+		self.assertEqual(lines["A5"]["base_amount"], 400)
+		self.assertEqual(lines[LINE_08]["source"], "Computed")
+		# the totals follow: 200 + 85 + 100 due, 50 deductible
+		self.assertEqual(lines["16"]["tax_amount"], 385)
+		self.assertEqual(lines[LINE_32]["tax_amount"], 335)
+
+	def test_only_a_real_box_takes_a_manual_amount(self):
+		from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
+		from erpnext.regional.france.vat_lines import is_manual_line
+
+		form = get_form(FORM_CA3)
+		for code in ("08", "10", "15", "21", "5B", "2C", "A5", "F9", "29", "22"):
+			self.assertTrue(is_manual_line(form, code), code)
+		# a total, an operation Dokos does not handle, a line that does not exist
+		for code in ("16", "23", "32", "X1", "P1", "B1", "ZZ", ""):
+			self.assertFalse(is_manual_line(form, code), code)
+
 	def test_a_classification_in_the_wrong_direction_is_to_be_allocated(self):
 		# an export has no reverse charge, an import is not a sale
 		self.assertIn(LINE_UNMAPPED, self.reverse_charge_lines("Export"))
@@ -957,6 +998,116 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		april = self.make_declaration("2025-04-01")
 		self.assertEqual(flt(april.credit_carried_in, 2), 301.0)
 		self.assertEqual(flt(april.amount_to_pay, 2), 99.0)
+
+	# ------------------------------------------------------------------ manual lines & filing data
+
+	def test_a_manual_line_survives_a_new_computation(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		declaration.append("manual_lines", {"line_code": "5b", "tax_amount": 60})
+		declaration.save()
+
+		self.assertEqual(declaration.manual_lines[0].line_code, "5B")
+		self.assertEqual(declaration.manual_lines[0].source, "Manual")
+		self.assertEqual(declaration.manual_lines[0].label, "Sommes à ajouter, y compris acompte congés")
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 260.0)
+
+		# a later entry and a new computation: the typed amount is still there
+		self.collect_vat("2025-03-20", 100)
+		declaration.prepare()
+		declaration.save()
+		self.assertEqual(len(declaration.manual_lines), 1)
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 360.0)
+		self.assertEqual(self.declared_lines(declaration)["5B"].source, "Manual")
+
+	def test_a_prefilled_amount_does_not_enter_the_declaration(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		declaration.append("manual_lines", {"line_code": "A4", "base_amount": 5000, "source": "Prefilled"})
+		declaration.save()
+
+		self.assertEqual(declaration.manual_lines[0].source, "Prefilled")
+		self.assertNotIn("A4", self.declared_lines(declaration))
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 200.0)
+
+	def test_a_manual_line_must_be_a_box_of_the_form(self):
+		declaration = self.make_declaration("2025-03-01")
+		for row in (
+			{"line_code": "16", "tax_amount": 10},  # a total
+			{"line_code": "X1", "tax_amount": 10},  # energy excise: not handled
+			{"line_code": "ZZ", "tax_amount": 10},
+			{"line_code": "A5", "tax_amount": 10},  # a base line
+			{"line_code": "5B", "base_amount": 10},  # a VAT line
+		):
+			declaration.set("manual_lines", [row])
+			self.assertRaises(frappe.ValidationError, declaration.save)
+
+	def test_the_form_year_and_the_nil_return_are_set(self):
+		empty = self.make_declaration("2026-03-01")
+		self.assertEqual(empty.millesime, 2026)
+		self.assertEqual(empty.nil_return, 1)
+
+		self.collect_vat("2026-04-10", 200)
+		april = self.make_declaration("2026-04-01")
+		self.assertEqual(april.nil_return, 0)
+
+	def test_an_express_mention_needs_its_reason(self):
+		declaration = self.make_declaration("2025-03-01")
+		declaration.express_mention = 1
+		self.assertRaises(frappe.ValidationError, declaration.save)
+
+		declaration.reload()
+		declaration.express_mention = 1
+		declaration.correspondence = "Application de la doctrine BOI-TVA-XXX à l'opération du 12/03."
+		declaration.save()
+		self.assertEqual(declaration.express_mention, 1)
+
+	def test_the_filing_reference_is_written_after_the_declaration(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		declaration.filed_on = "2025-04-18"
+		declaration.filing_reference = "DEPOT-0001"
+		declaration.save()
+		declaration.reload()
+		self.assertEqual(declaration.filing_reference, "DEPOT-0001")
+
+	def test_a_manual_vat_amount_is_booked_on_its_account(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		# VAT deducted by mistake last year, paid back on line 15
+		declaration.append("manual_lines", {"line_code": "15", "tax_amount": 60})
+		declaration.save()
+		declaration.submit()
+		declaration.reload()
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 260.0)
+
+		# without an account the 60 have nowhere to go
+		self.assertRaises(frappe.ValidationError, declaration.make_return_journal_entry)
+
+		frappe.db.set_value(
+			"VAT Declaration Line", declaration.manual_lines[0].name, "account", self.account("6580")
+		)
+		declaration.reload()
+		journal_entry = frappe.get_doc("Journal Entry", declaration.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[self.account("445720")][0], 200.0)
+		self.assertEqual(by_account[self.account("6580")][0], 60.0)
+		self.assertEqual(by_account[self.account("44551")][1], 260.0)
+
+	def test_the_declarant_data_is_checked(self):
+		settings = get_or_create(self.company)
+		settings.vat_rof = " tva1 "
+		settings.vat_filing_siret = "123 456 789 00012"
+		settings.save()
+		self.assertEqual(settings.vat_rof, "TVA1")
+		self.assertEqual(settings.vat_filing_siret, "12345678900012")
+
+		for rof in ("TVA", "TVA01", "TVA1234", "IS1"):
+			settings.vat_rof = rof
+			self.assertRaises(frappe.ValidationError, settings.save)
+		settings.vat_rof = "TVA1"
+		settings.vat_filing_siret = "123456789"
+		self.assertRaises(frappe.ValidationError, settings.save)
 
 	# ------------------------------------------------------------------ operations without VAT
 

@@ -61,6 +61,7 @@ from erpnext.regional.france.vat_accounts import (
 	ROLE_PAYABLE,
 	get_vat_accounts,
 )
+from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
 	EXONERATED_OPERATION_LINES,
@@ -77,6 +78,9 @@ from erpnext.regional.france.vat_lines import (
 	UNTAXED_PURCHASE_LINES,
 	build_lines,
 	evaluate_return,
+	is_base_box,
+	is_manual_line,
+	manual_line_needs_account,
 )
 
 STATUS_DRAFT = "Draft"
@@ -102,6 +106,9 @@ ROUNDING_LOSS_PREFIX = "6580"
 #: A declaration rounds each box to the euro: a few euros at most separate it from the ledger.
 #: Anything larger is not a rounding and must not be booked as one.
 MAX_ROUNDING_DIFFERENCE = 10.0
+
+SOURCE_MANUAL = "Manual"
+SOURCE_PREFILLED = "Prefilled"
 
 VAT_RETURN_TEMPLATE_KEY = "vat_return"
 VAT_PAYMENT_TEMPLATE_KEY = "vat_payment"
@@ -134,6 +141,7 @@ class FranceTaxDeclarationPreparation(Document):
 		collected_total: DF.Currency
 		collected_vat: DF.Table[FranceTaxDeclarationPreparationDetails]
 		company: DF.Link
+		correspondence: DF.SmallText | None
 		credit_carried_in: DF.Currency
 		credit_carried_out: DF.Currency
 		date: DF.Date
@@ -147,11 +155,18 @@ class FranceTaxDeclarationPreparation(Document):
 		deductible_vat: DF.Table[FranceTaxDeclarationPreparationDetails]
 		due_date: DF.Date | None
 		exigibility: DF.Literal["", "Débits", "Encaissements", "Mixte"]
+		express_mention: DF.Check
+		filed_on: DF.Date | None
+		filing_reference: DF.Data | None
+		is_rectificative: DF.Check
 		journal_entry: DF.Link | None
 		late_entries_count: DF.Int
 		lines: DF.Table[VATDeclarationLine]
+		manual_lines: DF.Table[VATDeclarationLine]
+		millesime: DF.Int
 		naming_series: DF.Literal["TVA-.YYYY.-.MM.-"]
 		net_due: DF.Currency
+		nil_return: DF.Check
 		not_yet_exigible_total: DF.Currency
 		payment_due_date: DF.Date | None
 		payment_voucher: DF.DynamicLink | None
@@ -159,6 +174,7 @@ class FranceTaxDeclarationPreparation(Document):
 		period_end: DF.Date
 		period_start: DF.Date
 		periodicity: DF.Literal["", "Monthly", "Quarterly", "Annual"]
+		rectifies: DF.Link | None
 		refund_requested: DF.Currency
 		regime: DF.Literal["", "Franchise en base", "Réel simplifié", "Réel normal"]
 		status: DF.Literal["Draft", "Prepared", "Declared", "Paid"]
@@ -186,6 +202,57 @@ class FranceTaxDeclarationPreparation(Document):
 		self.set_period_defaults()
 		if self.docstatus == 0 and self.status not in (STATUS_DRAFT, STATUS_PREPARED):
 			self.status = STATUS_DRAFT
+		self.validate_manual_lines()
+		if self.express_mention and not (self.correspondence or "").strip():
+			# DGFiP control 128
+			frappe.throw(_("An express mention needs its reason in the correspondence."))
+		if self.docstatus == 0 and self.period_end:
+			# a manual line changes the totals: a saved draft always shows figures that add up
+			self.compute_totals()
+
+	def get_form(self):
+		"""The millésime of the CA3 that applies to the declared period."""
+		return get_form(FORM_CA3, self.period_end)
+
+	def validate_manual_lines(self):
+		"""A manual amount sits on a real box of the form, in the right column."""
+		form = self.get_form()
+		for row in self.manual_lines:
+			row.line_code = (row.line_code or "").strip().upper()
+			if row.source not in (SOURCE_MANUAL, SOURCE_PREFILLED):
+				row.source = SOURCE_MANUAL
+
+			if not is_manual_line(form, row.line_code):
+				frappe.throw(
+					_(
+						"Manual lines, row #{0}: {1} is not a line of the form {2} that takes a manual amount. A total is computed by the form."
+					).format(row.idx, frappe.bold(row.line_code), form.millesime)
+				)
+
+			is_rate_line = bool(form.get(f"{row.line_code}-base"))
+			if not is_rate_line:
+				if is_base_box(form.get(row.line_code)) and flt(row.tax_amount):
+					frappe.throw(
+						_("Manual lines, row #{0}: line {1} carries a base, not a VAT amount.").format(
+							row.idx, frappe.bold(row.line_code)
+						)
+					)
+				if not is_base_box(form.get(row.line_code)) and flt(row.base_amount):
+					frappe.throw(
+						_("Manual lines, row #{0}: line {1} carries a VAT amount, not a base.").format(
+							row.idx, frappe.bold(row.line_code)
+						)
+					)
+			if not row.label:
+				row.label = form.line_label(row.line_code)
+
+	def get_manual_rows(self) -> list[dict]:
+		"""The typed amounts that enter the declaration; a prefilled figure is only compared."""
+		return [
+			{"line_code": row.line_code, "base_amount": row.base_amount, "tax_amount": row.tax_amount}
+			for row in self.manual_lines
+			if row.source != SOURCE_PREFILLED
+		]
 
 	def on_submit(self):
 		"""Submitting *is* declaring: freeze the amounts and stamp the GL entries."""
@@ -897,6 +964,7 @@ class FranceTaxDeclarationPreparation(Document):
 			],
 			credit_carried_in=self.get_credit_carried_in(),
 			refund_requested=0.0,
+			manual=self.get_manual_rows(),
 		)
 
 		# The form computes the totals, in whole euros. The refund policy needs the credit
@@ -918,6 +986,9 @@ class FranceTaxDeclarationPreparation(Document):
 		self.credit_carried_out = values[LINE_27]
 		self.refund_requested = values[LINE_26]
 		self.amount_to_pay = values[LINE_32]
+		self.millesime = self.get_form().millesime
+		# box 0010: no amount at all on the form
+		self.nil_return = int(not any(values.values()))
 		self.not_yet_exigible_total = flt(self.get_not_yet_exigible(), 2)
 		self.late_entries_count = self.count_late_entries()
 		self.payment_due_date = self.compute_due_date()
@@ -1029,6 +1100,24 @@ class FranceTaxDeclarationPreparation(Document):
 		for row in self.aggregate_rows("deductible"):
 			if row["account"]:
 				amounts[row["account"]] -= flt(row["tax_amount"])
+
+		# A manual VAT amount has no entry in the ledger: its account books it here. VAT due
+		# is a debit (the charge of a regularisation), deductible VAT a credit.
+		form = self.get_form()
+		for row in self.manual_lines:
+			if row.source == SOURCE_PREFILLED or not flt(row.tax_amount):
+				continue
+			box = form.get(f"{row.line_code}-tax") or form.get(row.line_code)
+			if not manual_line_needs_account(box):
+				continue
+			if not row.account:
+				frappe.throw(
+					_(
+						"Manual lines, row #{0}: set the account of line {1} to book its amount in the VAT return entry."
+					).format(row.idx, frappe.bold(row.line_code))
+				)
+			sign = 1 if box["frame"] == "B_due" else -1
+			amounts[row.account] += sign * flt(row.tax_amount)
 
 		# the instalments and regularisations deducted on line 21 leave their 4458x account
 		for account in self.get_pending_tax_accounts():

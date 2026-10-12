@@ -14,6 +14,8 @@ defaults when no document has been created yet — so callers never have to test
 for the document's existence.
 """
 
+import re
+
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -46,6 +48,11 @@ DEFAULTS = frappe._dict(
 SETTINGS_FIELDS = tuple(DEFAULTS)
 
 
+#: Référence d'obligation fiscale of the VAT: the radical ``TVA`` and an order number of up to
+#: three digits, without a leading zero (EDI-TVA, volume IV, §4.2.3.1).
+ROF_PATTERN = re.compile(r"TVA[1-9]\d{0,2}")
+
+
 class FranceTaxSettings(Document):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
@@ -63,11 +70,14 @@ class FranceTaxSettings(Document):
 		vat_declared_until: DF.Date | None
 		vat_due_day: DF.Int
 		vat_exigibility: DF.Literal["Débits", "Encaissements", "Mixte"]
+		vat_filing_siret: DF.Data | None
 		vat_periodicity: DF.Literal["Monthly", "Quarterly", "Annual"]
 		vat_previous_year_amount: DF.Currency
 		vat_refund_policy: DF.Literal["Carry forward", "Request refund"]
 		vat_refund_threshold: DF.Currency
 		vat_regime: DF.Literal["Franchise en base", "Réel simplifié", "Réel normal"]
+		vat_rof: DF.Data | None
+		vat_sie: DF.Data | None
 	# end: auto-generated types
 
 	def validate(self):
@@ -81,6 +91,24 @@ class FranceTaxSettings(Document):
 			)
 
 		self.validate_vat_accounts()
+		self.validate_vat_filing()
+
+	def validate_vat_filing(self):
+		"""The EDI filing rejects a return whose declarant is not identified as the DGFiP expects."""
+		if self.vat_filing_siret:
+			self.vat_filing_siret = "".join(self.vat_filing_siret.split())
+			if not (self.vat_filing_siret.isdigit() and len(self.vat_filing_siret) == 14):
+				frappe.throw(
+					_("The SIRET of the filing establishment has 14 digits."), title=_("Invalid SIRET")
+				)
+
+		if self.vat_rof:
+			self.vat_rof = self.vat_rof.strip().upper()
+			if not ROF_PATTERN.fullmatch(self.vat_rof):
+				frappe.throw(
+					_("The ROF is TVA followed by a number without a leading zero, for example TVA1."),
+					title=_("Invalid ROF"),
+				)
 
 	def validate_vat_accounts(self):
 		"""Every (role, account) pair appears once: a duplicate would double the balance
