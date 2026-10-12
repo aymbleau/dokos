@@ -64,10 +64,19 @@ from erpnext.regional.france.vat_accounts import (
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
 	EXONERATED_OPERATION_LINES,
+	LINE_16,
 	LINE_21,
+	LINE_22,
+	LINE_23,
+	LINE_25,
+	LINE_26,
+	LINE_27,
+	LINE_28,
+	LINE_32,
 	SALE_LINES,
 	UNTAXED_PURCHASE_LINES,
 	build_lines,
+	evaluate_return,
 )
 
 STATUS_DRAFT = "Draft"
@@ -84,6 +93,15 @@ AUTOLIQUIDATION_PAIRS = (("4452", "445662"), ("445718", "445663"))
 #: positive balance is deductible. Replaces the old ``account_type = "Payable"`` lookup, which
 #: the PCG-2025 chart no longer sets.
 PENDING_VAT_PREFIX = "4458"
+
+#: PCG accounts of a rounding gain and of a rounding loss ("autres produits / charges divers de
+#: gestion courante").
+ROUNDING_GAIN_PREFIX = "7580"
+ROUNDING_LOSS_PREFIX = "6580"
+
+#: A declaration rounds each box to the euro: a few euros at most separate it from the ledger.
+#: Anything larger is not a rounding and must not be booked as one.
+MAX_ROUNDING_DIFFERENCE = 10.0
 
 VAT_RETURN_TEMPLATE_KEY = "vat_return"
 VAT_PAYMENT_TEMPLATE_KEY = "vat_payment"
@@ -867,58 +885,44 @@ class FranceTaxDeclarationPreparation(Document):
 				}
 			)
 
-		collected_total = flt(sum(row["tax_amount"] for row in collected_rows), 2)
-		deductible_total = flt(sum(row["tax_amount"] for row in deductible_rows), 2)
-		credit_carried_in = self.get_credit_carried_in()
+		context = frappe._dict(
+			declaration_type=self.declaration_type or DECLARATION_TYPE_CA3,
+			period_end=self.period_end,
+			collected=collected_rows,
+			deductible=deductible_rows,
+			untaxed_purchases=[
+				row
+				for row in deductible_rows
+				if row.get("classification") in UNTAXED_PURCHASE_LINES and not row.get("tax_amount")
+			],
+			credit_carried_in=self.get_credit_carried_in(),
+			refund_requested=0.0,
+		)
 
-		balance = flt(collected_total - deductible_total - credit_carried_in, 2)
-		net_due = credit_carried_out = refund_requested = 0.0
-		if balance >= 0:
-			net_due = balance
-		else:
-			credit = abs(balance)
-			settings = get_settings(self.company)
-			if settings.vat_refund_policy == REFUND_POLICY_REQUEST and credit >= flt(
-				settings.vat_refund_threshold
-			):
-				refund_requested = credit
-			else:
-				credit_carried_out = credit
+		# The form computes the totals, in whole euros. The refund policy needs the credit
+		# (line 25) first; the refund (line 26) then changes the credit carried forward (27).
+		values = evaluate_return(context).amounts
+		settings = get_settings(self.company)
+		if (
+			values[LINE_25]
+			and settings.vat_refund_policy == REFUND_POLICY_REQUEST
+			and values[LINE_25] >= flt(settings.vat_refund_threshold)
+		):
+			context.refund_requested = values[LINE_25]
+			values = evaluate_return(context).amounts
 
-		self.collected_total = collected_total
-		self.deductible_total = flt(deductible_total + credit_carried_in, 2)
-		self.credit_carried_in = credit_carried_in
-		self.net_due = net_due
-		self.credit_carried_out = credit_carried_out
-		self.refund_requested = refund_requested
-		self.amount_to_pay = net_due
+		self.collected_total = values[LINE_16]
+		self.deductible_total = values[LINE_23]
+		self.credit_carried_in = values[LINE_22]
+		self.net_due = values[LINE_28]
+		self.credit_carried_out = values[LINE_27]
+		self.refund_requested = values[LINE_26]
+		self.amount_to_pay = values[LINE_32]
 		self.not_yet_exigible_total = flt(self.get_not_yet_exigible(), 2)
 		self.late_entries_count = self.count_late_entries()
 		self.payment_due_date = self.compute_due_date()
 
-		self.set(
-			"lines",
-			build_lines(
-				frappe._dict(
-					declaration_type=self.declaration_type or DECLARATION_TYPE_CA3,
-					period_end=self.period_end,
-					collected=collected_rows,
-					deductible=deductible_rows,
-					untaxed_purchases=[
-						row
-						for row in deductible_rows
-						if row.get("classification") in UNTAXED_PURCHASE_LINES and not row.get("tax_amount")
-					],
-					credit_carried_in=credit_carried_in,
-					collected_total=collected_total,
-					deductible_total=deductible_total,
-					net_due=net_due,
-					credit_carried_out=credit_carried_out,
-					refund_requested=refund_requested,
-					amount_to_pay=self.amount_to_pay,
-				)
-			),
-		)
+		self.set("lines", build_lines(context))
 		return self.lines
 
 	def count_late_entries(self) -> int:
@@ -1008,9 +1012,14 @@ class FranceTaxDeclarationPreparation(Document):
 		"""``account -> signed amount`` of the clearing entry (positive = debit).
 
 		Collected control accounts are debited and deductible ones credited with exactly what
-		was declared, which includes the autoliquidation pairs ``4452 D / 445662 C`` and
+		the ledger holds, which includes the autoliquidation pairs ``4452 D / 445662 C`` and
 		``445718 D / 445663 C`` — they are ordinary members of the collected and deductible
 		sets, so they clear like any other account.
+
+		The other side is what was *declared*, in whole euros: the VAT to pay on the payable
+		account, the credit on the credit account. The payment then clears the payable account
+		to the cent. The cents between the ledger and the declared amounts go to a rounding
+		account.
 		"""
 		amounts: dict[str, float] = defaultdict(float)
 
@@ -1021,22 +1030,58 @@ class FranceTaxDeclarationPreparation(Document):
 			if row["account"]:
 				amounts[row["account"]] -= flt(row["tax_amount"])
 
+		# the instalments and regularisations deducted on line 21 leave their 4458x account
+		for account in self.get_pending_tax_accounts():
+			balance = flt(get_balance_on(account, self.period_end, company=self.company))
+			if balance > 0:
+				amounts[account] -= balance
+
 		payable_account = self._single_account(ROLE_PAYABLE, _("VAT payable account (44551)"))
 		# A company whose chart has no 44567 ledger settles its credit on the payable account —
 		# the net position is the same, and the accountant can add the 44567 role later.
 		credit_account = self._optional_account(ROLE_CREDIT) or payable_account
 
-		if flt(self.credit_carried_in):
-			# The credit carried in was debited on 44567 by the previous declaration: use it.
-			amounts[credit_account] -= flt(self.credit_carried_in)
+		# The credit carried in was debited on 44567 by the previous declaration: use it.
+		amounts[credit_account] -= flt(self.credit_carried_in)
+		amounts[credit_account] += flt(self.credit_carried_out) + flt(self.refund_requested)
+		amounts[payable_account] -= flt(self.net_due)
 
-		balance = flt(sum(amounts.values()), 2)
-		if balance >= 0:
-			amounts[payable_account] -= balance
-		else:
-			amounts[credit_account] -= balance
+		difference = flt(sum(amounts.values()), 2)
+		if abs(difference) > MAX_ROUNDING_DIFFERENCE:
+			frappe.throw(
+				_(
+					"The VAT accounts and the declared amounts differ by {0}: this is more than the rounding of the declaration can explain. Check the declaration before booking it."
+				).format(frappe.bold(fmt_money(abs(difference), currency=self.get_currency())))
+			)
+		if difference:
+			# a debit left over is a gain (the declared VAT is lower than the ledger), a credit a loss
+			amounts[self.get_rounding_account(gain=difference > 0) or payable_account] -= difference
 
 		return {account: flt(amount, 2) for account, amount in amounts.items() if flt(amount, 2)}
+
+	def get_currency(self) -> str:
+		return frappe.get_cached_value("Company", self.company, "default_currency")
+
+	def get_rounding_account(self, gain: bool) -> str | None:
+		"""Account of the rounding difference of the declaration.
+
+		The PCG books a rounding gain on 7580 and a loss on 6580 (autres produits / charges
+		divers de gestion courante); a chart without them uses the round-off account of the
+		company. ``None`` when the company has neither: the cents then stay on the payable
+		account, as before the declaration was rounded.
+		"""
+		account = frappe.db.get_value(
+			"Account",
+			{
+				"company": self.company,
+				"is_group": 0,
+				"disabled": 0,
+				"account_number": ("like", f"{ROUNDING_GAIN_PREFIX if gain else ROUNDING_LOSS_PREFIX}%"),
+			},
+			"name",
+			order_by="account_number asc",
+		)
+		return account or frappe.get_cached_value("Company", self.company, "round_off_account")
 
 	def _optional_account(self, role: str) -> str | None:
 		accounts = self.vat_account_map.get(role) or []
