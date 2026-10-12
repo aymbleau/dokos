@@ -88687,6 +88687,33 @@ msgstr "Sens de la transaction"
 msgid "No transactions match this filter"
 msgstr "Aucune transaction ne correspond à ce filtre"
 
+msgid "Serial No picked automatically"
+msgstr "N° de série choisi automatiquement"
+
+msgid "Batch picked automatically"
+msgstr "Lot choisi automatiquement"
+
+msgid "Serial or batch number to select"
+msgstr "N° de série ou lot à sélectionner"
+
+msgid "{0} item(s) are tracked by serial or batch number."
+msgstr "{0} article(s) sont suivis par numéro de série ou par lot."
+
+msgid "The system picks the numbers itself ({0}). Open the Stock Entry to choose them yourself."
+msgstr "Le système choisit lui-même les numéros ({0}). Ouvrez l'écriture de stock pour les choisir vous-même."
+
+msgid "Automatic picking is disabled in Stock Settings. Open the Stock Entry to select the numbers."
+msgstr "Le choix automatique est désactivé dans les paramètres de stock. Ouvrez l'écriture de stock pour sélectionner les numéros."
+
+msgid "oldest created first"
+msgstr "le plus ancien créé en premier"
+
+msgid "most recently created first"
+msgstr "le plus récemment créé en premier"
+
+msgid "earliest expiry date first"
+msgstr "la date d'expiration la plus proche en premier"
+
 #: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js
 msgctxt "PM View"
 msgid "Add to the task's Assigned To"
