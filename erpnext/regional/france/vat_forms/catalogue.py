@@ -88,10 +88,11 @@ class Form:
 		return {box.edi_code: box for box in self.boxes if box.edi_code}
 
 	def lines(self) -> list[str]:
-		"""Line codes in the order of the form. A rate line counts once for its base and tax boxes."""
+		"""Line codes in the order of the form. A rate line counts once for its base and tax boxes;
+		a "dont" share that has no code of its own on the form keeps its box key (``21-other``)."""
 		codes = []
 		for box in self.boxes:
-			if box.get("kind") != "amount" or (box.get("part_of") and "-" in box.key):
+			if box.get("kind") != "amount":
 				continue
 			code = box.get("line") or box.key
 			if code not in codes:

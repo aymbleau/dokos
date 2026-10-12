@@ -746,26 +746,36 @@ class FranceTaxDeclarationPreparation(Document):
 
 	# ------------------------------------------------------------------ CA3 lines & totals
 
-	def get_classification(self, voucher_type: str | None, voucher_no: str | None) -> str | None:
-		"""``Tax Category.vat_classification`` of the invoice behind a row, cached per document."""
+	def get_invoice_facts(self, voucher_type: str | None, voucher_no: str | None) -> frappe._dict:
+		"""``classification`` and ``is_return`` of the invoice behind a row, cached per document."""
 		if voucher_type not in ("Sales Invoice", "Purchase Invoice") or not voucher_no:
-			return None
+			return frappe._dict(classification=None, is_return=False)
 
-		if getattr(self, "_classifications", None) is None:
-			self._classifications = {}
+		if getattr(self, "_invoice_facts", None) is None:
+			self._invoice_facts = {}
 
 		key = (voucher_type, voucher_no)
-		if key not in self._classifications:
-			tax_category = frappe.db.get_value(voucher_type, voucher_no, "tax_category")
-			self._classifications[key] = (
-				frappe.db.get_value("Tax Category", tax_category, "vat_classification")
-				if tax_category
-				else None
+		if key not in self._invoice_facts:
+			tax_category, is_return = frappe.db.get_value(
+				voucher_type, voucher_no, ["tax_category", "is_return"]
+			) or (None, 0)
+			self._invoice_facts[key] = frappe._dict(
+				classification=(
+					frappe.get_cached_value("Tax Category", tax_category, "vat_classification")
+					if tax_category
+					else None
+				),
+				is_return=bool(is_return),
 			)
-		return self._classifications[key]
+		return self._invoice_facts[key]
+
+	def get_classification(self, voucher_type: str | None, voucher_no: str | None) -> str | None:
+		"""``Tax Category.vat_classification`` of the invoice behind a row."""
+		return self.get_invoice_facts(voucher_type, voucher_no).classification
 
 	def aggregate_rows(self, side: str) -> list[dict]:
-		"""Aggregate the stored detail rows of one side per (account, rate, classification, direction)."""
+		"""Aggregate the detail rows of one side per (account, rate, classification, direction),
+		the credit notes apart: the form declares them on their own lines."""
 		is_deductible = side == "deductible"
 		tables = (
 			("deductible_vat", "deductible_tax_adjustments")
@@ -778,13 +788,14 @@ class FranceTaxDeclarationPreparation(Document):
 		aggregated: dict[tuple, dict] = {}
 		for table in tables:
 			for row in self.get(table) or []:
-				classification = self.get_classification(row.voucher_type, row.voucher_no)
+				facts = self.get_invoice_facts(row.voucher_type, row.voucher_no)
+				classification = facts.classification
 				# VAT collected on a purchase is VAT the buyer owes: a reverse charge, whatever
 				# the account it was booked on.
 				reverse_charge = row.account in autoliquidation_accounts or (
 					not is_deductible and row.voucher_type == "Purchase Invoice"
 				)
-				key = (row.account, flt(row.tax_rate), classification, reverse_charge)
+				key = (row.account, flt(row.tax_rate), classification, reverse_charge, facts.is_return)
 				entry = aggregated.setdefault(
 					key,
 					{
@@ -793,6 +804,7 @@ class FranceTaxDeclarationPreparation(Document):
 						"tax_rate": flt(row.tax_rate),
 						"classification": classification,
 						"autoliquidation": reverse_charge,
+						"credit_note": facts.is_return,
 						"taxable_amount": 0.0,
 						"tax_amount": 0.0,
 					},
