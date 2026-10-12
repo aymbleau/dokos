@@ -618,8 +618,11 @@ def update_account_number(
 ):
 	_ensure_idle_system()
 	account = frappe.get_cached_doc("Account", name)
-	company, root_type = account.company, account.root_type
+	account.check_permission("write")
+	if not account:
+		return
 
+	company, root_type = account.company, account.root_type  # @dokos
 	if not (company and root_type):
 		return
 
