@@ -9,7 +9,7 @@ from erpnext.assets.doctype.asset.depreciation import (
 	restore_asset,
 	scrap_asset,
 )
-from erpnext.assets.doctype.asset.test_asset import AssetSetup, create_asset
+from erpnext.assets.doctype.asset.test_asset import create_asset, set_depreciation_settings_in_company
 from erpnext.assets.doctype.asset_capitalization.test_asset_capitalization import (
 	create_asset_capitalization,
 )
