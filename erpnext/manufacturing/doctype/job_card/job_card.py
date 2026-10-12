@@ -2109,10 +2109,37 @@ def quick_transfer_job_card_materials(job_card: str) -> str:
 
 
 @frappe.whitelist()
+def get_quick_complete_time(job_card: str) -> dict:  # @dokos
+	"""Time already spent on a Job Card, for the completion dialog of the operator dashboard.
+
+	`recorded` is the duration of the closed time logs. `running` is the time elapsed on the
+	time logs that are still open, when a timer was started on the Job Card.
+	"""
+	doc = frappe.get_doc("Job Card", job_card)
+	doc.check_permission("read")
+
+	now = now_datetime()
+	running = sum(time_diff_in_minutes(now, row.from_time) for row in _get_open_time_logs(doc))
+	return {"recorded": flt(doc.total_time_in_mins), "running": max(0.0, flt(running))}
+
+
+def _get_open_time_logs(doc) -> list:  # @dokos
+	return [row for row in doc.time_logs if row.from_time and not row.to_time]
+
+
+@frappe.whitelist()
 def quick_complete_job_card(
-	job_card: str, completed_qty: float, time_in_mins: float | None = None, end_time: str | None = None
+	job_card: str,
+	completed_qty: float,
+	actual_time_in_mins: float | None = None,
+	end_time: str | None = None,
 ):  # @dokos
-	"""Complete a Job Card from the Work Order operator dashboard with minimal inputs."""
+	"""Complete a Job Card from the Work Order operator dashboard with minimal inputs.
+
+	`actual_time_in_mins` is the total time spent on the operation. The time logs already
+	closed count towards it, so only the difference is logged. A time log duration is always
+	recomputed from its two timestamps, so the difference is stored as a time window.
+	"""
 	doc = frappe.get_doc("Job Card", job_card)
 	doc.check_permission("write")
 	doc.check_permission("submit")
@@ -2123,37 +2150,36 @@ def quick_complete_job_card(
 		frappe.throw(frappe._("Job Card {0} is already submitted").format(job_card))
 
 	completed_qty = flt(completed_qty)
-	time_in_mins = flt(time_in_mins) if time_in_mins else 0
 	end_time = end_time or now_datetime()
 
 	if completed_qty <= 0:
 		frappe.throw(frappe._("Completed Qty must be greater than 0"))
 
-	if time_in_mins > 0:
-		from_time = add_to_date(end_time, minutes=-time_in_mins)
+	has_actual_time = actual_time_in_mins not in (None, "")
+	remaining_time = _get_time_left_to_log(doc, actual_time_in_mins) if has_actual_time else 0.0
+	open_logs = _get_open_time_logs(doc)
+
+	if open_logs and has_actual_time:
+		# A timer is running: close it so that the Job Card total equals the time entered,
+		# instead of the time elapsed since the timer started.
+		for row in open_logs:
+			row.to_time = add_to_date(row.from_time, minutes=remaining_time / len(open_logs))
+		open_logs[-1].completed_qty = completed_qty
+		doc.save()
+	elif not open_logs:
+		# Time logs are required on submit (validate_time_logs_present) and carry the completed
+		# qty, so a log is recorded even when no time is left to log.
 		doc.append(
 			"time_logs",
 			{
-				"from_time": from_time,
+				"from_time": add_to_date(end_time, minutes=-remaining_time),
 				"to_time": end_time,
-				"time_in_mins": time_in_mins,
+				"time_in_mins": remaining_time,
 				"completed_qty": completed_qty,
 			},
 		)
 		doc.save()
-	elif not doc.time_logs:
-		# No time entered and no prior/open time log to close. Time logs are required on submit
-		# (validate_time_logs_present), so record a zero-duration log carrying the completed qty.
-		doc.append(
-			"time_logs",
-			{
-				"from_time": end_time,
-				"to_time": end_time,
-				"time_in_mins": 0,
-				"completed_qty": completed_qty,
-			},
-		)
-		doc.save()
+	# Otherwise complete_job_card() closes the running timer at end_time.
 
 	# @dokos: don't pass for_quantity. Since #57685 set_for_quantity() reads it as *this cycle's*
 	# qty and stores total_completed_qty + for_quantity; the time log above is already saved, so
@@ -2165,3 +2191,18 @@ def quick_complete_job_card(
 		auto_submit=True,
 	)
 	return doc.status
+
+
+def _get_time_left_to_log(doc, actual_time_in_mins: float) -> float:  # @dokos
+	recorded = flt(doc.total_time_in_mins)
+	remaining_time = flt(actual_time_in_mins) - recorded
+	# The dialog shows the recorded time rounded to two decimals.
+	if remaining_time < -0.01:
+		frappe.throw(
+			frappe._(
+				"The actual time cannot be lower than the {0} minutes already recorded. Correct the time logs on Job Card {1} first."
+			).format(frappe.bold(flt(recorded, 2)), get_link_to_form("Job Card", doc.name)),
+			title=frappe._("Actual Time Too Low"),
+		)
+
+	return max(0.0, remaining_time)

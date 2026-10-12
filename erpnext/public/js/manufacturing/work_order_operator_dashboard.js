@@ -257,7 +257,6 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 									attrs: {
 										"data-jc": jc.name,
 										"data-qty": forQty,
-										"data-time": timeActual,
 									},
 							  })
 							: ""
@@ -337,8 +336,7 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 			const btn = $(e.currentTarget);
 			const jcName = btn.data("jc");
 			const forQty = flt(btn.data("qty"));
-			const totalTimeInMins = flt(btn.data("time"));
-			this._openCompleteDialog(jcName, forQty, totalTimeInMins);
+			this._openCompleteDialog(jcName, forQty);
 		});
 
 		wrapper.find(".btn-transfer-jc").on("click", (e) => {
@@ -353,20 +351,35 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 		});
 	}
 
-	_openCompleteDialog(jcName, forQty, totalTimeInMins) {
-		const alreadySpent = flt(totalTimeInMins, 2);
+	async _openCompleteDialog(jcName, forQty) {
+		// @dokos: the operator enters the total time spent, so the time already recorded and a
+		// running timer are read when the dialog opens
+		const time = await frappe.xcall(
+			"erpnext.manufacturing.doctype.job_card.job_card.get_quick_complete_time",
+			{ job_card: jcName }
+		);
+		const recorded = flt(time.recorded, 2);
+		const running = flt(time.running, 2);
+		let description = __("Enter the time spent on the operation.");
+		if (running > 0) {
+			description = __(
+				"A timer is running: {0} min so far. Enter the total time spent on the operation.",
+				[running]
+			);
+		} else if (recorded > 0) {
+			description = __(
+				"Enter the total time spent on the operation, including the time already recorded."
+			);
+		}
 		// @dokos: Espresso alert instead of a hand-styled box
 		const timeInfoHTML = erpnext.dokos.ui.alert.html({
 			theme: "amber",
 			icon: "clock",
 			title:
-				alreadySpent > 0
-					? `${__("Already recorded for this job card")}: ${alreadySpent} ${__("min")}`
+				recorded > 0
+					? `${__("Already recorded for this job card")}: ${recorded} ${__("min")}`
 					: __("No time recorded yet for this job card."),
-			description:
-				alreadySpent > 0
-					? __("The duration you enter below will be added to this total.")
-					: __("Enter the duration to record for this session."),
+			description,
 		});
 
 		frappe.prompt(
@@ -385,13 +398,14 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 				},
 				{
 					fieldtype: "Float",
-					label: __("Additional Time (minutes)"),
-					fieldname: "time_in_mins",
+					label: __("Actual Time (minutes)"),
+					fieldname: "actual_time_in_mins",
 					reqd: 0,
+					default: flt(recorded + running, 2) || undefined,
 					description:
-						alreadySpent > 0
-							? __("Adds to the {0} min already recorded", [alreadySpent])
-							: __("Duration of this session"),
+						recorded > 0
+							? __("Cannot be lower than the {0} min already recorded", [recorded])
+							: "",
 				},
 			],
 			(data) => {
@@ -399,21 +413,32 @@ erpnext.manufacturing.WorkOrderOperatorDashboard = class WorkOrderOperatorDashbo
 					frappe.throw(__("Quantity must be greater than 0"));
 					return;
 				}
-				this._submitCompletion(jcName, data.completed_qty, data.time_in_mins);
+				const hasActualTime = ![undefined, null, ""].includes(data.actual_time_in_mins);
+				if (hasActualTime && flt(data.actual_time_in_mins, 2) < recorded) {
+					frappe.throw(
+						__("The actual time cannot be lower than the {0} min already recorded.", [recorded])
+					);
+					return;
+				}
+				this._submitCompletion(
+					jcName,
+					data.completed_qty,
+					hasActualTime ? data.actual_time_in_mins : undefined
+				);
 			},
 			__("Complete Job Card"),
 			__("Submit")
 		);
 	}
 
-	async _submitCompletion(jcName, completedQty, timeInMins) {
+	async _submitCompletion(jcName, completedQty, actualTimeInMins) {
 		try {
 			await frappe.call({
 				method: "erpnext.manufacturing.doctype.job_card.job_card.quick_complete_job_card",
 				args: {
 					job_card: jcName,
 					completed_qty: completedQty,
-					time_in_mins: timeInMins || 0,
+					actual_time_in_mins: actualTimeInMins,
 					end_time: frappe.datetime.now_datetime(),
 				},
 				freeze: true,
