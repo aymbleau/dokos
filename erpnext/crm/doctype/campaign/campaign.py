@@ -29,7 +29,12 @@ class Campaign(Document):
 		self.sync_utm_campaign()
 
 	def on_change(self):
-		self.sync_utm_campaign()
+		if not self.flags.in_delete:
+			self.sync_utm_campaign()
+
+	def on_trash(self):
+		# the mirror stays for the leads and transactions that use it
+		frappe.db.set_value("UTM Campaign", {"crm_campaign": self.name}, "crm_campaign", None)
 
 	def sync_utm_campaign(self):
 		mc = self.get_utm_campaign_mirror()
@@ -62,4 +67,12 @@ class Campaign(Document):
 		elif campaign_naming == "Naming Series":
 			set_name_by_naming_series(self)
 		else:
+			# @dokos: fork-only fallback to the DocType's own autoname rule
 			self.name = set_name_from_naming_options(frappe.get_meta(self.doctype).autoname, self)
+
+
+@frappe.whitelist()
+def get_utm_campaign(campaign: str) -> str:
+	"""UTM Campaign that the campaign's leads link to, for users who can read the campaign."""
+	frappe.has_permission("Campaign", "read", campaign, throw=True)
+	return frappe.db.get_value("UTM Campaign", {"crm_campaign": campaign}) or campaign
