@@ -26,7 +26,12 @@ Mapping rules
 5. **Deductible VAT** splits on the account number: the PCG puts fixed assets on ``44562``
    (line ``19``) and everything else on ``44566`` (line ``20``). Line ``21`` stays for the
    manual "autre TVA à déduire" rows the accountant adds by hand.
-6. **Nothing is ever dropped.** An unknown classification, a classification that makes no sense
+6. **A credit note is a regularisation, never a negative amount.** The notice forbids negative
+   amounts and says that a credit note must not change the other lines of cadre A. A credit note
+   to a customer declares its base on ``B5`` (``F8`` for an operation without VAT) and its VAT as
+   deductible on ``21``, repeated on the share "dont régularisation de TVA collectée". A credit
+   note from a supplier pays back the VAT that was deducted, on line ``15``.
+7. **Nothing is ever dropped.** An unknown classification, a classification that makes no sense
    in this direction, a rate the form has no line for, or VAT on an exonerated operation goes to
    the pseudo-line :data:`LINE_UNMAPPED` ("??", *à affecter*) so it shows up on the form instead
    of silently vanishing.
@@ -55,11 +60,13 @@ LINE_A3 = "A3"
 LINE_A4 = "A4"
 LINE_B2 = "B2"
 LINE_B4 = "B4"
+LINE_B5 = "B5"
 LINE_E1 = "E1"
 LINE_E2 = "E2"
 LINE_E3 = "E3"
 LINE_F2 = "F2"
 LINE_F6 = "F6"
+LINE_F8 = "F8"
 
 # --- base per rate (base + VAT) --------------------------------------------------------
 LINE_08 = "08"
@@ -71,11 +78,16 @@ LINE_11 = "11"
 LINE_T6 = "T6"
 
 # --- VAT due / deductible / totals -----------------------------------------------------
+LINE_15 = "15"
+#: Share of line 15: VAT on imported products.
+LINE_15_IMPORT = "15-import"
 LINE_17 = "17"
 LINE_18 = "18"
 LINE_19 = "19"
 LINE_20 = "20"
 LINE_21 = "21"
+#: Share of line 21: regularisation of collected VAT (credit notes to customers).
+LINE_21_COLLECTED = "21-other"
 LINE_22 = "22"
 LINE_23 = "23"
 LINE_24 = "24"
@@ -298,8 +310,9 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	``collected`` / ``deductible``
 	    the per-account, per-rate rows the controller aggregated. Each row is a dict with
 	    ``account_number``, ``tax_rate``, ``taxable_amount``, ``tax_amount``,
-	    ``classification`` and ``autoliquidation`` (on the collected side: the row is the VAT a
-	    buyer owes on a purchase).
+	    ``classification``, ``autoliquidation`` (on the collected side: the row is the VAT a
+	    buyer owes on a purchase) and ``credit_note`` (the row comes from credit notes, with
+	    negative amounts).
 	``credit_carried_in``, ``collected_total``, ``deductible_total``, ``net_due``,
 	``credit_carried_out``, ``refund_requested``, ``amount_to_pay``
 	    the frozen totals computed by ``compute_totals()``.
@@ -380,6 +393,10 @@ def _add_collected_row(acc: _Accumulator, row: frappe._dict, form: Form | None =
 		acc.add(LINE_UNMAPPED, base=base, tax=tax)
 		return
 
+	if row.get("credit_note"):
+		_add_customer_credit_note(acc, operation_line, base, tax)
+		return
+
 	acc.add(operation_line, base=base)
 
 	if operation_line in EXONERATED_OPERATION_LINES:
@@ -405,6 +422,24 @@ def _add_collected_row(acc: _Accumulator, row: frappe._dict, form: Form | None =
 		acc.add(LINE_18, tax=tax)
 
 
+def _add_customer_credit_note(acc: _Accumulator, operation_line: str, base: float, tax: float) -> None:
+	"""A credit note to a customer: ``B5`` / ``F8`` for the base, ``21`` for the VAT given back.
+
+	The amounts of a credit note are negative; the form wants them positive on the
+	regularisation lines, and the lines of the original operations untouched.
+	"""
+	if operation_line in EXONERATED_OPERATION_LINES:
+		acc.add(LINE_F8, base=-base)
+		if tax:
+			acc.add(LINE_UNMAPPED, tax=tax)
+		return
+
+	acc.add(LINE_B5, base=-base)
+	if tax:
+		acc.add(LINE_21, tax=-tax)
+		acc.add(LINE_21_COLLECTED, tax=-tax)
+
+
 def _add_untaxed_purchase_row(acc: _Accumulator, row: frappe._dict) -> None:
 	"""A purchase without VAT that the form still wants (purchases in franchise, ``F6``)."""
 	base = flt(row.get("taxable_amount"))
@@ -421,6 +456,12 @@ def _add_deductible_row(acc: _Accumulator, row: frappe._dict) -> None:
 	"""
 	tax = flt(row.get("tax_amount"))
 	if not tax:
+		return
+	if row.get("credit_note"):
+		# a credit note from a supplier: the VAT deducted before is paid back on line 15
+		acc.add(LINE_15, tax=-tax)
+		if row.get("classification") == CLASS_IMPORT:
+			acc.add(LINE_15_IMPORT, tax=-tax)
 		return
 	# A row may name its own line (the 4458x acomptes go to 21, "autre TVA à déduire").
 	line = row.get("line_code") or resolve_deductible_line(row.get("account_number"))
