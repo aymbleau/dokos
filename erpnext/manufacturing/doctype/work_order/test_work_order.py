@@ -279,6 +279,48 @@ class TestWorkOrder(ERPNextTestSuite):
 			"the unstocked raw material must report a shortfall",
 		)
 
+	def test_transfer_preview_flags_serial_and_batch_rows(self):  # @dokos
+		"""@dokos: the transfer preview flags the rows whose serial or batch numbers the submit
+		picks itself, and reports the Stock Settings rule that picking follows."""
+		from erpnext.manufacturing.utils import get_transfer_preview
+
+		serial_rm = make_item(
+			"Test Preview Serial RM",
+			{"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "TPSR-.####"},
+		).name
+		batch_rm = make_item(
+			"Test Preview Batch RM",
+			{
+				"is_stock_item": 1,
+				"has_batch_no": 1,
+				"create_new_batch": 1,
+				"batch_number_series": "TPBR-.####",
+			},
+		).name
+		plain_rm = make_item("Test Preview Plain RM", {"is_stock_item": 1}).name
+		fg_item = make_item("Test Preview FG", {"is_stock_item": 1}).name
+		bom = make_bom(item=fg_item, quantity=1, raw_materials=[serial_rm, batch_rm, plain_rm], rm_qty=1)
+		wo_order = make_wo_order_test_record(
+			production_item=fg_item, qty=1, bom_no=bom.name, source_warehouse="_Test Warehouse - _TC"
+		)
+
+		frappe.db.set_single_value(
+			"Stock Settings",
+			{"auto_create_serial_and_batch_bundle_for_outward": 1, "pick_serial_and_batch_based_on": "LIFO"},
+		)
+		preview = get_transfer_preview(work_order=wo_order.name, qty=1)
+		rows = {row["item_code"]: row for row in preview["items"]}
+
+		self.assertEqual(preview["serial_batch_pick"], {"auto": True, "based_on": "LIFO"})
+		self.assertTrue(rows[serial_rm]["picks_serial_no"])
+		self.assertFalse(rows[serial_rm]["picks_batch_no"])
+		self.assertTrue(rows[batch_rm]["picks_batch_no"])
+		self.assertFalse(rows[batch_rm]["picks_serial_no"])
+		self.assertFalse(rows[plain_rm]["picks_serial_no"] or rows[plain_rm]["picks_batch_no"])
+
+		frappe.db.set_single_value("Stock Settings", "auto_create_serial_and_batch_bundle_for_outward", 0)
+		self.assertFalse(get_transfer_preview(work_order=wo_order.name, qty=1)["serial_batch_pick"]["auto"])
+
 	def test_quick_create_finished_goods_keeps_draft_on_insufficient_stock(self):  # @dokos
 		"""@dokos: the Manufacture quick action rolls its submit back the same way."""
 		from erpnext.manufacturing.doctype.work_order.work_order import quick_create_finished_goods
