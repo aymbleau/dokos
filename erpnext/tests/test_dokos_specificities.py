@@ -572,6 +572,15 @@ Putaway rule (erpnext/stock/doctype/putaway_rule/putaway_rule.py, upstream #6026
 - `_apply_putaway_rule` returns a rebuilt, deep-copied table (dokos!9526); Purchase
   Receipt and Stock Entry before_validate must assign it back to `items` (upstream
   mutates in place and drops the assignment)                                 -> HERE (TestDokosPutawayRuleAssignment)
+
+Stock ledger: attributes ported from develop-only features (erpnext/stock/stock_ledger.py)
+- `update_entries_after` on this branch has no `skip_serial_batch_valuation`: it belongs  -> HERE (TestDokosStockLedgerInstanceAttributes)
+  to the Item "serial no wise valuation" switch (upstream #59082), which is not on this
+  branch. The Moving Average purchase-return port (#60369, !12813) copied upstream's
+  condition `self.skip_serial_batch_valuation or (...)` verbatim: AttributeError on every
+  Moving Average return repost. Same port overwrote the pre-existing
+  test_purchase_return_rate_on_repost_ignores_the_rejected_warehouse with its new test
+  instead of adding it. Condition adapted (tagged inline), old test restored.
 """
 
 import ast
@@ -8845,3 +8854,39 @@ class TestDokosStockEntryAlternativeItemSplit(ERPNextTestSuite):
 		wo.reload()
 		row = next(d for d in wo.required_items if d.item_code == item.name)
 		self.assertEqual((row.is_additional_item, row.required_qty), (1, 2))
+
+
+class TestDokosStockLedgerInstanceAttributes(ERPNextTestSuite):
+	"""@dokos: `update_entries_after` only reads attributes this branch defines.
+
+	Upstream ports of stock_ledger.py are written against develop, where the class carries
+	state from features that are not on this branch (`skip_serial_batch_valuation`, from the
+	Item "serial no wise valuation" switch, #59082). #60369 (!12813) copied a condition that
+	reads it: nothing fails at import, and every Moving Average return repost raises
+	AttributeError.
+	"""
+
+	def test_every_attribute_read_on_self_is_defined(self):
+		from erpnext.stock import stock_ledger
+
+		cls = stock_ledger.update_entries_after
+		tree = ast.parse(textwrap.dedent(inspect.getsource(cls)))
+
+		defined = set(dir(cls))
+		read = {}
+		for node in ast.walk(tree):
+			if not (isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)):
+				continue
+			if node.value.id != "self":
+				continue
+			if isinstance(node.ctx, ast.Store):
+				defined.add(node.attr)
+			else:
+				read.setdefault(node.attr, node.lineno)
+
+		missing = sorted(set(read) - defined)
+		self.assertFalse(
+			missing,
+			f"@dokos: update_entries_after reads {missing} on self but never defines them. A port "
+			"brought a condition from a develop-only feature (see #60369 / #59082).",
+		)
