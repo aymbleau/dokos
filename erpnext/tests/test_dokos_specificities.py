@@ -1007,6 +1007,14 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   standard step leads to). The twin is shown instead of the standard one, so a twin left behind
   hides what a port adds (ft-pr-59766: first-transaction flows, Home leading to each module)
   -> HERE (TestDokosDashboardAndOnboardingJson)
+- Campaign.autoname keeps the fork-only fallback to the DocType's own autoname rule when
+  campaign_naming_by is neither "Campaign Name" nor "Naming Series" (ft-pr-59906 dropped the
+  branch and left its import behind)
+  -> inline # @dokos in crm/doctype/campaign/campaign.py
+- Campaign Efficiency counts the customers converted from the leads and partly ordered quotations
+  (upstream #59916, already on develop); ft-pr-59906 replayed commits that predate upstream's
+  merge with it, which removed get_converted_customers under its caller
+  -> crm/report/campaign_efficiency/test_campaign_efficiency.py
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
