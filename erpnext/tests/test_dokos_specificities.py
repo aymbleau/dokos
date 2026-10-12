@@ -722,6 +722,9 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - france/setup.py keeps the enqueue seeding the 20 default Journal Entry Templates
   (the generator module is pure-dokos; only the CALL SITE can be clobbered, and
   enqueue_after_commit is load-bearing for the VAT-account ordering)  -> HERE (TestDokosFranceRegional)
+- Depreciation controller keeps regional_get_total_days / regional_get_pro_rata_amt
+  (@erpnext.allow_regional, France 30/360 override); PR #59883 appended get_elapsed_months
+  over the module tail and deleted both, call sites kept    -> HERE (TestDokosFranceRegional)
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
                                                     -> regional/france/tests/test_journal_entry_templates.py
 

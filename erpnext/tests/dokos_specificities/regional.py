@@ -30,6 +30,47 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			france_overrides,
 		)
 
+	def test_depreciation_schedule_keeps_its_regional_hooks(self):
+		"""@dokos: the depreciation controller routes get_total_days / _get_pro_rata_amt through
+		two module-level @erpnext.allow_regional hooks, overridden for France (30/360 day count).
+
+		The port of PR #59883 appended get_elapsed_months over the tail of the module and deleted
+		both hooks, while the two call sites and the hooks.py overrides stayed: NameError on every
+		depreciation schedule. Behavioural assert: both methods run, and France changes the result."""
+		from types import SimpleNamespace
+
+		from erpnext.assets.doctype.asset_depreciation_schedule import (
+			deppreciation_schedule_controller as controller,
+		)
+
+		module = controller.__name__
+		france_overrides = frappe.get_hooks("regional_overrides", {}).get("France", {})
+		for hook in ("regional_get_total_days", "regional_get_pro_rata_amt"):
+			self.assertTrue(
+				hasattr(getattr(controller, hook, None), "__wrapped__"),
+				f"{hook} is missing or lost its @erpnext.allow_regional decorator",
+			)
+			self.assertIn(f"{module}.{hook}", france_overrides)
+
+		schedule = SimpleNamespace(fb_row=frappe._dict(frequency_of_depreciation=12), depreciation_amount=360)
+		schedule.get_total_days = lambda date: controller.DepreciationScheduleController.get_total_days(
+			schedule, date
+		)
+		get_pro_rata_amt = controller.DepreciationScheduleController._get_pro_rata_amt
+
+		previous_country, previous_company = frappe.flags.country, frappe.flags.company
+		try:
+			frappe.flags.company = None
+			frappe.flags.country = "India"
+			self.assertEqual(schedule.get_total_days("2025-12-31"), 365)
+			self.assertEqual(get_pro_rata_amt(schedule, "2025-07-01", "2025-12-31")[1], 184)
+
+			frappe.flags.country = "France"
+			self.assertEqual(schedule.get_total_days("2025-12-31"), 360)
+			self.assertEqual(get_pro_rata_amt(schedule, "2025-07-01", "2025-12-31")[0], 180)
+		finally:
+			frappe.flags.country, frappe.flags.company = previous_country, previous_company
+
 	def test_company_keeps_pcg_discount_accounts(self):
 		"""@dokos: Company must keep discount_allowed_account / discount_received_account.
 
