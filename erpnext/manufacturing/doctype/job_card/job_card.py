@@ -2151,9 +2151,12 @@ def quick_complete_job_card(
 		doc.save()
 	# Otherwise complete_job_card() closes the running timer at end_time.
 
+	# @dokos: don't pass for_quantity. Since #57685 set_for_quantity() reads it as *this cycle's*
+	# qty and stores total_completed_qty + for_quantity; the time log above is already saved, so
+	# passing the current for_quantity double-counts it and trips validate_job_card_qty. A falsy
+	# value makes set_for_quantity() return early, which is what "leave it unchanged" now means.
 	doc.complete_job_card(
 		qty=completed_qty,
-		for_quantity=doc.for_quantity,
 		end_time=end_time,
 		auto_submit=True,
 	)
