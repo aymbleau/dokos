@@ -576,8 +576,12 @@ def make_inter_company_transaction(doctype: str, source_name: str, target_doc=No
 		doctype: {
 			"doctype": target_doctype,
 			"postprocess": update_details,
-			"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse"],  # @dokos
-			"field_map": {"shipping_address_name": "shipping_address"},  # @dokos
+			"field_no_map": [
+				*CROSS_PARTY_FIELD_NO_MAP,
+				"conversion_rate",
+				"plc_conversion_rate",
+				"set_warehouse",
+			],
 		},
 		doctype + " Item": {
 			"doctype": target_doctype + " Item",
