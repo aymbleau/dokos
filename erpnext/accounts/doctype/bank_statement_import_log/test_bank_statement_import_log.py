@@ -310,7 +310,6 @@ class TestBankStatementImportLog(ERPNextTestSuite, AccountsTestMixin):
 
 	@staticmethod
 	def _make_pdf(html: str) -> bytes:
-		# The framework renders PDFs with Chromium and no longer ships pdfkit.
 		from frappe.utils.pdf import get_pdf
 
 		return get_pdf(html)
