@@ -61,6 +61,7 @@ from erpnext.regional.france.vat_accounts import (
 	ROLE_PAYABLE,
 	get_vat_accounts,
 )
+from erpnext.regional.france.vat_controls import get_blocking, run_controls
 from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
@@ -141,6 +142,7 @@ class FranceTaxDeclarationPreparation(Document):
 		collected_total: DF.Currency
 		collected_vat: DF.Table[FranceTaxDeclarationPreparationDetails]
 		company: DF.Link
+		controls: DF.JSON | None
 		correspondence: DF.SmallText | None
 		credit_carried_in: DF.Currency
 		credit_carried_out: DF.Currency
@@ -253,6 +255,16 @@ class FranceTaxDeclarationPreparation(Document):
 			for row in self.manual_lines
 			if row.source != SOURCE_PREFILLED
 		]
+
+	def before_submit(self):
+		"""A failed blocking control stops the declaration."""
+		self.set_controls()
+		blocking = get_blocking(frappe.parse_json(self.controls))
+		if blocking:
+			frappe.throw(
+				"<br>".join(f"{frappe.bold(row['title'])}<br>{row.get('detail') or ''}" for row in blocking),
+				title=_("The return fails a blocking control"),
+			)
 
 	def on_submit(self):
 		"""Submitting *is* declaring: freeze the amounts and stamp the GL entries."""
@@ -901,8 +913,13 @@ class FranceTaxDeclarationPreparation(Document):
 
 	def get_credit_carried_in(self) -> float:
 		"""``credit_carried_out`` of the latest submitted declaration before this period."""
+		previous = self.get_previous_declaration()
+		return flt(previous.credit_carried_out) if previous else 0.0
+
+	def get_previous_declaration(self):
+		"""The latest submitted declaration before this period, or ``None``."""
 		if not (self.company and self.period_start):
-			return 0.0
+			return None
 		previous = frappe.get_all(
 			"France Tax Declaration Preparation",
 			filters={
@@ -911,11 +928,11 @@ class FranceTaxDeclarationPreparation(Document):
 				"period_end": ("<", self.period_start),
 				"name": ("!=", self.name or ""),
 			},
-			fields=["credit_carried_out"],
+			fields=["name", "credit_carried_out"],
 			order_by="period_end desc",
 			limit=1,
 		)
-		return flt(previous[0].credit_carried_out) if previous else 0.0
+		return previous[0] if previous else None
 
 	def get_pending_deduction(self) -> float:
 		"""Positive balance of the 4458x accounts at the period end (acomptes already paid)."""
@@ -933,9 +950,8 @@ class FranceTaxDeclarationPreparation(Document):
 			total += abs(flt(get_balance_on(account, self.period_end, company=self.company)))
 		return total
 
-	@frappe.whitelist()
-	def compute_totals(self):
-		"""Freeze the declaration: totals, refund policy, CA3 lines and the late-entry count."""
+	def get_return_context(self, refund_requested: float = 0.0) -> frappe._dict:
+		"""What :func:`evaluate_return` needs, from the detail tables of the declaration."""
 		collected_rows = self.aggregate_rows("collected")
 		deductible_rows = self.aggregate_rows("deductible")
 
@@ -954,7 +970,7 @@ class FranceTaxDeclarationPreparation(Document):
 				}
 			)
 
-		context = frappe._dict(
+		return frappe._dict(
 			declaration_type=self.declaration_type or DECLARATION_TYPE_CA3,
 			period_end=self.period_end,
 			collected=collected_rows,
@@ -965,13 +981,19 @@ class FranceTaxDeclarationPreparation(Document):
 				if row.get("classification") in UNTAXED_PURCHASE_LINES and not row.get("tax_amount")
 			],
 			credit_carried_in=self.get_credit_carried_in(),
-			refund_requested=0.0,
+			refund_requested=flt(refund_requested),
 			manual=self.get_manual_rows(),
 		)
 
+	@frappe.whitelist()
+	def compute_totals(self):
+		"""Freeze the declaration: totals, refund policy, CA3 lines, controls and the late-entry count."""
+		context = self.get_return_context()
+
 		# The form computes the totals, in whole euros. The refund policy needs the credit
 		# (line 25) first; the refund (line 26) then changes the credit carried forward (27).
-		values = evaluate_return(context).amounts
+		result = evaluate_return(context)
+		values = result.amounts
 		settings = get_settings(self.company)
 		if (
 			values[LINE_25]
@@ -979,7 +1001,8 @@ class FranceTaxDeclarationPreparation(Document):
 			and values[LINE_25] >= flt(settings.vat_refund_threshold)
 		):
 			context.refund_requested = values[LINE_25]
-			values = evaluate_return(context).amounts
+			result = evaluate_return(context)
+			values = result.amounts
 
 		self.collected_total = values[LINE_16]
 		self.deductible_total = values[LINE_23]
@@ -996,7 +1019,19 @@ class FranceTaxDeclarationPreparation(Document):
 		self.payment_due_date = self.compute_due_date()
 
 		self.set("lines", build_lines(context))
+		self.set_controls(result)
 		return self.lines
+
+	def set_controls(self, result=None):
+		"""Run the controls and keep their results on the declaration.
+
+		The controls follow the form 3310-CA3; the other declaration types have none.
+		"""
+		if (self.declaration_type or DECLARATION_TYPE_CA3) != DECLARATION_TYPE_CA3:
+			self.controls = None
+			return
+		result = result or evaluate_return(self.get_return_context(self.refund_requested))
+		self.controls = frappe.as_json(run_controls(self, result), indent=None)
 
 	def count_late_entries(self) -> int:
 		"""Consumed entries posted before the period start — the previous periods' leftovers."""
