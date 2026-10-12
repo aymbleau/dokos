@@ -98,10 +98,143 @@ frappe.ui.form.on("Project", {
 		// the Tasks tab holds only this field, so hiding it hides the tab, as for the Gantt and Kanban views
 		frm.toggle_display("tasks_html", frappe.model.can_read("Task"));
 
-		// @dokos: tasks_html hosts the dokos project task manager (project.bundle.js), not
-		// upstream's embedded Task list (#59586) — both render into the same field.
-		frm.trigger("setup_project_ui"); // @dokos
-		frm.trigger("render_financial_cards"); // @dokos
+		// the Tasks list is (re)built only once its tab is shown for this document
+		frm.tasks_list = null;
+		frm.trigger("load_tasks_tab");
+	},
+
+	on_tab_change: function (frm) {
+		frm.trigger("load_tasks_tab");
+	},
+
+	load_tasks_tab: function (frm) {
+		const active_tab = frm.get_active_tab && frm.get_active_tab();
+		if (active_tab?.df?.fieldname !== "tasks_tab" || !frappe.model.can_read("Task")) return;
+
+		if (frm.tasks_list) {
+			// reload on every visit so tasks changed elsewhere show up
+			frm.tasks_list.then((list) => list && list.refresh());
+		} else {
+			frm.tasks_list = frm.events.render_tasks(frm);
+		}
+	},
+
+	render_tasks: function (frm) {
+		const $wrapper = frm.get_field("tasks_html").$wrapper.empty();
+		if (frm.is_new()) {
+			$wrapper.html(
+				`<p class="text-muted">${__("Save the Project first to add and view its Tasks.")}</p>`
+			);
+			return Promise.resolve();
+		}
+
+		const project = frm.doc.name;
+		// loading Task's meta also loads task_list.js, whose indicators the Status column reuses
+		const pending = Promise.all([
+			frappe.require("embedded_list.bundle.js"),
+			frappe.model.with_doctype("Task"),
+		]).then(() => {
+			// a refresh while loading starts over with a list of its own
+			if (frm.tasks_list !== pending) return;
+
+			const list = new frappe.ui.EmbeddedList({
+				wrapper: $wrapper,
+				get_page: ({ start, page_length, txt }) => {
+					const args = {
+						fields: [
+							"name",
+							"subject",
+							"status",
+							"priority",
+							"_assign",
+							"exp_start_date",
+							"exp_end_date",
+							"progress",
+						],
+						filters: { project },
+						order_by: "creation asc",
+						start,
+						limit: page_length,
+					};
+					if (txt) {
+						args.or_filters = [
+							["subject", "like", `%${txt}%`],
+							["name", "like", `%${txt}%`],
+						];
+					}
+					return frappe.db.get_list("Task", args);
+				},
+				empty_message: __("No Tasks in this Project yet."),
+				add_button: frappe.model.can_create("Task") && {
+					label: __("Add Task"),
+					action: () => {
+						frappe.model.with_doctype("Task", () => {
+							const task = frappe.model.get_new_doc("Task");
+							task.project = frm.doc.name;
+							// % Complete and status are recomputed on the server when a task changes
+							frappe.ui.form.make_quick_entry("Task", () => frm.reload_doc(), null, task);
+						});
+					},
+				},
+				on_row_click: (row) => frappe.set_route("Form", "Task", row.name),
+				columns: [
+					{ label: __("Task Name"), fieldname: "subject" },
+					{
+						label: __("Status"),
+						render: (row) => {
+							if (!row.status) return "";
+							// the Task list gives no colour for statuses missing from its map, e.g. ones
+							// added through Customize Form
+							const [label, color] = frappe.get_indicator(row, "Task") || [];
+							return frappe.ui.badge.html({
+								label: label || __(row.status),
+								// badge knows "darkgrey" but not the list view's "dark grey"
+								theme: (color || "gray").replace(" ", ""),
+							});
+						},
+					},
+					{ label: __("Priority"), render: (row) => __(row.priority || "") },
+					{
+						label: __("Start Date"),
+						render: (row) => frappe.datetime.str_to_user(row.exp_start_date, false, true),
+					},
+					{
+						label: __("End Date"),
+						render: (row) => frappe.datetime.str_to_user(row.exp_end_date, false, true),
+					},
+					{
+						label: __("Progress"),
+						align: "right",
+						render: (row) => frappe.format(flt(row.progress), { fieldtype: "Percent" }),
+					},
+					{
+						label: __("Assigned To"),
+						render: (row) =>
+							frappe
+								.avatar_group(JSON.parse(row._assign || "[]"), 3, {
+									align: "left",
+									overlap: true,
+									action_icon: "plus",
+								})
+								.prop("outerHTML"),
+					},
+				],
+			});
+
+			// cells are rendered as HTML, so avatar_group's own handler for "+" is lost; bound here instead
+			$wrapper.off(".project_tasks").on("click.project_tasks", ".avatar-group", (e) => {
+				// the avatars only show their user's name on hover, rather than opening the task
+				e.stopPropagation();
+				if (!$(e.target).closest(".avatar-action").length) return;
+
+				const row = list.data[$(e.currentTarget).closest("tr").attr("data-row-idx")];
+				frm.events.assign_task(frm, row, () => list.refresh());
+			});
+
+			list.refresh();
+			return list;
+		});
+		return pending;
 	},
 
 	set_custom_buttons: function (frm) {
