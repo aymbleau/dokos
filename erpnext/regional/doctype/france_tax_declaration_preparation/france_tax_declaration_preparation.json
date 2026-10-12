@@ -25,6 +25,8 @@
   "exigibility",
   "ca3_section",
   "lines",
+  "manual_lines_section",
+  "manual_lines",
   "totals_section",
   "collected_total",
   "deductible_total",
@@ -37,6 +39,16 @@
   "refund_requested",
   "amount_to_pay",
   "payment_due_date",
+  "filing_section",
+  "millesime",
+  "nil_return",
+  "express_mention",
+  "is_rectificative",
+  "rectifies",
+  "column_break_filing",
+  "filed_on",
+  "filing_reference",
+  "correspondence",
   "follow_up_section",
   "journal_entry",
   "bank_transaction",
@@ -129,13 +141,13 @@
    "read_only": 1
   },
   {
+   "description": "Kept for backward compatibility: always equal to period_end.",
    "fieldname": "date",
    "fieldtype": "Date",
    "in_list_view": 0,
    "label": "Declaration Date",
-   "reqd": 1,
    "read_only": 1,
-   "description": "Kept for backward compatibility: always equal to period_end."
+   "reqd": 1
   },
   {
    "fieldname": "section_break_7",
@@ -262,39 +274,39 @@
    "options": "France Tax Declaration Preparation Details"
   },
   {
+   "default": "Draft",
+   "description": "Draft -> Prepared (amounts computed) -> Declared (submitted, GL entries stamped) -> Paid (the bank debit is reconciled).",
    "fieldname": "status",
    "fieldtype": "Select",
-   "label": "Status",
-   "options": "Draft\nPrepared\nDeclared\nPaid",
-   "default": "Draft",
-   "read_only": 1,
-   "no_copy": 1,
-   "in_standard_filter": 1,
    "in_list_view": 1,
-   "description": "Draft -> Prepared (amounts computed) -> Declared (submitted, GL entries stamped) -> Paid (the bank debit is reconciled)."
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nPrepared\nDeclared\nPaid",
+   "read_only": 1
   },
   {
+   "description": "First day of the declared period. Drives the name of the document and the CA3 lines.",
    "fieldname": "period_start",
    "fieldtype": "Date",
-   "label": "Period Start",
-   "reqd": 1,
    "in_list_view": 1,
-   "description": "First day of the declared period. Drives the name of the document and the CA3 lines."
+   "label": "Period Start",
+   "reqd": 1
   },
   {
+   "description": "Last day of the declared period. Every unstamped entry posted on or before that date is a candidate, including the late ones of the previous periods.",
    "fieldname": "period_end",
    "fieldtype": "Date",
-   "label": "Period End",
-   "reqd": 1,
    "in_list_view": 1,
-   "description": "Last day of the declared period. Every unstamped entry posted on or before that date is a candidate, including the late ones of the previous periods."
+   "label": "Period End",
+   "reqd": 1
   },
   {
+   "description": "Computed from the period end and France Tax Settings.vat_due_day.",
    "fieldname": "due_date",
    "fieldtype": "Date",
    "label": "Due Date",
-   "read_only": 1,
-   "description": "Computed from the period end and France Tax Settings.vat_due_day."
+   "read_only": 1
   },
   {
    "fieldname": "period_settings_section",
@@ -302,40 +314,40 @@
    "label": "Regime"
   },
   {
+   "default": "CA3",
+   "description": "CA3 (reel normal), CA12 (reel simplifie) or an instalment of the regime simplifie.",
    "fieldname": "declaration_type",
    "fieldtype": "Select",
    "label": "Declaration Type",
-   "options": "CA3\nCA12\nInstalment",
-   "default": "CA3",
-   "description": "CA3 (reel normal), CA12 (reel simplifie) or an instalment of the regime simplifie."
+   "options": "CA3\nCA12\nInstalment"
   },
   {
+   "description": "Snapshot of France Tax Settings.vat_regime when the declaration was created.",
    "fieldname": "regime",
    "fieldtype": "Select",
    "label": "VAT Regime",
-   "read_only": 1,
    "options": "\nFranchise en base\nRéel simplifié\nRéel normal",
-   "description": "Snapshot of France Tax Settings.vat_regime when the declaration was created."
+   "read_only": 1
   },
   {
    "fieldname": "column_break_regime",
    "fieldtype": "Column Break"
   },
   {
+   "description": "Snapshot of France Tax Settings.vat_periodicity.",
    "fieldname": "periodicity",
    "fieldtype": "Select",
    "label": "Periodicity",
-   "read_only": 1,
    "options": "\nMonthly\nQuarterly\nAnnual",
-   "description": "Snapshot of France Tax Settings.vat_periodicity."
+   "read_only": 1
   },
   {
+   "description": "Snapshot of France Tax Settings.vat_exigibility.",
    "fieldname": "exigibility",
    "fieldtype": "Select",
    "label": "Exigibility",
-   "read_only": 1,
    "options": "\nDébits\nEncaissements\nMixte",
-   "description": "Snapshot of France Tax Settings.vat_exigibility."
+   "read_only": 1
   },
   {
    "fieldname": "ca3_section",
@@ -343,11 +355,11 @@
    "label": "Declaration Lines"
   },
   {
+   "description": "CA3 / CA12 lines built by erpnext.regional.france.vat_lines.build_lines().",
    "fieldname": "lines",
    "fieldtype": "Table",
    "label": "Lines",
-   "options": "VAT Declaration Line",
-   "description": "CA3 / CA12 lines built by erpnext.regional.france.vat_lines.build_lines()."
+   "options": "VAT Declaration Line"
   },
   {
    "fieldname": "totals_section",
@@ -355,47 +367,47 @@
    "label": "Totals"
   },
   {
+   "description": "Frozen on submit.",
    "fieldname": "collected_total",
    "fieldtype": "Currency",
    "label": "Collected VAT",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "description": "Frozen on submit."
+   "read_only": 1
   },
   {
+   "description": "Frozen on submit.",
    "fieldname": "deductible_total",
    "fieldtype": "Currency",
    "label": "Deductible VAT",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "description": "Frozen on submit."
+   "read_only": 1
   },
   {
+   "description": "Balance of the suspense accounts at the period end. Informational: never part of the CA3 totals.",
    "fieldname": "not_yet_exigible_total",
    "fieldtype": "Currency",
    "label": "VAT Not Yet Exigible",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "description": "Balance of the suspense accounts at the period end. Informational: never part of the CA3 totals."
+   "read_only": 1
   },
   {
+   "description": "Number of consumed entries posted before the period start (reports de la periode precedente).",
    "fieldname": "late_entries_count",
    "fieldtype": "Int",
    "label": "Late Entries",
-   "read_only": 1,
-   "description": "Number of consumed entries posted before the period start (reports de la periode precedente)."
+   "read_only": 1
   },
   {
    "fieldname": "column_break_totals",
    "fieldtype": "Column Break"
   },
   {
+   "description": "Credit_carried_out of the latest submitted declaration of the company before this period.",
    "fieldname": "credit_carried_in",
    "fieldtype": "Currency",
    "label": "Credit Carried In",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "description": "Credit_carried_out of the latest submitted declaration of the company before this period."
+   "read_only": 1
   },
   {
    "fieldname": "net_due",
@@ -412,20 +424,20 @@
    "read_only": 1
   },
   {
+   "description": "Set from France Tax Settings.vat_refund_policy / vat_refund_threshold.",
    "fieldname": "refund_requested",
    "fieldtype": "Currency",
    "label": "Refund Requested",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "description": "Set from France Tax Settings.vat_refund_policy / vat_refund_threshold."
+   "read_only": 1
   },
   {
+   "description": "Read by the cash flow forecast provider together with payment_due_date.",
    "fieldname": "amount_to_pay",
    "fieldtype": "Currency",
    "label": "Amount to Pay",
    "options": "Company:company:default_currency",
-   "read_only": 1,
-   "description": "Read by the cash flow forecast provider together with payment_due_date."
+   "read_only": 1
   },
   {
    "fieldname": "payment_due_date",
@@ -439,22 +451,22 @@
    "label": "Accounting Follow-up"
   },
   {
+   "description": "Clearing entry generated by \"Book the VAT return\".",
    "fieldname": "journal_entry",
    "fieldtype": "Link",
    "label": "VAT Return Journal Entry",
-   "options": "Journal Entry",
-   "read_only": 1,
    "no_copy": 1,
-   "description": "Clearing entry generated by \"Book the VAT return\"."
+   "options": "Journal Entry",
+   "read_only": 1
   },
   {
+   "description": "Reconciled DGFiP debit that settled the declaration.",
    "fieldname": "bank_transaction",
    "fieldtype": "Link",
    "label": "Bank Transaction",
-   "options": "Bank Transaction",
-   "read_only": 1,
    "no_copy": 1,
-   "description": "Reconciled DGFiP debit that settled the declaration."
+   "options": "Bank Transaction",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_follow_up",
@@ -464,24 +476,101 @@
    "fieldname": "payment_voucher_type",
    "fieldtype": "Link",
    "label": "Payment Voucher Type",
+   "no_copy": 1,
    "options": "DocType",
-   "read_only": 1,
-   "no_copy": 1
+   "read_only": 1
   },
   {
+   "description": "Journal Entry or Payment Entry that settles the declaration.",
    "fieldname": "payment_voucher",
    "fieldtype": "Dynamic Link",
    "label": "Payment Voucher",
-   "options": "payment_voucher_type",
-   "read_only": 1,
    "no_copy": 1,
-   "description": "Journal Entry or Payment Entry that settles the declaration."
+   "options": "payment_voucher_type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "manual_lines_section",
+   "fieldtype": "Section Break",
+   "label": "Manual Lines"
+  },
+  {
+   "description": "Amounts the ledger cannot give: regularisations (15, 21, 5B, 2C), DOM or Corsica rates, operations Dokos does not compute. A Manual amount is added to its line. A Prefilled amount is the figure the DGFiP prefilled (imports): it is kept to compare and does not enter the declaration.",
+   "fieldname": "manual_lines",
+   "fieldtype": "Table",
+   "label": "Manual Lines",
+   "options": "VAT Declaration Line"
+  },
+  {
+   "fieldname": "filing_section",
+   "fieldtype": "Section Break",
+   "label": "Filing"
+  },
+  {
+   "description": "Year of the DGFiP form that applies to the period.",
+   "fieldname": "millesime",
+   "fieldtype": "Int",
+   "label": "Form Year",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Box 0010: the declaration carries no amount.",
+   "fieldname": "nil_return",
+   "fieldtype": "Check",
+   "label": "Nil Return",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Mention expresse: the reason must be written in the correspondence.",
+   "fieldname": "express_mention",
+   "fieldtype": "Check",
+   "label": "Express Mention"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_rectificative",
+   "fieldtype": "Check",
+   "label": "Rectificative Return",
+   "read_only": 1
+  },
+  {
+   "depends_on": "is_rectificative",
+   "fieldname": "rectifies",
+   "fieldtype": "Link",
+   "label": "Rectifies",
+   "options": "France Tax Declaration Preparation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_filing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "filed_on",
+   "fieldtype": "Date",
+   "label": "Filed On"
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Reference of the filing given by the DGFiP or by the EDI partner.",
+   "fieldname": "filing_reference",
+   "fieldtype": "Data",
+   "label": "Filing Reference"
+  },
+  {
+   "description": "Cadre réservé à la correspondance: 5 lines of 512 characters at most.",
+   "fieldname": "correspondence",
+   "fieldtype": "Small Text",
+   "label": "Correspondence"
   }
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-06 09:00:00.000000",
+ "modified": "2026-10-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Declaration Preparation",
@@ -521,9 +610,9 @@
    "write": 1
   }
  ],
+ "search_fields": "company,period_start,period_end,status",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "title",
- "search_fields": "company,period_start,period_end,status"
+ "title_field": "title"
 }

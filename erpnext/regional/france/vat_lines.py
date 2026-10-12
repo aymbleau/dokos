@@ -332,6 +332,9 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 	    line 27 of the previous declaration, for line 22.
 	``refund_requested``
 	    line 26: the part of the credit whose refund is requested.
+	``manual``
+	    amounts typed by the accountant: dicts with ``line_code``, ``base_amount`` and
+	    ``tax_amount``. Each is added to its line. See :func:`get_manual_box`.
 
 	Returns ``form``, the ``amounts`` of every amount box in whole euros (totals included, keyed
 	as in the catalogue: ``A1``, ``08-base``, ``08-tax``, ``16``…) and ``unmapped``, the
@@ -359,16 +362,65 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 			inputs[f"{code}-base"] = base
 			inputs[f"{code}-tax"] = tax
 		elif box := form.get(code):
-			inputs[code] = base if box["frame"] in ("A_taxed", "A_untaxed") else tax
+			inputs[code] = base if is_base_box(box) else tax
 		else:
 			# "to be allocated", or a line the form of this period does not have
 			unmapped_base += base
 			unmapped_tax += tax
 
+	for row in context.get("manual") or []:
+		code = row.get("line_code")
+		if form.get(f"{code}-base"):
+			inputs[f"{code}-base"] = flt(inputs.get(f"{code}-base")) + flt(row.get("base_amount"))
+			inputs[f"{code}-tax"] = flt(inputs.get(f"{code}-tax")) + flt(row.get("tax_amount"))
+		elif box := get_manual_box(form, code):
+			amount = row.get("base_amount") if is_base_box(box) else row.get("tax_amount")
+			inputs[code] = flt(inputs.get(code)) + flt(amount)
+		else:
+			unmapped_base += flt(row.get("base_amount"))
+			unmapped_tax += flt(row.get("tax_amount"))
+
 	unmapped = (unmapped_base, unmapped_tax)
 	values = form.evaluate(inputs, additions={LINE_16: unmapped[1]})
 	_balance_rounded_bases(form, values)
 	return frappe._dict(form=form, amounts=values, unmapped=unmapped)
+
+
+def is_base_box(box) -> bool:
+	"""A box of cadre A carries a base (HT amount); every other amount box carries VAT."""
+	return box["frame"] in ("A_taxed", "A_untaxed")
+
+
+def get_manual_box(form: Form, line_code: str | None):
+	"""The box a manual amount may be typed on, or ``None``.
+
+	Any amount box, except a total (the form computes it) and an operation Dokos does not handle
+	(petroleum products, energy excise). For a rate line use its line code: the row then
+	carries the base and the VAT.
+	"""
+	box = form.get(line_code or "")
+	if not box or box.get("kind") != "amount" or box.get("source") in ("total", "unsupported"):
+		return None
+	return box
+
+
+def is_manual_line(form: Form, line_code: str | None) -> bool:
+	base = form.get(f"{line_code}-base")
+	if base:
+		return base.get("source") != "unsupported"
+	return bool(get_manual_box(form, line_code))
+
+
+def manual_line_needs_account(box) -> bool:
+	"""A manual VAT amount that changes the VAT to pay must be booked by the return entry.
+
+	Not a share ("dont…": it repeats a part of its line), not the credit carried in (it is
+	already on the credit account), and only the VAT due and deductible frames: a base books
+	nothing.
+	"""
+	return bool(
+		box and box["frame"] in ("B_due", "B_deductible") and not box.get("part_of") and box.key != LINE_22
+	)
 
 
 def _balance_rounded_bases(form: Form, values: dict[str, int]) -> None:
@@ -405,6 +457,7 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	declaration_type = context.get("declaration_type") or DECLARATION_TYPE_CA3
 	result = evaluate_return(context)
 	form, values = result.form, result.amounts
+	manual_codes = {row.get("line_code") for row in context.get("manual") or []}
 
 	always_printed = [LINE_16, LINE_23]
 	if values.get(LINE_TD):
@@ -418,7 +471,7 @@ def build_lines(context: frappe._dict) -> list[dict]:
 			base, tax = (flt(amount, 2) for amount in result.unmapped)
 		elif form.get(f"{line_code}-base"):
 			base, tax = values.get(f"{line_code}-base", 0), values.get(f"{line_code}-tax", 0)
-		elif form.get(line_code)["frame"] in ("A_taxed", "A_untaxed"):
+		elif is_base_box(form.get(line_code)):
 			base, tax = values.get(line_code, 0), 0
 		else:
 			base, tax = 0, values.get(line_code, 0)
@@ -431,7 +484,8 @@ def build_lines(context: frappe._dict) -> list[dict]:
 				"label": get_line_label(line_code, form),
 				"base_amount": flt(base, 2),
 				"tax_amount": flt(tax, 2),
-				"source": "Computed",
+				# the line holds a typed amount: the accountant sees which figures are theirs
+				"source": "Manual" if line_code in manual_codes else "Computed",
 			}
 		)
 
