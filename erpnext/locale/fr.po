@@ -4820,8 +4820,8 @@ msgid "Additional Settings"
 msgstr "Paramètres additionnels"
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:400
-msgid "Additional Time (minutes)"
-msgstr "Temps supplémentaire (minutes)"
+msgid "Actual Time (minutes)"
+msgstr "Temps réel passé (minutes)"
 
 #. Label of the additional_transferred_qty (Float) field in DocType 'Work
 #. Order'
@@ -5108,8 +5108,8 @@ msgstr "Adresses"
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:405
 #, python-brace-format
-msgid "Adds to the {0} min already recorded"
-msgstr "S'ajoute aux {0} min déjà enregistrées"
+msgid "Cannot be lower than the {0} min already recorded"
+msgstr "Ne peut pas être inférieur aux {0} min déjà enregistrées"
 
 #: cashflow/src/components/CellEditor.vue:63
 #: cashflow/src/components/ForecastEntryDialog.vue:100
@@ -26193,8 +26193,8 @@ msgid "Duration in Days"
 msgstr "Durée en jours"
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:406
-msgid "Duration of this session"
-msgstr "Durée de cette session"
+msgid "Enter the time spent on the operation."
+msgstr "Saisissez le temps passé sur l'opération."
 
 #: erpnext/public/js/projects/pm/PMTaskAssignmentDialog.js:203
 msgctxt "PM View"
@@ -27749,8 +27749,8 @@ msgid "Enter the closing balance you see in your bank statement for {0} as of th
 msgstr "Saisissez le solde de clôture que vous voyez dans votre relevé bancaire pour {0} au {1}"
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:380
-msgid "Enter the duration to record for this session."
-msgstr "Saisissez la durée à enregistrer pour cette session."
+msgid "Enter the total time spent on the operation, including the time already recorded."
+msgstr "Saisissez le temps total passé sur l'opération, y compris le temps déjà enregistré."
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2023
 msgid "Enter the exact paid amount."
@@ -39525,7 +39525,39 @@ msgstr "Carte de travail {0} créée"
 msgid "Job Card {0} is already submitted"
 msgstr "La fiche de travail {0} est déjà validée"
 
-#: erpnext/manufacturing/doctype/job_card/job_card.py:1446
+#, python-brace-format
+msgid "The actual time cannot be lower than the {0} min already recorded."
+msgstr "Le temps réel ne peut pas être inférieur aux {0} min déjà enregistrées."
+
+#, python-brace-format
+msgid "The actual time cannot be lower than the {0} minutes already recorded. Correct the time logs on Job Card {1} first."
+msgstr "Le temps réel ne peut pas être inférieur aux {0} minutes déjà enregistrées. Corrigez d'abord les feuilles de temps de la carte de travail {1}."
+
+msgid "Actual Time Too Low"
+msgstr "Temps réel trop faible"
+
+#: erpnext/public/js/shop_floor/shop_floor.js:1539
+#: erpnext/public/js/shop_floor/shop_floor.js:1560
+#, python-brace-format
+msgid "Job Card {0} is already submitted."
+msgstr "La fiche de travail {0} est déjà soumise."
+
+#: erpnext/manufacturing/page/shop_floor/shop_floor.py:200
+#, python-brace-format
+msgid "Job Card {0} not found"
+msgstr "Fiche de travail {0} introuvable"
+
+#: erpnext/public/js/shop_floor/shop_floor.js:1535
+#, python-brace-format
+msgid "Job Card {0} was not found."
+msgstr "La fiche de travail {0} est introuvable."
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1549
+#, python-brace-format
+msgid "Job Card {0}: As per the sequence of the operations in the work order {1}, complete the operation {2} before the operation {3}."
+msgstr "Fiche de travail {0} : selon la séquence des opérations dans l'ordre de travail {1}, veuillez finaliser l'opération {2} avant l'opération {3}."
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1577
 #, python-brace-format
 msgid "Job Card {0}: As per the sequence of the operations in the work order {1}, submit the manufacturing entry for the operation {2} before the operation {3}."
 msgstr "Fiche de travail {0} : Selon la séquence des opérations dans l'ordre de fabrication {1}, soumettez l'entrée de fabrication pour l'opération {2} avant l'opération {3}."
@@ -76954,8 +76986,9 @@ msgid "The document has been created and reconciled. Uploading attachments..."
 msgstr "Le document a été créé et rapproché. Téléchargement des pièces jointes en cours…"
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:376
-msgid "The duration you enter below will be added to this total."
-msgstr "La durée que vous saisissez ci-dessous sera ajoutée à ce total."
+#, python-brace-format
+msgid "A timer is running: {0} min so far. Enter the total time spent on the operation."
+msgstr "Un minuteur est en cours : {0} min à ce stade. Saisissez le temps total passé sur l'opération."
 
 #: erpnext/projects/project_management.py:72
 #: erpnext/public/js/projects/pm/PMProjectQuickEntry.js:209

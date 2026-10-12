@@ -151,6 +151,11 @@ Manufacturing
   roll back to a savepoint on NegativeStockError instead of committing a submitted Stock Entry
   with a half-written stock ledger                          -> HERE (TestDokosQuickStockEntryRollback)
   + behavioural end-to-end in work_order/test_work_order.py and job_card/test_job_card.py
+- quick_complete_job_card does not forward for_quantity: PR #57685 made set_for_quantity()
+  store total_completed_qty + for_quantity, and the endpoint saves its time log first, so
+  the qty was counted twice and the completion threw validate_job_card_qty
+                                                            -> HERE (TestDokosQuickCompleteForQuantity)
+  + behavioural end-to-end in job_card/test_job_card.py (test_quick_complete_*)
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -4988,6 +4993,56 @@ class TestDokosQuickStockEntryRollback(ERPNextTestSuite):
 			src,
 			"@dokos: the rolled-back doc must be evicted from the document cache",
 		)
+
+
+class TestDokosQuickCompleteForQuantity(ERPNextTestSuite):
+	"""@dokos: quick_complete_job_card must not pass ``for_quantity`` to complete_job_card.
+
+	The endpoint saves a time log carrying ``completed_qty`` *before* calling
+	complete_job_card. Upstream PR #57685 redefined the argument as *this cycle's* qty and
+	made set_for_quantity() store ``total_completed_qty + for_quantity``, so re-sending the
+	card's current for_quantity double-counts the qty just logged. The completion from the
+	Work Order operator dashboard then died on validate_job_card_qty with "Qty To Manufacture
+	in the job card cannot be greater than Qty To Manufacture in the work order" -- the
+	endpoint never intended to *change* for_quantity, and under the new semantics "leave it
+	unchanged" means not passing it.
+
+	The behavioural path is covered by ``job_card/test_job_card.py::test_quick_complete_*``;
+	this is the cheap source-level signal a future port cannot quietly undo.
+	"""
+
+	def _complete_job_card_call(self):
+		from erpnext.manufacturing.doctype.job_card import job_card
+
+		tree = ast.parse(textwrap.dedent(inspect.getsource(job_card.quick_complete_job_card)))
+		for node in ast.walk(tree):
+			if (
+				isinstance(node, ast.Call)
+				and isinstance(node.func, ast.Attribute)
+				and node.func.attr == "complete_job_card"
+			):
+				return node
+		self.fail("@dokos: quick_complete_job_card no longer calls complete_job_card")
+
+	def test_for_quantity_is_not_forwarded(self):
+		call = self._complete_job_card_call()
+		passed = {kw.arg for kw in call.keywords}
+
+		self.assertNotIn(
+			"for_quantity",
+			passed,
+			"@dokos: quick_complete_job_card must not forward for_quantity -- since #57685 "
+			"set_for_quantity() adds it to total_completed_qty, and the time log is already "
+			"saved, so the qty is counted twice and validate_job_card_qty throws",
+		)
+
+	def test_auto_submit_is_still_requested(self):
+		# Guards the other direction: the argument removal must not take the one-click
+		# behaviour (submit the card + its manufacture entry) with it.
+		call = self._complete_job_card_call()
+		passed = {kw.arg for kw in call.keywords}
+
+		self.assertIn("auto_submit", passed, "@dokos: the one-click endpoint must still auto-submit")
 
 
 # --------------------------------------------------------------------------------------
