@@ -1979,6 +1979,66 @@ class TestMaterialRequest(ERPNextTestSuite):
 			self._get_requested_qty("Subcontracted Item SA1", "_Test Warehouse - _TC"), existing_qty
 		)
 
+	def test_reorder_mail_goes_to_the_company_and_shows_stock_qty(self):
+		from erpnext.stock.reorder_item import get_email_list
+
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "reorder-other-company@example.com",
+				"first_name": "Reorder",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Stock Manager"}],
+			}
+		).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				"doctype": "User Permission",
+				"user": user.name,
+				"allow": "Company",
+				"for_value": "_Test Company",
+				"apply_to_all_doctypes": 1,
+			}
+		).insert(ignore_permissions=True)
+
+		self.assertNotIn(user.email, get_email_list("_Test Company 1"))
+
+		scoped_user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "reorder-request-scoped@example.com",
+				"first_name": "Reorder Scoped",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Stock Manager"}],
+			}
+		).insert(ignore_permissions=True)
+		frappe.get_doc(
+			{
+				"doctype": "User Permission",
+				"user": scoped_user.name,
+				"allow": "Company",
+				"for_value": "_Test Company",
+				"apply_to_all_doctypes": 0,
+				"applicable_for": "Material Request",
+			}
+		).insert(ignore_permissions=True)
+		self.assertNotIn(scoped_user.email, get_email_list("_Test Company 1"))
+
+		message = frappe.render_template(
+			"templates/emails/reorder_item.html",
+			{
+				"mr_list": [
+					frappe._dict(
+						name="MR-1",
+						items=[
+							frappe._dict(item_code="X", qty=2, uom="Box", stock_qty=24, projected_on_hand=6)
+						],
+					)
+				]
+			},
+		)
+		self.assertIn(">30.0<", message)
+
 
 def create_item_with_default_supplier(item_code, supplier):
 	item = create_item(item_code)
