@@ -94,8 +94,13 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		# 3310-CA3-SD: 09 is 5.5 %, 9B is 10 %, T6 is 2.1 % in metropolitan France
 		self.assertEqual(lines[LINE_09]["tax_amount"], 11)
 		self.assertEqual(lines[LINE_9B]["tax_amount"], 50)
-		self.assertEqual(lines[LINE_T6]["tax_amount"], 2.1)
+		# whole euros: 2.10 is declared as 2
+		self.assertEqual(lines[LINE_T6]["tax_amount"], 2)
 		self.assertNotIn("11", lines)
+		# the totals come from the rounded boxes
+		self.assertEqual(lines["16"]["tax_amount"], 263)
+		self.assertEqual(lines[LINE_28]["tax_amount"], 263)
+		self.assertEqual(lines[LINE_32]["tax_amount"], 263)
 		# every base also feeds the A1 "ventes et prestations" operation line
 		self.assertEqual(lines[LINE_A1]["base_amount"], 1800)
 		self.assertNotIn(LINE_UNMAPPED, lines)
@@ -350,6 +355,97 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		self.assertEqual(lines["15-import"]["tax_amount"], 11)
 		self.assertEqual(lines[LINE_23]["tax_amount"], 100)
 
+	def test_every_box_is_rounded_to_the_nearest_euro(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[{"tax_rate": 20.0, "taxable_amount": 1000.5, "tax_amount": 200.1}],
+					deductible=[
+						{"account_number": "445660", "tax_amount": 80.5},
+						{"account_number": "445620", "tax_amount": 19.49},
+					],
+				)
+			)
+		)
+		# 0.50 counts for 1
+		self.assertEqual(lines[LINE_08]["base_amount"], 1001)
+		self.assertEqual(lines[LINE_08]["tax_amount"], 200)
+		self.assertEqual(lines[LINE_20]["tax_amount"], 81)
+		self.assertEqual(lines[LINE_19]["tax_amount"], 19)
+		# the totals add the rounded boxes, they are not rounded from the exact sum (100.11)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 100)
+		self.assertEqual(lines[LINE_28]["tax_amount"], 100)
+
+	def test_rounding_keeps_the_bases_of_cadre_a_and_b_equal(self):
+		"""Three bases of 100.40 make 301.20 on A1 (301) but 100 on each rate line (300)."""
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 20.0, "taxable_amount": 100.4, "tax_amount": 20.08},
+						{"tax_rate": 10.0, "taxable_amount": 100.4, "tax_amount": 10.04},
+						{"tax_rate": 5.5, "taxable_amount": 100.4, "tax_amount": 5.52},
+						{
+							"tax_rate": 20.0,
+							"taxable_amount": 50.2,
+							"tax_amount": 10.04,
+							"classification": "EU services",
+							"autoliquidation": True,
+						},
+					]
+				)
+			)
+		)
+		rate_bases = sum(lines[code]["base_amount"] for code in (LINE_08, LINE_09, LINE_9B))
+		self.assertEqual(rate_bases, 151 + 100 + 100)
+		# A1 alone would round to 301 and A3 to 50: 351 against 351 here, so check the gap case
+		self.assertEqual(lines[LINE_A1]["base_amount"] + lines["A3"]["base_amount"], rate_bases)
+
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[
+						{"tax_rate": 20.0, "taxable_amount": 100.4, "tax_amount": 20.08},
+						{"tax_rate": 10.0, "taxable_amount": 100.4, "tax_amount": 10.04},
+						{"tax_rate": 5.5, "taxable_amount": 100.4, "tax_amount": 5.52},
+					]
+				)
+			)
+		)
+		self.assertEqual(sum(lines[code]["base_amount"] for code in (LINE_08, LINE_09, LINE_9B)), 300)
+		# the euro of difference is taken off the largest operation line
+		self.assertEqual(lines[LINE_A1]["base_amount"], 300)
+
+	def test_a_real_inconsistency_is_not_hidden_by_the_rounding(self):
+		# a rate the form has no line for: the base is on A1 but on no rate line
+		lines = lines_by_code(
+			build_lines(frappe._dict(collected=[{"tax_rate": 8.5, "taxable_amount": 100, "tax_amount": 8.5}]))
+		)
+		self.assertEqual(lines[LINE_A1]["base_amount"], 100)
+		self.assertEqual(lines[LINE_UNMAPPED]["tax_amount"], 8.5)
+		# the VAT "to be allocated" is still owed
+		self.assertEqual(lines["16"]["tax_amount"], 9)
+		self.assertEqual(lines[LINE_32]["tax_amount"], 9)
+
+	def test_a_credit_shows_the_credit_lines(self):
+		lines = lines_by_code(
+			build_lines(
+				frappe._dict(
+					collected=[{"tax_rate": 20.0, "taxable_amount": 100, "tax_amount": 20}],
+					deductible=[{"account_number": "445660", "tax_amount": 500}],
+					credit_carried_in=30,
+					refund_requested=200,
+				)
+			)
+		)
+		self.assertEqual(lines[LINE_22]["tax_amount"], 30)
+		self.assertEqual(lines[LINE_23]["tax_amount"], 530)
+		self.assertEqual(lines[LINE_25]["tax_amount"], 510)
+		self.assertEqual(lines["26"]["tax_amount"], 200)
+		self.assertEqual(lines[LINE_27]["tax_amount"], 310)
+		self.assertNotIn(LINE_28, lines)
+		self.assertNotIn(LINE_32, lines)
+
 	def test_a_classification_in_the_wrong_direction_is_to_be_allocated(self):
 		# an export has no reverse charge, an import is not a sale
 		self.assertIn(LINE_UNMAPPED, self.reverse_charge_lines("Export"))
@@ -480,7 +576,7 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		)
 		self.assertEqual(lines["5B"]["tax_amount"], 50)
 		self.assertEqual(lines["6A"]["tax_amount"], 11)
-		self.assertEqual(lines["6B"]["tax_amount"], 2.1)
+		self.assertEqual(lines["6B"]["tax_amount"], 2)
 
 	# ------------------------------------------------------------------ DGFiP labels
 
@@ -810,6 +906,57 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		april = self.make_declaration("2025-04-01")
 		self.assertEqual(flt(april.collected_total, 2), 60.0)
 		self.assertEqual(april.late_entries_count, 1, "the March entry must be flagged as late")
+
+	# ------------------------------------------------------------------ whole euros
+
+	def test_the_declaration_is_in_whole_euros_and_the_cents_go_to_a_rounding_account(self):
+		self.collect_vat("2025-03-10", 200.40)
+		self.deduct_vat("2025-03-12", 50.60)
+
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(declaration.collected_total, 2), 200.0)
+		self.assertEqual(flt(declaration.deductible_total, 2), 51.0)
+		self.assertEqual(flt(declaration.net_due, 2), 149.0)
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 149.0)
+
+		journal_entry = frappe.get_doc("Journal Entry", declaration.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		# the VAT accounts are cleared to the cent
+		self.assertEqual(by_account[self.account("445720")][0], 200.40)
+		self.assertEqual(by_account[self.account("445620")][1], 50.60)
+		# the payable account holds what was declared and will be paid
+		self.assertEqual(by_account[self.account("44551")][1], 149.0)
+		# 149.80 in the ledger, 149 declared: 0.80 of rounding gain
+		self.assertEqual(by_account[self.account("7580")][1], 0.80)
+		self.assertAlmostEqual(
+			sum(flt(row.debit) for row in journal_entry.accounts),
+			sum(flt(row.credit) for row in journal_entry.accounts),
+			places=2,
+		)
+
+	def test_a_rounding_loss_is_booked_on_the_loss_account(self):
+		self.collect_vat("2025-03-10", 200.60)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 201.0)
+
+		journal_entry = frappe.get_doc("Journal Entry", declaration.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[self.account("44551")][1], 201.0)
+		self.assertEqual(by_account[self.account("6580")][0], 0.40)
+
+	def test_a_credit_is_carried_forward_in_whole_euros(self):
+		self.deduct_vat("2025-03-12", 300.70)
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(march.credit_carried_out, 2), 301.0)
+
+		journal_entry = frappe.get_doc("Journal Entry", march.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[self.account("44567")][0], 301.0)
+
+		self.collect_vat("2025-04-10", 400)
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(april.credit_carried_in, 2), 301.0)
+		self.assertEqual(flt(april.amount_to_pay, 2), 99.0)
 
 	# ------------------------------------------------------------------ operations without VAT
 

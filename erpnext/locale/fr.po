@@ -26304,6 +26304,10 @@ msgstr "UE"
 msgid "EU goods"
 msgstr "Biens intracommunautaires"
 
+#: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py
+msgid "The VAT accounts and the declared amounts differ by {0}: this is more than the rounding of the declaration can explain. Check the declaration before booking it."
+msgstr "Les comptes de TVA et les montants déclarés diffèrent de {0} : c'est plus que ce que l'arrondi de la déclaration peut expliquer. Vérifiez la déclaration avant de la comptabiliser."
+
 #. Option for the 'VAT Classification' (Select) field in DocType 'Tax Category'
 #: erpnext/accounts/doctype/tax_category/tax_category.json
 msgid "Domestic reverse charge"
