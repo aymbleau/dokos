@@ -198,6 +198,8 @@ def make_prospect(**args):
 			"doctype": "Prospect",
 			"company_name": args.company_name or f"_Test Company {random_string(3)}",
 			"company": args.company,
+			# @dokos: the test site's global customer_group default is a group node, which Customer refuses
+			"customer_group": args.customer_group or "_Test Customer Group",
 		}
 	).insert()
 

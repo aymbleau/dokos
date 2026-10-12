@@ -239,7 +239,9 @@ CRM / i18n
 - Tests converting a Lead set customer_group explicitly: the dokos default Customer Group is a
   group node, which Customer refuses (dropped by the PR #60279 port's test re-import, MR !12689)
                                                             -> inline # @dokos in crm/doctype/lead/test_lead.py,
-                                                               selling/doctype/quotation/test_quotation.py
+                                                               selling/doctype/quotation/test_quotation.py,
+                                                               crm/doctype/prospect/test_prospect.py::make_prospect
+                                                               (PR #59907 port, MR !12729)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> forktool hotspots: erpnext/crm-deal-label-i18n
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 - FR "Check" is ambiguous: the context-free entry stays "Vérifier" (as in Frappe), the  -> forktool hotspots: erpnext/check-contextual-translations

@@ -98,8 +98,12 @@ class Lead(SellingController, CRMNote):
 		self.validate_email_id()
 
 	def set_status(self, update: bool = False, status: str | None = None, update_modified: bool = True):
-		if self.status != "Do Not Contact":
-			super().set_status(update=update, status=status, update_modified=update_modified)
+		if self.status == "Do Not Contact":
+			return
+
+		super().set_status(update=update, status=status, update_modified=update_modified)
+		if update:
+			self.update_prospect()
 
 	def before_insert(self):
 		self.contact_doc = None
@@ -124,11 +128,6 @@ class Lead(SellingController, CRMNote):
 
 	def on_update(self):
 		self.update_prospect()
-
-	def set_status(self, update=False, status=None, update_modified=True):
-		super().set_status(update=update, status=status, update_modified=update_modified)
-		if update:
-			self.update_prospect()
 
 	def on_trash(self):
 		frappe.db.set_value("Issue", {"lead": self.name}, "lead", None)
