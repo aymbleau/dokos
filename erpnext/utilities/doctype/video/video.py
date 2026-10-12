@@ -19,8 +19,11 @@ YOUTUBE_VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 
 class Video(Document):
 	def validate(self):
-		if self.provider == "YouTube" and is_tracking_enabled():
-			self.set_video_id()
+		if self.provider != "YouTube":
+			return
+
+		self.set_video_id()
+		if is_tracking_enabled():
 			self.set_youtube_statistics()
 
 	def set_video_id(self):
