@@ -232,6 +232,7 @@ Other
 
 Structural guards
 - general_ledger re-exports the accounting-journal helpers                    -> HERE (TestDokosStructuralGuards)
+- save_entries warns when VAT is posted in a declared French VAT period       -> regional/doctype/france_tax_declaration_preparation/test_france_tax_declaration_preparation.py
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present                         -> HERE (TestDokosStructuralGuards)
 - Banking Workspace elements deleted and Payments Workspace has merged items       -> HERE (TestDokosStructuralGuards)
