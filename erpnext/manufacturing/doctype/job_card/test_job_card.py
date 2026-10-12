@@ -382,6 +382,107 @@ class TestJobCard(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Stock Entry", draft, "docstatus"), 0)
 		self.assertEqual(get_transfer_preview(job_card=job_card_name)["pending_drafts"], [draft])
 
+	def _job_card_with_closed_time_log(self, minutes, hours_ago=5):  # @dokos
+		job_card = frappe.get_doc("Job Card", {"work_order": self.work_order.name})
+		if minutes:
+			from_time = add_to_date(now(), hours=-hours_ago)
+			job_card.append(
+				"time_logs",
+				{
+					"from_time": from_time,
+					"to_time": add_to_date(from_time, minutes=minutes),
+					"completed_qty": 0,
+				},
+			)
+			job_card.save()
+		return job_card
+
+	def test_quick_complete_logs_the_actual_time(self):  # @dokos
+		"""@dokos: the operator dashboard completion takes the total time spent on the
+		operation. With no time recorded yet, that time is logged as it is."""
+		from erpnext.manufacturing.doctype.job_card.job_card import quick_complete_job_card
+
+		job_card = self._job_card_with_closed_time_log(0)
+
+		quick_complete_job_card(job_card.name, completed_qty=job_card.for_quantity, actual_time_in_mins=30)
+
+		job_card.reload()
+		self.assertEqual(job_card.docstatus, 1)
+		self.assertEqual(job_card.total_completed_qty, job_card.for_quantity)
+		self.assertAlmostEqual(job_card.total_time_in_mins, 30, places=2)
+		self.assertAlmostEqual(
+			frappe.db.get_value("Work Order Operation", job_card.operation_id, "actual_operation_time"),
+			30,
+			places=2,
+		)
+
+	def test_quick_complete_logs_only_the_time_not_yet_recorded(self):  # @dokos
+		"""@dokos: the time logs already closed count towards the actual time entered, so only
+		the difference is logged, and an unchanged total still completes the Job Card."""
+		from erpnext.manufacturing.doctype.job_card.job_card import (
+			get_quick_complete_time,
+			quick_complete_job_card,
+		)
+
+		job_card = self._job_card_with_closed_time_log(30)
+		self.assertAlmostEqual(get_quick_complete_time(job_card.name)["recorded"], 30, places=2)
+		self.assertEqual(get_quick_complete_time(job_card.name)["running"], 0)
+
+		quick_complete_job_card(job_card.name, completed_qty=job_card.for_quantity, actual_time_in_mins=50)
+
+		job_card.reload()
+		self.assertEqual(job_card.docstatus, 1)
+		self.assertAlmostEqual(job_card.total_time_in_mins, 50, places=2)
+		self.assertAlmostEqual(job_card.time_logs[-1].time_in_mins, 20, places=2)
+		self.assertEqual(job_card.total_completed_qty, job_card.for_quantity)
+
+		self._work_order = None
+		# Another window: both Job Cards share a workstation, whose time logs may not overlap.
+		unchanged = self._job_card_with_closed_time_log(30, hours_ago=10)
+		quick_complete_job_card(unchanged.name, completed_qty=unchanged.for_quantity, actual_time_in_mins=30)
+		unchanged.reload()
+		self.assertEqual(unchanged.docstatus, 1)
+		self.assertAlmostEqual(unchanged.total_time_in_mins, 30, places=2)
+
+	def test_quick_complete_refuses_less_than_the_recorded_time(self):  # @dokos
+		"""@dokos: an actual time below the time already recorded would need the existing time
+		logs to be rewritten, so the operator is sent to the Job Card instead."""
+		from erpnext.manufacturing.doctype.job_card.job_card import quick_complete_job_card
+
+		job_card = self._job_card_with_closed_time_log(30)
+
+		self.assertRaises(
+			frappe.ValidationError,
+			quick_complete_job_card,
+			job_card.name,
+			completed_qty=job_card.for_quantity,
+			actual_time_in_mins=20,
+		)
+		job_card.reload()
+		self.assertEqual(job_card.docstatus, 0)
+		self.assertEqual(len(job_card.time_logs), 1)
+
+	def test_quick_complete_closes_a_running_timer_on_the_actual_time(self):  # @dokos
+		"""@dokos: with a timer running, the Job Card total is the actual time entered and not
+		the time elapsed since the timer started."""
+		from erpnext.manufacturing.doctype.job_card.job_card import (
+			get_quick_complete_time,
+			quick_complete_job_card,
+		)
+
+		job_card = self._job_card_with_closed_time_log(0)
+		job_card.append("time_logs", {"from_time": add_to_date(now(), minutes=-45)})
+		job_card.save()
+		self.assertAlmostEqual(get_quick_complete_time(job_card.name)["running"], 45, delta=1)
+
+		quick_complete_job_card(job_card.name, completed_qty=job_card.for_quantity, actual_time_in_mins=10)
+
+		job_card.reload()
+		self.assertEqual(job_card.docstatus, 1)
+		self.assertEqual(len(job_card.time_logs), 1)
+		self.assertAlmostEqual(job_card.total_time_in_mins, 10, places=2)
+		self.assertEqual(job_card.total_completed_qty, job_card.for_quantity)
+
 	def test_job_card_multiple_materials_transfer(self):
 		"Test transferring RMs separately against Job Card with multiple RMs."
 		self.transfer_material_against = "Job Card"
