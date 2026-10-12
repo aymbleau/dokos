@@ -6675,6 +6675,9 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings(
 		"Buying Settings",
 		{
+			# @dokos: Buying Settings clears the landed cost switch while maintain_same_rate is on,
+			# which the setup wizard enables; without it the repost never re-reads the receipt rate.
+			"maintain_same_rate": 0,
 			"set_valuation_rate_for_rejected_materials": 0,
 			"set_landed_cost_based_on_purchase_invoice_rate": 1,
 		},
