@@ -568,6 +568,7 @@
   },
   {
    "collapsible": 1,
+   "collapsible_depends_on": "eval:doc.currency && doc.currency != erpnext.get_currency(doc.company)",
    "depends_on": "eval:doc.customer",
    "fieldname": "currency_and_price_list",
    "fieldtype": "Section Break",
