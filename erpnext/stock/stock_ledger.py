@@ -623,8 +623,10 @@ class update_entries_after:
 
 	def set_item_settings(self, item_code):
 		"""A repost also walks the items made from this one, so settings follow each entry's item."""
+		# @dokos: upstream also reads the item's serial-no-wise valuation switch here
+		# (is_serial_no_wise_valuation_disabled, frappe/erpnext#59082); that switch does not exist
+		# on v5-dev, where serial nos are always valued serial-wise.
 		self.valuation_method = get_valuation_method(item_code, self.company)
-		self.skip_serial_batch_valuation = is_serial_no_wise_valuation_disabled(item_code)
 		self.allow_negative_stock = self.force_negative_stock or is_negative_stock_allowed(
 			item_code=item_code
 		)
