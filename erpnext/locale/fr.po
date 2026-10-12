@@ -95952,3 +95952,138 @@ msgstr "Encaissé"
 #, python-brace-format
 msgid "{0}% collected"
 msgstr "{0} % encaissé"
+
+msgid "The return fails a blocking control"
+msgstr "La déclaration échoue à un contrôle bloquant"
+
+msgid "Controls"
+msgstr "Contrôles"
+
+msgid "Control Results"
+msgstr "Résultats des contrôles"
+
+msgid "{0} blocking"
+msgstr "{0} bloquant(s)"
+
+msgid "{0} to check"
+msgstr "{0} à vérifier"
+
+msgid "All controls passed"
+msgstr "Tous les contrôles sont passés"
+
+msgid "The form of this period is not available"
+msgstr "Le formulaire de cette période n'est pas disponible"
+
+msgid "The lines follow the {0} form, which applies from {1}. Check the lines against the form of the period."
+msgstr "Les lignes suivent le formulaire {0}, applicable à partir du {1}. Vérifiez les lignes avec le formulaire de la période."
+
+msgid "Every amount is on a line of the form"
+msgstr "Chaque montant est sur une ligne du formulaire"
+
+msgid "Base {0} and VAT {1} are on no line. Set the VAT classification of the tax category of these documents, or their VAT rate."
+msgstr "La base de {0} et la TVA de {1} ne sont sur aucune ligne. Renseignez la classification TVA de la catégorie de taxe de ces pièces, ou leur taux de TVA."
+
+msgid "Taxed operations of frame A = bases of frame B"
+msgstr "Opérations taxées du cadre A = bases du cadre B"
+
+msgid "Frame A: {0}. Frame B: {1}. Difference: {2}."
+msgstr "Cadre A : {0}. Cadre B : {1}. Écart : {2}."
+
+msgid "{0} on both sides"
+msgstr "{0} des deux côtés"
+
+msgid "Line 17 = VAT on the intra-EU acquisitions of line B2"
+msgstr "Ligne 17 = TVA sur les acquisitions intracommunautaires de la ligne B2"
+
+msgid "Line B2: {0}. Line 17: {1}. Line 17 must be between {2} % and {3} % of line B2. For an acquisition booked without its base, type the base on a manual line B2 and on its rate line."
+msgstr "Ligne B2 : {0}. Ligne 17 : {1}. La ligne 17 doit être comprise entre {2} % et {3} % de la ligne B2. Pour une acquisition comptabilisée sans sa base, saisissez la base sur une ligne manuelle B2 et sur sa ligne de taux."
+
+msgid "{0} ({1}) is above line {2} ({3})"
+msgstr "{0} ({1}) dépasse la ligne {2} ({3})"
+
+msgid "Lines 17 + 18 ({0}) are above line 16 ({1})"
+msgstr "Les lignes 17 + 18 ({0}) dépassent la ligne 16 ({1})"
+
+msgid "No \"of which\" amount is above its line"
+msgstr "Aucun montant « dont » ne dépasse sa ligne"
+
+msgid "A regularisation of collected VAT has its base on line B5"
+msgstr "Une régularisation de TVA collectée a sa base en ligne B5"
+
+msgid "Line 21 holds {0} of collected VAT given back, and line B5 is empty."
+msgstr "La ligne 21 porte {0} de TVA collectée régularisée, et la ligne B5 est vide."
+
+msgid "Line {0}: {1}"
+msgstr "Ligne {0} : {1}"
+
+msgid "Line 32 has more than nine digits"
+msgstr "La ligne 32 a plus de neuf chiffres"
+
+msgid "No negative amount"
+msgstr "Aucun montant négatif"
+
+msgid "{0}. Declare a decrease on a regularisation line (B5, 15, 21)."
+msgstr "{0}. Déclarez une diminution sur une ligne de régularisation (B5, 15, 21)."
+
+msgid "The refund requested is not above the VAT credit"
+msgstr "Le remboursement demandé ne dépasse pas le crédit de TVA"
+
+msgid "Line 26: {0}. Credit available: {1}."
+msgstr "Ligne 26 : {0}. Crédit disponible : {1}."
+
+msgid "The refund requested reaches the legal minimum"
+msgstr "Le remboursement demandé atteint le minimum légal"
+
+msgid "Line 26: {0}. A refund needs at least {1} on this return. Raise the refund threshold in France Tax Settings to carry the credit forward."
+msgstr "Ligne 26 : {0}. Un remboursement exige au moins {1} sur cette déclaration. Relevez le seuil de remboursement dans les paramètres fiscaux France pour reporter le crédit."
+
+msgid "Line {0}: base {1} at {2} % gives {3}, the line holds {4}"
+msgstr "Ligne {0} : la base de {1} à {2} % donne {3}, la ligne porte {4}"
+
+msgid "VAT = base x rate on each line"
+msgstr "TVA = base × taux sur chaque ligne"
+
+msgid "after rounding to the euro"
+msgstr "après arrondi à l'euro"
+
+msgid "base"
+msgstr "base"
+
+msgid "Line {0}: prefilled {1}, Dokos {2}"
+msgstr "Ligne {0} : prérempli {1}, Dokos {2}"
+
+msgid "The prefilled amounts equal the amounts of Dokos"
+msgstr "Les montants préremplis sont égaux aux montants de Dokos"
+
+msgid "{0}. The return holds the amounts of Dokos."
+msgstr "{0}. La déclaration porte les montants de Dokos."
+
+msgid "Line 22 = line 27 of the previous return"
+msgstr "Ligne 22 = ligne 27 de la déclaration précédente"
+
+msgid "Line 22: {0}. Line 27 of {1}: {2}."
+msgstr "Ligne 22 : {0}. Ligne 27 de {1} : {2}."
+
+msgid "Line 22 = balance of the VAT credit account"
+msgstr "Ligne 22 = solde du compte de crédit de TVA"
+
+msgid "Line 22: {0}. Balance of {1} on {2}: {3}. Book the entry of the previous return, or type the credit on a manual line 22."
+msgstr "Ligne 22 : {0}. Solde de {1} au {2} : {3}. Comptabilisez l'écriture de la déclaration précédente, ou saisissez le crédit sur une ligne manuelle 22."
+
+msgid "The VAT accounts hold what the return declares"
+msgstr "Les comptes de TVA portent ce que la déclaration déclare"
+
+msgid "Not explained by this return: {0}. Check that the entry of each earlier return is booked, and the entries posted by hand on these accounts."
+msgstr "Non expliqué par cette déclaration : {0}. Vérifiez que l'écriture de chaque déclaration antérieure est comptabilisée, ainsi que les écritures passées à la main sur ces comptes."
+
+msgid "No draft document dated in the period"
+msgstr "Aucune pièce en brouillon datée dans la période"
+
+msgid "{0}. They are not in the return. Submit them or change their date."
+msgstr "{0}. Elles ne sont pas dans la déclaration. Validez-les ou changez leur date."
+
+msgid "Open the list"
+msgstr "Ouvrir la liste"
+
+msgid "View the ledger"
+msgstr "Voir le grand livre"
