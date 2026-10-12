@@ -118,20 +118,23 @@ class Form:
 			if box.get("part") == "tax" and box.get("region") == region and box.get("source") == source
 		}
 
-	def evaluate(self, values: dict[str, float]) -> dict[str, int]:
+	def evaluate(self, values: dict[str, float], additions: dict[str, float] | None = None) -> dict[str, int]:
 		"""Round every amount to the euro and compute the totals.
 
 		``values`` maps box keys to amounts; missing boxes count as zero. Returns the amounts of every
 		amount box, totals included. Totals are computed in dependency order, so a total may use
-		another total.
+		another total. ``additions`` maps a total to an amount added to its formula: what the caller
+		could not place on a box but still owes (the "to be allocated" VAT of a return).
 		"""
 		result = {
 			box.key: round_to_euro(values.get(box.key))
 			for box in self.boxes
 			if box.get("kind") == "amount" and not box.is_total
 		}
+		additions = additions or {}
 		for key in self.total_order():
-			result[key] = self._apply(self._by_key[key]["formula"], result)
+			formula = self._by_key[key]["formula"]
+			result[key] = self._apply(formula, result, round_to_euro(additions.get(key)))
 		return result
 
 	def total_order(self) -> list[str]:
@@ -157,8 +160,8 @@ class Form:
 		return ordered
 
 	@staticmethod
-	def _apply(formula: dict, values: dict) -> float:
-		amount = sum(values.get(key, 0) for key in formula.get("add", ()))
+	def _apply(formula: dict, values: dict, addition: float = 0) -> float:
+		amount = addition + sum(values.get(key, 0) for key in formula.get("add", ()))
 		amount -= sum(values.get(key, 0) for key in formula.get("subtract", ()))
 		if "ceiling" in formula:
 			amount = min(amount, values.get(formula["ceiling"], 0))
