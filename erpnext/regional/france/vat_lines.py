@@ -31,7 +31,12 @@ Mapping rules
    to a customer declares its base on ``B5`` (``F8`` for an operation without VAT) and its VAT as
    deductible on ``21``, repeated on the share "dont régularisation de TVA collectée". A credit
    note from a supplier pays back the VAT that was deducted, on line ``15``.
-7. **Nothing is ever dropped.** An unknown classification, a classification that makes no sense
+7. **Whole euros.** Every box is rounded to the nearest euro (0.50 counts for 1) and the totals
+   (``16``, ``23``, ``25`` / ``TD``, ``27``, ``28``, ``32``) are computed from the rounded boxes
+   with the formulas of the form — see :func:`evaluate_return`. The DGFiP rejects a return whose
+   taxed operations (``A1`` to ``B4``) do not equal the bases of the VAT due (``08`` to ``I6``),
+   so a difference of a few euros born from the rounding is taken off the largest operation line.
+8. **Nothing is ever dropped.** An unknown classification, a classification that makes no sense
    in this direction, a rate the form has no line for, or VAT on an exonerated operation goes to
    the pseudo-line :data:`LINE_UNMAPPED` ("??", *à affecter*) so it shows up on the form instead
    of silently vanishing.
@@ -92,6 +97,8 @@ LINE_22 = "22"
 LINE_23 = "23"
 LINE_24 = "24"
 LINE_25 = "25"
+LINE_TD = "TD"
+LINE_16 = "16"
 LINE_26 = "26"
 LINE_27 = "27"
 LINE_28 = "28"
@@ -164,6 +171,14 @@ REVERSE_CHARGE_LINES: dict[str, str] = {
 UNTAXED_PURCHASE_LINES: dict[str, str] = {
 	CLASS_FRANCHISE_PURCHASES: LINE_F6,
 }
+
+#: The taxed operations of cadre A. Their sum must equal the bases of the VAT due (DGFiP control
+#: B679 / EDI error 253): "le total des bases hors taxes lignes 08 à I6 doit être égal au total des
+#: opérations taxées lignes A1+A2+A3+A4+A5+B1+B2+B3+B4".
+TAXED_OPERATION_LINES = (LINE_A1, LINE_A2, LINE_A3, LINE_A4, "A5", "B1", LINE_B2, "B3", LINE_B4)
+
+#: The largest difference, in euros, that rounding each box on its own can explain.
+ROUNDING_TOLERANCE = 5
 
 #: ``account_number`` prefix of the VAT due on intra-EU acquisitions (PCG 4452).
 INTRA_EU_VAT_DUE_PREFIX = "4452"
@@ -298,13 +313,11 @@ class _Accumulator:
 		return line_code in self.base
 
 
-def build_lines(context: frappe._dict) -> list[dict]:
-	"""Build the CA3 / CA12 lines of one declaration.
+def evaluate_return(context: frappe._dict) -> frappe._dict:
+	"""Place the rows of a declaration on the boxes of its form and compute the form.
 
 	``context`` carries:
 
-	``declaration_type``
-	    ``CA3`` (default), ``CA12`` or ``Instalment`` — only changes the printed code.
 	``period_end``
 	    end of the declared period; picks the millésime of the form. Without it, the current form.
 	``collected`` / ``deductible``
@@ -313,16 +326,19 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	    ``classification``, ``autoliquidation`` (on the collected side: the row is the VAT a
 	    buyer owes on a purchase) and ``credit_note`` (the row comes from credit notes, with
 	    negative amounts).
-	``credit_carried_in``, ``collected_total``, ``deductible_total``, ``net_due``,
-	``credit_carried_out``, ``refund_requested``, ``amount_to_pay``
-	    the frozen totals computed by ``compute_totals()``.
+	``untaxed_purchases``
+	    rows of the purchases without VAT that the form wants (``F6``).
+	``credit_carried_in``
+	    line 27 of the previous declaration, for line 22.
+	``refund_requested``
+	    line 26: the part of the credit whose refund is requested.
 
-	Returns a list of ``{line_code, label, base_amount, tax_amount, source}`` dicts, ready to
-	be set on the ``lines`` child table. Only the lines that carry an amount are returned,
-	plus the totals block, which is always printed.
+	Returns ``form``, the ``amounts`` of every amount box in whole euros (totals included, keyed
+	as in the catalogue: ``A1``, ``08-base``, ``08-tax``, ``16``…) and ``unmapped``, the
+	``(base, tax)`` nothing could place. The VAT "to be allocated" is still owed: it is added to
+	the total of the VAT due (line 16), so the amount to pay matches the ledger.
 	"""
 	context = frappe._dict(context or {})
-	declaration_type = context.get("declaration_type") or DECLARATION_TYPE_CA3
 	form = get_form(FORM_CA3, context.get("period_end"))
 	acc = _Accumulator()
 
@@ -335,33 +351,78 @@ def build_lines(context: frappe._dict) -> list[dict]:
 	for row in context.get("untaxed_purchases") or []:
 		_add_untaxed_purchase_row(acc, frappe._dict(row))
 
-	credit_carried_in = flt(context.get("credit_carried_in"))
-	if credit_carried_in:
-		acc.add(LINE_22, tax=credit_carried_in)
+	inputs = {LINE_22: flt(context.get("credit_carried_in")), LINE_26: flt(context.get("refund_requested"))}
+	unmapped_base = unmapped_tax = 0.0
+	for code in acc.base:
+		base, tax = acc.get(code)
+		if form.get(f"{code}-base"):
+			inputs[f"{code}-base"] = base
+			inputs[f"{code}-tax"] = tax
+		elif box := form.get(code):
+			inputs[code] = base if box["frame"] in ("A_taxed", "A_untaxed") else tax
+		else:
+			# "to be allocated", or a line the form of this period does not have
+			unmapped_base += base
+			unmapped_tax += tax
 
-	# line 23 adds up as the form says (19 + 20 + 21 + 22 + 2C)
-	acc.add(LINE_23, tax=form.total(LINE_23, acc.tax))
+	unmapped = (unmapped_base, unmapped_tax)
+	values = form.evaluate(inputs, additions={LINE_16: unmapped[1]})
+	_balance_rounded_bases(form, values)
+	return frappe._dict(form=form, amounts=values, unmapped=unmapped)
 
-	net_due = flt(context.get("net_due"))
-	if net_due > 0:
-		acc.add(LINE_28, tax=net_due)
-		acc.add(LINE_32, tax=flt(context.get("amount_to_pay")))
+
+def _balance_rounded_bases(form: Form, values: dict[str, int]) -> None:
+	"""Keep "taxed operations = bases of the VAT due" true after the rounding.
+
+	Each box is rounded on its own, so the two sums can differ by a euro or two. A difference
+	within :data:`ROUNDING_TOLERANCE` is taken off the largest operation line; a larger one is a
+	real inconsistency and is left for the accountant to see.
+	"""
+	operations = [code for code in TAXED_OPERATION_LINES if values.get(code)]
+	bases = sum(
+		values.get(box.key, 0)
+		for box in form.boxes
+		if box.get("frame") == "B_due" and box.get("part") == "base"
+	)
+	difference = sum(values[code] for code in operations) - bases
+	if operations and difference and abs(difference) <= ROUNDING_TOLERANCE:
+		largest = max(operations, key=lambda code: values[code])
+		values[largest] -= difference
+
+
+def build_lines(context: frappe._dict) -> list[dict]:
+	"""Build the CA3 / CA12 lines of one declaration, in whole euros.
+
+	``context`` is the one of :func:`evaluate_return`, plus ``declaration_type`` (``CA3`` by
+	default, ``CA12`` or ``Instalment``), which only changes the printed code.
+
+	Returns a list of ``{line_code, label, base_amount, tax_amount, source}`` dicts, ready to
+	be set on the ``lines`` child table. Only the lines that carry an amount are returned,
+	plus the totals of the form: 16 and 23 always, then 25 / 26 / 27 for a credit or TD / 28 /
+	32 for a VAT to pay.
+	"""
+	context = frappe._dict(context or {})
+	declaration_type = context.get("declaration_type") or DECLARATION_TYPE_CA3
+	result = evaluate_return(context)
+	form, values = result.form, result.amounts
+
+	always_printed = [LINE_16, LINE_23]
+	if values.get(LINE_TD):
+		always_printed += [LINE_TD, LINE_28, LINE_32]
 	else:
-		credit = flt(context.get("credit_carried_out")) + flt(context.get("refund_requested"))
-		acc.add(LINE_25, tax=credit)
-		acc.add(LINE_26, tax=flt(context.get("refund_requested")))
-		acc.add(LINE_27, tax=flt(context.get("credit_carried_out")))
-
-	always_printed = (LINE_23, LINE_25, LINE_26, LINE_27, LINE_28, LINE_32)
-	order = get_line_order(form)
-	# a line the form of this period does not have is still printed, before "to be allocated"
-	order = (*order[:-1], *(code for code in acc.base if code not in order), LINE_UNMAPPED)
+		always_printed += [LINE_25, LINE_26, LINE_27]
 
 	lines = []
-	for line_code in order:
-		base, tax = acc.get(line_code)
-		if not acc.touched(line_code):
-			continue
+	for line_code in get_line_order(form):
+		if line_code == LINE_UNMAPPED:
+			base, tax = (flt(amount, 2) for amount in result.unmapped)
+		elif form.get(f"{line_code}-base"):
+			base, tax = values.get(f"{line_code}-base", 0), values.get(f"{line_code}-tax", 0)
+		elif form.get(line_code)["frame"] in ("A_taxed", "A_untaxed"):
+			base, tax = values.get(line_code, 0), 0
+		else:
+			base, tax = 0, values.get(line_code, 0)
+
 		if not base and not tax and line_code not in always_printed:
 			continue
 		lines.append(

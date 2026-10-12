@@ -99,6 +99,11 @@ class TestVatCatalogue(ERPNextTestSuite):
 		self.assertEqual(values["X5"], 100)
 		self.assertEqual(values["28"], 0)
 
+	def test_an_addition_enters_a_total_and_what_depends_on_it(self):
+		values = get_form(FORM_CA3).evaluate({"08-tax": 100, "20": 40}, additions={"16": 8.5})
+		self.assertEqual(values["16"], 109)
+		self.assertEqual(values["28"], 69)
+
 	def test_check_form_reports_a_broken_catalogue(self):
 		data = copy.deepcopy(get_form(FORM_CA3).data)
 		by_key = {row["key"]: row for row in data["boxes"]}
