@@ -13,6 +13,16 @@ frappe.query_reports["VAT status"] = {
 			reqd: 1,
 		},
 		{
+			fieldname: "view",
+			label: __("View"),
+			fieldtype: "Select",
+			options: [
+				{ value: "Returns", label: __("Returns") },
+				{ value: "Turnover reconciliation", label: __("Turnover reconciliation") },
+			],
+			default: "Returns",
+		},
+		{
 			fieldname: "from_date",
 			label: __("From Date"),
 			fieldtype: "Date",
