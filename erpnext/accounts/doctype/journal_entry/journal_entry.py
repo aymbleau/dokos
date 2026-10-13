@@ -143,6 +143,8 @@ class JournalEntry(AccountsController):
 		self.validate_account_company()
 		self.validate_party()
 		self.ensure_supplier_is_not_blocked()
+		# @dokos: flag rows against a down-payment invoice as advances before they are validated
+		self.set_advance_for_down_payment_entries()
 		self.validate_entries_for_advance()
 		self.validate_multi_currency()
 		self.set_amounts_in_company_currency()
