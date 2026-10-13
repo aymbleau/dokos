@@ -34,6 +34,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import getseries
 from frappe.utils import (
+	add_days,
 	add_months,
 	cint,
 	create_batch,
@@ -73,6 +74,7 @@ from erpnext.regional.france.vat_late_entries import (
 )
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
+	DECLARATION_TYPE_OPENING,
 	EXONERATED_OPERATION_LINES,
 	LINE_16,
 	LINE_21,
@@ -92,6 +94,13 @@ from erpnext.regional.france.vat_lines import (
 	manual_line_needs_account,
 )
 from erpnext.regional.france.vat_lock import freeze_declared_period
+from erpnext.regional.france.vat_takeover import (
+	get_first_entry_date,
+	get_opening_cutoff,
+	get_residual_balances,
+	get_voucher_vat,
+	submit_opening_return,
+)
 
 STATUS_DRAFT = "Draft"
 STATUS_PREPARED = "Prepared"
@@ -138,6 +147,9 @@ class FranceTaxDeclarationPreparation(Document):
 		from erpnext.regional.doctype.france_tax_declaration_preparation_details.france_tax_declaration_preparation_details import (
 			FranceTaxDeclarationPreparationDetails,
 		)
+		from erpnext.regional.doctype.france_vat_opening_exclusion.france_vat_opening_exclusion import (
+			FranceVATOpeningExclusion,
+		)
 		from erpnext.regional.doctype.vat_declaration_line.vat_declaration_line import (
 			VATDeclarationLine,
 		)
@@ -158,7 +170,7 @@ class FranceTaxDeclarationPreparation(Document):
 		credit_carried_in: DF.Currency
 		credit_carried_out: DF.Currency
 		date: DF.Date
-		declaration_type: DF.Literal["CA3", "CA12", "Instalment"]
+		declaration_type: DF.Literal["CA3", "CA12", "Instalment", "Opening"]
 		deductible_details: DF.TextEditor | None
 		deductible_tax_adjustments: DF.Table[FranceTaxDeclarationPreparationDetails]
 		deductible_tax_amount: DF.Currency
@@ -182,6 +194,8 @@ class FranceTaxDeclarationPreparation(Document):
 		net_due: DF.Currency
 		nil_return: DF.Check
 		not_yet_exigible_total: DF.Currency
+		opening_exclusions: DF.Table[FranceVATOpeningExclusion]
+		opening_report: DF.JSON | None
 		payment_due_date: DF.Date | None
 		payment_voucher: DF.DynamicLink | None
 		payment_voucher_type: DF.Link | None
@@ -206,16 +220,30 @@ class FranceTaxDeclarationPreparation(Document):
 		"""
 		period_start = getdate(self.period_start or self.period_end or self.date or nowdate())
 		prefix = f"TVA-{period_start.year:04d}-{period_start.month:02d}-"
+		if self.is_opening:
+			# the opening return is known by its cutoff: its period starts years before
+			cutoff = getdate(self.period_end)
+			prefix = f"TVA-OUV-{cutoff.year:04d}-{cutoff.month:02d}-"
 		self.name = prefix + getseries(prefix, 5)
+
+	@property
+	def is_opening(self) -> bool:
+		"""The opening return of the VAT declared outside Dokos; see ``vat_takeover``."""
+		return self.declaration_type == DECLARATION_TYPE_OPENING
 
 	def before_insert(self):
 		self.set_period_defaults()
-		self.prepare()
+		if not self.is_opening:
+			self.prepare()
 
 	def validate(self):
 		self.set_period_defaults()
 		if self.docstatus == 0 and self.status not in (STATUS_DRAFT, STATUS_PREPARED):
 			self.status = STATUS_DRAFT
+		if self.is_opening:
+			self.validate_opening()
+			return
+		self.set("opening_exclusions", [])
 		self.validate_manual_lines()
 		self.validate_rectificative()
 		if self.express_mention and not (self.correspondence or "").strip():
@@ -294,6 +322,100 @@ class FranceTaxDeclarationPreparation(Document):
 				)
 			)
 
+	def validate_opening(self):
+		"""The opening return has no line: a cutoff, a credit, and the vouchers left out."""
+		other = frappe.db.get_value(
+			DOCTYPE,
+			{
+				"company": self.company,
+				"declaration_type": DECLARATION_TYPE_OPENING,
+				"docstatus": ("<", 2),
+				"name": ("!=", self.name or ""),
+			},
+			"name",
+		)
+		if other:
+			frappe.throw(
+				_("The VAT take-over of {0} is already in {1}.").format(
+					frappe.bold(self.company), frappe.bold(other)
+				)
+			)
+
+		declared = frappe.db.get_value(
+			DOCTYPE,
+			{
+				"company": self.company,
+				"declaration_type": ("!=", DECLARATION_TYPE_OPENING),
+				"docstatus": 1,
+				"period_start": ("<=", self.period_end),
+			},
+			["name", "period_start"],
+			order_by="period_start asc",
+			as_dict=True,
+		)
+		if declared and not self.flags.ignore_declared_history:
+			frappe.throw(
+				_(
+					"{0} already declares the period that starts on {1}. The VAT take-over ends before this date."
+				).format(frappe.bold(declared.name), frappe.bold(formatdate(declared.period_start)))
+			)
+
+		if flt(self.credit_carried_out) < 0:
+			frappe.throw(_("The VAT credit carried forward cannot be negative."))
+
+		for table in (
+			"lines",
+			"manual_lines",
+			"collected_vat",
+			"deductible_vat",
+			"collected_tax_adjustments",
+			"deductible_tax_adjustments",
+		):
+			self.set(table, [])
+		for field in (
+			"collected_total",
+			"deductible_total",
+			"not_yet_exigible_total",
+			"late_entries_count",
+			"credit_carried_in",
+			"net_due",
+			"refund_requested",
+			"amount_to_pay",
+			"nil_return",
+			"express_mention",
+			"is_rectificative",
+		):
+			self.set(field, 0)
+		for field in ("controls", "late_entries", "rectifies", "payment_due_date", "due_date"):
+			self.set(field, None)
+
+		self.validate_opening_exclusions()
+
+	def validate_opening_exclusions(self):
+		"""A voucher left out has entries up to the cutoff that no return declared."""
+		seen = set()
+		for row in self.opening_exclusions:
+			key = (row.voucher_type, row.voucher_no)
+			if key in seen:
+				frappe.throw(
+					_("Vouchers never declared, row #{0}: {1} is already in the list.").format(
+						row.idx, frappe.bold(row.voucher_no)
+					)
+				)
+			seen.add(key)
+			if self.docstatus != 0:
+				continue
+
+			voucher = get_voucher_vat(self.company, row.voucher_type, row.voucher_no, self.period_end)
+			if not voucher:
+				frappe.throw(
+					_(
+						"Vouchers never declared, row #{0}: {1} has no entry up to {2} that waits for a return."
+					).format(row.idx, frappe.bold(row.voucher_no), frappe.bold(formatdate(self.period_end)))
+				)
+			row.posting_date = voucher.posting_date
+			row.vat_amount = voucher.vat_amount
+
 	def get_rectified(self):
 		"""The return this one rectifies, or ``None``."""
 		if not (self.is_rectificative and self.rectifies):
@@ -320,6 +442,8 @@ class FranceTaxDeclarationPreparation(Document):
 
 	def before_submit(self):
 		"""A failed blocking control stops the declaration."""
+		if self.is_opening:
+			return
 		self.set_controls()
 		blocking = get_blocking(frappe.parse_json(self.controls))
 		if blocking:
@@ -330,16 +454,48 @@ class FranceTaxDeclarationPreparation(Document):
 
 	def on_submit(self):
 		"""Submitting *is* declaring: freeze the amounts and stamp the GL entries."""
+		if self.is_opening:
+			# the take-over: the whole history is declared, outside Dokos
+			self.db_set("opening_report", frappe.as_json(submit_opening_return(self), indent=None))
+			self.db_set("status", STATUS_DECLARED)
+			freeze_declared_period(self)
+			return
+
 		self.stamp_gl_entries()
 		self.db_set("status", STATUS_DECLARED)
 		if self.nil_return:
 			# no amount, so no return entry will come to lock the period
 			freeze_declared_period(self)
 
+	def before_cancel(self):
+		if self.is_opening:
+			self.check_no_return_after_opening()
+
 	def on_cancel(self):
 		self.ignore_linked_doctypes = ("GL Entry",)
+		if self.is_opening:
+			self.db_set("opening_report", None)
 		self.clear_gl_entry_stamps()
 		self.db_set("status", STATUS_DRAFT)
+
+	def check_no_return_after_opening(self):
+		"""The returns made after the take-over rely on it: their credit, their late entries."""
+		later = frappe.db.get_value(
+			DOCTYPE,
+			{
+				"company": self.company,
+				"declaration_type": ("!=", DECLARATION_TYPE_OPENING),
+				"docstatus": 1,
+				"period_end": (">", self.period_end),
+			},
+			"name",
+		)
+		if later:
+			frappe.throw(
+				_("{0} was declared after the VAT take-over. Cancel the returns made after it first.").format(
+					frappe.bold(later)
+				)
+			)
 
 	# ------------------------------------------------------------------ period & snapshots
 
@@ -353,6 +509,12 @@ class FranceTaxDeclarationPreparation(Document):
 
 		if not self.period_end and self.date:
 			self.period_end = self.date
+		if self.is_opening and self.period_end and self.company:
+			# the opening return covers the whole history of the ledger
+			first_entry = get_first_entry_date(self.company)
+			self.period_start = min(
+				first_entry or getdate(self.period_end), get_first_day(getdate(self.period_end))
+			)
 		if not self.period_start and self.period_end:
 			self.period_start = get_first_day(getdate(self.period_end))
 		if self.period_start and not self.period_end:
@@ -361,7 +523,7 @@ class FranceTaxDeclarationPreparation(Document):
 		if self.period_start and self.period_end and getdate(self.period_start) > getdate(self.period_end):
 			frappe.throw(_("The period start cannot be after the period end."))
 
-		self.validate_period_after_declared_until(settings)
+		self.validate_period_after_opening()
 
 		# `date` is kept only so existing reports and integrations keep working.
 		self.date = self.period_end
@@ -372,31 +534,29 @@ class FranceTaxDeclarationPreparation(Document):
 			self.exigibility = self.exigibility or settings.get("vat_exigibility")
 
 		self.declaration_type = self.declaration_type or DECLARATION_TYPE_CA3
+		if self.is_opening:
+			# nothing is filed and nothing is paid
+			self.title = self.title or _("VAT take-over at {0}").format(formatdate(self.period_end))
+			return
 		self.due_date = self.compute_due_date()
 		self.payment_due_date = self.payment_due_date or self.due_date
 
 		if not self.title:
 			self.title = _("VAT Declaration") + f" {self.period_start or ''}"
 
-	def validate_period_after_declared_until(self, settings=None):
-		"""@dokos: a period covered by ``France Tax Settings.vat_declared_until`` was declared
-		outside Dokos; declaring it again here would file its VAT twice."""
-		cutoff = self.get_vat_declared_until(settings)
-		if cutoff and self.period_end and getdate(self.period_end) <= cutoff:
+	def validate_period_after_opening(self):
+		"""@dokos: the opening return holds the periods declared outside Dokos; declaring one
+		again here would file its VAT twice."""
+		if self.is_opening or not (self.company and self.period_end):
+			return
+		cutoff = get_opening_cutoff(self.company)
+		if cutoff and getdate(self.period_end) <= cutoff:
 			frappe.throw(
 				_(
-					"The VAT of the entries posted up to {0} was declared outside Dokos (see France "
-					"Tax Settings). Choose a period ending after this date."
+					"The VAT of the periods up to {0} was declared outside Dokos (see the VAT take-over). Choose a period ending after this date."
 				).format(frappe.bold(formatdate(cutoff))),
 				title=_("Period already declared"),
 			)
-
-	def get_vat_declared_until(self, settings=None):
-		"""@dokos: the date up to which the VAT was declared outside Dokos, or ``None``."""
-		if not self.company:
-			return None
-		settings = settings or get_settings(self.company)
-		return getdate(settings.vat_declared_until) if settings.get("vat_declared_until") else None
 
 	def compute_due_date(self):
 		"""Period end + 1 month, on ``France Tax Settings.vat_due_day``, capped to the month length."""
@@ -543,10 +703,6 @@ class FranceTaxDeclarationPreparation(Document):
 			.where(self._to_declare(gl_entry))
 			.where(self._not_a_clearing_voucher(gl_entry))
 		)
-		# @dokos: entries up to ``vat_declared_until`` were declared outside Dokos — never candidates.
-		cutoff = self.get_vat_declared_until()
-		if cutoff:
-			query = query.where(gl_entry.posting_date > cutoff)
 		query = query.select(
 			gl_entry.name.as_("gl_entry"),
 			gl_entry.accounting_entry_number,
@@ -613,6 +769,8 @@ class FranceTaxDeclarationPreparation(Document):
 	@frappe.whitelist()
 	def prepare(self):
 		"""Recompute everything: GL rows, CA3 lines and frozen totals."""
+		if self.is_opening:
+			return {"lines": []}
 		self.get_deductible_vat()
 		self.get_collected_vat()
 		self.compute_totals()
@@ -795,9 +953,6 @@ class FranceTaxDeclarationPreparation(Document):
 			.where(self._to_declare(gl_entry))
 			.where(invoice.tax_category.isin(categories))
 		)
-		cutoff = self.get_vat_declared_until()
-		if cutoff:
-			query = query.where(gl_entry.posting_date > cutoff)
 		return (
 			query.select(
 				gl_entry.name.as_("gl_entry"),
@@ -1394,6 +1549,9 @@ class FranceTaxDeclarationPreparation(Document):
 		A rectificative return books the difference with the return it rectifies: the entries
 		that return did not have, and the change of each declared amount.
 		"""
+		if self.is_opening:
+			return self.get_opening_clearing_amounts()
+
 		rectified = self.get_rectified()
 		amounts: dict[str, float] = defaultdict(float)
 
@@ -1440,6 +1598,30 @@ class FranceTaxDeclarationPreparation(Document):
 		if difference:
 			# a debit left over is a gain (the declared VAT is lower than the ledger), a credit a loss
 			amounts[self.get_rounding_account(gain=difference > 0) or payable_account] -= difference
+
+		return {account: flt(amount, 2) for account, amount in amounts.items() if flt(amount, 2)}
+
+	def get_opening_clearing_amounts(self) -> dict[str, float]:
+		"""``account -> signed amount`` of the entry that clears the history (positive = debit).
+
+		Each VAT account is cleared of the balance the stamped history leaves on it. The other
+		side is the net: VAT still due goes to the payable account, a VAT credit to the credit
+		account, and less than one euro to a rounding account.
+		"""
+		amounts: dict[str, float] = defaultdict(float)
+		for account, balance in get_residual_balances(self).items():
+			amounts[account] -= balance
+
+		net = flt(sum(amounts.values()), 2)
+		if net:
+			payable_account = self._single_account(ROLE_PAYABLE, _("VAT payable account (44551)"))
+			if abs(net) < 1:
+				target = self.get_rounding_account(gain=net > 0) or payable_account
+			elif net > 0:
+				target = payable_account
+			else:
+				target = self._optional_account(ROLE_CREDIT) or payable_account
+			amounts[target] -= net
 
 		return {account: flt(amount, 2) for account, amount in amounts.items() if flt(amount, 2)}
 
@@ -1520,7 +1702,11 @@ class FranceTaxDeclarationPreparation(Document):
 
 		amounts = self.get_clearing_amounts()
 		if not amounts:
-			frappe.throw(_("There is nothing to book: the declaration carries no amount."))
+			frappe.throw(
+				_("There is nothing to clear: the declared history leaves no balance on the VAT accounts.")
+				if self.is_opening
+				else _("There is nothing to book: the declaration carries no amount.")
+			)
 
 		template = self.get_journal_entry_template(VAT_RETURN_TEMPLATE_KEY)
 		journal_entry = frappe.new_doc("Journal Entry")
@@ -1532,6 +1718,12 @@ class FranceTaxDeclarationPreparation(Document):
 			if self.is_rectificative
 			else _("VAT return {0}").format(self.name)
 		)
+		if self.is_opening:
+			# the history is closed: the entry is dated in the first open period
+			journal_entry.posting_date = add_days(self.period_end, 1)
+			journal_entry.user_remark = _("VAT take-over {0}: clearing of the VAT accounts at {1}").format(
+				self.name, formatdate(self.period_end)
+			)
 		if template:
 			journal_entry.from_template = template.name
 			journal_entry.accounting_journal = template.accounting_journal
@@ -1797,6 +1989,8 @@ def make_rectificative_return(name: str):
 	"""Draft the rectificative return of a declared return: same period, same manual lines."""
 	rectified = frappe.get_doc(DOCTYPE, name)
 	rectified.check_permission("read")
+	if rectified.is_opening:
+		frappe.throw(_("The VAT take-over is not a return: it cannot be rectified."))
 	frappe.has_permission(DOCTYPE, "create", throw=True)
 	declaration = frappe.new_doc(DOCTYPE)
 	declaration.update(

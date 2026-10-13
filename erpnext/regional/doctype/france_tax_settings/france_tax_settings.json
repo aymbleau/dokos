@@ -18,7 +18,6 @@
   "vat_refund_policy",
   "vat_refund_threshold",
   "vat_previous_year_amount",
-  "vat_declared_until",
   "vat_lock_policy",
   "vat_filing_section",
   "vat_filing_siret",
@@ -115,12 +114,6 @@
    "options": "Company:company:default_currency"
   },
   {
-   "description": "VAT of the ledger entries posted up to this date was declared outside Dokos, e.g. entries imported from a previous accounting system. VAT declarations ignore them and cannot cover a period ending on or before this date.",
-   "fieldname": "vat_declared_until",
-   "fieldtype": "Date",
-   "label": "VAT Declared Outside Dokos Until"
-  },
-  {
    "default": "Soft",
    "description": "Soft: a voucher posted in a declared period is accepted, and its VAT goes to the next return as a late entry. Hard: the accounts of the company are also frozen up to the end of each declared period, once the return entry is posted.",
    "fieldname": "vat_lock_policy",
@@ -170,7 +163,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-12 12:00:00.000000",
+ "modified": "2026-10-13 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Settings",
