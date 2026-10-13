@@ -89976,3 +89976,33 @@ msgstr "TVA de la pièce qu'aucune déclaration n'a déclarée : TVA collectée 
 
 msgid "VAT Not Declared"
 msgstr "TVA non déclarée"
+
+msgid "Declared VAT of the Period"
+msgstr "TVA déclarée de la période"
+
+msgid "VAT in the Ledger"
+msgstr "TVA dans le grand livre"
+
+msgid "Take-over"
+msgstr "Reprise"
+
+msgid "Accounting Year"
+msgstr "Exercice comptable"
+
+msgid "Taxed Sales Declared"
+msgstr "Ventes taxées déclarées"
+
+msgid "Sales Without VAT Declared"
+msgstr "Ventes sans TVA déclarées"
+
+msgid "Credit Notes Declared"
+msgstr "Avoirs déclarés"
+
+msgid "Turnover Declared"
+msgstr "Chiffre d'affaires déclaré"
+
+msgid "Turnover in the Ledger"
+msgstr "Chiffre d'affaires du grand livre"
+
+msgid "Turnover reconciliation"
+msgstr "Rapprochement du chiffre d'affaires"
