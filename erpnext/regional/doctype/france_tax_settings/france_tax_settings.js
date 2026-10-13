@@ -30,6 +30,131 @@ frappe.ui.form.on("France Tax Settings", {
 					},
 				});
 			});
+			frm.add_custom_button(__("VAT take-over"), () => show_vat_takeover(frm));
 		}
 	},
 });
+
+// The take-over of the VAT declared outside Dokos. First part: the diagnostic of the ledger at
+// the cutoff. It reads only.
+const show_vat_takeover = (frm) => {
+	const dialog = new frappe.ui.Dialog({
+		title: __("VAT take-over"),
+		size: "extra-large",
+		fields: [
+			{
+				fieldname: "cutoff",
+				fieldtype: "Date",
+				label: __("End of the last period declared outside Dokos"),
+				default: frm.doc.vat_declared_until,
+				reqd: 1,
+			},
+			{ fieldname: "result", fieldtype: "HTML" },
+		],
+		primary_action_label: __("Run the diagnostic"),
+		primary_action({ cutoff }) {
+			frappe
+				.call({
+					method: "erpnext.regional.france.vat_takeover.get_diagnostic",
+					args: { company: frm.doc.company, cutoff },
+					freeze: true,
+				})
+				.then((res) => render_vat_takeover(dialog.get_field("result").$wrapper, res.message));
+		},
+	});
+	dialog.show();
+};
+
+const VAT_TAKEOVER_STATES = {
+	Compliant: "green",
+	Normal: "blue",
+	Carried: "blue",
+	"To explain": "red",
+};
+
+const render_vat_takeover = ($wrapper, result) => {
+	$wrapper.empty();
+	if (!result) return;
+	const money = (value) => format_currency(value, result.currency);
+	const cutoff = frappe.datetime.str_to_user(result.cutoff);
+
+	const $summary = $('<p class="text-muted">').appendTo($wrapper);
+	$summary.text(
+		result.to_explain
+			? __("{0} accounts hold a balance that no return explains at {1}.", [result.to_explain, cutoff])
+			: __("No VAT account holds an unexplained balance at {0}.", [cutoff])
+	);
+	if (result.credit_carried) {
+		$('<p class="text-muted">')
+			.text(
+				__("VAT credit at the cutoff: {0}. It is line 22 of the first return made in Dokos.", [
+					money(result.credit_carried),
+				])
+			)
+			.appendTo($wrapper);
+	}
+	if (result.declarations.length) {
+		$('<p class="text-warning">')
+			.text(
+				__("{0} Dokos returns start on or before this date: the cutoff is probably too late.", [
+					result.declarations.length,
+				])
+			)
+			.appendTo($wrapper);
+	}
+
+	const table = (title, headers) => {
+		$("<h6>").text(title).appendTo($wrapper);
+		const $table = $('<table class="table table-bordered table-sm">').appendTo($wrapper);
+		const $head = $("<tr>").appendTo($("<thead>").appendTo($table));
+		headers.forEach((header) => $("<th>").text(header).appendTo($head));
+		return $("<tbody>").appendTo($table);
+	};
+
+	const $accounts = table(__("VAT accounts at {0}", [cutoff]), [
+		__("Account"),
+		__("Balance"),
+		__("Expected"),
+		__("State"),
+	]);
+	result.accounts.forEach((row) => {
+		const side = row.balance > 0 ? __("Dr") : row.balance < 0 ? __("Cr") : "";
+		const $row = $("<tr>").appendTo($accounts);
+		$("<td>").text(row.account).appendTo($row);
+		$('<td class="text-right text-nowrap">')
+			.text(`${money(Math.abs(row.balance))} ${side}`)
+			.appendTo($row);
+		$("<td>").text(row.expected).appendTo($row);
+		$("<td>")
+			.append(
+				$(`<span class="indicator-pill ${VAT_TAKEOVER_STATES[row.state] || "gray"}">`).text(
+					__(row.state)
+				)
+			)
+			.appendTo($row);
+	});
+	if (!result.accounts.length) {
+		$('<tr><td colspan="4" class="text-muted">')
+			.appendTo($accounts)
+			.find("td")
+			.text(__("No VAT entry up to this date."));
+	}
+
+	if (result.undeclared.length) {
+		const $undeclared = table(
+			__("{0} VAT entries up to {1} are in no Dokos return", [result.undeclared_count, cutoff]),
+			[__("Year"), __("Account"), __("Entries"), __("Debit"), __("Credit")]
+		);
+		result.undeclared.forEach((row) => {
+			const $row = $("<tr>").appendTo($undeclared);
+			$("<td>").text(row.year).appendTo($row);
+			$("<td>").text(row.account).appendTo($row);
+			$('<td class="text-right">').text(row.count).appendTo($row);
+			$('<td class="text-right">').text(money(row.debit)).appendTo($row);
+			$('<td class="text-right">').text(money(row.credit)).appendTo($row);
+		});
+		$('<p class="text-muted">')
+			.text(__("They were declared outside Dokos, or never declared. The diagnostic changes nothing."))
+			.appendTo($wrapper);
+	}
+};
