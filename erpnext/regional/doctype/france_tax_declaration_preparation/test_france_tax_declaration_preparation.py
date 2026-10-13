@@ -2545,3 +2545,33 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(flt(row["declared_turnover"], 2), 1000.0)
 		self.assertEqual(flt(row["ledger_turnover"], 2), 1400.0)
 		self.assertEqual(flt(row["difference"], 2), -400.0)
+
+	def test_a_return_prints_on_its_cerfa_form(self):
+		import io
+
+		from pypdf import PdfReader
+
+		from erpnext.regional.france.vat_cerfa import print_cerfa, render_cerfa
+
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		pages = PdfReader(io.BytesIO(render_cerfa(declaration))).pages
+		texts = [" ".join(page.extract_text().split()) for page in pages]
+		self.assertEqual(len(pages), 3)
+		self.assertIn(self.company, texts[0])
+		self.assertIn("01 03 2025 31 03 2025", texts[0])
+		# the VAT of line 08 on the second page; lines 16, TD, 28 and 32 on the third
+		self.assertIn("200 ", texts[1].split("5B Sommes à ajouter")[1])
+		self.assertEqual(texts[2].split("ligne Z5.")[1].split("FAC-SIMILÉ")[0].split(), ["200"] * 4)
+
+		print_cerfa(declaration.name)
+		self.assertEqual(frappe.local.response.type, "pdf")
+		self.assertEqual(frappe.local.response.filename, f"3310CA3-{declaration.name}.pdf")
+		self.assertTrue(frappe.local.response.filecontent.startswith(b"%PDF"))
+
+	def test_an_opening_return_has_no_cerfa(self):
+		from erpnext.regional.france.vat_cerfa import render_cerfa
+
+		opening = self.make_opening("2025-02-28")
+		self.assertRaises(frappe.ValidationError, render_cerfa, opening)
