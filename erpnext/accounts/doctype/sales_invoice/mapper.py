@@ -10,7 +10,7 @@ from frappe.model.utils import get_fetch_values
 from frappe.utils import flt, get_link_to_form, getdate
 
 from erpnext.accounts.doctype.sales_invoice.services.inter_company import get_inter_company_counterpart
-from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP, _get_party_details
+from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP, get_party_details
 
 
 @frappe.whitelist()

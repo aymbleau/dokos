@@ -563,6 +563,7 @@ class SubcontractingReceipt(SubcontractingController):
 		if self.is_return and self.return_against:
 			self.set_additional_costs_for_return()
 		else:
+			self.set_additional_costs_base_amount()
 			self.calculate_additional_costs()
 
 	def set_additional_costs_for_return(self):
@@ -571,7 +572,9 @@ class SubcontractingReceipt(SubcontractingController):
 		original_rows = {row.name: row for row in original.items if row.bom}
 		basis = "amount" if original.distribute_additional_costs_based_on == "Amount" else "qty"
 		total_basis = sum(flt(row.get(basis)) for row in original_rows.values())
-		total_cost = sum(flt(row.qty) * flt(row.additional_cost_per_qty) for row in original_rows.values())
+		total_cost = sum(
+			self.get_qty_for_costing(row) * flt(row.additional_cost_per_qty) for row in original_rows.values()
+		)
 		returned_basis = returned_cost = 0.0
 		for row in self.items:
 			original_row = original_rows.get(row.subcontracting_receipt_item)
@@ -806,7 +809,6 @@ class SubcontractingReceipt(SubcontractingController):
 		) and not (frappe.db.get_single_value("Buying Settings", "validate_consumed_qty")):
 			return
 
-		precision = frappe.get_precision("Subcontracting Receipt Item", "qty")
 		rm_consumed_dict = self.get_rm_wise_consumed_qty()
 		precision = frappe.get_precision("Subcontracting Receipt Item", "qty")
 
@@ -823,24 +825,13 @@ class SubcontractingReceipt(SubcontractingController):
 					frappe.bold(rm_item_code),
 				)
 
-		for rm_item_code, required in self.get_rm_wise_required_qty(precision).items():
-			diff = flt(rm_consumed_dict.get(rm_item_code, 0), precision) - flt(required.qty, precision)
-
-			if diff < 0:
-				msg = _(
-					"""Additional {0} {1} of item {2} required as per BOM to complete this transaction"""
-				).format(
-					frappe.bold(abs(diff)),
-					frappe.bold(required.stock_uom),
-					frappe.bold(rm_item_code),
-				)
-
 				frappe.throw(
 					msg,
 					exc=BOMQuantityError,
 				)
 
-	def get_rm_wise_required_qty(self, precision: int) -> dict:
+	def get_rm_wise_required_qty(self):
+		"""BOM required qty per raw material over all rows; rows whose BOM allows alternative items are skipped."""
 		rm_dict = {}
 
 		for row in self.items:
@@ -854,7 +845,7 @@ class SubcontractingReceipt(SubcontractingController):
 					bom_item.rm_item_code, frappe._dict(qty=0.0, stock_uom=bom_item.stock_uom)
 				)
 				required.qty += flt(
-					bom_item.qty_consumed_per_unit * row.qty * row.conversion_factor, precision
+					bom_item.qty_consumed_per_unit * row.qty * row.conversion_factor, row.precision("qty")
 				)
 
 		return rm_dict
