@@ -6,8 +6,12 @@ from typing import TYPE_CHECKING
 
 import frappe
 from frappe import _
+from frappe.utils import flt
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
+
+STANCER_PAGE_SIZE = 100
+STANCER_REFERENCE_PREFIXES = ("paym_", "pi_")
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
@@ -70,25 +74,21 @@ def _reconcile_stancer_payouts(bank_transactions, stancer_accounts):
 
 def fetch_all_stancer_payouts(stancer_settings):
 	"""Récupère l'intégralité des payouts avec gestion de la pagination."""
-	payouts_api = stancer_settings.get_payouts_api()
-	all_payouts = []
-	start_id = None
+	return list_all(stancer_settings.get_payouts_api(), "payouts")
 
+
+def list_all(api, key, params=None):
+	"""Every object of a Stancer list endpoint. Stancer paginates by offset and reports whether more
+	objects follow in ``range.has_more``."""
+	results = []
 	while True:
-		params = {"limit": 100}
-		if start_id:
-			params["start"] = start_id
-
-		response = payouts_api.get_list(params=params)
-		current_batch = response.get("payouts", [])
-		all_payouts.extend(current_batch)
-
-		if not response.get("has_more") or not current_batch:
+		response = api.get_list(params=dict(params or {}, limit=STANCER_PAGE_SIZE, start=len(results))) or {}
+		batch = response.get(key) or []
+		results.extend(batch)
+		if not batch or not (response.get("range") or {}).get("has_more"):
 			break
 
-		start_id = current_batch[-1].get("id")
-
-	return all_payouts
+	return results
 
 
 class StancerReconciliation:
@@ -97,6 +97,7 @@ class StancerReconciliation:
 		self.bank_transaction = bank_transaction
 		self.payouts_pool = payouts_pool or []
 		self.date = self.bank_transaction.get("date")
+		self.payout = None
 		self.payments = []
 		self.documents = []
 		self.payment_references = {}
@@ -108,6 +109,7 @@ class StancerReconciliation:
 
 		if self.documents:
 			BankReconciliation([self.bank_transaction], self.documents).reconcile()
+			self.link_payout()
 
 	def get_unreconciled_payments(self):
 		payments = frappe.get_list(
@@ -115,8 +117,11 @@ class StancerReconciliation:
 			filters={"docstatus": 1, "unreconciled_amount": (">", 0)},
 			fields=["name", "reference_no"],
 		)
+		# A payment is booked under its Stancer payment id (paym_…) or under its payment intent (pi_…).
 		self.payment_references = {
-			p.reference_no: p.name for p in payments if p.reference_no.startswith("paym_")
+			p.reference_no: p.name
+			for p in payments
+			if (p.reference_no or "").startswith(STANCER_REFERENCE_PREFIXES)
 		}
 
 	def get_payouts_and_transactions(self):
@@ -128,18 +133,51 @@ class StancerReconciliation:
 			return
 
 		target_ref = found_reference.group(1).strip()
-		payout_id = next((p.get("id") for p in self.payouts_pool if p.get("reference") == target_ref), None)
+		self.payout = next((p for p in self.payouts_pool if p.get("reference") == target_ref), None)
 
-		if payout_id:
-			payments_api = self.stancer_settings.get_payments_api()
-			resp = payments_api.get_list(params={"payout": payout_id, "limit": 100})
+		if not self.payout or not self.payout_is_only_payments():
+			return
 
-			for p in resp.get("payments", []):
-				self.payments.append({"id": p.get("id"), "amount": p.get("amount"), "fees": p.get("fee")})
+		payments = list_all(
+			self.stancer_settings.get_payments_api(), "payments", {"payout": self.payout.get("id")}
+		)
+		for p in payments:
+			self.payments.append(
+				{
+					"id": p.get("id"),
+					"payment_intent": p.get("payment_intent"),
+					"amount": p.get("amount"),
+					"fees": p.get("fee"),
+				}
+			)
+
+	def payout_is_only_payments(self):
+		"""Whether the bank line is this payout and the payout is nothing but payments.
+
+		A payout also nets rejected direct debits and refunds, and can even take money back. Its
+		payment entries then no longer add up to the bank line: reconciling them would close the line on
+		the wrong documents, so it is left to the accountant.
+		"""
+		for deduction in ("disputes", "refunds"):
+			if (self.payout.get(deduction) or {}).get("amount"):
+				return False
+
+		bank_amount = flt(self.bank_transaction.get("credit")) - flt(self.bank_transaction.get("debit"))
+		return abs(bank_amount - flt(self.payout.get("amount")) / 100.0) <= 0.01
+
+	def link_payout(self):
+		"""Record the bank line on the Payout the payments app keeps for this Stancer payout."""
+		if not self.payout or not frappe.db.exists("DocType", "Payout"):
+			return
+
+		if payout := frappe.db.get_value("Payout", {"gateway_payout_id": self.payout.get("id")}):
+			frappe.db.set_value("Payout", payout, "bank_transaction", self.bank_transaction.get("name"))
 
 	def get_payment_references(self):
 		for payment in self.payments:
-			pe_name = self.payment_references.get(payment["id"])
+			pe_name = self.payment_references.get(payment["id"]) or self.payment_references.get(
+				payment.get("payment_intent")
+			)
 			if not pe_name:
 				continue
 
