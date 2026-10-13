@@ -70,7 +70,8 @@ def review():
 		elif goal.frequency == "Quarterly" and is_review_date(goal.date, today) and get_quarter(month):
 			create_review(goal.name)
 
-		elif goal.frequency == "Annually" and day == 1 and month == "January":
+		# @dokos: yearly goals are reviewed on January 1st
+		elif goal.frequency == "Annually" and today.day == 1 and month == "January":  # @dokos
 			create_review(goal.name)
 
 
