@@ -227,6 +227,9 @@ Other
   (TestDokosPaymentOrderExecutionStatus)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
+- No module-level twin of make_all_scorecards creates scorecard periods, and on_update runs the
+  method (PR #59869 port moved on_update/refresh onto create_scorecard_periods)
+  -> HERE (TestDokosSupplierScorecardRefresh)
 - get_period_list falls back to the current fiscal year when none is given
   (dropped by the #54650 group-by-dimension port)            -> HERE (TestDokosPeriodListDefaultFiscalYear)
 
@@ -3371,6 +3374,42 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 			"make_all_scorecards" in vars(scmod),
 			"a module-level make_all_scorecards duplicates the @dokos Document method",
 		)
+
+	def test_no_module_level_twin_creates_scorecard_periods(self):
+		# @dokos: PR #59869 replaced the @dokos method with a module-level pair
+		# (create_scorecard_periods + make_all_scorecards(docname)), moved on_update and
+		# refresh_scorecards onto it, and landed the PR's period fixes there only. Only the
+		# method may create periods: no module-level function of the controller may call the
+		# period mapper, and on_update must run the method.
+		from erpnext.buying.doctype.supplier_scorecard import supplier_scorecard as scmod
+
+		offenders = [
+			node.name
+			for node in ast.parse(inspect.getsource(scmod)).body
+			if isinstance(node, ast.FunctionDef)
+			and _source_calls(ast.unparse(node), "make_supplier_scorecard")
+		]
+		self.assertEqual(
+			offenders,
+			[],
+			"these module-level functions create Supplier Scorecard Periods next to the @dokos "
+			"SupplierScorecard.make_all_scorecards() method; port the fix onto the method instead",
+		)
+		self.assertTrue(
+			_source_calls(inspect.getsource(scmod.SupplierScorecard.on_update), "make_all_scorecards"),
+			"SupplierScorecard.on_update must create periods through self.make_all_scorecards()",
+		)
+
+
+def _source_calls(source, name):
+	return any(
+		isinstance(node, ast.Call)
+		and (
+			(isinstance(node.func, ast.Name) and node.func.id == name)
+			or (isinstance(node.func, ast.Attribute) and node.func.attr == name)
+		)
+		for node in ast.walk(ast.parse(textwrap.dedent(source)))
+	)
 
 
 class TestDokosUnreconcileTestHelper(ERPNextTestSuite):

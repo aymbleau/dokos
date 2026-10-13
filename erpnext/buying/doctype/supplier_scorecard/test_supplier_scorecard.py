@@ -5,15 +5,13 @@
 from itertools import pairwise
 
 import frappe
-from frappe.utils import add_days, getdate, nowdate
+from frappe.utils import add_days, add_months, get_last_day, getdate, nowdate
 
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
-	get_scorecard_date,
-	make_all_scorecards,
-	refresh_scorecards,
+	get_scorecard_date,  # @dokos: make_all_scorecards is a method, not a module-level function
 )
-from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
+from erpnext.buying.doctype.supplier_scorecard_period.supplier_scorecard_period import (
 	make_supplier_scorecard as make_scorecard_period,
 )
 from erpnext.setup.doctype.employee.test_employee import make_employee
@@ -31,6 +29,28 @@ class TestSupplierScorecard(ERPNextTestSuite):
 			d.weight = 0
 		self.assertRaises(frappe.ValidationError, my_doc.insert)
 
+	def test_make_all_scorecards_is_idempotent(self):
+		# Pin the creation date to a month's LAST day: get_scorecard_date("Per Month") then returns
+		# that same day, so the first period spans a single day. That is the window the overlap
+		# filter has to match inclusively, otherwise it re-creates the period on every run.
+		doc = make_scorecard_for("_Test Supplier SC Idempotent")
+		month_end = get_last_day(add_months(getdate(nowdate()), -3))
+		frappe.db.set_value("Supplier", doc.supplier, "creation", month_end)
+		doc.insert()  # on_update generates the period scorecards
+
+		created = frappe.db.count("Supplier Scorecard Period", {"scorecard": doc.name, "docstatus": 1})
+		self.assertGreater(created, 0)
+		self.assertTrue(
+			frappe.db.exists(
+				"Supplier Scorecard Period",
+				{"scorecard": doc.name, "docstatus": 1, "start_date": month_end, "end_date": month_end},
+			),
+			"the month-end supplier must get a single-day first period",
+		)
+		# @dokos: make_all_scorecards is a Document method, not a module-level function
+		# (see refresh_scorecards in supplier_scorecard.py). Re-running it is a no-op.
+		self.assertEqual(doc.make_all_scorecards(), 0)
+
 	def test_make_all_scorecards_refreshes_standing(self):
 		doc = make_scorecard_for("_Test Supplier SC Make All")
 		doc.criteria[0].criteria_name = make_test_criteria("_Test SC Make All", "100")
@@ -38,27 +58,8 @@ class TestSupplierScorecard(ERPNextTestSuite):
 
 		frappe.db.delete("Supplier Scorecard Period", {"scorecard": doc.name})
 		frappe.db.set_value("Supplier Scorecard Criteria", "_Test SC Make All", "formula", "10")
-		self.assertGreater(make_all_scorecards(doc.name), 0)
+		self.assertGreater(doc.make_all_scorecards(), 0)
 		self.assertEqual(frappe.db.get_value("Supplier Scorecard", doc.name, "status"), "Very Poor")
-
-	def test_refresh_continues_after_a_failing_scorecard(self):
-		scorecards = []
-		for supplier_name in ("_Test Supplier SC Refresh Broken", "_Test Supplier SC Refresh Healthy"):
-			doc = make_scorecard_for(supplier_name)
-			doc.insert()
-			scorecards.append(doc.name)
-		broken, healthy = scorecards
-
-		frappe.db.delete("Supplier Scorecard Period", {"scorecard": ["in", scorecards]})
-		frappe.db.set_value("Supplier Scorecard", broken, "weighting_function", "{total_score} +")
-		refresh_scorecards()
-
-		self.assertTrue(frappe.db.exists("Supplier Scorecard Period", {"scorecard": healthy}))
-		self.assertTrue(
-			frappe.db.exists(
-				"Error Log", {"reference_doctype": "Supplier Scorecard", "reference_name": broken}
-			)
-		)
 
 	def test_deleting_scorecard_clears_supplier_flags(self):
 		doc = make_very_poor_scorecard("_Test Supplier SC Delete")
@@ -97,7 +98,7 @@ class TestSupplierScorecard(ERPNextTestSuite):
 		legacy_period.submit()
 		frappe.db.set_value("Supplier", doc.supplier, "creation", start)
 
-		make_all_scorecards(doc.name)
+		doc.make_all_scorecards()
 
 		periods = frappe.get_all(
 			"Supplier Scorecard Period",

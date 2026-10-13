@@ -28,15 +28,21 @@ class SupplierScorecard(Document):
 		self.update_standing()
 
 	def on_update(self):
+		# @dokos: make_all_scorecards is a Document *method* that persists newly created
+		# periods via an internal self.save() (see below) — unlike upstream's removed
+		# module-level make_all_scorecards(docname), which only returns a count. So the
+		# upstream #56703 recursion guard must wrap the *method call itself* (the re-entrant
+		# save happens inside make_all_scorecards, before any separate re-save would run),
+		# and the call must be self.make_all_scorecards(): the module-level function was
+		# deleted in dokos (commit 10e0493e15), so make_all_scorecards(self.name) -> NameError.
 		if self.flags.in_rescore:
 			return
 		previous_status = (self.get_doc_before_save() or frappe._dict()).status
-		if create_scorecard_periods(self) > 0:
-			self.flags.in_rescore = True
-			try:
-				self.save()
-			finally:
-				self.flags.in_rescore = False
+		self.flags.in_rescore = True
+		try:
+			self.make_all_scorecards()
+		finally:
+			self.flags.in_rescore = False
 		if self.status != previous_status:
 			self.notify_standing()
 
@@ -144,6 +150,50 @@ class SupplierScorecard(Document):
 			return above_min and score <= standing.max_grade
 		return above_min and (not standing.max_grade or standing.max_grade > score)
 
+	def make_all_scorecards(self):  # @dokos
+		supplier = frappe.get_doc("Supplier", self.supplier)
+
+		start_date = getdate(supplier.creation)
+		end_date = get_scorecard_date(self.period, start_date)
+		todays = getdate(nowdate())
+
+		scp_count = 0
+		first_start_date = todays
+		last_end_date = todays
+
+		# only create periods that have already ended (upstream #59869)
+		while end_date < todays:
+			# inclusive overlap check (upstream #57115): a single-day month-end period must match
+			# itself. Resume after the overlapping period so legacy 8-day weeks don't stall the loop.
+			overlapping_end = get_overlapping_period_end(self.name, start_date, end_date)
+			if overlapping_end:
+				start_date = getdate(add_days(overlapping_end, 1))
+				end_date = get_scorecard_date(self.period, start_date)
+				continue
+
+			period_card = make_supplier_scorecard(self.name, None)
+			period_card.start_date = start_date
+			period_card.end_date = end_date
+			period_card.insert(ignore_permissions=True)
+			period_card.submit()
+			scp_count = scp_count + 1
+			if start_date < first_start_date:
+				first_start_date = start_date
+			last_end_date = end_date
+
+			start_date = getdate(add_days(end_date, 1))
+			end_date = get_scorecard_date(self.period, start_date)
+		if scp_count > 0:
+			self.save()
+			frappe.msgprint(
+				_("Created {0} scorecards for {1} between:").format(scp_count, self.supplier)
+				+ " "
+				+ str(first_start_date)
+				+ " - "
+				+ str(last_end_date)
+			)
+		return scp_count
+
 
 @frappe.whitelist()
 def get_timeline_data(doctype: str, name: str):
@@ -173,77 +223,17 @@ def daterange(start_date, end_date):
 
 
 def refresh_scorecards():
-	scorecards = frappe.db.sql(
-		"""
-		SELECT
-			sc.name
-		FROM
-			`tabSupplier Scorecard` sc""",
-		{},
-		as_dict=1,
-	)
-	for sc in scorecards:
-		frappe.db.savepoint("refresh_scorecard")
-		try:
-			make_all_scorecards(sc.name)
-		except Exception:
-			frappe.db.rollback(save_point="refresh_scorecard")
-			frappe.log_error(
-				_("Supplier Scorecard refresh failed"),
-				reference_doctype="Supplier Scorecard",
-				reference_name=sc.name,
-			)
-
-
-@frappe.whitelist()
-def make_all_scorecards(docname):
-	sc = frappe.get_doc("Supplier Scorecard", docname)
-	scp_count = create_scorecard_periods(sc)
-	if scp_count > 0:
-		sc.save()
-	return scp_count
-
-
-def create_scorecard_periods(sc):
-	supplier = frappe.get_doc("Supplier", sc.supplier)
-	supplier.check_permission("write")
-
-	start_date = getdate(supplier.creation)
-	end_date = get_scorecard_date(sc.period, start_date)
-	todays = getdate(nowdate())
-
-	scp_count = 0
-	first_start_date = todays
-	last_end_date = todays
-
-	while end_date < todays:
-		overlapping_end = get_overlapping_period_end(sc.name, start_date, end_date)
-		if overlapping_end:
-			start_date = getdate(add_days(overlapping_end, 1))
-			end_date = get_scorecard_date(sc.period, start_date)
-			continue
-
-		period_card = make_supplier_scorecard(sc.name, None)
-		period_card.start_date = start_date
-		period_card.end_date = end_date
-		period_card.insert(ignore_permissions=True)
-		period_card.submit()
-		scp_count = scp_count + 1
-		if start_date < first_start_date:
-			first_start_date = start_date
-		last_end_date = end_date
-
-		start_date = getdate(add_days(end_date, 1))
-		end_date = get_scorecard_date(sc.period, start_date)
-	if scp_count > 0:
-		frappe.msgprint(
-			_("Created {0} scorecards for {1} between:").format(scp_count, sc.supplier)
-			+ " "
-			+ str(first_start_date)
-			+ " - "
-			+ str(last_end_date)
-		)
-	return scp_count
+	scorecards = frappe.get_list("Supplier Scorecard", fields=["name"], pluck="name", limit_page_length=0)
+	for sc_name in scorecards:
+		# @dokos: generate each supplier's scorecard periods in a background job (long queue)
+		# instead of synchronously. refresh_scorecards runs in the daily_maintenance scheduler;
+		# replaying the full historical loop inline for every supplier can exceed the scheduler
+		# job timeout and starve the other daily_maintenance tasks. make_all_scorecards is a
+		# Document method (also @dokos) that persists the recomputed score via self.save().
+		# One job per scorecard also isolates failures (what upstream #59869 does with a savepoint).
+		# PR #55709 and PR #59869 each reverted this to a synchronous module-level function.
+		# Keep the backgrounded enqueue and do not reintroduce the duplicate.
+		frappe.enqueue_doc("Supplier Scorecard", sc_name, "make_all_scorecards", queue="long", timeout=3600)
 
 
 def get_scorecard_date(period, start_date):
