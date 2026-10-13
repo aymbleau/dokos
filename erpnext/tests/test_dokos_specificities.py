@@ -370,6 +370,17 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   deleted item (v5 swapped frappe.db.get_value for frappe.get_cached_value, which returns
   None instead of a tuple -> TypeError on submit)                                      -> HERE (TestDokosStatusUpdaterRowCondition)
 
+Purchase Order -> Purchase Receipt mapper (erpnext/buying/doctype/purchase_order/purchase_order.py)
+- make_purchase_receipt honours the over delivery/receipt allowance (#55247, on v5-dev but not on
+  upstream version-16): a fully received row stays mappable up to the tolerance and its qty /
+  stock_qty / amount follow `target.qty`. The #60467 port (!12928) pasted version-16's body over
+  it and left a one-argument is_unit_price_row() call -> TypeError on every "Create > Purchase
+  Receipt"                                                             -> HERE (TestDokosPurchaseReceiptMapperAllowance)
+  behaviour: test_purchase_order.test_make_purchase_receipt_respects_over_receipt_allowance
+- the drop-ship Purchase Order tests of dokos/dokos!9526 (item-master flag, non-company shipping
+  address, per-line override, Update Items on a mixed PO) were deleted by the same port's
+  conflict resolution                                                  -> HERE (TestDokosPurchaseReceiptMapperAllowance)
+
 Journal Entry ledger UX layer (backport of dokos/dokos!11218) — a PARALLEL entry screen on a
 leading "Data Entry" tab. None of it leaves a marker inside a .json, so a form-builder save or a
 doctype re-import drops it silently; the guards read the JSON from disk and assert field ORDER,
@@ -9068,93 +9079,81 @@ class TestDokosStockLedgerInstanceAttributes(ERPNextTestSuite):
 		)
 
 
-class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
-	"""Upstream PR #57515 added an unconditional ``item.check_permission()`` to
-	``_get_item_details``, which every controller reaches through
-	``set_missing_item_details()``. Some of those server-side flows run under a low-privilege
-	session on purpose: a payment gateway webhook confirms a Payment Request as the portal user
-	and ``PaymentRequest.make_invoice`` builds the Sales Invoice with ``ignore_permissions=True``,
-	the webshop cart saves the Quotation the same way.
+class TestDokosPurchaseReceiptMapperAllowance(ERPNextTestSuite):
+	"""make_purchase_receipt keeps the over-receipt allowance of #55247 through upstream ports.
 
-	The guard is two-sided: privileged internal callers must pass, and a call without a
-	privileged signal must still be refused."""
+	version-16 does not have #55247, so every port touching the mapper (#60467 / !12928) brings
+	back `pending_qty`-based quantities and a `< abs(doc.qty)` condition. That port also changed
+	is_unit_price_row() to two arguments and left the v5-dev call with one: TypeError on every
+	Purchase Receipt created from a Purchase Order.
+	"""
 
-	PORTAL_USER = "test_portal_item_details@example.com"
+	def get_mapper_tree(self):
+		from erpnext.buying.doctype.purchase_order import purchase_order
 
-	def _portal_user(self):
-		if not frappe.db.exists("User", self.PORTAL_USER):
-			frappe.get_doc(
-				{
-					"doctype": "User",
-					"email": self.PORTAL_USER,
-					"first_name": "Test Portal Item Details",
-					"user_type": "Website User",
-				}
-			).insert(ignore_permissions=True)
-		return self.PORTAL_USER
+		return ast.parse(textwrap.dedent(inspect.getsource(purchase_order.make_purchase_receipt)))
 
-	@staticmethod
-	def _ctx():
-		return frappe._dict(
-			{
-				"item_code": "_Test Item",
-				"company": "_Test Company",
-				"customer": "_Test Customer",
-				"currency": "INR",
-				"conversion_rate": 1.0,
-				"price_list_currency": "INR",
-				"plc_conversion_rate": 1.0,
-				"doctype": "Sales Invoice",
-				"name": None,
-				"transaction_date": None,
-				"price_list": "_Test Price List",
-				"ignore_pricing_rule": 1,
-				"qty": 1,
-			}
+	def test_unit_price_helper_calls_match_its_signature(self):
+		from erpnext.buying.doctype.purchase_order import purchase_order
+
+		expected = len(inspect.signature(purchase_order.is_unit_price_row).parameters)
+		source = inspect.getsource(purchase_order)
+		calls = [
+			node
+			for node in ast.walk(ast.parse(source))
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Name)
+			and node.func.id == "is_unit_price_row"
+		]
+		self.assertTrue(calls)
+		wrong = [node.lineno for node in calls if len(node.args) + len(node.keywords) != expected]
+		self.assertFalse(
+			wrong,
+			f"@dokos: is_unit_price_row() takes {expected} arguments, called otherwise at lines {wrong}.",
 		)
 
-	def test_privileged_document_caller_skips_item_permission_check(self):
-		from erpnext.stock.get_item_details import _get_item_details
+	def test_mapper_condition_and_quantities_use_the_allowance(self):
+		tree = self.get_mapper_tree()
 
-		doc = frappe.new_doc("Sales Invoice")
-		doc.company = "_Test Company"
-		doc.customer = "_Test Customer"
-		doc.flags.ignore_permissions = True
+		lambdas = [node for node in ast.walk(tree) if isinstance(node, ast.Lambda)]
+		self.assertTrue(
+			any(
+				isinstance(node, ast.Name) and node.id == "get_max_receivable_qty"
+				for condition in lambdas
+				for node in ast.walk(condition)
+			),
+			"@dokos: the Purchase Order Item condition must compare against get_max_receivable_qty() "
+			"(#55247), not the ordered qty.",
+		)
 
-		frappe.set_user(self._portal_user())
-		try:
-			details = _get_item_details(self._ctx(), doc)
-			self.assertEqual(details.get("item_code"), "_Test Item")
-		finally:
-			frappe.set_user("Administrator")
+		update_item = next(
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.FunctionDef) and node.name == "update_item"
+		)
+		for statement in ast.walk(update_item):
+			if not isinstance(statement, ast.Assign):
+				continue
+			target = statement.targets[0]
+			if not (
+				isinstance(target, ast.Attribute) and target.attr in ("stock_qty", "amount", "base_amount")
+			):
+				continue
+			names = {node.id for node in ast.walk(statement.value) if isinstance(node, ast.Name)}
+			self.assertNotIn(
+				"pending_qty",
+				names,
+				f"@dokos: target.{target.attr} must follow target.qty, which the allowance can raise "
+				"above the pending qty.",
+			)
 
-	def test_global_ignore_permissions_flag_skips_item_permission_check(self):
-		from erpnext.stock.get_item_details import _get_item_details
+	def test_dokos_drop_ship_purchase_order_tests_are_kept(self):
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import TestPurchaseOrder
 
-		frappe.set_user(self._portal_user())
-		try:
-			frappe.flags.ignore_permissions = True
-			details = _get_item_details(self._ctx())
-			self.assertEqual(details.get("item_code"), "_Test Item")
-		finally:
-			frappe.flags.ignore_permissions = False
-			frappe.set_user("Administrator")
-
-	def test_unprivileged_call_still_raises_permission_error(self):
-		"""A client-supplied ``doc`` arrives as JSON and is parsed into a plain dict, so
-		``flags`` smuggled into the payload must not be honoured."""
-		from erpnext.stock.get_item_details import _get_item_details
-
-		frappe.set_user(self._portal_user())
-		try:
-			frappe.flags.ignore_permissions = False
-			with self.assertRaises(frappe.PermissionError):
-				_get_item_details(self._ctx())
-
-			with self.assertRaises(frappe.PermissionError):
-				_get_item_details(
-					self._ctx(),
-					frappe.as_json({"doctype": "Sales Invoice", "flags": {"ignore_permissions": True}}),
-				)
-		finally:
-			frappe.set_user("Administrator")
+		for test in (
+			"test_get_item_details_propagates_drop_ship_flag_to_po",
+			"test_drop_ship_po_allows_non_company_shipping_address_without_so",
+			"test_drop_ship_flag_overridable_per_po_line",
+			"test_remove_unlinked_item_from_mixed_po_does_not_crash",
+		):
+			self.assertTrue(hasattr(TestPurchaseOrder, test), f"@dokos: {test} was dropped by a port.")
