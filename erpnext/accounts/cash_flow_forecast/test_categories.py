@@ -5,6 +5,8 @@ import frappe
 
 from erpnext.accounts.cash_flow_forecast.categories import (
 	DEFAULT_CATEGORIES,
+	DEFAULT_GROUPS,
+	TAXES_GROUP_LABEL,
 	CategoryResolver,
 	get_category_tree,
 	setup_default_categories,
@@ -72,6 +74,19 @@ class TestCashFlowCategories(ERPNextTestSuite):
 			self.assertIn(frappe._(label), names)
 		self.assertEqual(setup_default_categories(), [])
 		self.assertGreaterEqual(len(created) + 0, 0)
+
+	def test_every_default_label_has_a_french_translation(self):
+		"""@dokos: a category is named after its translated label when the tree is
+		seeded, so a label the French catalogue misses leaves an English name in
+		a French tree. The labels are marked with N_() to be extracted at all."""
+		from frappe.gettext.translate import get_catalog
+
+		catalog = get_catalog("erpnext", "fr")
+		labels = [row[1] for row in DEFAULT_CATEGORIES]
+		labels += [label for label, _flow in DEFAULT_GROUPS.values()]
+		labels += [TAXES_GROUP_LABEL, ROOT_CATEGORY]
+		missing = [label for label in labels if not (catalog.get(label) and catalog.get(label).string)]
+		self.assertEqual(missing, [])
 
 	def test_tree_is_depth_first_with_indent(self):
 		setup_default_categories(force=True)

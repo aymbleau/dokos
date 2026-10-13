@@ -11267,7 +11267,7 @@ msgstr "En fonction de votre politique RH, sélectionnez la date de début de vo
 #: cashflow/src/components/ForecastEntryDialog.vue:119
 #: cashflow/src/components/Toolbar.vue:116
 msgid "Baseline"
-msgstr "Niveau de référence"
+msgstr "Scénario de référence"
 
 #. Label of the basic_amount (Currency) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
@@ -14175,6 +14175,110 @@ msgstr "Flux de Trésorerie provenant des Opérations"
 msgid "Cash In Hand"
 msgstr "Liquidités"
 
+#: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.py:8
+msgid "All Cash Flow Categories"
+msgstr "Toutes les catégories de trésorerie"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:97
+msgid "Bank fees and interest"
+msgstr "Frais et intérêts bancaires"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:55
+msgid "Customer advances"
+msgstr "Acomptes clients"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:51
+msgid "Grants and subsidies"
+msgstr "Subventions"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:137
+msgid "Internal transfers"
+msgstr "Transferts internes"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:124
+msgid "Loan repayments"
+msgstr "Remboursements d'emprunts"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:57
+msgid "Loans received"
+msgstr "Emprunts reçus"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:113
+msgid "Local taxes"
+msgstr "Impôts et taxes locaux"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:90
+msgid "Maintenance and supplies"
+msgstr "Entretien et fournitures"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:135
+msgid "Other expenses"
+msgstr "Autres charges"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:67
+msgid "Other income"
+msgstr "Autres produits"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:128
+msgid "Owner withdrawals and dividends"
+msgstr "Prélèvements et dividendes"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:92
+msgid "Professional fees"
+msgstr "Honoraires"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:71
+msgid "Purchases of goods"
+msgstr "Achats de marchandises"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:89
+msgid "Rent and utilities"
+msgstr "Loyers et charges"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:98
+msgid "Salaries"
+msgstr "Salaires"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:40
+msgid "Sales of goods"
+msgstr "Ventes de marchandises"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:43
+msgid "Services revenue"
+msgstr "Prestations de services"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:60
+msgid "Shareholder contributions"
+msgstr "Apports des associés"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:100
+msgid "Social contributions"
+msgstr "Charges sociales"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:96
+msgid "Software and subscriptions"
+msgstr "Logiciels et abonnements"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:88
+msgid "Supplier advances"
+msgstr "Acomptes fournisseurs"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:95
+msgid "Telecom and postage"
+msgstr "Télécoms et affranchissement"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:143
+msgid "Transfers"
+msgstr "Virements"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:94
+msgid "Travel and expense claims"
+msgstr "Déplacements et notes de frais"
+
+#: erpnext/accounts/cash_flow_forecast/categories.py:115
+msgid "Withholding tax (PAS)"
+msgstr "Prélèvement à la source (PAS)"
+
 #: erpnext/accounts/cash_flow_forecast/engine.py:342
 msgid "Cash Inflows"
 msgstr "Entrées de trésorerie"
@@ -14241,7 +14345,7 @@ msgstr "Compte de banque/espèces"
 #: cashflow/src/components/ForecastChart.vue:11
 #: cashflow/src/components/ForecastChart.vue:133
 msgid "Cashed in"
-msgstr "Encaissé"
+msgstr "Entrées réalisées"
 
 #. Label of the user (Link) field in DocType 'POS Closing Entry'
 #. Label of the user (Link) field in DocType 'POS Opening Entry'
@@ -16660,7 +16764,8 @@ msgstr "Compléter la commande"
 
 #: cashflow/src/components/GeneratorDialog.vue:19
 msgid "Complete periods before the current one"
-msgstr "Périodes complètes avant la période en cours"
+msgstr "Périodes complètes avant la période courante"
+
 
 #. Option for the 'Status' (Select) field in DocType 'Bank Statement Import
 #. Log'
@@ -18499,7 +18604,7 @@ msgstr "Impossible de réextraire le tableau."
 
 #: cashflow/src/App.vue:365
 msgid "Could not remove the entries"
-msgstr "Impossible de supprimer les écritures"
+msgstr "Impossible de supprimer les prévisions"
 
 #: erpnext/accounts/report/dimension_wise_accounts_balance_report/dimension_wise_accounts_balance_report.py:125
 #: erpnext/accounts/report/financial_statements.py:246
@@ -28676,7 +28781,8 @@ msgstr "Montant attendu"
 #: cashflow/src/components/ForecastChart.vue:15
 #: cashflow/src/components/ForecastChart.vue:141
 msgid "Expected in"
-msgstr "Attendu dans"
+msgstr "Entrées attendues"
+
 
 #: cashflow/src/components/CellDetails.vue:39
 msgid "Expected on"
@@ -28685,7 +28791,8 @@ msgstr "Attendu le"
 #: cashflow/src/components/ForecastChart.vue:26
 #: cashflow/src/components/ForecastChart.vue:157
 msgid "Expected out"
-msgstr "Attendu hors"
+msgstr "Sorties attendues"
+
 
 #. Description of the 'Status' (Select) field in DocType 'Tax Payment'
 #: erpnext/accounts/doctype/tax_payment/tax_payment.json
@@ -45498,7 +45605,7 @@ msgstr "Nouvelle date de fin"
 #: cashflow/src/components/ForecastEntryDialog.vue:4
 #: cashflow/src/components/Toolbar.vue:130
 msgid "New forecast entry"
-msgstr "Nouvelle entrée de prévisionnel"
+msgstr "Nouvelle prévision"
 
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js:218
 msgid "New journal entry from template"
@@ -45907,7 +46014,7 @@ msgstr "Aucun email de facturation trouvé pour le client: {0}"
 
 #: erpnext/accounts/cash_flow_forecast/diagnostics.py:157
 msgid "No cash flow categories"
-msgstr "Aucune catégorie de cash-flow"
+msgstr "Aucune catégorie de trésorerie"
 
 #: banking/src/components/features/BankReconciliation/CompanySelector.tsx:79
 msgid "No company found."
@@ -49922,7 +50029,7 @@ msgstr "Payé depuis"
 #: cashflow/src/components/ForecastChart.vue:22
 #: cashflow/src/components/ForecastChart.vue:149
 msgid "Paid out"
-msgstr "Payé"
+msgstr "Sorties réalisées"
 
 #: banking/src/components/features/BankReconciliation/RecordPaymentModalContent.tsx:414
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2389
@@ -60291,7 +60398,7 @@ msgstr "Réalisé"
 
 #: cashflow/src/components/ForecastGrid.vue:218
 msgid "Realised / expected"
-msgstr "Réalisé / prévu"
+msgstr "Réalisé / attendu"
 
 #: erpnext/support/doctype/issue/issue.js:57
 msgid "Reason"
@@ -62258,7 +62365,7 @@ msgstr "Génération du rapport en cours.<br> Vous recevrez un email avec un lie
 
 #: cashflow/src/components/Toolbar.vue:157
 msgid "Report view"
-msgstr "Vue du rapport"
+msgstr "Vue rapport"
 
 #. Label of the reporting_currency (Link) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json
@@ -80578,7 +80685,7 @@ msgstr "Ventes mensuelles totales pour cette société."
 #: cashflow/src/components/AccountsPopover.vue:37
 #, python-brace-format
 msgid "Total of {0} accounts"
-msgstr "Total des comptes {0}"
+msgstr "Total des {0} comptes"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:588
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:630
