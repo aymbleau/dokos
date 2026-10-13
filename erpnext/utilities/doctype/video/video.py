@@ -25,9 +25,9 @@ class Video(Document):
 
 	def set_youtube_statistics(self):
 		api_key = frappe.db.get_single_value("Video Settings", "api_key")
-		api = Api(api_key=api_key)
 
 		try:
+			api = Api(api_key=api_key)
 			video = api.get_video_by_id(video_id=self.youtube_video_id)
 			video_stats = video.items[0].to_dict().get("statistics")
 
@@ -37,8 +37,7 @@ class Video(Document):
 			self.comment_count = video_stats.get("commentCount")
 
 		except Exception:
-			title = _("Failed to Update YouTube Statistics for Video: {0}").format(self.name)
-			frappe.log_error(title)
+			self.log_error("Unable to update YouTube statistics")
 
 
 def is_tracking_enabled():
