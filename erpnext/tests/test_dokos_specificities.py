@@ -603,6 +603,12 @@ Stock ledger: attributes ported from develop-only features (erpnext/stock/stock_
   Moving Average return repost. Same port overwrote the pre-existing
   test_purchase_return_rate_on_repost_ignores_the_rejected_warehouse with its new test
   instead of adding it. Condition adapted (tagged inline), old test restored.
+
+Request for Quotation supplier portal (erpnext/buying/doctype/request_for_quotation/request_for_quotation.py)
+- `add_items` skips zero-qty rows unless Buying Settings
+  `allow_zero_qty_in_supplier_quotation` is on. The port of #59855 (!12952) kept the
+  `if ... or allow_zero_qty` line but dropped the setting read (NameError on every portal
+  quotation) and dedented the body out of the `if`.                         -> HERE (TestDokosRFQPortalZeroQty)
 """
 
 import ast
@@ -9157,3 +9163,31 @@ class TestDokosPurchaseReceiptMapperAllowance(ERPNextTestSuite):
 			"test_remove_unlinked_item_from_mixed_po_does_not_crash",
 		):
 			self.assertTrue(hasattr(TestPurchaseOrder, test), f"@dokos: {test} was dropped by a port.")
+
+
+class TestDokosRFQPortalZeroQty(ERPNextTestSuite):
+	"""@dokos: the supplier portal only quotes zero-qty rows when Buying Settings allows it.
+
+	A supplier answering an RFQ from the portal leaves the qty at 0 on the rows they do not
+	quote. Without the filter those rows reach the Supplier Quotation, validate_qty_is_not_zero
+	throws, and the supplier cannot quote on the other rows either.
+	"""
+
+	def test_add_items_skips_zero_qty_rows_unless_allowed(self):
+		from erpnext.buying.doctype.request_for_quotation.request_for_quotation import add_items
+
+		# SimpleNamespace, not frappe._dict: `_dict.items` is the dict method, not the rows
+		rfq = types.SimpleNamespace(
+			name="RFQ-GUARD",
+			items=[
+				frappe._dict(name="row-1", parent="RFQ-GUARD", item_code="_Test Item", uom="Nos"),
+				frappe._dict(name="row-2", parent="RFQ-GUARD", item_code="_Test Item", uom="Nos"),
+			],
+		)
+		posted = [{"name": "row-1", "idx": 1, "qty": 2, "rate": 5}, {"name": "row-2", "idx": 2, "qty": 0}]
+
+		for allowed, expected in ((0, ["row-1"]), (1, ["row-1", "row-2"])):
+			with self.change_settings("Buying Settings", {"allow_zero_qty_in_supplier_quotation": allowed}):
+				sq_doc = frappe.new_doc("Supplier Quotation")
+				add_items(sq_doc, "_Test Supplier", rfq, [dict(row) for row in posted])
+				self.assertEqual([row.request_for_quotation_item for row in sq_doc.items], expected)
