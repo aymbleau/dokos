@@ -179,6 +179,8 @@ class StockEntry(StockController, SubcontractingInwardController):
 		work_order: DF.Link | None
 	# end: auto-generated types
 
+	book_expenses_added_to_stock = True
+
 	def __setattr__(self, name, value):
 		super().__setattr__(name, value)
 		if name == "purpose":
