@@ -442,6 +442,9 @@ Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
                                                                              -> HERE (TestDokosTimesheetPortIntegrity)
 - TimesheetDetail.update_cost reads rates through get_activity_cost: upstream's private
   _get_activity_cost does not exist on v5                                    -> HERE (TestDokosTimesheetPortIntegrity)
+- the same timesheet.py import block was clobbered again by ft-pr-60465 (backport of #60280,
+  dokos!12966), which also used Sum in sales_and_purchase_return.py without importing it
+  (v5 imports only Abs there)                                                -> HERE (TestDokosTimesheetPortIntegrity)
 
 Job Card completion / semi-finished-goods manufacture entry
 - complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
@@ -4545,12 +4548,18 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 	- ``TimesheetDetail.update_cost`` imported ``_get_activity_cost``. Upstream split
 	  ``get_activity_cost`` into a permission-checking endpoint and that private lookup; v5 has
 	  only the public function -> ``ImportError`` on every Timesheet save.
+
+	ft-pr-60465 (backport of #60280, dokos!12966) replayed the same ``timesheet.py`` import
+	clobber (plus ``nowdate``), and its ``get_returned_packed_items`` used ``Sum`` in
+	``sales_and_purchase_return.py``, where v5 imports only ``Abs`` -> ``NameError`` on every
+	Delivery Note return.
 	"""
 
 	modules = (
 		"erpnext.projects.doctype.timesheet.timesheet",
 		"erpnext.projects.doctype.timesheet_detail.timesheet_detail",
 		"erpnext.accounts.doctype.sales_invoice.sales_invoice",
+		"erpnext.controllers.sales_and_purchase_return",
 	)
 
 	def test_modules_have_no_undefined_names(self):
