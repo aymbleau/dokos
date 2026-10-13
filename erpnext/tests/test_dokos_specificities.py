@@ -601,11 +601,11 @@ Putaway rule (erpnext/stock/doctype/putaway_rule/putaway_rule.py, upstream #6026
   mutates in place and drops the assignment)                                 -> HERE (TestDokosPutawayRuleAssignment)
 
 Stock ledger: attributes ported from develop-only features (erpnext/stock/stock_ledger.py)
-- `update_entries_after` on this branch has no `skip_serial_batch_valuation`: it belongs  -> HERE (TestDokosStockLedgerInstanceAttributes)
-  to the Item "serial no wise valuation" switch (upstream #59082), which is not on this
-  branch. The Moving Average purchase-return port (#60369, !12813) copied upstream's
-  condition `self.skip_serial_batch_valuation or (...)` verbatim: AttributeError on every
-  Moving Average return repost. Same port overwrote the pre-existing
+- `update_entries_after` only reads attributes this branch defines. The Moving Average   -> HERE (TestDokosStockLedgerInstanceAttributes)
+  purchase-return port (#60369, !12813) copied upstream's condition
+  `self.skip_serial_batch_valuation or (...)` verbatim while the Item "serial no wise
+  valuation" switch (upstream #59082) was not on this branch yet: AttributeError on every
+  Moving Average return repost. The switch has since been ported. Same port overwrote the pre-existing
   test_purchase_return_rate_on_repost_ignores_the_rejected_warehouse with its new test
   instead of adding it. Condition adapted (tagged inline), old test restored.
 """
@@ -9158,10 +9158,10 @@ class TestDokosStockEntryAlternativeItemSplit(ERPNextTestSuite):
 class TestDokosStockLedgerInstanceAttributes(ERPNextTestSuite):
 	"""@dokos: `update_entries_after` only reads attributes this branch defines.
 
-	Upstream ports of stock_ledger.py are written against develop, where the class carries
-	state from features that are not on this branch (`skip_serial_batch_valuation`, from the
-	Item "serial no wise valuation" switch, #59082). #60369 (!12813) copied a condition that
-	reads it: nothing fails at import, and every Moving Average return repost raises
+	Upstream ports of stock_ledger.py are written against develop, where the class can carry
+	state from features that are not on this branch. #60369 (!12813) copied a condition reading
+	`skip_serial_batch_valuation` before the Item "serial no wise valuation" switch (#59082) was
+	ported here: nothing fails at import, and every Moving Average return repost raises
 	AttributeError.
 	"""
 

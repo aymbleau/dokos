@@ -43,6 +43,7 @@ from erpnext.stock.utils import (
 	get_or_make_bin,
 	get_serial_nos_data,
 	get_valuation_method,
+	is_serial_no_wise_valuation_disabled,
 )
 from erpnext.stock.valuation import FIFOValuation, LIFOValuation, round_off_if_near_zero
 
@@ -629,10 +630,8 @@ class update_entries_after:
 
 	def set_item_settings(self, item_code):
 		"""A repost also walks the items made from this one, so settings follow each entry's item."""
-		# @dokos: upstream also reads the item's serial-no-wise valuation switch here
-		# (is_serial_no_wise_valuation_disabled, frappe/erpnext#59082); that switch does not exist
-		# on v5-dev, where serial nos are always valued serial-wise.
 		self.valuation_method = get_valuation_method(item_code, self.company)
+		self.skip_serial_batch_valuation = is_serial_no_wise_valuation_disabled(item_code)
 		self.allow_negative_stock = self.force_negative_stock or is_negative_stock_allowed(
 			item_code=item_code
 		)
@@ -1098,7 +1097,7 @@ class update_entries_after:
 
 		if self.has_bundle_valuation(sle):
 			self.calculate_valuation_for_serial_batch_bundle(sle)
-		elif sle.serial_no and not self.args.get("sle_id"):
+		elif sle.serial_no and not self.skip_serial_batch_valuation and not self.args.get("sle_id"):
 			# Only run in reposting
 			self.get_serialized_values(sle)
 			self.wh_data.qty_after_transaction += flt(sle.actual_qty)
@@ -1110,6 +1109,7 @@ class update_entries_after:
 			)
 		elif (
 			sle.batch_no
+			and not self.skip_serial_batch_valuation
 			and frappe.db.get_value("Batch", sle.batch_no, "use_batchwise_valuation", cache=True)
 			and not self.args.get("sle_id")
 		):
@@ -1456,8 +1456,13 @@ class update_entries_after:
 			else:
 				sle.outgoing_rate = rate
 
+		elif self.has_stale_serial_no_wise_outgoing_rate(sle):
+			# Serial No Wise Valuation is off, but the entry still carries its serial nos' rate and has
+			# no recalculate_rate flag to re-derive it. Value it at the rate running just before it.
+			sle.outgoing_rate = flt(self.wh_data.valuation_rate)
+
 	def has_bundle_valuation(self, sle):
-		return bool(sle.serial_and_batch_bundle)
+		return bool(sle.serial_and_batch_bundle and not self.skip_serial_batch_valuation)
 
 	def is_inward_transfer_leg(self, sle):
 		if not (sle.recalculate_rate and flt(sle.actual_qty) > 0):
@@ -1511,6 +1516,14 @@ class update_entries_after:
 		additional_cost = frappe.db.get_value("Stock Entry Detail", sle.voucher_detail_no, "additional_cost")
 		return abs(flt(outward_value)) + flt(additional_cost)
 
+	def has_stale_serial_no_wise_outgoing_rate(self, sle):
+		return bool(
+			self.skip_serial_batch_valuation
+			and self.valuation_method == "Moving Average"
+			and flt(sle.actual_qty) < 0
+			and flt(sle.outgoing_rate)
+		)
+
 	def has_landed_cost_based_on_pi(self, sle):
 		if sle.voucher_type == "Purchase Receipt" and frappe.db.get_single_value(
 			"Buying Settings", "set_landed_cost_based_on_purchase_invoice_rate"
@@ -1538,14 +1551,13 @@ class update_entries_after:
 					get_rate_for_return,  # don't move this import to top
 				)
 
-				# @dokos: upstream also takes this branch when `self.skip_serial_batch_valuation`
-				# is set (Item "serial no wise valuation" switch, #59082). That switch is not on
-				# this branch, so the attribute does not exist here: do not port it with the rest.
-				if (
-					self.valuation_method == "Moving Average"
-					and sle.voucher_type in ("Delivery Note", "Sales Invoice")
-					and not (
-						sle.get("serial_no") or sle.get("batch_no") or sle.get("serial_and_batch_bundle")
+				if self.valuation_method == "Moving Average" and (
+					self.skip_serial_batch_valuation
+					or (
+						sle.voucher_type in ("Delivery Note", "Sales Invoice")
+						and not (
+							sle.get("serial_no") or sle.get("batch_no") or sle.get("serial_and_batch_bundle")
+						)
 					)
 				):
 					rate = self.get_moving_average_rate_for_return(sle)
@@ -1558,6 +1570,9 @@ class update_entries_after:
 							voucher_detail_no=sle.voucher_detail_no,
 							sle=sle,
 						)
+
+				elif self.skip_serial_batch_valuation and flt(sle.actual_qty) < 0:
+					rate = 0.0
 
 				else:
 					rate = get_rate_for_return(
@@ -1890,6 +1905,9 @@ class update_entries_after:
 			self.wh_data.valuation_rate = self.wh_data.stock_value / self.wh_data.qty_after_transaction
 
 	def is_return_purchase_entry(self, sle):
+		if self.skip_serial_batch_valuation:
+			return False
+
 		if sle.voucher_type in ["Purchase Invoice", "Purchase Receipt"]:
 			return frappe.get_cached_value(sle.voucher_type, sle.voucher_no, "is_return")
 
