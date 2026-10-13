@@ -45,11 +45,38 @@ frappe.query_reports["Cash Flow Budget"] = {
 			label: __("Granularity"),
 			fieldtype: "Select",
 			options: [
+				{ value: "Daily", label: __("Daily") },
 				{ value: "Weekly", label: __("Weekly") },
 				{ value: "Monthly", label: __("Monthly") },
+				{ value: "Quarterly", label: __("Quarterly") },
 			],
 			default: "Monthly",
 			reqd: 1,
+		},
+		{
+			fieldname: "group_by",
+			label: __("Group By"),
+			fieldtype: "Select",
+			options: [
+				{ value: "Category", label: __("Category") },
+				{ value: "Source", label: __("Source") },
+			],
+			default: "Category",
+		},
+		{
+			fieldname: "mode",
+			label: __("Forecast Basis"),
+			fieldtype: "Select",
+			options: [
+				{ value: "", label: __("Default") },
+				{ value: "Committed", label: __("Committed") },
+				{ value: "Order book", label: __("Order book") },
+			],
+		},
+		{
+			fieldname: "history_months",
+			label: __("Months of History"),
+			fieldtype: "Int",
 		},
 		{
 			fieldname: "scenario",
