@@ -13968,7 +13968,7 @@ msgstr "Affectations de trésorerie"
 #: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.json
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Cash Flow Budget"
-msgstr "Budget de trésorerie"
+msgstr "Prévision de trésorerie (vue rapport)"
 
 msgid "Trade Bill"
 msgstr "Effet de commerce"
@@ -47601,7 +47601,19 @@ msgstr "Ouvrir les journaux d'appels"
 
 #: erpnext/accounts/report/cash_flow_budget/cash_flow_budget.js:62
 msgid "Open Cash Flow Forecast"
-msgstr "Prévision de trésorerie ouverte"
+msgstr "Ouvrir la prévision de trésorerie"
+
+msgid "Cash Flow Forecast Report"
+msgstr "Prévision de trésorerie (vue rapport)"
+
+msgid "Forecast Basis"
+msgstr "Base de prévision"
+
+msgid "Months of History"
+msgstr "Mois d'historique"
+
+msgid "Budget floors"
+msgstr "Planchers budgétaires"
 
 #: erpnext/public/js/call_popup/call_popup.js:116
 msgid "Open Contact"
