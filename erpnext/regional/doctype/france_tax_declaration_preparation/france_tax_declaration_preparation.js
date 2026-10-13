@@ -16,6 +16,12 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 		frm.trigger("set_status_indicator");
 		frm.trigger("set_rectificative_intro");
 		frm.trigger("add_custom_buttons");
+		if (frm.doc.declaration_type === "Opening") {
+			// the opening return of the VAT take-over has no line, no control and no summary
+			frm.toggle_display("controls_section", false);
+			frm.trigger("render_opening");
+			return;
+		}
 		frm.trigger("render_controls");
 		frm.trigger("render_late_entries");
 		frm.trigger("highlight_inconsistencies");
@@ -69,6 +75,72 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 				[frappe.utils.get_form_link(frm.doctype, frm.doc.rectifies, true)]
 			),
 			"blue"
+		);
+	},
+
+	// The opening return of the VAT take-over: what it does before it is submitted, and the
+	// report of what it did after.
+	render_opening(frm) {
+		const $wrapper = frm.get_field("opening_report_html").$wrapper.empty();
+		const cutoff = frappe.datetime.str_to_user(frm.doc.period_end);
+		if (frm.doc.docstatus === 0) {
+			frm.set_intro(
+				__(
+					"VAT take-over: when you submit, every VAT entry up to {0} is marked as declared outside Dokos, except the vouchers listed below. The credit carried forward is line 22 of the first return. Nothing is booked.",
+					[cutoff]
+				),
+				"blue"
+			);
+			return;
+		}
+
+		let report = frm.doc.opening_report;
+		if (typeof report === "string") {
+			try {
+				report = JSON.parse(report);
+			} catch {
+				report = null;
+			}
+		}
+		if (!report) return;
+
+		const money = (value) => format_currency(value, report.currency);
+		const line = (text) => $("<p>").text(text).appendTo($wrapper);
+		$("<h6>").text(__("Take-over report")).appendTo($wrapper);
+		line(__("{0} VAT entries were in no Dokos return at {1}.", [report.undeclared_before, cutoff]));
+		line(__("{0} entries are marked as declared outside Dokos.", [report.stamped]));
+		line(
+			__("{0} vouchers are left out: the first return takes them as late entries.", [
+				report.excluded.length,
+			])
+		);
+		line(
+			__("VAT credit carried forward: {0}. The ledger holds {1} at {2}.", [
+				money(report.credit_carried),
+				money(report.credit_on_ledger),
+				cutoff,
+			])
+		);
+
+		if (!report.residual.length) {
+			line(__("The declared history leaves no balance on the VAT accounts."));
+			return;
+		}
+		$("<h6>").text(__("Balances the declared history leaves on the VAT accounts")).appendTo($wrapper);
+		const $table = $('<table class="table table-bordered table-sm">').appendTo($wrapper);
+		report.residual.forEach((row) => {
+			const side = row.balance > 0 ? __("Dr") : __("Cr");
+			const $row = $("<tr>").appendTo($table);
+			$("<td>").text(row.account).appendTo($row);
+			$('<td class="text-right text-nowrap">')
+				.text(`${money(Math.abs(row.balance))} ${side}`)
+				.appendTo($row);
+		});
+		line(
+			__(
+				"A balance is normal when the entry of the last return is booked after {0}. If no return explains it, propose the clearing entry and review it: it is a draft.",
+				[cutoff]
+			)
 		);
 	},
 
@@ -220,6 +292,20 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 
 	add_custom_buttons(frm) {
 		if (frm.is_new()) return;
+
+		if (frm.doc.declaration_type === "Opening") {
+			if (frm.doc.docstatus === 1 && !frm.doc.journal_entry) {
+				frm.add_custom_button(__("Propose the clearing entry"), () => {
+					frappe
+						.call({ method: "make_return_journal_entry", doc: frm.doc, freeze: true })
+						.then((res) => {
+							frm.reload_doc();
+							if (res.message) frappe.set_route("Form", "Journal Entry", res.message);
+						});
+				});
+			}
+			return;
+		}
 
 		if (frm.doc.docstatus === 0) {
 			frm.add_custom_button(__("Prepare"), () => {

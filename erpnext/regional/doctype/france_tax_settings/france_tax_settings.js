@@ -35,8 +35,8 @@ frappe.ui.form.on("France Tax Settings", {
 	},
 });
 
-// The take-over of the VAT declared outside Dokos. First part: the diagnostic of the ledger at
-// the cutoff. It reads only.
+// The take-over of the VAT declared outside Dokos: the diagnostic of the ledger at the cutoff,
+// then the draft of the opening return. Nothing is stamped before the user submits that return.
 const show_vat_takeover = (frm) => {
 	const dialog = new frappe.ui.Dialog({
 		title: __("VAT take-over"),
@@ -46,7 +46,6 @@ const show_vat_takeover = (frm) => {
 				fieldname: "cutoff",
 				fieldtype: "Date",
 				label: __("End of the last period declared outside Dokos"),
-				default: frm.doc.vat_declared_until,
 				reqd: 1,
 			},
 			{ fieldname: "result", fieldtype: "HTML" },
@@ -59,10 +58,37 @@ const show_vat_takeover = (frm) => {
 					args: { company: frm.doc.company, cutoff },
 					freeze: true,
 				})
-				.then((res) => render_vat_takeover(dialog.get_field("result").$wrapper, res.message));
+				.then((res) => {
+					render_vat_takeover(dialog.get_field("result").$wrapper, res.message);
+					set_vat_takeover_action(dialog, frm, res.message);
+				});
 		},
 	});
 	dialog.show();
+};
+
+// After the diagnostic: open the opening return of the company, or draft it at this cutoff.
+const set_vat_takeover_action = (dialog, frm, result) => {
+	const doctype = "France Tax Declaration Preparation";
+	if (!result) return;
+	if (result.opening_return) {
+		dialog.set_secondary_action_label(__("Open the opening return"));
+		dialog.set_secondary_action(() => frappe.set_route("Form", doctype, result.opening_return));
+		return;
+	}
+	dialog.set_secondary_action_label(__("Create the opening return"));
+	dialog.set_secondary_action(() => {
+		frappe
+			.call({
+				method: "erpnext.regional.france.vat_takeover.make_opening_return",
+				args: { company: frm.doc.company, cutoff: result.cutoff },
+				freeze: true,
+			})
+			.then((res) => {
+				dialog.hide();
+				frappe.set_route("Form", doctype, res.message);
+			});
+	});
 };
 
 const VAT_TAKEOVER_STATES = {
@@ -154,7 +180,11 @@ const render_vat_takeover = ($wrapper, result) => {
 			$('<td class="text-right">').text(money(row.credit)).appendTo($row);
 		});
 		$('<p class="text-muted">')
-			.text(__("They were declared outside Dokos, or never declared. The diagnostic changes nothing."))
+			.text(
+				__(
+					"They were declared outside Dokos, or never declared. The opening return stamps them as declared, except the vouchers you leave out of it."
+				)
+			)
 			.appendTo($wrapper);
 	}
 };

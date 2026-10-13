@@ -25,6 +25,7 @@ from frappe.utils import add_days, add_months, formatdate, get_first_day, getdat
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_accounts import REGIME_NORMAL
+from erpnext.regional.france.vat_takeover import get_opening_cutoff
 
 LOCK_SOFT = "Soft"
 LOCK_HARD = "Hard"
@@ -88,13 +89,13 @@ def get_undeclared_periods(company: str, start, end) -> list[tuple]:
 	"""The periods between two dates that no declared return covers.
 
 	Nothing for a company outside the régime réel normal: it files no periodic return. A period
-	declared outside Dokos (``vat_declared_until``) is declared.
+	declared outside Dokos (the opening return of the VAT take-over) is declared.
 	"""
 	settings = get_settings(company)
 	if settings.vat_regime != REGIME_NORMAL:
 		return []
 
-	declared_until = getdate(settings.vat_declared_until) if settings.vat_declared_until else None
+	declared_until = get_opening_cutoff(company)
 	declared = frappe.get_all(
 		DECLARATION,
 		filters={

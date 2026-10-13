@@ -80,6 +80,11 @@ from erpnext.regional.france.vat_lock import (
 	get_undeclared_periods,
 	warn_undeclared_periods,
 )
+from erpnext.regional.france.vat_takeover import (
+	get_diagnostic,
+	get_opening_return,
+	make_opening_return,
+)
 from erpnext.tests.utils import ERPNextTestSuite
 
 DECLARATION = "France Tax Declaration Preparation"
@@ -1470,7 +1475,7 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 
 	def test_the_periods_without_a_return_are_listed_at_the_year_end(self):
 		self.collect_vat("2025-01-10", 200)
-		self.make_declaration("2025-01-01", submit=True)
+		january = self.make_declaration("2025-01-01", submit=True)
 		self.make_declaration("2025-02-01")  # a draft is not a declared return
 
 		periods = get_undeclared_periods(self.company, "2025-01-01", "2025-03-31")
@@ -1479,8 +1484,9 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 			[("2025-02-01", "2025-02-28"), ("2025-03-01", "2025-03-31")],
 		)
 
-		# declared outside Dokos
-		self.set_tax_settings(vat_declared_until="2025-02-28")
+		# declared outside Dokos: January and February
+		january.cancel()
+		self.make_opening("2025-02-28")
 		periods = get_undeclared_periods(self.company, "2025-01-01", "2025-03-31")
 		self.assertEqual([str(start) for start, _end in periods], ["2025-03-01"])
 
@@ -1528,13 +1534,14 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		frappe.get_doc("Journal Entry", march.make_return_journal_entry()).submit()
 		self.assertEqual(self.vat_period_messages(), [])
 
-	def test_posting_vat_before_the_date_declared_outside_dokos_tells_the_user(self):
-		self.set_tax_settings(vat_declared_until="2025-02-28")
+	def test_posting_vat_before_the_take_over_cutoff_tells_the_user(self):
+		opening = self.make_opening("2025-02-28")
 		frappe.clear_messages()
 		self.collect_vat("2025-02-10", 60)
 		messages = self.vat_period_messages()
 		self.assertEqual(len(messages), 1)
-		self.assertIn("in no return", messages[0])
+		self.assertIn(opening.name, messages[0])
+		self.assertIn("late entry", messages[0])
 
 	def vat_period_messages(self):
 		return [
@@ -1998,18 +2005,54 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(self.party_stamps(export), [march.name])
 		self.assertEqual(self.party_stamps(later), [None], "after the declared period: still to declare")
 
-	# ------------------------------------------------------------------ VAT declared outside Dokos
+	# ------------------------------------------------------------------ VAT take-over
 
-	def test_entries_up_to_vat_declared_until_are_never_candidates(self):
-		self.collect_vat("2025-02-20", 500)  # declared outside Dokos, e.g. imported history
+	def make_opening(self, cutoff, exclusions=(), credit=None, submit=True):
+		"""The opening return of the VAT declared outside Dokos up to ``cutoff``."""
+		opening = frappe.get_doc(DECLARATION, make_opening_return(self.company, cutoff))
+		self.assertEqual(opening.docstatus, 0, "the take-over is a draft until the user submits it")
+		if credit is not None:
+			opening.credit_carried_out = credit
+		for voucher in exclusions:
+			opening.append(
+				"opening_exclusions", {"voucher_type": voucher.doctype, "voucher_no": voucher.name}
+			)
+		opening.save()
+		if submit:
+			opening.submit()
+			opening.reload()
+		return opening
+
+	def vat_stamps(self, voucher):
+		return set(
+			frappe.get_all(
+				"GL Entry",
+				filters={"voucher_no": voucher.name, "account": ("like", "445%")},
+				pluck="vat_declaration",
+			)
+		)
+
+	def test_the_opening_return_stamps_the_history(self):
+		history = self.collect_vat("2025-02-20", 500)  # declared outside Dokos
 		self.collect_vat("2025-03-15", 200)
-		self.set_tax_settings(vat_declared_until="2025-02-28")
+
+		opening = self.make_opening("2025-02-28")
+		self.assertTrue(opening.name.startswith("TVA-OUV-2025-02-"))
+		self.assertEqual(opening.status, STATUS_DECLARED)
+		self.assertEqual(len(opening.lines), 0)
+		self.assertEqual(self.vat_stamps(history), {opening.name})
+		report = frappe.parse_json(opening.opening_report)
+		self.assertEqual(report["stamped"], 1)
+		self.assertEqual(report["undeclared_before"], 1)
+		diagnostic = get_diagnostic(self.company, "2025-02-28")
+		self.assertEqual(diagnostic["opening_return"], opening.name)
+		self.assertEqual(diagnostic["undeclared_count"], 0)
 
 		march = self.make_declaration("2025-03-01")
 		self.assertEqual(flt(march.collected_total, 2), 200.0, "the February entry must be ignored")
 		self.assertEqual(march.late_entries_count, 0, "an entry declared outside Dokos is not late")
 
-	def test_without_vat_declared_until_older_entries_are_still_late(self):
+	def test_without_an_opening_return_older_entries_are_still_late(self):
 		self.collect_vat("2025-02-20", 500)
 		self.collect_vat("2025-03-15", 200)
 
@@ -2017,10 +2060,159 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(flt(march.collected_total, 2), 700.0)
 		self.assertEqual(march.late_entries_count, 1)
 
-	def test_a_period_covered_by_vat_declared_until_is_refused(self):
-		self.set_tax_settings(vat_declared_until="2025-03-31")
+	def test_a_period_covered_by_the_opening_return_is_refused(self):
+		self.make_opening("2025-03-31")
 		with self.assertRaises(frappe.ValidationError):
 			self.make_declaration("2025-03-01")
+
+	def test_a_draft_opening_return_stamps_nothing(self):
+		history = self.collect_vat("2025-02-20", 500)
+		self.make_opening("2025-02-28", submit=False)
+		self.assertEqual(self.vat_stamps(history), {None})
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(march.collected_total, 2), 500.0)
+
+	def test_a_voucher_left_out_of_the_opening_return_is_a_late_entry(self):
+		self.collect_vat("2025-02-10", 500)
+		forgotten = self.collect_vat("2025-02-20", 60)
+		self.collect_vat("2025-03-15", 200)
+
+		opening = self.make_opening("2025-02-28", exclusions=[forgotten])
+		self.assertEqual(flt(opening.opening_exclusions[0].vat_amount, 2), 60.0)
+		self.assertEqual(str(opening.opening_exclusions[0].posting_date), "2025-02-20")
+		self.assertEqual(self.vat_stamps(forgotten), {None})
+
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(march.collected_total, 2), 260.0)
+		self.assertEqual(march.late_entries_count, 1)
+
+	def test_a_voucher_left_out_needs_an_entry_before_the_cutoff(self):
+		later = self.collect_vat("2025-03-15", 200)
+		with self.assertRaises(frappe.ValidationError):
+			self.make_opening("2025-02-28", exclusions=[later], submit=False)
+
+	def test_the_credit_of_the_opening_return_is_line_22_of_the_first_return(self):
+		# the credit of the last return made outside Dokos, on 44567
+		self.make_journal_entry(
+			"2025-02-28", [(self.account("44567"), 300, 0), (self.bank_account(), 0, 300)]
+		)
+		self.collect_vat("2025-03-15", 200)
+
+		opening = self.make_opening("2025-02-28")
+		self.assertEqual(flt(opening.credit_carried_out, 2), 300.0, "proposed from the ledger")
+
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(march.credit_carried_in, 2), 300.0)
+		self.assertEqual(flt(march.credit_carried_out, 2), 100.0)
+		self.assertEqual(flt(march.amount_to_pay, 2), 0.0)
+
+	def test_one_opening_return_per_company(self):
+		self.make_opening("2025-02-28")
+		with self.assertRaises(frappe.ValidationError):
+			self.make_opening("2025-03-31")
+
+	def test_the_opening_return_ends_before_the_returns_made_in_dokos(self):
+		self.collect_vat("2025-03-15", 200)
+		self.make_declaration("2025-03-01", submit=True)
+		with self.assertRaises(frappe.ValidationError):
+			self.make_opening("2025-03-31")
+
+	def test_the_opening_return_is_not_cancelled_under_a_later_return(self):
+		history = self.collect_vat("2025-02-20", 500)
+		self.collect_vat("2025-03-15", 200)
+		opening = self.make_opening("2025-02-28")
+		march = self.make_declaration("2025-03-01", submit=True)
+
+		with self.assertRaises(frappe.ValidationError):
+			opening.cancel()
+
+		march.cancel()
+		opening.reload()
+		opening.cancel()
+		self.assertEqual(self.vat_stamps(history), {None})
+
+	def test_the_opening_return_proposes_the_clearing_entry(self):
+		# history: 500 collected and 120 deductible that no return entry cleared
+		self.collect_vat("2025-02-20", 500)
+		self.deduct_vat("2025-02-21", 120)
+		forgotten = self.collect_vat("2025-02-25", 60)
+
+		opening = self.make_opening("2025-02-28", exclusions=[forgotten])
+		report = frappe.parse_json(opening.opening_report)
+		self.assertEqual(
+			{row["account"]: row["balance"] for row in report["residual"]},
+			{self.account("445720"): -500.0, self.account("445620"): 120.0},
+		)
+
+		journal_entry = frappe.get_doc("Journal Entry", opening.make_return_journal_entry())
+		self.assertEqual(journal_entry.docstatus, 0, "a proposal: nothing is booked")
+		self.assertEqual(str(journal_entry.posting_date), "2025-03-01")
+		amounts = {
+			row.account: flt(row.debit_in_account_currency - row.credit_in_account_currency, 2)
+			for row in journal_entry.accounts
+		}
+		self.assertEqual(
+			amounts,
+			{
+				self.account("445720"): 500.0,
+				self.account("445620"): -120.0,
+				self.account("44551"): -380.0,
+			},
+		)
+
+		# once booked, the entry belongs to the take-over: the first return does not see it
+		journal_entry.submit()
+		self.collect_vat("2025-03-15", 200)
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(march.collected_total, 2), 260.0, "March and the voucher left out")
+		self.assertEqual(flt(march.deductible_total, 2), 0.0)
+
+	def test_the_opening_return_has_nothing_to_clear_on_a_clean_history(self):
+		self.collect_vat("2025-02-20", 500)
+		# the return of February, booked outside Dokos
+		self.make_journal_entry(
+			"2025-02-28", [(self.account("445720"), 500, 0), (self.account("44551"), 0, 500)]
+		)
+		opening = self.make_opening("2025-02-28")
+		self.assertEqual(frappe.parse_json(opening.opening_report)["residual"], [])
+		with self.assertRaises(frappe.ValidationError):
+			opening.make_return_journal_entry()
+
+	def test_the_opening_return_cannot_be_rectified(self):
+		opening = self.make_opening("2025-02-28")
+		with self.assertRaises(frappe.ValidationError):
+			make_rectificative_return(opening.name)
+
+	def test_the_patch_turns_the_declared_until_date_into_an_opening_return(self):
+		from erpnext.patches.dokos.v5_0.convert_vat_declared_until_to_opening_return import execute
+
+		if not frappe.db.has_column("France Tax Settings", "vat_declared_until"):
+			self.skipTest("the site never had the vat_declared_until column")
+
+		history = self.collect_vat("2025-02-20", 500)
+		self.collect_vat("2025-03-15", 200)
+		get_or_create(self.company)
+		settings = frappe.qb.DocType("France Tax Settings")
+		(
+			frappe.qb.update(settings)
+			.set(settings.vat_declared_until, "2025-02-28")
+			.where(settings.name == self.company)
+		).run()
+
+		execute()
+		execute()
+
+		opening = get_opening_return(self.company)
+		self.assertEqual(str(opening.period_end), "2025-02-28")
+		self.assertEqual(self.vat_stamps(history), {opening.name})
+		self.assertIsNone(
+			frappe.qb.from_(settings)
+			.select(settings.vat_declared_until)
+			.where(settings.name == self.company)
+			.run()[0][0]
+		)
+		march = self.make_declaration("2025-03-01")
+		self.assertEqual(flt(march.collected_total, 2), 200.0)
 
 	# ------------------------------------------------------------------ stamping
 
