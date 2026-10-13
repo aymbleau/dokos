@@ -330,3 +330,25 @@ def get_user_of_sales_person(sales_person: str | None) -> str | None:
 	"""Resolved By on a Warranty Claim is a User; a Sales Person maps to one through its Employee."""
 	employee = sales_person and frappe.db.get_value("Sales Person", sales_person, "employee")
 	return frappe.db.get_value("Employee", employee, "user_id") if employee else None
+
+
+def was_delivered_to(serial_no, customer):
+	"""Whether the serial was ever delivered to the customer, e.g. before coming back for repair."""
+	entry = frappe.qb.DocType("Serial and Batch Entry")
+	deliveries = (
+		frappe.qb.from_(entry)
+		.select(entry.voucher_type, entry.voucher_no)
+		.where(
+			(entry.serial_no == serial_no)
+			& (entry.docstatus == 1)
+			& (entry.is_cancelled == 0)
+			& (entry.type_of_transaction == "Outward")
+			& entry.voucher_type.isin(["Delivery Note", "Sales Invoice"])
+		)
+	).run(as_dict=True)
+
+	for doctype in ("Delivery Note", "Sales Invoice"):
+		names = [row.voucher_no for row in deliveries if row.voucher_type == doctype]
+		if names and frappe.db.exists(doctype, {"name": ("in", names), "customer": customer}):
+			return True
+	return False
