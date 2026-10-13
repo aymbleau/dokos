@@ -39,6 +39,7 @@ from erpnext.regional.france.dgfip_labels import (
 from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 from erpnext.regional.france.vat_accounts import REFUND_POLICY_REQUEST
+from erpnext.regional.france.vat_controls import check_amounts, get_blocking
 from erpnext.regional.france.vat_lines import (
 	CA12_LINES,
 	DECLARATION_TYPE_CA12,
@@ -62,6 +63,7 @@ from erpnext.regional.france.vat_lines import (
 	LINE_T6,
 	LINE_UNMAPPED,
 	build_lines,
+	evaluate_return,
 )
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -653,6 +655,122 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		self.assertIsNone(find_vat_declaration("Whatever", parsed))
 
 
+class TestVatControls(ERPNextTestSuite):
+	"""The controls that read the boxes of the form only."""
+
+	@property
+	def SALE(self) -> dict:
+		return {"tax_rate": 20.0, "taxable_amount": 1000, "tax_amount": 200}
+
+	def controls(self, prefilled=None, **context):
+		context.setdefault("collected", [self.SALE])
+		result = evaluate_return(frappe._dict(context))
+		rows = check_amounts(result, {"period_end": context.get("period_end"), "prefilled": prefilled})
+		return {row["code"]: row for row in rows}
+
+	def assert_failed(self, controls, code, level="Blocking"):
+		self.assertEqual(controls[code]["status"], "Failed", controls[code])
+		self.assertEqual(controls[code]["level"], level)
+		self.assertTrue(controls[code]["detail"])
+
+	def test_a_sound_return_passes_every_control(self):
+		controls = self.controls(
+			collected=[
+				self.SALE,
+				{"tax_rate": 5.5, "taxable_amount": 1000, "tax_amount": 55},
+				{"tax_rate": 20.0, "taxable_amount": 500, "tax_amount": 100, "autoliquidation": True},
+				{"tax_rate": 20.0, "taxable_amount": -100, "tax_amount": -20, "credit_note": True},
+			],
+			deductible=[{"account_number": "445662", "tax_amount": 100}],
+		)
+		self.assertEqual([row for row in controls.values() if row["status"] == "Failed"], [])
+		self.assertEqual(get_blocking(list(controls.values())), [])
+		self.assertEqual(controls["bases"]["reference"], "253")
+
+	def test_an_amount_on_no_line_blocks(self):
+		controls = self.controls(collected=[{"tax_rate": 7.0, "taxable_amount": 1000, "tax_amount": 70}])
+		self.assert_failed(controls, "unmapped")
+
+	def test_different_bases_in_frames_a_and_b_block(self):
+		controls = self.controls(manual=[{"line_code": "A1", "base_amount": 100}])
+		self.assert_failed(controls, "bases")
+		self.assertEqual(len(get_blocking(list(controls.values()))), 1)
+
+	def test_line_17_follows_line_b2(self):
+		acquisition = {"tax_rate": 20.0, "taxable_amount": 500, "tax_amount": 100, "autoliquidation": True}
+		self.assertEqual(self.controls(collected=[acquisition])["line_17"]["status"], "Passed")
+
+		# VAT on line 17 without an acquisition on B2: a reverse charge booked without its base
+		no_base = {"tax_rate": 20.0, "taxable_amount": 0, "tax_amount": 100, "autoliquidation": True}
+		self.assert_failed(self.controls(collected=[no_base]), "line_17")
+
+		# more than 20 % of B2
+		too_much = self.controls(collected=[acquisition], manual=[{"line_code": "17", "tax_amount": 50}])
+		self.assert_failed(too_much, "line_17")
+
+	def test_a_share_above_its_line_blocks(self):
+		controls = self.controls(manual=[{"line_code": "24", "tax_amount": 500}])
+		self.assert_failed(controls, "shares")
+
+		controls = self.controls(manual=[{"line_code": "18", "tax_amount": 500}])
+		self.assert_failed(controls, "shares")
+
+	def test_collected_vat_given_back_needs_line_b5(self):
+		controls = self.controls(
+			manual=[{"line_code": "21", "tax_amount": 30}, {"line_code": "21-other", "tax_amount": 30}]
+		)
+		self.assert_failed(controls, "regularisation")
+
+	def test_a_negative_amount_blocks(self):
+		controls = self.controls(manual=[{"line_code": "5B", "tax_amount": -50}])
+		self.assert_failed(controls, "amounts")
+
+	def test_the_refund_is_checked_against_the_credit_and_the_legal_minimum(self):
+		credit = {"deductible": [{"account_number": "445660", "tax_amount": 700}]}
+		above = self.controls(refund_requested=900, **credit)
+		self.assert_failed(above, "refund")
+
+		# 500 of credit: under the 760 of a month, above the 150 of the last return of the year
+		small = self.controls(refund_requested=500, period_end="2026-03-31", **credit)
+		self.assertEqual(small["refund"]["status"], "Passed")
+		self.assert_failed(small, "refund_threshold", level="Warning")
+		year_end = self.controls(refund_requested=500, period_end="2026-12-31", **credit)
+		self.assertEqual(year_end["refund_threshold"]["status"], "Passed")
+		self.assertNotIn("refund_threshold", self.controls(**credit))
+
+	def test_a_vat_far_from_its_rate_is_a_warning(self):
+		controls = self.controls(collected=[{"tax_rate": 20.0, "taxable_amount": 1000, "tax_amount": 150}])
+		self.assert_failed(controls, "rates", level="Warning")
+		self.assertEqual(get_blocking(list(controls.values())), [])
+
+	def test_the_prefilled_amounts_are_compared(self):
+		imports = [
+			self.SALE,
+			{
+				"tax_rate": 20.0,
+				"taxable_amount": 5000,
+				"tax_amount": 1000,
+				"autoliquidation": True,
+				"classification": "Import",
+			},
+		]
+		same = self.controls(
+			collected=imports,
+			prefilled=[
+				{"line_code": "A4", "base_amount": 5000},
+				{"line_code": "I1", "base_amount": 5000, "tax_amount": 1000},
+			],
+		)
+		self.assertEqual(same["prefilled"]["status"], "Passed")
+
+		different = self.controls(collected=imports, prefilled=[{"line_code": "A4", "base_amount": 5400}])
+		self.assert_failed(different, "prefilled", level="Warning")
+
+	def test_a_period_older_than_the_form_is_a_warning(self):
+		self.assertNotIn("millesime", self.controls(period_end="2026-03-31"))
+		self.assert_failed(self.controls(period_end="2024-03-31"), "millesime", level="Warning")
+
+
 class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 	COMPANY = "_Test VAT Declaration Company"
 
@@ -1094,6 +1212,98 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(by_account[self.account("6580")][0], 60.0)
 		self.assertEqual(by_account[self.account("44551")][1], 260.0)
 
+	# ------------------------------------------------------------------ controls
+
+	def controls(self, declaration):
+		return {row["code"]: row for row in frappe.parse_json(declaration.controls)}
+
+	def test_the_controls_are_kept_on_the_declaration(self):
+		self.make_sales_invoice("2026-03-10", "TVA 20% Collectée")
+		declaration = self.make_declaration("2026-03-01")
+		controls = self.controls(declaration)
+
+		self.assertEqual([row for row in controls.values() if row["status"] == "Failed"], [])
+		for code in ("unmapped", "bases", "line_17", "shares", "amounts", "rates", "ledger", "drafts"):
+			self.assertIn(code, controls)
+		self.assertIn("on both sides", controls["bases"]["detail"])
+
+		# a period older than the oldest form Dokos has
+		self.assertEqual(self.controls(self.make_declaration("2025-03-01"))["millesime"]["level"], "Warning")
+
+	def test_a_failed_blocking_control_stops_the_declaration(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		# a base typed on frame A only: the DGFiP rejects the return (control 253)
+		declaration.append("manual_lines", {"line_code": "A1", "base_amount": 1000})
+		declaration.save()
+		self.assertEqual(self.controls(declaration)["bases"]["status"], "Failed")
+		self.assertRaises(frappe.ValidationError, declaration.submit)
+
+		# the same base on its rate line: the return can be declared
+		declaration.reload()
+		declaration.append("manual_lines", {"line_code": "08", "base_amount": 1000})
+		declaration.save()
+		self.assertEqual(self.controls(declaration)["bases"]["status"], "Passed")
+		declaration.submit()
+		self.assertEqual(declaration.docstatus, 1)
+
+	def test_a_draft_document_in_the_period_is_a_warning(self):
+		self.collect_vat("2025-03-10", 200)
+		self.make_journal_entry(
+			"2025-03-20",
+			[(self.bank_account(), 120, 0), (self.account("445720"), 0, 120)],
+			submit=False,
+		)
+		declaration = self.make_declaration("2025-03-01")
+		drafts = self.controls(declaration)["drafts"]
+		self.assertEqual(drafts["status"], "Failed")
+		self.assertEqual(drafts["level"], "Warning")
+		self.assertEqual(drafts["action"]["route"], ["List", "Journal Entry"])
+
+		# a warning does not stop the declaration
+		declaration.submit()
+		self.assertEqual(declaration.docstatus, 1)
+
+	def test_the_vat_accounts_are_checked_against_the_declaration(self):
+		self.collect_vat("2025-03-10", 200)
+		march = self.make_declaration("2025-03-01", submit=True)
+
+		# the entry of March is not booked: its 200 are still on the account at the end of April
+		self.collect_vat("2025-04-10", 300)
+		april = self.make_declaration("2025-04-01")
+		ledger = self.controls(april)["ledger"]
+		self.assertEqual(ledger["status"], "Failed")
+		self.assertEqual(ledger["level"], "Warning")
+		self.assertIn(self.account("445720"), ledger["detail"])
+
+		frappe.get_doc("Journal Entry", march.make_return_journal_entry()).submit()
+		april.reload()
+		april.save()
+		self.assertEqual(self.controls(april)["ledger"]["status"], "Passed")
+
+	def test_line_22_is_checked_against_the_previous_declaration_and_the_ledger(self):
+		self.deduct_vat("2025-03-10", 300)
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(flt(march.credit_carried_out), 300.0)
+
+		april = self.make_declaration("2025-04-01")
+		controls = self.controls(april)
+		self.assertEqual(controls["credit_carried_in"]["status"], "Passed")
+		# the credit is on 44567 only once the entry of March is booked
+		self.assertEqual(controls["credit_account"]["status"], "Failed")
+		self.assertEqual(controls["credit_account"]["level"], "Warning")
+
+		frappe.get_doc("Journal Entry", march.make_return_journal_entry()).submit()
+		april.reload()
+		april.save()
+		self.assertEqual(self.controls(april)["credit_account"]["status"], "Passed")
+
+		# a credit typed on top of the one carried forward is not the credit of March
+		april.append("manual_lines", {"line_code": "22", "tax_amount": 50})
+		april.save()
+		self.assertEqual(self.controls(april)["credit_carried_in"]["status"], "Failed")
+		self.assertRaises(frappe.ValidationError, april.submit)
+
 	def test_the_declarant_data_is_checked(self):
 		settings = get_or_create(self.company)
 		settings.vat_rof = " tva1 "
@@ -1414,7 +1624,15 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 			[(self.account("445662"), 40, 0), (self.account("445200"), 0, 40)],
 		)
 
-		declaration = self.make_declaration("2025-03-01", submit=True)
+		declaration = self.make_declaration("2025-03-01")
+		# booked by hand, the acquisition has no base: line 17 without line B2 blocks the declaration
+		self.assertRaises(frappe.ValidationError, declaration.submit)
+		declaration.reload()
+		declaration.append("manual_lines", {"line_code": "B2", "base_amount": 200})
+		declaration.append("manual_lines", {"line_code": "08", "base_amount": 200})
+		declaration.save()
+		declaration.submit()
+		declaration.reload()
 		name = declaration.make_return_journal_entry()
 		journal_entry = frappe.get_doc("Journal Entry", name)
 

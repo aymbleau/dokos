@@ -15,6 +15,7 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 	refresh(frm) {
 		frm.trigger("set_status_indicator");
 		frm.trigger("add_custom_buttons");
+		frm.trigger("render_controls");
 		frm.trigger("highlight_inconsistencies");
 		frm.trigger("get_summary");
 
@@ -56,6 +57,64 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 		if (frm.doc.status) {
 			frm.page.set_indicator(__(frm.doc.status), erpnext.dokos.ui.indicator_color(frm.doc.status));
 		}
+	},
+
+	// The results of the controls, the failed ones first. A failed blocking control stops the
+	// declaration on the server; the panel says why before the accountant tries.
+	render_controls(frm) {
+		const field = frm.get_field("controls_html");
+		let controls = frm.doc.controls || [];
+		if (typeof controls === "string") {
+			try {
+				controls = JSON.parse(controls);
+			} catch {
+				controls = [];
+			}
+		}
+		frm.toggle_display("controls_section", controls.length > 0);
+		field.$wrapper.empty();
+		if (!controls.length) return;
+
+		const failed = (level) => controls.filter((c) => c.status === "Failed" && c.level === level).length;
+		const blocking = failed("Blocking");
+		const warnings = failed("Warning");
+
+		const $panel = $('<div class="vat-controls">').appendTo(field.$wrapper);
+		const $header = $('<div class="vat-controls-header">').appendTo($panel);
+		if (blocking) {
+			$header.append($('<span class="indicator-pill red">').text(__("{0} blocking", [blocking])));
+		}
+		if (warnings) {
+			$header.append($('<span class="indicator-pill orange">').text(__("{0} to check", [warnings])));
+		}
+		if (!blocking && !warnings) {
+			$header.append($('<span class="indicator-pill green">').text(__("All controls passed")));
+		}
+
+		controls.forEach((control) => {
+			const state =
+				control.status !== "Failed"
+					? "passed"
+					: control.level === "Blocking"
+					? "blocking"
+					: "warning";
+			const $row = $(`<div class="vat-control vat-control-${state}">`).appendTo($panel);
+			$row.append('<span class="vat-control-dot"></span>');
+			const $body = $("<div>").appendTo($row);
+			$('<div class="vat-control-title">').text(control.title).appendTo($body);
+			if (control.detail) {
+				$('<div class="vat-control-detail">').text(control.detail).appendTo($body);
+			}
+			if (control.action && frm.doc.docstatus === 0) {
+				$('<a class="vat-control-action">')
+					.text(control.action.label)
+					.on("click", () => {
+						frappe.route_options = control.action.route_options;
+						frappe.set_route(control.action.route);
+					})
+					.appendTo($body);
+			}
+		});
 	},
 
 	add_custom_buttons(frm) {
