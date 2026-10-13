@@ -240,36 +240,29 @@ def warn_posting_in_declared_period(gl_map) -> None:
 	if frappe.get_cached_value("Company", company, "country") != "France":
 		return
 
-	declared_until = frappe.db.get_value("France Tax Settings", company, "vat_declared_until")
-	declared_outside = bool(declared_until and getdate(posting_date) <= getdate(declared_until))
-	declaration = None
-	if not declared_outside:
-		declaration = frappe.db.get_value(
-			"France Tax Declaration Preparation",
-			{
-				"company": company,
-				"docstatus": 1,
-				"period_start": ("<=", posting_date),
-				"period_end": (">=", posting_date),
-			},
-			"name",
-		)
-		if not declaration:
-			return
+	# the opening return of the VAT take-over covers the whole history: it is found here too
+	declaration = frappe.db.get_value(
+		"France Tax Declaration Preparation",
+		{
+			"company": company,
+			"docstatus": 1,
+			"period_start": ("<=", posting_date),
+			"period_end": (">=", posting_date),
+		},
+		"name",
+		order_by="period_end asc",
+	)
+	if not declaration:
+		return
 
 	if _is_entry_of_a_declaration(first):
 		return
 	if not _posts_on_a_vat_account(company, gl_map):
 		return
 
-	if declared_outside:
-		message = _(
-			"The VAT of the entries posted up to {0} was declared outside Dokos: the VAT of this entry will be in no return. Post it at a later date to declare it."
-		).format(frappe.bold(formatdate(declared_until)))
-	else:
-		message = _(
-			"The VAT of this period is already declared in {0}. The VAT of this entry will go to the next return, as a late entry."
-		).format(frappe.bold(declaration))
+	message = _(
+		"The VAT of this period is already declared in {0}. The VAT of this entry will go to the next return, as a late entry."
+	).format(frappe.bold(declaration))
 	frappe.msgprint(message, title=_("VAT period already declared"), indicator="orange")
 
 

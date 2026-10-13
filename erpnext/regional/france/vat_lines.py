@@ -228,6 +228,8 @@ CA12_LINES: dict[str, str] = {
 DECLARATION_TYPE_CA3 = "CA3"
 DECLARATION_TYPE_CA12 = "CA12"
 DECLARATION_TYPE_INSTALMENT = "Instalment"
+#: the take-over of the VAT declared outside Dokos: no form, it stamps the history
+DECLARATION_TYPE_OPENING = "Opening"
 
 
 def get_line_label(line_code: str, form: Form | None = None) -> str:

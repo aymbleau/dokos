@@ -579,6 +579,8 @@ erpnext.patches.dokos.v5_0.refresh_payment_order_execution_status
 erpnext.patches.dokos.v5_0.create_accounting_dimensions_in_subscription_plan_detail
 # @dokos
 erpnext.patches.dokos.v5_0.set_sales_order_collection_figures
+# @dokos
+erpnext.patches.dokos.v5_0.convert_vat_declared_until_to_opening_return
 # Upstream entries go BELOW the dokos block above (see the note further up): every port
 # appends over the last line, and doing that on a dokos entry has already dropped it.
 erpnext.patches.v16_0.recalculate_holiday_list_totals
