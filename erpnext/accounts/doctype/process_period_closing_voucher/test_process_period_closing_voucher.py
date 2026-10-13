@@ -7,7 +7,7 @@ from frappe.utils import flt, today
 
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
 from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
-	create_accounting_journal,
+	create_accounting_journal,  # @dokos
 )
 from erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher import (
 	process_individual_date,
@@ -23,7 +23,6 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 
 	def make_period_closing_voucher(self, posting_date, submit=True):
 		fy = get_fiscal_year(posting_date, company="_Test Company")
-		accounting_journal = create_accounting_journal(self.company)
 		pcv = frappe.get_doc(
 			{
 				"doctype": "Period Closing Voucher",
@@ -34,7 +33,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 				"fiscal_year": fy[0],
 				"closing_account_head": "Retained Earnings - _TC",
 				"remarks": "closing",
-				"accounting_journal_for_closing_voucher": accounting_journal,
+				"accounting_journal_for_closing_voucher": create_accounting_journal(self.company),  # @dokos
 			}
 		)
 		pcv.insert()
@@ -54,18 +53,27 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		ppcv.save()
 		return ppcv
 
-	def set_processing_date_status(self, date, ppcv, rpt_type, parentfield, status):
+	def set_processing_date_status(self, row_name, status):
 		frappe.db.set_value(
 			"Process Period Closing Voucher Detail",
-			{"processing_date": date, "parent": ppcv, "report_type": rpt_type, "parentfield": parentfield},
+			row_name,
 			"status",
 			status,
 		)
 
-	def get_processing_date_closing_balance(self, date, ppcv, rpt_type, parentfield):
+	def get_row_name(self, ppcv_name, rpt_type, parentfield):
+		return frappe.db.get_all(
+			"Process Period Closing Voucher Detail",
+			filters={"parent": ppcv_name, "report_type": rpt_type, "parentfield": parentfield},
+			order_by="report_type, idx",
+			pluck="name",
+			limit=1,
+		)[0]
+
+	def get_processing_date_closing_balance(self, row_name):
 		return frappe.db.get_value(
 			"Process Period Closing Voucher Detail",
-			{"processing_date": date, "parent": ppcv, "report_type": rpt_type, "parentfield": parentfield},
+			row_name,
 			"closing_balance",
 		)
 
@@ -101,6 +109,8 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		return next((x for x in bal if x["account"] == account and x["cost_center"] == cost_center), None)
 
 	def test_opening_balance_double_counting(self):
+		ppcv = self.make_process_pcv()
+		self.assertEqual(self.pcv.is_first_period_closing_voucher(), True)
 		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
 
 		# The test DB may already contain unrelated entries on `today()` for these
@@ -137,24 +147,14 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		jv.save()
 		jv.submit()
 
-		# Create the Process PCV only after posting the journal entries above.
-		# `generate_opening_balances_dates` derives the z_opening_balances date
-		# range from the min/max GL Entry posting_date that exist at creation
-		# time. Posting our `today()`-dated entries first guarantees `today()`
-		# falls within that range, so the opening-balance row we assert on below
-		# always exists - independent of whatever the DB already held.
-		ppcv = self.make_process_pcv()
-		self.assertEqual(self.pcv.is_first_period_closing_voucher(), True)
-
 		# P&L balance: Sales picks up the non-opening JV credit of 120
 		parentfield = "normal_balances"
 		rpt_type = "Profit and Loss"
 		# status has to be set to 'Running' for logic to run
-		self.set_processing_date_status(today(), ppcv.name, rpt_type, parentfield, "Running")
-		process_individual_date(ppcv.name, today(), rpt_type, parentfield)
-		bal = frappe.parse_json(
-			self.get_processing_date_closing_balance(today(), ppcv.name, rpt_type, parentfield)
-		)
+		row_name = self.get_row_name(ppcv.name, rpt_type, parentfield)
+		self.set_processing_date_status(row_name, "Running")
+		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
+		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
 		sales = self.get_balance_row(bal, "Sales - _TC")
 		self.assertIsNotNone(sales)
 		expected_pl = {
@@ -171,11 +171,10 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		# The opening JV's Debtors credit of 10 must NOT be subtracted here, otherwise
 		# the opening balance would be double counted.
 		rpt_type = "Balance Sheet"
-		self.set_processing_date_status(today(), ppcv.name, rpt_type, parentfield, "Running")
-		process_individual_date(ppcv.name, today(), rpt_type, parentfield)
-		bal = frappe.parse_json(
-			self.get_processing_date_closing_balance(today(), ppcv.name, rpt_type, parentfield)
-		)
+		row_name = self.get_row_name(ppcv.name, rpt_type, parentfield)
+		self.set_processing_date_status(row_name, "Running")
+		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
+		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
 		debtors = self.get_balance_row(bal, "Debtors - _TC")
 		self.assertIsNotNone(debtors)
 		expected_bs = {
@@ -191,11 +190,10 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		# Opening balance: only the is_opening="Yes" JV is considered here
 		parentfield = "z_opening_balances"
 		rpt_type = "Balance Sheet"
-		self.set_processing_date_status(today(), ppcv.name, rpt_type, parentfield, "Running")
-		process_individual_date(ppcv.name, today(), rpt_type, parentfield)
-		bal = frappe.parse_json(
-			self.get_processing_date_closing_balance(today(), ppcv.name, rpt_type, parentfield)
-		)
+		row_name = self.get_row_name(ppcv.name, rpt_type, parentfield)
+		self.set_processing_date_status(row_name, "Running")
+		process_individual_date(ppcv.name, row_name, today(), rpt_type, parentfield)
+		bal = frappe.parse_json(self.get_processing_date_closing_balance(row_name))
 		opening_cash = self.get_balance_row(bal, "Cash - _TC")
 		self.assertIsNotNone(opening_cash)
 		expected_opening_cash = {
