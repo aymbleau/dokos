@@ -432,6 +432,7 @@ class MaintenanceSchedule(TransactionBase):
 
 @frappe.whitelist()
 def get_serial_nos_from_schedule(item_code: str, schedule: str):
+	frappe.has_permission("Maintenance Schedule", "read", doc=schedule, throw=True)
 	serial_nos = frappe.db.get_value(
 		"Maintenance Schedule Item", {"parent": schedule, "item_code": item_code}, "serial_no"
 	)
