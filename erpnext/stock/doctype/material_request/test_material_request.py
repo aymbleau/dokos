@@ -1421,7 +1421,7 @@ class TestMaterialRequest(ERPNextTestSuite):
 			page_len=20,
 			filters={"supplier": "_Test Supplier", "company": "_Test Company"},
 		)
-		returned = {row[0] for row in result}
+		returned = {row["name"] for row in result}
 		self.assertIn(mr1.name, returned)
 		self.assertIn(mr2.name, returned)
 
@@ -1436,7 +1436,7 @@ class TestMaterialRequest(ERPNextTestSuite):
 					page_len=20,
 					filters={"supplier": "_Test Supplier", "company": "_Test Company"},
 				)
-				returned = {row[0] for row in result}
+				returned = {row["name"] for row in result}
 				self.assertIn(mr1.name, returned)
 				self.assertIn(mr2.name, returned)
 
