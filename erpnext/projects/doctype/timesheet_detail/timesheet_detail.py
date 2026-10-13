@@ -73,12 +73,13 @@ class TimesheetDetail(Document):
 
 	def update_cost(self, employee: str, currency: str | None = None, exchange_rate: float = 1.0):
 		"""Fill missing rates from the activity cost, then amounts from the rates."""
-		from erpnext.projects.doctype.timesheet.timesheet import _get_activity_cost
+		# @dokos: v5 has no private `_get_activity_cost`; the public function carries the lookup
+		from erpnext.projects.doctype.timesheet.timesheet import get_activity_cost
 
 		self.update_billing_hours()
 		needs_rate = not flt(self.costing_rate) or (self.is_billable and not flt(self.billing_rate))
 		rate = (
-			_get_activity_cost(employee, self.activity_type, currency)
+			get_activity_cost(employee, self.activity_type, currency)
 			if self.activity_type and needs_rate
 			else {}
 		)
