@@ -630,3 +630,28 @@ class TestDokosBundleFollowsSubmitRename(ERPNextTestSuite):
 
 		bundle = si.items[0].serial_and_batch_bundle
 		self.assertEqual(frappe.db.get_value("Serial and Batch Bundle", bundle, "voucher_no"), si.name)
+
+
+class TestDokosMaterialRequestSalesOrderQty(ERPNextTestSuite):
+	"""Dokos does not track Material Request quantities on the Sales Order.
+
+	Upstream rolls ``Material Request Item.stock_qty`` up into ``Sales Order Item.requested_qty``
+	and refuses a request beyond the ordered quantity. Dokos finds that too restrictive: the
+	``status_updater`` is empty and ``on_submit`` never calls ``update_prevdoc_status``. Upstream
+	PR #60446 / MR !12947 extended the call to Subcontracting and put it back live.
+	"""
+
+	def test_status_updater_is_empty(self):
+		self.assertEqual(frappe.new_doc("Material Request").status_updater, [])
+
+	def test_on_submit_does_not_update_the_sales_order(self):
+		from unittest.mock import MagicMock
+
+		from erpnext.stock.doctype.material_request.material_request import MaterialRequest
+
+		for purpose in ("Purchase", "Subcontracting"):
+			with self.subTest(purpose=purpose):
+				doc = MagicMock(material_request_type=purpose)
+				MaterialRequest.on_submit(doc)
+				doc.update_requested_qty.assert_called_once()
+				doc.update_prevdoc_status.assert_not_called()
