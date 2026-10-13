@@ -1534,6 +1534,7 @@ class TestDokosDocumentProviders(ERPNextTestSuite):
 		"SEPA Direct Debits": "Inflow",
 		"Payment Orders": "Outflow",
 		"Unreconciled Journal Entries": "Outflow",
+		"Trade Bills": "Inflow",
 		"PSP Payouts": None,
 		"Employee Advances": None,
 	}

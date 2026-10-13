@@ -38,6 +38,10 @@ def get_providers():
 		SepaDirectDebits,
 	)
 	from erpnext.accounts.cash_flow_forecast.providers.subscriptions import Subscriptions
+	from erpnext.accounts.cash_flow_forecast.providers.trade_bills import (  # @dokos
+		TradeBillsPayable,
+		TradeBillsReceivable,
+	)
 	from erpnext.accounts.cash_flow_forecast.providers.unreconciled_payments import (
 		UnreconciledPayments,
 	)
@@ -46,6 +50,7 @@ def get_providers():
 	providers = {
 		"Inflow": [
 			Receivables,
+			TradeBillsReceivable,  # @dokos: bills at their maturity; Receivables skips their balance
 			# @dokos: runs before the payment-level providers so it can claim the
 			# payment entries of a SEPA file through context.future_payment_entries
 			SepaDirectDebits,
@@ -56,6 +61,7 @@ def get_providers():
 		],
 		"Outflow": [
 			Payables,
+			TradeBillsPayable,  # @dokos
 			PurchaseOrders,
 			RepeatedPurchaseInvoices,
 			UnpaidExpenseClaims,

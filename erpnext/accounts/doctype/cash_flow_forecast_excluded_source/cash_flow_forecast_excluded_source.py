@@ -39,6 +39,7 @@ class CashFlowForecastExcludedSource(Document):
 			"Employee Advances",
 			"Pending Bank Transactions",
 			"Recurring Bank Patterns",
+			"Trade Bills",
 		]
 	# end: auto-generated types
 	pass
