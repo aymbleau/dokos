@@ -12,7 +12,9 @@ goes to the next return, where it must not hide among the operations of the mont
 * a deduction omitted on more than the previous return goes to line 21, as the notice of the
   form asks, and is lost after 31 December of the second year that follows (CGI, annexe II,
   art. 208);
-* the user who posts VAT in a declared period is told so, when the voucher is posted.
+* the user who posts VAT in a declared period is told so, when the voucher is posted;
+* VAT due that was omitted in an earlier year is repaired on the next return up to 4,000 EUR
+  only (BOI-TVA-DECLA-20-20-20-10 § 245). Above, the return of the period is rectified.
 
 The grouping and the text are pure functions. The text is in French: it is sent to the DGFiP.
 """
@@ -39,6 +41,9 @@ CORRESPONDENCE_MAX_LINES = 5
 
 #: A deduction omitted in year N can be made until 31 December of year N + 2.
 DEDUCTION_DEADLINE_YEARS = 2
+
+#: VAT due omitted in an earlier year: the limit of what the next return may repair.
+PRIOR_YEAR_OMISSION_LIMIT = 4000
 
 MONTHS = (
 	"janvier",
@@ -75,6 +80,22 @@ def is_forfeit_deduction(date, period_end) -> bool:
 	if not (date and period_end):
 		return False
 	return getdate(date).year < getdate(period_end).year - DEDUCTION_DEADLINE_YEARS
+
+
+def get_prior_year_omissions(rows: list[dict], year_start) -> float:
+	"""VAT due in the rows dated before ``year_start``, the decreases taken off.
+
+	``rows`` are dicts with ``side``, ``date`` and ``vat_amount``.
+	"""
+	year_start = getdate(year_start)
+	return flt(
+		sum(
+			flt(row.get("vat_amount"))
+			for row in rows
+			if row["side"] == SIDE_COLLECTED and row.get("date") and getdate(row["date"]) < year_start
+		),
+		2,
+	)
 
 
 def group_late_entries(rows: list[dict], period_start, period_end) -> list[dict]:

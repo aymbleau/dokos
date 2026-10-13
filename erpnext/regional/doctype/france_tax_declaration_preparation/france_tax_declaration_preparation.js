@@ -14,6 +14,7 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 
 	refresh(frm) {
 		frm.trigger("set_status_indicator");
+		frm.trigger("set_rectificative_intro");
 		frm.trigger("add_custom_buttons");
 		frm.trigger("render_controls");
 		frm.trigger("render_late_entries");
@@ -58,6 +59,17 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 		if (frm.doc.status) {
 			frm.page.set_indicator(__(frm.doc.status), erpnext.dokos.ui.indicator_color(frm.doc.status));
 		}
+	},
+
+	set_rectificative_intro(frm) {
+		if (!frm.doc.is_rectificative || !frm.doc.rectifies) return;
+		frm.set_intro(
+			__(
+				"Rectificative return: it replaces {0} and holds every amount of the period. Its entry and its payment are for the difference only.",
+				[frappe.utils.get_form_link(frm.doctype, frm.doc.rectifies, true)]
+			),
+			"blue"
+		);
 	},
 
 	// The results of the controls, the failed ones first. A failed blocking control stops the
@@ -110,11 +122,39 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 				$('<a class="vat-control-action">')
 					.text(control.action.label)
 					.on("click", () => {
+						if (control.action.method) {
+							frm.events[control.action.method](frm);
+							return;
+						}
 						frappe.route_options = control.action.route_options;
 						frappe.set_route(control.action.route);
 					})
 					.appendTo($body);
 			}
+		});
+	},
+
+	// VAT due of an earlier year above the limit: one draft rectificative return per period.
+	make_rectificative_returns(frm) {
+		frappe.call({ method: "make_rectificative_returns", doc: frm.doc, freeze: true }).then((res) => {
+			const { returns = [], not_declared = [] } = res.message || {};
+			const messages = [];
+			if (returns.length) {
+				const links = returns.map((name) => frappe.utils.get_form_link(frm.doctype, name, true));
+				messages.push(
+					__("Rectificative returns to check and declare: {0}. Then prepare this return again.", [
+						links.join(", "),
+					])
+				);
+			}
+			if (not_declared.length) {
+				messages.push(
+					__("No return is declared for {0}: declare these periods with an ordinary return.", [
+						not_declared.join(", "),
+					])
+				);
+			}
+			frappe.msgprint({ title: __("Rectificative returns"), message: messages.join("<br><br>") });
 		});
 	},
 
@@ -208,6 +248,18 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 				});
 			});
 		}
+
+		frm.add_custom_button(__("Create rectificative return"), () => {
+			frappe
+				.call({
+					method: "erpnext.regional.doctype.france_tax_declaration_preparation.france_tax_declaration_preparation.make_rectificative_return",
+					args: { name: frm.doc.name },
+					freeze: true,
+				})
+				.then((res) => {
+					if (res.message) frappe.set_route("Form", frm.doctype, res.message.name);
+				});
+		});
 
 		if (frm.doc.status !== "Paid") {
 			frm.add_custom_button(__("Mark as paid"), () => {
