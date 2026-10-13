@@ -231,7 +231,7 @@ def refresh_scorecards():
 		# job timeout and starve the other daily_maintenance tasks. make_all_scorecards is a
 		# Document method (also @dokos) that persists the recomputed score via self.save().
 		# One job per scorecard also isolates failures (what upstream #59869 does with a savepoint).
-		# PR #55709 and PR #59869 each reverted this to a synchronous module-level function.
+		# PR #55709, PR #59869 and PR #59935 each reverted this to a synchronous module-level function.
 		# Keep the backgrounded enqueue and do not reintroduce the duplicate.
 		frappe.enqueue_doc("Supplier Scorecard", sc_name, "make_all_scorecards", queue="long", timeout=3600)
 
