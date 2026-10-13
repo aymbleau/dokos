@@ -120,3 +120,25 @@ class TestVatCatalogue(ERPNextTestSuite):
 		by_key = {row["key"]: row for row in data["boxes"]}
 		by_key["23"]["formula"]["add"].append("25")
 		self.assertTrue(any("circular" in p for p in check_form(Form(data))))
+
+	def test_ca3_2026_places_every_amount_on_the_official_form(self):
+		form = get_form(FORM_CA3, "2026-06-30")
+		self.assertTrue(form.print)
+		for box in form.boxes:
+			if box.get("kind") == "amount":
+				self.assertIn("print", box, box.key)
+		# a rate line has its base and its tax on one row, the tax on the right
+		base, tax = form.get("08-base")["print"], form.get("08-tax")["print"]
+		self.assertEqual((base["page"], base["y"]), (tax["page"], tax["y"]))
+		self.assertLess(base["x"], tax["x"])
+
+	def test_check_form_reports_a_broken_print_position(self):
+		data = copy.deepcopy(get_form(FORM_CA3).data)
+		by_key = {row["key"]: row for row in data["boxes"]}
+		del by_key["A1"]["print"]
+		by_key["16"]["print"]["page"] = 9
+		data["print"]["fields"]["company_name"].pop("width")
+		problems = check_form(Form(data))
+		self.assertTrue(any("A1: no print position" in p for p in problems), problems)
+		self.assertTrue(any("16: print page 9" in p for p in problems), problems)
+		self.assertTrue(any("company_name: a block needs" in p for p in problems), problems)

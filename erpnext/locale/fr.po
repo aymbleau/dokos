@@ -96634,3 +96634,15 @@ msgstr "Chiffre d'affaires du grand livre"
 
 msgid "Turnover reconciliation"
 msgstr "Rapprochement du chiffre d'affaires"
+
+msgid "Print the CERFA"
+msgstr "Imprimer le CERFA"
+
+msgid "Only a CA3 return can be printed on the CERFA form."
+msgstr "Seule une déclaration CA3 peut être imprimée sur le formulaire CERFA."
+
+msgid "The official form {0} of {1} is not available for printing."
+msgstr "Le formulaire officiel {0} de {1} n'est pas disponible à l'impression."
+
+msgid "The return has an amount to be allocated. Put it on a line of the form before you print it."
+msgstr "La déclaration contient un montant à ventiler. Placez-le sur une ligne du formulaire avant de l'imprimer."

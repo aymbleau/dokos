@@ -56,7 +56,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
-from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, Form, get_form
+from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, Form, get_form, round_to_euro
 
 # --- operation lines (base only) -------------------------------------------------------
 LINE_A1 = "A1"
@@ -386,6 +386,26 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 	values = form.evaluate(inputs, additions={LINE_16: unmapped[1]})
 	_balance_rounded_bases(form, values)
 	return frappe._dict(form=form, amounts=values, unmapped=unmapped)
+
+
+def get_box_amounts(form: Form, lines) -> dict[str, int]:
+	"""The amount of each box of ``form``, from the stored lines of a declaration.
+
+	The reverse of :func:`build_lines`: a rate line gives its base and its tax box, any other line
+	the one box of its code. A print or an export reads the lines, so it shows what the return
+	holds, not a new computation. The "to be allocated" line has no box and is left out.
+	"""
+	amounts = {}
+	for line in lines:
+		code = line.get("line_code")
+		if form.get(f"{code}-base"):
+			amounts[f"{code}-base"] = round_to_euro(line.get("base_amount"))
+			amounts[f"{code}-tax"] = round_to_euro(line.get("tax_amount"))
+		elif box := form.get(code or ""):
+			amounts[code] = round_to_euro(
+				line.get("base_amount") if is_base_box(box) else line.get("tax_amount")
+			)
+	return amounts
 
 
 def is_base_box(box) -> bool:
