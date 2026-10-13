@@ -325,6 +325,12 @@ Stock / product bundle
   PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError)
                                                             -> serial_no_and_batch_traceability/test_serial_no_and_batch_traceability.py
   (test_backward_trace_survives_cyclic_bom)
+- Material Request never tracks its quantities on the Sales Order: empty status_updater and
+  no update_prevdoc_status() on submit, so several MRs can be made against one SO (upstream
+  PR #60446 / MR !12947 put the call back live for Purchase and Subcontracting)
+                                                            -> HERE (TestDokosMaterialRequestSalesOrderQty)
+  + stock/doctype/material_request/test_material_request.py
+  (test_subcontracting_requested_qty_from_sales_order, test_get_remaining_qty_from_sales_order)
 
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
@@ -1198,6 +1204,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBundleFollowsSubmitRename,
 	TestDokosGetItemDetailsPermission,
 	TestDokosItemFormLayout,
+	TestDokosMaterialRequestSalesOrderQty,
 	TestDokosPerpetualInventoryDefault,
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
@@ -1291,6 +1298,7 @@ __all__ = [
 	"TestDokosLinkOpenEventsUsesReference",
 	"TestDokosMapperArgsSlot",
 	"TestDokosMapperSpecificities",
+	"TestDokosMaterialRequestSalesOrderQty",
 	"TestDokosNameAfterSubmit",
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
