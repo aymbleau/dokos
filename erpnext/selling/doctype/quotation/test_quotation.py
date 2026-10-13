@@ -1522,6 +1522,39 @@ class TestQuotation(ERPNextTestSuite):
 		quotation.reload()
 		self.assertEqual(quotation.status, "Open")
 
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
+	def test_delivery_based_term_reaches_the_sales_order(self):
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+		from erpnext.selling.doctype.quotation.mapper import make_sales_order
+
+		quotation = make_quotation(qty=10, rate=1000, do_not_submit=1)
+		quotation.update(
+			{"payment_terms_template": make_deposit_and_delivery_template(), "payment_schedule": []}
+		)
+		quotation.save()
+		quotation.submit()
+
+		# a quotation has no delivery date: the term is counted from its own date
+		self.assertEqual(
+			getdate(quotation.payment_schedule[1].due_date), getdate(add_days(quotation.transaction_date, 30))
+		)
+
+		sales_order = make_sales_order(quotation.name)
+		delivery_date = add_days(sales_order.transaction_date, 45)
+		sales_order.delivery_date = delivery_date
+		for item in sales_order.items:
+			item.delivery_date = delivery_date
+		sales_order.save()
+
+		self.assertEqual(
+			getdate(sales_order.payment_schedule[0].due_date), getdate(sales_order.transaction_date)
+		)
+		self.assertEqual(
+			getdate(sales_order.payment_schedule[1].due_date), getdate(add_days(delivery_date, 30))
+		)
+
 	@ERPNextTestSuite.change_settings(
 		"Accounts Settings",
 		{"automatically_fetch_payment_terms": 1},

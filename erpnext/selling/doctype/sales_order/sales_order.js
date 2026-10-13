@@ -65,6 +65,7 @@ frappe.ui.form.on("Sales Order", {
 				frappe.model.set_value(d.doctype, d.name, "delivery_date", frm.doc.delivery_date);
 			});
 		}
+		frm.cscript.recalculate_delivery_based_terms(); // @dokos
 	},
 	transaction_date(frm) {
 		prevent_past_delivery_dates(frm);

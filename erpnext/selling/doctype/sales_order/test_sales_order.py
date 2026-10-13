@@ -2669,6 +2669,73 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(so.payment_terms_template, si.payment_terms_template)
 		compare_payment_schedules(self, so, si)
 
+	def make_order_with_delivery_terms(self, delivery_in_days=60):
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		so = make_sales_order(do_not_save=True)
+		so.payment_terms_template = make_deposit_and_delivery_template()
+		self.set_delivery_date(so, add_days(so.transaction_date, delivery_in_days))
+		so.save()
+		return so
+
+	def set_delivery_date(self, so, delivery_date):
+		so.delivery_date = delivery_date
+		for item in so.items:
+			item.delivery_date = delivery_date
+
+	def test_payment_terms_counted_from_delivery_date(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=60)
+
+		deposit, balance = so.payment_schedule
+		self.assertEqual(getdate(deposit.due_date), getdate(so.transaction_date))
+		self.assertEqual(getdate(balance.due_date), getdate(add_days(so.transaction_date, 90)))
+		self.assertEqual(balance.count_from_delivery_date, 1)
+
+		# the balance follows the delivery date, the deposit stays on the order date
+		self.set_delivery_date(so, add_days(so.transaction_date, 20))
+		so.save()
+		self.assertEqual(getdate(so.payment_schedule[0].due_date), getdate(so.transaction_date))
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), getdate(add_days(so.transaction_date, 50)))
+
+	def test_payment_terms_follow_delivery_date_after_submit(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=20)
+		so.submit()
+
+		so.reload()
+		self.set_delivery_date(so, add_days(so.transaction_date, 40))
+		so.save()
+
+		so.reload()
+		self.assertEqual(getdate(so.payment_schedule[0].due_date), getdate(so.transaction_date))
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), getdate(add_days(so.transaction_date, 70)))
+
+	def test_manually_dated_term_ignores_delivery_date(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=20)
+
+		# editing a due date in the form clears the rule of the row
+		manual_date = getdate(add_days(so.transaction_date, 7))
+		so.payment_schedule[1].due_date = manual_date
+		so.payment_schedule[1].due_date_based_on = ""
+		self.set_delivery_date(so, add_days(so.transaction_date, 40))
+		so.save()
+
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), manual_date)
+
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
+	def test_invoice_terms_counted_from_posting_date_not_delivery_date(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=60)
+		so.submit()
+
+		si = make_sales_invoice(so.name)
+		si.insert()
+
+		self.assertEqual(len(si.payment_schedule), 2)
+		self.assertEqual(getdate(si.payment_schedule[0].due_date), getdate(si.posting_date))
+		self.assertEqual(getdate(si.payment_schedule[1].due_date), getdate(add_days(si.posting_date, 30)))
+		self.assertFalse(si.payment_schedule[1].count_from_delivery_date)
+
 	def test_zero_amount_sales_order_billing_status(self):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 

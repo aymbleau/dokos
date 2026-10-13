@@ -692,6 +692,10 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		self.validate_drop_ship()
 		self.validate_supplier_after_submit()
 		self.validate_delivery_date()
+		# @dokos: payment terms counted from the delivery date follow its change
+		from erpnext.accounts.services.payment_schedule import PaymentScheduleService
+
+		PaymentScheduleService(self).sync_due_dates_after_submit()
 
 	def validate_supplier_after_submit(self):
 		"""Check that supplier is the same after submit if PO is already made"""

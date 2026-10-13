@@ -50222,6 +50222,12 @@ msgstr "À cette date"
 msgid "On Track"
 msgstr "A l'heure"
 
+#. Description of the count_from_delivery_date (Check) field in DocType
+#. 'Payment Term'
+#: erpnext/accounts/doctype/payment_term/payment_term.json
+msgid "On a Sales Order or a Purchase Order, the due date is calculated from the expected delivery date instead of the order date. Invoices always use the invoice date."
+msgstr "Sur une commande client ou une commande fournisseur, la date d'échéance est calculée à partir de la date de livraison prévue au lieu de la date de commande. Les factures utilisent toujours la date de facture."
+
 #: erpnext/accounts/general_ledger.py:850
 msgid "On cancellation of "
 msgstr "A l'annulation de"
@@ -50244,6 +50250,18 @@ msgstr "En attente"
 #: payments_hub/src/components/ReadinessChips.vue:13
 msgid "On hold until {0}"
 msgstr "Bloquée jusqu'au {0}"
+
+#. Label of the count_from_delivery_date (Check) field in DocType 'Payment
+#. Schedule'
+#. Label of the count_from_delivery_date (Check) field in DocType 'Payment
+#. Term'
+#. Label of the count_from_delivery_date (Check) field in DocType 'Payment
+#. Terms Template Detail'
+#: erpnext/accounts/doctype/payment_schedule/payment_schedule.json
+#: erpnext/accounts/doctype/payment_term/payment_term.json
+#: erpnext/accounts/doctype/payment_terms_template_detail/payment_terms_template_detail.json
+msgid "On orders, count from the delivery date"
+msgstr "Sur les commandes, compter à partir de la date de livraison"
 
 #. Description of the 'Excluded Fee' (Currency) field in DocType 'Bank
 #. Transaction'

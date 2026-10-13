@@ -1238,6 +1238,33 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		bo.load_from_db()
 		self.assertEqual(bo.items[0].ordered_qty, 5)
 
+	def test_payment_terms_counted_from_schedule_date(self):
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		po = create_purchase_order(do_not_save=True)
+		po.payment_terms_template = make_deposit_and_delivery_template()
+		required_by = add_days(po.transaction_date, 45)
+		po.schedule_date = required_by
+		for item in po.items:
+			item.schedule_date = required_by
+		po.save()
+
+		self.assertEqual(getdate(po.payment_schedule[0].due_date), getdate(po.transaction_date))
+		self.assertEqual(getdate(po.payment_schedule[1].due_date), getdate(add_days(required_by, 30)))
+
+		po.submit()
+		po.reload()
+		required_by = add_days(po.transaction_date, 60)
+		for item in po.items:
+			item.schedule_date = required_by
+		po.save()
+
+		po.reload()
+		self.assertEqual(getdate(po.payment_schedule[0].due_date), getdate(po.transaction_date))
+		self.assertEqual(getdate(po.payment_schedule[1].due_date), getdate(add_days(required_by, 30)))
+
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
 	def test_payment_terms_are_fetched_when_creating_purchase_invoice(self):
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import (

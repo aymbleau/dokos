@@ -10,6 +10,10 @@ from frappe.utils import DateTimeLikeObject, add_days, add_months, cint, cstr, f
 from erpnext import _refuse
 from erpnext.accounts.party import get_party_account_currency
 
+# @dokos: orders whose payment terms can be counted from the expected delivery date,
+# with the field holding that date
+ORDER_DOCTYPES_WITH_DELIVERY_DATE = {"Sales Order": "delivery_date", "Purchase Order": "schedule_date"}
+
 
 class PaymentScheduleService:
 	def __init__(self, doc):
@@ -66,7 +70,11 @@ class PaymentScheduleService:
 					doc.ignore_default_payment_terms_template = 1
 			elif doc.get("payment_terms_template"):
 				data = _get_payment_terms(
-					doc.payment_terms_template, posting_date, grand_total, base_grand_total
+					doc.payment_terms_template,
+					posting_date,
+					grand_total,
+					base_grand_total,
+					delivery_date=get_order_delivery_date(doc),
 				)
 				for item in data:
 					doc.append("payment_schedule", item)
@@ -112,6 +120,57 @@ class PaymentScheduleService:
 				po_or_so, doctype, grand_total, base_grand_total, automatically_fetch_payment_terms
 			)
 			doc.ignore_default_payment_terms_template = 1
+
+		# @dokos: terms counted from the delivery date follow the order's delivery date
+		self.sync_due_dates_with_delivery_date()
+
+	def sync_due_dates_with_delivery_date(self) -> list:
+		"""@dokos: Date the terms counted from the delivery date on an order.
+
+		A Payment Term can ask to be counted, on a Sales Order or a Purchase Order, from
+		the expected delivery date instead of the order date: the invoice is issued at
+		delivery, so this is when the credit period really starts. A deposit due at order
+		keeps the order date. The schedule rows are only built once, so they are re-dated
+		here whenever the delivery date moves.
+
+		A row whose due date was edited by hand has lost its ``due_date_based_on`` rule and
+		is left alone. Returns the rows that were changed.
+		"""
+		doc = self.doc
+		if doc.doctype not in ORDER_DOCTYPES_WITH_DELIVERY_DATE:
+			return []
+
+		delivery_date = get_order_delivery_date(doc)
+		if not delivery_date:
+			return []
+
+		changed = []
+		for row in doc.get("payment_schedule"):
+			if not (row.get("count_from_delivery_date") and row.get("due_date_based_on")):
+				continue
+
+			due_date = get_due_date(row, delivery_date)
+			discount_date = row.discount_date
+			if flt(row.discount) and row.get("discount_validity_based_on"):
+				discount_date = get_discount_date(row, delivery_date)
+
+			if _same_date(row.due_date, due_date) and _same_date(row.discount_date, discount_date):
+				continue
+
+			row.due_date = due_date
+			row.discount_date = discount_date
+			changed.append(row)
+
+		return changed
+
+	def sync_due_dates_after_submit(self) -> None:
+		"""@dokos: Re-date the terms when the delivery date of a submitted order changes.
+
+		The delivery date can be changed after submission, the payment schedule cannot:
+		the rows are written directly so that the update-after-submit check accepts them.
+		"""
+		for row in self.sync_due_dates_with_delivery_date():
+			row.db_set({"due_date": row.due_date, "discount_date": row.discount_date}, update_modified=False)
 
 	def get_order_details(self) -> tuple:
 		doc = self.doc
@@ -177,6 +236,11 @@ class PaymentScheduleService:
 					payment_schedule["due_date_based_on"] = schedule.due_date_based_on
 					payment_schedule["credit_days"] = cint(schedule.credit_days)
 					payment_schedule["credit_months"] = cint(schedule.credit_months)
+					# @dokos: only an order counts a term from its delivery date
+					if doc.doctype in ORDER_DOCTYPES_WITH_DELIVERY_DATE:
+						payment_schedule["count_from_delivery_date"] = cint(
+							schedule.get("count_from_delivery_date")
+						)
 
 				if schedule.discount_validity_based_on:
 					payment_schedule["discount_date"] = get_discount_date(schedule, posting_date)
@@ -385,6 +449,27 @@ class PaymentScheduleService:
 		self.validate_payment_schedule_amount()
 
 
+def get_order_delivery_date(doc):
+	"""@dokos: Expected delivery date of an order, None for any other document.
+
+	Read from the items because the header date is only aligned on them later in the
+	validation: the latest item date on a Sales Order, the earliest on a Purchase Order.
+	"""
+	fieldname = ORDER_DOCTYPES_WITH_DELIVERY_DATE.get(doc.doctype)
+	if not fieldname:
+		return None
+
+	item_dates = [getdate(d.get(fieldname)) for d in doc.get("items") or [] if d.get(fieldname)]
+	if item_dates:
+		return max(item_dates) if doc.doctype == "Sales Order" else min(item_dates)
+
+	return getdate(doc.get(fieldname)) if doc.get(fieldname) else None
+
+
+def _same_date(first, second) -> bool:
+	return (getdate(first) if first else None) == (getdate(second) if second else None)
+
+
 def linked_order_has_payment_terms_template(po_or_so, doctype) -> str | None:
 	return frappe.get_value(doctype, po_or_so, "payment_terms_template")
 
@@ -400,6 +485,7 @@ def get_payment_terms(
 	grand_total: float | None = None,
 	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
+	delivery_date: DateTimeLikeObject | None = None,
 ) -> list:
 	if terms_template:
 		terms_template = cstr(terms_template)
@@ -407,7 +493,9 @@ def get_payment_terms(
 			"Payment Terms Template", "read", doc=terms_template
 		):
 			_refuse()
-	return _get_payment_terms(terms_template, posting_date, grand_total, base_grand_total, bill_date)
+	return _get_payment_terms(
+		terms_template, posting_date, grand_total, base_grand_total, bill_date, delivery_date
+	)
 
 
 def _get_payment_terms(
@@ -416,6 +504,7 @@ def _get_payment_terms(
 	grand_total: float | None = None,
 	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
+	delivery_date: DateTimeLikeObject | None = None,
 ) -> list:
 	if not terms_template:
 		return
@@ -424,7 +513,9 @@ def _get_payment_terms(
 	schedule = []
 	for d in terms_doc.get("terms"):
 		d = frappe._dict(d.as_dict())
-		term_details = get_payment_term_details(d, posting_date, grand_total, base_grand_total, bill_date)
+		term_details = get_payment_term_details(
+			d, posting_date, grand_total, base_grand_total, bill_date, delivery_date
+		)
 		schedule.append(term_details)
 
 	return schedule
@@ -437,6 +528,7 @@ def get_payment_term_details(
 	grand_total: float | None = None,
 	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
+	delivery_date: DateTimeLikeObject | None = None,
 ) -> frappe._dict:
 	term_details = frappe._dict()
 	if isinstance(term, str):
@@ -457,6 +549,7 @@ def get_payment_term_details(
 		"due_date_based_on",
 		"credit_days",
 		"credit_months",
+		"count_from_delivery_date",
 		"discount_validity_based_on",
 		"discount_validity",
 	]:
@@ -468,7 +561,11 @@ def get_payment_term_details(
 	term_details.base_outstanding = term_details.base_payment_amount
 
 	has_discount = flt(term.get("discount"))  # @dokos: no discount_date without a discount
-	if bill_date:
+	if delivery_date and cint(term.get("count_from_delivery_date")):
+		# @dokos: on an order, this term is counted from the expected delivery date
+		term_details.due_date = get_due_date(term, delivery_date)
+		term_details.discount_date = get_discount_date(term, delivery_date) if has_discount else None
+	elif bill_date:
 		term_details.due_date = get_due_date(term, bill_date)
 		term_details.discount_date = get_discount_date(term, bill_date) if has_discount else None
 	elif posting_date:
