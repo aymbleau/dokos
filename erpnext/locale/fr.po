@@ -96393,3 +96393,96 @@ msgstr "La TVA des factures pas encore réglées"
 
 msgid "Give the end of the last period declared outside Dokos."
 msgstr "Indiquez la fin de la dernière période déclarée hors Dokos."
+
+msgid "{0} entries are marked as declared outside Dokos."
+msgstr "{0} écritures sont marquées comme déclarées hors Dokos."
+
+msgid "{0} VAT entries were in no Dokos return at {1}."
+msgstr "{0} écritures de TVA n'étaient dans aucune déclaration Dokos au {1}."
+
+msgid "{0} vouchers are left out: the first return takes them as late entries."
+msgstr "{0} pièces sont laissées de côté : la première déclaration les reprend comme écritures tardives."
+
+msgid "{0} was declared after the VAT take-over. Cancel the returns made after it first."
+msgstr "{0} a été déclarée après la reprise de TVA. Annulez d'abord les déclarations faites après la reprise."
+
+msgid "Balances the declared history leaves on the VAT accounts"
+msgstr "Soldes que l'historique déclaré laisse sur les comptes de TVA"
+
+msgid "Create the opening return"
+msgstr "Créer la déclaration d'ouverture"
+
+msgid "Open the opening return"
+msgstr "Ouvrir la déclaration d'ouverture"
+
+msgid "Propose the clearing entry"
+msgstr "Proposer l'écriture de régularisation"
+
+msgid "Take-over report"
+msgstr "Rapport de reprise"
+
+msgid "The declared history leaves no balance on the VAT accounts."
+msgstr "L'historique déclaré ne laisse aucun solde sur les comptes de TVA."
+
+msgid "There is nothing to clear: the declared history leaves no balance on the VAT accounts."
+msgstr "Il n'y a rien à régulariser : l'historique déclaré ne laisse aucun solde sur les comptes de TVA."
+
+msgid "The VAT credit carried forward cannot be negative."
+msgstr "Le crédit de TVA à reporter ne peut pas être négatif."
+
+msgid "The VAT take-over is not a return: it cannot be rectified."
+msgstr "La reprise de TVA n'est pas une déclaration : elle ne peut pas être rectifiée."
+
+msgid "The VAT take-over of {0} is already in {1}."
+msgstr "La reprise de TVA de {0} est déjà dans {1}."
+
+msgid "VAT credit carried forward: {0}. The ledger holds {1} at {2}."
+msgstr "Crédit de TVA à reporter : {0}. Le grand livre porte {1} au {2}."
+
+msgid "VAT take-over at {0}"
+msgstr "Reprise de TVA au {0}"
+
+msgid "Vouchers never declared, row #{0}: {1} is already in the list."
+msgstr "Pièces jamais déclarées, ligne n° {0} : {1} est déjà dans la liste."
+
+msgid "VAT take-over: when you submit, every VAT entry up to {0} is marked as declared outside Dokos, except the vouchers listed below. The credit carried forward is line 22 of the first return. Nothing is booked."
+msgstr "Reprise de TVA : à la validation, chaque écriture de TVA jusqu'au {0} est marquée comme déclarée hors Dokos, sauf les pièces listées ci-dessous. Le crédit à reporter est la ligne 22 de la première déclaration. Rien n'est comptabilisé."
+
+msgid "A balance is normal when the entry of the last return is booked after {0}. If no return explains it, propose the clearing entry and review it: it is a draft."
+msgstr "Un solde est normal quand l'écriture de la dernière déclaration est comptabilisée après le {0}. Si aucune déclaration ne l'explique, proposez l'écriture de régularisation et vérifiez-la : c'est un brouillon."
+
+msgid "They were declared outside Dokos, or never declared. The opening return stamps them as declared, except the vouchers you leave out of it."
+msgstr "Elles ont été déclarées hors Dokos, ou jamais déclarées. La déclaration d'ouverture les marque comme déclarées, sauf les pièces que vous laissez de côté."
+
+msgid "{0} already declares the period that starts on {1}. The VAT take-over ends before this date."
+msgstr "{0} déclare déjà la période qui commence le {1}. La reprise de TVA se termine avant cette date."
+
+msgid "Vouchers never declared, row #{0}: {1} has no entry up to {2} that waits for a return."
+msgstr "Pièces jamais déclarées, ligne n° {0} : {1} n'a aucune écriture jusqu'au {2} en attente de déclaration."
+
+msgid "VAT take-over {0}: clearing of the VAT accounts at {1}"
+msgstr "Reprise de TVA {0} : régularisation des comptes de TVA au {1}"
+
+msgid "The VAT of the periods up to {0} was declared outside Dokos (see the VAT take-over). Choose a period ending after this date."
+msgstr "La TVA des périodes jusqu'au {0} a été déclarée hors Dokos (voir la reprise de TVA). Choisissez une période se terminant après cette date."
+
+msgid "CA3 (reel normal), CA12 (reel simplifie), an instalment of the regime simplifie, or the opening return of the VAT declared outside Dokos."
+msgstr "CA3 (réel normal), CA12 (réel simplifié), un acompte du régime simplifié, ou la déclaration d'ouverture de la TVA déclarée hors Dokos."
+
+msgid "VAT Take-over"
+msgstr "Reprise de TVA"
+
+msgid "Vouchers dated up to the end of the period whose VAT was never declared. The opening return leaves them out: the first return made in Dokos takes them as late entries."
+msgstr "Pièces datées jusqu'à la fin de la période dont la TVA n'a jamais été déclarée. La déclaration d'ouverture les laisse de côté : la première déclaration faite dans Dokos les reprend comme écritures tardives."
+
+msgid "Vouchers Never Declared"
+msgstr "Pièces jamais déclarées"
+
+msgid "Take-over Report"
+msgstr "Rapport de reprise"
+
+msgid "VAT of the voucher that no return declared: collected VAT less deductible VAT."
+msgstr "TVA de la pièce qu'aucune déclaration n'a déclarée : TVA collectée moins TVA déductible."
+
+msgid "VAT Not Declared"
+msgstr "TVA non déclarée"
