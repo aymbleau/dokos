@@ -40,6 +40,12 @@ from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 from erpnext.regional.france.vat_accounts import REFUND_POLICY_REQUEST
 from erpnext.regional.france.vat_controls import check_amounts, get_blocking
+from erpnext.regional.france.vat_late_entries import (
+	build_correspondence,
+	group_late_entries,
+	is_forfeit_deduction,
+	is_omitted_deduction,
+)
 from erpnext.regional.france.vat_lines import (
 	CA12_LINES,
 	DECLARATION_TYPE_CA12,
@@ -771,6 +777,112 @@ class TestVatControls(ERPNextTestSuite):
 		self.assert_failed(self.controls(period_end="2024-03-31"), "millesime", level="Warning")
 
 
+class TestVatLateEntries(ERPNextTestSuite):
+	"""The grouping of the late entries and their mention, without the database."""
+
+	def groups(self, rows, period_start="2025-04-01", period_end="2025-04-30"):
+		return group_late_entries(rows, period_start, period_end)
+
+	def row(self, side, date, vat, base=0.0, rate=20.0, account_number=None):
+		return {
+			"side": side,
+			"date": date,
+			"tax_rate": rate,
+			"taxable_amount": base,
+			"vat_amount": vat,
+			"account_number": account_number,
+		}
+
+	def test_late_entries_are_grouped_per_month_side_and_rate(self):
+		groups = self.groups(
+			[
+				self.row("collected", "2025-03-28", 200, base=1000),
+				self.row("collected", "2025-03-30", 100, base=500),
+				self.row("collected", "2025-03-30", 55, base=1000, rate=5.5),
+				self.row("deductible", "2025-03-30", 84, account_number="445660"),
+				# of the period: not late
+				self.row("collected", "2025-04-02", 999, base=4995),
+			]
+		)
+		self.assertEqual(len(groups), 3)
+		first = groups[0]
+		self.assertEqual(
+			(first["year"], first["month"], first["side"], first["tax_rate"]), (2025, 3, "collected", 20.0)
+		)
+		self.assertEqual((first["base_amount"], first["tax_amount"], first["count"]), (1500.0, 300.0, 2))
+		self.assertEqual(first["line_code"], "08")
+		self.assertEqual(groups[1]["line_code"], "09")
+		self.assertEqual(groups[2]["line_code"], "20")
+
+	def test_the_mention_for_the_correspondence_is_generated(self):
+		text = build_correspondence(
+			self.groups(
+				[
+					self.row("collected", "2025-03-28", 200, base=1000),
+					self.row("collected", "2025-03-30", 55, base=1000, rate=5.5),
+					self.row("deductible", "2025-03-30", 84, account_number="445660"),
+					self.row("collected", "2025-02-10", -20, base=-100),
+					self.row("collected", "2025-03-12", 0, base=3000, rate=0),
+				]
+			)
+		)
+		self.assertEqual(
+			text.split("\n"),
+			[
+				"Diminution de recettes de février 2025 : base 100 €, TVA 20 €.",
+				"Opérations non taxées omises de mars 2025 : base 3 000 €.",
+				"Recettes omises de mars 2025 : base 1 000 €, TVA 200 € au taux de 20 %, ligne 08.",
+				"Recettes omises de mars 2025 : base 1 000 €, TVA 55 € au taux de 5,5 %, ligne 09.",
+				"TVA déductible omise de mars 2025 : 84 €, ligne 20.",
+			],
+		)
+
+	def test_the_mention_fits_the_five_lines_of_the_frame(self):
+		rows = [self.row("collected", f"2025-0{month}-15", 200, base=1000) for month in (1, 2, 3)]
+		rows += [
+			self.row("deductible", f"2025-0{month}-15", 50, account_number="445660") for month in (1, 2, 3)
+		]
+		text = build_correspondence(self.groups(rows, "2025-04-01", "2025-04-30"))
+		self.assertEqual(
+			text.split("\n"),
+			[
+				"Recettes omises de janvier 2025 à mars 2025 : base 3 000 €, TVA 600 €, ligne 08.",
+				"TVA déductible omise de janvier 2025 à mars 2025 : 150 €.",
+			],
+		)
+
+	def test_a_deduction_older_than_the_previous_period_is_an_omission(self):
+		# April return: March is the previous period, February is older
+		self.assertFalse(is_omitted_deduction("2025-03-31", "2025-04-01", "2025-04-30"))
+		self.assertTrue(is_omitted_deduction("2025-02-28", "2025-04-01", "2025-04-30"))
+		# quarterly return: the previous quarter starts on 1 January
+		self.assertFalse(is_omitted_deduction("2025-01-01", "2025-04-01", "2025-06-30"))
+		self.assertTrue(is_omitted_deduction("2024-12-31", "2025-04-01", "2025-06-30"))
+
+		groups = self.groups([self.row("deductible", "2025-02-10", 84, account_number="445660")])
+		self.assertEqual(groups[0]["line_code"], "21")
+
+	def test_the_right_to_deduct_ends_two_years_after_the_omission(self):
+		self.assertFalse(is_forfeit_deduction("2023-01-01", "2025-04-30"))
+		self.assertTrue(is_forfeit_deduction("2022-12-31", "2025-04-30"))
+
+	def test_the_mention_reads_as_french(self):
+		text = build_correspondence(
+			self.groups(
+				[self.row("collected", "2025-04-10", 60), self.row("collected", "2025-08-10", 40)],
+				"2025-09-01",
+				"2025-09-30",
+			)
+		)
+		self.assertEqual(
+			text.split("\n"),
+			[
+				"Recettes omises d'avril 2025 : TVA 60 € au taux de 20 %, ligne 08.",
+				"Recettes omises d'août 2025 : TVA 40 € au taux de 20 %, ligne 08.",
+			],
+		)
+
+
 class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 	COMPANY = "_Test VAT Declaration Company"
 
@@ -1065,6 +1177,106 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		april = self.make_declaration("2025-04-01")
 		self.assertEqual(flt(april.collected_total, 2), 60.0)
 		self.assertEqual(april.late_entries_count, 1, "the March entry must be flagged as late")
+
+	def test_the_late_entries_are_listed_apart_with_their_mention(self):
+		self.collect_vat("2025-03-15", 200)
+		self.make_declaration("2025-03-01", submit=True)
+		self.collect_vat("2025-03-28", 60)
+		self.deduct_vat("2025-03-29", 20)
+		self.collect_vat("2025-04-10", 300)
+
+		april = self.make_declaration("2025-04-01")
+		self.assertEqual(april.late_entries_count, 2)
+		late = frappe.parse_json(april.late_entries)
+		self.assertEqual(
+			[(group["month"], group["side"], group["tax_amount"]) for group in late["groups"]],
+			[(3, "collected", 60.0), (3, "deductible", 20.0)],
+		)
+		self.assertEqual(
+			late["correspondence"].split("\n"),
+			[
+				"Recettes omises de mars 2025 : TVA 60 € au taux de 20 %, ligne 08.",
+				"TVA déductible omise de mars 2025 : 20 €, ligne 19.",
+			],
+		)
+		# the late entries are in the lines of April, with the entries of April
+		self.assertEqual(flt(april.collected_total), 360.0)
+
+		# the mention is expected in the correspondence
+		self.assertEqual(self.controls(april)["late_entries"]["status"], "Failed")
+		april.correspondence = late["correspondence"]
+		april.save()
+		self.assertEqual(self.controls(april)["late_entries"]["status"], "Passed")
+
+		on_time = self.make_declaration("2025-01-01")
+		self.assertIsNone(on_time.late_entries)
+		self.assertNotIn("late_entries", self.controls(on_time))
+
+	def test_a_deduction_omitted_before_the_previous_period_goes_to_line_21(self):
+		self.collect_vat("2025-04-10", 300)
+		self.deduct_vat("2025-03-20", 40)
+		self.deduct_vat("2025-01-20", 25)
+
+		april = self.make_declaration("2025-04-01")
+		lines = self.declared_lines(april)
+		# March is the previous period: the line of the account (19, fixed assets). January is
+		# older: line 21.
+		self.assertEqual(flt(lines[LINE_19].tax_amount), 40.0)
+		self.assertEqual(flt(lines[LINE_21].tax_amount), 25.0)
+		self.assertEqual(flt(april.deductible_total), 65.0)
+
+		# the return entry still clears the account of the ledger
+		april.submit()
+		april.reload()
+		journal_entry = frappe.get_doc("Journal Entry", april.make_return_journal_entry())
+		by_account = {row.account: flt(row.credit) for row in journal_entry.accounts}
+		self.assertEqual(by_account[self.account("445620")], 65.0)
+
+	def test_a_deduction_past_its_deadline_is_a_warning(self):
+		self.collect_vat("2025-04-10", 300)
+		self.deduct_vat("2022-11-20", 25)
+
+		april = self.make_declaration("2025-04-01")
+		deadline = self.controls(april)["deduction_deadline"]
+		self.assertEqual((deadline["status"], deadline["level"]), ("Failed", "Warning"))
+
+	def test_posting_vat_in_a_declared_period_tells_the_user(self):
+		self.collect_vat("2025-03-15", 200)
+		march = self.make_declaration("2025-03-01", submit=True)
+
+		frappe.clear_messages()
+		self.collect_vat("2025-04-02", 100)
+		self.assertEqual(self.vat_period_messages(), [], "April is not declared")
+
+		# a voucher without VAT in the declared period says nothing
+		self.make_journal_entry("2025-03-20", [(self.bank_account(), 50, 0), (self.account("44551"), 0, 50)])
+		self.assertEqual(self.vat_period_messages(), [])
+
+		self.collect_vat("2025-03-28", 60)
+		messages = self.vat_period_messages()
+		self.assertEqual(len(messages), 1)
+		self.assertIn(march.name, messages[0])
+
+		# the entry of the declaration itself posts on the VAT accounts by design
+		frappe.clear_messages()
+		frappe.get_doc("Journal Entry", march.make_return_journal_entry()).submit()
+		self.assertEqual(self.vat_period_messages(), [])
+
+	def test_posting_vat_before_the_date_declared_outside_dokos_tells_the_user(self):
+		self.set_tax_settings(vat_declared_until="2025-02-28")
+		frappe.clear_messages()
+		self.collect_vat("2025-02-10", 60)
+		messages = self.vat_period_messages()
+		self.assertEqual(len(messages), 1)
+		self.assertIn("in no return", messages[0])
+
+	def vat_period_messages(self):
+		return [
+			frappe.parse_json(message).get("message") if isinstance(message, str) else message.get("message")
+			for message in frappe.get_message_log()
+			if "VAT period already declared"
+			in str(message if isinstance(message, str) else message.get("title"))
+		]
 
 	# ------------------------------------------------------------------ whole euros
 

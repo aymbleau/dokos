@@ -421,6 +421,12 @@ def save_entries(gl_map, adv_adj, update_outstanding, from_repost=False):
 		is_opening = any(d.get("is_opening") == "Yes" for d in gl_map)
 		if gl_map[0]["voucher_type"] != "Period Closing Voucher":
 			validate_against_pcv(is_opening, gl_map[0]["posting_date"], gl_map[0]["company"])
+		if not from_repost:
+			# @dokos: France keeps a soft VAT lock; the user is told that the VAT of a voucher
+			# dated in a declared period goes to the next return
+			from erpnext.regional.france.vat_late_entries import warn_posting_in_declared_period
+
+			warn_posting_in_declared_period(gl_map)
 
 	accounting_number = get_accounting_number(gl_map[0])
 
