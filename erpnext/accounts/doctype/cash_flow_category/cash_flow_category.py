@@ -2,10 +2,10 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe import _
+from frappe import N_, _
 from frappe.utils.nestedset import NestedSet, get_root_of
 
-ROOT_CATEGORY = "All Cash Flow Categories"
+ROOT_CATEGORY = N_("All Cash Flow Categories")
 
 
 class CashFlowCategory(NestedSet):
