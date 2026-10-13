@@ -14,7 +14,7 @@ are not reconciled yet.
 from __future__ import annotations
 
 import frappe
-from frappe import _
+from frappe import N_, _
 from frappe.utils import flt
 
 from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import (
@@ -29,7 +29,7 @@ CACHE_KEY = "cash_flow_category_mappings"
 # @dokos: "Taxes" is a group nested under the outflows, not a leaf (see
 # ``_ensure_taxes_group`` for how an existing flat "Taxes" is upgraded)
 TAXES_GROUP_KEY = "taxes"
-TAXES_GROUP_LABEL = "Taxes"
+TAXES_GROUP_LABEL = N_("Taxes")
 TAXES_GROUP_COLOR = "#b41d1d"
 # prefixes the flat "Taxes" leaf carried before the split; the children own them now
 LEGACY_TAXES_PREFIXES = ("63", "444", "447", "695")
@@ -37,38 +37,38 @@ LEGACY_TAXES_PREFIXES = ("63", "444", "447", "695")
 # key, label, flow, account number prefixes (French PCG), forecast source, color, group
 DEFAULT_CATEGORIES = [
 	# --- inflows ---
-	("sales_goods", "Sales of goods", "Inflow", ["701", "702", "703", "707"], None, "#268c5c", "inflows"),
+	("sales_goods", N_("Sales of goods"), "Inflow", ["701", "702", "703", "707"], None, "#268c5c", "inflows"),
 	(
 		"services",
-		"Services revenue",
+		N_("Services revenue"),
 		"Inflow",
 		["704", "705", "706", "708"],
 		"Receivables",
 		"#43ac79",
 		"inflows",
 	),
-	("subscriptions", "Subscriptions", "Inflow", [], "Subscriptions", "#7edaa1", "inflows"),
-	("grants", "Grants and subsidies", "Inflow", ["74"], None, "#a8e6be", "inflows"),
+	("subscriptions", N_("Subscriptions"), "Inflow", [], "Subscriptions", "#7edaa1", "inflows"),
+	("grants", N_("Grants and subsidies"), "Inflow", ["74"], None, "#a8e6be", "inflows"),
 	# @dokos: 4191 "clients · avances et acomptes reçus". A down payment received
 	# on an order is cash in, and it has nothing to do with the revenue accounts:
 	# without this prefix every acompte landed in "Uncategorised".
-	("customer_advances", "Customer advances", "Inflow", ["419"], None, "#8fd9ab", "inflows"),
-	("vat_refunds", "VAT refunds", "Inflow", ["44583"], None, "#bdefcc", "inflows"),
-	("loans_received", "Loans received", "Inflow", ["16"], None, "#14804d", "inflows"),
+	("customer_advances", N_("Customer advances"), "Inflow", ["419"], None, "#8fd9ab", "inflows"),
+	("vat_refunds", N_("VAT refunds"), "Inflow", ["44583"], None, "#bdefcc", "inflows"),
+	("loans_received", N_("Loans received"), "Inflow", ["16"], None, "#14804d", "inflows"),
 	(
 		"contributions",
-		"Shareholder contributions",
+		N_("Shareholder contributions"),
 		"Inflow",
 		["101", "108", "455"],
 		None,
 		"#075e35",
 		"inflows",
 	),
-	("other_income", "Other income", "Inflow", ["75", "76", "77", "791"], None, "#e4faeb", "inflows"),
+	("other_income", N_("Other income"), "Inflow", ["75", "76", "77", "791"], None, "#e4faeb", "inflows"),
 	# --- outflows ---
 	(
 		"purchases",
-		"Purchases of goods",
+		N_("Purchases of goods"),
 		"Outflow",
 		["601", "602", "603", "607"],
 		"Payables",
@@ -77,7 +77,7 @@ DEFAULT_CATEGORIES = [
 	),
 	(
 		"subcontracting",
-		"Subcontracting",
+		N_("Subcontracting"),
 		"Outflow",
 		["604", "605", "611", "621"],
 		None,
@@ -85,54 +85,62 @@ DEFAULT_CATEGORIES = [
 		"outflows",
 	),
 	# @dokos: 4091 "fournisseurs · avances et acomptes versés", the mirror of 4191
-	("supplier_advances", "Supplier advances", "Outflow", ["409"], None, "#e35a5a", "outflows"),
-	("rent", "Rent and utilities", "Outflow", ["613", "614", "6061"], None, "#b41d1d", "outflows"),
-	("supplies", "Maintenance and supplies", "Outflow", ["606", "615"], None, "#f79596", "outflows"),
-	("insurance", "Insurance", "Outflow", ["616"], None, "#fdc2c2", "outflows"),
-	("fees", "Professional fees", "Outflow", ["622"], None, "#941616", "outflows"),
-	("marketing", "Marketing", "Outflow", ["623"], None, "#ffd8d8", "outflows"),
-	("travel", "Travel and expense claims", "Outflow", ["625"], "Expense Claims", "#ffe7e7", "outflows"),
-	("telecom", "Telecom and postage", "Outflow", ["626"], None, "#f79596", "outflows"),
-	("software", "Software and subscriptions", "Outflow", ["651", "6183"], None, "#fdc2c2", "outflows"),
-	("bank_fees", "Bank fees and interest", "Outflow", ["627", "661"], None, "#4d0e0e", "outflows"),
-	("salaries", "Salaries", "Outflow", ["641", "421"], "Payroll", "#ce2c2c", "outflows"),
+	("supplier_advances", N_("Supplier advances"), "Outflow", ["409"], None, "#e35a5a", "outflows"),
+	("rent", N_("Rent and utilities"), "Outflow", ["613", "614", "6061"], None, "#b41d1d", "outflows"),
+	("supplies", N_("Maintenance and supplies"), "Outflow", ["606", "615"], None, "#f79596", "outflows"),
+	("insurance", N_("Insurance"), "Outflow", ["616"], None, "#fdc2c2", "outflows"),
+	("fees", N_("Professional fees"), "Outflow", ["622"], None, "#941616", "outflows"),
+	("marketing", N_("Marketing"), "Outflow", ["623"], None, "#ffd8d8", "outflows"),
+	("travel", N_("Travel and expense claims"), "Outflow", ["625"], "Expense Claims", "#ffe7e7", "outflows"),
+	("telecom", N_("Telecom and postage"), "Outflow", ["626"], None, "#f79596", "outflows"),
+	("software", N_("Software and subscriptions"), "Outflow", ["651", "6183"], None, "#fdc2c2", "outflows"),
+	("bank_fees", N_("Bank fees and interest"), "Outflow", ["627", "661"], None, "#4d0e0e", "outflows"),
+	("salaries", N_("Salaries"), "Outflow", ["641", "421"], "Payroll", "#ce2c2c", "outflows"),
 	# @dokos: 4486 (social charges to be paid) settles with the 43x bodies
-	("social", "Social contributions", "Outflow", ["645", "43", "4486"], None, "#e03434", "outflows"),
+	("social", N_("Social contributions"), "Outflow", ["645", "43", "4486"], None, "#e03434", "outflows"),
 	# @dokos: taxes are a group of their own, because the amounts, the calendars
 	# and the people who decide them have nothing in common: corporate income
 	# tax follows the result, local taxes the premises, the PAS the payroll.
 	(
 		"corporate_tax",
-		"Corporate income tax",
+		N_("Corporate income tax"),
 		"Outflow",
 		["444", "695"],
 		None,
 		"#b41d1d",
 		TAXES_GROUP_KEY,
 	),
-	("local_taxes", "Local taxes", "Outflow", ["447", "635"], None, "#c33131", TAXES_GROUP_KEY),
+	("local_taxes", N_("Local taxes"), "Outflow", ["447", "635"], None, "#c33131", TAXES_GROUP_KEY),
 	# @dokos: withholding tax on salaries (prélèvement à la source), paid to the DGFiP
-	("pas", "Withholding tax (PAS)", "Outflow", ["4421"], None, "#a31313", TAXES_GROUP_KEY),
-	("other_taxes", "Other taxes", "Outflow", ["63", "637"], "Other Taxes", "#d45252", TAXES_GROUP_KEY),
+	("pas", N_("Withholding tax (PAS)"), "Outflow", ["4421"], None, "#a31313", TAXES_GROUP_KEY),
+	("other_taxes", N_("Other taxes"), "Outflow", ["63", "637"], "Other Taxes", "#d45252", TAXES_GROUP_KEY),
 	# @dokos: the source was called "Taxes" while TaxesPayable was the only tax
 	# provider; VATPayable owns it now (legacy rows are read through
 	# ``LEGACY_SOURCE_ALIASES`` and rewritten by a patch)
 	# @dokos: 4455 is what is due to the DGFiP, 4457 / 4456 the VAT collected and
 	# deducted on the invoices themselves · the tax share of a receipt or of a
 	# supplier payment belongs on the VAT row, not in the revenue or expense ones
-	("vat", "VAT", "Outflow", ["4455", "4456", "4457"], "VAT", "#941616", "outflows"),
-	("loan_repayments", "Loan repayments", "Outflow", ["16", "168"], None, "#4d0e0e", "outflows"),
-	("investments", "Investments", "Outflow", ["20", "21", "23", "27"], None, "#f79596", "outflows"),
-	("dividends", "Owner withdrawals and dividends", "Outflow", ["455", "457"], None, "#fdc2c2", "outflows"),
-	("other_expenses", "Other expenses", "Outflow", ["65", "67"], None, "#ffd8d8", "outflows"),
+	("vat", N_("VAT"), "Outflow", ["4455", "4456", "4457"], "VAT", "#941616", "outflows"),
+	("loan_repayments", N_("Loan repayments"), "Outflow", ["16", "168"], None, "#4d0e0e", "outflows"),
+	("investments", N_("Investments"), "Outflow", ["20", "21", "23", "27"], None, "#f79596", "outflows"),
+	(
+		"dividends",
+		N_("Owner withdrawals and dividends"),
+		"Outflow",
+		["455", "457"],
+		None,
+		"#fdc2c2",
+		"outflows",
+	),
+	("other_expenses", N_("Other expenses"), "Outflow", ["65", "67"], None, "#ffd8d8", "outflows"),
 	# --- transfers between the company's own accounts ---
-	("transfers", "Internal transfers", "Transfer", ["51", "58"], None, "#999999", "transfers"),
+	("transfers", N_("Internal transfers"), "Transfer", ["51", "58"], None, "#999999", "transfers"),
 ]
 
 DEFAULT_GROUPS = {
-	"inflows": ("Cash Inflows", "Inflow"),
-	"outflows": ("Cash Outflows", "Outflow"),
-	"transfers": ("Transfers", "Transfer"),
+	"inflows": (N_("Cash Inflows"), "Inflow"),
+	"outflows": (N_("Cash Outflows"), "Outflow"),
+	"transfers": (N_("Transfers"), "Transfer"),
 }
 
 # substrings of Bank Transaction Category labels (French, whatever provider or
