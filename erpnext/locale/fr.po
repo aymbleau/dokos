@@ -13970,6 +13970,111 @@ msgstr "Affectations de trésorerie"
 msgid "Cash Flow Budget"
 msgstr "Budget de trésorerie"
 
+msgid "Trade Bill"
+msgstr "Effet de commerce"
+
+msgid "Discounted"
+msgstr "Escompté"
+
+msgid "Trade Bills"
+msgstr "Effets de commerce"
+
+msgid "Trade Bill Settings"
+msgstr "Paramètres des effets de commerce"
+
+msgid "Trade Bill Account"
+msgstr "Comptes des effets de commerce"
+
+msgid "Trade Bill Reference"
+msgstr "Référence d'effet de commerce"
+
+msgid "Promissory Note"
+msgstr "Billet à ordre"
+
+msgid "Bill of Exchange"
+msgstr "Lettre de change"
+
+msgid "Bill Type"
+msgstr "Type d'effet"
+
+msgid "Bill Number"
+msgstr "Numéro de l'effet"
+
+msgid "Maturity Date"
+msgstr "Date d'échéance"
+
+msgid "In Portfolio"
+msgstr "En portefeuille"
+
+msgid "Remitted for Collection"
+msgstr "Remis à l'encaissement"
+
+msgid "Remit for Collection"
+msgstr "Remettre à l'encaissement"
+
+msgid "Discount the Bill"
+msgstr "Escompter l'effet"
+
+msgid "Mark as Paid"
+msgstr "Marquer comme payé"
+
+msgid "Mark as Unpaid"
+msgstr "Marquer comme impayé"
+
+msgid "Invoices Settled"
+msgstr "Factures réglées"
+
+msgid "Bill Account"
+msgstr "Compte d'effets"
+
+msgid "Bills Receivable Account"
+msgstr "Compte d'effets à recevoir"
+
+msgid "Bills Payable Account"
+msgstr "Compte d'effets à payer"
+
+msgid "Bills in Collection Account"
+msgstr "Compte d'effets à l'encaissement"
+
+msgid "Bill Charges Account"
+msgstr "Compte de frais sur effets"
+
+msgid "Discount Interest Account"
+msgstr "Compte d'intérêts d'escompte"
+
+msgid "Discount Interest"
+msgstr "Intérêts d'escompte"
+
+msgid "Collection Value Days"
+msgstr "Jours de valeur à l'encaissement"
+
+msgid "Receipt or Issue Entry"
+msgstr "Écriture de réception ou d'émission"
+
+msgid "Remittance Entry"
+msgstr "Écriture de remise"
+
+msgid "Settlement Entry"
+msgstr "Écriture de règlement"
+
+msgid "Unpaid Bill Entry"
+msgstr "Écriture d'impayé"
+
+msgid "Select bills in portfolio"
+msgstr "Sélectionnez des effets en portefeuille"
+
+msgid "Receivable: a bill received from a customer. Payable: a bill issued to a supplier."
+msgstr "À recevoir : un effet reçu d'un client. À payer : un effet émis au profit d'un fournisseur."
+
+msgid "Bank account the bill is remitted to or paid from."
+msgstr "Compte bancaire sur lequel l'effet est remis ou payé."
+
+msgid "Days between the maturity of a bill and the credit on the bank account. Used by the cash flow forecast."
+msgstr "Nombre de jours entre l'échéance d'un effet et le crédit sur le compte bancaire. Utilisé par la prévision de trésorerie."
+
+msgid "Accounts used by the entries of a trade bill, per company. Without a row, the accounts are found by their number in the chart of accounts."
+msgstr "Comptes utilisés par les écritures d'un effet de commerce, par société. Sans ligne, les comptes sont recherchés par leur numéro dans le plan comptable."
+
 #. Label of the cash_flow_category (Link) field in DocType 'Bank Transaction'
 #. Label of the cash_flow_category (Link) field in DocType 'Bank Transaction
 #. Cash Flow Allocation'
@@ -36520,7 +36625,7 @@ msgstr "Date de la facture"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.js:160
 #: erpnext/workspace_sidebar/invoicing.json
 msgid "Invoice Discounting"
-msgstr "Affacturage client"
+msgstr "Escompte de factures"
 
 #: erpnext/accounts/doctype/pos_settings/pos_settings.py:59
 msgid "Invoice Document Type Selection Error"
@@ -36945,7 +37050,7 @@ msgstr "Un bon de livraison est-il requis pour créer une facture de vente ?"
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
 msgid "Is Discounted"
-msgstr "Est affacturée"
+msgstr "Est escomptée"
 
 #. Label of the is_down_payment_invoice (Check) field in DocType 'Purchase
 #. Invoice'

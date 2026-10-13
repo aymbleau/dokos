@@ -75,6 +75,9 @@ doctype_js = {
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
 	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
+	# @dokos: "Create > Trade Bill" on both invoices
+	"Purchase Invoice": "public/js/accounts/trade_bill_from_invoice.js",
+	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",
 }
 doctype_list_js = {
 	"Code List": [
