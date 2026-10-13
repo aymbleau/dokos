@@ -89629,3 +89629,57 @@ msgstr "ligne {0}"
 
 msgid "Add to the correspondence"
 msgstr "Ajouter au cadre de correspondance"
+
+msgid "A rectificative return needs the return it rectifies."
+msgstr "Une déclaration rectificative doit indiquer la déclaration qu'elle rectifie."
+
+msgid "{0} is not declared: it cannot be rectified."
+msgstr "{0} n'est pas déclarée : elle ne peut pas être rectifiée."
+
+msgid "A rectificative return has the company and the period of {0}."
+msgstr "Une déclaration rectificative porte sur la société et la période de {0}."
+
+msgid "{0} is already rectified by {1}. Rectify {1}."
+msgstr "{0} est déjà rectifiée par {1}. Rectifiez {1}."
+
+msgid "Rectificative VAT return {0}, rectifies {1}"
+msgstr "Déclaration de TVA rectificative {0}, rectifie {1}"
+
+msgid "Rectificative VAT Declaration"
+msgstr "Déclaration de TVA rectificative"
+
+msgid "The VAT omitted in an earlier year is {0} at most"
+msgstr "La TVA omise sur un exercice antérieur ne dépasse pas {0}"
+
+msgid "{0} of VAT due is dated before {1}, the start of the year of this return. Above {2}, the return of the original period must be rectified."
+msgstr "{0} de TVA due sont datés d'avant le {1}, début de l'exercice de cette déclaration. Au-delà de {2}, la déclaration de la période d'origine doit être rectifiée."
+
+msgid "Create rectificative return"
+msgstr "Créer la déclaration rectificative"
+
+msgid "The rectificative return does not lower the VAT of the period"
+msgstr "La déclaration rectificative ne diminue pas la TVA de la période"
+
+msgid "{0} declared a net VAT of {1}, this return {2}. VAT paid in excess is normally taken back on line 21 of a later return, or by a claim."
+msgstr "{0} déclarait une TVA nette de {1}, cette déclaration {2}. Une TVA payée en trop se récupère normalement en ligne 21 d'une déclaration ultérieure, ou par réclamation."
+
+msgid "The credit carried forward is the one the next return used"
+msgstr "Le crédit à reporter est celui que la déclaration suivante a repris"
+
+msgid "Line 27 of this return: {0}. Line 22 of {1}: {2}. Rectify {1} too."
+msgstr "Ligne 27 de cette déclaration : {0}. Ligne 22 de {1} : {2}. Rectifiez aussi {1}."
+
+msgid "Rectificative returns to check and declare: {0}. Then prepare this return again."
+msgstr "Déclarations rectificatives à vérifier et à déclarer : {0}. Préparez ensuite à nouveau cette déclaration."
+
+msgid "No return is declared for {0}: declare these periods with an ordinary return."
+msgstr "Aucune déclaration n'existe pour {0} : déclarez ces périodes avec une déclaration ordinaire."
+
+msgid "Rectificative returns"
+msgstr "Déclarations rectificatives"
+
+msgid "Rectificative return: it replaces {0} and holds every amount of the period. Its entry and its payment are for the difference only."
+msgstr "Déclaration rectificative : elle remplace {0} et reprend tous les montants de la période. Son écriture et son paiement portent uniquement sur la différence."
+
+msgid "Read by the cash flow forecast provider together with payment_due_date. On a rectificative return: what is left to pay after the rectified return."
+msgstr "Lu par le fournisseur de prévision de trésorerie conjointement avec payment_due_date. Sur une déclaration rectificative : ce qui reste à payer après la déclaration rectifiée."
