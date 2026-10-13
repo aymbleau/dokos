@@ -74,6 +74,12 @@ from erpnext.regional.france.vat_lines import (
 	build_lines,
 	evaluate_return,
 )
+from erpnext.regional.france.vat_lock import (
+	freeze_declared_period,
+	get_expected_periods,
+	get_undeclared_periods,
+	warn_undeclared_periods,
+)
 from erpnext.tests.utils import ERPNextTestSuite
 
 DECLARATION = "France Tax Declaration Preparation"
@@ -879,6 +885,19 @@ class TestVatLateEntries(ERPNextTestSuite):
 		self.assertEqual(get_prior_year_omissions(rows, "2026-01-01"), 4600.0)
 		self.assertEqual(get_prior_year_omissions(rows, "2025-01-01"), 0.0)
 
+	def test_the_return_periods_follow_the_periodicity(self):
+		quarters = get_expected_periods("2025-01-01", "2025-12-31", 3)
+		self.assertEqual(
+			[(str(start), str(end)) for start, end in quarters],
+			[
+				("2025-01-01", "2025-03-31"),
+				("2025-04-01", "2025-06-30"),
+				("2025-07-01", "2025-09-30"),
+				("2025-10-01", "2025-12-31"),
+			],
+		)
+		self.assertEqual(len(get_expected_periods("2025-07-01", "2026-06-30", 1)), 12)
+
 	def test_the_mention_reads_as_french(self):
 		text = build_correspondence(
 			self.groups(
@@ -1405,6 +1424,79 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		rectificative = make_rectificative_return(draft.name)
 		rectificative.period_end = "2025-12-31"
 		self.assertRaises(frappe.ValidationError, rectificative.save)
+
+	def frozen_until(self):
+		return frappe.db.get_value("Company", self.company, "accounts_frozen_till_date")
+
+	def test_the_soft_lock_does_not_freeze_the_accounts(self):
+		self.collect_vat("2025-03-10", 200)
+		march = self.make_declaration("2025-03-01", submit=True)
+		frappe.get_doc("Journal Entry", march.make_return_journal_entry()).submit()
+		self.assertIsNone(self.frozen_until())
+
+	def test_the_hard_lock_freezes_the_period_once_its_entry_is_posted(self):
+		self.set_tax_settings(vat_lock_policy="Hard")
+		self.collect_vat("2025-03-10", 200)
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertIsNone(self.frozen_until(), "a freeze before the return entry would refuse it")
+
+		frappe.get_doc("Journal Entry", march.make_return_journal_entry()).submit()
+		self.assertEqual(str(self.frozen_until()), "2025-03-31")
+
+		# without the role of the frozen entries, nothing is posted in March any more
+		self.assertRaises(frappe.ValidationError, self.collect_vat, "2025-03-20", 60)
+
+		# the payment, dated after the period, is not concerned
+		march.reload()
+		payment = frappe.get_doc("Journal Entry", march.make_payment_entry())
+		payment.cheque_no, payment.cheque_date = "TVA-032025", payment.posting_date
+		payment.submit()
+		self.assertEqual(str(self.frozen_until()), "2025-03-31")
+
+	def test_the_hard_lock_never_moves_the_freeze_back(self):
+		self.set_tax_settings(vat_lock_policy="Hard")
+		self.collect_vat("2025-03-10", 200)
+		march = self.make_declaration("2025-03-01", submit=True)
+		frappe.db.set_value("Company", self.company, "accounts_frozen_till_date", "2025-06-30")
+
+		freeze_declared_period(march)
+		self.assertEqual(str(self.frozen_until()), "2025-06-30")
+
+	def test_a_nil_return_under_the_hard_lock_freezes_when_declared(self):
+		self.set_tax_settings(vat_lock_policy="Hard")
+		march = self.make_declaration("2025-03-01", submit=True)
+		self.assertEqual(march.nil_return, 1)
+		self.assertEqual(str(self.frozen_until()), "2025-03-31")
+
+	def test_the_periods_without_a_return_are_listed_at_the_year_end(self):
+		self.collect_vat("2025-01-10", 200)
+		self.make_declaration("2025-01-01", submit=True)
+		self.make_declaration("2025-02-01")  # a draft is not a declared return
+
+		periods = get_undeclared_periods(self.company, "2025-01-01", "2025-03-31")
+		self.assertEqual(
+			[(str(start), str(end)) for start, end in periods],
+			[("2025-02-01", "2025-02-28"), ("2025-03-01", "2025-03-31")],
+		)
+
+		# declared outside Dokos
+		self.set_tax_settings(vat_declared_until="2025-02-28")
+		periods = get_undeclared_periods(self.company, "2025-01-01", "2025-03-31")
+		self.assertEqual([str(start) for start, _end in periods], ["2025-03-01"])
+
+		# the closing voucher says so, and does not block
+		frappe.clear_messages()
+		warn_undeclared_periods(
+			frappe._dict(company=self.company, period_start_date="2025-01-01", period_end_date="2025-03-31")
+		)
+		messages = [frappe.parse_json(message) for message in frappe.get_message_log()]
+		self.assertEqual(len(messages), 1)
+		self.assertIn("03-2025", messages[0]["message"])
+		frappe.clear_messages()
+
+		# no periodic return outside the régime réel normal
+		self.set_tax_settings(vat_regime="Franchise en base")
+		self.assertEqual(get_undeclared_periods(self.company, "2025-01-01", "2025-03-31"), [])
 
 	def test_a_deduction_past_its_deadline_is_a_warning(self):
 		self.collect_vat("2025-04-10", 300)

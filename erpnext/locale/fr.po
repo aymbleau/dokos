@@ -96297,3 +96297,33 @@ msgstr "Déclaration rectificative : elle remplace {0} et reprend tous les monta
 
 msgid "Read by the cash flow forecast provider together with payment_due_date. On a rectificative return: what is left to pay after the rectified return."
 msgstr "Lu par le fournisseur de prévision de trésorerie conjointement avec payment_due_date. Sur une déclaration rectificative : ce qui reste à payer après la déclaration rectifiée."
+
+msgid "Lock of the Declared VAT Periods"
+msgstr "Verrou des périodes de TVA déclarées"
+
+msgid "Soft: a voucher posted in a declared period is accepted, and its VAT goes to the next return as a late entry. Hard: the accounts of the company are also frozen up to the end of each declared period, once the return entry is posted."
+msgstr "Souple : une pièce comptabilisée dans une période déclarée est acceptée, et sa TVA va dans la déclaration suivante comme écriture tardive. Strict : les comptes de la société sont en plus gelés jusqu'à la fin de chaque période déclarée, une fois l'écriture de liquidation comptabilisée."
+
+msgid "Soft"
+msgstr "Souple"
+
+msgid "Hard"
+msgstr "Strict"
+
+msgid "The accounts are not frozen up to {0}: backdated stock entries are still processed. Freeze them on the company once the processing is over."
+msgstr "Les comptes ne sont pas gelés jusqu'au {0} : des écritures de stock antidatées sont encore en cours de traitement. Gelez-les sur la société une fois le traitement terminé."
+
+msgid "VAT period not locked"
+msgstr "Période de TVA non verrouillée"
+
+msgid "The VAT of this period is declared: the accounts are frozen up to {0}."
+msgstr "La TVA de cette période est déclarée : les comptes sont gelés jusqu'au {0}."
+
+msgid "VAT period locked"
+msgstr "Période de TVA verrouillée"
+
+msgid "No VAT return is declared for: {0}. Check the VAT of these periods before the closing."
+msgstr "Aucune déclaration de TVA n'est déclarée pour : {0}. Vérifiez la TVA de ces périodes avant la clôture."
+
+msgid "VAT periods without a return"
+msgstr "Périodes de TVA sans déclaration"

@@ -563,7 +563,11 @@ doc_events = {
 		"validate": "erpnext.regional.france.extensions.customer.validate",
 	},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
-	"Period Closing Voucher": {"on_submit": "erpnext.regional.france.utils.on_closing_voucher_submission"},
+	"Period Closing Voucher": {
+		"on_submit": "erpnext.regional.france.utils.on_closing_voucher_submission",
+		# @dokos: the periods of the year without a declared French VAT return
+		"validate": "erpnext.regional.france.vat_lock.warn_undeclared_periods",
+	},
 }
 
 # function should expect the variable and doc as arguments
