@@ -22,6 +22,12 @@
     "code": "LS",
     "segment": "CCI",
     "nref": "912158"
+   },
+   "print": {
+    "page": 1,
+    "x": 557.0,
+    "y": 365.4,
+    "align": "center"
    }
   },
   {
@@ -35,6 +41,12 @@
     "code": "HJ",
     "segment": "CCI",
     "nref": "902353"
+   },
+   "print": {
+    "page": 1,
+    "x": 557.0,
+    "y": 403.2,
+    "align": "center"
    }
   },
   {
@@ -48,6 +60,12 @@
     "code": "KF",
     "segment": "CCI",
     "nref": "100117"
+   },
+   "print": {
+    "page": 1,
+    "x": 557.0,
+    "y": 428.2,
+    "align": "center"
    }
   },
   {
@@ -60,6 +78,12 @@
     "code": "BB",
     "segment": "CCI",
     "nref": "100123"
+   },
+   "print": {
+    "page": 1,
+    "x": 197.7,
+    "y": 532.6,
+    "align": "center"
    }
   },
   {
@@ -86,7 +110,15 @@
     "nref": "100447"
    },
    "max_lines": 5,
-   "max_length": 512
+   "max_length": 512,
+   "print": {
+    "page": 1,
+    "x": 20.0,
+    "y": 580.0,
+    "width": 555.0,
+    "height": 186.0,
+    "align": "block"
+   }
   },
   {
    "key": "A1",
@@ -99,6 +131,11 @@
     "code": "CA",
     "segment": "MOA",
     "nref": "100071"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 55.0
    }
   },
   {
@@ -112,6 +149,11 @@
     "code": "CB",
     "segment": "MOA",
     "nref": "100072"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 72.0
    }
   },
   {
@@ -125,6 +167,11 @@
     "code": "KH",
     "segment": "MOA",
     "nref": "900774"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 95.4
    }
   },
   {
@@ -138,6 +185,11 @@
     "code": "DK",
     "segment": "MOA",
     "nref": "911589"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 117.3
    }
   },
   {
@@ -151,6 +203,11 @@
     "code": "KV",
     "segment": "MOA",
     "nref": "911590"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 143.2
    }
   },
   {
@@ -164,6 +221,11 @@
     "code": "CH",
     "segment": "MOA",
     "nref": "910758"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 172.8
    }
   },
   {
@@ -177,6 +239,11 @@
     "code": "CC",
     "segment": "MOA",
     "nref": "100073"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 190.4
    }
   },
   {
@@ -190,6 +257,11 @@
     "code": "CF",
     "segment": "MOA",
     "nref": "100121"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 208.0
    }
   },
   {
@@ -203,6 +275,11 @@
     "code": "CG",
     "segment": "MOA",
     "nref": "100505"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 233.6
    }
   },
   {
@@ -216,6 +293,11 @@
     "code": "CE",
     "segment": "MOA",
     "nref": "100118"
+   },
+   "print": {
+    "page": 2,
+    "x": 294.4,
+    "y": 257.7
    }
   },
   {
@@ -229,6 +311,11 @@
     "code": "DA",
     "segment": "MOA",
     "nref": "100075"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 55.0
    }
   },
   {
@@ -242,6 +329,11 @@
     "code": "DB",
     "segment": "MOA",
     "nref": "100076"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 72.0
    }
   },
   {
@@ -255,6 +347,11 @@
     "code": "DH",
     "segment": "MOA",
     "nref": "908462"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 95.4
    }
   },
   {
@@ -268,6 +365,11 @@
     "code": "KW",
     "segment": "MOA",
     "nref": "911591"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 117.3
    }
   },
   {
@@ -281,6 +383,11 @@
     "code": "KX",
     "segment": "MOA",
     "nref": "911592"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 143.2
    }
   },
   {
@@ -294,6 +401,11 @@
     "code": "KY",
     "segment": "MOA",
     "nref": "911593"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 172.8
    }
   },
   {
@@ -307,6 +419,11 @@
     "code": "KZ",
     "segment": "MOA",
     "nref": "911594"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 190.4
    }
   },
   {
@@ -320,6 +437,11 @@
     "code": "DC",
     "segment": "MOA",
     "nref": "100077"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 208.0
    }
   },
   {
@@ -333,6 +455,11 @@
     "code": "DF",
     "segment": "MOA",
     "nref": "100122"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 233.6
    }
   },
   {
@@ -346,6 +473,11 @@
     "code": "DJ",
     "segment": "MOA",
     "nref": "910759"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 257.7
    }
   },
   {
@@ -359,6 +491,11 @@
     "code": "LA",
     "segment": "MOA",
     "nref": "911595"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 277.7
    }
   },
   {
@@ -372,6 +509,11 @@
     "code": "DD",
     "segment": "MOA",
     "nref": "100104"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 295.3
    }
   },
   {
@@ -385,6 +527,11 @@
     "code": "DG",
     "segment": "MOA",
     "nref": "100506"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 316.9
    }
   },
   {
@@ -398,6 +545,11 @@
     "code": "DE",
     "segment": "MOA",
     "nref": "100119"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 338.5
    }
   },
   {
@@ -411,6 +563,11 @@
     "code": "LR",
     "segment": "MOA",
     "nref": "912152"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 356.1
    }
   },
   {
@@ -429,7 +586,12 @@
    "line_label": "Taux normal 20 %",
    "part": "base",
    "rate": 20.0,
-   "region": "metropole"
+   "region": "metropole",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 418.6
+   }
   },
   {
    "key": "08-tax",
@@ -448,7 +610,12 @@
    "part": "tax",
    "rate": 20.0,
    "region": "metropole",
-   "base_box": "08-base"
+   "base_box": "08-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 418.6
+   }
   },
   {
    "key": "09-base",
@@ -466,7 +633,12 @@
    "line_label": "Taux réduit 5,5 %",
    "part": "base",
    "rate": 5.5,
-   "region": "metropole"
+   "region": "metropole",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 432.8
+   }
   },
   {
    "key": "09-tax",
@@ -485,7 +657,12 @@
    "part": "tax",
    "rate": 5.5,
    "region": "metropole",
-   "base_box": "09-base"
+   "base_box": "09-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 432.8
+   }
   },
   {
    "key": "9B-base",
@@ -503,7 +680,12 @@
    "line_label": "Taux réduit 10 %",
    "part": "base",
    "rate": 10.0,
-   "region": "metropole"
+   "region": "metropole",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 446.9
+   }
   },
   {
    "key": "9B-tax",
@@ -522,7 +704,12 @@
    "part": "tax",
    "rate": 10.0,
    "region": "metropole",
-   "base_box": "9B-base"
+   "base_box": "9B-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 446.9
+   }
   },
   {
    "key": "10-base",
@@ -540,7 +727,12 @@
    "line_label": "DOM – taux normal 8,5 %",
    "part": "base",
    "rate": 8.5,
-   "region": "dom"
+   "region": "dom",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 478.1
+   }
   },
   {
    "key": "10-tax",
@@ -559,7 +751,12 @@
    "part": "tax",
    "rate": 8.5,
    "region": "dom",
-   "base_box": "10-base"
+   "base_box": "10-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 478.1
+   }
   },
   {
    "key": "11-base",
@@ -577,7 +774,12 @@
    "line_label": "DOM – taux réduit 2,1 %",
    "part": "base",
    "rate": 2.1,
-   "region": "dom"
+   "region": "dom",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 492.2
+   }
   },
   {
    "key": "11-tax",
@@ -596,7 +798,12 @@
    "part": "tax",
    "rate": 2.1,
    "region": "dom",
-   "base_box": "11-base"
+   "base_box": "11-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 492.2
+   }
   },
   {
    "key": "T1-base",
@@ -614,7 +821,12 @@
    "line_label": "Opérations réalisées dans les DOM et imposables au taux de 1,75 %",
    "part": "base",
    "rate": 1.75,
-   "region": "dom"
+   "region": "dom",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 523.4
+   }
   },
   {
    "key": "T1-tax",
@@ -632,7 +844,12 @@
    "part": "tax",
    "rate": 1.75,
    "region": "dom",
-   "base_box": "T1-base"
+   "base_box": "T1-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 523.4
+   }
   },
   {
    "key": "T2-base",
@@ -650,7 +867,12 @@
    "line_label": "Opérations réalisées dans les DOM et imposables au taux de 1,05 %",
    "part": "base",
    "rate": 1.05,
-   "region": "dom"
+   "region": "dom",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 537.5
+   }
   },
   {
    "key": "T2-tax",
@@ -668,7 +890,12 @@
    "part": "tax",
    "rate": 1.05,
    "region": "dom",
-   "base_box": "T2-base"
+   "base_box": "T2-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 537.5
+   }
   },
   {
    "key": "TC-base",
@@ -686,7 +913,12 @@
    "line_label": "Opérations réalisées en Corse et imposables au taux de 13 %",
    "part": "base",
    "rate": 13.0,
-   "region": "corse"
+   "region": "corse",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 551.7
+   }
   },
   {
    "key": "TC-tax",
@@ -704,7 +936,12 @@
    "part": "tax",
    "rate": 13.0,
    "region": "corse",
-   "base_box": "TC-base"
+   "base_box": "TC-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 551.7
+   }
   },
   {
    "key": "T3-base",
@@ -722,7 +959,12 @@
    "line_label": "Opérations réalisées en Corse et imposables au taux de 10 %",
    "part": "base",
    "rate": 10.0,
-   "region": "corse"
+   "region": "corse",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 565.8
+   }
   },
   {
    "key": "T3-tax",
@@ -740,7 +982,12 @@
    "part": "tax",
    "rate": 10.0,
    "region": "corse",
-   "base_box": "T3-base"
+   "base_box": "T3-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 565.8
+   }
   },
   {
    "key": "T4-base",
@@ -758,7 +1005,12 @@
    "line_label": "Opérations réalisées en Corse et imposables au taux de 2,1 %",
    "part": "base",
    "rate": 2.1,
-   "region": "corse"
+   "region": "corse",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 580.0
+   }
   },
   {
    "key": "T4-tax",
@@ -776,7 +1028,12 @@
    "part": "tax",
    "rate": 2.1,
    "region": "corse",
-   "base_box": "T4-base"
+   "base_box": "T4-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 580.0
+   }
   },
   {
    "key": "T5-base",
@@ -794,7 +1051,12 @@
    "line_label": "Opérations réalisées en Corse et imposables au taux de 0,9 %",
    "part": "base",
    "rate": 0.9,
-   "region": "corse"
+   "region": "corse",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 594.1
+   }
   },
   {
    "key": "T5-tax",
@@ -812,7 +1074,12 @@
    "part": "tax",
    "rate": 0.9,
    "region": "corse",
-   "base_box": "T5-base"
+   "base_box": "T5-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 594.1
+   }
   },
   {
    "key": "T6-base",
@@ -830,7 +1097,12 @@
    "line_label": "Opérations réalisées en France continentale au taux de 2,1 %",
    "part": "base",
    "rate": 2.1,
-   "region": "metropole"
+   "region": "metropole",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 608.3
+   }
   },
   {
    "key": "T6-tax",
@@ -848,7 +1120,12 @@
    "part": "tax",
    "rate": 2.1,
    "region": "metropole",
-   "base_box": "T6-base"
+   "base_box": "T6-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 608.3
+   }
   },
   {
    "key": "T7-base",
@@ -866,7 +1143,12 @@
    "line_label": "Retenue de TVA sur droits d'auteur",
    "part": "base",
    "rate": 9.2,
-   "region": "metropole"
+   "region": "metropole",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 622.4
+   }
   },
   {
    "key": "T7-tax",
@@ -884,7 +1166,12 @@
    "part": "tax",
    "rate": 9.2,
    "region": "metropole",
-   "base_box": "T7-base"
+   "base_box": "T7-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 622.4
+   }
   },
   {
    "key": "13-base",
@@ -902,7 +1189,12 @@
    "line_label": "Anciens taux",
    "part": "base",
    "rate": null,
-   "region": null
+   "region": null,
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 636.6
+   }
   },
   {
    "key": "13-tax",
@@ -921,7 +1213,12 @@
    "part": "tax",
    "rate": null,
    "region": null,
-   "base_box": "13-base"
+   "base_box": "13-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 636.6
+   }
   },
   {
    "key": "P1-base",
@@ -939,7 +1236,12 @@
    "line_label": "Produits pétroliers – taux normal 20 %",
    "part": "base",
    "rate": 20.0,
-   "region": "metropole"
+   "region": "metropole",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 667.7
+   }
   },
   {
    "key": "P1-tax",
@@ -958,7 +1260,12 @@
    "part": "tax",
    "rate": 20.0,
    "region": "metropole",
-   "base_box": "P1-base"
+   "base_box": "P1-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 667.7
+   }
   },
   {
    "key": "P2-base",
@@ -976,7 +1283,12 @@
    "line_label": "Produits pétroliers – taux réduit 13 %",
    "part": "base",
    "rate": 13.0,
-   "region": "metropole"
+   "region": "metropole",
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 681.9
+   }
   },
   {
    "key": "P2-tax",
@@ -995,7 +1307,12 @@
    "part": "tax",
    "rate": 13.0,
    "region": "metropole",
-   "base_box": "P2-base"
+   "base_box": "P2-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 681.9
+   }
   },
   {
    "key": "I1-base",
@@ -1013,7 +1330,12 @@
    "line_label": "Importations – taux normal 20 %",
    "part": "base",
    "rate": 20.0,
-   "region": null
+   "region": null,
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 713.0
+   }
   },
   {
    "key": "I1-tax",
@@ -1032,7 +1354,12 @@
    "part": "tax",
    "rate": 20.0,
    "region": null,
-   "base_box": "I1-base"
+   "base_box": "I1-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 713.0
+   }
   },
   {
    "key": "I2-base",
@@ -1050,7 +1377,12 @@
    "line_label": "Importations – taux réduit 10 %",
    "part": "base",
    "rate": 10.0,
-   "region": null
+   "region": null,
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 727.2
+   }
   },
   {
    "key": "I2-tax",
@@ -1069,7 +1401,12 @@
    "part": "tax",
    "rate": 10.0,
    "region": null,
-   "base_box": "I2-base"
+   "base_box": "I2-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 727.2
+   }
   },
   {
    "key": "I3-base",
@@ -1087,7 +1424,12 @@
    "line_label": "Importations – taux réduit 8,5 %",
    "part": "base",
    "rate": 8.5,
-   "region": null
+   "region": null,
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 741.3
+   }
   },
   {
    "key": "I3-tax",
@@ -1106,7 +1448,12 @@
    "part": "tax",
    "rate": 8.5,
    "region": null,
-   "base_box": "I3-base"
+   "base_box": "I3-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 741.3
+   }
   },
   {
    "key": "I4-base",
@@ -1124,7 +1471,12 @@
    "line_label": "Importations – taux réduit 5,5 %",
    "part": "base",
    "rate": 5.5,
-   "region": null
+   "region": null,
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 755.5
+   }
   },
   {
    "key": "I4-tax",
@@ -1143,7 +1495,12 @@
    "part": "tax",
    "rate": 5.5,
    "region": null,
-   "base_box": "I4-base"
+   "base_box": "I4-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 755.5
+   }
   },
   {
    "key": "I5-base",
@@ -1161,7 +1518,12 @@
    "line_label": "Importations – taux réduit 2,1 %",
    "part": "base",
    "rate": 2.1,
-   "region": null
+   "region": null,
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 769.6
+   }
   },
   {
    "key": "I5-tax",
@@ -1180,7 +1542,12 @@
    "part": "tax",
    "rate": 2.1,
    "region": null,
-   "base_box": "I5-base"
+   "base_box": "I5-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 769.6
+   }
   },
   {
    "key": "I6-base",
@@ -1198,7 +1565,12 @@
    "line_label": "Importations – taux réduit 1,05 %",
    "part": "base",
    "rate": 1.05,
-   "region": null
+   "region": null,
+   "print": {
+    "page": 2,
+    "x": 500.3,
+    "y": 783.8
+   }
   },
   {
    "key": "I6-tax",
@@ -1217,7 +1589,12 @@
    "part": "tax",
    "rate": 1.05,
    "region": null,
-   "base_box": "I6-base"
+   "base_box": "I6-base",
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 783.8
+   }
   },
   {
    "key": "15",
@@ -1230,6 +1607,11 @@
     "code": "GG",
     "segment": "MOA",
     "nref": "100087"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 804.7
    }
   },
   {
@@ -1243,7 +1625,12 @@
     "segment": "MOA",
     "nref": "910761"
    },
-   "part_of": "15"
+   "part_of": "15",
+   "print": {
+    "page": 2,
+    "x": 330.3,
+    "y": 797.7
+   }
   },
   {
    "key": "15-import",
@@ -1256,7 +1643,12 @@
     "segment": "MOA",
     "nref": "911609"
    },
-   "part_of": "15"
+   "part_of": "15",
+   "print": {
+    "page": 2,
+    "x": 401.5,
+    "y": 811.5
+   }
   },
   {
    "key": "5B",
@@ -1269,6 +1661,11 @@
     "code": "KS",
     "segment": "MOA",
     "nref": "905877"
+   },
+   "print": {
+    "page": 2,
+    "x": 574.5,
+    "y": 825.4
    }
   },
   {
@@ -1309,6 +1706,11 @@
      "15",
      "5B"
     ]
+   },
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 25.0
    }
   },
   {
@@ -1323,7 +1725,12 @@
     "segment": "MOA",
     "nref": "100089"
    },
-   "part_of": "16"
+   "part_of": "16",
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 38.6
+   }
   },
   {
    "key": "18",
@@ -1337,7 +1744,12 @@
     "segment": "MOA",
     "nref": "100105"
    },
-   "part_of": "16"
+   "part_of": "16",
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 52.1
+   }
   },
   {
    "key": "19",
@@ -1350,6 +1762,11 @@
     "code": "HA",
     "segment": "MOA",
     "nref": "100090"
+   },
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 79.3
    }
   },
   {
@@ -1363,6 +1780,11 @@
     "code": "HB",
     "segment": "MOA",
     "nref": "100091"
+   },
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 92.9
    }
   },
   {
@@ -1376,6 +1798,11 @@
     "code": "HC",
     "segment": "MOA",
     "nref": "100092"
+   },
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 106.4
    }
   },
   {
@@ -1389,7 +1816,14 @@
     "segment": "MOA",
     "nref": "910762"
    },
-   "part_of": "21"
+   "part_of": "21",
+   "print": {
+    "page": 3,
+    "x": 226.0,
+    "y": 114.5,
+    "size": 7,
+    "align": "left"
+   }
   },
   {
    "key": "21-import",
@@ -1402,7 +1836,14 @@
     "segment": "MOA",
     "nref": "911608"
    },
-   "part_of": "21"
+   "part_of": "21",
+   "print": {
+    "page": 3,
+    "x": 299.5,
+    "y": 122.5,
+    "size": 7,
+    "align": "left"
+   }
   },
   {
    "key": "21-other",
@@ -1415,7 +1856,14 @@
     "segment": "MOA",
     "nref": "100120"
    },
-   "part_of": "21"
+   "part_of": "21",
+   "print": {
+    "page": 3,
+    "x": 356.0,
+    "y": 130.6,
+    "size": 7,
+    "align": "left"
+   }
   },
   {
    "key": "22",
@@ -1428,6 +1876,11 @@
     "code": "HD",
     "segment": "MOA",
     "nref": "100093"
+   },
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 144.1
    }
   },
   {
@@ -1441,6 +1894,11 @@
     "code": "KU",
     "segment": "MOA",
     "nref": "905882"
+   },
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 157.7
    }
   },
   {
@@ -1462,6 +1920,11 @@
      "22",
      "2C"
     ]
+   },
+   "print": {
+    "page": 3,
+    "x": 571.5,
+    "y": 170.3
    }
   },
   {
@@ -1474,6 +1937,11 @@
     "code": "HE",
     "segment": "PCD",
     "nref": "100094"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.0,
+    "y": 182.1
    }
   },
   {
@@ -1488,7 +1956,12 @@
     "segment": "MOA",
     "nref": "909864"
    },
-   "part_of": "23"
+   "part_of": "23",
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 188.9
+   }
   },
   {
    "key": "2E",
@@ -1502,7 +1975,12 @@
     "segment": "MOA",
     "nref": "910763"
    },
-   "part_of": "23"
+   "part_of": "23",
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 209.4
+   }
   },
   {
    "key": "25",
@@ -1524,6 +2002,11 @@
      "16"
     ],
     "floor": 0
+   },
+   "print": {
+    "page": 3,
+    "x": 291.9,
+    "y": 242.3
    }
   },
   {
@@ -1546,6 +2029,11 @@
      "23"
     ],
     "floor": 0
+   },
+   "print": {
+    "page": 3,
+    "x": 574.5,
+    "y": 242.3
    }
   },
   {
@@ -1559,6 +2047,11 @@
     "code": "MJ",
     "segment": "MOA",
     "nref": "912235"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 337.3
    }
   },
   {
@@ -1572,6 +2065,11 @@
     "code": "MK",
     "segment": "MOA",
     "nref": "912236"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 359.4
    }
   },
   {
@@ -1585,6 +2083,11 @@
     "code": "ML",
     "segment": "MOA",
     "nref": "912237"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 381.5
    }
   },
   {
@@ -1598,6 +2101,11 @@
     "code": "NW",
     "segment": "MOA",
     "nref": "913745"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 407.7
    }
   },
   {
@@ -1611,6 +2119,11 @@
     "code": "XR",
     "segment": "MOA",
     "nref": "913951"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 468.0
    }
   },
   {
@@ -1624,6 +2137,11 @@
     "code": "XV",
     "segment": "MOA",
     "nref": "913955"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 498.1
    }
   },
   {
@@ -1637,6 +2155,11 @@
     "code": "XZ",
     "segment": "MOA",
     "nref": "913959"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 528.3
    }
   },
   {
@@ -1650,6 +2173,11 @@
     "code": "MP",
     "segment": "MOA",
     "nref": "912239"
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 337.3
    }
   },
   {
@@ -1663,6 +2191,11 @@
     "code": "MQ",
     "segment": "MOA",
     "nref": "912240"
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 359.4
    }
   },
   {
@@ -1676,6 +2209,11 @@
     "code": "MR",
     "segment": "MOA",
     "nref": "912241"
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 381.5
    }
   },
   {
@@ -1689,6 +2227,11 @@
     "code": "NX",
     "segment": "MOA",
     "nref": "913746"
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 407.7
    }
   },
   {
@@ -1702,6 +2245,11 @@
     "code": "XS",
     "segment": "MOA",
     "nref": "913952"
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 468.0
    }
   },
   {
@@ -1715,6 +2263,11 @@
     "code": "XW",
     "segment": "MOA",
     "nref": "913956"
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 498.1
    }
   },
   {
@@ -1728,6 +2281,11 @@
     "code": "YA",
     "segment": "MOA",
     "nref": "913960"
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 528.3
    }
   },
   {
@@ -1741,6 +2299,11 @@
     "code": "NG",
     "segment": "MOA",
     "nref": "912939"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 337.3
    }
   },
   {
@@ -1754,6 +2317,11 @@
     "code": "NH",
     "segment": "MOA",
     "nref": "912940"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 359.4
    }
   },
   {
@@ -1767,6 +2335,11 @@
     "code": "NJ",
     "segment": "MOA",
     "nref": "912941"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 381.5
    }
   },
   {
@@ -1780,6 +2353,11 @@
     "code": "NY",
     "segment": "MOA",
     "nref": "913747"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 437.8
    }
   },
   {
@@ -1793,6 +2371,11 @@
     "code": "XT",
     "segment": "MOA",
     "nref": "913953"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 468.0
    }
   },
   {
@@ -1806,6 +2389,11 @@
     "code": "XX",
     "segment": "MOA",
     "nref": "913957"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 498.1
    }
   },
   {
@@ -1819,6 +2407,11 @@
     "code": "YB",
     "segment": "MOA",
     "nref": "913961"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 528.3
    }
   },
   {
@@ -1831,6 +2424,11 @@
     "code": "NM",
     "segment": "MOA",
     "nref": "912935"
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 337.3
    }
   },
   {
@@ -1843,6 +2441,11 @@
     "code": "NK",
     "segment": "MOA",
     "nref": "912936"
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 359.4
    }
   },
   {
@@ -1855,6 +2458,11 @@
     "code": "NL",
     "segment": "MOA",
     "nref": "912937"
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 381.5
    }
   },
   {
@@ -1867,6 +2475,11 @@
     "code": "NV",
     "segment": "MOA",
     "nref": "913744"
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 407.7
    }
   },
   {
@@ -1879,6 +2492,11 @@
     "code": "NZ",
     "segment": "MOA",
     "nref": "913950"
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 468.0
    }
   },
   {
@@ -1891,6 +2509,11 @@
     "code": "XU",
     "segment": "MOA",
     "nref": "913954"
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 498.1
    }
   },
   {
@@ -1903,6 +2526,11 @@
     "code": "XY",
     "segment": "MOA",
     "nref": "913958"
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 528.3
    }
   },
   {
@@ -1926,6 +2554,11 @@
      "M2",
      "M3"
     ]
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 565.3
    }
   },
   {
@@ -1949,6 +2582,11 @@
      "M5",
      "M6"
     ]
+   },
+   "print": {
+    "page": 3,
+    "x": 431.6,
+    "y": 565.3
    }
   },
   {
@@ -1972,6 +2610,11 @@
      "M8",
      "M9"
     ]
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 565.3
    }
   },
   {
@@ -1995,6 +2638,11 @@
      "Xa-M2",
      "Xa-M3"
     ]
+   },
+   "print": {
+    "page": 3,
+    "x": 149.1,
+    "y": 565.3
    }
   },
   {
@@ -2008,6 +2656,11 @@
     "code": "JB",
     "segment": "MOA",
     "nref": "100097"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 617.1
    }
   },
   {
@@ -2021,6 +2674,11 @@
     "code": "KJ",
     "segment": "MOA",
     "nref": "902351"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 642.7
    }
   },
   {
@@ -2044,6 +2702,11 @@
      "AA"
     ],
     "floor": 0
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 668.3
    }
   },
   {
@@ -2063,6 +2726,11 @@
      "X4"
     ],
     "ceiling": "TD"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 617.1
    }
   },
   {
@@ -2085,6 +2753,11 @@
      "X5"
     ],
     "floor": 0
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 642.7
    }
   },
   {
@@ -2098,6 +2771,11 @@
     "code": "KB",
     "segment": "MOA",
     "nref": "100100"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 668.3
    }
   },
   {
@@ -2111,6 +2789,11 @@
     "code": "MT",
     "segment": "MOA",
     "nref": "912242"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 698.0
    }
   },
   {
@@ -2124,6 +2807,11 @@
     "code": "MH",
     "segment": "MOA",
     "nref": "912243"
+   },
+   "print": {
+    "page": 3,
+    "x": 289.9,
+    "y": 731.6
    }
   },
   {
@@ -2142,6 +2830,11 @@
     "add": [
      "Z4"
     ]
+   },
+   "print": {
+    "page": 3,
+    "x": 576.2,
+    "y": 698.0
    }
   },
   {
@@ -2155,6 +2848,11 @@
     "code": "KL",
     "segment": "MOA",
     "nref": "902352"
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 731.6
    }
   },
   {
@@ -2179,7 +2877,136 @@
      "AB"
     ],
     "floor": 0
+   },
+   "print": {
+    "page": 3,
+    "x": 573.5,
+    "y": 761.3
    }
   }
- ]
+ ],
+ "print": {
+  "background": "3310CA3_2026.pdf",
+  "pages": 3,
+  "page_width": 595.304,
+  "page_height": 841.89,
+  "mention": "FAC-SIMILÉ – NON VALABLE POUR LE DÉPÔT",
+  "fields": {
+   "period_start_day": {
+    "page": 1,
+    "x": 162.6,
+    "y": 102.4,
+    "size": 7
+   },
+   "period_start_month": {
+    "page": 1,
+    "x": 182.6,
+    "y": 102.4,
+    "size": 7
+   },
+   "period_start_year": {
+    "page": 1,
+    "x": 187.4,
+    "y": 102.4,
+    "size": 7,
+    "align": "left"
+   },
+   "period_end_day": {
+    "page": 1,
+    "x": 231.8,
+    "y": 102.4,
+    "size": 7
+   },
+   "period_end_month": {
+    "page": 1,
+    "x": 251.8,
+    "y": 102.4,
+    "size": 7
+   },
+   "period_end_year": {
+    "page": 1,
+    "x": 256.6,
+    "y": 102.4,
+    "size": 7,
+    "align": "left"
+   },
+   "service": {
+    "page": 1,
+    "x": 282.0,
+    "y": 124.0,
+    "width": 290.0,
+    "height": 36.0,
+    "align": "block"
+   },
+   "company_name": {
+    "page": 1,
+    "x": 282.0,
+    "y": 175.0,
+    "width": 290.0,
+    "height": 18.0,
+    "align": "block"
+   },
+   "company_address": {
+    "page": 1,
+    "x": 282.0,
+    "y": 206.0,
+    "width": 290.0,
+    "height": 36.0,
+    "align": "block"
+   },
+   "siret_siren": {
+    "page": 1,
+    "x": 240.8,
+    "y": 317.4,
+    "width": 100.7,
+    "cells": 9,
+    "align": "cells"
+   },
+   "siret_nic": {
+    "page": 1,
+    "x": 348.2,
+    "y": 317.4,
+    "width": 56.9,
+    "cells": 5,
+    "align": "cells"
+   },
+   "vat_country": {
+    "page": 1,
+    "x": 240.8,
+    "y": 332.1,
+    "width": 24.0,
+    "cells": 2,
+    "align": "cells"
+   },
+   "vat_key": {
+    "page": 1,
+    "x": 271.4,
+    "y": 332.1,
+    "width": 24.0,
+    "cells": 2,
+    "align": "cells"
+   },
+   "vat_siren": {
+    "page": 1,
+    "x": 302.1,
+    "y": 332.1,
+    "width": 100.7,
+    "cells": 9,
+    "align": "cells"
+   },
+   "date": {
+    "page": 1,
+    "x": 42.0,
+    "y": 477.0,
+    "align": "left"
+   },
+   "phone": {
+    "page": 1,
+    "x": 62.5,
+    "y": 491.8,
+    "size": 7,
+    "align": "left"
+   }
+  }
+ }
 }
