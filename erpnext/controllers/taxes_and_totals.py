@@ -540,9 +540,18 @@ class calculate_taxes_and_totals:
 			tax._total_tax_breakup = 0
 			tax._last_row_idx = None
 
+		# @dokos: An "Actual" amount is spread over every item, so its breakup can only be
+		# reconciled when every item carries a rate. Counting only the rated items would
+		# reject a document mixing item tax templates (e.g. two VAT rates as "Actual" rows).
+		unrated_actual_taxes = {
+			id(d.get("tax"))
+			for d in self.doc._item_wise_tax_details
+			if d.get("tax") and d.get("tax").get("charge_type") == "Actual" and d.rate == 0
+		}
+
 		for idx, d in enumerate(self.doc._item_wise_tax_details):
 			tax = d.get("tax")
-			if not tax or (tax.get("charge_type") == "Actual" and d.rate == 0):
+			if not tax or id(tax) in unrated_actual_taxes:
 				continue
 
 			tax._total_tax_breakup += d.amount or 0
