@@ -75,13 +75,8 @@ doctype_js = {
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
 	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
-	# @dokos: Payment Order progress strip, checks and bank actions; "Create > Payment Order"
-	"Payment Order": "accounts/doctype/payment_order/payment_order_dokos.js",
 	# @dokos: "Create > Trade Bill" on both invoices
-	"Purchase Invoice": [
-		"accounts/doctype/purchase_invoice/purchase_invoice_dokos.js",
-		"public/js/accounts/trade_bill_from_invoice.js",
-	],
+	"Purchase Invoice": "public/js/accounts/trade_bill_from_invoice.js",
 	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",
 }
 doctype_list_js = {

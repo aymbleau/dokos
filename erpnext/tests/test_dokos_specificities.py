@@ -6935,6 +6935,7 @@ class TestDokosDocumentProviders(ERPNextTestSuite):
 		"SEPA Direct Debits": "Inflow",
 		"Payment Orders": "Outflow",
 		"Unreconciled Journal Entries": "Outflow",
+		"Trade Bills": "Inflow",
 		"PSP Payouts": None,
 		"Employee Advances": None,
 	}
@@ -6988,6 +6989,41 @@ class TestDokosDocumentProviders(ERPNextTestSuite):
 					source,
 					f"@dokos forecast source {name!r} dropped from {path.name}",
 				)
+
+	def test_every_doctype_js_hook_points_at_a_shipped_file(self):
+		"""@dokos v5-dev: develop's ``doctype_js`` lists overlays this branch does not ship.
+
+		The trade-bill backport (!12919) copied develop's hook block and with it
+		``payment_order_dokos.js`` / ``purchase_invoice_dokos.js``, which exist on develop only.
+		"""
+		from erpnext import hooks
+
+		for doctype, paths in hooks.doctype_js.items():
+			for path in [paths] if isinstance(paths, str) else paths:
+				self.assertTrue(
+					(self.APP / path).is_file(),
+					f"doctype_js[{doctype!r}] points at {path}, which this branch does not ship",
+				)
+
+		for doctype in ("Sales Invoice", "Purchase Invoice"):
+			self.assertIn(
+				"public/js/accounts/trade_bill_from_invoice.js",
+				hooks.doctype_js.get(doctype) or "",
+				f'@dokos "Create > Trade Bill" unhooked from {doctype}',
+			)
+
+	def test_trade_bill_is_linked_from_the_accounts_sidebar(self):
+		"""@dokos v5-dev: the desk reads ``accounts/sidebar``, not ``workspace_sidebar``.
+
+		develop adds the link to ``workspace_sidebar/accounting.json``; since dodock!11448 that
+		file is an inert archive here, so the backport has to add it to the Sidebar record too.
+		"""
+		sidebar = json.loads((self.APP / "accounts" / "sidebar" / "accounts" / "accounts.json").read_text())
+		self.assertIn(
+			"Trade Bill",
+			[item.get("link_to") for item in sidebar["items"]],
+			"Trade Bill has no entry in the Accounts sidebar: the doctype is unreachable from the desk",
+		)
 
 	def _skip_unless_app_has_cash_flow(self, app: str, *parts: str) -> Path:
 		"""@dokos v5-dev: the sibling apps are backported after erpnext.
