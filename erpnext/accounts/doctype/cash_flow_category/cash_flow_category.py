@@ -2,8 +2,11 @@
 # For license information, please see license.txt
 
 import frappe
-from frappe import N_, _
+from frappe import _
 from frappe.utils.nestedset import NestedSet, get_root_of
+
+# @dokos: no-op that marks a label for extraction (babel keyword); frappe has no N_ on this branch
+from erpnext.setup.utils import identity as N_
 
 ROOT_CATEGORY = N_("All Cash Flow Categories")
 

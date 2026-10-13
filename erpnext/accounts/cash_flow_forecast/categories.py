@@ -14,7 +14,7 @@ are not reconciled yet.
 from __future__ import annotations
 
 import frappe
-from frappe import N_, _
+from frappe import _
 from frappe.utils import flt
 
 from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import (
@@ -22,6 +22,9 @@ from erpnext.accounts.doctype.cash_flow_category.cash_flow_category import (
 	clear_resolver_cache,
 	ensure_root,
 )
+
+# @dokos: no-op that marks a label for extraction (babel keyword); frappe has no N_ on this branch
+from erpnext.setup.utils import identity as N_
 
 FLOWS = ("Inflow", "Outflow", "Transfer")
 CACHE_KEY = "cash_flow_category_mappings"
