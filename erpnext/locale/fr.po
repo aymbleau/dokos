@@ -89713,3 +89713,66 @@ msgstr "Aucune déclaration de TVA n'est déclarée pour : {0}. Vérifiez la TVA
 
 msgid "VAT periods without a return"
 msgstr "Périodes de TVA sans déclaration"
+
+msgid "VAT take-over"
+msgstr "Reprise de l'historique de TVA"
+
+msgid "End of the last period declared outside Dokos"
+msgstr "Fin de la dernière période déclarée hors Dokos"
+
+msgid "Run the diagnostic"
+msgstr "Lancer le diagnostic"
+
+msgid "{0} accounts hold a balance that no return explains at {1}."
+msgstr "{0} comptes ont un solde qu'aucune déclaration n'explique au {1}."
+
+msgid "No VAT account holds an unexplained balance at {0}."
+msgstr "Aucun compte de TVA n'a de solde inexpliqué au {0}."
+
+msgid "VAT credit at the cutoff: {0}. It is line 22 of the first return made in Dokos."
+msgstr "Crédit de TVA à la date de coupure : {0}. Il est repris en ligne 22 de la première déclaration faite dans Dokos."
+
+msgid "{0} Dokos returns start on or before this date: the cutoff is probably too late."
+msgstr "{0} déclarations Dokos commencent à cette date ou avant : la date de coupure est probablement trop tardive."
+
+msgid "VAT accounts at {0}"
+msgstr "Comptes de TVA au {0}"
+
+msgid "No VAT entry up to this date."
+msgstr "Aucune écriture de TVA jusqu'à cette date."
+
+msgid "{0} VAT entries up to {1} are in no Dokos return"
+msgstr "{0} écritures de TVA jusqu'au {1} ne sont dans aucune déclaration Dokos"
+
+msgid "They were declared outside Dokos, or never declared. The diagnostic changes nothing."
+msgstr "Elles ont été déclarées hors Dokos, ou jamais déclarées. Le diagnostic ne modifie rien."
+
+msgid "Compliant"
+msgstr "Conforme"
+
+msgid "Carried"
+msgstr "Repris"
+
+msgid "To explain"
+msgstr "À expliquer"
+
+msgid "Zero: the entry of each return cleared the account"
+msgstr "Nul : l'écriture de chaque déclaration a soldé le compte"
+
+msgid "Line 27 of the last return"
+msgstr "Ligne 27 de la dernière déclaration"
+
+msgid "Zero, or the VAT of the last return when it is paid after the cutoff"
+msgstr "Nul, ou la TVA de la dernière déclaration si elle est payée après la date de coupure"
+
+msgid "The refund requested and not yet received"
+msgstr "Le remboursement demandé et pas encore reçu"
+
+msgid "The instalments paid and not yet deducted"
+msgstr "Les acomptes versés et pas encore déduits"
+
+msgid "The VAT of the invoices not yet paid"
+msgstr "La TVA des factures pas encore réglées"
+
+msgid "Give the end of the last period declared outside Dokos."
+msgstr "Indiquez la fin de la dernière période déclarée hors Dokos."
