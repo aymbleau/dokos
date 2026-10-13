@@ -50,6 +50,7 @@ class CashFlowCategory(NestedSet):
 			"Employee Advances",
 			"Pending Bank Transactions",
 			"Recurring Bank Patterns",
+			"Trade Bills",
 		]
 		is_group: DF.Check
 		lft: DF.Int

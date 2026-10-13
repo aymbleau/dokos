@@ -6,6 +6,7 @@ from frappe.utils import add_days, flt, getdate
 
 from erpnext.accounts.cash_flow_forecast.allocation import voucher_account_weights
 from erpnext.accounts.cash_flow_forecast.providers.base import CashFlowItem, CashFlowProvider
+from erpnext.accounts.cash_flow_forecast.providers.trade_bills import get_open_trade_bill_entries
 from erpnext.accounts.report.accounts_receivable.accounts_receivable import ReceivablePayableReport
 
 
@@ -41,6 +42,8 @@ class OutstandingInvoices(CashFlowProvider):
 		self._register_future_payments(report.data)
 		on_hold = self._get_on_hold_invoices(report.data)
 		ordered = self._get_payment_order_dates()
+		# @dokos: the balance of a trade bill is forecast at its maturity by TradeBills
+		bill_entries = get_open_trade_bill_entries(self.context)
 
 		items = []
 		weights_cache = {}
@@ -56,6 +59,8 @@ class OutstandingInvoices(CashFlowProvider):
 			# inflow of a customer and the outflow of a supplier instead of being
 			# dropped. Only a fully settled row is skipped.
 			if not outstanding:
+				continue
+			if row.voucher_type == "Journal Entry" and row.voucher_no in bill_entries:
 				continue
 
 			expected_date = self._expected_date(row, on_hold, ordered)
