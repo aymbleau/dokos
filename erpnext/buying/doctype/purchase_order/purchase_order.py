@@ -852,17 +852,16 @@ def make_purchase_receipt(
 		qty = flt(obj.qty)
 		pending_qty = qty - received_qty
 
-		if is_unit_price_row(obj):
+		if is_unit_price_row(obj, has_unit_price_items):
 			target.qty = qty
 		elif pending_qty > 0:
 			target.qty = pending_qty
 		else:
 			target.qty = max(get_max_receivable_qty(obj) - received_qty, 0)
 
-		target.qty = flt(obj.qty) if is_unit_price_row(obj, has_unit_price_items) else pending_qty
-		target.stock_qty = pending_qty * flt(obj.conversion_factor)
-		target.amount = pending_qty * flt(obj.rate)
-		target.base_amount = pending_qty * flt(obj.rate) * flt(source_parent.conversion_rate)
+		target.stock_qty = target.qty * flt(obj.conversion_factor)
+		target.amount = target.qty * flt(obj.rate)
+		target.base_amount = target.qty * flt(obj.rate) * flt(source_parent.conversion_rate)
 
 	def select_item(d):
 		filtered_items = args.get("filtered_children", [])
@@ -896,7 +895,8 @@ def make_purchase_receipt(
 				"condition": lambda doc: (
 					doc.name not in mapped_qty_by_item
 					if is_unit_price_row(doc, has_unit_price_items)
-					else abs(doc.received_qty) + abs(mapped_qty_by_item.get(doc.name, 0)) < abs(doc.qty)
+					else abs(doc.received_qty) + abs(mapped_qty_by_item.get(doc.name, 0))
+					< abs(get_max_receivable_qty(doc))
 				)
 				and doc.delivered_by_supplier != 1
 				and select_item(doc),
@@ -1053,7 +1053,7 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def update_status(status, name):
+def update_status(status: str, name: str):
 	if status not in ("Draft", "Submitted", "On Hold", "Closed"):
 		frappe.throw(_("Cannot set the status of a Purchase Order to {0}.").format(status))
 

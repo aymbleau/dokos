@@ -4813,6 +4813,10 @@ def update_child_qty_rate(
 				title=_("Invalid UOM"),
 			)
 
+	# @dokos: restored after upstream PR #55089 ("set weight in update items") deleted this
+	# helper while leaving its call site intact below. Upstream had already removed the old
+	# subcontracting-flow call site in a separate refactor we have not ported, so the deletion
+	# left a dangling reference (NameError). Keep this helper as long as the call site exists.
 	def should_update_supplied_items(doc) -> bool:
 		"""Subcontracted PO can allow following changes *after submit*:
 
