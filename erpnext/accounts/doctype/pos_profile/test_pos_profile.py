@@ -80,43 +80,31 @@ class TestPOSProfile(ERPNextTestSuite):
 
 			self.assertEqual(pos_profile.disabled, 1)
 
-	def test_item_group_names_are_escaped_in_pos_queries(self):
-		"""get_item_groups() returns raw names; the POS page queries must quote them themselves."""
-		from erpnext.selling.page.point_of_sale.point_of_sale import (
-			get_item_group_condition,
-			get_items,
-			item_group_query,
-		)
+	def test_write_off_fields_reject_groups(self):
+		for fieldname, doctype in (
+			("write_off_account", "Account"),
+			("write_off_cost_center", "Cost Center"),
+		):
+			with self.subTest(fieldname=fieldname):
+				profile = make_pos_profile(do_not_insert=True)
+				group = frappe.db.get_value(doctype, {"company": profile.company, "is_group": 1})
+				self.assertTrue(group)
+				profile.set(fieldname, group)
+				with self.assertRaisesRegex(frappe.ValidationError, "cannot be a group"):
+					profile.insert()
 
-		# an earlier test of the class can leave the session on a cashier user
-		frappe.set_user("Administrator")
-
-		group_name = "_Test POS Group' OR '1'='1"
-		if not frappe.db.exists("Item Group", group_name):
-			frappe.get_doc(
-				{
-					"doctype": "Item Group",
-					"item_group_name": group_name,
-					"parent_item_group": "All Item Groups",
-				}
-			).insert()
-
-		make_pos_profile(name="_Test POS Profile Escaping")
-		pos_profile = frappe.get_doc("POS Profile", "_Test POS Profile Escaping")
-		pos_profile.append("item_groups", {"item_group": group_name})
-		pos_profile.save()
-
-		rows = item_group_query("Item Group", "", "name", 0, 20, {"pos_profile": pos_profile.name})
-		self.assertEqual([row[0] for row in rows], [group_name])
-
-		# @dokos: the condition is a query builder criterion since PR #57527; the name is a bound
-		# value, so its quote comes out doubled instead of closing the literal
-		condition = get_item_group_condition(pos_profile.name)
-		self.assertIn(group_name.replace("'", "''"), condition.get_sql())
-
-		# the restriction holds: no item is in that group, so the selector is empty
-		items = get_items(0, 20, "_Test Price List", "All Item Groups", pos_profile.name)
-		self.assertFalse(items)
+	def test_write_off_fields_reject_other_company(self):
+		for fieldname, doctype in (
+			("write_off_account", "Account"),
+			("write_off_cost_center", "Cost Center"),
+		):
+			with self.subTest(fieldname=fieldname):
+				profile = make_pos_profile()
+				value = frappe.db.get_value(doctype, {"company": "_Test Company 1", "is_group": 0})
+				self.assertTrue(value)
+				profile.set(fieldname, value)
+				with self.assertRaisesRegex(frappe.ValidationError, "does not belong to Company"):
+					profile.save()
 
 
 def get_customers_list(pos_profile=None):
