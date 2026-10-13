@@ -608,6 +608,12 @@ Stock ledger: attributes ported from develop-only features (erpnext/stock/stock_
   Moving Average return repost. The switch has since been ported. Same port overwrote the pre-existing
   test_purchase_return_rate_on_repost_ignores_the_rejected_warehouse with its new test
   instead of adding it. Condition adapted (tagged inline), old test restored.
+
+Request for Quotation supplier portal (erpnext/buying/doctype/request_for_quotation/request_for_quotation.py)
+- `add_items` skips zero-qty rows unless Buying Settings
+  `allow_zero_qty_in_supplier_quotation` is on. The port of #59855 (!12952) kept the
+  `if ... or allow_zero_qty` line but dropped the setting read (NameError on every portal
+  quotation) and dedented the body out of the `if`.                         -> HERE (TestDokosRFQPortalZeroQty)
 """
 
 import ast
@@ -9269,3 +9275,123 @@ class TestDokosPurchaseReceiptMapperAllowance(ERPNextTestSuite):
 			"test_remove_unlinked_item_from_mixed_po_does_not_crash",
 		):
 			self.assertTrue(hasattr(TestPurchaseOrder, test), f"@dokos: {test} was dropped by a port.")
+
+
+class TestDokosRFQPortalZeroQty(ERPNextTestSuite):
+	"""@dokos: the supplier portal only quotes zero-qty rows when Buying Settings allows it.
+
+	A supplier answering an RFQ from the portal leaves the qty at 0 on the rows they do not
+	quote. Without the filter those rows reach the Supplier Quotation, validate_qty_is_not_zero
+	throws, and the supplier cannot quote on the other rows either.
+	"""
+
+	def test_add_items_skips_zero_qty_rows_unless_allowed(self):
+		from erpnext.buying.doctype.request_for_quotation.request_for_quotation import add_items
+
+		# SimpleNamespace, not frappe._dict: `_dict.items` is the dict method, not the rows
+		rfq = types.SimpleNamespace(
+			name="RFQ-GUARD",
+			items=[
+				frappe._dict(name="row-1", parent="RFQ-GUARD", item_code="_Test Item", uom="Nos"),
+				frappe._dict(name="row-2", parent="RFQ-GUARD", item_code="_Test Item", uom="Nos"),
+			],
+		)
+		posted = [{"name": "row-1", "idx": 1, "qty": 2, "rate": 5}, {"name": "row-2", "idx": 2, "qty": 0}]
+
+		for allowed, expected in ((0, ["row-1"]), (1, ["row-1", "row-2"])):
+			with self.change_settings("Buying Settings", {"allow_zero_qty_in_supplier_quotation": allowed}):
+				sq_doc = frappe.new_doc("Supplier Quotation")
+				add_items(sq_doc, "_Test Supplier", rfq, [dict(row) for row in posted])
+				self.assertEqual([row.request_for_quotation_item for row in sq_doc.items], expected)
+
+
+class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
+	"""Upstream PR #57515 added an unconditional ``item.check_permission()`` to
+	``_get_item_details``, which every controller reaches through
+	``set_missing_item_details()``. Some of those server-side flows run under a low-privilege
+	session on purpose: a payment gateway webhook confirms a Payment Request as the portal user
+	and ``PaymentRequest.make_invoice`` builds the Sales Invoice with ``ignore_permissions=True``,
+	the webshop cart saves the Quotation the same way.
+
+	The guard is two-sided: privileged internal callers must pass, and a call without a
+	privileged signal must still be refused."""
+
+	PORTAL_USER = "test_portal_item_details@example.com"
+
+	def _portal_user(self):
+		if not frappe.db.exists("User", self.PORTAL_USER):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": self.PORTAL_USER,
+					"first_name": "Test Portal Item Details",
+					"user_type": "Website User",
+				}
+			).insert(ignore_permissions=True)
+		return self.PORTAL_USER
+
+	@staticmethod
+	def _ctx():
+		return frappe._dict(
+			{
+				"item_code": "_Test Item",
+				"company": "_Test Company",
+				"customer": "_Test Customer",
+				"currency": "INR",
+				"conversion_rate": 1.0,
+				"price_list_currency": "INR",
+				"plc_conversion_rate": 1.0,
+				"doctype": "Sales Invoice",
+				"name": None,
+				"transaction_date": None,
+				"price_list": "_Test Price List",
+				"ignore_pricing_rule": 1,
+				"qty": 1,
+			}
+		)
+
+	def test_privileged_document_caller_skips_item_permission_check(self):
+		from erpnext.stock.get_item_details import _get_item_details
+
+		doc = frappe.new_doc("Sales Invoice")
+		doc.company = "_Test Company"
+		doc.customer = "_Test Customer"
+		doc.flags.ignore_permissions = True
+
+		frappe.set_user(self._portal_user())
+		try:
+			details = _get_item_details(self._ctx(), doc)
+			self.assertEqual(details.get("item_code"), "_Test Item")
+		finally:
+			frappe.set_user("Administrator")
+
+	def test_global_ignore_permissions_flag_skips_item_permission_check(self):
+		from erpnext.stock.get_item_details import _get_item_details
+
+		frappe.set_user(self._portal_user())
+		try:
+			frappe.flags.ignore_permissions = True
+			details = _get_item_details(self._ctx())
+			self.assertEqual(details.get("item_code"), "_Test Item")
+		finally:
+			frappe.flags.ignore_permissions = False
+			frappe.set_user("Administrator")
+
+	def test_unprivileged_call_still_raises_permission_error(self):
+		"""A client-supplied ``doc`` arrives as JSON and is parsed into a plain dict, so
+		``flags`` smuggled into the payload must not be honoured."""
+		from erpnext.stock.get_item_details import _get_item_details
+
+		frappe.set_user(self._portal_user())
+		try:
+			frappe.flags.ignore_permissions = False
+			with self.assertRaises(frappe.PermissionError):
+				_get_item_details(self._ctx())
+
+			with self.assertRaises(frappe.PermissionError):
+				_get_item_details(
+					self._ctx(),
+					frappe.as_json({"doctype": "Sales Invoice", "flags": {"ignore_permissions": True}}),
+				)
+		finally:
+			frappe.set_user("Administrator")
