@@ -556,6 +556,8 @@ Projects (pm view: planning, capacity, time logs)
 - Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
 - add_time_log keeps one draft Timesheet per employee and week (PM view)    -> HERE (TestDokosWeeklyTimesheetBucketing)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
+- task.check_if_child_exists keeps its `name: str` annotation and its read check
+  (upstream PR #60464 / MR !12967 dropped the annotation)                     -> HERE (TestDokosTaskChildLookup)
 
 package.json (marker-less clobber hotspot, PR #59276 / MR !12008, v5-dev PR #59313 / MR !12077)
 - root postinstall/build keep installing and building the cashflow/ Vite app -> HERE (TestDokosPackageJsonIntegrity)
@@ -9395,3 +9397,21 @@ class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
 				)
 		finally:
 			frappe.set_user("Administrator")
+
+
+class TestDokosTaskChildLookup(ERPNextTestSuite):
+	"""check_if_child_exists keeps the typed signature v5-dev has, through upstream ports.
+
+	version-16 declares the endpoint without annotations. The port of #60464 (!12967) added the
+	read check and replaced the v5-dev signature with the upstream one, so a request could send
+	a dict or a list as `name` again.
+	"""
+
+	def test_name_is_annotated_as_a_string(self):
+		from erpnext.projects.doctype.task.task import check_if_child_exists
+
+		self.assertIs(
+			typing.get_type_hints(check_if_child_exists).get("name"),
+			str,
+			"@dokos: check_if_child_exists lost its `name: str` annotation.",
+		)

@@ -382,7 +382,8 @@ class Task(NestedSet):
 
 
 @frappe.whitelist()
-def check_if_child_exists(name):
+# @dokos: keep the `str` annotation, upstream version-16 has none and the port of #60464 dropped it.
+def check_if_child_exists(name: str):
 	frappe.get_doc("Task", name).check_permission("read")
 	child_tasks = frappe.get_all("Task", filters={"parent_task": name})
 	child_tasks = [get_link_to_form("Task", task.name) for task in child_tasks]
