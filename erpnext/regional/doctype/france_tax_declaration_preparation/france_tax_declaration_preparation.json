@@ -436,7 +436,7 @@
    "read_only": 1
   },
   {
-   "description": "Read by the cash flow forecast provider together with payment_due_date.",
+   "description": "Read by the cash flow forecast provider together with payment_due_date. On a rectificative return: what is left to pay after the rectified return.",
    "fieldname": "amount_to_pay",
    "fieldtype": "Currency",
    "label": "Amount to Pay",

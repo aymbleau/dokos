@@ -26,6 +26,7 @@ from erpnext.regional.doctype.france_tax_declaration_preparation.france_tax_decl
 	STATUS_PREPARED,
 	cancel_with_declared_vat,
 	link_bank_transaction_to_vat_declaration,
+	make_rectificative_return,
 )
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_or_create
 from erpnext.regional.france.dgfip_labels import (
@@ -43,6 +44,7 @@ from erpnext.regional.france.vat_accounts import REFUND_POLICY_REQUEST
 from erpnext.regional.france.vat_controls import check_amounts, get_blocking
 from erpnext.regional.france.vat_late_entries import (
 	build_correspondence,
+	get_prior_year_omissions,
 	group_late_entries,
 	is_forfeit_deduction,
 	is_omitted_deduction,
@@ -867,6 +869,16 @@ class TestVatLateEntries(ERPNextTestSuite):
 		self.assertFalse(is_forfeit_deduction("2023-01-01", "2025-04-30"))
 		self.assertTrue(is_forfeit_deduction("2022-12-31", "2025-04-30"))
 
+	def test_the_omissions_of_an_earlier_year_are_the_vat_due_only(self):
+		rows = [
+			self.row("collected", "2025-11-20", 5000),
+			self.row("collected", "2025-12-05", -400),
+			self.row("deductible", "2025-12-10", 900),
+			self.row("collected", "2026-01-15", 700),
+		]
+		self.assertEqual(get_prior_year_omissions(rows, "2026-01-01"), 4600.0)
+		self.assertEqual(get_prior_year_omissions(rows, "2025-01-01"), 0.0)
+
 	def test_the_mention_reads_as_french(self):
 		text = build_correspondence(
 			self.groups(
@@ -1231,6 +1243,168 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		journal_entry = frappe.get_doc("Journal Entry", april.make_return_journal_entry())
 		by_account = {row.account: flt(row.credit) for row in journal_entry.accounts}
 		self.assertEqual(by_account[self.account("445620")], 65.0)
+
+	def late_november(self, amount):
+		"""November 2025 declared with 200 of VAT, then ``amount`` posted in November."""
+		self.collect_vat("2025-11-15", 200)
+		november = self.make_declaration("2025-11-01", submit=True)
+		late = self.collect_vat("2025-11-20", amount)
+		return november, late
+
+	def test_vat_due_of_an_earlier_year_above_the_limit_blocks_the_return(self):
+		self.late_november(5000)
+
+		january = self.make_declaration("2026-01-01")
+		omissions = self.controls(january)["prior_year_omissions"]
+		self.assertEqual((omissions["status"], omissions["level"]), ("Failed", "Blocking"))
+		self.assertEqual(omissions["action"]["method"], "make_rectificative_returns")
+		self.assertRaises(frappe.ValidationError, january.submit)
+
+	def test_vat_due_of_an_earlier_year_under_the_limit_goes_to_the_next_return(self):
+		self.late_november(3000)
+
+		january = self.make_declaration("2026-01-01")
+		self.assertEqual(self.controls(january)["prior_year_omissions"]["status"], "Passed")
+		self.assertEqual(flt(january.collected_total), 3000.0)
+
+	def test_vat_due_of_the_same_year_has_no_limit(self):
+		self.late_november(5000)
+
+		december = self.make_declaration("2025-12-01")
+		self.assertNotIn("prior_year_omissions", self.controls(december))
+		self.assertEqual(flt(december.collected_total), 5000.0)
+
+	def test_the_rectificative_return_takes_the_omission_of_its_period(self):
+		november, late = self.late_november(5000)
+		january = self.make_declaration("2026-01-01")
+
+		result = january.make_rectificative_returns()
+		self.assertEqual(result["not_declared"], [])
+		self.assertEqual(len(result["returns"]), 1)
+		# asked twice, the same draft comes back
+		self.assertEqual(january.make_rectificative_returns()["returns"], result["returns"])
+
+		rectificative = frappe.get_doc(DECLARATION, result["returns"][0])
+		self.assertEqual(rectificative.is_rectificative, 1)
+		self.assertEqual(rectificative.rectifies, november.name)
+		self.assertEqual(str(rectificative.period_start), "2025-11-01")
+		# every amount of the period, and the difference left to pay
+		self.assertEqual(flt(rectificative.collected_total), 5200.0)
+		self.assertEqual(flt(rectificative.net_due), 5200.0)
+		self.assertEqual(flt(rectificative.amount_to_pay), 5000.0)
+		self.assertNotIn("prior_year_omissions", self.controls(rectificative))
+		self.assertNotIn("ledger", self.controls(rectificative))
+
+		rectificative.submit()
+		rectificative.reload()
+		stamps = {
+			row.voucher_no: row.vat_declaration
+			for row in frappe.get_all(
+				"GL Entry",
+				filters={"account": self.account("445720"), "company": self.company, "is_cancelled": 0},
+				fields=["voucher_no", "vat_declaration"],
+			)
+		}
+		self.assertEqual(stamps[late.name], rectificative.name)
+		self.assertEqual(
+			sorted(set(stamps.values())),
+			sorted([november.name, rectificative.name]),
+			"the entries of the rectified return keep its stamp",
+		)
+
+		# the entry books the difference only
+		journal_entry = frappe.get_doc("Journal Entry", rectificative.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(
+			by_account,
+			{self.account("445720"): (5000.0, 0.0), self.account("44551"): (0.0, 5000.0)},
+		)
+
+		# the omission left the return of January
+		january.reload()
+		january.prepare()
+		january.save()
+		self.assertEqual(january.late_entries_count, 0)
+		self.assertNotIn("prior_year_omissions", self.controls(january))
+
+		# a rectified return cannot be cancelled, nor rectified a second time
+		november.reload()
+		self.assertRaises(frappe.LinkExistsError, november.cancel)
+		self.assertRaises(frappe.ValidationError, make_rectificative_return, november.name)
+		self.assertEqual(make_rectificative_return(rectificative.name).rectifies, rectificative.name)
+
+	def test_cancelling_a_rectificative_return_frees_its_own_entries_only(self):
+		november, late = self.late_november(5000)
+		rectificative = make_rectificative_return(november.name)
+		rectificative.submit()
+		rectificative.reload()
+		rectificative.cancel()
+
+		gl_entry = frappe.qb.DocType("GL Entry")
+		stamps = dict(
+			frappe.qb.from_(gl_entry)
+			.select(gl_entry.voucher_no, gl_entry.vat_declaration)
+			.where(gl_entry.account == self.account("445720"))
+			.where(gl_entry.company == self.company)
+			.where(gl_entry.is_cancelled == 0)
+			.run()
+		)
+		self.assertIsNone(stamps[late.name])
+		self.assertEqual({stamp for stamp in stamps.values() if stamp}, {november.name})
+
+	def test_an_omission_in_a_period_without_return_has_nothing_to_rectify(self):
+		self.late_november(100)
+		self.collect_vat("2025-10-10", 5000)
+
+		january = self.make_declaration("2026-01-01")
+		self.assertEqual(self.controls(january)["prior_year_omissions"]["status"], "Failed")
+		result = january.make_rectificative_returns()
+		self.assertEqual(result["not_declared"], ["10-2025"])
+		self.assertEqual(len(result["returns"]), 1, "the late entry of November has its return")
+
+	def test_a_rectificative_return_that_lowers_the_vat_is_a_warning(self):
+		november, _late = self.late_november(100)
+		self.deduct_vat("2025-11-25", 150)
+
+		rectificative = make_rectificative_return(november.name)
+		controls = self.controls(rectificative)
+		lower = controls["rectificative_lower"]
+		self.assertEqual((lower["status"], lower["level"]), ("Failed", "Warning"))
+		self.assertEqual(controls["rectificative_credit"]["status"], "Passed")
+		self.assertEqual(flt(rectificative.amount_to_pay), 0.0)
+
+	def test_a_rectificative_return_that_changes_the_credit_says_so(self):
+		self.collect_vat("2025-11-15", 200)
+		self.deduct_vat("2025-11-16", 500)
+		november = self.make_declaration("2025-11-01", submit=True)
+		self.assertEqual(flt(november.credit_carried_out), 300.0)
+		december = self.make_declaration("2025-12-01", submit=True)
+		self.assertEqual(flt(december.credit_carried_in), 300.0)
+
+		self.collect_vat("2025-11-20", 100)
+		rectificative = make_rectificative_return(november.name)
+		self.assertEqual(flt(rectificative.credit_carried_out), 200.0)
+		credit = self.controls(rectificative)["rectificative_credit"]
+		self.assertEqual((credit["status"], credit["level"]), ("Failed", "Warning"))
+		self.assertIn(december.name, credit["detail"])
+
+		# the entry takes the 100 off the credit account
+		rectificative.submit()
+		rectificative.reload()
+		journal_entry = frappe.get_doc("Journal Entry", rectificative.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		credit_account = self.account("44567") or self.account("44551")
+		self.assertEqual(by_account, {self.account("445720"): (100.0, 0.0), credit_account: (0.0, 100.0)})
+
+	def test_a_rectificative_return_needs_a_declared_return_of_the_same_period(self):
+		self.collect_vat("2025-11-15", 200)
+		draft = self.make_declaration("2025-11-01")
+		self.assertRaises(frappe.ValidationError, make_rectificative_return, draft.name)
+
+		draft.submit()
+		rectificative = make_rectificative_return(draft.name)
+		rectificative.period_end = "2025-12-31"
+		self.assertRaises(frappe.ValidationError, rectificative.save)
 
 	def test_a_deduction_past_its_deadline_is_a_warning(self):
 		self.collect_vat("2025-04-10", 300)

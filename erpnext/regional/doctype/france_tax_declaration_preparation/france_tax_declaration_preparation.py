@@ -46,7 +46,7 @@ from frappe.utils import (
 	nowdate,
 )
 
-from erpnext.accounts.utils import get_balance_on
+from erpnext.accounts.utils import get_balance_on, get_fiscal_year
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.extensions.payment_entry import get_tax_reversal_entries
 from erpnext.regional.france.vat_accounts import (
@@ -67,6 +67,7 @@ from erpnext.regional.france.vat_late_entries import (
 	SIDE_COLLECTED,
 	SIDE_DEDUCTIBLE,
 	build_correspondence,
+	get_prior_year_omissions,
 	group_late_entries,
 	is_omitted_deduction,
 )
@@ -117,6 +118,8 @@ MAX_ROUNDING_DIFFERENCE = 10.0
 
 SOURCE_MANUAL = "Manual"
 SOURCE_PREFILLED = "Prefilled"
+
+DOCTYPE = "France Tax Declaration Preparation"
 
 VAT_RETURN_TEMPLATE_KEY = "vat_return"
 VAT_PAYMENT_TEMPLATE_KEY = "vat_payment"
@@ -213,6 +216,7 @@ class FranceTaxDeclarationPreparation(Document):
 		if self.docstatus == 0 and self.status not in (STATUS_DRAFT, STATUS_PREPARED):
 			self.status = STATUS_DRAFT
 		self.validate_manual_lines()
+		self.validate_rectificative()
 		if self.express_mention and not (self.correspondence or "").strip():
 			# DGFiP control 128
 			frappe.throw(_("An express mention needs its reason in the correspondence."))
@@ -255,6 +259,55 @@ class FranceTaxDeclarationPreparation(Document):
 					)
 			if not row.label:
 				row.label = form.line_label(row.line_code)
+
+	def validate_rectificative(self):
+		"""A rectificative return replaces the last return filed for the same period."""
+		if not self.is_rectificative:
+			self.rectifies = None
+			return
+		if not self.rectifies:
+			frappe.throw(_("A rectificative return needs the return it rectifies."))
+
+		rectified = self.get_rectified()
+		if rectified.docstatus != 1:
+			frappe.throw(
+				_("{0} is not declared: it cannot be rectified.").format(frappe.bold(rectified.name))
+			)
+		if (
+			rectified.company != self.company
+			or getdate(rectified.period_start) != getdate(self.period_start)
+			or getdate(rectified.period_end) != getdate(self.period_end)
+		):
+			frappe.throw(
+				_("A rectificative return has the company and the period of {0}.").format(
+					frappe.bold(rectified.name)
+				)
+			)
+		later = frappe.db.get_value(
+			DOCTYPE, {"rectifies": self.rectifies, "docstatus": 1, "name": ("!=", self.name or "")}, "name"
+		)
+		if later:
+			frappe.throw(
+				_("{0} is already rectified by {1}. Rectify {1}.").format(
+					frappe.bold(self.rectifies), frappe.bold(later)
+				)
+			)
+
+	def get_rectified(self):
+		"""The return this one rectifies, or ``None``."""
+		if not (self.is_rectificative and self.rectifies):
+			return None
+		if getattr(self, "_rectified", None) is None or self._rectified.name != self.rectifies:
+			self._rectified = frappe.get_doc(DOCTYPE, self.rectifies)
+		return self._rectified
+
+	def get_rectified_chain(self) -> list[str]:
+		"""The returns this one replaces: the rectified one, and those it rectified itself."""
+		names, name = [], self.rectifies if self.is_rectificative else None
+		while name and name not in names:
+			names.append(name)
+			name = frappe.db.get_value(DOCTYPE, name, "rectifies")
+		return names
 
 	def get_manual_rows(self) -> list[dict]:
 		"""The typed amounts that enter the declaration; a prefilled figure is only compared."""
@@ -483,7 +536,7 @@ class FranceTaxDeclarationPreparation(Document):
 			.where(gl_entry.is_cancelled == 0)
 			.where(gl_entry.is_opening == "No")
 			.where(gl_entry.posting_date <= self.period_end)
-			.where(gl_entry.vat_declaration.isnull() | (gl_entry.vat_declaration == (self.name or "")))
+			.where(self._to_declare(gl_entry))
 			.where(self._not_a_clearing_voucher(gl_entry))
 		)
 		# @dokos: entries up to ``vat_declared_until`` were declared outside Dokos — never candidates.
@@ -504,6 +557,22 @@ class FranceTaxDeclarationPreparation(Document):
 			gl_entry.fiscal_year,
 		).orderby(gl_entry.posting_date)
 		return query.run(as_dict=True)
+
+	def _to_declare(self, gl_entry):
+		"""The entries no return has consumed, and those of this return.
+
+		A rectificative return takes the entries of the returns it replaces, and the entries of
+		its own period that were posted since. An older entry belongs to another period.
+		"""
+		own = gl_entry.vat_declaration == (self.name or "")
+		chain = self.get_rectified_chain()
+		if not chain:
+			return gl_entry.vat_declaration.isnull() | own
+		return (
+			own
+			| gl_entry.vat_declaration.isin(chain)
+			| (gl_entry.vat_declaration.isnull() & (gl_entry.posting_date >= self.period_start))
+		)
 
 	def _not_a_clearing_voucher(self, gl_entry):
 		"""@dokos: a VAT return booked by hand (4457 D / 4456 C / 44551 C, or straight against the
@@ -717,7 +786,7 @@ class FranceTaxDeclarationPreparation(Document):
 			.where(gl_entry.is_opening == "No")
 			.where(gl_entry.account == invoice[party_account])
 			.where(gl_entry.posting_date <= self.period_end)
-			.where(gl_entry.vat_declaration.isnull() | (gl_entry.vat_declaration == (self.name or "")))
+			.where(self._to_declare(gl_entry))
 			.where(invoice.tax_category.isin(categories))
 		)
 		cutoff = self.get_vat_declared_until()
@@ -876,9 +945,12 @@ class FranceTaxDeclarationPreparation(Document):
 		"""``Tax Category.vat_classification`` of the invoice behind a row."""
 		return self.get_invoice_facts(voucher_type, voucher_no).classification
 
-	def aggregate_rows(self, side: str) -> list[dict]:
+	def aggregate_rows(self, side: str, only: set[str] | None = None) -> list[dict]:
 		"""Aggregate the detail rows of one side per (account, rate, classification, direction),
-		the credit notes apart: the form declares them on their own lines."""
+		the credit notes apart: the form declares them on their own lines.
+
+		``only`` keeps the rows of these GL entries.
+		"""
 		is_deductible = side == "deductible"
 		tables = (
 			("deductible_vat", "deductible_tax_adjustments")
@@ -891,6 +963,8 @@ class FranceTaxDeclarationPreparation(Document):
 		aggregated: dict[tuple, dict] = {}
 		for table in tables:
 			for row in self.get(table) or []:
+				if only is not None and row.gl_entry not in only:
+					continue
 				facts = self.get_invoice_facts(row.voucher_type, row.voucher_no)
 				classification = facts.classification
 				# VAT collected on a purchase is VAT the buyer owes: a reverse charge, whatever
@@ -941,7 +1015,7 @@ class FranceTaxDeclarationPreparation(Document):
 		if not (self.company and self.period_start):
 			return None
 		previous = frappe.get_all(
-			"France Tax Declaration Preparation",
+			DOCTYPE,
 			filters={
 				"company": self.company,
 				"docstatus": 1,
@@ -949,19 +1023,91 @@ class FranceTaxDeclarationPreparation(Document):
 				"name": ("!=", self.name or ""),
 			},
 			fields=["name", "credit_carried_out"],
-			order_by="period_end desc",
+			# a rectificative return is created after the return it replaces
+			order_by="period_end desc, creation desc",
 			limit=1,
 		)
 		return previous[0] if previous else None
 
+	def get_following_declaration(self):
+		"""The return filed for the period after this one, or ``None``."""
+		if not (self.company and self.period_end):
+			return None
+		following = frappe.get_all(
+			DOCTYPE,
+			filters={
+				"company": self.company,
+				"docstatus": 1,
+				"period_start": (">", self.period_end),
+			},
+			fields=["name", "credit_carried_in"],
+			order_by="period_start asc, creation desc",
+			limit=1,
+		)
+		return following[0] if following else None
+
+	def get_year_start(self):
+		"""Start of the accounting year of the period; 1 January without a fiscal year."""
+		period_end = getdate(self.period_end)
+		fiscal_year = get_fiscal_year(period_end, company=self.company, as_dict=True, raise_on_missing=False)
+		if fiscal_year and fiscal_year.get("year_start_date"):
+			return getdate(fiscal_year.year_start_date)
+		return period_end.replace(month=1, day=1)
+
+	def get_prior_year_omissions(self) -> float:
+		"""VAT due in this return that is dated before the start of its accounting year."""
+		if not self.period_end:
+			return 0.0
+		return get_prior_year_omissions(
+			[
+				{"side": side, "date": row.date, "vat_amount": row.vat_amount}
+				for side, row in self.get_detail_rows()
+			],
+			self.get_year_start(),
+		)
+
+	def get_pending_balances(self) -> dict[str, float]:
+		"""Positive balances of the 4458x accounts at the period end (acomptes already paid).
+
+		The entry of a return clears them. A rectificative return reads them as they were before
+		the entries of the returns it replaces.
+		"""
+		accounts = self.get_pending_tax_accounts()
+		balances = {
+			account: flt(get_balance_on(account, self.period_end, company=self.company))
+			for account in accounts
+		}
+		for account, amount in self._cleared_by_rectified_returns(accounts).items():
+			balances[account] += amount
+		return {account: balance for account, balance in balances.items() if flt(balance, 2) > 0}
+
+	def _cleared_by_rectified_returns(self, accounts: list[str]) -> dict[str, float]:
+		chain = self.get_rectified_chain()
+		if not (chain and accounts):
+			return {}
+		journal_entries = frappe.get_all(
+			DOCTYPE, filters={"name": ("in", chain), "journal_entry": ("is", "set")}, pluck="journal_entry"
+		)
+		if not journal_entries:
+			return {}
+
+		from frappe.query_builder.functions import Sum
+
+		gl_entry = frappe.qb.DocType("GL Entry")
+		rows = (
+			frappe.qb.from_(gl_entry)
+			.select(gl_entry.account, (Sum(gl_entry.credit) - Sum(gl_entry.debit)).as_("cleared"))
+			.where(gl_entry.voucher_type == "Journal Entry")
+			.where(gl_entry.voucher_no.isin(journal_entries))
+			.where(gl_entry.account.isin(accounts))
+			.where(gl_entry.is_cancelled == 0)
+			.where(gl_entry.posting_date <= self.period_end)
+			.groupby(gl_entry.account)
+		).run(as_dict=True)
+		return {row.account: flt(row.cleared) for row in rows}
+
 	def get_pending_deduction(self) -> float:
-		"""Positive balance of the 4458x accounts at the period end (acomptes already paid)."""
-		total = 0.0
-		for account in self.get_pending_tax_accounts():
-			balance = flt(get_balance_on(account, self.period_end, company=self.company))
-			if balance > 0:
-				total += balance
-		return total
+		return sum(self.get_pending_balances().values())
 
 	def get_not_yet_exigible(self) -> float:
 		"""Balance of the suspense accounts at the period end. Informational only."""
@@ -1030,7 +1176,7 @@ class FranceTaxDeclarationPreparation(Document):
 		self.net_due = values[LINE_28]
 		self.credit_carried_out = values[LINE_27]
 		self.refund_requested = values[LINE_26]
-		self.amount_to_pay = values[LINE_32]
+		self.amount_to_pay = self.get_amount_left_to_pay(values[LINE_32])
 		self.millesime = self.get_form().millesime
 		# box 0010: no amount at all on the form
 		self.nil_return = int(not any(values.values()))
@@ -1041,6 +1187,14 @@ class FranceTaxDeclarationPreparation(Document):
 		self.set("lines", build_lines(context))
 		self.set_controls(result)
 		return self.lines
+
+	def get_amount_left_to_pay(self, amount: float) -> float:
+		"""Line 32 of the form; for a rectificative return, less line 32 of the rectified one."""
+		rectified = self.get_rectified()
+		if not rectified:
+			return amount
+		declared = next((flt(row.tax_amount) for row in rectified.lines if row.line_code == LINE_32), 0.0)
+		return max(flt(amount - declared, 2), 0.0)
 
 	def set_controls(self, result=None):
 		"""Run the controls and keep their results on the declaration.
@@ -1097,6 +1251,61 @@ class FranceTaxDeclarationPreparation(Document):
 			{"groups": groups, "correspondence": build_correspondence(groups)}, indent=None
 		)
 
+	# ------------------------------------------------------------------ rectificative returns
+
+	@frappe.whitelist()
+	def make_rectificative_returns(self):
+		"""Draft the rectificative return of each period that holds VAT due of an earlier year.
+
+		Once a rectificative return is declared, its entries leave this return at the next
+		Prepare. A date that no return covers has nothing to rectify: its period is still to
+		declare, with an ordinary return.
+		"""
+		self.check_permission("write")
+		year_start = self.get_year_start()
+		dates = sorted(
+			{
+				getdate(row.date)
+				for side, row in self.get_detail_rows()
+				if side == SIDE_COLLECTED
+				and row.date
+				and flt(row.vat_amount)
+				and getdate(row.date) < year_start
+			}
+		)
+
+		returns, not_declared = [], []
+		for date in dates:
+			rectified = self.get_declaration_of(date)
+			if not rectified:
+				label = formatdate(date, "MM-yyyy")
+				if label not in not_declared:
+					not_declared.append(label)
+				continue
+			draft = frappe.db.get_value(DOCTYPE, {"rectifies": rectified, "docstatus": 0}, "name")
+			name = draft or make_rectificative_return(rectified).name
+			if name not in returns:
+				returns.append(name)
+		return {"returns": returns, "not_declared": not_declared}
+
+	def get_declaration_of(self, date) -> str | None:
+		"""The last return filed for the period of ``date``: the one a rectificative replaces."""
+		names = frappe.get_all(
+			DOCTYPE,
+			filters={
+				"company": self.company,
+				"docstatus": 1,
+				"declaration_type": DECLARATION_TYPE_CA3,
+				"period_start": ("<=", date),
+				"period_end": (">=", date),
+				"name": ("!=", self.name or ""),
+			},
+			order_by="creation desc",
+			pluck="name",
+			limit=1,
+		)
+		return names[0] if names else None
+
 	# ------------------------------------------------------------------ GL stamping
 
 	def consumed_gl_entries(self) -> list[str]:
@@ -1113,7 +1322,7 @@ class FranceTaxDeclarationPreparation(Document):
 		]
 
 	def stamp_gl_entries(self):
-		"""Mark every consumed GL entry as declared by this document."""
+		"""Mark the consumed GL entries that no return declared yet as declared by this document."""
 		names = self.consumed_gl_entries()
 		if not names:
 			return
@@ -1123,6 +1332,8 @@ class FranceTaxDeclarationPreparation(Document):
 				frappe.qb.update(gl_entry)
 				.set(gl_entry.vat_declaration, self.name)
 				.where(gl_entry.name.isin(batch))
+				# an entry of a rectified return stays the entry of that return
+				.where(gl_entry.vat_declaration.isnull())
 			).run()
 
 	def clear_gl_entry_stamps(self):
@@ -1173,18 +1384,70 @@ class FranceTaxDeclarationPreparation(Document):
 		account, the credit on the credit account. The payment then clears the payable account
 		to the cent. The cents between the ledger and the declared amounts go to a rounding
 		account.
+
+		A rectificative return books the difference with the return it rectifies: the entries
+		that return did not have, and the change of each declared amount.
 		"""
+		rectified = self.get_rectified()
 		amounts: dict[str, float] = defaultdict(float)
 
-		for row in self.aggregate_rows("collected"):
+		own = self.get_own_gl_entries() if rectified else None
+		for row in self.aggregate_rows("collected", only=own):
 			if row["account"]:
 				amounts[row["account"]] += flt(row["tax_amount"])
-		for row in self.aggregate_rows("deductible"):
+		for row in self.aggregate_rows("deductible", only=own):
 			if row["account"]:
 				amounts[row["account"]] -= flt(row["tax_amount"])
 
-		# A manual VAT amount has no entry in the ledger: its account books it here. VAT due
-		# is a debit (the charge of a regularisation), deductible VAT a credit.
+		for account, amount in self.get_manual_amounts().items():
+			amounts[account] += amount
+
+		payable_account = self._single_account(ROLE_PAYABLE, _("VAT payable account (44551)"))
+		# A company whose chart has no 44567 ledger settles its credit on the payable account —
+		# the net position is the same, and the accountant can add the 44567 role later.
+		credit_account = self._optional_account(ROLE_CREDIT) or payable_account
+
+		# The credit carried in was debited on 44567 by the previous declaration: use it.
+		amounts[credit_account] -= flt(self.credit_carried_in)
+		amounts[credit_account] += flt(self.credit_carried_out) + flt(self.refund_requested)
+		amounts[payable_account] -= flt(self.net_due)
+
+		if rectified:
+			# take off what the rectified return booked on the same accounts
+			for account, amount in rectified.get_manual_amounts().items():
+				amounts[account] -= amount
+			amounts[credit_account] += flt(rectified.credit_carried_in)
+			amounts[credit_account] -= flt(rectified.credit_carried_out) + flt(rectified.refund_requested)
+			amounts[payable_account] += flt(rectified.net_due)
+		else:
+			# the instalments and regularisations deducted on line 21 leave their 4458x account
+			for account, balance in self.get_pending_balances().items():
+				amounts[account] -= balance
+
+		difference = flt(sum(amounts.values()), 2)
+		if abs(difference) > MAX_ROUNDING_DIFFERENCE:
+			frappe.throw(
+				_(
+					"The VAT accounts and the declared amounts differ by {0}: this is more than the rounding of the declaration can explain. Check the declaration before booking it."
+				).format(frappe.bold(fmt_money(abs(difference), currency=self.get_currency())))
+			)
+		if difference:
+			# a debit left over is a gain (the declared VAT is lower than the ledger), a credit a loss
+			amounts[self.get_rounding_account(gain=difference > 0) or payable_account] -= difference
+
+		return {account: flt(amount, 2) for account, amount in amounts.items() if flt(amount, 2)}
+
+	def get_own_gl_entries(self) -> set[str]:
+		"""The GL entries this return declared itself, without those of the returns it replaces."""
+		return set(frappe.get_all("GL Entry", filters={"vat_declaration": self.name}, pluck="name"))
+
+	def get_manual_amounts(self) -> dict[str, float]:
+		"""``account -> signed amount`` of the manual VAT amounts (positive = debit).
+
+		A manual VAT amount has no entry in the ledger: its account books it in the return
+		entry. VAT due is a debit (the charge of a regularisation), deductible VAT a credit.
+		"""
+		amounts: dict[str, float] = defaultdict(float)
 		form = self.get_form()
 		for row in self.manual_lines:
 			if row.source == SOURCE_PREFILLED or not flt(row.tax_amount):
@@ -1200,35 +1463,7 @@ class FranceTaxDeclarationPreparation(Document):
 				)
 			sign = 1 if box["frame"] == "B_due" else -1
 			amounts[row.account] += sign * flt(row.tax_amount)
-
-		# the instalments and regularisations deducted on line 21 leave their 4458x account
-		for account in self.get_pending_tax_accounts():
-			balance = flt(get_balance_on(account, self.period_end, company=self.company))
-			if balance > 0:
-				amounts[account] -= balance
-
-		payable_account = self._single_account(ROLE_PAYABLE, _("VAT payable account (44551)"))
-		# A company whose chart has no 44567 ledger settles its credit on the payable account —
-		# the net position is the same, and the accountant can add the 44567 role later.
-		credit_account = self._optional_account(ROLE_CREDIT) or payable_account
-
-		# The credit carried in was debited on 44567 by the previous declaration: use it.
-		amounts[credit_account] -= flt(self.credit_carried_in)
-		amounts[credit_account] += flt(self.credit_carried_out) + flt(self.refund_requested)
-		amounts[payable_account] -= flt(self.net_due)
-
-		difference = flt(sum(amounts.values()), 2)
-		if abs(difference) > MAX_ROUNDING_DIFFERENCE:
-			frappe.throw(
-				_(
-					"The VAT accounts and the declared amounts differ by {0}: this is more than the rounding of the declaration can explain. Check the declaration before booking it."
-				).format(frappe.bold(fmt_money(abs(difference), currency=self.get_currency())))
-			)
-		if difference:
-			# a debit left over is a gain (the declared VAT is lower than the ledger), a credit a loss
-			amounts[self.get_rounding_account(gain=difference > 0) or payable_account] -= difference
-
-		return {account: flt(amount, 2) for account, amount in amounts.items() if flt(amount, 2)}
+		return amounts
 
 	def get_currency(self) -> str:
 		return frappe.get_cached_value("Company", self.company, "default_currency")
@@ -1286,7 +1521,11 @@ class FranceTaxDeclarationPreparation(Document):
 		journal_entry.company = self.company
 		journal_entry.posting_date = self.period_end
 		journal_entry.voucher_type = "Journal Entry"
-		journal_entry.user_remark = _("VAT return {0}").format(self.name)
+		journal_entry.user_remark = (
+			_("Rectificative VAT return {0}, rectifies {1}").format(self.name, self.rectifies)
+			if self.is_rectificative
+			else _("VAT return {0}").format(self.name)
+		)
 		if template:
 			journal_entry.from_template = template.name
 			journal_entry.accounting_journal = template.accounting_journal
@@ -1545,6 +1784,45 @@ class FranceTaxDeclarationPreparation(Document):
 # ---------------------------------------------------------------------------------------
 # @dokos: module-level helpers used from outside the document
 # ---------------------------------------------------------------------------------------
+
+
+@frappe.whitelist()
+def make_rectificative_return(name: str):
+	"""Draft the rectificative return of a declared return: same period, same manual lines."""
+	rectified = frappe.get_doc(DOCTYPE, name)
+	rectified.check_permission("read")
+	frappe.has_permission(DOCTYPE, "create", throw=True)
+	declaration = frappe.new_doc(DOCTYPE)
+	declaration.update(
+		{
+			"company": rectified.company,
+			"period_start": rectified.period_start,
+			"period_end": rectified.period_end,
+			"declaration_type": rectified.declaration_type,
+			"regime": rectified.regime,
+			"periodicity": rectified.periodicity,
+			"exigibility": rectified.exigibility,
+			"is_rectificative": 1,
+			"rectifies": rectified.name,
+			"title": _("Rectificative VAT Declaration") + f" {rectified.period_start}",
+			"correspondence": rectified.correspondence,
+			"express_mention": rectified.express_mention,
+		}
+	)
+	for row in rectified.manual_lines:
+		declaration.append(
+			"manual_lines",
+			{
+				"line_code": row.line_code,
+				"label": row.label,
+				"base_amount": row.base_amount,
+				"tax_amount": row.tax_amount,
+				"source": row.source,
+				"account": row.account,
+			},
+		)
+	declaration.insert()
+	return declaration
 
 
 def get_declared_vat_declaration(voucher_type: str, voucher_no: str) -> str | None:

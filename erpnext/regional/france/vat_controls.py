@@ -19,6 +19,7 @@ Two families:
   specification, sheet "contrôles de cohérence"); the error code of the DGFiP is kept in
   ``reference``.
 * :func:`check_document` compares the return with the ledger and with the previous return.
+  A rectificative return has its own controls.
 
 The DGFiP has no "VAT = base x rate" control on the rate lines: the VAT declared is the VAT of
 the ledger, rounded. The rate control here is a warning.
@@ -380,14 +381,100 @@ def run_controls(doc, result: frappe._dict) -> list[dict]:
 def check_document(doc, result: frappe._dict) -> list[dict]:
 	"""The controls that read the ledger. Only before the return entry is booked: the entry
 	clears the VAT accounts, so their balance then says nothing about the return."""
+	if doc.is_rectificative:
+		return _check_rectificative(doc, result.amounts)
+
 	controls = [*_check_credit_carried_in(doc, result.amounts), _check_ledger(doc)]
 	if drafts := _check_drafts(doc):
 		controls.append(drafts)
+	if omissions := _check_prior_year_omissions(doc):
+		controls.append(omissions)
 	if doc.late_entries_count:
 		controls.append(_check_late_entries(doc))
 	if deadline := _check_deduction_deadline(doc):
 		controls.append(deadline)
 	return controls
+
+
+def _check_prior_year_omissions(doc) -> dict | None:
+	"""VAT due omitted in an earlier year: the next return repairs 4,000 EUR at most."""
+	from erpnext.regional.france.vat_late_entries import PRIOR_YEAR_OMISSION_LIMIT
+
+	amount = doc.get_prior_year_omissions()
+	if amount <= 0:
+		return None
+	failed = amount > PRIOR_YEAR_OMISSION_LIMIT
+	return control(
+		"prior_year_omissions",
+		LEVEL_BLOCKING,
+		_("The VAT omitted in an earlier year is {0} at most").format(euros(PRIOR_YEAR_OMISSION_LIMIT)),
+		failed=failed,
+		detail=_(
+			"{0} of VAT due is dated before {1}, the start of the year of this return. Above {2}, the return of the original period must be rectified."
+		).format(
+			fmt_money(amount, currency=doc.get_currency()),
+			formatdate(doc.get_year_start()),
+			euros(PRIOR_YEAR_OMISSION_LIMIT),
+		)
+		if failed
+		else None,
+		action={"label": _("Create rectificative return"), "method": "make_rectificative_returns"},
+	)
+
+
+def _check_rectificative(doc, amounts) -> list[dict]:
+	"""The controls of a rectificative return.
+
+	The entry of the rectified return cleared the VAT accounts: the balances say nothing about
+	this return, so the ledger controls do not run.
+	"""
+	rectified = doc.get_rectified()
+	controls = [row for row in _check_credit_carried_in(doc, amounts) if row["code"] == "credit_carried_in"]
+
+	old, new = _net_vat(rectified), _net_vat(doc)
+	lower = new < old
+	controls.append(
+		control(
+			"rectificative_lower",
+			LEVEL_WARNING,
+			_("The rectificative return does not lower the VAT of the period"),
+			failed=lower,
+			detail=_(
+				"{0} declared a net VAT of {1}, this return {2}. VAT paid in excess is normally taken back on line 21 of a later return, or by a claim."
+			).format(rectified.name, euros(old), euros(new))
+			if lower
+			else None,
+		)
+	)
+
+	following = doc.get_following_declaration()
+	changed = bool(following) and round(flt(following.credit_carried_in)) != round(
+		flt(doc.credit_carried_out)
+	)
+	controls.append(
+		control(
+			"rectificative_credit",
+			LEVEL_WARNING,
+			_("The credit carried forward is the one the next return used"),
+			failed=changed,
+			detail=_("Line 27 of this return: {0}. Line 22 of {1}: {2}. Rectify {1} too.").format(
+				euros(doc.credit_carried_out), following.name, euros(following.credit_carried_in)
+			)
+			if changed
+			else None,
+		)
+	)
+
+	if drafts := _check_drafts(doc):
+		controls.append(drafts)
+	if doc.late_entries_count:
+		controls.append(_check_late_entries(doc))
+	return controls
+
+
+def _net_vat(doc) -> float:
+	"""VAT due less deductible VAT, without the credit carried in."""
+	return flt(doc.collected_total) - flt(doc.deductible_total) + flt(doc.credit_carried_in)
 
 
 def _check_late_entries(doc) -> dict:
