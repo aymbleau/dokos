@@ -12,6 +12,7 @@ from erpnext.accounts.cash_flow_forecast.providers.base import (
 	CashFlowProvider,
 )
 from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import get_settings
+from erpnext.accounts.services.payment_schedule import get_due_date
 
 ORDER_CONFIDENCE = 0.7
 # @dokos: an order older than the cut-off that has started to be billed is still
@@ -179,6 +180,7 @@ class OpenOrders(CashFlowProvider):
 		if not schedule_rows:
 			return [(fallback_date, 1.0)]
 
+		schedule_rows = [self._roll_late_delivery(order, row) for row in schedule_rows]
 		remaining = [row for row in schedule_rows if getdate(row.due_date) >= self.context.period_start]
 		if not remaining:
 			return [(fallback_date, 1.0)]
@@ -189,12 +191,35 @@ class OpenOrders(CashFlowProvider):
 
 		return [(row.due_date, flt(row.payment_amount) / total_weight) for row in remaining]
 
+	def _roll_late_delivery(self, order, row):
+		"""@dokos: a term counted from the delivery date, on an order whose delivery is late.
+
+		The order is still unbilled, so its invoice cannot be issued before today: the
+		credit period is counted from the start of the forecast instead of a delivery
+		date that has already gone by.
+		"""
+		if not (row.count_from_delivery_date and row.due_date_based_on and order.expected_date):
+			return row
+		if getdate(order.expected_date) >= getdate(self.context.period_start):
+			return row
+
+		row.due_date = get_due_date(row, self.context.period_start)
+		return row
+
 	def _get_payment_schedules(self, order_names):
 		schedules = {}
 		for row in frappe.get_all(
 			"Payment Schedule",
 			filters={"parenttype": self.doctype, "parent": ("in", order_names)},
-			fields=["parent", "due_date", "payment_amount"],
+			fields=[
+				"parent",
+				"due_date",
+				"payment_amount",
+				"count_from_delivery_date",
+				"due_date_based_on",
+				"credit_days",
+				"credit_months",
+			],
 			order_by="due_date asc",
 		):
 			schedules.setdefault(row.parent, []).append(row)

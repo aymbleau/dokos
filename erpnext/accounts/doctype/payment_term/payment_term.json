@@ -17,6 +17,7 @@
   "due_date_based_on",
   "credit_days",
   "credit_months",
+  "count_from_delivery_date",
   "section_break_8",
   "discount_type",
   "discount",
@@ -71,6 +72,13 @@
    "label": "Credit Months"
   },
   {
+   "default": "0",
+   "description": "On a Sales Order or a Purchase Order, the due date is calculated from the expected delivery date instead of the order date. Invoices always use the invoice date.",
+   "fieldname": "count_from_delivery_date",
+   "fieldtype": "Check",
+   "label": "On orders, count from the delivery date"
+  },
+  {
    "fieldname": "section_break_6",
    "fieldtype": "Section Break"
   },
@@ -119,7 +127,7 @@
  ],
  "icon": "calendar-clock",
  "links": [],
- "modified": "2026-09-29 12:00:00.000000",
+ "modified": "2026-10-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Term",

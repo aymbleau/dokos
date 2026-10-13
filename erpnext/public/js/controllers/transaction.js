@@ -1506,6 +1506,29 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		}
 	}
 
+	// @dokos: expected delivery date of an order, the base date of the payment terms
+	// counted from the delivery date. The server recomputes it from the items on save.
+	get_order_delivery_date() {
+		const doc = this.frm.doc;
+		if (doc.doctype === "Sales Order") {
+			return doc.delivery_date;
+		} else if (doc.doctype === "Purchase Order") {
+			return doc.schedule_date;
+		}
+	}
+
+	// @dokos: re-date the payment terms counted from the delivery date when it changes
+	recalculate_delivery_based_terms() {
+		// after submission the schedule is read-only: the server re-dates it on save
+		if (this.frm.doc.docstatus !== 0 || !this.get_order_delivery_date()) {
+			return;
+		}
+		const rows = this.frm.doc.payment_schedule || [];
+		if (rows.some((row) => row.count_from_delivery_date && row.due_date_based_on)) {
+			this.recalculate_terms();
+		}
+	}
+
 	get_company_currency() {
 		return erpnext.get_currency(this.frm.doc.company);
 	}
@@ -3268,6 +3291,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					grand_total: doc.rounded_total || doc.grand_total,
 					base_grand_total: doc.base_rounded_total || doc.base_grand_total,
 					bill_date: doc.bill_date,
+					delivery_date: this.get_order_delivery_date(), // @dokos
 				},
 				callback: function (r) {
 					if (r.message && !r.exc) {
@@ -3293,6 +3317,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		].forEach(function (field) {
 			row[field] = "";
 		});
+		row.count_from_delivery_date = 0; // @dokos
 
 		if (row.payment_term) {
 			frappe.call({
@@ -3303,6 +3328,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					posting_date: this.frm.doc.posting_date || this.frm.doc.transaction_date,
 					grand_total: this.frm.doc.rounded_total || this.frm.doc.grand_total,
 					base_grand_total: this.frm.doc.base_rounded_total || this.frm.doc.base_grand_total,
+					delivery_date: this.get_order_delivery_date(), // @dokos
 				},
 				callback: function (r) {
 					if (r.message && !r.exc) {

@@ -17,6 +17,7 @@ class PaymentSchedule(Document):
 		base_outstanding: DF.Currency
 		base_paid_amount: DF.Currency
 		base_payment_amount: DF.Currency
+		count_from_delivery_date: DF.Check
 		credit_days: DF.Int
 		credit_months: DF.Int
 		description: DF.SmallText | None

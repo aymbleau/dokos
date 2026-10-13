@@ -105,6 +105,27 @@ class TestDokosPaymentScheduleServiceExtraction(ERPNextTestSuite):
 		)
 
 
+class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
+	"""@dokos: a Payment Term can be counted from the delivery date on an order.
+
+	``set_payment_schedule`` only builds the rows once, so it must end by calling
+	``sync_due_dates_with_delivery_date()``: without it the rows stay on the date they
+	were first given and stop following the delivery date.
+	"""
+
+	def test_set_payment_schedule_syncs_the_delivery_based_terms(self):
+		import inspect
+
+		from erpnext.accounts.services.payment_schedule import PaymentScheduleService
+
+		self.assertIn(
+			"self.sync_due_dates_with_delivery_date()",
+			inspect.getsource(PaymentScheduleService.set_payment_schedule),
+			"@dokos: set_payment_schedule must call sync_due_dates_with_delivery_date() or the "
+			"payment terms counted from the delivery date stop following it",
+		)
+
+
 class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 	"""@dokos: ``status_updater`` entries may carry a ``target_dt_condition`` filter so that
 	non-article child rows (apps adding a ``row_type``: comments, section titles...) are
