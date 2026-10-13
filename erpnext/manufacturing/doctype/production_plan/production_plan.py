@@ -795,6 +795,8 @@ class ProductionPlan(Document):
 
 	@frappe.whitelist()
 	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:
+		self.check_permission("write")
+
 		if close is None and self.status == "Closed":
 			return
 

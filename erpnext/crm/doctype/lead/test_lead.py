@@ -173,6 +173,18 @@ class TestLead(ERPNextTestSuite):
 			frappe.db.get_value("ToDo", {"reference_type": "Opportunity", "reference_name": opportunity.name})
 		)
 
+	def test_prospect_from_lead_needs_prospect_create_permission(self):
+		sales_user = make_user("_test_lead_sales_user@example.com", "Sales User")
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(sales_user)
+		lead = make_lead()
+
+		self.assertRaises(
+			frappe.PermissionError,
+			lead.create_prospect_and_contact,
+			{"create_prospect": 1, "prospect_name": "_Test Prospect From Lead"},
+		)
+
 	def test_copy_events_from_lead_to_prospect(self):
 		lead = make_lead(
 			first_name="Rahul",
@@ -281,6 +293,16 @@ def create_todo(description, reference_type, reference_name):
 	todo.reference_name = reference_name
 	todo.insert()
 	return todo
+
+
+def make_user(email, role):
+	if not frappe.db.exists("User", email):
+		user = frappe.get_doc(
+			{"doctype": "User", "email": email, "first_name": role, "send_welcome_email": 0}
+		)
+		user.append("roles", {"role": role})
+		user.insert(ignore_permissions=True)
+	return email
 
 
 def make_lead(**args):

@@ -240,11 +240,14 @@ class Lead(SellingController, CRMNote):
 
 	@frappe.whitelist()
 	def create_prospect_and_contact(self, data: dict):
+		self.check_permission("write")
+
 		data = frappe._dict(data)
 		if data.create_contact:
 			self.create_contact()
 
 		if data.create_prospect:
+			frappe.has_permission("Prospect", "create", throw=True)
 			self.create_prospect(data.prospect_name)
 
 	def create_contact(self):
