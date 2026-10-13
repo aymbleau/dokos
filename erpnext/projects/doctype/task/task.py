@@ -293,7 +293,7 @@ class Task(NestedSet):
 
 	def reschedule_dependent_tasks(self):
 		end_date = self.exp_end_date or self.act_end_date
-		if end_date:
+		if end_date and not self.flags.ignore_reschedule:
 			task_dt = frappe.qb.DocType("Task")
 			task_depends_on_dt = frappe.qb.DocType("Task Depends On")
 
