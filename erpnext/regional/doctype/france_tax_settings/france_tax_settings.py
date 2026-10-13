@@ -41,6 +41,7 @@ DEFAULTS = frappe._dict(
 	vat_refund_threshold=float(DEFAULT_REFUND_THRESHOLD),
 	vat_previous_year_amount=0.0,
 	vat_declared_until=None,
+	vat_lock_policy="Soft",
 )
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
@@ -71,6 +72,7 @@ class FranceTaxSettings(Document):
 		vat_due_day: DF.Int
 		vat_exigibility: DF.Literal["Débits", "Encaissements", "Mixte"]
 		vat_filing_siret: DF.Data | None
+		vat_lock_policy: DF.Literal["Soft", "Hard"]
 		vat_periodicity: DF.Literal["Monthly", "Quarterly", "Annual"]
 		vat_previous_year_amount: DF.Currency
 		vat_refund_policy: DF.Literal["Carry forward", "Request refund"]

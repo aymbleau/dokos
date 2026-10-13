@@ -91,6 +91,7 @@ from erpnext.regional.france.vat_lines import (
 	is_manual_line,
 	manual_line_needs_account,
 )
+from erpnext.regional.france.vat_lock import freeze_declared_period
 
 STATUS_DRAFT = "Draft"
 STATUS_PREPARED = "Prepared"
@@ -331,6 +332,9 @@ class FranceTaxDeclarationPreparation(Document):
 		"""Submitting *is* declaring: freeze the amounts and stamp the GL entries."""
 		self.stamp_gl_entries()
 		self.db_set("status", STATUS_DECLARED)
+		if self.nil_return:
+			# no amount, so no return entry will come to lock the period
+			freeze_declared_period(self)
 
 	def on_cancel(self):
 		self.ignore_linked_doctypes = ("GL Entry",)
@@ -1903,11 +1907,12 @@ def stamp_vat_return_journal_entry(doc, method=None):
 	if frappe.get_cached_value("Company", doc.company, "country") != "France":
 		return
 
-	declaration = frappe.db.get_value(
+	return_of = frappe.db.get_value(
 		"France Tax Declaration Preparation",
 		{"journal_entry": doc.name, "docstatus": 1},
 		"name",
-	) or frappe.db.get_value(
+	)
+	declaration = return_of or frappe.db.get_value(
 		"France Tax Declaration Preparation",
 		{"payment_voucher": doc.name, "payment_voucher_type": "Journal Entry", "docstatus": 1},
 		"name",
@@ -1921,6 +1926,10 @@ def stamp_vat_return_journal_entry(doc, method=None):
 		.set(gl_entry.vat_declaration, declaration)
 		.where((gl_entry.voucher_type == "Journal Entry") & (gl_entry.voucher_no == doc.name))
 	).run()
+
+	if return_of:
+		# the return entry is the last entry of the period: a hard lock can now freeze it
+		freeze_declared_period(frappe.get_doc("France Tax Declaration Preparation", return_of))
 
 
 def link_bank_transaction_to_vat_declaration(doc) -> str | None:
