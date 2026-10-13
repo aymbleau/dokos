@@ -98,6 +98,16 @@ def _preprocess_ctx(ctx):
 	set_transaction_type(ctx)
 
 
+def validate_item_exists(item_code: str | None):  # @dokos
+	"""Report an unknown item code typed or pasted in a form as a validation error.
+
+	Loading the Item would raise ``DoesNotExistError`` instead, and the desk treats that
+	404 as "the page is gone" although the form the user is filling in is still valid.
+	"""
+	if item_code and not frappe.db.exists("Item", item_code):
+		frappe.throw(_("Item {0} not found").format(frappe.bold(item_code)), title=_("Item not found"))
+
+
 @frappe.whitelist()
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
 def get_item_details(

@@ -10,7 +10,7 @@ from frappe.utils import cint, flt, format_datetime, get_datetime, get_time, now
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
-from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, get_item_details
+from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, get_item_details, validate_item_exists
 from erpnext.stock.utils import get_incoming_rate
 
 
@@ -395,6 +395,8 @@ class TransactionBase(StatusUpdater):
 
 		if not item_obj.item_code:
 			return
+
+		validate_item_exists(item_obj.item_code)  # @dokos
 
 		if cint(reset_item_details):
 			# Do not carry item-specific values from the previously selected item.
