@@ -418,6 +418,16 @@ patches.txt tail (dokos-only entries live on the last lines, where every port ap
   (the invariant behind the four per-patch tests above)                     -> HERE (TestDokosPatchesTxtIntegrity)
 - no merge-conflict markers, and every execute:from ... import name resolves
   (both invisible to the module check; dokos!12420)                         -> HERE (TestDokosPatchesTxtIntegrity)
+- every erpnext/patches/v16_0/** module on disk has a patches.txt entry (dokos!12927 /
+  PR #60461 overwrote the nine v15_0/v16_0 lines closing the file)          -> HERE (TestDokosPatchesTxtIntegrity)
+
+Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
+- timesheet.py keeps the imports only the dokos PM-view / weekly time-log API uses
+  (Coalesce, IfNull, add_days, add_to_date, get_first_day_of_week), and sales_invoice.py keeps
+  update_collection_of_invoice (Sales Order payment collection on submit/cancel)
+                                                                             -> HERE (TestDokosTimesheetPortIntegrity)
+- TimesheetDetail.update_cost reads rates through get_activity_cost: upstream's private
+  _get_activity_cost does not exist on v5                                    -> HERE (TestDokosTimesheetPortIntegrity)
 
 Job Card completion / semi-finished-goods manufacture entry
 - complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
@@ -4400,6 +4410,42 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			f"most likely overwrote their entry, so they silently stop running: {sorted(unregistered)}",
 		)
 
+	def test_every_v16_patch_module_stays_listed(self):
+		# @dokos: the tail of patches.txt is not always a dokos.* line. ft-pr-60461 (backport of
+		# #59867, dokos!12927) was generated on an upstream base, so appending its own
+		# set_user_on_timesheets entry replaced the nine v15_0/v16_0 lines that close the file
+		# on v5-dev (secondary item valuation, SLA link filters, Italy SWIFT, trends reports...).
+		# Their module files survive, so migrate stays green while the patches never run.
+		# Same invariant as above, for the series upstream ports append to.
+		import os
+		import re
+
+		app_path = frappe.get_app_path("erpnext")
+		with open(os.path.join(app_path, "patches.txt")) as f:
+			content = f.read()
+
+		# Unlisted before this guard existed: the module landed on v5-* without its entry
+		# (develop lists it). Listing it makes it run on every site -- it clears the CRM
+		# Settings allowed users -- so that is a decision of its own, not a port repair.
+		known_unregistered = {"erpnext.patches.v16_0.crm_settings_handle_allowed_users_for_frappe_crm"}
+
+		unregistered = []
+		for filename in os.listdir(os.path.join(app_path, "patches", "v16_0")):
+			if not filename.endswith(".py") or filename == "__init__.py":
+				continue
+			module = f"erpnext.patches.v16_0.{filename[:-3]}"
+			if module in known_unregistered:
+				continue
+			if not re.search(r"(?m)^\s*" + re.escape(module) + r"\b", content):
+				unregistered.append(module)
+
+		self.assertEqual(
+			sorted(unregistered),
+			[],
+			"v16_0 patch modules exist on disk but are not listed in patches.txt -- a port "
+			f"most likely overwrote their entry, so they silently stop running: {sorted(unregistered)}",
+		)
+
 	def test_no_merge_conflict_markers(self):
 		# ft-pr-60169 (dokos!12420) shipped patches.txt with its <<<<<<< / ======= / >>>>>>>
 		# lines still in place. test_every_patch_entry_resolves_to_a_module skips any line that
@@ -4434,6 +4480,99 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 						if name.strip() and not hasattr(imported, name.strip())
 					]
 		self.assertEqual(unresolved, [], f"patches.txt execute: lines import missing names: {unresolved}")
+
+
+class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
+	"""@dokos: ft-pr-60461 (backport of the timesheet bug review #59867, dokos!12927) rewrote
+	two import blocks from the upstream side of the conflict and referenced a helper that only
+	exists upstream. Each one compiles and only fails when the path runs:
+
+	- ``timesheet.py`` lost ``Coalesce`` / ``IfNull`` / ``add_days`` / ``add_to_date`` /
+	  ``get_first_day_of_week``, which only the dokos PM-view and weekly time-log API use
+	  (``find_ts_for_time_log``, the planning queries) -> ``NameError``.
+	- ``sales_invoice.py`` lost ``update_collection_of_invoice``, called on every Sales Invoice
+	  submit and cancel to refresh the Sales Order payment collection -> ``NameError``.
+	- ``TimesheetDetail.update_cost`` imported ``_get_activity_cost``. Upstream split
+	  ``get_activity_cost`` into a permission-checking endpoint and that private lookup; v5 has
+	  only the public function -> ``ImportError`` on every Timesheet save.
+	"""
+
+	modules = (
+		"erpnext.projects.doctype.timesheet.timesheet",
+		"erpnext.projects.doctype.timesheet_detail.timesheet_detail",
+		"erpnext.accounts.doctype.sales_invoice.sales_invoice",
+	)
+
+	def test_modules_have_no_undefined_names(self):
+		# symtable does the scope resolution exactly -- no hand-rolled binding analysis.
+		import builtins
+		import importlib
+		import inspect
+		import symtable
+
+		def scopes(table):
+			yield table
+			for child in table.get_children():
+				yield from scopes(child)
+
+		for module_name in self.modules:
+			module = importlib.import_module(module_name)
+			known = set(vars(module)) | set(dir(builtins))
+			table = symtable.symtable(inspect.getsource(module), module.__file__, "exec")
+			undefined = sorted(
+				{
+					f"{scope.get_name()}() -> {sym.get_name()}"
+					for scope in scopes(table)
+					if scope.get_type() == "function"
+					for sym in scope.get_symbols()
+					if sym.is_global() and not sym.is_assigned() and sym.get_name() not in known
+				}
+			)
+			self.assertEqual(
+				undefined,
+				[],
+				f"{module_name} references undefined global names {undefined} -- a port most "
+				"likely replaced the import block with the upstream one",
+			)
+
+	def test_function_local_imports_resolve(self):
+		# symtable cannot see this: a name imported inside a function is a local, so a missing
+		# one is an ImportError at call time only.
+		import ast
+		import importlib
+		import inspect
+
+		unresolved = []
+		for module_name in self.modules:
+			tree = ast.parse(inspect.getsource(importlib.import_module(module_name)))
+			functions = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)]
+			for node in {n for function in functions for n in ast.walk(function)}:
+				if not isinstance(node, ast.ImportFrom) or not (node.module or "").startswith("erpnext"):
+					continue
+				imported = importlib.import_module(node.module)
+				unresolved += [
+					f"{module_name}:{node.lineno} {node.module}.{alias.name}"
+					for alias in node.names
+					if not hasattr(imported, alias.name)
+				]
+		self.assertEqual(
+			sorted(unresolved), [], f"function-local imports of names that do not exist: {sorted(unresolved)}"
+		)
+
+	def test_time_log_cost_uses_the_activity_cost_of_this_branch(self):
+		# behavioural twin of the check above: the rate lookup must run and fill the row.
+		from unittest.mock import patch
+
+		row = frappe.new_doc("Timesheet Detail")
+		row.update({"activity_type": "_Test Activity Type", "hours": 2, "is_billable": 1})
+		with patch(
+			"erpnext.projects.doctype.timesheet.timesheet.get_activity_cost",
+			return_value={"costing_rate": 20, "billing_rate": 50},
+		) as get_activity_cost:
+			row.update_cost(None, "EUR", 1.0)
+
+		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR")
+		self.assertEqual((row.costing_amount, row.billing_amount), (40, 100))
 
 
 class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):

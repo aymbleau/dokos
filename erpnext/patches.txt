@@ -598,3 +598,4 @@ erpnext.patches.v15_0.backfill_sla_link_filters_on_docfield
 erpnext.patches.v16_0.drop_redundant_serial_no_index_from_sabb
 erpnext.patches.v16_0.remove_invalid_fetch_from_italy_payment_schedule_swift_number
 erpnext.patches.v16_0.disable_add_total_row_in_trends_reports
+erpnext.patches.v16_0.set_user_on_timesheets
