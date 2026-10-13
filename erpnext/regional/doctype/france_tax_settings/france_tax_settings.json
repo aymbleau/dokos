@@ -19,6 +19,7 @@
   "vat_refund_threshold",
   "vat_previous_year_amount",
   "vat_declared_until",
+  "vat_lock_policy",
   "vat_filing_section",
   "vat_filing_siret",
   "vat_rof",
@@ -118,6 +119,14 @@
    "fieldname": "vat_declared_until",
    "fieldtype": "Date",
    "label": "VAT Declared Outside Dokos Until"
+  },
+  {
+   "default": "Soft",
+   "description": "Soft: a voucher posted in a declared period is accepted, and its VAT goes to the next return as a late entry. Hard: the accounts of the company are also frozen up to the end of each declared period, once the return entry is posted.",
+   "fieldname": "vat_lock_policy",
+   "fieldtype": "Select",
+   "label": "Lock of the Declared VAT Periods",
+   "options": "Soft\nHard"
   },
   {
    "fieldname": "vat_accounts_section",
