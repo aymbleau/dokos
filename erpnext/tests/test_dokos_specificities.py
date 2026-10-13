@@ -1017,6 +1017,13 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   (upstream #59916, already on develop); ft-pr-59906 replayed commits that predate upstream's
   merge with it, which removed get_converted_customers under its caller
   -> crm/report/campaign_efficiency/test_campaign_efficiency.py
+- hooks.py keeps the Contact on_update handler erpnext.portal.utils.update_contact_user_roles
+  (a portal contact's user takes the role profile of its Customer / Supplier); ft-pr-59949 moved
+  the call-log linking to on_update and wrote it over the fork's handler
+  -> HERE (TestDokosStructuralGuards)
+- update_lead_phone_numbers keeps the primary-number sync (upstream #59891, already on develop);
+  ft-pr-59949 replayed commits that predate upstream's merge with it and restored the old body
+  -> crm/doctype/lead/test_lead.py, telephony/doctype/call_log/test_call_log.py
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports

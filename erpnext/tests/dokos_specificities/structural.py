@@ -149,6 +149,24 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				"stop being settled instead of raising",
 			)
 
+	def test_hooks_keep_contact_portal_role_update(self):
+		# @dokos: saving a Contact gives its portal user the role profile of the Customer /
+		# Supplier it is linked to (erpnext.portal.utils.update_contact_user_roles). Upstream
+		# has no Contact on_update handler of its own until PR #59949 moved the call-log
+		# linking there; the port wrote upstream's string over the fork's (MR !12892). Nothing
+		# raises — portal users simply stop receiving their roles.
+		from erpnext import hooks
+
+		handlers = hooks.doc_events["Contact"].get("on_update") or []
+		if isinstance(handlers, str):
+			handlers = [handlers]
+		self.assertIn(
+			"erpnext.portal.utils.update_contact_user_roles",
+			handlers,
+			"@dokos Contact on_update hook (portal user role profiles) dropped from hooks.py",
+		)
+		self.assertTrue(callable(frappe.get_attr("erpnext.portal.utils.update_contact_user_roles")))
+
 	def test_invoice_controllers_import_no_phantom_utils_symbol(self):
 		# @dokos: upstream's accounts.utils has `refresh_subscription_status`; dokos never ported
 		# it (subscriptions live elsewhere). The port of erpnext#59472 (MR !12111) rewrote the
