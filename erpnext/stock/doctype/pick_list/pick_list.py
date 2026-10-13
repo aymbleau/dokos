@@ -1343,8 +1343,11 @@ def create_delivery_note(source_name: str, target_doc: str | Document | None = N
 
 
 @frappe.whitelist()
-def create_delivery(source_name: str, target_doc: str | Document | None = None, target: str | None = None):
+def create_delivery(
+	source_name: str, target_doc: str | dict | Document | None = None, target: str | None = None
+):
 	pick_list = frappe.get_doc("Pick List", source_name)
+	pick_list.check_permission("read")
 	target = target or (frappe.flags.args or {}).get("target") or "Delivery Note"
 	validate_item_locations(pick_list)
 	sales_dict = {}  # @dokos
@@ -1432,7 +1435,7 @@ def create_delivery_wo_so(pick_list, target, target_doc=None):
 
 @frappe.whitelist()
 def create_dn_for_pick_lists(
-	source_name: str, target_doc: str | Document | None = None, kwargs: dict | str | None = None
+	source_name: str, target_doc: str | dict | Document | None = None, kwargs: str | dict | None = None
 ):
 	"""Get Items from Multiple Pick Lists and create a Delivery Note for filtered customer"""
 	if kwargs is None:
@@ -1441,6 +1444,7 @@ def create_dn_for_pick_lists(
 		kwargs = json.loads(kwargs)
 
 	pick_list = frappe.get_doc("Pick List", source_name)
+	pick_list.check_permission("read")
 	validate_item_locations(pick_list)
 
 	sales_order_arg = kwargs.get("sales_order")
