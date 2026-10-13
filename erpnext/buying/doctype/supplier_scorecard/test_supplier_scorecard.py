@@ -1,9 +1,20 @@
 # Copyright (c) 2017, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
-import frappe
-from frappe.utils import add_months, get_last_day, getdate, nowdate
 
+from itertools import pairwise
+
+import frappe
+from frappe.utils import add_days, add_months, get_last_day, getdate, nowdate
+
+from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
+	get_scorecard_date,  # @dokos: make_all_scorecards is a method, not a module-level function
+)
+from erpnext.buying.doctype.supplier_scorecard_period.supplier_scorecard_period import (
+	make_supplier_scorecard as make_scorecard_period,
+)
+from erpnext.setup.doctype.employee.test_employee import make_employee
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -19,17 +30,12 @@ class TestSupplierScorecard(ERPNextTestSuite):
 		self.assertRaises(frappe.ValidationError, my_doc.insert)
 
 	def test_make_all_scorecards_is_idempotent(self):
-		supplier = create_test_supplier("_Test Supplier SC Idempotent")
 		# Pin the creation date to a month's LAST day: get_scorecard_date("Per Month") then returns
 		# that same day, so the first period spans a single day. That is the window the overlap
 		# filter has to match inclusively, otherwise it re-creates the period on every run.
+		doc = make_scorecard_for("_Test Supplier SC Idempotent")
 		month_end = get_last_day(add_months(getdate(nowdate()), -3))
-		frappe.db.set_value("Supplier", supplier, "creation", month_end)
-
-		frappe.delete_doc_if_exists("Supplier Scorecard", supplier)
-		doc = make_supplier_scorecard()
-		doc.supplier = supplier
-		doc.name = supplier
+		frappe.db.set_value("Supplier", doc.supplier, "creation", month_end)
 		doc.insert()  # on_update generates the period scorecards
 
 		created = frappe.db.count("Supplier Scorecard Period", {"scorecard": doc.name, "docstatus": 1})
@@ -45,17 +51,111 @@ class TestSupplierScorecard(ERPNextTestSuite):
 		# (see refresh_scorecards in supplier_scorecard.py). Re-running it is a no-op.
 		self.assertEqual(doc.make_all_scorecards(), 0)
 
+	def test_make_all_scorecards_refreshes_standing(self):
+		doc = make_scorecard_for("_Test Supplier SC Make All")
+		doc.criteria[0].criteria_name = make_test_criteria("_Test SC Make All", "100")
+		doc.insert()
 
-def create_test_supplier(supplier_name):
-	if not frappe.db.exists("Supplier", supplier_name):
+		frappe.db.delete("Supplier Scorecard Period", {"scorecard": doc.name})
+		frappe.db.set_value("Supplier Scorecard Criteria", "_Test SC Make All", "formula", "10")
+		self.assertGreater(doc.make_all_scorecards(), 0)
+		self.assertEqual(frappe.db.get_value("Supplier Scorecard", doc.name, "status"), "Very Poor")
+
+	def test_deleting_scorecard_clears_supplier_flags(self):
+		doc = make_very_poor_scorecard("_Test Supplier SC Delete")
+		self.assertEqual(frappe.db.get_value("Supplier", doc.supplier, "prevent_pos"), 1)
+
+		frappe.db.delete("Supplier Scorecard Period", {"scorecard": doc.name})
+		doc.delete()
+
+		flags = frappe.db.get_value(
+			"Supplier", doc.supplier, ["prevent_pos", "prevent_rfqs", "warn_pos", "warn_rfqs"]
+		)
+		self.assertFalse(any(flags))
+
+	def test_renamed_supplier_keeps_scorecard_block(self):
+		doc = make_very_poor_scorecard("_Test Supplier SC Rename")
+		renamed = frappe.rename_doc("Supplier", doc.supplier, "_Test Supplier SC Renamed")
+
+		po = create_purchase_order(supplier=renamed, do_not_save=True)
+		self.assertRaises(frappe.ValidationError, po.validate_supplier)
+
+	def test_scorecard_period_end_dates(self):
+		start = getdate("2024-01-01")
+		self.assertEqual(get_scorecard_date("Per Week", start), getdate("2024-01-07"))
+		self.assertEqual(get_scorecard_date("Per Month", start), getdate("2024-01-31"))
+		self.assertEqual(get_scorecard_date("Per Year", start), getdate("2024-12-31"))
+
+	def test_weekly_periods_continue_after_an_existing_period(self):
+		doc = make_scorecard_for("_Test Supplier SC Legacy Week", days_since_creation=0)
+		doc.period = "Per Week"
+		doc.insert()
+		start = getdate(add_days(nowdate(), -30))
+		legacy_period = make_scorecard_period(doc.name, None)
+		legacy_period.start_date = start
+		legacy_period.end_date = add_days(start, 7)
+		legacy_period.insert()
+		legacy_period.submit()
+		frappe.db.set_value("Supplier", doc.supplier, "creation", start)
+
+		doc.make_all_scorecards()
+
+		periods = frappe.get_all(
+			"Supplier Scorecard Period",
+			filters={"scorecard": doc.name, "docstatus": 1},
+			fields=["start_date", "end_date"],
+			order_by="start_date",
+		)
+		for previous, current in pairwise(periods):
+			self.assertEqual(current.start_date, add_days(previous.end_date, 1))
+
+	def test_period_ending_today_is_not_created(self):
+		doc = make_scorecard_for("_Test Supplier SC Ends Today", days_since_creation=6)
+		doc.period = "Per Week"
+		doc.insert()
+
+		self.assertFalse(frappe.db.exists("Supplier Scorecard Period", {"scorecard": doc.name}))
+
+	def test_criteria_weights_allow_float_rounding(self):
+		doc = make_supplier_scorecard()
+		doc.criteria = []
+		for weight in (10.1, 66.6, 23.3):
+			doc.append("criteria", {"criteria_name": "Delivery", "weight": weight})
+		doc.validate_criteria_weights()
+
+	def test_standing_change_notifies_supplier_and_employee(self):
 		frappe.get_doc(
 			{
-				"doctype": "Supplier",
-				"supplier_name": supplier_name,
-				"supplier_group": "_Test Supplier Group",
+				"doctype": "Email Account",
+				"enable_outgoing": 1,
+				"default_outgoing": 1,
+				"awaiting_password": 1,
+				"auth_method": "Basic",
+				"password": "test",
+				"smtp_server": "localhost",
+				"email_id": "scorecard.outgoing@example.com",
 			}
 		).insert()
-	return supplier_name
+		employee = make_employee("scorecard.employee@example.com", company="_Test Company")
+		doc = make_scorecard_for("_Test Supplier SC Notify")
+		frappe.db.set_value("Supplier", doc.supplier, "email_id", "scorecard.supplier@example.com")
+		doc.criteria[0].criteria_name = make_test_criteria("_Test SC Very Poor", "10")
+		doc.standings[0].update({"notify_supplier": 1, "notify_employee": 1, "employee_link": employee})
+		doc.insert()
+		doc.save()
+
+		self.assertEqual(doc.employee, employee)
+		queues = frappe.get_all("Email Queue", {"reference_name": doc.name}, pluck="name")
+		recipients = frappe.get_all("Email Queue Recipient", {"parent": ["in", queues]}, pluck="recipient")
+		self.assertCountEqual(
+			recipients, ["scorecard.employee@example.com", "scorecard.supplier@example.com"]
+		)
+
+	def test_perfect_score_maps_to_top_standing(self):
+		doc = make_scorecard_for("_Test Supplier SC Perfect")
+		doc.supplier_score = 100
+		doc.update_standing()
+		self.assertEqual(doc.status, "Excellent")
 
 
 def make_supplier_scorecard():
@@ -158,3 +258,45 @@ valid_scorecard = [
 		"weighting_function": "{total_score} * max( 0, min ( 1 , (12 - {period_number}) / 12) )",
 	}
 ]
+
+
+def create_test_supplier(supplier_name):
+	if not frappe.db.exists("Supplier", supplier_name):
+		frappe.get_doc(
+			{
+				"doctype": "Supplier",
+				"supplier_name": supplier_name,
+				"supplier_group": "_Test Supplier Group",
+			}
+		).insert()
+	return supplier_name
+
+
+def make_scorecard_for(supplier_name, days_since_creation=75):
+	supplier = create_test_supplier(supplier_name)
+	frappe.db.set_value("Supplier", supplier, "creation", add_days(nowdate(), -days_since_creation))
+	doc = make_supplier_scorecard()
+	doc.supplier = doc.name = supplier
+	return doc
+
+
+def make_test_criteria(criteria_name, formula):
+	if not frappe.db.exists("Supplier Scorecard Criteria", criteria_name):
+		frappe.get_doc(
+			{
+				"doctype": "Supplier Scorecard Criteria",
+				"criteria_name": criteria_name,
+				"max_score": 100,
+				"weight": 100,
+				"formula": formula,
+			}
+		).insert()
+	frappe.db.set_value("Supplier Scorecard Criteria", criteria_name, "formula", formula)
+	return criteria_name
+
+
+def make_very_poor_scorecard(supplier_name):
+	doc = make_scorecard_for(supplier_name)
+	doc.criteria[0].criteria_name = make_test_criteria("_Test SC Very Poor", "10")
+	doc.insert()
+	return doc

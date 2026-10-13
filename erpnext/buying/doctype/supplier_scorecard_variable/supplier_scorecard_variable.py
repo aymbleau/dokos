@@ -7,8 +7,11 @@ import sys
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import Sum
-from frappe.utils import getdate
+from frappe.query_builder import CustomFunction
+from frappe.query_builder.functions import Count, Sum
+from frappe.utils import date_diff
+
+DateDiff = CustomFunction("DATEDIFF", ["end_date", "start_date"])
 
 
 class VariablePathNotFound(frappe.ValidationError):
@@ -37,31 +40,25 @@ class SupplierScorecardVariable(Document):
 
 def get_total_workdays(scorecard):
 	"""Gets the number of days in this period"""
-	delta = getdate(scorecard.end_date) - getdate(scorecard.start_date)
-	return delta.days
+	return date_diff(scorecard.end_date, scorecard.start_date) + 1
 
 
 def get_item_workdays(scorecard):
 	"""Gets the number of days in this period"""
-
-	from frappe.query_builder.functions import Sum
-
 	PO = frappe.qb.DocType("Purchase Order")
 	PO_Item = frappe.qb.DocType("Purchase Order Item")
 
-	query = (
+	result = (
 		frappe.qb.from_(PO_Item)
 		.join(PO)
 		.on(PO_Item.parent == PO.name)
-		.select(Sum(frappe.qb.fn.DATEDIFF(scorecard.end_date, PO_Item.schedule_date) * (PO_Item.qty)))
+		.select(Sum(DateDiff(scorecard.end_date, PO_Item.schedule_date) * (PO_Item.qty)))
 		.where(PO.supplier == scorecard.supplier)
+		.where(PO.docstatus == 1)
 		.where(PO_Item.received_qty < PO_Item.qty)
-		.where(PO_Item.schedule_date[scorecard.start_date : scorecard.end_date])  # Équivalent du BETWEEN
-	)
-
-	result = query.run(as_list=True)
-	total_item_days = result[0][0] if result and result[0][0] is not None else 0
-	return total_item_days
+		.where(PO_Item.schedule_date[scorecard.start_date : scorecard.end_date])
+	).run()
+	return result[0][0] or 0
 
 
 def get_total_cost_of_shipments(scorecard):
@@ -124,13 +121,12 @@ def get_cost_of_on_time_shipments(scorecard):
 
 def get_total_days_late(scorecard):
 	"""Gets the number of item days late in the period (based on Purchase Receipts vs POs)"""
-
 	PO = frappe.qb.DocType("Purchase Order")
 	PO_Item = frappe.qb.DocType("Purchase Order Item")
 	PR = frappe.qb.DocType("Purchase Receipt")
 	PR_Item = frappe.qb.DocType("Purchase Receipt Item")
 
-	query_delivered = (
+	total_delivered_late_days = (
 		frappe.qb.from_(PR_Item)
 		.join(PR)
 		.on(PR_Item.parent == PR.name)
@@ -138,35 +134,25 @@ def get_total_days_late(scorecard):
 		.on(PR_Item.purchase_order_item == PO_Item.name)
 		.join(PO)
 		.on(PO_Item.parent == PO.name)
-		.select(Sum(frappe.qb.fn.DATEDIFF(PR.posting_date, PO_Item.schedule_date) * PR_Item.qty))
+		.select(Sum(DateDiff(PR.posting_date, PO_Item.schedule_date) * PR_Item.qty))
 		.where(PO.supplier == scorecard.supplier)
 		.where(PO_Item.schedule_date[scorecard.start_date : scorecard.end_date])
 		.where(PO_Item.schedule_date < PR.posting_date)
 		.where(PR_Item.docstatus == 1)
-	)
+	).run()[0][0] or 0
 
-	res_delivered = query_delivered.run(as_list=True)
-	total_delivered_late_days = (
-		res_delivered[0][0] if res_delivered and res_delivered[0][0] is not None else 0
-	)
-
-	query_missed = (
+	total_missed_late_days = (
 		frappe.qb.from_(PO_Item)
 		.join(PO)
 		.on(PO_Item.parent == PO.name)
 		.select(
-			Sum(
-				frappe.qb.fn.DATEDIFF(scorecard.end_date, PO_Item.schedule_date)
-				* (PO_Item.qty - PO_Item.received_qty)
-			)
+			Sum(DateDiff(scorecard.end_date, PO_Item.schedule_date) * (PO_Item.qty - PO_Item.received_qty))
 		)
 		.where(PO.supplier == scorecard.supplier)
+		.where(PO.docstatus == 1)
 		.where(PO_Item.received_qty < PO_Item.qty)
 		.where(PO_Item.schedule_date[scorecard.start_date : scorecard.end_date])
-	)
-
-	res_missed = query_missed.run(as_list=True)
-	total_missed_late_days = res_missed[0][0] if res_missed and res_missed[0][0] is not None else 0
+	).run()[0][0] or 0
 
 	return total_missed_late_days + total_delivered_late_days
 
@@ -405,7 +391,7 @@ def get_rfq_total_number(scorecard):
 		.on(rfq_item.parent == rfq.name)
 		.join(rfq_sup)
 		.on(rfq_sup.parent == rfq.name)
-		.select(frappe.qb.fn.Count(rfq.name))
+		.select(Count(rfq.name).distinct())
 		.where(rfq_sup.supplier == scorecard.supplier)
 		.where(rfq.transaction_date[scorecard.start_date : scorecard.end_date])
 		.where(rfq_item.docstatus == 1)
@@ -455,7 +441,7 @@ def get_sq_total_number(scorecard):
 		.on(sq_item.request_for_quotation_item == rfq_item.name)
 		.join(sq)
 		.on(sq_item.parent == sq.name)
-		.select(frappe.qb.fn.Count(sq.name))
+		.select(Count(sq.name).distinct())
 		.where(rfq_sup.supplier == scorecard.supplier)
 		.where(sq.supplier == scorecard.supplier)
 		.where(rfq.transaction_date[scorecard.start_date : scorecard.end_date])
@@ -505,7 +491,7 @@ def get_rfq_response_days(scorecard):
 	sq = frappe.qb.DocType("Supplier Quotation")
 	sq_item = frappe.qb.DocType("Supplier Quotation Item")
 
-	query = (
+	responses = (
 		frappe.qb.from_(rfq)
 		.join(rfq_item)
 		.on(rfq_item.parent == rfq.name)
@@ -515,13 +501,12 @@ def get_rfq_response_days(scorecard):
 		.on(sq_item.request_for_quotation_item == rfq_item.name)
 		.join(sq)
 		.on(sq_item.parent == sq.name)
-		.select(frappe.qb.fn.Sum(frappe.qb.fn.Datediff(sq.transaction_date, rfq.transaction_date)))
+		.select(rfq.name, sq.name, DateDiff(sq.transaction_date, rfq.transaction_date))
+		.distinct()
 		.where(rfq_sup.supplier == scorecard.supplier)
 		.where(sq.supplier == scorecard.supplier)
 		.where(rfq.transaction_date[scorecard.start_date : scorecard.end_date])
 		.where(rfq_item.docstatus == 1)
 		.where(sq_item.docstatus == 1)
-	)
-
-	result = query.run()
-	return frappe.utils.cint(result[0][0]) if result else 0
+	).run()
+	return sum(frappe.utils.cint(days) for _rfq, _sq, days in responses)
