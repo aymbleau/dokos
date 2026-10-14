@@ -16,6 +16,7 @@
   "column_break1",
   "closing_account_head",
   "closing_account_head_loss",
+  "stock_value_difference",
   "gle_processing_status",
   "remarks",
   "error_message",
@@ -86,6 +87,17 @@
    "options": "Account"
   },
   {
+   "depends_on": "eval:doc.stock_value_difference",
+   "description": "Difference between the Stock Asset accounts balance and the Stock Balance value accepted while submitting",
+   "fieldname": "stock_value_difference",
+   "fieldtype": "Currency",
+   "label": "Accepted Stock Value Difference",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "remarks",
    "fieldtype": "Small Text",
    "label": "Remarks",
@@ -143,7 +155,7 @@
  "idx": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-02-27 15:46:05.571419",
+ "modified": "2026-10-07 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Period Closing Voucher",
