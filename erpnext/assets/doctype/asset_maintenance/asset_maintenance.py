@@ -58,6 +58,8 @@ class AssetMaintenance(Document):
 			if task.maintenance_status == "Cancelled":
 				continue
 			tasks_names.append(task.name)
+			if task.maintenance_status == "Cancelled":
+				continue
 			update_maintenance_log(
 				asset_maintenance=self.name, item_code=self.item_code, item_name=self.item_name, task=task
 			)
