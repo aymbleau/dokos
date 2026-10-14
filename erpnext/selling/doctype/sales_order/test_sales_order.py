@@ -9,7 +9,7 @@ import frappe.permissions
 from frappe.core.doctype.user_permission.test_user_permission import create_user
 from frappe.query_builder.functions import Sum
 from frappe.tests import change_settings
-from frappe.utils import add_days, flt, getdate, nowdate, today
+from frappe.utils import add_days, add_months, flt, get_first_day, get_last_day, getdate, nowdate, today
 
 from erpnext.accounts.party import get_party_details
 from erpnext.controllers.accounts_controller import InvalidQtyError, get_due_date, update_child_qty_rate
@@ -2735,6 +2735,191 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(getdate(si.payment_schedule[0].due_date), getdate(si.posting_date))
 		self.assertEqual(getdate(si.payment_schedule[1].due_date), getdate(add_days(si.posting_date, 30)))
 		self.assertFalse(si.payment_schedule[1].count_from_delivery_date)
+
+	def make_order_with_staggered_deliveries(self, first_in_days=30, second_in_days=60):
+		"""Two lines of 1 000 delivered on two dates, 30 % at order and 70 % 30 days after delivery."""
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		so = make_sales_order(
+			item_list=[
+				{"item_code": "_Test Item", "warehouse": "_Test Warehouse - _TC", "qty": 10, "rate": 100},
+				{"item_code": "_Test Item 2", "warehouse": "_Test Warehouse - _TC", "qty": 10, "rate": 100},
+			],
+			do_not_save=True,
+		)
+		so.payment_terms_template = make_deposit_and_delivery_template()
+		so.items[0].delivery_date = add_days(so.transaction_date, first_in_days)
+		so.items[1].delivery_date = add_days(so.transaction_date, second_in_days)
+		so.delivery_date = so.items[1].delivery_date
+		so.save()
+		return so
+
+	def assert_schedule(self, so, expected):
+		"""``expected``: (portion, amount, delivery in days or None, due in days) per row."""
+		self.assertEqual(
+			[
+				(
+					flt(row.invoice_portion),
+					flt(row.payment_amount),
+					getdate(row.delivery_date) if row.delivery_date else None,
+					getdate(row.due_date),
+				)
+				for row in so.payment_schedule
+			],
+			[
+				(
+					portion,
+					amount,
+					getdate(add_days(so.transaction_date, delivery)) if delivery is not None else None,
+					getdate(add_days(so.transaction_date, due)),
+				)
+				for portion, amount, delivery, due in expected
+			],
+		)
+		self.assertEqual([row.idx for row in so.payment_schedule], list(range(1, len(expected) + 1)))
+
+	def test_delivery_term_has_one_row_per_delivery_date(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 30, 60), (35.0, 700.0, 60, 90)])
+
+		# a line moves: its row follows
+		so.items[0].delivery_date = add_days(so.transaction_date, 40)
+		so.save()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 40, 70), (35.0, 700.0, 60, 90)])
+
+		# both lines on the same date: a single row for the term
+		so.items[0].delivery_date = so.items[1].delivery_date
+		so.save()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (70.0, 1400.0, 60, 90)])
+
+		# and split again
+		so.items[0].delivery_date = add_days(so.transaction_date, 20)
+		so.save()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 20, 50), (35.0, 700.0, 60, 90)])
+
+	def test_delivery_term_rows_follow_the_line_amounts(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.items[0].qty = 30
+		so.save()
+
+		self.assert_schedule(so, [(30.0, 1200.0, None, 0), (52.5, 2100.0, 30, 60), (17.5, 700.0, 60, 90)])
+
+	def test_delivery_term_rows_follow_delivery_dates_after_submit(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.submit()
+		so.reload()
+		names = [row.name for row in so.payment_schedule]
+
+		so.items[0].delivery_date = add_days(so.transaction_date, 40)
+		so.save()
+		so.reload()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 40, 70), (35.0, 700.0, 60, 90)])
+		# a payment request points to a row by its name
+		self.assertEqual([row.name for row in so.payment_schedule], names)
+
+		so.items[0].delivery_date = so.items[1].delivery_date
+		so.save()
+		so.reload()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (70.0, 1400.0, 60, 90)])
+		self.assertEqual([row.name for row in so.payment_schedule], names[:2])
+
+		so.items[0].delivery_date = add_days(so.transaction_date, 20)
+		so.save()
+		so.reload()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 20, 50), (35.0, 700.0, 60, 90)])
+		self.assertTrue(all(row.docstatus == 1 for row in so.payment_schedule))
+
+	def test_delivery_term_rows_follow_update_items(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.submit()
+
+		trans_item = json.dumps(
+			[
+				{"item_code": item.item_code, "rate": item.rate, "qty": qty, "docname": item.name}
+				for item, qty in zip(so.items, (30, 10), strict=True)
+			]
+		)
+		update_child_qty_rate("Sales Order", trans_item, so.name)
+
+		so.reload()
+		self.assert_schedule(so, [(30.0, 1200.0, None, 0), (52.5, 2100.0, 30, 60), (17.5, 700.0, 60, 90)])
+
+	def test_delivery_dates_with_the_same_due_date_are_accepted(self):
+		template = "_Test Delivery End Of Month Terms"
+		if not frappe.db.exists("Payment Terms Template", template):
+			frappe.get_doc(
+				{
+					"doctype": "Payment Terms Template",
+					"template_name": template,
+					"terms": [
+						{
+							"doctype": "Payment Terms Template Detail",
+							"invoice_portion": 100.0,
+							"due_date_based_on": "Day(s) after the end of the invoice month",
+							"credit_days": 0,
+							"count_from_delivery_date": 1,
+						}
+					],
+				}
+			).insert()
+
+		so = self.make_order_with_staggered_deliveries()
+		next_month = get_first_day(add_months(so.transaction_date, 1))
+		so.items[0].delivery_date = add_days(next_month, 4)
+		so.items[1].delivery_date = add_days(next_month, 19)
+		so.delivery_date = so.items[1].delivery_date
+		so.payment_terms_template = template
+		so.payment_schedule = []
+		so.save()
+
+		self.assertEqual(len(so.payment_schedule), 2)
+		self.assertEqual(
+			{getdate(row.due_date) for row in so.payment_schedule}, {getdate(get_last_day(next_month))}
+		)
+
+	def test_manually_dated_delivery_row_is_not_split_again(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+
+		# editing a due date in the form clears the rule of the row
+		manual_date = getdate(add_days(so.transaction_date, 45))
+		so.payment_schedule[1].due_date = manual_date
+		so.payment_schedule[1].due_date_based_on = ""
+		so.items[1].delivery_date = add_days(so.transaction_date, 80)
+		so.delivery_date = so.items[1].delivery_date
+		so.save()
+
+		self.assertEqual(len(so.payment_schedule), 3)
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), manual_date)
+		self.assertEqual(flt(so.payment_schedule[1].invoice_portion), 35.0)
+		self.assertEqual(flt(so.payment_schedule[2].invoice_portion), 35.0)
+		self.assertEqual(
+			getdate(so.payment_schedule[2].due_date), getdate(add_days(so.transaction_date, 110))
+		)
+
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
+	def test_invoice_has_one_row_per_term_whatever_the_delivery_dates(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.submit()
+
+		si = make_sales_invoice(so.name)
+		si.insert()
+		self.assertEqual(
+			[(flt(row.invoice_portion), flt(row.payment_amount)) for row in si.payment_schedule],
+			[(30.0, 600.0), (70.0, 1400.0)],
+		)
+		self.assertEqual(getdate(si.payment_schedule[1].due_date), getdate(add_days(si.posting_date, 30)))
+		self.assertFalse(si.payment_schedule[1].delivery_date)
+
+		# the invoice of the first delivery alone
+		partial = make_sales_invoice(so.name)
+		partial.items = partial.items[:1]
+		partial.insert()
+		self.assertEqual(
+			[(flt(row.invoice_portion), flt(row.payment_amount)) for row in partial.payment_schedule],
+			[(30.0, 300.0), (70.0, 700.0)],
+		)
 
 	def test_zero_amount_sales_order_billing_status(self):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice

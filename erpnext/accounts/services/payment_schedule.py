@@ -13,6 +13,31 @@ from erpnext.accounts.party import get_party_account_currency
 # @dokos: orders whose payment terms can be counted from the expected delivery date,
 # with the field holding that date
 ORDER_DOCTYPES_WITH_DELIVERY_DATE = {"Sales Order": "delivery_date", "Purchase Order": "schedule_date"}
+# @dokos: what a schedule row inherits from its payment term, whatever its delivery date
+DELIVERY_TERM_FIELDS = (
+	"payment_term",
+	"description",
+	"mode_of_payment",
+	"due_date_based_on",
+	"credit_days",
+	"credit_months",
+	"count_from_delivery_date",
+	"discount_type",
+	"discount",
+	"discount_validity_based_on",
+	"discount_validity",
+)
+# @dokos: what changes from one delivery date to the next
+DELIVERY_ROW_FIELDS = (
+	"delivery_date",
+	"due_date",
+	"discount_date",
+	"invoice_portion",
+	"payment_amount",
+	"base_payment_amount",
+	"outstanding",
+	"base_outstanding",
+)
 
 
 class PaymentScheduleService:
@@ -74,7 +99,7 @@ class PaymentScheduleService:
 					posting_date,
 					grand_total,
 					base_grand_total,
-					delivery_date=get_order_delivery_date(doc),
+					delivery_amounts=get_order_delivery_amounts(doc),
 				)
 				for item in data:
 					doc.append("payment_schedule", item)
@@ -121,56 +146,151 @@ class PaymentScheduleService:
 			)
 			doc.ignore_default_payment_terms_template = 1
 
-		# @dokos: terms counted from the delivery date follow the order's delivery date
-		self.sync_due_dates_with_delivery_date()
+		# @dokos: one row per delivery date for the terms counted from the delivery date
+		self.sync_delivery_date_terms(grand_total, base_grand_total)
 
-	def sync_due_dates_with_delivery_date(self) -> list:
-		"""@dokos: Date the terms counted from the delivery date on an order.
+	def sync_delivery_date_terms(self, grand_total=None, base_grand_total=None) -> frappe._dict:
+		"""@dokos: Spread the terms counted from the delivery date over the delivery dates.
 
 		A Payment Term can ask to be counted, on a Sales Order or a Purchase Order, from
-		the expected delivery date instead of the order date: the invoice is issued at
-		delivery, so this is when the credit period really starts. A deposit due at order
-		keeps the order date. The schedule rows are only built once, so they are re-dated
-		here whenever the delivery date moves.
+		the delivery date instead of the order date: the invoice is issued at delivery, so
+		this is when the credit period really starts. Such a term gets one schedule row
+		per delivery date of the order, each for the share of the lines delivered on that
+		date. A deposit due at order keeps a single row on the order date.
 
-		A row whose due date was edited by hand has lost its ``due_date_based_on`` rule and
-		is left alone. Returns the rows that were changed.
+		The schedule is only built once, so the rows are aligned here every time: existing
+		rows are reused in date order (a Payment Request points to them by name), missing
+		ones are added and surplus ones removed.
+
+		A row whose due date was edited by hand has lost its ``due_date_based_on`` rule: it
+		is left alone and its delivery date is not split again. On a submitted order, a
+		term with a row already called by a Payment Request is left alone too.
+
+		Returns the rows that were changed, added and removed.
 		"""
 		doc = self.doc
-		if doc.doctype not in ORDER_DOCTYPES_WITH_DELIVERY_DATE:
-			return []
+		result = frappe._dict(changed=[], added=[], removed=[])
+		delivery_amounts = get_order_delivery_amounts(doc)
+		if not delivery_amounts:
+			return result
 
-		delivery_date = get_order_delivery_date(doc)
-		if not delivery_date:
-			return []
+		if grand_total is None:
+			grand_total = flt(doc.get("rounded_total") or doc.grand_total)
+			base_grand_total = flt(doc.get("base_rounded_total") or doc.base_grand_total)
 
-		changed = []
+		groups, frozen_dates = {}, {}
 		for row in doc.get("payment_schedule"):
-			if not (row.get("count_from_delivery_date") and row.get("due_date_based_on")):
+			if not row.get("count_from_delivery_date"):
+				continue
+			if row.get("due_date_based_on"):
+				groups.setdefault(_delivery_term_key(row), []).append(row)
+			elif row.get("delivery_date"):
+				frozen_dates.setdefault(row.payment_term, set()).add(getdate(row.delivery_date))
+
+		locked = self._get_rows_with_payment_request(groups) if doc.docstatus == 1 else set()
+		skipped = False
+		for rows in groups.values():
+			amounts = {
+				date: amount
+				for date, amount in delivery_amounts.items()
+				if date not in frozen_dates.get(rows[0].payment_term, ())
+			}
+			if not amounts:
 				continue
 
-			due_date = get_due_date(row, delivery_date)
-			discount_date = row.discount_date
-			if flt(row.discount) and row.get("discount_validity_based_on"):
-				discount_date = get_discount_date(row, delivery_date)
-
-			if _same_date(row.due_date, due_date) and _same_date(row.discount_date, discount_date):
+			portion = sum(flt(row.invoice_portion) for row in rows)
+			targets = split_term_by_delivery_date(rows[0], amounts, portion)
+			if locked.intersection(row.name for row in rows):
+				skipped = skipped or _delivery_dates_differ(rows, targets)
 				continue
 
-			row.due_date = due_date
-			row.discount_date = discount_date
-			changed.append(row)
+			self._align_delivery_term_rows(rows, targets, grand_total, base_grand_total, result)
 
-		return changed
+		if result.added or result.removed:
+			for idx, row in enumerate(doc.get("payment_schedule"), start=1):
+				row.idx = idx
 
-	def sync_due_dates_after_submit(self) -> None:
-		"""@dokos: Re-date the terms when the delivery date of a submitted order changes.
+		if skipped:
+			frappe.msgprint(
+				_(
+					"The payment schedule was not split again on the new delivery dates: a payment request already exists for one of its terms."
+				),
+				alert=True,
+				indicator="orange",
+			)
 
-		The delivery date can be changed after submission, the payment schedule cannot:
-		the rows are written directly so that the update-after-submit check accepts them.
+		return result
+
+	def _align_delivery_term_rows(self, rows, targets, grand_total, base_grand_total, result) -> None:
+		"""@dokos: Make the rows of one payment term match its delivery dates."""
+		doc = self.doc
+		rows = sorted(rows, key=lambda row: getdate(row.get("delivery_date") or row.due_date))
+		term_values = {field: rows[0].get(field) for field in DELIVERY_TERM_FIELDS}
+		position = max(doc.payment_schedule.index(row) for row in rows) + 1
+
+		for index, target in enumerate(targets):
+			if index < len(rows):
+				row, is_new = rows[index], False
+			else:
+				row = doc.append("payment_schedule", term_values)
+				doc.payment_schedule.insert(position, doc.payment_schedule.pop())
+				position += 1
+				is_new = True
+
+			if not flt(row.discount) or not row.get("discount_validity_based_on"):
+				target.discount_date = row.get("discount_date")
+			target.payment_amount = flt(
+				grand_total * flt(target.invoice_portion) / 100, row.precision("payment_amount")
+			)
+			target.base_payment_amount = flt(
+				base_grand_total * flt(target.invoice_portion) / 100, row.precision("base_payment_amount")
+			)
+			target.outstanding = target.payment_amount
+			target.base_outstanding = target.base_payment_amount
+
+			if is_new:
+				row.update(target)
+				result.added.append(row)
+			elif not _same_delivery_row(row, target):
+				row.update(target)
+				result.changed.append(row)
+
+		for row in rows[len(targets) :]:
+			doc.remove(row)
+			result.removed.append(row)
+
+	def _get_rows_with_payment_request(self, groups) -> set:
+		"""@dokos: Schedule rows a live Payment Request points to."""
+		names = [row.name for rows in groups.values() for row in rows if row.name]
+		if not names:
+			return set()
+
+		return set(
+			frappe.get_all(
+				"Payment Reference",
+				filters={"payment_schedule": ("in", names), "docstatus": ("<", 2)},
+				pluck="payment_schedule",
+			)
+		)
+
+	def sync_delivery_date_terms_after_submit(self) -> None:
+		"""@dokos: Follow the delivery dates changed on a submitted order.
+
+		The delivery dates can be changed after submission, the payment schedule cannot:
+		the rows are written directly so that the update-after-submit check, which
+		compares the document with the database, accepts them.
 		"""
-		for row in self.sync_due_dates_with_delivery_date():
-			row.db_set({"due_date": row.due_date, "discount_date": row.discount_date}, update_modified=False)
+		result = self.sync_delivery_date_terms()
+		for row in result.changed:
+			row.db_set({field: row.get(field) for field in DELIVERY_ROW_FIELDS}, update_modified=False)
+		for row in result.added:
+			row.docstatus = 1
+			row.db_insert()
+		for row in result.removed:
+			frappe.db.delete("Payment Schedule", {"name": row.name})
+		if result.added or result.removed:
+			for row in self.doc.get("payment_schedule"):
+				row.db_set("idx", row.idx, update_modified=False)
 
 	def get_order_details(self) -> tuple:
 		doc = self.doc
@@ -220,7 +340,16 @@ class PaymentScheduleService:
 		doc.payment_terms_template = po_or_so.payment_terms_template
 		posting_date = doc.get("bill_date") or doc.get("posting_date") or doc.get("transaction_date")
 
+		# @dokos: an order has one row per delivery date for a term counted from the delivery
+		# date, any other document has one row for the whole term
+		merged = {}
+		if doc.doctype not in ORDER_DOCTYPES_WITH_DELIVERY_DATE:
+			merged = _merge_delivery_term_rows(po_or_so.payment_schedule)
+
 		for schedule in po_or_so.payment_schedule:
+			if merged.get(schedule.name) is False:
+				continue
+
 			payment_schedule = {
 				"payment_term": schedule.payment_term,
 				"due_date": schedule.due_date,
@@ -229,6 +358,7 @@ class PaymentScheduleService:
 				"description": schedule.description,
 				"paid_amount": schedule.paid_amount,
 			}
+			payment_schedule.update(merged.get(schedule.name) or {})
 
 			if automatically_fetch_payment_terms:
 				if schedule.due_date_based_on:
@@ -344,9 +474,10 @@ class PaymentScheduleService:
 						d.idx
 					)
 				)
-			elif d.due_date in dates:
+			# @dokos: two delivery dates of the same term can fall due on the same day
+			elif (d.due_date, d.get("delivery_date")) in dates:
 				li.append(_("{0} in row {1}").format(d.due_date, d.idx))
-			dates.append(d.due_date)
+			dates.append((d.due_date, d.get("delivery_date")))
 
 		if li:
 			frappe.throw(
@@ -466,6 +597,117 @@ def get_order_delivery_date(doc):
 	return getdate(doc.get(fieldname)) if doc.get(fieldname) else None
 
 
+def get_order_delivery_amounts(doc) -> dict:
+	"""@dokos: Net amount of the lines of an order per delivery date, {} for any other document.
+
+	Taxes and charges are not known per line: they follow the net amount of the lines.
+	A line without a date takes the date of the order. Dates whose lines are worth
+	nothing are left out, and an order worth nothing is delivered on a single date.
+	"""
+	fieldname = ORDER_DOCTYPES_WITH_DELIVERY_DATE.get(doc.doctype)
+	order_date = get_order_delivery_date(doc)
+	if not order_date:
+		return {}
+
+	amounts = {}
+	for item in doc.get("items") or []:
+		date = getdate(item.get(fieldname) or order_date)
+		amounts[date] = amounts.get(date, 0.0) + flt(item.get("net_amount") or item.get("amount"))
+
+	amounts = {date: amount for date, amount in amounts.items() if amount > 0}
+	return amounts or {order_date: 1.0}
+
+
+def parse_delivery_amounts(delivery_amounts) -> dict:
+	"""@dokos: {date: amount} as sent by the form, with real dates and positive amounts."""
+	amounts = {}
+	for date, amount in (frappe.parse_json(delivery_amounts) or {}).items():
+		if date and flt(amount) > 0:
+			amounts[getdate(date)] = amounts.get(getdate(date), 0.0) + flt(amount)
+	return amounts
+
+
+def split_term_by_delivery_date(term, delivery_amounts: dict, portion: float | None = None) -> list:
+	"""@dokos: One row per delivery date for a term counted from the delivery date.
+
+	Each row carries the share of the term's portion that matches the amount delivered
+	on its date. The last row takes the rounding difference, so the portions always add
+	up to the portion of the term.
+	"""
+	portion = flt(term.get("invoice_portion")) if portion is None else flt(portion)
+	precision = frappe.get_precision("Payment Schedule", "invoice_portion")
+	total = sum(delivery_amounts.values())
+	dates = sorted(delivery_amounts)
+
+	rows, allocated = [], 0.0
+	for date in dates:
+		if date == dates[-1]:
+			row_portion = flt(portion - allocated, precision)
+		else:
+			row_portion = flt(portion * delivery_amounts[date] / total, precision)
+			allocated += row_portion
+
+		rows.append(
+			frappe._dict(
+				delivery_date=date,
+				due_date=get_due_date(term, date),
+				discount_date=get_discount_date(term, date) if flt(term.get("discount")) else None,
+				invoice_portion=row_portion,
+			)
+		)
+
+	return rows
+
+
+def _delivery_term_key(row) -> tuple:
+	"""@dokos: rows that come from the same line of the payment terms template."""
+	return (
+		row.get("payment_term"),
+		row.get("due_date_based_on"),
+		cint(row.get("credit_days")),
+		cint(row.get("credit_months")),
+	)
+
+
+def _delivery_dates_differ(rows, targets) -> bool:
+	current = sorted(getdate(row.delivery_date) for row in rows if row.get("delivery_date"))
+	return current != [target.delivery_date for target in targets]
+
+
+def _same_delivery_row(row, target) -> bool:
+	for field in DELIVERY_ROW_FIELDS:
+		if field.endswith("_date"):
+			if not _same_date(row.get(field), target.get(field)):
+				return False
+		elif abs(flt(row.get(field)) - flt(target.get(field))) > 1e-9:
+			return False
+	return True
+
+
+def _merge_delivery_term_rows(schedule_rows) -> dict:
+	"""@dokos: How to read an order's schedule as one row per payment term.
+
+	Maps a row name to the values of the merged row for the first row of a term, and to
+	False for the following rows, which are dropped.
+	"""
+	merged, first_rows = {}, {}
+	for row in schedule_rows:
+		if not (row.get("count_from_delivery_date") and row.get("due_date_based_on")):
+			continue
+
+		key = _delivery_term_key(row)
+		if key not in first_rows:
+			first_rows[key] = row.name
+			merged[row.name] = {"invoice_portion": 0.0, "paid_amount": 0.0}
+		else:
+			merged[row.name] = False
+
+		merged[first_rows[key]]["invoice_portion"] += flt(row.invoice_portion)
+		merged[first_rows[key]]["paid_amount"] += flt(row.paid_amount)
+
+	return merged
+
+
 def _same_date(first, second) -> bool:
 	return (getdate(first) if first else None) == (getdate(second) if second else None)
 
@@ -485,7 +727,7 @@ def get_payment_terms(
 	grand_total: float | None = None,
 	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
-	delivery_date: DateTimeLikeObject | None = None,
+	delivery_amounts: str | dict | None = None,
 ) -> list:
 	if terms_template:
 		terms_template = cstr(terms_template)
@@ -494,7 +736,7 @@ def get_payment_terms(
 		):
 			_refuse()
 	return _get_payment_terms(
-		terms_template, posting_date, grand_total, base_grand_total, bill_date, delivery_date
+		terms_template, posting_date, grand_total, base_grand_total, bill_date, delivery_amounts
 	)
 
 
@@ -504,19 +746,32 @@ def _get_payment_terms(
 	grand_total: float | None = None,
 	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
-	delivery_date: DateTimeLikeObject | None = None,
+	delivery_amounts: str | dict | None = None,
 ) -> list:
 	if not terms_template:
 		return
+
+	# @dokos: on an order, {delivery date: amount of the lines delivered on that date}
+	delivery_amounts = parse_delivery_amounts(delivery_amounts)
 
 	terms_doc = frappe.get_doc("Payment Terms Template", terms_template)
 	schedule = []
 	for d in terms_doc.get("terms"):
 		d = frappe._dict(d.as_dict())
-		term_details = get_payment_term_details(
-			d, posting_date, grand_total, base_grand_total, bill_date, delivery_date
-		)
-		schedule.append(term_details)
+		term_details = get_payment_term_details(d, posting_date, grand_total, base_grand_total, bill_date)
+		if not (delivery_amounts and cint(d.get("count_from_delivery_date")) and d.get("due_date_based_on")):
+			schedule.append(term_details)
+			continue
+
+		# @dokos: one row per delivery date for a term counted from the delivery date
+		for split in split_term_by_delivery_date(d, delivery_amounts):
+			row = term_details.copy()
+			row.update(split)
+			row.payment_amount = flt(row.invoice_portion) * flt(grand_total) / 100
+			row.base_payment_amount = flt(row.invoice_portion) * flt(base_grand_total) / 100
+			row.outstanding = row.payment_amount
+			row.base_outstanding = row.base_payment_amount
+			schedule.append(row)
 
 	return schedule
 

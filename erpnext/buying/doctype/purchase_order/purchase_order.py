@@ -438,7 +438,7 @@ class PurchaseOrder(BuyingController):
 		# @dokos: payment terms counted from the delivery date follow its change
 		from erpnext.accounts.services.payment_schedule import PaymentScheduleService
 
-		PaymentScheduleService(self).sync_due_dates_after_submit()
+		PaymentScheduleService(self).sync_delivery_date_terms_after_submit()
 
 	def on_submit(self):
 		super().on_submit()

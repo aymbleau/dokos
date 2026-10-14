@@ -20,6 +20,7 @@ class PaymentSchedule(Document):
 		count_from_delivery_date: DF.Check
 		credit_days: DF.Int
 		credit_months: DF.Int
+		delivery_date: DF.Date | None
 		description: DF.SmallText | None
 		discount: DF.Float
 		discount_date: DF.Date | None

@@ -921,6 +921,7 @@ frappe.ui.form.on("Sales Order Item", {
 		if (!frm.doc.delivery_date) {
 			erpnext.utils.copy_value_in_all_rows(frm.doc, cdt, cdn, "items", "delivery_date");
 		}
+		frm.cscript.recalculate_delivery_based_terms(); // @dokos
 	},
 
 	items_add: function (frm, cdt, cdn) {

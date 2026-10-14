@@ -17,6 +17,7 @@
   "credit_days",
   "credit_months",
   "count_from_delivery_date",
+  "delivery_date",
   "section_break_6",
   "discount_date",
   "discount",
@@ -207,6 +208,13 @@
    "fieldname": "count_from_delivery_date",
    "fieldtype": "Check",
    "label": "On orders, count from the delivery date",
+   "read_only": 1
+  },
+  {
+   "depends_on": "count_from_delivery_date",
+   "fieldname": "delivery_date",
+   "fieldtype": "Date",
+   "label": "Delivery Date",
    "read_only": 1
   },
   {
