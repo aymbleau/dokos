@@ -670,6 +670,19 @@ DocPerm rows on link targets (upstream #59123 "grant select" port, MR !13013)
   -Xtheirs replaced the fork rows with them (Bank, POS Invoice, POS Profile,
   tax templates, Shipping Rule, Project Template). Fork rows must keep their
   rights, select is folded into them, no duplicate (role, permlevel, if_owner)  -> HERE (TestDokosLinkTargetDocPerms)
+
+Item link search index (upstream PR #59350 port, MR !13015)
+- the -Xtheirs port pasted upstream's raw-SQL item_query over v5-dev's qb one
+  (22 F821). The FTS5 candidate list must narrow the qb query, alongside the
+  Party Specific Item restriction                                             -> HERE (TestDokosItemSearchIndexPort)
+- hooks.py keeps `payment_reference_doctypes` next to upstream's
+  `sqlite_search` (the payments app reads it for Payment Request)             -> HERE (TestDokosItemSearchIndexPort)
+- Global Defaults field_order keeps the Pappers tab and lists no upstream-only
+  field (`demo_company` does not exist on v5-dev)                             -> HERE (TestDokosItemSearchIndexPort)
+- Dodock's SQLiteSearch.index_doc only queues (drained every 5 minutes), unlike
+  frappe v16 which writes synchronously: ItemSearch.run_match must return the
+  queued Items as candidates or a new Item is missing from link search until
+  the queue drains                                                            -> HERE (TestDokosItemSearchIndexPort)
 """
 
 import ast
@@ -9917,3 +9930,82 @@ class TestDokosLinkTargetDocPerms(ERPNextTestSuite):
 					duplicates.append(f"{path.relative_to(app)}: {key}")
 				seen.add(key)
 		self.assertEqual([entry for entry in duplicates if entry not in self.KNOWN_DUPLICATES], [])
+
+
+class TestDokosItemSearchIndexPort(ERPNextTestSuite):
+	"""@dokos: the port of upstream #59350 (FTS5 Item search index) resolved its conflicts to the
+	upstream side. That replaced v5-dev's query-builder item_query with upstream's raw SQL, removed
+	`payment_reference_doctypes` from hooks.py and the Pappers tab from Global Defaults' field_order.
+	"""
+
+	def _make_items(self):
+		from erpnext.selling.doctype.party_specific_item.test_party_specific_item import create_item
+
+		return [create_item(code).name for code in ("_Test Dokos Idx Alpha", "_Test Dokos Idx Beta")]
+
+	def _search(self, filters=None):
+		from erpnext.controllers.queries import item_query
+
+		rows = item_query("Item", "_Test Dokos Idx", "name", 0, 20, filters)
+		return {row[0] for row in rows}
+
+	def test_item_query_narrows_to_index_candidates(self):
+		alpha, _beta = self._make_items()
+		with patch("erpnext.controllers.queries.get_item_search_candidates", return_value=[alpha]):
+			self.assertEqual(self._search(), {alpha})
+
+		with patch("erpnext.controllers.queries.get_item_search_candidates", return_value=[]):
+			self.assertEqual(self._search(), set())
+
+	def test_item_query_index_keeps_party_specific_restriction(self):
+		from erpnext.selling.doctype.party_specific_item.test_party_specific_item import (
+			create_party_specific_item,
+		)
+
+		alpha, beta = self._make_items()
+		create_party_specific_item(
+			party_type="Customer",
+			party="_Test Customer With Template",
+			restrict_based_on="Item",
+			based_on_value=beta,
+		)
+		with patch("erpnext.controllers.queries.get_item_search_candidates", return_value=[alpha, beta]):
+			self.assertEqual(self._search({"customer": "_Test Customer"}), {alpha})
+
+	def test_run_match_keeps_queued_items_as_candidates(self):
+		import sqlite3
+
+		from erpnext.stock.doctype.item.item_search import ItemSearch
+
+		connection = sqlite3.connect(":memory:")
+		connection.row_factory = sqlite3.Row
+		connection.execute("CREATE VIRTUAL TABLE search_fts USING fts5(name, title)")
+		connection.execute("CREATE TABLE search_index_queue (doc_id TEXT PRIMARY KEY)")
+		connection.execute("INSERT INTO search_fts VALUES ('ITEM-ABC', 'ITEM-ABC')")
+		connection.executemany(
+			"INSERT INTO search_index_queue VALUES (?)", [("Item:NEW-ITEM",), ("Customer:NOT-AN-ITEM",)]
+		)
+		with patch.object(ItemSearch, "_get_connection", return_value=connection):
+			self.assertEqual(ItemSearch().run_match('"ABC"'), ["ITEM-ABC", "NEW-ITEM"])
+
+	def test_payment_reference_doctypes_hook_is_kept(self):
+		from erpnext import hooks
+
+		self.assertEqual(
+			hooks.payment_reference_doctypes.get("Payment Request"),
+			"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest",
+		)
+		self.assertIn("erpnext.stock.doctype.item.item_search.ItemSearch", hooks.sqlite_search)
+
+	def test_global_defaults_field_order_matches_fields(self):
+		meta = json.loads(
+			Path(
+				frappe.get_app_path("erpnext", "setup", "doctype", "global_defaults", "global_defaults.json")
+			).read_text()
+		)
+		field_order = meta["field_order"]
+		fieldnames = [field["fieldname"] for field in meta["fields"]]
+		self.assertEqual(len(field_order), len(set(field_order)))
+		self.assertEqual(set(field_order), set(fieldnames))
+		self.assertIn("pappers_api_key", field_order)
+		self.assertIn("enable_item_search_index", field_order)
