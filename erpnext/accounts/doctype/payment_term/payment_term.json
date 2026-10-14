@@ -73,7 +73,7 @@
   },
   {
    "default": "0",
-   "description": "On a Sales Order or a Purchase Order, the due date is calculated from the expected delivery date instead of the order date. Invoices always use the invoice date.",
+   "description": "On a Sales Order or a Purchase Order, the due date is calculated from the delivery date instead of the order date, with one payment schedule row per delivery date. Invoices always use the invoice date.",
    "fieldname": "count_from_delivery_date",
    "fieldtype": "Check",
    "label": "On orders, count from the delivery date"

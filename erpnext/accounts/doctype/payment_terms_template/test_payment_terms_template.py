@@ -2,7 +2,7 @@
 # See license.txt
 
 import frappe
-from frappe.utils import add_days, getdate
+from frappe.utils import add_days, flt, getdate
 
 from erpnext.controllers.accounts_controller import get_payment_term_details
 from erpnext.tests.permission_test_utils import (
@@ -156,6 +156,52 @@ class TestPaymentTermsTemplate(ERPNextTestSuite):
 			term, posting_date=order_date, grand_total=100, base_grand_total=100, delivery_date="2026-07-15"
 		)
 		self.assertEqual(getdate(details.due_date), getdate(add_days(order_date, 30)))
+
+	def test_term_counted_from_delivery_date_is_split_per_delivery_date(self):
+		from erpnext.accounts.services.payment_schedule import split_term_by_delivery_date
+
+		term = frappe._dict(
+			{
+				"invoice_portion": 70.0,
+				"due_date_based_on": "Day(s) after invoice date",
+				"credit_days": 30,
+			}
+		)
+		rows = split_term_by_delivery_date(
+			term,
+			{getdate("2026-11-15"): 100.0, getdate("2026-12-15"): 100.0, getdate("2027-01-15"): 100.0},
+		)
+
+		self.assertEqual([row.delivery_date for row in rows], sorted(row.delivery_date for row in rows))
+		self.assertEqual(getdate(rows[0].due_date), getdate("2026-12-15"))
+		self.assertEqual(getdate(rows[2].due_date), getdate("2027-02-14"))
+		# a third of 70 % does not round: the last row takes the difference
+		self.assertEqual(flt(sum(row.invoice_portion for row in rows), 6), 70.0)
+		self.assertAlmostEqual(rows[0].invoice_portion, 70 / 3, places=1)
+
+	def test_template_terms_are_split_per_delivery_date(self):
+		from erpnext.accounts.services.payment_schedule import _get_payment_terms
+
+		schedule = _get_payment_terms(
+			make_deposit_and_delivery_template(),
+			posting_date="2026-10-01",
+			grand_total=20000,
+			base_grand_total=20000,
+			delivery_amounts={"2026-11-15": 15000, "2027-01-15": 5000},
+		)
+
+		self.assertEqual(
+			[(flt(row.invoice_portion), flt(row.payment_amount)) for row in schedule],
+			[(30.0, 6000.0), (52.5, 10500.0), (17.5, 3500.0)],
+		)
+		self.assertEqual(
+			[getdate(row.due_date) for row in schedule],
+			[getdate("2026-10-01"), getdate("2026-12-15"), getdate("2027-02-14")],
+		)
+		self.assertEqual(
+			[row.get("delivery_date") for row in schedule],
+			[None, getdate("2026-11-15"), getdate("2027-01-15")],
+		)
 
 	def test_duplicate_terms(self):
 		template = frappe.get_doc(

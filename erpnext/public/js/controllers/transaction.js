@@ -1517,16 +1517,40 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		}
 	}
 
-	// @dokos: re-date the payment terms counted from the delivery date when it changes
-	recalculate_delivery_based_terms() {
-		// after submission the schedule is read-only: the server re-dates it on save
-		if (this.frm.doc.docstatus !== 0 || !this.get_order_delivery_date()) {
+	// @dokos: amount of the lines per delivery date, to give one payment schedule row per
+	// delivery date to the terms counted from the delivery date
+	get_order_delivery_amounts() {
+		const doc = this.frm.doc;
+		const fieldname = { "Sales Order": "delivery_date", "Purchase Order": "schedule_date" }[doc.doctype];
+		if (!fieldname) {
 			return;
 		}
-		const rows = this.frm.doc.payment_schedule || [];
-		if (rows.some((row) => row.count_from_delivery_date && row.due_date_based_on)) {
-			this.recalculate_terms();
+		const amounts = {};
+		(doc.items || []).forEach((item) => {
+			const date = item[fieldname] || doc[fieldname];
+			if (date) {
+				amounts[date] = flt(amounts[date]) + flt(item.net_amount || item.amount);
+			}
+		});
+		return Object.keys(amounts).length ? amounts : undefined;
+	}
+
+	// @dokos: rebuild the payment terms counted from the delivery date when a delivery date
+	// changes. Debounced: changing the date of the order changes the date of every line.
+	recalculate_delivery_based_terms() {
+		if (!this._recalculate_delivery_based_terms) {
+			this._recalculate_delivery_based_terms = frappe.utils.debounce(() => {
+				// after submission the schedule is read-only: the server aligns it on save
+				if (this.frm.doc.docstatus !== 0 || !this.get_order_delivery_amounts()) {
+					return;
+				}
+				const rows = this.frm.doc.payment_schedule || [];
+				if (rows.some((row) => row.count_from_delivery_date && row.due_date_based_on)) {
+					this.recalculate_terms();
+				}
+			}, 300);
 		}
+		this._recalculate_delivery_based_terms();
 	}
 
 	get_company_currency() {
@@ -3295,7 +3319,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					grand_total: doc.rounded_total || doc.grand_total,
 					base_grand_total: doc.base_rounded_total || doc.base_grand_total,
 					bill_date: doc.bill_date,
-					delivery_date: this.get_order_delivery_date(), // @dokos
+					delivery_amounts: this.get_order_delivery_amounts(), // @dokos
 				},
 				callback: function (r) {
 					if (r.message && !r.exc) {

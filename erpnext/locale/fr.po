@@ -50322,11 +50322,15 @@ msgstr "À cette date"
 msgid "On Track"
 msgstr "A l'heure"
 
+#: erpnext/accounts/services/payment_schedule.py
+msgid "The payment schedule was not split again on the new delivery dates: a payment request already exists for one of its terms."
+msgstr "L'échéancier de paiement n'a pas été réparti sur les nouvelles dates de livraison : une demande de paiement existe déjà pour l'un de ses termes."
+
 #. Description of the count_from_delivery_date (Check) field in DocType
 #. 'Payment Term'
 #: erpnext/accounts/doctype/payment_term/payment_term.json
-msgid "On a Sales Order or a Purchase Order, the due date is calculated from the expected delivery date instead of the order date. Invoices always use the invoice date."
-msgstr "Sur une commande client ou une commande fournisseur, la date d'échéance est calculée à partir de la date de livraison prévue au lieu de la date de commande. Les factures utilisent toujours la date de facture."
+msgid "On a Sales Order or a Purchase Order, the due date is calculated from the delivery date instead of the order date, with one payment schedule row per delivery date. Invoices always use the invoice date."
+msgstr "Sur une commande client ou une commande fournisseur, la date d'échéance est calculée à partir de la date de livraison au lieu de la date de commande, avec une ligne d'échéancier par date de livraison. Les factures utilisent toujours la date de facture."
 
 #: erpnext/accounts/general_ledger.py:850
 msgid "On cancellation of "

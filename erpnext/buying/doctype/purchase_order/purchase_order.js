@@ -151,6 +151,7 @@ frappe.ui.form.on("Purchase Order Item", {
 				set_schedule_date(frm);
 			}
 		}
+		frm.cscript.recalculate_delivery_based_terms(); // @dokos
 	},
 
 	item_code: async function (frm, cdt, cdn) {
