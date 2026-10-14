@@ -3,11 +3,14 @@
 
 
 import frappe
-from frappe import N_, _, scrub
+from frappe import _, scrub
 from frappe.query_builder import DocType
 from frappe.utils import add_days, add_to_date, flt, getdate
 
 from erpnext.accounts.utils import get_fiscal_year
+
+# @dokos: no-op that marks a label for extraction (babel keyword); frappe has no N_ on this branch
+from erpnext.setup.utils import identity as N_
 
 
 def execute(filters=None):
