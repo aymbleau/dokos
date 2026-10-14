@@ -63,6 +63,7 @@ frappe.ui.form.on("Sales Order", {
 				frappe.model.set_value(d.doctype, d.name, "delivery_date", frm.doc.delivery_date);
 			});
 		}
+		frm.cscript.recalculate_delivery_based_terms(); // @dokos
 	},
 	transaction_date(frm) {
 		prevent_past_delivery_dates(frm);
@@ -885,6 +886,7 @@ frappe.ui.form.on("Sales Order Item", {
 		if (!frm.doc.delivery_date) {
 			erpnext.utils.copy_value_in_all_rows(frm.doc, cdt, cdn, "items", "delivery_date");
 		}
+		frm.cscript.recalculate_delivery_based_terms(); // @dokos
 	},
 
 	items_add: function (frm, cdt, cdn) {

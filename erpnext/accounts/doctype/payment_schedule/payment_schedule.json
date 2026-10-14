@@ -16,6 +16,8 @@
   "due_date_based_on",
   "credit_days",
   "credit_months",
+  "count_from_delivery_date",
+  "delivery_date",
   "section_break_6",
   "discount_date",
   "discount",
@@ -202,6 +204,20 @@
    "read_only": 1
   },
   {
+   "default": "0",
+   "fieldname": "count_from_delivery_date",
+   "fieldtype": "Check",
+   "label": "On orders, count from the delivery date",
+   "read_only": 1
+  },
+  {
+   "depends_on": "count_from_delivery_date",
+   "fieldname": "delivery_date",
+   "fieldtype": "Date",
+   "label": "Delivery Date",
+   "read_only": 1
+  },
+  {
    "depends_on": "discount",
    "fieldname": "discount_validity_based_on",
    "fieldtype": "Select",
@@ -220,7 +236,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-07-31 08:38:25.820701",
+ "modified": "2026-10-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payment Schedule",

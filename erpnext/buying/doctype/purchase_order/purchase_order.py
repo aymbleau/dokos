@@ -483,6 +483,10 @@ class PurchaseOrder(BuyingController):
 		self.notify_update()
 		clear_doctype_notifications(self)
 
+	def before_update_after_submit(self):
+		# @dokos: payment terms counted from the delivery date follow its change
+		self.sync_delivery_date_terms_after_submit()
+
 	def on_submit(self):
 		super().on_submit()
 

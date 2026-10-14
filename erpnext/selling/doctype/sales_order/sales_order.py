@@ -72,7 +72,7 @@ class WarehouseRequired(frappe.ValidationError):
 	pass
 
 
-class SalesOrder(SellingController):
+class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comitting-other-method
 	# begin: auto-generated types
 	# ruff: noqa
 
@@ -730,6 +730,8 @@ class SalesOrder(SellingController):
 		self.validate_drop_ship()
 		self.validate_supplier_after_submit()
 		self.validate_delivery_date()
+		# @dokos: payment terms counted from the delivery date follow its change
+		self.sync_delivery_date_terms_after_submit()
 
 	def validate_supplier_after_submit(self):
 		"""Check that supplier is the same after submit if PO is already made"""

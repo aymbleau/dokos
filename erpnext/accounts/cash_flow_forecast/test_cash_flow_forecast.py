@@ -364,6 +364,108 @@ class TestOrdersProvider(ERPNextTestSuite):
 		self.assertAlmostEqual(installments[0][1], 0.3, places=4)
 		self.assertAlmostEqual(installments[1][1], 0.7, places=4)
 
+	def test_late_delivery_rolls_the_delivery_based_term_forward(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+
+		context = make_context()
+		provider = SalesOrders(context, "Inflow")
+		order = frappe._dict(
+			expected_date=add_days(context.period_start, -15),
+			transaction_date=add_days(context.period_start, -60),
+		)
+		schedule = [
+			frappe._dict(
+				due_date=add_days(context.period_start, 15),
+				payment_amount=700,
+				count_from_delivery_date=1,
+				due_date_based_on="Day(s) after invoice date",
+				credit_days=30,
+			),
+		]
+
+		# the order is late and unbilled: the 30 days cannot start before today
+		installments = provider._get_installments(order, schedule)
+		self.assertEqual(len(installments), 1)
+		self.assertEqual(getdate(installments[0][0]), getdate(add_days(context.period_start, 30)))
+
+	def test_future_delivery_keeps_the_stored_due_date(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+
+		context = make_context()
+		provider = SalesOrders(context, "Inflow")
+		due_date = add_days(context.period_start, 50)
+		order = frappe._dict(
+			expected_date=add_days(context.period_start, 20), transaction_date=context.period_start
+		)
+		schedule = [
+			frappe._dict(
+				due_date=due_date,
+				payment_amount=700,
+				count_from_delivery_date=1,
+				due_date_based_on="Day(s) after invoice date",
+				credit_days=30,
+			),
+		]
+
+		self.assertEqual(provider._get_installments(order, schedule), [(due_date, 1.0)])
+
+	def test_each_delivery_date_carries_its_unbilled_share(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+
+		context = make_context()
+		provider = SalesOrders(context, "Inflow")
+		first_delivery = getdate(add_days(context.period_start, 10))
+		second_delivery = getdate(add_days(context.period_start, 40))
+		order = frappe._dict(name="SO-TEST", expected_date=second_delivery)
+
+		def schedule():
+			return [
+				frappe._dict(
+					due_date=add_days(delivery_date, 30),
+					payment_amount=700,
+					count_from_delivery_date=1,
+					delivery_date=delivery_date,
+					due_date_based_on="Day(s) after invoice date",
+					credit_days=30,
+				)
+				for delivery_date in (first_delivery, second_delivery)
+			]
+
+		installments = provider._get_installments(order, schedule())
+		self.assertEqual([portion for _, portion in installments], [0.5, 0.5])
+
+		# the first delivery is invoiced: what is left to bill belongs to the second one
+		provider.unbilled_shares = {("SO-TEST", first_delivery): 0.0, ("SO-TEST", second_delivery): 1.0}
+		self.assertEqual(
+			provider._get_installments(order, schedule()), [(add_days(second_delivery, 30), 1.0)]
+		)
+
+	def test_only_the_late_delivery_is_rolled_forward(self):
+		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
+
+		context = make_context()
+		provider = SalesOrders(context, "Inflow")
+		late_delivery = getdate(add_days(context.period_start, -20))
+		next_delivery = getdate(add_days(context.period_start, 40))
+		order = frappe._dict(name="SO-TEST", expected_date=next_delivery)
+		schedule = [
+			frappe._dict(
+				due_date=add_days(delivery_date, 30),
+				payment_amount=700,
+				count_from_delivery_date=1,
+				delivery_date=delivery_date,
+				due_date_based_on="Day(s) after invoice date",
+				credit_days=30,
+			)
+			for delivery_date in (late_delivery, next_delivery)
+		]
+
+		installments = provider._get_installments(order, schedule)
+		self.assertEqual(
+			[getdate(due_date) for due_date, _ in installments],
+			[getdate(add_days(context.period_start, 30)), getdate(add_days(next_delivery, 30))],
+		)
+
 	def test_installments_fall_back_to_expected_date(self):
 		from erpnext.accounts.cash_flow_forecast.providers.orders import SalesOrders
 
