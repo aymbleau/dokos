@@ -45096,6 +45096,14 @@ msgstr "Montant HT"
 msgid "Net Amount (Company Currency)"
 msgstr "Montant HT (Devise Société)"
 
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py
+msgid "Row {0}: Update Stock must be checked for item {1} because it is against Pick List {2}."
+msgstr "Ligne {0} : La mise à jour du stock doit être cochée pour l'article {1} car il est lié à la liste de prélèvement {2}."
+
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py
+msgid "Invalid doctype {0}"
+msgstr "DocType invalide {0}"
+
 #: erpnext/accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:906
 #: erpnext/accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:912
 msgid "Net Asset value as on"
