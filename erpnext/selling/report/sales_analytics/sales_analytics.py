@@ -9,6 +9,9 @@ from frappe.utils import add_days, add_to_date, flt, getdate
 
 from erpnext.accounts.utils import get_fiscal_year
 
+# @dokos: no-op that marks a label for extraction (babel keyword); frappe has no N_ on this branch
+from erpnext.setup.utils import identity as N_
+
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
@@ -23,7 +26,7 @@ def execute(filters=None):
 			"Sales Order",
 			"Delivery Note",
 			"Sales Invoice",
-			"Sales Invoice (due)",
+			N_("Sales Invoice (due)"),
 			"Payment Entry",
 		]:
 			filters.doc_type = dt
@@ -35,12 +38,12 @@ def execute(filters=None):
 
 def append_report(dt, org, new):
 	# idx 1 is data, 3 is chart
-	new[1].insert(0, {"entity": dt})  # heading
+	new[1].insert(0, {"entity": _(dt)})  # heading
 	new[1].append({})  # empty row
 	# datasets can be an empty list if no dates are supplied by the Dashboard Chart
 	if not new[3]["data"]["datasets"]:
 		new[3]["data"]["datasets"].append({"name": None, "values": []})
-	new[3]["data"]["datasets"][0]["name"] = dt  # override curve name
+	new[3]["data"]["datasets"][0]["name"] = _(dt)  # override curve name
 	if org:
 		org[1].extend(new[1])
 		org[3]["data"]["datasets"].extend(new[3]["data"]["datasets"])

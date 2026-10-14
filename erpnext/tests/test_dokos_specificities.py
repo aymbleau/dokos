@@ -634,6 +634,13 @@ Quality Management (upstream PR #59872 port, MR !12965)
 - Quality Goal keeps the hidden `procedure` Link used by the procedure
   builder, a single `weekday` field and no Connections link (the fork form
   renders the reviews itself)                                                 -> HERE (TestDokosQualityManagement)
+
+Translation markers (Dodock v5-dev has no frappe.N_; upstream #60576 port, MR !12982)
+- no module imports N_ from frappe: the port of #60576 did, so Sales Analytics
+  died with ImportError. Use `from erpnext.setup.utils import identity as N_`
+  (babel already extracts N_ on this branch)                                 -> HERE (TestDokosTranslationMarkers)
+- Sales Analytics "All" view translates the heading row and curve names but
+  keeps the source doc_type as the filter value                              -> HERE (TestDokosTranslationMarkers)
 """
 
 import ast
@@ -9600,3 +9607,44 @@ class TestDokosQualityManagement(ERPNextTestSuite):
 		self.assertEqual(fields.get("procedure", {}).get("options"), "Quality Procedure")
 		self.assertEqual(len(fields), len(doctype["fields"]))
 		self.assertEqual(doctype["links"], [])
+
+
+class TestDokosTranslationMarkers(ERPNextTestSuite):
+	"""@dokos: Dodock v5-dev's frappe has no ``N_`` (only ``_`` and ``_lt``).
+
+	Upstream marks extract-only labels with ``from frappe import N_``. The port of #60576
+	(MR !12982) copied that import into Sales Analytics, which then failed at import time.
+	On this branch the marker is ``erpnext.setup.utils.identity`` aliased as ``N_``, which
+	babel's default keywords still extract."""
+
+	def test_no_module_imports_n_from_frappe(self):
+		app = Path(frappe.get_app_path("erpnext"))
+		offenders = []
+		for path in app.rglob("*.py"):
+			source = path.read_text()
+			if "N_" not in source:
+				continue
+			for node in ast.walk(ast.parse(source)):
+				if (
+					isinstance(node, ast.ImportFrom)
+					and (node.module or "").startswith("frappe")
+					and any(alias.name == "N_" for alias in node.names)
+				):
+					offenders.append(f"{path.relative_to(app)}:{node.lineno}")
+		self.assertEqual(
+			offenders,
+			[],
+			"frappe has no N_ on v5-dev; use `from erpnext.setup.utils import identity as N_`",
+		)
+
+	def test_sales_analytics_all_view_translates_labels(self):
+		from erpnext.selling.report.sales_analytics import sales_analytics
+
+		self.assertEqual(sales_analytics.N_("Sales Invoice (due)"), "Sales Invoice (due)")
+
+		new = [None, [], None, {"data": {"datasets": []}}]
+		with patch.object(sales_analytics, "_", side_effect=lambda msg: f"fr:{msg}"):
+			output = sales_analytics.append_report("Sales Invoice (due)", None, new)
+
+		self.assertEqual(output[1][0], {"entity": "fr:Sales Invoice (due)"})
+		self.assertEqual(output[3]["data"]["datasets"][0]["name"], "fr:Sales Invoice (due)")

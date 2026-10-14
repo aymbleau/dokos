@@ -66306,6 +66306,10 @@ msgstr "Prix de vente entrant"
 msgid "Sales Invoice"
 msgstr "Facture de vente"
 
+#: erpnext/selling/report/sales_analytics/sales_analytics.py:29
+msgid "Sales Invoice (due)"
+msgstr "Facture de vente (échéance)"
+
 #. Name of a DocType
 #: erpnext/accounts/doctype/sales_invoice_advance/sales_invoice_advance.json
 msgid "Sales Invoice Advance"
