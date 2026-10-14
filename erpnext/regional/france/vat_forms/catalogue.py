@@ -29,6 +29,21 @@ Box ``source`` values:
     Dokos does not handle the operation (petroleum products, energy excise). A non-zero value must
     stop the export.
 
+Print positions (``print`` on a box, and the form-level ``print`` section) place a value on the
+official PDF shipped next to the catalogue (``background``). They are in PDF points, from the top
+left corner of the page. ``align`` says what ``x`` and ``y`` are:
+
+``right`` (default) / ``left``
+    the right / left end of the value and its bottom.
+``center``
+    the centre of the value (the cross of a tick box).
+``block``
+    the top left corner of a frame of ``width`` by ``height`` that holds several lines.
+``cells``
+    the left end and the bottom of ``cells`` character cells that share ``width``.
+
+The form-level ``fields`` are what the form shows besides its boxes: period, company, SIRET.
+
 This module is pure: it reads files and does arithmetic, it never touches the database.
 """
 
@@ -46,6 +61,7 @@ KINDS = ("amount", "flag", "text", "percent")
 SOURCES = ("computed", "prefilled", "manual", "settings", "annex", "total", "unsupported")
 FRAMES = ("header", "A_taxed", "A_untaxed", "B_due", "B_deductible", "excise", "result")
 EDI_SEGMENTS = ("MOA", "CCI", "FTX", "PCD")
+PRINT_ALIGNS = ("right", "left", "center", "block", "cells")
 
 
 class Box(dict):
@@ -77,6 +93,15 @@ class Form:
 
 	def __repr__(self):
 		return f"<Form {self.code} {self.millesime}>"
+
+	@property
+	def print(self) -> dict | None:
+		"""How to draw the form on its official PDF, or ``None`` when the PDF is not shipped."""
+		return self.data.get("print")
+
+	@property
+	def background_path(self) -> str | None:
+		return os.path.join(FORMS_PATH, self.print["background"]) if self.print else None
 
 	def get(self, key: str) -> Box | None:
 		return self._by_key.get(key)
@@ -276,5 +301,42 @@ def check_form(form: Form) -> list[str]:
 		form.total_order()
 	except ValueError as e:
 		problems.append(str(e))
+
+	if form.print:
+		problems += _check_print(form)
+
+	return problems
+
+
+def _check_print(form: Form) -> list[str]:
+	"""Problems of the print positions of a form that ships its official PDF."""
+	problems = []
+	layout = form.print
+	if not os.path.isfile(form.background_path):
+		problems.append(f"print: no file {layout['background']}")
+
+	def check(name, position):
+		if not 1 <= position.get("page", 0) <= layout["pages"]:
+			problems.append(f"{name}: print page {position.get('page')!r} is not a page of the form")
+		if not 0 <= position.get("x", -1) <= layout["page_width"]:
+			problems.append(f"{name}: print x is outside the page")
+		if not 0 <= position.get("y", -1) <= layout["page_height"]:
+			problems.append(f"{name}: print y is outside the page")
+		align = position.get("align", "right")
+		if align not in PRINT_ALIGNS:
+			problems.append(f"{name}: unknown print align {align!r}")
+		if align == "block" and not (position.get("width") and position.get("height")):
+			problems.append(f"{name}: a block needs a width and a height")
+		if align == "cells" and not (position.get("width") and position.get("cells")):
+			problems.append(f"{name}: cells need a width and a count")
+
+	for box in form.boxes:
+		# an amount without a position would be missing from the printed form without notice
+		if box.get("print"):
+			check(box.key, box["print"])
+		elif box.get("kind") == "amount":
+			problems.append(f"{box.key}: no print position")
+	for name, position in layout.get("fields", {}).items():
+		check(name, position)
 
 	return problems

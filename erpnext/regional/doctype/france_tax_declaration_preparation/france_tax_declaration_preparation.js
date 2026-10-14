@@ -313,6 +313,18 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 			}).addClass("btn-primary");
 		}
 
+		if ((frm.doc.declaration_type || "CA3") === "CA3" && (frm.doc.lines || []).length) {
+			// a copy on the official form, to read and to keep: the return itself is filed online
+			frm.add_custom_button(__("Print the CERFA"), () => {
+				window.open(
+					frappe.urllib.get_full_url(
+						"/api/method/erpnext.regional.france.vat_cerfa.print_cerfa?name=" +
+							encodeURIComponent(frm.doc.name)
+					)
+				);
+			});
+		}
+
 		if (frm.doc.docstatus !== 1) return;
 
 		if (!frm.doc.journal_entry) {
