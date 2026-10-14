@@ -655,3 +655,39 @@ class TestDokosMaterialRequestSalesOrderQty(ERPNextTestSuite):
 				MaterialRequest.on_submit(doc)
 				doc.update_requested_qty.assert_called_once()
 				doc.update_prevdoc_status.assert_not_called()
+
+
+class TestDokosStockEntryGetItemsFromWarehouse(ERPNextTestSuite):
+	"""The dokos Stock Entry "Get items from > Warehouse" button (commit c0eb44dd2c7) used
+	Stock Reconciliation's whitelisted ``get_items``. Upstream #60263 gated that endpoint on
+	Stock Reconciliation *write*, which only Stock Manager holds, so the button raised a
+	PermissionError for Stock and Manufacturing Users. The button now calls
+	``get_items_for_stock_entry``, gated on Stock Entry write instead.
+
+	Two-sided: a Stock User gets the rows through the Stock Entry endpoint, and the
+	Stock Reconciliation endpoint upstream hardened still refuses them."""
+
+	STOCK_USER = "test_dokos_se_get_items@example.com"
+
+	def test_stock_user_gets_items_through_stock_entry_endpoint(self):
+		from frappe.utils import nowdate, nowtime
+
+		from erpnext.stock.doctype.stock_reconciliation.stock_reconciliation import (
+			get_items,
+			get_items_for_stock_entry,
+		)
+		from erpnext.tests.permission_test_utils import as_user, make_fenced_user
+
+		kwargs = {
+			"warehouse": "Stores - _TC",
+			"posting_date": nowdate(),
+			"posting_time": nowtime(),
+			"company": "_Test Company",
+			"item_code": "_Test Item",
+		}
+		with as_user(make_fenced_user(self.STOCK_USER, ["Stock User"])):
+			rows = get_items_for_stock_entry(**kwargs)
+			with self.assertRaises(frappe.PermissionError):
+				get_items(**kwargs)
+
+		self.assertIn("_Test Item", [row["item_code"] for row in rows])

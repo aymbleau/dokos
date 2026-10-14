@@ -1186,7 +1186,7 @@ frappe.ui.form.on("Stock Entry", {
 			function (data) {
 				frappe
 					.call({
-						method: "erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_items",
+						method: "erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_items_for_stock_entry", // @dokos: Stock Entry permissions
 						args: {
 							warehouse: data.warehouse,
 							posting_date: frm.doc.posting_date,

@@ -1552,6 +1552,50 @@ def get_items(
 		frappe.has_permission("Item", "read", doc=item_code, throw=True)
 		_require_reconciliation_permission("Item", item_code)
 
+	# @dokos: the body lives in _get_items so get_items_for_stock_entry can reuse it
+	return _get_items(warehouse, posting_date, posting_time, company, item_code, ignore_empty_stock)
+
+
+# @dokos
+@frappe.whitelist()
+def get_items_for_stock_entry(
+	warehouse: str,
+	posting_date: DateTimeLikeObject,
+	posting_time: DateTimeLikeObject,
+	company: str,
+	item_code: str | None = None,
+	ignore_empty_stock: bool | str | int = False,
+):
+	# @dokos: backs the Stock Entry "Get items from > Warehouse" button. get_items requires
+	# Stock Reconciliation write, which Stock and Manufacturing Users do not have, so this
+	# applies the same checks scoped to Stock Entry.
+	frappe.has_permission("Stock Entry", "write", throw=True)
+	frappe.has_permission("Item", "read", throw=True)
+	warehouses = [warehouse]
+	if frappe.db.get_value("Warehouse", warehouse, "is_group"):
+		warehouses += frappe.db.get_descendants("Warehouse", warehouse)
+	for name in warehouses:
+		frappe.has_permission("Warehouse", "read", doc=name, throw=True)
+		_require_reconciliation_permission("Warehouse", name, "Stock Entry")
+	if item_code:
+		frappe.has_permission("Item", "read", doc=item_code, throw=True)
+		_require_reconciliation_permission("Item", item_code, "Stock Entry")
+
+	return _get_items(
+		warehouse, posting_date, posting_time, company, item_code, ignore_empty_stock, "Stock Entry"
+	)
+
+
+# @dokos
+def _get_items(
+	warehouse,
+	posting_date,
+	posting_time,
+	company,
+	item_code=None,
+	ignore_empty_stock=False,
+	applicable_for="Stock Reconciliation",
+):
 	ignore_empty_stock = cint(ignore_empty_stock)
 	items = []
 	if item_code and warehouse:
@@ -1602,7 +1646,7 @@ def get_items(
 	readable_items = set(
 		frappe.get_list("Item", filters={"name": ["in", list(item_codes)]}, pluck="name", limit_page_length=0)
 	)
-	allowed_items = set(_reconciliation_allowed_docs("Item"))
+	allowed_items = set(_reconciliation_allowed_docs("Item", applicable_for))  # @dokos: applicable_for
 	permitted = []
 	for row in res:
 		if row["item_code"] in readable_items and (not allowed_items or row["item_code"] in allowed_items):
@@ -1798,36 +1842,6 @@ def get_stock_balance_for(
 	row: StockReconciliationItem | str | dict | None = None,
 	company: str | None = None,
 ):
-	frappe.has_permission("Item", "read", doc=item_code, throw=True)
-	frappe.has_permission("Warehouse", "read", doc=warehouse, throw=True)
-	_require_reconciliation_permission("Item", item_code)
-	_require_reconciliation_permission("Warehouse", warehouse)
-	check_warehouse_company(warehouse)
-
-	return _get_stock_balance_for(
-		item_code,
-		warehouse,
-		posting_date,
-		posting_time,
-		batch_no,
-		with_valuation_rate,
-		inventory_dimensions_dict,
-		row,
-		company,
-	)
-
-
-def _get_stock_balance_for(
-	item_code: str,
-	warehouse: str,
-	posting_date: DateTimeLikeObject,
-	posting_time: DateTimeLikeObject | timedelta,
-	batch_no: str | None = None,
-	with_valuation_rate: bool = True,
-	inventory_dimensions_dict: dict | None = None,
-	row: StockReconciliationItem | str | dict | None = None,
-	company: str | None = None,
-):
 	frappe.has_permission("Stock Reconciliation", "write", throw=True)
 	frappe.has_permission("Item", "read", doc=item_code, throw=True)
 	frappe.has_permission("Warehouse", "read", doc=warehouse, throw=True)
@@ -1972,14 +1986,14 @@ def _get_stock_balance_for(
 	}
 
 
-def _reconciliation_allowed_docs(doctype):
+def _reconciliation_allowed_docs(doctype, applicable_for="Stock Reconciliation"):  # @dokos: applicable_for
 	return get_allowed_docs_for_doctype(
-		get_user_permissions(frappe.session.user).get(doctype, []), "Stock Reconciliation"
+		get_user_permissions(frappe.session.user).get(doctype, []), applicable_for
 	)
 
 
-def _require_reconciliation_permission(doctype, name):
-	allowed_docs = _reconciliation_allowed_docs(doctype)
+def _require_reconciliation_permission(doctype, name, applicable_for="Stock Reconciliation"):  # @dokos
+	allowed_docs = _reconciliation_allowed_docs(doctype, applicable_for)
 	if allowed_docs and name not in allowed_docs:
 		_refuse()
 

@@ -322,6 +322,10 @@ Stock / product bundle
 - get_item_details' Item read check (upstream #57515) exempts privileged internal callers
   (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
   unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
+- Stock Entry "Get items from > Warehouse" calls stock_reconciliation.get_items_for_stock_entry
+  (Stock Entry write), not get_items: upstream #60263 gated get_items on Stock Reconciliation
+  write, which Stock/Manufacturing Users lack       -> HERE (TestDokosStockEntryGetItemsFromWarehouse)
+  + inline // @dokos in erpnext/stock/doctype/stock_entry/stock_entry.js
 - Serial No and Batch Traceability backward trace survives cyclic manufacturing/repack
   chains (path-scoped `visited` set in set_backward_data, commit 538f4454658; upstream
   PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError)
@@ -1216,6 +1220,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosPerpetualInventoryDefault,
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
+	TestDokosStockEntryGetItemsFromWarehouse,
 	TestDokosStockEntryQualityInspection,
 	TestDokosStockExceptionsModule,
 )
@@ -1369,6 +1374,7 @@ __all__ = [
 	"TestDokosShopFloorSubOperations",
 	"TestDokosStatusUpdaterRowCondition",
 	"TestDokosStockEntryOverTransferGuard",
+	"TestDokosStockEntryGetItemsFromWarehouse",
 	"TestDokosStockEntryQualityInspection",
 	"TestDokosStockExceptionsModule",
 	"TestDokosStoresWarehouseHelper",
