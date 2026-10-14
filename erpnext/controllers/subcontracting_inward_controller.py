@@ -764,7 +764,6 @@ class SubcontractingInwardController:
 						"Subcontracting Inward Order Item", item.against_fg, "item_code"
 					),
 				)
-				scio_rm.flags.skip_docstatus_validation = True
 				scio_rm.insert(ignore_permissions=True)
 				scio_rm.submit()
 				item.db_set("scio_detail", scio_rm.name)
@@ -927,7 +926,6 @@ class SubcontractingInwardController:
 					warehouse=extra_item.s_warehouse,
 					is_additional_item=True,
 				)
-				doc.flags.skip_docstatus_validation = True
 				doc.insert(ignore_permissions=True)
 				doc.submit()
 
@@ -1019,7 +1017,6 @@ class SubcontractingInwardController:
 							"Work Order", self.work_order, "subcontracting_inward_order_item"
 						),
 					)
-					doc.flags.skip_docstatus_validation = True
 					doc.insert(ignore_permissions=True)
 					doc.submit()
 

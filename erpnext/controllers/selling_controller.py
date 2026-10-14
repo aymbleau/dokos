@@ -629,12 +629,13 @@ class SellingController(StockController):
 					reset_incoming_rate()
 
 				if (
-					(not d.incoming_rate or self.is_new())
-					and not is_standalone
+					not d.incoming_rate
+					or (self.is_new() and not is_standalone)
 					or self.is_internal_transfer()
 					or (
 						get_valuation_method(d.item_code, self.company) == "Moving Average"
 						and self.get("is_return")
+						and not is_standalone
 					)
 				):
 					d.incoming_rate = _get_incoming_rate(
@@ -1370,31 +1371,6 @@ def get_serial_and_batch_bundle(child, parent, delivery_note_child=None):
 	child.db_set("serial_and_batch_bundle", doc.name)
 
 	return doc.name
-
-
-def get_reserved_warehouses_by_order_row(so_details: list) -> dict:
-	if not so_details:
-		return {}
-
-	sre = frappe.qb.DocType("Stock Reservation Entry")
-	rows = (
-		frappe.qb.from_(sre)
-		.select(sre.voucher_detail_no, sre.warehouse)
-		.where(
-			(sre.docstatus == 1)
-			& (sre.voucher_type == "Sales Order")
-			& (sre.voucher_detail_no.isin(so_details))
-			& (sre.delivered_qty < sre.reserved_qty)
-		)
-		.groupby(sre.voucher_detail_no, sre.warehouse)
-		.orderby(Min(sre.creation))
-	).run(as_dict=True)
-
-	reserved_warehouses = {}
-	for row in rows:
-		reserved_warehouses.setdefault(row.voucher_detail_no, []).append(row.warehouse)
-
-	return reserved_warehouses
 
 
 def get_ledger_qty(qty) -> float:

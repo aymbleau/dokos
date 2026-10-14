@@ -3,7 +3,7 @@
 
 
 import frappe
-from frappe import _, scrub
+from frappe import N_, _, scrub
 from frappe.query_builder import DocType
 from frappe.utils import add_days, add_to_date, flt, getdate
 
@@ -241,10 +241,6 @@ class Analytics:
 		self.get_teams()
 
 	def get_sales_transactions_based_on_customers_or_suppliers(self):
-		if self.filters.doc_type == "Payment Entry":
-			self.get_payment_entries("Customer" if self.filters.tree_type == "Customer" else "Supplier")
-			return
-
 		value_field = self.value_field
 
 		if self.filters.tree_type == "Customer":
@@ -256,34 +252,15 @@ class Analytics:
 		else:
 			entity = "supplier as entity"
 			entity_name = "supplier_name as entity_name"
+			if self.filters.doc_type == "Payment Entry":
+				entity = "party as entity"
+				entity_name = "party_name as entity_name"
+				value_field = "base_paid_amount as value_field"
 
 		self.entries = frappe.qb.get_query(
 			table=self.filters.doc_type,
 			fields=[entity, entity_name, value_field, self.date_field],
 			filters=self.document_filters,
-			ignore_permissions=False,
-		).run(as_dict=True)
-
-		self.entity_names = {}
-		for d in self.entries:
-			self.entity_names.setdefault(d.entity, d.entity_name)
-
-	def get_payment_entries(self, party_type):
-		entries = frappe.qb.get_query(
-			table="Payment Entry",
-			fields=[
-				"party as entity",
-				"party_name as entity_name",
-				"payment_type",
-				"base_received_amount",
-				"base_paid_amount",
-				self.date_field,
-			],
-			filters={
-				**self.document_filters,
-				"party_type": party_type,
-				"payment_type": ["in", ["Receive", "Pay"]],
-			},
 			ignore_permissions=False,
 		).run(as_dict=True)
 

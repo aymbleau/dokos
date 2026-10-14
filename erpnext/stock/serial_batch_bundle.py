@@ -1357,8 +1357,6 @@ class SerialBatchCreation:
 		if self.get("already_picked_batches"):
 			kwargs["already_picked_batches"] = self.already_picked_batches
 
-		kwargs.update(self.get_reservation_kwargs())
-
 		if (
 			self.has_serial_no
 			and self.has_batch_no

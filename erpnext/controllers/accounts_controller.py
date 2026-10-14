@@ -8,6 +8,7 @@ from contextlib import contextmanager
 
 import frappe
 from frappe import _, _dict, bold, qb, throw
+from frappe.automation.doctype.auto_repeat.auto_repeat import month_map
 from frappe.contacts.doctype.address.address import get_address_display
 from frappe.model.document import Document
 from frappe.model.workflow import get_workflow_name
@@ -21,6 +22,7 @@ from frappe.utils import (
 	cint,
 	comma_and,
 	cstr,
+	date_diff,
 	flt,
 	fmt_money,
 	formatdate,
@@ -153,9 +155,6 @@ COUNTERPART_REFERENCE = {
 	"Delivery Note": ("inter_company_reference", "Purchase Receipt"),
 	"Purchase Receipt": ("inter_company_reference", "Delivery Note"),
 }
-
-
-ADDITIONAL_DISCOUNT_FIELDS = ("apply_discount_on", "additional_discount_percentage", "discount_amount")
 
 
 class AccountsController(TransactionBase):
@@ -1272,34 +1271,6 @@ class AccountsController(TransactionBase):
 				self.conversion_rate = get_exchange_rate(
 					self.currency, self.company_currency, transaction_date, args
 				)
-
-	def on_recurring(self, reference_doc, auto_repeat_doc):
-		self.refresh_exchange_rates()
-
-	def refresh_exchange_rates(self):
-		if not self.meta.get_field("conversion_rate"):
-			return
-
-		transaction_date = self.get("posting_date") or self.get("transaction_date")
-		args = "for_buying" if self.meta.get_field("buying_price_list") else "for_selling"
-
-		for currency_field, rate_field in (
-			("currency", "conversion_rate"),
-			("price_list_currency", "plc_conversion_rate"),
-		):
-			currency = self.get(currency_field)
-			if not currency or currency == self.company_currency:
-				continue
-
-			exchange_rate = get_exchange_rate(currency, self.company_currency, transaction_date, args)
-			if not exchange_rate:
-				frappe.throw(
-					_(
-						"Cannot create recurring document: no exchange rate found for {0} to {1} on {2}. Please create a Currency Exchange record."
-					).format(currency, self.company_currency, transaction_date),
-					title=_("Exchange Rate Not Found"),
-				)
-			self.set(rate_field, exchange_rate)
 
 	def set_missing_item_details(self, for_validate=False):
 		"""set missing item values"""
@@ -5094,7 +5065,7 @@ def get_new_child_item_warehouse(p_doc, item, trans_item: dict, child_doctype: s
 		if is_warehouse_required_for_new_child_item(child_doctype, item, trans_item):
 			frappe.throw(
 				_(
-					"Cannot find a default warehouse for item {0}. Please select one in the Update Items dialog, or set a default in the Item Master or in Stock Settings."
+					"Cannot find a default warehouse for item {0}. Please select one in the Update Items dialog, or set a default in the Item Master or in the Company."
 				).format(frappe.bold(item.item_code))
 			)
 		return None
@@ -5488,10 +5459,6 @@ def update_child_qty_rate(
 				title=_("Invalid UOM"),
 			)
 
-	# @dokos: restored after upstream PR #55089 ("set weight in update items") deleted this
-	# helper while leaving its call site intact below. Upstream had already removed the old
-	# subcontracting-flow call site in a separate refactor we have not ported, so the deletion
-	# left a dangling reference (NameError). Keep this helper as long as the call site exists.
 	def should_update_supplied_items(doc) -> bool:
 		"""Subcontracted PO can allow following changes *after submit*:
 
@@ -5539,13 +5506,10 @@ def update_child_qty_rate(
 	any_conversion_factor_changed = False
 
 	parent = frappe.get_doc(parent_doctype, parent_doctype_name)
-	allow_zero_qty = get_allow_zero_qty(parent_doctype)
-	had_mapped_discount = parent.has_mapped_discount
 	rfqs_before_update = set()
 
 	check_doc_permissions(parent, "write")
 	validate_parent_status(parent)
-	validate_blanket_order_changes(parent, data)
 
 	if parent_doctype == "Quotation":
 		ordered_items = get_ordered_items(parent.name)

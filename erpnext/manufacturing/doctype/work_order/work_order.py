@@ -10,7 +10,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.query_builder import Case
-from frappe.query_builder.functions import Coalesce, IfNull, Sum
+from frappe.query_builder.functions import Coalesce, CombineDatetime, IfNull, Max, Min, Sum
 from frappe.utils import (
 	cint,
 	date_diff,
@@ -1540,7 +1540,7 @@ class WorkOrder(Document):
 			doc = frappe.get_doc("Production Plan", self.production_plan)
 			doc.flags.ignore_permissions = True
 			doc.update_status_and_bin_qty()
-			doc.update_raw_material_bin_qty({d.item_code for d in self.required_items})
+			doc.update_bin_qty({d.item_code for d in self.required_items})
 
 	def update_work_order_qty_in_so(self):
 		if (not self.sales_order and not self.sales_order_item) or self.production_plan_sub_assembly_item:
@@ -1800,11 +1800,11 @@ class WorkOrder(Document):
 				)
 				.run(as_dict=True)
 			)
-			start_date = data[0].start_date
-			end_date = data[0].end_date if self.status == "Completed" else None
-			lead_time = flt(time_diff_in_hours(end_date, start_date) * 60) if start_date and end_date else 0
 			self.db_set(
-				{"actual_start_date": start_date, "actual_end_date": end_date, "lead_time": lead_time}
+				{
+					"actual_start_date": data[0].start_date,
+					"actual_end_date": data[0].end_date if self.status == "Completed" else None,
+				}
 			)
 
 		self.set_lead_time()
@@ -2759,8 +2759,6 @@ class WorkOrder(Document):
 			if item_code not in required_items:
 				additional_items.setdefault(item_code, []).append(row)
 
-		self.flags.ignore_validate_update_after_submit = True
-
 		for item_code, rows in additional_items.items():
 			for row in rows:
 				self.append(
@@ -3635,7 +3633,7 @@ def _set_material_request_item(source, target, source_parent):
 
 
 @frappe.whitelist()
-def make_stock_return_entry(work_order):
+def make_stock_return_entry(work_order: str):
 	from erpnext.stock.doctype.stock_entry.stock_entry import get_available_materials
 
 	doc = get_mapped_doc("Work Order", source_name, _material_request_mapping(), target_doc)

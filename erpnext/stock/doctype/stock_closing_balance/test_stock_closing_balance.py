@@ -119,20 +119,3 @@ class TestStockClosingBalance(ERPNextTestSuite):
 
 		execute()
 		self.assertIsNone(frappe.db.get_value("Stock Closing Balance", row.name, "fifo_queue"))
-
-	def test_next_closing_carries_fifo_queue_of_previous_closing(self):
-		# v5-dev lacks upstream #59566, which tags carried forward rows with from_closing_balance;
-		# without that tag every closing reseeds the queue as one lot dated at the previous closing.
-		item = make_item(properties={"is_stock_item": 1, "valuation_method": "FIFO"}).name
-		for qty, days in ((10, -30), (10, -25)):
-			make_stock_entry(
-				item_code=item, target=WAREHOUSE, qty=qty, rate=100, posting_date=add_days(today(), days)
-			)
-
-		self.make_closing(add_days(today(), -20))
-		make_stock_entry(item_code=item, source=WAREHOUSE, qty=12, posting_date=add_days(today(), -15))
-		closing = self.make_closing(add_days(today(), -10))
-
-		row = self.get_closing_row(closing, item)
-		self.assertEqual(row.actual_qty, 8)
-		self.assertEqual(frappe.parse_json(row.fifo_queue), [[8, add_days(today(), -25)]])

@@ -387,18 +387,6 @@ def apply_pricing_rule(args: str | dict, doc: str | dict | Document | None = Non
 	args = frappe._dict(args)
 	validate_pricing_context(args)
 
-	# The transaction being priced decides who may price it; doc= where the caller named one.
-	# An allow-list, not a type check: any readable doctype would otherwise satisfy has_permission.
-	transaction_doctype = args.get("doctype")
-	if transaction_doctype not in PRICING_TRANSACTION_DOCTYPES:
-		frappe.throw(_("Invalid doctype"), frappe.PermissionError)
-
-	transaction_name = args.get("name")
-	if not isinstance(transaction_name, str) or not frappe.db.exists(transaction_doctype, transaction_name):
-		transaction_name = None
-
-	frappe.has_permission(transaction_doctype, doc=transaction_name, throw=True)
-
 	set_transaction_type(args)
 
 	# list of dictionaries

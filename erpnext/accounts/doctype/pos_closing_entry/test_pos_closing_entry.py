@@ -599,7 +599,7 @@ def add_wallet_mode_of_payment(pos_profile, account):
 		{
 			"doctype": "Mode of Payment",
 			"mode_of_payment": "_Test Wallet",
-			"type": "Bank",  # @dokos: Mode of Payment has no "General" type in dokos (Cash/Bank/Phone)
+			"type": "General",
 			"accounts": [{"company": "_Test Company", "default_account": account}],
 		}
 	).insert()

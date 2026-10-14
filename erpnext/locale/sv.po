@@ -3,7 +3,7 @@ msgstr ""
 "Project-Id-Version: frappe\n"
 "Report-Msgid-Bugs-To: hello@frappe.io\n"
 "POT-Creation-Date: 2026-10-04 11:08+0000\n"
-"PO-Revision-Date: 2026-10-05 04:13\n"
+"PO-Revision-Date: 2026-10-12 04:16\n"
 "Last-Translator: hello@frappe.io\n"
 "Language-Team: Swedish\n"
 "MIME-Version: 1.0\n"
@@ -1172,7 +1172,7 @@ msgstr "Bank konto som tillhör bolag, kund eller leverantör."
 
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py:601
 msgid "A Reconciliation Job {0} is running for the same filters. Cannot reconcile now"
-msgstr "Avstämning jobb {0} körs för samma filter. Kan inte stämma av nu"
+msgstr "Avstämning jobb {0} exekveras för samma filter. Kan inte stämma av nu"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1830
 msgid "A Reverse Journal Entry {0} already exists for this Journal Entry."
@@ -1233,7 +1233,7 @@ msgstr "Några snabba frågor så att vi kan konfigurera hur ni arbetar."
 
 #: erpnext/public/js/setup_wizard.js:25
 msgid "A little about you"
-msgstr "Lite om dig"
+msgstr "Lite om bolag"
 
 #. Description of a DocType
 #: erpnext/accounts/doctype/bank_account_subtype/bank_account_subtype.json
@@ -4158,6 +4158,11 @@ msgstr "Användare Otillgänglig Meddelande"
 msgid "Agents"
 msgstr "Användare"
 
+#. Description of a DocType
+#: erpnext/selling/doctype/product_bundle/product_bundle.json
+msgid "Aggregate a group of Items into another Item. This is useful if you are maintaining the stock of the packed items and not the bundled item"
+msgstr "Paketera flera Artiklar till en annan Artikel. Användbart om lager baseras på packade artiklar och inte ingående artiklar"
+
 #: erpnext/setup/setup_wizard/data/industry_type.txt:4
 msgid "Agriculture"
 msgstr "Lantbruk"
@@ -4383,7 +4388,7 @@ msgstr "Alla plockade artiklar har redan överförts mot denna plocklista"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:697
 msgid "All raw materials are already mapped to finished goods"
-msgstr ""
+msgstr "Alla råmaterial är redan kopplade till färdiga artiklar"
 
 #. Description of the 'Carry Forward Communication and Comments' (Check) field
 #. in DocType 'CRM Settings'
@@ -6972,10 +6977,6 @@ msgstr "Auktoriserad Undertecknare"
 msgid "Authorized Value"
 msgstr "Behörighet Värde"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.js:757
-msgid "Auto Assign"
-msgstr "Automatiskt Tilldela"
-
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:797
 msgid "Auto Assign"
 msgstr "Automatiskt Tilldela"
@@ -7021,7 +7022,7 @@ msgstr "Automatisk Hämta Serienummer"
 #. DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "Auto Map Raw Materials to Finished Goods"
-msgstr ""
+msgstr "Automatisk Koppla Råmaterial till Färdiga Artiklar"
 
 #. Label of the auto_material_request (Section Break) field in DocType 'Stock
 #. Settings'
@@ -7066,12 +7067,6 @@ msgstr "Automatisk Avstämning av Betalningar är inaktiverad. Aktivera genom {0
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
 msgid "Auto Repeat Detail"
 msgstr "Återkommande Regel Detaljer"
-
-#. Label of the repost_incorrect_valuation_entries (Check) field in DocType
-#. 'Stock Reposting Settings'
-#: erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.json
-msgid "Auto Repost Incorrect Valuation Entries (Weekly)"
-msgstr "Automatisk Ombokning Felaktiga Värdering Poster (Veckovis)"
 
 #. Label of the repost_incorrect_valuation_entries (Check) field in DocType
 #. 'Stock Reposting Settings'
@@ -9384,7 +9379,7 @@ msgstr "Kontopar Inköp Kostnad och Kostnader Lagda till Lager motställs lager 
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:409
 msgid "Books are closed till {0} by Period Closing Voucher, remove these rows: {1}"
-msgstr ""
+msgstr "Bokföring är stängd till {0} med Period Stängning Verifikat, ta bort dessa rader: {1}"
 
 #: erpnext/accounts/general_ledger.py:849
 msgid "Books have been closed till the period ending on {0}"
@@ -10306,7 +10301,7 @@ msgstr "Kan inte annullera Kassa Stängning Post"
 
 #: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:193
 msgid "Cannot cancel Stock Closing Entry {0} because the later Stock Closing Entry {1} is built on it. Cancel {1} first."
-msgstr ""
+msgstr "Kan inte annullera Lager Stängning Post {0} eftersom senare Lager Stängning Post {1} är baserad på den. Annullera {1} först."
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:140
 msgid "Cannot cancel Stock Reservation Entry {0}, as it has been used in the work order {1}. Please cancel the work order first or unreserve the stock"
@@ -10394,7 +10389,7 @@ msgstr "Kan inte skapa Lager Reservation Poster för framtid daterade Inköp Fö
 
 #: erpnext/stock/doctype/material_request/material_request.py:1093
 msgid "Cannot create Work Orders from a stopped Material Request"
-msgstr ""
+msgstr "Kan inte skapa Arbetsordrar från stoppad Material Begäran"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:1998
 #: erpnext/stock/doctype/pick_list/pick_list.py:260
@@ -10453,7 +10448,7 @@ msgstr "Kan inte inaktivera Serie och Parti nummer för artikel, eftersom det fi
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:164
 msgid "Cannot disable Serial and Batch No for Item, as there are items with serial / batch enabled."
-msgstr ""
+msgstr "Kan inte inaktivera Serienummer och Partinummer för Artikel, eftersom det finns artiklar med serie /partinummer aktiverad."
 
 #: erpnext/setup/doctype/company/company.py:565
 msgid "Cannot disable perpetual inventory, as there are existing Stock Ledger Entries for the company {0}. Please cancel the stock transactions first and try again."
@@ -10481,7 +10476,7 @@ msgstr "Kan inte aktivera Möjlighet skapande från Kontakta Oss eftersom Kontak
 
 #: erpnext/stock/doctype/item/item.py:1277
 msgid "Cannot enable {0} as {1} is disabled in {2}"
-msgstr ""
+msgstr "Kan inte aktivera {0} eftersom {1} är inaktiverad i {2}"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:803
 #: erpnext/selling/doctype/sales_order/sales_order.py:826
@@ -11499,7 +11494,7 @@ msgstr "Stängd Period"
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:422
 msgid "Closed Period Rows Selected"
-msgstr ""
+msgstr "Stängda Period Rader Valda"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2864
 msgid "Closed Work Order can not be stopped or Re-opened"
@@ -11826,7 +11821,7 @@ msgstr "Komunikation Medium Typ"
 
 #: erpnext/support/doctype/issue/issue.py:173
 msgid "Communication {0} is not on the timeline of Issue {1}"
-msgstr "Kommunikation {0} finns inte på tidslinjen för Ärende {1}"
+msgstr "Korrespondens {0} finns inte på tidslinjen för Ärende {1}"
 
 #: erpnext/setup/install.py:103
 msgid "Compact Item Print"
@@ -12764,7 +12759,7 @@ msgstr "Komponenter"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1099
 msgid "Components can be returned only after Work Order {0} is Completed or Closed"
-msgstr ""
+msgstr "Komponenter kan endast returneras efter att arbetsorder {0} är slutförd eller stängd"
 
 #. Option for the 'Asset Type' (Select) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -14014,7 +14009,7 @@ msgstr "Kunde inte identifiera bolag för uppdatering av Bank Konto"
 
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.js:51
 msgid "Could not download the statement. Please try again."
-msgstr ""
+msgstr "Kunde inte ladda ner utdrag. Försök igen."
 
 #: erpnext/assets/doctype/asset_shift_allocation/asset_shift_allocation.py:129
 msgid "Could not find a suitable shift to match the difference: {0}"
@@ -21886,7 +21881,7 @@ msgstr "Färdig Stycklista"
 #. Label of the fg_batch_no (Link) field in DocType 'Serial and Batch Entry'
 #: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
 msgid "Finished Good Batch No"
-msgstr ""
+msgstr "Färdig Artikel Parti Nummer"
 
 #. Label of the fg_item (Link) field in DocType 'Subcontracting Inward Order
 #. Service Item'
@@ -21957,12 +21952,12 @@ msgstr "Färdig Artikel Serie / Parti"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:776
 msgid "Finished Good Serial / Batch No"
-msgstr ""
+msgstr "Färdig Artikel Serie / Parti Nummer"
 
 #. Label of the fg_serial_no (Link) field in DocType 'Serial and Batch Entry'
 #: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
 msgid "Finished Good Serial No"
-msgstr ""
+msgstr "Färdig Artikel Serie Nummer"
 
 #. Label of the finished_good_uom (Link) field in DocType 'Subcontracting BOM'
 #: erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.json
@@ -22035,15 +22030,15 @@ msgstr "Färdig Artikel {0} stämmer inte med Arbetsorder {1}"
 #. and Batch Entry'
 #: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
 msgid "Finished good batch this raw material was consumed into (Manufacture / Repack)"
-msgstr ""
+msgstr "Färdiga Artikel Parti där denna råmaterial användes (Produktion / Ompackning)"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5436
 msgid "Finished good mapping can't be changed for a cancelled entry"
-msgstr ""
+msgstr "Färdig artikel koppling kan inte ändras för annullerad post"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5432
 msgid "Finished good mapping is only allowed for Manufacture and Repack entries"
-msgstr ""
+msgstr "Färdig artikel koppling är endast tillåten för Produktion och Ompackning poster"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1149
 msgid "Finished good quantity being consumed ({0} in stock UOM) must equal the quantity to disassemble ({1}). Do not change the UOM, conversion factor or quantity of the finished good row."
@@ -22053,7 +22048,7 @@ msgstr "Kvantitet färdiga artiklar som förbrukas ({0} i lager enhet) måste va
 #. and Batch Entry'
 #: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
 msgid "Finished good serial no this raw material was consumed into (Manufacture / Repack)"
-msgstr ""
+msgstr "Färdig artikel serienummer som detta råmaterial förbrukades till (Produktion / Ompackning)"
 
 #: erpnext/selling/doctype/sales_order/sales_order.js:590
 msgid "First Delivery Date"
@@ -22828,7 +22823,7 @@ msgstr "Från Datum och Till Datum ligger i olika Bokföring År"
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:45
 msgid "From Date cannot be after As On Date"
-msgstr ""
+msgstr "Från Datum får inte vara efter Som På Datum"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:121
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1340
@@ -24671,7 +24666,7 @@ msgstr "Hur tillämpas prissättningsregeln?"
 
 #: erpnext/public/js/setup_wizard.js:40
 msgid "How big is the team?"
-msgstr "Hur stort är lag?"
+msgstr "Hur många anställda?"
 
 #. Label of the frequency (Select) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json
@@ -27088,11 +27083,11 @@ msgstr "Ogiltig debet/kredit formel: {0}"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:394
 msgid "Invalid doctype"
-msgstr "Ogiltig doctype"
+msgstr "Ogiltig dokumenttyp"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2871
 msgid "Invalid doctype {0}"
-msgstr "Ogiltig doctype {0}"
+msgstr "Ogiltig dokumenttyp {0}"
 
 #: erpnext/assets/doctype/asset/asset.py:1366
 #: erpnext/controllers/sales_and_purchase_return.py:1316
@@ -27162,7 +27157,7 @@ msgstr "Ogiltig sökfråga"
 
 #: erpnext/controllers/accounts_controller.py:3343
 msgid "Invalid tax master doctype"
-msgstr "Ogiltig moms doctype"
+msgstr "Ogiltig moms dokumenttyp"
 
 #: erpnext/buying/doctype/supplier/supplier.py:244
 #: erpnext/selling/doctype/customer/customer.py:1017
@@ -29026,7 +29021,7 @@ msgstr "Artikel Återbeställning"
 
 #: erpnext/controllers/accounts_controller.py:2573
 msgid "Item Restricted for Party"
-msgstr ""
+msgstr "Artikel Begränsad för Parti"
 
 #. Label of the item_row (Data) field in DocType 'Item Wise Tax Detail'
 #: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json
@@ -30287,7 +30282,7 @@ msgstr "Senast genomförd:"
 
 #: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:196
 msgid "Later Stock Closing Entry Exists"
-msgstr ""
+msgstr "Senare Lager Stängning Post Finns"
 
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:222
 msgid "Latest"
@@ -30669,7 +30664,7 @@ msgstr "Länka befintlig Kvalitet Procedur."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:705
 msgid "Link the Serial and Batch Bundles of the raw materials and finished goods first. Serial / batch nos picked on submit can be mapped after the entry is submitted."
-msgstr ""
+msgstr "Länka Serie och Parti Paket av råmaterial och färdiga artiklar först. Serie / Parti Nummer plockad vid godkännande kan kopplas efter post är godkänd."
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.js:591
 msgid "Link to Material Request"
@@ -31816,7 +31811,7 @@ msgstr "Produktion Användare"
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:465
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:713
 msgid "Map Raw Materials to Finished Goods"
-msgstr ""
+msgstr "Koppla Råmaterial till Färdiga Artiklar"
 
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.js:106
 msgid "Mapping Subcontracting Inward Order ..."
@@ -31828,11 +31823,11 @@ msgstr "Mappar Order ..."
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5266
 msgid "Mapping must be a dictionary of raw material entries to finished goods"
-msgstr ""
+msgstr "Koppling måste vara ordbok över råmaterial poster till färdiga artiklar"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:795
 msgid "Mapping saved"
-msgstr ""
+msgstr "Koppling sparad"
 
 #: erpnext/public/js/utils.js:1111
 msgid "Mapping {0} ..."
@@ -32221,7 +32216,7 @@ msgstr "Material Begäran är redan skapad för order kvantitet"
 
 #: erpnext/stock/doctype/material_request/material_request.py:1090
 msgid "Material Request must be submitted to create Work Orders"
-msgstr ""
+msgstr "Material Begäran måste godkännas för att skapa Arbetsordrar"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:1944
 msgid "Material Request not created, as quantity for Raw Materials already available."
@@ -32642,10 +32637,6 @@ msgstr "Metod '{0}' måste vara vitlistad och tillåta GET begäran"
 #: erpnext/manufacturing/doctype/workstation/workstation.py:547
 msgid "Method {0} is not allowed to be run on a Job Card."
 msgstr "Metod {0} får inte exekveras på Jobbkort."
-
-#: erpnext/accounts/doctype/financial_report_template/financial_report_validation.py:39
-msgid "Method {0} must permit GET requests"
-msgstr "Metod {0} måste tillåta GET begäran"
 
 #: erpnext/accounts/doctype/financial_report_template/financial_report_validation.py:39
 msgid "Method {0} must permit GET requests"
@@ -34108,7 +34099,7 @@ msgstr "Inga samstämda banktransaktioner hittades"
 
 #: erpnext/public/js/bank_reconciliation_tool/dialog_manager.js:339
 msgid "No Matching Vouchers Found"
-msgstr ""
+msgstr "Inga Verifikat som stämmer hittades"
 
 #: erpnext/public/js/templates/crm_notes.html:46
 msgid "No Notes"
@@ -35157,7 +35148,7 @@ msgstr "Vid godkännade av lager transaktion kommer system att automatiskt skapa
 #. in DocType 'Stock Settings'
 #: erpnext/stock/doctype/stock_settings/stock_settings.json
 msgid "On submit of a Manufacture / Repack entry, map the raw material serial / batch nos that were not mapped in draft to the finished goods, in order"
-msgstr ""
+msgstr "Vid godkännade av Produktion / Ompackning post, koppla råmaterial serie / parti nummer som inte kopplades i utkast till färdiga vartiklar, i order"
 
 #. Option for the 'Stop Reason' (Select) field in DocType 'Downtime Entry'
 #: erpnext/manufacturing/doctype/downtime_entry/downtime_entry.json
@@ -35290,7 +35281,7 @@ msgstr "Endast för att användas för Interna Underleverantörer."
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:297
 msgid "Only users with the {0} role can repost GL entries"
-msgstr ""
+msgstr "Endast användare med roll {0} kan boka om Bokföring Register poster"
 
 #. Description of the 'Rounding Loss Allowance' (Float) field in DocType
 #. 'Exchange Rate Revaluation'
@@ -39318,7 +39309,7 @@ msgstr "Välj Serie / Parti Nummer"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:718
 msgid "Pick the finished good serial / batch each raw material went into. The Serial No and Batch Traceability report uses this mapping."
-msgstr ""
+msgstr "Välj färdig artikel serie / parti som råmaterial ingår i. Serienummer och Parti Spårbarhet Rapport använder denna koppling."
 
 #. Label of the picked_qty (Float) field in DocType 'Material Request Item'
 #. Label of the picked_qty (Float) field in DocType 'Packed Item'
@@ -44054,7 +44045,7 @@ msgstr "Kvantitet (per Lager Enhet)"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.js:1155
 msgid "Qty for Manufacture must be greater than the process loss of {0} to produce a finished good."
-msgstr ""
+msgstr "Produktion kvantitet måste vara högre än processförlust på {0} för att producera färdig artikel."
 
 #. Description of the 'Apply Recursion Over (As Per Transaction UOM)' (Float)
 #. field in DocType 'Pricing Rule'
@@ -45446,11 +45437,11 @@ msgstr "Råmaterial till Kund"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5295
 msgid "Raw material {0} is already mapped and can't be changed after {1} is submitted"
-msgstr ""
+msgstr "Råmaterial {0} är redan kopplad och kan inte ändras efter att {1} är godkänd"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5346
 msgid "Raw material {0} is mapped to {1}, which is not a finished good of this entry"
-msgstr ""
+msgstr "Råmaterial {0} är kopplad till {1}, vilket inte är färdig artikel av denna post"
 
 #. Description of the 'Validate consumed quantity (as per BOM)' (Check) field
 #. in DocType 'Buying Settings'
@@ -46820,7 +46811,7 @@ msgstr "Återskapa Fel Logg"
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js:80
 msgid "Repost GL Entries"
-msgstr ""
+msgstr "Omboka Bokföring Register Poster"
 
 #. Name of a DocType
 #. Label of a Link in the Stock Workspace
@@ -46867,7 +46858,7 @@ msgstr "Boka Om Status"
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.js:50
 msgid "Repost Stock & GL Entries"
-msgstr ""
+msgstr "Omboka Lager & Bokföring Register Poster"
 
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:239
 msgid "Repost has started in the background"
@@ -48773,7 +48764,7 @@ msgstr "Rad #{0}: Överförbrukning av Kund Försedd Artikel {1} mot Arbetsorder
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:211
 msgid "Row #{0}: Planned Qty must be greater than 0 for Item {1}."
-msgstr ""
+msgstr "Rad #{0}: Planerad Kvantitet måste vara högre än 0 för artikel {1}."
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1074
 msgid "Row #{0}: Please select Item Code in Assembly Items"
@@ -49219,7 +49210,7 @@ msgstr "Rad {0} i {1} {2}: Arbetsorder kvantitet efter processförlust {3} över
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5286
 msgid "Row {0} is not a raw material serial / batch entry of {1}"
-msgstr ""
+msgstr "Rad {0} är inte en råmaterial serie /parti post för {1}"
 
 #: erpnext/stock/doctype/pick_list/pick_list.py:269
 msgid "Row {0} picked quantity is less than the required quantity, additional {1} {2} required."
@@ -49385,7 +49376,7 @@ msgstr "Rad {0}: Artikel Pris är uppdaterad enligt Värdering Pris eftersom det
 
 #: erpnext/controllers/accounts_controller.py:2570
 msgid "Row {0}: Item {1} is not allowed for {2} {3}."
-msgstr ""
+msgstr "Rad {0}: Artikel {1} är inte tillåtet för {2} {3}."
 
 #: erpnext/controllers/subcontracting_controller.py:152
 msgid "Row {0}: Item {1} must be a stock item."
@@ -49710,11 +49701,6 @@ msgstr "Exekvera på nya transaktioner"
 msgid "Run parallel job cards in a workstation"
 msgstr "Exekvera parallella jobbkort på arbetsplats"
 
-#: erpnext/public/js/templates/shop_floor_template.html:741
-#: erpnext/public/js/templates/shop_floor_template.html:743
-msgid "Run quality check"
-msgstr "Kör Kvalitet Kontroll"
-
 #: banking/src/components/features/Settings/Rules/RuleList.tsx:125
 msgid "Run rules automatically"
 msgstr "Exekvera regler automatiskt"
@@ -49794,7 +49780,7 @@ msgstr "SMS Center"
 
 #: erpnext/patches/v16_0/add_transaction_roles_to_sms_settings.py:22
 msgid "SMS Settings.allowed_roles not found. Update the Frappe Framework app to a version that includes this field, then re-run bench migrate."
-msgstr "SMS Settings.allowed_roles hittades inte. Uppdatera app till en version som inkluderar detta fält och kör sedan bench migrate igen."
+msgstr "SMS Settings.allowed_roles hittades inte. Uppdatera app till en version som inkluderar detta fält och exekvera sedan bench migrate igen."
 
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:43
 msgid "SO Qty"
@@ -50934,7 +50920,7 @@ msgstr "Schemaläggare är inaktiv. Kan inte slå samman konton."
 
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:232
 msgid "Scheduler is inactive. Reposting will only run once background jobs are processed."
-msgstr "Schemaläggare är inaktiv. Återbokföring kommer endast att köras när bakgrundsjobb är klara."
+msgstr "Schemaläggare är inaktiv. Återbokföring kommer endast att exekveras när bakgrundsjobb är klara."
 
 #. Label of the schedules (Table) field in DocType 'Maintenance Schedule'
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json
@@ -51470,11 +51456,6 @@ msgid "Select an item from each set to be used in the Sales Order."
 msgstr "Välj artikel från varje utformning som ska användas i Försäljning Order."
 
 #: erpnext/stock/doctype/material_request/material_request.js:558
-#: erpnext/stock/doctype/material_request/material_request.py:731
-msgid "Select at least one Item"
-msgstr "Välj minst en artikel"
-
-#: erpnext/stock/doctype/material_request/material_request.js:558
 #: erpnext/stock/doctype/material_request/material_request.py:719
 msgid "Select at least one Item"
 msgstr "Välj minst en artikel"
@@ -51566,7 +51547,7 @@ msgstr "Välj grupp först för att filtrera tillämpliga källskatt kategorier 
 
 #: erpnext/public/js/setup_wizard.js:89
 msgid "Select the modules that you plan to implement"
-msgstr "Välj de moduler som är planerade att implementeras"
+msgstr "Välj moduler som är planerade att implementeras"
 
 #: erpnext/manufacturing/doctype/bom/bom.js:1022
 msgid "Select the raw materials (Items) required to manufacture the Item"
@@ -51875,7 +51856,7 @@ msgstr "Serie / Parti Nummer"
 
 #: erpnext/stock/doctype/item/item.py:1282
 msgid "Serial / Batch No Not Activated"
-msgstr ""
+msgstr "Serie / Parti Nummer Ej Aktiverad"
 
 #: erpnext/public/js/utils.js:226
 msgid "Serial / Batch Nos"
@@ -52747,7 +52728,7 @@ msgstr "Ange som Öppen"
 #. Description of the 'From Date' (Date) field in DocType 'Stock Closing Entry'
 #: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.json
 msgid "Set automatically to the day after the previous Stock Closing Entry, or to the first stock transaction's date"
-msgstr ""
+msgstr "Ange automatiskt till dag efter föregående Lager Stängning Post eller till första Lager Transaktion datum"
 
 #. Label of the set_by_item_tax_template (Check) field in DocType 'Advance
 #. Taxes and Charges'
@@ -54094,7 +54075,7 @@ msgstr "Påskyndar sökning efter artiklar i stora kataloger. Erfordrar egen app
 #. 'Global Defaults'
 #: erpnext/setup/doctype/global_defaults/global_defaults.json
 msgid "Speeds up Item search on large catalogues. Requires a single app server: the index is a file on that server's disk, and several servers would each answer from a different copy. Building it takes about 20 minutes for 3 million items, and runs in the background."
-msgstr "Påskyndar sökning efter artiklar i stora kataloger. Erfordrar egen appserver: index är fil på server hårddisk, och flera servrar skulle var och en svara utifrån en egen kopia. Det tar cirka 20 minuter att bygga upp index för 3 miljoner artiklar, och process körs i bakgrund."
+msgstr "Påskyndar sökning efter artiklar i stora kataloger. Erfordrar egen appserver: index är fil på server hårddisk, och flera servrar skulle var och en svara utifrån en egen kopia. Det tar cirka 20 minuter att bygga upp index för 3 miljoner artiklar, och process exekveras i bakgrund."
 
 #: erpnext/accounts/doctype/budget/budget.py:217
 msgid "Spending for Account {0} ({1}) between {2} and {3} has already exceeded the new allocated budget. Spent: {4}, Budget: {5}"
@@ -58700,7 +58681,7 @@ msgstr "Det finns inga poster i system där avräkning datum är före bokförin
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:704
 msgid "There are no serial / batch tracked raw materials or finished goods to map"
-msgstr ""
+msgstr "Det finns inga serie /parti spårad råmaterial eller färdiga artiklar att koppla"
 
 #: erpnext/www/book_appointment/index.js:95
 msgid "There are no slots available on this date"
@@ -58786,7 +58767,7 @@ msgstr "Det uppstod fel med borttagning av länk till Betalning Post {0}."
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:416
 msgid "These rows fall in a closed Accounting Period, remove them: {0}"
-msgstr ""
+msgstr "Dessa rader ingår i stängd Bokföring Period. Ta dem bort: {0}"
 
 #. Description of the 'Zero Balance' (Check) field in DocType 'Exchange Rate
 #. Revaluation Account'
@@ -59432,7 +59413,7 @@ msgstr "Till Datum Erfordras"
 
 #: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:115
 msgid "To Date must be after {0}, the To Date of the last Stock Closing Entry {1}"
-msgstr ""
+msgstr "Till Datum måste vara efter {0}, Till Datum för senaste Lager Stängning Post {1}"
 
 #: erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py:11
 #: erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py:11
@@ -64268,11 +64249,11 @@ msgstr "Vad behöver man hjälp med?"
 
 #: erpnext/public/js/setup_wizard.js:69
 msgid "What do you use today?"
-msgstr "Vad använder du idag?"
+msgstr "Vad använder ni idag?"
 
 #: erpnext/public/js/setup_wizard.js:47
 msgid "What kind of work do you do?"
-msgstr "Vilken typ av arbete utför du?"
+msgstr "Vilken typ av arbete utförs?"
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js:82
 msgid "What will be deleted:"
@@ -64652,7 +64633,7 @@ msgstr "Avvikande Arbetsorder"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1102
 msgid "Work Order Not Finished"
-msgstr ""
+msgstr "Arbetsorder Ej Slutförd"
 
 #. Name of a DocType
 #: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json
@@ -65763,7 +65744,7 @@ msgstr "{0} {1} inte under Bokföring År {2}"
 
 #: erpnext/stock/report/stock_and_account_value_comparison/stock_and_account_value_comparison.py:402
 msgid "{0} (Accounting Period {1})"
-msgstr ""
+msgstr "{0} (Bokföring Period {1})"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:856
 msgid "{0} ({1}) cannot be greater than planned quantity ({2}) in Work Order {3}"
@@ -65885,11 +65866,11 @@ msgstr "{0} kan inte ändras med öppna Öppning Poster."
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:470
 msgid "{0} cannot be cleared against a bank statement"
-msgstr ""
+msgstr "{0} kan inte avstämmas mot bank konto utdrag"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1229
 msgid "{0} cannot be reconciled against a Bank Transaction"
-msgstr ""
+msgstr "{0} kan inte stämmas av mot bank transaktion"
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:136
 msgid "{0} cannot be used as a Main Cost Center because it has been used as child in Cost Center Allocation {1}"
@@ -65937,7 +65918,7 @@ msgstr "{0} tillhör inte {1}."
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.py:2304
 msgid "{0} does not hold a Serial and Batch Bundle"
-msgstr ""
+msgstr "{0} innehåller inte Serie och Parti Paket"
 
 #: erpnext/accounts/doctype/dunning_type/dunning_type.py:100
 msgid "{0} doesn't belong to Company {1}. Please select a Cost Center that belongs to Company {1}."
@@ -65975,7 +65956,7 @@ msgstr "{0} är godkänd"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5270
 msgid "{0} has no serial / batch tracked finished good"
-msgstr ""
+msgstr "{0} har ingen serie / parti spårning av färdiga artiklar"
 
 #: erpnext/projects/doctype/project/project_dashboard.html:15
 msgid "{0} hours"
@@ -66025,7 +66006,7 @@ msgstr "{0} är spärrad så denna transaktion kan inte fortsätta"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5416
 msgid "{0} is both a finished good serial no and batch no in {1}, please specify which one"
-msgstr ""
+msgstr "{0} är både färdig artikel serienummer och partinummer i {1}, vänligen ange vilket"
 
 #: erpnext/accounts/doctype/dunning_type/dunning_type.py:64
 msgid "{0} is disabled. Please select a valid Income Account."
@@ -66070,7 +66051,7 @@ msgstr "{0} är inte bolag bank konto"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:5409
 msgid "{0} is not a finished good serial / batch produced by {1}"
-msgstr ""
+msgstr "{0} är inte färdig artikel i serie / parti producerad av {1}"
 
 #: erpnext/accounts/doctype/cost_center/cost_center.py:53
 msgid "{0} is not a group node. Please select a group node as parent cost center"
@@ -66114,7 +66095,7 @@ msgstr "{0} är inte aktiverad i {1}"
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:647
 msgid "{0} is not running. Cannot trigger events for this Document"
-msgstr "{0} körs inte. Kan inte utlösa händelser för detta Dokument"
+msgstr "{0} exekveras inte. Kan inte utlösa händelser för detta Dokument"
 
 #: erpnext/stock/doctype/material_request/material_request.py:889
 msgid "{0} is not the default supplier for any items."
@@ -66506,18 +66487,6 @@ msgstr "{0}: Skyddad DokumentTyp"
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:540
 msgid "{0}: Virtual DocType (no database table)"
 msgstr "{0}: Virtuell DokumentTyp (ingen databas tabell)"
-
-#: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:206
-msgid "{0}: expected \"{1}\", got \"{2}\""
-msgstr "{0}: förväntade \"{1}\", fick \"{2}\""
-
-#: erpnext/stock/doctype/item/item.js:1094
-msgid "{0}: remove invalid value(s) {1}"
-msgstr "{0}: ta bort ogiltiga värden {1}"
-
-#: erpnext/stock/doctype/item/item.js:1101
-msgid "{0}: select the typed value {1} from the list or clear it"
-msgstr "{0}: välj angiven värde {1} från lista eller rensa det"
 
 #: erpnext/stock/doctype/stock_ledger_entry/stock_ledger_entry.py:204
 msgid "{0}: expected \"{1}\", got \"{2}\""

@@ -9,6 +9,15 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestProjectTemplate(ERPNextTestSuite):
+	def test_projects_manager_maintains_and_projects_user_reads_templates(self):
+		manager = create_user("project_template_manager@example.com", "Projects Manager").name
+		user = create_user("project_template_user@example.com", "Projects User").name
+
+		for ptype in ("create", "read", "write"):
+			self.assertTrue(frappe.has_permission("Project Template", ptype, user=manager))
+		self.assertTrue(frappe.has_permission("Project Template", "read", user=user))
+		self.assertFalse(frappe.has_permission("Project Template", "write", user=user))
+
 	def test_disabled_template_is_refused_for_projects(self):
 		template = make_project_template("_Test Disabled Project Template")
 		template.db_set("disabled", 1)
@@ -19,6 +28,22 @@ class TestProjectTemplate(ERPNextTestSuite):
 			company="_Test Company",
 		)
 		self.assertRaises(frappe.ValidationError, project.insert)
+
+	def test_template_tasks_are_validated(self):
+		with self.subTest("task that is not a template"):
+			task = create_task("_Test PT Live Task")
+			template = frappe.get_doc(doctype="Project Template", name="_Test PT Live Task Template")
+			template.append("tasks", {"task": task.name})
+			self.assertRaises(frappe.ValidationError, template.insert)
+
+		with self.subTest("child task that ends after its parent"):
+			parent = create_task("_Test PT Phase", is_template=1, is_group=1, duration=2)
+			child = create_task(
+				"_Test PT Long Child", is_template=1, parent_task=parent.name, begin=1, duration=5
+			)
+			template = frappe.get_doc(doctype="Project Template", name="_Test PT Long Child Template")
+			template.extend("tasks", [{"task": parent.name}, {"task": child.name}])
+			self.assertRaises(frappe.ValidationError, template.insert)
 
 	def test_template_tasks_are_validated(self):
 		with self.subTest("task that is not a template"):

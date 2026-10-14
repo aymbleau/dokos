@@ -84,11 +84,6 @@ class TestCustomer(ERPNextTestSuite):
 			"credit_limit": 350000,
 			"overdue_billing_threshold": 5000,
 		}
-		test_credit_limits = {
-			"company": "_Test Company",
-			"credit_limit": 350000,
-			"overdue_billing_threshold": 5000,
-		}
 		doc.append("accounts", test_account_details)
 		doc.append("credit_limits", test_credit_limits)
 		doc.insert()

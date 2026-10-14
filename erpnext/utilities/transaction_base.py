@@ -10,7 +10,7 @@ from frappe.utils import cint, flt, format_datetime, get_datetime, get_time, now
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
-from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, get_item_details
+from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, _get_item_details
 from erpnext.stock.utils import _get_incoming_rate
 
 
@@ -390,7 +390,9 @@ class TransactionBase(StatusUpdater):
 		)
 
 	@frappe.whitelist()
-	def process_item_selection(self, item_idx: int, reset_item_details: bool = False):
+	def process_item_selection(
+		self, item_idx: int, reset_item_details: bool = False, parentfield: str = "items"
+	):
 		# Server side 'item' doc. Update this to reflect in UI
 		item_obj = self.get_selected_item_row(parentfield, item_idx)
 
@@ -423,15 +425,6 @@ class TransactionBase(StatusUpdater):
 		self.handle_internal_parties(item_obj, item_details)
 		self.conversion_factor(item_obj, item_details)
 		self.calculate_taxes_and_totals()
-
-		# @dokos: the item details carry the cost basis (base_unit_cost_price, unit_cost_price,
-		# gross_profit) but not the margins derived from it, and calculate_taxes_and_totals() does
-		# not compute them either — set_profit_margins() only runs from SellingController.validate().
-		# Without this the markup / gross profit percentages shown right after picking an item stay
-		# at 0 until the document is saved. Both methods guard on the selling doctypes.
-		if hasattr(self, "set_profit_margins"):
-			self.set_gross_profit()
-			self.set_profit_margins()
 
 	def get_selected_item_row(self, parentfield: str, item_idx: int):
 		if not self.get_table_field_doctype(parentfield):
@@ -664,9 +657,7 @@ class TransactionBase(StatusUpdater):
 			"is_internal_customer": self.is_internal_customer,
 		}
 		# TODO: test method call impact on document
-		# @dokos: ctx=, not upstream's cts= typo: normalize_ctx_input takes ctx positionally,
-		# so cts= raises TypeError on every server-side price-list refresh (5a039c80d73)
-		_apply_price_list(ctx=args, as_doc=True, doc=self)
+		_apply_price_list(cts=args, as_doc=True, doc=self)
 
 
 def delete_events(ref_type, ref_name):

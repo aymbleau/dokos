@@ -314,18 +314,6 @@ class MaterialRequest(BuyingController):
 		if self.material_request_type == "Subcontracting":
 			self.validate_subcontracted_items()
 
-	def validate_customer_provided_items(self):
-		items = {d.item_code for d in self.items if d.item_code}
-		provided_items = frappe.get_all(
-			"Item", filters={"name": ("in", items), "is_customer_provided_item": 1}, pluck="name"
-		)
-		if other_items := items - set(provided_items):
-			frappe.throw(
-				_("Items {0} are not Customer Provided Items").format(
-					", ".join(frappe.bold(d) for d in sorted(other_items))
-				)
-			)
-
 	def validate_subcontracted_items(self):
 		items = frappe.get_all(
 			"Item",
@@ -353,15 +341,11 @@ class MaterialRequest(BuyingController):
 	def on_submit(self):
 		self.update_requested_qty_in_production_plan()
 		self.update_requested_qty()
-		self.update_requested_qty_in_job_card()
-		# @dokos: This validation is too restrictive. Several MRs can be made against a single SO.
-		# Upstream PR #60446 extended the call to Subcontracting and #60432 to every type;
-		# it stays disabled (see TestDokosMaterialRequestSalesOrderQty).
-		# self.update_prevdoc_status()
-		if self.material_request_type == "Purchase" and frappe.db.exists(
-			"Budget", {"applicable_on_material_request": 1, "docstatus": 1}
-		):
-			self.validate_budget()
+		if self.material_request_type in ("Purchase", "Subcontracting"):
+			self.update_prevdoc_status()
+		if self.material_request_type == "Purchase":
+			if frappe.db.exists("Budget", {"applicable_on_material_request": 1, "docstatus": 1}):
+				self.validate_budget()
 
 	def before_save(self):
 		self.set_status(update=True)
@@ -417,8 +401,8 @@ class MaterialRequest(BuyingController):
 	def on_cancel(self):
 		self.update_requested_qty_in_production_plan(cancel=True)
 		self.update_requested_qty()
-		self.update_requested_qty_in_job_card()
-		self.update_prevdoc_status()
+		if self.material_request_type in ("Purchase", "Subcontracting"):
+			self.update_prevdoc_status()
 
 	def get_mr_items_ordered_qty(self, mr_items):
 		mr_items_ordered_qty = {}
@@ -691,7 +675,6 @@ def make_purchase_order(
 	target_doc: str | dict | Document | None = None,
 	args: str | dict | None = None,
 ):
-	validate_request_not_stopped(source_name)
 	if args is None:
 		args = frappe.flags.args or {}
 	if isinstance(args, str):
@@ -1147,8 +1130,9 @@ def make_stock_entry(source_name: str, target_doc: str | dict | None = None):
 				target.bom_no = work_order_details.bom_no
 				target.use_multi_level_bom = work_order_details.use_multi_level_bom
 				target.from_bom = 1
-				# not fg-qty-driven, mirrors the Pick List -> Stock Entry transfer for this Work Order
-				target.fg_completed_qty = 0
+				if not source.job_card:
+					# not fg-qty-driven, mirrors the Pick List -> Stock Entry transfer for this Work Order
+					target.fg_completed_qty = 0
 
 	doclist = get_mapped_doc(
 		"Material Request",

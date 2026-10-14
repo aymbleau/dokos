@@ -224,8 +224,7 @@ class TestStockBalancePermissions(ERPNextTestSuite, StockTestMixin):
 		with as_user(self.user("Stock User")):
 			assert_refused(self, get_stock_balance, self.item, None)
 			assert_refused(self, get_stock_balance, self.item, "")
-			# @dokos: v5-dev keeps get_stock_balance typed, so malformed (non-str) names are type-gated
-			assert_refused_for_names(self, get_stock_balance, self.warehouse_kwargs, [], type_gated=True)
+			assert_refused_for_names(self, get_stock_balance, self.warehouse_kwargs, [])
 			self.assertEqual(self.balance(WAREHOUSE), (7.0, 123.17))
 
 		with as_user(self.user("Stock Manager")):
@@ -250,9 +249,8 @@ class TestStockBalancePermissions(ERPNextTestSuite, StockTestMixin):
 			with patch.object(
 				frappe,
 				"has_permission",
-				lambda doctype, *a, **kw: (
-					doctype in ("Stock Reconciliation", "Warehouse") or has_permission(doctype, *a, **kw)
-				),
+				lambda doctype, *a, **kw: doctype in ("Stock Reconciliation", "Warehouse")
+				or has_permission(doctype, *a, **kw),
 			):
 				self.assertRaises(
 					frappe.PermissionError, get_stock_balance_for, self.item, WAREHOUSE, *args[1:3]

@@ -895,17 +895,11 @@ def make_purchase_receipt(
 	has_unit_price_items = frappe.db.get_value("Purchase Order", source_name, "has_unit_price_items")
 	mapped_qty_by_item = get_qty_already_mapped(target_doc, "purchase_order_item")
 
-	def get_max_receivable_qty(source):
-		tolerance = flt(get_allowance_for(source.item_code, qty_or_amount="qty")[0])
-		return flt(source.qty) * (100 + tolerance) / 100
-
-	mapped_qty_by_item = get_qty_already_mapped(target_doc, "purchase_order_item")
-
 	def update_item(obj, target, source_parent):
 		received_qty = flt(obj.received_qty) + flt(mapped_qty_by_item.get(obj.name, 0))
 		pending_qty = flt(obj.qty) - received_qty
 
-		target.qty = flt(obj.qty) if is_unit_price_row(obj) else pending_qty
+		target.qty = flt(obj.qty) if is_unit_price_row(obj, has_unit_price_items) else pending_qty
 		target.stock_qty = pending_qty * flt(obj.conversion_factor)
 		target.amount = pending_qty * flt(obj.rate)
 		target.base_amount = pending_qty * flt(obj.rate) * flt(source_parent.conversion_rate)
@@ -941,7 +935,7 @@ def make_purchase_receipt(
 				"postprocess": update_item,
 				"condition": lambda doc: (
 					doc.name not in mapped_qty_by_item
-					if is_unit_price_row(doc)
+					if is_unit_price_row(doc, has_unit_price_items)
 					else abs(doc.received_qty) + abs(mapped_qty_by_item.get(doc.name, 0)) < abs(doc.qty)
 				)
 				and doc.delivered_by_supplier != 1
@@ -1007,13 +1001,18 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 		billed_qty = flt(billed_qty_by_item.get(po_item.name), po_item.precision("qty"))
 		return billed_qty + flt(mapped_qty_by_item.get(po_item.name, 0))
 
+	has_unit_price_items = frappe.db.get_value("Purchase Order", source_name, "has_unit_price_items")
 	mapped_qty_by_item = get_qty_already_mapped(target_doc, "po_detail")
 
 	def get_billed_and_mapped_qty(po_item_name):
 		return flt(get_billed_qty(po_item_name)) + flt(mapped_qty_by_item.get(po_item_name, 0))
 
 	def update_item(obj, target, source_parent):
-		target.qty = flt(obj.qty) - get_billed_and_mapped_qty(obj.name)
+		target.qty = (
+			0
+			if is_unit_price_row(obj, has_unit_price_items)
+			else flt(obj.qty) - get_billed_and_mapped_qty(obj.name)
+		)
 
 		item = get_item_defaults(
 			target.item_code, source_parent.company, source_parent.get("tax_category")
@@ -1058,9 +1057,8 @@ def get_mapped_purchase_invoice(source_name, target_doc=None, ignore_permissions
 			"condition": lambda doc: (
 				doc.name not in mapped_qty_by_item
 				if is_unit_price_row(doc, has_unit_price_items)
-				else doc.qty > get_billed_and_mapped_qty(doc)
+				else doc.qty > get_billed_and_mapped_qty(doc.name)
 			)
-			and (doc.name not in mapped_qty_by_item or doc.qty > get_billed_and_mapped_qty(doc.name))
 			and select_item(doc),
 		},
 		"Purchase Taxes and Charges": {"doctype": "Purchase Taxes and Charges", "reset_value": True},
@@ -1096,6 +1094,9 @@ def get_list_context(context=None):
 
 @frappe.whitelist(methods=["POST"])
 def update_status(status, name):
+	if status not in ("Draft", "Submitted", "On Hold", "Closed"):
+		frappe.throw(_("Cannot set the status of a Purchase Order to {0}.").format(status))
+
 	po = frappe.get_lazy_doc("Purchase Order", name, check_permission="submit")
 	if po.docstatus != 1:
 		frappe.throw(_("Only a submitted Purchase Order can be held, closed or re-opened."))

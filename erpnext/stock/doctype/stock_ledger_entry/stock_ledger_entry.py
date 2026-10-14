@@ -154,8 +154,13 @@ class StockLedgerEntry(Document):
 		available_qty = (
 			self.get_dimension_sle_query(sle, dimensions)
 			.select(Sum(sle.actual_qty))
-			.where(sle.posting_datetime <= self.posting_datetime)
-			.run()
+			.where(
+				(sle.item_code == self.item_code)
+				& (sle.warehouse == self.warehouse)
+				& (sle.posting_datetime <= self.posting_datetime)
+				& (sle.company == self.company)
+				& (sle.is_cancelled == 0)
+			)
 		)
 
 		return available_qty[0][0] or 0

@@ -45,7 +45,7 @@ def get_production_plan_item_details(filters, data, order_details):
 		total_produced_qty = 0.0
 		# default to the full planned qty so a plan without any work order still
 		# reports everything as pending rather than a misleading zero
-		pending_qty = order_qty
+		pending_qty = flt(order_qty)
 		for work_order in work_orders:
 			details = order_details.get((work_order, row.item_code), {})
 			produced_qty = flt(details.get("produced_qty", 0))

@@ -21,7 +21,7 @@ from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle impor
 	get_serial_nos_based_on_posting_date,
 )
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
-from erpnext.stock.utils import _get_incoming_rate, get_stock_balance
+from erpnext.stock.utils import _get_incoming_rate, _get_stock_balance
 from erpnext.stock.valuation_adjustment import ADJUSTMENT_ENTRY, AdjustmentEntry
 
 
@@ -1390,14 +1390,7 @@ class StockReconciliation(StockController):
 
 
 @frappe.whitelist()
-def get_items(
-	warehouse: str,
-	posting_date: DateTimeLikeObject,
-	posting_time: DateTimeLikeObject,
-	company: str,
-	item_code: str | None = None,
-	ignore_empty_stock: bool | str | int = False,
-):
+def get_items(warehouse, posting_date, posting_time, company, item_code=None, ignore_empty_stock=False):
 	frappe.has_permission("Stock Reconciliation", "write", throw=True)
 	frappe.has_permission("Item", "read", throw=True)
 	frappe.has_permission("Warehouse", "read", doc=warehouse, throw=True)

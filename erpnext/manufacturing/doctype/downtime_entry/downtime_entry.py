@@ -5,7 +5,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import get_datetime, get_link_to_form, time_diff_in_hours
+from frappe.utils import get_datetime, time_diff_in_hours
 
 
 class DowntimeEntry(Document):

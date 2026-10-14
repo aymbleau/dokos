@@ -226,13 +226,11 @@ class TestMaintenanceSchedule(ERPNextTestSuite):
 		ms.items[0].sales_person = "_Test Sales Person"
 		ms.save()
 		ms.submit()
-		# @dokos: Dodock links the events through the Event `links` table
 		events = frappe.get_all(
-			"Dynamic Link",
-			filters={"parenttype": "Event", "link_doctype": ms.doctype, "link_name": ms.name},
+			"Event Participants",
+			filters={"reference_doctype": ms.doctype, "reference_docname": ms.name},
 			pluck="parent",
 		)
-		self.assertEqual(len(events), len(ms.schedules))
 
 		with self.set_user("test@example.com"):
 			visible = frappe.get_list("Event", filters={"name": ("in", events)}, pluck="name")

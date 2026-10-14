@@ -11,16 +11,7 @@ from frappe.desk.reportview import get_match_cond
 from frappe.model.document import Document
 from frappe.query_builder import Interval
 from frappe.query_builder.functions import Count, CurDate, Date, Sum, UnixTimestamp
-from frappe.utils import (
-	add_days,
-	create_batch,
-	flt,
-	get_datetime,
-	get_link_to_form,
-	get_time,
-	nowtime,
-	today,
-)
+from frappe.utils import add_days, flt, get_datetime, get_link_to_form, get_time, get_url, nowtime, today
 from frappe.utils.html_utils import sanitize_html
 from frappe.utils.user import is_website_user
 
@@ -116,7 +107,6 @@ class Project(Document):
 	def validate(self):
 		self.validate_project_template()
 		if not self.is_new():
-			self.copy_from_template()
 			self.control_access_for_project_users()
 		self.send_welcome_email()
 		self.update_costing()
@@ -132,7 +122,7 @@ class Project(Document):
 		):
 			frappe.throw(_("Project Template {0} is disabled").format(frappe.bold(self.project_template)))
 
-	def copy_from_template(self, trigger=None):
+	def copy_from_template(self):  # nosemgrep
 		"""
 		Copy tasks from template
 		"""
@@ -283,6 +273,8 @@ class Project(Document):
 		self.copy_from_template("after_insert")
 		if self.sales_order:
 			frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
+			self.update_sales_amount()
+			self.db_set("total_sales_amount", self.total_sales_amount)
 		self.control_access_for_project_users()
 
 	def on_trash(self):
@@ -320,23 +312,6 @@ class Project(Document):
 
 			if self.percent_complete_method in ("Task Progress", "Task Weight") and total > 0:
 				self.percent_complete = flt(self.get_task_progress(), 2)
-
-			if self.percent_complete_method == "Task Weight" and total > 0:
-				weight_sum = frappe.db.sql(
-					"""select sum(task_weight) from tabTask where
-					project=%s""",
-					self.name,
-				)[0][0]
-				weighted_progress = frappe.db.sql(
-					"""select progress, task_weight from tabTask where
-					project=%s""",
-					self.name,
-					as_dict=1,
-				)
-				pct_complete = 0
-				for row in weighted_progress:
-					pct_complete += row["progress"] * frappe.utils.safe_div(row["task_weight"], weight_sum)
-				self.percent_complete = flt(flt(pct_complete), 2)
 
 		# don't update status if it is manually set to cancelled or on hold
 		if self.status in ("Cancelled", "On hold"):
@@ -668,7 +643,7 @@ def get_users_for_project(doctype: str, txt: str, searchfield: str, start: int, 
 
 
 @frappe.whitelist()
-def get_cost_center_name(project: str):
+def get_cost_center_name(project):
 	frappe.has_permission("Project", "select", project, throw=True)
 	return frappe.db.get_value("Project", project, "cost_center")
 
@@ -740,11 +715,14 @@ def create_duplicate_project(prev_doc: str, project_name: str):
 
 	prev_doc = json.loads(prev_doc)
 
-	# prev_doc is caller-supplied, but the tasks below are read from the db by name
-	if source_name := prev_doc.get("name"):
-		frappe.has_permission("Project", "read", source_name, throw=True)
+	source_name = prev_doc.get("name")
+	if not source_name:
+		frappe.throw(_("Save the Project before duplicating it"))
 
-	if project_name == prev_doc.get("name"):
+	# prev_doc is caller-supplied, but the tasks below are read from the db by name
+	frappe.has_permission("Project", "read", source_name, throw=True)
+
+	if project_name == source_name:
 		frappe.throw(_("Use a name that is different from previous project name"))
 
 	# change the copied doc name to new project name
@@ -924,6 +902,8 @@ def create_kanban_board_if_not_exists(project: str) -> str:
 
 	project = frappe.get_doc("Project", project)
 	project.check_permission("read")
+	if not frappe.db.exists("Kanban Board", project.project_name):
+		quick_kanban_board("Task", project.project_name, "status", project.name)
 
 	if board := get_project_kanban_board(project.name):
 		return board
@@ -977,7 +957,7 @@ def get_tasks_in_dependency_order(project: str, status: str) -> list[str]:
 	return [task for task in TopologicalSorter(dependencies).static_order() if task in dependencies]
 
 
-def get_holiday_list(company: str | None = None) -> str:
+def get_holiday_list(company=None):
 	if not company:
 		company = get_default_company() or frappe.get_all("Company")[0].name
 

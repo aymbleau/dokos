@@ -14,7 +14,6 @@ from pydantic import InstanceOf
 
 from erpnext import _refuse
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
-from erpnext.stock.get_item_details import get_conversion_factor
 from erpnext.stock.utils import _get_stock_balance
 
 
@@ -88,7 +87,7 @@ class PutawayRule(Document):
 
 
 @frappe.whitelist()
-def get_available_putaway_capacity(rule: str):
+def get_available_putaway_capacity(rule):
 	frappe.has_permission("Putaway Rule", "read", doc=rule, throw=True)
 
 	return _get_available_putaway_capacity(rule)
@@ -105,6 +104,27 @@ def _get_available_putaway_capacity(rule):
 
 @frappe.whitelist()
 def apply_putaway_rule(
+	doctype: str,
+	items: InstanceOf[list] | str,
+	company: str,
+	sync: str | bool | None = None,
+	purpose: str | None = None,
+):
+	if doctype not in ("Purchase Receipt", "Stock Entry"):
+		_refuse()
+	frappe.has_permission(doctype, "write", throw=True)
+	allowed_companies = get_allowed_docs_for_doctype(
+		get_user_permissions(frappe.session.user).get("Company", []), doctype
+	)
+	if allowed_companies and company not in allowed_companies:
+		_refuse()
+	if not frappe.has_permission("Item", "read"):
+		return
+
+	return _apply_putaway_rule(doctype, items, company, sync, purpose)
+
+
+def _apply_putaway_rule(
 	doctype: str,
 	items: InstanceOf[list] | str,
 	company: str,
@@ -137,7 +157,7 @@ def apply_putaway_rule(
 
 		item.conversion_factor = flt(item.conversion_factor) or get_row_conversion_factor(item)
 		pending_qty, item_code = flt(item.qty), item.item_code
-		pending_stock_qty = pending_qty * item.conversion_factor
+		pending_stock_qty = flt(item.transfer_qty) if doctype == "Stock Entry" else flt(item.stock_qty)
 		uom_must_be_whole_number = frappe.get_cached_value("UOM", item.uom, "must_be_whole_number")
 
 		if not pending_qty or not item_code:
@@ -151,9 +171,12 @@ def apply_putaway_rule(
 			)
 			continue
 
-		if item_code not in item_wise_rules:
-			item_wise_rules[item_code] = get_item_putaway_rules(item_code, company)
-		at_capacity, rules = select_vacant_rules(item_wise_rules[item_code], source_warehouse)
+		key = (item_code, source_warehouse)
+		if key not in item_wise_rules:
+			item_wise_rules[key] = get_ordered_putaway_rules(
+				item_code, company, source_warehouse=source_warehouse
+			)
+		at_capacity, rules = item_wise_rules[key]
 
 		if not rules:
 			warehouse = (
@@ -171,7 +194,6 @@ def apply_putaway_rule(
 				)
 			continue
 
-		keep_rejected = True
 		for rule in rules:
 			if pending_stock_qty > 0 and rule.free_space:
 				stock_qty_to_allocate = (
@@ -283,7 +305,14 @@ def select_vacant_rules(rules, source_warehouse=None):
 	if not rules:
 		return False, None
 
-	vacant_rules = [rule for rule in rules if rule.free_space > 0]
+	vacant_rules = []
+	for rule in rules:
+		balance_qty = _get_stock_balance(rule.item_code, rule.warehouse, nowdate())
+		free_space = flt(rule.stock_capacity) - flt(balance_qty)
+		if free_space > 0:
+			rule["free_space"] = free_space
+			vacant_rules.append(rule)
+
 	if not vacant_rules:
 		return True, None
 

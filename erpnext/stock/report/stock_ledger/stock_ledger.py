@@ -69,8 +69,6 @@ def execute(filters=None):
 		actual_qty = opening_rows[0].get("qty_after_transaction", 0)
 		stock_value = opening_rows[0].get("stock_value", 0)
 
-	available_serial_nos = {}
-
 	batch_balance_dict = frappe._dict({})
 	if actual_qty and filters.get("batch_no"):
 		batch_balance_dict[filters.batch_no] = [actual_qty, stock_value]

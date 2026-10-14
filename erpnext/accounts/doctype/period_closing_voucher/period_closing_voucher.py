@@ -22,6 +22,8 @@ from erpnext.controllers.accounts_controller import AccountsController
 from erpnext.stock.doctype.stock_closing_entry.stock_closing_entry import apply_unscoped_filters
 from erpnext.stock.utils import get_stock_value_on
 
+STOCK_VALUE_TOLERANCE_PERCENT = 1
+
 
 class PeriodClosingVoucher(AccountsController):
 	# begin: auto-generated types
@@ -180,13 +182,12 @@ class PeriodClosingVoucher(AccountsController):
 		)
 
 	def validate_stock_accounts_balance(self):
-		precision = frappe.get_precision("GL Entry", "debit")
-		account_balance = flt(self.get_stock_accounts_balance(), precision)
-		stock_value = flt(
-			get_stock_value_on(posting_date=self.period_end_date, company=self.company), precision
-		)
+		account_balance, stock_value, difference = self.get_stock_value_mismatch()
+		if not difference:
+			self.stock_value_difference = 0
+			return
 
-		if account_balance == stock_value:
+		if self.is_stock_value_difference_accepted(stock_value, difference):
 			return
 
 		currency = frappe.get_cached_value("Company", self.company, "default_currency")
@@ -200,6 +201,35 @@ class PeriodClosingVoucher(AccountsController):
 			),
 			title=_("Stock Value Mismatch"),
 		)
+
+	def is_stock_value_difference_accepted(self, stock_value, difference):
+		precision = frappe.get_precision("GL Entry", "debit")
+		return is_within_stock_value_tolerance(stock_value, difference) and (
+			flt(self.stock_value_difference, precision) == difference
+		)
+
+	def get_stock_value_mismatch(self):
+		precision = frappe.get_precision("GL Entry", "debit")
+		account_balance = flt(self.get_stock_accounts_balance(), precision)
+		stock_value = flt(
+			get_stock_value_on(posting_date=self.period_end_date, company=self.company), precision
+		)
+
+		return account_balance, stock_value, flt(account_balance - stock_value, precision)
+
+	@frappe.whitelist()
+	def get_stock_value_difference(self) -> dict:
+		if not self.has_stock_transactions():
+			return {}
+
+		account_balance, stock_value, difference = self.get_stock_value_mismatch()
+		return {
+			"account_balance": account_balance,
+			"stock_value": stock_value,
+			"difference": difference,
+			"tolerance": STOCK_VALUE_TOLERANCE_PERCENT,
+			"within_tolerance": bool(difference) and is_within_stock_value_tolerance(stock_value, difference),
+		}
 
 	def get_stock_accounts_balance(self):
 		gle = frappe.qb.DocType("GL Entry")

@@ -71,22 +71,16 @@ class TimesheetDetail(Document):
 		if flt(self.billing_hours) == 0.0:
 			self.billing_hours = self.hours
 
-	def update_cost(self, employee: str):
-		"""Update costing and billing rates based on activity type."""
+	def update_cost(self, employee: str, currency: str | None = None, exchange_rate: float = 1.0):
+		"""Fill missing rates from the activity cost, then amounts from the rates."""
 		from erpnext.projects.doctype.timesheet.timesheet import _get_activity_cost
 
-		if not self.is_billable and not self.activity_type:
-			return
-
-		rate = _get_activity_cost(employee, self.activity_type)
-		if not rate:
-			return
-
-		self.billing_rate = (
-			flt(rate.get("billing_rate")) if flt(self.billing_rate) == 0 else self.billing_rate
-		)
-		self.costing_rate = (
-			flt(rate.get("costing_rate")) if flt(self.costing_rate) == 0 else self.costing_rate
+		self.update_billing_hours()
+		needs_rate = not flt(self.costing_rate) or (self.is_billable and not flt(self.billing_rate))
+		rate = (
+			_get_activity_cost(employee, self.activity_type, currency)
+			if self.activity_type and needs_rate
+			else {}
 		)
 		self.billing_rate = flt(self.billing_rate) or flt(rate.get("billing_rate"))
 		self.costing_rate = flt(self.costing_rate) or flt(rate.get("costing_rate"))

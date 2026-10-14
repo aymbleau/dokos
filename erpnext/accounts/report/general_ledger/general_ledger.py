@@ -782,14 +782,6 @@ def get_columns(filters):
 		]
 
 	columns += [
-		{"label": _("Accounting Journal"), "fieldname": "accounting_journal", "width": 80},  # @dokos
-		{  # @dokos
-			"label": _("VAT Declaration"),
-			"fieldname": "vat_declaration",
-			"fieldtype": "Link",
-			"options": "France Tax Declaration Preparation",
-			"width": 110,
-		},
 		{
 			"label": _("Voucher Type"),
 			"fieldname": "voucher_type",

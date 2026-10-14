@@ -1474,6 +1474,27 @@ erpnext.stock.StockEntry = class StockEntry extends erpnext.stock.StockControlle
 
 		this.frm.set_query("to_warehouse", transit_warehouse_query);
 		this.frm.set_query("t_warehouse", "items", transit_warehouse_query);
+		this.set_source_warehouse_query();
+	}
+
+	set_source_warehouse_query() {
+		const company = this.frm.doc.company;
+		if (!company) return;
+
+		frappe.db.get_value("Company", company, "sample_retention_warehouse", (r) => {
+			if (this.frm.doc.company !== company) return;
+
+			const source_warehouse_query = () => {
+				const query = erpnext.queries.warehouse(this.frm.doc);
+				if (r?.sample_retention_warehouse) {
+					query.filters.push(["Warehouse", "name", "!=", r.sample_retention_warehouse]);
+				}
+				return query;
+			};
+
+			this.frm.set_query("from_warehouse", source_warehouse_query);
+			this.frm.set_query("s_warehouse", "items", source_warehouse_query);
+		});
 	}
 
 	setup() {

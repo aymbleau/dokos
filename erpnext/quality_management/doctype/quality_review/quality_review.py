@@ -35,6 +35,42 @@ class QualityReview(Document):
 					)
 				)
 
+		additional_information: DF.Text | None
+		date: DF.Date | None
+		goal: DF.Link
+		procedure: DF.Link | None
+		reviews: DF.Table[QualityReviewObjective]
+		status: DF.Literal["Open", "Passed", "Failed"]
+
+	# end: auto-generated types
+
+	def validate(self):
+		if not self.reviews:
+			self.set_objectives()
+		else:
+			self.validate_objectives()
+
+		previous = {d.name: d.objective for d in self.get_doc_before_save().reviews}
+		return [d for d in self.reviews if d.name not in previous or previous[d.name] != d.objective]
+
+	def set_objectives(self):
+		for d in frappe.get_doc("Quality Goal", self.goal).objectives:
+			self.append("reviews", dict(objective=d.objective, target=d.target, uom=d.uom, status="Open"))
+
+	def validate_objectives(self):
+		objectives = frappe.get_all(
+			"Quality Goal Objective",
+			filters={"parent": self.goal, "parenttype": "Quality Goal"},
+			pluck="objective",
+		)
+		for d in self.get_reviews_to_validate():
+			if d.objective not in objectives:
+				frappe.throw(
+					_("Row #{0}: Objective {1} is not part of Quality Goal {2}").format(
+						d.idx, frappe.bold(d.objective), frappe.bold(self.goal)
+					)
+				)
+
 	def get_reviews_to_validate(self):
 		if self.has_value_changed("goal"):
 			return self.reviews
@@ -68,10 +104,6 @@ def review():
 			create_review(goal.name)
 
 		elif goal.frequency == "Quarterly" and is_review_date(goal.date, today) and get_quarter(month):
-			create_review(goal.name)
-
-		# @dokos: yearly goals are reviewed on January 1st
-		elif goal.frequency == "Annually" and today.day == 1 and month == "January":  # @dokos
 			create_review(goal.name)
 
 

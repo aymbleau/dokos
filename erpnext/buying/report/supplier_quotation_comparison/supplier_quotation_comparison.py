@@ -58,8 +58,7 @@ def get_data(filters):
 			sq.valid_till,
 		)
 		.where(
-			(sq_item.parent == sq.name)
-			& (sq.company == filters.get("company"))
+			(sq.company == filters.get("company"))
 			& (sq.transaction_date.between(filters.get("from_date"), filters.get("to_date")))
 		)
 		.orderby(sq.transaction_date, sq_item.item_code)

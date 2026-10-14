@@ -13,6 +13,7 @@ from frappe.utils import flt, getdate, nowdate
 from erpnext.buying.utils import validate_for_items
 from erpnext.controllers.buying_controller import BuyingController
 from erpnext.controllers.mapper import get_qty_already_mapped
+from erpnext.deprecation_dumpster import deprecated
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
@@ -174,9 +175,10 @@ class SupplierQuotation(BuyingController):
 	def get_request_for_quotations(self) -> set[str]:
 		return {item.request_for_quotation for item in self.items if item.request_for_quotation}
 
-	def update_rfq_supplier_status(self, include_me, previous_rfqs: set[str] | None = None):
-		from frappe.query_builder.functions import Count
+	def get_request_for_quotations(self) -> set[str]:
+		return {item.request_for_quotation for item in self.items if item.request_for_quotation}
 
+	def update_rfq_supplier_status(self, include_me, previous_rfqs: set[str] | None = None):
 		for rfq in self.get_request_for_quotations() | (previous_rfqs or set()):
 			doc = frappe.get_doc("Request for Quotation", rfq)
 			doc_sup = frappe.get_all(
@@ -312,7 +314,7 @@ def make_purchase_order(
 	"v18",
 	"Make the Purchase Invoice from the Purchase Order.",
 )
-def make_purchase_invoice(source_name: str, target_doc: str | Document | None = None):
+def make_purchase_invoice(source_name, target_doc=None):
 	doc = get_mapped_doc(
 		"Supplier Quotation",
 		source_name,

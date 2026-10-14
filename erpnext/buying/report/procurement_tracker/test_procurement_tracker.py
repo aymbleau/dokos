@@ -222,5 +222,6 @@ class TestProcurementTracker(ERPNextTestSuite):
 		po.conversion_rate = 80
 		po.submit()
 
-		row = next(row for row in self.run_report() if row.get("purchase_order") == po.name)
+		data = self.run_report()
+		row = next(row for row in data if row.get("purchase_order") == po.name)
 		self.assertEqual(row["actual_cost"], 8000)

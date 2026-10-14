@@ -9,7 +9,7 @@ from frappe import _, throw
 from frappe.desk.form.assign_to import clear, close_all_assignments
 from frappe.model.mapper import get_mapped_doc
 from frappe.query_builder.functions import Max, Min, Sum
-from frappe.utils import (  # @dokos
+from frappe.utils import (
 	add_days,
 	add_to_date,
 	cstr,
@@ -98,6 +98,7 @@ class Task(NestedSet):
 		self.set_default_end_date_if_missing()
 		self.set_default_weight()
 		self.validate_parent_is_group()
+		self.validate_parent_not_completed()
 		self.validate_web_form_project_permission()
 
 	def validate_dates(self):
@@ -140,31 +141,48 @@ class Task(NestedSet):
 			"Project", self.project, ["expected_start_date", "expected_end_date"]
 		)
 
-		for fieldname in ("exp_start_date", "exp_end_date", "act_start_date", "act_end_date"):
+		for fieldname in ("exp_start_date", "exp_end_date"):
 			task_date = self.get(fieldname)
 			if not task_date:
 				continue
 			task_date = getdate(task_date)
 
 			if project_end_date and date_diff(getdate(project_end_date), task_date) < 0:
-				frappe.throw(
+				self.report_date_conflict(
 					_("{0}'s {1} cannot be after {2}'s Expected End Date.").format(
 						get_link_to_form("Task", self.name),
 						_(self.meta.get_label(fieldname)),
 						get_link_to_form("Project", self.project),
 					),
-					frappe.exceptions.InvalidDates,
+					fieldname,
+					"project",
 				)
 
 			if project_start_date and date_diff(task_date, getdate(project_start_date)) < 0:
-				frappe.throw(
+				self.report_date_conflict(
 					_("{0}'s {1} cannot be before {2}'s Expected Start Date.").format(
 						get_link_to_form("Task", self.name),
 						_(self.meta.get_label(fieldname)),
 						get_link_to_form("Project", self.project),
 					),
-					frappe.exceptions.InvalidDates,
+					fieldname,
+					"project",
 				)
+
+	def report_date_conflict(self, message: str, *fieldnames: str):
+		"""Refuse a date conflict this save causes; warn when a reschedule causes it."""
+		if not self.flags.rescheduled:
+			if self.is_new() or any(self.has_value_changed(fieldname) for fieldname in fieldnames):
+				frappe.throw(message, frappe.exceptions.InvalidDates)
+			return
+
+		frappe.msgprint(
+			_("{0} was moved after the task it depends on. {1}").format(
+				get_link_to_form("Task", self.name), message
+			),
+			title=_("Schedule Conflict"),
+			indicator="orange",
+		)
 
 	def validate_status(self):
 		if self.is_template and self.status != "Template":
@@ -186,12 +204,11 @@ class Task(NestedSet):
 			if not self.completed_on:
 				self.completed_on = today()
 
-			close_all_assignments(self.doctype, self.name)
+			close_all_assignments(self.doctype, self.name, ignore_permissions=True)
 
 	def validate_progress(self):
 		if not 0 <= flt(self.progress) <= 100:
-			# @dokos: no "%" in the msgid: babel reads "% f" as a python-format spec and the catalog check rejects translations that drop it
-			frappe.throw(_("Progress percentage for a task must be between 0 and 100."))
+			frappe.throw(_("Progress % for a task must be between 0 and 100."))
 
 		if self.status == "Completed":
 			self.progress = 100
@@ -250,10 +267,10 @@ class Task(NestedSet):
 		):
 			return
 
-		parent_project, parent_company = frappe.db.get_value("Task", self.parent_task, ["project", "company"])
-		if not self.project and parent_project:
-			self.project, self.company = parent_project, parent_company
-		elif (self.project or None) != (parent_project or None):
+		parent_project = frappe.db.get_value("Task", self.parent_task, "project")
+		if not self.project:
+			self.project = parent_project
+		elif self.project != parent_project:
 			frappe.throw(
 				_("Parent Task {0} is not in Project {1}. Pick a group task of the same project.").format(
 					get_link_to_form("Task", self.parent_task), frappe.bold(self.project)
@@ -468,8 +485,7 @@ class Task(NestedSet):
 
 
 @frappe.whitelist()
-# @dokos: keep the `str` annotation, upstream version-16 has none and the port of #60464 dropped it.
-def check_if_child_exists(name: str):
+def check_if_child_exists(name):
 	frappe.get_doc("Task", name).check_permission("read")
 	child_tasks = frappe.get_all("Task", filters={"parent_task": name})
 	child_tasks = [get_link_to_form("Task", task.name) for task in child_tasks]
@@ -600,7 +616,7 @@ def add_node():
 
 
 @frappe.whitelist()
-def add_multiple_tasks(data: str, parent: str, project: str | None = None):
+def add_multiple_tasks(data, parent, project=None):
 	data = json.loads(data)
 	is_root = parent in ("All Tasks", project)
 	new_doc = {

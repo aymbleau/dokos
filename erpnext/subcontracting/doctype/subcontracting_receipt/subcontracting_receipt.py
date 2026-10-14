@@ -605,7 +605,6 @@ class SubcontractingReceipt(SubcontractingController):
 		if self.is_return and self.return_against:
 			self.set_additional_costs_for_return()
 		else:
-			self.set_additional_costs_base_amount()
 			self.calculate_additional_costs()
 
 	def set_additional_costs_for_return(self):
@@ -614,9 +613,7 @@ class SubcontractingReceipt(SubcontractingController):
 		original_rows = {row.name: row for row in original.items if row.bom}
 		basis = "amount" if original.distribute_additional_costs_based_on == "Amount" else "qty"
 		total_basis = sum(flt(row.get(basis)) for row in original_rows.values())
-		total_cost = sum(
-			self.get_qty_for_costing(row) * flt(row.additional_cost_per_qty) for row in original_rows.values()
-		)
+		total_cost = sum(flt(row.qty) * flt(row.additional_cost_per_qty) for row in original_rows.values())
 		returned_basis = returned_cost = 0.0
 		for row in self.items:
 			original_row = original_rows.get(row.subcontracting_receipt_item)
@@ -625,15 +622,8 @@ class SubcontractingReceipt(SubcontractingController):
 
 			row.additional_cost_per_qty = 0.0
 			if flt(original_row.qty) and row.warehouse and row.warehouse != original_row.rejected_warehouse:
-				row_returned_cost = (
-					flt(row.qty)
-					* flt(original_row.additional_cost_per_qty)
-					* self.get_qty_for_costing(original_row)
-					/ flt(original_row.qty)
-				)
-				costing_qty = self.get_qty_for_costing(row)
-				row.additional_cost_per_qty = row_returned_cost / costing_qty if costing_qty else 0.0
-				returned_cost += row_returned_cost
+				row.additional_cost_per_qty = flt(original_row.additional_cost_per_qty)
+				returned_cost += flt(row.qty) * row.additional_cost_per_qty
 				returned_basis += flt(row.qty) * flt(original_row.get(basis)) / flt(original_row.qty)
 
 		if total_cost:
@@ -655,12 +645,6 @@ class SubcontractingReceipt(SubcontractingController):
 				},
 			)
 		self.total_additional_costs = sum(flt(row.amount) for row in self.additional_costs)
-
-	def set_additional_costs_base_amount(self):
-		for row in self.get("additional_costs"):
-			row.base_amount = flt(
-				flt(row.amount) * (flt(row.exchange_rate) or 1), row.precision("base_amount")
-			)
 
 	def set_available_qty_for_consumption(self):
 		supplied_items_details = {}
@@ -885,8 +869,7 @@ class SubcontractingReceipt(SubcontractingController):
 					bom_item.rm_item_code, frappe._dict(qty=0.0, stock_uom=bom_item.stock_uom)
 				)
 				required.qty += flt(
-					bom_item.qty_consumed_per_unit * self.get_qty_for_costing(row) * row.conversion_factor,
-					precision,
+					bom_item.qty_consumed_per_unit * row.qty * row.conversion_factor, precision
 				)
 
 		return rm_dict

@@ -149,9 +149,6 @@ class Workstation(Document):
 	def validate_overlap_for_operation_timings(self):
 		"""Check if there is no overlap in setting Workstation Operating Hours"""
 		for d in self.get("working_hours"):
-			if not d.enabled:
-				continue
-
 			wh = frappe.qb.DocType("Workstation Working Hour")
 			existing = (
 				frappe.qb.from_(wh)
@@ -159,7 +156,6 @@ class Workstation(Document):
 				.where(
 					(wh.parent == self.name)
 					& (wh.name != d.name)
-					& (wh.enabled == 1)
 					& (wh.start_time < d.end_time)
 					& (wh.end_time > d.start_time)
 				)

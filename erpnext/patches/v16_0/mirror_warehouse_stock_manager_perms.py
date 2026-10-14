@@ -1,19 +1,16 @@
 import frappe
-from frappe.permissions import add_permission, get_doctypes_with_custom_docperms, update_permission_property
+from frappe.permissions import get_doctypes_with_custom_docperms
 
-PTYPES = ("read", "report", "print", "email")
+from erpnext.patches.v16_0.mirror_release_perms_to_custom_docperm import mirror_role
+from erpnext.setup.install import get_changed_roles
 
 
 def execute():
-	# @dokos: upstream mirrors the new warehouse.json rule through its Permission Log based
-	# mirror_role helper, which v5-dev does not have. Stock Manager never had a standard
-	# Warehouse rule, so a missing Custom DocPerm row is not an admin removal: add it.
+	if not frappe.db.exists("DocType", "Permission Log"):
+		return
 	if "Warehouse" not in get_doctypes_with_custom_docperms():
 		return
-	if frappe.db.exists("Custom DocPerm", {"parent": "Warehouse", "role": "Stock Manager", "permlevel": 0}):
-		return
 
-	add_permission("Warehouse", "Stock Manager", 0)
-	for ptype in PTYPES:
-		update_permission_property("Warehouse", "Stock Manager", 0, ptype, 1, validate=False)
-	frappe.clear_cache(doctype="Warehouse")
+	ptypes = ("read", "report", "print", "email")
+	if mirror_role("Warehouse", "Stock Manager", ptypes, get_changed_roles("Warehouse")):
+		frappe.clear_cache(doctype="Warehouse")

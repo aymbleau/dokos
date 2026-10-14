@@ -9,7 +9,7 @@ from frappe import _, throw
 from frappe.desk.notifications import clear_doctype_notifications
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
-from frappe.query_builder.functions import Abs, CombineDatetime, IfNull, Sum
+from frappe.query_builder.functions import Abs, CombineDatetime, Sum
 from frappe.utils import cint, flt, get_datetime, getdate, now, nowdate
 from pypika import functions as fn
 
@@ -247,10 +247,9 @@ class PurchaseReceipt(BuyingController):
 				"target_dt": "Purchase Order Item",
 				"join_field": "purchase_order_item",
 				"target_field": "returned_qty",
-				"source_field": "-1 * qty * conversion_factor",
-				"target_conversion_factor": "conversion_factor",
+				"source_field": "-1 * qty",
 				"second_source_dt": "Purchase Invoice Item",
-				"second_source_field": "-1 * qty * conversion_factor",
+				"second_source_field": "-1 * qty",
 				"second_join_field": "po_detail",
 				"extra_cond": """ and exists (select name from `tabPurchase Receipt`
 				where name=`tabPurchase Receipt Item`.parent and is_return=1)""",
@@ -274,9 +273,7 @@ class PurchaseReceipt(BuyingController):
 		from erpnext.stock.doctype.putaway_rule.putaway_rule import _apply_putaway_rule
 
 		if self.get("items") and self.apply_putaway_rule and not self.get("is_return"):
-			# @dokos: the putaway rule returns a rebuilt (deep-copied) table, it does not mutate rows in place (dokos!9526)
-			if items := _apply_putaway_rule(self.doctype, self.get("items"), self.company):
-				self.items = items
+			_apply_putaway_rule(self.doctype, self.get("items"), self.company)
 
 	def validate(self):
 		self.validate_posting_time()
@@ -455,6 +452,14 @@ class PurchaseReceipt(BuyingController):
 						row.production_plan_sub_assembly_item,
 						"received_qty",
 						row.received_qty,
+					)
+
+				for production_plan_name in production_plan_names:
+					frappe.db.set_value(
+						"Production Plan",
+						production_plan_name,
+						{"modified": now(), "modified_by": frappe.session.user},
+						update_modified=False,
 					)
 
 	def on_cancel(self):

@@ -14,10 +14,7 @@ from erpnext.buying.doctype.request_for_quotation.request_for_quotation import (
 from erpnext.buying.doctype.request_for_quotation.test_request_for_quotation import (
 	make_request_for_quotation,
 )
-from erpnext.buying.doctype.supplier_quotation.supplier_quotation import (
-	make_purchase_order,
-	set_expired_status,
-)
+from erpnext.buying.doctype.supplier_quotation.supplier_quotation import make_purchase_order
 from erpnext.controllers.accounts_controller import InvalidQtyError, update_child_qty_rate
 from erpnext.tests.utils import ERPNextTestSuite
 

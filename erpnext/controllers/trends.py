@@ -4,10 +4,7 @@
 
 import frappe
 from frappe import _
-from frappe.database.query import RawCriterion
 from frappe.desk.reportview import build_match_conditions
-from frappe.query_builder import Case
-from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import DateTimeLikeObject, getdate, today
 from pypika.functions import Concat, NullIf
 
@@ -123,7 +120,8 @@ def get_conditions(filters, conditions, t1, t2):
 	if item_codes := get_item_codes(filters):
 		criteria.append(t2.item_code.isin(item_codes))
 
-	return criteria
+	if filters.get("based_on") == "Project":
+		cond = " and " + conditions["based_on_select"].split(",")[0] + " != ''"
 
 
 def get_base_query(filters, conditions, t1, t2, year_start_date, year_end_date):
@@ -145,6 +143,8 @@ def get_data(filters, conditions):
 	data = []
 	inc = ""
 	t1, t2 = get_tables(conditions["trans"])
+
+	cond += get_permission_condition(conditions["trans"])
 
 	year_start_date, year_end_date = frappe.get_cached_value(
 		"Fiscal Year", filters.get("fiscal_year"), ["year_start_date", "year_end_date"]
@@ -234,6 +234,12 @@ def get_data(filters, conditions):
 		data.append(total_row)
 
 	return data
+
+
+def get_permission_condition(doctype):
+	if match_conditions := build_match_conditions(doctype):
+		return f" and t1.name in (select name from `tab{doctype}` where {match_conditions})"
+	return ""
 
 
 def calculate_total_row(data, columns, company_currency=None):

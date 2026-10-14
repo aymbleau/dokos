@@ -969,7 +969,7 @@ class BuyingController(SubcontractingController):
 				continue
 
 			if d.warehouse:
-				pr_qty = flt(flt(d.qty) * flt(d.conversion_factor), d.precision("stock_qty"))
+				pr_qty = get_stock_qty(d, d.qty)
 				source_qty = self.get_source_warehouse_qty(d, pr_qty)
 
 				if pr_qty or source_qty:

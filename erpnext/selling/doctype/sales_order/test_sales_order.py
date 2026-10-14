@@ -471,6 +471,29 @@ class TestSalesOrder(ERPNextTestSuite):
 		so.load_from_db()
 		self.assertEqual(so.get("items")[0].billed_amt, 500)
 
+	def test_order_neutral_credit_note_stays_out_of_later_billing(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
+
+		so = make_sales_order(qty=10, rate=100)
+		si = make_sales_invoice(so.name)
+		si.items[0].qty = 6
+		si.insert()
+		si.submit()
+
+		credit_note = make_sales_return(si.name)
+		credit_note.items[0].qty = -2
+		credit_note.update_billed_amount_in_sales_order = 0
+		credit_note.submit()
+
+		si = make_sales_invoice(so.name)
+		si.items[0].qty = 4
+		si.insert()
+		si.submit()
+
+		so.reload()
+		self.assertEqual(so.items[0].billed_amt, 1000)
+		self.assertEqual(so.per_billed, 100)
+
 	def test_make_sales_invoice_after_update_stock_credit_note(self):
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
 
@@ -957,11 +980,8 @@ class TestSalesOrder(ERPNextTestSuite):
 		so = make_sales_order(item_code="_Test Item", qty=4)
 		existing_item = so.get("items")[0]
 
-		stock_settings_default = frappe.db.get_single_value("Stock Settings", "default_warehouse")
-		frappe.db.set_single_value("Stock Settings", "default_warehouse", None)
-		self.addCleanup(
-			frappe.db.set_single_value, "Stock Settings", "default_warehouse", stock_settings_default
-		)
+		# a company gets a default warehouse when its warehouses are created
+		frappe.db.set_value("Company", so.company, "default_warehouse", None)
 
 		def get_trans_items(warehouse=None):
 			new_row = {"item_code": item_code, "rate": 200, "qty": 7}
@@ -980,7 +1000,7 @@ class TestSalesOrder(ERPNextTestSuite):
 				]
 			)
 
-		# no default in the Item Master, Item Group, Brand or Stock Settings
+		# no default in the Item Master, Item Group, Brand or Company
 		self.assertRaisesRegex(
 			frappe.ValidationError,
 			"Cannot find a default warehouse",

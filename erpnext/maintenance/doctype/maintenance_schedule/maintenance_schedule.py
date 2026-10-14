@@ -147,11 +147,16 @@ class MaintenanceSchedule(TransactionBase):
 						"event_type": "Private",
 					}
 				)
-				# @dokos: Dodock links an Event to its document through the `links` table (read back
-				# by delete_events) and its participants are Contacts, so upstream's
-				# add_participant(doctype, name) raises a TypeError. The sales person reads the
-				# event through a share instead of a participant row.
-				event.add_reference(self.doctype, self.name)
+				event.add_participant(self.doctype, self.name)
+				if email_map.get(d.sales_person):
+					event.append(
+						"event_participants",
+						{
+							"reference_doctype": "Sales Person",
+							"reference_docname": d.sales_person,
+							"email": email_map[d.sales_person],
+						},
+					)
 				event.insert(ignore_permissions=1)
 				if email_map.get(d.sales_person):
 					frappe.share.add_docshare(
@@ -497,6 +502,46 @@ def validate_serial_no_for_customer(serial, customer):
 			_("Serial No {0} is still in stock in Warehouse {1}").format(
 				number, frappe.bold(serial.warehouse)
 			)
+		)
+	if serial.customer and serial.customer != customer:
+		frappe.msgprint(
+			_("Serial No {0} was sold to Customer {1}, not {2}").format(
+				number, frappe.bold(escape_html(serial.customer)), frappe.bold(escape_html(customer))
+			),
+			title=_("Different Customer"),
+			indicator="orange",
+		)
+
+
+def get_legacy_delivery_dates(item_code: str, serial_nos: list[str]) -> dict:
+	"""Latest delivery per serial kept on the Stock Ledger Entry itself, from before Serial and Batch Bundles."""
+	ledger = frappe.qb.DocType("Stock Ledger Entry")
+	rows = (
+		frappe.qb.from_(ledger)
+		.select(ledger.serial_no, ledger.posting_datetime)
+		.where(
+			(ledger.item_code == item_code)
+			& (ledger.is_cancelled == 0)
+			& (ledger.actual_qty < 0)
+			& ledger.voucher_type.isin(["Delivery Note", "Sales Invoice"])
+			& Criterion.any([ledger.serial_no.like(f"%{serial_no}%") for serial_no in serial_nos])
+		)
+	).run(as_dict=True)
+
+	dates = {}
+	for row in rows:
+		for serial_no in set(get_serial_nos(row.serial_no)).intersection(serial_nos):
+			dates[serial_no] = max(dates.get(serial_no, row.posting_datetime), row.posting_datetime)
+	return dates
+
+
+@frappe.whitelist()
+def get_serial_nos_from_schedule(item_code, schedule=None):
+	serial_nos = []
+	if schedule:
+		frappe.has_permission("Maintenance Schedule", "read", doc=schedule, throw=True)
+		serial_nos = frappe.db.get_value(
+			"Maintenance Schedule Item", {"parent": schedule, "item_code": item_code}, "serial_no"
 		)
 	if serial.customer and serial.customer != customer:
 		frappe.msgprint(
