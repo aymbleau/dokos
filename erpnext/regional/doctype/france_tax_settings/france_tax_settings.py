@@ -45,6 +45,9 @@ DEFAULTS = frappe._dict(
 	vat_filing_siret=None,
 	vat_rof=None,
 	vat_sie=None,
+	# what the EDI file needs beyond the return: optional, the EDI partner can complete the file
+	vat_edi_partner_number=None,
+	vat_payment_bank_account=None,
 )
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
@@ -55,6 +58,9 @@ SETTINGS_FIELDS = tuple(DEFAULTS)
 #: Référence d'obligation fiscale of the VAT: the radical ``TVA`` and an order number of up to
 #: three digits, without a leading zero (EDI-TVA, volume IV, §4.2.3.1).
 ROF_PATTERN = re.compile(r"TVA[1-9]\d{0,2}")
+
+#: approval number given by the DGFiP to an EDI partner (EDI-TVA, volume IV, UNB 0004)
+EDI_PARTNER_NUMBER_PATTERN = re.compile(r"\d{7}")
 
 
 class FranceTaxSettings(Document):
@@ -72,9 +78,11 @@ class FranceTaxSettings(Document):
 		payroll_urssaf_due_day: DF.Literal["5", "15"]
 		vat_accounts: DF.Table[FranceVATAccount]
 		vat_due_day: DF.Int
+		vat_edi_partner_number: DF.Data | None
 		vat_exigibility: DF.Literal["Débits", "Encaissements", "Mixte"]
 		vat_filing_siret: DF.Data | None
 		vat_lock_policy: DF.Literal["Soft", "Hard"]
+		vat_payment_bank_account: DF.Link | None
 		vat_periodicity: DF.Literal["Monthly", "Quarterly", "Annual"]
 		vat_previous_year_amount: DF.Currency
 		vat_refund_policy: DF.Literal["Carry forward", "Request refund"]
@@ -112,6 +120,14 @@ class FranceTaxSettings(Document):
 				frappe.throw(
 					_("The ROF is TVA followed by a number without a leading zero, for example TVA1."),
 					title=_("Invalid ROF"),
+				)
+
+		if self.vat_edi_partner_number:
+			self.vat_edi_partner_number = "".join(self.vat_edi_partner_number.split())
+			if not EDI_PARTNER_NUMBER_PATTERN.fullmatch(self.vat_edi_partner_number):
+				frappe.throw(
+					_("The approval number of the EDI partner has 7 digits."),
+					title=_("Invalid Approval Number"),
 				)
 
 	def validate_vat_accounts(self):
