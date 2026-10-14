@@ -9438,6 +9438,30 @@ class TestDokosTaskChildLookup(ERPNextTestSuite):
 		)
 
 
+class TestDokosProjectSummaryRemainingTasks(ERPNextTestSuite):
+	"""@dokos: the Project Summary chart stacks an "Other Remaining Tasks" series read from
+	project.remaining_tasks. Upstream has no such key, so its set_task_counts rewrite
+	(PR #59935) dropped it and the series silently became a row of None."""
+
+	def test_set_task_counts_fills_remaining_tasks_for_the_chart(self):
+		from erpnext.projects.report.project_summary import project_summary
+
+		projects = [frappe._dict(name="_Dokos PS", project_name="_Dokos PS")]
+		counts = [
+			frappe._dict(project="_Dokos PS", status="Completed", count=2),
+			frappe._dict(project="_Dokos PS", status="Overdue", count=1),
+			frappe._dict(project="_Dokos PS", status="Open", count=3),
+		]
+		with patch.object(project_summary.frappe, "get_all", return_value=counts):
+			project_summary.set_task_counts(projects)
+
+		self.assertEqual(projects[0].remaining_tasks, 3)
+		datasets = {
+			d["name"]: d["values"] for d in project_summary.get_chart_data(projects)["data"]["datasets"]
+		}
+		self.assertEqual(datasets["Other Remaining Tasks"], [3])
+
+
 class TestDokosQualityManagement(ERPNextTestSuite):
 	"""@dokos: the Quality Management fork surface survives upstream ports.
 
