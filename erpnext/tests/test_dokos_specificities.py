@@ -664,6 +664,12 @@ Translation markers (Dodock v5-dev has no frappe.N_; upstream #60576 port, MR !1
   (babel already extracts N_ on this branch)                                 -> HERE (TestDokosTranslationMarkers)
 - Sales Analytics "All" view translates the heading row and curve names but
   keeps the source doc_type as the filter value                              -> HERE (TestDokosTranslationMarkers)
+
+DocPerm rows on link targets (upstream #59123 "grant select" port, MR !13013)
+- the port appends select-only rows for roles the fork already grants in full;
+  -Xtheirs replaced the fork rows with them (Bank, POS Invoice, POS Profile,
+  tax templates, Shipping Rule, Project Template). Fork rows must keep their
+  rights, select is folded into them, no duplicate (role, permlevel, if_owner)  -> HERE (TestDokosLinkTargetDocPerms)
 """
 
 import ast
@@ -9836,3 +9842,78 @@ class TestDokosTranslationMarkers(ERPNextTestSuite):
 
 		self.assertEqual(output[1][0], {"entity": "fr:Sales Invoice (due)"})
 		self.assertEqual(output[3]["data"]["datasets"][0]["name"], "fr:Sales Invoice (due)")
+
+
+class TestDokosLinkTargetDocPerms(ERPNextTestSuite):
+	"""@dokos: fork DocPerm rows survive upstream "select on link target" ports.
+
+	Upstream #59123 appends ``{"role": X, "select": 1}`` rows. Where the fork already grants X
+	(added by the bug-review permission backports), the port resolved the conflict to the
+	upstream side and cut X down to select-only: e.g. Accounts Manager lost write on Bank and
+	Sales User lost its own POS Invoices. A role must keep one row per permlevel/if_owner."""
+
+	EXPECTED = {
+		"accounts/doctype/bank/bank.json": {
+			("Accounts Manager", 0): {"read", "write", "create", "delete", "select"},
+			("Accounts User", 0): {"read", "select"},
+		},
+		"accounts/doctype/pos_invoice/pos_invoice.json": {
+			("Sales Manager", 0): {"read", "write", "create", "submit", "amend", "select"},
+			("Sales User", 1): {"read", "write", "create", "submit", "delete"},
+		},
+		"accounts/doctype/pos_profile/pos_profile.json": {
+			("Sales User", 0): {"read", "select"},
+		},
+		"accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.json": {
+			("Accounts Manager", 0): {"read", "write", "create", "delete", "select"},
+			("Accounts User", 0): {"read", "select"},
+			("Purchase User", 0): {"read", "select"},
+		},
+		"accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.json": {
+			("Accounts User", 0): {"read", "select"},
+		},
+		"accounts/doctype/shipping_rule/shipping_rule.json": {
+			("System Manager", 0): {"read", "write", "create", "delete"},
+		},
+		"projects/doctype/project_template/project_template.json": {
+			("Projects Manager", 0): {"read", "write", "create", "select"},
+			("Projects User", 0): {"read", "select"},
+		},
+	}
+
+	# pre-existing on v5-dev and develop (bug-review backport !9526), not from a select port
+	KNOWN_DUPLICATES = {"projects/doctype/timesheet/timesheet.json: ('HR Manager', 0, 0)"}
+
+	@staticmethod
+	def load_permissions(path):
+		return json.loads(Path(frappe.get_app_path("erpnext", path)).read_text())["permissions"]
+
+	def test_fork_rows_keep_their_rights(self):
+		for path, roles in self.EXPECTED.items():
+			rows = {
+				(row["role"], row.get("if_owner", 0)): row
+				for row in self.load_permissions(path)
+				if not row.get("permlevel")
+			}
+			for (role, if_owner), rights in roles.items():
+				with self.subTest(path=path, role=role, if_owner=if_owner):
+					row = rows.get((role, if_owner))
+					self.assertIsNotNone(row, f"{role} row missing")
+					self.assertEqual({right for right in rights if not row.get(right)}, set())
+
+	def test_no_duplicate_role_rows(self):
+		app = Path(frappe.get_app_path("erpnext"))
+		duplicates = []
+		for path in app.glob("*/doctype/*/*.json"):
+			if path.parent.name != path.stem:
+				continue
+			doctype = json.loads(path.read_text())
+			if not isinstance(doctype, dict) or doctype.get("doctype") != "DocType":
+				continue
+			seen = set()
+			for row in doctype.get("permissions", []):
+				key = (row.get("role"), row.get("permlevel", 0), row.get("if_owner", 0))
+				if key in seen:
+					duplicates.append(f"{path.relative_to(app)}: {key}")
+				seen.add(key)
+		self.assertEqual([entry for entry in duplicates if entry not in self.KNOWN_DUPLICATES], [])
