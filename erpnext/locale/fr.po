@@ -90322,3 +90322,33 @@ msgstr "Bloquant"
 
 msgid "Side"
 msgstr "Sens"
+
+msgid "Box {0} of the form holds an amount, and Dokos cannot export it: {1}."
+msgstr "La case {0} du formulaire porte un montant que Dokos ne sait pas exporter : {1}."
+
+msgid "Set the SIREN of company {0} before you export its VAT return."
+msgstr "Renseignez le SIREN de la société {0} avant d'exporter sa déclaration de TVA."
+
+msgid "Set the ROF of company {0} in its France Tax Settings before you export its VAT return."
+msgstr "Renseignez la ROF de la société {0} dans ses paramètres fiscaux France avant d'exporter sa déclaration de TVA."
+
+msgid "Only a CA3 return can be exported to a data file."
+msgstr "Seule une déclaration CA3 peut être exportée en fichier de données."
+
+msgid "The return has an amount to be allocated. Put it on a line of the form before you export it."
+msgstr "La déclaration contient un montant à ventiler. Placez-le sur une ligne du formulaire avant de l'exporter."
+
+msgid "Submit the VAT return before you export its data file."
+msgstr "Validez la déclaration de TVA avant d'exporter son fichier de données."
+
+msgid "Export the data file"
+msgstr "Exporter le fichier de données"
+
+msgid "{0} files attached to the return"
+msgstr "{0} fichiers joints à la déclaration"
+
+msgid "Fingerprint of the Declared Data"
+msgstr "Empreinte des données déclarées"
+
+msgid "SHA-256 of the declared data, written when the data file is exported. The same data always gives the same fingerprint."
+msgstr "SHA-256 des données déclarées, écrite à l'export du fichier de données. Les mêmes données donnent toujours la même empreinte."

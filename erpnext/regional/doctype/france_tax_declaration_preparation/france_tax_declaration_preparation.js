@@ -327,6 +327,19 @@ frappe.ui.form.on("France Tax Declaration Preparation", {
 
 		if (frm.doc.docstatus !== 1) return;
 
+		if ((frm.doc.declaration_type || "CA3") === "CA3") {
+			// the files to give to the EDI partner and to keep: Dokos does not transmit the return
+			frm.add_custom_button(__("Export the data file"), () => {
+				frappe.call({ method: "export_data_files", doc: frm.doc, freeze: true }).then((res) => {
+					frm.reload_doc();
+					frappe.show_alert({
+						message: __("{0} files attached to the return", [(res.message || []).length]),
+						indicator: "green",
+					});
+				});
+			});
+		}
+
 		if (!frm.doc.journal_entry) {
 			frm.add_custom_button(__("Book the VAT return"), () => {
 				frappe
