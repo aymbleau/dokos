@@ -448,6 +448,48 @@
 			color: var(--dk-ink);
 		}
 	}
+
+	// @dokos: Team load day cell: what is left of the capacity, the assigned load below,
+	// then the bar; short lines that fit the 2-week and month columns
+	.pm-load-body {
+		gap: 2px;
+		padding: 0 4px;
+		line-height: 1.15;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		overflow: hidden;
+
+		.pm-load-remaining {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: var(--text-xs);
+			font-weight: var(--dk-weight-semibold);
+			color: var(--dk-ink-title);
+		}
+
+		.pm-load-assigned {
+			font-size: var(--text-2xs);
+			color: var(--dk-ink-meta);
+		}
+
+		.pm-bar {
+			margin-top: 2px;
+		}
+
+		&.pm-level--over {
+			background: var(--surface-red-1);
+
+			.pm-load-remaining {
+				color: var(--dk-ink-red);
+			}
+		}
+	}
+
+	// @dokos: no room for the assigned load in the month columns (it stays in the tooltip)
+	.fc-pmMonth-view .pm-load-assigned {
+		display: none;
+	}
 }
 
 // -----------------------------------------------------------------------------
@@ -752,6 +794,28 @@ a.pm-cell-title,
 
 	.pm-bar-fill {
 		background: var(--dk-tone-blue);
+	}
+}
+
+// @dokos: Team load rows: the bar and the remaining capacity follow the load level
+.pm-planned-load {
+	.pm-planned-bar .pm-bar-fill {
+		background: var(--dk-tone-green);
+	}
+
+	&.pm-level--high .pm-planned-bar .pm-bar-fill {
+		background: var(--dk-tone-amber);
+	}
+
+	&.pm-level--over {
+		.pm-planned-bar .pm-bar-fill {
+			background: var(--dk-tone-red);
+		}
+
+		.pm-planned-remaining {
+			color: var(--dk-ink-red);
+			font-weight: var(--dk-weight-semibold);
+		}
 	}
 }
 

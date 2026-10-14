@@ -15,6 +15,7 @@ import {
 	formatHours,
 	formatMinutes,
 	h,
+	remainingText,
 	renderChip,
 	scrollIntoStrip,
 	ymd,
@@ -274,7 +275,7 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 					"div",
 					{ class: "pm-plan-m-summary-load" },
 					h("span", { class: "dk-muted", text: __("Team load", null, "PM View") }),
-					this.renderRatio(load, capacity, "pm-plan-m-ratio", true)
+					this.renderTeamRatio(load, capacity)
 				)
 			)
 		);
@@ -433,6 +434,14 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 		);
 	}
 
+	/** @dokos: "32h / 40h" + a bar, then what is left of the capacity ("Remaining 8h"). */
+	renderTeamRatio(load, capacity) {
+		const ratio = this.renderRatio(load, capacity, "pm-plan-m-ratio", true);
+		const { level, text } = remainingText(load, capacity);
+		ratio.append(h("span", { class: ["pm-plan-m-remaining", `pm-level--${level}`], text }));
+		return ratio;
+	}
+
 	/** Team load: each employee's load / capacity of the day across all projects. */
 	renderTeamCard(day) {
 		const expanded = this.isExpanded(TEAM_EXPANDED_KEY, -1);
@@ -461,7 +470,7 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 						"div",
 						{ class: "pm-plan-m-row-head" },
 						this.renderTeamCell({ employee: emp, extra: extra.has(emp.employee) }),
-						load || capacity ? this.renderRatio(load, capacity, "pm-plan-m-ratio", true) : null
+						load || capacity ? this.renderTeamRatio(load, capacity) : null
 					)
 				)
 			);

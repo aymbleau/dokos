@@ -164,6 +164,18 @@
 	color: var(--dk-ink-meta);
 }
 
+// @dokos: what is left of the capacity, under the ratio of the Team load
+.pm-plan-m-remaining {
+	font-size: var(--text-2xs);
+	color: var(--dk-ink-meta);
+	white-space: nowrap;
+
+	&.pm-level--over {
+		color: var(--dk-ink-red);
+		font-weight: var(--dk-weight-semibold);
+	}
+}
+
 // -----------------------------------------------------------------------------
 // Body: day summary and cards
 // -----------------------------------------------------------------------------
