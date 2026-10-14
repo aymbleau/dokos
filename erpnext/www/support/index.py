@@ -1,5 +1,6 @@
 import frappe
-from frappe.query_builder.functions import Count, Max
+
+FAVORITE_ARTICLE_LIMIT = 6
 
 
 def get_context(context):
@@ -13,7 +14,7 @@ def get_context(context):
 	# Support content
 	logged_in = frappe.session.user != "Guest"
 	favorite_articles = get_favorite_articles_by_page_view(logged_in)
-	if len(favorite_articles) < 6:
+	if len(favorite_articles) < FAVORITE_ARTICLE_LIMIT:
 		name_list = []
 		if favorite_articles:
 			for article in favorite_articles:
@@ -28,7 +29,7 @@ def get_context(context):
 			fields=["title", "content", "route", "category"],
 			filters=filters,
 			order_by="creation desc",
-			limit=(6 - len(favorite_articles)),
+			limit=(FAVORITE_ARTICLE_LIMIT - len(favorite_articles)),
 		):
 			favorite_articles.append(record)
 
@@ -37,31 +38,50 @@ def get_context(context):
 
 
 def get_favorite_articles_by_page_view(logged_in):
-	ha = frappe.qb.DocType("Help Article")
-	wpv = frappe.qb.DocType("Web Page View")
-	query = (
-		frappe.qb.from_(ha)
-		.inner_join(wpv)
-		.on(ha.route == wpv.path)
-		.select(
-			# route is the unique page URL, so there is one published article per route: Max() just
-			# returns that row's columns while keeping the GROUP BY route valid on postgres
-			Max(ha.name).as_("name"),
-			Max(ha.title).as_("title"),
-			Max(ha.content).as_("content"),
-			ha.route,
-			Max(ha.category).as_("category"),
-			Count(ha.route).as_("count"),
-		)
-		.where(ha.published == 1)
-		.groupby(ha.route)
-		.orderby(Count(ha.route), order=frappe.qb.desc)
-		.limit(6)
-	)
+	"""Return the most-viewed published Help Articles, most viewed first."""
+	# Web Page View lives in the log database, so it cannot be joined to Help Article
+	filters = {"published": 1, "route": ("is", "set")}
 	if not logged_in:
 		# anonymous visitors must not see login-gated articles in the favorites widget
-		query = query.where(ha.login_required == 0)
-	return query.run(as_dict=True)
+		filters["login_required"] = 0
+
+	published = frappe.get_all("Help Article", fields=["name", "route"], filters=filters, limit=0)
+	if not published:
+		return []
+
+	articles_by_route = {article.route: article.name for article in published}
+
+	# The log database compares paths case-sensitively, so each row matches one route exactly
+	view_counts = frappe.get_all(
+		"Web Page View",
+		# Aliased, because the driver names an unaliased COUNT(*) differently per backend
+		fields=["path", {"COUNT": "*", "as": "count"}],
+		filters={"path": ("in", [article.route for article in published])},
+		group_by="path",
+		# Gives ties a fixed order for the stable sort below
+		order_by="path",
+		limit=len(published),
+	)
+	counts = {articles_by_route[row["path"]]: row["count"] for row in view_counts}
+
+	if not counts:
+		return []
+
+	# Stable sort keeps the path order for equal counts
+	ranked = sorted(counts.items(), key=lambda item: -item[1])[:FAVORITE_ARTICLE_LIMIT]
+
+	# Read `content` only for the ranked articles
+	articles = {
+		article.name: article
+		for article in frappe.get_all(
+			"Help Article",
+			fields=["name", "title", "content", "route", "category"],
+			filters={"name": ("in", [name for name, _ in ranked])},
+			limit=len(ranked),
+		)
+	}
+
+	return [frappe._dict(articles[name], count=count) for name, count in ranked if name in articles]
 
 
 def get_favorite_articles(favorite_articles):
