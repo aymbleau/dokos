@@ -7,20 +7,46 @@ One row per VAT declaration of the company in the date range, plus a last row **
 declared"** computed from the control-account entries that carry no ``vat_declaration`` and
 sit after the last declared period. That last row is the whole point of the report: it answers
 "what do I still owe that no declaration covers yet?" without opening the General Ledger.
+
+Each declared return is checked against the ledger (the "cadrage de TVA"): the VAT of the
+entries it stamped, against the VAT it declared (line 16 less the deductible VAT of the period).
+The difference is what the ledger does not hold: the rounding to the euro, the manual lines and
+the instalments deducted on line 21.
+
+The second view, "Turnover reconciliation", compares per accounting year the operations
+declared in cadre A of the returns with the turnover of the ledger (class 70). It is the first
+check of a tax audit.
 """
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Sum
-from frappe.utils import add_days, flt, getdate
+from frappe.query_builder.functions import Min, Sum
+from frappe.utils import add_days, flt, getdate, nowdate
 
+from erpnext.accounts.utils import get_fiscal_year
 from erpnext.regional.france.vat_accounts import (
+	ROLE_AUTOLIQUIDATION,
 	ROLE_COLLECTED_CONTROL,
 	ROLE_DEDUCTIBLE_CONTROL,
+	clearing_voucher_subqueries,
 	get_vat_accounts,
 )
+from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA3, DECLARATION_TYPE_OPENING
 
 NOT_YET_DECLARED = "not-yet-declared"
+
+DECLARATION = "France Tax Declaration Preparation"
+
+VIEW_RETURNS = "Returns"
+VIEW_TURNOVER = "Turnover reconciliation"
+
+#: Cadre A of the form 3310-CA3: the sales with VAT, the sales without, and the credit notes.
+#: The purchases declared in cadre A (A3, A4, B2, B4, F6...) are not turnover.
+TAXED_SALES_LINES = ("A1", "A2")
+UNTAXED_SALES_LINES = ("E1", "E2", "E3", "F2", "F3", "F7", "F9")
+REGULARISATION_LINES = ("B5", "F8")
+
+TURNOVER_ACCOUNT_PREFIX = "70"
 
 
 def execute(filters=None):
@@ -28,7 +54,11 @@ def execute(filters=None):
 	if not filters.company:
 		frappe.throw(_("Please select a company"))
 
+	if filters.get("view") == VIEW_TURNOVER:
+		return get_turnover_columns(), get_turnover_rows(filters)
+
 	data = get_declarations(filters)
+	set_ledger_figures(filters, data)
 	if pending := get_pending_row(filters, data):
 		data.append(pending)
 
@@ -55,6 +85,14 @@ def get_columns():
 			"width": 120,
 		},
 		{"label": _("Net VAT Due"), "fieldname": "net_due", "fieldtype": "Currency", "width": 110},
+		{
+			"label": _("Declared VAT of the Period"),
+			"fieldname": "declared_net",
+			"fieldtype": "Currency",
+			"width": 150,
+		},
+		{"label": _("VAT in the Ledger"), "fieldname": "ledger_net", "fieldtype": "Currency", "width": 130},
+		{"label": _("Difference"), "fieldname": "difference", "fieldtype": "Currency", "width": 100},
 		{
 			"label": _("Credit Carried Forward"),
 			"fieldname": "credit_carried_out",
@@ -100,10 +138,14 @@ def get_declarations(filters) -> list[dict]:
 		conditions["period_start"] = ("<=", filters.to_date)
 
 	rows = frappe.get_all(
-		"France Tax Declaration Preparation",
+		DECLARATION,
 		filters=conditions,
 		fields=[
 			"name as declaration",
+			"docstatus",
+			"declaration_type",
+			"rectifies",
+			"credit_carried_in",
 			"period_start",
 			"period_end",
 			"status",
@@ -120,31 +162,107 @@ def get_declarations(filters) -> list[dict]:
 		order_by="period_end asc, name asc",
 	)
 	for row in rows:
-		row["status"] = _(row.get("status") or "Draft")
+		row["status"] = (
+			_("Take-over")
+			if row.declaration_type == DECLARATION_TYPE_OPENING
+			else _(row.get("status") or "Draft")
+		)
 	return rows
 
 
+def set_ledger_figures(filters, declarations) -> None:
+	"""The cadrage: the VAT each declared return stamped in the ledger, against what it declared.
+
+	The declared VAT of the period is line 16 less line 23, without the credit carried in
+	(line 22, a part of line 23). A rectificative return holds every amount of its period: its
+	ledger figure takes the entries of the returns it replaces.
+	"""
+	declared = [
+		row for row in declarations if row.docstatus == 1 and row.declaration_type != DECLARATION_TYPE_OPENING
+	]
+	if not declared:
+		return
+
+	names = {row.declaration for row in declared}
+	rectifies = dict(
+		frappe.get_all(
+			DECLARATION,
+			filters={"company": filters.company, "docstatus": 1, "rectifies": ("is", "set")},
+			fields=["name", "rectifies"],
+			as_list=True,
+		)
+	)
+	chains = {}
+	for name in names:
+		chain, current = [name], rectifies.get(name)
+		while current and current not in chain:
+			chain.append(current)
+			current = rectifies.get(current)
+		chains[name] = chain
+
+	stamped = get_stamped_vat(filters.company, {name for chain in chains.values() for name in chain})
+	for row in declared:
+		row["declared_net"] = flt(
+			flt(row.collected_total) - flt(row.deductible_total) + flt(row.credit_carried_in), 2
+		)
+		row["ledger_net"] = flt(sum(stamped.get(name, 0.0) for name in chains[row.declaration]), 2)
+		row["difference"] = flt(row["declared_net"] - row["ledger_net"], 2)
+
+
+def get_stamped_vat(company: str, declarations) -> dict[str, float]:
+	"""``return -> VAT`` (collected less deductible) of the entries each return stamped.
+
+	The entry of the return and its payment carry its stamp too: they are not VAT of the period.
+	"""
+	roles = get_vat_accounts(company)
+	accounts = _declared_accounts(roles)
+	if not (accounts and declarations):
+		return {}
+
+	gl_entry = frappe.qb.DocType("GL Entry")
+	query = (
+		frappe.qb.from_(gl_entry)
+		.select(gl_entry.vat_declaration, Sum(gl_entry.credit) - Sum(gl_entry.debit))
+		.where(gl_entry.company == company)
+		.where(gl_entry.is_cancelled == 0)
+		.where(gl_entry.vat_declaration.isin(list(declarations)))
+		.where(gl_entry.account.isin(accounts))
+		.groupby(gl_entry.vat_declaration)
+	)
+	for subquery in clearing_voucher_subqueries(company, roles):
+		query = query.where(gl_entry.voucher_no.notin(subquery))
+	return {name: flt(amount, 2) for name, amount in query.run()}
+
+
+def _declared_accounts(roles: dict) -> list[str]:
+	return [
+		account
+		for role in (ROLE_COLLECTED_CONTROL, ROLE_DEDUCTIBLE_CONTROL, ROLE_AUTOLIQUIDATION)
+		for account in roles.get(role) or []
+	]
+
+
 def get_pending_row(filters, declarations) -> dict | None:
-	"""Everything on the control accounts that no declaration has consumed yet."""
+	"""Everything on the control accounts that no declaration has consumed yet.
+
+	One rule holds for the whole ledger: an entry on a VAT account without a stamp is VAT to
+	declare. So the row takes the entries dated in the declared periods too: the late entries
+	that the next return will declare.
+	"""
 	accounts = get_vat_accounts(filters.company)
 	collected = accounts[ROLE_COLLECTED_CONTROL]
 	deductible = accounts[ROLE_DEDUCTIBLE_CONTROL]
 	if not (collected or deductible):
 		return None
 
-	last_period_end = max(
-		(getdate(row["period_end"]) for row in declarations if row.get("period_end")), default=None
-	)
-	from_date = add_days(last_period_end, 1) if last_period_end else None
-
-	collected_total = _movement(filters, collected, from_date, collected_side=True)
-	deductible_total = _movement(filters, deductible, from_date, collected_side=False)
+	collected_total, first_collected = _movement(filters, collected, accounts, collected_side=True)
+	deductible_total, first_deductible = _movement(filters, deductible, accounts, collected_side=False)
 	if not collected_total and not deductible_total:
 		return None
 
 	return {
 		"declaration": None,
-		"period_start": from_date,
+		"period_start": min((date for date in (first_collected, first_deductible) if date), default=None),
 		"period_end": filters.get("to_date"),
 		"status": _("Not yet declared"),
 		"collected_total": collected_total,
@@ -159,9 +277,10 @@ def get_pending_row(filters, declarations) -> dict | None:
 	}
 
 
-def _movement(filters, accounts, from_date, collected_side: bool) -> float:
+def _movement(filters, accounts, roles, collected_side: bool) -> tuple:
+	"""``(VAT, date of the first entry)`` of the entries of ``accounts`` without a stamp."""
 	if not accounts:
-		return 0.0
+		return 0.0, None
 
 	gl_entry = frappe.qb.DocType("GL Entry")
 	query = (
@@ -169,6 +288,7 @@ def _movement(filters, accounts, from_date, collected_side: bool) -> float:
 		.select(
 			Sum(gl_entry.credit).as_("credit"),
 			Sum(gl_entry.debit).as_("debit"),
+			Min(gl_entry.posting_date).as_("first_date"),
 		)
 		.where(gl_entry.company == filters.company)
 		.where(gl_entry.account.isin(list(accounts)))
@@ -176,15 +296,161 @@ def _movement(filters, accounts, from_date, collected_side: bool) -> float:
 		.where(gl_entry.is_opening == "No")
 		.where(gl_entry.vat_declaration.isnull())
 	)
-	if from_date:
-		query = query.where(gl_entry.posting_date >= from_date)
 	if filters.get("to_date"):
 		query = query.where(gl_entry.posting_date <= filters.to_date)
+	# a return booked by hand (4457 D / 4456 C / 44551 C) is not VAT to declare
+	for subquery in clearing_voucher_subqueries(filters.company, roles):
+		query = query.where(gl_entry.voucher_no.notin(subquery))
 
 	result = query.run(as_dict=True)
 	if not result:
-		return 0.0
+		return 0.0, None
 
 	credit = flt(result[0].credit)
 	debit = flt(result[0].debit)
-	return flt(credit - debit, 2) if collected_side else flt(debit - credit, 2)
+	amount = flt(credit - debit, 2) if collected_side else flt(debit - credit, 2)
+	return amount, result[0].first_date
+
+
+# ---------------------------------------------------------------------- turnover reconciliation
+
+
+def get_turnover_columns():
+	currency = {"fieldtype": "Currency", "width": 140}
+	return [
+		{"label": _("Accounting Year"), "fieldname": "year", "fieldtype": "Data", "width": 130},
+		{"label": _("Period Start"), "fieldname": "period_start", "fieldtype": "Date", "width": 100},
+		{"label": _("Period End"), "fieldname": "period_end", "fieldtype": "Date", "width": 100},
+		{"label": _("Returns"), "fieldname": "returns", "fieldtype": "Int", "width": 80},
+		{"label": _("Taxed Sales Declared"), "fieldname": "taxed_sales", **currency},
+		{"label": _("Sales Without VAT Declared"), "fieldname": "untaxed_sales", **currency},
+		{"label": _("Credit Notes Declared"), "fieldname": "regularisations", **currency},
+		{"label": _("Turnover Declared"), "fieldname": "declared_turnover", **currency},
+		{"label": _("Turnover in the Ledger"), "fieldname": "ledger_turnover", **currency},
+		{"label": _("Difference"), "fieldname": "difference", **currency},
+	]
+
+
+def get_turnover_rows(filters) -> list[dict]:
+	"""One row per accounting year: cadre A of the returns against the class 70 accounts."""
+	rows = []
+	for label, year_start, year_end in get_accounting_years(filters):
+		declared = get_declared_operations(filters.company, year_start, year_end)
+		ledger_turnover = get_ledger_turnover(filters.company, year_start, year_end)
+		declared_turnover = flt(
+			declared["taxed_sales"] + declared["untaxed_sales"] - declared["regularisations"], 2
+		)
+		rows.append(
+			{
+				"year": label,
+				"period_start": year_start,
+				"period_end": year_end,
+				**declared,
+				"declared_turnover": declared_turnover,
+				"ledger_turnover": ledger_turnover,
+				"difference": flt(declared_turnover - ledger_turnover, 2),
+			}
+		)
+	return rows
+
+
+def get_accounting_years(filters) -> list[tuple]:
+	"""``(label, start, end)`` of the accounting years the date range touches.
+
+	A year is always whole: a turnover of ten months says nothing against twelve returns.
+	Without a fiscal year, the calendar year.
+	"""
+	to_date = getdate(filters.get("to_date") or nowdate())
+	date = getdate(filters.get("from_date") or to_date.replace(month=1, day=1))
+	years = []
+	while date <= to_date:
+		fiscal_year = get_fiscal_year(date, company=filters.company, as_dict=True, raise_on_missing=False)
+		if fiscal_year and fiscal_year.get("year_end_date"):
+			label = fiscal_year.name
+			start, end = getdate(fiscal_year.year_start_date), getdate(fiscal_year.year_end_date)
+		else:
+			label = str(date.year)
+			start, end = date.replace(month=1, day=1), date.replace(month=12, day=31)
+		years.append((label, start, end))
+		date = getdate(add_days(end, 1))
+	return years
+
+
+def get_declared_operations(company: str, year_start, year_end) -> dict:
+	"""Cadre A of the returns whose period ends in the year. A return that a rectificative
+	return replaced does not count: the rectificative holds every amount of the period."""
+	names = frappe.get_all(
+		DECLARATION,
+		filters={
+			"company": company,
+			"docstatus": 1,
+			"declaration_type": DECLARATION_TYPE_CA3,
+			"period_end": ("between", [year_start, year_end]),
+		},
+		pluck="name",
+	)
+	replaced = set(
+		frappe.get_all(
+			DECLARATION,
+			filters={"company": company, "docstatus": 1, "rectifies": ("in", names)},
+			pluck="rectifies",
+		)
+		if names
+		else []
+	)
+	names = [name for name in names if name not in replaced]
+
+	totals = {"returns": len(names), "taxed_sales": 0.0, "untaxed_sales": 0.0, "regularisations": 0.0}
+	if not names:
+		return totals
+
+	groups = (
+		("taxed_sales", TAXED_SALES_LINES),
+		("untaxed_sales", UNTAXED_SALES_LINES),
+		("regularisations", REGULARISATION_LINES),
+	)
+	lines = frappe.get_all(
+		"VAT Declaration Line",
+		filters={
+			"parenttype": DECLARATION,
+			"parentfield": "lines",
+			"parent": ("in", names),
+			"line_code": ("in", [code for _key, codes in groups for code in codes]),
+		},
+		fields=["line_code", "base_amount"],
+	)
+	for line in lines:
+		for key, codes in groups:
+			if line.line_code in codes:
+				totals[key] = flt(totals[key] + flt(line.base_amount), 2)
+	return totals
+
+
+def get_ledger_turnover(company: str, year_start, year_end) -> float:
+	"""The turnover of the year: the credit balance of the class 70 accounts, before closing."""
+	accounts = frappe.get_all(
+		"Account",
+		filters={
+			"company": company,
+			"is_group": 0,
+			"account_number": ("like", f"{TURNOVER_ACCOUNT_PREFIX}%"),
+		},
+		pluck="name",
+	)
+	if not accounts:
+		return 0.0
+
+	gl_entry = frappe.qb.DocType("GL Entry")
+	rows = (
+		frappe.qb.from_(gl_entry)
+		.select(Sum(gl_entry.credit) - Sum(gl_entry.debit))
+		.where(gl_entry.company == company)
+		.where(gl_entry.is_cancelled == 0)
+		.where(gl_entry.is_opening == "No")
+		.where(gl_entry.voucher_type != "Period Closing Voucher")
+		.where(gl_entry.posting_date >= year_start)
+		.where(gl_entry.posting_date <= year_end)
+		.where(gl_entry.account.isin(accounts))
+		.run()
+	)
+	return flt(rows[0][0], 2) if rows else 0.0

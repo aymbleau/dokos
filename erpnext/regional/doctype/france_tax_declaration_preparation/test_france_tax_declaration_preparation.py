@@ -2486,4 +2486,62 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		pending = [row for row in data if not row.get("declaration")]
 		self.assertEqual(len(pending), 1, "the report must end with a 'not yet declared' row")
 		self.assertEqual(flt(pending[0]["collected_total"], 2), 120.0)
-		self.assertEqual(str(getdate(pending[0]["period_start"])), "2025-04-01")
+		self.assertEqual(str(getdate(pending[0]["period_start"])), "2025-04-10")
+
+	def test_the_vat_status_report_checks_each_return_against_the_ledger(self):
+		from erpnext.regional.report.vat_status.vat_status import execute
+
+		self.collect_vat("2025-03-10", 200.4)
+		self.deduct_vat("2025-03-12", 50)
+		march = self.make_declaration("2025-03-01", submit=True)
+		frappe.get_doc("Journal Entry", march.make_return_journal_entry()).submit()
+		self.collect_vat("2025-03-20", 30)  # posted after the return: a late entry
+
+		filters = frappe._dict(company=self.company, from_date="2025-01-01", to_date="2025-04-30")
+		_columns, data = execute(filters)
+		row = next(row for row in data if row.get("declaration") == march.name)
+		self.assertEqual(flt(row["declared_net"], 2), 150.0)
+		self.assertEqual(flt(row["ledger_net"], 2), 150.4, "the entry of the return is not VAT of the period")
+		self.assertEqual(flt(row["difference"], 2), -0.4, "the rounding to the euro")
+
+		pending = next(row for row in data if not row.get("declaration"))
+		self.assertEqual(flt(pending["collected_total"], 2), 30.0, "a late entry is VAT to declare")
+		self.assertEqual(str(getdate(pending["period_start"])), "2025-03-20")
+
+	def test_the_vat_status_report_lists_the_take_over_without_figures(self):
+		from erpnext.regional.report.vat_status.vat_status import execute
+
+		self.collect_vat("2025-02-20", 500)
+		opening = self.make_opening("2025-02-28")
+		_columns, data = execute(
+			frappe._dict(company=self.company, from_date="2025-01-01", to_date="2025-04-30")
+		)
+		row = next(row for row in data if row.get("declaration") == opening.name)
+		self.assertIsNone(row.get("ledger_net"))
+		self.assertEqual([row for row in data if not row.get("declaration")], [], "nothing left to declare")
+
+	def test_the_vat_status_report_reconciles_the_declared_turnover(self):
+		from erpnext.regional.report.vat_status.vat_status import execute
+
+		self.make_sales_invoice("2025-03-10", "TVA 20% Collectée")
+		self.make_declaration("2025-03-01", submit=True)
+		self.make_sales_invoice("2025-04-10", "TVA 20% Collectée", rate=400)  # not declared yet
+
+		columns, data = execute(
+			frappe._dict(
+				company=self.company,
+				view="Turnover reconciliation",
+				from_date="2025-01-01",
+				to_date="2025-04-30",
+			)
+		)
+		self.assertIn("declared_turnover", [column["fieldname"] for column in columns])
+		self.assertEqual(len(data), 1, "one row per accounting year")
+		row = data[0]
+		self.assertEqual(str(row["period_start"]), "2025-01-01")
+		self.assertEqual(str(row["period_end"]), "2025-12-31")
+		self.assertEqual(row["returns"], 1)
+		self.assertEqual(flt(row["taxed_sales"], 2), 1000.0)
+		self.assertEqual(flt(row["declared_turnover"], 2), 1000.0)
+		self.assertEqual(flt(row["ledger_turnover"], 2), 1400.0)
+		self.assertEqual(flt(row["difference"], 2), -400.0)
