@@ -183,6 +183,7 @@ class FranceTaxDeclarationPreparation(Document):
 		express_mention: DF.Check
 		filed_on: DF.Date | None
 		filing_reference: DF.Data | None
+		filing_fingerprint: DF.Data | None
 		is_rectificative: DF.Check
 		journal_entry: DF.Link | None
 		late_entries: DF.JSON | None
@@ -262,6 +263,14 @@ class FranceTaxDeclarationPreparation(Document):
 		from erpnext.regional.france.vat_worksheet import get_worksheet
 
 		return get_worksheet(self)
+
+	@frappe.whitelist()
+	def export_data_files(self):
+		"""Attach the data file and the facsimile of the declared return: see
+		:mod:`erpnext.regional.france.edi_tva.files`."""
+		from erpnext.regional.france.edi_tva.files import attach_data_files
+
+		return attach_data_files(self)
 
 	def validate_manual_lines(self):
 		"""A manual amount sits on a real box of the form, in the right column."""

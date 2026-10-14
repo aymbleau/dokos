@@ -1,0 +1,142 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+
+"""@dokos: the EDI-TVA zones of a French VAT return.
+
+One dictionary holds what a return declares, in the terms of the EDI-TVA specification: who
+files (SIREN and ROF), for which period, on which form, and the value of each zone, keyed by its
+EDI code. Every data file (XML, EDIFACT) is written from it, so they all say the same thing.
+
+The zones come from the stored lines of the return, not from a new computation.
+
+Value of a zone, by EDI segment:
+
+``MOA``
+    an amount in whole euros. A zone at zero is not sent.
+``CCI``
+    a ticked box: ``True``. An unticked box is not sent.
+``FTX``
+    a text.
+``PCD``
+    a percentage.
+
+What the EDI partner adds itself (its approval number, the software that sends the file, the
+signature) is not in the dictionary: Dokos does not transmit returns.
+"""
+
+import hashlib
+import json
+
+import frappe
+from frappe import _
+from frappe.utils import cint
+
+from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
+from erpnext.regional.france.vat_forms.catalogue import Form
+from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA3, LINE_UNMAPPED, get_box_amounts
+
+#: EDI-TVA message types: a return, a refund request (form 3519).
+MESSAGE_RETURN = "IDT"
+MESSAGE_REFUND = "RBT"
+
+BOX_NIL_RETURN = "0010"
+BOX_EXPRESS_MENTION = "BC"
+BOX_CORRESPONDENCE = "BA"
+
+SEGMENT_AMOUNT = "MOA"
+SEGMENT_TICK = "CCI"
+SEGMENT_TEXT = "FTX"
+
+
+def get_zones(doc) -> frappe._dict:
+	"""The zones of the return ``doc``, with who files it and for which period.
+
+	``forms`` maps each form code to an ordered list of zones, in the order of the form. Each zone
+	is a dict with ``code`` (EDI), ``segment``, ``box`` (catalogue key), ``paper_code`` and
+	``value``.
+	"""
+	form = doc.get_form()
+	validate_exportable(doc, form)
+	return frappe._dict(
+		taxpayer=get_taxpayer(doc),
+		period_start=str(doc.period_start),
+		period_end=str(doc.period_end),
+		message=MESSAGE_RETURN,
+		rectificative=bool(cint(doc.is_rectificative)),
+		reference=doc.name,
+		forms={
+			form.code: {"millesime": form.millesime, "zones": get_form_zones(form, get_box_values(doc, form))}
+		},
+	)
+
+
+def get_box_values(doc, form: Form) -> dict:
+	"""Box key -> value of every box the return fills."""
+	values = {key: amount for key, amount in get_box_amounts(form, doc.lines).items() if amount}
+	if cint(doc.nil_return):
+		values[BOX_NIL_RETURN] = True
+	if cint(doc.express_mention):
+		values[BOX_EXPRESS_MENTION] = True
+	if (doc.correspondence or "").strip():
+		values[BOX_CORRESPONDENCE] = doc.correspondence.strip()
+	return values
+
+
+def get_form_zones(form: Form, values: dict) -> list[dict]:
+	"""The zones of ``form`` that carry a value, in the order of the form."""
+	zones = []
+	for box in form.boxes:
+		value = values.get(box.key)
+		if value in (None, 0, False, ""):
+			continue
+		if box.get("source") == "unsupported":
+			frappe.throw(
+				_("Box {0} of the form holds an amount, and Dokos cannot export it: {1}.").format(
+					box.key, box["label"]
+				)
+			)
+		zones.append(
+			{
+				"code": box.edi_code,
+				"segment": box["edi"]["segment"],
+				"box": box.key,
+				"paper_code": box.get("paper_code"),
+				"value": value,
+			}
+		)
+	return zones
+
+
+def get_taxpayer(doc) -> dict:
+	"""SIREN and ROF identify the taxpayer in EDI-TVA. The SIRET is refused since 2016."""
+	company = frappe.db.get_value("Company", doc.company, ["company_name", "siren_number"], as_dict=True)
+	settings = get_settings(doc.company)
+	siren = "".join(char for char in str(company.siren_number or "") if char.isdigit())
+	if not siren:
+		siret = "".join(char for char in str(settings.get("vat_filing_siret") or "") if char.isdigit())
+		siren = siret[:9]
+	if len(siren) != 9:
+		frappe.throw(_("Set the SIREN of company {0} before you export its VAT return.").format(doc.company))
+	rof = (settings.get("vat_rof") or "").strip().upper()
+	if not rof:
+		frappe.throw(
+			_(
+				"Set the ROF of company {0} in its France Tax Settings before you export its VAT return."
+			).format(doc.company)
+		)
+	return {"siren": siren, "rof": rof, "name": company.company_name or doc.company}
+
+
+def validate_exportable(doc, form: Form) -> None:
+	if (doc.declaration_type or DECLARATION_TYPE_CA3) != DECLARATION_TYPE_CA3:
+		frappe.throw(_("Only a CA3 return can be exported to a data file."))
+	if any(line.line_code == LINE_UNMAPPED for line in doc.lines):
+		frappe.throw(
+			_("The return has an amount to be allocated. Put it on a line of the form before you export it.")
+		)
+
+
+def get_fingerprint(zones: dict) -> str:
+	"""SHA-256 of the declared data: the same zones always give the same fingerprint."""
+	data = json.dumps(zones, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
+	return hashlib.sha256(data.encode("utf-8")).hexdigest()

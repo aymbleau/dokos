@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vat-return version="1" reference="TVA-2026-03-00001" message="IDT" rectificative="0">
+  <taxpayer siren="123456789" rof="TVA1" name="Société Exemple &amp; Fils" />
+  <period start="2026-03-01" end="2026-03-31" />
+  <form code="3310CA3" millesime="2026">
+    <zone code="BA" segment="FTX" box="BA">Ligne 20 : facture du 12/02/2026 reçue en mars.</zone>
+    <zone code="CA" segment="MOA" box="A1" paper-code="0979">10000</zone>
+    <zone code="FP" segment="MOA" box="08-base" paper-code="0207">10000</zone>
+    <zone code="GP" segment="MOA" box="08-tax" paper-code="0207">2000</zone>
+    <zone code="GH" segment="MOA" box="16">2000</zone>
+    <zone code="HB" segment="MOA" box="20" paper-code="0702">500</zone>
+    <zone code="HG" segment="MOA" box="23">500</zone>
+    <zone code="KA" segment="MOA" box="TD" paper-code="8900">1500</zone>
+    <zone code="ND" segment="MOA" box="28" paper-code="8901">1500</zone>
+    <zone code="KE" segment="MOA" box="32" paper-code="9992">1500</zone>
+  </form>
+  <fingerprint algorithm="SHA-256">da694a67977ffc49323340a59eed645d170214d84fac0a403aba44e7616c3c4f</fingerprint>
+</vat-return>
