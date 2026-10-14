@@ -1862,6 +1862,7 @@ class JobCard(Document):
 	def make_stock_entry_for_semi_fg_item(self, auto_submit: bool = False):
 		frappe.has_permission("Job Card", "write", doc=self, throw=True)
 		frappe.has_permission("Stock Entry", "create", throw=True)
+		validate_job_card_submitted_for_manufacture(self)
 
 		ste = self.build_manufacture_stock_entry()
 		self.populate_manufacture_stock_entry(ste)
@@ -1923,11 +1924,13 @@ class JobCard(Document):
 				row.t_warehouse = self.target_warehouse
 
 
-def get_sorted_working_hours(workstation_doc):
-	return sorted(
-		(row for row in workstation_doc.working_hours if row.enabled),
-		key=lambda row: get_time(row.start_time),
-	)
+def validate_job_card_submitted_for_manufacture(job_card):
+	if job_card.docstatus != 1:
+		frappe.throw(
+			_("Submit Job Card {0} before making its Manufacture entry").format(
+				get_link_to_form("Job Card", job_card.name)
+			)
+		)
 
 
 @frappe.whitelist()
