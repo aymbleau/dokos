@@ -565,6 +565,9 @@ Projects (pm view: planning, capacity, time logs)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 - task.check_if_child_exists keeps its `name: str` annotation and its read check
   (upstream PR #60464 / MR !12967 dropped the annotation)                     -> HERE (TestDokosTaskChildLookup)
+- Sales Order -> Project takes the default Project Type (is_default), never a hard-coded
+  "External"; Project.copy_from_template keeps its v5 ``trigger`` argument and the close/cancel
+  task ordering keeps TopologicalSorter (upstream PR #60459 port, MR !12969)  -> HERE (TestDokosProjectPortSpecifics)
 
 package.json (marker-less clobber hotspot, PR #59276 / MR !12008, v5-dev PR #59313 / MR !12077)
 - root postinstall/build keep installing and building the cashflow/ Vite app -> HERE (TestDokosPackageJsonIntegrity)
@@ -4228,6 +4231,87 @@ class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
 
 		src = inspect.getsource(prjmod.Project.after_insert)
 		self.assertIn("create_tasks_from_sales_order", src)
+
+
+class TestDokosProjectPortSpecifics(ERPNextTestSuite):
+	"""@dokos: three Project behaviours the port of upstream PR #60459 (MR !12969) overwrote
+	with the upstream shape.
+
+	- ``sales_order.make_project`` gives the new project the Project Type flagged
+	  ``is_default`` (a Dokos field), where upstream hard-codes "External".
+	- ``Project.copy_from_template`` takes a ``trigger`` argument on v5: ``after_insert``
+	  passes "after_insert" so the defaulted fields are written with ``db_set`` only then.
+	  The port replaced the signature with upstream's ``(self)`` and left the body and the
+	  call site in place (NameError / TypeError on every project insert).
+	- ``get_tasks_in_dependency_order`` needs the module-level ``TopologicalSorter`` import,
+	  which the port removed."""
+
+	def test_project_from_sales_order_takes_the_default_project_type(self):
+		from erpnext.selling.doctype.sales_order import sales_order as somod
+
+		def fake_get_mapped_doc(doctype, name, table_maps, target_doc, postprocess):
+			doc = types.SimpleNamespace(project_type=None, project_name=None)
+			postprocess(types.SimpleNamespace(name=name), doc)
+			return doc
+
+		def fake_get_value(doctype, filters, *args, **kwargs):
+			self.assertEqual((doctype, dict(filters)), ("Project Type", {"is_default": 1}))
+			return "_Test Dokos Default Project Type"
+
+		with (
+			patch.object(somod, "get_mapped_doc", side_effect=fake_get_mapped_doc),
+			patch.object(somod.frappe.db, "get_value", side_effect=fake_get_value),
+			patch.object(somod.frappe.db, "exists", return_value=True),
+		):
+			project = somod.make_project("SO-DOKOS-0001")
+
+		self.assertEqual(project.project_type, "_Test Dokos Default Project Type")
+		self.assertEqual(project.project_name, "SO-DOKOS-0001")
+
+	def test_copy_from_template_writes_defaults_only_after_insert(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		def run(*args):
+			written = []
+			project = types.SimpleNamespace(
+				name="PROJ-DOKOS-0001",
+				project_template="_Test Dokos Template",
+				expected_start_date=None,
+				project_type=None,
+				db_set=lambda field, value: written.append(field),
+				create_task_from_template=lambda task: task,
+				dependency_mapping=lambda *a: None,
+			)
+			template = types.SimpleNamespace(project_type="Internal", tasks=[])
+			with (
+				patch.object(prjmod.frappe.db, "get_all", return_value=[]),
+				patch.object(prjmod, "today", return_value="2026-01-01"),
+				patch.object(prjmod.frappe, "get_doc", return_value=template),
+			):
+				prjmod.Project.copy_from_template(project, *args)
+			self.assertEqual(project.project_type, "Internal")
+			return written
+
+		self.assertEqual(run(), [])
+		self.assertEqual(run("after_insert"), ["expected_start_date", "project_type"])
+
+	def test_after_insert_passes_the_trigger(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		self.assertIn('copy_from_template("after_insert")', inspect.getsource(prjmod.Project.after_insert))
+
+	def test_tasks_are_ordered_after_their_dependencies(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		def fake_get_all(doctype, **kwargs):
+			if doctype == "Task":
+				return ["TASK-B", "TASK-A"]
+			return [frappe._dict(parent="TASK-B", task="TASK-A")]
+
+		with patch.object(prjmod.frappe, "get_all", side_effect=fake_get_all):
+			order = prjmod.get_tasks_in_dependency_order("PROJ-DOKOS-0001", "Completed")
+
+		self.assertEqual(order, ["TASK-A", "TASK-B"])
 
 
 class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
