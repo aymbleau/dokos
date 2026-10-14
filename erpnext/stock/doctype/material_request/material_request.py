@@ -346,13 +346,12 @@ class MaterialRequest(BuyingController):
 		self.update_requested_qty_in_production_plan()
 		self.update_requested_qty()
 		self.update_requested_qty_in_work_order()
-		# @dokos: This validation is too restrictive. Several MRs can be made against a single SO.
-		# Upstream PRs #60446 and #60432 extended the call to every request type; it stays disabled.
-		# self.update_prevdoc_status()
-		if self.material_request_type == "Purchase" and frappe.db.exists(
-			"Budget", {"applicable_on_material_request": 1, "docstatus": 1}
-		):
-			self.validate_budget()
+		self.update_requested_qty_in_job_card()
+		if self.material_request_type in ("Purchase", "Subcontracting"):
+			self.update_prevdoc_status()
+		if self.material_request_type == "Purchase":
+			if frappe.db.exists("Budget", {"applicable_on_material_request": 1, "docstatus": 1}):
+				self.validate_budget()
 
 	def before_save(self):
 		self.set_status(update=True)
@@ -392,6 +391,7 @@ class MaterialRequest(BuyingController):
 		self.set_status(update=True, status=status)
 		self.update_requested_qty()
 		self.update_requested_qty_in_work_order()
+		self.update_requested_qty_in_job_card()
 
 	def status_can_change(self, status):
 		"""
@@ -422,7 +422,9 @@ class MaterialRequest(BuyingController):
 		self.update_requested_qty_in_production_plan(cancel=True)
 		self.update_requested_qty()
 		self.update_requested_qty_in_work_order()
-		self.update_prevdoc_status()
+		self.update_requested_qty_in_job_card()
+		if self.material_request_type in ("Purchase", "Subcontracting"):
+			self.update_prevdoc_status()
 
 	def get_mr_items_ordered_qty(self, mr_items):
 		mr_items_ordered_qty = {}
@@ -515,21 +517,9 @@ class MaterialRequest(BuyingController):
 
 		self.update_requested_qty_in_work_order()
 
-	def validate_work_order_qty(self, row, ordered_qty, mr_qty_allowance):
-		precision = row.precision("ordered_qty")
-		if flt(ordered_qty, precision) <= flt(row.ordered_qty, precision):
-			return
-
-		if self.status == "Stopped":
-			frappe.throw(_("Material Request {0} is stopped").format(self.name), frappe.InvalidStatusError)
-
-		allowed_qty = flt(row.stock_qty + row.stock_qty * flt(mr_qty_allowance) / 100, precision)
-		if flt(ordered_qty, precision) > allowed_qty:
-			frappe.throw(
-				_(
-					"The total Work Order quantity {0} in Material Request {1} cannot be greater than allowed requested quantity {2} for Item {3}"
-				).format(ordered_qty, self.name, allowed_qty, row.item_code)
-			)
+	def update_requested_qty_in_job_card(self):
+		if self.job_card:
+			frappe.get_doc("Job Card", self.job_card).set_requested_qty()
 
 	def update_requested_qty_in_work_order(self):
 		"""Refresh both counters: stop and cancel also flip pick list coverage."""
