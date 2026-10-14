@@ -80,6 +80,23 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			f"v16_0 patch modules exist on disk but are not listed in patches.txt (they will never run): {unlisted}",
 		)
 
+	# @dokos: one-liner ``execute:`` entries have no module on disk, so the two invariants above
+	# cannot see them. Pin the ones a tail-append port already dropped.
+	PINNED_EXECUTE_ENTRIES = (
+		# MR !13006 (PR #60126) overwrote the whole tail, this line included
+		'execute:frappe.db.set_value("Report", "Negative Batch Report", "prepared_report", 1)',
+	)
+
+	def test_pinned_execute_entries_stay_listed(self):
+		import os
+
+		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
+			lines = {raw.strip() for raw in f}
+		dropped = [entry for entry in self.PINNED_EXECUTE_ENTRIES if entry not in lines]
+		self.assertEqual(
+			dropped, [], f"execute: entries dropped from patches.txt (they will never run): {dropped}"
+		)
+
 	@staticmethod
 	def _patch_modules_on_disk(subdir: str) -> set:
 		import os

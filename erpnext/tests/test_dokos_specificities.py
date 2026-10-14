@@ -475,6 +475,8 @@ patches.txt integrity (port clobber hotspot, PR #56032)
   dokos.v5_0.cleanup_venue_leftovers)                          -> HERE (TestDokosPatchesTxtIntegrity)
 - every erpnext/patches/v16_0/** module stays listed (MR !12375 / PR #59867 overwrote the
   tail v16_0 Italy SWIFT patch line with its own)              -> HERE (TestDokosPatchesTxtIntegrity)
+- pinned `execute:` one-liners stay listed (no module on disk, invisible to the two above;
+  MR !13006 / PR #60126 dropped the Negative Batch Report line) -> HERE (TestDokosPatchesTxtIntegrity)
 
 pyproject.toml dependencies (marker-less clobber hotspot, PR #57339)
 - dokos-only runtime deps stay declared (ofxtools/sepaxml/schwifty/pycountry/python-youtube) -> HERE (TestDokosPyprojectDependencies)
