@@ -5,7 +5,6 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder import Criterion
 from frappe.utils import get_link_to_form
 
 from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
@@ -115,21 +114,19 @@ def get_new_item_code(doctype: str, txt: str, searchfield: str, start: int, page
 	searchfield = searchfield.split(",")
 	searchfield.append("name")
 
-	item = frappe.qb.DocType("Item")
-	query = (
-		frappe.qb.from_(item)
-		.select(item.name, item.item_name)
-		.where((item.is_stock_item == 0) & (item.is_fixed_asset == 0))
-		.limit(page_len)
-		.offset(start)
+	# @dokos: items that already have a bundle stay selectable (exclusion commented out above)
+	item_filters = [["is_stock_item", "=", 0], ["is_fixed_asset", "=", 0]]
+
+	# get_list applies Item's permission conditions and User Permissions, as item_query() does
+	return frappe.get_list(
+		"Item",
+		filters=item_filters,
+		or_filters=[[fieldname.strip(), "like", f"%{txt}%"] for fieldname in searchfield]
+		if searchfield
+		else None,
+		fields=["name", "item_name"],
+		order_by="",  # the query this replaced had no ORDER BY; suppress the injected default
+		limit_start=start,
+		limit_page_length=page_len,
+		as_list=True,
 	)
-
-	if searchfield:
-		query = query.where(
-			Criterion.any([item[fieldname.strip()].like(f"%{txt}%") for fieldname in searchfield])
-		)
-
-	# if product_bundles:
-	# 	query = query.where(item.name.notin(product_bundles))
-
-	return query.run()
