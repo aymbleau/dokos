@@ -2556,10 +2556,17 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.collect_vat("2025-03-10", 200)
 		declaration = self.make_declaration("2025-03-01", submit=True)
 
+		settings = get_or_create(self.company)
+		settings.vat_sie = "SIE de Lyon 3e"
+		settings.vat_filing_siret = "12345678900012"
+		settings.save()
+
 		pages = PdfReader(io.BytesIO(render_cerfa(declaration))).pages
 		texts = [" ".join(page.extract_text().split()) for page in pages]
 		self.assertEqual(len(pages), 3)
 		self.assertIn(self.company, texts[0])
+		self.assertIn("SIE de Lyon 3e", texts[0])
+		self.assertIn("1 2 3 4 5 6 7 8 9 0 0 0 1 2", texts[0])
 		self.assertIn("01 03 2025 31 03 2025", texts[0])
 		# the VAT of line 08 on the second page; lines 16, TD, 28 and 32 on the third
 		self.assertIn("200 ", texts[1].split("5B Sommes à ajouter")[1])
@@ -2575,3 +2582,97 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 
 		opening = self.make_opening("2025-02-28")
 		self.assertRaises(frappe.ValidationError, render_cerfa, opening)
+
+	def test_the_worksheet_groups_the_lines_by_frame_of_the_form(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		declaration.append("manual_lines", {"line_code": "5B", "tax_amount": 60})
+		declaration.append("manual_lines", {"line_code": "A4", "base_amount": 5000, "source": "Prefilled"})
+		declaration.save()
+
+		worksheet = declaration.get_worksheet()
+		frames = {frame.key: frame for frame in worksheet.frames}
+		self.assertEqual(list(frames)[:1], ["B_due"])
+		due = {row.code: row for row in frames["B_due"].rows}
+		self.assertEqual((due["08"].paper_code, flt(due["08"].tax)), ("0207", 200.0))
+		self.assertTrue(due["5B"].is_manual)
+		self.assertTrue(due["16"].is_total)
+		self.assertEqual(flt(due["16"].tax), 260.0)
+		self.assertIn("result", frames)
+
+		# the DGFiP figure next to the one of Dokos
+		self.assertEqual(len(worksheet.prefilled), 1)
+		prefilled = worksheet.prefilled[0]
+		self.assertEqual((prefilled.code, prefilled.prefilled, prefilled.computed), ("A4", 5000.0, 0.0))
+		self.assertEqual(prefilled.difference, -5000.0)
+
+		self.assertTrue(worksheet.controls)
+		failed = [row.failed for row in worksheet.controls]
+		self.assertEqual(failed, sorted(failed, reverse=True), "failed controls come first")
+		self.assertIn(("Return", declaration.name), [(label, value) for label, value in worksheet.header])
+
+	def test_the_ca3_print_format_is_the_worksheet(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		html = frappe.get_print(DECLARATION, declaration.name, print_format="CA3")
+		self.assertIn("ca3-ws", html)
+		self.assertIn("0207", html)
+		self.assertIn(declaration.name, html)
+
+	def set_filer(self, rof="TVA1"):
+		frappe.db.set_value("Company", self.company, "siren_number", "123456789")
+		settings = get_or_create(self.company)
+		settings.vat_rof = rof
+		settings.save()
+
+	def test_a_declared_return_exports_its_data_file(self):
+		from xml.etree import ElementTree
+
+		self.set_filer()
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		urls = declaration.export_data_files()
+		self.assertEqual(len(urls), 2)
+		files = frappe.get_all(
+			"File",
+			filters={"attached_to_doctype": DECLARATION, "attached_to_name": declaration.name},
+			fields=["name", "file_name"],
+		)
+		names = sorted(file.file_name for file in files)
+		self.assertEqual(names, [f"{declaration.name}-3310CA3.pdf", f"{declaration.name}-3310CA3.xml"])
+
+		xml = frappe.get_doc(
+			"File", next(f.name for f in files if f.file_name.endswith(".xml"))
+		).get_content()
+		root = ElementTree.fromstring(xml)
+		self.assertEqual(root.find("taxpayer").get("siren"), "123456789")
+		self.assertEqual(root.find("taxpayer").get("rof"), "TVA1")
+		self.assertEqual({zone.get("box"): zone.text for zone in root.iter("zone")}["08-tax"], "200")
+
+		declaration.reload()
+		self.assertEqual(declaration.filing_fingerprint, root.find("fingerprint").text)
+
+		# a new export replaces the files; the same data gives the same fingerprint
+		declaration.export_data_files()
+		self.assertEqual(
+			frappe.db.count(
+				"File", {"attached_to_doctype": DECLARATION, "attached_to_name": declaration.name}
+			),
+			2,
+		)
+		self.assertEqual(
+			frappe.db.get_value(DECLARATION, declaration.name, "filing_fingerprint"),
+			declaration.filing_fingerprint,
+		)
+
+	def test_the_data_file_needs_a_declared_return_and_the_filer(self):
+		self.set_filer(rof="")
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		self.assertRaises(frappe.ValidationError, declaration.export_data_files)
+
+		declaration.submit()
+		# no ROF: the EDI partner could not identify the tax obligation
+		self.assertRaises(frappe.ValidationError, declaration.export_data_files)
