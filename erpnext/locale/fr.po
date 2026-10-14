@@ -9258,10 +9258,34 @@ msgstr "Nom de la personne attribuée"
 msgid "Assigned"
 msgstr "Assigné"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js:484
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
 msgctxt "PM View"
-msgid "Assigned / available (holidays and leave applied)"
-msgstr "Affecté / disponible (jours fériés et congés déduits)"
+msgid "Remaining · assigned (holidays and leave applied)"
+msgstr "Reste · affecté (jours fériés et congés déduits)"
+
+#: erpnext/public/js/projects/pm/PMRender.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Remaining {0}"
+msgstr "Reste {0}"
+
+#: erpnext/public/js/projects/pm/PMRender.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Over by {0}"
+msgstr "Dépassement {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Assigned {0}"
+msgstr "Affecté {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+#, python-brace-format
+msgctxt "PM View"
+msgid "Available {0}"
+msgstr "Disponible {0}"
 
 #. Label of the assigned_by (Link) field in DocType 'Task Assignment'
 #: erpnext/projects/doctype/task_assignment/task_assignment.json
