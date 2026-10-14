@@ -90232,3 +90232,69 @@ msgstr "Le formulaire officiel {0} de {1} n'est pas disponible à l'impression."
 
 msgid "The return has an amount to be allocated. Put it on a line of the form before you print it."
 msgstr "La déclaration contient un montant à ventiler. Placez-le sur une ligne du formulaire avant de l'imprimer."
+
+msgid "SIREN"
+msgstr "SIREN"
+
+msgid "VAT Number"
+msgstr "Numéro de TVA"
+
+msgid "Form"
+msgstr "Formulaire"
+
+msgid "Taxed operations (excl. VAT)"
+msgstr "Opérations taxées (HT)"
+
+msgid "Untaxed operations"
+msgstr "Opérations non taxées"
+
+msgid "Gross VAT"
+msgstr "TVA brute"
+
+msgid "VAT due or VAT credit"
+msgstr "TVA due ou crédit de TVA"
+
+msgid "Energy excise"
+msgstr "Accise sur les énergies"
+
+msgid "Deductible"
+msgstr "Déductible"
+
+msgid "VAT Return Worksheet"
+msgstr "Feuille de travail de la déclaration de TVA"
+
+msgid "Amount to be allocated"
+msgstr "Montant à ventiler"
+
+msgid "Put it on a line of the form before you file the return."
+msgstr "Placez-le sur une ligne du formulaire avant de déposer la déclaration."
+
+msgid "Amounts prefilled by the DGFiP"
+msgstr "Montants préremplis par la DGFiP"
+
+msgid "Computed by Dokos"
+msgstr "Calculé par Dokos"
+
+msgid "DGFiP rule"
+msgstr "Règle DGFiP"
+
+msgid "Worksheet for review and archive. The VAT return is filed online, on impots.gouv.fr or through an EDI partner."
+msgstr "Feuille de travail pour la revue et l'archive. La déclaration de TVA se dépose en ligne, sur impots.gouv.fr ou par un partenaire EDI."
+
+msgid "SIE"
+msgstr "SIE"
+
+msgid "ROF"
+msgstr "ROF"
+
+msgid "Result"
+msgstr "Résultat"
+
+msgid "Control"
+msgstr "Contrôle"
+
+msgid "Blocking"
+msgstr "Bloquant"
+
+msgid "Side"
+msgstr "Sens"

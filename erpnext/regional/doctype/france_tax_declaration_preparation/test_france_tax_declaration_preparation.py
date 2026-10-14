@@ -2575,3 +2575,40 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 
 		opening = self.make_opening("2025-02-28")
 		self.assertRaises(frappe.ValidationError, render_cerfa, opening)
+
+	def test_the_worksheet_groups_the_lines_by_frame_of_the_form(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		declaration.append("manual_lines", {"line_code": "5B", "tax_amount": 60})
+		declaration.append("manual_lines", {"line_code": "A4", "base_amount": 5000, "source": "Prefilled"})
+		declaration.save()
+
+		worksheet = declaration.get_worksheet()
+		frames = {frame.key: frame for frame in worksheet.frames}
+		self.assertEqual(list(frames)[:1], ["B_due"])
+		due = {row.code: row for row in frames["B_due"].rows}
+		self.assertEqual((due["08"].paper_code, flt(due["08"].tax)), ("0207", 200.0))
+		self.assertTrue(due["5B"].is_manual)
+		self.assertTrue(due["16"].is_total)
+		self.assertEqual(flt(due["16"].tax), 260.0)
+		self.assertIn("result", frames)
+
+		# the DGFiP figure next to the one of Dokos
+		self.assertEqual(len(worksheet.prefilled), 1)
+		prefilled = worksheet.prefilled[0]
+		self.assertEqual((prefilled.code, prefilled.prefilled, prefilled.computed), ("A4", 5000.0, 0.0))
+		self.assertEqual(prefilled.difference, -5000.0)
+
+		self.assertTrue(worksheet.controls)
+		failed = [row.failed for row in worksheet.controls]
+		self.assertEqual(failed, sorted(failed, reverse=True), "failed controls come first")
+		self.assertIn(("Return", declaration.name), [(label, value) for label, value in worksheet.header])
+
+	def test_the_ca3_print_format_is_the_worksheet(self):
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+
+		html = frappe.get_print(DECLARATION, declaration.name, print_format="CA3")
+		self.assertIn("ca3-ws", html)
+		self.assertIn("0207", html)
+		self.assertIn(declaration.name, html)
