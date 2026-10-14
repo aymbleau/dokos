@@ -4308,6 +4308,9 @@ def make_purchase_invoice(**args):
 	pi.supplier_warehouse = args.supplier_warehouse or "_Test Warehouse 1 - _TC"
 	pi.cost_center = args.parent_cost_center
 	pi.credit_to = args.credit_to
+	if args.credit_to:
+		# @dokos: set_missing_values only derives the currency when it derives credit_to
+		pi.party_account_currency = frappe.get_cached_value("Account", args.credit_to, "account_currency")
 
 	bundle_id = None
 	if not args.use_serial_batch_fields and (args.get("batch_no") or args.get("serial_no")):
