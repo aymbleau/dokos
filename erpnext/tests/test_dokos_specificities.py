@@ -728,6 +728,9 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - PCV validates the currency of closing_account_head_loss too (FEC 120/129 routing,
   commit 6100f9107f); PR #57811 pasted before_submit over the tail of
   check_closing_account_currency and ate it, untagged   -> HERE (TestDokosFranceRegional)
+- PCV keeps the closing_account_head_loss field in its JSON (FEC 120/129 routing);
+  PR #60170 resolved a field_order conflict with -Xtheirs and replaced it with
+  stock_value_difference while the controller still read it  -> HERE (TestDokosFranceRegional)
 - End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
 - france/setup.py keeps the enqueue seeding the 20 default Journal Entry Templates
   (the generator module is pure-dokos; only the CALL SITE can be clobbered, and

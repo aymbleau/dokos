@@ -127,6 +127,39 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			currencies["129 - Loss"] = "EUR"
 			pcv_module.PeriodClosingVoucher.check_closing_account_currency(doc)
 
+	def test_pcv_keeps_the_loss_closing_account_field(self):
+		"""@dokos: Period Closing Voucher keeps ``closing_account_head_loss`` in its schema.
+
+		The FEC 120/129 routing (commit 6100f9107f) reads it in the controller and in
+		``regional/france/opening_balances.py``. The port of PR #60170 resolved a JSON conflict
+		with -Xtheirs and replaced the field with upstream's ``stock_value_difference``. The JSON
+		has no ``@dokos`` marker and the controller still uses the field, so loss-making
+		periods closed silently onto compte 120. Reads the JSON from disk: a meta-based check
+		stays green on a site that has not migrated yet."""
+		import json
+
+		path = frappe.get_app_path(
+			"erpnext", "accounts", "doctype", "period_closing_voucher", "period_closing_voucher.json"
+		)
+		with open(path) as f:
+			schema = json.load(f)
+
+		fields = {f["fieldname"]: f for f in schema["fields"]}
+		self.assertIn(
+			"closing_account_head_loss",
+			fields,
+			"@dokos: closing_account_head_loss dropped from period_closing_voucher.json",
+		)
+		self.assertEqual(fields["closing_account_head_loss"]["fieldtype"], "Link")
+		self.assertEqual(fields["closing_account_head_loss"]["options"], "Account")
+		order = schema["field_order"]
+		self.assertIn("closing_account_head_loss", order)
+		self.assertEqual(
+			order.index("closing_account_head_loss"),
+			order.index("closing_account_head") + 1,
+			"@dokos: closing_account_head_loss must follow closing_account_head in field_order",
+		)
+
 	def test_france_setup_enqueues_journal_entry_templates(self):
 		"""@dokos: regional/france/setup.py must keep seeding the default JE templates.
 

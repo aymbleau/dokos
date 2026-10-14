@@ -15,6 +15,7 @@
   "amended_from",
   "column_break1",
   "closing_account_head",
+  "closing_account_head_loss",
   "stock_value_difference",
   "gle_processing_status",
   "remarks",
@@ -77,6 +78,13 @@
    "oldfieldtype": "Link",
    "options": "Account",
    "reqd": 1
+  },
+  {
+   "description": "Optional — account for net loss (e.g. 129 — Perte de l'exercice). If not set, Closing Account Head is used with a warning.",
+   "fieldname": "closing_account_head_loss",
+   "fieldtype": "Link",
+   "label": "Closing Account Head (Loss)",
+   "options": "Account"
   },
   {
    "depends_on": "eval:doc.stock_value_difference",
