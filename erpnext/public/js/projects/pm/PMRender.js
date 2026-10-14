@@ -73,6 +73,43 @@ export function formatMinutes(minutes) {
 	return rest ? `${sign}${hours}h${String(rest).padStart(2, "0")}` : `${sign}${hours}h`;
 }
 
+/**
+ * @dokos: `formatMinutes` for a narrow cell: from 10 hours on, rounded to the hour
+ * ("44h54" → "45h"); the exact value goes in the tooltip.
+ * @param {number} minutes
+ */
+export function formatMinutesShort(minutes) {
+	minutes = Math.round(Number(minutes) || 0);
+	if (Math.abs(minutes) < 600) return formatMinutes(minutes);
+	return formatMinutes(Math.sign(minutes) * Math.round(Math.abs(minutes) / 60) * 60);
+}
+
+/**
+ * @dokos: load level of `load` against `capacity` (minutes): "over" above 100 %, "high"
+ * above 90 %, else "ok". A load with no capacity is over.
+ */
+export function loadLevel(load, capacity) {
+	const ratio = capacity ? load / capacity : load ? 2 : 0;
+	return { ratio, level: ratio > 1 ? "over" : ratio > 0.9 ? "high" : "ok" };
+}
+
+/**
+ * @dokos: what is left of `capacity` after `load` (minutes): "Remaining 3h" or "Over by 2h59".
+ * @param {number} load
+ * @param {number} capacity
+ * @param {(minutes: number) => string} [format]
+ * @returns {{remaining: number, level: string, text: string}}
+ */
+export function remainingText(load, capacity, format = formatMinutes) {
+	const remaining = (capacity || 0) - (load || 0);
+	const { level } = loadLevel(load, capacity);
+	const text =
+		remaining < 0
+			? __("Over by {0}", [format(-remaining)], "PM View")
+			: __("Remaining {0}", [format(remaining)], "PM View");
+	return { remaining, level, text };
+}
+
 /** @dokos: "12h" / "7.5h" from a number of hours. */
 export function formatHours(hours) {
 	const value = Math.round((Number(hours) || 0) * 100) / 100;

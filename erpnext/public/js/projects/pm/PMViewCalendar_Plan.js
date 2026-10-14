@@ -25,11 +25,14 @@ import {
 	formatDayRange,
 	formatHours,
 	formatMinutes,
+	formatMinutesShort,
 	groupProjectsByType,
 	h,
 	icon,
+	loadLevel,
 	overMark,
 	projectStatusPill,
+	remainingText,
 	renderChip,
 	safeBoldHtml,
 	swatch,
@@ -65,6 +68,8 @@ const resourceId = {
 };
 
 const kindOf = (resource) => resource?.extendedProps?.kind;
+/** @dokos: sum of the minutes of a `{day: minutes}` map. */
+const sumValues = (perDay) => Object.values(perDay || {}).reduce((sum, minutes) => sum + (minutes || 0), 0);
 const addDays = (date, days) => moment(date, "YYYY-MM-DD").add(days, "days").format("YYYY-MM-DD");
 const datePart = (value) => (value ? String(value).slice(0, 10) : null);
 /** Whole days between two local midnights (rounded: a DST day lasts 23 or 25 hours). */
@@ -425,7 +430,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 						kind: "team",
 						employee: emp,
 						extra: extra.has(emp.employee),
-						minutes: Object.values(payload.load?.[emp.employee] || {}).reduce((a, b) => a + b, 0),
+						minutes: sumValues(payload.load?.[emp.employee]),
+						capacity: sumValues(payload.capacity?.[emp.employee]), // @dokos: remaining capacity
 					},
 				});
 			}
@@ -903,7 +909,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				h("span", { class: "pm-cell-title", text: __("Team load", null, "PM View") }),
 				h("span", {
 					class: "pm-cell-sub",
-					text: __("Assigned / available (holidays and leave applied)", null, "PM View"),
+					text: __("Remaining · assigned (holidays and leave applied)", null, "PM View"),
 				})
 			)
 		);
@@ -1117,18 +1123,46 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			}
 			case "employee":
 			case "taskemployee":
-			case "team":
 				return text(formatMinutes(props.minutes));
+			case "team":
+				return this.renderPlannedLoad(props.minutes, props.capacity);
 			case "task":
 				return text(props.task.expected_time ? formatHours(props.task.expected_time) : "");
 			case "load": {
 				const totals = Object.values(this.payload ? this.teamLoad(this.payload) : {});
 				const load = totals.reduce((sum, t) => sum + t.load, 0);
-				return text(formatMinutes(load), "pm-planned-main");
+				const capacity = totals.reduce((sum, t) => sum + t.capacity, 0);
+				return this.renderPlannedLoad(load, capacity);
 			}
 			default:
 				return text("");
 		}
+	}
+
+	/** @dokos: "Planned" cell of the Team load rows: the assigned total, what is left of the
+	 * capacity over the period and a bar colored by load level. */
+	renderPlannedLoad(load, capacity) {
+		const { ratio } = loadLevel(load, capacity);
+		const { level, text: remaining } = remainingText(load, capacity);
+		const main = formatMinutes(load);
+		return h(
+			"div",
+			{ class: ["pm-planned-stack", "pm-planned-load", `pm-level--${level}`] },
+			h("span", { class: "pm-planned pm-planned-main", text: main, title: main }),
+			h("span", {
+				class: "pm-planned pm-planned-sub pm-planned-remaining",
+				text: remaining,
+				title: remaining,
+			}),
+			h(
+				"span",
+				{ class: "pm-bar pm-planned-bar", attrs: { "aria-hidden": "true" } },
+				h("span", {
+					class: "pm-bar-fill",
+					style: { width: `${Math.min(100, Math.round(ratio * 100))}%` },
+				})
+			)
+		);
 	}
 
 	toggleProject(project, expanded, rowId = resourceId.project(project)) {
@@ -1165,7 +1199,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				return {
 					domNodes: [
 						props.capacity || props.load
-							? this.renderRatio(props.load, props.capacity, "pm-load-body", true)
+							? this.renderLoad(props.load, props.capacity)
 							: h("span"),
 					],
 				};
@@ -1197,8 +1231,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 	/** "14h" + a bar, or "32h / 40h" + a bar colored by load level. */
 	renderRatio(load, capacity, cls, withCapacity = false) {
-		const ratio = capacity ? load / capacity : load ? 2 : 0;
-		const level = ratio > 1 ? "over" : ratio > 0.9 ? "high" : "ok";
+		const { ratio, level } = loadLevel(load, capacity);
 		const label = withCapacity
 			? `${formatMinutes(load)} / ${formatMinutes(capacity)}`
 			: formatMinutes(load);
@@ -1206,6 +1239,35 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			"div",
 			{ class: [cls, `pm-level--${level}`] },
 			h("span", { class: "pm-ratio-label" }, level === "over" ? overMark() : null, label),
+			h(
+				"span",
+				{ class: "pm-bar", attrs: { "aria-hidden": "true" } },
+				h("span", {
+					class: "pm-bar-fill",
+					style: { width: `${Math.min(100, Math.round(ratio * 100))}%` },
+				})
+			)
+		);
+	}
+
+	/**
+	 * @dokos: a Team load day cell, narrow enough for the 2-week and month columns: what is
+	 * left of the capacity ("3h", "▲ -2h59") above the assigned load (hidden in the month view),
+	 * then a bar colored by load level. The exact values are in the tooltip.
+	 */
+	renderLoad(load, capacity) {
+		const { ratio, level } = loadLevel(load, capacity);
+		const remaining = capacity - load;
+		return h(
+			"div",
+			{ class: ["pm-load-body", `pm-level--${level}`] },
+			h(
+				"span",
+				{ class: "pm-load-remaining" },
+				level === "over" ? overMark(false) : null,
+				formatMinutesShort(remaining)
+			),
+			h("span", { class: "pm-load-assigned", text: formatMinutesShort(load) }),
 			h(
 				"span",
 				{ class: "pm-bar", attrs: { "aria-hidden": "true" } },
@@ -1241,6 +1303,16 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				[...summary, formatDayRange(ymd(event.start), ymd(last))].filter(Boolean).join(", ")
 			);
 			el.setAttribute("aria-haspopup", "dialog");
+		} else if (props.kind === "load" && (props.load || props.capacity)) {
+			// @dokos: the exact values behind the rounded ones of the cell
+			const label = [
+				formatDay(ymd(event.start), "weekdayDayMonth"),
+				__("Assigned {0}", [formatMinutes(props.load)], "PM View"),
+				__("Available {0}", [formatMinutes(props.capacity)], "PM View"),
+				remainingText(props.load, props.capacity).text,
+			].join(" · ");
+			el.title = label;
+			el.setAttribute("aria-label", label);
 		}
 	}
 
