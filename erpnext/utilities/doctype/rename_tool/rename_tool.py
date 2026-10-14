@@ -30,13 +30,14 @@ class RenameTool(Document):
 @frappe.whitelist()
 @deprecated
 def get_doctypes():
-	return sorted(
-		frappe.db.sql_list(
-			"""select name from tabDocType
-		where allow_rename=1 and module!='Core' order by name"""
-		),
-		key=lambda x: _(x),
-	)
+	# The Rename Tool page is System-Manager-only and its sibling upload() already checks; this listed
+	# every renameable doctype on the site to any caller.
+	frappe.has_permission("Rename Tool", throw=True)
+
+	doctypes = frappe.get_all("DocType", filters={"allow_rename": 1, "module": ["!=", "Core"]}, pluck="name")
+	# @dokos: sort by the translated label so the dropdown is alphabetical in the user's language
+	# (an order_by="name" in the query would sort by the untranslated identifier instead)
+	return sorted(doctypes, key=lambda x: _(x))
 
 
 @frappe.whitelist()

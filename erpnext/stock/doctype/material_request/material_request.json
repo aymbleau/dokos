@@ -481,6 +481,11 @@
   {
    "role": "Maintenance User",
    "select": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Manufacturing Manager"
   }
  ],
  "quick_entry": 1,

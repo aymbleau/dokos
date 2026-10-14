@@ -13,6 +13,10 @@ from ofxtools.Parser import OFXTree
 
 @frappe.whitelist()
 def upload_ofx_bank_statement() -> dict | None:  # @dokos
+	# Parsing a statement is the first step of creating Bank Transactions from it, so that is the
+	# right to require.
+	frappe.has_permission("Bank Transaction", "create", throw=True)
+
 	ofx_parser = OFXTree()
 	columns = [
 		{
@@ -72,6 +76,10 @@ def make_transaction_row(stmt, transaction, currency=None):  # @dokos
 
 @frappe.whitelist()
 def upload_csv_bank_statement() -> dict:
+	# @dokos: CSV twin of upload_ofx_bank_statement (upstream has neither), so it gets the same
+	# guard upstream put on its single upload_bank_statement.
+	frappe.has_permission("Bank Transaction", "create", throw=True)
+
 	if frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"csv"):
 		from frappe.utils.csvutils import read_csv_content
 
@@ -100,10 +108,17 @@ def upload_csv_bank_statement() -> dict:
 	return {"columns": columns, "data": data}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_bank_entries(columns: str, data: str, bank_account: str, upload_type: str | None = None):
+	# @dokos: dokos adds OFX import alongside CSV, dispatched via upload_type. Upstream has
+	# no upload_type/OFX path — do not drop this signature or the get_header_mapping dispatch.
 	if not upload_type:
 		frappe.throw(_("Please upload a file first"))
+
+	# insert()/submit() enforce this per document, but only after the loop has read each Bank Account
+	# and written an Error Log per rejected row. Check once up front.
+	frappe.has_permission("Bank Transaction", "create", throw=True)
+	frappe.has_permission("Bank Account", doc=bank_account, throw=True)
 
 	header_map = get_header_mapping(columns, bank_account, upload_type)  # @dokos
 	if not header_map:

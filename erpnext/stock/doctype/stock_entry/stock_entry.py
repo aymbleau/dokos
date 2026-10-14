@@ -37,7 +37,7 @@ from erpnext.stock.get_item_details import (
 	get_default_cost_center,
 )
 from erpnext.stock.stock_ledger import get_previous_sle, get_valuation_rate, make_sl_entries
-from erpnext.stock.utils import get_combine_datetime, get_incoming_rate
+from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime
 
 from .stock_entry_handler.disassemble import DisassembleStockEntry
 from .stock_entry_handler.manufacturing import (
@@ -799,7 +799,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 			if d.s_warehouse:
 				if reset_outgoing_rate:
 					args = self.get_args_for_incoming_rate(d)
-					rate = get_incoming_rate(args, raise_error_if_no_rate)
+					rate = _get_incoming_rate(args, raise_error_if_no_rate)
 					if rate >= 0:
 						d.basic_rate = rate
 
@@ -2230,12 +2230,16 @@ def get_uom_details(item_code: str, uom: str, qty: float | None):
 	return ret
 
 
-@frappe.whitelist()
+@frappe.whitelist()  # nosemgrep  (overusing-args: pre-existing signature, resurfaced by the diff scan)
 def get_warehouse_details(args: str | dict):
 	if isinstance(args, str):
 		args = json.loads(args)
 
 	args = frappe._dict(args)
+
+	# Restored explicitly: inherited from get_incoming_rate until it was split into a guarded wrapper
+	# and the unguarded _get_incoming_rate this now calls. `select` -- desk roles hold no Item read.
+	frappe.has_permission("Item", ptype="select", throw=True)
 
 	ret = {}
 	if args.warehouse and args.item_code:
@@ -2247,6 +2251,6 @@ def get_warehouse_details(args: str | dict):
 		)
 		ret = {
 			"actual_qty": get_previous_sle(args).get("qty_after_transaction") or 0,
-			"basic_rate": get_incoming_rate(args),
+			"basic_rate": _get_incoming_rate(args),
 		}
 	return ret
