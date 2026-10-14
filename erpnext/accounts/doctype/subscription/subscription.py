@@ -507,6 +507,39 @@ def restart_subscription(name: str) -> None:
 	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
 	subscription.restart_subscription()
 
+	@frappe.whitelist()
+	def process(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		To be called by task periodically. It checks the subscription and takes appropriate action
+		as need be. It calls either of these methods depending the `Subscription` status:
+		1. `process_for_active`
+		2. `process_for_past_due`
+		"""
+		if not self.is_current_invoice_generated(
+			self.next_billing_period_start, self.next_billing_period_end
+		) and self.can_generate_new_invoice(posting_date):
+			self.generate_invoice(posting_date=posting_date)
+			if self.end_date:
+				next_start = add_days(self.next_billing_period_end, 1)
+
+				if getdate(next_start) > getdate(self.end_date):
+					if self.cancel_at_period_end:
+						self.cancel_subscription()
+					else:
+						self.set_subscription_status(posting_date=posting_date)
+
+					self.save()
+					return
+			self.update_subscription_period(add_days(self.next_billing_period_end, 1))
+		elif posting_date and getdate(posting_date) > getdate(self.next_billing_period_end):
+			if not (self.end_date and getdate(self.next_billing_period_end) >= getdate(self.end_date)):
+				self.update_subscription_period()
+
+		if self.cancel_at_period_end and (
+			getdate(posting_date) >= getdate(self.next_billing_period_end)
+			or (self.end_date and getdate(posting_date) >= getdate(self.end_date))
+		):
+			self.cancel_subscription()
 
 @frappe.whitelist()
 def get_subscription_updates(name: str) -> None:
@@ -543,13 +576,21 @@ def get_subscription_plan(plan: str) -> list[dict]:
 	]
 
 
-def set_plan_dimensions(plan: SubscriptionPlan, line: dict) -> dict:
-	# An empty plan line takes the plan's own values
-	for field in get_dimension_fields():
-		if not line.get(field) and plan.get(field):
-			line[field] = plan.get(field)
+		if self.end_date and getdate(_current_start_date) > getdate(self.end_date):
+			return True
 
-	return line
+		invoice = self.current_invoice
+		if invoice:
+			if invoice.get("from_date"):
+				return getdate(invoice.from_date) == getdate(_current_start_date)
+			elif invoice.get("posting_date"):
+				return (
+					getdate(_current_start_date)
+					<= getdate(invoice.posting_date)
+					<= getdate(_current_end_date)
+				)
+
+		return False
 
 
 @frappe.whitelist()
@@ -710,6 +751,96 @@ def update_subscription_state(doc: SalesInvoice, method: str | None = None) -> N
 		):
 			subscription.set_state("sales_invoice", doc.name)
 
+		credited = {
+			invoice.return_against
+			for invoice in invoices
+			if invoice.is_return and invoice.docstatus == 1 and invoice.return_against
+		}
+
+		periods = [
+			{
+				"period_start": str(invoice.from_date),
+				"period_end": str(invoice.to_date),
+				"invoice": invoice.name,
+				"amount": flt(invoice.grand_total),
+				"status": self._heatmap_status(invoice, invoice.name in credited),
+			}
+			for invoice in invoices
+			if not invoice.is_return and invoice.from_date and invoice.to_date
+		]
+
+		return [*periods, *self._planned_periods(periods)]
+
+	def _heatmap_status(self, invoice: dict, is_credited: bool) -> str:
+		if invoice.docstatus == 2:
+			return "cancelled"
+		if is_credited:
+			return "refunded"
+		if invoice.status == INVOICE_PAID:
+			return "paid"
+		if invoice.due_date and getdate(invoice.due_date) < getdate(nowdate()):
+			return "overdue"
+		return "unpaid"
+
+	def _planned_periods(self, invoiced_periods: list[dict]) -> list[dict]:
+		invoiced = {(period["period_start"], period["period_end"]) for period in invoiced_periods}
+		planned = []
+		for start, end in self._upcoming_periods():
+			if start and end and (str(start), str(end)) not in invoiced:
+				planned.append(
+					{
+						"period_start": str(start),
+						"period_end": str(end),
+						"invoice": None,
+						"amount": 0.0,
+						"status": "planned",
+					}
+				)
+		return planned
+
+	def _upcoming_periods(self) -> list[tuple]:
+		"""The open billing period and the one immediately after it."""
+		if not (self.next_billing_period_start and self.next_billing_period_end):
+			return []
+
+		if self.end_date and getdate(self.next_billing_period_start) > getdate(self.end_date):
+			return []
+
+		open_period = (self.next_billing_period_start, self.next_billing_period_end)
+		after_start = add_days(self.next_billing_period_end, 1)
+
+		if self.end_date and getdate(after_start) > getdate(self.end_date):
+			return [open_period]
+
+		after_end = self.get_current_invoice_end(after_start)
+		return [open_period, (after_start, after_end)]
+
+	def _heatmap_cell(self, day: date, periods: list[dict]) -> dict:
+		for period in periods:
+			if getdate(period["period_start"]) <= day <= getdate(period["period_end"]):
+				return {"date": str(day), **period}
+
+		return {
+			"date": str(day),
+			"status": "planned",
+			"invoice": None,
+			"amount": 0.0,
+			"period_start": None,
+			"period_end": None,
+		}
+
+
+def is_prorate() -> int:
+	return cint(frappe.db.get_single_value("Subscription Settings", "prorate"))
+
+
+def get_prorata_factor(
+	period_end: DateTimeLikeObject,
+	period_start: DateTimeLikeObject,
+	is_prepaid: int | None = None,
+) -> int | float:
+	if is_prepaid:
+		return 1
 
 def reopen_credited_future_period(doc: SalesInvoice, method: str | None = None) -> None:
 	"""Make a subscription period billable again after a credit note on the order billed
