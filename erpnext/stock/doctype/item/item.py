@@ -1612,11 +1612,21 @@ def set_item_default(item_code, company, fieldname, value):
 
 @frappe.whitelist()
 def get_item_details(item_code: str, company: str | None = None):
+	# The whitelisted entry point authorises; _get_item_details does not. Deliberately not an
+	# `ignore_permissions` argument: this is whitelisted, so a caller could pass it and skip the check.
+	return _get_item_details(item_code, company, ignore_permissions=False)
+
+
+def _get_item_details(item_code: str, company: str | None = None, ignore_permissions: bool = True):
+	doc = frappe.get_cached_doc("Item", item_code)
+	if not ignore_permissions:
+		# the whole Item document is returned below, so the record itself has to be authorised.
+		doc.check_permission()
+
 	out = frappe._dict()
 	if company:
 		out = get_item_defaults(item_code, company) or frappe._dict()
 
-	doc = frappe.get_cached_doc("Item", item_code)
 	out.update(doc.as_dict())
 
 	return out
@@ -1758,8 +1768,7 @@ def get_item_prices(
 	Returns ``has_more_by_price_list`` (one flag per requested price list) instead of the
 	scalar ``has_more`` in that branch.
 	"""
-	if not frappe.has_permission("Item Price", "read"):
-		frappe.throw(_("Not permitted"), frappe.PermissionError)
+	frappe.has_permission("Item Price", "read", throw=True)
 	today = getdate()
 
 	# @dokos: a plain `frappe.call` JSON-stringifies array args client-side, so `price_lists`
@@ -1791,6 +1800,16 @@ def get_item_prices(
 		.where(ItemPrice.docstatus != 2)
 		.where((ItemPrice.valid_upto.isnull()) | (ItemPrice.valid_upto >= today))
 	)
+
+	# Record-level scoping (upstream #59284 moved this to get_list): otherwise a caller restricted
+	# to one Price List sees every party's negotiated rate. @dokos: applied as query-builder criteria
+	# because the dashboard's per-price-list UNION ALL below cannot be expressed through get_list.
+	from frappe.database.query import Engine
+
+	engine = Engine()
+	engine.get_query("Item Price", ignore_permissions=False, db_query_compat=True)
+	if (permission_condition := engine.get_permission_conditions("Item Price", ItemPrice)) is not None:
+		base_query = base_query.where(permission_condition)
 
 	# @dokos: filter by the owning document so the shared dashboard can drive Item/Customer/Supplier.
 	if doctype == "Supplier" and docname:

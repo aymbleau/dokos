@@ -603,3 +603,4 @@ erpnext.patches.v16_0.disable_add_total_row_in_trends_reports
 erpnext.patches.v16_0.set_user_on_timesheets
 erpnext.patches.v16_0.enable_serial_no_wise_valuation
 erpnext.patches.v16_0.enable_book_stock_expense_gl_entries
+erpnext.patches.v16_0.mirror_select_perms_to_custom_docperm
