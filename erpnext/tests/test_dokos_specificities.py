@@ -158,6 +158,8 @@ Bank statement import (CSV + OFX)
 - create_bank_entries keeps upload_type param (CSV/OFX dispatch) -> HERE (TestDokosBankStatementUpload)
 - get_csv_header_mapping helper + get_header_mapping dispatch    -> HERE (TestDokosBankStatementUpload)
 - duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
+- Plaid automatic_synchronization keeps cint() on the settings flags (ft-pr-59964 dropped the
+  cint import under the call site)                                 -> HERE (TestDokosPlaidAutomaticSync)
 - bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - upload_ofx_bank_statement stays whitelisted (BankTransactionImporter.vue OFX path; PR #59100
@@ -1056,6 +1058,7 @@ from erpnext.tests.dokos_specificities.bank_reconciliation import (
 from erpnext.tests.dokos_specificities.bank_statement import (
 	TestDokosBankStatementUpload,
 	TestDokosBankTransactionRewriteIntegrity,
+	TestDokosPlaidAutomaticSync,
 )
 from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosErpnextBundleImports,
@@ -1330,6 +1333,7 @@ __all__ = [
 	"TestDokosPeriodListDefaultFiscalYear",
 	"TestDokosPermissionScopingPort",
 	"TestDokosPerpetualInventoryDefault",
+	"TestDokosPlaidAutomaticSync",
 	"TestDokosPlanningFields",
 	"TestDokosPortalRoleMessageTranslation",
 	"TestDokosPostgresQueryParity",

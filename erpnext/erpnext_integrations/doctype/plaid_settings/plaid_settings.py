@@ -7,6 +7,7 @@ import frappe
 from frappe import _
 from frappe.desk.doctype.tag.tag import add_tag
 from frappe.model.document import Document
+from frappe.model.naming import append_number_if_name_exists
 from frappe.utils import add_months, cint, formatdate, getdate, sbool, today
 from plaid.errors import ItemError
 
@@ -96,9 +97,8 @@ def add_bank_accounts(response: str | dict, bank: str | dict, company: str):
 		if not acc_subtype:
 			add_account_subtype(account["subtype"])
 
-		existing_bank_account = frappe.db.exists(
-			"Bank Account", {"account_name": account["name"], "bank": bank["bank_name"]}
-		)
+		bank_account_name = "{} - {}".format(account["name"], bank["bank_name"])
+		existing_bank_account = get_existing_bank_account(account["id"], bank_account_name, company)
 
 		if not existing_bank_account:
 			try:
@@ -129,7 +129,7 @@ def add_bank_accounts(response: str | dict, bank: str | dict, company: str):
 						"company": company,
 					}
 				)
-				new_account.insert()
+				new_account.insert(set_name=append_number_if_name_exists("Bank Account", bank_account_name))
 
 				result.append(new_account.name)
 
@@ -177,6 +177,15 @@ def add_bank_accounts(response: str | dict, bank: str | dict, company: str):
 	return result
 
 
+def get_existing_bank_account(integration_id: str, bank_account_name: str, company: str) -> str | None:
+	"""Return the company's Bank Account already linked to this Plaid account, or one with the same name."""
+	return frappe.db.get_value(
+		"Bank Account", {"integration_id": integration_id, "company": company}
+	) or frappe.db.get_value(
+		"Bank Account", {"name": bank_account_name, "is_company_account": 1, "company": company}
+	)
+
+
 def add_account_type(account_type):
 	try:
 		frappe.get_doc({"doctype": "Bank Account Type", "account_type": account_type}).insert()
@@ -216,8 +225,15 @@ def sync_transactions(bank: str, bank_account: str):
 				try:
 					result += new_bank_transaction(transaction)
 				except Exception:
+					# skip the row so one bad transaction does not block the rest of the account's sync
 					frappe.db.rollback(save_point="plaid_sync_txn")
-					raise
+					frappe.log_error(
+						_("Plaid transaction {0} could not be imported").format(
+							transaction.get("transaction_id")
+						),
+						reference_doctype="Bank Account",
+						reference_name=bank_account,
+					)
 
 		if result:
 			last_transaction_date = frappe.db.get_value("Bank Transaction", result.pop(), "date")
@@ -318,6 +334,8 @@ def new_bank_transaction(transaction):
 def automatic_synchronization():
 	settings = frappe.get_doc("Plaid Settings", "Plaid Settings")
 
+	# @dokos: the fork keeps cint() here; upstream compares the raw values, so a port that takes
+	# upstream's frappe.utils import line drops cint and this scheduled job raises NameError
 	if cint(settings.enabled) == 1 and cint(settings.automatic_sync) == 1:
 		enqueue_synchronization()
 
@@ -327,7 +345,9 @@ def enqueue_synchronization():
 	frappe.has_permission("Plaid Settings", throw=True)
 
 	plaid_accounts = frappe.get_all(
-		"Bank Account", filters={"integration_id": ["!=", ""]}, fields=["name", "bank"]
+		"Bank Account",
+		filters={"integration_id": ["!=", ""], "disabled": 0, "is_company_account": 1},
+		fields=["name", "bank"],
 	)
 
 	for plaid_account in plaid_accounts:

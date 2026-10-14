@@ -90,3 +90,23 @@ class TestDokosBankTransactionRewriteIntegrity(ERPNextTestSuite):
 		)
 		pe = bank_transaction.make_new_document("Payment Entry", None)
 		self.assertEqual(pe.doctype, "Payment Entry")
+
+
+class TestDokosPlaidAutomaticSync(ERPNextTestSuite):
+	"""@dokos: automatic_synchronization reads the Plaid Settings flags through cint(); upstream
+	compares the raw values. ft-pr-59964 took upstream's frappe.utils import line and dropped
+	cint while the call site stayed -> NameError on every run of the scheduled Plaid sync."""
+
+	def test_automatic_synchronization_enqueues_on_truthy_flags(self):
+		from unittest.mock import patch
+
+		from erpnext.erpnext_integrations.doctype.plaid_settings import plaid_settings
+
+		settings = frappe._dict(enabled="1", automatic_sync="1")
+		with (
+			patch.object(plaid_settings.frappe, "get_doc", return_value=settings),
+			patch.object(plaid_settings, "enqueue_synchronization") as enqueue,
+		):
+			plaid_settings.automatic_synchronization()
+
+		enqueue.assert_called_once()
