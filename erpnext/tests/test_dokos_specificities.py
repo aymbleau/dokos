@@ -643,6 +643,12 @@ Stock ledger: internal-transfer legs (erpnext/stock/stock_ledger.py)
   reverted it to Stock Entry only and left a call to the deleted
   is_outward_internal_transfer_leg                                       -> HERE (TestDokosInternalTransferLegs)
 
+Valuation rate entry point (erpnext/stock/get_item_details.py)
+- `get_valuation_rate` is the guarded whitelisted endpoint (Item read + Company select,
+  upstream #59284/#59562); `set_valuation_rate` calls the unguarded `_get_valuation_rate`
+  for the item and each Product Bundle component. The #59562 port (!13026) brought the
+  split without the caller switch and dropped the endpoint's type hints   -> HERE (TestDokosValuationRateEntryPoint)
+
 Request for Quotation supplier portal (erpnext/buying/doctype/request_for_quotation/request_for_quotation.py)
 - `add_items` skips zero-qty rows unless Buying Settings
   `allow_zero_qty_in_supplier_quotation` is on. The port of #59855 (!12952) kept the
@@ -10234,3 +10240,46 @@ class TestDokosPermissionScopingPort(ERPNextTestSuite):
 			0 <= guard < call,
 			"CRMActivities.refresh must return before calling get_open_activities on an unsaved form",
 		)
+
+
+class TestDokosValuationRateEntryPoint(ERPNextTestSuite):
+	"""@dokos: only the whitelisted `get_valuation_rate` checks permissions.
+
+	`set_valuation_rate` runs inside every `get_item_details` call and values each Product Bundle
+	component. A caller entitled to the bundle is not necessarily entitled to each component, so
+	it must use the unguarded `_get_valuation_rate`. The #59562 port (!13026) kept the guarded
+	call there and dropped the endpoint's type hints.
+	"""
+
+	def test_set_valuation_rate_skips_the_guarded_endpoint(self):
+		from erpnext.stock import get_item_details as gid
+
+		bundle = types.SimpleNamespace(
+			items=[
+				types.SimpleNamespace(item_code="COMP-A", qty=2),
+				types.SimpleNamespace(item_code="COMP-B", qty=1),
+			]
+		)
+		out = frappe._dict(warehouse="_Test Warehouse - _TC")
+		ctx = frappe._dict(item_code="BUNDLE", company="_Test Company")
+		with (
+			patch.object(gid, "get_valuation_rate", side_effect=frappe.PermissionError),
+			patch.object(gid, "_get_valuation_rate", return_value={"valuation_rate": 10}),
+			patch(
+				"erpnext.stock.doctype.packed_item.packed_item.get_product_bundle_name",
+				return_value="BUNDLE",
+			),
+			patch.object(frappe, "get_cached_doc", return_value=bundle),
+			patch.object(frappe, "get_cached_value", return_value=0),
+		):
+			gid.set_valuation_rate(out, ctx)
+
+		self.assertEqual(out.valuation_rate, 30)
+
+	def test_endpoint_keeps_its_type_hints(self):
+		from erpnext.stock.get_item_details import get_valuation_rate
+
+		hints = typing.get_type_hints(get_valuation_rate)
+		self.assertEqual(hints.get("item_code"), str)
+		self.assertEqual(hints.get("company"), str)
+		self.assertEqual(hints.get("warehouse"), str | None)
