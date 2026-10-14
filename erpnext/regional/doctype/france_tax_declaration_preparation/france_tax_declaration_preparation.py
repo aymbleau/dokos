@@ -257,6 +257,12 @@ class FranceTaxDeclarationPreparation(Document):
 		"""The millésime of the CA3 that applies to the declared period."""
 		return get_form(FORM_CA3, self.period_end)
 
+	def get_worksheet(self):
+		"""What the print format CA3 shows: see :mod:`erpnext.regional.france.vat_worksheet`."""
+		from erpnext.regional.france.vat_worksheet import get_worksheet
+
+		return get_worksheet(self)
+
 	def validate_manual_lines(self):
 		"""A manual amount sits on a real box of the form, in the right column."""
 		form = self.get_form()
