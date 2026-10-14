@@ -56,6 +56,7 @@
   "column_break_filing",
   "filed_on",
   "filing_reference",
+  "filing_fingerprint",
   "correspondence",
   "follow_up_section",
   "journal_entry",
@@ -573,6 +574,14 @@
    "label": "Filing Reference"
   },
   {
+   "description": "SHA-256 of the declared data, written when the data file is exported. The same data always gives the same fingerprint.",
+   "fieldname": "filing_fingerprint",
+   "fieldtype": "Data",
+   "label": "Fingerprint of the Declared Data",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "description": "Cadre réservé à la correspondance: 5 lines of 512 characters at most.",
    "fieldname": "correspondence",
    "fieldtype": "Small Text",
@@ -635,7 +644,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-13 09:00:00.000000",
+ "modified": "2026-10-14 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Declaration Preparation",

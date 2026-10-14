@@ -41,6 +41,10 @@ DEFAULTS = frappe._dict(
 	vat_refund_threshold=float(DEFAULT_REFUND_THRESHOLD),
 	vat_previous_year_amount=0.0,
 	vat_lock_policy="Soft",
+	# the filer of the VAT return: no default, a company has to set them
+	vat_filing_siret=None,
+	vat_rof=None,
+	vat_sie=None,
 )
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
