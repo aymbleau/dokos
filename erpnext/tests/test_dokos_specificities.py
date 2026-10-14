@@ -643,6 +643,13 @@ Request for Quotation supplier portal (erpnext/buying/doctype/request_for_quotat
   `if ... or allow_zero_qty` line but dropped the setting read (NameError on every portal
   quotation) and dedented the body out of the `if`.                         -> HERE (TestDokosRFQPortalZeroQty)
 
+Naming series on the settings forms (upstream PR #54910 port)
+- Accounts / Buying / Selling / Stock Settings build their naming-series table with Dodock's
+  `frappe.ui.NamingSeriesController`. The erpnext copy of that dialog
+  (`erpnext.NamingSeries*`) is not bundled on v5-dev: Accounts Settings still called
+  `erpnext.NamingSeriesController` and Selling Settings `erpnext.NamingSeriesTable`,
+  so both forms threw on refresh                                              -> HERE (TestDokosSettingsNamingSeriesController)
+
 Quality Management (upstream PR #59872 port, MR !12965)
 - QualityProcedure.on_trash keeps its allow_root_deletion parameter (the
   super() call forwards it)                                                   -> HERE (TestDokosQualityManagement)
@@ -9504,6 +9511,27 @@ class TestDokosRFQPortalZeroQty(ERPNextTestSuite):
 				sq_doc = frappe.new_doc("Supplier Quotation")
 				add_items(sq_doc, "_Test Supplier", rfq, [dict(row) for row in posted])
 				self.assertEqual([row.request_for_quotation_item for row in sq_doc.items], expected)
+
+
+class TestDokosSettingsNamingSeriesController(ERPNextTestSuite):
+	"""@dokos: the naming-series helpers live in Dodock (``frappe.ui.NamingSeries*``); erpnext
+	JS must not call an ``erpnext.NamingSeries*`` class, which nothing defines on v5-dev."""
+
+	def test_settings_forms_use_the_framework_controller(self):
+		app = Path(frappe.get_app_path("erpnext"))
+		for doctype in ("accounts_settings", "buying_settings", "selling_settings", "stock_settings"):
+			module = next(app.glob(f"*/doctype/{doctype}/{doctype}.js"))
+			self.assertIn("new frappe.ui.NamingSeriesController(frm)", module.read_text(), module.name)
+
+	def test_no_erpnext_naming_series_reference(self):
+		app = Path(frappe.get_app_path("erpnext"))
+		offenders = [
+			str(path.relative_to(app))
+			for path in app.rglob("*.js")
+			if "node_modules" not in path.parts
+			and re.search(r"\berpnext\.NamingSeries\w*", path.read_text(errors="ignore"))
+		]
+		self.assertEqual(offenders, [], "erpnext.NamingSeries* is not defined on v5-dev")
 
 
 class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
