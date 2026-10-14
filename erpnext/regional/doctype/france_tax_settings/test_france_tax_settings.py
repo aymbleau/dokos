@@ -109,3 +109,13 @@ class TestFranceTaxSettings(ERPNextTestSuite):
 
 		doc = frappe.get_doc({"doctype": "France Tax Settings", "company": FOREIGN_COMPANY})
 		self.assertRaises(frappe.ValidationError, doc.insert)
+
+	def test_the_approval_number_of_the_edi_partner_has_seven_digits(self):
+		doc = get_or_create(COMPANY)
+		doc.vat_edi_partner_number = "12345"
+		self.assertRaises(frappe.ValidationError, doc.save)
+
+		doc = get_or_create(COMPANY)
+		doc.vat_edi_partner_number = " 123 4567 "
+		doc.save()
+		self.assertEqual(get_settings(COMPANY).vat_edi_partner_number, "1234567")

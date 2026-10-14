@@ -3,13 +3,15 @@
 
 """@dokos: the files of a declared French VAT return, attached to it.
 
-The data file and the facsimile are kept with the return, and the return keeps the fingerprint
-of the declared data: the archive shows what was filed, and a file can be checked against it.
+The data files (EDIFACT for the EDI partner, XML for the archive) and the facsimile are kept with
+the return, and the return keeps the fingerprint of the declared data: the archive shows what was
+filed, and a file can be checked against it.
 """
 
 import frappe
 from frappe import _
 
+from erpnext.regional.france.edi_tva.edifact import get_file_content as build_edifact
 from erpnext.regional.france.edi_tva.xml import build_xml
 from erpnext.regional.france.edi_tva.zones import get_fingerprint, get_zones
 from erpnext.regional.france.vat_cerfa import render_cerfa
@@ -27,6 +29,7 @@ def attach_data_files(doc) -> list[str]:
 	zones = get_zones(doc)
 	form_code = next(iter(zones.forms))
 	files = {
+		f"{doc.name}-{form_code}.edi": build_edifact(doc, zones),
 		f"{doc.name}-{form_code}.xml": build_xml(zones),
 		f"{doc.name}-{form_code}.pdf": render_cerfa(doc),
 	}

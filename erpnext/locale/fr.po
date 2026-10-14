@@ -90352,3 +90352,36 @@ msgstr "Empreinte des données déclarées"
 
 msgid "SHA-256 of the declared data, written when the data file is exported. The same data always gives the same fingerprint."
 msgstr "SHA-256 des données déclarées, écrite à l'export du fichier de données. Les mêmes données donnent toujours la même empreinte."
+
+msgid "EDI file"
+msgstr "Fichier EDI"
+
+msgid "Dokos writes the EDI-TVA file of a declared return. It does not send it: give the file to your accredited EDI partner, which signs and transmits it."
+msgstr "Dokos écrit le fichier EDI-TVA d'une déclaration déposée. Il ne l'envoie pas : remettez le fichier à votre partenaire EDI agréé, qui le signe et le transmet."
+
+msgid "Approval Number of the EDI Partner"
+msgstr "Numéro d'agrément du partenaire EDI"
+
+msgid "7-digit number given by the DGFiP to your EDI partner. Optional: the partner can fill it in."
+msgstr "Numéro à 7 chiffres attribué par la DGFiP à votre partenaire EDI. Facultatif : le partenaire peut le compléter."
+
+msgid "Bank Account for the VAT Payment"
+msgstr "Compte bancaire du paiement de la TVA"
+
+msgid "Account debited by the SEPA tele-payment of the VAT. It must be declared in the professional space of the company on impots.gouv.fr."
+msgstr "Compte débité par le télérèglement SEPA de la TVA. Il doit être déclaré dans l'espace professionnel de l'entreprise sur impots.gouv.fr."
+
+msgid "The approval number of the EDI partner has 7 digits."
+msgstr "Le numéro d'agrément du partenaire EDI comporte 7 chiffres."
+
+msgid "Invalid Approval Number"
+msgstr "Numéro d'agrément invalide"
+
+msgid "Set the IBAN and the BIC of bank account {0}: the VAT payment debits it."
+msgstr "Renseignez l'IBAN et le BIC du compte bancaire {0} : le paiement de la TVA le débite."
+
+msgid "The EDI file cannot hold zone {0}: segment {1}."
+msgstr "Le fichier EDI ne peut pas contenir la zone {0} : segment {1}."
+
+msgid "The correspondence text is too long for the EDI file: {0} characters at most."
+msgstr "Le texte de correspondance est trop long pour le fichier EDI : {0} caractères au plus."
