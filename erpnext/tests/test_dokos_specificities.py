@@ -147,6 +147,11 @@ Subscription
   (CustomFunction/Cast/Coalesce/Max/Substring) resolve, and a duplicate
   customer_name gets suffixed "Name - N" (Postgres/MariaDB branch)
                                                     -> HERE (TestDokosCustomerDuplicateNameSuffix)
+- Customer form keeps its fork tabs (Details, Activities, Notes, Payments, Pricing,
+  Selling Restrictions) and every field_order entry has a definition. Develop's port of
+  the upstream form cleanup (#55341, 7d31d6ee6b) re-imported customer.json and left
+  details_tab / pricing_tab / item_prices / selling restrictions / status in field_order
+  with no field behind them                                  -> HERE (TestDokosCustomerFormTabs)
 
 Manufacturing
 - quick_transfer_raw_materials / quick_create_finished_goods / quick_transfer_job_card_materials
@@ -5931,6 +5936,44 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		self.assertNotIn(
 			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
 		)
+
+
+class TestDokosCustomerFormTabs(ERPNextTestSuite):
+	"""@dokos: the Customer form carries fork tabs that upstream form re-exports do not know
+	about. Read the JSON itself so a clobbered re-import is caught without a migrate."""
+
+	FORK_FIELDS: typing.ClassVar[tuple[str, ...]] = (
+		"details_tab",
+		"activities_tab",
+		"open_activities_html",
+		"all_activities_html",
+		"notes_tab",
+		"notes_html",
+		"notes",
+		"mode_of_payment",
+		"payments_tab",
+		"payment_gateways_references",
+		"pricing_tab",
+		"item_prices",
+		"selling_restrictions_tab",
+		"selling_party_html",
+		"status",
+	)
+
+	def test_fork_tabs_are_defined_and_placed(self):
+		schema = TestDokosCustomerStatus._customer_schema()
+		defined = {df["fieldname"] for df in schema["fields"]}
+		order = schema["field_order"]
+		for fieldname in self.FORK_FIELDS:
+			self.assertIn(fieldname, defined, f"Customer.{fieldname} has no field definition")
+			self.assertIn(fieldname, order, f"Customer.{fieldname} is missing from field_order")
+		self.assertEqual(order[0], "details_tab", "the Details tab must open the Customer form")
+
+	def test_field_order_entries_all_defined(self):
+		schema = TestDokosCustomerStatus._customer_schema()
+		defined = {df["fieldname"] for df in schema["fields"]}
+		self.assertEqual([f for f in schema["field_order"] if f not in defined], [])
+		self.assertEqual(sorted(defined - set(schema["field_order"])), [])
 
 
 class TestDokosCustomerDuplicateNameSuffix(ERPNextTestSuite):
