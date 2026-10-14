@@ -1208,6 +1208,99 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		bo.load_from_db()
 		self.assertEqual(bo.items[0].ordered_qty, 5)
 
+	def test_payment_terms_counted_from_schedule_date(self):
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		po = create_purchase_order(do_not_save=True)
+		po.payment_terms_template = make_deposit_and_delivery_template()
+		required_by = add_days(po.transaction_date, 45)
+		po.schedule_date = required_by
+		for item in po.items:
+			item.schedule_date = required_by
+		po.save()
+
+		self.assertEqual(getdate(po.payment_schedule[0].due_date), getdate(po.transaction_date))
+		self.assertEqual(getdate(po.payment_schedule[1].due_date), getdate(add_days(required_by, 30)))
+
+		po.submit()
+		po.reload()
+		required_by = add_days(po.transaction_date, 60)
+		for item in po.items:
+			item.schedule_date = required_by
+		po.save()
+
+		po.reload()
+		self.assertEqual(getdate(po.payment_schedule[0].due_date), getdate(po.transaction_date))
+		self.assertEqual(getdate(po.payment_schedule[1].due_date), getdate(add_days(required_by, 30)))
+
+	def make_order_with_staggered_receipts(self):
+		"""Two lines of the same amount required on two dates, 30 % at order, 70 % 30 days after."""
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		po = create_purchase_order(do_not_save=True)
+		po.payment_terms_template = make_deposit_and_delivery_template()
+		second_line = po.items[0].as_dict(no_default_fields=True)
+		second_line.update({"item_code": "_Test Item 2", "item_name": None, "description": None})
+		po.append("items", second_line)
+		po.items[0].schedule_date = add_days(po.transaction_date, 30)
+		po.items[1].schedule_date = add_days(po.transaction_date, 60)
+		po.schedule_date = po.items[0].schedule_date
+		po.save()
+		return po
+
+	def test_payment_terms_have_one_row_per_schedule_date(self):
+		po = self.make_order_with_staggered_receipts()
+
+		self.assertEqual([flt(row.invoice_portion) for row in po.payment_schedule], [30.0, 35.0, 35.0])
+		self.assertEqual(
+			[getdate(row.due_date) for row in po.payment_schedule],
+			[getdate(add_days(po.transaction_date, days)) for days in (0, 60, 90)],
+		)
+		self.assertEqual(
+			flt(sum(row.payment_amount for row in po.payment_schedule), 2), flt(po.grand_total, 2)
+		)
+
+	def test_term_called_by_a_payment_request_is_not_split_again(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+
+		po = self.make_order_with_staggered_receipts()
+		po.submit()
+		po.reload()
+
+		row = po.payment_schedule[1]
+		make_payment_request(
+			dt="Purchase Order",
+			dn=po.name,
+			mute_email=1,
+			submit_doc=False,
+			return_doc=True,
+			schedules=json.dumps(
+				[
+					{
+						"payment_term": row.payment_term,
+						"name": row.name,
+						"due_date": str(row.due_date),
+						"payment_amount": row.payment_amount,
+						"description": row.description,
+					}
+				]
+			),
+		).insert()
+
+		schedule = [(row.name, getdate(row.due_date), flt(row.payment_amount)) for row in po.payment_schedule]
+		po.items[1].schedule_date = po.items[0].schedule_date
+		po.save()
+
+		po.reload()
+		self.assertEqual(
+			[(row.name, getdate(row.due_date), flt(row.payment_amount)) for row in po.payment_schedule],
+			schedule,
+		)
+
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
 	def test_payment_terms_are_fetched_when_creating_purchase_invoice(self):
 		from erpnext.accounts.doctype.payment_entry.test_payment_entry import (

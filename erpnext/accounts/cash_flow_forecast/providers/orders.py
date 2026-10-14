@@ -12,6 +12,7 @@ from erpnext.accounts.cash_flow_forecast.providers.base import (
 	CashFlowProvider,
 )
 from erpnext.accounts.doctype.cash_flow_forecast_settings.cash_flow_forecast_settings import get_settings
+from erpnext.controllers.accounts_controller import get_due_date
 
 ORDER_CONFIDENCE = 0.7
 # @dokos: an order older than the cut-off that has started to be billed is still
@@ -71,6 +72,7 @@ class OpenOrders(CashFlowProvider):
 			return []
 
 		schedules = self._get_payment_schedules([order.name for order in orders])
+		self.unbilled_shares = self._get_unbilled_shares([order.name for order in orders])
 		down_payments = self._get_down_payments([order.name for order in orders])
 		stale_before = self._stale_cutoff()
 
@@ -179,22 +181,91 @@ class OpenOrders(CashFlowProvider):
 		if not schedule_rows:
 			return [(fallback_date, 1.0)]
 
+		schedule_rows = [self._roll_late_delivery(order, row) for row in schedule_rows]
 		remaining = [row for row in schedule_rows if getdate(row.due_date) >= self.context.period_start]
 		if not remaining:
 			return [(fallback_date, 1.0)]
 
-		total_weight = sum(flt(row.payment_amount) for row in remaining)
+		weights = [self._installment_weight(order, row) for row in remaining]
+		total_weight = sum(weights)
 		if not total_weight:
 			return [(fallback_date, 1.0)]
 
-		return [(row.due_date, flt(row.payment_amount) / total_weight) for row in remaining]
+		return [
+			(row.due_date, weight / total_weight)
+			for row, weight in zip(remaining, weights, strict=True)
+			if weight
+		]
+
+	def _installment_weight(self, order, row):
+		"""@dokos: what a schedule row still weighs in the unbilled amount of its order.
+
+		A term counted from the delivery date has one row per delivery date. Once the
+		lines of a delivery are invoiced, their row has nothing left to announce: the
+		invoice is forecast by the receivables / payables provider.
+		"""
+		weight = flt(row.payment_amount)
+		if not row.get("delivery_date"):
+			return weight
+
+		shares = getattr(self, "unbilled_shares", None) or {}
+		return weight * shares.get((order.name, getdate(row.delivery_date)), 1.0)
+
+	def _roll_late_delivery(self, order, row):
+		"""@dokos: a term counted from the delivery date, on a delivery that is late.
+
+		The delivery is still unbilled, so its invoice cannot be issued before today: the
+		credit period is counted from the start of the forecast instead of a delivery
+		date that has already gone by.
+		"""
+		delivery_date = row.get("delivery_date") or order.expected_date
+		if not (row.get("count_from_delivery_date") and row.get("due_date_based_on") and delivery_date):
+			return row
+		if getdate(delivery_date) >= getdate(self.context.period_start):
+			return row
+
+		row.due_date = get_due_date(row, self.context.period_start)
+		return row
+
+	def _get_unbilled_shares(self, order_names) -> dict:
+		"""@dokos: unbilled share of the lines of each order, per delivery date."""
+		line = frappe.qb.DocType(f"{self.doctype} Item")
+		date_field = line[self.expected_date_field]
+		rows = (
+			frappe.qb.from_(line)
+			.select(
+				line.parent,
+				date_field.as_("delivery_date"),
+				Sum(line.amount).as_("amount"),
+				Sum(line.billed_amt).as_("billed_amt"),
+			)
+			.where((line.parenttype == self.doctype) & (line.parent.isin(list(order_names))))
+			.groupby(line.parent, date_field)
+			.run(as_dict=True)
+		)
+
+		shares = {}
+		for row in rows:
+			if row.delivery_date and flt(row.amount) > 0:
+				billed = min(max(flt(row.billed_amt) / flt(row.amount), 0.0), 1.0)
+				shares[(row.parent, getdate(row.delivery_date))] = 1.0 - billed
+		return shares
 
 	def _get_payment_schedules(self, order_names):
 		schedules = {}
 		for row in frappe.get_all(
 			"Payment Schedule",
 			filters={"parenttype": self.doctype, "parent": ("in", order_names)},
-			fields=["parent", "due_date", "payment_amount"],
+			fields=[
+				"parent",
+				"due_date",
+				"payment_amount",
+				"count_from_delivery_date",
+				"delivery_date",
+				"due_date_based_on",
+				"credit_days",
+				"credit_months",
+			],
 			order_by="due_date asc",
 		):
 			schedules.setdefault(row.parent, []).append(row)

@@ -1183,6 +1183,46 @@ class TestDokosPaymentEntryExtras(ERPNextTestSuite):
 		self.assertIsNone(get_party_mode_of_payment("Account", "_Test Account VAT - _TC"))
 
 
+class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
+	"""@dokos: a Payment Term can be counted from the delivery date on an order.
+
+	``set_payment_schedule`` only builds the rows once, so it must end by calling
+	``sync_delivery_date_terms()``: without it the rows stay on the dates and amounts they
+	were first given and stop following the delivery dates of the lines.
+	"""
+
+	def test_set_payment_schedule_syncs_the_delivery_based_terms(self):
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		self.assertIn(
+			"self.sync_delivery_date_terms(",
+			inspect.getsource(AccountsController.set_payment_schedule),
+			"@dokos: set_payment_schedule must call sync_delivery_date_terms() or the payment "
+			"terms counted from the delivery date stop following it",
+		)
+
+	def test_invoice_merges_the_rows_of_a_delivery_based_term(self):
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		self.assertIn(
+			"_merge_delivery_term_rows(",
+			inspect.getsource(AccountsController.fetch_payment_terms_from_order),
+			"@dokos: an invoice must get one row per payment term, not one per delivery date of the order",
+		)
+
+	def test_orders_follow_delivery_dates_after_submit(self):
+		from erpnext.buying.doctype.purchase_order.purchase_order import PurchaseOrder
+		from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+
+		for controller in (SalesOrder, PurchaseOrder):
+			self.assertIn(
+				"self.sync_delivery_date_terms_after_submit()",
+				inspect.getsource(controller.before_update_after_submit),
+				f"@dokos: {controller.__name__}.before_update_after_submit must re-align the payment "
+				"terms counted from the delivery date",
+			)
+
+
 class TestDokosStructuralGuards(ERPNextTestSuite):
 	"""Cheap, deterministic guards for the regression *classes* a refactor can hit:
 	a lost module-level export (breaks install), a partially-hardcoded constant, and
