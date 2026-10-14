@@ -637,6 +637,12 @@ Stock ledger: attributes ported from develop-only features (erpnext/stock/stock_
   test_purchase_return_rate_on_repost_ignores_the_rejected_warehouse with its new test
   instead of adding it. Condition adapted (tagged inline), old test restored.
 
+Stock ledger: internal-transfer legs (erpnext/stock/stock_ledger.py)
+- inward/outward transfer-leg detection covers Delivery Note / Sales Invoice internal
+  transfers (#60363, later than #59546). The v16-hotfix copy of #59546 (#59594, !13027)
+  reverted it to Stock Entry only and left a call to the deleted
+  is_outward_internal_transfer_leg                                       -> HERE (TestDokosInternalTransferLegs)
+
 Request for Quotation supplier portal (erpnext/buying/doctype/request_for_quotation/request_for_quotation.py)
 - `add_items` skips zero-qty rows unless Buying Settings
   `allow_zero_qty_in_supplier_quotation` is on. The port of #59855 (!12952) kept the
@@ -10009,3 +10015,36 @@ class TestDokosItemSearchIndexPort(ERPNextTestSuite):
 		self.assertEqual(set(field_order), set(fieldnames))
 		self.assertIn("pappers_api_key", field_order)
 		self.assertIn("enable_item_search_index", field_order)
+
+
+class TestDokosInternalTransferLegs(ERPNextTestSuite):
+	"""@dokos: transfer-leg detection keeps the internal-transfer branch of #60363.
+
+	#59546 valued a Stock Entry inward leg at what left the source; #60363 extended it to the
+	transit leg of a Delivery Note / Sales Invoice internal transfer. The older v16-hotfix copy
+	of #59546 (#59594, !13027) cannot be ported on top: it reverts to Stock Entry only.
+	"""
+
+	def _ledger(self):
+		from erpnext.stock.stock_ledger import update_entries_after
+
+		return update_entries_after.__new__(update_entries_after)
+
+	def test_internal_transfer_inward_leg_is_detected(self):
+		sle = frappe._dict(
+			voucher_type="Delivery Note",
+			voucher_detail_no="DN-ROW",
+			item_code="ITEM",
+			warehouse="Transit - _TC",
+			recalculate_rate=1,
+			actual_qty=1,
+		)
+		row = frappe._dict(item_code="ITEM", target_warehouse="Transit - _TC")
+		with patch.object(frappe.db, "get_value", return_value=row):
+			self.assertTrue(self._ledger().is_inward_transfer_leg(sle))
+
+	def test_internal_transfer_outward_leg_is_detected(self):
+		sle = frappe._dict(
+			voucher_type="Sales Invoice", dependant_sle_voucher_detail_no="SI-ROW", actual_qty=-1
+		)
+		self.assertTrue(self._ledger().is_outward_internal_transfer_leg(sle))
