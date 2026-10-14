@@ -1068,7 +1068,11 @@ class TestGrossProfit(ERPNextTestSuite):
 		sales_invoice.submit()
 
 		sales_return = make_sales_return(sales_invoice.name)
-		sales_return.set("items", [sales_return.items[0]])
+		# the copied row keeps idx 1, so the mapped return rows come back in no fixed order
+		sales_return.set(
+			"items",
+			[d for d in sales_return.items if d.sales_invoice_item == sales_invoice.items[0].name],
+		)
 		sales_return.items[0].qty = -1
 		sales_return.submit()
 
