@@ -50323,6 +50323,11 @@ msgid "On Track"
 msgstr "A l'heure"
 
 #: erpnext/accounts/services/payment_schedule.py
+#: erpnext/public/js/controllers/transaction.js
+msgid "The payment terms counted from the delivery date have been recalculated."
+msgstr "Les termes de paiement comptés à partir de la date de livraison ont été recalculés."
+
+#: erpnext/accounts/services/payment_schedule.py
 msgid "The payment schedule was not split again on the new delivery dates: a payment request already exists for one of its terms."
 msgstr "L'échéancier de paiement n'a pas été réparti sur les nouvelles dates de livraison : une demande de paiement existe déjà pour l'un de ses termes."
 

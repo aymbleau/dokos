@@ -2898,6 +2898,23 @@ class TestSalesOrder(ERPNextTestSuite):
 			getdate(so.payment_schedule[2].due_date), getdate(add_days(so.transaction_date, 110))
 		)
 
+	def test_user_is_told_when_delivery_term_portions_are_recalculated(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		alert = "The payment terms counted from the delivery date have been recalculated."
+
+		frappe.clear_messages()
+		so.save()
+		self.assertNotIn(alert, str(frappe.message_log))
+
+		# a portion edited by hand does not survive the split
+		so.payment_schedule[1].invoice_portion = 50
+		so.payment_schedule[2].invoice_portion = 20
+		so.save()
+
+		self.assertEqual([flt(row.invoice_portion) for row in so.payment_schedule], [30.0, 35.0, 35.0])
+		self.assertIn(alert, str(frappe.message_log))
+		frappe.clear_messages()
+
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
 	def test_invoice_has_one_row_per_term_whatever_the_delivery_dates(self):
 		so = self.make_order_with_staggered_deliveries(30, 60)

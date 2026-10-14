@@ -1546,11 +1546,25 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 				}
 				const rows = this.frm.doc.payment_schedule || [];
 				if (rows.some((row) => row.count_from_delivery_date && row.due_date_based_on)) {
+					this._delivery_terms_before = this.get_delivery_terms_snapshot();
 					this.recalculate_terms();
 				}
 			}, 300);
 		}
 		this._recalculate_delivery_based_terms();
+	}
+
+	// @dokos: portions and due dates of the schedule, to tell the user when the terms
+	// counted from the delivery date replace values they may have edited by hand
+	get_delivery_terms_snapshot() {
+		return JSON.stringify(
+			(this.frm.doc.payment_schedule || []).map((row) => [
+				row.payment_term,
+				flt(row.invoice_portion),
+				row.due_date,
+				row.delivery_date || null,
+			])
+		);
 	}
 
 	get_company_currency() {
@@ -3326,6 +3340,17 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 						me.frm.set_value("payment_schedule", r.message);
 						const company_currency = me.get_company_currency();
 						me.update_payment_schedule_grid_labels(company_currency);
+						// @dokos
+						const before = me._delivery_terms_before;
+						me._delivery_terms_before = null;
+						if (before && before !== me.get_delivery_terms_snapshot()) {
+							frappe.show_alert({
+								message: __(
+									"The payment terms counted from the delivery date have been recalculated."
+								),
+								indicator: "blue",
+							});
+						}
 					}
 				},
 			});

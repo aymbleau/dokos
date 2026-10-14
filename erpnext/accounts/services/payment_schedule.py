@@ -166,10 +166,12 @@ class PaymentScheduleService:
 		is left alone and its delivery date is not split again. On a submitted order, a
 		term with a row already called by a Payment Request is left alone too.
 
-		Returns the rows that were changed, added and removed.
+		Returns the rows that were changed, added and removed, and whether a portion or
+		a due date was recalculated, in which case the user is told so: a portion edited
+		by hand is not kept.
 		"""
 		doc = self.doc
-		result = frappe._dict(changed=[], added=[], removed=[])
+		result = frappe._dict(changed=[], added=[], removed=[], recalculated=False)
 		delivery_amounts = get_order_delivery_amounts(doc)
 		if not delivery_amounts:
 			return result
@@ -209,6 +211,13 @@ class PaymentScheduleService:
 		if result.added or result.removed:
 			for idx, row in enumerate(doc.get("payment_schedule"), start=1):
 				row.idx = idx
+
+		if result.recalculated:
+			frappe.msgprint(
+				_("The payment terms counted from the delivery date have been recalculated."),
+				alert=True,
+				indicator="blue",
+			)
 
 		if skipped:
 			frappe.msgprint(
@@ -251,13 +260,16 @@ class PaymentScheduleService:
 			if is_new:
 				row.update(target)
 				result.added.append(row)
+				result.recalculated = True
 			elif not _same_delivery_row(row, target):
+				result.recalculated = result.recalculated or _delivery_split_differs(row, target)
 				row.update(target)
 				result.changed.append(row)
 
 		for row in rows[len(targets) :]:
 			doc.remove(row)
 			result.removed.append(row)
+			result.recalculated = True
 
 	def _get_rows_with_payment_request(self, groups) -> set:
 		"""@dokos: Schedule rows a live Payment Request points to."""
@@ -682,6 +694,13 @@ def _same_delivery_row(row, target) -> bool:
 		elif abs(flt(row.get(field)) - flt(target.get(field))) > 1e-9:
 			return False
 	return True
+
+
+def _delivery_split_differs(row, target) -> bool:
+	"""@dokos: Whether a row gets another portion or due date, not only new amounts."""
+	return abs(flt(row.invoice_portion) - flt(target.invoice_portion)) > 1e-9 or not all(
+		_same_date(row.get(field), target.get(field)) for field in ("due_date", "delivery_date")
+	)
 
 
 def _merge_delivery_term_rows(schedule_rows) -> dict:
