@@ -680,3 +680,127 @@ class TestWeekGrid(TestProjectManagementBase):  # @dokos
 				pm.get_week(self.other, MONDAY)
 			with self.assertRaises(frappe.PermissionError):
 				pm.save_week(self.other, MONDAY, [self.cell(0, 60)])
+
+
+class TestAssignmentActions(TestProjectManagementBase):  # @dokos
+	def make_task(self, subject="_Test PM action task", **values):
+		return frappe.get_doc(
+			{"doctype": "Task", "subject": subject, "project": self.project.name, **values}
+		).insert()
+
+	def make_shared(self, task, start, end):
+		ta = make_assignment(self.project.name, self.employee, start, end, 2, task=task)
+		ta.append("assigned_to", {"employee": self.other})
+		ta.save()
+		return ta
+
+	def ranges(self, names):
+		out = []
+		for name in names:
+			ta = frappe.get_doc("Task Assignment", name)
+			out.append((str(ta.start_date), str(ta.end_date), sorted(row.employee for row in ta.assigned_to)))
+		return sorted(out)
+
+	def test_remove_one_day_in_the_middle(self):
+		task = self.make_task()
+		ta = make_assignment(self.project.name, self.employee, self.day(0), self.day(4), 2, task=task.name)
+		result = pm.remove_assignment_days(ta.name, self.employee, self.day(2))
+		self.assertFalse(result["deleted"])
+		self.assertEqual(
+			self.ranges(result["task_assignments"]),
+			[(self.day(0), self.day(1), [self.employee]), (self.day(3), self.day(4), [self.employee])],
+		)
+		# the copy keeps the daily duration and recomputes its total
+		copy = frappe.get_doc("Task Assignment", result["task_assignments"][1])
+		self.assertEqual((copy.duration, copy.total_duration), (7200, 2 * 7200))
+
+	def test_other_assignees_keep_the_removed_days(self):
+		task = self.make_task()
+		ta = self.make_shared(task.name, self.day(0), self.day(2))
+		result = pm.remove_assignment_days(ta.name, self.employee, self.day(0), self.day(1))
+		self.assertEqual(
+			self.ranges(result["task_assignments"]),
+			[
+				(self.day(0), self.day(1), [self.other]),
+				(self.day(2), self.day(2), sorted([self.employee, self.other])),
+			],
+		)
+
+	def test_remove_every_day_deletes(self):
+		ta = make_assignment(self.project.name, self.employee, self.day(0), self.day(0), 2)
+		result = pm.remove_assignment_days(ta.name, self.employee, self.day(0))
+		self.assertTrue(result["deleted"])
+		self.assertFalse(frappe.db.exists("Task Assignment", ta.name))
+
+	def test_delete_and_restore(self):
+		task = self.make_task()
+		ta = self.make_shared(task.name, self.day(0), self.day(2))
+		values = pm.delete_task_assignment(ta.name)
+		self.assertFalse(frappe.db.exists("Task Assignment", ta.name))
+		restored = frappe.get_doc("Task Assignment", pm.restore_task_assignment(frappe.as_json(values)))
+		self.assertEqual(
+			(restored.task, str(restored.start_date), str(restored.end_date), restored.duration),
+			(task.name, self.day(0), self.day(2), 7200),
+		)
+		self.assertEqual([row.employee for row in restored.assigned_to], [self.employee, self.other])
+
+	def test_remove_employee_from_task_and_subtasks(self):
+		parent = self.make_task("_Test PM action parent", is_group=1)
+		child = self.make_task("_Test PM action child", parent_task=parent.name)
+		alone = make_assignment(
+			self.project.name, self.employee, self.day(0), self.day(1), 2, task=parent.name
+		)
+		shared = self.make_shared(child.name, self.day(2), self.day(3))
+		pm.assign_task_to_employees(child.name, [self.employee])
+
+		self.assertEqual(
+			pm.remove_employee_from_task(parent.name, self.employee), {"updated": 1, "deleted": 1}
+		)
+		self.assertFalse(frappe.db.exists("Task Assignment", alone.name))
+		self.assertEqual(self.ranges([shared.name]), [(self.day(2), self.day(3), [self.other])])
+		self.assertNotIn(
+			"dokos-pm-alice@example.com", pm._assign_users(frappe.db.get_value("Task", child.name, "_assign"))
+		)
+
+	def test_replace_employee_on_task(self):
+		task = self.make_task()
+		ta = make_assignment(self.project.name, self.employee, self.day(0), self.day(1), 2, task=task.name)
+		shared = self.make_shared(task.name, self.day(2), self.day(3))
+		pm.assign_task_to_employees(task.name, [self.employee])
+
+		self.assertEqual(pm.replace_employee_on_task(task.name, self.employee, self.other), {"updated": 2})
+		# a Task Assignment where the new employee already was keeps them once
+		self.assertEqual(
+			self.ranges([ta.name, shared.name]),
+			[(self.day(0), self.day(1), [self.other]), (self.day(2), self.day(3), [self.other])],
+		)
+		self.assertEqual(
+			set(pm._assign_users(frappe.db.get_value("Task", task.name, "_assign"))),
+			{"dokos-pm-bob@example.com"},
+		)
+
+	def test_task_dates_from_assignments(self):
+		parent = self.make_task("_Test PM dated parent", is_group=1)
+		child = self.make_task("_Test PM dated child", parent_task=parent.name)
+		make_assignment(self.project.name, self.employee, self.day(1), self.day(2), 2, task=parent.name)
+		make_assignment(self.project.name, self.other, self.day(3), self.day(8), 2, task=child.name)
+		dates = pm.set_task_dates_from_assignments(parent.name)
+		self.assertEqual(
+			(getdate(dates["exp_start_date"]), getdate(dates["exp_end_date"])),
+			(getdate(self.day(1)), getdate(self.day(8))),
+		)
+
+		with self.assertRaises(frappe.ValidationError):
+			pm.set_task_dates_from_assignments(self.make_task("_Test PM undated").name)
+
+	def test_actions_require_write_permission(self):
+		task = self.make_task()
+		ta = make_assignment(self.project.name, self.employee, self.day(0), self.day(1), 2, task=task.name)
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user("dokos-pm-bob@example.com")  # Employee role only
+		with self.assertRaises(frappe.PermissionError):
+			pm.remove_assignment_days(ta.name, self.employee, self.day(0))
+		with self.assertRaises(frappe.PermissionError):
+			pm.delete_task_assignment(ta.name)
+		with self.assertRaises(frappe.PermissionError):
+			pm.remove_employee_from_task(task.name, self.employee)

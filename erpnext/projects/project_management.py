@@ -601,6 +601,210 @@ def create_task_quick(project: str, text: str) -> dict:  # @dokos
 
 
 # ---------------------------------------------------------------------------------------
+# Plan mode: contextual actions on the assignments
+# ---------------------------------------------------------------------------------------
+
+# @dokos: what `delete_task_assignment` returns and `restore_task_assignment` takes back
+RESTORED_FIELDS = (
+	"project",
+	"task",
+	"activity_type",
+	"duration",
+	"assigned_by",
+	"start_date",
+	"start_time",
+	"end_date",
+	"end_time",
+)
+
+
+def _task_and_subtasks(task: str) -> list[str]:  # @dokos
+	"""``task`` and every task under it (``parent_task`` tree)."""
+	names, level = [task], [task]
+	while level:
+		level = [
+			t
+			for t in frappe.get_all("Task", filters={"parent_task": ["in", level]}, pluck="name")
+			if t not in names
+		]
+		names += level
+	return names
+
+
+def _assignments_of(tasks: list[str], employee: str) -> list[str]:  # @dokos
+	"""Task Assignments of ``tasks`` where ``employee`` is one of the assignees, oldest first."""
+	parents = frappe.get_all(
+		"Task Assignment Row",
+		filters={"parenttype": "Task Assignment", "parentfield": "assigned_to", "employee": employee},
+		pluck="parent",
+	)
+	if not parents:
+		return []
+	return frappe.get_all(
+		"Task Assignment",
+		filters={"name": ["in", parents], "task": ["in", tasks]},
+		pluck="name",
+		order_by="start_date asc",
+	)
+
+
+def _set_assignees(ta, employees: list[str]) -> None:  # @dokos
+	ta.set("assigned_to", [{"employee": e} for e in dict.fromkeys(employees)])
+
+
+@frappe.whitelist()
+def remove_assignment_days(
+	task_assignment: str, employee: str, start_date: str, end_date: str | None = None
+) -> dict:  # @dokos
+	"""Take ``employee`` off ``task_assignment`` from ``start_date`` to ``end_date`` (one day
+	by default). The days before and after are kept and the other assignees keep the removed
+	days, so the assignment is cut in up to three Task Assignments.
+
+	Returns ``{deleted, task_assignments}``: whether nothing is left, and the names kept."""
+	ta = frappe.get_doc("Task Assignment", task_assignment)
+	ta.check_permission("write")
+	employees = [row.employee for row in ta.assigned_to]
+	if employee not in employees:
+		frappe.throw(_("{0} is not assigned to {1}").format(employee, task_assignment))
+
+	first, last = getdate(ta.start_date), getdate(ta.end_date)
+	start = max(getdate(start_date), first)
+	end = min(getdate(end_date or start_date), last)
+	if start > end:
+		return {"deleted": False, "task_assignments": [ta.name]}
+
+	others = [e for e in employees if e != employee]
+	pieces = []
+	if start > first:
+		pieces.append((first, add_days(start, -1), employees))
+	if others:
+		pieces.append((start, end, others))
+	if end < last:
+		pieces.append((add_days(end, 1), last, employees))
+	if not pieces:
+		frappe.delete_doc("Task Assignment", ta.name)
+		return {"deleted": True, "task_assignments": []}
+
+	names = []
+	for index, (piece_start, piece_end, piece_employees) in enumerate(pieces):
+		doc = ta if index == 0 else frappe.copy_doc(ta)
+		doc.start_date, doc.end_date = getdate(piece_start), getdate(piece_end)
+		_set_assignees(doc, piece_employees)
+		doc.save() if index == 0 else doc.insert()
+		names.append(doc.name)
+	return {"deleted": False, "task_assignments": names}
+
+
+@frappe.whitelist()
+def delete_task_assignment(task_assignment: str) -> dict:  # @dokos
+	"""Delete ``task_assignment``. Returns its values, which ``restore_task_assignment``
+	takes back to undo the deletion."""
+	ta = frappe.get_doc("Task Assignment", task_assignment)
+	ta.check_permission("delete")
+	values = {field: ta.get(field) for field in RESTORED_FIELDS}
+	values["assigned_to"] = [row.employee for row in ta.assigned_to]
+	frappe.delete_doc("Task Assignment", ta.name)
+	return values
+
+
+@frappe.whitelist()
+def restore_task_assignment(values: str | dict) -> str:  # @dokos
+	"""Create again a Task Assignment deleted by ``delete_task_assignment`` (undo)."""
+	values = _parse(values, {})
+	ta = frappe.get_doc(
+		{"doctype": "Task Assignment", **{field: values.get(field) for field in RESTORED_FIELDS}}
+	)
+	_set_assignees(ta, [e for e in values.get("assigned_to") or [] if e])
+	ta.insert()
+	return ta.name
+
+
+def _unassign_task_user(tasks: list[str], employee: str) -> list[str]:  # @dokos
+	"""Close the ToDo assignments of the employee's user on ``tasks``; returns the tasks
+	that had one."""
+	user = frappe.db.get_value("Employee", employee, "user_id")
+	if not user:
+		return []
+	from frappe.desk.form.assign_to import remove
+
+	unassigned = []
+	for task in tasks:
+		if user in _assign_users(frappe.db.get_value("Task", task, "_assign")):
+			remove("Task", task, user)
+			unassigned.append(task)
+	return unassigned
+
+
+@frappe.whitelist()
+def remove_employee_from_task(task: str, employee: str) -> dict:  # @dokos
+	"""Take ``employee`` off ``task`` and its subtasks: off every Task Assignment (deleted
+	when nobody is left on it) and off the ToDo assignment of the tasks.
+
+	Returns ``{updated, deleted}``: the number of Task Assignments changed and deleted."""
+	frappe.has_permission("Task", "write", task, throw=True)
+	tasks = _task_and_subtasks(task)
+	counts = {"updated": 0, "deleted": 0}
+	for name in _assignments_of(tasks, employee):
+		ta = frappe.get_doc("Task Assignment", name)
+		others = [row.employee for row in ta.assigned_to if row.employee != employee]
+		if others:
+			_set_assignees(ta, others)
+			ta.save()
+			counts["updated"] += 1
+		else:
+			frappe.delete_doc("Task Assignment", name)
+			counts["deleted"] += 1
+	_unassign_task_user(tasks, employee)
+	return counts
+
+
+@frappe.whitelist()
+def replace_employee_on_task(task: str, employee: str, new_employee: str) -> dict:  # @dokos
+	"""Give the work of ``employee`` on ``task`` and its subtasks to ``new_employee``: in
+	every Task Assignment, and in the ToDo assignment of the tasks.
+
+	Returns ``{updated}``: the number of Task Assignments changed."""
+	frappe.has_permission("Task", "write", task, throw=True)
+	if employee == new_employee:
+		return {"updated": 0}
+	tasks = _task_and_subtasks(task)
+	names = _assignments_of(tasks, employee)
+	for name in names:
+		ta = frappe.get_doc("Task Assignment", name)
+		_set_assignees(
+			ta, [new_employee if row.employee == employee else row.employee for row in ta.assigned_to]
+		)
+		ta.save()
+	for name in _unassign_task_user(tasks, employee):
+		new_user = frappe.db.get_value("Employee", new_employee, "user_id")
+		if new_user and new_user not in _assign_users(frappe.db.get_value("Task", name, "_assign")):
+			_assign_task_to_employee(name, new_employee)
+	return {"updated": len(names)}
+
+
+@frappe.whitelist()
+def set_task_dates_from_assignments(task: str) -> dict:  # @dokos
+	"""Set the expected dates of ``task`` to the first and last day of the Task Assignments
+	of the task and its subtasks. Returns ``{exp_start_date, exp_end_date}``."""
+	doc = frappe.get_doc("Task", task)
+	doc.check_permission("write")
+	from frappe.query_builder.functions import Max, Min
+
+	ta = frappe.qb.DocType("Task Assignment")
+	first, last = (
+		frappe.qb.from_(ta)
+		.select(Min(ta.start_date), Max(ta.end_date))
+		.where(ta.task.isin(_task_and_subtasks(task)))
+		.run()[0]
+	)
+	if not first:
+		frappe.throw(_("{0} has no Task Assignment").format(task))
+	doc.exp_start_date, doc.exp_end_date = getdate(first), getdate(last)
+	doc.save()
+	return {"exp_start_date": str(doc.exp_start_date), "exp_end_date": str(doc.exp_end_date)}
+
+
+# ---------------------------------------------------------------------------------------
 # Project quick entry with team and tasks
 # ---------------------------------------------------------------------------------------
 
