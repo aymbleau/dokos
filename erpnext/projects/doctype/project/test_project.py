@@ -123,9 +123,9 @@ class TestProject(ERPNextTestSuite):
 		)
 
 		self.assertEqual(tasks[0].subject, "Test Template Task Parent")
-		self.assertEqual(
-			getdate(tasks[0].exp_end_date), add_days(getdate(tasks[0].exp_start_date), tasks[0].duration)
-		)
+		# a child no longer reschedules its own group task (upstream PR #60462), so the group keeps
+		# its holiday-adjusted template dates
+		self.assertEqual(getdate(tasks[0].exp_end_date), calculate_end_date(project, 1, 10))
 
 		self.assertEqual(tasks[1].subject, "Test Template Task Child 1")
 		self.assertEqual(getdate(tasks[1].exp_end_date), calculate_end_date(project, 1, 3))

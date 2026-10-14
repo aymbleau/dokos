@@ -56881,8 +56881,8 @@ msgid "Progress (%)"
 msgstr "Avancement (&#37;)"
 
 #: erpnext/projects/doctype/task/task.py:177
-msgid "Progress percentage for a task cannot be more than 100."
-msgstr "Le pourcentage d'avancement d'une tâche ne peut être supérieur à 100."
+msgid "Progress percentage for a task must be between 0 and 100."
+msgstr "Le pourcentage d'avancement d'une tâche doit être compris entre 0 et 100."
 
 #. Label of the project (Link) field in DocType 'Account Closing Balance'
 #. Label of the project (Link) field in DocType 'Advance Taxes and Charges'
@@ -90006,3 +90006,19 @@ msgstr "Chiffre d'affaires du grand livre"
 
 msgid "Turnover reconciliation"
 msgstr "Rapprochement du chiffre d'affaires"
+
+#: erpnext/projects/doctype/task/task.py
+msgid "Cannot add an open task under completed Parent Task {0}."
+msgstr "Impossible d'ajouter une tâche ouverte sous la tâche parente terminée {0}."
+
+#: erpnext/projects/doctype/timesheet/timesheet.py
+msgid "Cannot log time against cancelled Tasks: {0}"
+msgstr "Impossible de saisir du temps sur des tâches annulées : {0}"
+
+#: erpnext/projects/doctype/task/task.py
+msgid "{0} was moved after the task it depends on. {1}"
+msgstr "{0} a été décalée après la tâche dont elle dépend. {1}"
+
+#: erpnext/projects/doctype/task/task.py
+msgid "Schedule Conflict"
+msgstr "Conflit de planning"

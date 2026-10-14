@@ -565,6 +565,8 @@ Projects (pm view: planning, capacity, time logs)
 - PM view endpoints (project_management.*, capacity.get_availability) whitelisted -> HERE (TestDokosPMViewEndpoints)
 - task.check_if_child_exists keeps its `name: str` annotation and its read check
   (upstream PR #60464 / MR !12967 dropped the annotation)                     -> HERE (TestDokosTaskChildLookup)
+- Task.validate_progress msgid has no "%" (babel python-format), and add_multiple_tasks
+  keeps its `data: str` annotation (upstream PR #60462 / MR !12981)          -> HERE (TestDokosTaskBugReviewPort)
 - Sales Order -> Project takes the default Project Type (is_default), never a hard-coded
   "External"; Project.copy_from_template keeps its v5 ``trigger`` argument and the close/cancel
   task ordering keeps TopologicalSorter (upstream PR #60459 port, MR !12969)  -> HERE (TestDokosProjectPortSpecifics)
@@ -9520,6 +9522,39 @@ class TestDokosTaskChildLookup(ERPNextTestSuite):
 			str,
 			"@dokos: check_if_child_exists lost its `name: str` annotation.",
 		)
+
+
+class TestDokosTaskBugReviewPort(ERPNextTestSuite):
+	"""Fork details the port of upstream PR #60462 (Task bug review fixes, MR !12981) overwrote.
+
+	- validate_progress: upstream's "Progress % for a task ..." contains "% f", which babel reads
+	  as a python-format spec, so the catalog check rejects a translation that drops it. Dokos
+	  words it "Progress percentage ..." (same fix as develop 7f782559ee7).
+	- add_multiple_tasks: version-16 declares `data` without an annotation; v5-dev keeps `str`.
+	"""
+
+	def test_progress_msgid_is_not_python_format(self):
+		from babel.messages.catalog import Message
+
+		from erpnext.projects.doctype.task import task as taskmod
+
+		doc = types.SimpleNamespace(progress=-5, status="Open")
+		with (
+			patch.object(taskmod, "_", side_effect=lambda msg: msg),
+			self.assertRaises(frappe.ValidationError) as cm,
+		):
+			taskmod.Task.validate_progress(doc)
+
+		msgid = str(cm.exception)
+		self.assertIn("between 0 and 100", msgid)
+		self.assertFalse(Message(msgid).python_format, msgid)
+
+	def test_add_multiple_tasks_keeps_typed_data(self):
+		from erpnext.projects.doctype.task.task import add_multiple_tasks
+
+		hints = typing.get_type_hints(add_multiple_tasks)
+		self.assertIs(hints.get("data"), str, "@dokos: add_multiple_tasks lost its `data: str` annotation.")
+		self.assertIs(hints.get("parent"), str)
 
 
 class TestDokosProjectSummaryRemainingTasks(ERPNextTestSuite):
