@@ -689,6 +689,20 @@ Item link search index (upstream PR #59350 port, MR !13015)
   frappe v16 which writes synchronously: ItemSearch.run_match must return the
   queued Items as candidates or a new Item is missing from link search until
   the queue drains                                                            -> HERE (TestDokosItemSearchIndexPort)
+
+Whitelisted-method permission checks (upstream PR #59284 port, MR !13014)
+- forktool resolved 54 conflicts with -Xtheirs, replacing the fork side with upstream's. That
+  stripped the type hints from every whitelisted signature it touched (whitelist type validation
+  relies on them) and dropped fork code still in use: selling_controller lost the gross-profit
+  imports, queries.py its Lower/Length/Substring imports, point_of_sale its price-list code, and
+  bank_transaction_upload its OFX endpoint and upload_type dispatch      -> HERE (TestDokosPermissionScopingPort)
+- get_bin_details keeps its empty item_code short-circuit; rename_tool.get_doctypes sorts by the
+  translated label                                                          -> HERE (TestDokosPermissionScopingPort)
+- the new checks must not hit paths only dokos reaches: get_default_bank_cash_account honours
+  ignore_permissions (gateway webhook user, payments#29); shipping-rule taxes read the Item Tax
+  Template directly instead of calling get_taxes_and_charges; CRMActivities keeps its
+  early return on unsaved forms (get_open_activities now checks the record)
+                                                                            -> HERE (TestDokosPermissionScopingPort)
 """
 
 import ast
@@ -10048,3 +10062,173 @@ class TestDokosInternalTransferLegs(ERPNextTestSuite):
 			voucher_type="Sales Invoice", dependant_sle_voucher_detail_no="SI-ROW", actual_qty=-1
 		)
 		self.assertTrue(self._ledger().is_outward_internal_transfer_leg(sle))
+
+
+class TestDokosPermissionScopingPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #59284 (MR !13014) added permission checks to ~150 whitelisted methods.
+	forktool resolved its 54 conflicts with -Xtheirs, so the fork side of each conflict was lost:
+	typed whitelist signatures, gross-profit imports, the OFX bank upload. The new checks also sit
+	on paths only dokos reaches. Same failures as the develop port of #59100 (MR !11904)."""
+
+	PORT_MODULES = (
+		"erpnext.accounts.custom.address",
+		"erpnext.accounts.doctype.account.account",
+		"erpnext.accounts.doctype.accounting_dimension.accounting_dimension",
+		"erpnext.accounts.doctype.bank_statement_import.bank_statement_import",
+		"erpnext.accounts.doctype.bank_transaction.bank_transaction_upload",
+		"erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer",
+		"erpnext.accounts.doctype.loyalty_program.loyalty_program",
+		"erpnext.accounts.doctype.payment_order.payment_order",
+		"erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry",
+		"erpnext.accounts.doctype.pos_invoice.pos_invoice",
+		"erpnext.accounts.doctype.pricing_rule.pricing_rule",
+		"erpnext.accounts.doctype.repost_accounting_ledger.repost_accounting_ledger",
+		"erpnext.accounts.doctype.sales_invoice.sales_invoice",
+		"erpnext.assets.doctype.asset.asset",
+		"erpnext.assets.doctype.asset_capitalization.asset_capitalization",
+		"erpnext.assets.report.fixed_asset_register.fixed_asset_register",
+		"erpnext.buying.doctype.purchase_order.purchase_order",
+		"erpnext.buying.doctype.request_for_quotation.request_for_quotation",
+		"erpnext.buying.utils",
+		"erpnext.controllers.item_variant",
+		"erpnext.controllers.queries",
+		"erpnext.controllers.sales_and_purchase_return",
+		"erpnext.controllers.selling_controller",
+		"erpnext.crm.utils",
+		"erpnext.erpnext_integrations.doctype.plaid_settings.plaid_settings",
+		"erpnext.manufacturing.doctype.bom.bom",
+		"erpnext.manufacturing.doctype.production_plan.production_plan",
+		"erpnext.manufacturing.doctype.work_order.work_order",
+		"erpnext.selling.doctype.product_bundle.product_bundle",
+		"erpnext.selling.doctype.sales_order.sales_order",
+		"erpnext.selling.page.point_of_sale.point_of_sale",
+		"erpnext.selling.page.sales_funnel.sales_funnel",
+		"erpnext.setup.doctype.company.company",
+		"erpnext.stock.doctype.delivery_trip.delivery_trip",
+		"erpnext.stock.doctype.item.item",
+		"erpnext.stock.doctype.pick_list.pick_list",
+		"erpnext.stock.doctype.purchase_receipt.purchase_receipt",
+		"erpnext.stock.doctype.quality_inspection.quality_inspection",
+		"erpnext.stock.doctype.repost_item_valuation.repost_item_valuation",
+		"erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle",
+		"erpnext.stock.doctype.stock_entry.stock_entry",
+		"erpnext.stock.doctype.stock_reconciliation.stock_reconciliation",
+		"erpnext.stock.doctype.warehouse.warehouse",
+		"erpnext.stock.get_item_details",
+		"erpnext.stock.utils",
+		"erpnext.subcontracting.doctype.subcontracting_order.subcontracting_order",
+		"erpnext.support.doctype.issue.issue",
+		"erpnext.utilities.bulk_transaction",
+		"erpnext.utilities.doctype.rename_tool.rename_tool",
+		"erpnext.utilities.transaction_base",
+	)
+
+	def test_ported_whitelisted_signatures_stay_typed(self):
+		# the -Xtheirs resolution put back upstream's untyped signatures. Without annotations the
+		# whitelist accepts any JSON value (dict/list filters) where the fork expects a name.
+		untyped = []
+		for module_name in self.PORT_MODULES:
+			module_path = Path(frappe.get_app_path("erpnext", *module_name.split(".")[1:])).with_suffix(".py")
+			for node in ast.walk(ast.parse(module_path.read_text())):
+				if not isinstance(node, ast.FunctionDef):
+					continue
+				if not any("whitelist" in ast.unparse(d) for d in node.decorator_list):
+					continue
+				args = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
+				untyped += [
+					f"{module_name}.{node.name}({a.arg})"
+					for a in args
+					if a.annotation is None and a.arg not in ("self", "cls")
+				]
+		self.assertEqual(untyped, [], "whitelisted parameters lost their type hints")
+
+	def test_selling_controller_gross_profit_names_are_bound(self):
+		from erpnext.controllers import selling_controller
+
+		for name in ("GROSS_PROFIT_CALCULATION_RULES", "MANUAL_COST_PRICE_RULE", "get_product_bundle"):
+			self.assertTrue(
+				hasattr(selling_controller, name),
+				f"selling_controller must import {name}: the gross-profit block uses it",
+			)
+
+	def test_ofx_upload_endpoint_and_upload_type_dispatch(self):
+		from erpnext.accounts.doctype.bank_transaction import bank_transaction_upload
+
+		fn = getattr(bank_transaction_upload, "upload_ofx_bank_statement", None)
+		# BankTransactionImporter.vue posts OFX files to this endpoint
+		self.assertIn(fn, frappe.whitelisted, "upload_ofx_bank_statement dropped or no longer whitelisted")
+		self.assertIn(
+			"upload_type", inspect.signature(bank_transaction_upload.create_bank_entries).parameters
+		)
+
+	def test_bin_details_without_item_returns_empty(self):
+		from erpnext.stock.get_item_details import get_bin_details
+
+		self.assertEqual(get_bin_details(None, "_Test Warehouse - _TC"), {})
+
+	def test_rename_tool_doctypes_sorted_by_translated_label(self):
+		from erpnext.utilities.doctype.rename_tool.rename_tool import get_doctypes
+
+		previous_lang = frappe.local.lang
+		frappe.local.lang = "fr"
+		try:
+			doctypes = get_doctypes()
+			self.assertEqual(doctypes, sorted(doctypes, key=lambda x: frappe._(x)))
+		finally:
+			frappe.local.lang = previous_lang
+
+	def test_default_bank_cash_account_honours_ignore_permissions(self):
+		from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_bank_cash_account
+
+		previous_flag = frappe.flags.ignore_permissions
+		frappe.set_user("Guest")
+		try:
+			frappe.flags.ignore_permissions = False
+			with self.assertRaises(frappe.PermissionError):
+				get_default_bank_cash_account("_Test Company", "Cash", fetch_balance=False)
+
+			# Payment Request.set_as_paid sets the flag before building the Payment Entry
+			frappe.flags.ignore_permissions = True
+			get_default_bank_cash_account("_Test Company", "Cash", fetch_balance=False)
+		finally:
+			frappe.flags.ignore_permissions = previous_flag
+			frappe.set_user("Administrator")
+
+	def test_shipping_tax_reads_item_tax_template(self):
+		template = frappe.get_doc(
+			{
+				"doctype": "Item Tax Template",
+				"title": "_Test Dokos Shipping Tax Guard",
+				"company": "_Test Company",
+				"taxes": [
+					{"tax_type": "Sales Expenses - _TC", "description": "Shipping Tax", "tax_rate": 20}
+				],
+			}
+		).insert()
+		shipping_rule = frappe.new_doc("Shipping Rule")
+		shipping_rule.label = "Guard"
+
+		invoice = frappe.new_doc("Sales Invoice")
+		shipping_row = invoice.append(
+			"taxes", {"charge_type": "Actual", "account_head": "_Test Account Shipping Charges - _TC"}
+		)
+
+		# the port's validate_tax_master raised PermissionError for an Item Tax Template here
+		shipping_rule.add_tax_on_shipping(invoice, shipping_row, "Item Tax Template", template.name)
+
+		tax_row = invoice.taxes[-1]
+		self.assertEqual(tax_row.account_head, "Sales Expenses - _TC")
+		self.assertEqual(tax_row.rate, 20)
+		self.assertEqual(str(tax_row.row_id), str(shipping_row.idx))
+
+	def test_crm_activities_skip_unsaved_forms(self):
+		source = Path(
+			frappe.get_app_path("erpnext", "public", "js", "utils", "crm_activities.js")
+		).read_text()
+		guard = source.find("this.frm.is_new()")
+		call = source.find('method: "erpnext.crm.utils.get_open_activities"')
+		self.assertNotEqual(call, -1)
+		self.assertTrue(
+			0 <= guard < call,
+			"CRMActivities.refresh must return before calling get_open_activities on an unsaved form",
+		)
