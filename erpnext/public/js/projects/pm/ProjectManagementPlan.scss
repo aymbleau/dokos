@@ -18,7 +18,7 @@
 	--pm-grid-line: var(--dk-line);
 	--pm-strong-line: var(--dk-line-strong);
 	--pm-header-rule: var(--outline-gray-3);
-	--pm-row-project-bg: var(--dk-surface-muted);
+	--pm-row-project-bg: var(--surface-gray-2, var(--dk-surface-muted));
 	--pm-lane-project-bg: color-mix(in oklch, var(--surface-gray-2) 50%, transparent);
 	--pm-today-bg: color-mix(in oklch, var(--dk-tone-blue) 10%, transparent);
 	--pm-today-rule: color-mix(in oklch, var(--dk-tone-blue) 50%, transparent);
@@ -30,6 +30,16 @@
 		var(--pm-weekend-bg) 0 6px,
 		var(--pm-weekend-hatch) 6px 7px
 	);
+	// @dokos: secondary text and red marks one step stronger than the desk ones: --dk-ink-meta
+	// gives 3.9:1 on the project rows and the red chips sat at 4.5:1. Mixing toward the title
+	// ink darkens them in light and lightens them in dark, so both themes gain contrast.
+	--pm-ink-meta: color-mix(in oklch, var(--dk-ink-meta) 70%, var(--dk-ink));
+	--pm-ink-red: color-mix(in oklch, var(--dk-ink-red) 78%, var(--dk-ink-title));
+	--pm-focus: var(--dk-tone-blue);
+	// @dokos: the work of a task row (coverage) and the rail of its expected dates
+	--pm-cov-bg: color-mix(in oklch, var(--dk-tone-blue) 14%, var(--dk-surface));
+	--pm-cov-edge: color-mix(in oklch, var(--dk-tone-blue) 45%, var(--dk-surface));
+	--pm-rail: color-mix(in oklch, var(--dk-ink-meta) 55%, var(--dk-surface));
 }
 
 // -----------------------------------------------------------------------------
@@ -57,14 +67,14 @@
 		width: 16px;
 		height: 14px;
 		background: var(--surface-red-2);
-		color: var(--dk-ink-red);
+		color: var(--pm-ink-red);
 	}
 
 	&--unassigned {
 		width: 16px;
 		height: 10px;
 		background: var(--dk-surface);
-		border: 1.5px dashed var(--dk-ink-meta);
+		border: 1.5px dashed var(--pm-ink-meta);
 	}
 
 	&--weekend {
@@ -72,6 +82,21 @@
 		height: 10px;
 		background: var(--pm-weekend-pattern);
 		border: 1px solid var(--pm-strong-line);
+	}
+
+	// @dokos: the work of a task row and the rail of its expected dates
+	&--coverage {
+		width: 16px;
+		height: 10px;
+		background: var(--pm-cov-bg);
+		box-shadow: inset 0 0 0 1px var(--pm-cov-edge);
+	}
+
+	&--rail {
+		width: 16px;
+		height: 4px;
+		border-radius: var(--dk-radius-full);
+		background: var(--pm-rail);
 	}
 }
 
@@ -205,7 +230,7 @@
 		padding: 0 6px;
 		border-radius: var(--dk-radius-full);
 		background: var(--surface-red-2);
-		color: var(--dk-ink-red) !important;
+		color: var(--pm-ink-red) !important;
 	}
 }
 
@@ -227,17 +252,27 @@
 	&.pm-over {
 		background: var(--surface-red-2) !important;
 		box-shadow: inset 0 0 0 1px var(--dk-tone-red);
-		color: var(--dk-ink-red) !important;
+		color: var(--pm-ink-red) !important;
 	}
 }
 
-// @dokos: the desk calendar fades past events to 0.5, which reads as "disabled";
-// past chips and task bars stay readable, only slightly muted.
+// @dokos: the desk calendar fades past events to 0.5, which reads as "disabled". Past chips
+// and task bars keep an opaque text; only their fill is lighter.
 .fc--project-management-view .fc-event.fc-event-past {
 	&.pm-chip,
 	&.pm-task-bar {
-		opacity: 0.8;
+		opacity: 1;
 	}
+
+	&.pm-chip:not(.pm-over) {
+		background: color-mix(in srgb, var(--pm-color, var(--dk-tone-gray)) 8%, var(--dk-surface)) !important;
+	}
+}
+
+// @dokos: chips, bars and coverage segments are focusable: a visible ring
+.fc--project-management-view .fc-event:focus-visible {
+	outline: 2px solid var(--pm-focus);
+	outline-offset: 1px;
 }
 
 .pm-chip-body {
@@ -255,7 +290,7 @@
 
 .pm-chip-type {
 	font-size: var(--text-2xs);
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 }
 
 // -----------------------------------------------------------------------------
@@ -319,7 +354,7 @@
 	.fc-timeline-slot-label.fc-day-sat,
 	.fc-timeline-slot-label.fc-day-sun {
 		background: var(--pm-weekend-bg);
-		color: var(--dk-ink-meta);
+		color: var(--pm-ink-meta);
 	}
 
 	.fc-timeline-slot.fc-day-today {
@@ -390,7 +425,10 @@
 			var(--pm-color, var(--dk-tone-gray)) 16%,
 			var(--dk-surface)
 		) !important;
-		border: 1px solid var(--pm-color, var(--dk-line-strong)) !important;
+		// @dokos: the 1px activity-colour border was ~2.2:1 on white: a neutral edge and the
+		// accent stripe of the chips carry the colour instead
+		border: 1px solid var(--pm-strong-line) !important;
+		box-shadow: inset 3px 0 0 color-mix(in oklch, var(--pm-color, var(--dk-tone-gray)) 75%, var(--dk-ink));
 		color: var(--dk-ink-title) !important;
 		text-shadow: none;
 
@@ -403,7 +441,7 @@
 
 		&.pm-task-bar--unassigned {
 			background: var(--dk-surface) !important;
-			border: 1.5px dashed var(--dk-ink-meta) !important;
+			border: 1.5px dashed var(--pm-ink-meta) !important;
 			color: var(--dk-ink) !important;
 		}
 	}
@@ -413,8 +451,103 @@
 		height: 20px !important;
 		margin-top: 9px;
 		background: var(--pm-track) !important;
-		border-color: transparent !important;
+		border-color: var(--pm-strong-line) !important;
+		box-shadow: none;
 		color: var(--dk-ink) !important;
+	}
+
+	// @dokos: with the work drawn on the row, the task bar is only a rail of its expected
+	// dates, at the bottom of the row: still dragged and stretched to change them
+	.pm-task-bar.fc-event.pm-task-bar--rail {
+		height: 6px !important;
+		margin-top: 33px;
+		border: 0 !important;
+		border-radius: var(--dk-radius-full);
+		background: var(--pm-rail) !important;
+		box-shadow: none;
+
+		.fc-event-main {
+			padding: 0;
+		}
+
+		&:hover {
+			background: var(--pm-ink-meta) !important;
+		}
+	}
+
+	// @dokos: coverage segment of a task row: one cell per day (hours, first names on the
+	// first day), clickable for its actions
+	.fc-bg-event.fc-event.pm-cov {
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: none;
+
+			.pm-cov-body {
+				outline: 2px solid var(--pm-focus);
+				outline-offset: 1px;
+			}
+		}
+
+		&:hover .pm-cov-body {
+			box-shadow: inset 0 0 0 1px var(--pm-ink-meta);
+		}
+	}
+
+	.pm-cov-body {
+		position: absolute;
+		inset: 5px 2px 12px;
+		display: flex;
+		border-radius: var(--dk-radius-sm);
+		background: var(--pm-cov-bg);
+		box-shadow: inset 0 0 0 1px var(--pm-cov-edge);
+		overflow: hidden;
+	}
+
+	.pm-cov-day {
+		flex: 1 1 0;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: 0 4px;
+		line-height: 1.15;
+		color: var(--dk-ink-title);
+
+		& + & {
+			border-left: 1px solid var(--pm-cov-edge);
+		}
+
+		&.is-over {
+			background: var(--surface-red-2);
+			color: var(--pm-ink-red);
+		}
+	}
+
+	.pm-cov-hours {
+		display: inline-flex;
+		align-items: center;
+		font-size: var(--text-xs);
+		font-weight: var(--dk-weight-semibold);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.pm-cov-names {
+		font-size: var(--text-2xs);
+		color: var(--pm-ink-meta);
+	}
+
+	.pm-cov-day.is-over .pm-cov-names {
+		color: inherit;
+	}
+
+	// @dokos: rows where a day range can be selected show it with the cursor
+	.pm-lane--task,
+	.pm-lane--taskemployee,
+	.pm-lane--employee,
+	.pm-lane--team {
+		cursor: cell;
 	}
 
 	.pm-task-bar-body {
@@ -470,7 +603,7 @@
 
 		.pm-load-assigned {
 			font-size: var(--text-2xs);
-			color: var(--dk-ink-meta);
+			color: var(--pm-ink-meta);
 		}
 
 		.pm-bar {
@@ -481,7 +614,7 @@
 			background: var(--surface-red-1);
 
 			.pm-load-remaining {
-				color: var(--dk-ink-red);
+				color: var(--pm-ink-red);
 			}
 		}
 	}
@@ -534,7 +667,7 @@
 		min-height: 38px;
 		margin: 0;
 		padding-left: 26px;
-		color: var(--dk-ink-meta);
+		color: var(--pm-ink-meta);
 		font-weight: var(--dk-weight-regular);
 		cursor: text;
 	}
@@ -615,7 +748,7 @@ a.pm-cell-title,
 
 .pm-cell-sub {
 	font-size: var(--text-xs);
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 }
 
 .pm-toggle,
@@ -627,7 +760,7 @@ a.pm-cell-title,
 	padding: 0;
 	border: 0;
 	background: transparent;
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 	cursor: pointer;
 
 	&:focus-visible {
@@ -667,7 +800,7 @@ a.pm-cell-title,
 	font-weight: var(--dk-weight-semibold);
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 }
 
 .pm-group-count {
@@ -677,7 +810,7 @@ a.pm-cell-title,
 	background: var(--surface-gray-2);
 	font-size: var(--text-xs);
 	font-variant-numeric: tabular-nums;
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 }
 
 // @dokos: Tasks | Team / Subtasks | Team switch of an expanded row
@@ -688,26 +821,53 @@ a.pm-cell-title,
 .pm-mode-count {
 	margin-left: 4px;
 	font-variant-numeric: tabular-nums;
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 }
 
 .pm-subtask-count {
 	flex: none;
 	font-size: var(--text-xs);
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 	white-space: nowrap;
 }
 
-.pm-assign-btn {
-	width: 26px;
-	height: 26px;
-	border-radius: 50%;
-	border: 1px dashed var(--dk-ink-meta);
+// @dokos: "+ Assign" (es-button ghost): words instead of the former dashed circle
+.pm-assign-btn.es-button,
+.pm-row-menu-btn.es-button {
+	flex: none;
+	color: var(--dk-ink);
+}
+
+// on a row with people already, it shows on hover or keyboard focus of the row; touch
+// screens (no hover) always show it
+@media (hover: hover) {
+	.fc-datagrid-cell:not(:hover):not(:focus-within) .pm-assign-btn--quiet,
+	.fc-datagrid-cell:not(:hover):not(:focus-within) .pm-row-menu-btn:not([aria-expanded="true"]) {
+		opacity: 0;
+	}
+}
+
+// @dokos: "No dates" of an undated task with people on it: dates it from its assignments
+.pm-nodate-btn {
+	flex: none;
+	padding: 0 6px;
+	border: 1px dashed var(--pm-strong-line);
+	border-radius: var(--dk-radius-full);
 	background: var(--dk-surface);
+	color: var(--pm-ink-meta);
+	font-size: var(--text-2xs);
+	line-height: 16px;
+	white-space: nowrap;
+	cursor: pointer;
 
 	&:hover {
+		border-style: solid;
 		color: var(--dk-ink);
-		background: var(--surface-gray-2);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--pm-focus);
+		outline-offset: 1px;
 	}
 }
 
@@ -740,7 +900,7 @@ a.pm-cell-title,
 	font: inherit;
 
 	&::placeholder {
-		color: var(--dk-ink-meta);
+		color: var(--pm-ink-meta);
 	}
 
 	&:focus-visible {
@@ -764,7 +924,7 @@ a.pm-cell-title,
 	text-overflow: ellipsis;
 	font-size: var(--text-xs);
 	font-variant-numeric: tabular-nums;
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 	white-space: nowrap;
 }
 
@@ -783,7 +943,7 @@ a.pm-cell-title,
 }
 
 .pm-planned-empty {
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 	font-weight: var(--dk-weight-regular);
 }
 
@@ -813,7 +973,7 @@ a.pm-cell-title,
 		}
 
 		.pm-planned-remaining {
-			color: var(--dk-ink-red);
+			color: var(--pm-ink-red);
 			font-weight: var(--dk-weight-semibold);
 		}
 	}
@@ -885,7 +1045,7 @@ a.pm-cell-title,
 
 .pm-total-duration {
 	font-size: var(--text-sm);
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 
 	b {
 		color: var(--dk-ink-title);
@@ -905,7 +1065,7 @@ a.pm-cell-title,
 .pm-availability-title {
 	font-size: var(--text-xs);
 	font-weight: var(--dk-weight-semibold);
-	color: var(--dk-ink-meta);
+	color: var(--pm-ink-meta);
 }
 
 .pm-availability-grid {
@@ -924,7 +1084,7 @@ a.pm-cell-title,
 	font-size: var(--text-xs);
 
 	.pm-availability-date {
-		color: var(--dk-ink-meta);
+		color: var(--pm-ink-meta);
 		text-transform: capitalize;
 	}
 
@@ -940,13 +1100,13 @@ a.pm-cell-title,
 		}
 
 		.pm-availability-value {
-			color: var(--dk-ink-red);
+			color: var(--pm-ink-red);
 			font-weight: var(--dk-weight-medium);
 		}
 	}
 
 	&.is-off .pm-availability-value {
-		color: var(--dk-ink-meta);
+		color: var(--pm-ink-meta);
 	}
 }
 
@@ -978,4 +1138,122 @@ a.pm-cell-title,
 	.pm-bar-fill {
 		background: var(--dk-tone-blue);
 	}
+}
+
+// -----------------------------------------------------------------------------
+// @dokos: popovers of the Plan (chip, coverage segment, assignee row actions). Mounted on
+// the body, so the view aliases are declared again here.
+// -----------------------------------------------------------------------------
+.pm-popover {
+	--pm-ink-meta: color-mix(in oklch, var(--dk-ink-meta) 70%, var(--dk-ink));
+	--pm-ink-red: color-mix(in oklch, var(--dk-ink-red) 78%, var(--dk-ink-title));
+	--pm-focus: var(--dk-tone-blue);
+
+	z-index: 1040; // above the desk sticky headers, under the modals (1050)
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	width: max-content;
+	min-width: 240px;
+	max-width: min(360px, calc(100vw - 16px));
+	padding: 12px;
+	border: 1px solid var(--dk-line-strong);
+	border-radius: var(--dk-radius-md, 8px);
+	background: var(--dk-surface);
+	box-shadow: var(--shadow-lg, 0 8px 24px rgb(0 0 0 / 0.14));
+	color: var(--dk-ink);
+	font-size: var(--text-sm);
+
+	&:focus {
+		outline: none;
+	}
+}
+
+.pm-popover-head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	margin-bottom: 2px;
+
+	.es-badge {
+		flex: none;
+	}
+}
+
+.pm-popover-title {
+	min-width: 0;
+	color: var(--dk-ink-title);
+	font-weight: var(--dk-weight-semibold);
+}
+
+.pm-popover-fact {
+	display: grid;
+	grid-template-columns: minmax(84px, auto) minmax(0, 1fr);
+	gap: 8px;
+	font-size: var(--text-xs);
+
+	.pm-popover-fact-label {
+		color: var(--pm-ink-meta);
+	}
+
+	.pm-popover-fact-value {
+		color: var(--dk-ink-title);
+		font-variant-numeric: tabular-nums;
+	}
+}
+
+.pm-popover-items {
+	display: flex;
+	flex-direction: column;
+	margin: 4px -6px -4px;
+	padding-top: 4px;
+	border-top: 1px solid var(--dk-line);
+}
+
+.pm-popover-item {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 6px;
+	border: 0;
+	border-radius: var(--dk-radius-sm);
+	background: transparent;
+	color: var(--dk-ink-title);
+	text-align: left;
+	font-size: var(--text-sm);
+	cursor: pointer;
+
+	&:hover {
+		background: var(--surface-gray-2);
+	}
+
+	&:focus-visible {
+		outline: 2px solid var(--pm-focus);
+		outline-offset: -2px;
+	}
+
+	&.is-danger {
+		color: var(--pm-ink-red);
+	}
+}
+
+.pm-popover-item-hint {
+	flex: none;
+	color: var(--pm-ink-meta);
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.pm-popover-picker {
+	min-width: 240px;
+}
+
+// @dokos: the Undo button of the "Assignment deleted" alert
+.pm-undo {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
 }
