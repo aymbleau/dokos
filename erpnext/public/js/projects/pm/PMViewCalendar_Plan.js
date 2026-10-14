@@ -41,10 +41,21 @@ import {
 	taskTree,
 	ymd,
 } from "./PMRender";
+import { closePopover, openPopover, popoverFact, popoverItem } from "./PMPopover";
 import { openTaskAssignmentDialog } from "./PMTaskAssignmentDialog";
 
 const PLAN_METHOD = "erpnext.projects.project_management.get_plan";
 const QUICK_TASK_METHOD = "erpnext.projects.project_management.create_task_quick";
+// @dokos: contextual actions on the assignments (chip, coverage and assignee row menus)
+const ACTIONS = {
+	removeDays: "erpnext.projects.project_management.remove_assignment_days",
+	delete: "erpnext.projects.project_management.delete_task_assignment",
+	restore: "erpnext.projects.project_management.restore_task_assignment",
+	removeFromTask: "erpnext.projects.project_management.remove_employee_from_task",
+	replaceOnTask: "erpnext.projects.project_management.replace_employee_on_task",
+	datesFromAssignments: "erpnext.projects.project_management.set_task_dates_from_assignments",
+};
+const UNDO_SECONDS = 8;
 const LOAD_RESOURCE_ID = "__load__";
 const TEAM_ADD_RESOURCE_ID = "__team_add__"; // @dokos
 export const TEAM_EXPANDED_KEY = "__team__"; // @dokos: Team section state in `expandedProjects`
@@ -75,12 +86,23 @@ const datePart = (value) => (value ? String(value).slice(0, 10) : null);
 /** Whole days between two local midnights (rounded: a DST day lasts 23 or 25 hours). */
 const dayDelta = (from, to) => Math.round(moment(to).diff(moment(from), "hours") / 24);
 
-/** @dokos: "Over" pill of an employee over capacity on at least one day (red = needs action). */
-const overPill = () =>
+/**
+ * @dokos: "Over 12 Nov" pill (red = needs action): the first day over capacity, "+N" for the
+ * others, every day in the tooltip. "Over" alone read as "over the task budget".
+ * @param {string[]} days ISO days, sorted
+ */
+const overPill = (days) =>
 	erpnext.dokos.ui.pill({
-		label: __("Over", null, "PM View"),
+		label:
+			days.length > 1
+				? __("Over {0} +{1}", [formatDay(days[0], "dayMonth"), days.length - 1], "PM View")
+				: __("Over {0}", [formatDay(days[0], "dayMonth")], "PM View"),
 		theme: "red",
-		title: __("Over capacity on at least one day", null, "PM View"),
+		title: __(
+			"Over capacity on {0} (all projects)",
+			[days.map((day) => formatDay(day, "weekdayDayMonth")).join(", ")],
+			"PM View"
+		),
 	})[0];
 
 /** @dokos */
@@ -125,6 +147,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 	destroy() {
 		this.disposePickers();
+		closePopover({ restoreFocus: false });
 		super.destroy();
 		this.footnote_area?.remove();
 	}
@@ -135,6 +158,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	}
 
 	refresh() {
+		closePopover({ restoreFocus: false }); // @dokos: its element is about to be redrawn
 		this._cache = { key: null, promise: null };
 		super.refresh();
 	}
@@ -199,8 +223,11 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		const taskParent = {};
 		const taskTeam = {};
 		const chipsByTaskEmployee = {};
+		const chipsByTask = {}; // @dokos: the work of a task and its subtasks (coverage)
+		const taskByName = {};
 		for (const project of payload.projects) {
 			for (const emp of project.employees) employees[emp.employee] = emp;
+			for (const task of project.tasks) taskByName[task.name] = task;
 			const tree = (trees[project.name] = taskTree(project.tasks));
 			Object.assign(taskParent, tree.parent);
 			const teamOf = (task) => {
@@ -219,6 +246,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			for (let task = ev.task; task; task = taskParent[task]) {
 				const taskKey = `${task}::${ev.employee}`;
 				(chipsByTaskEmployee[taskKey] = chipsByTaskEmployee[taskKey] || []).push(ev);
+				(chipsByTask[task] = chipsByTask[task] || []).push(ev);
 			}
 			const day = (minutesByProjectDay[ev.project] = minutesByProjectDay[ev.project] || {});
 			day[ev.date] = (day[ev.date] || 0) + (ev.minutes || 0);
@@ -230,6 +258,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			employees,
 			chipsByProjectEmployee,
 			chipsByTaskEmployee,
+			chipsByTask,
+			taskByName,
 			minutesByProjectDay,
 			typeByTask,
 			trees,
@@ -261,9 +291,13 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		return load > capacity;
 	}
 
-	isOverAnyDay(employee) {
-		const load = this.payload?.load?.[employee] || {};
-		return Object.keys(load).some((day) => this.isOver(employee, day));
+	/**
+	 * @dokos: the days `employee` is over capacity (all projects), sorted; only among `days`
+	 * when given (the days of a row's own work).
+	 */
+	overDays(employee, days = null) {
+		const candidates = days ? [...new Set(days)] : Object.keys(this.payload?.load?.[employee] || {});
+		return candidates.filter((day) => this.isOver(employee, day)).sort();
 	}
 
 	isExpanded(project, index) {
@@ -449,7 +483,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	}
 
 	buildEvents(payload) {
-		const { employees, minutesByProjectDay, typeByTask, taskParent, taskTeam, trees } = payload._index;
+		const { employees, minutesByProjectDay, typeByTask, taskParent, taskTeam, trees, chipsByTask } =
+			payload._index;
 		const canWriteTA = frappe.model.can_write("Task Assignment");
 		const canWriteTask = frappe.model.can_write("Task");
 		const events = [];
@@ -485,8 +520,15 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				});
 			}
 
-			// Task bars over the expected dates
 			for (const task of project.tasks) {
+				// @dokos: the task row shows its work (and its subtasks') day by day, whether the
+				// task has expected dates or not; the dates are a thin rail under it
+				const segments = this.coverageSegments(chipsByTask[task.name] || []);
+				for (const segment of segments) {
+					events.push(this.coverageEvent(project, task, segment, employees));
+				}
+
+				// Task bars over the expected dates
 				const start = datePart(task.exp_start_date) || datePart(task.exp_end_date);
 				if (!start) continue;
 				const end = datePart(task.exp_end_date) || start;
@@ -506,13 +548,21 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					resourceEditable: false,
 					classNames: [
 						"pm-task-bar",
-						// @dokos: a parent task spans its subtasks, it is drawn lighter than them and
-						// its own assignees are not the point (its subtasks carry the work)
-						isParent ? "pm-task-bar--parent" : assignees.length ? "" : "pm-task-bar--unassigned",
+						// @dokos: with work shown on the row, the bar is only the expected dates (a
+						// rail). Without: a parent task spans its subtasks, it is drawn lighter than
+						// them and its own assignees are not the point (its subtasks carry the work)
+						segments.length
+							? "pm-task-bar--rail"
+							: isParent
+							? "pm-task-bar--parent"
+							: assignees.length
+							? ""
+							: "pm-task-bar--unassigned",
 					].filter(Boolean),
 					extendedProps: {
 						kind: "task",
 						task,
+						rail: segments.length > 0,
 						assignees,
 						activityType: type?.name,
 						color: activityColor(type?.name, type?.color, project.name),
@@ -590,6 +640,50 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					.filter(Boolean)
 					.join(" · "),
 			},
+		};
+	}
+
+	/**
+	 * @dokos: the work chips of a task row grouped into runs of consecutive days with the
+	 * same people: `{start, end, employees, days: [{date, minutes, over, chips}]}`.
+	 */
+	coverageSegments(chips) {
+		const byDay = new Map();
+		for (const ev of chips) {
+			const day = byDay.get(ev.date) || { date: ev.date, minutes: 0, employees: new Set(), chips: [] };
+			day.minutes += ev.minutes || 0;
+			day.employees.add(ev.employee);
+			day.chips.push(ev);
+			byDay.set(ev.date, day);
+		}
+		const segments = [];
+		for (const date of [...byDay.keys()].sort()) {
+			const day = byDay.get(date);
+			const employees = [...day.employees].sort();
+			day.over = employees.some((employee) => this.isOver(employee, date));
+			const last = segments[segments.length - 1];
+			if (last && addDays(last.end, 1) === date && last.employees.join() === employees.join()) {
+				last.end = date;
+				last.days.push(day);
+			} else {
+				segments.push({ start: date, end: date, employees, days: [day] });
+			}
+		}
+		return segments;
+	}
+
+	/** @dokos: a coverage segment of a task row (background: the rail and selection stay usable). */
+	coverageEvent(project, task, segment, employees) {
+		const people = segment.employees.map((e) => employees[e] || { employee: e });
+		return {
+			id: `cov::${task.name}::${segment.start}`,
+			resourceId: resourceId.task(task.name),
+			start: segment.start,
+			end: addDays(segment.end, 1),
+			allDay: true,
+			display: "background",
+			classNames: ["pm-cov", segment.days.some((d) => d.over) && "pm-cov--over"].filter(Boolean),
+			extendedProps: { kind: "coverage", project, task, segment, people },
 		};
 	}
 
@@ -839,25 +933,44 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			avatarStack(project.employees),
 			this.assignButton(
 				__("Assign someone to {0}", [project.project_name || project.name], "PM View"),
-				() => this.openAssignment({ project: project.name, ...this.defaultAssignmentDates(project) })
+				() => this.openAssignment({ project: project.name, ...this.defaultAssignmentDates(project) }),
+				{ quiet: project.employees.length > 0 }
 			)
 		);
 	}
 
-	/** @dokos: "assign someone" icon button of the project and task rows. */
-	assignButton(label, action) {
+	/**
+	 * @dokos: "+ Assign" button of the project and task rows. A dashed circle did not read as
+	 * a button; the words do. `quiet`: shown on row hover or focus only (the row already has
+	 * people), so busy plans stay calm; a row without anyone keeps it visible.
+	 */
+	assignButton(label, action, { quiet = false } = {}) {
 		if (!frappe.model.can_create("Task Assignment")) return null;
-		return h(
-			"button",
-			{
-				type: "button",
-				class: "pm-assign-btn",
-				title: label,
-				attrs: { "aria-label": label },
-				on: { click: action },
-			},
-			icon("user-plus", "xs")
-		);
+		const button = erpnext.dokos.ui.button({
+			label: __("Assign", null, "PM View"),
+			icon: "plus",
+			size: "sm",
+			variant: "ghost",
+			title: label,
+			css_class: ["pm-assign-btn", quiet && "pm-assign-btn--quiet"].filter(Boolean).join(" "),
+			attrs: { "aria-label": label },
+		})[0];
+		button.addEventListener("click", action);
+		return button;
+	}
+
+	/** @dokos: "⋯" button opening the actions of a row. */
+	menuButton(label, open) {
+		const button = erpnext.dokos.ui.button({
+			icon: "ellipsis",
+			size: "sm",
+			variant: "ghost",
+			title: label,
+			css_class: "pm-row-menu-btn",
+			attrs: { "aria-haspopup": "dialog" },
+		})[0];
+		button.addEventListener("click", () => open(button));
+		return button;
 	}
 
 	/** @dokos: from today (or the first visible day) to the project end, within the view. */
@@ -917,7 +1030,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 	/** @dokos: one employee of the Team section (load across all projects). */
 	renderTeamCell({ employee, extra }) {
-		const over = this.isOverAnyDay(employee.employee);
+		const over = this.overDays(employee.employee);
 		const name = employee.employee_name || employee.employee;
 		return h(
 			"div",
@@ -932,8 +1045,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					text: extra ? __("Added by you", null, "PM View") : __("All projects", null, "PM View"),
 				})
 			),
-			over
-				? overPill() // @dokos: es-badge through the status map
+			over.length
+				? overPill(over) // @dokos: es-badge through the status map
 				: null,
 			extra
 				? h(
@@ -969,8 +1082,23 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		return h("div", { class: "pm-cell pm-cell--employee pm-cell--team-add" }, picker);
 	}
 
-	renderEmployeeCell({ kind, employee, activityType, depth }) {
-		const over = this.isOverAnyDay(employee.employee);
+	renderEmployeeCell({ kind, employee, activityType, depth, chips = [], project, task, minutes }) {
+		// @dokos: over capacity on a day of THIS row's work only, not anywhere in the period
+		const over = this.overDays(
+			employee.employee,
+			chips.map((ev) => ev.date)
+		);
+		const menu =
+			kind === "taskemployee" && frappe.model.can_write("Task")
+				? this.menuButton(
+						__(
+							"Actions for {0} on {1}",
+							[employee.employee_name, task.subject || task.name],
+							"PM View"
+						),
+						(button) => this.openAssigneeMenu(button, { project, task, employee, chips, minutes })
+				  )
+				: null;
 		return h(
 			"div",
 			{
@@ -984,9 +1112,10 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				h("span", { class: "pm-cell-title ellipsis", text: employee.employee_name }),
 				activityType ? h("span", { class: "pm-cell-sub ellipsis", text: __(activityType) }) : null
 			),
-			over
-				? overPill() // @dokos: es-badge through the status map
-				: null
+			over.length
+				? overPill(over) // @dokos: es-badge through the status map
+				: null,
+			menu
 		);
 	}
 
@@ -994,14 +1123,37 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		// @dokos: the assign button stays next to the assignees (several people per task)
 		const assign = [
 			assignees.length ? avatarStack(assignees, 2) : null,
-			this.assignButton(__("Assign someone to {0}", [task.subject || task.name], "PM View"), () =>
-				this.openAssignment({
-					project: project.name,
-					task: task.name,
-					...this.taskAssignmentDates(project, task),
-				})
+			this.assignButton(
+				__("Assign someone to {0}", [task.subject || task.name], "PM View"),
+				() =>
+					this.openAssignment({
+						project: project.name,
+						task: task.name,
+						...this.taskAssignmentDates(project, task),
+					}),
+				{ quiet: assignees.length > 0 }
 			),
 		];
+		// @dokos: an undated task with people on it: its work shows on the row, the button
+		// dates the task from it (first and last assigned day)
+		const undated = !task.exp_start_date && !task.exp_end_date;
+		const datesButton =
+			undated && assignees.length && frappe.model.can_write("Task")
+				? h("button", {
+						type: "button",
+						class: "pm-nodate-btn",
+						text: __("No dates", null, "PM View"),
+						title: __("Set the expected dates from the assignments", null, "PM View"),
+						attrs: {
+							"aria-label": __(
+								"{0} has no expected dates. Set them from the assignments",
+								[task.subject || task.name],
+								"PM View"
+							),
+						},
+						on: { click: () => this.setTaskDatesFromAssignments(task) },
+				  })
+				: null;
 		// @dokos: subtasks under their parent; a task opens on its subtasks or its team
 		const name = task.subject || task.name;
 		const rowId = resourceId.task(task.name);
@@ -1058,6 +1210,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 						],
 						text: taskStatusLabel(task.status),
 					}),
+					// the switch needs the room; the dates come back once it is collapsed
+					detail?.classList.contains("es-tab-buttons") ? null : datesButton,
 					detail
 				)
 			),
@@ -1126,8 +1280,19 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				return text(formatMinutes(props.minutes));
 			case "team":
 				return this.renderPlannedLoad(props.minutes, props.capacity);
-			case "task":
-				return text(props.task.expected_time ? formatHours(props.task.expected_time) : "");
+			case "task": {
+				// @dokos: assigned in the period "of" the expected time, as on the project rows
+				const chips = this.payload?._index?.chipsByTask?.[props.task.name] || [];
+				const assigned = chips.reduce((sum, ev) => sum + (ev.minutes || 0), 0);
+				const expected = props.task.expected_time;
+				if (!assigned) return text(expected ? formatHours(expected) : "");
+				return h(
+					"div",
+					{ class: "pm-planned-stack" },
+					text(formatMinutes(assigned), "pm-planned-main"),
+					expected ? text(__("of {0}", [formatHours(expected)], "PM View"), "pm-planned-sub") : null
+				);
+			}
 			case "load": {
 				const totals = Object.values(this.payload ? this.teamLoad(this.payload) : {});
 				const load = totals.reduce((sum, t) => sum + t.load, 0);
@@ -1203,7 +1368,11 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 							: h("span"),
 					],
 				};
+			case "coverage":
+				return { domNodes: [this.renderCoverage(props)] };
 			case "task": {
+				// @dokos: the rail under the work only marks the dates (named in its tooltip)
+				if (props.rail) return { domNodes: [h("span", { class: "pm-task-rail-body" })] };
 				const names = props.assignees
 					.map((a) => (a.employee_name || a.employee || "").split(" ")[0])
 					.join(", ");
@@ -1227,6 +1396,52 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			default:
 				return super.eventContent({ event });
 		}
+	}
+
+	/**
+	 * @dokos: a coverage segment: one cell per day (the segment spans whole day columns) with
+	 * its hours, the first one with the people's first names below.
+	 */
+	renderCoverage({ segment, people }) {
+		const names = this.firstNames(people);
+		return h(
+			"div",
+			{ class: "pm-cov-body", attrs: { "aria-hidden": "true" } },
+			segment.days.map((day, index) =>
+				h(
+					"span",
+					{ class: ["pm-cov-day", day.over && "is-over"] },
+					h(
+						"span",
+						{ class: "pm-cov-hours" },
+						day.over ? overMark(false) : null,
+						formatMinutesShort(day.minutes)
+					),
+					index === 0 ? h("span", { class: "pm-cov-names ellipsis", text: names }) : null
+				)
+			)
+		);
+	}
+
+	firstNames(people) {
+		return people.map((p) => (p.employee_name || p.employee || "").split(" ")[0]).join(", ");
+	}
+
+	/** @dokos: the spoken / tooltip summary of a coverage segment. */
+	coverageLabel({ task, segment, people }) {
+		const over = segment.days.filter((d) => d.over).map((d) => formatDay(d.date, "weekdayDayMonth"));
+		const total = segment.days.reduce((sum, d) => sum + d.minutes, 0);
+		return [
+			task.subject || task.name,
+			people.map((p) => p.employee_name || p.employee).join(", "),
+			segment.start === segment.end
+				? formatDay(segment.start, "weekdayDayMonth")
+				: formatDayRange(segment.start, segment.end),
+			formatMinutes(total),
+			over.length ? __("over capacity on {0}", [over.join(", ")], "PM View") : null,
+		]
+			.filter(Boolean)
+			.join(" · ");
 	}
 
 	/** "14h" + a bar, or "32h / 40h" + a bar colored by load level. */
@@ -1288,6 +1503,9 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 				: "";
 			el.title = [props.tooltip, hint].filter(Boolean).join("\n");
 			el.setAttribute("aria-label", props.tooltip);
+			el.setAttribute("aria-haspopup", "dialog"); // @dokos: the chip actions
+		} else if (props.kind === "coverage") {
+			this.mountCoverage(el, props);
 		} else if (props.kind === "task") {
 			const summary = [
 				props.task.subject,
@@ -1295,7 +1513,13 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					__("Unassigned", null, "PM View"),
 				props.task.expected_time ? formatHours(props.task.expected_time) : null,
 			];
-			el.title = [...summary, __("Task expected dates", null, "PM View")].filter(Boolean).join(" · ");
+			el.title = [
+				...summary,
+				__("Task expected dates", null, "PM View"),
+				event.startEditable ? __("drag or stretch to change them", null, "PM View") : null,
+			]
+				.filter(Boolean)
+				.join(" · ");
 			// @dokos: FullCalendar makes the bar focusable (eventInteractive); name it with its dates
 			const last = moment(event.end).subtract(1, "day");
 			el.setAttribute(
@@ -1314,6 +1538,33 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			el.title = label;
 			el.setAttribute("aria-label", label);
 		}
+	}
+
+	/**
+	 * @dokos: a coverage segment is a background event (it must not stack with the date rail),
+	 * which FullCalendar leaves inert: it becomes a button here. Its pointer events stay
+	 * on it, so a click opens its actions instead of starting a day selection.
+	 */
+	mountCoverage(el, props) {
+		const label = this.coverageLabel(props);
+		el.title = label;
+		el.tabIndex = 0;
+		el.setAttribute("role", "button");
+		el.setAttribute("aria-label", label);
+		el.setAttribute("aria-haspopup", "dialog");
+		const stop = (e) => e.stopPropagation();
+		el.addEventListener("mousedown", stop);
+		el.addEventListener("touchstart", stop, { passive: true });
+		el.addEventListener("click", (e) => {
+			e.stopPropagation();
+			this.openCoveragePopover(el, props);
+		});
+		el.addEventListener("keydown", (e) => {
+			if (e.key === "Enter" || e.key === " ") {
+				e.preventDefault();
+				this.openCoveragePopover(el, props);
+			}
+		});
 	}
 
 	/** @override */ onEventWillUnmount() {}
@@ -1342,6 +1593,8 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		// @dokos: every mark of the timeline, each one distinct without color
 		const box = (cls) => h("span", { class: `pm-swatch ${cls}`, attrs: { "aria-hidden": "true" } });
 		container.append(
+			item(box("pm-swatch--coverage"), __("Assigned work", null, "PM View")),
+			item(box("pm-swatch--rail"), __("Task expected dates", null, "PM View")),
 			item(box("pm-swatch--unassigned"), __("Unassigned", null, "PM View")),
 			item(
 				h(
@@ -1434,10 +1687,357 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		const props = info.event.extendedProps;
 		info.jsEvent?.preventDefault();
 		if (props.kind === "chip") {
-			this.openAssignment({}, props.data.task_assignment);
+			this.openChipPopover(info.el, props); // @dokos: its actions, the full dialog is one of them
 		} else if (props.kind === "task") {
 			this.openTask(props.task.name); // @dokos: quick dialog, "Edit Full Form" in it
 		}
+	}
+
+	// -------------------------------------------------------------------------------
+	// @dokos: contextual actions (work chip, coverage segment, assignee row)
+	// -------------------------------------------------------------------------------
+
+	/** The actions of one day of work: edit, remove the day, give it to someone else, delete. */
+	openChipPopover(anchor, { data: ev, over }) {
+		const { employees, taskByName } = this.payload._index;
+		const employee = employees[ev.employee] || { employee: ev.employee };
+		const name = employee.employee_name || ev.employee;
+		const task = ev.task ? taskByName[ev.task] : null;
+		const shared = (ev.assignees || []).length > 1;
+		const multiDay = ev.assignment_start !== ev.assignment_end;
+		const canWrite = frappe.model.can_write("Task Assignment");
+		const day = formatDay(ev.date, "weekdayDayMonth");
+		const range = multiDay ? formatDayRange(ev.assignment_start, ev.assignment_end) : day;
+		const load = this.payload.load?.[ev.employee]?.[ev.date] || 0;
+		const capacity = this.payload.capacity?.[ev.employee]?.[ev.date] || 0;
+		openPopover(anchor, {
+			label: __("Work of {0} on {1}", [name, day], "PM View"),
+			content: [
+				h(
+					"div",
+					{ class: "pm-popover-head" },
+					avatar(employee, "sm"),
+					h("span", { class: "pm-popover-title ellipsis", text: name }),
+					over ? overPill([ev.date]) : null
+				),
+				popoverFact(__("Task"), task?.subject || __("No task", null, "PM View")),
+				popoverFact(
+					__("Assignment", null, "PM View"),
+					__("{0} · {1} a day", [range, formatMinutes(ev.minutes)], "PM View")
+				),
+				popoverFact(
+					__("Load on {0}", [day], "PM View"),
+					`${formatMinutes(load)} / ${formatMinutes(capacity)}`
+				),
+				h(
+					"div",
+					{ class: "pm-popover-items" },
+					popoverItem({
+						label: __("Edit…", null, "PM View"),
+						action: () => this.openAssignment({}, ev.task_assignment),
+					}),
+					// a one-day assignment of one person: removing the day is deleting it
+					canWrite && (multiDay || shared)
+						? popoverItem({
+								label: __("Remove this day", null, "PM View"),
+								hint: day,
+								action: () => this.removeDay(ev),
+						  })
+						: null,
+					canWrite
+						? popoverItem({
+								label: __("Replace by…", null, "PM View"),
+								action: () =>
+									this.pickEmployee(anchor, {
+										label: __("Replace {0} on this assignment", [name], "PM View"),
+										exclude: [ev.employee],
+										onPick: (to) =>
+											this.runAction(() =>
+												this.reassignAssignment(
+													ev.task_assignment,
+													ev.employee,
+													to,
+													0
+												)
+											),
+									}),
+						  })
+						: null,
+					frappe.model.can_delete("Task Assignment")
+						? popoverItem({
+								label: __("Delete the assignment", null, "PM View"),
+								hint: shared
+									? __("{0} people · {1}", [ev.assignees.length, range], "PM View")
+									: range,
+								danger: true,
+								action: () => this.deleteAssignment(ev.task_assignment),
+						  })
+						: null
+				),
+			],
+		});
+	}
+
+	/** The work of a task row over a run of days: one line per assignment and person. */
+	openCoveragePopover(anchor, { project, task, segment }) {
+		const { employees } = this.payload._index;
+		const groups = new Map();
+		for (const day of segment.days) {
+			for (const ev of day.chips) {
+				const key = `${ev.task_assignment}::${ev.employee}`;
+				const group = groups.get(key) || { ev, minutes: 0, days: 0 };
+				group.minutes += ev.minutes || 0;
+				group.days += 1;
+				groups.set(key, group);
+			}
+		}
+		const subject = task.subject || task.name;
+		const range =
+			segment.start === segment.end
+				? formatDay(segment.start, "weekdayDayMonth")
+				: formatDayRange(segment.start, segment.end);
+		openPopover(anchor, {
+			label: __("Work on {0}, {1}", [subject, range], "PM View"),
+			content: [
+				h(
+					"div",
+					{ class: "pm-popover-head" },
+					h("span", { class: "pm-popover-title ellipsis", text: subject })
+				),
+				popoverFact(__("Period", null, "PM View"), range),
+				h(
+					"div",
+					{ class: "pm-popover-items" },
+					[...groups.values()].map(({ ev, minutes, days }) =>
+						popoverItem({
+							label: __(
+								"Edit the assignment of {0}",
+								[(employees[ev.employee] || {}).employee_name || ev.employee],
+								"PM View"
+							),
+							hint:
+								days === 1
+									? formatMinutes(minutes)
+									: __("{0} over {1} days", [formatMinutes(minutes), days], "PM View"),
+							action: () => this.openAssignment({}, ev.task_assignment),
+						})
+					),
+					popoverItem({
+						label: __("Show the team of the task", null, "PM View"),
+						action: () => this.showTaskTeam(task),
+					}),
+					frappe.model.can_create("Task Assignment")
+						? popoverItem({
+								label: __("Assign someone…", null, "PM View"),
+								action: () =>
+									this.openAssignment({
+										project: project.name,
+										task: task.name,
+										start_date: segment.start,
+										end_date: segment.end,
+									}),
+						  })
+						: null
+				),
+			],
+		});
+	}
+
+	/** The actions of a person on a task (and its subtasks), whatever the number of assignments. */
+	openAssigneeMenu(anchor, { project, task, employee, minutes }) {
+		const name = employee.employee_name || employee.employee;
+		const subject = task.subject || task.name;
+		openPopover(anchor, {
+			label: __("Actions for {0} on {1}", [name, subject], "PM View"),
+			content: [
+				h(
+					"div",
+					{ class: "pm-popover-head" },
+					avatar(employee, "sm"),
+					h("span", { class: "pm-popover-title ellipsis", text: name })
+				),
+				h(
+					"div",
+					{ class: "pm-popover-items" },
+					frappe.model.can_create("Task Assignment")
+						? popoverItem({
+								label: __("Add days…", null, "PM View"),
+								action: () =>
+									this.openAssignment({
+										project: project.name,
+										task: task.name,
+										employees: [employee.employee],
+										...this.taskAssignmentDates(project, task),
+									}),
+						  })
+						: null,
+					popoverItem({
+						label: __("Replace by…", null, "PM View"),
+						action: () =>
+							this.pickEmployee(anchor, {
+								label: __("Replace {0} on {1}", [name, subject], "PM View"),
+								exclude: [employee.employee],
+								onPick: (to) =>
+									this.runAction(
+										() =>
+											frappe.xcall(ACTIONS.replaceOnTask, {
+												task: task.name,
+												employee: employee.employee,
+												new_employee: to,
+											}),
+										(result) => __("{0} assignments updated", [result.updated], "PM View")
+									),
+							}),
+					}),
+					popoverItem({
+						label: __("Remove from the task", null, "PM View"),
+						hint: minutes ? formatMinutes(minutes) : null,
+						danger: true,
+						action: () => this.removeFromTask(task, employee),
+					})
+				),
+			],
+		});
+	}
+
+	/** A popover with an Employee Link control; `onPick` gets the chosen employee. */
+	pickEmployee(anchor, { label, exclude = [], onPick }) {
+		const wrapper = h("div", { class: "pm-popover-picker" });
+		const control = frappe.ui.form.make_control({
+			parent: wrapper,
+			df: {
+				fieldtype: "Link",
+				fieldname: "pm_replace_employee",
+				options: "Employee",
+				placeholder: __("Employee"),
+				get_query: () => ({
+					filters: { status: "Active", ...(exclude.length ? { name: ["not in", exclude] } : {}) },
+				}),
+				change: () => {
+					const employee = control.get_value();
+					if (!employee) return;
+					closePopover({ restoreFocus: false });
+					onPick(employee);
+				},
+			},
+			render_input: true,
+			only_input: true,
+		});
+		openPopover(anchor, {
+			label,
+			content: [h("div", { class: "pm-popover-title", text: label }), wrapper],
+		});
+		control.$input?.trigger("focus");
+	}
+
+	showTaskTeam(task) {
+		const key = resourceId.task(task.name);
+		rowModes.set(key, "team");
+		this.toggleProject(key, true, key);
+	}
+
+	/**
+	 * Run a server action, then redraw the plan (also after a failure: the server message is
+	 * already shown). `success`: alert text, or a function of the result giving it.
+	 */
+	async runAction(action, success = null) {
+		try {
+			const result = await action();
+			if (success) {
+				const message = typeof success === "function" ? success(result) : success;
+				frappe.show_alert({ message, indicator: "green" });
+			}
+			return result;
+		} catch (e) {
+			return undefined;
+		} finally {
+			this.refresh();
+		}
+	}
+
+	removeDay(ev) {
+		return this.runAction(
+			() =>
+				frappe.xcall(ACTIONS.removeDays, {
+					task_assignment: ev.task_assignment,
+					employee: ev.employee,
+					start_date: ev.date,
+				}),
+			__("{0} removed from the assignment", [formatDay(ev.date, "weekdayDayMonth")], "PM View")
+		);
+	}
+
+	/** Delete at once, with an Undo in the alert (no confirmation to click through first). */
+	async deleteAssignment(name) {
+		const values = await this.runAction(() => frappe.xcall(ACTIONS.delete, { task_assignment: name }));
+		if (!values) return;
+		this.undoToast(__("Assignment deleted", null, "PM View"), () =>
+			this.runAction(
+				() => frappe.xcall(ACTIONS.restore, { values: JSON.stringify(values) }),
+				__("Assignment restored", null, "PM View")
+			)
+		);
+	}
+
+	undoToast(text, undo) {
+		let toast = null;
+		const button = h("button", {
+			type: "button",
+			class: "btn btn-xs btn-default pm-undo-btn",
+			text: __("Undo"),
+			on: {
+				click: () => {
+					button.disabled = true;
+					toast?.remove?.();
+					undo();
+				},
+			},
+		});
+		toast = frappe.show_alert(
+			{ message: h("span", { class: "pm-undo" }, h("span", { text }), button), indicator: "green" },
+			UNDO_SECONDS
+		);
+	}
+
+	removeFromTask(task, employee) {
+		const name = frappe.utils.escape_html(employee.employee_name || employee.employee);
+		const subject = frappe.utils.escape_html(task.subject || task.name);
+		frappe.confirm(
+			__(
+				"Remove {0} from {1} and its subtasks? Their assignments on these tasks are deleted, also outside the displayed period.",
+				[`<b>${name}</b>`, `<b>${subject}</b>`],
+				"PM View"
+			),
+			() =>
+				this.runAction(
+					() =>
+						frappe.xcall(ACTIONS.removeFromTask, {
+							task: task.name,
+							employee: employee.employee,
+						}),
+					(result) =>
+						__(
+							"{0} removed: {1} assignments deleted, {2} updated",
+							[name, result.deleted, result.updated],
+							"PM View"
+						)
+				)
+		);
+	}
+
+	setTaskDatesFromAssignments(task) {
+		return this.runAction(
+			() => frappe.xcall(ACTIONS.datesFromAssignments, { task: task.name }),
+			(result) =>
+				__(
+					"{0} is planned {1}",
+					[
+						frappe.utils.escape_html(task.subject || task.name),
+						formatDayRange(datePart(result.exp_start_date), datePart(result.exp_end_date)),
+					],
+					"PM View"
+				)
+		);
 	}
 
 	/** @dokos: a chip can only land on an employee row of its own project. */

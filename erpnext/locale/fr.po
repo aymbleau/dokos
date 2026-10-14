@@ -96884,3 +96884,196 @@ msgstr "Signataire"
 
 msgid "Not set"
 msgstr "Non renseigné"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Over {0} +{1}"
+msgstr "Surcharge {0} +{1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Over {0}"
+msgstr "Surcharge {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Over capacity on {0} (all projects)"
+msgstr "Surcharge le {0} (tous projets)"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Actions for {0} on {1}"
+msgstr "Actions de {0} sur {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "No dates"
+msgstr "Sans dates"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Set the expected dates from the assignments"
+msgstr "Dater d'après les affectations"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} has no expected dates. Set them from the assignments"
+msgstr "{0} n'a pas de dates prévues. Les définir d'après les affectations"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "over capacity on {0}"
+msgstr "surcharge le {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assigned work"
+msgstr "Travail affecté"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "drag or stretch to change them"
+msgstr "glisser ou étirer pour les modifier"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Work of {0} on {1}"
+msgstr "Travail de {0} le {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "No task"
+msgstr "Sans tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assignment"
+msgstr "Affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} · {1} a day"
+msgstr "{0} · {1} par jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Load on {0}"
+msgstr "Charge du {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Edit…"
+msgstr "Modifier…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Remove this day"
+msgstr "Retirer ce jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Replace by…"
+msgstr "Remplacer par…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Replace {0} on this assignment"
+msgstr "Remplacer {0} sur cette affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Delete the assignment"
+msgstr "Supprimer l'affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} people · {1}"
+msgstr "{0} personnes · {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Work on {0}, {1}"
+msgstr "Travail sur {0}, {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Period"
+msgstr "Période"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Edit the assignment of {0}"
+msgstr "Modifier l'affectation de {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} over {1} days"
+msgstr "{0} sur {1} jours"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Show the team of the task"
+msgstr "Afficher l'équipe de la tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assign someone…"
+msgstr "Affecter quelqu'un…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Add days…"
+msgstr "Ajouter des jours…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Replace {0} on {1}"
+msgstr "Remplacer {0} sur {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} assignments updated"
+msgstr "{0} affectations mises à jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Remove from the task"
+msgstr "Retirer de la tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} removed from the assignment"
+msgstr "{0} retiré de l'affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assignment deleted"
+msgstr "Affectation supprimée"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assignment restored"
+msgstr "Affectation restaurée"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Remove {0} from {1} and its subtasks? Their assignments on these tasks are deleted, also outside the displayed period."
+msgstr "Retirer {0} de {1} et de ses sous-tâches ? Ses affectations sur ces tâches sont supprimées, y compris hors de la période affichée."
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} removed: {1} assignments deleted, {2} updated"
+msgstr "{0} retiré : {1} affectations supprimées, {2} mises à jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} is planned {1}"
+msgstr "{0} est planifiée {1}"
+
+#: erpnext/projects/project_management.py
+msgid "{0} is not assigned to {1}"
+msgstr "{0} n'est pas affecté à {1}"
+
+#: erpnext/projects/project_management.py
+msgid "{0} has no Task Assignment"
+msgstr "{0} n'a aucune affectation de tâche"

@@ -174,6 +174,10 @@ def get_plan(
 						"activity_color": colors.get(ta.activity_type),
 						"task": ta.task,
 						"task_assignment": ta.name,
+						# @dokos: the whole assignment, for the chip actions (remove a day, delete)
+						"assignment_start": getdate(ta.start_date).isoformat(),
+						"assignment_end": getdate(ta.end_date).isoformat(),
+						"assignees": assignees.get(ta.name, []),
 					}
 				)
 				allocated_minutes[ta.project] += minutes
