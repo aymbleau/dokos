@@ -15,6 +15,7 @@ Example::
 	  <form code="3310CA3" millesime="2026">
 	    <zone code="CA" segment="MOA" box="A1" paper-code="0979">1000</zone>
 	  </form>
+	  <payment iban="FR76…" bic="BANKFRPP" amount="200" reference="TVA1-042026-3310CA3"/>
 	  <fingerprint algorithm="SHA-256">…</fingerprint>
 	</vat-return>
 """
@@ -56,6 +57,13 @@ def build_xml(zones: dict) -> bytes:
 			if zone.get("paper_code"):
 				attributes["paper-code"] = zone["paper_code"]
 			ElementTree.SubElement(element, "zone", attributes).text = format_value(zone["value"])
+
+	if payment := zones.get("payment"):
+		ElementTree.SubElement(
+			root,
+			"payment",
+			{key: format_value(payment[key]) for key in ("iban", "bic", "amount", "reference")},
+		)
 
 	ElementTree.SubElement(root, "fingerprint", {"algorithm": "SHA-256"}).text = get_fingerprint(zones)
 

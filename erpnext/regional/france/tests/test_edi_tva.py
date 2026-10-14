@@ -2,10 +2,12 @@
 # License: GNU General Public License v3. See license.txt
 
 import os
+from datetime import datetime
 from xml.etree import ElementTree
 
 import frappe
 
+from erpnext.regional.france.edi_tva.edifact import build_edifact, format_street
 from erpnext.regional.france.edi_tva.xml import build_xml
 from erpnext.regional.france.edi_tva.zones import get_fingerprint, get_form_zones
 from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
@@ -76,3 +78,99 @@ class TestEdiTvaZones(ERPNextTestSuite):
 		self.assertEqual(zones["08-tax"], "2000")
 		self.assertEqual(zones["BA"], RETURN_VALUES["BA"])
 		self.assertEqual(root.find("fingerprint").text, get_fingerprint(make_zones(RETURN_VALUES)))
+
+
+PAYMENT = {
+	"iban": "FR7630006000011234567890189",
+	"bic": "AGRIFRPP",
+	"amount": 1500,
+	"reference": "TVA1-042026-3310CA3",
+}
+SENDER = {
+	"partner_number": "1234567",
+	"siret": "12345678900012",
+	"name": "Société Exemple & Fils",
+	"address": {
+		"street": "12 bis rue de l’Église",
+		"street2": "Bâtiment B",
+		"postcode": "75002",
+		"city": "Paris",
+		"country_code": "FR",
+	},
+	"software_version": "1.0",
+}
+PREPARED_AT = datetime(2026, 4, 10, 9, 30)
+
+
+def get_segments(interchange: bytes) -> list[str]:
+	"""The segments of an interchange, without the UNA string, with released characters kept."""
+	text = interchange.decode("iso8859_15")[len("UNA:+,? '") :]
+	segments, current, released = [], "", False
+	for character in text:
+		if released:
+			current += character
+			released = False
+		elif character == "?":
+			current += character
+			released = True
+		elif character == "'":
+			segments.append(current)
+			current = ""
+		else:
+			current += character
+	return segments
+
+
+class TestEdiTvaEdifact(ERPNextTestSuite):
+	"""The EDIFACT INFENT DT interchange of a return, without a database."""
+
+	def test_the_edifact_file_matches_the_reference_file(self):
+		zones = {**make_zones(RETURN_VALUES), "payment": PAYMENT}
+		with open(os.path.join(DATA, "edi_tva_ca3_2026.edi"), "rb") as f:
+			self.assertEqual(build_edifact(zones, SENDER, PREPARED_AT), f.read())
+
+	def test_the_message_counts_its_segments(self):
+		segments = get_segments(build_edifact(make_zones(RETURN_VALUES), SENDER, PREPARED_AT))
+		self.assertEqual(segments[0].split("+")[4], "260410:0930")
+		start = next(i for i, segment in enumerate(segments) if segment.startswith("UNH+"))
+		end = next(i for i, segment in enumerate(segments) if segment.startswith("UNT+"))
+		self.assertEqual(segments[end], f"UNT+{end - start + 1}+00001")
+		self.assertEqual(segments[-1], "UNZ+1+12345676100001")
+
+	def test_each_zone_has_its_data_code_and_value(self):
+		segments = get_segments(build_edifact(make_zones(RETURN_VALUES), SENDER, PREPARED_AT))
+		after = {
+			segments[i]: segments[i + 1]
+			for i, segment in enumerate(segments[:-1])
+			if segment.startswith("IND+")
+		}
+		self.assertEqual(after["IND++T-IDENTIF 2600000000KDRFF"], "RFF+ZZZ:TVA1")
+		self.assertEqual(after["IND++T-IDENTIF 2600000000CADTM"], "DTM+ZZZ:20260301:102")
+		self.assertEqual(after["IND++3310CA3   2600000000GPMOA"], "MOA+ZZZ:2000")
+		self.assertEqual(
+			after["IND++3310CA3   2600000000BAFTX"],
+			"FTX+ZZZ+++Ligne 20 ?: facture du 12/02/2026 reçue en mars.",
+		)
+		self.assertIn("BGM+IDT:71:211+INFENTTVA-2026-03-00001", segments)
+
+	def test_a_nil_return_sends_the_tick_and_no_amount(self):
+		segments = get_segments(build_edifact(make_zones({"0010": True}), SENDER, PREPARED_AT))
+		self.assertFalse([segment for segment in segments if segment.startswith("MOA+")])
+		index = segments.index("IND++3310CA3   2600000000KFCCI")
+		self.assertEqual(segments[index + 1 : index + 3], ["CCI+++TBX:LIS:211", "CAV+X:TBX:211"])
+
+	def test_the_partner_fields_stay_to_complete_without_an_approval_number(self):
+		segments = get_segments(
+			build_edifact(make_zones(RETURN_VALUES), {**SENDER, "partner_number": None}, PREPARED_AT)
+		)
+		self.assertTrue(segments[0].startswith("UNB+UNOL:3+0000000:146+DGI_EDI_TVA+"))
+		self.assertIn("NAD+MS+0000000:100:268", segments)
+		# the signature and the attestation of the partner software are left to the partner
+		self.assertFalse(
+			[segment for segment in segments if segment[:3] in ("USH", "UNO") or "AUO" in segment]
+		)
+
+	def test_the_street_number_takes_four_digits(self):
+		self.assertEqual(format_street("12 bis rue de la Paix"), "0012Brue de la Paix")
+		self.assertEqual(format_street("3, avenue Foch"), "0003 avenue Foch")
+		self.assertEqual(format_street("Lieu-dit Les Champs"), "0000 Lieu-dit Les Champs")

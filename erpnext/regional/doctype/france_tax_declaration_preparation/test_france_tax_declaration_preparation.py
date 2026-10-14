@@ -14,7 +14,7 @@ Two suites:
 """
 
 import frappe
-from frappe.utils import flt, get_last_day, getdate
+from frappe.utils import flt, get_last_day, getdate, now_datetime
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -2634,14 +2634,21 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		declaration = self.make_declaration("2025-03-01", submit=True)
 
 		urls = declaration.export_data_files()
-		self.assertEqual(len(urls), 2)
+		self.assertEqual(len(urls), 3)
 		files = frappe.get_all(
 			"File",
 			filters={"attached_to_doctype": DECLARATION, "attached_to_name": declaration.name},
 			fields=["name", "file_name"],
 		)
 		names = sorted(file.file_name for file in files)
-		self.assertEqual(names, [f"{declaration.name}-3310CA3.pdf", f"{declaration.name}-3310CA3.xml"])
+		self.assertEqual(
+			names,
+			[
+				f"{declaration.name}-3310CA3.edi",
+				f"{declaration.name}-3310CA3.pdf",
+				f"{declaration.name}-3310CA3.xml",
+			],
+		)
 
 		xml = frappe.get_doc(
 			"File", next(f.name for f in files if f.file_name.endswith(".xml"))
@@ -2650,6 +2657,15 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(root.find("taxpayer").get("siren"), "123456789")
 		self.assertEqual(root.find("taxpayer").get("rof"), "TVA1")
 		self.assertEqual({zone.get("box"): zone.text for zone in root.iter("zone")}["08-tax"], "200")
+
+		edifact = frappe.get_doc(
+			"File", next(f.name for f in files if f.file_name.endswith(".edi"))
+		).get_content()
+		if isinstance(edifact, bytes):
+			edifact = edifact.decode("iso8859_15")
+		self.assertTrue(edifact.startswith("UNA:+,? 'UNB+UNOL:3+"))
+		self.assertIn(f"BGM+IDT:71:211+INFENT{declaration.name}'", edifact)
+		self.assertIn("KDRFF'RFF+ZZZ:TVA1'", edifact)
 
 		declaration.reload()
 		self.assertEqual(declaration.filing_fingerprint, root.find("fingerprint").text)
@@ -2660,12 +2676,59 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 			frappe.db.count(
 				"File", {"attached_to_doctype": DECLARATION, "attached_to_name": declaration.name}
 			),
-			2,
+			3,
 		)
 		self.assertEqual(
 			frappe.db.get_value(DECLARATION, declaration.name, "filing_fingerprint"),
 			declaration.filing_fingerprint,
 		)
+
+	def test_the_data_file_carries_the_vat_payment(self):
+		from xml.etree import ElementTree
+
+		from erpnext.regional.france.edi_tva.edifact import build_edifact, get_sender
+		from erpnext.regional.france.edi_tva.zones import get_zones
+
+		self.set_filer()
+		if not frappe.db.exists("Bank", "_Test VAT Bank"):
+			frappe.get_doc({"doctype": "Bank", "bank_name": "_Test VAT Bank"}).insert()
+		bank_account = frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": "_Test VAT Payment",
+				"bank": "_Test VAT Bank",
+				"iban": "FR76 3000 6000 0112 3456 7890 189",
+			}
+		).insert()
+		settings = get_or_create(self.company)
+		settings.vat_payment_bank_account = bank_account.name
+		settings.save()
+
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01", submit=True)
+		# no BIC: the tele-payment would be rejected
+		self.assertRaises(frappe.ValidationError, get_zones, declaration)
+
+		bank_account.db_set("swift_number", "AGRIFRPP")
+		zones = get_zones(declaration)
+		self.assertEqual(
+			zones.payment,
+			{
+				"iban": "FR7630006000011234567890189",
+				"bic": "AGRIFRPP",
+				"amount": 200,
+				"reference": f"TVA1-{getdate(declaration.due_date).strftime('%m%Y')}-3310CA3",
+			},
+		)
+		edifact = build_edifact(zones, get_sender(declaration), now_datetime()).decode("iso8859_15")
+		self.assertIn("GAFII'FII+OR+FR7630006000011234567890189+AGRIFRPP:25:108'", edifact)
+		self.assertIn("HAMOA'MOA+ZZZ:200'", edifact)
+
+		declaration.export_data_files()
+		xml = frappe.get_doc(
+			"File", {"attached_to_name": declaration.name, "file_name": ["like", "%.xml"]}
+		).get_content()
+		self.assertEqual(ElementTree.fromstring(xml).find("payment").get("amount"), "200")
 
 	def test_the_data_file_needs_a_declared_return_and_the_filer(self):
 		self.set_filer(rof="")

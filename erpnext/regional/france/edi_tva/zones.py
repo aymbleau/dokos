@@ -20,6 +20,9 @@ Value of a zone, by EDI segment:
 ``PCD``
     a percentage.
 
+``payment`` holds the SEPA tele-payment of the amount to pay (line 32), when the company has
+chosen the bank account to debit in its France Tax Settings.
+
 What the EDI partner adds itself (its approval number, the software that sends the file, the
 signature) is not in the dictionary: Dokos does not transmit returns.
 """
@@ -29,7 +32,7 @@ import json
 
 import frappe
 from frappe import _
-from frappe.utils import cint
+from frappe.utils import add_months, cint, getdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_forms.catalogue import Form
@@ -42,6 +45,7 @@ MESSAGE_REFUND = "RBT"
 BOX_NIL_RETURN = "0010"
 BOX_EXPRESS_MENTION = "BC"
 BOX_CORRESPONDENCE = "BA"
+BOX_TOTAL_TO_PAY = "32"
 
 SEGMENT_AMOUNT = "MOA"
 SEGMENT_TICK = "CCI"
@@ -57,17 +61,21 @@ def get_zones(doc) -> frappe._dict:
 	"""
 	form = doc.get_form()
 	validate_exportable(doc, form)
-	return frappe._dict(
-		taxpayer=get_taxpayer(doc),
+	taxpayer = get_taxpayer(doc)
+	values = get_box_values(doc, form)
+	zones = frappe._dict(
+		taxpayer=taxpayer,
 		period_start=str(doc.period_start),
 		period_end=str(doc.period_end),
 		message=MESSAGE_RETURN,
 		rectificative=bool(cint(doc.is_rectificative)),
 		reference=doc.name,
-		forms={
-			form.code: {"millesime": form.millesime, "zones": get_form_zones(form, get_box_values(doc, form))}
-		},
+		forms={form.code: {"millesime": form.millesime, "zones": get_form_zones(form, values)}},
 	)
+	payment = get_payment(doc, form, taxpayer, values.get(BOX_TOTAL_TO_PAY))
+	if payment:
+		zones.payment = payment
+	return zones
 
 
 def get_box_values(doc, form: Form) -> dict:
@@ -125,6 +133,35 @@ def get_taxpayer(doc) -> dict:
 			).format(doc.company)
 		)
 	return {"siren": siren, "rof": rof, "name": company.company_name or doc.company}
+
+
+def get_payment(doc, form: Form, taxpayer: dict, amount) -> dict | None:
+	"""The SEPA tele-payment of ``amount`` from the bank account set in the France Tax Settings.
+
+	The payment reference follows EDI-TVA (volume IV, §4.2.3.9.1.4): ROF, month and year of the
+	filing deadline, code of the form.
+	"""
+	bank_account = get_settings(doc.company).get("vat_payment_bank_account")
+	if not bank_account or not amount or amount <= 0:
+		return None
+
+	account = frappe.db.get_value("Bank Account", bank_account, ["iban", "swift_number"], as_dict=True)
+	iban = "".join((account.iban or "").split()).upper() if account else ""
+	bic = "".join((account.swift_number or "").split()).upper() if account else ""
+	if not iban or len(bic) not in (8, 11):
+		frappe.throw(
+			_("Set the IBAN and the BIC of bank account {0}: the VAT payment debits it.").format(
+				frappe.bold(bank_account)
+			)
+		)
+
+	deadline = getdate(doc.due_date or add_months(doc.period_end, 1))
+	return {
+		"iban": iban,
+		"bic": bic,
+		"amount": amount,
+		"reference": f"{taxpayer['rof']}-{deadline.strftime('%m%Y')}-{form.edi_form_code}",
+	}
 
 
 def validate_exportable(doc, form: Form) -> None:
