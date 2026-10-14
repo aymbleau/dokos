@@ -703,6 +703,8 @@ Whitelisted-method permission checks (upstream PR #59284 port, MR !13014)
   Template directly instead of calling get_taxes_and_charges; CRMActivities keeps its
   early return on unsaved forms (get_open_activities now checks the record)
                                                                             -> HERE (TestDokosPermissionScopingPort)
+- get_material_requests_based_on_supplier keeps returning dict rows (upstream's bare .run()
+  returns tuples)   -> test_material_request.test_get_material_requests_based_on_supplier
 """
 
 import ast

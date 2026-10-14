@@ -964,7 +964,9 @@ def get_material_requests_based_on_supplier(
 		.orderby(Min(mr_item.item_code), order=Order.asc)
 		.limit(cint(page_len))
 		.offset(cint(start))
-	).run()
+		# @dokos: rows as dicts, as v5-dev returned before the #59284 port (and develop's get_list does);
+		# callers read row["name"] (see 8cce4d00520).
+	).run(as_dict=True)
 
 
 @frappe.whitelist()
