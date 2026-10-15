@@ -309,7 +309,8 @@ Stock / product bundle
   never evicts the dynamic-link cache; MR !12249 CI)      -> HERE (TestDokosBundleFollowsSubmitRename)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
   upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
-  that raises/catches them lands an unresolvable import  -> HERE (TestDokosStockExceptionsModule)
+  that raises/catches them lands an unresolvable import; hit again by PR #60147 / MR !13057
+  (BatchExpiredError in serial_batch_bundle_service.py)  -> HERE (TestDokosStockExceptionsModule)
 - BOM Stock Analysis pre-aggregates Bin into a 1:1 subquery  -> HERE (TestDokosBomStockAnalysis)
 - Company.enable_perpetual_inventory defaults to "0" (upstream ships "1", port ft-pr-37400);
   every is_perpetual_inventory_enabled()-gated feature is dormant by default, so ported

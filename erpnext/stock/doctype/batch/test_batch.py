@@ -114,10 +114,10 @@ class TestBatch(ERPNextTestSuite):
 		self.assertTrue(receipt2.items[0].serial_and_batch_bundle)
 
 		batchwise_qty = frappe._dict({})
-		for receipt in [receipt, receipt2]:
-			batch_no = get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle)
-			key = (batch_no, receipt.items[0].warehouse)
-			batchwise_qty[key] = receipt.items[0].qty
+		for row in [receipt, receipt2]:
+			batch_no = get_batch_from_bundle(row.items[0].serial_and_batch_bundle)
+			key = (batch_no, row.items[0].warehouse)
+			batchwise_qty[key] = row.items[0].qty
 
 		batches = get_batch_qty(batch_no)
 		for d in batches:
@@ -311,7 +311,7 @@ class TestBatch(ERPNextTestSuite):
 		)
 
 	def test_expired_batch_in_bundle_cannot_be_delivered(self):
-		from erpnext.exceptions import BatchExpiredError
+		from erpnext.stock.exceptions import BatchExpiredError  # @dokos
 
 		receipt = self.test_purchase_receipt(10)
 		batch_no = get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle)
@@ -344,7 +344,7 @@ class TestBatch(ERPNextTestSuite):
 		)
 
 	def test_expired_packed_item_batch_cannot_be_delivered(self):
-		from erpnext.exceptions import BatchExpiredError
+		from erpnext.stock.exceptions import BatchExpiredError  # @dokos
 		from erpnext.stock.services.serial_batch_bundle_service import SerialBatchBundleService
 
 		receipt = self.test_purchase_receipt(10)

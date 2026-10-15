@@ -118,7 +118,6 @@ class SerialBatchBundleService:
 
 	def validate_serialized_batch(self):
 		from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
-		from erpnext.stock.exceptions import BatchExpiredError
 
 		is_material_issue = False
 		if self.doc.doctype == "Stock Entry" and self.doc.purpose in ["Material Issue", "Material Transfer"]:
@@ -156,7 +155,8 @@ class SerialBatchBundleService:
 		self.validate_outward_bundle_batches(check_expiry=not is_material_issue)
 
 	def validate_batch_is_usable(self, idx, batch_no, expiry_date, disabled):
-		from erpnext.exceptions import BatchExpiredError
+		# @dokos: BatchExpiredError lives in erpnext.stock.exceptions, not erpnext.exceptions
+		from erpnext.stock.exceptions import BatchExpiredError
 
 		if disabled:
 			frappe.throw(
