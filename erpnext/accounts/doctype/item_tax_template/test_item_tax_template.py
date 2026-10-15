@@ -105,7 +105,7 @@ class TestItemTaxTemplate(ERPNextTestSuite):
 		doc = frappe._dict(company=COMPANY, doctype="Sales Invoice", taxes=[])
 
 		out = get_item_tax_info(
-			doc=doc,
+			doc=frappe.as_json(doc),
 			tax_category="_Test Tax Category 2",
 			item_codes=[[item.name, "with-template"], [item.name, "without-template"]],
 			item_tax_templates={"with-template": domestic.item_tax_template},
