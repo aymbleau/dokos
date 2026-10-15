@@ -1746,6 +1746,82 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		html = frappe.get_print(DECLARATION, declaration.name, print_format="CA3")
 		self.assertIn("3310A", html)
 
+	# ------------------------------------------------------------------ VAT group
+
+	def test_the_head_of_a_consolidated_group_pays_and_takes_the_vat_of_a_member(self):
+		from xml.etree import ElementTree
+
+		group_account = self.account("451")
+		self.set_filer()
+		self.set_tax_settings(
+			vat_group_role="Member of a consolidated payment group",
+			vat_group_account=group_account,
+			vat_refund_policy=REFUND_POLICY_REQUEST,
+			vat_refund_threshold=0,
+		)
+
+		# a VAT to pay: the head of the group pays it (line AB), the member pays nothing
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		self.assertEqual(declaration.vat_group_role, "Member of a consolidated payment group")
+		for code, amount in (("F9", {"base_amount": 1000}), ("AB", {"tax_amount": 200})):
+			declaration.append("manual_lines", {"line_code": code, **amount})
+			self.assertRaises(frappe.ValidationError, declaration.save)
+			declaration.reload()
+
+		lines = lines_by_code([line.as_dict() for line in declaration.lines])
+		self.assertEqual((lines["AB"]["tax_amount"], lines[LINE_32]["tax_amount"]), (200, 0))
+		self.assertEqual((flt(declaration.paid_by_group), flt(declaration.amount_to_pay)), (200.0, 0.0))
+		declaration.submit()
+		declaration.reload()
+
+		journal_entry = frappe.get_doc("Journal Entry", declaration.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[group_account], (0.0, 200.0))
+		self.assertNotIn(self.account("44551"), by_account)
+		self.assertRaises(frappe.ValidationError, declaration.make_payment_entry)
+
+		declaration.export_data_files()
+		xml = frappe.get_doc(
+			"File", {"attached_to_name": declaration.name, "file_name": ["like", "%.xml"]}
+		).get_content()
+		zones = {zone.get("box"): zone.text for zone in ElementTree.fromstring(xml).iter("zone")}
+		self.assertIn("0005", zones)
+		self.assertEqual((zones["AB"], zones.get("32")), ("200", None))
+
+		# a credit: transferred to the head of the group (line AA), neither refunded nor carried
+		self.deduct_vat("2025-04-15", 300)
+		credit = self.make_declaration("2025-04-01", submit=True)
+		self.assertEqual(flt(credit.credit_transferred), 300.0)
+		self.assertEqual((flt(credit.refund_requested), flt(credit.credit_carried_out)), (0.0, 0.0))
+		journal_entry = frappe.get_doc("Journal Entry", credit.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[group_account], (300.0, 0.0))
+
+	def test_the_representative_of_an_assujetti_unique_declares_the_internal_operations(self):
+		from xml.etree import ElementTree
+
+		self.set_filer()
+		self.set_tax_settings(vat_group_role="Representative of a single taxable person")
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+		declaration.append("manual_lines", {"line_code": "F9", "base_amount": 5000})
+		declaration.save()
+		declaration.submit()
+
+		declaration.export_data_files()
+		xml = frappe.get_doc(
+			"File", {"attached_to_name": declaration.name, "file_name": ["like", "%.xml"]}
+		).get_content()
+		zones = {zone.get("box"): zone.text for zone in ElementTree.fromstring(xml).iter("zone")}
+		self.assertIn("0001", zones)
+		self.assertNotIn("0005", zones)
+		self.assertEqual((zones["F9"], zones["32"]), ("5000", "200"))
+		self.assertIn(
+			"Representative of a single taxable person (box 0001)",
+			[value for _label, value in declaration.get_worksheet().header],
+		)
+
 	# ------------------------------------------------------------------ controls
 
 	def controls(self, declaration):

@@ -20,7 +20,8 @@ Box ``source`` values:
 ``manual``
     The accountant types the value.
 ``settings``
-    The value comes from the company settings (VAT group role).
+    The value comes from the VAT group role of the company: a ticked box (0001, 0005), or a line the
+    role computes (AA, AB). See :mod:`erpnext.regional.france.vat_group`.
 ``annex``
     The value comes from an annex (3310-A for line 29).
 ``total``

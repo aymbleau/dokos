@@ -72,6 +72,7 @@ from erpnext.regional.france.vat_annex import (
 )
 from erpnext.regional.france.vat_controls import get_blocking, run_controls
 from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
+from erpnext.regional.france.vat_group import get_group_amounts, is_member, validate_group_line
 from erpnext.regional.france.vat_late_entries import (
 	SIDE_COLLECTED,
 	SIDE_DEDUCTIBLE,
@@ -94,6 +95,8 @@ from erpnext.regional.france.vat_lines import (
 	LINE_28,
 	LINE_29,
 	LINE_32,
+	LINE_AA,
+	LINE_AB,
 	SALE_LINES,
 	UNTAXED_PURCHASE_LINES,
 	build_lines,
@@ -178,6 +181,7 @@ class FranceTaxDeclarationPreparation(Document):
 		correspondence: DF.SmallText | None
 		credit_carried_in: DF.Currency
 		credit_carried_out: DF.Currency
+		credit_transferred: DF.Currency
 		date: DF.Date
 		declaration_type: DF.Literal["CA3", "CA12", "Instalment", "Opening"]
 		deductible_details: DF.TextEditor | None
@@ -206,6 +210,7 @@ class FranceTaxDeclarationPreparation(Document):
 		not_yet_exigible_total: DF.Currency
 		opening_exclusions: DF.Table[FranceVATOpeningExclusion]
 		opening_report: DF.JSON | None
+		paid_by_group: DF.Currency
 		payment_due_date: DF.Date | None
 		payment_voucher: DF.DynamicLink | None
 		payment_voucher_type: DF.Link | None
@@ -223,6 +228,9 @@ class FranceTaxDeclarationPreparation(Document):
 		regime: DF.Literal["", "Franchise en base", "Réel simplifié", "Réel normal"]
 		status: DF.Literal["Draft", "Prepared", "Declared", "Paid"]
 		title: DF.Data
+		vat_group_role: DF.Literal[
+			"", "Member of a consolidated payment group", "Representative of a single taxable person"
+		]
 	# end: auto-generated types
 
 	# ------------------------------------------------------------------ lifecycle
@@ -260,6 +268,7 @@ class FranceTaxDeclarationPreparation(Document):
 			self.validate_opening()
 			return
 		self.set("opening_exclusions", [])
+		self.set_vat_group_role()
 		self.validate_manual_lines()
 		self.validate_rectificative()
 		if self.express_mention and not (self.correspondence or "").strip():
@@ -268,6 +277,16 @@ class FranceTaxDeclarationPreparation(Document):
 		if self.docstatus == 0 and self.period_end:
 			# a manual line changes the totals: a saved draft always shows figures that add up
 			self.compute_totals()
+
+	def set_vat_group_role(self):
+		"""The VAT group role the return is filed with: the one of the return it rectifies, or the
+		one of the France Tax Settings. A declared return keeps it."""
+		if self.docstatus != 0:
+			return
+		if self.is_rectificative and self.rectifies:
+			self.vat_group_role = frappe.db.get_value(DOCTYPE, self.rectifies, "vat_group_role")
+		elif self.company:
+			self.vat_group_role = get_settings(self.company).get("vat_group_role")
 
 	def get_form(self):
 		"""The millésime of the CA3 that applies to the declared period."""
@@ -305,6 +324,7 @@ class FranceTaxDeclarationPreparation(Document):
 				validate_annex_row(annex_form, row)
 				continue
 			row.form = FORM_CA3
+			validate_group_line(self.vat_group_role, row)
 
 			if row.line_code == LINE_29:
 				frappe.throw(
@@ -1356,6 +1376,7 @@ class FranceTaxDeclarationPreparation(Document):
 			refund_requested=flt(refund_requested),
 			manual=self.get_manual_rows(),
 			annex_total=get_annex_total(self),
+			group_role=self.vat_group_role,
 		)
 
 	@frappe.whitelist()
@@ -1370,6 +1391,7 @@ class FranceTaxDeclarationPreparation(Document):
 		settings = get_settings(self.company)
 		if (
 			values[LINE_25]
+			and not is_member(self.vat_group_role)
 			and settings.vat_refund_policy == REFUND_POLICY_REQUEST
 			and values[LINE_25] >= flt(settings.vat_refund_threshold)
 		):
@@ -1383,6 +1405,8 @@ class FranceTaxDeclarationPreparation(Document):
 		self.net_due = values[LINE_28]
 		self.credit_carried_out = values[LINE_27]
 		self.refund_requested = values[LINE_26]
+		self.credit_transferred = values[LINE_AA]
+		self.paid_by_group = values[LINE_AB]
 		if self.refund_requested and not self.refund_bank_account:
 			self.refund_bank_account = settings.get("vat_payment_bank_account")
 		self.amount_to_pay = self.get_amount_left_to_pay(values[LINE_32])
@@ -1628,7 +1652,11 @@ class FranceTaxDeclarationPreparation(Document):
 		amounts[credit_account] -= flt(self.credit_carried_in)
 		amounts[credit_account] += flt(self.credit_carried_out)
 		amounts[refund_account] += flt(self.refund_requested)
-		amounts[payable_account] -= flt(self.net_due) + get_annex_total(self)
+		# a member of a consolidated payment group settles with the head of the group, not the DGFiP
+		amounts[payable_account] -= flt(self.net_due) + get_annex_total(self) - flt(self.paid_by_group)
+		group_account = get_settings(self.company).get("vat_group_account")
+		for account, amount in get_group_amounts(self, group_account).items():
+			amounts[account] += amount
 
 		if rectified:
 			# take off what the rectified return booked on the same accounts
@@ -1639,7 +1667,11 @@ class FranceTaxDeclarationPreparation(Document):
 			amounts[credit_account] += flt(rectified.credit_carried_in)
 			amounts[credit_account] -= flt(rectified.credit_carried_out)
 			amounts[refund_account] -= flt(rectified.refund_requested)
-			amounts[payable_account] += flt(rectified.net_due) + get_annex_total(rectified)
+			amounts[payable_account] += (
+				flt(rectified.net_due) + get_annex_total(rectified) - flt(rectified.paid_by_group)
+			)
+			for account, amount in get_group_amounts(rectified, group_account).items():
+				amounts[account] -= amount
 		else:
 			# the instalments and regularisations deducted on line 21 leave their 4458x account
 			for account, balance in self.get_pending_balances().items():

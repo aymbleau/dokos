@@ -29,6 +29,7 @@ from erpnext.regional.france.vat_accounts import (
 	REFUND_POLICY_CARRY_FORWARD,
 	REGIME_NORMAL,
 )
+from erpnext.regional.france.vat_group import GROUP_MEMBER
 
 #: values used when a company has no ``France Tax Settings`` document yet.
 DEFAULTS = frappe._dict(
@@ -52,6 +53,9 @@ DEFAULTS = frappe._dict(
 	vat_signatory_title=None,
 	vat_signatory_name=None,
 	vat_signatory_quality=None,
+	# the role of the company in a VAT group, and its current account with the head of the group
+	vat_group_role=None,
+	vat_group_account=None,
 )
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
@@ -85,6 +89,10 @@ class FranceTaxSettings(Document):
 		vat_edi_partner_number: DF.Data | None
 		vat_exigibility: DF.Literal["Débits", "Encaissements", "Mixte"]
 		vat_filing_siret: DF.Data | None
+		vat_group_account: DF.Link | None
+		vat_group_role: DF.Literal[
+			"", "Member of a consolidated payment group", "Representative of a single taxable person"
+		]
 		vat_lock_policy: DF.Literal["Soft", "Hard"]
 		vat_payment_bank_account: DF.Link | None
 		vat_periodicity: DF.Literal["Monthly", "Quarterly", "Annual"]
@@ -111,6 +119,7 @@ class FranceTaxSettings(Document):
 
 		self.validate_vat_accounts()
 		self.validate_vat_filing()
+		self.validate_vat_group()
 
 	def validate_vat_filing(self):
 		"""The EDI filing rejects a return whose declarant is not identified as the DGFiP expects."""
@@ -136,6 +145,26 @@ class FranceTaxSettings(Document):
 					_("The approval number of the EDI partner has 7 digits."),
 					title=_("Invalid Approval Number"),
 				)
+
+	def validate_vat_group(self):
+		"""Only a member of a consolidated payment group settles VAT with the head of its group."""
+		if self.vat_group_role != GROUP_MEMBER:
+			self.vat_group_account = None
+			return
+		if not self.vat_group_account:
+			frappe.throw(
+				_(
+					"Set the current account with the head of the group: the VAT return books the group lines on it."
+				),
+				title=_("Missing Group Current Account"),
+			)
+		if frappe.get_cached_value("Account", self.vat_group_account, "company") != self.company:
+			frappe.throw(
+				_("Account {0} does not belong to company {1}.").format(
+					frappe.bold(self.vat_group_account), frappe.bold(self.company)
+				),
+				title=_("Invalid Group Current Account"),
+			)
 
 	def validate_vat_accounts(self):
 		"""Every (role, account) pair appears once: a duplicate would double the balance

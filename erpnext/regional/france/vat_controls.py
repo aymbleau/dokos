@@ -30,6 +30,7 @@ from frappe import _
 from frappe.utils import flt, fmt_money, formatdate, getdate
 
 from erpnext.regional.france.vat_accounts import ROLE_CREDIT
+from erpnext.regional.france.vat_group import LINE_AA
 from erpnext.regional.france.vat_lines import (
 	LINE_16,
 	LINE_17,
@@ -64,8 +65,6 @@ MAX_AMOUNT_TO_PAY = 999_999_999
 REFUND_THRESHOLD = 760
 REFUND_THRESHOLD_YEAR_END = 150
 
-#: Credit transferred to the head of a consolidated payment group; taken off the refundable credit.
-LINE_AA = "AA"
 
 DRAFT_DOCTYPES = ("Sales Invoice", "Purchase Invoice", "Journal Entry")
 
