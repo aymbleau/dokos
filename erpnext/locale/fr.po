@@ -90692,3 +90692,66 @@ msgstr "Lignes manuelles, ligne n° {0} : renseignez le compte de la taxe de la 
 
 msgid "Annex 3310A – Taxes assimilées"
 msgstr "Annexe 3310A – Taxes assimilées"
+
+msgid "VAT group"
+msgstr "Groupe TVA"
+
+msgid "A company of a VAT group files its return as the group regime says: box 0005 and lines AA and AB for a member of a consolidated payment group, box 0001 and line F9 for the representative of an assujetti unique."
+msgstr "Une société d'un groupe TVA dépose sa déclaration selon le régime du groupe : case 0005 et lignes AA et AB pour un membre d'un groupe de consolidation du paiement, case 0001 et ligne F9 pour le représentant d'un assujetti unique."
+
+msgid "VAT Group Role"
+msgstr "Rôle dans le groupe TVA"
+
+msgid "Member of a consolidated payment group"
+msgstr "Membre d'un groupe de consolidation du paiement"
+
+msgid "Representative of a single taxable person"
+msgstr "Représentant d'un assujetti unique"
+
+msgid "Member of a consolidated payment group (CGI, art. 1693 ter): the head of the group pays the VAT due and takes the VAT credit. Representative of a single taxable person (CGI, art. 256 C): the company files the return of every member."
+msgstr "Membre d'un groupe de consolidation du paiement (CGI, art. 1693 ter) : la société tête de groupe paie la TVA due et reprend le crédit de TVA. Représentant d'un assujetti unique (CGI, art. 256 C) : la société dépose la déclaration de tous les membres."
+
+msgid "Group Current Account"
+msgstr "Compte courant de groupe"
+
+msgid "Current account with the head of the group (451…). The VAT return entry debits it with the credit transferred (line AA) and credits it with the total the head pays (line AB)."
+msgstr "Compte courant avec la société tête de groupe (451…). L'écriture de déclaration le débite du crédit transféré (ligne AA) et le crédite du total payé par la tête de groupe (ligne AB)."
+
+msgid "Credit Transferred to the Group"
+msgstr "Crédit transféré au groupe"
+
+msgid "Line AA: the VAT credit of a member of a consolidated payment group, transferred to the head of the group."
+msgstr "Ligne AA : le crédit de TVA d'un membre d'un groupe de consolidation du paiement, transféré à la société tête de groupe."
+
+msgid "Paid by the Head of the Group"
+msgstr "Payé par la tête de groupe"
+
+msgid "Line AB: the total to pay of a member of a consolidated payment group, paid by the head of the group."
+msgstr "Ligne AB : le total à payer d'un membre d'un groupe de consolidation du paiement, acquitté par la société tête de groupe."
+
+msgid "From France Tax Settings when the return is computed: box 0005 for a member of a consolidated payment group, box 0001 for the representative of an assujetti unique."
+msgstr "Repris des paramètres fiscaux France au calcul de la déclaration : case 0005 pour un membre d'un groupe de consolidation du paiement, case 0001 pour le représentant d'un assujetti unique."
+
+msgid "Manual lines, row #{0}: line F9 is filed by the representative of an assujetti unique only. Set this role in the France Tax Settings of the company."
+msgstr "Lignes manuelles, ligne n° {0} : seul le représentant d'un assujetti unique remplit la ligne F9. Indiquez ce rôle dans les paramètres fiscaux France de la société."
+
+msgid "Manual lines, row #{0}: line {1} comes from the VAT group role of the company, set in its France Tax Settings."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne {1} découle du rôle de la société dans son groupe TVA, défini dans ses paramètres fiscaux France."
+
+msgid "Set the group current account in the France Tax Settings of company {0}: it takes the VAT credit transferred to the head of the group and the VAT the head pays."
+msgstr "Renseignez le compte courant de groupe dans les paramètres fiscaux France de la société {0} : il reçoit le crédit de TVA transféré à la tête de groupe et la TVA qu'elle paie."
+
+msgid "Set the current account with the head of the group: the VAT return books the group lines on it."
+msgstr "Renseignez le compte courant avec la société tête de groupe : la déclaration de TVA y enregistre les lignes du groupe."
+
+msgid "Missing Group Current Account"
+msgstr "Compte courant de groupe manquant"
+
+msgid "Account {0} does not belong to company {1}."
+msgstr "Le compte {0} n'appartient pas à la société {1}."
+
+msgid "Invalid Group Current Account"
+msgstr "Compte courant de groupe invalide"
+
+msgid "{0} (box {1})"
+msgstr "{0} (case {1})"

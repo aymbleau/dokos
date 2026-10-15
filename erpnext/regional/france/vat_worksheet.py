@@ -19,6 +19,7 @@ from frappe.utils import cint, flt, fmt_money, formatdate
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_annex import get_annex_lines
 from erpnext.regional.france.vat_controls import LEVEL_BLOCKING, STATUS_FAILED
+from erpnext.regional.france.vat_group import GROUP_BOXES
 from erpnext.regional.france.vat_late_entries import SIDE_COLLECTED
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
@@ -122,6 +123,9 @@ def get_header(doc, form) -> list[tuple[str, str]]:
 		rows.append((_("Filed On"), frappe.format(doc.filed_on, {"fieldtype": "Date"})))
 	if doc.get("filing_reference"):
 		rows.append((_("Filing Reference"), doc.filing_reference))
+	if doc.get("vat_group_role"):
+		box = GROUP_BOXES[doc.vat_group_role]
+		rows.append((_("VAT Group Role"), _("{0} (box {1})").format(_(doc.vat_group_role), box)))
 	if cint(doc.nil_return):
 		rows.append((_("Nil Return"), _("Yes")))
 	if cint(doc.express_mention):

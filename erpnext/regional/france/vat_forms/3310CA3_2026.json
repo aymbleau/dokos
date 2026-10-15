@@ -2668,7 +2668,7 @@
    "label": "Crédit de TVA transféré à la société tête de groupe sur la déclaration récapitulative 3310-CA3G",
    "frame": "result",
    "kind": "amount",
-   "source": "manual",
+   "source": "settings",
    "paper_code": "8005",
    "edi": {
     "code": "KJ",
@@ -2842,7 +2842,7 @@
    "label": "Total à payer acquitté par la société tête de groupe sur la déclaration récapitulative 3310-CA3G (lignes 28 + 29 + Z5)",
    "frame": "result",
    "kind": "amount",
-   "source": "manual",
+   "source": "settings",
    "paper_code": "9991",
    "edi": {
     "code": "KL",

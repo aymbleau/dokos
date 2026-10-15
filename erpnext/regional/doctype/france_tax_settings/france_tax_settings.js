@@ -16,6 +16,13 @@ frappe.ui.form.on("France Tax Settings", {
 			},
 		}));
 
+		frm.set_query("vat_group_account", (doc) => ({
+			filters: {
+				company: doc.company,
+				is_group: 0,
+			},
+		}));
+
 		frm.set_query("vat_payment_bank_account", (doc) => ({
 			filters: {
 				company: doc.company,

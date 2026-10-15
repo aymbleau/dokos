@@ -28,6 +28,10 @@
   "vat_edi_partner_number",
   "vat_edi_column_break",
   "vat_payment_bank_account",
+  "vat_group_section",
+  "vat_group_role",
+  "vat_group_column_break",
+  "vat_group_account",
   "vat_signatory_section",
   "vat_signatory_title",
   "vat_signatory_name",
@@ -193,6 +197,34 @@
    "description": "Account debited by the SEPA tele-payment of the VAT. It must be declared in the professional space of the company on impots.gouv.fr."
   },
   {
+   "fieldname": "vat_group_section",
+   "fieldtype": "Section Break",
+   "label": "VAT group",
+   "collapsible": 1,
+   "collapsible_depends_on": "vat_group_role",
+   "description": "A company of a VAT group files its return as the group regime says: box 0005 and lines AA and AB for a member of a consolidated payment group, box 0001 and line F9 for the representative of an assujetti unique."
+  },
+  {
+   "fieldname": "vat_group_role",
+   "fieldtype": "Select",
+   "label": "VAT Group Role",
+   "options": "\nMember of a consolidated payment group\nRepresentative of a single taxable person",
+   "description": "Member of a consolidated payment group (CGI, art. 1693 ter): the head of the group pays the VAT due and takes the VAT credit. Representative of a single taxable person (CGI, art. 256 C): the company files the return of every member."
+  },
+  {
+   "fieldname": "vat_group_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vat_group_account",
+   "fieldtype": "Link",
+   "label": "Group Current Account",
+   "options": "Account",
+   "depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
+   "mandatory_depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
+   "description": "Current account with the head of the group (451…). The VAT return entry debits it with the credit transferred (line AA) and credits it with the total the head pays (line AB)."
+  },
+  {
    "fieldname": "vat_signatory_section",
    "fieldtype": "Section Break",
    "label": "Signatory of the refund requests",
@@ -223,7 +255,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-15 09:00:00.000000",
+ "modified": "2026-10-15 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Settings",

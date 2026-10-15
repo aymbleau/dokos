@@ -45,6 +45,8 @@
   "net_due",
   "credit_carried_out",
   "refund_requested",
+  "credit_transferred",
+  "paid_by_group",
   "amount_to_pay",
   "payment_due_date",
   "refund_section",
@@ -57,6 +59,7 @@
   "millesime",
   "nil_return",
   "express_mention",
+  "vat_group_role",
   "is_rectificative",
   "rectifies",
   "column_break_filing",
@@ -449,6 +452,24 @@
    "read_only": 1
   },
   {
+   "fieldname": "credit_transferred",
+   "fieldtype": "Currency",
+   "label": "Credit Transferred to the Group",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
+   "description": "Line AA: the VAT credit of a member of a consolidated payment group, transferred to the head of the group."
+  },
+  {
+   "fieldname": "paid_by_group",
+   "fieldtype": "Currency",
+   "label": "Paid by the Head of the Group",
+   "options": "Company:company:default_currency",
+   "read_only": 1,
+   "depends_on": "eval:doc.vat_group_role==\"Member of a consolidated payment group\"",
+   "description": "Line AB: the total to pay of a member of a consolidated payment group, paid by the head of the group."
+  },
+  {
    "description": "Read by the cash flow forecast provider together with payment_due_date. On a rectificative return: what is left to pay after the rectified return.",
    "fieldname": "amount_to_pay",
    "fieldtype": "Currency",
@@ -585,6 +606,14 @@
    "label": "Express Mention"
   },
   {
+   "fieldname": "vat_group_role",
+   "fieldtype": "Select",
+   "label": "VAT Group Role",
+   "options": "\nMember of a consolidated payment group\nRepresentative of a single taxable person",
+   "read_only": 1,
+   "description": "From France Tax Settings when the return is computed: box 0005 for a member of a consolidated payment group, box 0001 for the representative of an assujetti unique."
+  },
+  {
    "default": "0",
    "fieldname": "is_rectificative",
    "fieldtype": "Check",
@@ -687,7 +716,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-15 09:00:00.000000",
+ "modified": "2026-10-15 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Declaration Preparation",
