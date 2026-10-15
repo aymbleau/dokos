@@ -1746,6 +1746,29 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		html = frappe.get_print(DECLARATION, declaration.name, print_format="CA3")
 		self.assertIn("3310A", html)
 
+	# ------------------------------------------------------------------ end of the simplified regime
+
+	def test_no_ca12_declares_a_period_after_2026(self):
+		self.set_tax_settings(vat_regime="Réel simplifié", vat_periodicity="Annual")
+
+		def make(period_start, period_end, declaration_type):
+			declaration = frappe.new_doc(DECLARATION)
+			declaration.update(
+				{
+					"company": self.company,
+					"period_start": period_start,
+					"period_end": period_end,
+					"declaration_type": declaration_type,
+				}
+			)
+			return declaration.insert()
+
+		# the last CA12, for 2026, is filed in 2027
+		self.assertEqual(make("2026-01-01", "2026-12-31", DECLARATION_TYPE_CA12).regime, "Réel simplifié")
+		self.assertRaises(frappe.ValidationError, make, "2027-01-01", "2027-12-31", DECLARATION_TYPE_CA12)
+		# a CA3 of 2027 is filed under the normal regime, whatever the settings still say
+		self.assertEqual(make("2027-01-01", "2027-03-31", "CA3").regime, "Réel normal")
+
 	# ------------------------------------------------------------------ VAT group
 
 	def test_the_head_of_a_consolidated_group_pays_and_takes_the_vat_of_a_member(self):
