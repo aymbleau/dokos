@@ -2058,6 +2058,7 @@ def get_default_bom(item_code: str | None = None):
 def get_valuation_rate(item_code: str, company: str, warehouse: str | None = None):
 	"""Whitelisted entry point: authorise the item, then return its cost price."""
 	frappe.has_permission("Item", doc=item_code, throw=True)
+	frappe.has_permission("Company", doc=company, ptype="select", throw=True)
 
 	return _get_valuation_rate(item_code, company, warehouse)
 
@@ -2065,6 +2066,9 @@ def get_valuation_rate(item_code: str, company: str, warehouse: str | None = Non
 def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = None):
 	# no guard here: set_valuation_rate calls this for the item and every Product Bundle component,
 	# and a caller entitled to the bundle is not necessarily entitled to each component.
+	# @dokos: set_valuation_rate must call this helper, not the guarded entry point, or every
+	# get_item_details call re-checks Item read + Company select on each bundle component
+	# (TestDokosValuationRateEntryPoint).
 	if frappe.get_cached_value("Warehouse", warehouse, "is_group"):
 		return {"valuation_rate": 0.0}
 
