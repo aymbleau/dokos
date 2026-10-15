@@ -5,6 +5,7 @@ import copy
 
 from erpnext.regional.france.vat_forms.catalogue import (
 	FORM_CA3,
+	FORM_REFUND,
 	Form,
 	check_form,
 	get_form,
@@ -19,10 +20,22 @@ class TestVatCatalogue(ERPNextTestSuite):
 	"""The box catalogue of the French VAT forms, without a database."""
 
 	def test_every_shipped_catalogue_is_sound(self):
-		forms = get_forms(FORM_CA3)
-		self.assertTrue(forms)
-		for form in forms:
-			self.assertEqual(check_form(form), [], form)
+		for form_code in (FORM_CA3, FORM_REFUND):
+			forms = get_forms(form_code)
+			self.assertTrue(forms, form_code)
+			for form in forms:
+				self.assertEqual(check_form(form), [], form)
+
+	def test_the_refund_request_has_the_zones_of_the_2019_form(self):
+		form = get_form(FORM_REFUND, "2026-06-30")
+		self.assertEqual(form.millesime, 2019)
+		self.assertEqual(form.edi_form_code, "3519")
+		self.assertEqual(
+			set(form.by_edi_code()),
+			{"DD", "DE", "DF", "DC", "DN", "DG", "FK", "FL", "AA", "DI", "DL", "DJ", "DM", "DK", "FJ"},
+		)
+		# DH, the second refund amount, left the form in version 2
+		self.assertIsNone(form.get("DH"))
 
 	def test_ca3_2026_has_every_line_of_the_form(self):
 		form = get_form(FORM_CA3, "2026-06-30")

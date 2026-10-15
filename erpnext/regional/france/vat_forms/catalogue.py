@@ -56,11 +56,25 @@ from functools import lru_cache
 FORMS_PATH = os.path.dirname(__file__)
 
 FORM_CA3 = "3310CA3"
+FORM_REFUND = "3519"
 
-KINDS = ("amount", "flag", "text", "percent")
+#: ``party`` is a name and address (EDI NAD), ``bank`` an account (EDI FII).
+KINDS = ("amount", "flag", "text", "percent", "date", "party", "bank")
 SOURCES = ("computed", "prefilled", "manual", "settings", "annex", "total", "unsupported")
-FRAMES = ("header", "A_taxed", "A_untaxed", "B_due", "B_deductible", "excise", "result")
-EDI_SEGMENTS = ("MOA", "CCI", "FTX", "PCD")
+FRAMES = (
+	"header",
+	"A_taxed",
+	"A_untaxed",
+	"B_due",
+	"B_deductible",
+	"excise",
+	"result",
+	"refund_identification",
+	"refund_request",
+	"refund_bank",
+	"refund_reason",
+)
+EDI_SEGMENTS = ("MOA", "CCI", "FTX", "PCD", "DTM", "NAD", "FII")
 PRINT_ALIGNS = ("right", "left", "center", "block", "cells")
 
 

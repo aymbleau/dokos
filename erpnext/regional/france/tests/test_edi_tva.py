@@ -10,7 +10,7 @@ import frappe
 from erpnext.regional.france.edi_tva.edifact import build_edifact, format_street
 from erpnext.regional.france.edi_tva.xml import build_xml
 from erpnext.regional.france.edi_tva.zones import get_fingerprint, get_form_zones
-from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
+from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, FORM_REFUND, get_form
 from erpnext.tests.utils import ERPNextTestSuite
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
@@ -28,6 +28,28 @@ def make_zones(values):
 		"forms": {form.code: {"millesime": form.millesime, "zones": get_form_zones(form, values)}},
 	}
 
+
+def make_refund_zones(values):
+	"""The RBT message of a refund request filed with the return of :func:`make_zones`."""
+	form = get_form(FORM_REFUND, "2026-03-31")
+	return {
+		**{key: value for key, value in make_zones({}).items() if key != "forms"},
+		"message": "RBT",
+		"identification_millesime": 2026,
+		"forms": {form.code: {"millesime": form.millesime, "zones": get_form_zones(form, values)}},
+	}
+
+
+REFUND_VALUES = {
+	"DD": True,
+	"DN": 1200,
+	"DG": {"title": "Mme", "name": "Jeanne Exemple", "quality": "Gérante", "place": "Lyon"},
+	"FK": True,
+	"AA": {"iban": "FR7630006000011234567890189", "bic": "AGRIFRPP", "holder": "Société Exemple & Fils"},
+	"DI": True,
+	"DL": "2025-09-01",
+	"FJ": "Facture F-0001 du 02/03/2026 : 6 000 EUR HT, TVA 1 200 EUR",
+}
 
 RETURN_VALUES = {
 	"A1": 10000,
@@ -121,6 +143,27 @@ def get_segments(interchange: bytes) -> list[str]:
 	return segments
 
 
+def get_messages(segments: list[str]) -> list[list[str]]:
+	"""The segments of each message, from UNH to UNT."""
+	messages, current = [], None
+	for segment in segments:
+		if segment.startswith("UNH+"):
+			current = []
+			messages.append(current)
+		if current is not None:
+			current.append(segment)
+		if segment.startswith("UNT+"):
+			current = None
+	return messages
+
+
+def get_values(segments: list[str]) -> dict[str, str]:
+	"""The segment that follows each IND, by data code."""
+	return {
+		segments[i]: segments[i + 1] for i, segment in enumerate(segments[:-1]) if segment.startswith("IND+")
+	}
+
+
 class TestEdiTvaEdifact(ERPNextTestSuite):
 	"""The EDIFACT INFENT DT interchange of a return, without a database."""
 
@@ -169,6 +212,51 @@ class TestEdiTvaEdifact(ERPNextTestSuite):
 		self.assertFalse(
 			[segment for segment in segments if segment[:3] in ("USH", "UNO") or "AUO" in segment]
 		)
+
+	def test_a_refund_request_is_a_second_message_of_type_rbt(self):
+		zones = {**make_zones(RETURN_VALUES), "refund": make_refund_zones(REFUND_VALUES)}
+		segments = get_segments(build_edifact(zones, SENDER, PREPARED_AT))
+		declaration, refund = get_messages(segments)
+
+		self.assertEqual(refund[0], "UNH+00002+INFENT:D:00B:UN:TD2201")
+		self.assertEqual(refund[-1], f"UNT+{len(refund)}+00002")
+		self.assertEqual(declaration[-1], f"UNT+{len(declaration)}+00001")
+		self.assertIn("BGM+RBT:71:211+INFENTTVA-2026-03-00001", refund)
+		self.assertIn("UNE+2+1", segments)
+		self.assertEqual(segments[-1], "UNZ+1+12345676100001")
+
+		values = get_values(refund)
+		# the T-IDENTIF form of the campaign, without the payment: a refund request carries none
+		self.assertEqual(values["IND++T-IDENTIF 2600000000KDRFF"], "RFF+ZZZ:TVA1")
+		self.assertFalse([code for code in values if code.startswith("IND++T-IDENTIF 2600000000GA")])
+		self.assertFalse([code for code in values if code.startswith("IND++3310CA3")])
+		self.assertEqual(values["IND++3519      1900000000DNMOA"], "MOA+ZZZ:1200")
+		self.assertEqual(
+			values["IND++3519      1900000000DGNAD"], "NAD+ZZZ+++Jeanne Exemple:Gérante:Mme++Lyon"
+		)
+		self.assertEqual(
+			values["IND++3519      1900000000AAFII"],
+			"FII+OR+FR7630006000011234567890189:Société Exemple & Fils+AGRIFRPP:25:108",
+		)
+		self.assertEqual(values["IND++3519      1900000000DLDTM"], "DTM+ZZZ:20250901:102")
+		self.assertEqual(values["IND++3519      1900000000DICCI"], "CCI+++TBX:LIS:211")
+		self.assertEqual(
+			values["IND++3519      1900000000FJFTX"],
+			"FTX+ZZZ+++Facture F-0001 du 02/03/2026 ?: 6 000 EUR HT, TVA 1 200 EUR",
+		)
+
+	def test_the_xml_file_holds_the_refund_request(self):
+		zones = {**make_zones(RETURN_VALUES), "refund": make_refund_zones(REFUND_VALUES)}
+		root = ElementTree.fromstring(build_xml(zones))
+		refund = root.find("refund")
+		self.assertEqual(refund.get("message"), "RBT")
+		self.assertEqual(refund.find("form").get("code"), "3519")
+		zones_by_box = {zone.get("box"): zone for zone in refund.iter("zone")}
+		self.assertEqual(zones_by_box["DN"].text, "1200")
+		self.assertEqual(zones_by_box["DG"].get("quality"), "Gérante")
+		self.assertEqual(zones_by_box["AA"].get("iban"), "FR7630006000011234567890189")
+		# the refund request is part of the fingerprint of the filed data
+		self.assertNotEqual(get_fingerprint(zones), get_fingerprint(make_zones(RETURN_VALUES)))
 
 	def test_the_street_number_takes_four_digits(self):
 		self.assertEqual(format_street("12 bis rue de la Paix"), "0012Brue de la Paix")
