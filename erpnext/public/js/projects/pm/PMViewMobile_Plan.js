@@ -376,7 +376,8 @@ export class PMViewMobile_Plan extends PMViewCalendar_Plan {
 							"--pm-color": activityColor(ev.activity_type, ev.activity_color, ev.project),
 						},
 						attrs: { "aria-label": `${name}, ${label}`, "aria-haspopup": "dialog" },
-						on: { click: () => this.openAssignment({}, ev.task_assignment) },
+						// @dokos: the same actions as a timeline chip (edit, remove the day, replace, delete)
+						on: { click: (e) => this.openChipPopover(e.currentTarget, { data: ev, over }) },
 					},
 					renderChip({ minutes: ev.minutes, activityType: ev.activity_type, over })
 				)
