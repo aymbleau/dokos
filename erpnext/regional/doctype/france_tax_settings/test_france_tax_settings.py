@@ -13,6 +13,7 @@ import frappe
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import (
 	DEFAULTS,
 	get_or_create,
+	get_regime_notice,
 	get_settings,
 )
 from erpnext.tests.utils import ERPNextTestSuite
@@ -119,3 +120,22 @@ class TestFranceTaxSettings(ERPNextTestSuite):
 		doc.vat_edi_partner_number = " 123 4567 "
 		doc.save()
 		self.assertEqual(get_settings(COMPANY).vat_edi_partner_number, "1234567")
+
+	def test_the_end_of_the_simplified_regime_is_announced_then_the_ca3_offered(self):
+		self.assertIsNone(get_regime_notice("Réel normal", "2027-03-01"))
+		before = get_regime_notice("Réel simplifié", "2026-12-31")
+		self.assertFalse(before["ended"])
+		self.assertIn("2026", before["message"])
+		self.assertTrue(get_regime_notice("Réel simplifié", "2027-01-01")["ended"])
+
+		settings = get_or_create(COMPANY)
+		settings.vat_regime = "Réel simplifié"
+		settings.vat_periodicity = "Annual"
+		settings.save()
+		settings.run_method("onload")
+		self.assertTrue(settings.get_onload().get("vat_regime_notice"))
+
+		settings.switch_to_ca3()
+		settings.reload()
+		self.assertEqual((settings.vat_regime, settings.vat_periodicity), ("Réel normal", "Quarterly"))
+		self.assertRaises(frappe.ValidationError, settings.switch_to_ca3)

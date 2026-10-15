@@ -19,7 +19,7 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, formatdate, nowdate
 
 from erpnext.regional.france.vat_accounts import (
 	DEFAULT_DUE_DAY,
@@ -28,6 +28,9 @@ from erpnext.regional.france.vat_accounts import (
 	EXIGIBILITY_ON_DEBITS,
 	REFUND_POLICY_CARRY_FORWARD,
 	REGIME_NORMAL,
+	REGIME_SIMPLIFIED,
+	SIMPLIFIED_REGIME_END,
+	is_after_simplified_regime,
 )
 
 #: values used when a company has no ``France Tax Settings`` document yet.
@@ -152,11 +155,49 @@ class FranceTaxSettings(Document):
 				)
 			seen.add(pair)
 
+	def onload(self):
+		self.set_onload("vat_regime_notice", get_regime_notice(self.vat_regime))
+
+	@frappe.whitelist()
+	def switch_to_ca3(self):
+		"""Move a company of the ended simplified regime to the CA3, quarterly: the periodicity
+		below the threshold of the CGI, art. 287. A company above it chooses Monthly."""
+		self.check_permission("write")
+		if self.vat_regime != REGIME_SIMPLIFIED:
+			frappe.throw(_("Only a company of the simplified VAT regime moves to the CA3."))
+		self.vat_regime = REGIME_NORMAL
+		self.vat_periodicity = "Quarterly"
+		self.save()
+
 	def on_update(self):
 		frappe.clear_document_cache(self.doctype, self.name)
 
 	def on_trash(self):
 		frappe.clear_document_cache(self.doctype, self.name)
+
+
+def get_regime_notice(regime: str | None, today=None) -> dict | None:
+	"""What the settings tell a company of the simplified VAT regime about its end.
+
+	Before 2027 the end is announced; after it, the company is asked to move to the CA3. The CA12
+	of 2026 is still filed in 2027, so nothing is blocked here: a CA12 return of a later period is.
+	"""
+	if regime != REGIME_SIMPLIFIED:
+		return None
+	end = formatdate(SIMPLIFIED_REGIME_END)
+	if not is_after_simplified_regime(today or nowdate()):
+		return {
+			"ended": False,
+			"message": _(
+				"The simplified VAT regime ends on {0} (loi de finances pour 2025, art. 38). From the next day, the company files a CA3: quarterly below the threshold, monthly above it. The CA12 of 2026 is still filed in 2027."
+			).format(end),
+		}
+	return {
+		"ended": True,
+		"message": _(
+			"The simplified VAT regime ended on {0}. Declare the periods after it on a CA3, quarterly below the threshold, monthly above it. The CA12 of 2026 can still be prepared."
+		).format(end),
+	}
 
 
 def get_settings(company: str) -> frappe._dict:
