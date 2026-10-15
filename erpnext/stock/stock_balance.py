@@ -4,8 +4,8 @@
 
 import frappe
 from frappe.query_builder import Case
-from frappe.query_builder.functions import Coalesce, Round, Sum
-from frappe.utils import cstr, flt, nowdate, nowtime
+from frappe.query_builder.functions import Coalesce, Sum
+from frappe.utils import cstr, flt, now, nowdate, nowtime
 
 from erpnext.controllers.stock_controller import create_repost_item_valuation_entry
 
@@ -164,7 +164,7 @@ def get_indented_qty(item_code, warehouse):
 	)
 
 	pending_qty = mr_item.stock_qty - mr_item.ordered_qty
-	inward_types = ["Purchase", "Manufacture", "Customer Provided", "Material Transfer", "Subcontracting"]
+	inward_types = ["Purchase", "Manufacture", "Customer Provided", "Material Transfer"]
 	quantities = (
 		frappe.qb.from_(mr_item)
 		.inner_join(mr)
