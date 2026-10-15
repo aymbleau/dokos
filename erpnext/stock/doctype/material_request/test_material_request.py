@@ -1161,6 +1161,10 @@ class TestMaterialRequest(ERPNextTestSuite):
 		self.assertRaises(OverAllowanceError, mr.submit)
 
 	def test_subcontracting_requested_qty_from_sales_order(self):
+		# @dokos: upstream PR #60446 asserts that a submitted Purchase / Subcontracting Material
+		# Request consumes the Sales Order's requested_qty and that a further request beyond
+		# the ordered quantity is refused. Dokos disables that tracking (empty status_updater,
+		# no update_prevdoc_status on submit): several MRs can be made against a single SO.
 		from erpnext.selling.doctype.sales_order.sales_order import make_material_request
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 		from erpnext.stock.doctype.item.test_item import make_item
@@ -1177,26 +1181,19 @@ class TestMaterialRequest(ERPNextTestSuite):
 					mr.submit()
 
 					so.reload()
-					self.assertEqual(so.items[0].requested_qty, 4 * conversion_factor)
-					remaining_mr = make_material_request(so.name)
-					self.assertEqual(remaining_mr.items[0].qty, 6)
-					self.assertEqual(remaining_mr.items[0].stock_qty, 6 * conversion_factor)
-					remaining_mr.material_request_type = purpose
-					remaining_mr.insert()
-					remaining_mr.submit()
+					self.assertEqual(so.items[0].requested_qty, 0)  # @dokos: no qty tracking
+					next_mr = make_material_request(so.name)
+					self.assertEqual(next_mr.items[0].qty, 10)  # @dokos: no qty adjustment
+					self.assertEqual(next_mr.items[0].stock_qty, 10 * conversion_factor)
+					next_mr.material_request_type = purpose
+					next_mr.insert()
+					next_mr.submit()  # @dokos: 4 + 10 > 10 ordered, still allowed
 
 					so.reload()
-					self.assertEqual(so.items[0].requested_qty, 10 * conversion_factor)
-					with self.assertRaisesRegex(
-						frappe.ValidationError, "Material Request already created for the ordered quantity"
-					):
-						make_material_request(so.name)
+					self.assertEqual(so.items[0].requested_qty, 0)
+					self.assertEqual(make_material_request(so.name).items[0].qty, 10)
 
-					remaining_mr.cancel()
-					so.reload()
-					self.assertEqual(so.items[0].requested_qty, 4 * conversion_factor)
-					self.assertEqual(make_material_request(so.name).items[0].qty, 6)
-
+					next_mr.cancel()
 					mr.cancel()
 					so.reload()
 					self.assertEqual(so.items[0].requested_qty, 0)

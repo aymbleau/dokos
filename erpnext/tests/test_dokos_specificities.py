@@ -484,6 +484,12 @@ Job Card completion / semi-finished-goods manufacture entry
   resolution nested it in the clean-up loop: stale _dict, silently wrong rows)
                                                                              -> HERE (TestDokosJobCardCompletionFlow)
 
+Material Request never tracks its quantities on the Sales Order: empty status_updater and
+no update_prevdoc_status() on submit, so several MRs can be made against one SO (upstream
+PR #60446 / MR !13062 put the call back live for Purchase and Subcontracting)
+                                                                        -> HERE (TestDokosMaterialRequestSalesOrderQty)
+  + stock/doctype/material_request/test_material_request.py (test_subcontracting_requested_qty_from_sales_order)
+
 Material Request raw-material traceability exemption (upstream PR#58443/#58470 SO-item
 identity check vs. dokos's make_raw_material_request back-link, MR !11575)
 - MaterialRequest.validate_with_previous_doc skips the Sales Order Item identity check when
@@ -7514,6 +7520,31 @@ class TestDokosSubcontractingInwardOrderMapperFields(ERPNextTestSuite):
 			"DocType JSON -- the mapper was ported from an upstream branch predating the "
 			"type -> secondary_item_type rename and will raise AttributeError at runtime",
 		)
+
+
+class TestDokosMaterialRequestSalesOrderQty(ERPNextTestSuite):
+	"""Dokos does not track Material Request quantities on the Sales Order.
+
+	Upstream rolls ``Material Request Item.stock_qty`` up into ``Sales Order Item.requested_qty``
+	and refuses a request beyond the ordered quantity. Dokos finds that too restrictive: the
+	``status_updater`` is empty and ``on_submit`` never calls ``update_prevdoc_status``. Upstream
+	PR #60446 / MR !13062 extended the call to Subcontracting and put it back live.
+	"""
+
+	def test_status_updater_is_empty(self):
+		self.assertEqual(frappe.new_doc("Material Request").status_updater, [])
+
+	def test_on_submit_does_not_update_the_sales_order(self):
+		from unittest.mock import MagicMock
+
+		from erpnext.stock.doctype.material_request.material_request import MaterialRequest
+
+		for purpose in ("Purchase", "Subcontracting"):
+			with self.subTest(purpose=purpose):
+				doc = MagicMock(material_request_type=purpose)
+				MaterialRequest.on_submit(doc)
+				doc.update_requested_qty.assert_called_once()
+				doc.update_prevdoc_status.assert_not_called()
 
 
 class TestDokosMaterialRequestRawMaterialExemption(ERPNextTestSuite):
