@@ -318,8 +318,11 @@ class MaterialRequest(BuyingController):
 	def on_submit(self):
 		self.update_requested_qty_in_production_plan()
 		self.update_requested_qty()
+		# @dokos: This validation is too restrictive. Several MRs can be made against a single SO.
+		# Upstream PR #60446 extended the call to Subcontracting; it stays disabled for both.
+		# if self.material_request_type in ("Purchase", "Subcontracting"):
+		# 	self.update_prevdoc_status()
 		if self.material_request_type == "Purchase":
-			# self.update_prevdoc_status() # @dokos: This validation is too restrictive. Several MRs can be made against a single SO.
 			if frappe.db.exists("Budget", {"applicable_on_material_request": 1, "docstatus": 1}):
 				self.validate_budget()
 
@@ -376,7 +379,7 @@ class MaterialRequest(BuyingController):
 	def on_cancel(self):
 		self.update_requested_qty_in_production_plan(cancel=True)
 		self.update_requested_qty()
-		if self.material_request_type == "Purchase":
+		if self.material_request_type in ("Purchase", "Subcontracting"):
 			self.update_prevdoc_status()
 
 	def get_mr_items_ordered_qty(self, mr_items):

@@ -1160,6 +1160,45 @@ class TestMaterialRequest(ERPNextTestSuite):
 
 		self.assertRaises(OverAllowanceError, mr.submit)
 
+	def test_subcontracting_requested_qty_from_sales_order(self):
+		# @dokos: upstream PR #60446 asserts that a submitted Purchase / Subcontracting Material
+		# Request consumes the Sales Order's requested_qty and that a further request beyond
+		# the ordered quantity is refused. Dokos disables that tracking (empty status_updater,
+		# no update_prevdoc_status on submit): several MRs can be made against a single SO.
+		from erpnext.selling.doctype.sales_order.sales_order import make_material_request
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.stock.doctype.item.test_item import make_item
+
+		item = make_item(uoms=[{"uom": "Box", "conversion_factor": 12}])
+		for purpose in ("Purchase", "Subcontracting"):
+			for uom, conversion_factor in ((item.stock_uom, 1), ("Box", 12)):
+				with self.subTest(purpose=purpose, uom=uom):
+					so = make_sales_order(item_code=item.name, qty=10, uom=uom)
+					mr = make_material_request(so.name)
+					mr.material_request_type = purpose
+					mr.items[0].qty = 4
+					mr.insert()
+					mr.submit()
+
+					so.reload()
+					self.assertEqual(so.items[0].requested_qty, 0)  # @dokos: no qty tracking
+					next_mr = make_material_request(so.name)
+					self.assertEqual(next_mr.items[0].qty, 10)  # @dokos: no qty adjustment
+					self.assertEqual(next_mr.items[0].stock_qty, 10 * conversion_factor)
+					next_mr.material_request_type = purpose
+					next_mr.insert()
+					next_mr.submit()  # @dokos: 4 + 10 > 10 ordered, still allowed
+
+					so.reload()
+					self.assertEqual(so.items[0].requested_qty, 0)
+					self.assertEqual(make_material_request(so.name).items[0].qty, 10)
+
+					next_mr.cancel()
+					mr.cancel()
+					so.reload()
+					self.assertEqual(so.items[0].requested_qty, 0)
+					self.assertEqual(make_material_request(so.name).items[0].qty, 10)
+
 	def test_get_remaining_qty_from_sales_order(self):
 		from frappe.utils import add_to_date, today
 
