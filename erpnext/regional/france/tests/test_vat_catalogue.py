@@ -4,6 +4,7 @@
 import copy
 
 from erpnext.regional.france.vat_forms.catalogue import (
+	FORM_ANNEX,
 	FORM_CA3,
 	FORM_REFUND,
 	Form,
@@ -20,11 +21,31 @@ class TestVatCatalogue(ERPNextTestSuite):
 	"""The box catalogue of the French VAT forms, without a database."""
 
 	def test_every_shipped_catalogue_is_sound(self):
-		for form_code in (FORM_CA3, FORM_REFUND):
+		for form_code in (FORM_CA3, FORM_REFUND, FORM_ANNEX):
 			forms = get_forms(form_code)
 			self.assertTrue(forms, form_code)
 			for form in forms:
 				self.assertEqual(check_form(form), [], form)
+
+	def test_the_annex_totals_every_tax_once(self):
+		form = get_form(FORM_ANNEX, "2026-06-30")
+		self.assertEqual((form.millesime, form.edi_form_code), (2026, "3310A"))
+		total = form.get("total")
+		self.assertEqual(total.edi_code, "HB")
+		taxes = total["formula"]["add"]
+		self.assertEqual(len(taxes), len(set(taxes)))
+		# the taxes on company vehicles and on foreign workers, the most common ones
+		for key, edi_code in (("117", "SL"), ("118", "SM"), ("61", "TY"), ("47-tax", "FA")):
+			self.assertIn(key, taxes)
+			self.assertEqual(form.get(key).edi_code, edi_code)
+		# no base, no quantity and no sub-line of 116 in the total: 116 sums its sub-lines
+		for key in taxes:
+			box = form.get(key)
+			self.assertNotEqual(box.get("part"), "base", key)
+			self.assertNotEqual(box.get("source"), "unsupported", key)
+		self.assertNotIn("116-1A-tax", taxes)
+		self.assertIn("116-1A-tax", form.get("116")["formula"]["add"])
+		self.assertEqual(form.get("117-TF")["kind"], "quantity")
 
 	def test_the_refund_request_has_the_zones_of_the_2019_form(self):
 		form = get_form(FORM_REFUND, "2026-06-30")

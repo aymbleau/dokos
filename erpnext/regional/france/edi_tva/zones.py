@@ -23,6 +23,8 @@ Value of a zone, by EDI segment:
 ``payment`` holds the SEPA tele-payment of the amount to pay (line 32), when the company has
 chosen the bank account to debit in its France Tax Settings.
 
+A return with taxes assimilées carries a second form, the annex 3310-A, after the CA3.
+
 ``refund`` holds the refund request (form 3519) of a return that requests one (line 26): the zones
 of a second message, of type RBT, with the same taxpayer and period and no payment.
 
@@ -39,6 +41,7 @@ from frappe.contacts.doctype.address.address import get_default_address
 from frappe.utils import add_months, cint, getdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
+from erpnext.regional.france.vat_annex import get_annex
 from erpnext.regional.france.vat_forms.catalogue import Form
 from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA3, LINE_UNMAPPED, get_box_amounts
 from erpnext.regional.france.vat_refund import (
@@ -82,6 +85,12 @@ def get_zones(doc) -> frappe._dict:
 		reference=doc.name,
 		forms={form.code: {"millesime": form.millesime, "zones": get_form_zones(form, values)}},
 	)
+	annex = get_annex(doc)
+	if annex and annex.box_values:
+		zones.forms[annex.form.code] = {
+			"millesime": annex.form.millesime,
+			"zones": get_form_zones(annex.form, annex.box_values),
+		}
 	payment = get_payment(doc, form, taxpayer, values.get(BOX_TOTAL_TO_PAY))
 	if payment:
 		zones.payment = payment

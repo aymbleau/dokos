@@ -63,6 +63,13 @@ from erpnext.regional.france.vat_accounts import (
 	ROLE_REFUND,
 	get_vat_accounts,
 )
+from erpnext.regional.france.vat_annex import (
+	get_annex_amounts,
+	get_annex_form,
+	get_annex_total,
+	is_annex_row,
+	validate_annex_row,
+)
 from erpnext.regional.france.vat_controls import get_blocking, run_controls
 from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, get_form
 from erpnext.regional.france.vat_late_entries import (
@@ -85,6 +92,7 @@ from erpnext.regional.france.vat_lines import (
 	LINE_26,
 	LINE_27,
 	LINE_28,
+	LINE_29,
 	LINE_32,
 	SALE_LINES,
 	UNTAXED_PURCHASE_LINES,
@@ -282,11 +290,28 @@ class FranceTaxDeclarationPreparation(Document):
 	def validate_manual_lines(self):
 		"""A manual amount sits on a real box of the form, in the right column."""
 		form = self.get_form()
+		annex_form = None
 		for row in self.manual_lines:
 			row.line_code = (row.line_code or "").strip().upper()
 			if row.source not in (SOURCE_MANUAL, SOURCE_PREFILLED):
 				row.source = SOURCE_MANUAL
 
+			if is_annex_row(row):
+				if (self.declaration_type or DECLARATION_TYPE_CA3) != DECLARATION_TYPE_CA3:
+					frappe.throw(
+						_("Manual lines, row #{0}: the 3310A annex goes with a CA3 return.").format(row.idx)
+					)
+				annex_form = annex_form or get_annex_form(self)
+				validate_annex_row(annex_form, row)
+				continue
+			row.form = FORM_CA3
+
+			if row.line_code == LINE_29:
+				frappe.throw(
+					_(
+						"Manual lines, row #{0}: line 29 is the total of the 3310A annex. Type each tax on a row of form 3310A."
+					).format(row.idx)
+				)
 			if not is_manual_line(form, row.line_code):
 				frappe.throw(
 					_(
@@ -459,7 +484,7 @@ class FranceTaxDeclarationPreparation(Document):
 		return [
 			{"line_code": row.line_code, "base_amount": row.base_amount, "tax_amount": row.tax_amount}
 			for row in self.manual_lines
-			if row.source != SOURCE_PREFILLED
+			if row.source != SOURCE_PREFILLED and not is_annex_row(row)
 		]
 
 	def before_submit(self):
@@ -1332,6 +1357,7 @@ class FranceTaxDeclarationPreparation(Document):
 			credit_carried_in=self.get_credit_carried_in(),
 			refund_requested=flt(refund_requested),
 			manual=self.get_manual_rows(),
+			annex_total=get_annex_total(self),
 		)
 
 	@frappe.whitelist()
@@ -1589,6 +1615,9 @@ class FranceTaxDeclarationPreparation(Document):
 
 		for account, amount in self.get_manual_amounts().items():
 			amounts[account] += amount
+		# the taxes of the annex 3310-A: their accounts are debited, line 29 is owed on 44551
+		for account, amount in get_annex_amounts(self).items():
+			amounts[account] += amount
 
 		payable_account = self._single_account(ROLE_PAYABLE, _("VAT payable account (44551)"))
 		# A company whose chart has no 44567 ledger settles its credit on the payable account —
@@ -1601,16 +1630,18 @@ class FranceTaxDeclarationPreparation(Document):
 		amounts[credit_account] -= flt(self.credit_carried_in)
 		amounts[credit_account] += flt(self.credit_carried_out)
 		amounts[refund_account] += flt(self.refund_requested)
-		amounts[payable_account] -= flt(self.net_due)
+		amounts[payable_account] -= flt(self.net_due) + get_annex_total(self)
 
 		if rectified:
 			# take off what the rectified return booked on the same accounts
 			for account, amount in rectified.get_manual_amounts().items():
 				amounts[account] -= amount
+			for account, amount in get_annex_amounts(rectified).items():
+				amounts[account] -= amount
 			amounts[credit_account] += flt(rectified.credit_carried_in)
 			amounts[credit_account] -= flt(rectified.credit_carried_out)
 			amounts[refund_account] -= flt(rectified.refund_requested)
-			amounts[payable_account] += flt(rectified.net_due)
+			amounts[payable_account] += flt(rectified.net_due) + get_annex_total(rectified)
 		else:
 			# the instalments and regularisations deducted on line 21 leave their 4458x account
 			for account, balance in self.get_pending_balances().items():
@@ -1666,7 +1697,7 @@ class FranceTaxDeclarationPreparation(Document):
 		amounts: dict[str, float] = defaultdict(float)
 		form = self.get_form()
 		for row in self.manual_lines:
-			if row.source == SOURCE_PREFILLED or not flt(row.tax_amount):
+			if row.source == SOURCE_PREFILLED or not flt(row.tax_amount) or is_annex_row(row):
 				continue
 			box = form.get(f"{row.line_code}-tax") or form.get(row.line_code)
 			if not manual_line_needs_account(box):

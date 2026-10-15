@@ -90466,3 +90466,229 @@ msgstr "Signataire"
 
 msgid "Not set"
 msgstr "Non renseigné"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Over {0} +{1}"
+msgstr "Surcharge {0} +{1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Over {0}"
+msgstr "Surcharge {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Over capacity on {0} (all projects)"
+msgstr "Surcharge le {0} (tous projets)"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Actions for {0} on {1}"
+msgstr "Actions de {0} sur {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "No dates"
+msgstr "Sans dates"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Set the expected dates from the assignments"
+msgstr "Dater d'après les affectations"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} has no expected dates. Set them from the assignments"
+msgstr "{0} n'a pas de dates prévues. Les définir d'après les affectations"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "over capacity on {0}"
+msgstr "surcharge le {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assigned work"
+msgstr "Travail affecté"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "drag or stretch to change them"
+msgstr "glisser ou étirer pour les modifier"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Work of {0} on {1}"
+msgstr "Travail de {0} le {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "No task"
+msgstr "Sans tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assignment"
+msgstr "Affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} · {1} a day"
+msgstr "{0} · {1} par jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Load on {0}"
+msgstr "Charge du {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Edit…"
+msgstr "Modifier…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Remove this day"
+msgstr "Retirer ce jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Replace by…"
+msgstr "Remplacer par…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Replace {0} on this assignment"
+msgstr "Remplacer {0} sur cette affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Delete the assignment"
+msgstr "Supprimer l'affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} people · {1}"
+msgstr "{0} personnes · {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Work on {0}, {1}"
+msgstr "Travail sur {0}, {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Period"
+msgstr "Période"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Edit the assignment of {0}"
+msgstr "Modifier l'affectation de {0}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} over {1} days"
+msgstr "{0} sur {1} jours"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Show the team of the task"
+msgstr "Afficher l'équipe de la tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assign someone…"
+msgstr "Affecter quelqu'un…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Add days…"
+msgstr "Ajouter des jours…"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Replace {0} on {1}"
+msgstr "Remplacer {0} sur {1}"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} assignments updated"
+msgstr "{0} affectations mises à jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Remove from the task"
+msgstr "Retirer de la tâche"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} removed from the assignment"
+msgstr "{0} retiré de l'affectation"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assignment deleted"
+msgstr "Affectation supprimée"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Assignment restored"
+msgstr "Affectation restaurée"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "Remove {0} from {1} and its subtasks? Their assignments on these tasks are deleted, also outside the displayed period."
+msgstr "Retirer {0} de {1} et de ses sous-tâches ? Ses affectations sur ces tâches sont supprimées, y compris hors de la période affichée."
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} removed: {1} assignments deleted, {2} updated"
+msgstr "{0} retiré : {1} affectations supprimées, {2} mises à jour"
+
+#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
+msgctxt "PM View"
+msgid "{0} is planned {1}"
+msgstr "{0} est planifiée {1}"
+
+#: erpnext/projects/project_management.py
+msgid "{0} is not assigned to {1}"
+msgstr "{0} n'est pas affecté à {1}"
+
+#: erpnext/projects/project_management.py
+msgid "{0} has no Task Assignment"
+msgstr "{0} n'a aucune affectation de tâche"
+
+msgid "3310CA3: a line of the return. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return."
+msgstr "3310CA3 : une ligne de la déclaration. 3310A : une taxe de l'annexe (taxes assimilées) ; leur total est la ligne 29 de la déclaration."
+
+msgid "CA3 / CA12 line number as printed on the DGFiP form (\"08\", \"20\", \"A1\"...). \"??\" carries the amounts no mapping rule could place. On the 3310A: the line of the tax (\"47\", \"117\", \"116-1A\")."
+msgstr "Numéro de ligne CA3 / CA12 tel qu'imprimé sur le formulaire DGFiP (\"08\", \"20\", \"A1\"...). \"??\" porte les montants qu'aucune règle n'a pu placer. Sur la 3310A : la ligne de la taxe (\"47\", \"117\", \"116-1A\")."
+
+msgid "Account of a manual VAT amount in the VAT return entry: debited for VAT due, credited for deductible VAT. For a tax of the 3310A annex: the account debited with the tax (its expense, or the account where it was set aside)."
+msgstr "Compte d'un montant de TVA saisi dans l'écriture de déclaration : débité pour la TVA due, crédité pour la TVA déductible. Pour une taxe de l'annexe 3310A : le compte débité de la taxe (sa charge, ou le compte où elle a été provisionnée)."
+
+msgid "Manual lines, row #{0}: the 3310A annex goes with a CA3 return."
+msgstr "Lignes manuelles, ligne n° {0} : l'annexe 3310A accompagne une déclaration CA3."
+
+msgid "Manual lines, row #{0}: line 29 is the total of the 3310A annex. Type each tax on a row of form 3310A."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne 29 est le total de l'annexe 3310A. Saisissez chaque taxe sur une ligne du formulaire 3310A."
+
+msgid "Manual lines, row #{0}: {1} is not a line of the 3310A annex that Dokos can declare. Declare this tax on impots.gouv.fr."
+msgstr "Lignes manuelles, ligne n° {0} : {1} n'est pas une ligne de l'annexe 3310A que Dokos peut déclarer. Déclarez cette taxe sur impots.gouv.fr."
+
+msgid "Manual lines, row #{0}: line {1} of the 3310A has no base."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne {1} de la 3310A n'a pas de base."
+
+msgid "Manual lines, row #{0}: line {1} of the 3310A has no tax amount, only a base or a number."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne {1} de la 3310A n'a pas de montant de taxe, seulement une base ou un nombre."
+
+msgid "Manual lines, row #{0}: an amount of the 3310A is never negative."
+msgstr "Lignes manuelles, ligne n° {0} : un montant de la 3310A n'est jamais négatif."
+
+msgid "Manual lines, row #{0}: set the account of the tax of line {1} of the 3310A to book it in the VAT return entry."
+msgstr "Lignes manuelles, ligne n° {0} : renseignez le compte de la taxe de la ligne {1} de la 3310A pour l'enregistrer dans l'écriture de déclaration."
+
+msgid "Annex 3310A – Taxes assimilées"
+msgstr "Annexe 3310A – Taxes assimilées"
