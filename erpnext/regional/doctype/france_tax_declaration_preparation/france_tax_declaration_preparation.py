@@ -53,6 +53,8 @@ from erpnext.regional.france.extensions.payment_entry import get_tax_reversal_en
 from erpnext.regional.france.vat_accounts import (
 	DEFAULT_DUE_DAY,
 	REFUND_POLICY_REQUEST,
+	REGIME_NORMAL,
+	REGIME_SIMPLIFIED,
 	ROLE_COLLECTED_CONTROL,
 	ROLE_COLLECTED_SUSPENSE,
 	ROLE_CREDIT,
@@ -61,7 +63,9 @@ from erpnext.regional.france.vat_accounts import (
 	ROLE_INSTALMENT,
 	ROLE_PAYABLE,
 	ROLE_REFUND,
+	SIMPLIFIED_REGIME_END,
 	get_vat_accounts,
+	is_after_simplified_regime,
 )
 from erpnext.regional.france.vat_annex import (
 	get_annex_amounts,
@@ -83,6 +87,7 @@ from erpnext.regional.france.vat_late_entries import (
 )
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
+	DECLARATION_TYPE_CA12,
 	DECLARATION_TYPE_OPENING,
 	EXONERATED_OPERATION_LINES,
 	LINE_16,
@@ -601,6 +606,7 @@ class FranceTaxDeclarationPreparation(Document):
 			self.exigibility = self.exigibility or settings.get("vat_exigibility")
 
 		self.declaration_type = self.declaration_type or DECLARATION_TYPE_CA3
+		self.validate_simplified_regime_end()
 		if self.is_opening:
 			# nothing is filed and nothing is paid
 			self.title = self.title or _("VAT take-over at {0}").format(formatdate(self.period_end))
@@ -610,6 +616,21 @@ class FranceTaxDeclarationPreparation(Document):
 
 		if not self.title:
 			self.title = _("VAT Declaration") + f" {self.period_start or ''}"
+
+	def validate_simplified_regime_end(self):
+		"""The simplified VAT regime ends on 31 December 2026: a later period is declared on a CA3."""
+		if self.is_opening or not is_after_simplified_regime(self.period_start):
+			return
+		if self.declaration_type == DECLARATION_TYPE_CA12:
+			frappe.throw(
+				_(
+					"The simplified VAT regime ended on {0}: declare this period on a CA3, quarterly or monthly. Switch the company to the CA3 in its France Tax Settings."
+				).format(frappe.bold(formatdate(SIMPLIFIED_REGIME_END))),
+				title=_("No CA12 after 2026"),
+			)
+		if self.regime == REGIME_SIMPLIFIED:
+			# the law moved the company to the normal regime, whatever its settings still say
+			self.regime = REGIME_NORMAL
 
 	def validate_period_after_opening(self):
 		"""@dokos: the opening return holds the periods declared outside Dokos; declaring one
