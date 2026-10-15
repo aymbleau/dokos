@@ -109,7 +109,7 @@ class ItemPrice(Document):
 			)
 		)
 
-		for field in ("uom", "valid_from", "customer", "supplier", "batch_no"):
+		for field in ("uom", "valid_from", "customer", "supplier", "batch_no", "company"):  # @dokos: company
 			query = query.where(
 				self.get_match_condition(item_price[field], Cast_(item_price[field], "varchar") == "")
 			)
@@ -127,6 +127,9 @@ class ItemPrice(Document):
 			self.supplier = None
 		if self.buying and not self.selling:
 			self.customer = None
+
+		if not self.selling and self.get("company"):
+			self.company = ""  # @dokos: Prevent company from being set on buying price
 
 	def validate_batch(self):
 		if self.batch_no and frappe.db.get_value("Batch", self.batch_no, "item") != self.item_code:

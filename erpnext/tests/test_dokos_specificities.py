@@ -512,6 +512,10 @@ Item / pricing dashboard
 Item Price selection priority (diverges from upstream ERPNext)
 - get_item_price orders party > company > batch > uom > valid_from (upstream: valid_from first) -> HERE (TestDokosItemPriceSelectionPriority)
 - get_price_list_rate_for defaults transaction_date to nowdate() so validity is always enforced -> HERE (TestDokosItemPriceSelectionPriority)
+- company price outranks a newer shared price; get_item_price keeps the additional_costs_* columns
+  (upstream PR #60158 / MR !13075 appended its own sort keys and dropped the select) -> HERE (TestDokosItemPriceSelectionPriority)
+- Item Price duplicate key includes company; a buying price drops its company (PR #60158 / MR !13075
+  -Xtheirs port deleted both) -> HERE (TestDokosItemPriceCompany)
 
 Item selection margins (origin 8d0434957eb)
 - TransactionBase.process_item_selection ends with set_gross_profit() + set_profit_margins(),
@@ -1184,6 +1188,7 @@ from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosShareLedgerPort,
 )
 from erpnext.tests.dokos_specificities.pricing import (
+	TestDokosItemPriceCompany,
 	TestDokosItemPriceSelectionPriority,
 	TestDokosItemPricesStockItemsFilter,
 	TestDokosItemPricingDashboard,
@@ -1313,6 +1318,7 @@ __all__ = [
 	"TestDokosIgnorePricingRuleFlag",
 	"TestDokosInterBankTransferAccount",
 	"TestDokosItemFormLayout",
+	"TestDokosItemPriceCompany",
 	"TestDokosItemPriceSelectionPriority",
 	"TestDokosItemPricesStockItemsFilter",
 	"TestDokosItemPricingDashboard",

@@ -310,6 +310,92 @@ class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
 			"an expired party price must not be returned when no transaction date is given",
 		)
 
+	def test_company_price_outranks_newer_shared_price(self):
+		# mode B: criterion 2 (company) must beat a shared price with a newer valid_from.
+		# Upstream PR #60158 (MR !13075) appended its own batch/valid_from/uom sort keys.
+		item = self._prices(
+			[
+				{"price_list_rate": 50, "valid_from": add_days(nowdate(), -10)},
+				{"price_list_rate": 20, "valid_from": add_days(nowdate(), -300), "company": "_Test Company"},
+			]
+		)
+		self.addCleanup(frappe.db.rollback)
+
+		self.assertEqual(
+			self._rate(item, company="_Test Company", transaction_date=nowdate()),
+			20,
+			"the company-specific price must outrank a shared price with a newer valid_from",
+		)
+
+	def test_get_item_price_returns_additional_costs(self):
+		# mode A: the @dokos additional_costs_* columns stay in the get_item_price() select.
+		from erpnext.stock.get_item_details import get_item_price
+
+		item = self._prices([{"price_list_rate": 10}])
+		self.addCleanup(frappe.db.rollback)
+
+		row = get_item_price(
+			frappe._dict(price_list=self.price_list, uom="_Test UOM", transaction_date=nowdate()), item
+		)[0]
+		self.assertIn("additional_costs_percentage", row)
+		self.assertIn("additional_costs_amount", row)
+
+
+class TestDokosItemPriceCompany(ERPNextTestSuite):
+	"""@dokos: Item Price has a ``company`` field (company-specific selling prices).
+
+	Upstream PR #60158 (MR !13075) rewrote ``ItemPrice.check_duplicates`` and moved the party
+	clean-up from ``before_save`` to ``validate``. The -Xtheirs port dropped both company
+	specificities:
+	- ``company`` is part of the duplicate key, so a company price next to a shared price
+	  with the same item/price list/uom/dates is not a duplicate (mode B: the insert throws);
+	- a buying price never keeps a company (mode A: the clean-up line was deleted).
+	"""
+
+	def _price(self, price_list):
+		item = _ensure_item("_Test Dokos Price Company Item")
+		frappe.db.delete("Item Price", {"item_code": item, "price_list": price_list})
+		return item
+
+	def _insert(self, item, price_list, **row):
+		return frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item,
+				"price_list": price_list,
+				"uom": "_Test UOM",
+				"price_list_rate": 10,
+				**row,
+			}
+		).insert(ignore_permissions=True)
+
+	def test_company_price_is_not_a_duplicate_of_shared_price(self):
+		price_list = _ensure(
+			"Price List", {"price_list_name": "_Test Dokos Company PL"}, {"selling": 1, "currency": "INR"}
+		)
+		item = self._price(price_list)
+		self.addCleanup(frappe.db.rollback)
+
+		self._insert(item, price_list)
+		# Must not raise ItemPriceDuplicateItem: the company makes the price distinct.
+		self._insert(item, price_list, company="_Test Company", price_list_rate=20)
+
+		from erpnext.stock.doctype.item_price.item_price import ItemPriceDuplicateItem
+
+		self.assertRaises(ItemPriceDuplicateItem, self._insert, item, price_list, company="_Test Company")
+
+	def test_buying_price_drops_company(self):
+		price_list = _ensure(
+			"Price List",
+			{"price_list_name": "_Test Dokos Company Buying PL"},
+			{"buying": 1, "selling": 0, "currency": "INR"},
+		)
+		item = self._price(price_list)
+		self.addCleanup(frappe.db.rollback)
+
+		doc = self._insert(item, price_list, company="_Test Company")
+		self.assertFalse(doc.company, "a buying Item Price must not keep a company")
+
 
 class TestDokosProductPriceImports(ERPNextTestSuite):
 	"""erpnext.utilities.product.get_price() is a @dokos customization: it builds the Item

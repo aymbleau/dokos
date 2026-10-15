@@ -1497,6 +1497,7 @@ def get_item_price(
 	query = (
 		frappe.qb.from_(ip)
 		.select(ip.name, ip.price_list_rate, ip.uom, ip.packing_unit)
+		.select(ip.additional_costs_percentage, ip.additional_costs_amount)  # @dokos
 		.where(
 			(ip.item_code == item_code)
 			& (ip.price_list == pctx.price_list)
@@ -1507,10 +1508,14 @@ def get_item_price(
 	if limit:
 		query = query.limit(limit)
 
-	if force_batch_no:
-		query = query.where(ip.batch_no == pctx.batch_no)
-	else:
-		query = query.where(IfNull(ip.batch_no, "").isin(["", pctx.batch_no]))
+	# @dokos -- ITEM PRICE SELECTION PRIORITY, DIVERGES FROM UPSTREAM.
+	# Upstream ERPNext orders by batch and valid_from in apply_item_price_order(), after the party.
+	# Dokos sorts by specificity first:
+	#   customer/supplier > company > batch > uom > valid_from > name
+	# valid_from/valid_upto stay in the WHERE clause (filtering); in ORDER BY they
+	# are only the final tiebreaker between two equally-specific prices.
+	# Batch filtering is done in step 3 below (upstream filters it here).
+	# DO NOT restore the upstream ordering when porting this file.
 
 	# 1. Customer/Supplier should be the first criteria
 	if not ignore_party:
@@ -1558,8 +1563,6 @@ def get_item_price(
 			(IfNull(ip.valid_from, "2000-01-01") <= pctx.transaction_date)
 			& (IfNull(ip.valid_upto, "2500-12-31") >= pctx.transaction_date)
 		)
-	query = query.orderby(ip.valid_from.isnull(), order=frappe.qb.asc)
-	query = query.orderby(ip.valid_from, order=frappe.qb.desc)
 
 	return apply_item_price_order(query, ip).run(as_dict=True)
 
@@ -1581,13 +1584,14 @@ def apply_item_price_party_filter(query, ip, pctx):
 
 
 def apply_item_price_order(query, ip):
+	# @dokos: get_item_price() has already sorted by party > company > batch > uom, so only
+	# valid_from is left here. Upstream sorts by batch, valid_from and ip.uom in this function.
+	# Do not restore that: ordering by ip.uom sorts UOM names alphabetically.
 	# Final unique tiebreaker: rows tied on every sort key above (same valid_from/batch/uom/party)
 	# would otherwise be picked arbitrarily -- MariaDB and Postgres can differ. Pin the pick.
 	return (
-		query.orderby(IfNull(ip.batch_no, ""), order=frappe.qb.desc)
-		.orderby(ip.valid_from.isnull(), order=frappe.qb.asc)
+		query.orderby(ip.valid_from.isnull(), order=frappe.qb.asc)
 		.orderby(ip.valid_from, order=frappe.qb.desc)
-		.orderby(ip.uom, order=frappe.qb.desc)
 		.orderby(ip.name, order=frappe.qb.desc)
 	)
 
