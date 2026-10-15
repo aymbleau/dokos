@@ -142,8 +142,16 @@ treeviews = [
 	"Supplier Group",
 	"Sales Person",
 	"Territory",
-	"Supplier Group",
-	"Bank Transaction Category",
+	"Department",
+]
+
+demo_master_doctypes = [
+	"item_group",
+	"item",
+	"customer_group",
+	"supplier_group",
+	"customer",
+	"supplier",
 ]
 
 jinja = {
