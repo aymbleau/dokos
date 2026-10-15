@@ -139,9 +139,13 @@ class StockBalanceReport:
 		closing = frappe.qb.DocType("Stock Closing Balance")
 		item_table = frappe.qb.DocType("Item")
 
-		# Batch wise rows carry no inventory dimension key either, but they share the item and
-		# warehouse group key with the item level row and would overwrite its opening.
-		return [d for d in opening_entries if not d.batch_no]
+		query = (
+			frappe.qb.from_(closing)
+			.inner_join(item_table)
+			.on(closing.item_code == item_table.name)
+			.select(closing.star)
+			.where(closing.stock_closing_entry == stock_closing_entry)
+		)
 
 		query = self.apply_closing_dimension_filters(query, closing)
 		query = self.apply_warehouse_filters(query, closing)

@@ -197,33 +197,13 @@ class RepostItemValuation(Document):
 		if self.recreate_stock_ledgers and self.based_on != "Transaction":
 			self.recreate_stock_ledgers = 0
 
-	def validate_later_vouchers_in_closed_period(self):
-		if self.repost_only_accounting_ledgers or not cint(
-			erpnext.is_perpetual_inventory_enabled(self.company)
-		):
-			return
-
-		item_warehouses = self.get_item_warehouses_to_repost()
-		if not item_warehouses:
-			return
-
-		if voucher := self.get_later_voucher_in_closed_period(item_warehouses):
-			frappe.throw(
-				_(
-					"Cannot repost item valuation from {0} because {1} {2} falls in the closed Accounting Period {3}"
-				).format(
-					frappe.bold(frappe.format(self.posting_date, "Date")),
-					voucher.voucher_type,
-					get_link_to_form(voucher.voucher_type, voucher.voucher_no),
-					frappe.bold(voucher.accounting_period),
-				),
-				ClosedAccountingPeriod,
-			)
-
-	def get_item_warehouses_to_repost(self):
-		if self.based_on == "Transaction":
-			rows = get_items_to_be_repost(self.voucher_type, self.voucher_no)
-			return list({(row.item_code, row.warehouse) for row in rows})
+	def get_closing_stock_balance(self):
+		filters = {
+			"company": self.company,
+			"to_date": (">=", self.posting_date),
+			"status": "Completed",
+			"docstatus": 1,
+		}
 
 		if self.item_code and self.warehouse:
 			return [(self.item_code, self.warehouse)]
