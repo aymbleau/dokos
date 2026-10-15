@@ -44,6 +44,7 @@ from erpnext.regional.france.vat_lines import (
 	ROUNDING_TOLERANCE,
 	TAXED_OPERATION_LINES,
 )
+from erpnext.regional.france.vat_refund import REASON_EVENT, files_refund_request, get_problems
 
 LEVEL_BLOCKING = "Blocking"
 LEVEL_WARNING = "Warning"
@@ -107,8 +108,9 @@ def check_amounts(result: frappe._dict, context: dict | None = None) -> list[dic
 	"""The controls that only need the boxes of the form.
 
 	``result`` is what :func:`erpnext.regional.france.vat_lines.evaluate_return` returns.
-	``context`` may carry ``period_end`` and ``prefilled``, the figures the DGFiP prefilled, as
-	dicts with ``line_code``, ``base_amount`` and ``tax_amount``.
+	``context`` may carry ``period_end``, ``prefilled``, the figures the DGFiP prefilled, as
+	dicts with ``line_code``, ``base_amount`` and ``tax_amount``, and ``refund_event``, true when
+	the refund follows a transfer, cessation, death or entry into a VAT group.
 	"""
 	context = context or {}
 	form, amounts = result.form, result.amounts
@@ -125,7 +127,7 @@ def check_amounts(result: frappe._dict, context: dict | None = None) -> list[dic
 		_check_rates(form, amounts),
 	]
 	if amounts.get(LINE_26):
-		controls.append(_check_refund_threshold(amounts, period_end))
+		controls.append(_check_refund_threshold(amounts, period_end, context.get("refund_event")))
 	if context.get("prefilled"):
 		controls.append(_check_prefilled(form, amounts, context["prefilled"]))
 	if period_end and period_end < form.applicable_from:
@@ -283,10 +285,11 @@ def _check_refund(amounts) -> dict:
 	)
 
 
-def _check_refund_threshold(amounts, period_end) -> dict:
+def _check_refund_threshold(amounts, period_end, event: bool = False) -> dict:
+	"""3519 control B604: no minimum after a transfer, cessation, death or entry into a VAT group."""
 	year_end = bool(period_end and period_end.month == 12)
 	threshold = REFUND_THRESHOLD_YEAR_END if year_end else REFUND_THRESHOLD
-	failed = amounts.get(LINE_26, 0) < threshold
+	failed = not event and amounts.get(LINE_26, 0) < threshold
 	return control(
 		"refund_threshold",
 		LEVEL_WARNING,
@@ -372,10 +375,25 @@ def run_controls(doc, result: frappe._dict) -> list[dict]:
 			for row in doc.manual_lines
 			if row.source == "Prefilled"
 		],
+		"refund_event": doc.get("refund_reason") == REASON_EVENT,
 	}
 	controls = check_amounts(result, context) + check_document(doc, result)
+	if files_refund_request(doc):
+		controls.append(_check_refund_request(doc))
 	order = {(STATUS_FAILED, LEVEL_BLOCKING): 0, (STATUS_FAILED, LEVEL_WARNING): 1}
 	return sorted(controls, key=lambda row: order.get((row["status"], row["level"]), 2))
+
+
+def _check_refund_request(doc) -> dict:
+	"""The refund request (form 3519) has what the DGFiP needs: controls 104, 148, 149, 223, 230."""
+	problems = get_problems(doc)
+	return control(
+		"refund_request",
+		LEVEL_BLOCKING,
+		_("The refund request (3519) is complete"),
+		failed=bool(problems),
+		detail=" ".join(problems) if problems else None,
+	)
 
 
 def check_document(doc, result: frappe._dict) -> list[dict]:

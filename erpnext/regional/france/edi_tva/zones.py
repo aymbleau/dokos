@@ -23,6 +23,9 @@ Value of a zone, by EDI segment:
 ``payment`` holds the SEPA tele-payment of the amount to pay (line 32), when the company has
 chosen the bank account to debit in its France Tax Settings.
 
+``refund`` holds the refund request (form 3519) of a return that requests one (line 26): the zones
+of a second message, of type RBT, with the same taxpayer and period and no payment.
+
 What the EDI partner adds itself (its approval number, the software that sends the file, the
 signature) is not in the dictionary: Dokos does not transmit returns.
 """
@@ -32,11 +35,18 @@ import json
 
 import frappe
 from frappe import _
+from frappe.contacts.doctype.address.address import get_default_address
 from frappe.utils import add_months, cint, getdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_forms.catalogue import Form
 from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA3, LINE_UNMAPPED, get_box_amounts
+from erpnext.regional.france.vat_refund import (
+	files_refund_request,
+	get_refund_form,
+	get_refund_values,
+	read_bank_details,
+)
 
 #: EDI-TVA message types: a return, a refund request (form 3519).
 MESSAGE_RETURN = "IDT"
@@ -75,7 +85,36 @@ def get_zones(doc) -> frappe._dict:
 	payment = get_payment(doc, form, taxpayer, values.get(BOX_TOTAL_TO_PAY))
 	if payment:
 		zones.payment = payment
+	if files_refund_request(doc):
+		zones.refund = get_refund_zones(doc, zones, form)
 	return zones
+
+
+def get_refund_zones(doc, zones: dict, form: Form) -> frappe._dict:
+	"""The RBT message of the refund request: the T-IDENTIF form of the return, then the 3519."""
+	refund_form = get_refund_form(doc)
+	place = get_company_city(doc.company)
+	return frappe._dict(
+		taxpayer=zones.taxpayer,
+		period_start=zones.period_start,
+		period_end=zones.period_end,
+		message=MESSAGE_REFUND,
+		rectificative=False,
+		reference=doc.name,
+		identification_millesime=form.millesime,
+		forms={
+			refund_form.code: {
+				"millesime": refund_form.millesime,
+				"zones": get_form_zones(refund_form, get_refund_values(doc, place)),
+			}
+		},
+	)
+
+
+def get_company_city(company: str) -> str | None:
+	"""Where the company makes its requests: the city of its address."""
+	address = get_default_address("Company", company)
+	return frappe.db.get_value("Address", address, "city") if address else None
 
 
 def get_box_values(doc, form: Form) -> dict:
@@ -145,10 +184,8 @@ def get_payment(doc, form: Form, taxpayer: dict, amount) -> dict | None:
 	if not bank_account or not amount or amount <= 0:
 		return None
 
-	account = frappe.db.get_value("Bank Account", bank_account, ["iban", "swift_number"], as_dict=True)
-	iban = "".join((account.iban or "").split()).upper() if account else ""
-	bic = "".join((account.swift_number or "").split()).upper() if account else ""
-	if not iban or len(bic) not in (8, 11):
+	account = read_bank_details(bank_account)
+	if not account:
 		frappe.throw(
 			_("Set the IBAN and the BIC of bank account {0}: the VAT payment debits it.").format(
 				frappe.bold(bank_account)
@@ -157,8 +194,8 @@ def get_payment(doc, form: Form, taxpayer: dict, amount) -> dict | None:
 
 	deadline = getdate(doc.due_date or add_months(doc.period_end, 1))
 	return {
-		"iban": iban,
-		"bic": bic,
+		"iban": account["iban"],
+		"bic": account["bic"],
 		"amount": amount,
 		"reference": f"{taxpayer['rof']}-{deadline.strftime('%m%Y')}-{form.edi_form_code}",
 	}

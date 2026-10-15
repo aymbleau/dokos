@@ -1,0 +1,193 @@
+{
+ "form": "3519",
+ "title": "Demande de remboursement de crédit de TVA",
+ "cerfa": "11255",
+ "millesime": 2019,
+ "applicable_from": "2019-02-01",
+ "edi_form_code": "3519",
+ "sources": [
+  "https://www.impots.gouv.fr/node/11105 (EDI-TVA, palier 2022 : 3519 version 2019, V2)"
+ ],
+ "boxes": [
+  {
+   "key": "DD",
+   "kind": "flag",
+   "frame": "refund_identification",
+   "label": "Entreprise française",
+   "source": "settings",
+   "edi": {
+    "code": "DD",
+    "segment": "CCI",
+    "nref": "100230"
+   }
+  },
+  {
+   "key": "DE",
+   "kind": "flag",
+   "frame": "refund_identification",
+   "label": "Entreprise non établie en France n'ayant pas l'obligation de désigner un représentant fiscal",
+   "source": "unsupported",
+   "edi": {
+    "code": "DE",
+    "segment": "CCI",
+    "nref": "100231"
+   }
+  },
+  {
+   "key": "DF",
+   "kind": "flag",
+   "frame": "refund_identification",
+   "label": "Entreprise non établie en France ayant l'obligation de désigner un représentant fiscal",
+   "source": "unsupported",
+   "edi": {
+    "code": "DF",
+    "segment": "CCI",
+    "nref": "100232"
+   }
+  },
+  {
+   "key": "DC",
+   "kind": "party",
+   "frame": "refund_identification",
+   "label": "Représentant fiscal ou liquidateur judiciaire",
+   "source": "unsupported",
+   "edi": {
+    "code": "DC",
+    "segment": "NAD",
+    "nref": "100250"
+   }
+  },
+  {
+   "key": "DN",
+   "kind": "amount",
+   "frame": "refund_request",
+   "label": "Remboursement demandé",
+   "source": "computed",
+   "edi": {
+    "code": "DN",
+    "segment": "MOA",
+    "nref": "100238"
+   }
+  },
+  {
+   "key": "DG",
+   "kind": "party",
+   "frame": "refund_request",
+   "label": "Le soussigné (titre, nom et prénom, qualité du demandeur) et lieu de la demande",
+   "source": "settings",
+   "edi": {
+    "code": "DG",
+    "segment": "NAD",
+    "nref": "100178"
+   }
+  },
+  {
+   "key": "FK",
+   "kind": "flag",
+   "frame": "refund_request",
+   "label": "À créditer au compte désigné",
+   "source": "computed",
+   "edi": {
+    "code": "FK",
+    "segment": "CCI",
+    "nref": "100189"
+   }
+  },
+  {
+   "key": "FL",
+   "kind": "flag",
+   "frame": "refund_request",
+   "label": "À imputer sur une échéance future (imprimé 3516)",
+   "source": "unsupported",
+   "edi": {
+    "code": "FL",
+    "segment": "CCI",
+    "nref": "100186"
+   }
+  },
+  {
+   "key": "AA",
+   "kind": "bank",
+   "frame": "refund_bank",
+   "label": "Compte à créditer : IBAN, BIC et titulaire",
+   "source": "manual",
+   "edi": {
+    "code": "AA",
+    "segment": "FII",
+    "nref": "902429"
+   }
+  },
+  {
+   "key": "DI",
+   "kind": "flag",
+   "frame": "refund_reason",
+   "label": "Demande déposée suite à une première demande",
+   "source": "manual",
+   "edi": {
+    "code": "DI",
+    "segment": "CCI",
+    "nref": "100233"
+   }
+  },
+  {
+   "key": "DL",
+   "kind": "date",
+   "frame": "refund_reason",
+   "label": "Première demande : date de création",
+   "source": "manual",
+   "edi": {
+    "code": "DL",
+    "segment": "DTM",
+    "nref": "100236"
+   }
+  },
+  {
+   "key": "DJ",
+   "kind": "flag",
+   "frame": "refund_reason",
+   "label": "Demande déposée suite à cession, cessation, décès ou entrée dans un groupe TVA",
+   "source": "manual",
+   "edi": {
+    "code": "DJ",
+    "segment": "CCI",
+    "nref": "100234"
+   }
+  },
+  {
+   "key": "DM",
+   "kind": "date",
+   "frame": "refund_reason",
+   "label": "Date de la cession, de la cessation, du décès ou de l'entrée dans le groupe TVA",
+   "source": "manual",
+   "edi": {
+    "code": "DM",
+    "segment": "DTM",
+    "nref": "100237"
+   }
+  },
+  {
+   "key": "DK",
+   "kind": "flag",
+   "frame": "refund_reason",
+   "label": "Demande déposée suite à d'autres motifs",
+   "source": "manual",
+   "edi": {
+    "code": "DK",
+    "segment": "CCI",
+    "nref": "100235"
+   }
+  },
+  {
+   "key": "FJ",
+   "kind": "text",
+   "frame": "refund_reason",
+   "label": "Commentaires (relevé de factures pour une première demande)",
+   "source": "manual",
+   "edi": {
+    "code": "FJ",
+    "segment": "FTX",
+    "nref": "100447"
+   }
+  }
+ ]
+}

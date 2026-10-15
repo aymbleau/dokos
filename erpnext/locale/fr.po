@@ -90386,195 +90386,83 @@ msgstr "Le fichier EDI ne peut pas contenir la zone {0} : segment {1}."
 msgid "The correspondence text is too long for the EDI file: {0} characters at most."
 msgstr "Le texte de correspondance est trop long pour le fichier EDI : {0} caractères au plus."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Over {0} +{1}"
-msgstr "Surcharge {0} +{1}"
+msgid "Refund Request (3519)"
+msgstr "Demande de remboursement (3519)"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Over {0}"
-msgstr "Surcharge {0}"
+msgid "Reason of the Request"
+msgstr "Motif de la demande"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Over capacity on {0} (all projects)"
-msgstr "Surcharge le {0} (tous projets)"
+msgid "First request"
+msgstr "Première demande"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Actions for {0} on {1}"
-msgstr "Actions de {0} sur {1}"
+msgid "Transfer, cessation, death or entry into a VAT group"
+msgstr "Cession, cessation, décès ou entrée dans un groupe TVA"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "No dates"
-msgstr "Sans dates"
+msgid "Date of the Event"
+msgstr "Date de l'événement"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Set the expected dates from the assignments"
-msgstr "Dater d'après les affectations"
+msgid "First request: the date the company was created. Otherwise: the date of the event."
+msgstr "Première demande : la date de création de l'entreprise. Sinon : la date de l'événement."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} has no expected dates. Set them from the assignments"
-msgstr "{0} n'a pas de dates prévues. Les définir d'après les affectations"
+msgid "A first request lists the invoices of the credit here (relevé de factures)."
+msgstr "Une première demande donne ici le relevé des factures à l'origine du crédit."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "over capacity on {0}"
-msgstr "surcharge le {0}"
+msgid "Bank Account for the Refund"
+msgstr "Compte bancaire du remboursement"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Assigned work"
-msgstr "Travail affecté"
+msgid "Account credited with the refund. Required for a first request, or when the account changes."
+msgstr "Compte crédité du remboursement. Obligatoire pour une première demande, ou quand le compte change."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "drag or stretch to change them"
-msgstr "glisser ou étirer pour les modifier"
+msgid "Form 3519, filed with the return. Its amount is line 26 of the return."
+msgstr "Formulaire 3519, déposé avec la déclaration. Son montant est la ligne 26 de la déclaration."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Work of {0} on {1}"
-msgstr "Travail de {0} le {1}"
+msgid "Signatory of the refund requests"
+msgstr "Signataire des demandes de remboursement"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "No task"
-msgstr "Sans tâche"
+msgid "The person who signs the VAT credit refund requests (form 3519) of the company."
+msgstr "La personne qui signe les demandes de remboursement de crédit de TVA (formulaire 3519) de l'entreprise."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Assignment"
-msgstr "Affectation"
+msgid "For example Mme, M. or the legal form of a company that signs."
+msgstr "Par exemple Mme, M. ou la forme juridique d'une société signataire."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} · {1} a day"
-msgstr "{0} · {1} par jour"
+msgid "Name of the Signatory"
+msgstr "Nom du signataire"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Load on {0}"
-msgstr "Charge du {0}"
+msgid "Capacity of the Signatory"
+msgstr "Qualité du signataire"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Edit…"
-msgstr "Modifier…"
+msgid "For example Gérant, Président or Directeur financier."
+msgstr "Par exemple Gérant, Président ou Directeur financier."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Remove this day"
-msgstr "Retirer ce jour"
+msgid "Choose the reason of the refund request."
+msgstr "Choisissez le motif de la demande de remboursement."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Replace by…"
-msgstr "Remplacer par…"
+msgid "Set the date of the transfer, cessation, death or entry into a VAT group."
+msgstr "Indiquez la date de la cession, de la cessation, du décès ou de l'entrée dans le groupe TVA."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Replace {0} on this assignment"
-msgstr "Remplacer {0} sur cette affectation"
+msgid "A first request lists the invoices of the credit in its comments."
+msgstr "Une première demande donne le relevé des factures dans ses commentaires."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Delete the assignment"
-msgstr "Supprimer l'affectation"
+msgid "A first request gives the bank account to credit."
+msgstr "Une première demande indique le compte bancaire à créditer."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} people · {1}"
-msgstr "{0} personnes · {1}"
+msgid "Set a valid IBAN and BIC on bank account {0}."
+msgstr "Renseignez un IBAN et un BIC valides sur le compte bancaire {0}."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Work on {0}, {1}"
-msgstr "Travail sur {0}, {1}"
+msgid "The refund request is not complete"
+msgstr "La demande de remboursement n'est pas complète"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Period"
-msgstr "Période"
+msgid "Set the title, the name and the capacity of the signatory of the refund requests in the France Tax Settings of company {0}."
+msgstr "Renseignez le titre, le nom et la qualité du signataire des demandes de remboursement dans les paramètres fiscaux France de la société {0}."
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Edit the assignment of {0}"
-msgstr "Modifier l'affectation de {0}"
+msgid "The refund request (3519) is complete"
+msgstr "La demande de remboursement (3519) est complète"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} over {1} days"
-msgstr "{0} sur {1} jours"
+msgid "Credited to"
+msgstr "Crédité sur"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Show the team of the task"
-msgstr "Afficher l'équipe de la tâche"
+msgid "Signatory"
+msgstr "Signataire"
 
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Assign someone…"
-msgstr "Affecter quelqu'un…"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Add days…"
-msgstr "Ajouter des jours…"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Replace {0} on {1}"
-msgstr "Remplacer {0} sur {1}"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} assignments updated"
-msgstr "{0} affectations mises à jour"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Remove from the task"
-msgstr "Retirer de la tâche"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} removed from the assignment"
-msgstr "{0} retiré de l'affectation"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Assignment deleted"
-msgstr "Affectation supprimée"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Assignment restored"
-msgstr "Affectation restaurée"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "Remove {0} from {1} and its subtasks? Their assignments on these tasks are deleted, also outside the displayed period."
-msgstr "Retirer {0} de {1} et de ses sous-tâches ? Ses affectations sur ces tâches sont supprimées, y compris hors de la période affichée."
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} removed: {1} assignments deleted, {2} updated"
-msgstr "{0} retiré : {1} affectations supprimées, {2} mises à jour"
-
-#: erpnext/public/js/projects/pm/PMViewCalendar_Plan.js
-msgctxt "PM View"
-msgid "{0} is planned {1}"
-msgstr "{0} est planifiée {1}"
-
-#: erpnext/projects/project_management.py
-msgid "{0} is not assigned to {1}"
-msgstr "{0} n'est pas affecté à {1}"
-
-#: erpnext/projects/project_management.py
-msgid "{0} has no Task Assignment"
-msgstr "{0} n'a aucune affectation de tâche"
+msgid "Not set"
+msgstr "Non renseigné"
