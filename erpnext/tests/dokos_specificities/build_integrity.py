@@ -97,6 +97,24 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			dropped, [], f"execute: entries dropped from patches.txt (they will never run): {dropped}"
 		)
 
+	def test_no_duplicate_entries(self):
+		"""@dokos: no patch may be listed twice.
+
+		A port whose upstream hunk re-adds a line dokos already carries pastes it a second
+		time over the tail. MR !13045 (PR #60128) replaced the dokos tail with
+		``v16_0.fix_ifrs_cash_flow_template_formulas`` although that entry was already listed
+		a few lines above -> configparser raises DuplicateOptionError and ``bench migrate``
+		dies before a single test runs.
+		"""
+		import os
+		from collections import Counter
+
+		with open(os.path.join(frappe.get_app_path("erpnext"), "patches.txt")) as f:
+			entries = [raw.split("#", 1)[0].strip() for raw in f]
+		counts = Counter(entry for entry in entries if entry and not entry.startswith("["))
+		duplicates = sorted(entry for entry, n in counts.items() if n > 1)
+		self.assertEqual(duplicates, [], f"patches.txt lists these entries more than once: {duplicates}")
+
 	@staticmethod
 	def _patch_modules_on_disk(subdir: str) -> set:
 		import os
