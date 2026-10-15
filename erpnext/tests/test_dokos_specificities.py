@@ -481,6 +481,8 @@ patches.txt integrity (port clobber hotspot, PR #56032)
   tail v16_0 Italy SWIFT patch line with its own)              -> HERE (TestDokosPatchesTxtIntegrity)
 - pinned `execute:` one-liners stay listed (no module on disk, invisible to the two above;
   MR !13006 / PR #60126 dropped the Negative Batch Report line) -> HERE (TestDokosPatchesTxtIntegrity)
+- no patch listed twice (MR !13045 / PR #60128 re-pasted an already-listed v16_0 line over
+  the dokos tail -> DuplicateOptionError at migrate) -> HERE (TestDokosPatchesTxtIntegrity)
 
 pyproject.toml dependencies (marker-less clobber hotspot, PR #57339)
 - dokos-only runtime deps stay declared (ofxtools/sepaxml/schwifty/pycountry/python-youtube) -> HERE (TestDokosPyprojectDependencies)
