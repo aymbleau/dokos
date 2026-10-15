@@ -12,6 +12,7 @@ from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool 
 	reconcile_vouchers,
 )
 from erpnext.accounts.doctype.bank_transaction.bank_transaction import get_balance_date, get_balances
+from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry  # @dokos
 from erpnext.accounts.doctype.mode_of_payment.test_mode_of_payment import (
 	set_default_account_for_mode_of_payment,
 )
@@ -81,6 +82,60 @@ class TestBankTransaction(ERPNextTestSuite):
 
 		clearance_date = frappe.db.get_value("Payment Entry", payment.name, "clearance_date")
 		self.assertFalse(clearance_date)
+
+	# @dokos: cancelling must give each voucher back its allocation once, not twice
+	def test_cancel_restores_unreconciled_amount(self):
+		payment_transaction = frappe.get_doc(
+			"Bank Transaction",
+			dict(description="1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G"),
+		)
+		payment = frappe.get_doc("Payment Entry", dict(party="Mr G", paid_amount=1700))
+		journal_transaction = frappe.get_doc(
+			"Bank Transaction",
+			dict(description="Re 95282925234 FE/000002917 AT171513000281183046 Conrad Electronic"),
+		)
+		journal_entry = make_journal_entry(
+			"_Test Account Cost for Goods Sold - _TC",
+			journal_transaction.bank_account_head,
+			690,
+			submit=True,
+		)
+		journal_bank_line = {"parent": journal_entry.name, "account": journal_transaction.bank_account_head}
+		bank_line_before = frappe.db.get_value(
+			"Journal Entry Account", journal_bank_line, "unreconciled_amount"
+		)
+
+		for bank_transaction, voucher in (
+			(payment_transaction, payment),
+			(journal_transaction, journal_entry),
+		):
+			with self.subTest(voucher=voucher.doctype):
+				unreconciled_before = frappe.db.get_value(
+					voucher.doctype, voucher.name, "unreconciled_amount"
+				)
+				vouchers = json.dumps(
+					[
+						{
+							"payment_doctype": voucher.doctype,
+							"payment_name": voucher.name,
+							"amount": bank_transaction.unallocated_amount,
+						}
+					]
+				)
+				reconcile_vouchers(bank_transaction.name, vouchers)
+				self.assertEqual(frappe.db.get_value(voucher.doctype, voucher.name, "unreconciled_amount"), 0)
+
+				bank_transaction.reload()
+				bank_transaction.cancel()
+				self.assertEqual(
+					frappe.db.get_value(voucher.doctype, voucher.name, "unreconciled_amount"),
+					unreconciled_before,
+				)
+
+		self.assertEqual(
+			frappe.db.get_value("Journal Entry Account", journal_bank_line, "unreconciled_amount"),
+			bank_line_before,
+		)
 
 	def test_cancel_voucher(self):
 		bank_transaction = frappe.get_doc(

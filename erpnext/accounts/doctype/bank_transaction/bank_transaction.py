@@ -385,6 +385,10 @@ class BankTransaction(StatusUpdater):
 			)
 
 	def set_allocation_in_linked_docs(self):
+		# @dokos: before_cancel already released every allocation; diffing against the saved rows would release them twice
+		if self.docstatus.is_cancelled():
+			return
+
 		for i, j in zip_longest(self._doc_before_save.payment_entries, self.payment_entries):
 			if not i:
 				self.set_unreconciled_amount(j, True)
