@@ -5,7 +5,8 @@
 
 What the print format ``CA3`` shows: the lines of the return grouped by frame of the form, with
 their official codes and labels, the prefilled amounts of the DGFiP next to the figures of Dokos,
-the controls, the late entries and the text for the correspondence frame.
+the controls, the late entries, the text for the correspondence frame and the refund request
+(form 3519) filed with the return.
 
 The worksheet is for the accountant who checks a return before filing it, and for the archive.
 It reads the stored return: it never computes it again.
@@ -13,7 +14,7 @@ It reads the stored return: it never computes it again.
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, fmt_money, formatdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_controls import LEVEL_BLOCKING, STATUS_FAILED
@@ -24,6 +25,7 @@ from erpnext.regional.france.vat_lines import (
 	get_line_label,
 	is_base_box,
 )
+from erpnext.regional.france.vat_refund import files_refund_request, read_bank_details
 
 SOURCE_PREFILLED = "Prefilled"
 SOURCE_MANUAL = "Manual"
@@ -53,7 +55,34 @@ def get_worksheet(doc) -> frappe._dict:
 		controls=get_controls(doc),
 		late_entries=get_late_entries(doc),
 		correspondence=(doc.correspondence or "").strip(),
+		refund=get_refund(doc),
 	)
+
+
+def get_refund(doc) -> list[tuple[str, str]]:
+	"""(label, value) rows of the refund request filed with the return. Empty without one."""
+	if not files_refund_request(doc):
+		return []
+	settings = get_settings(doc.company)
+	signatory = " ".join(
+		part
+		for part in (
+			settings.get("vat_signatory_title"),
+			settings.get("vat_signatory_name"),
+			settings.get("vat_signatory_quality") and f"({settings.vat_signatory_quality})",
+		)
+		if part
+	)
+	bank = read_bank_details(doc.refund_bank_account) if doc.refund_bank_account else None
+	rows = [
+		(_("Refund Requested"), fmt_money(doc.refund_requested, precision=0, currency="EUR")),
+		(_("Reason of the Request"), _(doc.refund_reason) if doc.refund_reason else _("Not set")),
+		(_("Date of the Event"), formatdate(doc.refund_event_date) if doc.refund_event_date else ""),
+		(_("Credited to"), f"{bank['iban']} ({bank['bic']})" if bank else doc.refund_bank_account or ""),
+		(_("Signatory"), signatory or _("Not set")),
+		(_("Comments"), (doc.refund_comments or "").strip()),
+	]
+	return [(label, value) for label, value in rows if value]
 
 
 def get_header(doc, form) -> list[tuple[str, str]]:

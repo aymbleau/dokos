@@ -8,7 +8,8 @@ volume IV, §4.2.5) and the coding of the data (volume III, §3.1):
 
 - one SEQ / IND / value group per zone, the T-IDENTIF form first (SIREN, ROF, period and the
   SEPA tele-payment), then the zones of the return;
-- message type IDT for a return (RBT for a refund request);
+- message type IDT for a return; a refund request (form 3519) is a second message in the same
+  interchange, of type RBT, with the T-IDENTIF form and no payment (volume IV, §4.1.4);
 - a nil return sends the "néant" tick and no amount.
 
 Dokos does not transmit the file. The accredited EDI partner that sends it to the DGFiP adds
@@ -54,7 +55,6 @@ APPLICATION_RECIPIENT = "EDI_TVA"
 QUALIFIER_DGFIP = "146"
 #: Placeholder for the approval number of the EDI partner, when the company has not set it.
 PARTNER_PLACEHOLDER = "0000000"
-MESSAGE_REFERENCE = "00001"
 GROUP_REFERENCE = "1"
 
 SOFTWARE_EDITOR = "DOKOS"
@@ -75,7 +75,8 @@ NAME_LENGTH = 35
 
 
 def build_edifact(zones: dict, sender: dict, prepared_at: datetime) -> bytes:
-	"""The INFENT DT interchange of ``zones`` (see :func:`.zones.get_zones`).
+	"""The INFENT DT interchange of ``zones`` (see :func:`.zones.get_zones`): the message of the
+	return, then the message of its refund request when ``zones`` holds one.
 
 	``sender`` holds the EDI partner approval number (``partner_number``, optional), the SIRET,
 	name and address of the company (``siret``, ``name``, ``address``) and ``software_version``.
@@ -84,32 +85,10 @@ def build_edifact(zones: dict, sender: dict, prepared_at: datetime) -> bytes:
 	reference = get_interchange_reference(partner, prepared_at)
 	date, time = prepared_at.strftime("%y%m%d"), prepared_at.strftime("%H%M")
 
-	message = [
-		("UNH", MESSAGE_REFERENCE, ("INFENT", "D", "00B", "UN", MESSAGE_VERSION)),
-		("BGM", (zones["message"], "71", "211"), f"INFENT{zones['reference']}"[:35]),
-		("DTM", ("242", prepared_at.strftime("%Y%m%d"), "102")),
-		("RFF", ("AUM", SOFTWARE_EDITOR)),
-		("RFF", ("AUN", SOFTWARE_NAME, "", sender.get("software_version") or "")),
-	]
-	if sender.get("siret"):
-		# the company, sender of the data before the EDI partner
-		message.append(
-			get_name_and_address(
-				"FR",
-				(sender["siret"], "100", CODE_LIST_INSEE),
-				get_party_name(sender.get("name"), "Entreprise"),
-				sender.get("address"),
-			)
-		)
-	message += [
-		("NAD", "MS", (partner, "100", CODE_LIST_DGFIP)),
-		("NAD", "MR", "", "", RECIPIENT),
-	]
-	for sequence, (code, segments) in enumerate(get_data(zones, sender), start=1):
-		message.append(("SEQ", "", sequence))
-		message.append(("IND", "", code))
-		message += segments
-	message.append(("UNT", len(message) + 1, MESSAGE_REFERENCE))
+	messages = [zones, *([zones["refund"]] if zones.get("refund") else [])]
+	body = []
+	for number, message_zones in enumerate(messages, start=1):
+		body += get_message(message_zones, sender, partner, prepared_at, f"{number:05d}")
 
 	interchange = [
 		(
@@ -135,11 +114,44 @@ def build_edifact(zones: dict, sender: dict, prepared_at: datetime) -> bytes:
 			"UN",
 			("D", "00B", MESSAGE_VERSION),
 		),
-		*message,
-		("UNE", "1", GROUP_REFERENCE),
+		*body,
+		("UNE", str(len(messages)), GROUP_REFERENCE),
 		("UNZ", "1", reference),
 	]
 	return (UNA + "".join(format_segment(segment) for segment in interchange)).encode(ENCODING)
+
+
+def get_message(
+	zones: dict, sender: dict, partner: str, prepared_at: datetime, message_reference: str
+) -> list:
+	"""One INFENT DT message, from UNH to UNT."""
+	message = [
+		("UNH", message_reference, ("INFENT", "D", "00B", "UN", MESSAGE_VERSION)),
+		("BGM", (zones["message"], "71", "211"), f"INFENT{zones['reference']}"[:35]),
+		("DTM", ("242", prepared_at.strftime("%Y%m%d"), "102")),
+		("RFF", ("AUM", SOFTWARE_EDITOR)),
+		("RFF", ("AUN", SOFTWARE_NAME, "", sender.get("software_version") or "")),
+	]
+	if sender.get("siret"):
+		# the company, sender of the data before the EDI partner
+		message.append(
+			get_name_and_address(
+				"FR",
+				(sender["siret"], "100", CODE_LIST_INSEE),
+				get_party_name(sender.get("name"), "Entreprise"),
+				sender.get("address"),
+			)
+		)
+	message += [
+		("NAD", "MS", (partner, "100", CODE_LIST_DGFIP)),
+		("NAD", "MR", "", "", RECIPIENT),
+	]
+	for sequence, (code, segments) in enumerate(get_data(zones, sender), start=1):
+		message.append(("SEQ", "", sequence))
+		message.append(("IND", "", code))
+		message += segments
+	message.append(("UNT", len(message) + 1, message_reference))
+	return message
 
 
 def get_data(zones: dict, sender: dict) -> list[tuple[str, list]]:
@@ -169,7 +181,8 @@ def get_data(zones: dict, sender: dict) -> list[tuple[str, list]]:
 			("KA", "RFF", [("RFF", ("ZZZ", payment["reference"]))]),
 		]
 
-	millesime = next(iter(zones["forms"].values()))["millesime"]
+	# the T-IDENTIF form of the campaign: the millésime of the return, also in a refund message
+	millesime = zones.get("identification_millesime") or next(iter(zones["forms"].values()))["millesime"]
 	data = [
 		(get_data_code(IDENTIFICATION_FORM, millesime, code, segment), segments)
 		for code, segment, segments in identification
@@ -195,7 +208,34 @@ def get_value_segments(zone: dict) -> list[tuple]:
 		return [("FTX", "ZZZ", "", "", tuple(split_text(value)))]
 	if segment == "PCD":
 		return [("PCD", ("ZZZ", format_number(value)))]
+	if segment == "DTM":
+		return [("DTM", ("ZZZ", format_date(value), "102"))]
+	if segment == "NAD":
+		return [get_requester_segment(value)]
+	if segment == "FII":
+		return [get_bank_account_segment(value)]
 	frappe.throw(_("The EDI file cannot hold zone {0}: segment {1}.").format(zone["code"], segment))
+
+
+def get_requester_segment(party: dict) -> tuple:
+	"""NAD of a person: C080 name, capacity and title, then the city (3164)."""
+	name = (
+		clean_text(party.get("name") or ""),
+		clean_text(party.get("quality") or ""),
+		clean_text(party.get("title") or ""),
+	)
+	return ("NAD", "ZZZ", "", "", name, "", clean_text(party.get("place") or ""))
+
+
+def get_bank_account_segment(account: dict) -> tuple:
+	"""FII: C078 IBAN and holder on two lines of 35 characters, C088 BIC."""
+	holder = clean_text(account.get("holder") or "")
+	return (
+		"FII",
+		"OR",
+		(account["iban"], holder[:NAME_LENGTH], holder[NAME_LENGTH : 2 * NAME_LENGTH]),
+		(account["bic"], "25", "108"),
+	)
 
 
 def get_amount_segment(amount) -> tuple:

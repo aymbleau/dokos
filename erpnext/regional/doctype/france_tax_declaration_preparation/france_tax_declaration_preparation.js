@@ -6,6 +6,16 @@
 // for the per-account / per-rate detail the accountant checks against the ledger.
 
 frappe.ui.form.on("France Tax Declaration Preparation", {
+	setup(frm) {
+		// the refund of a VAT credit goes to an account of the company
+		frm.set_query("refund_bank_account", (doc) => ({
+			filters: {
+				company: doc.company,
+				is_company_account: 1,
+			},
+		}));
+	},
+
 	onload(frm) {
 		if (frm.is_new() && !frm.doc.period_start) {
 			frm.trigger("set_default_period");
