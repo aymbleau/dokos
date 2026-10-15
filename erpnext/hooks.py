@@ -66,21 +66,9 @@ web_include_icons = [
 
 doctype_js = {
 	"Address": "public/js/address.js",
-	"Customer": "public/js/customer_overview.js",
-	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
-	# @dokos: the _ui façade must load FIRST — the overlay calls erpnext.dokos.je_ui at render
-	# time. It is a separate file so the overlay stays byte-identical across branches; only the
-	# façade changes when the host framework does (v5-dev ships no Espresso components).
-	"Journal Entry": [
-		"public/js/accounts/journal_entry_ledger_ui.js",
-		"public/js/accounts/journal_entry_ledger.js",
-	],
-	# @dokos: same façade-first ordering as Journal Entry — the wizard calls erpnext.dokos.pe_ui
-	# at render time, so the primitives must be defined before it loads.
-	"Payment Entry": [
-		"public/js/accounts/payment_entry_wizard_ui.js",
-		"public/js/accounts/payment_entry_wizard.js",
-	],
+	"Customer": ["public/js/party_overview.js", "public/js/customer_overview.js"],
+	"Supplier": ["public/js/party_overview.js", "public/js/supplier_overview.js"],
+	"Sales Order": "public/js/sales_order_proforma.js",
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
