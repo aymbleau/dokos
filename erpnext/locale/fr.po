@@ -97173,3 +97173,21 @@ msgstr "Compte courant de groupe invalide"
 
 msgid "{0} (box {1})"
 msgstr "{0} (case {1})"
+
+msgid "The simplified VAT regime ended on {0}: declare this period on a CA3, quarterly or monthly. Switch the company to the CA3 in its France Tax Settings."
+msgstr "Le régime simplifié de TVA a pris fin le {0} : déclarez cette période sur une CA3, trimestrielle ou mensuelle. Passez la société à la CA3 dans ses paramètres fiscaux France."
+
+msgid "No CA12 after 2026"
+msgstr "Plus de CA12 après 2026"
+
+msgid "Only a company of the simplified VAT regime moves to the CA3."
+msgstr "Seule une société au régime simplifié de TVA passe à la CA3."
+
+msgid "The simplified VAT regime ends on {0} (loi de finances pour 2025, art. 38). From the next day, the company files a CA3: quarterly below the threshold, monthly above it. The CA12 of 2026 is still filed in 2027."
+msgstr "Le régime simplifié de TVA prend fin le {0} (loi de finances pour 2025, art. 38). Dès le lendemain, la société dépose des CA3 : trimestrielles sous le seuil, mensuelles au-delà. La CA12 de 2026 est encore déposée en 2027."
+
+msgid "The simplified VAT regime ended on {0}. Declare the periods after it on a CA3, quarterly below the threshold, monthly above it. The CA12 of 2026 can still be prepared."
+msgstr "Le régime simplifié de TVA a pris fin le {0}. Déclarez les périodes suivantes sur des CA3, trimestrielles sous le seuil, mensuelles au-delà. La CA12 de 2026 peut encore être préparée."
+
+msgid "Switch to the quarterly CA3"
+msgstr "Passer à la CA3 trimestrielle"
