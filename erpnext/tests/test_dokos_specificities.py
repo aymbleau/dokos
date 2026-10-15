@@ -705,6 +705,14 @@ Whitelisted-method permission checks (upstream PR #59284 port, MR !13014)
                                                                             -> HERE (TestDokosPermissionScopingPort)
 - get_material_requests_based_on_supplier keeps returning dict rows (upstream's bare .run()
   returns tuples)   -> test_material_request.test_get_material_requests_based_on_supplier
+
+Raw material to finished good serial / batch mapping (upstream PR #59707 port, MR !13035)
+- stock_entry.py must not redefine module-level functions of stock_entry_handler/* (the port
+  appended upstream's validate_sample_quantity / get_supplied_items tail as a 2nd copy)
+                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
+- Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
+  the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
+                                                                -> HERE (TestDokosTraceabilityCycleGuard)
 """
 
 import ast
@@ -5104,6 +5112,74 @@ class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
 				f"{module_name} references undefined global names {undefined} -- a fragment of "
 				"another function was spliced in by a bad three-way merge",
 			)
+
+	def test_stock_entry_does_not_redefine_handler_functions(self):
+		# discriminator: ft-pr-59707 (MR !13035) appended upstream's module-level tail of
+		# stock_entry.py (validate_sample_quantity, get_supplied_items, ...) as a second copy of
+		# the functions that live in stock_entry_handler/* on the fork.
+		import ast
+		import pathlib
+
+		def top_level_names(path):
+			return {
+				node.name
+				for node in ast.parse(path.read_text()).body
+				if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+			}
+
+		stock_entry_path = pathlib.Path(frappe.get_module_path("stock", "doctype", "stock_entry"))
+		stock_entry_names = top_level_names(stock_entry_path / "stock_entry.py")
+		for handler in sorted((stock_entry_path / "stock_entry_handler").glob("*.py")):
+			duplicates = sorted(stock_entry_names & top_level_names(handler))
+			self.assertEqual(
+				duplicates,
+				[],
+				f"stock_entry.py redefines {duplicates} from stock_entry_handler/{handler.name}: "
+				"an upstream pre-refactor copy was re-inserted by a port",
+			)
+
+
+class TestDokosTraceabilityCycleGuard(ERPNextTestSuite):
+	"""@dokos: Serial No and Batch Traceability's backward walk stops on a node already on the
+	current recursion path, so a cyclic repack / rework chain does not hit RecursionError.
+	Upstream PR#59707 (MR !13035) rewrote set_backward_data and -Xtheirs dropped the guard."""
+
+	def test_backward_trace_stops_on_a_cycle(self):
+		from erpnext.stock.report.serial_no_and_batch_traceability.serial_no_and_batch_traceability import (
+			ReportData,
+		)
+
+		report = ReportData(frappe._dict({"serial_nos": ["SER-A"], "traceability_direction": "Backward"}))
+
+		def materials_of(sabb_data):
+			# A consumes B, B consumes A
+			other = "SER-B" if sabb_data.serial_no == "SER-A" else "SER-A"
+			return [
+				frappe._dict(
+					item_code="ITEM-X",
+					reference_name=sabb_data.reference_name,
+					name=f"row-{other}",
+					serial_no=other,
+					qty=1,
+				)
+			]
+
+		def node_of(value):
+			return frappe._dict(
+				reference_doctype="Stock Entry",
+				reference_name="SE-A" if value == "SER-A" else "SE-B",
+				item_code="ITEM-X",
+				serial_no=value,
+			)
+
+		with (
+			patch.object(report, "get_materials", side_effect=materials_of),
+			patch.object(report, "get_serial_no_batches", side_effect=node_of),
+			patch.object(report, "get_data_from_sabb", return_value={}),
+		):
+			result = report.set_backward_data(node_of("SER-A"))
+
+		self.assertEqual(len(result.raw_materials), 1)
 
 
 class TestDokosStockEntryValidationOwnership(ERPNextTestSuite):
