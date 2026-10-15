@@ -57,6 +57,7 @@ from frappe import _
 from frappe.utils import flt
 
 from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, Form, get_form, round_to_euro
+from erpnext.regional.france.vat_group import LINE_AA, LINE_AB, get_group_inputs, is_member
 
 # --- operation lines (base only) -------------------------------------------------------
 LINE_A1 = "A1"
@@ -342,6 +343,10 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 	``annex_total``
 	    line 29: the total of the taxes of the annex 3310-A
 	    (see :mod:`erpnext.regional.france.vat_annex`).
+	``group_role``
+	    the role of the company in a VAT group. A member of a consolidated payment group transfers
+	    its credit (line AA) and has its total paid by the head of the group (line AB), and requests
+	    no refund (see :mod:`erpnext.regional.france.vat_group`).
 
 	Returns ``form``, the ``amounts`` of every amount box in whole euros (totals included, keyed
 	as in the catalogue: ``A1``, ``08-base``, ``08-tax``, ``16``…) and ``unmapped``, the
@@ -363,7 +368,8 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 
 	inputs = {
 		LINE_22: flt(context.get("credit_carried_in")),
-		LINE_26: flt(context.get("refund_requested")),
+		# the head of a consolidated payment group requests the refunds, not its members
+		LINE_26: 0.0 if is_member(context.get("group_role")) else flt(context.get("refund_requested")),
 		LINE_29: flt(context.get("annex_total")),
 	}
 	unmapped_base = unmapped_tax = 0.0
@@ -393,6 +399,9 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 
 	unmapped = (unmapped_base, unmapped_tax)
 	values = form.evaluate(inputs, additions={LINE_16: unmapped[1]})
+	if group_inputs := get_group_inputs(context.get("group_role"), values):
+		# lines AA and AB repeat totals of the form, and change the totals after them (27, 32)
+		values = form.evaluate({**inputs, **group_inputs}, additions={LINE_16: unmapped[1]})
 	_balance_rounded_bases(form, values)
 	return frappe._dict(form=form, amounts=values, unmapped=unmapped)
 
@@ -426,11 +435,16 @@ def get_manual_box(form: Form, line_code: str | None):
 	"""The box a manual amount may be typed on, or ``None``.
 
 	Any amount box, except a total (the form computes it), the total of an annex (line 29: the
-	taxes are typed on the annex) and an operation Dokos does not handle (petroleum products,
-	energy excise). For a rate line use its line code: the row then carries the base and the VAT.
+	taxes are typed on the annex), a line of the VAT group role (AA, AB) and an operation Dokos
+	does not handle (petroleum products, energy excise). For a rate line use its line code: the row
+	then carries the base and the VAT.
 	"""
 	box = form.get(line_code or "")
-	if not box or box.get("kind") != "amount" or box.get("source") in ("total", "annex", "unsupported"):
+	if (
+		not box
+		or box.get("kind") != "amount"
+		or box.get("source") in ("total", "annex", "settings", "unsupported")
+	):
 		return None
 	return box
 
@@ -495,6 +509,9 @@ def build_lines(context: frappe._dict) -> list[dict]:
 		always_printed += [LINE_TD, LINE_28, LINE_32]
 	else:
 		always_printed += [LINE_25, LINE_26, LINE_27]
+	if is_member(context.get("group_role")):
+		# the head of the group takes the credit and pays the total
+		always_printed += [LINE_AB] if values.get(LINE_TD) else [LINE_AA]
 
 	lines = []
 	for line_code in get_line_order(form):

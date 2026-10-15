@@ -25,6 +25,7 @@ from frappe.utils import cint, getdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_forms.catalogue import Form
+from erpnext.regional.france.vat_group import get_group_flags
 from erpnext.regional.france.vat_lines import (
 	DECLARATION_TYPE_CA3,
 	LINE_UNMAPPED,
@@ -59,6 +60,8 @@ def get_box_values(doc, form: Form) -> dict[str, str]:
 	}
 	if cint(doc.nil_return):
 		values[BOX_NIL_RETURN] = TICK
+	for box in get_group_flags(doc.get("vat_group_role")):
+		values[box] = TICK
 
 	correspondence = [
 		MENTION_RECTIFICATIVE if cint(doc.is_rectificative) else None,

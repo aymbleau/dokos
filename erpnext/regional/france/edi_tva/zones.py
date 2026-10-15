@@ -43,6 +43,7 @@ from frappe.utils import add_months, cint, getdate
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.vat_annex import get_annex
 from erpnext.regional.france.vat_forms.catalogue import Form
+from erpnext.regional.france.vat_group import get_group_flags
 from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA3, LINE_UNMAPPED, get_box_amounts
 from erpnext.regional.france.vat_refund import (
 	files_refund_request,
@@ -131,6 +132,7 @@ def get_box_values(doc, form: Form) -> dict:
 	values = {key: amount for key, amount in get_box_amounts(form, doc.lines).items() if amount}
 	if cint(doc.nil_return):
 		values[BOX_NIL_RETURN] = True
+	values.update(get_group_flags(doc.get("vat_group_role")))
 	if cint(doc.express_mention):
 		values[BOX_EXPRESS_MENTION] = True
 	if (doc.correspondence or "").strip():

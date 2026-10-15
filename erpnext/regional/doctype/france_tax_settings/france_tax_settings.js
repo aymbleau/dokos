@@ -16,6 +16,13 @@ frappe.ui.form.on("France Tax Settings", {
 			},
 		}));
 
+		frm.set_query("vat_group_account", (doc) => ({
+			filters: {
+				company: doc.company,
+				is_group: 0,
+			},
+		}));
+
 		frm.set_query("vat_payment_bank_account", (doc) => ({
 			filters: {
 				company: doc.company,
@@ -25,6 +32,16 @@ frappe.ui.form.on("France Tax Settings", {
 	},
 
 	refresh(frm) {
+		// the simplified VAT regime ends on 31/12/2026: announce it, then offer the CA3
+		const notice = frm.doc.__onload && frm.doc.__onload.vat_regime_notice;
+		if (notice) {
+			frm.set_intro(notice.message, notice.ended ? "orange" : "blue");
+			if (notice.ended && frm.perm[0] && frm.perm[0].write) {
+				frm.add_custom_button(__("Switch to the quarterly CA3"), () =>
+					frm.call("switch_to_ca3").then(() => frm.reload_doc())
+				);
+			}
+		}
 		if (!frm.is_new() && frappe.user.has_role("Accounts Manager")) {
 			frm.add_custom_button(__("Set up VAT accounts"), function () {
 				frappe.call({
