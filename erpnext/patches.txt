@@ -610,10 +610,8 @@ erpnext.patches.v16_0.mirror_release_perms_to_custom_docperm #2026-10-05
 erpnext.patches.v16_0.remove_all_role_from_payment_terms_template
 execute:from erpnext.setup.install import grant_address_read_to_accounts_manager; grant_address_read_to_accounts_manager()
 execute:frappe.db.set_value("Report", "Negative Batch Report", "prepared_report", 1)
-# @dokos
-erpnext.patches.dokos.v5_0.create_france_intra_eu_item_fields
-# @dokos
-erpnext.patches.dokos.v5_0.create_france_vies_customer_fields
+<<<<<<< HEAD
+erpnext.patches.v16_0.set_user_on_timesheets
 erpnext.patches.v16_0.remove_invalid_fields_from_copy_fields_to_variants
 erpnext.patches.v16_0.unhide_item_barcode_fields
 erpnext.patches.v16_0.disable_add_to_transit_on_standard_stock_entry_types
@@ -623,10 +621,6 @@ erpnext.patches.v16_0.rebuild_production_plan_requested_qty
 erpnext.patches.v16_0.set_subcontracted_qty_in_work_orders
 erpnext.patches.v16_0.credit_job_card_transfers_to_their_operation
 erpnext.patches.v16_0.recalculate_returned_delivery_note_billing_status
-erpnext.patches.v16_0.apply_selling_settings_section_toggles
-erpnext.patches.v16_0.fix_ifrs_cash_flow_template_formulas
-# @dokos
-erpnext.patches.dokos.v5_0.set_project_cost_estimate_from_sales_order
-# @dokos
-erpnext.patches.dokos.v5_0.set_project_expected_margin
-erpnext.patches.v16_0.set_output_qty_in_work_order_operations
+=======
+erpnext.patches.v16_0.scope_voice_call_settings_to_desk_users
+>>>>>>> 7c88594 (fix(telephony): scope voice call settings to their user)
