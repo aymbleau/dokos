@@ -889,7 +889,8 @@ def get_item_tax_info(
 	item_tax_templates = parse_json(item_tax_templates)
 
 	for item_code in item_codes:
-		if not item_code or item_code[1] in out or not item_tax_templates.get(item_code[1]):
+		# @dokos: lines without a template get one too when the tax category changes
+		if not item_code or item_code[1] in out:
 			continue
 
 		out[item_code[1]] = ItemDetails()
@@ -1042,16 +1043,18 @@ def _get_item_tax_template(
 	if not taxes_with_validity and (not taxes_with_no_validity):
 		return None
 
+	# @dokos: only rows of the transaction's tax category are candidates
+	taxes = [tax for tax in taxes if cstr(tax.tax_category) == cstr(ctx.get("tax_category"))]
+	if not taxes:
+		return None
+
 	# do not change if already a valid template
 	if ctx.get("item_tax_template") in {t.item_tax_template for t in taxes}:
 		out.item_tax_template = ctx.get("item_tax_template")
 		return ctx.get("item_tax_template")
 
-	for tax in taxes:
-		if cstr(tax.tax_category) == cstr(ctx.get("tax_category")):
-			out.item_tax_template = tax.item_tax_template
-			return tax.item_tax_template
-	return None
+	out.item_tax_template = taxes[0].item_tax_template
+	return taxes[0].item_tax_template
 
 
 @erpnext.normalize_ctx_input(ItemDetailsCtx)

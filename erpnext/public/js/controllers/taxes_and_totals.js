@@ -427,6 +427,35 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		}
 	}
 
+	// @dokos: drop the tax rows added by an item tax template that no line uses anymore
+	async remove_unused_item_tax_template_taxes() {
+		if (!cint(frappe.defaults.get_default("add_taxes_from_item_tax_template"))) return;
+
+		const used_accounts = new Set();
+		(this.frm.doc.items || []).forEach((item) => {
+			let item_tax_map = item.item_tax_rate;
+			if (typeof item_tax_map == "string") {
+				item_tax_map = JSON.parse(item_tax_map || "[]");
+			}
+			if (Array.isArray(item_tax_map)) {
+				item_tax_map
+					.filter((tax) => tax.rate !== NOT_APPLICABLE_TAX)
+					.forEach((tax) => used_accounts.add(tax.account));
+			} else {
+				Object.entries(item_tax_map || {})
+					.filter(([, rate]) => rate !== NOT_APPLICABLE_TAX)
+					.forEach(([account]) => used_accounts.add(account));
+			}
+		});
+
+		const unused = (this.frm.doc.taxes || []).filter(
+			(tax) => tax.set_by_item_tax_template && !used_accounts.has(tax.account_head)
+		);
+		for (const tax of unused) {
+			await erpnext.utils.remove_child_row(this.frm, tax);
+		}
+	}
+
 	add_taxes_from_item_tax_template(item_tax_map) {
 		let me = this;
 
