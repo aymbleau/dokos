@@ -19,7 +19,7 @@ import re
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, flt
+from frappe.utils import cint, flt, formatdate, nowdate
 
 from erpnext.regional.france.vat_accounts import (
 	DEFAULT_DUE_DAY,
@@ -28,7 +28,11 @@ from erpnext.regional.france.vat_accounts import (
 	EXIGIBILITY_ON_DEBITS,
 	REFUND_POLICY_CARRY_FORWARD,
 	REGIME_NORMAL,
+	REGIME_SIMPLIFIED,
+	SIMPLIFIED_REGIME_END,
+	is_after_simplified_regime,
 )
+from erpnext.regional.france.vat_group import GROUP_MEMBER
 
 #: values used when a company has no ``France Tax Settings`` document yet.
 DEFAULTS = frappe._dict(
@@ -52,6 +56,9 @@ DEFAULTS = frappe._dict(
 	vat_signatory_title=None,
 	vat_signatory_name=None,
 	vat_signatory_quality=None,
+	# the role of the company in a VAT group, and its current account with the head of the group
+	vat_group_role=None,
+	vat_group_account=None,
 )
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
@@ -85,6 +92,10 @@ class FranceTaxSettings(Document):
 		vat_edi_partner_number: DF.Data | None
 		vat_exigibility: DF.Literal["Débits", "Encaissements", "Mixte"]
 		vat_filing_siret: DF.Data | None
+		vat_group_account: DF.Link | None
+		vat_group_role: DF.Literal[
+			"", "Member of a consolidated payment group", "Representative of a single taxable person"
+		]
 		vat_lock_policy: DF.Literal["Soft", "Hard"]
 		vat_payment_bank_account: DF.Link | None
 		vat_periodicity: DF.Literal["Monthly", "Quarterly", "Annual"]
@@ -111,6 +122,7 @@ class FranceTaxSettings(Document):
 
 		self.validate_vat_accounts()
 		self.validate_vat_filing()
+		self.validate_vat_group()
 
 	def validate_vat_filing(self):
 		"""The EDI filing rejects a return whose declarant is not identified as the DGFiP expects."""
@@ -137,6 +149,26 @@ class FranceTaxSettings(Document):
 					title=_("Invalid Approval Number"),
 				)
 
+	def validate_vat_group(self):
+		"""Only a member of a consolidated payment group settles VAT with the head of its group."""
+		if self.vat_group_role != GROUP_MEMBER:
+			self.vat_group_account = None
+			return
+		if not self.vat_group_account:
+			frappe.throw(
+				_(
+					"Set the current account with the head of the group: the VAT return books the group lines on it."
+				),
+				title=_("Missing Group Current Account"),
+			)
+		if frappe.get_cached_value("Account", self.vat_group_account, "company") != self.company:
+			frappe.throw(
+				_("Account {0} does not belong to company {1}.").format(
+					frappe.bold(self.vat_group_account), frappe.bold(self.company)
+				),
+				title=_("Invalid Group Current Account"),
+			)
+
 	def validate_vat_accounts(self):
 		"""Every (role, account) pair appears once: a duplicate would double the balance
 		the VAT declaration and the cash flow forecast read from that account."""
@@ -152,11 +184,49 @@ class FranceTaxSettings(Document):
 				)
 			seen.add(pair)
 
+	def onload(self):
+		self.set_onload("vat_regime_notice", get_regime_notice(self.vat_regime))
+
+	@frappe.whitelist()
+	def switch_to_ca3(self):
+		"""Move a company of the ended simplified regime to the CA3, quarterly: the periodicity
+		below the threshold of the CGI, art. 287. A company above it chooses Monthly."""
+		self.check_permission("write")
+		if self.vat_regime != REGIME_SIMPLIFIED:
+			frappe.throw(_("Only a company of the simplified VAT regime moves to the CA3."))
+		self.vat_regime = REGIME_NORMAL
+		self.vat_periodicity = "Quarterly"
+		self.save()
+
 	def on_update(self):
 		frappe.clear_document_cache(self.doctype, self.name)
 
 	def on_trash(self):
 		frappe.clear_document_cache(self.doctype, self.name)
+
+
+def get_regime_notice(regime: str | None, today=None) -> dict | None:
+	"""What the settings tell a company of the simplified VAT regime about its end.
+
+	Before 2027 the end is announced; after it, the company is asked to move to the CA3. The CA12
+	of 2026 is still filed in 2027, so nothing is blocked here: a CA12 return of a later period is.
+	"""
+	if regime != REGIME_SIMPLIFIED:
+		return None
+	end = formatdate(SIMPLIFIED_REGIME_END)
+	if not is_after_simplified_regime(today or nowdate()):
+		return {
+			"ended": False,
+			"message": _(
+				"The simplified VAT regime ends on {0} (loi de finances pour 2025, art. 38). From the next day, the company files a CA3: quarterly below the threshold, monthly above it. The CA12 of 2026 is still filed in 2027."
+			).format(end),
+		}
+	return {
+		"ended": True,
+		"message": _(
+			"The simplified VAT regime ended on {0}. Declare the periods after it on a CA3, quarterly below the threshold, monthly above it. The CA12 of 2026 can still be prepared."
+		).format(end),
+	}
 
 
 def get_settings(company: str) -> frappe._dict:

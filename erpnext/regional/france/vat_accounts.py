@@ -22,8 +22,11 @@ what keeps ``445742`` out of the collected control set and ``445662`` out of the
 control set. Ties between two roles are broken by the declaration order of ``ROLE_PREFIXES``.
 """
 
+from datetime import date
+
 import frappe
 from frappe import _
+from frappe.utils import getdate
 
 ROLE_COLLECTED_CONTROL = "Collected control"
 ROLE_DEDUCTIBLE_CONTROL = "Deductible control"
@@ -77,6 +80,17 @@ REGIME_NORMAL = "Réel normal"
 
 #: Every regime, in the order of the ``France Tax Settings.vat_regime`` Select options.
 VAT_REGIMES = (REGIME_FRANCHISE, REGIME_SIMPLIFIED, REGIME_NORMAL)
+
+#: Last day of the simplified VAT regime (loi n° 2025-127 du 14 février 2025, art. 38). From
+#: 1 January 2027 its companies file a CA3, quarterly below the threshold of the CGI, art. 287,
+#: monthly above it. The CA12 of 2026 is the last one, filed in 2027.
+SIMPLIFIED_REGIME_END = date(2026, 12, 31)
+
+
+def is_after_simplified_regime(day) -> bool:
+	"""``day`` falls after the end of the simplified VAT regime: no CA12 declares it."""
+	return bool(day) and getdate(day) > SIMPLIFIED_REGIME_END
+
 
 REFUND_POLICY_CARRY_FORWARD = "Carry forward"
 REFUND_POLICY_REQUEST = "Request refund"
