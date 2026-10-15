@@ -1108,16 +1108,15 @@ class TestPOSInvoice(POSInvoiceTestMixin):
 		outside = create_pos_invoice(
 			customer="_Test Customer 1", pos_profile=self.pos_profile.name, do_not_submit=1
 		)
-		user = make_fenced_user("pos-merge-log-user@example.com", ["Sales User"])
-		# @dokos: Sales User only reads the POS Invoices it owns (if_owner row)
-		for invoice in (inside, outside):
-			frappe.db.set_value("POS Invoice", invoice.name, "owner", user, update_modified=False)
+		# @dokos: Sales User only reads the POS Invoices it owns, and an owner keeps those rights
+		# whatever its User Permissions say. Sales Manager reads every POS Invoice.
+		user = make_fenced_user("pos-merge-log-user@example.com", ["Sales Manager"])
 
 		with as_user(user):
 			merge_log = make_merge_log([{"name": outside.name}])
 		self.assertEqual(merge_log.get("customer"), "_Test Customer 1")
 
-		make_fenced_user(user, ["Sales User"], [("Customer", "_Test Customer")])
+		make_fenced_user(user, ["Sales Manager"], [("Customer", "_Test Customer")])
 		with as_user(user):
 			merge_log = make_merge_log([{"name": inside.name}])
 			self.assertEqual(merge_log.get("customer"), "_Test Customer")

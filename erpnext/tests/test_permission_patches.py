@@ -70,6 +70,7 @@ class TestPermissionPatches(ERPNextTestSuite):
 
 	def customise_at_previous_release(self, doctype):
 		frappe.db.delete("Custom DocPerm", {"parent": doctype})
+		select_only_done = set()
 		for perm in frappe.get_all("DocPerm", filters={"parent": doctype}, fields=["*"]):
 			if perm.role in ROLES_NEW_IN_RELEASE.get(doctype, ()):
 				continue
@@ -78,6 +79,11 @@ class TestPermissionPatches(ERPNextTestSuite):
 				if perm.get(right):
 					rights.append(right)
 			if perm.role in SELECT_ONLY_IN_PREVIOUS_RELEASE.get(doctype, ()) and not perm.permlevel:
+				# @dokos: POS Invoice ships two Sales User rows (if_owner + select), the previous
+				# release had a single select-only row
+				if perm.role in select_only_done:
+					continue
+				select_only_done.add(perm.role)
 				rights = ["select"]
 			self.insert_custom_docperm(doctype, perm.role, rights, perm.permlevel)
 		if doctype == "Payment Terms Template":
