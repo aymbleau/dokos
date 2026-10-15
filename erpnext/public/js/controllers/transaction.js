@@ -2586,8 +2586,13 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 							refresh_field("taxes");
 						} else {
-							me.frm.set_value("taxes", taxes);
-							me.calculate_taxes_and_totals();
+							me.frm.set_value("taxes", taxes).then(() => {
+								// @dokos: the template replaces the table, so add the item tax rows back
+								(me.frm.doc.items || []).forEach((item) =>
+									me.add_taxes_from_item_tax_template(item.item_tax_rate)
+								);
+								me.calculate_taxes_and_totals();
+							});
 						}
 					}
 				},
@@ -2662,19 +2667,19 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					item_rates: item_rates,
 					item_tax_templates: item_tax_templates,
 				},
-				callback: function (r) {
+				callback: async function (r) {
 					if (!r.exc) {
 						$.each(me.frm.doc.items || [], function (i, item) {
-							if (
-								item.name &&
-								Object.prototype.hasOwnProperty.call(r.message, item.name) &&
-								r.message[item.name].item_tax_template
-							) {
-								item.item_tax_template = r.message[item.name].item_tax_template;
+							if (item.name && Object.prototype.hasOwnProperty.call(r.message, item.name)) {
+								// @dokos: clear the template when the tax category has none
+								item.item_tax_template = r.message[item.name].item_tax_template || "";
 								item.item_tax_rate = r.message[item.name].item_tax_rate;
 								me.add_taxes_from_item_tax_template(item.item_tax_rate);
 							}
 						});
+						await me.remove_unused_item_tax_template_taxes(); // @dokos
+						me.frm.refresh_field("items");
+						me.calculate_taxes_and_totals();
 					}
 				},
 			});
