@@ -24,9 +24,7 @@ def execute(filters=None):
 
 	data = []
 	for item in items:
-		total_outgoing = flt(consumed_item_map.get(item.name, 0)) + flt(
-			delivered_item_map.get(item.name, 0)
-		)
+		total_outgoing = flt(consumed_item_map.get(item.name, 0)) + flt(delivered_item_map.get(item.name, 0))
 		avg_daily_outgoing = flt(total_outgoing / diff, float_precision)
 		reorder_level = (avg_daily_outgoing * flt(item.lead_time_days)) + flt(item.safety_stock)
 
@@ -125,6 +123,8 @@ def get_consumed_items(filters):
 		.where(
 			(sle.actual_qty < 0)
 			& (sle.is_cancelled == 0)
+			# the stock an Adjustment Entry counts out comes back in, it is not consumed
+			& (sle.is_adjustment_entry == 0)
 			& (sle.voucher_type.notin(["Delivery Note", "Sales Invoice"]))
 			& ((se.purpose.isnull()) | (se.purpose.notin(purpose_to_exclude)))
 		)

@@ -457,6 +457,12 @@ Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
   dokos!12966), which also used Sum in sales_and_purchase_return.py without importing it
   (v5 imports only Abs there)                                                -> HERE (TestDokosTimesheetPortIntegrity)
 
+Stock Valuation Comparison port (upstream PR #60059, backport of #59487, dokos!13039)
+- stock_reconciliation.py keeps its v5 imports (StockReconciliationItem, _get_stock_balance,
+  timedelta, `from __future__ import annotations`): the -Xtheirs conflict resolution swapped
+  them for upstream's, so reconciliation counting and get_stock_balance_for hit NameError
+                                                                             -> HERE (TestDokosStockReconciliationPortIntegrity)
+
 Job Card completion / semi-finished-goods manufacture entry
 - complete_job_card keeps its tail: pending_qty + process_loss_qty are stored, the time logs
   are added through add_completion_time_logs, and auto_submit is read through cint()
@@ -4958,6 +4964,27 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 
 		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR")
 		self.assertEqual((row.costing_amount, row.billing_amount), (40, 100))
+
+
+class TestDokosStockReconciliationPortIntegrity(ERPNextTestSuite):
+	"""@dokos: ft-pr-60059 (backport of the Stock Valuation Comparison report #59487, dokos!13039)
+	resolved the stock_reconciliation.py import conflict to the upstream side. That dropped
+	``StockReconciliationItem``, ``_get_stock_balance``, ``timedelta`` and the ``__future__``
+	import, and kept upstream's ``get_incoming_rate``, which v5 renamed to ``_get_incoming_rate``.
+	The module still imports, but fetching the current stock of a row (``_get_stock_balance``) and
+	the incoming rate both fail with ``NameError`` at runtime.
+	"""
+
+	modules = (
+		"erpnext.stock.doctype.stock_reconciliation.stock_reconciliation",
+		"erpnext.stock.valuation_adjustment",
+		"erpnext.stock.expected_valuation",
+	)
+
+	test_modules_have_no_undefined_names = (
+		TestDokosTimesheetPortIntegrity.test_modules_have_no_undefined_names
+	)
+	test_function_local_imports_resolve = TestDokosTimesheetPortIntegrity.test_function_local_imports_resolve
 
 
 class TestDokosFrappeCRMCustomFieldTranslation(ERPNextTestSuite):
