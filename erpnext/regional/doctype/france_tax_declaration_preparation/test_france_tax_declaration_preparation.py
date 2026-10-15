@@ -502,10 +502,11 @@ class TestVatDeclarationLines(ERPNextTestSuite):
 		from erpnext.regional.france.vat_lines import is_manual_line
 
 		form = get_form(FORM_CA3)
-		for code in ("08", "10", "15", "21", "5B", "2C", "A5", "F9", "29", "22"):
+		for code in ("08", "10", "15", "21", "5B", "2C", "A5", "F9", "22"):
 			self.assertTrue(is_manual_line(form, code), code)
-		# a total, an operation Dokos does not handle, a line that does not exist
-		for code in ("16", "23", "32", "X1", "P1", "B1", "ZZ", ""):
+		# a total, the total of the 3310A annex, an operation Dokos does not handle, a line that
+		# does not exist
+		for code in ("16", "23", "32", "29", "X1", "P1", "B1", "ZZ", ""):
 			self.assertFalse(is_manual_line(form, code), code)
 
 	def test_a_classification_in_the_wrong_direction_is_to_be_allocated(self):
@@ -1696,6 +1697,54 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(by_account[self.account("445720")][0], 200.0)
 		self.assertEqual(by_account[self.account("6580")][0], 60.0)
 		self.assertEqual(by_account[self.account("44551")][1], 260.0)
+
+	def test_the_taxes_of_the_annex_are_line_29_and_booked_on_their_accounts(self):
+		from xml.etree import ElementTree
+
+		expense_account = frappe.db.get_value(
+			"Account", {"company": self.company, "root_type": "Expense", "is_group": 0}, "name"
+		)
+		self.set_filer()
+		self.collect_vat("2025-03-10", 200)
+		declaration = self.make_declaration("2025-03-01")
+
+		# line 29 is the total of the annex: it is not typed on the return
+		declaration.append("manual_lines", {"line_code": "29", "tax_amount": 100})
+		self.assertRaises(frappe.ValidationError, declaration.save)
+		declaration.reload()
+
+		# the taxes on company vehicles, and the number of vehicles
+		for values in (
+			{"line_code": "117", "tax_amount": 750.40, "account": expense_account},
+			{"line_code": "118", "tax_amount": 99.60, "account": expense_account},
+			{"line_code": "117-tf", "base_amount": 3},
+		):
+			declaration.append("manual_lines", {"form": "3310A", **values})
+		declaration.save()
+		self.assertEqual(declaration.manual_lines[0].label[:24], "Taxe annuelle sur les ém")
+		lines = lines_by_code([line.as_dict() for line in declaration.lines])
+		self.assertEqual(lines["29"]["tax_amount"], 850)
+		self.assertEqual(flt(declaration.amount_to_pay, 2), 1050.0)
+
+		declaration.submit()
+		declaration.reload()
+		journal_entry = frappe.get_doc("Journal Entry", declaration.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[expense_account][0], 850.0)
+		# the VAT and the taxes are paid together, on the VAT payable account
+		self.assertEqual(by_account[self.account("44551")][1], 1050.0)
+
+		declaration.export_data_files()
+		xml = frappe.get_doc(
+			"File", {"attached_to_name": declaration.name, "file_name": ["like", "%.xml"]}
+		).get_content()
+		forms = {form.get("code"): form for form in ElementTree.fromstring(xml).iter("form")}
+		annex = {zone.get("box"): zone.text for zone in forms["3310A"].iter("zone")}
+		self.assertEqual(annex, {"117": "750", "118": "100", "117-TF": "3", "total": "850"})
+		self.assertEqual({zone.get("box"): zone.text for zone in forms["3310CA3"].iter("zone")}["29"], "850")
+
+		html = frappe.get_print(DECLARATION, declaration.name, print_format="CA3")
+		self.assertIn("3310A", html)
 
 	# ------------------------------------------------------------------ controls
 

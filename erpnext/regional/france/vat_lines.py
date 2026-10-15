@@ -102,6 +102,8 @@ LINE_16 = "16"
 LINE_26 = "26"
 LINE_27 = "27"
 LINE_28 = "28"
+#: the taxes assimilées, total of the annex 3310-A
+LINE_29 = "29"
 LINE_32 = "32"
 
 #: Everything no rule could place. Never merged away, never dropped.
@@ -337,6 +339,9 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 	``manual``
 	    amounts typed by the accountant: dicts with ``line_code``, ``base_amount`` and
 	    ``tax_amount``. Each is added to its line. See :func:`get_manual_box`.
+	``annex_total``
+	    line 29: the total of the taxes of the annex 3310-A
+	    (see :mod:`erpnext.regional.france.vat_annex`).
 
 	Returns ``form``, the ``amounts`` of every amount box in whole euros (totals included, keyed
 	as in the catalogue: ``A1``, ``08-base``, ``08-tax``, ``16``…) and ``unmapped``, the
@@ -356,7 +361,11 @@ def evaluate_return(context: frappe._dict) -> frappe._dict:
 	for row in context.get("untaxed_purchases") or []:
 		_add_untaxed_purchase_row(acc, frappe._dict(row))
 
-	inputs = {LINE_22: flt(context.get("credit_carried_in")), LINE_26: flt(context.get("refund_requested"))}
+	inputs = {
+		LINE_22: flt(context.get("credit_carried_in")),
+		LINE_26: flt(context.get("refund_requested")),
+		LINE_29: flt(context.get("annex_total")),
+	}
 	unmapped_base = unmapped_tax = 0.0
 	for code in acc.base:
 		base, tax = acc.get(code)
@@ -416,12 +425,12 @@ def is_base_box(box) -> bool:
 def get_manual_box(form: Form, line_code: str | None):
 	"""The box a manual amount may be typed on, or ``None``.
 
-	Any amount box, except a total (the form computes it) and an operation Dokos does not handle
-	(petroleum products, energy excise). For a rate line use its line code: the row then
-	carries the base and the VAT.
+	Any amount box, except a total (the form computes it), the total of an annex (line 29: the
+	taxes are typed on the annex) and an operation Dokos does not handle (petroleum products,
+	energy excise). For a rate line use its line code: the row then carries the base and the VAT.
 	"""
 	box = form.get(line_code or "")
-	if not box or box.get("kind") != "amount" or box.get("source") in ("total", "unsupported"):
+	if not box or box.get("kind") != "amount" or box.get("source") in ("total", "annex", "unsupported"):
 		return None
 	return box
 
