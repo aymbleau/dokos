@@ -2730,6 +2730,64 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		).get_content()
 		self.assertEqual(ElementTree.fromstring(xml).find("payment").get("amount"), "200")
 
+	def test_a_refund_request_is_filed_with_the_return(self):
+		from xml.etree import ElementTree
+
+		from erpnext.regional.france.vat_refund import REASON_OTHER
+
+		self.set_filer()
+		self.set_tax_settings(vat_refund_policy=REFUND_POLICY_REQUEST, vat_refund_threshold=760)
+		self.deduct_vat("2025-04-15", 1000)
+		declaration = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(declaration.refund_requested, 2), 1000.0)
+
+		# a 3519 without its reason would be rejected: the return waits for it
+		controls = {row["code"]: row for row in frappe.parse_json(declaration.controls)}
+		self.assertEqual(controls["refund_request"]["status"], "Failed")
+		self.assertRaises(frappe.ValidationError, declaration.submit)
+
+		declaration.reload()
+		declaration.refund_reason = REASON_OTHER
+		declaration.save()
+		declaration.submit()
+
+		# the refund waits on 44583 until the DGFiP pays it; nothing is carried on 44567
+		journal_entry = frappe.get_doc("Journal Entry", declaration.make_return_journal_entry())
+		by_account = {row.account: (flt(row.debit), flt(row.credit)) for row in journal_entry.accounts}
+		self.assertEqual(by_account[self.account("44583")][0], 1000.0)
+		self.assertNotIn(self.account("44567"), by_account)
+
+		# the signatory of the request is not set
+		self.assertRaises(frappe.ValidationError, declaration.export_data_files)
+		self.set_tax_settings(
+			vat_signatory_title="Mme", vat_signatory_name="Jeanne Exemple", vat_signatory_quality="Gérante"
+		)
+		declaration.export_data_files()
+
+		files = {
+			file.file_name: file.name
+			for file in frappe.get_all(
+				"File",
+				filters={"attached_to_doctype": DECLARATION, "attached_to_name": declaration.name},
+				fields=["name", "file_name"],
+			)
+		}
+		edifact = frappe.get_doc("File", files[f"{declaration.name}-3310CA3.edi"]).get_content()
+		if isinstance(edifact, bytes):
+			edifact = edifact.decode("iso8859_15")
+		self.assertIn(f"BGM+IDT:71:211+INFENT{declaration.name}'", edifact)
+		self.assertIn(f"BGM+RBT:71:211+INFENT{declaration.name}'", edifact)
+		self.assertIn("DNMOA'MOA+ZZZ:1000'", edifact)
+		self.assertIn("DKCCI'CCI+++TBX:LIS:211'", edifact)
+		self.assertIn("NAD+ZZZ+++Jeanne Exemple:Gérante:Mme", edifact)
+
+		xml = frappe.get_doc("File", files[f"{declaration.name}-3310CA3.xml"]).get_content()
+		refund = ElementTree.fromstring(xml).find("refund")
+		self.assertEqual({zone.get("box"): zone.text for zone in refund.iter("zone")}["DN"], "1000")
+
+		html = frappe.get_print(DECLARATION, declaration.name, print_format="CA3")
+		self.assertIn("Jeanne Exemple", html)
+
 	def test_the_data_file_needs_a_declared_return_and_the_filer(self):
 		self.set_filer(rof="")
 		self.collect_vat("2025-03-10", 200)

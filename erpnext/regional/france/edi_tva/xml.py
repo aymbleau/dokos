@@ -16,6 +16,12 @@ Example::
 	    <zone code="CA" segment="MOA" box="A1" paper-code="0979">1000</zone>
 	  </form>
 	  <payment iban="FR76…" bic="BANKFRPP" amount="200" reference="TVA1-042026-3310CA3"/>
+	  <refund message="RBT">
+	    <form code="3519" millesime="2019">
+	      <zone code="DN" segment="MOA" box="DN">1200</zone>
+	      <zone code="DG" segment="NAD" box="DG" name="Jeanne Exemple" quality="Gérante" title="Mme"/>
+	    </form>
+	  </refund>
 	  <fingerprint algorithm="SHA-256">…</fingerprint>
 	</vat-return>
 """
@@ -31,6 +37,23 @@ def format_value(value) -> str:
 	if value is True:
 		return "1"
 	return str(value)
+
+
+def add_forms(parent, forms: dict) -> None:
+	"""One ``form`` element per form, one ``zone`` per zone. A zone made of several data (a person,
+	a bank account) holds them as attributes."""
+	for code, form in forms.items():
+		element = ElementTree.SubElement(parent, "form", {"code": code, "millesime": str(form["millesime"])})
+		for zone in form["zones"]:
+			attributes = {"code": zone["code"], "segment": zone["segment"], "box": zone["box"]}
+			if zone.get("paper_code"):
+				attributes["paper-code"] = zone["paper_code"]
+			value = zone["value"]
+			if isinstance(value, dict):
+				attributes.update({key: format_value(value[key]) for key in sorted(value)})
+				ElementTree.SubElement(element, "zone", attributes)
+			else:
+				ElementTree.SubElement(element, "zone", attributes).text = format_value(value)
 
 
 def build_xml(zones: dict) -> bytes:
@@ -50,13 +73,7 @@ def build_xml(zones: dict) -> bytes:
 	)
 	ElementTree.SubElement(root, "period", {"start": zones["period_start"], "end": zones["period_end"]})
 
-	for code, form in zones["forms"].items():
-		element = ElementTree.SubElement(root, "form", {"code": code, "millesime": str(form["millesime"])})
-		for zone in form["zones"]:
-			attributes = {"code": zone["code"], "segment": zone["segment"], "box": zone["box"]}
-			if zone.get("paper_code"):
-				attributes["paper-code"] = zone["paper_code"]
-			ElementTree.SubElement(element, "zone", attributes).text = format_value(zone["value"])
+	add_forms(root, zones["forms"])
 
 	if payment := zones.get("payment"):
 		ElementTree.SubElement(
@@ -64,6 +81,9 @@ def build_xml(zones: dict) -> bytes:
 			"payment",
 			{key: format_value(payment[key]) for key in ("iban", "bic", "amount", "reference")},
 		)
+
+	if refund := zones.get("refund"):
+		add_forms(ElementTree.SubElement(root, "refund", {"message": refund["message"]}), refund["forms"])
 
 	ElementTree.SubElement(root, "fingerprint", {"algorithm": "SHA-256"}).text = get_fingerprint(zones)
 

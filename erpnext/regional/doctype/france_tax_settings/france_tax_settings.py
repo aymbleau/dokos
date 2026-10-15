@@ -48,6 +48,10 @@ DEFAULTS = frappe._dict(
 	# what the EDI file needs beyond the return: optional, the EDI partner can complete the file
 	vat_edi_partner_number=None,
 	vat_payment_bank_account=None,
+	# who signs the refund requests (form 3519)
+	vat_signatory_title=None,
+	vat_signatory_name=None,
+	vat_signatory_quality=None,
 )
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
@@ -90,6 +94,9 @@ class FranceTaxSettings(Document):
 		vat_regime: DF.Literal["Franchise en base", "Réel simplifié", "Réel normal"]
 		vat_rof: DF.Data | None
 		vat_sie: DF.Data | None
+		vat_signatory_name: DF.Data | None
+		vat_signatory_quality: DF.Data | None
+		vat_signatory_title: DF.Data | None
 	# end: auto-generated types
 
 	def validate(self):

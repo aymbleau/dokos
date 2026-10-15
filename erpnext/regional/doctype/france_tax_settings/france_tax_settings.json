@@ -28,6 +28,11 @@
   "vat_edi_partner_number",
   "vat_edi_column_break",
   "vat_payment_bank_account",
+  "vat_signatory_section",
+  "vat_signatory_title",
+  "vat_signatory_name",
+  "vat_signatory_column_break",
+  "vat_signatory_quality",
   "vat_accounts_section",
   "vat_accounts"
  ],
@@ -186,11 +191,39 @@
    "options": "Bank Account",
    "label": "Bank Account for the VAT Payment",
    "description": "Account debited by the SEPA tele-payment of the VAT. It must be declared in the professional space of the company on impots.gouv.fr."
+  },
+  {
+   "fieldname": "vat_signatory_section",
+   "fieldtype": "Section Break",
+   "label": "Signatory of the refund requests",
+   "description": "The person who signs the VAT credit refund requests (form 3519) of the company."
+  },
+  {
+   "fieldname": "vat_signatory_title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "length": 15,
+   "description": "For example Mme, M. or the legal form of a company that signs."
+  },
+  {
+   "fieldname": "vat_signatory_name",
+   "fieldtype": "Data",
+   "label": "Name of the Signatory"
+  },
+  {
+   "fieldname": "vat_signatory_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vat_signatory_quality",
+   "fieldtype": "Data",
+   "label": "Capacity of the Signatory",
+   "description": "For example Gérant, Président or Directeur financier."
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-14 09:00:00.000000",
+ "modified": "2026-10-15 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Settings",

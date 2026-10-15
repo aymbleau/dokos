@@ -96803,3 +96803,84 @@ msgstr "Le fichier EDI ne peut pas contenir la zone {0} : segment {1}."
 
 msgid "The correspondence text is too long for the EDI file: {0} characters at most."
 msgstr "Le texte de correspondance est trop long pour le fichier EDI : {0} caractères au plus."
+
+msgid "Refund Request (3519)"
+msgstr "Demande de remboursement (3519)"
+
+msgid "Reason of the Request"
+msgstr "Motif de la demande"
+
+msgid "First request"
+msgstr "Première demande"
+
+msgid "Transfer, cessation, death or entry into a VAT group"
+msgstr "Cession, cessation, décès ou entrée dans un groupe TVA"
+
+msgid "Date of the Event"
+msgstr "Date de l'événement"
+
+msgid "First request: the date the company was created. Otherwise: the date of the event."
+msgstr "Première demande : la date de création de l'entreprise. Sinon : la date de l'événement."
+
+msgid "A first request lists the invoices of the credit here (relevé de factures)."
+msgstr "Une première demande donne ici le relevé des factures à l'origine du crédit."
+
+msgid "Bank Account for the Refund"
+msgstr "Compte bancaire du remboursement"
+
+msgid "Account credited with the refund. Required for a first request, or when the account changes."
+msgstr "Compte crédité du remboursement. Obligatoire pour une première demande, ou quand le compte change."
+
+msgid "Form 3519, filed with the return. Its amount is line 26 of the return."
+msgstr "Formulaire 3519, déposé avec la déclaration. Son montant est la ligne 26 de la déclaration."
+
+msgid "Signatory of the refund requests"
+msgstr "Signataire des demandes de remboursement"
+
+msgid "The person who signs the VAT credit refund requests (form 3519) of the company."
+msgstr "La personne qui signe les demandes de remboursement de crédit de TVA (formulaire 3519) de l'entreprise."
+
+msgid "For example Mme, M. or the legal form of a company that signs."
+msgstr "Par exemple Mme, M. ou la forme juridique d'une société signataire."
+
+msgid "Name of the Signatory"
+msgstr "Nom du signataire"
+
+msgid "Capacity of the Signatory"
+msgstr "Qualité du signataire"
+
+msgid "For example Gérant, Président or Directeur financier."
+msgstr "Par exemple Gérant, Président ou Directeur financier."
+
+msgid "Choose the reason of the refund request."
+msgstr "Choisissez le motif de la demande de remboursement."
+
+msgid "Set the date of the transfer, cessation, death or entry into a VAT group."
+msgstr "Indiquez la date de la cession, de la cessation, du décès ou de l'entrée dans le groupe TVA."
+
+msgid "A first request lists the invoices of the credit in its comments."
+msgstr "Une première demande donne le relevé des factures dans ses commentaires."
+
+msgid "A first request gives the bank account to credit."
+msgstr "Une première demande indique le compte bancaire à créditer."
+
+msgid "Set a valid IBAN and BIC on bank account {0}."
+msgstr "Renseignez un IBAN et un BIC valides sur le compte bancaire {0}."
+
+msgid "The refund request is not complete"
+msgstr "La demande de remboursement n'est pas complète"
+
+msgid "Set the title, the name and the capacity of the signatory of the refund requests in the France Tax Settings of company {0}."
+msgstr "Renseignez le titre, le nom et la qualité du signataire des demandes de remboursement dans les paramètres fiscaux France de la société {0}."
+
+msgid "The refund request (3519) is complete"
+msgstr "La demande de remboursement (3519) est complète"
+
+msgid "Credited to"
+msgstr "Crédité sur"
+
+msgid "Signatory"
+msgstr "Signataire"
+
+msgid "Not set"
+msgstr "Non renseigné"

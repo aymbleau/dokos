@@ -60,6 +60,7 @@ from erpnext.regional.france.vat_accounts import (
 	ROLE_DEDUCTIBLE_SUSPENSE,
 	ROLE_INSTALMENT,
 	ROLE_PAYABLE,
+	ROLE_REFUND,
 	get_vat_accounts,
 )
 from erpnext.regional.france.vat_controls import get_blocking, run_controls
@@ -204,6 +205,12 @@ class FranceTaxDeclarationPreparation(Document):
 		period_start: DF.Date
 		periodicity: DF.Literal["", "Monthly", "Quarterly", "Annual"]
 		rectifies: DF.Link | None
+		refund_bank_account: DF.Link | None
+		refund_comments: DF.SmallText | None
+		refund_event_date: DF.Date | None
+		refund_reason: DF.Literal[
+			"", "First request", "Transfer, cessation, death or entry into a VAT group", "Other"
+		]
 		refund_requested: DF.Currency
 		regime: DF.Literal["", "Franchise en base", "Réel simplifié", "Réel normal"]
 		status: DF.Literal["Draft", "Prepared", "Declared", "Paid"]
@@ -1350,6 +1357,8 @@ class FranceTaxDeclarationPreparation(Document):
 		self.net_due = values[LINE_28]
 		self.credit_carried_out = values[LINE_27]
 		self.refund_requested = values[LINE_26]
+		if self.refund_requested and not self.refund_bank_account:
+			self.refund_bank_account = settings.get("vat_payment_bank_account")
 		self.amount_to_pay = self.get_amount_left_to_pay(values[LINE_32])
 		self.millesime = self.get_form().millesime
 		# box 0010: no amount at all on the form
@@ -1583,10 +1592,13 @@ class FranceTaxDeclarationPreparation(Document):
 		# A company whose chart has no 44567 ledger settles its credit on the payable account —
 		# the net position is the same, and the accountant can add the 44567 role later.
 		credit_account = self._optional_account(ROLE_CREDIT) or payable_account
+		# the refund requested waits on 44583 until the DGFiP pays it
+		refund_account = self._optional_account(ROLE_REFUND) or credit_account
 
 		# The credit carried in was debited on 44567 by the previous declaration: use it.
 		amounts[credit_account] -= flt(self.credit_carried_in)
-		amounts[credit_account] += flt(self.credit_carried_out) + flt(self.refund_requested)
+		amounts[credit_account] += flt(self.credit_carried_out)
+		amounts[refund_account] += flt(self.refund_requested)
 		amounts[payable_account] -= flt(self.net_due)
 
 		if rectified:
@@ -1594,7 +1606,8 @@ class FranceTaxDeclarationPreparation(Document):
 			for account, amount in rectified.get_manual_amounts().items():
 				amounts[account] -= amount
 			amounts[credit_account] += flt(rectified.credit_carried_in)
-			amounts[credit_account] -= flt(rectified.credit_carried_out) + flt(rectified.refund_requested)
+			amounts[credit_account] -= flt(rectified.credit_carried_out)
+			amounts[refund_account] -= flt(rectified.refund_requested)
 			amounts[payable_account] += flt(rectified.net_due)
 		else:
 			# the instalments and regularisations deducted on line 21 leave their 4458x account
