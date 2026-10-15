@@ -631,5 +631,6 @@ execute:frappe.db.set_value("Report", "Negative Batch Report", "prepared_report"
 erpnext.patches.v16_0.set_stock_value_in_stock_closing_balance
 erpnext.patches.v16_0.reset_fifo_queue_in_stock_closing_balance
 erpnext.patches.v16_0.remove_invalid_fields_from_copy_fields_to_variants
+erpnext.patches.v16_0.disable_add_to_transit_on_standard_stock_entry_types
 # @dokos
 erpnext.patches.dokos.v5_0.create_accounting_dimensions_in_subscription_plan_detail

@@ -487,7 +487,9 @@ patches.txt integrity (port clobber hotspot, PR #56032)
 - pinned `execute:` one-liners stay listed (no module on disk, invisible to the two above;
   MR !13006 / PR #60126 dropped the Negative Batch Report line) -> HERE (TestDokosPatchesTxtIntegrity)
 - no patch listed twice (MR !13045 / PR #60128 re-pasted an already-listed v16_0 line over
-  the dokos tail -> DuplicateOptionError at migrate) -> HERE (TestDokosPatchesTxtIntegrity)
+  the dokos tail -> DuplicateOptionError at migrate; again MR !13072 / PR #60137, which also
+  dropped dokos.v5_0.create_accounting_dimensions_in_subscription_plan_detail)
+                                                                -> HERE (TestDokosPatchesTxtIntegrity)
 
 pyproject.toml dependencies (marker-less clobber hotspot, PR #57339)
 - dokos-only runtime deps stay declared (ofxtools/sepaxml/schwifty/pycountry/python-youtube) -> HERE (TestDokosPyprojectDependencies)
