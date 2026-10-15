@@ -100,6 +100,11 @@ class Form:
 		return self.data.get("print")
 
 	@property
+	def edi_form_code(self) -> str:
+		"""Name of the form in EDI-TVA, for example ``3310CA3``."""
+		return self.data.get("edi_form_code") or self.code
+
+	@property
 	def background_path(self) -> str | None:
 		return os.path.join(FORMS_PATH, self.print["background"]) if self.print else None
 

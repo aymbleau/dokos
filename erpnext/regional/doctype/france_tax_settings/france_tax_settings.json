@@ -24,6 +24,10 @@
   "vat_rof",
   "vat_filing_column_break",
   "vat_sie",
+  "vat_edi_section",
+  "vat_edi_partner_number",
+  "vat_edi_column_break",
+  "vat_payment_bank_account",
   "vat_accounts_section",
   "vat_accounts"
  ],
@@ -159,11 +163,34 @@
    "fieldname": "vat_sie",
    "fieldtype": "Data",
    "label": "SIE"
+  },
+  {
+   "fieldname": "vat_edi_section",
+   "fieldtype": "Section Break",
+   "label": "EDI file",
+   "description": "Dokos writes the EDI-TVA file of a declared return. It does not send it: give the file to your accredited EDI partner, which signs and transmits it."
+  },
+  {
+   "fieldname": "vat_edi_partner_number",
+   "fieldtype": "Data",
+   "label": "Approval Number of the EDI Partner",
+   "description": "7-digit number given by the DGFiP to your EDI partner. Optional: the partner can fill it in."
+  },
+  {
+   "fieldname": "vat_edi_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vat_payment_bank_account",
+   "fieldtype": "Link",
+   "options": "Bank Account",
+   "label": "Bank Account for the VAT Payment",
+   "description": "Account debited by the SEPA tele-payment of the VAT. It must be declared in the professional space of the company on impots.gouv.fr."
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-13 09:00:00.000000",
+ "modified": "2026-10-14 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Settings",
