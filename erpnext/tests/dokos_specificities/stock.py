@@ -691,3 +691,42 @@ class TestDokosStockEntryGetItemsFromWarehouse(ERPNextTestSuite):
 				get_items(**kwargs)
 
 		self.assertIn("_Test Item", [row["item_code"] for row in rows])
+
+
+class TestDokosStockBalanceForPermissionSplit(ERPNextTestSuite):
+	"""The fork splits ``get_stock_balance_for`` into the whitelisted endpoint, which carries
+	every permission check, and ``_get_stock_balance_for``, which carries none so internal
+	callers (reconciliation rows, the Item Standard Cost revaluation submitted as a system
+	entry) work for users without Stock Reconciliation write. Upstream #60213 made the same
+	split; ft-pr-60213 resolved the conflict by pasting it again. That added a second
+	``_get_stock_balance_for`` which checks permissions and calls itself. Only last-wins
+	shadowing kept it dead: keep the first copy and the internal path recurses forever."""
+
+	STOCK_USER = "test_dokos_stock_balance_for@example.com"
+
+	def test_stock_reconciliation_defines_each_function_once(self):
+		import ast
+		from collections import Counter
+
+		import erpnext.stock.doctype.stock_reconciliation.stock_reconciliation as module
+
+		tree = ast.parse(Path(module.__file__).read_text(encoding="utf-8"))
+		names = Counter(node.name for node in tree.body if isinstance(node, ast.FunctionDef))
+		self.assertEqual([name for name, count in names.items() if count > 1], [])
+
+	def test_internal_balance_skips_the_endpoint_permission_checks(self):
+		from frappe.utils import nowdate, nowtime
+
+		from erpnext.stock.doctype.stock_reconciliation.stock_reconciliation import (
+			_get_stock_balance_for,
+			get_stock_balance_for,
+		)
+		from erpnext.tests.permission_test_utils import as_user, make_fenced_user
+
+		args = ("_Test Item", "Stores - _TC", nowdate(), nowtime())
+		with as_user(make_fenced_user(self.STOCK_USER, ["Stock User"])):
+			balance = _get_stock_balance_for(*args)
+			with self.assertRaises(frappe.PermissionError):
+				get_stock_balance_for(*args)
+
+		self.assertIn("qty", balance)

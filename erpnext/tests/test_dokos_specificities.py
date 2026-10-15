@@ -326,6 +326,10 @@ Stock / product bundle
   (Stock Entry write), not get_items: upstream #60263 gated get_items on Stock Reconciliation
   write, which Stock/Manufacturing Users lack       -> HERE (TestDokosStockEntryGetItemsFromWarehouse)
   + inline // @dokos in erpnext/stock/doctype/stock_entry/stock_entry.js
+- get_stock_balance_for keeps the fork's endpoint/internal split: the whitelisted endpoint
+  carries every permission check and _get_stock_balance_for none. ft-pr-60213 (upstream
+  #60213) pasted upstream's split a second time as a self-recursive _get_stock_balance_for
+                                                            -> HERE (TestDokosStockBalanceForPermissionSplit)
 - Serial No and Batch Traceability backward trace survives cyclic manufacturing/repack
   chains (path-scoped `visited` set in set_backward_data, commit 538f4454658; upstream
   PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError)
@@ -1231,6 +1235,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosPerpetualInventoryDefault,
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
+	TestDokosStockBalanceForPermissionSplit,
 	TestDokosStockEntryGetItemsFromWarehouse,
 	TestDokosStockEntryQualityInspection,
 	TestDokosStockExceptionsModule,
@@ -1385,6 +1390,7 @@ __all__ = [
 	"TestDokosShopFloorSubOperations",
 	"TestDokosStatusUpdaterRowCondition",
 	"TestDokosStockEntryOverTransferGuard",
+	"TestDokosStockBalanceForPermissionSplit",
 	"TestDokosStockEntryGetItemsFromWarehouse",
 	"TestDokosStockEntryQualityInspection",
 	"TestDokosStockExceptionsModule",
