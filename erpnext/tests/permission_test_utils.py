@@ -2,8 +2,11 @@ from contextlib import contextmanager
 
 import frappe
 from frappe.exceptions import FrappeTypeError
+from frappe.utils import today
 
+OTHER_COMPANY = "_Test Company 3"
 MISSING_NAME = "_Test Missing UP Record"
+TEST_BANK = "_Test UP Bank"
 
 
 def make_fenced_user(email, roles, user_permissions=None):
@@ -41,6 +44,10 @@ def make_fenced_user(email, roles, user_permissions=None):
 	frappe.cache.hdel("user_permissions", email)
 	frappe.clear_cache(user=email)
 	return email
+
+
+def make_company_fenced_user(email, roles, company):
+	return make_fenced_user(email, roles, [("Company", company)])
 
 
 def malformed_names():
@@ -104,7 +111,80 @@ def assert_refused_for_names(test, fn, build_kwargs, names, type_gated=False, ca
 	for name in cases:
 		if type_gated and not isinstance(name, str | int):
 			assert_type_gated(test, fn, **build_kwargs(name))
-		elif caller_supplied and name in malformed_names():
+		elif caller_supplied and (name == MISSING_NAME or not isinstance(name, str | int)):
 			assert_not_found(test, fn, **build_kwargs(name))
 		else:
 			assert_refused(test, fn, **build_kwargs(name))
+
+
+def insert_test_record(doctype, values):
+	record = frappe.new_doc(doctype)
+	record.update(values)
+	if not record.name:
+		record.name = frappe.generate_hash(length=12)
+	record.db_insert()
+	return record.name
+
+
+def make_bank(bank_name=TEST_BANK):
+	if not frappe.db.exists("Bank", bank_name):
+		frappe.get_doc({"doctype": "Bank", "bank_name": bank_name}).insert()
+	return bank_name
+
+
+def make_other_company_bank_gl():
+	account = "_Test UP Bank - _TC3"
+	if not frappe.db.exists("Account", account):
+		frappe.get_doc(
+			{
+				"doctype": "Account",
+				"account_name": "_Test UP Bank",
+				"company": OTHER_COMPANY,
+				"parent_account": "Bank Accounts - _TC3",
+				"account_type": "Bank",
+				"account_currency": "INR",
+			}
+		).insert()
+	return account
+
+
+def make_bank_account(account_name, company, account):
+	existing = frappe.db.get_value("Bank Account", {"account": account})
+	if existing:
+		return existing
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": account_name,
+				"bank": make_bank(),
+				"is_company_account": 1,
+				"company": company,
+				"account": account,
+			}
+		)
+		.insert()
+		.name
+	)
+
+
+def make_other_company_bank_account():
+	return make_bank_account("_Test UP Other", OTHER_COMPANY, make_other_company_bank_gl())
+
+
+def make_bank_transaction(bank_account, deposit=0, withdrawal=0, reference_number=None):
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"date": today(),
+				"deposit": deposit,
+				"withdrawal": withdrawal,
+				"bank_account": bank_account,
+				"currency": "INR",
+				"reference_number": reference_number or frappe.generate_hash(length=10),
+			}
+		)
+		.save()
+		.submit()
+	)
