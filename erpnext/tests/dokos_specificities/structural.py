@@ -517,6 +517,22 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 				"a port dropped an @dokos import that sat next to an unrelated changed line",
 			)
 
+	def test_customer_group_module_has_no_unbound_globals(self):
+		# @dokos: CustomerGroup.on_update enqueues update_role_for_users for every customer
+		# of the group (role-profile sync, no upstream equivalent and no marker). PR #60153
+		# added a price-list import on the same line and its -Xtheirs conflict resolution
+		# swallowed `from erpnext.portal.utils import update_role_for_users` -> the module
+		# still imports, the NameError only fires when a Customer Group with customers is
+		# saved.
+		from erpnext.setup.doctype.customer_group import customer_group
+
+		self.assertEqual(
+			unbound_global_names(customer_group),
+			[],
+			"customer_group.py references names that are never imported or defined -- "
+			"a port replaced the update_role_for_users import (PR #60153)",
+		)
+
 	def test_future_payments_query_survives_empty_party_type(self):
 		# @dokos: get_future_payments_from_{payment_entry,journal_entry} both filter on
 		# `party_type IN (self.party_type)`, and pypika renders an empty list as `IN ()`,

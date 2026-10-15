@@ -28,6 +28,7 @@ from erpnext.controllers.website_list_for_contact import (
 	add_role_for_portal_user,
 	link_portal_users_to_contacts,
 )
+from erpnext.crm.utils import CRMNote
 from erpnext.stock.doctype.price_list.price_list import validate_default_price_list_side
 from erpnext.utilities.transaction_base import TransactionBase
 
@@ -209,6 +210,10 @@ class Customer(TransactionBase, CRMNote):
 		self.validate_prospect_not_converted()
 		self.add_role_for_user()
 		self.validate_currency_for_receivable_payable_and_advance_account()
+		# @dokos: keep the denormalized status in sync with `disabled` and the customer's
+		# subscriptions. Without this call the hidden Select keeps whatever value it holds
+		# forever (dropped once already by upstream commit eed1c97490, again by PR #60153).
+		self.set_status()
 		validate_default_price_list_side(self.default_price_list, "selling")
 
 		# set loyalty program tier

@@ -6,6 +6,7 @@ import frappe
 from frappe import _
 from frappe.utils.nestedset import NestedSet, get_root_of
 
+from erpnext.portal.utils import update_role_for_users
 from erpnext.stock.doctype.price_list.price_list import validate_default_price_list_side
 
 

@@ -716,6 +716,15 @@ Portal users → Contact link port (PR #57179) — 2nd hit of the CRMNote import
   (production_plan.js::format_schedule_date, port of PR #58094)                     -> HERE
   (TestDokosTwentyFourHourClock)
 
+Price List bug fixes port (PR #60153) — 4th hit of the CRMNote import clobber
+- supplier.py/customer.py keep `from erpnext.crm.utils import CRMNote`              -> HERE
+  (TestDokosStructuralGuards, test_party_module_class_bases_are_bound)
+- Customer.validate() keeps @dokos self.set_status()                                -> HERE
+  (pre-existing Customer.status guard)
+- customer_group.py keeps `from erpnext.portal.utils import update_role_for_users`
+  (marker-less role-profile sync in CustomerGroup.on_update -> NameError on save)  -> HERE
+  (TestDokosStructuralGuards)
+
 Cash flow forecast v2 (@dokos additions living inside upstream files)
 - BankTransaction.set_cash_flow_allocations wired into before_validate /
   before_update_after_submit, the cash-flow custom fields, Bank Transaction's
