@@ -5,8 +5,8 @@
 
 What the print format ``CA3`` shows: the lines of the return grouped by frame of the form, with
 their official codes and labels, the prefilled amounts of the DGFiP next to the figures of Dokos,
-the controls, the late entries, the text for the correspondence frame and the refund request
-(form 3519) filed with the return.
+the taxes of the annex 3310-A, the controls, the late entries, the text for the correspondence
+frame and the refund request (form 3519) filed with the return.
 
 The worksheet is for the accountant who checks a return before filing it, and for the archive.
 It reads the stored return: it never computes it again.
@@ -17,6 +17,7 @@ from frappe import _
 from frappe.utils import cint, flt, fmt_money, formatdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
+from erpnext.regional.france.vat_annex import get_annex_lines
 from erpnext.regional.france.vat_controls import LEVEL_BLOCKING, STATUS_FAILED
 from erpnext.regional.france.vat_late_entries import SIDE_COLLECTED
 from erpnext.regional.france.vat_lines import (
@@ -51,6 +52,7 @@ def get_worksheet(doc) -> frappe._dict:
 		other_lines=[] if form else get_plain_lines(doc),
 		unmapped=get_unmapped(doc),
 		prefilled=get_prefilled(doc, form) if form else [],
+		annex=get_annex_lines(doc) if form else [],
 		summary=get_summary(doc),
 		controls=get_controls(doc),
 		late_entries=get_late_entries(doc),

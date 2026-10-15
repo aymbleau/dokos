@@ -57,9 +57,11 @@ FORMS_PATH = os.path.dirname(__file__)
 
 FORM_CA3 = "3310CA3"
 FORM_REFUND = "3519"
+FORM_ANNEX = "3310A"
 
-#: ``party`` is a name and address (EDI NAD), ``bank`` an account (EDI FII).
-KINDS = ("amount", "flag", "text", "percent", "date", "party", "bank")
+#: ``party`` is a name and address (EDI NAD), ``bank`` an account (EDI FII), ``quantity`` a
+#: number of vehicles, hectolitres… (EDI QTY).
+KINDS = ("amount", "flag", "text", "percent", "date", "party", "bank", "quantity")
 SOURCES = ("computed", "prefilled", "manual", "settings", "annex", "total", "unsupported")
 FRAMES = (
 	"header",
@@ -73,8 +75,10 @@ FRAMES = (
 	"refund_request",
 	"refund_bank",
 	"refund_reason",
+	"annex_taxes",
+	"annex_total",
 )
-EDI_SEGMENTS = ("MOA", "CCI", "FTX", "PCD", "DTM", "NAD", "FII")
+EDI_SEGMENTS = ("MOA", "CCI", "FTX", "PCD", "DTM", "NAD", "FII", "QTY")
 PRINT_ALIGNS = ("right", "left", "center", "block", "cells")
 
 

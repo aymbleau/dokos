@@ -1,0 +1,1913 @@
+{
+ "form": "3310A",
+ "title": "Annexe à la déclaration n° 3310-CA3 – taxes assimilées",
+ "cerfa": "10960",
+ "millesime": 2026,
+ "applicable_from": "2026-01-01",
+ "edi_form_code": "3310A",
+ "sources": [
+  "https://www.impots.gouv.fr/node/11105 (EDI-TVA, palier 2022, 3310 A version 2022 V4)",
+  "Notice 3310-NOT-CA3-SD 2026, section VI"
+ ],
+ "boxes": [
+  {
+   "key": "47-tax",
+   "line": "47",
+   "label": "Taxe sur la publicité diffusée au moyen de documents imprimés (CIBS, art, L454-29), au taux de 1%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "FA",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "47-base"
+  },
+  {
+   "key": "47-base",
+   "line": "47",
+   "label": "Base imposable de la taxe sur la publicité diffusée au moyen de documents imprimés (CIBS, art, L454-29), au taux de 1%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "ND",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "48-tax",
+   "line": "48",
+   "label": "Taxe sur la cession de droits d’exploitation audiovisuels des manifestations sportives (CIBS, art. L455-28), au taux de 5 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "FB",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "48-base"
+  },
+  {
+   "key": "48-base",
+   "line": "48",
+   "label": "Base imposable sur la taxe sur la cession de droits d’exploitation audiovisuels des manifestations sportives (CIBS, art. L455-28), au taux de 5 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "NE",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "49",
+   "line": "49",
+   "label": "Taxe sur les excédents de provision des entreprises d'assurances de dommages (CGI, art. 235 ter X)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "JF",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "50",
+   "line": "50",
+   "label": "Taxe sur le chiffre d'affaires des exploitants agricoles (CGI, art. 302 bis MB) (cumul de la partie variable et de la partie forfaitaire)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "HE",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "58A-tax",
+   "line": "58A",
+   "label": "Taxe sur les vidéogrammes au taux de 1,8025 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DD",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "58A-base"
+  },
+  {
+   "key": "58A-base",
+   "line": "58A",
+   "label": "Base imposable de la taxe sur les vidéogrammes au taux de 1,8025 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DC",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "58B-tax",
+   "line": "58B",
+   "label": "Taxe sur les vidéogrammes au taux de 15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DF",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "58B-base"
+  },
+  {
+   "key": "58B-base",
+   "line": "58B",
+   "label": "Base imposable sur la taxe sur les vidéogrammes au taux de 15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DE",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "58C-tax",
+   "line": "58C",
+   "label": "Taxe sur la mise à disposition de phonogrammes et de vidéomusiques à titre onéreux",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DJ",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "58C-base"
+  },
+  {
+   "key": "58C-base",
+   "line": "58C",
+   "label": "Base imposable de la taxe sur la mise à disposition de phonogrammes et de vidéomusiques à titre onéreux",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DH",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "58D-tax",
+   "line": "58D",
+   "label": "Taxe sur la mise à disposition de phonogrammes et de vidéomusiques à titre gratuit",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DL",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "58D-base"
+  },
+  {
+   "key": "58D-base",
+   "line": "58D",
+   "label": "Base imposable de la taxe sur la mise à disposition de phonogrammes et de vidéomusiques à titre gratuit",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "DK",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "59-tax",
+   "line": "59",
+   "label": "Taxe sur les services d'accès à des contenus audiovisuels à la demande (CIBS, art. L453-25) au taux de 5,15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "KJ",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "59-base"
+  },
+  {
+   "key": "59-base",
+   "line": "59",
+   "label": "Base imposable de la taxe sur les services d'accès à des contenus audiovisuels à la demande au taux de 5,15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MK",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "60-tax",
+   "line": "60",
+   "label": "Taxe sur les services d'accès à des contenus audiovisuels à la demande (CIBS, art. L453-25) au taux de 15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "KL",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "60-base"
+  },
+  {
+   "key": "60-base",
+   "line": "60",
+   "label": "Base imposable de la taxe sur les services d'accès à des contenus audiovisuels à la demande au taux de 15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "ML",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "60A-tax",
+   "line": "60A",
+   "label": "Taxe sur la publicité diffusée au moyen de services d'accès à des contenus audiovisuels à la demande (CIBS, art. L454-16) au taux de 5,15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PP",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "60A-base"
+  },
+  {
+   "key": "60A-base",
+   "line": "60A",
+   "label": "Base imposable de la taxe sur la publicité diffusée au moyen de services d'accès à des contenus audiovisuels à la demande au taux de 5,15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PQ",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "60B-tax",
+   "line": "60B",
+   "label": "Taxe sur la publicité diffusée au moyen de services d'accès à des contenus audiovisuels à la demande (CIBS, art. L454-16) au taux de 15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PR",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "60B-base"
+  },
+  {
+   "key": "60B-base",
+   "line": "60B",
+   "label": "Base imposable de la taxe sur la publicité diffusée au moyen de services d'accès à des contenus audiovisuels à la demande au taux de 15 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PS",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "61",
+   "line": "61",
+   "label": "Taxe due par les employeurs de main-d’œuvre étrangère (L. 436-10 du CESEDA)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "TY",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "64-tax",
+   "line": "64",
+   "label": "Taxe sur les actes des huissiers de justice  (CGI, art 302 bis Y)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "FT",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "64-base"
+  },
+  {
+   "key": "64-base",
+   "line": "64",
+   "label": "Base imposable sur la taxe sur les actes des huissiers de justice (CGI, art 302 bis Y)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MM",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "65-tax",
+   "line": "65",
+   "label": "Taxe sur les services fournis par les opérateurs de communication électronique (CGI, art 302 bis KH) au taux de 1,3 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "KG",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "65-base"
+  },
+  {
+   "key": "65-base",
+   "line": "65",
+   "label": "Base imposable sur la taxe sur les services fournis par les opérateurs de communication électronique (CGI, art 302 bis KH)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "NH",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "66-tax",
+   "line": "66",
+   "label": "Taxe sur le transport aérien de passagers - Majoration en Corse (CIBS, art. L422-13 et L422-29) : taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "UB",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "66-base"
+  },
+  {
+   "key": "66-base",
+   "line": "66",
+   "label": "Taxe sur le transport aérien de passagers - Majoration en Corse (CIBS, art. L422-13 et L422-29) : base",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "TZ",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "67-tax",
+   "line": "67",
+   "label": "Taxe sur le transport maritime de passagers dans certains territoires côtiers - Embarquement ou débarquement en Corse (CIBS, art. L423-57 et suivants) : taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "UC",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "67-base"
+  },
+  {
+   "key": "67-base",
+   "line": "67",
+   "label": "Taxe sur le transport maritime de passagers dans certains territoires côtiers - Embarquement ou débarquement en Corse (CIBS, art. L423-57 et suivants) : base",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "UA",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "68-tax",
+   "line": "68",
+   "label": "Taxe pour le développement de la formation professionnelle dans les métiers de la réparation de l'automobile, du cycle et du motocycle au taux de 0,75%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "HI",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "68-base"
+  },
+  {
+   "key": "68-base",
+   "line": "68",
+   "label": "Base imposable sur la taxe pour le développement de la formation professionnelle dans les métiers de la réparation de l'automobile, du cycle et du motocycle (CGI, art 1609 sexvicies) au taux de 0,75%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MP",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "69",
+   "line": "69",
+   "label": "Taxe sur les ordres annulés dans le cadre d'opérations à haute fréquence (CGI, art. 235 ter ZD bis)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "JG",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "70",
+   "line": "70",
+   "label": "Taxe spéciale due en cas de non-respect de l’engagement de conserver pendant 5 ans les parts de fonds commun de placement à risques ou de fonds professionnels de capital investissement (art. 209-0-A du CGI)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "UD",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "76",
+   "line": "76",
+   "label": "Contribution due par les gestionnaires des réseaux publics d'électricité (CGCT, art L 2224-31 I bis)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "KT",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "80",
+   "line": "80",
+   "label": "Imposition forfaitaire sur les pylônes (CGI, art. 1519 A)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "JL",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "81-DPM-NAME",
+   "line": "81-DPM-NAME",
+   "label": "Nom du parc éolien en domain public maritime",
+   "frame": "annex_taxes",
+   "kind": "party",
+   "source": "unsupported",
+   "edi": {
+    "code": "UE",
+    "segment": "NAD"
+   }
+  },
+  {
+   "key": "81-DPM",
+   "line": "81-DPM",
+   "label": "Taxe sur les éoliennes maritimes sur le domaine public maritime (CGI, art. 1519 B)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "UF",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "81",
+   "line": "81",
+   "label": "Taxe sur les éoliennes maritimes (CGI, art. 1519 B)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "JM",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "83-tax",
+   "line": "83",
+   "label": "Taxe pour le financement du fonds de soutien aux collectivités territoriales ayant contracté des produits structurés (CGI, art. 235 ter ZE bis)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "JP",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "83-base"
+  },
+  {
+   "key": "83-base",
+   "line": "83",
+   "label": "Base imposable sur la taxe pour le financement du fonds de soutien aux collectivités territoriales ayant contracté des produits structurés au taux de 0,0642%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "NP",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "84A",
+   "line": "84A",
+   "label": "Redevance sanitaire d'abattage (CGI, art. 302 bis N à 302 bis R)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "JQ",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "84B",
+   "line": "84B",
+   "label": "Redevance sanitaire de découpage (CGI, art. 302 bis S à 302 bis W)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "JR",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "85",
+   "line": "85",
+   "label": "Redevance sanitaire pour le contrôle de certaines substances et de leurs résidus (CGI, art. 302 bis WC)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "KX",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "86",
+   "line": "86",
+   "label": "Redevance sanitaire de première mise sur le marché des produits de la pêche ou de l'aquaculture (CGI, art. 302 bis WA)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "KY",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "87-tax",
+   "line": "87",
+   "label": "Redevance sanitaire de transformation des produits de la pêche ou de l'aquaculture (CGI, art. 302 bis WB)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "KZ",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "87-base"
+  },
+  {
+   "key": "87-base",
+   "line": "87",
+   "label": "Base imposable sur la redevance sanitaire de transformation des produits de la pêche ou de l'aquaculture (CGI, art. 302 bis WB) : nombre de tonnes",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PE",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "88-tax",
+   "line": "88",
+   "label": "Redevance pour agrément des établissements du secteur de l'alimentation animale (CGI, art. 302 bis WD à WG)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LA",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "88-base"
+  },
+  {
+   "key": "88-base",
+   "line": "88",
+   "label": "Base imposable sur la redevance pour agrément des établissements du secteur de l'alimentation animale (CGI, art. 302 bis WD à WG) : nombre d'établissements",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PF",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "89",
+   "line": "89",
+   "label": "Redevance phytosanitaire à la circulation intracommunautaire (PPE) (L 251-17-1 du code rural et de la pêche maritime)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LC",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "90",
+   "line": "90",
+   "label": "Redevance phytosanitaire à l'exportation (L 251-17-1 du code rural et de la pêche maritime)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LD",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "90A",
+   "line": "90A",
+   "label": "Total de la taxe sur les produits phytopharmaceutiques (a*0,9 % + b*0,1%) : taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SZ",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "90A-A",
+   "line": "90A-A",
+   "label": "Taxe sur les produits phytopharmaceutiques (Code rural et de la pêche maritime, art. L 253-8-2) au taux de 0,9% : base",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SX",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "90A-B",
+   "line": "90A-B",
+   "label": "Taxe sur les produits phytopharmaceutiques (Code rural et de la pêche maritime, art. L 253-8-2) au taux de 0,1% : base",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SY",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "91-tax",
+   "line": "91",
+   "label": "Taxe forfaitaire sur les métaux précieux (CGI, art.150 VM) sur les ventes de métaux précieux au taux de 11%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LE",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "91-base"
+  },
+  {
+   "key": "91-base",
+   "line": "91",
+   "label": "Base imposable sur la taxe forfaitaire sur les métaux précieux (CGI, art.150 VM) sur les ventes de métaux précieux au taux de 11%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MD",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "92-tax",
+   "line": "92",
+   "label": "Taxe forfaitaire sur les métaux précieux (CGI, art.150 VM) sur les ventes de bijoux, d'objets d'arts, de collection ou d'antiquité au taux de 6%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LF",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "92-base"
+  },
+  {
+   "key": "92-base",
+   "line": "92",
+   "label": "Base imposable sur la taxe forfaitaire sur les métaux précieux (CGI, art.150 VM) sur les ventes de bijoux, d'objets d'arts, de collection ou d'antiquité au taux de 6%",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "ME",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "93-tax",
+   "line": "93",
+   "label": "CRDS (CGI, art. 1600-0 I) sur les ventes de métaux précieux au taux de 0,5 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LG",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "93-base"
+  },
+  {
+   "key": "93-base",
+   "line": "93",
+   "label": "Base imposable sur la CRDS (CGI, art. 1600-0 I) sur les ventes de métaux précieux",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MF",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "94-tax",
+   "line": "94",
+   "label": "Contribution pour le remboursement de la dette sociale (CRDS) (CGI, art. 1600-0 I) - sur les ventes de bijoux, d'objets d'arts, de collection ou d'antiquité au taux de 0,5 %",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LH",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "94-base"
+  },
+  {
+   "key": "94-base",
+   "line": "94",
+   "label": "Base imposable sur la contribution pour le remboursement de la dette sociale (CRDS) (CGI, art. 1600-0 I) - sur les ventes de bijoux, d'objets d'arts, de collection ou d'antiquité",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MG",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "95",
+   "line": "95",
+   "label": "Contribution forfaitaire pour alimentation du fonds commun des accidents du travail agricole (CGI, art. 1622)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LJ",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "96-tax",
+   "line": "96",
+   "label": "Prélèvements sur les paris hippiques - au profit de l'Etat (CGI, art. 302 bis ZG)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LK",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "96-base"
+  },
+  {
+   "key": "96-base",
+   "line": "96",
+   "label": "Base imposable sur le prélèvement sur les paris hippiques au profit de l'Etat (CGI, art. 302 bis ZG)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MQ",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "97-tax",
+   "line": "97",
+   "label": "Prélèvements sur les paris hippiques - au profit des organismes de sécurité sociale (CSS, art. L137-20)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LL",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "97-base"
+  },
+  {
+   "key": "97-base",
+   "line": "97",
+   "label": "Base imposable sur le prélèvement sur les paris hippiques au profit des organismes de sécurité sociale (CSS, art. L137-20)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MZ",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "98-tax",
+   "line": "98",
+   "label": "Prélèvements sur les paris hippiques - engagés depuis l'étranger des courses françaises et regroupés en France (CGI, art.302 bis ZO)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LM",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "98-base"
+  },
+  {
+   "key": "98-base",
+   "line": "98",
+   "label": "Base imposable sur le prélèvement sur les paris hippiques engagés depuis l'étranger des courses françaises et regroupés en France (CGI, art.302 bis ZO)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "NA",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "99",
+   "line": "99",
+   "label": "Redevance due par les opérateurs agréés de paris hippiques en lignes - Enjeux relatifs aux courses de trot (CGI, art. 1609 tertricies)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LN",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "100",
+   "line": "100",
+   "label": "Redevance due par les opérateurs agréés de paris hippiques en lignes - Enjeux relatifs aux courses de galop (CGI, art. 1609 tertricies)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LP",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "101A",
+   "line": "101A",
+   "label": "Prélèvements sur les paris sportifs en ligne au profit de l'Etat au taux de 33,7 % (CGI, art. 302 bis ZH)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "QZ",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "102A",
+   "line": "102A",
+   "label": "Prélèvements sur les paris sportifs en ligne au profit des organismes de sécurité sociale au taux de 10,6 % (CSS, art. L137-21)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RA",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "103A",
+   "line": "103A",
+   "label": "Prélèvements sur les paris sportifs en ligne au profit de l'agence nationale du sport (ANS) au taux de 10,6 % (CGI, art. 1609 tricies)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RB",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "101A-103A",
+   "line": "101A-103A",
+   "label": "Base imposable sur les prélèvements sur les paris sportifs en ligne",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RF",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "101B",
+   "line": "101B",
+   "label": "Prélèvements sur les paris sportifs commercialisés en réseau physique de distribution au profit de l'Etat au taux de 27,9% (CGI, art. 302 bis ZH)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RC",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "102B",
+   "line": "102B",
+   "label": "Prélèvements sur les paris sportifs commercialisés en réseau physique de distribution au profit des organismes de sécurité sociale au taux de 6,6% (CSS, art. L137-21)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RD",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "103B",
+   "line": "103B",
+   "label": "Prélèvements sur les paris sportifs commercialisés en réseau physique de distribution au profit de l'agence nationale du sport (ANS) au taux de 6,6% (CGI, art. 1609 tricies)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RE",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "101B-103B",
+   "line": "101B-103B",
+   "label": "Base imposable sur les prélèvements sur les paris sportifs commercialisés en réseau physique de distribution",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RG",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "104",
+   "line": "104",
+   "label": "Prélèvements sur les jeux de cercles - au profit de l'Etat (CGI, art. 302 bis ZI)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LT",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "105",
+   "line": "105",
+   "label": "Prélèvements sur les jeux de cercles - au profit des organismes de sécurité sociale (CSS, art. L137-22)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "LU",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "104-105",
+   "line": "104-105",
+   "label": "Base imposable sur les prélèvements sur les jeux de cercles en ligne",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MS",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "107A-tax",
+   "line": "107A",
+   "label": "Prélèvement au profit de l'agence nationale du sport (ANS) sur les jeux commercialisés par la Française des jeux au taux de 5,1 % (CGI, art. 1609 novovicies)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RH",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "107A-base"
+  },
+  {
+   "key": "107A-base",
+   "line": "107A",
+   "label": "Base imposable sur le prélèvement au profit de l'agence nationale du sport (ANS) sur les jeux commercialisés par la Française des jeux  au taux de 5,1 % (CGI, art. 1609 novovicies)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "RJ",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "111-tax",
+   "line": "111",
+   "label": "Contribution sociale généralisée (CSS, art. L136-7-1) sur une fraction du produit des jeux des machines à sous",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PB",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "111-base"
+  },
+  {
+   "key": "111-base",
+   "line": "111",
+   "label": "Base imposable sur la contribution sociale généralisée (CSS, art. L136-7-1) sur une fraction égale à 68% du produit des jeux des machines à sous",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "NV",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "112-tax",
+   "line": "112",
+   "label": "Contribution sociale généralisée (CSS, art. L136-7-1) sur le montant des gains des machines à sous d'un montant supérieur ou égal à 1 500 € réglés aux joueurs par le caissier sous forme de bons de paiement manuels",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PC",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "112-base"
+  },
+  {
+   "key": "112-base",
+   "line": "112",
+   "label": "Base imposable sur la contribution sociale généralisée (CSS, art. L136-7-1) sur le montant des gains des machines à sous d'un montant supérieur ou égal à 1 500 € réglés aux joueurs par le caissier sous forme de bons de paiement manuels",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "NW",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "113-tax",
+   "line": "113",
+   "label": "Contribution pour le remboursement de la dette sociale portant sur le montant du produit total des jeux (CGCT, art. L. 2333-57, articles 18-III et 19 de l'ordonnance n°96-50 du 24 janvier 1996)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PD",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "113-base"
+  },
+  {
+   "key": "113-base",
+   "line": "113",
+   "label": "Base imposable sur la contribution pour le remboursement de la dette sociale portant sur le montant du produit total des jeux (CGCT, art. L. 2333-57, articles 18-III et 19 de l'ordonnance n°96-50 du 24 janvier 1996)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "NX",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "115-tax",
+   "line": "115",
+   "label": "Taxe annuelle sur les recettes de l’exploitation du réseau autoroutier concédé (CIBS, art.  L.421-181)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MA",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "115-base"
+  },
+  {
+   "key": "115-base",
+   "line": "115",
+   "label": "Base de la taxe annuelle sur les recettes de l’exploitation du réseau autoroutier concédé (CIBS, art.  L.421-181)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "MC",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116",
+   "line": "116",
+   "label": "Total de la taxe annuelle sur les véhicules lourds de transport de marchandises due (1a + 1b + 2a + 2b + 3)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "RS",
+    "segment": "MOA"
+   },
+   "formula": {
+    "add": [
+     "116-1A-tax",
+     "116-1B-tax",
+     "116-2A-tax",
+     "116-2B-tax",
+     "116-3-tax"
+    ]
+   }
+  },
+  {
+   "key": "116-1A-base",
+   "line": "116-1A",
+   "label": "Véhicules à moteur isolés - PTAC inférieur à 27t - Nombre de véhicules",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "RT",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-1A-RR",
+   "line": "116-1A-RR",
+   "label": "Véhicules à moteur isolés - PTAC inférieur à 27t - Dont nombre de véhicules rail-route",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "RY",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-1A-tax",
+   "line": "116-1A",
+   "label": "Véhicules à moteur isolés - PTAC inférieur à 27t - Montant de la taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SD",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "116-1A-base"
+  },
+  {
+   "key": "116-1B-base",
+   "line": "116-1B",
+   "label": "Véhicules à moteur isolés - PTAC supérieur ou égal à 27t - Nombre de véhicules",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "RU",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-1B-RR",
+   "line": "116-1B-RR",
+   "label": "Véhicules à moteur isolés - PTAC supérieur ou égal à 27t - Dont nombre de véhicules rail-route",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "RZ",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-1B-tax",
+   "line": "116-1B",
+   "label": "Véhicules à moteur isolés - PTAC supérieur ou égal à 27t - Montant de la taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SE",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "116-1B-base"
+  },
+  {
+   "key": "116-2A-base",
+   "line": "116-2A",
+   "label": "Ensemble articulés constitués d'un tracteur et d'une ou plusieurs semi-remorques - PTRA inférieur à 39t - Nombre de véhicules",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "RV",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-2A-RR",
+   "line": "116-2A-RR",
+   "label": "Ensemble articulés constitués d'un tracteur et d'une ou plusieurs semi-remorques - PTRA inférieur à 39t - Dont nombre de véhicules rail-route",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "SA",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-2A-tax",
+   "line": "116-2A",
+   "label": "Ensemble articulés constitués d'un tracteur et d'une ou plusieurs semi-remorques - PTRA inférieur à 39t - Montant de la taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SF",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "116-2A-base"
+  },
+  {
+   "key": "116-2B-base",
+   "line": "116-2B",
+   "label": "Ensemble articulés constitués d'un tracteur et d'une ou plusieurs semi-remorques - PTRA supérieur ou égal à 39t - Nombre de véhicules",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "RW",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-2B-RR",
+   "line": "116-2B-RR",
+   "label": "Ensemble articulés constitués d'un tracteur et d'une ou plusieurs semi-remorques - PTRA supérieur ou égal à 39t - Dont nombre de véhicules rail-route",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "SB",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-2B-tax",
+   "line": "116-2B",
+   "label": "Ensemble articulés constitués d'un tracteur et d'une ou plusieurs semi-remorques - PTRA supérieur ou égal à 39t - Montant de la taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SG",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "116-2B-base"
+  },
+  {
+   "key": "116-3-base",
+   "line": "116-3",
+   "label": "Remorques de la catégorie O4 - Nombre de véhicules",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "RX",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-3-RR",
+   "line": "116-3-RR",
+   "label": "Remorques de la catégorie O4 - Dont nombre de véhicules rail-route",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "SC",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "116-3-tax",
+   "line": "116-3",
+   "label": "Remorques de la catégorie O4 - Montant de la taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SH",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "116-3-base"
+  },
+  {
+   "key": "117-TF",
+   "line": "117-TF",
+   "label": "Nombre de véhicules relevant du nouveau dispositif d’immatriculation (depuis le 1er mars 2020)",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "TF",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "117-TG",
+   "line": "117-TG",
+   "label": "Nombre de véhicules ne relevant pas du nouveau dispositif d’immatriculation : (réception européenne, dont la première mise en circulation est intervenue à compter du 1er juin 2004 et non utilisés par le redevable avant le 1er janvier 2006)",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "TG",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "117-TH",
+   "line": "117-TH",
+   "label": "Nombre d'autres véhicules soumis à la taxe",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "TH",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "117-TJ",
+   "line": "117-TJ",
+   "label": "Nombre de véhicules exonérés dont la source d'énergie est exclusivement l'électricité, l'hydrogène ou une combinaison des deux",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "TJ",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "117-TK",
+   "line": "117-TK",
+   "label": "Nombre des autres véhicules exonérés",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "TK",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "117",
+   "line": "117",
+   "label": "Taxe annuelle sur les émissions de dioxyde de carbone des véhicules de tourisme (CIBS, a du 1° de l’art. L421-94)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SL",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "118",
+   "line": "118",
+   "label": "Taxe annuelle sur les émissions de polluants atmosphériques des véhicules de tourisme (CIBS, b du 1° de l’art. L421-94)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "SM",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "117-TX",
+   "line": "117-TX",
+   "label": "Nombre de véhicules exonérés",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "TX",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "119",
+   "line": "119",
+   "label": "Taxe annuelle incitative relative à l’acquisition de véhicules légers à faibles émissions pour les flottes comprenant au moins 100 véhicules - Taxe due",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "ZL",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "119-CV",
+   "line": "119-CV",
+   "label": "Taxe annuelle incitative relative à l’acquisition de véhicules légers à faibles émissions pour les flottes comprenant au moins 100 véhicules - Nombre de véhicules taxables",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "CV",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "119-EM",
+   "line": "119-EM",
+   "label": "Taxe annuelle incitative relative à l’acquisition de véhicules légers à faibles émissions pour les flottes comprenant au moins 100 véhicules - Nombre de véhicules légers taxables à faibles émissions",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "EM",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "119-FL",
+   "line": "119-FL",
+   "label": "Taxe annuelle incitative relative à l’acquisition de véhicules légers à faibles émissions pour les flottes comprenant au moins 100 véhicules - Nombre de véhicules taxables ayant intégré la flotte au cours de l’année civile",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "FL",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "119-SS",
+   "line": "119-SS",
+   "label": "Taxe annuelle incitative relative à l’acquisition de véhicules légers à faibles émissions pour les flottes comprenant au moins 100 véhicules - Nombre de véhicules loués à l’entreprise ou autrement mis à sa disposition pour une durée d’au moins une année",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "SS",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "119-ZV",
+   "line": "119-ZV",
+   "label": "Taxe annuelle incitative relative à l’acquisition de véhicules légers à faibles émissions pour les flottes comprenant au moins 100 véhicules - Durée cumulée d’affectation à des fins économiques, au cours de l’année civile, des véhicules taxables loués ou autrement mis à disposition pour une durée inférieure à une année",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "ZV",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "121-TOTAL",
+   "line": "121-TOTAL",
+   "label": "Montant total de la taxe sur l'exploration d'hydrocarbures",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "PK",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "121",
+   "line": "121",
+   "label": "Droits pour le département ou la collectivité territoriale pour la taxe sur l'exploration d'hydrocarbures (CGI, art 1590)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "PH",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "121-DPT",
+   "line": "121-DPT",
+   "label": "Département bénéficiaire de la taxe sur l'exploration d'hydrocarbures (CGI, art 1590)",
+   "frame": "annex_taxes",
+   "kind": "text",
+   "source": "unsupported",
+   "edi": {
+    "code": "PJ",
+    "segment": "FTX"
+   }
+  },
+  {
+   "key": "124-tax",
+   "line": "124",
+   "label": "Contribution sur les boissons non alcooliques contenant des sucres ajoutés (CGI, art. 1613 ter)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PU",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "124-base"
+  },
+  {
+   "key": "124-base",
+   "line": "124",
+   "label": "Nombre d'hectolitres relatif à la contribution sur les boissons non alcooliques contenant des sucres ajoutés",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "PW",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "125-tax",
+   "line": "125",
+   "label": "Contribution sur les boissons non alcooliques (CGI, art. 1613 quater II 1°)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PX",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "125-base"
+  },
+  {
+   "key": "125-base",
+   "line": "125",
+   "label": "Nombre d'hectolitres relatif à la contribution sur les boissons non alcooliques",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "PY",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "126-base",
+   "line": "126",
+   "label": "Nombre d'hectolitres relatif à la contribution sur les boissons non alcooliques contenant des édulcorants de synthèse",
+   "frame": "annex_taxes",
+   "kind": "quantity",
+   "source": "manual",
+   "edi": {
+    "code": "QA",
+    "segment": "QTY"
+   },
+   "part": "base"
+  },
+  {
+   "key": "126-tax",
+   "line": "126",
+   "label": "Contribution sur les boissons non alcooliques contenant des édulcorants de synthèse (CGI, art. 1613 quater II 2°)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "PZ",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "126-base"
+  },
+  {
+   "key": "128-TOTAL",
+   "line": "128-TOTAL",
+   "label": "Montant total de la contribution sur les eaux minérales naturelles",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "QE",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "128-tax",
+   "line": "128",
+   "label": "Contribution sur les eaux minérales naturelles (CGI, art. 1582)",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "QB",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "128-base"
+  },
+  {
+   "key": "128-COMMUNE",
+   "line": "128-COMMUNE",
+   "label": "Numéro de la commune bénéficiaire de la contribution sur les eaux minérales naturelles",
+   "frame": "annex_taxes",
+   "kind": "text",
+   "source": "unsupported",
+   "edi": {
+    "code": "QC",
+    "segment": "FTX"
+   }
+  },
+  {
+   "key": "128-base",
+   "line": "128",
+   "label": "Nombre d'hectolitres relatif à la contribution sur les eaux minérales naturelles",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "unsupported",
+   "edi": {
+    "code": "QD",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "129-base",
+   "line": "129",
+   "label": "Taxe sur les exploitants de plateformes de mise en relation par voie électronique en vue de fournir certaines prestations de transport (CGI, article 300 bis) : base",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "TD",
+    "segment": "MOA"
+   },
+   "part": "base"
+  },
+  {
+   "key": "129-tax",
+   "line": "129",
+   "label": "Taxe sur les exploitants de plateformes de mise en relation par voie électronique en vue de fournir certaines prestations de transport (CGI, article 300 bis) : taxe",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "TE",
+    "segment": "MOA"
+   },
+   "part": "tax",
+   "base_box": "129-base"
+  },
+  {
+   "key": "130",
+   "line": "130",
+   "label": "Taxe relative aux frais de gestion des petits colis en provenance de pays tiers",
+   "frame": "annex_taxes",
+   "kind": "amount",
+   "source": "manual",
+   "edi": {
+    "code": "AR",
+    "segment": "MOA"
+   }
+  },
+  {
+   "key": "total",
+   "line": "total",
+   "label": "Total des taxes assimilées (à reporter ligne 29 de la déclaration n° 3310-CA3)",
+   "frame": "annex_total",
+   "kind": "amount",
+   "source": "total",
+   "edi": {
+    "code": "HB",
+    "segment": "MOA"
+   },
+   "formula": {
+    "add": [
+     "47-tax",
+     "48-tax",
+     "49",
+     "50",
+     "58A-tax",
+     "58B-tax",
+     "58C-tax",
+     "58D-tax",
+     "59-tax",
+     "60-tax",
+     "60A-tax",
+     "60B-tax",
+     "61",
+     "64-tax",
+     "65-tax",
+     "66-tax",
+     "67-tax",
+     "68-tax",
+     "69",
+     "70",
+     "76",
+     "80",
+     "81",
+     "83-tax",
+     "84A",
+     "84B",
+     "85",
+     "86",
+     "87-tax",
+     "88-tax",
+     "89",
+     "90",
+     "90A",
+     "91-tax",
+     "92-tax",
+     "93-tax",
+     "94-tax",
+     "95",
+     "96-tax",
+     "97-tax",
+     "98-tax",
+     "99",
+     "100",
+     "101A",
+     "102A",
+     "103A",
+     "101B",
+     "102B",
+     "103B",
+     "104",
+     "105",
+     "107A-tax",
+     "111-tax",
+     "112-tax",
+     "113-tax",
+     "115-tax",
+     "116",
+     "117",
+     "118",
+     "119",
+     "124-tax",
+     "125-tax",
+     "126-tax",
+     "129-tax",
+     "130"
+    ]
+   }
+  }
+ ]
+}

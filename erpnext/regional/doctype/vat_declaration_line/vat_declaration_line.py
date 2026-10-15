@@ -15,6 +15,7 @@ class VATDeclarationLine(Document):
 
 		account: DF.Link | None
 		base_amount: DF.Currency
+		form: DF.Literal["3310CA3", "3310A"]
 		label: DF.Data | None
 		line_code: DF.Data
 		parent: DF.Data

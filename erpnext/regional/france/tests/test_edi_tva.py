@@ -10,7 +10,8 @@ import frappe
 from erpnext.regional.france.edi_tva.edifact import build_edifact, format_street
 from erpnext.regional.france.edi_tva.xml import build_xml
 from erpnext.regional.france.edi_tva.zones import get_fingerprint, get_form_zones
-from erpnext.regional.france.vat_forms.catalogue import FORM_CA3, FORM_REFUND, get_form
+from erpnext.regional.france.vat_annex import get_annex_values
+from erpnext.regional.france.vat_forms.catalogue import FORM_ANNEX, FORM_CA3, FORM_REFUND, get_form
 from erpnext.tests.utils import ERPNextTestSuite
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
@@ -257,6 +258,30 @@ class TestEdiTvaEdifact(ERPNextTestSuite):
 		self.assertEqual(zones_by_box["AA"].get("iban"), "FR7630006000011234567890189")
 		# the refund request is part of the fingerprint of the filed data
 		self.assertNotEqual(get_fingerprint(zones), get_fingerprint(make_zones(RETURN_VALUES)))
+
+	def test_the_annex_follows_the_return_in_the_same_message(self):
+		annex = get_form(FORM_ANNEX, "2026-03-31")
+		rows = [
+			frappe._dict(line_code="117", tax_amount=750),
+			frappe._dict(line_code="117-TF", base_amount=3),
+		]
+		zones = make_zones({**RETURN_VALUES, "29": 750, "32": 2250})
+		zones["forms"][annex.code] = {
+			"millesime": annex.millesime,
+			"zones": get_form_zones(annex, get_annex_values(annex, rows)),
+		}
+		segments = get_segments(build_edifact(zones, SENDER, PREPARED_AT))
+		self.assertEqual(len(get_messages(segments)), 1)
+		values = get_values(segments)
+		self.assertEqual(values["IND++3310CA3   2600000000KBMOA"], "MOA+ZZZ:750")
+		self.assertEqual(values["IND++3310A     2600000000SLMOA"], "MOA+ZZZ:750")
+		self.assertEqual(values["IND++3310A     2600000000TFQTY"], "QTY+ZZZ:3")
+		self.assertEqual(values["IND++3310A     2600000000HBMOA"], "MOA+ZZZ:750")
+		codes = [code for code in values if code.startswith("IND++3310")]
+		# the annex comes after the return
+		self.assertLess(
+			codes.index("IND++3310CA3   2600000000KBMOA"), codes.index("IND++3310A     2600000000SLMOA")
+		)
 
 	def test_the_street_number_takes_four_digits(self):
 		self.assertEqual(format_street("12 bis rue de la Paix"), "0012Brue de la Paix")
