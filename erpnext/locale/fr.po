@@ -97077,3 +97077,36 @@ msgstr "{0} n'est pas affecté à {1}"
 #: erpnext/projects/project_management.py
 msgid "{0} has no Task Assignment"
 msgstr "{0} n'a aucune affectation de tâche"
+
+msgid "3310CA3: a line of the return. 3310A: a tax of the annex (taxes assimilées); their total is line 29 of the return."
+msgstr "3310CA3 : une ligne de la déclaration. 3310A : une taxe de l'annexe (taxes assimilées) ; leur total est la ligne 29 de la déclaration."
+
+msgid "CA3 / CA12 line number as printed on the DGFiP form (\"08\", \"20\", \"A1\"...). \"??\" carries the amounts no mapping rule could place. On the 3310A: the line of the tax (\"47\", \"117\", \"116-1A\")."
+msgstr "Numéro de ligne CA3 / CA12 tel qu'imprimé sur le formulaire DGFiP (\"08\", \"20\", \"A1\"...). \"??\" porte les montants qu'aucune règle n'a pu placer. Sur la 3310A : la ligne de la taxe (\"47\", \"117\", \"116-1A\")."
+
+msgid "Account of a manual VAT amount in the VAT return entry: debited for VAT due, credited for deductible VAT. For a tax of the 3310A annex: the account debited with the tax (its expense, or the account where it was set aside)."
+msgstr "Compte d'un montant de TVA saisi dans l'écriture de déclaration : débité pour la TVA due, crédité pour la TVA déductible. Pour une taxe de l'annexe 3310A : le compte débité de la taxe (sa charge, ou le compte où elle a été provisionnée)."
+
+msgid "Manual lines, row #{0}: the 3310A annex goes with a CA3 return."
+msgstr "Lignes manuelles, ligne n° {0} : l'annexe 3310A accompagne une déclaration CA3."
+
+msgid "Manual lines, row #{0}: line 29 is the total of the 3310A annex. Type each tax on a row of form 3310A."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne 29 est le total de l'annexe 3310A. Saisissez chaque taxe sur une ligne du formulaire 3310A."
+
+msgid "Manual lines, row #{0}: {1} is not a line of the 3310A annex that Dokos can declare. Declare this tax on impots.gouv.fr."
+msgstr "Lignes manuelles, ligne n° {0} : {1} n'est pas une ligne de l'annexe 3310A que Dokos peut déclarer. Déclarez cette taxe sur impots.gouv.fr."
+
+msgid "Manual lines, row #{0}: line {1} of the 3310A has no base."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne {1} de la 3310A n'a pas de base."
+
+msgid "Manual lines, row #{0}: line {1} of the 3310A has no tax amount, only a base or a number."
+msgstr "Lignes manuelles, ligne n° {0} : la ligne {1} de la 3310A n'a pas de montant de taxe, seulement une base ou un nombre."
+
+msgid "Manual lines, row #{0}: an amount of the 3310A is never negative."
+msgstr "Lignes manuelles, ligne n° {0} : un montant de la 3310A n'est jamais négatif."
+
+msgid "Manual lines, row #{0}: set the account of the tax of line {1} of the 3310A to book it in the VAT return entry."
+msgstr "Lignes manuelles, ligne n° {0} : renseignez le compte de la taxe de la ligne {1} de la 3310A pour l'enregistrer dans l'écriture de déclaration."
+
+msgid "Annex 3310A – Taxes assimilées"
+msgstr "Annexe 3310A – Taxes assimilées"

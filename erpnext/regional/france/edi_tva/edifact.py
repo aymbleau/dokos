@@ -208,6 +208,8 @@ def get_value_segments(zone: dict) -> list[tuple]:
 		return [("FTX", "ZZZ", "", "", tuple(split_text(value)))]
 	if segment == "PCD":
 		return [("PCD", ("ZZZ", format_number(value)))]
+	if segment == "QTY":
+		return [("QTY", ("ZZZ", format_number(value)))]
 	if segment == "DTM":
 		return [("DTM", ("ZZZ", format_date(value), "102"))]
 	if segment == "NAD":
