@@ -404,6 +404,16 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 				"exp_end_date": "2027-06-02 00:00:00",
 			}
 		).insert()
+		frappe.get_doc(
+			{
+				"doctype": "Task",
+				"subject": "_Test PM completed later task",
+				"project": self.project.name,
+				"status": "Completed",
+				"exp_start_date": "2027-06-01 00:00:00",
+				"exp_end_date": "2027-06-02 00:00:00",
+			}
+		).insert()
 		from frappe.desk.form.assign_to import add as assign
 
 		assign({"assign_to": ["dokos-pm-bob@example.com"], "doctype": "Task", "name": task.name})
@@ -423,7 +433,8 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 
 		self.assertEqual({e["employee"] for e in project["employees"]}, {self.employee, self.other})
 		subjects = {t["subject"] for t in project["tasks"]}
-		self.assertEqual(subjects, {"_Test PM planned task", "_Test PM undated task"})
+		# open tasks whatever their dates, completed ones only in the range
+		self.assertEqual(subjects, {"_Test PM planned task", "_Test PM undated task", "_Test PM later task"})
 		planned = next(t for t in project["tasks"] if t["name"] == task.name)
 		# ToDo assignees first, then the employees planned on the task
 		self.assertEqual(planned["assigned_employees"], [self.other, self.employee])
@@ -488,7 +499,8 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 				{"doctype": "Task", "subject": subject, "project": self.project.name, **values}
 			).insert()
 
-		# the parent is planned after the range, only its first subtask overlaps it
+		# the parent is planned after the range, only its first subtask overlaps it; all completed
+		# (an open task is listed whatever its dates)
 		parent = task(
 			"_Test PM parent task",
 			is_group=1,
@@ -499,6 +511,7 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 		child = task(
 			"_Test PM subtask",
 			parent_task=parent.name,
+			status="Completed",
 			expected_time=3,
 			exp_start_date=f"{self.day(1)} 00:00:00",
 			exp_end_date=f"{self.day(2)} 00:00:00",
@@ -506,10 +519,12 @@ class TestGetPlan(TestProjectManagementBase):  # @dokos
 		task(
 			"_Test PM later subtask",
 			parent_task=parent.name,
+			status="Completed",
 			expected_time=5,
 			exp_start_date=f"{self.day(12)} 00:00:00",
 			exp_end_date=f"{self.day(14)} 00:00:00",
 		)
+		parent.db_set("status", "Completed")
 
 		plan = pm.get_plan(MONDAY, self.day(6), [["Project", "name", "=", self.project.name]])
 		project = plan["projects"][0]

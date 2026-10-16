@@ -522,11 +522,14 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 
 			for (const task of project.tasks) {
 				// @dokos: the task row shows its work (and its subtasks') day by day, whether the
-				// task has expected dates or not; the dates are a thin rail under it
+				// task has expected dates or not
 				const segments = this.coverageSegments(chipsByTask[task.name] || []);
 				for (const segment of segments) {
 					events.push(this.coverageEvent(project, task, segment, employees));
 				}
+				// @dokos: with work shown on the row, no bar of the expected dates: over several
+				// weeks it reads as a scrollbar
+				if (segments.length) continue;
 
 				// Task bars over the expected dates
 				const start = datePart(task.exp_start_date) || datePart(task.exp_end_date);
@@ -548,21 +551,13 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 					resourceEditable: false,
 					classNames: [
 						"pm-task-bar",
-						// @dokos: with work shown on the row, the bar is only the expected dates (a
-						// rail). Without: a parent task spans its subtasks, it is drawn lighter than
-						// them and its own assignees are not the point (its subtasks carry the work)
-						segments.length
-							? "pm-task-bar--rail"
-							: isParent
-							? "pm-task-bar--parent"
-							: assignees.length
-							? ""
-							: "pm-task-bar--unassigned",
+						// @dokos: a parent task spans its subtasks, it is drawn lighter than them
+						// and its own assignees are not the point (its subtasks carry the work)
+						isParent ? "pm-task-bar--parent" : assignees.length ? "" : "pm-task-bar--unassigned",
 					].filter(Boolean),
 					extendedProps: {
 						kind: "task",
 						task,
-						rail: segments.length > 0,
 						assignees,
 						activityType: type?.name,
 						color: activityColor(type?.name, type?.color, project.name),
@@ -672,7 +667,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		return segments;
 	}
 
-	/** @dokos: a coverage segment of a task row (background: the rail and selection stay usable). */
+	/** @dokos: a coverage segment of a task row (background: the task bars and selection stay usable). */
 	coverageEvent(project, task, segment, employees) {
 		const people = segment.employees.map((e) => employees[e] || { employee: e });
 		return {
@@ -1371,8 +1366,6 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 			case "coverage":
 				return { domNodes: [this.renderCoverage(props)] };
 			case "task": {
-				// @dokos: the rail under the work only marks the dates (named in its tooltip)
-				if (props.rail) return { domNodes: [h("span", { class: "pm-task-rail-body" })] };
 				const names = props.assignees
 					.map((a) => (a.employee_name || a.employee || "").split(" ")[0])
 					.join(", ");
@@ -1541,7 +1534,7 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 	}
 
 	/**
-	 * @dokos: a coverage segment is a background event (it must not stack with the date rail),
+	 * @dokos: a coverage segment is a background event (it must not stack with the task bars),
 	 * which FullCalendar leaves inert: it becomes a button here. Its pointer events stay
 	 * on it, so a click opens its actions instead of starting a day selection.
 	 */
@@ -1594,7 +1587,6 @@ export class PMViewCalendar_Plan extends PMViewBaseCalendar {
 		const box = (cls) => h("span", { class: `pm-swatch ${cls}`, attrs: { "aria-hidden": "true" } });
 		container.append(
 			item(box("pm-swatch--coverage"), __("Assigned work", null, "PM View")),
-			item(box("pm-swatch--rail"), __("Task expected dates", null, "PM View")),
 			item(box("pm-swatch--unassigned"), __("Unassigned", null, "PM View")),
 			item(
 				h(
