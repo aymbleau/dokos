@@ -294,6 +294,8 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - French charts (2025 PCG) listed first by get_charts_for_country            -> HERE (TestDokosFranceRegional)
 - sync_financial_report_templates tolerates a removed French chart name      -> HERE (TestDokosFranceRegional)
 - Plan Comptable Associatif falls back to the PCG VAT templates (taxes_setup) -> HERE (TestDokosFranceRegional)
+- Address.tax_category fetched from Country.default_tax_category, restored after the v16
+  migrate_address_contact_custom_fields patch drops it        -> HERE (TestDokosFranceRegional)
 - committed French charts match build.py / pcg_2025.csv, 781/786/787 typed income
                                                     -> regional/france/tests/test_chart_of_accounts.py
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
@@ -3112,6 +3114,29 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 
 		make_template.assert_called_once_with(
 			"_Dokos Association", "Sales Taxes and Charges Template", {"title": "_Dokos TVA"}
+		)
+
+	def test_address_tax_category_keeps_its_country_fetch(self):
+		"""@dokos: Address.tax_category is fetched from Country.default_tax_category (France setup).
+
+		erpnext.patches.v16_0.migrate_address_contact_custom_fields deletes and recreates the
+		field without `fetch_from`, so the Dokos patch that restores it must run after it."""
+		from frappe.modules.patch_handler import get_patches_from_app
+
+		from erpnext.regional.france.setup import make_custom_fields
+
+		patches = get_patches_from_app("erpnext")
+		self.assertGreater(
+			patches.index("erpnext.patches.dokos.v5_0.restore_france_address_tax_category_fetch"),
+			patches.index("erpnext.patches.v16_0.migrate_address_contact_custom_fields"),
+			"@dokos: the Address tax category fetch is restored before upstream drops it again",
+		)
+
+		source = inspect.getsource(make_custom_fields)
+		self.assertIn(
+			'fetch_from="country.default_tax_category"',
+			source,
+			"@dokos: the France setup no longer fetches the Address tax category from the country",
 		)
 
 
