@@ -175,6 +175,10 @@ class TestBankReconciliationTool(ERPNextTestSuite, AccountsTestMixin):
 		names = [t.name for t in get_bank_transactions(self.bank_account, to_date=add_days(today(), -1))]
 		self.assertEqual(names, [])
 
+	def test_get_linked_payments_without_document_types(self):
+		bank_transaction = self.make_bank_transaction(date=today())
+		self.assertEqual(get_linked_payments(bank_transaction.name), [])
+
 	def test_deposit_matches_amount_received_in_bank_account(self):
 		# @dokos: get_pe_matching_query matches on the bank-side amount (commit cca0f2cc033);
 		# upstream ranks and filters on pe.paid_amount. Fork-owned test — do not replace this
