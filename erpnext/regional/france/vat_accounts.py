@@ -26,6 +26,7 @@ from datetime import date
 
 import frappe
 from frappe import _
+from frappe.query_builder import Criterion
 from frappe.utils import getdate
 
 ROLE_COLLECTED_CONTROL = "Collected control"
@@ -257,13 +258,17 @@ def setup_vat_accounts(company: str) -> dict[str, list[str]]:
 def clearing_voucher_subqueries(company: str, roles: dict | None = None) -> list:
 	"""Subqueries of the vouchers that *settle* VAT rather than generate it.
 
-	Two signatures, both excluded from the exigible movements of a period:
+	Three signatures, all excluded from the exigible movements of a period:
 
 	* a voucher touching a payable / credit / instalment account (the "VAT
 	  return" entry 4457 D / 4456 C / 44551 C and its payment);
 	* a Journal Entry that debits a collected control account **and** credits
 	  a deductible control account in the same voucher (the same return booked
-	  straight against the bank, as accountants did before 44551 was used).
+	  straight against the bank, as accountants did before 44551 was used);
+	* a Journal Entry booked only on VAT accounts and rounding accounts (658 / 758) that
+	  touches the general account 445 or a rounding account: the balances of the VAT accounts
+	  cleared by hand, or their cents written off. A Journal Entry that only moves VAT from one
+	  VAT account to another is a reclassification, and stays activity.
 
 	Credit notes debit a collected account too, but through a Sales Invoice,
 	so they keep reducing the period.
@@ -317,5 +322,70 @@ def clearing_voucher_subqueries(company: str, roles: dict | None = None) -> list
 				& (debit_side.voucher_no.isin(credits))
 			)
 		)
+	if settling := get_settling_accounts(company):
+		vat_or_rounding = [*get_accounts_by_number(company, (VAT_ACCOUNT_PREFIX,)), *settling]
+		settling_side = frappe.qb.DocType("GL Entry").as_("vat_settling")
+		outside = frappe.qb.DocType("GL Entry").as_("vat_outside")
+		not_only_vat = (
+			frappe.qb.from_(outside)
+			.select(outside.voucher_no)
+			.where(
+				(outside.company == company)
+				& (outside.is_cancelled == 0)
+				& (outside.voucher_type == "Journal Entry")
+				& (outside.account.notin(vat_or_rounding))
+			)
+		)
+		subqueries.append(
+			frappe.qb.from_(settling_side)
+			.select(settling_side.voucher_no)
+			.where(
+				(settling_side.company == company)
+				& (settling_side.is_cancelled == 0)
+				& (settling_side.voucher_type == "Journal Entry")
+				& (settling_side.account.isin(settling))
+				& (settling_side.voucher_no.notin(not_only_vat))
+			)
+		)
 	del gle
 	return subqueries
+
+
+#: Every VAT account of the PCG starts with 445.
+VAT_ACCOUNT_PREFIX = "445"
+
+#: The rounding accounts of the PCG: cents of VAT go to 658 or 758.
+ROUNDING_ACCOUNT_PREFIXES = ("658", "758")
+
+
+def get_accounts_by_number(company: str, prefixes: tuple[str, ...]) -> list[str]:
+	"""The ledger accounts of ``company`` whose number starts with one of ``prefixes``."""
+	account = frappe.qb.DocType("Account")
+	return (
+		frappe.qb.from_(account)
+		.select(account.name)
+		.where(account.company == company)
+		.where(account.is_group == 0)
+		.where(Criterion.any([account.account_number.like(f"{prefix}%") for prefix in prefixes]))
+	).run(pluck=True)
+
+
+def get_settling_accounts(company: str) -> list[str]:
+	"""The general VAT account 445 (``445``, ``4450``, ``445000``…) and the rounding accounts.
+
+	A VAT account cleared by hand is cleared against one of them.
+	"""
+	general = [
+		name
+		for name, number in frappe.get_all(
+			"Account",
+			filters={"company": company, "is_group": 0, "account_number": ("like", f"{VAT_ACCOUNT_PREFIX}%")},
+			fields=["name", "account_number"],
+			as_list=True,
+		)
+		if not (number or "").strip()[len(VAT_ACCOUNT_PREFIX) :].strip("0")
+	]
+	rounding = get_accounts_by_number(company, ROUNDING_ACCOUNT_PREFIXES)
+	if round_off := frappe.get_cached_value("Company", company, "round_off_account"):
+		rounding.append(round_off)
+	return list(dict.fromkeys(general + rounding))

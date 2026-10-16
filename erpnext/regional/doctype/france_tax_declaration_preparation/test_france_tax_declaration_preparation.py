@@ -728,6 +728,21 @@ class TestVatControls(ERPNextTestSuite):
 		too_much = self.controls(collected=[acquisition], manual=[{"line_code": "17", "tax_amount": 50}])
 		self.assert_failed(too_much, "line_17")
 
+		# 2 EUR of acquisitions carry 0.40 EUR of VAT: line 17 rounds to zero
+		small = {"tax_rate": 20.0, "taxable_amount": 2.2, "tax_amount": 0.44, "autoliquidation": True}
+		self.assertEqual(self.controls(collected=[small])["line_17"]["status"], "Passed")
+
+	def test_vat_on_receipts_needs_a_collected_suspense_account(self):
+		from erpnext.regional.france.vat_controls import _check_receipts_basis
+
+		def declaration(exigibility, suspense):
+			return frappe._dict(exigibility=exigibility, vat_account_map={"Collected suspense": suspense})
+
+		flagged = _check_receipts_basis(declaration("Encaissements", []))
+		self.assertEqual((flagged["status"], flagged["level"]), ("Failed", "Warning"))
+		self.assertIsNone(_check_receipts_basis(declaration("Encaissements", ["44574 - TVA en attente"])))
+		self.assertIsNone(_check_receipts_basis(declaration("Débits", [])))
+
 	def test_a_share_above_its_line_blocks(self):
 		controls = self.controls(manual=[{"line_code": "24", "tax_amount": 500}])
 		self.assert_failed(controls, "shares")
@@ -2694,6 +2709,43 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 		self.assertEqual(flt(row["ledger_turnover"], 2), 1400.0)
 		self.assertEqual(flt(row["difference"], 2), -400.0)
 
+	def test_the_vat_status_report_reads_a_return_filed_before_the_lines_of_the_form(self):
+		from erpnext.regional.report.vat_status.vat_status import execute
+
+		self.collect_vat("2025-03-10", 200)
+		self.deduct_vat("2025-03-12", 50)
+		march = self.make_declaration("2025-03-01", submit=True)
+		# a return of the first version kept its VAT per account, not the lines of the form
+		frappe.db.delete("VAT Declaration Line", {"parent": march.name})
+		march.db_set(
+			{
+				"collected_total": 0,
+				"deductible_total": 0,
+				"net_due": 0,
+				"credit_carried_out": 0,
+				"collected_tax_amount": 200,
+				"deductible_tax_amount": 50,
+				# keyed by the account name of then: the account number still tells its role
+				"collected_tax_details": frappe.as_json(
+					{
+						"445720 - Ancien nom - _X": {"20.0": {"taxable_amount": 1000, "tax_amount": 200}},
+						"4452 - TVA due intracommunautaire - _X": {
+							"20.0": {"taxable_amount": 300, "tax_amount": 60}
+						},
+					}
+				),
+			}
+		)
+
+		filters = frappe._dict(company=self.company, from_date="2025-01-01", to_date="2025-04-30")
+		row = next(row for row in execute(filters)[1] if row.get("declaration") == march.name)
+		self.assertEqual(flt(row["collected_total"], 2), 200.0)
+		self.assertEqual(flt(row["declared_net"], 2), 150.0)
+		self.assertEqual(flt(row["difference"], 2), 0.0)
+
+		filters.view = "Turnover reconciliation"
+		self.assertEqual(flt(execute(filters)[1][0]["taxed_sales"], 2), 1000.0)
+
 	def test_a_return_prints_on_its_cerfa_form(self):
 		import io
 
@@ -2877,6 +2929,56 @@ class TestFranceTaxDeclarationPreparation(FrenchCompanyTestCase):
 			"File", {"attached_to_name": declaration.name, "file_name": ["like", "%.xml"]}
 		).get_content()
 		self.assertEqual(ElementTree.fromstring(xml).find("payment").get("amount"), "200")
+
+	def test_a_ca3_leaves_the_instalments_of_the_simplified_regime_to_the_ca12(self):
+		# instalments paid under the simplified regime, still waiting for the CA12 of their year
+		instalment = self.account("44581")
+		self.make_journal_entry("2025-03-20", [(instalment, 1500, 0), (self.bank_account(), 0, 1500)])
+		self.collect_vat("2025-04-10", 200)
+
+		declaration = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(declaration.net_due, 2), 200.0)
+		self.assertNotIn("21", {row.line_code for row in declaration.lines if flt(row.tax_amount)})
+		controls = self.controls(declaration)
+		self.assertEqual(controls["instalments"]["status"], "Failed")
+		self.assertEqual(controls["instalments"]["level"], "Warning")
+		self.assertIn(instalment, controls["instalments"]["detail"])
+
+		# the return entry leaves them on their account
+		declaration.submit()
+		journal_entry = frappe.get_doc("Journal Entry", declaration.make_return_journal_entry())
+		self.assertNotIn(instalment, {row.account for row in journal_entry.accounts})
+
+	def test_vat_cleared_by_hand_is_not_activity(self):
+		general = self.account("4450") or (
+			frappe.get_doc(
+				{
+					"doctype": "Account",
+					"account_name": "État - taxes sur le chiffre d'affaires",
+					"account_number": "4450",
+					"parent_account": frappe.db.get_value("Account", self.account("4452"), "parent_account"),
+					"company": self.company,
+				}
+			)
+			.insert()
+			.name
+		)
+		self.collect_vat("2025-04-10", 200)
+		self.deduct_vat("2025-04-12", 50)
+		# a balance cleared against 445, and cents written off on 658
+		self.make_journal_entry("2025-04-20", [(self.account("445720"), 30, 0), (general, 0, 30)])
+		self.make_journal_entry(
+			"2025-04-21", [(self.account("6580"), 0.9, 0), (self.account("445620"), 0, 0.9)]
+		)
+		# VAT moved from one VAT account to another is a reclassification: it stays activity
+		reclassification = self.make_journal_entry(
+			"2025-04-22", [(self.account("445620"), 10, 0), (self.account("44566"), 0, 10)]
+		)
+
+		declaration = self.make_declaration("2025-04-01")
+		self.assertEqual(flt(declaration.collected_total), 200.0)
+		self.assertEqual(flt(declaration.deductible_total), 50.0)
+		self.assertIn(reclassification.name, {row.voucher_no for _side, row in declaration.get_detail_rows()})
 
 	def test_a_refund_request_is_filed_with_the_return(self):
 		from xml.etree import ElementTree
