@@ -1,0 +1,110 @@
+{
+ "title": "Régimes des déclarations de biens (EMEBI et état récapitulatif TVA)",
+ "sources": [
+  "Notice EMEBI 2026 (version du 19 décembre 2025)",
+  "Fiche état récapitulatif TVA (douane.gouv.fr)"
+ ],
+ "notes": [
+  "Official French labels kept as data: they are not UI strings and are not translated.",
+  "declarations: emebi = enquête mensuelle statistique sur les échanges de biens intra-UE; ertva = état récapitulatif TVA.",
+  "automated: Dokos v1 builds the lines of the régime from the ledger; otherwise the régime is declared by hand on the portal.",
+  "has_value: false for the call-off stock régimes, declared without a value."
+ ],
+ "unverified": [
+  "The labels of régimes 10 and 20 (call-off stock) are placeholders, to verify against the état récapitulatif TVA fiche.",
+  "The flow of régimes 10 and 20 is set to dispatch because the état récapitulatif TVA is a dispatch statement; to verify."
+ ],
+ "regimes": [
+  {
+   "code": "10",
+   "label": "Stock sous contrat d'appel (régime 10)",
+   "declarations": [
+    "ertva"
+   ],
+   "flow": "dispatch",
+   "has_value": false,
+   "automated": false
+  },
+  {
+   "code": "11",
+   "label": "Acquisitions intracommunautaires taxables en France",
+   "declarations": [
+    "emebi"
+   ],
+   "flow": "arrival",
+   "has_value": true,
+   "automated": true
+  },
+  {
+   "code": "19",
+   "label": "Autres introductions",
+   "declarations": [
+    "emebi"
+   ],
+   "flow": "arrival",
+   "has_value": true,
+   "automated": true
+  },
+  {
+   "code": "20",
+   "label": "Stock sous contrat d'appel (régime 20)",
+   "declarations": [
+    "ertva"
+   ],
+   "flow": "dispatch",
+   "has_value": false,
+   "automated": false
+  },
+  {
+   "code": "21",
+   "label": "Livraisons intracommunautaires exonérées en France et taxables dans l'État membre d'arrivée",
+   "declarations": [
+    "emebi",
+    "ertva"
+   ],
+   "flow": "dispatch",
+   "has_value": true,
+   "automated": true
+  },
+  {
+   "code": "25",
+   "label": "Régularisation commerciale : minoration de valeur",
+   "declarations": [
+    "ertva"
+   ],
+   "flow": "dispatch",
+   "has_value": true,
+   "automated": true
+  },
+  {
+   "code": "26",
+   "label": "Régularisation commerciale : majoration de valeur",
+   "declarations": [
+    "ertva"
+   ],
+   "flow": "dispatch",
+   "has_value": true,
+   "automated": true
+  },
+  {
+   "code": "29",
+   "label": "Autres expéditions",
+   "declarations": [
+    "emebi"
+   ],
+   "flow": "dispatch",
+   "has_value": true,
+   "automated": true
+  },
+  {
+   "code": "31",
+   "label": "Refacturation dans le cadre d'une opération triangulaire",
+   "declarations": [
+    "ertva"
+   ],
+   "flow": "dispatch",
+   "has_value": true,
+   "automated": false
+  }
+ ]
+}

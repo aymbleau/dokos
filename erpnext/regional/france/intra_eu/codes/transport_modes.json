@@ -1,0 +1,47 @@
+{
+ "title": "Mode de transport (EMEBI)",
+ "sources": [
+  "Notice EMEBI 2026 (version du 19 décembre 2025)"
+ ],
+ "notes": [
+  "Official French labels kept as data: they are not UI strings and are not translated.",
+  "Code 6 does not exist in the list."
+ ],
+ "unverified": [
+  "The wording of the labels is to verify against the EMEBI notice 2026."
+ ],
+ "transport_modes": [
+  {
+   "code": "1",
+   "label": "Transport maritime"
+  },
+  {
+   "code": "2",
+   "label": "Transport par chemin de fer"
+  },
+  {
+   "code": "3",
+   "label": "Transport par route"
+  },
+  {
+   "code": "4",
+   "label": "Transport par air"
+  },
+  {
+   "code": "5",
+   "label": "Envois postaux"
+  },
+  {
+   "code": "7",
+   "label": "Installations de transport fixes"
+  },
+  {
+   "code": "8",
+   "label": "Transport par navigation intérieure"
+  },
+  {
+   "code": "9",
+   "label": "Propulsion propre"
+  }
+ ]
+}
