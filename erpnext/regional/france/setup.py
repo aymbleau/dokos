@@ -13,6 +13,11 @@ from erpnext.regional.france.chart_of_accounts import (  # @dokos
 	FRENCH_CHARTS,
 	default_account_numbers,
 )
+from erpnext.regional.france.intra_eu.scope import (  # @dokos
+	DES_EXCLUSION_OTHER,
+	DES_EXCLUSIONS,
+	NATURES,
+)
 from erpnext.regional.france.journal_entry_templates import (  # @dokos
 	create_default_journal_entry_templates,
 )
@@ -68,6 +73,10 @@ def make_custom_fields(update=True):
 	__ = _("Opening Entries Journal")
 	__ = _("Result Account (Profit)")
 	__ = _("Result Account (Loss)")
+	__ = _("Intra-EU Declarations")
+	__ = _("Intra-EU Nature")
+	__ = _("DES Exclusion")
+	__ = _("DES Exclusion Note")
 
 	invoice_item_fields = [
 		dict(
@@ -198,6 +207,7 @@ def make_custom_fields(update=True):
 				translatable=0,
 			),
 		],
+		"Item": get_intra_eu_item_fields(),
 		"Purchase Invoice Item": invoice_item_fields,
 		"Sales Order Item": invoice_item_fields,
 		"Delivery Note Item": invoice_item_fields,
@@ -284,6 +294,52 @@ def make_custom_fields(update=True):
 		],
 	}
 	create_custom_fields(custom_fields, ignore_validate=frappe.flags.in_patch, update=update)  # type: ignore
+
+
+def get_intra_eu_item_fields() -> list[dict]:
+	"""The Item fields that place an item in the intra-EU declarations (DES, état récapitulatif TVA,
+	EMEBI). Read by :mod:`erpnext.regional.france.intra_eu.scope`."""
+	return [
+		dict(
+			fieldname="france_intra_eu_section",
+			label="Intra-EU Declarations",
+			fieldtype="Section Break",
+			insert_after="customs_tariff_number",
+			collapsible=1,
+		),
+		dict(
+			fieldname="france_intra_eu_nature",
+			label="Intra-EU Nature",
+			fieldtype="Select",
+			options="\n" + "\n".join(NATURES),
+			insert_after="france_intra_eu_section",
+			description="Empty: stock items are goods, the other items are services.",
+			translatable=0,
+		),
+		dict(
+			fieldname="france_des_exclusion",
+			label="DES Exclusion",
+			fieldtype="Select",
+			options="\n" + "\n".join(DES_EXCLUSIONS),
+			insert_after="france_intra_eu_nature",
+			description="A service of this category is never declared in the DES.",
+			translatable=0,
+		),
+		dict(
+			fieldname="france_intra_eu_column_break",
+			fieldtype="Column Break",
+			insert_after="france_des_exclusion",
+		),
+		dict(
+			fieldname="france_des_exclusion_note",
+			label="DES Exclusion Note",
+			fieldtype="Small Text",
+			insert_after="france_intra_eu_column_break",
+			depends_on="eval:doc.france_des_exclusion",
+			mandatory_depends_on=f"eval:doc.france_des_exclusion=='{DES_EXCLUSION_OTHER}'",
+			translatable=0,
+		),
+	]
 
 
 def add_custom_roles_for_reports():
