@@ -12,14 +12,16 @@ lines do not carry is read here, once per refresh, in a few bounded queries:
 - the draft Sales Invoices of the month with an intra-EU category;
 - the submitted Sales Invoices of the month without VAT and without an intra-EU category, with
   the country and the VAT number of their customer: the control decides which ones look
-  intra-EU.
+  intra-EU;
+- the reconciliation with the VAT return stored at the last preparation
+  (:mod:`erpnext.regional.france.intra_eu.reconciliation`).
 """
 
 import frappe
 from frappe.query_builder.functions import Sum
 from frappe.utils import getdate
 
-from erpnext.regional.france.intra_eu import catalogue, scope, sources
+from erpnext.regional.france.intra_eu import catalogue, reconciliation, scope, sources
 from erpnext.regional.france.vat_lines import CLASS_DOMESTIC
 
 INVOICE = "Sales Invoice"
@@ -36,6 +38,7 @@ def get_ledger_facts(doc) -> dict:
 		"shipping_rows": sources.get_shipping_charge_rows(included),
 		"statements_end": catalogue.get_statements_end(),
 		"today": getdate(),
+		"reconciliation": reconciliation.get_detail(doc),
 	}
 	if doc.period_start and doc.period_end:
 		facts["draft_invoices"] = get_draft_invoices(doc.company, doc.period_start, doc.period_end)

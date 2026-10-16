@@ -25,7 +25,7 @@ from erpnext.regional.france.controls import (
 	STATUS_FAILED,
 	sort_controls,
 )
-from erpnext.regional.france.intra_eu import catalogue, declaration_summary, scope
+from erpnext.regional.france.intra_eu import catalogue, declaration_summary, reconciliation_view, scope
 
 #: French amounts: a space between thousands, a comma before the cents.
 NUMBER_FORMAT = "# ###,##"
@@ -264,15 +264,41 @@ def get_control(row: dict) -> frappe._dict:
 
 
 def get_reconciliation(doc) -> frappe._dict:
-	"""The declared amount against the VAT return. Empty rows until a return is linked."""
-	if not doc.vat_return:
-		return frappe._dict(rows=[], note=_("The declaration is not reconciled with a VAT return yet."))
-	rows = [
-		(_("Declared Amount"), euros(doc.total_value), False),
-		(_("VAT Return {0}").format(doc.vat_return), money(doc.ca3_reference_amount), False),
-		(_("Difference"), money(doc.reconciliation_delta), True),
-	]
-	return frappe._dict(rows=rows, note=(doc.reconciliation_note or "").strip())
+	"""The declared amount against the VAT returns that declared its invoices, then one row per
+	VAT return and the invoices whose base differs. No rows before an invoice is in a return."""
+	view = reconciliation_view.get_view(doc)
+	if not view or not view["lines"]:
+		note = (view or {}).get("note") or _("The declaration is not reconciled with a VAT return yet.")
+		return frappe._dict(rows=[], returns=[], differences=[], note=note)
+	return frappe._dict(
+		rows=[(line["label"], money(line["amount"]), line["total"]) for line in view["lines"]],
+		returns=[get_return_row(row) for row in view["returns"]],
+		differences=[get_difference_row(row) for row in view["differences"]],
+		note=view["note"].strip(),
+	)
+
+
+def get_return_row(row: dict) -> frappe._dict:
+	return frappe._dict(
+		vat_return=row["vat_return"],
+		period=_("{0} to {1}").format(date(row["period_start"]), date(row["period_end"])),
+		invoice_count=row["invoice_count"],
+		ca3_base=money(row["ca3_base"]),
+		declared=money(row["declared"]),
+		difference=money(row["difference"]),
+		outside_scope=money(row["outside_scope"]) if row["outside_scope"] else "",
+	)
+
+
+def get_difference_row(row: dict) -> frappe._dict:
+	return frappe._dict(
+		invoice=row["invoice"],
+		vat_return=row["vat_return"],
+		line=row["line"] or "",
+		ca3_base=money(row["ca3_base"]),
+		declared=money(row["declared"]),
+		difference=money(row["difference"]),
+	)
 
 
 def get_footer(doc) -> str:
