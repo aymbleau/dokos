@@ -96,6 +96,27 @@ class TestSupportIndex(ERPNextTestSuite):
 			"Results not ordered by page-view count descending",
 		)
 
+	def test_login_required_articles_hidden_for_anonymous(self):
+		# A login-gated article that is heavily viewed must NOT surface for anonymous
+		# (Guest) visitors. The port had dropped the `login_required = 0` predicate,
+		# leaking gated content into the public favorites widget.
+		category = self.make_help_category()
+		route_gated = "support-gated-" + random_string(10)
+		self.make_help_article(
+			category,
+			route_gated,
+			"Gated Article",
+			"<p>Members only</p>",
+			login_required=1,
+		)
+		self.seed_page_views(route_gated, 5)
+
+		anon_routes = [row.route for row in get_favorite_articles_by_page_view(logged_in=False)]
+		self.assertNotIn(route_gated, anon_routes, "login-gated article leaked to anonymous favorites")
+
+		logged_in_routes = [row.route for row in get_favorite_articles_by_page_view(logged_in=True)]
+		self.assertIn(route_gated, logged_in_routes, "login-gated article hidden from logged-in favorites")
+
 	def test_mixed_case_route_is_matched_and_counted(self):
 		"""A route stored with capitals must still find the views recorded against it."""
 		category = self.make_help_category()
@@ -105,7 +126,7 @@ class TestSupportIndex(ERPNextTestSuite):
 		name = self.make_help_article(category, route, "Mixed Case Route", "<p>Mixed</p>")
 		self.seed_page_views(route, 4)
 
-		by_name = {row.name: row for row in get_favorite_articles_by_page_view()}
+		by_name = {row.name: row for row in get_favorite_articles_by_page_view(logged_in=True)}
 
 		self.assertIn(name, by_name, "article with a mixed-case route was dropped")
 		self.assertEqual(by_name[name]["count"], 4)
@@ -121,7 +142,7 @@ class TestSupportIndex(ERPNextTestSuite):
 		self.seed_page_views(route, 2)
 		self.seed_page_views(route.upper(), 5)
 
-		by_name = {row.name: row for row in get_favorite_articles_by_page_view()}
+		by_name = {row.name: row for row in get_favorite_articles_by_page_view(logged_in=True)}
 
 		self.assertEqual(by_name[name_lower]["count"], 2)
 		self.assertEqual(by_name[name_upper]["count"], 5)
@@ -135,7 +156,7 @@ class TestSupportIndex(ERPNextTestSuite):
 		self.seed_page_views(route, 2)
 		self.seed_page_views("support-ghost-" + random_string(10), 50)
 
-		results = get_favorite_articles_by_page_view()
+		results = get_favorite_articles_by_page_view(logged_in=True)
 		by_name = {row.name: row for row in results}
 
 		self.assertIn(name, by_name)
@@ -149,7 +170,7 @@ class TestSupportIndex(ERPNextTestSuite):
 		route = "support-unviewed-" + random_string(10)
 		name = self.make_help_article(category, route, "Unviewed Article", "<p>Unviewed</p>")
 
-		names = [row.name for row in get_favorite_articles_by_page_view()]
+		names = [row.name for row in get_favorite_articles_by_page_view(logged_in=True)]
 
 		self.assertNotIn(name, names)
 
@@ -167,7 +188,7 @@ class TestSupportIndex(ERPNextTestSuite):
 			self.seed_page_views(route, 20 - index)
 			expected.append(name)
 
-		results = get_favorite_articles_by_page_view()
+		results = get_favorite_articles_by_page_view(logged_in=True)
 
 		self.assertEqual(len(results), FAVORITE_ARTICLE_LIMIT)
 		self.assertEqual([row.name for row in results], expected[:FAVORITE_ARTICLE_LIMIT])

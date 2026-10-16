@@ -12,7 +12,8 @@ def get_context(context):
 	context.greeting_subtitle = setting.greeting_subtitle
 
 	# Support content
-	favorite_articles = get_favorite_articles_by_page_view()
+	logged_in = frappe.session.user != "Guest"
+	favorite_articles = get_favorite_articles_by_page_view(logged_in)
 	if len(favorite_articles) < FAVORITE_ARTICLE_LIMIT:
 		name_list = []
 		if favorite_articles:
@@ -33,18 +34,18 @@ def get_context(context):
 			favorite_articles.append(record)
 
 	context.favorite_article_list = get_favorite_articles(favorite_articles)
-	context.help_article_list = get_help_article_list()
+	context.help_article_list = get_help_article_list(logged_in)
 
 
-def get_favorite_articles_by_page_view():
+def get_favorite_articles_by_page_view(logged_in):
 	"""Return the most-viewed published Help Articles, most viewed first."""
 	# Web Page View lives in the log database, so it cannot be joined to Help Article
-	published = frappe.get_all(
-		"Help Article",
-		fields=["name", "route"],
-		filters={"published": 1, "route": ("is", "set")},
-		limit=0,
-	)
+	filters = {"published": 1, "route": ("is", "set")}
+	if not logged_in:
+		# anonymous visitors must not see login-gated articles in the favorites widget
+		filters["login_required"] = 0
+
+	published = frappe.get_all("Help Article", fields=["name", "route"], filters=filters, limit=0)
 	if not published:
 		return []
 

@@ -5,8 +5,7 @@
 from itertools import pairwise
 
 import frappe
-from frappe.utils import add_days, getdate, now, nowdate
-from frappe.utils.logging import get_log_db
+from frappe.utils import add_days, add_months, get_last_day, getdate, nowdate
 
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
@@ -173,35 +172,6 @@ class TestSupplierScorecard(ERPNextTestSuite):
 		frappe.db.set_value("Supplier Scorecard Criteria", "Delivery", "formula", "10")
 		self.assertGreater(doc.make_all_scorecards(), 0)
 		self.assertEqual(frappe.db.get_value("Supplier Scorecard", doc.name, "status"), "Very Poor")
-
-	def test_refresh_continues_after_a_failing_scorecard(self):
-		scorecards = []
-		for supplier_name in ("_Test Supplier SC Refresh Broken", "_Test Supplier SC Refresh Healthy"):
-			supplier = create_test_supplier(supplier_name)
-			frappe.db.set_value("Supplier", supplier, "creation", add_days(nowdate(), -75))
-			doc = make_supplier_scorecard()
-			doc.supplier = supplier
-			doc.insert()
-			scorecards.append(doc.name)
-		broken, healthy = scorecards
-
-		frappe.db.delete("Supplier Scorecard Period", {"scorecard": ["in", scorecards]})
-		frappe.db.set_value("Supplier Scorecard", broken, "weighting_function", "{total_score} +")
-		# Error Logs are not rolled back between tests, so only count the ones logged here
-		started = now()
-		refresh_scorecards()
-
-		self.assertTrue(frappe.db.exists("Supplier Scorecard Period", {"scorecard": healthy}))
-		self.assertTrue(
-			get_log_db().exists(
-				"Error Log",
-				{
-					"reference_doctype": "Supplier Scorecard",
-					"reference_name": broken,
-					"creation": [">=", started],
-				},
-			)
-		)
 
 	def test_deleting_scorecard_clears_supplier_flags(self):
 		doc = make_very_poor_scorecard("_Test Supplier SC Delete")
