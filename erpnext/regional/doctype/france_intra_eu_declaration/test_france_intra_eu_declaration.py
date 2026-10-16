@@ -80,7 +80,7 @@ class TestIntraEuControls(ERPNextTestSuite):
 			"declaration_kind": "DES",
 			"declarant_vat_number": COMPANY_VAT,
 			"declaration_lines": [
-				{"partner_vat": "DE123456789", "regime": None, "value": 10, "rounded_to_zero": 0}
+				{"partner_vat": "DE123456788", "regime": None, "value": 10, "rounded_to_zero": 0}
 			],
 			"computation_lines": [],
 			**values,
@@ -114,7 +114,7 @@ class TestIntraEuControls(ERPNextTestSuite):
 		self.assertEqual(self.failed(context), {})
 
 	def test_a_negative_goods_line_blocks(self):
-		lines = [{"partner_vat": "DE123456789", "regime": "21", "value": -5, "rounded_to_zero": 0}]
+		lines = [{"partner_vat": "DE123456788", "regime": "21", "value": -5, "rounded_to_zero": 0}]
 		context = self.context(
 			declaration_kind="ERTVA",
 			declarant_siret=COMPANY_SIRET,
@@ -128,7 +128,7 @@ class TestIntraEuControls(ERPNextTestSuite):
 	def test_rounded_to_zero_and_missing_vat_numbers(self):
 		context = self.context(
 			declaration_lines=[
-				{"partner_vat": "DE123456789", "value": 10, "rounded_to_zero": 0},
+				{"partner_vat": "DE123456788", "value": 10, "rounded_to_zero": 0},
 				{"partner_vat": "AT123", "value": 0, "rounded_to_zero": 1},
 			],
 			computation_lines=[
@@ -151,7 +151,7 @@ class TestFranceIntraEuDeclaration(FrenchCompanyTestCase):
 		super().setUp()
 		frappe.db.set_value("Company", self.company, "tax_id", COMPANY_VAT)
 		frappe.clear_document_cache("Company", self.company)
-		self.customer, self.address = make_eu_customer("_Test Kunde GmbH", "DE 123 456 789", "Germany")
+		self.customer, self.address = make_eu_customer("_Test Kunde GmbH", "DE 123 456 788", "Germany")
 
 	def sell(self, items, posting_date="2026-03-10", customer=None, address=None):
 		return make_eu_sales_invoice(
@@ -242,7 +242,7 @@ class TestFranceIntraEuDeclaration(FrenchCompanyTestCase):
 		)
 		self.assertEqual(len(des.declaration_lines), 1)
 		line = des.declaration_lines[0]
-		self.assertEqual((line.line_number, line.partner_vat, line.value), (1, "DE123456789", 350))
+		self.assertEqual((line.line_number, line.partner_vat, line.value), (1, "DE123456788", 350))
 		self.assertEqual(line.party, self.customer)
 		self.assertEqual(line.computation_count, 3)
 		self.assertEqual((des.line_count, des.total_value, des.excluded_count), (1, 350, 0))
@@ -252,7 +252,7 @@ class TestFranceIntraEuDeclaration(FrenchCompanyTestCase):
 		self.assertEqual([row.source_name for row in ertva.computation_lines], [mixed.name])
 		self.assertEqual(
 			[(row.partner_vat, row.regime, row.value) for row in ertva.declaration_lines],
-			[("DE123456789", "21", 1000)],
+			[("DE123456788", "21", 1000)],
 		)
 
 	def test_a_row_without_vat_number_is_excluded_and_blocks_the_file(self):
@@ -339,7 +339,7 @@ class TestFranceIntraEuDeclaration(FrenchCompanyTestCase):
 		self.assertEqual(doc.file_hash, archive.sha256_bytes(content))
 		self.assertEqual(doc.num_des, "202603")
 		self.assertTrue(doc.content_fingerprint)
-		self.assertIn(b"<partner_des>DE123456789</partner_des>", content)
+		self.assertIn(b"<partner_des>DE123456788</partner_des>", content)
 		self.assertIn(b"<valeur>1500</valeur>", content)
 
 		doc.submit()
