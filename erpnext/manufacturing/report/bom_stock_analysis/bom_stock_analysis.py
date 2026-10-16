@@ -213,9 +213,18 @@ def get_stock_qty_by_item(filters):
 				.where((wh.lft >= warehouse_details.lft) & (wh.rgt <= warehouse_details.rgt))
 			)
 		else:
-			bin_subquery = bin_subquery.where(bin.warehouse == filters.get("warehouse"))
+			query = query.where(bin.warehouse == filters.get("warehouse"))
+	else:
+		query = query.where(bin.warehouse.isin(get_permitted_warehouses(filters.get("bom"))))
 
 	return bin_subquery.groupby(bin.item_code)
+
+
+def get_permitted_warehouses(bom):
+	company = frappe.db.get_value("BOM", bom, "company", cache=True)
+	return frappe.qb.get_query(
+		"Warehouse", fields=["name"], filters={"company": company}, ignore_permissions=False
+	)
 
 
 def get_bom_data(filters):
