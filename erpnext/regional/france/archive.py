@@ -12,6 +12,7 @@ A declaration attaches the files it produced (data file, facsimile) and keeps fi
 
 import hashlib
 import json
+from pathlib import Path
 
 import frappe
 
@@ -59,7 +60,6 @@ def get_attached_file_hash(file_url: str) -> str | None:
 	if not name:
 		return None
 	try:
-		with open(frappe.get_doc("File", name).get_full_path(), "rb") as f:
-			return sha256_bytes(f.read())
+		return sha256_bytes(Path(frappe.get_doc("File", name).get_full_path()).read_bytes())
 	except FileNotFoundError:
 		return None
