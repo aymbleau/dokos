@@ -140,35 +140,13 @@ class PaymentRequest(Document):
 			self.status = "Draft"
 		self.set_payment_request_type()
 		self.validate_reference_document()
+		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+		ref_doc.check_permission("read")
+		self.validate_reference_company(ref_doc)
 		self.validate_against_payment_reference()
-		self.validate_payment_request_amount()
-		if self.payment_request_type == "Inward":
-			self.set_customer()
-			self.set_payment_gateway_from_mode_of_payment()
-			if (
-				self.payment_gateway
-				and not self.payment_url  # @dokos
-				and not _is_v2_gateway(self.payment_gateway)
-				and self.get("payment_channel") != "Phone"
-			):
-				self.set_payment_url()
-
-		if self.payment_request_type == "Outward":
-			self.set_supplier()
-
-		if self.email_template and not self.message:
-			self.set_message_from_template()
-
-		self.get_subscription_reference()  # @dokos
-
-	def set_payment_request_type(self):
-		self.payment_request_type = "Inward"
-		if self.reference_doctype in [
-			*frappe.get_hooks("advance_payment_payable_doctypes"),
-			"Purchase Invoice",
-		]:  # @dokos
-			self.payment_request_type = "Outward"
-			self.mute_email = True
+		self.validate_payment_request_amount(ref_doc)
+		# self.validate_currency()
+		self.validate_subscription_details()
 
 	def validate_against_payment_reference(self):
 		if not self.payment_reference:
@@ -192,7 +170,19 @@ class PaymentRequest(Document):
 		if not self.reference_doctype or not self.reference_name:
 			frappe.throw(_("To create a Payment Request reference document is required"))
 
-	def validate_payment_request_amount(self):
+	def validate_reference_company(self, ref_doc):
+		if self.company != ref_doc.company:
+			frappe.throw(
+				_("Company {0} does not match the company {1} of {2} {3}").format(
+					frappe.bold(self.company),
+					frappe.bold(ref_doc.company),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Company"),
+			)
+
+	def validate_payment_request_amount(self, ref_doc):
 		if self.payment_reference:
 			return
 		if self.grand_total == 0:
@@ -201,7 +191,6 @@ class PaymentRequest(Document):
 				title=_("Invalid Amount"),
 			)
 
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 		if not hasattr(ref_doc, "order_type") or ref_doc.order_type != "Shopping Cart":
 			ref_amount = get_amount(ref_doc, self.get_payment_account())  # @dokos
 			if not ref_amount:

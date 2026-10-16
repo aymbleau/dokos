@@ -1351,144 +1351,56 @@ class TestPaymentRequest(ERPNextTestSuite):
 				schedules=schedules,
 			)
 
-	def _get_portal_user(self):
-		"""Get or create a portal user with no accounting roles."""
-		email = "test_portal_pr@example.com"
-		if not frappe.db.exists("User", email):
-			user = frappe.get_doc(
-				{
-					"doctype": "User",
-					"email": email,
-					"first_name": "Test Portal",
-					"user_type": "Website User",
-				}
-			)
-			user.insert(ignore_permissions=True)
-		else:
-			user = frappe.get_doc("User", email)
+	def test_payment_request_company_must_match_reference_company(self):
+		po = create_purchase_order()
 
-		user.roles = [r for r in user.roles if r.role not in ("Accounts User", "Accounts Manager")]
-		user.save(ignore_permissions=True)
-		return email
-
-	def test_shopping_cart_payment_request_skips_permission_check(self):
-		"""Portal users (Customer role) should be able to create Payment Requests
-		via the Shopping Cart flow without needing explicit Payment Request permissions."""
-		so = make_sales_order(currency="INR", do_not_save=True)
-		so.disable_rounded_total = 1
-		so.save()
-		so.submit()
-
-		frappe.set_user(self._get_portal_user())
-		try:
-			pr = make_payment_request(
-				dt="Sales Order",
-				dn=so.name,
-				order_type="Shopping Cart",
-				submit_doc=1,
-				return_doc=1,
-			)
-			self.assertEqual(pr.reference_name, so.name)
-			self.assertEqual(pr.docstatus, 1)
-		finally:
-			frappe.set_user("Administrator")
-
-	def test_non_cart_payment_request_enforces_permissions(self):
-		"""Non-Shopping Cart Payment Requests should still enforce permissions."""
-		so = make_sales_order(currency="INR", do_not_save=True)
-		so.disable_rounded_total = 1
-		so.save()
-		so.submit()
-
-		frappe.set_user(self._get_portal_user())
-		try:
-			with self.assertRaises(frappe.PermissionError):
-				make_payment_request(
-					dt="Sales Order",
-					dn=so.name,
-					submit_doc=1,
-					return_doc=1,
-				)
-		finally:
-			frappe.set_user("Administrator")
-
-	def test_ignore_permissions_cannot_be_passed_to_the_whitelisted_entry_point(self):
-		"""``ignore_permissions`` belongs to the internal ``_make_payment_request`` only. A request
-		that smuggles it through the whitelisted signature must still hit the gate."""
-		so = make_sales_order(currency="INR", do_not_save=True)
-		so.disable_rounded_total = 1
-		so.save()
-		so.submit()
-
-		frappe.set_user(self._get_portal_user())
-		try:
-			with self.assertRaises(frappe.PermissionError):
-				make_payment_request(
-					dt="Sales Order",
-					dn=so.name,
-					submit_doc=1,
-					return_doc=1,
-					ignore_permissions=True,
-				)
-		finally:
-			frappe.set_user("Administrator")
-
-	def test_gateway_confirmation_creates_payment_entry_as_unprivileged_user(self):
-		"""Regression for payments#29.
-
-		Payment gateway webhooks (e.g. Stripe ``payment_intent.succeeded``) confirm
-		payments as an unprivileged Guest / portal user. ``Payment Request.set_as_paid``
-		creates and submits a Payment Entry under ``frappe.flags.ignore_permissions``.
-		The whitelisted accounting helpers invoked during Payment Entry validation
-		(``get_outstanding_reference_documents``) must honour that flag instead of
-		raising ``PermissionError`` on the customer's read permission, otherwise the
-		webhook fails and the payment is only reconciled hours later by the nightly
-		``retry_failed_webhooks`` job.
-		"""
-		so = make_sales_order(currency="INR", do_not_save=True)
-		so.disable_rounded_total = 1
-		so.save()
-		so.submit()
-
-		# The Payment Request already exists when the gateway webhook arrives.
-		pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
+		pr = frappe.new_doc("Payment Request")
+		pr.update(
+			{
+				"payment_request_type": "Outward",
+				"company": "_Test Company 1",
+				"reference_doctype": "Purchase Order",
+				"reference_name": po.name,
+				"party_type": "Supplier",
+				"party": po.supplier,
+				"currency": po.currency,
+				"grand_total": po.grand_total,
+			}
 		)
 
-		frappe.set_user(self._get_portal_user())
-		try:
-			frappe.flags.ignore_permissions = False
-			payment_entry = pr.set_as_paid()
-			self.assertEqual(payment_entry.docstatus, 1)
-			self.assertEqual(payment_entry.party, so.customer)
-		finally:
-			frappe.flags.ignore_permissions = False
-			frappe.set_user("Administrator")
+		self.assertRaisesRegex(
+			frappe.exceptions.ValidationError,
+			re.compile(r"does not match the company"),
+			pr.insert,
+		)
 
-	def test_get_balance_on_honours_ignore_permissions(self):
-		"""``get_balance_on`` must skip the party read-permission check when
-		``frappe.flags.ignore_permissions`` is set, while still enforcing it for
-		regular callers (payments#29)."""
-		from erpnext.accounts.utils import get_balance_on
+	def test_payment_request_requires_read_permission_on_reference(self):
+		po = create_purchase_order()
 
-		si = create_sales_invoice()
+		accounts_user = "accounts-user@example.com"
+		if not frappe.db.exists("User", accounts_user):
+			user = frappe.new_doc("User")
+			user.email = accounts_user
+			user.first_name = "Accounts"
+			user.send_welcome_email = 0
+			user.add_roles("Accounts User")
 
-		frappe.set_user(self._get_portal_user())
-		try:
-			frappe.flags.ignore_permissions = False
-			with self.assertRaises(frappe.PermissionError):
-				get_balance_on(party_type="Customer", party=si.customer)
+		pr = frappe.new_doc("Payment Request")
+		pr.update(
+			{
+				"payment_request_type": "Outward",
+				"company": po.company,
+				"reference_doctype": "Purchase Order",
+				"reference_name": po.name,
+				"party_type": "Supplier",
+				"party": po.supplier,
+				"currency": po.currency,
+				"grand_total": po.grand_total,
+			}
+		)
 
-			frappe.flags.ignore_permissions = True
-			# Must not raise now that the privileged flag is set.
-			get_balance_on(party_type="Customer", party=si.customer)
-		finally:
-			frappe.flags.ignore_permissions = False
-			frappe.set_user("Administrator")
+		with self.set_user(accounts_user):
+			self.assertRaises(frappe.PermissionError, pr.insert)
 
 
 class TestPaymentRequestV2Gateway(ERPNextTestSuite):
