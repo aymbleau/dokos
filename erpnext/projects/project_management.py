@@ -188,7 +188,7 @@ def get_plan(
 		if ta.task:
 			planned_on_task.setdefault(ta.task, []).extend(assignees.get(ta.name, []))
 
-	# Tasks: planned budget on every task, rows only for tasks overlapping the range
+	# Tasks: planned budget on every task, rows for open tasks and tasks overlapping the range
 	employee_of_user = _employees_by_user(u for t in tasks for u in _assign_users(t._assign))
 	planned_hours = dict.fromkeys(project_names, 0.0)
 	tasks_by_project = {name: [] for name in project_names}
@@ -198,7 +198,8 @@ def get_plan(
 	parents = {t.parent_task for t in tasks if t.parent_task}
 	shown = set()
 	for t in tasks:
-		if not _overlaps(t.exp_start_date, t.exp_end_date, start, end):
+		# @dokos: an open task is listed whatever its dates, a completed one only in its range
+		if t.status == "Completed" and not _overlaps(t.exp_start_date, t.exp_end_date, start, end):
 			continue
 		node = t
 		while node and node.name not in shown:

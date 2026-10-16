@@ -36,10 +36,9 @@
 	--pm-ink-meta: color-mix(in oklch, var(--dk-ink-meta) 70%, var(--dk-ink));
 	--pm-ink-red: color-mix(in oklch, var(--dk-ink-red) 78%, var(--dk-ink-title));
 	--pm-focus: var(--dk-tone-blue);
-	// @dokos: the work of a task row (coverage) and the rail of its expected dates
+	// @dokos: the work of a task row (coverage)
 	--pm-cov-bg: color-mix(in oklch, var(--dk-tone-blue) 14%, var(--dk-surface));
 	--pm-cov-edge: color-mix(in oklch, var(--dk-tone-blue) 45%, var(--dk-surface));
-	--pm-rail: color-mix(in oklch, var(--dk-ink-meta) 55%, var(--dk-surface));
 }
 
 // -----------------------------------------------------------------------------
@@ -84,19 +83,12 @@
 		border: 1px solid var(--pm-strong-line);
 	}
 
-	// @dokos: the work of a task row and the rail of its expected dates
+	// @dokos: the work of a task row
 	&--coverage {
 		width: 16px;
 		height: 10px;
 		background: var(--pm-cov-bg);
 		box-shadow: inset 0 0 0 1px var(--pm-cov-edge);
-	}
-
-	&--rail {
-		width: 16px;
-		height: 4px;
-		border-radius: var(--dk-radius-full);
-		background: var(--pm-rail);
 	}
 }
 
@@ -479,25 +471,6 @@
 		border-color: var(--pm-strong-line) !important;
 		box-shadow: none;
 		color: var(--dk-ink) !important;
-	}
-
-	// @dokos: with the work drawn on the row, the task bar is only a rail of its expected
-	// dates, at the bottom of the row: still dragged and stretched to change them
-	.pm-task-bar.fc-event.pm-task-bar--rail {
-		height: 6px !important;
-		margin-top: 33px;
-		border: 0 !important;
-		border-radius: var(--dk-radius-full);
-		background: var(--pm-rail) !important;
-		box-shadow: none;
-
-		.fc-event-main {
-			padding: 0;
-		}
-
-		&:hover {
-			background: var(--pm-ink-meta) !important;
-		}
 	}
 
 	// @dokos: coverage segment of a task row: one cell per day (hours, first names on the
