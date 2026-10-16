@@ -90773,3 +90773,15 @@ msgstr "Le régime simplifié de TVA a pris fin le {0}. Déclarez les périodes 
 
 msgid "Switch to the quarterly CA3"
 msgstr "Passer à la CA3 trimestrielle"
+
+msgid "Parent Task {0} is not in Project {1}. Pick a group task of the same project."
+msgstr "La tâche parente {0} n'est pas dans le projet {1}. Choisissez une tâche de groupe du même projet."
+
+msgid "Invalid Parent Task"
+msgstr "Tâche parente invalide"
+
+msgid "Task {0} has child tasks in another project. Move them out of this group first."
+msgstr "La tâche {0} a des tâches enfants dans un autre projet. Retirez-les d'abord de ce groupe."
+
+msgid "Invalid Project"
+msgstr "Projet invalide"
