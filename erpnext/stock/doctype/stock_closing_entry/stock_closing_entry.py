@@ -186,21 +186,6 @@ class StockClosingEntry(Document):
 		self.set_status(save=True)
 		self.remove_stock_closing()
 
-	def validate_closed_period_lock(self):
-		pcv = frappe.db.get_value(
-			"Period Closing Voucher",
-			{"company": self.company, "docstatus": 1, "period_end_date": (">=", self.to_date)},
-			"name",
-		)
-
-		if pcv:
-			frappe.throw(
-				_(
-					"Stock Closing Entry {0} belongs to a closed accounting period. Cancel the Period Closing Voucher {1} first."
-				).format(self.name, get_link_to_form("Period Closing Voucher", pcv)),
-				title=_("Closed Period"),
-			)
-
 	def validate_later_closing_entry(self):
 		# A later closing is built on top of this one's balance, so cancelling this one would leave
 		# the later balance resting on figures that no longer exist.
