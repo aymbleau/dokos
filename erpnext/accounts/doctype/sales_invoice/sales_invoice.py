@@ -474,6 +474,7 @@ class SalesInvoice(SellingController):
 		# Unclaimed rows carry no tax so totals are unchanged; recompute to rebuild the
 		# item-wise tax detail buffer (persisted by process_item_wise_tax_details).
 		self.calculate_taxes_and_totals()
+
 	def validate_update_stock_for_pick_list_reference(self):
 		if self.update_stock or self.is_return:
 			return
@@ -1568,6 +1569,9 @@ class SalesInvoice(SellingController):
 			"timesheet_detail": time_log.name,
 			"activity_type": time_log.activity_type,
 			"description": time_log.description,
+			"from_time": time_log.from_time,
+			"to_time": time_log.to_time,
+			"project_name": time_log.project_name,
 		}
 
 	def get_billing_amount(self, time_log, exchange_rates: dict) -> float:
