@@ -60,7 +60,7 @@ DEFAULTS = frappe._dict(
 	vat_group_role=None,
 	vat_group_account=None,
 	# the intra-EU customs declarations: DES (services) and état récapitulatif TVA (goods)
-	des_enabled=1,
+	des_enabled=0,
 	ertva_enabled=0,
 	intra_eu_vies_policy="Blocking",
 	intra_eu_vies_max_age=30,

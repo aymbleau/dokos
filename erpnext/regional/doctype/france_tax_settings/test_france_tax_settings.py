@@ -143,7 +143,7 @@ class TestFranceTaxSettings(ERPNextTestSuite):
 	def test_get_settings_answers_the_customs_declarations_defaults(self):
 		settings = get_settings(COMPANY)
 
-		self.assertEqual((settings.des_enabled, settings.ertva_enabled), (1, 0))
+		self.assertEqual((settings.des_enabled, settings.ertva_enabled), (0, 0))
 		self.assertEqual(settings.intra_eu_vies_policy, "Blocking")
 		self.assertEqual(settings.intra_eu_vies_max_age, 30)
 		self.assertEqual(settings.intra_eu_filer_role, "Company")
