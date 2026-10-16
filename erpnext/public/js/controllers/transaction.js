@@ -3045,8 +3045,12 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			title: __("Select Items for Quality Inspection"),
 			size: "extra-large",
 			fields: fields,
-			primary_action: function (data) {
-				const selected_data = data.items.filter((item) => item?.__checked == 1);
+			primary_action: function (values) {
+				// @dokos: the Create button tracks the row selection (sync_create_btn below);
+				// keep the empty-selection guard and the missing-table fallback
+				const selected = (values.items || []).filter((item) => item?.__checked == 1);
+				if (!selected.length) return;
+
 				frappe.call({
 					method: "erpnext.controllers.stock_controller.make_quality_inspections",
 					args: {
