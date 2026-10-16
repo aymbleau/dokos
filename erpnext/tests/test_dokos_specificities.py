@@ -941,6 +941,8 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
   (behavioural on get_header_key; PR #60425 swapped the @dokos group_key lambda for
   upstream's SALES_ORDER_HEADER_FIELDS without company)
+- DN -> internal Purchase Receipt maps shipping_address_name -> shipping_address
+  (PR #60413 rewrote the table maps from upstream) -> HERE (TestDokosMapperSpecificities)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
   (TestDokosStockEntryOverTransferGuard)
 - The controllers that lost their make_* functions keep a backward-compat re-export at the

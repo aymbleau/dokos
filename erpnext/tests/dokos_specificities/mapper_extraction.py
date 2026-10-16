@@ -161,6 +161,35 @@ class TestDokosMapperSpecificities(ERPNextTestSuite):
 			other = frappe._dict(header, **{field: value})
 			self.assertNotEqual(key, pl_mapper.get_header_key(other), field)
 
+	def test_inter_company_receipt_maps_the_shipping_address(self):
+		"""The DN -> internal Purchase Receipt header map carries ``shipping_address_name`` into
+		``shipping_address``. PR #60413 rewrote the table maps from upstream's version, which
+		has no header field_map."""
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.sales_invoice import mapper as si_mapper
+		from erpnext.stock.doctype.delivery_note import mapper as dn_mapper
+
+		captured = {}
+
+		def fake_get_mapped_doc(doctype, source_name, table_maps, *args, **kwargs):
+			captured.update(table_maps)
+
+		# not a frappe._dict: its ``items`` attribute is dict.items
+		source = SimpleNamespace(doctype="Delivery Note", name="DN-1", items=[], packed_items=[])
+		source.get = lambda field, default=None: getattr(source, field, default)
+		with (
+			patch.object(dn_mapper.frappe, "get_doc", return_value=source),
+			patch.object(si_mapper, "validate_inter_company_transaction"),
+			patch.object(si_mapper, "get_inter_company_details", return_value={}),
+			patch.object(dn_mapper, "get_mapped_doc", side_effect=fake_get_mapped_doc),
+		):
+			dn_mapper.make_inter_company_transaction("Delivery Note", "DN-1")
+
+		self.assertEqual(
+			captured["Delivery Note"].get("field_map"), {"shipping_address_name": "shipping_address"}
+		)
+
 
 class TestDokosStockEntryOverTransferGuard(ERPNextTestSuite):
 	"""@dokos: the over-transfer guard clamps the pending qty at zero.
