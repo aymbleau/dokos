@@ -1273,6 +1273,7 @@ from erpnext.tests.dokos_specificities.subscriptions import (
 from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh
 from erpnext.tests.dokos_specificities.support import TestDokosSupportFavoriteArticles
 from erpnext.tests.dokos_specificities.tax_model import (
+	TestDokosActualTaxAllocation,
 	TestDokosIgnorePricingRuleFlag,
 	TestDokosPartySetTaxesDefaultTemplate,
 	TestDokosTaxModel,
@@ -1288,6 +1289,7 @@ __all__ = [
 	"TestDokosAccountingJournal",
 	"TestDokosAccountsPostgresPort",
 	"TestDokosAccountsServiceExtraction",
+	"TestDokosActualTaxAllocation",
 	"TestDokosAssetTestHelpersResolve",
 	"TestDokosBankReconciliationBankSideAmount",
 	"TestDokosBankReconciliationForkEndpoints",
