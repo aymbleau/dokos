@@ -29,7 +29,12 @@ import frappe
 from frappe import _
 from frappe.utils import flt, fmt_money, formatdate, getdate
 
-from erpnext.regional.france.vat_accounts import ROLE_CREDIT
+from erpnext.regional.france.vat_accounts import (
+	EXIGIBILITY_ON_DEBITS,
+	ROLE_COLLECTED_SUSPENSE,
+	ROLE_CREDIT,
+	ROLE_INSTALMENT,
+)
 from erpnext.regional.france.vat_group import LINE_AA
 from erpnext.regional.france.vat_lines import (
 	LINE_16,
@@ -187,7 +192,8 @@ def _check_line_17(amounts) -> dict:
 	acquisitions, vat = amounts.get(LINE_B2, 0), amounts.get(LINE_17, 0)
 	lowest = acquisitions * LINE_17_MIN_RATE / 100 - 1
 	highest = acquisitions * LINE_17_MAX_RATE / 100 + 1
-	failed = bool(acquisitions or vat) and (not vat or not acquisitions or not lowest <= vat <= highest)
+	# a few euros of acquisitions carry less than 1 EUR of VAT: line 17 may round to zero
+	failed = bool(acquisitions or vat) and (not acquisitions or not lowest <= vat <= highest)
 	return control(
 		"line_17",
 		LEVEL_BLOCKING,
@@ -410,6 +416,10 @@ def check_document(doc, result: frappe._dict) -> list[dict]:
 		controls.append(_check_late_entries(doc))
 	if deadline := _check_deduction_deadline(doc):
 		controls.append(deadline)
+	if instalments := _check_instalments(doc):
+		controls.append(instalments)
+	if receipts := _check_receipts_basis(doc):
+		controls.append(receipts)
 	return controls
 
 
@@ -617,6 +627,53 @@ def _check_ledger(doc) -> dict:
 		if differences
 		else None,
 		action=_ledger_action(doc, list(differences)),
+	)
+
+
+def _check_receipts_basis(doc) -> dict | None:
+	"""VAT on receipts needs a collected suspense account (44574).
+
+	Without it, the VAT of an invoice is on the collected account from the invoice date, and the
+	return declares it then, paid or not.
+	"""
+	if (doc.exigibility or EXIGIBILITY_ON_DEBITS) == EXIGIBILITY_ON_DEBITS:
+		return None
+	if doc.vat_account_map[ROLE_COLLECTED_SUSPENSE]:
+		return None
+	return control(
+		"receipts_basis",
+		LEVEL_WARNING,
+		_("The collected VAT waits for the payment of the invoices"),
+		failed=True,
+		detail=_(
+			"The VAT is due on receipts, but the company has no collected suspense account (44574): this return declares the VAT of the invoices of the period, paid or not. Set up the VAT suspense accounts of the company."
+		),
+	)
+
+
+def _check_instalments(doc) -> dict | None:
+	"""The instalments of the simplified regime wait on 44581 / 44582 for the CA12 of their year.
+
+	A CA3 does not deduct them. A company that leaves the simplified regime keeps them on the
+	account until it files its last CA12, which deducts them.
+	"""
+	balances = _get_balances(doc, doc.vat_account_map[ROLE_INSTALMENT])
+	pending = {account: balance for account, balance in balances.items() if balance > 0}
+	if not pending:
+		return None
+	currency = doc.get_currency()
+	return control(
+		"instalments",
+		LEVEL_WARNING,
+		_("The instalments of the simplified regime are not deducted on this return"),
+		failed=True,
+		detail=_(
+			"{0}. They are deducted on the CA12 of the year they were paid for. Once that CA12 is filed, clear the account."
+		).format(
+			", ".join(
+				f"{account} ({fmt_money(balance, currency=currency)})" for account, balance in pending.items()
+			)
+		),
 	)
 
 

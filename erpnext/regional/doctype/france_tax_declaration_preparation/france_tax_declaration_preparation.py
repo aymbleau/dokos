@@ -731,8 +731,14 @@ class FranceTaxDeclarationPreparation(Document):
 
 		Sourced from the ``Instalment`` and ``Payable`` roles instead of ``account_type =
 		"Payable"``, which the PCG-2025 chart no longer sets on those accounts.
+
+		The instalments of the simplified regime (44581, 44582) are deducted on the CA12 of their
+		year, never on a CA3: a company that leaves the simplified regime still has them on the
+		account until it files its last CA12.
 		"""
-		candidates = self.vat_account_map[ROLE_INSTALMENT] + self.vat_account_map[ROLE_PAYABLE]
+		candidates = list(self.vat_account_map[ROLE_PAYABLE])
+		if (self.declaration_type or DECLARATION_TYPE_CA3) != DECLARATION_TYPE_CA3:
+			candidates = self.vat_account_map[ROLE_INSTALMENT] + candidates
 		return [
 			name
 			for name in candidates

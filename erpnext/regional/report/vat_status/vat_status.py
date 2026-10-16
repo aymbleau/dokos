@@ -30,6 +30,7 @@ from erpnext.regional.france.vat_accounts import (
 	ROLE_DEDUCTIBLE_CONTROL,
 	clearing_voucher_subqueries,
 	get_vat_accounts,
+	resolve_role,
 )
 from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA3, DECLARATION_TYPE_OPENING
 
@@ -158,16 +159,39 @@ def get_declarations(filters) -> list[dict]:
 			"journal_entry",
 			"payment_voucher_type",
 			"payment_voucher",
+			"collected_tax_amount",
+			"deductible_tax_amount",
 		],
 		order_by="period_end asc, name asc",
 	)
 	for row in rows:
+		set_legacy_totals(row)
 		row["status"] = (
 			_("Take-over")
 			if row.declaration_type == DECLARATION_TYPE_OPENING
 			else _(row.get("status") or "Draft")
 		)
 	return rows
+
+
+def set_legacy_totals(row) -> None:
+	"""A return filed before the lines of the form only kept its collected and deductible VAT.
+
+	Its figures come from them, so that the cadrage compares it with the ledger too.
+	"""
+	legacy_collected = flt(row.pop("collected_tax_amount", 0))
+	legacy_deductible = flt(row.pop("deductible_tax_amount", 0))
+	if not row.docstatus == 1 or any(
+		flt(row.get(field))
+		for field in ("collected_total", "deductible_total", "net_due", "credit_carried_out")
+	):
+		return
+	if not (legacy_collected or legacy_deductible):
+		return
+	row["collected_total"] = flt(legacy_collected, 2)
+	row["deductible_total"] = flt(legacy_deductible, 2)
+	row["net_due"] = max(flt(legacy_collected - legacy_deductible, 2), 0.0)
+	row["credit_carried_out"] = max(flt(legacy_deductible - legacy_collected, 2), 0.0)
 
 
 def set_ledger_figures(filters, declarations) -> None:
@@ -423,7 +447,33 @@ def get_declared_operations(company: str, year_start, year_end) -> dict:
 		for key, codes in groups:
 			if line.line_code in codes:
 				totals[key] = flt(totals[key] + flt(line.base_amount), 2)
+
+	with_lines = set(
+		frappe.get_all(
+			"VAT Declaration Line",
+			filters={"parenttype": DECLARATION, "parentfield": "lines", "parent": ("in", names)},
+			pluck="parent",
+			distinct=True,
+		)
+	)
+	if legacy := [name for name in names if name not in with_lines]:
+		totals["taxed_sales"] = flt(totals["taxed_sales"] + get_legacy_taxed_sales(legacy), 2)
 	return totals
+
+
+def get_legacy_taxed_sales(names: list[str]) -> float:
+	"""The sales of returns filed before the lines of the form: the taxable amount they kept per
+	collected account, net of credit notes. The account is matched on its number, which outlives
+	a renaming of the account."""
+	total = 0.0
+	for details in frappe.get_all(
+		DECLARATION, filters={"name": ("in", names)}, pluck="collected_tax_details"
+	):
+		for account, rates in (frappe.parse_json(details or "{}") or {}).items():
+			if resolve_role(account.split(" - ", 1)[0]) != ROLE_COLLECTED_CONTROL:
+				continue
+			total += sum(flt((amounts or {}).get("taxable_amount")) for amounts in (rates or {}).values())
+	return flt(total, 2)
 
 
 def get_ledger_turnover(company: str, year_start, year_end) -> float:
