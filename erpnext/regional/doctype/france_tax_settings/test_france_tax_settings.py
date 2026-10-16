@@ -139,3 +139,54 @@ class TestFranceTaxSettings(ERPNextTestSuite):
 		settings.reload()
 		self.assertEqual((settings.vat_regime, settings.vat_periodicity), ("Réel normal", "Quarterly"))
 		self.assertRaises(frappe.ValidationError, settings.switch_to_ca3)
+
+	def test_get_settings_answers_the_customs_declarations_defaults(self):
+		settings = get_settings(COMPANY)
+
+		self.assertEqual((settings.des_enabled, settings.ertva_enabled), (1, 0))
+		self.assertEqual(settings.intra_eu_vies_policy, "Blocking")
+		self.assertEqual(settings.intra_eu_vies_max_age, 30)
+		self.assertEqual(settings.intra_eu_filer_role, "Company")
+		self.assertIsNone(settings.intra_eu_habilitation_number)
+
+	def test_the_habilitation_number_has_four_letters_or_digits(self):
+		doc = get_or_create(COMPANY)
+		doc.intra_eu_habilitation_number = "AB-12"
+		self.assertRaises(frappe.ValidationError, doc.save)
+
+		doc = get_or_create(COMPANY)
+		doc.intra_eu_habilitation_number = " a1 b2 "
+		doc.save()
+		self.assertEqual(get_settings(COMPANY).intra_eu_habilitation_number, "A1B2")
+
+	def test_a_third_party_filer_is_identified_as_customs_expect(self):
+		def filer(**values):
+			doc = get_or_create(COMPANY)
+			doc.update({"intra_eu_filer_role": "Tiers déclarant", **values})
+			return doc
+
+		valid = {
+			"intra_eu_filer_vat": "fr 40 123456824",
+			"intra_eu_filer_siret": "123 456 824 00017",
+			"intra_eu_filer_name": "Transit SA",
+		}
+		self.assertRaises(
+			frappe.ValidationError, filer(**{**valid, "intra_eu_filer_name": "Longer than fourteen"}).save
+		)
+		self.assertRaises(
+			frappe.ValidationError, filer(**{**valid, "intra_eu_filer_siret": "123456824"}).save
+		)
+		self.assertRaises(
+			frappe.ValidationError, filer(**{**valid, "intra_eu_filer_vat": "DE123456789"}).save
+		)
+
+		filer(**valid).save()
+		settings = get_settings(COMPANY)
+		self.assertEqual(settings.intra_eu_filer_vat, "FR40123456824")
+		self.assertEqual(settings.intra_eu_filer_siret, "12345682400017")
+
+		# the company files itself: the third-party filer is forgotten
+		doc = get_or_create(COMPANY)
+		doc.intra_eu_filer_role = "Company"
+		doc.save()
+		self.assertIsNone(get_settings(COMPANY).intra_eu_filer_vat)
