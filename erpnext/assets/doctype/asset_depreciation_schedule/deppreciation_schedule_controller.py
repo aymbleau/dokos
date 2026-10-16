@@ -421,7 +421,7 @@ class DepreciationScheduleController(StraightLineMethod, WDVMethod):
 			shift = (
 				self.schedules_before_clearing[row_idx].shift
 				if (self.schedules_before_clearing and len(self.schedules_before_clearing) > row_idx)
-				else frappe.get_cached_value("Asset Shift Factor", {"default": 1}, "shift_name")
+				else get_default_shift_name()
 			)
 
 		self.append(
@@ -483,19 +483,8 @@ class DepreciationScheduleController(StraightLineMethod, WDVMethod):
 		return fy_start_date, fy_end_date
 
 
-@erpnext.allow_regional  # @dokos
-def regional_get_total_days(self: DepreciationScheduleController, date):
-	period_start_date = add_months(date, cint(self.fb_row.frequency_of_depreciation) * -1)
-	if is_last_day_of_the_month(date):
-		period_start_date = get_last_day(period_start_date)
-	return date_diff(date, period_start_date)
-
-
-@erpnext.allow_regional  # @dokos
-def regional_get_pro_rata_amt(
-	self: DepreciationScheduleController, from_date, to_date, original_schedule_date=None
-):
-	days = date_diff(to_date, from_date) + 1
-	months = month_diff(to_date, from_date)
-	total_days = self.get_total_days(original_schedule_date or to_date)
-	return (self.depreciation_amount * flt(days)) / flt(total_days), days, months
+def get_default_shift_name() -> str:
+	shift_name = frappe.get_cached_value("Asset Shift Factor", {"default": 1}, "shift_name")
+	if not shift_name:
+		frappe.throw(_("Please set a default Asset Shift Factor to use shift based depreciation."))
+	return shift_name
