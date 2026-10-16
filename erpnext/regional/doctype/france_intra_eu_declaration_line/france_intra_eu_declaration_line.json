@@ -1,0 +1,99 @@
+{
+ "actions": [],
+ "creation": "2026-10-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "line_number",
+  "partner_vat",
+  "party",
+  "regime",
+  "value",
+  "unrounded_value",
+  "computation_count",
+  "rounded_to_zero"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "description": "Number of the line in the file. Empty for a line rounded to zero.",
+   "fieldname": "line_number",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Line Number",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "partner_vat",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Partner VAT Number",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "party",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "regime",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Régime",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "description": "Whole euros, as filed.",
+   "fieldname": "value",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Value",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "unrounded_value",
+   "fieldtype": "Float",
+   "label": "Unrounded Value",
+   "precision": "9",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "computation_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Computation Lines",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "description": "Kept on the control statement, left out of the file.",
+   "fieldname": "rounded_to_zero",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Rounded to Zero",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "France Intra-EU Declaration Line",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

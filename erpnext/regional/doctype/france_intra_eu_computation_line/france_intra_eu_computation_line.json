@@ -1,0 +1,295 @@
+{
+ "actions": [],
+ "creation": "2026-10-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "source_doctype",
+  "source_name",
+  "source_row",
+  "source_date",
+  "party_type",
+  "party",
+  "partner_vat",
+  "partner_country",
+  "column_break_item",
+  "item_code",
+  "item_nature",
+  "base_value",
+  "accessory_value",
+  "accessory_source_rows",
+  "value",
+  "regime",
+  "rule",
+  "late_section",
+  "late",
+  "original_period",
+  "column_break_late",
+  "regularisation_of",
+  "exclusion_section",
+  "excluded",
+  "exclusion_reason",
+  "exclusion_note",
+  "column_break_exclusion",
+  "excluded_by",
+  "excluded_on",
+  "vies_section",
+  "vies_status",
+  "vies_request_identifier",
+  "column_break_vies",
+  "vies_checked_on",
+  "declaration_line",
+  "extension_values"
+ ],
+ "fields": [
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 0,
+   "label": "Source Document Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "source_name",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Source Document",
+   "options": "source_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_row",
+   "fieldtype": "Data",
+   "label": "Source Row",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "source_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Posting Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "party_type",
+   "fieldtype": "Link",
+   "label": "Party Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "party",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Party",
+   "options": "party_type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "partner_vat",
+   "fieldtype": "Data",
+   "label": "Partner VAT Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "partner_country",
+   "fieldtype": "Data",
+   "label": "Partner Country",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_item",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_nature",
+   "fieldtype": "Data",
+   "label": "Item Nature",
+   "read_only": 1
+  },
+  {
+   "description": "Net amount of the invoice row, in the company currency.",
+   "fieldname": "base_value",
+   "fieldtype": "Currency",
+   "label": "Base Value",
+   "options": "EUR",
+   "read_only": 1
+  },
+  {
+   "description": "Share of the accessory costs of the invoice spread on this goods row.",
+   "fieldname": "accessory_value",
+   "fieldtype": "Float",
+   "label": "Accessory Costs",
+   "precision": "9",
+   "read_only": 1
+  },
+  {
+   "fieldname": "accessory_source_rows",
+   "fieldtype": "Small Text",
+   "label": "Accessory Cost Rows",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "description": "Signed value before rounding: the declaration line sums it, then rounds to the euro.",
+   "fieldname": "value",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Value",
+   "precision": "9",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "regime",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Régime",
+   "read_only": 1
+  },
+  {
+   "description": "The scope rule that produced the line.",
+   "fieldname": "rule",
+   "fieldtype": "Data",
+   "label": "Rule",
+   "read_only": 1
+  },
+  {
+   "fieldname": "late_section",
+   "fieldtype": "Section Break",
+   "label": "Late and regularisation"
+  },
+  {
+   "default": "0",
+   "fieldname": "late",
+   "fieldtype": "Check",
+   "label": "Late",
+   "read_only": 1
+  },
+  {
+   "description": "YYYY-MM: the month the row belongs to, already declared.",
+   "fieldname": "original_period",
+   "fieldtype": "Data",
+   "label": "Original Period",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_late",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The cancelled or credited row this line regularises.",
+   "fieldname": "regularisation_of",
+   "fieldtype": "Data",
+   "label": "Regularisation Of",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exclusion_section",
+   "fieldtype": "Section Break",
+   "label": "Exclusion"
+  },
+  {
+   "columns": 1,
+   "default": "0",
+   "description": "Excluded rows stay out of the file. Exclude a row by hand from the summary of the declaration, with a note; a row excluded by a scope rule stays excluded.",
+   "fieldname": "excluded",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Excluded"
+  },
+  {
+   "fieldname": "exclusion_reason",
+   "fieldtype": "Data",
+   "label": "Exclusion Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "exclusion_note",
+   "fieldtype": "Small Text",
+   "label": "Exclusion Note",
+   "mandatory_depends_on": "eval:doc.excluded && (!doc.exclusion_reason || doc.exclusion_reason=='manual')"
+  },
+  {
+   "fieldname": "column_break_exclusion",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "excluded_by",
+   "fieldtype": "Link",
+   "label": "Excluded By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "excluded_on",
+   "fieldtype": "Datetime",
+   "label": "Excluded On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vies_section",
+   "fieldtype": "Section Break",
+   "label": "VIES"
+  },
+  {
+   "fieldname": "vies_status",
+   "fieldtype": "Data",
+   "label": "VIES Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vies_request_identifier",
+   "fieldtype": "Data",
+   "label": "VIES Consultation Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_vies",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vies_checked_on",
+   "fieldtype": "Datetime",
+   "label": "VIES Checked On",
+   "read_only": 1
+  },
+  {
+   "description": "Row of the declaration line that sums this line.",
+   "fieldname": "declaration_line",
+   "fieldtype": "Int",
+   "label": "Declaration Line Row",
+   "read_only": 1
+  },
+  {
+   "fieldname": "extension_values",
+   "fieldtype": "JSON",
+   "label": "Extension Values",
+   "read_only": 1
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "France Intra-EU Computation Line",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

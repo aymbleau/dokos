@@ -1,0 +1,471 @@
+{
+ "actions": [],
+ "creation": "2026-10-16 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "declaration_kind",
+  "period_start",
+  "period_end",
+  "column_break_header",
+  "status",
+  "due_date",
+  "declarant_vat_number",
+  "amended_from",
+  "summary_section",
+  "summary_html",
+  "controls_section",
+  "controls_html",
+  "controls",
+  "file_section",
+  "file_name",
+  "export_file",
+  "num_des",
+  "declaration_id",
+  "column_break_file",
+  "file_hash",
+  "content_fingerprint",
+  "filing_section",
+  "filed_on",
+  "filing_reference",
+  "column_break_filing",
+  "filed_by",
+  "reconciliation_section",
+  "vat_return",
+  "ca3_reference_amount",
+  "column_break_reconciliation",
+  "reconciliation_delta",
+  "reconciliation_note",
+  "declarant_section",
+  "declarant_siret",
+  "habilitation_number",
+  "column_break_declarant",
+  "filer_role",
+  "filer_party_id",
+  "filer_name",
+  "totals_section",
+  "line_count",
+  "total_value",
+  "excluded_count",
+  "column_break_totals",
+  "rounded_to_zero_count",
+  "late_count",
+  "regularisation_count",
+  "details_section",
+  "declaration_lines",
+  "computation_lines"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 0,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "default": "DES",
+   "description": "DES: services sold to EU taxable persons. ERTVA: état récapitulatif TVA, intra-EU supplies of goods.",
+   "fieldname": "declaration_kind",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Declaration",
+   "options": "DES\nERTVA",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "description": "First day of the declared month. The invoices are read on their posting date.",
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Period Start",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "label": "Period End",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_header",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Draft",
+   "description": "Draft -> Prepared (lines computed) -> Declared (submitted, the file is frozen) -> Filed (uploaded to customs).",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nPrepared\nDeclared\nFiled",
+   "read_only": 1
+  },
+  {
+   "description": "The date of the official customs calendar, else the 10th working day of the following month (Monday to Saturday).",
+   "fieldname": "due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Due Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "declarant_vat_number",
+   "fieldtype": "Data",
+   "label": "VAT Number of the Declarant",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "France Intra-EU Declaration",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Declaration"
+  },
+  {
+   "fieldname": "summary_html",
+   "fieldtype": "HTML",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "controls_section",
+   "fieldtype": "Section Break",
+   "label": "Controls"
+  },
+  {
+   "fieldname": "controls_html",
+   "fieldtype": "HTML",
+   "label": "Controls"
+  },
+  {
+   "fieldname": "controls",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Control Results",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "description": "Dokos does not transmit the declaration: upload the file in your douane.gouv.fr account (file deposit), then mark the declaration as filed.",
+   "fieldname": "file_section",
+   "fieldtype": "Section Break",
+   "label": "File"
+  },
+  {
+   "fieldname": "file_name",
+   "fieldtype": "Data",
+   "label": "File Name",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "export_file",
+   "fieldtype": "Attach",
+   "label": "File",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.declaration_kind==\"DES\"",
+   "fieldname": "num_des",
+   "fieldtype": "Data",
+   "label": "DES Number",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.declaration_kind==\"ERTVA\"",
+   "fieldname": "declaration_id",
+   "fieldtype": "Data",
+   "label": "Declaration Id",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_file",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Checked again at the submit and when the declaration is marked as filed.",
+   "fieldname": "file_hash",
+   "fieldtype": "Data",
+   "label": "SHA-256 of the File",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "SHA-256 of the declared lines: the submit checks that the file still declares them.",
+   "fieldname": "content_fingerprint",
+   "fieldtype": "Data",
+   "label": "Fingerprint of the Declared Lines",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.docstatus==1",
+   "fieldname": "filing_section",
+   "fieldtype": "Section Break",
+   "label": "Filing"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "filed_on",
+   "fieldtype": "Date",
+   "label": "Filed On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "description": "Reference of the acknowledgement of receipt sent by customs.",
+   "fieldname": "filing_reference",
+   "fieldtype": "Data",
+   "label": "Filing Reference",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_filing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "filed_by",
+   "fieldtype": "Link",
+   "label": "Filed By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "reconciliation_section",
+   "fieldtype": "Section Break",
+   "label": "Reconciliation with the VAT return"
+  },
+  {
+   "fieldname": "vat_return",
+   "fieldtype": "Link",
+   "label": "VAT Return",
+   "options": "France Tax Declaration Preparation",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ca3_reference_amount",
+   "fieldtype": "Currency",
+   "label": "VAT Return Amount",
+   "options": "EUR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_reconciliation",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reconciliation_delta",
+   "fieldtype": "Currency",
+   "label": "Difference",
+   "options": "EUR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconciliation_note",
+   "fieldtype": "Small Text",
+   "label": "Reconciliation Note",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "description": "Copied from the company and its France Tax Settings when the declaration is prepared.",
+   "fieldname": "declarant_section",
+   "fieldtype": "Section Break",
+   "label": "Declarant"
+  },
+  {
+   "fieldname": "declarant_siret",
+   "fieldtype": "Data",
+   "label": "SIRET of the Declarant",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.declaration_kind==\"ERTVA\"",
+   "fieldname": "habilitation_number",
+   "fieldtype": "Data",
+   "label": "Habilitation Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_declarant",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.declaration_kind==\"ERTVA\"",
+   "fieldname": "filer_role",
+   "fieldtype": "Select",
+   "label": "Filed By (Role)",
+   "options": "\nCompany\nTiers déclarant",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.declaration_kind==\"ERTVA\"",
+   "description": "VAT number and NIC of the account that uploads the file.",
+   "fieldname": "filer_party_id",
+   "fieldtype": "Data",
+   "label": "Party Id of the Filer",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.declaration_kind==\"ERTVA\"",
+   "fieldname": "filer_name",
+   "fieldtype": "Data",
+   "label": "Name of the Filer",
+   "length": 14,
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "line_count",
+   "fieldtype": "Int",
+   "label": "Declared Lines",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Whole euros. On the état récapitulatif TVA, the régime 25 lines are subtracted.",
+   "fieldname": "total_value",
+   "fieldtype": "Int",
+   "label": "Declared Amount",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "excluded_count",
+   "fieldtype": "Int",
+   "label": "Excluded Rows",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "rounded_to_zero_count",
+   "fieldtype": "Int",
+   "label": "Lines Rounded to Zero",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "late_count",
+   "fieldtype": "Int",
+   "label": "Late Rows",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "regularisation_count",
+   "fieldtype": "Int",
+   "label": "Regularisation Rows",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "description": "The data behind the summary: one computation line per invoice row, one declaration line per aggregate.",
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "declaration_lines",
+   "fieldtype": "Table",
+   "label": "Declaration Lines",
+   "no_copy": 1,
+   "options": "France Intra-EU Declaration Line",
+   "read_only": 1
+  },
+  {
+   "fieldname": "computation_lines",
+   "fieldtype": "Table",
+   "label": "Computation Lines",
+   "no_copy": 1,
+   "options": "France Intra-EU Computation Line",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-10-16 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Regional",
+ "name": "France Intra-EU Declaration",
+ "naming_rule": "By script",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "select": 1,
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "search_fields": "company,declaration_kind,period_start,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

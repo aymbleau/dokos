@@ -90959,3 +90959,718 @@ msgstr "Part des devis perdus (%)"
 #: erpnext/selling/report/lost_quotations/lost_quotations.py
 msgid "Total Lost Quotations"
 msgstr "Total des devis perdus"
+
+#: erpnext/public/js/regional/france/customer_vies.js
+msgid "VIES: {0}"
+msgstr "VIES : {0}"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} is not a valid French VAT number."
+msgstr "{0} n'est pas un numéro de TVA français valide."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "The company has no VAT number."
+msgstr "La société n'a pas de numéro de TVA."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "VAT number of the company"
+msgstr "Numéro de TVA de la société"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "SIRET of the declarant"
+msgstr "SIRET du déclarant"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Set the SIRET of the filing establishment (14 digits) in the France Tax Settings."
+msgstr "Renseignez le SIRET de l'établissement déclarant (14 chiffres) dans les paramètres fiscaux France."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Habilitation number"
+msgstr "Numéro d'habilité"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Set the habilitation number given by customs (4 letters or digits) in the France Tax Settings."
+msgstr "Renseignez le numéro d'habilité attribué par la douane (4 lettres ou chiffres) dans les paramètres fiscaux France."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Third-party filer"
+msgstr "Tiers déclarant"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Set the VAT number, the SIRET and the name of the third-party filer in the France Tax Settings."
+msgstr "Renseignez le numéro de TVA, le SIRET et le nom du tiers déclarant dans les paramètres fiscaux France."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Negative lines"
+msgstr "Lignes négatives"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Negative after netting, the file cannot hold them: {0}"
+msgstr "Négatives après compensation, le fichier ne peut pas les contenir : {0}"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} lines rounded to zero"
+msgstr "{0} lignes arrondies à zéro"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Kept on the control statement, left out of the file: {0}"
+msgstr "Conservées sur l'état de contrôle, absentes du fichier : {0}"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Customer VAT numbers"
+msgstr "Numéros de TVA des clients"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} rows have no customer VAT number: {1}. Set the number on the customer and prepare again, or exclude the rows by hand."
+msgstr "{0} lignes n'ont pas de numéro de TVA client : {1}. Renseignez le numéro sur le client et préparez à nouveau, ou excluez les lignes manuellement."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Nothing to declare"
+msgstr "Rien à déclarer"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "No line to declare for this month: there is no file to generate."
+msgstr "Aucune ligne à déclarer ce mois-ci : il n'y a pas de fichier à générer."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Open the company"
+msgstr "Ouvrir la société"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Open the France Tax Settings"
+msgstr "Ouvrir les paramètres fiscaux France"
+
+#: erpnext/regional/france/intra_eu/declaration.py
+msgid "Row #{0} ({1}): say why the row is excluded."
+msgstr "Ligne n°{0} ({1}) : indiquez pourquoi la ligne est exclue."
+
+#: erpnext/regional/france/intra_eu/declaration.py
+msgid "Missing Note"
+msgstr "Justification manquante"
+
+#: erpnext/regional/france/intra_eu/declaration.py
+msgid "This row is already excluded."
+msgstr "Cette ligne est déjà exclue."
+
+#: erpnext/regional/france/intra_eu/declaration.py
+msgid "Only a row excluded by hand can be included again."
+msgstr "Seule une ligne exclue manuellement peut être réintégrée."
+
+#: erpnext/regional/france/intra_eu/declaration.py
+msgid "Row {0} is not a computation line of {1}."
+msgstr "La ligne {0} n'est pas une ligne de calcul de {1}."
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "The file of a submitted declaration cannot be generated again."
+msgstr "Le fichier d'une déclaration validée ne peut pas être généré à nouveau."
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "Fix the blocking controls first: {0}"
+msgstr "Corrigez d'abord les contrôles bloquants : {0}"
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "Blocking Controls"
+msgstr "Contrôles bloquants"
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "There is no line to declare: no file is needed for this month."
+msgstr "Il n'y a aucune ligne à déclarer : aucun fichier n'est nécessaire pour ce mois."
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "Generate the file of the declaration first."
+msgstr "Générez d'abord le fichier de la déclaration."
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "No File"
+msgstr "Aucun fichier"
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "The attached file {0} is not the file Dokos generated: its SHA-256 changed. Generate the file again."
+msgstr "Le fichier joint {0} n'est pas le fichier généré par Dokos : son empreinte SHA-256 a changé. Générez à nouveau le fichier."
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "File Changed"
+msgstr "Fichier modifié"
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "The declaration lines changed after the file was generated. Generate the file again."
+msgstr "Les lignes de la déclaration ont changé après la génération du fichier. Générez à nouveau le fichier."
+
+#: erpnext/regional/france/intra_eu/declaration_file.py
+msgid "File Out of Date"
+msgstr "Fichier périmé"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "The declaration fails a blocking control"
+msgstr "La déclaration échoue à un contrôle bloquant"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "{0} was filed with customs on {1}: it cannot be cancelled. Declare the correction as a commercial adjustment in the declaration of the current month, or rectify the filed declaration online in your douane.gouv.fr account."
+msgstr "{0} a été déposée auprès de la douane le {1} : elle ne peut pas être annulée. Déclarez la correction comme une régularisation commerciale dans la déclaration du mois en cours, ou rectifiez la déclaration déposée en ligne dans votre espace douane.gouv.fr."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "Declaration Already Filed"
+msgstr "Déclaration déjà déposée"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "A declaration covers one calendar month: from the first to the last day of the month."
+msgstr "Une déclaration couvre un mois civil : du premier au dernier jour du mois."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "Invalid Period"
+msgstr "Période invalide"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "{0} already declares this month for {1}."
+msgstr "{0} déclare déjà ce mois pour {1}."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "Duplicate Declaration"
+msgstr "Déclaration en double"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "Only a declared declaration can be marked as filed."
+msgstr "Seule une déclaration à l'état « Déclarée » peut être marquée comme déposée."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
+msgid "A submitted declaration cannot be changed."
+msgstr "Une déclaration validée ne peut pas être modifiée."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "The habilitation number has 4 letters or digits."
+msgstr "Le numéro d'habilité comporte 4 lettres ou chiffres."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "Invalid Habilitation Number"
+msgstr "Numéro d'habilité invalide"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "The validity of a VIES check cannot be negative."
+msgstr "La durée de validité d'une vérification VIES ne peut pas être négative."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "The VAT number of the third-party filer is FR, a 2-character key and the SIREN."
+msgstr "Le numéro de TVA du tiers déclarant est composé de FR, d'une clé de 2 caractères et du SIREN."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "Invalid VAT Number"
+msgstr "Numéro de TVA invalide"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "The SIRET of the third-party filer has 14 digits."
+msgstr "Le SIRET du tiers déclarant comporte 14 chiffres."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "The name of the third-party filer has 1 to {0} characters."
+msgstr "Le nom du tiers déclarant comporte de 1 à {0} caractères."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "Invalid Name"
+msgstr "Nom invalide"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Check VAT numbers"
+msgstr "Vérifier les numéros de TVA"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Generate the file"
+msgstr "Générer le fichier"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Download the file"
+msgstr "Télécharger le fichier"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Mark as filed"
+msgstr "Marquer comme déposée"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Checking the VAT numbers in VIES..."
+msgstr "Vérification des numéros de TVA dans VIES..."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "VIES: {0} valid, {1} invalid, {2} unavailable"
+msgstr "VIES : {0} valide(s), {1} invalide(s), {2} indisponible(s)"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "File generated and attached"
+msgstr "Fichier généré et joint"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Upload the file in your douane.gouv.fr account first: Dokos does not transmit the declaration."
+msgstr "Déposez d'abord le fichier dans votre espace douane.gouv.fr : Dokos ne transmet pas la déclaration."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Declared lines"
+msgstr "Lignes déclarées"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Late invoices and regularisations"
+msgstr "Factures tardives et régularisations"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "already included in the lines above"
+msgstr "déjà comprises dans les lignes ci-dessus"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Excluded rows"
+msgstr "Lignes exclues"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "on the control statement, not in the file"
+msgstr "présentes sur l'état de contrôle, absentes du fichier"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "one line per customer, rounded to the euro"
+msgstr "une ligne par client, montants arrondis à l'euro"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "one line per customer and régime, rounded to the euro"
+msgstr "une ligne par client et par régime, montants arrondis à l'euro"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Declared amount"
+msgstr "Montant déclaré"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Rounded to zero"
+msgstr "Arrondies à zéro"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "None."
+msgstr "Aucune."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Customer VAT number"
+msgstr "N° de TVA du client"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Régime"
+msgstr "Régime"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Amount (€)"
+msgstr "Montant (€)"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "rounded to zero"
+msgstr "arrondi à zéro"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "late"
+msgstr "tardive"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Exclude"
+msgstr "Exclure"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Original period"
+msgstr "Période d'origine"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Include again"
+msgstr "Réintégrer"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Why is this row excluded?"
+msgstr "Pourquoi cette ligne est-elle exclue ?"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Printed on the control statement."
+msgstr "Imprimé sur l'état de contrôle."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Exclude {0}"
+msgstr "Exclure {0}"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Not checked"
+msgstr "Non vérifié"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "France Intra-EU Computation Line"
+msgstr "Ligne de calcul de déclaration intra-UE"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Source Row"
+msgstr "Ligne source"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Partner VAT Number"
+msgstr "N° de TVA du partenaire"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Partner Country"
+msgstr "Pays du partenaire"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Item Nature"
+msgstr "Nature de l'article"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Base Value"
+msgstr "Montant de base"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Net amount of the invoice row, in the company currency."
+msgstr "Montant net de la ligne de facture, dans la devise de la société."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Accessory Costs"
+msgstr "Frais accessoires"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Share of the accessory costs of the invoice spread on this goods row."
+msgstr "Part des frais accessoires de la facture répartie sur cette ligne de bien."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Accessory Cost Rows"
+msgstr "Lignes de frais accessoires"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Signed value before rounding: the declaration line sums it, then rounds to the euro."
+msgstr "Montant signé avant arrondi : la ligne déclarée en fait la somme, puis l'arrondit à l'euro."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "The scope rule that produced the line."
+msgstr "La règle de périmètre qui a produit la ligne."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Late and regularisation"
+msgstr "Tardive et régularisation"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Original Period"
+msgstr "Période d'origine"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "YYYY-MM: the month the row belongs to, already declared."
+msgstr "AAAA-MM : le mois de la ligne, déjà déclaré."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Regularisation Of"
+msgstr "Régularisation de"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "The cancelled or credited row this line regularises."
+msgstr "La ligne annulée ou créditée que cette ligne régularise."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Exclusion"
+msgstr "Exclusion"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Excluded"
+msgstr "Exclue"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Excluded rows stay out of the file. Exclude a row by hand from the summary of the declaration, with a note; a row excluded by a scope rule stays excluded."
+msgstr "Les lignes exclues restent hors du fichier. Excluez une ligne manuellement depuis le résumé de la déclaration, avec une justification ; une ligne exclue par une règle de périmètre reste exclue."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Exclusion Reason"
+msgstr "Motif d'exclusion"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Exclusion Note"
+msgstr "Justification de l'exclusion"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Excluded By"
+msgstr "Exclue par"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Excluded On"
+msgstr "Exclue le"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Declaration Line Row"
+msgstr "Ligne déclarée"
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Row of the declaration line that sums this line."
+msgstr "Rang de la ligne déclarée qui comprend cette ligne."
+
+#: erpnext/regional/doctype/france_intra_eu_computation_line/france_intra_eu_computation_line.json
+msgid "Extension Values"
+msgstr "Valeurs d'extension"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "France Intra-EU Declaration Line"
+msgstr "Ligne de déclaration intra-UE"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Line Number"
+msgstr "Numéro de ligne"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Number of the line in the file. Empty for a line rounded to zero."
+msgstr "Numéro de la ligne dans le fichier. Vide pour une ligne arrondie à zéro."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Whole euros, as filed."
+msgstr "En euros entiers, tel que déclaré."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Unrounded Value"
+msgstr "Montant avant arrondi"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Computation Lines"
+msgstr "Lignes de calcul"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Rounded to Zero"
+msgstr "Arrondie à zéro"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration_line/france_intra_eu_declaration_line.json
+msgid "Kept on the control statement, left out of the file."
+msgstr "Conservée sur l'état de contrôle, absente du fichier."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "France Intra-EU Declaration"
+msgstr "Déclaration intra-UE"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "DES: services sold to EU taxable persons. ERTVA: état récapitulatif TVA, intra-EU supplies of goods."
+msgstr "DES : services vendus à des assujettis de l'UE. État récapitulatif TVA : livraisons intracommunautaires de biens."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "DES"
+msgstr "DES"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "ERTVA"
+msgstr "État récapitulatif TVA"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "First day of the declared month. The invoices are read on their posting date."
+msgstr "Premier jour du mois déclaré. Les factures sont retenues selon leur date de comptabilisation."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Draft -> Prepared (lines computed) -> Declared (submitted, the file is frozen) -> Filed (uploaded to customs)."
+msgstr "Brouillon -> Préparée (lignes calculées) -> Déclarée (validée, le fichier est figé) -> Déposée (transmise à la douane)."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Filed"
+msgstr "Déposée"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "The date of the official customs calendar, else the 10th working day of the following month (Monday to Saturday)."
+msgstr "La date du calendrier officiel des douanes, sinon le 10e jour ouvrable du mois suivant (du lundi au samedi)."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "VAT Number of the Declarant"
+msgstr "N° de TVA du déclarant"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Dokos does not transmit the declaration: upload the file in your douane.gouv.fr account (file deposit), then mark the declaration as filed."
+msgstr "Dokos ne transmet pas la déclaration : déposez le fichier dans votre espace douane.gouv.fr (dépôt de fichier), puis marquez la déclaration comme déposée."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "File Name"
+msgstr "Nom du fichier"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "DES Number"
+msgstr "Numéro de DES"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Declaration Id"
+msgstr "Identifiant de la déclaration"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "SHA-256 of the File"
+msgstr "Empreinte SHA-256 du fichier"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Checked again at the submit and when the declaration is marked as filed."
+msgstr "Vérifiée à nouveau à la validation et quand la déclaration est marquée comme déposée."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Fingerprint of the Declared Lines"
+msgstr "Empreinte des lignes déclarées"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "SHA-256 of the declared lines: the submit checks that the file still declares them."
+msgstr "SHA-256 des lignes déclarées : la validation vérifie que le fichier les déclare toujours."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Filing"
+msgstr "Dépôt"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Reference of the acknowledgement of receipt sent by customs."
+msgstr "Référence de l'accusé de réception envoyé par la douane."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Filed By"
+msgstr "Déposée par"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Reconciliation with the VAT return"
+msgstr "Rapprochement avec la déclaration de TVA"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "VAT Return Amount"
+msgstr "Montant de la déclaration de TVA"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Reconciliation Note"
+msgstr "Note de rapprochement"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Declarant"
+msgstr "Déclarant"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Copied from the company and its France Tax Settings when the declaration is prepared."
+msgstr "Repris de la société et de ses paramètres fiscaux France lors de la préparation de la déclaration."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "SIRET of the Declarant"
+msgstr "SIRET du déclarant"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Habilitation Number"
+msgstr "Numéro d'habilité"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Filed By (Role)"
+msgstr "Dépôt par"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Tiers déclarant"
+msgstr "Tiers déclarant"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Party Id of the Filer"
+msgstr "Identifiant du déposant"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "VAT number and NIC of the account that uploads the file."
+msgstr "Numéro de TVA et NIC du compte qui dépose le fichier."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Name of the Filer"
+msgstr "Nom du déposant"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Declared Lines"
+msgstr "Lignes déclarées"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Declared Amount"
+msgstr "Montant déclaré"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Whole euros. On the état récapitulatif TVA, the régime 25 lines are subtracted."
+msgstr "En euros entiers. Sur l'état récapitulatif TVA, les lignes du régime 25 sont déduites."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Excluded Rows"
+msgstr "Lignes exclues"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Lines Rounded to Zero"
+msgstr "Lignes arrondies à zéro"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Late Rows"
+msgstr "Lignes tardives"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Regularisation Rows"
+msgstr "Lignes de régularisation"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "The data behind the summary: one computation line per invoice row, one declaration line per aggregate."
+msgstr "Les données du résumé : une ligne de calcul par ligne de facture, une ligne déclarée par agrégat."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Customs declarations"
+msgstr "Déclarations douanières"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "The DES (services) and the état récapitulatif TVA (goods) sold to EU taxable persons. Dokos prepares and checks the file; you upload it in your douane.gouv.fr account."
+msgstr "La DES (services) et l'état récapitulatif TVA (biens) des ventes à des assujettis de l'UE. Dokos prépare et contrôle le fichier ; vous le déposez dans votre espace douane.gouv.fr."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "DES Enabled"
+msgstr "DES active"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Déclaration européenne de services: services sold to taxable persons of other EU member states."
+msgstr "Déclaration européenne de services : services vendus à des assujettis d'autres États membres de l'UE."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "État Récapitulatif TVA Enabled"
+msgstr "État récapitulatif TVA actif"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Intra-EU supplies of goods. The file upload needs a habilitation number."
+msgstr "Livraisons intracommunautaires de biens. Le dépôt de fichier nécessite un numéro d'habilité."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Invalid VAT Number in VIES"
+msgstr "Numéro de TVA invalide dans VIES"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Blocking: a customer VAT number VIES reports as invalid stops the file. Warning: the declaration only shows it."
+msgstr "Bloquant : un numéro de TVA client déclaré invalide par VIES bloque le fichier. Avertissement : la déclaration le signale seulement."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Validity of a VIES Check (Days)"
+msgstr "Durée de validité d'une vérification VIES (jours)"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "A customer checked valid within this number of days is not checked again."
+msgstr "Un client vérifié valide depuis moins de ce nombre de jours n'est pas vérifié à nouveau."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Role Reminded Each Month"
+msgstr "Rôle chargé du rappel mensuel"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "The users of this role are reminded of the declarations of the previous month."
+msgstr "Les utilisateurs de ce rôle reçoivent un rappel des déclarations du mois précédent."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Who uploads the goods file: the company, or a third-party filer (tiers déclarant) with its own customs account."
+msgstr "Qui dépose le fichier des biens : la société, ou un tiers déclarant avec son propre compte douane."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "4 letters or digits given by customs to the account that uploads the goods file. Not needed for the DES."
+msgstr "4 lettres ou chiffres attribués par la douane au compte qui dépose le fichier des biens. Inutile pour la DES."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "VAT Number of the Third-Party Filer"
+msgstr "N° de TVA du tiers déclarant"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "SIRET of the Third-Party Filer"
+msgstr "SIRET du tiers déclarant"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "Name of the Third-Party Filer"
+msgstr "Nom du tiers déclarant"
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.json
+msgid "14 characters at most, as the file holds it."
+msgstr "14 caractères au maximum, comme dans le fichier."
+
+#: erpnext/workspace_sidebar/accounting.json
+msgid "Intra-EU Declarations"
+msgstr "Déclarations intra-UE"
+
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Excluded by hand"
+msgstr "Exclue manuellement"
