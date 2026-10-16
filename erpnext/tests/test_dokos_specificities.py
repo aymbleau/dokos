@@ -763,6 +763,11 @@ Stock Balance report tests (upstream ports conflict on the decorator, -Xtheirs t
 - test_opening_balance runs at float/currency precision 2, not upstream's 3: v5-dev's
   assertInvariants rounds val_rate to 2 digits (MR !13150 / PR #60700 reverted it)
                                                                              -> HERE (TestDokosStockBalanceTestPrecision)
+
+Quality Inspection selection dialog (erpnext/public/js/controllers/transaction.js, MR !13204 / PR #60800)
+- primary_action keeps `selected` + the empty-selection guard + `values.items || []`; the
+  -Xtheirs port renamed it to `selected_data` while frappe.call still passed `selected`
+                                      -> inline // @dokos in erpnext/public/js/controllers/transaction.js
 """
 
 import ast

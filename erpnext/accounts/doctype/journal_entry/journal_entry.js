@@ -779,9 +779,7 @@ $.extend(erpnext.journal_entry, {
 			],
 		});
 
-		dialog.set_primary_action(__("Save"), function () {
-			var values = dialog.get_values();
-
+		dialog.set_primary_action(__("Save"), function (values) {
 			frm.set_value("posting_date", values.posting_date);
 			frm.set_value("naming_series", values.naming_series);
 			if (values.remark) {
