@@ -272,7 +272,7 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 				"validation": {"docstatus": ["=", 1]},
 				"postprocess": update_details,
 				"set_target_warehouse": "set_from_warehouse",
-				"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse", "cost_center"],
+				"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse", "cost_center"],  # @dokos
 			},
 			doctype + " Item": item_field_map,
 		},
