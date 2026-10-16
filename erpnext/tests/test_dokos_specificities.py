@@ -753,6 +753,8 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional          -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json  -> HERE (TestDokosFranceRegional)
 - Company keeps discount_allowed/received_account (PCG 709/609) -> HERE (TestDokosFranceRegional)
+- Address.tax_category fetched from Country.default_tax_category, restored after the v16
+  migrate_address_contact_custom_fields patch drops it        -> HERE (TestDokosFranceRegional)
 - PCV validates the currency of closing_account_head_loss too (FEC 120/129 routing,
   commit 6100f9107f); PR #57811 pasted before_submit over the tail of
   check_closing_account_currency and ate it, untagged   -> HERE (TestDokosFranceRegional)

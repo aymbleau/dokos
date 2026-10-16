@@ -5,6 +5,8 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import inspect
+
 import frappe
 
 from erpnext.tests.utils import ERPNextTestSuite
@@ -208,3 +210,26 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 					handlers,
 					f"@dokos: the Nepal deletion lock is hooked again on {doctype}.{event}",
 				)
+
+	def test_address_tax_category_keeps_its_country_fetch(self):
+		"""@dokos: Address.tax_category is fetched from Country.default_tax_category (France setup).
+
+		erpnext.patches.v16_0.migrate_address_contact_custom_fields deletes and recreates the
+		field without `fetch_from`, so the Dokos patch that restores it must run after it."""
+		from frappe.modules.patch_handler import get_patches_from_app
+
+		from erpnext.regional.france.setup import make_custom_fields
+
+		patches = get_patches_from_app("erpnext")
+		self.assertGreater(
+			patches.index("erpnext.patches.dokos.v5_0.restore_france_address_tax_category_fetch"),
+			patches.index("erpnext.patches.v16_0.migrate_address_contact_custom_fields"),
+			"@dokos: the Address tax category fetch is restored before upstream drops it again",
+		)
+
+		source = inspect.getsource(make_custom_fields)
+		self.assertIn(
+			'fetch_from="country.default_tax_category"',
+			source,
+			"@dokos: the France setup no longer fetches the Address tax category from the country",
+		)
