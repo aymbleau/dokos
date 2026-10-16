@@ -939,6 +939,8 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - RFQ honours allow_zero_qty_in_supplier_quotation (source +
   behavioural; PR #59855 dropped the setting read and dedented the body) -> HERE (TestDokosMapperSpecificities)
 - Pick List groups Sales Orders by company AND currency    -> HERE (TestDokosMapperSpecificities)
+  (behavioural on get_header_key; PR #60425 swapped the @dokos group_key lambda for
+  upstream's SALES_ORDER_HEADER_FIELDS without company)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
   (TestDokosStockEntryOverTransferGuard)
 - The controllers that lost their make_* functions keep a backward-compat re-export at the
