@@ -35,4 +35,19 @@ frappe.query_reports["VAT status"] = {
 			default: frappe.datetime.get_today(),
 		},
 	],
+	formatter(value, row, column, data, default_formatter) {
+		value = default_formatter(value, row, column, data);
+		const prefix = { des_status: "des", ertva_status: "ertva" }[column.fieldname];
+		if (!prefix || !data) {
+			return value;
+		}
+		const name = data[`${prefix}_declaration`];
+		if (name) {
+			return frappe.utils.get_form_link("France Intra-EU Declaration", name, true, value);
+		}
+		if ((data[`${prefix}_missing`] || []).length) {
+			return `<span class="text-danger">${value}</span>`;
+		}
+		return value;
+	},
 };
