@@ -98,7 +98,9 @@ class TestIntraEuLateRows(FrenchCompanyTestCase):
 		).insert()
 
 	def declare(self, period_start, kind="DES"):
-		doc = self.prepare(period_start, kind)
+		return self.submit(self.prepare(period_start, kind))
+
+	def submit(self, doc):
 		doc.generate_file()
 		path = frappe.get_doc("File", {"file_url": doc.export_file}).get_full_path()
 		self.addCleanup(lambda: os.path.exists(path) and os.remove(path))
@@ -186,6 +188,39 @@ class TestIntraEuLateRows(FrenchCompanyTestCase):
 
 		self.assertEqual(self.lines(self.prepare(MARCH)), [])
 		self.assertEqual(self.lines(draft), [(february.name, 0, None, None)])
+
+	def test_a_draft_with_nothing_declared_does_not_hold_its_month_back(self):
+		self.sell("2026-01-10")
+		self.declare(JANUARY)
+		# nothing to declare in February: the draft cannot be submitted and stays a draft
+		draft = self.prepare(FEBRUARY)
+		self.assertEqual((self.lines(draft), draft.line_count), ([], 0))
+		late = self.sell("2026-02-20")
+
+		self.assertEqual(self.lines(self.prepare(MARCH)), [(late.name, 1, "2026-02", None)])
+
+	def test_a_row_two_declarations_take_is_declared_once(self):
+		self.sell("2026-01-10")
+		self.declare(JANUARY)
+		february = self.prepare(FEBRUARY)
+		late = self.sell("2026-02-20")
+		march = self.prepare(MARCH)
+		self.assertEqual(self.lines(march), [(late.name, 1, "2026-02", None)])
+
+		# the February draft prepared again takes the row too, and is declared first
+		february.prepare()
+		february.save()
+		self.assertEqual(self.lines(february), [(late.name, 0, None, None)])
+		self.submit(february)
+
+		march.reload()
+		with self.assertRaisesRegex(frappe.ValidationError, late.name):
+			self.submit(march)
+		# a new preparation drops the row
+		march.reload()
+		march.prepare()
+		march.save()
+		self.assertEqual(self.lines(march), [])
 
 	# ------------------------------------------------------------------ cancel guard
 

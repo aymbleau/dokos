@@ -20,7 +20,15 @@ from frappe.utils import cint, getdate, now_datetime
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france import archive
-from erpnext.regional.france.intra_eu import control_context, late_rows, periods, reconciliation, scope, vies
+from erpnext.regional.france.intra_eu import (
+	control_context,
+	late_rows,
+	marker,
+	periods,
+	reconciliation,
+	scope,
+	vies,
+)
 from erpnext.regional.france.intra_eu.aggregate import aggregate
 from erpnext.regional.france.intra_eu.controls import FILER_THIRD_PARTY, run_controls
 from erpnext.regional.france.intra_eu.extensions import apply_extensions
@@ -101,6 +109,22 @@ def party_id(vat_number: str | None, siret: str | None) -> str | None:
 	if not (vat_number and siret):
 		return None
 	return f"{vat_number}{siret[9:]}"
+
+
+def check_not_declared_elsewhere(doc) -> None:
+	"""Refuse to declare a row that another declared declaration of the same kind declares since
+	the last preparation (e.g. the draft of an earlier month prepared again, and this one taking
+	the row as late). A new preparation drops the row."""
+	rows = marker.get_rows_declared_elsewhere(doc.company, doc.declaration_kind, doc.computation_lines)
+	if not rows:
+		return
+	invoices = sorted(set(rows.values()))
+	frappe.throw(
+		_(
+			"{0} rows are already declared in another declaration: {1}. Prepare the declaration again to leave them out."
+		).format(len(rows), ", ".join(invoices)),
+		title=_("Rows Already Declared"),
+	)
 
 
 # --- Manual exclusions ---------------------------------------------------------------------------

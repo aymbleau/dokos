@@ -9,10 +9,12 @@ regularisations.
 - **Late rows**: the rows dated before the period, from the first declared month of the company
   for this kind, that no declared declaration declares. They are included with ``late = 1`` and
   ``original_period`` (``YYYY-MM``); the controls name the official routes, and the user may
-  exclude them by hand. The months with a draft declaration of their own are skipped. A row a
-  declared declaration already left out under a scope rule (address, VAT number…) is not taken
-  again while the rule still excludes it; once its data is fixed, it comes back as a late row. A
-  row the user excluded by hand comes back included (e.g. a down payment received since).
+  exclude them by hand. The months whose own draft declaration declares a line are skipped; a
+  draft with nothing declared does not hold its month back (the submit refuses a row two
+  declarations take). A row a declared declaration already left out under a scope rule
+  (address, VAT number…) is not taken again while the rule still excludes it; once its data is
+  fixed, it comes back as a late row. A row the user excluded by hand comes back included (e.g.
+  a down payment received since).
 - **Regularisations**: the declared lines whose invoice was cancelled since (only possible
   through ``cancel_with_declared_vat``) are reversed in the next declaration of a later month, one
   line ``regularisation_of = <invoice>`` per declared line (no ``source_name``: a document cannot
