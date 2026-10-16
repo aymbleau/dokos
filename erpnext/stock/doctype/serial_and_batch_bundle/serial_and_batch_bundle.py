@@ -922,8 +922,7 @@ class SerialandBatchBundle(Document):
 		for d in self.entries:
 			is_queue_valued = valuation_method in ("FIFO", "LIFO") and d.batch_no in batches
 
-			if (d.serial_no, d.batch_no) in transfer_rates:
-				rate = transfer_rates[d.serial_no, d.batch_no]
+			entry_rate = transfer_rates.get((d.serial_no, d.batch_no), rate)
 
 			if self.is_rejected and not set_valuation_rate_for_rejected_materials:
 				entry_rate = 0.0
