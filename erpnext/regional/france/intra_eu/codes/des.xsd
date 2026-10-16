@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Derived from ManuelDesXML.pdf (DGDDI, 2009, modified 2014/2020). No official XSD is published for the DES.
+
+	Hand-written from the data dictionary of the manual. The manual gives:
+	- the tags and their order: xs:sequence everywhere;
+	- num_des: positive integer of 1 to 6 digits;
+	- num_tvaFr: 13 characters, "FR" + 2 alphanumeric characters + 9 digits;
+	- mois_des: "01" to "12"; an_des: 4 characters, 2010 or later;
+	- numlin_des: 6 digits, from 000001;
+	- valeur: integer from -9999999999 to 99999999999, 0 excluded;
+	- partner_des: 4 to 14 characters, the VAT number of the customer with its country prefix.
+	Not in the manual: partner_des is limited to printable ASCII without spaces, because the
+	writer refuses any other character.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+	<xs:simpleType name="NumDes">
+		<xs:restriction base="xs:positiveInteger">
+			<xs:pattern value="[1-9][0-9]{0,5}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="NumTvaFr">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="FR[0-9A-Z]{2}[0-9]{9}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="MoisDes">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="0[1-9]|1[0-2]"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="AnDes">
+		<xs:restriction base="xs:positiveInteger">
+			<xs:pattern value="[0-9]{4}"/>
+			<xs:minInclusive value="2010"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="NumlinDes">
+		<xs:restriction base="xs:positiveInteger">
+			<xs:pattern value="[0-9]{6}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="Valeur">
+		<xs:restriction base="xs:integer">
+			<xs:pattern value="-?[1-9][0-9]*"/>
+			<xs:minInclusive value="-9999999999"/>
+			<xs:maxInclusive value="99999999999"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:simpleType name="PartnerDes">
+		<xs:restriction base="xs:string">
+			<xs:pattern value="[!-~]{4,14}"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:complexType name="LigneDes">
+		<xs:sequence>
+			<xs:element name="numlin_des" type="NumlinDes"/>
+			<xs:element name="valeur" type="Valeur"/>
+			<xs:element name="partner_des" type="PartnerDes"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="DeclarationDes">
+		<xs:sequence>
+			<xs:element name="num_des" type="NumDes"/>
+			<xs:element name="num_tvaFr" type="NumTvaFr"/>
+			<xs:element name="mois_des" type="MoisDes"/>
+			<xs:element name="an_des" type="AnDes"/>
+			<xs:element name="ligne_des" type="LigneDes" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:element name="fichier_des">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="declaration_des" type="DeclarationDes" maxOccurs="unbounded"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+
+</xs:schema>
