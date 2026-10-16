@@ -13,10 +13,11 @@ This module is pure: it reads files, it never touches the database. The getters 
 objects: callers must not change them.
 """
 
-import json
 import os
 from datetime import date
 from functools import cache
+
+import frappe
 
 CODES_PATH = os.path.join(os.path.dirname(__file__), "codes")
 
@@ -32,8 +33,7 @@ FLOWS = (FLOW_ARRIVAL, FLOW_DISPATCH)
 @cache
 def load_codes(name: str) -> dict:
 	"""The content of ``codes/<name>.json``."""
-	with open(os.path.join(CODES_PATH, f"{name}.json"), encoding="utf-8") as f:
-		return json.load(f)
+	return frappe.get_file_json(os.path.join(CODES_PATH, f"{name}.json"))
 
 
 def get_natures_of_transaction() -> tuple[dict, ...]:
