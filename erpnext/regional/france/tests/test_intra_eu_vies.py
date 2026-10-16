@@ -9,9 +9,9 @@ from frappe.utils import add_days, now_datetime
 
 from erpnext.regional.france.intra_eu import vies
 from erpnext.regional.france.setup import make_custom_fields
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
 
-COMPANY = "_Test VAT Declaration Company"
+COMPANY = "_Test VIES Company"
 COMPANY_VAT = "FR40303265045"
 POST = "erpnext.regional.france.intra_eu.vies.requests.post"
 GET = "erpnext.regional.france.intra_eu.vies.requests.get"
@@ -52,15 +52,17 @@ def status(*unavailable):
 	return response(data={"vow": {"available": True}, "countries": countries})
 
 
-class TestIntraEuVies(ERPNextTestSuite):
+class TestIntraEuVies(FrenchCompanyTestCase):
+	COMPANY = COMPANY
+
 	@classmethod
-	def setUpClass(cls):
-		super().setUpClass()
+	def setup_class_fixtures(cls):
 		if not frappe.get_meta("Customer").has_field("vies_status"):
 			make_custom_fields()
 			frappe.clear_cache(doctype="Customer")
 
 	def setUp(self):
+		super().setUp()
 		patcher = patch.object(vies, "get_company_vat", return_value=COMPANY_VAT)
 		patcher.start()
 		self.addCleanup(patcher.stop)
