@@ -1201,7 +1201,6 @@ def make_purchase_receipt(
 				"supplier_warehouse": source_doc.supplier_warehouse,
 				"is_subcontracted": 1,
 				"is_old_subcontracting_flow": 0,
-				"currency": frappe.get_cached_value("Company", target.company, "default_currency"),
 			}
 		)
 
