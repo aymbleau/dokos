@@ -111,7 +111,17 @@ erpnext.accounts.dimensions = {
 		if (frappe.meta.has_field(frm.doctype, fieldname) && this.accounting_dimensions) {
 			this.accounting_dimensions.forEach((dimension) => {
 				let row = frappe.get_doc(cdt, cdn);
-				frm.script_manager.copy_from_first_row(fieldname, row, [dimension["fieldname"]]);
+				// @dokos: the first row takes the header's dimension, the next rows copy the first row
+				// (08aee66f75d). Upstream only copies from the first row, so the first row stays empty.
+				if (
+					!frm.doc[fieldname].filter((r) => r.name != row.name).length &&
+					dimension["fieldname"] in frm.doc &&
+					frm.doc[dimension["fieldname"]]
+				) {
+					frappe.model.set_value(cdt, cdn, dimension["fieldname"], frm.doc[dimension["fieldname"]]);
+				} else {
+					frm.script_manager.copy_from_first_row(fieldname, row, [dimension["fieldname"]]);
+				}
 			});
 		}
 	},
