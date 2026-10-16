@@ -57,8 +57,12 @@ def create_delivery(
 		frappe.msgprint(_("{0} created").format(comma_and(doc_list)))
 
 
+# @dokos: company is part of the key. Each group is seeded from one arbitrary member, so
+# grouping Sales Orders of different companies together would emit a single document for
+# one company carrying the other company's order rows.
 SALES_ORDER_HEADER_FIELDS = (
 	"customer",
+	"company",  # @dokos
 	"company_address",
 	"dispatch_address_name",
 	"shipping_address_name",

@@ -144,13 +144,22 @@ class TestDokosMapperSpecificities(ERPNextTestSuite):
 
 	def test_pick_list_groups_sales_orders_by_company_and_currency(self):
 		"""Each group is seeded from one arbitrary member, so grouping Sales Orders of different
-		currencies together emits one document carrying a single currency/conversion_rate with
-		the other order's rates mapped in as if they were in that currency."""
+		companies or currencies together emits one document carrying a single company /
+		currency with the other order's rows mapped in. PR #60425 replaced the @dokos
+		group_key lambda with upstream's SALES_ORDER_HEADER_FIELDS, which has no company."""
 		from erpnext.stock.doctype.pick_list import mapper as pl_mapper
 
-		src = self._src(pl_mapper.create_delivery)
-		self.assertIn('so["company"]', src)
-		self.assertIn('so["currency"]', src)
+		header = frappe._dict(
+			{field: f"_Test {field}" for field in pl_mapper.SALES_ORDER_HEADER_FIELDS},
+			sales_order="SO-1",
+			company="_Test Company",
+			currency="EUR",
+			discount_amount=0,
+		)
+		key = pl_mapper.get_header_key(header)
+		for field, value in (("company", "_Test Company 1"), ("currency", "USD")):
+			other = frappe._dict(header, **{field: value})
+			self.assertNotEqual(key, pl_mapper.get_header_key(other), field)
 
 
 class TestDokosStockEntryOverTransferGuard(ERPNextTestSuite):
