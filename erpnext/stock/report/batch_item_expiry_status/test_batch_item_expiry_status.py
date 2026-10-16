@@ -13,8 +13,10 @@ class TestBatchItemExpiryStatus(ERPNextTestSuite):
 	def run_report(self, **extra):
 		filters = frappe._dict(
 			{
-				"from_date": "2026-01-01",
-				"to_date": "2026-12-31",
+				# @dokos: the report filters on the batch creation date, which is now; a fixed
+				# 2026 window would drop the batch from 2027 on.
+				"from_date": frappe.utils.add_days(frappe.utils.today(), -1),
+				"to_date": frappe.utils.today(),
 				"company": "_Test Company",
 			}
 		)
