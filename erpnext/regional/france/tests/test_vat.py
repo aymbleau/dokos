@@ -212,6 +212,48 @@ class TestVATForFrance(FrenchCompanyTestCase):
 		self.assertEqual(result[0], result[1])
 		self.assertEqual(result[2], result[3])
 
+	def test_item_tax_rate_holds_each_account_share(self):
+		"""Two `Actual` VAT rows (web shop import): each line keeps each account's own share."""
+		company = frappe.get_doc("Company", self.company)
+		vat_20 = f"445720 - TVA 20% Collectée - {company.abbr}"
+		vat_10 = f"445710 - TVA 10% Collectée - {company.abbr}"
+
+		si = create_sales_invoice(
+			company=self.company,
+			currency="EUR",
+			customer=self.customer.name,
+			debit_to=self.debit_account.name,
+			cost_center=f"Main - {company.abbr}",
+			income_account=f"701 - Ventes de produits finis - {company.abbr}",
+			do_not_save=1,
+		)
+		si.set("items", [])
+		si.append("items", {"item_code": "_Test Item", "qty": 1, "rate": 100})
+		si.append("items", {"item_code": "_Test Item 2", "qty": 1, "rate": 50})
+		for account, amount in ((vat_20, 6.0), (vat_10, 3.0)):
+			si.append(
+				"taxes",
+				{
+					"charge_type": "Actual",
+					"account_head": account,
+					"description": account,
+					"tax_amount": amount,
+					"cost_center": f"Main - {company.abbr}",
+				},
+			)
+		si.insert()
+
+		shares = {}
+		for item in si.items:
+			for row in frappe.parse_json(item.item_tax_rate):
+				shares[(item.item_code, row["account"])] = row["tax_amount"]
+
+		# `Actual` rows are spread on the net amounts: 2/3 and 1/3
+		self.assertEqual(shares[("_Test Item", vat_20)], 4.0)
+		self.assertEqual(shares[("_Test Item 2", vat_20)], 2.0)
+		self.assertEqual(shares[("_Test Item", vat_10)], 2.0)
+		self.assertEqual(shares[("_Test Item 2", vat_10)], 1.0)
+
 	def test_vat_on_purchase_payments(self):
 		company = frappe.get_doc("Company", self.company)
 
