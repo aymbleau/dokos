@@ -1,0 +1,94 @@
+{
+ "title": "Références légales citées par les déclarations intra-UE",
+ "statements_end": "2030-07-01",
+ "notes": [
+  "Official French labels kept as data; user-visible messages read a reference by key and pass its label through _().",
+  "valid_from: first day Dokos cites the reference; valid_until: first day it no longer applies (exclusive), null when open-ended.",
+  "statements_end: the recapitulative statements are replaced by the ViDA digital reporting on 1 July 2030 (Directive (EU) 2025/516).",
+  "The CGI articles are abrogated on 1 January 2027 by the recodification; their provisions stay in force until replaced, so the new numbers become a data change."
+ ],
+ "unverified": [
+  "valid_from of the CGI articles and of the BOFiP is set to 2022-01-01 (DEB reform into EMEBI and état récapitulatif TVA); it is not the date of the texts.",
+  "valid_from of Directive (EU) 2025/516 (2025-04-14, entry into force) is not taken from the plan's research.",
+  "No URL is given: the research that held them is not available."
+ ],
+ "references": [
+  {
+   "key": "cgi_289_b",
+   "label": "Article 289 B du code général des impôts",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2027-01-01"
+  },
+  {
+   "key": "cgi_1788_a",
+   "label": "Article 1788 A du code général des impôts",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2027-01-01"
+  },
+  {
+   "key": "cgi_269",
+   "label": "Article 269 du code général des impôts",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2027-01-01"
+  },
+  {
+   "key": "bofip_decla_20_20_40_140",
+   "label": "BOI-TVA-DECLA-20-20-40, § 140",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2030-07-01"
+  },
+  {
+   "key": "bofip_decla_20_20_40_160",
+   "label": "BOI-TVA-DECLA-20-20-40, § 160",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2030-07-01"
+  },
+  {
+   "key": "bofip_decla_20_20_40_170",
+   "label": "BOI-TVA-DECLA-20-20-40, § 170",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2030-07-01"
+  },
+  {
+   "key": "bofip_decla_20_20_40_180",
+   "label": "BOI-TVA-DECLA-20-20-40, § 180",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2030-07-01"
+  },
+  {
+   "key": "bofip_decla_20_20_40_230",
+   "label": "BOI-TVA-DECLA-20-20-40, § 230",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2030-07-01"
+  },
+  {
+   "key": "bofip_decla_20_20_40_250",
+   "label": "BOI-TVA-DECLA-20-20-40, § 250",
+   "url": null,
+   "valid_from": "2022-01-01",
+   "valid_until": "2030-07-01"
+  },
+  {
+   "key": "emebi_notice_2026",
+   "label": "Notice EMEBI 2026 (version du 19 décembre 2025)",
+   "url": null,
+   "valid_from": "2026-01-01",
+   "valid_until": "2027-01-01"
+  },
+  {
+   "key": "directive_2025_516",
+   "label": "Directive (UE) 2025/516 du Conseil (TVA à l'ère du numérique, ViDA)",
+   "url": null,
+   "valid_from": "2025-04-14",
+   "valid_until": null
+  }
+ ]
+}

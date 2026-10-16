@@ -10,6 +10,15 @@ from frappe.query_builder.functions import Count
 from frappe.utils import add_months, flt, now_datetime, nowdate
 from frappe.utils.background_jobs import enqueue, is_job_enqueued
 
+# EU membership and the French VAT territory live in the shared EU module; the two constants stay
+# importable from this module.
+from erpnext.regional.france.eu import (
+	EU_COUNTRY_CODES,
+	FRENCH_VAT_TERRITORY,
+	classify_country,
+	get_country_code,
+)
+
 PROGRESS_EVENT = "vat_configuration_progress"
 
 #: @dokos: the tool's own coarse classification -> ``Tax Category.vat_classification``, the
@@ -28,40 +37,6 @@ ANALYSIS_BACKGROUND_THRESHOLD = 50000
 ITEM_GROUP_BACKGROUND_THRESHOLD = 200
 
 PARTY_ASSIGNMENT_COMMIT_BATCH = 200
-
-# EU member states, as lowercase ISO 3166-1 alpha-2 codes (Country.code in frappe)
-EU_COUNTRY_CODES = {
-	"at",
-	"be",
-	"bg",
-	"cy",
-	"cz",
-	"de",
-	"dk",
-	"ee",
-	"es",
-	"fi",
-	"fr",
-	"gr",
-	"hr",
-	"hu",
-	"ie",
-	"it",
-	"lt",
-	"lu",
-	"lv",
-	"mt",
-	"nl",
-	"pl",
-	"pt",
-	"ro",
-	"se",
-	"si",
-	"sk",
-}
-
-# Countries treated as part of the French VAT territory
-FRENCH_VAT_TERRITORY = {"france", "monaco"}
 
 
 class VATConfigurationTool(Document):
@@ -439,15 +414,7 @@ class VATConfigurationTool(Document):
 			return "Other"
 
 		company_country = frappe.get_cached_value("Company", self.company, "country")
-		if country == company_country:
-			return "Domestic"
-
-		code = (frappe.get_cached_value("Country", country, "code") or "").lower()
-		if company_country == "France" and country.lower() in FRENCH_VAT_TERRITORY:
-			return "Domestic"
-		if code in EU_COUNTRY_CODES:
-			return "EU"
-		return "Export"
+		return classify_country(country, company_country, get_country_code(country))
 
 	def _get_group_ttc_shares(
 		self, sales_usage: list[dict], purchase_usage: list[dict], templates: dict

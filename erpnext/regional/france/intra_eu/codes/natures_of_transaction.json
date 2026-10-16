@@ -1,0 +1,171 @@
+{
+ "title": "Nature de la transaction (EMEBI), table 2022",
+ "valid_from": "2022-01-01",
+ "valid_until": null,
+ "sources": [
+  "Règlement d'exécution (UE) 2020/1197, annexe II, tableau des natures de transaction applicable au 1er janvier 2022",
+  "Notice EMEBI 2026 (version du 19 décembre 2025)"
+ ],
+ "notes": [
+  "Official French labels kept as data: they are not UI strings and are not translated.",
+  "A code is the concatenation of its A part (first digit) and its B part (second digit)."
+ ],
+ "unverified": [
+  "The labels are not copied from the notice: their wording is to verify against the EMEBI notice 2026.",
+  "Code 65 (French national code under A = 6): its label is a placeholder, to verify against the notice."
+ ],
+ "a_parts": [
+  {
+   "a": "1",
+   "label": "Transactions entraînant un transfert effectif ou prévu de propriété contre compensation (financière ou autre)"
+  },
+  {
+   "a": "2",
+   "label": "Retour et remplacement à titre gratuit de marchandises après enregistrement de la transaction initiale"
+  },
+  {
+   "a": "3",
+   "label": "Transactions entraînant un transfert de propriété prévu ou sans compensation financière"
+  },
+  {
+   "a": "4",
+   "label": "Transactions en vue d'une opération de façon (sans transfert de propriété)"
+  },
+  {
+   "a": "5",
+   "label": "Transactions suivant une opération de façon (sans transfert de propriété)"
+  },
+  {
+   "a": "6",
+   "label": "Transactions particulières enregistrées à des fins nationales"
+  },
+  {
+   "a": "7",
+   "label": "Transactions en vue ou à la suite d'un dédouanement (sans transfert de propriété)"
+  },
+  {
+   "a": "8",
+   "label": "Fourniture de matériaux de construction et d'équipements techniques dans le cadre d'un contrat général de construction ou de génie civil"
+  },
+  {
+   "a": "9",
+   "label": "Autres transactions ne pouvant être classées sous d'autres codes"
+  }
+ ],
+ "natures": [
+  {
+   "code": "11",
+   "a": "1",
+   "b": "1",
+   "label": "Achat ou vente ferme, à l'exception du commerce direct avec ou par des consommateurs privés"
+  },
+  {
+   "code": "12",
+   "a": "1",
+   "b": "2",
+   "label": "Commerce direct avec ou par des consommateurs privés (y compris les ventes à distance)"
+  },
+  {
+   "code": "21",
+   "a": "2",
+   "b": "1",
+   "label": "Retour de marchandises"
+  },
+  {
+   "code": "22",
+   "a": "2",
+   "b": "2",
+   "label": "Remplacement de marchandises retournées"
+  },
+  {
+   "code": "23",
+   "a": "2",
+   "b": "3",
+   "label": "Remplacement (par exemple sous garantie) de marchandises non retournées"
+  },
+  {
+   "code": "31",
+   "a": "3",
+   "b": "1",
+   "label": "Mouvements à destination ou en provenance d'un entrepôt (hors stocks sous contrat d'appel et stocks en consignation)"
+  },
+  {
+   "code": "32",
+   "a": "3",
+   "b": "2",
+   "label": "Fourniture pour vente à vue ou après essai (y compris stocks sous contrat d'appel et stocks en consignation)"
+  },
+  {
+   "code": "33",
+   "a": "3",
+   "b": "3",
+   "label": "Crédit-bail (location-vente)"
+  },
+  {
+   "code": "34",
+   "a": "3",
+   "b": "4",
+   "label": "Transactions entraînant un transfert de propriété sans compensation financière"
+  },
+  {
+   "code": "41",
+   "a": "4",
+   "b": "1",
+   "label": "Marchandises dont le retour vers l'État membre d'expédition initial est prévu"
+  },
+  {
+   "code": "42",
+   "a": "4",
+   "b": "2",
+   "label": "Marchandises dont le retour vers l'État membre d'expédition initial n'est pas prévu"
+  },
+  {
+   "code": "51",
+   "a": "5",
+   "b": "1",
+   "label": "Marchandises retournant vers l'État membre d'expédition initial"
+  },
+  {
+   "code": "52",
+   "a": "5",
+   "b": "2",
+   "label": "Marchandises ne retournant pas vers l'État membre d'expédition initial"
+  },
+  {
+   "code": "65",
+   "a": "6",
+   "b": "5",
+   "label": "Transaction particulière enregistrée à des fins nationales (code national)"
+  },
+  {
+   "code": "71",
+   "a": "7",
+   "b": "1",
+   "label": "Mise en libre pratique dans un État membre suivie d'une exportation vers un autre État membre"
+  },
+  {
+   "code": "72",
+   "a": "7",
+   "b": "2",
+   "label": "Transport d'un État membre à un autre en vue de placer les marchandises sous le régime de l'exportation"
+  },
+  {
+   "code": "80",
+   "a": "8",
+   "b": "0",
+   "label": "Fourniture de matériaux de construction et d'équipements techniques dans le cadre d'un contrat général de construction ou de génie civil, sans facturation séparée des marchandises"
+  },
+  {
+   "code": "91",
+   "a": "9",
+   "b": "1",
+   "label": "Location, prêt et crédit-bail opérationnel d'une durée supérieure à 24 mois"
+  },
+  {
+   "code": "99",
+   "a": "9",
+   "b": "9",
+   "label": "Autres"
+  }
+ ]
+}
