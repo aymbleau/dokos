@@ -156,7 +156,11 @@ class TestStockBalance(ERPNextTestSuite):
 			{plant_a: (15, 1500), None: (10, 1000)},
 		)
 
-	@ERPNextTestSuite.change_settings("System Settings", {"float_precision": 3, "currency_precision": 3})
+	# @dokos: keep precision 2 (upstream uses 3). assertInvariants on v5-dev compares val_rate with
+	# flt(bal_val / bal_qty, 2), so a 3-digit report rate (2.333) never matches it (2.33).
+	@ERPNextTestSuite.change_settings(
+		"System Settings", {"float_precision": 2, "currency_precision": 2}
+	)  # @dokos
 	def test_opening_balance(self):
 		self.generate_stock_ledger(
 			self.item.name,

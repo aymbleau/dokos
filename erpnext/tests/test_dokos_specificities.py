@@ -758,6 +758,11 @@ Production Plan whitelisted endpoints (version-16-hotfix ports predate the type-
 v5-dev already carries; -Xtheirs on a nearby conflict drops the annotation)
 - get_so_details keeps `sales_order: str` (MR !13152 / PR #60719 dropped it)
                                                                              -> HERE (TestDokosProductionPlanEndpointAnnotations)
+
+Stock Balance report tests (upstream ports conflict on the decorator, -Xtheirs takes upstream's)
+- test_opening_balance runs at float/currency precision 2, not upstream's 3: v5-dev's
+  assertInvariants rounds val_rate to 2 digits (MR !13150 / PR #60700 reverted it)
+                                                                             -> HERE (TestDokosStockBalanceTestPrecision)
 """
 
 import ast
@@ -10572,3 +10577,25 @@ class TestDokosProductionPlanEndpointAnnotations(ERPNextTestSuite):
 		# A hotfix-branch port resolved the conflict next to this def to upstream's untyped
 		# signature, which silently turns off frappe's whitelist type validation for it.
 		self.assertIs(get_so_details.__annotations__.get("sales_order"), str)
+
+
+class TestDokosStockBalanceTestPrecision(ERPNextTestSuite):
+	"""test_opening_balance keeps the fork's precision-2 settings (upstream uses 3)."""
+
+	def test_opening_balance_runs_at_precision_2(self):
+		from erpnext.stock.report.stock_balance import test_stock_balance
+
+		tree = ast.parse(inspect.getsource(test_stock_balance))
+		method = next(
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.FunctionDef) and node.name == "test_opening_balance"
+		)
+		settings = {}
+		for decorator in method.decorator_list:
+			if isinstance(decorator, ast.Call) and getattr(decorator.func, "attr", "") == "change_settings":
+				settings.update(ast.literal_eval(decorator.args[1]))
+		# @dokos: assertInvariants compares val_rate with flt(bal_val / bal_qty, 2); at
+		# precision 3 the report rate (2.333) never equals it (2.33). The PR #60700 port
+		# (-Xtheirs) put upstream's precision-3 decorator back.
+		self.assertEqual(settings, {"float_precision": 2, "currency_precision": 2})
