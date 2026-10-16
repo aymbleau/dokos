@@ -32,15 +32,13 @@ What the EDI partner adds itself (its approval number, the software that sends t
 signature) is not in the dictionary: Dokos does not transmit returns.
 """
 
-import hashlib
-import json
-
 import frappe
 from frappe import _
 from frappe.contacts.doctype.address.address import get_default_address
 from frappe.utils import add_months, cint, getdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
+from erpnext.regional.france.archive import get_fingerprint  # re-exported: moved to archive
 from erpnext.regional.france.vat_annex import get_annex
 from erpnext.regional.france.vat_forms.catalogue import Form
 from erpnext.regional.france.vat_group import get_group_flags
@@ -219,9 +217,3 @@ def validate_exportable(doc, form: Form) -> None:
 		frappe.throw(
 			_("The return has an amount to be allocated. Put it on a line of the form before you export it.")
 		)
-
-
-def get_fingerprint(zones: dict) -> str:
-	"""SHA-256 of the declared data: the same zones always give the same fingerprint."""
-	data = json.dumps(zones, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str)
-	return hashlib.sha256(data.encode("utf-8")).hexdigest()

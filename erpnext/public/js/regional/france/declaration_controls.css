@@ -1,0 +1,67 @@
+/* @dokos: the controls panel of a French declaration (see declaration_controls.js). Espresso
+   tokens: light and dark follow. */
+.vat-controls {
+	border: 1px solid var(--outline-gray-1, var(--border-color));
+	border-radius: var(--border-radius-md);
+	overflow: hidden;
+}
+
+.vat-controls-header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 10px 14px;
+	background: var(--surface-gray-1, var(--subtle-fg));
+}
+
+.vat-control {
+	display: grid;
+	grid-template-columns: 10px minmax(0, 1fr);
+	gap: 10px;
+	padding: 10px 14px;
+	border-top: 1px solid var(--outline-gray-1, var(--border-color));
+}
+
+.vat-control-dot {
+	width: 10px;
+	height: 10px;
+	margin-top: 5px;
+	border-radius: 50%;
+	background: var(--ink-green-6, var(--green-500));
+}
+
+.vat-control-blocking .vat-control-dot {
+	background: var(--ink-red-6, var(--red-500));
+}
+
+.vat-control-warning .vat-control-dot {
+	background: var(--ink-amber-6, var(--orange-500));
+}
+
+.vat-control-info .vat-control-dot {
+	background: var(--ink-gray-4, var(--gray-400));
+}
+
+.vat-control-title {
+	color: var(--ink-gray-8, var(--text-color));
+}
+
+.vat-control-passed .vat-control-title {
+	color: var(--ink-gray-6, var(--text-muted));
+}
+
+.vat-control-detail,
+.vat-control-action {
+	font-size: var(--text-sm);
+	color: var(--ink-gray-5, var(--text-muted));
+	overflow-wrap: anywhere;
+}
+
+.vat-control-action {
+	color: var(--ink-blue-7, var(--primary));
+	cursor: pointer;
+}
+
+.vat-controls-header .vat-control-title {
+	font-weight: var(--weight-medium, 500);
+}
