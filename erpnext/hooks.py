@@ -476,6 +476,7 @@ doc_events = {
 			"erpnext.accounts.doctype.subscription.subscription.update_subscription_state",  # @dokos
 			"erpnext.accounts.doctype.subscription.subscription.reopen_credited_future_period",  # @dokos
 		],
+		"before_cancel": "erpnext.regional.france.intra_eu.lock.check_sales_invoice_before_cancel",  # @dokos
 		"on_cancel": [
 			"erpnext.regional.italy.utils.sales_invoice_on_cancel",
 		],

@@ -91903,3 +91903,35 @@ msgstr "Numéros de TVA des clients vérifiés dans VIES"
 #: erpnext/regional/france/intra_eu/controls.py
 msgid "Not checked, VIES unavailable, or checked before {0}: {1}. Check the VAT numbers again."
 msgstr "Non vérifiés, VIES indisponible ou vérifiés avant le {0} : {1}. Vérifiez à nouveau les numéros de TVA."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Not checked, VIES unavailable, or checked before {0}: {1}. Check the VAT numbers again."
+msgstr "Non vérifiés, VIES indisponible ou vérifiés avant le {0} : {1}. Vérifiez à nouveau les numéros de TVA."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Invoices of a month already declared"
+msgstr "Factures d'un mois déjà déclaré"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} rows of invoices dated in a month already declared are in this statement: {1}. Customs accept them in the current month (régime 26 for an increase, 25 for a decrease), or rectify the statement of the original month online in your douane.gouv.fr account and exclude the rows here."
+msgstr "{0} lignes de factures datées d'un mois déjà déclaré figurent dans cet état : {1}. La douane les accepte dans le mois en cours (régime 26 pour une majoration, 25 pour une minoration) ; vous pouvez aussi rectifier l'état du mois d'origine en ligne dans votre espace douane.gouv.fr et exclure les lignes ici."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} rows of invoices dated in a month already declared are in this declaration: {1}. Customs accept them as a commercial adjustment in the current month, or rectify the declaration of the original month online in your douane.gouv.fr account and exclude the rows here."
+msgstr "{0} lignes de factures datées d'un mois déjà déclaré figurent dans cette déclaration : {1}. La douane les accepte comme régularisation commerciale dans le mois en cours ; vous pouvez aussi rectifier la déclaration du mois d'origine en ligne dans votre espace douane.gouv.fr et exclure les lignes ici."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} invoices cancelled after their declaration"
+msgstr "{0} factures annulées après leur déclaration"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Their declared value is reversed in this month: {0}."
+msgstr "Leur valeur déclarée est contrepassée dans ce mois : {0}."
+
+#: erpnext/regional/france/intra_eu/lock.py
+msgid "{0} {1} has already been declared in {2} ({3}). Issue a credit note instead of cancelling it."
+msgstr "{0} {1} a déjà été déclarée dans {2} ({3}). Émettez un avoir au lieu de l'annuler."
+
+#: erpnext/regional/france/intra_eu/lock.py
+msgid "Intra-EU sales already declared"
+msgstr "Ventes intracommunautaires déjà déclarées"
