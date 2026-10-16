@@ -29,7 +29,25 @@ import frappe
 from frappe import _
 from frappe.utils import flt, fmt_money, formatdate, getdate
 
-from erpnext.regional.france.vat_accounts import ROLE_CREDIT
+# The shape of a result is shared with the other French declarations; re-exported here so the
+# existing imports keep working.
+from erpnext.regional.france.controls import (
+	LEVEL_BLOCKING,
+	LEVEL_INFO,
+	LEVEL_WARNING,
+	STATUS_FAILED,
+	STATUS_PASSED,
+	control,
+	euros,
+	get_blocking,
+	sort_controls,
+)
+from erpnext.regional.france.vat_accounts import (
+	EXIGIBILITY_ON_DEBITS,
+	ROLE_COLLECTED_SUSPENSE,
+	ROLE_CREDIT,
+	ROLE_INSTALMENT,
+)
 from erpnext.regional.france.vat_group import LINE_AA
 from erpnext.regional.france.vat_lines import (
 	LINE_16,
@@ -47,12 +65,6 @@ from erpnext.regional.france.vat_lines import (
 )
 from erpnext.regional.france.vat_refund import REASON_EVENT, files_refund_request, get_problems
 
-LEVEL_BLOCKING = "Blocking"
-LEVEL_WARNING = "Warning"
-
-STATUS_PASSED = "Passed"
-STATUS_FAILED = "Failed"
-
 #: DGFiP control 117: line 17 is between 2.1 % and 20 % of the intra-EU acquisitions (B2).
 LINE_17_MIN_RATE = 2.1
 LINE_17_MAX_RATE = 20.0
@@ -67,40 +79,6 @@ REFUND_THRESHOLD_YEAR_END = 150
 
 
 DRAFT_DOCTYPES = ("Sales Invoice", "Purchase Invoice", "Journal Entry")
-
-
-def control(
-	code: str,
-	level: str,
-	title: str,
-	failed: bool = False,
-	detail: str | None = None,
-	reference: str | None = None,
-	action: dict | None = None,
-) -> dict:
-	"""One control result. ``reference`` is the error code of the DGFiP, when the rule is theirs."""
-	return {
-		"code": code,
-		"level": level,
-		"status": STATUS_FAILED if failed else STATUS_PASSED,
-		"title": title,
-		"detail": detail,
-		"reference": reference,
-		"action": action if failed else None,
-	}
-
-
-def get_blocking(controls: list[dict]) -> list[dict]:
-	"""The failed blocking controls."""
-	return [
-		row
-		for row in controls or []
-		if row.get("level") == LEVEL_BLOCKING and row.get("status") == STATUS_FAILED
-	]
-
-
-def euros(amount) -> str:
-	return fmt_money(amount, precision=0, currency="EUR")
 
 
 def check_amounts(result: frappe._dict, context: dict | None = None) -> list[dict]:
@@ -379,8 +357,7 @@ def run_controls(doc, result: frappe._dict) -> list[dict]:
 	controls = check_amounts(result, context) + check_document(doc, result)
 	if files_refund_request(doc):
 		controls.append(_check_refund_request(doc))
-	order = {(STATUS_FAILED, LEVEL_BLOCKING): 0, (STATUS_FAILED, LEVEL_WARNING): 1}
-	return sorted(controls, key=lambda row: order.get((row["status"], row["level"]), 2))
+	return sort_controls(controls)
 
 
 def _check_refund_request(doc) -> dict:
