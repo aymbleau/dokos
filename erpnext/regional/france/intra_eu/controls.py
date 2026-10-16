@@ -18,7 +18,7 @@ import re
 from collections.abc import Callable
 
 from frappe import _
-from frappe.utils import add_days, getdate
+from frappe.utils import add_days, fmt_money, getdate
 
 from erpnext.regional.france import controls as base
 from erpnext.regional.france import eu
@@ -596,6 +596,77 @@ def _needs_vies_check(line: dict, oldest) -> bool:
 	return getdate(line["vies_checked_on"]) < oldest
 
 
+def check_ca3_reconciliation(context: dict) -> list[dict]:
+	"""The base declared for each invoice against its base in the VAT return that declared it
+	(:mod:`erpnext.regional.france.intra_eu.reconciliation`)."""
+	detail = context.get("reconciliation")
+	if not detail:
+		return []
+	return _ca3_differences(detail) + _ca3_not_compared(detail)
+
+
+def _ca3_differences(detail: dict) -> list[dict]:
+	returns = [row["vat_return"] for row in detail.get("returns") or []]
+	differences = detail.get("differences") or []
+	if not returns:
+		return []
+	title = _("Reconciliation with the VAT return")
+	if not differences:
+		detail_text = _("No difference with {0}.").format(", ".join(returns))
+		return [base.control("ca3_reconciliation", base.LEVEL_WARNING, title, detail=detail_text)]
+	total = sum(row["difference"] for row in detail["returns"])
+	rows = [
+		_("{0} ({1}: {2} in {3}, {4} declared)").format(
+			row["invoice"], row["line"], _cents(row["ca3_base"]), row["vat_return"], _cents(row["declared"])
+		)
+		for row in differences
+	]
+	return [
+		_failed(
+			"ca3_reconciliation",
+			base.LEVEL_WARNING,
+			title,
+			_(
+				"The base of {0} invoices in the VAT return differs from their declared base: {1}. Difference: {2}."
+			).format(len(differences), _names(rows), _cents(total)),
+			_invoices_action(sorted({row["invoice"] for row in differences})),
+		)
+	]
+
+
+def _ca3_not_compared(detail: dict) -> list[dict]:
+	pending = sorted({row["invoice"] for row in detail.get("pending") or []})
+	undetailed = sorted({row["invoice"] for row in detail.get("undetailed") or []})
+	if not (pending or undetailed):
+		return []
+	parts = []
+	if pending:
+		parts.append(
+			_(
+				"Not in a declared VAT return yet: {0}. This is normal until the VAT return of their period is declared."
+			).format(_names(pending))
+		)
+	if undetailed:
+		parts.append(
+			_("Declared in a VAT return without detail (take-over of the VAT history): {0}.").format(
+				_names(undetailed)
+			)
+		)
+	return [
+		_failed(
+			"ca3_not_compared",
+			base.LEVEL_INFO,
+			_("{0} invoices not compared with a VAT return").format(len(pending) + len(undetailed)),
+			" ".join(parts),
+			_invoices_action(pending + undetailed),
+		)
+	]
+
+
+def _cents(amount) -> str:
+	return fmt_money(amount, precision=2, currency="EUR")
+
+
 #: The controls, in display order within a level.
 CHECKS: tuple[Callable[[dict], list[dict]], ...] = (
 	check_declarant_vat,
@@ -618,6 +689,7 @@ CHECKS: tuple[Callable[[dict], list[dict]], ...] = (
 	check_due_date,
 	check_rounded_to_zero,
 	check_regularisations,
+	check_ca3_reconciliation,
 	check_nothing_to_declare,
 	check_statements_end,
 )
