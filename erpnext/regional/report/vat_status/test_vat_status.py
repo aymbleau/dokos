@@ -102,7 +102,7 @@ class TestVatStatusIntraEu(FrenchCompanyTestCase):
 		self.assertEqual(flt(row["intra_eu_difference"]), 0.0)
 
 	def test_a_quarter_flags_its_month_without_des(self):
-		self.set_tax_settings(vat_periodicity="Quarterly")
+		self.set_tax_settings(vat_periodicity="Quarterly", des_enabled=1)
 		vat_return = self.make_vat_return("2026-01-01", "2026-03-31")
 		self.make_des("2026-01-01")
 		self.make_des("2026-02-01")

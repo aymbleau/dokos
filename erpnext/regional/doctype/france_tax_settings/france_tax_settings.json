@@ -271,7 +271,7 @@
    "description": "The DES (services) and the état récapitulatif TVA (goods) sold to EU taxable persons. Dokos prepares and checks the file; you upload it in your douane.gouv.fr account."
   },
   {
-   "default": "1",
+   "default": "0",
    "fieldname": "des_enabled",
    "fieldtype": "Check",
    "label": "DES Enabled",
