@@ -115,6 +115,7 @@ class FranceIntraEUDeclaration(Document):
 				"<br>".join(f"{frappe.bold(row['title'])}<br>{row.get('detail') or ''}" for row in blocking),
 				title=_("The declaration fails a blocking control"),
 			)
+		declaration.check_not_declared_elsewhere(self)
 		declaration_file.check_file(self)
 
 	def on_submit(self):

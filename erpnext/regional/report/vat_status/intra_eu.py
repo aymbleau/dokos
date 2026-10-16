@@ -17,13 +17,12 @@ from frappe.utils import flt, formatdate, get_first_day, getdate
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france.intra_eu.reminders import KIND_SETTINGS
+from erpnext.regional.france.intra_eu.scope import STATUS_CONTEXT
 from erpnext.regional.france.vat_lines import DECLARATION_TYPE_OPENING
 from erpnext.regional.france.vat_lock import get_expected_periods
 
 DOCTYPE = "France Intra-EU Declaration"
 STATUS_FILED = "Filed"
-#: the context of the status labels: a declaration is feminine in French
-STATUS_CONTEXT = "Status of an intra-EU declaration"
 
 #: the fieldname prefix of the columns of each kind
 KIND_FIELDS = {"DES": "des", "ERTVA": "ertva"}
@@ -112,7 +111,7 @@ def summarize(found: list[dict], month_count: int, missing: list) -> str:
 	if month_count == 1:
 		if found:
 			return get_status_label(found[0])
-		return _("Missing", context=STATUS_CONTEXT) if missing else ""
+		return _("Missing", context="Status of an intra-EU declaration") if missing else ""
 	if not (found or missing):
 		return ""
 

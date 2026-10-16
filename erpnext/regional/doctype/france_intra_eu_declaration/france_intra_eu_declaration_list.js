@@ -8,6 +8,8 @@ frappe.listview_settings["France Intra-EU Declaration"] = {
 	get_indicator(doc) {
 		const status = doc.status || "Draft";
 		const theme = { Draft: "gray", Prepared: "blue", Declared: "blue", Filed: "green" }[status] || "gray";
-		return [__(status), erpnext.dokos.ui.indicator_color(theme), "status,=," + status];
+		// a declaration is feminine in French: the context gives "Préparée", not "Préparé"
+		const label = __(status, null, "Status of an intra-EU declaration");
+		return [label, erpnext.dokos.ui.indicator_color(theme), "status,=," + status];
 	},
 };
