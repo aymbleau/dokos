@@ -564,6 +564,7 @@ doc_events = {
 		"on_update": "erpnext.regional.france.extensions.customer.on_update",
 		"validate": "erpnext.regional.france.extensions.customer.validate",
 	},
+	"Item": {"validate": "erpnext.regional.france.extensions.item.validate"},  # @dokos
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
 	"Period Closing Voucher": {
 		"on_submit": "erpnext.regional.france.utils.on_closing_voucher_submission",
