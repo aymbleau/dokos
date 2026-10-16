@@ -7,6 +7,7 @@ from erpnext.controllers.item_variant import create_variant
 from erpnext.manufacturing.doctype.production_plan.production_plan import (
 	get_items_for_material_requests,
 	get_non_completed_production_plans,
+	get_pooled_bin_details,
 	get_sales_orders,
 	get_warehouse_list,
 )
@@ -2244,6 +2245,7 @@ class TestProductionPlan(ERPNextTestSuite):
 		self.assertEqual(bin.reserved_qty_for_production, 10)
 		self.assertEqual(bin.reserved_qty_for_production_plan, 0)
 		self.assertEqual(bin.projected_qty, 0)
+
 	def test_closed_plan_stays_closed_on_production(self):
 		rm_item = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
 		fg_item = make_item(properties={"is_stock_item": 1, "valuation_rate": 10}).name
@@ -2460,6 +2462,16 @@ class TestProductionPlan(ERPNextTestSuite):
 		self.assertEqual(flt(rm_rows[0].get("projected_qty")), 7.0)
 		# the group is only an availability scope; the row targets For Warehouse
 		self.assertEqual(rm_rows[0].get("warehouse"), data.for_wh)
+
+	def test_pooled_bin_details_sum_group_warehouse_children(self):
+		data = self._setup_group_rm_warehouse()
+
+		bin_details = get_pooled_bin_details(
+			{"item_code": data.rm_item}, "_Test Company", data.group_warehouse
+		)
+
+		self.assertEqual(flt(bin_details["actual_qty"]), 7.0)
+		self.assertEqual(flt(bin_details["projected_qty"]), 7.0)
 
 	def test_group_raw_material_warehouse_transfers_from_child_warehouses(self):
 		"Material is transferred only from actual child warehouses, never the group node."
