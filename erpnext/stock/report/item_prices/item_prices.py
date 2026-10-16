@@ -6,7 +6,7 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.query_builder.functions import IfNull, Sum
-from frappe.utils import flt
+from frappe.utils import flt, today
 
 from erpnext.stock.doctype.company_restriction.company_restriction import (
 	get_allowed_companies_condition,
@@ -133,12 +133,22 @@ def get_price_list():
 			(IfNull(cu.symbol, ip.currency)).as_("currency"),
 			ip.price_list_rate,
 			ip.price_list,
+			ip.uom,
+			ip.customer,
+			ip.supplier,
+			ip.batch_no,
 		)
-		.where((ip.price_list == pl.name) & (pl.currency == cu.name) & (pl.enabled == 1))
+		.where(
+			(ip.price_list == pl.name)
+			& (pl.currency == cu.name)
+			& (pl.enabled == 1)
+			& (ip.valid_from.isnull() | (ip.valid_from <= today()))
+			& (ip.valid_upto.isnull() | (ip.valid_upto >= today()))
+		)
 	).run(as_dict=True)
 
 	for d in price_list:
-		d.update({"price": f"{d.currency} {round(d.price_list_rate, 2)} - {d.price_list}"})
+		d.price = get_price_label(d)
 
 		if d.price:
 			rate[d.item_code]["Buying" if d.buying else "Selling"].append(d.price)
@@ -154,6 +164,17 @@ def get_price_list():
 				item_rate_map[item][key] = rate[item].get(key, 0)
 
 	return item_rate_map
+
+
+def get_price_label(price):
+	label = f"{price.currency} {round(price.price_list_rate, 2)} - {price.price_list}"
+	if price.uom:
+		label += f" / {price.uom}"
+
+	if details := [value for value in (price.customer, price.supplier, price.batch_no) if value]:
+		label += f" ({', '.join(details)})"
+
+	return label
 
 
 def get_last_purchase_rate():
