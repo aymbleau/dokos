@@ -630,6 +630,9 @@ scheduler_events = {
 		"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",  # @dokos
 		"erpnext.accounts.cash_flow_forecast.recurring_patterns.propose_rules_for_all_companies",  # @dokos
 	],
+	"monthly": [  # @dokos
+		"erpnext.regional.france.intra_eu.reminders.send_reminders",  # @dokos
+	],  # @dokos
 	"monthly_long": [
 		"erpnext.accounts.deferred_revenue.process_deferred_accounting",
 		"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_monthly",
@@ -735,6 +738,13 @@ subscription_doctypes = ["Sales Invoice", "Purchase Invoice", "Payment Request",
 # etransactions uses it to keep the closing checklist of the period in sync, so
 # erpnext never has to import it.
 tax_obligation_listeners = []
+
+# @dokos: apps that add columns to the computation lines of the French intra-EU declarations
+# (DES, état récapitulatif TVA) append dotted paths here; each one is called at each preparation as
+# ``extension(declaration, computation_lines)`` and returns
+# ``{"columns": [{"fieldname", "label"}], "values": {source_row: {fieldname: value}}}``.
+# See erpnext.regional.france.intra_eu.extensions.
+france_intra_eu_line_extensions = []  # @dokos
 
 get_matching_queries = (
 	"erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool.get_matching_queries"
