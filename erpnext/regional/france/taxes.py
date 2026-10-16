@@ -34,6 +34,8 @@ def update_itemised_tax_data(doc):
 			):
 				valid_itemised_tax[item][tax] = itemised_tax[item][tax]
 
+	account_amounts = get_line_tax_amounts_per_account(doc, valid_tax_accounts)  # @dokos
+
 	for row in doc.items:
 		if not row.item_code:
 			continue
@@ -69,11 +71,33 @@ def update_itemised_tax_data(doc):
 					"account_number": account_numbers.get(tax.get("tax_account")),
 					"rate": tax.get("tax_rate", 0),
 					"taxable_amount": row.get("base_net_amount"),
-					"tax_amount": row.get("tax_amount"),
+					# @dokos: the account's own share of the line, not the line's whole VAT
+					"tax_amount": flt(
+						account_amounts.get((id(row), tax.get("tax_account")), row.get("tax_amount")),
+						row.precision("base_net_amount"),
+					),
 				}
 				for d, tax in (item_specific_rates or valid_itemised_tax.get(row.item_code, {}).items())
 			]
 		)
+
+
+def get_line_tax_amounts_per_account(doc, tax_accounts) -> dict:
+	"""``(id(item row), account) -> base tax amount`` posted on each VAT account for each line.
+
+	Read from the item-wise tax details of the last calculation, so a line taxed by several
+	VAT rows (e.g. ``Actual`` rows imported from a web shop) gets each row's own share.
+	"""
+	amounts = {}
+	for detail in doc.get("_item_wise_tax_details") or []:
+		item, tax = detail.get("item"), detail.get("tax")
+		if not item or not tax or tax.account_head not in tax_accounts:
+			continue
+
+		key = (id(item), tax.account_head)
+		amounts[key] = amounts.get(key, 0.0) + flt(detail.get("amount"))
+
+	return amounts
 
 
 def warn_missing_item_tax_coverage(doc) -> None:
