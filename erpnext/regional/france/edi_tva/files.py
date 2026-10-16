@@ -11,6 +11,7 @@ filed, and a file can be checked against it.
 import frappe
 from frappe import _
 
+from erpnext.regional.france.archive import attach_file
 from erpnext.regional.france.edi_tva.edifact import get_file_content as build_edifact
 from erpnext.regional.france.edi_tva.xml import build_xml
 from erpnext.regional.france.edi_tva.zones import get_fingerprint, get_zones
@@ -37,24 +38,3 @@ def attach_data_files(doc) -> list[str]:
 	urls = [attach_file(doc, file_name, content) for file_name, content in files.items()]
 	doc.db_set("filing_fingerprint", get_fingerprint(zones))
 	return urls
-
-
-def attach_file(doc, file_name: str, content: bytes) -> str:
-	for name in frappe.get_all(
-		"File",
-		filters={"attached_to_doctype": doc.doctype, "attached_to_name": doc.name, "file_name": file_name},
-		pluck="name",
-	):
-		frappe.delete_doc("File", name, ignore_permissions=True)
-
-	file = frappe.get_doc(
-		{
-			"doctype": "File",
-			"file_name": file_name,
-			"attached_to_doctype": doc.doctype,
-			"attached_to_name": doc.name,
-			"is_private": 1,
-			"content": content,
-		}
-	).insert(ignore_permissions=True)
-	return file.file_url
