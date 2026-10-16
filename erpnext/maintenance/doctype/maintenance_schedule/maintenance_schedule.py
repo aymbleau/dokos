@@ -147,17 +147,19 @@ class MaintenanceSchedule(TransactionBase):
 						"event_type": "Private",
 					}
 				)
-				event.add_participant(self.doctype, self.name)
-				if email_map.get(d.sales_person):
-					event.append(
-						"event_participants",
-						{
-							"reference_doctype": "Sales Person",
-							"reference_docname": d.sales_person,
-							"email": email_map[d.sales_person],
-						},
-					)
+				# @dokos: Dodock links an Event to its document through the `links` table (read back
+				# by delete_events) and its participants are Contacts, so upstream's
+				# add_participant(doctype, name) raises a TypeError. The sales person reads the
+				# event through a share instead of a participant row.
+				event.add_reference(self.doctype, self.name)
 				event.insert(ignore_permissions=1)
+				if email_map.get(d.sales_person):
+					frappe.share.add_docshare(
+						event.doctype,
+						event.name,
+						email_map[d.sales_person],
+						flags={"ignore_share_permission": True},
+					)
 
 		self.db_set("status", "Submitted")
 

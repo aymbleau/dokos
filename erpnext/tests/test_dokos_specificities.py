@@ -748,6 +748,12 @@ Tax template access checks (upstream PR #59787 port, MR !13037)
   calls it as a website user, who has no select on tax templates          -> HERE (TestDokosTaxTemplateAccessPort)
 - the tax template DocPerms fold upstream's select rows into the fork rows (no duplicate
   Accounts User row)                                                         -> HERE (TestDokosTaxTemplateAccessPort)
+
+Maintenance Schedule events (upstream PR #60485 port, MR !13126)
+- schedule events link back through the Event `links` table (Dodock), not upstream's
+  add_participant(doctype, name), which raises a TypeError on submit; cancel deletes them
+  through that link (delete_events); the sales person reads them through a share
+                                                                             -> HERE (TestDokosMaintenanceScheduleEvents)
 """
 
 import ast
@@ -10536,3 +10542,27 @@ class TestDokosTaxTemplateAccessPort(ERPNextTestSuite):
 				[],
 				f"{doctype}: fold upstream's select row into the existing fork row",
 			)
+
+
+class TestDokosMaintenanceScheduleEvents(ERPNextTestSuite):
+	def test_schedule_events_are_linked_and_deleted_on_cancel(self):
+		# Dodock Event participants are Contacts and the document link lives in `links`, which
+		# delete_events reads back on cancel. Upstream calls event.add_participant(doctype, name).
+		from erpnext.maintenance.doctype.maintenance_schedule.test_maintenance_schedule import (
+			make_maintenance_schedule,
+		)
+
+		ms = make_maintenance_schedule()
+		ms.submit()
+
+		def linked_events():
+			return frappe.get_all(
+				"Dynamic Link",
+				filters={"parenttype": "Event", "link_doctype": ms.doctype, "link_name": ms.name},
+				pluck="parent",
+			)
+
+		self.assertEqual(len(linked_events()), len(ms.schedules))
+
+		ms.cancel()
+		self.assertEqual(linked_events(), [])
