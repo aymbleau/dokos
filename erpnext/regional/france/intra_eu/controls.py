@@ -462,6 +462,49 @@ def check_shipping_rows(context: dict) -> list[dict]:
 	]
 
 
+def check_late_rows(context: dict) -> list[dict]:
+	"""Invoices dated in a month already declared, included in this month: customs accept them in
+	the current month, or as a rectification of the original month online."""
+	late = [line for line in _included(context) if line.get("late")]
+	if not late:
+		return []
+	invoices = sorted({(line.get("source_name"), line.get("original_period") or "") for line in late})
+	names = _names([f"{name} ({period})" for name, period in invoices])
+	if context.get("declaration_kind") == KIND_ERTVA:
+		detail = _(
+			"{0} rows of invoices dated in a month already declared are in this statement: {1}. Customs accept them in the current month (régime 26 for an increase, 25 for a decrease), or rectify the statement of the original month online in your douane.gouv.fr account and exclude the rows here."
+		)
+	else:
+		detail = _(
+			"{0} rows of invoices dated in a month already declared are in this declaration: {1}. Customs accept them as a commercial adjustment in the current month, or rectify the declaration of the original month online in your douane.gouv.fr account and exclude the rows here."
+		)
+	return [
+		_failed(
+			"late_rows",
+			base.LEVEL_WARNING,
+			_("Invoices of a month already declared"),
+			detail.format(len(late), names),
+			_invoices_action(sorted({name for name, _period in invoices})),
+		)
+	]
+
+
+def check_regularisations(context: dict) -> list[dict]:
+	"""Invoices cancelled after their declaration: this month reverses what was declared."""
+	lines = [line for line in _included(context) if line.get("regularisation_of")]
+	if not lines:
+		return []
+	invoices = sorted({line["regularisation_of"] for line in lines})
+	return [
+		_failed(
+			"regularisations",
+			base.LEVEL_INFO,
+			_("{0} invoices cancelled after their declaration").format(len(invoices)),
+			_("Their declared value is reversed in this month: {0}.").format(_names(invoices)),
+		)
+	]
+
+
 def check_due_date(context: dict) -> list[dict]:
 	due_date, today = context.get("due_date"), context.get("today")
 	if not (due_date and today) or context.get("status") == STATUS_FILED:
@@ -571,8 +614,10 @@ CHECKS: tuple[Callable[[dict], list[dict]], ...] = (
 	check_unpaid_down_payments,
 	check_drafts,
 	check_shipping_rows,
+	check_late_rows,
 	check_due_date,
 	check_rounded_to_zero,
+	check_regularisations,
 	check_nothing_to_declare,
 	check_statements_end,
 )
