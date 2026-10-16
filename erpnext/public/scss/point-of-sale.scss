@@ -1043,13 +1043,12 @@
 						}
 					}
 
+					// @dokos - keep the numpad in the flow so it never covers the action buttons above it
 					.number-pad {
-						position: absolute;
-						z-index: 4;
-						right: 0px;
-						flex: 1;
+						flex: 0 0 auto;
 						display: flex;
 						align-items: flex-end;
+						justify-content: flex-end;
 
 						.numpad-container {
 							display: grid;
@@ -1394,13 +1393,21 @@
 
 		> .payment-container {
 			overflow: scroll;
-			> .fields-numpad-container {
-				flex-direction: column-reverse;
-				> .number-pad {
-					display: none;
-				}
-				> .fields-section {
+			// @dokos - target the real nesting so the numpad is hidden on phones
+			> .payment-split-container {
+				flex-direction: column;
+				> .payment-container-left,
+				> .payment-container-right {
 					width: 100%;
+				}
+				.fields-numpad-container {
+					flex-direction: column-reverse;
+					> .number-pad {
+						display: none;
+					}
+					> .fields-section {
+						width: 100%;
+					}
 				}
 			}
 		}
