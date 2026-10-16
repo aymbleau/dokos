@@ -753,6 +753,11 @@ Maintenance Schedule events (upstream PR #60485 port, MR !13126)
   add_participant(doctype, name), which raises a TypeError on submit; cancel deletes them
   through that link (delete_events); the sales person reads them through a share
                                                                              -> HERE (TestDokosMaintenanceScheduleEvents)
+
+Production Plan whitelisted endpoints (version-16-hotfix ports predate the type-hint sweep that
+v5-dev already carries; -Xtheirs on a nearby conflict drops the annotation)
+- get_so_details keeps `sales_order: str` (MR !13152 / PR #60719 dropped it)
+                                                                             -> HERE (TestDokosProductionPlanEndpointAnnotations)
 """
 
 import ast
@@ -10556,3 +10561,14 @@ class TestDokosMaintenanceScheduleEvents(ERPNextTestSuite):
 
 		ms.cancel()
 		self.assertEqual(linked_events(), [])
+
+
+class TestDokosProductionPlanEndpointAnnotations(ERPNextTestSuite):
+	"""Production Plan endpoints keep the type hints frappe validates on whitelisted calls."""
+
+	def test_get_so_details_annotates_sales_order(self):
+		from erpnext.manufacturing.doctype.production_plan.production_plan import get_so_details
+
+		# A hotfix-branch port resolved the conflict next to this def to upstream's untyped
+		# signature, which silently turns off frappe's whitelist type validation for it.
+		self.assertIs(get_so_details.__annotations__.get("sales_order"), str)

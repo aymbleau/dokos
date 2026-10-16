@@ -1846,7 +1846,7 @@ def get_pooled_bin_details(row: str | dict, company: str, for_warehouse: str):
 
 
 @frappe.whitelist()
-def get_so_details(sales_order):
+def get_so_details(sales_order: str):
 	return frappe.db.get_value(
 		"Sales Order", sales_order, ["transaction_date", "customer", "grand_total"], as_dict=1
 	)
