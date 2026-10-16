@@ -11,13 +11,14 @@ reconciliation with the VAT return. The child tables stay the data; this is how 
 import frappe
 from frappe.utils import cint, flt
 
-from erpnext.regional.france.intra_eu import reconciliation_view, scope
+from erpnext.regional.france.intra_eu import extensions, reconciliation_view, scope
 
 INVOICE = "Sales Invoice"
 
 
 def get_summary(doc) -> dict:
 	rows = list(doc.computation_lines)
+	columns = extensions.get_columns(doc)
 	names = get_customer_names({row.party for row in rows} | {row.party for row in doc.declaration_lines})
 	by_line: dict[int, list] = {}
 	for row in rows:
@@ -25,7 +26,10 @@ def get_summary(doc) -> dict:
 			by_line.setdefault(cint(row.declaration_line), []).append(row)
 	return {
 		"stats": get_stats(doc, rows),
-		"lines": [declared_line(line, by_line.get(line.idx, []), names) for line in doc.declaration_lines],
+		"lines": [
+			declared_line(line, by_line.get(line.idx, []), names, columns) for line in doc.declaration_lines
+		],
+		"extension_columns": columns,
 		"late": [computation(row, names) for row in rows if row.late or row.regularisation_of],
 		"excluded": [excluded(row, names) for row in rows if row.excluded],
 		"reconciliation": reconciliation_view.get_view(doc),
@@ -44,7 +48,7 @@ def get_stats(doc, rows: list) -> dict:
 	}
 
 
-def declared_line(line, rows: list, names: dict) -> dict:
+def declared_line(line, rows: list, names: dict, columns: list[dict] | None = None) -> dict:
 	vies_status = next((row.vies_status for row in rows if row.vies_status), None)
 	return {
 		"idx": line.idx,
@@ -58,11 +62,11 @@ def declared_line(line, rows: list, names: dict) -> dict:
 		"unrounded_value": flt(line.unrounded_value, 2),
 		"rounded_to_zero": cint(line.rounded_to_zero),
 		"vies_status": vies_status,
-		"computations": [computation(row, names) for row in rows],
+		"computations": [computation(row, names, columns) for row in rows],
 	}
 
 
-def computation(row, names: dict) -> dict:
+def computation(row, names: dict, columns: list[dict] | None = None) -> dict:
 	return {
 		"name": row.name,
 		# a regularisation names its cancelled invoice in regularisation_of only
@@ -79,6 +83,8 @@ def computation(row, names: dict) -> dict:
 		"late": cint(row.late),
 		"original_period": row.original_period,
 		"regularisation_of": row.regularisation_of,
+		# [label, value] of the columns the extensions add (see :mod:`extensions`)
+		"extensions": extensions.get_labelled_values(columns or [], row),
 	}
 
 

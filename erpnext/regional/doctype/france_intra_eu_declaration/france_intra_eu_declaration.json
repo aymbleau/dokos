@@ -58,7 +58,8 @@
   "regularisation_count",
   "details_section",
   "declaration_lines",
-  "computation_lines"
+  "computation_lines",
+  "extension_columns"
  ],
  "fields": [
   {
@@ -441,12 +442,21 @@
    "no_copy": 1,
    "options": "France Intra-EU Computation Line",
    "read_only": 1
+  },
+  {
+   "fieldname": "extension_columns",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Extension Columns",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-16 18:00:00.000000",
+ "modified": "2026-10-16 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Intra-EU Declaration",

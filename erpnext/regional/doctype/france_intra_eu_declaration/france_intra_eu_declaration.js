@@ -48,6 +48,8 @@ frappe.ui.form.on("France Intra-EU Declaration", {
 			frm.add_custom_button(__("Download the file"), () => window.open(frm.doc.export_file));
 		}
 
+		frm.add_custom_button(__("Export the lines"), () => frm.events.export_lines(frm), __("Export"));
+
 		if (frm.doc.docstatus === 1 && frm.doc.status === "Declared") {
 			frm.add_custom_button(__("Mark as filed"), () => frm.events.mark_as_filed(frm)).addClass(
 				"btn-primary"
@@ -96,6 +98,33 @@ frappe.ui.form.on("France Intra-EU Declaration", {
 		} else {
 			generate();
 		}
+	},
+
+	// The computation lines (with the columns of the extensions) in a spreadsheet.
+	export_lines(frm) {
+		frappe.prompt(
+			[
+				{
+					fieldname: "file_format",
+					fieldtype: "Select",
+					label: __("Format"),
+					options: [
+						{ value: "CSV", label: __("CSV") },
+						{ value: "Excel", label: __("Excel") },
+					],
+					default: "Excel",
+					reqd: 1,
+				},
+			],
+			({ file_format }) => {
+				const args = new URLSearchParams({ name: frm.doc.name, file_format });
+				window.open(
+					`/api/method/erpnext.regional.doctype.france_intra_eu_declaration.france_intra_eu_declaration.export_lines?${args}`
+				);
+			},
+			__("Export the lines"),
+			__("Export")
+		);
 	},
 
 	mark_as_filed(frm) {
@@ -395,6 +424,7 @@ class IntraEuSummary {
 		const $row = $('<tr class="ieu-detail" hidden>');
 		const $source = $('<td colspan="2">').append(this.source_link(row));
 		if (row.late) $source.append(" ", $('<span class="indicator-pill orange">').text(__("late")));
+		this.extension_values($source, row.extensions);
 		$source.appendTo($row);
 		$("<td>")
 			.text(row.item_code || "")
@@ -414,6 +444,13 @@ class IntraEuSummary {
 		}
 		$('<td class="ieu-num">').text(this.money(row.value, 2)).appendTo($row);
 		return $row;
+	}
+
+	// The columns the extension apps add (hook france_intra_eu_line_extensions).
+	extension_values($cell, values) {
+		if (!values || !values.length) return;
+		const text = values.map(([label, value]) => `${__(label)}: ${value}`).join(" · ");
+		$('<div class="ieu-extensions text-muted small">').text(text).appendTo($cell);
 	}
 
 	late_table() {
