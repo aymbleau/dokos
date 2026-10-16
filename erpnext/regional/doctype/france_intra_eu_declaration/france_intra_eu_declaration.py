@@ -229,6 +229,12 @@ class FranceIntraEUDeclaration(Document):
 	def get_summary(self):
 		return declaration_summary.get_summary(self)
 
+	def get_statement(self):
+		"""What the print format ``Intra-EU Control Statement`` shows."""
+		from erpnext.regional.france.intra_eu.statement import get_statement
+
+		return get_statement(self)
+
 	def check_draft(self):
 		if self.docstatus != 0:
 			frappe.throw(_("A submitted declaration cannot be changed."))
