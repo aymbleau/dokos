@@ -1,0 +1,281 @@
+{
+ "title": "Territoire de l'Union européenne pour la TVA et les déclarations de biens",
+ "sources": [
+  "Commission européenne : préfixes TVA (EL pour la Grèce, XI pour l'Irlande du Nord)",
+  "Notice EMEBI 2026, annexe 6 (Monaco)"
+ ],
+ "notes": [
+  "Official French labels kept as data: they are not UI strings and are not translated.",
+  "country: ISO 3166-1 alpha-2 code; vat_prefix: the prefix of the VAT numbers.",
+  "goods_only: in the EU for the goods declarations (EMEBI, état récapitulatif TVA), not for the DES (Northern Ireland).",
+  "french_vat_territory: countries that belong to the French VAT territory: no DES, état récapitulatif TVA or EMEBI.",
+  "excluded_territories: parts of a member state outside the EU VAT area. country_codes: ISO codes of their own, matched on the address country; postcode_prefixes: matched on the address postcode when the address country is the member state."
+ ],
+ "unverified": [
+  "Every postcode rule is inferred, to verify (postcode_rules_status).",
+  "The list of excluded territories is not taken from the plan's research; it is to verify against article 6 of Directive 2006/112/EC.",
+  "Prefix 975 (Saint-Pierre-et-Miquelon) is outside the EU anyway; it is kept with the French overseas prefixes."
+ ],
+ "postcode_rules_status": "inferred, to verify",
+ "members": [
+  {
+   "country": "AT",
+   "vat_prefix": "AT",
+   "label": "Autriche"
+  },
+  {
+   "country": "BE",
+   "vat_prefix": "BE",
+   "label": "Belgique"
+  },
+  {
+   "country": "BG",
+   "vat_prefix": "BG",
+   "label": "Bulgarie"
+  },
+  {
+   "country": "CY",
+   "vat_prefix": "CY",
+   "label": "Chypre"
+  },
+  {
+   "country": "CZ",
+   "vat_prefix": "CZ",
+   "label": "Tchéquie"
+  },
+  {
+   "country": "DE",
+   "vat_prefix": "DE",
+   "label": "Allemagne"
+  },
+  {
+   "country": "DK",
+   "vat_prefix": "DK",
+   "label": "Danemark"
+  },
+  {
+   "country": "EE",
+   "vat_prefix": "EE",
+   "label": "Estonie"
+  },
+  {
+   "country": "ES",
+   "vat_prefix": "ES",
+   "label": "Espagne"
+  },
+  {
+   "country": "FI",
+   "vat_prefix": "FI",
+   "label": "Finlande"
+  },
+  {
+   "country": "FR",
+   "vat_prefix": "FR",
+   "label": "France"
+  },
+  {
+   "country": "GR",
+   "vat_prefix": "EL",
+   "label": "Grèce"
+  },
+  {
+   "country": "HR",
+   "vat_prefix": "HR",
+   "label": "Croatie"
+  },
+  {
+   "country": "HU",
+   "vat_prefix": "HU",
+   "label": "Hongrie"
+  },
+  {
+   "country": "IE",
+   "vat_prefix": "IE",
+   "label": "Irlande"
+  },
+  {
+   "country": "IT",
+   "vat_prefix": "IT",
+   "label": "Italie"
+  },
+  {
+   "country": "LT",
+   "vat_prefix": "LT",
+   "label": "Lituanie"
+  },
+  {
+   "country": "LU",
+   "vat_prefix": "LU",
+   "label": "Luxembourg"
+  },
+  {
+   "country": "LV",
+   "vat_prefix": "LV",
+   "label": "Lettonie"
+  },
+  {
+   "country": "MT",
+   "vat_prefix": "MT",
+   "label": "Malte"
+  },
+  {
+   "country": "NL",
+   "vat_prefix": "NL",
+   "label": "Pays-Bas"
+  },
+  {
+   "country": "PL",
+   "vat_prefix": "PL",
+   "label": "Pologne"
+  },
+  {
+   "country": "PT",
+   "vat_prefix": "PT",
+   "label": "Portugal"
+  },
+  {
+   "country": "RO",
+   "vat_prefix": "RO",
+   "label": "Roumanie"
+  },
+  {
+   "country": "SE",
+   "vat_prefix": "SE",
+   "label": "Suède"
+  },
+  {
+   "country": "SI",
+   "vat_prefix": "SI",
+   "label": "Slovénie"
+  },
+  {
+   "country": "SK",
+   "vat_prefix": "SK",
+   "label": "Slovaquie"
+  },
+  {
+   "country": "XI",
+   "vat_prefix": "XI",
+   "label": "Irlande du Nord",
+   "goods_only": true
+  }
+ ],
+ "french_vat_territory": [
+  "FR",
+  "MC"
+ ],
+ "excluded_territories": [
+  {
+   "key": "canary_islands",
+   "label": "Îles Canaries",
+   "country": "ES",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "35",
+    "38"
+   ]
+  },
+  {
+   "key": "ceuta",
+   "label": "Ceuta",
+   "country": "ES",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "51"
+   ]
+  },
+  {
+   "key": "melilla",
+   "label": "Melilla",
+   "country": "ES",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "52"
+   ]
+  },
+  {
+   "key": "french_overseas",
+   "label": "Départements et collectivités d'outre-mer français",
+   "country": "FR",
+   "country_codes": [
+    "GP",
+    "MQ",
+    "GF",
+    "RE",
+    "YT",
+    "MF"
+   ],
+   "postcode_prefixes": [
+    "971",
+    "972",
+    "973",
+    "974",
+    "975",
+    "976"
+   ]
+  },
+  {
+   "key": "aland",
+   "label": "Îles Åland",
+   "country": "FI",
+   "country_codes": [
+    "AX"
+   ],
+   "postcode_prefixes": [
+    "22"
+   ]
+  },
+  {
+   "key": "mount_athos",
+   "label": "Mont Athos",
+   "country": "GR",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "63086"
+   ]
+  },
+  {
+   "key": "livigno",
+   "label": "Livigno",
+   "country": "IT",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "23041"
+   ]
+  },
+  {
+   "key": "campione_d_italia",
+   "label": "Campione d'Italia",
+   "country": "IT",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "22061"
+   ]
+  },
+  {
+   "key": "lake_lugano",
+   "label": "Eaux italiennes du lac de Lugano",
+   "country": "IT",
+   "country_codes": [],
+   "postcode_prefixes": []
+  },
+  {
+   "key": "busingen",
+   "label": "Büsingen am Hochrhein",
+   "country": "DE",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "78266"
+   ]
+  },
+  {
+   "key": "heligoland",
+   "label": "Île d'Heligoland",
+   "country": "DE",
+   "country_codes": [],
+   "postcode_prefixes": [
+    "27498"
+   ]
+  }
+ ]
+}
