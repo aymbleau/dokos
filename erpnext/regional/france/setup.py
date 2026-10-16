@@ -18,6 +18,7 @@ from erpnext.regional.france.intra_eu.scope import (  # @dokos
 	DES_EXCLUSIONS,
 	NATURES,
 )
+from erpnext.regional.france.intra_eu.vies import STATUSES as VIES_STATUSES  # @dokos
 from erpnext.regional.france.journal_entry_templates import (  # @dokos
 	create_default_journal_entry_templates,
 )
@@ -77,6 +78,12 @@ def make_custom_fields(update=True):
 	__ = _("Intra-EU Nature")
 	__ = _("DES Exclusion")
 	__ = _("DES Exclusion Note")
+	__ = _("VIES")
+	__ = _("VIES Status")
+	__ = _("VIES Checked On")
+	__ = _("VIES Consultation Number")
+	__ = _("VIES Name")
+	__ = _("VIES Address")
 
 	invoice_item_fields = [
 		dict(
@@ -226,6 +233,7 @@ def make_custom_fields(update=True):
 				translatable=0,
 				allow_in_quick_entry=1,
 			),
+			*get_vies_customer_fields(),
 		],
 		"Supplier": [
 			dict(fieldname="supplier_info_section", fieldtype="Section Break", insert_after="image"),
@@ -338,6 +346,59 @@ def get_intra_eu_item_fields() -> list[dict]:
 			depends_on="eval:doc.france_des_exclusion",
 			mandatory_depends_on=f"eval:doc.france_des_exclusion=='{DES_EXCLUSION_OTHER}'",
 			translatable=0,
+		),
+	]
+
+
+def get_vies_customer_fields() -> list[dict]:
+	"""The last VIES check of the customer's VAT number. Written by
+	:mod:`erpnext.regional.france.intra_eu.vies`, never typed."""
+	common = dict(read_only=1, no_copy=1, translatable=0)
+	return [
+		dict(
+			fieldname="vies_section",
+			label="VIES",
+			fieldtype="Section Break",
+			insert_after="tax_withholding_category",
+			collapsible=1,
+		),
+		dict(
+			fieldname="vies_status",
+			label="VIES Status",
+			fieldtype="Select",
+			options="\n" + "\n".join(VIES_STATUSES),
+			insert_after="vies_section",
+			**common,
+		),
+		dict(
+			fieldname="vies_checked_on",
+			label="VIES Checked On",
+			fieldtype="Datetime",
+			insert_after="vies_status",
+			**common,
+		),
+		dict(
+			fieldname="vies_request_identifier",
+			label="VIES Consultation Number",
+			fieldtype="Data",
+			insert_after="vies_checked_on",
+			description="The proof of the check towards the tax administration.",
+			**common,
+		),
+		dict(fieldname="vies_column_break", fieldtype="Column Break", insert_after="vies_request_identifier"),
+		dict(
+			fieldname="vies_name",
+			label="VIES Name",
+			fieldtype="Data",
+			insert_after="vies_column_break",
+			**common,
+		),
+		dict(
+			fieldname="vies_address",
+			label="VIES Address",
+			fieldtype="Small Text",
+			insert_after="vies_name",
+			**common,
 		),
 	]
 
