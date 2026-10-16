@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<fichier_des>
+  <declaration_des>
+    <num_des>202603</num_des>
+    <num_tvaFr>FR40123456824</num_tvaFr>
+    <mois_des>03</mois_des>
+    <an_des>2026</an_des>
+    <ligne_des>
+      <numlin_des>000001</numlin_des>
+      <valeur>15000</valeur>
+      <partner_des>DE123456789</partner_des>
+    </ligne_des>
+    <ligne_des>
+      <numlin_des>000002</numlin_des>
+      <valeur>2340</valeur>
+      <partner_des>BE0123456749</partner_des>
+    </ligne_des>
+    <ligne_des>
+      <numlin_des>000003</numlin_des>
+      <valeur>-120</valeur>
+      <partner_des>DE123456789</partner_des>
+    </ligne_des>
+  </declaration_des>
+</fichier_des>
