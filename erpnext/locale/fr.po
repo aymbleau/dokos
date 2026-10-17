@@ -90951,3 +90951,11 @@ msgstr "Vérification du numéro de TVA dans VIES..."
 #: erpnext/public/js/regional/france/customer_vies.js
 msgid "VIES: {0}"
 msgstr "VIES : {0}"
+
+#: erpnext/selling/report/lost_quotations/lost_quotations.py
+msgid "Share of Lost Quotations (%)"
+msgstr "Part des devis perdus (%)"
+
+#: erpnext/selling/report/lost_quotations/lost_quotations.py
+msgid "Total Lost Quotations"
+msgstr "Total des devis perdus"
