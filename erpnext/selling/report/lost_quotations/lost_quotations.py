@@ -37,7 +37,9 @@ def get_columns(group_by: Literal["Lost Reason", "Competitor"]):
 		},
 		{
 			"fieldname": "lost_quotations_pct",
-			"label": _("% of Lost Quotations"),
+			# @dokos: upstream's "% of Lost Quotations" reads as a python-format spec ("% o") to
+			# babel, so the catalog check rejects any French translation of it
+			"label": _("Share of Lost Quotations (%)"),
 			"fieldtype": "Percent",
 			"width": 200,
 		},
