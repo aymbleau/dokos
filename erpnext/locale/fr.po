@@ -48376,6 +48376,10 @@ msgstr "Description de l'opération"
 msgid "Operation ID"
 msgstr "ID de l'Opération"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:534
+msgid "Operation Row"
+msgstr "Ligne d'opération"
+
 #. Label of the operation_row_id (Int) field in DocType 'Job Card'
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 msgid "Operation Row ID"
@@ -48425,6 +48429,16 @@ msgstr "L'opération {0} a été ajoutée plusieurs fois dans l'ordre de travail
 #, python-brace-format
 msgid "Operation {0} does not belong to the work order {1}"
 msgstr "L'opération {0} n'appartient pas à l'ordre de travail {1}"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:537
+#, python-brace-format
+msgid "Operation {0} is added multiple times in the work order {1}"
+msgstr "L'opération {0} est ajoutée plusieurs fois dans l'ordre de fabrication {1}"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:1356
+#, python-brace-format
+msgid "Operation {0} is added multiple times in the work order {1}. Please select the operation row."
+msgstr "L'opération {0} est ajoutée plusieurs fois dans l'ordre de fabrication {1}. Veuillez sélectionner la ligne d'opération."
 
 #: erpnext/manufacturing/doctype/workstation/workstation.py:445
 #, python-brace-format
@@ -68161,6 +68175,10 @@ msgstr "Sélectionner l'adresse du sous-traitant"
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:970
 msgid "Select Loyalty Program"
 msgstr "Sélectionner un programme de fidélité"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:548
+msgid "Select Operation Row"
+msgstr "Sélectionner la ligne d'opération"
 
 #: erpnext/public/js/controllers/transaction.js:485
 msgid "Select Payment Schedule"
