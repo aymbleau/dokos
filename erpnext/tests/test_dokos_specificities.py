@@ -245,6 +245,9 @@ Structural guards
   (08aee66f75d, dropped by the #60678 revert of #59753)      -> HERE (TestDokosStructuralGuards)
   + inline // @dokos in erpnext/public/js/utils/dimension_tree_filter.js
 - general_ledger re-exports the accounting-journal helpers                    -> HERE (TestDokosStructuralGuards)
+- help_links.js keeps only doc.dokos.io links, no upstream ERPNext manual paths
+  (the #60685 port re-added ~900 lines of dead "user/manual/en" links)       -> HERE (TestDokosStructuralGuards)
+  + inline // @dokos in erpnext/public/js/help_links.js
 - save_entries warns when VAT is posted in a declared French VAT period       -> regional/doctype/france_tax_declaration_preparation/test_france_tax_declaration_preparation.py
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier @dokos schema fields/tabs present                         -> HERE (TestDokosStructuralGuards)
@@ -1645,6 +1648,15 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			f"erpnext.utils.{helper} is undefined on v5-dev (develop-only draft_link_guard.js) "
 			f"but still called from: {', '.join(callers)} — TypeError on click",
 		)
+
+	def test_help_links_have_no_upstream_manual_paths(self):
+		# @dokos: help links resolve against doc.dokos.io. Upstream's "user/manual/en/..." pages do
+		# not exist there, and the #60685 port (-Xtheirs) re-added all of them and replaced the
+		# dokos Asset link. The JS has no Python test, so check the source.
+		js = Path(frappe.get_app_path("erpnext", "public", "js", "help_links.js")).read_text()
+
+		self.assertFalse("user/manual/en" in js, "upstream ERPNext manual links re-added to help_links.js")
+		self.assertIn('docsUrl + "assets/getting-started"', js, "dokos Asset help link dropped")
 
 	def test_first_row_takes_header_dimension(self):
 		# Upstream copy_dimension_from_first_row only copies from the first row, so the first row of
