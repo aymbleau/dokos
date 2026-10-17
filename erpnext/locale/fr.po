@@ -90870,3 +90870,27 @@ msgstr "Valeur perdue totale"
 #: erpnext/accounts/doctype/payment_request/payment_request.py
 msgid "Company {0} does not match the company {1} of {2} {3}"
 msgstr "La société {0} ne correspond pas à la société {1} de {2} {3}"
+
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py
+msgid "Row #{0}: Quantity must be a positive number"
+msgstr "Ligne #{0} : la quantité doit être un nombre positif"
+
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py
+msgid "Multiple {0} records match {1}. Please select the Party ID."
+msgstr "Plusieurs enregistrements {0} correspondent à {1}. Veuillez sélectionner l'ID du tiers."
+
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py
+msgid "Original Quantity: {0}"
+msgstr "Quantité d'origine : {0}"
+
+#. Description of the 'Currency' (Link) field in DocType 'Opening Invoice
+#. Creation Tool Item'
+#: erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
+msgid "Currency of the outstanding amount. Defaults to the Company currency."
+msgstr "Devise du montant restant dû. Par défaut, la devise de la société."
+
+#. Description of the 'Quantity' (Data) field in DocType 'Opening Invoice
+#. Creation Tool Item'
+#: erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json
+msgid "Must be positive. If the unit rate would change the opening amount through rounding, the invoice uses quantity 1 and records this quantity in the description."
+msgstr "Doit être positive. Si l'arrondi du prix unitaire modifie le montant d'à-nouveaux, la facture utilise une quantité de 1 et indique cette quantité dans la description."
