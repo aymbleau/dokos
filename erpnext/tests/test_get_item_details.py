@@ -634,6 +634,17 @@ class TestGetItemDetail(ERPNextTestSuite):
 		self.assertEqual(pi.items[0].rate, 28)
 		self.assertEqual(pi.items[1].rate, 275)  # used to collapse onto the first row (28)
 
+	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
+		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.company = "_Test Company"
+		sales_order.customer = "_Test Customer"
+		sales_order.append("items", {"item_code": "_Test Unknown Item Code", "qty": 1})
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			sales_order.process_item_selection(item_idx=1)
+		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+
 	def test_supplier_quotation_uses_buying_price_list_exchange_rate(self):
 		for exchange_rate, for_buying in ((90, 1), (95, 0)):
 			frappe.get_doc(
