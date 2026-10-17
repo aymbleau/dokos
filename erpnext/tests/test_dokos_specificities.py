@@ -206,6 +206,10 @@ Payment Request
   whitelisted make_payment_request signature (subscription billing on the system's behalf,
   from the scheduler and from a portal checkout)             -> accounts/doctype/payment_request/
   test_payment_request.py, subscription/test_subscription.py
+- the #60996 reference read-permission check in validate() is skipped for inserts made
+  with ignore_permissions (portal shopping cart / subscription checkout), and the port
+  keeps set_payment_request_type + get_subscription_reference in validate()
+                                                             -> HERE (TestDokosPaymentRequestReferenceCheckPort)
   NOTE: develop's TestDokosPaymentRequestResendEmail (erpnext/tests/dokos_specificities/
   payment_request.py) does not apply here -- it asserts payment_collection.js calls
   run_doc_method instead of the module-level resend_payment_email endpoint, which is the
@@ -10700,3 +10704,40 @@ class TestDokosInactiveCustomersTranslations(ERPNextTestSuite):
 				any((m := c.get(msgid)) and m.string for c in catalogs),
 				f"{msgid!r} has no French translation in erpnext/locale/fr.po",
 			)
+
+
+class TestDokosPaymentRequestReferenceCheckPort(ERPNextTestSuite):
+	"""@dokos: the port of upstream PR #60996 (MR !13261) replaced ``PaymentRequest.validate``
+	with upstream's, dropping ``set_payment_request_type`` and the Inward gateway / Outward supplier
+	/ subscription steps. Upstream's ``ref_doc.check_permission("read")`` also ran on portal
+	checkouts, which insert with ignore_permissions for a customer who cannot read the reference
+	through desk permissions."""
+
+	def test_trusted_insert_skips_reference_read_check(self):
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		po = create_purchase_order()
+		user = "dokos-pr-no-po-read@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "No PO", "send_welcome_email": 0}
+			).insert()
+
+		pr = frappe.new_doc("Payment Request")
+		pr.update(
+			{
+				"company": po.company,
+				"reference_doctype": "Purchase Order",
+				"reference_name": po.name,
+				"party_type": "Supplier",
+				"party": po.supplier,
+				"currency": po.currency,
+				"grand_total": po.grand_total,
+			}
+		)
+		pr.flags.ignore_permissions = True
+		with self.set_user(user):
+			pr.insert()
+
+		# set_payment_request_type (@dokos) must still run in validate()
+		self.assertEqual(pr.payment_request_type, "Outward")
