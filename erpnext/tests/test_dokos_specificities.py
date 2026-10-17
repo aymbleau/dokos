@@ -248,6 +248,9 @@ CRM / i18n
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 - Asset Capitalization "Target Asset {0} cannot be {1}" keeps _(target_asset.status) (FR); the
   PR #59924 port (ft-pr-59924) took upstream's bare status  -> HERE (TestDokosAssetCapitalizationStatusTranslation)
+- Asset Depreciation Ledger finance book error says "Include Default Book Assets", the fork's
+  filter label (FR translated); the PR #59997 port (MR !13215) took upstream's "FB Assets"
+                                                            -> HERE (TestDokosAssetDepreciationLedgerFinanceBookMessage)
 - FR "Check" is ambiguous: the context-free entry stays "Vérifier" (as in Frappe), the  -> forktool hotspots: erpnext/check-contextual-translations
   cheque meaning lives under msgctxt "Mode of Payment" (US "Check" Mode of Payment) and the
   bank-rule condition label under its DocType context (erpnext/contextual_translations.py,
@@ -1091,6 +1094,9 @@ from erpnext.tests.dokos_specificities.accounts_service_extraction import (
 	TestDokosAccountsServiceExtraction,
 	TestDokosGLComposerAccountingJournal,
 )
+from erpnext.tests.dokos_specificities.asset_reports import (
+	TestDokosAssetDepreciationLedgerFinanceBookMessage,
+)
 from erpnext.tests.dokos_specificities.assets import TestDokosAssetCapitalizationStatusTranslation
 from erpnext.tests.dokos_specificities.bank_reconciliation import (
 	TestDokosBankReconciliationBankSideAmount,
@@ -1304,6 +1310,7 @@ __all__ = [
 	"TestDokosAccountsServiceExtraction",
 	"TestDokosActualTaxAllocation",
 	"TestDokosAssetCapitalizationStatusTranslation",
+	"TestDokosAssetDepreciationLedgerFinanceBookMessage",
 	"TestDokosAssetTestHelpersResolve",
 	"TestDokosBankReconciliationBankSideAmount",
 	"TestDokosBankReconciliationForkEndpoints",
