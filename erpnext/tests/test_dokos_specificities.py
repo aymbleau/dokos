@@ -39,6 +39,7 @@ Accounting / GL
 - hooks.py branding (source_link + dokos_logo.svg app_logo_url) -> HERE (TestDokosStructuralGuards)
 - hooks.py add_to_apps_screen dokos logo (PR #59709)               -> HERE (TestDokosStructuralGuards)
 - Setup wizard has no demo-data stage/checkbox (PR #59709 F821 setup_demo) -> HERE (TestDokosStructuralGuards)
+- hooks.py treeviews keeps Bank Transaction Category (PR #60658 hooks clobber) -> HERE (TestDokosStructuralGuards)
 - hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
 - Manufacturing DocTypes keep restrict_to_domain in their .json (commit 8821db8aa8) -> HERE (TestDokosDoctypeDomainRestriction)
 - DocType JSON field_order and fields stay in sync; no DocType JSON without a controller

@@ -174,7 +174,7 @@ treeviews = [
 	"Sales Person",
 	"Territory",
 	"Supplier Group",
-	"Bank Transaction Category",
+	"Bank Transaction Category",  # @dokos
 ]
 
 jinja = {

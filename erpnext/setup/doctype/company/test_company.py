@@ -310,23 +310,9 @@ class TestCompany(ERPNextTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			company.save()
 
-	def test_demo_data(self):
-		from erpnext.setup.demo import clear_demo_data, setup_demo_data
-
-	# 	self.load_test_records("Company")
-
-	# 	setup_demo_data(self.globalTestRecords["Company"][0]["company_name"])
-	# 	company_name = frappe.db.get_value("Company", {"name": ("like", "%(Demo)")})
-	# 	self.assertTrue(company_name)
-
-	# 	for transaction in frappe.get_hooks("demo_transaction_doctypes"):
-	# 		self.assertTrue(frappe.db.exists(frappe.unscrub(transaction), {"company": company_name}))
-
-	# 	clear_demo_data()
-	# 	company_name = frappe.db.get_value("Company", {"name": ("like", "%(Demo)")})
-	# 	self.assertFalse(company_name)
-	# 	for transaction in frappe.get_hooks("demo_transaction_doctypes"):
-	# 		self.assertFalse(frappe.db.exists(frappe.unscrub(transaction), {"company": company_name}))
+	# @dokos: no clear_demo_data test -- dokos ships no demo data (no setup/demo_data/ files, no
+	# demo_master_doctypes hook, no Global Defaults.demo_company field), so PR #60658's test errors
+	# with "Field demo_company does not exist on Global Defaults".
 
 
 def create_company_communication(doctype, docname):
