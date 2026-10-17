@@ -97236,6 +97236,74 @@ msgid "VIES Address"
 msgstr "Adresse VIES"
 
 #: erpnext/regional/france/setup.py
+msgid "Intra-EU Nature"
+msgstr "Nature intra-UE"
+
+#: erpnext/regional/france/setup.py
+msgid "Empty: stock items are goods, the other items are services."
+msgstr "Vide : les articles stockés sont des biens, les autres articles sont des services."
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Accessory cost"
+msgstr "Frais accessoires"
+
+#: erpnext/regional/france/setup.py
+msgid "DES Exclusion"
+msgstr "Exclusion de la DES"
+
+#: erpnext/regional/france/setup.py
+msgid "A service of this category is never declared in the DES."
+msgstr "Un service de cette catégorie n'est jamais déclaré dans la DES."
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Travel agency services"
+msgstr "Prestations des agences de voyages"
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Services connected with immovable property"
+msgstr "Prestations se rattachant à un immeuble"
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Passenger transport"
+msgstr "Transport de passagers"
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Admission to events (cultural, artistic, sporting, educational, fairs and exhibitions) and ancillary services"
+msgstr "Accès aux manifestations (culturelles, artistiques, sportives, éducatives, foires et salons) et prestations accessoires"
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Restaurant and catering services on the premises"
+msgstr "Services de restaurant et de restauration sur place"
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Short-term hire of means of transport"
+msgstr "Location de courte durée de moyens de transport"
+
+#: erpnext/regional/france/setup.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Exempt in the customer's member state"
+msgstr "Exonéré dans l'État membre du client"
+
+#: erpnext/regional/france/setup.py
+msgid "DES Exclusion Note"
+msgstr "Justification de l'exclusion de la DES"
+
+#: erpnext/regional/france/extensions/item.py
+msgid "Describe why this item is excluded from the DES in the DES Exclusion Note."
+msgstr "Indiquez dans la justification de l'exclusion de la DES pourquoi cet article est exclu de la DES."
+
+#: erpnext/regional/france/extensions/item.py
+msgid "DES Exclusion Note Missing"
+msgstr "Justification de l'exclusion de la DES manquante"
+
+#: erpnext/regional/france/setup.py
 msgid "The proof of the check towards the tax administration."
 msgstr "La preuve de la vérification auprès de l'administration fiscale."
 
@@ -97333,8 +97401,8 @@ msgid "Customer VAT numbers"
 msgstr "Numéros de TVA des clients"
 
 #: erpnext/regional/france/intra_eu/controls.py
-msgid "{0} rows have no customer VAT number: {1}. Set the number on the customer and prepare again, or exclude the rows by hand."
-msgstr "{0} lignes n'ont pas de numéro de TVA client : {1}. Renseignez le numéro sur le client et préparez à nouveau, ou excluez les lignes manuellement."
+msgid "{0} rows have no customer VAT number: {1}. Set the VAT number on the customer and prepare again."
+msgstr "{0} lignes n'ont pas de numéro de TVA client : {1}. Renseignez le numéro de TVA sur le client et préparez à nouveau."
 
 #: erpnext/regional/france/intra_eu/controls.py
 msgid "Nothing to declare"
@@ -97412,6 +97480,121 @@ msgstr "Les lignes de la déclaration ont changé après la génération du fich
 msgid "File Out of Date"
 msgstr "Fichier périmé"
 
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "The French VAT number {0} of the declarant is not valid for a DES."
+msgstr "Le numéro de TVA français {0} du déclarant n'est pas valide pour une DES."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "The year {0} of the DES is not valid."
+msgstr "L'année {0} de la DES n'est pas valide."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "The month {0} of the DES is not valid."
+msgstr "Le mois {0} de la DES n'est pas valide."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+msgid "A DES file must hold at least one line."
+msgstr "Un fichier DES doit contenir au moins une ligne."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "A DES file cannot hold more than {0} lines."
+msgstr "Un fichier DES ne peut pas contenir plus de {0} lignes."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "Line {0} of the DES: the VAT number {1} of the customer must have {2} to {3} characters."
+msgstr "Ligne {0} de la DES : le numéro de TVA {1} du client doit comporter de {2} à {3} caractères."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "Line {0} of the DES: the VAT number {1} of the customer must hold only printable ASCII characters, without spaces."
+msgstr "Ligne {0} de la DES : le numéro de TVA {1} du client ne doit contenir que des caractères ASCII imprimables, sans espace."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "Line {0} of the DES: the value {1} must be a whole number of euros, not 0, from {2} to {3}."
+msgstr "Ligne {0} de la DES : la valeur {1} doit être un nombre entier d'euros, différent de 0, de {2} à {3}."
+
+#: erpnext/regional/france/intra_eu/des_xml.py
+#, python-brace-format
+msgid "The DES file does not match its schema: {0}"
+msgstr "Le fichier DES n'est pas conforme à son schéma : {0}"
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+msgid "up to 4 letters or digits"
+msgstr "jusqu'à 4 lettres ou chiffres"
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+msgid "FR, the VAT key, the SIREN and the NIC"
+msgstr "FR, la clé TVA, le SIREN et le NIC"
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+msgid "6 digits"
+msgstr "6 chiffres"
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+msgid "YYYY-MM"
+msgstr "AAAA-MM"
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "Only the état récapitulatif TVA (type 4) is supported: {0} {1} is not allowed."
+msgstr "Seul l'état récapitulatif TVA (type 4) est pris en charge : {0} {1} n'est pas autorisé."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "No INSTAT declaration exists for the kind {0} and the flow {1}."
+msgstr "Aucune déclaration INSTAT n'existe pour le type {0} et le flux {1}."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "An INSTAT declaration cannot hold more than {0} items."
+msgstr "Une déclaration INSTAT ne peut pas contenir plus de {0} lignes."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "The INSTAT items must be numbered from 1 without gaps: item {0} has the number {1}."
+msgstr "Les lignes INSTAT doivent être numérotées à partir de 1 sans interruption : la ligne {0} porte le numéro {1}."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "Item {0} of the INSTAT file: an item of the état récapitulatif TVA holds the item number, the amount, the customer VAT number and the régime only."
+msgstr "Ligne {0} du fichier INSTAT : une ligne de l'état récapitulatif TVA contient uniquement le numéro de ligne, le montant, le numéro de TVA du client et le régime."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "Item {0} of the INSTAT file: the amount {1} must be a whole number of euros from 1 to {2}."
+msgstr "Ligne {0} du fichier INSTAT : le montant {1} doit être un nombre entier d'euros de 1 à {2}."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "Item {0} of the INSTAT file: the régime {1} is not allowed in this declaration ({2})."
+msgstr "Ligne {0} du fichier INSTAT : le régime {1} n'est pas autorisé dans cette déclaration ({2})."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "The INSTAT file: {0} {1} is not allowed, expected {2}."
+msgstr "Fichier INSTAT : {0} {1} n'est pas autorisé, valeur attendue : {2}."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "The INSTAT file: {0} {1} is not valid, expected {2}."
+msgstr "Fichier INSTAT : {0} {1} n'est pas valide, format attendu : {2}."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "The INSTAT file: {0} {1} must have 1 to {2} characters."
+msgstr "Fichier INSTAT : {0} {1} doit comporter de 1 à {2} caractères."
+
+#: erpnext/regional/france/intra_eu/instat_xml.py
+#, python-brace-format
+msgid "The INSTAT file does not match its schema: {0}"
+msgstr "Le fichier INSTAT n'est pas conforme à son schéma : {0}"
+
 #: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
 msgid "The declaration fails a blocking control"
 msgstr "La déclaration échoue à un contrôle bloquant"
@@ -97439,6 +97622,15 @@ msgstr "{0} déclare déjà ce mois pour {1}."
 #: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
 msgid "Duplicate Declaration"
 msgstr "Déclaration en double"
+
+#: erpnext/regional/france/intra_eu/declaration.py
+#, python-brace-format
+msgid "{0} rows are already declared in another declaration: {1}. Prepare the declaration again to leave them out."
+msgstr "{0} lignes sont déjà déclarées dans une autre déclaration : {1}. Préparez à nouveau la déclaration pour les en retirer."
+
+#: erpnext/regional/france/intra_eu/declaration.py
+msgid "Rows Already Declared"
+msgstr "Lignes déjà déclarées"
 
 #: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.py
 msgid "Only a declared declaration can be marked as filed."
@@ -97471,6 +97663,10 @@ msgstr "Numéro de TVA invalide"
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
 msgid "The SIRET of the third-party filer has 14 digits."
 msgstr "Le SIRET du tiers déclarant comporte 14 chiffres."
+
+#: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
+msgid "Invalid SIRET"
+msgstr "SIRET invalide"
 
 #: erpnext/regional/doctype/france_tax_settings/france_tax_settings.py
 msgid "The name of the third-party filer has 1 to {0} characters."
@@ -97775,6 +97971,20 @@ msgstr "Déposée"
 #: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
 msgid "The date of the official customs calendar, else the 10th working day of the following month (Monday to Saturday)."
 msgstr "La date du calendrier officiel des douanes, sinon le 10e jour ouvrable du mois suivant (du lundi au samedi)."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Filing Deadline"
+msgstr "Date limite de dépôt"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgctxt "France Intra-EU Declaration"
+msgid "Prepared"
+msgstr "Préparée"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgctxt "France Intra-EU Declaration"
+msgid "Declared"
+msgstr "Déclarée"
 
 #: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
 msgid "VAT Number of the Declarant"
@@ -98098,6 +98308,30 @@ msgstr "Déclarations intra-UE"
 msgid "Excluded by hand"
 msgstr "Exclue manuellement"
 
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "The address has no country"
+msgstr "L'adresse n'a pas de pays"
+
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "The country is outside the European Union"
+msgstr "Le pays est hors de l'Union européenne"
+
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "The country is in the French VAT territory"
+msgstr "Le pays fait partie du territoire de TVA français"
+
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "The address is in a territory outside the EU VAT area"
+msgstr "L'adresse est dans un territoire hors du champ de la TVA de l'UE"
+
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Services to Northern Ireland are not declared in the DES"
+msgstr "Les services vers l'Irlande du Nord ne sont pas déclarés dans la DES"
+
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "The VAT number has no valid EU prefix other than FR"
+msgstr "Le numéro de TVA n'a pas de préfixe UE valide autre que FR"
+
 #: erpnext/regional/france/intra_eu/statement.py
 msgid "Internal control document, to keep for six years with the acknowledgement of receipt. It does not replace the declaration filed on douane.gouv.fr."
 msgstr "Document de contrôle interne, à conserver six ans avec l'accusé de réception. Il ne remplace pas la déclaration déposée sur douane.gouv.fr."
@@ -98105,6 +98339,16 @@ msgstr "Document de contrôle interne, à conserver six ans avec l'accusé de r�
 #: erpnext/regional/france/intra_eu/statement.py
 msgid "Control Statement"
 msgstr "État de contrôle"
+
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "Intra-EU Control Statement"
+msgstr "État de contrôle intra-UE"
+
+#: erpnext/regional/france/intra_eu/statement.py
+#, python-brace-format
+msgctxt "Dates of a period"
+msgid "{0} to {1}"
+msgstr "{0} au {1}"
 
 #: erpnext/regional/france/intra_eu/statement.py
 msgid "{0}, acknowledgement {1}"
@@ -98256,8 +98500,8 @@ msgid "{0} rows of intra-EU invoices left out"
 msgstr "{0} lignes de factures intra-UE écartées"
 
 #: erpnext/regional/france/intra_eu/controls.py
-msgid "{0}. Correct the address or the tax category of the invoices if they are intra-EU sales."
-msgstr "{0}. Corrigez l'adresse ou la catégorie de taxe des factures s'il s'agit de ventes intra-UE."
+msgid "{0}. If they are intra-EU sales, correct the address or the VAT number of the customer and prepare again. If not, the intra-EU tax category of the invoices is wrong: cancel and amend them."
+msgstr "{0}. S'il s'agit de ventes intra-UE, corrigez l'adresse ou le numéro de TVA du client et préparez à nouveau. Sinon, la catégorie de taxe intra-UE des factures est erronée : annulez-les et modifiez-les."
 
 #: erpnext/regional/france/intra_eu/controls.py
 msgid "See the excluded rows"
@@ -98284,8 +98528,8 @@ msgid "Intra-EU sales without an intra-EU tax category"
 msgstr "Ventes intra-UE sans catégorie de taxe intra-UE"
 
 #: erpnext/regional/france/intra_eu/controls.py
-msgid "Sold without VAT to a customer of another member state, with a Domestic or empty tax category: {0}. They are in no declaration. Set an EU goods or EU services category."
-msgstr "Vendues sans TVA à un client d'un autre État membre, avec une catégorie de taxe nationale ou vide : {0}. Elles ne figurent dans aucune déclaration. Choisissez une catégorie « Biens UE » ou « Services UE »."
+msgid "Sold without VAT to a customer of another member state, with a Domestic or empty tax category: {0}. They are in no declaration. Cancel and amend them with an EU goods or EU services category."
+msgstr "Vendues sans TVA à un client d'un autre État membre, avec une catégorie de taxe nationale ou vide : {0}. Elles ne figurent dans aucune déclaration. Annulez-les et modifiez-les avec une catégorie « Biens UE » ou « Services UE »."
 
 #: erpnext/regional/france/intra_eu/controls.py
 msgid "Down-payment invoices unpaid at the end of the month"
@@ -98400,21 +98644,37 @@ msgctxt "Status of an intra-EU declaration"
 msgid "Missing"
 msgstr "Manquante"
 
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration_list.js
+#: erpnext/regional/france/intra_eu/scope.py
+#: erpnext/regional/france/intra_eu/statement.py
 #: erpnext/regional/report/vat_status/intra_eu.py
 msgctxt "Status of an intra-EU declaration"
 msgid "Draft"
 msgstr "Brouillon"
 
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration_list.js
+#: erpnext/regional/france/intra_eu/scope.py
+#: erpnext/regional/france/intra_eu/statement.py
 #: erpnext/regional/report/vat_status/intra_eu.py
 msgctxt "Status of an intra-EU declaration"
 msgid "Prepared"
 msgstr "Préparée"
 
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration_list.js
+#: erpnext/regional/france/intra_eu/scope.py
+#: erpnext/regional/france/intra_eu/statement.py
 #: erpnext/regional/report/vat_status/intra_eu.py
 msgctxt "Status of an intra-EU declaration"
 msgid "Declared"
 msgstr "Déclarée"
 
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration_list.js
+#: erpnext/regional/france/intra_eu/scope.py
+#: erpnext/regional/france/intra_eu/statement.py
 #: erpnext/regional/report/vat_status/intra_eu.py
 msgctxt "Status of an intra-EU declaration"
 msgid "Filed"

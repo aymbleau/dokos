@@ -99,9 +99,12 @@ def get_header(doc) -> list[tuple[str, str]]:
 		(_("VAT Number"), doc.declarant_vat_number),
 		(_("Declaration"), _(KIND_TITLES.get(doc.declaration_kind, doc.declaration_kind))),
 		(_("Month"), formatdate(doc.period_start, "MMMM yyyy")),
-		(_("Period"), _("{0} to {1}").format(date(doc.period_start), date(doc.period_end))),
+		(
+			_("Period"),
+			_("{0} to {1}", context="Dates of a period").format(date(doc.period_start), date(doc.period_end)),
+		),
 		(_("Deadline"), date(doc.due_date)),
-		(_("Status"), _(doc.status or "Draft")),
+		(_("Status"), _(doc.status or "Draft", context=scope.STATUS_CONTEXT)),
 		(_("Filed On"), get_filing(doc)),
 	]
 	return compact(rows) + get_goods_declarant(doc)
@@ -286,7 +289,9 @@ def get_reconciliation(doc) -> frappe._dict:
 def get_return_row(row: dict) -> frappe._dict:
 	return frappe._dict(
 		vat_return=row["vat_return"],
-		period=_("{0} to {1}").format(date(row["period_start"]), date(row["period_end"])),
+		period=_("{0} to {1}", context="Dates of a period").format(
+			date(row["period_start"]), date(row["period_end"])
+		),
 		invoice_count=row["invoice_count"],
 		ca3_base=money(row["ca3_base"]),
 		declared=money(row["declared"]),

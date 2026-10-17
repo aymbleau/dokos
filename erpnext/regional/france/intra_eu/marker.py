@@ -15,8 +15,11 @@ line, so one query on ``source_name`` (indexed) reads both.
 
 **Late rows.** The rows dated before the period are read from the start of the first declared
 month of the company for that kind (:func:`get_first_declared_period`): the history before the
-first declaration made in Dokos is never taken over. The months that have a draft declaration of
-their own are skipped (:func:`get_draft_periods`): that declaration takes their rows.
+first declaration made in Dokos is never taken over. The months whose draft declaration declares
+at least one line are skipped (:func:`get_draft_periods`): that declaration takes their rows. A
+draft with no declared line (nothing to declare, so it can stay a draft forever) does not hold its
+month back: an invoice posted there later is a late row of the current period. When two
+declarations take the same row, the second submit is refused (:func:`get_rows_declared_elsewhere`).
 
 **Cancelled after declaration.** Nothing is stored when an invoice is cancelled through
 ``cancel_with_declared_vat``: :func:`get_cancelled_declared_lines` finds the declared lines whose
@@ -65,6 +68,21 @@ def _referencing_lines(company: str, kind: str, invoices: list[str]) -> list:
 	)
 
 
+def get_rows_declared_elsewhere(company: str, kind: str, lines: Iterable) -> dict[str, str]:
+	"""``source_row`` -> invoice of the included ``lines`` (computation lines of a draft) whose row
+	a declared declaration of ``kind`` already declares. A regularisation line is left out: it
+	names a declared row on purpose."""
+	rows = {
+		row: line.source_name
+		for line in lines
+		if not line.excluded and not line.regularisation_of and line.source_name
+		for row in (line.source_row, *split_rows(line.accessory_source_rows))
+		if row
+	}
+	declared, _seen = get_referenced_rows(company, kind, set(rows.values()))
+	return {row: invoice for row, invoice in rows.items() if row in declared}
+
+
 def get_declaring_declaration(invoice: str) -> dict | None:
 	"""The first declared declaration (any kind) that declares ``invoice``: ``{name, status}``."""
 	line, declaration = _tables()
@@ -99,8 +117,8 @@ def get_first_declared_period(company: str, kind: str):
 
 
 def get_draft_periods(company: str, kind: str, before, exclude: str | None) -> set:
-	"""The first days of the months before ``before`` that have a draft declaration of ``kind``,
-	``exclude`` (the declaration being prepared) left out."""
+	"""The first days of the months before ``before`` whose draft declaration of ``kind`` declares
+	at least one line, ``exclude`` (the declaration being prepared) left out."""
 	declaration = frappe.qb.DocType(DOCTYPE)
 	return set(
 		frappe.qb.from_(declaration)
@@ -108,6 +126,7 @@ def get_draft_periods(company: str, kind: str, before, exclude: str | None) -> s
 		.where(declaration.company == company)
 		.where(declaration.declaration_kind == kind)
 		.where(declaration.docstatus == 0)
+		.where(declaration.line_count > 0)
 		.where(declaration.period_start < before)
 		.where(declaration.name != (exclude or ""))
 		.run(pluck=True)

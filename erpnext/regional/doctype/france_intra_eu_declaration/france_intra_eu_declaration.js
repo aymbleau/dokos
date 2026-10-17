@@ -30,7 +30,9 @@ frappe.ui.form.on("France Intra-EU Declaration", {
 	set_status_indicator(frm) {
 		if (!frm.doc.status || frm.doc.docstatus === 2) return;
 		const theme = IEU_STATUS_THEMES[frm.doc.status] || "gray";
-		frm.page.set_indicator(__(frm.doc.status), erpnext.dokos.ui.indicator_color(theme));
+		// a declaration is feminine in French: the context gives "Préparée", not "Préparé"
+		const label = __(frm.doc.status, null, "Status of an intra-EU declaration");
+		frm.page.set_indicator(label, erpnext.dokos.ui.indicator_color(theme));
 	},
 
 	add_custom_buttons(frm) {

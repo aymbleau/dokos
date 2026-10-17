@@ -137,3 +137,39 @@ class TestIntraEuItemFields(ERPNextTestSuite):
 				}
 			},
 		)
+
+
+class TestIntraEuTranslations(ERPNextTestSuite):
+	"""French users read the Item fields, the exclusion reasons and the statuses in French: every
+	string has an entry in ``fr.po``."""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		from frappe.gettext.translate import get_catalog
+
+		cls.catalog = get_catalog("erpnext", "fr")
+
+	def assertTranslated(self, msgid, context=None):
+		message = self.catalog.get(msgid, context=context)
+		self.assertTrue(message and message.string, f"no French translation for {msgid!r} ({context})")
+
+	def test_the_item_fields_are_translated(self):
+		from erpnext.regional.france.setup import get_intra_eu_item_fields
+
+		for field in get_intra_eu_item_fields():
+			for key in ("label", "description"):
+				if field.get(key):
+					self.assertTranslated(field[key])
+			if field["fieldtype"] == "Select":
+				for option in filter(None, field["options"].split("\n")):
+					self.assertTranslated(option)
+
+	def test_the_exclusion_reasons_are_translated(self):
+		for message in scope.EXCLUSION_MESSAGES.values():
+			self.assertTranslated(message)
+
+	def test_the_statuses_are_translated_in_the_feminine(self):
+		expected = {"Draft": "Brouillon", "Prepared": "Préparée", "Declared": "Déclarée", "Filed": "Déposée"}
+		for status, french in expected.items():
+			self.assertEqual(self.catalog.get(status, context=scope.STATUS_CONTEXT).string, french)
