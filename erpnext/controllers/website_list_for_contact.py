@@ -244,8 +244,8 @@ def get_customers_suppliers(doctype, user):
 	has_supplier_field = meta.has_field("supplier") if doctype != "Supplier" else True
 
 	if has_common(["Supplier", "Customer"], frappe.get_roles(user)):
-		suppliers = get_parents_for_user("Supplier")
-		customers = get_parents_for_user("Customer")
+		suppliers = get_parents_for_user("Supplier", user)
+		customers = get_parents_for_user("Customer", user)
 	elif frappe.has_permission(doctype, "read", user=user) and frappe.has_permission(
 		"Customer", "read", user=user
 	):
@@ -255,31 +255,41 @@ def get_customers_suppliers(doctype, user):
 	return customers if has_customer_field else None, suppliers if has_supplier_field else None
 
 
-def get_parents_for_user(parenttype: str) -> list[str]:
+def get_parents_for_user(parenttype: str, user: str | None = None) -> list[str]:
 	portal_user = frappe.qb.DocType("Portal User")
 
 	return (
 		frappe.qb.from_(portal_user)
 		.select(portal_user.parent)
-		.where(portal_user.user == frappe.session.user)
+		.where(portal_user.user == (user or frappe.session.user))
 		.where(portal_user.parenttype == parenttype)
 	).run(pluck="name")
 
 
 def has_website_permission(doc, ptype, user, verbose=False):
-	from frappe.utils.user import is_website_user
-
 	doctype = doc.doctype
-	customers, suppliers = get_customers_suppliers(doctype, user)
-	if customers:
-		return frappe.db.exists(doctype, get_customer_filter(doc, customers))
-	elif suppliers:
-		fieldname = "suppliers" if doctype == "Request for Quotation" else "supplier"
-		return frappe.db.exists(doctype, {"name": doc.name, fieldname: ["in", suppliers]})
-	elif not is_website_user():
+	# only portal users get access through their Customer / Supplier, everyone else
+	# goes through `has_permission`, which applies their User Permissions
+	if has_common(["Supplier", "Customer"], frappe.get_roles(user)):
+		customers, suppliers = get_customers_suppliers(doctype, user)
+		if customers and frappe.db.exists(doctype, get_customer_filter(doc, customers)):
+			return True
+
+		if suppliers:
+			fieldname = "suppliers" if doctype == "Request for Quotation" else "supplier"
+			return bool(frappe.db.exists(doctype, {"name": doc.name, fieldname: ["in", suppliers]}))
+
+		if customers:
+			return False
+
+	# @dokos: desk users keep their regular permission on portal pages that only check website
+	# permission (e.g. webshop's order page), with their User Permissions applied.
+	if not is_website_user(user):
 		return frappe.has_permission(doctype=doctype, ptype=ptype or "read", doc=doc, user=user)
-	else:
-		return doc.owner == user
+
+	# @dokos: a website user without a linked customer or supplier keeps access to the documents
+	# they created, matching the `owner` filter of get_transaction_list (0dcee74d21b).
+	return doc.owner == user
 
 
 def get_customer_filter(doc, customers):
