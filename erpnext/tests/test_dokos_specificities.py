@@ -256,6 +256,9 @@ CRM / i18n
   cheque meaning lives under msgctxt "Mode of Payment" (US "Check" Mode of Payment) and the
   bank-rule condition label under its DocType context (erpnext/contextual_translations.py,
   dodock#112). A context-free "Chèque" leaked into every fieldtype Select in the desk.
+- New first row takes the header accounting dimension, later rows copy the first row
+  (commit 08aee66f75d); the revert port of PR #60678 (MR !13276) took upstream's
+  first-row-only copy                                       -> inline // @dokos in public/js/utils/dimension_tree_filter.js
 
 Mapping / inter-company
 - Cross-party field no-map (don't leak party fields)        -> {sales_invoice,sales_order,purchase_receipt} tests
