@@ -810,6 +810,7 @@ class PurchaseInvoice(BuyingController):
 		# flt(write_off_amount)`); otherwise a duplicated invoice posts as Paid.
 		update_outstanding = "No" if (cint(self.is_paid) or flt(self.write_off_amount)) else "Yes"
 		if self.docstatus == 1:
+			BillingStatusService(self).cancel_provisional_entries()
 			if not gl_entries:
 				gl_entries = self.get_gl_entries()
 
