@@ -8013,3 +8013,51 @@ class TestDokosEspressoUI(ERPNextTestSuite):
 		self.assertEqual(themes.get("partially paid"), "amber")
 		self.assertEqual(themes.get("paid"), "green")
 		self.assertEqual(themes.get("overdue"), "red")
+
+
+class TestDokosActualTaxAllocation(ERPNextTestSuite):
+	"""@dokos: an "Actual" tax is spread only over the items whose ``item_tax_rate`` carries its
+	account; a row no item carries keeps ERPNext's spread over every item.
+
+	Web shop imports (WooCommerce) send one "Actual" row per VAT rate. Spread over every item,
+	each VAT amount showed on the lines of the other rate in the itemised tax breakup
+	(reported on a customer site). ERPNext ports of ``calculate_taxes`` / ``get_current_tax_and_net_amount``
+	drop the allocation and the "last eligible item" rounding target.
+	"""
+
+	def _make_calculator(self):
+		from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
+
+		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
+		calc.doc = frappe._dict(net_total=400.0)
+		vat_10 = frappe._dict(
+			charge_type="Actual", account_head="VAT 10", tax_amount=10.0, precision=lambda _f: 2
+		)
+		shipping = frappe._dict(
+			charge_type="Actual", account_head="Shipping", tax_amount=8.0, precision=lambda _f: 2
+		)
+		calc.doc.taxes = [vat_10, shipping]
+		calc.doc.get = lambda key, default=None: calc.doc[key] if key in calc.doc else default
+		calc._items = [
+			frappe._dict(net_amount=100.0, item_tax_rate='[{"account": "VAT 10", "rate": 10}]'),
+			frappe._dict(net_amount=300.0, item_tax_rate='[{"account": "VAT 20", "rate": 20}]'),
+		]
+		calc.set_actual_tax_allocation()
+		return calc, vat_10, shipping
+
+	def _amounts(self, calc, tax):
+		with (
+			patch.object(type(calc), "_get_tax_rate", return_value=0.0),
+			patch.object(type(calc), "set_item_wise_tax"),
+		):
+			return [calc.get_current_tax_and_net_amount(item, tax, [])[1] for item in calc._items]
+
+	def test_actual_vat_row_goes_only_to_items_carrying_its_account(self):
+		calc, vat_10, _shipping = self._make_calculator()
+		self.assertEqual(self._amounts(calc, vat_10), [10.0, 0.0])
+		self.assertEqual(vat_10._actual_allocation_last_idx, 0)
+
+	def test_actual_row_no_item_carries_keeps_spread_over_every_item(self):
+		calc, _vat_10, shipping = self._make_calculator()
+		self.assertEqual(self._amounts(calc, shipping), [2.0, 6.0])
+		self.assertEqual(shipping._actual_allocation_last_idx, 1)

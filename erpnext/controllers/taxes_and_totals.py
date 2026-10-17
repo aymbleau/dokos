@@ -27,6 +27,8 @@ from erpnext.stock.get_item_details import (
 )
 from erpnext.utilities.regional import temporary_flag
 
+VALUATION_CATEGORIES = ("Valuation", "Valuation and Total")  # @dokos
+
 
 class calculate_taxes_and_totals:
 	def __init__(self, doc: Document):
@@ -405,6 +407,42 @@ class calculate_taxes_and_totals:
 				return flt(tax_map.get("rate"), self.doc.precision("rate", tax))
 		return tax.rate
 
+	# @dokos
+	def set_actual_tax_allocation(self):
+		"""Spread each "Actual" tax only over the items whose tax template carries its account.
+
+		Web shop imports send one "Actual" row per VAT rate. Spread over every item, each row
+		would also land on the items taxed at another rate. A row that no item carries
+		(shipping, fees, items without a template) keeps the spread over every item.
+		"""
+		for tax in self.doc.get("taxes"):
+			tax._actual_allocation_items = None
+			tax._actual_allocation_basis = None
+			tax._actual_allocation_last_idx = len(self._items) - 1
+
+			if tax.charge_type != "Actual" or getattr(tax, "category", None) in VALUATION_CATEGORIES:
+				continue
+
+			eligible = [n for n, item in enumerate(self._items) if self._carries_tax_account(item, tax)]
+			if not eligible:
+				continue
+
+			tax._actual_allocation_items = {id(self._items[n]) for n in eligible}
+			tax._actual_allocation_basis = sum(flt(self._items[n].net_amount) for n in eligible)
+			tax._actual_allocation_last_idx = eligible[-1]
+
+	# @dokos
+	def _carries_tax_account(self, item, tax):
+		item_tax_map = self._load_item_tax_rate(item.item_tax_rate)
+		if isinstance(item_tax_map, dict):
+			rate = item_tax_map.get(tax.account_head)
+		else:
+			rate = next(
+				(tm.get("rate") for tm in item_tax_map if tm.get("account") == tax.account_head), None
+			)
+
+		return rate is not None and rate != NOT_APPLICABLE_TAX and flt(rate) != 0
+
 	def calculate_net_total(self):
 		self.doc.total_qty = (
 			self.doc.total
@@ -446,6 +484,7 @@ class calculate_taxes_and_totals:
 				if tax.charge_type == "Actual"
 			]
 		)
+		self.set_actual_tax_allocation()  # @dokos
 
 		for n, item in enumerate(self._items):
 			item_tax_map = self._load_item_tax_rate(item.item_tax_rate)
@@ -461,7 +500,7 @@ class calculate_taxes_and_totals:
 				# Adjust divisional loss to the last item
 				if tax.charge_type == "Actual":
 					actual_tax_dict[tax.idx] -= current_tax_amount
-					if n == len(self._items) - 1:
+					if n == tax._actual_allocation_last_idx:  # @dokos: was len(self._items) - 1
 						current_tax_amount += actual_tax_dict[tax.idx]
 
 				# accumulate tax amount into tax.tax_amount
@@ -621,10 +660,16 @@ class calculate_taxes_and_totals:
 			return current_net_amount, current_tax_amount
 
 		if tax.charge_type == "Actual":
+			# @dokos: only the items carrying the tax account share it (see set_actual_tax_allocation)
+			allocation_items = getattr(tax, "_actual_allocation_items", None)
+			if allocation_items is not None and id(item) not in allocation_items:
+				return current_net_amount, current_tax_amount
+
+			basis = self.doc.net_total if allocation_items is None else tax._actual_allocation_basis
 			current_net_amount = item.net_amount
 			# distribute the tax amount proportionally to each item row
 			actual = flt(tax.tax_amount, tax.precision("tax_amount"))
-			current_tax_amount = item.net_amount * actual / self.doc.net_total if self.doc.net_total else 0.0
+			current_tax_amount = item.net_amount * actual / basis if basis else 0.0
 
 		elif tax.charge_type == "On Net Total":
 			# @dokos: ERPNext checks `if account_head in item_tax_map` (key lookup in dict);
@@ -1278,17 +1323,17 @@ def get_itemised_tax_breakup_html(doc):
 	if not doc.taxes:
 		return
 
-	# get headers
-	tax_accounts = []
-	for tax in doc.taxes:
-		if getattr(tax, "category", None) and tax.category == "Valuation":
-			continue
-		if tax.description not in tax_accounts:
-			tax_accounts.append(tax.description)
-
 	with temporary_flag("company", doc.company):
+		# get headers
+		tax_accounts = []
+		for tax in get_itemised_tax_breakup_taxes(doc):  # @dokos: regional selection of the columns
+			if tax.description not in tax_accounts:
+				tax_accounts.append(tax.description)
+
 		headers = get_itemised_tax_breakup_header(doc.doctype + " Item", tax_accounts)
-		itemised_tax_data = get_itemised_tax_breakup_data(doc)
+		itemised_tax_data = filter_itemised_tax_breakup_data(  # @dokos
+			get_itemised_tax_breakup_data(doc), tax_accounts
+		)
 		get_rounded_tax_amount(itemised_tax_data, doc.precision("tax_amount", "taxes"))
 		update_itemised_tax_data(doc)
 
@@ -1321,6 +1366,24 @@ def get_regional_round_off_accounts(company, account_list, doc=None):
 def update_itemised_tax_data(doc):
 	# Don't delete this method, used for localization
 	pass
+
+
+@erpnext.allow_regional  # @dokos
+def get_itemised_tax_breakup_taxes(doc):
+	"""Tax rows shown as columns of the itemised tax breakup."""
+	return [tax for tax in doc.taxes if not (getattr(tax, "category", None) and tax.category == "Valuation")]
+
+
+# @dokos
+def filter_itemised_tax_breakup_data(itemised_tax_data, tax_accounts):
+	"""Keep only the breakup columns in ``tax_accounts``, and the items that still have one."""
+	filtered = []
+	for row in itemised_tax_data:
+		taxes = {key: value for key, value in row.items() if key in tax_accounts}
+		if taxes:
+			filtered.append(frappe._dict({"item": row.item, "taxable_amount": row.taxable_amount, **taxes}))
+
+	return filtered
 
 
 @erpnext.allow_regional

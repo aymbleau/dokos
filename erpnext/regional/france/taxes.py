@@ -100,6 +100,24 @@ def get_line_tax_amounts_per_account(doc, tax_accounts) -> dict:
 	return amounts
 
 
+def get_itemised_tax_breakup_taxes(doc):
+	"""Only VAT rows are columns of the itemised tax breakup.
+
+	Shipping or fees imported as "Actual" rows are spread over every item, which reads as
+	VAT on each line.
+	"""
+	taxes = [tax for tax in doc.taxes if not (getattr(tax, "category", None) and tax.category == "Valuation")]
+	vat_accounts = set(
+		frappe.get_all(
+			"Account",
+			filters={"name": ("in", list({tax.account_head for tax in taxes})), "account_type": "Tax"},
+			pluck="name",
+		)
+	)
+
+	return [tax for tax in taxes if tax.account_head in vat_accounts]
+
+
 def warn_missing_item_tax_coverage(doc) -> None:
 	"""Warn when an Item or Item Group has no Item Tax Template for an active tax category.
 
