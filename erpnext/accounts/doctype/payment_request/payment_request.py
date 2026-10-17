@@ -141,8 +141,15 @@ class PaymentRequest(Document):
 			self.status = "Draft"
 		self.set_payment_request_type()
 		self.validate_reference_document()
+		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+		# @dokos: portal checkouts (shopping cart, subscriptions) insert with ignore_permissions and
+		# their customer cannot read the reference through desk permissions; _make_payment_request
+		# already gates every other caller on read access to the reference.
+		if not self.flags.ignore_permissions:
+			ref_doc.check_permission("read")
+		self.validate_reference_company(ref_doc)
 		self.validate_against_payment_reference()
-		self.validate_payment_request_amount()
+		self.validate_payment_request_amount(ref_doc)
 		if self.payment_request_type == "Inward":
 			self.set_customer()
 			self.set_payment_gateway_from_mode_of_payment()
@@ -193,7 +200,19 @@ class PaymentRequest(Document):
 		if not self.reference_doctype or not self.reference_name:
 			frappe.throw(_("To create a Payment Request reference document is required"))
 
-	def validate_payment_request_amount(self):
+	def validate_reference_company(self, ref_doc):
+		if self.company != ref_doc.company:
+			frappe.throw(
+				_("Company {0} does not match the company {1} of {2} {3}").format(
+					frappe.bold(self.company),
+					frappe.bold(ref_doc.company),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Company"),
+			)
+
+	def validate_payment_request_amount(self, ref_doc):
 		if self.payment_reference:
 			return
 		if self.grand_total == 0:
@@ -202,7 +221,6 @@ class PaymentRequest(Document):
 				title=_("Invalid Amount"),
 			)
 
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 		if not hasattr(ref_doc, "order_type") or ref_doc.order_type != "Shopping Cart":
 			ref_amount = get_amount(ref_doc, self.get_payment_account())  # @dokos
 			if not ref_amount:
