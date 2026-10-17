@@ -15,6 +15,8 @@ from erpnext.assets.doctype.asset_repair.test_asset_repair import create_asset_r
 from erpnext.assets.doctype.asset_value_adjustment.test_asset_value_adjustment import (
 	make_asset_value_adjustment,
 )
+from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -89,6 +91,15 @@ class TestAssetDepreciationLedger(ERPNextTestSuite):
 	def test_value_after_depreciation_includes_repair_stock(self):
 		asset = create_depreciating_asset()
 		post_depreciation_entries(date="2021-01-01")
+		# The repair consumes its stock on the completion date: receive it before then
+		make_stock_entry(
+			item_code="_Test Stock Item",
+			qty=1,
+			to_warehouse=create_warehouse("Test Warehouse", company=asset.company),
+			rate=100,
+			company=asset.company,
+			posting_date="2021-01-10",
+		)
 		create_asset_repair(
 			asset=asset,
 			stock_consumption=1,
