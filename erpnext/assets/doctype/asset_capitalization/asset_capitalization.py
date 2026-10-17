@@ -12,9 +12,9 @@ from frappe.utils import cint, flt, get_link_to_form, getdate
 import erpnext
 from erpnext.assets.doctype.asset.asset import get_asset_value_after_depreciation
 from erpnext.assets.doctype.asset.depreciation import (
+	calculate_value_after_depreciation_on_disposal_date,
 	depreciate_asset,
 	get_last_depreciation_date,
-	get_value_after_depreciation_on_disposal_date,
 	reset_depreciation_schedule,
 	reverse_depreciation_entry_made_on_disposal,
 )
@@ -235,7 +235,10 @@ class AssetCapitalization(StockController):
 			)
 
 		if target_asset.status in ("Scrapped", "Sold", "Capitalized"):
-			frappe.throw(_("Target Asset {0} cannot be {1}").format(target_asset.name, target_asset.status))
+			# @dokos: the status is a translatable label, keep it wrapped in _() (FR)
+			frappe.throw(
+				_("Target Asset {0} cannot be {1}").format(target_asset.name, _(target_asset.status))
+			)
 
 		if target_asset.docstatus == 1:
 			frappe.throw(_("Target Asset {0} cannot be submitted").format(target_asset.name))
