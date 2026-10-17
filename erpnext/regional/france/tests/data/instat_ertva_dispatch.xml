@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<INSTAT>
+  <Envelope>
+    <envelopeId>A1B2</envelopeId>
+    <DateTime>
+      <date>2026-04-08</date>
+      <time>10:30:00</time>
+    </DateTime>
+    <Party partyType="PSI" partyRole="sender">
+      <partyId>FR4012345682400017</partyId>
+      <partyName>Dokos SAS</partyName>
+    </Party>
+    <softwareUsed>Dokos</softwareUsed>
+    <Declaration>
+      <declarationId>260303</declarationId>
+      <referencePeriod>2026-03</referencePeriod>
+      <PSIId>FR4012345682400017</PSIId>
+      <Function>
+        <functionCode>O</functionCode>
+      </Function>
+      <declarationTypeCode>4</declarationTypeCode>
+      <flowCode>D</flowCode>
+      <currencyCode>EUR</currencyCode>
+      <Item>
+        <itemNumber>1</itemNumber>
+        <invoicedAmount>2340</invoicedAmount>
+        <partnerId>BE0123456749</partnerId>
+        <statisticalProcedureCode>21</statisticalProcedureCode>
+      </Item>
+      <Item>
+        <itemNumber>2</itemNumber>
+        <invoicedAmount>15000</invoicedAmount>
+        <partnerId>DE123456789</partnerId>
+        <statisticalProcedureCode>21</statisticalProcedureCode>
+      </Item>
+      <Item>
+        <itemNumber>3</itemNumber>
+        <invoicedAmount>120</invoicedAmount>
+        <partnerId>DE123456789</partnerId>
+        <statisticalProcedureCode>25</statisticalProcedureCode>
+      </Item>
+    </Declaration>
+  </Envelope>
+</INSTAT>
