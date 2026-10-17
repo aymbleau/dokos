@@ -13,6 +13,9 @@ entries it stamped, against the VAT it declared (line 16 less the deductible VAT
 The difference is what the ledger does not hold: the rounding to the euro, the manual lines and
 the instalments deducted on line 21.
 
+Each return also shows the intra-EU declarations (DES, état récapitulatif TVA) of the months of
+its period, and the months that miss one (:mod:`.intra_eu`).
+
 The second view, "Turnover reconciliation", compares per accounting year the operations
 declared in cadre A of the returns with the turnover of the ledger (class 70). It is the first
 check of a tax audit.
@@ -33,6 +36,7 @@ from erpnext.regional.france.vat_accounts import (
 	resolve_role,
 )
 from erpnext.regional.france.vat_lines import DECLARATION_TYPE_CA3, DECLARATION_TYPE_OPENING
+from erpnext.regional.report.vat_status.intra_eu import set_intra_eu_figures
 
 NOT_YET_DECLARED = "not-yet-declared"
 
@@ -60,10 +64,11 @@ def execute(filters=None):
 
 	data = get_declarations(filters)
 	set_ledger_figures(filters, data)
+	intra_eu_columns = set_intra_eu_figures(filters.company, data)
 	if pending := get_pending_row(filters, data):
 		data.append(pending)
 
-	return get_columns(), data
+	return get_columns() + intra_eu_columns, data
 
 
 def get_columns():
