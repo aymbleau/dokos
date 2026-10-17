@@ -801,6 +801,11 @@ Postgres query-builder port (PR #56178) — drift caught & fixed during the port
   "Event Participants.reference_doctype/docname" (nonexistent columns -> crash) -> utilities/test_transaction_base.py
 - support get_favorite_articles_by_page_view keeps `logged_in` (call-site arity)
   and re-applies login_required=0 so gated articles stay hidden from Guests   -> www/support/test_support_index.py
+- Issue.get_customer_email keeps the parse_addr / split_emails imports and split_issue calls no
+  removed Issue method (reset_issue_metrics); the PR #59948 port (MR !13213) replayed commits that
+  predate upstream #59950 and also deleted its eight tests from test_issue.py
+                                                            -> HERE (TestDokosIssuePortClobbers),
+                                                               support/doctype/issue/test_issue.py
   (re-clobbered by the PR #60596 port, MR !13166, which also deleted that test)  -> HERE (TestDokosSupportFavoriteArticles)
 - QualityProcedure.on_trash forwards allow_root_deletion (re-tagged @dokos)    -> HERE (TestDokosQualityManagement)
 - rename_tool get_doctypes keeps translation-aware sort (sorted key=_())       -> inline comment in utilities/doctype/rename_tool/rename_tool.py
@@ -1273,7 +1278,10 @@ from erpnext.tests.dokos_specificities.subscriptions import (
 	TestDokosSubscriptionMapping,
 )
 from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh
-from erpnext.tests.dokos_specificities.support import TestDokosSupportFavoriteArticles
+from erpnext.tests.dokos_specificities.support import (
+	TestDokosIssuePortClobbers,
+	TestDokosSupportFavoriteArticles,
+)
 from erpnext.tests.dokos_specificities.tax_model import (
 	TestDokosActualTaxAllocation,
 	TestDokosIgnorePricingRuleFlag,
@@ -1419,6 +1427,7 @@ __all__ = [
 	"TestDokosSubscriptionEngine",
 	"TestDokosSubscriptionMapping",
 	"TestDokosSupplierScorecardRefresh",
+	"TestDokosIssuePortClobbers",
 	"TestDokosSupportFavoriteArticles",
 	"TestDokosTaskProgressMessageNotPythonFormat",
 	"TestDokosTaxModel",

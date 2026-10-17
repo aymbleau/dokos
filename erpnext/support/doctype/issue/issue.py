@@ -14,7 +14,15 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.query_builder import Interval
 from frappe.query_builder.functions import Now
-from frappe.utils import date_diff, get_datetime, getdate, now_datetime, time_diff_in_seconds
+from frappe.utils import (
+	date_diff,
+	get_datetime,
+	getdate,
+	now_datetime,
+	parse_addr,
+	split_emails,
+	time_diff_in_seconds,
+)
 from frappe.utils.user import is_website_user
 
 
@@ -204,10 +212,6 @@ class Issue(Document):
 			replicated_issue.agreement_status = "First Response Due"
 			replicated_issue.response_by = None
 			replicated_issue.sla_resolution_by = None
-			replicated_issue.sla_resolution_date = None
-			replicated_issue.on_hold_since = None
-			replicated_issue.total_hold_time = None
-			replicated_issue.reset_issue_metrics()
 
 		frappe.get_doc(replicated_issue).insert()
 
