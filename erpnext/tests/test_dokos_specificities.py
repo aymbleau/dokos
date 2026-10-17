@@ -196,6 +196,12 @@ Payment Entry extras
   (transit account, French PCG 580): one debit vs paid_from, one credit vs
   paid_to, and the legs are never merged into a single row     -> HERE (TestDokosInterBankTransferAccount)
 
+Portal website permission (erpnext/controllers/website_list_for_contact.py)
+- has_website_permission keeps the website-user `owner` fallback (orders a portal user
+  created without a linked customer, 0dcee74d21b) and the desk-user has_permission branch
+  (webshop's order page only checks website permission) through the #60910 port
+                                                             -> HERE (TestDokosPortalWebsitePermissionPort)
+
 Payment Request
 - gateway_account gated on payment_gateway/payment_gateway_account/mode_of_payment (no
   is_default fallback); the plain "Create > Payment Request" button forwards mode_of_payment
@@ -10761,3 +10767,36 @@ class TestDokosModeOfPaymentTypes(ERPNextTestSuite):
 
 		doc = TestModeofPayment.make_mop(None)
 		self.assertIn(doc.type, frappe.get_meta("Mode of Payment").get_field("type").options.split("\n"))
+
+
+class TestDokosPortalWebsitePermissionPort(ERPNextTestSuite):
+	"""@dokos: the port of upstream PR #60910 (MR !13262) made ``has_website_permission`` return
+	False for anyone without a portal link: website users lost the orders they created (still
+	listed by get_transaction_list's ``owner`` filter), and desk users lost webshop's order page."""
+
+	def test_website_user_sees_own_orders_only(self):
+		from erpnext.controllers.website_list_for_contact import has_website_permission
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.tests.permission_test_utils import make_fenced_user
+
+		user = make_fenced_user("dokos-portal-owner@example.com", ["Customer"])
+		own, other = make_sales_order(), make_sales_order()
+		frappe.db.set_value("Sales Order", own.name, "owner", user)
+		own.reload()
+
+		self.assertTrue(has_website_permission(own, "read", user))
+		self.assertFalse(has_website_permission(other, "read", user))
+
+	def test_desk_user_keeps_regular_permission(self):
+		from erpnext.controllers.website_list_for_contact import has_website_permission
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.tests.permission_test_utils import make_company_fenced_user, make_fenced_user
+
+		so = make_sales_order()
+		desk_user = make_fenced_user("dokos-portal-desk@example.com", ["Sales User"])
+		fenced_user = make_company_fenced_user(
+			"dokos-portal-fenced@example.com", ["Sales User"], "_Test Company 1"
+		)
+
+		self.assertTrue(has_website_permission(so, "read", desk_user))
+		self.assertFalse(has_website_permission(so, "read", fenced_user))
