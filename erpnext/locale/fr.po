@@ -98135,6 +98135,30 @@ msgstr "Régularisation de {0}"
 msgid "Late, from {0}"
 msgstr "Tardive, de {0}"
 
+#: erpnext/regional/france/intra_eu/export.py
+msgid "Choose the CSV or the Excel format."
+msgstr "Choisissez le format CSV ou Excel."
+
+#: erpnext/regional/france/intra_eu/export.py
+msgid "Declaration Line"
+msgstr "Ligne de la déclaration"
+
+#: erpnext/regional/france/intra_eu/reminders.py
+msgid "{0} of {1} for {2}: due on {3}"
+msgstr "{0} de {1} pour {2} : à déposer au plus tard le {3}"
+
+#: erpnext/regional/france/intra_eu/reminders.py
+msgid "{0} is prepared with {1} declared lines. Check it, generate the file and upload it in your douane.gouv.fr account before {2}."
+msgstr "{0} est préparée avec {1} lignes déclarées. Vérifiez-la, générez le fichier et déposez-le dans votre espace douane.gouv.fr avant le {2}."
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Extension Columns"
+msgstr "Colonnes des extensions"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+msgid "Export the lines"
+msgstr "Exporter les lignes"
+
 #: erpnext/regional/france/intra_eu/statement.py
 msgid "The declaration is not reconciled with a VAT return yet."
 msgstr "La déclaration n'est pas encore rapprochée d'une déclaration de TVA."

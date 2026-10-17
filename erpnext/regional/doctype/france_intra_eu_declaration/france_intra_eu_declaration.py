@@ -63,6 +63,7 @@ class FranceIntraEUDeclaration(Document):
 		declaration_lines: DF.Table[FranceIntraEUDeclarationLine]
 		due_date: DF.Date | None
 		excluded_count: DF.Int
+		extension_columns: DF.JSON | None
 		export_file: DF.Attach | None
 		file_hash: DF.Data | None
 		file_name: DF.Data | None
@@ -239,3 +240,13 @@ class FranceIntraEUDeclaration(Document):
 	def check_draft(self):
 		if self.docstatus != 0:
 			frappe.throw(_("A submitted declaration cannot be changed."))
+
+
+@frappe.whitelist()
+def export_lines(name: str, file_format: str = "CSV"):
+	"""Download the computation lines of the declaration ``name`` as a CSV or an Excel file."""
+	from erpnext.regional.france.intra_eu import export
+
+	doc = frappe.get_doc("France Intra-EU Declaration", name)
+	doc.check_permission("read")
+	export.export_lines(doc, file_format)
