@@ -3,9 +3,10 @@
 
 // @dokos: the French intra-EU declaration (DES, état récapitulatif TVA). The child tables are the
 // data; the form reads them through one call (get_summary): the counters, the declared lines with
-// the invoice rows each one sums, the late rows and the excluded rows. A row is excluded by hand
-// from the summary, with a note, rather than in the grid. The controls panel is shared with the
-// VAT return: public/js/regional/france/declaration_controls.js.
+// the invoice rows each one sums, the late rows, the excluded rows and the reconciliation with
+// the VAT return. A row is excluded by hand from the summary, with a note, rather than in the
+// grid. The controls panel is shared with the VAT return:
+// public/js/regional/france/declaration_controls.js.
 
 const IEU_STATUS_THEMES = { Draft: "gray", Prepared: "blue", Declared: "blue", Filed: "green" };
 
@@ -130,12 +131,131 @@ frappe.ui.form.on("France Intra-EU Declaration", {
 
 	render_summary(frm) {
 		const $wrapper = frm.get_field("summary_html").$wrapper.empty();
+		const $reconciliation = frm.get_field("reconciliation_html").$wrapper.empty();
 		if (frm.is_new()) return;
 		frm.call({ method: "get_summary", doc: frm.doc }).then((res) => {
-			if (res.message) new IntraEuSummary(frm, $wrapper, res.message).render();
+			if (!res.message) return;
+			new IntraEuSummary(frm, $wrapper, res.message).render();
+			new IntraEuReconciliation($reconciliation, res.message.reconciliation).render();
 		});
 	},
 });
+
+// The reconciliation with the VAT return, as in the approved mockup: the declared amount, what
+// leads to the base of the same invoices in the VAT return, and the difference; then one row per
+// VAT return and the invoices whose base differs. The lines come translated from the server
+// (erpnext/regional/france/intra_eu/reconciliation_view.py).
+class IntraEuReconciliation {
+	constructor($wrapper, view) {
+		this.$wrapper = $wrapper;
+		this.view = view;
+	}
+
+	render() {
+		if (!this.view) return;
+		if (this.view.lines.length) this.$wrapper.append(this.lines());
+		if (this.view.note)
+			$('<p class="text-muted ieu-recon-note">').text(this.view.note).appendTo(this.$wrapper);
+		if (this.view.returns.length) this.$wrapper.append(this.returns_table());
+		if (this.view.differences.length) this.$wrapper.append(this.differences_table());
+	}
+
+	lines() {
+		const $lines = $('<div class="ieu-recon">');
+		this.view.lines.forEach((line) => {
+			$(`<div class="ieu-recon-row${line.total ? " ieu-recon-total" : ""}">`)
+				.append($("<span>").text(line.label))
+				.append($('<span class="ieu-num">').text(this.money(line.amount)))
+				.appendTo($lines);
+		});
+		return $lines;
+	}
+
+	returns_table() {
+		const $table = this.table([
+			[__("VAT Return")],
+			[__("Period")],
+			[__("Invoices"), true],
+			[__("Base in the VAT return"), true],
+			[__("Declared base"), true],
+			[__("Difference"), true],
+			[__("E2 outside the declarations"), true],
+		]);
+		this.view.returns.forEach((row) => {
+			const period = [row.period_start, row.period_end].map((d) => frappe.datetime.str_to_user(d));
+			this.row($table, [
+				this.link("France Tax Declaration Preparation", row.vat_return),
+				period.join(" – "),
+				row.invoice_count,
+				this.money(row.ca3_base),
+				this.money(row.declared),
+				this.money(row.difference),
+				row.outside_scope ? this.money(row.outside_scope) : "",
+			]);
+		});
+		return this.wrap($table);
+	}
+
+	differences_table() {
+		const $table = this.table([
+			[__("Invoice")],
+			[__("VAT Return")],
+			[__("Line")],
+			[__("Base in the VAT return"), true],
+			[__("Declared base"), true],
+			[__("Difference"), true],
+		]);
+		this.view.differences.forEach((row) => {
+			this.row($table, [
+				this.link("Sales Invoice", row.invoice),
+				this.link("France Tax Declaration Preparation", row.vat_return),
+				row.line || "",
+				this.money(row.ca3_base),
+				this.money(row.declared),
+				this.money(row.difference),
+			]);
+		});
+		return this.wrap($table);
+	}
+
+	table(headers) {
+		const $table = $('<table class="ieu-table">');
+		const $head = $("<tr>").appendTo($("<thead>").appendTo($table));
+		headers.forEach(([label, numeric]) =>
+			$(`<th${numeric ? ' class="ieu-num"' : ""}>`)
+				.text(label)
+				.appendTo($head)
+		);
+		$("<tbody>").appendTo($table);
+		return $table.data(
+			"numeric",
+			headers.map(([, numeric]) => Boolean(numeric))
+		);
+	}
+
+	row($table, cells) {
+		const numeric = $table.data("numeric");
+		const $row = $("<tr>").appendTo($table.find("tbody"));
+		cells.forEach((cell, index) => {
+			const $cell = $(`<td${numeric[index] ? ' class="ieu-num"' : ""}>`).appendTo($row);
+			if (cell instanceof jQuery) $cell.append(cell);
+			else $cell.text(cell);
+		});
+	}
+
+	wrap($table) {
+		return $('<div class="ieu-section">').append($('<div class="ieu-table-wrap">').append($table));
+	}
+
+	link(doctype, name) {
+		if (!name) return "";
+		return $("<a>").attr("href", frappe.utils.get_form_link(doctype, name)).text(name);
+	}
+
+	money(value) {
+		return format_currency(value, "EUR", 2);
+	}
+}
 
 // The view of the declaration, as in the approved mockup: a strip of counters, the declared lines
 // (a click shows the invoice rows of a line), the late and regularisation rows, the excluded rows.

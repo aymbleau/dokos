@@ -147,3 +147,28 @@
 	min-width: 220px;
 	white-space: normal;
 }
+
+.ieu-recon {
+	display: grid;
+	gap: 2px;
+	max-width: 720px;
+	font-variant-numeric: tabular-nums;
+}
+
+.ieu-recon-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 4px 0;
+	border-bottom: 1px dashed var(--outline-gray-1, var(--border-color));
+	color: var(--ink-gray-8, var(--text-color));
+}
+
+.ieu-recon-total {
+	font-weight: var(--weight-semibold, 600);
+	border-bottom: 0;
+}
+
+.ieu-recon-note {
+	margin: 8px 0 0;
+}

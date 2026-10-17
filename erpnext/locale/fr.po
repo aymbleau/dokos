@@ -97830,6 +97830,117 @@ msgid "Reconciliation with the VAT return"
 msgstr "Rapprochement avec la déclaration de TVA"
 
 #: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Reconciliation"
+msgstr "Rapprochement"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
+msgid "Reconciliation Detail"
+msgstr "Détail du rapprochement"
+
+#: erpnext/regional/france/intra_eu/reconciliation.py
+msgid "No invoice of the declaration is in a declared VAT return yet."
+msgstr "Aucune facture de la déclaration ne figure encore dans une déclaration de TVA déposée."
+
+#: erpnext/regional/france/intra_eu/reconciliation.py
+msgid "Several VAT returns: {0}."
+msgstr "Plusieurs déclarations de TVA : {0}."
+
+#: erpnext/regional/france/intra_eu/reconciliation.py
+msgid "VAT return {0}."
+msgstr "Déclaration de TVA {0}."
+
+#: erpnext/regional/france/intra_eu/reconciliation.py
+msgid "{0} invoices differ from the VAT return."
+msgstr "{0} factures diffèrent de la déclaration de TVA."
+
+#: erpnext/regional/france/intra_eu/reconciliation.py
+msgid "{0} invoices are not in a declared VAT return yet."
+msgstr "{0} factures ne figurent pas encore dans une déclaration de TVA déposée."
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "DES declared"
+msgstr "DES déclarée"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "Statement declared"
+msgstr "État récapitulatif déclaré"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "+ rounding differences (lines rounded to zero included)"
+msgstr "+ écarts d'arrondi (lignes arrondies à zéro comprises)"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "+ excluded rows"
+msgstr "+ lignes exclues"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "+ rows of the same invoices in other declarations"
+msgstr "+ lignes des mêmes factures dans d'autres déclarations"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "- invoices not yet in a declared VAT return"
+msgstr "- factures pas encore dans une déclaration de TVA déposée"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "- invoices of a VAT return without detail (take-over)"
+msgstr "- factures d'une déclaration de TVA sans détail (reprise)"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "- regularisations of cancelled invoices"
+msgstr "- régularisations de factures annulées"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "= declared base of the invoices in a VAT return"
+msgstr "= base déclarée des factures présentes dans une déclaration de TVA"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "Base of the same invoices in the VAT return {0} (E2 + F2 - F8)"
+msgstr "Base des mêmes factures dans la déclaration de TVA {0} (E2 + F2 - F8)"
+
+#: erpnext/regional/france/intra_eu/reconciliation_view.py
+msgid "Base of the same invoices in the VAT returns (E2 + F2 - F8)"
+msgstr "Base des mêmes factures dans les déclarations de TVA (E2 + F2 - F8)"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "No difference with {0}."
+msgstr "Aucun écart avec {0}."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} ({1}: {2} in {3}, {4} declared)"
+msgstr "{0} ({1} : {2} dans {3}, {4} déclarés)"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "The base of {0} invoices in the VAT return differs from their declared base: {1}. Difference: {2}."
+msgstr "La base de {0} factures dans la déclaration de TVA diffère de leur base déclarée : {1}. Écart : {2}."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Not in a declared VAT return yet: {0}. This is normal until the VAT return of their period is declared."
+msgstr "Pas encore dans une déclaration de TVA déposée : {0}. C'est normal tant que la déclaration de TVA de leur période n'est pas déposée."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Declared in a VAT return without detail (take-over of the VAT history): {0}."
+msgstr "Déclarées dans une déclaration de TVA sans détail (reprise de l'historique de TVA) : {0}."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} invoices not compared with a VAT return"
+msgstr "{0} factures non rapprochées d'une déclaration de TVA"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "Base in the VAT return"
+msgstr "Base dans la déclaration de TVA"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "Declared base"
+msgstr "Base déclarée"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.js
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "E2 outside the declarations"
+msgstr "E2 hors déclarations"
+
+#: erpnext/regional/doctype/france_intra_eu_declaration/france_intra_eu_declaration.json
 msgid "VAT Return Amount"
 msgstr "Montant de la déclaration de TVA"
 
