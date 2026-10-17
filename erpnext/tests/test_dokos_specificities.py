@@ -583,6 +583,9 @@ Projects (pm view: planning, capacity, time logs)
   (upstream PR #60464 / MR !12967 dropped the annotation)                     -> HERE (TestDokosTaskChildLookup)
 - Task.validate_progress msgid has no "%" (babel python-format), and add_multiple_tasks
   keeps its `data: str` annotation (upstream PR #60462 / MR !12981)          -> HERE (TestDokosTaskBugReviewPort)
+- Lost Quotations report (upstream PR #60419 port, MR !13230): the new labels and summary
+  cards keep a French translation, and the share column msgid is not python-format
+  ("% of Lost Quotations" reads as "% o", babel rejects its translation)       -> HERE (TestDokosLostQuotationsTranslations)
 - Sales Order -> Project takes the default Project Type (is_default), never a hard-coded
   "External"; Project.copy_from_template keeps its v5 ``trigger`` argument and the close/cancel
   task ordering keeps TopologicalSorter (upstream PR #60459 port, MR !12969)  -> HERE (TestDokosProjectPortSpecifics)
@@ -9922,6 +9925,33 @@ class TestDokosTaskChildLookup(ERPNextTestSuite):
 			str,
 			"@dokos: check_if_child_exists lost its `name: str` annotation.",
 		)
+
+
+class TestDokosLostQuotationsTranslations(ERPNextTestSuite):
+	"""@dokos: the port of upstream PR #60419 (MR !13230) relabelled the Lost Quotations report and
+	added summary cards. v5-dev's fr.po is maintained by hand, so the new msgids showed in English.
+	Upstream's "% of Lost Quotations" also reads as a python-format spec ("% o"): babel rejects
+	every translation of it, so dokos words it "Share of Lost Quotations (%)"."""
+
+	def test_report_strings_are_translated(self):
+		from babel.messages.catalog import Message
+		from frappe.gettext.translate import get_catalog
+
+		from erpnext.selling.report.lost_quotations import lost_quotations as report
+
+		msgids = []
+		with patch.object(report, "_", side_effect=lambda msg: msgids.append(msg) or msg):
+			report.get_columns("Lost Reason")
+			report.get_columns("Competitor")
+			report.get_report_summary([], "EUR")
+
+		catalogs = [get_catalog("erpnext", "fr"), get_catalog("frappe", "fr")]
+		for msgid in msgids:
+			self.assertFalse(Message(msgid).python_format, f"{msgid!r} reads as a python-format spec")
+			self.assertTrue(
+				any((m := c.get(msgid)) and m.string for c in catalogs),
+				f"{msgid!r} has no French translation in erpnext/locale/fr.po",
+			)
 
 
 class TestDokosTaskBugReviewPort(ERPNextTestSuite):
