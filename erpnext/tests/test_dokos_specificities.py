@@ -687,6 +687,9 @@ Translation markers (Dodock v5-dev has no frappe.N_; upstream #60576 port, MR !1
   (babel already extracts N_ on this branch)                                 -> HERE (TestDokosTranslationMarkers)
 - Sales Analytics "All" view translates the heading row and curve names but
   keeps the source doc_type as the filter value                              -> HERE (TestDokosTranslationMarkers)
+- Inactive Customers report (upstream PR #60336 port, MR !13228): the per-doctype column
+  labels ("Number of {0}s" ...) and the new error messages keep a French translation
+  (v5-dev's fr.po is maintained by hand)                                     -> HERE (TestDokosInactiveCustomersTranslations)
 
 DocPerm rows on link targets (upstream #59123 "grant select" port, MR !13013)
 - the port appends select-only rows for roles the fork already grants in full;
@@ -10604,3 +10607,33 @@ class TestDokosStockBalanceTestPrecision(ERPNextTestSuite):
 		# precision 3 the report rate (2.333) never equals it (2.33). The PR #60700 port
 		# (-Xtheirs) put upstream's precision-3 decorator back.
 		self.assertEqual(settings, {"float_precision": 2, "currency_precision": 2})
+
+
+class TestDokosInactiveCustomersTranslations(ERPNextTestSuite):
+	"""@dokos: the port of upstream PR #60336 (MR !13228) replaced the Inactive Customers labels with
+	per-doctype templates ("Number of {0}s", "Last {0} Date" ...) and new error messages. v5-dev's
+	fr.po is maintained by hand and had none of them, so the French report showed in English."""
+
+	def test_report_strings_are_translated(self):
+		from babel.messages.catalog import Message
+		from frappe.gettext.translate import get_catalog
+
+		from erpnext.selling.report.inactive_customers import inactive_customers as report
+
+		msgids = []
+		with patch.object(report, "_", side_effect=lambda msg: msgids.append(msg) or msg):
+			report.get_columns("Sales Order")
+			report.get_columns("Sales Invoice")
+			with self.assertRaises(frappe.ValidationError):
+				report.execute({"doctype": "Sales Order", "days_since_last_order": 0})
+			with patch.object(report.frappe, "has_permission", return_value=False):
+				with self.assertRaises(frappe.PermissionError):
+					report.execute({"doctype": "Sales Invoice", "days_since_last_order": 30})
+
+		catalogs = [get_catalog("erpnext", "fr"), get_catalog("frappe", "fr")]
+		for msgid in msgids:
+			self.assertFalse(Message(msgid).python_format, f"{msgid!r} reads as a python-format spec")
+			self.assertTrue(
+				any((m := c.get(msgid)) and m.string for c in catalogs),
+				f"{msgid!r} has no French translation in erpnext/locale/fr.po",
+			)
