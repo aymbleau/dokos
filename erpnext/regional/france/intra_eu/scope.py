@@ -198,7 +198,7 @@ def get_item_scope_data(item_codes: Iterable[str]) -> dict[str, dict]:
 	The custom fields exist on French sites only: without them every item takes its derived
 	nature and no exclusion.
 	"""
-	item_codes = list(set(filter(None, item_codes)))
+	item_codes = list({code for code in item_codes if code})
 	if not item_codes:
 		return {}
 

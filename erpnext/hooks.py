@@ -436,6 +436,7 @@ doc_events = {
 	"Item": {
 		"on_update": "erpnext.stock.doctype.item.item_search.reindex_item",
 		"after_rename": "erpnext.stock.doctype.item.item_search.reindex_renamed_item",
+		"validate": "erpnext.regional.france.extensions.item.validate",  # @dokos
 	},
 	"Stock Entry": {
 		"on_submit": "erpnext.stock.doctype.material_request.material_request.update_completed_and_requested_qty",
@@ -510,7 +511,6 @@ doc_events = {
 		"on_update": "erpnext.regional.france.extensions.customer.on_update",
 		"validate": "erpnext.regional.france.extensions.customer.validate",
 	},
-	"Item": {"validate": "erpnext.regional.france.extensions.item.validate"},  # @dokos
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
 	"Period Closing Voucher": {
 		"on_submit": "erpnext.regional.france.utils.on_closing_voucher_submission",
