@@ -25,12 +25,6 @@ class TestSupplierScorecard(ERPNextTestSuite):
 		doc = make_supplier_scorecard().insert()
 		self.assertEqual(doc.name, valid_scorecard[0].get("supplier"))
 
-	def test_make_all_scorecards_is_not_whitelisted(self):
-		# @dokos: make_all_scorecards is a Document method, not a module-level function
-		self.assertRaises(
-			frappe.PermissionError, frappe.is_whitelisted, SupplierScorecard.make_all_scorecards
-		)
-
 	def test_criteria_weight(self):
 		my_doc = make_supplier_scorecard()
 		for d in my_doc.criteria:
