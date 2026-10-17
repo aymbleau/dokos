@@ -97210,3 +97210,68 @@ msgstr "La TVA collectée attend l'encaissement des factures"
 #: erpnext/regional/france/vat_controls.py
 msgid "The VAT is due on receipts, but the company has no collected suspense account (44574): this return declares the VAT of the invoices of the period, paid or not. Set up the VAT suspense accounts of the company."
 msgstr "La TVA est exigible à l'encaissement, mais la société n'a pas de compte d'attente de TVA collectée (44574) : cette déclaration déclare la TVA des factures de la période, encaissées ou non. Paramétrez les comptes d'attente de TVA de la société."
+
+#: erpnext/regional/france/setup.py
+msgid "VIES"
+msgstr "VIES"
+
+#: erpnext/regional/france/setup.py
+msgid "VIES Status"
+msgstr "Statut VIES"
+
+#: erpnext/regional/france/setup.py
+msgid "VIES Checked On"
+msgstr "Vérifié dans VIES le"
+
+#: erpnext/regional/france/setup.py
+msgid "VIES Consultation Number"
+msgstr "Numéro de consultation VIES"
+
+#: erpnext/regional/france/setup.py
+msgid "VIES Name"
+msgstr "Nom VIES"
+
+#: erpnext/regional/france/setup.py
+msgid "VIES Address"
+msgstr "Adresse VIES"
+
+#: erpnext/regional/france/setup.py
+msgid "The proof of the check towards the tax administration."
+msgstr "La preuve de la vérification auprès de l'administration fiscale."
+
+#: erpnext/regional/france/setup.py
+msgid "Valid"
+msgstr "Valide"
+
+#: erpnext/regional/france/setup.py
+msgid "Unavailable"
+msgstr "Indisponible"
+
+#: erpnext/regional/france/intra_eu/vies.py
+msgid "{0} is not an EU VAT number prefix"
+msgstr "{0} n'est pas un préfixe de numéro de TVA de l'UE"
+
+#: erpnext/regional/france/intra_eu/vies.py
+msgid "VIES reports {0} as unavailable"
+msgstr "VIES indique que {0} est indisponible"
+
+#: erpnext/regional/france/intra_eu/vies.py
+msgid "Select a French company to check VAT numbers in VIES"
+msgstr "Sélectionnez une société française pour vérifier les numéros de TVA dans VIES"
+
+#: erpnext/regional/france/intra_eu/vies.py
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "The customer has no VAT number"
+msgstr "Le client n'a pas de numéro de TVA"
+
+#: erpnext/public/js/regional/france/customer_vies.js
+msgid "Check VAT number in VIES"
+msgstr "Vérifier le numéro de TVA dans VIES"
+
+#: erpnext/public/js/regional/france/customer_vies.js
+msgid "Checking the VAT number in VIES..."
+msgstr "Vérification du numéro de TVA dans VIES..."
+
+#: erpnext/public/js/regional/france/customer_vies.js
+msgid "VIES: {0}"
+msgstr "VIES : {0}"
