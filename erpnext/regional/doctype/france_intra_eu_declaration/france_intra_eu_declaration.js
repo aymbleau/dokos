@@ -74,6 +74,16 @@ frappe.ui.form.on("France Intra-EU Declaration", {
 		});
 	},
 
+	// The action of the "rows left out" control: scroll to the excluded rows of the summary.
+	show_excluded_rows(frm) {
+		const $section = frm
+			.get_field("summary_html")
+			.$wrapper.find(".ieu-excluded")
+			.first()
+			.closest(".ieu-section");
+		if ($section.length) frappe.utils.scroll_to($section, true, 80);
+	},
+
 	generate_file(frm) {
 		const generate = () =>
 			frm.call({ method: "generate_file", doc: frm.doc, freeze: true }).then(() => {

@@ -20,7 +20,7 @@ from frappe.utils import cint, getdate, now_datetime
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france import archive
-from erpnext.regional.france.intra_eu import periods, scope, sources, vies
+from erpnext.regional.france.intra_eu import control_context, periods, scope, sources, vies
 from erpnext.regional.france.intra_eu.aggregate import aggregate
 from erpnext.regional.france.intra_eu.controls import FILER_THIRD_PARTY, run_controls
 from erpnext.regional.france.intra_eu.engine import build_computation_lines
@@ -258,6 +258,8 @@ def signed_value(row) -> int:
 
 
 def get_control_context(doc) -> dict:
+	"""What :func:`run_controls` reads: the declaration, its lines, the ledger facts of
+	:mod:`control_context` and the VIES settings."""
 	fields = (
 		"company",
 		"declaration_kind",
@@ -267,11 +269,19 @@ def get_control_context(doc) -> dict:
 		"filer_role",
 		"filer_party_id",
 		"filer_name",
+		"period_start",
+		"period_end",
+		"due_date",
+		"status",
 	)
+	settings = get_settings(doc.company)
 	return {
 		**{field: doc.get(field) for field in fields},
 		"declaration_lines": [row.as_dict() for row in doc.declaration_lines],
 		"computation_lines": [row.as_dict() for row in doc.computation_lines],
+		**control_context.get_ledger_facts(doc),
+		"vies_policy": settings.intra_eu_vies_policy,
+		"vies_max_age": cint(settings.intra_eu_vies_max_age),
 	}
 
 

@@ -39,7 +39,7 @@ class TestIntraEuStatement(FrenchCompanyTestCase):
 		frappe.db.set_value("Company", self.company, "tax_id", COMPANY_VAT)
 		frappe.clear_document_cache("Company", self.company)
 		frappe.db.set_single_value("Print Settings", "allow_print_for_draft", 1)
-		self.customer, self.address = make_eu_customer("_Test Kunde GmbH", "DE 123 456 789", "Germany")
+		self.customer, self.address = make_eu_customer("_Test Kunde GmbH", "DE 123 456 788", "Germany")
 
 	def sell(self, rate, posting_date="2026-03-10", customer=None, address=None):
 		return make_eu_sales_invoice(
@@ -86,7 +86,7 @@ class TestIntraEuStatement(FrenchCompanyTestCase):
 		self.assertEqual(len(st.lines), 1)
 		line = st.lines[0]
 		self.assertEqual(
-			(line.line_number, line.partner_vat, line.party_name), (1, "DE123456789", "_Test Kunde GmbH")
+			(line.line_number, line.partner_vat, line.party_name), (1, "DE123456788", "_Test Kunde GmbH")
 		)
 		self.assertEqual(line.value, statement.euros(350))
 		invoices = {invoice.source_name: invoice for invoice in line.invoices}
@@ -119,7 +119,7 @@ class TestIntraEuStatement(FrenchCompanyTestCase):
 		self.assertIn("Article 289 B du code général des impôts", st.footer)
 		self.assertIn("douane.gouv.fr", st.footer)
 		self.assertEqual(st.reconciliation.rows, [])
-		self.assertEqual([(row.partner_vat, row.status) for row in st.vies], [("DE123456789", "Not checked")])
+		self.assertEqual([(row.partner_vat, row.status) for row in st.vies], [("DE123456788", "Not checked")])
 
 	def test_late_rows_rounded_lines_and_the_reconciliation(self):
 		doc = self.make_prepared_des()
@@ -135,7 +135,7 @@ class TestIntraEuStatement(FrenchCompanyTestCase):
 		self.assertEqual(
 			[(row.source_name, row.note) for row in st.late], [(self.second.name, "Late, from 2026-02")]
 		)
-		self.assertEqual([line.partner_vat for line in st.rounded_to_zero], ["DE123456789"])
+		self.assertEqual([line.partner_vat for line in st.rounded_to_zero], ["DE123456788"])
 		self.assertEqual(st.rounded_to_zero[0].unrounded_value, statement.money(350.20))
 		self.assertEqual(
 			[(label, value) for label, value, _strong in st.reconciliation.rows],

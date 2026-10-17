@@ -98067,3 +98067,143 @@ msgstr "Consultations VIES"
 #: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
 msgid "Consultation Number"
 msgstr "Numéro de consultation"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Open the invoice"
+msgstr "Ouvrir la facture"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Open the invoices"
+msgstr "Ouvrir les factures"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Open the customer"
+msgstr "Ouvrir le client"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Open the customers"
+msgstr "Ouvrir les clients"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Format of the customer VAT numbers"
+msgstr "Format des numéros de TVA des clients"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Not a valid VAT number of its member state: {0}. Correct the number on the customer and prepare again."
+msgstr "Numéro de TVA non valide pour son État membre : {0}. Corrigez le numéro sur le client et préparez à nouveau."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Number of DES lines"
+msgstr "Nombre de lignes de la DES"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} lines: the DES file holds {1} lines at most."
+msgstr "{0} lignes : le fichier de la DES contient {1} lignes au maximum."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Values of the DES lines"
+msgstr "Valeurs des lignes de la DES"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Outside the bounds of the DES manual ({0} to {1}): {2}"
+msgstr "Hors des bornes du cahier des charges de la DES ({0} à {1}) : {2}"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "VAT number and address in different countries"
+msgstr "Numéro de TVA et adresse dans des pays différents"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "The prefix of the VAT number is not the country of the address: {0}. The rows are declared; check the customers."
+msgstr "Le préfixe du numéro de TVA n'est pas le pays de l'adresse : {0}. Les lignes sont déclarées ; vérifiez les clients."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} rows of intra-EU invoices left out"
+msgstr "{0} lignes de factures intra-UE écartées"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0}. Correct the address or the tax category of the invoices if they are intra-EU sales."
+msgstr "{0}. Corrigez l'adresse ou la catégorie de taxe des factures s'il s'agit de ventes intra-UE."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "See the excluded rows"
+msgstr "Voir les lignes exclues"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Tax category and item nature disagree"
+msgstr "Catégorie de taxe et nature de l'article en désaccord"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} rows are declared by the nature of their item, but the CA3 puts the whole invoice on the line of its tax category: {1}{2}."
+msgstr "{0} lignes sont déclarées selon la nature de leur article, mais la CA3 porte toute la facture sur la ligne de sa catégorie de taxe : {1}{2}."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0} rows without an item"
+msgstr "{0} lignes sans article"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Counted as services: {0}."
+msgstr "Comptées comme des services : {0}."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Intra-EU sales without an intra-EU tax category"
+msgstr "Ventes intra-UE sans catégorie de taxe intra-UE"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Sold without VAT to a customer of another member state, with a Domestic or empty tax category: {0}. They are in no declaration. Set an EU goods or EU services category."
+msgstr "Vendues sans TVA à un client d'un autre État membre, avec une catégorie de taxe nationale ou vide : {0}. Elles ne figurent dans aucune déclaration. Choisissez une catégorie « Biens UE » ou « Services UE »."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Down-payment invoices unpaid at the end of the month"
+msgstr "Factures d'acompte impayées à la fin du mois"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Not paid at the end of the month: {0}. The DES declares a down payment when it is received; exclude the rows until then."
+msgstr "Non payées à la fin du mois : {0}. La DES déclare un acompte à son encaissement ; excluez les lignes jusque-là."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "No draft intra-EU invoice dated in the month"
+msgstr "Aucune facture intra-UE en brouillon datée du mois"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "{0}. They are not in the declaration. Submit them or change their date."
+msgstr "{0}. Elles ne figurent pas dans la déclaration. Validez-les ou changez leur date."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Shipping costs in the taxes and charges"
+msgstr "Frais de port dans les taxes et frais"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Rows of the taxes and charges that are not VAT, left out of the declaration: {0}. Invoice the transport as an item row (an accessory cost) to declare it."
+msgstr "Lignes de taxes et frais qui ne sont pas de la TVA, écartées de la déclaration : {0}. Facturez le transport sur une ligne d'article (frais accessoires) pour le déclarer."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Due date passed"
+msgstr "Échéance dépassée"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "The declaration was due on {0} and is not filed."
+msgstr "La déclaration était due le {0} et n'est pas déposée."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Period after the end of the recapitulative statements"
+msgstr "Période postérieure à la fin des états récapitulatifs"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "The legal data ends the statements on {0}: check that this declaration still exists."
+msgstr "Les données légales mettent fin aux états récapitulatifs le {0} : vérifiez que cette déclaration existe encore."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Customer VAT numbers valid in VIES"
+msgstr "Numéros de TVA des clients valides dans VIES"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "VIES reports these numbers as invalid: {0}."
+msgstr "VIES indique ces numéros comme non valides : {0}."
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Customer VAT numbers checked in VIES"
+msgstr "Numéros de TVA des clients vérifiés dans VIES"
+
+#: erpnext/regional/france/intra_eu/controls.py
+msgid "Not checked, VIES unavailable, or checked before {0}: {1}. Check the VAT numbers again."
+msgstr "Non vérifiés, VIES indisponible ou vérifiés avant le {0} : {1}. Vérifiez à nouveau les numéros de TVA."
