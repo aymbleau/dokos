@@ -1,0 +1,25 @@
+{
+ "title": "Calendrier officiel 2026 des dates limites de dépôt (DES, état récapitulatif TVA, EMEBI)",
+ "year": 2026,
+ "sources": [
+  "Calendrier officiel douane.gouv.fr des déclarations d'échanges de biens et de services, 2026"
+ ],
+ "notes": [
+  "One calendar for the three declarations. Keys are reference months (1 to 12); values are due dates.",
+  "When this file exists for a year, its dates win over the computed 10th working day rule."
+ ],
+ "due_dates": {
+  "1": "2026-02-12",
+  "2": "2026-03-12",
+  "3": "2026-04-13",
+  "4": "2026-05-15",
+  "5": "2026-06-11",
+  "6": "2026-07-11",
+  "7": "2026-08-12",
+  "8": "2026-09-11",
+  "9": "2026-10-12",
+  "10": "2026-11-13",
+  "11": "2026-12-11",
+  "12": "2027-01-13"
+ }
+}

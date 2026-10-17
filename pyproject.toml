@@ -24,6 +24,8 @@ dependencies = [
 	"python-youtube~=0.9.9",
 	"sepaxml~=2.7.0", # @dokos
 	"schwifty==2025.9.0", # @dokos
+	"xmlschema~=4.3", # @dokos: XSD validation of the intra-EU declaration files
+	"python-stdnum~=2.1", # @dokos: EU VAT number formats (stdnum.eu.vat)
 
 	# Not used directly - required by PyQRCode for PNG generation
 	"pypng~=0.20220715.0",
