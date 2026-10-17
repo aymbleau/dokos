@@ -559,6 +559,9 @@ Other
 - make_quick_payment_entry exists + keeps its first param name on BOTH sales_invoice.py and
   purchase_invoice.py (quick_payment_panel.js interpolates the endpoint name, so nothing
   imports them; PR #57825 dropped the PI one) -> HERE (TestDokosQuickPayment)
+- help_links.js keeps only doc.dokos.io links; the PR #60681 port (MR !13274) restored the
+  ~900 upstream "user/manual/en" links and dropped the Asset link
+                                                            -> inline // @dokos in public/js/help_links.js
 
 Purchase Invoice hold (PR #57825)
 - an amendment does not inherit on_hold, so a held (and sealed, NF203) Purchase Invoice stays
