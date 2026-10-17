@@ -90788,3 +90788,19 @@ msgstr "La tâche {0} a des tâches enfants dans un autre projet. Retirez-les d'
 
 msgid "Invalid Project"
 msgstr "Projet invalide"
+
+#: erpnext/regional/france/vat_controls.py
+msgid "The instalments of the simplified regime are not deducted on this return"
+msgstr "Les acomptes du régime simplifié ne sont pas déduits sur cette déclaration"
+
+#: erpnext/regional/france/vat_controls.py
+msgid "{0}. They are deducted on the CA12 of the year they were paid for. Once that CA12 is filed, clear the account."
+msgstr "{0}. Ils sont imputés sur la CA12 de l'année au titre de laquelle ils ont été versés. Une fois cette CA12 déposée, soldez le compte."
+
+#: erpnext/regional/france/vat_controls.py
+msgid "The collected VAT waits for the payment of the invoices"
+msgstr "La TVA collectée attend l'encaissement des factures"
+
+#: erpnext/regional/france/vat_controls.py
+msgid "The VAT is due on receipts, but the company has no collected suspense account (44574): this return declares the VAT of the invoices of the period, paid or not. Set up the VAT suspense accounts of the company."
+msgstr "La TVA est exigible à l'encaissement, mais la société n'a pas de compte d'attente de TVA collectée (44574) : cette déclaration déclare la TVA des factures de la période, encaissées ou non. Paramétrez les comptes d'attente de TVA de la société."
