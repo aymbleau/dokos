@@ -89739,6 +89739,9 @@ msgstr "{0} à vérifier"
 msgid "All controls passed"
 msgstr "Tous les contrôles sont passés"
 
+msgid "{0} for information"
+msgstr "{0} pour information"
+
 msgid "The form of this period is not available"
 msgstr "Le formulaire de cette période n'est pas disponible"
 

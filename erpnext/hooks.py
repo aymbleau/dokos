@@ -78,6 +78,7 @@ doctype_js = {
 	# @dokos: "Create > Trade Bill" on both invoices
 	"Purchase Invoice": "public/js/accounts/trade_bill_from_invoice.js",
 	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",
+	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.js",  # @dokos
 }
 doctype_list_js = {
 	"Code List": [
@@ -90,6 +91,7 @@ doctype_list_js = {
 
 doctype_css = {
 	"Event": "public/css/event.css",
+	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.css",  # @dokos
 }
 
 page_js = {"print": "public/js/print.js"}
