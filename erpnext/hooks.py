@@ -80,6 +80,8 @@ doctype_js = {
 	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",
 	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.js",  # @dokos
 }
+# @dokos: VIES check on the Customer form (v5-dev has no upstream "Customer" entry)
+doctype_js["Customer"] = "public/js/regional/france/customer_vies.js"  # @dokos
 doctype_list_js = {
 	"Code List": [
 		"edi/doctype/code_list/code_list_import.js",
