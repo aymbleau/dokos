@@ -173,16 +173,8 @@ treeviews = [
 	"Supplier Group",
 	"Sales Person",
 	"Territory",
-	"Department",
-]
-
-demo_master_doctypes = [
-	"item_group",
-	"item",
-	"customer_group",
-	"supplier_group",
-	"customer",
-	"supplier",
+	"Supplier Group",
+	"Bank Transaction Category",  # @dokos
 ]
 
 jinja = {

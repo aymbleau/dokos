@@ -258,6 +258,14 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		with open(js_path) as f:
 			self.assertNotIn('fieldname: "setup_demo"', f.read())
 
+	def test_bank_transaction_category_tree_view(self):
+		# @dokos: Bank Transaction Category is a fork-only tree (is_tree). PR #60658's hooks.py
+		# conflict was resolved to upstream's treeviews list, dropping it -> /app/bank-transaction-
+		# category/view/tree stopped resolving.
+		from erpnext import hooks
+
+		self.assertIn("Bank Transaction Category", hooks.treeviews)
+
 	def test_payment_collection_fields_present(self):
 		# @dokos: the "Request Payment" UX adds a standard "Payment Collection" tab +
 		# section + HTML field to Sales Invoice / Sales Order / Subscription. These live

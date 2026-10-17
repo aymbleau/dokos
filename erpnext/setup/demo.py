@@ -7,6 +7,8 @@ import os
 import frappe
 from frappe import _
 
+# @dokos: not used -- dokos ships no demo data (no demo_data/ files, no demo_master_doctypes hook)
+
 
 @frappe.whitelist()
 def clear_demo_data():
