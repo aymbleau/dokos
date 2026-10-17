@@ -18,6 +18,10 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
+Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
+- type options are Cash / Bank / Phone only: dokos removed upstream's "General"
+  (249db62dbf0); upstream tests/fixtures using it fail Select validation      -> HERE (TestDokosModeOfPaymentTypes)
+
 Share Balance report (erpnext/accounts/report/share_balance/share_balance.py)
 - no shareholder filter lists every non-company shareholder (query_filters
   loop, each row read for the loop shareholder, not the filter value)        -> HERE (TestDokosShareBalanceAllShareholders)
@@ -10741,3 +10745,19 @@ class TestDokosPaymentRequestReferenceCheckPort(ERPNextTestSuite):
 
 		# set_payment_request_type (@dokos) must still run in validate()
 		self.assertEqual(pr.payment_request_type, "Outward")
+
+
+class TestDokosModeOfPaymentTypes(ERPNextTestSuite):
+	"""@dokos: Mode of Payment has no "General" type (removed in 249db62dbf0). The port of upstream
+	PR #60844 (MR !13272) shipped a test inserting type="General", which fails Select validation;
+	a JSON re-import from upstream would bring the option back."""
+
+	def test_no_general_type(self):
+		options = frappe.get_meta("Mode of Payment").get_field("type").options.split("\n")
+		self.assertEqual(options, ["Cash", "Bank", "Phone"])
+
+	def test_ported_test_uses_a_dokos_type(self):
+		from erpnext.accounts.doctype.mode_of_payment.test_mode_of_payment import TestModeofPayment
+
+		doc = TestModeofPayment.make_mop(None)
+		self.assertIn(doc.type, frappe.get_meta("Mode of Payment").get_field("type").options.split("\n"))
