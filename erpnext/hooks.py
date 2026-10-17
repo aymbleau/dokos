@@ -95,6 +95,7 @@ doctype_js = {
 	],
 	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",
 	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.js",  # @dokos
+	"France Intra-EU Declaration": "public/js/regional/france/declaration_controls.js",  # @dokos
 }
 # @dokos: VIES check on the Customer form, appended so that the upstream "Customer" entry stays as it is
 doctype_js["Customer"] = [doctype_js["Customer"], "public/js/regional/france/customer_vies.js"]  # @dokos
@@ -112,6 +113,7 @@ doctype_list_js = {
 doctype_css = {
 	"Event": "public/css/event.css",
 	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.css",  # @dokos
+	"France Intra-EU Declaration": "public/js/regional/france/declaration_controls.css",  # @dokos
 }
 
 page_js = {"print": "public/js/print.js"}
@@ -900,6 +902,8 @@ ignore_links_on_delete = [
 	# explicit French message of check_vat_declaration_before_cancel() (credit note vs
 	# cancellation, with the declaration name) by a generic "cannot cancel, it is linked".
 	"France Tax Declaration Preparation",
+	# @dokos: an intra-EU declaration reports the invoices it read; the same reasoning applies
+	"France Intra-EU Declaration",  # @dokos
 ]
 
 additional_timeline_content = {"*": ["erpnext.telephony.doctype.call_log.call_log.get_linked_call_logs"]}
