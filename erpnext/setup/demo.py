@@ -7,6 +7,8 @@ import os
 import frappe
 from frappe import _
 
+# @dokos: demo data generation removed (upstream #60658); dokos never shipped demo_data/
+
 
 @frappe.whitelist()
 def clear_demo_data():

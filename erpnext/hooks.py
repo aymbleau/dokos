@@ -142,17 +142,12 @@ treeviews = [
 	"Supplier Group",
 	"Sales Person",
 	"Territory",
-	"Department",
+	"Supplier Group",
+	"Bank Transaction Category",  # @dokos
 ]
 
-demo_master_doctypes = [
-	"item_group",
-	"item",
-	"customer_group",
-	"supplier_group",
-	"customer",
-	"supplier",
-]
+# @dokos: no demo_master_doctypes / demo_transaction_doctypes hooks -- dokos ships no
+# erpnext/setup/demo_data/ files, so clear_demo_data() would crash on a missing JSON file
 
 jinja = {
 	"methods": [

@@ -707,6 +707,12 @@ Item link search index (upstream PR #59350 port, MR !13015)
   queued Items as candidates or a new Item is missing from link search until
   the queue drains                                                            -> HERE (TestDokosItemSearchIndexPort)
 
+Setup wizard demo-data removal (upstream PR #60660 port, MR !13217)
+- the -Xtheirs port replaced the fork's treeviews tail with upstream's: dropped the
+  dokos-only "Bank Transaction Category" tree and re-added upstream's
+  `demo_master_doctypes` hook, although dokos ships no setup/demo_data/ files
+  (clear_demo_data then dies on a missing JSON file)                          -> HERE (TestDokosStructuralGuards)
+
 Whitelisted-method permission checks (upstream PR #59284 port, MR !13014)
 - forktool resolved 54 conflicts with -Xtheirs, replacing the fork side with upstream's. That
   stripped the type hints from every whitelisted signature it touched (whitelist type validation
@@ -1339,6 +1345,21 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 
 		for name in ("get_accounting_journal", "get_accounting_journal_rules", "get_accounting_number"):
 			self.assertTrue(callable(getattr(general_ledger, name, None)), f"{name} missing")
+
+	def test_hooks_keep_bank_transaction_category_tree_and_no_demo_masters(self):
+		# @dokos: PR #60660 port (-Xtheirs) swapped the treeviews tail for upstream's and
+		# re-added demo_master_doctypes. Dokos has no erpnext/setup/demo_data/ directory.
+		import os
+
+		from erpnext import hooks
+
+		self.assertIn("Bank Transaction Category", hooks.treeviews)
+		demo_data = os.path.join(frappe.get_app_path("erpnext"), "setup", "demo_data")
+		if not os.path.isdir(demo_data):
+			self.assertFalse(
+				getattr(hooks, "demo_master_doctypes", None),
+				"demo_master_doctypes hook set but setup/demo_data/ does not exist",
+			)
 
 	def test_cross_party_field_no_map_includes_party_fields(self):
 		# the inter-company mappers spread *CROSS_PARTY_FIELD_NO_MAP; hardcoding a partial
