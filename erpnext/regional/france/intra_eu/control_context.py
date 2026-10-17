@@ -27,8 +27,10 @@ INVOICE = "Sales Invoice"
 
 def get_ledger_facts(doc) -> dict:
 	"""The facts of ``doc`` (a ``France Intra-EU Declaration``) the controls need."""
-	included = sorted({row.source_name for row in doc.computation_lines if not row.excluded})
-	invoices = sorted({row.source_name for row in doc.computation_lines})
+	# a regularisation line has no source_name: its invoice is cancelled
+	sourced = [row for row in doc.computation_lines if row.source_name]
+	included = sorted({row.source_name for row in sourced if not row.excluded})
+	invoices = sorted({row.source_name for row in sourced})
 	facts = {
 		"invoice_classifications": get_invoice_classifications(invoices),
 		"shipping_rows": sources.get_shipping_charge_rows(included),

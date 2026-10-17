@@ -13,6 +13,8 @@ from frappe.utils import cint, flt
 
 from erpnext.regional.france.intra_eu import scope
 
+INVOICE = "Sales Invoice"
+
 
 def get_summary(doc) -> dict:
 	rows = list(doc.computation_lines)
@@ -34,7 +36,7 @@ def get_stats(doc, rows: list) -> dict:
 	return {
 		"line_count": cint(doc.line_count),
 		"total_value": cint(doc.total_value),
-		"invoice_count": len({row.source_name for row in rows if not row.excluded}),
+		"invoice_count": len({row.source_name or row.regularisation_of for row in rows if not row.excluded}),
 		"excluded_count": cint(doc.excluded_count),
 		"rounded_to_zero_count": cint(doc.rounded_to_zero_count),
 		"late_count": cint(doc.late_count) + cint(doc.regularisation_count),
@@ -62,8 +64,9 @@ def declared_line(line, rows: list, names: dict) -> dict:
 def computation(row, names: dict) -> dict:
 	return {
 		"name": row.name,
-		"source_doctype": row.source_doctype,
-		"source_name": row.source_name,
+		# a regularisation names its cancelled invoice in regularisation_of only
+		"source_doctype": row.source_doctype or (INVOICE if row.regularisation_of else None),
+		"source_name": row.source_name or row.regularisation_of,
 		"source_date": row.source_date,
 		"party": row.party,
 		"party_name": names.get(row.party) or row.party,
