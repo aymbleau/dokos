@@ -6,7 +6,6 @@ from unittest.mock import patch
 import frappe
 from frappe.utils.file_manager import save_file
 
-from erpnext.selling.doctype.customer.test_customer import make_customer
 from erpnext.tests.utils import ERPNextTestSuite
 from erpnext.utilities.doctype.rename_tool.rename_tool import upload
 
@@ -63,6 +62,26 @@ class TestRenameTool(ERPNextTestSuite):
 		self.assertIn("2 of 2", notification.subject)
 		self.assertIn(existing, notification.email_content)
 		self.assertIn("_Test Rename Tool Missing", notification.email_content)
+
+
+def make_customer(customer_name: str) -> str:
+	# @dokos: pin a leaf group, the test site's global default is the root group, which
+	# validate_customer_group rejects (test_customer.make_customer leaves it empty)
+	if frappe.db.exists("Customer", customer_name):
+		return customer_name
+
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": customer_name,
+				"customer_type": "Individual",
+				"customer_group": "_Test Customer Group",
+			}
+		)
+		.insert()
+		.name
+	)
 
 
 def attach_csv(content: str) -> str:
