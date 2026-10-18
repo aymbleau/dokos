@@ -94211,3 +94211,56 @@ msgstr "{0} {1} a déjà été déclarée dans {2} ({3}). Émettez un avoir au l
 #: erpnext/regional/france/intra_eu/lock.py
 msgid "Intra-EU sales already declared"
 msgstr "Ventes intracommunautaires déjà déclarées"
+
+#: erpnext/regional/france/intra_eu/lock.py
+msgid "Intra-EU sales already declared"
+msgstr "Ventes intracommunautaires déjà déclarées"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgid "DES Amount"
+msgstr "Montant DES"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgid "Recapitulative VAT Statement Amount"
+msgstr "Montant de l'état récapitulatif TVA"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgid "Intra-EU Difference"
+msgstr "Écart intra-UE"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgid "{0}/{1} filed"
+msgstr "{0}/{1} déposées"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgid "{0}, {1} missing"
+msgstr "{0}, {1} manquante(s)"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgid "Filed on {0}"
+msgstr "Déposée le {0}"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgctxt "Status of an intra-EU declaration"
+msgid "Missing"
+msgstr "Manquante"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgctxt "Status of an intra-EU declaration"
+msgid "Draft"
+msgstr "Brouillon"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgctxt "Status of an intra-EU declaration"
+msgid "Prepared"
+msgstr "Préparée"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgctxt "Status of an intra-EU declaration"
+msgid "Declared"
+msgstr "Déclarée"
+
+#: erpnext/regional/report/vat_status/intra_eu.py
+msgctxt "Status of an intra-EU declaration"
+msgid "Filed"
+msgstr "Déposée"
