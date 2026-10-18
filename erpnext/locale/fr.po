@@ -91674,3 +91674,88 @@ msgstr "Déclarations intra-UE"
 #: erpnext/regional/france/intra_eu/scope.py
 msgid "Excluded by hand"
 msgstr "Exclue manuellement"
+
+#: erpnext/regional/france/intra_eu/scope.py
+msgid "Excluded by hand"
+msgstr "Exclue manuellement"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Internal control document, to keep for six years with the acknowledgement of receipt. It does not replace the declaration filed on douane.gouv.fr."
+msgstr "Document de contrôle interne, à conserver six ans avec l'accusé de réception. Il ne remplace pas la déclaration déposée sur douane.gouv.fr."
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Control Statement"
+msgstr "État de contrôle"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "{0}, acknowledgement {1}"
+msgstr "{0}, accusé de réception n° {1}"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Late and Regularisation Rows"
+msgstr "Lignes tardives et régularisations"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Internal control document, to keep for six years with the acknowledgement of receipt ({0}). It does not replace the declaration filed on douane.gouv.fr."
+msgstr "Document de contrôle interne, à conserver six ans avec l'accusé de réception ({0}). Il ne remplace pas la déclaration déposée sur douane.gouv.fr."
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgctxt "Watermark of a printed declaration"
+msgid "Draft"
+msgstr "Projet"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Third-Party Filer"
+msgstr "Tiers déclarant"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Regularisation of {0}"
+msgstr "Régularisation de {0}"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Late, from {0}"
+msgstr "Tardive, de {0}"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "The declaration is not reconciled with a VAT return yet."
+msgstr "La déclaration n'est pas encore rapprochée d'une déclaration de TVA."
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "VAT Return {0}"
+msgstr "Déclaration de TVA {0}"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "European Services Declaration (DES)"
+msgstr "Déclaration européenne de services (DES)"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Recapitulative VAT Statement"
+msgstr "État récapitulatif TVA"
+
+#: erpnext/regional/france/intra_eu/statement.py
+msgid "Info"
+msgstr "Information"
+
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "Declared Lines and Invoices"
+msgstr "Lignes déclarées et factures"
+
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "of which accessory costs {0}"
+msgstr "dont frais accessoires {0}"
+
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "Nothing to declare this month."
+msgstr "Rien à déclarer ce mois-ci."
+
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "Late Invoices and Regularisations"
+msgstr "Factures tardives et régularisations"
+
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "VIES Consultations"
+msgstr "Consultations VIES"
+
+#: erpnext/regional/print_format/intra_eu_control_statement/intra_eu_control_statement.json
+msgid "Consultation Number"
+msgstr "Numéro de consultation"
