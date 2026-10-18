@@ -486,12 +486,17 @@ class TestDokosWorkspaceFixtureIntegrity(ERPNextTestSuite):
 		)
 
 
+# @dokos: distributions Dodock declares; erpnext must not pin them a second time
+PROVIDED_BY_DODOCK = frozenset({"googlemaps", "pycountry"})
+
+
 class TestDokosPyprojectDependencies(ERPNextTestSuite):
 	"""@dokos: pyproject.toml's dependency list is a marker-less clobber hotspot.
 
 	Dokos adds third-party runtime dependencies upstream ERPNext does not ship
-	(``ofxtools``, ``sepaxml``, ``schwifty``, ``pycountry``) and deliberately *removes*
-	one it does (``googlemaps`` — already provided by Dodock). A port that touches a
+	(``ofxtools``, ``sepaxml``, ``schwifty``) and deliberately leaves out the ones
+	Dodock already provides (``googlemaps``, ``pycountry``): a second pin conflicts
+	with Dodock's and breaks the install. A port that touches a
 	dependency version typically pastes upstream's whole ``# integration dependencies``
 	block over the dokos one: the dokos-only pins vanish and upstream's reappear, all
 	without a conflict. PR #57339 ("remove apiclient", which only meant to swap
@@ -510,7 +515,6 @@ class TestDokosPyprojectDependencies(ERPNextTestSuite):
 		"ofxtools": "erpnext/accounts/doctype/bank_transaction/bank_transaction_upload.py",
 		"sepaxml": "erpnext/accounts/doctype/bank_payment_file/",
 		"schwifty": "IBAN validation",
-		"pycountry": "country/currency utilities",
 		"python-youtube": "erpnext/utilities/doctype/video/video.py (pyyoutube)",
 	}
 
@@ -556,14 +560,15 @@ class TestDokosPyprojectDependencies(ERPNextTestSuite):
 			f"pyproject.toml declares the same distribution more than once (pasted dependency block): {duplicates}",
 		)
 
-	def test_googlemaps_not_redeclared(self):
-		# @dokos: googlemaps is shipped by Dodock (frappe/pyproject.toml); erpnext keeps it
-		# commented out on purpose. An upstream paste un-comments it and pins a second copy.
+	def test_dodock_dependencies_not_redeclared(self):
+		# @dokos: these are shipped by Dodock (frappe/pyproject.toml); erpnext keeps them
+		# commented out on purpose. A second pin conflicts with Dodock's and the install fails.
 		declared = {self._distribution(d) for d in self._dependencies()}
-		self.assertNotIn(
-			"googlemaps",
-			declared,
-			"googlemaps re-declared in erpnext/pyproject.toml — it is already provided by Dodock",
+		redeclared = sorted(PROVIDED_BY_DODOCK & declared)
+		self.assertEqual(
+			redeclared,
+			[],
+			f"re-declared in erpnext/pyproject.toml but already provided by Dodock: {redeclared}",
 		)
 
 
