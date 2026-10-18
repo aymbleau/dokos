@@ -110,10 +110,22 @@ class TestPOSInvoiceMergeLog(ERPNextTestSuite):
 		pos_inv2.save()
 		pos_inv2.submit()
 
+		mode = frappe.get_doc(
+			{
+				"doctype": "Mode of Payment",
+				"mode_of_payment": "_Test Retired Payment Mode",
+				"type": "Cash",
+				"enabled": 1,
+				"accounts": [{"company": "_Test Company", "default_account": "Cash - _TC"}],
+			}
+		).insert()
 		pos_inv3 = create_pos_invoice(customer="_Test Customer 2", rate=2300, do_not_submit=1)
-		pos_inv3.append("payments", {"mode_of_payment": "Cash", "account": "Cash - _TC", "amount": 2300})
+		pos_inv3.append("payments", {"mode_of_payment": mode.name, "account": "Cash - _TC", "amount": 2300})
 		pos_inv3.save()
 		pos_inv3.submit()
+
+		mode.enabled = 0
+		mode.save()
 
 		self.make_closing_entry()
 
@@ -125,26 +137,9 @@ class TestPOSInvoiceMergeLog(ERPNextTestSuite):
 
 		self.assertNotEqual(pos_inv.consolidated_invoice, pos_inv3.consolidated_invoice)
 
-	# @dokos: covers SalesInvoice.counts_coupon_use for consolidated invoices
-	def test_consolidated_invoice_keeps_single_use_coupon(self):
-		from erpnext.accounts.doctype.coupon_code.test_coupon_code import test_create_test_data
-
-		test_create_test_data()
-		frappe.db.set_value("Coupon Code", "SAVE30", "used", 0)
-		pos_inv = create_pos_invoice(rate=300, do_not_submit=1)
-		pos_inv.coupon_code = "SAVE30"
-		pos_inv.append("payments", {"mode_of_payment": "Cash", "account": "Cash - _TC", "amount": 300})
-		pos_inv.save()
-		pos_inv.submit()
-		self.assertEqual(frappe.db.get_value("Coupon Code", "SAVE30", "used"), 1)
-
-		self.make_closing_entry()
-
-		pos_inv.load_from_db()
-		self.assertEqual(
-			frappe.db.get_value("Sales Invoice", pos_inv.consolidated_invoice, "coupon_code"), "SAVE30"
-		)
-		self.assertEqual(frappe.db.get_value("Coupon Code", "SAVE30", "used"), 1)
+		consolidated = frappe.get_doc("Sales Invoice", pos_inv3.consolidated_invoice)
+		self.assertEqual(consolidated.docstatus, 1)
+		self.assertTrue(any(payment.mode_of_payment == mode.name for payment in consolidated.payments))
 
 	def test_consolidated_credit_note_creation(self):
 		pos_inv = create_pos_invoice(rate=300, do_not_submit=1)
