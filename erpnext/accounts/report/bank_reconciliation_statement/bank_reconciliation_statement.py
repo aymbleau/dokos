@@ -23,10 +23,16 @@ def execute(filters=None):
 	filters["account"] = frappe.db.get_value("Bank Account", filters.bank_account, "account")
 	account_currency = frappe.get_cached_value("Account", filters.account, "account_currency")
 
-	# Section 1: Outstanding entries (posted but not yet cleared)
-	outstanding_entries = get_entries(filters)
-	total_debit = sum(flt(d.debit) for d in outstanding_entries)
-	total_credit = sum(flt(d.credit) for d in outstanding_entries)
+	data = get_entries(filters)
+
+	balance_as_per_system = get_balance_on(
+		filters["account"], filters["report_date"], company=filters["company"]
+	)
+
+	total_debit, total_credit = 0, 0
+	for d in data:
+		total_debit += flt(d.debit)
+		total_credit += flt(d.credit)
 
 	# Section 2: Entries incorrectly cleared (cleared before their posting date)
 	incorrectly_cleared = get_incorrectly_cleared_entries(filters)
@@ -313,6 +319,7 @@ def get_journal_entries(filters):
 			& (je.posting_date <= filters.report_date)
 			& (je.clearance_date.isnull() | (je.clearance_date > filters.report_date))
 			& (je.company == filters.company)
+			& (je.finance_book.isnull() | (je.finance_book == ""))
 			& ((je.is_opening.isnull()) | (je.is_opening == "No"))
 		)
 		.orderby(je.posting_date)
@@ -654,6 +661,7 @@ def get_amounts_not_reflected_in_system_for_bank_reconciliation_statement(filter
 			& (je.posting_date > filters.report_date)
 			& (je.clearance_date <= filters.report_date)
 			& (je.company == filters.company)
+			& (je.finance_book.isnull() | (je.finance_book == ""))
 			& ((je.is_opening.isnull()) | (je.is_opening == "No"))
 		)
 		.run(as_dict=True)
