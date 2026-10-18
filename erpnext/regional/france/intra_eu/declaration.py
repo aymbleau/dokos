@@ -20,10 +20,9 @@ from frappe.utils import cint, getdate, now_datetime
 
 from erpnext.regional.doctype.france_tax_settings.france_tax_settings import get_settings
 from erpnext.regional.france import archive
-from erpnext.regional.france.intra_eu import control_context, periods, scope, sources, vies
+from erpnext.regional.france.intra_eu import control_context, late_rows, periods, scope, vies
 from erpnext.regional.france.intra_eu.aggregate import aggregate
 from erpnext.regional.france.intra_eu.controls import FILER_THIRD_PARTY, run_controls
-from erpnext.regional.france.intra_eu.engine import build_computation_lines
 from erpnext.regional.france.intra_eu.regimes import REGIME_MINORATION
 from erpnext.regional.france.intra_eu.rounding import to_decimal
 
@@ -47,11 +46,11 @@ VIES_FIELDS = ("vies_status", "vies_request_identifier", "vies_checked_on")
 
 
 def prepare(doc) -> None:
-	"""Read the invoices of the month again and rebuild the declaration."""
+	"""Read the invoices of the month again and rebuild the declaration. The late rows and the
+	regularisations come with them (:mod:`~erpnext.regional.france.intra_eu.late_rows`)."""
 	snapshot_declarant(doc)
 	overrides = get_manual_overrides(doc)
-	rows = sources.get_sales_rows(doc.company, doc.period_start, doc.period_end, kinds=[doc.declaration_kind])
-	lines = build_computation_lines(rows, doc.declaration_kind)
+	lines = late_rows.get_lines(doc)
 	set_vies_snapshot(lines)
 	for line in lines:
 		apply_manual_override(line, overrides.get(line["source_row"]))
@@ -137,7 +136,9 @@ def _normalise_manual_row(row) -> None:
 		return
 	if not (row.exclusion_note or "").strip():
 		frappe.throw(
-			_("Row #{0} ({1}): say why the row is excluded.").format(row.idx, row.source_name),
+			_("Row #{0} ({1}): say why the row is excluded.").format(
+				row.idx, row.source_name or row.regularisation_of
+			),
 			title=_("Missing Note"),
 		)
 	row.excluded_by = row.excluded_by or frappe.session.user
