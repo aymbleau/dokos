@@ -2623,6 +2623,7 @@ msgstr "Le compte {0} présente un solde avant {1} mais n'appartient pas à la s
 msgid "Account {0} carries an opening balance but has no account number. The FEC requires one on every line."
 msgstr "Le compte {0} présente un solde d'ouverture mais ne dispose pas de numéro de compte. Le FEC exige un numéro sur chaque ligne."
 
+#: erpnext/accounts/doctype/bank_account/bank_account.py:83
 #: erpnext/stock/doctype/warehouse/warehouse.py:83
 #, python-brace-format
 msgid "Account {0} does not belong to Company {1}"
@@ -2683,6 +2684,11 @@ msgstr "Le compte {0} est gelé"
 #, python-brace-format
 msgid "Account {0} is invalid. Account Currency must be {1}"
 msgstr "Le compte {0} est invalide. La Devise du Compte doit être {1}"
+
+#: erpnext/accounts/doctype/bank_account/bank_account.py:85
+#, python-brace-format
+msgid "Account {0} must be a non-group account of type Bank"
+msgstr "Le compte {0} doit être un compte non-groupe de type Banque"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:362
 #, python-brace-format
