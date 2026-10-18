@@ -23,6 +23,7 @@ from erpnext.regional.france import archive
 from erpnext.regional.france.intra_eu import control_context, late_rows, periods, reconciliation, scope, vies
 from erpnext.regional.france.intra_eu.aggregate import aggregate
 from erpnext.regional.france.intra_eu.controls import FILER_THIRD_PARTY, run_controls
+from erpnext.regional.france.intra_eu.extensions import apply_extensions
 from erpnext.regional.france.intra_eu.regimes import REGIME_MINORATION
 from erpnext.regional.france.intra_eu.rounding import to_decimal
 
@@ -55,6 +56,7 @@ def prepare(doc) -> None:
 	for line in lines:
 		apply_manual_override(line, overrides.get(line["source_row"]))
 	doc.set("computation_lines", [computation_row(line) for line in lines])
+	apply_extensions(doc)
 	reconciliation.reconcile(doc)
 	refresh(doc)
 

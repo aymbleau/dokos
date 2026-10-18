@@ -180,8 +180,13 @@ def get_invoice(row: dict) -> frappe._dict:
 		rule=row["rule"] or "",
 		value=money(row["value"]),
 		accessory=money(row["accessory_value"]) if row["accessory_value"] else "",
-		note=get_late_note(row),
+		note=", ".join(note for note in (get_late_note(row), get_extension_note(row)) if note),
 	)
+
+
+def get_extension_note(row: dict) -> str:
+	"""The values of the columns the extensions add, as ``Label: value``."""
+	return ", ".join(f"{_(label)}: {value}" for label, value in row.get("extensions") or [])
 
 
 def get_late_note(row: dict) -> str:
