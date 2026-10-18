@@ -94692,3 +94692,17 @@ msgstr "Déclarée"
 msgctxt "Status of an intra-EU declaration"
 msgid "Filed"
 msgstr "Déposée"
+
+#. Description of the 'Merge similar Account Heads' (Check) field in DocType
+#. 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Merge rows with the same account head in the ledger for Journal Entries and Payment Entries only."
+msgstr "Fusionne dans le grand livre les lignes associées au même compte, uniquement pour les écritures de journal et les paiements."
+
+#: erpnext/controllers/accounts_controller.py
+msgid "Cancelled transactions cannot be deleted when Immutable Ledger is enabled."
+msgstr "Les transactions annulées ne peuvent pas être supprimées lorsque le grand livre immuable est activé."
+
+#: erpnext/controllers/accounts_controller.py
+msgid "Immutable Ledger Enabled"
+msgstr "Grand livre immuable activé"

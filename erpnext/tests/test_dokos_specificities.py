@@ -695,6 +695,11 @@ Naming series on the settings forms (upstream PR #54910 port)
   `erpnext.NamingSeriesController` and Selling Settings `erpnext.NamingSeriesTable`,
   so both forms threw on refresh                                              -> HERE (TestDokosSettingsNamingSeriesController)
 
+Deletion of accounting transactions (upstream PR #60440 port, MR !13284)
+- AccountsController.on_trash never deletes GL / Payment Ledger entries nor the
+  exchange gain/loss journal (the upstream block stays commented out); the
+  new merge_similar_account_heads description keeps a French translation   -> HERE (TestDokosAccountsControllerOnTrashPort)
+
 Quality Management (upstream PR #59872 port, MR !12965)
 - QualityProcedure.on_trash keeps its allow_root_deletion parameter (the
   super() call forwards it)                                                   -> HERE (TestDokosQualityManagement)
@@ -10921,3 +10926,28 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 		calc, _vat_10, shipping = self._make_calculator()
 		self.assertEqual(self._amounts(calc, shipping), [2.0, 6.0])
 		self.assertEqual(shipping._actual_allocation_last_idx, 1)
+
+
+class TestDokosAccountsControllerOnTrashPort(ERPNextTestSuite):
+	"""@dokos: the port of upstream PR #60440 (MR !13284) touched ``AccountsController.on_trash``.
+	Dokos never deletes ledger entries on deletion: the upstream GL / Payment Ledger delete block
+	stays commented out, so the port must not bring back a live call to it (nor its now-unused
+	import). The new Accounts Settings description keeps a French translation (v5-dev's fr.po is
+	maintained by hand)."""
+
+	def test_on_trash_does_not_delete_ledger_entries(self):
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		source = textwrap.dedent(inspect.getsource(AccountsController.on_trash))
+		live = "\n".join(line for line in source.splitlines() if not line.strip().startswith("#"))
+		for name in ("delete_exchange_gain_loss_journal", "GL Entry", "Payment Ledger Entry"):
+			self.assertNotIn(name, live, f"@dokos: AccountsController.on_trash must not use {name!r}")
+
+	def test_merge_similar_account_heads_description_is_translated(self):
+		from frappe.gettext.translate import get_catalog
+
+		description = (
+			frappe.get_meta("Accounts Settings").get_field("merge_similar_account_heads").description
+		)
+		message = get_catalog("erpnext", "fr").get(description)
+		self.assertTrue(message and message.string, f"{description!r} has no French translation")
