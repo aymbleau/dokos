@@ -37,6 +37,18 @@
   "vat_signatory_name",
   "vat_signatory_column_break",
   "vat_signatory_quality",
+  "intra_eu_section",
+  "des_enabled",
+  "ertva_enabled",
+  "intra_eu_vies_policy",
+  "intra_eu_vies_max_age",
+  "intra_eu_reminder_role",
+  "intra_eu_column_break",
+  "intra_eu_filer_role",
+  "intra_eu_habilitation_number",
+  "intra_eu_filer_vat",
+  "intra_eu_filer_siret",
+  "intra_eu_filer_name",
   "vat_accounts_section",
   "vat_accounts"
  ],
@@ -251,11 +263,95 @@
    "fieldtype": "Data",
    "label": "Capacity of the Signatory",
    "description": "For example Gérant, Président or Directeur financier."
+  },
+  {
+   "fieldname": "intra_eu_section",
+   "fieldtype": "Section Break",
+   "label": "Customs declarations",
+   "description": "The DES (services) and the état récapitulatif TVA (goods) sold to EU taxable persons. Dokos prepares and checks the file; you upload it in your douane.gouv.fr account."
+  },
+  {
+   "default": "1",
+   "fieldname": "des_enabled",
+   "fieldtype": "Check",
+   "label": "DES Enabled",
+   "description": "Déclaration européenne de services: services sold to taxable persons of other EU member states."
+  },
+  {
+   "default": "0",
+   "fieldname": "ertva_enabled",
+   "fieldtype": "Check",
+   "label": "État Récapitulatif TVA Enabled",
+   "description": "Intra-EU supplies of goods. The file upload needs a habilitation number."
+  },
+  {
+   "default": "Blocking",
+   "fieldname": "intra_eu_vies_policy",
+   "fieldtype": "Select",
+   "label": "Invalid VAT Number in VIES",
+   "options": "Blocking\nWarning",
+   "description": "Blocking: a customer VAT number VIES reports as invalid stops the file. Warning: the declaration only shows it."
+  },
+  {
+   "default": "30",
+   "fieldname": "intra_eu_vies_max_age",
+   "fieldtype": "Int",
+   "label": "Validity of a VIES Check (Days)",
+   "description": "A customer checked valid within this number of days is not checked again."
+  },
+  {
+   "fieldname": "intra_eu_reminder_role",
+   "fieldtype": "Link",
+   "label": "Role Reminded Each Month",
+   "options": "Role",
+   "description": "The users of this role are reminded of the declarations of the previous month."
+  },
+  {
+   "fieldname": "intra_eu_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Company",
+   "fieldname": "intra_eu_filer_role",
+   "fieldtype": "Select",
+   "label": "Filed By",
+   "options": "Company\nTiers déclarant",
+   "description": "Who uploads the goods file: the company, or a third-party filer (tiers déclarant) with its own customs account."
+  },
+  {
+   "fieldname": "intra_eu_habilitation_number",
+   "fieldtype": "Data",
+   "label": "Habilitation Number",
+   "length": 4,
+   "description": "4 letters or digits given by customs to the account that uploads the goods file. Not needed for the DES."
+  },
+  {
+   "depends_on": "eval:doc.intra_eu_filer_role==\"Tiers déclarant\"",
+   "fieldname": "intra_eu_filer_vat",
+   "fieldtype": "Data",
+   "label": "VAT Number of the Third-Party Filer",
+   "mandatory_depends_on": "eval:doc.intra_eu_filer_role==\"Tiers déclarant\""
+  },
+  {
+   "depends_on": "eval:doc.intra_eu_filer_role==\"Tiers déclarant\"",
+   "fieldname": "intra_eu_filer_siret",
+   "fieldtype": "Data",
+   "label": "SIRET of the Third-Party Filer",
+   "mandatory_depends_on": "eval:doc.intra_eu_filer_role==\"Tiers déclarant\""
+  },
+  {
+   "depends_on": "eval:doc.intra_eu_filer_role==\"Tiers déclarant\"",
+   "fieldname": "intra_eu_filer_name",
+   "fieldtype": "Data",
+   "label": "Name of the Third-Party Filer",
+   "length": 14,
+   "mandatory_depends_on": "eval:doc.intra_eu_filer_role==\"Tiers déclarant\"",
+   "description": "14 characters at most, as the file holds it."
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-10-15 10:00:00.000000",
+ "modified": "2026-10-16 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Tax Settings",

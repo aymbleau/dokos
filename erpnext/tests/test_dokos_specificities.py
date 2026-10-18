@@ -2268,6 +2268,47 @@ class TestDokosFrenchVatSettings(ERPNextTestSuite):
 		self.assertEqual(by_name["vat_accounts"].get("options"), "France VAT Account")
 		self.assertEqual(by_name["vat_due_day"].get("default"), "24")
 
+	#: @dokos: the customs declarations section (DES, état récapitulatif TVA), in this order
+	CUSTOMS_FIELDS: typing.ClassVar[tuple[str, ...]] = (
+		"intra_eu_section",
+		"des_enabled",
+		"ertva_enabled",
+		"intra_eu_vies_policy",
+		"intra_eu_vies_max_age",
+		"intra_eu_reminder_role",
+		"intra_eu_column_break",
+		"intra_eu_filer_role",
+		"intra_eu_habilitation_number",
+		"intra_eu_filer_vat",
+		"intra_eu_filer_siret",
+		"intra_eu_filer_name",
+	)
+
+	def test_france_tax_settings_keeps_the_customs_declarations_section(self):
+		"""@dokos: the section sits after the signatory of the refund requests and before the VAT
+		accounts, and every field is read by ``get_settings`` through ``DEFAULTS``."""
+		from erpnext.regional.doctype.france_tax_settings.france_tax_settings import DEFAULTS
+
+		path = (
+			Path(frappe.get_app_path("erpnext"))
+			/ "regional"
+			/ "doctype"
+			/ "france_tax_settings"
+			/ "france_tax_settings.json"
+		)
+		field_order = frappe.parse_json(path.read_text())["field_order"]
+		start = field_order.index("intra_eu_section")
+		self.assertEqual(
+			tuple(field_order[start : start + len(self.CUSTOMS_FIELDS)]),
+			self.CUSTOMS_FIELDS,
+			"@dokos France Tax Settings customs declarations fields dropped or reordered",
+		)
+		self.assertEqual(field_order[start - 1], "vat_signatory_quality")
+		self.assertEqual(field_order[start + len(self.CUSTOMS_FIELDS)], "vat_accounts_section")
+		for fieldname in self.CUSTOMS_FIELDS:
+			if not fieldname.endswith(("_section", "_column_break")):
+				self.assertIn(fieldname, DEFAULTS, f"@dokos {fieldname} missing from DEFAULTS")
+
 	def test_france_vat_account_child_doctype_keeps_its_roles(self):
 		from erpnext.regional.france.vat_accounts import ROLE_PREFIXES, VAT_ACCOUNT_ROLES
 
@@ -8553,7 +8594,7 @@ class TestDokosVatDeclaration(ERPNextTestSuite):
 		)
 
 		section = labels.index("Tax returns")
-		following = labels[section + 1 : section + 7]
+		following = labels[section + 1 : section + 8]
 		for label in (
 			"VAT Declaration",
 			"VAT status",
@@ -8561,8 +8602,15 @@ class TestDokosVatDeclaration(ERPNextTestSuite):
 			"Tax Payment",
 			"DAS2",
 			"Fichier des Ecritures Comptables",
+			"Intra-EU Declarations",
 		):
 			self.assertIn(label, following, f"@dokos '{label}' dropped from the Tax returns section")
+		# the intra-EU declarations come right after the FEC
+		self.assertEqual(
+			labels.index("Intra-EU Declarations"),
+			labels.index("Fichier des Ecritures Comptables") + 1,
+			"@dokos 'Intra-EU Declarations' moved away from the FEC",
+		)
 
 	def test_the_vat_declaration_line_child_doctype_exists(self):
 		path = self.APP / "regional" / "doctype" / "vat_declaration_line" / "vat_declaration_line.json"

@@ -79,6 +79,8 @@ REASON_EXCLUDED_TERRITORY = "excluded_territory"
 REASON_NORTHERN_IRELAND_SERVICE = "northern_ireland_service"
 REASON_MISSING_VAT_NUMBER = "missing_vat_number"
 REASON_INVALID_VAT_PREFIX = "invalid_vat_prefix"
+#: Set by the user on a computation line of a declaration, with a note.
+REASON_MANUAL = "manual"
 
 #: Reason code -> English message, translated by :func:`get_exclusion_message`.
 EXCLUSION_MESSAGES: dict[str, str] = {
@@ -90,6 +92,7 @@ EXCLUSION_MESSAGES: dict[str, str] = {
 	REASON_NORTHERN_IRELAND_SERVICE: "Services to Northern Ireland are not declared in the DES",
 	REASON_MISSING_VAT_NUMBER: "The customer has no VAT number",
 	REASON_INVALID_VAT_PREFIX: "The VAT number has no valid EU prefix other than FR",
+	REASON_MANUAL: "Excluded by hand",
 }
 
 _NORTHERN_IRELAND = "XI"

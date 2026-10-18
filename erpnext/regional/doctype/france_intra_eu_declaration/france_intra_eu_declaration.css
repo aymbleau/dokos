@@ -1,0 +1,149 @@
+/* @dokos: the summary of the French intra-EU declaration (see france_intra_eu_declaration.js).
+   Espresso tokens with the legacy desk variables as fallbacks: light and dark follow. The
+   controls panel is shared: erpnext/public/js/regional/france/declaration_controls.css. */
+.ieu-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+	gap: 1px;
+	overflow: hidden;
+	border: 1px solid var(--outline-gray-1, var(--border-color));
+	border-radius: var(--border-radius-md);
+	background: var(--outline-gray-1, var(--border-color));
+}
+
+.ieu-stat {
+	padding: 10px 14px;
+	background: var(--surface-white, var(--card-bg));
+}
+
+.ieu-stat-label {
+	font-size: var(--text-sm);
+	color: var(--ink-gray-5, var(--text-muted));
+}
+
+.ieu-stat-value {
+	font-size: var(--text-xl, 18px);
+	font-weight: var(--weight-semibold, 600);
+	font-variant-numeric: tabular-nums;
+	color: var(--ink-gray-8, var(--text-color));
+}
+
+.ieu-stat-value.ieu-warn {
+	color: var(--ink-amber-6, var(--orange-500));
+}
+
+.ieu-section {
+	margin-top: 16px;
+}
+
+.ieu-section-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 8px;
+	font-weight: var(--weight-semibold, 600);
+	color: var(--ink-gray-8, var(--text-color));
+}
+
+.ieu-section-subtitle {
+	font-size: var(--text-sm);
+	font-weight: normal;
+	color: var(--ink-gray-5, var(--text-muted));
+}
+
+.ieu-table-wrap {
+	overflow-x: auto;
+	border: 1px solid var(--outline-gray-1, var(--border-color));
+	border-radius: var(--border-radius-md);
+}
+
+.ieu-table {
+	width: 100%;
+	min-width: 640px;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.ieu-table th,
+.ieu-table td {
+	padding: 7px 10px;
+	border-bottom: 1px solid var(--outline-gray-1, var(--border-color));
+	text-align: left;
+	vertical-align: top;
+	white-space: nowrap;
+}
+
+.ieu-table th {
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium, 500);
+	color: var(--ink-gray-5, var(--text-muted));
+	background: var(--surface-gray-1, var(--subtle-fg));
+}
+
+.ieu-table tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.ieu-table .ieu-num {
+	text-align: right;
+}
+
+.ieu-mono {
+	font-family: var(--font-mono, monospace);
+	font-size: var(--text-sm);
+}
+
+.ieu-line {
+	cursor: pointer;
+}
+
+.ieu-line:hover td,
+.ieu-line:focus-visible td {
+	background: var(--surface-gray-1, var(--subtle-fg));
+}
+
+.ieu-line:focus-visible {
+	outline: 2px solid var(--outline-blue-3, var(--primary));
+	outline-offset: -2px;
+}
+
+.ieu-caret {
+	display: inline-block;
+	width: 12px;
+	color: var(--ink-gray-5, var(--text-muted));
+	transition: transform 0.15s;
+}
+
+.ieu-open .ieu-caret {
+	transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ieu-caret {
+		transition: none;
+	}
+}
+
+.ieu-detail td {
+	font-size: var(--text-sm);
+	color: var(--ink-gray-6, var(--text-muted));
+	background: var(--surface-gray-1, var(--subtle-fg));
+}
+
+.ieu-detail td:first-child {
+	padding-left: 28px;
+}
+
+.ieu-muted td {
+	color: var(--ink-gray-5, var(--text-muted));
+}
+
+.ieu-excluded td {
+	color: var(--ink-gray-5, var(--text-muted));
+}
+
+.ieu-excluded td.ieu-reason {
+	min-width: 220px;
+	white-space: normal;
+}

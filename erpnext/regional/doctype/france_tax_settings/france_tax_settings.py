@@ -59,6 +59,17 @@ DEFAULTS = frappe._dict(
 	# the role of the company in a VAT group, and its current account with the head of the group
 	vat_group_role=None,
 	vat_group_account=None,
+	# the intra-EU customs declarations: DES (services) and état récapitulatif TVA (goods)
+	des_enabled=1,
+	ertva_enabled=0,
+	intra_eu_vies_policy="Blocking",
+	intra_eu_vies_max_age=30,
+	intra_eu_reminder_role=None,
+	intra_eu_filer_role="Company",
+	intra_eu_habilitation_number=None,
+	intra_eu_filer_vat=None,
+	intra_eu_filer_siret=None,
+	intra_eu_filer_name=None,
 )
 
 #: the fields :func:`get_settings` reads, derived from the defaults so a new
@@ -73,6 +84,14 @@ ROF_PATTERN = re.compile(r"TVA[1-9]\d{0,2}")
 #: approval number given by the DGFiP to an EDI partner (EDI-TVA, volume IV, UNB 0004)
 EDI_PARTNER_NUMBER_PATTERN = re.compile(r"\d{7}")
 
+#: habilitation number given by customs to the account that uploads the goods file (DEBWEB2)
+HABILITATION_NUMBER_PATTERN = re.compile(r"[0-9A-Z]{4}")
+#: a French VAT number: FR, a 2-character key and the SIREN
+FRENCH_VAT_PATTERN = re.compile(r"FR[0-9A-Z]{2}[0-9]{9}")
+INTRA_EU_FILER_THIRD_PARTY = "Tiers déclarant"
+#: the INSTAT ``partyName`` holds 14 characters at most
+INTRA_EU_FILER_NAME_LENGTH = 14
+
 
 class FranceTaxSettings(Document):
 	# begin: auto-generated types
@@ -86,6 +105,16 @@ class FranceTaxSettings(Document):
 		from erpnext.regional.doctype.france_vat_account.france_vat_account import FranceVATAccount
 
 		company: DF.Link
+		des_enabled: DF.Check
+		ertva_enabled: DF.Check
+		intra_eu_filer_name: DF.Data | None
+		intra_eu_filer_role: DF.Literal["Company", "Tiers déclarant"]
+		intra_eu_filer_siret: DF.Data | None
+		intra_eu_filer_vat: DF.Data | None
+		intra_eu_habilitation_number: DF.Data | None
+		intra_eu_reminder_role: DF.Link | None
+		intra_eu_vies_max_age: DF.Int
+		intra_eu_vies_policy: DF.Literal["Blocking", "Warning"]
 		payroll_urssaf_due_day: DF.Literal["5", "15"]
 		vat_accounts: DF.Table[FranceVATAccount]
 		vat_due_day: DF.Int
@@ -123,6 +152,7 @@ class FranceTaxSettings(Document):
 		self.validate_vat_accounts()
 		self.validate_vat_filing()
 		self.validate_vat_group()
+		self.validate_intra_eu()
 
 	def validate_vat_filing(self):
 		"""The EDI filing rejects a return whose declarant is not identified as the DGFiP expects."""
@@ -148,6 +178,43 @@ class FranceTaxSettings(Document):
 					_("The approval number of the EDI partner has 7 digits."),
 					title=_("Invalid Approval Number"),
 				)
+
+	def validate_intra_eu(self):
+		"""The goods file names its sender by a habilitation number, a VAT number, a SIRET and a name
+		of 14 characters: customs reject any other shape."""
+		if self.intra_eu_habilitation_number:
+			self.intra_eu_habilitation_number = "".join(self.intra_eu_habilitation_number.split()).upper()
+			if not HABILITATION_NUMBER_PATTERN.fullmatch(self.intra_eu_habilitation_number):
+				frappe.throw(
+					_("The habilitation number has 4 letters or digits."),
+					title=_("Invalid Habilitation Number"),
+				)
+		if cint(self.intra_eu_vies_max_age) < 0:
+			frappe.throw(_("The validity of a VIES check cannot be negative."))
+
+		if self.intra_eu_filer_role != INTRA_EU_FILER_THIRD_PARTY:
+			self.intra_eu_filer_vat = self.intra_eu_filer_siret = self.intra_eu_filer_name = None
+			return
+		self.validate_intra_eu_filer()
+
+	def validate_intra_eu_filer(self):
+		self.intra_eu_filer_vat = "".join((self.intra_eu_filer_vat or "").split()).upper()
+		if not FRENCH_VAT_PATTERN.fullmatch(self.intra_eu_filer_vat):
+			frappe.throw(
+				_("The VAT number of the third-party filer is FR, a 2-character key and the SIREN."),
+				title=_("Invalid VAT Number"),
+			)
+		self.intra_eu_filer_siret = "".join((self.intra_eu_filer_siret or "").split())
+		if not (self.intra_eu_filer_siret.isdigit() and len(self.intra_eu_filer_siret) == 14):
+			frappe.throw(_("The SIRET of the third-party filer has 14 digits."), title=_("Invalid SIRET"))
+		self.intra_eu_filer_name = (self.intra_eu_filer_name or "").strip()
+		if not 0 < len(self.intra_eu_filer_name) <= INTRA_EU_FILER_NAME_LENGTH:
+			frappe.throw(
+				_("The name of the third-party filer has 1 to {0} characters.").format(
+					INTRA_EU_FILER_NAME_LENGTH
+				),
+				title=_("Invalid Name"),
+			)
 
 	def validate_vat_group(self):
 		"""Only a member of a consolidated payment group settles VAT with the head of its group."""
@@ -247,6 +314,9 @@ def get_settings(company: str) -> frappe._dict:
 	settings.vat_due_day = cint(settings.vat_due_day) or DEFAULT_DUE_DAY
 	settings.vat_refund_threshold = flt(settings.vat_refund_threshold)
 	settings.vat_previous_year_amount = flt(settings.vat_previous_year_amount)
+	settings.des_enabled = cint(settings.des_enabled)
+	settings.ertva_enabled = cint(settings.ertva_enabled)
+	settings.intra_eu_vies_max_age = cint(settings.intra_eu_vies_max_age)
 	return settings
 
 
