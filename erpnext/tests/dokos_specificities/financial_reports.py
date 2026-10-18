@@ -120,6 +120,27 @@ class TestDokosFrenchStatementRule(ERPNextTestSuite):
 					path = f"{module_path}.{name}"
 					self.assertIn(path, france, f"the France override for {name} is not registered")
 
+	def test_balance_sheet_sections_follow_the_regional_order(self):
+		"""@dokos: both balance-sheet builders lay out the sections through get_section_order().
+
+		The extension point is useless if a port inlines asset, liability, equity again:
+		the PCG order (capitaux propres before the dettes) is then silently lost."""
+		from erpnext.accounts.report.balance_sheet import balance_sheet
+
+		for name in ("execute", "execute_snapshot_report"):
+			with self.subTest(name):
+				function = inspect.unwrap(getattr(balance_sheet, name))
+				called = {
+					node.func.id
+					for node in ast.walk(ast.parse(inspect.getsource(function)))
+					if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+				}
+				self.assertIn(
+					"get_section_order",
+					called,
+					f"balance_sheet.{name} no longer orders its sections through get_section_order()",
+				)
+
 	def test_the_balance_sheet_fork_is_gone(self):
 		"""@dokos: the 635-line copy of the shared report must not come back."""
 		path = Path(frappe.get_app_path("erpnext", "regional", "france", "report", "balance_sheet"))

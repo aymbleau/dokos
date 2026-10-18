@@ -111,9 +111,8 @@ def execute(filters=None):
 
 	sections = {"asset": asset, "liability": liability, "equity": equity}
 	data = []
-	data.extend(asset or [])
-	data.extend(liability or [])
-	data.extend(equity or [])
+	for section in get_section_order():  # @dokos
+		data.extend(sections[section] or [])
 	if opening_balance and filters.accumulated_values:
 		data.append(get_unclosed_profit_loss(opening_balance, provisional_profit_loss, period_list, currency))
 
@@ -364,9 +363,8 @@ def execute_snapshot_report(filters):
 
 	sections = {"asset": asset, "liability": liability, "equity": equity}
 	data = []
-	data.extend(asset or [])
-	data.extend(liability or [])
-	data.extend(equity or [])
+	for section in get_section_order():  # @dokos
+		data.extend(sections[section] or [])
 	if opening_balance and filters.accumulated_values:
 		data.append(get_unclosed_profit_loss(opening_balance, provisional_profit_loss, period_list, currency))
 
