@@ -34,11 +34,13 @@
   "column_break_filing",
   "filed_by",
   "reconciliation_section",
+  "reconciliation_html",
   "vat_return",
   "ca3_reference_amount",
   "column_break_reconciliation",
   "reconciliation_delta",
   "reconciliation_note",
+  "reconciliation",
   "declarant_section",
   "declarant_siret",
   "habilitation_number",
@@ -265,16 +267,24 @@
    "label": "Reconciliation with the VAT return"
   },
   {
+   "fieldname": "reconciliation_html",
+   "fieldtype": "HTML",
+   "label": "Reconciliation"
+  },
+  {
    "fieldname": "vat_return",
    "fieldtype": "Link",
    "label": "VAT Return",
+   "no_copy": 1,
    "options": "France Tax Declaration Preparation",
    "read_only": 1
   },
   {
    "fieldname": "ca3_reference_amount",
    "fieldtype": "Currency",
+   "hidden": 1,
    "label": "VAT Return Amount",
+   "no_copy": 1,
    "options": "EUR",
    "read_only": 1
   },
@@ -285,14 +295,27 @@
   {
    "fieldname": "reconciliation_delta",
    "fieldtype": "Currency",
+   "hidden": 1,
    "label": "Difference",
+   "no_copy": 1,
    "options": "EUR",
    "read_only": 1
   },
   {
    "fieldname": "reconciliation_note",
    "fieldtype": "Small Text",
+   "hidden": 1,
    "label": "Reconciliation Note",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reconciliation",
+   "fieldtype": "JSON",
+   "hidden": 1,
+   "label": "Reconciliation Detail",
+   "no_copy": 1,
+   "print_hide": 1,
    "read_only": 1
   },
   {
@@ -423,7 +446,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-16 15:00:00.000000",
+ "modified": "2026-10-16 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "France Intra-EU Declaration",

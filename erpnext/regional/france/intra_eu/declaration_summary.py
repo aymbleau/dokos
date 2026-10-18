@@ -4,14 +4,14 @@
 """@dokos: what the form of a ``France Intra-EU Declaration`` shows above its controls.
 
 One call gives the whole view: the counters, the declared lines with the invoice rows each one
-sums, the late and regularisation rows, and the excluded rows with their reason. The child
-tables stay the data; this is how they read.
+sums, the late and regularisation rows, the excluded rows with their reason, and the
+reconciliation with the VAT return. The child tables stay the data; this is how they read.
 """
 
 import frappe
 from frappe.utils import cint, flt
 
-from erpnext.regional.france.intra_eu import scope
+from erpnext.regional.france.intra_eu import reconciliation_view, scope
 
 INVOICE = "Sales Invoice"
 
@@ -28,6 +28,7 @@ def get_summary(doc) -> dict:
 		"lines": [declared_line(line, by_line.get(line.idx, []), names) for line in doc.declaration_lines],
 		"late": [computation(row, names) for row in rows if row.late or row.regularisation_of],
 		"excluded": [excluded(row, names) for row in rows if row.excluded],
+		"reconciliation": reconciliation_view.get_view(doc),
 		"can_edit": doc.docstatus == 0,
 	}
 

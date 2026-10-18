@@ -78,6 +78,7 @@ class FranceIntraEUDeclaration(Document):
 		num_des: DF.Data | None
 		period_end: DF.Date
 		period_start: DF.Date
+		reconciliation: DF.JSON | None
 		reconciliation_delta: DF.Currency
 		reconciliation_note: DF.SmallText | None
 		regularisation_count: DF.Int

@@ -127,8 +127,26 @@ class TestIntraEuStatement(FrenchCompanyTestCase):
 		row = next(row for row in doc.computation_lines if row.source_name == self.second.name)
 		row.update({"late": 1, "original_period": "2026-02"})
 		doc.declaration_lines[0].rounded_to_zero = 1
+		vat_return = {
+			"vat_return": "TVA-2026-03-00001",
+			"declaration_type": "CA3",
+			"period_start": "2026-03-01",
+			"period_end": "2026-03-31",
+			"invoice_count": 3,
+			"ca3_base": 350.20,
+			"declared": 350.20,
+			"difference": 0.0,
+			"outside_scope": 0.0,
+		}
+		detail = {"returns": [vat_return], "pending": [], "differences": [], "undetailed": []}
+		detail.update({"regularisations": [], "other_declarations": 0.0})
 		doc.update(
-			{"vat_return": "TVA-2026-03-00001", "ca3_reference_amount": 850, "reconciliation_delta": 0}
+			{
+				"vat_return": "TVA-2026-03-00001",
+				"ca3_reference_amount": 350.20,
+				"reconciliation_delta": 0,
+				"reconciliation": frappe.as_json(detail),
+			}
 		)
 		st = doc.get_statement()
 
@@ -140,10 +158,20 @@ class TestIntraEuStatement(FrenchCompanyTestCase):
 		self.assertEqual(
 			[(label, value) for label, value, _strong in st.reconciliation.rows],
 			[
-				("Declared Amount", statement.euros(350)),
-				("VAT Return TVA-2026-03-00001", statement.money(850)),
+				("DES declared", statement.money(350)),
+				("+ rounding differences (lines rounded to zero included)", statement.money(0.20)),
+				("+ excluded rows", statement.money(500)),
+				("= declared base of the invoices in a VAT return", statement.money(350.20)),
+				(
+					"Base of the same invoices in the VAT return TVA-2026-03-00001 (E2 + F2 - F8)",
+					statement.money(350.20),
+				),
 				("Difference", statement.money(0)),
 			],
+		)
+		self.assertEqual(
+			[(row.vat_return, row.period, row.difference) for row in st.reconciliation.returns],
+			[("TVA-2026-03-00001", "01/03/2026 to 31/03/2026", statement.money(0))],
 		)
 
 	# ------------------------------------------------------------------ print format
