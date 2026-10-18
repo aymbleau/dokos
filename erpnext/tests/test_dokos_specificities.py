@@ -120,6 +120,10 @@ Portal users → Contact link port (PR #57211) — marker-less clobbers
   (TestDokosStructuralGuards)
 - add_role_for_portal_user keeps _(role) i18n — clobbered by this port              -> HERE
   (TestDokosPortalRoleMessageTranslation)
+- portal transaction rows (get_portal_row, PR #61015) keep transaction_date /
+  posting_date: the fork's transaction_row.html shows the document date, not
+  upstream's `modified`                                                             -> HERE
+  (TestDokosPortalRowDocumentDate)
 - upstream test_portal_user_contact_link needs customer_group pinned (ROOT-group
   default rejected by validate_customer_group) — inline @dokos in test_customer.py
 - upstream's test commit replaced test_get_notification_email instead of appending —
@@ -10951,3 +10955,31 @@ class TestDokosAccountsControllerOnTrashPort(ERPNextTestSuite):
 		)
 		message = get_catalog("erpnext", "fr").get(description)
 		self.assertTrue(message and message.string, f"{description!r} has no French translation")
+
+
+class TestDokosPortalRowDocumentDate(ERPNextTestSuite):
+	"""@dokos: the portal transaction list row shows the document date
+	(``doc.transaction_date or doc.posting_date``) where upstream shows ``doc.modified``.
+	PR #61015 trims each row to an upstream field allow-list (PORTAL_ROW_FIELDS) that has
+	no document date, so every date in the portal list went blank (Mode B)."""
+
+	def test_portal_row_keeps_document_dates(self):
+		from erpnext.controllers.website_list_for_contact import get_portal_row
+
+		quotation = frappe._dict(doctype="Quotation", name="Q-0001", transaction_date="2026-01-02")
+		invoice = frappe._dict(doctype="Sales Invoice", name="SI-0001", posting_date="2026-03-04")
+
+		self.assertEqual(str(get_portal_row(quotation).transaction_date), "2026-01-02")
+		self.assertEqual(str(get_portal_row(invoice).posting_date), "2026-03-04")
+
+	def test_row_template_fields_are_kept(self):
+		from erpnext.controllers import website_list_for_contact as wlfc
+
+		template = Path(frappe.get_app_path("erpnext", "templates", "includes", "transaction_row.html"))
+		used = set(re.findall(r"doc\.(\w+)\b(?!\s*\()", template.read_text()))
+		used |= set(re.findall(r"doc\.get\(['\"](\w+)['\"]\)", template.read_text()))
+		used -= {"get", "doctype"}
+		kept = set(wlfc.PORTAL_ROW_FIELDS) | set(wlfc.PORTAL_ROW_DISPLAY_KEYS)
+		self.assertFalse(
+			used - kept, f"transaction_row.html reads fields the portal row drops: {used - kept}"
+		)
