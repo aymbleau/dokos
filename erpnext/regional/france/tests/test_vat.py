@@ -1,11 +1,13 @@
 import frappe
-from frappe.utils import nowdate
+from frappe.utils import flt, nowdate
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import get_payment_entry
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+from erpnext.controllers.taxes_and_totals import get_itemised_tax_breakup_html, get_itemised_tax_breakup_taxes
 from erpnext.regional.france.setup import setup_suspense_accounts
 from erpnext.regional.france.tests.utils import FrenchCompanyTestCase
+from erpnext.utilities.regional import temporary_flag
 
 
 class TestVATForFrance(FrenchCompanyTestCase):
@@ -321,6 +323,91 @@ class TestVATForFrance(FrenchCompanyTestCase):
 
 		self.assertTrue(len(result), 2)
 		self.assertEqual(result[0], result[1])
+
+	def make_invoice_with_actual_taxes(self):
+		"""Web shop import: one "Actual" row per VAT rate, plus shipping as an "Actual" row."""
+		company = frappe.get_doc("Company", self.company)
+		create_sales_tax_templates(company)
+		create_test_items(company)
+
+		si = create_sales_invoice(
+			company=self.company,
+			currency="EUR",
+			customer=self.customer.name,
+			debit_to=self.debit_account.name,
+			cost_center=f"Main - {company.abbr}",
+			income_account=f"701 - Ventes de produits finis - {company.abbr}",
+			do_not_save=1,
+		)
+		si.set("items", [])
+		si.append("items", {"item_code": "VATONPAYMENTS_10", "rate": 100})
+		si.append("items", {"item_code": "VATONPAYMENTS_20", "rate": 300})
+		si.set_missing_values()
+
+		si.set("taxes", [])
+		for description, account, amount in (
+			("Livraison", f"701 - Ventes de produits finis - {company.abbr}", 9),
+			("TVA 10%", f"445741 - TVA collectée sur encaissements - 10% - {company.abbr}", 10),
+			("TVA 20%", f"445742 - TVA collectée sur encaissements - 20% - {company.abbr}", 60),
+		):
+			si.append(
+				"taxes",
+				{
+					"charge_type": "Actual",
+					"account_head": account,
+					"description": description,
+					"tax_amount": amount,
+					"cost_center": f"Main - {company.abbr}",
+				},
+			)
+
+		return si
+
+	@staticmethod
+	def get_item_wise_amounts(si):
+		return {(d.item.item_code, d.tax.description): flt(d.amount, 2) for d in si._item_wise_tax_details}
+
+	def test_actual_vat_rows_follow_item_tax_templates(self):
+		si = self.make_invoice_with_actual_taxes()
+		si.calculate_taxes_and_totals()
+
+		amounts = self.get_item_wise_amounts(si)
+		self.assertEqual(amounts[("VATONPAYMENTS_10", "TVA 10%")], 10)
+		self.assertEqual(amounts[("VATONPAYMENTS_20", "TVA 20%")], 60)
+		self.assertNotIn(("VATONPAYMENTS_20", "TVA 10%"), amounts)
+		self.assertNotIn(("VATONPAYMENTS_10", "TVA 20%"), amounts)
+
+		# no item carries the shipping account: it keeps the spread over every item
+		self.assertEqual(amounts[("VATONPAYMENTS_10", "Livraison")], 2.25)
+		self.assertEqual(amounts[("VATONPAYMENTS_20", "Livraison")], 6.75)
+
+		# the rows themselves are untouched
+		self.assertEqual([t.tax_amount for t in si.taxes], [9, 10, 60])
+		self.assertEqual(si.grand_total, 479)
+
+	def test_actual_vat_rows_spread_over_every_item_without_templates(self):
+		si = self.make_invoice_with_actual_taxes()
+		for item in si.items:
+			item.item_tax_template = None
+			item.item_tax_rate = None
+		si.calculate_taxes_and_totals()
+
+		amounts = self.get_item_wise_amounts(si)
+		self.assertEqual(amounts[("VATONPAYMENTS_10", "TVA 10%")], 2.5)
+		self.assertEqual(amounts[("VATONPAYMENTS_20", "TVA 10%")], 7.5)
+		self.assertEqual(si.grand_total, 479)
+
+	def test_tax_breakup_leaves_out_non_vat_rows(self):
+		si = self.make_invoice_with_actual_taxes()
+		si.calculate_taxes_and_totals()
+
+		with temporary_flag("company", si.company):
+			columns = [tax.description for tax in get_itemised_tax_breakup_taxes(si)]
+		self.assertEqual(columns, ["TVA 10%", "TVA 20%"])
+
+		html = get_itemised_tax_breakup_html(si)
+		self.assertNotIn("Livraison", html)
+		self.assertIn("TVA 20%", html)
 
 
 def create_sales_tax_templates(company):

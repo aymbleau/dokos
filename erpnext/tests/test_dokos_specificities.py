@@ -362,6 +362,8 @@ Regional / France (VAT on payments — TVA sur encaissements)
   commit 6100f9107f); PR #57811 pasted before_submit over the tail of
   check_closing_account_currency and ate it, untagged   -> HERE (TestDokosFranceRegional)
 - Plan Comptable Associatif falls back to the PCG VAT templates (taxes_setup) -> HERE (TestDokosFranceRegional)
+- Address.tax_category fetched from Country.default_tax_category, restored after the v16
+  migrate_address_contact_custom_fields patch drops it        -> HERE (TestDokosFranceRegional)
 - committed French charts match build.py / pcg_2025.csv, 781/786/787 typed income
                                                     -> regional/france/tests/test_chart_of_accounts.py
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
@@ -3682,6 +3684,29 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			# and it must stay silent when both accounts are in the company currency
 			currencies["129 - Loss"] = "EUR"
 			pcv_module.PeriodClosingVoucher.check_closing_account_currency(doc)
+
+	def test_address_tax_category_keeps_its_country_fetch(self):
+		"""@dokos: Address.tax_category is fetched from Country.default_tax_category (France setup).
+
+		erpnext.patches.v16_0.migrate_address_contact_custom_fields deletes and recreates the
+		field without `fetch_from`, so the Dokos patch that restores it must run after it."""
+		from frappe.modules.patch_handler import get_patches_from_app
+
+		from erpnext.regional.france.setup import make_custom_fields
+
+		patches = get_patches_from_app("erpnext")
+		self.assertGreater(
+			patches.index("erpnext.patches.dokos.v5_0.restore_france_address_tax_category_fetch"),
+			patches.index("erpnext.patches.v16_0.migrate_address_contact_custom_fields"),
+			"@dokos: the Address tax category fetch is restored before upstream drops it again",
+		)
+
+		source = inspect.getsource(make_custom_fields)
+		self.assertIn(
+			'fetch_from="country.default_tax_category"',
+			source,
+			"@dokos: the France setup no longer fetches the Address tax category from the country",
+		)
 
 
 class TestDokosCostCenterMerge(ERPNextTestSuite):
@@ -10848,3 +10873,51 @@ class TestDokosPortalWebsitePermissionPort(ERPNextTestSuite):
 
 		self.assertTrue(has_website_permission(so, "read", desk_user))
 		self.assertFalse(has_website_permission(so, "read", fenced_user))
+
+
+class TestDokosActualTaxAllocation(ERPNextTestSuite):
+	"""@dokos: an "Actual" tax is spread only over the items whose ``item_tax_rate`` carries its
+	account; a row no item carries keeps ERPNext's spread over every item.
+
+	Web shop imports (WooCommerce) send one "Actual" row per VAT rate. Spread over every item,
+	each VAT amount showed on the lines of the other rate in the itemised tax breakup
+	(reported on a customer site). ERPNext ports of ``calculate_taxes`` / ``get_current_tax_and_net_amount``
+	drop the allocation and the "last eligible item" rounding target.
+	"""
+
+	def _make_calculator(self):
+		from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
+
+		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
+		calc.doc = frappe._dict(net_total=400.0)
+		vat_10 = frappe._dict(
+			charge_type="Actual", account_head="VAT 10", tax_amount=10.0, precision=lambda _f: 2
+		)
+		shipping = frappe._dict(
+			charge_type="Actual", account_head="Shipping", tax_amount=8.0, precision=lambda _f: 2
+		)
+		calc.doc.taxes = [vat_10, shipping]
+		calc.doc.get = lambda key, default=None: calc.doc[key] if key in calc.doc else default
+		calc._items = [
+			frappe._dict(net_amount=100.0, item_tax_rate='[{"account": "VAT 10", "rate": 10}]'),
+			frappe._dict(net_amount=300.0, item_tax_rate='[{"account": "VAT 20", "rate": 20}]'),
+		]
+		calc.set_actual_tax_allocation()
+		return calc, vat_10, shipping
+
+	def _amounts(self, calc, tax):
+		with (
+			patch.object(type(calc), "_get_tax_rate", return_value=0.0),
+			patch.object(type(calc), "set_item_wise_tax"),
+		):
+			return [calc.get_current_tax_and_net_amount(item, tax, [])[1] for item in calc._items]
+
+	def test_actual_vat_row_goes_only_to_items_carrying_its_account(self):
+		calc, vat_10, _shipping = self._make_calculator()
+		self.assertEqual(self._amounts(calc, vat_10), [10.0, 0.0])
+		self.assertEqual(vat_10._actual_allocation_last_idx, 0)
+
+	def test_actual_row_no_item_carries_keeps_spread_over_every_item(self):
+		calc, _vat_10, shipping = self._make_calculator()
+		self.assertEqual(self._amounts(calc, shipping), [2.0, 6.0])
+		self.assertEqual(shipping._actual_allocation_last_idx, 1)
