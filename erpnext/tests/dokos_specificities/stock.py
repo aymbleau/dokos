@@ -730,3 +730,23 @@ class TestDokosStockBalanceForPermissionSplit(ERPNextTestSuite):
 				get_stock_balance_for(*args)
 
 		self.assertIn("qty", balance)
+
+
+class TestDokosBatchBalanceDateFilter(ERPNextTestSuite):
+	"""Batch-Wise Balance History builds its bundle-ledger cut-off with
+	``get_date_str(filters.to_date)``, so a ``date`` object from a server-side caller works
+	(upstream concatenates the raw value). ft-pr-60673 (upstream #60673) resolved a conflict on
+	the ``frappe.utils`` import to the upstream side, which dropped ``get_date_str`` and left
+	the call as a NameError."""
+
+	def test_bundle_ledger_query_accepts_a_date_object(self):
+		from frappe.utils import getdate
+
+		from erpnext.stock.report.batch_wise_balance_history.batch_wise_balance_history import (
+			get_stock_ledger_entries_for_batch_bundle,
+		)
+
+		rows = get_stock_ledger_entries_for_batch_bundle(
+			frappe._dict(to_date=getdate(), company="_Test Company")
+		)
+		self.assertIsInstance(rows, list)

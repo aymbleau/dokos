@@ -340,6 +340,9 @@ Stock / product bundle
   carries every permission check and _get_stock_balance_for none. ft-pr-60213 (upstream
   #60213) pasted upstream's split a second time as a self-recursive _get_stock_balance_for
                                                             -> HERE (TestDokosStockBalanceForPermissionSplit)
+- Batch-Wise Balance History keeps get_date_str on the bundle-ledger cut-off (accepts a date
+  object). ft-pr-60673 (upstream #60673) dropped the import while resolving to upstream
+                                                            -> HERE (TestDokosBatchBalanceDateFilter)
 - Serial No and Batch Traceability backward trace survives cyclic manufacturing/repack
   chains (path-scoped `visited` set in set_backward_data, commit 538f4454658; upstream
   PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError)
@@ -1263,6 +1266,7 @@ from erpnext.tests.dokos_specificities.setup import (
 )
 from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
+	TestDokosBatchBalanceDateFilter,
 	TestDokosBomStockAnalysis,
 	TestDokosBundleFollowsSubmitRename,
 	TestDokosGetItemDetailsPermission,
@@ -1331,6 +1335,7 @@ __all__ = [
 	"TestDokosBomRmCostBaseRatePersist",
 	"TestDokosBomSecondaryItemCostAllocation",
 	"TestDokosBomSecondaryItemLegacyFields",
+	"TestDokosBatchBalanceDateFilter",
 	"TestDokosBomStockAnalysis",
 	"TestDokosBundleFollowsSubmitRename",
 	"TestDokosCashFlowForecastWiring",
