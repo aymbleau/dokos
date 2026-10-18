@@ -224,6 +224,11 @@ Payment Request
   with ignore_permissions (portal shopping cart / subscription checkout), and the port
   keeps set_payment_request_type + get_subscription_reference in validate()
                                                              -> HERE (TestDokosPaymentRequestReferenceCheckPort)
+- the #61049 print-format check accepts the subscription's own saved print format (a Sales
+  Invoice format on a request against the subscription's Sales Order), and the resend state
+  guard still allows outward/initiated requests after the port's reload + permission checks
+                                                             -> HERE (TestDokosPaymentRequestPrintFormatPort,
+                                                                TestDokosPaymentRequestPermissionPort)
   NOTE: develop's TestDokosPaymentRequestResendEmail (erpnext/tests/dokos_specificities/
   payment_request.py) does not apply here -- it asserts payment_collection.js calls
   run_doc_method instead of the module-level resend_payment_email endpoint, which is the
@@ -6482,6 +6487,13 @@ class TestDokosPaymentRequestPermissionPort(ERPNextTestSuite):
 			return doc
 
 		allowed = [{}, {"payment_request_type": "Outward"}, {"status": "Initiated"}]
+		# The #61049 port reloads the saved document and checks permissions first; these
+		# unsaved docs carry the state under test, so neutralise those steps here.
+		no_reload = (
+			patch.object(PaymentRequest, "reload"),
+			patch.object(PaymentRequest, "check_permission"),
+			patch("frappe.has_permission", return_value=True),
+		)
 		blocked = [
 			{"docstatus": 0},
 			{"payment_channel": "Phone"},
@@ -6495,6 +6507,9 @@ class TestDokosPaymentRequestPermissionPort(ERPNextTestSuite):
 			with (
 				patch.object(PaymentRequest, "send_email") as send_email,
 				patch.object(PaymentRequest, "make_communication_entry"),
+				no_reload[0],
+				no_reload[1],
+				no_reload[2],
 			):
 				_doc(**kw).resend_payment_email()
 				self.assertTrue(send_email.called, f"resend_payment_email must send for {kw or 'default'}")
@@ -6503,6 +6518,9 @@ class TestDokosPaymentRequestPermissionPort(ERPNextTestSuite):
 			with (
 				patch.object(PaymentRequest, "send_email"),
 				patch.object(PaymentRequest, "make_communication_entry"),
+				no_reload[0],
+				no_reload[1],
+				no_reload[2],
 			):
 				with self.assertRaises(frappe.ValidationError, msg=f"must refuse to send for {kw}"):
 					_doc(**kw).resend_payment_email()
@@ -10983,3 +11001,48 @@ class TestDokosPortalRowDocumentDate(ERPNextTestSuite):
 		self.assertFalse(
 			used - kept, f"transaction_row.html reads fields the portal row drops: {used - kept}"
 		)
+
+
+class TestDokosPaymentRequestPrintFormatPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #61049 rejects a Payment Request whose print format is not for its
+	reference doctype. Subscription billing passes the subscription's "Invoice Print Format"
+	(the form defaults it to the Sales Invoice format) also when the request targets the
+	subscription's Sales Order, so the check must accept that saved value, and only that one."""
+
+	def _doc(self, **kw):
+		doc = frappe.new_doc("Payment Request")
+		doc.update(
+			{
+				"reference_doctype": "Sales Order",
+				"print_format": "_Test SI Format",
+				"subscription": "_Test Subscription",
+			}
+		)
+		doc.update(kw)
+		return doc
+
+	def _get_value(self, subscription_format):
+		def get_value(doctype, name, fieldname, *args, **kwargs):
+			if doctype == "Print Format":
+				return "Sales Invoice"
+			if doctype == "Subscription":
+				return subscription_format
+			raise AssertionError(f"unexpected get_value({doctype!r})")
+
+		return get_value
+
+	def test_subscription_print_format_is_accepted(self):
+		from unittest.mock import patch
+
+		with patch.object(frappe.db, "get_value", side_effect=self._get_value("_Test SI Format")):
+			self._doc().validate_print_format()
+
+	def test_other_print_formats_are_still_rejected(self):
+		from unittest.mock import patch
+
+		with patch.object(frappe.db, "get_value", side_effect=self._get_value("_Test Other Format")):
+			with self.assertRaises(frappe.ValidationError):
+				self._doc().validate_print_format()
+		with patch.object(frappe.db, "get_value", side_effect=self._get_value(None)):
+			with self.assertRaises(frappe.ValidationError):
+				self._doc(subscription=None).validate_print_format()

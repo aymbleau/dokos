@@ -212,6 +212,15 @@ class PaymentRequest(Document):
 		if not self.print_format or self.print_format == "Standard":
 			return
 
+		# @dokos: subscription billing passes the subscription's "Invoice Print Format", which
+		# can be a Sales Invoice format on a request against the subscription's Sales Order.
+		# Rejecting it would stop the scheduler from billing the subscription. Only the value
+		# saved on the subscription is trusted, so a caller cannot use this to skip the check.
+		if self.subscription and self.print_format == frappe.db.get_value(
+			"Subscription", self.subscription, "print_format"
+		):
+			return
+
 		if frappe.db.get_value("Print Format", self.print_format, "doc_type") != self.reference_doctype:
 			frappe.throw(
 				_("Print Format {0} is not valid for {1}").format(
@@ -997,6 +1006,10 @@ class PaymentRequest(Document):
 		self.check_permission("email")
 		frappe.has_permission(self.reference_doctype, "read", self.reference_name, throw=True)
 
+		# @dokos: the upstream guard also required `payment_request_type == "Inward"` and
+		# rejected the "Initiated" status. Dokos exposes the resend action on outward requests
+		# and on initiated ones (see payment_request.js and public/js/accounts/payment_collection.js),
+		# so the guard mirrors those call sites instead.
 		if not (
 			self.docstatus == 1
 			and self.payment_channel != "Phone"
