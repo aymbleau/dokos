@@ -590,13 +590,16 @@ def create_invoice_discounting(source_name: str, target_doc: str | dict | Docume
 
 @frappe.whitelist()
 def create_dunning(
-	source_name: str, target_doc: str | dict | Document | None = None, args: str | dict | None = None
+	source_name: str,
+	target_doc: str | dict | Document | None = None,
+	args: str | dict | bool | None = None,
+	ignore_permissions: bool = False,
 ):
-	# @dokos: `map_docs` (multi-select "Fetch Overdue Payments" flow) passes the dialog payload as
-	# the 3rd positional arg, so this slot must be `args`, not upstream's `ignore_permissions`
-	# (see 8601496857) — a bool annotation makes strict whitelist validation reject the dict.
-	args = frappe.parse_json(args) if args else {}
-	filtered_children = args.get("filtered_children") or []
+	if isinstance(args, bool):
+		ignore_permissions = args
+		args = None
+
+	args = frappe.parse_json(args) or {}
 
 	def postprocess_dunning(source, target):
 		dunning_type = frappe.db.exists("Dunning Type", {"is_default": 1, "company": source.company})
@@ -638,9 +641,11 @@ def create_dunning(
 			"Payment Schedule": {
 				"doctype": "Overdue Payment",
 				"field_map": {"name": "payment_schedule", "parent": "sales_invoice"},
-				"condition": lambda doc: doc.outstanding > 0
-				and getdate(doc.due_date) < getdate()
-				and (not filtered_children or doc.name in filtered_children),
+				"condition": lambda doc: (
+					doc.outstanding > 0
+					and getdate(doc.due_date) < getdate()
+					and (not args.get("filtered_children") or doc.name in args["filtered_children"])
+				),
 			},
 		},
 		postprocess=postprocess_dunning,
