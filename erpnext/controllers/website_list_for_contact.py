@@ -18,6 +18,9 @@ PORTAL_ROW_FIELDS = (
 	"docstatus",
 	"status",
 	"modified",
+	# @dokos: the fork's transaction_row.html shows the document date, not `modified`
+	"transaction_date",
+	"posting_date",
 	"currency",
 	"grand_total",
 	"rounded_total",

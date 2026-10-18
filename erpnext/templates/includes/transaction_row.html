@@ -2,6 +2,7 @@
 	<div class="row align-items-center">
 		<div class="col-sm-4">
 			<span class="list-item-name font-weight-bold">{{ doc.name }}</span>
+			{# @dokos: document date instead of upstream's `modified`; kept in PORTAL_ROW_FIELDS #}
 			<div class="small text-muted transaction-time"
 				title="{{ frappe.utils.format_datetime(doc.transaction_date or doc.posting_date, "medium") }}">
 				{{ frappe.utils.global_date_format(doc.transaction_date or doc.posting_date) }}
