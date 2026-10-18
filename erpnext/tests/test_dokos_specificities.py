@@ -501,9 +501,9 @@ patches.txt integrity (port clobber hotspot, PR #56032)
                                                                 -> HERE (TestDokosPatchesTxtIntegrity)
 
 pyproject.toml dependencies (marker-less clobber hotspot, PR #57339)
-- dokos-only runtime deps stay declared (ofxtools/sepaxml/schwifty/pycountry/python-youtube) -> HERE (TestDokosPyprojectDependencies)
+- dokos-only runtime deps stay declared (ofxtools/sepaxml/schwifty/python-youtube) -> HERE (TestDokosPyprojectDependencies)
 - no duplicated distribution (symptom of a pasted upstream dependency block) -> HERE (TestDokosPyprojectDependencies)
-- googlemaps stays un-declared (@dokos: provided by Dodock)     -> HERE (TestDokosPyprojectDependencies)
+- googlemaps/pycountry stay un-declared (@dokos: provided by Dodock)-> HERE (TestDokosPyprojectDependencies)
 
 package.json (marker-less clobber hotspot, PR #59276 / MR !12008)
 - root postinstall/build keep installing and building the cashflow/ Vite app -> HERE (TestDokosPackageJsonIntegrity)

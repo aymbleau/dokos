@@ -9,7 +9,7 @@ requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [
-	"pycountry~=24.6.1", # @dokos
+	# "pycountry", @dokos: already available in Dodock
 	# Core dependencies
 	"Unidecode~=1.4.0",
 	"barcodenumber~=0.5.0",
