@@ -113,3 +113,25 @@ def get_excluded_territory(code: str | None, postcode: str | None = None) -> dic
 		if code == territory["country"] and postcode.startswith(tuple(territory["postcode_prefixes"])):
 			return territory
 	return None
+
+
+def is_valid_vat_number(vat_number: str | None) -> bool:
+	"""Whether a VAT number has the format and the check digits of its member state.
+
+	The prefix must be a VIES prefix: ``EL`` for Greece (``GR`` is refused, though ``stdnum``
+	takes it) and ``XI`` for Northern Ireland.
+	"""
+	from stdnum.eu import vat
+
+	vat_number = normalise_vat_number(vat_number)
+	return bool(country_for_vat_prefix(vat_number[:2])) and vat.is_valid(vat_number)
+
+
+def vat_number_country(vat_number: str | None, address_country: str | None) -> str | None:
+	"""The country of a VAT number as an address country reads it: ``XI`` matches a United
+	Kingdom address, frappe having no Country for Northern Ireland. ``None`` for an unknown
+	prefix."""
+	country = country_for_vat_prefix(normalise_vat_number(vat_number)[:2])
+	if country == "XI" and normalise_country_code(address_country) == "GB":
+		return "GB"
+	return country
