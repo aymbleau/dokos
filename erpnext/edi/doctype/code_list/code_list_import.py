@@ -8,6 +8,8 @@ from frappe.utils import escape_html
 from frappe.utils.file_manager import save_file
 from lxml import etree
 
+from erpnext.edi.doctype.code_list.code_list import get_required_text
+
 GENERICODE_FETCH_TIMEOUT = 15
 LOCAL_FILE_PREFIXES = ("/files/", "/private/files/")
 
@@ -106,14 +108,10 @@ def import_genericode_content(
 	root = parse_genericode_content(content)
 
 	# Extract the name (CanonicalVersionUri) from the parsed XML
-	name_element = root.find(".//CanonicalVersionUri")
-	if name_element is not None:
-		name = name_element.text
-	elif root.tag == "participant-identifier-schemes":  # @dokos
+	if root.tag == "participant-identifier-schemes" and root.find(".//CanonicalVersionUri") is None:  # @dokos
 		name = f"Peppol Participant Identifier Schemes v{root.get('version')}"
 	else:
-		frappe.throw(_("The uploaded file could not be recognized as a valid code list format."))
-
+		name = get_required_text(root, ".//CanonicalVersionUri")
 	docname = docname or name
 
 	if frappe.db.exists(doctype, docname):

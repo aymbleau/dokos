@@ -148,6 +148,33 @@ class TestCodeListImport(ERPNextTestSuite):
 
 			self.assert_import_response(import_result)
 
+	def test_import_genericode_refuses_files_without_required_elements(self):
+		for element in (
+			b"<ShortName>Test Code List</ShortName>",
+			b"<CanonicalVersionUri>test-code-list-v1</CanonicalVersionUri>",
+		):
+			with self.upload_context(content=SAMPLE_GENERICODE.replace(element, b"")):
+				self.assertRaises(frappe.ValidationError, code_list_import.import_genericode)
+
+	def test_import_peppol_participant_identifier_schemes(self):  # @dokos
+		# Guard: Peppol files have no CanonicalVersionUri; the required-element check must not refuse them.
+		content = b"""<?xml version="1.0" encoding="UTF-8"?>
+<participant-identifier-schemes version="9.9">
+	<participant-identifier-scheme schemeid="FR:SIRENE" iso6523="0002" country="FR" state="act" />
+	<participant-identifier-scheme schemeid="SE:ORGNR" iso6523="0007" country="SE" state="act" />
+</participant-identifier-schemes>
+"""
+		with self.upload_context(content=content, file_name="peppol_schemes.xml"):
+			import_result = code_list_import.import_genericode()
+
+		self.assertEqual(import_result["code_list"], "Peppol Participant Identifier Schemes v9.9")
+		self.assertEqual(import_result["code_list_title"], "Peppol Participant Identifier Schemes v9.9")
+		self.assertIn("schemeid", import_result["columns"])
+		self.assertEqual(import_result["example_values"]["iso6523"], ["0002", "0007"])
+		code_list = frappe.get_doc("Code List", import_result["code_list"])
+		self.assertEqual(code_list.publisher, "OpenPeppol")
+		self.assertEqual(code_list.version, "9.9")
+
 	@staticmethod
 	@contextmanager
 	def upload_context(
