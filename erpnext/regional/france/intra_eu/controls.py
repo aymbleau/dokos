@@ -167,8 +167,10 @@ def check_rounded_to_zero(context: dict) -> list[dict]:
 
 
 def check_missing_vat_numbers(context: dict) -> list[dict]:
-	"""A row without a customer VAT number is excluded, and the declaration is incomplete until
-	the number is set or the row excluded by hand."""
+	"""A row without a customer VAT number is excluded, and the declaration is blocked until the
+	number is set on the customer and the declaration prepared again. The row cannot be excluded
+	by hand: a scope rule already excludes it (:func:`declaration.exclude_row`). A row reads
+	the number of the customer when its invoice has none."""
 	missing = [
 		line
 		for line in context.get("computation_lines") or []
@@ -182,10 +184,11 @@ def check_missing_vat_numbers(context: dict) -> list[dict]:
 			_("Customer VAT numbers"),
 			failed=bool(missing),
 			detail=_(
-				"{0} rows have no customer VAT number: {1}. Set the number on the customer and prepare again, or exclude the rows by hand."
+				"{0} rows have no customer VAT number: {1}. Set the VAT number on the customer and prepare again."
 			).format(len(missing), ", ".join(invoices))
 			if missing
 			else None,
+			action=_customers_action(missing),
 		)
 	]
 
@@ -308,7 +311,7 @@ def check_scope_exclusions(context: dict) -> list[dict]:
 			base.LEVEL_WARNING,
 			_("{0} rows of intra-EU invoices left out").format(len(excluded)),
 			_(
-				"{0}. Correct the address or the tax category of the invoices if they are intra-EU sales."
+				"{0}. If they are intra-EU sales, correct the address or the VAT number of the customer and prepare again. If not, the intra-EU tax category of the invoices is wrong: cancel and amend them."
 			).format(detail),
 			{"label": _("See the excluded rows"), "method": "show_excluded_rows"},
 		)
@@ -377,7 +380,7 @@ def check_unclassified_sales(context: dict) -> list[dict]:
 			_("Intra-EU sales without an intra-EU tax category"),
 			failed=bool(invoices),
 			detail=_(
-				"Sold without VAT to a customer of another member state, with a Domestic or empty tax category: {0}. They are in no declaration. Set an EU goods or EU services category."
+				"Sold without VAT to a customer of another member state, with a Domestic or empty tax category: {0}. They are in no declaration. Cancel and amend them with an EU goods or EU services category."
 			).format(_names(invoices))
 			if invoices
 			else None,

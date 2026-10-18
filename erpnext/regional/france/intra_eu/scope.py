@@ -44,6 +44,9 @@ DECLARATION_ERTVA = "ERTVA"
 DECLARATION_EMEBI_ARRIVAL = "EMEBI_ARRIVAL"
 #: An accessory cost follows the goods or the services of its invoice: the caller decides.
 DECLARATION_ACCESSORY = "ACCESSORY"
+#: The translation context of the status of a declaration (Draft, Prepared, Declared, Filed): a
+#: declaration is feminine in French, the shared msgids are masculine.
+STATUS_CONTEXT = "Status of an intra-EU declaration"
 
 #: Sale classifications of the intra-EU family: the item nature decides DES or ERTVA.
 SALE_FAMILY = frozenset((CLASS_EU_GOODS, CLASS_EU_SERVICES))
@@ -97,6 +100,39 @@ EXCLUSION_MESSAGES: dict[str, str] = {
 
 _NORTHERN_IRELAND = "XI"
 _UNITED_KINGDOM = "GB"
+
+
+def _messages_for_translation() -> tuple[str, ...]:
+	"""Never called: names the item natures, the exclusion messages and the status labels to the
+	extraction of the translations, which cannot read the constants above (the context must be a
+	literal). The natures and the DES exclusions are also the options of the Item fields."""
+	return (
+		_("Draft", context="Status of an intra-EU declaration"),
+		_("Prepared", context="Status of an intra-EU declaration"),
+		_("Declared", context="Status of an intra-EU declaration"),
+		_("Filed", context="Status of an intra-EU declaration"),
+		_("Goods"),
+		_("Service"),
+		_("Accessory cost"),
+		_("Travel agency services"),
+		_("Services connected with immovable property"),
+		_("Passenger transport"),
+		_(
+			"Admission to events (cultural, artistic, sporting, educational, fairs and exhibitions) and ancillary services"
+		),
+		_("Restaurant and catering services on the premises"),
+		_("Short-term hire of means of transport"),
+		_("Exempt in the customer's member state"),
+		_("Other"),
+		_("The address has no country"),
+		_("The country is outside the European Union"),
+		_("The country is in the French VAT territory"),
+		_("The address is in a territory outside the EU VAT area"),
+		_("Services to Northern Ireland are not declared in the DES"),
+		_("The customer has no VAT number"),
+		_("The VAT number has no valid EU prefix other than FR"),
+		_("Excluded by hand"),
+	)
 
 
 def item_nature(nature_field: str | None, is_stock_item: bool) -> str:
