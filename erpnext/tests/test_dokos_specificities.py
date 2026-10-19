@@ -92,6 +92,12 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   stock_entry_handler.manufacturing, not on a re-added StockEntry monolith, and
   WorkOrder.add_additional_items still saves the submitted work order   -> HERE
   (TestDokosStockEntryAlternativeItemSplit)
+- the reserved serial/batch lookup for inward returns/deliveries
+  (get_serial_nos_and_batches_from_sres) exists twice: on
+  SubcontractingInwardController (validation) and on StockEntrySABB (builds the
+  bundle); both sum only the pending batch qty across reservations (upstream
+  #60482 landed in the controller copy only)                           -> HERE
+  (TestDokosInwardReservedBatchQty)
 
 Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
 type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
@@ -5214,6 +5220,44 @@ class TestDokosStockEntryPurposeClass(ERPNextTestSuite):
 				hasattr(doc, "purpose_cls"),
 				f"purpose_cls missing for purpose={purpose!r}: lifecycle hooks raise AttributeError",
 			)
+
+
+class TestDokosInwardReservedBatchQty(ERPNextTestSuite):
+	"""@dokos: ``get_serial_nos_and_batches_from_sres`` has a fork-only twin on
+	``StockEntrySABB`` (stock_entry_handler.serial_batch), which is the copy that builds the
+	Serial and Batch Bundle of a "Return Raw Material to Customer" / "Subcontracting Delivery"
+	entry. Upstream #60482 taught the controller copy to return the *pending* qty
+	(qty - delivered_qty) summed over every reservation of a batch; the port only patched the
+	controller, so the return bundle still carried the full first-reservation qty and submit
+	failed with "Total quantity 5.00 in the Serial and Batch Bundle does not match 2.00"."""
+
+	rows = (
+		frappe._dict(serial_no=None, batch_no="B1", qty=3, delivered_qty=1),
+		frappe._dict(serial_no=None, batch_no="B1", qty=2, delivered_qty=0),
+	)
+
+	def _run(self, method, only_pending):
+		class Query:
+			def __getattr__(self, name):
+				return lambda *args, **kwargs: self
+
+			def run(self, as_dict=False):
+				return list(TestDokosInwardReservedBatchQty.rows)
+
+		with patch.object(frappe.qb, "from_", lambda *args, **kwargs: Query()):
+			return method(None, "scio-detail", only_pending=only_pending)[1]
+
+	def test_both_copies_sum_pending_batch_qty(self):
+		from erpnext.controllers.subcontracting_inward_controller import SubcontractingInwardController
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.serial_batch import StockEntrySABB
+
+		for method in (
+			SubcontractingInwardController.get_serial_nos_and_batches_from_sres,
+			StockEntrySABB.get_serial_nos_and_batches_from_sres,
+		):
+			with self.subTest(method=method.__qualname__):
+				self.assertEqual(self._run(method, only_pending=True), {"B1": 4})
+				self.assertEqual(self._run(method, only_pending=False), {"B1": 5})
 
 
 class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
