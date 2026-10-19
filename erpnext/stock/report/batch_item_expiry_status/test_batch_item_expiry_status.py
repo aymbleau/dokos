@@ -14,10 +14,10 @@ class TestBatchItemExpiryStatus(ERPNextTestSuite):
 	def run_report(self, **extra):
 		filters = frappe._dict(
 			{
-				# @dokos: the report filters on the batch creation date, which is now; a fixed
-				# 2026 window would drop the batch from 2027 on.
-				"from_date": frappe.utils.add_days(frappe.utils.today(), -1),
-				"to_date": frappe.utils.today(),
+				# @dokos: the report filters on the batch expiry date (posting date or today plus
+				# the shelf life); upstream's fixed 2026 window would drop the batch from 2027 on.
+				"from_date": "2026-01-01",
+				"to_date": frappe.utils.add_days(frappe.utils.today(), 60),
 				"company": "_Test Company",
 			}
 		)
