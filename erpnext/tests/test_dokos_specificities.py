@@ -173,6 +173,8 @@ Manufacturing
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
+- selling item DocTypes keep the product_bundle_name Link field
+  (POS Invoice Item lost it in the port of PR#60723, !13346) -> HERE (TestDokosProductBundle)
 - sales_order.py function-local imports all resolve (create_pick_list's bundle
   resolver is get_product_bundle_name on v5-dev, not develop's is_product_bundle)
                                                             -> HERE (TestDokosProductBundle)
@@ -1155,6 +1157,43 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		# @dokos: product_bundle_name disambiguates when supplied alongside the item code
 		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=bundle))
 		self.assertFalse(is_product_bundle("_Test Dokos Bundle Component"))
+
+	def test_selling_item_doctypes_keep_product_bundle_name_field(self):
+		"""@dokos: the selling item tables carry a hidden ``product_bundle_name``
+		Link that pins the bundle version picked on the row. The port of upstream
+		PR#60723 (!13346) appended ``mapped_additional_discount_amount`` at the
+		end of POS Invoice Item's ``fields`` and -Xtheirs swapped out the
+		product_bundle_name definition. Its ``field_order`` entry stayed, so the
+		field disappeared from the meta and POS bundle stock checks broke
+		(test_batch_qty_on_pos_creation).
+
+		Read the JSON files directly: a stale DocType row on the test site would
+		otherwise hide the drop.
+		"""
+		import json
+		import os
+
+		for doctype in (
+			"POS Invoice Item",
+			"Sales Invoice Item",
+			"Sales Order Item",
+			"Quotation Item",
+			"Delivery Note Item",
+		):
+			with self.subTest(doctype=doctype):
+				module = frappe.get_meta(doctype).module
+				path = os.path.join(
+					frappe.get_module_path(module),
+					"doctype",
+					frappe.scrub(doctype),
+					f"{frappe.scrub(doctype)}.json",
+				)
+				with open(path) as f:
+					definition = json.load(f)
+
+				fields = {df["fieldname"]: df for df in definition["fields"]}
+				self.assertIn("product_bundle_name", definition["field_order"])
+				self.assertEqual(fields.get("product_bundle_name", {}).get("options"), "Product Bundle")
 
 	def test_sales_order_function_local_imports_resolve(self):
 		"""@dokos: sales_order.py resolves product bundles through

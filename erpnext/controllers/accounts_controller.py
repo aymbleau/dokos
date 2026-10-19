@@ -5512,6 +5512,7 @@ def update_child_qty_rate(
 	any_conversion_factor_changed = False
 
 	parent = frappe.get_doc(parent_doctype, parent_doctype_name)
+	allow_zero_qty = get_allow_zero_qty(parent_doctype)
 	had_mapped_discount = parent.has_mapped_discount
 	rfqs_before_update = set()
 

@@ -860,6 +860,14 @@
    "options": "currency"
   },
   {
+   "fieldname": "product_bundle_name",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Product Bundle",
+   "options": "Product Bundle",
+   "read_only": 1
+  },
+  {
    "default": "0",
    "description": "Tax-exclusive additional discount carried from a source document, per stock unit.",
    "fieldname": "mapped_additional_discount_amount",
