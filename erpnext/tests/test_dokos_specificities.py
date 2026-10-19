@@ -836,6 +836,17 @@ Project material cost (upstream PR #60747 port, MR !13344)
 - repost_gl_entries still adds the Sales Invoices billed after a Delivery Note when the
   company books "stock delivered but not billed"; the port's get_reposted_vouchers dropped it
                                                                              -> HERE (TestDokosProjectMaterialCostPort)
+
+Item Prices report (erpnext/stock/report/item_prices/item_prices.py, stock report roll-up PR #61382)
+- "Stock Items Only" filter (stock_items) and the bar chart of last purchase / valuation /
+  buying price list rate (get_chart_data, fed by the per-item "Buying_rate"); upstream has
+  neither, and the port's conflict on get_price_list sat right next to both
+                                                                             -> HERE (TestDokosItemPricesReport)
+
+Itemwise Recommended Reorder Level report (itemwise_recommended_reorder_level.py)
+- item_group is a MultiSelectList (any of several groups, each with its children) and an
+  item_name list filter narrows the items; upstream takes one group string only
+                                                                             -> HERE (TestDokosReorderLevelMultiFilters)
 """
 
 import ast
@@ -11250,3 +11261,64 @@ class TestDokosProjectMaterialCostPort(ERPNextTestSuite):
 		self.assertIn(("Sales Invoice", "_Test SI"), repost_gle.call_args.args[0])
 		# the caller reuses its list to refresh project costs
 		self.assertEqual(vouchers, [("Delivery Note", "_Test DN")])
+
+
+class TestDokosItemPricesReport(ERPNextTestSuite):
+	"""@dokos: the Item Prices report has a "Stock Items Only" filter and returns a bar chart
+	(last purchase rate, valuation rate, buying price list rate). Upstream has neither; the
+	stock report roll-up port (PR #61382) conflicted on get_price_list next to both."""
+
+	def test_stock_items_filter_and_purchase_chart(self):
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
+		from erpnext.stock.report.item_prices.item_prices import execute
+
+		stock_item = make_item(properties={"is_stock_item": 1}).name
+		service_item = make_item(properties={"is_stock_item": 0}).name
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": stock_item,
+				"price_list": "Standard Buying",
+				"price_list_rate": 90,
+			}
+		).insert()
+		make_purchase_receipt(item_code=stock_item, qty=1, rate=80)
+
+		result = execute(frappe._dict(items="Enabled Items only", stock_items=1))
+
+		item_codes = {row[0] for row in result[1]}
+		self.assertTrue(stock_item in item_codes, "stock item missing from the report")
+		self.assertFalse(service_item in item_codes, "Stock Items Only filter ignored")
+
+		chart = result[3]
+		item_name = frappe.db.get_value("Item", stock_item, "item_name")
+		index = chart["data"]["labels"].index(item_name)
+		datasets = {d["name"]: d["values"] for d in chart["data"]["datasets"]}
+		self.assertEqual(datasets["Last Purchase Rate"][index], 80)
+		self.assertEqual(datasets["Price List Rate"][index], 90)
+
+
+class TestDokosReorderLevelMultiFilters(ERPNextTestSuite):
+	"""@dokos: the Itemwise Recommended Reorder Level report takes a list of item groups
+	(MultiSelectList, matched with their children) and a list of items. Upstream reads one
+	group string, so a port of its get_item_info breaks the dokos filters."""
+
+	def test_item_group_and_item_lists_filter_items(self):
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.report.itemwise_recommended_reorder_level.itemwise_recommended_reorder_level import (
+			get_item_info,
+		)
+
+		in_first = make_item(properties={"is_stock_item": 1, "item_group": "_Test Item Group"}).name
+		in_second = make_item(properties={"is_stock_item": 1, "item_group": "_Test Item Group Desktops"}).name
+		other_group = make_item(properties={"is_stock_item": 1, "item_group": "_Test Item Group D"}).name
+
+		items = get_item_info(
+			frappe._dict(
+				item_group=["_Test Item Group", "_Test Item Group Desktops"],
+				item_name=[in_first, in_second, other_group],
+			)
+		)
+
+		self.assertEqual(sorted(d.name for d in items), sorted([in_first, in_second]))

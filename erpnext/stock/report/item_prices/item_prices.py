@@ -41,6 +41,8 @@ def execute(filters=None):
 			]
 		)
 
+	# @dokos: bar chart of purchase vs valuation vs buying price list rate; upstream returns
+	# (columns, data) only
 	return (
 		columns,
 		data,
@@ -93,6 +95,8 @@ def get_item_details(filters):
 	elif filters.get("items") == "Disabled Items only":
 		query = query.where(item.disabled == 1)
 
+	# @dokos: "Stock Items Only" filter (item_prices.js) -- upstream has no such filter, so
+	# ports anchoring on this spot overwrite it (upstream PR #59463 / MR !12106)
 	if filters.get("stock_items") == 1:
 		query = query.where(item.is_stock_item == 1)
 
@@ -141,6 +145,7 @@ def get_price_list():
 
 		if d.price:
 			rate[d.item_code]["Buying" if d.buying else "Selling"].append(d.price)
+			# @dokos: numeric rate for get_chart_data
 			rate[d.item_code]["Buying_rate" if d.buying else "Selling_rate"] = round(d.price_list_rate, 2)
 
 	item_rate_map = defaultdict(lambda: defaultdict(dict))

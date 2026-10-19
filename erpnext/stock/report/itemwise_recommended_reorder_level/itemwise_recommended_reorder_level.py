@@ -88,6 +88,8 @@ def get_item_info(filters):
 	if brand := filters.get("brand"):
 		query = query.where(item.brand == brand)
 
+	# @dokos: item_group is a MultiSelectList and item_name an item list (see the .js);
+	# upstream reads a single item group string
 	if groups := filters.get("item_group"):
 		if isinstance(groups, str):
 			groups = [groups]
