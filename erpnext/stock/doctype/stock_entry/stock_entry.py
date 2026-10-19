@@ -535,8 +535,8 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			item.validate_and_update_item_details(item_details, self.company, self.purpose)
 
-			if self.purpose in ["Subcontracting Delivery", "Subcontracting Return"]:
-				item.expense_account = frappe.get_value("Company", self.company, "default_expense_account")
+			if self.purpose == "Manufacture":
+				item.set("expense_account", item_details.get("expense_account"))
 
 	def validate_fg_completed_qty(self):
 		if self.purpose != "Manufacture" or not self.from_bom:
@@ -636,18 +636,12 @@ class StockEntry(StockController, SubcontractingInwardController):
 		for d in self.get("items"):
 			d.set_actual_qty(self.posting_date, self.posting_time)
 
-			if (
-				self.purpose not in ["Material Issue", "Subcontracting Delivery", "Subcontracting Return"]
-				and acc_details.account_type == "Cost of Goods Sold"
-			):
-				frappe.msgprint(
-					_(
-						"At row #{0}: you have selected the Difference Account {1}, which is a Cost of Goods Sold type account. Please select a different account"
-					).format(d.idx, bold(get_link_to_form("Account", d.expense_account))),
-					title=_("Cost of Goods Sold Account in Items Table"),
-					indicator="orange",
-					alert=1,
-				)
+	@frappe.whitelist()
+	def get_stock_and_rate(self):
+		self.set_work_order_details()
+		self.set_transfer_qty()
+		self.set_actual_qty()
+		self.calculate_rate_and_amount()
 
 	def calculate_rate_and_amount(self, reset_outgoing_rate=True, raise_error_if_no_rate=True):
 		self.set_basic_rate(reset_outgoing_rate, raise_error_if_no_rate)
