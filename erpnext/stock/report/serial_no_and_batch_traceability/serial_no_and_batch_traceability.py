@@ -255,24 +255,30 @@ class ReportData:
 				if material.fg_serial_no and material.fg_serial_no != sabb_data.serial_no:
 					continue
 
-			# Recursive: batch has sub-components
-			if material.serial_no or material.batch_no:
-				self.set_backward_data_for_component(sabb_data, material)
-			else:
-				sub_key = (material.item_code, material.name)
-				if sub_key not in sabb_data.raw_materials:
-					sabb_data.raw_materials[sub_key] = frappe._dict(
-						{
-							"item_code": material.item_code,
-							"item_name": material.item_name,
-							"qty": material.qty or material.quantity,
-							"warehouse": material.warehouse,
-						}
-					)
+				if material.fg_batch_no and material.fg_batch_no != sabb_data.batch_no:
+					continue
+
+				# Recursive: batch has sub-components
+				if material.serial_no or material.batch_no:
+					# @dokos: pass the recursion path down so the cycle guard above sees it
+					self.set_backward_data_for_component(sabb_data, material, visited)
+				else:
+					sub_key = (material.item_code, material.name)
+					if sub_key not in sabb_data.raw_materials:
+						sabb_data.raw_materials[sub_key] = frappe._dict(
+							{
+								"item_code": material.item_code,
+								"item_name": material.item_name,
+								"qty": material.qty or material.quantity,
+								"warehouse": material.warehouse,
+							}
+						)
+		finally:
+			visited.discard(node_key)
 
 		return sabb_data
 
-	def set_backward_data_for_component(self, sabb_data, material):
+	def set_backward_data_for_component(self, sabb_data, material, visited=None):
 		value = material.serial_no or material.batch_no
 		key = (material.item_code, material.reference_name, material.name, value)
 		if key not in sabb_data.raw_materials:
@@ -283,7 +289,7 @@ class ReportData:
 		produced_qty = sum(abs(flt(details.qty)) for details in sources)
 		for details in sources:
 			share = abs(flt(details.qty)) / produced_qty if produced_qty else 1 / len(sources)
-			self.set_backward_data(details, flt(material.qty) * share)
+			self.set_backward_data(details, flt(material.qty) * share, visited)
 
 	def get_component_sources(self, value):
 		details = self.get_serial_no_batches(value)

@@ -6,6 +6,7 @@ from frappe.utils import add_days, today
 
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
+from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.doctype.warehouse.warehouse import get_warehouses_based_on_account
 from erpnext.stock.report.stock_and_account_value_comparison.stock_and_account_value_comparison import (
@@ -238,11 +239,6 @@ class TestStockAndAccountValueComparison(ERPNextTestSuite):
 
 		riv.repost_only_accounting_ledgers = 0
 		riv.validate_repost_only_accounting_ledgers()
-
-	def run_report(self, **extra):
-		filters = {"company": PI_COMPANY, "as_on_date": "2026-12-31"}
-		filters.update(extra)
-		return execute(frappe._dict(filters))[1]
 
 	def test_blank_as_on_date_reports_up_to_today(self):
 		warehouse = create_warehouse("_Test SAVC Blank Date WH", company=PI_COMPANY)

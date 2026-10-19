@@ -6,7 +6,6 @@ from datetime import date
 
 import frappe
 from frappe import _
-from frappe.query_builder.functions import Min
 from frappe.utils import create_batch, get_datetime, get_link_to_form, getdate, parse_json, today
 
 import erpnext
