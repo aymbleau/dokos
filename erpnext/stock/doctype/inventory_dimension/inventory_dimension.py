@@ -256,6 +256,10 @@ class InventoryDimension(Document):
 				and not field_exists(dt, self.target_fieldname)
 			):
 				dimension_field = dimension_fields[1].copy()
+				# @dokos: v5 still puts reqd/mandatory_depends_on on the dimension custom fields
+				# (upstream v16 enforces them server-side), so the ledger copy must clear them.
+				dimension_field["mandatory_depends_on"] = ""
+				dimension_field["reqd"] = 0
 				dimension_field["fieldname"] = self.target_fieldname
 				custom_fields[dt] = dimension_field
 

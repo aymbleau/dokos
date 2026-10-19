@@ -14,7 +14,6 @@ from erpnext.stock.doctype.inventory_dimension.inventory_dimension import (
 	DoNotChangeError,
 	delete_dimension,
 	get_evaluated_inventory_dimension,
-	get_inventory_dimensions,
 )
 from erpnext.stock.doctype.item.test_item import create_item, make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
@@ -301,7 +300,7 @@ class TestInventoryDimension(ERPNextTestSuite):
 					get_evaluated_inventory_dimension(row, frappe._dict(actual_qty=qty)), expected
 				)
 
-	def test_check_mandatory_depends_on_backend(self):
+	def test_check_mandatory_depends_on_dimensions(self):
 		doc = create_inventory_dimension(
 			reference_document="Pallet",
 			type_of_transaction="Outward",
