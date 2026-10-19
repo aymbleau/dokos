@@ -98,6 +98,13 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   bundle); both sum only the pending batch qty across reservations (upstream
   #60482 landed in the controller copy only)                           -> HERE
   (TestDokosInwardReservedBatchQty)
+- the controller keeps the whitelisted get_stock_and_rate behind the
+  "Update Rate and Availability" button; StockEntryDetail owns the
+  Subcontracting Delivery / Return expense-account rule, and the reserved
+  serial/batch lookup used by StockEntrySABB (get_reserved_materials) lives in
+  stock_reservation_entry (upstream #60457 / MR !13384 pasted upstream's
+  StockEntry.validate_item body over them)                            -> HERE
+  (TestDokosStockEntrySubcontractingReturnPort)
 
 Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
 type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
@@ -11327,3 +11334,41 @@ class TestDokosReorderLevelMultiFilters(ERPNextTestSuite):
 		)
 
 		self.assertEqual(sorted(d.name for d in items), sorted([in_first, in_second]))
+
+
+class TestDokosStockEntrySubcontractingReturnPort(ERPNextTestSuite):
+	"""@dokos: upstream #60457 books a Subcontracting Return to the company's default expense
+	account in ``StockEntry.validate_item`` and ``validate_difference_account``. On v5-dev both
+	rules live on ``StockEntryDetail`` (dokos!9526), so -Xtheirs pasted upstream's lines over
+	whatever sat at the same spot in ``stock_entry.py``: the Manufacture expense-account copy
+	and the whitelisted ``get_stock_and_rate`` (the "Update Rate and Availability" button),
+	with ``acc_details`` / ``bold`` left undefined. The same port's tail hunk deleted
+	``get_reserved_materials`` from ``stock_reservation_entry``, which v5-dev's
+	``StockEntrySABB`` imports at runtime (MR !13384)."""
+
+	def test_update_rate_and_availability_button_method_exists(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		method = vars(StockEntry).get("get_stock_and_rate")
+		self.assertIsNotNone(method, "StockEntry.get_stock_and_rate is gone: the Desk button calls it")
+		self.assertIn(method, frappe.whitelisted)
+
+	def test_subcontracting_return_row_takes_the_default_expense_account(self):
+		from erpnext.stock.doctype.stock_entry_detail.stock_entry_detail import StockEntryDetail
+
+		row = frappe.new_doc("Stock Entry Detail")
+		row.update({"qty": 1, "item_code": "_Test Item", "expense_account": "Stock Adjustment - _TC"})
+		item_details = frappe._dict(is_stock_item=1, stock_uom="Nos", conversion_factor=1)
+
+		with patch.object(frappe, "get_value", return_value="Cost of Goods Sold - _TC"):
+			StockEntryDetail.validate_and_update_item_details(
+				row, item_details, "_Test Company", "Subcontracting Return"
+			)
+
+		self.assertEqual(row.expense_account, "Cost of Goods Sold - _TC")
+
+	def test_reserved_materials_lookup_stays_in_stock_reservation_entry(self):
+		# StockEntrySABB imports it inside a method, so only an import shows the break
+		from erpnext.stock.doctype.stock_reservation_entry import stock_reservation_entry
+
+		self.assertTrue(callable(getattr(stock_reservation_entry, "get_reserved_materials", None)))
