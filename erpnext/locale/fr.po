@@ -80112,8 +80112,8 @@ msgstr "Les quantités totales terminées ({0}), de perte de processus ({1}) et 
 #. Label of the total_consumed_material_cost (Currency) field in DocType
 #. 'Project'
 #: erpnext/projects/doctype/project/project.json
-msgid "Total Consumed Material Cost (via Stock Entry)"
-msgstr "Coût total des matières consommées (via les écritures de stock)"
+msgid "Total Consumed Material Cost"
+msgstr "Coût total des matières consommées"
 
 #: erpnext/setup/doctype/sales_person/sales_person.js:17
 #, python-brace-format

@@ -942,11 +942,11 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		pi1 = make_purchase_invoice(item_code="_Test Non Stock Item", qty=10, project=project.name)
 		self.assertEqual(frappe.db.get_value("Project", project.name, "total_purchase_cost"), 15500)
 
-		pi1.reload()
+		pi1.reload()  # @dokos
 		pi1.cancel()
 		self.assertEqual(frappe.db.get_value("Project", project.name, "total_purchase_cost"), 15000)
 
-		pi.reload()
+		pi.reload()  # @dokos
 		pi.cancel()
 		self.assertEqual(frappe.db.get_value("Project", project.name, "total_purchase_cost"), 0)
 

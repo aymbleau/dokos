@@ -819,6 +819,15 @@ Quality Inspection selection dialog (erpnext/public/js/controllers/transaction.j
 - primary_action keeps `selected` + the empty-selection guard + `values.items || []`; the
   -Xtheirs port renamed it to `selected_data` while frappe.call still passed `selected`
                                       -> inline // @dokos in erpnext/public/js/controllers/transaction.js
+
+Project material cost (upstream PR #60747 port, MR !13344)
+- Stock Entry on_submit / on_cancel call only methods StockEntry has: the port added
+  upstream's self.update_transferred_qty(), which lives on the v5-dev purpose handler
+  (stock_entry_handler.material_transfer), so every submit raised AttributeError
+                                                                             -> HERE (TestDokosProjectMaterialCostPort)
+- repost_gl_entries still adds the Sales Invoices billed after a Delivery Note when the
+  company books "stock delivered but not billed"; the port's get_reposted_vouchers dropped it
+                                                                             -> HERE (TestDokosProjectMaterialCostPort)
 """
 
 import ast
@@ -11091,3 +11100,70 @@ class TestDokosSubscriptionPlanPort(ERPNextTestSuite):
 					self.assertTrue(
 						name in module_ns or hasattr(builtins, name), f"{attr.__name__} uses unbound {name}"
 					)
+
+
+class TestDokosProjectMaterialCostPort(ERPNextTestSuite):
+	"""@dokos: the PR #60747 port (MR !13344) moved the project cost refresh into the stock
+	controller and the reposted voucher lookup into get_reposted_vouchers."""
+
+	def test_stock_entry_hooks_call_defined_methods(self):
+		import ast
+		import inspect
+		import textwrap
+
+		from erpnext.stock.doctype.stock_entry import stock_entry
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		# attributes set on the instance (e.g. purpose_cls) are not class methods
+		instance_attrs = {
+			target.attr
+			for node in ast.walk(ast.parse(inspect.getsource(stock_entry)))
+			if isinstance(node, ast.Assign)
+			for target in node.targets
+			if isinstance(target, ast.Attribute)
+			and isinstance(target.value, ast.Name)
+			and target.value.id == "self"
+		}
+		for hook in ("on_submit", "on_cancel"):
+			tree = ast.parse(textwrap.dedent(inspect.getsource(getattr(StockEntry, hook))))
+			for node in ast.walk(tree):
+				if (
+					isinstance(node, ast.Call)
+					and isinstance(node.func, ast.Attribute)
+					and isinstance(node.func.value, ast.Name)
+					and node.func.value.id == "self"
+					and node.func.attr not in instance_attrs
+				):
+					self.assertTrue(
+						hasattr(StockEntry, node.func.attr),
+						f"StockEntry.{hook} calls self.{node.func.attr}()",
+					)
+
+	def test_repost_gl_entries_adds_post_delivery_billed_invoices(self):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.repost_item_valuation import repost_item_valuation as riv
+
+		doc = frappe._dict(
+			company="_Test Company",
+			repost_only_accounting_ledgers=0,
+			based_on="Item and Warehouse",
+			posting_date="2026-01-01",
+		)
+		vouchers = [("Delivery Note", "_Test DN")]
+
+		def add_invoice(transactions):
+			transactions.append(("Sales Invoice", "_Test SI"))
+
+		with (
+			patch("erpnext.is_perpetual_inventory_enabled", return_value=1),
+			patch.object(frappe, "get_cached_value", return_value=1),
+			patch.object(frappe.db, "get_single_value", return_value=0),
+			patch.object(riv, "_update_post_delivery_billed_vouchers", side_effect=add_invoice),
+			patch.object(riv, "repost_gle_for_stock_vouchers") as repost_gle,
+		):
+			riv.repost_gl_entries(doc, vouchers)
+
+		self.assertIn(("Sales Invoice", "_Test SI"), repost_gle.call_args.args[0])
+		# the caller reuses its list to refresh project costs
+		self.assertEqual(vouchers, [("Delivery Note", "_Test DN")])
