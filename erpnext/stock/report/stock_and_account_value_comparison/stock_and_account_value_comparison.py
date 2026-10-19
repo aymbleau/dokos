@@ -6,7 +6,7 @@ from datetime import date
 
 import frappe
 from frappe import _
-from frappe.utils import create_batch, get_datetime, get_link_to_form, getdate, parse_json
+from frappe.utils import create_batch, get_datetime, get_link_to_form, getdate, parse_json, today
 
 import erpnext
 from erpnext.accounts.utils import get_currency_precision, get_stock_accounts
@@ -20,6 +20,7 @@ def execute(filters=None):
 			_("Perpetual inventory required for the company {0} to view this report.").format(filters.company)
 		)
 
+	filters.as_on_date = filters.get("as_on_date") or today()
 	data = get_data(filters)
 	columns = get_columns(filters)
 

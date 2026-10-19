@@ -6,6 +6,7 @@ from frappe.utils import add_days, today
 
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
+from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 from erpnext.stock.doctype.warehouse.warehouse import get_warehouses_based_on_account
 from erpnext.stock.report.stock_and_account_value_comparison.stock_and_account_value_comparison import (
@@ -238,3 +239,21 @@ class TestStockAndAccountValueComparison(ERPNextTestSuite):
 
 		riv.repost_only_accounting_ledgers = 0
 		riv.validate_repost_only_accounting_ledgers()
+
+	def test_blank_as_on_date_reports_up_to_today(self):
+		warehouse = create_warehouse("_Test SAVC Blank Date WH", company=PI_COMPANY)
+		account = frappe.get_value("Warehouse", warehouse, "account")
+		receipt = make_stock_entry(
+			item_code="_Test Item", to_warehouse=warehouse, qty=2, rate=100, company=PI_COMPANY
+		)
+		frappe.db.set_value(
+			"GL Entry",
+			{"voucher_no": receipt.name, "account": account, "is_cancelled": 0},
+			"debit_in_account_currency",
+			150,
+			update_modified=False,
+		)
+
+		rows = execute(frappe._dict(company=PI_COMPANY, account=account, as_on_date=None))[1]
+
+		self.assertEqual([row["voucher_no"] for row in rows], [receipt.name])
