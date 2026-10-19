@@ -2511,6 +2511,10 @@ msgstr "Filtre de compte non défini !"
 msgid "Account for Change Amount"
 msgstr "Compte de rendu de monnaie"
 
+#: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.js:65
+msgid "Account for Return Entries"
+msgstr "Prendre en compte les retours"
+
 #: erpnext/setup/doctype/company/company.js:614
 msgid "Account for asset depreciation expenses."
 msgstr "Compte de dotations aux amortissements par défaut"
