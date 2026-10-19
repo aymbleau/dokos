@@ -609,7 +609,8 @@ BOM Stock Analysis (erpnext/manufacturing/report/bom_stock_analysis/bom_stock_an
 - get_bom_data LEFT JOINs a per-item pre-aggregated, warehouse-filtered Bin
   subquery (never the raw Bin), so Sum(qty_consumed_per_unit) is not multiplied
   by the bin count; PR#59126 (v5 backport of #59116) swapped it back to a raw
-  Bin join + ExistsCriterion                                                   -> HERE (TestDokosBomStockAnalysis)
+  Bin join + ExistsCriterion; PR#61381 (#60974) moved it to get_stock_qty_by_item
+  and dropped the ExistsCriterion import (NameError with a warehouse filter)   -> HERE (TestDokosBomStockAnalysis)
 
 Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.py)
 - validate() keeps the dokos branches: non-Selling rules drop shipping_taxes, "Fixed" /
@@ -8904,20 +8905,24 @@ class TestDokosBomStockAnalysis(ERPNextTestSuite):
 	undefined (mode A: ``NameError``). The dokos LEFT JOIN on the already warehouse-filtered
 	subquery keeps unstocked components visible, which is all #59116 asks for.
 
-	Mirrors develop's guard, which reads ``get_stock_qty_by_item`` too -- v5-dev keeps the
-	subquery inline in ``get_bom_data``."""
+	The v5 backport of upstream #60974 (PR #61381) moved the grouped subquery to
+	``get_stock_qty_by_item`` (upstream adopted the pre-aggregation) and filtered warehouses with
+	``ExistsCriterion`` again, without importing it: ``NameError`` on the warehouse-filtered path
+	only (mode A), and the ``# @dokos`` marker dropped. The assertions read both functions, so the
+	pre-aggregation may keep moving between them without going stale (as on develop)."""
 
 	def test_get_bom_data_preaggregates_bin(self):
 		import inspect
 
 		from erpnext.manufacturing.report.bom_stock_analysis import bom_stock_analysis
 
-		src = inspect.getsource(bom_stock_analysis.get_bom_data)
-		self.assertIn("Sum(bin.actual_qty)", src)
-		self.assertIn(".groupby(bin.item_code)", src)
-		self.assertIn(".left_join(bin_subquery)", src)
-		self.assertNotIn(".left_join(bin)", src)
-		self.assertNotIn(".join(bin)", src)
+		stock_src = inspect.getsource(bom_stock_analysis.get_stock_qty_by_item)
+		bom_src = inspect.getsource(bom_stock_analysis.get_bom_data)
+		self.assertIn("Sum(bin.actual_qty)", stock_src)
+		self.assertIn(".groupby(bin.item_code)", stock_src)
+		self.assertIn("get_stock_qty_by_item(filters)", bom_src)
+		self.assertNotIn(".left_join(bin)", bom_src)
+		self.assertNotIn(".join(bin)", bom_src)
 
 	def test_get_bom_data_runs_with_and_without_a_warehouse_filter(self):
 		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
