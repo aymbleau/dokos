@@ -1607,7 +1607,7 @@ def get_stock_balance_for(
 	batch_no: str | None = None,
 	with_valuation_rate: bool = True,
 	inventory_dimensions_dict: dict | None = None,
-	row: str | dict | None = None,
+	row: StockReconciliationItem | str | dict | None = None,
 	company: str | None = None,
 ):
 	frappe.has_permission("Stock Reconciliation", "write", throw=True)
