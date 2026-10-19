@@ -122,7 +122,8 @@ class TestStockLedgerReeport(ERPNextTestSuite):
 			qty=1,
 			basic_rate=100,
 			posting_date=today(),
-			posting_time="11:00:00",  # @dokos: after the 10:30 opening stock, whatever the CI clock
+			posting_time="11:00:00",
+			set_posting_time=1,
 		)
 
 		filters = self.filters.copy()
