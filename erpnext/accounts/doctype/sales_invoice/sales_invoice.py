@@ -493,8 +493,7 @@ class SalesInvoice(SellingController):
 		if not self.is_return:
 			FixedAssetService(self).process_asset_depreciation()
 
-		self.render_remarks()  # @dokos
-
+		FixedAssetService(self).set_asset_disposal_values()
 		self.make_gl_entries()
 
 		if self.is_return:
