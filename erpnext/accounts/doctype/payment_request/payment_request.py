@@ -148,6 +148,7 @@ class PaymentRequest(Document):
 		if not self.flags.ignore_permissions:
 			ref_doc.check_permission("read")
 		self.validate_reference_company(ref_doc)
+		self.validate_print_format()
 		self.validate_against_payment_reference()
 		self.validate_payment_request_amount(ref_doc)
 		if self.payment_request_type == "Inward":
@@ -199,6 +200,34 @@ class PaymentRequest(Document):
 	def validate_reference_document(self):
 		if not self.reference_doctype or not self.reference_name:
 			frappe.throw(_("To create a Payment Request reference document is required"))
+
+		if self.reference_doctype not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
+			frappe.throw(
+				_("Payment Requests cannot be created against: {0}").format(
+					frappe.bold(self.reference_doctype)
+				)
+			)
+
+	def validate_print_format(self):
+		if not self.print_format or self.print_format == "Standard":
+			return
+
+		# @dokos: subscription billing passes the subscription's "Invoice Print Format", which
+		# can be a Sales Invoice format on a request against the subscription's Sales Order.
+		# Rejecting it would stop the scheduler from billing the subscription. Only the value
+		# saved on the subscription is trusted, so a caller cannot use this to skip the check.
+		if self.subscription and self.print_format == frappe.db.get_value(
+			"Subscription", self.subscription, "print_format"
+		):
+			return
+
+		if frappe.db.get_value("Print Format", self.print_format, "doc_type") != self.reference_doctype:
+			frappe.throw(
+				_("Print Format {0} is not valid for {1}").format(
+					frappe.bold(self.print_format), _(self.reference_doctype)
+				),
+				title=_("Invalid Print Format"),
+			)
 
 	def validate_reference_company(self, ref_doc):
 		if self.company != ref_doc.company:
@@ -972,6 +1001,11 @@ class PaymentRequest(Document):
 
 	@frappe.whitelist(methods=["POST"])
 	def resend_payment_email(self):
+		# the caller can supply this document's values, so only the saved ones are trusted
+		self.reload()
+		self.check_permission("email")
+		frappe.has_permission(self.reference_doctype, "read", self.reference_name, throw=True)
+
 		# @dokos: the upstream guard also required `payment_request_type == "Inward"` and
 		# rejected the "Initiated" status. Dokos exposes the resend action on outward requests
 		# and on initiated ones (see payment_request.js and public/js/accounts/payment_collection.js),
