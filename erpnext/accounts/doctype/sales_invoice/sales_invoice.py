@@ -763,6 +763,7 @@ class SalesInvoice(SellingController):
 			"Payment Ledger Entry",
 			"Archived Document",
 			"Serial and Batch Bundle",
+			"Quality Inspection",
 			"Tax Withholding Entry",
 		)
 
