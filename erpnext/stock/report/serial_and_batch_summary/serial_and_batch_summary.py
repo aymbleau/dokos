@@ -200,7 +200,7 @@ def get_voucher_type(doctype: Any, txt: str, searchfield: Any, start: int, page_
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_serial_nos(doctype, txt, searchfield, start, page_len, filters):
+def get_serial_nos(doctype: Any, txt: str, searchfield: Any, start: int, page_len: int, filters: dict):
 	if not has_filter_scope(filters):
 		return []
 
@@ -236,7 +236,7 @@ def get_serial_nos(doctype, txt, searchfield, start, page_len, filters):
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_batch_nos(doctype, txt, searchfield, start, page_len, filters):
+def get_batch_nos(doctype: Any, txt: str, searchfield: Any, start: int, page_len: int, filters: dict):
 	if not has_filter_scope(filters):
 		return []
 

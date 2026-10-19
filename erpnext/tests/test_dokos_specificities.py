@@ -144,6 +144,9 @@ Subscription
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 - generate_invoice gates submit() on submit_invoice (draft opt-out) -> HERE (TestDokosSubscriptionEngine)
+- Subscription Plan has no ERPNext plan pricing (get_plan_rate stays commented,
+  no billing_interval_count validate; PR #61074 port re-added both)  -> HERE (TestDokosSubscriptionPlanPort)
+- Serial and Batch Summary search helpers keep their whitelist type hints  -> HERE (TestDokosSubscriptionPlanPort)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
                                                             -> HERE (TestDokosCustomerStatus)
@@ -11046,3 +11049,24 @@ class TestDokosPaymentRequestPrintFormatPort(ERPNextTestSuite):
 		with patch.object(frappe.db, "get_value", side_effect=self._get_value(None)):
 			with self.assertRaises(frappe.ValidationError):
 				self._doc(subscription=None).validate_print_format()
+
+
+class TestDokosSubscriptionPlanPort(ERPNextTestSuite):
+	"""@dokos: the PR #61074 backport (MR !13325) put ERPNext's plan pricing back on Subscription Plan."""
+
+	def test_subscription_plan_keeps_the_dokos_shape(self):
+		from erpnext.accounts.doctype.subscription_plan import subscription_plan
+
+		# Dokos prices plans through Subscription Plan Detail rows (SubscriptionPlansManager);
+		# the plan has no price_determination / cost / billing_interval_count fields, so the
+		# upstream helper and validate crash on import and on every save.
+		self.assertFalse(hasattr(subscription_plan, "get_plan_rate"))
+		self.assertFalse(hasattr(subscription_plan.SubscriptionPlan, "validate_interval_count"))
+
+	def test_serial_and_batch_search_helpers_keep_type_hints(self):
+		from erpnext.stock.report.serial_and_batch_summary import serial_and_batch_summary
+
+		# the backport took upstream's untyped signatures, which turns off frappe's whitelist
+		# type validation for these endpoints
+		for method in (serial_and_batch_summary.get_serial_nos, serial_and_batch_summary.get_batch_nos):
+			self.assertIs(method.__annotations__.get("filters"), dict)
