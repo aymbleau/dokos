@@ -145,9 +145,10 @@ class TestProcessLossReport(ERPNextTestSuite):
 		job_card_tests = TestJobCard()
 		wo_order = job_card_tests.make_semi_fg_work_order("_Test PLR")
 		job_card = job_card_tests.get_semi_fg_job_card(wo_order, "_Test PLR Op A")
+		# a past time log: a log on today can overlap the slot that capacity planning gives to Op B
 		job_card.append(
 			"time_logs",
-			{"from_time": f"{nowdate()} 08:00:00", "to_time": f"{nowdate()} 09:00:00", "completed_qty": 3},
+			{"from_time": "2024-01-01 08:00:00", "to_time": "2024-01-01 09:00:00", "completed_qty": 3},
 		)
 		job_card.pending_qty = 0
 		job_card.process_loss_qty = 2
