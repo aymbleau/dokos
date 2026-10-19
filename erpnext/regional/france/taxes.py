@@ -50,8 +50,7 @@ def update_itemised_tax_data(doc):
 		# First check if tax rate is present
 		# If not then look up in item_wise_tax_detail
 		if item_tax_rate:
-			for tax in item_tax_rate:
-				tax_rate += tax.get("rate") or 0.0  # Rate can be None
+			tax_rate += _sum_item_tax_rates(item_tax_rate)
 
 		elif row.item_code and valid_itemised_tax.get(row.item_code):
 			tax_rate = sum(
@@ -116,6 +115,20 @@ def get_itemised_tax_breakup_taxes(doc):
 	)
 
 	return [tax for tax in taxes if tax.account_head in vat_accounts]
+
+
+def _sum_item_tax_rates(item_tax_rate):
+	"""Sum the rates of an item_tax_rate value.
+
+	Accepts the France list format ([{"rate": ...}]) and the standard ERPNext
+	format ({account: rate}). Rates may be stored as strings, and None is 0.
+	"""
+	if isinstance(item_tax_rate, dict):
+		rates = item_tax_rate.values()
+	else:
+		rates = [tax.get("rate") for tax in item_tax_rate if isinstance(tax, dict)]
+
+	return sum(flt(rate) for rate in rates)
 
 
 def warn_missing_item_tax_coverage(doc) -> None:
