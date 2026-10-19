@@ -31514,6 +31514,10 @@ msgstr "La date de début et la date de fin sont obligatoires"
 msgid "From Date and To Date lie in different Fiscal Year"
 msgstr "De la date et de la date correspondent à un exercice différent"
 
+#: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:18
+msgid "From Date cannot be after To Date"
+msgstr "La date de début ne peut pas être postérieure à la date de fin"
+
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.js:194
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:1233
 #: erpnext/accounts/report/trial_balance/trial_balance.py:65
@@ -55881,6 +55885,10 @@ msgstr "Prix indépendant d'une unité de mesure"
 msgid "Price Per Unit ({0})"
 msgstr "Prix par unité ({0})"
 
+#: erpnext/stock/report/item_price_stock/item_price_stock.py:84
+msgid "Price UOM"
+msgstr "UdM du prix"
+
 #: erpnext/public/js/utils/item_pricing_dashboard.js:417
 msgid "Price deleted"
 msgstr "Prix supprimé"
@@ -62964,6 +62972,10 @@ msgstr "Qté Demandée"
 msgid "Requested Qty: Quantity requested for purchase, but not ordered."
 msgstr "Qté demandée: Quantité à acheter, mais non commandée"
 
+#: erpnext/stock/report/item_shortage_report/item_shortage_report.py:121
+msgid "Requested Quantity"
+msgstr "Quantité demandée"
+
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.py:46
 msgid "Requesting Site"
 msgstr "Site demandeur"
@@ -63256,6 +63268,14 @@ msgstr "Quantité réservée"
 #: erpnext/stock/report/item_shortage_report/item_shortage_report.py:123
 msgid "Reserved Quantity for Production"
 msgstr "Quantité réservée pour la production"
+
+#: erpnext/stock/report/item_shortage_report/item_shortage_report.py:156
+msgid "Reserved Quantity for Production Plan"
+msgstr "Quantité réservée pour le plan de production"
+
+#: erpnext/stock/report/item_shortage_report/item_shortage_report.py:149
+msgid "Reserved Quantity for Subcontracting"
+msgstr "Quantité réservée pour la sous-traitance"
 
 #: erpnext/stock/stock_ledger.py:2354
 msgid "Reserved Serial No."
@@ -68557,6 +68577,10 @@ msgstr "Sélectionnez le type de paiement correspondant à votre paiement: Avez-
 #: erpnext/manufacturing/doctype/bom/bom.js:1011
 msgid "Select the raw materials (Items) required to manufacture the Item"
 msgstr "Sélectionnez les matières premières (articles) nécessaires à la fabrication de l'article."
+
+#: erpnext/stock/report/incorrect_stock_value_report/incorrect_stock_value_report.py:23
+msgid "Select the stock Account to compare with the stock value"
+msgstr "Sélectionnez le compte de stock à comparer avec la valeur du stock"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2028
 msgid "Select the transactions linked to this payment and allocate the amount corresponding to each of them. <i>Eg. A payment of 1000€ can be allocated to two invoices of 800€ and 200€.</i>"
