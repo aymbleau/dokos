@@ -6,7 +6,7 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.query_builder.functions import IfNull, Sum
-from frappe.utils import flt
+from frappe.utils import flt, today
 
 
 def execute(filters=None):
@@ -41,6 +41,8 @@ def execute(filters=None):
 			]
 		)
 
+	# @dokos: bar chart of purchase vs valuation vs buying price list rate; upstream returns
+	# (columns, data) only
 	return (
 		columns,
 		data,
@@ -93,6 +95,8 @@ def get_item_details(filters):
 	elif filters.get("items") == "Disabled Items only":
 		query = query.where(item.disabled == 1)
 
+	# @dokos: "Stock Items Only" filter (item_prices.js) -- upstream has no such filter, so
+	# ports anchoring on this spot overwrite it (upstream PR #59463 / MR !12106)
 	if filters.get("stock_items") == 1:
 		query = query.where(item.is_stock_item == 1)
 
@@ -122,15 +126,26 @@ def get_price_list():
 			(IfNull(cu.symbol, ip.currency)).as_("currency"),
 			ip.price_list_rate,
 			ip.price_list,
+			ip.uom,
+			ip.customer,
+			ip.supplier,
+			ip.batch_no,
 		)
-		.where((ip.price_list == pl.name) & (pl.currency == cu.name) & (pl.enabled == 1))
+		.where(
+			(ip.price_list == pl.name)
+			& (pl.currency == cu.name)
+			& (pl.enabled == 1)
+			& (ip.valid_from.isnull() | (ip.valid_from <= today()))
+			& (ip.valid_upto.isnull() | (ip.valid_upto >= today()))
+		)
 	).run(as_dict=True)
 
 	for d in price_list:
-		d.update({"price": f"{d.currency} {round(d.price_list_rate, 2)} - {d.price_list}"})
+		d.price = get_price_label(d)
 
 		if d.price:
 			rate[d.item_code]["Buying" if d.buying else "Selling"].append(d.price)
+			# @dokos: numeric rate for get_chart_data
 			rate[d.item_code]["Buying_rate" if d.buying else "Selling_rate"] = round(d.price_list_rate, 2)
 
 	item_rate_map = defaultdict(lambda: defaultdict(dict))
@@ -143,6 +158,17 @@ def get_price_list():
 				item_rate_map[item][key] = rate[item].get(key, 0)
 
 	return item_rate_map
+
+
+def get_price_label(price):
+	label = f"{price.currency} {round(price.price_list_rate, 2)} - {price.price_list}"
+	if price.uom:
+		label += f" / {price.uom}"
+
+	if details := [value for value in (price.customer, price.supplier, price.batch_no) if value]:
+		label += f" ({', '.join(details)})"
+
+	return label
 
 
 def get_last_purchase_rate():
@@ -163,25 +189,36 @@ def get_last_purchase_rate():
 				.select(
 					po_item.item_code,
 					po.transaction_date.as_("posting_date"),
-					po_item.base_rate,
+					(po_item.base_rate / po_item.conversion_factor).as_("base_rate"),
+					po_item.creation,
 				)
 				.where((po.name == po_item.parent) & (po.docstatus == 1))
 			)
 			+ (
 				frappe.qb.from_(pr)
 				.from_(pr_item)
-				.select(pr_item.item_code, pr.posting_date, pr_item.base_rate)
+				.select(
+					pr_item.item_code,
+					pr.posting_date,
+					(pr_item.base_rate / pr_item.conversion_factor).as_("base_rate"),
+					pr_item.creation,
+				)
 				.where((pr.name == pr_item.parent) & (pr.docstatus == 1))
 			)
 			+ (
 				frappe.qb.from_(pi)
 				.from_(pi_item)
-				.select(pi_item.item_code, pi.posting_date, pi_item.base_rate)
+				.select(
+					pi_item.item_code,
+					pi.posting_date,
+					(pi_item.base_rate / pi_item.conversion_factor).as_("base_rate"),
+					pi_item.creation,
+				)
 				.where((pi.name == pi_item.parent) & (pi.docstatus == 1) & (pi.update_stock == 1))
 			)
 		)
 		.select("*")
-		.orderby("item_code", "posting_date")
+		.orderby("item_code", "posting_date", "creation")
 	)
 
 	for d in query.run(as_dict=True):
