@@ -181,8 +181,15 @@ class Subscription(Document):
 			flt(self.total) if self.apply_additional_discount == "Net Total" else flt(self.grand_total)
 		)
 
-		if base_amount <= 0:
-			return
+	def is_past_grace_period(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		Returns `True` if the grace period for the `Subscription` has passed
+		"""
+		if not self.current_invoice_is_past_due(posting_date):
+			return False
+
+		grace_period = cint(frappe.get_value("Subscription Settings", None, "grace_period"))
+		return getdate(posting_date) > getdate(add_days(self.current_invoice.due_date, grace_period))
 
 		if self.additional_discount_percentage:
 			self.additional_discount_amount = flt(
@@ -201,7 +208,7 @@ class Subscription(Document):
 		SubscriptionPlansManager(self).set_plans_rates()
 		SubscriptionStateManager(self).set_status()
 
-		self.process_order_and_payment()
+		return getdate(posting_date) > getdate(self.current_invoice.due_date)
 
 		self.set_customer_status()
 		self.run_method("on_process")
