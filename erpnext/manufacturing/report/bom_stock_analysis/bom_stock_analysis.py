@@ -6,8 +6,9 @@ import math
 import frappe
 from frappe import _
 from frappe.query_builder.functions import IfNull, Max, Sum
-from frappe.utils import flt, fmt_money
+from frappe.utils import flt
 from frappe.utils.data import comma_and
+from pypika.terms import ExistsCriterion
 
 
 def execute(filters=None):
@@ -198,6 +199,10 @@ def batch_fetch_purchase_rates(bom_data):
 def get_stock_qty_by_item(filters):
 	bin = frappe.qb.DocType("Bin")
 
+	# @dokos
+	# Pre-aggregate stock per item so the bin join stays 1:1 with the BOM line.
+	# Joining Bin directly would duplicate each BOM line once per warehouse and
+	# multiply Sum(qty_consumed_per_unit) by the number of bins.
 	query = (
 		frappe.qb.from_(bin)
 		.select(bin.item_code, Sum(bin.actual_qty).as_("actual_qty"))
