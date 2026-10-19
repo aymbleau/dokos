@@ -147,6 +147,9 @@ Subscription
 - Subscription Plan has no ERPNext plan pricing (get_plan_rate stays commented,
   no billing_interval_count validate; PR #61074 port re-added both)  -> HERE (TestDokosSubscriptionPlanPort)
 - Serial and Batch Summary search helpers keep their whitelist type hints  -> HERE (TestDokosSubscriptionPlanPort)
+- test_subscription_plan stays the dokos stub: the PR #61055 port re-imported upstream's
+  get_plan_rate tests (NameError on frappe/get_plan_rate); price-list discounts are
+  covered on get_price in test_pricing_rule instead  -> HERE (TestDokosSubscriptionPlanPort)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
                                                             -> HERE (TestDokosCustomerStatus)
@@ -11070,3 +11073,21 @@ class TestDokosSubscriptionPlanPort(ERPNextTestSuite):
 		# type validation for these endpoints
 		for method in (serial_and_batch_summary.get_serial_nos, serial_and_batch_summary.get_batch_nos):
 			self.assertIs(method.__annotations__.get("filters"), dict)
+
+	def test_subscription_plan_tests_reference_bound_names(self):
+		import builtins
+		import dis
+
+		from erpnext.accounts.doctype.subscription_plan import test_subscription_plan
+
+		# PR #61055 (MR !13337) brought back upstream's tests, which call get_plan_rate and
+		# use frappe without importing it: every test errored with NameError.
+		module_ns = vars(test_subscription_plan)
+		for attr in vars(test_subscription_plan.TestSubscriptionPlan).values():
+			code = getattr(attr, "__code__", None)
+			for instruction in dis.get_instructions(code) if code else ():
+				if instruction.opname == "LOAD_GLOBAL":
+					name = instruction.argval
+					self.assertTrue(
+						name in module_ns or hasattr(builtins, name), f"{attr.__name__} uses unbound {name}"
+					)
