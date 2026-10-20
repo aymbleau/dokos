@@ -704,6 +704,9 @@ def get_blanket_orders(doctype: str, txt: str, searchfield: str, start: int, pag
 		)
 		bo_filters.append(["name", "in", parents or [""]])
 
+	if currency := filters.get("currency"):
+		bo_filters.append(["currency", "=", currency])
+
 	return frappe.get_list(
 		"Blanket Order",
 		filters=bo_filters,
