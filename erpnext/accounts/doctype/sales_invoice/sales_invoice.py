@@ -28,7 +28,11 @@ from frappe.utils import (
 from frappe.utils.data import comma_and
 
 import erpnext
-from erpnext.accounts.deferred_revenue import validate_service_stop_date
+from erpnext.accounts.deferred_revenue import (
+	get_already_booked_amount,
+	validate_deferred_revenue_return_cancellation,
+	validate_service_stop_date,
+)
 from erpnext.accounts.doctype.dunning.dunning import (
 	get_invoice_outstanding,
 	get_payment_schedule_outstanding,
@@ -762,6 +766,7 @@ class SalesInvoice(SellingController):
 				)
 
 	def before_cancel(self):
+		validate_deferred_revenue_return_cancellation(self)
 		# check if generated via POS and already included in POS Closing Entry
 		self.check_if_created_using_pos_and_pos_closing_entry_generated()
 		self.check_if_consolidated_invoice()
@@ -2271,15 +2276,7 @@ class SalesInvoice(SellingController):
 				if item.is_fixed_asset and item.asset:
 					self.get_gl_entries_for_fixed_asset(item, gl_entries)
 				else:
-					income_account = (
-						item.income_account
-						if (
-							not item.enable_deferred_revenue
-							or self.is_return
-							or self.get("is_down_payment_invoice")  # @dokos
-						)
-						else item.deferred_revenue_account
-					)
+					income_account = self.get_item_income_account(item)
 
 					amount, base_amount = self.get_amount_and_base_amount(item, enable_discount_accounting)
 
@@ -2288,24 +2285,27 @@ class SalesInvoice(SellingController):
 						remarks = f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Customer")}: {self.customer}'
 
 					account_currency = get_account_currency(income_account)
-					gl_dict = self.get_gl_dict(  # @dokos
-						{
-							"account": income_account,
-							"against": self.customer,
-							"credit": flt(base_amount, item.precision("base_net_amount")),
-							"credit_in_account_currency": (
-								flt(base_amount, item.precision("base_net_amount"))
-								if account_currency == self.company_currency
-								else flt(amount, item.precision("net_amount"))
-							),
-							"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
-							"cost_center": item.cost_center,
-							"project": item.project or self.project,
-							"remarks": remarks,  # @dokos
-							"accounting_journal": self.accounting_journal,  # @dokos
-						},
-						account_currency,
-						item=item,
+					gl_entries.append(
+						self.get_gl_dict(
+							{
+								"account": income_account,
+								"voucher_detail_no": item.name
+								if self.is_return and item.enable_deferred_revenue
+								else None,
+								"against": self.customer,
+								"credit": flt(base_amount, item.precision("base_net_amount")),
+								"credit_in_account_currency": (
+									flt(base_amount, item.precision("base_net_amount"))
+									if account_currency == self.company_currency
+									else flt(amount, item.precision("net_amount"))
+								),
+								"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
+								"cost_center": item.cost_center,
+								"project": item.project or self.project,
+							},
+							account_currency,
+							item=item,
+						)
 					)
 
 					if self.get("is_down_payment_invoice") or self.is_down_payment_return():  # @dokos
@@ -2317,13 +2317,45 @@ class SalesInvoice(SellingController):
 		if cint(self.update_stock) and erpnext.is_perpetual_inventory_enabled(self.company):
 			gl_entries += super().get_gl_entries()
 
-	def is_down_payment_return(self):
-		# @dokos
-		return (
-			self.is_return
-			and self.return_against
-			and frappe.db.get_value("Sales Invoice", self.return_against, "is_down_payment_invoice")
-		)
+	def get_item_income_account(self, item):
+		if not item.enable_deferred_revenue:
+			return item.income_account
+		if not self.is_return:
+			return item.deferred_revenue_account
+		if not self.return_against or not item.sales_invoice_item:
+			return item.income_account
+
+		frappe.db.get_value("Sales Invoice", self.return_against, "name", for_update=True)
+		# Stock reposting composes entries before replacing the existing ledger.
+		if frappe.db.exists(
+			"GL Entry",
+			{
+				"voucher_type": "Sales Invoice",
+				"voucher_no": self.name,
+				"voucher_detail_no": item.name,
+				"account": item.deferred_revenue_account,
+				"is_cancelled": 0,
+			},
+		):
+			return item.deferred_revenue_account
+
+		invoice = frappe.get_cached_doc("Sales Invoice", self.return_against)
+		for original_item in invoice.items:
+			if original_item.name != item.sales_invoice_item:
+				continue
+			if (
+				not original_item.enable_deferred_revenue
+				or original_item.deferred_revenue_account != item.deferred_revenue_account
+			):
+				break
+
+			booked_amount, booked_account_amount = get_already_booked_amount(invoice, original_item)
+			# Keep the existing treatment once recognition has started, including reserved draft journals.
+			if not booked_amount and not booked_account_amount:
+				return original_item.deferred_revenue_account
+			break
+
+		return item.income_account
 
 	def get_gl_entries_for_fixed_asset(self, item, gl_entries):
 		asset = frappe.get_cached_doc("Asset", item.asset)
