@@ -123,21 +123,21 @@ class TestFinancialRatios(ERPNextTestSuite):
 	def make_group_with_ledger(self, group_name, parent_name, account_type, ledger_name):
 		create_account(
 			account_name=group_name,
-			parent_account=f"{parent_name} - {self.abbr}",
+			parent_account=f"{parent_name} - {ABBR}",
 			account_type=account_type,
 			is_group=1,
-			company=self.company,
+			company=COMPANY,
 		)
 		create_account(
 			account_name=ledger_name,
-			parent_account=f"{group_name} - {self.abbr}",
-			company=self.company,
+			parent_account=f"{group_name} - {ABBR}",
+			company=COMPANY,
 		)
 
 	def make_journal_entry(self, debit_account, credit_account, amount, supplier=None):
 		journal_entry = frappe.new_doc("Journal Entry")
 		journal_entry.posting_date = today()
-		journal_entry.company = self.company
+		journal_entry.company = COMPANY
 		for account, debit, credit, party in (
 			(debit_account, amount, 0, None),
 			(credit_account, 0, amount, supplier),
