@@ -1703,6 +1703,10 @@ class TestMaterialRequest(ERPNextTestSuite):
 		)
 
 	def test_manufacture_request_from_sales_order_updates_requested_qty(self):
+		# @dokos: upstream PR #60432 asserts that a submitted Manufacture Material Request
+		# consumes the Sales Order's requested_qty and that a further request is refused.
+		# Dokos disables that tracking (empty status_updater, no update_prevdoc_status on
+		# submit): several MRs can be made against a single SO.
 		from erpnext.selling.doctype.sales_order.sales_order import (
 			make_material_request as make_request_from_so,
 		)
@@ -1714,8 +1718,8 @@ class TestMaterialRequest(ERPNextTestSuite):
 		mr.items[0].schedule_date = today()
 		mr.submit()
 
-		self.assertEqual(frappe.db.get_value("Sales Order Item", so.items[0].name, "requested_qty"), 5)
-		self.assertRaises(frappe.ValidationError, make_request_from_so, so.name)
+		self.assertEqual(frappe.db.get_value("Sales Order Item", so.items[0].name, "requested_qty"), 0)
+		self.assertEqual(make_request_from_so(so.name).items[0].qty, 5)  # @dokos: still allowed
 
 		mr.cancel()
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so.items[0].name, "requested_qty"), 0)
