@@ -87,18 +87,15 @@ class CommonCode(Document):
 		code_column = column_map["code"]
 		description_column = column_map.get("description")
 
-		def get_val(col):
-			return xml_element.get(col) or getattr(xml_element.find(f"./{col}"), "text", None)
-
-		self.common_code = get_val(code_column)
+		self.common_code = get_peppol_value(xml_element, code_column)
 
 		if title_column:
-			self.title = get_val(title_column) or self.common_code
+			self.title = get_peppol_value(xml_element, title_column) or self.common_code
 		else:
 			self.title = self.common_code
 
 		if description_column:
-			self.description = get_val(description_column)
+			self.description = get_peppol_value(xml_element, description_column)
 
 		self.additional_data = etree.tostring(xml_element, encoding="unicode", pretty_print=True)
 
@@ -113,12 +110,17 @@ def import_genericode(code_list: str, file_name: str, column_map: dict, filters:
 	file_doc.check_permission("read")
 	root = parse_genericode_content(file_doc.get_content(encodings=()))
 
-	elements = get_filtered_rows(root, filters or {})
+	is_peppol = root.tag == "participant-identifier-schemes"  # @dokos
+	get_rows = get_filtered_peppol_rows if is_peppol else get_filtered_rows  # @dokos
+	elements = get_rows(root, filters or {})
 	total_elements = len(elements)
 	for i, xml_element in enumerate(elements, start=1):
 		code = get_row_code(xml_element, column_map["code"])
 		common_code = get_common_code(code_list, code)
-		common_code.from_genericode(column_map, xml_element)
+		if is_peppol:  # @dokos
+			common_code.from_peppol(column_map, xml_element)
+		else:
+			common_code.from_genericode(column_map, xml_element)
 		common_code.save()
 		frappe.publish_progress(i / total_elements * 100, title=_("Importing Common Codes"))
 
@@ -126,9 +128,13 @@ def import_genericode(code_list: str, file_name: str, column_map: dict, filters:
 
 
 def get_row_code(xml_element: "etree.Element", code_column: str) -> str:
-	code = getattr(get_simple_value(xml_element, code_column), "text", None)
+	if xml_element.tag == "participant-identifier-scheme":  # @dokos
+		code = get_peppol_value(xml_element, code_column)
+	else:
+		code = getattr(get_simple_value(xml_element, code_column), "text", None)
 	if not code:
-		row_number = int(xml_element.xpath("count(preceding-sibling::Row)")) + 1
+		# @dokos: count the preceding Peppol schemes too, not only genericode rows
+		row_number = int(xml_element.xpath(f"count(preceding-sibling::{xml_element.tag})")) + 1
 		frappe.throw(
 			_("Row {0} has no value in the code column {1}").format(row_number, frappe.bold(code_column))
 		)
@@ -164,6 +170,22 @@ def get_filtered_rows(root: "etree.Element", filters: dict) -> list:
 def get_simple_value(xml_element: "etree.Element", column_ref: str) -> "etree.Element | None":
 	values = xml_element.xpath("./Value[@ColumnRef=$column]/SimpleValue", column=column_ref)
 	return values[0] if values else None
+
+
+def get_filtered_peppol_rows(root: "etree.Element", filters: dict) -> list:  # @dokos
+	"""Return the Peppol schemes whose attribute or child element matches every filter."""
+	conditions, variables = [], {}
+	for i, (column_ref, value) in enumerate(filters.items()):
+		conditions.append(f"(@*[name()=$column{i}]=$value{i} or *[name()=$column{i}]=$value{i})")
+		variables.update({f"column{i}": column_ref, f"value{i}": value})
+
+	predicate = "[" + " and ".join(conditions) + "]" if conditions else ""
+	return root.xpath(f".//participant-identifier-scheme{predicate}", **variables)
+
+
+def get_peppol_value(xml_element: "etree.Element", column: str) -> str | None:  # @dokos
+	"""Peppol schemes carry a column as an attribute or as a child element."""
+	return xml_element.get(column) or getattr(xml_element.find(f"./{column}"), "text", None)
 
 
 def on_doctype_update():
