@@ -40,6 +40,7 @@ class ReportData:
 		self.doctype_name = self.get_doctype()
 		self.mapped_fg_entries = {}
 		self.forward_trace_path = set()
+		self.backward_trace_path = set()
 
 	def validate_filters(self):
 		if not self.filters.item_code and not self.filters.batches and not self.filters.serial_nos:
@@ -245,38 +246,45 @@ class ReportData:
 			return sabb_data
 		visited.add(node_key)
 
+		# @dokos: the path-scoped `visited` guard above stays next to upstream's
+		# backward_trace_path (keyed on the entry only, #61516); both are released on the way out.
+		self.backward_trace_path.add(sabb_data.reference_name)
 		try:
 			if "raw_materials" not in sabb_data:
 				sabb_data.raw_materials = frappe._dict({})
 
-			materials = self.get_materials(sabb_data)
-			for material in materials:
-				# raw material mapped to a different finished good serial / batch of the same entry
-				if material.fg_serial_no and material.fg_serial_no != sabb_data.serial_no:
-					continue
-
-				if material.fg_batch_no and material.fg_batch_no != sabb_data.batch_no:
-					continue
-
-				# Recursive: batch has sub-components
-				if material.serial_no or material.batch_no:
-					# @dokos: pass the recursion path down so the cycle guard above sees it
-					self.set_backward_data_for_component(sabb_data, material, visited)
-				else:
-					sub_key = (material.item_code, material.name)
-					if sub_key not in sabb_data.raw_materials:
-						sabb_data.raw_materials[sub_key] = frappe._dict(
-							{
-								"item_code": material.item_code,
-								"item_name": material.item_name,
-								"qty": material.qty or material.quantity,
-								"warehouse": material.warehouse,
-							}
-						)
+			for material in self.get_materials(sabb_data):
+				self.add_backward_material(sabb_data, material, visited)
 		finally:
+			self.backward_trace_path.discard(sabb_data.reference_name)
 			visited.discard(node_key)
 
 		return sabb_data
+
+	def add_backward_material(self, sabb_data, material, visited=None):
+		# raw material mapped to a different finished good serial / batch of the same entry
+		if material.fg_serial_no and material.fg_serial_no != sabb_data.serial_no:
+			return
+
+		if material.fg_batch_no and material.fg_batch_no != sabb_data.batch_no:
+			return
+
+		# Recursive: batch has sub-components
+		if material.serial_no or material.batch_no:
+			# @dokos: pass the recursion path down so the cycle guard in set_backward_data sees it
+			self.set_backward_data_for_component(sabb_data, material, visited)
+			return
+
+		sub_key = (material.item_code, material.name)
+		if sub_key not in sabb_data.raw_materials:
+			sabb_data.raw_materials[sub_key] = frappe._dict(
+				{
+					"item_code": material.item_code,
+					"item_name": material.item_name,
+					"qty": material.qty or material.quantity,
+					"warehouse": material.warehouse,
+				}
+			)
 
 	def set_backward_data_for_component(self, sabb_data, material, visited=None):
 		value = material.serial_no or material.batch_no
@@ -300,7 +308,14 @@ class ReportData:
 		if not details:
 			return []
 
-		sources = self.split_by_production_entries([details])
+		sources = [
+			source
+			for source in self.split_by_production_entries([details])
+			if source.reference_name not in self.backward_trace_path
+		]
+		if not sources and details.reference_name not in self.backward_trace_path:
+			sources = [details]
+
 		for source in sources:
 			source.update(self.get_data_from_sabb(source))
 
