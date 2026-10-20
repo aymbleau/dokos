@@ -83,3 +83,27 @@ class TestDokosClientScriptIntegrity(ERPNextTestSuite):
 				unresolved[str(path.relative_to(_app_root()))] = sorted(missing)
 
 		self.assertFalse(unresolved, f"this.<method>() calls with no definition: {unresolved}")
+
+
+def _utils_method_body(name: str) -> str:
+	source = (_app_root() / "public" / "js" / "utils.js").read_text()
+	start = source.index(f"\n\t{name}: function")
+	return source[start : source.index("\n\t},", start)]
+
+
+class TestDokosReportDimensionFilters(ERPNextTestSuite):
+	"""@dokos: add_dimensions and add_inventory_dimensions in public/js/utils.js differ from
+	upstream. Dokos rewrites an existing accounting-dimension filter in add_dimensions, while
+	add_inventory_dimensions only tracks ``found``. The PR #59795 port pasted upstream's
+	``else { existing_filter[0]... }`` branch into add_inventory_dimensions, where
+	``existing_filter`` is not declared: ReferenceError on every stock report that already has
+	a filter for an inventory dimension."""
+
+	def test_inventory_dimensions_reference_no_undeclared_filter(self):
+		body = _utils_method_body("add_inventory_dimensions")
+		self.assertNotIn("existing_filter[0]", body)
+
+	def test_dimension_filters_use_the_bounded_helper(self):
+		for name in ("add_dimensions", "add_inventory_dimensions"):
+			with self.subTest(method=name):
+				self.assertNotIn("frappe.db.get_link_options", _utils_method_body(name))

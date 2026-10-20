@@ -842,6 +842,11 @@ Quality Management bug review (PR #59872, MR !12376)
 - Quality Goal keeps the hidden `procedure` Link (weekday hunk overwrote it)
                                                                           -> HERE (TestDokosQualityManagement)
 
+Report link-option bounding (PR #59795) — utils.js dimension helpers diverge from upstream
+- add_inventory_dimensions has no `else` on an existing filter (port pasted upstream's, with an
+  undeclared existing_filter); both helpers use erpnext.utils.get_link_options
+                                                            -> HERE (TestDokosReportDimensionFilters)
+
 cur_frm -> frm sweep (PR #59315, MR !12027) — ported from an upstream base onto dokos-rewritten scripts
 - every erpnext/*/doctype/*/*.js still parses (quotation.js got upstream's `if (...) {` head
   pasted onto the dokos `const can_order` expression)               -> HERE (TestDokosClientScriptIntegrity)
@@ -1149,7 +1154,10 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 	TestDokosScssBundleImports,
 	TestDokosWorkspaceFixtureIntegrity,
 )
-from erpnext.tests.dokos_specificities.client_scripts import TestDokosClientScriptIntegrity
+from erpnext.tests.dokos_specificities.client_scripts import (
+	TestDokosClientScriptIntegrity,
+	TestDokosReportDimensionFilters,
+)
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
 	TestDokosPortalRoleMessageTranslation,
@@ -1454,6 +1462,7 @@ __all__ = [
 	"TestDokosQuotationMapperFlagsArgs",
 	"TestDokosQuotationRevisionPort",
 	"TestDokosRepostAccountingLedger",
+	"TestDokosReportDimensionFilters",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosScssBundleImports",
 	"TestDokosSepaDirectDebitCollection",
