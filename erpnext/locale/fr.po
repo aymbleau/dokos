@@ -17974,6 +17974,10 @@ msgstr "Contexte"
 msgid "Continue"
 msgstr "Continuer"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:388
+msgid "Continue to Transfer"
+msgstr "Continuer vers le transfert"
+
 #. Option for the 'Entry Type' (Select) field in DocType 'Journal Entry'
 #. Option for the 'Journal Entry Type' (Select) field in DocType 'Journal Entry
 #. Template'
@@ -26790,6 +26794,15 @@ msgstr "A chaque transaction"
 #: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template.js:62
 msgid "Each line represents a different rule to be applied to your transactions."
 msgstr "Chaque ligne représente une règle différente qui s'appliquera dans vos transations."
+
+#. Description of the 'Produce an Item at Each Operation' (Check) field in
+#. DocType 'Job Card'
+#. Description of the 'Produce an Item at Each Operation' (Check) field in
+#. DocType 'Work Order'
+#: erpnext/manufacturing/doctype/job_card/job_card.json
+#: erpnext/manufacturing/doctype/work_order/work_order.json
+msgid "Each operation produces its own output item and puts it in stock, for example Cut Sheet, then Painted Sheet, then the final Box."
+msgstr "Chaque opération produit son propre article et le met en stock, par exemple Tôle découpée, puis Tôle peinte, puis la Boîte finale."
 
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:223
 msgid "Earliest"
@@ -39902,6 +39915,10 @@ msgstr "Carte de travail et planification de capacité"
 msgid "Job Card {0} has been completed"
 msgstr "Carte de travail {0} créée"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.py:197
+msgid "Job Card {0} has no completed quantity yet. Click Start Job when the work begins, then click Complete Job and enter the quantity made. After that you can submit it."
+msgstr "La fiche de travail {0} n'a encore aucune quantité terminée. Cliquez sur Démarrer le travail quand le travail commence, puis sur Terminer le travail et saisissez la quantité produite. Vous pourrez ensuite la valider."
+
 #: erpnext/manufacturing/doctype/job_card/job_card.py:2056
 #, python-brace-format
 msgid "Job Card {0} is already submitted"
@@ -39950,6 +39967,10 @@ msgstr "Fiche de travail {0} : Selon la séquence des opérations dans l'ordre d
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:276
 msgid "Job Cards"
 msgstr "Cartes de travail"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:200
+msgid "Job Not Done Yet"
+msgstr "Travail pas encore terminé"
 
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.js:106
 msgid "Job Paused"
@@ -44803,6 +44824,11 @@ msgstr "Déplacer"
 msgid "Move Item"
 msgstr "Déplacer l'Article"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:291
+#: erpnext/manufacturing/doctype/job_card/job_card.js:836
+msgid "Move Materials"
+msgstr "Déplacer les matières"
+
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:239
 msgid "Move Stock"
 msgstr "Déplacer le stock"
@@ -44810,6 +44836,10 @@ msgstr "Déplacer le stock"
 #: erpnext/regional/france/journal_entry_templates.py:322
 msgid "Move funds between two treasury accounts through the transit account."
 msgstr "Transférer des fonds entre deux comptes de trésorerie via le compte de transit."
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:213
+msgid "Move the raw materials to the Work In Progress warehouse {0} first. Click Move Materials on Job Card {1} and submit the Stock Entry it opens. Then click Start Job."
+msgstr "Déplacez d'abord les matières premières vers l'entrepôt de travaux en cours {0}. Cliquez sur Déplacer les matières dans la fiche de travail {1} et validez l'écriture de stock qui s'ouvre. Cliquez ensuite sur Démarrer le travail."
 
 #: erpnext/templates/includes/macros.html:169
 msgid "Move to Cart"
@@ -46828,6 +46858,10 @@ msgstr "Non compensé"
 #: erpnext/stock/doctype/pick_list/pick_list.json
 msgid "Not Delivered"
 msgstr "Non Livré"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:362
+msgid "Not Enough Stock"
+msgstr "Stock insuffisant"
 
 #: erpnext/setup/doctype/employee/employee.py:606
 msgid "Not Found"
@@ -56693,6 +56727,15 @@ msgstr "Suivi des achats"
 msgid "Produce Qty"
 msgstr "Qté produite"
 
+#. Label of the track_semi_finished_goods (Check) field in DocType 'Job
+#. Card'
+#. Label of the track_semi_finished_goods (Check) field in DocType 'Work
+#. Order'
+#: erpnext/manufacturing/doctype/job_card/job_card.json
+#: erpnext/manufacturing/doctype/work_order/work_order.json
+msgid "Produce an Item at Each Operation"
+msgstr "Produire un article à chaque opération"
+
 #. Option for the 'Status' (Select) field in DocType 'Subcontracting Inward
 #. Order'
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json
@@ -60450,6 +60493,10 @@ msgstr "Consommation des matières premières"
 msgid "Raw Materials Missing"
 msgstr "Matières premières manquantes"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.py:219
+msgid "Raw Materials Not Moved"
+msgstr "Matières premières non déplacées"
+
 #. Label of the raw_materials_received_section (Section Break) field in DocType
 #. 'Subcontracting Inward Order'
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json
@@ -61180,6 +61227,11 @@ msgstr "Lettrage effectué avec succès"
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:941
 msgid "Reconciling"
 msgstr "Rapprochement en cours"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:113
+#: erpnext/manufacturing/doctype/job_card/job_card.js:121
+msgid "Record Output"
+msgstr "Enregistrer la production"
 
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:506
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:563
@@ -62834,6 +62886,10 @@ msgstr "Qté requise"
 #: erpnext/crm/doctype/opportunity/opportunity.js:89
 msgid "Request For Quotation"
 msgstr "Appel d'offre"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:383
+msgid "Request Missing Materials"
+msgstr "Demander les matières manquantes"
 
 #. Label of the section_break_2 (Section Break) field in DocType 'Currency
 #. Exchange Settings'
@@ -67543,6 +67599,14 @@ msgstr "Enregistrer les modifications et charger la nouvelle facture : Charger l
 #: erpnext/public/js/accounts/quick_payment_panel.js:177
 msgid "Save Payment Entry"
 msgstr "Enregistrer l'écriture de paiement"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:135
+msgid "Save and Submit"
+msgstr "Enregistrer et valider"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:140
+msgid "Save as Draft"
+msgstr "Enregistrer comme brouillon"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:2290
 #: erpnext/public/js/accounts/journal_entry_ledger.js:1110
@@ -78175,6 +78239,10 @@ msgstr "Des erreurs se sont produites lors de l'envoi de l'e-mail. Veuillez rée
 msgid "There were issues unlinking payment entry {0}."
 msgstr "Il y a eu des problèmes pour délier l'entrée de paiement {0}."
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:369
+msgid "These raw materials are short in their source warehouse, so the transfer cannot be submitted yet."
+msgstr "Ces matières premières manquent dans leur entrepôt source : le transfert ne peut pas encore être validé."
+
 #: erpnext/regional/report/fichier_des_ecritures_comptables/fichier_des_ecritures_comptables.js:123
 msgid "Third Parties"
 msgstr "Tiers"
@@ -78500,6 +78568,10 @@ msgstr "Ce filtre d'élément a déjà été appliqué pour le {0}."
 #: erpnext/setup/doctype/company/company.json
 msgid "This label will be added by default when creating a down payment invoice"
 msgstr "Ce libellé sera ajouté par défaut lors de la création d'une facture d'acompte"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:127
+msgid "This makes a Stock Entry that puts {0} made in this Job Card into {1}."
+msgstr "Cette action crée une écriture de stock qui place {0} produit sur cette fiche de travail dans {1}."
 
 #: erpnext/www/banking.py:35
 msgid "This method is only meant for developer mode"
@@ -79399,6 +79471,10 @@ msgstr "Au N. de Folio"
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
 msgid "To Invoice Date"
 msgstr "Date de la facture jusqu'au"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:375
+msgid "To Move"
+msgstr "À déplacer"
 
 #. Label of the to_no (Int) field in DocType 'Share Balance'
 #. Label of the to_no (Int) field in DocType 'Share Transfer'
@@ -87729,6 +87805,10 @@ msgstr "target_ref_field"
 msgid "temporary name"
 msgstr "nom temporaire"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:130
+msgid "the target warehouse"
+msgstr "l'entrepôt cible"
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:898
 msgid "these templates"
 msgstr "ces modèles"
@@ -89086,6 +89166,10 @@ msgstr "{0} : {1} n'existe pas"
 #, python-brace-format
 msgid "{0}: {1} is a group account."
 msgstr "{0} : {1} est un compte de groupe."
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:205
+msgid "{0}: {1} moved out of {2}"
+msgstr "{0} : {1} déplacé(s) sur {2}"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1017
 #, python-brace-format
