@@ -534,7 +534,9 @@ class AccountsController(TransactionBase):
 			).run()
 
 	def on_trash(self):
-		from erpnext.accounts.utils import delete_exchange_gain_loss_journal, is_immutable_ledger_enabled
+		# @dokos: delete_exchange_gain_loss_journal stays unimported, its branch below is disabled
+		# from erpnext.accounts.utils import delete_exchange_gain_loss_journal
+		from erpnext.accounts.utils import is_immutable_ledger_enabled
 
 		if self.docstatus == 2 and is_immutable_ledger_enabled():
 			frappe.throw(

@@ -70423,6 +70423,12 @@ msgstr "Les lignes pointent vers des journaux comptables différents"
 msgid "Rows with Same Account heads will be merged on Ledger"
 msgstr "Les lignes associées aux mêmes comptes comptables seront fusionnées dans le grand livre"
 
+#. Description of the 'Merge similar Account Heads' (Check) field in DocType
+#. 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Merge rows with the same account head in the ledger for Journal Entries and Payment Entries only."
+msgstr "Fusionner dans le grand livre les lignes associées au même compte comptable, uniquement pour les écritures de journal et les écritures de paiement."
+
 #: erpnext/accounts/services/payment_schedule.py:288
 #, python-brace-format
 msgid "Rows with duplicate due dates in other rows were found: {0}"
