@@ -923,6 +923,8 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
   reachable from a *.bundle.scss" guard)
 - same port dropped the @dokos Journal Entry / Payment Entry doctype_js entries
   -> HERE (existing journal_entry_ux / payment_entry hook guards)
+- both clobbers recurred in PR #60554 (Supplier Overview: -Xtheirs on the doctype_js
+  block and on the ./customer_overview -> ./party_overview rename) -> HERE (same guards)
 
 Postgres zero-divisor guards (PR #56368)
 - get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
