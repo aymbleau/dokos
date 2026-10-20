@@ -6958,9 +6958,6 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 			setup_provisional_accounting,
 			toggle_provisional_accounting_setting,
 		)
-		from erpnext.accounts.doctype.repost_accounting_ledger.repost_accounting_ledger import (
-			_repost_vouchers,
-		)
 		from erpnext.accounts.utils import _delete_accounting_ledger_entries
 
 		setup_provisional_accounting()
@@ -6982,7 +6979,9 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 
 		invoice.reload()
 		_delete_accounting_ledger_entries(invoice.doctype, invoice.name)
-		_repost_vouchers(invoice, 1)
+		# v5-dev reposts inline in start_repost (no _repost_vouchers helper): same invoice steps
+		invoice.force_set_against_expense_account()
+		invoice.make_gl_entries()
 
 		self.assertEqual(self.get_provisional_balance(receipt.name, invoice.name), 0)
 
