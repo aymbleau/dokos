@@ -1,3 +1,5 @@
+from collections import defaultdict
+
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Sum
@@ -5,6 +7,17 @@ from frappe.utils import cint, cstr, flt, get_link_to_form
 
 from .base import BaseStockEntry
 from .manufacturing import _check_bom_component_qty, get_bom_items
+
+
+def get_outward_rows(ste_details):
+	return {
+		row.name: row
+		for row in frappe.get_all(
+			"Stock Entry Detail",
+			filters={"name": ("in", ste_details)},
+			fields=["name", "item_code", "t_warehouse", "transfer_qty"],
+		)
+	}
 
 
 class BaseMaterialTransferStockEntry(BaseStockEntry):
@@ -23,6 +36,7 @@ class BaseMaterialTransferStockEntry(BaseStockEntry):
 				frappe.throw(_("Source Warehouse is required for item {0}").format(row.item_code))
 
 		self.validate_transit_warehouses()
+		self.validate_stock_in_rows()
 
 	def validate_transit_warehouses(self):
 		"""Every target warehouse must be of type Transit when Add to Transit is enabled.
@@ -124,25 +138,22 @@ class BaseMaterialTransferStockEntry(BaseStockEntry):
 		self._bulk_update_transferred_qty(stock_entries, child_list)
 		self._update_per_transferred_field()
 
-	def _get_item_transferred_qty(self, item):
+	def _get_transferred_qty_map(self, ste_details):
 		sed = frappe.qb.DocType("Stock Entry Detail")
-		result = (
-			frappe.qb.from_(sed)
-			.select(Sum(sed.transfer_qty).as_("qty"))
-			.where(
-				(sed.against_stock_entry == item.against_stock_entry)
-				& (sed.ste_detail == item.ste_detail)
-				& (sed.docstatus == 1)
-			)
-		).run(as_dict=True)
-		return result[0].qty if result and result[0].qty else 0.0
+		return dict(
+			(
+				frappe.qb.from_(sed)
+				.select(sed.ste_detail, Sum(sed.transfer_qty))
+				.where((sed.ste_detail.isin(ste_details)) & (sed.docstatus == 1))
+				.groupby(sed.ste_detail)
+			).run()
+		)
 
-	def _validate_item_transferred_qty(self, item, transferred_qty):
+	def _validate_item_transferred_qty(self, item, transferred_qty, outward_row):
 		if item.docstatus != 1:
 			return
 
-		transfer_qty = frappe.get_value("Stock Entry Detail", item.ste_detail, "transfer_qty")
-		if transferred_qty > transfer_qty:
+		if transferred_qty > flt(outward_row.transfer_qty):
 			frappe.throw(
 				_("Row {0}: Transferred quantity cannot be greater than the requested quantity.").format(
 					item.idx
@@ -150,16 +161,54 @@ class BaseMaterialTransferStockEntry(BaseStockEntry):
 			)
 
 	def _collect_transferred_qtys(self):
-		stock_entries, child_list = {}, []
-		for item in self.doc.items:
-			if not (item.against_stock_entry and item.ste_detail):
-				continue
+		rows = [item for item in self.doc.items if item.against_stock_entry and item.ste_detail]
+		if not rows:
+			return {}, []
 
-			transferred_qty = self._get_item_transferred_qty(item)
-			self._validate_item_transferred_qty(item, transferred_qty)
+		ste_details = [item.ste_detail for item in rows]
+		outward_rows = get_outward_rows(ste_details)
+		transferred_qty_map = self._get_transferred_qty_map(ste_details)
+
+		stock_entries, child_list = {}, []
+		for item in rows:
+			transferred_qty = flt(transferred_qty_map.get(item.ste_detail))
+			self._validate_item_transferred_qty(
+				item, transferred_qty, outward_rows.get(item.ste_detail, frappe._dict())
+			)
 			child_list.append(item.ste_detail)
 			stock_entries[(item.against_stock_entry, item.ste_detail)] = transferred_qty
 		return stock_entries, child_list
+
+	def validate_stock_in_rows(self):
+		rows = [item for item in self.doc.items if item.against_stock_entry and item.ste_detail]
+		if not rows:
+			return
+
+		outward_rows = get_outward_rows([item.ste_detail for item in rows])
+		for item in rows:
+			outward_row = outward_rows.get(item.ste_detail)
+			if not outward_row:
+				continue
+
+			if item.item_code != outward_row.item_code:
+				frappe.throw(
+					_("Row #{0}: Item {1} does not match item {2} sent by {3}.").format(
+						item.idx,
+						frappe.bold(item.item_code),
+						frappe.bold(outward_row.item_code),
+						item.against_stock_entry,
+					)
+				)
+
+			if item.s_warehouse != outward_row.t_warehouse:
+				frappe.throw(
+					_("Row #{0}: Item {1} must be taken from {2}, where {3} sent it.").format(
+						item.idx,
+						frappe.bold(item.item_code),
+						frappe.bold(outward_row.t_warehouse),
+						item.against_stock_entry,
+					)
+				)
 
 	def _bulk_update_transferred_qty(self, stock_entries, child_list):
 		sed = frappe.qb.DocType("Stock Entry Detail")
@@ -227,8 +276,10 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 	def validate(self):
 		self.validate_warehouse()
 		self.validate_work_order_status_for_return()
+		self.validate_returned_qty_within_work_order()
 		self.validate_component_and_quantities()
 		self.validate_same_source_target_warehouse()
+		self.validate_alternative_items()
 
 	def validate_work_order_status_for_return(self):
 		if not (self.doc.is_return and self.wo_doc) or self.wo_doc.status in ("Completed", "Closed"):
@@ -241,6 +292,47 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 			title=_("Work Order Not Finished"),
 		)
 
+	def validate_returned_qty_within_work_order(self):
+		if not (self.doc.is_return and self.wo_doc):
+			return
+
+		returnable_qty = self.get_returnable_qty()
+		for item_code, returned_qty in self.get_returned_qty_by_item().items():
+			if flt(returned_qty, 6) > flt(returnable_qty[item_code], 6):
+				frappe.throw(
+					_(
+						"Item {0}: cannot return {1} to the store, Work Order {2} has only {3} of it left unconsumed."
+					).format(
+						frappe.bold(item_code),
+						flt(returned_qty),
+						get_link_to_form("Work Order", self.wo_doc.name),
+						flt(returnable_qty[item_code]),
+					),
+					title=_("Excess Return"),
+				)
+
+	def get_returnable_qty(self) -> dict:
+		from .manufacturing import ManufactureStockEntry
+
+		available = ManufactureStockEntry(self.doc)
+		available.prepare_available_materials_based_on_transfer()
+		returnable_qty = defaultdict(float)
+		for row in available._transfer_entries or []:
+			returnable_qty[row.item_code] += flt(row.transfer_qty)
+
+		for row in getattr(available, "_consumption_entries", None) or []:
+			returnable_qty[row.item_code] -= flt(row.transfer_qty)
+
+		return returnable_qty
+
+	def get_returned_qty_by_item(self) -> dict:
+		qty_by_item = defaultdict(float)
+		for row in self.doc.items:
+			if row.s_warehouse:
+				qty_by_item[row.item_code] += flt(row.qty) * flt(row.conversion_factor or 1)
+
+		return qty_by_item
+
 	def validate_component_and_quantities(self):
 		if not self.doc.fg_completed_qty:
 			# Pick-list-sourced transfers carry fg_completed_qty = 0, so the per-BOM component
@@ -249,7 +341,10 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 				self._validate_no_excess_transfer()
 			return
 
-		if not frappe.db.get_single_value("Manufacturing Settings", "validate_components_quantities_per_bom"):
+		if (
+			not frappe.db.get_single_value("Manufacturing Settings", "validate_components_quantities_per_bom")
+			or self.backflush_based_on == "Material Transferred for Manufacture"
+		):
 			return
 
 		_check_bom_component_qty(self.doc, get_bom_items(self.doc.bom_no, self.doc.use_multi_level_bom))
@@ -287,14 +382,16 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 			if key not in pending_by_item:
 				continue
 
-			transfer_by_item[key] = transfer_by_item.get(key, 0.0) + flt(item.qty)
+			transfer_by_item[key] = transfer_by_item.get(key, 0.0) + flt(item.qty) * flt(
+				item.conversion_factor or 1
+			)
 			first_row_by_item.setdefault(key, item)
 
 		for key, transfer_qty in transfer_by_item.items():
 			item = first_row_by_item[key]
 			# Round both sides to the field precision before comparing: summing float qty rows
 			# leaves a sub-precision residue that reads as an excess transfer (upstream #57658).
-			precision = item.precision("qty")
+			precision = item.precision("transfer_qty")
 			transfer_qty = flt(transfer_qty, precision)
 			pending_qty = max(0.0, flt(pending_by_item[key], precision))
 			if transfer_qty > pending_qty:
@@ -305,7 +402,7 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 					).format(
 						item.idx,
 						transfer_qty,
-						item.uom,
+						item.stock_uom,
 						frappe.bold(item.item_code),
 						pending_qty,
 					),
@@ -373,6 +470,13 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 		work_order = self.wo_doc
 		consider_job_card = work_order.transfer_material_against == "Job Card" and self.doc.get("job_card")
 		job_card_items = self.get_job_card_item_codes() if consider_job_card else []
+		self.job_card_operation = (
+			frappe.db.get_value(
+				"Job Card", self.doc.job_card, ["operation_row_id", "operation"], as_dict=True
+			)
+			if consider_job_card
+			else None
+		)
 		wip_warehouse = self._resolve_wip_warehouse(work_order)
 		extra_pct = flt(
 			frappe.db.get_single_value("Manufacturing Settings", "transfer_extra_materials_percentage")
@@ -384,6 +488,16 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 			)
 		return item_dict
 
+	def _is_row_of_job_card_operation(self, row):
+		operation = self.job_card_operation
+		if not operation:
+			return True
+
+		if cint(row.operation_row_id) and cint(operation.operation_row_id):
+			return cint(row.operation_row_id) == cint(operation.operation_row_id)
+
+		return not row.operation or row.operation == operation.operation
+
 	def _resolve_wip_warehouse(self, work_order):
 		if not frappe.db.get_value("Warehouse", work_order.wip_warehouse, "is_group"):
 			return work_order.wip_warehouse
@@ -393,6 +507,8 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 		self, item_dict, d, consider_job_card, job_card_items, wip_warehouse, extra_pct, work_order
 	):
 		if consider_job_card and d.item_code not in job_card_items:
+			return
+		if consider_job_card and not self._is_row_of_job_card_operation(d):
 			return
 		additional_qty = extra_pct * flt(d.required_qty) / 100 if extra_pct else 0.0
 		transfer_pending = (
@@ -406,6 +522,12 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 		self._build_required_item_row(item_dict, d, consider_job_card, wip_warehouse, work_order)
 
 	def _build_required_item_row(self, item_dict, d, consider_job_card, wip_warehouse, work_order):
+		key = (d.item_code, d.source_warehouse)
+		if existing_row := item_dict.get(key):
+			existing_row["required_qty"] = flt(existing_row["required_qty"]) + flt(d.required_qty)
+			existing_row["transferred_qty"] = flt(existing_row["transferred_qty"]) + flt(d.transferred_qty)
+			return
+
 		item_row = d.as_dict()
 		item_row["idx"] = len(item_dict) + 1
 		if consider_job_card:
@@ -417,7 +539,7 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 			work_order.allow_alternative_item
 			and frappe.get_cached_value("Item", d.item_code, "allow_alternative_item")
 		)
-		item_dict.setdefault(d.item_code, item_row)
+		item_dict.setdefault(key, item_row)
 
 	def _get_job_card_item(self, item_code):
 		return (

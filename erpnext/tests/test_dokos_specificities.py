@@ -70,6 +70,8 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
 - no upstream pre-refactor copy of get_items / set_serial_batch_from_reserved_entry
   re-inserted below the fork's dispatching methods (a port's bad three-way merge
   shadows them: Python binds the last definition)                       -> HERE (TestDokosStockEntryHandlerNotShadowed)
+- work_order.py's function-local handler imports (make_stock_return_entry ->
+  ManufactureStockEntry) still resolve after a port (MR !13426)          -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - process-loss derivation kept in sync between StockEntry.set_process_loss_qty
   (validate) and BaseManufactureStockEntry.set_process_loss_qty (Get Items) -> HERE
   (TestDokosStockEntryProcessLoss)
@@ -1870,6 +1872,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 					item_code="_Test Item",
 					qty=5,
 					uom="Nos",
+					stock_uom="Nos",
+					conversion_factor=1,
 					s_warehouse="_Test Warehouse - _TC",
 					original_item=None,
 					precision=lambda fieldname: 3,
@@ -1910,6 +1914,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 						item_code="_Test Item",
 						qty=qty,
 						uom="Nos",
+						stock_uom="Nos",
+						conversion_factor=1,
 						s_warehouse="_Test Warehouse - _TC",
 						original_item=None,
 						precision=lambda fieldname: 3,
@@ -5514,9 +5520,16 @@ class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
 	``stock_entry.py`` is never intentional, and both are invisible to every behavioural test
 	because the shadowed copy still imports and still parses."""
 
+	# @dokos: work_order.py imports the handler classes inside its whitelisted functions.
+	# ft-pr-61579 (MR !13426) swapped make_stock_return_entry's handler import for upstream's
+	# monolith one and left `ManufactureStockEntry` undefined (NameError on "Return Components").
 	stock_entry_modules = (
 		"erpnext.stock.doctype.stock_entry.stock_entry",
+		"erpnext.stock.doctype.stock_entry.stock_entry_handler.base",
+		"erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble",
 		"erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing",
+		"erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer",
+		"erpnext.manufacturing.doctype.work_order.work_order",
 	)
 
 	def _source_of(self, module_name):
