@@ -438,6 +438,8 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 - test_asset module-level helpers stay defined (PR #59901 replaced
   set_mandatory_dimension_default_for_other_company, F821) -> HERE (TestDokosAssetTestHelpersResolve)
 - test_company keeps clear_france_regional_settings import + tearDown call (PR #56070 SDBNB port) -> HERE (TestDokosCompanyFranceRegionalReset)
+- TestCompany.delete_accounting_journals stays defined (PR #60761 Philippines chart test
+  replaced it, AttributeError)                              -> HERE (TestDokosCompanyTestHelpersResolve)
 - Financial Ratios tests wipe _Test Company ledger rows in setUp (needs `from frappe import qb`;
   PR #59887's import rewrite dropped it) and give their Period Closing Voucher the mandatory
   dokos accounting journal   -> inline # @dokos in report/financial_ratios/test_financial_ratios.py
@@ -1177,6 +1179,7 @@ from erpnext.tests.dokos_specificities.financial_reports import (
 from erpnext.tests.dokos_specificities.infra import (
 	TestDokosAssetTestHelpersResolve,
 	TestDokosCompanyFranceRegionalReset,
+	TestDokosCompanyTestHelpersResolve,
 	TestDokosUnreconcileTestHelper,
 )
 from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalEntryLedgerUX
@@ -1355,6 +1358,7 @@ __all__ = [
 	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCompanyRegionalValidation",
 	"TestDokosCompanyRestrictionPermlevel",
+	"TestDokosCompanyTestHelpersResolve",
 	"TestDokosControllerReExports",
 	"TestDokosCostCenterMerge",
 	"TestDokosCrmActivitiesTemplateEscaping",

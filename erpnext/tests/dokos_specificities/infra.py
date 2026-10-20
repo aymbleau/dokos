@@ -56,6 +56,31 @@ class TestDokosCompanyFranceRegionalReset(ERPNextTestSuite):
 		)
 
 
+class TestDokosCompanyTestHelpersResolve(ERPNextTestSuite):
+	"""@dokos: TestCompany.delete_accounting_journals removes the accounting journals a
+	dokos company creates, so the chart-of-accounts tests can delete their company. The
+	Philippines chart port (upstream PR #60761, MR !13419) put a new test over the helper
+	while test_coa_based_on_country_template still calls it -> AttributeError, and the
+	company is never deleted. This guards every self.<method>() call in TestCompany."""
+
+	def test_every_called_method_is_defined(self):
+		from erpnext.setup.doctype.company.test_company import TestCompany
+
+		tree = ast.parse(inspect.getsource(TestCompany).lstrip())
+		called = {
+			node.func.attr
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and isinstance(node.func.value, ast.Name)
+			and node.func.value.id == "self"
+		}
+		self.assertFalse(
+			sorted(name for name in called if not hasattr(TestCompany, name)),
+			"TestCompany calls methods it no longer defines (a port replaced them)",
+		)
+
+
 class TestDokosAssetTestHelpersResolve(ERPNextTestSuite):
 	"""test_asset keeps its module-level helpers next to each other, so a port that adds a
 	helper there can replace its neighbour instead of landing beside it. The asset review
