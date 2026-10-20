@@ -536,7 +536,10 @@ class TestAdjustmentEntry(ValuationFixTestCase):
 		before = self.get_fifo_queue(item)
 		self.fix_by_adjustment_entry(item)
 
-		self.assertCountEqual(self.get_fifo_queue(item), before)
+		# the slots keep their age order; serial nos received on the same day can come back in any order
+		after = self.get_fifo_queue(item)
+		self.assertEqual([slot[1:] for slot in after], [slot[1:] for slot in before])
+		self.assertCountEqual(after, before)
 		self.assertTrue(all(str(slot[1]) < get_adjustment_date() for slot in before))
 
 	def test_stock_ageing_keeps_the_age_of_batches(self):
