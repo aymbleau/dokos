@@ -558,6 +558,16 @@ PR #60446 / MR !13062 put the call back live for Purchase and Subcontracting)
                                                                         -> HERE (TestDokosMaterialRequestSalesOrderQty)
   + stock/doctype/material_request/test_material_request.py (test_subcontracting_requested_qty_from_sales_order)
 
+Production Plan raw-material rows carry sales_order_item into the Material Request Plan Item
+(get_material_request_items, dropped by the #60628 port in MR !13440)
+                                                                        -> HERE (TestDokosProductionPlanMaterialRequestSalesOrderItem)
+
+Blanket Order multi-currency port (#58630, MR !13440)
+- blanket_order_pricing prices rows through get_price_list_rate_for (dokos Item Price
+  priority), not upstream's get_item_prices_for_stock_uom                   -> HERE (TestDokosBlanketOrderPort)
+- blanket_order(.json) / blanket_order_item(.json) keep restrict_to_domain + row_format
+                                                                        -> HERE (TestDokosBlanketOrderPort)
+
 Material Request raw-material traceability exemption (upstream PR#58443/#58470 SO-item
 identity check vs. dokos's make_raw_material_request back-link, MR !11575)
 - MaterialRequest.validate_with_previous_doc skips the Sales Order Item identity check when
@@ -8054,6 +8064,73 @@ class TestDokosMaterialRequestRawMaterialExemption(ERPNextTestSuite):
 			"raw-material MR rows will fail MaterialRequest.validate_with_previous_doc's Sales "
 			"Order Item identity check on insert",
 		)
+
+
+class TestDokosProductionPlanMaterialRequestSalesOrderItem(ERPNextTestSuite):
+	"""Production Plan raw-material rows keep the Sales Order Item they come from.
+
+	``get_material_request_items`` copies ``sales_order_item`` into the Material Request Plan
+	Item row (``# @dokos``), so the Material Request made from the plan links back to the
+	order line. Upstream PR #60628 (MR !13440) rewrote the ``uom`` line next to it and the
+	-Xtheirs resolution dropped the key.
+	"""
+
+	def test_sales_order_item_is_carried(self):
+		from erpnext.manufacturing.doctype.production_plan.production_plan import (
+			get_material_request_items,
+		)
+
+		row = frappe._dict(
+			item_code="_Test Item",
+			item_name="_Test Item",
+			qty=5,
+			stock_uom="Nos",
+			purchase_uom=None,
+			min_order_qty=0,
+			safety_stock=0,
+			sales_order_item="SOI-DOKOS-GUARD",
+		)
+		with (
+			patch(
+				"erpnext.manufacturing.doctype.production_plan.production_plan._required_qty_for_mr",
+				return_value=5,
+			),
+			patch(
+				"erpnext.manufacturing.doctype.production_plan.production_plan.get_item_group_defaults",
+				return_value={},
+			),
+		):
+			item = get_material_request_items(
+				frappe._dict(), row, "SO-DOKOS-GUARD", "_Test Company", 0, 0, None, None, {}, 0, {}
+			)
+
+		self.assertEqual(item["sales_order_item"], "SOI-DOKOS-GUARD")
+
+
+class TestDokosBlanketOrderPort(ERPNextTestSuite):
+	"""Blanket Order specificities around the multi-currency port (#58630, MR !13440).
+
+	- Prices go through ``get_price_list_rate_for`` so the dokos Item Price priority applies
+	  (party > company > batch > uom > valid_from), as on develop. Upstream v16 fetches them
+	  through ``get_item_prices_for_stock_uom`` with its own ordering, which v5-dev lacks.
+	- Blanket Order and Blanket Order Item keep ``restrict_to_domain: Manufacturing`` and
+	  ``row_format: Dynamic``; taking upstream's JSON whole drops both.
+	"""
+
+	def test_price_list_rates_use_the_dokos_price_lookup(self):
+		from erpnext.manufacturing.doctype.blanket_order import blanket_order_pricing
+		from erpnext.stock import get_item_details
+
+		self.assertIs(blanket_order_pricing.get_price_list_rate_for, get_item_details.get_price_list_rate_for)
+		self.assertFalse(hasattr(blanket_order_pricing, "get_item_prices_for_stock_uom"))
+
+	def test_doctype_json_keeps_domain_and_row_format(self):
+		base = Path(frappe.get_app_path("erpnext", "manufacturing", "doctype"))
+		for doctype in ("blanket_order", "blanket_order_item"):
+			with self.subTest(doctype=doctype):
+				meta = json.loads((base / doctype / f"{doctype}.json").read_text())
+				self.assertEqual(meta.get("restrict_to_domain"), "Manufacturing")
+				self.assertEqual(meta.get("row_format"), "Dynamic")
 
 
 class TestDokosDocumentProviders(ERPNextTestSuite):

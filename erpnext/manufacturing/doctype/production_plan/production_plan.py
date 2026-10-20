@@ -1745,6 +1745,7 @@ def get_material_request_items(
 		"sales_order": sales_order,
 		"description": row.get("description"),
 		"uom": uom,
+		"sales_order_item": row.get("sales_order_item"),  # @dokos
 		"main_item_code": row.get("main_bom_item"),
 		"from_bom": row.get("main_bom"),
 	}
