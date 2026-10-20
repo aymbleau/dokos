@@ -706,7 +706,8 @@ Sales Invoice from Pick List (upstream PR #55635 port)
   against_pick_list / pick_list_item fields (develop's port of #55594 re-imported the
   doctype and dropped them, 35f3a0e3e3); gross profit on a pick-list invoice
                                                     -> HERE (TestDokosPickListInvoice) + pick_list/test_pick_list.py
-- create_delivery groups Sales Orders by company and currency as well, and the
+- create_delivery groups Sales Orders by company and currency as well ("company" in
+  SALES_ORDER_HEADER_FIELDS since the #60425 port), and the
   bundle row reads the (item_code, product_bundle_name) qty map key
                                                     -> HERE (TestDokosPickListInvoice)
 
@@ -9942,9 +9943,17 @@ class TestDokosPickListInvoice(ERPNextTestSuite):
 	def test_delivery_grouping_and_bundle_key(self):
 		from erpnext.stock.doctype.pick_list import pick_list
 
-		create_delivery = inspect.getsource(pick_list.create_delivery)
-		for field in ('"company"', '"currency"', 'so["company"]', 'so["currency"]'):
-			self.assertIn(field, create_delivery, "Sales Orders must be grouped by company and currency")
+		# Upstream #60425 moved the grouping to SALES_ORDER_HEADER_FIELDS / get_header_key
+		# (currency included, company not); the fork adds company there.
+		header = frappe._dict(
+			sales_order="SO-1", customer="_Test Customer", company="Company A", currency="EUR", taxes=[]
+		)
+		for field, other in (("company", "Company B"), ("currency", "USD")):
+			self.assertNotEqual(
+				pick_list.get_header_key(header),
+				pick_list.get_header_key(frappe._dict(header, **{field: other})),
+				f"Sales Orders of a different {field} must not share a delivery document",
+			)
 
 		bundles = inspect.getsource(pick_list.add_product_bundles_to_target)
 		self.assertIn("(value.item_code, value.product_bundle_name)", bundles)
