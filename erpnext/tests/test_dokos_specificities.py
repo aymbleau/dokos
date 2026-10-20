@@ -1112,6 +1112,10 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
 - update_lead_phone_numbers keeps the primary-number sync (upstream #59891, already on develop);
   ft-pr-59949 replayed commits that predate upstream's merge with it and restored the old body
   -> crm/doctype/lead/test_lead.py, telephony/doctype/call_log/test_call_log.py
+- EDI Peppol participant-identifier-schemes import: Code List from a file without
+  CanonicalVersionUri, and its Common Codes (filters on attributes/child elements, from_peppol);
+  ft-pr-60009 rewrote import_genericode's row filter and loop for genericode only and dropped
+  the Peppol branch -> edi/doctype/code_list/test_code_list_import.py
 """
 
 # Aggregate every per-domain guard so this module runs the full suite (once). The imports
