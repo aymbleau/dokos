@@ -119,6 +119,20 @@ class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 		js = Path(frappe.get_app_path("erpnext", "public/js/controllers/quality_inspection_dialog.js"))
 		self.assertIn("erpnext.controllers.stock_controller.submit_quality_inspection", js.read_text())
 
+	def test_item_selection_dialog_sends_the_rows_it_selected(self):
+		# @dokos: the "Select Items for Quality Inspection" dialog in transaction.js reads the
+		# checked rows into `selected` and sends `items: selected`. The PR #60798 port renamed
+		# the binding to `selected_data` and kept the old argument -> ReferenceError on Create.
+		source = Path(frappe.get_app_path("erpnext", "public/js/controllers/transaction.js")).read_text()
+		start = source.find('title: __("Select Items for Quality Inspection")')
+		self.assertNotEqual(start, -1, "Quality Inspection item-selection dialog not found")
+		body = source[start : source.find("primary_action_label", start)]
+
+		sent = re.search(r"\bitems:\s*(\w+)", body)
+		self.assertIsNotNone(sent, "make_quality_inspections no longer receives the selected rows")
+		self.assertRegex(body, rf"\bconst {sent.group(1)}\s*=", "the rows sent to the server are unbound")
+		self.assertIn(f"if (!{sent.group(1)}.length) return;", body)
+
 	def test_item_level_delivery_flag_forces_qi_on_excluded_purpose(self):
 		"""@dokos: because Stock Entry is in INSPECTION_FIELDNAME_MAP, the item-level
 		``inspection_required_before_delivery`` flag forces a Quality Inspection even for a

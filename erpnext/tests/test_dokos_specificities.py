@@ -320,6 +320,9 @@ Stock / product bundle
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
 - stock_controller.submit_quality_inspection (guided QI dialog endpoint; upstream PR #59049 /
   MR !12249 pasted get_first_serial_id over it)             -> HERE (TestDokosStockEntryQualityInspection)
+- transaction.js QI item-selection dialog sends the `selected` rows it bound and skips an empty
+  selection (PR #60798 / MR !13413 renamed the binding, left `items: selected`)
+  -> HERE (TestDokosStockEntryQualityInspection) + inline // @dokos in public/js/controllers/transaction.js
 - Serial and Batch Bundle follows a name_after_submit voucher's submit rename (db_set link
   never evicts the dynamic-link cache; MR !12249 CI)      -> HERE (TestDokosBundleFollowsSubmitRename)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
