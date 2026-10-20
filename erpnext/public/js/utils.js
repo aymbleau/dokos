@@ -392,9 +392,10 @@ $.extend(erpnext.utils, {
 							},
 						});
 					} else {
+						// @dokos: an existing filter on an accounting dimension becomes a bounded multi-select
 						existing_filter[0]["fieldtype"] = "MultiSelectList";
 						existing_filter[0]["get_data"] = function (txt) {
-							return frappe.db.get_link_options(dimension["doctype"], txt);
+							return erpnext.utils.get_link_options(dimension["doctype"], txt);
 						};
 					}
 				});
@@ -426,12 +427,9 @@ $.extend(erpnext.utils, {
 									return erpnext.utils.get_link_options(dimension["doctype"], txt);
 								},
 							});
-						} else {
-							existing_filter[0]["fieldtype"] = "MultiSelectList";
-							existing_filter[0]["get_data"] = function (txt) {
-								return erpnext.utils.get_link_options(dimension["doctype"], txt);
-							};
 						}
+						// @dokos: no `else` rewriting an existing filter here (upstream has one).
+						// This function only tracks `found`; `existing_filter` lives in add_dimensions.
 					});
 				}
 			},
