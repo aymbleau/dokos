@@ -287,3 +287,20 @@ class TestDokosTodaysEventReopensViaEventLinks(ERPNextTestSuite):
 
 		self.assertEqual(frappe.db.get_value("Lead", reopened.name, "status"), "Open")
 		self.assertEqual(frappe.db.get_value("Lead", kept.name, "status"), "Converted")
+
+
+class TestDokosCallSummaryWithoutCallType(ERPNextTestSuite):
+	"""The call popup may save a summary without choosing a call type (commit 0ae09327551).
+	The PR #60031 port (MR !13397) resolved a conflict with -Xtheirs and made ``call_type`` a
+	required argument again, so a request without it failed with a missing-argument error."""
+
+	def test_summary_saves_when_call_type_is_omitted(self):
+		from erpnext.telephony.doctype.call_log.call_log import add_call_summary_and_call_type
+
+		call_log = frappe.get_doc(
+			{"doctype": "Call Log", "id": frappe.generate_hash(length=10), "type": "Outgoing"}
+		).insert()
+
+		add_call_summary_and_call_type(call_log=call_log.name, summary="No type chosen")
+
+		self.assertEqual(frappe.db.get_value("Call Log", call_log.name, "summary"), "No type chosen")
