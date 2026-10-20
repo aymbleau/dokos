@@ -79,6 +79,88 @@ class SMSCenter(Document):
 			rec_list += d[0] + " - " + d[1] + "\n"
 		self.receiver_list = rec_list
 
+	def get_contact_query_for_all_contacts(self):
+		Contact = frappe.qb.DocType("Contact")
+		DynamicLink = frappe.qb.DocType("Dynamic Link")
+		query = (
+			frappe.qb.from_(Contact)
+			.join(DynamicLink)
+			.on(DynamicLink.parent == Contact.name)
+			.select(
+				fn.Concat(fn.IfNull(Contact.first_name, ""), " ", fn.IfNull(Contact.last_name, "")),
+				Contact.mobile_no,
+			)
+			.where((fn.IfNull(Contact.mobile_no, "") != "") & (Contact.docstatus != 2))
+		)
+
+		if self.send_to == "All Customer Contact":
+			query = query.where(DynamicLink.link_doctype == "Customer")
+			query = (
+				query.where(DynamicLink.link_name == self.customer)
+				if self.customer
+				else query.where(fn.IfNull(DynamicLink.link_name, "") != "")
+			)
+
+		elif self.send_to == "All Supplier Contact":
+			query = query.where(DynamicLink.link_doctype == "Supplier")
+			query = (
+				query.where(DynamicLink.link_name == self.supplier)
+				if self.supplier
+				else query.where(fn.IfNull(DynamicLink.link_name, "") != "")
+			)
+
+		elif self.send_to == "All Sales Partner Contact":
+			query = query.where(DynamicLink.link_doctype == "Sales Partner")
+			query = (
+				query.where(DynamicLink.link_name == self.sales_partner)
+				if self.sales_partner
+				else query.where(fn.IfNull(DynamicLink.link_name, "") != "")
+			)
+		return query
+
+	def get_contact_query_for_all_open_leads(self):
+		Lead = frappe.qb.DocType("Lead")
+		query = (
+			frappe.qb.from_(Lead)
+			.select(Lead.lead_name, Lead.mobile_no)
+			.where((fn.IfNull(Lead.mobile_no, "") != "") & (Lead.docstatus != 2) & (Lead.status == "Open"))
+		)
+		return query
+
+	def get_contact_query_for_all_active_employee(self):
+		Employee = frappe.qb.DocType("Employee")
+		query = (
+			frappe.qb.from_(Employee)
+			.select(Employee.employee_name, Employee.cell_number)
+			.where(
+				(Employee.status == "Active")
+				& (Employee.docstatus != 2)
+				& (fn.IfNull(Employee.cell_number, "") != "")
+			)
+		)
+
+		if self.department:
+			query = query.where(Employee.department == self.department)
+
+		if self.branch:
+			query = query.where(Employee.branch == self.branch)
+
+		return query
+
+	def get_contact_query_for_all_sales_person(self):
+		SalesPerson = frappe.qb.DocType("Sales Person")
+		Employee = frappe.qb.DocType("Employee")
+
+		query = (
+			frappe.qb.from_(SalesPerson)
+			.left_join(Employee)
+			.on(SalesPerson.employee == Employee.name)
+			.select(SalesPerson.sales_person_name, Employee.cell_number)
+			.where(fn.IfNull(Employee.cell_number, "") != "")
+		)
+
+		return query
+
 	def get_receiver_nos(self):
 		receiver_nos = []
 		if self.receiver_list:
