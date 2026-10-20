@@ -2380,9 +2380,7 @@ def make_payment_order(source_name: str, target_doc: str | dict | Document | Non
 
 	def set_missing_values(source, target):
 		target.payment_order_type = "Payment Request"
-		bank_account = source.bank_account or frappe.db.get_value(
-			source.party_type, source.party, "default_bank_account"
-		)
+		target.company = target.company or source.company
 		target.append(
 			"references",
 			{
@@ -2404,6 +2402,8 @@ def make_payment_order(source_name: str, target_doc: str | dict | Document | Non
 		{
 			"Payment Request": {
 				"doctype": "Payment Order",
+				# keep the company of an existing order; references are validated against it
+				"field_no_map": ["company"] if target_doc else [],
 			}
 		},
 		target_doc,
