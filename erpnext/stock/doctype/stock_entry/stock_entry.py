@@ -2589,17 +2589,28 @@ class StockEntry(StockController, SubcontractingInwardController):
 					)
 				)
 
+	def is_new_entry_against_closed_work_order(self, pro_doc):
+		return (
+			pro_doc.status == "Closed"
+			and self.docstatus == 1
+			and not self.is_return
+			and self.purpose in ("Material Transfer for Manufacture", "Manufacture")
+		)
+
 	def update_work_order(self):
 		def _validate_work_order(pro_doc):
-			msg, title = "", ""
+			msg = ""
 			if flt(pro_doc.docstatus) != 1:
-				msg = f"Work Order {self.work_order} must be submitted"
+				msg = _("Work Order {0} must be submitted").format(self.work_order)
 
 			if pro_doc.status == "Stopped":
-				msg = f"Transaction not allowed against stopped Work Order {self.work_order}"
+				msg = _("Transaction not allowed against stopped Work Order {0}").format(self.work_order)
+
+			if self.is_new_entry_against_closed_work_order(pro_doc):
+				msg = _("Transaction not allowed against closed Work Order {0}").format(self.work_order)
 
 			if msg:
-				frappe.throw(_(msg), title=title)
+				frappe.throw(msg)
 
 		if self.job_card:
 			job_doc = frappe.get_doc("Job Card", self.job_card)
@@ -3828,50 +3839,64 @@ class StockEntry(StockController, SubcontractingInwardController):
 			"main_item_code",
 		)
 
-		if subcontract_items and len(subcontract_items) == 1:
-			ret["subcontracted_item"] = subcontract_items[0].main_item_code
+		job_card_operation = (
+			frappe.db.get_value(
+				"Job Card", self.get("job_card"), ["operation_row_id", "operation"], as_dict=True
+			)
+			if consider_job_card
+			else None
+		)
+
+		for d in work_order.get("required_items"):
+			if consider_job_card and (d.item_code not in job_card_items):
+				continue
+
+			if consider_job_card and not is_row_of_job_card_operation(d, job_card_operation):
+				continue
+
+			additional_qty = 0.0
+			if transfer_extra_materials_percentage:
+				additional_qty = transfer_extra_materials_percentage * flt(d.required_qty) / 100
+
+			transfer_pending = flt(d.required_qty) > flt(d.transferred_qty)
+			if additional_qty:
+				transfer_pending = (flt(d.required_qty) + additional_qty) > flt(d.transferred_qty)
 
 	@frappe.whitelist()
 	def set_items_for_stock_in(self):
 		self.items = []
 
-		if self.outgoing_stock_entry and self.purpose == "Material Transfer":
-			doc = frappe.get_doc("Stock Entry", self.outgoing_stock_entry)
+			if can_transfer and d.include_item_in_manufacturing:
+				self.add_required_item_row(item_dict, d, work_order, consider_job_card, wip_warehouse)
 
-			if doc.per_transferred == 100:
-				frappe.throw(_("Goods are already received against the outward entry {0}").format(doc.name))
+		return item_dict
 
-			for d in doc.items:
-				self.append(
-					"items",
-					{
-						"s_warehouse": d.t_warehouse,
-						"item_code": d.item_code,
-						"qty": d.qty,
-						"uom": d.uom,
-						"against_stock_entry": d.parent,
-						"ste_detail": d.name,
-						"stock_uom": d.stock_uom,
-						"conversion_factor": d.conversion_factor,
-					},
-				)
-
-	@frappe.whitelist()
-	def get_items(self):
-		if self.pick_list:
+	def add_required_item_row(self, item_dict, d, work_order, consider_job_card, wip_warehouse):
+		key = (d.item_code, d.source_warehouse)
+		if existing_row := item_dict.get(key):
+			existing_row["required_qty"] = flt(existing_row["required_qty"]) + flt(d.required_qty)
+			existing_row["transferred_qty"] = flt(existing_row["transferred_qty"]) + flt(d.transferred_qty)
 			return
 
-		self.set("items", [])
-		if self.purpose_cls and hasattr(self.purpose_cls, "add_items"):
-			self.purpose_cls(self).add_items()
+		item_row = d.as_dict()
+		item_row["idx"] = len(item_dict) + 1
 
-		self.set_serial_batch_from_reserved_entry()
-		self.set_actual_qty()
-		self.validate_customer_provided_item()
-		self.calculate_rate_and_amount(raise_error_if_no_rate=False)
+		if consider_job_card:
+			job_card_item = frappe.db.get_value(
+				"Job Card Item", {"item_code": d.item_code, "parent": self.get("job_card")}
+			)
+			item_row["job_card_item"] = job_card_item or None
 
-	def set_serial_batch_from_reserved_entry(self):
-		StockEntrySABB(self).set_serial_batch_based_on_reservation()
+		if d.source_warehouse and not frappe.db.get_value("Warehouse", d.source_warehouse, "is_group"):
+			item_row["from_warehouse"] = d.source_warehouse
+
+		item_row["to_warehouse"] = wip_warehouse
+		item_row["allow_alternative_item"] = cint(
+			work_order.allow_alternative_item
+			and frappe.get_cached_value("Item", d.item_code, "allow_alternative_item")
+		)
+
+		item_dict[key] = item_row
 
 	def set_process_loss_qty(self):
 		if self.purpose not in ("Manufacture", "Repack"):
@@ -4362,6 +4387,16 @@ def get_expired_batch_items():
 		)
 	)
 	return [row for row in expired_batches_stock if row.warehouse in permitted_warehouses]
+
+
+def is_row_of_job_card_operation(row, operation):
+	if not operation:
+		return True
+
+	if cint(row.operation_row_id) and cint(operation.operation_row_id):
+		return cint(row.operation_row_id) == cint(operation.operation_row_id)
+
+	return not row.operation or row.operation == operation.operation
 
 
 def get_outward_rows(ste_details):
