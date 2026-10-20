@@ -380,6 +380,12 @@ Item Price selection (diverges from upstream ERPNext, dokos!11264)
   (gitlab#699)                                                              -> HERE (TestDokosItemPricingDashboard)
 - Item Price's disabled/missing price list error stays wrapped in _() (upstream
   throws an untranslatable f-string) with the develop "is disabled" wording -> HERE (TestDokosItemPriceDisabledPriceListMessage)
+- Item Price company scope (Item Price roll-up port PR #61476): the duplicate check keys on
+  company (one price per company + one shared), a buying-only price drops its company, and
+  insert_item_price's get_item_prices_to_auto_update only picks the transaction's company
+  price or a shared one (upstream scopes by party/batch only)               -> HERE (TestDokosItemPriceCompanyScope)
+- customer_group.py keeps `from erpnext.portal.utils import update_role_for_users` (the same
+  port rewrote its import line -> NameError on Customer Group save)          -> HERE (TestDokosStructuralGuards)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -2075,6 +2081,18 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 								"defined at module level -- an import-block rewrite dropped it "
 								"(CRMNote clobber pattern, PR #57211)",
 							)
+
+	def test_customer_group_keeps_portal_role_import(self):
+		# @dokos: CustomerGroup.on_update syncs portal user roles via
+		# erpnext.portal.utils.update_role_for_users. The Price List port (PR #61476) rewrote the
+		# module's only import line to add validate_default_price_list_side and swallowed it ->
+		# NameError on every Customer Group save.
+		from erpnext.setup.doctype.customer_group import customer_group
+
+		self.assertTrue(
+			hasattr(customer_group, "update_role_for_users"),
+			"customer_group.py lost `from erpnext.portal.utils import update_role_for_users`",
+		)
 
 	def test_party_on_update_keeps_dokos_user_role_sync(self):
 		# @dokos: TransactionBase.update_user_role() (role-profile sync for portal users,
@@ -4410,6 +4428,84 @@ class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
 			self._rate(item, customer=self.customer),
 			50,
 			"an expired party price must not be returned when no transaction date is given",
+		)
+
+
+class TestDokosItemPriceCompanyScope(ERPNextTestSuite):
+	"""@dokos: Item Prices carry a ``company`` (dokos-only field), and every place that picks
+	"the" price of an item must scope by it next to party and batch:
+
+	- ``ItemPrice.get_duplicate_price_query`` keys on company, so a price may exist once per
+	  company plus once shared;
+	- ``ItemPrice.clear_party_not_applicable`` drops the company of a buying-only price;
+	- ``get_item_details.get_item_prices_to_auto_update`` (``insert_item_price``) only returns the
+	  transaction's company price or a shared one -- else saving an invoice of company A
+	  overwrites the price reserved to company B.
+
+	The Item Price roll-up port (PR #61476) replaced the first two wholesale with upstream's
+	company-less versions (-Xtheirs), and added the third without company.
+	"""
+
+	selling_pl = "_Test Dokos Company Scope PL"
+	buying_pl = "_Test Dokos Company Scope Buying PL"
+
+	def setUp(self):
+		self.addCleanup(frappe.db.rollback)
+		self.item = _ensure_item("_Test Dokos Company Scope Item")
+		_ensure("Price List", {"price_list_name": self.selling_pl}, {"selling": 1, "currency": "INR"})
+		_ensure(
+			"Price List", {"price_list_name": self.buying_pl}, {"buying": 1, "selling": 0, "currency": "INR"}
+		)
+		frappe.db.delete("Item Price", {"item_code": self.item})
+
+	def _price(self, rate, price_list=None, **kwargs):
+		return frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": self.item,
+				"price_list": price_list or self.selling_pl,
+				"uom": "_Test UOM",
+				"price_list_rate": rate,
+				**kwargs,
+			}
+		).insert(ignore_permissions=True)
+
+	def test_duplicate_check_keys_on_company(self):
+		from erpnext.stock.doctype.item_price.item_price import ItemPriceDuplicateItem
+
+		self._price(10)
+		self._price(20, company="_Test Company")
+		self._price(30, company="_Test Company 2")
+
+		self.assertRaises(ItemPriceDuplicateItem, self._price, 40, company="_Test Company")
+
+	def test_buying_price_drops_company(self):
+		price = self._price(10, price_list=self.buying_pl, company="_Test Company")
+		self.assertFalse(price.company, "a buying-only Item Price must not keep a company")
+
+	def test_auto_update_only_picks_transaction_company_or_shared_price(self):
+		from erpnext.stock.get_item_details import get_item_prices_to_auto_update
+
+		shared = self._price(10, valid_from=add_days(nowdate(), -30))
+		other_company = self._price(20, valid_from=nowdate(), company="_Test Company 2")
+
+		names = [
+			row.name
+			for row in get_item_prices_to_auto_update(
+				frappe._dict(
+					item_code=self.item,
+					price_list=self.selling_pl,
+					currency="INR",
+					stock_uom="_Test UOM",
+					company="_Test Company",
+				)
+			)
+		]
+		self.assertIn(shared.name, names)
+		self.assertNotIn(
+			other_company.name,
+			names,
+			"insert_item_price must not update the Item Price of another company",
 		)
 
 
