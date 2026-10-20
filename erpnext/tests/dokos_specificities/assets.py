@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — assets (Asset Capitalization i18n).
+"""Dokos regression guards — assets (Asset Capitalization i18n, Asset Maintenance port clobbers).
 
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
@@ -8,8 +8,10 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import add_days, nowdate
 
 from erpnext.assets.doctype.asset_capitalization import asset_capitalization
+from erpnext.assets.doctype.asset_maintenance.asset_maintenance import AssetMaintenance
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -41,3 +43,15 @@ class TestDokosAssetCapitalizationStatusTranslation(ERPNextTestSuite):
 			doc.validate_target_asset()
 
 		self.assertIn("<Scrapped>", str(ctx.exception), "target asset status must stay wrapped in _()")
+
+
+class TestDokosAssetMaintenanceCancelledTaskStatus(ERPNextTestSuite):
+	"""A cancelled maintenance task keeps its "Cancelled" status once its due date is past.
+	The PR #59998 port (MR !13396) resolved a conflict with -Xtheirs and dropped the
+	``maintenance_status == "Cancelled"`` early return of ``set_task_status``, so saving the
+	Asset Maintenance turned every overdue cancelled task back into "Overdue"."""
+
+	def test_overdue_cancelled_task_stays_cancelled(self):
+		task = frappe._dict(maintenance_status="Cancelled", next_due_date=add_days(nowdate(), -10))
+		AssetMaintenance.set_task_status(frappe._dict(), task)
+		self.assertEqual(task.maintenance_status, "Cancelled")

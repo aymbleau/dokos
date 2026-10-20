@@ -254,6 +254,10 @@ CRM / i18n
 - Asset Depreciation Ledger finance book error says "Include Default Book Assets", the fork's
   filter label (FR translated); the PR #59997 port (MR !13215) took upstream's "FB Assets"
                                                             -> HERE (TestDokosAssetDepreciationLedgerFinanceBookMessage)
+- Asset Maintenance keeps cancelled tasks "Cancelled" past their due date; the PR #59998 port
+  (MR !13396) -Xtheirs conflict dropped set_task_status's early return -> HERE
+  (TestDokosAssetMaintenanceCancelledTaskStatus); the same port dropped Asset Maintenance Log
+  validate_task()                                           -> asset_maintenance_log/test_asset_maintenance_log.py
 - FR "Check" is ambiguous: the context-free entry stays "Vérifier" (as in Frappe), the  -> forktool hotspots: erpnext/check-contextual-translations
   cheque meaning lives under msgctxt "Mode of Payment" (US "Check" Mode of Payment) and the
   bank-rule condition label under its DocType context (erpnext/contextual_translations.py,
@@ -1109,7 +1113,10 @@ from erpnext.tests.dokos_specificities.accounts_service_extraction import (
 from erpnext.tests.dokos_specificities.asset_reports import (
 	TestDokosAssetDepreciationLedgerFinanceBookMessage,
 )
-from erpnext.tests.dokos_specificities.assets import TestDokosAssetCapitalizationStatusTranslation
+from erpnext.tests.dokos_specificities.assets import (
+	TestDokosAssetCapitalizationStatusTranslation,
+	TestDokosAssetMaintenanceCancelledTaskStatus,
+)
 from erpnext.tests.dokos_specificities.bank_reconciliation import (
 	TestDokosBankReconciliationBankSideAmount,
 	TestDokosBankReconciliationForkEndpoints,
@@ -1325,6 +1332,7 @@ __all__ = [
 	"TestDokosActualTaxAllocation",
 	"TestDokosAssetCapitalizationStatusTranslation",
 	"TestDokosAssetDepreciationLedgerFinanceBookMessage",
+	"TestDokosAssetMaintenanceCancelledTaskStatus",
 	"TestDokosAssetTestHelpersResolve",
 	"TestDokosBankReconciliationBankSideAmount",
 	"TestDokosBankReconciliationForkEndpoints",
