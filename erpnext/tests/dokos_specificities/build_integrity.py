@@ -423,6 +423,39 @@ class TestDokosScssBundleImports(ERPNextTestSuite):
 		self.assertEqual(orphans, [], f"SCSS partials no bundle imports (styles silently lost): {orphans}")
 
 
+class TestDokosDoctypeJsHookShape(ERPNextTestSuite):
+	"""@dokos: hooks.py appends fork scripts to upstream ``doctype_js`` entries.
+
+	The VIES line wrapped the upstream "Customer" entry as ``[upstream, vies]``, assuming a
+	string. PR #60554 (Supplier Overview) made that entry a list, so the value nested and
+	the framework's get_code_files_via_hooks() raised ``'list' object has no attribute
+	'strip'``: the Customer form scripts and the translation extraction both broke.
+	"""
+
+	HOOKS: ClassVar[tuple] = ("doctype_js", "doctype_list_js", "doctype_tree_js", "doctype_calendar_js")
+
+	def test_every_hook_value_is_a_flat_path_list(self):
+		from erpnext import hooks
+
+		for hook in self.HOOKS:
+			for doctype, value in (getattr(hooks, hook, None) or {}).items():
+				paths = value if isinstance(value, list) else [value]
+				self.assertTrue(
+					all(isinstance(p, str) for p in paths),
+					f"hooks.{hook}[{doctype!r}] nests a list: {value!r}",
+				)
+
+	def test_customer_keeps_upstream_scripts_and_vies(self):
+		from frappe.desk.form.meta import get_code_files_via_hooks
+
+		files = get_code_files_via_hooks("doctype_js", "Customer")
+		for script in ("customer_overview.js", "regional/france/customer_vies.js"):
+			self.assertTrue(
+				any(f.endswith(script) for f in files),
+				f"the Customer form no longer loads {script}",
+			)
+
+
 class TestDokosWorkspaceFixtureIntegrity(ERPNextTestSuite):
 	"""@dokos: workspace / desktop-icon JSON fixtures are a marker-less clobber hotspot.
 
