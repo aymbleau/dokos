@@ -1955,7 +1955,7 @@ def get_operations(doctype: str, txt: str, searchfield: str, start: int, page_le
 
 
 @frappe.whitelist()
-def make_material_request(source_name, target_doc=None):
+def make_material_request(source_name: str, target_doc: str | dict | Document | None = None):
 	shortages = get_shortages_to_request(source_name)
 
 	def update_item(obj, target, source_parent):
