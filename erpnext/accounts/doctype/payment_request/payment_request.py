@@ -141,12 +141,40 @@ class PaymentRequest(Document):
 		self.set_payment_request_type()
 		self.validate_reference_document()
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-		ref_doc.check_permission("read")
+		# @dokos: the Shopping Cart checkout and the gateway webhooks insert the request with
+		# ignore_permissions on behalf of a portal user/Guest; _make_payment_request gates the rest
+		if not self.flags.ignore_permissions:
+			ref_doc.check_permission("read")
 		self.validate_reference_company(ref_doc)
 		self.validate_against_payment_reference()
 		self.validate_payment_request_amount(ref_doc)
-		# self.validate_currency()
-		self.validate_subscription_details()
+		if self.payment_request_type == "Inward":
+			self.set_customer()
+			self.set_payment_gateway_from_mode_of_payment()
+			if (
+				self.payment_gateway
+				and not self.payment_url  # @dokos
+				and not _is_v2_gateway(self.payment_gateway)
+				and self.get("payment_channel") != "Phone"
+			):
+				self.set_payment_url()
+
+		if self.payment_request_type == "Outward":
+			self.set_supplier()
+
+		if self.email_template and not self.message:
+			self.set_message_from_template()
+
+		self.get_subscription_reference()  # @dokos
+
+	def set_payment_request_type(self):
+		self.payment_request_type = "Inward"
+		if self.reference_doctype in [
+			*frappe.get_hooks("advance_payment_payable_doctypes"),
+			"Purchase Invoice",
+		]:  # @dokos
+			self.payment_request_type = "Outward"
+			self.mute_email = True
 
 	def validate_against_payment_reference(self):
 		if not self.payment_reference:
