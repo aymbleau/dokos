@@ -49268,6 +49268,16 @@ msgstr "Prix sortant"
 msgid "Outgoing to Allocate"
 msgstr "Sortants à allouer"
 
+#. Label of the finished_good (Link) field in DocType 'Work Order Operation'
+#: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json
+msgid "Output Item"
+msgstr "Article produit"
+
+#. Label of the bom_no (Link) field in DocType 'Work Order Operation'
+#: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json
+msgid "Output Item BOM"
+msgstr "Nomenclature de l'article produit"
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:583
 msgid "Outside EU / Export"
 msgstr "Hors UE / Export"
