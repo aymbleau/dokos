@@ -1350,7 +1350,11 @@ class AccountsController(TransactionBase):
 						ctx["ignore_pricing_rule"] = True
 					if item.get("ignore_pricing_rule", 0):
 						ctx["ignore_pricing_rule"] = True
-					if ctx["ignore_pricing_rule"] and self.flags.ignore_pricing_rule:
+					# A line with a forced price keeps its rate and its applied rules:
+					# without this, saving an existing document resets the line to the price list rate.
+					if ctx["ignore_pricing_rule"] and (
+						self.flags.ignore_pricing_rule or item.get("ignore_pricing_rule", 0)
+					):
 						ctx["pricing_rules"] = ""
 
 					if not ctx.transaction_date:
