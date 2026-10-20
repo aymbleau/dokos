@@ -91,8 +91,11 @@ frappe.ui.form.on("POS Closing Entry", {
 		return frappe.call({
 			method: "erpnext.accounts.doctype.pos_closing_entry.pos_closing_entry.get_invoices",
 			args: {
-				start: frappe.datetime.get_datetime_as_string(frm.doc.period_start_date),
-				end: frappe.datetime.get_datetime_as_string(frm.doc.period_end_date),
+				// Send the stored values: get_datetime_as_string follows the system time
+				// format and drops the seconds with "HH:mm", which leaves out invoices
+				// posted in the last minute of the period.
+				start: frm.doc.period_start_date,
+				end: frm.doc.period_end_date,
 				pos_profile: frm.doc.pos_profile,
 				user: frm.doc.user,
 			},
