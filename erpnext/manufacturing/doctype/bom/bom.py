@@ -2114,7 +2114,10 @@ def item_query(
 
 	if filters:
 		for fieldname, value in filters.items():
-			query_filters.append([fieldname, "=", value])
+			# link_filters arrive as [operator, value]
+			query_filters.append(
+				[fieldname, *value] if isinstance(value, list | tuple) else [fieldname, "=", value]
+			)
 
 	return frappe.get_list(
 		"Item",
