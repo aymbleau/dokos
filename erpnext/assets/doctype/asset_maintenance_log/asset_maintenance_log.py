@@ -43,13 +43,9 @@ class AssetMaintenanceLog(Document):
 	# end: auto-generated types
 
 	def validate(self):
-		if getdate(self.due_date) < getdate(nowdate()) and self.maintenance_status not in [
-			"Completed",
-			"Cancelled",
-		]:
-			self.maintenance_status = "Overdue"
-		elif self.maintenance_status == "Overdue":
-			self.maintenance_status = "Planned"
+		self.validate_task()
+		if self.maintenance_status in ("Planned", "Overdue"):
+			self.maintenance_status = "Overdue" if getdate(self.due_date) < getdate(nowdate()) else "Planned"
 
 		if self.maintenance_status == "Completed" and not self.completion_date:
 			frappe.throw(_("Please select Completion Date for Completed Asset Maintenance Log"))
