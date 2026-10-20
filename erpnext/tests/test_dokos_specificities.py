@@ -299,6 +299,8 @@ Structural guards
   + inline // @dokos in erpnext/public/js/help_links.js
 - save_entries warns when VAT is posted in a declared French VAT period       -> regional/doctype/france_tax_declaration_preparation/test_france_tax_declaration_preparation.py
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
+- DN -> internal PR mapper keeps CROSS_PARTY_FIELD_NO_MAP + set_warehouse     -> HERE (TestDokosStructuralGuards)
+  (the #61510 port dropped its @dokos tag while rewriting the table maps)
 - Customer/Supplier @dokos schema fields/tabs present                         -> HERE (TestDokosStructuralGuards)
 - Banking Workspace elements deleted and Payments Workspace has merged items       -> HERE (TestDokosStructuralGuards)
 - Customer/Supplier field_order has no duplicate fieldnames (alias port)      -> HERE (TestDokosPartyAliasFieldOrder)
@@ -1504,6 +1506,37 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 
 		for field in ("tax_category", "tax_id", "payment_terms_template", "language", "taxes_and_charges"):
 			self.assertIn(field, CROSS_PARTY_FIELD_NO_MAP)
+
+	def test_delivery_note_inter_company_receipt_does_not_map_party_fields(self):
+		# the #61510 port rewrote the DN -> internal PR table maps (packed-item rows) and
+		# dropped the @dokos tag on the parent field_no_map; losing it leaks the seller's
+		# tax_category / payment terms / set_warehouse into the buyer company's receipt.
+		from erpnext.accounts.doctype.sales_invoice import sales_invoice
+		from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP
+		from erpnext.stock.doctype.delivery_note import delivery_note
+
+		class SourceDoc:  # frappe._dict(items=...) would shadow dict.items
+			items = []
+
+			def get(self, key, default=None):
+				return default
+
+		captured = {}
+
+		def capture(doctype, source_name, table_maps, *args, **kwargs):
+			captured.update(table_maps)
+
+		with (
+			patch.object(frappe, "get_doc", return_value=SourceDoc()),
+			patch.object(sales_invoice, "validate_inter_company_transaction"),
+			patch.object(sales_invoice, "get_inter_company_details", return_value={}),
+			patch.object(delivery_note, "get_mapped_doc", side_effect=capture),
+		):
+			delivery_note.make_inter_company_transaction("Delivery Note", "DN-GUARD")
+
+		field_no_map = captured["Delivery Note"]["field_no_map"]
+		for field in (*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse"):
+			self.assertIn(field, field_no_map)
 
 	def test_customer_and_supplier_dokos_fields_present(self):
 		# these @dokos fields/tabs must stay; Customer.status missing breaks subscription
