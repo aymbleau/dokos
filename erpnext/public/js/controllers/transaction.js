@@ -3147,7 +3147,12 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 			size: "extra-large",
 			fields: fields,
 			primary_action: function (data) {
-				const selected_data = data.items.filter((item) => item?.__checked == 1);
+				// @dokos: `selected` is the name the make_quality_inspections call reads, and the
+				// empty-selection guard backs sync_create_btn below (PR #60798's port renamed it to
+				// `selected_data` and left `items: selected` dangling -> ReferenceError on Create)
+				const selected = (data.items || []).filter((item) => item?.__checked == 1);
+				if (!selected.length) return;
+
 				frappe.call({
 					method: "erpnext.controllers.stock_controller.make_quality_inspections",
 					args: {
