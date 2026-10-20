@@ -118,6 +118,7 @@ class TestCompany(ERPNextTestSuite):
 	def test_philippines_coa_default_payable_account(self):
 		company_name = "_Test Philippines COA Company"
 		if frappe.db.exists("Company", company_name):
+			self.delete_accounting_journals(company_name)  # @dokos
 			frappe.delete_doc("Company", company_name)
 
 		abbr = random_string(3)
@@ -155,7 +156,12 @@ class TestCompany(ERPNextTestSuite):
 				frappe.db.exists("Account", {"company": company.name, "account_name": ["like", "%Demo%"]})
 			)
 		finally:
+			self.delete_accounting_journals(company.name)  # @dokos
 			frappe.delete_doc("Company", company.name)
+
+	def delete_accounting_journals(self, company):  # @dokos
+		for journal in frappe.get_all("Accounting Journal", filters={"company": company}):
+			frappe.delete_doc("Accounting Journal", journal.name, force=True)
 
 	def test_basic_tree(self, records=None):
 		self.load_test_records("Company")
