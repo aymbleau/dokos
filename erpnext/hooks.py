@@ -98,8 +98,14 @@ doctype_js = {
 	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.js",  # @dokos
 	"France Intra-EU Declaration": "public/js/regional/france/declaration_controls.js",  # @dokos
 }
-# @dokos: VIES check on the Customer form, appended so that the upstream "Customer" entry stays as it is
-doctype_js["Customer"] = [doctype_js["Customer"], "public/js/regional/france/customer_vies.js"]  # @dokos
+# @dokos: VIES check on the Customer form, appended so that the upstream "Customer" entry stays as it is.
+# The upstream entry is a string or a list (a list since PR #60554): flatten it, because the framework
+# reads each hook value as a list of paths and fails on a nested list (408bcf4bc70).
+_customer_js = doctype_js["Customer"]  # @dokos
+doctype_js["Customer"] = [  # @dokos
+	*(_customer_js if isinstance(_customer_js, list) else [_customer_js]),
+	"public/js/regional/france/customer_vies.js",
+]
 doctype_list_js = {
 	"Code List": [
 		"edi/doctype/code_list/code_list_import.js",

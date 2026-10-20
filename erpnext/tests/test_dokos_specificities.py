@@ -925,6 +925,8 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
   -> HERE (existing journal_entry_ux / payment_entry hook guards)
 - both clobbers recurred in PR #60554 (Supplier Overview: -Xtheirs on the doctype_js
   block and on the ./customer_overview -> ./party_overview rename) -> HERE (same guards)
+- same port turned doctype_js["Customer"] into a list, so the @dokos VIES append nested it
+  and get_code_files_via_hooks() crashed on .strip() -> HERE (TestDokosDoctypeJsHookShape)
 
 Postgres zero-divisor guards (PR #56368)
 - get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
@@ -1134,6 +1136,7 @@ from erpnext.tests.dokos_specificities.bank_statement import (
 	TestDokosPlaidAutomaticSync,
 )
 from erpnext.tests.dokos_specificities.build_integrity import (
+	TestDokosDoctypeJsHookShape,
 	TestDokosErpnextBundleImports,
 	TestDokosPackageJsonIntegrity,
 	TestDokosPatchesTxtIntegrity,
