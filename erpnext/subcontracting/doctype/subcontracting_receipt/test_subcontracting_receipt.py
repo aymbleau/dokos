@@ -372,7 +372,14 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		scr.items[0].rejected_warehouse = create_warehouse("_Test SCR Batch Return Rejected Warehouse")
 		scr.submit()
 
-		scr_return = make_return_subcontracting_receipt(scr_name=scr.name, qty=-4)
+		# @dokos: v5-dev does not carry the batch of a bundle-based receipt row onto its
+		# return (develop does it through SerialBatchIdentity), so pick it on the return row.
+		scr_return = make_return_doc("Subcontracting Receipt", scr.name)
+		scr_return.supplier_warehouse = "_Test Warehouse 1 - _TC"
+		scr_return.items[0].qty = -4
+		scr_return.items[0].use_serial_batch_fields = 1
+		scr_return.items[0].batch_no = batch_no
+		scr_return.submit()
 
 		sle = frappe.db.get_value(
 			"Stock Ledger Entry",
