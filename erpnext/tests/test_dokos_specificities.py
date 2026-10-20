@@ -376,6 +376,11 @@ Item Price selection (diverges from upstream ERPNext, dokos!11264)
 - Item Price's disabled/missing price list error stays wrapped in _() (upstream
   throws an untranslatable f-string) with the develop "is disabled" wording -> HERE (TestDokosItemPriceDisabledPriceListMessage)
 
+POS Invoice serial/batch validation (erpnext/accounts/doctype/pos_invoice/pos_invoice.py)
+- validate_serialised_or_batched_item accumulates one error per row (upstream resets the
+  message on each row, so only the last row is checked); the serial/batch-fields port
+  (PR #61535) -Xtheirs-restored the reset                                    -> HERE (TestDokosPOSInvoiceSerialBatchValidation)
+
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
 - France VAT-on-payments templates in country_wise_tax.json                   -> HERE (TestDokosFranceRegional)
@@ -4296,6 +4301,22 @@ class TestDokosItemPricingDashboard(ERPNextTestSuite):
 		unlimited = get_item_prices(item_code=item, price_lists=[price_list])
 		self.assertEqual(len(unlimited["prices"]), 3)
 		self.assertFalse(unlimited["has_more_by_price_list"][price_list])
+
+
+class TestDokosPOSInvoiceSerialBatchValidation(ERPNextTestSuite):
+	"""@dokos: ``POSInvoice.validate_serialised_or_batched_item`` must reject a batched row without
+	batch even when it is not the last row. Upstream resets ``error_msg`` on every row, so a
+	clean last row hides an earlier offending one; the invoice then fails at POS consolidation.
+	``test_pos_invoice.py`` covers it too, but that file is upstream's and gets re-ported."""
+
+	def test_offending_row_before_a_clean_row_is_rejected(self):
+		pos_invoice = frappe.new_doc("POS Invoice")
+		pos_invoice.append("items", {"item_code": "_Test Batch Row", "qty": 1, "use_serial_batch_fields": 1})
+		pos_invoice.append("items", {"item_code": "_Test Item", "qty": 1})
+		# the POS front-end stamps has_batch_no on the row (POS Invoice Item has no such field)
+		pos_invoice.items[0].has_batch_no = 1
+
+		self.assertRaises(frappe.ValidationError, pos_invoice.validate_serialised_or_batched_item)
 
 
 class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
