@@ -653,3 +653,5 @@ erpnext.patches.dokos.v5_0.set_project_cost_estimate_from_sales_order
 # @dokos
 erpnext.patches.dokos.v5_0.set_project_expected_margin
 erpnext.patches.v16_0.set_output_qty_in_work_order_operations
+execute:frappe.db.set_value("Dunning", {"docstatus": 0}, "status", "Draft", update_modified=False)
+execute:frappe.db.set_value("Dunning", {"docstatus": 2}, "status", "Cancelled", update_modified=False)
