@@ -423,6 +423,8 @@ Payment Request validate (upstream #60996 port pasted upstream's validate body)
   -> HERE (TestDokosPaymentRequestValidate)
 - the new reference read check is skipped under the request's ignore_permissions (Shopping
   Cart checkout, gateway webhooks)                          -> HERE (TestDokosPaymentRequestValidate)
+- an empty company is taken from the reference before the new company check (requests
+  inserted directly, e.g. payments integrations)           -> HERE (TestDokosPaymentRequestValidate)
   + behavioural in payment_request/test_payment_request.py
 
 Payment Request base URL (MR !11599 port of upstream PR #58507, test-isolation rewrite)

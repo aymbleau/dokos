@@ -199,6 +199,10 @@ class PaymentRequest(Document):
 			frappe.throw(_("To create a Payment Request reference document is required"))
 
 	def validate_reference_company(self, ref_doc):
+		# @dokos: company is optional and not fetched; requests inserted directly (payments
+		# integrations, scripts) used to save without one, so take it from the reference
+		if not self.company:
+			self.company = ref_doc.company
 		if self.company != ref_doc.company:
 			frappe.throw(
 				_("Company {0} does not match the company {1} of {2} {3}").format(

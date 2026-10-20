@@ -355,3 +355,13 @@ class TestDokosPaymentRequestValidate(ERPNextTestSuite):
 			pr = self._payment_request(po)
 			pr.flags.ignore_permissions = True
 			pr.validate()
+
+	def test_company_is_taken_from_the_reference_when_empty(self):
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		po = create_purchase_order()
+		pr = self._payment_request(po)
+		pr.company = None
+		pr.validate()
+
+		self.assertEqual(pr.company, po.company)
