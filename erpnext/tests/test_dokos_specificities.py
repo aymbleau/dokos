@@ -70,6 +70,8 @@ Accounting / GL
   master-manager role only (no legacy Sales User level-1 read row)  -> HERE
   (TestDokosCompanyRestrictionPermlevel)
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
+- get_default_company_bank_account skips a party default that is disabled or of another
+  company (markers stripped by the PR #60441 port)          -> bank_account/test_bank_account.py
 - validate_accounting_journals() wired into JE.validate()   -> forktool hotspots: erpnext/journal-entry-accounting-journals
 - JE reference validator keeps _() i18n wrappers (FR)       -> forktool hotspots: erpnext/journal-entry-accounting-journals
 - JE GL composer threads accounting_journal into the GL dict -> forktool hotspots: erpnext/journal-entry-accounting-journals
