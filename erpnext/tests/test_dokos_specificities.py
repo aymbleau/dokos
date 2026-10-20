@@ -795,7 +795,8 @@ Regional / France (VAT on payments — TVA sur encaissements)
   enqueue_after_commit is load-bearing for the VAT-account ordering)  -> HERE (TestDokosFranceRegional)
 - Depreciation controller keeps regional_get_total_days / regional_get_pro_rata_amt
   (@erpnext.allow_regional, France 30/360 override); PR #59883 appended get_elapsed_months
-  over the module tail and deleted both, call sites kept    -> HERE (TestDokosFranceRegional)
+  over the module tail and deleted both, call sites kept; PR #60035 did it again with
+  get_default_shift_name                                    -> HERE (TestDokosFranceRegional)
 - the 20 templates themselves (accounts, sides, journals, icons, idempotency)
                                                     -> regional/france/tests/test_journal_entry_templates.py
 
