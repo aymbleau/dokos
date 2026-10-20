@@ -1589,6 +1589,7 @@ def make_inter_company_transaction(doctype, source_name, target_doc=None):
 		doctype: {
 			"doctype": target_doctype,
 			"postprocess": update_details,
+			# @dokos: don't leak party/warehouse across companies (2b76685ede1)
 			"field_no_map": [*CROSS_PARTY_FIELD_NO_MAP, "set_warehouse"],
 		},
 		doctype + " Item": {
