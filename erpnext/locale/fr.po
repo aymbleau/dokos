@@ -26791,6 +26791,15 @@ msgstr "A chaque transaction"
 msgid "Each line represents a different rule to be applied to your transactions."
 msgstr "Chaque ligne représente une règle différente qui s'appliquera dans vos transations."
 
+#. Description of the 'Produce an Item at Each Operation' (Check) field in
+#. DocType 'Job Card'
+#. Description of the 'Produce an Item at Each Operation' (Check) field in
+#. DocType 'Work Order'
+#: erpnext/manufacturing/doctype/job_card/job_card.json
+#: erpnext/manufacturing/doctype/work_order/work_order.json
+msgid "Each operation produces its own output item and puts it in stock, for example Cut Sheet, then Painted Sheet, then the final Box."
+msgstr "Chaque opération produit son propre article et le met en stock, par exemple Tôle découpée, puis Tôle peinte, puis la Boîte finale."
+
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:223
 msgid "Earliest"
 msgstr "Au plus tôt"
@@ -49234,6 +49243,16 @@ msgstr "Prix sortant"
 msgid "Outgoing to Allocate"
 msgstr "Sortants à allouer"
 
+#. Label of the finished_good (Link) field in DocType 'Work Order Operation'
+#: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json
+msgid "Output Item"
+msgstr "Article produit"
+
+#. Label of the bom_no (Link) field in DocType 'Work Order Operation'
+#: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json
+msgid "Output Item BOM"
+msgstr "Nomenclature de l'article produit"
+
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.py:583
 msgid "Outside EU / Export"
 msgstr "Hors UE / Export"
@@ -56692,6 +56711,15 @@ msgstr "Suivi des achats"
 #: erpnext/manufacturing/report/work_order_summary/work_order_summary.py:214
 msgid "Produce Qty"
 msgstr "Qté produite"
+
+#. Label of the track_semi_finished_goods (Check) field in DocType 'Job
+#. Card'
+#. Label of the track_semi_finished_goods (Check) field in DocType 'Work
+#. Order'
+#: erpnext/manufacturing/doctype/job_card/job_card.json
+#: erpnext/manufacturing/doctype/work_order/work_order.json
+msgid "Produce an Item at Each Operation"
+msgstr "Produire un article à chaque opération"
 
 #. Option for the 'Status' (Select) field in DocType 'Subcontracting Inward
 #. Order'
