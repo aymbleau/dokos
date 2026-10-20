@@ -1708,6 +1708,70 @@ class TestPricingRule(ERPNextTestSuite):
 
 		frappe.delete_doc("Item Price", item_price.name, force=True)
 
+	def test_forced_line_keeps_rate_when_saved_again(self):
+		"""
+		A line with its own `ignore_pricing_rule` flag (a custom field on the item table)
+		keeps its manual rate and its applied rules when the document is saved again.
+		"""
+
+		# @dokos
+
+		from erpnext.selling.doctype.quotation.test_quotation import make_quotation
+
+		pricing_rule = frappe.get_doc(
+			{
+				"doctype": "Pricing Rule",
+				"title": "_Test Pricing Rule",
+				"apply_on": "Item Code",
+				"items": [{"item_code": "_Test Item"}],
+				"currency": "USD",
+				"selling": 1,
+				"rate_or_discount": "Discount Percentage",
+				"rate": 0,
+				"discount_percentage": 10,
+				"company": "_Test Company",
+			}
+		).insert()
+
+		frappe.db.delete(
+			"Item Price",
+			{"item_code": "_Test Item", "price_list": "_Test Selling Price List", "uom": "_Test UOM"},
+		)
+		item_price = frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": "_Test Item",
+				"uom": "_Test UOM",
+				"price_list": "_Test Selling Price List",
+				"price_list_rate": 100.0,
+			}
+		).insert()
+
+		quotation = make_quotation(
+			company="_Test Company",
+			currency="USD",
+			selling_price_list="_Test Selling Price List",
+			item="_Test Item",
+			uom="_Test UOM",
+			do_not_save=True,
+		)
+		quotation.items[0].ignore_pricing_rule = 1
+		quotation.items[0].pricing_rules = frappe.as_json([pricing_rule.name])
+		quotation.items[0].price_list_rate = 100.0
+		quotation.items[0].discount_percentage = 50.0
+		quotation.items[0].rate = 50.0
+		quotation.insert()
+		self.assertEqual(quotation.items[0].rate, 50.0)
+
+		# The document exists now: the second save must not remove the rule from the line
+		quotation.save()
+
+		self.assertEqual(quotation.items[0].rate, 50.0)
+		self.assertEqual(quotation.items[0].discount_percentage, 50.0)
+		self.assertIn(pricing_rule.name, quotation.items[0].pricing_rules)
+
+		frappe.delete_doc("Item Price", item_price.name, force=True)
+
 	def test_validation_on_mixed_condition_with_recursion(self):
 		pricing_rule = make_pricing_rule(
 			discount_percentage=10,
