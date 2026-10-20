@@ -105,6 +105,11 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   stock_reservation_entry (upstream #60457 / MR !13384 pasted upstream's
   StockEntry.validate_item body over them)                            -> HERE
   (TestDokosStockEntrySubcontractingReturnPort)
+- the Send to Subcontractor transfer limit (upstream #60456) lives on
+  SendToSubcontractorStockEntry: supplied / returned qty is counted over the whole
+  order per requirement (original item or item) and rows of the same entry add up,
+  in stock UOM (the handler runs before set_transfer_qty)               -> HERE
+  (TestDokosSendToSubcontractorTransferLimit)
 
 Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
 type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
@@ -11410,3 +11415,69 @@ class TestDokosInventoryDimensionLedgerField(ERPNextTestSuite):
 		for dt in ("Stock Ledger Entry", "Stock Closing Balance"):
 			ledger_field = custom_fields[dt][0]
 			self.assertEqual((ledger_field["reqd"], ledger_field["mandatory_depends_on"]), (0, ""), dt)
+
+
+class TestDokosSendToSubcontractorTransferLimit(ERPNextTestSuite):
+	"""@dokos: upstream #60456 caps a Send to Subcontractor entry per raw material over the whole
+	order, and adds up the rows of the same entry. Upstream patched ``StockEntry.validate_subcontract_order``;
+	on v5-dev that check lives on ``SendToSubcontractorStockEntry`` (stock_entry_handler.subcontracting),
+	so the port re-inlined ~2000 lines of the monolith into ``stock_entry.py`` and the fix never reached
+	the handler (MR !13385). The handler runs before ``set_transfer_qty``, so it reads row qty in
+	stock UOM itself instead of ``transfer_qty``."""
+
+	def _validate(self, rows):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.subcontracting import (
+			SendToSubcontractorStockEntry,
+		)
+
+		# SimpleNamespace, not frappe._dict: a dict's ``items`` attribute is the dict method
+		doc = types.SimpleNamespace(
+			subcontract_data=frappe._dict(
+				order_doctype="Subcontracting Order",
+				order_field="subcontracting_order",
+				rm_detail_field="sco_rm_detail",
+			),
+			subcontracting_order="SCO-GUARD",
+			items=rows,
+		)
+		doc.get = lambda field: getattr(doc, field, None)
+		order = frappe._dict(supplied_items=[frappe._dict(rm_item_code="_Test RM", required_qty=10)])
+		settings = {
+			"backflush_raw_materials_of_subcontract_based_on": "BOM",
+			"over_transfer_allowance": 0,
+		}
+		handler = SendToSubcontractorStockEntry(doc)
+		with (
+			patch.object(frappe, "get_doc", return_value=order),
+			patch.object(frappe.db, "get_single_value", side_effect=lambda _dt, f: settings[f]),
+			patch.object(handler, "get_total_supplied_qty", return_value=0),
+			patch.object(handler, "get_total_returned_qty", return_value=0),
+			patch.object(handler, "_link_rm_detail_if_missing"),
+		):
+			handler.validate_subcontract_order()
+
+	def _row(self, idx, qty, transfer_qty=None):
+		row = frappe._dict(
+			idx=idx,
+			item_code="_Test RM",
+			original_item=None,
+			qty=qty,
+			uom=None,
+			transfer_qty=qty if transfer_qty is None else transfer_qty,
+			allow_alternative_item=0,
+		)
+		row.precision = lambda _field: 3
+		return row
+
+	def test_rows_of_one_entry_add_up_against_the_order_requirement(self):
+		# each row fits the 10 required on its own; together they send 12
+		with self.assertRaisesRegex(frappe.ValidationError, "cannot be transferred more than"):
+			self._validate([self._row(1, 6), self._row(2, 6)])
+
+	def test_limit_reads_row_qty_not_the_stale_transfer_qty(self):
+		# transfer_qty is set only after the handler ran; an API entry can carry a stale one
+		with self.assertRaisesRegex(frappe.ValidationError, "cannot be transferred more than"):
+			self._validate([self._row(1, 12, transfer_qty=0)])
+
+	def test_rows_within_the_requirement_pass(self):
+		self._validate([self._row(1, 4), self._row(2, 6)])
