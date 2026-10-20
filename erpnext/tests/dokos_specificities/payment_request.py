@@ -297,3 +297,71 @@ class TestDokosPaymentRequestButtonReplaced(ERPNextTestSuite):
 					"the technical Payment Request button is replaced by payment_collection.js's "
 					"'Request Payment' entry point on this doctype",
 				)
+
+
+class TestDokosPaymentRequestValidate(ERPNextTestSuite):
+	"""@dokos: ``PaymentRequest.validate`` keeps its fork steps around upstream's checks.
+
+	The port of upstream #60996 (reference read permission + company check) pasted upstream's
+	whole ``validate`` body over dokos's: it dropped ``set_payment_request_type``, the
+	customer/supplier, gateway, payment URL, email template and subscription steps, and called
+	a ``validate_subscription_details`` dokos never had (AttributeError on every save).
+
+	Upstream's new ``ref_doc.check_permission("read")`` must also stay behind
+	``self.flags.ignore_permissions``: the Shopping Cart checkout and the gateway webhooks insert
+	the request on behalf of a portal user or Guest, and ``_make_payment_request`` already gates
+	every other caller.
+	"""
+
+	def _payment_request(self, ref_doc):
+		pr = frappe.new_doc("Payment Request")
+		pr.update(
+			{
+				"company": ref_doc.company,
+				"reference_doctype": ref_doc.doctype,
+				"reference_name": ref_doc.name,
+				"currency": ref_doc.currency,
+				"grand_total": ref_doc.grand_total,
+			}
+		)
+		return pr
+
+	def test_validate_derives_type_and_party_from_the_reference(self):
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		po = create_purchase_order()
+		pr = self._payment_request(po)
+		pr.validate()
+
+		self.assertEqual(
+			(pr.payment_request_type, pr.mute_email, pr.party_type, pr.party),
+			("Outward", 1, "Supplier", po.supplier),
+		)
+
+	def test_reference_read_check_honours_ignore_permissions(self):
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		po = create_purchase_order()
+		user = "dokos-pr-no-access@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "No Access", "user_type": "Website User"}
+			).insert(ignore_permissions=True)
+
+		with self.set_user(user):
+			pr = self._payment_request(po)
+			self.assertRaises(frappe.PermissionError, pr.validate)
+
+			pr = self._payment_request(po)
+			pr.flags.ignore_permissions = True
+			pr.validate()
+
+	def test_company_is_taken_from_the_reference_when_empty(self):
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		po = create_purchase_order()
+		pr = self._payment_request(po)
+		pr.company = None
+		pr.validate()
+
+		self.assertEqual(pr.company, po.company)

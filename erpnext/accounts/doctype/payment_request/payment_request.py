@@ -140,8 +140,15 @@ class PaymentRequest(Document):
 			self.status = "Draft"
 		self.set_payment_request_type()
 		self.validate_reference_document()
+		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
+		# @dokos: the Shopping Cart checkout and the gateway webhooks insert the request with
+		# ignore_permissions on behalf of a portal user/Guest; _make_payment_request gates the rest
+		if not self.flags.ignore_permissions:
+			ref_doc.check_permission("read")
+		self.validate_reference_company(ref_doc)
+		self.validate_print_format()
 		self.validate_against_payment_reference()
-		self.validate_payment_request_amount()
+		self.validate_payment_request_amount(ref_doc)
 		if self.payment_request_type == "Inward":
 			self.set_customer()
 			self.set_payment_gateway_from_mode_of_payment()
@@ -192,7 +199,42 @@ class PaymentRequest(Document):
 		if not self.reference_doctype or not self.reference_name:
 			frappe.throw(_("To create a Payment Request reference document is required"))
 
-	def validate_payment_request_amount(self):
+		if self.reference_doctype not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
+			frappe.throw(
+				_("Payment Requests cannot be created against: {0}").format(
+					frappe.bold(self.reference_doctype)
+				)
+			)
+
+	def validate_print_format(self):
+		if not self.print_format or self.print_format == "Standard":
+			return
+
+		if frappe.db.get_value("Print Format", self.print_format, "doc_type") != self.reference_doctype:
+			frappe.throw(
+				_("Print Format {0} is not valid for {1}").format(
+					frappe.bold(self.print_format), _(self.reference_doctype)
+				),
+				title=_("Invalid Print Format"),
+			)
+
+	def validate_reference_company(self, ref_doc):
+		# @dokos: company is optional and not fetched; requests inserted directly (payments
+		# integrations, scripts) used to save without one, so take it from the reference
+		if not self.company:
+			self.company = ref_doc.company
+		if self.company != ref_doc.company:
+			frappe.throw(
+				_("Company {0} does not match the company {1} of {2} {3}").format(
+					frappe.bold(self.company),
+					frappe.bold(ref_doc.company),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Company"),
+			)
+
+	def validate_payment_request_amount(self, ref_doc):
 		if self.payment_reference:
 			return
 		if self.grand_total == 0:
@@ -201,7 +243,6 @@ class PaymentRequest(Document):
 				title=_("Invalid Amount"),
 			)
 
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
 		if not hasattr(ref_doc, "order_type") or ref_doc.order_type != "Shopping Cart":
 			ref_amount = get_amount(ref_doc, self.get_payment_account())  # @dokos
 			if not ref_amount:
@@ -949,6 +990,11 @@ class PaymentRequest(Document):
 
 	@frappe.whitelist(methods=["POST"])
 	def resend_payment_email(self):
+		# the caller can supply this document's values, so only the saved ones are trusted
+		self.reload()
+		self.check_permission("email")
+		frappe.has_permission(self.reference_doctype, "read", self.reference_name, throw=True)
+
 		if not (
 			self.docstatus == 1
 			and self.payment_request_type == "Inward"

@@ -417,6 +417,16 @@ Payment Request resend email (PR #57201 clobber — mis-offset paste, 4 breakage
   Payment Collection card reaches the document method through run_doc_method
   -> HERE (TestDokosPaymentRequestResendEmail)
 
+Payment Request validate (upstream #60996 port pasted upstream's validate body)
+- validate keeps set_payment_request_type, set_customer/set_supplier, the gateway/payment URL,
+  email template and subscription steps; no call to upstream's validate_subscription_details
+  -> HERE (TestDokosPaymentRequestValidate)
+- the new reference read check is skipped under the request's ignore_permissions (Shopping
+  Cart checkout, gateway webhooks)                          -> HERE (TestDokosPaymentRequestValidate)
+- an empty company is taken from the reference before the new company check (requests
+  inserted directly, e.g. payments integrations)           -> HERE (TestDokosPaymentRequestValidate)
+  + behavioural in payment_request/test_payment_request.py
+
 Payment Request base URL (MR !11599 port of upstream PR #58507, test-isolation rewrite)
 - set_payment_request_url() (legacy/v1 flow) must call the argument-free
   get_payment_request_base_url(), never upstream's get_payment_url(payment_gateway); the
@@ -1246,6 +1256,7 @@ from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestButtonReplaced,
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
+	TestDokosPaymentRequestValidate,
 )
 from erpnext.tests.dokos_specificities.payments_hub import TestDokosPaymentsHub
 from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosPermissionScopingPort
@@ -1443,6 +1454,7 @@ __all__ = [
 	"TestDokosPaymentRequestBaseUrl",
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
+	"TestDokosPaymentRequestValidate",
 	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPaymentsHub",
 	"TestDokosPeriodListDefaultFiscalYear",
