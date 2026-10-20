@@ -3701,12 +3701,11 @@ def _set_material_request_item(source, target, source_parent):
 
 @frappe.whitelist()
 def make_stock_return_entry(work_order: str):
-	from erpnext.stock.doctype.stock_entry.stock_entry import get_available_materials
+	from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+		ManufactureStockEntry,
+	)
 
 	wo_doc = frappe.get_doc("Work Order", work_order, check_permission="read")
-	non_consumed_items = get_available_materials(work_order)
-	if not non_consumed_items:
-		return
 
 	stock_entry = frappe.new_doc("Stock Entry")
 	stock_entry.from_bom = 1

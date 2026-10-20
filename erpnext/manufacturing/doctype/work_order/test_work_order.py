@@ -7544,20 +7544,6 @@ def make_partially_reserved_work_order(rm_item, rm_properties=None):
 	return wo
 
 
-def get_unreserved_items(wo):
-	"""Rows the Reserve dialog sends: the unreserved qty of each required item."""
-	wo.reload()
-	return [
-		{
-			"work_order_item": row.name,
-			"item_code": row.item_code,
-			"warehouse": row.source_warehouse,
-			"required_qty": row.required_qty - row.stock_reserved_qty,
-		}
-		for row in wo.required_items
-	]
-
-
 def make_review_bom(fg_item, rows, quantity=1, operations=None, **kwargs):
 	bom = frappe.get_doc(
 		{

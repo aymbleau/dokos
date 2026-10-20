@@ -5682,7 +5682,7 @@ class TestStockEntryCoverage(ERPNextTestSuite):
 
 	def test_expired_batch_items_need_batch_read_and_leave_out_batches_expiring_today(self):
 		from erpnext.stock.doctype.batch.test_batch import make_new_batch
-		from erpnext.stock.doctype.stock_entry.stock_entry import (
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.serial_batch import (
 			get_expired_batch_items,
 			get_expired_batches,
 		)
