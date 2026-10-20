@@ -179,12 +179,6 @@ class SubcontractingReceipt(SubcontractingController):
 		self.set_supplied_items_cost_center()
 		self.set_supplied_items_inventory_dimensions()
 
-		# SubcontractingController.validate() does not call super() for Subcontracting Receipt, so
-		# the shared mandatory inventory dimension check must be invoked explicitly here. It runs
-		# last so auto-populated supplied-item dimensions (set_supplied_items_inventory_dimensions)
-		# are already in place.
-		self.validate_inventory_dimension_mandatory()
-
 	def validate_purchase_orders_share_terms(self):
 		if not can_combine_purchase_orders(purchase_orders := get_purchase_orders(self)):
 			frappe.throw(get_uncombinable_orders_message(purchase_orders), title=_("Cannot Combine Orders"))
