@@ -855,6 +855,13 @@ Itemwise Recommended Reorder Level report (itemwise_recommended_reorder_level.py
 - item_group is a MultiSelectList (any of several groups, each with its children) and an
   item_name list filter narrows the items; upstream takes one group string only
                                                                              -> HERE (TestDokosReorderLevelMultiFilters)
+
+Inventory Dimension ledger fields (upstream PR #61384 port, MR !13388)
+- v5 still puts reqd / mandatory_depends_on on the dimension custom fields (v16 enforces them
+  server-side), so the Stock Ledger Entry / Stock Closing Balance copy clears both, and it is
+  a copy: the document field of a mandatory dimension stays reqd. The port took v16's bare
+  .copy() without the reset, which made the ledger fields mandatory
+                                                                             -> HERE (TestDokosInventoryDimensionLedgerField)
 """
 
 import ast
@@ -11372,3 +11379,34 @@ class TestDokosStockEntrySubcontractingReturnPort(ERPNextTestSuite):
 		from erpnext.stock.doctype.stock_reservation_entry import stock_reservation_entry
 
 		self.assertTrue(callable(getattr(stock_reservation_entry, "get_reserved_materials", None)))
+
+
+class TestDokosInventoryDimensionLedgerField(ERPNextTestSuite):
+	"""@dokos: the ledger copy of a dimension field is never mandatory, the document field keeps
+	its own flags (PR #61384 port, MR !13388)."""
+
+	def test_mandatory_dimension_ledger_field_is_optional(self):
+		from erpnext.stock.doctype.inventory_dimension.test_inventory_dimension import (
+			create_inventory_dimension,
+		)
+
+		doc = create_inventory_dimension(
+			reference_document="Pallet",
+			dimension_name="Pallet Mandatory Guard",
+			apply_to_all_doctypes=0,
+			document_type="Delivery Note Item",
+			reqd=1,
+			do_not_save=True,
+		)
+		doc.set_source_and_target_fieldname()
+
+		module = "erpnext.stock.doctype.inventory_dimension.inventory_dimension"
+		with patch(f"{module}.create_dimension_custom_fields") as create_custom_fields:
+			doc.add_custom_fields()
+
+		custom_fields = create_custom_fields.call_args[0][0]
+		document_field = custom_fields["Delivery Note Item"][1]
+		self.assertEqual((document_field["fieldname"], document_field["reqd"]), ("pallet_mandatory_guard", 1))
+		for dt in ("Stock Ledger Entry", "Stock Closing Balance"):
+			ledger_field = custom_fields[dt][0]
+			self.assertEqual((ledger_field["reqd"], ledger_field["mandatory_depends_on"]), (0, ""), dt)
