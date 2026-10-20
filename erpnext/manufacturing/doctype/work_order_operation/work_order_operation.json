@@ -76,7 +76,6 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "BOM Operation",
-   "no_copy": 1,
    "print_hide": 1,
    "read_only": 1
   },
