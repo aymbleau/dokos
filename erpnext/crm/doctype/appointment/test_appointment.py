@@ -103,6 +103,15 @@ def parse_verify_url(verify_url):
 	return parsed, {key: value[0] for key, value in parse_qs(parsed.query).items()}
 
 
+def _restore_request(had_request, old_request):
+	# Outside a request there is no attribute at all: leaving `None` behind breaks
+	# every later `hasattr(frappe.local, "request")` check, e.g. the print view router.
+	if had_request:
+		frappe.local.request = old_request
+	elif hasattr(frappe.local, "request"):
+		del frappe.local.request
+
+
 class TestAppointment(ERPNextTestSuite):
 	def setUp(self):
 		set_booking_setting("verification_link_expiry_duration", VERIFICATION_EXPIRY_MINUTES)
@@ -176,12 +185,7 @@ class TestAppointment(ERPNextTestSuite):
 			return context
 		finally:
 			frappe.set_user(old_user)
-			# Outside a request there is no attribute at all: leaving `None` behind breaks
-			# every later `hasattr(frappe.local, "request")` check, e.g. the print view router.
-			if had_request:
-				frappe.local.request = old_request
-			else:
-				del frappe.local.request
+			_restore_request(had_request, old_request)
 			frappe.local.form_dict = old_form_dict
 			frappe.local.flags.commit = False
 
@@ -302,7 +306,10 @@ class TestAppointment(ERPNextTestSuite):
 
 	def test_verify_url_ignores_the_request_host(self):
 		appointment = self._create_portal_appointment("portal_visitor_host@example.com")
-		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
+		# @dokos: upstream restores `None` here, which breaks later print tests (see _restore_request)
+		self.addCleanup(
+			_restore_request, hasattr(frappe.local, "request"), getattr(frappe.local, "request", None)
+		)
 		set_request(method="GET", path="/book_appointment", headers={"Host": "attacker.example"})
 
 		# a configured host name would mask a regression to trusting the request host
