@@ -59,12 +59,14 @@ class TestDeliveryNoteTrends(ERPNextTestSuite):
 		total_row = next(row for row in data if row[0] == f"'{_('Total')}'")
 		return total_row[self.labels(columns).index("Total(Amt)")] or 0
 
-	def deliver(self, qty=5, rate=200, customer=CUSTOMER, posting_date="2026-06-01", item_code=ITEM):
+	def deliver(
+		self, qty=5, rate=200, customer=CUSTOMER, posting_date="2026-06-01", item_code=ITEM, **dn_args
+	):
 		# stock the item first so the delivery note can ship, then deliver
 		make_stock_entry(
 			item_code=item_code, to_warehouse=WAREHOUSE, qty=qty + 10, rate=100, posting_date=posting_date
 		)
-		create_delivery_note(
+		return create_delivery_note(
 			item_code=item_code,
 			warehouse=WAREHOUSE,
 			qty=qty,
@@ -72,6 +74,7 @@ class TestDeliveryNoteTrends(ERPNextTestSuite):
 			customer=customer,
 			company="_Test Company",
 			posting_date=posting_date,
+			**dn_args,
 		)
 
 	def test_delivery_qty_in_trend(self):
@@ -116,10 +119,13 @@ class TestDeliveryNoteTrends(ERPNextTestSuite):
 		self.assertEqual(after["Total(Amt)"] - before["Total(Amt)"], 1000)
 
 	def test_based_on_territory(self):
-		territory = frappe.db.get_value("Customer", CUSTOMER, "territory")
+		# @dokos: the report groups by the delivery note's own territory, which takes the site's
+		# default territory (France) before the customer's, so read it from the note itself.
+		dn = self.deliver(customer=CUSTOMER, do_not_submit=1)
+		territory = dn.territory
 		cols = ["Total(Qty)", "Total(Amt)"]
 		before = self.values({"Territory": territory}, cols, based_on="Territory")
-		self.deliver(customer=CUSTOMER)
+		dn.submit()
 		after = self.values({"Territory": territory}, cols, based_on="Territory")
 		self.assertEqual(after["Total(Qty)"] - before["Total(Qty)"], 5)
 		self.assertEqual(after["Total(Amt)"] - before["Total(Amt)"], 1000)

@@ -911,6 +911,13 @@ Inventory Dimension ledger fields (upstream PR #61384 port, MR !13388)
   a copy: the document field of a mandatory dimension stays reqd. The port took v16's bare
   .copy() without the reset, which made the ledger fields mandatory
                                                                              -> HERE (TestDokosInventoryDimensionLedgerField)
+
+Trends reports (erpnext/controllers/trends.py, upstream PR #61708 port, MR !13520)
+- get_period_date_ranges is whitelisted for logged-in users only, with typed arguments;
+  upstream still has allow_guest=True. The port resolved trends.py with -Xtheirs on the
+  lines around it                                                            -> HERE (TestDokosTrendsPeriodRangesNotGuest)
+- the Sales / Purchase Invoice Trends reports return a chart (4-tuple); ported upstream
+  tests unpack execute() as (columns, data)              -> their test modules (*_ unpack)
 """
 
 import ast
@@ -11832,3 +11839,18 @@ class TestDokosSendToSubcontractorTransferLimit(ERPNextTestSuite):
 
 	def test_rows_within_the_requirement_pass(self):
 		self._validate([self._row(1, 4), self._row(2, 6)])
+
+
+class TestDokosTrendsPeriodRangesNotGuest(ERPNextTestSuite):
+	"""@dokos: trends get_period_date_ranges is not callable by Guest (upstream allows it)."""
+
+	def test_period_date_ranges_is_not_a_guest_method(self):
+		from erpnext.controllers.trends import get_period_date_ranges
+
+		self.assertIn(get_period_date_ranges, frappe.whitelisted)
+		self.assertNotIn(
+			get_period_date_ranges,
+			frappe.guest_methods,
+			"get_period_date_ranges is guest-callable again -- a trends.py port took upstream's "
+			"@frappe.whitelist(allow_guest=True)",
+		)

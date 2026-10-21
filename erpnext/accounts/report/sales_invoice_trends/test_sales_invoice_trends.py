@@ -22,7 +22,8 @@ class TestSalesInvoiceTrends(ERPNextTestSuite):
 			}
 		)
 		filters.update(extra)
-		columns, data = execute(filters)
+		# @dokos: the Sales/Purchase Invoice Trends reports also return a message and a chart
+		columns, data, *_ = execute(filters)
 		labels = [c.split(":")[0] if isinstance(c, str) else c.get("label") for c in columns]
 		return labels, data
 
