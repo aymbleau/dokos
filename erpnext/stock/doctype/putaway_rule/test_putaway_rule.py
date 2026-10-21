@@ -3,6 +3,7 @@
 
 import frappe
 
+import erpnext  # @dokos
 from erpnext.stock.doctype.batch.test_batch import make_new_batch
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
@@ -19,24 +20,12 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 class TestPutawayRule(ERPNextTestSuite):
 	def setUp(self):
-		if not frappe.db.exists("Item", "_Rice"):
-			make_item(
-				"_Rice", {"is_stock_item": 1, "has_batch_no": 1, "create_new_batch": 1, "stock_uom": "Kg"}
-			)
+		self.warehouse_1 = "Rack 1 - _TC"
+		self.warehouse_2 = "Rack 2 - _TC"
 
-		if not frappe.db.exists("Warehouse", {"warehouse_name": "Rack 1"}):
-			create_warehouse("Rack 1")
-		if not frappe.db.exists("Warehouse", {"warehouse_name": "Rack 2"}):
-			create_warehouse("Rack 2")
-
-		self.warehouse_1 = frappe.db.get_value("Warehouse", {"warehouse_name": "Rack 1"})
-		self.warehouse_2 = frappe.db.get_value("Warehouse", {"warehouse_name": "Rack 2"})
-
-		if not frappe.db.exists("UOM", "Bag"):
-			new_uom = frappe.new_doc("UOM")
-			new_uom.uom_name = "Bag"
-			new_uom.save()
-
+		# @dokos: seed the per-request cache before overriding it. The masters this setUp used to
+		# create seeded it as a side effect; PR #61104 moved them to the bootstrap.
+		erpnext.is_perpetual_inventory_enabled("_Test Company")
 		frappe.local.enable_perpetual_inventory["_Test Company"] = 0  # @dokos
 
 	def assertUnchangedItemsOnResave(self, doc):
@@ -480,23 +469,6 @@ class TestPutawayRule(ERPNextTestSuite):
 		self.assertEqual(get_batch_from_bundle(stock_entry.items[1].serial_and_batch_bundle), batch_no)
 
 		self.assertUnchangedItemsOnResave(stock_entry)
-
-		stock_entry.load_from_db()
-		stock_entry.cancel()
-
-		rivs = frappe.get_all("Repost Item Valuation", filters={"voucher_no": stock_entry.name})
-		for row in rivs:
-			riv_doc = frappe.get_doc("Repost Item Valuation", row.name)
-			riv_doc.cancel()
-			riv_doc.delete()
-
-		frappe.db.delete("Stock Ledger Entry", dict(voucher_type="Stock Entry", voucher_no=stock_entry.name))
-
-		stock_entry.delete()
-
-		pr.cancel()
-		rule_1.delete()
-		rule_2.delete()
 
 	def test_putaway_rule_on_stock_entry_material_receipt(self):
 		"""Test if rules are applied in Stock Entry of type Receipt."""
