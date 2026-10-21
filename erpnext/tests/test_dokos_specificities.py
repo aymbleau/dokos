@@ -645,7 +645,8 @@ Purchase Invoice hold (PR #57825)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
   (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
-  now targets the SupplierScorecard.make_all_scorecards method)
+  now targets the SupplierScorecard.make_all_scorecards method; PR #61087 dropped that test,
+  so it moved HERE)
 - Supplier Scorecard on_update calls self.make_all_scorecards() method, not the
   removed module-level make_all_scorecards(name) (PR #56703 recursion-guard port) -> HERE (TestDokosSupplierScorecardRefresh)
 - No module imports the removed module-level make_all_scorecards (PR #59079 test-import paste)
@@ -989,6 +990,7 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   (TestDokosMapperSpecificities)
 - SO->PO takes the SO line's unit_cost_price               -> HERE (TestDokosMapperSpecificities)
 - SO->MR back-links sales_order_item; SO->Project uses the default Project Type -> HERE
+  (runtime check moved HERE (TestDokosProjectTypeFromSalesOrder) when PR #61087 dropped it)
   (TestDokosMapperSpecificities)
 - Bundle lookups pass the row's pinned product_bundle version -> HERE
   (TestDokosMapperSpecificities; row-bundle checks -> forktool hotspots)

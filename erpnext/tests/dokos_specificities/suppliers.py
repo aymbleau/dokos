@@ -57,6 +57,16 @@ class TestDokosSupplierScorecardRefresh(ERPNextTestSuite):
 			"a module-level make_all_scorecards duplicates the @dokos Document method",
 		)
 
+	def test_make_all_scorecards_is_not_whitelisted(self):
+		# @dokos: upstream PR #59935 stopped whitelisting its module-level make_all_scorecards; in
+		# dokos the same function is the Document method, and it must stay off the API too.
+		# Upstream PR #61087 dropped its copy of this test as redundant, so it is guarded here.
+		from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import SupplierScorecard
+
+		self.assertRaises(
+			frappe.PermissionError, frappe.is_whitelisted, SupplierScorecard.make_all_scorecards
+		)
+
 	def test_on_update_calls_the_method_not_the_removed_module_function(self):
 		# @dokos: on_update must call self.make_all_scorecards() (the Document method).
 		# PR #56703 (upstream recursion-guard port) was written against upstream's module-level

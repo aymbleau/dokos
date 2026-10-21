@@ -9,7 +9,6 @@ from frappe.utils import add_days, add_months, get_last_day, getdate, nowdate
 
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard import (
-	SupplierScorecard,  # @dokos
 	get_scorecard_date,  # @dokos: make_all_scorecards is a method, not a module-level function
 )
 from erpnext.buying.doctype.supplier_scorecard.supplier_scorecard_dashboard import get_data
