@@ -163,6 +163,33 @@ class TestDokosSubscriptionEngine(ERPNextTestSuite):
 		self.assertFalse(pe.is_down_payment(), "is_down_payment must be False with no references")
 
 
+class TestDokosSubscriptionPlanModel(ERPNextTestSuite):
+	"""@dokos: a dokos Subscription Plan is a template of Subscription Plan Detail lines. It has no
+	``price_determination`` / ``cost`` / ``billing_interval_count`` fields, and the module-level
+	``get_plan_rate`` is removed on purpose (rates come from ``SubscriptionPlansManager``). The
+	PR #61066 port (MR !13502) resolved its conflict with -Xtheirs and pasted upstream's
+	``validate_interval_count`` and ``get_plan_rate`` back. ``validate`` then compared a missing
+	field with 1, so every Subscription Plan save raised TypeError."""
+
+	def test_subscription_plan_saves_without_upstream_interval_validation(self):
+		plan = frappe.get_doc(
+			{
+				"doctype": "Subscription Plan",
+				"plan_name": f"_Test Dokos Plan {frappe.generate_hash(length=6)}",
+				"subscription_plans_template": [{"item": "_Test Non Stock Item", "qty": 1, "rate": 100}],
+			}
+		).insert()
+		self.assertEqual(len(plan.subscription_plans_template), 1)
+
+	def test_subscription_plan_module_has_no_upstream_get_plan_rate(self):
+		from erpnext.accounts.doctype.subscription_plan import subscription_plan
+
+		self.assertFalse(
+			hasattr(subscription_plan, "get_plan_rate"),
+			"get_plan_rate is the upstream field-based pricing; dokos uses SubscriptionPlansManager",
+		)
+
+
 class TestDokosItemSubscriptionPrices(ERPNextTestSuite):
 	"""@dokos: ``Item.validate_subscription_prices`` sits at the tail of the Item controller,
 	exactly where upstream appends new validators. The PR #59573 port (MR !12175) pasted
