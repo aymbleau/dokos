@@ -287,6 +287,8 @@ Subscription
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
+- Subscription Plan stays a template of lines: no upstream validate_interval_count /
+  get_plan_rate (PR #61066 port, MR !13502)                 -> HERE (TestDokosSubscriptionPlanModel)
 - Item.validate_subscription_prices kept at the Item controller tail (PR #59573 port pasted
   the new serial/batch activation validator over it, MR !12175) -> HERE (TestDokosItemSubscriptionPrices)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
@@ -1343,6 +1345,7 @@ from erpnext.tests.dokos_specificities.subscriptions import (
 	TestDokosSalesOrderSubscription,
 	TestDokosSubscriptionEngine,
 	TestDokosSubscriptionMapping,
+	TestDokosSubscriptionPlanModel,
 )
 from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh
 from erpnext.tests.dokos_specificities.support import (
