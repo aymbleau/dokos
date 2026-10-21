@@ -1006,6 +1006,8 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
 - SO->SI maps delivered_qty (no_copy) and keeps the SO/Project cost-center precedence -> HERE
   (TestDokosMapperSpecificities)
 - SO->PO takes the SO line's unit_cost_price               -> HERE (TestDokosMapperSpecificities)
+- DN->SI takes the cost fields of the SO row (DN rows have none) -> HERE
+  (TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost)
 - SO->MR back-links sales_order_item; SO->Project uses the default Project Type -> HERE
   (runtime check moved HERE (TestDokosProjectTypeFromSalesOrder) when PR #61087 dropped it)
   (TestDokosMapperSpecificities)
@@ -1327,6 +1329,7 @@ from erpnext.tests.dokos_specificities.repost_accounting_ledger import (
 	TestDokosRepostAccountingLedger,
 )
 from erpnext.tests.dokos_specificities.sales_mapping import (
+	TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost,
 	TestDokosQuotationMapperFlagsArgs,
 	TestDokosQuotationRevisionPort,
 )
@@ -1430,6 +1433,7 @@ __all__ = [
 	"TestDokosCustomerTimelineData",
 	"TestDokosDashboardAndOnboardingJson",
 	"TestDokosDefaultWarehouseLookup",
+	"TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost",
 	"TestDokosDoctypeDomainRestriction",
 	"TestDokosDoctypeJsonForkProperties",
 	"TestDokosDoctypeJsonIntegrity",
