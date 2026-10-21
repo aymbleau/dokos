@@ -792,12 +792,11 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 			update_bin_qty(item_code, warehouse, {"reserved_qty": get_reserved_qty(item_code, warehouse)})
 
 	def on_update_after_submit(self):
-		self.calculate_commission()
-		self.calculate_contribution()
 		self.check_credit_limit()
 		update_sales_order_collection([self.name])  # @dokos: totals change on update items
 
 	def before_update_after_submit(self):
+		super().before_update_after_submit()
 		self.validate_po()
 		self.validate_drop_ship()
 		self.validate_supplier_after_submit()
