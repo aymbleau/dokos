@@ -79,14 +79,12 @@ class TestBankTransaction(ERPNextTestSuite):
 
 	# @dokos: cancelling must give each voucher back its allocation once, not twice
 	def test_cancel_restores_unreconciled_amount(self):
-		payment_transaction = frappe.get_doc(
-			"Bank Transaction",
-			dict(description="1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G"),
-		)
-		payment = frappe.get_doc("Payment Entry", dict(party="Mr G", paid_amount=1700))
-		journal_transaction = frappe.get_doc(
-			"Bank Transaction",
-			dict(description="Re 95282925234 FE/000002917 AT171513000281183046 Conrad Electronic"),
+		payment_transaction, payment = self.add_herr_g_payment()
+		journal_transaction = add_transaction(
+			self.bank_account,
+			"Re 95282925234 FE/000002917 AT171513000281183046 Conrad Electronic",
+			"2018-10-26",
+			withdrawal=690,
 		)
 		journal_entry = make_journal_entry(
 			"_Test Account Cost for Goods Sold - _TC",
@@ -204,7 +202,7 @@ class TestBankTransaction(ERPNextTestSuite):
 			self.bank_account,
 			"1512567 BG/000002918 OPSKATTUZWXXX AT776000000098709837 Herr G",
 			"2018-10-23",
-			deposit=1200,
+			withdrawal=1200,  # @dokos
 		)
 		payment = pay_purchase_invoice(self.gl_account, "Mr G", 1200, "Herr G Oct 18", "2018-10-24")
 		vouchers = json.dumps(
@@ -245,7 +243,7 @@ class TestBankTransaction(ERPNextTestSuite):
 			self.bank_account,
 			"I2015000011 VD/000002514 ATWWXXX AT4701345000003510057 Bio",
 			"2018-10-27",
-			withdrawal=109080,
+			deposit=109080,  # @dokos
 		)
 		payment = self.make_wire_transfer_pos_invoice()
 		vouchers = json.dumps(
@@ -271,7 +269,7 @@ class TestBankTransaction(ERPNextTestSuite):
 			self.bank_account,
 			"1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G",
 			"2018-10-23",
-			deposit=1700,
+			withdrawal=1700,  # @dokos
 		)
 		payment = pay_purchase_invoice(self.gl_account, "Mr G", 1700, "Herr G Nov 18", "2018-11-01")
 		return bank_transaction, payment
@@ -513,6 +511,7 @@ def add_transaction(bank_account, description, date, **amount):
 			"date": date,
 			"currency": "INR",
 			"bank_account": bank_account,
+			"company": "_Test Company",  # @dokos
 			**amount,
 		}
 	).insert()

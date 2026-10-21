@@ -168,11 +168,15 @@ Bank statement import (CSV + OFX)
 - upload_ofx_bank_statement stays whitelisted (BankTransactionImporter.vue OFX path; PR #59100
   re-imported upstream's dead upload_bank_statement over it)     -> HERE (TestDokosPermissionScopingPort)
 
-- add_transactions' "Bio" fixture row (109080) stays a deposit with company="_Test Company"
-  (commit cf6c62676d7 flipped it from upstream's withdrawal to match Dokos' debit/credit
-  sign convention; commit 7c3aa78da15 added the explicit company). A mis-offset paste while
-  porting upstream PR #58542 silently reverted both on this one row only            -> inline
-  # @dokos in accounts/doctype/bank_transaction/test_bank_transaction.py (add_transactions)
+- Bank transaction test fixtures follow Dokos' debit/credit sign convention: the "Bio" row
+  (109080, paid by a POS sales invoice) is a deposit, the "Herr G" rows (1200/1700, paid to a
+  supplier) are withdrawals, and every row carries company="_Test Company" (commits
+  cf6c62676d7 / 7c3aa78da15). A mis-offset paste while porting upstream PR #58542 reverted
+  the Bio row; the -Xtheirs port of upstream PR #61103 (per-test fixtures through
+  add_transaction) reverted all of them and left test_cancel_restores_unreconciled_amount
+  reading fixtures setUp no longer creates                                    -> inline
+  # @dokos in accounts/doctype/bank_transaction/test_bank_transaction.py (add_transaction,
+  add_herr_g_payment, test_already_reconciled, test_clear_sales_invoice)
 - get_pe_matching_query compares the matched amount field against
   abs(transaction.unallocated_amount), not the signed value (a withdrawal-side transaction
   can carry a negative unallocated_amount) (MR !11716, ft-pr-57740, upstream #57740) -> HERE
@@ -322,6 +326,10 @@ Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
+- POS Invoice validates serial/batch on EVERY item row, not only the last one (the -Xtheirs
+  port of upstream PR #61103 deleted the test while removing a neighbouring teardown)
+                                                            -> pos_invoice/test_pos_invoice.py
+  (test_batchless_item_validated_when_not_last_row)
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
   (test_pick_list_bundle_lookup_keeps_pinned_version; PR#58306 dropped the pinned
   `product_bundle` key from `_get_product_bundles()` and reverted `add_product_bundles_to_target`
