@@ -78168,6 +78168,14 @@ msgstr "Il y a {0} transactions non rapprochées avant le {1}."
 msgid "There aren't any item variants for the selected item"
 msgstr "Il n'y a pas de variantes pour l'article sélectionné."
 
+#: erpnext/stock/report/item_variant_details/item_variant_details.py:69
+msgid "There are no item variants for the selected filters"
+msgstr "Il n'y a pas de variantes d'article pour les filtres sélectionnés."
+
+#: erpnext/stock/report/item_variant_details/item_variant_details.py:29
+msgid "Select either Items or Item Groups, not both"
+msgstr "Sélectionnez des articles ou des groupes d'articles, pas les deux."
+
 #: erpnext/accounts/doctype/loyalty_program/loyalty_program.js:21
 msgid "There can be multiple tiered collection factor based on the total spent. But the conversion factor for redemption will always be same for all the tier."
 msgstr "Il peut y avoir plusieurs facteurs de collecte hiérarchisés en fonction du total dépensé. Mais le facteur de conversion pour l'échange sera toujours le même pour tous les niveaux."

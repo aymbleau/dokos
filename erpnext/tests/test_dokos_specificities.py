@@ -311,6 +311,8 @@ Structural guards
 - help_links.js keeps only doc.dokos.io links, no upstream ERPNext manual paths
   (the #60685 port re-added ~900 lines of dead "user/manual/en" links)       -> HERE (TestDokosStructuralGuards)
   + inline // @dokos in erpnext/public/js/help_links.js
+- erpnext.utils.get_link_options exists for v16 report ports (develop-only upstream 208519c2a15;
+  Item Variant Details MultiSelectList filters, !13515)       -> inline // @dokos in erpnext/public/js/utils.js
 - save_entries warns when VAT is posted in a declared French VAT period       -> regional/doctype/france_tax_declaration_preparation/test_france_tax_declaration_preparation.py
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
 - DN -> internal PR mapper keeps CROSS_PARTY_FIELD_NO_MAP + set_warehouse     -> HERE (TestDokosStructuralGuards)
