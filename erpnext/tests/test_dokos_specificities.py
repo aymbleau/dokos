@@ -25,6 +25,15 @@ Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
   (`authorized_modes_of_payment` hook) and get_company_default_account; the #61257
   port (-Xtheirs) deleted all three                                            -> HERE (TestDokosModeOfPaymentHelpers)
 
+Bank Reconciliation Statement (erpnext/accounts/report/bank_reconciliation_statement)
+- dokos 4-section report: GL balance from get_balance_as_per_gl (PCV excluded), not upstream
+  get_balance_on; section 1 lists `outstanding_entries` (#61266 port swapped it out -> NameError)
+  -> report/bank_reconciliation_statement/test_bank_reconciliation_statement.py
+- get_balance_as_per_gl and _get_incorrectly_cleared_je only count JEs without a finance book,
+  like upstream's get_balance_on / incorrectly-cleared twins (#61266)
+  -> report/bank_reconciliation_statement/test_bank_reconciliation_statement.py
+     (test_finance_books_match_the_ledger_balance)
+
 Share Balance report (erpnext/accounts/report/share_balance/share_balance.py)
 - no shareholder filter lists every non-company shareholder (query_filters
   loop, each row read for the loop shareholder, not the filter value)        -> HERE (TestDokosShareBalanceAllShareholders)
