@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.utils import strip_html
 
 from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
@@ -64,19 +65,31 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 		for default_book in ("", books[0]):
 			frappe.db.set_value("Company", "_Test Company", "default_finance_book", default_book)
 			with self.subTest(default_book=default_book):
-				rows = self.get_summary_rows("2025-09-08")
-				self.assertEqual(rows["Bank Statement balance as per General Ledger"].debit, 980)
-				self.assertEqual(rows["Outstanding Cheques and Deposits to clear"].credit, 20)
-				self.assertEqual(rows["Cheques and Deposits incorrectly cleared"].credit, 10)
-				self.assertEqual(rows["Calculated Bank Statement balance"].debit, 990)
+				# @dokos: the fork's report needs a bank account and uses its own summary rows
+				rows = self.get_summary_rows("2025-09-08", bank_account=bank_account.name)
+				self.assertEqual(rows["Balance as per General Ledger"].debit, 980)
+				self.assertEqual(rows["Total Outstanding Cheques and Deposits"].credit, 20)
+				self.assertEqual(rows["Total Incorrectly Cleared"].credit, 10)
+				self.assertEqual(rows["= Calculated Bank Statement Balance"].debit, 990)
+				detail = {
+					row["payment_entry"]
+					for row in execute(self.get_filters("2025-09-08", bank_account=bank_account.name))[1]
+					if row.get("payment_document") == "Journal Entry"
+				}
+				self.assertEqual(len(detail), 4)
+				self.assertTrue(set(incorrectly_cleared) <= detail)
 				self.assertEqual(get_account_balance(bank_account.name, "2025-09-08", "_Test Company"), 990)
 				filters = frappe._dict(company="_Test Company", account=self.bank, report_date="2025-09-08")
 				self.assertCountEqual([row.payment_entry for row in build_data(filters)], incorrectly_cleared)
 
+	def get_filters(self, report_date, **filters):
+		return frappe._dict(company="_Test Company", account=self.bank, report_date=report_date, **filters)
+
 	def get_summary_rows(self, report_date, **filters):
-		filters = frappe._dict(company="_Test Company", account=self.bank, report_date=report_date, **filters)
 		return {
-			row["payment_entry"]: frappe._dict(row) for row in execute(filters)[1] if row.get("payment_entry")
+			strip_html(row["payment_entry"]): frappe._dict(row)
+			for row in execute(self.get_filters(report_date, **filters))[1]
+			if row.get("payment_entry")
 		}
 
 	def clear(self, voucher, clearance_date):
