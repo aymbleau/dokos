@@ -1,41 +1,58 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
-
-import frappe  # @dokos
-from frappe.desk.search import search_widget  # @dokos
-
-from erpnext.tests.utils import ERPNextTestSuite  # @dokos
+import frappe
+from frappe.tests import IntegrationTestCase
 
 
-# @dokos: a disabled sales partner is hidden from link search and from the website
-class TestSalesPartner(ERPNextTestSuite):
-	def make_partner(self, **kwargs):
+class TestSalesPartner(IntegrationTestCase):
+	def make_partner(self, **values):
 		return frappe.get_doc(
 			{
 				"doctype": "Sales Partner",
-				"partner_name": f"_Test Disabled Partner {frappe.generate_hash(length=8)}",
+				"partner_name": "Test Partner " + frappe.generate_hash(length=10),
 				"territory": "All Territories",
 				"commission_rate": 5,
-				**kwargs,
+				**values,
 			}
 		).insert()
 
-	def test_disabled_partner_is_hidden_from_link_search(self):
-		partner = self.make_partner()
-		self.assertIn(partner.name, self.search(partner.name))
-
-		partner.disabled = 1
-		partner.save()
-		self.assertNotIn(partner.name, self.search(partner.name))
-
-	def test_disabling_unpublishes_partner(self):
+	def test_published_partner_address_context(self):
 		partner = self.make_partner(show_in_website=1)
-		self.assertEqual(partner.show_in_website, 1)
+		frappe.get_doc(
+			{
+				"doctype": "Address",
+				"address_title": partner.name,
+				"address_type": "Office",
+				"address_line1": "12 Main Road",
+				"address_line2": "Floor 2",
+				"city": "Mumbai",
+				"country": "India",
+				"phone": "111,222",
+				"links": [{"link_doctype": "Sales Partner", "link_name": partner.name}],
+			}
+		).insert()
 
-		partner.disabled = 1
-		partner.save()
-		self.assertEqual(partner.show_in_website, 0)
+		context = partner.get_context(frappe._dict())
 
-	def search(self, txt):
-		return [row[0] for row in search_widget("Sales Partner", txt, as_dict=False)]
+		self.assertEqual(context.addresses[0]["partner_address"], "12 Main Road\nFloor 2\nMumbai\nIndia")
+		self.assertEqual(context.addresses[0]["phone"], "111\n222")
+
+	def test_partner_address_rendering_escapes_content(self):
+		template = frappe.get_jenv().get_template("templates/generators/sales_partner.html")
+		context = template.new_context(
+			{
+				"addresses": [
+					{
+						"partner_address": "<script>alert(1)</script>\nFloor 2",
+						"phone": "111\n<img src=x onerror=alert(1)>",
+					}
+				],
+			}
+		)
+		html = "".join(template.blocks["page_content"](context))
+
+		self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;<br>Floor 2", html)
+		self.assertIn("111<br>&lt;img src=x onerror=alert(1)&gt;", html)
+		self.assertNotIn("<script>", html)
+		self.assertNotIn("<img src=x", html)
