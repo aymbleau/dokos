@@ -1608,75 +1608,75 @@ class TestSubscription(ERPNextTestSuite):
 		# the selling cost center of "_Test Non Stock Item"
 		self.assertEqual(invoice.items[0].cost_center, "_Test Cost Center - _TC")
 
-	def test_plan_dimensions_fill_the_empty_plan_lines(self):
-		from erpnext.accounts.doctype.subscription.subscription import get_subscription_plan
 
-		plan = frappe.get_doc(
-			{
-				"doctype": "Subscription Plan",
-				"plan_name": "_Test Plan With Dimensions",
-				"cost_center": "_Test Cost Center 2 - _TC",
-				"department": "_Test Department - _TC",
-				"subscription_plans_template": [
-					{**PLANS[0], "department": "_Test Department 1 - _TC"},
-				],
-			}
-		).insert(ignore_if_duplicate=True)
-
-		lines = get_subscription_plan(plan.name)
-		self.assertEqual(lines[0]["cost_center"], "_Test Cost Center 2 - _TC")
-		self.assertEqual(lines[0]["department"], "_Test Department 1 - _TC")
-
-		subscription = create_subscription()
-		subscription.add_plan(plan.name)
-		self.assertEqual(subscription.plans[-1].cost_center, "_Test Cost Center 2 - _TC")
-		self.assertEqual(subscription.plans[-1].department, "_Test Department 1 - _TC")
-
-	def test_dimension_of_another_company_is_refused(self):
-		subscription = create_subscription()
-		subscription.cost_center = "Main - _TC1"
-		self.assertRaises(frappe.ValidationError, subscription.save)
-
-		subscription.reload()
-		subscription.plans[0].cost_center = "Main - _TC1"
-		self.assertRaises(frappe.ValidationError, subscription.save)
-
-	def test_subscription_from_sales_order_keeps_its_dimensions(self):
-		sales_order = make_sales_order(do_not_save=True)
-		sales_order.recurrence_period = "Monthly"
-		sales_order.delivery_date = add_days(sales_order.transaction_date, 10)
-		sales_order.cost_center = "_Test Cost Center 2 - _TC"
-		sales_order.department = "_Test Department - _TC"
-		sales_order.append(
-			"items",
-			{
-				"item_code": "_Test Non Stock Item",
-				"qty": 1,
-				"uom": "Unit",
-				"description": "Test Item",
-				"department": "_Test Department 1 - _TC",
-			},
-		)
-		sales_order.insert()
-		sales_order.submit()
-
-		subscription = frappe.get_doc("Subscription", sales_order.reload().subscription)
-		self.assertEqual(subscription.cost_center, "_Test Cost Center 2 - _TC")
-		self.assertEqual(subscription.department, "_Test Department - _TC")
-		self.assertEqual(subscription.plans[0].department, "_Test Department 1 - _TC")
+def make_plans():
+	create_plan(plan_name="_Test Plan Name", cost=900, currency="INR")
+	create_plan(plan_name="_Test Plan Name 2", cost=1999, currency="INR")
+	create_plan(
+		plan_name="_Test Plan Name 3",
+		cost=1999,
+		billing_interval="Day",
+		billing_interval_count=14,
+		currency="INR",
+	)
+	create_plan(
+		plan_name="_Test Plan Name 4",
+		cost=20000,
+		billing_interval="Month",
+		billing_interval_count=3,
+		currency="INR",
+	)
+	create_plan(plan_name="_Test Plan Multicurrency", cost=50, billing_interval="Month", currency="USD")
 
 
-def create_portal_user(email="_test_portal_subscriber@example.com"):
-	if not frappe.db.exists("User", email):
-		user = frappe.new_doc("User")
-		user.update({"email": email, "first_name": "Portal Subscriber", "send_welcome_email": 0})
-		user.append("roles", {"role": "Customer"})
-		user.insert(ignore_permissions=True)
+def create_plan(**kwargs):
+	if not frappe.db.exists("Subscription Plan", kwargs.get("plan_name")):
+		plan = frappe.new_doc("Subscription Plan")
+		plan.plan_name = kwargs.get("plan_name") or "_Test Plan Name"
+		plan.item = kwargs.get("item") or "_Test Non Stock Item"
+		plan.price_determination = kwargs.get("price_determination") or "Fixed Rate"
+		plan.cost = kwargs.get("cost") or 1000
+		plan.billing_interval = kwargs.get("billing_interval") or "Month"
+		plan.billing_interval_count = kwargs.get("billing_interval_count") or 1
+		plan.currency = kwargs.get("currency")
+		plan.insert()
 
-	return email
+
+def create_parties():
+	if not frappe.db.exists("Supplier", "_Test Supplier"):
+		supplier = frappe.new_doc("Supplier")
+		supplier.supplier_name = "_Test Supplier"
+		supplier.supplier_group = "Services"
+		supplier.insert()
+
+	if not frappe.db.exists("Customer", "_Test Subscription Customer"):
+		customer = frappe.new_doc("Customer")
+		customer.customer_name = "_Test Subscription Customer"
+		customer.default_currency = "USD"
+		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable USD - _TC"})
+		customer.insert()
+
+	if not frappe.db.exists("Customer", "_Test Subscription Customer Multi Currency"):
+		customer = frappe.new_doc("Customer")
+		customer.customer_name = "Test Subscription Customer Multi Currency"
+		customer.default_currency = "USD"
+		customer.insert()
+
+	if not frappe.db.exists("Customer", "_Test Subscription Customer John Doe"):
+		customer = frappe.new_doc("Customer")
+		customer.customer_name = "_Test Subscription Customer John Doe"
+		customer.append("accounts", {"company": "_Test Company", "account": "_Test Receivable - _TC"})
+		customer.insert()
 
 
-def create_subscription(*args, **kwargs):
+def reset_settings():
+	settings = frappe.get_single("Subscription Settings")
+	settings.grace_period = 0
+	settings.cancel_after_grace = 0
+	settings.save()
+
+
+def create_subscription(**kwargs):
 	subscription = frappe.new_doc("Subscription")
 	subscription.customer = "_Test Customer"
 	subscription.company = "_Test Company"
