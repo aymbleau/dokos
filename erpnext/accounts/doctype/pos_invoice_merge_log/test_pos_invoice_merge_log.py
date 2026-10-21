@@ -136,6 +136,10 @@ class TestPOSInvoiceMergeLog(ERPNextTestSuite):
 
 		self.assertNotEqual(pos_inv.consolidated_invoice, pos_inv3.consolidated_invoice)
 
+		consolidated = frappe.get_doc("Sales Invoice", pos_inv3.consolidated_invoice)
+		self.assertEqual(consolidated.docstatus, 1)
+		self.assertTrue(any(payment.mode_of_payment == mode.name for payment in consolidated.payments))
+
 	# @dokos: covers SalesInvoice.counts_coupon_use for consolidated invoices
 	def test_consolidated_invoice_keeps_single_use_coupon(self):
 		from erpnext.accounts.doctype.coupon_code.test_coupon_code import test_create_test_data
@@ -156,10 +160,6 @@ class TestPOSInvoiceMergeLog(ERPNextTestSuite):
 			frappe.db.get_value("Sales Invoice", pos_inv.consolidated_invoice, "coupon_code"), "SAVE30"
 		)
 		self.assertEqual(frappe.db.get_value("Coupon Code", "SAVE30", "used"), 1)
-
-		consolidated = frappe.get_doc("Sales Invoice", pos_inv3.consolidated_invoice)
-		self.assertEqual(consolidated.docstatus, 1)
-		self.assertTrue(any(payment.mode_of_payment == mode.name for payment in consolidated.payments))
 
 	def test_consolidated_credit_note_creation(self):
 		pos_inv = create_pos_invoice(rate=300, do_not_submit=1)

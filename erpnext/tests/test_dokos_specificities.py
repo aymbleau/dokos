@@ -21,6 +21,9 @@ or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python tes
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
   (249db62dbf0); upstream tests/fixtures using it fail Select validation      -> HERE (TestDokosModeOfPaymentTypes)
+- module keeps get_fee_account (quick_payment_panel.js), get_authorized_modes_of_payment
+  (`authorized_modes_of_payment` hook) and get_company_default_account; the #61257
+  port (-Xtheirs) deleted all three                                            -> HERE (TestDokosModeOfPaymentHelpers)
 
 Share Balance report (erpnext/accounts/report/share_balance/share_balance.py)
 - no shareholder filter lists every non-company shareholder (query_filters
@@ -11275,6 +11278,41 @@ class TestDokosModeOfPaymentTypes(ERPNextTestSuite):
 
 		doc = TestModeofPayment.make_mop(None)
 		self.assertIn(doc.type, frappe.get_meta("Mode of Payment").get_field("type").options.split("\n"))
+
+
+class TestDokosModeOfPaymentHelpers(ERPNextTestSuite):
+	"""@dokos: the port of upstream PR #61257 (MR !13493) resolved its conflict with -Xtheirs and
+	deleted the module tail: the fee-account endpoint of the quick payment panel, the target of
+	the ``authorized_modes_of_payment`` hook and ``get_company_default_account``."""
+
+	def test_authorized_modes_hook_resolves(self):
+		for path in frappe.get_hooks("authorized_modes_of_payment"):
+			with self.subTest(path=path):
+				self.assertTrue(callable(frappe.get_attr(path)))
+
+	def test_fee_account_and_company_default_account(self):
+		from erpnext.accounts.doctype.mode_of_payment.mode_of_payment import get_fee_account
+
+		self.assertIn(get_fee_account, frappe.whitelisted)
+		fee_account = frappe.db.get_value(
+			"Account", {"company": "_Test Company", "root_type": "Expense", "is_group": 0}, "name"
+		)
+		mode = frappe.get_doc(
+			{
+				"doctype": "Mode of Payment",
+				"mode_of_payment": "_Test Dokos Fee Mode",
+				"type": "Bank",
+				"accounts": [
+					{
+						"company": "_Test Company",
+						"default_account": "_Test Bank - _TC",
+						"fee_account": fee_account,
+					}
+				],
+			}
+		).insert()
+		self.assertEqual(get_fee_account(mode.name, "_Test Company"), fee_account)
+		self.assertEqual(mode.get_company_default_account("_Test Company"), "_Test Bank - _TC")
 
 
 class TestDokosPortalWebsitePermissionPort(ERPNextTestSuite):
