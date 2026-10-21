@@ -467,6 +467,9 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
   back to the country chart; the PR #61088 and PR #61104 -Xtheirs ports both dropped the
   _Test Company UAE VAT pin)
                                                             -> HERE (TestDokosCompanyTestRecordsPinChart)
+- Putaway Rule tests turn perpetual inventory off for _Test Company through the per-request
+  cache, which must be seeded first (PR #61104 moved the masters that seeded it to the
+  bootstrap: AttributeError)  -> inline # @dokos in stock/doctype/putaway_rule/test_putaway_rule.py
 - Financial Ratios tests wipe _Test Company ledger rows in setUp (needs `from frappe import qb`;
   PR #59887's import rewrite dropped it) and give their Period Closing Voucher the mandatory
   dokos accounting journal   -> inline # @dokos in report/financial_ratios/test_financial_ratios.py

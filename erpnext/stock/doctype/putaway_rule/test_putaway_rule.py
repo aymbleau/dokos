@@ -3,6 +3,7 @@
 
 import frappe
 
+import erpnext  # @dokos
 from erpnext.stock.doctype.batch.test_batch import make_new_batch
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.purchase_receipt.test_purchase_receipt import make_purchase_receipt
@@ -22,6 +23,9 @@ class TestPutawayRule(ERPNextTestSuite):
 		self.warehouse_1 = "Rack 1 - _TC"
 		self.warehouse_2 = "Rack 2 - _TC"
 
+		# @dokos: seed the per-request cache before overriding it. The masters this setUp used to
+		# create seeded it as a side effect; PR #61104 moved them to the bootstrap.
+		erpnext.is_perpetual_inventory_enabled("_Test Company")
 		frappe.local.enable_perpetual_inventory["_Test Company"] = 0  # @dokos
 
 	def assertUnchangedItemsOnResave(self, doc):
