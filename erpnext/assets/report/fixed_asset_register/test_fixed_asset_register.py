@@ -22,7 +22,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 class TestFixedAssetRegister(ERPNextTestSuite):
 	def setUp(self):
-		set_depreciation_settings_in_company()
+		set_depreciation_settings_in_company("_Test Company")
 
 	def run_report(self, **extra):
 		filters = frappe._dict(company="_Test Company", **extra)
