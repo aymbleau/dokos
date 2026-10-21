@@ -158,6 +158,12 @@
 // Also used by the legend swatches (.dk-swatch.pm-style--*).
 // -----------------------------------------------------------------------------
 
+// @dokos: the desk calendar fades past events to 0.5; in the time log nearly every entry
+// is past, so the whole week read as disabled
+.fc--project-management-view .fc-event.fc-event-past[class*="pm-style--"] {
+	opacity: 1;
+}
+
 // Solid (default): tint + accent stripe on the leading edge
 .pm-style--solid {
 	border-style: solid !important;
