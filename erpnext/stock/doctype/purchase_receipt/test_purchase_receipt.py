@@ -5408,6 +5408,9 @@ class TestPurchaseReceipt(ERPNextTestSuite):
 		)
 		from erpnext.stock.doctype.purchase_receipt.mapper import make_purchase_invoice
 
+		# @dokos: avoid conflict with other tests
+		frappe.db.delete("Stock Ledger Entry")
+
 		stock_rbnb = "Stock Received But Not Billed - TCP1"
 		stock_in_hand = "Stock In Hand - TCP1"
 		test_cc = "Main - TCP1"
@@ -8042,6 +8045,42 @@ def create_asset_category_for_pr_test():
 		}
 	).insert()
 	return asset_category
+
+
+def setup_asset_rbnb(company_name):
+	company = frappe.get_doc("Company", company_name)
+	company.enable_perpetual_inventory = 1
+
+	abbr = company.abbr
+
+	if not company.asset_received_but_not_billed:
+		rbnb_account = create_account(
+			account_name="Asset Received But Not Billed",
+			parent_account=f"Current Liabilities - {abbr}",
+			company=company.name,
+			account_type="Asset Received But Not Billed",
+		)
+		company.asset_received_but_not_billed = rbnb_account
+
+	if not company.stock_received_but_not_billed:
+		stock_rbnb = create_account(
+			account_name="Stock Received But Not Billed",
+			parent_account=f"Current Liabilities - {abbr}",
+			company=company.name,
+			account_type="Stock Received But Not Billed",
+		)
+		company.stock_received_but_not_billed = stock_rbnb
+
+	if not company.default_inventory_account:
+		inventory_account = create_account(
+			account_name="Stock In Hand",
+			parent_account=f"Current Assets - {abbr}",
+			company=company.name,
+			account_type="Stock",
+		)
+		company.default_inventory_account = inventory_account
+
+	company.save()
 
 
 def get_sl_entries(voucher_type, voucher_no):
