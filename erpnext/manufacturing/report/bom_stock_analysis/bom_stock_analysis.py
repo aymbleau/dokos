@@ -215,9 +215,10 @@ def get_stock_qty_by_item(filters):
 				.where((wh.lft >= warehouse_details.lft) & (wh.rgt <= warehouse_details.rgt))
 			)
 		else:
-			query = query.where(bin.warehouse == filters.get("warehouse"))
+			bin_subquery = bin_subquery.where(bin.warehouse == filters.get("warehouse"))
 	else:
-		query = query.where(
+		# @dokos: filter the pre-aggregated bin_subquery -- upstream's `query` does not exist here
+		bin_subquery = bin_subquery.where(
 			bin.warehouse.isin(get_permitted_warehouses(filters.get("top_bom") or filters.get("bom")))
 		)
 
