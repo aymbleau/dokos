@@ -1998,6 +1998,7 @@ class JobCard(Document):
 		# @dokos: ManufactureStockEntry lives in v5-dev's per-purpose stock_entry_handler
 		# package (dokos!9526); it is still called below to add the secondary items.
 		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import ManufactureStockEntry
+
 		frappe.has_permission("Job Card", "write", doc=self, throw=True)
 		frappe.has_permission("Stock Entry", "create", throw=True)
 		validate_job_card_submitted_for_manufacture(self)
@@ -2316,8 +2317,10 @@ def make_stock_entry(source_name: str, target_doc: Document | str | None = None)
 					"name": "job_card_item",
 				},
 				"postprocess": update_item,
-				"condition": lambda doc: flt(doc.required_qty) > 0
-				and (allow_excess_transfer or flt(doc.required_qty) > flt(doc.transferred_qty)),
+				"condition": lambda doc: (
+					flt(doc.required_qty) > 0
+					and (allow_excess_transfer or flt(doc.required_qty) > flt(doc.transferred_qty))
+				),
 			},
 		},
 		target_doc,
