@@ -92,7 +92,8 @@ class TestDokosCompanyTestRecordsPinChart(ERPNextTestSuite):
 	chart_of_accounts, or the bootstrap builds it on the country chart and every test
 	that names a "Standard" account ("Debtors - X", "Stock Assets - X") fails. Upstream
 	never pins these, so an -Xtheirs port strips the pin (PR #61088, MR !13505 dropped
-	it from _Test Company UAE VAT). This guards every record in test_records.json."""
+	it from _Test Company UAE VAT, and PR #61104 MR !13522 dropped it again). This guards
+	every record in test_records.json."""
 
 	# Unpinned before this guard was added; not part of the PR #61088 audit.
 	UNPINNED = frozenset({"Trial Balance Company"})
