@@ -389,12 +389,9 @@ $.extend(erpnext.utils, {
 									return erpnext.utils.get_link_options(dimension["doctype"], txt);
 								},
 							});
-						} else {
-							existing_filter[0]["fieldtype"] = "MultiSelectList";
-							existing_filter[0]["get_data"] = function (txt) {
-								return erpnext.utils.get_link_options(dimension["doctype"], txt);
-							};
 						}
+						// @dokos: no `else` rewriting an existing filter here (upstream has one).
+						// This function only tracks `found`; `existing_filter` lives in add_dimensions.
 					});
 				}
 			},
@@ -554,6 +551,8 @@ $.extend(erpnext.utils, {
 		});
 	},
 
+	// @dokos: helper from upstream 208519c2a15 (develop only), needed by v16 report
+	// ports that call it in MultiSelectList get_data (Item Variant Details, !13515).
 	get_link_options: function (doctype, txt, filters) {
 		const page_length = cint(frappe.boot.sysdefaults?.link_field_results_limit) || 10;
 		return frappe.db.get_link_options(doctype, txt, filters, page_length);

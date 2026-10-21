@@ -313,6 +313,9 @@ Structural guards
   + inline // @dokos in erpnext/public/js/help_links.js
 - erpnext.utils.get_link_options exists for v16 report ports (develop-only upstream 208519c2a15;
   Item Variant Details MultiSelectList filters, !13515)       -> inline // @dokos in erpnext/public/js/utils.js
+- add_inventory_dimensions has no upstream `else` that rewrites an existing filter: it only
+  tracks `found`, so upstream's `existing_filter[0]` is undefined there (#60856 port,
+  !13531; mirrors develop 65336b9e620)                        -> inline // @dokos in erpnext/public/js/utils.js
 - save_entries warns when VAT is posted in a declared French VAT period       -> regional/doctype/france_tax_declaration_preparation/test_france_tax_declaration_preparation.py
 - CROSS_PARTY_FIELD_NO_MAP includes the party fields                          -> HERE (TestDokosStructuralGuards)
 - DN -> internal PR mapper keeps CROSS_PARTY_FIELD_NO_MAP + set_warehouse     -> HERE (TestDokosStructuralGuards)
