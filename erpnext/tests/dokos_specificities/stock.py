@@ -271,7 +271,7 @@ class TestDokosBomStockAnalysis(ERPNextTestSuite):
 	BOM line once per warehouse and multiplies ``Sum(qty_consumed_per_unit)`` by the number of
 	bins (dokos fix c2d3492131, marked ``# @dokos``).
 
-	Two ports have landed on top of that fix and each left debris behind:
+	Three ports have landed on top of that fix and each left debris behind:
 
 	* PR #56036 (postgres strict GROUP BY) inserted a first ``query =`` block that left-joined
 	  the raw Bin *over* the ``bin_subquery`` definition, deleting it while the rest of the
@@ -283,6 +283,9 @@ class TestDokosBomStockAnalysis(ERPNextTestSuite):
 	  upstream's, whose warehouse filter uses ``ExistsCriterion`` -- a name the dokos fix had
 	  removed from the module imports. Only the *warehouse-filtered* path evaluated it, so it
 	  raised ``NameError`` there while the unfiltered path stayed green (mode C).
+	* PR #60974 (permitted-warehouse stock) pasted upstream's ``query = query.where(...)`` into
+	  the unknown-warehouse and the no-warehouse branches of ``get_stock_qty_by_item``. The dokos
+	  function only defines ``bin_subquery``, so both paths raised ``UnboundLocalError`` (mode A).
 
 	The assertions below deliberately read the source of both functions, so the pre-aggregation
 	may keep moving between them without going stale."""
