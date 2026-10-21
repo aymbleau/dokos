@@ -73,6 +73,29 @@ class TestDokosProjectTasksFromSalesOrder(ERPNextTestSuite):
 			get_doc.assert_not_called()
 
 
+class TestDokosProjectTypeFromSalesOrder(ERPNextTestSuite):
+	"""@dokos: a Project made from a Sales Order takes the default Project Type, where upstream
+	hard-codes "External". Upstream PR #61087 dropped the runtime test as redundant; the
+	mapper source guard alone does not prove the default type reaches the project."""
+
+	def test_project_from_sales_order_takes_the_default_project_type(self):
+		from erpnext.selling.doctype.sales_order.mapper import make_project
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		if not frappe.db.exists("Project Type", "_Test Dokos Default Type"):
+			frappe.get_doc({"doctype": "Project Type", "project_type": "_Test Dokos Default Type"}).insert()
+		# saving a default Project Type clears the flag on the others
+		project_type = frappe.get_doc("Project Type", "_Test Dokos Default Type")
+		project_type.is_default = 1
+		project_type.save()
+		frappe.db.delete("Project Type", "External")
+
+		project = make_project(make_sales_order().name)
+		project.insert()
+
+		self.assertEqual(project.project_type, "_Test Dokos Default Type")
+
+
 class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 	"""@dokos: timesheet.get_time_logs / get_timesheet_details are the whitelisted backends
 	for the dokos calendar -> timesheet feature. get_time_logs builds its query with
