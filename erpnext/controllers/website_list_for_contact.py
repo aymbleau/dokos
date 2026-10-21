@@ -22,6 +22,9 @@ PORTAL_ROW_FIELDS = (
 	"grand_total",
 	"rounded_total",
 	"disable_rounded_total",
+	# @dokos: the dokos transaction_row.html shows the document date, not `modified` as upstream
+	"transaction_date",
+	"posting_date",
 )
 PORTAL_ROW_DISPLAY_KEYS = (
 	"indicator_color",

@@ -251,6 +251,8 @@ CRM / i18n
                                                                (PR #59907 port, MR !12729)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> forktool hotspots: erpnext/crm-deal-label-i18n
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
+- Portal transaction row keeps transaction_date / posting_date (the fork's row template shows
+  the document date, not `modified`; PR #61012 row trimming) -> HERE (TestDokosPortalRowKeepsDocumentDate)
 - Asset Capitalization "Target Asset {0} cannot be {1}" keeps _(target_asset.status) (FR); the
   PR #59924 port (ft-pr-59924) took upstream's bare status  -> HERE (TestDokosAssetCapitalizationStatusTranslation)
 - Asset Depreciation Ledger finance book error says "Include Default Book Assets", the fork's
@@ -1178,6 +1180,7 @@ from erpnext.tests.dokos_specificities.client_scripts import (
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
 	TestDokosPortalRoleMessageTranslation,
+	TestDokosPortalRowKeepsDocumentDate,
 	TestDokosStatusUpdaterRowCondition,
 )
 from erpnext.tests.dokos_specificities.crm import (
@@ -1463,6 +1466,7 @@ __all__ = [
 	"TestDokosPlaidAutomaticSync",
 	"TestDokosPlanningFields",
 	"TestDokosPortalRoleMessageTranslation",
+	"TestDokosPortalRowKeepsDocumentDate",
 	"TestDokosPostgresQueryParity",
 	"TestDokosPostgresZeroDivisorGuards",
 	"TestDokosProductBundle",
