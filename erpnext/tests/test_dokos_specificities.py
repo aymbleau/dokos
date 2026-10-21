@@ -237,6 +237,8 @@ CRM / i18n
 - Appointment calendar-event participants use Dodock's Contact link -> HERE (TestDokosAppointmentEventParticipants)
   + crm/doctype/appointment/test_appointment.py::test_calendar_event_links_existing_contact
     (dropped by the PR #59892 port's test-file re-import, MR !12401 - restored)
+  + get_contact_name/get_default_contact import and assign_agent's _assign refresh
+    (dropped by the PR #60823 port, MR !13487 - restored)    -> HERE (TestDokosAppointmentEventParticipants)
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
   (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
 - crm.utils.open_leads_opportunities_based_on_todays_event reads the Event's Dynamic Link

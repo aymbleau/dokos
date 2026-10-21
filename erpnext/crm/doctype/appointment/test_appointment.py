@@ -103,6 +103,15 @@ def parse_verify_url(verify_url):
 	return parsed, {key: value[0] for key, value in parse_qs(parsed.query).items()}
 
 
+def _restore_request(had_request, old_request):
+	# Outside a request there is no attribute at all: leaving `None` behind breaks
+	# every later `hasattr(frappe.local, "request")` check, e.g. the print view router.
+	if had_request:
+		frappe.local.request = old_request
+	elif hasattr(frappe.local, "request"):
+		del frappe.local.request
+
+
 class TestAppointment(ERPNextTestSuite):
 	def setUp(self):
 		set_booking_setting("verification_link_expiry_duration", VERIFICATION_EXPIRY_MINUTES)
@@ -176,12 +185,7 @@ class TestAppointment(ERPNextTestSuite):
 			return context
 		finally:
 			frappe.set_user(old_user)
-			# Outside a request there is no attribute at all: leaving `None` behind breaks
-			# every later `hasattr(frappe.local, "request")` check, e.g. the print view router.
-			if had_request:
-				frappe.local.request = old_request
-			else:
-				del frappe.local.request
+			_restore_request(had_request, old_request)
 			frappe.local.form_dict = old_form_dict
 			frappe.local.flags.commit = False
 
@@ -278,6 +282,39 @@ class TestAppointment(ERPNextTestSuite):
 		# only the hash of that key is stored on the appointment
 		stored = frappe.db.get_value("Appointment", appointment.name, "verification_token")
 		self.assertEqual(stored, sha256_hash(params["key"]))
+
+	def test_guest_verification_keeps_the_visitor_session(self):
+		appointment = self._create_portal_appointment("portal_visitor_session@example.com")
+		_parsed, params = parse_verify_url(appointment._get_verify_url())
+		self.addCleanup(frappe.set_user, frappe.session.user)
+
+		frappe.set_user("Guest")
+		frappe.local.session.data = frappe._dict(csrf_token="token")
+		session = frappe.local.session
+		with patch.object(Appointment, "send_appointment_confirmed_email"):
+			frappe.local.form_dict = frappe._dict(params)
+			context = verify_index.get_context(frappe._dict())
+		frappe.local.flags.commit = False
+
+		self.assertTrue(context.success)
+		self.assertIs(frappe.local.session, session)
+		self.assertEqual((session.user, session.data.csrf_token), ("Guest", "token"))
+		appointment.reload()
+		self.assertEqual(appointment.status, "Open")
+		self.assertTrue(appointment.party and appointment.calendar_event)
+		self.assertEqual(get_assignees(appointment.name), ["Administrator"])
+
+	def test_verify_url_ignores_the_request_host(self):
+		appointment = self._create_portal_appointment("portal_visitor_host@example.com")
+		# @dokos: upstream restores `None` here, which breaks later print tests (see _restore_request)
+		self.addCleanup(
+			_restore_request, hasattr(frappe.local, "request"), getattr(frappe.local, "request", None)
+		)
+		set_request(method="GET", path="/book_appointment", headers={"Host": "attacker.example"})
+
+		# a configured host name would mask a regression to trusting the request host
+		with patch.dict(frappe.local.conf, {"host_name": None, "hostname": None}):
+			self.assertNotIn("attacker.example", appointment._get_verify_url())
 
 	def test_email_verification_within_expiry_window(self):
 		# Link used within the validity window - verification succeeds and the

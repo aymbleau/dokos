@@ -6,6 +6,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import inspect
+from unittest.mock import patch
 
 import frappe
 
@@ -126,6 +127,48 @@ class TestDokosAppointmentEventParticipants(ERPNextTestSuite):
 		self.assertIsNone(
 			meta.get_field("reference_docname"),
 			"Dodock 'Event Participants' is not expected to carry upstream's reference_docname",
+		)
+
+	def test_participants_resolve_party_and_agent_contacts(self):
+		"""The PR #60823 port (MR !13487) dropped the ``# @dokos`` import of
+		``get_contact_name``/``get_default_contact`` -> ``NameError`` on every verification."""
+		from erpnext.crm.doctype.appointment import appointment as appointment_module
+
+		doc = frappe._dict(
+			appointment_with="Lead",
+			party="_Test Dokos Missing Lead",
+			customer_email="dokos_participant@example.com",
+			_assign='["dokos_agent@example.com"]',
+		)
+		contacts = {
+			"dokos_participant@example.com": "Party Contact",
+			"dokos_agent@example.com": "Agent Contact",
+		}
+		with (
+			patch.object(appointment_module, "get_default_contact", return_value=None),
+			patch.object(appointment_module, "get_contact_name", side_effect=contacts.get),
+		):
+			participants = appointment_module.Appointment.get_event_participants(doc)
+
+		self.assertEqual(participants, [{"contact": "Party Contact"}, {"contact": "Agent Contact"}])
+
+	def test_assign_agent_refreshes_in_memory_assign(self):
+		"""``assign_agent`` writes ``_assign`` through another document instance; the same PR
+		#60823 port dropped the refresh, so the agent's Contact never joined the participants."""
+		from erpnext.crm.doctype.appointment import appointment as appointment_module
+
+		doc = frappe._dict(doctype="Appointment", name="_Test Dokos Appointment", _assign=None)
+		with (
+			patch.object(appointment_module.frappe, "has_permission", return_value=True),
+			patch.object(appointment_module, "add_assignment"),
+			patch.object(appointment_module.frappe.db, "get_value", return_value='["agent@example.com"]'),
+		):
+			appointment_module.Appointment.assign_agent(doc, "agent@example.com")
+
+		self.assertEqual(
+			doc._assign,
+			'["agent@example.com"]',
+			"@dokos: Appointment.assign_agent must refresh self._assign after the assignment",
 		)
 
 
