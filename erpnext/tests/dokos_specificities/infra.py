@@ -8,6 +8,10 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import ast
 import builtins
 import inspect
+import json
+import os
+
+import frappe
 
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -78,6 +82,42 @@ class TestDokosCompanyTestHelpersResolve(ERPNextTestSuite):
 		self.assertFalse(
 			sorted(name for name in called if not hasattr(TestCompany, name)),
 			"TestCompany calls methods it no longer defines (a port replaced them)",
+		)
+
+
+class TestDokosCompanyTestRecordsPinChart(ERPNextTestSuite):
+	"""@dokos: Company.validate_coa_input falls back to the country's own chart
+	(get_charts_for_country(country, True)[0]) where upstream falls back to "Standard".
+	A Company test record in a country that ships a chart must therefore pin
+	chart_of_accounts, or the bootstrap builds it on the country chart and every test
+	that names a "Standard" account ("Debtors - X", "Stock Assets - X") fails. Upstream
+	never pins these, so an -Xtheirs port strips the pin (PR #61088, MR !13505 dropped
+	it from _Test Company UAE VAT). This guards every record in test_records.json."""
+
+	# Unpinned before this guard was added; not part of the PR #61088 audit.
+	UNPINNED = frozenset({"Trial Balance Company"})
+
+	def test_records_in_a_country_with_a_chart_pin_it(self):
+		from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import (
+			get_charts_for_country,
+		)
+
+		path = os.path.join(
+			frappe.get_app_path("erpnext"), "setup", "doctype", "company", "test_records.json"
+		)
+		with open(path) as f:
+			records = json.load(f)
+
+		unpinned = sorted(
+			record["company_name"]
+			for record in records
+			if not record.get("chart_of_accounts")
+			and record["company_name"] not in self.UNPINNED
+			and get_charts_for_country(record.get("country"), True)[0] != "Standard"
+		)
+		self.assertFalse(
+			unpinned,
+			"Company test records fall back to their country chart (pin chart_of_accounts)",
 		)
 
 
