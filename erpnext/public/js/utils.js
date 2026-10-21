@@ -549,6 +549,13 @@ $.extend(erpnext.utils, {
 		});
 	},
 
+	// @dokos: helper from upstream 208519c2a15 (develop only), needed by v16 report
+	// ports that call it in MultiSelectList get_data (Item Variant Details, !13515).
+	get_link_options: function (doctype, txt, filters) {
+		const page_length = cint(frappe.boot.sysdefaults?.link_field_results_limit) || 10;
+		return frappe.db.get_link_options(doctype, txt, filters, page_length);
+	},
+
 	get_fiscal_year: function (date, with_dates = false, raise_on_missing = true) {
 		if (!frappe.boot.setup_complete) {
 			return;
