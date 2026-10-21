@@ -97,7 +97,7 @@ export function eventTone(color) {
 		const tone = erpnext.dokos.ui.indicator_theme(name);
 		return { accent: `var(--dk-tone-${tone})`, tint: `var(--surface-${tone}-2)` };
 	}
-	return { accent: color, tint: `color-mix(in srgb, ${color} 18%, var(--dk-surface))` };
+	return { accent: color, tint: `color-mix(in srgb, ${color} 28%, var(--dk-surface))` };
 }
 
 // Utility functions
@@ -518,7 +518,7 @@ export class PMViewEventSource {
 	 * @dokos: event colours as CSS values, contrast held by the tokens in both themes — no JS
 	 * colour maths, no #000 / #fff text, no text-shadow: a tint of the colour on the surface
 	 * (background), the colour itself as the accent (border / stripe), the title ink as text.
-	 * The tint is at most 18% of the colour, so the title ink reads on it in light and dark.
+	 * The tint is at most 28% of the colour, so the title ink reads on it in light and dark.
 	 * @protected
 	 */
 	importEventAppearance(info) {
