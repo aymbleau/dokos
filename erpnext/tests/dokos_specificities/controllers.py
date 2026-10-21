@@ -43,6 +43,20 @@ class TestDokosPortalRoleMessageTranslation(ERPNextTestSuite):
 		)
 
 
+class TestDokosPortalRowKeepsDocumentDate(ERPNextTestSuite):
+	"""@dokos: the fork's templates/includes/transaction_row.html shows the document date
+	(``transaction_date or posting_date``) where upstream shows ``modified``. Upstream PR #61012
+	(ft-pr-61012) trimmed each portal row to the fields upstream's template reads, which blanked
+	the date column of every dokos portal transaction list (Mode B)."""
+
+	def test_portal_row_keeps_transaction_and_posting_date(self):
+		from erpnext.controllers.website_list_for_contact import get_portal_row
+
+		for doctype, field in (("Quotation", "transaction_date"), ("Sales Invoice", "posting_date")):
+			doc = frappe._dict(doctype=doctype, name="_T-0001", **{field: "2026-10-01"})
+			self.assertEqual(str(get_portal_row(doc).get(field)), "2026-10-01", doctype)
+
+
 class TestDokosPaymentScheduleServiceExtraction(ERPNextTestSuite):
 	"""@dokos: guard the due-date customizations that ``validate_invoice_documents_schedule``
 	carries. The service-extraction refactor (ft-pr-56978) moved this method out of
