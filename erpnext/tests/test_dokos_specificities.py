@@ -825,6 +825,9 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
 - stock_entry.py must not redefine module-level functions of stock_entry_handler/* (the port
   appended upstream's validate_sample_quantity / get_supplied_items tail as a 2nd copy)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
+- StockEntry (and the other classes of stock_entry.py) define each method once (MR !13443
+  re-inserted upstream's class body as a 2nd copy of 64 methods)
+                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
   the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
                                                                 -> HERE (TestDokosTraceabilityCycleGuard)
@@ -5646,6 +5649,29 @@ class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
 				[],
 				f"stock_entry.py redefines {duplicates} from stock_entry_handler/{handler.name}: "
 				"an upstream pre-refactor copy was re-inserted by a port",
+			)
+
+	def test_stock_entry_classes_have_no_duplicate_methods(self):
+		# discriminator: ft-pr-61630 (MR !13443) -- a one-line upstream fix conflicted and the
+		# resolution re-inserted ~2000 lines of upstream's StockEntry body as a second copy of
+		# 64 methods; Python keeps the last one, so the fork's version is silently replaced.
+		import ast
+		import pathlib
+		from collections import Counter
+
+		path = pathlib.Path(frappe.get_module_path("stock", "doctype", "stock_entry")) / "stock_entry.py"
+		for cls in ast.parse(path.read_text()).body:
+			if not isinstance(cls, ast.ClassDef):
+				continue
+			names = Counter(
+				node.name for node in cls.body if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+			)
+			duplicates = sorted(name for name, count in names.items() if count > 1)
+			self.assertEqual(
+				duplicates,
+				[],
+				f"stock_entry.py defines {cls.name}.{duplicates} more than once: "
+				"a conflict resolution re-inserted upstream's pre-refactor class body",
 			)
 
 
