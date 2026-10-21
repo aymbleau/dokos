@@ -352,7 +352,7 @@ $.extend(erpnext.utils, {
 							label: __(dimension["label"]),
 							fieldtype: "MultiSelectList",
 							get_data: function (txt) {
-								return frappe.db.get_link_options(dimension["document_type"], txt);
+								return erpnext.utils.get_link_options(dimension["document_type"], txt);
 							},
 						});
 					} else {
@@ -386,10 +386,12 @@ $.extend(erpnext.utils, {
 										? "eval:doc.show_dimension_wise_stock === 1"
 										: "",
 								get_data: function (txt) {
-									return frappe.db.get_link_options(dimension["doctype"], txt);
+									return erpnext.utils.get_link_options(dimension["doctype"], txt);
 								},
 							});
 						}
+						// @dokos: no `else` rewriting an existing filter here (upstream has one).
+						// This function only tracks `found`; `existing_filter` lives in add_dimensions.
 					});
 				}
 			},
