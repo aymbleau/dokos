@@ -395,13 +395,20 @@ class TestAppointment(ERPNextTestSuite):
 				},
 			)
 
+	def restore_local_after_test(self, attribute):
+		# A frappe.local.request left at None breaks later website routing (router reads request.environ)
+		if hasattr(frappe.local, attribute):
+			self.addCleanup(setattr, frappe.local, attribute, getattr(frappe.local, attribute))
+		else:
+			self.addCleanup(lambda: hasattr(frappe.local, attribute) and delattr(frappe.local, attribute))
+
 	def test_portal_slot_requests_are_rate_limited(self):
 		from erpnext.www.book_appointment.index import SLOT_REQUESTS_PER_MINUTE
 
-		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
+		self.restore_local_after_test("request")
 		self.addCleanup(frappe.cache.delete_keys, "rl:")
 		set_request(method="GET", path="/api/method/erpnext.www.book_appointment.index.get_appointment_slots")
-		self.addCleanup(setattr, frappe.local, "request_ip", getattr(frappe.local, "request_ip", None))
+		self.restore_local_after_test("request_ip")
 		frappe.local.request_ip = "127.0.0.9"
 
 		with self.set_user("Guest"):
