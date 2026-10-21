@@ -106,3 +106,21 @@ class TestSMSCenter(IntegrationTestCase):
 
 		self.assertIn("9800000020", numbers)
 		self.assertNotIn("9800000021", numbers)
+
+	def test_create_receiver_list_uses_query_helpers(self):
+		# @dokos: v5-dev kept the raw-SQL create_receiver_list when upstream moved it to the
+		# query helpers; the port added the helpers without wiring them in. Unlinked contacts
+		# only show up in the receiver list when the helpers are used.
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "SMS Receiver",
+				"phone_nos": [{"phone": "9800000030", "is_primary_mobile_no": 1}],
+			}
+		).insert()
+
+		sms_center = frappe.new_doc("SMS Center")
+		sms_center.send_to = "All Contact"
+		sms_center.create_receiver_list()
+
+		self.assertIn(contact.mobile_no, sms_center.get_receiver_nos())
