@@ -10806,15 +10806,18 @@ class TestDokosItemSearchIndexPort(ERPNextTestSuite):
 			create_party_specific_item,
 		)
 
+		# Upstream #61764 restored the v15 rule: a party with rules sees only the matching
+		# items, a party without rules sees everything.
 		alpha, beta = self._make_items()
 		create_party_specific_item(
 			party_type="Customer",
-			party="_Test Customer With Template",
+			party="_Test Customer",
 			restrict_based_on="Item",
 			based_on_value=beta,
 		)
 		with patch("erpnext.controllers.queries.get_item_search_candidates", return_value=[alpha, beta]):
-			self.assertEqual(self._search({"customer": "_Test Customer"}), {alpha})
+			self.assertEqual(self._search({"customer": "_Test Customer"}), {beta})
+			self.assertEqual(self._search({"customer": "_Test Customer With Template"}), {alpha, beta})
 
 	def test_run_match_keeps_queued_items_as_candidates(self):
 		import sqlite3
