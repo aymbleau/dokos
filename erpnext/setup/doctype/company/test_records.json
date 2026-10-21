@@ -171,7 +171,8 @@
   "country": "United Arab Emirates",
   "default_currency": "AED",
   "doctype": "Company",
-  "create_chart_of_accounts_based_on": "Standard Template"
+  "create_chart_of_accounts_based_on": "Standard Template",
+  "chart_of_accounts": "Standard"
  },
  {
   "abbr": "_TCSV",
