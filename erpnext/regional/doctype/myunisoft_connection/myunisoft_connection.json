@@ -110,6 +110,7 @@
    "fieldname": "api_token",
    "fieldtype": "Password",
    "label": "API Token",
+   "length": 200,
    "reqd": 1
   },
   {
@@ -350,7 +351,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-03 16:00:00.000000",
+ "modified": "2026-10-20 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Regional",
  "name": "MyUnisoft Connection",
