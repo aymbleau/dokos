@@ -291,6 +291,8 @@ Subscription
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
 - Subscription Plan stays a template of lines: no upstream validate_interval_count /
   get_plan_rate (PR #61066 port, MR !13502)                 -> HERE (TestDokosSubscriptionPlanModel)
+- test_subscription_plan.py stays dokos-shaped: no upstream get_plan_rate tests
+  (PR #60522 port, MR !13498; matrix moved to utilities/test_product.py) -> HERE (TestDokosSubscriptionPlanTestModule)
 - Item.validate_subscription_prices kept at the Item controller tail (PR #59573 port pasted
   the new serial/batch activation validator over it, MR !12175) -> HERE (TestDokosItemSubscriptionPrices)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
@@ -1349,6 +1351,7 @@ from erpnext.tests.dokos_specificities.subscriptions import (
 	TestDokosSubscriptionEngine,
 	TestDokosSubscriptionMapping,
 	TestDokosSubscriptionPlanModel,
+	TestDokosSubscriptionPlanTestModule,
 )
 from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh
 from erpnext.tests.dokos_specificities.support import (

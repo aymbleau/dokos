@@ -323,3 +323,16 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		# never trust a raw status other than "Subscriber" (legacy "Active" values in the wild)
 		self.assertNotIn('doc.status === "Enabled"', source)
 		self.assertNotIn('doc.status === "Disabled"', source)
+
+
+class TestDokosSubscriptionPlanTestModule(ERPNextTestSuite):
+	"""@dokos: the PR #60522 port (MR !13498) resolved its test conflict with -Xtheirs and
+	pasted upstream's ``test_subscription_plan.py``. It imports ``get_plan_rate`` and builds
+	plans with ``price_determination`` / ``cost`` / ``billing_interval_count``, which a dokos
+	Subscription Plan does not have, so the module raised ImportError on load. Its discount
+	matrix now lives in ``erpnext/utilities/test_product.py`` against ``get_price``."""
+
+	def test_subscription_plan_test_module_imports(self):
+		import importlib
+
+		importlib.import_module("erpnext.accounts.doctype.subscription_plan.test_subscription_plan")
