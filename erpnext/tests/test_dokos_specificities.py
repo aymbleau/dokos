@@ -923,6 +923,12 @@ Trends reports (erpnext/controllers/trends.py, upstream PR #61708 port, MR !1352
   lines around it                                                            -> HERE (TestDokosTrendsPeriodRangesNotGuest)
 - the Sales / Purchase Invoice Trends reports return a chart (4-tuple); ported upstream
   tests unpack execute() as (columns, data)              -> their test modules (*_ unpack)
+
+GL Entry naming (erpnext/accounts/doctype/gl_entry, upstream PR #61727 port, MR !13533)
+- GL Entries get their final ACC-GLE-{fiscal_year}-{########} name at insert and
+  rename_gle_sle_docs renames Stock Ledger Entries only, so upstream test_rename_entries
+  stays skipped. The port inserted a test between the skip and the method (-Xtheirs) and
+  dropped the decorator                                                     -> HERE (TestDokosGLEntryRenameTestSkipped)
 """
 
 import ast
@@ -11858,4 +11864,17 @@ class TestDokosTrendsPeriodRangesNotGuest(ERPNextTestSuite):
 			frappe.guest_methods,
 			"get_period_date_ranges is guest-callable again -- a trends.py port took upstream's "
 			"@frappe.whitelist(allow_guest=True)",
+		)
+
+
+class TestDokosGLEntryRenameTestSkipped(ERPNextTestSuite):
+	"""@dokos: upstream TestGLEntry.test_rename_entries does not apply to dokos GL Entry naming."""
+
+	def test_rename_entries_stays_skipped(self):
+		from erpnext.accounts.doctype.gl_entry.test_gl_entry import TestGLEntry
+
+		self.assertTrue(
+			getattr(TestGLEntry.test_rename_entries, "__unittest_skip__", False),
+			"TestGLEntry.test_rename_entries lost its @unittest.skip: a test_gl_entry.py port "
+			"put a new test between the decorator and the method",
 		)
