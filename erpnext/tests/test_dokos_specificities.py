@@ -550,6 +550,9 @@ Job Card completion / semi-finished-goods manufacture entry
 - add_completion_time_logs stays a method of JobCard (@dokos extraction of upstream's inline
   block; upstream ports fold it back into the caller and leave the call site dangling)
                                                                              -> HERE (TestDokosJobCardCompletionFlow)
+- the overlap check skips Job Card Scheduled Time when ignore_scheduled_time_overlap is set
+  (dashboard completion is retroactive; get_overlapping_time_logs, #61644 port)
+                                                                             -> HERE (TestDokosJobCardCompletionFlow)
 - every `self.x()` JobCard calls resolves to a real method -- set_for_quantity (the completion
   dialog's qty covers the current cycle only, so the earlier cycles' qty must be kept) was
   duplicated by a conflict resolution and then de-duplicated to nothing
@@ -7757,6 +7760,32 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 				f"JobCard.complete_job_card no longer contains `{fragment}`: {why}. An upstream "
 				"port resolved the cherry-pick conflict by dropping the @dokos side.",
 			)
+
+	def test_completion_skips_the_scheduled_time_overlap(self):
+		# discriminator: #61644 moved the time-log lookup into get_overlapping_time_logs and
+		# its -Xtheirs resolution read the Scheduled Time table unconditionally, so an operator
+		# completing a job retroactively from the Work Order dashboard was blocked by other
+		# cards' *planned* slots again (complete_job_card sets ignore_scheduled_time_overlap).
+		from types import SimpleNamespace
+
+		from erpnext.manufacturing.doctype.job_card.job_card import JobCard
+
+		def read_tables(ignore):
+			read = []
+			card = SimpleNamespace(
+				flags=frappe._dict(ignore_scheduled_time_overlap=ignore),
+				get_time_logs=lambda args, doctype, open_job_cards=None: read.append(doctype) or [],
+			)
+			JobCard.get_overlapping_time_logs(card, frappe._dict(), open_job_cards=[])
+			return read
+
+		self.assertEqual(read_tables(False), ["Job Card Time Log", "Job Card Scheduled Time"])
+		self.assertEqual(
+			read_tables(True),
+			["Job Card Time Log"],
+			"@dokos: with ignore_scheduled_time_overlap set, the overlap check must not read "
+			"Job Card Scheduled Time -- the dashboard completion is blocked by planned slots",
+		)
 
 	def test_add_completion_time_logs_is_a_job_card_method(self):
 		# discriminator: the port inlined the body into validate_complete_job_card_qty and
