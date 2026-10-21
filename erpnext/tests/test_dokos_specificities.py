@@ -8061,3 +8061,66 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 		calc, _vat_10, shipping = self._make_calculator()
 		self.assertEqual(self._amounts(calc, shipping), [2.0, 6.0])
 		self.assertEqual(shipping._actual_allocation_last_idx, 1)
+
+
+class TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost(ERPNextTestSuite):
+	"""@dokos: a Sales Invoice made from a Delivery Note keeps the Sales Order row's cost price.
+
+	``Delivery Note Item`` has no cost fields, so ``delivery_note.py::make_sales_invoice`` reads
+	them from the linked ``Sales Order Item``. Without this, the invoice row gets an empty
+	``gross_profit_calculation_rule`` and ``set_missing_item_details`` refetches the item's
+	default buying price: the margin on the invoice differs from the order and can turn negative.
+	"""
+
+	def _invoice_from_delivery_note(self, so_item):
+		from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
+
+		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 1)
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 2,
+					"rate": 100,
+					**so_item,
+				}
+			]
+		)
+		dn = make_delivery_note(so.name)
+		dn.insert()
+		dn.submit()
+
+		si = make_sales_invoice(dn.name)
+		si.insert()
+		return so.items[0], si.items[0]
+
+	def _assert_same_cost(self, so_row, si_row):
+		for fieldname in (
+			"gross_profit_calculation_rule",
+			"base_unit_cost_price",
+			"unit_cost_price",
+			"gross_profit",
+		):
+			self.assertEqual(si_row.get(fieldname), so_row.get(fieldname), fieldname)
+
+	def test_supplier_cost_price_rule_is_kept(self):
+		so_row, si_row = self._invoice_from_delivery_note(
+			{
+				"gross_profit_calculation_rule": "Supplier Cost Price",
+				"supplier_unit_cost_price": 42,
+				"base_unit_cost_price": 42,
+				"unit_cost_price": 42,
+			}
+		)
+		self.assertEqual(si_row.unit_cost_price, 42)
+		self._assert_same_cost(so_row, si_row)
+
+	def test_manual_cost_price_is_kept(self):
+		so_row, si_row = self._invoice_from_delivery_note(
+			{"gross_profit_calculation_rule": "Manual", "base_unit_cost_price": 37}
+		)
+		self.assertEqual(si_row.unit_cost_price, 37)
+		self._assert_same_cost(so_row, si_row)
