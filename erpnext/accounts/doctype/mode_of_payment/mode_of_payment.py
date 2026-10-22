@@ -92,7 +92,7 @@ class ModeofPayment(Document):
 
 
 @frappe.whitelist()
-def get_fee_account(mode_of_payment, company):  # @dokos
+def get_fee_account(mode_of_payment: str, company: str) -> str | None:  # @dokos
 	"""Return the bank charges (fee) account configured for a company on a Mode of Payment."""
 	return frappe.db.get_value(
 		"Mode of Payment Account",

@@ -610,7 +610,8 @@ Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - Mode of Payment keeps get_company_default_account (bookings), get_fee_account (whitelisted,
   quick_payment_panel.js) and get_authorized_modes_of_payment (hooks.py); PR #61257 / MR !13630
-  -Xtheirs deleted all three                                -> HERE (TestDokosModeOfPaymentHelpers)
+  -Xtheirs deleted all three; get_fee_account must stay type-annotated (require_type_annotated_api_methods
+  rejects the xcall otherwise)                              -> HERE (TestDokosModeOfPaymentHelpers)
 - make_quick_payment_entry exists + keeps its first param name on BOTH sales_invoice.py and
   purchase_invoice.py (quick_payment_panel.js interpolates the endpoint name, so nothing
   imports them; PR #57825 dropped the PI one) -> HERE (TestDokosQuickPayment)
