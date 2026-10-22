@@ -155,6 +155,7 @@ class TestDokosMapperSpecificities(ERPNextTestSuite):
 			company="_Test Company",
 			currency="EUR",
 			discount_amount=0,
+			taxes=[],
 		)
 		key = pl_mapper.get_header_key(header)
 		for field, value in (("company", "_Test Company 1"), ("currency", "USD")):
