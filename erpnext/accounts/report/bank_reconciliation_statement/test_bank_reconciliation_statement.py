@@ -67,11 +67,12 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 		for default_book in ("", books[0]):
 			frappe.db.set_value("Company", "_Test Company", "default_finance_book", default_book)
 			with self.subTest(default_book=default_book):
+				# @dokos: the sectioned report labels its summary rows differently from upstream
 				rows = self.get_summary_rows("2025-09-08")
-				self.assertEqual(rows["Bank Statement balance as per General Ledger"].debit, 980)
-				self.assertEqual(rows["Outstanding Cheques and Deposits to clear"].credit, 20)
-				self.assertEqual(rows["Cheques and Deposits incorrectly cleared"].credit, 10)
-				self.assertEqual(rows["Calculated Bank Statement balance"].debit, 990)
+				self.assertEqual(rows["Balance as per General Ledger"].debit, 980)
+				self.assertEqual(rows["Total Outstanding Cheques and Deposits"].credit, 20)
+				self.assertEqual(rows["Total Incorrectly Cleared"].credit, 10)
+				self.assertEqual(rows["= Calculated Bank Statement Balance"].debit, 990)
 				self.assertEqual(get_account_balance(bank_account.name, "2025-09-08", "_Test Company"), 990)
 				filters = frappe._dict(company="_Test Company", account=self.bank, report_date="2025-09-08")
 				self.assertCountEqual([row.payment_entry for row in build_data(filters)], incorrectly_cleared)

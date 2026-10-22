@@ -194,7 +194,9 @@ Bank statement import (CSV + OFX)
   (TestDokosBankReconciliationTestModuleIntegrity)
 - Bank Reconciliation Statement report keeps get_section_header_row and the frappe
   query_builder import (sectioned dokos report; MR !12436 / ft-pr-60024 resolved on upstream's
-  flat report and deleted both while their call sites stayed)  -> HERE
+  flat report and deleted both while their call sites stayed; MR !13631 / ft-pr-61266 resolved
+  -Xtheirs on upstream's flat section 1, dropping outstanding_entries -> NameError in execute)
+                                                            -> HERE
   (TestDokosBankReconciliationStatementSections)
 
 Multi-currency FX convergence port (PR #59144, MR !11964)
