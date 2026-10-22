@@ -1678,38 +1678,6 @@ class WorkOrder(Document):
 				order_by="idx",
 			)
 
-		def _get_batch_size_flags(operation_names):
-			names = {name for name in operation_names if name}
-			if not names:
-				return {}
-			return dict(
-				frappe.get_all(
-					"Operation",
-					filters={"name": ["in", list(names)]},
-					fields=["name", "create_job_card_based_on_batch_size"],
-					as_list=True,
-					limit_page_length=0,
-				)
-			)
-
-		def _adjust_operations(data, batch_size_flags, qty=1, exploded=False):
-			for d in data:
-				if not d.fixed_time:
-					if batch_size_flags.get(d.operation):
-						qty = d.batch_size
-
-					if exploded:
-						d.time_in_mins *= flt(qty)
-					else:
-						d.time_in_mins /= flt(qty)
-
-				d.status = "Pending"
-
-				if self.track_semi_finished_goods and not d.sequence_id:
-					d.sequence_id = d.idx
-
-			return data
-
 		self.set("operations", [])
 		if not self.bom_no or not frappe.get_cached_value("BOM", self.bom_no, "with_operations"):
 			return
@@ -1722,16 +1690,26 @@ class WorkOrder(Document):
 
 			for node in bom_traversal:
 				if node.is_bom:
-					groups.append((_get_operations(node.name), node.exploded_qty / node.bom_qty, True))
+					qty = node.exploded_qty / node.bom_qty
+					groups.append((_get_operations(node.name), qty, node.exploded_qty, True))
 
 		bom_qty = frappe.get_cached_value("BOM", self.bom_no, "quantity")
-		groups.append((_get_operations(self.bom_no), bom_qty, False))
+		groups.append((_get_operations(self.bom_no), bom_qty, 1, False))
 
-		batch_size_flags = _get_batch_size_flags(d.operation for data, qty, exploded in groups for d in data)
+		batch_size_flags = get_batch_size_flags(d.operation for data, *_ in groups for d in data)
 
 		operations = []
-		for data, qty, exploded in groups:
-			operations.extend(_adjust_operations(data, batch_size_flags, qty=qty, exploded=exploded))
+		for data, qty, units, exploded in groups:
+			for d in data:
+				if not d.fixed_time:
+					d.time_in_mins = get_operation_time_per_unit(d, qty, units, exploded, batch_size_flags)
+
+				d.status = "Pending"
+
+				if self.track_semi_finished_goods and not d.sequence_id:
+					d.sequence_id = d.idx
+
+				operations.append(d)
 
 		for correct_index, operation in enumerate(operations, start=1):
 			operation.idx = correct_index
