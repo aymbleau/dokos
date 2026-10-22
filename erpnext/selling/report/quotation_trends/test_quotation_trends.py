@@ -207,9 +207,10 @@ class TestQuotationTrends(ERPNextTestSuite):
 		after_chart, after_total = self._chart_and_table_total(filters)
 
 		# 400 (item/customer) + 100 (item/customer1) + 300 (item2/customer) = 800
-		self.assertEqual(expected_total, 800)
-		self.assertEqual(chart_total, expected_total)
+		self.assertEqual(after_total - before_total, 800)
+		self.assertEqual(after_chart, after_total)
 		# chart labels drop the measure suffix carried by the column header
+		_columns, _data, _message, chart = execute(filters)
 		self.assertTrue(all("(Amt)" not in label for label in chart["data"]["labels"]))
 
 	def test_group_by_swapped_roles_based_on_customer_group_by_item(self):
@@ -259,11 +260,10 @@ class TestQuotationTrends(ERPNextTestSuite):
 		)
 		after_chart, after_total = self._chart_and_table_total(filters)
 
-		columns, data, _message, chart = execute(filters)
-		chart_total = sum(chart["data"]["datasets"][0]["values"])
-
-		self.assertGreater(chart_total, 0)
-		self.assertEqual(chart_total, 300)
+		self.assertEqual(after_total - before_total, 300)
+		# zeroing the lone _Test Customer detail row would leave the chart short of the table
+		self.assertEqual(after_chart - before_chart, 300)
+		self.assertEqual(after_chart, after_total)
 
 	def _make_lead_quotation(self, lead_name, qty, rate):
 		if not frappe.db.exists("Lead", {"lead_name": lead_name}):
@@ -286,11 +286,6 @@ class TestQuotationTrends(ERPNextTestSuite):
 	def test_group_by_customer_breaks_down_every_party(self):
 		# Group By Customer is a party breakdown: it keeps Lead/Prospect quotations in the item row and
 		# the Total, and its column is a neutral Party column (no Customer link for non-customer rows).
-		make_quotation(
-			item="_Test Item", party_name="_Test Customer", qty=2, rate=100, transaction_date=TXN_DATE
-		)
-		self._make_lead_quotation("_Test Trends GB Lead", qty=7, rate=100)
-
 		filters = frappe._dict(
 			{
 				"company": "_Test Company",
@@ -300,46 +295,59 @@ class TestQuotationTrends(ERPNextTestSuite):
 				"group_by": "Customer",
 			}
 		)
-		columns, data, _message, chart = execute(filters)
-		total_row = next(row for row in data if row[0] == f"'{_('Total')}'")
+		before_chart, before_total = self._chart_and_table_total(filters)
+		make_quotation(
+			item="_Test Item", party_name="_Test Customer", qty=2, rate=100, transaction_date=TXN_DATE
+		)
+		self._make_lead_quotation("_Test Trends GB Lead", qty=7, rate=100)
+		after_chart, after_total = self._chart_and_table_total(filters)
 
 		# 200 (customer) + 700 (lead) both counted, and the breakdown reconciles with the chart
-		self.assertEqual(total_row[-1], 900)
-		self.assertEqual(sum(chart["data"]["datasets"][0]["values"]), 900)
+		self.assertEqual(after_total - before_total, 900)
+		self.assertEqual(after_chart - before_chart, 900)
 
+		columns, _data, _message, _chart = execute(filters)
 		party_column = next(c for c in columns if isinstance(c, dict) and c.get("fieldname") == "party")
 		self.assertEqual(party_column["fieldtype"], "Data")
 
+	# a default customer group would stamp the Lead quotation and empty the bucket under test
+	@ERPNextTestSuite.change_settings("Selling Settings", {"customer_group": None})
 	def test_based_on_customer_group_labels_non_customer_quotations(self):
 		# A Lead quotation has no customer_group, so it falls under a labelled bucket, not a blank group.
+		grouped_filters = frappe._dict(
+			{
+				"company": "_Test Company",
+				"fiscal_year": FISCAL_YEAR,
+				"period": "Yearly",
+				"based_on": "Customer Group",
+				"group_by": "Item",
+			}
+		)
+		before_no_group, before_total = self._no_customer_group_and_total()
+		before_grouped_chart, before_grouped_total = self._chart_and_table_total(grouped_filters)
+
 		make_quotation(
 			item="_Test Item", party_name="_Test Customer", qty=2, rate=100, transaction_date=TXN_DATE
 		)
 		self._make_lead_quotation("_Test Trends Group Lead", qty=7, rate=100)
 
+		after_no_group, after_total = self._no_customer_group_and_total()
+		self.assertEqual(after_no_group - before_no_group, 700)
+		self.assertEqual(after_total - before_total, 900)
+
+		# with a secondary Group By the labelled bucket must still break down, so the chart reconciles
+		after_grouped_chart, after_grouped_total = self._chart_and_table_total(grouped_filters)
+		self.assertEqual(after_grouped_total - before_grouped_total, 900)
+		self.assertEqual(after_grouped_chart - before_grouped_chart, 900)
+
+	def _no_customer_group_and_total(self):
+		"""(No Customer Group bucket amount, Total row's Total(Amt)); every group must be labelled."""
 		labels, rows = self.run_report(based_on="Customer Group")
 		group_idx = labels.index("Customer Group")
 		amt_idx = labels.index(f"{FISCAL_YEAR} (Amt)")
 		data_rows = [row for row in rows if row[0] != f"'{_('Total')}'"]
-
 		self.assertTrue(all(row[group_idx] for row in data_rows))
-		no_group = next(row for row in data_rows if row[group_idx] == _("No Customer Group"))
-		self.assertEqual(no_group[amt_idx], 700)
-		total_row = next(row for row in rows if row[0] == f"'{_('Total')}'")
-		self.assertEqual(total_row[-1], 900)
 
-		# with a secondary Group By the labelled bucket must still break down, so the chart reconciles
-		_columns, data, _message, chart = execute(
-			frappe._dict(
-				{
-					"company": "_Test Company",
-					"fiscal_year": FISCAL_YEAR,
-					"period": "Yearly",
-					"based_on": "Customer Group",
-					"group_by": "Item",
-				}
-			)
-		)
-		grouped_total = next(row for row in data if row[0] == f"'{_('Total')}'")
-		self.assertEqual(grouped_total[-1], 900)
-		self.assertEqual(sum(chart["data"]["datasets"][0]["values"]), 900)
+		no_group = next((row for row in data_rows if row[group_idx] == _("No Customer Group")), None)
+		total_row = next(row for row in rows if row[0] == f"'{_('Total')}'")
+		return (no_group[amt_idx] if no_group else 0) or 0, total_row[-1] or 0
