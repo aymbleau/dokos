@@ -11,6 +11,7 @@ from frappe.utils import cint, cstr, flt
 
 from erpnext.controllers.item_close import validate_parent_reopen
 from erpnext.manufacturing.doctype.blanket_order.blanket_order import validate_reopen_against_blanket_order
+from erpnext.selling.doctype.sales_order.payment_collection import update_sales_order_collection
 from erpnext.selling.doctype.sales_order.services.subcontracting import SubcontractingService
 
 
