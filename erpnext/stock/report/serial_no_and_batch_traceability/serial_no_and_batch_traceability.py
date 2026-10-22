@@ -239,24 +239,12 @@ class ReportData:
 
 		return frappe._dict(results[0], qty=sum(flt(result.qty) for result in results))
 
-	def set_backward_data(self, sabb_data, qty=None, visited=None):
+	def set_backward_data(self, sabb_data, qty=None):
 		if qty:
 			sabb_data.qty = qty
 
-		if visited is None:
-			visited = set()
-
-		# @dokos: guard against cyclic manufacturing/repack chains (e.g. a component whose
-		# inward Stock Entry leads transitively back to an ancestor Stock Entry via
-		# rework/repack loops), which would otherwise recurse until RecursionError.
-		# get_materials() explodes the Stock Entry identified by reference_name, so
-		# that reference plus the serial/batch value uniquely identifies a node.
-		# Scoped to the current recursion path so legitimate DAGs (a shared
-		# sub-assembly reached via two branches) still expand under each parent.
-		node_key = (sabb_data.get("reference_name"), sabb_data.get("serial_no") or sabb_data.get("batch_no"))
-		if node_key in visited:
-			return sabb_data
-		visited.add(node_key)
+		if "raw_materials" not in sabb_data:
+			sabb_data.raw_materials = frappe._dict({})
 
 		self.backward_trace_path.add(sabb_data.reference_name)
 		try:
