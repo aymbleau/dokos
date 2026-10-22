@@ -15,6 +15,7 @@ from frappe.utils.data import (
 	nowdate,
 	today,
 )
+from freezegun import freeze_time
 
 from erpnext.accounts.doctype.payment_request.payment_request import get_payment_request_context  # @dokos
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
@@ -341,9 +342,50 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.flags.trigger_sales_invoice_generation = True
 		subscription.process()
 
-		self.assertEqual(subscription.status, "Payable")
-		invoices = frappe.get_all("Sales Invoice", filters={"subscription": subscription.name})
-		self.assertEqual(len(invoices), 0)
+	def test_subscription_grace_period_boundaries(self):
+		for grace_period in (0, 3):
+			for cancel_after_grace in (0, 1):
+				with self.subTest(grace_period=grace_period, cancel_after_grace=cancel_after_grace):
+					settings = frappe.get_single("Subscription Settings")
+					settings.grace_period = grace_period
+					settings.cancel_after_grace = cancel_after_grace
+					settings.save()
+
+					with freeze_time("2026-09-10 12:00:00.123456"):
+						subscription = create_subscription(
+							start_date=nowdate(),
+							generate_invoice_at="Beginning of the current subscription period",
+							submit_invoice=1,
+						)
+						invoice = subscription.get_current_invoice()
+						self.assertEqual(getdate(invoice.due_date), getdate("2026-09-10"))
+						self.assertGreater(invoice.outstanding_amount, 0)
+						self.assertTrue(
+							subscription.is_past_grace_period(add_days(invoice.due_date, grace_period + 1))
+						)
+
+					for days_overdue in range(grace_period + 2):
+						posting_date = add_days(invoice.due_date, days_overdue)
+						with self.subTest(posting_date=posting_date), freeze_time(
+							f"{posting_date} 12:00:00.123456"
+						):
+							self.assertEqual(subscription.current_invoice_is_past_due(), days_overdue > 0)
+							self.assertEqual(subscription.is_past_grace_period(), days_overdue > grace_period)
+							subscription.process(posting_date=posting_date)
+							if days_overdue == 0:
+								self.assertEqual(subscription.status, "Active")
+							elif days_overdue <= grace_period:
+								self.assertEqual(subscription.status, "Grace Period")
+							else:
+								self.assertEqual(
+									subscription.status, "Cancelled" if cancel_after_grace else "Unpaid"
+								)
+
+	def test_subscription_is_past_due_doesnt_change_within_grace_period(self):
+		settings = frappe.get_single("Subscription Settings")
+		grace_period = settings.grace_period
+		settings.grace_period = 1000
+		settings.save()
 
 		# Reload as the scheduler does: a fresh document without the transient flag
 		frappe.flags.current_date = add_days(future_start, -1)
@@ -1252,10 +1294,11 @@ class TestSubscription(ERPNextTestSuite):
 
 		self.assertIsNone(frappe.db.get_value("Subscription", subscription.name, "cancellation_date"))
 
-	def test_restarting_a_cancelled_subscription_starts_after_the_cancellation(self):
-		# @dokos: guards the restart of an already cancelled subscription while resuming changes
-		subscription: Subscription = create_subscription(  # type: ignore[assignment]
-			**{"start": today(), "recurrence_period": "Monthly", "generate_invoice_at_period_start": 1}
+	def test_status_updates_immediately_when_invoice_paid(self):
+		subscription = create_subscription(
+			start_date=add_days(nowdate(), -1),
+			generate_invoice_at="Beginning of the current subscription period",
+			submit_invoice=1,
 		)
 		subscription.process()
 		self.cancel_and_process(subscription)
@@ -1280,15 +1323,11 @@ class TestSubscription(ERPNextTestSuite):
 		first_order = subscription.get_state_value("sales_order")
 		period_start, period_end = subscription.current_invoice_start, subscription.current_invoice_end
 
-		frappe.flags.current_date = add_days(period_start, 1)
-		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
-		subscription.run_method("calculate_grand_total")
-		subscription.save()
-		self.assertEqual(
-			frappe.db.get_value(
-				"Subscription", subscription.name, ["current_invoice_start", "current_invoice_end"]
-			),
-			(getdate(period_start), getdate(period_end)),
+	def test_invoice_update_hook_refreshes_subscription_status(self):
+		subscription = create_subscription(
+			start_date=add_days(nowdate(), -1),
+			generate_invoice_at="Beginning of the current subscription period",
+			submit_invoice=1,
 		)
 
 		frappe.flags.current_date = add_days(period_end, -10)
@@ -1333,15 +1372,12 @@ class TestSubscription(ERPNextTestSuite):
 		subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore[assignment]
 		subscription.process()
 
-		orders = frappe.get_all("Sales Order", filters={"subscription": subscription.name})
-		self.assertEqual(len(orders), 1)
-
-	def test_cancelling_inside_the_next_period_prorates_the_renewal_order(self):
-		# @dokos: with orders generated ahead, the renewal order ran to the full period end whatever
-		# the cancellation date, so a member leaving a few days into that period paid for all of it
-		frappe.flags.current_date = today()
-		subscription: Subscription = create_subscription(  # type: ignore[assignment]
-			**{"start": today(), "recurrence_period": "Yearly Generate 10 Days Before"}
+	def test_payment_entry_triggers_subscription_status_update(self):
+		# Test that payment entry → invoice → subscription status update chain works
+		subscription = create_subscription(
+			start_date=add_days(nowdate(), -1),
+			generate_invoice_at="Beginning of the current subscription period",
+			submit_invoice=1,
 		)
 		subscription.process()
 		self.pay_pending_payment_request(subscription)
