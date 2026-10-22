@@ -349,6 +349,8 @@ class TestSalesOrderAnalysis(ERPNextTestSuite):
 
 		credit_note = make_sales_return(sinv.name)
 		credit_note.items[0].update({"uom": "Nos", "conversion_factor": 1, "qty": -2})
+		# @dokos: only credit notes that update the order's billed amount count as billed (see test_16)
+		credit_note.update_billed_amount_in_sales_order = 1
 		credit_note.submit()
 
 		columns, data, message, chart = execute(
