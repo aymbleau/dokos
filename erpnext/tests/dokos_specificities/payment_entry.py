@@ -678,3 +678,43 @@ class TestDokosPaymentEntryOverviewUX(ERPNextTestSuite):
 				rf"\b{fn}:\s*(async\s+)?function",
 				f"frm.events.{fn} is gone from payment_entry.js — the @dokos wizard calls it",
 			)
+
+
+class TestDokosModeOfPaymentHelpers(ERPNextTestSuite):
+	"""@dokos: Mode of Payment helpers called from outside mode_of_payment.py.
+
+	PR #61257 (MR !13630) resolved its cherry-pick conflict to the upstream side and deleted
+	all three, while hooks.py, quick_payment_panel.js and the bookings app still call them.
+	"""
+
+	def _mode_of_payment(self, fee_account):
+		mop = frappe.new_doc("Mode of Payment")
+		mop.mode_of_payment = "_Test Dokos MOP Helpers"
+		mop.type = "Bank"
+		mop.append(
+			"accounts",
+			{
+				"company": "_Test Company",
+				"default_account": "_Test Bank - _TC",
+				"fee_account": fee_account,
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
+		return mop.insert()
+
+	def test_company_default_account_and_fee_account(self):
+		from erpnext.accounts.doctype.mode_of_payment.mode_of_payment import get_fee_account
+
+		fee_account = frappe.db.get_value(
+			"Account", {"company": "_Test Company", "root_type": "Expense", "is_group": 0}
+		)
+		mop = self._mode_of_payment(fee_account)
+
+		self.assertEqual(mop.get_company_default_account("_Test Company"), "_Test Bank - _TC")
+		self.assertIsNone(mop.get_company_default_account("_Test Company 1"))
+		self.assertEqual(get_fee_account(mop.name, "_Test Company"), fee_account)
+		self.assertIn(get_fee_account, frappe.whitelisted)
+
+	def test_authorized_modes_of_payment_hook_resolves(self):
+		hook = frappe.get_hooks("authorized_modes_of_payment", app_name="erpnext")[-1]
+		self.assertIsInstance(frappe.get_attr(hook)(company="_Test Company"), list)

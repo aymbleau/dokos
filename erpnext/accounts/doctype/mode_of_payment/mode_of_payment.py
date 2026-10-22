@@ -45,11 +45,29 @@ class ModeofPayment(Document):
 
 	def validate_accounts(self):
 		for entry in self.accounts:
-			"""Error when Company of Ledger account doesn't match with Company Selected"""
-			if frappe.get_cached_value("Account", entry.default_account, "company") != entry.company:
+			account = frappe.get_cached_value(
+				"Account",
+				entry.default_account,
+				["company", "is_group", "account_type", "disabled"],
+				as_dict=True,
+			)
+			if not account or account.company != entry.company:
 				frappe.throw(
 					_("Account {0} does not match with Company {1} in Mode of Account: {2}").format(
 						entry.default_account, entry.company, self.name
+					)
+				)
+
+			if account.is_group or account.account_type not in ("Bank", "Cash", "Receivable"):
+				frappe.throw(
+					_(
+						"Row {0}: Account {1} must be a ledger account of type Bank, Cash or Receivable."
+					).format(entry.idx, frappe.bold(entry.default_account))
+				)
+			if account.disabled:
+				frappe.throw(
+					_("Row {0}: Account {1} is disabled.").format(
+						entry.idx, frappe.bold(entry.default_account)
 					)
 				)
 
@@ -67,14 +85,14 @@ class ModeofPayment(Document):
 				).format(frappe.bold(", ".join(pos_profiles)), frappe.bold(str(self.name)))
 				frappe.throw(message, title=_("Not Allowed"))
 
-	def get_company_default_account(self, company):
+	def get_company_default_account(self, company):  # @dokos: called by bookings (Booking Deposit)
 		for account in self.accounts:
 			if account.company == company:
 				return account.default_account
 
 
 @frappe.whitelist()
-def get_fee_account(mode_of_payment, company):  # @dokos
+def get_fee_account(mode_of_payment: str, company: str) -> str | None:  # @dokos
 	"""Return the bank charges (fee) account configured for a company on a Mode of Payment."""
 	return frappe.db.get_value(
 		"Mode of Payment Account",
@@ -83,7 +101,7 @@ def get_fee_account(mode_of_payment, company):  # @dokos
 	)
 
 
-def get_authorized_modes_of_payment(company=None):
+def get_authorized_modes_of_payment(company=None):  # @dokos: hooks.py authorized_modes_of_payment
 	mode_of_payment = frappe.qb.DocType("Mode of Payment")
 	mode_of_payment_account = frappe.qb.DocType("Mode of Payment Account")
 	payment_gateway = frappe.qb.DocType("Payment Gateway")
@@ -108,3 +126,8 @@ def get_authorized_modes_of_payment(company=None):
 	)
 
 	return query.run(as_dict=True)
+
+
+def validate_enabled_mode_of_payment(mode_of_payment):
+	if mode_of_payment and not frappe.get_cached_value("Mode of Payment", mode_of_payment, "enabled"):
+		frappe.throw(_("Mode of Payment {0} is disabled.").format(frappe.bold(mode_of_payment)))
