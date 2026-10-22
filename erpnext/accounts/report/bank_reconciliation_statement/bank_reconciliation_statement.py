@@ -23,7 +23,8 @@ def execute(filters=None):
 	filters["account"] = frappe.db.get_value("Bank Account", filters.bank_account, "account")
 	account_currency = frappe.get_cached_value("Account", filters.account, "account_currency")
 
-	# Section 1: Outstanding entries (posted but not yet cleared)
+	# @dokos: Section 1: Outstanding entries (posted but not yet cleared); the GL balance is read
+	# further down by get_balance_as_per_gl, which also leaves out finance book entries
 	outstanding_entries = get_entries(filters)
 	total_debit = sum(flt(d.debit) for d in outstanding_entries)
 	total_credit = sum(flt(d.credit) for d in outstanding_entries)
@@ -313,6 +314,7 @@ def get_journal_entries(filters):
 			& (je.posting_date <= filters.report_date)
 			& (je.clearance_date.isnull() | (je.clearance_date > filters.report_date))
 			& (je.company == filters.company)
+			& (je.finance_book.isnull() | (je.finance_book == ""))
 			& ((je.is_opening.isnull()) | (je.is_opening == "No"))
 		)
 		.orderby(je.posting_date)
@@ -458,6 +460,7 @@ def _get_incorrectly_cleared_je(filters):
 			& jea.account.eq(filters.account)
 			& je.posting_date.gt(filters.report_date)
 			& je.clearance_date.lte(filters.report_date)
+			& (je.finance_book.isnull() | je.finance_book.eq(""))  # @dokos: match the section total
 			& (je.is_opening.isnull() | je.is_opening.eq("No"))
 			& je.company.eq(filters.company)
 		)
@@ -603,6 +606,9 @@ def get_balance_as_per_gl(account: str, date: str, company: str) -> float:
 			& (gle.is_cancelled == 0)
 			& (gle.voucher_type != "Period Closing Voucher")
 			& (gle.company == company)
+			# @dokos: same scope as upstream's get_balance_on in this report (PR #61266): only the
+			# entries without a finance book, so the balance matches the outstanding entries
+			& (gle.finance_book.isnull() | (gle.finance_book == ""))
 		)
 		.run()
 	)
@@ -654,6 +660,7 @@ def get_amounts_not_reflected_in_system_for_bank_reconciliation_statement(filter
 			& (je.posting_date > filters.report_date)
 			& (je.clearance_date <= filters.report_date)
 			& (je.company == filters.company)
+			& (je.finance_book.isnull() | (je.finance_book == ""))
 			& ((je.is_opening.isnull()) | (je.is_opening == "No"))
 		)
 		.run(as_dict=True)

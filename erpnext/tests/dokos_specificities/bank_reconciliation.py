@@ -284,3 +284,34 @@ class TestDokosBankReconciliationStatementSections(ERPNextTestSuite):
 
 		filters = frappe._dict(account="_Test Bank - _TC", company="_Test Company", report_date="2000-01-01")
 		self.assertEqual(bank_reconciliation_statement._get_incorrectly_cleared_pe(filters), [])
+
+	def test_the_outstanding_section_is_computed_in_execute(self):
+		# @dokos: MR !13631 (ft-pr-61266, upstream #61266) resolved -Xtheirs on upstream's flat
+		# section 1, dropping outstanding_entries and calling an unimported get_balance_on
+		from frappe.utils import strip_html
+
+		from erpnext.accounts.report.bank_reconciliation_statement import bank_reconciliation_statement
+
+		# a GL account carries one Bank Account only: reuse the one other tests may have made
+		bank_account = frappe.db.get_value("Bank Account", {"account": "_Test Bank - _TC"})
+		if not bank_account:
+			bank = frappe.get_doc(doctype="Bank", bank_name="_Test Dokos BRS Sections").insert()
+			bank_account = (
+				frappe.get_doc(
+					doctype="Bank Account",
+					account_name="_Test Dokos BRS Sections",
+					bank=bank.name,
+					is_company_account=1,
+					company="_Test Company",
+					account="_Test Bank - _TC",
+				)
+				.insert()
+				.name
+			)
+		filters = frappe._dict(company="_Test Company", bank_account=bank_account, report_date="2000-01-01")
+		labels = [
+			strip_html(row["payment_entry"])
+			for row in bank_reconciliation_statement.execute(filters)[1]
+			if row.get("payment_entry")
+		]
+		self.assertIn("Total Outstanding Cheques and Deposits", labels)
