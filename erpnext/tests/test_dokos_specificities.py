@@ -871,6 +871,11 @@ Returned-record permission checks (upstream PR #59360 port, MR !13036)
 - POS Invoice: Sales User keeps only its own invoices (upstream adds read on the select row; the
   fork grants Sales User an if_owner row, as on develop)                     -> HERE (TestDokosReturnedRecordsPermissionPort)
 
+Payment terms accept date objects (upstream PR #61989 port, MR !13639)
+- -Xtheirs on the get_payment_terms / get_payment_term_details signatures dropped the dokos
+  delivery_amounts and delivery_date params (bodies still use them -> NameError) and replaced
+  the four delivery-date tests of test_payment_terms_template                -> HERE (TestDokosPaymentTermDeliveryDate)
+
 Tax template access checks (upstream PR #59787 port, MR !13037)
 - get_default_taxes_and_charges keeps its dokos tax_category through the new select gate
                                                                              -> HERE (TestDokosItemTaxRateModel)
@@ -12006,3 +12011,26 @@ class TestDokosGLEntryRenameTestSkipped(ERPNextTestSuite):
 			"TestGLEntry.test_rename_entries lost its @unittest.skip: a test_gl_entry.py port "
 			"put a new test between the decorator and the method",
 		)
+
+
+class TestDokosPaymentTermDeliveryDate(ERPNextTestSuite):
+	"""@dokos: transaction.js sends delivery_date to get_payment_term_details, and a term
+	counted from the delivery date is due from that date, not from the order date. The #61989
+	port (MR !13639) dropped the param from the signature."""
+
+	def test_term_details_count_from_the_delivery_date(self):
+		from frappe.utils import getdate
+
+		from erpnext.controllers.accounts_controller import get_payment_term_details
+
+		term = frappe._dict(
+			payment_term="_Test N30",
+			invoice_portion=100,
+			due_date_based_on="Day(s) after invoice date",
+			credit_days=30,
+			count_from_delivery_date=1,
+		)
+		details = get_payment_term_details(
+			term, posting_date="2026-05-29", grand_total=100, base_grand_total=100, delivery_date="2026-07-15"
+		)
+		self.assertEqual(getdate(details.due_date), getdate("2026-08-14"))
