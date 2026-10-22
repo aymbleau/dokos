@@ -512,10 +512,10 @@ def get_filtered_serial_nos(serial_nos, doc, table=None):
 
 def update_bin_details(ctx: frappe._dict, out: frappe._dict, doc):
 	if ctx.doctype == "Material Request" and ctx.material_request_type == "Material Transfer":
-		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))  # @dokos: see _get_bin_details
+		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))
 
 	elif out.get("warehouse"):
-		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
+		bin_details = _get_bin_details(
 			ctx.item_code, out.warehouse, ctx.company, include_child_warehouses=True
 		)
 
@@ -1845,9 +1845,9 @@ def get_pos_profile_item_details_(ctx: ItemDetailsCtx, company, pos_profile=None
 				res[fieldname] = pos_profile.get(fieldname)
 
 		if res.get("warehouse"):
-			res.actual_qty = get_bin_details(ctx.item_code, res.warehouse, include_child_warehouses=True).get(
-				"actual_qty"
-			)
+			res.actual_qty = _get_bin_details(
+				ctx.item_code, res.warehouse, include_child_warehouses=True
+			).get("actual_qty")
 
 	return res
 
@@ -1946,27 +1946,18 @@ def get_bin_details(
 	company: str | None = None,
 	include_child_warehouses: bool = False,
 ):
-	# `select`, not `read`: the selling/buying rows and SellingController reach this with no Item read row
+	# `select`, not `read`: the selling/buying rows reach this with no Item read row
 	frappe.has_permission("Item", ptype="select", throw=True)
+	if warehouse:
+		erpnext.require_user_permission("Warehouse", warehouse)
 
 	return _get_bin_details(item_code, warehouse, company, include_child_warehouses)
 
 
 def _get_bin_details(
-	item_code: str | None,
-	warehouse: str | None,
-	company: str | None = None,
-	include_child_warehouses: bool = False,
+	item_code: str, warehouse: str | None, company: str | None = None, include_child_warehouses: bool = False
 ):
-	# @dokos: unguarded helper for get_item_details, which already authorises the item and honours
-	# the privileged-caller signals (doc.flags / frappe.flags.ignore_permissions); re-checking Item
-	# here broke those callers (TestDokosGetItemDetailsPermission).
-	# @dokos: in-process callers (SellingController, sales_order mapper, child_item_update) pass rows
-	# that may carry no item; return nothing rather than aggregating Bin on an empty item_code.
-	# Hence `item_code: str | None` above (dokos/dokos!10649).
-	if not item_code:
-		return {}
-
+	# no guard here: internal callers read the warehouse already on the document
 	bin_details = {"projected_qty": 0, "actual_qty": 0, "reserved_qty": 0}
 
 	if warehouse:
