@@ -42,6 +42,7 @@ from frappe.utils import cint, cstr, flt
 
 import erpnext
 from erpnext.accounts.report.trial_balance.trial_balance import value_fields
+from erpnext.accounts.report.utils import has_gl_entry_restrictions
 from erpnext.accounts.utils import get_currency_precision
 from erpnext.regional.france.balance_sheet_presentation import (
 	get_balance_sheet_presentation,
@@ -102,6 +103,13 @@ def execute(filters=None):
 
 
 def execute_snapshot_report(filters=None):
+	# @dokos: the DuckDB copy cannot apply GL Entry permission conditions (upstream #61752),
+	# so restricted users get the live report. Branch here, not in the standard snapshot: its
+	# fallback calls the decorated execute(), which dispatches back to the French execute and
+	# the presentation below would then be applied a second time.
+	if has_gl_entry_restrictions():
+		return execute(filters)
+
 	from erpnext.accounts.report.trial_balance.trial_balance import execute_snapshot_report as standard
 
 	filters = _french_filters(filters)

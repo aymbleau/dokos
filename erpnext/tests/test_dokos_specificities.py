@@ -932,6 +932,11 @@ Trends reports (erpnext/controllers/trends.py, upstream PR #61708 port, MR !1352
 - the Sales / Purchase Invoice Trends reports return a chart (4-tuple); ported upstream
   tests unpack execute() as (columns, data)              -> their test modules (*_ unpack)
 
+Snapshot reports for restricted users (upstream PR #61752 port, MR !13623)
+- the France trial balance snapshot override sends users with GL Entry restrictions to the
+  French execute itself; the standard fallback reached via __wrapped__ re-dispatched to the
+  French execute and the French presentation ran twice                      -> HERE (TestDokosFrenchTrialBalance)
+
 GL Entry naming (erpnext/accounts/doctype/gl_entry, upstream PR #61727 port, MR !13533)
 - GL Entries get their final ACC-GLE-{fiscal_year}-{########} name at insert and
   rename_gle_sle_docs renames Stock Ledger Entries only, so upstream test_rename_entries
@@ -7271,6 +7276,38 @@ class TestDokosFrenchTrialBalance(ERPNextTestSuite):
 			[],
 			"@dokos: the France trial balance must call execute.__wrapped__(...), never "
 			f"execute(...) — the decorated function dispatches straight back here: {bare_calls}",
+		)
+
+	def test_restricted_snapshot_presents_once(self):
+		"""@dokos: a restricted user's snapshot falls back to the French live report, once.
+
+		Upstream #61752 makes the standard snapshot return the decorated execute() for users
+		with GL Entry restrictions. Reached through standard.__wrapped__ from the French
+		override, that dispatches to the French execute, and apply_french_presentation then
+		ran a second time (duplicated folders, recap rows and columns)."""
+		from unittest.mock import patch
+
+		from erpnext.accounts.report.trial_balance import trial_balance as std
+		from erpnext.regional.france.report.trial_balance import trial_balance as fr
+
+		filters = frappe._dict(company="_Test Company")
+		with (
+			patch.object(fr, "has_gl_entry_restrictions", return_value=True),
+			patch.object(std, "has_gl_entry_restrictions", return_value=True),
+			patch.object(std, "execute", return_value=("cols", "french live")),
+			patch.object(fr, "execute", return_value=("cols", "french live")) as live,
+			patch.object(
+				fr, "apply_french_presentation", return_value=("cols", "presented twice")
+			) as present,
+		):
+			result = fr.execute_snapshot_report(filters)
+
+		self.assertEqual(result, ("cols", "french live"))
+		self.assertTrue(live.called, "the restricted snapshot did not use the French live report")
+		self.assertFalse(
+			present.called,
+			"the French presentation was applied on top of the French live report: the "
+			"restriction check must stay in the France execute_snapshot_report",
 		)
 
 	def test_override_forces_the_flat_presentation(self):
