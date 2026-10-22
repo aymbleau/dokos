@@ -2125,6 +2125,13 @@ def validate_job_card_submitted_for_manufacture(job_card):
 		)
 
 
+def get_sorted_working_hours(workstation_doc):
+	return sorted(
+		(row for row in workstation_doc.working_hours if row.enabled),
+		key=lambda row: get_time(row.start_time),
+	)
+
+
 @frappe.whitelist(methods=["POST"])
 def make_time_log(kwargs: str | dict):
 	kwargs = frappe.parse_json(kwargs)

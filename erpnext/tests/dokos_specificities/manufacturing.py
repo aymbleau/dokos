@@ -147,6 +147,43 @@ class TestDokosQuickCompleteForQuantity(ERPNextTestSuite):
 		self.assertIn("auto_submit", passed, "@dokos: the one-click endpoint must still auto-submit")
 
 
+class TestDokosJobCardWorkingHoursAlignment(ERPNextTestSuite):
+	"""Job Card scheduling aligns a planned start on the workstation's working hours.
+
+	MR !13640 (upstream PR #60650) resolved its job_card.py conflict with ``-Xtheirs`` and
+	pasted an older region over the module-level ``get_sorted_working_hours`` helper, while
+	``align_start_to_working_time`` kept calling it -> ``NameError`` on every scheduled job
+	card of a workstation with working hours. Run the method on a lightweight doc so an
+	undefined name on this path cannot stay hidden.
+	"""
+
+	def test_planned_start_moves_into_the_first_enabled_slot(self):
+		from unittest.mock import patch
+
+		workstation = frappe._dict(
+			working_hours=[
+				frappe._dict(enabled=1, start_time="14:00:00", end_time="18:00:00"),
+				frappe._dict(enabled=0, start_time="06:00:00", end_time="08:00:00"),
+				frappe._dict(enabled=1, start_time="08:00:00", end_time="12:00:00"),
+			]
+		)
+		fake_doc = frappe._dict(
+			workstation="_Test Workstation",
+			adjust_start_date_for_holiday=lambda ws, row: frappe.utils.getdate("2026-10-22"),
+			move_start_into_working_slot=job_card.JobCard.move_start_into_working_slot,
+		)
+		row = frappe._dict(planned_start_time=frappe.utils.get_datetime("2026-10-22 07:00:00"))
+
+		with (
+			patch.object(frappe, "get_cached_doc", return_value=workstation),
+			patch.object(frappe.db, "get_single_value", return_value=0),
+		):
+			slot_end = job_card.JobCard.align_start_to_working_time(fake_doc, row)
+
+		self.assertEqual(row.planned_start_time, frappe.utils.get_datetime("2026-10-22 08:00:00"))
+		self.assertEqual(slot_end, frappe.utils.get_datetime("2026-10-22 12:00:00"))
+
+
 class _FakeBOMRow(frappe._dict):
 	"""Minimal stand-in for a BOM Item row: enough for BOMCostingService arithmetic."""
 
