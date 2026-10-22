@@ -323,6 +323,8 @@ Manufacturing / shop floor
   store total_completed_qty + for_quantity, and the endpoint saves its time log first, so
   the qty was counted twice and every semi FG completion threw validate_job_card_qty
                                                             -> HERE (TestDokosQuickCompleteForQuantity)
+- Job Card align_start_to_working_time keeps its get_sorted_working_hours helper (MR !13640 /
+  PR #60650 -Xtheirs pasted over it -> NameError)           -> HERE (TestDokosJobCardWorkingHoursAlignment)
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -1261,6 +1263,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomRmCostBaseRatePersist,
 	TestDokosBomSecondaryItemCostAllocation,
 	TestDokosBomSecondaryItemLegacyFields,
+	TestDokosJobCardWorkingHoursAlignment,
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
