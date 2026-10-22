@@ -85817,6 +85817,12 @@ msgstr "Quantité totale terminée"
 #. Label of the total_consumed_material_cost (Currency) field in DocType
 #. 'Project'
 #: erpnext/projects/doctype/project/project.json
+msgid "Total Consumed Material Cost"
+msgstr "Coût total des matières consommées"
+
+#. Label of the total_consumed_material_cost (Currency) field in DocType
+#. 'Project'
+#: erpnext/projects/doctype/project/project.json
 msgid "Total Consumed Material Cost (via Stock Entry)"
 msgstr "Coût total des matières consommées (via les écritures de stock)"
 
