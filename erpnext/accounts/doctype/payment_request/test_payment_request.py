@@ -1075,8 +1075,19 @@ class TestPaymentRequest(ERPNextTestSuite):
 
 		import erpnext.accounts.doctype.payment_request.payment_request as pr_module
 
+		get_default = frappe.db.get_default
+
 		with (
 			patch.object(meta_module, "get_currency_precision", return_value=None),
+			# @dokos: Dodock falls back to Float Precision before the currency format when
+			# Currency Precision is unset, so unset Float Precision too to reach the JPY format
+			patch.object(
+				frappe.db,
+				"get_default",
+				side_effect=lambda key, *a, **kw: (
+					None if key == "float_precision" else get_default(key, *a, **kw)
+				),
+			),
 			patch.object(
 				frappe,
 				"get_system_settings",
