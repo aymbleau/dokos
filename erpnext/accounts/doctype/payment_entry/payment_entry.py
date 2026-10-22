@@ -726,8 +726,11 @@ class PaymentEntry(AccountsController):
 
 	def validate_mandatory(self):
 		for field in ("paid_amount", "received_amount", "source_exchange_rate", "target_exchange_rate"):
+			self.set(field, flt(self.get(field)))
 			if not self.get(field):
 				frappe.throw(_("{0} is mandatory").format(self.meta.get_translated_label(field)))
+			if self.get(field) < 0:
+				frappe.throw(_("{0} must be greater than zero").format(self.meta.get_translated_label(field)))
 
 	def validate_inter_banks_transfer_account(self):  # @dokos
 		if self.payment_type != "Internal Transfer":
@@ -972,7 +975,7 @@ class PaymentEntry(AccountsController):
 					.set(ps.base_paid_amount, ps.base_paid_amount - base_paid_amount)
 					.set(ps.discounted_amount, ps.discounted_amount - discounted_amt)
 					.set(ps.outstanding, ps.outstanding + allocated_amount)
-					.set(ps.base_outstanding, ps.base_outstanding - base_outstanding)
+					.set(ps.base_outstanding, ps.base_outstanding + base_outstanding)
 					.where((ps.parent == key[1]) & (ps.payment_term == key[0]))
 				).run()
 			else:
