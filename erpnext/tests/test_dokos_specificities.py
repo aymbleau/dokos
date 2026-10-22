@@ -711,6 +711,8 @@ v16 "polished" roll-up (upstream #59443, MR !12293) -- all -> HERE (TestDokosV16
 - no JSON-only doctype orphans (Process Subscription, Subscription Settings, Cashier Closing,
   Transaction Deletion Record re-added by upstream icon/description sweeps -> migrate crash)
 - hooks: single develop_version "6.x.x-develop", apps-screen logo dokos_logo.svg
+- erpnext.__version__ stays on the Dokos major (5.x): upstream merge commits in a port
+  carry upstream's version bump (#61751 port, "16.51.2")
 - DocType JSON fork properties: POS Invoice / POS Opening Entry is_sealed (NF525), Payment
   Ledger Entry is_submittable, Subscription Plan image_field, PII flags on party/employee fields
 - Subscription / Quality Goal keep their fork fields (resolve-conflict amputation)
@@ -9987,6 +9989,14 @@ class TestDokosV16PolishedPort(ERPNextTestSuite):
 		self.assertTrue(hooks.add_to_apps_screen[0]["logo"].endswith("/dokos_logo.svg"))
 		# "/desk" is the apps screen itself: the Dokos tile would route to the page it is on.
 		self.assertEqual(hooks.add_to_apps_screen[0]["route"], hooks.app_home)
+
+	def test_app_version_is_dokos_major(self):
+		# @dokos: erpnext.__version__ carries the Dokos release (5.x on v5-*), not upstream's.
+		# Ports that bundle an upstream "Merge branch 'version-16-hotfix'" commit bring
+		# upstream's version bump along (#61751 port set it to "16.51.2").
+		import erpnext
+
+		self.assertEqual(erpnext.__version__.split(".")[0], "5", erpnext.__version__)
 
 	def test_doctype_json_fork_properties(self):
 		# @dokos: untagged DocType-JSON properties the upstream JSON re-export reverted.
