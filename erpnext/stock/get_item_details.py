@@ -1913,15 +1913,8 @@ def get_projected_qty(item_code: str, warehouse: str):
 
 
 @frappe.whitelist()
-<<<<<<< HEAD
 def get_bin_details(item_code, warehouse, company=None, include_child_warehouses=False):
-	# `select`, not `read`: the selling/buying rows and SellingController reach this with no Item read row
-=======
-def get_bin_details(
-	item_code: str, warehouse: str | None, company: str | None = None, include_child_warehouses: bool = False
-):
 	# `select`, not `read`: the selling/buying rows reach this with no Item read row
->>>>>>> 6141c96 (fix(stock): check warehouse user permission in get_bin_details)
 	frappe.has_permission("Item", ptype="select", throw=True)
 	if warehouse:
 		erpnext.require_user_permission("Warehouse", warehouse)
@@ -2141,7 +2134,7 @@ def get_default_warehouse(item_code: str, company: str) -> str | None:
 	)
 
 
-def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = None):
+def _get_valuation_rate(item_code, company, warehouse=None):
 	# no guard here: set_valuation_rate calls this for the item and every Product Bundle component,
 	# and a caller entitled to the bundle is not necessarily entitled to each component.
 	# @dokos: set_valuation_rate must call this helper, not the guarded entry point, or every
@@ -2152,17 +2145,7 @@ def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = No
 
 	item = get_item_defaults(item_code, company)
 	if item.get("is_stock_item"):
-<<<<<<< HEAD
-		if not warehouse:
-			warehouse = (
-				item.get("default_warehouse")
-				or item_group.get("default_warehouse")
-				or brand.get("default_warehouse")
-			)
-
-=======
 		warehouse = warehouse or get_accessible_warehouse(get_default_warehouse(item_code, company))
->>>>>>> ed0348d (fix(stock): check warehouse user permission in get_item_details)
 		return frappe.db.get_value(
 			"Bin", {"item_code": item_code, "warehouse": warehouse}, ["valuation_rate"], as_dict=True
 		) or {"valuation_rate": item.get("valuation_rate") or 0}
