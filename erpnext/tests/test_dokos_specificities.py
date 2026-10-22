@@ -189,6 +189,10 @@ Subscription
   (CustomFunction/Cast/Coalesce/Max/Substring) resolve, and a duplicate
   customer_name gets suffixed "Name - N" (Postgres/MariaDB branch)
                                                     -> HERE (TestDokosCustomerDuplicateNameSuffix)
+- get_customer_outstanding() runs its query-builder Sales Order query, so open orders
+  count toward the credit limit. v5-dev converted the SO raw SQL to qb (so_query.run());
+  the PR #61843 port (MR !13621) took upstream's raw-SQL tail line and left the query
+  unrun -- SO exposure silently 0, no error       -> HERE (TestDokosCustomerOutstandingSalesOrder)
 - Customer form keeps its fork tabs (Details, Activities, Notes, Payments, Pricing,
   Selling Restrictions) and every field_order entry has a definition. Develop's port of
   the upstream form cleanup (#55341, 7d31d6ee6b) re-imported customer.json and left
@@ -6803,6 +6807,30 @@ class TestDokosCustomerDuplicateNameSuffix(ERPNextTestSuite):
 		self.assertTrue(
 			second.name.startswith(f"{base} - "),
 			f"expected the duplicate's name to be suffixed, got {second.name!r}",
+		)
+
+
+class TestDokosCustomerOutstandingSalesOrder(ERPNextTestSuite):
+	"""@dokos: v5-dev builds ``get_customer_outstanding()``'s Sales Order exposure with the
+	query builder (``so_query.run()``), while upstream still runs raw SQL into
+	``outstanding_based_on_so``. The ``-Xtheirs`` port of upstream PR #61843 (MR !13621) kept
+	upstream's tail line ``flt(outstanding_based_on_so[0][0]) if outstanding_based_on_so else 0``
+	and dropped the ``.run()``. Nothing raises, because ``outstanding_based_on_so`` is still
+	``0.0`` there, so open orders silently stopped counting toward the credit limit.
+	"""
+
+	def test_open_sales_order_counts_in_customer_outstanding(self):
+		from erpnext.selling.doctype.customer.customer import get_customer_outstanding
+		from erpnext.selling.doctype.customer.test_customer import make_customer
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		customer = make_customer("_Test Dokos Credit SO Exposure")
+		so = make_sales_order(customer=customer, qty=2, rate=100)
+
+		self.assertAlmostEqual(
+			get_customer_outstanding(customer, so.company)
+			- get_customer_outstanding(customer, so.company, ignore_outstanding_sales_order=True),
+			so.base_grand_total,
 		)
 
 

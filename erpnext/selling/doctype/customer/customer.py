@@ -15,9 +15,18 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 from frappe.model.utils.rename_doc import update_linked_doctypes
-from frappe.query_builder import Criterion, Field, functions
-from frappe.query_builder.functions import IfNull, Sum
-from frappe.utils import cint, cstr, flt, fmt_money, get_formatted_email, get_link_to_form, getdate, today
+from frappe.query_builder import CustomFunction, Field, functions
+from frappe.query_builder.functions import Cast, Coalesce, Max, Substring
+from frappe.utils import (
+	cint,
+	cstr,
+	flt,
+	fmt_money,
+	get_formatted_email,
+	get_link_to_form,
+	getdate,
+	today,
+)
 from frappe.utils.user import get_users_with_role
 
 from erpnext import get_company_currency
@@ -943,8 +952,8 @@ def get_customer_outstanding(customer, company, ignore_outstanding_sales_order=F
 			.where(SalesOrder.per_billed < 100)
 			.where(SalesOrder.status != "Closed")
 		)
-
-		outstanding_based_on_so = flt(outstanding_based_on_so[0][0]) if outstanding_based_on_so else 0
+		so_res = so_query.run()
+		outstanding_based_on_so = flt(so_res[0][0]) if so_res and so_res[0][0] is not None else 0.0
 
 	DeliveryNote = frappe.qb.DocType("Delivery Note")
 	DeliveryNoteItem = frappe.qb.DocType("Delivery Note Item")
