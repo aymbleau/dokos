@@ -688,6 +688,11 @@ Manufacturing
   reshaped the override into a real handler and dropped the // @dokos marker
                                                              -> HERE (TestDokosBomCreatorItemSelection)
   + inline // @dokos in manufacturing/doctype/bom_creator/bom_creator.js
+- Production Plan raw-material rows (get_items_for_material_requests) carry the originating
+  sales_order_item; the -Xtheirs port of upstream PR #60628 rewrote the "uom" line of
+  _material_request_item_row and dropped the @dokos key beside it
+                                                             -> production_plan/test_production_plan.py
+  (test_material_request_items_carry_sales_order_item)
 
 Projects
 - Project.create_tasks_from_sales_order (SO items -> Tasks)  -> HERE (TestDokosProjectTasksFromSalesOrder)
