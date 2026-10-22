@@ -769,6 +769,8 @@ Valuation rate entry point (erpnext/stock/get_item_details.py)
   upstream #59284/#59562); `set_valuation_rate` calls the unguarded `_get_valuation_rate`
   for the item and each Product Bundle component. The #59562 port (!13026) brought the
   split without the caller switch and dropped the endpoint's type hints   -> HERE (TestDokosValuationRateEntryPoint)
+- the warehouse user permission check (#62027 port, MR !13651) stays in the
+  endpoint; the bundle helper skips it                                       -> HERE (TestDokosValuationRateEntryPoint)
 
 Request for Quotation supplier portal (erpnext/buying/doctype/request_for_quotation/request_for_quotation.py)
 - `add_items` skips zero-qty rows unless Buying Settings
@@ -11224,6 +11226,22 @@ class TestDokosValuationRateEntryPoint(ERPNextTestSuite):
 			gid.set_valuation_rate(out, ctx)
 
 		self.assertEqual(out.valuation_rate, 30)
+
+	def test_helper_skips_the_warehouse_user_permission(self):
+		# #62027 (!13651) checks the warehouse user permission in the endpoint only; the helper
+		# that values the bundle components must not refuse a component's default warehouse
+		from erpnext.stock import get_item_details as gid
+
+		item = {"is_stock_item": 1, "default_warehouse": "_Test Warehouse - _TC"}
+		with (
+			patch("erpnext.require_user_permission", side_effect=frappe.PermissionError),
+			patch.object(gid, "get_item_defaults", return_value=item),
+			patch.object(gid, "get_item_group_defaults", return_value={}),
+			patch.object(gid, "get_brand_defaults", return_value={}),
+			patch.object(frappe, "get_cached_value", side_effect=lambda dt, name, field: 0),
+			patch.object(frappe.db, "get_value", return_value={"valuation_rate": 7}),
+		):
+			self.assertEqual(gid._get_valuation_rate("COMP-A", "_Test Company"), {"valuation_rate": 7})
 
 	def test_endpoint_keeps_its_type_hints(self):
 		from erpnext.stock.get_item_details import get_valuation_rate
