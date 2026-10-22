@@ -655,7 +655,8 @@ class TestDokosMaterialRequestSalesOrderQty(ERPNextTestSuite):
 	Upstream rolls ``Material Request Item.stock_qty`` up into ``Sales Order Item.requested_qty``
 	and refuses a request beyond the ordered quantity. Dokos finds that too restrictive: the
 	``status_updater`` is empty and ``on_submit`` never calls ``update_prevdoc_status``. Upstream
-	PR #60446 / MR !12947 extended the call to Subcontracting and put it back live.
+	PR #60446 / MR !12947 extended the call to Subcontracting and put it back live, and PR #60432
+	extended it to every request type.
 	"""
 
 	def test_status_updater_is_empty(self):
@@ -666,7 +667,13 @@ class TestDokosMaterialRequestSalesOrderQty(ERPNextTestSuite):
 
 		from erpnext.stock.doctype.material_request.material_request import MaterialRequest
 
-		for purpose in ("Purchase", "Subcontracting"):
+		for purpose in (
+			"Purchase",
+			"Subcontracting",
+			"Manufacture",
+			"Material Transfer",
+			"Customer Provided",
+		):
 			with self.subTest(purpose=purpose):
 				doc = MagicMock(material_request_type=purpose)
 				MaterialRequest.on_submit(doc)

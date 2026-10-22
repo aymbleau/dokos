@@ -1700,8 +1700,9 @@ class TestMaterialRequest(ERPNextTestSuite):
 		mr.items[0].schedule_date = today()
 		mr.submit()
 
-		self.assertEqual(frappe.db.get_value("Sales Order Item", so.items[0].name, "requested_qty"), 5)
-		self.assertRaises(frappe.ValidationError, make_request_from_so, so.name)
+		# @dokos: no requested qty tracking on the sales order, several requests stay allowed
+		self.assertEqual(frappe.db.get_value("Sales Order Item", so.items[0].name, "requested_qty"), 0)
+		make_request_from_so(so.name)
 
 		mr.cancel()
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so.items[0].name, "requested_qty"), 0)
