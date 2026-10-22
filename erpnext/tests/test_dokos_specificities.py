@@ -848,6 +848,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
 - StockEntry (and the other classes of stock_entry.py) define each method once (MR !13443
   re-inserted upstream's class body as a 2nd copy of 64 methods)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
+- every self.<method>() call in stock_entry.py / stock_entry_handler/* classes resolves (MR
+  !13600 deleted the @dokos remove_fg_completed_qty and kept its call in validate(); the same
+  check found get_serial_nos_based_on_transferred_batch missing since dokos!9526)
+                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
   the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
                                                                 -> HERE (TestDokosTraceabilityCycleGuard)
@@ -5706,6 +5710,52 @@ class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
 				f"stock_entry.py defines {cls.name}.{duplicates} more than once: "
 				"a conflict resolution re-inserted upstream's pre-refactor class body",
 			)
+
+	def test_stock_entry_self_calls_resolve(self):
+		# discriminator: ft-pr-61822 (MR !13600) replaced the slot of the @dokos
+		# remove_fg_completed_qty (dokos!9526) with re-inserted upstream methods, leaving
+		# validate() calling self.remove_fg_completed_qty() -> AttributeError on every Stock
+		# Entry. A missing self.<method> is invisible to symtable / pyflakes.
+		import ast
+		import importlib
+		import inspect
+
+		for module_name in self.stock_entry_modules:
+			module = importlib.import_module(module_name)
+			tree = ast.parse(self._source_of(module_name))
+			for cls_node in tree.body:
+				if not isinstance(cls_node, ast.ClassDef):
+					continue
+				cls = getattr(module, cls_node.name, None)
+				if not inspect.isclass(cls):
+					continue
+				# instance attributes holding a callable (self.purpose_cls = ...) are not methods
+				assigned = {
+					node.attr
+					for node in ast.walk(cls_node)
+					if isinstance(node, ast.Attribute)
+					and isinstance(node.ctx, ast.Store)
+					and isinstance(node.value, ast.Name)
+					and node.value.id == "self"
+				}
+				missing = sorted(
+					{
+						node.func.attr
+						for node in ast.walk(cls_node)
+						if isinstance(node, ast.Call)
+						and isinstance(node.func, ast.Attribute)
+						and isinstance(node.func.value, ast.Name)
+						and node.func.value.id == "self"
+						and node.func.attr not in assigned
+						and not hasattr(cls, node.func.attr)
+					}
+				)
+				self.assertEqual(
+					missing,
+					[],
+					f"{module_name}.{cls_node.name} calls self.{missing}() but no such method "
+					"exists: a port deleted a fork method and kept its call site",
+				)
 
 
 class TestDokosTraceabilityCycleGuard(ERPNextTestSuite):

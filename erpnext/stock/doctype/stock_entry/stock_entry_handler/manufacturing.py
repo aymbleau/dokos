@@ -248,6 +248,17 @@ class BaseManufactureStockEntry(BaseStockEntry):
 		if "batch_details" in row:
 			row.batch_details[batch_no] -= batch_qty
 
+	# @dokos: upstream keeps this static method on StockEntry. The handler refactor (dokos!9526)
+	# moved _consume_batch here without it, so batch+serial raw materials raised AttributeError.
+	@staticmethod
+	def get_serial_nos_based_on_transferred_batch(batch_no, serial_nos) -> list:
+		return frappe.get_all(
+			"Serial No",
+			filters={"batch_no": batch_no, "name": ("in", serial_nos), "warehouse": ("is", "not set")},
+			order_by="creation",
+			pluck="name",
+		)
+
 
 class ManufactureStockEntry(BaseManufactureStockEntry):
 	def before_validate(self):
