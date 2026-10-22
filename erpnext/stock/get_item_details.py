@@ -143,12 +143,13 @@ def get_item_details(
 	for_validate: bool | None = False,
 	overwrite_warehouse: bool = True,
 ):
-	# @dokos: an already-privileged server caller (webhook-confirmed Payment Request,
-	# webshop cart) runs as a portal user who cannot read the transaction doctype
-	if not is_privileged_item_details_call(doc):
-		validate_pricing_context(ctx)
-	validate_item_exists(ctx.item_code)  # @dokos
-	return _get_item_details(ctx, doc, for_validate, overwrite_warehouse)
+	validate_pricing_context(ctx)
+	out = _get_item_details(ctx, doc, for_validate, overwrite_warehouse)
+	for warehouse in (out.warehouse, ctx.warehouse, ctx.from_warehouse):
+		if warehouse:
+			erpnext.require_user_permission("Warehouse", warehouse)
+
+	return out
 
 
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
@@ -2181,7 +2182,7 @@ def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = No
 
 	item = get_item_defaults(item_code, company)
 	if item.get("is_stock_item"):
-		warehouse = warehouse or get_default_warehouse(item_code, company)
+		warehouse = warehouse or get_accessible_warehouse(get_default_warehouse(item_code, company))
 		return frappe.db.get_value(
 			"Bin", {"item_code": item_code, "warehouse": warehouse}, ["valuation_rate"], as_dict=True
 		) or {"valuation_rate": item.get("valuation_rate") or 0}
