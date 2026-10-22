@@ -4698,9 +4698,10 @@ def update_invoice_status():
 def get_payment_terms(
 	terms_template: str | None,
 	posting_date: DateTimeLikeObject | None = None,
-	grand_total: float | int | str | None = None,
-	base_grand_total: float | int | str | None = None,
+	grand_total: float | None = None,
+	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
+	delivery_amounts: str | dict | None = None,  # @dokos
 ):
 	if not terms_template:
 		return
@@ -4760,9 +4761,10 @@ def _get_payment_terms(
 def get_payment_term_details(
 	term: str | _dict | Document,
 	posting_date: DateTimeLikeObject | None = None,
-	grand_total: float | int | str | None = None,
-	base_grand_total: float | int | str | None = None,
+	grand_total: float | None = None,
+	base_grand_total: float | None = None,
 	bill_date: DateTimeLikeObject | None = None,
+	delivery_date: DateTimeLikeObject | None = None,
 ):
 	term_details = frappe._dict()
 	if isinstance(term, str):
