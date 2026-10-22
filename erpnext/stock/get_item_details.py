@@ -2097,29 +2097,34 @@ def get_valuation_rate(item_code: str, company: str, warehouse: str | None = Non
 	frappe.has_permission("Item", doc=item_code, throw=True)
 	frappe.has_permission("Company", doc=company, ptype="select", throw=True)
 
+	if frappe.get_cached_value("Item", item_code, "is_stock_item"):
+		warehouse = warehouse or get_default_warehouse(item_code, company)
+		if warehouse:
+			erpnext.require_user_permission("Warehouse", warehouse)
+
 	return _get_valuation_rate(item_code, company, warehouse)
+
+
+def get_default_warehouse(item_code: str, company: str) -> str | None:
+	return (
+		get_item_defaults(item_code, company).get("default_warehouse")
+		or get_item_group_defaults(item_code, company).get("default_warehouse")
+		or get_brand_defaults(item_code, company).get("default_warehouse")
+	)
 
 
 def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = None):
 	# no guard here: set_valuation_rate calls this for the item and every Product Bundle component,
 	# and a caller entitled to the bundle is not necessarily entitled to each component.
 	# @dokos: set_valuation_rate must call this helper, not the guarded entry point, or every
-	# get_item_details call re-checks Item read + Company select on each bundle component
-	# (TestDokosValuationRateEntryPoint).
+	# get_item_details call re-checks Item read + Company select (and the warehouse user
+	# permission) on each bundle component (TestDokosValuationRateEntryPoint).
 	if frappe.get_cached_value("Warehouse", warehouse, "is_group"):
 		return {"valuation_rate": 0.0}
 
 	item = get_item_defaults(item_code, company)
-	item_group = get_item_group_defaults(item_code, company)
-	brand = get_brand_defaults(item_code, company)
 	if item.get("is_stock_item"):
-		if not warehouse:
-			warehouse = (
-				item.get("default_warehouse")
-				or item_group.get("default_warehouse")
-				or brand.get("default_warehouse")
-			)
-
+		warehouse = warehouse or get_default_warehouse(item_code, company)
 		return frappe.db.get_value(
 			"Bin", {"item_code": item_code, "warehouse": warehouse}, ["valuation_rate"], as_dict=True
 		) or {"valuation_rate": item.get("valuation_rate") or 0}
