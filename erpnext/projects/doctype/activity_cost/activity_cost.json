@@ -15,6 +15,10 @@
   "column_break_2",
   "employee_name",
   "department",
+  "hourly_cost_section",
+  "annual_employer_cost",
+  "column_break_hourly_cost",
+  "annual_productive_hours",
   "section_break_4",
   "billing_rate",
   "column_break_6",
@@ -58,6 +62,30 @@
    "read_only": 1
   },
   {
+   "description": "Set the annual employer cost to calculate the costing rate: annual employer cost ÷ annual productive hours.",
+   "fieldname": "hourly_cost_section",
+   "fieldtype": "Section Break",
+   "label": "Hourly Cost Calculation"
+  },
+  {
+   "description": "Gross pay, employer charges, paid leave fund and benefits for one year.",
+   "fieldname": "annual_employer_cost",
+   "fieldtype": "Currency",
+   "label": "Annual Employer Cost",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_hourly_cost",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Leave empty to use the value of the employee's company, or of the default company.",
+   "fieldname": "annual_productive_hours",
+   "fieldtype": "Float",
+   "label": "Annual Productive Hours",
+   "non_negative": 1
+  },
+  {
    "fieldname": "section_break_4",
    "fieldtype": "Section Break"
   },
@@ -77,7 +105,8 @@
    "description": "per hour",
    "fieldname": "costing_rate",
    "fieldtype": "Currency",
-   "label": "Costing Rate"
+   "label": "Costing Rate",
+   "read_only_depends_on": "eval:doc.annual_employer_cost"
   },
   {
    "fieldname": "title",
@@ -90,7 +119,7 @@
  ],
  "icon": "coins",
  "links": [],
- "modified": "2026-10-05 10:00:00.000000",
+ "modified": "2026-10-23 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Activity Cost",
