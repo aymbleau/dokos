@@ -495,7 +495,10 @@ class POSInvoice(SalesInvoice):
 		auto_picks_serial_nos = SerialBatchBundleService(self).auto_picks_outward_serial_batch()
 		error_msg = []
 		for d in self.get("items"):
-			error_msg = ""
+			# @dokos: accumulate one error per offending row; upstream reset error_msg="" each
+			# iteration so only the last row was validated (a batch-less item slipped through when
+			# it wasn't the last row, then failed later at POS consolidation).
+			row_msg = ""
 			serial_no_missing = not d.serial_no and not (auto_picks_serial_nos and d.get("has_batch_no"))
 			if d.get("has_serial_no") and (
 				(not d.use_serial_batch_fields and not d.serial_and_batch_bundle)

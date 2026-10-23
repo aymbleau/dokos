@@ -336,7 +336,9 @@ Stock / product bundle
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - POS Invoice validates serial/batch on EVERY item row, not only the last one (the -Xtheirs
-  port of upstream PR #61103 deleted the test while removing a neighbouring teardown)
+  port of upstream PR #61103 deleted the test while removing a neighbouring teardown; the
+  -Xtheirs port of PR #61539 / MR !13694 reverted the loop to `error_msg = ""` and left
+  `row_msg` unbound -> UnboundLocalError on every POS invoice)
                                                             -> pos_invoice/test_pos_invoice.py
   (test_batchless_item_validated_when_not_last_row)
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
