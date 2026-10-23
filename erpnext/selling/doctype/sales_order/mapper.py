@@ -171,12 +171,51 @@ def make_material_request(source_name: str, target_doc: str | dict | Document | 
 		frappe.throw(_("Material Request already created for the ordered quantity"))
 
 
+# @dokos
+COST_TYPES = ("Materials", "Labour", "Subcontracting", "Overhead")  # @dokos
+
+
+def get_cost_estimate(sales_order: Document) -> list[dict]:
+	"""Estimated cost of the sales order lines by cost type, in company currency.
+
+	- a stock item is Materials;
+	- an item with an activity type is Labour, with its hours, and Overhead;
+	- any other line is Subcontracting.
+
+	unit_cost_price is per stock unit and in company currency (it comes from the valuation
+	rate, the last purchase rate, the supplier price, the activity cost or a manual cost).
+	A line without a cost adds 0: the selling total is not a cost.
+	"""
+	from erpnext.stock.get_item_details import get_hours_per_stock_unit
+
+	totals = {cost_type: {"hours": 0.0, "amount": 0.0} for cost_type in COST_TYPES}
+	for item in sales_order.items:
+		cost = flt(item.unit_cost_price) * flt(item.stock_qty)
+		if item.is_stock_item:
+			totals["Materials"]["amount"] += cost
+		elif frappe.get_cached_value("Item", item.item_code, "activity_type"):
+			hours = flt(item.stock_qty) * get_hours_per_stock_unit(item.stock_uom, sales_order.company)
+			totals["Labour"]["hours"] += hours
+			totals["Labour"]["amount"] += cost
+			totals["Overhead"]["amount"] += flt(item.get("overhead_amount"))
+		else:
+			totals["Subcontracting"]["amount"] += cost
+
+	return [
+		{"cost_type": cost_type, "estimated_hours": total["hours"], "estimated_amount": total["amount"]}
+		for cost_type, total in totals.items()
+		if total["hours"] or total["amount"]
+	]
+
+
 @frappe.whitelist()
 def make_project(source_name: str, target_doc: str | dict | Document | None = None):
 	def postprocess(source, doc):
 		# @dokos: use the configured default Project Type rather than hard-coding "External"
 		doc.project_type = frappe.db.get_value("Project Type", dict(is_default=1))  # @dokos
 		doc.project_name = source.name
+		doc.set("cost_estimate", get_cost_estimate(source))  # @dokos
+		doc.set_estimated_costing()  # @dokos
 
 	doc = get_mapped_doc(
 		"Sales Order",
@@ -187,7 +226,6 @@ def make_project(source_name: str, target_doc: str | dict | Document | None = No
 				"validation": {"docstatus": ["=", 1]},
 				"field_map": {
 					"name": "sales_order",
-					"base_grand_total": "estimated_costing",
 					"transaction_date": "expected_start_date",  # @dokos
 					"delivery_date": "expected_end_date",  # @dokos
 					"net_total": "total_sales_amount",

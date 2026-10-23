@@ -1,0 +1,49 @@
+{
+ "actions": [],
+ "creation": "2026-10-23 20:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "cost_type",
+  "estimated_hours",
+  "estimated_amount"
+ ],
+ "fields": [
+  {
+   "fieldname": "cost_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Cost Type",
+   "options": "Materials\nLabour\nSubcontracting\nExpenses\nOverhead",
+   "reqd": 1
+  },
+  {
+   "description": "Labour hours planned for the job",
+   "fieldname": "estimated_hours",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Estimated Hours",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "estimated_amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Estimated Amount",
+   "options": "Company:company:default_currency"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2026-10-23 20:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Projects",
+ "name": "Project Cost Estimate",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

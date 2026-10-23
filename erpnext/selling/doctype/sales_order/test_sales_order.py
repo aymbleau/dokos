@@ -26,6 +26,7 @@ from erpnext.selling.doctype.sales_order.mapper import (
 	make_delivery_note,
 	make_material_request,
 	make_production_plan,
+	make_project,
 	make_purchase_order,
 	make_raw_material_request,
 	make_sales_invoice,
@@ -4343,6 +4344,105 @@ class TestSalesOrder(ERPNextTestSuite):
 		so.set_missing_values()
 
 		self.assertNotEqual(so.contact_email, "test_contact_two_customer@example.com")
+
+	def test_project_estimated_cost_is_the_cost_of_the_lines(self):
+		"""@dokos: a project made from a sales order gets the line costs, not the selling total."""
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 10,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 60,
+				},
+				{
+					"item_code": "_Test Item 2",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 4,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 25,
+					"additional_costs_amount": 5,
+				},
+			]
+		)
+
+		project = make_project(so.name)
+
+		self.assertEqual(project.estimated_costing, 10 * 60 + 4 * (25 + 5))
+		self.assertNotEqual(project.estimated_costing, so.base_grand_total)
+
+	def test_project_cost_estimate_splits_the_lines_by_cost_type(self):
+		"""@dokos: materials, labour with its hours, overheads and subcontracting."""
+		from erpnext.controllers.tests.test_profit_margins import ACTIVITY_TYPE, make_service_item
+
+		if not frappe.db.exists("Activity Type", ACTIVITY_TYPE):
+			frappe.get_doc({"doctype": "Activity Type", "activity_type": ACTIVITY_TYPE}).insert()
+		frappe.db.set_value("Activity Type", ACTIVITY_TYPE, "costing_rate", 30)
+		frappe.db.delete("Activity Cost", {"activity_type": ACTIVITY_TYPE})
+		frappe.db.set_value("Company", "_Test Company", "overhead_rate_per_hour", 25)
+		labour_item = make_service_item("_Test Hourly Service", "Hour")
+
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 10,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 60,
+				},
+				{
+					"item_code": labour_item,
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 8,
+					"rate": 75,
+					"gross_profit_calculation_rule": "Activity Cost",
+				},
+				{
+					"item_code": "_Test Non Stock Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 1,
+					"rate": 300,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 100,
+				},
+			]
+		)
+
+		project = make_project(so.name)
+
+		estimate = {
+			row.cost_type: (row.estimated_hours, row.estimated_amount) for row in project.cost_estimate
+		}
+		self.assertEqual(
+			estimate,
+			{
+				"Materials": (0, 600),
+				"Labour": (8, 8 * 30),
+				"Subcontracting": (0, 100),
+				"Overhead": (0, 8 * 25),
+			},
+		)
+		self.assertEqual(project.estimated_costing, 600 + 240 + 100 + 200)
+
+	def test_project_estimated_cost_is_the_total_of_the_cost_estimate(self):
+		"""@dokos: a manual estimate is kept until the cost estimate has rows."""
+		project = frappe.get_doc(
+			{"doctype": "Project", "project_name": "_Test Cost Estimate", "estimated_costing": 500}
+		)
+		project.set_estimated_costing()
+		self.assertEqual(project.estimated_costing, 500)
+
+		project.append(
+			"cost_estimate", {"cost_type": "Labour", "estimated_hours": 10, "estimated_amount": 300}
+		)
+		project.append("cost_estimate", {"cost_type": "Expenses", "estimated_amount": 50})
+		project.set_estimated_costing()
+		self.assertEqual(project.estimated_costing, 350)
 
 
 def compare_payment_schedules(doc, doc1, doc2):
