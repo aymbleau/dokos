@@ -347,6 +347,8 @@ Expired quotation guidance (#656)
 - sales_order.js "Get Items From > Quotation" picker excludes Expired quotations unless the
   setting is on (the mapper would throw behind the freeze dialog)  -> inline // @dokos in erpnext/selling/doctype/sales_order/sales_order.js
 - create_dunning 3rd param is `args` (map_docs dialog payload), not ignore_permissions     -> HERE (TestDokosStructuralGuards)
+- create_dunning rounds the mapped Dunning (round_floats_in) before validate; dropped by
+  -Xtheirs in the port of PR#62090 (!13697)                                                 -> HERE (TestDokosStructuralGuards)
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
 - work_order.js "Create > Pick List" xcalls work_order.work_order.create_pick_list; upstream/
   develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)
@@ -1779,6 +1781,37 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			list(inspect.signature(create_dunning).parameters)[2],
 			"args",
 			"create_dunning 3rd param must be `args` (the map_docs dialog payload)",
+		)
+
+	def test_create_dunning_rounds_floats_before_validate(self):
+		# @dokos: postprocess_dunning rounds the mapped Dunning to field precision before
+		# validate computes interest and totals (the default fee is now divided by the
+		# conversion rate). The port of upstream PR#62090 (!13697) resolved a conflict on the
+		# neighbouring line with -Xtheirs and dropped the call.
+		import ast
+		import textwrap
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import create_dunning
+
+		tree = ast.parse(textwrap.dedent(inspect.getsource(create_dunning)))
+		postprocess = next(
+			node
+			for node in ast.walk(tree)
+			if isinstance(node, ast.FunctionDef) and node.name == "postprocess_dunning"
+		)
+		calls = [
+			node.func.attr
+			for node in ast.walk(postprocess)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and isinstance(node.func.value, ast.Name)
+			and node.func.value.id == "target"
+		]
+		self.assertIn("round_floats_in", calls, "postprocess_dunning must round the mapped Dunning")
+		self.assertLess(
+			calls.index("round_floats_in"),
+			calls.index("validate"),
+			"round_floats_in must run before target.validate()",
 		)
 
 	def test_make_sales_invoice_rolls_back_so_billing_for_returns(self):

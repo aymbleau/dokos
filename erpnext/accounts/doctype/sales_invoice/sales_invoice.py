@@ -3674,6 +3674,9 @@ def create_dunning(
 
 		if not target.overdue_payments:
 			frappe.throw(_("There are no overdue payments to include in this Dunning."))
+		# @dokos: round the mapped amounts (outstanding, dunning fee converted to the invoice
+		# currency) to field precision before validate computes interest and totals.
+		target.round_floats_in(target)
 		target.validate()
 		if dunning_type:
 			target.get_dunning_letter_text()
