@@ -5281,6 +5281,10 @@ def validate_and_delete_children(parent, data, ordered_item=None, rows_with_kept
 		d.cancel()
 		d.delete()
 
+	if parent.doctype == "Sales Order" and deleted_children:
+		for d in deleted_children:
+			parent.delete_delivery_schedule_items(d.name)
+
 	if parent.doctype == "Purchase Order":
 		parent.update_ordered_qty_in_so_for_removed_items(deleted_children)
 
@@ -5720,6 +5724,14 @@ def update_child_qty_rate(
 			child_item.insert()
 		else:
 			child_item.save(ignore_permissions=True)
+			# @dokos: v5-dev keeps the per-field flags on `change_state`
+			# (get_child_item_change_state), not as upstream's loose locals.
+			if parent_doctype == "Sales Order" and not (
+				change_state.qty_unchanged
+				and change_state.uom_unchanged
+				and change_state.conversion_factor_unchanged
+			):
+				parent.sync_schedule_with_item(child_item)
 
 	parent.reload()
 	if had_mapped_discount:

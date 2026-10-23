@@ -172,6 +172,8 @@ Subscription
 - SalesOrder.validate_subscription_dates (recurrence window) -> HERE (TestDokosSalesOrderSubscription)
 - SalesOrder.make_subscription + on_submit auto-create       -> HERE (TestDokosSalesOrderSubscription)
 - AutoRepeatScheduler import used by SO.on_recurring          -> HERE (TestDokosSalesOrderSubscription)
+- SalesOrder.on_trash chains to AccountsController.on_trash (immutable-ledger guard); the
+  port of PR#62120 (!13715) shadowed it                       -> HERE (TestDokosSalesOrderTrash)
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
@@ -2843,6 +2845,23 @@ class TestDokosSubscriptionMapping(ERPNextTestSuite):
 		subscription = make_subscription(sales_order.name)
 		self.assertEqual(subscription.doctype, "Subscription")
 		self.assertEqual(subscription.customer, sales_order.customer)
+
+
+class TestDokosSalesOrderTrash(ERPNextTestSuite):
+	"""@dokos: SalesOrder.on_trash (delivery schedule cleanup, PR#62120) must chain to
+	AccountsController.on_trash, which refuses to delete cancelled transactions under the
+	immutable ledger and removes repost/unreconcile/serial-bundle references."""
+
+	def test_on_trash_chains_to_accounts_controller(self):
+		from erpnext.controllers.accounts_controller import AccountsController
+		from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.name = "_Test Dokos SO Trash"
+		with patch.object(AccountsController, "on_trash") as parent_on_trash:
+			SalesOrder.on_trash(sales_order)
+
+		parent_on_trash.assert_called_once()
 
 
 class TestDokosSalesOrderSubscription(ERPNextTestSuite):
