@@ -5724,8 +5724,12 @@ def update_child_qty_rate(
 			child_item.insert()
 		else:
 			child_item.save(ignore_permissions=True)
+			# @dokos: v5-dev keeps the per-field flags on `change_state`
+			# (get_child_item_change_state), not as upstream's loose locals.
 			if parent_doctype == "Sales Order" and not (
-				qty_unchanged and uom_unchanged and conversion_factor_unchanged
+				change_state.qty_unchanged
+				and change_state.uom_unchanged
+				and change_state.conversion_factor_unchanged
 			):
 				parent.sync_schedule_with_item(child_item)
 

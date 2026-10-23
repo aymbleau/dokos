@@ -628,6 +628,9 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 			update_coupon_code_count(self.coupon_code, "cancelled")
 
 	def on_trash(self):
+		# @dokos: chain to AccountsController.on_trash (immutable-ledger delete guard, repost/
+		# unreconcile/serial-bundle cleanup). Upstream's override (PR#62120) shadows it.
+		super().on_trash()
 		self.delete_delivery_schedule_items()
 
 	def update_project(self):
