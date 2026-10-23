@@ -1045,6 +1045,38 @@ def get_returned_qty_map(delivery_note):
 	return returned_qty_map
 
 
+# @dokos: Sales Order Item fields that make up a row's cost price and gross profit rule.
+SALES_ORDER_COST_FIELDS = (
+	"gross_profit_calculation_rule",
+	"supplier_unit_cost_price",
+	"base_unit_cost_price",
+	"additional_costs_percentage",
+	"additional_costs_amount",
+	"unit_cost_price",
+)
+
+
+def get_sales_order_cost_prices(delivery_note: Document) -> dict:
+	"""Return the cost fields of the Sales Order rows a Delivery Note delivers.
+
+	Args:
+	        delivery_note: the Delivery Note being invoiced.
+
+	Returns:
+	        A map {so_detail: {cost field: value}}.
+	"""
+	so_details = list({row.so_detail for row in delivery_note.items if row.so_detail})
+	if not so_details:
+		return {}
+
+	rows = frappe.get_all(
+		"Sales Order Item",
+		filters={"name": ("in", so_details)},
+		fields=["name", *SALES_ORDER_COST_FIELDS],
+	)
+	return {row.pop("name"): row for row in rows}
+
+
 @frappe.whitelist()
 def make_sales_invoice(
 	source_name: str, target_doc: str | Document | None = None, args: dict | str | None = None
@@ -1087,9 +1119,14 @@ def make_sales_invoice(
 		if target.company_address:
 			target.update(get_fetch_values("Sales Invoice", "company_address", target.company_address))
 
+	so_cost_prices = get_sales_order_cost_prices(doc)  # @dokos
+
 	def update_item(source_doc, target_doc, source_parent):
 		target_doc.qty = to_make_invoice_qty_map[source_doc.name]
 		target_doc._old_name = source_doc.name
+		# @dokos: a Delivery Note row has no cost fields, so take them from the Sales Order row.
+		# Otherwise the invoice refetches the item's default buying price and shows a wrong margin.
+		target_doc.update(so_cost_prices.get(source_doc.so_detail) or {})
 
 	def get_pending_qty(item_row):
 		pending_qty = item_row.qty - invoiced_qty_map.get(item_row.name, 0)
