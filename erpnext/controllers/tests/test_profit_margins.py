@@ -1255,3 +1255,75 @@ def activity_cost_rate(item_code, stock_uom):
 	return get_activity_cost_rate(frappe._dict(item_code=item_code, stock_uom=stock_uom))[
 		"activity_cost_rate"
 	]
+
+
+# ---------------------------------------------------------------------------
+# @dokos: contribution margin (before overheads) and net margin (after overheads)
+# ---------------------------------------------------------------------------
+
+OVERHEAD_RATE_PER_HOUR = 25
+LABOUR_RATE_PER_HOUR = 30.43  # 42 600 € employer cost / 1 400 productive hours
+
+
+class TestContributionAndNetMargins(ERPNextTestSuite):
+	"""Price 12 000 €: materials 4 000 € and 80 h of labour at 30.43 €/h, overheads 25 €/h."""
+
+	def setUp(self):
+		if not frappe.db.exists("Activity Type", ACTIVITY_TYPE):
+			frappe.get_doc({"doctype": "Activity Type", "activity_type": ACTIVITY_TYPE}).insert()
+		frappe.db.set_value("Activity Type", ACTIVITY_TYPE, "costing_rate", LABOUR_RATE_PER_HOUR)
+		frappe.db.delete("Activity Cost", {"activity_type": ACTIVITY_TYPE})
+		frappe.db.set_value("Company", COMPANY, "overhead_rate_per_hour", OVERHEAD_RATE_PER_HOUR)
+		self.labour_item = make_service_item("_Test Hourly Service", "Hour")
+
+	def make_job_quotation(self, labour_rule="Activity Cost", do_not_submit=True):
+		return make_quotation(
+			item_list=[
+				{
+					"item_code": "_Test Non Stock Item",
+					"qty": 1,
+					"rate": 6000,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 4000,
+				},
+				{
+					"item_code": self.labour_item,
+					"qty": 80,
+					"rate": 75,
+					"gross_profit_calculation_rule": labour_rule,
+				},
+			],
+			do_not_submit=do_not_submit,
+		)
+
+	def test_quotation_shows_both_margin_levels(self):
+		quotation = self.make_job_quotation()
+
+		labour = quotation.items[1]
+		self.assertEqual(labour.overhead_rate, OVERHEAD_RATE_PER_HOUR)
+		self.assertEqual(labour.overhead_amount, 80 * OVERHEAD_RATE_PER_HOUR)
+		self.assertEqual(quotation.items[0].overhead_amount, 0)
+
+		contribution_margin = 12000 - 4000 - 80 * LABOUR_RATE_PER_HOUR
+		self.assertAlmostEqual(quotation.contribution_margin, contribution_margin, places=2)  # 5 565.60
+		self.assertAlmostEqual(quotation.contribution_margin_percentage, 46.38, places=2)
+		self.assertAlmostEqual(quotation.net_margin, contribution_margin - 2000, places=2)  # 3 565.60
+		self.assertAlmostEqual(quotation.net_margin_percentage, 29.71, places=2)
+
+	def test_lines_with_another_cost_basis_carry_no_overhead(self):
+		quotation = self.make_job_quotation(labour_rule="Valuation Rate")
+
+		self.assertEqual(quotation.items[1].overhead_amount, 0)
+		self.assertEqual(quotation.net_margin, quotation.contribution_margin)
+
+	def test_sales_order_keeps_both_margin_levels(self):
+		from erpnext.selling.doctype.quotation.mapper import make_sales_order
+
+		quotation = self.make_job_quotation(do_not_submit=False)
+		sales_order = make_sales_order(quotation.name)
+		sales_order.delivery_date = nowdate()
+		sales_order.insert()
+
+		self.assertEqual(sales_order.items[1].overhead_amount, 80 * OVERHEAD_RATE_PER_HOUR)
+		self.assertAlmostEqual(sales_order.contribution_margin, quotation.contribution_margin, places=2)
+		self.assertAlmostEqual(sales_order.net_margin, quotation.net_margin, places=2)
