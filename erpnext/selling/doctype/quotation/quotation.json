@@ -149,6 +149,12 @@
   "markup_percentage",
   "column_break_htdb",
   "gross_profit_percentage",
+  "job_margin_section",
+  "contribution_margin",
+  "contribution_margin_percentage",
+  "column_break_job_margin",
+  "net_margin",
+  "net_margin_percentage",
   "connections_tab"
  ],
  "fields": [
@@ -1128,6 +1134,50 @@
    "read_only": 1
   },
   {
+   "fieldname": "job_margin_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Price minus the cost of the lines, before overheads",
+   "fieldname": "contribution_margin",
+   "fieldtype": "Currency",
+   "label": "Contribution Margin",
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "contribution_margin_percentage",
+   "fieldtype": "Percent",
+   "label": "Contribution Margin Percentage",
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "column_break_job_margin",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Contribution margin minus the overheads of the labour lines",
+   "fieldname": "net_margin",
+   "fieldtype": "Currency",
+   "label": "Net Margin",
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "net_margin_percentage",
+   "fieldtype": "Percent",
+   "label": "Net Margin Percentage",
+   "print_hide": 1,
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
    "fieldname": "margin_section",
    "fieldtype": "Section Break",
    "label": "Margin / Markup"
@@ -1226,7 +1276,7 @@
  "idx": 82,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-30 23:24:44.044604",
+ "modified": "2026-10-23 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Quotation",

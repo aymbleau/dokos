@@ -106,6 +106,8 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		contact_mobile: DF.SmallText | None
 		contact_person: DF.Link | None
 		contact_phone: DF.Data | None
+		contribution_margin: DF.Currency
+		contribution_margin_percentage: DF.Percent
 		conversion_rate: DF.Float
 		cost_center: DF.Link | None
 		coupon_code: DF.Link | None
@@ -144,6 +146,8 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		markup_percentage: DF.Percent
 		named_place: DF.Data | None
 		naming_series: DF.Literal["SAL-ORD-.YYYY.-"]
+		net_margin: DF.Currency
+		net_margin_percentage: DF.Percent
 		net_total: DF.Currency
 		order_type: DF.Literal["", "Sales", "Maintenance", "Shopping Cart"]
 		other_charges_calculation: DF.TextEditor | None

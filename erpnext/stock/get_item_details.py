@@ -277,7 +277,7 @@ def _get_item_details(
 	# @dokos: merge the return value — get_supplier_cost is @frappe.whitelist, so its argument
 	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666)
 	out.update(get_supplier_cost(out))
-	out.update(get_activity_cost_rate(out))  # @dokos
+	out.update(get_activity_cost_rate(out, ctx.company))  # @dokos
 	get_gross_profit(out)
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
@@ -2179,16 +2179,18 @@ def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = No
 
 
 # @dokos
-def get_activity_cost_rate(out: frappe._dict) -> dict:
-	"""Cost of one stock unit of a service item, from the costing rate of its activity type.
+def get_activity_cost_rate(out: frappe._dict, company: str | None = None) -> dict:
+	"""Cost and overhead of one stock unit of a service item, from its activity type.
 
 	The hourly rate is the costing rate of the default Activity Cost (no employee) of the
-	item's activity type, else the costing rate of the Activity Type. It is converted from
-	hours to the stock unit of the item (e.g. x 7 for a "Day" of 7 hours).
+	item's activity type, else the costing rate of the Activity Type. The hourly overhead is
+	the overhead rate of the company. Both are converted from hours to the stock unit of the
+	item (e.g. x 7 for a "Day" of 7 hours).
 	"""
+	no_rate = {"activity_cost_rate": 0.0, "overhead_rate": 0.0}
 	activity_type = frappe.get_cached_value("Item", out.get("item_code"), "activity_type")
 	if not activity_type:
-		return {"activity_cost_rate": 0.0}
+		return no_rate
 
 	hourly_rate = frappe.db.get_value(
 		"Activity Cost", {"activity_type": activity_type, "employee": ("is", "not set")}, "costing_rate"
@@ -2204,9 +2206,15 @@ def get_activity_cost_rate(out: frappe._dict) -> dict:
 				indicator="orange",
 				alert=True,
 			)
-		return {"activity_cost_rate": 0.0}
+		return no_rate
 
-	return {"activity_cost_rate": flt(hourly_rate) * hours_per_unit}
+	hourly_overhead = (
+		frappe.get_cached_value("Company", company, "overhead_rate_per_hour") if company else 0.0
+	)
+	return {
+		"activity_cost_rate": flt(hourly_rate) * hours_per_unit,
+		"overhead_rate": flt(hourly_overhead) * hours_per_unit,
+	}
 
 
 # @dokos
