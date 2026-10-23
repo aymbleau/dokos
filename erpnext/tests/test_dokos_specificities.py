@@ -376,7 +376,10 @@ Stock / product bundle
                                                             -> HERE (TestDokosBatchBalanceDateFilter)
 - Serial No and Batch Traceability backward trace survives cyclic manufacturing/repack
   chains (path-scoped `visited` set in set_backward_data, commit 538f4454658; upstream
-  PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError)
+  PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError).
+  Upstream PR #61428 / MR !13659 added its own path guard (backward_trace_path, never
+  re-enters a Stock Entry already on the path), which covers every cycle `visited` caught:
+  the fork guard was retired then, the test stays to keep the behaviour guarded
                                                             -> serial_no_and_batch_traceability/test_serial_no_and_batch_traceability.py
   (test_backward_trace_survives_cyclic_bom)
 - Material Request never tracks its quantities on the Sales Order: empty status_updater and
