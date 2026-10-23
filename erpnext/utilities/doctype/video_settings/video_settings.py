@@ -9,9 +9,29 @@ from pyyoutube import Api, PyYouTubeException
 
 
 class VideoSettings(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		api_key: DF.Data | None
+		enable_youtube_tracking: DF.Check
+		frequency: DF.Literal["1 hr", "6 hrs", "Daily"]
+		last_youtube_update: DF.Datetime | None
+	# end: auto-generated types
+
 	def validate(self):
+		self.replace_removed_frequency()
 		self.validate_tracking_settings()
 		self.validate_youtube_api_key()
+
+	def replace_removed_frequency(self):
+		# "30 mins" was removed because the update job runs hourly
+		if self.frequency == "30 mins":
+			self.frequency = "1 hr"
 
 	def validate_tracking_settings(self):
 		if not self.enable_youtube_tracking:
