@@ -124,6 +124,8 @@
   "default_sales_contact",
   "credit_limit",
   "transactions_annual_history",
+  "job_costing_section",
+  "annual_productive_hours",
   "purchase_expense_section",
   "purchase_expense_account",
   "service_expense_account",
@@ -242,6 +244,18 @@
    "label": "Transactions Annual History",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "job_costing_section",
+   "fieldtype": "Section Break",
+   "label": "Job Costing"
+  },
+  {
+   "description": "Hours a person works on jobs in a year. Start from the legal working time (1 607 hours in France) and remove paid leave, public holidays, training and other non-productive time.",
+   "fieldname": "annual_productive_hours",
+   "fieldtype": "Float",
+   "label": "Annual Productive Hours",
+   "non_negative": 1
   },
   {
    "fieldname": "monthly_sales_target",
@@ -1141,7 +1155,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2026-09-16 11:42:07.000000",
+ "modified": "2026-10-23 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
