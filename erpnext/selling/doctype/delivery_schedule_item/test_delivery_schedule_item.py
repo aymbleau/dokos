@@ -72,7 +72,7 @@ class TestDeliveryScheduleItem(IntegrationTestCase):
 	def test_service_creates_schedules_on_system_managed_doctype(self):
 		so = make_sales_order(qty=10, do_not_submit=True)
 		row = so.items[0]
-		so.create_delivery_schedule(row, [{"delivery_date": today(), "qty": 10}])
+		so.create_delivery_schedule(row.as_dict(), [{"delivery_date": today(), "qty": 10}])
 
 		schedules = frappe.get_all(
 			"Delivery Schedule Item",
