@@ -212,6 +212,9 @@ Manufacturing
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
+- Sales Order -> Purchase Order / Material Request mappers pass the row's product_bundle_name
+  to is_product_bundle (dropped by -Xtheirs in the port of PR#62088, !13698)
+                                                            -> HERE (TestDokosProductBundle)
 - selling item DocTypes keep the product_bundle_name Link field
   (POS Invoice Item lost it in the port of PR#60723, !13346) -> HERE (TestDokosProductBundle)
 - sales_order.py function-local imports all resolve (create_pick_list's bundle
@@ -1295,6 +1298,40 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		# @dokos: product_bundle_name disambiguates when supplied alongside the item code
 		self.assertTrue(is_product_bundle(bundle_item, product_bundle_name=bundle))
 		self.assertFalse(is_product_bundle("_Test Dokos Bundle Component"))
+
+	def test_purchase_order_mappers_pass_row_product_bundle_name(self):
+		"""@dokos: a Sales Order row pins its bundle version in ``product_bundle_name``.
+		The Sales Order -> Purchase Order / Material Request mappers must pass it to
+		``is_product_bundle``, or the row is classified by whichever bundle is active
+		for the item code instead of the one it pinned. The port of upstream PR#62088
+		(!13698) resolved a conflict with -Xtheirs and dropped the kwarg in
+		``make_purchase_order``.
+		"""
+		import ast
+		import inspect
+
+		import erpnext.selling.doctype.sales_order.sales_order as so_module
+
+		tree = ast.parse(inspect.getsource(so_module))
+		mappers = {"make_purchase_order", "make_material_request"}
+		found = set()
+		for fn in tree.body:
+			if not (isinstance(fn, ast.FunctionDef) and fn.name in mappers):
+				continue
+			for node in ast.walk(fn):
+				if (
+					isinstance(node, ast.Call)
+					and isinstance(node.func, ast.Name)
+					and node.func.id == "is_product_bundle"
+				):
+					found.add(fn.name)
+					self.assertIn(
+						"product_bundle_name",
+						{kw.arg for kw in node.keywords},
+						f"{fn.name} line {node.lineno}: is_product_bundle() must get the row's "
+						"product_bundle_name",
+					)
+		self.assertEqual(found, mappers, "each mapper should still filter out product bundles")
 
 	def test_selling_item_doctypes_keep_product_bundle_name_field(self):
 		"""@dokos: the selling item tables carry a hidden ``product_bundle_name``
