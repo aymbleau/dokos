@@ -4358,7 +4358,7 @@ class TestSalesOrder(ERPNextTestSuite):
 					"base_unit_cost_price": 60,
 				},
 				{
-					"item_code": "_Test Item",
+					"item_code": "_Test Item 2",
 					"warehouse": "_Test Warehouse - _TC",
 					"qty": 4,
 					"rate": 100,
