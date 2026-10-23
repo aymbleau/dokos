@@ -2331,6 +2331,8 @@ def make_payment_order(source_name: str, target_doc: str | Document | None = Non
 
 	def set_missing_values(source, target):
 		target.payment_order_type = "Purchase Invoice"
+		# @dokos: same rule as the Payment Entry / Payment Request mappers (upstream #61602)
+		target.company = target.company or source.company
 		bank_account = frappe.db.get_value("Supplier", source.supplier, "default_bank_account")
 		target.append(
 			"references",
@@ -2349,6 +2351,8 @@ def make_payment_order(source_name: str, target_doc: str | Document | None = Non
 		{
 			"Purchase Invoice": {
 				"doctype": "Payment Order",
+				# @dokos: keep the company of an existing order; references are validated against it
+				"field_no_map": ["company"] if target_doc else [],
 			}
 		},
 		target_doc,

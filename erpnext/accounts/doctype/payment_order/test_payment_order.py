@@ -24,7 +24,7 @@ class TestPaymentOrder(ERPNextTestSuite):
 		# generate and use a uniq hash identifier for 'Bank Account' and it's linked GL 'Account' to avoid validation error
 		uniq_identifier = frappe.generate_hash(length=10)
 		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
-		self.bank_account = create_bank_account(
+		self.bank_account = create_company_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 
@@ -53,7 +53,7 @@ class TestPaymentOrderStatus(ERPNextTestSuite):
 	def setUp(self):
 		uniq_identifier = frappe.generate_hash(length=10)
 		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
-		self.bank_account = create_bank_account(
+		self.bank_account = create_company_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 
@@ -145,7 +145,7 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 	def setUp(self):
 		uniq_identifier = frappe.generate_hash(length=10)
 		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
-		self.bank_account = create_bank_account(
+		self.bank_account = create_company_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 
@@ -310,7 +310,7 @@ class TestPaymentOrderStatusFromInvoiceReconciliation(ERPNextTestSuite):
 	def setUp(self):
 		uniq_identifier = frappe.generate_hash(length=10)
 		self.gl_account = create_gl_account("_Test Bank " + uniq_identifier)
-		self.bank_account = create_bank_account(
+		self.bank_account = create_company_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 
@@ -422,6 +422,13 @@ class TestPaymentOrderStatusFromInvoiceReconciliation(ERPNextTestSuite):
 # ──────────────────────────────────────────────────────────────────────────────
 # Test helpers
 # ──────────────────────────────────────────────────────────────────────────────
+
+
+def create_company_bank_account(gl_account, bank_account_name):
+	# Payment Order now requires a company bank account of its own company (#61602)
+	bank_account = create_bank_account(gl_account=gl_account, bank_account_name=bank_account_name)
+	frappe.db.set_value("Bank Account", bank_account, {"is_company_account": 1, "company": "_Test Company"})
+	return bank_account
 
 
 def create_payment_order_against_payment_entry(ref_doc, order_type, bank_account):
