@@ -25,6 +25,7 @@ from erpnext.selling.doctype.sales_order.sales_order import (
 	make_delivery_note,
 	make_material_request,
 	make_production_plan,
+	make_project,
 	make_purchase_order,
 	make_raw_material_request,
 	make_sales_invoice,
@@ -3087,6 +3088,35 @@ class TestSalesOrder(ERPNextTestSuite):
 		so.set_missing_values()
 
 		self.assertNotEqual(so.contact_email, "test_contact_two_customer@example.com")
+
+	def test_project_estimated_cost_is_the_cost_of_the_lines(self):
+		"""@dokos: a project made from a sales order gets the line costs, not the selling total."""
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 10,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 60,
+				},
+				{
+					"item_code": "_Test Item 2",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 4,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 25,
+					"additional_costs_amount": 5,
+				},
+			]
+		)
+
+		project = make_project(so.name)
+
+		self.assertEqual(project.estimated_costing, 10 * 60 + 4 * (25 + 5))
+		self.assertNotEqual(project.estimated_costing, so.base_grand_total)
 
 
 def compare_payment_schedules(doc, doc1, doc2):
