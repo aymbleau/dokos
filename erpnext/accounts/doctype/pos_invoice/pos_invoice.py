@@ -490,15 +490,19 @@ class POSInvoice(SalesInvoice):
 			frappe.throw(_("Sales Invoice mode is activated in POS. Please create Sales Invoice instead."))
 
 	def validate_serialised_or_batched_item(self):
+		from erpnext.stock.services.serial_batch_bundle_service import SerialBatchBundleService
+
+		auto_picks_serial_nos = SerialBatchBundleService(self).auto_picks_outward_serial_batch()
 		error_msg = []
 		for d in self.get("items"):
 			# @dokos: accumulate one error per offending row; upstream reset error_msg="" each
 			# iteration so only the last row was validated (a batch-less item slipped through when
 			# it wasn't the last row, then failed later at POS consolidation).
 			row_msg = ""
+			serial_no_missing = not d.serial_no and not (auto_picks_serial_nos and d.get("has_batch_no"))
 			if d.get("has_serial_no") and (
 				(not d.use_serial_batch_fields and not d.serial_and_batch_bundle)
-				or (d.use_serial_batch_fields and not d.serial_no)
+				or (d.use_serial_batch_fields and serial_no_missing)
 			):
 				row_msg = f"Row #{d.idx}: Please select Serial No. for item {bold(d.item_code)}"
 
