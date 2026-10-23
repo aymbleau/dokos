@@ -71,6 +71,9 @@ Accounting / GL
 - Company Restrictions block stays permlevel-1 on Item/Customer/Supplier, granted to the
   master-manager role only (no legacy Sales User level-1 read row)  -> HERE
   (TestDokosCompanyRestrictionPermlevel)
+- Cheque print format HTML renders with single-braced Jinja and no leaked placeholder;
+  Account Pay Only follows is_account_payable (PR #62159 -Xtheirs mixed % and .format) -> HERE
+  (TestDokosChequePrintFormat)
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
 - get_autoname_with_number 100-char title cap + suffix (PR #62103 -Xtheirs) -> HERE
   (TestDokosAutonameWithNumber)
@@ -1232,6 +1235,7 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
 from erpnext.tests.dokos_specificities.accounting_journal import (
 	TestDokosAccountingJournal,
 	TestDokosAutonameWithNumber,
+	TestDokosChequePrintFormat,
 	TestDokosCostCenterMerge,
 )
 from erpnext.tests.dokos_specificities.accounts_service_extraction import (
@@ -1503,6 +1507,7 @@ __all__ = [
 	"TestDokosCallSummaryWithoutCallType",
 	"TestDokosContractGetContractTemplate",
 	"TestDokosCashFlowForecastWiring",
+	"TestDokosChequePrintFormat",
 	"TestDokosClientScriptIntegrity",
 	"TestDokosCompanyFranceRegionalReset",
 	"TestDokosCompanyRegionalValidation",
