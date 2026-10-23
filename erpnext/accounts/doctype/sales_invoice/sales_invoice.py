@@ -3628,8 +3628,18 @@ def get_mode_of_payment_info(mode_of_payment, company):
 
 @frappe.whitelist()
 def create_dunning(
-	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
+	source_name: str,
+	target_doc: str | dict | Document | None = None,
+	args: str | dict | bool | None = None,
+	ignore_permissions: bool = False,
 ):
+	# @dokos: keep the type hints. erpnext sets `require_type_annotated_api_methods`, so an
+	# untyped whitelisted method raises on every request (dunning fetch dialog included).
+	# `args` accepts a bool for callers that still pass `ignore_permissions` positionally.
+	if isinstance(args, bool):
+		ignore_permissions = args
+		args = None
+
 	from frappe.model.mapper import get_mapped_doc
 
 	# `map_docs` (the multi-select "Fetch Overdue Payments" dialog) passes its payload as the
@@ -3693,9 +3703,11 @@ def create_dunning(
 			"Payment Schedule": {
 				"doctype": "Overdue Payment",
 				"field_map": {"name": "payment_schedule", "parent": "sales_invoice"},
-				"condition": lambda doc: doc.outstanding > 0
-				and getdate(doc.due_date) < getdate()
-				and (not filtered_children or doc.name in filtered_children),
+				"condition": lambda doc: (
+					doc.outstanding > 0
+					and getdate(doc.due_date) < getdate()
+					and (not filtered_children or doc.name in filtered_children)
+				),
 			},
 		},
 		postprocess=postprocess_dunning,
