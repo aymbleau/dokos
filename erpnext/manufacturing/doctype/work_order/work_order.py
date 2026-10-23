@@ -3025,7 +3025,9 @@ def get_bom_operations(doctype: str, txt: str, searchfield: str, start: int, pag
 
 
 @frappe.whitelist()
-def get_item_details(item: str, project: str | None = None, skip_bom_info: bool = False, throw: bool = True):
+def get_item_details(item, project=None, skip_bom_info=False, throw=True):
+	frappe.has_permission("Item", "read", doc=item, throw=True)
+
 	res = frappe.db.sql(
 		"""
 		select stock_uom, description, item_name, allow_alternative_item,
