@@ -44,7 +44,9 @@ Accounting / GL
 - Manufacturing DocTypes keep restrict_to_domain in their .json (commit 8821db8aa8) -> HERE (TestDokosDoctypeDomainRestriction)
 - DocType JSON field_order and fields stay in sync; no DocType JSON without a controller
   (MR !11966 pasted Subscription / Quality Goal from an upstream base and resurrected four
-  deleted DocTypes)                                          -> HERE (TestDokosDoctypeJsonIntegrity)
+  deleted DocTypes); every field a controller types in its DF. block keeps its JSON
+  definition (the #61461 port overwrote Sales Invoice Item.down_payment_rate)
+                                                             -> HERE (TestDokosDoctypeJsonIntegrity)
 - Every "icon" name in erpnext JSON resolves in Dodock's lucide set (MR !11966 introduced
   building-complex / robot-arm / list-clock / podium / user-group, none of which Dodock ships);
   "icon" and Sidebar "header_icon" both count, and a sprite erpnext loads through its own
@@ -1064,6 +1066,8 @@ accounts services/ extraction (the refactor dropped these wholesale)
   never merged into a single row                          -> HERE (TestDokosInterBankTransferAccount)
 - SI recomputes the sales-team contribution on_update_after_submit -> HERE
   (TestDokosAccountsServiceExtraction)
+- SI renders the Jinja remarks template on submit (render_remarks; dropped by the #61461 port)
+  -> HERE (TestDokosAccountsServiceExtraction)
 - A down-payment invoice is never deferred (income account) -> HERE (TestDokosAccountsServiceExtraction)
 - Common-party advance JE uses the tax-category party account -> HERE (TestDokosAccountsServiceExtraction)
 - PI expense-account validation keeps context="Account Validation" (fr.po) -> HERE
