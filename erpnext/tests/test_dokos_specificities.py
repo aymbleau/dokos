@@ -260,6 +260,9 @@ CRM / i18n
                                                                crm/doctype/prospect/test_prospect.py::make_prospect
                                                                (PR #59907 port, MR !12729)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> forktool hotspots: erpnext/crm-deal-label-i18n
+- contract.get_contract_template (fork API, {"doc": ...} context + fulfilment fields; imported
+  by the demo app) dropped by the PR #61471 port's -Xtheirs conflict (MR !13677)
+                                                            -> HERE (TestDokosContractGetContractTemplate)
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 - Portal transaction row keeps transaction_date / posting_date (the fork's row template shows
   the document date, not `modified`; PR #61012 row trimming) -> HERE (TestDokosPortalRowKeepsDocumentDate)
@@ -1232,6 +1235,7 @@ from erpnext.tests.dokos_specificities.controllers import (
 from erpnext.tests.dokos_specificities.crm import (
 	TestDokosAppointmentEventParticipants,
 	TestDokosCallSummaryWithoutCallType,
+	TestDokosContractGetContractTemplate,
 	TestDokosCrmActivitiesTemplateEscaping,
 	TestDokosLinkOpenEventsUsesReference,
 	TestDokosOpportunityItemDetails,
@@ -1442,6 +1446,7 @@ __all__ = [
 	"TestDokosBomStockAnalysis",
 	"TestDokosBundleFollowsSubmitRename",
 	"TestDokosCallSummaryWithoutCallType",
+	"TestDokosContractGetContractTemplate",
 	"TestDokosCashFlowForecastWiring",
 	"TestDokosClientScriptIntegrity",
 	"TestDokosCompanyFranceRegionalReset",
