@@ -15,6 +15,7 @@ class SalesOrderItem(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		activity_cost_rate: DF.Currency
 		actual_qty: DF.Float
 		additional_costs_amount: DF.Currency
 		additional_costs_percentage: DF.Percent
@@ -50,7 +51,7 @@ class SalesOrderItem(Document):
 		grant_commission: DF.Check
 		gross_profit: DF.Currency
 		gross_profit_calculation_rule: DF.Literal[
-			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price"
+			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price", "Activity Cost", "Manual"
 		]
 		gross_profit_percentage: DF.Percent
 		image: DF.Attach | None

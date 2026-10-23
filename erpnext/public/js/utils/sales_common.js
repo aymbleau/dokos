@@ -688,6 +688,11 @@ erpnext.sales_common = {
 				this.set_base_unit_cost_price(doc, cdt, cdn);
 			}
 
+			activity_cost_rate(doc, cdt, cdn) {
+				// @dokos
+				this.set_base_unit_cost_price(doc, cdt, cdn);
+			}
+
 			gross_profit(doc, cdt, cdn) {
 				// @dokos
 				const item = locals[cdt][cdn];
@@ -785,6 +790,7 @@ erpnext.sales_common = {
 					"Valuation Rate": "valuation_rate",
 					"Last Purchase Rate": "last_purchase_rate",
 					"Supplier Cost Price": "supplier_unit_cost_price",
+					"Activity Cost": "activity_cost_rate", // @dokos
 				};
 
 				const calculation_field =
