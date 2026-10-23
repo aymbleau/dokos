@@ -958,13 +958,14 @@ class PickList(TransactionBase):
 		self, bundles: list[tuple[str, str | None]]
 	) -> dict[tuple[str, str | None], dict[str, float]]:
 		product_bundle_qty_map = {}
-		for data in bundles:  # @dokos
-			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle_name)
-			# TODO: Rows with same item code are not summed correctly
-			product_bundle_qty_map[(data.item_code, data.product_bundle_name)] = {
-				item.item_code: item.qty for item in bundle.items
+		for data in bundles:
+			bundle = frappe.get_last_doc("Product Bundle", {"new_item_code": data.item_code, "disabled": 0})
+			# picked_qty is in the component's stock UOM, so convert the bundle qty too
+			product_bundle_qty_map[data.item_code] = {
+				item.item_code: flt(item.qty)
+				* flt(get_conversion_factor(item.item_code, item.uom).get("conversion_factor"))
+				for item in bundle.items
 			}
-
 		return product_bundle_qty_map
 
 	def _compute_picked_qty_for_bundle(self, bundle_row, bundle_items: dict[str, float]) -> int:
