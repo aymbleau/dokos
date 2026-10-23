@@ -1058,7 +1058,7 @@
    "fieldname": "gross_profit_calculation_rule",
    "fieldtype": "Select",
    "label": "Gross Profit Calculation in Quotations and Sales Orders Based On",
-   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price\nManual"
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price\nActivity Cost\nManual"
   },
   {
    "depends_on": "eval:!doc.is_stock_item",
@@ -1204,7 +1204,7 @@
  "image_field": "image",
  "links": [],
  "make_attachments_public": 1,
- "modified": "2026-10-23 13:30:00.000000",
+ "modified": "2026-10-23 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Stock",
  "name": "Item",

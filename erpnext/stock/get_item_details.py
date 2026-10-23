@@ -55,12 +55,17 @@ GROSS_PROFIT_CALCULATION_RULES = {
 	"Valuation Rate": "valuation_rate",
 	"Last Purchase Rate": "last_purchase_rate",
 	"Supplier Cost Price": "supplier_unit_cost_price",
+	"Activity Cost": "activity_cost_rate",  # @dokos
 }
 
 # @dokos: no source field — the row's base_unit_cost_price is the cost, 0 included. This is the
 # only way to record "the user typed this cost": base_unit_cost_price is a Currency column, i.e.
 # NOT NULL DEFAULT 0, so an explicit 0 is otherwise indistinguishable from a cost never set.
 MANUAL_COST_PRICE_RULE = "Manual"
+
+# @dokos: cost of a service item from the costing rate of its activity type, per hour
+ACTIVITY_COST_RULE = "Activity Cost"
+HOUR_UOM = "Hour"
 
 NOT_APPLICABLE_TAX = "N/A"
 
@@ -272,6 +277,7 @@ def _get_item_details(
 	# @dokos: merge the return value — get_supplier_cost is @frappe.whitelist, so its argument
 	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666)
 	out.update(get_supplier_cost(out))
+	out.update(get_activity_cost_rate(out))  # @dokos
 	get_gross_profit(out)
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
@@ -2170,6 +2176,47 @@ def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = No
 			return {"valuation_rate": valuation_rate[0][0] or 0.0}
 	else:
 		return {"valuation_rate": 0.0}
+
+
+# @dokos
+def get_activity_cost_rate(out: frappe._dict) -> dict:
+	"""Cost of one stock unit of a service item, from the costing rate of its activity type.
+
+	The hourly rate is the costing rate of the default Activity Cost (no employee) of the
+	item's activity type, else the costing rate of the Activity Type. It is converted from
+	hours to the stock unit of the item (e.g. x 7 for a "Day" of 7 hours).
+	"""
+	activity_type = frappe.get_cached_value("Item", out.get("item_code"), "activity_type")
+	if not activity_type:
+		return {"activity_cost_rate": 0.0}
+
+	hourly_rate = frappe.db.get_value(
+		"Activity Cost", {"activity_type": activity_type, "employee": ("is", "not set")}, "costing_rate"
+	) or frappe.get_cached_value("Activity Type", activity_type, "costing_rate")
+
+	hours_per_unit = get_hours_per_stock_unit(out.get("stock_uom"))
+	if not hours_per_unit:
+		if out.get("gross_profit_calculation_rule") == ACTIVITY_COST_RULE:
+			frappe.msgprint(
+				_(
+					"The cost of {0} cannot be calculated from its activity type: its stock unit {1} cannot be converted to hours."
+				).format(frappe.bold(out.get("item_code")), frappe.bold(out.get("stock_uom"))),
+				indicator="orange",
+				alert=True,
+			)
+		return {"activity_cost_rate": 0.0}
+
+	return {"activity_cost_rate": flt(hourly_rate) * hours_per_unit}
+
+
+# @dokos
+def get_hours_per_stock_unit(stock_uom: str | None) -> float:
+	"""Hours in one stock unit, or 0 when the unit has no conversion to hours."""
+	from erpnext.stock.doctype.item.item import get_uom_conv_factor
+
+	if not stock_uom:
+		return 0.0
+	return flt(get_uom_conv_factor(stock_uom, HOUR_UOM))
 
 
 def get_gross_profit(out: frappe._dict):

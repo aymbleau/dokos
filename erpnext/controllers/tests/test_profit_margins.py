@@ -17,9 +17,14 @@ import frappe
 from frappe.utils import flt, nowdate
 
 from erpnext.selling.doctype.product_bundle.test_product_bundle import make_product_bundle
+from erpnext.selling.doctype.quotation.test_quotation import make_quotation
 from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
-from erpnext.stock.get_item_details import get_supplier_cost, set_valuation_rate
+from erpnext.stock.get_item_details import (
+	get_activity_cost_rate,
+	get_supplier_cost,
+	set_valuation_rate,
+)
 from erpnext.tests.utils import ERPNextTestSuite
 
 # ---------------------------------------------------------------------------
@@ -1205,3 +1210,72 @@ class TestProfitMarginsOnItemSelection(ERPNextTestSuite):
 			flt(quotation.gross_profit_percentage), self.EXPECTED_GP_PERCENTAGE, delta=0.01
 		)
 		self.assertAlmostEqual(flt(quotation.markup_percentage), self.EXPECTED_MARKUP, delta=0.01)
+
+
+# ---------------------------------------------------------------------------
+# @dokos: "Activity Cost" rule — cost of a service from its activity type
+# ---------------------------------------------------------------------------
+
+ACTIVITY_TYPE = "_Test Hourly Work"
+
+
+class TestActivityCostRule(ERPNextTestSuite):
+	def setUp(self):
+		if not frappe.db.exists("Activity Type", ACTIVITY_TYPE):
+			frappe.get_doc({"doctype": "Activity Type", "activity_type": ACTIVITY_TYPE}).insert()
+		frappe.db.set_value("Activity Type", ACTIVITY_TYPE, "costing_rate", 20)
+		frappe.db.delete("Activity Cost", {"activity_type": ACTIVITY_TYPE})
+		frappe.get_doc(
+			{"doctype": "Activity Cost", "activity_type": ACTIVITY_TYPE, "costing_rate": 30}
+		).insert()
+
+	def test_quotation_line_costs_hours_at_the_activity_rate(self):
+		item = make_service_item("_Test Hourly Service", "Hour")
+
+		quotation = make_quotation(
+			item_list=[
+				{
+					"item_code": item,
+					"qty": 10,
+					"rate": 50,
+					"gross_profit_calculation_rule": "Activity Cost",
+				}
+			]
+		)
+
+		row = quotation.items[0]
+		self.assertEqual(row.activity_cost_rate, 30)
+		self.assertEqual(row.unit_cost_price, 30)
+		self.assertEqual(row.gross_profit, (50 - 30) * 10)
+
+	def test_rate_falls_back_to_the_activity_type(self):
+		item = make_service_item("_Test Hourly Service", "Hour")
+		frappe.db.delete("Activity Cost", {"activity_type": ACTIVITY_TYPE})
+
+		self.assertEqual(activity_cost_rate(item, "Hour"), 20)
+
+	def test_rate_is_converted_to_the_stock_unit(self):
+		item = make_service_item("_Test Service per Minute", "Minute")
+
+		self.assertAlmostEqual(activity_cost_rate(item, "Minute"), 30 / 60, places=4)
+
+	def test_no_rate_when_the_unit_is_not_a_time(self):
+		item = make_service_item("_Test Service per Unit", "Nos")
+
+		self.assertEqual(activity_cost_rate(item, "Nos"), 0)
+
+	def test_no_rate_without_activity_type(self):
+		self.assertEqual(activity_cost_rate("_Test Non Stock Item", "Nos"), 0)
+
+
+def make_service_item(item_code, stock_uom):
+	return make_item(
+		item_code,
+		{"is_stock_item": 0, "stock_uom": stock_uom, "activity_type": ACTIVITY_TYPE},
+	).name
+
+
+def activity_cost_rate(item_code, stock_uom):
+	return get_activity_cost_rate(frappe._dict(item_code=item_code, stock_uom=stock_uom))[
+		"activity_cost_rate"
+	]
