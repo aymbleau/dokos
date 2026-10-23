@@ -1032,20 +1032,19 @@ class TestAsset(AssetSetup):
 		# the restored asset depreciates further, so its current values differ from the sale's
 		post_depreciation_entries(date="2025-10-31")
 		posted_entries = {
-			name: get_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
+			name: get_active_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
 		}
 
 		update_repost_settings()
 		repost = frappe.new_doc("Repost Accounting Ledger")
 		repost.company = sale.company
-		repost.delete_cancelled_entries = 1
 		for name in posted_entries:
 			repost.append("vouchers", {"voucher_type": "Sales Invoice", "voucher_no": name})
 		repost.submit()
 
 		self.assertEqual(frappe.db.get_value(repost.doctype, repost.name, "status"), "Completed")
 		for name, entries in posted_entries.items():
-			self.assertCountEqual(get_gl_entries("Sales Invoice", name), entries)
+			self.assertCountEqual(get_active_gl_entries("Sales Invoice", name), entries)
 
 	def test_split_asset_validations(self):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -2322,6 +2321,23 @@ def get_gl_entries(doctype, docname):
 		frappe.qb.from_(gl_entry)
 		.select(gl_entry.account, gl_entry.debit, gl_entry.credit)
 		.where((gl_entry.voucher_type == doctype) & (gl_entry.voucher_no == docname))
+		.orderby(gl_entry.account)
+		.run()
+	)
+
+
+def get_active_gl_entries(doctype, docname):
+	# @dokos: a repost never deletes ledger entries, it reverses them (repost_accounting_ledger.py
+	# module header), so the cancelled rows stay next to the reposted ones.
+	gl_entry = frappe.qb.DocType("GL Entry")
+	return (
+		frappe.qb.from_(gl_entry)
+		.select(gl_entry.account, gl_entry.debit, gl_entry.credit)
+		.where(
+			(gl_entry.voucher_type == doctype)
+			& (gl_entry.voucher_no == docname)
+			& (gl_entry.is_cancelled == 0)
+		)
 		.orderby(gl_entry.account)
 		.run()
 	)

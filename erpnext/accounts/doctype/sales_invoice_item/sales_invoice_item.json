@@ -84,6 +84,7 @@
   "is_fixed_asset",
   "asset",
   "finance_book",
+  "down_payment_rate",
   "asset_gross_value",
   "asset_value_after_depreciation",
   "col_break4",
@@ -866,6 +867,12 @@
    "fieldtype": "Link",
    "label": "Finance Book",
    "options": "Finance Book"
+  },
+  {
+   "depends_on": "eval:parent.is_down_payment_invoice",
+   "fieldname": "down_payment_rate",
+   "fieldtype": "Percent",
+   "label": "Down Payment Rate"
   },
   {
    "fieldname": "asset_gross_value",

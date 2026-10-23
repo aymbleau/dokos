@@ -81,7 +81,6 @@ class TestDokosDoctypeJsonIntegrity(ERPNextTestSuite):
 		"payment_ledger_entry",
 		"purchase_taxes_and_charges",
 		"quotation_item",
-		"sales_invoice_item",
 		"selling_settings",
 		"supplier",
 		"supplier_quotation_item",
@@ -118,6 +117,54 @@ class TestDokosDoctypeJsonIntegrity(ERPNextTestSuite):
 			"DocType JSON(s) lost field definitions while keeping their field_order rows "
 			"(or the reverse). A port re-exported the file from an upstream base instead of "
 			f"patching it:\n{json.dumps(drift, indent=2)}",
+		)
+
+	# @dokos: controllers whose typed fields were already missing from their JSON before the
+	# #61461 port. Baseline, not target -- shrink it, never grow it.
+	KNOWN_TYPED_FIELD_DRIFT: ClassVar[dict] = {
+		"accounts_settings": {"enable_immutable_ledger"},
+		"bank_account": {"is_card", "linked_account"},
+		"gl_entry": {"to_rename"},
+		"payment_request": {"payment_order"},
+		"purchase_taxes_and_charges": {"tax_type", "title"},
+	}
+	STANDARD_TYPED_FIELDS: ClassVar[set] = {"name", "parent", "parentfield", "parenttype", "amended_from"}
+
+	def test_controller_typed_fields_keep_their_json_definition(self):
+		"""@dokos: every field typed in a controller's auto-generated ``DF.`` block is defined.
+
+		The #61461 port resolved a ``sales_invoice_item.json`` conflict with ``-Xtheirs``: the
+		new asset fields overwrote the ``down_payment_rate`` definition, and the field had no
+		``field_order`` row, so the sync test above saw nothing. The controller still typed
+		``down_payment_rate: DF.Percent``, and that leftover is what this test reads: a port
+		that rewrites a JSON rarely regenerates the matching ``.py``.
+		"""
+		typed = re.compile(r"^\t\t(\w+): DF\.", re.MULTILINE)
+		drift = {}
+		for path, doc in _doctype_json_files():
+			controller = path[: -len(".json")] + ".py"
+			if doc.get("doctype") != "DocType" or not os.path.exists(controller):
+				continue
+			with open(controller) as f:
+				block = re.search(r"if TYPE_CHECKING:\n(.*?)# end: auto-generated types", f.read(), re.S)
+			if not block:
+				continue
+			name = os.path.basename(path)[: -len(".json")]
+			defined = {f.get("fieldname") for f in doc.get("fields", [])}
+			missing = (
+				set(typed.findall(block.group(1)))
+				- defined
+				- self.STANDARD_TYPED_FIELDS
+				- self.KNOWN_TYPED_FIELD_DRIFT.get(name, set())
+			)
+			if missing:
+				drift[name] = sorted(missing)
+
+		self.assertEqual(
+			drift,
+			{},
+			"Controller(s) type fields their DocType JSON no longer defines. A port overwrote "
+			f"the field definitions while resolving a JSON conflict:\n{json.dumps(drift, indent=2)}",
 		)
 
 	def test_every_doctype_json_keeps_a_controller_module(self):

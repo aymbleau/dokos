@@ -94,3 +94,18 @@ class TestDokosAccountsServiceExtraction(ERPNextTestSuite):
 			si.on_update_after_submit()
 
 		calculate_contribution.assert_called_once_with()
+
+	def test_sales_invoice_renders_remarks_template_on_submit(self):
+		"""Dokos lets the remarks hold a Jinja template rendered against the invoice on
+		submit (``TransactionBase.render_remarks``). The #61461 port resolved its conflict
+		in ``SalesInvoice.on_submit`` to the upstream side and dropped the call, so the GL
+		entries and the printed invoice kept the raw ``{{ doc.customer }}`` text."""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(do_not_submit=True)
+		si.remarks = "Invoice for {{ doc.customer }}"
+		si.submit()
+
+		self.assertEqual(
+			frappe.db.get_value("Sales Invoice", si.name, "remarks"), f"Invoice for {si.customer}"
+		)
