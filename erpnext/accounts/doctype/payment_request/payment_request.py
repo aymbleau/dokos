@@ -2292,6 +2292,10 @@ def make_payment_order(source_name: str, target_doc: str | Document | None = Non
 	def set_missing_values(source, target):
 		target.payment_order_type = "Payment Request"
 		target.company = target.company or source.company
+		# @dokos: fall back to the supplier's default bank account when the request has none
+		bank_account = source.bank_account or frappe.db.get_value(
+			source.party_type, source.party, "default_bank_account"
+		)
 		target.append(
 			"references",
 			{
@@ -2370,7 +2374,9 @@ def get_bank_account_query(
 
 
 @frappe.whitelist()
-def get_open_payment_requests_query(doctype, txt, searchfield, start, page_len, filters):
+def get_open_payment_requests_query(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
+):
 	# permission checks in `get_list()`
 	filters = frappe._dict(filters)
 

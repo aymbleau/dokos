@@ -295,6 +295,10 @@ Other
 - Payment Order status follows the bank reconciliation of its invoices, including invoices
   reconciled one by one with Payment Entries not linked to the order -> HERE
   (TestDokosPaymentOrderExecutionStatus)
+- Payment Request -> Payment Order falls back to the supplier's default bank account; the
+  #61602 port (dokos!13703) deleted the fallback but kept its use (NameError) and stripped the
+  get_open_payment_requests_query type hints; the dokos Purchase Invoice mapper keeps the
+  existing order's company like upstream's two mappers -> HERE (TestDokosPaymentOrderOwnershipPort)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
   (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
@@ -9777,6 +9781,86 @@ class TestDokosPaymentOrderExecutionStatus(ERPNextTestSuite):
 			"update_payment_orders_execution_status",
 		):
 			self.assertTrue(callable(getattr(payment_order, name, None)), f"@dokos {name} dropped")
+
+
+class TestDokosPaymentOrderOwnershipPort(TestDokosTimesheetPortIntegrity):
+	"""@dokos: the #61602 port (company and bank ownership in payment orders, dokos!13703).
+
+	- it removed the ``bank_account`` fallback to the supplier's ``default_bank_account`` from
+	  ``payment_request.make_payment_order`` but kept the variable in the reference row ->
+	  ``NameError`` on every "Get Payments from > Payment Request";
+	- it put back upstream's untyped ``get_open_payment_requests_query`` signature;
+	- upstream keeps the company of an existing order in its Payment Entry / Payment Request
+	  mappers; the dokos-only Purchase Invoice mapper must do the same."""
+
+	modules = (
+		"erpnext.accounts.doctype.payment_request.payment_request",
+		"erpnext.accounts.doctype.purchase_invoice.purchase_invoice",
+		"erpnext.accounts.doctype.payment_order.payment_order",
+	)
+
+	class _Target(frappe._dict):
+		# stands in for the Payment Order: no meta lookup while frappe.db.get_value is patched
+		def append(self, fieldname, value):
+			self.setdefault(fieldname, []).append(frappe._dict(value))
+
+	@staticmethod
+	def _capture_mapper(make_payment_order, target_doc=None):
+		with patch("frappe.model.mapper.get_mapped_doc") as mapped:
+			make_payment_order("SRC-0001", target_doc)
+		_doctype, _name, table, _target, set_missing_values = mapped.call_args.args
+		return table, set_missing_values
+
+	def test_payment_request_mapper_uses_supplier_default_bank_account(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_order
+
+		_table, set_missing_values = self._capture_mapper(make_payment_order)
+		source = frappe._dict(
+			bank_account=None,
+			party_type="Supplier",
+			party="_Test Supplier",
+			company="_Test Company",
+			reference_doctype="Purchase Invoice",
+			reference_name="PINV-0001",
+			outstanding_amount=100,
+			mode_of_payment=None,
+			account=None,
+		)
+		target = self._Target()
+		with patch.object(frappe.db, "get_value", return_value="Supplier Bank Account"):
+			set_missing_values(source, target)
+
+		self.assertEqual(target.references[0].bank_account, "Supplier Bank Account")
+		self.assertEqual(target.company, "_Test Company")
+
+	def test_purchase_invoice_mapper_keeps_order_company(self):
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_payment_order
+
+		table, _set_missing = self._capture_mapper(make_payment_order, target_doc="{}")
+		self.assertIn("company", table["Purchase Invoice"].get("field_no_map", []))
+
+		table, set_missing_values = self._capture_mapper(make_payment_order)
+		self.assertNotIn("company", table["Purchase Invoice"].get("field_no_map", []))
+		target = self._Target()
+		source = frappe._dict(
+			doctype="Purchase Invoice",
+			name="PINV-0001",
+			supplier="_Test Supplier",
+			company="_Test Company",
+			outstanding_amount=100,
+		)
+		with patch.object(frappe.db, "get_value", return_value=None):
+			set_missing_values(source, target)
+		self.assertEqual(target.company, "_Test Company")
+
+	def test_open_payment_requests_query_keeps_type_hints(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import (
+			get_open_payment_requests_query,
+		)
+
+		signature = inspect.signature(get_open_payment_requests_query)
+		untyped = [n for n, p in signature.parameters.items() if p.annotation is inspect.Parameter.empty]
+		self.assertEqual(untyped, [], "whitelisted parameters lost their type hints")
 
 
 # ── @dokos: shared Espresso layer for the desk components ──────────────────────────────
