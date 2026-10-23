@@ -354,6 +354,8 @@ Expired quotation guidance (#656)
 - sales_order.js "Get Items From > Quotation" picker excludes Expired quotations unless the
   setting is on (the mapper would throw behind the freeze dialog)  -> inline // @dokos in erpnext/selling/doctype/sales_order/sales_order.js
 - create_dunning 3rd param is `args` (map_docs dialog payload), not ignore_permissions     -> HERE (TestDokosStructuralGuards)
+- create_dunning keeps its type annotations (require_type_annotated_api_methods); dropped by
+  the port of PR#61915 (!13718)                                                              -> HERE (TestDokosStructuralGuards)
 - create_dunning rounds the mapped Dunning (round_floats_in) before validate; dropped by
   -Xtheirs in the port of PR#62090 (!13697)                                                 -> HERE (TestDokosStructuralGuards)
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
@@ -1828,6 +1830,17 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"args",
 			"create_dunning 3rd param must be `args` (the map_docs dialog payload)",
 		)
+
+	def test_create_dunning_keeps_type_annotations(self):
+		# erpnext sets `require_type_annotated_api_methods`, so an untyped whitelisted method
+		# raises on every request. The port of PR#61915 (!13718) took upstream's untyped
+		# signature, which killed the Dunning "Fetch Overdue Payments" dialog.
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import create_dunning
+
+		params = inspect.signature(create_dunning).parameters
+		untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
+		self.assertEqual(untyped, [], "create_dunning is whitelisted: annotate every parameter")
+		self.assertIn("dict", str(params["args"].annotation), "map_docs passes `args` as a dict")
 
 	def test_create_dunning_rounds_floats_before_validate(self):
 		# @dokos: postprocess_dunning rounds the mapped Dunning to field precision before
