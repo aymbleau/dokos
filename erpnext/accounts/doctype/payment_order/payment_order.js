@@ -82,6 +82,16 @@ frappe.ui.form.on("Payment Order", {
 		}
 	},
 
+	remove_button: function (frm) {
+		if (frm.doc.references.length > 0 && frm.doc.payment_order_type) {
+			for (const label of ["Payment Request", "Payment Entry"]) {
+				if (label !== frm.doc.payment_order_type) {
+					frm.remove_custom_button(__(label), __("Get Payments from"));
+				}
+			}
+		}
+	},
+
 	get_from_payment_entry: function (frm) {
 		frm.trigger("remove_row_if_empty");
 		erpnext.utils.map_current_doc({
