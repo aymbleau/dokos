@@ -14,6 +14,7 @@ from erpnext.controllers.stock_controller import StockController
 from erpnext.stock.doctype.item.item import set_item_default
 from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle
 from erpnext.stock.get_item_details import (  # @dokos: gross-profit calculation rules
+	ACTIVITY_COST_RULE,
 	GROSS_PROFIT_CALCULATION_RULES,
 	MANUAL_COST_PRICE_RULE,
 	get_bin_details,
@@ -880,6 +881,14 @@ class SellingController(StockController):
 					self.precision("amount", item),
 				)
 
+				if item.meta.has_field("overhead_amount"):
+					# @dokos: only labour lines costed from their activity carry a share of overheads
+					item.overhead_amount = (
+						flt(flt(item.overhead_rate) * flt(item.stock_qty), item.precision("overhead_amount"))
+						if gross_profit_calculation_rule == ACTIVITY_COST_RULE
+						else 0.0
+					)
+
 	def set_profit_margins(self):
 		if self.doctype in ("Quotation", "Sales Order", "Sales Invoice"):
 			total_gross_profit = 0.0
@@ -916,6 +925,25 @@ class SellingController(StockController):
 				else 0.0,
 				precision=self.precision("markup_percentage"),
 			)
+
+			if self.meta.has_field("net_margin"):
+				self.set_contribution_and_net_margins(total_selling_amount, total_cost)
+
+	def set_contribution_and_net_margins(self, total_selling_amount: float, total_cost: float):
+		"""@dokos: margin before overheads (contribution) and after overheads (net), as a share of the price."""
+		total_overhead = sum(flt(item.get("overhead_amount")) for item in self.items)
+		contribution_margin = total_selling_amount - total_cost
+		net_margin = contribution_margin - total_overhead
+
+		def share_of_price(margin):
+			return margin / total_selling_amount * 100.0 if total_selling_amount else 0.0
+
+		self.contribution_margin = flt(contribution_margin, self.precision("contribution_margin"))
+		self.contribution_margin_percentage = flt(
+			share_of_price(contribution_margin), self.precision("contribution_margin_percentage")
+		)
+		self.net_margin = flt(net_margin, self.precision("net_margin"))
+		self.net_margin_percentage = flt(share_of_price(net_margin), self.precision("net_margin_percentage"))
 
 	def set_customer_address(self):
 		address_dict = {

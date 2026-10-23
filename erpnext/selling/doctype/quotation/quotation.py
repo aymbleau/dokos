@@ -60,6 +60,8 @@ class Quotation(SellingController):
 		contact_email: DF.Data | None
 		contact_mobile: DF.SmallText | None
 		contact_person: DF.Link | None
+		contribution_margin: DF.Currency
+		contribution_margin_percentage: DF.Percent
 		conversion_rate: DF.Float
 		coupon_code: DF.Link | None
 		currency: DF.Link
@@ -84,6 +86,8 @@ class Quotation(SellingController):
 		markup_percentage: DF.Percent
 		named_place: DF.Data | None
 		naming_series: DF.Literal["SAL-QTN-.YYYY.-"]
+		net_margin: DF.Currency
+		net_margin_percentage: DF.Percent
 		net_total: DF.Currency
 		opportunity: DF.Link | None
 		order_lost_reason: DF.SmallText | None

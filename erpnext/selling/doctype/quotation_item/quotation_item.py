@@ -62,6 +62,8 @@ class QuotationItem(Document):
 		net_amount: DF.Currency
 		net_rate: DF.Currency
 		ordered_qty: DF.Float
+		overhead_amount: DF.Currency
+		overhead_rate: DF.Currency
 		page_break: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data
