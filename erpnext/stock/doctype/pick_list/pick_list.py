@@ -941,7 +941,7 @@ class PickList(TransactionBase):
 		product_bundle_qty_map = self._get_product_bundle_qty_map(product_bundles.values())
 
 		for so_row, value in product_bundles.items():
-			bundle_items = product_bundle_qty_map.get((value.item_code, value.product_bundle))  # @dokos
+			bundle_items = product_bundle_qty_map.get(value.product_bundle)
 			if not bundle_items:
 				continue
 			picked_qty = self._compute_picked_qty_for_bundle(so_row, bundle_items)
@@ -1039,22 +1039,28 @@ class PickList(TransactionBase):
 		return query.run(as_dict=True)
 
 	def _get_product_bundles(self) -> dict[str, frappe._dict]:
+		so_item_names = {item.sales_order_item for item in self.locations if item.product_bundle_item}
+		if not so_item_names:
+			return {}
+
+		so_items = {
+			row.name: row
+			for row in frappe.get_all(
+				"Sales Order Item",
+				filters={"name": ("in", list(so_item_names))},
+				fields=["name", "item_code", "product_bundle"],
+			)
+		}
+
 		product_bundles = {}
 		for item in self.locations:
-			if not item.product_bundle_item:
+			so_item = so_items.get(item.sales_order_item) if item.product_bundle_item else None
+			if not so_item:
 				continue
-
-			so_item = frappe.db.get_value(
-				"Sales Order Item",
-				item.sales_order_item,
-				["item_code", "product_bundle"],
-				as_dict=True,
-			)  # @dokos: keep the bundle version recorded on the row
+			# count picked bundles against the version recorded on the order row, not the
+			# item's current active version (which may have changed since the order)
 			product_bundles[item.sales_order_item] = frappe._dict(
-				{
-					"item_code": so_item.item_code,
-					"product_bundle": so_item.product_bundle,  # @dokos: honour the version pinned on this pick list row
-				}
+				{"product_bundle": so_item.product_bundle or get_active_product_bundle(so_item.item_code)}
 			)
 		return product_bundles
 
@@ -1062,12 +1068,16 @@ class PickList(TransactionBase):
 		self, bundles: list[tuple[str, str | None]]
 	) -> dict[tuple[str, str | None], dict[str, float]]:
 		product_bundle_qty_map = {}
-		for data in bundles:  # @dokos: keyed by (item_code, version) to honour per-row versions
-			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle)
-			if not bundle:
+		for data in bundles:
+			bundle_name = data.product_bundle
+			if not bundle_name or bundle_name in product_bundle_qty_map:
 				continue
-			product_bundle_qty_map[(data.item_code, data.product_bundle)] = {
-				item.item_code: item.qty for item in bundle.items
+			bundle = frappe.get_doc("Product Bundle", bundle_name)
+			# picked_qty is in the component's stock UOM, so convert the bundle qty too
+			product_bundle_qty_map[bundle_name] = {
+				item.item_code: flt(item.qty)
+				* flt(get_conversion_factor(item.item_code, item.uom).get("conversion_factor"))
+				for item in bundle.items
 			}
 		return product_bundle_qty_map
 
