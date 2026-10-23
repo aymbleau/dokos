@@ -678,6 +678,11 @@ Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.p
   "Custom Formula" rules skip from/to condition checks, and "Custom Formula" is mandatory
   (upstream PR#59163 port rewrote validate() to the bare upstream body)       -> HERE (TestDokosShippingRuleValidation)
 
+Work Order / BOM configurator (upstream PR #62095 port, MR !13687)
+- work_order.get_item_details keeps its type hints (Dodock rejects untyped whitelisted
+  endpoints, so production_item lookup failed)                               -> HERE (TestDokosWorkOrderItemDetailsSignature)
+- BOM configurator qty update keeps __(uom), as the initial render does      -> inline // @dokos in erpnext/public/js/bom_configurator/bom_configurator.bundle.js
+
 Projects (pm view: planning, capacity, time logs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
 - Activity Type.color + Task Assignment.activity_type (PM view planning)    -> HERE (TestDokosPlanningFields)
@@ -10649,6 +10654,26 @@ class TestDokosTaskChildLookup(ERPNextTestSuite):
 			typing.get_type_hints(check_if_child_exists).get("name"),
 			str,
 			"@dokos: check_if_child_exists lost its `name: str` annotation.",
+		)
+
+
+class TestDokosWorkOrderItemDetailsSignature(ERPNextTestSuite):
+	"""work_order.get_item_details keeps the typed signature v5-dev has, through upstream ports.
+
+	version-16 declares the endpoint without annotations. The port of #62095 (!13687) added the
+	Item read check and took the upstream signature. Dodock sets
+	require_type_annotated_api_methods, so the Work Order production_item lookup failed on
+	every request.
+	"""
+
+	def test_parameters_are_annotated(self):
+		from erpnext.manufacturing.doctype.work_order.work_order import get_item_details
+
+		hints = typing.get_type_hints(get_item_details)
+		self.assertEqual(
+			{name: hints.get(name) for name in ("item", "project", "skip_bom_info", "throw")},
+			{"item": str, "project": str | None, "skip_bom_info": bool, "throw": bool},
+			"@dokos: work_order.get_item_details lost its type hints.",
 		)
 
 
