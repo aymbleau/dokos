@@ -171,12 +171,24 @@ def make_material_request(source_name: str, target_doc: str | dict | Document | 
 		frappe.throw(_("Material Request already created for the ordered quantity"))
 
 
+# @dokos
+def get_estimated_cost(sales_order: Document) -> float:
+	"""Cost of the sales order lines, in company currency.
+
+	unit_cost_price is per stock unit and in company currency (it comes from the valuation
+	rate, the last purchase rate, the supplier price or a manual cost). A line without a cost
+	adds 0: the selling total is not a cost.
+	"""
+	return sum(flt(item.unit_cost_price) * flt(item.stock_qty) for item in sales_order.items)
+
+
 @frappe.whitelist()
 def make_project(source_name: str, target_doc: str | dict | Document | None = None):
 	def postprocess(source, doc):
 		# @dokos: use the configured default Project Type rather than hard-coding "External"
 		doc.project_type = frappe.db.get_value("Project Type", dict(is_default=1))  # @dokos
 		doc.project_name = source.name
+		doc.estimated_costing = get_estimated_cost(source)  # @dokos
 
 	doc = get_mapped_doc(
 		"Sales Order",
@@ -187,7 +199,6 @@ def make_project(source_name: str, target_doc: str | dict | Document | None = No
 				"validation": {"docstatus": ["=", 1]},
 				"field_map": {
 					"name": "sales_order",
-					"base_grand_total": "estimated_costing",
 					"transaction_date": "expected_start_date",  # @dokos
 					"delivery_date": "expected_end_date",  # @dokos
 					"net_total": "total_sales_amount",
