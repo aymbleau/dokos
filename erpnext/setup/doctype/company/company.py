@@ -115,6 +115,7 @@ class Company(NestedSet):
 		lft: DF.Int
 		monthly_sales_target: DF.Currency
 		old_parent: DF.Data | None
+		overhead_rate_per_hour: DF.Currency
 		parent_company: DF.Link | None
 		payment_terms: DF.Link | None
 		phone_no: DF.Data | None
