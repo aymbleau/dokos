@@ -127,6 +127,10 @@
   "default_sales_contact",
   "credit_limit",
   "transactions_annual_history",
+  "job_costing_section",
+  "annual_productive_hours",
+  "column_break_job_costing",
+  "overhead_rate_per_hour",
   "purchase_expense_section",
   "purchase_expense_account",
   "service_expense_account",
@@ -248,6 +252,30 @@
    "label": "Transactions Annual History",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "fieldname": "job_costing_section",
+   "fieldtype": "Section Break",
+   "label": "Job Costing"
+  },
+  {
+   "description": "Hours a person works on jobs in a year. Start from the legal working time (1 607 hours in France) and remove paid leave, public holidays, training and other non-productive time.",
+   "fieldname": "annual_productive_hours",
+   "fieldtype": "Float",
+   "label": "Annual Productive Hours",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_job_costing",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Fixed costs absorbed by each productive hour worked on a job: budgeted annual fixed costs ÷ budgeted annual productive hours of the company. Count overheads here or in the hourly costing rates, never in both.",
+   "fieldname": "overhead_rate_per_hour",
+   "fieldtype": "Currency",
+   "label": "Overhead Rate per Hour",
+   "non_negative": 1,
+   "options": "default_currency"
   },
   {
    "fieldname": "monthly_sales_target",
@@ -1243,7 +1271,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2026-09-06 12:00:00.000000",
+ "modified": "2026-10-23 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
