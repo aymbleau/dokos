@@ -518,7 +518,7 @@ class BOMConfigurator {
 						let uom = node.data.uom || this.frm.doc.uom;
 						$(node.parent.get(0))
 							.find(`[data-bom-qty-docname="${CSS.escape(docname)}"]`)
-							.text(data.qty + " " + uom);
+							.text(data.qty + " " + __(uom)); // @dokos: keep the UOM translated, as in onrender
 						view.events.load_tree(r, node);
 					},
 				});
