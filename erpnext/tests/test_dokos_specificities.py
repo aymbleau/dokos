@@ -986,6 +986,10 @@ Payment Entry party read check (payment_entry.get_outstanding_reference_document
 Numbered autoname (erpnext/accounts/utils.py get_autoname_with_number, upstream PR #62188 port, MR !13774)
 - title capped at 100 chars and an optional ``suffix`` placed before the company abbr;
   the port replaced the parts list with upstream's and dropped both               -> HERE (TestDokosAutonameWithNumber)
+
+Cheque print format (cheque_print_template.create_or_update_cheque_print_format, upstream PR #62232 port, MR !13779)
+- the HTML stays a printf-style %(...)s template with the account-payee span pre-rendered;
+  the -Xtheirs port mixed upstream's str.format kwargs into the % dict (SyntaxError)  -> HERE (TestDokosChequePrintFormat)
 """
 
 import ast
@@ -12430,3 +12434,33 @@ class TestDokosAutonameWithNumber(ERPNextTestSuite):
 			self.assertEqual(
 				get_autoname_with_number(None, "Title", "_Test Company", suffix="SFX"), "Title - SFX - _TC"
 			)
+
+
+class TestDokosChequePrintFormat(ERPNextTestSuite):
+	"""Cheque print format renders printf-style with an optional payee span (MR !13779)."""
+
+	def _render(self, is_account_payable):
+		from erpnext.accounts.doctype.cheque_print_template.cheque_print_template import (
+			create_or_update_cheque_print_format,
+		)
+
+		name = f"_Dokos Cheque Bank {is_account_payable}"
+		if not frappe.db.exists("Cheque Print Template", name):
+			frappe.get_doc(
+				{
+					"doctype": "Cheque Print Template",
+					"bank_name": name,
+					"is_account_payable": is_account_payable,
+					"message_to_show": "_Dokos Payee Only",
+				}
+			).insert()
+		create_or_update_cheque_print_format(name)
+		return frappe.db.get_value("Print Format", name, "html")
+
+	def test_payee_span_follows_checkbox_and_jinja_survives(self):
+		with_payee, without_payee = self._render(1), self._render(0)
+		self.assertIn("_Dokos Payee Only", with_payee)
+		self.assertNotIn("_Dokos Payee Only", without_payee)
+		for html in (with_payee, without_payee):
+			self.assertIn("{{doc.party_name}}", html)
+			self.assertNotIn("%(", html)
