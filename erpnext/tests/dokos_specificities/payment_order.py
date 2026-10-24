@@ -270,3 +270,49 @@ class TestDokosPaymentOrderForms(ERPNextTestSuite):
 			source = f.read()
 		self.assertNotIn('__("Journal entries for one supplier")', source)
 		self.assertNotIn('__("Sepa Credit Transfer")', source)
+
+
+class TestDokosPaymentOrderSourceDialogs(ERPNextTestSuite):
+	"""@dokos: the "Get Payments from" sources of a Payment Order.
+
+	The PR #61602 port (MR !13824) resolved its conflicts with -Xtheirs. It removed the
+	``bank_account`` fallback of ``payment_request.make_payment_order`` but kept its use
+	(``NameError`` on every import from a Payment Request), and removed the opening
+	``compact_filters({`` of the dialog filters in ``payment_order.js`` but kept the closing
+	``}),`` (syntax error: the whole form script failed to load)."""
+
+	def test_payment_request_row_falls_back_on_the_supplier_bank_account(self):
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		with patch("frappe.model.mapper.get_mapped_doc") as get_mapped_doc:
+			payment_request.make_payment_order("PR-X")
+		set_missing_values = get_mapped_doc.call_args.args[4]
+
+		source = frappe._dict(
+			company="_Test Company",
+			party_type="Supplier",
+			party="_Test Supplier",
+			bank_account=None,
+			reference_doctype="Purchase Invoice",
+			reference_name="PINV-X",
+			outstanding_amount=100,
+		)
+		target = frappe.new_doc("Payment Order")
+		with patch.object(frappe.db, "get_value", return_value="_Test Supplier Bank") as get_value:
+			set_missing_values(source, target)
+
+		get_value.assert_called_once_with("Supplier", "_Test Supplier", "default_bank_account")
+		self.assertEqual(target.references[0].bank_account, "_Test Supplier Bank")
+
+	def test_dialog_filters_use_the_order_fields(self):
+		path = frappe.get_app_path("erpnext", "accounts/doctype/payment_order/payment_order.js")
+		with open(path) as f:
+			source = f.read()
+
+		# the Payment Entry, Payment Request and Purchase Invoice dialogs
+		self.assertEqual(source.count("get_query_filters: compact_filters({"), 3)
+		self.assertEqual(source.count("get_query_filters:"), 3)
+		# a Payment Order has `company_bank`, not upstream's `bank`
+		self.assertNotIn("frm.doc.bank,", source)

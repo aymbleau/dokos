@@ -27,6 +27,9 @@ class TestPaymentOrder(ERPNextTestSuite):
 		self.bank_account = create_bank_account(
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
+		frappe.db.set_value(
+			"Bank Account", self.bank_account, {"is_company_account": 1, "company": "_Test Company"}
+		)
 		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
 
 	def test_payment_order_creation_against_payment_entry(self):
@@ -58,6 +61,7 @@ class TestPaymentOrderStatus(ERPNextTestSuite):
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
+		set_test_company_bank_account(self.bank_account)
 
 	def test_status_is_payment_ordered_on_submit(self):
 		invoice = make_purchase_invoice()
@@ -151,6 +155,7 @@ class TestReconcileFromPaymentOrder(ERPNextTestSuite):
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
+		set_test_company_bank_account(self.bank_account)
 
 	def test_reconcile_from_payment_order_pe_path(self):
 		"""When PEs already exist, reconcile them with the bank transaction."""
@@ -317,6 +322,7 @@ class TestPaymentOrderStatusFromInvoiceReconciliation(ERPNextTestSuite):
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 		set_test_iban(self.bank_account)  # @dokos: an order can't be submitted without IBAN
+		set_test_company_bank_account(self.bank_account)
 
 	def make_unlinked_payment(self, invoice_name: str):
 		pe = get_payment_entry("Purchase Invoice", invoice_name, bank_account=self.gl_account)
@@ -433,6 +439,7 @@ class TestPaymentOrderValidation(ERPNextTestSuite):
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 		set_test_iban(self.bank_account)
+		set_test_company_bank_account(self.bank_account)
 
 	def make_order(self, rows: list[dict]):
 		po = frappe.new_doc("Payment Order")
@@ -543,6 +550,7 @@ class TestMakePaymentsInBatch(ERPNextTestSuite):
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 		set_test_iban(self.bank_account)
+		set_test_company_bank_account(self.bank_account)
 
 	def test_payments_are_created_once_from_the_order_bank_account(self):
 		invoice1 = make_purchase_invoice()
@@ -594,6 +602,7 @@ class TestCreatePaymentOrderFromInvoices(ERPNextTestSuite):
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 		set_test_iban(self.bank_account)
+		set_test_company_bank_account(self.bank_account)
 
 	def create(self, invoices, execution_date=None):
 		from erpnext.accounts.doctype.payment_order.payment_order import (
@@ -765,6 +774,11 @@ def create_test_bank_transaction(bank_account: str, amount: float):
 
 
 TEST_IBAN = "FR7630006000011234567890189"
+
+
+def set_test_company_bank_account(bank_account: str, company: str = "_Test Company") -> None:  # @dokos
+	"""A Payment Order only accepts an enabled company account of its own company (PR #61602)."""
+	frappe.db.set_value("Bank Account", bank_account, {"is_company_account": 1, "company": company})
 
 
 def set_test_iban(bank_account: str, iban: str = TEST_IBAN) -> None:  # @dokos

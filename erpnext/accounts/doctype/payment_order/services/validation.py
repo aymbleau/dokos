@@ -79,34 +79,22 @@ def _check_company_bank_account(doc) -> list[dict]:
 	if not doc.company_bank_account:
 		return []
 
-	bank_account = frappe.db.get_value(
-		"Bank Account", doc.company_bank_account, ["company", "is_company_account"], as_dict=True
-	)
-	if not bank_account:
+	# PaymentOrder.validate_company_bank_account (upstream PR #61602) already blocks an account
+	# that is disabled or not flagged as a company account; this check stays for the pre-flight.
+	company = frappe.db.get_value("Bank Account", doc.company_bank_account, "company")
+	if not (company and doc.company and company != doc.company):
 		return []
 
-	issues = []
-	if bank_account.company and doc.company and bank_account.company != doc.company:
-		issues.append(
-			_issue(
-				ERROR,
-				_("Company bank account {0} belongs to company {1}, not to {2}").format(
-					frappe.bold(doc.company_bank_account),
-					frappe.bold(bank_account.company),
-					frappe.bold(doc.company),
-				),
-			)
+	return [
+		_issue(
+			ERROR,
+			_("Company bank account {0} belongs to company {1}, not to {2}").format(
+				frappe.bold(doc.company_bank_account),
+				frappe.bold(company),
+				frappe.bold(doc.company),
+			),
 		)
-	if not bank_account.is_company_account:
-		issues.append(
-			_issue(
-				WARNING,
-				_("Bank account {0} is not flagged as a company account").format(
-					frappe.bold(doc.company_bank_account)
-				),
-			)
-		)
-	return issues
+	]
 
 
 def _check_order_type(doc, rows) -> list[dict]:

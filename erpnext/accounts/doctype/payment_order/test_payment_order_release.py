@@ -15,6 +15,7 @@ from erpnext.accounts.doctype.bank_transaction.test_bank_transaction import (
 )
 from erpnext.accounts.doctype.payment_order.test_payment_order import (
 	create_test_bank_transaction,
+	set_test_company_bank_account,
 	set_test_iban,
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
@@ -43,6 +44,7 @@ class PaymentOrderReleaseTestCase(ERPNextTestSuite):
 			gl_account=self.gl_account, bank_account_name="Checking Account " + uniq
 		)
 		set_test_iban(self.bank_account)
+		set_test_company_bank_account(self.bank_account)
 		frappe.db.set_value("Bank Account", self.bank_account, "swift_number", TEST_BIC)
 		self.transit_account = self.make_transit_account(uniq) if self.with_transit else None
 		self.settings = self.set_credit_transfer_settings(self.schema, self.transit_account)
