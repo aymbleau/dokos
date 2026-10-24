@@ -107,3 +107,29 @@ class TestDokosReportDimensionFilters(ERPNextTestSuite):
 		for name in ("add_dimensions", "add_inventory_dimensions"):
 			with self.subTest(method=name):
 				self.assertNotIn("frappe.db.get_link_options", _utils_method_body(name))
+
+
+# @dokos panels each party form renders on refresh
+_PARTY_FORM_PANELS = ("show_notes", "show_activities", "add_pricing_dashboard", "add_party_item_manager")
+
+
+class TestDokosPartyFormPanels(ERPNextTestSuite):
+	"""@dokos: the Customer and Supplier forms render dokos panels (notes, activities, item
+	prices, party specific items) from ``refresh``. The upstream items tab port (PR #61506,
+	MR !13790) resolved its supplier.js conflict to upstream and replaced the ``show_notes`` /
+	``show_activities`` triggers with ``render_items_tab``. The handlers stayed, so the script
+	still parsed, but the Supplier form lost its notes and activities."""
+
+	def test_party_forms_trigger_their_dokos_panels(self):
+		for path in (
+			_app_root() / "selling" / "doctype" / "customer" / "customer.js",
+			_app_root() / "buying" / "doctype" / "supplier" / "supplier.js",
+		):
+			source = path.read_text()
+			for panel in _PARTY_FORM_PANELS:
+				with self.subTest(form=path.name, panel=panel):
+					defined = re.search(rf"\n\t{panel}(?:\(frm\)|: function)", source)
+					self.assertTrue(defined, "the handler was dropped")
+					self.assertTrue(
+						f'frm.trigger("{panel}");' in source, "the handler is no longer triggered"
+					)
