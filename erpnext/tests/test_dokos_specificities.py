@@ -671,6 +671,9 @@ Purchase Invoice hold (PR #57825)
   number_of_transfers and row due_date; row bank_account not mandatory on draft
   -> HERE (TestDokosPaymentOrderForms); behaviour in payment_order/test_payment_order.py
   (TestCreatePaymentOrderFromInvoices) and test_payment_order_release.py (TestPaymentOrderPreflight)
+- "Get Payments from" sources: payment_request.make_payment_order falls back on the supplier's
+  default bank account; payment_order.js dialog filters go through compact_filters and use the
+  order's `company_bank` (PR #61602 port, MR !13824 -Xtheirs) -> HERE (TestDokosPaymentOrderSourceDialogs)
 - Sepa Direct Debit collecting Sales Invoices (pain.008) through the transit account of the direct
   debit settings: get_invoices_to_collect (company, one active mandate, not in another file),
   accounts/sepa/file_builder.DirectDebitFileBuilder (validated XML, FRST/RCUR per mandate), release
@@ -1324,6 +1327,7 @@ from erpnext.tests.dokos_specificities.payment_order import (
 	TestDokosPaymentOrderForms,
 	TestDokosPaymentOrderFromPurchaseInvoice,
 	TestDokosPaymentOrderRelease,
+	TestDokosPaymentOrderSourceDialogs,
 	TestDokosPaymentOrderValidation,
 )
 from erpnext.tests.dokos_specificities.payment_reconciliation import (

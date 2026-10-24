@@ -43,9 +43,16 @@ class PaymentOrder(Document):
 		transit_account: DF.Link | None
 	# end: auto-generated types
 
-	def validate(self):
+	def validate(self):  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.summary import set_order_summary
+		from erpnext.accounts.doctype.payment_order.services.validation import validate_payment_order
+
 		self.validate_company_bank_account()
 		self.validate_reference_company()
+		set_order_summary(self)
+		action = getattr(self, "_action", "save")
+		if action in ("save", "submit"):
+			validate_payment_order(self, for_submit=action == "submit")
 
 	def validate_reference_company(self):
 		if not self.payment_order_type:

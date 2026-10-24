@@ -93,9 +93,10 @@ frappe.ui.form.on("Payment Order", {
 				party_type: "Supplier",
 				party: frm.doc.party || "", // @dokos: the order's field is `party`
 			},
-			get_query_filters: {
+			// @dokos: `company_bank` and `party` are the order's real fields
+			get_query_filters: compact_filters({
 				company: frm.doc.company,
-				bank: frm.doc.bank,
+				bank: frm.doc.company_bank,
 				docstatus: 1,
 				payment_type: ["!=", "Receive"],
 				party_type: "Supplier",
@@ -117,9 +118,8 @@ frappe.ui.form.on("Payment Order", {
 				party_type: "Supplier",
 				party: frm.doc.party || "", // @dokos: the order's field is `party`
 			},
-			get_query_filters: {
-				company: frm.doc.company,
-				bank: frm.doc.bank,
+			// @dokos: a Payment Request has no `bank` field; filter on the supplier instead
+			get_query_filters: compact_filters({
 				docstatus: 1,
 				status: ["=", "Initiated"],
 				company: frm.doc.company,
