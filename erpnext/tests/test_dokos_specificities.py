@@ -330,6 +330,9 @@ Manufacturing / shop floor
                                                             -> HERE (TestDokosQuickCompleteForQuantity)
 - Job Card align_start_to_working_time keeps its get_sorted_working_hours helper (MR !13640 /
   PR #60650 -Xtheirs pasted over it -> NameError)           -> HERE (TestDokosJobCardWorkingHoursAlignment)
+- The operator dashboard behaviour tests (quick transfer rollback, transfer preview, quick
+  complete time logs) stay in job_card/test_job_card.py (MR !13744 / PR #61589 -Xtheirs
+  pasted the upstream workstation status test over them) -> HERE (TestDokosJobCardOperatorTestsKept)
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
@@ -1277,6 +1280,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomRmCostBaseRatePersist,
 	TestDokosBomSecondaryItemCostAllocation,
 	TestDokosBomSecondaryItemLegacyFields,
+	TestDokosJobCardOperatorTestsKept,
 	TestDokosJobCardWorkingHoursAlignment,
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
