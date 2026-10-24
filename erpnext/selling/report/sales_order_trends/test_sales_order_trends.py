@@ -234,8 +234,10 @@ class TestSalesOrderTrends(ERPNextTestSuite):
 		)
 		after_chart, after_total = self._chart_and_table_total(filters)
 
-		self.assertGreater(chart_total, 0)
-		self.assertEqual(chart_total, 300)
+		self.assertEqual(after_total - before_total, 300)
+		# zeroing the lone _Test Customer detail row would leave the chart short of the table
+		self.assertEqual(after_chart - before_chart, 300)
+		self.assertEqual(after_chart, after_total)
 
 	def test_item_filter_restricts_rows(self):
 		# the Item filter is applied in the query, so the excluded item never reaches the rows
