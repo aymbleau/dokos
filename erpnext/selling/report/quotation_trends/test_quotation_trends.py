@@ -351,3 +351,13 @@ class TestQuotationTrends(ERPNextTestSuite):
 		no_group = next((row for row in data_rows if row[group_idx] == _("No Customer Group")), None)
 		total_row = next(row for row in rows if row[0] == f"'{_('Total')}'")
 		return (no_group[amt_idx] if no_group else 0) or 0, total_row[-1] or 0
+
+	def test_item_filter_restricts_rows(self):
+		# the Item filter is applied in the query, so the excluded item never reaches the rows
+		make_quotation(item="_Test Item", qty=4, rate=200, transaction_date=TXN_DATE)
+		make_quotation(item="_Test Item 2", qty=2, rate=200, transaction_date=TXN_DATE)
+
+		labels, data = self.run_report(item_code=["_Test Item"])
+		items = {row[labels.index("Item")] for row in data}
+		self.assertIn("_Test Item", items)
+		self.assertNotIn("_Test Item 2", items)
