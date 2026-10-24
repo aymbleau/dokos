@@ -891,6 +891,7 @@ global_search_doctypes = {
 }
 
 ignore_links_on_delete = [
+	"Asset Activity",
 	"Tax Withholding Entry",
 	# @dokos: a VAT declaration only *reports* the entries it consumed, it is not a dependency
 	# of the vouchers it read. Letting its detail rows raise LinkExistsError would replace the
