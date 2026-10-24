@@ -3,6 +3,7 @@
 
 
 from typing import Literal
+from unittest.mock import patch  # @dokos: used by test_completed_qty_sums_without_float_noise
 
 import frappe
 from frappe.utils import flt, random_string
