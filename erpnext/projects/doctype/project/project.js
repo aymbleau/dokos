@@ -100,7 +100,7 @@ frappe.ui.form.on("Project", {
 		frm.toggle_display("tasks_html", frappe.model.can_read("Task"));
 
 		// @dokos: tasks_html hosts the dokos project task manager (project.bundle.js), not
-		// upstream's embedded Task list (#59586) — both render into the same field.
+		// upstream's embedded Task list (#59586, extended by #60646) — both render into the same field.
 		frm.trigger("setup_project_ui"); // @dokos
 		frm.trigger("render_financial_cards"); // @dokos
 	},

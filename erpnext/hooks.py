@@ -94,7 +94,13 @@ doctype_js = {
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
-	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
+	"Project": [
+		"public/js/project_overview.js",
+		"public/js/project_overview_progress.js",
+		"public/js/project_overview_attention.js",
+		"public/js/project_overview_breakdown.js",
+	],
+	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",  # @dokos
 	# @dokos: Payment Order progress strip, checks and bank actions; "Create > Payment Order"
 	"Payment Order": "accounts/doctype/payment_order/payment_order_dokos.js",
 	# @dokos: "Create > Trade Bill" on both invoices
@@ -102,7 +108,7 @@ doctype_js = {
 		"accounts/doctype/purchase_invoice/purchase_invoice_dokos.js",
 		"public/js/accounts/trade_bill_from_invoice.js",
 	],
-	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",
+	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",  # @dokos
 	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.js",  # @dokos
 	"France Intra-EU Declaration": "public/js/regional/france/declaration_controls.js",  # @dokos
 }

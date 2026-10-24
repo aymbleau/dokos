@@ -455,6 +455,32 @@ class TestDokosDoctypeJsHookShape(ERPNextTestSuite):
 				f"the Customer form no longer loads {script}",
 			)
 
+	#: fork-only doctype_js entries. PR #60646 (Project overview) resolved its hooks.py conflict
+	#: with -Xtheirs and dropped every one of them, to add its "Project" entry at the same place.
+	DOKOS_DOCTYPE_JS: ClassVar[dict] = {
+		"Work Order": ("manufacturing/work_order_operator_dashboard.js",),
+		"Payment Order": ("payment_order/payment_order_dokos.js",),
+		"Purchase Invoice": (
+			"purchase_invoice/purchase_invoice_dokos.js",
+			"accounts/trade_bill_from_invoice.js",
+		),
+		"Sales Invoice": ("accounts/trade_bill_from_invoice.js",),
+		"France Tax Declaration Preparation": ("regional/france/declaration_controls.js",),
+		"France Intra-EU Declaration": ("regional/france/declaration_controls.js",),
+	}
+
+	def test_dokos_doctype_js_entries_are_kept(self):
+		from frappe.desk.form.meta import get_code_files_via_hooks
+
+		for doctype, scripts in self.DOKOS_DOCTYPE_JS.items():
+			files = get_code_files_via_hooks("doctype_js", doctype)
+			for script in scripts:
+				with self.subTest(doctype=doctype, script=script):
+					self.assertTrue(
+						any(f.endswith(script) for f in files),
+						f"the {doctype} form no longer loads {script}",
+					)
+
 
 class TestDokosWorkspaceFixtureIntegrity(ERPNextTestSuite):
 	"""@dokos: workspace / desktop-icon JSON fixtures are a marker-less clobber hotspot.
