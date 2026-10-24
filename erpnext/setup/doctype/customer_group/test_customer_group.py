@@ -14,6 +14,8 @@ class TestCustomerGroup(ERPNextTestSuite):
 				"doctype": "Customer",
 				"customer_name": "_Test Group Name Collision",
 				"customer_type": "Individual",
+				# @dokos: the global default customer_group is the root group node, which a Customer rejects
+				"customer_group": "_Test Customer Group",
 			}
 		).insert()
 		group = frappe.get_doc(
