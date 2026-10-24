@@ -764,7 +764,7 @@ def validate_party_accounts(doc):
 				_("Debtor/Creditor Advance", context="Account Validation"),  # @dokos
 			)
 
-		validate_party_account_type(doc.doctype, account)
+		validate_party_account_type("Customer" if doc.doctype == "Customer Group" else doc.doctype, account)
 
 
 def validate_party_account_type(party_type, row):

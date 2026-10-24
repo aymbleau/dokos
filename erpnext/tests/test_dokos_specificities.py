@@ -1141,6 +1141,11 @@ Company regional validation (PR #57571) — tail clobber, untagged
   the tail, leaving regional_validation defined but callerless (marker diff stayed clean)
                                                            -> HERE (TestDokosCompanyRegionalValidation)
 
+Customer Group portal role profile (PR #60309) — import clobber, untagged
+- CustomerGroup.update_user_role enqueues portal.utils.update_role_for_users; the port's
+  -Xtheirs resolution swapped that import for validate_party_accounts (F821 at on_update)
+                                                           -> HERE (TestDokosCustomerGroupRoleSync)
+
 Status updater row filtering (erpnext/controllers/status_updater.py)
 - status_updater entries may carry a `target_dt_condition` so apps that add non-article rows
   (row_type: comment / section title) keep them out of the updater; it must be honoured by
@@ -1380,6 +1385,7 @@ from erpnext.tests.dokos_specificities.sales_mapping import (
 from erpnext.tests.dokos_specificities.sepa_direct_debit import TestDokosSepaDirectDebitCollection
 from erpnext.tests.dokos_specificities.setup import (
 	TestDokosCompanyRegionalValidation,
+	TestDokosCustomerGroupRoleSync,
 	TestDokosDefaultWarehouseLookup,
 	TestDokosSetupDefaults,
 	TestDokosStoresWarehouseHelper,
@@ -1474,6 +1480,7 @@ __all__ = [
 	"TestDokosControllerReExports",
 	"TestDokosCostCenterMerge",
 	"TestDokosCrmActivitiesTemplateEscaping",
+	"TestDokosCustomerGroupRoleSync",
 	"TestDokosCustomerStatus",
 	"TestDokosCustomerTimelineData",
 	"TestDokosDashboardAndOnboardingJson",
