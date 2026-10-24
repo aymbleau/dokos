@@ -72,7 +72,6 @@ class TestPartySpecificItem(ERPNextTestSuite):
 	def test_item_query_for_supplier(self):
 		supplier = "_Test Supplier With Template 1"
 		item_group = "_Test Item Group"
-		item = "Consulting"
 
 		create_party_specific_item(
 			party_type="Supplier",
@@ -81,16 +80,20 @@ class TestPartySpecificItem(ERPNextTestSuite):
 			based_on_value=item_group,
 		)
 		filters = {"supplier": supplier, "is_purchase_item": 1}
-		items = item_query(
-			doctype="Item",
-			txt=item[:3],  # @dokos
-			searchfield="name",
-			start=0,
-			page_len=20,
-			filters=filters,
-			as_dict=False,
-		)
-		self.assertIn(item, flatten(items))
+		# @dokos: search by item name (upstream asserts the item group column with txt="").
+		# The rule is an allow-list: "_Test Item" is in the group, "Consulting" is not.
+		for item, allowed in (("_Test Item", True), ("Consulting", False)):
+			with self.subTest(item=item):
+				items = item_query(
+					doctype="Item",
+					txt=item,
+					searchfield="name",
+					start=0,
+					page_len=20,
+					filters=filters,
+					as_dict=False,
+				)
+				self.assertEqual(item in flatten(items), allowed)
 
 	def test_item_query_for_supplier_with_item_restricted_to_multiple_suppliers(self):
 		item = f"Party Specific Item {frappe.generate_hash(length=8)}"
@@ -137,11 +140,13 @@ class TestPartySpecificItem(ERPNextTestSuite):
 		)
 		self.assertIn(item, flatten(items))
 
-	def test_rules_on_different_bases_share_an_item(self):
+	def test_party_sees_only_items_from_its_rules(self):
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
-		item = create_item("_Test Party Specific Brand Item").name
-		frappe.db.set_value("Item", item, "brand", "_Test Brand")
+		brand_item = create_item("_Test Party Specific Brand Item").name
+		frappe.db.set_value("Item", brand_item, "brand", "_Test Brand")
+		listed_item = create_item("_Test Party Specific Listed Item").name
+		other_item = create_item("_Test Party Specific Other Item").name
 		create_party_specific_item(
 			party_type="Customer",
 			party="_Test Customer",
@@ -149,20 +154,21 @@ class TestPartySpecificItem(ERPNextTestSuite):
 			based_on_value="_Test Brand",
 		)
 		create_party_specific_item(
-			party_type="Customer", party="_Test Customer 1", restrict_based_on="Item", based_on_value=item
+			party_type="Customer",
+			party="_Test Customer",
+			restrict_based_on="Item",
+			based_on_value=listed_item,
 		)
 
-		for customer, allowed in (
-			("_Test Customer", True),
-			("_Test Customer 1", True),
-			("_Test Customer 2", False),
-		):
-			with self.subTest(customer=customer):
-				self.assertEqual(item in search_items(item, {"customer": customer}), allowed)
+		for item, allowed in ((brand_item, True), (listed_item, True), (other_item, False)):
+			with self.subTest(item=item):
+				self.assertEqual(item in search_items(item, {"customer": "_Test Customer"}), allowed)
+				self.assertIn(item, search_items(item, {"customer": "_Test Customer 2"}))
 
-		make_sales_order(customer="_Test Customer 1", item_code=item, do_not_submit=True)
+		make_sales_order(customer="_Test Customer", item_code=listed_item, do_not_submit=True)
+		make_sales_order(customer="_Test Customer 2", item_code=other_item, do_not_submit=True)
 		with self.assertRaisesRegex(frappe.ValidationError, "is not allowed for Customer"):
-			make_sales_order(customer="_Test Customer 2", item_code=item, do_not_submit=True)
+			make_sales_order(customer="_Test Customer", item_code=other_item, do_not_submit=True)
 
 	def test_item_group_rule_covers_sub_groups(self):
 		parent_group = frappe.get_doc(
@@ -181,6 +187,7 @@ class TestPartySpecificItem(ERPNextTestSuite):
 			}
 		).insert()
 		item = create_item("_Test Party Specific Sub Group Item", sub_group.name).name
+		other_item = create_item("_Test Party Specific Other Item").name
 		create_party_specific_item(
 			party_type="Customer",
 			party="_Test Customer",
@@ -188,18 +195,20 @@ class TestPartySpecificItem(ERPNextTestSuite):
 			based_on_value=parent_group.name,
 		)
 
-		for customer, allowed in (("_Test Customer", True), ("_Test Customer 2", False)):
-			with self.subTest(customer=customer):
-				self.assertEqual(item in search_items(item, {"customer": customer}), allowed)
+		for item_code, allowed in ((item, True), (other_item, False)):
+			with self.subTest(item=item_code):
+				self.assertEqual(
+					item_code in search_items(item_code, {"customer": "_Test Customer"}), allowed
+				)
 
 	def test_customer_change_revalidates_items_on_save_and_submit(self):
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
 		create_party_specific_item(
 			party_type="Customer",
-			party="_Test Customer",
+			party="_Test Customer 2",
 			restrict_based_on="Item",
-			based_on_value="_Test Item",
+			based_on_value=create_item("_Test Party Specific Other Item").name,
 		)
 		order = make_sales_order(do_not_submit=True)
 		for action in ("save", "submit"):
@@ -217,9 +226,9 @@ class TestPartySpecificItem(ERPNextTestSuite):
 		other_supplier = create_supplier("_Test Party Specific Other Supplier")
 		create_party_specific_item(
 			party_type="Supplier",
-			party="_Test Supplier",
+			party=other_supplier.name,
 			restrict_based_on="Item",
-			based_on_value="_Test Item",
+			based_on_value=create_item("_Test Party Specific Other Item").name,
 		)
 		order = create_purchase_order(do_not_submit=True)
 		for action in ("save", "submit"):
@@ -238,9 +247,9 @@ class TestPartySpecificItem(ERPNextTestSuite):
 
 		create_party_specific_item(
 			party_type="Customer",
-			party="_Test Customer",
+			party="_Test Customer 2",
 			restrict_based_on="Item",
-			based_on_value="_Test Item",
+			based_on_value=create_item("_Test Party Specific Other Item").name,
 		)
 		user = create_user("party-specific-sales@example.com", "Sales User")
 		with self.set_user(user.name):
@@ -255,25 +264,22 @@ class TestPartySpecificItem(ERPNextTestSuite):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 		from erpnext.controllers.sales_and_purchase_return import make_return_doc
 
-		extra_item = "_Test Party Specific Extra Return Item"
-		create_item(extra_item)
-		other_supplier = create_supplier("_Test Party Specific Return Supplier")
-		for party_type, party, make_invoice in (
-			("Customer", "_Test Customer 2", create_sales_invoice),
-			("Supplier", other_supplier.name, make_purchase_invoice),
+		allowed_item = create_item("_Test Party Specific Other Item").name
+		for party_type, make_invoice in (
+			("Customer", create_sales_invoice),
+			("Supplier", make_purchase_invoice),
 		):
 			with self.subTest(party_type=party_type):
 				invoice = make_invoice(qty=1)
 				create_party_specific_item(
-					party_type=party_type, party=party, restrict_based_on="Item", based_on_value="_Test Item"
-				)
-				create_party_specific_item(
-					party_type=party_type, party=party, restrict_based_on="Item", based_on_value=extra_item
+					party_type=party_type,
+					party=invoice.get(frappe.scrub(party_type)),
+					restrict_based_on="Item",
+					based_on_value=allowed_item,
 				)
 				note = make_return_doc(invoice.doctype, invoice.name)
 				extra_row = note.append("items", note.items[0].as_dict())
 				extra_row.name = None
-				extra_row.item_code = extra_item
 				extra_row.set(frappe.scrub(invoice.doctype) + "_item", None)
 				with self.assertRaisesRegex(frappe.ValidationError, "is not allowed for"):
 					note.insert()
