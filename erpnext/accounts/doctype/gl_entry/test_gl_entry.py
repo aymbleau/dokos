@@ -82,6 +82,9 @@ class TestGLEntry(ERPNextTestSuite):
 		self.assertEqual(round_off_gle.credit, 0)
 		self.assertEqual(flt(sum(d.debit - d.credit for d in gl_map), 2), 0)
 
+	# @dokos: rename_gle_sle_docs only renames Stock Ledger Entries; GL Entries keep their
+	# accounting-entry numbering, so the upstream GL rename test does not apply.
+	@unittest.skip("Not implemented in Dokos")  # @dokos
 	def test_rename_entries(self):
 		je = make_journal_entry(
 			"_Test Account Cost for Goods Sold - _TC", "_Test Bank - _TC", 100, submit=True

@@ -500,6 +500,9 @@ Test infrastructure (@dokos test helpers ported away by upstream test refactors)
   dokos accounting journal   -> inline # @dokos in report/financial_ratios/test_financial_ratios.py
 - TestFinancialRatios.setUp keeps its clear_old_entries() call (PR #61490 -Xtheirs port
   dropped the call, kept the method)                        -> HERE (TestDokosFinancialRatiosTestSetup)
+- Upstream tests dokos skips ("Not implemented in Dokos") stay skipped: TestGLEntry
+  rename, PLE immutable-ledger reverse (PR #60639 -Xtheirs port dropped the GL skip)
+                                                            -> HERE (TestDokosForkSkippedUpstreamTests)
 
 Postgres query-builder port (PR #56051)
 - Share Ledger shareholder constraint stays conditional      -> HERE (TestDokosShareLedgerPort)
@@ -1275,6 +1278,7 @@ from erpnext.tests.dokos_specificities.infra import (
 	TestDokosCompanyTestHelpersResolve,
 	TestDokosCompanyTestRecordsPinChart,
 	TestDokosFinancialRatiosTestSetup,
+	TestDokosForkSkippedUpstreamTests,
 	TestDokosUnreconcileTestHelper,
 )
 from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalEntryLedgerUX
@@ -1479,6 +1483,7 @@ __all__ = [
 	"TestDokosDownPayment",
 	"TestDokosErpnextBundleImports",
 	"TestDokosEspressoUI",
+	"TestDokosForkSkippedUpstreamTests",
 	"TestDokosFranceRegional",
 	"TestDokosFrenchStatementRule",
 	"TestDokosFrenchTrialBalance",

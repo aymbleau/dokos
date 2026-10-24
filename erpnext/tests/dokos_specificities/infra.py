@@ -180,3 +180,28 @@ class TestDokosFinancialRatiosTestSetup(ERPNextTestSuite):
 			called,
 			"TestFinancialRatios.setUp no longer wipes the _Test Company ledger (a port dropped the call)",
 		)
+
+
+class TestDokosForkSkippedUpstreamTests(ERPNextTestSuite):
+	"""@dokos: some upstream tests cover behaviour dokos does not have, so they carry
+	``@unittest.skip("Not implemented in Dokos")``. An -Xtheirs port that touches the
+	surrounding lines removes the decorator, and the test then fails on dokos (the PR #60639
+	port, MR !13787, removed the skip on TestGLEntry.test_rename_entries). This guards that
+	each one stays skipped."""
+
+	def test_fork_skipped_tests_stay_skipped(self):
+		from erpnext.accounts.doctype.gl_entry.test_gl_entry import TestGLEntry
+		from erpnext.accounts.doctype.payment_ledger_entry.test_payment_ledger_entry import (
+			TestPaymentLedgerEntry,
+		)
+
+		for test_class, method in (
+			# rename_gle_sle_docs only renames Stock Ledger Entries in dokos
+			(TestGLEntry, "test_rename_entries"),
+			(TestPaymentLedgerEntry, "test_reverse_entries_on_cancel_for_immutable_ledger"),
+		):
+			with self.subTest(test=f"{test_class.__name__}.{method}"):
+				self.assertTrue(
+					getattr(getattr(test_class, method), "__unittest_skip__", False),
+					f"{test_class.__name__}.{method} is no longer skipped (a port removed the dokos skip)",
+				)
