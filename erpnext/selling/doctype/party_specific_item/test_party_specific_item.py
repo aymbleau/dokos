@@ -72,7 +72,6 @@ class TestPartySpecificItem(ERPNextTestSuite):
 	def test_item_query_for_supplier(self):
 		supplier = "_Test Supplier With Template 1"
 		item_group = "_Test Item Group"
-		item = "Consulting"
 
 		create_party_specific_item(
 			party_type="Supplier",
@@ -81,16 +80,20 @@ class TestPartySpecificItem(ERPNextTestSuite):
 			based_on_value=item_group,
 		)
 		filters = {"supplier": supplier, "is_purchase_item": 1}
-		items = item_query(
-			doctype="Item",
-			txt=item[:3],  # @dokos
-			searchfield="name",
-			start=0,
-			page_len=20,
-			filters=filters,
-			as_dict=False,
-		)
-		self.assertIn(item, flatten(items))
+		# @dokos: search by item name (upstream asserts the item group column with txt="").
+		# The rule is an allow-list: "_Test Item" is in the group, "Consulting" is not.
+		for item, allowed in (("_Test Item", True), ("Consulting", False)):
+			with self.subTest(item=item):
+				items = item_query(
+					doctype="Item",
+					txt=item,
+					searchfield="name",
+					start=0,
+					page_len=20,
+					filters=filters,
+					as_dict=False,
+				)
+				self.assertEqual(item in flatten(items), allowed)
 
 	def test_item_query_for_supplier_with_item_restricted_to_multiple_suppliers(self):
 		item = f"Party Specific Item {frappe.generate_hash(length=8)}"
