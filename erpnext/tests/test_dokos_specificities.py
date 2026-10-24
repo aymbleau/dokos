@@ -1009,6 +1009,11 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
   block and on the ./customer_overview -> ./party_overview rename) -> HERE (same guards)
 - same port turned doctype_js["Customer"] into a list, so the @dokos VIES append nested it
   and get_code_files_via_hooks() crashed on .strip() -> HERE (TestDokosDoctypeJsHookShape)
+- PR #60646 (Project overview) took hooks.py with -Xtheirs and dropped the fork doctype_js
+  entries (Work Order, Payment Order, Purchase/Sales Invoice, France declarations)
+                                                            -> HERE (TestDokosDoctypeJsHookShape)
+- same port wired upstream's embedded Task list into tasks_html again (dokos task manager)
+                                                            -> HERE (TestDokosProjectFormUXPort)
 
 Postgres zero-divisor guards (PR #56368)
 - get_item_details.py keeps Min + strip_html imports: the NullIf reformat of the
