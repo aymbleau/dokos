@@ -921,6 +921,9 @@ cur_frm -> frm sweep (PR #59315, MR !12027) — ported from an upstream base ont
   pasted onto the dokos `const can_order` expression)               -> HERE (TestDokosClientScriptIntegrity)
 - every this.<method>() in a form controller resolves (sales_invoice.js lost
   open_quick_payment_panel under upstream's new make_delivery_note)  -> HERE (TestDokosClientScriptIntegrity)
+- Customer / Supplier refresh still triggers the dokos notes, activities, item prices and party
+  item panels (the PR #61506 port swapped supplier.js's show_notes/show_activities triggers for
+  upstream's render_items_tab)                                      -> HERE (TestDokosPartyFormPanels)
 - expired-quotation Sales Order button always shown, explained on click (#656)
                                                             -> inline // @dokos in selling/.../quotation/quotation.js
 - toggle_naming_series preselects the default series, shows the field only when there is a choice
@@ -1234,6 +1237,7 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 )
 from erpnext.tests.dokos_specificities.client_scripts import (
 	TestDokosClientScriptIntegrity,
+	TestDokosPartyFormPanels,
 	TestDokosReportDimensionFilters,
 )
 from erpnext.tests.dokos_specificities.controllers import (
@@ -1512,6 +1516,7 @@ __all__ = [
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",
 	"TestDokosPackageJsonIntegrity",
+	"TestDokosPartyFormPanels",
 	"TestDokosPartyImportAddressPermission",
 	"TestDokosPartySetTaxesDefaultTemplate",
 	"TestDokosPatchesTxtIntegrity",
