@@ -34,7 +34,7 @@ status_map = {
 		["Subscriber", "has_active_subscription"],
 	],
 	"Opportunity": [
-		["Open", None],
+		["Open", "eval:self.status=='Quotation'"],
 		["Lost", "eval:self.status=='Lost'"],
 		["Lost", "has_lost_quotation"],
 		["Quotation", "has_active_quotation"],
