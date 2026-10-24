@@ -286,6 +286,21 @@ class TestDokosMapperArgsSlot(ERPNextTestSuite):
 			"rejects the dialog payload with FrappeTypeError",
 		)
 
+	def test_create_dunning_forwards_ignore_permissions(self):
+		"""The PR #61267 port (MR !13818) re-added upstream's ``ignore_permissions`` keyword but
+		kept the dokos call without it (dropped in 8601496857), so the flag was ignored."""
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.sales_invoice import mapper
+
+		with patch.object(mapper, "get_mapped_doc") as get_mapped_doc:
+			mapper.create_dunning("SINV-X", None, True)
+			mapper.create_dunning("SINV-X", None, {"filtered_children": []}, ignore_permissions=True)
+
+		self.assertEqual(get_mapped_doc.call_count, 2)
+		for call in get_mapped_doc.call_args_list:
+			self.assertIs(call.kwargs.get("ignore_permissions"), True)
+
 	def test_parse_json_reassignment_targets_are_parameters(self):
 		"""Generic guard for the whole bug class.
 

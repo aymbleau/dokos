@@ -649,4 +649,5 @@ def create_dunning(
 			},
 		},
 		postprocess=postprocess_dunning,
+		ignore_permissions=ignore_permissions,
 	)

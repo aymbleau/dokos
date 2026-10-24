@@ -90,6 +90,8 @@ Accounting / GL
 Mapper signatures (PR #57388 target_doc annotation widening)
 - create_dunning's 3rd positional slot stays `args` (the map_docs dialog payload), never
   upstream's `ignore_permissions` (commit 8601496857)      -> HERE (TestDokosMapperArgsSlot)
+- create_dunning forwards upstream's 4th-slot `ignore_permissions` to get_mapped_doc (the PR
+  #61267 port, MR !13818, kept the dokos call without it) -> HERE (TestDokosMapperArgsSlot)
 - no function anywhere reads a name on the RHS of its own first assignment without that
   name being a parameter (the UnboundLocalError class left behind when a port reverts a
   parameter name but keeps the dokos body)                 -> HERE (TestDokosMapperArgsSlot)
