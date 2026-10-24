@@ -240,6 +240,26 @@ class TestDokosFrenchTrialBalance(ERPNextTestSuite):
 			f"execute(...) — the decorated function dispatches straight back here: {bare_calls}",
 		)
 
+	def test_restricted_snapshot_applies_the_french_presentation_once(self):
+		"""@dokos: PR #61748 sends users with GL Entry restrictions from the snapshot to the
+		live report. The upstream fallback called the decorated execute(), which on a French
+		site is the French override; the French snapshot override then applied
+		apply_french_presentation a second time to its result."""
+		from erpnext.accounts.report.trial_balance import trial_balance
+		from erpnext.regional.france.report.trial_balance import trial_balance as fr
+
+		standard = "erpnext.accounts.report.trial_balance.trial_balance"
+		with (
+			patch("erpnext.get_region", return_value="France"),
+			patch(f"{standard}.has_gl_entry_restrictions", return_value=True),
+			patch.object(fr, "has_gl_entry_restrictions", return_value=True),
+			patch.object(trial_balance.execute, "__wrapped__", return_value=([], [])),
+			patch.object(fr, "apply_french_presentation", return_value=([], [])) as present,
+		):
+			trial_balance.execute_snapshot_report(frappe._dict(company="_Test Company"))
+
+		self.assertEqual(present.call_count, 1, "the French presentation must be applied once")
+
 	def test_override_forces_the_flat_presentation(self):
 		"""@dokos: a French balance générale is flat, whatever the caller asks for."""
 		from erpnext.regional.france.report.trial_balance import trial_balance as fr
