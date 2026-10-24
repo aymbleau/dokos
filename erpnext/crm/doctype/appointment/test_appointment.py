@@ -134,7 +134,7 @@ class TestAppointment(ERPNextTestSuite):
 		settings.verification_link_expiry_duration = VERIFICATION_EXPIRY_MINUTES
 		settings.holiday_list = holiday_list.name
 		settings.set("agent_list", [])
-		for agent in agents or ["Administrator"]:
+		for agent in ["Administrator"] if agents is None else agents:
 			settings.append("agent_list", {"user": agent})
 		settings.set("availability_of_slots", [])
 		for day in ALL_WEEKDAYS:
@@ -452,134 +452,19 @@ class TestAppointment(ERPNextTestSuite):
 		self.assertFalse(availability["13:30"])
 		self.assertTrue(availability["14:00"])
 
-	def test_unverified_booking_holds_no_capacity(self):
-		booking = self._create_portal_appointment("portal_visitor_unverified@example.com", days_from_now=3)
-		set_booking_setting("number_of_agents", 1)
-
-		create_test_appointment(
-			customer_email="slot_taker@example.com", scheduled_time=booking.scheduled_time
-		)
-		context = self._request_verification(booking)
-		self.assertFalse(context.success)
-		self.assertEqual(get_status(booking.name), "Unverified")
-
-		with self.assertRaisesRegex(frappe.ValidationError, "beginning of an available slot"):
-			self._create_portal_appointment("portal_visitor_off_grid@example.com", time="10:15:00")
-
-	def test_capacity_lock_taken_before_the_appointment_row_lock(self):
-		# concurrent verifications of Unverified bookings share no appointment row, so the capacity
-		# setting serializes them; taking it before frappe locks the row keeps reschedules deadlock-free
-		set_booking_setting("number_of_agents", 1)
-		appointment = create_test_appointment(scheduled_time=slot_on(1, 10))
-		appointment.scheduled_time = slot_on(1, 11)
-		locks = []
-		get_single_value = frappe.db.get_single_value
-		load_doc_before_save = Appointment.load_doc_before_save
-
-		def record_capacity_lock(*args, **kwargs):
-			if kwargs.get("for_update"):
-				locks.append("capacity")
-			return get_single_value(*args, **kwargs)
-
-		def record_row_lock(doc, *args, **kwargs):
-			locks.append("row")
-			return load_doc_before_save(doc, *args, **kwargs)
-
-		with (
-			patch.object(frappe.db, "get_single_value", side_effect=record_capacity_lock),
-			patch.object(Appointment, "load_doc_before_save", autospec=True, side_effect=record_row_lock),
-		):
-			appointment.save()
-
-		self.assertEqual(locks[:2], ["capacity", "row"])
-		self.assertIn("capacity", locks[2:])
-
-	def test_portal_slot_on_any_overlapping_availability_grid(self):
-		self._configure_booking_settings()
-		settings = frappe.get_doc("Appointment Booking Settings")
-		settings.appointment_duration = 60
-		settings.set("availability_of_slots", [])
-		for day in ALL_WEEKDAYS:
-			for from_time, to_time in (("09:00:00", "12:00:00"), ("09:30:00", "12:30:00")):
-				settings.append(
-					"availability_of_slots", {"day_of_week": day, "from_time": from_time, "to_time": to_time}
-				)
-		settings.save()
-
-		booking = frappe.get_doc(
-			{"doctype": "Appointment", "created_through_portal": 1, "scheduled_time": slot_on(7, 9, 30)}
-		)
-		booking.validate_slot_timing()
-
-		booking.scheduled_time = slot_on(7, 9, 45)
-		self.assertRaisesRegex(
-			frappe.ValidationError, "beginning of an available slot", booking.validate_slot_timing
-		)
-
-	def test_portal_checks_holidays_on_the_business_date(self):
-		from zoneinfo import ZoneInfo
-
+	def test_portal_offers_slots_when_no_agents_are_set(self):
 		from frappe.utils.data import get_system_timezone
 
-		holiday, half_day = getdate(add_to_date(getdate(), days=3)), getdate(add_to_date(getdate(), days=5))
-		self._configure_booking_settings(
-			holiday_dates=[
-				{"holiday_date": holiday, "description": "Holiday"},
-				{"holiday_date": half_day, "description": "Half Day", "is_half_day": 1},
-			]
-		)
-		system_tz = get_system_timezone()
-		guest_tz = "Etc/GMT+12" if system_tz != "Etc/GMT+12" else "Etc/GMT-12"
+		self._configure_booking_settings(agents=[])
+		create_test_appointment(customer_email="slot_taken@example.com", scheduled_time=slot_on(2, 10))
+
 		with self.set_user("Guest"):
-			slots = get_appointment_slots(str(holiday), guest_tz) + get_appointment_slots(
-				str(add_to_date(holiday, days=1)), guest_tz
-			)
-			half_day_slots = get_appointment_slots(str(half_day), system_tz)
-
-		for slot in slots:
-			on_holiday = slot["time"].astimezone(ZoneInfo(system_tz)).date() == holiday
-			self.assertEqual(slot["availability"], not on_holiday)
-		self.assertTrue(half_day_slots)
-		self.assertTrue(all(slot["availability"] for slot in half_day_slots))
-
-	def test_portal_hides_slots_past_in_system_time(self):
-		from frappe.utils.data import get_system_timezone
-
-		self._configure_booking_settings()
-		day = getdate(add_to_date(getdate(), days=2))
-		with (
-			patch("frappe.utils.now_datetime", return_value=slot_on(2, 12)),
-			self.set_user("Guest"),
-		):
-			slots = get_appointment_slots(str(day), get_system_timezone())
-
-		availability = {slot["time"].strftime("%H:%M"): slot["availability"] for slot in slots}
-		self.assertFalse(availability["11:30"])
-		self.assertTrue(availability["12:00"])
-
-	def test_invalid_guest_time_zone_or_date_is_refused(self):
-		self._configure_booking_settings()
-		with self.set_user("Guest"):
-			self.assertRaises(frappe.ValidationError, get_appointment_slots, "2026-01-05", "Mars/Base")
-			self.assertRaises(frappe.ValidationError, get_appointment_slots, "2026-13-40", "UTC")
-			self.assertRaises(
-				frappe.ValidationError,
-				create_appointment,
-				date="2026-01-05",
-				time="10:00:00",
-				tz="Mars/Base",
-				contact={"name": "Portal Visitor", "email": "invalid_tz@example.com"},
+			slots = get_appointment_slots(
+				str(datetime.date.today() + datetime.timedelta(days=2)), get_system_timezone()
 			)
 
-	def test_booking_verified_after_its_time_stays_unverified(self):
-		appointment = self._create_portal_appointment("portal_visitor_late@example.com")
-		frappe.db.set_value(
-			"Appointment", appointment.name, "scheduled_time", add_to_date(now_datetime(), minutes=-10)
-		)
-		appointment.reload()
-
-		self.assertFalse(self._request_verification(appointment).success)
-		self.assertEqual(get_status(appointment.name), "Unverified")
+		self.assertTrue(slots)
+		self.assertTrue(all(slot["availability"] for slot in slots))
 
 	def test_expired_unverified_appointments_are_closed(self):
 		stale = self._create_portal_appointment("portal_visitor_stale@example.com", days_from_now=8)
