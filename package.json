@@ -1,24 +1,26 @@
 {
  "name": "erpnext",
- "description": "Open Source ERP System powered by the Dodock Framework",
+ "description": "Open Source ERP System powered by the Frappe Framework",
  "repository": {
   "type": "git",
-  "url": "git+https://gitlab.com/dokos/dokos.git"
+  "url": "git+https://github.com/frappe/erpnext.git"
  },
- "homepage": "https://dokos.io",
- "author": "Dokos SAS",
+ "homepage": "https://frappe.io/erpnext",
+ "author": "Frappe Technologies Pvt. Ltd.",
  "license": "GPL-3.0",
  "bugs": {
-  "url": "https://gitlab.com/dokos/dokos/issues"
+  "url": "https://github.com/frappe/erpnext/issues"
  },
  "scripts": {
-  "postinstall": "cd banking && yarn install && cd ../cashflow && yarn install && cd ../payments_hub && yarn install",
+  "postinstall": "mkdir -p erpnext/public/dist/occt-import-js && cp node_modules/occt-import-js/dist/occt-import-js.js node_modules/occt-import-js/dist/occt-import-js.wasm erpnext/public/dist/occt-import-js/ && cd banking && yarn install",
   "dev": "cd banking && yarn dev",
-  "build": "cd banking && yarn build && cd ../cashflow && yarn build && cd ../payments_hub && yarn build",
+  "build": "cd banking && yarn build",
   "test:js": "node --test \"erpnext/tests/js/**/*.test.mjs\""
  },
  "devDependencies": {},
  "dependencies": {
-  "onscan.js": "^1.5.2"
+  "occt-import-js": "^0.0.23",
+  "onscan.js": "^1.5.2",
+  "three": "^0.186.1"
  }
 }
