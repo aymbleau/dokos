@@ -978,6 +978,10 @@ Asset Depreciation Ledger (erpnext/accounts/report/asset_depreciation_ledger, up
 - the finance book error names the filter by its fork label "Include Default Book Assets"
   (asset_depreciation_ledger.js, fr.po); the port moved the check into
   get_finance_book_filters with upstream's "FB Assets" wording            -> HERE (TestDokosAssetDepreciationLedgerFinanceBookMessage)
+
+Payment Entry party read check (payment_entry.get_outstanding_reference_documents, upstream PR #62239 port, MR !13778)
+- frappe.flags.ignore_permissions skips the party read check (Payment Request
+  create_payment_entry sets it); the port's -Xtheirs condition dropped the flag  -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
 """
 
 import ast
@@ -12390,3 +12394,20 @@ class TestDokosActivityCostPort(ERPNextTestSuite):
 		from erpnext.stock.doctype.delivery_note.delivery_note import SALES_ORDER_COST_FIELDS
 
 		self.assertIn("activity_cost_rate", SALES_ORDER_COST_FIELDS)
+
+
+class TestDokosOutstandingReferencesIgnorePermissions(ERPNextTestSuite):
+	"""frappe.flags.ignore_permissions skips the party read check (MR !13778)."""
+
+	def test_flag_skips_party_permission_check(self):
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		args = {"party_type": "Customer", "party": "_Test Customer", "company": "_Test Company"}
+		with (
+			patch.dict(frappe.flags, {"ignore_permissions": True}),
+			patch("frappe.has_permission", side_effect=frappe.PermissionError) as has_permission,
+		):
+			# minimal args make the rest of the function fail; only the permission gate matters
+			with contextlib.suppress(Exception):
+				payment_entry.get_outstanding_reference_documents(dict(args))
+			has_permission.assert_not_called()
