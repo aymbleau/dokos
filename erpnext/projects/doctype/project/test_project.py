@@ -724,6 +724,39 @@ class TestProject(ERPNextTestSuite):
 		self.assertEqual(project.total_purchase_cost, 0)
 		self.assertEqual(project.total_consumed_material_cost, 1000)
 
+	def test_actual_cost_is_split_by_cost_type(self):
+		"""@dokos: a stock item bought and issued to the project counts once, as Materials."""
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+		from erpnext.projects.doctype.timesheet.test_timesheet import make_timesheet
+		from erpnext.setup.doctype.employee.test_employee import make_employee
+
+		frappe.db.set_value("Company", "_Test Company", "overhead_rate_per_hour", 25)
+		project = make_project({"project_name": f"_Test Cost by Type {frappe.generate_hash(length=6)}"})
+		project.append("cost_estimate", {"cost_type": "Materials", "estimated_amount": 900})
+		project.save()
+
+		stock_item = make_item(properties={"is_stock_item": 1}).name
+		make_purchase_invoice(item_code=stock_item, qty=10, rate=100, update_stock=1, project=project.name)
+		issue_to_project(stock_item, 10, project.name)
+		make_purchase_invoice(item_code="_Test Non Stock Item", qty=1, rate=300, project=project.name)
+		timesheet = make_timesheet(
+			make_employee("cost-by-type@example.com", company="_Test Company"),
+			simulate=True,
+			project=project.name,
+		)
+
+		project.reload()
+		cost = {row["cost_type"]: row for row in project.get_cost_by_type()}
+
+		self.assertEqual(set(cost), {"Materials", "Labour", "Subcontracting", "Overhead"})
+		self.assertEqual(cost["Materials"]["estimated_amount"], 900)
+		self.assertEqual(cost["Materials"]["actual_amount"], 1000)
+		self.assertEqual(cost["Subcontracting"]["actual_amount"], 300)
+		self.assertEqual(cost["Labour"]["actual_hours"], 2)
+		self.assertGreater(timesheet.base_total_costing_amount, 0)
+		self.assertEqual(cost["Labour"]["actual_amount"], timesheet.base_total_costing_amount)
+		self.assertEqual(cost["Overhead"]["actual_amount"], 2 * 25)
+
 	def test_landed_cost_after_delivery_reaches_consumed_cost(self):
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
