@@ -982,6 +982,10 @@ Asset Depreciation Ledger (erpnext/accounts/report/asset_depreciation_ledger, up
 Payment Entry party read check (payment_entry.get_outstanding_reference_documents, upstream PR #62239 port, MR !13778)
 - frappe.flags.ignore_permissions skips the party read check (Payment Request
   create_payment_entry sets it); the port's -Xtheirs condition dropped the flag  -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
+
+Numbered autoname (erpnext/accounts/utils.py get_autoname_with_number, upstream PR #62188 port, MR !13774)
+- title capped at 100 chars and an optional ``suffix`` placed before the company abbr;
+  the port replaced the parts list with upstream's and dropped both               -> HERE (TestDokosAutonameWithNumber)
 """
 
 import ast
@@ -12411,3 +12415,18 @@ class TestDokosOutstandingReferencesIgnorePermissions(ERPNextTestSuite):
 			with contextlib.suppress(Exception):
 				payment_entry.get_outstanding_reference_documents(dict(args))
 			has_permission.assert_not_called()
+
+
+class TestDokosAutonameWithNumber(ERPNextTestSuite):
+	"""get_autoname_with_number keeps the dokos title cap and suffix (MR !13774)."""
+
+	def test_title_capped_and_suffix_before_abbr(self):
+		from erpnext.accounts.utils import get_autoname_with_number
+
+		with patch("frappe.get_cached_value", return_value="_TC"):
+			self.assertEqual(
+				get_autoname_with_number("10", "x" * 150, "_Test Company"), f"10 - {'x' * 100} - _TC"
+			)
+			self.assertEqual(
+				get_autoname_with_number(None, "Title", "_Test Company", suffix="SFX"), "Title - SFX - _TC"
+			)

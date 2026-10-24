@@ -1618,7 +1618,11 @@ def get_autoname_with_number(number_value, doc_title, company, suffix=None):  # 
 	if not company_abbr:
 		frappe.throw(_("Company {0} does not exist or has no abbreviation").format(company))
 
-	parts = [doc_title.strip(), company_abbr]
+	# @dokos: title capped at 100 chars and optional suffix before the abbr (c1d91fc3b29)
+	parts = [doc_title.strip()[:100], company_abbr]
+
+	if suffix:  # @dokos
+		parts.insert(-1, suffix)  # @dokos
 
 	if cstr(number_value).strip():
 		parts.insert(0, cstr(number_value).strip())
