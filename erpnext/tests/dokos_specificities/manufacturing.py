@@ -10,6 +10,7 @@ import inspect
 import re
 import textwrap
 from pathlib import Path
+from typing import ClassVar
 
 import frappe
 
@@ -145,6 +146,42 @@ class TestDokosQuickCompleteForQuantity(ERPNextTestSuite):
 		passed = {kw.arg for kw in call.keywords}
 
 		self.assertIn("auto_submit", passed, "@dokos: the one-click endpoint must still auto-submit")
+
+
+class TestDokosJobCardOperatorTestsKept(ERPNextTestSuite):
+	"""@dokos: the behavioural tests of the operator dashboard endpoints stay in test_job_card.py.
+
+	They sit in an upstream test file, so a port that conflicts there loses them silently:
+	MR !13744 (PR #61589) resolved its test_job_card.py conflict with -Xtheirs and pasted the
+	upstream workstation status test over all of them. The endpoints still worked, but nothing
+	covered the stock rollback, the transfer preview or the quick-complete time logic anymore.
+	"""
+
+	DOKOS_TESTS: ClassVar[tuple[str, ...]] = (
+		"test_quick_transfer_job_card_keeps_draft_on_insufficient_stock",
+		"test_transfer_preview_reports_shortfall_without_creating_entries",
+		"test_quick_complete_logs_the_actual_time",
+		"test_quick_complete_logs_only_the_time_not_yet_recorded",
+		"test_quick_complete_refuses_less_than_the_recorded_time",
+		"test_quick_complete_closes_a_running_timer_on_the_actual_time",
+	)
+
+	def test_dokos_tests_are_still_defined(self):
+		path = Path(
+			frappe.get_app_path("erpnext", "manufacturing", "doctype", "job_card", "test_job_card.py")
+		)
+		tree = ast.parse(path.read_text())
+		test_class = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestJobCard"
+		)
+		defined = {node.name for node in test_class.body if isinstance(node, ast.FunctionDef)}
+
+		missing = [name for name in self.DOKOS_TESTS if name not in defined]
+		self.assertFalse(
+			missing,
+			f"@dokos: TestJobCard lost {missing} -- a port probably resolved a "
+			"test_job_card.py conflict to the upstream side; restore them",
+		)
 
 
 class TestDokosJobCardWorkingHoursAlignment(ERPNextTestSuite):
