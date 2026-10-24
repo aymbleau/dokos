@@ -159,6 +159,27 @@ erpnext.sales_common = {
 					},
 				];
 
+				// @dokos: the net margin differs from the gross profit only when labour lines carry overheads
+				if (flt(frm.doc.net_margin) !== flt(frm.doc.contribution_margin)) {
+					const net_margin = flt(frm.doc.net_margin);
+					const net_pct = flt(frm.doc.net_margin_percentage);
+					kpis.push(
+						{
+							label: __("Net Margin"),
+							value: erpnext.dokos.ui.format_money(
+								net_margin,
+								erpnext.get_currency(frm.doc.company)
+							),
+							tone: net_margin < 0 ? "red" : null,
+						},
+						{
+							label: __("Net Margin %"),
+							value: percent(net_pct),
+							tone: net_pct < 0 ? "red" : null,
+						}
+					);
+				}
+
 				// Remove any previously rendered section before re-drawing
 				frm.dashboard.stats_area_row.find(".selling-profit-margin-cards").remove();
 
@@ -712,6 +733,16 @@ erpnext.sales_common = {
 				this.set_base_unit_cost_price(doc, cdt, cdn);
 			}
 
+			activity_cost_rate(doc, cdt, cdn) {
+				// @dokos
+				this.set_base_unit_cost_price(doc, cdt, cdn);
+			}
+
+			overhead_rate(doc, cdt, cdn) {
+				// @dokos
+				this.set_gross_profit(locals[cdt][cdn]);
+			}
+
 			gross_profit(doc, cdt, cdn) {
 				// @dokos
 				const item = locals[cdt][cdn];
@@ -809,6 +840,7 @@ erpnext.sales_common = {
 					"Valuation Rate": "valuation_rate",
 					"Last Purchase Rate": "last_purchase_rate",
 					"Supplier Cost Price": "supplier_unit_cost_price",
+					"Activity Cost": "activity_cost_rate", // @dokos
 				};
 
 				const calculation_field =
@@ -853,6 +885,17 @@ erpnext.sales_common = {
 					? (rate / item.unit_cost_price - 1) * 100.0
 					: 0.0;
 				item.markup_percentage = rate ? ((rate - item.unit_cost_price) / rate) * 100.0 : 0.0;
+				if (frappe.meta.has_field(item.doctype, "overhead_amount")) {
+					// @dokos: mirror selling_controller.set_gross_profit() — overheads on labour lines only
+					item.overhead_amount =
+						item.gross_profit_calculation_rule === "Activity Cost"
+							? flt(
+									flt(item.overhead_rate) * flt(item.stock_qty),
+									precision("overhead_amount", item)
+							  )
+							: 0.0;
+					refresh_field("overhead_amount", item.name, "items");
+				}
 				refresh_field("gross_profit", item.name, "items");
 				refresh_field("gross_profit_percentage", item.name, "items");
 				refresh_field("markup_percentage", item.name, "items");
@@ -883,6 +926,26 @@ erpnext.sales_common = {
 				frm.doc.markup_percentage = total_selling_amount
 					? flt(((total_selling_amount - total_cost) / total_selling_amount) * 100.0)
 					: 0.0;
+
+				if (frappe.meta.has_field(frm.doc.doctype, "net_margin")) {
+					// @dokos: mirror selling_controller.set_contribution_and_net_margins()
+					const total_overhead = (frm.doc.items || []).reduce(
+						(sum, item) => sum + flt(item.overhead_amount),
+						0
+					);
+					const share_of_price = (margin) =>
+						total_selling_amount ? flt((margin / total_selling_amount) * 100.0) : 0.0;
+					frm.doc.contribution_margin = flt(total_selling_amount - total_cost);
+					frm.doc.contribution_margin_percentage = share_of_price(frm.doc.contribution_margin);
+					frm.doc.net_margin = flt(frm.doc.contribution_margin - total_overhead);
+					frm.doc.net_margin_percentage = share_of_price(frm.doc.net_margin);
+					frm.refresh_fields([
+						"contribution_margin",
+						"contribution_margin_percentage",
+						"net_margin",
+						"net_margin_percentage",
+					]);
+				}
 
 				this.render_profit_margin_cards();
 			}

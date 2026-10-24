@@ -110,7 +110,7 @@ class Item(Document):
 		end_of_life: DF.Date | None
 		grant_commission: DF.Check
 		gross_profit_calculation_rule: DF.Literal[
-			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price"
+			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price", "Activity Cost", "Manual"
 		]
 		has_batch_no: DF.Check
 		has_expiry_date: DF.Check

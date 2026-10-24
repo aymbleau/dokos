@@ -15,6 +15,7 @@ class QuotationItem(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		activity_cost_rate: DF.Currency
 		actual_qty: DF.Float
 		additional_costs_amount: DF.Currency
 		additional_costs_percentage: DF.Percent
@@ -41,7 +42,7 @@ class QuotationItem(Document):
 		grant_commission: DF.Check
 		gross_profit: DF.Currency
 		gross_profit_calculation_rule: DF.Literal[
-			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price"
+			"Valuation Rate", "Last Purchase Rate", "Supplier Cost Price", "Activity Cost", "Manual"
 		]
 		gross_profit_percentage: DF.Percent
 		has_alternative_item: DF.Check
@@ -63,6 +64,8 @@ class QuotationItem(Document):
 		net_amount: DF.Currency
 		net_rate: DF.Currency
 		ordered_qty: DF.Float
+		overhead_amount: DF.Currency
+		overhead_rate: DF.Currency
 		page_break: DF.Check
 		parent: DF.Data
 		parentfield: DF.Data
