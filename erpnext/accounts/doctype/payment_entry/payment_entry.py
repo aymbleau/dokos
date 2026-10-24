@@ -2550,7 +2550,8 @@ def get_outstanding_reference_documents(args: str | dict, validate: bool = False
 	if args.get("party_type") == "Member":
 		return
 
-	if args.get("party_type") and args.get("party"):
+	# @dokos: frappe.flags.ignore_permissions skips the party check (3fcddaac805)
+	if args.get("party_type") and args.get("party") and not frappe.flags.ignore_permissions:
 		party_to_check = None if has_ignored_field("Payment Entry", args["party_type"]) else args["party"]
 		frappe.has_permission(args["party_type"], "read", party_to_check, throw=True)
 
