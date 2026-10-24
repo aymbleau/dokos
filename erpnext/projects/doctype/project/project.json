@@ -42,6 +42,9 @@
   "company",
   "column_break_accounting",
   "cost_center",
+  "cost_estimate_section",
+  "cost_estimate",
+  "cost_by_type_html",
   "project_details",
   "estimated_costing",
   "total_costing_amount",
@@ -287,6 +290,23 @@
    "read_only": 1
   },
   {
+   "fieldname": "cost_estimate_section",
+   "fieldtype": "Section Break",
+   "label": "Cost Estimate"
+  },
+  {
+   "description": "Estimated cost of the job by cost type. A project made from a sales order gets it from the order lines.",
+   "fieldname": "cost_estimate",
+   "fieldtype": "Table",
+   "label": "Cost Estimate",
+   "options": "Project Cost Estimate"
+  },
+  {
+   "fieldname": "cost_by_type_html",
+   "fieldtype": "HTML",
+   "label": "Estimate vs Actual"
+  },
+  {
    "fieldname": "project_details",
    "fieldtype": "Section Break",
    "label": "Costing and Billing",
@@ -299,7 +319,9 @@
    "label": "Estimated Cost",
    "oldfieldname": "project_value",
    "oldfieldtype": "Currency",
-   "options": "Company:company:default_currency"
+   "options": "Company:company:default_currency",
+   "description": "Total of the cost estimate when it has rows",
+   "read_only_depends_on": "eval:(doc.cost_estimate || []).length"
   },
   {
    "fieldname": "total_costing_amount",
@@ -531,7 +553,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-10-15 12:00:00.000000",
+ "modified": "2026-10-24 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",

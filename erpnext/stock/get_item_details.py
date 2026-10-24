@@ -2185,7 +2185,7 @@ def get_activity_cost_rate(out: frappe._dict, company: str | None = None) -> dic
 	The hourly rate is the costing rate of the default Activity Cost (no employee) of the
 	item's activity type, else the costing rate of the Activity Type. The hourly overhead is
 	the overhead rate of the company. Both are converted from hours to the stock unit of the
-	item (e.g. x 7 for a "Day" of 7 hours).
+	item (e.g. x 7 for a "Day" of 7 working hours, see `get_hours_per_stock_unit`).
 	"""
 	no_rate = {"activity_cost_rate": 0.0, "overhead_rate": 0.0}
 	activity_type = frappe.get_cached_value("Item", out.get("item_code"), "activity_type")
@@ -2196,7 +2196,7 @@ def get_activity_cost_rate(out: frappe._dict, company: str | None = None) -> dic
 		"Activity Cost", {"activity_type": activity_type, "employee": ("is", "not set")}, "costing_rate"
 	) or frappe.get_cached_value("Activity Type", activity_type, "costing_rate")
 
-	hours_per_unit = get_hours_per_stock_unit(out.get("stock_uom"))
+	hours_per_unit = get_hours_per_stock_unit(out.get("stock_uom"), company)
 	if not hours_per_unit:
 		if out.get("gross_profit_calculation_rule") == ACTIVITY_COST_RULE:
 			frappe.msgprint(
@@ -2218,12 +2218,26 @@ def get_activity_cost_rate(out: frappe._dict, company: str | None = None) -> dic
 
 
 # @dokos
-def get_hours_per_stock_unit(stock_uom: str | None) -> float:
-	"""Hours in one stock unit, or 0 when the unit has no conversion to hours."""
+def get_hours_per_stock_unit(stock_uom: str | None, company: str | None = None) -> float:
+	"""Hours in one stock unit, or 0 when the unit has no conversion to hours.
+
+	The working time units of the company come first (e.g. a "Day" of 7 working hours).
+	Other units use the UOM conversion factors, where a "Day" counts 24 hours.
+	"""
 	from erpnext.stock.doctype.item.item import get_uom_conv_factor
 
 	if not stock_uom:
 		return 0.0
+
+	if company:
+		working_hours = frappe.db.get_value(
+			"Working Time Unit",
+			{"parenttype": "Company", "parent": company, "uom": stock_uom},
+			"hours",
+		)
+		if working_hours:
+			return flt(working_hours)
+
 	return flt(get_uom_conv_factor(stock_uom, HOUR_UOM))
 
 

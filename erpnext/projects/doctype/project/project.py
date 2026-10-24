@@ -32,6 +32,8 @@ PORTAL_LIST_FIELDS = ["name", "project_name", "status", "percent_complete", "_as
 
 CONSUMPTION_VOUCHER_TYPES = ("Stock Entry", "Delivery Note", "Sales Invoice")
 
+COST_TYPES = ("Materials", "Labour", "Subcontracting", "Expenses", "Overhead")  # @dokos
+
 LANDED_COST_RECEIPT_ITEMS = (
 	"Purchase Receipt Item",
 	"Purchase Invoice Item",
@@ -49,6 +51,9 @@ class Project(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		from erpnext.projects.doctype.project_cost_estimate.project_cost_estimate import (
+			ProjectCostEstimate,
+		)
 		from erpnext.projects.doctype.project_user.project_user import ProjectUser
 
 		actual_end_date: DF.Date | None
@@ -58,6 +63,7 @@ class Project(Document):
 		company: DF.Link | None
 		copied_from: DF.Data | None
 		cost_center: DF.Link | None
+		cost_estimate: DF.Table[ProjectCostEstimate]
 		customer: DF.Link | None
 		daily_time_to_send: DF.Time | None
 		day_to_send: DF.Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -107,6 +113,7 @@ class Project(Document):
 			.orderby("total_hours", order=frappe.qb.desc)
 			.run(as_dict=True),
 		)
+		self.set_onload("cost_by_type", self.get_cost_by_type())  # @dokos
 
 	def before_print(self, settings=None):
 		self.onload()
@@ -116,6 +123,7 @@ class Project(Document):
 		if not self.is_new():
 			self.control_access_for_project_users()
 		self.send_welcome_email()
+		self.set_estimated_costing()  # @dokos
 		self.update_costing()
 		self.update_percent_complete()
 		self.validate_from_to_dates("expected_start_date", "expected_end_date")
@@ -398,6 +406,53 @@ class Project(Document):
 			100 if task.status in ("Completed", "Cancelled") else flt(task.progress) for task in tasks
 		]
 		return sum(p * w for p, w in zip(progress, weights, strict=True)) / sum(weights)
+
+	def get_cost_by_type(self) -> list[dict]:
+		"""@dokos: estimated and actual hours and cost of the project by cost type, in company currency.
+
+		The actual costs come from the totals kept on the project:
+		- Labour: cost and hours of the timesheets;
+		- Overhead: timesheet hours x the company overhead rate;
+		- Materials: stock consumed by the project;
+		- Subcontracting: purchase invoices of non-stock items (stock items count when consumed);
+		- Expenses: expense claims, when the HR app is installed.
+		"""
+		hours = flt(self.actual_time)
+		overhead_rate = (
+			flt(frappe.get_cached_value("Company", self.company, "overhead_rate_per_hour"))
+			if self.company
+			else 0.0
+		)
+		actual = {
+			"Materials": (0.0, flt(self.total_consumed_material_cost)),
+			"Labour": (hours, flt(self.total_costing_amount)),
+			"Subcontracting": (0.0, flt(self.total_purchase_cost)),
+			"Expenses": (0.0, flt(self.get("total_expense_claim"))),
+			"Overhead": (0.0, hours * overhead_rate),
+		}
+
+		rows = []
+		for cost_type in COST_TYPES:
+			estimate = [row for row in self.cost_estimate if row.cost_type == cost_type]
+			actual_hours, actual_amount = actual[cost_type]
+			row = {
+				"cost_type": cost_type,
+				"estimated_hours": sum(flt(row.estimated_hours) for row in estimate),
+				"estimated_amount": sum(flt(row.estimated_amount) for row in estimate),
+				"actual_hours": actual_hours,
+				"actual_amount": actual_amount,
+			}
+			if estimate or actual_hours or actual_amount:
+				rows.append(row)
+		return rows
+
+	def set_estimated_costing(self):
+		"""@dokos: the estimated cost is the total of the cost estimate, when it has rows."""
+		if self.cost_estimate:
+			self.estimated_costing = flt(
+				sum(flt(row.estimated_amount) for row in self.cost_estimate),
+				self.precision("estimated_costing"),
+			)
 
 	def update_costing(self):
 		from frappe.query_builder.functions import Max, Min, Sum

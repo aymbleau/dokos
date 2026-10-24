@@ -1267,6 +1267,29 @@ class TestActivityCostRule(ERPNextTestSuite):
 	def test_no_rate_without_activity_type(self):
 		self.assertEqual(activity_cost_rate("_Test Non Stock Item", "Nos"), 0)
 
+	def test_a_day_counts_24_hours_without_working_time_unit(self):
+		item = make_service_item("_Test Service per Day", "Day")
+
+		# The UOM conversion goes through seconds: 24.0002 hours
+		self.assertAlmostEqual(activity_cost_rate(item, "Day", COMPANY), 30 * 24, delta=0.01)
+
+	def test_a_day_counts_the_company_working_hours(self):
+		item = make_service_item("_Test Service per Day", "Day")
+		add_working_time_unit(self, "Day", 7)
+		frappe.db.set_value("Company", COMPANY, "overhead_rate_per_hour", 25)
+
+		rates = get_activity_cost_rate(frappe._dict(item_code=item, stock_uom="Day"), COMPANY)
+
+		self.assertEqual(rates["activity_cost_rate"], 30 * 7)
+		self.assertEqual(rates["overhead_rate"], 25 * 7)
+
+	def test_a_unit_appears_once_in_the_working_time_units(self):
+		company = frappe.get_doc("Company", COMPANY)
+		company.append("working_time_units", {"uom": "Day", "hours": 7})
+		company.append("working_time_units", {"uom": "Day", "hours": 8})
+
+		self.assertRaises(frappe.ValidationError, company.validate_working_time_units)
+
 
 def make_service_item(item_code, stock_uom):
 	return make_item(
@@ -1275,10 +1298,25 @@ def make_service_item(item_code, stock_uom):
 	).name
 
 
-def activity_cost_rate(item_code, stock_uom):
-	return get_activity_cost_rate(frappe._dict(item_code=item_code, stock_uom=stock_uom))[
+def activity_cost_rate(item_code, stock_uom, company=None):
+	return get_activity_cost_rate(frappe._dict(item_code=item_code, stock_uom=stock_uom), company)[
 		"activity_cost_rate"
 	]
+
+
+def add_working_time_unit(test, uom, hours):
+	row = frappe.get_doc(
+		{
+			"doctype": "Working Time Unit",
+			"parenttype": "Company",
+			"parent": COMPANY,
+			"parentfield": "working_time_units",
+			"uom": uom,
+			"hours": hours,
+		}
+	)
+	row.db_insert()
+	test.addCleanup(frappe.db.delete, "Working Time Unit", {"name": row.name})
 
 
 # ---------------------------------------------------------------------------
