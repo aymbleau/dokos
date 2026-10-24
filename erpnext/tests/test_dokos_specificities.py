@@ -253,6 +253,9 @@ CRM / i18n
   link_doctype/link_name, not upstream's reference_doctype (PR #59891) -> HERE (TestDokosTodaysEventReopensViaEventLinks)
 - Call Log add_call_summary_and_call_type keeps call_type optional (commit 0ae09327551); the PR
   #60031 port (MR !13397) -Xtheirs conflict made it required -> HERE (TestDokosCallSummaryWithoutCallType)
+- Contact Us send_message defaults the subject to "Website Query" in the system language
+  (commit ad28a30a83c); the PR #61747 port (MR !13817) -Xtheirs conflict dropped it
+                                                            -> HERE (TestDokosContactUsDefaultSubject)
 - Tests converting a Lead set customer_group explicitly: the dokos default Customer Group is a
   group node, which Customer refuses (dropped by the PR #60279 port's test re-import, MR !12689)
                                                             -> inline # @dokos in crm/doctype/lead/test_lead.py,
@@ -1254,6 +1257,7 @@ from erpnext.tests.dokos_specificities.controllers import (
 from erpnext.tests.dokos_specificities.crm import (
 	TestDokosAppointmentEventParticipants,
 	TestDokosCallSummaryWithoutCallType,
+	TestDokosContactUsDefaultSubject,
 	TestDokosContractGetContractTemplate,
 	TestDokosCrmActivitiesTemplateEscaping,
 	TestDokosLinkOpenEventsUsesReference,

@@ -372,3 +372,26 @@ class TestDokosContractGetContractTemplate(ERPNextTestSuite):
 		self.assertEqual(result["contract_terms"], "Party: Acme")
 		self.assertEqual(result["requires_fulfilment"], 1)
 		self.assertEqual([term.requirement for term in result["fulfilment_terms"]], ["Deliver"])
+
+
+class TestDokosContactUsDefaultSubject(ERPNextTestSuite):
+	"""A Contact Us message without a subject still files an Opportunity titled "Website Query"
+	in the system language (commit ad28a30a83c). The PR #61747 port (MR !13817) resolved a
+	conflict with -Xtheirs and dropped the default, so the CRM path got a None subject."""
+
+	def test_opportunity_gets_the_translated_default_subject(self):
+		from frappe import _
+
+		from erpnext.templates.utils import send_message
+
+		frappe.db.set_single_value("Contact Us Settings", "is_disabled", 0)
+		frappe.db.set_single_value("CRM Settings", "enable_opportunity_creation_from_contact_us", 1)
+		self.addCleanup(frappe.db.set_default, "company", frappe.db.get_default("company"))
+		frappe.db.set_default("company", "_Test Company")
+		sender = f"_test_dokos_subject_{frappe.generate_hash(length=6)}@example.com"
+
+		send_message(sender, "Need a quote")
+
+		system_language = frappe.db.get_single_value("System Settings", "language")
+		title = frappe.db.get_value("Opportunity", {"contact_email": sender}, "title")
+		self.assertEqual(title, _("Website Query", system_language))

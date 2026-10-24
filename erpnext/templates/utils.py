@@ -18,6 +18,10 @@ def send_message(sender: str, message: str, subject: str | None = None):
 	if frappe.get_single_value("Contact Us Settings", "is_disabled"):
 		return
 
+	# @dokos: default the subject in the system language before the CRM path uses it (ad28a30a83c)
+	system_language = frappe.db.get_single_value("System Settings", "language")
+	subject = subject or _("Website Query", system_language)
+
 	website_send_message(sender, message, subject)
 	sender = validate_email_address(sender, throw=True)
 
