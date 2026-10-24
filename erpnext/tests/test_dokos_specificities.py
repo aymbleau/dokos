@@ -884,6 +884,8 @@ Regional / France (PCG statements — bilan & balance générale)
   override calls __wrapped__ (calling execute() would recurse)
                                                              -> HERE (TestDokosFrenchTrialBalance)
 - The balance générale stays flat, ordered by account number -> HERE (TestDokosFrenchTrialBalance)
+- Restricted users' live fallback of the trial balance snapshot (PR #61748) applies the
+  French presentation once                                   -> HERE (TestDokosFrenchTrialBalance)
 - Signatures consolidated_trial_balance imports are frozen   -> HERE (TestDokosFrenchTrialBalance)
 - Upstream group subtotals are compensated (pinned, not fixed; France is flat so it is
   not exposed)                                               -> HERE (TestDokosFrenchTrialBalance)
