@@ -154,3 +154,29 @@ class TestDokosAssetTestHelpersResolve(ERPNextTestSuite):
 			sorted(called - bound),
 			"test_asset calls helpers it no longer defines or imports (a port replaced them)",
 		)
+
+
+class TestDokosFinancialRatiosTestSetup(ERPNextTestSuite):
+	"""@dokos: TestFinancialRatios.setUp wipes the _Test Company ledger, because the report
+	adds up the whole company ledger and rows left by other test classes skew the ratios
+	(dokos!10649). The upstream PR #61490 port (MR !13756, -Xtheirs) dropped the call from
+	setUp and kept the method, so the ratio tests that check exact values fail on a
+	shared test site. This guards that setUp still calls it."""
+
+	def test_setup_wipes_company_ledger(self):
+		from erpnext.accounts.report.financial_ratios.test_financial_ratios import TestFinancialRatios
+
+		tree = ast.parse(inspect.getsource(TestFinancialRatios.setUp).lstrip())
+		called = {
+			node.func.attr
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call)
+			and isinstance(node.func, ast.Attribute)
+			and isinstance(node.func.value, ast.Name)
+			and node.func.value.id == "self"
+		}
+		self.assertIn(
+			"clear_old_entries",
+			called,
+			"TestFinancialRatios.setUp no longer wipes the _Test Company ledger (a port dropped the call)",
+		)

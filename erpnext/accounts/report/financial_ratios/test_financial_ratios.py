@@ -20,6 +20,10 @@ class TestFinancialRatios(ERPNextTestSuite):
 	def setUp(self):
 		self.company = "_Test Company"
 		self.abbr = "_TC"
+		# @dokos: the report aggregates the whole company ledger, so wipe transactional
+		# rows leaked by other test classes that also use _Test Company; otherwise
+		# their revenue/asset balances skew the computed ratios (dokos!10649).
+		self.clear_old_entries()
 
 	def clear_old_entries(self):  # @dokos
 		doctype_list = [
