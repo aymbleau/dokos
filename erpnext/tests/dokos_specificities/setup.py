@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
 """Dokos regression guards — setup (removed transaction deletion record, default UOM,
-default-warehouse lookup, Company regional validation).
+default-warehouse lookup, Company regional validation, Customer Group role profile sync).
 
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
@@ -9,6 +9,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import ast
 import inspect
 import textwrap
+from unittest.mock import patch
 
 import frappe
 
@@ -328,3 +329,42 @@ class TestDokosStoresWarehouseHelper(ERPNextTestSuite):
 				"get_stores_warehouse — a bare translated lookup misses the warehouse whenever the "
 				"reading session's language differs from the one that created it.",
 			)
+
+
+class TestDokosCustomerGroupRoleSync(ERPNextTestSuite):
+	"""@dokos: saving a Customer Group pushes its portal role profile to the users of its
+	customers (``CustomerGroup.update_user_role`` -> ``portal.utils.update_role_for_users``).
+
+	The code is untagged in the controller body. The PR #60309 port resolved the import-line
+	conflict to the upstream side, which dropped the ``update_role_for_users`` import while
+	``update_user_role`` still calls it: every save of a group with active customers then
+	raised a NameError in ``on_update``."""
+
+	def test_update_user_role_enqueues_the_portal_role_sync(self):
+		from erpnext.portal.utils import update_role_for_users
+		from erpnext.setup.doctype.customer_group.customer_group import CustomerGroup
+
+		group = frappe._dict(name="_Test Dokos Role Group", role_profile_name="_Test Role Profile")
+		customers = [frappe._dict(name="_Test Dokos Role Customer", role_profile_name=None)]
+		get_all = frappe.get_all
+
+		def customers_of_the_group(doctype, *args, **kwargs):
+			filters = kwargs.get("filters") or {}
+			if doctype == "Customer" and filters.get("customer_group") == group.name:
+				return customers
+			return get_all(doctype, *args, **kwargs)
+
+		with (
+			patch("frappe.get_all", side_effect=customers_of_the_group),
+			patch("frappe.enqueue") as enqueue,
+		):
+			CustomerGroup.update_user_role(group)
+
+		enqueue.assert_called_once()
+		self.assertIs(
+			enqueue.call_args.args[0],
+			update_role_for_users,
+			"@dokos: CustomerGroup.update_user_role must enqueue portal.utils.update_role_for_users "
+			"— keep its import in customer_group.py.",
+		)
+		self.assertEqual(enqueue.call_args.kwargs["docname"], "_Test Dokos Role Customer")
