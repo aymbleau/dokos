@@ -204,48 +204,59 @@ class TestDunning(ERPNextTestSuite):
 		self.assertEqual(updated_dunning.overdue_payments[1].sales_invoice, si2.name)
 		self.assertEqual(updated_dunning.overdue_payments[1].outstanding, si2.outstanding_amount)
 
-	def test_fetch_overdue_payments_with_args(self):
-		"""
-		The multi-select "Fetch Overdue Payments" flow calls `map_docs` with an args dict
-		(setter values + `filtered_children`). Guard that this no longer raises a
-		FrappeTypeError and that `filtered_children` limits the mapped rows.
-		"""
-		si1 = create_sales_invoice_against_cost_center(
-			posting_date=add_days(today(), -1 * 6),
-			qty=1,
-			rate=100,
+	def test_fetch_overdue_payments_with_dialog_args(self):
+		create_payment_terms_template_for_dunning()
+		invoice = create_sales_invoice_against_cost_center(
+			posting_date=add_days(today(), -15), qty=1, rate=100, do_not_submit=True
 		)
-		si2 = create_sales_invoice_against_cost_center(
-			posting_date=add_days(today(), -1 * 6),
-			qty=1,
-			rate=300,
-		)
-
+		invoice.payment_terms_template = "_Test 50-50 for Dunning"
+		invoice.submit()
 		method = "erpnext.accounts.doctype.sales_invoice.mapper.create_dunning"
 
-		# Passing an args dict (as the dialog does) must not raise and should map both invoices.
-		dunning = create_dunning_from_sales_invoice(si1.name)
-		dunning.overdue_payments = []
-		updated_dunning = mapper.map_docs(
-			method,
-			json.dumps([si1.name, si2.name]),
-			dunning,
-			json.dumps({"customer": si1.customer, "filtered_children": []}),
-		)
-		self.assertEqual(len(updated_dunning.overdue_payments), 2)
+		for selected in ([], [invoice.payment_schedule[1].name]):
+			with self.subTest(selected=selected):
+				dunning = mapper.map_docs(
+					method,
+					[invoice.name],
+					{"doctype": "Dunning", "company": invoice.company},
+					args={
+						"customer": invoice.customer,
+						"allow_child_item_selection": int(bool(selected)),
+						"filtered_children": selected,
+					},
+				)
+				self.assertEqual(
+					[row.payment_schedule for row in dunning.overdue_payments],
+					selected or [row.name for row in invoice.payment_schedule],
+				)
+				self.assertEqual(dunning.total_outstanding, 50 if selected else 100)
 
-		# With a specific selection, only the selected payment schedule row is mapped.
-		selected_row = si1.payment_schedule[0].name
-		dunning = create_dunning_from_sales_invoice(si1.name)
-		dunning.overdue_payments = []
-		updated_dunning = mapper.map_docs(
-			method,
-			json.dumps([si1.name, si2.name]),
-			dunning,
-			json.dumps({"filtered_children": [selected_row]}),
+		with self.set_user("Guest"):
+			with self.assertRaises(frappe.PermissionError):
+				mapper.map_docs(
+					method,
+					[invoice.name],
+					{"doctype": "Dunning", "company": invoice.company},
+					args={"customer": invoice.customer, "filtered_children": []},
+				)
+
+	def test_fetch_overdue_payments_with_positional_ignore_permissions(self):
+		invoice = create_sales_invoice_against_cost_center(
+			posting_date=add_days(today(), -15), qty=1, rate=100
 		)
-		self.assertEqual(len(updated_dunning.overdue_payments), 1)
-		self.assertEqual(updated_dunning.overdue_payments[0].payment_schedule, selected_row)
+
+		for ignore_permissions in (False, True):
+			with self.subTest(ignore_permissions=ignore_permissions):
+				dunning = create_dunning_from_sales_invoice(invoice.name, None, ignore_permissions)
+				self.assertEqual(dunning.overdue_payments[0].sales_invoice, invoice.name)
+				self.assertEqual(dunning.total_outstanding, 100)
+
+		with self.set_user("Guest"):
+			# Ignoring mapper permissions does not bypass Customer permissions during validation.
+			for ignore_permissions in (False, True):
+				with self.subTest(ignore_permissions=ignore_permissions):
+					with self.assertRaises(frappe.PermissionError):
+						create_dunning_from_sales_invoice(invoice.name, None, ignore_permissions)
 
 	def test_dunning_and_payment_against_partially_due_invoice(self):
 		"""
