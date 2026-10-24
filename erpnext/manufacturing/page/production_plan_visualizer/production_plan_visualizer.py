@@ -5,6 +5,9 @@ from frappe.utils import flt
 from erpnext.manufacturing.doctype.production_plan.services.sub_assembly_queries import (
 	get_subcontracted_received_qty,
 )
+from erpnext.manufacturing.report.production_plan_summary.production_plan_summary import (
+	get_produced_and_pending_qty,
+)
 
 
 @frappe.whitelist()
