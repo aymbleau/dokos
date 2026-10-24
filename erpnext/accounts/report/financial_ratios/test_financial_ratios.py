@@ -2,6 +2,7 @@
 # MIT License. See license.txt
 
 import frappe
+from frappe import qb  # @dokos
 from frappe.utils import add_days, today
 
 from erpnext.accounts.doctype.account.test_account import create_account
@@ -14,35 +15,37 @@ from erpnext.accounts.report.financial_ratios.financial_ratios import (
 from erpnext.accounts.report.financial_statements import get_period_list
 from erpnext.tests.utils import ERPNextTestSuite
 
-COMPANY = "_Test Company Financial Ratios"
-ABBR = "_TCFR"
-
 
 class TestFinancialRatios(ERPNextTestSuite):
 	def setUp(self):
-		self.create_company()
+		self.company = "_Test Company"
+		self.abbr = "_TC"
+		# @dokos: the report aggregates the whole company ledger, so wipe transactional
+		# rows leaked by other test classes that also use _Test Company; otherwise
+		# their revenue/asset balances skew the computed ratios (dokos!10649).
+		self.clear_old_entries()
 		# The report matches the group accounts by their account_type, which the
 		# standard chart of accounts does not set on group accounts by default.
 		self.set_account_type("Fixed Assets", "Fixed Asset")
 		self.set_account_type("Direct Income", "Direct Income")
 
-	def create_company(self):
-		if frappe.db.exists("Company", COMPANY):
-			return
-		frappe.get_doc(
-			{
-				"doctype": "Company",
-				"company_name": COMPANY,
-				"abbr": ABBR,
-				"country": "India",
-				"default_currency": "INR",
-				"create_chart_of_accounts_based_on": "Standard Template",
-				"chart_of_accounts": "Standard",
-			}
-		).insert()
+	def clear_old_entries(self):  # @dokos
+		doctype_list = [
+			"Sales Invoice",
+			"Purchase Invoice",
+			"Journal Entry",
+			"Payment Entry",
+			"GL Entry",
+			"Payment Ledger Entry",
+			"Stock Entry",
+			"Stock Ledger Entry",
+			"Delivery Note",
+		]
+		for doctype in doctype_list:
+			qb.from_(qb.DocType(doctype)).delete().where(qb.DocType(doctype).company == self.company).run()
 
 	def set_account_type(self, account_name, account_type):
-		frappe.db.set_value("Account", f"{account_name} - {ABBR}", "account_type", account_type)
+		frappe.db.set_value("Account", f"{account_name} - {self.abbr}", "account_type", account_type)
 
 	def test_fixed_asset_turnover_uses_net_fixed_assets(self):
 		# Acquire a fixed asset worth 10,000 funded by equity.
@@ -117,6 +120,7 @@ class TestFinancialRatios(ERPNextTestSuite):
 				"cost_center": f"Main - {self.abbr}",
 				"closing_account_head": f"Capital Stock - {self.abbr}",
 				"remarks": "test",
+				"accounting_journal_for_closing_voucher": self.get_closing_journal(),  # @dokos
 			}
 		)
 		period_closing_voucher.submit()
@@ -148,6 +152,20 @@ class TestFinancialRatios(ERPNextTestSuite):
 
 		self.assertEqual(average_debtors() - before, 4000)
 
+	def get_closing_journal(self):  # @dokos
+		# @dokos: a Period Closing Voucher requires an accounting journal. Built here rather than
+		# imported from test_period_closing_voucher, whose import chain hits the sales order mapper cycle.
+		journal = frappe.new_doc("Accounting Journal")
+		journal.update(
+			{
+				"company": self.company,
+				"journal_code": "OD",
+				"journal_name": "Miscellaneous Operation",
+				"type": "Miscellaneous",
+			}
+		)
+		return journal.insert(ignore_if_duplicate=True).name
+
 	def get_period_list(self, filters):
 		return get_period_list(
 			filters.from_fiscal_year,
@@ -159,6 +177,12 @@ class TestFinancialRatios(ERPNextTestSuite):
 			company=filters.company,
 		)
 
+	def get_total_income(self, filters):
+		period_list = self.get_period_list(filters)
+		income = get_gl_data(filters, period_list, [])[2]
+		root = next((row for row in income if row.get("account") and not row.get("parent_account")), {})
+		return root.get(period_list[0].key, 0)
+
 	def get_direct_expense(self):
 		filters = self.get_report_filters()
 		period_list = self.get_period_list(filters)
@@ -168,12 +192,6 @@ class TestFinancialRatios(ERPNextTestSuite):
 		update_balances(direct_expense, {}, "Direct Expense", year, expense, "Expense")
 		return direct_expense.get(year, 0)
 
-	def get_total_income(self, filters):
-		period_list = self.get_period_list(filters)
-		income = get_gl_data(filters, period_list, [])[2]
-		root = next((row for row in income if row.get("account") and not row.get("parent_account")), {})
-		return root.get(period_list[0].key, 0)
-
 	def get_report_filters(self):
 		active_fy = frappe.db.get_value(
 			"Fiscal Year",
@@ -182,7 +200,7 @@ class TestFinancialRatios(ERPNextTestSuite):
 			as_dict=True,
 		)
 		return frappe._dict(
-			company=COMPANY,
+			company=self.company,
 			from_fiscal_year=active_fy.name,
 			to_fiscal_year=active_fy.name,
 			period_start_date=active_fy.year_start_date,
@@ -194,15 +212,15 @@ class TestFinancialRatios(ERPNextTestSuite):
 	def make_group_with_ledger(self, group_name, parent_name, account_type, ledger_name):
 		create_account(
 			account_name=group_name,
-			parent_account=f"{parent_name} - {ABBR}",
+			parent_account=f"{parent_name} - {self.abbr}",
 			account_type=account_type,
 			is_group=1,
-			company=COMPANY,
+			company=self.company,
 		)
 		create_account(
 			account_name=ledger_name,
-			parent_account=f"{group_name} - {ABBR}",
-			company=COMPANY,
+			parent_account=f"{group_name} - {self.abbr}",
+			company=self.company,
 		)
 
 	def make_journal_entry(self, debit_account, credit_account, amount, posting_date=None, supplier=None):
@@ -216,7 +234,7 @@ class TestFinancialRatios(ERPNextTestSuite):
 			journal_entry.append(
 				"accounts",
 				{
-					"account": f"{account} - {ABBR}",
+					"account": f"{account} - {self.abbr}",
 					"debit_in_account_currency": debit,
 					"credit_in_account_currency": credit,
 					"party_type": "Supplier" if party else None,

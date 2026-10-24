@@ -92,7 +92,8 @@ def set_gl_entries_by_account(dimension_list, filters, account, gl_entries_by_ac
 	if filters.get("include_default_book_entries"):
 		gl_filters["company_fb"] = frappe.get_cached_value("Company", filters.company, "default_finance_book")
 
-	gl_entries = frappe.db.sql(
+	# dimension is a DocType name already checked by get_dimensions(); condition is built from it
+	gl_entries = frappe.db.sql(  # nosemgrep
 		"""
 		select
 			posting_date, account, {dimension}, debit, credit, is_opening, fiscal_year,

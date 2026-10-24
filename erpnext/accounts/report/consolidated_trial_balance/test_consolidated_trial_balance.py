@@ -54,7 +54,7 @@ class TestConsolidatedTrialBalance(ERPNextTestSuite):
 			return execute(filters)[1][-1]["closing_credit"]
 
 		group_total = total_closing_credit(["Parent Group Company India"])
-		expected_total = flt(100000 + 50000 + 1000 * self.exchange_rate)
+		expected_total = flt(100000 + 50000 + 1000 * flt(get_exchange_rate("USD", "INR")))
 
 		self.assertEqual(group_total, expected_total)
 		# a subsidiary selected along with its group is counted once
@@ -132,6 +132,8 @@ class TestConsolidatedTrialBalance(ERPNextTestSuite):
 
 	def test_opening_balance_sheet_amounts_translated_at_closing_rate(self):
 		year_start = frappe.db.get_value("Fiscal Year", self.fiscal_year, "year_start_date")
+		set_usd_rate(year_start, 80)
+		set_usd_rate(today(), 85)
 		create_journal_entry(
 			company="Child Company US",
 			acc1="Cash - CCU",
@@ -147,8 +149,6 @@ class TestConsolidatedTrialBalance(ERPNextTestSuite):
 				pluck="debit_in_reporting_currency",
 			)
 		)
-		# entries were posted at 80; the report's closing rate is 85
-		self.exchange_rate = 85
 		# Cash: 100000 INR plus 1100 USD at the closing rate of 85
 		expected_cash_credit = 100000 + 1100 * 85
 		expected_reserve_debit = expected_cash_credit - (100000 + usd_expenses_in_inr)
@@ -216,3 +216,20 @@ def create_journal_entry(**args):
 	)
 	je.save()
 	je.submit()
+
+
+def set_usd_rate(date, rate):
+	frappe.db.delete(
+		"Currency Exchange", {"date": getdate(date), "from_currency": "USD", "to_currency": "INR"}
+	)
+	frappe.get_doc(
+		{
+			"doctype": "Currency Exchange",
+			"date": date,
+			"from_currency": "USD",
+			"to_currency": "INR",
+			"exchange_rate": rate,
+			"for_buying": 1,
+			"for_selling": 1,
+		}
+	).insert()

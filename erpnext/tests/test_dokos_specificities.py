@@ -969,6 +969,11 @@ GL Entry naming (erpnext/accounts/doctype/gl_entry, upstream PR #61727 port, MR 
   rename_gle_sle_docs renames Stock Ledger Entries only, so upstream test_rename_entries
   stays skipped. The port inserted a test between the skip and the method (-Xtheirs) and
   dropped the decorator                                                     -> HERE (TestDokosGLEntryRenameTestSkipped)
+
+Asset Depreciation Ledger (erpnext/accounts/report/asset_depreciation_ledger, upstream PR #62174 port, MR !13751)
+- the finance book error names the filter by its fork label "Include Default Book Assets"
+  (asset_depreciation_ledger.js, fr.po); the port moved the check into
+  get_finance_book_filters with upstream's "FB Assets" wording            -> HERE (TestDokosAssetDepreciationLedgerFinanceBookMessage)
 """
 
 import ast
@@ -12326,3 +12331,24 @@ class TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost(ERPNextTestSuite):
 		)
 		self.assertEqual(si_row.unit_cost_price, 37)
 		self._assert_same_cost(so_row, si_row)
+
+
+class TestDokosAssetDepreciationLedgerFinanceBookMessage(ERPNextTestSuite):
+	"""@dokos: the finance book error names the filter by its fork label, "Include Default Book
+	Assets" (asset_depreciation_ledger.js, translated in fr.po). Upstream says "FB Assets". The
+	PR #62174 port (MR !13751) moved the check into get_finance_book_filters and took upstream's
+	wording, so the message no longer matched the filter and lost its French translation (Mode B)."""
+
+	def test_message_names_the_fork_filter_label(self):
+		from erpnext.accounts.report.asset_depreciation_ledger import asset_depreciation_ledger
+
+		filters = frappe._dict(
+			company="_Test Company", include_default_book_assets=1, finance_book="_Test Other Book"
+		)
+		with (
+			patch.object(asset_depreciation_ledger.frappe, "get_cached_value", return_value="_Test Book"),
+			self.assertRaises(frappe.ValidationError) as ctx,
+		):
+			asset_depreciation_ledger.get_finance_book_filters(filters)
+
+		self.assertIn("'Include Default Book Assets'", str(ctx.exception))
