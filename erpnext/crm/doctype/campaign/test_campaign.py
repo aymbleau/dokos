@@ -69,6 +69,15 @@ class TestCampaign(ERPNextTestSuite):
 		self.assertTrue(second_mirror)
 		self.assertNotEqual(second_mirror, "_Test Shared Mirror")
 
+	def test_deleting_keeps_the_utm_campaign_unlinked(self):
+		campaign = self.make_campaign()
+		utm = frappe.db.get_value("UTM Campaign", {"crm_campaign": campaign.name})
+
+		campaign.delete()
+
+		self.assertFalse(frappe.db.exists("Campaign", campaign.name))
+		self.assertIsNone(frappe.db.get_value("UTM Campaign", utm, "crm_campaign"))
+
 	def test_sales_user_gets_the_utm_campaign_of_a_readable_campaign(self):
 		from erpnext.crm.doctype.campaign.campaign import get_utm_campaign
 
