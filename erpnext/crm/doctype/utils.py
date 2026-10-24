@@ -55,6 +55,10 @@ def get_last_interaction(contact: str | None = None, lead: str | None = None):
 PHONE_NUMBER_MATCH_LENGTH = 10
 MINIMUM_PHONE_NUMBER_LENGTH = 7
 
+# Phone numbers are compared on their last 10 digits, so that country and trunk prefixes are ignored.
+PHONE_NUMBER_MATCH_LENGTH = 10
+MINIMUM_PHONE_NUMBER_LENGTH = 7
+
 
 def get_last_issue_from_customer(customer_name):
 	issues = frappe.get_all(
@@ -111,6 +115,9 @@ def get_scheduled_employees_for_popup(communication_medium):
 		.run(pluck=True)
 	)
 
+
+def strip_number(number: str | None) -> str | None:
+	"""Return only the digits of the number, without leading zeros.
 
 def strip_number(number: str | None) -> str | None:
 	"""Return only the digits of the number, without leading zeros.

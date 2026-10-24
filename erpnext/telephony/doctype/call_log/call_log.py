@@ -6,7 +6,6 @@ import frappe
 from frappe import _
 from frappe.core.doctype.dynamic_link.dynamic_link import deduplicate_dynamic_links
 from frappe.model.document import Document
-from frappe.permissions import get_valid_perms
 from frappe.query_builder import Case
 from frappe.query_builder.functions import Sum
 
@@ -236,12 +235,15 @@ def link_existing_conversations(doc, state):
 	frappe.db.savepoint("link_call_logs")
 	try:
 		for number in numbers:
-			for log in get_unlinked_call_logs_with_number(doc, number):
-				call_log = frappe.get_doc("Call Log", log)
-				call_log.add_link(link_type=doc.doctype, link_name=doc.name)
-				if doc.doctype == "Contact" and not call_log.customer:
-					call_log.link_customer_of_contact(doc.name)
-				call_log.save(ignore_permissions=True)
+			logs = get_unlinked_call_logs_with_number(doc, number)
+			if logs:
+				for log in logs:
+					call_log = frappe.get_doc("Call Log", log)
+					call_log.add_link(link_type=doc.doctype, link_name=doc.name)
+					call_log.save(ignore_permissions=True)
+
+				if not frappe.in_test:
+					frappe.db.commit()
 	except Exception:
 		frappe.db.rollback(save_point="link_call_logs")
 		frappe.log_error(title=_("Error during caller information update"))
@@ -275,21 +277,6 @@ def get_unlinked_call_logs_with_number(doc, number: str) -> list[str]:
 	return [
 		log.name for log in logs if key in (get_phone_number_key(log["from"]), get_phone_number_key(log.to))
 	]
-
-
-def get_new_phone_numbers(doc) -> set[str]:
-	numbers = set(get_phone_numbers(doc))
-	if doc_before_save := doc.get_doc_before_save():
-		numbers -= set(get_phone_numbers(doc_before_save))
-	return numbers
-
-
-def get_phone_numbers(doc) -> list[str]:
-	if doc.doctype == "Contact":
-		numbers = [d.phone for d in doc.phone_nos]
-	else:
-		numbers = [doc.get("phone"), doc.get("mobile_no")]
-	return [number for number in numbers if number]
 
 
 def get_linked_call_logs(doctype, docname):
