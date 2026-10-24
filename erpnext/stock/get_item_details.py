@@ -270,8 +270,10 @@ def _get_item_details(
 	out.product_bundle = row_bundle or None
 
 	# @dokos: merge the return value — get_supplier_cost is @frappe.whitelist, so its argument
-	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666)
-	out.update(get_supplier_cost(out))
+	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666).
+	# `out` carries no company of its own, so pass the transaction one explicitly: it selects
+	# the internal supplier the line must be valued with in a multi-company setup.
+	out.update(get_supplier_cost(out, company=ctx.company))
 	out.update(get_activity_cost_rate(out, ctx.company))  # @dokos
 	get_gross_profit(out)
 	if ctx.doctype == "Material Request":
@@ -2199,7 +2201,7 @@ def get_hours_per_stock_unit(stock_uom: str | None) -> float:
 	return flt(get_uom_conv_factor(stock_uom, HOUR_UOM))
 
 
-def get_gross_profit(out: frappe._dict):
+def get_gross_profit(out: ItemDetails):
 	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"  # @dokos
 	if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
 		# @dokos: the row owns its cost — never overwrite it from an item details refetch

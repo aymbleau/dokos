@@ -390,6 +390,10 @@ Expired quotation guidance (#656)
 - get_item_details keeps the row-selected bundle version (get_product_bundle_name) and the
   configurable gross_profit_calculation_rule (#666; clobbered by PR #56702)   -> HERE (TestDokosStructuralGuards)
 - sales_common.js profitability handlers include "Sales Invoice" (#666)       -> HERE (TestDokosStructuralGuards)
+- get_item_details passes the transaction company to get_supplier_cost (internal
+  supplier in multi-company); the activity-cost port (!13764) reverted the call  -> HERE (TestDokosActivityCostPort)
+- Delivery Note keeps activity_cost_rate in SALES_ORDER_COST_FIELDS (develop-only
+  mapper.py carried it; v5-dev maps in delivery_note.py)                     -> HERE (TestDokosActivityCostPort)
 - hooks source_link / app_logo_url stay on the dokos fork; dokos_logo.svg exists (#56656)   -> HERE (TestDokosStructuralGuards)
 - Request Payment "Payment Collection" tab/section/HTML fields on SI / SO / Subscription    -> HERE (TestDokosStructuralGuards)
 - Sales Invoice form has no technical "Payment Request" Create button (replaced by the
@@ -12352,3 +12356,37 @@ class TestDokosAssetDepreciationLedgerFinanceBookMessage(ERPNextTestSuite):
 			asset_depreciation_ledger.get_finance_book_filters(filters)
 
 		self.assertIn("'Include Default Book Assets'", str(ctx.exception))
+
+
+class TestDokosActivityCostPort(ERPNextTestSuite):
+	"""@dokos: the "Activity Cost" gross profit rule backport (!13764) was resolved with
+	-Xtheirs against develop, which predates v5-dev's multi-company supplier cost fix.
+
+	- mode B: get_item_details called get_supplier_cost(out) again, without the transaction
+	  company, so a multi-company site values the line with the wrong internal supplier.
+	- mode A: the activity_cost_rate cost field landed in develop's delivery_note/mapper.py,
+	  which does not exist on v5-dev; the Delivery Note -> Sales Invoice copy lives in
+	  delivery_note.py there."""
+
+	def test_item_details_passes_company_to_supplier_cost(self):
+		from erpnext.stock import get_item_details as module
+
+		ctx = TestDokosGetItemDetailsPermission._ctx()
+		with patch.object(module, "get_supplier_cost", return_value={}) as supplier_cost:
+			frappe.flags.ignore_permissions = True
+			try:
+				module._get_item_details(ctx)
+			finally:
+				frappe.flags.ignore_permissions = False
+
+		supplier_cost.assert_called_once()
+		self.assertEqual(
+			supplier_cost.call_args.kwargs.get("company"),
+			"_Test Company",
+			"@dokos: get_item_details must pass the transaction company to get_supplier_cost",
+		)
+
+	def test_delivery_note_keeps_activity_cost_rate(self):
+		from erpnext.stock.doctype.delivery_note.delivery_note import SALES_ORDER_COST_FIELDS
+
+		self.assertIn("activity_cost_rate", SALES_ORDER_COST_FIELDS)

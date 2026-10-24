@@ -22,6 +22,7 @@ from erpnext.stock.doctype.item.test_item import make_item
 from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
 from erpnext.stock.get_item_details import (
 	get_activity_cost_rate,
+	get_best_buying_price,
 	get_supplier_cost,
 	set_valuation_rate,
 )
@@ -1317,7 +1318,7 @@ class TestContributionAndNetMargins(ERPNextTestSuite):
 		self.assertEqual(quotation.net_margin, quotation.contribution_margin)
 
 	def test_sales_order_keeps_both_margin_levels(self):
-		from erpnext.selling.doctype.quotation.mapper import make_sales_order
+		from erpnext.selling.doctype.quotation.quotation import make_sales_order
 
 		quotation = self.make_job_quotation(do_not_submit=False)
 		sales_order = make_sales_order(quotation.name)
