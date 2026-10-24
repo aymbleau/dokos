@@ -15,6 +15,10 @@ from frappe.utils import escape_html, strip_html, validate_email_address
 def send_message(sender: str, message: str, subject: str | None = None):
 	from frappe.www.contact import send_message as website_send_message
 
+	if frappe.get_single_value("Contact Us Settings", "is_disabled"):
+		return
+
+	# @dokos: default the subject in the system language before the CRM path uses it (ad28a30a83c)
 	system_language = frappe.db.get_single_value("System Settings", "language")
 	subject = subject or _("Website Query", system_language)
 
@@ -33,7 +37,10 @@ def send_message(sender: str, message: str, subject: str | None = None):
 		return
 
 	lead = None
-	customer = get_customer_from_contact_email(sender)
+	# a guest's address is unverified, so only a signed-in sender is matched to a customer
+	customer = (
+		get_customer_from_contact_email(sender) if frappe.session.user.lower() == sender.lower() else None
+	)
 
 	if not customer:
 		lead = frappe.db.get_value("Lead", dict(email_id=sender))
