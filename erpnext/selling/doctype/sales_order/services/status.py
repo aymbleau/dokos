@@ -68,6 +68,9 @@ class StatusService:
 				"target_parent_field": "per_delivered",
 				"target_ref_field": "qty",
 				"target_field": "delivered_qty",
+				"target_dt_condition": {
+					"skip_delivery": 0
+				},  # @dokos: routed through the fork's generic percent-exclusion filter
 				"status_field": "delivery_status",
 				"keyword": "Delivered",
 				"name": self.doc.name,
