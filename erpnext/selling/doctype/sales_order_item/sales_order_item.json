@@ -72,11 +72,14 @@
   "column_break_kzzw",
   "supplier",
   "supplier_unit_cost_price",
+  "activity_cost_rate",
+  "overhead_rate",
   "section_break_kssi",
   "gross_profit_calculation_rule",
   "gross_profit_percentage",
   "markup_percentage",
   "gross_profit",
+  "overhead_amount",
   "column_break_dxth",
   "base_unit_cost_price",
   "additional_costs_percentage",
@@ -637,6 +640,15 @@
    "report_hide": 1
   },
   {
+   "description": "Share of the company overheads for the hours of this line. Only for lines costed from their activity.",
+   "fieldname": "overhead_amount",
+   "fieldtype": "Currency",
+   "label": "Overhead Amount",
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "depends_on": "eval:doc.against_blanket_order",
    "fieldname": "blanket_order",
    "fieldtype": "Link",
@@ -1012,6 +1024,24 @@
    "read_only": 1
   },
   {
+   "description": "Costing rate of the item's activity type, per stock unit",
+   "fieldname": "activity_cost_rate",
+   "fieldtype": "Currency",
+   "label": "Activity Cost Rate",
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Company overhead rate for the hours of one stock unit",
+   "fieldname": "overhead_rate",
+   "fieldtype": "Currency",
+   "label": "Overhead Rate",
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "section_break_kssi",
    "fieldtype": "Section Break"
   },
@@ -1019,7 +1049,7 @@
    "fieldname": "gross_profit_calculation_rule",
    "fieldtype": "Select",
    "label": "Cost Price Based On",
-   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price\nManual",
+   "options": "Valuation Rate\nLast Purchase Rate\nSupplier Cost Price\nActivity Cost\nManual",
    "print_hide": 1
   },
   {
@@ -1161,7 +1191,7 @@
  "idx": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-10-20 18:00:00.000000",
+ "modified": "2026-10-23 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order Item",

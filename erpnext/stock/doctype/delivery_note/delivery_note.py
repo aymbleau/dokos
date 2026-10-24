@@ -1049,6 +1049,7 @@ def get_returned_qty_map(delivery_note):
 SALES_ORDER_COST_FIELDS = (
 	"gross_profit_calculation_rule",
 	"supplier_unit_cost_price",
+	"activity_cost_rate",
 	"base_unit_cost_price",
 	"additional_costs_percentage",
 	"additional_costs_amount",
