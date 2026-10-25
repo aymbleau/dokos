@@ -726,6 +726,10 @@ Manufacturing
   reshaped the override into a real handler and dropped the // @dokos marker
                                                              -> HERE (TestDokosBomCreatorItemSelection)
   + inline // @dokos in manufacturing/doctype/bom_creator/bom_creator.js
+- BOM configurator tree shows the translated UOM (`__(uom)`) in the qty pill and after a qty
+  edit; the -Xtheirs port of upstream PR #62094 (MR !13848) pasted upstream's raw `uom`
+                                                             -> inline // @dokos in
+  public/js/bom_configurator/bom_configurator.bundle.js
 - Production Plan raw-material rows (get_items_for_material_requests) carry the originating
   sales_order_item; the -Xtheirs port of upstream PR #60628 rewrote the "uom" line of
   _material_request_item_row and dropped the @dokos key beside it
