@@ -14,6 +14,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 class TestVATAuditReport(ERPNextTestSuite):
 	def setUp(self):
+		self.company = "_Test Company SA VAT"
 		make_company("_Test Company SA VAT", "_TCSV")
 
 		create_account(
