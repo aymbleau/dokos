@@ -145,6 +145,9 @@ class TestDokosSubscriptionEngine(ERPNextTestSuite):
 			"get_billing_cycle_data",
 			"can_generate_new_invoice",
 			"generate_invoices_till_date",
+			# PR #61493 (grace period boundaries): dokos has no grace period
+			"is_past_grace_period",
+			"current_invoice_is_past_due",
 		):
 			self.assertFalse(
 				hasattr(Subscription, name),
@@ -336,3 +339,23 @@ class TestDokosSubscriptionPlanTestModule(ERPNextTestSuite):
 		import importlib
 
 		importlib.import_module("erpnext.accounts.doctype.subscription_plan.test_subscription_plan")
+
+
+class TestDokosSubscriptionTestModuleIntegrity(ERPNextTestSuite):
+	"""@dokos: ``test_subscription.py`` carries fork-owned tests for the dokos cancellation
+	and proration rules. The PR #61493 port (grace period boundaries, MR !13877) resolved its
+	conflict with -Xtheirs and overwrote them with upstream tests at the same anchors.
+	Guarded by binding: a method is only on the class if it is actually defined."""
+
+	def test_the_fork_owned_tests_stay_defined(self):
+		from erpnext.accounts.doctype.subscription.test_subscription import TestSubscription
+
+		for name in (
+			"test_unprorated_last_invoice_keeps_the_full_rate",
+			"test_resuming_a_scheduled_cancellation_keeps_the_period_under_way",
+			"test_cancelling_inside_the_next_period_prorates_the_renewal_order",
+		):
+			self.assertTrue(
+				hasattr(TestSubscription, name),
+				f"@dokos {name} was dropped from test_subscription.py by an upstream port",
+			)
