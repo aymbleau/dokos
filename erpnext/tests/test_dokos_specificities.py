@@ -227,6 +227,11 @@ Stock / product bundle
   resolver is get_product_bundle_name on v5-dev, not develop's is_product_bundle)
                                                             -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
+- Pick List bundle qty map resolves the row's product_bundle_name and is keyed by
+  (item_code, product_bundle_name) (reverted by -Xtheirs in the port of PR#62165, !13886)
+                                                            -> HERE (TestDokosProductBundle)
+- ProductBundle.validate_child_items finds "<item>-<hash>" bundles via get_product_bundle_name
+  (port of PR#62165, !13886)                                -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
@@ -1516,6 +1521,70 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		self.assertIn(bundle_item, bundle_list)
 		# the hash bundle *name* must never leak into the list (it can't match an item_code)
 		self.assertNotIn(second_name, bundle_list)
+
+	def _hash_named_bundle(self, item_name, component, *, disable_primary=False):
+		"""Return the name of an enabled "<item>-<hash>" bundle of ``item_name`` (dokos multi-bundle)."""
+		bundle_item = _ensure_item(item_name, is_stock_item=0)
+		_ensure(
+			"Product Bundle",
+			{"new_item_code": bundle_item},
+			defaults={"items": [{"item_code": component, "qty": 1}]},
+		)
+		if disable_primary:
+			frappe.db.set_value("Product Bundle", bundle_item, "disabled", 1)
+		second_name = frappe.db.exists(
+			"Product Bundle", {"new_item_code": bundle_item, "name": ["!=", bundle_item], "disabled": 0}
+		)
+		if not second_name:
+			second_name = (
+				frappe.get_doc(
+					{
+						"doctype": "Product Bundle",
+						"new_item_code": bundle_item,
+						"items": [{"item_code": component, "qty": 2}],
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+		self.assertNotEqual(second_name, bundle_item)
+		return bundle_item, second_name
+
+	def test_pick_list_bundle_qty_map_keyed_by_bundle_name(self):
+		"""@dokos: PickList._get_product_bundle_qty_map resolves the bundle pinned on the
+		Sales Order row (product_bundle_name) and keys the map by (item_code,
+		product_bundle_name), as both readers (update_sales_order_item_picked_qty and
+		create_delivery_note's bundle row) look it up. The port of PR#62165 (!13886)
+		restored upstream's item_code key + get_last_doc lookup: every bundle pick list
+		raised KeyError and the wrong bundle version was used."""
+		from erpnext.stock.doctype.pick_list.pick_list import PickList
+
+		component = _ensure_item("_Test Dokos PL Bundle Component")
+		bundle_item, second_name = self._hash_named_bundle("_Test Dokos PL Bundle", component)
+
+		qty_map = PickList._get_product_bundle_qty_map(
+			None, [frappe._dict(item_code=bundle_item, product_bundle_name=second_name)]
+		)
+		self.assertIn((bundle_item, second_name), qty_map)
+		# the row-pinned (secondary) bundle's component qty, not the primary's
+		self.assertEqual(qty_map[(bundle_item, second_name)][component], 2)
+
+	def test_child_item_bundle_check_matches_hash_named_bundles(self):
+		"""@dokos: ProductBundle.validate_child_items rejects any component that has an
+		enabled bundle, looked up by new_item_code (get_product_bundle_name). Upstream
+		checks ``exists("Product Bundle", {"name": item_code})``, which misses dokos'
+		extra "<item>-<hash>" bundles and lets nested bundles through (port of
+		PR#62165, !13886)."""
+		component = _ensure_item("_Test Dokos Nested Bundle Leaf")
+		inner_item, _second = self._hash_named_bundle(
+			"_Test Dokos Nested Bundle Inner", component, disable_primary=True
+		)
+		outer_item = _ensure_item("_Test Dokos Nested Bundle Outer", is_stock_item=0)
+
+		doc = frappe.get_doc({"doctype": "Product Bundle", "new_item_code": outer_item})
+		doc.append("items", {"item_code": inner_item, "qty": 1})
+		with self.assertRaisesRegex(frappe.ValidationError, "Child Item should not be a Product Bundle"):
+			doc.validate_child_items()
 
 
 class TestDokosSubcontractingService(ERPNextTestSuite):
