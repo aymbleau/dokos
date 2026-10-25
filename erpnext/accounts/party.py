@@ -752,8 +752,9 @@ def validate_party_account_rows(doc, party_type):
 		companies.add(row.company)
 
 		for account, context in (
-			(row.account, _("Debtor/Creditor")),
-			(row.advance_account, _("Debtor/Creditor Advance")),
+			# @dokos: the "Account Validation" context carries the fr.po translation
+			(row.account, _("Debtor/Creditor", context="Account Validation")),
+			(row.advance_account, _("Debtor/Creditor Advance", context="Account Validation")),
 		):
 			if not account:
 				continue

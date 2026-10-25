@@ -10,6 +10,7 @@ import os
 import re
 from pathlib import Path
 from typing import ClassVar
+from unittest import mock
 
 import frappe
 
@@ -540,6 +541,51 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"customer_group.py references names that are never imported or defined -- "
 			"a port replaced the update_role_for_users import (PR #60153)",
 		)
+
+	def test_supplier_group_module_has_no_unbound_globals(self):
+		# @dokos: SupplierGroup.update_user_role (on_update) enqueues update_role_for_users for
+		# the group's suppliers. The -Xtheirs port of PR #61829 (MR !13896) replaced that import
+		# with upstream's validate_party_account_rows import -> NameError on every save.
+		from erpnext.setup.doctype.supplier_group import supplier_group
+
+		self.assertEqual(
+			unbound_global_names(supplier_group),
+			[],
+			"supplier_group.py references names that are never imported or defined -- "
+			"a port replaced the update_role_for_users import (PR #61829)",
+		)
+
+	def test_party_account_rows_keep_the_account_validation_context(self):
+		# @dokos: the Debtor/Creditor labels passed to validate_account_head are translated
+		# with context="Account Validation" (fr.po msgctxt). The PR #61829 port moved them
+		# into validate_party_account_rows and dropped the context -> untranslated errors.
+		from erpnext.accounts import party
+
+		calls = []
+
+		def recording_gettext(msg, *args, **kwargs):
+			calls.append((msg, kwargs.get("context")))
+			return msg
+
+		doc = frappe._dict(
+			doctype="Supplier Group",
+			name="_Test Dokos Group",
+			accounts=[frappe._dict(idx=1, company="_Test Company", account="A", advance_account="B")],
+		)
+		with (
+			mock.patch.object(party, "_", side_effect=recording_gettext),
+			mock.patch("erpnext.controllers.accounts_controller.validate_account_head"),
+			mock.patch.object(party, "validate_party_account_type"),
+			mock.patch("frappe.get_cached_value", return_value=0),
+		):
+			party.validate_party_account_rows(doc, "Supplier")
+
+		for label in ("Debtor/Creditor", "Debtor/Creditor Advance"):
+			self.assertIn(
+				(label, "Account Validation"),
+				calls,
+				f"@dokos: {label!r} must be translated with context='Account Validation'",
+			)
 
 	def test_future_payments_query_survives_empty_party_type(self):
 		# @dokos: get_future_payments_from_{payment_entry,journal_entry} both filter on

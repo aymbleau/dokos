@@ -858,6 +858,14 @@ Price List bug fixes port (PR #60153) — 4th hit of the CRMNote import clobber
   (marker-less role-profile sync in CustomerGroup.on_update -> NameError on save)  -> HERE
   (TestDokosStructuralGuards)
 
+Supplier Group account validation port (PR #61829 / MR !13896)
+- supplier_group.py keeps `from erpnext.portal.utils import update_role_for_users`
+  (SupplierGroup.update_user_role -> NameError on save)                            -> HERE
+  (TestDokosStructuralGuards, test_supplier_group_module_has_no_unbound_globals)
+- validate_party_account_rows keeps context="Account Validation" on the
+  Debtor/Creditor labels (fr.po)                                                    -> HERE
+  (TestDokosStructuralGuards, test_party_account_rows_keep_the_account_validation_context)
+
 Cash flow forecast v2 (@dokos additions living inside upstream files)
 - BankTransaction.set_cash_flow_allocations wired into before_validate /
   before_update_after_submit, the cash-flow custom fields, Bank Transaction's
