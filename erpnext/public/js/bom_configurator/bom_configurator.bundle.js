@@ -89,6 +89,7 @@ class BOMConfigurator {
 			},
 			onrender(node) {
 				const qty = node.data.qty || frm_obj.frm.doc.qty;
+				// @dokos: the pill below shows the translated UOM (`__(uom)`), upstream the raw name
 				const uom = frappe.utils.escape_html(node.data.uom || frm_obj.frm.doc.uom);
 				const docname = frappe.utils.escape_html(node.data.name || frm_obj.frm.doc.name);
 				let amount = node.data.amount;
@@ -518,7 +519,7 @@ class BOMConfigurator {
 						let uom = node.data.uom || this.frm.doc.uom;
 						$(node.parent.get(0))
 							.find(`[data-bom-qty-docname="${CSS.escape(docname)}"]`)
-							.text(data.qty + " " + uom);
+							.text(data.qty + " " + __(uom)); // @dokos: UOM labels are translated (upstream shows the raw UOM name)
 						view.events.load_tree(r, node);
 					},
 				});
