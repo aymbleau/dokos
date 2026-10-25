@@ -1307,8 +1307,6 @@ class SalesInvoice(SellingController):
 	def on_update_after_submit(self):  # nosemgrep
 		# nosemgrep is for frappe-modifying-but-not-comitting: needs_repost below is a transient
 		# in-memory flag, not a DocType field, so there is nothing to commit.
-		# @dokos: sales_team is editable after submit, so allocated amounts/incentives must follow
-		self.calculate_contribution()  # @dokos
 		fields_to_check = [
 			"additional_discount_account",
 			"cash_bank_account",

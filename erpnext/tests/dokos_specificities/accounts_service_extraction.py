@@ -84,14 +84,15 @@ class TestDokosAccountsServiceExtraction(ERPNextTestSuite):
 
 	def test_sales_invoice_recomputes_contribution_on_update_after_submit(self):
 		"""Sales team rows stay editable after submit in dokos, so the allocated amounts and
-		incentives must be recomputed when the invoice is updated. The #59876 port overwrote
-		this call with upstream's version of the method."""
+		incentives must be recomputed when the invoice is updated. Since the #61835 port this
+		runs in SellingController.before_update_after_submit; a Sales Invoice override of that
+		hook that skips super() would drop it."""
 		si = frappe.new_doc("Sales Invoice")
 		with (
+			patch.object(si, "calculate_commission"),
 			patch.object(si, "calculate_contribution") as calculate_contribution,
-			patch.object(si, "check_if_fields_updated", return_value=False),
 		):
-			si.on_update_after_submit()
+			si.before_update_after_submit()
 
 		calculate_contribution.assert_called_once_with()
 
