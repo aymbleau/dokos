@@ -580,6 +580,46 @@ class TestProject(ERPNextTestSuite):
 		self.assertEqual(cost["Labour"]["actual_amount"], timesheet.base_total_costing_amount)
 		self.assertEqual(cost["Overhead"]["actual_amount"], 2 * 25)
 
+	def test_committed_cost_is_the_open_part_of_purchase_orders(self):
+		"""@dokos: stock items stay committed until received, other lines until billed."""
+		from erpnext.buying.doctype.purchase_order.purchase_order import (
+			make_purchase_invoice,
+			make_purchase_receipt,
+		)
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+		project = make_project({"project_name": f"_Test Committed Cost {frappe.generate_hash(length=6)}"})
+
+		def make_order(item_code, qty, rate):
+			order = create_purchase_order(item_code=item_code, qty=qty, rate=rate, do_not_save=True)
+			order.items[0].project = project.name
+			order.insert()
+			order.submit()
+			return order
+
+		stock_order = make_order(make_item(properties={"is_stock_item": 1}).name, qty=10, rate=100)
+		receipt = make_purchase_receipt(stock_order.name)
+		receipt.items[0].qty = 4
+		receipt.insert()
+		receipt.submit()
+
+		service_order = make_order("_Test Non Stock Item", qty=2, rate=150)
+		invoice = make_purchase_invoice(service_order.name)
+		invoice.items[0].qty = 1
+		invoice.insert()
+		invoice.submit()
+
+		closed_order = make_order(make_item(properties={"is_stock_item": 0}).name, qty=1, rate=999)
+		closed_order.update_status("Closed")
+
+		project.reload()
+		cost = {row["cost_type"]: row for row in project.get_cost_by_type()}
+
+		self.assertEqual(project.get_committed_cost_by_type(), {"Materials": 600, "Subcontracting": 150})
+		self.assertEqual(cost["Materials"]["committed_amount"], 600)
+		self.assertEqual(cost["Subcontracting"]["committed_amount"], 150)
+		self.assertEqual(cost["Subcontracting"]["actual_amount"], 150)
+
 	def test_landed_cost_after_delivery_reaches_consumed_cost(self):
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
