@@ -314,6 +314,10 @@ Subscription
   get_plan_rate (PR #61066 port, MR !13502)                 -> HERE (TestDokosSubscriptionPlanModel)
 - test_subscription_plan.py stays dokos-shaped: no upstream get_plan_rate tests
   (PR #60522 port, MR !13498; matrix moved to utilities/test_product.py) -> HERE (TestDokosSubscriptionPlanTestModule)
+- no grace-period methods (is_past_grace_period / current_invoice_is_past_due; PR #61493
+  port, MR !13877)                                          -> HERE (TestDokosSubscriptionEngine)
+- test_subscription.py keeps the fork-owned cancellation/proration tests (PR #61493 port
+  overwrote three)                                          -> HERE (TestDokosSubscriptionTestModuleIntegrity)
 - Item.validate_subscription_prices kept at the Item controller tail (PR #59573 port pasted
   the new serial/batch activation validator over it, MR !12175) -> HERE (TestDokosItemSubscriptionPrices)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
@@ -1456,6 +1460,7 @@ from erpnext.tests.dokos_specificities.subscriptions import (
 	TestDokosSubscriptionMapping,
 	TestDokosSubscriptionPlanModel,
 	TestDokosSubscriptionPlanTestModule,
+	TestDokosSubscriptionTestModuleIntegrity,
 )
 from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh
 from erpnext.tests.dokos_specificities.support import (
@@ -1624,6 +1629,7 @@ __all__ = [
 	"TestDokosSubcontractingService",
 	"TestDokosSubscriptionEngine",
 	"TestDokosSubscriptionMapping",
+	"TestDokosSubscriptionTestModuleIntegrity",
 	"TestDokosSupplierScorecardRefresh",
 	"TestDokosIssuePortClobbers",
 	"TestDokosSupportFavoriteArticles",
