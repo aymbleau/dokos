@@ -316,6 +316,19 @@ frappe.ui.form.on("Project", {
 
 			// Profitability Category
 			{
+				label: __("Expected Margin"), // @dokos
+				fieldname: "expected_margin",
+				category: __("Profitability"),
+				signed: true,
+			},
+			{
+				label: __("Expected Margin %"), // @dokos
+				fieldname: "expected_margin_percentage",
+				category: __("Profitability"),
+				signed: true,
+				percent: true,
+			},
+			{
 				label: __("Gross Margin"),
 				fieldname: "gross_margin",
 				category: __("Profitability"),

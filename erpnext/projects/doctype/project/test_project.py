@@ -547,6 +547,33 @@ class TestProject(ERPNextTestSuite):
 		self.assertEqual(project.total_purchase_cost, 0)
 		self.assertEqual(project.total_consumed_material_cost, 1000)
 
+	@ERPNextTestSuite.change_settings("Selling Settings", {"sales_update_frequency": "Each Transaction"})
+	def test_expected_margin_is_the_sales_amount_minus_the_estimate(self):
+		"""@dokos: the expected margin is known before billing."""
+		from erpnext.patches.dokos.v5_0.set_project_expected_margin import execute as set_expected_margin
+
+		project = make_project({"project_name": f"_Test Expected Margin {frappe.generate_hash(length=6)}"})
+		project.append("cost_estimate", {"cost_type": "Materials", "estimated_amount": 600})
+		project.save()
+		self.assertEqual(project.expected_margin, -600)
+		self.assertEqual(project.expected_margin_percentage, 0)
+
+		sales_order = make_sales_order(qty=10, rate=100, do_not_submit=True)
+		sales_order.project = project.name
+		sales_order.submit()
+
+		project.reload()
+		self.assertEqual(project.total_sales_amount, 1000)
+		self.assertEqual(project.expected_margin, 400)
+		self.assertEqual(project.expected_margin_percentage, 40)
+		self.assertEqual(project.total_billed_amount, 0)
+
+		project.db_set({"expected_margin": 0, "expected_margin_percentage": 0})
+		set_expected_margin()
+		project.reload()
+		self.assertEqual(project.expected_margin, 400)
+		self.assertEqual(project.expected_margin_percentage, 40)
+
 	def test_actual_cost_is_split_by_cost_type(self):
 		"""@dokos: a stock item bought and issued to the project counts once, as Materials."""
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice

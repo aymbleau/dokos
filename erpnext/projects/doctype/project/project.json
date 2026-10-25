@@ -46,8 +46,10 @@
   "total_consumed_material_cost",
   "cost_center",
   "margin",
+  "expected_margin",
   "gross_margin",
   "column_break_37",
+  "expected_margin_percentage",
   "per_gross_margin",
   "monitor_progress_tab",
   "collect_progress",
@@ -382,6 +384,14 @@
    "width": "50%"
   },
   {
+   "description": "Sales amount minus estimated cost, before billing.",
+   "fieldname": "expected_margin",
+   "fieldtype": "Currency",
+   "label": "Expected Margin",
+   "options": "Company:company:default_currency",
+   "read_only": 1
+  },
+  {
    "fieldname": "gross_margin",
    "fieldtype": "Currency",
    "label": "Gross Margin",
@@ -393,6 +403,12 @@
   {
    "fieldname": "column_break_37",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "expected_margin_percentage",
+   "fieldtype": "Percent",
+   "label": "Expected Margin %",
+   "read_only": 1
   },
   {
    "fieldname": "per_gross_margin",
@@ -531,7 +547,7 @@
  "idx": 29,
  "links": [],
  "max_attachments": 4,
- "modified": "2026-10-24 10:00:00.000000",
+ "modified": "2026-10-25 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Projects",
  "name": "Project",
