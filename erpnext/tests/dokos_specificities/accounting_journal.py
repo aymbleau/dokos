@@ -78,3 +78,23 @@ class TestDokosCostCenterMerge(ERPNextTestSuite):
 			# merge=False -> validation still runs (control, proving the call site is live)
 			utils.update_cost_center("_Dokos CC", "CC", "1", "_Test Company", merge=False)
 			vfn.assert_called_once()
+
+
+class TestDokosAutonameWithNumber(ERPNextTestSuite):
+	"""@dokos: get_autoname_with_number caps the title at 100 chars and inserts the
+	optional `suffix` before the company abbreviation. Upstream has neither; the PR
+	#62103 port (company abbreviation check) resolved its conflict to upstream and
+	dropped both."""
+
+	def test_title_truncated_and_suffix_inserted(self):
+		from erpnext.accounts.utils import get_autoname_with_number
+
+		with patch("frappe.get_cached_value", return_value="_TC"):
+			self.assertEqual(
+				get_autoname_with_number("100", "x" * 150, "_Test Company"),
+				f"100 - {'x' * 100} - _TC",
+			)
+			self.assertEqual(
+				get_autoname_with_number("", "Sales", "_Test Company", suffix="Income"),
+				"Sales - Income - _TC",
+			)

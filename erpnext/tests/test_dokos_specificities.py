@@ -72,6 +72,8 @@ Accounting / GL
   master-manager role only (no legacy Sales User level-1 read row)  -> HERE
   (TestDokosCompanyRestrictionPermlevel)
 - update_cost_center skips number validation on merge       -> HERE (TestDokosCostCenterMerge)
+- get_autoname_with_number 100-char title cap + suffix (PR #62103 -Xtheirs) -> HERE
+  (TestDokosAutonameWithNumber)
 - get_default_company_bank_account skips a party default that is disabled or of another
   company (markers stripped by the PR #60441 port)          -> bank_account/test_bank_account.py
 - validate_accounting_journals() wired into JE.validate()   -> forktool hotspots: erpnext/journal-entry-accounting-journals
@@ -1229,6 +1231,7 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
 # named test_*.py so app-wide discovery does not run them a second time.
 from erpnext.tests.dokos_specificities.accounting_journal import (
 	TestDokosAccountingJournal,
+	TestDokosAutonameWithNumber,
 	TestDokosCostCenterMerge,
 )
 from erpnext.tests.dokos_specificities.accounts_service_extraction import (
@@ -1481,6 +1484,7 @@ __all__ = [
 	"TestDokosAssetDepreciationLedgerFinanceBookMessage",
 	"TestDokosAssetMaintenanceCancelledTaskStatus",
 	"TestDokosAssetTestHelpersResolve",
+	"TestDokosAutonameWithNumber",
 	"TestDokosBankReconciliationBankSideAmount",
 	"TestDokosBankReconciliationForkEndpoints",
 	"TestDokosBankReconciliationSharedForeignCurrency",
