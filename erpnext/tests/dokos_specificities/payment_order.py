@@ -316,3 +316,41 @@ class TestDokosPaymentOrderSourceDialogs(ERPNextTestSuite):
 		self.assertEqual(source.count("get_query_filters:"), 3)
 		# a Payment Order has `company_bank`, not upstream's `bank`
 		self.assertNotIn("frm.doc.bank,", source)
+
+
+class TestDokosPaymentOrderReferenceType(ERPNextTestSuite):
+	"""@dokos: the PR #62244 port (MR !13880) resolved its conflict with -Xtheirs.
+
+	It dropped the local imports of ``set_order_summary`` / ``validate_payment_order`` from
+	``PaymentOrder.validate`` but kept their calls (``NameError`` on every save), and its new
+	``validate_reference_type`` only knew upstream's Payment Request / Payment Entry orders, so
+	every row of a dokos "Purchase Invoice" order was refused."""
+
+	def make_order(self, reference_doctype="Purchase Invoice"):
+		order = frappe.new_doc("Payment Order")
+		order.company = "_Test Company"
+		order.payment_order_type = "Purchase Invoice"
+		order.append(
+			"references",
+			{"reference_doctype": reference_doctype, "reference_name": "X-1", "amount": 100},
+		)
+		return order
+
+	def test_validate_runs_the_dokos_services_on_a_purchase_invoice_order(self):
+		from unittest.mock import patch
+
+		order = self.make_order()
+		services = "erpnext.accounts.doctype.payment_order.services"
+		with (
+			patch(f"{services}.summary.set_order_summary") as set_order_summary,
+			patch(f"{services}.validation.validate_payment_order") as validate_payment_order,
+			patch.object(type(order), "validate_reference_company"),
+		):
+			order.validate()
+
+		set_order_summary.assert_called_once_with(order)
+		validate_payment_order.assert_called_once()
+
+	def test_purchase_invoice_order_refuses_other_references(self):
+		with self.assertRaises(frappe.ValidationError):
+			self.make_order(reference_doctype="Payment Entry").validate_reference_type()

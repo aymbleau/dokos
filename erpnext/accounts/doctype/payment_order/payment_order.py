@@ -43,7 +43,10 @@ class PaymentOrder(Document):
 		transit_account: DF.Link | None
 	# end: auto-generated types
 
-	def validate(self):
+	def validate(self):  # @dokos
+		from erpnext.accounts.doctype.payment_order.services.summary import set_order_summary
+		from erpnext.accounts.doctype.payment_order.services.validation import validate_payment_order
+
 		self.validate_reference_type()
 		self.validate_company_bank_account()
 		self.validate_reference_company()
@@ -66,6 +69,14 @@ class PaymentOrder(Document):
 			if (
 				payment_order_type == "Payment Entry"
 				and row.reference_doctype == "Payment Entry"
+				and not row.payment_request
+			):
+				continue
+			# @dokos: dokos orders can also pay Purchase Invoices directly (purchase_invoice.mapper
+			# and services/creation.py); without this branch every row of such an order is refused
+			if (
+				payment_order_type == "Purchase Invoice"
+				and row.reference_doctype == "Purchase Invoice"
 				and not row.payment_request
 			):
 				continue
