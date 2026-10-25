@@ -470,6 +470,34 @@ class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
 		finally:
 			frappe.set_user("Administrator")
 
+	def test_privileged_caller_skips_warehouse_user_permission(self):
+		"""Upstream #61869 checks the Warehouse User Permission of the session user on
+		every warehouse ``get_item_details`` touches. A privileged internal caller must
+		skip it like the Item check, and a whitelisted call must still be refused."""
+		from erpnext.stock.get_item_details import get_item_details
+
+		user = self._portal_user()
+		frappe.get_doc(
+			{
+				"doctype": "User Permission",
+				"user": user,
+				"allow": "Warehouse",
+				"for_value": "_Test Warehouse 1 - _TC",
+				"apply_to_all_doctypes": 1,
+			}
+		).insert(ignore_permissions=True)
+		ctx = self._ctx()
+		ctx.warehouse = "_Test Warehouse - _TC"
+
+		frappe.set_user(user)
+		try:
+			frappe.flags.ignore_permissions = True
+			details = get_item_details(ctx)
+			self.assertEqual(details.get("item_code"), "_Test Item")
+		finally:
+			frappe.flags.ignore_permissions = False
+			frappe.set_user("Administrator")
+
 
 class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
 	"""Company.enable_perpetual_inventory ships off on dokos (upstream ships it on)."""

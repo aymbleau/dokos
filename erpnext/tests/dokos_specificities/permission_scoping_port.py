@@ -66,9 +66,11 @@ class TestDokosPermissionScopingPort(ERPNextTestSuite):
 		self.assertIn(fn, frappe.whitelisted, "upload_ofx_bank_statement dropped or no longer whitelisted")
 
 	def test_bin_details_without_item_returns_empty(self):
-		from erpnext.stock.get_item_details import get_bin_details
+		from erpnext.stock.get_item_details import _get_bin_details, get_bin_details
 
 		self.assertEqual(get_bin_details(None, "_Test Warehouse - _TC"), {})
+		# in-process callers (SellingController, mapper, child_item_update) call the helper directly
+		self.assertEqual(_get_bin_details(None, "_Test Warehouse - _TC"), {})
 
 	def test_rename_tool_doctypes_sorted_by_translated_label(self):
 		from erpnext.utilities.doctype.rename_tool.rename_tool import get_doctypes

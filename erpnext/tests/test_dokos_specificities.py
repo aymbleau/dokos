@@ -226,7 +226,8 @@ Whitelisted-method permission scoping port (PR #59100, MR !11904)
 - selling_controller imports GROSS_PROFIT_CALCULATION_RULES / MANUAL_COST_PRICE_RULE
   (dropped again by the UOM-restriction port, PR #59754, MR !12308)
                                                             -> HERE (TestDokosPermissionScopingPort)
-- get_bin_details returns {} for an empty item_code (untagged until MR !11904)
+- get_bin_details / _get_bin_details return {} for an empty item_code (untagged until MR !11904;
+  in-process callers moved to _get_bin_details by upstream #61869, MR !13833)
                                                             -> HERE (TestDokosPermissionScopingPort)
 - rename_tool.get_doctypes sorts by the translated label    -> HERE (TestDokosPermissionScopingPort)
 - item.get_item_prices keeps the dokos routing/price_lists shape; the port's record-level
@@ -378,6 +379,8 @@ Stock / product bundle
 - get_item_details' Item read check (upstream #57515) exempts privileged internal callers
   (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
   unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
+  Same exemption for its Warehouse User Permission check (upstream #61869, MR !13833)
+                                                            -> HERE (TestDokosGetItemDetailsPermission)
 - Stock Entry "Get items from > Warehouse" calls stock_reconciliation.get_items_for_stock_entry
   (Stock Entry write), not get_items: upstream #60263 gated get_items on Stock Reconciliation
   write, which Stock/Manufacturing Users lack       -> HERE (TestDokosStockEntryGetItemsFromWarehouse)
