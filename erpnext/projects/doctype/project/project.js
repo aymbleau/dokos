@@ -374,6 +374,25 @@ frappe.ui.form.on("Project", {
 	},
 });
 
+// @dokos: the estimated cost is the total of the cost estimate, when it has rows
+frappe.ui.form.on("Project Cost Estimate", {
+	estimated_amount(frm) {
+		set_estimated_costing(frm);
+	},
+	cost_estimate_remove(frm) {
+		set_estimated_costing(frm);
+	},
+});
+
+function set_estimated_costing(frm) {
+	const rows = frm.doc.cost_estimate || [];
+	if (!rows.length) return;
+	frm.set_value(
+		"estimated_costing",
+		rows.reduce((total, row) => total + flt(row.estimated_amount), 0)
+	);
+}
+
 function open_form(frm, doctype, child_doctype, parentfield) {
 	frappe.model.with_doctype(doctype, () => {
 		let new_doc = frappe.model.get_new_doc(doctype);
