@@ -2223,7 +2223,9 @@ def get_outstanding_reference_documents(args: str | dict, validate: bool = False
 	if args.get("party_type") == "Member":
 		return
 
-	if args.get("party_type") and args.get("party"):
+	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip the party
+	# read check, mirroring get_balance_on (f8851af1f1). Upstream has no such escape hatch.
+	if args.get("party_type") and args.get("party") and not frappe.flags.ignore_permissions:
 		party_to_check = None if has_ignored_field("Payment Entry", args["party_type"]) else args["party"]
 		frappe.has_permission(args["party_type"], "read", party_to_check, throw=True)
 
