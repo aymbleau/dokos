@@ -779,6 +779,36 @@ class TestProject(ERPNextTestSuite):
 		self.assertEqual(project.expected_margin, 400)
 		self.assertEqual(project.expected_margin_percentage, 40)
 
+	def test_patch_gives_older_projects_the_cost_estimate_of_their_sales_order(self):
+		"""@dokos: an older project kept the selling total as its cost. A typed estimate is kept."""
+		from erpnext.patches.dokos.v5_0.set_project_cost_estimate_from_sales_order import execute
+
+		def make_older_project(estimated_costing=None):
+			sales_order = make_sales_order(item_code="_Test Item", qty=10, rate=100, do_not_submit=True)
+			sales_order.items[0].gross_profit_calculation_rule = "Manual"
+			sales_order.items[0].base_unit_cost_price = 60
+			sales_order.submit()
+			project = make_project_from_so(sales_order.name)
+			project.insert()
+			frappe.db.delete("Project Cost Estimate", {"parent": project.name})
+			project.db_set("estimated_costing", estimated_costing or sales_order.base_grand_total)
+			return project
+
+		older_project = make_older_project()
+		typed_project = make_older_project(estimated_costing=1234)
+
+		execute()
+
+		older_project.reload()
+		self.assertEqual(
+			[(row.cost_type, row.estimated_amount) for row in older_project.cost_estimate],
+			[("Materials", 600)],
+		)
+		self.assertEqual(older_project.estimated_costing, 600)
+		typed_project.reload()
+		self.assertEqual(typed_project.cost_estimate, [])
+		self.assertEqual(typed_project.estimated_costing, 1234)
+
 	def test_actual_cost_is_split_by_cost_type(self):
 		"""@dokos: a stock item bought and issued to the project counts once, as Materials."""
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
