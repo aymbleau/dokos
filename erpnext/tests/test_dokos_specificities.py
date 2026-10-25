@@ -685,6 +685,9 @@ Purchase Invoice hold (PR #57825)
   (services/settlement.py), returns reopen the invoice (services/returns.py), Bank Transaction
   refreshes the orders of its Journal Entries, released orders stay in the cash flow forecast
   -> HERE (TestDokosPaymentOrderRelease); behaviour in payment_order/test_payment_order_release.py
+- PaymentOrder.validate keeps its local imports of services/summary + services/validation and
+  validate_reference_type accepts Purchase Invoice orders (PR #62244 port, MR !13880) -> HERE
+  (TestDokosPaymentOrderReferenceType, in dokos_specificities/payment_order.py)
 - Payment Order form UX: payment_order_dokos.js (progress strip, checks with "Add bank details",
   SEPA file / release / cancel release buttons), purchase_invoice_dokos.js (Create > Payment Order)
   and purchase_invoice_list_dokos.js ("Pay selected") registered in hooks.py; get_preflight,
@@ -1366,6 +1369,7 @@ from erpnext.tests.dokos_specificities.payment_order import (
 	TestDokosPaymentOrderExecutionStatus,
 	TestDokosPaymentOrderForms,
 	TestDokosPaymentOrderFromPurchaseInvoice,
+	TestDokosPaymentOrderReferenceType,
 	TestDokosPaymentOrderRelease,
 	TestDokosPaymentOrderSourceDialogs,
 	TestDokosPaymentOrderValidation,
@@ -1585,6 +1589,7 @@ __all__ = [
 	"TestDokosPaymentOrderForms",
 	"TestDokosPaymentOrderFromPurchaseInvoice",
 	"TestDokosPaymentOrderRelease",
+	"TestDokosPaymentOrderReferenceType",
 	"TestDokosPaymentOrderValidation",
 	"TestDokosPaymentReconciliationStrictPermissions",
 	"TestDokosPaymentRequestBaseUrl",
