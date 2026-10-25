@@ -997,6 +997,7 @@ Numbered autoname (erpnext/accounts/utils.py get_autoname_with_number, upstream 
 Cheque print format (cheque_print_template.create_or_update_cheque_print_format, upstream PR #62232 port, MR !13779)
 - the HTML stays a printf-style %(...)s template with the account-payee span pre-rendered;
   the -Xtheirs port mixed upstream's str.format kwargs into the % dict (SyntaxError)  -> HERE (TestDokosChequePrintFormat)
+  the #62252 port (MR !13888) left str.format {field} positions + {{{{ }}}} in it      -> HERE (TestDokosChequePrintFormat)
 
 Support / telephony port (upstream PR #62208, MR !13843)
 - Contact on_update keeps erpnext.portal.utils.update_contact_user_roles next to upstream's
@@ -12523,6 +12524,13 @@ class TestDokosChequePrintFormat(ERPNextTestSuite):
 		for html in (with_payee, without_payee):
 			self.assertIn("{{doc.party_name}}", html)
 			self.assertNotIn("%(", html)
+			# str.format leftovers from an -Xtheirs port (#62252 port, MR !13888): raw
+			# "{field}" positions and quadrupled Jinja braces
+			self.assertNotRegex(html, r"(?<!\{)\{[a-z_]+\}")
+			self.assertNotIn("{{{{", html)
+			frappe.get_jenv().parse(html)  # must stay a valid Jinja template
+			# upstream #62252: amount in words uses the company currency
+			self.assertIn("doc.base_received_amount, doc.company_currency)}}", html)
 
 
 class TestDokosSupportTelephonyPort(ERPNextTestSuite):
