@@ -1352,9 +1352,6 @@ def make_material_request(source_name: str, target_doc: str | dict | Document | 
 
 
 # @dokos
-COST_TYPES = ("Materials", "Labour", "Subcontracting", "Overhead")  # @dokos
-
-
 def get_cost_estimate(sales_order: Document) -> list[dict]:
 	"""Estimated cost of the sales order lines by cost type, in company currency.
 
@@ -1366,6 +1363,7 @@ def get_cost_estimate(sales_order: Document) -> list[dict]:
 	rate, the last purchase rate, the supplier price, the activity cost or a manual cost).
 	A line without a cost adds 0: the selling total is not a cost.
 	"""
+	from erpnext.projects.doctype.project.project import COST_TYPES
 	from erpnext.stock.get_item_details import get_hours_per_stock_unit
 
 	totals = {cost_type: {"hours": 0.0, "amount": 0.0} for cost_type in COST_TYPES}

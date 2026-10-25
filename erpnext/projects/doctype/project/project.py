@@ -31,6 +31,8 @@ from erpnext.setup.doctype.holiday_list.holiday_list import is_holiday
 
 CONSUMPTION_VOUCHER_TYPES = ("Stock Entry", "Delivery Note", "Sales Invoice")
 
+COST_TYPES = ("Materials", "Labour", "Subcontracting", "Expenses", "Overhead")  # @dokos
+
 LANDED_COST_RECEIPT_ITEMS = (
 	"Purchase Receipt Item",
 	"Purchase Invoice Item",
@@ -113,6 +115,7 @@ class Project(Document):
 				as_dict=True,
 			),
 		)
+		self.set_onload("cost_by_type", self.get_cost_by_type())  # @dokos
 
 	def before_print(self, settings=None):
 		self.onload()
@@ -386,6 +389,45 @@ class Project(Document):
 			100 if task.status in ("Completed", "Cancelled") else flt(task.progress) for task in tasks
 		]
 		return sum(p * w for p, w in zip(progress, weights, strict=True)) / sum(weights)
+
+	def get_cost_by_type(self) -> list[dict]:
+		"""@dokos: estimated and actual hours and cost of the project by cost type, in company currency.
+
+		The actual costs come from the totals kept on the project:
+		- Labour: cost and hours of the timesheets;
+		- Overhead: timesheet hours x the company overhead rate;
+		- Materials: stock consumed by the project;
+		- Subcontracting: purchase invoices of non-stock items (stock items count when consumed);
+		- Expenses: expense claims, when the HR app is installed.
+		"""
+		hours = flt(self.actual_time)
+		overhead_rate = (
+			flt(frappe.get_cached_value("Company", self.company, "overhead_rate_per_hour"))
+			if self.company
+			else 0.0
+		)
+		actual = {
+			"Materials": (0.0, flt(self.total_consumed_material_cost)),
+			"Labour": (hours, flt(self.total_costing_amount)),
+			"Subcontracting": (0.0, flt(self.total_purchase_cost)),
+			"Expenses": (0.0, flt(self.get("total_expense_claim"))),
+			"Overhead": (0.0, hours * overhead_rate),
+		}
+
+		rows = []
+		for cost_type in COST_TYPES:
+			estimate = [row for row in self.cost_estimate if row.cost_type == cost_type]
+			actual_hours, actual_amount = actual[cost_type]
+			row = {
+				"cost_type": cost_type,
+				"estimated_hours": sum(flt(row.estimated_hours) for row in estimate),
+				"estimated_amount": sum(flt(row.estimated_amount) for row in estimate),
+				"actual_hours": actual_hours,
+				"actual_amount": actual_amount,
+			}
+			if estimate or actual_hours or actual_amount:
+				rows.append(row)
+		return rows
 
 	def set_estimated_costing(self):
 		"""@dokos: the estimated cost is the total of the cost estimate, when it has rows."""
