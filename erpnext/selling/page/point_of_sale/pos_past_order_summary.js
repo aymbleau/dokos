@@ -50,7 +50,7 @@ erpnext.PointOfSale.PastOrderSummary = class {
 			title: __("Email Receipt"),
 			fields: [
 				{ fieldname: "email_id", fieldtype: "Data", options: "Email", label: "Email ID", reqd: 1 },
-				{ fieldname: "content", fieldtype: "Small Text", label: "Message (if any)" },
+				{ fieldname: "content", fieldtype: "Small Text", label: __("Message (if any)") },
 			],
 			primary_action: () => {
 				this.send_email();
