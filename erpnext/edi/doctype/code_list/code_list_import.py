@@ -1,4 +1,4 @@
-import json
+from html import unescape
 from urllib.parse import urlsplit
 
 import frappe
@@ -7,6 +7,8 @@ from frappe import _
 from frappe.utils import escape_html
 from frappe.utils.file_manager import save_file
 from lxml import etree
+
+from erpnext.edi.doctype.code_list.code_list import get_required_text
 
 GENERICODE_FETCH_TIMEOUT = 15
 LOCAL_FILE_PREFIXES = ("/files/", "/private/files/")
@@ -106,14 +108,10 @@ def import_genericode_content(
 	root = parse_genericode_content(content)
 
 	# Extract the name (CanonicalVersionUri) from the parsed XML
-	name_element = root.find(".//CanonicalVersionUri")
-	if name_element is not None:
-		name = name_element.text
-	elif root.tag == "participant-identifier-schemes":  # @dokos
+	if root.tag == "participant-identifier-schemes" and root.find(".//CanonicalVersionUri") is None:  # @dokos
 		name = f"Peppol Participant Identifier Schemes v{root.get('version')}"
 	else:
-		frappe.throw(_("The uploaded file could not be recognized as a valid code list format."))
-
+		name = get_required_text(root, ".//CanonicalVersionUri")
 	docname = docname or name
 
 	if frappe.db.exists(doctype, docname):
@@ -173,7 +171,7 @@ def process_genericode_import(
 	code_column: str,
 	title_column: str | None = None,
 	description_column: str | None = None,
-	filters: str | None = None,
+	filters: str | dict | None = None,
 ):
 	from erpnext.edi.doctype.common_code.common_code import import_genericode
 
@@ -181,9 +179,17 @@ def process_genericode_import(
 	frappe.has_permission("Common Code", "create", throw=True)
 	frappe.has_permission("Code List", doc=code_list_name, throw=True)
 
-	column_map = {"code": code_column, "title": title_column, "description": description_column}
+	# the dialog gets column ids and values HTML-escaped, match them against the raw file
+	column_map = {
+		"code": unescape(code_column),
+		"title": unescape(title_column) if title_column else None,
+		"description": unescape(description_column) if description_column else None,
+	}
+	filters = {
+		unescape(column): unescape(str(value)) for column, value in frappe.parse_json(filters or {}).items()
+	}
 
-	return import_genericode(code_list_name, file_name, column_map, json.loads(filters) if filters else None)
+	return import_genericode(code_list_name, file_name, column_map, filters)
 
 
 def get_genericode_columns_and_examples(root):
