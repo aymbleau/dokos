@@ -346,6 +346,9 @@ Structural guards
 - quotation.make_sales_order / make_sales_invoice kept in the live controller, and no
   develop-only quotation/mapper.py (dead + unimportable: pulls lead.mapper and
   accounts.services.payment_schedule, absent on v5-dev)                                    -> HERE (TestDokosStructuralGuards)
+- no develop-only <doctype>/mapper.py at all, and sales_order.make_project fills the
+  project cost estimate (dokos!13857/!13858 backports first landed it in a dead
+  sales_order/mapper.py)                                                                    -> HERE (TestDokosStructuralGuards)
 
 Expired quotation guidance (#656)
 - make_sales_order refusal names the Selling Settings option that lifts it and links to it
@@ -1804,6 +1807,31 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"unimportable (lead.mapper / accounts.services.payment_schedule are absent). Fixes belong "
 			"in quotation.py, the module the Desk buttons resolve to.",
 		)
+
+	def test_no_develop_only_doctype_mapper_module(self):
+		# develop moved the doctype mappers into <doctype>/mapper.py; v5-dev keeps them in the
+		# controllers. A develop-based backport can add the whole develop mapper.py (forktool
+		# "DU" conflict) and land its change there: the module is dead, nothing imports it, and
+		# the Desk buttons keep the old code. The project cost estimate backports did exactly
+		# that with sales_order/mapper.py.
+		import pathlib
+
+		app = pathlib.Path(frappe.get_app_path("erpnext"))
+		self.assertEqual(
+			sorted(str(path.relative_to(app)) for path in app.glob("*/doctype/*/mapper.py")),
+			[],
+			"develop-only doctype mapper.py modules are dead on v5-dev: port the change to the controller",
+		)
+
+	def test_sales_order_make_project_fills_the_cost_estimate(self):
+		# @dokos: the "Create > Project" button calls sales_order.make_project; the cost estimate
+		# by cost type must be filled there, not in a develop-only mapper.
+		from erpnext.selling.doctype.sales_order import sales_order as so_module
+
+		self.assertIn(so_module.make_project, frappe.whitelisted)
+		source = inspect.getsource(so_module.make_project)
+		self.assertIn("get_cost_estimate(source)", source)
+		self.assertIn("set_estimated_costing()", source)
 
 	def test_expired_quotation_refusal_names_the_setting(self):
 		# @dokos (#656): refusing a Sales Order on an expired Quotation must say which option
@@ -5003,9 +5031,12 @@ class TestDokosProjectPortSpecifics(ERPNextTestSuite):
 	def test_project_from_sales_order_takes_the_default_project_type(self):
 		from erpnext.selling.doctype.sales_order import sales_order as somod
 
+		# @dokos: postprocess also fills the cost estimate, so it needs a real Project
+		# (built before get_value is patched: new_doc reads defaults through it)
+		target = frappe.new_doc("Project")
+
 		def fake_get_mapped_doc(doctype, name, table_maps, target_doc, postprocess):
-			doc = types.SimpleNamespace(project_type=None, project_name=None)
-			# @dokos: postprocess also sums the line costs into estimated_costing
+			doc = target
 			postprocess(types.SimpleNamespace(name=name, items=[]), doc)
 			return doc
 
