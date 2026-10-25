@@ -137,7 +137,8 @@ def save_and_continue(
 		job_card, qty, for_quantity, pending_qty, process_loss_qty, end_time, sub_operation=sub_operation
 	)
 	if doc.docstatus == 0:
-		doc.db_set("is_paused", 1)
+		doc.is_paused = 1
+		doc.save()
 	return {"name": doc.name}
 
 
