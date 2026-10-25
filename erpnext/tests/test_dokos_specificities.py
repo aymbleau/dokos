@@ -563,6 +563,8 @@ patches.txt tail (dokos-only entries live on the last lines, where every port ap
   (both invisible to the module check; dokos!12420)                         -> HERE (TestDokosPatchesTxtIntegrity)
 - every erpnext/patches/v16_0/** module on disk has a patches.txt entry (dokos!12927 /
   PR #60461 overwrote the nine v15_0/v16_0 lines closing the file)          -> HERE (TestDokosPatchesTxtIntegrity)
+- every erpnext/patches/dokos/** module imports (develop -> v5-* backports copy develop-only
+  import paths, e.g. sales_order.mapper in MR !13890)                       -> HERE (TestDokosPatchesTxtIntegrity)
 
 Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
 - timesheet.py keeps the imports only the dokos PM-view / weekly time-log API uses
@@ -5514,6 +5516,30 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			"dokos patch modules exist on disk but are not listed in patches.txt -- a port "
 			f"most likely overwrote their entry, so they silently stop running: {sorted(unregistered)}",
 		)
+
+	def test_every_dokos_patch_module_imports(self):
+		# @dokos: develop -> v5-* backports of dokos features copy their patch verbatim, with
+		# develop-only import paths (the expected-margin backport, MR !13890, imported
+		# get_cost_estimate from sales_order.mapper, which only exists on develop). Nothing
+		# imports a patch module until migrate runs it, so the import error only shows on
+		# the customer sites' migrate. Import every dokos patch module here.
+		import importlib
+		import os
+
+		app_path = frappe.get_app_path("erpnext")
+		broken = []
+		for dirpath, _dirnames, filenames in os.walk(os.path.join(app_path, "patches", "dokos")):
+			for filename in filenames:
+				if not filename.endswith(".py") or filename == "__init__.py":
+					continue
+				relative = os.path.relpath(os.path.join(dirpath, filename[:-3]), app_path)
+				module = "erpnext." + relative.replace(os.sep, ".")
+				try:
+					importlib.import_module(module)
+				except ImportError as e:
+					broken.append(f"{module}: {e}")
+
+		self.assertEqual(sorted(broken), [], "dokos patch modules fail to import (migrate would crash)")
 
 	def test_every_v16_patch_module_stays_listed(self):
 		# @dokos: the tail of patches.txt is not always a dokos.* line. ft-pr-60461 (backport of
