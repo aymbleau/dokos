@@ -874,6 +874,9 @@ Regional (all countries)
 Financial statements (shared)
 - get_period_list falls back to the current fiscal year when none is given
   (dropped by the #54650 group-by-dimension port)            -> HERE (TestDokosPeriodListDefaultFiscalYear)
+- Presentation-currency reports throw "Exchange Rate Missing" instead of a NameError when
+  no rate exists, and skip the lookup for the same currency (PR #61900 deleted by the
+  #61889 -Xtheirs port)                                       -> HERE (TestDokosPresentationCurrencyMissingRate)
 
 Regional / France (PCG statements — bilan & balance générale)
 - The class 4/5 sign rule keeps a single reader
@@ -1287,6 +1290,7 @@ from erpnext.tests.dokos_specificities.financial_reports import (
 	TestDokosFrenchStatementRule,
 	TestDokosFrenchTrialBalance,
 	TestDokosPeriodListDefaultFiscalYear,
+	TestDokosPresentationCurrencyMissingRate,
 )
 from erpnext.tests.dokos_specificities.infra import (
 	TestDokosAssetTestHelpersResolve,
@@ -1553,6 +1557,7 @@ __all__ = [
 	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPaymentsHub",
 	"TestDokosPeriodListDefaultFiscalYear",
+	"TestDokosPresentationCurrencyMissingRate",
 	"TestDokosPermissionScopingPort",
 	"TestDokosPerpetualInventoryDefault",
 	"TestDokosPlaidAutomaticSync",

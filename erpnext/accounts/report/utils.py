@@ -107,6 +107,20 @@ def get_rate_as_at(date, from_currency, to_currency):
 	return rate
 
 
+def throw_missing_exchange_rate(date: DateTimeLikeObject, from_currency: str, to_currency: str) -> None:
+	frappe.throw(
+		_(
+			"Exchange rate from {0} to {1} on {2} not found. Create a {3} record and run the report again."
+		).format(
+			frappe.bold(from_currency),
+			frappe.bold(to_currency),
+			frappe.bold(formatdate(date)),
+			get_link_to_form("Currency Exchange", None, _("Currency Exchange")),
+		),
+		title=_("Exchange Rate Missing"),
+	)
+
+
 def convert_to_presentation_currency(
 	gl_entries, currency_info, filters=None, use_account_currency: bool = False
 ):

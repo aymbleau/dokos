@@ -393,3 +393,30 @@ class TestDokosPeriodListDefaultFiscalYear(ERPNextTestSuite):
 
 		fy_data.assert_called_once_with("FY-DOKOS", "FY-DOKOS")
 		self.assertEqual(str(period_list[0].from_date), "2026-01-01")
+
+
+class TestDokosPresentationCurrencyMissingRate(ERPNextTestSuite):
+	"""Reports in a presentation currency stop when the exchange rate is missing (PR #61900).
+
+	The #61889 port resolved its conflicts with -Xtheirs and deleted
+	``throw_missing_exchange_rate`` but kept its call in ``get_rate_as_at``, so a missing
+	rate raised a NameError instead of the "Exchange Rate Missing" message.
+	"""
+
+	def setUp(self):
+		from erpnext.accounts.report import utils as report_utils
+
+		self.report_utils = report_utils
+		exchange_rates = getattr(report_utils, "__exchange_rates")
+		exchange_rates.clear()
+		self.addCleanup(exchange_rates.clear)
+
+	def test_missing_rate_throws_a_validation_error(self):
+		with patch.object(self.report_utils, "get_exchange_rate", return_value=None):
+			with self.assertRaisesRegex(frappe.ValidationError, "Exchange rate from .*USD.* to .*EUR"):
+				self.report_utils.get_rate_as_at("2026-01-15", "USD", "EUR")
+
+	def test_same_currency_skips_the_lookup(self):
+		with patch.object(self.report_utils, "get_exchange_rate") as lookup:
+			self.assertEqual(self.report_utils.get_rate_as_at("2026-01-15", "EUR", "EUR"), 1)
+		lookup.assert_not_called()
