@@ -36,6 +36,7 @@ class TestGLEntry(ERPNextTestSuite):
 		entry.is_cancelled = 1
 		entry.validate_party()
 
+	@unittest.skip("Not implemented in Dokos")  # @dokos: immutable ledger is disabled
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
 	def test_immutable_ledger_can_reverse_historical_unregistered_party(self):
 		from erpnext.accounts.doctype.account.test_account import create_account

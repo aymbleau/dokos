@@ -199,6 +199,7 @@ class TestDokosForkSkippedUpstreamTests(ERPNextTestSuite):
 			# rename_gle_sle_docs only renames Stock Ledger Entries in dokos
 			(TestGLEntry, "test_rename_entries"),
 			(TestPaymentLedgerEntry, "test_reverse_entries_on_cancel_for_immutable_ledger"),
+			(TestGLEntry, "test_immutable_ledger_can_reverse_historical_unregistered_party"),
 		):
 			with self.subTest(test=f"{test_class.__name__}.{method}"):
 				self.assertTrue(
