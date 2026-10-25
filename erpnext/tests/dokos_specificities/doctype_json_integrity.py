@@ -424,6 +424,9 @@ class TestDokosDoctypeJsonForkProperties(ERPNextTestSuite):
 		"accounts/doctype/opening_invoice_creation_tool": {"index_web_pages_for_search": 1},
 		"selling/doctype/customer": {"grid_page_length": 50},
 		"stock/doctype/stock_closing_entry": {"grid_page_length": 50},
+		# dropped by the -Xtheirs port of PR #60804 (MR !13897): Party Type names are shown
+		# translated (Client, Fournisseur...) in every party-type picker
+		"setup/doctype/party_type": {"translated_doctype": 1},
 	}
 
 	def test_fork_owned_doctype_properties_survive_a_json_re_export(self):
