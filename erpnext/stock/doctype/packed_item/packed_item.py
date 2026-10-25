@@ -169,7 +169,7 @@ def get_indexed_packed_items_table(doc):
 			packed_item.idx if doc.is_new() else packed_item.parent_detail_docname,
 		)
 
-		indexed_table.setdefault(key, []).append(packed_item)
+		indexed_table[key].append(packed_item)  # @dokos: indexed_table is a defaultdict(list)
 
 	return indexed_table
 

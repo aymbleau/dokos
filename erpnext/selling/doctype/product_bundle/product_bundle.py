@@ -94,7 +94,9 @@ class ProductBundle(Document):
 						item.idx, frappe.bold(item.item_code)
 					)
 				)
-			if frappe.db.exists("Product Bundle", {"name": item.item_code, "disabled": 0}):
+			# @dokos: extra bundles of an item are named "<item>-<hash>", so look them up by
+			# new_item_code instead of assuming name == item_code
+			if get_product_bundle_name(item.item_code):
 				frappe.throw(
 					_(
 						"Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save"
