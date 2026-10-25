@@ -62,8 +62,8 @@ class TestSellingSettings(ERPNextTestSuite):
 		) as make_property_setter:
 			settings.save()
 
-		# @dokos: 10 instead of upstream's 11, toggle_editable_rate_for_bundle_items is disabled
-		self.assertEqual(len(self.gated_calls(make_property_setter)), 10)
+		# @dokos: 12 instead of upstream's 13, toggle_editable_rate_for_bundle_items is disabled
+		self.assertEqual(len(self.gated_calls(make_property_setter)), 12)
 
 	@staticmethod
 	def gated_calls(make_property_setter):
