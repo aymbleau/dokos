@@ -416,30 +416,11 @@ class Project(Document):
 		return sum(p * w for p, w in zip(progress, weights, strict=True)) / sum(weights)
 
 	def get_cost_by_type(self) -> list[dict]:
-		"""@dokos: estimated and actual hours and cost of the project by cost type, in company currency.
+		"""@dokos: estimated, actual and committed cost of the project by cost type, in company currency.
 
-		The actual costs come from the totals kept on the project:
-		- Labour: cost and hours of the timesheets;
-		- Overhead: timesheet hours x the company overhead rate;
-		- Materials: stock consumed by the project;
-		- Subcontracting: purchase invoices of non-stock items (stock items count when consumed);
-		- Expenses: expense claims, when the HR app is installed.
-
-		The committed cost comes from get_committed_cost_by_type().
+		See get_actual_cost_by_type() and get_committed_costs().
 		"""
-		hours = flt(self.actual_time)
-		overhead_rate = (
-			flt(frappe.get_cached_value("Company", self.company, "overhead_rate_per_hour"))
-			if self.company
-			else 0.0
-		)
-		actual = {
-			"Materials": (0.0, flt(self.total_consumed_material_cost)),
-			"Labour": (hours, flt(self.total_costing_amount)),
-			"Subcontracting": (0.0, flt(self.total_purchase_cost)),
-			"Expenses": (0.0, flt(self.get("total_expense_claim"))),
-			"Overhead": (0.0, hours * overhead_rate),
-		}
+		actual = get_actual_cost_by_type(self)
 		committed = self.get_committed_cost_by_type()
 
 		rows = []
@@ -459,44 +440,8 @@ class Project(Document):
 		return rows
 
 	def get_committed_cost_by_type(self) -> dict[str, float]:
-		"""@dokos: cost of the submitted Purchase Order lines of the project that has not reached the actual cost yet.
-
-		A stock item is committed until it is received: after that it is stock, counted as Materials when consumed.
-		Other lines are committed until they are billed, then they count as Subcontracting.
-		Closed orders commit nothing. Amounts are in company currency.
-		"""
-		order = qb.DocType("Purchase Order")
-		order_item = qb.DocType("Purchase Order Item")
-		item = qb.DocType("Item")
-		lines = (
-			qb.from_(order_item)
-			.join(order)
-			.on(order.name == order_item.parent)
-			.left_join(item)
-			.on(item.name == order_item.item_code)
-			.select(
-				order_item.qty,
-				order_item.received_qty,
-				order_item.amount,
-				order_item.billed_amt,
-				order_item.base_net_amount,
-				order_item.delivered_by_supplier,
-				item.is_stock_item,
-			)
-			.where((order_item.project == self.name) & (order.docstatus == 1) & (order.status != "Closed"))
-		).run(as_dict=True)
-
-		committed = {}
-		for line in lines:
-			if line.is_stock_item and not line.delivered_by_supplier:
-				cost_type, done, total = "Materials", line.received_qty, line.qty
-			else:
-				cost_type, done, total = "Subcontracting", line.billed_amt, line.amount
-			if not flt(total):
-				continue
-			remaining = max(1 - flt(done) / flt(total), 0)
-			committed[cost_type] = committed.get(cost_type, 0.0) + flt(line.base_net_amount) * remaining
-		return committed
+		"""@dokos: committed cost of the project by cost type. See get_committed_costs()."""
+		return get_committed_costs([self.name]).get(self.name, {})
 
 	def set_estimated_costing(self):
 		"""@dokos: the estimated cost is the total of the cost estimate, when it has rows."""
@@ -704,6 +649,87 @@ class Project(Document):
 
 		revoke_access_for_project_users(removed_users)
 		grant_access_for_project_users(new_users)
+
+
+# @dokos
+ACTUAL_COST_FIELDS = (
+	"company",
+	"actual_time",
+	"total_costing_amount",
+	"total_consumed_material_cost",
+	"total_purchase_cost",
+)
+
+
+def get_actual_cost_by_type(project) -> dict[str, tuple[float, float]]:
+	"""@dokos: actual (hours, amount) of a project by cost type, in company currency.
+
+	`project` is a Project or a row with ACTUAL_COST_FIELDS. The amounts come from the totals
+	kept on the project:
+	- Labour: cost and hours of the timesheets;
+	- Overhead: timesheet hours x the company overhead rate;
+	- Materials: stock consumed by the project;
+	- Subcontracting: purchase invoices of non-stock items (stock items count when consumed);
+	- Expenses: expense claims, when the HR app is installed.
+	"""
+	hours = flt(project.get("actual_time"))
+	company = project.get("company")
+	overhead_rate = (
+		flt(frappe.get_cached_value("Company", company, "overhead_rate_per_hour")) if company else 0.0
+	)
+	return {
+		"Materials": (0.0, flt(project.get("total_consumed_material_cost"))),
+		"Labour": (hours, flt(project.get("total_costing_amount"))),
+		"Subcontracting": (0.0, flt(project.get("total_purchase_cost"))),
+		"Expenses": (0.0, flt(project.get("total_expense_claim"))),
+		"Overhead": (0.0, hours * overhead_rate),
+	}
+
+
+def get_committed_costs(projects: list[str]) -> dict[str, dict[str, float]]:
+	"""@dokos: cost of the submitted Purchase Order lines of each project that has not reached the actual cost yet.
+
+	A stock item is committed until it is received: after that it is stock, counted as Materials when consumed.
+	Other lines are committed until they are billed, then they count as Subcontracting.
+	Closed orders commit nothing. Amounts are in company currency, by project then cost type.
+	"""
+	if not projects:
+		return {}
+
+	order = qb.DocType("Purchase Order")
+	order_item = qb.DocType("Purchase Order Item")
+	item = qb.DocType("Item")
+	lines = (
+		qb.from_(order_item)
+		.join(order)
+		.on(order.name == order_item.parent)
+		.left_join(item)
+		.on(item.name == order_item.item_code)
+		.select(
+			order_item.project,
+			order_item.qty,
+			order_item.received_qty,
+			order_item.amount,
+			order_item.billed_amt,
+			order_item.base_net_amount,
+			order_item.delivered_by_supplier,
+			item.is_stock_item,
+		)
+		.where(order_item.project.isin(projects) & (order.docstatus == 1) & (order.status != "Closed"))
+	).run(as_dict=True)
+
+	committed = {}
+	for line in lines:
+		if line.is_stock_item and not line.delivered_by_supplier:
+			cost_type, done, total = "Materials", line.received_qty, line.qty
+		else:
+			cost_type, done, total = "Subcontracting", line.billed_amt, line.amount
+		if not flt(total):
+			continue
+		remaining = max(1 - flt(done) / flt(total), 0)
+		by_type = committed.setdefault(line.project, {})
+		by_type[cost_type] = by_type.get(cost_type, 0.0) + flt(line.base_net_amount) * remaining
+	return committed
 
 
 def get_timeline_data(doctype: str, name: str) -> dict[int, int]:
