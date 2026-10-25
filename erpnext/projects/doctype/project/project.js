@@ -78,6 +78,7 @@ frappe.ui.form.on("Project", {
 			frm.trigger("show_dashboard");
 		}
 		frm.trigger("set_custom_buttons");
+		render_cost_by_type(frm); // @dokos
 		frm.trigger("setup_project_ui"); // @dokos
 		frm.trigger("render_financial_cards"); //@dokos
 	},
@@ -383,6 +384,48 @@ frappe.ui.form.on("Project Cost Estimate", {
 		set_estimated_costing(frm);
 	},
 });
+
+// @dokos: estimated and actual cost by cost type, computed by Project.get_cost_by_type()
+function render_cost_by_type(frm) {
+	const rows = frm.doc.__onload?.cost_by_type || [];
+	const $wrapper = frm.fields_dict.cost_by_type_html.$wrapper;
+	frm.toggle_display("cost_by_type_html", rows.length > 0);
+	if (!rows.length) {
+		$wrapper.empty();
+		return;
+	}
+
+	const currency = erpnext.get_currency(frm.doc.company);
+	const money = (value) => format_currency(value, currency);
+	const hours = (value) => (value ? format_number(value, null, 2) : "");
+	const cell = (value, tone) => `<td class="text-right${tone ? ` text-${tone}` : ""}">${value}</td>`;
+
+	const body = rows
+		.map((row) => {
+			const variance = flt(row.actual_amount) - flt(row.estimated_amount);
+			return `<tr>
+				<td>${__(row.cost_type)}</td>
+				${cell(hours(row.estimated_hours))}
+				${cell(hours(row.actual_hours))}
+				${cell(money(row.estimated_amount))}
+				${cell(money(row.actual_amount))}
+				${cell(money(variance), variance > 0 ? "danger" : null)}
+			</tr>`;
+		})
+		.join("");
+
+	$wrapper.html(`<table class="table table-bordered table-condensed">
+		<thead><tr>
+			<th>${__("Cost Type")}</th>
+			<th class="text-right">${__("Estimated Hours")}</th>
+			<th class="text-right">${__("Actual Hours")}</th>
+			<th class="text-right">${__("Estimated Amount")}</th>
+			<th class="text-right">${__("Actual Amount")}</th>
+			<th class="text-right">${__("Variance")}</th>
+		</tr></thead>
+		<tbody>${body}</tbody>
+	</table>`);
+}
 
 function set_estimated_costing(frm) {
 	const rows = frm.doc.cost_estimate || [];
