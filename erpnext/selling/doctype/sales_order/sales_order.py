@@ -1373,7 +1373,7 @@ def get_cost_estimate(sales_order: Document) -> list[dict]:
 			totals["Materials"]["amount"] += cost
 		elif frappe.get_cached_value("Item", item.item_code, "activity_type"):
 			# @dokos: v5-dev has no Company working time units, the hours come from the UOM conversion
-			hours = flt(item.stock_qty) * get_hours_per_stock_unit(item.stock_uom)
+			hours = flt(item.stock_qty) * get_hours_per_stock_unit(item.stock_uom, sales_order.company)
 			totals["Labour"]["hours"] += hours
 			totals["Labour"]["amount"] += cost
 			totals["Overhead"]["amount"] += flt(item.get("overhead_amount"))

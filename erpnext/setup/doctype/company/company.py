@@ -43,6 +43,7 @@ class Company(NestedSet):
 		from frappe.types import DF
 
 		from erpnext.accounts.doctype.suspense_vat_accounts.suspense_vat_accounts import SuspenseVATAccounts
+		from erpnext.setup.doctype.working_time_unit.working_time_unit import WorkingTimeUnit
 
 		abbr: DF.Data
 		accounts_frozen_till_date: DF.Date | None
@@ -149,6 +150,7 @@ class Company(NestedSet):
 		unrealized_profit_loss_account: DF.Link | None
 		valuation_method: DF.Literal["FIFO", "Moving Average", "LIFO"]
 		website: DF.Data | None
+		working_time_units: DF.Table[WorkingTimeUnit]
 		write_off_account: DF.Link | None
 	# end: auto-generated types
 
@@ -202,6 +204,19 @@ class Company(NestedSet):
 		self.validate_warehouses()
 		self.cant_change_valuation_method()
 		self.validate_pending_reposts(old_doc)
+		self.validate_working_time_units()
+
+	def validate_working_time_units(self):
+		"""@dokos: one number of hours per unit."""
+		seen = set()
+		for row in self.working_time_units:
+			if row.uom in seen:
+				frappe.throw(
+					_("Row #{0}: the unit {1} is already in the working time units.").format(
+						row.idx, frappe.bold(row.uom)
+					)
+				)
+			seen.add(row.uom)
 
 	def cant_change_valuation_method(self):
 		doc_before_save = self.get_doc_before_save()

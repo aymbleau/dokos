@@ -289,12 +289,16 @@ class Project(Document):
 	def after_insert(self):
 		self.copy_from_template("after_insert")
 		if self.sales_order:
-			frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
-			self.update_sales_amount()
-			self.db_set("total_sales_amount", self.total_sales_amount)
+			self.link_with_sales_order()
 			self.create_tasks_from_sales_order()
 
 		self.control_access_for_project_users()
+
+	def link_with_sales_order(self):
+		"""Back-link the source Sales Order to this project and copy its sales amount."""
+		frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
+		self.update_sales_amount()
+		self.db_set("total_sales_amount", self.total_sales_amount)
 
 	def create_tasks_from_sales_order(self):
 		# @dokos: populate a project created from a Sales Order with one Task per SO item, when

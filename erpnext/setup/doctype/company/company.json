@@ -128,6 +128,8 @@
   "annual_productive_hours",
   "column_break_job_costing",
   "overhead_rate_per_hour",
+  "working_time_units_section",
+  "working_time_units",
   "purchase_expense_section",
   "purchase_expense_account",
   "service_expense_account",
@@ -270,6 +272,17 @@
    "label": "Overhead Rate per Hour",
    "non_negative": 1,
    "options": "default_currency"
+  },
+  {
+   "fieldname": "working_time_units_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "description": "Working hours in a day, a half day or a week, used to cost labour sold in these units. Without a row here, a day counts 24 hours.",
+   "fieldname": "working_time_units",
+   "fieldtype": "Table",
+   "label": "Working Time Units",
+   "options": "Working Time Unit"
   },
   {
    "fieldname": "monthly_sales_target",
@@ -1169,7 +1182,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2026-10-23 13:00:00.000000",
+ "modified": "2026-10-23 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",
