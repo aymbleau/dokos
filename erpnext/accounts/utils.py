@@ -1634,6 +1634,10 @@ def validate_field_number(doctype_name, docname, number_value, company, field_na
 def get_autoname_with_number(number_value, doc_title, company, suffix=None):  # @dokos
 	"""append title with prefix as number and suffix as company's abbreviation separated by '-'"""
 	company_abbr = frappe.get_cached_value("Company", company, "abbr")
+	if not company_abbr:
+		frappe.throw(_("Company {0} does not exist or has no abbreviation").format(company))
+
+	# @dokos: cap the title at 100 chars so the full name stays within the 140-char name limit
 	parts = [doc_title.strip()[:100], company_abbr]
 
 	if suffix:  # @dokos
