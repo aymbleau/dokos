@@ -996,6 +996,23 @@ Support / telephony port (upstream PR #62208, MR !13843)
   link_existing_conversations; the -Xtheirs hooks conflict replaced the whole key      -> HERE (TestDokosSupportTelephonyPort)
 - get_service_level_agreement_filters / reset_service_level_agreement stay type-annotated
   (untyped whitelisted methods raise on every request on Dodock)                       -> HERE (TestDokosSupportTelephonyPort)
+
+Peppol participant identifier schemes (erpnext/edi, upstream PR #62162 port, MR !13841)
+- Code List import names a Peppol file without CanonicalVersionUri after its version, and
+  Common Code import reads <participant-identifier-scheme> rows (attribute or child value);
+  the -Xtheirs port took upstream's genericode-only paths                     -> edi/doctype/code_list/test_code_list_import.py
+                                                                                (test_import_peppol_participant_identifier_schemes)
+
+Plaid scheduled sync (plaid_settings.automatic_synchronization, upstream PR #62162 port, MR !13841)
+- flags read through cint(); the port took upstream's frappe.utils import line and
+  dropped cint (NameError on every scheduled run)                             -> HERE (TestDokosPlaidAutomaticSync)
+
+Bulk transaction result dialog (utilities/bulk_transaction.show_job_status, MR !13841)
+- partial/failed results translate the target doctype and the dialog title    -> bulk_transaction_log_detail/test_bulk_transaction_log_detail.py
+                                                                                (test_job_result_translates_doctype_and_title)
+
+Regional deletion lock (erpnext/regional/__init__.py, MR !13841)
+- no check_deletion_permission: dokos dropped the Nepal on_trash hooks          -> inline # @dokos in erpnext/regional/__init__.py
 """
 
 import ast
@@ -12490,3 +12507,21 @@ class TestDokosSupportTelephonyPort(ERPNextTestSuite):
 				self.assertIsNot(
 					param.annotation, inspect.Parameter.empty, f"{fn.__name__}({name}) has no type hint"
 				)
+
+
+class TestDokosPlaidAutomaticSync(ERPNextTestSuite):
+	"""@dokos: automatic_synchronization reads the Plaid Settings flags through cint(); upstream
+	compares the raw values. The #62162 port (MR !13841) took upstream's frappe.utils import line
+	and dropped cint while the call site stayed -> NameError on every run of the scheduled sync."""
+
+	def test_automatic_synchronization_enqueues_on_truthy_flags(self):
+		from erpnext.erpnext_integrations.doctype.plaid_settings import plaid_settings
+
+		settings = frappe._dict(enabled="1", automatic_sync="1")
+		with (
+			patch.object(plaid_settings.frappe, "get_doc", return_value=settings),
+			patch.object(plaid_settings, "enqueue_synchronization") as enqueue,
+		):
+			plaid_settings.automatic_synchronization()
+
+		enqueue.assert_called_once()

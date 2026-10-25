@@ -6,7 +6,7 @@ from frappe import _
 from frappe.desk.doctype.tag.tag import add_tag
 from frappe.model.document import Document
 from frappe.model.naming import append_number_if_name_exists
-from frappe.utils import add_months, formatdate, getdate, sbool, today
+from frappe.utils import add_months, cint, formatdate, getdate, sbool, today
 from plaid.errors import ItemError
 
 from erpnext.erpnext_integrations.doctype.plaid_settings.plaid_connector import PlaidConnector
@@ -326,6 +326,8 @@ def new_bank_transaction(transaction):
 def automatic_synchronization():
 	settings = frappe.get_doc("Plaid Settings", "Plaid Settings")
 
+	# @dokos: the fork keeps cint() here; upstream compares the raw values, so a port that takes
+	# upstream's frappe.utils import line drops cint and this scheduled job raises NameError
 	if cint(settings.enabled) == 1 and cint(settings.automatic_sync) == 1:
 		enqueue_synchronization()
 

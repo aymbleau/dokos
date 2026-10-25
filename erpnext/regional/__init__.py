@@ -6,13 +6,8 @@ import frappe
 from frappe import _
 from frappe.model.rename_doc import rename_doc
 
-from erpnext import get_region
-
-
-def check_deletion_permission(doc, method):
-	region = get_region(doc.company)
-	if region in ["Nepal"] and doc.docstatus != 0:
-		frappe.throw(_("Deletion is not permitted for country {0}").format(region))
+# @dokos: no `check_deletion_permission` here. The fork dropped the Nepal deletion lock together
+# with its `on_trash` hooks (see hooks.py, "@dokos: not needed"); do not paste it back from upstream.
 
 
 def rename_vat_settings(doc, method, old_name: str, new_name: str, merge: bool = False) -> None:

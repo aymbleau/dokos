@@ -50,6 +50,63 @@ SAMPLE_GENERICODE = b"""<?xml version="1.0" encoding="UTF-8"?>
 
 
 class TestCodeListImport(ERPNextTestSuite):
+	def test_import_peppol_participant_identifier_schemes(self):  # @dokos
+		# Guard: Peppol files have no CanonicalVersionUri and no SimpleCodeList; the code list and
+		# its codes must still import (ft-pr-60009 dropped the Peppol path of import_genericode).
+		content = b"""<?xml version="1.0" encoding="UTF-8"?>
+<participant-identifier-schemes version="9.9">
+	<participant-identifier-scheme schemeid="FR:SIRENE" iso6523="0002" country="FR" state="act">
+		<scheme-name>System Information et Repertoire des Entreprise et des Etablissements</scheme-name>
+	</participant-identifier-scheme>
+	<participant-identifier-scheme schemeid="SE:ORGNR" iso6523="0007" country="SE" state="act">
+		<scheme-name>Organisationsnummer</scheme-name>
+	</participant-identifier-scheme>
+	<participant-identifier-scheme schemeid="XX:R&amp;D" iso6523="9999" country="XX" state="dep" />
+</participant-identifier-schemes>
+"""
+		self.set_upload_context(content=content, file_name="peppol_schemes.xml")
+		import_result = code_list_import.import_genericode()
+
+		self.assertEqual(import_result["code_list"], "Peppol Participant Identifier Schemes v9.9")
+		self.assertEqual(import_result["code_list_title"], "Peppol Participant Identifier Schemes v9.9")
+		self.assertIn("schemeid", import_result["columns"])
+		self.assertEqual(import_result["example_values"]["iso6523"], ["0002", "0007", "9999"])
+		code_list = frappe.get_doc("Code List", import_result["code_list"])
+		self.assertEqual(code_list.publisher, "OpenPeppol")
+		self.assertEqual(code_list.version, "9.9")
+
+		def import_with(filters: dict | None = None) -> int:
+			return code_list_import.process_genericode_import(
+				code_list_name=import_result["code_list"],
+				file_name=import_result["file"],
+				code_column="iso6523",
+				title_column="scheme-name",
+				description_column="schemeid",
+				filters=filters,
+			)
+
+		self.assertEqual(import_with({"state": "act"}), 2)
+		self.assertEqual(import_with({"schemeid": "XX:R&amp;D"}), 1)
+		self.assertEqual(import_with(), 3)
+		codes = frappe.get_all(
+			"Common Code",
+			{"code_list": import_result["code_list"]},
+			["common_code", "title", "description"],
+			as_list=True,
+		)
+		self.assertCountEqual(
+			codes,
+			[
+				(
+					"0002",
+					"System Information et Repertoire des Entreprise et des Etablissements",
+					"FR:SIRENE",
+				),
+				("0007", "Organisationsnummer", "SE:ORGNR"),
+				("9999", "9999", "XX:R&D"),
+			],
+		)
+
 	def test_import_genericode_rejects_remote_file_url(self):
 		self.set_upload_context(
 			file_name="trusted.xml",
