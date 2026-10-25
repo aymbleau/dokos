@@ -33,6 +33,10 @@ Bank Reconciliation Statement (erpnext/accounts/report/bank_reconciliation_state
   like upstream's get_balance_on / incorrectly-cleared twins (#61266)
   -> report/bank_reconciliation_statement/test_bank_reconciliation_statement.py
      (test_finance_books_match_the_ledger_balance)
+- get_section_header_row and the `query_builder` import (CustomFunction IF in
+  _get_incorrectly_cleared_pe / card entries) are fork-only; the #60024 port dropped both
+  (NameError on every run). Ported upstream tests need bank_account= + fork row labels
+  -> report/bank_reconciliation_statement/test_bank_reconciliation_statement.py
 
 Share Balance report (erpnext/accounts/report/share_balance/share_balance.py)
 - no shareholder filter lists every non-company shareholder (query_filters
