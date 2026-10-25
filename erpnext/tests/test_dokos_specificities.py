@@ -990,6 +990,12 @@ Numbered autoname (erpnext/accounts/utils.py get_autoname_with_number, upstream 
 Cheque print format (cheque_print_template.create_or_update_cheque_print_format, upstream PR #62232 port, MR !13779)
 - the HTML stays a printf-style %(...)s template with the account-payee span pre-rendered;
   the -Xtheirs port mixed upstream's str.format kwargs into the % dict (SyntaxError)  -> HERE (TestDokosChequePrintFormat)
+
+Support / telephony port (upstream PR #62208, MR !13843)
+- Contact on_update keeps erpnext.portal.utils.update_contact_user_roles next to upstream's
+  link_existing_conversations; the -Xtheirs hooks conflict replaced the whole key      -> HERE (TestDokosSupportTelephonyPort)
+- get_service_level_agreement_filters / reset_service_level_agreement stay type-annotated
+  (untyped whitelisted methods raise on every request on Dodock)                       -> HERE (TestDokosSupportTelephonyPort)
 """
 
 import ast
@@ -12464,3 +12470,23 @@ class TestDokosChequePrintFormat(ERPNextTestSuite):
 		for html in (with_payee, without_payee):
 			self.assertIn("{{doc.party_name}}", html)
 			self.assertNotIn("%(", html)
+
+
+class TestDokosSupportTelephonyPort(ERPNextTestSuite):
+	"""Fork behaviour the #62208 support/telephony port dropped (MR !13843)."""
+
+	def test_contact_on_update_keeps_portal_user_roles(self):
+		from erpnext import hooks
+
+		handlers = hooks.doc_events["Contact"]["on_update"]
+		self.assertIn("erpnext.portal.utils.update_contact_user_roles", handlers)
+		self.assertIn("erpnext.telephony.doctype.call_log.call_log.link_existing_conversations", handlers)
+
+	def test_sla_whitelisted_methods_are_type_annotated(self):
+		from erpnext.support.doctype.service_level_agreement import service_level_agreement as sla
+
+		for fn in (sla.get_service_level_agreement_filters, sla.reset_service_level_agreement):
+			for name, param in inspect.signature(fn).parameters.items():
+				self.assertIsNot(
+					param.annotation, inspect.Parameter.empty, f"{fn.__name__}({name}) has no type hint"
+				)

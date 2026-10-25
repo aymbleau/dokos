@@ -513,7 +513,10 @@ doc_events = {
 	},
 	"Contact": {
 		"on_trash": "erpnext.support.doctype.issue.issue.update_issue",
-		"on_update": "erpnext.telephony.doctype.call_log.call_log.link_existing_conversations",
+		"on_update": [
+			"erpnext.telephony.doctype.call_log.call_log.link_existing_conversations",
+			"erpnext.portal.utils.update_contact_user_roles",  # @dokos
+		],
 		"validate": ["erpnext.crm.utils.update_lead_phone_numbers"],
 	},
 	"Lead": {
