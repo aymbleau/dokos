@@ -871,6 +871,10 @@ Supplier Group account validation port (PR #61829 / MR !13896)
   Debtor/Creditor labels (fr.po)                                                    -> HERE
   (TestDokosStructuralGuards, test_party_account_rows_keep_the_account_validation_context)
 
+Party Type validation port (PR #60804 / MR !13897)
+- party_type.json keeps `"translated_doctype": 1` (Party Type names shown translated)
+  -> HERE (TestDokosDoctypeJsonForkProperties)
+
 Cash flow forecast v2 (@dokos additions living inside upstream files)
 - BankTransaction.set_cash_flow_allocations wired into before_validate /
   before_update_after_submit, the cash-flow custom fields, Bank Transaction's
