@@ -1131,7 +1131,7 @@ accounts services/ extraction (the refactor dropped these wholesale)
 - Internal Transfer routed through Company.inter_banks_transfer_account
   (transit account, French PCG 580): one debit vs paid_from, one credit vs paid_to,
   never merged into a single row                          -> HERE (TestDokosInterBankTransferAccount)
-- SI recomputes the sales-team contribution on_update_after_submit -> HERE
+- SI recomputes the sales-team contribution after submit (before_update_after_submit) -> HERE
   (TestDokosAccountsServiceExtraction)
 - SI renders the Jinja remarks template on submit (render_remarks; dropped by the #61461 port)
   -> HERE (TestDokosAccountsServiceExtraction)

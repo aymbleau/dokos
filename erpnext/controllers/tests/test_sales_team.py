@@ -272,6 +272,7 @@ class TestSalesTeam(ERPNextTestSuite):
 				submitted.submit()
 				cancelled = self.make_transaction(doctype)
 				cancelled.submit()
+				cancelled.reload()  # @dokos: Sales Invoice submit updates the row in the database
 				cancelled.cancel()
 				# A different parent type can have the same name as a transaction.
 				from erpnext.selling.doctype.customer.test_customer import get_customer_dict
