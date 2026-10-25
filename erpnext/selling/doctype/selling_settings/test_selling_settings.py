@@ -62,4 +62,14 @@ class TestSellingSettings(ERPNextTestSuite):
 		) as make_property_setter:
 			settings.save()
 
-		self.assertEqual(make_property_setter.call_count, 13)
+		# @dokos: 12 instead of upstream's 13, toggle_editable_rate_for_bundle_items is disabled
+		self.assertEqual(len(self.gated_calls(make_property_setter)), 12)
+
+	@staticmethod
+	def gated_calls(make_property_setter):
+		"""Return the make_property_setter calls made by the has_value_changed-gated toggles."""
+		return [
+			call
+			for call in make_property_setter.call_args_list
+			if call.args[0] not in ITEM_PRICE_RULE_DOCTYPES  # @dokos
+		]
