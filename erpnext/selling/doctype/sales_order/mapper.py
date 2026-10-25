@@ -1007,7 +1007,9 @@ def make_purchase_order(
 	def filter_items(item, supplier):
 		if (
 			item.ordered_qty < item.stock_qty
-			and not is_product_bundle(item.item_code)
+			and not is_product_bundle(
+				item.item_code, product_bundle_name=item.get("product_bundle") or ""
+			)  # @dokos: a row pinned to a superseded bundle version is still a bundle
 			and item.name in items_to_map
 			and items_to_map[item.name] == supplier
 		):
