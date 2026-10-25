@@ -98,3 +98,38 @@ class TestDokosAutonameWithNumber(ERPNextTestSuite):
 				get_autoname_with_number("", "Sales", "_Test Company", suffix="Income"),
 				"Sales - Income - _TC",
 			)
+
+
+class TestDokosChequePrintFormat(ERPNextTestSuite):
+	"""The fork kept an old %-formatted cheque template after upstream moved to
+	str.format() (#58806). The PR #62159 port resolved its conflict with -Xtheirs and
+	mixed both styles in one template, which did not compile. This guard renders the
+	template with and without "Account Pay Only" and checks no placeholder leaks."""
+
+	def _render(self, **template_values):
+		from erpnext.accounts.doctype.cheque_print_template import cheque_print_template
+
+		template = frappe._dict({"cheque_size": "Regular", "message_to_show": None, **template_values})
+		print_format = frappe._dict(save=lambda **kwargs: None)
+		with (
+			patch.object(cheque_print_template.frappe, "only_for"),
+			patch.object(cheque_print_template.frappe.db, "exists", return_value=True),
+			patch.object(cheque_print_template.frappe.db, "set_value"),
+			patch.object(
+				cheque_print_template.frappe,
+				"get_doc",
+				side_effect=lambda doctype, name: print_format if doctype == "Print Format" else template,
+			),
+		):
+			cheque_print_template.create_or_update_cheque_print_format("_Dokos Cheque")
+		return print_format.html
+
+	def test_account_payee_follows_checkbox(self):
+		html = self._render(is_account_payable=0)
+		self.assertNotIn("Account Pay Only", html)
+
+		html = self._render(is_account_payable=1, message_to_show="100% payee")
+		self.assertIn("100% payee", html)
+		self.assertIn("{{ frappe.utils.formatdate(doc.reference_date) or '' }}", html)
+		for leftover in ("%(", "{account_payee}", "{cheque_width}", "{{{{"):
+			self.assertNotIn(leftover, html)
