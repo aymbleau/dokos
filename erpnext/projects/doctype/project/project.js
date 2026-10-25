@@ -411,7 +411,7 @@ frappe.ui.form.on("Project Cost Estimate", {
 	},
 });
 
-// @dokos: estimated and actual cost by cost type, computed by Project.get_cost_by_type()
+// @dokos: estimated, actual and committed cost by cost type, computed by Project.get_cost_by_type()
 function render_cost_by_type(frm) {
 	const rows = frm.doc.__onload?.cost_by_type || [];
 	const $wrapper = frm.fields_dict.cost_by_type_html.$wrapper;
@@ -428,13 +428,15 @@ function render_cost_by_type(frm) {
 
 	const body = rows
 		.map((row) => {
-			const variance = flt(row.actual_amount) - flt(row.estimated_amount);
+			// the variance includes the committed cost: what is ordered will be spent
+			const variance = flt(row.actual_amount) + flt(row.committed_amount) - flt(row.estimated_amount);
 			return `<tr>
 				<td>${__(row.cost_type)}</td>
 				${cell(hours(row.estimated_hours))}
 				${cell(hours(row.actual_hours))}
 				${cell(money(row.estimated_amount))}
 				${cell(money(row.actual_amount))}
+				${cell(money(row.committed_amount))}
 				${cell(money(variance), variance > 0 ? "danger" : null)}
 			</tr>`;
 		})
@@ -447,6 +449,7 @@ function render_cost_by_type(frm) {
 			<th class="text-right">${__("Actual Hours")}</th>
 			<th class="text-right">${__("Estimated Amount")}</th>
 			<th class="text-right">${__("Actual Amount")}</th>
+			<th class="text-right">${__("Committed Amount")}</th>
 			<th class="text-right">${__("Variance")}</th>
 		</tr></thead>
 		<tbody>${body}</tbody>
