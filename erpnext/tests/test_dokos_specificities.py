@@ -5015,7 +5015,8 @@ class TestDokosProjectPortSpecifics(ERPNextTestSuite):
 
 		def fake_get_mapped_doc(doctype, name, table_maps, target_doc, postprocess):
 			doc = types.SimpleNamespace(project_type=None, project_name=None)
-			postprocess(types.SimpleNamespace(name=name), doc)
+			# @dokos: postprocess also sums the line costs into estimated_costing
+			postprocess(types.SimpleNamespace(name=name, items=[]), doc)
 			return doc
 
 		def fake_get_value(doctype, filters, *args, **kwargs):
