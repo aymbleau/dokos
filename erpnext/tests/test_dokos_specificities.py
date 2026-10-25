@@ -430,6 +430,10 @@ Payment Entry get_payment_entry / _get_payment_entry split (upstream #58555 perm
   Payment Request's create_payment_entry calls _get_payment_entry under
   frappe.flags.ignore_permissions for guest/customer online-payment settlement, and neither
   check honours that flag                                   -> HERE (TestDokosPaymentEntryPermissionSplit)
+- get_outstanding_reference_documents skips its party read check under
+  frappe.flags.ignore_permissions (f8851af1f1; PR #62202 -Xtheirs dropped it)
+                                                            -> HERE
+  (TestDokosOutstandingReferencesIgnorePermissions)
 
 Payment Request from a transaction (PR #57050 / payment-schedule feature ae7f791fc6)
 - make_payment_request_with_schedule forwards frm.doc.mode_of_payment like the plain
@@ -1343,6 +1347,7 @@ from erpnext.tests.dokos_specificities.party_timeline import TestDokosCustomerTi
 from erpnext.tests.dokos_specificities.payment_entry import (
 	TestDokosInterBankTransferAccount,
 	TestDokosModeOfPaymentHelpers,
+	TestDokosOutstandingReferencesIgnorePermissions,
 	TestDokosPaymentEntryExtras,
 	TestDokosPaymentEntryOverviewUX,
 	TestDokosPaymentEntryPermissionSplit,
@@ -1551,6 +1556,7 @@ __all__ = [
 	"TestDokosNoLinkedLedgerDeletionOnTrash",
 	"TestDokosOpportunityItemDetails",
 	"TestDokosOpportunityStatusFallback",
+	"TestDokosOutstandingReferencesIgnorePermissions",
 	"TestDokosPMViewEndpoints",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",

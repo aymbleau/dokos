@@ -7,6 +7,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 
 import json
 import re
+from unittest.mock import MagicMock, patch
 
 import frappe
 
@@ -66,6 +67,34 @@ class TestDokosPaymentEntryPermissionSplit(ERPNextTestSuite):
 		self.assertIn("check_permission", wrapper_source)
 		self.assertNotIn("has_permission", internal_source)
 		self.assertNotIn("check_permission", internal_source)
+
+
+class TestDokosOutstandingReferencesIgnorePermissions(ERPNextTestSuite):
+	"""@dokos: get_outstanding_reference_documents skips its party read check under
+	frappe.flags.ignore_permissions (f8851af1f1), like get_balance_on. The PR #62202 port
+	(has_ignored_field) resolved its conflict with -Xtheirs and dropped the flag."""
+
+	def test_party_check_honours_ignore_permissions_flag(self):
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		class _PastPartyCheck(Exception):
+			pass
+
+		args = {"party_type": "Customer", "party": "_Test Customer", "company": "_Test Company"}
+		with (
+			patch.object(payment_entry.frappe, "has_permission", side_effect=frappe.PermissionError),
+			patch.object(payment_entry, "qb", MagicMock(DocType=MagicMock(side_effect=_PastPartyCheck))),
+		):
+			try:
+				frappe.flags.ignore_permissions = True
+				with self.assertRaises(_PastPartyCheck):
+					payment_entry.get_outstanding_reference_documents(dict(args))
+			finally:
+				frappe.flags.ignore_permissions = False
+
+			# control: without the flag the party check still runs
+			with self.assertRaises(frappe.PermissionError):
+				payment_entry.get_outstanding_reference_documents(dict(args))
 
 
 class TestDokosPaymentEntryTestModuleIntegrity(ERPNextTestSuite):
