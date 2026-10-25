@@ -70,6 +70,8 @@ class Project(Document):
 		department: DF.Link | None
 		estimated_costing: DF.Currency
 		expected_end_date: DF.Date | None
+		expected_margin: DF.Currency
+		expected_margin_percentage: DF.Percent
 		expected_start_date: DF.Date | None
 		first_email: DF.Time | None
 		frequency: DF.Literal["Hourly", "Twice Daily", "Daily", "Weekly"]
@@ -310,7 +312,13 @@ class Project(Document):
 
 		frappe.db.set_value("Sales Order", self.sales_order, "project", self.name)
 		self.update_sales_amount()
-		self.db_set("total_sales_amount", self.total_sales_amount)
+		self.db_set(
+			{
+				"total_sales_amount": self.total_sales_amount,
+				"expected_margin": self.expected_margin,  # @dokos
+				"expected_margin_percentage": self.expected_margin_percentage,  # @dokos
+			}
+		)
 
 	def create_tasks_from_sales_order(self) -> None:
 		# @dokos: dokos-specific feature (restored in 1eea396f12 after a previous upstream
@@ -601,6 +609,14 @@ class Project(Document):
 		)
 
 		self.total_sales_amount = total_sales_amount and total_sales_amount[0][0] or 0
+		self.calculate_expected_margin()  # @dokos
+
+	def calculate_expected_margin(self):
+		"""@dokos: margin expected before billing, as a share of the sales amount."""
+		self.expected_margin = flt(self.total_sales_amount) - flt(self.estimated_costing)
+		self.expected_margin_percentage = (
+			self.expected_margin / flt(self.total_sales_amount) * 100 if flt(self.total_sales_amount) else 0
+		)
 
 	def update_billed_amount(self):
 		self.total_billed_amount = self.get_billed_amount_from_parent() + self.get_billed_amount_from_child()
