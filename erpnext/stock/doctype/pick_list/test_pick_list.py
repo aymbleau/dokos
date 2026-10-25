@@ -2086,6 +2086,9 @@ class TestPickList(ERPNextTestSuite):
 		# upstream's version-less `product_bundle_qty_map[item_code]` lookup. Since
 		# `_get_product_bundle_qty_map` here is keyed by (item_code, product_bundle), that
 		# reversion raises KeyError for every bundle mapped from a Pick List.
+		# PR#62149 re-keyed the map by bundle name and dropped `item_code`, while the -Xtheirs
+		# port kept the fork's (item_code, product_bundle) lookup in front of upstream's: it
+		# always missed, so every bundle line was silently left off the target document.
 		from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
 
 		warehouse = "_Test Warehouse - _TC"
@@ -2108,9 +2111,13 @@ class TestPickList(ERPNextTestSuite):
 				"_get_product_bundles must keep the row's pinned Product Bundle version",
 			)
 
-		# must not raise KeyError against the @dokos version-keyed product_bundle_qty_map
+		# must not raise KeyError nor miss the version-keyed product_bundle_qty_map
 		dn = create_delivery_note(pl.name)
-		self.assertTrue(dn.items, "product bundle line was not mapped onto the target document")
+		self.assertIn(
+			bundle,
+			[row.item_code for row in dn.items],
+			"product bundle line was not mapped onto the target document",
+		)
 
 	def test_picklist_with_bundle_from_sales_invoice(self):
 		warehouse = "_Test Warehouse - _TC"

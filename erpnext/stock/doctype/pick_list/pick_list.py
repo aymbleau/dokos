@@ -15,7 +15,7 @@ from frappe.utils.nestedset import get_descendants_of
 from pypika.terms import ExistsCriterion
 
 from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
-from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle  # @dokos
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name  # @dokos
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import (
 	get_auto_batch_nos,
 )
@@ -1060,7 +1060,14 @@ class PickList(TransactionBase):
 			# count picked bundles against the version recorded on the order row, not the
 			# item's current active version (which may have changed since the order)
 			product_bundles[item.sales_order_item] = frappe._dict(
-				{"product_bundle": so_item.product_bundle or get_active_product_bundle(so_item.item_code)}
+				{
+					"item_code": so_item.item_code,  # @dokos
+					# @dokos: self-heal a stale pinned version (wrong item / unsubmitted) back to
+					# the item's active version, as packing does (get_product_bundle_name)
+					"product_bundle": get_product_bundle_name(
+						so_item.item_code, product_bundle_name=so_item.product_bundle
+					),
+				}
 			)
 		return product_bundles
 

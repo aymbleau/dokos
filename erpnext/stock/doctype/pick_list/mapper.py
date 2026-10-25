@@ -352,10 +352,6 @@ def add_product_bundles_to_target(
 	product_bundle_qty_map = pick_list._get_product_bundle_qty_map(product_bundles.values())
 
 	for so_row, value in product_bundles.items():
-		bundle_items = product_bundle_qty_map.get((value.item_code, value.product_bundle))  # @dokos
-		if not bundle_items:
-			continue
-
 		sales_order_item = frappe.get_doc("Sales Order Item", so_row)
 		if sales_order and sales_order_item.parent != sales_order:
 			continue
