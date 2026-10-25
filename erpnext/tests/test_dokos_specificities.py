@@ -362,7 +362,9 @@ Stock / product bundle
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
   (test_pick_list_bundle_lookup_keeps_pinned_version; PR#58306 dropped the pinned
   `product_bundle` key from `_get_product_bundles()` and reverted `add_product_bundles_to_target`
-  to upstream's version-less `product_bundle_qty_map[item_code]` lookup -> guaranteed KeyError)
+  to upstream's version-less `product_bundle_qty_map[item_code]` lookup -> guaranteed KeyError;
+  PR#62149 / MR !13894 re-keyed the map by bundle name but -Xtheirs left the fork's
+  (item_code, bundle) lookup in add_product_bundles_to_target -> bundle lines silently dropped)
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
 - stock_controller.submit_quality_inspection (guided QI dialog endpoint; upstream PR #59049 /
