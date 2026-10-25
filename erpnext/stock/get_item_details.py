@@ -143,11 +143,18 @@ def get_item_details(
 	for_validate: bool | None = False,
 	overwrite_warehouse: bool = True,
 ):
-	validate_pricing_context(ctx)
+	# @dokos: an already-privileged server caller (webhook-confirmed Payment Request,
+	# webshop cart) runs as a portal user who cannot read the transaction doctype
+	privileged = is_privileged_item_details_call(doc)
+	if not privileged:
+		validate_pricing_context(ctx)
+	validate_item_exists(ctx.item_code)  # @dokos
 	out = _get_item_details(ctx, doc, for_validate, overwrite_warehouse)
-	for warehouse in (out.warehouse, ctx.warehouse, ctx.from_warehouse):
-		if warehouse:
-			erpnext.require_user_permission("Warehouse", warehouse)
+	# @dokos: the same privileged callers skip the Warehouse User Permission check (upstream #61869)
+	if not privileged:
+		for warehouse in (out.warehouse, ctx.warehouse, ctx.from_warehouse):
+			if warehouse:
+				erpnext.require_user_permission("Warehouse", warehouse)
 
 	return out
 
@@ -512,10 +519,10 @@ def get_filtered_serial_nos(serial_nos, doc, table=None):
 
 def update_bin_details(ctx: frappe._dict, out: frappe._dict, doc):
 	if ctx.doctype == "Material Request" and ctx.material_request_type == "Material Transfer":
-		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))
+		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))  # @dokos: see _get_bin_details
 
 	elif out.get("warehouse"):
-		bin_details = _get_bin_details(
+		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
 			ctx.item_code, out.warehouse, ctx.company, include_child_warehouses=True
 		)
 
@@ -1956,9 +1963,21 @@ def get_bin_details(
 
 
 def _get_bin_details(
-	item_code: str, warehouse: str | None, company: str | None = None, include_child_warehouses: bool = False
+	item_code: str | None,
+	warehouse: str | None,
+	company: str | None = None,
+	include_child_warehouses: bool = False,
 ):
 	# no guard here: internal callers read the warehouse already on the document
+	# @dokos: unguarded helper for get_item_details, which already authorises the item and honours
+	# the privileged-caller signals (doc.flags / frappe.flags.ignore_permissions); re-checking Item
+	# here broke those callers (TestDokosGetItemDetailsPermission).
+	# @dokos: in-process callers (SellingController, sales_order mapper, child_item_update) pass rows
+	# that may carry no item; return nothing rather than aggregating Bin on an empty item_code.
+	# Hence `item_code: str | None` above (dokos/dokos!10649).
+	if not item_code:
+		return {}
+
 	bin_details = {"projected_qty": 0, "actual_qty": 0, "reserved_qty": 0}
 
 	if warehouse:
