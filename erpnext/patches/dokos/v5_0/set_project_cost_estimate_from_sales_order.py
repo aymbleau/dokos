@@ -14,7 +14,8 @@ neither 0 nor the order grand total: then a user typed it.
 import frappe
 from frappe.utils import flt
 
-from erpnext.selling.doctype.sales_order.mapper import get_cost_estimate
+# v5-dev has no sales_order.mapper (develop-only module): the helper lives in sales_order.py
+from erpnext.selling.doctype.sales_order.sales_order import get_cost_estimate
 
 
 def execute():
