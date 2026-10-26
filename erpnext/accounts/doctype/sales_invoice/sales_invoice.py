@@ -548,6 +548,10 @@ class SalesInvoice(SellingController):
 		self.update_billed_qty_in_scio()
 		update_collection_of_invoice(self.name)  # @dokos
 
+		# @dokos: no upstream subscription status refresh here, dokos subscriptions live elsewhere
+		if self.is_return and self.return_against:
+			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
+
 	def before_cancel(self):
 		POSService(self).check_if_created_using_pos_and_pos_closing_entry_generated()
 		POSService(self).check_if_consolidated_invoice()
@@ -639,6 +643,9 @@ class SalesInvoice(SellingController):
 
 		self.update_billed_qty_in_scio()
 		update_collection_of_invoice(self.name)  # @dokos
+
+		if self.is_return and self.return_against:
+			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
 
 	def update_status_updater_args(self):
 		if not cint(self.update_stock):

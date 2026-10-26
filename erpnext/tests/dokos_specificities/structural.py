@@ -189,6 +189,19 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			)
 			importlib.reload(importlib.import_module(module))
 
+	def test_sales_invoice_submit_and_cancel_refresh_sales_order_collection(self):
+		# @dokos: Sales Invoice on_submit/on_cancel recompute the collection of the Sales Orders
+		# they bill. The port of erpnext#59548 (MR !13962) resolved its conflict with -Xtheirs and
+		# replaced both calls with upstream's return-status block, so collections went stale.
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+
+		for method in ("on_submit", "on_cancel"):
+			self.assertIn(
+				"update_collection_of_invoice(self.name)",
+				inspect.getsource(getattr(SalesInvoice, method)),
+				f"@dokos Sales Order collection update dropped from SalesInvoice.{method}",
+			)
+
 	def test_pre_submit_validation_wired_into_controllers(self):
 		# @dokos: erpnext#59472 moved the preview-mode pre-submit checks from a doc_events hook
 		# into each controller's validate(). Keep every doctype that ran them wired with the

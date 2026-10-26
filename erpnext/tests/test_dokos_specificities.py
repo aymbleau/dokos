@@ -816,6 +816,9 @@ Company-restriction follow-up port (PR #57352) — 3rd/4th hit of the same impor
 - sales_invoice.py/purchase_invoice.py import no upstream-only `refresh_subscription_status`
   from accounts.utils (MR !12111 import-block rewrite → ImportError on load)        -> HERE
   (TestDokosStructuralGuards)
+- SalesInvoice.on_submit/on_cancel keep update_collection_of_invoice (MR !13962 port of
+  erpnext#59548 -Xtheirs replaced both calls with upstream's return-status block)  -> HERE
+  (TestDokosStructuralGuards)
 - pre_submit_validation stays wired into SI/PI/SO/DN validate() with its flags after the
   doc_events hook moved into the controllers (MR !12111)                            -> HERE
   (TestDokosStructuralGuards)
