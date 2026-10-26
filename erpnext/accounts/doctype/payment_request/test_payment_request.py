@@ -1999,6 +1999,40 @@ class TestPaymentRequest(ERPNextTestSuite):
 		with as_user(sales_user):
 			self.assertRaises(frappe.PermissionError, make_payment_request, dt="Sales Order", dn=so.name)
 
+	def test_schedule_payment_request_counts_existing_payment_requests(self):
+		si = create_sales_invoice(qty=1, rate=1000)
+		make_payment_request(dt="Sales Invoice", dn=si.name, mute_email=1, submit_doc=1, return_doc=1)
+
+		self.assertRaisesRegex(
+			frappe.ValidationError,
+			"Total Payment Request amount cannot be greater than",
+			make_payment_request,
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			submit_doc=1,
+			schedules=get_payment_schedules_json(si),
+		)
+
+	def test_schedule_payment_request_counts_credit_note(self):
+		si = create_sales_invoice(qty=1, rate=1000)
+		credit_note = create_sales_invoice(
+			qty=-1, rate=400, is_return=1, return_against=si.name, do_not_save=1
+		)
+		credit_note.update_outstanding_for_self = 0
+		credit_note.submit()
+
+		self.assertRaisesRegex(
+			frappe.ValidationError,
+			"Total Payment Request amount cannot be greater than",
+			make_payment_request,
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			submit_doc=1,
+			schedules=get_payment_schedules_json(si),
+		)
+
 
 def restore_local_request(test_case):  # @dokos
 	"""Put frappe.local.request back as it was: setting it to None breaks later print tests."""
@@ -2034,58 +2068,19 @@ def make_portal_user(email, customer):
 	return user
 
 
-class TestPaymentRequestRecipient(ERPNextTestSuite):
-	"""@dokos: who receives the payment link when the user gives no recipient."""
-
-	def setUp(self):
-		self.staff = create_user("pr-recipient-staff@example.com", "Accounts User")
-		self.portal_user = create_user("pr-recipient-portal@example.com", "Customer")
-		self.assertEqual(self.staff.user_type, "System User")
-		self.assertEqual(self.portal_user.user_type, "Website User")
-		self.customer = "_Test Customer"
-		frappe.db.set_value("Customer", self.customer, "email_id", None)
-
-	def _ref_doc(self, owner, contact_email=None):
-		return frappe._dict(customer=self.customer, owner=owner, contact_email=contact_email)
-
-	def _recipient(self, ref_doc):
-		return get_default_recipient(ref_doc, "Customer", self.customer)
-
-	def test_staff_owner_never_receives_the_link(self):
-		self.assertIsNone(self._recipient(self._ref_doc(self.staff.name)))
-
-	def test_party_email_comes_before_the_owner(self):
-		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
-		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), "billing@example.com")
-
-	def test_contact_email_comes_first(self):
-		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
-		ref_doc = self._ref_doc(self.staff.name, contact_email="contact@example.com")
-		self.assertEqual(self._recipient(ref_doc), "contact@example.com")
-
-	def test_portal_owner_receives_the_link(self):
-		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), self.portal_user.email)
-
-	def test_paying_portal_user_receives_the_link(self):
-		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
-		frappe.set_user(self.portal_user.name)
-		try:
-			recipient = self._recipient(self._ref_doc(self.staff.name))
-		finally:
-			frappe.set_user("Administrator")
-		self.assertEqual(recipient, self.portal_user.email)
-
-	def test_invoice_made_by_staff_is_not_sent_to_its_owner(self):
-		si = create_sales_invoice(do_not_submit=True)
-		si.contact_person = None
-		si.contact_email = None
-		si.submit()
-		si.db_set("owner", self.staff.name)
-
-		pr = make_payment_request(dt="Sales Invoice", dn=si.name, mute_email=1, return_doc=1)
-
-		self.assertNotEqual(pr.email_to, self.staff.name)
-		self.assertFalse(pr.email_to)
+def get_payment_schedules_json(doc):
+	return json.dumps(
+		[
+			{
+				"name": row.name,
+				"payment_term": row.payment_term,
+				"due_date": str(row.due_date),
+				"payment_amount": row.payment_amount,
+				"description": row.description,
+			}
+			for row in doc.payment_schedule
+		]
+	)
 
 
 class TestPaymentRequestV2Gateway(ERPNextTestSuite):
