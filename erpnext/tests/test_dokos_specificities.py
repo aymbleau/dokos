@@ -636,7 +636,8 @@ Item selection margins (origin 8d0434957eb)
   (TestProfitMarginsOnItemSelection)
 
 Item rate calculation (PR #56315 "rewrite item rate calculation")
-- calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd) -> HERE (TestDokosIgnorePricingRuleFlag)
+- calculate_item_rate honours runtime flags.ignore_pricing_rule (feat d9091b7dfd; dropped again by
+  PR #62347 / MR !13932 -Xtheirs) -> HERE (TestDokosIgnorePricingRuleFlag)
 
 CRM query-builder port (PR #56125)
 - opportunity.get_item_details keeps qty/customer/uom params + "price" key -> HERE (TestDokosOpportunityItemDetails)
