@@ -858,39 +858,23 @@ class POSInvoice(SalesInvoice):
 
 				return pay_req
 
-			if pay.type == "Bank" and self.is_sumup_payment(pay):  # @dokos
-				if pay.amount <= 0:  # @dokos
-					frappe.throw(_("Payment amount cannot be less than or equal to 0"))  # @dokos
+	def validate_payments_to_collect(self, payments):
+		allowed_modes = frappe.get_all(
+			"POS Payment Method", filters={"parent": self.pos_profile}, pluck="mode_of_payment"
+		)
+		for payment in payments:
+			payment = frappe._dict(payment)
+			if flt(payment.amount) <= 0:
+				frappe.throw(_("Payment amount must be greater than 0."))
 
-				customer: Customer = frappe.db.get_value(
-					"Customer", self.customer, ["mobile_no", "email_id"], as_dict=True
-				)  # type: ignore # @dokos
-				if not customer.email_id:
-					frappe.throw(_("Please add an email address for this customer"))
-
-				pay_req: PaymentRequest | None = self.get_existing_payment_request(pay)  # type: ignore # @dokos
-				if not pay_req:  # @dokos
-					pay_req: PaymentRequest = self.get_new_payment_request(
-						pay, recipient=customer.email_id
-					)  # @dokos
-					pay_req.insert(ignore_permissions=True)  # @dokos
-					pay_req.submit()  # @dokos
-
-				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import (
-					get_sumup_app_link,  # @dokos
+			if payment.mode_of_payment not in allowed_modes:
+				frappe.throw(
+					_("Mode of Payment {0} is not allowed in POS Profile {1}.").format(
+						bold(payment.mode_of_payment), bold(self.pos_profile)
+					)
 				)
 
-				return get_sumup_app_link(  # @dokos
-					total=pay_req.grand_total,
-					currency=self.currency,
-					title=pay_req.subject,
-					reference_name=pay_req.name,
-					reference_doctype=pay_req.doctype,
-					mobile_no=customer.mobile_no,
-					email=customer.email_id,
-				)
-
-	def get_new_payment_request(self, mop, recipient=None):
+	def get_new_payment_request(self, mop):
 		payment_gateway_account = frappe.db.get_value(
 			"Payment Gateway Account",
 			{
@@ -931,10 +915,12 @@ class POSInvoice(SalesInvoice):
 		if pr:
 			return frappe.get_doc("Payment Request", pr)
 
-	@frappe.whitelist()
+	@frappe.whitelist(methods=["POST"])
 	def update_payments(self, payments: list):
 		if self.status == "Consolidated":
 			frappe.throw(_("Create Payment Entry for Consolidated POS Invoices."))
+
+		self.validate_payments_to_collect(payments)
 
 		paid_amount = flt(self.paid_amount)
 		total = (flt(self.rounded_total) or flt(self.grand_total)) - flt(self.write_off_amount)
