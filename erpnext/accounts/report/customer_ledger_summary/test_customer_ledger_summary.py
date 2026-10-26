@@ -467,6 +467,12 @@ class TestCustomerLedgerSummary(ERPNextTestSuite, AccountsTestMixin):
 			).insert()
 		frappe.permissions.add_user_permission("Account", permitted_receivable, user)
 
+		# @dokos: a default account on the Company (inventory, employee advance...) outside the user's
+		# accounts denies the Company before the report runs
+		for field in frappe.get_meta("Company").get_link_fields():
+			if field.options == "Account" and not field.ignore_user_permissions:
+				frappe.db.set_value("Company", self.company, field.fieldname, None)
+
 		frappe.set_user(user)
 		try:
 			report = execute({"company": self.company, "from_date": today(), "to_date": today()})[1]
