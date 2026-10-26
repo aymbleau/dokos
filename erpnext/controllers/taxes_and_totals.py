@@ -177,19 +177,21 @@ class calculate_taxes_and_totals:
 			item.rate_with_margin = 0
 			return
 
+		# An item no rule applied to may still hold "[]", which must not override the rate typed in
+		applied_rules = get_applied_pricing_rules(item.pricing_rules)
 		# @dokos: the runtime `flags.ignore_pricing_rule` is a distinct suppression path
 		# from the `ignore_pricing_rule` field (feat d9091b7dfd: "Additional flags to ignore
 		# pricing rules in transactions"). When set we must treat the item as having no
 		# applicable pricing rules so margins are not re-applied from them.
 		has_pricing_rules = (
-			item.pricing_rules
+			bool(applied_rules)
 			and not self.doc.ignore_pricing_rule
 			and not self.doc.flags.ignore_pricing_rule  # @dokos
 		)
 		if has_pricing_rules:
 			remove_margin(item)
 
-			for d in get_applied_pricing_rules(item.pricing_rules):
+			for d in applied_rules:
 				pricing_rule = frappe.get_cached_doc("Pricing Rule", d)
 				apply_pricing_rule_margin(pricing_rule, item, self.doc)
 
