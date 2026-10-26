@@ -640,80 +640,69 @@ def get_title(account_name, account_number):
 	return " - ".join(parts)
 
 
-@frappe.whitelist()
-def update_account_number(
-	name: str,
-	account_name: str,
-	account_number: str | None = None,
-	from_descendant: bool = False,
-	do_not_show_account_number_in_reports: bool = False,  # @dokos
-):
+@frappe.whitelist(methods=["POST"])
+def update_account_number(name: str, account_name: str, account_number: str | None = None):
 	_ensure_idle_system()
 	account = frappe.get_cached_doc("Account", name)
 	account.check_permission("write")
-	if not account:
+	validate_rename_in_child_company(account)
+
+	descendants = get_descendants_of("Company", account.company)
+	if descendants:
+		sync_update_account_number_in_child(
+			descendants, account.account_name, account_name, account_number, account.account_number
+		)
+
+	return set_account_name_and_number(account, account_name, account_number)
+
+
+def validate_rename_in_child_company(account: Account):
+	if frappe.get_cached_value("Company", account.company, "allow_account_creation_against_child_company"):
 		return
 
-	company, root_type = account.company, account.root_type  # @dokos
-	if not (company and root_type):
-		return
+	for ancestor in get_ancestors_of("Company", account.company):
+		if frappe.db.exists(
+			"Account",
+			{
+				"account_number": account.account_number,
+				"account_name": account.account_name,
+				"company": ancestor,
+			},
+		):
+			allow_child_account_creation = _("Allow Account Creation Against Child Company")
 
-	old_acc_name, old_acc_number = account.account_name, account.account_number
+			message = _("Account {0} exists in parent company {1}.").format(
+				frappe.bold(account.account_name), frappe.bold(ancestor)
+			)
+			message += "<br>"
+			message += _("Renaming it is only allowed via parent company {0}, to avoid mismatch.").format(
+				frappe.bold(ancestor)
+			)
+			message += "<br><br>"
+			message += _("To overrule this, enable '{0}' in company {1}").format(
+				allow_child_account_creation, frappe.bold(account.company)
+			)
 
-	# check if account exists in parent company
-	ancestors = get_ancestors_of("Company", company)
-	allow_independent_account_creation = frappe.get_cached_value(
-		"Company", company, "allow_account_creation_against_child_company"
+			frappe.throw(message, title=_("Rename Not Allowed"))
+
+
+def update_child_company_account_number(name: str, account_name: str, account_number: str | None = None):
+	account = frappe.get_cached_doc("Account", name)
+	account.check_permission("write")
+	return set_account_name_and_number(account, account_name, account_number)
+
+
+def set_account_name_and_number(account: Account, account_name: str, account_number: str | None = None):
+	account.validate_account_number(account_number)
+	frappe.db.set_value(
+		"Account",
+		account.name,
+		{"account_number": cstr(account_number).strip(), "account_name": account_name.strip()},
 	)
 
-	if ancestors and not allow_independent_account_creation:
-		for ancestor in ancestors:
-			old_name = frappe.db.get_value(
-				"Account",
-				{"account_number": old_acc_number, "account_name": old_acc_name, "company": ancestor},
-				"name",
-			)
-
-			if old_name and not from_descendant:
-				# same account in parent company exists
-				allow_child_account_creation = _("Allow Account Creation Against Child Company")
-
-				message = _("Account {0} exists in parent company {1}.").format(
-					frappe.bold(old_acc_name), frappe.bold(ancestor)
-				)
-				message += "<br>"
-				message += _("Renaming it is only allowed via parent company {0}, to avoid mismatch.").format(
-					frappe.bold(ancestor)
-				)
-				message += "<br><br>"
-				message += _("To overrule this, enable '{0}' in company {1}").format(
-					allow_child_account_creation, frappe.bold(company)
-				)
-
-				frappe.throw(message, title=_("Rename Not Allowed"))
-
-	account.validate_account_number(account_number)
-	if account_number:
-		frappe.db.set_value("Account", name, "account_number", account_number.strip())
-	else:
-		frappe.db.set_value("Account", name, "account_number", "")
-
-	frappe.db.set_value("Account", name, "account_name", account_name.strip())
-	frappe.db.set_value("Account", name, "do_not_show_account_number", do_not_show_account_number_in_reports)
-	frappe.db.set_value("Account", name, "title", get_title(account_name, account_number))
-
-	if not from_descendant:
-		# Update and rename in child company accounts as well
-		descendants = get_descendants_of("Company", company)
-		if descendants:
-			sync_update_account_number_in_child(
-				descendants, old_acc_name, account_name, account_number, old_acc_number
-			)
-
-	new_name = get_account_autoname(account_number, account_name, company, root_type)
-
-	if name != new_name:
-		frappe.rename_doc("Account", name, new_name, force=1)
+	new_name = get_account_autoname(account_number, account_name, account.company)
+	if account.name != new_name:
+		frappe.rename_doc("Account", account.name, new_name, force=1)
 		return new_name
 
 
@@ -778,7 +767,7 @@ def sync_update_account_number_in_child(
 		filters["account_number"] = old_acc_number
 
 	for d in frappe.db.get_values("Account", filters=filters, fieldname=["company", "name"], as_dict=True):
-		update_account_number(d["name"], account_name, account_number, from_descendant=True)
+		update_child_company_account_number(d["name"], account_name, account_number)
 
 
 def _ensure_idle_system():
