@@ -150,6 +150,7 @@ class PaymentRequest(Document):
 		if not (self.flags.ignore_permissions or self.flags.portal_payment):
 			ref_doc.check_permission("read")
 		self.validate_reference_company(ref_doc)
+		self.validate_party(ref_doc)
 		self.validate_bank_account()
 		self.validate_print_format()
 		self.validate_against_payment_reference()
@@ -194,6 +195,21 @@ class PaymentRequest(Document):
 		]:  # @dokos
 			self.payment_request_type = "Outward"
 			self.mute_email = True
+
+	def validate_party(self, ref_doc):
+		if not (self.party_type and self.party):
+			return
+
+		if self.party != ref_doc.get(frappe.scrub(self.party_type)):
+			frappe.throw(
+				_("{0} {1} is not the {0} of {2} {3}").format(
+					_(self.party_type),
+					frappe.bold(self.party),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Party"),
+			)
 
 	def validate_bank_account(self):
 		if not self.bank_account:
@@ -1521,15 +1537,10 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			pr.save()
 
 	else:
-		email_to = args.recipient_id or get_default_recipient(  # @dokos
-			ref_doc, args.get("party_type") or "Customer", args.get("party") or ref_doc.get("customer")
-		)
-
-		bank_account = (
-			get_party_bank_account(args.get("party_type"), args.get("party"))
-			if args.get("party_type")
-			else ""
-		)
+		party_type = args.get("party_type") or "Customer"
+		party_field = frappe.scrub(party_type)
+		party = ref_doc.get(party_field)
+		bank_account = get_party_bank_account(party_type, party) if args.get("party_type") else ""
 		pr = frappe.new_doc("Payment Request")
 
 		if not args.get("payment_request_type"):
@@ -1537,23 +1548,11 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"Outward" if args.get("dt") in ["Purchase Order", "Purchase Invoice"] else "Inward"
 			)
 
-		# @dokos: `args` is a frappe._dict, whose __getattr__ is dict.get, so hasattr() never raises
-		# and is always True — the previous `elif hasattr(...)` defeated the intended default and
-		# stored 0. Default to True only for Sales Order (the field is default:1 + depends_on Sales
-		# Order, and make_invoice() always builds a *Sales* Invoice from the reference), and honour an
-		# explicit override via key presence.
-		make_sales_invoice = ref_doc.doctype == "Sales Order"  # @dokos
-		if "make_sales_invoice" in args:  # @dokos
-			make_sales_invoice = args.get("make_sales_invoice")
-
-		party_type = args.get("party_type") or "Customer"
 		party_account_currency = ref_doc.get("party_account_currency")
 
 		if not party_account_currency:
-			# @dokos: server-side billing (ignore_permissions) has vouched for the party too
-			trusted_caller = is_portal_payment or ignore_permissions
-			find_account = find_party_account if trusted_caller else get_party_account
-			party_account = find_account(party_type, ref_doc.get(party_type.lower()), ref_doc.company)
+			find_account = find_party_account if is_portal_payment else get_party_account
+			party_account = find_account(party_type, party, ref_doc.company)
 			party_account_currency = get_account_currency(party_account)
 
 		pr.update(
@@ -1580,13 +1579,14 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"subscription": args.subscription,
 				"mode_of_payment": args.get("mode_of_payment"),
 				"party_type": party_type,
-				"party": args.get("party") or ref_doc.get("customer"),
+				"party": party,
 				"bank_account": bank_account,
-				"party_name": args.get("party_name") or ref_doc.get("customer_name"),
-				# @dokos: Sales Order default + explicit override (see above); a portal payment only
-				# invoices an order with something left to bill
-				"make_sales_invoice": make_sales_invoice
-				and (not is_portal_payment or is_unbilled_shopping_cart_order(args, ref_doc)),
+				"party_name": ref_doc.get(f"{party_field}_name"),
+				"make_sales_invoice": ref_doc.doctype == "Sales Order"
+				and (
+					args.make_sales_invoice  # new standard
+					or is_unbilled_shopping_cart_order(args, ref_doc)  # compat for webshop app
+				),
 				"mute_email": (
 					args.mute_email  # new standard
 					or args.order_type == "Shopping Cart"  # compat for webshop app
