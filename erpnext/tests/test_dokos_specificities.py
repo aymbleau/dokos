@@ -900,6 +900,9 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - PCV keeps the closing_account_head_loss field in its JSON (FEC 120/129 routing);
   PR #60170 resolved a field_order conflict with -Xtheirs and replaced it with
   stock_value_difference while the controller still read it  -> HERE (TestDokosFranceRegional)
+- Chart of accounts import deletes the company's Suspense VAT Accounts rows before its
+  accounts (Dynamic Links block delete_doc); the PR #62150 port (MR !13911) dropped the
+  @dokos delete                                               -> HERE (TestDokosFranceRegional)
 - End-to-end France VAT-on-payments GL                       -> regional/france/tests/test_vat.py
 - france/setup.py keeps the enqueue seeding the 20 default Journal Entry Templates
   (the generator module is pure-dokos; only the CALL SITE can be clobbered, and
