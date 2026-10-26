@@ -3,8 +3,10 @@
 import datetime
 
 import frappe
+from frappe.utils import set_request
 
 from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.www.book_appointment.index import SLOT_REQUESTS_PER_MINUTE, get_appointment_slots
 
 LEAD_EMAIL = "test_appointment_lead@example.com"
 
@@ -39,3 +41,23 @@ class TestAppointment(ERPNextTestSuite):
 
 	def test_lead_linked(self):
 		self.assertTrue(self.test_appointment.party)
+
+	def test_portal_slot_requests_are_rate_limited(self):
+		self._restore_local_after_test("request")
+		self._restore_local_after_test("request_ip")
+		self.addCleanup(frappe.cache.delete_keys, "rl:")
+		set_request(method="GET", path="/api/method/erpnext.www.book_appointment.index.get_appointment_slots")
+		frappe.local.request_ip = "127.0.0.9"
+
+		with self.set_user("Guest"):
+			for _ in range(SLOT_REQUESTS_PER_MINUTE):
+				self.assertRaises(TypeError, get_appointment_slots)
+			self.assertRaises(frappe.RateLimitExceededError, get_appointment_slots)
+
+	def _restore_local_after_test(self, attr):
+		# @dokos: delete the attribute when it was unset - a leaked `request = None`
+		# breaks the Dodock router in later print tests
+		if hasattr(frappe.local, attr):
+			self.addCleanup(setattr, frappe.local, attr, getattr(frappe.local, attr))
+		else:
+			self.addCleanup(lambda: hasattr(frappe.local, attr) and delattr(frappe.local, attr))
