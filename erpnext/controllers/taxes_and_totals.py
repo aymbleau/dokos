@@ -215,15 +215,7 @@ class calculate_taxes_and_totals:
 
 		# An item no rule applied to may still hold "[]", which must not override the rate typed in
 		applied_rules = get_applied_pricing_rules(item.pricing_rules)
-		# @dokos: the runtime `flags.ignore_pricing_rule` is a distinct suppression path
-		# from the `ignore_pricing_rule` field (feat d9091b7dfd: "Additional flags to ignore
-		# pricing rules in transactions"). When set we must treat the item as having no
-		# applicable pricing rules so margins are not re-applied from them.
-		has_pricing_rules = (
-			bool(applied_rules)
-			and not self.doc.ignore_pricing_rule
-			and not self.doc.flags.ignore_pricing_rule  # @dokos
-		)
+		has_pricing_rules = bool(applied_rules) and not self.doc.ignore_pricing_rule
 		if has_pricing_rules:
 			remove_margin(item)
 

@@ -4,7 +4,7 @@
 
 import frappe
 from frappe.rate_limiter import rate_limit
-from frappe.utils import escape_html, validate_email_address
+from frappe.utils import escape_html, strip_html, validate_email_address
 
 
 # nosemgrep: frappe-semgrep-rules.rules.security.guest-whitelisted-method -- reviewed: public Contact Us form; only parses the sender and sets lead ownership

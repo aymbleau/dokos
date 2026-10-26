@@ -320,7 +320,7 @@ class TestAppointment(ERPNextTestSuite):
 
 	def test_verify_url_ignores_the_request_host(self):
 		appointment = self._create_portal_appointment("portal_visitor_host@example.com")
-		self.restore_local_after_test("request")
+		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
 		set_request(method="GET", path="/book_appointment", headers={"Host": "attacker.example"})
 
 		# a configured host name would mask a regression to trusting the request host
@@ -409,10 +409,10 @@ class TestAppointment(ERPNextTestSuite):
 	def test_portal_slot_requests_are_rate_limited(self):
 		from erpnext.www.book_appointment.index import SLOT_REQUESTS_PER_MINUTE
 
-		self.restore_local_after_test("request")
+		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
 		self.addCleanup(frappe.cache.delete_keys, "rl:")
 		set_request(method="GET", path="/api/method/erpnext.www.book_appointment.index.get_appointment_slots")
-		self.restore_local_after_test("request_ip")
+		self.addCleanup(setattr, frappe.local, "request_ip", getattr(frappe.local, "request_ip", None))
 		frappe.local.request_ip = "127.0.0.9"
 
 		with self.set_user("Guest"):
