@@ -55,6 +55,10 @@ def get_last_interaction(contact: str | None = None, lead: str | None = None):
 PHONE_NUMBER_MATCH_LENGTH = 10
 MINIMUM_PHONE_NUMBER_LENGTH = 7
 
+# Phone numbers are compared on their last 10 digits, so that country and trunk prefixes are ignored.
+PHONE_NUMBER_MATCH_LENGTH = 10
+MINIMUM_PHONE_NUMBER_LENGTH = 7
+
 
 def get_last_issue_from_customer(customer_name):
 	issues = frappe.get_all(
@@ -72,6 +76,12 @@ def get_scheduled_employees_for_popup(communication_medium):
 	if not communication_medium:
 		return []
 
+	medium = frappe.db.get_value(
+		"Communication Medium", communication_medium, ["disabled", "catch_all"], as_dict=True
+	)
+	if medium and medium.disabled:
+		return []
+
 	now_time = frappe.utils.nowtime()
 	weekday = frappe.utils.get_weekday()
 
@@ -87,6 +97,8 @@ def get_scheduled_employees_for_popup(communication_medium):
 	)
 
 	available_employee_groups = tuple([emp.employee_group for emp in available_employee_groups])
+	if not available_employee_groups and medium and medium.catch_all:
+		available_employee_groups = (medium.catch_all,)
 
 	employees = frappe.get_all(
 		"Employee Group Table", filters={"parent": ["in", available_employee_groups]}, fields=["user_id"]
