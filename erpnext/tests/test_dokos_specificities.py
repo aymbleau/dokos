@@ -53,6 +53,8 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
   public/js/controllers/taxes_and_totals.js                                   -> inline // @dokos in erpnext/public/js/controllers/taxes_and_totals.js
 - set_print_templates_for_taxes sets show_inclusive_tax_in_print on BOTH
   doc.flags and print_settings (pos_invoice/total.html read doc.flags)        -> HERE (TestDokosTaxModel)
+- calculate_item_rate honours the runtime doc.flags.ignore_pricing_rule (d9091b7dfd)
+  next to the field; the #62443 port (-Xtheirs) dropped the flag check         -> HERE (TestDokosItemRateIgnorePricingRuleFlag)
 
 Tax model (item_tax_rate list[dict] consumers)
 - get_item_tax_map returns list[dict] with "account"                          -> HERE (TestDokosItemTaxRateModel)
@@ -12765,3 +12767,35 @@ class TestDokosCoaImportSuspenseVat(ERPNextTestSuite):
 
 		self.assertFalse(frappe.db.exists("Account", {"company": company.name}))
 		self.assertFalse(frappe.db.exists("Suspense VAT Accounts", {"parent": company.name}))
+
+
+class TestDokosItemRateIgnorePricingRuleFlag(ERPNextTestSuite):
+	"""@dokos: ``calculate_item_rate`` must not re-apply pricing rule margins when the runtime
+	``doc.flags.ignore_pricing_rule`` is set (feat d9091b7dfd), not only the doc field. The
+	#62443 port rewrote ``has_pricing_rules`` from upstream and dropped the flag check."""
+
+	def _run(self, flag):
+		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
+		calc.doc = frappe._dict(ignore_pricing_rule=0, flags=frappe._dict(ignore_pricing_rule=flag))
+		item = frappe._dict(
+			price_list_rate=100.0,
+			rate=120.0,
+			pricing_rules='["_Test Dokos PR"]',
+			margin_type=None,
+			margin_rate_or_amount=0.0,
+			discount_percentage=0.0,
+			discount_amount=0.0,
+			precision=lambda _f: 2,
+		)
+		with (
+			patch("erpnext.controllers.taxes_and_totals.frappe.get_cached_doc"),
+			patch("erpnext.controllers.taxes_and_totals.apply_pricing_rule_margin") as apply_margin,
+		):
+			calc.calculate_item_rate(item)
+		return apply_margin
+
+	def test_flag_skips_pricing_rule_margin(self):
+		self.assertFalse(self._run(flag=1).called)
+
+	def test_without_flag_pricing_rule_margin_applies(self):
+		self.assertTrue(self._run(flag=0).called)
