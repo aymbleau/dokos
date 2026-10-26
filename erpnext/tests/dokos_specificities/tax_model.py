@@ -196,29 +196,30 @@ class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
 		)
 		return calc, item
 
-	def test_flag_suppresses_pricing_rule_margin_loop(self):
+	def _run(self, *, flag):
+		# PR #62347 (MR !13932) -Xtheirs dropped the flag again while reshaping the check
+		# around get_applied_pricing_rules: assert the margin is not applied, not how the
+		# rules are read, so the guard survives the next reshape.
 		import erpnext.controllers.taxes_and_totals as mod
 
-		calc, item = self._make_calculator(flag=True)
+		calc, item = self._make_calculator(flag=flag)
 		with (
-			patch.object(mod, "get_applied_pricing_rules") as gapr,
+			patch.object(mod, "get_applied_pricing_rules", return_value=["_Test Pricing Rule"]),
+			patch.object(mod.frappe, "get_cached_doc"),
+			patch.object(mod, "apply_pricing_rule_margin") as apply_margin,
 			patch.object(mod, "get_rate_with_margin", return_value=100.0),
 		):
 			calc.calculate_item_rate(item)
-		gapr.assert_not_called()  # flag set -> treated as having no applicable pricing rules
+		return apply_margin
+
+	def test_flag_suppresses_pricing_rule_margin_loop(self):
+		# flag set -> treated as having no applicable pricing rules
+		self._run(flag=True).assert_not_called()
 
 	def test_no_flag_runs_pricing_rule_margin_loop(self):
 		# Discriminator: with the flag clear the loop *does* run (proves the assertion above
 		# is not vacuously true and the guard is the thing being tested).
-		import erpnext.controllers.taxes_and_totals as mod
-
-		calc, item = self._make_calculator(flag=False)
-		with (
-			patch.object(mod, "get_applied_pricing_rules", return_value=[]) as gapr,
-			patch.object(mod, "get_rate_with_margin", return_value=100.0),
-		):
-			calc.calculate_item_rate(item)
-		gapr.assert_called_once()
+		self._run(flag=False).assert_called_once()
 
 
 class TestDokosTaxServiceTaxCategory(ERPNextTestSuite):
