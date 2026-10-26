@@ -241,12 +241,15 @@ class Subscription(Document):
 		if not self.generate_invoice_before_payment:
 			return
 
-		period_start = self.current_invoice_start or self.start
-		if period_start and getdate(period_start) > getdate(nowdate()):
-			return
+	def is_past_grace_period(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		Returns `True` if the grace period for the `Subscription` has passed
+		"""
+		if not self.current_invoice_is_past_due(posting_date):
+			return False
 
-		self.generate_invoice(sales_order)
-		SubscriptionStateManager(self).set_status()
+		grace_period = cint(frappe.get_value("Subscription Settings", None, "grace_period"))
+		return getdate(posting_date) > getdate(add_days(self.current_invoice.due_date, grace_period))
 
 	def generate_sales_order(self) -> SalesOrder:
 		if not (sales_order := self.get_state_value("sales_order")):
@@ -254,9 +257,7 @@ class Subscription(Document):
 
 		return frappe.get_doc("Sales Order", sales_order)  # type: ignore
 
-	def generate_invoice(self, sales_order: SalesOrder) -> SalesInvoice | None:
-		if sales_invoice := self.get_state_value("sales_invoice"):
-			return sales_invoice
+		return getdate(posting_date) > getdate(self.current_invoice.due_date)
 
 		# @dokos: billing runs from the scheduler and from a portal checkout alike, and the customer
 		# completing that checkout cannot read the receivable account their invoice posts to. Both

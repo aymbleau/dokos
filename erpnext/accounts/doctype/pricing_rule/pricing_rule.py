@@ -636,9 +636,9 @@ def get_pricing_rule_for_item(args, doc=None, for_validate=False):
 			)
 		)
 
-	# "[]" means no rule was applied, so keep the manually entered rate.
-	if not rules and applied_rules:
-		item_details = reset_pricing_rule_details(
+	# "[]" means no rule was applied, so there is none to remove and the rate typed in stays
+	elif get_applied_pricing_rules(args.get("pricing_rules")):
+		item_details = remove_pricing_rule_for_item(
 			args.get("pricing_rules"),
 			item_details,
 			item_code=args.get("item_code"),
