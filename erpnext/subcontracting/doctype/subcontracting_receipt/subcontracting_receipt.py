@@ -1231,7 +1231,13 @@ def make_subcontract_return(source_name: str, target_doc: Document | str | None 
 
 
 @frappe.whitelist(methods=["POST"])
-def make_purchase_receipt(source_name, target_doc=None, save=False, submit=False, notify=False):
+def make_purchase_receipt(
+	source_name: Document | str,
+	target_doc: str | dict | Document | None = None,
+	save: bool = False,
+	submit: bool = False,
+	notify: bool = False,
+):
 	if isinstance(source_name, str):
 		source_doc = frappe.get_doc("Subcontracting Receipt", source_name)
 	else:
