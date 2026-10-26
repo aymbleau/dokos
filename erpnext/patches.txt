@@ -679,6 +679,4 @@ erpnext.patches.v16_0.restore_auto_reconciliation_job
 erpnext.patches.v16_0.drop_item_code_warehouse_posting_datetime_index_from_sabb
 erpnext.patches.v16_0.drop_unfolded_item_search_index #2026-11-09
 erpnext.patches.v16_0.round_open_job_card_required_qty
-# @dokos
-erpnext.patches.dokos.v6_0.migrate_posting_date_chronology_setting
-erpnext.patches.dokos.v6_0.set_french_default_cost_behavior
+erpnext.patches.v16_0.restrict_company_address_flag
