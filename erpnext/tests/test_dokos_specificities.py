@@ -742,15 +742,14 @@ Manufacturing
   "% of Component Cost" and updated upstream's tests but not this fork-owned file)
                                                              -> HERE
   (TestDokosBomSecondaryItemCostAllocation.test_percentage_valuation_type_literal_still_exists)
-- BomConfigurator overrides item_code() so the reactive TransactionController handler never
-  calls BOM Creator's (absent) server-side process_item_selection doc method; MR !11371
-  reshaped the override into a real handler and dropped the // @dokos marker
-                                                             -> HERE (TestDokosBomCreatorItemSelection)
-  + inline // @dokos in manufacturing/doctype/bom_creator/bom_creator.js
-- BOM configurator tree shows the translated UOM (`__(uom)`) in the qty pill and after a qty
-  edit; the -Xtheirs port of upstream PR #62094 (MR !13848) pasted upstream's raw `uom`
-                                                             -> inline // @dokos in
-  public/js/bom_configurator/bom_configurator.bundle.js
+- BOM Creator client never runs on TransactionController without an item_code() override, so
+  item selection does not call BOM Creator's (absent) server-side process_item_selection doc
+  method; the old BomConfigurator override (MR !11371) went away with the BOM Creator rebuild
+  of upstream PR #62288 (MR !13951)                          -> HERE (TestDokosBomCreatorItemSelection)
+- BOM Creator tree and operations editor show the translated UOM (`__(uom)`); the -Xtheirs
+  ports of upstream PR #62094 (MR !13848) and PR #62288 (MR !13951) pasted upstream's raw `uom`
+                                                             -> HERE (TestDokosBomCreatorItemSelection
+  .test_bom_creator_tree_translates_uom_labels) + inline // @dokos in public/js/bom_creator/
 - Production Plan raw-material rows (get_items_for_material_requests) carry the originating
   sales_order_item; the -Xtheirs port of upstream PR #60628 rewrote the "uom" line of
   _material_request_item_row and dropped the @dokos key beside it

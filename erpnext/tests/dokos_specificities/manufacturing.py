@@ -480,59 +480,65 @@ class TestDokosBomSecondaryItemLegacyFields(ERPNextTestSuite):
 
 
 class TestDokosBomCreatorItemSelection(ERPNextTestSuite):
-	"""@dokos: ``BomConfigurator`` must keep overriding ``item_code``.
+	"""@dokos: the BOM Creator client must not run on ``TransactionController``.
 
 	``erpnext.TransactionController.item_code()`` posts to the *server-side*
 	``process_item_selection`` **doc method** whenever reactivity is on (the default:
 	``use_legacy_js_reactivity`` off). BOM Creator does not extend ``TransactionBase``,
 	so that doc method does not exist and the call raises an AttributeError on every
-	item selection — the whole BOM Creator grid becomes unusable.
+	item selection.
 
-	The divergence has been reshaped once already: it started as a no-op
-	``item_code(doc, cdt, cdn) {}``, and MR !11371 turned it into a real handler that
-	mirrors ``fg_item`` on the root row and calls the *client-side*
-	``process_item_selection`` directly (restoring the item-detail fetch the no-op had
-	killed). That rewrite dropped the ``// @dokos`` marker, which is what makes the next
-	refactor delete the override as "dead upstream code".
-
-	These guards pin both halves of the reason it exists: the doc method is still absent,
-	and the class still overrides ``item_code`` without delegating to the parent handler.
+	The old ``BomConfigurator`` extended ``TransactionController`` and so carried a
+	``// @dokos`` ``item_code`` override (MR !11371). The rebuild of upstream PR #62288
+	(MR !13951) replaced it with the design view in ``public/js/bom_creator``, which
+	fetches item details itself. These guards pin the premise: the doc method is still
+	absent, and no BOM Creator client file goes back to ``TransactionController``.
 	"""
 
-	BOM_CREATOR_JS = "manufacturing/doctype/bom_creator/bom_creator.js"
+	CLIENT_FILES = (
+		"manufacturing/doctype/bom_creator/bom_creator.js",
+		"public/js/bom_creator",
+	)
 
-	def _bom_configurator_body(self) -> str:
-		source = Path(frappe.get_app_path("erpnext"), self.BOM_CREATOR_JS).read_text()
-		marker = "erpnext.bom.BomConfigurator = class BomConfigurator"
-		start = source.find(marker)
-		self.assertNotEqual(start, -1, "BomConfigurator class not found in bom_creator.js")
-		return source[start:]
+	def _client_sources(self):
+		root = Path(frappe.get_app_path("erpnext"))
+		for entry in self.CLIENT_FILES:
+			path = root / entry
+			for file in sorted(path.glob("*.js")) if path.is_dir() else [path]:
+				yield file.relative_to(root), file.read_text()
 
 	def test_bom_creator_has_no_server_side_item_selection(self):
-		# The premise of the override: if this ever becomes false the override can go.
+		# The premise of the guard: if this ever becomes false the guard can go.
 		from frappe.model.base_document import get_controller
 
 		controller = get_controller("BOM Creator")
 		self.assertFalse(
 			hasattr(controller, "process_item_selection"),
 			"BOM Creator now has a server-side process_item_selection doc method — the "
-			"@dokos item_code override in bom_creator.js may no longer be needed.",
+			"@dokos guard against TransactionController may no longer be needed.",
 		)
 
-	def test_bom_configurator_overrides_item_code(self):
-		body = self._bom_configurator_body()
-		self.assertRegex(
-			body,
-			r"\n\titem_code\(",
-			"@dokos: BomConfigurator must override item_code(), otherwise "
-			"TransactionController's reactive handler calls the (absent) server-side "
-			"process_item_selection doc method -> AttributeError on every item selection.",
-		)
-		self.assertNotIn(
-			"super.item_code(",
-			body,
-			"@dokos: the override must not delegate back to TransactionController.item_code().",
-		)
+	def test_bom_creator_client_does_not_extend_transaction_controller(self):
+		# If a BOM Creator client goes back to TransactionController, restore the old
+		# item_code() override (see MR !11371) and update this guard with it.
+		for path, source in self._client_sources():
+			self.assertNotIn(
+				"TransactionController",
+				source,
+				f"@dokos: {path} uses TransactionController, whose reactive item_code() handler "
+				"calls the (absent) server-side process_item_selection doc method -> "
+				"AttributeError on item selection. Override item_code() as MR !11371 did.",
+			)
+
+	def test_bom_creator_tree_translates_uom_labels(self):
+		# @dokos: UOM labels are shown translated; upstream shows the raw UOM name.
+		root = Path(frappe.get_app_path("erpnext"), "public/js/bom_creator")
+		tree = (root / "bom_tree.js").read_text()
+		self.assertIn("escape(__(row.uom", tree)
+		self.assertIn("escape(__(part.uom", tree)
+		operations = (root / "operations_editor.js").read_text()
+		self.assertIn("escape(__(this.get_material_uom(row)))", operations)
+		self.assertIn("const uom = __((part ? part.uom", operations)
 
 
 class TestDokosWorkOrderPreviewRoute(ERPNextTestSuite):
