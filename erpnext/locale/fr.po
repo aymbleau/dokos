@@ -241,6 +241,14 @@ msgstr "Heures productives annuelles"
 msgid "Annual Productive Hours missing"
 msgstr "Heures productives annuelles manquantes"
 
+#: erpnext/accounts/doctype/shareholder/shareholder.py:30
+msgid "Cannot change the company or company shareholder status while shares or submitted share transfers exist"
+msgstr "Impossible de modifier la société ou le statut d'actionnaire société tant que des actions ou des transferts d'actions validés existent"
+
+#: erpnext/accounts/doctype/shareholder/shareholder.py:43
+msgid "Cannot delete a shareholder with shares or submitted share transfers"
+msgstr "Impossible de supprimer un actionnaire qui détient des actions ou des transferts d'actions validés"
+
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:217
 #, python-brace-format
 msgid "Circular reference found for account {0}"
@@ -431,6 +439,10 @@ msgstr "Renseignez les heures productives annuelles sur ce coût d'activité ou 
 #: erpnext/projects/doctype/activity_cost/activity_cost.json
 msgid "Set the annual employer cost to calculate the costing rate: annual employer cost ÷ annual productive hours."
 msgstr "Renseignez le coût employeur annuel pour calculer le coût unitaire : coût employeur annuel ÷ heures productives annuelles."
+
+#: erpnext/accounts/doctype/share_balance/share_balance.py:33
+msgid "Share balances can only be changed through Share Transfer"
+msgstr "Les soldes d'actions ne peuvent être modifiés que par un transfert d'actions"
 
 #: erpnext/selling/doctype/quotation_item/quotation_item.json
 msgid "Share of the company overheads for the hours of this line. Only for lines costed from their activity."
