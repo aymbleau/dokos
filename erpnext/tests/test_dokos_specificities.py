@@ -1015,6 +1015,8 @@ Support / telephony port (upstream PR #62208, MR !13843)
   link_existing_conversations; the -Xtheirs hooks conflict replaced the whole key      -> HERE (TestDokosSupportTelephonyPort)
 - get_service_level_agreement_filters / reset_service_level_agreement stay type-annotated
   (untyped whitelisted methods raise on every request on Dodock)                       -> HERE (TestDokosSupportTelephonyPort)
+- permission_query_conditions / has_permission keep the Call Log hooks next to the Voice
+  Call Settings ones; the -Xtheirs port of #61927 (MR !13941) swapped the Call Log keys out -> HERE (TestDokosSupportTelephonyPort)
 
 Peppol participant identifier schemes (erpnext/edi, upstream PR #62162 port, MR !13841)
 - Code List import names a Peppol file without CanonicalVersionUri after its version, and
@@ -12646,6 +12648,16 @@ class TestDokosSupportTelephonyPort(ERPNextTestSuite):
 		handlers = hooks.doc_events["Contact"]["on_update"]
 		self.assertIn("erpnext.portal.utils.update_contact_user_roles", handlers)
 		self.assertIn("erpnext.telephony.doctype.call_log.call_log.link_existing_conversations", handlers)
+
+	def test_permission_hooks_keep_call_log_and_voice_call_settings(self):
+		# The #61927 port (MR !13941) resolved the hooks conflict to upstream's dict, which replaced
+		# the Call Log employee scoping (#61903 port) with the Voice Call Settings hooks.
+		from erpnext import hooks
+
+		for hook in (hooks.permission_query_conditions, hooks.has_permission):
+			for doctype in ("Call Log", "Voice Call Settings"):
+				self.assertIn(doctype, hook)
+				self.assertTrue(callable(frappe.get_attr(hook[doctype])), hook[doctype])
 
 	def test_sla_whitelisted_methods_are_type_annotated(self):
 		from erpnext.support.doctype.service_level_agreement import service_level_agreement as sla
