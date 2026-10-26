@@ -1054,45 +1054,7 @@ def _get_item_tax_template(
 	"""
 	if out is None:
 		out = frappe._dict()
-	taxes_with_validity = []
-	taxes_with_no_validity = []
-
-	for tax in taxes:
-		# @dokos(start)
-		tax_template = frappe.get_cached_value(
-			"Item Tax Template",
-			tax.item_tax_template,
-			["company", "applicable_for", "disabled"],
-			as_dict=True,
-		)
-		transaction_type = (
-			"Sales"
-			if ctx.doctype in sales_doctypes
-			else ("Purchases" if ctx.doctype in purchase_doctypes else None)
-		)
-		if transaction_type and tax_template.applicable_for not in (None, "", transaction_type):
-			continue
-		# @dokos(end)
-
-		if not tax_template.disabled and tax_template.company == ctx["company"]:  # @dokos
-			if tax.valid_from or tax.maximum_net_rate:
-				# In purchase Invoice first preference will be given to supplier invoice date
-				# if supplier date is not present then posting date
-				validation_date = (
-					ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date")
-				)
-
-				if get_item_tax_valid_from(tax) <= getdate(validation_date) and is_within_valid_range(
-					ctx, tax
-				):
-					taxes_with_validity.append(tax)
-			else:
-				taxes_with_no_validity.append(tax)
-
-	if taxes_with_validity:
-		taxes = sorted(taxes_with_validity, key=get_item_tax_valid_from, reverse=True)
-	else:
-		taxes = taxes_with_no_validity
+	taxes = sorted(get_applicable_item_taxes(ctx, taxes), key=get_item_tax_priority, reverse=True)
 
 	if for_validate:
 		return [
@@ -1104,15 +1066,6 @@ def _get_item_tax_template(
 			)
 		]
 
-	# all templates have validity and no template is valid
-	if not taxes_with_validity and (not taxes_with_no_validity):
-		return None
-
-	# @dokos: only rows of the transaction's tax category are candidates
-	taxes = [tax for tax in taxes if cstr(tax.tax_category) == cstr(ctx.get("tax_category"))]
-	if not taxes:
-		return None
-
 	# do not change if already a valid template
 	if ctx.get("item_tax_template") in {t.item_tax_template for t in taxes}:
 		out.item_tax_template = ctx.get("item_tax_template")
@@ -1120,6 +1073,28 @@ def _get_item_tax_template(
 
 	out.item_tax_template = taxes[0].item_tax_template
 	return taxes[0].item_tax_template
+
+
+def get_applicable_item_taxes(ctx, taxes) -> list:
+	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
+	applicable_taxes = []
+	for tax in taxes:
+		disabled, tax_company = frappe.get_cached_value(
+			"Item Tax Template", tax.item_tax_template, ["disabled", "company"]
+		)
+		if (
+			not disabled
+			and tax_company == ctx["company"]
+			and get_item_tax_valid_from(tax) <= validation_date
+			and is_within_valid_range(ctx, tax)
+		):
+			applicable_taxes.append(tax)
+
+	return applicable_taxes
+
+
+def get_item_tax_priority(tax) -> tuple:
+	return get_item_tax_valid_from(tax), flt(tax.maximum_net_rate) > 0
 
 
 def get_item_tax_valid_from(tax) -> datetime.date:
