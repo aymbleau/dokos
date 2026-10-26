@@ -42,13 +42,14 @@ erpnext.PointOfSale.ItemCart = class {
 	}
 
 	init_cart_components() {
+		// @dokos: the cart header says "Qty" (not upstream's "Quantity") to keep the narrow column readable
 		this.$component.append(
 			`<div class="cart-container">
 				<div class="abs-cart-container">
 					<div class="cart-label">${__("Item Cart")}</div>
 					<div class="cart-header">
 						<div class="name-header">${__("Item")}</div>
-						<div class="qty-header">${__("Quantity")}</div>
+						<div class="qty-header">${__("Qty")}</div>
 						<div class="rate-header">${__("Rate")}</div>
 						<div class="amount-header">${__("Amount")}</div>
 					</div>
