@@ -717,7 +717,8 @@ Purchase Invoice hold (PR #57825)
   the ft-pr-59332 port of upstream #59332)                  -> HERE (TestDokosPOSEmptyUOMItemPrice)
 - POS cart header keeps the short "Qty" label (upstream: "Quantity"; -Xtheirs clobber in the
   PR #60580 port, MR !13913)    -> inline // @dokos in selling/page/point_of_sale/pos_item_cart.js
-- update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
+- SalesInvoice.update_unreconciled_amount (POS), called from on_submit; deleted by the PR #59581
+  port (MR !13977, -Xtheirs)                                -> HERE (TestDokosSalesInvoiceUnreconciledAmount)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
   (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
@@ -1410,6 +1411,7 @@ from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosP
 from erpnext.tests.dokos_specificities.pos import (
 	TestDokosPOSCustomerEmailValidation,
 	TestDokosPOSEmptyUOMItemPrice,
+	TestDokosSalesInvoiceUnreconciledAmount,
 )
 from erpnext.tests.dokos_specificities.postgres_ports import (
 	TestDokosAccountsPostgresPort,
@@ -1595,6 +1597,7 @@ __all__ = [
 	"TestDokosPMViewEndpoints",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",
+	"TestDokosSalesInvoiceUnreconciledAmount",
 	"TestDokosPackageJsonIntegrity",
 	"TestDokosPartyFormPanels",
 	"TestDokosPartyImportAddressPermission",

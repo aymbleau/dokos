@@ -1326,6 +1326,16 @@ class SalesInvoice(SellingController):
 			self.validate_for_repost()
 			self.repost_accounting_entries()
 
+	def update_unreconciled_amount(self):  # @dokos
+		# @dokos: bank reconciliation matches paid POS invoices on this fork-only field; on_submit
+		# calls it, so the PR #59581 port (-Xtheirs, MR !13977) deleting it broke every submit.
+		if self.is_pos and self.paid_amount:
+			self.db_set(
+				"unreconciled_amount",
+				(flt(self.grand_total) - flt(self.outstanding_amount)),
+				update_modified=False,
+			)
+
 	def counts_coupon_use(self):
 		# Returns and POS consolidation do not redeem the coupon again.
 		if self.is_return or self.get("is_consolidated"):
