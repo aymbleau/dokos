@@ -11,7 +11,11 @@ from frappe.utils import cint, flt, format_datetime, get_datetime, get_time, now
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
 from erpnext.setup.doctype.uom.uom import validate_uoms_are_enabled
-from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, _get_item_details
+from erpnext.stock.get_item_details import (  # @dokos: validate_item_exists
+	NOT_APPLICABLE_TAX,
+	_get_item_details,
+	validate_item_exists,
+)
 from erpnext.stock.utils import _get_incoming_rate
 
 
