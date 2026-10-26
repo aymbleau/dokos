@@ -1151,6 +1151,8 @@ TaxService extraction
 - set_taxes resolves the Tax Category template first, calls apply_shipping_rule() and falls
   back to append_taxes_from_item_tax_template() (the extraction kept only the is_default
   lookup and left the helper as dead code)                 -> HERE (TestDokosTaxServiceTaxCategory)
+- test_19c (item tax row next to a tax on shipping) imports TaxService; port #62251's
+  -Xtheirs import hunk dropped it (NameError)               -> controllers/tests/test_accounts_controller.py
 
 Setup defaults (issue #669)
 - New sites seed Stock Settings.stock_uom with "Unit" ("Unité"), not upstream's "Nos";

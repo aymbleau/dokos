@@ -15,6 +15,7 @@ from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_pay
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.party import get_party_account
+from erpnext.accounts.services.taxes import TaxService  # @dokos used by test_19c
 from erpnext.accounts.utils import create_gain_loss_journal, get_linked_exchange_gain_loss_journal
 from erpnext.buying.doctype.purchase_order.test_purchase_order import (
 	create_purchase_order,
