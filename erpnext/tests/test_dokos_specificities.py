@@ -843,6 +843,8 @@ Translation markers (Dodock v5-dev has no frappe.N_; upstream #60576 port, MR !1
 - Inactive Customers report (upstream PR #60336 port, MR !13228): the per-doctype column
   labels ("Number of {0}s" ...) and the new error messages keep a French translation
   (v5-dev's fr.po is maintained by hand)                                     -> HERE (TestDokosInactiveCustomersTranslations)
+- Chart of Accounts Importer (upstream PR #62153 port, MR !13923): the reworded missing-parent
+  error and the new import validation messages keep a French translation   -> HERE (TestDokosChartImporterTranslations)
 
 DocPerm rows on link targets (upstream #59123 "grant select" port, MR !13013)
 - the port appends select-only rows for roles the fork already grants in full;
@@ -12664,3 +12666,56 @@ class TestDokosPlaidAutomaticSync(ERPNextTestSuite):
 			plaid_settings.automatic_synchronization()
 
 		enqueue.assert_called_once()
+
+
+class TestDokosChartImporterTranslations(ERPNextTestSuite):
+	"""@dokos: the port of upstream PR #62153 (MR !13923) reworded the missing-parent error
+	("does not exists" -> "does not exist") and added new chart import validation messages.
+	v5-dev's fr.po is maintained by hand and had none of them, so French users saw the import
+	errors in English, including one that was translated before the port."""
+
+	def test_validation_messages_are_translated(self):
+		from babel.messages.catalog import Message
+		from frappe.gettext.translate import get_catalog
+
+		from erpnext.accounts.doctype.chart_of_accounts_importer import chart_of_accounts_importer as coa
+
+		def row(name, parent="", account_type="", root_type=""):
+			return [name, parent, "", "", 0, account_type, root_type, ""]
+
+		msgids = []
+		with patch.object(coa, "_", side_effect=lambda msg: msgids.append(msg) or msg):
+			for data in (
+				[row("A", "B"), row("B", "A")],  # circular reference
+				[row("A", "Missing")],  # unknown parent
+				[row("", "A")],  # no account name
+			):
+				with self.assertRaises(frappe.ValidationError):
+					coa.build_forest(data)
+
+			roots = [
+				{"account_name": t, "parent_account": "", "root_type": t}
+				for t in ("Asset", "Liability", "Equity", "Income", "Expense")
+			]
+			for accounts in (roots, [{"account_name": "", "parent_account": ""}]):
+				with (
+					patch.object(coa, "generate_data_from_csv", return_value=accounts),
+					self.assertRaises(frappe.ValidationError),
+				):
+					coa.validate_accounts(None, "csv")
+
+		catalogs = [get_catalog("erpnext", "fr"), get_catalog("frappe", "fr")]
+		for msgid in (
+			"Circular reference found for account {0}",
+			"The parent account {0} does not exist in the uploaded template",
+			"Row {0}: Please enter Account Name",
+			"Please enter Account Name for every row in the uploaded template",
+			"Please add accounts for the following Account Types: {0}",
+			"Missing Account Types",
+		):
+			self.assertIn(msgid, msgids, "the importer no longer raises this message")
+			self.assertFalse(Message(msgid).python_format, f"{msgid!r} reads as a python-format spec")
+			self.assertTrue(
+				any((m := c.get(msgid)) and m.string for c in catalogs),
+				f"{msgid!r} has no French translation in erpnext/locale/fr.po",
+			)
