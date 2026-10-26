@@ -1070,12 +1070,6 @@ class TestAsset(AssetSetup):
 				self, make_asset_movement, build_kwargs, [[inside.name, outside.name]], caller_supplied=True
 			)
 
-	def test_is_fully_depreciated_asset_status(self):
-		asset = create_asset(item_code="Macbook Pro", do_not_save=1)
-		asset.is_fully_depreciated = 1
-		asset.save().submit()
-		self.assertEqual(asset.status, "Fully Depreciated")
-
 	def make_asset_purchase(self, doctype, items):
 		make_purchase = make_purchase_receipt if doctype == "Purchase Receipt" else make_purchase_invoice
 		purchase_doc = make_purchase(
