@@ -473,6 +473,9 @@ def unset_existing_data(company):
 	for doctype in ("Party Account", "Mode of Payment Account", "Tax Withholding Account"):
 		frappe.db.delete(doctype, {"company": company})
 
+	# @dokos: the company's suspense VAT rows (Dynamic Links to Account) would block delete_doc below
+	frappe.db.delete("Suspense VAT Accounts", {"parenttype": "Company", "parent": company})
+
 	# Delete children before their parents, preserving link checks and account validation.
 	for name in frappe.get_all("Account", filters={"company": company}, order_by="lft desc", pluck="name"):
 		frappe.delete_doc("Account", name)
