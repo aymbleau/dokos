@@ -233,3 +233,42 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			source,
 			"@dokos: the France setup no longer fetches the Address tax category from the country",
 		)
+
+	def test_coa_import_clears_the_company_suspense_vat_accounts(self):
+		"""@dokos: replacing a chart (chart_of_accounts_importer.unset_existing_data) must
+		delete the company's Suspense VAT Accounts rows before its accounts.
+
+		Those rows hold Dynamic Links to Account. The PR #62150 port switched the account
+		deletion to frappe.delete_doc (link checks on) and dropped the @dokos delete: the
+		import then failed with LinkExistsError on the first suspense/control account."""
+		from erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer import (
+			unset_existing_data,
+		)
+
+		company = frappe.get_doc(
+			doctype="Company",
+			company_name="_Test COA Suspense VAT",
+			abbr="TCSV",
+			country="United States",
+			default_currency="USD",
+			chart_of_accounts="Standard",
+		).insert()
+		for name in frappe.get_all("Item Tax Template", filters={"company": company.name}, pluck="name"):
+			frappe.delete_doc("Item Tax Template", name)
+
+		accounts = frappe.get_all("Account", filters={"company": company.name, "is_group": 0}, pluck="name")
+		company.append(
+			"suspense_accounts_settings",
+			{
+				"account_doctype": "Account",
+				"vat_suspense_account": accounts[0],
+				"vat_control_account": accounts[1],
+				"tax_rate": 20,
+			},
+		)
+		company.save()
+
+		unset_existing_data(company.name)
+
+		self.assertFalse(frappe.db.exists("Account", {"company": company.name}))
+		self.assertFalse(frappe.db.exists("Suspense VAT Accounts", {"parent": company.name}))
