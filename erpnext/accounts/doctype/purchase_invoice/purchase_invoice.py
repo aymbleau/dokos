@@ -796,10 +796,9 @@ class PurchaseInvoice(BuyingController):
 
 		self.process_common_party_accounting()
 
-		if self.is_return:
-			if self.return_against:
-				frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
-			self.refresh_subscription_status()
+		# @dokos: no upstream subscription status refresh here, dokos subscriptions live elsewhere
+		if self.is_return and self.return_against:
+			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
 
 	def on_update_after_submit(self):
 		fields_to_check = [
@@ -923,8 +922,6 @@ class PurchaseInvoice(BuyingController):
 
 		if self.is_return and self.return_against:
 			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
-
-		self.refresh_subscription_status()
 
 	def update_project(self):
 		update_purchase_cost({d.project for d in self.items if d.project})
