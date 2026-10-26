@@ -186,7 +186,6 @@ class MaterialRequest(BuyingController):
 
 	def validate(self):
 		self.clear_source_warehouse()
-		self.validate_material_request_type()
 		super().validate()
 
 		self.validate_schedule_date()

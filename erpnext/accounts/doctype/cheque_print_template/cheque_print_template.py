@@ -80,9 +80,19 @@ def create_or_update_cheque_print_format(template_name: str):
 			message_to_show=frappe.as_json(doc.message_to_show or _("Account Pay Only"), ensure_ascii=False),
 		)
 
-	# @dokos: printf-style template (upstream switched to str.format); account_payee is
-	# pre-rendered so the Jinja {{ }} placeholders below stay untouched
-	cheque_html = """
+	account_payee = ""
+	if doc.is_account_payable:
+		account_payee = """
+		<span style="top:{acc_pay_dist_from_top_edge}cm; left:{acc_pay_dist_from_left_edge}cm;
+			border-bottom: solid 1px;border-top:solid 1px; width:2cm;text-align: center; position: absolute;">
+				{message_to_show}
+		</span>""".format(
+			acc_pay_dist_from_top_edge=doc.acc_pay_dist_from_top_edge,
+			acc_pay_dist_from_left_edge=doc.acc_pay_dist_from_left_edge,
+			message_to_show=doc.message_to_show or _("Account Pay Only"),
+		)
+
+	cheque_print.html = """
 <style>
 	.print-format {
 		padding: 0px;
@@ -93,10 +103,10 @@ def create_or_update_cheque_print_format(template_name: str):
 		}
 	}
 </style>
-<div style="position: relative; top:%(starting_position_from_top_edge)scm">
-	<div style="width:%(cheque_width)scm;height:%(cheque_height)scm;">
-		%(account_payee)s
-		<span style="top:%(date_dist_from_top_edge)scm; left:%(date_dist_from_left_edge)scm;
+<div style="position: relative; top:{starting_position_from_top_edge}cm">
+	<div style="width:{cheque_width}cm;height:{cheque_height}cm;">
+		{account_payee}
+		<span style="top:{date_dist_from_top_edge}cm; left:{date_dist_from_left_edge}cm;
 			position: absolute;">
 			{{ frappe.utils.formatdate(doc.reference_date) or '' }}
 		</span>
@@ -108,13 +118,10 @@ def create_or_update_cheque_print_format(template_name: str):
 			position: absolute;  min-width: 6cm;">
 			{{doc.party_name}}
 		</span>
-		<span style="top:%(amt_in_words_from_top_edge)scm; left:%(amt_in_words_from_left_edge)scm;
-			position: absolute; display: block; width: %(amt_in_word_width)scm;
-			line-height:%(amt_in_words_line_spacing)scm; word-wrap: break-word;">
-				{{ frappe.utils.money_in_words(
-					doc.received_amount if doc.payment_type == "Receive" else doc.paid_amount,
-					doc.paid_to_account_currency if doc.payment_type == "Receive" else doc.paid_from_account_currency
-				) }}
+		<span style="top:{amt_in_words_from_top_edge}cm; left:{amt_in_words_from_left_edge}cm;
+			position: absolute; display: block; width: {amt_in_word_width}cm;
+			line-height:{amt_in_words_line_spacing}cm; word-wrap: break-word;">
+				{{{{frappe.utils.money_in_words(doc.base_paid_amount or doc.base_received_amount, doc.company_currency)}}}}
 		</span>
 		<span style="top:%(amt_in_figures_from_top_edge)scm;left: %(amt_in_figures_from_left_edge)scm;
 			position: absolute; min-width: 4cm;">
@@ -129,44 +136,25 @@ def create_or_update_cheque_print_format(template_name: str):
 		"starting_position_from_top_edge": doc.starting_position_from_top_edge
 		if doc.cheque_size == "A4"
 		else 0.0,
-		"cheque_width": doc.cheque_width,
-		"cheque_height": doc.cheque_height,
-		"account_payee": account_payee,
-		"date_dist_from_top_edge": doc.date_dist_from_top_edge,
-		"date_dist_from_left_edge": doc.date_dist_from_left_edge,
-		"acc_no_dist_from_top_edge": doc.acc_no_dist_from_top_edge,
-		"acc_no_dist_from_left_edge": doc.acc_no_dist_from_left_edge,
-		"payer_name_from_top_edge": doc.payer_name_from_top_edge,
-		"payer_name_from_left_edge": doc.payer_name_from_left_edge,
-		"amt_in_words_from_top_edge": doc.amt_in_words_from_top_edge,
-		"amt_in_words_from_left_edge": doc.amt_in_words_from_left_edge,
-		"amt_in_word_width": doc.amt_in_word_width,
-		"amt_in_words_line_spacing": doc.amt_in_words_line_spacing,
-		"amt_in_figures_from_top_edge": doc.amt_in_figures_from_top_edge,
-		"amt_in_figures_from_left_edge": doc.amt_in_figures_from_left_edge,
-		"signatory_from_top_edge": doc.signatory_from_top_edge,
-		"signatory_from_left_edge": doc.signatory_from_left_edge,
-	}
+		cheque_width=doc.cheque_width,
+		cheque_height=doc.cheque_height,
+		account_payee=account_payee,
+		date_dist_from_top_edge=doc.date_dist_from_top_edge,
+		date_dist_from_left_edge=doc.date_dist_from_left_edge,
+		acc_no_dist_from_top_edge=doc.acc_no_dist_from_top_edge,
+		acc_no_dist_from_left_edge=doc.acc_no_dist_from_left_edge,
+		payer_name_from_top_edge=doc.payer_name_from_top_edge,
+		payer_name_from_left_edge=doc.payer_name_from_left_edge,
+		amt_in_words_from_top_edge=doc.amt_in_words_from_top_edge,
+		amt_in_words_from_left_edge=doc.amt_in_words_from_left_edge,
+		amt_in_word_width=doc.amt_in_word_width,
+		amt_in_words_line_spacing=doc.amt_in_words_line_spacing,
+		amt_in_figures_from_top_edge=doc.amt_in_figures_from_top_edge,
+		amt_in_figures_from_left_edge=doc.amt_in_figures_from_left_edge,
+		signatory_from_top_edge=doc.signatory_from_top_edge,
+		signatory_from_left_edge=doc.signatory_from_left_edge,
+	)
 
-	if not cheque_print.is_new():
-		if doc.print_format_creation:
-			is_generated_format = get_datetime(doc.print_format_creation) == get_datetime(
-				cheque_print.creation
-			)
-		else:
-			# Adopt an older format only when updating it would preserve its exact HTML.
-			is_generated_format = cheque_print.html == cheque_html
-
-		if not doc.has_print_format or cheque_print.doc_type != "Payment Entry" or not is_generated_format:
-			frappe.throw(
-				_(
-					"Print Format {0} already exists and could not be identified as generated by this template. "
-					"Rename the existing Print Format before continuing."
-				).format(frappe.bold(template_name)),
-				title=_("Print Format Conflict"),
-			)
-
-	cheque_print.html = cheque_html
 	cheque_print.save(ignore_permissions=True)
 
 	frappe.db.set_value(

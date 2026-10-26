@@ -52,11 +52,7 @@ class TestChequesAndDepositsIncorrectlyCleared(ERPNextTestSuite):
 
 	def test_paid_purchase_return_is_listed_as_debit(self):
 		invoice = make_purchase_invoice(is_paid=1, cash_bank_account="_Test Bank - _TC", qty=1, rate=400)
-		purchase_return = make_debit_note(invoice.name)
-		# @dokos: is_paid and cash_bank_account are no_copy on Purchase Invoice, so the debit note
-		# of a paid invoice is refunded in cash only when it is marked as paid itself.
-		purchase_return.is_paid, purchase_return.cash_bank_account = 1, "_Test Bank - _TC"
-		purchase_return.submit()
+		purchase_return = make_debit_note(invoice.name).submit()
 		purchase_return.db_set("clearance_date", add_days(nowdate(), -5))
 
 		row = self.get_rows(add_days(nowdate(), -2)).get(purchase_return.name)

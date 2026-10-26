@@ -235,6 +235,7 @@ class StockBalanceReport:
 		# HACK: This is required to avoid causing db query in flt
 		_system_settings = frappe.get_cached_doc("System Settings")
 		self.adjustment_netting = AdjustmentNetting()
+		self.latest_valuation_rates = {}
 		track_rates = self.shows_whole_pools
 		with frappe.db.unbuffered_cursor():
 			if not self.filters.get("show_stock_ageing_data"):
@@ -525,6 +526,14 @@ class StockBalanceReport:
 		qty_dict.bal_qty += qty_diff
 		qty_dict.bal_val += value_diff
 		self.add_to_item_warehouse_balance(balance, qty_dict, qty_diff, value_diff)
+
+	def is_reconciled_balance(self, entry) -> bool:
+		"""A write-off of stranded value moves nothing, so it is a plain delta. An Adjustment Entry
+		resets the item and warehouse to the stock its rows hold, so its balance is the new balance."""
+		if entry.is_adjustment_entry:
+			return self.adjustment_netting.is_adjustment(entry)
+
+		return True
 
 	def is_reconciled_balance(self, entry) -> bool:
 		"""A write-off of stranded value moves nothing, so it is a plain delta. An Adjustment Entry

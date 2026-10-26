@@ -397,10 +397,12 @@ sounds = [
 has_upload_permission = {"Employee": "erpnext.setup.doctype.employee.employee.has_upload_permission"}
 
 permission_query_conditions = {
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions",
 	"Contract": "erpnext.crm.doctype.contract.contract.get_permission_query_conditions",
 }
 
 has_permission = {
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.has_permission",
 	"Contract": "erpnext.crm.doctype.contract.contract.has_permission",
 }
 
@@ -528,6 +530,9 @@ doc_events = {
 	"Company": {
 		"after_rename": "erpnext.regional.rename_vat_settings",
 	},
+	"Company": {
+		"after_rename": "erpnext.regional.rename_vat_settings",
+	},
 	"Address": {
 		"validate": [
 			"erpnext.regional.italy.utils.set_state_code",
@@ -535,10 +540,7 @@ doc_events = {
 	},
 	"Contact": {
 		"on_trash": "erpnext.support.doctype.issue.issue.update_issue",
-		"on_update": [
-			"erpnext.telephony.doctype.call_log.call_log.link_existing_conversations",
-			"erpnext.portal.utils.update_contact_user_roles",  # @dokos
-		],
+		"on_update": "erpnext.telephony.doctype.call_log.call_log.link_existing_conversations",
 		"validate": ["erpnext.crm.utils.update_lead_phone_numbers"],
 	},
 	"Lead": {
