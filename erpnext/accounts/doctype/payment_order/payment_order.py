@@ -9,6 +9,7 @@ from frappe.utils import get_url_to_form, nowdate
 from erpnext.accounts.doctype.payment_request.payment_request import (
 	get_payment_request_status,
 	get_requested_amount_in_party_account_currency,
+	update_payment_requests_as_per_pe_references,
 )
 from erpnext.accounts.party import get_party_account
 
@@ -457,7 +458,7 @@ def get_supplier_query(doctype: str, txt: str, searchfield: str, start: int, pag
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def make_payment_records(name: str, supplier: str, mode_of_payment: str | None = None):
 	doc = frappe.get_doc("Payment Order", name)
 	doc.check_permission()
@@ -465,6 +466,16 @@ def make_payment_records(name: str, supplier: str, mode_of_payment: str | None =
 
 
 def make_journal_entry(doc, supplier, mode_of_payment=None):
+	rows = [
+		d
+		for d in doc.references
+		if d.supplier == supplier
+		and not d.payment_reference
+		and (not mode_of_payment or mode_of_payment == d.mode_of_payment)
+	]
+	if not rows:
+		frappe.throw(_("Journal Entries are already created for Supplier {0}").format(supplier))
+
 	je = frappe.new_doc("Journal Entry")
 	je.company = doc.company
 	je.payment_order = doc.name
@@ -475,155 +486,65 @@ def make_journal_entry(doc, supplier, mode_of_payment=None):
 	if mode_of_payment and mode_of_payment_type.get(mode_of_payment) == "Cash":
 		je.voucher_type = "Cash Entry"
 
-	paid_amt = 0
 	party_account = get_party_account("Supplier", supplier, doc.company)
-	for d in doc.references:
-		if d.supplier == supplier and (not mode_of_payment or mode_of_payment == d.mode_of_payment):
-			je.append(
-				"accounts",
-				{
-					"account": party_account,
-					"debit_in_account_currency": d.amount,
-					"party_type": "Supplier",
-					"party": supplier,
-					"reference_type": d.reference_doctype,
-					"reference_name": d.reference_name,
-				},
-			)
+	for d in rows:
+		je.append(
+			"accounts",
+			{
+				"account": party_account,
+				"debit_in_account_currency": d.amount,
+				"party_type": "Supplier",
+				"party": supplier,
+				"reference_type": d.reference_doctype,
+				"reference_name": d.reference_name,
+			},
+		)
 
-			paid_amt += d.amount
-
-	je.append("accounts", {"account": doc.account, "credit_in_account_currency": paid_amt})
+	je.append("accounts", {"account": doc.account, "credit_in_account_currency": sum(d.amount for d in rows)})
 
 	je.flags.ignore_mandatory = True
 	je.save()
+	set_payment_reference([d.name for d in rows], je.name)
 	frappe.msgprint(_("{0} {1} created").format(je.doctype, je.name))
 
 
-def get_executed_references(references) -> set[tuple[str, str]]:  # @dokos
-	"""Return the (reference_doctype, reference_name) pairs whose payment is reconciled with the bank."""
-	PaymentEntry = frappe.qb.DocType("Payment Entry")
-	executed = set()
-
-	payment_entries = {ref.reference_name for ref in references if ref.reference_doctype == "Payment Entry"}
-	if payment_entries:
-		reconciled = (
-			frappe.qb.from_(PaymentEntry)
-			.select(PaymentEntry.name)
-			.where(PaymentEntry.name.isin(list(payment_entries)))
-			.where(PaymentEntry.docstatus == 1)
-			.where(PaymentEntry.unreconciled_amount <= 0)
-		).run(pluck=True)
-		executed.update(("Payment Entry", name) for name in reconciled)
-
-	invoices = {ref.reference_name for ref in references if ref.reference_doctype == "Purchase Invoice"}
-	if not invoices:
-		return executed
-
-	PurchaseInvoice = frappe.qb.DocType("Purchase Invoice")
-	paid_invoices = (
-		frappe.qb.from_(PurchaseInvoice)
-		.select(PurchaseInvoice.name)
-		.where(PurchaseInvoice.name.isin(list(invoices)))
-		.where(PurchaseInvoice.docstatus == 1)
-		.where(PurchaseInvoice.outstanding_amount <= 0)
-	).run(pluck=True)
-	if not paid_invoices:
-		return executed
-
-	PaymentEntryReference = frappe.qb.DocType("Payment Entry Reference")
-	unreconciled_invoices = (
-		frappe.qb.from_(PaymentEntryReference)
-		.inner_join(PaymentEntry)
-		.on(PaymentEntry.name == PaymentEntryReference.parent)
-		.select(PaymentEntryReference.reference_name)
-		.distinct()
-		.where(PaymentEntryReference.reference_doctype == "Purchase Invoice")
-		.where(PaymentEntryReference.reference_name.isin(paid_invoices))
-		.where(PaymentEntry.docstatus == 1)
-		.where(PaymentEntry.unreconciled_amount > 0)
-	).run(pluck=True)
-	executed.update(("Purchase Invoice", name) for name in set(paid_invoices) - set(unreconciled_invoices))
-
-	return executed
+def set_payment_reference(rows: list[str], journal_entry: str):
+	order_reference = frappe.qb.DocType("Payment Order Reference")
+	frappe.qb.update(order_reference).set(order_reference.payment_reference, journal_entry).where(
+		order_reference.name.isin(rows)
+	).run()
 
 
-def get_payment_orders_for_payment_entries(payment_entries: list[str] | set[str]) -> set[str]:  # @dokos
-	"""Return the submitted Payment Orders whose execution depends on the given Payment Entries."""
-	if not payment_entries:
-		return set()
+def clear_payment_reference(journal_entry):
+	if not journal_entry.payment_order:
+		return
 
-	payment_entries = list(payment_entries)
-	PaymentEntry = frappe.qb.DocType("Payment Entry")
-	PaymentEntryReference = frappe.qb.DocType("Payment Entry Reference")
-	PaymentOrder = frappe.qb.DocType("Payment Order")
-	PaymentOrderReference = frappe.qb.DocType("Payment Order Reference")
+	order_reference = frappe.qb.DocType("Payment Order Reference")
+	frappe.qb.update(order_reference).set(order_reference.payment_reference, None).where(
+		order_reference.parent == journal_entry.payment_order
+	).where(order_reference.payment_reference == journal_entry.name).run()
 
-	linked_orders = (
-		frappe.qb.from_(PaymentEntry)
-		.select(PaymentEntry.payment_order)
-		.where(PaymentEntry.name.isin(payment_entries))
-		.where(PaymentEntry.payment_order.isnotnull())
-		.where(PaymentEntry.payment_order != "")
-	).run(pluck=True)
 
-	paid_invoices = (
-		frappe.qb.from_(PaymentEntryReference)
-		.select(PaymentEntryReference.reference_name)
-		.where(PaymentEntryReference.parent.isin(payment_entries))
-		.where(PaymentEntryReference.parenttype == "Payment Entry")
-		.where(PaymentEntryReference.reference_doctype == "Purchase Invoice")
-	).run(pluck=True)
+def update_payment_requests_from_journal_entry(journal_entry, cancel=False):
+	if not journal_entry.payment_order:
+		return
 
-	referenced = PaymentOrderReference.reference_doctype == "Payment Entry"
-	referenced &= PaymentOrderReference.reference_name.isin(payment_entries)
-	if paid_invoices:
-		referenced |= (PaymentOrderReference.reference_doctype == "Purchase Invoice") & (
-			PaymentOrderReference.reference_name.isin(paid_invoices)
+	references = [
+		frappe._dict(payment_request=row.payment_request, allocated_amount=row.amount)
+		for row in frappe.get_all(
+			"Payment Order Reference",
+			filters={
+				"parent": journal_entry.payment_order,
+				"parenttype": "Payment Order",
+				"payment_reference": journal_entry.name,
+				"payment_request": ["is", "set"],
+			},
+			fields=["payment_request", "amount"],
 		)
+	]
+	update_payment_requests_as_per_pe_references(references, cancel=cancel)
 
-	referencing_orders = (
-		frappe.qb.from_(PaymentOrderReference)
-		.inner_join(PaymentOrder)
-		.on(PaymentOrder.name == PaymentOrderReference.parent)
-		.select(PaymentOrder.name)
-		.distinct()
-		.where(PaymentOrderReference.parenttype == "Payment Order")
-		.where(PaymentOrder.docstatus == 1)
-		.where(referenced)
-	).run(pluck=True)
-
-	return set(linked_orders) | set(referencing_orders)
-
-
-def get_payment_orders_for_journal_entries(journal_entries: list[str] | set[str]) -> set[str]:  # @dokos
-	"""Return the submitted Payment Orders cleared or returned by the given Journal Entries."""
-	if not journal_entries:
-		return set()
-
-	journal_entries = list(journal_entries)
-	PaymentOrder = frappe.qb.DocType("Payment Order")
-	PaymentOrderReference = frappe.qb.DocType("Payment Order Reference")
-
-	cleared = (
-		frappe.qb.from_(PaymentOrder)
-		.select(PaymentOrder.name)
-		.where(PaymentOrder.docstatus == 1)
-		.where(PaymentOrder.clearing_journal_entry.isin(journal_entries))
-	).run(pluck=True)
-	returned = (
-		frappe.qb.from_(PaymentOrderReference)
-		.select(PaymentOrderReference.parent)
-		.distinct()
-		.where(PaymentOrderReference.parenttype == "Payment Order")
-		.where(PaymentOrderReference.docstatus == 1)
-		.where(PaymentOrderReference.return_journal_entry.isin(journal_entries))
-	).run(pluck=True)
-	return set(cleared) | set(returned)
-
-
-def update_payment_orders_execution_status(payment_orders: set[str]) -> None:  # @dokos
-	for name in sorted(payment_orders):
-		payment_order = frappe.get_doc("Payment Order", name)
-		if payment_order.docstatus == 1:
-			payment_order.check_execution_status()
+	if cancel:
+		for row in references:
+			frappe.db.set_value("Payment Request", row.payment_request, "status", "Payment Ordered")
+		clear_payment_reference(journal_entry)
