@@ -21,14 +21,19 @@ def get_context(context):
 	context.doc.rfq_links = get_link_quotation(context.doc.supplier, context.doc.name)
 	unauthorized_user(context.doc.supplier)
 	update_supplier_details(context)
+	context.portal_doc = get_portal_doc(context.doc)
 	context["title"] = frappe.form_dict.name
+
+
+def get_portal_doc(rfq) -> dict:
+	"""The RFQ fields the supplier's quotation form needs."""
+	items = [{"name": item.name, "idx": item.idx, "qty": item.qty} for item in rfq.items]
+	return {"name": rfq.name, "items": items}
 
 
 def get_supplier():
 	doctype = frappe.form_dict.doctype
-	parties_doctype = (
-		"Request for Quotation Supplier" if doctype == "Request for Quotation" else doctype
-	)
+	parties_doctype = "Request for Quotation Supplier" if doctype == "Request for Quotation" else doctype
 	customers, suppliers = get_customers_suppliers(parties_doctype, frappe.session.user)
 	if not suppliers:
 		return ""
@@ -60,9 +65,7 @@ def update_supplier_details(context):
 	context.doc.currency = supplier_doc.default_currency or frappe.get_cached_value(
 		"Company", context.doc.company, "default_currency"
 	)
-	context.doc.currency_symbol = frappe.db.get_value(
-		"Currency", context.doc.currency, "symbol", cache=True
-	)
+	context.doc.currency_symbol = frappe.db.get_value("Currency", context.doc.currency, "symbol", cache=True)
 	context.doc.number_format = frappe.db.get_value(
 		"Currency", context.doc.currency, "number_format", cache=True
 	)
