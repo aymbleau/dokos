@@ -241,6 +241,11 @@ msgstr "Heures productives annuelles"
 msgid "Annual Productive Hours missing"
 msgstr "Heures productives annuelles manquantes"
 
+#: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:217
+#, python-brace-format
+msgid "Circular reference found for account {0}"
+msgstr "Référence circulaire détectée pour le compte {0}"
+
 #: erpnext/projects/doctype/project/project.js
 msgid "Committed Amount"
 msgstr "Montant engagé"
@@ -361,6 +366,10 @@ msgstr "Laissez vide pour utiliser la valeur de la société de l'employé, ou d
 msgid "Materials Variance"
 msgstr "Écart sur matières"
 
+#: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:396
+msgid "Missing Account Types"
+msgstr "Types de compte manquants"
+
 #: erpnext/public/js/utils/sales_common.js
 msgid "Net Margin"
 msgstr "Marge nette"
@@ -389,6 +398,15 @@ msgstr "Taux de frais généraux"
 msgid "Overhead Rate per Hour"
 msgstr "Taux horaire de frais généraux"
 
+#: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:395
+#, python-brace-format
+msgid "Please add accounts for the following Account Types: {0}"
+msgstr "Veuillez ajouter des comptes pour les types de compte suivants : {0}"
+
+#: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:372
+msgid "Please enter Account Name for every row in the uploaded template"
+msgstr "Veuillez saisir le nom du compte sur chaque ligne du modèle téléchargé"
+
 #: erpnext/selling/doctype/quotation/quotation.json
 msgid "Price minus the cost of the lines, before overheads"
 msgstr "Prix moins le coût des lignes, avant frais généraux"
@@ -396,6 +414,11 @@ msgstr "Prix moins le coût des lignes, avant frais généraux"
 #: erpnext/setup/doctype/company/company.py
 msgid "Row #{0}: the unit {1} is already in the working time units."
 msgstr "Ligne n°{0} : l'unité {1} figure déjà dans les unités de temps de travail."
+
+#: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:249
+#, python-brace-format
+msgid "Row {0}: Please enter Account Name"
+msgstr "Ligne {0} : Veuillez saisir le nom du compte"
 
 #: erpnext/projects/doctype/project/project.json
 msgid "Sales amount minus estimated cost, before billing."
@@ -428,6 +451,11 @@ msgstr "Date de début jusqu'au"
 #: erpnext/stock/get_item_details.py
 msgid "The cost of {0} cannot be calculated from its activity type: its stock unit {1} cannot be converted to hours."
 msgstr "Le coût de {0} ne peut pas être calculé depuis son type d'activité : son unité de stock {1} ne peut pas être convertie en heures."
+
+#: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:224
+#, python-brace-format
+msgid "The parent account {0} does not exist in the uploaded template"
+msgstr "Le compte parent {0} n'existe pas dans le modèle téléchargé"
 
 #: erpnext/projects/doctype/project/project.json
 msgid "Total of the cost estimate when it has rows"
