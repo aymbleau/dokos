@@ -1671,7 +1671,11 @@ class TestWorkOrder(ERPNextTestSuite):
 		# no serial_no_series -> serial nos are not auto-created for the work order
 		item.save()
 
+		# A work order of an item without a serial no series can no longer be submitted with
+		# the setting on, so submit it with the setting off and turn it on for the entry.
+		frappe.db.set_single_value("Manufacturing Settings", "make_serial_no_batch_from_work_order", 0)
 		wo_order = make_wo_order_test_record(item=fg_item, qty=2, skip_transfer=True)
+		frappe.db.set_single_value("Manufacturing Settings", "make_serial_no_batch_from_work_order", 1)
 
 		# no serial nos are available for this work order's finished good
 		self.assertFalse(self.get_serial_nos_for_fg(wo_order.name))
