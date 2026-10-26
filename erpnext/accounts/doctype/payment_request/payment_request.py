@@ -747,15 +747,13 @@ class PaymentRequest(Document):
 			}
 		)
 
-	@frappe.whitelist()
-	def set_as_paid(self: "PaymentRequest", reference_no: str | None = None) -> "PaymentRequest":
-		payment_entry = None
-		if reference_no and (
-			existing_pe := frappe.db.get_value(
-				"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
-			)
-		):
-			payment_entry = frappe.get_doc("Payment Entry", existing_pe)
+	def on_payment_authorized(self, status: str | None = None):
+		if status in ("Authorized", "Completed"):
+			self.set_as_paid()
+
+	def set_as_paid(self):
+		if self.payment_channel == "Phone":
+			self.db_set({"status": "Paid", "outstanding_amount": 0})
 
 		if not payment_entry:
 			frappe.flags.mute_messages = True
