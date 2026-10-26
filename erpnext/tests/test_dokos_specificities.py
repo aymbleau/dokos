@@ -376,6 +376,9 @@ Expired quotation guidance (#656)
   -Xtheirs in the port of PR#62090 (!13697)                                                 -> HERE (TestDokosStructuralGuards)
 - Sales Invoice Item keeps its down_payment_rate field definition; -Xtheirs swapped it for
   the asset disposal fields in the port of PR#62211 (!13984)                               -> HERE (TestDokosStructuralGuards)
+- Sales Payment Summary drops a client-supplied permitted_invoices filter and computes the
+  allow-list server-side (PR#62211 port cached it in filters, trusting the browser value)
+  -> accounts/report/sales_payment_summary/test_sales_payment_summary.py::test_client_supplied_permitted_invoices_are_ignored
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
 - work_order.js "Create > Pick List" xcalls work_order.work_order.create_pick_list; upstream/
   develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)

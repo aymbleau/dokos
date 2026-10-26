@@ -203,6 +203,22 @@ class TestSalesPaymentSummary(ERPNextTestSuite):
 				frappe.set_user("Administrator")
 			self.assertEqual((row[3], row[5]), (10000, 10000))
 
+	def test_client_supplied_permitted_invoices_are_ignored(self):
+		# @dokos: a restricted user must not widen the report with their own allow-list
+		customer = make_customer("_Test Sales Payment Summary Customer")
+		other_customer = make_customer("_Test Sales Payment Summary Other Customer")
+		make_pos_invoice(customer, paid=10000)
+		forbidden = make_pos_invoice(other_customer, paid=7000)
+		user = make_restricted_user(customer)
+
+		for is_pos in (0, 1):
+			frappe.set_user(user)
+			try:
+				row = run_report(None, is_pos=is_pos, permitted_invoices=[forbidden.name])[0]
+			finally:
+				frappe.set_user("Administrator")
+			self.assertEqual((row[3], row[5]), (10000, 10000))
+
 	def test_unrestricted_user_gets_no_invoice_name_filter(self):
 		customer = make_customer("_Test Sales Payment Summary Customer")
 		other_customer = make_customer("_Test Sales Payment Summary Other Customer")
