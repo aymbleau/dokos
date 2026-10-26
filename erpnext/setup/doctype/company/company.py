@@ -1038,7 +1038,7 @@ def get_children(doctype: str, parent: str | None = None, company: str | None = 
 	)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_node():
 	from frappe.desk.treeview import make_tree_args
 
@@ -1181,10 +1181,11 @@ def get_billing_shipping_address(
 	return {"primary_address": primary_address, "shipping_address": shipping_address}
 
 
-@frappe.whitelist()
-def create_transaction_deletion_request(company: str):
-	return
-	# frappe.only_for("System Manager") @dokos
+@frappe.whitelist(methods=["POST"])
+def create_transaction_deletion_request(company):
+	frappe.only_for("System Manager")
+	# User Permission check
+	frappe.has_permission("Company", ptype="delete", doc=company, throw=True)
 
 	# from erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record import (
 	# 	is_deletion_doc_running,

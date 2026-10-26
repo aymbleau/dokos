@@ -521,8 +521,8 @@ def get_project(doctype: str, txt: str, searchfield: str, start: int, page_len: 
 	)
 
 
-@frappe.whitelist()
-def set_multiple_status(names: str, status: str):
+@frappe.whitelist(methods=["POST"])
+def set_multiple_status(names, status):
 	names = json.loads(names)
 	for name in names:
 		task = frappe.get_doc("Task", name)
@@ -603,7 +603,7 @@ def get_children(
 	return tasks
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def add_node():
 	from frappe.desk.treeview import make_tree_args
 
@@ -617,8 +617,8 @@ def add_node():
 	frappe.get_doc(args).insert()
 
 
-@frappe.whitelist()
-def add_multiple_tasks(data: str, parent: str, project: str | None = None):
+@frappe.whitelist(methods=["POST"])
+def add_multiple_tasks(data, parent, project=None):
 	data = json.loads(data)
 	is_root = parent in ("All Tasks", project)
 	new_doc = {
