@@ -2,8 +2,7 @@
 # For license information, please see license.txt
 
 import json
-import warnings
-from typing import TYPE_CHECKING, Any
+from contextlib import contextmanager
 
 import frappe
 from frappe import _
@@ -38,6 +37,19 @@ ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
 ]
 
 PORTAL_PAYABLE_DOCTYPES = ("Sales Order", "Sales Invoice")
+
+
+@contextmanager
+def run_as_administrator():
+	previous_session = frappe._dict(frappe.session)
+	previous_form_dict = frappe.local.form_dict
+	frappe.set_user("Administrator")
+	try:
+		yield
+	finally:
+		frappe.set_user(previous_session.user)
+		frappe.local.session.update(previous_session)
+		frappe.local.form_dict = previous_form_dict
 
 
 def _get_payment_gateway_controller(*args, **kwargs):
@@ -771,15 +783,11 @@ class PaymentRequest(Document):
 		if self.payment_channel == "Phone":
 			self.db_set({"status": "Paid", "outstanding_amount": 0})
 
-		if not payment_entry:
-			frappe.flags.mute_messages = True
-			if reference_no:
-				self.register_customer(reference_no)
-
-			payment_entry = self.create_payment_entry(reference_no=reference_no)
-			if self.make_sales_invoice and not self.is_reference_fully_billed():
-				self.make_invoice()
-			frappe.flags.mute_messages = False
+		else:
+			with run_as_administrator():
+				payment_entry = self.create_payment_entry()
+				if self.make_sales_invoice:
+					self.make_invoice()
 
 		if self.status != "Paid":
 			# @dokos: the commit keeps a confirmed collection recorded even if the caller fails
