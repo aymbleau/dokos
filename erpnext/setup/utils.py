@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 from math import isfinite
+from typing import TYPE_CHECKING  # @dokos
 from urllib.parse import quote
 
 import frappe

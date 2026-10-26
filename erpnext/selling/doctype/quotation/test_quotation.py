@@ -1499,15 +1499,14 @@ class TestQuotation(ERPNextTestSuite):
 		# is the raw USD->INR rate; QAR is derived from it via the /3.64 peg.
 		cache = frappe.cache()
 		key = "currency_exchange_rate_{}:{}:{}".format("2026-01-01", "QAR", "INR")
-		cache.setex(name=key, time=21600, value=flt(20.0))
+		# @dokos: seed through set_value, the API get_exchange_rate reads the cache with.
+		cache.set_value(key, 20.0, expires_in_sec=21600)
 
 		quotation = make_quotation(
 			currency="QAR",
 			transaction_date="2026-01-01",
 		)
 
-		cache = frappe.cache()
-		key = "currency_exchange_rate_{}:{}:{}".format("2026-01-01", "QAR", "INR")
 		value = cache.get_value(key)
 		expected_rate = flt(value) / 3.64
 
