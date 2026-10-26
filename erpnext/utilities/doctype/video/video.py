@@ -43,8 +43,7 @@ class Video(Document):
 			self.comment_count = video_stats.get("commentCount")
 
 		except Exception:
-			title = _("Failed to Update YouTube Statistics for Video: {0}").format(self.name)
-			frappe.log_error(title)
+			self.log_error("Unable to update YouTube statistics")
 
 
 def is_tracking_enabled():
