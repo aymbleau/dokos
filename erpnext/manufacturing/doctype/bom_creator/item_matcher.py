@@ -118,7 +118,7 @@ class ItemMatcher:
 		return {item.name: strip_html(item.description or "") for item in items}
 
 	def get_best_match(self, part, candidates: dict) -> dict | None:
-		part_text = " ".join(filter(None, [part.part_name, strip_html(part.description or "")]))
+		part_text = " ".join(text for text in (part.part_name, strip_html(part.description or "")) if text)
 		scores = []
 		for item_code, (score, matched_on) in candidates.items():
 			description_score = self.get_description_score(part_text, item_code)
