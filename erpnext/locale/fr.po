@@ -205,7 +205,247 @@ msgstr " Ignorer les transferts de matériel"
 msgid " Summary"
 msgstr " Récapitulatif"
 
-#: erpnext/stock/doctype/item/item.py:310
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "% Complete"
+msgstr "% d'avancement"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "% of Estimate Consumed"
+msgstr "% de l'estimation consommé"
+
+#: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
+msgid "Activity Cost Rate"
+msgstr "Coût unitaire de l'activité"
+
+#: erpnext/projects/doctype/project/project.js
+msgid "Actual Amount"
+msgstr "Montant réel"
+
+#: erpnext/projects/doctype/project/project.js
+msgid "Actual Hours"
+msgstr "Heures réelles"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Actual {0}"
+msgstr "{0} réel"
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.json
+msgid "Annual Employer Cost"
+msgstr "Coût employeur annuel"
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.json
+msgid "Annual Productive Hours"
+msgstr "Heures productives annuelles"
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.py
+msgid "Annual Productive Hours missing"
+msgstr "Heures productives annuelles manquantes"
+
+#: erpnext/projects/doctype/project/project.js
+msgid "Committed Amount"
+msgstr "Montant engagé"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Committed Cost"
+msgstr "Coût engagé"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Committed {0}"
+msgstr "{0} engagé"
+
+#: erpnext/selling/doctype/quotation_item/quotation_item.json
+msgid "Company overhead rate for the hours of one stock unit"
+msgstr "Taux de frais généraux de la société pour les heures d'une unité de stock"
+
+#: erpnext/selling/doctype/quotation/quotation.json
+msgid "Contribution Margin"
+msgstr "Marge sur coûts directs"
+
+#: erpnext/selling/doctype/quotation/quotation.json
+msgid "Contribution Margin Percentage"
+msgstr "Pourcentage de marge sur coûts directs"
+
+#: erpnext/selling/doctype/quotation/quotation.json
+msgid "Contribution margin minus the overheads of the labour lines"
+msgstr "Marge sur coûts directs moins les frais généraux des lignes de main-d'œuvre"
+
+#: erpnext/projects/doctype/project/project.json
+msgid "Cost Estimate"
+msgstr "Estimation des coûts"
+
+#: erpnext/projects/doctype/project/project.js
+msgid "Cost Type"
+msgstr "Type de coût"
+
+#: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
+msgid "Costing rate of the item's activity type, per stock unit"
+msgstr "Coût unitaire du type d'activité de l'article, par unité de stock"
+
+#: erpnext/projects/doctype/project/project.json
+msgid "Estimate vs Actual"
+msgstr "Estimé et réel"
+
+#: erpnext/projects/doctype/project/project.js
+msgid "Estimated Amount"
+msgstr "Montant estimé"
+
+#: erpnext/projects/doctype/project/project.js
+msgid "Estimated Hours"
+msgstr "Heures estimées"
+
+#: erpnext/projects/doctype/project/project.json
+msgid "Estimated cost of the job by cost type. A project made from a sales order gets it from the order lines."
+msgstr "Coût estimé de l'affaire par type de coût. Un projet créé depuis une commande client le reprend des lignes de la commande."
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Estimated {0}"
+msgstr "{0} estimé"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Expected Margin"
+msgstr "Marge prévisionnelle"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Expected Margin %"
+msgstr "Marge prévisionnelle %"
+
+#: erpnext/setup/doctype/company/company.json
+msgid "Fixed costs absorbed by each productive hour worked on a job: budgeted annual fixed costs ÷ budgeted annual productive hours of the company. Count overheads here or in the hourly costing rates, never in both."
+msgstr "Charges fixes absorbées par chaque heure productive travaillée sur une affaire : charges fixes annuelles budgétées ÷ heures productives annuelles budgétées de la société. Comptez les frais généraux ici ou dans les coûts horaires, jamais dans les deux."
+
+#: erpnext/stock/doctype/item/item.json
+msgid "For a service sold by the hour. The costing rate of this activity gives the cost of the item."
+msgstr "Pour un service vendu à l'heure. Le coût unitaire de cette activité donne le coût de l'article."
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.json
+msgid "Gross pay, employer charges, paid leave fund and benefits for one year."
+msgstr "Salaire brut, charges patronales, caisse de congés payés et avantages sur un an."
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.json
+msgid "Hourly Cost Calculation"
+msgstr "Calcul du coût horaire"
+
+#: erpnext/setup/doctype/company/company.json
+msgid "Hours a person works on jobs in a year. Start from the legal working time (1 607 hours in France) and remove paid leave, public holidays, training and other non-productive time."
+msgstr "Heures qu'une personne travaille sur des affaires en un an. Partez de la durée légale du travail (1 607 heures en France) et retirez les congés payés, les jours fériés, la formation et les autres temps non productifs."
+
+#: erpnext/setup/doctype/company/company.json
+msgid "Job Costing"
+msgstr "Coût de revient des affaires"
+
+#: erpnext/projects/report/job_profitability/job_profitability.json
+msgid "Job Profitability"
+msgstr "Rentabilité des affaires"
+
+#: erpnext/projects/doctype/project_cost_estimate/project_cost_estimate.json
+msgid "Labour"
+msgstr "Main-d'œuvre"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Labour Hours Variance"
+msgstr "Écart sur heures de main-d'œuvre"
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Labour Rate Variance"
+msgstr "Écart sur taux de main-d'œuvre"
+
+#: erpnext/projects/doctype/project_cost_estimate/project_cost_estimate.json
+msgid "Labour hours planned for the job"
+msgstr "Heures de main-d'œuvre prévues pour l'affaire"
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.json
+msgid "Leave empty to use the value of the employee's company, or of the default company."
+msgstr "Laissez vide pour utiliser la valeur de la société de l'employé, ou de la société par défaut."
+
+#: erpnext/projects/report/job_profitability/job_profitability.py
+msgid "Materials Variance"
+msgstr "Écart sur matières"
+
+#: erpnext/public/js/utils/sales_common.js
+msgid "Net Margin"
+msgstr "Marge nette"
+
+#: erpnext/public/js/utils/sales_common.js
+msgid "Net Margin %"
+msgstr "Marge nette %"
+
+#: erpnext/selling/doctype/quotation/quotation.json
+msgid "Net Margin Percentage"
+msgstr "Pourcentage de marge nette"
+
+#: erpnext/projects/doctype/project_cost_estimate/project_cost_estimate.json
+msgid "Overhead"
+msgstr "Frais généraux"
+
+#: erpnext/selling/doctype/quotation_item/quotation_item.json
+msgid "Overhead Amount"
+msgstr "Montant des frais généraux"
+
+#: erpnext/selling/doctype/quotation_item/quotation_item.json
+msgid "Overhead Rate"
+msgstr "Taux de frais généraux"
+
+#: erpnext/setup/doctype/company/company.json
+msgid "Overhead Rate per Hour"
+msgstr "Taux horaire de frais généraux"
+
+#: erpnext/selling/doctype/quotation/quotation.json
+msgid "Price minus the cost of the lines, before overheads"
+msgstr "Prix moins le coût des lignes, avant frais généraux"
+
+#: erpnext/setup/doctype/company/company.py
+msgid "Row #{0}: the unit {1} is already in the working time units."
+msgstr "Ligne n°{0} : l'unité {1} figure déjà dans les unités de temps de travail."
+
+#: erpnext/projects/doctype/project/project.json
+msgid "Sales amount minus estimated cost, before billing."
+msgstr "Montant des ventes moins le coût estimé, avant facturation."
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.py
+msgid "Set the Annual Productive Hours on this Activity Cost or on Company {0} to calculate the costing rate."
+msgstr "Renseignez les heures productives annuelles sur ce coût d'activité ou sur la société {0} pour calculer le coût unitaire."
+
+#: erpnext/projects/doctype/activity_cost/activity_cost.json
+msgid "Set the annual employer cost to calculate the costing rate: annual employer cost ÷ annual productive hours."
+msgstr "Renseignez le coût employeur annuel pour calculer le coût unitaire : coût employeur annuel ÷ heures productives annuelles."
+
+#: erpnext/selling/doctype/quotation_item/quotation_item.json
+msgid "Share of the company overheads for the hours of this line. Only for lines costed from their activity."
+msgstr "Part des frais généraux de la société pour les heures de cette ligne. Seulement pour les lignes dont le coût vient de leur activité."
+
+#: erpnext/projects/report/job_profitability/job_profitability.js
+msgid "Show Cost Types"
+msgstr "Afficher les types de coût"
+
+#: erpnext/projects/report/job_profitability/job_profitability.js
+msgid "Start Date From"
+msgstr "Date de début à partir du"
+
+#: erpnext/projects/report/job_profitability/job_profitability.js
+msgid "Start Date To"
+msgstr "Date de début jusqu'au"
+
+#: erpnext/stock/get_item_details.py
+msgid "The cost of {0} cannot be calculated from its activity type: its stock unit {1} cannot be converted to hours."
+msgstr "Le coût de {0} ne peut pas être calculé depuis son type d'activité : son unité de stock {1} ne peut pas être convertie en heures."
+
+#: erpnext/projects/doctype/project/project.json
+msgid "Total of the cost estimate when it has rows"
+msgstr "Total de l'estimation des coûts quand elle a des lignes"
+
+#: erpnext/setup/doctype/company/company.json
+msgid "Working Time Units"
+msgstr "Unités de temps de travail"
+
+#: erpnext/setup/doctype/company/company.json
+msgid "Working hours in a day, a half day or a week, used to cost labour sold in these units. Without a row here, a day counts 24 hours."
+msgstr "Heures travaillées dans une journée, une demi-journée ou une semaine, pour calculer le coût de la main-d'œuvre vendue dans ces unités. Sans ligne ici, une journée compte 24 heures."
+
+#: erpnext/setup/doctype/working_time_unit/working_time_unit.json
+msgid "Working hours in one unit, e.g. 7 for a day"
+msgstr "Heures travaillées dans une unité, par exemple 7 pour une journée"
+
+#: erpnext/stock/doctype/item/item.py:322
 msgid "\"Customer Provided Item\" cannot be Purchase Item also"
 msgstr "Un 'article fourni par le client' ne peut être également un article d'achat"
 
