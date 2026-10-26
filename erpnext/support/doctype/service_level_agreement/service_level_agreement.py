@@ -449,7 +449,7 @@ def get_customer_territory(customer):
 
 
 @frappe.whitelist()
-def get_service_level_agreement_filters(doctype: str, name: str, customer: str | None = None):
+def get_service_level_agreement_filters(doctype, name, customer=None):
 	frappe.has_permission(doctype, "read", throw=True)
 	if not frappe.db.get_single_value("Support Settings", "track_service_level_agreement"):
 		return
@@ -835,8 +835,8 @@ def get_response_and_resolution_duration(doc):
 	return priority
 
 
-@frappe.whitelist(methods=["POST"])
-def reset_service_level_agreement(doctype: str, docname: str, reason: str, user: str | None = None):
+@frappe.whitelist()
+def reset_service_level_agreement(doctype: str, docname: str, reason, user=None):
 	if not frappe.db.get_single_value("Support Settings", "allow_resetting_service_level_agreement"):
 		frappe.throw(_("Allow Resetting Service Level Agreement from Support Settings."))
 

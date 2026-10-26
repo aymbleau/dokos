@@ -744,8 +744,7 @@ class TestIssue(TestSetUp):
 
 		issue = make_issue(get_datetime("2019-03-04 11:00"), index=1)
 		frappe.flags.current_time = get_datetime("2019-03-04 12:00")
-		# @dokos: names is typed str on v5-dev; the list view sends a JSON-encoded list
-		set_multiple_status(frappe.as_json([issue.name]), "Closed")
+		set_multiple_status([issue.name], "Closed")
 
 		issue.reload()
 		self.assertEqual(issue.first_responded_on, frappe.flags.current_time)

@@ -24,11 +24,6 @@ class TestTrialBalanceSimple(ERPNextTestSuite):
 				{"doctype": "User", "email": user, "first_name": "TBS", "roles": [{"role": "Accounts User"}]}
 			).insert()
 		frappe.permissions.add_user_permission("Account", "_Test Bank - _TC", user)
-		# @dokos: a default account on the Company (inventory, employee advance...) outside the user's
-		# accounts denies the Company filter before the report runs
-		for field in frappe.get_meta("Company").get_link_fields():
-			if field.options == "Account" and not field.ignore_user_permissions:
-				frappe.db.set_value("Company", "_Test Company", field.fieldname, None)
 
 		frappe.set_user(user)
 		try:
