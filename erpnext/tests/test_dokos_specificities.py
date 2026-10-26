@@ -714,6 +714,8 @@ Purchase Invoice hold (PR #57825)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items falls back to stock UOM on an empty-UOM Item Price (dokos!10649; test deleted by
   the ft-pr-59332 port of upstream #59332)                  -> HERE (TestDokosPOSEmptyUOMItemPrice)
+- POS cart header keeps the short "Qty" label (upstream: "Quantity"; -Xtheirs clobber in the
+  PR #60580 port, MR !13913)    -> inline // @dokos in selling/page/point_of_sale/pos_item_cart.js
 - update_unreconciled_amount (POS)                          -> sales_invoice/test_sales_invoice.py
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
