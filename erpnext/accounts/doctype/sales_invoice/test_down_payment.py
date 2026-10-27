@@ -65,6 +65,8 @@ class TestDownPayment(ERPNextTestSuite):
 				"rate": 500,
 				"uom": "_Test UOM",
 				"cost_center": "_Test Cost Center - _TC",
+				# a down payment is always made against an order; a return follows its invoice
+				"sales_order": None if is_return else make_order_for_down_payment(),
 			},
 		)
 
@@ -77,6 +79,44 @@ class TestDownPayment(ERPNextTestSuite):
 
 		dp_invoice.insert()
 		dp_invoice.submit()
+		return dp_invoice
+
+	def test_down_payment_requires_a_single_sales_order(self) -> None:
+		# @dokos
+		dp_invoice = self.make_unsaved_down_payment()
+		with self.assertRaisesRegex(frappe.ValidationError, "must be made against a Sales Order"):
+			dp_invoice.insert()
+
+		dp_invoice = self.make_unsaved_down_payment(make_order_for_down_payment())
+		dp_invoice.append("items", {**dp_invoice.items[0].as_dict(), "name": None, "idx": None})
+		dp_invoice.items[1].sales_order = make_order_for_down_payment()
+		with self.assertRaisesRegex(frappe.ValidationError, "a single Sales Order"):
+			dp_invoice.insert()
+
+	def make_unsaved_down_payment(self, sales_order: str | None = None) -> "Document":
+		dp_invoice = frappe.new_doc("Sales Invoice")
+		dp_invoice.update(
+			{
+				"company": "_Test Company",
+				"currency": "INR",
+				"conversion_rate": 1.0,
+				"customer": "_Test Customer",
+				"debit_to": "Debtors - _TC",
+				"is_down_payment_invoice": 1,
+			}
+		)
+		dp_invoice.append(
+			"items",
+			{
+				"item_name": "999-Down Payment",
+				"income_account": "_Test Down Payment - _TC",
+				"qty": 1,
+				"rate": 500,
+				"uom": "_Test UOM",
+				"cost_center": "_Test Cost Center - _TC",
+				"sales_order": sales_order,
+			},
+		)
 		return dp_invoice
 
 	def test_down_payment_gl_entries(self) -> None:
@@ -1273,6 +1313,7 @@ class TestDownPaymentPartialAllocation(ERPNextTestSuite):
 				"rate": self.DOWN_PAYMENT_AMOUNT,
 				"uom": "_Test UOM",
 				"cost_center": "_Test Cost Center - _TC",
+				"sales_order": make_order_for_down_payment(),
 			},
 		)
 		dp_invoice.insert()
@@ -1705,3 +1746,10 @@ class TestDownPaymentInclusiveExclusive(ERPNextTestSuite):
 
 	def test_down_payment_inclusive_tax_with_discount(self) -> None:
 		self._test_flow(inclusive=True, with_discount=True)
+
+
+def make_order_for_down_payment() -> str:
+	"""A submitted Sales Order for _Test Customer, large enough for any down payment here."""
+	from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+	return make_sales_order(item_code="_Test Non Stock Item", qty=1, rate=10000).name

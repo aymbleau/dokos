@@ -31,6 +31,7 @@ from erpnext.accounts.general_ledger import (
 	merge_similar_entries,
 )
 from erpnext.accounts.party import get_due_date, get_party_account
+from erpnext.accounts.services.down_payment import DownPaymentService  # @dokos
 from erpnext.accounts.utils import (
 	get_account_currency,
 	get_fiscal_year,
@@ -300,6 +301,8 @@ class PurchaseInvoice(BuyingController):
 			self.po_required()
 			self.pr_required()
 			self.validate_supplier_invoice()
+
+		DownPaymentService(self).validate_order()  # @dokos
 
 		# validate cash purchase
 		if self.is_paid == 1:
