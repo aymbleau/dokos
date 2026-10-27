@@ -11,7 +11,6 @@ from frappe.utils import add_days, cstr, flt, getdate, nowdate, nowtime, today
 from erpnext.accounts.doctype.account.test_account import get_inventory_account
 from erpnext.accounts.doctype.cost_center.test_cost_center import create_cost_center
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return as make_invoice_return
-from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.accounts.utils import get_balance_on
 from erpnext.controllers.accounts_controller import InvalidQtyError
 from erpnext.selling.doctype.customer.customer import get_customer_outstanding

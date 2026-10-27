@@ -306,106 +306,8 @@ msgid ""
 "In this step we will create a **Supplier**. If you have already created a **Supplier** you can skip this step."
 msgstr ""
 
-#. Description of the Onboarding Step 'Work Order'
-#: manufacturing/onboarding_step/work_order/work_order.json
-msgid ""
-"# Create a Work Order\n"
-"\n"
-"A Work Order or a Job order is given to the manufacturing shop floor by the Production Manager to initiate the manufacturing of a certain quantity of an item. Work Order carriers details of production Item, its BOM, quantities to be manufactured, and operations.\n"
-"\n"
-"Through Work Order, you can track various production status like:\n"
-"\n"
-"- Issue of raw-material to shop material\n"
-"- Progress on each Workstation via Job Card\n"
-"- Manufactured Quantity against Work Order\n"
-msgstr ""
-
-#. Description of the Onboarding Step 'Create an Item'
-#: setup/onboarding_step/create_an_item/create_an_item.json
-msgid ""
-"# Create an Item\n"
-"\n"
-"Item is a product or a service offered by your company, or something you buy as a part of your supplies or raw materials.\n"
-"\n"
-"Items are integral to everything you do in ERPNext - from billing, purchasing to managing inventory. Everything you buy or sell, whether it is a physical product or a service is an Item. Items can be stock, non-stock, variants, serialized, batched, assets, etc.\n"
-msgstr ""
-
-#. Description of the Onboarding Step 'Create an Item'
-#: stock/onboarding_step/create_an_item/create_an_item.json
-msgid ""
-"# Create an Item\n"
-"The Stock module deals with the movement of items.\n"
-"\n"
-"In this step we will create an  [**Item**](https://docs.erpnext.com/docs/user/manual/en/stock/item)."
-msgstr ""
-
-#. Description of the Onboarding Step 'Create first Purchase Order'
-#: buying/onboarding_step/create_your_first_purchase_order/create_your_first_purchase_order.json
-msgid ""
-"# Create first Purchase Order\n"
-"\n"
-"Purchase Order is at the heart of your buying transactions. In ERPNext, Purchase Order can can be created against a Purchase Material Request (indent) and Supplier Quotation as well.  Purchase Orders is also linked to Purchase Receipt and Purchase Invoices, allowing you to keep a birds-eye view on your purchase deals.\n"
-"\n"
-msgstr ""
-
-#. Description of the Onboarding Step 'Create Your First Purchase Invoice '
-#: accounts/onboarding_step/create_your_first_purchase_invoice/create_your_first_purchase_invoice.json
-msgid ""
-"# Create your first Purchase Invoice\n"
-"\n"
-"A Purchase Invoice is a bill received from a Supplier for a product(s) or service(s) delivery to your company. You can track payables through Purchase Invoice and process Payment Entries against it.\n"
-"\n"
-"Purchase Invoices can also be created against a Purchase Order or Purchase Receipt."
-msgstr ""
-
-#. Description of the Onboarding Step 'Financial Statements'
-#: accounts/onboarding_step/financial_statements/financial_statements.json
-msgid ""
-"# Financial Statements\n"
-"\n"
-"In ERPNext, you can get crucial financial reports like [Balance Sheet] and [Profit and Loss] statements with a click of a button. You can run in the report for a different period and plot analytics charts premised on statement data. For more reports, check sections like Financial Statements, General Ledger, and Profitability reports.\n"
-"\n"
-"<b>[Check Accounting reports](https://docs.erpnext.com/docs/v13/user/manual/en/accounts/accounting-reports)</b>"
-msgstr ""
-
-#. Description of the Onboarding Step 'Review Fixed Asset Accounts'
-#: assets/onboarding_step/fixed_asset_accounts/fixed_asset_accounts.json
-msgid ""
-"# Fixed Asset Accounts\n"
-"\n"
-"With the company, a host of fixed asset accounts are pre-configured. To ensure your asset transactions are leading to correct accounting entries, you can review and set up following asset accounts as per your business  requirements.\n"
-" - Fixed asset accounts (Asset account)\n"
-" - Accumulated depreciation\n"
-" - Capital Work in progress (CWIP) account\n"
-" - Asset Depreciation account (Expense account)"
-msgstr ""
-
-#. Description of the Onboarding Step 'Production Planning'
-#: manufacturing/onboarding_step/production_planning/production_planning.json
-msgid ""
-"# How Production Planning Works\n"
-"\n"
-"Production Plan helps in production and material planning for the Items planned for manufacturing. These production items can be committed via Sales Order (to Customers) or Material Requests (internally).\n"
-msgstr ""
-
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:231
 msgid "# In Stock"
-msgstr ""
-
-#. Description of the Onboarding Step 'Introduction to Stock Entry'
-#: stock/onboarding_step/introduction_to_stock_entry/introduction_to_stock_entry.json
-msgid ""
-"# Introduction to Stock Entry\n"
-"This video will give a quick introduction to [**Stock Entry**](https://docs.erpnext.com/docs/user/manual/en/stock/stock-entry)."
-msgstr ""
-
-#. Description of the Onboarding Step 'Manage Stock Movements'
-#: stock/onboarding_step/create_a_stock_entry/create_a_stock_entry.json
-msgid ""
-"# Manage Stock Movements\n"
-"Stock entry allows you to register the movement of stock for various purposes like transfer, received, issues, repacked, etc. To address issues related to theft and pilferages,  you can always ensure that the movement of goods happens against a document reference Stock Entry in ERPNext.\n"
-"\n"
-"Let’s get a quick walk-through on the various scenarios covered in Stock Entry by watching [*this video*](https://www.youtube.com/watch?v=Njt107hlY3I)."
 msgstr ""
 
 #: erpnext/manufacturing/report/work_order_stock_report/work_order_stock_report.py:224
@@ -618,7 +520,7 @@ msgstr "“分錄”不能是空的"
 #: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:127
 #: erpnext/stock/report/stock_analytics/stock_analytics.py:341
 msgid "'From Date' is required"
-msgstr ""
+msgstr "必須填寫「起始日期」"
 
 #: erpnext/stock/doctype/item/item.py:525
 msgid "'Has Serial No' can not be 'Yes' for non-stock item"
@@ -22426,6 +22328,10 @@ msgstr ""
 msgid "Excess Return"
 msgstr ""
 
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1282
+msgid "Excess Return"
+msgstr ""
+
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1340
 msgid "Excess Transfer"
 msgstr "超發"
@@ -23026,11 +22932,9 @@ msgstr "特大號"
 msgid "Extra Material Transfer"
 msgstr "額外物料調撥"
 
-#. Label of a Read Only field in DocType 'POS Profile'
-#: accounts/doctype/pos_profile/pos_profile.json
-msgctxt "POS Profile"
-msgid "Country"
-msgstr ""
+#: erpnext/setup/setup_wizard/operations/install_fixtures.py:274
+msgid "Extra Small"
+msgstr "超小"
 
 #: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.js:22
 msgid "FG Items to Make"
@@ -37069,6 +36973,11 @@ msgstr "無權建立採購訂單"
 #: controllers/buying_controller.py:906
 msgid "Following item {0} is not marked as {1} item. You can enable them as {1} item from its Item master"
 msgstr "項目{0}之後未標記為{1}項目。您可以從項目主文件中將它們作為{1}項啟用"
+
+#: erpnext/stock/doctype/delivery_trip/delivery_trip.py:505
+#, python-brace-format
+msgid "Not permitted to view Contact {0}"
+msgstr ""
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:505
 #, python-brace-format

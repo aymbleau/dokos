@@ -560,20 +560,20 @@ class TestAsset(AssetSetup):
 		# the restored asset depreciates further, so its current values differ from the sale's
 		post_depreciation_entries(date="2025-10-31")
 		posted_entries = {
-			name: get_active_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
+			name: get_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
 		}
 
 		update_repost_settings()
 		repost = frappe.new_doc("Repost Accounting Ledger")
 		repost.company = sale.company
+		repost.delete_cancelled_entries = 1
 		for name in posted_entries:
 			repost.append("vouchers", {"voucher_type": "Sales Invoice", "voucher_no": name})
-		# @dokos: no status / delete_cancelled_entries on Repost Accounting Ledger. Up to 5
-		# vouchers repost synchronously on submit, and the cancelled entries are kept.
 		repost.submit()
 
+		self.assertEqual(frappe.db.get_value(repost.doctype, repost.name, "status"), "Completed")
 		for name, entries in posted_entries.items():
-			self.assertCountEqual(get_active_gl_entries("Sales Invoice", name), entries)
+			self.assertCountEqual(get_gl_entries("Sales Invoice", name), entries)
 
 	def test_asset_with_maintenance_required_status_after_sale(self):
 		asset = create_asset(
@@ -2658,31 +2658,6 @@ def create_monthly_depreciating_asset(**args):
 		submit=1,
 		**args,
 	)
-
-
-def set_mandatory_dimension_default_for_other_company():
-	"""Make Department mandatory for P&L in _Test Company 1 with a default that belongs to it."""
-	department = frappe.get_doc(
-		{
-			"doctype": "Department",
-			"department_name": "_Test Asset Dimension Department",
-			"company": "_Test Company 1",
-			"parent_department": "All Departments",
-		}
-	).insert(ignore_if_duplicate=True)
-
-	dimension = frappe.get_doc("Accounting Dimension", "Department")
-	dimension.append(
-		"dimension_defaults",
-		{
-			"company": "_Test Company 1",
-			"reference_document": "Department",
-			"default_dimension": department.name,
-			"mandatory_for_pl": 1,
-		},
-	)
-	dimension.save()
-	return department.name
 
 
 def create_asset_category(enable_cwip=1):

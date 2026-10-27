@@ -402,16 +402,41 @@ class Subscription(Document):
 		return SubscriptionPaymentRequestGenerator(self).create_payment_request()
 
 	@frappe.whitelist()
-	def link_sales_invoice(self, sales_invoice: str) -> None:
-		frappe.db.set_value("Sales Invoice", sales_invoice, "subscription", self.name)
+	def process(self, posting_date: DateTimeLikeObject | None = None) -> bool:
+		"""
+		To be called by task periodically. It checks the subscription and takes appropriate action
+		as need be. It calls either of these methods depending the `Subscription` status:
+		1. `process_for_active`
+		2. `process_for_past_due`
+		"""
+		# Snapshot before update_subscription_period() below can roll this forward,
+		# so the cancel_at_period_end check further down still targets the period
+		# that just ended, not the next one.
+		current_period_end = self.current_invoice_end
 
-	def set_customer_status(self) -> None:
-		customer: Customer = frappe.get_doc("Customer", self.customer)  # type: ignore
-		customer.set_status(update=True, update_modified=False)
-		if (
-			self.get("role_profile_name")
-			and customer.meta.has_field("role_profile_name")
-			and customer.role_profile_name != self.role_profile_name
+		if not self.is_current_invoice_generated(
+			self.current_invoice_start, self.current_invoice_end
+		) and self.can_generate_new_invoice(posting_date):
+			self.generate_invoice(posting_date=posting_date)
+			if self.end_date:
+				next_start = add_days(self.current_invoice_end, 1)
+
+				if getdate(next_start) > getdate(self.end_date):
+					if self.cancel_at_period_end:
+						self.cancel_subscription()
+					else:
+						self.set_subscription_status(posting_date=posting_date)
+
+					self.save()
+					return
+			self.update_subscription_period(add_days(self.current_invoice_end, 1))
+		elif posting_date and getdate(posting_date) > getdate(self.current_invoice_end):
+			if not (self.end_date and getdate(self.current_invoice_end) >= getdate(self.end_date)):
+				self.update_subscription_period()
+
+		if self.cancel_at_period_end and (
+			getdate(posting_date) >= getdate(current_period_end)
+			or (self.end_date and getdate(posting_date) >= getdate(self.end_date))
 		):
 			customer.role_profile_name = self.role_profile_name
 			customer.save()
@@ -517,13 +542,21 @@ def restart_subscription(name: str) -> None:
 	subscription.restart_subscription()
 
 
-@frappe.whitelist()
-def get_subscription_updates(name: str) -> None:
-	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
-	subscription.process()
-	if not frappe.in_test:
-		frappe.db.commit()
+		if self.end_date and getdate(_current_start_date) > getdate(self.end_date):
+			return True
 
+		invoice = self.current_invoice
+		if invoice:
+			if invoice.get("from_date"):
+				return getdate(invoice.from_date) == getdate(_current_start_date)
+			elif invoice.get("posting_date"):
+				return (
+					getdate(_current_start_date)
+					<= getdate(invoice.posting_date)
+					<= getdate(_current_end_date)
+				)
+
+		return False
 
 @frappe.whitelist()
 def get_payment_entry(name: str) -> "PaymentEntry":
