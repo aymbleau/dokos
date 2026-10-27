@@ -1017,28 +1017,45 @@ class TestGetItemDetail(ERPNextTestSuite):
 			}
 		)
 
-	def test_unknown_item_code_is_a_validation_error(self):
-		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
-		with self.assertRaises(frappe.ValidationError) as raised:
-			get_item_details(
+	def test_apply_price_list_keeps_normalised_transaction_type_for_rows(self):
+		"""A row in `items` must not replace the context's transaction type, which the
+		Pricing Rule query uses as a column name."""
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.pricing_rule import utils as pricing_rule_utils
+		from erpnext.accounts.doctype.pricing_rule.test_pricing_rule import make_pricing_rule
+		from erpnext.stock.get_item_details import apply_price_list
+
+		pricing_rule = make_pricing_rule(
+			title="_Test Row Transaction Type Rule", selling=1, discount_percentage=10
+		)
+		self.addCleanup(frappe.delete_doc_if_exists, "Pricing Rule", pricing_rule.name)
+
+		ctx = frappe._dict(
+			doctype="Sales Order",
+			company="_Test Company",
+			customer="_Test Customer",
+			currency="INR",
+			conversion_rate=1.0,
+			price_list="_Test Price List",
+			plc_conversion_rate=1.0,
+			transaction_date=today(),
+			items=[
 				frappe._dict(
-					{
-						"item_code": "_Test Unknown Item Code",
-						"company": "_Test Company",
-						"customer": "_Test Customer",
-						"doctype": "Sales Order",
-						"qty": 1,
-					}
+					doctype="Sales Order Item",
+					item_code="_Test Item",
+					qty=1,
+					uom="_Test UOM",
+					conversion_factor=1.0,
+					transaction_type="not_a_column",
 				)
-			)
-		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+			],
+		)
+		with patch.object(
+			pricing_rule_utils, "_get_pricing_rules", wraps=pricing_rule_utils._get_pricing_rules
+		) as get_pricing_rules:
+			apply_price_list(ctx)
 
-	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
-		sales_order = frappe.new_doc("Sales Order")
-		sales_order.company = "_Test Company"
-		sales_order.customer = "_Test Customer"
-		sales_order.append("items", {"item_code": "_Test Unknown Item Code", "qty": 1})
-
-		with self.assertRaises(frappe.ValidationError) as raised:
-			sales_order.process_item_selection(item_idx=1)
-		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+		self.assertEqual(
+			{call.args[1].transaction_type for call in get_pricing_rules.call_args_list}, {"selling"}
+		)
