@@ -1021,6 +1021,10 @@ Support / telephony port (upstream PR #62208, MR !13843)
   (untyped whitelisted methods raise on every request on Dodock)                       -> HERE (TestDokosSupportTelephonyPort)
 - permission_query_conditions / has_permission keep the Call Log hooks next to the Voice
   Call Settings ones; the -Xtheirs port of #61927 (MR !13941) swapped the Call Log keys out -> HERE (TestDokosSupportTelephonyPort)
+- the #62164 roll-up port (MR !13982) re-added the phone-matching constants block of
+  erpnext/crm/doctype/utils.py as a second copy; each module-level name there is bound
+  once (the inner version-16-hotfix merge of the same port also reverted the Voice Call
+  Settings permission hooks, guarded above)                                           -> HERE (TestDokosSupportTelephonyPort)
 
 Peppol participant identifier schemes (erpnext/edi, upstream PR #62162 port, MR !13841)
 - Code List import names a Peppol file without CanonicalVersionUri after its version, and
@@ -12696,6 +12700,21 @@ class TestDokosSupportTelephonyPort(ERPNextTestSuite):
 			for doctype in ("Call Log", "Voice Call Settings"):
 				self.assertIn(doctype, hook)
 				self.assertTrue(callable(frappe.get_attr(hook[doctype])), hook[doctype])
+
+	def test_crm_utils_module_constants_defined_once(self):
+		# The #62164 roll-up port (MR !13982) appended a second copy of the phone-matching
+		# constants already on v5-dev; a later edit of one copy would be silently shadowed.
+		import erpnext.crm.doctype.utils as crm_utils
+
+		tree = ast.parse(Path(crm_utils.__file__).read_text())
+		names = [
+			target.id
+			for node in tree.body
+			if isinstance(node, ast.Assign)
+			for target in node.targets
+			if isinstance(target, ast.Name)
+		]
+		self.assertEqual(sorted({n for n in names if names.count(n) > 1}), [])
 
 	def test_sla_whitelisted_methods_are_type_annotated(self):
 		from erpnext.support.doctype.service_level_agreement import service_level_agreement as sla
