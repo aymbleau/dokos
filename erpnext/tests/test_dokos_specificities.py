@@ -395,6 +395,9 @@ Expired quotation guidance (#656)
 - no JS calls erpnext.utils.confirm_if_drafts_exist while develop's draft_link_guard.js /
   controllers/draft_links.py are absent from v5-dev (TypeError swallows the action)        -> HERE (TestDokosStructuralGuards)
   + inline // @dokos in erpnext/stock/doctype/material_request/material_request.js
+- every frappe.meta.<helper>() the JS calls is defined in Dodock's meta.js: the #58627 backport
+  (fd0faed3e87) called frappe.meta.get_translated_label, which only Dodock develop had, so
+  party.js raised a TypeError and no party details loaded (dokos#739)        -> HERE (TestDokosStructuralGuards)
 - pick-list excess-transfer guard reads the work order as handler.wo_doc, not upstream's
   StockEntry.pro_doc (per-purpose handler classes, dokos!9526)                            -> HERE (TestDokosStructuralGuards)
 - the same excess-transfer guard rounds both sides to the qty precision (upstream #57658);
@@ -2170,6 +2173,28 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			f"erpnext.utils.{helper} is undefined on v5-dev (develop-only draft_link_guard.js) "
 			f"but still called from: {', '.join(callers)} — TypeError on click",
 		)
+
+	def test_js_calls_only_frappe_meta_helpers_that_dodock_defines(self):
+		# Upstream ERPNext calls frappe.meta helpers that only newer Frappe versions have. The #58627
+		# backport brought frappe.meta.get_translated_label into party.js. Dodock v5 did not define it,
+		# so selecting a customer or supplier raised a TypeError and no party details loaded (dokos#739).
+		import pathlib
+		import re
+
+		app_path = pathlib.Path(frappe.get_app_path("erpnext"))
+		meta_js = pathlib.Path(frappe.get_app_path("frappe", "public", "js", "frappe", "model", "meta.js"))
+		defined = set(re.findall(r"^\t(\w+): function", meta_js.read_text(), re.MULTILINE))
+		self.assertIn("get_label", defined, "could not parse the helpers of frappe.meta in meta.js")
+
+		missing = sorted(
+			f"{path.relative_to(app_path)}: frappe.meta.{name}"
+			for path in app_path.rglob("*.js")
+			# built bundles under public/dist repeat the sources and can be stale
+			if not {"node_modules", "dist"} & set(path.parts)
+			for name in set(re.findall(r"\bfrappe\.meta\.(\w+)\(", path.read_text()))
+			if name not in defined
+		)
+		self.assertEqual(missing, [], "JS calls frappe.meta helpers that Dodock does not define")
 
 	def test_help_links_have_no_upstream_manual_paths(self):
 		# @dokos: help links resolve against doc.dokos.io. Upstream's "user/manual/en/..." pages do
