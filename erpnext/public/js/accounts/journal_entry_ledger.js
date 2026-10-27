@@ -1360,7 +1360,12 @@ erpnext.dokos.JournalEntryLedger = class JournalEntryLedger {
 				if (!this.templates.length) return;
 				return frappe.db
 					.get_list("Journal Entry Template Account", {
-						filters: { parent: ["in", this.templates.map((t) => t.name)] },
+						// Child table: permissions are checked against the parent doctype.
+						parent_doctype: "Journal Entry Template",
+						filters: {
+							parenttype: "Journal Entry Template",
+							parent: ["in", this.templates.map((t) => t.name)],
+						},
 						fields: ["parent", "account", "default_debit", "default_credit", "idx"],
 						order_by: "idx asc",
 						limit: 0,
