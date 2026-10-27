@@ -112,6 +112,10 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   stock_entry_handler.manufacturing, not on a re-added StockEntry monolith, and
   WorkOrder.add_additional_items still saves the submitted work order   -> HERE
   (TestDokosStockEntryAlternativeItemSplit)
+- a Manufacture entry for a batch work order whose batches are used up
+  still gets its finished good row: the fix (upstream #62461) lives in
+  stock_entry_handler.manufacturing, not on a re-added StockEntry monolith -> HERE
+  (TestDokosStockEntryBatchwiseFinishedGood)
 - the reserved serial/batch lookup for inward returns/deliveries
   (get_serial_nos_and_batches_from_sres) exists twice: on
   SubcontractingInwardController (validation) and on StockEntrySABB (builds the
@@ -10753,6 +10757,40 @@ class TestDokosStockEntryAlternativeItemSplit(ERPNextTestSuite):
 		wo.reload()
 		row = next(d for d in wo.required_items if d.item_code == item.name)
 		self.assertEqual((row.is_additional_item, row.required_qty), (1, 2))
+
+
+class TestDokosStockEntryBatchwiseFinishedGood(ERPNextTestSuite):
+	"""@dokos: upstream #62461 adds the finished good row when the work order batches are
+	used up, in ``StockEntry.add_batchwise_finished_good``. On the fork that method lives in
+	``stock_entry_handler.manufacturing`` (dokos!9526). The forktool port re-added the whole
+	upstream monolith as ``services/manufacturing.py`` (dead code) instead, so the Manufacture
+	entry had no finished good row once the work order batches were consumed."""
+
+	def make_handler(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.manufacturing import (
+			ManufactureStockEntry,
+		)
+
+		doc = frappe.get_doc({"doctype": "Stock Entry", "purpose": "Manufacture", "fg_completed_qty": 1})
+		return doc, ManufactureStockEntry(doc)
+
+	def test_finished_good_row_added_when_batches_are_used_up(self):
+		doc, handler = self.make_handler()
+		handler.add_batchwise_finished_good({"USED-UP-BATCH": 0}, {"item_code": "_Test FG Item"})
+		self.assertEqual(
+			[row.item_code for row in doc.items],
+			["_Test FG Item"],
+			"ManufactureStockEntry.add_batchwise_finished_good drops the finished good row "
+			"when every work order batch is used up (upstream #62461 not on the handler)",
+		)
+
+	def test_existing_row_is_not_duplicated(self):
+		doc, handler = self.make_handler()
+		existing = doc.append("items", {"item_code": "_Test FG Item"})
+		handler.add_batchwise_finished_good(
+			{"USED-UP-BATCH": 0}, {"item_code": "_Test FG Item"}, existing_row=existing
+		)
+		self.assertEqual(len(doc.items), 1)
 
 
 class TestDokosStockLedgerInstanceAttributes(ERPNextTestSuite):
