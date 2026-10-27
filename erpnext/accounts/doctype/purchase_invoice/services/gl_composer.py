@@ -372,9 +372,12 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 							item=item,
 						)
 
-						# @dokos: down payment invoices book the expense on a payable account,
-						# which requires a party on the GL entry.
-						if doc.get("is_down_payment_invoice"):
+						# @dokos: down payment invoices (and their debit notes) book the expense
+						# on a payable account, which requires a party on the GL entry.
+						if (
+							doc.get("is_down_payment_invoice")
+							or DownPaymentService(doc).is_down_payment_return()
+						):
 							gl_dict.update({"party_type": "Supplier", "party": doc.supplier})
 
 						gl_entries.append(gl_dict)

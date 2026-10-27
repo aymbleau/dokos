@@ -101,6 +101,30 @@ class TestDownPayment(ERPNextTestSuite):
 		with self.assertRaisesRegex(frappe.ValidationError, "must be made against a Purchase Order"):
 			dp_invoice.insert()
 
+	def test_debit_note_from_down_payment_is_not_a_down_payment(self) -> None:
+		# @dokos
+		from erpnext.accounts.doctype.purchase_invoice.mapper import make_debit_note
+
+		dp_invoice = self.make()
+		debit_note = make_debit_note(dp_invoice.name)
+		self.assertFalse(debit_note.is_down_payment_invoice)
+
+		debit_note.insert()
+		debit_note.submit()
+
+		gl_entries = frappe.get_all(
+			"GL Entry",
+			filters={
+				"voucher_type": "Purchase Invoice",
+				"voucher_no": debit_note.name,
+				"account": "_Test Down Payment - _TC",
+			},
+			fields=["credit", "party_type", "party"],
+		)
+		self.assertEqual(len(gl_entries), 1)
+		self.assertEqual(flt(gl_entries[0].credit), 500)
+		self.assertEqual((gl_entries[0].party_type, gl_entries[0].party), ("Supplier", "_Test Supplier"))
+
 	def test_down_payment_gl_entries(self) -> None:
 		dp_invoice = self.make()
 		self.assertTrue(dp_invoice.items[0].expense_account == "_Test Down Payment - _TC")
