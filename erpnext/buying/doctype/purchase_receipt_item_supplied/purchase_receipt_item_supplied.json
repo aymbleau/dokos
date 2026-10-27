@@ -213,7 +213,6 @@
  "name": "Purchase Receipt Item Supplied",
  "owner": "Administrator",
  "permissions": [],
- "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",

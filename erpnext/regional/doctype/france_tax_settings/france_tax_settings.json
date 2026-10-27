@@ -391,7 +391,6 @@
    "share": 1
   }
  ],
- "restrict_to_domain": "Accounting",
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],

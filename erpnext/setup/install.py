@@ -7,7 +7,6 @@ import os
 import click
 import frappe
 from frappe import N_ as _
-from frappe.core.doctype.domain_settings.domain_settings import update_domains  # @dokos
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.desk.page.setup_wizard.setup_wizard import add_all_roles_to
 from frappe.modules.utils import sync_customizations_for_doctype
@@ -54,7 +53,6 @@ def after_install():
 	update_roles()
 	grant_address_read_to_accounts_manager()
 	make_default_operations()
-	update_domains()
 	update_pegged_currencies()
 	set_default_print_formats()
 	toggle_hidden_fields()

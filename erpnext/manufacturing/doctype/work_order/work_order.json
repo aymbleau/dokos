@@ -828,7 +828,6 @@
    "role": "Stock User"
   }
  ],
- "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "show_name_in_global_search": 1,
  "sort_field": "creation",

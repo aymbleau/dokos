@@ -709,7 +709,6 @@
  "naming_rule": "Random",
  "owner": "Administrator",
  "permissions": [],
- "restrict_to_domain": "Stocks",
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "ASC",

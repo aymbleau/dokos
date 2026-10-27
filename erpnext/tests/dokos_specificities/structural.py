@@ -521,7 +521,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		# `from erpnext.setup.utils import identity as _` import with `from frappe import N_
 		# as _` in both erpnext.setup.install and erpnext.setup.setup_wizard.operations.
 		# install_fixtures. Since that import line sat directly above two unrelated @dokos-only
-		# imports -- `update_domains` (install.py, called from after_install()) and
+		# imports -- `update_domains` (install.py, called from after_install(); removed since
+		# with the domains, dokos/dokos#603) and
 		# `create_default_success_action` (install_fixtures.py, called from
 		# install_fixtures(), moved there from install.py so it can use translations) -- the
 		# port's line-based diff application dropped both alongside it. Neither call site was
@@ -672,45 +673,6 @@ def unbound_global_names(module):
 	)
 
 
-class TestDokosDoctypeDomainRestriction(ERPNextTestSuite):
-	"""Guard the @dokos "doctype restricted to domain" feature (commit 8821db8aa8,
-	Antoine Maas): manufacturing DocTypes carry ``"restrict_to_domain": "Manufacturing"``
-	in their .json. This lives *only* in the fork -- upstream erpnext has no such key -- so
-	any port that re-exports one of these DocTypes on a stock bench silently drops it.
-
-	PR #57249 (add fetch_from to Production Plan Material Request) did exactly that: the
-	re-exported .json added the intended fetch_from but also stripped restrict_to_domain
-	(and injected a stray naming_rule). Nothing crashes -- the child table just stops being
-	domain-gated -- so only a source guard catches it. Assert the key straight off disk,
-	independent of migrate/DB state.
-	"""
-
-	def test_manufacturing_doctypes_keep_restrict_to_domain(self):
-		import json
-
-		# doctype dir -> the @dokos restrict_to_domain value it must retain
-		guarded = {
-			("manufacturing", "production_plan_material_request"): "Manufacturing",
-			("manufacturing", "production_plan"): "Manufacturing",
-			("manufacturing", "work_order"): "Manufacturing",
-			("manufacturing", "bom"): "Manufacturing",
-			("accounts", "purchase_taxes_and_charges_template"): "Buying",
-			("assets", "asset_maintenance_team"): "Assets",
-			("assets", "asset_shift_factor"): "Assets",
-			("manufacturing", "blanket_order"): "Manufacturing",
-		}
-		for (module, doctype), domain in guarded.items():
-			path = frappe.get_app_path("erpnext", module, "doctype", doctype, f"{doctype}.json")
-			with open(path) as f:
-				schema = json.load(f)
-			self.assertEqual(
-				schema.get("restrict_to_domain"),
-				domain,
-				f"@dokos: {doctype}.json lost restrict_to_domain={domain!r} "
-				"(doctype-restricted-to-domain feature, commit 8821db8aa8)",
-			)
-
-
 class TestDokosDoctypePermissionGrants(ERPNextTestSuite):
 	"""Guard pre-existing @dokos permission rows on DocType JSON permission arrays.
 
@@ -851,7 +813,7 @@ class TestDokosCompanyRestrictionPermlevel(ERPNextTestSuite):
 
 	* the ``permlevel`` keys themselves -- a re-export of item/customer/supplier.json on a
 	  stock bench drops them silently and every Sales/Purchase/Stock user regains write
-	  access to the restriction (same clobber class as ``restrict_to_domain`` above);
+	  access to the restriction (same clobber class as the former ``restrict_to_domain`` guard);
 	* the *absence* of a level-1 row for any non-manager role. Customer historically
 	  carried ``{"permlevel": 1, "read": 1, "role": "Sales User"}`` -- a leftover from when
 	  other fields were level-1. It was dropped so visibility is uniform across the three

@@ -92,7 +92,6 @@
    "write": 1
   }
  ],
- "restrict_to_domain": "Quality",
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",

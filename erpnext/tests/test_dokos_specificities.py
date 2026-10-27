@@ -41,7 +41,6 @@ Accounting / GL
 - Setup wizard has no demo-data stage/checkbox (PR #59709 F821 setup_demo) -> HERE (TestDokosStructuralGuards)
 - hooks.py treeviews keeps Bank Transaction Category (PR #60658 hooks clobber) -> HERE (TestDokosStructuralGuards)
 - hooks.py after_migrate (pappers Public Information tab)   -> HERE (TestDokosStructuralGuards)
-- Manufacturing DocTypes keep restrict_to_domain in their .json (commit 8821db8aa8) -> HERE (TestDokosDoctypeDomainRestriction)
 - DocType JSON field_order and fields stay in sync; no DocType JSON without a controller
   (MR !11966 pasted Subscription / Quality Goal from an upstream base and resurrected four
   deleted DocTypes); every field a controller types in its DF. block keeps its JSON
@@ -1492,7 +1491,6 @@ from erpnext.tests.dokos_specificities.stock import (
 from erpnext.tests.dokos_specificities.structural import (
 	TestDokosCashFlowForecastWiring,
 	TestDokosCompanyRestrictionPermlevel,
-	TestDokosDoctypeDomainRestriction,
 	TestDokosDoctypePermissionGrants,
 	TestDokosNameAfterSubmit,
 	TestDokosStructuralGuards,
@@ -1571,7 +1569,6 @@ __all__ = [
 	"TestDokosDashboardAndOnboardingJson",
 	"TestDokosDefaultWarehouseLookup",
 	"TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost",
-	"TestDokosDoctypeDomainRestriction",
 	"TestDokosDoctypeJsonForkProperties",
 	"TestDokosDoctypeJsonIntegrity",
 	"TestDokosDoctypeJsonPiiAndPreviewManifest",

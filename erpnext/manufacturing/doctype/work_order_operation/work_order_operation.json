@@ -357,7 +357,6 @@
  "name": "Work Order Operation",
  "owner": "Administrator",
  "permissions": [],
- "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",

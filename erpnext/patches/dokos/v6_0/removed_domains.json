@@ -1,0 +1,308 @@
+{
+ "Accounting": {
+  "disabled_properties": [
+   {
+    "doctype": "Sales Invoice Item",
+    "fieldname": "income_account",
+    "property": "depends_on",
+    "value": "eval:false"
+   },
+   {
+    "doctype": "Purchase Invoice Item",
+    "fieldname": "expense_account",
+    "property": "depends_on",
+    "value": "eval:false"
+   },
+   {
+    "doctype": "Item",
+    "fieldname": "accounting",
+    "property": "label",
+    "value": "Default Values"
+   },
+   {
+    "doctype": "Item",
+    "fieldname": "default_values_section",
+    "property": "label",
+    "value": ""
+   },
+   {
+    "doctype": "Delivery Note Item",
+    "fieldname": "accounting_details_section",
+    "property": "label",
+    "value": ""
+   },
+   {
+    "doctype": "Sales Invoice",
+    "fieldname": "debit_to",
+    "property": "depends_on",
+    "value": "eval:false"
+   },
+   {
+    "doctype": "Purchase Invoice",
+    "fieldname": "credit_to",
+    "property": "depends_on",
+    "value": "eval:false"
+   }
+  ],
+  "restricted_fields": {
+   "Company": [
+    "accounts_tab",
+    "default_inventory_account",
+    "stock_adjustment_account",
+    "stock_received_but_not_billed",
+    "default_provisional_account",
+    "default_operating_cost_account",
+    "default_expense_claim_payable_account",
+    "default_employee_advance_account",
+    "default_payroll_payable_account"
+   ],
+   "Delivery Note Item": [
+    "expense_account"
+   ],
+   "Item": [
+    "enable_deferred_expense",
+    "enable_deferred_revenue"
+   ],
+   "Item Default": [
+    "default_discount_account",
+    "expense_account",
+    "default_provisional_account",
+    "income_account",
+    "deferred_accounting_defaults_section"
+   ],
+   "Item Tax": [
+    "income_expense_section"
+   ],
+   "Purchase Invoice": [
+    "accounting_details_section",
+    "accounting_journal",
+    "is_opening"
+   ],
+   "Purchase Invoice Item": [
+    "accounting",
+    "enable_deferred_expense",
+    "deferred_expense_account"
+   ],
+   "Purchase Order Item": [
+    "accounting_details"
+   ],
+   "Purchase Receipt Item": [
+    "accounting_details"
+   ],
+   "Sales Invoice": [
+    "accounting_details_section",
+    "accounting_journal",
+    "is_opening"
+   ],
+   "Sales Invoice Item": [
+    "accounting",
+    "expense_account",
+    "enable_deferred_revenue"
+   ]
+  }
+ },
+ "Assets": {
+  "restricted_fields": {
+   "Item": [
+    "is_fixed_asset"
+   ],
+   "Sales Invoice Item": [
+    "asset"
+   ]
+  }
+ },
+ "Buying": {
+  "restricted_fields": {
+   "Item": [
+    "purchasing_tab"
+   ],
+   "Item Default": [
+    "purchase_defaults"
+   ],
+   "Quotation Item": [
+    "costs_section",
+    "section_break_nqjy"
+   ],
+   "Sales Invoice Item": [
+    "internal_transfer_section",
+    "expense_account",
+    "drop_ship"
+   ],
+   "Sales Order": [
+    "margin_section"
+   ],
+   "Sales Order Item": [
+    "cost_calculation_section",
+    "section_break_kssi",
+    "drop_ship_section"
+   ]
+  }
+ },
+ "Manufacturing": {
+  "restricted_fields": {
+   "Item": [
+    "allow_alternative_item"
+   ],
+   "Sales Order Item": [
+    "planned_qty",
+    "production_plan_qty",
+    "work_order_qty",
+    "delivered_qty",
+    "bom_no",
+    "ensure_delivery_based_on_produced_serial_no"
+   ]
+  }
+ },
+ "Quality": {
+  "restricted_fields": {
+   "Item": [
+    "inspection_required_before_purchase",
+    "quality_inspection_template",
+    "inspection_required_before_delivery"
+   ]
+  }
+ },
+ "Stocks": {
+  "disabled_properties": [
+   {
+    "doctype": "Sales Invoice Item",
+    "fieldname": "conversion_factor",
+    "property": "default",
+    "value": 1
+   },
+   {
+    "doctype": "Delivery Note Item",
+    "fieldname": "conversion_factor",
+    "property": "default",
+    "value": 1
+   },
+   {
+    "doctype": "Sales Order Item",
+    "fieldname": "conversion_factor",
+    "property": "default",
+    "value": 1
+   },
+   {
+    "doctype": "Purchase Order Item",
+    "fieldname": "conversion_factor",
+    "property": "default",
+    "value": 1
+   },
+   {
+    "doctype": "Purchase Invoice Item",
+    "fieldname": "conversion_factor",
+    "property": "default",
+    "value": 1
+   },
+   {
+    "doctype": "Purchase Receipt Item",
+    "fieldname": "conversion_factor",
+    "property": "default",
+    "value": 1
+   },
+   {
+    "doctype": "Purchase Receipt Item",
+    "fieldname": "stock_uom",
+    "property": "depends_on",
+    "value": "eval:false"
+   }
+  ],
+  "restricted_fields": {
+   "Delivery Note": [
+    "set_warehouse"
+   ],
+   "Delivery Note Item": [
+    "set_warehouse",
+    "conversion_factor",
+    "stock_qty_sec_break",
+    "stock_qty_sec_break",
+    "warehouse",
+    "target_warehouse",
+    "pick_list_item",
+    "available_qty_section",
+    "material_request",
+    "material_request_item"
+   ],
+   "Item": [
+    "is_stock_item",
+    "safety_stock"
+   ],
+   "Item Default": [
+    "default_warehouse"
+   ],
+   "Purchase Invoice": [
+    "update_stock"
+   ],
+   "Purchase Invoice Item": [
+    "update_stock",
+    "conversion_factor",
+    "warehouse_section",
+    "section_break_rqbe",
+    "material_request",
+    "material_request_item"
+   ],
+   "Purchase Order": [
+    "set_warehouse",
+    "set_reserve_warehouse"
+   ],
+   "Purchase Order Item": [
+    "warehouse_and_reference",
+    "projected_qty",
+    "conversion_factor",
+    "stock_qty",
+    "material_request",
+    "material_request_item"
+   ],
+   "Purchase Receipt": [
+    "set_warehouse",
+    "rejected_warehouse"
+   ],
+   "Purchase Receipt Item": [
+    "conversion_factor",
+    "tracking_section",
+    "stock_uom_rate",
+    "warehouse",
+    "rejected_warehouse",
+    "from_warehouse",
+    "material_request",
+    "material_request_item",
+    "return_qty_from_rejected_warehouse",
+    "section_break_45",
+    "section_break_3vxt"
+   ],
+   "Quotation Item": [
+    "stock_uom",
+    "stock_qty",
+    "available_quantity_section",
+    "stock_uom_rate",
+    "reference",
+    "item_balance"
+   ],
+   "Sales Invoice": [
+    "update_stock"
+   ],
+   "Sales Invoice Item": [
+    "stock_uom",
+    "conversion_factor",
+    "stock_qty",
+    "warehouse",
+    "use_serial_batch_fields",
+    "allow_zero_valuation_rate",
+    "actual_batch_qty",
+    "actual_qty"
+   ],
+   "Sales Order": [
+    "set_warehouse"
+   ],
+   "Sales Order Item": [
+    "warehouse",
+    "projected_qty",
+    "actual_qty",
+    "ordered_qty",
+    "picked_qty",
+    "material_request",
+    "material_request_item"
+   ]
+  }
+ }
+}

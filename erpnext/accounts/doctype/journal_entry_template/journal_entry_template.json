@@ -163,7 +163,6 @@
    "share": 1
   }
  ],
- "restrict_to_domain": "Accounting",
  "row_format": "Dynamic",
  "search_fields": "voucher_type, company",
  "sort_field": "creation",

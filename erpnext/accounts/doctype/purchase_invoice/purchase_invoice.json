@@ -1864,7 +1864,6 @@
    "select": 1
   }
  ],
- "restrict_to_domain": "Buying",
  "row_format": "Dynamic",
  "search_fields": "posting_date, supplier, bill_no, base_grand_total, outstanding_amount",
  "sender_field": "sender",
