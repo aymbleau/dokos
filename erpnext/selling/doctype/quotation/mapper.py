@@ -38,7 +38,7 @@ def validate_target_header(source_name, target_doc, customer):
 			)
 
 
-def validate_quotation_expiry(source_name):
+def validate_quotation_expiry(source_name, message=None):  # @dokos: message
 	if frappe.db.get_singles_value("Selling Settings", "allow_sales_order_creation_for_expired_quotation"):
 		return
 
@@ -46,14 +46,18 @@ def validate_quotation_expiry(source_name):
 	if quotation.valid_till and (
 		quotation.valid_till < quotation.transaction_date or quotation.valid_till < getdate(nowdate())
 	):
-		frappe.throw(_("Validity period of this quotation has ended."))
+		frappe.throw(
+			message or _("Validity period of this quotation has ended."), title=_("Quotation Expired")
+		)  # @dokos
 
 
 @frappe.whitelist()
 def make_sales_order(
 	source_name: str, target_doc: str | dict | Document | None = None, args: str | dict | None = None
 ):
-	validate_quotation_expiry(source_name)
+	# @dokos (#656): the Sales Order refusal names the Selling Settings option that lifts it.
+	# Upstream PR #62623 folded this check into validate_quotation_expiry and dropped the message.
+	validate_quotation_expiry(source_name, expired_quotation_message())
 	return _make_sales_order(source_name, target_doc, args=args)
 
 

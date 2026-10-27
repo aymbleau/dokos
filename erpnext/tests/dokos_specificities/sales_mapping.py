@@ -6,6 +6,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
 import frappe
+from frappe.utils import add_days, nowdate
 
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -50,6 +51,31 @@ class TestDokosQuotationMapperFlagsArgs(ERPNextTestSuite):
 
 		self.assertEqual(so.doctype, "Sales Order")
 		self.assertEqual(so.items[0].prevdoc_docname, quotation.name)
+
+
+class TestDokosExpiredQuotationMessage(ERPNextTestSuite):
+	"""@dokos (#656): refusing a Sales Order on an expired Quotation names the option that lifts it.
+
+	``quotation/mapper.py::make_sales_order`` throws ``expired_quotation_message()`` (bare
+	upstream text + "enable Allow Sales Order Creation For Expired Quotation in Selling
+	Settings" with a link). Upstream PR #62623 moved the expiry check into
+	``validate_quotation_expiry`` with the bare text only, and the -Xtheirs port dropped the
+	fork message. ``quotation.js`` shows the same text client-side, so both must agree."""
+
+	def test_expired_quotation_refusal_points_to_selling_settings(self):
+		from erpnext.selling.doctype.quotation.mapper import make_sales_order
+		from erpnext.selling.doctype.quotation.test_quotation import make_quotation
+
+		frappe.db.set_single_value("Selling Settings", "allow_sales_order_creation_for_expired_quotation", 0)
+		quotation = make_quotation(do_not_submit=1)
+		quotation.transaction_date = add_days(nowdate(), -10)
+		quotation.valid_till = add_days(nowdate(), -5)
+		quotation.submit()
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			make_sales_order(quotation.name)
+
+		self.assertIn("/app/selling-settings", str(raised.exception))
 
 
 class TestDokosQuotationRevisionPort(ERPNextTestSuite):

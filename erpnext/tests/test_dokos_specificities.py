@@ -299,6 +299,8 @@ Mapping / inter-company
 - make_subscription (SO -> Subscription)                    -> HERE (TestDokosSubscriptionMapping)
 - Relaxed material-request validations                      -> sales_order/test_sales_order.py
 - Quotation->SO mapper guards frappe.flags.args is None      -> HERE (TestDokosQuotationMapperFlagsArgs)
+- Expired Quotation->SO refusal names the Selling Settings option (#656, PR #62623 port)
+                                                            -> HERE (TestDokosExpiredQuotationMessage)
 - Quotation revisions port (PR #59378): Quotation.validate keeps validate_recurring_items,
   SO quotation picker keeps excluded_statuses (expired), Auto Repeat labelled "Repeat"
                                                             -> HERE (TestDokosQuotationRevisionPort)
@@ -1458,6 +1460,7 @@ from erpnext.tests.dokos_specificities.repost_accounting_ledger import (
 )
 from erpnext.tests.dokos_specificities.sales_mapping import (
 	TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost,
+	TestDokosExpiredQuotationMessage,
 	TestDokosQuotationMapperFlagsArgs,
 	TestDokosQuotationRevisionPort,
 )
@@ -1654,6 +1657,7 @@ __all__ = [
 	"TestDokosQuickPayment",
 	"TestDokosModeOfPaymentHelpers",
 	"TestDokosQuickStockEntryRollback",
+	"TestDokosExpiredQuotationMessage",
 	"TestDokosQuotationMapperFlagsArgs",
 	"TestDokosQuotationRevisionPort",
 	"TestDokosRepostAccountingLedger",
