@@ -128,3 +128,9 @@ class TestAccountingJournal(ERPNextTestSuite):
 			"Multiple accounting journals found in the same transaction: BQ - _TC, MD - _TC",
 		):
 			self.make_journal_entry_multi_journals().submit()
+
+	def test_company_cannot_be_changed(self):
+		journal = frappe.get_doc("Accounting Journal", "MD - _TC")
+		journal.company = "_Test Company 1"
+		with self.assertRaises(frappe.CannotChangeConstantError):
+			journal.save()
