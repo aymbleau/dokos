@@ -876,6 +876,11 @@ Supplier Group account validation port (PR #61829 / MR !13896)
   Debtor/Creditor labels (fr.po)                                                    -> HERE
   (TestDokosStructuralGuards, test_party_account_rows_keep_the_account_validation_context)
 
+UOM constraints port (PR #62358 / MR !13967)
+- transaction_base.py keeps the validate_item_exists import from get_item_details
+  (process_item_selection -> NameError when an item is picked)                     -> HERE
+  (TestDokosStructuralGuards, test_transaction_base_module_has_no_unbound_globals)
+
 Party Type validation port (PR #60804 / MR !13897)
 - party_type.json keeps `"translated_doctype": 1` (Party Type names shown translated)
   -> HERE (TestDokosDoctypeJsonForkProperties)

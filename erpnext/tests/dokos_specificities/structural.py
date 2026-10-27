@@ -568,6 +568,20 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"a port replaced the update_role_for_users import (PR #61829)",
 		)
 
+	def test_transaction_base_module_has_no_unbound_globals(self):
+		# @dokos: TransactionBase.process_item_selection calls validate_item_exists before it
+		# fetches item details. The -Xtheirs port of PR #62358 (MR !13967) rewrote the
+		# get_item_details import line for its UOM check and dropped that name -> NameError
+		# each time an item is picked on a transaction form.
+		from erpnext.utilities import transaction_base
+
+		self.assertEqual(
+			unbound_global_names(transaction_base),
+			[],
+			"transaction_base.py references names that are never imported or defined -- "
+			"a port replaced the validate_item_exists import (PR #62358)",
+		)
+
 	def test_party_account_rows_keep_the_account_validation_context(self):
 		# @dokos: the Debtor/Creditor labels passed to validate_account_head are translated
 		# with context="Account Validation" (fr.po msgctxt). The PR #61829 port moved them

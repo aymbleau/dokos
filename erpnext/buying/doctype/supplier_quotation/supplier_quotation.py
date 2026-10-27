@@ -132,15 +132,12 @@ class SupplierQuotation(BuyingController):
 		validate_for_items(self)
 		self.validate_with_previous_doc()
 		self.validate_uom_is_integer("uom", "qty")
+		self.validate_uom_is_integer("stock_uom", "stock_qty")
 		self.validate_valid_till()
 
 	def on_submit(self):
 		self.set_status(update=True)
 		self.update_rfq_supplier_status(1)
-
-	def validate_valid_till(self):
-		if self.valid_till and getdate(self.valid_till) < getdate(self.transaction_date):
-			frappe.throw(_("Valid till Date cannot be before Transaction Date"))
 
 	def on_cancel(self):
 		self.set_status(update=True)
