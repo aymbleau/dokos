@@ -102,3 +102,28 @@ class TestDokosPOSEmptyUOMItemPrice(ERPNextTestSuite):
 
 		self.assertEqual([d["item_code"] for d in items], [item.item_code])
 		self.assertEqual(items[0]["uom"], "Nos")
+
+
+class TestDokosSalesInvoiceUnreconciledAmount(ERPNextTestSuite):
+	"""@dokos: ``SalesInvoice.on_submit`` calls the fork-only ``update_unreconciled_amount``,
+	which seeds ``unreconciled_amount`` on paid POS invoices for bank reconciliation. The
+	PR #59581 port (MR !13977, -Xtheirs) deleted the method while its call site stayed, so
+	every Sales Invoice submit raised AttributeError."""
+
+	@staticmethod
+	def _invoice(**values):
+		invoice = frappe.new_doc("Sales Invoice")
+		invoice.update(values)
+		invoice.db_set = lambda field, value, **kwargs: invoice.set(field, value)
+		return invoice
+
+	def test_a_paid_pos_invoice_is_unreconciled_for_its_paid_part(self):
+		invoice = self._invoice(is_pos=1, paid_amount=80, grand_total=100, outstanding_amount=20)
+		invoice.update_unreconciled_amount()
+		self.assertEqual(invoice.unreconciled_amount, 80)
+
+	def test_a_credit_invoice_is_left_alone(self):
+		invoice = self._invoice(is_pos=0, paid_amount=0, grand_total=100, outstanding_amount=100)
+		invoice.unreconciled_amount = 0
+		invoice.update_unreconciled_amount()
+		self.assertEqual(invoice.unreconciled_amount, 0)
