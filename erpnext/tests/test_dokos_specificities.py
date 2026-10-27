@@ -378,6 +378,11 @@ Expired quotation guidance (#656)
   the port of PR#61915 (!13718)                                                              -> HERE (TestDokosStructuralGuards)
 - create_dunning rounds the mapped Dunning (round_floats_in) before validate; dropped by
   -Xtheirs in the port of PR#62090 (!13697)                                                 -> HERE (TestDokosStructuralGuards)
+- Sales Invoice Item keeps its down_payment_rate field definition; -Xtheirs swapped it for
+  the asset disposal fields in the port of PR#62211 (!13984)                               -> HERE (TestDokosStructuralGuards)
+- Sales Payment Summary drops a client-supplied permitted_invoices filter and computes the
+  allow-list server-side (PR#62211 port cached it in filters, trusting the browser value)
+  -> accounts/report/sales_payment_summary/test_sales_payment_summary.py::test_client_supplied_permitted_invoices_are_ignored
 - credit note from return DN sets update_billed_amount_in_sales_order (SO per_billed roll-back) -> HERE (TestDokosStructuralGuards) + delivery_note/test_delivery_note.py
 - work_order.js "Create > Pick List" xcalls work_order.work_order.create_pick_list; upstream/
   develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)
@@ -2010,6 +2015,19 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
 		self.assertEqual(untyped, [], "create_dunning is whitelisted: annotate every parameter")
 		self.assertIn("dict", str(params["args"].annotation), "map_docs passes `args` as a dict")
+
+	def test_sales_invoice_item_keeps_down_payment_rate_definition(self):
+		# @dokos: down_payment_rate (down payment invoices) is the last fork field before the
+		# asset block. The port of PR#62211 (!13984) added the asset disposal fields in its
+		# place, leaving it in field_order with no definition. Read the JSON, not the meta,
+		# so a stale test_site schema cannot hide it.
+		import erpnext
+
+		path = Path(erpnext.__file__).parent / "accounts/doctype/sales_invoice_item/sales_invoice_item.json"
+		schema = json.loads(path.read_text())
+		defined = {df["fieldname"] for df in schema["fields"]}
+		self.assertIn("down_payment_rate", defined, "Sales Invoice Item.down_payment_rate has no definition")
+		self.assertEqual([f for f in schema["field_order"] if f not in defined], [])
 
 	def test_create_dunning_rounds_floats_before_validate(self):
 		# @dokos: postprocess_dunning rounds the mapped Dunning to field precision before
