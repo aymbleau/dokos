@@ -161,7 +161,7 @@
  "icon": "settings",
  "issingle": 1,
  "links": [],
- "modified": "2026-03-16 16:33:45.859541",
+ "modified": "2026-10-27 15:09:51.197314",
  "modified_by": "Administrator",
  "module": "Support",
  "name": "Support Settings",
@@ -176,6 +176,10 @@
    "role": "System Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Support Team"
   }
  ],
  "quick_entry": 1,
