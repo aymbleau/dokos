@@ -311,7 +311,10 @@ def start_import(data_import, bank_account, import_file_path, google_sheets_url,
 		frappe.flags.in_import = False
 
 	frappe.publish_realtime(
-		"data_import_refresh", {"data_import": data_import.name}, user=frappe.session.user
+		"data_import_refresh",
+		{"data_import": data_import.name},
+		doctype=data_import.doctype,
+		docname=data_import.name,
 	)
 
 
