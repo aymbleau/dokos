@@ -17,7 +17,7 @@
  ],
  "icon": "flag",
  "links": [],
- "modified": "2026-08-21 23:11:43.457613",
+ "modified": "2026-10-27 15:09:51.197314",
  "modified_by": "Administrator",
  "module": "Support",
  "name": "Issue Priority",
@@ -36,6 +36,8 @@
    "write": 1
   },
   {
+   "read": 1,
+   "report": 1,
    "role": "Support Team",
    "select": 1
   }
