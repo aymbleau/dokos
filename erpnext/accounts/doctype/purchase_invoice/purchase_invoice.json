@@ -1665,6 +1665,7 @@
    "fieldname": "is_down_payment_invoice",
    "fieldtype": "Check",
    "label": "Is Down Payment Invoice",
+   "no_copy": 1,
    "read_only": 1
   },
   {
@@ -1805,7 +1806,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-13 12:12:32.190935",
+ "modified": "2026-10-27 15:11:40.137897",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
