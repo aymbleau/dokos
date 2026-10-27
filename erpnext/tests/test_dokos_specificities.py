@@ -12733,8 +12733,9 @@ class TestDokosChequePrintFormat(ERPNextTestSuite):
 			self.assertNotRegex(html, r"(?<!\{)\{[a-z_]+\}")
 			self.assertNotIn("{{{{", html)
 			frappe.get_jenv().parse(html)  # must stay a valid Jinja template
-			# upstream #62252: amount in words uses the company currency
-			self.assertIn("doc.base_received_amount, doc.company_currency)}}", html)
+			# upstream #62638 (MR !14030): amounts use the bank account currency, not the company one
+			self.assertIn("doc.paid_to_account_currency if doc.payment_type", html)
+			self.assertNotIn("company_currency", html)
 
 
 class TestDokosSupportTelephonyPort(ERPNextTestSuite):
