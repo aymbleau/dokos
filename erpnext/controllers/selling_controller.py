@@ -72,6 +72,7 @@ class SellingController(StockController):
 		set_default_income_account_for_item(self)
 		self.set_customer_address()
 		self.set_company_bank_account()  # @dokos
+		self.validate_company_bank_account()  # @dokos
 		self.validate_price_list_country()
 		self.validate_for_duplicate_items()
 		self.validate_target_warehouse()
@@ -597,6 +598,33 @@ class SellingController(StockController):
 			"Bank Account",
 			{"company": self.company, "is_company_account": 1, "is_default": 1, "disabled": 0},
 		)
+
+	def validate_company_bank_account(self):  # @dokos
+		"""The printed bank account must be an enabled account of the document's company.
+
+		The form filters it, but an API call or an import could otherwise print a customer's
+		or another company's IBAN for payment."""
+		if not self.get("bank_account"):
+			return
+
+		bank_account = frappe.db.get_value(
+			"Bank Account",
+			self.bank_account,
+			["company", "is_company_account", "disabled"],
+			as_dict=True,
+		)
+		if (
+			not bank_account
+			or not bank_account.is_company_account
+			or bank_account.company != self.company
+			or bank_account.disabled
+		):
+			frappe.throw(
+				_("Bank Account {0} must be an enabled bank account of company {1}.").format(
+					frappe.bold(self.bank_account), frappe.bold(self.company)
+				),
+				title=_("Invalid Bank Account"),
+			)
 
 	def ensure_customer_is_not_blocked(self):
 		if self.doctype == "Quotation":

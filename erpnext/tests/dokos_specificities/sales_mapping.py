@@ -232,13 +232,18 @@ class TestDokosSalesBankAccount(ERPNextTestSuite):
 		self.default_account = self._make_company_bank_account("Default", is_default=1)
 		self.other_account = self._make_company_bank_account("Other", is_default=0)
 
-	def _make_company_bank_account(self, label: str, is_default: int) -> str:
+	def _make_company_bank_account(self, label: str, is_default: int, company: str = "_Test Company") -> str:
 		from erpnext.accounts.doctype.account.test_account import create_account
 
+		# any asset group below the root: test companies don't share one chart
+		parent_account = frappe.db.get_value(
+			"Account",
+			{"company": company, "is_group": 1, "root_type": "Asset", "parent_account": ["is", "set"]},
+		)
 		gl_account = create_account(
 			account_name=f"_Test Dokos Sales Bank {label}",
-			parent_account="Current Assets - _TC",
-			company="_Test Company",
+			parent_account=parent_account,
+			company=company,
 			account_type="Bank",
 		)
 		bank_account = frappe.get_doc(
@@ -247,7 +252,7 @@ class TestDokosSalesBankAccount(ERPNextTestSuite):
 				"account_name": f"_Test Dokos Sales {label}",
 				"bank": "_Test Dokos Sales Bank",
 				"account": gl_account,
-				"company": "_Test Company",
+				"company": company,
 				"is_company_account": 1,
 			}
 		).insert(ignore_if_duplicate=True)
@@ -275,3 +280,27 @@ class TestDokosSalesBankAccount(ERPNextTestSuite):
 		si = make_sales_invoice(so.name)
 		si.insert()
 		self.assertEqual(si.bank_account, self.other_account)
+
+	def test_bank_account_outside_the_company_is_refused(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		other_company_account = self._make_company_bank_account(
+			"Other Company", is_default=0, company="_Test Company 1"
+		)
+		customer_account = frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": "_Test Dokos Sales Customer",
+				"bank": "_Test Dokos Sales Bank",
+				"party_type": "Customer",
+				"party": "_Test Customer",
+			}
+		).insert(ignore_if_duplicate=True)
+		disabled_account = self._make_company_bank_account("Disabled", is_default=0)
+		frappe.db.set_value("Bank Account", disabled_account, "disabled", 1)
+
+		for bank_account in (other_company_account, customer_account.name, disabled_account):
+			so = make_sales_order(do_not_save=True)
+			so.bank_account = bank_account
+			with self.assertRaisesRegex(frappe.ValidationError, "must be an enabled bank account"):
+				so.insert()
