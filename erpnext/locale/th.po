@@ -10994,11 +10994,6 @@ msgstr "ยกเลิกการสมัครสมาชิก"
 msgid "Cancel Subscription After Grace Period"
 msgstr "ยกเลิกการสมัครสมาชิกหลังช่วงผ่อนผัน"
 
-#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
-#: erpnext/accounts/doctype/subscription/subscription.json
-msgid "Cancel When Period Ends"
-msgstr ""
-
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28651,12 +28646,6 @@ msgstr "สินค้าคงคลัง"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
-#: erpnext/stock/doctype/item_default/item_default.json
-msgid "Inventory Account"
-msgstr ""
-
-#. Label of the inventory_account_currency (Link) field in DocType 'Item
-#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "สกุลเงินบัญชีสินค้าคงคลัง"
@@ -42003,9 +41992,9 @@ msgstr "โปรดเพิ่มแถวอย่างน้อยหนึ
 msgid "Please add at least one Serial No / Batch No"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.js:921
-msgid "Please add at least one row in Item Defaults with a Company before setting opening stock."
-msgstr ""
+#: erpnext/crm/doctype/crm_settings/crm_settings.py:54
+msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."
+msgstr "โปรดเพิ่มผู้ใช้อย่างน้อยหนึ่งรายในช่องผู้ใช้ที่อนุญาต เพื่ออนุญาตให้มีการซิงโครไนซ์ข้อมูลจากไซต์ Frappe CRM"
 
 #: erpnext/crm/doctype/crm_settings/crm_settings.py:54
 msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."

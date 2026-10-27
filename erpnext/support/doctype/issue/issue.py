@@ -13,7 +13,15 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.query_builder import Interval
 from frappe.query_builder.functions import Now
-from frappe.utils import date_diff, get_datetime, getdate, now_datetime, time_diff_in_seconds
+from frappe.utils import (
+	date_diff,
+	get_datetime,
+	getdate,
+	now_datetime,
+	parse_addr,
+	split_emails,
+	time_diff_in_seconds,
+)
 from frappe.utils.user import is_website_user
 
 # without an SLA, an Issue is resolved as by an SLA fulfilled on these statuses and paused on none
@@ -69,13 +77,10 @@ class Issue(Document):
 		if self.is_new() and self.via_customer_portal:
 			self.flags.create_communication = True
 
-		# a web form saves with ignore_permissions, so its submitter is never trusted with these fields
-		if is_website_user() or frappe.flags.in_web_form:
+		if is_website_user():
 			self.restore_staff_only_fields()
 
-		if frappe.flags.in_web_form and self.is_new():
-			self.raised_by = frappe.session.user
-		elif not self.raised_by:
+		if not self.raised_by:
 			self.raised_by = frappe.session.user
 
 		self.set_lead_contact(self.raised_by)
@@ -91,6 +96,17 @@ class Issue(Document):
 		if self.flags.create_communication and self.via_customer_portal:
 			self.create_communication()
 			self.flags.communication_created = None
+
+	def on_change(self):
+		# after the on_update hooks, so an Assignment Rule without a close condition can't reopen them
+		if self.status in ("Resolved", "Closed") and self.has_value_changed("status"):
+			close_all_assignments(self.doctype, self.name, ignore_permissions=True)
+
+	def restore_staff_only_fields(self):
+		"""Customer and status are set by the support team, not by portal users."""
+		doc_before_save = self.get_doc_before_save()
+		self.customer = doc_before_save.customer if doc_before_save else None
+		self.status = doc_before_save.status if doc_before_save else "Open"
 
 	def set_opening_time(self) -> None:
 		if not self.opening_time:
@@ -216,6 +232,13 @@ class Issue(Document):
 		replicated_issue.first_responded_on = None
 		replicated_issue.creation = now_datetime()
 		replicated_issue.opening_time = None
+		replicated_issue.status = "Open"
+		replicated_issue.opening_date = getdate()
+		replicated_issue.resolution_time = None
+		replicated_issue.user_resolution_time = None
+		replicated_issue.sla_resolution_date = None
+		replicated_issue.on_hold_since = None
+		replicated_issue.total_hold_time = None
 
 		# Reset SLA
 		if replicated_issue.service_level_agreement:
@@ -224,7 +247,6 @@ class Issue(Document):
 			replicated_issue.agreement_status = "First Response Due"
 			replicated_issue.response_by = None
 			replicated_issue.sla_resolution_by = None
-			replicated_issue.reset_issue_metrics()
 
 		frappe.get_doc(replicated_issue).insert()
 

@@ -615,7 +615,7 @@ def get_gl_entries_on_asset_regain(
 		disposal_account,
 		value_after_depreciation,
 		gross_asset_value,
-	) = get_asset_details(asset, finance_book)
+	) = get_asset_details(asset, finance_book, disposal_values)
 
 	gl_entries = [
 		asset.get_gl_dict(
@@ -675,7 +675,7 @@ def get_gl_entries_on_asset_disposal(
 		disposal_account,
 		value_after_depreciation,
 		gross_asset_value,
-	) = get_asset_details(asset, finance_book)
+	) = get_asset_details(asset, finance_book, disposal_values)
 
 	gl_entries = [
 		asset.get_gl_dict(
@@ -718,9 +718,10 @@ def get_gl_entries_on_asset_disposal(
 	return gl_entries
 
 
-def get_asset_details(asset, finance_book=None):
-	value_after_depreciation = asset.get_value_after_depreciation(finance_book)
-	gross_asset_value = get_gross_asset_value(asset, finance_book)
+def get_asset_details(asset, finance_book=None, disposal_values: dict | None = None):
+	disposal_values = disposal_values or get_asset_disposal_values(asset, finance_book)
+	value_after_depreciation = flt(disposal_values["value_after_depreciation"])
+	gross_asset_value = flt(disposal_values["gross_asset_value"])
 	accumulated_depr_amount = flt(
 		gross_asset_value - flt(value_after_depreciation), asset.precision("net_purchase_amount")
 	)
@@ -741,6 +742,14 @@ def get_asset_details(asset, finance_book=None):
 		value_after_depreciation,
 		gross_asset_value,
 	)
+
+
+def get_asset_disposal_values(asset, finance_book: str | None = None) -> dict:
+	"""Current value after depreciation and gross value of the asset, used to post its disposal."""
+	return {
+		"value_after_depreciation": asset.get_value_after_depreciation(finance_book),
+		"gross_asset_value": get_gross_asset_value(asset, finance_book),
+	}
 
 
 def get_gross_asset_value(asset, finance_book: str | None = None) -> float:

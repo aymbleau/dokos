@@ -560,20 +560,20 @@ class TestAsset(AssetSetup):
 		# the restored asset depreciates further, so its current values differ from the sale's
 		post_depreciation_entries(date="2025-10-31")
 		posted_entries = {
-			name: get_active_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
+			name: get_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
 		}
 
 		update_repost_settings()
 		repost = frappe.new_doc("Repost Accounting Ledger")
 		repost.company = sale.company
+		repost.delete_cancelled_entries = 1
 		for name in posted_entries:
 			repost.append("vouchers", {"voucher_type": "Sales Invoice", "voucher_no": name})
-		# @dokos: no status / delete_cancelled_entries on Repost Accounting Ledger. Up to 5
-		# vouchers repost synchronously on submit, and the cancelled entries are kept.
 		repost.submit()
 
+		self.assertEqual(frappe.db.get_value(repost.doctype, repost.name, "status"), "Completed")
 		for name, entries in posted_entries.items():
-			self.assertCountEqual(get_active_gl_entries("Sales Invoice", name), entries)
+			self.assertCountEqual(get_gl_entries("Sales Invoice", name), entries)
 
 	def test_asset_with_maintenance_required_status_after_sale(self):
 		asset = create_asset(

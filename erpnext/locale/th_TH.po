@@ -848,11 +848,6 @@ msgstr "<h4>ឧទាហរណ៍លក្ខខណ្ឌ និងបទប្�
 msgid "<h5 class=\"text-muted uppercase\">Or</h5>"
 msgstr "<h5 class=\"text-muted uppercase\">ឬ</h5>"
 
-#. Content of the 'html_5' (HTML) field in DocType 'Bank Statement Import'
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
-msgid "<h5 class=\"text-muted uppercase\">Or</h5>"
-msgstr ""
-
 #. Content of the 'account_no_settings' (HTML) field in DocType 'Cheque Print
 #. Template'
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.json:253
@@ -3525,11 +3520,6 @@ msgstr "បន្ថែមអ្នកផ្គត់ផ្គង់"
 #: erpnext/stock/doctype/shipment/shipment.json:243
 msgid "Add Template"
 msgstr "បន្ថែមគំរូ"
-
-#. Label of the add_template (Button) field in DocType 'Shipment'
-#: erpnext/stock/doctype/shipment/shipment.json
-msgid "Add Template"
-msgstr ""
 
 #: erpnext/utilities/activation.py:123
 msgid "Add Timesheets"
@@ -7393,14 +7383,6 @@ msgid "Assign Job to Employee"
 msgstr "ចាត់តាំងការងារទៅបុគ្គលិក"
 
 #. Label of the assign_to_name (Read Only) field in DocType 'Asset Maintenance
-#. Log'
-#. Label of the assign_to (Link) field in DocType 'Asset Maintenance Task'
-#: erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.json
-#: erpnext/assets/doctype/asset_maintenance_task/asset_maintenance_task.json
-msgid "Assign To"
-msgstr ""
-
-#. Label of the assign_to_name (Read Only) field in DocType 'Asset Maintenance
 #. Task'
 #: erpnext/assets/doctype/asset_maintenance_task/asset_maintenance_task.json:113
 msgid "Assign to Name"
@@ -9233,31 +9215,6 @@ msgstr "ធនាគារ/គណនីសាច់ប្រាក់ {0} មិ
 msgid "Banking"
 msgstr "ធនាគារ"
 
-#. Name of a UOM
-#: erpnext/setup/setup_wizard/data/uom_data.json
-msgid "Bar"
-msgstr ""
-
-#. Label of the barcode (Data) field in DocType 'POS Invoice Item'
-#. Label of the barcode (Data) field in DocType 'Sales Invoice Item'
-#. Label of the barcode (Barcode) field in DocType 'Job Card'
-#. Label of the barcode (Data) field in DocType 'Delivery Note Item'
-#. Label of the barcode (Data) field in DocType 'Item Barcode'
-#. Label of the barcode (Data) field in DocType 'Purchase Receipt Item'
-#. Label of the barcode (Data) field in DocType 'Stock Entry Detail'
-#. Label of the barcode (Data) field in DocType 'Stock Reconciliation Item'
-#: erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json
-#: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
-#: erpnext/manufacturing/doctype/job_card/job_card.json
-#: erpnext/public/js/utils/barcode_scanner.js:282
-#: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json
-#: erpnext/stock/doctype/item_barcode/item_barcode.json
-#: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
-#: erpnext/stock/doctype/stock_reconciliation_item/stock_reconciliation_item.json
-msgid "Barcode"
-msgstr ""
-
 #. Label of the barcode_type (Select) field in DocType 'Item Barcode'
 #: erpnext/stock/doctype/item_barcode/item_barcode.json:27
 msgid "Barcode Type"
@@ -10343,77 +10300,6 @@ msgstr "ប្រអប់"
 msgid "Branch Code"
 msgstr "កូដសាខា"
 
-#. Option for the 'Apply On' (Select) field in DocType 'Pricing Rule'
-#. Option for the 'Apply Rule On Other' (Select) field in DocType 'Pricing
-#. Rule'
-#. Label of the other_brand (Link) field in DocType 'Pricing Rule'
-#. Label of the brand (Link) field in DocType 'Pricing Rule Brand'
-#. Option for the 'Apply On' (Select) field in DocType 'Promotional Scheme'
-#. Option for the 'Apply Rule On Other' (Select) field in DocType 'Promotional
-#. Scheme'
-#. Label of the other_brand (Link) field in DocType 'Promotional Scheme'
-#. Label of the brand (Link) field in DocType 'Purchase Invoice Item'
-#. Label of the brand (Link) field in DocType 'Purchase Order Item'
-#. Label of the brand (Link) field in DocType 'Request for Quotation Item'
-#. Label of the brand (Link) field in DocType 'Supplier Quotation Item'
-#. Label of the brand (Link) field in DocType 'Opportunity Item'
-#. Option for the 'Restrict Items Based On' (Select) field in DocType 'Party
-#. Specific Item'
-#. Label of the brand (Link) field in DocType 'Quotation Item'
-#. Name of a DocType
-#. Label of a Link in the Home Workspace
-#. Label of the brand (Link) field in DocType 'Item'
-#. Label of the brand (Link) field in DocType 'Item Price'
-#. Label of the brand (Link) field in DocType 'Material Request Item'
-#. Label of the brand (Link) field in DocType 'Purchase Receipt Item'
-#. Label of the brand (Link) field in DocType 'Serial No'
-#. Label of a Link in the Stock Workspace
-#. Label of the brand (Link) field in DocType 'Subcontracting Receipt Item'
-#: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
-#: erpnext/accounts/doctype/pricing_rule_brand/pricing_rule_brand.json
-#: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json
-#: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
-#: erpnext/accounts/report/gross_profit/gross_profit.py:300
-#: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.js:53
-#: erpnext/accounts/report/sales_register/sales_register.js:64
-#: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
-#: erpnext/buying/doctype/request_for_quotation_item/request_for_quotation_item.json
-#: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json
-#: erpnext/crm/doctype/opportunity_item/opportunity_item.json
-#: erpnext/public/js/stock_analytics.js:58
-#: erpnext/public/js/stock_analytics.js:93
-#: erpnext/selling/doctype/party_specific_item/party_specific_item.json
-#: erpnext/selling/doctype/quotation_item/quotation_item.json
-#: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.js:47
-#: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.py:61
-#: erpnext/selling/report/sales_person_wise_transaction_summary/sales_person_wise_transaction_summary.js:47
-#: erpnext/selling/report/sales_person_wise_transaction_summary/sales_person_wise_transaction_summary.py:101
-#: erpnext/setup/doctype/brand/brand.json
-#: erpnext/setup/workspace/home/home.json erpnext/stock/doctype/item/item.json
-#: erpnext/stock/doctype/item_price/item_price.json
-#: erpnext/stock/doctype/material_request_item/material_request_item.json
-#: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
-#: erpnext/stock/doctype/serial_no/serial_no.json
-#: erpnext/stock/report/item_price_stock/item_price_stock.py:25
-#: erpnext/stock/report/item_prices/item_prices.py:53
-#: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.js:27
-#: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:56
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.js:44
-#: erpnext/stock/report/product_bundle_balance/product_bundle_balance.py:107
-#: erpnext/stock/report/stock_ageing/stock_ageing.js:52
-#: erpnext/stock/report/stock_ageing/stock_ageing.py:146
-#: erpnext/stock/report/stock_analytics/stock_analytics.js:34
-#: erpnext/stock/report/stock_analytics/stock_analytics.py:44
-#: erpnext/stock/report/stock_ledger/stock_ledger.js:73
-#: erpnext/stock/report/stock_ledger/stock_ledger.py:271
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.js:45
-#: erpnext/stock/report/stock_projected_qty/stock_projected_qty.py:115
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:100
-#: erpnext/stock/workspace/stock/stock.json
-#: erpnext/subcontracting/doctype/subcontracting_receipt_item/subcontracting_receipt_item.json
-msgid "Brand"
-msgstr ""
-
 #. Label of the brand_defaults (Table) field in DocType 'Brand'
 #: erpnext/setup/doctype/brand/brand.json:48
 msgid "Brand Defaults"
@@ -10533,11 +10419,6 @@ msgstr "ថវិកា"
 #: erpnext/accounts/doctype/budget_account/budget_account.json:35
 msgid "Budget Account"
 msgstr "គណនីថវិកា"
-
-#. Label of the accounts (Table) field in DocType 'Budget'
-#: erpnext/accounts/doctype/budget/budget.json
-msgid "Budget Accounts"
-msgstr ""
 
 #. Label of the budget_against (Select) field in DocType 'Budget'
 #: erpnext/accounts/doctype/budget/budget.json:60
@@ -12699,50 +12580,6 @@ msgstr "បិទឱកាសដែលបានឆ្លើយតបបន្ទ
 #: erpnext/selling/page/point_of_sale/pos_controller.js:201
 msgid "Close the POS"
 msgstr "បិទ POS"
-
-#. Label of the closed (Check) field in DocType 'Closed Document'
-#. Option for the 'Status' (Select) field in DocType 'POS Opening Entry'
-#. Option for the 'Status' (Select) field in DocType 'Purchase Order'
-#. Option for the 'Status' (Select) field in DocType 'Appointment'
-#. Option for the 'Status' (Select) field in DocType 'Opportunity'
-#. Option for the 'Status' (Select) field in DocType 'Production Plan'
-#. Option for the 'Status' (Select) field in DocType 'Work Order'
-#. Option for the 'Status' (Select) field in DocType 'Quality Meeting'
-#. Option for the 'Status' (Select) field in DocType 'Sales Order'
-#. Option for the 'Delivery Status' (Select) field in DocType 'Sales Order'
-#. Option for the 'Billing Status' (Select) field in DocType 'Sales Order'
-#. Option for the 'Status' (Select) field in DocType 'Delivery Note'
-#. Option for the 'Status' (Select) field in DocType 'Purchase Receipt'
-#. Option for the 'Status' (Select) field in DocType 'Subcontracting Order'
-#. Option for the 'Status' (Select) field in DocType 'Subcontracting Receipt'
-#. Option for the 'Status' (Select) field in DocType 'Issue'
-#. Option for the 'Status' (Select) field in DocType 'Warranty Claim'
-#: erpnext/accounts/doctype/closed_document/closed_document.json
-#: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json
-#: erpnext/buying/doctype/purchase_order/purchase_order.json
-#: erpnext/buying/doctype/purchase_order/purchase_order_list.js:16
-#: erpnext/crm/doctype/appointment/appointment.json
-#: erpnext/crm/doctype/opportunity/opportunity.json
-#: erpnext/manufacturing/doctype/production_plan/production_plan.json
-#: erpnext/manufacturing/doctype/work_order/work_order.json
-#: erpnext/manufacturing/report/production_analytics/production_analytics.py:128
-#: erpnext/quality_management/doctype/quality_meeting/quality_meeting.json
-#: erpnext/selling/doctype/sales_order/sales_order.json
-#: erpnext/selling/doctype/sales_order/sales_order_list.js:18
-#: erpnext/stock/doctype/delivery_note/delivery_note.json
-#: erpnext/stock/doctype/delivery_note/delivery_note_list.js:18
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt_list.js:17
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
-#: erpnext/support/doctype/issue/issue.json
-#: erpnext/support/doctype/warranty_claim/warranty_claim.json
-#: erpnext/support/report/issue_analytics/issue_analytics.js:58
-#: erpnext/support/report/issue_summary/issue_summary.js:46
-#: erpnext/support/report/issue_summary/issue_summary.py:384
-#: erpnext/templates/pages/task_info.html:76
-msgid "Closed"
-msgstr ""
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/closed_document/closed_document.json:33
@@ -24086,16 +23923,6 @@ msgstr ""
 msgid "First Email"
 msgstr "អ៊ីមែលទីមួយ"
 
-#. Label of the first_name (Data) field in DocType 'Lead'
-#. Label of the first_name (Read Only) field in DocType 'Customer'
-#. Label of the first_name (Data) field in DocType 'Employee'
-#: erpnext/crm/doctype/lead/lead.json
-#: erpnext/public/js/utils/contact_address_quick_entry.js:44
-#: erpnext/selling/doctype/customer/customer.json
-#: erpnext/setup/doctype/employee/employee.json
-msgid "First Name"
-msgstr ""
-
 #. Label of the first_responded_on (Datetime) field in DocType 'Issue'
 #: erpnext/support/doctype/issue/issue.json:195
 msgid "First Responded On"
@@ -27949,13 +27776,7 @@ msgstr "នាំចូលឯកសារ Genericode"
 msgid "Import Invoices"
 msgstr "នាំចូលវិក្កយបត្រ"
 
-#. Label of the import_log_section (Section Break) field in DocType 'Bank
-#. Statement Import'
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json
-msgid "Import Log"
-msgstr ""
-
-#. Label of the import_log_preview (HTML) field in DocType 'Bank Statement
+#. Label of the import_mt940_fromat (Check) field in DocType 'Bank Statement
 #. Import'
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json:224
 msgid "Import MT940 Fromat"
@@ -30145,11 +29966,6 @@ msgstr "ត្រូវបានបញ្ចុះតម្លៃ"
 #: erpnext/accounts/doctype/payment_entry_deduction/payment_entry_deduction.json:57
 msgid "Is Exchange Gain / Loss?"
 msgstr "ប្រាក់ចំណេញពីអត្រាប្តូរប្រាក់ / ការខាតបង់?"
-
-#. Label of the is_existing_asset (Check) field in DocType 'Asset'
-#: erpnext/assets/doctype/asset/asset.json
-msgid "Is Existing Asset"
-msgstr ""
 
 #. Label of the is_expandable (Check) field in DocType 'BOM Creator Item'
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json:88
@@ -33512,10 +33328,6 @@ msgstr "កំពុងផ្ទុកវិក្កយបត្រ! សូម�
 msgid "Loading import file..."
 msgstr "កំពុងផ្ទុកឯកសារនាំចូល..."
 
-#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:290
-msgid "Loading import file..."
-msgstr ""
-
 #. Option for the 'Reference Type' (Select) field in DocType 'Journal Entry
 #. Account'
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json:192
@@ -33554,24 +33366,6 @@ msgstr "កម្ចី និងប្រាក់បុរេប្រទា�
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:193
 msgid "Local"
 msgstr "មូលដ្ឋាន"
-
-#. Label of the location (Link) field in DocType 'Asset'
-#. Label of the location (Link) field in DocType 'Linked Location'
-#. Name of a DocType
-#. Label of the location (Geolocation) field in DocType 'Location'
-#. Label of a Link in the Assets Workspace
-#. Label of the location (Data) field in DocType 'Vehicle'
-#. Label of the location (Link) field in DocType 'Serial No'
-#: erpnext/assets/doctype/asset/asset.json
-#: erpnext/assets/doctype/linked_location/linked_location.json
-#: erpnext/assets/doctype/location/location.json
-#: erpnext/assets/doctype/location/location_tree.js:10
-#: erpnext/assets/report/fixed_asset_register/fixed_asset_register.py:477
-#: erpnext/assets/workspace/assets/assets.json
-#: erpnext/setup/doctype/vehicle/vehicle.json
-#: erpnext/stock/doctype/serial_no/serial_no.json
-msgid "Location"
-msgstr ""
 
 #. Label of the sb_location_details (Section Break) field in DocType 'Location'
 #: erpnext/assets/doctype/location/location.json:73
@@ -37127,10 +36921,6 @@ msgstr "ទីកន្លែងធ្វើការថ្មី"
 #, python-brace-format
 msgid "New credit limit is less than current outstanding amount for the customer. Credit limit has to be atleast {0}"
 msgstr "ដែនកំណត់ឥណទានថ្មីតិចជាងចំនួនទឹកប្រាក់នៅជំពាក់បច្ចុប្បន្នរបស់អតិថិជន។ ដែនកំណត់ឥណទានត្រូវតែយ៉ាងហោចណាស់ {0}"
-
-#: erpnext/accounts/notification/notification_for_new_fiscal_year/notification_for_new_fiscal_year.html:3
-msgid "New fiscal year created :- "
-msgstr ""
 
 #. Description of the 'Generate New Invoices Past Due Date' (Check) field in
 #. DocType 'Subscription'
@@ -42816,26 +42606,6 @@ msgstr "ឱសថ"
 #: erpnext/setup/setup_wizard/data/industry_type.txt:37
 msgid "Pharmaceuticals"
 msgstr "ឱសថ"
-
-#. Option for the 'Type' (Select) field in DocType 'Mode of Payment'
-#. Option for the 'Payment Channel' (Select) field in DocType 'Payment Gateway
-#. Account'
-#. Option for the 'Payment Channel' (Select) field in DocType 'Payment Request'
-#. Label of the phone (Data) field in DocType 'Lead'
-#. Label of the phone (Data) field in DocType 'Opportunity'
-#. Label of the contact_phone (Data) field in DocType 'Sales Order'
-#. Option for the 'Call Receiving Device' (Select) field in DocType 'Voice Call
-#. Settings'
-#: erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json
-#: erpnext/accounts/doctype/payment_gateway_account/payment_gateway_account.json
-#: erpnext/accounts/doctype/payment_request/payment_request.json
-#: erpnext/crm/doctype/lead/lead.json
-#: erpnext/crm/doctype/opportunity/opportunity.json
-#: erpnext/crm/report/lead_details/lead_details.py:43
-#: erpnext/selling/doctype/sales_order/sales_order.json
-#: erpnext/telephony/doctype/voice_call_settings/voice_call_settings.json
-msgid "Phone"
-msgstr ""
 
 #. Label of the phone_ext (Data) field in DocType 'Lead'
 #. Label of the phone_ext (Data) field in DocType 'Opportunity'
@@ -48594,42 +48364,6 @@ msgstr "ក្វឺតរាវ (US)"
 #, python-brace-format
 msgid "Quarter {0} {1}"
 msgstr "ត្រីមាស {0} {1}"
-
-#. Option for the 'Frequency' (Select) field in DocType 'Process Statement Of
-#. Accounts'
-#. Option for the 'Periodicity' (Select) field in DocType 'Asset Maintenance
-#. Task'
-#. Option for the 'Periodicity' (Select) field in DocType 'Maintenance Schedule
-#. Item'
-#. Option for the 'Monitoring Frequency' (Select) field in DocType 'Quality
-#. Goal'
-#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json
-#: erpnext/accounts/report/budget_variance_report/budget_variance_report.js:63
-#: erpnext/accounts/report/deferred_revenue_and_expense/deferred_revenue_and_expense.js:76
-#: erpnext/assets/doctype/asset_maintenance_task/asset_maintenance_task.json
-#: erpnext/buying/report/purchase_analytics/purchase_analytics.js:62
-#: erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
-#: erpnext/manufacturing/report/exponential_smoothing_forecasting/exponential_smoothing_forecasting.js:58
-#: erpnext/manufacturing/report/production_analytics/production_analytics.js:35
-#: erpnext/public/js/financial_statements.js:220
-#: erpnext/public/js/purchase_trends_filters.js:20
-#: erpnext/public/js/sales_trends_filters.js:12
-#: erpnext/public/js/stock_analytics.js:84
-#: erpnext/quality_management/doctype/quality_goal/quality_goal.json
-#: erpnext/selling/report/sales_analytics/sales_analytics.js:82
-#: erpnext/selling/report/sales_partner_target_variance_based_on_item_group/sales_partner_target_variance_based_on_item_group.js:33
-#: erpnext/selling/report/sales_person_target_variance_based_on_item_group/sales_person_target_variance_based_on_item_group.js:33
-#: erpnext/selling/report/territory_target_variance_based_on_item_group/territory_target_variance_based_on_item_group.js:33
-#: erpnext/stock/report/stock_analytics/stock_analytics.js:81
-#: erpnext/support/report/issue_analytics/issue_analytics.js:43
-msgid "Quarterly"
-msgstr ""
-
-#. Label of the query_options_sb (Section Break) field in DocType 'Support
-#. Search Source'
-#: erpnext/support/doctype/support_search_source/support_search_source.json
-msgid "Query Options"
-msgstr ""
 
 #. Label of the query_route (Data) field in DocType 'Support Search Source'
 #: erpnext/support/doctype/support_search_source/support_search_source.json:64
@@ -62422,11 +62156,6 @@ msgstr "ទ្រព្យសកម្មគោលដៅ {0} មិនជារ�
 msgid "Target Asset {0} needs to be composite asset"
 msgstr "ទ្រព្យសកម្មគោលដៅ {0} ត្រូវតែជាទ្រព្យសកម្មផ្សំ"
 
-#. Label of the target_batch_no (Link) field in DocType 'Asset Capitalization'
-#: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
-msgid "Target Batch No"
-msgstr ""
-
 #. Name of a DocType
 #: erpnext/setup/doctype/target_detail/target_detail.json:71
 msgid "Target Detail"
@@ -62466,21 +62195,9 @@ msgstr ""
 
 #. Label of the target_has_serial_no (Check) field in DocType 'Asset
 #. Capitalization'
-#: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
-msgid "Target Has Serial No"
-msgstr ""
-
-#. Label of the target_incoming_rate (Currency) field in DocType 'Asset
-#. Capitalization'
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json:227
 msgid "Target Incoming Rate"
 msgstr "គោលដៅ អត្រាចូល"
-
-#. Label of the target_is_fixed_asset (Check) field in DocType 'Asset
-#. Capitalization'
-#: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
-msgid "Target Is Fixed Asset"
-msgstr ""
 
 #. Label of the target_item_code (Link) field in DocType 'Asset Capitalization'
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json:65
@@ -69215,30 +68932,6 @@ msgstr "ថ្លៃប្រភេទការវាយតម្លៃមិន
 msgid "Valuation type charges can not marked as Inclusive"
 msgstr "ថ្លៃប្រភេទការវាយតម្លៃ មិនអាចត្រូវបានសម្គាល់ថាបញ្ចូលទេ"
 
-#. Label of the value (Data) field in DocType 'Currency Exchange Settings
-#. Details'
-#. Group in Asset's connections
-#. Label of the section_break_6 (Section Break) field in DocType 'Asset
-#. Capitalization Asset Item'
-#. Label of the value (Float) field in DocType 'Supplier Scorecard Scoring
-#. Variable'
-#. Label of the value (Float) field in DocType 'UOM Conversion Factor'
-#. Label of the grand_total (Currency) field in DocType 'Shipment Delivery
-#. Note'
-#: erpnext/accounts/doctype/currency_exchange_settings_details/currency_exchange_settings_details.json
-#: erpnext/assets/doctype/asset/asset.json
-#: erpnext/assets/doctype/asset_capitalization_asset_item/asset_capitalization_asset_item.json
-#: erpnext/buying/doctype/supplier_scorecard_scoring_variable/supplier_scorecard_scoring_variable.json
-#: erpnext/buying/report/purchase_analytics/purchase_analytics.js:27
-#: erpnext/public/js/stock_analytics.js:49
-#: erpnext/selling/report/sales_analytics/sales_analytics.js:43
-#: erpnext/setup/doctype/uom_conversion_factor/uom_conversion_factor.json
-#: erpnext/stock/doctype/shipment_delivery_note/shipment_delivery_note.json
-#: erpnext/stock/report/stock_analytics/stock_analytics.js:26
-#: erpnext/stock/report/warehouse_wise_item_balance_age_and_value/warehouse_wise_item_balance_age_and_value.py:101
-msgid "Value"
-msgstr ""
-
 #: erpnext/stock/report/stock_ledger_variance/stock_ledger_variance.js:58
 msgid "Value (G - D)"
 msgstr "តម្លៃ (G - D)"
@@ -70554,13 +70247,6 @@ msgstr "ថ្ងៃหยุดប្រចាំសប្តាហ៍"
 #: erpnext/projects/doctype/project/project.json:438
 msgid "Weekly Time to send"
 msgstr "ពេលវេលាផ្ញើប្រចាំសប្តាហ៍"
-
-#. Label of the task_weight (Float) field in DocType 'Task'
-#. Label of the weight (Float) field in DocType 'Task Type'
-#: erpnext/projects/doctype/task/task.json
-#: erpnext/projects/doctype/task_type/task_type.json
-msgid "Weight"
-msgstr ""
 
 #. Label of the weight (Float) field in DocType 'Shipment Parcel'
 #. Label of the weight (Float) field in DocType 'Shipment Parcel Template'
@@ -72376,11 +72062,7 @@ msgstr "តាមរយៈការជួសជុលទ្រព្យសកម
 msgid "via BOM Update Tool"
 msgstr "តាមរយៈឧបករណ៍ធ្វើបច្ចុប្បន្នភាព BOM"
 
-#: erpnext/accounts/doctype/budget/budget.py:276
-msgid "will be"
-msgstr ""
-
-#: erpnext/assets/doctype/asset_category/asset_category.py:112
+#: erpnext/assets/doctype/asset_category/asset_category.py:111
 msgid "you must select Capital Work in Progress Account in accounts table"
 msgstr "អ្នកត្រូវតែជ្រើសរើសគណនីការងារមូលធនកំពុងដំណើរការក្នុងតារាងគណនី"
 
