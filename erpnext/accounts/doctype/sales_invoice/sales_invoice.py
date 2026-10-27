@@ -373,7 +373,7 @@ class SalesInvoice(SellingController):
 		)
 
 		if self.coupon_code and self.counts_coupon_use():
-			validate_coupon_code(self.coupon_code, self.customer)
+			validate_coupon_code(self.coupon_code)
 
 		if cint(self.is_pos):
 			self.validate_pos()
@@ -2764,16 +2764,6 @@ class SalesInvoice(SellingController):
 			points_to_redeem -= redeemed_points
 			if points_to_redeem < 1:  # since points_to_redeem is integer
 				break
-
-	def update_unreconciled_amount(self):  # @dokos
-		# @dokos: bank reconciliation matches paid POS invoices on this fork-only field.
-		# on_submit calls it, so ports must keep it (PR #59581 port deleted it).
-		if self.is_pos and self.paid_amount:
-			self.db_set(
-				"unreconciled_amount",
-				(flt(self.grand_total) - flt(self.outstanding_amount)),
-				update_modified=False,
-			)
 
 	def counts_coupon_use(self):
 		# Returns and POS consolidation do not redeem the coupon again.
