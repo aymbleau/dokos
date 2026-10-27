@@ -418,8 +418,6 @@ class TestDokosDoctypeJsonForkProperties(ERPNextTestSuite):
 	FORK_PROPERTIES: ClassVar[dict] = {
 		"accounts/doctype/bank": {"image_field": "bank_logo"},
 		"accounts/doctype/subscription_plan": {"image_field": "portal_image"},
-		"accounts/doctype/pos_invoice": {"is_sealed": 1},
-		"accounts/doctype/pos_opening_entry": {"is_sealed": 1},
 		"accounts/doctype/pos_settings": {"hide_toolbar": 1},
 		"accounts/doctype/opening_invoice_creation_tool": {"index_web_pages_for_search": 1},
 		"selling/doctype/customer": {"grid_page_length": 50},
@@ -430,10 +428,9 @@ class TestDokosDoctypeJsonForkProperties(ERPNextTestSuite):
 	}
 
 	def test_fork_owned_doctype_properties_survive_a_json_re_export(self):
-		"""@dokos: ``is_sealed`` / ``image_field`` / ``grid_page_length`` are fork-only keys.
+		"""@dokos: ``image_field`` / ``grid_page_length`` are fork-only keys.
 
-		``is_sealed`` drives POS document sealing; dropping it silently unseals POS Invoice
-		and POS Opening Entry. ``image_field`` is what renders the bank logo and the
+		``image_field`` is what renders the bank logo and the
 		subscription plan portal image. None of them carries a marker, and all of them sit
 		next to ``icon`` / ``index_web_pages_for_search`` in the alphabetical export order.
 		"""

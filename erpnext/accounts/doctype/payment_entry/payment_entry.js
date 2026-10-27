@@ -15,7 +15,6 @@ frappe.ui.form.on("Payment Entry", {
 			"Repost Accounting Ledger",
 			"Unreconcile Payment",
 			"Unreconcile Payment Entries",
-			"Archived Document",
 			"Bank Transaction",
 		];
 

@@ -52,7 +52,7 @@ Accounting / GL
   app_include_icons hook resolves too (MR !12200, module-icons.svg duotone set)
                                                             -> HERE (TestDokosIconsResolve)
 - Fork-owned top-level DocType JSON keys an alphabetical "icon" insert overwrites:
-  is_sealed (POS Invoice / POS Opening Entry), image_field (Bank / Subscription Plan),
+  image_field (Bank / Subscription Plan),
   grid_page_length (Customer / Stock Closing Entry), hide_toolbar (POS Settings),
   index_web_pages_for_search (OICT), Journal Entry Template dashboard links
                                                             -> HERE (TestDokosDoctypeJsonForkProperties)

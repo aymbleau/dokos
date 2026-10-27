@@ -42,7 +42,6 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 			"Unreconcile Payment",
 			"Unreconcile Payment Entries",
 			"Serial and Batch Bundle",
-			"Archived Document",
 			"Bank Transaction",
 			"Packing Slip",
 		];
