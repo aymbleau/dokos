@@ -1474,6 +1474,41 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertFalse(subscription.get_state_value("sales_invoice"))
 		self.assertFalse(frappe.db.exists("Sales Invoice", {"subscription": subscription.name}))
 
+	def test_draft_invoice_gets_no_payment_request_until_submitted(self):
+		# @dokos: a payment against a draft invoice cannot be recorded
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.submit_invoice = 0
+		subscription.save()
+		subscription.process()
+
+		invoice = subscription.get_state_value("sales_invoice")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", invoice, "docstatus"), 0)
+		self.assertFalse(subscription.get_state_value("payment_request"))
+		self.assertFalse(frappe.db.exists("Payment Request", {"subscription": subscription.name}))
+		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
+
+		frappe.get_doc("Sales Invoice", invoice).submit()
+		subscription.reload()
+		subscription.process()
+
+		# the invoice gets its final name on submit
+		submitted_invoice = subscription.get_state_value("sales_invoice")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", submitted_invoice, "docstatus"), 1)
+		payment_request = subscription.get_state_value("payment_request")
+		self.assertTrue(payment_request)
+		self.assertEqual(
+			frappe.db.get_value("Payment Request", payment_request, ["reference_doctype", "reference_name"]),
+			("Sales Invoice", submitted_invoice),
+		)
+		self.assertTrue(get_payment_request_context("Subscription", subscription.name)["eligible"])
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the

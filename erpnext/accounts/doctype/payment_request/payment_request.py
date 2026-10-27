@@ -2041,6 +2041,7 @@ def resolve_payment_reference(reference_doctype: str, reference_name: str):  # @
 	A cancelled or deleted invoice or order stays in the state and leaves the period
 	unbilled until the subscription is resumed (see Subscription.track_current_period_order),
 	so there is nothing to request against rather than a crash on the Subscription form.
+	A draft invoice (invoice submission off) cannot be paid either, until it is submitted.
 	"""
 	if reference_doctype == "Subscription":
 		subscription = frappe.get_doc("Subscription", reference_name)
@@ -2049,7 +2050,7 @@ def resolve_payment_reference(reference_doctype: str, reference_name: str):  # @
 		else:
 			target_doctype, target_name = "Sales Order", subscription.get_state_value("sales_order")
 
-		if target_name and frappe.db.exists(target_doctype, {"name": target_name, "docstatus": ["<", 2]}):
+		if target_name and frappe.db.exists(target_doctype, {"name": target_name, "docstatus": 1}):
 			return target_doctype, target_name
 		return None, None
 
