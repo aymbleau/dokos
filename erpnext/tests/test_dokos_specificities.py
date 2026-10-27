@@ -1031,6 +1031,7 @@ Cheque print format (cheque_print_template.create_or_update_cheque_print_format,
 - the HTML stays a printf-style %(...)s template with the account-payee span pre-rendered;
   the -Xtheirs port mixed upstream's str.format kwargs into the % dict (SyntaxError)  -> HERE (TestDokosChequePrintFormat)
   the #62252 port (MR !13888) left str.format {field} positions + {{{{ }}}} in it      -> HERE (TestDokosChequePrintFormat)
+  the #62631 port (MR !14029) pasted a {{{{ }}}} bank_account_no line back into it     -> HERE (TestDokosChequePrintFormat)
 
 Support / telephony port (upstream PR #62208, MR !13843)
 - Contact on_update keeps erpnext.portal.utils.update_contact_user_roles next to upstream's
@@ -12724,6 +12725,8 @@ class TestDokosChequePrintFormat(ERPNextTestSuite):
 		self.assertNotIn("_Dokos Payee Only", without_payee)
 		for html in (with_payee, without_payee):
 			self.assertIn("{{doc.party_name}}", html)
+			# upstream #62631 (MR !14029): the account number comes from the Payment Entry bank account
+			self.assertIn("{{ (doc.bank_account_no or '') | e }}", html)
 			self.assertNotIn("%(", html)
 			# str.format leftovers from an -Xtheirs port (#62252 port, MR !13888): raw
 			# "{field}" positions and quadrupled Jinja braces

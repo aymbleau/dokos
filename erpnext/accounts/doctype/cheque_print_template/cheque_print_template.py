@@ -66,7 +66,7 @@ def create_or_update_cheque_print_format(template_name: str):
 		</span>
 		<span style="top:%(acc_no_dist_from_top_edge)scm;left:%(acc_no_dist_from_left_edge)scm;
 			position: absolute;  min-width: 6cm;">
-			{{{{ (doc.bank_account_no or '') | e }}}}
+			{{ (doc.bank_account_no or '') | e }}
 		</span>
 		<span style="top:%(payer_name_from_top_edge)scm;left: %(payer_name_from_left_edge)scm;
 			position: absolute;  min-width: 6cm;">
