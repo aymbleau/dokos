@@ -2189,7 +2189,8 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		missing = sorted(
 			f"{path.relative_to(app_path)}: frappe.meta.{name}"
 			for path in app_path.rglob("*.js")
-			if "node_modules" not in path.parts
+			# built bundles under public/dist repeat the sources and can be stale
+			if not {"node_modules", "dist"} & set(path.parts)
 			for name in set(re.findall(r"\bfrappe\.meta\.(\w+)\(", path.read_text()))
 			if name not in defined
 		)
