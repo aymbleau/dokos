@@ -71,6 +71,7 @@ class SellingController(StockController):
 		self.set_profit_margins()
 		set_default_income_account_for_item(self)
 		self.set_customer_address()
+		self.set_company_bank_account()  # @dokos
 		self.validate_price_list_country()
 		self.validate_for_duplicate_items()
 		self.validate_target_warehouse()
@@ -586,6 +587,16 @@ class SellingController(StockController):
 		so_qty = flt(so_item.qty) if so_item else 0.0
 		so_warehouse = (so_item.warehouse if so_item else "") or ""
 		return so_qty, so_warehouse
+
+	def set_company_bank_account(self):  # @dokos
+		"""Default the bank account printed on the document to the company's default one."""
+		if self.get("bank_account") or not self.meta.has_field("bank_account") or not self.company:
+			return
+
+		self.bank_account = frappe.db.get_value(
+			"Bank Account",
+			{"company": self.company, "is_company_account": 1, "is_default": 1, "disabled": 0},
+		)
 
 	def ensure_customer_is_not_blocked(self):
 		if self.doctype == "Quotation":

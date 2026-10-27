@@ -303,6 +303,9 @@ Mapping / inter-company
 - Quotation revisions port (PR #59378): Quotation.validate keeps validate_recurring_items,
   SO quotation picker keeps excluded_statuses (expired), Auto Repeat labelled "Repeat"
                                                             -> HERE (TestDokosQuotationRevisionPort)
+- Sales Order / Sales Invoice bank_account (#633, dropped by upstream port 824e461185e):
+  defaults to the company's default bank account, kept from order to invoice
+                                                            -> HERE (TestDokosSalesBankAccount)
   + inline // @dokos in quotation.js (expired-quotation SO button) / sales_order.js
 
 Subscription
@@ -1462,6 +1465,7 @@ from erpnext.tests.dokos_specificities.sales_mapping import (
 	TestDokosExpiredQuotationMessage,
 	TestDokosQuotationMapperFlagsArgs,
 	TestDokosQuotationRevisionPort,
+	TestDokosSalesBankAccount,
 )
 from erpnext.tests.dokos_specificities.sepa_direct_debit import TestDokosSepaDirectDebitCollection
 from erpnext.tests.dokos_specificities.setup import (
@@ -1659,6 +1663,7 @@ __all__ = [
 	"TestDokosQuotationRevisionPort",
 	"TestDokosRepostAccountingLedger",
 	"TestDokosReportDimensionFilters",
+	"TestDokosSalesBankAccount",
 	"TestDokosSalesOrderSubscription",
 	"TestDokosScssBundleImports",
 	"TestDokosSepaDirectDebitCollection",

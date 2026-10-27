@@ -216,3 +216,62 @@ class TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost(ERPNextTestSuite):
 		)
 		self.assertEqual(si_row.unit_cost_price, 37)
 		self._assert_same_cost(so_row, si_row)
+
+
+class TestDokosSalesBankAccount(ERPNextTestSuite):
+	"""@dokos (#633): Sales Order and Sales Invoice carry the company bank account to print.
+
+	The ``bank_account`` field (v4 !8692) lost its definition in the v5/develop JSONs while
+	v4 data stayed in the column. It defaults to the company's default bank account, a
+	user choice is kept, and the order's choice follows it onto the invoice."""
+
+	def setUp(self):
+		frappe.get_doc({"doctype": "Bank", "bank_name": "_Test Dokos Sales Bank"}).insert(
+			ignore_if_duplicate=True
+		)
+		self.default_account = self._make_company_bank_account("Default", is_default=1)
+		self.other_account = self._make_company_bank_account("Other", is_default=0)
+
+	def _make_company_bank_account(self, label: str, is_default: int) -> str:
+		from erpnext.accounts.doctype.account.test_account import create_account
+
+		gl_account = create_account(
+			account_name=f"_Test Dokos Sales Bank {label}",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Bank",
+		)
+		bank_account = frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": f"_Test Dokos Sales {label}",
+				"bank": "_Test Dokos Sales Bank",
+				"account": gl_account,
+				"company": "_Test Company",
+				"is_company_account": 1,
+			}
+		).insert(ignore_if_duplicate=True)
+		bank_account = frappe.get_doc("Bank Account", bank_account.name)
+		bank_account.is_default = is_default
+		bank_account.save()
+		return bank_account.name
+
+	def test_sales_order_defaults_to_company_bank_account(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(do_not_submit=True)
+		self.assertEqual(so.bank_account, self.default_account)
+
+	def test_chosen_bank_account_is_kept_on_the_invoice(self):
+		from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(do_not_save=True)
+		so.bank_account = self.other_account
+		so.insert()
+		so.submit()
+		self.assertEqual(so.bank_account, self.other_account)
+
+		si = make_sales_invoice(so.name)
+		si.insert()
+		self.assertEqual(si.bank_account, self.other_account)

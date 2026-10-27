@@ -84,6 +84,7 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		amount_eligible_for_commission: DF.Currency
 		apply_discount_on: DF.Literal["", "Grand Total", "Net Total"]
 		auto_repeat: DF.Link | None
+		bank_account: DF.Link | None
 		base_amount_to_collect: DF.Currency
 		base_discount_amount: DF.Currency
 		base_grand_total: DF.Currency
