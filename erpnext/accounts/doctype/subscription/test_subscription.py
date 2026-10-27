@@ -4,6 +4,7 @@
 from calendar import monthrange
 from collections import defaultdict
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import frappe
 from frappe.utils.data import (
@@ -1442,6 +1443,28 @@ class TestSubscription(ERPNextTestSuite):
 		frappe.get_doc("Sales Invoice", subscription.get_state_value("sales_invoice")).cancel()
 
 		self.assertFalse(get_payment_request_context("Subscription", subscription.name)["eligible"])
+
+	def test_failed_invoice_submission_leaves_no_submitted_invoice(self):
+		# @dokos: the GL posting fails after the invoice is already marked submitted
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+
+		with patch(
+			"erpnext.accounts.doctype.sales_invoice.sales_invoice.SalesInvoice.make_gl_entries",
+			side_effect=frappe.ValidationError("GL posting failed"),
+		):
+			subscription.process()
+
+		subscription.reload()
+		self.assertEqual(subscription.status, "Billing failed")
+		self.assertFalse(subscription.get_state_value("sales_invoice"))
+		self.assertFalse(frappe.db.exists("Sales Invoice", {"subscription": subscription.name}))
 
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
