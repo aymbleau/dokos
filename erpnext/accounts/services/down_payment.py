@@ -16,6 +16,30 @@ class DownPaymentService:
 	def __init__(self, doc):
 		self.doc = doc
 
+	def validate_order(self) -> None:
+		"""A down payment invoice is made against exactly one order: a Sales Order for a
+		Sales Invoice, a Purchase Order for a Purchase Invoice. Returns are checked through
+		the invoice they return against."""
+		doc = self.doc
+		if not doc.get("is_down_payment_invoice") or doc.get("is_return"):
+			return
+
+		order_doctype, order_field = (
+			("Sales Order", "sales_order")
+			if doc.doctype == "Sales Invoice"
+			else ("Purchase Order", "purchase_order")
+		)
+		orders = {item.get(order_field) for item in doc.get("items")}
+		if None in orders or "" in orders:
+			frappe.throw(
+				_("Down payment invoices must be made against a {0}.").format(_(order_doctype)),
+				title=_("Missing {0}").format(_(order_doctype)),
+			)
+		if len(orders) > 1:
+			frappe.throw(
+				_("Down payment invoices can only be made against a single {0}.").format(_(order_doctype))
+			)
+
 	def is_down_payment_return(self) -> bool:
 		doc = self.doc
 		return bool(

@@ -58,6 +58,8 @@ class TestDownPayment(ERPNextTestSuite):
 				"rate": 500,
 				"uom": "_Test UOM",
 				"cost_center": "_Test Cost Center - _TC",
+				# a down payment is always made against an order; a return follows its invoice
+				"purchase_order": None if is_return else make_order_for_down_payment(),
 			},
 		)
 
@@ -71,6 +73,33 @@ class TestDownPayment(ERPNextTestSuite):
 		dp_invoice.insert()
 		dp_invoice.submit()
 		return dp_invoice
+
+	def test_down_payment_requires_a_purchase_order(self) -> None:
+		# @dokos
+		dp_invoice = frappe.new_doc("Purchase Invoice")
+		dp_invoice.update(
+			{
+				"company": "_Test Company",
+				"currency": "INR",
+				"conversion_rate": 1.0,
+				"supplier": "_Test Supplier",
+				"credit_to": "Creditors - _TC",
+				"is_down_payment_invoice": 1,
+			}
+		)
+		dp_invoice.append(
+			"items",
+			{
+				"item_name": "999-Down Payment",
+				"expense_account": "_Test Down Payment - _TC",
+				"qty": 1,
+				"rate": 500,
+				"uom": "_Test UOM",
+				"cost_center": "_Test Cost Center - _TC",
+			},
+		)
+		with self.assertRaisesRegex(frappe.ValidationError, "must be made against a Purchase Order"):
+			dp_invoice.insert()
 
 	def test_down_payment_gl_entries(self) -> None:
 		dp_invoice = self.make()
@@ -538,3 +567,10 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 
 		dp_si.reload()
 		self.assertEqual(dp_si.status, "Partly Paid")
+
+
+def make_order_for_down_payment() -> str:
+	"""A submitted Purchase Order for _Test Supplier, large enough for any down payment here."""
+	from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
+
+	return create_purchase_order(item_code="_Test Non Stock Item", qty=1, rate=10000).name
