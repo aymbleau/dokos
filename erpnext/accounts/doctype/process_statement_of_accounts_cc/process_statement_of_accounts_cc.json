@@ -26,7 +26,6 @@
  "name": "Process Statement Of Accounts CC",
  "owner": "Administrator",
  "permissions": [],
- "restrict_to_domain": "Accounting",
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",

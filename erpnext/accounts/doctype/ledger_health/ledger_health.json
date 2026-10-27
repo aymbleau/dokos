@@ -65,7 +65,6 @@
   }
  ],
  "read_only": 1,
- "restrict_to_domain": "Accounting",
  "row_format": "Dynamic",
  "sort_field": "modified",
  "sort_order": "DESC",

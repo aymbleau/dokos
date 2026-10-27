@@ -257,7 +257,6 @@
    "role": "Accounts Manager"
   }
  ],
- "restrict_to_domain": "Stocks",
  "row_format": "Dynamic",
  "sort_field": "creation",
  "sort_order": "DESC",

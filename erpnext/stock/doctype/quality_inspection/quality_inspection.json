@@ -343,7 +343,6 @@
    "select": 1
   }
  ],
- "restrict_to_domain": "Quality",
  "row_format": "Dynamic",
  "search_fields": "item_code, report_date, reference_name",
  "show_name_in_global_search": 1,

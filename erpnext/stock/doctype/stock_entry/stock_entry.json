@@ -856,7 +856,6 @@
    "write": 1
   }
  ],
- "restrict_to_domain": "Stocks",
  "row_format": "Dynamic",
  "search_fields": "posting_date, from_warehouse, to_warehouse, purpose, remarks",
  "show_name_in_global_search": 1,

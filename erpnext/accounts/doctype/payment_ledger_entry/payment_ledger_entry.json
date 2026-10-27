@@ -208,7 +208,6 @@
    "share": 1
   }
  ],
- "restrict_to_domain": "Accounting",
  "row_format": "Dynamic",
  "search_fields": "voucher_no, against_voucher_no",
  "sort_field": "creation",

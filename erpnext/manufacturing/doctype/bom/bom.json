@@ -844,7 +844,6 @@
    "role": "Stock User"
   }
  ],
- "restrict_to_domain": "Manufacturing",
  "row_format": "Dynamic",
  "search_fields": "item, item_name",
  "show_name_in_global_search": 1,

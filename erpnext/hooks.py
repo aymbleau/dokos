@@ -176,15 +176,6 @@ get_help_messages = "erpnext.utilities.activation.get_help_messages"
 filters_config = "erpnext.startup.filters.get_filters_config"
 additional_print_settings = "erpnext.controllers.print_settings.get_print_settings"
 
-domains = {
-	"Accounting": "erpnext.domains.get_data",
-	"Manufacturing": "erpnext.domains.get_data",
-	"Stocks": "erpnext.domains.get_data",
-	"Assets": "erpnext.domains.get_data",
-	"Quality": "erpnext.domains.get_data",
-	"Buying": "erpnext.domains.get_data",
-}
-
 treeviews = [
 	"Account",
 	"Cost Center",
