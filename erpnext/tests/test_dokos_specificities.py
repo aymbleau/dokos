@@ -104,6 +104,10 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
 - the Add-to-Transit target-warehouse check is wired into the transfer handler's
   validate_warehouse(), not stranded on the controller                  -> HERE
   (TestDokosStockEntryValidationOwnership)
+- get_basic_rate_for_repacked_items (fork cost split) still returns the per-unit rate, and
+  the #62502 outgoing-entry read check sits in set_items_for_stock_in: the port pasted the
+  hunk over that function's return (MR !13985)                          -> HERE
+  (TestDokosStockEntryStockInPermissionPort)
 - work order update on Manufacture lives on ManufactureStockEntry, not a re-added
   StockEntry.update_work_order monolith (StockEntry.pro_doc kept), and refreshes
   planned qty after update_status (upstream #59423)                     -> HERE
@@ -12886,3 +12890,27 @@ class TestDokosItemRateIgnorePricingRuleFlag(ERPNextTestSuite):
 
 	def test_without_flag_pricing_rule_margin_applies(self):
 		self.assertTrue(self._run(flag=0).called)
+
+
+class TestDokosStockEntryStockInPermissionPort(ERPNextTestSuite):
+	"""@dokos: the #62502 port (MR !13985) put the outgoing stock entry read check over the
+	``return`` of the fork-only ``get_basic_rate_for_repacked_items`` (fuzzy hunk match), so the
+	repack/manufacture rate became None and ``set_items_for_stock_in`` stayed unguarded."""
+
+	def test_repacked_items_rate_is_returned(self):
+		se = frappe.new_doc("Stock Entry")
+		self.assertEqual(se.get_basic_rate_for_repacked_items(4, 100.0), 25.0)
+		self.assertEqual(se.get_basic_rate_for_repacked_items(0, 100.0), 0.0)
+
+	def test_set_items_for_stock_in_checks_outgoing_entry_permission(self):
+		se = frappe.new_doc("Stock Entry")
+		se.purpose = "Material Transfer"
+		se.outgoing_stock_entry = "_Test Dokos Outgoing SE"
+		with (
+			patch("erpnext.require_permission", side_effect=frappe.PermissionError) as check,
+			patch.object(frappe, "get_doc") as get_doc,
+		):
+			self.assertRaises(frappe.PermissionError, se.set_items_for_stock_in)
+
+		check.assert_called_once_with("Stock Entry", "_Test Dokos Outgoing SE")
+		get_doc.assert_not_called()
