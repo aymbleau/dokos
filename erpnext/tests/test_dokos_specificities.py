@@ -730,7 +730,13 @@ Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.p
 Work Order / BOM configurator (upstream PR #62095 port, MR !13687)
 - work_order.get_item_details keeps its type hints (Dodock rejects untyped whitelisted
   endpoints, so production_item lookup failed)                               -> HERE (TestDokosWorkOrderItemDetailsSignature)
-- BOM configurator qty update keeps __(uom), as the initial render does      -> inline // @dokos in erpnext/public/js/bom_configurator/bom_configurator.bundle.js
+- BOM Creator tree and operations editor show the translated UOM (`__(uom)`), as the old
+  BOM configurator did; the rebuild of upstream PR #62170 (MR !14009) deleted
+  bom_configurator.bundle.js and pasted upstream's raw `uom`              -> HERE (TestDokosBomCreatorItemSelection
+  .test_bom_creator_tree_translates_uom_labels) + inline // @dokos in public/js/bom_creator/
+- BOM Creator client never runs on TransactionController without an item_code() override
+  (its item_code() posts to BOM Creator's absent process_item_selection doc method); the old
+  BomConfigurator override (MR !11371) went away with the rebuild    -> HERE (TestDokosBomCreatorItemSelection)
 
 Projects (pm view: planning, capacity, time logs)
 - timesheet.get_time_logs applies its filters + Timesheet read perms (PM view) -> HERE (TestDokosTimesheetTimeLogs)
@@ -12939,3 +12945,65 @@ class TestDokosStockEntryStockInPermissionPort(ERPNextTestSuite):
 
 		check.assert_called_once_with("Stock Entry", "_Test Dokos Outgoing SE")
 		get_doc.assert_not_called()
+
+
+class TestDokosBomCreatorItemSelection(ERPNextTestSuite):
+	"""@dokos: the BOM Creator client must not run on ``TransactionController``.
+
+	``erpnext.TransactionController.item_code()`` posts to the *server-side*
+	``process_item_selection`` **doc method** whenever reactivity is on (the default:
+	``use_legacy_js_reactivity`` off). BOM Creator does not extend ``TransactionBase``,
+	so that doc method does not exist and the call raises an AttributeError on every
+	item selection.
+
+	The old ``BomConfigurator`` extended ``TransactionController`` and so carried a
+	``// @dokos`` ``item_code`` override (MR !11371). The rebuild of upstream PR #62170
+	(MR !14009) replaced it with the design view in ``public/js/bom_creator``, which
+	fetches item details itself. These guards pin the premise: the doc method is still
+	absent, and no BOM Creator client file goes back to ``TransactionController``.
+	"""
+
+	CLIENT_FILES = (
+		"manufacturing/doctype/bom_creator/bom_creator.js",
+		"public/js/bom_creator",
+	)
+
+	def _client_sources(self):
+		root = Path(frappe.get_app_path("erpnext"))
+		for entry in self.CLIENT_FILES:
+			path = root / entry
+			for file in sorted(path.glob("*.js")) if path.is_dir() else [path]:
+				yield file.relative_to(root), file.read_text()
+
+	def test_bom_creator_has_no_server_side_item_selection(self):
+		# The premise of the guard: if this ever becomes false the guard can go.
+		from frappe.model.base_document import get_controller
+
+		controller = get_controller("BOM Creator")
+		self.assertFalse(
+			hasattr(controller, "process_item_selection"),
+			"BOM Creator now has a server-side process_item_selection doc method — the "
+			"@dokos guard against TransactionController may no longer be needed.",
+		)
+
+	def test_bom_creator_client_does_not_extend_transaction_controller(self):
+		# If a BOM Creator client goes back to TransactionController, restore the old
+		# item_code() override (see MR !11371) and update this guard with it.
+		for path, source in self._client_sources():
+			self.assertNotIn(
+				"TransactionController",
+				source,
+				f"@dokos: {path} uses TransactionController, whose reactive item_code() handler "
+				"calls the (absent) server-side process_item_selection doc method -> "
+				"AttributeError on item selection. Override item_code() as MR !11371 did.",
+			)
+
+	def test_bom_creator_tree_translates_uom_labels(self):
+		# @dokos: UOM labels are shown translated; upstream shows the raw UOM name.
+		root = Path(frappe.get_app_path("erpnext"), "public/js/bom_creator")
+		tree = (root / "bom_tree.js").read_text()
+		self.assertIn("escape(__(row.uom", tree)
+		self.assertIn("escape(__(part.uom", tree)
+		operations = (root / "operations_editor.js").read_text()
+		self.assertIn("escape(__(this.get_material_uom(row)))", operations)
+		self.assertIn("const uom = __((part ? part.uom", operations)
