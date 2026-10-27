@@ -419,6 +419,10 @@ class SubscriptionPaymentRequestGenerator:
 		if self.payment_request:
 			return
 
+		# @dokos: a draft invoice (invoice submission off) cannot be paid; wait for its submission
+		if not self.reference_is_submitted():
+			return
+
 		if (
 			not self.subscription.get_state_value("payment_request")
 			and flt(self.subscription.grand_total) > 0
@@ -433,6 +437,11 @@ class SubscriptionPaymentRequestGenerator:
 				and payment_request_document.check_if_immediate_payment_is_autorized()
 			):
 				payment_request_document.run_method("process_payment_immediately")
+
+	def reference_is_submitted(self) -> bool:  # @dokos
+		if self.sales_invoice:
+			return frappe.db.get_value("Sales Invoice", self.sales_invoice, "docstatus") == 1
+		return frappe.db.get_value("Sales Order", self.sales_order, "docstatus") == 1
 
 	def create_payment_request(self, submit=False):
 		from erpnext.accounts.doctype.payment_request.payment_request import _make_payment_request
