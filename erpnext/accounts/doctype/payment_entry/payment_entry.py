@@ -393,7 +393,6 @@ class PaymentEntry(AccountsController):
 			"GL Entry",
 			"Stock Ledger Entry",
 			"Payment Ledger Entry",
-			"Archived Document",
 			"Sepa Direct Debit Details",
 			"Repost Payment Ledger",
 			"Repost Payment Ledger Items",

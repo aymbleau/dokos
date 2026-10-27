@@ -53,7 +53,6 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 			"Purchase Invoice",
 			"Repost Payment Ledger",
 			"Repost Accounting Ledger",
-			"Archived Document",
 			"Unreconcile Payment",
 			"Unreconcile Payment Entries",
 			"Serial and Batch Bundle",
