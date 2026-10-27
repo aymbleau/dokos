@@ -1557,7 +1557,10 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		# @dokos: No need for create_pr_in_draft_status
 
 		if args.submit_doc:
-			pr.insert(ignore_permissions=True)
+			if pr.get("__unsaved"):
+				pr.insert(ignore_permissions=True)
+			# the insert above skips permission checks, but submitting needs the caller's own permission
+			pr.flags.ignore_permissions = False
 			pr.submit()
 
 	if args.order_type == "Shopping Cart" and not args.return_doc:
