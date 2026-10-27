@@ -37,6 +37,7 @@ if TYPE_CHECKING:
 
 
 BILLING_STATUS = ["Billable", "Billing failed", "Cancelled and billable"]
+INVOICE_SAVEPOINT = "subscription_invoice"  # @dokos
 
 
 class Subscription(Document):
@@ -264,6 +265,7 @@ class Subscription(Document):
 		previous_ignore_account_permission = frappe.flags.get("ignore_account_permission")  # @dokos
 		frappe.flags.ignore_account_permission = True  # @dokos
 
+		frappe.db.savepoint(INVOICE_SAVEPOINT)  # @dokos
 		try:
 			invoice: SalesInvoice = SubscriptionInvoiceGenerator(self).create_invoice(sales_order)
 			invoice.save()
@@ -272,6 +274,10 @@ class Subscription(Document):
 			self.set_state("sales_invoice", invoice.name)
 			return invoice
 		except Exception as e:
+			# @dokos: a submission that fails while posting leaves the invoice submitted with partial
+			# GL entries, and the scheduler commits after each subscription. Undo the invoice first,
+			# then record the failure so that the status survives.
+			frappe.db.rollback(save_point=INVOICE_SAVEPOINT)  # @dokos
 			self.set_state("previous_status", self.status)
 			self.db_set("status", "Billing failed")
 			self.reload()
