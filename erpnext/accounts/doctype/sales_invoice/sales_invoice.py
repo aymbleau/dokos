@@ -105,6 +105,7 @@ class SalesInvoice(SellingController):
 		apply_discount_on: DF.Literal["", "Grand Total", "Net Total"]
 		apply_tds: DF.Check
 		auto_repeat: DF.Link | None
+		bank_account: DF.Link | None
 		base_change_amount: DF.Currency
 		base_discount_amount: DF.Currency
 		base_grand_total: DF.Currency

@@ -128,6 +128,8 @@
   "column_break_92",
   "company_contact_person",
   "payment_schedule_section",
+  "bank_informations_section",
+  "bank_account",
   "payment_terms_section",
   "ignore_default_payment_terms_template",
   "payment_terms_template",
@@ -2072,6 +2074,17 @@
    "label": "Title",
    "no_copy": 1,
    "print_hide": 1
+  },
+  {
+   "fieldname": "bank_informations_section",
+   "fieldtype": "Section Break",
+   "label": "Bank Details"
+  },
+  {
+   "fieldname": "bank_account",
+   "fieldtype": "Link",
+   "label": "Bank Account",
+   "options": "Bank Account"
   }
  ],
  "grid_page_length": 50,
@@ -2079,7 +2092,7 @@
  "idx": 105,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-23 16:00:00.000000",
+ "modified": "2026-10-27 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
