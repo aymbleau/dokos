@@ -68,6 +68,7 @@ POS fiscal certification (tax rows)
 
 Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
+- PI debit note of a down payment: party on GL, flag no_copy -> HERE (TestDokosDownPayment)
 - PaymentEntry.is_down_payment present (run_method callers)  -> HERE (TestDokosSubscriptionEngine)
 - set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
 - JournalEntry.validate flags rows against a down-payment invoice as advances
@@ -3257,6 +3258,22 @@ class TestDokosDownPayment(ERPNextTestSuite):
 
 		doc = frappe._dict(doctype="Sales Invoice", is_return=0, return_against=None)
 		self.assertFalse(SalesInvoice.is_down_payment_return(doc))
+
+	def test_purchase_debit_note_of_down_payment(self):
+		"""@dokos: a PI debit note of a down payment is not a down payment, but its GL entry
+		on the (payable) down payment account still needs the supplier party (backport !14043)."""
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import PurchaseInvoice
+
+		field = frappe.get_meta("Purchase Invoice").get_field("is_down_payment_invoice")
+		self.assertTrue(field.no_copy, "debit notes must not copy is_down_payment_invoice")
+
+		doc = frappe._dict(doctype="Purchase Invoice", is_return=1, return_against="PI-DP-0001")
+		with patch.object(frappe.db, "get_value", return_value=1) as get_value:
+			self.assertTrue(PurchaseInvoice.is_down_payment_return(doc))
+		get_value.assert_called_once_with("Purchase Invoice", "PI-DP-0001", "is_down_payment_invoice")
+		self.assertFalse(PurchaseInvoice.is_down_payment_return(frappe._dict(is_return=0)))
 
 	def test_set_print_heading_for_down_payment(self):
 		"""@dokos: down payment invoices get the 'Down Payment Invoice' print heading."""

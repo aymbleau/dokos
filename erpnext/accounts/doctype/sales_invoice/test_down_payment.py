@@ -80,6 +80,30 @@ class TestDownPayment(ERPNextTestSuite):
 		dp_invoice.submit()
 		return dp_invoice
 
+	def test_credit_note_from_down_payment_is_not_a_down_payment(self) -> None:
+		# @dokos
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
+
+		dp_invoice = self.make()
+		credit_note = make_sales_return(dp_invoice.name)
+		self.assertFalse(credit_note.is_down_payment_invoice)
+
+		credit_note.insert()
+		credit_note.submit()
+
+		gl_entries = frappe.get_all(
+			"GL Entry",
+			filters={
+				"voucher_type": "Sales Invoice",
+				"voucher_no": credit_note.name,
+				"account": "_Test Down Payment - _TC",
+			},
+			fields=["debit", "party_type", "party"],
+		)
+		self.assertEqual(len(gl_entries), 1)
+		self.assertEqual(flt(gl_entries[0].debit), 500)
+		self.assertEqual((gl_entries[0].party_type, gl_entries[0].party), ("Customer", "_Test Customer"))
+
 	def test_down_payment_gl_entries(self) -> None:
 		dp_invoice = self.make()
 		self.assertTrue(dp_invoice.items[0].income_account == "_Test Down Payment - _TC")
