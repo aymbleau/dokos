@@ -499,6 +499,32 @@ class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
 			frappe.set_user("Administrator")
 
 
+class TestDokosUnknownItemCode(ERPNextTestSuite):
+	"""An unknown item code is a ``ValidationError``, never a ``DoesNotExistError``.
+
+	The desk reads a 404 (``DoesNotExistError``) from the item details call as a missing
+	page and leaves the form, losing the unsaved document (commit 7296bb7ae39). The tests
+	in ``erpnext/tests/test_get_item_details.py`` sit at the end of an upstream file and
+	were overwritten once by a port that appended its own test there (upstream #62740,
+	MR !14072), so this guard lives in a dokos-owned module.
+	"""
+
+	def test_get_item_details_unknown_item_code_is_a_validation_error(self):
+		from erpnext.stock.get_item_details import get_item_details
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			get_item_details(
+				frappe._dict(
+					item_code="_Test Unknown Item Code",
+					company="_Test Company",
+					customer="_Test Customer",
+					doctype="Sales Order",
+					qty=1,
+				)
+			)
+		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+
+
 class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):
 	"""Company.enable_perpetual_inventory ships off on dokos (upstream ships it on)."""
 

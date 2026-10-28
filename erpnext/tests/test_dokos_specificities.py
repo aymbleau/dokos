@@ -396,6 +396,11 @@ Stock / product bundle
   unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
   Same exemption for its Warehouse User Permission check (upstream #61869, MR !13833)
                                                             -> HERE (TestDokosGetItemDetailsPermission)
+- An unknown item code in get_item_details / process_item_selection raises a ValidationError,
+  not a DoesNotExistError (a 404 makes the desk leave the unsaved form). Its tests at the end of
+  tests/test_get_item_details.py were overwritten once by a port (upstream #62740, MR !14072)
+                                                            -> HERE (TestDokosUnknownItemCode)
+                                                            + tests/test_get_item_details.py
 - Stock Entry "Get items from > Warehouse" calls stock_reconciliation.get_items_for_stock_entry
   (Stock Entry write), not get_items: upstream #60263 gated get_items on Stock Reconciliation
   write, which Stock/Manufacturing Users lack       -> HERE (TestDokosStockEntryGetItemsFromWarehouse)
@@ -1491,6 +1496,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosStockEntryGetItemsFromWarehouse,
 	TestDokosStockEntryQualityInspection,
 	TestDokosStockExceptionsModule,
+	TestDokosUnknownItemCode,
 )
 from erpnext.tests.dokos_specificities.structural import (
 	TestDokosCashFlowForecastWiring,
@@ -1694,6 +1700,7 @@ __all__ = [
 	"TestDokosTodaysEventReopensViaEventLinks",
 	"TestDokosTransactionDeletionRecordRemoved",
 	"TestDokosTwentyFourHourClock",
+	"TestDokosUnknownItemCode",
 	"TestDokosUnreconcileTestHelper",
 	"TestDokosUtilitiesImportGuards",
 	"TestDokosUtilitiesProductPort",
