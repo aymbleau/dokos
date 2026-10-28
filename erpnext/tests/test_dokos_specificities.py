@@ -374,6 +374,11 @@ Expired quotation guidance (#656)
 - make_sales_order refusal names the Selling Settings option that lifts it and links to it
   (expired_quotation_message), instead of a bare "validity period has ended"               -> HERE (TestDokosStructuralGuards)
   + selling/doctype/quotation/test_quotation.py::test_so_from_expired_quotation
+- validate_quotation_expiry() (upstream #62863, shared by make_sales_order and make_sales_invoice)
+  raises expired_quotation_message(); both endpoints keep their type annotations
+  (dropped by the -Xtheirs port !14076)                                                     -> HERE (TestDokosStructuralGuards)
+- every hooks.scheduler_events method resolves (quotation.set_expired_status was deleted by
+  !14076 while still scheduled daily)                                                       -> HERE (TestDokosStructuralGuards)
 - quotation.js keeps the "Sales Order" button on expired quotations and explains on click
   (show_expired_quotation_message), reusing the server msgids verbatim                     -> HERE (TestDokosStructuralGuards)
 - sales_order.js "Get Items From > Quotation" picker excludes Expired quotations unless the
@@ -1985,8 +1990,60 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		self.assertIn("Validity period of this quotation has ended.", message)
 		self.assertIn("Allow Sales Order Creation For Expired Quotation", message)
 		self.assertIn("/app/selling-settings", message)
+		# make_sales_order raising it: test_expired_quotation_refusal_shared_by_sales_order_and_invoice
+		self.assertIn(make_sales_order, frappe.whitelisted)
 
-		self.assertIn("expired_quotation_message()", inspect.getsource(make_sales_order))
+	def test_expired_quotation_refusal_shared_by_sales_order_and_invoice(self):
+		# @dokos (#656): upstream PR #62863 moved the expiry check into validate_quotation_expiry()
+		# (now also run by make_sales_invoice); the -Xtheirs port (MR !14076) took upstream's bare
+		# "validity period has ended" there. The helper must raise the dokos message.
+		from frappe.utils import getdate
+
+		from erpnext.selling.doctype.quotation import quotation as quotation_module
+
+		expired = frappe._dict(transaction_date=getdate("2020-01-01"), valid_till=getdate("2020-01-10"))
+		with (
+			patch.object(frappe.db, "get_singles_value", return_value=0),
+			patch.object(frappe.db, "get_value", return_value=expired),
+			self.assertRaises(frappe.ValidationError) as raised,
+		):
+			quotation_module.validate_quotation_expiry("QTN-GUARD")
+
+		self.assertIn("Allow Sales Order Creation For Expired Quotation", str(raised.exception))
+		for endpoint in (quotation_module.make_sales_order, quotation_module.make_sales_invoice):
+			self.assertIn("validate_quotation_expiry(source_name)", inspect.getsource(endpoint))
+
+	def test_quotation_mapping_endpoints_keep_type_annotations(self):
+		# erpnext sets `require_type_annotated_api_methods`: an untyped whitelisted method raises
+		# on every request. The !14076 port took upstream's untyped make_sales_order /
+		# make_sales_invoice signatures, which would kill the Quotation "Create" buttons.
+		from erpnext.selling.doctype.quotation import quotation as quotation_module
+
+		for endpoint in (quotation_module.make_sales_order, quotation_module.make_sales_invoice):
+			params = inspect.signature(endpoint).parameters
+			untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
+			self.assertEqual(untyped, [], f"{endpoint.__name__} is whitelisted: annotate every parameter")
+
+	def test_every_scheduler_event_resolves(self):
+		# A port conflict resolved with -Xtheirs deleted quotation.set_expired_status (MR !14076)
+		# while hooks.scheduler_events still called it daily: every Quotation would stay "Open"
+		# past its validity, and the scheduler would log an ImportError each day.
+		from erpnext import hooks
+
+		methods = []
+		for entries in hooks.scheduler_events.values():
+			if isinstance(entries, dict):  # "cron": {expression: [methods]}
+				methods += [method for cron_methods in entries.values() for method in cron_methods]
+			else:
+				methods += entries
+
+		missing = []
+		for method in methods:
+			try:
+				frappe.get_attr(method)
+			except (ImportError, AttributeError):
+				missing.append(method)
+		self.assertEqual(missing, [], "scheduler_events point at missing functions")
 
 	def test_expired_quotation_message_mirrored_in_js(self):
 		# quotation.js shows the same explanation client-side (the "Sales Order" button now
