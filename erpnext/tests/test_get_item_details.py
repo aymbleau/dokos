@@ -983,8 +983,9 @@ class TestGetItemDetail(ERPNextTestSuite):
 				frappe._dict(
 					doctype="Sales Order Item",
 					item_code="_Test Item",
-					uom="_Test UOM",
 					qty=1,
+					uom="_Test UOM",
+					conversion_factor=1.0,
 					transaction_type="not_a_column",
 				)
 			],
