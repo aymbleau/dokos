@@ -2,6 +2,7 @@ import unittest
 from typing import TYPE_CHECKING, Any
 
 import frappe
+from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, flt, nowdate, today
 
 from erpnext.tests.utils import ERPNextTestSuite
@@ -684,6 +685,17 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		tmpl.insert(ignore_permissions=True)
 		return tmpl.name
 
+	def _get_net_credit(self, account: str, voucher_nos: list[str]) -> float:
+		gle = frappe.qb.DocType("GL Entry")
+		total_debit, total_credit = (
+			frappe.qb.from_(gle)
+			.select(Sum(gle.debit), Sum(gle.credit))
+			.where(gle.account == account)
+			.where(gle.is_cancelled == 0)
+			.where(gle.voucher_no.isin(voucher_nos))
+		).run()[0]
+		return flt(total_credit) - flt(total_debit)
+
 	def _create_sales_order_with_multi_vat(self) -> "Document":
 		"""
 		Create and submit a Sales Order with:
@@ -978,6 +990,29 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		)
 		pi2.save()
 		pi2.submit()
+
+		# @dokos: once the down payment is fully consumed by pi1 + pi2, its whole booking
+		# is released: the down payment account nets to zero, and each VAT account only
+		# keeps the VAT of the final invoices (the down payment VAT is reversed too).
+		vouchers = [dp_si.name, pi1.name, pi2.name]
+		self.assertAlmostEqual(
+			self._get_net_credit(self.DOWN_PAYMENT_ACCOUNT, vouchers),
+			0,
+			places=2,
+			msg=f"{self.DOWN_PAYMENT_ACCOUNT} should net to zero once the down payment is fully consumed",
+		)
+		for vat_account in {tax.account_head for tax in dp_si.taxes}:
+			final_invoices_vat = sum(
+				flt(tax.base_tax_amount_after_discount_amount)
+				for tax in [*pi1.taxes, *pi2.taxes]
+				if tax.account_head == vat_account
+			)
+			self.assertAlmostEqual(
+				self._get_net_credit(vat_account, vouchers),
+				final_invoices_vat,
+				places=2,
+				msg=f"The down payment VAT on {vat_account} should be reversed by the final invoices",
+			)
 
 		# Create progress invoice 3
 		pi3 = so_make_sales_invoice(so.name)

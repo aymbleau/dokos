@@ -11,6 +11,8 @@ from frappe import _
 from frappe.query_builder.functions import Sum
 from frappe.utils import flt, fmt_money
 
+import erpnext
+
 
 class DownPaymentService:
 	def __init__(self, doc):
@@ -53,21 +55,25 @@ class DownPaymentService:
 		Adjust GL entries for the final invoice to reflect only the allocated portion
 		of the down payment.
 
-		All allocations across every qualifying advance row are first accumulated into
-		per-account delta dicts. The deltas are applied to gl_entries only after the
-		full loop, so that multiple partial allocations against the same down payment
-		account are summed correctly before touching any GL entry.
+		Every GL line of the down payment invoice is scaled by the same ratio
+		(allocated amount / amount on the party account) and reversed on the final
+		invoice. A balanced booking scaled by a constant stays balanced, whatever the
+		accounts it was split across (liability, VAT booked to a separate account,
+		round off...).
+
+		All allocations are first accumulated into per-account deltas. The deltas are
+		applied to gl_entries only after the full loop, so that several partial
+		allocations against the same down payment are summed before touching any entry.
 		"""
 		doc = self.doc
 		party_account = doc.debit_to if doc.doctype == "Sales Invoice" else doc.credit_to
-		party_type = "Customer" if doc.doctype == "Sales Invoice" else "Supplier"
-		party = doc.customer if doc.doctype == "Sales Invoice" else doc.supplier
-		advance_table = (
-			"Sales Invoice Advance" if doc.doctype == "Sales Invoice" else "Purchase Invoice Advance"
+		party_acc_field = (
+			"debit_in_account_currency" if doc.doctype == "Sales Invoice" else "credit_in_account_currency"
 		)
-		# Per-account accumulated deltas — applied to gl_entries after all advances are processed.
+		# {account: {"debit": Δ, "debit_in_account_currency": Δ, "credit": Δ, "credit_in_account_currency": Δ}}
 		account_deltas: dict[str, dict] = {}
-		# {dp_account: (party_type, party)} — used to create new GL entry rows after the loop
+		# {account: (party_type, party, cost_center)} — copied from the down payment invoice's
+		# own GL line, used to create new GL entry rows after the loop
 		dp_account_templates: dict[str, tuple] = {}
 
 		for d in doc.get("advances"):
@@ -78,130 +84,28 @@ class DownPaymentService:
 			):
 				continue
 
-			payment_entry = frappe.get_doc(d.reference_type, d.reference_name)
-			gl_entry_dt = frappe.qb.DocType("GL Entry")
-
-			# Fetch GL entries from the down payment invoice(s) referenced by the payment entry
-			dp_invoice_gl_entries = []
-			for ref in payment_entry.references:
-				dp_invoice_gl_entries.extend(
-					(
-						frappe.qb.from_(gl_entry_dt)
-						.select(
-							"name",
-							"account",
-							"against",
-							"debit",
-							"debit_in_account_currency",
-							"credit",
-							"credit_in_account_currency",
-						)
-						.where(gl_entry_dt.voucher_type == ref.reference_doctype)
-						.where(gl_entry_dt.voucher_no == ref.reference_name)
-						.where(gl_entry_dt.is_cancelled == 0)
-						.for_update()
-					).run(as_dict=1)
-				)
-
-			# Identify down payment accounts (deduplicated) — accounts listed "against"
-			# the receivable/payable entry in the down payment invoice
-			down_payment_accounts = list(
-				{entry["against"] for entry in dp_invoice_gl_entries if entry["account"] == party_account}
-			)
-
-			if not down_payment_accounts:
+			dp_invoice_gl_entries = self._get_down_payment_invoice_gl_entries(d.reference_name)
+			if not dp_invoice_gl_entries:
 				continue
 
-			# Total amounts recorded on the party account (which is always TTC)
+			# Amount on the party account (always TTC): basis for the balance check and the ratio
 			total_dp_amount_acc = sum(
-				flt(
-					entry[
-						"debit_in_account_currency"
-						if doc.doctype == "Sales Invoice"
-						else "credit_in_account_currency"
-					]
-				)
+				flt(entry[party_acc_field])
 				for entry in dp_invoice_gl_entries
 				if entry["account"] == party_account
 			)
-			total_dp_amount_comp = sum(
-				flt(entry["debit" if doc.doctype == "Sales Invoice" else "credit"])
-				for entry in dp_invoice_gl_entries
-				if entry["account"] == party_account
-			)
-
 			if not total_dp_amount_acc:
 				continue
 
-			# Check remaining balance using the advance table directly.
-			adv_dt = frappe.qb.DocType(advance_table)
-			par_dt = frappe.qb.DocType(doc.doctype)
-			adv_query = (
-				frappe.qb.from_(adv_dt)
-				.inner_join(par_dt)
-				.on(adv_dt.parent == par_dt.name)
-				.select(Sum(adv_dt.allocated_amount))
-				.where(adv_dt.reference_name == d.reference_name)
-				.where(adv_dt.reference_type == d.reference_type)
-				.where(par_dt.docstatus == 1)
-				.where(par_dt.name != doc.name)
-			)
-			if d.get("reference_row"):
-				adv_query = adv_query.where(adv_dt.reference_row == d.reference_row)
-			already_allocated_acc = flt(adv_query.run()[0][0] or 0)
+			self._validate_remaining_balance(d, total_dp_amount_acc)
 
-			remaining_balance = flt(total_dp_amount_acc) - flt(already_allocated_acc)
-
-			if flt(d.allocated_amount) > flt(remaining_balance):
-				frappe.throw(
-					_(
-						"Allocated amount {0} for payment {1} exceeds the remaining down payment balance of {2}."
-					).format(
-						fmt_money(d.allocated_amount, currency=doc.currency),
-						frappe.bold(d.reference_name),
-						fmt_money(remaining_balance, currency=doc.currency),
-					)
-				)
-
-			# Compute amounts to apply.
-			allocated_acc = flt(d.allocated_amount)
-			remaining_acc = flt(total_dp_amount_acc) - allocated_acc
-			# Derive exchange rate from the party account entry (TTC amounts).
-			_party_acc_field = (
-				"debit_in_account_currency"
-				if doc.doctype == "Sales Invoice"
-				else "credit_in_account_currency"
-			)
-			_party_comp_field = "debit" if doc.doctype == "Sales Invoice" else "credit"
-			party_entry = next((e for e in dp_invoice_gl_entries if e["account"] == party_account), None)
-			if party_entry and flt(party_entry[_party_acc_field]):
-				exchange_rate = flt(party_entry[_party_comp_field]) / flt(party_entry[_party_acc_field])
-			else:
-				exchange_rate = 1.0
-			remaining_comp = remaining_acc * exchange_rate
-			allocated_comp = flt(total_dp_amount_comp) - remaining_comp
-
-			# Accumulate delta for the party account (receivable/payable): reduce the correct side.
-			account_deltas.setdefault(
-				party_account,
-				{
-					"debit": 0.0,
-					"debit_in_account_currency": 0.0,
-					"credit": 0.0,
-					"credit_in_account_currency": 0.0,
-				},
-			)
-			if doc.doctype == "Sales Invoice":
-				account_deltas[party_account]["debit"] -= allocated_comp
-				account_deltas[party_account]["debit_in_account_currency"] -= allocated_acc
-			else:
-				account_deltas[party_account]["credit"] -= allocated_comp
-				account_deltas[party_account]["credit_in_account_currency"] -= allocated_acc
-
-			# Accumulate delta for each down payment account: reverse direction.
-			for dp_acct in down_payment_accounts:
-				account_deltas.setdefault(
-					dp_acct,
+			# Each line carries its own company-currency amount, so scaling both currency
+			# fields line by line needs no derived exchange rate.
+			ratio = flt(d.allocated_amount) / total_dp_amount_acc
+			for entry in dp_invoice_gl_entries:
+				account = entry["account"]
+				deltas = account_deltas.setdefault(
+					account,
 					{
 						"debit": 0.0,
 						"debit_in_account_currency": 0.0,
@@ -209,30 +113,30 @@ class DownPaymentService:
 						"credit_in_account_currency": 0.0,
 					},
 				)
-				if doc.doctype == "Sales Invoice":
-					account_deltas[dp_acct]["debit"] += allocated_comp
-					account_deltas[dp_acct]["debit_in_account_currency"] += allocated_acc
+				debit_acc = flt(entry["debit_in_account_currency"]) * ratio
+				credit_acc = flt(entry["credit_in_account_currency"]) * ratio
+				debit_comp = flt(entry["debit"]) * ratio
+				credit_comp = flt(entry["credit"]) * ratio
+				if account == party_account:
+					# Reduce the receivable/payable on the side the down payment booked it
+					deltas["debit"] -= debit_comp
+					deltas["debit_in_account_currency"] -= debit_acc
+					deltas["credit"] -= credit_comp
+					deltas["credit_in_account_currency"] -= credit_acc
 				else:
-					account_deltas[dp_acct]["credit"] += allocated_comp
-					account_deltas[dp_acct]["credit_in_account_currency"] += allocated_acc
-
-				dp_account_templates.setdefault(dp_acct, (party_type, party))
-
-		# Add a new GL entry row for each down payment account not yet present in gl_entries
-		for dp_acct, (pt, p) in dp_account_templates.items():
-			if not any(x["account"] == dp_acct for x in gl_entries):
-				gl_entries.append(
-					doc.get_gl_dict(
-						{
-							"account": dp_acct,
-							"against": dp_acct,
-							"party_type": pt,
-							"party": p,
-							"accounting_journal": doc.accounting_journal,
-						},
-						doc.currency,
+					# Reverse every other line (liability, VAT, round off...) to release its share
+					deltas["debit"] += credit_comp
+					deltas["debit_in_account_currency"] += credit_acc
+					deltas["credit"] += debit_comp
+					deltas["credit_in_account_currency"] += debit_acc
+					# Copy party and cost center from the original line: GL validation rejects
+					# a party on a non receivable/payable account (e.g. Round Off), and a P&L
+					# account needs a cost center.
+					dp_account_templates.setdefault(
+						account, (entry.get("party_type"), entry.get("party"), entry.get("cost_center"))
 					)
-				)
+
+		self._add_missing_gl_entries(gl_entries, dp_account_templates)
 
 		# Apply all accumulated deltas to gl_entries in a single pass
 		for gl_entry in gl_entries:
@@ -242,3 +146,85 @@ class DownPaymentService:
 				gl_entry["debit_in_account_currency"] += deltas["debit_in_account_currency"]
 				gl_entry["credit"] += deltas["credit"]
 				gl_entry["credit_in_account_currency"] += deltas["credit_in_account_currency"]
+
+	def _get_down_payment_invoice_gl_entries(self, payment_entry_name: str) -> list[dict]:
+		"""GL entries of the down payment invoice(s) settled by a payment entry."""
+		payment_entry = frappe.get_doc("Payment Entry", payment_entry_name)
+		gl_entry_dt = frappe.qb.DocType("GL Entry")
+		dp_invoice_gl_entries = []
+		for ref in payment_entry.references:
+			dp_invoice_gl_entries.extend(
+				(
+					frappe.qb.from_(gl_entry_dt)
+					.select(
+						"name",
+						"account",
+						"party_type",
+						"party",
+						"cost_center",
+						"debit",
+						"debit_in_account_currency",
+						"credit",
+						"credit_in_account_currency",
+					)
+					.where(gl_entry_dt.voucher_type == ref.reference_doctype)
+					.where(gl_entry_dt.voucher_no == ref.reference_name)
+					.where(gl_entry_dt.is_cancelled == 0)
+					.for_update()
+				).run(as_dict=1)
+			)
+		return dp_invoice_gl_entries
+
+	def _validate_remaining_balance(self, advance, total_dp_amount_acc: float) -> None:
+		"""The allocation can't exceed what other submitted invoices left on the down payment."""
+		doc = self.doc
+		advance_table = (
+			"Sales Invoice Advance" if doc.doctype == "Sales Invoice" else "Purchase Invoice Advance"
+		)
+		adv_dt = frappe.qb.DocType(advance_table)
+		par_dt = frappe.qb.DocType(doc.doctype)
+		adv_query = (
+			frappe.qb.from_(adv_dt)
+			.inner_join(par_dt)
+			.on(adv_dt.parent == par_dt.name)
+			.select(Sum(adv_dt.allocated_amount))
+			.where(adv_dt.reference_name == advance.reference_name)
+			.where(adv_dt.reference_type == advance.reference_type)
+			.where(par_dt.docstatus == 1)
+			.where(par_dt.name != doc.name)
+		)
+		if advance.get("reference_row"):
+			adv_query = adv_query.where(adv_dt.reference_row == advance.reference_row)
+		already_allocated_acc = flt(adv_query.run()[0][0] or 0)
+
+		remaining_balance = flt(total_dp_amount_acc) - flt(already_allocated_acc)
+		if flt(advance.allocated_amount) > flt(remaining_balance):
+			frappe.throw(
+				_(
+					"Allocated amount {0} for payment {1} exceeds the remaining down payment balance of {2}."
+				).format(
+					fmt_money(advance.allocated_amount, currency=doc.currency),
+					frappe.bold(advance.reference_name),
+					fmt_money(remaining_balance, currency=doc.currency),
+				)
+			)
+
+	def _add_missing_gl_entries(self, gl_entries, dp_account_templates: dict[str, tuple]) -> None:
+		"""Add an empty GL entry row for each replayed account the invoice doesn't book yet."""
+		doc = self.doc
+		for dp_acct, (party_type, party, cost_center) in dp_account_templates.items():
+			if any(x["account"] == dp_acct for x in gl_entries):
+				continue
+			gl_entries.append(
+				doc.get_gl_dict(
+					{
+						"account": dp_acct,
+						"against": dp_acct,
+						"party_type": party_type,
+						"party": party,
+						"cost_center": cost_center or erpnext.get_default_cost_center(doc.company),
+						"accounting_journal": doc.accounting_journal,
+					},
+					doc.currency,
+				)
+			)
