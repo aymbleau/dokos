@@ -1843,11 +1843,7 @@ def validate_bom_no(item, bom_no):
 
 
 @frappe.whitelist()
-def get_children(
-	doctype: str | None = None, parent: str | None = None, is_root: bool = False, **filters: Any
-):
-	# @dokos: keep the type hints. Whitelisted methods must be fully typed on Dokos, or every call
-	# (tree view, Production Plan sub-assembly explosion) raises FrappeTypeError.
+def get_children(doctype=None, parent=None, is_root=False, **filters):
 	if not parent or parent == "BOM":
 		frappe.msgprint(_("Please select a BOM"))
 		return

@@ -19,9 +19,6 @@ from erpnext.stock.get_item_details import (
 	get_price_list_rate,
 )
 
-if TYPE_CHECKING:
-	from erpnext.selling.doctype.product_bundle.product_bundle import ProductBundle
-
 
 class PackedItem(Document):
 	# begin: auto-generated types
@@ -169,7 +166,7 @@ def get_indexed_packed_items_table(doc):
 			packed_item.idx if doc.is_new() else packed_item.parent_detail_docname,
 		)
 
-		indexed_table[key].append(packed_item)  # @dokos: indexed_table is a defaultdict(list)
+		indexed_table.setdefault(key, []).append(packed_item)
 
 	return indexed_table
 

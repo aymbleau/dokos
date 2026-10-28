@@ -632,9 +632,6 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 			update_coupon_code_count(self.coupon_code, "cancelled")
 
 	def on_trash(self):
-		# @dokos: chain to AccountsController.on_trash (immutable-ledger delete guard, repost/
-		# unreconcile/serial-bundle cleanup). Upstream's override (PR#62120) shadows it.
-		super().on_trash()
 		self.delete_delivery_schedule_items()
 
 	def update_project(self):
@@ -2184,9 +2181,7 @@ def make_purchase_order(
 	def filter_items(item, supplier):
 		if (
 			item.ordered_qty < item.stock_qty
-			and not is_product_bundle(
-				item.item_code, product_bundle_name=item.get("product_bundle_name")
-			)  # @dokos
+			and not is_product_bundle(item.item_code)
 			and item.name in items_to_map
 			and items_to_map[item.name] == supplier
 		):

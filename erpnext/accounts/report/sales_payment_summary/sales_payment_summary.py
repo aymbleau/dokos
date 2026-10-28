@@ -284,7 +284,7 @@ def get_mode_of_payment_details(filters):
 				and a.docstatus = 1
 				and a.voucher_type != 'Exchange Gain Or Loss'
 				and b.reference_type = 'Sales Invoice'
-				and b.reference_name in %(invoice_names)s
+				and b.reference_name in ({invoice_list_names})
 				group by si.owner, si.posting_date, mode_of_payment
 			) t
 			group by t.owner, t.posting_date, t.mode_of_payment

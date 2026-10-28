@@ -10986,11 +10986,6 @@ msgstr "Anuluj subskrypcję"
 msgid "Cancel Subscription After Grace Period"
 msgstr "Anuluj subskrypcję po okresie prolongaty"
 
-#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
-#: erpnext/accounts/doctype/subscription/subscription.json
-msgid "Cancel When Period Ends"
-msgstr ""
-
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28655,12 +28650,6 @@ msgstr "Inwentarz"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
-#: erpnext/stock/doctype/item_default/item_default.json
-msgid "Inventory Account"
-msgstr ""
-
-#. Label of the inventory_account_currency (Link) field in DocType 'Item
-#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "Waluta konta zapasów"
@@ -32555,10 +32544,6 @@ msgstr "Ładowanie faktur! Proszę czekać..."
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:310
 msgid "Loading import file..."
 msgstr "Ładowanie pliku importu..."
-
-#: erpnext/public/js/shop_floor/shop_floor.js:900
-msgid "Loading quality checklist..."
-msgstr ""
 
 #. Option for the 'Reference Type' (Select) field in DocType 'Journal Entry
 #. Account'
@@ -42012,10 +41997,6 @@ msgstr ""
 #: erpnext/crm/doctype/crm_settings/crm_settings.py:54
 msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."
 msgstr "Proszę dodać co najmniej jednego użytkownika do pola Dozwoleni użytkownicy, aby zezwolić na synchronizację danych z witryny Frappe CRM."
-
-#: erpnext/crm/doctype/crm_settings/crm_settings.py:51
-msgid "Please add at least one user on Allowed Users to allow Data Synchronization from Frappe CRM site."
-msgstr ""
 
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py:84
 msgid "Please add the Bank Account column"
@@ -70000,10 +69981,6 @@ msgstr "exchangerate.host"
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:193
 msgid "fieldname"
 msgstr "Nazwa pola"
-
-#: erpnext/setup/doctype/item_group/item_group.py:49
-msgid "for tax category {0}"
-msgstr ""
 
 #. Option for the 'Service Provider' (Select) field in DocType 'Currency
 #. Exchange Settings'

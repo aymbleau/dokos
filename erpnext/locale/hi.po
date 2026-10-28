@@ -10967,11 +10967,6 @@ msgstr "सदस्यता रद्द करें"
 msgid "Cancel Subscription After Grace Period"
 msgstr "अनुग्रह अवधि के बाद सदस्यता रद्द करें"
 
-#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
-#: erpnext/accounts/doctype/subscription/subscription.json
-msgid "Cancel When Period Ends"
-msgstr ""
-
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28631,12 +28626,6 @@ msgstr "भंडार"
 #. Label of the default_inventory_account (Link) field in DocType 'Item
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
-#. Default'
-#: erpnext/stock/doctype/item_default/item_default.json
-msgid "Inventory Account"
-msgstr ""
-
-#. Label of the inventory_account_currency (Link) field in DocType 'Item
 #. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
@@ -64139,10 +64128,6 @@ msgstr "कुल संपत्ति लागत"
 msgid "Total Assets"
 msgstr "कुल संपत्ति"
 
-#: erpnext/assets/dashboard_fixtures.py:158
-msgid "Total Assets"
-msgstr "कुल संपत्ति"
-
 #. Label of the total_billable_amount (Currency) field in DocType 'Timesheet'
 #: erpnext/projects/doctype/timesheet/timesheet.json:221
 msgid "Total Billable Amount"
@@ -69987,10 +69972,6 @@ msgstr "exchangerate.host"
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:193
 msgid "fieldname"
 msgstr "फ़ील्ड नाम"
-
-#: erpnext/setup/doctype/item_group/item_group.py:49
-msgid "for tax category {0}"
-msgstr ""
 
 #. Option for the 'Service Provider' (Select) field in DocType 'Currency
 #. Exchange Settings'

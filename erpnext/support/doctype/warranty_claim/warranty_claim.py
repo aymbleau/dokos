@@ -4,7 +4,6 @@
 
 import frappe
 from frappe import _, session
-from frappe.model.document import Document
 from frappe.utils import escape_html, getdate, now_datetime
 
 from erpnext.utilities.transaction_base import TransactionBase

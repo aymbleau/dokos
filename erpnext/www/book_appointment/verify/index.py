@@ -18,3 +18,16 @@ def get_context(context):
 	else:
 		context.success = False
 		return context
+
+	verify_appointment(appointment)
+	# GET requests are rolled back at the end of the request unless this flag is set
+	frappe.local.flags.commit = True
+	context.success = True
+	return context
+
+
+def verify_appointment(appointment):
+	# the signed link is the authorization for the Guest visitor
+	appointment.email_verified = True
+	appointment.status = "Open"
+	appointment.save(ignore_permissions=True)

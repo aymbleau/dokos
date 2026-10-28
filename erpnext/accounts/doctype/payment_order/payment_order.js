@@ -13,16 +13,6 @@ frappe.ui.form.on("Payment Order", {
 			};
 		});
 
-		frm.set_query("bank_account", "references", function (doc, cdt, cdn) {
-			const row = locals[cdt][cdn];
-			return {
-				filters: {
-					party_type: "Supplier",
-					party: row.supplier,
-				},
-			};
-		});
-
 		frm.set_df_property("references", "cannot_add_rows", true);
 	},
 	company: function (frm) {

@@ -45,8 +45,7 @@ class TestChartofAccountsImporter(ERPNextTestSuite):
 		user = make_fenced_user("coa-import-manager@example.com", ["Accounts Manager"])
 
 		with self.set_user(user):
-			# @dokos: dokos grants Accounts Manager delete on Purchase Taxes and Charges Template,
-			# so upstream's "cannot delete" precondition does not hold here.
+			self.assertFalse(frappe.has_permission("Purchase Taxes and Charges Template", "delete"))
 			self.assertTrue(frappe.has_permission("Company", "write", company.name))
 			validate_company(company.name)
 			unset_existing_data(company.name)

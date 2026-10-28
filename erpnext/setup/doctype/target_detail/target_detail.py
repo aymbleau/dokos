@@ -11,6 +11,8 @@ from frappe.utils import flt
 class TargetDetail(Document):
 	pass
 
+	pass
+
 
 def validate_targets(targets):
 	seen = set()

@@ -337,6 +337,10 @@ msgstr "crwdns219807:0{0}crwdne219807:0"
 msgid "'Update Stock' cannot be checked for fixed asset sale"
 msgstr "crwdns62500:0crwdne62500:0"
 
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:112
+msgid "'Verification Link Expiry Duration' must be between 15 to 60 minutes."
+msgstr "crwdns241067:0crwdne241067:0"
+
 #: erpnext/accounts/doctype/bank_account/bank_account.py:89
 #, python-brace-format
 msgid "'{0}' account is already used by {1}. Use another account."
@@ -558,6 +562,10 @@ msgstr "crwdns206827:0crwdne206827:0"
 msgid "1 raw material"
 msgstr "crwdns287623:0crwdne287623:0"
 
+#: erpnext/manufacturing/doctype/bom/bom.js:228
+msgid "1 raw material"
+msgstr "crwdns287623:0crwdne287623:0"
+
 #. Option for the 'No of Employees' (Select) field in DocType 'Lead'
 #. Option for the 'No of Employees' (Select) field in DocType 'Opportunity'
 #. Option for the 'No. of Employees' (Select) field in DocType 'Prospect'
@@ -615,7 +623,7 @@ msgstr "crwdns132146:0crwdne132146:0"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:113
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:361
 msgid "30 - 60 Days"
-msgstr "crwdns148572:0crwdne148572:0"
+msgstr "crwdns219887:0crwdne219887:0"
 
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:134
 msgid "30-60"
@@ -1999,6 +2007,10 @@ msgstr "crwdns199134:0crwdne199134:0"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json:1462
 msgid "Account for Change Amount"
 msgstr "crwdns132264:0crwdne132264:0"
+
+#: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.js:65
+msgid "Account for Return Entries"
+msgstr "crwdns287629:0crwdne287629:0"
 
 #: erpnext/selling/report/sales_partner_transaction_summary/sales_partner_transaction_summary.js:65
 msgid "Account for Return Entries"
@@ -3569,6 +3581,11 @@ msgstr "crwdns132372:0crwdne132372:0"
 msgid "Add to Transit cannot be enabled on the standard Stock Entry Type {0}. Create a separate Stock Entry Type for transit transfers."
 msgstr "crwdns287633:0{0}crwdne287633:0"
 
+#: erpnext/stock/doctype/stock_entry_type/stock_entry_type.py:59
+#, python-brace-format
+msgid "Add to Transit cannot be enabled on the standard Stock Entry Type {0}. Create a separate Stock Entry Type for transit transfers."
+msgstr "crwdns287633:0{0}crwdne287633:0"
+
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:178
 msgid "Add vouchers to generate preview."
 msgstr "crwdns164142:0crwdne164142:0"
@@ -3599,7 +3616,7 @@ msgstr "crwdns220577:0{1}crwdnd220577:0{0}crwdne220577:0"
 
 #: erpnext/crm/doctype/lead/lead.js:81
 msgid "Adding Lead to Prospect..."
-msgstr "crwdns63556:0crwdne63556:0"
+msgstr "crwdns220579:0crwdne220579:0"
 
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:451
 msgid "Additional"
@@ -4077,6 +4094,10 @@ msgstr "crwdns276133:0crwdne276133:0"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:716
 msgid "Adjustment based on Purchase Invoice rate"
 msgstr "crwdns63816:0crwdne63816:0"
+
+#: erpnext/accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:849
+msgid "Adjustment during the period"
+msgstr "crwdns287635:0crwdne287635:0"
 
 #: erpnext/accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:849
 msgid "Adjustment during the period"
@@ -5305,6 +5326,14 @@ msgstr "crwdns64224:0crwdne64224:0"
 msgid "Allowed Users"
 msgstr "crwdns205531:0crwdne205531:0"
 
+#: erpnext/crm/doctype/crm_settings/crm_settings.py:59
+msgid "Allowed Users is not required as Frappe CRM is already installed on the site."
+msgstr "crwdns221027:0crwdne221027:0"
+
+#: erpnext/crm/doctype/crm_settings/crm_settings.js:17
+msgid "Allowed Users is required for data synchronization from remote Frappe CRM site."
+msgstr "crwdns221029:0crwdne221029:0"
+
 #: erpnext/accounts/doctype/party_link/party_link.py:28
 msgid "Allowed primary roles are 'Customer' and 'Supplier'. Please select one of these roles only."
 msgstr "crwdns64230:0crwdne64230:0"
@@ -6524,10 +6553,6 @@ msgstr "crwdns111624:0{0}crwdne111624:0"
 #, python-brace-format
 msgid "As there are sufficient raw materials, Material Request is not required for Warehouse {0}."
 msgstr "crwdns64810:0{0}crwdne64810:0"
-
-#: erpnext/stock/doctype/stock_settings/stock_settings.py:250
-msgid "As there is reserved stock, you cannot disable {0}."
-msgstr "crwdns205539:0{0}crwdne205539:0"
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:221
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:233
@@ -7878,6 +7903,10 @@ msgstr "crwdns65326:0crwdne65326:0"
 msgid "Average Commission Rate"
 msgstr "crwdns287639:0crwdne287639:0"
 
+#: erpnext/accounts/report/sales_partners_commission/sales_partners_commission.py:100
+msgid "Average Commission Rate"
+msgstr "crwdns287639:0crwdne287639:0"
+
 #: erpnext/projects/report/project_summary/project_summary.py:133
 msgid "Average Completion"
 msgstr "crwdns65328:0crwdne65328:0"
@@ -8134,7 +8163,7 @@ msgstr "crwdns65418:0crwdne65418:0"
 #: erpnext/stock/doctype/stock_entry/stock_entry.json:282
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json:389
 msgid "BOM No"
-msgstr "crwdns65420:0crwdne65420:0"
+msgstr "crwdns221827:0crwdne221827:0"
 
 #. Description of the 'BOM No' (Link) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json:385
@@ -8303,6 +8332,11 @@ msgstr "crwdns287643:0{0}crwdnd287643:0{1}crwdne287643:0"
 #, python-brace-format
 msgid "BOM {0} must be active"
 msgstr "crwdns65494:0{0}crwdne65494:0"
+
+#: erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py:64
+#, python-brace-format
+msgid "BOM {0} must be active and submitted."
+msgstr "crwdns287645:0{0}crwdne287645:0"
 
 #: erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.py:64
 #, python-brace-format
@@ -8641,6 +8675,27 @@ msgstr "crwdns65612:0crwdne65612:0"
 #: erpnext/accounts/workspace/accounting/accounting.json:539
 msgid "Bank Account Type"
 msgstr "crwdns65614:0crwdne65614:0"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py:143
+#, python-brace-format
+msgid "Bank Account {0} does not belong to Company {1}"
+msgstr "crwdns287647:0{0}crwdnd287647:0{1}crwdne287647:0"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py:154
+#, python-brace-format
+msgid "Bank Account {0} does not belong to {1} {2}"
+msgstr "crwdns287649:0{0}crwdnd287649:0{1}crwdnd287649:0{2}crwdne287649:0"
+
+#: erpnext/accounts/doctype/payment_order/payment_order.py:79
+#: erpnext/accounts/doctype/payment_request/payment_request.py:138
+#, python-brace-format
+msgid "Bank Account {0} is missing or disabled"
+msgstr "crwdns287651:0{0}crwdne287651:0"
+
+#: erpnext/accounts/doctype/payment_order/payment_order.py:83
+#, python-brace-format
+msgid "Bank Account {0} must be a company account belonging to {1}"
+msgstr "crwdns287653:0{0}crwdnd287653:0{1}crwdne287653:0"
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:143
 #, python-brace-format
@@ -9338,6 +9393,10 @@ msgstr "crwdns65868:0crwdne65868:0"
 msgid "Batch Size cannot be negative."
 msgstr "crwdns287655:0crwdne287655:0"
 
+#: erpnext/manufacturing/doctype/work_order/work_order.py:1833
+msgid "Batch Size cannot be negative."
+msgstr "crwdns287655:0crwdne287655:0"
+
 #. Name of a list layout for Item
 #: erpnext/stock/doctype/item/list_filter/item_batch_tracked.json:6
 msgid "Batch Tracked"
@@ -9848,6 +9907,21 @@ msgstr "crwdns66050:0crwdne66050:0"
 #: erpnext/selling/doctype/sales_order_item/sales_order_item.json:634
 msgid "Blanket Order Rate"
 msgstr "crwdns133028:0crwdne133028:0"
+
+#: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:125
+#, python-brace-format
+msgid "Blanket Order {0} is a {1} order and cannot be used on a {2}"
+msgstr "crwdns287659:0{0}crwdnd287659:0{1}crwdnd287659:0{2}crwdne287659:0"
+
+#: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:132
+#, python-brace-format
+msgid "Blanket Order {0} is for {1}, not {2}"
+msgstr "crwdns287661:0{0}crwdnd287661:0{1}crwdnd287661:0{2}crwdne287661:0"
+
+#: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:141
+#, python-brace-format
+msgid "Blanket Order {0} is in {1}, not {2}"
+msgstr "crwdns287663:0{0}crwdnd287663:0{1}crwdnd287663:0{2}crwdne287663:0"
 
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:125
 #, python-brace-format
@@ -10748,6 +10822,11 @@ msgstr "crwdns133118:0crwdne133118:0"
 msgid "Call Type {0} is not submitted."
 msgstr "crwdns287665:0{0}crwdne287665:0"
 
+#: erpnext/telephony/doctype/call_log/call_log.py:188
+#, python-brace-format
+msgid "Call Type {0} is not submitted."
+msgstr "crwdns287665:0{0}crwdne287665:0"
+
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Calorie (Food)"
@@ -10879,7 +10958,7 @@ msgstr "crwdns287011:0{0}crwdne287011:0"
 #: erpnext/support/doctype/warranty_claim/warranty_claim.py:121
 #, python-brace-format
 msgid "Cancel Material Visit {0} before cancelling this Warranty Claim"
-msgstr "crwdns66414:0{0}crwdne66414:0"
+msgstr "crwdns222647:0{0}crwdne222647:0"
 
 #: erpnext/stock/report/stock_ledger_entries_of_cancelled_vouchers/stock_ledger_entries_of_cancelled_vouchers.js:54
 msgid "Cancel Stock Ledger Entries"
@@ -10895,11 +10974,6 @@ msgstr "crwdns66418:0crwdne66418:0"
 msgid "Cancel Subscription After Grace Period"
 msgstr "crwdns133128:0crwdne133128:0"
 
-#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
-#: erpnext/accounts/doctype/subscription/subscription.json
-msgid "Cancel When Period Ends"
-msgstr "crwdns202691:0crwdne202691:0"
-
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -10908,6 +10982,10 @@ msgstr "crwdns133130:0crwdne133130:0"
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1908
 msgid "Cancelled Job Card cannot be processed."
 msgstr "crwdns202693:0crwdne202693:0"
+
+#: erpnext/controllers/accounts_controller.py:604
+msgid "Cancelled transactions cannot be deleted when Immutable Ledger is enabled."
+msgstr "crwdns287013:0crwdne287013:0"
 
 #: erpnext/controllers/accounts_controller.py:604
 msgid "Cancelled transactions cannot be deleted when Immutable Ledger is enabled."
@@ -10925,6 +11003,11 @@ msgstr "crwdns222661:0crwdne222661:0"
 #: erpnext/setup/doctype/company/company.py:232
 msgid "Cannot Change Inventory Account Setting"
 msgstr "crwdns160598:0crwdne160598:0"
+
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:189
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1264
+msgid "Cannot Combine Orders"
+msgstr "crwdns287667:0crwdne287667:0"
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:189
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1264
@@ -10965,6 +11048,16 @@ msgstr "crwdns287669:0{0}crwdnd287669:0{1}crwdne287669:0"
 msgid "Cannot add an open task under completed Parent Task {0}."
 msgstr "crwdns287015:0{0}crwdne287015:0"
 
+#: erpnext/manufacturing/doctype/bom/bom.py:1411
+#, python-brace-format
+msgid "Cannot activate BOM {0} because sub-assembly BOMs {1} are not active"
+msgstr "crwdns287669:0{0}crwdnd287669:0{1}crwdne287669:0"
+
+#: erpnext/projects/doctype/task/task.py:311
+#, python-brace-format
+msgid "Cannot add an open task under completed Parent Task {0}."
+msgstr "crwdns287015:0{0}crwdne287015:0"
+
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:205
 #, python-brace-format
 msgid "Cannot add child table {0} to deletion list. Child tables are automatically deleted with their parent DocTypes."
@@ -10978,6 +11071,15 @@ msgstr "crwdns66530:0{0}crwdnd66530:0{1}crwdne66530:0"
 #: erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py:1371
 msgid "Cannot apply TDS against multiple parties in one entry"
 msgstr "crwdns66532:0crwdne66532:0"
+
+#: erpnext/public/js/utils/party.js:238 erpnext/public/js/utils/party.js:247
+#: erpnext/public/js/utils/party.js:259
+msgid "Cannot apply taxes"
+msgstr "crwdns267781:0crwdne267781:0"
+
+#: erpnext/public/js/utils/party.js:188 erpnext/public/js/utils/party.js:200
+msgid "Cannot apply taxes from this address"
+msgstr "crwdns267783:0crwdne267783:0"
 
 #: erpnext/stock/doctype/item/item.py:422
 msgid "Cannot be a fixed asset item as Stock Ledger is created."
@@ -11096,6 +11198,11 @@ msgstr "crwdns202695:0{0}crwdnd202695:0{1}crwdnd202695:0{2}crwdne202695:0"
 msgid "Cannot create Intercompany {0}. All items in the source {1} have already been fully ordered. Please check the existing linked {2}s."
 msgstr "crwdns287017:0{0}crwdnd287017:0{1}crwdnd287017:0{2}crwdne287017:0"
 
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:3017
+#, python-brace-format
+msgid "Cannot create Intercompany {0}. All items in the source {1} have already been fully ordered. Please check the existing linked {2}s."
+msgstr "crwdns287017:0{0}crwdnd287017:0{1}crwdnd287017:0{2}crwdne287017:0"
+
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1110
 #, python-brace-format
 msgid "Cannot create Material Request for item {0} in group warehouse {1}."
@@ -11124,10 +11231,6 @@ msgstr "crwdns66574:0{0}crwdne66574:0"
 #, python-brace-format
 msgid "Cannot create accounting entries against disabled accounts: {0}"
 msgstr "crwdns66576:0{0}crwdne66576:0"
-
-#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:146
-msgid "Cannot create more Subcontracting Orders against the Purchase Order {0}."
-msgstr "crwdns205577:0{0}crwdne205577:0"
 
 #: erpnext/controllers/accounts_controller.py:1251
 #, python-brace-format
@@ -11278,10 +11381,6 @@ msgstr "crwdns164156:0{0}crwdnd164156:0{1}crwdnd164156:0{2}crwdnd164156:0{3}crwd
 msgid "Cannot optimize route as the driver address is missing."
 msgstr "crwdns205579:0crwdne205579:0"
 
-#: erpnext/stock/stock_ledger.py:90
-msgid "Cannot post Standard Cost item {0} on {1}: it is before {2}, the effective date of its latest Standard Valuation Rate {3}."
-msgstr "crwdns206863:0{0}crwdnd206863:0{1}crwdnd206863:0{2}crwdnd206863:0{3}crwdne206863:0"
-
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:686
 #, python-brace-format
 msgid "Cannot plan {0} {1} of Item {2} against Sales Order {3}. Only {4} {1} is left to plan."
@@ -11305,6 +11404,16 @@ msgstr "crwdns163930:0crwdne163930:0"
 #: erpnext/public/js/controllers/accounts.js:117
 msgid "Cannot refer row number greater than or equal to current row number for this Charge type"
 msgstr "crwdns66602:0crwdne66602:0"
+
+#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:240
+#, python-brace-format
+msgid "Cannot regenerate Stock Closing Entry {0} because the later Stock Closing Entry {1} is built on it. Cancel {1} first."
+msgstr "crwdns287025:0{0}crwdnd287025:0{1}crwdnd287025:0{1}crwdne287025:0"
+
+#: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py:238
+#, python-brace-format
+msgid "Cannot repost item valuation from {0} because {1} {2} falls in the closed Accounting Period {3}"
+msgstr "crwdns287679:0{0}crwdnd287679:0{1}crwdnd287679:0{2}crwdnd287679:0{3}crwdne287679:0"
 
 #: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:240
 #, python-brace-format
@@ -11346,6 +11455,10 @@ msgstr "crwdns66608:0crwdne66608:0"
 msgid "Cannot set Project to Completed"
 msgstr "crwdns287027:0crwdne287027:0"
 
+#: erpnext/projects/doctype/project/project.py:339
+msgid "Cannot set Project to Completed"
+msgstr "crwdns287027:0crwdne287027:0"
+
 #: erpnext/selling/doctype/quotation/quotation.py:296
 msgid "Cannot set as Lost as Sales Order is made."
 msgstr "crwdns66610:0crwdne66610:0"
@@ -11375,6 +11488,16 @@ msgstr "crwdns200967:0crwdne200967:0"
 #, python-brace-format
 msgid "Cannot set the field <b>{0}</b> for copying in variants"
 msgstr "crwdns66620:0{0}crwdne66620:0"
+
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:1017
+#, python-brace-format
+msgid "Cannot set the status of a Purchase Order to {0}."
+msgstr "crwdns287029:0{0}crwdne287029:0"
+
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:718
+#, python-brace-format
+msgid "Cannot set the status of a Subcontracting Order to {0}."
+msgstr "crwdns287681:0{0}crwdne287681:0"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:1017
 #, python-brace-format
@@ -11680,10 +11803,6 @@ msgstr "crwdns154762:0crwdne154762:0"
 msgid "Category Details"
 msgstr "crwdns133166:0crwdne133166:0"
 
-#: erpnext/assets/dashboard_fixtures.py:93
-msgid "Category-wise Asset Value"
-msgstr "crwdns66722:0crwdne66722:0"
-
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:300
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.py:158
 msgid "Caution"
@@ -11745,6 +11864,10 @@ msgstr "crwdns133174:0crwdne133174:0"
 #: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.json:85
 msgid "Certificate Limit"
 msgstr "crwdns133176:0crwdne133176:0"
+
+#: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py:80
+msgid "Certificate Limit must be greater than 0"
+msgstr "crwdns287683:0crwdne287683:0"
 
 #: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py:80
 msgid "Certificate Limit must be greater than 0"
@@ -11887,7 +12010,7 @@ msgstr "crwdns133196:0crwdne133196:0"
 #. Label of the chart_tree (HTML) field in DocType 'Chart of Accounts Importer'
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json:41
 msgid "Chart Tree"
-msgstr "crwdns133198:0crwdne133198:0"
+msgstr "crwdns222977:0crwdne222977:0"
 
 #. Name of a DocType
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.json:58
@@ -11914,6 +12037,10 @@ msgstr "crwdns133200:0crwdne133200:0"
 #: erpnext/stock/doctype/item_reorder/item_reorder.json:24
 msgid "Check Availability in Warehouse"
 msgstr "crwdns161992:0crwdne161992:0"
+
+#: erpnext/support/doctype/warranty_claim/warranty_claim.py:94
+msgid "Check Serial No"
+msgstr "crwdns287685:0crwdne287685:0"
 
 #: erpnext/support/doctype/warranty_claim/warranty_claim.py:94
 msgid "Check Serial No"
@@ -12164,6 +12291,11 @@ msgstr "crwdns267787:0{0}crwdne267787:0"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json:1625
 msgid "Claimed Landed Cost Amount (Company Currency)"
 msgstr "crwdns157196:0crwdne157196:0"
+
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:479
+#, python-brace-format
+msgid "Claimed amount {0} for Vendor Invoice {1} exceeds its unclaimed amount {2}"
+msgstr "crwdns287687:0{0}crwdnd287687:0{1}crwdnd287687:0{2}crwdne287687:0"
 
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:479
 #, python-brace-format
@@ -13358,6 +13490,16 @@ msgstr "crwdns287689:0{0}crwdne287689:0"
 msgid "Company cannot be changed for Warehouse {0} as it has stock transactions"
 msgstr "crwdns287691:0{0}crwdne287691:0"
 
+#: erpnext/stock/doctype/warehouse/warehouse.py:139
+#, python-brace-format
+msgid "Company cannot be changed for Warehouse {0} as it has child warehouses"
+msgstr "crwdns287689:0{0}crwdne287689:0"
+
+#: erpnext/stock/doctype/warehouse/warehouse.py:132
+#, python-brace-format
+msgid "Company cannot be changed for Warehouse {0} as it has stock transactions"
+msgstr "crwdns287691:0{0}crwdne287691:0"
+
 #: erpnext/accounts/doctype/cost_center/cost_center.py:49
 msgid "Company cannot be changed for an existing Cost Center"
 msgstr "crwdns276265:0crwdne276265:0"
@@ -13460,10 +13602,6 @@ msgstr "crwdns67444:0{0}crwdne67444:0"
 #: erpnext/setup/setup_wizard/operations/taxes_setup.py:14
 msgid "Company {0} does not exist yet. Taxes setup aborted."
 msgstr "crwdns205593:0{0}crwdne205593:0"
-
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:579
-msgid "Company {0} does not match with POS Profile Company {1}"
-msgstr "crwdns205595:0{0}crwdnd205595:0{1}crwdne205595:0"
 
 #: erpnext/accounts/utils.py:1590
 #, python-brace-format
@@ -13907,6 +14045,22 @@ msgstr "crwdns287703:0crwdne287703:0"
 msgid "Consolidated Accounts Receivable Summary"
 msgstr "crwdns287705:0crwdne287705:0"
 
+#: erpnext/accounts/report/consolidated_accounts_payable_summary/consolidated_accounts_payable_summary.js:108
+msgid "Consolidated Accounts Payable"
+msgstr "crwdns287699:0crwdne287699:0"
+
+#: erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js:128
+msgid "Consolidated Accounts Payable Summary"
+msgstr "crwdns287701:0crwdne287701:0"
+
+#: erpnext/accounts/report/consolidated_accounts_receivable_summary/consolidated_accounts_receivable_summary.js:134
+msgid "Consolidated Accounts Receivable"
+msgstr "crwdns287703:0crwdne287703:0"
+
+#: erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js:159
+msgid "Consolidated Accounts Receivable Summary"
+msgstr "crwdns287705:0crwdne287705:0"
+
 #. Label of the consolidated_credit_note (Link) field in DocType 'POS Invoice
 #. Merge Log'
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json:83
@@ -14211,6 +14365,10 @@ msgstr "crwdns201019:0crwdne201019:0"
 msgid "Continue to Transfer"
 msgstr "crwdns287707:0crwdne287707:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:388
+msgid "Continue to Transfer"
+msgstr "crwdns287707:0crwdne287707:0"
+
 #. Option for the 'Entry Type' (Select) field in DocType 'Journal Entry'
 #. Option for the 'Journal Entry Type' (Select) field in DocType 'Journal Entry
 #. Template'
@@ -14387,6 +14545,10 @@ msgstr "crwdns67944:0crwdne67944:0"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json:118
 msgid "Conversion Rate"
 msgstr "crwdns67978:0crwdne67978:0"
+
+#: erpnext/accounts/doctype/dunning/dunning.py:98
+msgid "Conversion Rate must be greater than zero."
+msgstr "crwdns287709:0crwdne287709:0"
 
 #: erpnext/accounts/doctype/dunning/dunning.py:98
 msgid "Conversion Rate must be greater than zero."
@@ -16038,10 +16200,26 @@ msgstr "crwdns287035:0{0}crwdnd287035:0{1}crwdnd287035:0{2}crwdne287035:0"
 msgid "Currency of Price List {0} cannot be changed because it has {1} Item Prices in {2}. Create a new Price List for {3} instead."
 msgstr "crwdns287713:0{0}crwdnd287713:0{1}crwdnd287713:0{2}crwdnd287713:0{3}crwdne287713:0"
 
+#: erpnext/controllers/accounts_controller.py:1050
+#, python-brace-format
+msgid "Currency must be {0} to match {1} {2}"
+msgstr "crwdns287035:0{0}crwdnd287035:0{1}crwdnd287035:0{2}crwdne287035:0"
+
+#: erpnext/stock/doctype/price_list/price_list.py:79
+#, python-brace-format
+msgid "Currency of Price List {0} cannot be changed because it has {1} Item Prices in {2}. Create a new Price List for {3} instead."
+msgstr "crwdns287713:0{0}crwdnd287713:0{1}crwdnd287713:0{2}crwdnd287713:0{3}crwdne287713:0"
+
 #: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.py:146
 #, python-brace-format
 msgid "Currency of the Closing Account must be {0}"
 msgstr "crwdns68712:0{0}crwdne68712:0"
+
+#. Description of the 'Currency' (Link) field in DocType 'Opening Invoice
+#. Creation Tool Item'
+#: erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json:81
+msgid "Currency of the outstanding amount. Defaults to the Company currency."
+msgstr "crwdns287037:0crwdne287037:0"
 
 #. Description of the 'Currency' (Link) field in DocType 'Opening Invoice
 #. Creation Tool Item'
@@ -16917,6 +17095,11 @@ msgstr "crwdns69086:0{0}crwdnd69086:0{1}crwdne69086:0"
 msgid "Customer {0} does not match the customer of Maintenance Schedule {1}"
 msgstr "crwdns287039:0{0}crwdnd287039:0{1}crwdne287039:0"
 
+#: erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py:112
+#, python-brace-format
+msgid "Customer {0} does not match the customer of Maintenance Schedule {1}"
+msgstr "crwdns287039:0{0}crwdnd287039:0{1}crwdne287039:0"
+
 #. Label of the customer_item_code (Data) field in DocType 'POS Invoice Item'
 #. Label of the customer_item_code (Data) field in DocType 'Sales Invoice Item'
 #. Label of the customer_item_code (Data) field in DocType 'Quotation Item'
@@ -16991,6 +17174,10 @@ msgstr "crwdns133664:0crwdne133664:0"
 #: erpnext/workspace_sidebar/selling.json:539
 msgid "Customers Without Any Sales Transactions"
 msgstr "crwdns69122:0crwdne69122:0"
+
+#: erpnext/stock/doctype/delivery_trip/delivery_trip.py:533
+msgid "Customers can be notified only for a submitted Delivery Trip"
+msgstr "crwdns287717:0crwdne287717:0"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:533
 msgid "Customers can be notified only for a submitted Delivery Trip"
@@ -17228,6 +17415,11 @@ msgstr "crwdns69300:0crwdne69300:0"
 #: erpnext/accounts/report/inactive_sales_items/inactive_sales_items.js:34
 msgid "Days Since Last order"
 msgstr "crwdns69302:0crwdne69302:0"
+
+#: erpnext/selling/report/inactive_customers/inactive_customers.py:217
+#, python-brace-format
+msgid "Days Since Last {0}"
+msgstr "crwdns287041:0{0}crwdne287041:0"
 
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:217
 #, python-brace-format
@@ -17662,6 +17854,11 @@ msgstr "crwdns151672:0crwdne151672:0"
 msgid "Default Common Code {0} does not belong to Code List {1}"
 msgstr "crwdns287719:0{0}crwdnd287719:0{1}crwdne287719:0"
 
+#: erpnext/edi/doctype/code_list/code_list.py:44
+#, python-brace-format
+msgid "Default Common Code {0} does not belong to Code List {1}"
+msgstr "crwdns287719:0{0}crwdnd287719:0{1}crwdne287719:0"
+
 #. Label of the default_company (Link) field in DocType 'Global Defaults'
 #: erpnext/setup/doctype/global_defaults/global_defaults.json:26
 msgid "Default Company"
@@ -17753,6 +17950,11 @@ msgstr "crwdns133804:0crwdne133804:0"
 #: erpnext/stock/doctype/warehouse/warehouse.json:251
 msgid "Default In-Transit Warehouse"
 msgstr "crwdns133806:0crwdne133806:0"
+
+#: erpnext/stock/doctype/warehouse/warehouse.py:95
+#, python-brace-format
+msgid "Default In-Transit Warehouse {0} must be a Transit ledger warehouse of Company {1}"
+msgstr "crwdns287721:0{0}crwdnd287721:0{1}crwdne287721:0"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:95
 #, python-brace-format
@@ -17851,6 +18053,11 @@ msgstr "crwdns133830:0crwdne133830:0"
 #: erpnext/stock/doctype/item_default/item_default.json:65
 msgid "Default Price List"
 msgstr "crwdns133832:0crwdne133832:0"
+
+#: erpnext/stock/doctype/price_list/price_list.py:151
+#, python-brace-format
+msgid "Default Price List {0} is not applicable for {1}"
+msgstr "crwdns287723:0{0}crwdnd287723:0{1}crwdne287723:0"
 
 #: erpnext/stock/doctype/price_list/price_list.py:151
 #, python-brace-format
@@ -18322,23 +18529,6 @@ msgstr "crwdns201047:0crwdne201047:0"
 msgid "Deliver secondary Items"
 msgstr "crwdns200530:0crwdne200530:0"
 
-#. Option for the 'Status' (Select) field in DocType 'Purchase Order'
-#. Option for the 'Status' (Select) field in DocType 'Serial No'
-#. Option for the 'Tracking Status' (Select) field in DocType 'Shipment'
-#. Option for the 'Status' (Select) field in DocType 'Stock Reservation Entry'
-#. Option for the 'Status' (Select) field in DocType 'Subcontracting Inward
-#. Order'
-#: erpnext/buying/doctype/purchase_order/purchase_order.json
-#: erpnext/buying/doctype/purchase_order/purchase_order_list.js:20
-#: erpnext/controllers/website_list_for_contact.py:216
-#: erpnext/stock/doctype/serial_no/serial_no.json
-#: erpnext/stock/doctype/shipment/shipment.json
-#: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.json
-#: erpnext/stock/report/itemwise_recommended_reorder_level/itemwise_recommended_reorder_level.py:61
-#: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json
-msgid "Delivered"
-msgstr "crwdns69688:0crwdne69688:0"
-
 #: erpnext/stock/report/item_wise_consumption/item_wise_consumption.py:70
 msgid "Delivered Amount"
 msgstr "crwdns69698:0crwdne69698:0"
@@ -18583,6 +18773,11 @@ msgstr "crwdns69774:0crwdne69774:0"
 msgid "Delivery Note {0} is cancelled"
 msgstr "crwdns287725:0{0}crwdne287725:0"
 
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:1150
+#, python-brace-format
+msgid "Delivery Note {0} is cancelled"
+msgstr "crwdns287725:0{0}crwdne287725:0"
+
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1181
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:1015
 #, python-brace-format
@@ -18598,6 +18793,11 @@ msgstr "crwdns69776:0{0}crwdne69776:0"
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.js:76
 msgid "Delivery Notes"
 msgstr "crwdns69780:0crwdne69780:0"
+
+#: erpnext/stock/doctype/delivery_trip/delivery_trip.py:162
+#, python-brace-format
+msgid "Delivery Notes are already on another Delivery Trip: {0}"
+msgstr "crwdns287729:0{0}crwdne287729:0"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:162
 #, python-brace-format
@@ -18734,16 +18934,16 @@ msgstr "crwdns159818:0crwdne159818:0"
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:359
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:428
 msgid "Demand vs Supply"
-msgstr "crwdns159820:0crwdne159820:0"
+msgstr "crwdns224791:0crwdne224791:0"
 
 #. Label of the demo_company (Link) field in DocType 'Global Defaults'
 #: erpnext/setup/doctype/global_defaults/global_defaults.json:83
 msgid "Demo Company"
-msgstr "crwdns133936:0crwdne133936:0"
+msgstr "crwdns224795:0crwdne224795:0"
 
 #: erpnext/public/js/utils/demo.js:25
 msgid "Demo data cleared"
-msgstr "crwdns69812:0crwdne69812:0"
+msgstr "crwdns224799:0crwdne224799:0"
 
 #: erpnext/setup/setup_wizard/data/industry_type.txt:18
 msgid "Department Stores"
@@ -19182,6 +19382,10 @@ msgstr "crwdns276343:0crwdne276343:0"
 #: erpnext/stock/doctype/delivery_note/delivery_note.js:504
 msgid "Different 'Source Warehouse' and 'Target Warehouse' can be set for each row."
 msgstr "crwdns70186:0crwdne70186:0"
+
+#: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:499
+msgid "Different Customer"
+msgstr "crwdns287043:0crwdne287043:0"
 
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:499
 msgid "Different Customer"
@@ -19689,6 +19893,11 @@ msgstr "crwdns134028:0crwdne134028:0"
 msgid "Discounts Cannot Be Combined"
 msgstr "crwdns287045:0crwdne287045:0"
 
+#: erpnext/controllers/accounts_controller.py:3446
+#: erpnext/controllers/taxes_and_totals.py:261
+msgid "Discounts Cannot Be Combined"
+msgstr "crwdns287045:0crwdne287045:0"
+
 #. Description of the 'Is Recursive' (Check) field in DocType 'Pricing Rule'
 #. Description of the 'Is Recursive' (Check) field in DocType 'Promotional
 #. Scheme Product Discount'
@@ -19755,6 +19964,11 @@ msgstr "crwdns134036:0crwdne134036:0"
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json:1263
 msgid "Dispatch Address Template"
 msgstr "crwdns154770:0crwdne154770:0"
+
+#: erpnext/stock/doctype/delivery_settings/delivery_settings.py:33
+#, python-brace-format
+msgid "Dispatch Attachment {0} must be a Print Format for Delivery Note"
+msgstr "crwdns287735:0{0}crwdne287735:0"
 
 #: erpnext/stock/doctype/delivery_settings/delivery_settings.py:33
 #, python-brace-format
@@ -20011,7 +20225,7 @@ msgstr "crwdns70510:0crwdne70510:0"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:360
 msgid "Do you want to submit the material request"
-msgstr "crwdns70512:0crwdne70512:0"
+msgstr "crwdns225143:0crwdne225143:0"
 
 #: erpnext/selling/report/sales_partner_commission_summary/sales_partner_commission_summary.py:50
 #: erpnext/selling/report/sales_partner_commission_summary/test_sales_partner_commission_summary.py:22
@@ -20181,6 +20395,11 @@ msgstr "crwdns134106:0crwdne134106:0"
 msgid "Downtime overlaps with {0} for workstation {1}"
 msgstr "crwdns287737:0{0}crwdnd287737:0{1}crwdne287737:0"
 
+#: erpnext/manufacturing/doctype/downtime_entry/downtime_entry.py:66
+#, python-brace-format
+msgid "Downtime overlaps with {0} for workstation {1}"
+msgstr "crwdns287737:0{0}crwdnd287737:0{1}crwdne287737:0"
+
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:246
 msgid "Dr/Cr"
 msgstr "crwdns155370:0crwdne155370:0"
@@ -20225,7 +20444,7 @@ msgstr "crwdns202141:0crwdne202141:0"
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Dram"
-msgstr "crwdns112310:0crwdne112310:0"
+msgstr "crwdns225207:0crwdne225207:0"
 
 #. Label of the driver_address (Link) field in DocType 'Delivery Trip'
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.json:173
@@ -21053,7 +21272,7 @@ msgstr "crwdns199560:0{0}crwdne199560:0"
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:113
 #, python-brace-format
 msgid "Employee {0} does not belong to the company {1}"
-msgstr "crwdns159256:0{0}crwdnd159256:0{1}crwdne159256:0"
+msgstr "crwdns225469:0{0}crwdnd225469:0{1}crwdne225469:0"
 
 #: erpnext/setup/doctype/employee/employee.py:628
 #, python-brace-format
@@ -21063,6 +21282,10 @@ msgstr "crwdns197176:0{0}crwdne197176:0"
 #: erpnext/public/js/shop_floor/shop_floor.js:684
 msgid "Employees"
 msgstr "crwdns134198:0crwdne134198:0"
+
+#: erpnext/stock/doctype/batch/batch_list.js:16
+msgid "Empty"
+msgstr "crwdns287047:0crwdne287047:0"
 
 #: erpnext/stock/doctype/batch/batch_list.js:16
 msgid "Empty"
@@ -21120,6 +21343,10 @@ msgstr "crwdns71062:0crwdne71062:0"
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:432
 msgid "Enable Automatic Party Matching"
 msgstr "crwdns134204:0crwdne134204:0"
+
+#: erpnext/stock/doctype/item/item.py:351
+msgid "Enable Automatically Create New Batch when entering Opening Stock for a batched item."
+msgstr "crwdns287049:0crwdne287049:0"
 
 #: erpnext/stock/doctype/item/item.py:351
 msgid "Enable Automatically Create New Batch when entering Opening Stock for a batched item."
@@ -21747,7 +21974,7 @@ msgstr "crwdns104570:0crwdne104570:0"
 
 #: erpnext/telephony/doctype/call_log/call_log.py:236
 msgid "Error during caller information update"
-msgstr "crwdns71262:0crwdne71262:0"
+msgstr "crwdns225707:0crwdne225707:0"
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js:267
 #, python-brace-format
@@ -21823,6 +22050,11 @@ msgstr "crwdns134276:0crwdne134276:0"
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.js:87
 msgid "Even if there are multiple Pricing Rules with highest priority, then following internal priorities are applied:"
 msgstr "crwdns157460:0crwdne157460:0"
+
+#: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:179
+#, python-brace-format
+msgid "Every day from {0} to {1} is a holiday for Sales Person {2}."
+msgstr "crwdns287051:0{0}crwdnd287051:0{1}crwdnd287051:0{2}crwdne287051:0"
 
 #: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:179
 #, python-brace-format
@@ -21922,6 +22154,10 @@ msgstr "crwdns204355:0crwdne204355:0"
 #: erpnext/manufacturing/report/work_order_consumed_materials/work_order_consumed_materials.js:55
 msgid "Excess Materials Consumed"
 msgstr "crwdns71302:0crwdne71302:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1282
+msgid "Excess Return"
+msgstr "crwdns287743:0crwdne287743:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1282
 msgid "Excess Return"
@@ -22031,6 +22267,10 @@ msgstr "crwdns71320:0{0}crwdne71320:0"
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json:483
 msgid "Exchange Rate"
 msgstr "crwdns134294:0crwdne134294:0"
+
+#: erpnext/controllers/accounts_controller.py:1253
+msgid "Exchange Rate Not Found"
+msgstr "crwdns287053:0crwdne287053:0"
 
 #: erpnext/controllers/accounts_controller.py:1253
 msgid "Exchange Rate Not Found"
@@ -22535,7 +22775,7 @@ msgstr "crwdns159168:0crwdne159168:0"
 
 #: erpnext/setup/setup_wizard/operations/install_fixtures.py:271
 msgid "Extra Small"
-msgstr "crwdns71562:0crwdne71562:0"
+msgstr "crwdns225911:0crwdne225911:0"
 
 #: erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.js:22
 msgid "FG Items to Make"
@@ -23426,6 +23666,10 @@ msgstr "crwdns160608:0crwdne160608:0"
 msgid "Fix These Steps"
 msgstr "crwdns287745:0crwdne287745:0"
 
+#: erpnext/manufacturing/doctype/bom/bom.py:345
+msgid "Fix These Steps"
+msgstr "crwdns287745:0crwdne287745:0"
+
 #. Option for the 'Calculate Based On' (Select) field in DocType 'Shipping
 #. Rule'
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.json:99
@@ -23687,24 +23931,6 @@ msgstr "crwdns111742:0{0}crwdne111742:0"
 msgid "For Selling"
 msgstr "crwdns134468:0crwdne134468:0"
 
-#. Description of the 'Default Manufacturing Variance Account' (Link) field in
-#. DocType 'Company'
-#: erpnext/setup/doctype/company/company.json
-msgid "For Standard Cost items: the Manufacture/Repack consumed cost vs standard rate difference is booked here."
-msgstr "crwdns206901:0crwdne206901:0"
-
-#. Description of the 'Manufacturing Variance Account' (Link) field in DocType
-#. 'Item Default'
-#: erpnext/stock/doctype/item_default/item_default.json
-msgid "For Standard Cost items: the Manufacture/Repack consumed cost vs standard rate difference is booked here. Falls back to the Company's Default Manufacturing Variance Account."
-msgstr "crwdns206903:0crwdne206903:0"
-
-#. Description of the 'Purchase Price Variance Account' (Link) field in DocType
-#. 'Item Default'
-#: erpnext/stock/doctype/item_default/item_default.json
-msgid "For Standard Cost items: the purchase price vs standard rate difference is booked here. Falls back to the Company's Default Purchase Price Variance Account."
-msgstr "crwdns206905:0crwdne206905:0"
-
 #: erpnext/accounts/doctype/payment_order/payment_order.js:119
 msgid "For Supplier"
 msgstr "crwdns71970:0crwdne71970:0"
@@ -23789,7 +24015,7 @@ msgstr "crwdns226305:0{0}crwdnd226305:0{1}crwdnd226305:0{2}crwdne226305:0"
 #. in DocType 'Stock Reposting Settings'
 #: erpnext/stock/doctype/stock_reposting_settings/stock_reposting_settings.json:115
 msgid "For legacy serial nos, do not fetch incoming rate from serial no and calculate it based on the inward transaction"
-msgstr "crwdns201769:0crwdne201769:0"
+msgstr "crwdns226307:0crwdne226307:0"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:3562
 #, python-brace-format
@@ -23846,10 +24072,6 @@ msgstr "crwdns72006:0{0}crwdne72006:0"
 #: erpnext/stock/doctype/item_customer_detail/item_customer_detail.json:5
 msgid "For the convenience of customers, these codes can be used in print formats like Invoices and Delivery Notes"
 msgstr "crwdns111744:0crwdne111744:0"
-
-#: erpnext/stock/serial_batch_bundle.py:1234
-msgid "For the item {0}, the Available qty {1} is less than the Required Qty {2} in the warehouse {3}. Please add sufficient qty in the warehouse."
-msgstr "crwdns205645:0{0}crwdnd205645:0{1}crwdnd205645:0{2}crwdnd205645:0{3}crwdne205645:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1740
 #, python-brace-format
@@ -25409,6 +25631,11 @@ msgstr "crwdns72616:0crwdne72616:0"
 msgid "Group By Company"
 msgstr "crwdns287749:0crwdne287749:0"
 
+#: erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js:82
+#: erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js:103
+msgid "Group By Company"
+msgstr "crwdns287749:0crwdne287749:0"
+
 #: erpnext/accounts/report/accounts_receivable/accounts_receivable.js:151
 #: erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js:98
 msgid "Group By Customer"
@@ -26177,7 +26404,7 @@ msgstr "crwdns134778:0crwdne134778:0"
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Iches Of Water"
-msgstr "crwdns112396:0crwdne112396:0"
+msgstr "crwdns227031:0crwdne227031:0"
 
 #: erpnext/manufacturing/report/job_card_summary/job_card_summary.py:124
 #: erpnext/manufacturing/report/quality_inspection_summary/quality_inspection_summary.py:70
@@ -26848,7 +27075,7 @@ msgstr "crwdns134868:0crwdne134868:0"
 #. Ledger'
 #: erpnext/accounts/doctype/repost_payment_ledger/repost_payment_ledger.json:87
 msgid "Ignore Voucher Type filter and Select Vouchers Manually"
-msgstr "crwdns134870:0crwdne134870:0"
+msgstr "crwdns227251:0crwdne227251:0"
 
 #. Description of the 'Ignore Is Opening check for reporting' (Check) field in
 #. DocType 'Accounts Settings'
@@ -26860,6 +27087,10 @@ msgstr "crwdns152316:0crwdne152316:0"
 #, python-brace-format
 msgid "Image in the description has been removed. To disable this behavior, uncheck \"{0}\" in {1}."
 msgstr "crwdns195014:0{0}crwdnd195014:0{1}crwdne195014:0"
+
+#: erpnext/controllers/accounts_controller.py:605
+msgid "Immutable Ledger Enabled"
+msgstr "crwdns287055:0crwdne287055:0"
 
 #: erpnext/controllers/accounts_controller.py:605
 msgid "Immutable Ledger Enabled"
@@ -28227,6 +28458,10 @@ msgstr "crwdns73722:0crwdne73722:0"
 msgid "Invalid Company"
 msgstr "crwdns287057:0crwdne287057:0"
 
+#: erpnext/accounts/doctype/payment_request/payment_request.py:209
+msgid "Invalid Company"
+msgstr "crwdns287057:0crwdne287057:0"
+
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:227
 msgid "Invalid Company Field"
 msgstr "crwdns195022:0crwdne195022:0"
@@ -28374,6 +28609,10 @@ msgstr "crwdns73758:0crwdne73758:0"
 #: erpnext/manufacturing/doctype/bom/bom.py:1511
 msgid "Invalid Process Loss Configuration"
 msgstr "crwdns73760:0crwdne73760:0"
+
+#: erpnext/projects/doctype/task/task.py:299
+msgid "Invalid Project"
+msgstr "crwdns287061:0crwdne287061:0"
 
 #: erpnext/projects/doctype/task/task.py:299
 msgid "Invalid Project"
@@ -28568,10 +28807,6 @@ msgstr "crwdns157204:0crwdne157204:0"
 msgid "Invalid status group: {0}"
 msgstr "crwdns206925:0{0}crwdne206925:0"
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:1661
-msgid "Invalid subcontract order field: {0}"
-msgstr "crwdns204361:0{0}crwdne204361:0"
-
 #: erpnext/stock/dashboard/item_dashboard.py:83
 msgid "Invalid sort order"
 msgstr "crwdns276485:0crwdne276485:0"
@@ -28629,12 +28864,6 @@ msgstr "crwdns135028:0crwdne135028:0"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
-#: erpnext/stock/doctype/item_default/item_default.json
-msgid "Inventory Account"
-msgstr "crwdns202193:0crwdne202193:0"
-
-#. Label of the inventory_account_currency (Link) field in DocType 'Item
-#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "crwdns160612:0crwdne160612:0"
@@ -28659,6 +28888,11 @@ msgstr "crwdns73800:0crwdne73800:0"
 #: erpnext/stock/doctype/stock_closing_balance/stock_closing_balance.json:211
 msgid "Inventory Dimension key"
 msgstr "crwdns152036:0crwdne152036:0"
+
+#: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:96
+#, python-brace-format
+msgid "Inventory Dimension {0} cannot be deleted as stock transactions exist against it"
+msgstr "crwdns287753:0{0}crwdne287753:0"
 
 #: erpnext/stock/doctype/inventory_dimension/inventory_dimension.py:96
 #, python-brace-format
@@ -28853,6 +29087,10 @@ msgstr "crwdns242385:0crwdne242385:0"
 #: erpnext/accounts/report/customer_ledger_summary/customer_ledger_summary.py:194
 msgid "Invoiced Amount"
 msgstr "crwdns73870:0crwdne73870:0"
+
+#: erpnext/accounts/report/sales_partners_commission/sales_partners_commission.py:79
+msgid "Invoiced Amount (Excl. Tax)"
+msgstr "crwdns287755:0crwdne287755:0"
 
 #: erpnext/accounts/report/sales_partners_commission/sales_partners_commission.py:79
 msgid "Invoiced Amount (Excl. Tax)"
@@ -29079,7 +29317,7 @@ msgstr "crwdns151902:0crwdne151902:0"
 #. Label of the is_expandable (Check) field in DocType 'BOM Creator Item'
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json:88
 msgid "Is Expandable"
-msgstr "crwdns135098:0crwdne135098:0"
+msgstr "crwdns227933:0crwdne227933:0"
 
 #. Label of the is_finished_item (Check) field in DocType 'Stock Entry Detail'
 #: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json:576
@@ -30072,7 +30310,7 @@ msgstr "crwdns74420:0crwdne74420:0"
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.js:92
 msgid "Item Code > Item Group > Brand"
-msgstr "crwdns157472:0crwdne157472:0"
+msgstr "crwdns228103:0crwdne228103:0"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:522
 #, python-brace-format
@@ -31128,6 +31366,11 @@ msgstr "crwdns74846:0{0}crwdne74846:0"
 msgid "Item {0} is not a stock item."
 msgstr "crwdns287761:0{0}crwdne287761:0"
 
+#: erpnext/stock/doctype/putaway_rule/putaway_rule.py:79
+#, python-brace-format
+msgid "Item {0} is not a stock item."
+msgstr "crwdns287761:0{0}crwdne287761:0"
+
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1086
 #, python-brace-format
 msgid "Item {0} is not a subcontracted item"
@@ -31142,6 +31385,11 @@ msgstr "crwdns201783:0{0}crwdne201783:0"
 #, python-brace-format
 msgid "Item {0} is not active or end of life has been reached"
 msgstr "crwdns74848:0{0}crwdne74848:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1499
+#, python-brace-format
+msgid "Item {0} is not part of the BOM {1} and cannot be added to this disassembly."
+msgstr "crwdns287763:0{0}crwdnd287763:0{1}crwdne287763:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1499
 #, python-brace-format
@@ -31177,6 +31425,11 @@ msgstr "crwdns74858:0{0}crwdnd74858:0{1}crwdnd74858:0{2}crwdne74858:0"
 #, python-brace-format
 msgid "Item {0} not found."
 msgstr "crwdns74860:0{0}crwdne74860:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1507
+#, python-brace-format
+msgid "Item {0} quantity ({1} in stock UOM) does not match the BOM quantity {2}."
+msgstr "crwdns287765:0{0}crwdnd287765:0{1}crwdnd287765:0{2}crwdne287765:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1507
 #, python-brace-format
@@ -31370,6 +31623,11 @@ msgstr "crwdns135236:0crwdne135236:0"
 msgid "Items {0} are not Customer Provided Items"
 msgstr "crwdns287769:0{0}crwdne287769:0"
 
+#: erpnext/stock/doctype/material_request/material_request.py:331
+#, python-brace-format
+msgid "Items {0} are not Customer Provided Items"
+msgstr "crwdns287769:0{0}crwdne287769:0"
+
 #: erpnext/controllers/stock_controller.py:235
 #, python-brace-format
 msgid "Items {0} do not exist in the Item master."
@@ -31467,6 +31725,10 @@ msgstr "crwdns202731:0crwdne202731:0"
 #: erpnext/manufacturing/doctype/job_card_operation/job_card_operation.json:53
 msgid "Job Card Operation"
 msgstr "crwdns74992:0crwdne74992:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1255
+msgid "Job Card Required"
+msgstr "crwdns287771:0crwdne287771:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1255
 msgid "Job Card Required"
@@ -31615,14 +31877,6 @@ msgstr "crwdns142958:0crwdne142958:0"
 #, python-brace-format
 msgid "Job card {0} created"
 msgstr "crwdns75012:0{0}crwdne75012:0"
-
-#: erpnext/public/js/shop_floor/shop_floor.js:1039
-msgid "Job card {0} has been submitted."
-msgstr "crwdns206941:0{0}crwdne206941:0"
-
-#: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.js:106
-msgid "Job paused"
-msgstr "crwdns205667:0crwdne205667:0"
 
 #: erpnext/utilities/bulk_transaction.py:95
 #, python-brace-format
@@ -32061,6 +32315,12 @@ msgstr "crwdns201187:0crwdne201187:0"
 msgid "Last YouTube Update"
 msgstr "crwdns287783:0crwdne287783:0"
 
+#. Label of the last_youtube_update (Datetime) field in DocType 'Video
+#. Settings'
+#: erpnext/utilities/doctype/video_settings/video_settings.json:40
+msgid "Last YouTube Update"
+msgstr "crwdns287783:0crwdne287783:0"
+
 #: erpnext/setup/doctype/vehicle/vehicle.py:46
 msgid "Last carbon check date cannot be a future date"
 msgstr "crwdns75140:0crwdne75140:0"
@@ -32068,6 +32328,16 @@ msgstr "crwdns75140:0crwdne75140:0"
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:1037
 msgid "Last transacted"
 msgstr "crwdns151904:0crwdne151904:0"
+
+#: erpnext/selling/report/inactive_customers/inactive_customers.py:205
+#, python-brace-format
+msgid "Last {0} Amount"
+msgstr "crwdns287065:0{0}crwdne287065:0"
+
+#: erpnext/selling/report/inactive_customers/inactive_customers.py:211
+#, python-brace-format
+msgid "Last {0} Date"
+msgstr "crwdns287067:0{0}crwdne287067:0"
 
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:205
 #, python-brace-format
@@ -32704,7 +32974,7 @@ msgstr "crwdns75506:0crwdne75506:0"
 #: erpnext/selling/report/lost_quotations/lost_quotations.py:34
 #: erpnext/selling/workspace/selling/selling.json:132
 msgid "Lost Quotations"
-msgstr "crwdns75510:0crwdne75510:0"
+msgstr "crwdns228775:0crwdne228775:0"
 
 #. Label of the lost_reason (Data) field in DocType 'Opportunity Lost Reason'
 #: erpnext/crm/doctype/opportunity_lost_reason/opportunity_lost_reason.json:16
@@ -33263,6 +33533,10 @@ msgstr "crwdns75776:0{0}crwdne75776:0"
 #, python-brace-format
 msgid "Make {0} Variants"
 msgstr "crwdns75778:0{0}crwdne75778:0"
+
+#: erpnext/manufacturing/doctype/bom/bom.js:250
+msgid "Makes"
+msgstr "crwdns287785:0crwdne287785:0"
 
 #: erpnext/manufacturing/doctype/bom/bom.js:250
 msgid "Makes"
@@ -34237,7 +34511,7 @@ msgstr "crwdns195862:0crwdne195862:0"
 #: erpnext/controllers/subcontracting_controller.py:1667
 #, python-brace-format
 msgid "Materials are already received against the {0} {1}"
-msgstr "crwdns76174:0{0}crwdnd76174:0{1}crwdne76174:0"
+msgstr "crwdns229153:0{0}crwdnd229153:0{1}crwdne229153:0"
 
 #. Label of the max_amount (Currency) field in DocType 'Bank Transaction Rule'
 #. Label of the max_amount (Currency) field in DocType 'Promotional Scheme
@@ -34448,6 +34722,12 @@ msgstr "crwdns135540:0crwdne135540:0"
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:18
 msgid "Merge Progress"
 msgstr "crwdns76254:0crwdne76254:0"
+
+#. Description of the 'Merge similar Account Heads' (Check) field in DocType
+#. 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:405
+msgid "Merge rows with the same account head in the ledger for Journal Entries and Payment Entries only."
+msgstr "crwdns287069:0crwdne287069:0"
 
 #. Description of the 'Merge similar Account Heads' (Check) field in DocType
 #. 'Accounts Settings'
@@ -34866,6 +35146,10 @@ msgstr "crwdns202209:0crwdne202209:0"
 msgid "Missing Disassembly Item"
 msgstr "crwdns287791:0crwdne287791:0"
 
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1534
+msgid "Missing Disassembly Item"
+msgstr "crwdns287791:0crwdne287791:0"
+
 #: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:49
 msgid "Missing Filters"
 msgstr "crwdns157474:0crwdne157474:0"
@@ -34905,10 +35189,6 @@ msgstr "crwdns76368:0crwdne76368:0"
 #: erpnext/stock/doctype/pick_list/pick_list.py:206
 msgid "Missing Warehouse"
 msgstr "crwdns199156:0crwdne199156:0"
-
-#: erpnext/assets/doctype/asset_category/asset_category.py:157
-msgid "Missing account configuration for company <b>{0}</b>."
-msgstr "crwdns195868:0{0}crwdne195868:0"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:537
 msgid "Missing email template for dispatch. Please set one in Delivery Settings."
@@ -34994,6 +35274,11 @@ msgstr "crwdns76428:0crwdne76428:0"
 #: erpnext/accounts/doctype/mode_of_payment_account/mode_of_payment_account.json:33
 msgid "Mode of Payment Account"
 msgstr "crwdns76460:0crwdne76460:0"
+
+#: erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py:88
+#, python-brace-format
+msgid "Mode of Payment {0} is disabled."
+msgstr "crwdns287793:0{0}crwdne287793:0"
 
 #: erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py:88
 #, python-brace-format
@@ -35137,6 +35422,11 @@ msgstr "crwdns76610:0crwdne76610:0"
 msgid "Move Materials"
 msgstr "crwdns287795:0crwdne287795:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:291
+#: erpnext/manufacturing/doctype/job_card/job_card.js:836
+msgid "Move Materials"
+msgstr "crwdns287795:0crwdne287795:0"
+
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.js:252
 msgid "Move Stock"
 msgstr "crwdns111820:0crwdne111820:0"
@@ -35258,6 +35548,11 @@ msgstr "crwdns76642:0crwdne76642:0"
 msgid "Multiple {0} records match {1}. Please select the Party ID."
 msgstr "crwdns287071:0{0}crwdnd287071:0{1}crwdne287071:0"
 
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:202
+#, python-brace-format
+msgid "Multiple {0} records match {1}. Please select the Party ID."
+msgstr "crwdns287071:0{0}crwdnd287071:0{1}crwdne287071:0"
+
 #: erpnext/setup/setup_wizard/data/industry_type.txt:33
 msgid "Music"
 msgstr "crwdns143476:0crwdne143476:0"
@@ -35275,6 +35570,12 @@ msgstr "crwdns76644:0crwdne76644:0"
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.json:146
 msgid "Must be a publicly accessible Google Sheets URL and adding Bank Account column is necessary for importing via Google Sheets"
 msgstr "crwdns135622:0crwdne135622:0"
+
+#. Description of the 'Quantity' (Data) field in DocType 'Opening Invoice
+#. Creation Tool Item'
+#: erpnext/accounts/doctype/opening_invoice_creation_tool_item/opening_invoice_creation_tool_item.json:103
+msgid "Must be positive. If the unit rate would change the opening amount through rounding, the invoice uses quantity 1 and records this quantity in the description."
+msgstr "crwdns287073:0crwdne287073:0"
 
 #. Description of the 'Quantity' (Data) field in DocType 'Opening Invoice
 #. Creation Tool Item'
@@ -35776,6 +36077,11 @@ msgstr "crwdns76908:0crwdne76908:0"
 msgid "New BOM {0} must be submitted and active"
 msgstr "crwdns287799:0{0}crwdne287799:0"
 
+#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:99
+#, python-brace-format
+msgid "New BOM {0} must be submitted and active"
+msgstr "crwdns287799:0{0}crwdne287799:0"
+
 #. Label of the new_balance_in_account_currency (Currency) field in DocType
 #. 'Exchange Rate Revaluation Account'
 #: erpnext/accounts/doctype/exchange_rate_revaluation_account/exchange_rate_revaluation_account.json:125
@@ -35944,10 +36250,6 @@ msgstr "crwdns241193:0{0}crwdne241193:0"
 #: erpnext/accounts/doctype/subscription/subscription.json:208
 msgid "New invoices will be generated as per schedule even if current invoices are unpaid or past due date"
 msgstr "crwdns135684:0crwdne135684:0"
-
-#: erpnext/support/doctype/issue/issue.js:126
-msgid "New issue created: {0}"
-msgstr "crwdns205683:0{0}crwdne205683:0"
 
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.js:268
 msgid "New release date should be in the future"
@@ -36125,10 +36427,6 @@ msgstr "crwdns77046:0crwdne77046:0"
 msgid "No Permission"
 msgstr "crwdns77048:0crwdne77048:0"
 
-#: erpnext/accounts/bulk_payment.py:24
-msgid "No Purchase Invoices selected"
-msgstr "crwdns206965:0crwdne206965:0"
-
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:912
 msgid "No Purchase Orders were created"
 msgstr "crwdns152156:0crwdne152156:0"
@@ -36213,6 +36511,11 @@ msgstr "crwdns201223:0crwdne201223:0"
 #, python-brace-format
 msgid "No active BOM found for item {0}. Delivery by Serial No cannot be ensured"
 msgstr "crwdns77070:0{0}crwdne77070:0"
+
+#: erpnext/stock/doctype/material_request/material_request.py:704
+#, python-brace-format
+msgid "No active Subcontracting BOM found for Finished Good {0}. Please select the Service Item manually for these rows."
+msgstr "crwdns287077:0{0}crwdne287077:0"
 
 #: erpnext/stock/doctype/material_request/material_request.py:704
 #, python-brace-format
@@ -36494,6 +36797,10 @@ msgstr "crwdns77136:0crwdne77136:0"
 msgid "No raw materials"
 msgstr "crwdns287803:0crwdne287803:0"
 
+#: erpnext/manufacturing/doctype/bom/bom.js:224
+msgid "No raw materials"
+msgstr "crwdns287803:0crwdne287803:0"
+
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:1029
 msgid "No recent transactions found"
 msgstr "crwdns151908:0crwdne151908:0"
@@ -36591,10 +36898,6 @@ msgstr "crwdns77150:0crwdne77150:0"
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:815
 msgid "No vouchers found for this transaction"
 msgstr "crwdns201253:0crwdne201253:0"
-
-#: erpnext/stock/doctype/item/item.py:1782
-msgid "No warehouse found for company {0}. Please set a Default Warehouse in Item Defaults or Stock Settings."
-msgstr "crwdns204369:0{0}crwdne204369:0"
 
 #: erpnext/stock/doctype/item/item.py:1990
 #, python-brace-format
@@ -36714,6 +37017,10 @@ msgstr "crwdns135718:0crwdne135718:0"
 msgid "Not Enough Stock"
 msgstr "crwdns287805:0crwdne287805:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:362
+msgid "Not Enough Stock"
+msgstr "crwdns287805:0crwdne287805:0"
+
 #. Option for the 'Advance Payment Status' (Select) field in DocType 'Purchase
 #. Order'
 #: erpnext/buying/doctype/purchase_order/purchase_order.json:1232
@@ -36812,6 +37119,11 @@ msgstr "crwdns159890:0crwdne159890:0"
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1821
 msgid "Not permitted to read Job Card"
 msgstr "crwdns202223:0crwdne202223:0"
+
+#: erpnext/stock/doctype/delivery_trip/delivery_trip.py:505
+#, python-brace-format
+msgid "Not permitted to view Contact {0}"
+msgstr "crwdns287807:0{0}crwdne287807:0"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:505
 #, python-brace-format
@@ -36987,7 +37299,7 @@ msgstr "crwdns135746:0crwdne135746:0"
 
 #: erpnext/crm/report/prospects_engaged_but_not_converted/prospects_engaged_but_not_converted.js:14
 msgid "Number of Interaction"
-msgstr "crwdns77312:0crwdne77312:0"
+msgstr "crwdns230025:0crwdne230025:0"
 
 #. Label of the number_of_transactions (Int) field in DocType 'Bank Statement
 #. Import Log'
@@ -37043,6 +37355,15 @@ msgstr "crwdns77326:0crwdne77326:0"
 #: erpnext/accounts/doctype/cost_center/cost_center_tree.js:52
 msgid "Number of new Cost Center, it will be included in the cost center name as a prefix"
 msgstr "crwdns77328:0crwdne77328:0"
+
+#: erpnext/manufacturing/doctype/sales_forecast/sales_forecast.py:57
+msgid "Number of periods must be greater than zero"
+msgstr "crwdns287809:0crwdne287809:0"
+
+#: erpnext/selling/report/inactive_customers/inactive_customers.py:187
+#, python-brace-format
+msgid "Number of {0}s"
+msgstr "crwdns287079:0{0}crwdne287079:0"
 
 #: erpnext/manufacturing/doctype/sales_forecast/sales_forecast.py:57
 msgid "Number of periods must be greater than zero"
@@ -37373,6 +37694,34 @@ msgstr "crwdns287821:0crwdne287821:0"
 msgid "Only a submitted Work Order can be closed, stopped or resumed"
 msgstr "crwdns287823:0crwdne287823:0"
 
+#: erpnext/stock/doctype/delivery_note/delivery_note.py:1365
+msgid "Only a submitted Delivery Note can be closed or reopened"
+msgstr "crwdns287813:0crwdne287813:0"
+
+#: erpnext/buying/doctype/purchase_order/purchase_order.py:1021
+msgid "Only a submitted Purchase Order can be held, closed or re-opened."
+msgstr "crwdns287081:0crwdne287081:0"
+
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1725
+msgid "Only a submitted Purchase Receipt can be closed or reopened"
+msgstr "crwdns287815:0crwdne287815:0"
+
+#: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py:399
+msgid "Only a submitted Repost Item Valuation with status Failed can be restarted"
+msgstr "crwdns287817:0crwdne287817:0"
+
+#: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py:601
+msgid "Only a submitted Subcontracting Inward Order can be closed or re-opened."
+msgstr "crwdns287819:0crwdne287819:0"
+
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:725
+msgid "Only a submitted Subcontracting Order can be closed or re-opened."
+msgstr "crwdns287821:0crwdne287821:0"
+
+#: erpnext/manufacturing/doctype/work_order/work_order.py:3395
+msgid "Only a submitted Work Order can be closed, stopped or resumed"
+msgstr "crwdns287823:0crwdne287823:0"
+
 #. Description of the 'Posting Date inheritance for exchange gain / loss'
 #. (Select) field in DocType 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:540
@@ -37425,6 +37774,11 @@ msgstr "crwdns135812:0crwdne135812:0"
 #: erpnext/public/js/shop_floor/shop_floor.js:152
 msgid "Only show work orders that have job cards"
 msgstr "crwdns206983:0crwdne206983:0"
+
+#: erpnext/manufacturing/doctype/sales_forecast/sales_forecast.py:77
+#, python-brace-format
+msgid "Only stock items can be forecast: {0}"
+msgstr "crwdns287827:0{0}crwdne287827:0"
 
 #: erpnext/manufacturing/doctype/sales_forecast/sales_forecast.py:77
 #, python-brace-format
@@ -38049,6 +38403,10 @@ msgstr "crwdns135852:0crwdne135852:0"
 msgid "Operation Row"
 msgstr "crwdns287083:0crwdne287083:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:697
+msgid "Operation Row"
+msgstr "crwdns287083:0crwdne287083:0"
+
 #. Label of the operation_row_id (Int) field in DocType 'Job Card'
 #: erpnext/manufacturing/doctype/job_card/job_card.json:525
 msgid "Operation Row ID"
@@ -38057,7 +38415,7 @@ msgstr "crwdns135854:0crwdne135854:0"
 #. Label of the operation_row_id (Int) field in DocType 'Work Order Item'
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json:166
 msgid "Operation Row Id"
-msgstr "crwdns135856:0crwdne135856:0"
+msgstr "crwdns230307:0crwdne230307:0"
 
 #. Label of the time_in_mins (Float) field in DocType 'BOM Operation'
 #. Label of the time_in_mins (Float) field in DocType 'BOM Website Operation'
@@ -38082,7 +38440,7 @@ msgstr "crwdns135866:0crwdne135866:0"
 #. Description of the 'Fixed Time' (Check) field in DocType 'BOM Operation'
 #: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:105
 msgid "Operation time does not depend on quantity to produce"
-msgstr "crwdns135868:0crwdne135868:0"
+msgstr "crwdns230317:0crwdne230317:0"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1552
 #, python-brace-format
@@ -38513,6 +38871,11 @@ msgstr "crwdns135894:0crwdne135894:0"
 msgid "Original Quantity: {0}"
 msgstr "crwdns287089:0{0}crwdne287089:0"
 
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:248
+#, python-brace-format
+msgid "Original Quantity: {0}"
+msgstr "crwdns287089:0{0}crwdne287089:0"
+
 #. Label of the margin_details (Section Break) field in DocType 'Bank
 #. Guarantee'
 #. Label of the other_details (Section Break) field in DocType 'Production
@@ -38651,6 +39014,29 @@ msgstr "crwdns276671:0crwdne276671:0"
 #: erpnext/stock/report/stock_ledger/stock_ledger.py:395
 msgid "Outgoing Rate"
 msgstr "crwdns135908:0crwdne135908:0"
+
+#. Label of the finished_good (Link) field in DocType 'BOM Operation'
+#. Label of the finished_good (Link) field in DocType 'Work Order Operation'
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:215
+#: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json:263
+msgid "Output Item"
+msgstr "crwdns287835:0crwdne287835:0"
+
+#. Label of the bom_no (Link) field in DocType 'BOM Operation'
+#. Label of the bom_no (Link) field in DocType 'Work Order Operation'
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:226
+#: erpnext/manufacturing/doctype/work_order_operation/work_order_operation.json:251
+msgid "Output Item BOM"
+msgstr "crwdns287837:0crwdne287837:0"
+
+#: erpnext/manufacturing/doctype/bom/bom.js:234
+msgid "Output Item not set"
+msgstr "crwdns287839:0crwdne287839:0"
+
+#. Label of the finished_good_qty (Float) field in DocType 'BOM Operation'
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:236
+msgid "Output Qty"
+msgstr "crwdns287841:0crwdne287841:0"
 
 #. Label of the finished_good (Link) field in DocType 'BOM Operation'
 #. Label of the finished_good (Link) field in DocType 'Work Order Operation'
@@ -39720,6 +40106,11 @@ msgstr "crwdns78332:0{0}crwdne78332:0"
 msgid "Parent Task {0} is not in Project {1}. Pick a group task of the same project."
 msgstr "crwdns287091:0{0}crwdnd287091:0{1}crwdne287091:0"
 
+#: erpnext/projects/doctype/task/task.py:281
+#, python-brace-format
+msgid "Parent Task {0} is not in Project {1}. Pick a group task of the same project."
+msgstr "crwdns287091:0{0}crwdnd287091:0{1}crwdne287091:0"
+
 #: erpnext/projects/doctype/task/task.py:263
 #, python-brace-format
 msgid "Parent Task {0} must be a Group Task"
@@ -39740,6 +40131,16 @@ msgstr "crwdns136034:0crwdne136034:0"
 #: erpnext/stock/page/warehouse_capacity_summary/warehouse_capacity_summary.js:47
 msgid "Parent Warehouse"
 msgstr "crwdns78336:0crwdne78336:0"
+
+#: erpnext/stock/doctype/warehouse/warehouse.py:121
+#, python-brace-format
+msgid "Parent Warehouse {0} must be a group warehouse of Company {1}"
+msgstr "crwdns287845:0{0}crwdnd287845:0{1}crwdne287845:0"
+
+#: erpnext/manufacturing/doctype/sales_forecast/sales_forecast.py:50
+#, python-brace-format
+msgid "Parent Warehouse {0} must be a group warehouse of company {1}"
+msgstr "crwdns287847:0{0}crwdnd287847:0{1}crwdne287847:0"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:121
 #, python-brace-format
@@ -41183,6 +41584,11 @@ msgstr "crwdns78888:0crwdne78888:0"
 msgid "Pending Qty {0} cannot be more than the {1} left after the Total Completed Qty"
 msgstr "crwdns287849:0{0}crwdnd287849:0{1}crwdne287849:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.py:191
+#, python-brace-format
+msgid "Pending Qty {0} cannot be more than the {1} left after the Total Completed Qty"
+msgstr "crwdns287849:0{0}crwdnd287849:0{1}crwdne287849:0"
+
 #: erpnext/buying/report/subcontracted_item_to_be_received/subcontracted_item_to_be_received.py:55
 #: erpnext/buying/report/subcontracted_raw_materials_to_be_transferred/subcontracted_raw_materials_to_be_transferred.py:45
 #: erpnext/manufacturing/doctype/job_card/job_card.js:457
@@ -41669,6 +42075,11 @@ msgstr "crwdns136202:0crwdne136202:0"
 msgid "Pick a BOM to copy its raw materials into this step. Leave it empty to add the raw materials yourself with Add Raw Materials."
 msgstr "crwdns287851:0crwdne287851:0"
 
+#. Description of the 'Output Item BOM' (Link) field in DocType 'BOM Operation'
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:222
+msgid "Pick a BOM to copy its raw materials into this step. Leave it empty to add the raw materials yourself with Add Raw Materials."
+msgstr "crwdns287851:0crwdne287851:0"
+
 #: erpnext/stock/doctype/stock_entry/stock_entry.js:678
 msgid "Pick the finished good serial / batch each raw material went into. The Serial No and Batch Traceability report uses this mapping."
 msgstr "crwdns273135:0crwdne273135:0"
@@ -41710,6 +42121,10 @@ msgstr "crwdns136212:0crwdne136212:0"
 #: erpnext/stock/doctype/shipment/shipment.js:398
 msgid "Pickup Date cannot be before this day"
 msgstr "crwdns79082:0crwdne79082:0"
+
+#: erpnext/stock/doctype/shipment/shipment.py:126
+msgid "Pickup Date cannot be before today"
+msgstr "crwdns287853:0crwdne287853:0"
 
 #: erpnext/stock/doctype/shipment/shipment.py:126
 msgid "Pickup Date cannot be before today"
@@ -42192,10 +42607,6 @@ msgstr "crwdns79232:0{0}crwdne79232:0"
 msgid "Please click on 'Generate Schedule' to get schedule"
 msgstr "crwdns79234:0crwdne79234:0"
 
-#: erpnext/public/js/shop_floor/shop_floor.js:987
-msgid "Please complete every check before submitting the inspection."
-msgstr "crwdns206995:0crwdne206995:0"
-
 #: erpnext/manufacturing/doctype/job_card/job_card.js:60
 msgid "Please complete the job first before entering Pending Quantity"
 msgstr "crwdns201871:0crwdne201871:0"
@@ -42243,6 +42654,11 @@ msgstr "crwdns79250:0crwdne79250:0"
 #, python-brace-format
 msgid "Please create purchase receipt or purchase invoice for the item {0}"
 msgstr "crwdns79252:0{0}crwdne79252:0"
+
+#: erpnext/stock/doctype/item/item.py:810
+#, python-brace-format
+msgid "Please delete Item Lead Time {0}, before merging {1} into {2}"
+msgstr "crwdns287857:0{0}crwdnd287857:0{1}crwdnd287857:0{2}crwdne287857:0"
 
 #: erpnext/stock/doctype/item/item.py:810
 #, python-brace-format
@@ -42762,6 +43178,10 @@ msgstr "crwdns79450:0crwdne79450:0"
 msgid "Please select a Delivery Note"
 msgstr "crwdns79452:0crwdne79452:0"
 
+#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:81
+msgid "Please select a Holiday List to enable Appointment Scheduling."
+msgstr "crwdns241231:0crwdne241231:0"
+
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:201
 msgid "Please select a Subcontracting Purchase Order."
 msgstr "crwdns79454:0crwdne79454:0"
@@ -42861,10 +43281,6 @@ msgstr "crwdns201925:0crwdne201925:0"
 #: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:48
 msgid "Please select at least one filter: Item Code, Batch, or Serial No."
 msgstr "crwdns157478:0crwdne157478:0"
-
-#: erpnext/selling/doctype/sales_order/sales_order.js:1368
-msgid "Please select at least one item to continue"
-msgstr "crwdns205743:0crwdne205743:0"
 
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:624
 msgid "Please select at least one item to update delivered quantity."
@@ -44217,6 +44633,10 @@ msgstr "crwdns79964:0{0}crwdne79964:0"
 msgid "Price UOM"
 msgstr "crwdns287863:0crwdne287863:0"
 
+#: erpnext/stock/report/item_price_stock/item_price_stock.py:84
+msgid "Price UOM"
+msgstr "crwdns287863:0crwdne287863:0"
+
 #: erpnext/selling/page/point_of_sale/pos_controller.js:690
 msgid "Price is not set for the item."
 msgstr "crwdns79966:0crwdne79966:0"
@@ -44473,6 +44893,11 @@ msgstr "crwdns159260:0crwdne159260:0"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.py:130
 msgid "Print Format must be an enabled Report Print Format matching the selected Report."
 msgstr "crwdns159262:0crwdne159262:0"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py:194
+#, python-brace-format
+msgid "Print Format {0} is not valid for {1}"
+msgstr "crwdns287093:0{0}crwdnd287093:0{1}crwdne287093:0"
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:194
 #, python-brace-format
@@ -44823,6 +45248,15 @@ msgstr "crwdns80334:0crwdne80334:0"
 msgid "Produce an Item at Each Operation"
 msgstr "crwdns287865:0crwdne287865:0"
 
+#. Label of the track_semi_finished_goods (Check) field in DocType 'BOM'
+#. Label of the track_semi_finished_goods (Check) field in DocType 'Job Card'
+#. Label of the track_semi_finished_goods (Check) field in DocType 'Work Order'
+#: erpnext/manufacturing/doctype/bom/bom.json:649
+#: erpnext/manufacturing/doctype/job_card/job_card.json:604
+#: erpnext/manufacturing/doctype/work_order/work_order.json:617
+msgid "Produce an Item at Each Operation"
+msgstr "crwdns287865:0crwdne287865:0"
+
 #. Option for the 'Status' (Select) field in DocType 'Subcontracting Inward
 #. Order'
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.json:182
@@ -44986,7 +45420,7 @@ msgstr "crwdns80386:0crwdne80386:0"
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json:32
 #: erpnext/workspace_sidebar/manufacturing.json:297
 msgid "Production Analytics"
-msgstr "crwdns80388:0crwdne80388:0"
+msgstr "crwdns232337:0crwdne232337:0"
 
 #. Label of the production_item_tab (Tab Break) field in DocType 'BOM'
 #. Label of the item (Tab Break) field in DocType 'Work Order'
@@ -45105,6 +45539,11 @@ msgstr "crwdns80432:0crwdne80432:0"
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json:180
 msgid "Production Plan Summary"
 msgstr "crwdns80438:0crwdne80438:0"
+
+#: erpnext/manufacturing/doctype/production_plan/production_plan.py:920
+#, python-brace-format
+msgid "Production Plan {0} is {1}"
+msgstr "crwdns287867:0{0}crwdnd287867:0{1}crwdne287867:0"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:920
 #, python-brace-format
@@ -45292,6 +45731,11 @@ msgstr "crwdns80604:0crwdne80604:0"
 #: erpnext/projects/doctype/project_template_task/project_template_task.json:35
 msgid "Project Template Task"
 msgstr "crwdns80608:0crwdne80608:0"
+
+#: erpnext/projects/doctype/project/project.py:133
+#, python-brace-format
+msgid "Project Template {0} is disabled"
+msgstr "crwdns287097:0{0}crwdne287097:0"
 
 #: erpnext/projects/doctype/project/project.py:133
 #, python-brace-format
@@ -46190,6 +46634,11 @@ msgstr "crwdns80948:0{0}crwdne80948:0"
 msgid "Purchase Receipt {0} is already made against Subcontracting Receipt {1}"
 msgstr "crwdns287871:0{0}crwdnd287871:0{1}crwdne287871:0"
 
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1406
+#, python-brace-format
+msgid "Purchase Receipt {0} is already made against Subcontracting Receipt {1}"
+msgstr "crwdns287871:0{0}crwdnd287871:0{1}crwdne287871:0"
+
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:389
 #: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1563
 #, python-brace-format
@@ -46985,6 +47434,11 @@ msgstr "crwdns195190:0{0}crwdnd195190:0{1}crwdne195190:0"
 #, python-brace-format
 msgid "Quality Inspection {0} is rejected for the item: {1}"
 msgstr "crwdns195192:0{0}crwdnd195192:0{1}crwdne195192:0"
+
+#: erpnext/stock/doctype/quality_inspection/quality_inspection.py:257
+#, python-brace-format
+msgid "Quality Inspection {0} is used by {1} {2}. Cancel {2} first."
+msgstr "crwdns287875:0{0}crwdnd287875:0{1}crwdnd287875:0{2}crwdnd287875:0{2}crwdne287875:0"
 
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.py:257
 #, python-brace-format
@@ -47851,6 +48305,10 @@ msgstr "crwdns136558:0crwdne136558:0"
 msgid "Rate must be at least 0 and less than 100"
 msgstr "crwdns287877:0crwdne287877:0"
 
+#: erpnext/regional/doctype/lower_deduction_certificate/lower_deduction_certificate.py:78
+msgid "Rate must be at least 0 and less than 100"
+msgstr "crwdns287877:0crwdne287877:0"
+
 #: erpnext/controllers/accounts_controller.py:4804
 #, python-brace-format
 msgid "Rate of '{}' items cannot be changed"
@@ -48041,6 +48499,10 @@ msgstr "crwdns151698:0crwdne151698:0"
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:524
 msgid "Raw Materials Missing"
 msgstr "crwdns195054:0crwdne195054:0"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:241
+msgid "Raw Materials Not Moved"
+msgstr "crwdns287879:0crwdne287879:0"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:241
 msgid "Raw Materials Not Moved"
@@ -48307,6 +48769,11 @@ msgstr "crwdns136628:0crwdne136628:0"
 #: erpnext/stock/doctype/landed_cost_purchase_receipt/landed_cost_purchase_receipt.json:21
 msgid "Receipt Document Type"
 msgstr "crwdns136630:0crwdne136630:0"
+
+#: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:412
+#, python-brace-format
+msgid "Receipt Document Type {0} is not supported"
+msgstr "crwdns287883:0{0}crwdne287883:0"
 
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:412
 #, python-brace-format
@@ -48652,6 +49119,11 @@ msgstr "crwdns202273:0crwdne202273:0"
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:929
 msgid "Reconciling"
 msgstr "crwdns201365:0crwdne201365:0"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:113
+#: erpnext/manufacturing/doctype/job_card/job_card.js:121
+msgid "Record Output"
+msgstr "crwdns287885:0crwdne287885:0"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:113
 #: erpnext/manufacturing/doctype/job_card/job_card.js:121
@@ -49437,6 +49909,10 @@ msgstr "crwdns82404:0crwdne82404:0"
 msgid "Report Error"
 msgstr "crwdns287101:0crwdne287101:0"
 
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:226
+msgid "Report Error"
+msgstr "crwdns287101:0crwdne287101:0"
+
 #. Label of the rows (Table) field in DocType 'Financial Report Template'
 #: erpnext/accounts/doctype/financial_report_template/financial_report_template.json:57
 msgid "Report Line Items"
@@ -49731,6 +50207,10 @@ msgstr "crwdns82486:0crwdne82486:0"
 #: erpnext/crm/doctype/opportunity/opportunity.js:89
 msgid "Request For Quotation"
 msgstr "crwdns82488:0crwdne82488:0"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:383
+msgid "Request Missing Materials"
+msgstr "crwdns287889:0crwdne287889:0"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:383
 msgid "Request Missing Materials"
@@ -51224,6 +51704,11 @@ msgstr "crwdns83050:0#{0}crwdne83050:0"
 msgid "Row #{0}: Acceptance Criteria Value is required for parameter {1}"
 msgstr "crwdns287903:0#{0}crwdnd287903:0{1}crwdne287903:0"
 
+#: erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py:59
+#, python-brace-format
+msgid "Row #{0}: Acceptance Criteria Value is required for parameter {1}"
+msgstr "crwdns287903:0#{0}crwdnd287903:0{1}crwdne287903:0"
+
 #: erpnext/controllers/subcontracting_controller.py:146
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:832
 #, python-brace-format
@@ -51233,7 +51718,7 @@ msgstr "crwdns83052:0#{0}crwdne83052:0"
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:825
 #, python-brace-format
 msgid "Row #{0}: Accepted Warehouse is mandatory for the accepted Item {1}"
-msgstr "crwdns83056:0#{0}crwdnd83056:0{1}crwdne83056:0"
+msgstr "crwdns233925:0#{0}crwdnd233925:0{1}crwdne233925:0"
 
 #: erpnext/regional/doctype/south_africa_vat_settings/south_africa_vat_settings.py:50
 #: erpnext/regional/doctype/uae_vat_settings/uae_vat_settings.py:38
@@ -51247,6 +51732,23 @@ msgstr "crwdns287905:0#{0}crwdne287905:0"
 #, python-brace-format
 msgid "Row #{0}: Account {1} does not belong to company {2}"
 msgstr "crwdns83058:0#{0}crwdnd83058:0{1}crwdnd83058:0{2}crwdne83058:0"
+
+#: erpnext/regional/doctype/south_africa_vat_settings/south_africa_vat_settings.py:66
+#: erpnext/regional/doctype/uae_vat_settings/uae_vat_settings.py:54
+#, python-brace-format
+msgid "Row #{0}: Account {1} is a group account"
+msgstr "crwdns287907:0#{0}crwdnd287907:0{1}crwdne287907:0"
+
+#: erpnext/regional/doctype/south_africa_vat_settings/south_africa_vat_settings.py:52
+#: erpnext/regional/doctype/uae_vat_settings/uae_vat_settings.py:40
+#, python-brace-format
+msgid "Row #{0}: Account {1} is added more than once"
+msgstr "crwdns287909:0#{0}crwdnd287909:0{1}crwdne287909:0"
+
+#: erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py:62
+#, python-brace-format
+msgid "Row #{0}: Account {1} must be an Expense ledger account of company {2}"
+msgstr "crwdns287911:0#{0}crwdnd287911:0{1}crwdnd287911:0{2}crwdne287911:0"
 
 #: erpnext/regional/doctype/south_africa_vat_settings/south_africa_vat_settings.py:66
 #: erpnext/regional/doctype/uae_vat_settings/uae_vat_settings.py:54
@@ -51341,6 +51843,11 @@ msgstr "crwdns160350:0#{0}crwdnd160350:0{1}crwdne160350:0"
 msgid "Row #{0}: Cannot change the UOM or conversion factor of Item {1} after part of it was received or delivered."
 msgstr "crwdns287105:0#{0}crwdnd287105:0{1}crwdne287105:0"
 
+#: erpnext/controllers/accounts_controller.py:4649
+#, python-brace-format
+msgid "Row #{0}: Cannot change the UOM or conversion factor of Item {1} after part of it was received or delivered."
+msgstr "crwdns287105:0#{0}crwdnd287105:0{1}crwdne287105:0"
+
 #: erpnext/accounts/doctype/tax_withholding_entry/tax_withholding_entry.py:79
 #, python-brace-format
 msgid "Row #{0}: Cannot create entry with different taxable AND withholding document links."
@@ -51400,6 +51907,11 @@ msgstr "crwdns204399:0#{0}crwdnd204399:0{1}crwdnd204399:0{2}crwdnd204399:0{3}crw
 #, python-brace-format
 msgid "Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save"
 msgstr "crwdns83090:0#{0}crwdnd83090:0{1}crwdne83090:0"
+
+#: erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py:35
+#, python-brace-format
+msgid "Row #{0}: Company {1} already has an expense account"
+msgstr "crwdns287915:0#{0}crwdnd287915:0{1}crwdne287915:0"
 
 #: erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py:35
 #, python-brace-format
@@ -51512,7 +52024,7 @@ msgstr "crwdns164248:0#{0}crwdnd164248:0{1}crwdne164248:0"
 #: erpnext/buying/doctype/purchase_order/purchase_order.py:398
 #, python-brace-format
 msgid "Row #{0}: Default BOM not found for FG Item {1}"
-msgstr "crwdns83110:0#{0}crwdnd83110:0{1}crwdne83110:0"
+msgstr "crwdns234011:0#{0}crwdnd234011:0{1}crwdne234011:0"
 
 #: erpnext/stock/doctype/item/item.py:1775
 #, python-brace-format
@@ -51568,6 +52080,11 @@ msgstr "crwdns287935:0#{0}crwdne287935:0"
 #, python-brace-format
 msgid "Row #{0}: Depreciation Start Date is required"
 msgstr "crwdns154954:0#{0}crwdne154954:0"
+
+#: erpnext/accounts/doctype/dunning/dunning.py:203
+#, python-brace-format
+msgid "Row #{0}: Due Date must match the Payment Schedule."
+msgstr "crwdns287937:0#{0}crwdne287937:0"
 
 #: erpnext/accounts/doctype/dunning/dunning.py:203
 #, python-brace-format
@@ -51671,6 +52188,11 @@ msgstr "crwdns205815:0#{0}crwdne205815:0"
 msgid "Row #{0}: Installation can only be recorded against a submitted Delivery Note"
 msgstr "crwdns287939:0#{0}crwdne287939:0"
 
+#: erpnext/selling/doctype/installation_note/installation_note.py:102
+#, python-brace-format
+msgid "Row #{0}: Installation can only be recorded against a submitted Delivery Note"
+msgstr "crwdns287939:0#{0}crwdne287939:0"
+
 #: erpnext/public/js/utils/barcode_scanner.js:441
 #, python-brace-format
 msgid "Row #{0}: Item added"
@@ -51690,6 +52212,16 @@ msgstr "crwdns287941:0#{0}crwdnd287941:0{1}crwdne287941:0"
 #, python-brace-format
 msgid "Row #{0}: Item {1} does not exist"
 msgstr "crwdns83134:0#{0}crwdnd83134:0{1}crwdne83134:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1152
+#, python-brace-format
+msgid "Row #{0}: Item {1} does not match item {2} sent by {3}."
+msgstr "crwdns287943:0#{0}crwdnd287943:0{1}crwdnd287943:0{2}crwdnd287943:0{3}crwdne287943:0"
+
+#: erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py:136
+#, python-brace-format
+msgid "Row #{0}: Item {1} does not match the item of its schedule row"
+msgstr "crwdns287107:0#{0}crwdnd287107:0{1}crwdne287107:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1152
 #, python-brace-format
@@ -51802,10 +52334,20 @@ msgstr "crwdns202765:0#{0}crwdnd202765:0{1}crwdnd202765:0{2}crwdnd202765:0{3}crw
 msgid "Row #{0}: Item {1} was picked from {2}, not {3}."
 msgstr "crwdns287951:0#{0}crwdnd287951:0{1}crwdnd287951:0{2}crwdnd287951:0{3}crwdne287951:0"
 
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:4784
+#, python-brace-format
+msgid "Row #{0}: Item {1} was picked from {2}, not {3}."
+msgstr "crwdns287951:0#{0}crwdnd287951:0{1}crwdnd287951:0{2}crwdnd287951:0{3}crwdne287951:0"
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:807
 #, python-brace-format
 msgid "Row #{0}: Journal Entry {1} does not have account {2} or already matched against another voucher"
 msgstr "crwdns83144:0#{0}crwdnd83144:0{1}crwdnd83144:0{2}crwdne83144:0"
+
+#: erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py:52
+#, python-brace-format
+msgid "Row #{0}: Minimum Value cannot be greater than Maximum Value for parameter {1}"
+msgstr "crwdns287953:0#{0}crwdnd287953:0{1}crwdne287953:0"
 
 #: erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py:52
 #, python-brace-format
@@ -51826,6 +52368,11 @@ msgstr "crwdns154960:0#{0}crwdne154960:0"
 #, python-brace-format
 msgid "Row #{0}: Not allowed to change Supplier as Purchase Order already exists"
 msgstr "crwdns83148:0#{0}crwdne83148:0"
+
+#: erpnext/quality_management/doctype/quality_review/quality_review.py:53
+#, python-brace-format
+msgid "Row #{0}: Objective {1} is not part of Quality Goal {2}"
+msgstr "crwdns287111:0#{0}crwdnd287111:0{1}crwdnd287111:0{2}crwdne287111:0"
 
 #: erpnext/quality_management/doctype/quality_review/quality_review.py:53
 #, python-brace-format
@@ -51869,6 +52416,51 @@ msgstr "crwdns205825:0#{0}crwdnd205825:0{1}crwdnd205825:0{2}crwdne205825:0"
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py:88
 msgid "Row #{0}: POS Invoice {1} is not submitted yet"
 msgstr "crwdns205827:0#{0}crwdnd205827:0{1}crwdne205827:0"
+
+#: erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py:39
+#, python-brace-format
+msgid "Row #{0}: Parameter {1} is added more than once"
+msgstr "crwdns287957:0#{0}crwdnd287957:0{1}crwdne287957:0"
+
+#: erpnext/quality_management/doctype/quality_feedback_template/quality_feedback_template.py:31
+#, python-brace-format
+msgid "Row #{0}: Parameter {1} is already added"
+msgstr "crwdns287113:0#{0}crwdnd287113:0{1}crwdne287113:0"
+
+#: erpnext/quality_management/doctype/quality_feedback/quality_feedback.py:57
+#, python-brace-format
+msgid "Row #{0}: Parameter {1} is not part of Quality Feedback Template {2}"
+msgstr "crwdns287115:0#{0}crwdnd287115:0{1}crwdnd287115:0{2}crwdne287115:0"
+
+#: erpnext/stock/doctype/shipment/shipment.py:105
+#, python-brace-format
+msgid "Row #{0}: Parcel count must be at least 1"
+msgstr "crwdns287959:0#{0}crwdne287959:0"
+
+#: erpnext/stock/doctype/shipment/shipment.py:110
+#, python-brace-format
+msgid "Row #{0}: Parcel {1} cannot be negative"
+msgstr "crwdns287961:0#{0}crwdnd287961:0{1}crwdne287961:0"
+
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:96
+#, python-brace-format
+msgid "Row #{0}: Parent Row No points to item {1}, not {2}"
+msgstr "crwdns287963:0#{0}crwdnd287963:0{1}crwdnd287963:0{2}crwdne287963:0"
+
+#: erpnext/accounts/doctype/dunning/dunning.py:180
+#, python-brace-format
+msgid "Row #{0}: Payment Schedule is already included in this Dunning."
+msgstr "crwdns287965:0#{0}crwdne287965:0"
+
+#: erpnext/accounts/doctype/dunning/dunning.py:176
+#, python-brace-format
+msgid "Row #{0}: Payment Schedule must belong to the selected Sales Invoice."
+msgstr "crwdns287967:0#{0}crwdne287967:0"
+
+#: erpnext/accounts/doctype/dunning/dunning.py:206
+#, python-brace-format
+msgid "Row #{0}: Payment must be overdue on the Dunning Posting Date."
+msgstr "crwdns287969:0#{0}crwdne287969:0"
 
 #: erpnext/stock/doctype/quality_inspection_template/quality_inspection_template.py:39
 #, python-brace-format
@@ -52107,6 +52699,11 @@ msgstr "crwdns198346:0#{0}crwdne198346:0"
 msgid "Row #{0}: Select an accessible, submitted Sales Invoice."
 msgstr "crwdns287979:0#{0}crwdne287979:0"
 
+#: erpnext/accounts/doctype/dunning/dunning.py:163
+#, python-brace-format
+msgid "Row #{0}: Select an accessible, submitted Sales Invoice."
+msgstr "crwdns287979:0#{0}crwdne287979:0"
+
 #: erpnext/controllers/selling_controller.py:331
 #, python-brace-format
 msgid "Row #{0}: Selling rate for item {1} is lower than its {2}.\n"
@@ -52119,10 +52716,6 @@ msgstr "crwdns205839:0#{0}crwdnd205839:0{1}crwdnd205839:0{2}crwdnd205839:0{3}crw
 #, python-brace-format
 msgid "Row #{0}: Sequence ID must be {1} or {2} for Operation {3}."
 msgstr "crwdns156068:0#{0}crwdnd156068:0{1}crwdnd156068:0{2}crwdnd156068:0{3}crwdne156068:0"
-
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:528
-msgid "Row #{0}: Serial No {1} cannot be returned since it was not transacted in original invoice {2}"
-msgstr "crwdns205841:0#{0}crwdnd205841:0{1}crwdnd205841:0{2}crwdne205841:0"
 
 #: erpnext/controllers/stock_controller.py:381
 #, python-brace-format
@@ -52323,6 +52916,16 @@ msgstr "crwdns287987:0#{0}crwdnd287987:0{1}crwdne287987:0"
 msgid "Row #{0}: Unreserve stock before deleting item {1}."
 msgstr "crwdns287989:0#{0}crwdnd287989:0{1}crwdne287989:0"
 
+#: erpnext/controllers/accounts_controller.py:4636
+#, python-brace-format
+msgid "Row #{0}: Unreserve stock before changing the UOM or conversion factor of Item {1}."
+msgstr "crwdns287987:0#{0}crwdnd287987:0{1}crwdne287987:0"
+
+#: erpnext/controllers/accounts_controller.py:4473
+#, python-brace-format
+msgid "Row #{0}: Unreserve stock before deleting item {1}."
+msgstr "crwdns287989:0#{0}crwdnd287989:0{1}crwdne287989:0"
+
 #: erpnext/controllers/stock_controller.py:170
 #, python-brace-format
 msgid "Row #{0}: Warehouse {1} does not match with the warehouse {2} in Serial and Batch Bundle {3}."
@@ -52337,10 +52940,6 @@ msgstr "crwdns164256:0#{0}crwdnd164256:0{1}crwdnd164256:0{2}crwdne164256:0"
 #, python-brace-format
 msgid "Row #{0}: Work Order exists against full or partial quantity of Item {1}"
 msgstr "crwdns160382:0#{0}crwdnd160382:0{1}crwdne160382:0"
-
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:500
-msgid "Row #{0}: You cannot add positive quantities in a return invoice. Please remove item {1} to complete the return."
-msgstr "crwdns205849:0#{0}crwdnd205849:0{1}crwdne205849:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1339
 #, python-brace-format
@@ -52362,15 +52961,6 @@ msgstr "crwdns83234:0#{0}crwdnd83234:0{1}crwdne83234:0"
 msgid "Row #{0}: You must select an Asset for Item {1}."
 msgstr "crwdns83236:0#{0}crwdnd83236:0{1}crwdne83236:0"
 
-#: erpnext/stock/doctype/pick_list/pick_list.py:237
-msgid "Row #{0}: item {1} has been picked already."
-msgstr "crwdns205851:0#{0}crwdnd205851:0{1}crwdne205851:0"
-
-#: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:142
-#: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:207
-msgid "Row #{0}: {1}"
-msgstr "crwdns205853:0#{0}crwdnd205853:0{1}crwdne205853:0"
-
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:502
 #, python-brace-format
 msgid "Row #{0}: select the serial and batch numbers for the new quantity of Item {1}"
@@ -52380,6 +52970,11 @@ msgstr "crwdns287995:0#{0}crwdnd287995:0{1}crwdne287995:0"
 #, python-brace-format
 msgid "Row #{0}: {1} account is not of type {2}"
 msgstr "crwdns205855:0#{0}crwdnd205855:0{1}crwdnd205855:0{2}crwdne205855:0"
+
+#: erpnext/controllers/buying_controller.py:360
+#, python-brace-format
+msgid "Row #{0}: {1} assets of {2} are linked to {3}, which keeps only {4} after this return. Delete the extra draft assets first."
+msgstr "crwdns287997:0#{0}crwdnd287997:0{1}crwdnd287997:0{2}crwdnd287997:0{3}crwdnd287997:0{4}crwdne287997:0"
 
 #: erpnext/controllers/buying_controller.py:360
 #, python-brace-format
@@ -52416,14 +53011,15 @@ msgstr "crwdns83244:0#{0}crwdnd83244:0{1}crwdnd83244:0{2}crwdne83244:0"
 msgid "Row #{0}: {1} must match the Payment Schedule."
 msgstr "crwdns288001:0#{0}crwdnd288001:0{1}crwdne288001:0"
 
+#: erpnext/accounts/doctype/dunning/dunning.py:193
+#, python-brace-format
+msgid "Row #{0}: {1} must match the Payment Schedule."
+msgstr "crwdns288001:0#{0}crwdnd288001:0{1}crwdne288001:0"
+
 #: erpnext/assets/doctype/asset_category/asset_category.py:90
 #, python-brace-format
 msgid "Row #{0}: {1} of {2} should be {3}. Please update the {1} or select a different account."
 msgstr "crwdns83246:0#{0}crwdnd83246:0{1}crwdnd83246:0{2}crwdnd83246:0{3}crwdnd83246:0{1}crwdne83246:0"
-
-#: erpnext/stock/doctype/item/item.py:1557
-msgid "Row #{0}: {1} {2} does not belong to Company {3}. Please select valid {4}."
-msgstr "crwdns205857:0#{0}crwdnd205857:0{1}crwdnd205857:0{2}crwdnd205857:0{3}crwdnd205857:0{4}crwdne205857:0"
 
 #: erpnext/accounts/doctype/payment_order/payment_order.py:63
 #, python-brace-format
@@ -52576,6 +53172,11 @@ msgstr "crwdns83286:0{0}crwdnd83286:0{1}crwdne83286:0"
 msgid "Row {0} has no value in the code column {1}"
 msgstr "crwdns288005:0{0}crwdnd288005:0{1}crwdne288005:0"
 
+#: erpnext/edi/doctype/common_code/common_code.py:112
+#, python-brace-format
+msgid "Row {0} has no value in the code column {1}"
+msgstr "crwdns288005:0{0}crwdnd288005:0{1}crwdne288005:0"
+
 #: erpnext/manufacturing/doctype/production_plan/work_order_quantities.py:37
 #, python-brace-format
 msgid "Row {0} in {1} {2}: Work Order quantity after process loss {3} exceeds the remaining allowed quantity {4}."
@@ -52611,10 +53212,6 @@ msgstr "crwdns83294:0{0}crwdne83294:0"
 msgid "Row {0}: Account {1} and Party Type {2} have different account types"
 msgstr "crwdns83296:0{0}crwdnd83296:0{1}crwdnd83296:0{2}crwdne83296:0"
 
-#: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.py:58
-msgid "Row {0}: Account {1} does not belong to company {2}"
-msgstr "crwdns207043:0{0}crwdnd207043:0{1}crwdnd207043:0{2}crwdne207043:0"
-
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:216
 #, python-brace-format
 msgid "Row {0}: Account {1} cannot be used for landed cost charges"
@@ -52644,6 +53241,11 @@ msgstr "crwdns268451:0{0}crwdnd268451:0{1}crwdnd268451:0{2}crwdnd268451:0{3}crwd
 #, python-brace-format
 msgid "Row {0}: Activity Type is mandatory."
 msgstr "crwdns83300:0{0}crwdne83300:0"
+
+#: erpnext/projects/doctype/timesheet_detail/timesheet_detail.py:131
+#, python-brace-format
+msgid "Row {0}: Activity Type {1} is disabled"
+msgstr "crwdns287123:0{0}crwdnd287123:0{1}crwdne287123:0"
 
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.py:131
 #, python-brace-format
@@ -52754,6 +53356,11 @@ msgstr "crwdns83330:0{0}crwdne83330:0"
 #, python-brace-format
 msgid "Row {0}: Either Delivery Note Item or Packed Item reference is mandatory."
 msgstr "crwdns83332:0{0}crwdne83332:0"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:456
+#, python-brace-format
+msgid "Row {0}: Employee {1} is already working at this time on another Job Card"
+msgstr "crwdns288017:0{0}crwdnd288017:0{1}crwdne288017:0"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:456
 #, python-brace-format
@@ -52888,6 +53495,11 @@ msgstr "crwdns151960:0{0}crwdnd151960:0{1}crwdne151960:0"
 msgid "Row {0}: Number of visits can not be more than the {1} days between Start and End Date"
 msgstr "crwdns287127:0{0}crwdnd287127:0{1}crwdne287127:0"
 
+#: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:228
+#, python-brace-format
+msgid "Row {0}: Number of visits can not be more than the {1} days between Start and End Date"
+msgstr "crwdns287127:0{0}crwdnd287127:0{1}crwdne287127:0"
+
 #: erpnext/manufacturing/doctype/bom/bom.py:1480
 #, python-brace-format
 msgid "Row {0}: Operation time should be greater than 0 for operation {1}"
@@ -53008,6 +53620,11 @@ msgstr "crwdns164260:0{0}crwdnd164260:0{1}crwdnd164260:0{2}crwdne164260:0"
 msgid "Row {0}: Select the time log of Timesheet {1} that this amount bills"
 msgstr "crwdns287129:0{0}crwdnd287129:0{1}crwdne287129:0"
 
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1495
+#, python-brace-format
+msgid "Row {0}: Select the time log of Timesheet {1} that this amount bills"
+msgstr "crwdns287129:0{0}crwdnd287129:0{1}crwdne287129:0"
+
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:438
 #, python-brace-format
 msgid "Row {0}: Serial/Batch has been reset to values linked with Work Order {1} because the previously selected serial/batch does not belong to this Work Order."
@@ -53037,6 +53654,16 @@ msgstr "crwdns83412:0{0}crwdne83412:0"
 #, python-brace-format
 msgid "Row {0}: Task {1} does not belong to Project {2}"
 msgstr "crwdns151452:0{0}crwdnd151452:0{1}crwdnd151452:0{2}crwdne151452:0"
+
+#: erpnext/projects/doctype/project_template/project_template.py:54
+#, python-brace-format
+msgid "Row {0}: Task {1} ends after its parent task {2}"
+msgstr "crwdns287131:0{0}crwdnd287131:0{1}crwdnd287131:0{2}crwdne287131:0"
+
+#: erpnext/projects/doctype/project_template/project_template.py:46
+#, python-brace-format
+msgid "Row {0}: Task {1} is not a Template Task"
+msgstr "crwdns287133:0{0}crwdnd287133:0{1}crwdne287133:0"
 
 #: erpnext/projects/doctype/project_template/project_template.py:54
 #, python-brace-format
@@ -53150,6 +53777,11 @@ msgstr "crwdns197240:0{0}crwdnd197240:0{1}crwdnd197240:0{2}crwdnd197240:0{3}crwd
 msgid "Row {0}: {1} {2} visits need an End Date of {3}. Change the End Date or the Number of Visits."
 msgstr "crwdns287139:0{0}crwdnd287139:0{1}crwdnd287139:0{2}crwdnd287139:0{3}crwdne287139:0"
 
+#: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:88
+#, python-brace-format
+msgid "Row {0}: {1} {2} visits need an End Date of {3}. Change the End Date or the Number of Visits."
+msgstr "crwdns287139:0{0}crwdnd287139:0{1}crwdnd287139:0{2}crwdnd287139:0{3}crwdne287139:0"
+
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.py:114
 #, python-brace-format
 msgid "Row {0}: {2} Item {1} does not exist in {2} {3}"
@@ -53183,12 +53815,17 @@ msgstr "crwdns83442:0{0}crwdne83442:0"
 #: erpnext/manufacturing/page/bom_comparison_tool/bom_comparison_tool.js:207
 #, python-brace-format
 msgid "Rows Removed in {0}"
-msgstr "crwdns83444:0{0}crwdne83444:0"
+msgstr "crwdns234479:0{0}crwdne234479:0"
 
 #: erpnext/controllers/accounts_controller.py:3094
 #, python-brace-format
 msgid "Rows with duplicate due dates in other rows were found: {0}"
 msgstr "crwdns83448:0{0}crwdne83448:0"
+
+#: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1168
+#, python-brace-format
+msgid "Rows {0}: the items already have stock transactions in these warehouses, use the purpose Stock Reconciliation instead of Opening Stock"
+msgstr "crwdns288029:0{0}crwdne288029:0"
 
 #: erpnext/stock/doctype/stock_reconciliation/stock_reconciliation.py:1168
 #, python-brace-format
@@ -53507,6 +54144,11 @@ msgstr "crwdns159934:0crwdne159934:0"
 msgid "Sales Forecast {0} already has Master Production Schedule {1}"
 msgstr "crwdns288031:0{0}crwdnd288031:0{1}crwdne288031:0"
 
+#: erpnext/manufacturing/doctype/master_production_schedule/master_production_schedule.py:81
+#, python-brace-format
+msgid "Sales Forecast {0} already has Master Production Schedule {1}"
+msgstr "crwdns288031:0{0}crwdnd288031:0{1}crwdne288031:0"
+
 #. Label of a Sidebar Item
 #. Label of a Workspace Sidebar Item
 #: erpnext/crm/sidebar/crm/crm.json:156
@@ -53576,6 +54218,10 @@ msgstr "crwdns142962:0crwdne142962:0"
 #: erpnext/workspace_sidebar/selling.json:63
 msgid "Sales Invoice"
 msgstr "crwdns83558:0crwdne83558:0"
+
+#: erpnext/selling/report/sales_analytics/sales_analytics.py:26
+msgid "Sales Invoice (due)"
+msgstr "crwdns287141:0crwdne287141:0"
 
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:26
 msgid "Sales Invoice (due)"
@@ -54399,6 +55045,14 @@ msgstr "crwdns288033:0crwdne288033:0"
 msgid "Save as Draft"
 msgstr "crwdns288035:0crwdne288035:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:135
+msgid "Save and Submit"
+msgstr "crwdns288033:0crwdne288033:0"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.js:140
+msgid "Save as Draft"
+msgstr "crwdns288035:0crwdne288035:0"
+
 #: erpnext/manufacturing/doctype/production_plan/production_plan.py:1184
 msgid "Save the Production Plan before creating Material Requests"
 msgstr "crwdns288037:0crwdne288037:0"
@@ -54504,6 +55158,10 @@ msgstr "crwdns137030:0crwdne137030:0"
 #: erpnext/public/js/utils/barcode_scanner.js:274
 msgid "Scanned Quantity"
 msgstr "crwdns83960:0crwdne83960:0"
+
+#: erpnext/projects/doctype/task/task.py:189
+msgid "Schedule Conflict"
+msgstr "crwdns287145:0crwdne287145:0"
 
 #: erpnext/projects/doctype/task/task.py:189
 msgid "Schedule Conflict"
@@ -54998,6 +55656,10 @@ msgstr "crwdns84138:0crwdne84138:0"
 msgid "Select Operation Row"
 msgstr "crwdns287149:0crwdne287149:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:710
+msgid "Select Operation Row"
+msgstr "crwdns287149:0crwdne287149:0"
+
 #: erpnext/public/js/controllers/transaction.js:542
 msgid "Select Payment Schedule"
 msgstr "crwdns197248:0crwdne197248:0"
@@ -55107,9 +55769,18 @@ msgstr "crwdns207063:0crwdne207063:0"
 msgid "Select a submitted Maintenance Schedule for the scheduled visits"
 msgstr "crwdns287151:0crwdne287151:0"
 
+#: erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.py:109
+msgid "Select a submitted Maintenance Schedule for the scheduled visits"
+msgstr "crwdns287151:0crwdne287151:0"
+
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:396
 msgid "Select a transaction to match and reconcile with vouchers"
 msgstr "crwdns201459:0crwdne201459:0"
+
+#: erpnext/selling/doctype/sales_order/sales_order.py:1871
+#, python-brace-format
+msgid "Select a valid Sales Order row for Item {0}."
+msgstr "crwdns288039:0{0}crwdne288039:0"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:1871
 #, python-brace-format
@@ -55162,6 +55833,10 @@ msgstr "crwdns137096:0crwdne137096:0"
 #: banking/src/components/ui/form-elements.tsx:159
 msgid "Select date"
 msgstr "crwdns201463:0crwdne201463:0"
+
+#: erpnext/stock/report/item_variant_details/item_variant_details.py:29
+msgid "Select either Items or Item Groups, not both"
+msgstr "crwdns288041:0crwdne288041:0"
 
 #: erpnext/stock/report/item_variant_details/item_variant_details.py:29
 msgid "Select either Items or Item Groups, not both"
@@ -55247,6 +55922,10 @@ msgstr "crwdns207067:0crwdne207067:0"
 #: erpnext/manufacturing/doctype/bom/bom.js:1136
 msgid "Select the raw materials (Items) required to manufacture the Item"
 msgstr "crwdns84212:0crwdne84212:0"
+
+#: erpnext/stock/report/incorrect_stock_value_report/incorrect_stock_value_report.py:23
+msgid "Select the stock Account to compare with the stock value"
+msgstr "crwdns288043:0crwdne288043:0"
 
 #: erpnext/stock/report/incorrect_stock_value_report/incorrect_stock_value_report.py:23
 msgid "Select the stock Account to compare with the stock value"
@@ -55415,7 +56094,7 @@ msgstr "crwdns276851:0crwdne276851:0"
 #. in DocType 'Job Card'
 #: erpnext/manufacturing/doctype/job_card/job_card.json:537
 msgid "Semi Finished Good / Finished Good"
-msgstr "crwdns137106:0crwdne137106:0"
+msgstr "crwdns235109:0crwdne235109:0"
 
 #. Label of the send_after_days (Int) field in DocType 'Campaign Email
 #. Schedule'
@@ -55465,6 +56144,11 @@ msgstr "crwdns137120:0crwdne137120:0"
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json:241
 msgid "Send To Primary Contact"
 msgstr "crwdns137122:0crwdne137122:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1260
+#, python-brace-format
+msgid "Send materials for Job Card {0} to the supplier from its Subcontracting Order."
+msgstr "crwdns288045:0{0}crwdne288045:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1260
 #, python-brace-format
@@ -55817,6 +56501,11 @@ msgstr "crwdns151940:0{0}crwdnd151940:0{1}crwdnd151940:0{2}crwdnd151940:0{1}crwd
 msgid "Serial No {0} is still in stock in Warehouse {1}"
 msgstr "crwdns287153:0{0}crwdnd287153:0{1}crwdne287153:0"
 
+#: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:490
+#, python-brace-format
+msgid "Serial No {0} is still in stock in Warehouse {1}"
+msgstr "crwdns287153:0{0}crwdnd287153:0{1}crwdne287153:0"
+
 #: erpnext/support/doctype/warranty_claim/warranty_claim.py:108
 #, python-brace-format
 msgid "Serial No {0} is still in stock in Warehouse {1} and was not delivered to a customer."
@@ -55836,6 +56525,16 @@ msgstr "crwdns235213:0{0}crwdnd235213:0{1}crwdne235213:0"
 #, python-brace-format
 msgid "Serial No {0} not found"
 msgstr "crwdns84422:0{0}crwdne84422:0"
+
+#: erpnext/support/doctype/warranty_claim/warranty_claim.py:103
+#, python-brace-format
+msgid "Serial No {0} was delivered to Customer {1}, not to {2}."
+msgstr "crwdns288049:0{0}crwdnd288049:0{1}crwdnd288049:0{2}crwdne288049:0"
+
+#: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.py:496
+#, python-brace-format
+msgid "Serial No {0} was sold to Customer {1}, not {2}"
+msgstr "crwdns287155:0{0}crwdnd287155:0{1}crwdnd287155:0{2}crwdne287155:0"
 
 #: erpnext/support/doctype/warranty_claim/warranty_claim.py:103
 #, python-brace-format
@@ -55891,6 +56590,10 @@ msgstr "crwdns160686:0{0}crwdne160686:0"
 #: erpnext/stock/doctype/item/item.json:540
 msgid "Serial Number Series"
 msgstr "crwdns137152:0crwdne137152:0"
+
+#: erpnext/stock/doctype/item/item.py:346
+msgid "Serial Number Series is mandatory when entering Opening Stock for a serialized item."
+msgstr "crwdns287157:0crwdne287157:0"
 
 #: erpnext/stock/doctype/item/item.py:346
 msgid "Serial Number Series is mandatory when entering Opening Stock for a serialized item."
@@ -56143,6 +56846,10 @@ msgstr "crwdns137176:0crwdne137176:0"
 msgid "Service Item Not Set"
 msgstr "crwdns287159:0crwdne287159:0"
 
+#: erpnext/stock/doctype/material_request/material_request.py:706
+msgid "Service Item Not Set"
+msgstr "crwdns287159:0crwdne287159:0"
+
 #. Label of the service_item_qty (Float) field in DocType 'Subcontracting BOM'
 #: erpnext/subcontracting/doctype/subcontracting_bom/subcontracting_bom.json:93
 msgid "Service Item Qty"
@@ -56212,7 +56919,7 @@ msgstr "crwdns137190:0crwdne137190:0"
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.py:178
 #, python-brace-format
 msgid "Service Level Agreement for {0} {1} already exists."
-msgstr "crwdns84652:0{0}crwdnd84652:0{1}crwdne84652:0"
+msgstr "crwdns235309:0{0}crwdnd235309:0{1}crwdne235309:0"
 
 #: erpnext/support/doctype/issue/issue.js:78
 msgid "Service Level Agreement was reset."
@@ -57097,6 +57804,10 @@ msgstr "crwdns207073:0crwdne207073:0"
 msgid "Short"
 msgstr "crwdns288053:0crwdne288053:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:377
+msgid "Short"
+msgstr "crwdns288053:0crwdne288053:0"
+
 #. Label of the short_name (Data) field in DocType 'Manufacturer'
 #: erpnext/stock/doctype/manufacturer/manufacturer.json:30
 msgid "Short Name"
@@ -57148,6 +57859,10 @@ msgstr "crwdns85012:0crwdne85012:0"
 #: erpnext/templates/pages/projects.js:61
 msgid "Show Completed"
 msgstr "crwdns85014:0crwdne85014:0"
+
+#: erpnext/buying/report/procurement_tracker/procurement_tracker.js:39
+msgid "Show Completed Orders"
+msgstr "crwdns287161:0crwdne287161:0"
 
 #: erpnext/buying/report/procurement_tracker/procurement_tracker.js:39
 msgid "Show Completed Orders"
@@ -57457,6 +58172,11 @@ msgstr "crwdns137342:0crwdne137342:0"
 msgid "Signed file {0} is not supported, import the XML file instead"
 msgstr "crwdns288055:0{0}crwdne288055:0"
 
+#: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.py:110
+#, python-brace-format
+msgid "Signed file {0} is not supported, import the XML file instead"
+msgstr "crwdns288055:0{0}crwdne288055:0"
+
 #. Label of the signee (Data) field in DocType 'Contract'
 #: erpnext/crm/doctype/contract/contract.json:133
 msgid "Signee"
@@ -57712,13 +58432,6 @@ msgstr "crwdns137378:0crwdne137378:0"
 msgid "Source Document"
 msgstr "crwdns157490:0crwdne157490:0"
 
-#. Label of the reference_name (Dynamic Link) field in DocType 'Batch'
-#. Label of the reference_name (Dynamic Link) field in DocType 'Serial No'
-#: erpnext/stock/doctype/batch/batch.json
-#: erpnext/stock/doctype/serial_no/serial_no.json
-msgid "Source Document Name"
-msgstr "crwdns137380:0crwdne137380:0"
-
 #: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.py:681
 msgid "Source Document No"
 msgstr "crwdns157492:0crwdne157492:0"
@@ -57816,7 +58529,7 @@ msgstr "crwdns143534:0crwdne143534:0"
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:1348
 #, python-brace-format
 msgid "Source Warehouse is mandatory for the Item {0}."
-msgstr "crwdns152350:0{0}crwdne152350:0"
+msgstr "crwdns235799:0{0}crwdne235799:0"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:417
 #, python-brace-format
@@ -58066,6 +58779,11 @@ msgstr "crwdns137410:0crwdne137410:0"
 msgid "Standard Stock Entry Type {0} cannot be deleted"
 msgstr "crwdns288057:0{0}crwdne288057:0"
 
+#: erpnext/stock/doctype/stock_entry_type/stock_entry_type.py:53
+#, python-brace-format
+msgid "Standard Stock Entry Type {0} cannot be deleted"
+msgstr "crwdns288057:0{0}crwdne288057:0"
+
 #. Option for the 'Create Chart Of Accounts Based On' (Select) field in DocType
 #. 'Company'
 #: erpnext/setup/doctype/company/company.json:292
@@ -58077,6 +58795,10 @@ msgstr "crwdns137412:0crwdne137412:0"
 #, python-brace-format
 msgid "Standard rated supplies in {0}"
 msgstr "crwdns85284:0{0}crwdne85284:0"
+
+#: erpnext/regional/report/uae_vat_201/uae_vat_201.py:141
+msgid "Standard rated supplies with no VAT Emirate"
+msgstr "crwdns288059:0crwdne288059:0"
 
 #: erpnext/regional/report/uae_vat_201/uae_vat_201.py:141
 msgid "Standard rated supplies with no VAT Emirate"
@@ -58271,6 +58993,10 @@ msgstr "crwdns200578:0crwdne200578:0"
 msgid "Status Cancelled can only be set by cancelling the Quality Inspection"
 msgstr "crwdns288061:0crwdne288061:0"
 
+#: erpnext/stock/doctype/quality_inspection/quality_inspection.py:103
+msgid "Status Cancelled can only be set by cancelling the Quality Inspection"
+msgstr "crwdns288061:0crwdne288061:0"
+
 #. Label of the status_details (Section Break) field in DocType 'Service Level
 #. Agreement'
 #: erpnext/support/doctype/service_level_agreement/service_level_agreement.json:157
@@ -58300,6 +59026,16 @@ msgstr "crwdns85526:0{0}crwdne85526:0"
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.py:356
 msgid "Status set to rejected as there are one or more rejected readings."
 msgstr "crwdns85528:0crwdne85528:0"
+
+#: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py:603
+#, python-brace-format
+msgid "Status {0} cannot be set manually."
+msgstr "crwdns288063:0{0}crwdne288063:0"
+
+#: erpnext/manufacturing/doctype/bom/bom.py:348
+#, python-brace-format
+msgid "Step {0} ({1})"
+msgstr "crwdns288065:0{0}crwdnd288065:0{1}crwdne288065:0"
 
 #: erpnext/subcontracting/doctype/subcontracting_inward_order/subcontracting_inward_order.py:603
 #, python-brace-format
@@ -58853,12 +59589,6 @@ msgstr "crwdns85652:0crwdne85652:0"
 msgid "Stock Reconciliation Item"
 msgstr "crwdns85656:0crwdne85656:0"
 
-#. Description of the 'Revaluation Entry' (Link) field in DocType 'Item
-#. Standard Cost'
-#: erpnext/stock/doctype/item_standard_cost/item_standard_cost.json
-msgid "Stock Reconciliation that revalues on-hand stock to this standard rate: auto-created when the rate is changed here, or the reconciliation that captured this rate (opening entry or rate change)."
-msgstr "crwdns207097:0crwdne207097:0"
-
 #: erpnext/stock/doctype/item/item.py:752
 msgid "Stock Reconciliations"
 msgstr "crwdns85658:0crwdne85658:0"
@@ -58966,6 +59696,11 @@ msgstr "crwdns85674:0crwdne85674:0"
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:667
 msgid "Stock Reservation Entry created against a Pick List cannot be updated. If you need to make changes, we recommend canceling the existing entry and creating a new one."
 msgstr "crwdns85676:0crwdne85676:0"
+
+#: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:169
+#, python-brace-format
+msgid "Stock Reservation Entry {0} is already used by Work Order {1}. Close the Work Order to release the unused stock."
+msgstr "crwdns288071:0{0}crwdnd288071:0{1}crwdne288071:0"
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:169
 #, python-brace-format
@@ -59531,9 +60266,18 @@ msgstr "crwdns85874:0crwdne85874:0"
 msgid "Subcontracted Job Card"
 msgstr "crwdns288073:0crwdne288073:0"
 
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1263
+msgid "Subcontracted Job Card"
+msgstr "crwdns288073:0crwdne288073:0"
+
 #: erpnext/stock/doctype/material_request/material_request.js:246
 msgid "Subcontracted Purchase Order"
 msgstr "crwdns152052:0crwdne152052:0"
+
+#. Label of the subcontracted_qty (Float) field in DocType 'Work Order Item'
+#: erpnext/manufacturing/doctype/work_order_item/work_order_item.json:158
+msgid "Subcontracted Qty"
+msgstr "crwdns288075:0crwdne288075:0"
 
 #. Label of the subcontracted_qty (Float) field in DocType 'Work Order Item'
 #: erpnext/manufacturing/doctype/work_order_item/work_order_item.json:158
@@ -59797,6 +60541,11 @@ msgstr "crwdns207103:0crwdne207103:0"
 msgid "Submit Job Card {0} before making its Manufacture entry"
 msgstr "crwdns288077:0{0}crwdne288077:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.py:2140
+#, python-brace-format
+msgid "Submit Job Card {0} before making its Manufacture entry"
+msgstr "crwdns288077:0{0}crwdne288077:0"
+
 #. Label of the submit_journal_entries (Check) field in DocType 'Accounts
 #. Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:259
@@ -59810,6 +60559,11 @@ msgstr "crwdns207105:0crwdne207105:0"
 #: erpnext/public/js/shop_floor/shop_floor.js:1062
 msgid "Submit job card {0}? This finalizes the job card."
 msgstr "crwdns207107:0{0}crwdne207107:0"
+
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1389
+#, python-brace-format
+msgid "Submit Subcontracting Receipt {0} before making a Purchase Receipt"
+msgstr "crwdns288079:0{0}crwdne288079:0"
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1389
 #, python-brace-format
@@ -60363,6 +61117,11 @@ msgstr "crwdns86270:0{0}crwdne86270:0"
 msgid "Supplier Invoice {0} is already imported in Purchase Invoice {1}"
 msgstr "crwdns288081:0{0}crwdnd288081:0{1}crwdne288081:0"
 
+#: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.py:416
+#, python-brace-format
+msgid "Supplier Invoice {0} is already imported in Purchase Invoice {1}"
+msgstr "crwdns288081:0{0}crwdnd288081:0{1}crwdne288081:0"
+
 #. Name of a DocType
 #: erpnext/accounts/doctype/supplier_item/supplier_item.json:25
 msgid "Supplier Item"
@@ -60599,6 +61358,20 @@ msgstr "crwdns86364:0crwdne86364:0"
 #: erpnext/workspace_sidebar/buying.json:199
 msgid "Supplier Scorecard Variable"
 msgstr "crwdns86368:0crwdne86368:0"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:240
+msgid "Supplier Scorecard refresh failed"
+msgstr "crwdns287165:0crwdne287165:0"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:81
+#, python-brace-format
+msgid "Supplier Scorecard standing of {0}: {1}"
+msgstr "crwdns287167:0{0}crwdnd287167:0{1}crwdne287167:0"
+
+#: erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py:56
+#, python-brace-format
+msgid "Supplier Scorecard {0} already has a submitted period overlapping {1} to {2}"
+msgstr "crwdns287169:0{0}crwdnd287169:0{1}crwdnd287169:0{2}crwdne287169:0"
 
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:240
 msgid "Supplier Scorecard refresh failed"
@@ -61011,7 +61784,7 @@ msgstr "crwdns236591:0{1}crwdnd236591:0{2}crwdne236591:0"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1094
 msgid "Target Warehouse is required before Submit"
-msgstr "crwdns137638:0crwdne137638:0"
+msgstr "crwdns236593:0crwdne236593:0"
 
 #: erpnext/controllers/selling_controller.py:921
 msgid "Target Warehouse is set for some items but the customer is not an internal customer."
@@ -61085,6 +61858,11 @@ msgstr "crwdns137652:0crwdne137652:0"
 #, python-brace-format
 msgid "Task {0} depends on Task {1}. Please add Task {1} to the Tasks list."
 msgstr "crwdns86606:0{0}crwdnd86606:0{1}crwdnd86606:0{1}crwdne86606:0"
+
+#: erpnext/projects/doctype/task/task.py:296
+#, python-brace-format
+msgid "Task {0} has child tasks in another project. Move them out of this group first."
+msgstr "crwdns287171:0{0}crwdne287171:0"
 
 #: erpnext/projects/doctype/task/task.py:296
 #, python-brace-format
@@ -61539,6 +62317,36 @@ msgstr "crwdns164284:0crwdne164284:0"
 msgid "Tax-exclusive additional discount carried from a source document, per stock unit."
 msgstr "crwdns287173:0crwdne287173:0"
 
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'POS Invoice Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Purchase Invoice Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Sales Invoice Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Purchase Order Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Supplier Quotation Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Quotation Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Sales Order Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Delivery Note Item'
+#. Description of the 'Additional Discount per Stock Unit' (Currency) field in
+#. DocType 'Purchase Receipt Item'
+#: erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json:862
+#: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json:1004
+#: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json:962
+#: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json:944
+#: erpnext/buying/doctype/supplier_quotation_item/supplier_quotation_item.json:581
+#: erpnext/selling/doctype/quotation_item/quotation_item.json:686
+#: erpnext/selling/doctype/sales_order_item/sales_order_item.json:944
+#: erpnext/stock/doctype/delivery_note_item/delivery_note_item.json:926
+#: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json:1155
+msgid "Tax-exclusive additional discount carried from a source document, per stock unit."
+msgstr "crwdns287173:0crwdne287173:0"
+
 #. Label of the taxable_amount (Currency) field in DocType 'Item Wise Tax
 #. Detail'
 #: erpnext/accounts/doctype/item_wise_tax_detail/item_wise_tax_detail.json:45
@@ -61772,6 +62580,10 @@ msgstr "crwdns137698:0crwdne137698:0"
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json:75
 msgid "Template Title"
 msgstr "crwdns137700:0crwdne137700:0"
+
+#: erpnext/stock/doctype/item/item.py:783
+msgid "Templates cannot be merged"
+msgstr "crwdns288083:0crwdne288083:0"
 
 #: erpnext/stock/doctype/item/item.py:783
 msgid "Templates cannot be merged"
@@ -62176,6 +62988,11 @@ msgstr "crwdns242421:0{0}crwdne242421:0"
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:17
 msgid "The Stock Entry of type 'Manufacture' is known as backflush. Raw materials being consumed to manufacture finished goods is known as backflushing. <br><br> When creating Manufacture Entry, raw-material items are backflushed based on BOM of production item. If you want raw-material items to be backflushed based on Material Transfer entry made against that Work Order instead, then you can set it under this field."
 msgstr "crwdns87090:0crwdne87090:0"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:82
+#, python-brace-format
+msgid "The Supplier Scorecard standing of {0} is now {1}."
+msgstr "crwdns287175:0{0}crwdnd287175:0{1}crwdne287175:0"
 
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:82
 #, python-brace-format
@@ -62825,6 +63642,11 @@ msgstr "crwdns87192:0{0}crwdnd87192:0{1}crwdnd87192:0{2}crwdnd87192:0{3}crwdne87
 msgid "The total Work Order quantity {0} in Material Request {1} cannot be greater than allowed requested quantity {2} for Item {3}"
 msgstr "crwdns288089:0{0}crwdnd288089:0{1}crwdnd288089:0{2}crwdnd288089:0{3}crwdne288089:0"
 
+#: erpnext/stock/doctype/material_request/material_request.py:532
+#, python-brace-format
+msgid "The total Work Order quantity {0} in Material Request {1} cannot be greater than allowed requested quantity {2} for Item {3}"
+msgstr "crwdns288089:0{0}crwdnd288089:0{1}crwdnd288089:0{2}crwdnd288089:0{3}crwdne288089:0"
+
 #. Description of a DocType
 #: erpnext/assets/doctype/asset_maintenance/asset_maintenance.json:5
 msgid "The upkeep tasks an asset needs, and who does them."
@@ -62841,6 +63663,11 @@ msgstr "crwdns155676:0crwdne155676:0"
 #: erpnext/edi/doctype/code_list/code_list_import.py:45
 msgid "The uploaded file does not match the selected Code List."
 msgstr "crwdns151706:0crwdne151706:0"
+
+#: erpnext/edi/doctype/code_list/code_list.py:101
+#, python-brace-format
+msgid "The uploaded genericode file has no {0} element."
+msgstr "crwdns288091:0{0}crwdne288091:0"
 
 #: erpnext/edi/doctype/code_list/code_list.py:101
 #, python-brace-format
@@ -62867,6 +63694,11 @@ msgstr "crwdns137748:0crwdne137748:0"
 #, python-brace-format
 msgid "The value of {0} differs between Items {1} and {2}"
 msgstr "crwdns87196:0{0}crwdnd87196:0{1}crwdnd87196:0{2}crwdne87196:0"
+
+#: erpnext/controllers/item_variant.py:306
+#, python-brace-format
+msgid "The value {0} cannot be removed as it is assigned to an existing Item {1}."
+msgstr "crwdns288093:0{0}crwdnd288093:0{1}crwdne288093:0"
 
 #: erpnext/controllers/item_variant.py:306
 #, python-brace-format
@@ -62966,7 +63798,7 @@ msgstr "crwdns87216:0crwdne87216:0"
 #: banking/src/components/features/BankReconciliation/BankClearanceSummary.tsx:237
 #: banking/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:228
 msgid "There are no accounting entries in the system for the selected account and dates."
-msgstr "crwdns201539:0crwdne201539:0"
+msgstr "crwdns237065:0crwdne237065:0"
 
 #: erpnext/stock/report/stock_valuation_comparison/stock_valuation_comparison.js:117
 msgid "There are no differences to fix."
@@ -62979,6 +63811,14 @@ msgstr "crwdns201541:0crwdne201541:0"
 #: erpnext/stock/report/item_variant_details/item_variant_details.py:25
 msgid "There are no item variants for the selected item"
 msgstr "crwdns205957:0crwdne205957:0"
+
+#: erpnext/stock/report/item_variant_details/item_variant_details.py:69
+msgid "There are no item variants for the selected filters"
+msgstr "crwdns288095:0crwdne288095:0"
+
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:3388
+msgid "There are no overdue payments to include in this Dunning."
+msgstr "crwdns288097:0crwdne288097:0"
 
 #: erpnext/stock/report/item_variant_details/item_variant_details.py:69
 msgid "There are no item variants for the selected filters"
@@ -63533,6 +64373,16 @@ msgstr "crwdns288103:0{0}crwdnd288103:0{0}crwdne288103:0"
 msgid "Tick this on the step that makes this BOM's own item. The other steps make in-between items."
 msgstr "crwdns288105:0crwdne288105:0"
 
+#: erpnext/manufacturing/doctype/bom/bom.py:372
+#, python-brace-format
+msgid "Tick Last Step on the step that makes {0}. Its Output Item must be {0}."
+msgstr "crwdns288103:0{0}crwdnd288103:0{0}crwdne288103:0"
+
+#. Description of the 'Last Step' (Check) field in DocType 'BOM Operation'
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:240
+msgid "Tick this on the step that makes this BOM's own item. The other steps make in-between items."
+msgstr "crwdns288105:0crwdne288105:0"
+
 #. Label of the tier_name (Data) field in DocType 'Loyalty Program Collection'
 #: erpnext/accounts/doctype/loyalty_program_collection/loyalty_program_collection.json:18
 msgid "Tier Name"
@@ -63764,6 +64614,10 @@ msgstr "crwdns137802:0crwdne137802:0"
 msgid "To Date cannot be a future date"
 msgstr "crwdns287183:0crwdne287183:0"
 
+#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.py:144
+msgid "To Date cannot be a future date"
+msgstr "crwdns287183:0crwdne287183:0"
+
 #: erpnext/controllers/accounts_controller.py:764
 #: erpnext/setup/doctype/holiday_list/holiday_list.py:128
 msgid "To Date cannot be before From Date"
@@ -63869,13 +64723,6 @@ msgstr "crwdns137810:0crwdne137810:0"
 #: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json:90
 msgid "To Invoice Date"
 msgstr "crwdns137812:0crwdne137812:0"
-
-#. Option for the 'Status' (Select) field in DocType 'Job Card'
-#: erpnext/manufacturing/doctype/job_card/job_card.json
-#: erpnext/public/js/templates/shop_floor_template.html:899
-#: erpnext/public/js/templates/shop_floor_template.html:909
-msgid "To Manufacture"
-msgstr "crwdns207127:0crwdne207127:0"
 
 #. Option for the 'Status' (Select) field in DocType 'Job Card'
 #: erpnext/manufacturing/doctype/job_card/job_card.json:274
@@ -64651,7 +65498,7 @@ msgstr "crwdns87952:0crwdne87952:0"
 
 #: erpnext/selling/page/point_of_sale/pos_item_cart.js:96
 msgid "Total Items"
-msgstr "crwdns112072:0crwdne112072:0"
+msgstr "crwdns237621:0crwdne237621:0"
 
 #. Label of the total_taxes_and_charges (Currency) field in DocType 'Landed
 #. Cost Voucher'
@@ -64667,6 +65514,14 @@ msgstr "crwdns199608:0crwdne199608:0"
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:258
 msgid "Total Liability"
 msgstr "crwdns87954:0crwdne87954:0"
+
+#: erpnext/selling/report/lost_quotations/lost_quotations.py:159
+msgid "Total Lost Quotations"
+msgstr "crwdns287187:0crwdne287187:0"
+
+#: erpnext/selling/report/lost_quotations/lost_quotations.py:165
+msgid "Total Lost Value"
+msgstr "crwdns287189:0crwdne287189:0"
 
 #: erpnext/selling/report/lost_quotations/lost_quotations.py:159
 msgid "Total Lost Quotations"
@@ -64736,7 +65591,7 @@ msgstr "crwdns137916:0crwdne137916:0"
 #. Label of the total_operation_time (Float) field in DocType 'Operation'
 #: erpnext/manufacturing/doctype/operation/operation.json:65
 msgid "Total Operation Time"
-msgstr "crwdns137918:0crwdne137918:0"
+msgstr "crwdns237645:0crwdne237645:0"
 
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:638
 msgid "Total Other Charges"
@@ -65145,6 +66000,11 @@ msgstr "crwdns88164:0{0}crwdnd88164:0{1}crwdne88164:0"
 msgid "Total {0} Considered"
 msgstr "crwdns287191:0{0}crwdne287191:0"
 
+#: erpnext/selling/report/inactive_customers/inactive_customers.py:199
+#, python-brace-format
+msgid "Total {0} Considered"
+msgstr "crwdns287191:0{0}crwdne287191:0"
+
 #: erpnext/selling/report/inactive_customers/inactive_customers.py:193
 #, python-brace-format
 msgid "Total {0} Value"
@@ -65203,6 +66063,13 @@ msgstr "crwdns195202:0crwdne195202:0"
 msgid "Totals are dropped when the companies use different currencies"
 msgstr "crwdns288109:0crwdne288109:0"
 
+#: erpnext/accounts/report/consolidated_accounts_payable/consolidated_accounts_payable.js:14
+#: erpnext/accounts/report/consolidated_accounts_payable_summary/consolidated_accounts_payable_summary.js:14
+#: erpnext/accounts/report/consolidated_accounts_receivable/consolidated_accounts_receivable.js:14
+#: erpnext/accounts/report/consolidated_accounts_receivable_summary/consolidated_accounts_receivable_summary.js:14
+msgid "Totals are dropped when the companies use different currencies"
+msgstr "crwdns288109:0crwdne288109:0"
+
 #. Title of an Onboarding Step
 #: erpnext/accounts/onboarding_step/view_general_ledger/view_general_ledger.json:23
 msgid "Trace every posting"
@@ -65214,7 +66081,7 @@ msgstr "crwdns88196:0crwdne88196:0"
 
 #: erpnext/stock/report/serial_no_and_batch_traceability/serial_no_and_batch_traceability.js:53
 msgid "Tracebility Direction"
-msgstr "crwdns157500:0crwdne157500:0"
+msgstr "crwdns237769:0crwdne237769:0"
 
 #. Label of the track_service_level_agreement (Check) field in DocType 'Support
 #. Settings'
@@ -65442,6 +66309,11 @@ msgstr "crwdns164310:0crwdne164310:0"
 msgid "Transaction not allowed against closed Work Order {0}"
 msgstr "crwdns288111:0{0}crwdne288111:0"
 
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3068
+#, python-brace-format
+msgid "Transaction not allowed against closed Work Order {0}"
+msgstr "crwdns288111:0{0}crwdne288111:0"
+
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1025
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:3065
 #, python-brace-format
@@ -65595,6 +66467,11 @@ msgstr "crwdns155400:0crwdne155400:0"
 #: erpnext/public/js/shop_floor/shop_floor.js:1379
 msgid "Transfer materials"
 msgstr "crwdns207131:0crwdne207131:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:1252
+#, python-brace-format
+msgid "Transfer materials for Work Order {0} from its Job Cards."
+msgstr "crwdns288113:0{0}crwdne288113:0"
 
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1252
 #, python-brace-format
@@ -66171,6 +67048,11 @@ msgstr "crwdns159272:0{0}crwdnd159272:0{1}crwdnd159272:0{2}crwdne159272:0"
 msgid "Unable to find exchange rate from {0} to {1} on {2}"
 msgstr "crwdns288115:0{0}crwdnd288115:0{1}crwdnd288115:0{2}crwdne288115:0"
 
+#: erpnext/controllers/accounts_controller.py:2629
+#, python-brace-format
+msgid "Unable to find exchange rate from {0} to {1} on {2}"
+msgstr "crwdns288115:0{0}crwdnd288115:0{1}crwdnd288115:0{2}crwdne288115:0"
+
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:115
 #, python-brace-format
 msgid "Unable to find score starting at {0}. You need to have standing scores covering 0 to 100"
@@ -66534,6 +67416,15 @@ msgstr "crwdns138072:0crwdne138072:0"
 #: erpnext/setup/doctype/email_digest/email_digest.py:121
 msgid "Unsubscribe from this Email Digest"
 msgstr "crwdns88684:0crwdne88684:0"
+
+#: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.py:120
+#, python-brace-format
+msgid "Unsupported filter operator {0}"
+msgstr "crwdns288121:0{0}crwdne288121:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:2647
+msgid "Unvalued Output"
+msgstr "crwdns288123:0crwdne288123:0"
 
 #: erpnext/bulk_transaction/doctype/bulk_transaction_log/bulk_transaction_log.py:120
 #, python-brace-format
@@ -67111,6 +68002,11 @@ msgstr "crwdns88872:0{0}crwdnd88872:0{1}crwdne88872:0"
 msgid "User {0} has no read or select permission on {1}"
 msgstr "crwdns287195:0{0}crwdnd287195:0{1}crwdne287195:0"
 
+#: erpnext/selling/report/inactive_customers/inactive_customers.py:133
+#, python-brace-format
+msgid "User {0} has no read or select permission on {1}"
+msgstr "crwdns287195:0{0}crwdnd287195:0{1}crwdne287195:0"
+
 #: erpnext/setup/doctype/employee/employee.py:343
 #, python-brace-format
 msgid "User {0} is already assigned to Employee {1}"
@@ -67139,7 +68035,7 @@ msgstr "crwdns238325:0crwdne238325:0"
 #. field in DocType 'Buying Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json:178
 msgid "Users can enable the checkbox If they want to adjust the incoming rate (set using purchase receipt) based on the purchase invoice rate."
-msgstr "crwdns138156:0crwdne138156:0"
+msgstr "crwdns238327:0crwdne238327:0"
 
 #. Description of the 'Portal Users' (Tab Break) field in DocType 'Customer'
 #: erpnext/selling/doctype/customer/customer.json:590
@@ -67389,10 +68285,6 @@ msgstr "crwdns88988:0crwdne88988:0"
 msgid "Valuation Method cannot be changed to or from 'Standard Cost' for {0} because stock transactions already exist for it."
 msgstr "crwdns207141:0{0}crwdne207141:0"
 
-#: erpnext/stock/doctype/item_standard_cost/item_standard_cost.py:62
-msgid "Valuation Method of Item {0} must be set to 'Standard Cost'."
-msgstr "crwdns207143:0{0}crwdne207143:0"
-
 #: erpnext/stock/doctype/item/item.py:1284
 #, python-brace-format
 msgid "Valuation Method for Item {0} must be Moving Average because Serial No Wise Valuation is disabled. Enable Serial No Wise Valuation to use FIFO or LIFO."
@@ -67593,6 +68485,10 @@ msgstr "crwdns89068:0{0}crwdnd89068:0{1}crwdnd89068:0{2}crwdnd89068:0{3}crwdnd89
 msgid "Value of Assets Consumed in Capitalization"
 msgstr "crwdns288125:0crwdne288125:0"
 
+#: erpnext/accounts/report/asset_depreciations_and_balances/asset_depreciations_and_balances.py:843
+msgid "Value of Assets Consumed in Capitalization"
+msgstr "crwdns288125:0crwdne288125:0"
+
 #. Label of the value_of_goods (Currency) field in DocType 'Shipment'
 #: erpnext/stock/doctype/shipment/shipment.json:264
 msgid "Value of Goods"
@@ -67617,6 +68513,11 @@ msgstr "crwdns288127:0crwdne288127:0"
 #: erpnext/public/js/stock_analytics.js:46
 msgid "Value or Qty"
 msgstr "crwdns89074:0crwdne89074:0"
+
+#: erpnext/controllers/item_variant.py:149
+#, python-brace-format
+msgid "Value {0} for Attribute {1} must be a number for Item {2}"
+msgstr "crwdns288129:0{0}crwdnd288129:0{1}crwdnd288129:0{2}crwdne288129:0"
 
 #: erpnext/controllers/item_variant.py:149
 #, python-brace-format
@@ -68304,6 +69205,11 @@ msgstr "crwdns89374:0crwdne89374:0"
 msgid "Warehouse Type {0} is required by the system and cannot be deleted"
 msgstr "crwdns288131:0{0}crwdne288131:0"
 
+#: erpnext/stock/doctype/warehouse_type/warehouse_type.py:25
+#, python-brace-format
+msgid "Warehouse Type {0} is required by the system and cannot be deleted"
+msgstr "crwdns288131:0{0}crwdne288131:0"
+
 #. Name of a report
 #. Label of a Link in the Stock Workspace
 #. Label of a Workspace Sidebar Item
@@ -68338,7 +69244,7 @@ msgstr "crwdns138258:0crwdne138258:0"
 
 #: erpnext/stock/doctype/warehouse/warehouse.py:221
 msgid "Warehouse can not be deleted as stock ledger entry exists for this warehouse."
-msgstr "crwdns89396:0crwdne89396:0"
+msgstr "crwdns238687:0crwdne238687:0"
 
 #: erpnext/controllers/sales_and_purchase_return.py:165
 msgid "Warehouse is mandatory"
@@ -68382,6 +69288,11 @@ msgstr "crwdns89412:0{0}crwdnd89412:0{1}crwdne89412:0"
 msgid "Warehouse {0} cannot be disabled as stock exists for Item {1}"
 msgstr "crwdns288137:0{0}crwdnd288137:0{1}crwdne288137:0"
 
+#: erpnext/stock/doctype/warehouse/warehouse.py:107
+#, python-brace-format
+msgid "Warehouse {0} cannot be disabled as stock exists for Item {1}"
+msgstr "crwdns288137:0{0}crwdnd288137:0{1}crwdne288137:0"
+
 #: erpnext/stock/doctype/item/item.py:1867
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:83
 #, python-brace-format
@@ -68414,6 +69325,11 @@ msgstr "crwdns152376:0{0}crwdnd152376:0{1}crwdnd152376:0{2}crwdne152376:0"
 #, python-brace-format
 msgid "Warehouse {0} is not linked to any account, please mention the account in the warehouse record or set default inventory account in company {1}."
 msgstr "crwdns89418:0{0}crwdnd89418:0{1}crwdne89418:0"
+
+#: erpnext/stock/doctype/putaway_rule/putaway_rule.py:72
+#, python-brace-format
+msgid "Warehouse {0} must be an enabled warehouse that is not a group."
+msgstr "crwdns288141:0{0}crwdne288141:0"
 
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:72
 #, python-brace-format
@@ -69349,6 +70265,11 @@ msgstr "crwdns89728:0crwdne89728:0"
 msgid "Work Order status cannot be set to {0}"
 msgstr "crwdns288143:0{0}crwdne288143:0"
 
+#: erpnext/manufacturing/doctype/work_order/work_order.py:3392
+#, python-brace-format
+msgid "Work Order status cannot be set to {0}"
+msgstr "crwdns288143:0{0}crwdne288143:0"
+
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1533
 #, python-brace-format
 msgid "Work Order {0} created"
@@ -69358,6 +70279,16 @@ msgstr "crwdns159962:0{0}crwdne159962:0"
 #, python-brace-format
 msgid "Work Order {0} has no produced qty"
 msgstr "crwdns200056:0{0}crwdne200056:0"
+
+#: erpnext/manufacturing/doctype/work_order/work_order.py:3480
+#, python-brace-format
+msgid "Work Order {0} is already Closed"
+msgstr "crwdns288145:0{0}crwdne288145:0"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py:3062
+#, python-brace-format
+msgid "Work Order {0} must be submitted"
+msgstr "crwdns288147:0{0}crwdne288147:0"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:3480
 #, python-brace-format
@@ -69533,6 +70464,11 @@ msgstr "crwdns89782:0crwdne89782:0"
 msgid "Workstation Type {0} has no enabled Workstation"
 msgstr "crwdns288149:0{0}crwdne288149:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.py:744
+#, python-brace-format
+msgid "Workstation Type {0} has no enabled Workstation"
+msgstr "crwdns288149:0{0}crwdne288149:0"
+
 #. Name of a DocType
 #: erpnext/manufacturing/doctype/workstation_working_hour/workstation_working_hour.json:52
 msgid "Workstation Working Hour"
@@ -69578,6 +70514,10 @@ msgstr "crwdns89800:0crwdne89800:0"
 #: erpnext/setup/doctype/company/company.json:380
 msgid "Write Off Account"
 msgstr "crwdns138348:0crwdne138348:0"
+
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:176
+msgid "Write Off Account must be a Profit and Loss account"
+msgstr "crwdns287197:0crwdne287197:0"
 
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:176
 msgid "Write Off Account must be a Profit and Loss account"
@@ -69802,7 +70742,7 @@ msgstr "crwdns239063:0crwdne239063:0"
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1102
 msgid "You can change the parent account to a Balance Sheet account or select a different account."
-msgstr "crwdns89942:0crwdne89942:0"
+msgstr "crwdns239065:0crwdne239065:0"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:728
 msgid "You can not enter current voucher in 'Against Journal Entry' column"
@@ -70428,6 +71368,10 @@ msgstr "crwdns138426:0crwdne138426:0"
 msgid "the target warehouse"
 msgstr "crwdns288153:0crwdne288153:0"
 
+#: erpnext/manufacturing/doctype/job_card/job_card.js:130
+msgid "the target warehouse"
+msgstr "crwdns288153:0crwdne288153:0"
+
 #: erpnext/www/book_appointment/index.js:134
 msgid "to"
 msgstr "crwdns90180:0crwdne90180:0"
@@ -70647,14 +71591,20 @@ msgstr "crwdns287201:0{0}crwdne287201:0"
 msgid "{0} cannot be changed for Serial No."
 msgstr "crwdns288155:0{0}crwdne288155:0"
 
+#: erpnext/accounts/doctype/pos_profile/pos_profile.py:171
+#, python-brace-format
+msgid "{0} cannot be a group"
+msgstr "crwdns287201:0{0}crwdne287201:0"
+
+#: erpnext/stock/doctype/serial_no/serial_no.py:97
+#, python-brace-format
+msgid "{0} cannot be changed for Serial No."
+msgstr "crwdns288155:0{0}crwdne288155:0"
+
 #: erpnext/accounts/doctype/pos_settings/pos_settings.py:84
 #, python-brace-format
 msgid "{0} cannot be changed with opened Opening Entries."
 msgstr "crwdns155402:0{0}crwdne155402:0"
-
-#: erpnext/public/js/utils/sales_common.js:336
-msgid "{0} cannot be greater than 100"
-msgstr "crwdns206041:0{0}crwdne206041:0"
 
 #: erpnext/accounts/doctype/bank_reconciliation_tool/bank_reconciliation_tool.py:472
 #, python-brace-format
@@ -70768,10 +71718,6 @@ msgstr "crwdns162034:0{0}crwdne162034:0"
 msgid "{0} has been submitted successfully"
 msgstr "crwdns90268:0{0}crwdne90268:0"
 
-#: erpnext/controllers/buying_controller.py:289
-msgid "{0} has submitted assets linked to it. You need to cancel the assets to create purchase return."
-msgstr "crwdns206043:0{0}crwdne206043:0"
-
 #: erpnext/manufacturing/doctype/bom/bom.py:391
 #, python-brace-format
 msgid "{0} has no raw materials. Click Add Raw Materials for this step in the Steps section, or select a BOM for its output item {1}."
@@ -70863,6 +71809,11 @@ msgstr "crwdns162036:0{0}crwdne162036:0"
 #, python-brace-format
 msgid "{0} is mandatory for Item {1}"
 msgstr "crwdns90278:0{0}crwdnd90278:0{1}crwdne90278:0"
+
+#: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:111
+#, python-brace-format
+msgid "{0} is mandatory for a {1} Blanket Order"
+msgstr "crwdns288159:0{0}crwdnd288159:0{1}crwdne288159:0"
 
 #: erpnext/manufacturing/doctype/blanket_order/blanket_order.py:111
 #, python-brace-format
@@ -71078,6 +72029,11 @@ msgstr "crwdns90308:0{0}crwdne90308:0"
 msgid "{0} must be the same as in Purchase Order {1}."
 msgstr "crwdns288167:0{0}crwdnd288167:0{1}crwdne288167:0"
 
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.py:227
+#, python-brace-format
+msgid "{0} must be the same as in Purchase Order {1}."
+msgstr "crwdns288167:0{0}crwdnd288167:0{1}crwdne288167:0"
+
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:2585
 #, python-brace-format
 msgid "{0} not allowed to transact with {1}. Please change the Company or add the Company in the 'Allowed To Transact With'-Section in the Customer record."
@@ -71106,6 +72062,11 @@ msgstr "crwdns90318:0{0}crwdnd90318:0{1}crwdnd90318:0{2}crwdnd90318:0{3}crwdne90
 #: erpnext/accounts/bulk_payment.py:80
 msgid "{0} skipped (see Error Log)"
 msgstr "crwdns207167:0{0}crwdne207167:0"
+
+#: erpnext/manufacturing/doctype/bom/bom.js:228
+#, python-brace-format
+msgid "{0} raw materials"
+msgstr "crwdns288169:0{0}crwdne288169:0"
 
 #: erpnext/manufacturing/doctype/bom/bom.js:228
 #, python-brace-format
@@ -71375,6 +72336,11 @@ msgstr "crwdns90390:0{0}crwdnd90390:0{1}crwdne90390:0"
 msgid "{0} {1} must be submitted to reserve stock against it."
 msgstr "crwdns288173:0{0}crwdnd288173:0{1}crwdne288173:0"
 
+#: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:103
+#, python-brace-format
+msgid "{0} {1} must be submitted to reserve stock against it."
+msgstr "crwdns288173:0{0}crwdnd288173:0{1}crwdne288173:0"
+
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:507
 #, python-brace-format
 msgid "{0} {1} not allowed to be reposted. You can enable it by adding it '{2}' table in {3}."
@@ -71558,6 +72524,11 @@ msgstr "crwdns197298:0{0}crwdnd197298:0{1}crwdne197298:0"
 #, python-brace-format
 msgid "{0}: {1} is a group account."
 msgstr "crwdns160624:0{0}crwdnd160624:0{1}crwdne160624:0"
+
+#: erpnext/manufacturing/doctype/job_card/job_card.py:227
+#, python-brace-format
+msgid "{0}: {1} moved out of {2}"
+msgstr "crwdns288179:0{0}crwdnd288179:0{1}crwdnd288179:0{2}crwdne288179:0"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:227
 #, python-brace-format

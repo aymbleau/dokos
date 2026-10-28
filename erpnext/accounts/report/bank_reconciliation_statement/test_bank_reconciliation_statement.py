@@ -91,11 +91,10 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 		self.clear(self.make_payment("Receive", 500), "2025-09-05")
 		self.clear(self.make_paid_purchase_invoice(rate=400), "2025-09-05")
 
-		# @dokos: the fork's report needs a bank account and uses its own summary rows
-		rows = self.get_summary_rows("2025-09-08", bank_account=self.make_bank_account())
+		rows = self.get_summary_rows("2025-09-08")
 
-		self.assertEqual(rows["Total Incorrectly Cleared"].credit, 900)
-		self.assertEqual(rows["= Calculated Bank Statement Balance"].debit, 9100)
+		self.assertEqual(rows["Cheques and Deposits incorrectly cleared"].credit, 900)
+		self.assertEqual(rows["Calculated Bank Statement balance"].debit, 9100)
 
 	def test_foreign_currency_invoices_listed_in_bank_currency(self):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -120,15 +119,12 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 		pos_invoice.insert()
 		pos_invoice.submit()
 
-		# @dokos: the fork's report needs a bank account and uses its own summary rows
-		rows = self.get_summary_rows(
-			"2025-09-10", bank_account=self.make_bank_account(), include_pos_transactions=1
-		)
+		rows = self.get_summary_rows("2025-09-10", include_pos_transactions=1)
 
-		self.assertEqual(rows["Balance as per General Ledger"].debit, 96000)
-		self.assertEqual(rows["Total Outstanding Cheques and Deposits"].debit, 4000)
-		self.assertEqual(rows["Total Outstanding Cheques and Deposits"].credit, 8000)
-		self.assertEqual(rows["= Calculated Bank Statement Balance"].debit, 100000)
+		self.assertEqual(rows["Bank Statement balance as per General Ledger"].debit, 96000)
+		self.assertEqual(rows["Outstanding Cheques and Deposits to clear"].debit, 4000)
+		self.assertEqual(rows["Outstanding Cheques and Deposits to clear"].credit, 8000)
+		self.assertEqual(rows["Calculated Bank Statement balance"].debit, 100000)
 
 	def test_invoice_paid_from_bank_in_third_currency(self):
 		self.bank = create_account(
@@ -142,31 +138,11 @@ class TestBankReconciliationStatement(ERPNextTestSuite):
 			rate=100, supplier="_Test Supplier USD", currency="USD", conversion_rate=80
 		)
 
-		# @dokos: the fork's report needs a bank account and uses its own summary rows
-		rows = self.get_summary_rows("2025-09-10", bank_account=self.make_bank_account())
+		rows = self.get_summary_rows("2025-09-10")
 
 		self.assertEqual(rows[invoice.name].credit, 100)
-		self.assertEqual(rows["Balance as per General Ledger"].credit, 100)
-		self.assertEqual(rows["= Calculated Bank Statement Balance"].credit, 0)
-
-	def get_filters(self, report_date, **filters):
-		return frappe._dict(company="_Test Company", account=self.bank, report_date=report_date, **filters)
-
-	def make_bank_account(self):
-		# @dokos: the fork's report reads the GL account from a Bank Account
-		bank = frappe.get_doc(doctype="Bank", bank_name="_Test BRS Bank").insert(ignore_if_duplicate=True)
-		return (
-			frappe.get_doc(
-				doctype="Bank Account",
-				account_name=self.bank,
-				bank=bank.name,
-				is_company_account=1,
-				company="_Test Company",
-				account=self.bank,
-			)
-			.insert()
-			.name
-		)
+		self.assertEqual(rows["Bank Statement balance as per General Ledger"].credit, 100)
+		self.assertEqual(rows["Calculated Bank Statement balance"].credit, 0)
 
 	def get_summary_rows(self, report_date, **filters):
 		return {

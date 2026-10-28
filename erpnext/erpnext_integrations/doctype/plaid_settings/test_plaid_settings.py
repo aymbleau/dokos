@@ -154,10 +154,7 @@ class TestPlaidSettings(ERPNextTestSuite):
 		):
 			sync_transactions("Citi", bank_account)
 
-		# @dokos: new_bank_transaction stores the Plaid transaction id in reference_number
-		imported = frappe.get_all(
-			"Bank Transaction", {"bank_account": bank_account}, pluck="reference_number"
-		)
+		imported = frappe.get_all("Bank Transaction", {"bank_account": bank_account}, pluck="transaction_id")
 		self.assertCountEqual(imported, ["plaid-sync-test-0", "plaid-sync-test-1"])
 		log_error.assert_called_once()
 

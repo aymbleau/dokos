@@ -39,27 +39,7 @@ class TestIRS1099(ERPNextTestSuite):
 
 		debit_note = make_return_doc("Purchase Invoice", pi.name)
 		debit_note.items[0].qty = -2
-		# @dokos: is_paid and cash_bank_account are no_copy on Purchase Invoice, so the debit note
-		# of a paid invoice is refunded in cash only when it is marked as paid itself.
-		debit_note.is_paid, debit_note.cash_bank_account = 1, "Cash - _TC1"
 		debit_note.submit()
-
-		self.assertEqual(get_total_payments(supplier), 800)
-
-	def test_unpaid_debit_note_on_paid_invoice(self):
-		"""@dokos: a debit note does not inherit is_paid, so only its actual refund is a payment."""
-		supplier = make_1099_supplier()
-		pi = make_us_purchase_invoice(supplier, qty=10, rate=100, is_paid=1, cash_bank_account="Cash - _TC1")
-
-		debit_note = make_return_doc("Purchase Invoice", pi.name)
-		debit_note.items[0].qty = -2
-		debit_note.submit()
-
-		self.assertEqual(get_total_payments(supplier), 1000)
-
-		refund = get_payment_entry("Purchase Invoice", debit_note.name, bank_account="Cash - _TC1")
-		refund.reference_no, refund.reference_date = "_Test Refund", nowdate()
-		refund.submit()
 
 		self.assertEqual(get_total_payments(supplier), 800)
 

@@ -262,9 +262,9 @@ def show_job_status(failed: list[str], deserialized_data_count: int, to_doctype:
 			_(
 				"""Creation of {0} partially successful.
 				Check <b><a href="/app/bulk-transaction-log">Bulk Transaction Log</a></b>"""
-			).format(_(to_doctype))  # @dokos: translate the doctype and the title
+			).format(to_doctype)
 			+ get_failed_list(failed),
-			title=_("Partially successful"),
+			title="Partially successful",
 			indicator="orange",
 			realtime=True,
 		)
@@ -273,9 +273,9 @@ def show_job_status(failed: list[str], deserialized_data_count: int, to_doctype:
 			_(
 				"""Creation of {0} failed.
 				Check <b><a href="/app/bulk-transaction-log">Bulk Transaction Log</a></b>"""
-			).format(_(to_doctype))  # @dokos: translate the doctype and the title
+			).format(to_doctype)
 			+ get_failed_list(failed),
-			title=_("Failed"),
+			title="Failed",
 			indicator="red",
 			realtime=True,
 		)

@@ -771,6 +771,34 @@ class TestGrossProfit(ERPNextTestSuite):
 		self.assertEqual(data[-1][5], 400)
 		self.assertEqual(data[-1][6], 200)
 
+	def test_sales_person_total_counts_shared_invoice_once(self):
+		sinv = self.create_sales_invoice(qty=10, rate=100, do_not_save=True)
+		for sales_person in ("_Test Sales Person", "_Test Sales Person 1"):
+			sinv.append("sales_team", {"sales_person": sales_person, "allocated_percentage": 50})
+		sinv.submit()
+
+		filters = dict(company=self.company, from_date=nowdate(), to_date=nowdate(), sales_invoice=sinv.name)
+		_, data = execute(frappe._dict(filters, group_by="Sales Person"))
+
+		self.assertEqual(data[-1][5], 1000)
+		self.assertEqual(data[-1][6], 1000)
+
+	def test_sales_person_total_keeps_invoices_billing_one_delivery_row(self):
+		item = create_item("_Test Gross Profit Partly Billed Item").name
+		make_stock_entry(company=self.company, item_code=item, target=self.warehouse, qty=4, basic_rate=50)
+		dnote = self.create_delivery_note(item=item, qty=4, rate=100)
+		for _ in range(2):
+			sinv = make_sales_invoice(dnote.name)
+			sinv.items[0].qty = 2
+			sinv.append("sales_team", {"sales_person": "_Test Sales Person", "allocated_percentage": 100})
+			sinv.save().submit()
+
+		filters = dict(company=self.company, from_date=nowdate(), to_date=nowdate(), item_code=item)
+		_, data = execute(frappe._dict(filters, group_by="Sales Person"))
+
+		self.assertEqual(data[-1][5], 400)
+		self.assertEqual(data[-1][6], 200)
+
 	def test_drop_ship(self):
 		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 
@@ -794,8 +822,7 @@ class TestGrossProfit(ERPNextTestSuite):
 		si.items[0].delivered_by_supplier = 1
 		si.submit()
 
-		# @dokos: the drop-ship order is in _Test Company, not the fork's _Test Gross Profit company
-		self.assertEqual(self.get_invoice_buying_amount(si.name, company=si.company), 700)
+		self.assertEqual(self.get_invoice_buying_amount(si.name), 700)
 
 	def test_drop_ship_partial_billing_and_return(self):
 		from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
@@ -1328,16 +1355,6 @@ class TestGrossProfit(ERPNextTestSuite):
 				"for_value": self.customer,
 			}
 		).insert()
-		# @dokos: test@example.com is limited to _Test Company; the invoices are in the fork's
-		# dedicated _Test Gross Profit company
-		frappe.get_doc(
-			{
-				"doctype": "User Permission",
-				"user": "test@example.com",
-				"allow": "Company",
-				"for_value": self.company,
-			}
-		).insert()
 
 		frappe.set_user("test@example.com")
 		try:
@@ -1491,18 +1508,8 @@ class TestGrossProfit(ERPNextTestSuite):
 		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 
 		item = create_item("_Test Gross Profit Discounted Service", is_stock_item=0).name
-		# @dokos: buy in the fork's _Test Gross Profit company, where the sales invoice is
 		purchase_invoice = make_purchase_invoice(
-			company=self.company,
-			item_code=item,
-			qty=10,
-			rate=100,
-			cost_center=self.cost_center,
-			warehouse=self.warehouse,
-			supplier_warehouse=self.warehouse,
-			expense_account=self.expense_account,
-			credit_to=self.creditors,
-			do_not_save=True,
+			item_code=item, qty=10, rate=100, cost_center=self.cost_center, do_not_save=True
 		)
 		purchase_invoice.additional_discount_percentage = 10
 		purchase_invoice.submit()
@@ -1527,12 +1534,9 @@ class TestGrossProfit(ERPNextTestSuite):
 		make_product_bundle(bundle, components)
 		return bundle
 
-	def get_invoice_buying_amount(self, sales_invoice, company=None):
+	def get_invoice_buying_amount(self, sales_invoice):
 		filters = dict(
-			company=company or self.company,
-			from_date=nowdate(),
-			to_date=nowdate(),
-			sales_invoice=sales_invoice,
+			company=self.company, from_date=nowdate(), to_date=nowdate(), sales_invoice=sales_invoice
 		)
 		_, data = execute(frappe._dict(filters, group_by="Invoice"))
 		return data[-1].buying_amount
