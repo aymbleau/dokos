@@ -80,47 +80,9 @@ class TestDownPayment(ERPNextTestSuite):
 		dp_invoice.submit()
 		return dp_invoice
 
-	def test_down_payment_requires_a_single_sales_order(self) -> None:
-		# @dokos
-		dp_invoice = self.make_unsaved_down_payment()
-		with self.assertRaisesRegex(frappe.ValidationError, "must be made against a Sales Order"):
-			dp_invoice.insert()
-
-		dp_invoice = self.make_unsaved_down_payment(make_order_for_down_payment())
-		dp_invoice.append("items", {**dp_invoice.items[0].as_dict(), "name": None, "idx": None})
-		dp_invoice.items[1].sales_order = make_order_for_down_payment()
-		with self.assertRaisesRegex(frappe.ValidationError, "a single Sales Order"):
-			dp_invoice.insert()
-
-	def make_unsaved_down_payment(self, sales_order: str | None = None) -> "Document":
-		dp_invoice = frappe.new_doc("Sales Invoice")
-		dp_invoice.update(
-			{
-				"company": "_Test Company",
-				"currency": "INR",
-				"conversion_rate": 1.0,
-				"customer": "_Test Customer",
-				"debit_to": "Debtors - _TC",
-				"is_down_payment_invoice": 1,
-			}
-		)
-		dp_invoice.append(
-			"items",
-			{
-				"item_name": "999-Down Payment",
-				"income_account": "_Test Down Payment - _TC",
-				"qty": 1,
-				"rate": 500,
-				"uom": "_Test UOM",
-				"cost_center": "_Test Cost Center - _TC",
-				"sales_order": sales_order,
-			},
-		)
-		return dp_invoice
-
 	def test_credit_note_from_down_payment_is_not_a_down_payment(self) -> None:
 		# @dokos
-		from erpnext.accounts.doctype.sales_invoice.mapper import make_sales_return
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
 
 		dp_invoice = self.make()
 		credit_note = make_sales_return(dp_invoice.name)

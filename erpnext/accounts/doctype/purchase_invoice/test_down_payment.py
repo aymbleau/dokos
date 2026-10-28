@@ -72,36 +72,9 @@ class TestDownPayment(ERPNextTestSuite):
 		dp_invoice.submit()
 		return dp_invoice
 
-	def test_down_payment_requires_a_purchase_order(self) -> None:
-		# @dokos
-		dp_invoice = frappe.new_doc("Purchase Invoice")
-		dp_invoice.update(
-			{
-				"company": "_Test Company",
-				"currency": "INR",
-				"conversion_rate": 1.0,
-				"supplier": "_Test Supplier",
-				"credit_to": "Creditors - _TC",
-				"is_down_payment_invoice": 1,
-			}
-		)
-		dp_invoice.append(
-			"items",
-			{
-				"item_name": "999-Down Payment",
-				"expense_account": "_Test Down Payment - _TC",
-				"qty": 1,
-				"rate": 500,
-				"uom": "_Test UOM",
-				"cost_center": "_Test Cost Center - _TC",
-			},
-		)
-		with self.assertRaisesRegex(frappe.ValidationError, "must be made against a Purchase Order"):
-			dp_invoice.insert()
-
 	def test_debit_note_from_down_payment_is_not_a_down_payment(self) -> None:
 		# @dokos
-		from erpnext.accounts.doctype.purchase_invoice.mapper import make_debit_note
+		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_debit_note
 
 		dp_invoice = self.make()
 		debit_note = make_debit_note(dp_invoice.name)

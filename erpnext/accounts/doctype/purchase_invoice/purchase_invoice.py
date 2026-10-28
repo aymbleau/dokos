@@ -1330,7 +1330,9 @@ class PurchaseInvoice(BuyingController):
 							item=item,
 						)
 
-						if self.get("is_down_payment_invoice"):  # @dokos
+						# @dokos: down payment invoices (and their debit notes) book the expense
+						# on a payable account, which requires a party on the GL entry.
+						if self.get("is_down_payment_invoice") or self.is_down_payment_return():
 							gl_dict.update({"party_type": "Supplier", "party": self.supplier})
 
 						gl_entries.append(gl_dict)
@@ -1431,6 +1433,14 @@ class PurchaseInvoice(BuyingController):
 
 			if item.is_fixed_asset and item.landed_cost_voucher_amount:
 				self.update_net_purchase_amount_for_linked_assets(item)
+
+	def is_down_payment_return(self):
+		# @dokos: mirrors SalesInvoice.is_down_payment_return
+		return bool(
+			self.is_return
+			and self.return_against
+			and frappe.db.get_value("Purchase Invoice", self.return_against, "is_down_payment_invoice")
+		)
 
 	def get_provisional_accounts(self):
 		from erpnext.stock.doctype.purchase_receipt.purchase_receipt import (
