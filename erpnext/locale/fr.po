@@ -95122,3 +95122,7 @@ msgstr "Les transactions annulées ne peuvent pas être supprimées lorsque le g
 #: erpnext/controllers/accounts_controller.py
 msgid "Immutable Ledger Enabled"
 msgstr "Grand livre immuable activé"
+
+#: erpnext/accounts/doctype/pricing_rule/utils.py
+msgid "Invalid Transaction Type"
+msgstr "Type de transaction invalide"

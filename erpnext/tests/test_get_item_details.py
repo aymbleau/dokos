@@ -921,8 +921,13 @@ class TestGetItemDetail(ERPNextTestSuite):
 			plc_conversion_rate=1.0,
 			transaction_date=today(),
 			items=[
+				# @dokos: get_conversion_factor types uom as str (upstream is untyped), so the row names it
 				frappe._dict(
-					doctype="Sales Order Item", item_code="_Test Item", qty=1, transaction_type="not_a_column"
+					doctype="Sales Order Item",
+					item_code="_Test Item",
+					uom="_Test UOM",
+					qty=1,
+					transaction_type="not_a_column",
 				)
 			],
 		)
