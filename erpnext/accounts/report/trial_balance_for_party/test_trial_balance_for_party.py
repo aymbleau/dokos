@@ -12,12 +12,26 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestTrialBalanceForParty(ERPNextTestSuite):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		# Resolve the fiscal year covering 2026 by its dates rather than a fixed name:
+		# BootStrapTestData keys fiscal-year creation on the date range, so on a site that
+		# already has a real calendar-year FY for the current year (e.g. "2026"), the named
+		# "_Test Fiscal Year 2026" fixture is never created. Looking it up by dates picks the
+		# test fixture on CI and the real FY on an established site.
+		cls.fiscal_year = frappe.db.get_value(
+			"Fiscal Year",
+			{"year_start_date": "2026-01-01", "year_end_date": "2026-12-31"},
+			"name",
+		)
+
 	def run_report(self, **extra):
 		filters = frappe._dict(
 			{
 				"company": "_Test Company",
 				"party_type": "Customer",
-				"fiscal_year": "_Test Fiscal Year 2026",
+				"fiscal_year": self.fiscal_year,
 				"from_date": "2026-01-01",
 				"to_date": "2026-12-31",
 				**extra,
@@ -28,8 +42,27 @@ class TestTrialBalanceForParty(ERPNextTestSuite):
 	def party_row(self, party, **extra):
 		return next(row for row in self.run_report(party=party, **extra) if row.get("party") == party)
 
+	def make_customer(self, name="_Test TB Customer"):
+		if not frappe.db.exists("Customer", name):
+			frappe.get_doc(
+				{
+					"doctype": "Customer",
+					"customer_name": name,
+					"customer_group": "_Test Customer Group",
+					"territory": "_Test Territory",
+				}
+			).insert()
+		return name
+
+	def make_supplier(self, name="_Test TB Supplier"):
+		if not frappe.db.exists("Supplier", name):
+			frappe.get_doc(
+				{"doctype": "Supplier", "supplier_name": name, "supplier_group": "_Test Supplier Group"}
+			).insert()
+		return name
+
 	def test_sales_invoice_shown_as_period_debit(self):
-		customer = "_Test Customer"
+		customer = self.make_customer()
 		create_sales_invoice(customer=customer, qty=1, rate=10000, posting_date="2026-06-01")
 
 		row = self.party_row(customer)
@@ -40,7 +73,7 @@ class TestTrialBalanceForParty(ERPNextTestSuite):
 		self.assertEqual(row["closing_credit"], 0)
 
 	def test_receipt_nets_invoice_in_closing(self):
-		customer = "_Test Customer"
+		customer = self.make_customer()
 		create_sales_invoice(customer=customer, qty=1, rate=10000, posting_date="2026-06-01")
 		create_payment_entry(
 			payment_type="Receive",
@@ -61,7 +94,7 @@ class TestTrialBalanceForParty(ERPNextTestSuite):
 		self.assertEqual(row["closing_credit"], 0)
 
 	def test_prior_period_invoice_shown_as_opening(self):
-		customer = "_Test Customer"
+		customer = self.make_customer()
 		# invoice dated before from_date should land in the opening balance, not within-period
 		create_sales_invoice(customer=customer, qty=1, rate=10000, posting_date="2025-12-01")
 
@@ -71,7 +104,7 @@ class TestTrialBalanceForParty(ERPNextTestSuite):
 		self.assertEqual(row["closing_debit"], 10000)
 
 	def test_exclude_zero_balance_parties(self):
-		customer = "_Test Customer"
+		customer = self.make_customer()
 		create_sales_invoice(customer=customer, qty=1, rate=10000, posting_date="2026-06-01")
 		create_payment_entry(
 			payment_type="Receive",
@@ -91,7 +124,7 @@ class TestTrialBalanceForParty(ERPNextTestSuite):
 		self.assertNotIn(customer, parties)
 
 	def test_purchase_invoice_shown_as_supplier_credit(self):
-		supplier = "_Test Supplier"
+		supplier = self.make_supplier()
 		make_purchase_invoice(supplier=supplier, qty=1, rate=8000, posting_date="2026-06-01")
 
 		row = self.party_row(supplier, party_type="Supplier")
@@ -101,8 +134,12 @@ class TestTrialBalanceForParty(ERPNextTestSuite):
 		self.assertEqual(row["closing_debit"], 0)
 
 	def test_totals_row_sums_party_rows(self):
-		create_sales_invoice(customer="_Test Customer 1", qty=1, rate=10000, posting_date="2026-06-01")
-		create_sales_invoice(customer="_Test Customer 2", qty=1, rate=6000, posting_date="2026-06-01")
+		create_sales_invoice(
+			customer=self.make_customer("_Test TB Customer A"), qty=1, rate=10000, posting_date="2026-06-01"
+		)
+		create_sales_invoice(
+			customer=self.make_customer("_Test TB Customer B"), qty=1, rate=6000, posting_date="2026-06-01"
+		)
 
 		data = self.run_report()
 		totals = data[-1]  # totals row is appended last

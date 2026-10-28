@@ -209,8 +209,9 @@ export class BomTree {
 		const item = this.show_items
 			? `<span class="ellipsis text-muted" style="width:130px;">${escape(row.item_code)}</span>`
 			: "";
+		// @dokos: UOM labels are translated (upstream shows the raw UOM name)
 		const uom = this.show_items
-			? `<span class="ellipsis text-muted" style="width:64px;">${escape(row.uom || "")}</span>`
+			? `<span class="ellipsis text-muted" style="width:64px;">${escape(__(row.uom || ""))}</span>`
 			: "";
 
 		return `<div class="design-bom-row" style="${ROW}">
@@ -265,15 +266,15 @@ export class BomTree {
 	}
 
 	get_uom_cell(part) {
+		// @dokos: UOM labels are translated (upstream shows the raw UOM name)
+		const uom_label = escape(__(part.uom || ""));
 		if (!this.editable || !part.item_code || part.exclude_from_bom) {
-			return `<span class="text-muted ellipsis" style="width:64px;">${escape(part.uom || "")}</span>`;
+			return `<span class="text-muted ellipsis" style="width:64px;">${uom_label}</span>`;
 		}
 
-		return `<span class="design-uom-cell" data-part-node="${
-			part.node_id
-		}" style="width:64px;display:flex;min-width:0;">
+		return `<span class="design-uom-cell" data-part-node="${part.node_id}" style="width:64px;display:flex;min-width:0;">
 			<button type="button" class="design-uom-link form-control input-sm ellipsis" data-part-node="${part.node_id}"
-				title="${escape(part.uom || "")}">${escape(part.uom || "")}</button></span>`;
+				title="${uom_label}">${uom_label}</button></span>`;
 	}
 
 	open_uom_cell(node_id) {

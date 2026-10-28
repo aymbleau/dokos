@@ -10979,6 +10979,11 @@ msgstr "Annullera Prenumeration"
 msgid "Cancel Subscription After Grace Period"
 msgstr "Annullera Prenumeration efter Anstånd Period"
 
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr "Avbryt vid Period Slut"
+
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28614,6 +28619,12 @@ msgstr "Lager"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr "Lager Konto"
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
+#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "Lager Konto Valuta"
@@ -36691,11 +36702,6 @@ msgstr "Ej tillåtet att skapa Inköp Ordrar"
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1821
 msgid "Not permitted to read Job Card"
 msgstr "Ej tillåtet att läsa Jobbkort"
-
-#: erpnext/stock/doctype/delivery_trip/delivery_trip.py:505
-#, python-brace-format
-msgid "Not permitted to view Contact {0}"
-msgstr "Ingen behörighet att visa Kontakt {0}"
 
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.py:505
 #, python-brace-format
@@ -69483,6 +69489,10 @@ msgstr "Du kan också ange standard Kapital Arbete Pågår konto i Bolag {}"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1102
 msgid "You can change the parent account to a Balance Sheet account or select a different account."
 msgstr "Du kan ändra Överordnad Konto till Balans Rapport Konto eller välja annat konto."
+
+#: erpnext/assets/doctype/asset_category/asset_category.py:187
+msgid "You can either configure default depreciation accounts in the Company or set the required accounts in the following rows: <br><br>"
+msgstr "Du kan antingen konfigurera standardkonton för avskrivningar för bolag eller ange de konton som erfordras på följande rader: <br><br>"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:728
 msgid "You can not enter current voucher in 'Against Journal Entry' column"

@@ -567,10 +567,6 @@ msgstr ""
 msgid "1 raw material"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/bom/bom.js:228
-msgid "1 raw material"
-msgstr ""
-
 #. Option for the 'No of Employees' (Select) field in DocType 'Lead'
 #. Option for the 'No of Employees' (Select) field in DocType 'Opportunity'
 #. Option for the 'No. of Employees' (Select) field in DocType 'Prospect'
@@ -10997,6 +10993,11 @@ msgstr "Prekliči naročnino"
 #: erpnext/accounts/doctype/subscription_settings/subscription_settings.json:25
 msgid "Cancel Subscription After Grace Period"
 msgstr "Prekliči naročnino po karenčnem obdobju"
+
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr ""
 
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
@@ -28666,6 +28667,12 @@ msgstr "Zaloga"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr ""
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
+#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "Valuta konta zalog"
@@ -44414,11 +44421,6 @@ msgstr ""
 msgid "Print Format {0} is not valid for {1}"
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:194
-#, python-brace-format
-msgid "Print Format {0} is not valid for {1}"
-msgstr ""
-
 #. Label of the preferences (Section Break) field in DocType 'Process Statement
 #. Of Accounts'
 #: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.json:169
@@ -51329,11 +51331,6 @@ msgstr ""
 msgid "Row #{0}: Company {1} already has an expense account"
 msgstr ""
 
-#: erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py:35
-#, python-brace-format
-msgid "Row #{0}: Company {1} already has an expense account"
-msgstr ""
-
 #: erpnext/controllers/stock_controller.py:155
 #, python-brace-format
 msgid "Row #{0}: Company {1} does not match with the company {2} in Serial and Batch Bundle {3}."
@@ -54251,18 +54248,6 @@ msgstr ""
 #. Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json:448
 msgid "Save Changes and Load New Invoice"
-msgstr ""
-
-#: erpnext/manufacturing/doctype/job_card/job_card.js:135
-msgid "Save and Submit"
-msgstr ""
-
-#: erpnext/manufacturing/doctype/job_card/job_card.js:140
-msgid "Save as Draft"
-msgstr ""
-
-#: erpnext/manufacturing/doctype/production_plan/production_plan.py:1184
-msgid "Save the Production Plan before creating Material Requests"
 msgstr ""
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:135
@@ -70046,6 +70031,10 @@ msgstr "exchangerate.host"
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:193
 msgid "fieldname"
 msgstr "Ime polja"
+
+#: erpnext/setup/doctype/item_group/item_group.py:49
+msgid "for tax category {0}"
+msgstr ""
 
 #. Option for the 'Service Provider' (Select) field in DocType 'Currency
 #. Exchange Settings'

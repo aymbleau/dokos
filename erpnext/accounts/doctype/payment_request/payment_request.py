@@ -214,38 +214,6 @@ class PaymentRequest(Document):
 				)
 			)
 
-	def validate_bank_account(self):
-		if not self.bank_account:
-			return
-
-		bank_account = frappe.get_cached_value(
-			"Bank Account",
-			self.bank_account,
-			["disabled", "is_company_account", "company", "party_type", "party"],
-			as_dict=True,
-		)
-		if not bank_account or bank_account.disabled:
-			frappe.throw(_("Bank Account {0} is missing or disabled").format(self.bank_account))
-
-		if bank_account.is_company_account:
-			if not self.company or bank_account.company != self.company:
-				frappe.throw(
-					_("Bank Account {0} does not belong to Company {1}").format(
-						self.bank_account, self.company
-					)
-				)
-		elif (
-			not self.party_type
-			or not self.party
-			or bank_account.party_type != self.party_type
-			or bank_account.party != self.party
-		):
-			frappe.throw(
-				_("Bank Account {0} does not belong to {1} {2}").format(
-					self.bank_account, self.party_type, self.party
-				)
-			)
-
 	def validate_against_payment_reference(self):
 		if not self.payment_reference:
 			return
@@ -2326,6 +2294,10 @@ def make_payment_order(source_name: str, target_doc: str | Document | None = Non
 	def set_missing_values(source, target):
 		target.payment_order_type = "Payment Request"
 		target.company = target.company or source.company
+		# @dokos: fall back to the supplier's default bank account when the request has none
+		bank_account = source.bank_account or frappe.db.get_value(
+			source.party_type, source.party, "default_bank_account"
+		)
 		target.append(
 			"references",
 			{
@@ -2404,7 +2376,9 @@ def get_bank_account_query(
 
 
 @frappe.whitelist()
-def get_open_payment_requests_query(doctype, txt, searchfield, start, page_len, filters):
+def get_open_payment_requests_query(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
+):
 	# permission checks in `get_list()`
 	filters = frappe._dict(filters)
 

@@ -12,6 +12,9 @@ from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_orde
 
 
 class TestDeliveryScheduleItem(IntegrationTestCase):
+	# @dokos: create_delivery_schedule annotates child_row as dict | frappe._dict, so the tests
+	# pass row.as_dict() (as test_master_production_schedule does), not the child Document.
+
 	def _scheduled_qty(self, so, sales_order_item):
 		return frappe.get_all(
 			"Delivery Schedule Item",
@@ -29,10 +32,12 @@ class TestDeliveryScheduleItem(IntegrationTestCase):
 		)
 		kept, removed = so.items[0], so.items[1]
 		so.create_delivery_schedule(
-			kept, [{"delivery_date": today(), "qty": 5}, {"delivery_date": add_days(today(), 1), "qty": 5}]
+			kept.as_dict(),
+			[{"delivery_date": today(), "qty": 5}, {"delivery_date": add_days(today(), 1), "qty": 5}],
 		)
 		so.create_delivery_schedule(
-			removed, [{"delivery_date": today(), "qty": 3}, {"delivery_date": add_days(today(), 1), "qty": 3}]
+			removed.as_dict(),
+			[{"delivery_date": today(), "qty": 3}, {"delivery_date": add_days(today(), 1), "qty": 3}],
 		)
 		so.submit()
 
@@ -55,7 +60,7 @@ class TestDeliveryScheduleItem(IntegrationTestCase):
 	def test_draft_sales_order_with_schedule_can_be_deleted(self):
 		so = make_sales_order(qty=10, do_not_submit=True)
 		row = so.items[0]
-		so.create_delivery_schedule(row, [{"delivery_date": today(), "qty": row.qty}])
+		so.create_delivery_schedule(row.as_dict(), [{"delivery_date": today(), "qty": row.qty}])
 		self.assertTrue(frappe.db.exists("Delivery Schedule Item", {"sales_order": so.name}))
 
 		so.reload()
@@ -67,7 +72,7 @@ class TestDeliveryScheduleItem(IntegrationTestCase):
 	def test_service_creates_schedules_on_system_managed_doctype(self):
 		so = make_sales_order(qty=10, do_not_submit=True)
 		row = so.items[0]
-		so.create_delivery_schedule(row, [{"delivery_date": today(), "qty": 10}])
+		so.create_delivery_schedule(row.as_dict(), [{"delivery_date": today(), "qty": 10}])
 
 		schedules = frappe.get_all(
 			"Delivery Schedule Item",

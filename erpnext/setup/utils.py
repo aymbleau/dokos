@@ -2,14 +2,14 @@
 # License: GNU General Public License v3. See license.txt
 
 from math import isfinite
+from typing import TYPE_CHECKING  # @dokos
 from urllib.parse import quote
 
 import frappe
-import requests
 from frappe import _
 from frappe.permissions import is_system_user
 from frappe.utils import add_days, flt, get_datetime_str, getdate, nowdate
-from frappe.utils.data import now_datetime
+from frappe.utils.data import DateTimeLikeObject
 from frappe.utils.nestedset import get_root_of
 
 from erpnext import get_default_company
@@ -135,6 +135,8 @@ def get_exchange_rate(
 					_("Only system users can fetch exchange rates from an external provider."),
 					frappe.PermissionError,
 				)
+
+			import requests
 
 			settings = frappe.get_cached_doc("Currency Exchange Settings")
 			req_params = {

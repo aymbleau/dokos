@@ -338,8 +338,14 @@ def make_purchase_invoice(values: dict | None = None, rate: float = 1000):
 		company="_Test Company 6",
 		account_currency="INR",
 	)
-	create_warehouse(warehouse_name="_Test Warehouse - _TC6", company="_Test Company 6")
-	create_cost_center(cost_center_name="_Test Cost Center", company="_Test Company 6")
+	create_warehouse(
+		warehouse_name="_Test Warehouse",  # @dokos
+		company="_Test Company 6",
+	)
+	create_cost_center(
+		cost_center_name="_Test Cost Center",
+		company="_Test Company 6",
+	)
 	pi = create_purchase_invoice_with_taxes(rate)
 	pi.update(values or {})
 	pi.submit()

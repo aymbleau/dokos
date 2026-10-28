@@ -10986,6 +10986,11 @@ msgstr "取消订阅"
 msgid "Cancel Subscription After Grace Period"
 msgstr "宽限期后取消订阅"
 
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr ""
+
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28638,6 +28643,12 @@ msgstr "库存"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr ""
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
+#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "库存科目货币"
@@ -41983,9 +41994,9 @@ msgstr "设置期初库存之前，请在物料默认值中至少添加一行并
 msgid "Please add at least one Serial No / Batch No"
 msgstr ""
 
-#: erpnext/crm/doctype/crm_settings/crm_settings.py:54
-msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."
-msgstr "请至少在“允许的用户”中添加一位用户，以允许从 Frappe CRM 站点同步数据。"
+#: erpnext/stock/doctype/item/item.js:921
+msgid "Please add at least one row in Item Defaults with a Company before setting opening stock."
+msgstr ""
 
 #: erpnext/crm/doctype/crm_settings/crm_settings.py:54
 msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."

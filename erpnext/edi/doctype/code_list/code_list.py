@@ -113,18 +113,6 @@ def get_required_text(root: "Element", path: str) -> str | None:
 	return element.text
 
 
-def get_required_text(root: "Element", path: str) -> str | None:
-	"""Return the text of a required genericode element, refusing files without it."""
-	element = root.find(path)
-	if element is None:
-		frappe.throw(
-			_("The uploaded genericode file has no {0} element.").format(path.split("/")[-1]),
-			title=_("Parsing Error"),
-		)
-
-	return element.text
-
-
 def _version_key(version: str | None) -> list:
 	"""Natural sort key for the version formats publishers use: integers and ISO dates.
 

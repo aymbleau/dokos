@@ -10991,6 +10991,11 @@ msgstr "لغو عضویت"
 msgid "Cancel Subscription After Grace Period"
 msgstr "لغو اشتراک پس از دوره مهلت"
 
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr "لغو هنگام پایان دوره"
+
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -10998,10 +11003,6 @@ msgstr "تاریخ لغو"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1908
 msgid "Cancelled Job Card cannot be processed."
-msgstr ""
-
-#: erpnext/controllers/accounts_controller.py:604
-msgid "Cancelled transactions cannot be deleted when Immutable Ledger is enabled."
 msgstr ""
 
 #: erpnext/controllers/accounts_controller.py:604
@@ -28666,6 +28667,12 @@ msgstr "فهرست موجودی"
 #. Label of the default_inventory_account (Link) field in DocType 'Item
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
+#. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr "حساب موجودی"
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
 #. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
@@ -50628,10 +50635,6 @@ msgstr "درآمد"
 msgid "Revenue received in advance (e.g. annual subscription) is held here and recognized gradually over time"
 msgstr "درآمد دریافت‌شده از پیش (مثلاً اشتراک سالانه) در اینجا نگهداری می‌شود و به تدریج در طول زمان شناسایی می‌شود"
 
-#: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.js:39
-msgid "Reversal Journal Entries"
-msgstr "ثبت‌های معکوس در دفتر روزنامه"
-
 #. Label of the reversal_of (Link) field in DocType 'Journal Entry'
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json:536
 msgid "Reversal Of"
@@ -51732,11 +51735,6 @@ msgstr "ردیف #{0}: تاریخ استهلاک بعدی نمی‌تواند ق
 #, python-brace-format
 msgid "Row #{0}: Not allowed to change Supplier as Purchase Order already exists"
 msgstr "ردیف #{0}: به دلیل وجود سفارش خرید، مجاز به تغییر تامین کننده نیست"
-
-#: erpnext/quality_management/doctype/quality_review/quality_review.py:53
-#, python-brace-format
-msgid "Row #{0}: Objective {1} is not part of Quality Goal {2}"
-msgstr ""
 
 #: erpnext/quality_management/doctype/quality_review/quality_review.py:53
 #, python-brace-format
@@ -60148,11 +60146,6 @@ msgstr "فاکتور تامین کننده در فاکتور خرید وجود �
 msgid "Supplier Invoice {0} is already imported in Purchase Invoice {1}"
 msgstr ""
 
-#: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.py:416
-#, python-brace-format
-msgid "Supplier Invoice {0} is already imported in Purchase Invoice {1}"
-msgstr ""
-
 #. Name of a DocType
 #: erpnext/accounts/doctype/supplier_item/supplier_item.json:25
 msgid "Supplier Item"
@@ -60389,20 +60382,6 @@ msgstr "رتبه کارت امتیازی تامین کننده"
 #: erpnext/workspace_sidebar/buying.json:199
 msgid "Supplier Scorecard Variable"
 msgstr "متغیر کارت امتیازی تامین کننده"
-
-#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:240
-msgid "Supplier Scorecard refresh failed"
-msgstr ""
-
-#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:81
-#, python-brace-format
-msgid "Supplier Scorecard standing of {0}: {1}"
-msgstr ""
-
-#: erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.py:56
-#, python-brace-format
-msgid "Supplier Scorecard {0} already has a submitted period overlapping {1} to {2}"
-msgstr ""
 
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:240
 msgid "Supplier Scorecard refresh failed"

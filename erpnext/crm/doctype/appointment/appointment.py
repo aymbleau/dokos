@@ -71,9 +71,8 @@ class Appointment(Document):
 		frappe.sendmail(
 			recipients=[self.customer_email],
 			template=template,
-			args={"full_name": self.customer_name, "site_url": get_url(allow_header_override=False), **args},
-			subject=subject,
-			**kwargs,
+			args=args,
+			subject=_("Appointment Confirmation"),
 		)
 		if frappe.session.user == "Guest":
 			frappe.msgprint(_("Please check your email to confirm the appointment"))
@@ -160,17 +159,14 @@ class Appointment(Document):
 			ignore_permissions=True,
 			order_by="creation desc",
 		)
-		assignees = opportunities and frappe.parse_json(opportunities[0]._assign or "[]")
-		return assignees[0] if assignees else None
-
-	def assign_agent(self, agent):
-		if not frappe.has_permission(doc=self, user=agent):
-			add_docshare(self.doctype, self.name, agent, flags={"ignore_share_permission": True})
-
-		# the assigning user may be the Guest verifying a portal booking
-		add_assignment(
-			{"doctype": self.doctype, "name": self.name, "assign_to": [agent]}, ignore_permissions=True
-		)
+		if not opporutnities:
+			return None
+		latest_opportunity = frappe.get_doc("Opportunity", opporutnities[0].name)
+		assignee = latest_opportunity._assign
+		if not assignee:
+			return None
+		assignee = frappe.parse_json(assignee)[0]
+		return assignee
 
 	def create_calendar_event(self):
 		if self.calendar_event:
@@ -193,50 +189,9 @@ class Appointment(Document):
 		self.save(ignore_permissions=True)
 
 	def _get_verify_url(self):
-		key = self.generate_verification_key()
-		return get_url("/book_appointment/verify?" + urlencode({"key": key}), allow_header_override=False)
-
-	def generate_verification_key(self):
-		# store only the hash; the raw key lives solely in the emailed link
-		key = frappe.generate_hash()
-		self.db_set("verification_token", sha256_hash(key), update_modified=False)
-		return key
-
-
-def get_booking_settings():
-	return frappe.get_cached_doc("Appointment Booking Settings")
-
-
-def is_appointment_scheduling_enabled():
-	return bool(cint(get_booking_settings().enable_scheduling))
-
-
-def get_verification_link_expiry():
-	"""Verification link expiry window in minutes."""
-	return cint(get_booking_settings().verification_link_expiry_duration)
-
-
-def count_overlapping_appointments(
-	scheduled_time, appointment_duration, exclude_appointment=None, for_update=False
-):
-	"""Count non-Closed appointments whose duration window overlaps `scheduled_time`.
-	With `for_update`, the range stays locked until commit, serializing concurrent bookings."""
-	# select the rows (not COUNT) so `for_update` stays valid: PostgreSQL
-	# rejects `FOR UPDATE` combined with an aggregate function
-	appointment = frappe.qb.DocType("Appointment")
-	query = (
-		frappe.qb.from_(appointment)
-		.select(appointment.name)
-		.where(appointment.scheduled_time > add_to_date(scheduled_time, minutes=-appointment_duration))
-		.where(appointment.scheduled_time < add_to_date(scheduled_time, minutes=appointment_duration))
-		.where(appointment.status != "Closed")
-	)
-
-	if exclude_appointment:
-		query = query.where(appointment.name != exclude_appointment)
-
-	if for_update:
-		query = query.for_update()
+		verify_route = "/book_appointment/verify"
+		params = {"email": self.customer_email, "appointment": self.name}
+		return get_url(verify_route + "?" + get_signed_params(params), allow_header_override=False)
 
 	def assign_agent(self, agent):
 		if not frappe.has_permission(doc=self, user=agent):

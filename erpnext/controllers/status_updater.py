@@ -750,9 +750,6 @@ class StatusUpdater(Document):
 			update_data[args.get("target_parent_field")] = self.snap_full_percentage(
 				update_data[args.get("target_parent_field")]
 			)
-			update_data[args.get("target_parent_field")] = self.snap_full_percentage(
-				update_data[args.get("target_parent_field")]
-			)
 			# update field
 			if args.get("status_field"):
 				update_data[args.get("status_field")] = self._determine_status(

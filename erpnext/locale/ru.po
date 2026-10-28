@@ -10994,6 +10994,11 @@ msgstr "Отменить подписку"
 msgid "Cancel Subscription After Grace Period"
 msgstr "Отменить подписку после льготного периода"
 
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr ""
+
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28644,6 +28649,12 @@ msgstr "Инвентарь"
 #. Label of the default_inventory_account (Link) field in DocType 'Item
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
+#. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr ""
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
 #. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"

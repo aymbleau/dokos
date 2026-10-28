@@ -10967,6 +10967,11 @@ msgstr "စာရင်းသွင်းမှု ပယ်ဖျက်ရန�
 msgid "Cancel Subscription After Grace Period"
 msgstr "ခွင့်ပြုကာလ ကုန်ဆုံးပြီးနောက် စာရင်းသွင်းမှု ပယ်ဖျက်ရန်"
 
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr ""
+
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28641,6 +28646,12 @@ msgstr "ကုန်လက်ကျန်"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr ""
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
+#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "ကုန်လက်ကျန် စာရင်း ငွေကြေး"
@@ -35710,6 +35721,10 @@ msgstr "ပိုင်ဆိုင်မှုတန်ဖိုး အသစ�
 
 #. Label of a number card in the Assets Workspace
 #: erpnext/assets/workspace/assets/assets.json:133
+msgid "New Assets (This Year)"
+msgstr "ယခုနှစ်တွင်ဝယ်သည့် ပုံသေပိုင်ပစ္စည်းများ"
+
+#: erpnext/assets/dashboard_fixtures.py:169
 msgid "New Assets (This Year)"
 msgstr "ယခုနှစ်တွင်ဝယ်သည့် ပုံသေပိုင်ပစ္စည်းများ"
 
@@ -69999,6 +70014,10 @@ msgstr "exchangerate.host"
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:193
 msgid "fieldname"
 msgstr "အကွက်အမည်"
+
+#: erpnext/setup/doctype/item_group/item_group.py:49
+msgid "for tax category {0}"
+msgstr ""
 
 #. Option for the 'Service Provider' (Select) field in DocType 'Currency
 #. Exchange Settings'

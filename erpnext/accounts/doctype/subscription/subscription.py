@@ -241,15 +241,12 @@ class Subscription(Document):
 		if not self.generate_invoice_before_payment:
 			return
 
-	def is_past_grace_period(self, posting_date: DateTimeLikeObject | None = None) -> bool:
-		"""
-		Returns `True` if the grace period for the `Subscription` has passed
-		"""
-		if not self.current_invoice_is_past_due(posting_date):
-			return False
+		period_start = self.current_invoice_start or self.start
+		if period_start and getdate(period_start) > getdate(nowdate()):
+			return
 
-		grace_period = cint(frappe.get_value("Subscription Settings", None, "grace_period"))
-		return getdate(posting_date) > getdate(add_days(self.current_invoice.due_date, grace_period))
+		self.generate_invoice(sales_order)
+		SubscriptionStateManager(self).set_status()
 
 	def generate_sales_order(self) -> SalesOrder:
 		if not (sales_order := self.get_state_value("sales_order")):
@@ -257,7 +254,9 @@ class Subscription(Document):
 
 		return frappe.get_doc("Sales Order", sales_order)  # type: ignore
 
-		return getdate(posting_date) > getdate(self.current_invoice.due_date)
+	def generate_invoice(self, sales_order: SalesOrder) -> SalesInvoice | None:
+		if sales_invoice := self.get_state_value("sales_invoice"):
+			return sales_invoice
 
 		# @dokos: billing runs from the scheduler and from a portal checkout alike, and the customer
 		# completing that checkout cannot read the receivable account their invoice posts to. Both
@@ -542,44 +541,14 @@ def get_payment_request(name: str) -> dict:
 	return SubscriptionPaymentRequestGenerator(subscription).create_payment_request()
 
 
-	@frappe.whitelist()
-	def process(self, posting_date: DateTimeLikeObject | None = None) -> bool:
-		"""
-		To be called by task periodically. It checks the subscription and takes appropriate action
-		as need be. It calls either of these methods depending the `Subscription` status:
-		1. `process_for_active`
-		2. `process_for_past_due`
-		"""
-		# Snapshot before update_subscription_period() below can roll this forward,
-		# so the cancel_at_period_end check further down still targets the period
-		# that just ended, not the next one.
-		current_period_end = self.current_invoice_end
-
-		if not self.is_current_invoice_generated(
-			self.current_invoice_start, self.current_invoice_end
-		) and self.can_generate_new_invoice(posting_date):
-			self.generate_invoice(posting_date=posting_date)
-			if self.end_date:
-				next_start = add_days(self.current_invoice_end, 1)
-
-				if getdate(next_start) > getdate(self.end_date):
-					if self.cancel_at_period_end:
-						self.cancel_subscription()
-					else:
-						self.set_subscription_status(posting_date=posting_date)
-
-					self.save()
-					return
-			self.update_subscription_period(add_days(self.current_invoice_end, 1))
-		elif posting_date and getdate(posting_date) > getdate(self.current_invoice_end):
-			if not (self.end_date and getdate(self.current_invoice_end) >= getdate(self.end_date)):
-				self.update_subscription_period()
-
-		if self.cancel_at_period_end and (
-			getdate(posting_date) >= getdate(current_period_end)
-			or (self.end_date and getdate(posting_date) >= getdate(self.end_date))
-		):
-			self.cancel_subscription()
+@frappe.whitelist()
+def get_subscription_plan(plan: str) -> list[dict]:
+	plan = frappe.get_doc("Subscription Plan", plan)
+	meta = frappe.get_meta("Subscription Plan Detail")
+	fields = [f.fieldname for f in meta.fields if f.fieldtype not in no_value_fields + default_fields]
+	return [
+		set_plan_dimensions(plan, {f: p.get(f) for f in fields}) for p in plan.subscription_plans_template
+	]
 
 
 def set_plan_dimensions(plan: SubscriptionPlan, line: dict) -> dict:
@@ -590,21 +559,53 @@ def set_plan_dimensions(plan: SubscriptionPlan, line: dict) -> dict:
 
 	return line
 
-		if self.end_date and getdate(_current_start_date) > getdate(self.end_date):
-			return True
 
-		invoice = self.current_invoice
-		if invoice:
-			if invoice.get("from_date"):
-				return getdate(invoice.from_date) == getdate(_current_start_date)
-			elif invoice.get("posting_date"):
-				return (
-					getdate(_current_start_date)
-					<= getdate(invoice.posting_date)
-					<= getdate(_current_end_date)
-				)
+@frappe.whitelist()
+def get_chart_data(title: str, doctype: str, docname: str) -> dict:
+	from statistics import fmean
 
-		return False
+	invoices = frappe.get_all(
+		"Sales Invoice",
+		filters={"subscription": docname, "docstatus": 1},
+		fields=["name", "outstanding_amount", "grand_total", "posting_date", "currency"],
+		order_by="posting_date DESC",
+		limit=20,
+	)
+
+	if len(invoices) < 1:
+		return {}
+
+	symbol = (
+		frappe.db.get_value("Currency", invoices[0].currency, "symbol", cache=True) or invoices[0].currency
+	)
+
+	dates = []
+	total = []
+	outstanding = []
+	for invoice in invoices:
+		dates.insert(0, invoice.posting_date)
+		total.insert(0, invoice.grand_total)
+		outstanding.insert(0, invoice.outstanding_amount)
+
+	mean_value = fmean([x.grand_total for x in invoices])
+
+	data = {
+		"title": title + " (" + symbol + ")",
+		"data": {
+			"datasets": [
+				{"name": _("Invoiced"), "values": total},
+				{"name": _("Outstanding Amount"), "values": outstanding},
+			],
+			"labels": dates,
+			"yMarkers": [
+				{"label": _("Average invoicing"), "value": mean_value, "options": {"labelPos": "left"}}
+			],
+		},
+		"type": "bar",
+		"colors": ["green", "orange"],
+	}
+
+	return data
 
 
 @frappe.whitelist()

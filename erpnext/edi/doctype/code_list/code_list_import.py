@@ -110,7 +110,10 @@ def import_genericode_content(
 	root = parse_genericode_content(content)
 
 	# Extract the name (CanonicalVersionUri) from the parsed XML
-	name = get_required_text(root, ".//CanonicalVersionUri")
+	if root.tag == "participant-identifier-schemes" and root.find(".//CanonicalVersionUri") is None:  # @dokos
+		name = f"Peppol Participant Identifier Schemes v{root.get('version')}"
+	else:
+		name = get_required_text(root, ".//CanonicalVersionUri")
 	docname = docname or name
 
 	if frappe.db.exists(doctype, docname):

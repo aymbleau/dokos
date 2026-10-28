@@ -2,6 +2,7 @@
 # MIT License. See license.txt
 
 import frappe
+from frappe import qb  # @dokos
 from frappe.utils import add_days, today
 
 from erpnext.accounts.doctype.account.test_account import create_account
@@ -119,6 +120,7 @@ class TestFinancialRatios(ERPNextTestSuite):
 				"cost_center": f"Main - {self.abbr}",
 				"closing_account_head": f"Capital Stock - {self.abbr}",
 				"remarks": "test",
+				"accounting_journal_for_closing_voucher": self.get_closing_journal(),  # @dokos
 			}
 		)
 		period_closing_voucher.submit()
@@ -150,6 +152,20 @@ class TestFinancialRatios(ERPNextTestSuite):
 
 		self.assertEqual(average_debtors() - before, 4000)
 
+	def get_closing_journal(self):  # @dokos
+		# @dokos: a Period Closing Voucher requires an accounting journal. Built here rather than
+		# imported from test_period_closing_voucher, whose import chain hits the sales order mapper cycle.
+		journal = frappe.new_doc("Accounting Journal")
+		journal.update(
+			{
+				"company": self.company,
+				"journal_code": "OD",
+				"journal_name": "Miscellaneous Operation",
+				"type": "Miscellaneous",
+			}
+		)
+		return journal.insert(ignore_if_duplicate=True).name
+
 	def get_period_list(self, filters):
 		return get_period_list(
 			filters.from_fiscal_year,
@@ -175,12 +191,6 @@ class TestFinancialRatios(ERPNextTestSuite):
 		direct_expense = {}
 		update_balances(direct_expense, {}, "Direct Expense", year, expense, "Expense")
 		return direct_expense.get(year, 0)
-
-	def get_total_income(self, filters):
-		period_list = self.get_period_list(filters)
-		income = get_gl_data(filters, period_list, [])[2]
-		root = next((row for row in income if row.get("account") and not row.get("parent_account")), {})
-		return root.get(period_list[0].key, 0)
 
 	def get_report_filters(self):
 		active_fy = frappe.db.get_value(
