@@ -289,6 +289,7 @@ frappe.ui.form.on("Payment Entry", {
 		}
 
 		erpnext.set_accounting_journal(frm);
+		frm.events.add_payment_reconciliation_button(frm);
 		// @dokos
 
 		frappe.flags.allocate_payment_amount = true;
@@ -296,6 +297,24 @@ frappe.ui.form.on("Payment Entry", {
 
 	validate: async function (frm) {
 		await frm.events.set_exchange_gain_loss_deduction(frm);
+	},
+
+	// @dokos: open the Payment Reconciliation tool for a payment that is not fully allocated
+	add_payment_reconciliation_button: function (frm) {
+		if (frm.doc.docstatus !== 1 || !frm.doc.party || !(flt(frm.doc.unallocated_amount) > 0)) return;
+
+		frm.add_custom_button(
+			__("Payment Reconciliation"),
+			() => {
+				frappe.route_options = {
+					company: frm.doc.company,
+					party_type: frm.doc.party_type,
+					party: frm.doc.party,
+				};
+				frappe.set_route("Form", "Payment Reconciliation");
+			},
+			__("Actions")
+		);
 	},
 
 	validate_company: (frm) => {
