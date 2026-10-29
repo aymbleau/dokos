@@ -16,6 +16,7 @@
   "territory",
   "column_break0",
   "commission_rate",
+  "disabled",
   "address_contacts",
   "address_desc",
   "address_html",
@@ -80,6 +81,13 @@
    "oldfieldname": "commission_rate",
    "oldfieldtype": "Currency",
    "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "A disabled sales partner cannot be selected in new transactions and is not shown on the website.",
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "Disabled"
   },
   {
    "fieldname": "address_contacts",
@@ -195,7 +203,7 @@
  "icon": "handshake",
  "idx": 1,
  "links": [],
- "modified": "2026-11-06 01:16:48.000000",
+ "modified": "2026-10-29 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Sales Partner",
