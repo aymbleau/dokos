@@ -217,8 +217,11 @@ class TestCostCenterAllocation(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
 	)
+	# @dokos: an unset Currency Precision falls back to Float Precision before the currency format
+	# (dodock cf851d08a4f), so Float Precision is cleared too to get each currency's own precision.
 	@ERPNextTestSuite.change_settings(
-		"System Settings", {"currency_precision": "", "use_number_format_from_currency": 1}
+		"System Settings",
+		{"currency_precision": "", "float_precision": "", "use_number_format_from_currency": 1},
 	)
 	def test_transaction_currency_allocation_preserves_precision_and_totals(self):
 		for main_cost_center, percentage in (
