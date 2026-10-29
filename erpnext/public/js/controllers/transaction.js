@@ -1349,7 +1349,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	}
 
 	cost_center(doc, cdt, cdn) {
-		this.copy_dimension_to_items(doc, cdt, cdn, "cost_center");
+		this.copy_dimension_to_items(doc, cdt, cdn, "cost_center"); // @dokos
 	}
 
 	copy_dimension_to_items(doc, cdt, cdn, fieldname) {
@@ -3292,7 +3292,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 						// nosemgrep: frappe-semgrep-rules.rules.frappe-cur-frm-usage
 						cur_frm.cscript[dim] = function (doc, cdt, cdn) {
 							// nosemgrep: frappe-semgrep-rules.rules.frappe-cur-frm-usage
-							cur_frm.cscript.copy_dimension_to_items(doc, cdt, cdn, dim);
+							cur_frm.cscript.copy_dimension_to_items(doc, cdt, cdn, dim); // @dokos
 						};
 					});
 				}
