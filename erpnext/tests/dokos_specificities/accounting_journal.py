@@ -110,7 +110,7 @@ class TestDokosChequePrintFormat(ERPNextTestSuite):
 		from erpnext.accounts.doctype.cheque_print_template import cheque_print_template
 
 		template = frappe._dict({"cheque_size": "Regular", "message_to_show": None, **template_values})
-		print_format = frappe._dict(save=lambda **kwargs: None)
+		print_format = frappe._dict(save=lambda **kwargs: None, is_new=lambda: True, creation=None)
 		with (
 			patch.object(cheque_print_template.frappe, "only_for"),
 			patch.object(cheque_print_template.frappe.db, "exists", return_value=True),
