@@ -1560,7 +1560,10 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			if pr.get("__unsaved"):
 				pr.insert(ignore_permissions=True)
 			# the insert above skips permission checks, but submitting needs the caller's own permission
-			pr.flags.ignore_permissions = False
+			# @dokos: except where the creation gate above is waived too: the Shopping Cart checkout
+			# (portal customers hold no Payment Request permission) and server-side callers passing
+			# ignore_permissions. Upstream has no such waiver, so it resets the flag unconditionally.
+			pr.flags.ignore_permissions = ignore_permissions or args.order_type == "Shopping Cart"  # @dokos
 			pr.submit()
 
 	if args.order_type == "Shopping Cart" and not args.return_doc:

@@ -365,3 +365,33 @@ class TestDokosPaymentRequestValidate(ERPNextTestSuite):
 		pr.validate()
 
 		self.assertEqual(pr.company, po.company)
+
+
+class TestDokosPaymentRequestShoppingCartSubmit(ERPNextTestSuite):
+	"""@dokos: the Shopping Cart checkout submits its Payment Request on the customer's behalf.
+
+	Dokos waives the Payment Request ``create`` gate in ``_make_payment_request`` for
+	``order_type == "Shopping Cart"`` (portal customers hold no Payment Request permission;
+	upstream has no such waiver). The port of upstream #62729 reset
+	``pr.flags.ignore_permissions`` to False before ``pr.submit()``, so every portal checkout
+	(bookings ``get_payment_url``, bookings/webshop Sales Order redirects) raised
+	PermissionError on submit. The waiver must cover the submit too.
+	"""
+
+	def test_portal_user_submits_a_shopping_cart_payment_request(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(currency="INR")
+		user = "dokos-pr-portal-checkout@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "Portal", "user_type": "Website User"}
+			).insert(ignore_permissions=True)
+
+		with self.set_user(user):
+			pr = make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+			)
+
+		self.assertEqual(pr.docstatus, 1)
