@@ -1440,7 +1440,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	}
 
 	cost_center(doc, cdt, cdn) {
-		this.copy_dimension_to_items(doc, cdt, cdn, "cost_center");
+		this.copy_dimension_to_items(doc, cdt, cdn, "cost_center"); // @dokos
 	}
 
 	copy_dimension_to_items(doc, cdt, cdn, fieldname) {
@@ -3529,7 +3529,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					let dimensions = r.message[0].map((d) => d.fieldname);
 					dimensions.forEach((dim) => {
 						this.frm.cscript[dim] = (doc, cdt, cdn) => {
-							this.copy_dimension_to_items(doc, cdt, cdn, dim);
+							this.copy_dimension_to_items(doc, cdt, cdn, dim); // @dokos
 						};
 					});
 				}
