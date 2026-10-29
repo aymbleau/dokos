@@ -1194,26 +1194,29 @@ frappe.ui.form.on("Payment Entry", {
 			if (!row.is_exchange_gain_loss) deductions_to_consider += flt(row.amount);
 		}
 		const included_taxes = get_included_taxes(frm);
+		// @dokos: undefined on a new form without references -- `undefined < x` is false, which left
+		// unallocated_amount at 0 and turned the whole paid amount into an exchange gain/loss (#740)
+		const base_total_allocated_amount = flt(frm.doc.base_total_allocated_amount);
 
 		if (frm.doc.party) {
 			if (
 				frm.doc.payment_type == "Receive" &&
-				frm.doc.base_total_allocated_amount < frm.doc.base_paid_amount + deductions_to_consider
+				base_total_allocated_amount < frm.doc.base_paid_amount + deductions_to_consider
 			) {
 				unallocated_amount =
 					(frm.doc.base_paid_amount +
 						deductions_to_consider -
-						frm.doc.base_total_allocated_amount -
+						base_total_allocated_amount -
 						included_taxes) /
 					frm.doc.source_exchange_rate;
 			} else if (
 				frm.doc.payment_type == "Pay" &&
-				frm.doc.base_total_allocated_amount < frm.doc.base_received_amount - deductions_to_consider
+				base_total_allocated_amount < frm.doc.base_received_amount - deductions_to_consider
 			) {
 				unallocated_amount =
 					(frm.doc.base_received_amount -
 						deductions_to_consider -
-						frm.doc.base_total_allocated_amount -
+						base_total_allocated_amount -
 						included_taxes) /
 					frm.doc.target_exchange_rate;
 			}
@@ -1322,6 +1325,14 @@ frappe.ui.form.on("Payment Entry", {
 	set_exchange_gain_loss_deduction: async function (frm) {
 		// wait for allocate_party_amount_against_ref_docs to finish
 		await frappe.after_ajax();
+
+		// @dokos: no exchange gain/loss when both accounts are in the company currency, as upstream
+		// (base_paid - base_received is 0 there). Any residual stays in difference_amount for a write-off.
+		if (is_company_currency_payment(frm)) {
+			await frm.events.delete_exchange_gain_loss(frm);
+			return;
+		}
+
 		// @dokos: the exchange gain/loss row is the balancing figure -- it absorbs only the
 		// residual difference that remains after every other (non-FX) deduction such as bank
 		// charges. Mirror set_difference_amount() / the server-side set_exchange_gain_loss() so
@@ -1362,17 +1373,28 @@ frappe.ui.form.on("Payment Entry", {
 
 		if (!row) {
 			const company_defaults = frappe.get_doc(":Company", frm.doc.company);
-			const is_single_currency =
-				frm.doc.paid_from_account_currency === frm.doc.paid_to_account_currency;
-			const account =
-				(is_single_currency && company_defaults?.bank_charges_account) ||
-				company_defaults?.[account_fieldname] ||
-				(await prompt_for_missing_account(frm, account_fieldname));
+			// @dokos: base_paid_amount and base_received_amount both trigger this handler: share one
+			// prompt, then re-read the row so the second call does not append a duplicate
+			if (!frm.exchange_gain_loss_account_prompt) {
+				const is_single_currency =
+					frm.doc.paid_from_account_currency === frm.doc.paid_to_account_currency;
+				frm.exchange_gain_loss_account_prompt = Promise.resolve(
+					(is_single_currency && company_defaults?.bank_charges_account) ||
+						company_defaults?.[account_fieldname] ||
+						prompt_for_missing_account(frm, account_fieldname)
+				);
+			}
+			const account = await frm.exchange_gain_loss_account_prompt;
+			frm.exchange_gain_loss_account_prompt = null;
+			if (!account) return;
 
-			row = frm.add_child("deductions");
-			row.account = account;
-			row.cost_center = company_defaults?.cost_center;
-			row.is_exchange_gain_loss = 1;
+			row = (frm.doc.deductions || []).find((t) => t.is_exchange_gain_loss);
+			if (!row) {
+				row = frm.add_child("deductions");
+				row.account = account;
+				row.cost_center = company_defaults?.cost_center;
+				row.is_exchange_gain_loss = 1;
+			}
 		}
 
 		row.amount = exchange_gain_loss;
@@ -1982,22 +2004,43 @@ function get_company_defaults(company) {
 
 function prompt_for_missing_account(frm, account) {
 	return new Promise((resolve) => {
-		const dialog = frappe.prompt(
-			{
-				label: __(frappe.unscrub(account)),
-				fieldname: account,
-				fieldtype: "Link",
-				options: "Account",
-				get_query: () => ({
-					filters: {
-						company: frm.doc.company,
-					},
-				}),
+		// @dokos: a Dialog instead of frappe.prompt, which hides the dialog before calling back:
+		// resolve the account first, and resolve with nothing when the dialog is closed so the
+		// caller does not wait forever
+		const dialog = new frappe.ui.Dialog({
+			title: __("Please Specify Account"),
+			fields: [
+				{
+					label: __(frappe.unscrub(account)),
+					fieldname: account,
+					fieldtype: "Link",
+					options: "Account",
+					get_query: () => ({
+						filters: {
+							company: frm.doc.company,
+						},
+					}),
+				},
+			],
+			primary_action_label: __("Submit", null, "Primary action of prompt dialog"),
+			primary_action: (values) => {
+				resolve(values?.[account]);
+				dialog.hide();
 			},
-			(values) => resolve(values?.[account]),
-			__("Please Specify Account")
-		);
+		});
+		dialog.onhide = () => resolve();
+		dialog.show();
 	});
+}
+
+// @dokos: both accounts in the company currency, so there is no exchange gain/loss (#740)
+function is_company_currency_payment(frm) {
+	const company_currency = frappe.get_doc(":Company", frm.doc.company)?.default_currency;
+	return (
+		!!company_currency &&
+		frm.doc.paid_from_account_currency === company_currency &&
+		frm.doc.paid_to_account_currency === company_currency
+	);
 }
 
 function get_deduction_amount_precision() {

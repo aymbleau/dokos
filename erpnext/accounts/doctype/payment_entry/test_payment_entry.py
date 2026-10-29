@@ -2705,6 +2705,31 @@ class TestPaymentEntry(ERPNextTestSuite):
 		self.assertEqual(rows[0].project, si.project)
 		self.assertEqual(rows[1].project, si.project)
 
+	def test_no_exchange_gain_loss_on_company_currency_payment_without_reference(self):
+		"""@dokos #740: a company-currency payment without an invoice is fully unallocated."""
+		pe = create_payment_entry(paid_amount=1000)
+		pe.set_amounts()
+
+		self.assertFalse([d for d in pe.deductions if d.is_exchange_gain_loss])
+		self.assertEqual(flt(pe.unallocated_amount), 1000)
+		self.assertEqual(flt(pe.difference_amount), 0)
+
+	def test_no_exchange_gain_loss_on_company_currency_short_payment(self):
+		"""@dokos #740: in the company currency, a short payment leaves a difference amount for
+		a write-off; it must not be booked to the exchange gain/loss account."""
+		pi = make_purchase_invoice(rate=1000)
+		pe = get_payment_entry("Purchase Invoice", pi.name)
+		self.assertEqual(pe.paid_from_account_currency, pe.paid_to_account_currency)
+		pe.paid_amount = pe.received_amount = flt(pi.outstanding_amount) - 10
+		pe.append(
+			"deductions",
+			{"account": "_Test Exchange Gain/Loss - _TC", "amount": -10, "is_exchange_gain_loss": 1},
+		)
+		pe.set_amounts()
+
+		self.assertFalse([d for d in pe.deductions if d.is_exchange_gain_loss])
+		self.assertEqual(flt(pe.difference_amount), -10)
+
 
 def create_payment_entry(**args):
 	payment_entry = frappe.new_doc("Payment Entry")
