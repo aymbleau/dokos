@@ -1240,6 +1240,12 @@ Customer Group portal role profile (PR #60309) — import clobber, untagged
   -Xtheirs resolution swapped that import for validate_party_accounts (F821 at on_update)
                                                            -> HERE (TestDokosCustomerGroupRoleSync)
 
+Payment terms counted from the delivery date (accounts/services/payment_schedule.py)
+- set_payment_schedule ends with sync_delivery_date_terms(); SO/PO call
+  sync_delivery_date_terms_after_submit() when delivery dates change after submit. Port
+  ft-pr-59712 (-Xtheirs) deleted the whole block and left the SO/PO calls (AttributeError)
+                                                           -> HERE (TestDokosPaymentTermsCountedFromDeliveryDate)
+
 Status updater row filtering (erpnext/controllers/status_updater.py)
 - status_updater entries may carry a `target_dt_condition` so apps that add non-article rows
   (row_type: comment / section title) keep them out of the updater; it must be honoured by
@@ -1344,6 +1350,7 @@ from erpnext.tests.dokos_specificities.client_scripts import (
 )
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
+	TestDokosPaymentTermsCountedFromDeliveryDate,
 	TestDokosPortalRoleMessageTranslation,
 	TestDokosPortalRowKeepsDocumentDate,
 	TestDokosStatusUpdaterRowCondition,
