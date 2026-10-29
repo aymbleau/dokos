@@ -7,6 +7,7 @@ import sys
 from unittest.mock import MagicMock, patch
 
 import frappe
+from frappe.core.doctype.user_permission.test_user_permission import create_user
 from frappe.utils import add_days, nowdate
 
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -1553,6 +1554,17 @@ class TestPaymentRequest(ERPNextTestSuite):
 		user.save(ignore_permissions=True)
 		return email
 
+	def _get_portal_customer_user(self, customer):
+		"""A portal user (Customer role, no accounting roles) linked to ``customer``."""
+		from erpnext.tests.permission_test_utils import make_fenced_user
+
+		user = make_fenced_user("test_portal_pr_customer@example.com", ["Customer"])
+		customer = frappe.get_doc("Customer", customer)
+		if user not in [row.user for row in customer.portal_users]:
+			customer.append("portal_users", {"user": user})
+			customer.save()
+		return user
+
 	def test_shopping_cart_payment_request_skips_permission_check(self):
 		"""Portal users (Customer role) should be able to create Payment Requests
 		via the Shopping Cart flow without needing explicit Payment Request permissions."""
@@ -1561,7 +1573,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 		so.save()
 		so.submit()
 
-		frappe.set_user(self._get_portal_user())
+		frappe.set_user(self._get_portal_customer_user(so.customer))
 		try:
 			pr = make_payment_request(
 				dt="Sales Order",
@@ -1722,6 +1734,27 @@ class TestPaymentRequest(ERPNextTestSuite):
 
 		with self.set_user(accounts_user):
 			self.assertRaises(frappe.PermissionError, pr.insert)
+
+	def test_submit_doc_needs_submit_permission(self):
+		def args():
+			return {
+				"dt": "Sales Order",
+				"dn": make_sales_order(currency="USD").name,
+				"payment_gateway_account": "_Test Gateway Other - USD - _TC",
+				"submit_doc": 1,
+				"return_doc": 1,
+			}
+
+		accounts_user = create_user("test_pr_accounts_user@example.com", "Accounts User", "Sales User")
+		with self.set_user(accounts_user.name):
+			self.assertRaises(frappe.PermissionError, make_payment_request, **args())
+
+		accounts_manager = create_user(
+			"test_pr_accounts_manager@example.com", "Accounts Manager", "Sales User"
+		)
+		with self.set_user(accounts_manager.name):
+			pr = make_payment_request(**args())
+		self.assertEqual(pr.docstatus, 1)
 
 	def test_payment_request_reference_doctype_must_be_allowed(self):
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "_Test Payment Request Reference"}).insert()

@@ -1342,10 +1342,14 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 	if args.dn and not isinstance(args.dn, str):
 		frappe.throw(_("Invalid parameter. 'dn' should be of type str"))
 
-	# Shopping Cart flow: portal users (Customer role) don't have Payment Request
-	# permissions, but creating a PR is a natural part of the checkout process.
-	# The insert already uses ignore_permissions=True (line ~1128).
-	if not ignore_permissions and args.order_type != "Shopping Cart":
+	# @dokos: Shopping Cart flow: portal users (Customer role) don't have Payment Request
+	# permissions, but creating and submitting a PR is a natural part of the checkout process.
+	# `order_type` comes from the request (get_or_make_payment_request allows guests), so the
+	# waiver also needs the user to see the reference on the portal (their own order).
+	portal_checkout = args.order_type == "Shopping Cart" and frappe.has_website_permission(  # @dokos
+		args.dn, doctype=args.dt
+	)
+	if not ignore_permissions and not portal_checkout:
 		frappe.has_permission("Payment Request", "create", throw=True)
 		frappe.has_permission(args.dt, "read", args.dn, throw=True)
 
@@ -1561,7 +1565,13 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		# @dokos: No need for create_pr_in_draft_status
 
 		if args.submit_doc:
-			pr.insert(ignore_permissions=True)
+			if pr.get("__unsaved"):
+				pr.insert(ignore_permissions=True)
+			# the insert above skips permission checks, but submitting needs the caller's own permission
+			# @dokos: except where the creation gate above is waived too: a portal customer's own
+			# Shopping Cart checkout and server-side callers passing ignore_permissions. Upstream
+			# has no such waiver, so it resets the flag unconditionally.
+			pr.flags.ignore_permissions = ignore_permissions or portal_checkout  # @dokos
 			pr.submit()
 
 	if args.order_type == "Shopping Cart" and not args.return_doc:

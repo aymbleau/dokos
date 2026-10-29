@@ -492,6 +492,13 @@ Payment Request validate (upstream #60996 port pasted upstream's validate body)
   inserted directly, e.g. payments integrations)           -> HERE (TestDokosPaymentRequestValidate)
   + behavioural in payment_request/test_payment_request.py
 
+Payment Request Shopping Cart submit (upstream #62729 port: submit needs the caller's permission)
+- a portal customer's own Shopping Cart checkout (and ignore_permissions callers) also skip
+  the new submit permission check, like the create gate dokos already waives for them; the
+  waiver needs portal access to the reference (order_type is request-controlled, guests allowed)
+  -> HERE (TestDokosPaymentRequestShoppingCartSubmit)
+  + behavioural in payment_request/test_payment_request.py
+
 Payment Request base URL (MR !11599 port of upstream PR #58507, test-isolation rewrite)
 - set_payment_request_url() (legacy/v1 flow) must call the argument-free
   get_payment_request_base_url(), never upstream's get_payment_url(payment_gateway); the
@@ -1421,6 +1428,7 @@ from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestButtonReplaced,
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
+	TestDokosPaymentRequestShoppingCartSubmit,
 	TestDokosPaymentRequestValidate,
 )
 from erpnext.tests.dokos_specificities.payments_hub import TestDokosPaymentsHub
@@ -1637,6 +1645,7 @@ __all__ = [
 	"TestDokosPaymentRequestBaseUrl",
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
+	"TestDokosPaymentRequestShoppingCartSubmit",
 	"TestDokosPaymentRequestValidate",
 	"TestDokosPaymentScheduleServiceExtraction",
 	"TestDokosPaymentsHub",
