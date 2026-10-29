@@ -23,6 +23,12 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 		this.isPartyDoc = ["Customer", "Supplier"].includes(this.frm.doctype);
 		this.restrictBasedOn = this.isPartyDoc ? "" : this.frm.doctype;
 
+		// @dokos: listing requires read on Party Specific Item; other users would get "Not permitted"
+		if (!frappe.model.can_read(this.doctype)) return;
+		// @dokos: Sales/Purchase Users only read restrictions; hide actions that would answer 403
+		this.can_create = frappe.model.can_create(this.doctype);
+		this.can_delete = frappe.model.can_delete(this.doctype);
+
 		this.setup();
 	}
 
@@ -31,18 +37,22 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 			? __("{0} restrictions", [__(this.partyType)])
 			: __("Limited to {0}", [__(this.partyType).toLowerCase()]);
 
+		const add_button = this.can_create
+			? erpnext.dokos.ui.button.html({
+					label: __("Add"),
+					icon: "plus",
+					variant: "ghost",
+					size: "sm",
+					css_class: "btn-add-party-specific",
+			  })
+			: "";
+
 		// @dokos: dk-card + dk-sh section header, façade button (keeps .btn-add-party-specific)
 		this.wrapper.innerHTML = `
 			<div class="party-specific-container dk-card">
 				<div class="party-specific-header dk-sh">
 					<span class="dk-sh__title">${title}</span>
-					<span class="dk-sh__actions">${erpnext.dokos.ui.button.html({
-						label: __("Add"),
-						icon: "plus",
-						variant: "ghost",
-						size: "sm",
-						css_class: "btn-add-party-specific",
-					})}</span>
+					<span class="dk-sh__actions">${add_button}</span>
 				</div>
 				<div class="party-specific-body"></div>
 			</div>
@@ -76,13 +86,15 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 						icon: "inbox",
 						title: __("No restrictions defined."),
 						description: party_item_empty_description(this.partyType, this.frm.doctype),
-						actions: [
-							{
-								label: __("Add"),
-								icon: "plus",
-								onclick: () => this.addRow(),
-							},
-						],
+						actions: this.can_create
+							? [
+									{
+										label: __("Add"),
+										icon: "plus",
+										onclick: () => this.addRow(),
+									},
+							  ]
+							: [],
 						css_class: "party-empty-state",
 					})
 				);
@@ -106,20 +118,24 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 			const mainValue = this.isPartyDoc ? row.based_on_value : row.party;
 			const typeLabel = this.isPartyDoc ? row.restrict_based_on : this.partyType;
 
-			html += `
-				<tr>
-					<td>
-						<a class="party-id-link" data-type="${typeLabel}" data-name="${mainValue}">${mainValue}</a>
-					</td>
-					<td>${erpnext.dokos.ui.pill.html({ label: __(typeLabel), theme: "gray" })}</td>
-					<td class="dk-act">${erpnext.dokos.ui.button.html({
+			const remove_button = this.can_delete
+				? erpnext.dokos.ui.button.html({
 						icon: "trash-2",
 						variant: "ghost",
 						size: "sm",
 						title: __("Delete"),
 						css_class: "btn-remove-party-specific",
 						attrs: { "data-docname": row.name },
-					})}</td>
+				  })
+				: "";
+
+			html += `
+				<tr>
+					<td>
+						<a class="party-id-link" data-type="${typeLabel}" data-name="${mainValue}">${mainValue}</a>
+					</td>
+					<td>${erpnext.dokos.ui.pill.html({ label: __(typeLabel), theme: "gray" })}</td>
+					<td class="dk-act">${remove_button}</td>
 				</tr>
 			`;
 		});
@@ -139,7 +155,8 @@ erpnext.ui.party_item_manager = class PartyItemManager {
 	}
 
 	bindEvents() {
-		this.wrapper.querySelector(".btn-add-party-specific").onclick = () => this.addRow();
+		const add_button = this.wrapper.querySelector(".btn-add-party-specific");
+		if (add_button) add_button.onclick = () => this.addRow();
 		this.wrapper.onclick = (e) => {
 			const btn = e.target.closest(".btn-remove-party-specific");
 			if (btn) this.removeRow(btn.dataset.docname);
