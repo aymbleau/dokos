@@ -1158,6 +1158,10 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   (TestDokosControllerReExports)
 - Generic: every executed `from erpnext.… import <name>` resolves, so a removed symbol whose
   call sites stayed behind cannot reach develop     -> HERE (TestDokosControllerReExports)
+- sales_order.mapper never imports sales_order at module level (the tail re-export would make
+  it a cycle; PR #62933 put upstream's top-level import back) -> HERE (TestDokosControllerReExports)
+- sales_order.get_work_order_items skips free-text rows (no item_code) before the BOM lookup
+  (PR #62933 swapped the guard for the closed-row check) -> HERE (TestDokosWorkOrderItemsSkipItemlessRows)
 
 accounts services/ extraction (the refactor dropped these wholesale)
 - Every GL entry carries the doc's accounting_journal (injected once in
@@ -1396,6 +1400,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
+	TestDokosWorkOrderItemsSkipItemlessRows,
 	TestDokosWorkOrderPreviewRoute,
 )
 from erpnext.tests.dokos_specificities.mapper_extraction import (
@@ -1719,6 +1724,7 @@ __all__ = [
 	"TestDokosUtilitiesImportGuards",
 	"TestDokosUtilitiesProductPort",
 	"TestDokosWeeklyTimesheetBucketing",
+	"TestDokosWorkOrderItemsSkipItemlessRows",
 	"TestDokosWorkOrderPreviewRoute",
 	"TestDokosWorkspaceFixtureIntegrity",
 ]

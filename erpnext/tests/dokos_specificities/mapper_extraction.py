@@ -432,6 +432,29 @@ class TestDokosControllerReExports(ERPNextTestSuite):
 			"subscription_transaction.py and seven test modules still import it from here",
 		)
 
+	def test_sales_order_mapper_imports_first_without_cycle(self):
+		"""sales_order.py re-exports make_sales_invoice from mapper.py at its tail, so mapper.py
+		must not import sales_order.py at module level (bfb4489e68e). Upstream does, and a port
+		resolved with -Xtheirs puts that import back (MR !14108 / PR #62933): any process whose
+		first import is the mapper -- a desk call to sales_order.mapper.make_sales_invoice, the
+		demo app -- then dies with ImportError. A fresh interpreter is the only way to see it.
+		"""
+		import subprocess
+		import sys
+
+		result = subprocess.run(
+			[sys.executable, "-c", "import erpnext.selling.doctype.sales_order.mapper"],
+			capture_output=True,
+			text=True,
+			cwd=frappe.get_app_path("erpnext", ".."),
+		)
+		self.assertEqual(
+			result.returncode,
+			0,
+			"importing sales_order.mapper first must not hit the sales_order <-> mapper cycle; "
+			"keep the sales_order import inside the mapper function:\n" + result.stderr[-2000:],
+		)
+
 	def test_no_dangling_intra_app_imports(self):
 		"""Generic guard for the whole bug class (``project_upstream_port_dangling_reference``).
 
