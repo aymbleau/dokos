@@ -24,11 +24,12 @@ class Bank(Document):
 			BankTransactionMapping,
 		)
 
+		bank_logo: DF.AttachImage | None
 		bank_name: DF.Data
 		bank_transaction_mapping: DF.Table[BankTransactionMapping]
+		branch_code: DF.Data | None
+		disabled: DF.Check
 		plaid_access_token: DF.Password | None
-		swift_number: DF.Data | None
-		website: DF.Data | None
 	# end: auto-generated types
 
 	def onload(self):
