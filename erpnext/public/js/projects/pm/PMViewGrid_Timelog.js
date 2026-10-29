@@ -421,7 +421,7 @@ export class PMViewGrid_Timelog {
 
 	fillFromAssignments() {
 		const days = this.days();
-		const cells = [];
+		const candidates = [];
 		for (const row of this.rows) {
 			days.forEach((day, i) => {
 				if (
@@ -430,25 +430,36 @@ export class PMViewGrid_Timelog {
 					!this.effective(row, i) &&
 					!this.isLocked(row, i)
 				) {
-					cells.push({ row, i, minutes: row.planned[i] });
+					candidates.push({ row, i, minutes: row.planned[i] });
 				}
 			});
 		}
+		const { cells, reducedDays } = this.capCellsOnLeave(candidates);
 		if (!cells.length) {
 			frappe.show_alert({
-				message: __("Nothing to fill: every assigned day is already logged", null, "PM View"),
+				message: reducedDays
+					? __("Nothing to fill: the assigned days left are on leave", null, "PM View")
+					: __("Nothing to fill: every assigned day is already logged", null, "PM View"),
 				indicator: "blue",
 			});
 			return;
 		}
 		const total = formatDuration(sum(cells.map((c) => c.minutes)));
+		let question = __(
+			"Log {0} on {1} day(s) from your assignments up to today?",
+			[total, cells.length],
+			"PM View"
+		);
+		if (reducedDays) {
+			question += `<br>${__(
+				"{0} assigned day(s) reduced or skipped for an approved leave.",
+				[reducedDays],
+				"PM View"
+			)}`;
+		}
 		return new Promise((resolve) => {
 			frappe.confirm(
-				__(
-					"Log {0} on {1} day(s) from your assignments up to today?",
-					[total, cells.length],
-					"PM View"
-				),
+				question,
 				async () => {
 					for (const cell of cells) {
 						const key = cellKey(cell.row, cell.i);
@@ -466,6 +477,44 @@ export class PMViewGrid_Timelog {
 				resolve
 			);
 		});
+	}
+
+	/**
+	 * @dokos: assignments are not re-planned when a leave is approved afterwards. On a leave day,
+	 * cap the filled time to the capacity left (time already logged included), shared in
+	 * proportion to the plan. Other days (weekends, holidays, planned overtime) are kept as is.
+	 */
+	capCellsOnLeave(candidates) {
+		const capacity = this.payload?.capacity || [];
+		const leave = this.payload?.leave || [];
+		const cells = [];
+		let reducedDays = 0;
+		this.days().forEach((_, i) => {
+			const dayCells = candidates.filter((c) => c.i === i);
+			if (!leave[i] || !dayCells.length) {
+				cells.push(...dayCells);
+				return;
+			}
+			const planned = sum(dayCells.map((c) => c.minutes));
+			const logged = sum(this.rows.map((r) => this.effective(r, i)));
+			const left = Math.max(0, Math.min(planned, (capacity[i] || 0) - logged));
+			if (left === planned) {
+				cells.push(...dayCells);
+				return;
+			}
+			reducedDays++;
+			const shares = dayCells.map((c) => Math.floor((c.minutes * left) / planned));
+			// give the rounding remainder to the largest plan, so the day adds up to `left`
+			const largest = dayCells.reduce(
+				(best, c, k) => (c.minutes > dayCells[best].minutes ? k : best),
+				0
+			);
+			shares[largest] += left - sum(shares);
+			dayCells.forEach((cell, k) => {
+				if (shares[k] > 0) cells.push({ ...cell, minutes: shares[k] });
+			});
+		});
+		return { cells, reducedDays };
 	}
 
 	submitWeek() {
@@ -1255,6 +1304,7 @@ export class PMViewGrid_Timelog {
 		if (!this.payload) return;
 		const days = this.days();
 		const capacity = this.payload.capacity || [];
+		const leave = this.payload.leave || [];
 		const dayLogged = days.map((_, i) => sum(this.rows.map((r) => this.effective(r, i))));
 		const weekPlanned = sum(this.rows.map((r) => sum(r.planned)));
 		const weekLogged = sum(dayLogged);
@@ -1285,7 +1335,8 @@ export class PMViewGrid_Timelog {
 			label.textContent = `${logged ? formatDuration(logged) : "—"}${
 				cap ? " / " + formatDuration(cap) : ""
 			}`;
-			const over = cap && logged > cap;
+			// @dokos: time logged on a full leave day (capacity 0) is over too
+			const over = logged > cap && (cap || leave[i]);
 			label.classList.toggle("is-over", Boolean(over));
 			fill.style.width = cap ? `${Math.min(100, Math.round((logged / cap) * 100))}%` : "0";
 			bar.classList.toggle("pm-level--over", Boolean(over));
