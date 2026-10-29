@@ -15,6 +15,7 @@ from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_pay
 from erpnext.accounts.doctype.payment_request.payment_request import (
 	cancel_old_payment_requests,
 	create_and_submit_payment_request,
+	get_default_recipient,
 	get_or_make_payment_request,
 	get_payment_request_context,
 	make_payment_request,
@@ -538,6 +539,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 			dt="Sales Order",
 			dn=so.name,
 			message="Lorem Ipsum",  # @dokos
+			recipient_id="customer@example.com",  # @dokos: no email is sent without a recipient
 			payment_gateway_account="_Test Gateway - USD - _TC",  # email channel
 			submit_doc=True,
 			return_doc=True,
@@ -1811,6 +1813,25 @@ class TestPaymentRequest(ERPNextTestSuite):
 			pr.insert,
 		)
 
+	def test_no_email_is_sent_without_a_recipient(self):
+		# @dokos: the user is told why, instead of an email job failing in the background
+		so = make_sales_order(currency="USD")
+		frappe.db.set_value("Customer", so.customer, "email_id", None)
+
+		with patch("frappe.msgprint") as msgprint:
+			pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				message="Lorem Ipsum",
+				payment_gateway_account="_Test Gateway - USD - _TC",  # email channel
+				submit_doc=True,
+				return_doc=True,
+			)
+
+		self.assertFalse(pr.email_to)
+		self.assertEqual(self.send_email.call_count, 0)
+		self.assertIn(so.customer, str(msgprint.call_args))
+
 	def test_resend_payment_email_uses_saved_values(self):
 		so = make_sales_order()
 		pr = make_payment_request(
@@ -1828,6 +1849,60 @@ class TestPaymentRequest(ERPNextTestSuite):
 
 		self.send_email.assert_called_once()
 		self.assertEqual(pr.email_to, "customer@example.com")
+
+
+class TestPaymentRequestRecipient(ERPNextTestSuite):
+	"""@dokos: who receives the payment link when the user gives no recipient."""
+
+	def setUp(self):
+		self.staff = create_user("pr-recipient-staff@example.com", "Accounts User")
+		self.portal_user = create_user("pr-recipient-portal@example.com", "Customer")
+		self.assertEqual(self.staff.user_type, "System User")
+		self.assertEqual(self.portal_user.user_type, "Website User")
+		self.customer = "_Test Customer"
+		frappe.db.set_value("Customer", self.customer, "email_id", None)
+
+	def _ref_doc(self, owner, contact_email=None):
+		return frappe._dict(customer=self.customer, owner=owner, contact_email=contact_email)
+
+	def _recipient(self, ref_doc):
+		return get_default_recipient(ref_doc, "Customer", self.customer)
+
+	def test_staff_owner_never_receives_the_link(self):
+		self.assertIsNone(self._recipient(self._ref_doc(self.staff.name)))
+
+	def test_party_email_comes_before_the_owner(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), "billing@example.com")
+
+	def test_contact_email_comes_first(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		ref_doc = self._ref_doc(self.staff.name, contact_email="contact@example.com")
+		self.assertEqual(self._recipient(ref_doc), "contact@example.com")
+
+	def test_portal_owner_receives_the_link(self):
+		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), self.portal_user.email)
+
+	def test_paying_portal_user_receives_the_link(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		frappe.set_user(self.portal_user.name)
+		try:
+			recipient = self._recipient(self._ref_doc(self.staff.name))
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(recipient, self.portal_user.email)
+
+	def test_invoice_made_by_staff_is_not_sent_to_its_owner(self):
+		si = create_sales_invoice(do_not_submit=True)
+		si.contact_person = None
+		si.contact_email = None
+		si.submit()
+		si.db_set("owner", self.staff.name)
+
+		pr = make_payment_request(dt="Sales Invoice", dn=si.name, mute_email=1, return_doc=1)
+
+		self.assertNotEqual(pr.email_to, self.staff.name)
+		self.assertFalse(pr.email_to)
 
 
 class TestPaymentRequestV2Gateway(ERPNextTestSuite):
