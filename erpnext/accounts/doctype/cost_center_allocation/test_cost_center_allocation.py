@@ -298,7 +298,8 @@ class TestCostCenterAllocation(ERPNextTestSuite):
 								sum(row.credit_in_transaction_currency for row in entries), amount
 							)
 
-						credit_note.cancel()
+						# @dokos: name_after_submit modifies the submitted voucher, so reload before cancel
+						credit_note.reload().cancel()
 						invoice.reload().cancel()
 
 
