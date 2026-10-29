@@ -256,6 +256,10 @@ msgstr "Marge nette %"
 msgid "Net Margin Percentage"
 msgstr "Pourcentage de marge nette"
 
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "No email address"
+msgstr "Aucune adresse email"
+
 #: erpnext/projects/doctype/project_cost_estimate/project_cost_estimate.json
 msgid "Overhead"
 msgstr "Frais généraux"
@@ -330,10 +334,18 @@ msgstr "Date de début jusqu'au"
 msgid "The cost of {0} cannot be calculated from its activity type: its stock unit {1} cannot be converted to hours."
 msgstr "Le coût de {0} ne peut pas être calculé depuis son type d'activité : son unité de stock {1} ne peut pas être convertie en heures."
 
+#: erpnext/public/js/accounts/payment_request_panel.js
+msgid "The customer"
+msgstr "Le client"
+
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.py:224
 #, python-brace-format
 msgid "The parent account {0} does not exist in the uploaded template"
 msgstr "Le compte parent {0} n'existe pas dans le modèle téléchargé"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "The payment link was not emailed because no recipient email address was found. {0} {1} has no default email address: add an email to its primary contact. You can still share the payment link of this request."
+msgstr "Le lien de paiement n'a pas été envoyé par email car aucune adresse email de destinataire n'a été trouvée. {0} {1} n'a pas d'adresse email par défaut : ajoutez une adresse email à son contact principal. Vous pouvez tout de même partager le lien de paiement de cette demande."
 
 #: erpnext/projects/doctype/project/project.json
 msgid "Total of the cost estimate when it has rows"
@@ -10153,6 +10165,10 @@ msgstr "Rapprocher automatiquement"
 #: erpnext/regional/doctype/france_vat_account/france_vat_account.json
 msgid "Autoliquidation"
 msgstr "Autoliquidation"
+
+#: erpnext/public/js/accounts/payment_request_panel.js
+msgid "{0} has no default email address. Enter one above, or add an email to the primary contact of the customer."
+msgstr "{0} n'a pas d'adresse email par défaut. Saisissez-en une ci-dessus, ou ajoutez une adresse email au contact principal du client."
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js

@@ -90,6 +90,19 @@ erpnext.accounts.PaymentRequestPanel = class PaymentRequestPanel {
 			reqd: 1,
 		});
 
+		// @dokos: say why the recipient is empty, instead of only failing on submit
+		if (!this.context.email_to) {
+			this.$fields.append(
+				erpnext.dokos.ui.alert({
+					theme: "yellow",
+					title: __(
+						"{0} has no default email address. Enter one above, or add an email to the primary contact of the customer.",
+						[this.context.party_name || __("The customer")]
+					),
+				})
+			);
+		}
+
 		this._add_control({
 			fieldtype: "Link",
 			fieldname: "email_template",
