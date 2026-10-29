@@ -177,8 +177,43 @@
   "inter_company_order_reference",
   "external_reference",
   "party_account_currency",
+  "margin_section",
+  "markup_percentage",
+  "column_break_zpzm",
+  "gross_profit_percentage",
+  "job_margin_section",
+  "contribution_margin",
+  "contribution_margin_percentage",
+  "column_break_job_margin",
+  "net_margin",
+  "net_margin_percentage",
+  "subscription__auto_repeat_tab",
+  "auto_repeat_section",
+  "from_date",
+  "to_date",
+  "column_break_108",
+  "subscription",
+  "auto_repeat",
+  "update_auto_repeat_reference",
   "proforma_tab",
   "proforma_html",
+  "dokos_payment_collection_tab",
+  "dokos_collection_section",
+  "collection_status",
+  "per_collected",
+  "dokos_collection_column_break",
+  "collected_amount",
+  "amount_to_collect",
+  "base_amount_to_collect",
+  "requested_amount",
+  "dokos_payment_request_section",
+  "dokos_payment_request_status",
+  "dokos_payment_details_section",
+  "dokos_payment_timeline",
+  "dokos_supply_coverage_tab",
+  "dokos_supply_coverage_html",
+  "dokos_supply_coverage_details_section",
+  "dokos_supply_coverage_lines",
   "connections_tab"
  ],
  "fields": [
@@ -1533,6 +1568,123 @@
    "label": "Proforma Invoices"
   },
   {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "dokos_payment_collection_tab",
+   "fieldtype": "Tab Break",
+   "label": "Payment Collection"
+  },
+  {
+   "fieldname": "dokos_collection_section",
+   "fieldtype": "Section Break",
+   "label": "Collection"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "collection_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Collection Status",
+   "no_copy": 1,
+   "options": "\nUnpaid\nRequested\nPartly Paid\nOverdue\nPaid",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "per_collected",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "% Collected",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "dokos_collection_column_break",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "collected_amount",
+   "fieldtype": "Currency",
+   "label": "Collected Amount",
+   "no_copy": 1,
+   "options": "currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "amount_to_collect",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Amount to Collect",
+   "no_copy": 1,
+   "options": "currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "base_amount_to_collect",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "Amount to Collect (Company Currency)",
+   "no_copy": 1,
+   "options": "Company:company:default_currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "requested_amount",
+   "fieldtype": "Currency",
+   "label": "Requested Amount",
+   "no_copy": 1,
+   "options": "currency",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "dokos_payment_request_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "dokos_payment_request_status",
+   "fieldtype": "HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "dokos_payment_details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "dokos_payment_timeline",
+   "fieldtype": "HTML"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal && doc.docstatus===1",
+   "fieldname": "dokos_supply_coverage_tab",
+   "fieldtype": "Tab Break",
+   "label": "Supply & Coverage"
+  },
+  {
+   "fieldname": "dokos_supply_coverage_html",
+   "fieldtype": "HTML"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "dokos_supply_coverage_details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "dokos_supply_coverage_lines",
+   "fieldtype": "HTML"
+  },
+  {
+   "depends_on": "eval:doc.customer",
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
