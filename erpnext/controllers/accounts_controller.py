@@ -2096,6 +2096,9 @@ class AccountsController(TransactionBase):
 
 	def is_inclusive_tax(self):
 		is_inclusive = cint(frappe.get_single_value("Accounts Settings", "show_inclusive_tax_in_print"))
+		# @dokos: the VAT amount is a mandatory mention on French invoices
+		if erpnext.get_region(self.company) == "France":
+			is_inclusive = 1
 
 		if is_inclusive:
 			is_inclusive = 0
