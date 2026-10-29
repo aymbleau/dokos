@@ -661,3 +661,4 @@ erpnext.patches.v16_0.move_bom_creator_items_to_part_tree
 erpnext.patches.v16_0.set_fg_qty_on_job_card_material_request_transfers
 # @dokos
 erpnext.patches.dokos.v6_0.remove_domains
+erpnext.patches.v16_0.encrypt_currency_exchange_access_key
