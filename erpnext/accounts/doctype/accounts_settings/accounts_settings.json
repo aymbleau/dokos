@@ -189,7 +189,7 @@
    "label": "Print Settings"
   },
   {
-   "default": "0",
+   "default": "1",
    "fieldname": "show_inclusive_tax_in_print",
    "fieldtype": "Check",
    "label": "Show inclusive tax in print"
@@ -855,7 +855,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-12 12:14:32.301569",
+ "modified": "2026-10-29 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",
