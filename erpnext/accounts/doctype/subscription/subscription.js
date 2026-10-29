@@ -96,7 +96,10 @@ frappe.ui.form.on("Subscription", {
 	set_defaults_for_new(frm) {
 		if (!frm.is_new()) return;
 
-		frm.set_value("company", frappe.defaults.get_user_default("Company"));
+		// @dokos: keep a company that is already set (duplicate, mapped document)
+		if (!frm.doc.company) {
+			frm.set_value("company", frappe.defaults.get_user_default("Company"));
+		}
 
 		if (!frm.doc.print_format) {
 			frappe.model.with_doctype("Sales Invoice", () => {
