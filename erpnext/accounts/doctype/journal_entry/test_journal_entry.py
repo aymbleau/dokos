@@ -1037,6 +1037,24 @@ class TestJournalEntry(ERPNextTestSuite):
 		self.assertEqual(party_rows[0].reference_name, sales_order.name)
 		self.assertEqual(party_rows[0].is_advance, "Yes")
 
+	def test_get_payment_entry_against_invoice_copies_bill_details(self):
+		"""The payment JE built from a Purchase Invoice keeps its supplier bill number and dates."""
+		from erpnext.accounts.doctype.journal_entry.mapper import get_payment_entry_against_invoice
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		invoice = make_purchase_invoice(do_not_submit=True)
+		invoice.bill_no = "SUP-BILL-" + frappe.generate_hash(length=6)
+		invoice.bill_date = add_days(nowdate(), -2)
+		invoice.payment_schedule = []
+		invoice.due_date = add_days(nowdate(), 20)
+		invoice.submit()
+
+		je = get_payment_entry_against_invoice("Purchase Invoice", invoice.name, journal_entry=True)
+
+		self.assertEqual(je.bill_no, invoice.bill_no)
+		self.assertEqual(str(je.bill_date), str(invoice.bill_date))
+		self.assertEqual(str(je.due_date), str(invoice.due_date))
+
 	def test_make_inter_company_journal_entry_builds_linked_draft(self):
 		"""Characterize the mapper: the counterpart JE carries the company and back-reference."""
 		from erpnext.accounts.doctype.journal_entry.mapper import make_inter_company_journal_entry

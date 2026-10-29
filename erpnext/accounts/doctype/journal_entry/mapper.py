@@ -111,8 +111,17 @@ def get_payment_entry_against_invoice(
 			"is_advance": "No",
 			"bank_account": bank_account,
 			"journal_entry": journal_entry,
+			"header": _invoice_header_fields(ref_doc),
 		},
 	)
+
+
+def _invoice_header_fields(ref_doc) -> dict:
+	"""Supplier bill number/date and due date of the invoice, to carry over to the Journal Entry."""
+	fields = {"due_date": ref_doc.get("due_date")}
+	if ref_doc.doctype == "Purchase Invoice":
+		fields.update({"bill_no": ref_doc.get("bill_no"), "bill_date": ref_doc.get("bill_date")})
+	return {key: value for key, value in fields.items() if value}
 
 
 def get_payment_entry(ref_doc, args: dict) -> dict | Document:
@@ -125,6 +134,7 @@ def get_payment_entry(ref_doc, args: dict) -> dict | Document:
 
 	je = frappe.new_doc("Journal Entry")
 	je.update({"voucher_type": "Bank Entry", "company": ref_doc.company, "remark": args.get("remarks")})
+	je.update(args.get("header") or {})
 
 	cost_center = ref_doc.get("cost_center") or frappe.get_cached_value(
 		"Company", ref_doc.company, "cost_center"
