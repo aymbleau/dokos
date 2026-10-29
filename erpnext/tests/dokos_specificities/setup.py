@@ -368,3 +368,29 @@ class TestDokosCustomerGroupRoleSync(ERPNextTestSuite):
 			"— keep its import in customer_group.py.",
 		)
 		self.assertEqual(enqueue.call_args.kwargs["docname"], "_Test Dokos Role Customer")
+
+
+class TestDokosSetupWizardCompanyIdentifiers(ERPNextTestSuite):
+	"""@dokos: the setup wizard asks French companies for their SIREN and VAT numbers
+	(dokos/dokos#444). Both values must reach the Company created by install_company."""
+
+	def test_install_company_passes_siren_and_vat_number(self):
+		from erpnext.setup.setup_wizard.operations import install_fixtures
+
+		args = frappe._dict(
+			company_name="_Test Wizard Company",
+			company_abbr="_TWC",
+			currency="EUR",
+			country="France",
+			chart_of_accounts="Standard",
+			fy_start_date="2026-01-01",
+			fy_end_date="2026-12-31",
+			siren_number="552100554",
+			tax_id="FR40552100554",
+		)
+		with patch.object(install_fixtures, "make_records") as make_records:
+			install_fixtures.install_company(args)
+
+		company = next(r for r in make_records.call_args.args[0] if r["doctype"] == "Company")
+		self.assertEqual(company["siren_number"], "552100554")
+		self.assertEqual(company["tax_id"], "FR40552100554")
