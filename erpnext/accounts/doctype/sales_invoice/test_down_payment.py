@@ -443,6 +443,39 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 		dp_si.reload()
 		self.assertEqual(dp_si.status, "Paid")
 
+	def test_down_payment_linked_after_submission(self) -> None:
+		# @dokos: a payment reconciled with a down payment invoice after submission is linked to the order
+		so = self.create_sales_order(amount=10_000)
+		so.submit()
+		dp_si = self.create_down_payment_sales_invoice(sales_order=so, percentage=0.3)
+		dp_si.submit()
+
+		pe = self.create_payment_entry(voucher=dp_si, amount=3000)
+		pe.references = []
+		pe.submit()
+
+		reconciliation = frappe.get_doc("Payment Reconciliation")
+		reconciliation.update(
+			{
+				"company": pe.company,
+				"party_type": "Customer",
+				"party": pe.party,
+				"receivable_payable_account": pe.paid_from,
+			}
+		)
+		reconciliation.get_unreconciled_entries()
+		invoices = [row.as_dict() for row in reconciliation.invoices if row.invoice_number == dp_si.name]
+		payments = [row.as_dict() for row in reconciliation.payments if row.reference_name == pe.name]
+		reconciliation.allocate_entries(frappe._dict({"invoices": invoices, "payments": payments}))
+		reconciliation.reconcile()
+
+		pe.reload()
+		self.assertEqual(
+			[(row.reference_name, row.advance_voucher_type, row.advance_voucher_no) for row in pe.references],
+			[(dp_si.name, "Sales Order", so.name)],
+		)
+		self.assertEqual(frappe.db.get_value("Sales Order", so.name, "advance_paid"), 3000)
+
 	def test_down_payment_partial(self) -> None:
 		so = self.create_sales_order(amount=10_000).submit()
 		dp_si = self.create_down_payment_sales_invoice(sales_order=so, percentage=0.3)
