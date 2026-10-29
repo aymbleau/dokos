@@ -164,6 +164,20 @@ class TestDokosTaxModel(ERPNextTestSuite):
 		self.assertEqual(doc.flags.show_inclusive_tax_in_print, 0)
 		self.assertEqual(settings.show_inclusive_tax_in_print, 0)
 
+	def test_inclusive_tax_always_shown_in_print_for_french_companies(self):
+		"""@dokos: the VAT amount is a mandatory mention on French invoices, so inclusive
+		taxes are printed for a French company even when Accounts Settings > Show
+		Inclusive Tax in Print is disabled."""
+		invoice = frappe.new_doc("Sales Invoice")
+		invoice.company = "_Test Company"
+		invoice.append("taxes", {"charge_type": "On Net Total", "included_in_print_rate": 1})
+
+		with patch("frappe.get_single_value", return_value=0):
+			with patch("erpnext.get_region", return_value="France"):
+				self.assertEqual(invoice.is_inclusive_tax(), 1)
+			with patch("erpnext.get_region", return_value="Belgium"):
+				self.assertEqual(invoice.is_inclusive_tax(), 0)
+
 
 class TestDokosIgnorePricingRuleFlag(ERPNextTestSuite):
 	"""@dokos: ``flags.ignore_pricing_rule`` (feat d9091b7dfd, "Additional flags to ignore
