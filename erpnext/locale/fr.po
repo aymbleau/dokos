@@ -89095,3 +89095,15 @@ msgstr "Afficher dans {0}"
 msgctxt "PM View"
 msgid "No project type"
 msgstr "Sans type de projet"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "The invoice will not be created"
+msgstr "La facture ne sera pas créée"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "The invoice cannot be created"
+msgstr "La facture ne peut pas être créée"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "Sales invoices are created automatically when the payment is received, but the {0} naming series has no default value because the option {1} is enabled in {2}. Disable this option for {0}, or disable {3} on this payment request."
+msgstr "Les factures de vente sont créées automatiquement à la réception du paiement, mais le masque de numérotation des {0} n'a pas de valeur par défaut car l'option {1} est activée dans {2}. Désactivez cette option pour les {0}, ou désactivez {3} sur cette demande de paiement."
