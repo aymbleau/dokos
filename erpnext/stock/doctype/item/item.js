@@ -402,12 +402,21 @@ frappe.ui.form.on("Item", {
 	},
 
 	add_pricing_dashboard: function (frm) {
-		// @dokos
+		// @dokos: hide the dashboard when get_item_prices would answer "Not permitted"
+		const can_read = frappe.model.can_read("Item Price");
+		frm.toggle_display("item_prices", can_read);
+		if (!can_read) return;
 		new erpnext.ui.pricing_dashboard(frm, frm.get_field("item_prices").wrapper);
 	},
 
 	add_party_item_manager: function (frm) {
-		// @dokos
+		// @dokos: hide the restrictions when Party Specific Item is not readable ("Not permitted")
+		const can_read = frappe.model.can_read("Party Specific Item");
+		frm.toggle_display(
+			["buying_party_html", "selling_party_html"].filter((f) => frm.fields_dict[f]),
+			can_read
+		);
+		if (!can_read) return;
 		if (frm.fields_dict["buying_party_html"]) {
 			new erpnext.ui.party_item_manager(frm.fields_dict["buying_party_html"].wrapper, frm, "Supplier");
 		}
