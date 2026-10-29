@@ -1253,6 +1253,13 @@ class PaymentEntry(AccountsController):
 			self.precision("amount", "deductions"),
 		)
 
+		# @dokos: with both accounts in the company currency there is no exchange difference, as
+		# upstream (base_paid - base_received is 0 there). Any residual (e.g. an invoice of 1000
+		# settled by 990) stays in difference_amount for a write-off. Before this check it was
+		# silently booked to the exchange gain/loss account (#740).
+		if self.paid_from_account_currency == self.paid_to_account_currency == self.company_currency:
+			exchange_gain_loss = 0
+
 		exchange_gain_loss_rows = [row for row in self.get("deductions") if row.is_exchange_gain_loss]
 		exchange_gain_loss_row = exchange_gain_loss_rows.pop(0) if exchange_gain_loss_rows else None
 
