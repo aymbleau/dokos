@@ -195,6 +195,8 @@
   "subscription",
   "auto_repeat",
   "update_auto_repeat_reference",
+  "proforma_tab",
+  "proforma_html",
   "dokos_payment_collection_tab",
   "dokos_collection_section",
   "collection_status",
@@ -1553,6 +1555,17 @@
   {
    "fieldname": "column_break_49",
    "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "proforma_tab",
+   "fieldtype": "Tab Break",
+   "hidden": 1,
+   "label": "Proforma"
+  },
+  {
+   "fieldname": "proforma_html",
+   "fieldtype": "HTML",
+   "label": "Proforma Invoices"
   },
   {
    "depends_on": "eval:!doc.__islocal",

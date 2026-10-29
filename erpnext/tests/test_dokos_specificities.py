@@ -189,6 +189,9 @@ Subscription
 - AutoRepeatScheduler import used by SO.on_recurring          -> HERE (TestDokosSalesOrderSubscription)
 - SalesOrder.on_trash chains to AccountsController.on_trash (immutable-ledger guard); the
   port of PR#62120 (!13715) shadowed it                       -> HERE (TestDokosSalesOrderTrash)
+- sales_order.json field_order lists every defined field, incl. the fork tabs (margins,
+  subscription, payment collection, supply coverage) and the proforma tab; the #62152 port
+  (!14078) replaced them all with proforma_tab                -> HERE (TestDokosSalesOrderSchema)
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
@@ -3154,6 +3157,32 @@ class TestDokosSalesOrderTrash(ERPNextTestSuite):
 			SalesOrder.on_trash(sales_order)
 
 		parent_on_trash.assert_called_once()
+
+
+class TestDokosSalesOrderSchema(ERPNextTestSuite):
+	"""@dokos: Sales Order carries fork tabs in its upstream JSON, where no marker can live."""
+
+	FORK_FIELDS = (
+		"margin_section",
+		"subscription__auto_repeat_tab",
+		"dokos_payment_collection_tab",
+		"dokos_supply_coverage_tab",
+		"proforma_tab",
+		"proforma_html",
+	)
+
+	def test_field_order_keeps_fork_tabs(self):
+		# The port of PR#62152 (!14078) rewrote field_order around the proforma tab and lost
+		# every fork tab after party_account_currency. Read the JSON, not the meta, so a
+		# stale test_site schema cannot hide it.
+		import erpnext
+
+		path = Path(erpnext.__file__).parent / "selling/doctype/sales_order/sales_order.json"
+		schema = json.loads(path.read_text())
+		defined = [df["fieldname"] for df in schema["fields"]]
+		for fieldname in self.FORK_FIELDS:
+			self.assertIn(fieldname, schema["field_order"], f"Sales Order.{fieldname} not in field_order")
+		self.assertEqual(sorted(schema["field_order"]), sorted(defined))
 
 
 class TestDokosSalesOrderSubscription(ERPNextTestSuite):
