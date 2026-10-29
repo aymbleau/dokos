@@ -65,7 +65,6 @@ class TestInit(ERPNextTestSuite):
 		verify_translation_files("erpnext")
 
 	def test_patches(self):
-		self.skipTest("@dokos: TODO fix this test")
 		from frappe.tests.test_patches import check_patch_files
 
 		check_patch_files("erpnext")

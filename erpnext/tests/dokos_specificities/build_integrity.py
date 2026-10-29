@@ -32,10 +32,7 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 
 	# @dokos: patch modules under erpnext/patches/dokos/ that are deliberately NOT listed.
 	# Keep this set tiny and justified -- anything else here is a dropped migration.
-	UNLISTED_DOKOS_PATCHES: ClassVar[set] = {
-		# superseded by v5_0.refactor_down_payments, never wired into patches.txt
-		"erpnext.patches.dokos.v4_0.migrate_down_payment_fields",
-	}
+	UNLISTED_DOKOS_PATCHES: ClassVar[set] = set()
 
 	def test_every_dokos_patch_module_stays_listed(self):
 		"""@dokos: the fork-only migrations under ``erpnext/patches/dokos/`` must stay listed.
