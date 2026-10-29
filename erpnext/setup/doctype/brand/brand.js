@@ -74,6 +74,13 @@ frappe.ui.form.on("Brand", {
 	},
 
 	add_party_item_manager: function (frm) {
+		// @dokos: hide the restrictions when Party Specific Item is not readable ("Not permitted")
+		const can_read = frappe.model.can_read("Party Specific Item");
+		frm.toggle_display(
+			["buying_party_html", "selling_party_html"].filter((f) => frm.fields_dict[f]),
+			can_read
+		);
+		if (!can_read) return;
 		if (frm.fields_dict["buying_party_html"]) {
 			new erpnext.ui.party_item_manager(frm.fields_dict["buying_party_html"].wrapper, frm, "Supplier");
 		}
