@@ -1316,9 +1316,10 @@ frappe.ui.form.on("Payment Entry", {
 		// wait for allocate_party_amount_against_ref_docs to finish
 		await frappe.after_ajax();
 
-		// @dokos: no exchange gain/loss when both accounts are in the company currency, as upstream
-		// (base_paid - base_received is 0 there). Any residual stays in difference_amount for a write-off.
-		if (is_company_currency_payment(frm)) {
+		// @dokos: no exchange gain/loss on a party payment in the company currency, as upstream
+		// (received = paid there, so base_paid - base_received is 0). Any residual stays in
+		// difference_amount for a write-off. Internal transfers keep the residual (bank fee).
+		if (is_company_currency_party_payment(frm)) {
 			await frm.events.delete_exchange_gain_loss(frm);
 			return;
 		}
@@ -2018,10 +2019,11 @@ function prompt_for_missing_account(frm, account) {
 	});
 }
 
-// @dokos: both accounts in the company currency, so there is no exchange gain/loss (#740)
-function is_company_currency_payment(frm) {
+// @dokos: a Pay/Receive with both accounts in the company currency has no exchange gain/loss (#740)
+function is_company_currency_party_payment(frm) {
 	const company_currency = frappe.get_doc(":Company", frm.doc.company)?.default_currency;
 	return (
+		["Pay", "Receive"].includes(frm.doc.payment_type) &&
 		!!company_currency &&
 		frm.doc.paid_from_account_currency === company_currency &&
 		frm.doc.paid_to_account_currency === company_currency

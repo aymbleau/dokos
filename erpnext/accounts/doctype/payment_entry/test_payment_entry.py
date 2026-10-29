@@ -2319,6 +2319,26 @@ class TestPaymentEntry(ERPNextTestSuite):
 		self.assertFalse([d for d in pe.deductions if d.is_exchange_gain_loss])
 		self.assertEqual(flt(pe.difference_amount), -10)
 
+	def test_company_currency_internal_transfer_keeps_fee_row(self):
+		"""@dokos #740: the company-currency guard only covers Pay/Receive. An internal transfer
+		where the bank kept a fee still books paid - received on the auto deduction row."""
+		pe = frappe.new_doc("Payment Entry")
+		pe.payment_type = "Internal Transfer"
+		pe.company = "_Test Company"
+		pe.paid_from = "_Test Bank - _TC"
+		pe.paid_to = "_Test Cash - _TC"
+		pe.paid_amount = 1000
+		pe.received_amount = 990
+		pe.setup_party_account_field()
+		pe.set_missing_values()
+		pe.set_exchange_rate()
+		pe.set_amounts()
+
+		rows = [d for d in pe.deductions if d.is_exchange_gain_loss]
+		self.assertEqual(len(rows), 1)
+		self.assertEqual(flt(rows[0].amount), 10)
+		self.assertEqual(flt(pe.difference_amount), 0)
+
 
 def create_payment_entry(**args):
 	payment_entry = frappe.new_doc("Payment Entry")
