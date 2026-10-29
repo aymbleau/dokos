@@ -1032,6 +1032,10 @@ def get_work_order_items(sales_order: str, for_raw_material_request: int = 0):
 		)
 		for table in [so.items, so.packed_items]:
 			for i in table:
+				# @dokos: item_code is optional on Sales Order Item (free-text rows); skip them
+				if not i.item_code:  # @dokos
+					continue
+
 				row_closed = is_bundle_of_closed_row(i) if i.doctype == "Packed Item" else i.closed
 				if row_closed:
 					continue

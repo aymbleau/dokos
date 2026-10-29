@@ -572,3 +572,34 @@ class TestDokosWorkOrderPreviewRoute(ERPNextTestSuite):
 			"@dokos /app/ desk route for Item clobbered, or escape fix (PR #58273) missing",
 		)
 		self.assertNotIn("#Form/", content, "legacy hash route reintroduced over @dokos /app/ route")
+
+
+class TestDokosWorkOrderItemsSkipItemlessRows(ERPNextTestSuite):
+	"""@dokos: Sales Order Item.item_code is optional in dokos (free-text rows), so
+	get_work_order_items skips rows without an item before it looks for a BOM. The port of
+	PR #62933 (MR !14108) replaced that guard with the closed-row check; both must stay."""
+
+	def test_itemless_row_never_reaches_bom_lookup(self):
+		from types import SimpleNamespace
+		from unittest.mock import patch
+
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		row = frappe._dict(
+			doctype="Sales Order Item", name="dokos-free-text", item_code=None, closed=0, qty=1, stock_qty=1
+		)
+		# SimpleNamespace, not frappe._dict: a dict's `items` key is shadowed by dict.items()
+		so = SimpleNamespace(
+			name="dokos-so", items=[row], packed_items=[], check_permission=lambda *args, **kwargs: None
+		)
+		looked_up = []
+
+		with (
+			patch.object(sales_order.frappe, "get_doc", return_value=so),
+			patch.object(sales_order, "get_default_bom", side_effect=lambda code: looked_up.append(code)),
+		):
+			self.assertEqual(sales_order.get_work_order_items("dokos-so"), [])
+
+		self.assertEqual(
+			looked_up, [], "a free-text row (no item_code) must be skipped before the BOM lookup"
+		)
