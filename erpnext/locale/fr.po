@@ -9387,6 +9387,22 @@ msgstr "Autoliquidation"
 msgid "Automatic reconciliation"
 msgstr "Réconciliation automatique"
 
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "No email address"
+msgstr "Aucune adresse email"
+
+#: erpnext/public/js/accounts/payment_request_panel.js
+msgid "The customer"
+msgstr "Le client"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "The payment link was not emailed because no recipient email address was found. {0} {1} has no default email address: add an email to its primary contact. You can still share the payment link of this request."
+msgstr "Le lien de paiement n'a pas été envoyé par email car aucune adresse email de destinataire n'a été trouvée. {0} {1} n'a pas d'adresse email par défaut : ajoutez une adresse email à son contact principal. Vous pouvez tout de même partager le lien de paiement de cette demande."
+
+#: erpnext/public/js/accounts/payment_request_panel.js
+msgid "{0} has no default email address. Enter one above, or add an email to the primary contact of the customer."
+msgstr "{0} n'a pas d'adresse email par défaut. Saisissez-en une ci-dessus, ou ajoutez une adresse email au contact principal du client."
+
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js
 msgid "{0} transaction(s) left for manual reconciliation (ambiguous match)"
