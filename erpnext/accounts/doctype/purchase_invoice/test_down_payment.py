@@ -492,6 +492,14 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 		dp_si.reload()
 		self.assertEqual(dp_si.status, "Paid")
 
+	def test_down_payment_for_the_whole_order_is_rejected(self) -> None:
+		# @dokos: a 100% down payment invoice must be a standard invoice
+		po = self.create_purchase_order(amount=10_000).submit()
+
+		dp_pi = self.create_down_payment_purchase_invoice(purchase_order=po, percentage=1)
+		with self.assertRaisesRegex(frappe.ValidationError, "must be lower than the total"):
+			dp_pi.insert()
+
 	def test_down_payment_partial(self) -> None:
 		so = self.create_purchase_order(amount=10_000).submit()
 

@@ -42,6 +42,17 @@ class DownPaymentService:
 				_("Down payment invoices can only be made against a single {0}.").format(_(order_doctype))
 			)
 
+		# @dokos: a down payment for the whole order is a final invoice, not a down payment
+		order = orders.pop()
+		order_total = flt(frappe.db.get_value(order_doctype, order, "base_grand_total"))
+		if order_total and flt(doc.base_grand_total) >= order_total:
+			frappe.throw(
+				_(
+					"A down payment invoice must be lower than the total of {0} {1}. Make a standard invoice instead."
+				).format(_(order_doctype), order),
+				title=_("Down payment too high"),
+			)
+
 	def is_down_payment_return(self) -> bool:
 		doc = self.doc
 		return bool(

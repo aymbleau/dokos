@@ -98987,3 +98987,11 @@ msgstr "Déclarée"
 msgctxt "Status of an intra-EU declaration"
 msgid "Filed"
 msgstr "Déposée"
+
+#: erpnext/accounts/services/down_payment.py:50
+msgid "A down payment invoice must be lower than the total of {0} {1}. Make a standard invoice instead."
+msgstr "Une facture d'acompte doit être inférieure au total de {0} {1}. Faites plutôt une facture standard."
+
+#: erpnext/accounts/services/down_payment.py:52
+msgid "Down payment too high"
+msgstr "Acompte trop élevé"
