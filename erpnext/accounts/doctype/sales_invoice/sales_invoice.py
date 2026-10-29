@@ -322,6 +322,7 @@ class SalesInvoice(SellingController):
 			self.so_dn_required()
 
 		DownPaymentService(self).validate_order()  # @dokos
+		DownPaymentService(self).warn_unpaid_down_payments()  # @dokos
 
 		SalesTaxWithholding(self).on_validate()
 

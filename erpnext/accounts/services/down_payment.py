@@ -42,6 +42,58 @@ class DownPaymentService:
 				_("Down payment invoices can only be made against a single {0}.").format(_(order_doctype))
 			)
 
+	def warn_unpaid_down_payments(self) -> None:
+		"""Warn when the invoice bills an order that still has an unpaid down payment invoice.
+
+		A final invoice can only deduct a down payment through its payment. Until the down
+		payment invoice is paid, the party owes both the down payment and the full final
+		invoice."""
+		doc = self.doc
+		if doc.get("is_down_payment_invoice") or doc.get("is_return") or doc.docstatus != 0:
+			return
+
+		order_field = "sales_order" if doc.doctype == "Sales Invoice" else "purchase_order"
+		orders = {item.get(order_field) for item in doc.get("items") if item.get(order_field)}
+		if not orders:
+			return
+
+		invoice = frappe.qb.DocType(doc.doctype)
+		invoice_item = frappe.qb.DocType(f"{doc.doctype} Item")
+		unpaid = (
+			frappe.qb.from_(invoice)
+			.inner_join(invoice_item)
+			.on(invoice_item.parent == invoice.name)
+			.select(invoice.name, invoice_item[order_field], invoice.outstanding_amount, invoice.currency)
+			.where(invoice.is_down_payment_invoice == 1)
+			.where(invoice.docstatus == 1)
+			.where(invoice.outstanding_amount > 0)
+			.where(invoice_item[order_field].isin(list(orders)))
+			.where(invoice.name != (doc.name or ""))
+			.distinct()
+		).run(as_dict=True)
+		if not unpaid:
+			return
+
+		lines = "".join(
+			"<li>{}</li>".format(
+				_("{0} for {1}: {2} still to be paid").format(
+					frappe.bold(row.name),
+					frappe.bold(row[order_field]),
+					fmt_money(row.outstanding_amount, currency=row.currency),
+				)
+			)
+			for row in unpaid
+		)
+		frappe.msgprint(
+			_(
+				"The following down payment invoices are not fully paid. This invoice can only deduct a down payment once it is paid: until then, the amount is invoiced twice."
+			)
+			+ f"<ul>{lines}</ul>"
+			+ _("Record the payment of the down payment first, then add it in the advances of this invoice."),
+			title=_("Unpaid down payment"),
+			indicator="orange",
+		)
+
 	def is_down_payment_return(self) -> bool:
 		doc = self.doc
 		return bool(

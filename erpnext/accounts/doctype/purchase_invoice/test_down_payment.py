@@ -492,6 +492,25 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 		dp_si.reload()
 		self.assertEqual(dp_si.status, "Paid")
 
+	def test_final_invoice_warns_about_unpaid_down_payment(self) -> None:
+		# @dokos
+		po = self.create_purchase_order(amount=10_000).submit()
+		dp_pi = self.create_down_payment_purchase_invoice(purchase_order=po, percentage=0.3).submit()
+
+		pi = self.create_purchase_invoice(purchase_order=po)
+		frappe.clear_messages()
+		pi.insert()
+		self.assertIn("not fully paid", get_message_log_text())
+		self.assertIn(dp_pi.name, get_message_log_text())
+
+		pe = self.create_payment_entry(voucher=dp_pi, amount=dp_pi.outstanding_amount)
+		pe.paid_from_account_currency = "USD"
+		pe.paid_to_account_currency = "USD"
+		pe.submit()
+		frappe.clear_messages()
+		pi.reload().save()
+		self.assertNotIn("not fully paid", get_message_log_text())
+
 	def test_down_payment_partial(self) -> None:
 		so = self.create_purchase_order(amount=10_000).submit()
 
@@ -598,3 +617,8 @@ def make_order_for_down_payment() -> str:
 	from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 
 	return create_purchase_order(item_code="_Test Non Stock Item", qty=1, rate=10000).name
+
+
+def get_message_log_text() -> str:
+	# @dokos
+	return " ".join(str(message.get("message", "")) for message in frappe.get_message_log())
