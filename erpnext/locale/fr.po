@@ -47415,6 +47415,16 @@ msgctxt "PM View"
 msgid "Nothing to fill: every assigned day is already logged"
 msgstr "Rien à remplir : le temps de tous les jours affectés est déjà enregistré"
 
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "Nothing to fill: the assigned days left are on leave"
+msgstr "Rien à remplir : les jours affectés restants sont en congé"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "{0} assigned day(s) reduced or skipped for an approved leave."
+msgstr "{0} jour(s) affecté(s) réduit(s) ou ignoré(s) pour un congé approuvé."
+
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1367
 msgid "Nothing to order from the selected rows"
 msgstr "Rien à commander parmi les lignes sélectionnées"
@@ -79205,6 +79215,14 @@ msgstr "Time In Mins"
 #: erpnext/manufacturing/doctype/job_card/job_card.json
 msgid "Time Logs"
 msgstr "Feuilles de temps"
+
+#: erpnext/projects/doctype/timesheet/timesheet.py
+msgid "Time is logged on a day of approved leave: {0}"
+msgstr "Du temps est enregistré un jour de congé approuvé : {0}"
+
+#: erpnext/projects/doctype/timesheet/timesheet.py
+msgid "Time logged on leave"
+msgstr "Temps enregistré pendant un congé"
 
 #: erpnext/manufacturing/report/job_card_summary/job_card_summary.py:182
 msgid "Time Required (In Mins)"

@@ -42,6 +42,27 @@ def make_assignment(project, employee, start, end, hours, activity_type=None, ta
 	).insert()
 
 
+def make_leave(employee, from_date, to_date, status="Approved", half_day_date=None, docstatus=1):  # @dokos
+	# db_insert: a real submit needs a leave type, an allocation and a leave
+	# approver; only the stored fields matter to the capacity computation.
+	frappe.get_doc(
+		{
+			"doctype": "Leave Application",
+			"name": frappe.generate_hash(length=12),
+			"employee": employee,
+			"leave_type": "_Test PM Leave",
+			"company": "_Test Company",
+			"posting_date": from_date,
+			"from_date": from_date,
+			"to_date": to_date,
+			"half_day": 1 if half_day_date else 0,
+			"half_day_date": half_day_date,
+			"status": status,
+			"docstatus": docstatus,
+		}
+	).db_insert()
+
+
 class TestProjectManagementBase(ERPNextTestSuite):  # @dokos
 	def setUp(self):
 		self.design = ensure_activity_type("_Test PM Design", "#3b82f6")
@@ -330,30 +351,9 @@ class TestCapacity(TestProjectManagementBase):  # @dokos
 
 	@unittest.skipUnless(HAS_HRMS, "Leave Application comes with hrms")
 	def test_approved_leave_full_and_half_day(self):
-		def leave(from_date, to_date, status="Approved", half_day_date=None, docstatus=1):
-			# db_insert: a real submit needs a leave type, an allocation and a leave
-			# approver; only the stored fields matter to the capacity computation.
-			doc = frappe.get_doc(
-				{
-					"doctype": "Leave Application",
-					"name": frappe.generate_hash(length=12),
-					"employee": self.employee,
-					"leave_type": "_Test PM Leave",
-					"company": "_Test Company",
-					"posting_date": from_date,
-					"from_date": from_date,
-					"to_date": to_date,
-					"half_day": 1 if half_day_date else 0,
-					"half_day_date": half_day_date,
-					"status": status,
-					"docstatus": docstatus,
-				}
-			)
-			doc.db_insert()
-
-		leave(self.day(1), self.day(2), half_day_date=self.day(2))
-		leave(self.day(3), self.day(3), status="Rejected")
-		leave(self.day(4), self.day(4), docstatus=0)
+		make_leave(self.employee, self.day(1), self.day(2), half_day_date=self.day(2))
+		make_leave(self.employee, self.day(3), self.day(3), status="Rejected")
+		make_leave(self.employee, self.day(4), self.day(4), docstatus=0)
 		cap = capacity.get_capacity([self.employee], MONDAY, self.day(4))[self.employee]
 		self.assertEqual(list(cap.values()), [480, 0, 240, 480, 480])
 
@@ -665,6 +665,40 @@ class TestWeekGrid(TestProjectManagementBase):  # @dokos
 		self.assertEqual(row["logged"], [0] * 7)
 		self.assertEqual(row["project_name"], "_Test PM Project")
 		self.assertEqual(week["capacity"], [480] * 5 + [0, 0])
+
+	@unittest.skipUnless(HAS_HRMS, "Leave Application comes with hrms")
+	def test_week_reports_leave_approved_after_the_assignment(self):
+		make_assignment(self.project.name, self.employee, MONDAY, self.day(4), 8, self.design)
+		make_leave(self.employee, self.day(1), self.day(1))
+		make_leave(self.employee, self.day(3), self.day(3), half_day_date=self.day(3))
+		week = pm.get_week(self.employee, MONDAY)
+		row = next(r for r in week["rows"] if r["activity_type"] == self.design)
+		# the assignment still plans the leave days: the grid relies on capacity and leave
+		self.assertEqual(row["planned"][1], 480)
+		self.assertEqual(week["capacity"][:5], [480, 0, 480, 240, 480])
+		self.assertEqual(week["leave"], [0, 1, 0, 0.5, 0, 0, 0])
+
+	def test_week_without_hrms_has_no_leave(self):
+		with patch.object(capacity, "_hrms_doctype", return_value=False):
+			week = pm.get_week(self.employee, MONDAY)
+		self.assertEqual(week["leave"], [0] * 7)
+
+	@unittest.skipUnless(HAS_HRMS, "Leave Application comes with hrms")
+	def test_submit_warns_on_leave_day_without_blocking(self):
+		make_leave(self.employee, self.day(1), self.day(1))
+		pm.save_week(self.employee, MONDAY, [self.cell(0, 60), self.cell(1, 60)])
+		frappe.clear_messages()
+		self.assertEqual(len(pm.submit_week(self.employee, MONDAY)), 1)
+		messages = [m.get("message") for m in frappe.get_message_log()]
+		self.assertEqual(len(messages), 1)
+		self.assertIn(frappe.utils.formatdate(self.day(1)), messages[0])
+		self.assertNotIn(frappe.utils.formatdate(self.day(0)), messages[0])
+
+	def test_submit_without_leave_does_not_warn(self):
+		pm.save_week(self.employee, MONDAY, [self.cell(0, 60)])
+		frappe.clear_messages()
+		pm.submit_week(self.employee, MONDAY)
+		self.assertEqual(frappe.get_message_log(), [])
 
 	def test_logs_in_two_weeks_go_to_two_timesheets(self):
 		pm.save_week(self.employee, MONDAY, [self.cell(0, 60)])
