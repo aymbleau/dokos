@@ -3058,7 +3058,7 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	}
 
 	make_journal_entry_against_invoice() {
-		// Used by the "+" button of the form dashboard: map the invoice instead of opening a blank entry
+		// @dokos: used by the "+" button of the form dashboard: map the invoice instead of opening a blank entry
 		if (this.frm.doc.docstatus !== 1) {
 			return frappe.new_doc("Journal Entry");
 		}
