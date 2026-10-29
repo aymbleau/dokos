@@ -110,3 +110,34 @@ class TestDokosPlaidAutomaticSync(ERPNextTestSuite):
 			plaid_settings.automatic_synchronization()
 
 		enqueue.assert_called_once()
+
+
+class TestDokosBankStatementImportRefreshRoom(ERPNextTestSuite):
+	"""@dokos: start_import publishes data_import_refresh to the importing user's room. Upstream
+	broadcast it to every desk user, then (PR #62733) to the document room only. The doc room
+	never reaches bank_statement_import_list.js, so the list stops refreshing after an import.
+	The -Xtheirs port of PR #62733 (MR !14092) dropped the fork's `user=` argument."""
+
+	def test_refresh_event_goes_to_the_importing_user(self):
+		from unittest.mock import MagicMock, patch
+
+		from erpnext.accounts.doctype.bank_statement_import import bank_statement_import as bsi
+
+		data_import = frappe._dict(
+			name="BSI-GUARD",
+			doctype="Bank Statement Import",
+			reference_doctype="Bank Transaction",
+			payload_count=1,
+		)
+		with (
+			patch.object(bsi, "update_mapping_db"),
+			patch.object(bsi.frappe, "get_doc", return_value=data_import),
+			patch.object(bsi, "ImportFile", return_value=MagicMock(raw_data=[])),
+			patch.object(bsi, "Importer"),
+			patch.object(bsi.frappe, "publish_realtime") as publish,
+		):
+			bsi.start_import("BSI-GUARD", None, None, "https://sheet", "_Test Bank", "{}")
+
+		publish.assert_called_once()
+		self.assertEqual(publish.call_args.args[0], "data_import_refresh")
+		self.assertEqual(publish.call_args.kwargs.get("user"), frappe.session.user)
