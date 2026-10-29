@@ -1538,11 +1538,12 @@ def get_payment_entry_against_invoice(
 			"is_advance": "No",
 			"bank_account": bank_account,
 			"journal_entry": journal_entry,
-			"header": _invoice_header_fields(ref_doc),
+			"header": _invoice_header_fields(ref_doc),  # @dokos
 		},
 	)
 
 
+# @dokos: carry the invoice bill number and dates over to the Journal Entry
 def _invoice_header_fields(ref_doc) -> dict:
 	"""Supplier bill number/date and due date of the invoice, to carry over to the Journal Entry."""
 	fields = {"due_date": ref_doc.get("due_date")}
@@ -1570,7 +1571,7 @@ def get_payment_entry(ref_doc, args):
 
 	je = frappe.new_doc("Journal Entry")
 	je.update({"voucher_type": "Bank Entry", "company": ref_doc.company, "remark": args.get("remarks")})
-	je.update(args.get("header") or {})
+	je.update(args.get("header") or {})  # @dokos
 
 	party_row = je.append(
 		"accounts",
