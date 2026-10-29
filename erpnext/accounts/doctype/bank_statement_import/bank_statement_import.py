@@ -310,8 +310,15 @@ def start_import(data_import, bank_account, import_file_path, google_sheets_url,
 	finally:
 		frappe.flags.in_import = False
 
+	# @dokos: publish to the importing user's room. publish_realtime picks `user` over
+	# doctype/docname, so the doc room below is inert: the user room also reaches the list view
+	# (bank_statement_import_list.js), which a doc room does not.
 	frappe.publish_realtime(
-		"data_import_refresh", {"data_import": data_import.name}, user=frappe.session.user
+		"data_import_refresh",
+		{"data_import": data_import.name},
+		user=frappe.session.user,
+		doctype=data_import.doctype,
+		docname=data_import.name,
 	)
 
 

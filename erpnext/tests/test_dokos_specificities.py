@@ -171,6 +171,9 @@ Bank statement import (CSV + OFX)
 - duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
 - Plaid automatic_synchronization keeps cint() on the settings flags (ft-pr-59964 dropped the
   cint import under the call site)                                 -> HERE (TestDokosPlaidAutomaticSync)
+- start_import publishes data_import_refresh to the importing user's room, not only the doc
+  room (the list view listens too; MR !14092 / PR #62733 dropped user=)
+                                                                   -> HERE (TestDokosBankStatementImportRefreshRoom)
 - bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - upload_ofx_bank_statement stays whitelisted (BankTransactionImporter.vue OFX path; PR #59100
@@ -1316,6 +1319,7 @@ from erpnext.tests.dokos_specificities.bank_reconciliation import (
 	TestDokosPaymentEntryUnreconciledLegs,
 )
 from erpnext.tests.dokos_specificities.bank_statement import (
+	TestDokosBankStatementImportRefreshRoom,
 	TestDokosBankStatementUpload,
 	TestDokosBankTransactionRewriteIntegrity,
 	TestDokosPlaidAutomaticSync,
@@ -1559,6 +1563,7 @@ __all__ = [
 	"TestDokosBankReconciliationStatementSections",
 	"TestDokosBankReconciliationTestModuleIntegrity",
 	"TestDokosBankReconciliationUnallocatedAmountSign",
+	"TestDokosBankStatementImportRefreshRoom",
 	"TestDokosBankStatementUpload",
 	"TestDokosBankTransactionRewriteIntegrity",
 	"TestDokosBomCreatorItemSelection",
