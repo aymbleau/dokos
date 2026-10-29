@@ -588,6 +588,14 @@ def reconcile_against_document(
 				entry.party_type,
 				entry.party,
 			)
+
+		# @dokos: refresh the advance paid on the order of a down payment invoice linked after submission
+		for advance_voucher in {
+			(row.advance_voucher_type, row.advance_voucher_no)
+			for row in reposting_rows
+			if row.get("advance_voucher_no")
+		}:
+			update_voucher_outstanding(*advance_voucher, None, None, None)
 		frappe.flags.ignore_party_validation = False
 
 
@@ -794,6 +802,10 @@ def update_reference_in_payment_entry(
 		new_row.docstatus = 1
 		new_row.update(reference_details)
 		row = new_row
+
+	# @dokos: a payment linked to a down payment invoice after submission keeps the link to the order
+	if not row.get("advance_voucher_no"):
+		payment_entry.set_advance_reference_for_down_payments()
 
 	payment_entry.flags.ignore_validate_update_after_submit = True
 	payment_entry.clear_unallocated_reference_document_rows()
