@@ -1268,16 +1268,17 @@ frappe.ui.form.on("Sales Invoice", {
 		}
 
 		frm.set_df_property("update_stock", "read_only", frm.doc.has_subcontracted);
-		// frm.set_df_property mutates a per-document copy, not the doctype's shared field
-		// metadata, so this always reflects the original (Customize Form) hidden value.
-		const hidden_by_customization = cint(
-			frappe.meta.get_docfield("Sales Invoice", "update_stock")?.hidden
-		);
-		frm.set_df_property(
-			"update_stock",
-			"hidden",
-			cint(frm.doc.has_subcontracted) || hidden_by_customization
-		);
+
+		// @dokos: an invoice already sent to the customer is corrected with a credit note
+		frm.cancel_warning = frm.doc.is_return
+			? null
+			: {
+					message: __(
+						"If you have already sent this invoice to the customer, do not confirm: create a credit note instead."
+					),
+					primary_label: __("I confirm"),
+					secondary_label: __("Go back", null, "Cancel warning"),
+			  };
 	},
 
 	async display_setup_options(frm) {
