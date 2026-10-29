@@ -1349,7 +1349,22 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 	}
 
 	cost_center(doc, cdt, cdn) {
-		erpnext.utils.copy_value_in_all_rows(doc, cdt, cdn, "items", "cost_center");
+		this.copy_dimension_to_items(doc, cdt, cdn, "cost_center"); // @dokos
+	}
+
+	copy_dimension_to_items(doc, cdt, cdn, fieldname) {
+		// @dokos: a dimension changed in the header applies to every item, like the default warehouse.
+		// A dimension changed in an item only fills the items where it is empty.
+		if (cdt !== doc.doctype) {
+			erpnext.utils.copy_value_in_all_rows(doc, cdt, cdn, "items", fieldname);
+			return;
+		}
+		if (!doc[fieldname]) return;
+		(doc.items || []).forEach((item) => {
+			if (item[fieldname] !== doc[fieldname]) {
+				frappe.model.set_value(item.doctype, item.name, fieldname, doc[fieldname]);
+			}
+		});
 	}
 
 	due_date(doc, cdt, cdn) {
@@ -3276,7 +3291,8 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 					dimensions.forEach((dim) => {
 						// nosemgrep: frappe-semgrep-rules.rules.frappe-cur-frm-usage
 						cur_frm.cscript[dim] = function (doc, cdt, cdn) {
-							erpnext.utils.copy_value_in_all_rows(doc, cdt, cdn, "items", dim);
+							// nosemgrep: frappe-semgrep-rules.rules.frappe-cur-frm-usage
+							cur_frm.cscript.copy_dimension_to_items(doc, cdt, cdn, dim); // @dokos
 						};
 					});
 				}
