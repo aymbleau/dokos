@@ -368,30 +368,50 @@ class TestDokosPaymentRequestValidate(ERPNextTestSuite):
 
 
 class TestDokosPaymentRequestShoppingCartSubmit(ERPNextTestSuite):
-	"""@dokos: the Shopping Cart checkout submits its Payment Request on the customer's behalf.
+	"""@dokos: a portal customer's Shopping Cart checkout creates and submits its Payment Request.
 
-	Dokos waives the Payment Request ``create`` gate in ``_make_payment_request`` for
-	``order_type == "Shopping Cart"`` (portal customers hold no Payment Request permission;
-	upstream has no such waiver). The port of upstream #62729 reset
-	``pr.flags.ignore_permissions`` to False before ``pr.submit()``, so every portal checkout
-	(bookings ``get_payment_url``, bookings/webshop Sales Order redirects) raised
-	PermissionError on submit. The waiver must cover the submit too.
+	Dokos waives the Payment Request ``create`` gate in ``_make_payment_request`` for the
+	Shopping Cart checkout (portal customers hold no Payment Request permission; upstream has
+	no such waiver). The port of upstream #62729 reset ``pr.flags.ignore_permissions`` to False
+	before ``pr.submit()``, so every portal checkout (bookings ``get_payment_url``,
+	bookings/webshop Sales Order redirects) raised PermissionError on submit.
+
+	``order_type`` comes from the request and ``get_or_make_payment_request`` allows guests, so
+	the waiver (create gate and submit) only applies when the user can see the reference on
+	the portal: their own order, never another customer's.
 	"""
 
-	def test_portal_user_submits_a_shopping_cart_payment_request(self):
-		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+	def _sales_order_and_portal_user(self, linked):
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.tests.permission_test_utils import make_fenced_user
 
 		so = make_sales_order(currency="INR")
-		user = "dokos-pr-portal-checkout@example.com"
-		if not frappe.db.exists("User", user):
-			frappe.get_doc(
-				{"doctype": "User", "email": user, "first_name": "Portal", "user_type": "Website User"}
-			).insert(ignore_permissions=True)
+		user = make_fenced_user(f"dokos-pr-portal-{int(linked)}@example.com", ["Customer"])
+		customer = frappe.get_doc("Customer", so.customer)
+		customer.set("portal_users", [row for row in customer.portal_users if row.user != user])
+		if linked:
+			customer.append("portal_users", {"user": user})
+		customer.save()
+		return so, user
 
+	def _checkout(self, so):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+
+		return make_payment_request(
+			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+		)
+
+	def test_portal_customer_submits_their_own_checkout_request(self):
+		so, user = self._sales_order_and_portal_user(linked=True)
 		with self.set_user(user):
-			pr = make_payment_request(
-				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
-			)
+			pr = self._checkout(so)
 
 		self.assertEqual(pr.docstatus, 1)
+
+	def test_shopping_cart_waiver_needs_the_users_own_order(self):
+		so, user = self._sales_order_and_portal_user(linked=False)
+		with self.set_user(user):
+			self.assertRaises(frappe.PermissionError, self._checkout, so)
+
+		with self.set_user("Guest"):
+			self.assertRaises(frappe.PermissionError, self._checkout, so)

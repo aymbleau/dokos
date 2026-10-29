@@ -493,8 +493,9 @@ Payment Request validate (upstream #60996 port pasted upstream's validate body)
   + behavioural in payment_request/test_payment_request.py
 
 Payment Request Shopping Cart submit (upstream #62729 port: submit needs the caller's permission)
-- the Shopping Cart checkout (and ignore_permissions callers) also skip the new submit
-  permission check, like the create gate dokos already waives for them
+- a portal customer's own Shopping Cart checkout (and ignore_permissions callers) also skip
+  the new submit permission check, like the create gate dokos already waives for them; the
+  waiver needs portal access to the reference (order_type is request-controlled, guests allowed)
   -> HERE (TestDokosPaymentRequestShoppingCartSubmit)
   + behavioural in payment_request/test_payment_request.py
 

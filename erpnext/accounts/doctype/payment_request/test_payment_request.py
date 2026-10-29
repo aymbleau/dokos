@@ -1511,6 +1511,17 @@ class TestPaymentRequest(ERPNextTestSuite):
 		user.save(ignore_permissions=True)
 		return email
 
+	def _get_portal_customer_user(self, customer):
+		"""A portal user (Customer role, no accounting roles) linked to ``customer``."""
+		from erpnext.tests.permission_test_utils import make_fenced_user
+
+		user = make_fenced_user("test_portal_pr_customer@example.com", ["Customer"])
+		customer = frappe.get_doc("Customer", customer)
+		if user not in [row.user for row in customer.portal_users]:
+			customer.append("portal_users", {"user": user})
+			customer.save()
+		return user
+
 	def test_shopping_cart_payment_request_skips_permission_check(self):
 		"""Portal users (Customer role) should be able to create Payment Requests
 		via the Shopping Cart flow without needing explicit Payment Request permissions."""
@@ -1519,7 +1530,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 		so.save()
 		so.submit()
 
-		frappe.set_user(self._get_portal_user())
+		frappe.set_user(self._get_portal_customer_user(so.customer))
 		try:
 			pr = make_payment_request(
 				dt="Sales Order",
