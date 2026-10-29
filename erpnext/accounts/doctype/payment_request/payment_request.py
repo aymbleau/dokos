@@ -170,6 +170,19 @@ class PaymentRequest(Document):
 			self.set_message_from_template()
 
 		self.get_subscription_reference()  # @dokos
+		self.warn_if_invoice_cannot_be_named()  # @dokos
+
+	# @dokos: an invoice made on payment has no naming series when users must always select one
+	def warn_if_invoice_cannot_be_named(self):
+		if self.flags.ignore_permissions or not self.make_sales_invoice:
+			return
+
+		if self.reference_doctype == "Sales Order" and invoice_has_no_default_naming_series():
+			frappe.msgprint(
+				get_invoice_naming_series_message(),
+				title=_("The invoice will not be created"),
+				indicator="orange",
+			)
 
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
@@ -551,6 +564,10 @@ class PaymentRequest(Document):
 			"Sales Order", self.reference_name, ["from_date", "to_date"]
 		)
 		si.allocate_advances_automatically = True
+		# @dokos: explain the missing naming series instead of a bare mandatory field error
+		if invoice_has_no_default_naming_series(si):
+			frappe.throw(get_invoice_naming_series_message(), title=_("The invoice cannot be created"))
+
 		si = si.insert(ignore_permissions=True)
 		si.submit()
 
@@ -2652,3 +2669,22 @@ def get_existing_payment_references(reference_name):
 	).run(as_dict=True)
 
 	return result
+
+
+# @dokos
+def invoice_has_no_default_naming_series(invoice: Document | None = None) -> bool:
+	"""True when a new Sales Invoice gets no naming series, as with "User must always select"."""
+	invoice = invoice or frappe.new_doc("Sales Invoice")
+	return invoice.meta.has_field("naming_series") and not invoice.get("naming_series")
+
+
+# @dokos
+def get_invoice_naming_series_message() -> str:
+	return _(
+		"Sales invoices are created automatically when the payment is received, but the {0} naming series has no default value because the option {1} is enabled in {2}. Disable this option for {0}, or disable {3} on this payment request."
+	).format(
+		_("Sales Invoice"),
+		frappe.bold(_("User must always select")),
+		frappe.bold(_("Document Naming Settings")),
+		frappe.bold(_("Make Sales Invoice")),
+	)

@@ -362,6 +362,27 @@ class TestPaymentRequest(ERPNextTestSuite):
 		si.reload()
 		return pe
 
+	def test_invoice_on_payment_without_default_naming_series_explains_why(self):  # @dokos
+		so = make_sales_order(currency="INR")
+		pr = self._make_sales_order_payment_request(so)
+
+		def make_invoice_without_naming_series(*args, **kwargs):
+			# as with "User must always select" in Document Naming Settings
+			invoice = make_sales_invoice(*args, **kwargs)
+			invoice.naming_series = ""
+			return invoice
+
+		with (
+			patch(
+				"erpnext.selling.doctype.sales_order.mapper.make_sales_invoice",
+				make_invoice_without_naming_series,
+			),
+			self.assertRaises(frappe.ValidationError) as error,
+		):
+			pr.make_invoice()
+
+		self.assertNotIsInstance(error.exception, frappe.MandatoryError)
+
 	def test_cancelling_open_requests_of_an_order_kills_the_payment_link(self):  # @dokos
 		from erpnext.accounts.doctype.payment_request.payment_request import (
 			cancel_open_payment_requests_of_order,
