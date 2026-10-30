@@ -150,6 +150,26 @@ class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 			"@dokos: an invoice must get one row per payment term, not one per delivery date of the order",
 		)
 
+	def test_orders_keep_the_after_submit_delivery_sync(self):
+		# @dokos: Sales Order and Purchase Order call sync_delivery_date_terms_after_submit()
+		# when their delivery dates change after submit. Port ft-pr-59712 (upstream #59712)
+		# resolved its conflict with -Xtheirs and deleted the method, leaving both calls in
+		# place: an AttributeError on every delivery date update.
+		from erpnext.accounts.services.payment_schedule import PaymentScheduleService
+		from erpnext.buying.doctype.purchase_order.purchase_order import PurchaseOrder
+		from erpnext.selling.doctype.sales_order.sales_order import SalesOrder
+
+		self.assertTrue(
+			callable(getattr(PaymentScheduleService, "sync_delivery_date_terms_after_submit", None)),
+			"@dokos: PaymentScheduleService.sync_delivery_date_terms_after_submit() was removed",
+		)
+		for controller in (SalesOrder, PurchaseOrder):
+			self.assertIn(
+				"sync_delivery_date_terms_after_submit()",
+				inspect.getsource(controller),
+				f"@dokos: {controller.__name__} must follow its delivery dates after submit",
+			)
+
 
 class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
 	"""@dokos: ``status_updater`` entries may carry a ``target_dt_condition`` filter so that
