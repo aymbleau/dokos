@@ -789,20 +789,21 @@ class JournalEntry(AccountsController):
 			"Purchase Order": ["Supplier"],
 		}
 
-		self.reference_totals = {}
-		self.reference_types = {}
-		self.reference_accounts = {}
+		# @dokos: a reversal row cancels the matching row of the reversed entry, in either direction
+		if self.reversal_of and row.reference_name == self.reversal_of:
+			return
 
-		for d in self.get("accounts"):
-			if not d.reference_type:
-				d.reference_name = None
-			if not d.reference_name:
-				d.reference_type = None
-			if d.reference_type and d.reference_name and (d.reference_type in list(field_dict)):
-				dr_or_cr = (
-					"credit_in_account_currency"
-					if d.reference_type in ("Sales Order", "Sales Invoice")
-					else "debit_in_account_currency"
+		account_root_type = frappe.get_cached_value("Account", row.account, "root_type")
+		if account_root_type == "Asset" and flt(row.debit) > 0:
+			frappe.throw(
+				_(
+					"Row #{0}: For {1}, you can select reference document only if account gets credited"
+				).format(row.idx, row.account)
+			)
+		if account_root_type == "Liability" and flt(row.credit) > 0:
+			frappe.throw(
+				_("Row #{0}: For {1}, you can select reference document only if account gets debited").format(
+					row.idx, row.account
 				)
 
 				# check debit or credit type Sales / Purchase Order

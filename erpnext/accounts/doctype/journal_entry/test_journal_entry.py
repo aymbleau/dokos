@@ -4,6 +4,7 @@
 from unittest.mock import patch
 
 import frappe
+from frappe.query_builder.functions import Sum  # @dokos
 from frappe.utils import add_days, flt, nowdate
 
 from erpnext.accounts.doctype.account.test_account import create_account, get_inventory_account
@@ -270,6 +271,68 @@ class TestJournalEntry(ERPNextTestSuite):
 		]
 
 		self.check_gl_entries()
+
+	# @dokos: reversal rows on receivable/payable accounts are matched with the reversed entry
+	def test_reverse_journal_entry_links_party_rows(self):
+		from erpnext.accounts.doctype.journal_entry.mapper import make_reverse_journal_entry
+
+		jv = frappe.new_doc("Journal Entry")
+		jv.posting_date = nowdate()
+		jv.company = "_Test Company"
+		jv.user_remark = "closing of party balances"
+		jv.set(
+			"accounts",
+			[
+				{
+					"account": "Debtors - _TC",
+					"party_type": "Customer",
+					"party": "_Test Customer",
+					"credit_in_account_currency": 100,
+					"cost_center": "_Test Cost Center - _TC",
+				},
+				{
+					"account": "Creditors - _TC",
+					"party_type": "Supplier",
+					"party": "_Test Supplier",
+					"debit_in_account_currency": 40,
+					"cost_center": "_Test Cost Center - _TC",
+				},
+				{
+					"account": "Cash - _TC",
+					"debit_in_account_currency": 60,
+					"cost_center": "_Test Cost Center - _TC",
+				},
+			],
+		)
+		jv.submit()
+
+		rjv = make_reverse_journal_entry(jv.name)
+		self.assertEqual(
+			[(row.account, row.reference_type or None, row.reference_name) for row in rjv.accounts],
+			[
+				("Debtors - _TC", "Journal Entry", jv.name),
+				("Creditors - _TC", "Journal Entry", jv.name),
+				("Cash - _TC", None, None),
+			],
+		)
+		rjv.posting_date = nowdate()
+		rjv.submit()
+
+		ple = frappe.qb.DocType("Payment Ledger Entry")
+		outstanding = (
+			frappe.qb.from_(ple)
+			.select(ple.party, Sum(ple.amount))
+			.where((ple.against_voucher_no == jv.name) & (ple.delinked == 0))
+			.groupby(ple.party)
+			.run()
+		)
+		self.assertEqual(
+			sorted((party, flt(amount)) for party, amount in outstanding),
+			[
+				("_Test Customer", 0.0),
+				("_Test Supplier", 0.0),
+			],
+		)
 
 	def test_disallow_reversal_of_a_reversal_journal_entry(self):
 		from erpnext.accounts.doctype.journal_entry.journal_entry import make_reverse_journal_entry
