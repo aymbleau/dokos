@@ -327,6 +327,9 @@ Subcontracting (Purchase Order)
 
 Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
+- mode of payment priority (documents paid > party > company incoming/outgoing default) and
+  the block on references using different modes of payment (#613)
+                                                            -> HERE (TestDokosDefaultModeOfPayment)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 - Internal Transfer routed through Company.inter_banks_transfer_account
   (transit account, French PCG 580): one debit vs paid_from, one credit vs

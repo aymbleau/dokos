@@ -586,6 +586,7 @@ frappe.ui.form.on("Payment Entry", {
 					party: frm.doc.party,
 					date: frm.doc.posting_date,
 					cost_center: frm.doc.cost_center,
+					payment_type: frm.doc.payment_type, // @dokos
 				},
 				callback: function (r, rt) {
 					if (r.message) {
@@ -617,6 +618,7 @@ frappe.ui.form.on("Payment Entry", {
 								}
 
 								// @dokos
+								frm.default_mode_of_payment = r.message.mode_of_payment;
 								if (r.message.mode_of_payment) {
 									frm.set_value("mode_of_payment", r.message.mode_of_payment);
 								}
@@ -1184,6 +1186,35 @@ frappe.ui.form.on("Payment Entry", {
 		});
 
 		frm.events.set_total_allocated_amount(frm);
+		frm.events.set_mode_of_payment_from_references(frm); // @dokos
+	},
+
+	// @dokos: the mode of payment of the documents being paid takes precedence over the party or
+	// company default filled in when the party was selected, but never over a choice of the user
+	set_mode_of_payment_from_references: async function (frm) {
+		if (frm.doc.mode_of_payment && frm.doc.mode_of_payment !== frm.default_mode_of_payment) {
+			return;
+		}
+
+		const references = (frm.doc.references || [])
+			.filter((row) => flt(row.allocated_amount))
+			.map((row) => ({
+				reference_doctype: row.reference_doctype,
+				reference_name: row.reference_name,
+				payment_term: row.payment_term,
+				allocated_amount: row.allocated_amount,
+			}));
+		if (!references.length) {
+			return;
+		}
+
+		const r = await frappe.call({
+			method: "erpnext.accounts.doctype.payment_entry.payment_entry.get_references_mode_of_payment",
+			args: { references: references },
+		});
+		if (r.message && r.message !== frm.doc.mode_of_payment) {
+			frm.set_value("mode_of_payment", r.message);
+		}
 	},
 
 	set_total_allocated_amount: function (frm) {

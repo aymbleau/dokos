@@ -96069,3 +96069,45 @@ msgstr "Je confirme"
 msgctxt "Cancel warning"
 msgid "Go back"
 msgstr "Revenir en arrière"
+
+#: erpnext/accounts/services/down_payment.py
+msgid "Unpaid down payment"
+msgstr "Acompte non payé"
+
+#. Label of the default_modes_of_payment_section (Section Break) field in
+#. DocType 'Company'
+#: erpnext/setup/doctype/company/company.json
+msgid "Default Modes of Payment"
+msgstr "Modes de paiement par défaut"
+
+#. Label of the default_incoming_mode_of_payment (Link) field in DocType
+#. 'Company'
+#: erpnext/setup/doctype/company/company.json
+msgid "Default Incoming Mode of Payment"
+msgstr "Mode de paiement par défaut des encaissements"
+
+#. Label of the default_outgoing_mode_of_payment (Link) field in DocType
+#. 'Company'
+#: erpnext/setup/doctype/company/company.json
+msgid "Default Outgoing Mode of Payment"
+msgstr "Mode de paiement par défaut des décaissements"
+
+#. Description of the default_incoming_mode_of_payment (Link) field in DocType
+#. 'Company'
+#: erpnext/setup/doctype/company/company.json
+msgid "Used for incoming payments when neither the documents being paid nor the party define a mode of payment"
+msgstr "Utilisé pour les encaissements lorsque ni les documents réglés ni le tiers ne définissent de mode de paiement"
+
+#. Description of the default_outgoing_mode_of_payment (Link) field in DocType
+#. 'Company'
+#: erpnext/setup/doctype/company/company.json
+msgid "Used for outgoing payments when neither the documents being paid nor the party define a mode of payment"
+msgstr "Utilisé pour les décaissements lorsque ni les documents réglés ni le tiers ne définissent de mode de paiement"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py
+msgid "Different Modes of Payment"
+msgstr "Modes de paiement différents"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py
+msgid "The documents being paid use different modes of payment: {0}. Register a separate payment for each mode of payment."
+msgstr "Les documents réglés utilisent des modes de paiement différents : {0}. Enregistrez un paiement distinct pour chaque mode de paiement."

@@ -202,6 +202,7 @@ class PaymentEntry(AccountsController):
 		self.apply_taxes()
 		self.set_amounts_after_tax()
 		self.clear_unallocated_reference_document_rows()
+		self.validate_references_mode_of_payment()  # @dokos
 		self.validate_transaction_reference()
 		self.set_title()
 		self.set_remarks()
@@ -215,6 +216,36 @@ class PaymentEntry(AccountsController):
 		self.set_status()
 		self.set_total_in_words()
 		self.set_accounting_journal()  #  @dokos
+
+	# @dokos: the mode of payment comes from the documents being paid, then from the party, then
+	# from the company (one default for incoming payments and one for outgoing payments)
+	def set_default_mode_of_payment(self):
+		if self.mode_of_payment:
+			return
+
+		mode_of_payment = get_single_references_mode_of_payment(
+			self.get("references")
+		) or get_default_mode_of_payment(self.company, self.payment_type, self.party_type, self.party)
+		if mode_of_payment:
+			self.set("mode_of_payment", mode_of_payment)
+
+	# @dokos: one payment has one mode of payment, so it cannot settle documents that ask for
+	# different ones. Entries without references are never affected.
+	def validate_references_mode_of_payment(self):
+		references_modes_of_payment = get_references_modes_of_payment(self.get("references"))
+		if len(references_modes_of_payment) <= 1:
+			return
+
+		details = [
+			"{} ({})".format(frappe.bold(mode_of_payment), ", ".join(sorted(references)))
+			for mode_of_payment, references in sorted(references_modes_of_payment.items())
+		]
+		frappe.throw(
+			_(
+				"The documents being paid use different modes of payment: {0}. Register a separate payment for each mode of payment."
+			).format("; ".join(details)),
+			title=_("Different Modes of Payment"),
+		)
 
 	def validate_dunning_deductions(self):
 		dunning_names = {row.dunning for row in self.deductions if row.dunning}
@@ -680,15 +711,7 @@ class PaymentEntry(AccountsController):
 				self.set(self.party_account_field, party_account)
 				self.party_account = party_account
 
-		# @dokos
-		if (
-			not self.mode_of_payment
-			and self.party_type
-			and self.party
-			and (party_mode_of_payment := get_party_mode_of_payment(self.party_type, self.party))
-		):
-			self.set("mode_of_payment", party_mode_of_payment)
-		# @dokos
+		self.set_default_mode_of_payment()  # @dokos
 
 		if self.paid_from and (not self.paid_from_account_currency or not self.paid_from_account_type):
 			acc = get_account_details(self.paid_from, self.posting_date, self.cost_center)
@@ -3159,6 +3182,7 @@ def get_party_details(
 	date: str,
 	cost_center: str | None = None,
 	down_payment: bool | None = None,
+	payment_type: str | None = None,  # @dokos
 ):  # @dokos
 	bank_account = ""
 	party_bank_account = ""
@@ -3186,7 +3210,7 @@ def get_party_details(
 		"party_account_currency": account_currency,
 		"party_bank_account": party_bank_account,
 		"bank_account": bank_account,
-		"mode_of_payment": get_party_mode_of_payment(party_type, party),
+		"mode_of_payment": get_default_mode_of_payment(company, payment_type, party_type, party),  # @dokos
 	}
 
 
@@ -4222,6 +4246,107 @@ def set_payment_entry_as_reconciled(payment_entry: str):  # @dokos
 def get_party_mode_of_payment(party_type, party):  # @dokos
 	if frappe.db.has_column(party_type, "mode_of_payment"):
 		return frappe.db.get_value(party_type, party, "mode_of_payment")
+
+
+# @dokos: documents whose mode of payment is used for the payments made against them
+MODE_OF_PAYMENT_REFERENCE_DOCTYPES = ("Sales Invoice", "Purchase Invoice", "Sales Order", "Purchase Order")
+
+
+def get_default_mode_of_payment(company, payment_type, party_type=None, party=None):  # @dokos
+	"""Return the party's mode of payment, else the company default for the payment direction."""
+	if party_type and party and (party_mode_of_payment := get_party_mode_of_payment(party_type, party)):
+		return party_mode_of_payment
+
+	company_field = {
+		"Receive": "default_incoming_mode_of_payment",
+		"Pay": "default_outgoing_mode_of_payment",
+	}.get(payment_type)
+	if company and company_field:
+		return frappe.get_cached_value("Company", company, company_field)
+
+
+def get_references_modes_of_payment(references) -> dict[str, set[str]]:  # @dokos
+	"""Map each mode of payment found on the allocated references to the documents that use it.
+
+	A reference uses the mode of payment of its payment term, else the one of its document, else the
+	single mode of payment of its open payment schedule rows. A document whose open rows have
+	different modes of payment and that is paid without a payment term uses none of them.
+	"""
+	names_by_doctype = {}
+	for reference in references or []:
+		if (
+			reference.get("reference_doctype") in MODE_OF_PAYMENT_REFERENCE_DOCTYPES
+			and reference.get("reference_name")
+			and flt(reference.get("allocated_amount"))
+		):
+			names_by_doctype.setdefault(reference.get("reference_doctype"), set()).add(
+				reference.get("reference_name")
+			)
+
+	if not names_by_doctype:
+		return {}
+
+	document_modes, schedule_rows = {}, {}
+	for doctype, names in names_by_doctype.items():
+		if frappe.get_meta(doctype).has_field("mode_of_payment"):
+			for document in frappe.get_all(
+				doctype, filters={"name": ("in", list(names))}, fields=["name", "mode_of_payment"]
+			):
+				document_modes[(doctype, document.name)] = document.mode_of_payment
+
+		for row in frappe.get_all(
+			"Payment Schedule",
+			filters={"parenttype": doctype, "parent": ("in", list(names))},
+			fields=["parent", "payment_term", "mode_of_payment", "outstanding"],
+			order_by="idx",
+		):
+			schedule_rows.setdefault((doctype, row.parent), []).append(row)
+
+	modes_of_payment = {}
+	for reference in references:
+		key = (reference.get("reference_doctype"), reference.get("reference_name"))
+		if key[0] not in names_by_doctype or not flt(reference.get("allocated_amount")):
+			continue
+
+		mode_of_payment = _get_reference_mode_of_payment(
+			reference.get("payment_term"), document_modes.get(key), schedule_rows.get(key, [])
+		)
+		if mode_of_payment:
+			modes_of_payment.setdefault(mode_of_payment, set()).add(key[1])
+
+	return modes_of_payment
+
+
+def get_single_references_mode_of_payment(references) -> str | None:  # @dokos
+	"""Return the mode of payment shared by all the references, if they use exactly one."""
+	modes_of_payment = get_references_modes_of_payment(references)
+	if len(modes_of_payment) == 1:
+		return next(iter(modes_of_payment))
+
+
+@frappe.whitelist()
+def get_references_mode_of_payment(references: str | list) -> str | None:  # @dokos
+	"""Used by the form to apply the mode of payment of the documents just fetched."""
+	frappe.has_permission("Payment Entry", throw=True)
+	if isinstance(references, str):
+		references = json.loads(references)
+
+	return get_single_references_mode_of_payment([frappe._dict(reference) for reference in references])
+
+
+def _get_reference_mode_of_payment(payment_term, document_mode_of_payment, schedule_rows):  # @dokos
+	if payment_term:
+		for row in schedule_rows:
+			if row.payment_term == payment_term and row.mode_of_payment:
+				return row.mode_of_payment
+
+	if document_mode_of_payment:
+		return document_mode_of_payment
+
+	open_rows = [row for row in schedule_rows if flt(row.outstanding) > 0] or schedule_rows
+	modes_of_payment = {row.mode_of_payment for row in open_rows if row.mode_of_payment}
+	if len(modes_of_payment) == 1:
+		return modes_of_payment.pop()
 
 
 @frappe.whitelist()
