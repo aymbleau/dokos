@@ -99089,3 +99089,11 @@ msgstr "Modes de paiement différents"
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py
 msgid "The documents being paid use different modes of payment: {0}. Register a separate payment for each mode of payment."
 msgstr "Les documents réglés utilisent des modes de paiement différents : {0}. Enregistrez un paiement distinct pour chaque mode de paiement."
+
+#: erpnext/public/js/customize_form_precision.js
+msgid "{0} ({1} decimals) and {2} ({3} decimals)"
+msgstr "{0} ({1} décimales) et {2} ({3} décimales)"
+
+#: erpnext/public/js/customize_form_precision.js
+msgid "These fields have a different precision: {0}. The totals can then differ by a rounding difference. Set the same precision on both fields."
+msgstr "Ces champs n'ont pas la même précision : {0}. Les totaux peuvent alors présenter un écart d'arrondi. Définissez la même précision sur les deux champs."
