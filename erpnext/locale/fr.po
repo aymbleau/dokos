@@ -96156,3 +96156,17 @@ msgstr "Périodes déjà commencées"
 #: erpnext/accounts/doctype/subscription/subscription.py
 msgid "The start date is in the past. At the next update, an order, an invoice and possibly a payment request will be created for the periods already started. To invoice them yourself, check {0} in the settings."
 msgstr "La date de début est dans le passé. À la prochaine mise à jour, une commande, une facture et éventuellement une demande de paiement seront créées pour les périodes déjà commencées. Pour les facturer vous-même, cochez {0} dans les paramètres."
+
+#. Description of the 'show_amount_with_tax_in_linked_transactions' (Check) field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "The cards of the linked purchase transactions show the amount excluding taxes and the amount including taxes."
+msgstr "Les cartes des transactions d'achat liées affichent le montant HT et le montant TTC."
+
+#: erpnext/stock/doctype/material_request/mapper.py
+msgid "Items Not Added"
+msgstr "Articles non ajoutés"
+
+#: erpnext/stock/doctype/material_request/mapper.py
+#, python-brace-format
+msgid "These items were not added because {0} does not supply them: {1}"
+msgstr "Ces articles n'ont pas été ajoutés car {0} ne les fournit pas : {1}"

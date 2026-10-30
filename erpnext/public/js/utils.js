@@ -1243,7 +1243,8 @@ erpnext.utils.map_current_doc = function (opts) {
 					["Purchase Receipt", "Delivery Note", "Pick List"].includes(opts.source_doctype)
 				) {
 					// args contains filtered child docnames
-					opts.args = args;
+					// @dokos: extra_args are sent with the dialog args
+					opts.args = opts.extra_args ? { ...opts.extra_args, ...args } : args;
 				}
 				d.dialog.hide();
 				_map();
