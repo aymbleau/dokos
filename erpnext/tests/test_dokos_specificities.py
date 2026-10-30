@@ -140,6 +140,9 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
 - tax_category threaded into party/advance accounts         -> {sales,purchase}_invoice/test_down_payment.py
 - get_party_account resolves account from Tax Category first -> HERE (TestDokosStructuralGuards)
 - get_party_details forwards down_payment to include_advance -> HERE (TestDokosStructuralGuards)
+- "Actual" rows spread only over the items carrying their account (set_actual_tax_allocation);
+  port ft-pr-59670 (-Xtheirs) swapped its call in calculate_taxes for upstream's
+  set_actual_tax_distribution                                -> HERE (TestDokosActualTaxAllocation)
 
 Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)

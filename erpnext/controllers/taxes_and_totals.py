@@ -546,6 +546,7 @@ class calculate_taxes_and_totals:
 				if tax.charge_type == "Actual"
 			]
 		)
+		self.set_actual_tax_allocation()  # @dokos
 		self.set_actual_tax_distribution()
 
 		for n, item in enumerate(self._items):
@@ -634,6 +635,14 @@ class calculate_taxes_and_totals:
 
 		for tax in self.doc.taxes:
 			if tax.charge_type != "Actual":
+				continue
+
+			# @dokos: a row some item templates carry is shared by those items alone (web shop
+			# imports send one "Actual" row per VAT rate), see set_actual_tax_allocation
+			if getattr(tax, "_actual_allocation_items", None) is not None:
+				self._actual_tax_distribution[tax.idx] = frappe._dict(
+					net_total=tax._actual_allocation_basis, last_idx=tax._actual_allocation_last_idx
+				)
 				continue
 
 			net_total, last_idx = 0.0, None
@@ -748,7 +757,6 @@ class calculate_taxes_and_totals:
 			if allocation_items is not None and id(item) not in allocation_items:
 				return current_net_amount, current_tax_amount
 
-			basis = self.doc.net_total if allocation_items is None else tax._actual_allocation_basis
 			current_net_amount = item.net_amount
 			# distribute the tax amount proportionally to each item row
 			actual = flt(tax.tax_amount, tax.precision("tax_amount"))
