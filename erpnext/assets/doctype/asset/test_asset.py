@@ -2364,6 +2364,19 @@ def create_asset(**args):
 	return asset
 
 
+def create_monthly_depreciating_asset(**args):
+	return create_asset(
+		calculate_depreciation=1,
+		purchase_date="2025-04-01",
+		available_for_use_date="2025-04-01",
+		depreciation_start_date="2025-04-30",
+		total_number_of_depreciations=12,
+		frequency_of_depreciation=1,
+		submit=1,
+		**args,
+	)
+
+
 def set_mandatory_dimension_default_for_other_company():
 	"""Make Department mandatory for P&L in _Test Company 1 with a default that belongs to it."""
 	department = frappe.get_doc(
