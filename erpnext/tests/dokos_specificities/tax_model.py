@@ -371,7 +371,10 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 	Web shop imports (WooCommerce) send one "Actual" row per VAT rate. Spread over every item,
 	each VAT amount showed on the lines of the other rate in the itemised tax breakup
 	(reported on a customer site). ERPNext ports of ``calculate_taxes`` / ``get_current_tax_and_net_amount``
-	drop the allocation and the "last eligible item" rounding target.
+	drop the allocation and the "last eligible item" rounding target. Port ft-pr-59670
+	(upstream #59670) replaced the call with its own ``set_actual_tax_distribution``, which
+	splits over every applicable item: ``set_actual_tax_allocation`` must still run first and
+	the distribution must follow it.
 	"""
 
 	def _make_calculator(self):
@@ -380,10 +383,10 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
 		calc.doc = frappe._dict(net_total=400.0)
 		vat_10 = frappe._dict(
-			charge_type="Actual", account_head="VAT 10", tax_amount=10.0, precision=lambda _f: 2
+			idx=1, charge_type="Actual", account_head="VAT 10", tax_amount=10.0, precision=lambda _f: 2
 		)
 		shipping = frappe._dict(
-			charge_type="Actual", account_head="Shipping", tax_amount=8.0, precision=lambda _f: 2
+			idx=2, charge_type="Actual", account_head="Shipping", tax_amount=8.0, precision=lambda _f: 2
 		)
 		calc.doc.taxes = [vat_10, shipping]
 		calc.doc.get = lambda key, default=None: calc.doc[key] if key in calc.doc else default
@@ -391,7 +394,10 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 			frappe._dict(net_amount=100.0, item_tax_rate='[{"account": "VAT 10", "rate": 10}]'),
 			frappe._dict(net_amount=300.0, item_tax_rate='[{"account": "VAT 20", "rate": 20}]'),
 		]
+		# same order as calculate_taxes
 		calc.set_actual_tax_allocation()
+		with patch.object(type(calc), "_get_tax_rate", return_value=0.0):
+			calc.set_actual_tax_distribution()
 		return calc, vat_10, shipping
 
 	def _amounts(self, calc, tax):
@@ -410,3 +416,20 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 		calc, _vat_10, shipping = self._make_calculator()
 		self.assertEqual(self._amounts(calc, shipping), [2.0, 6.0])
 		self.assertEqual(shipping._actual_allocation_last_idx, 1)
+
+	def test_calculate_taxes_allocates_before_distributing(self):
+		import inspect
+
+		from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
+
+		source = inspect.getsource(calculate_taxes_and_totals.calculate_taxes)
+		self.assertIn(
+			"self.set_actual_tax_allocation()",
+			source,
+			"@dokos: calculate_taxes must call set_actual_tax_allocation() (dropped by ft-pr-59670)",
+		)
+		self.assertLess(
+			source.index("self.set_actual_tax_allocation()"),
+			source.index("self.set_actual_tax_distribution()"),
+			"@dokos: the distribution reads the allocation, it must run after it",
+		)
