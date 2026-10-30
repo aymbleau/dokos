@@ -204,6 +204,7 @@ Subscription
   covered on get_price in test_pricing_rule instead  -> HERE (TestDokosSubscriptionPlanPort)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
+  (and keeps its Subscriber/Disabled/Frozen/Enabled chain next to upstream's On Hold, #59303)
                                                             -> HERE (TestDokosCustomerStatus)
 - Customer.get_customer_name() dedup-suffix query builder imports
   (CustomFunction/Cast/Coalesce/Max/Substring) resolve, and a duplicate
@@ -7200,6 +7201,23 @@ class TestDokosCustomerStatus(ERPNextTestSuite):
 		self.assertNotIn(
 			"__(doc.status)", source, "customer_list.js must not render an arbitrary status value"
 		)
+
+	def test_list_indicator_keeps_the_dokos_status_chain(self):
+		# The port of upstream #59303 ("put a customer on hold") replaced customer_list.js
+		# wholesale with upstream's single "On Hold" pill, dropping the dokos
+		# Subscriber/Disabled/Frozen/Enabled chain and the add_fields it reads -- every
+		# customer not on hold rendered with no indicator at all.
+		path = frappe.get_app_path("erpnext", "selling", "doctype", "customer", "customer_list.js")
+		with open(path) as f:
+			source = f.read()
+
+		for field in ('"status"', '"disabled"', '"is_frozen"', '"on_hold"', '"release_date"'):
+			self.assertIn(field, source, f"customer_list.js add_fields lost {field}")
+		for pill in ('__("Subscriber")', '__("Disabled")', '__("Frozen")', '__("Enabled")', '__("On Hold")'):
+			self.assertIn(pill, source, f"customer_list.js get_indicator lost {pill}")
+		# never trust a raw status other than "Subscriber" (legacy "Active" values in the wild)
+		self.assertNotIn('doc.status === "Enabled"', source)
+		self.assertNotIn('doc.status === "Disabled"', source)
 
 
 class TestDokosCustomerFormTabs(ERPNextTestSuite):

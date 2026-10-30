@@ -103,6 +103,7 @@ class Customer(TransactionBase, CRMNote):
 		mobile_no: DF.ReadOnly | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["CUST-.YYYY.-"]
+		notes: DF.Table[CRMNote]
 		on_hold: DF.Check
 		opportunity_name: DF.Link | None
 		payment_gateways_references: DF.Table[PaymentGatewaysReferences]
