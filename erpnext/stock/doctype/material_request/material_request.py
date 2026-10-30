@@ -366,10 +366,7 @@ class MaterialRequest(BuyingController):
 		self.update_requested_qty()
 		self.update_requested_qty_in_job_card()
 		self.update_requested_qty_in_work_order()
-		# @dokos: This validation is too restrictive. Several MRs can be made against a single SO.
-		# Upstream PR #60446 extended the call to Subcontracting and #60432 to every type;
-		# it stays disabled (see TestDokosMaterialRequestSalesOrderQty).
-		# self.update_prevdoc_status()
+		self.update_prevdoc_status()
 		if self.material_request_type == "Purchase" and frappe.db.exists(
 			"Budget", {"applicable_on_material_request": 1, "docstatus": 1}
 		):
@@ -380,17 +377,10 @@ class MaterialRequest(BuyingController):
 
 	def before_submit(self):
 		self.set_status(update=True)
-		self.validate_pending_qty_in_job_card()
 		self.validate_pending_qty_in_work_order()
 
-	def validate_pending_qty_in_job_card(self):
-		if self.job_card:
-			job_card = frappe.get_doc("Job Card", self.job_card, for_update=True)
-			job_card.validate_incoming_material_demand(self)
-
 	def validate_pending_qty_in_work_order(self):
-		"""Job card requests are tracked on the job card, not the work order."""
-		if not self.work_order or self.job_card or self.material_request_type != "Material Transfer":
+		if not self.work_order or self.material_request_type != "Material Transfer":
 			return
 
 		work_order = frappe.get_doc("Work Order", self.work_order, for_update=True)

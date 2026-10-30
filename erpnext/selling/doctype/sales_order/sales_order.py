@@ -2619,6 +2619,9 @@ def create_pick_list(source_name: str, target_doc: str | dict | Document | None 
 	source_doc = frappe.get_doc("Sales Order", source_name)
 	so_items = {row.name: row for row in source_doc.items}
 
+	source_doc = frappe.get_doc("Sales Order", source_name)
+	so_items = {row.name: row for row in source_doc.items}
+
 	def validate_sales_order():
 		for item in source_doc.items:
 			if item.stock_reserved_qty > 0:
