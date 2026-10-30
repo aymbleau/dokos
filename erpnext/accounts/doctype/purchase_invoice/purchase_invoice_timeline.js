@@ -8,7 +8,7 @@ frappe.ui.document_timeline_settings["Purchase Invoice"] = [
 		timeline_date: "transaction_date",
 		link_field: "purchase_order",
 		link_field_doctype: "Purchase Invoice Item",
-		timeline_amount: "total",
+		...erpnext.utils.timeline_amounts("Purchase Order", "total"), // @dokos
 	},
 	{
 		doctype: "Purchase Receipt",
@@ -16,12 +16,12 @@ frappe.ui.document_timeline_settings["Purchase Invoice"] = [
 		timeline_date: "posting_date",
 		link_field: "purchase_receipt",
 		link_field_doctype: "Purchase Invoice Item",
-		timeline_amount: "total",
+		...erpnext.utils.timeline_amounts("Purchase Receipt", "total"), // @dokos
 	},
 	{
 		doctype: "Purchase Invoice",
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
-		timeline_amount: "total",
+		...erpnext.utils.timeline_amounts("Purchase Invoice", "total"), // @dokos
 	},
 ];

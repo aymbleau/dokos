@@ -37,6 +37,7 @@ def boot_session(bootinfo):
 		)
 
 		remove_disabled_price_list_defaults(bootinfo)
+		set_linked_transaction_amounts(bootinfo)  # @dokos
 
 		bootinfo.sysdefaults.quotation_valid_till = max(
 			cint(frappe.db.get_single_value("CRM Settings", "default_valid_till")), 0
@@ -95,6 +96,17 @@ def boot_session(bootinfo):
 			"Accounts Settings", "default_ageing_range"
 		)
 		bootinfo.sysdefaults.repost_allowed_doctypes = frappe.get_hooks("repost_allowed_doctypes")
+
+
+# @dokos: tells the linked transaction cards (erpnext.utils.timeline_amounts) to show the amount incl. taxes
+def set_linked_transaction_amounts(bootinfo):
+	for settings, key in (
+		("Selling Settings", "show_amount_with_tax_in_linked_sales_transactions"),
+		("Buying Settings", "show_amount_with_tax_in_linked_purchase_transactions"),
+	):
+		bootinfo.sysdefaults[key] = cint(
+			frappe.get_single_value(settings, "show_amount_with_tax_in_linked_transactions")
+		)
 
 
 def remove_disabled_price_list_defaults(bootinfo):

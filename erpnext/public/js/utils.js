@@ -4,6 +4,28 @@ frappe.provide("erpnext");
 frappe.provide("erpnext.utils");
 frappe.provide("erpnext.stock.utils");
 
+// @dokos: amount fields of a linked transaction card (frappe.ui.document_timeline_settings).
+// With the "Show amounts excluding and including taxes on linked transactions" setting of
+// Selling/Buying Settings, the card shows the net total and the grand total.
+const TIMELINE_AMOUNT_SETTINGS = {
+	Quotation: "show_amount_with_tax_in_linked_sales_transactions",
+	"Sales Order": "show_amount_with_tax_in_linked_sales_transactions",
+	"Delivery Note": "show_amount_with_tax_in_linked_sales_transactions",
+	"Sales Invoice": "show_amount_with_tax_in_linked_sales_transactions",
+	"Supplier Quotation": "show_amount_with_tax_in_linked_purchase_transactions",
+	"Purchase Order": "show_amount_with_tax_in_linked_purchase_transactions",
+	"Purchase Receipt": "show_amount_with_tax_in_linked_purchase_transactions",
+	"Purchase Invoice": "show_amount_with_tax_in_linked_purchase_transactions",
+};
+
+erpnext.utils.timeline_amounts = function (doctype, timeline_amount = "net_total") {
+	const setting = TIMELINE_AMOUNT_SETTINGS[doctype];
+	if (setting && cint(frappe.boot.sysdefaults?.[setting])) {
+		return { timeline_amount: "net_total", timeline_amount_with_tax: "grand_total" };
+	}
+	return { timeline_amount };
+};
+
 $.extend(erpnext, {
 	get_currency: function (company) {
 		if (company)

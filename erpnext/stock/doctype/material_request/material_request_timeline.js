@@ -10,7 +10,7 @@ frappe.ui.document_timeline_settings["Material Request"] = [
 		doctype: "Supplier Quotation",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Supplier Quotation"), // @dokos
 		link_field: "material_request",
 		link_field_doctype: "Supplier Quotation Item",
 	},
@@ -18,7 +18,7 @@ frappe.ui.document_timeline_settings["Material Request"] = [
 		doctype: "Purchase Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Purchase Order"), // @dokos
 		link_field: "material_request",
 		link_field_doctype: "Purchase Order Item",
 	},
@@ -26,7 +26,7 @@ frappe.ui.document_timeline_settings["Material Request"] = [
 		doctype: "Purchase Receipt",
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Purchase Receipt"), // @dokos
 		link_field: "material_request",
 		link_field_doctype: "Purchase Receipt Item",
 	},
@@ -34,7 +34,7 @@ frappe.ui.document_timeline_settings["Material Request"] = [
 		doctype: "Purchase Invoice",
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Purchase Invoice"), // @dokos
 		link_field: "material_request",
 		link_field_doctype: "Purchase Invoice Item",
 	},
