@@ -1626,10 +1626,9 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		if args.submit_doc:
 			if pr.get("__unsaved"):
 				pr.insert(ignore_permissions=True)
-			# the insert above skips permission checks, but submitting needs the caller's own permission
-			# @dokos: except where the creation gate above is waived too: a portal customer's own
-			# Shopping Cart checkout and server-side callers passing ignore_permissions. Upstream
-			# has no such waiver, so it resets the flag unconditionally.
+			# portal payments are checked in get_portal_payment_args; desk users need their own submit permission
+			# @dokos: server-side callers passing ignore_permissions (subscription billing) are waived
+			# too, like the creation gate above. Upstream has no such waiver.
 			pr.flags.ignore_permissions = ignore_permissions or is_portal_payment  # @dokos
 			pr.submit()
 
