@@ -219,41 +219,39 @@ class StockEntrySABB(BaseStockEntry):
 			d.serial_no = "\n".join(details.get("serial_no")[: cint(d.qty)])
 
 	def _distribute_batches_to_item(self, d, batches, details, new_items_to_add, original_qty):
+		# upstream #59755: cap each batch at the qty still to allocate, and split the
+		# unallocated remainder of an already-batched row into a row without a batch
 		for batch_no, qty in batches.items():
 			if original_qty <= 0:
 				break
 			if qty <= 0:
 				continue
+
+			qty = min(qty, original_qty)
 			if d.batch_no:
-				original_qty, _ = self._make_overflow_batch_row(
-					d, batches, details, new_items_to_add, batch_no, qty, original_qty
-				)
+				new_row = frappe.copy_doc(d)
+				new_row.name = None
+				self._assign_reserved_batch(new_row, batches, details, batch_no, qty)
+				new_items_to_add.append(new_row)
 			else:
-				self._assign_batch_to_item(d, batches, details, batch_no, qty)
+				self._assign_reserved_batch(d, batches, details, batch_no, qty)
+
+			original_qty -= qty
+
+		if original_qty > 0 and d.batch_no:
+			new_row = frappe.copy_doc(d)
+			new_row.update({"name": None, "batch_no": None, "serial_no": None, "qty": original_qty})
+			new_items_to_add.append(new_row)
+
 		return original_qty
 
-	def _make_overflow_batch_row(self, d, batches, details, new_items_to_add, batch_no, qty, original_qty):
-		new_row = frappe.copy_doc(d)
-		new_row.name = None
-		new_row.batch_no = batch_no
-		new_row.qty = qty
-		new_row.idx = d.idx + 1
-		if new_row.batch_no and details.get("batchwise_sn"):
-			new_row.serial_no = "\n".join(details.get("batchwise_sn")[new_row.batch_no][: cint(new_row.qty)])
-		new_items_to_add.append(new_row)
+	@staticmethod
+	def _assign_reserved_batch(row, batches, details, batch_no, qty):
+		row.batch_no = batch_no
+		row.qty = qty
 		batches[batch_no] -= qty
-		return original_qty - qty, new_row
-
-	def _assign_batch_to_item(self, d, batches, details, batch_no, qty):
-		if qty >= d.qty:
-			d.batch_no = batch_no
-			batches[batch_no] -= d.qty
-		else:
-			d.batch_no = batch_no
-			d.qty = qty
-			batches[batch_no] = 0
-		if d.batch_no and details.get("batchwise_sn"):
-			d.serial_no = "\n".join(details.get("batchwise_sn")[d.batch_no][: cint(d.qty)])
+		if details.get("batchwise_sn"):
+			row.serial_no = "\n".join(details.get("batchwise_sn")[batch_no][: cint(qty)])
 
 	def _sort_and_reindex_items(self):
 		sorted_items = sorted(self.doc.items, key=lambda x: x.item_code)

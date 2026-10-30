@@ -567,7 +567,7 @@ class DisassembleStockEntry(BaseStockEntry):
 		available_materials = get_available_materials(self.doc.work_order, self.doc)
 		for row in self.doc.items:
 			warehouse = row.s_warehouse or row.t_warehouse
-			materials = available_materials.get((row.item_code, warehouse))
+			materials = available_materials.get((row.item_code, warehouse, None))
 			if materials:
 				self._apply_available_material_bundle(row, materials)
 
@@ -623,34 +623,53 @@ class DisassembleStockEntry(BaseStockEntry):
 
 
 def get_available_materials(work_order, stock_entry_doc=None) -> dict:
+	"""Transferred materials still in WIP, keyed by (item_code, warehouse, original_item).
+
+	The third key element keeps a row transferred as an alternative apart from the same
+	item transferred for itself (upstream #58131/#58146); it is always None for disassembly.
+	"""
 	data = get_stock_entry_data(work_order, stock_entry_doc=stock_entry_doc)
+	is_disassemble = stock_entry_doc and stock_entry_doc.purpose == "Disassemble"
+
 	available_materials = {}
 	for row in data:
-		key = _get_material_key(row, stock_entry_doc)
-		if key not in available_materials:
-			available_materials[key] = frappe._dict(
-				{"item_details": row, "batch_details": defaultdict(float), "qty": 0, "serial_nos": []}
-			)
-		_update_material_qty(available_materials[key], row, stock_entry_doc)
+		key = (
+			*_get_material_key(row, is_disassemble),
+			None if is_disassemble else (row.original_item or None),
+		)
+		if _is_inward_material_row(row, is_disassemble):
+			_add_inward_material_qty(_get_available_material(available_materials, key, row), row)
+		else:
+			# Consume raw material qty in case of 'Manufacture' or 'Material Consumption for Manufacture'
+			buckets = _get_consumption_buckets(available_materials, key) or [
+				_get_available_material(available_materials, key, row)
+			]
+			_deduct_consumed_material(buckets, row)
+
 	return available_materials
 
 
-def _get_material_key(row, stock_entry_doc):
-	if stock_entry_doc and stock_entry_doc.purpose == "Disassemble":
+def _get_material_key(row, is_disassemble):
+	if is_disassemble:
 		return (row.item_code, row.s_warehouse or row.warehouse)
 	if row.purpose != "Material Transfer for Manufacture" or row.is_return:
 		return (row.item_code, row.s_warehouse)
 	return (row.item_code, row.warehouse)
 
 
-def _update_material_qty(item_data, row, stock_entry_doc):
-	is_inward = (row.purpose == "Material Transfer for Manufacture" and not row.is_return) or (
-		stock_entry_doc and stock_entry_doc.purpose == "Disassemble" and row.purpose == "Manufacture"
+def _is_inward_material_row(row, is_disassemble):
+	return (row.purpose == "Material Transfer for Manufacture" and not row.is_return) or (
+		is_disassemble and row.purpose == "Manufacture"
 	)
-	if is_inward:
-		_add_inward_material_qty(item_data, row)
-	else:
-		_deduct_consumed_material_qty(item_data, row)
+
+
+def _get_available_material(available_materials, key, row):
+	if key not in available_materials:
+		available_materials[key] = frappe._dict(
+			{"item_details": row, "batch_details": defaultdict(float), "qty": 0, "serial_nos": []}
+		)
+
+	return available_materials[key]
 
 
 def _add_inward_material_qty(item_data, row):
@@ -660,33 +679,69 @@ def _add_inward_material_qty(item_data, row):
 	elif row.batch_nos:
 		for batch_no, qty in row.batch_nos.items():
 			item_data.batch_details[batch_no] += qty
-	_extend_serial_nos_from_row(item_data, row)
 
-
-def _extend_serial_nos_from_row(item_data, row):
 	sn = row.serial_no or row.serial_nos
 	if sn:
 		item_data.serial_nos.extend(get_serial_nos(sn))
 		item_data.serial_nos.sort()
 
 
-def _deduct_consumed_material_qty(item_data, row):
-	item_data.qty -= row.qty
-	if row.batch_no:
-		item_data.batch_details[row.batch_no] -= row.qty
-	elif row.batch_nos:
-		for batch_no, qty in row.batch_nos.items():
-			item_data.batch_details[batch_no] += qty
-	_remove_serial_nos_from_available(item_data, row)
+def _get_consumption_buckets(available_materials, key):
+	if key[2] and key in available_materials:
+		return [available_materials[key]]
+
+	buckets = [available_materials[key]] if key in available_materials else []
+	buckets.extend(
+		bucket
+		for material_key, bucket in available_materials.items()
+		if material_key[:2] == key[:2] and material_key != key
+	)
+	return buckets
 
 
-def _remove_serial_nos_from_available(item_data, row):
-	sn = row.serial_no or row.serial_nos
-	if not sn:
-		return
-	for serial_no in get_serial_nos(sn):
-		if serial_no in item_data.serial_nos:
-			item_data.serial_nos.remove(serial_no)
+def _deduct_consumed_material(buckets, row):
+	consumed_qty = flt(row.qty)
+	batches = (
+		{row.batch_no: flt(row.qty)}
+		if row.batch_no
+		else {batch_no: -flt(qty) for batch_no, qty in (row.batch_nos or {}).items()}
+	)
+	for batch_no, batch_qty in batches.items():
+		_deduct_consumed_batch_qty(buckets, batch_no, batch_qty)
+		consumed_qty -= batch_qty
+
+	for serial_no in get_serial_nos(row.serial_no or row.serial_nos):
+		bucket = next((bucket for bucket in buckets if serial_no in bucket.serial_nos), None)
+		if not bucket:
+			continue
+
+		bucket.serial_nos.remove(serial_no)
+		if not batches:
+			bucket.qty -= 1
+			consumed_qty -= 1
+
+	_deduct_consumed_qty(buckets, consumed_qty)
+
+
+def _deduct_consumed_qty(buckets, consumed_qty):
+	for bucket in buckets[:-1]:
+		deducted = min(max(flt(bucket.qty), 0.0), consumed_qty)
+		bucket.qty -= deducted
+		consumed_qty -= deducted
+
+	buckets[-1].qty -= consumed_qty
+
+
+def _deduct_consumed_batch_qty(buckets, batch_no, consumed_qty):
+	holders = [bucket for bucket in buckets if batch_no in bucket.batch_details] or buckets[-1:]
+	for bucket in holders[:-1]:
+		deducted = min(max(flt(bucket.batch_details[batch_no]), 0.0), consumed_qty)
+		bucket.batch_details[batch_no] -= deducted
+		bucket.qty -= deducted
+		consumed_qty -= deducted
+
+	holders[-1].batch_details[batch_no] -= consumed_qty
+	holders[-1].qty -= consumed_qty
 
 
 def get_stock_entry_data(work_order, stock_entry_doc=None):
@@ -728,7 +783,7 @@ def _build_stock_entry_base_query(se, sed, work_order):
 			se.name,
 		)
 		.where((se.name == sed.parent) & (se.work_order == work_order) & (se.docstatus == 1))
-		.orderby(se.creation, sed.item_code, sed.idx)
+		.orderby(se.creation, se.name, sed.item_code, sed.idx)
 	)
 
 
