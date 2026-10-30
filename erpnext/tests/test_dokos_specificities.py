@@ -1358,6 +1358,11 @@ Linked transaction amounts incl. taxes backport (MR !14165, backport MR !14769)
 - fr.po keeps v5-dev's hand-maintained tail: the source commit appended at the end of develop's
   fr.po and -Xtheirs replaced v5-dev's last ~170 msgids (setup wizard, proforma, serial/batch
   mapping...) with it                                    -> HERE (TestDokosPort14165)
+
+Customize Form precision warning backport (dokos MR !14168, MR !14770)
+- fr.po keeps v5-dev's tail entry "The grand total of a Proforma Invoice cannot be
+  negative." (the backport hunk, anchored on develop's tail, replaced it) and translates
+  the customize_form_precision.js messages  -> HERE (TestDokosCustomizeFormPrecisionTranslations)
 """
 
 import ast
@@ -15750,3 +15755,24 @@ class TestDokosPort14165(ERPNextTestSuite):
 		):
 			message = catalog.get(msgid)
 			self.assertTrue(message and message.string, f"{msgid!r} has no French translation in fr.po")
+
+
+class TestDokosCustomizeFormPrecisionTranslations(ERPNextTestSuite):
+	"""@dokos: the backport of the Customize Form precision warning (MR !14770) appended its msgids
+	after develop's last fr.po entry. On v5-dev the hunk replaced v5-dev's own last entry, so the
+	Proforma Invoice negative-total error showed in English."""
+
+	def test_strings_are_translated(self):
+		from frappe.gettext.translate import get_catalog
+
+		catalog = get_catalog("erpnext", "fr")
+		for msgid in (
+			"The grand total of a Proforma Invoice cannot be negative.",
+			"{0} ({1} decimals) and {2} ({3} decimals)",
+			"These fields have a different precision: {0}. The totals can then differ by a rounding "
+			"difference. Set the same precision on both fields.",
+		):
+			message = catalog.get(msgid)
+			self.assertTrue(
+				message and message.string, f"{msgid!r} has no French translation in erpnext/locale/fr.po"
+			)
