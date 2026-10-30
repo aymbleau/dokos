@@ -9,8 +9,9 @@ from frappe import _, qb
 from frappe.desk.reportview import get_filters_cond, get_match_cond
 from frappe.permissions import has_permission
 from frappe.query_builder import Case, Criterion, DocType
-from frappe.query_builder.functions import Concat, Length, Locate, Lower, Substring, Sum
-from frappe.utils import nowdate, today, unique
+from frappe.query_builder.functions import Concat, Locate, Lower, Sum
+from frappe.query_builder.terms import NamedParameterWrapper
+from frappe.utils import cint, nowdate, today, unique
 from pypika import Order
 
 import erpnext
@@ -261,65 +262,12 @@ def item_query(
 			filters.pop("customer", None)
 			filters.pop("supplier", None)
 
-	item = DocType(doctype)
-
-	# Condition for the date
-	eol = item.end_of_life
-	date_conditions = [eol > nowdate(), eol.isnull()]
-	#  Add the condition if the db can evaluate it
-	if frappe.db.db_type not in ["postgres"]:
-		date_conditions.append(eol == "0000-00-00")
-
-	date_condition = Criterion.any(date_conditions)
-
-	# Condition for the searchfields
-	meta = frappe.get_meta("Item", cached=True)
-	searchfields = meta.get_search_fields()
-	query_select = []
-
-	extra_searchfields = [field for field in searchfields if field not in ["name", "description"]]
-
-	for field in extra_searchfields:
-		query_select.append(item[field])
-
-	if "description" in searchfields:
-		description_col = (
-			Case()
-			.when(Length(item.description) > 40, Concat(Substring(item.description, 1, 40), "..."))
-			.else_(item.description)
-		).as_("description")
-
-		query_select.append(description_col)
-
-	fields_to_process = list(
-		dict.fromkeys(
-			searchfields
-			+ [
-				field
-				for field in [
-					searchfield or "name",
-					"item_code",
-					"item_group",
-					"item_name",
-				]
-				if field not in searchfields
-			]
+	company_cond = ""
+	company_params = NamedParameterWrapper()
+	if company:
+		company_cond = "and " + get_restriction_criterion("Item", [company]).get_sql(
+			with_namespace=True, quote_char="`", param_wrapper=company_params, subquery=True
 		)
-	)
-	db_fields = [f.fieldname for f in meta.fields] + ["name"]
-	search_str = f"%{txt}%"
-	search_conditions = []
-	searched_fields = []
-	for fieldname in fields_to_process:
-		if fieldname in db_fields:
-			search_conditions.append(item[fieldname].like(search_str))
-			searched_fields.append(fieldname)
-
-	barcode_tbl = DocType("Item Barcode")
-	barcode_subquery = (
-		frappe.qb.from_(barcode_tbl).select(barcode_tbl.parent).where(barcode_tbl.barcode.like(search_str))
-	)
-	search_conditions.append(item.item_code.isin(barcode_subquery))
 
 	# Condition for the description
 	if frappe.db.estimate_count("Item") < 50000 and "description" not in fields_to_process:
@@ -330,38 +278,43 @@ def item_query(
 
 	txt_no_percent = txt.replace("%", "")
 
-	# Building the query
-	query = (
-		frappe.get_query(doctype, filters=filters, ignore_permissions=False)
-		.select(*query_select)
-		.where(item.docstatus < 2)
-		.where(item.disabled == 0)
-		.where(item.has_variants == 0)
-		.where(date_condition)
-		.where(Criterion.any(search_conditions))
-		# @dokos: Postgres parity. Locate() is case-sensitive on Postgres but not on MariaDB, so the
-		# search-string-prefix ranking differed by backend. Lower() both operands to rank identically.
-		.orderby(
-			Case()
-			.when(
-				Locate(Lower(txt_no_percent), Lower(item.name)) > 0,
-				Locate(Lower(txt_no_percent), Lower(item.name)),
-			)
-			.else_(99999)
-		)
-		.orderby(
-			Case()
-			.when(
-				Locate(Lower(txt_no_percent), Lower(item.item_name)) > 0,
-				Locate(Lower(txt_no_percent), Lower(item.item_name)),
-			)
-			.else_(99999)
-		)
-		.orderby(item.idx, order=Order.desc)
-		.orderby(item.name)
-		.orderby(item.item_name)
-		.limit(page_len)
-		.offset(start)
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
+	return frappe.db.sql(
+		"""select
+			tabItem.name {columns}
+		from tabItem
+		where tabItem.docstatus < 2
+			and tabItem.disabled=0
+			and tabItem.has_variants=0
+			and (tabItem.end_of_life > %(today)s or ifnull(tabItem.end_of_life, '0000-00-00')='0000-00-00')
+			and ({scond} or tabItem.item_code IN (select parent from `tabItem Barcode` where barcode LIKE %(txt)s)
+				{description_cond})
+			{fcond} {mcond} {candidate_cond} {allowed_items_cond} {company_cond}
+		order by
+			if(locate(%(_txt)s, name), locate(%(_txt)s, name), 99999),
+			if(locate(%(_txt)s, item_name), locate(%(_txt)s, item_name), 99999),
+			idx desc,
+			name, item_name
+		limit %(start)s, %(page_len)s """.format(
+			columns=columns,
+			scond=searchfields,
+			fcond=get_filters_cond(doctype, filters, conditions).replace("%", "%%"),
+			mcond=get_match_cond(doctype).replace("%", "%%"),
+			description_cond=description_cond,
+			candidate_cond=candidate_cond,
+			allowed_items_cond=allowed_items_cond.replace("%", "%%"),
+			company_cond=company_cond,
+		),
+		{
+			"today": nowdate(),
+			"txt": "%%%s%%" % txt,
+			"_txt": txt.replace("%", ""),
+			"start": start,
+			"page_len": page_len,
+			"candidates": tuple(candidates or ()),
+			**company_params.get_parameters(),
+		},
+		as_dict=as_dict,
 	)
 
 	if candidates is not None:
