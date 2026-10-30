@@ -905,6 +905,11 @@ Item link search index (upstream PR #59350 port, MR !13015)
   queued Items as candidates or a new Item is missing from link search until
   the queue drains                                                            -> HERE (TestDokosItemSearchIndexPort)
 
+Subcontracting template BOM for variants (upstream PR #63049 port, MR !14150)
+- -Xtheirs took upstream's signatures in queries.py: item_query lost the fork's
+  `filters=None` default (Item search index backport) and `bom` lost its type
+  hints, so every BOM link search was rejected by whitelist type validation   -> HERE (TestDokosPort63049)
+
 Setup wizard demo-data removal (upstream PR #60660 port, MR !13217)
 - the -Xtheirs port replaced the fork's treeviews tail with upstream's: dropped the
   dokos-only "Bank Transaction Category" tree and re-added upstream's
@@ -13299,3 +13304,22 @@ class TestDokosPurchaseOrderAnalysisStatus(ERPNextTestSuite):
 		self.assertEqual(data[0]["status"], "tr:Closed")
 		self.assertEqual(data[0]["qty_to_bill"], 0)
 		self.assertEqual(data[0]["pending_qty"], 0)
+
+
+class TestDokosPort63049(ERPNextTestSuite):
+	"""@dokos: fork signatures kept through the port of upstream PR #63049 (MR !14150)."""
+
+	def test_item_query_filters_stay_optional(self):
+		from erpnext.controllers.queries import item_query
+
+		filters = inspect.signature(item_query).parameters["filters"]
+		self.assertIsNone(filters.default)
+		self.assertIn(list, typing.get_args(filters.annotation))
+
+	def test_bom_query_is_type_annotated(self):
+		"""Untyped whitelisted methods are rejected (require_type_annotated_api_methods)."""
+		from erpnext.controllers.queries import bom
+
+		params = inspect.signature(inspect.unwrap(bom)).parameters
+		untyped = [name for name, p in params.items() if p.annotation is inspect.Parameter.empty]
+		self.assertEqual(untyped, [])
