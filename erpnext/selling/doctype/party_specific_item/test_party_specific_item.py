@@ -291,7 +291,9 @@ class TestPartySpecificItem(ERPNextTestSuite):
 			restrict_based_on="Item",
 			based_on_value=create_item("_Test Party Specific Other Item").name,
 		)
-		user = create_user("party-specific-sales@example.com", "Sales User")
+		# @dokos: Sales User reads Party Specific Item since #741; Maintenance User
+		# can create Sales Orders but still cannot read the restrictions.
+		user = create_user("party-specific-maintenance@example.com", "Maintenance User")
 		with self.set_user(user.name):
 			self.assertFalse(frappe.has_permission("Party Specific Item", "read"))
 			order = make_sales_order(do_not_submit=True)
