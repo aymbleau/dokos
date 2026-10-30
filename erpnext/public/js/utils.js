@@ -1252,6 +1252,10 @@ erpnext.utils.map_current_doc = function (opts) {
 };
 
 frappe.form.link_formatters["Item"] = function (value, doc, df) {
+	// @dokos: a free-text line has no item code, show its item name instead of a blank cell
+	if (!value && doc?.doctype && doc.doctype === df.parent && doc.item_name) {
+		return doc.item_name;
+	}
 	return add_link_title(value, doc, df, "item_name");
 };
 

@@ -9833,6 +9833,22 @@ msgstr "Autoliquidation"
 msgid "Automatic reconciliation"
 msgstr "Réconciliation automatique"
 
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "No email address"
+msgstr "Aucune adresse email"
+
+#: erpnext/public/js/accounts/payment_request_panel.js
+msgid "The customer"
+msgstr "Le client"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "The payment link was not emailed because no recipient email address was found. {0} {1} has no default email address: add an email to its primary contact. You can still share the payment link of this request."
+msgstr "Le lien de paiement n'a pas été envoyé par email car aucune adresse email de destinataire n'a été trouvée. {0} {1} n'a pas d'adresse email par défaut : ajoutez une adresse email à son contact principal. Vous pouvez tout de même partager le lien de paiement de cette demande."
+
+#: erpnext/public/js/accounts/payment_request_panel.js
+msgid "{0} has no default email address. Enter one above, or add an email to the primary contact of the customer."
+msgstr "{0} n'a pas d'adresse email par défaut. Saisissez-en une ci-dessus, ou ajoutez une adresse email au contact principal du client."
+
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
 #: erpnext/public/js/bank_reconciliation_manager/bank_reconciliation_manager.js
 msgid "{0} transaction(s) left for manual reconciliation (ambiguous match)"
@@ -95193,3 +95209,15 @@ msgstr "Matières premières sous-traitées à recevoir"
 #: erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.json
 msgid "Subcontracting Inward Order Summary"
 msgstr "Synthèse des commandes de sous-traitance entrantes"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "The invoice will not be created"
+msgstr "La facture ne sera pas créée"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "The invoice cannot be created"
+msgstr "La facture ne peut pas être créée"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "Sales invoices are created automatically when the payment is received, but the {0} naming series has no default value because the option {1} is enabled in {2}. Disable this option for {0}, or disable {3} on this payment request."
+msgstr "Les factures de vente sont créées automatiquement à la réception du paiement, mais le masque de numérotation des {0} n'a pas de valeur par défaut car l'option {1} est activée dans {2}. Désactivez cette option pour les {0}, ou désactivez {3} sur cette demande de paiement."

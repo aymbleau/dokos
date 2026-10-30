@@ -7,6 +7,7 @@ import sys
 from unittest.mock import MagicMock, patch
 
 import frappe
+from frappe.core.doctype.user_permission.test_user_permission import create_user
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import add_days, nowdate
 
@@ -15,6 +16,7 @@ from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_pay
 from erpnext.accounts.doctype.payment_request.payment_request import (
 	cancel_old_payment_requests,
 	create_and_submit_payment_request,
+	get_default_recipient,
 	get_or_make_payment_request,
 	get_payment_request_context,
 	make_payment_request,
@@ -271,6 +273,27 @@ class TestPaymentRequest(ERPNextTestSuite):
 		si.reload()
 		return pe
 
+	def test_invoice_on_payment_without_default_naming_series_explains_why(self):  # @dokos
+		so = make_sales_order(currency="INR")
+		pr = self._make_sales_order_payment_request(so)
+
+		def make_invoice_without_naming_series(*args, **kwargs):
+			# as with "User must always select" in Document Naming Settings
+			invoice = make_sales_invoice(*args, **kwargs)
+			invoice.naming_series = ""
+			return invoice
+
+		with (
+			patch(
+				"erpnext.selling.doctype.sales_order.sales_order.make_sales_invoice",
+				make_invoice_without_naming_series,
+			),
+			self.assertRaises(frappe.ValidationError) as error,
+		):
+			pr.make_invoice()
+
+		self.assertNotIsInstance(error.exception, frappe.MandatoryError)
+
 	def test_cancelling_open_requests_of_an_order_kills_the_payment_link(self):  # @dokos
 		from erpnext.accounts.doctype.payment_request.payment_request import (
 			cancel_open_payment_requests_of_order,
@@ -456,6 +479,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 			dt="Sales Order",
 			dn=so.name,
 			message="Lorem Ipsum",  # @dokos
+			recipient_id="customer@example.com",  # @dokos: no email is sent without a recipient
 			payment_gateway_account="_Test Gateway - USD - _TC",  # email channel
 			submit_doc=True,
 			return_doc=True,
@@ -1677,6 +1701,79 @@ class TestPaymentRequest(ERPNextTestSuite):
 		finally:
 			frappe.flags.ignore_permissions = False
 			frappe.set_user("Administrator")
+
+	def test_no_email_is_sent_without_a_recipient(self):
+		# @dokos: the user is told why, instead of an email job failing in the background
+		so = make_sales_order(currency="USD")
+		frappe.db.set_value("Customer", so.customer, "email_id", None)
+
+		with patch("frappe.msgprint") as msgprint:
+			pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				message="Lorem Ipsum",
+				payment_gateway_account="_Test Gateway - USD - _TC",  # email channel
+				submit_doc=True,
+				return_doc=True,
+			)
+
+		self.assertFalse(pr.email_to)
+		self.assertEqual(self.send_email.call_count, 0)
+		self.assertIn(so.customer, str(msgprint.call_args))
+
+
+class TestPaymentRequestRecipient(ERPNextTestSuite):
+	"""@dokos: who receives the payment link when the user gives no recipient."""
+
+	def setUp(self):
+		self.staff = create_user("pr-recipient-staff@example.com", "Accounts User")
+		self.portal_user = create_user("pr-recipient-portal@example.com", "Customer")
+		self.assertEqual(self.staff.user_type, "System User")
+		self.assertEqual(self.portal_user.user_type, "Website User")
+		self.customer = "_Test Customer"
+		frappe.db.set_value("Customer", self.customer, "email_id", None)
+
+	def _ref_doc(self, owner, contact_email=None):
+		return frappe._dict(customer=self.customer, owner=owner, contact_email=contact_email)
+
+	def _recipient(self, ref_doc):
+		return get_default_recipient(ref_doc, "Customer", self.customer)
+
+	def test_staff_owner_never_receives_the_link(self):
+		self.assertIsNone(self._recipient(self._ref_doc(self.staff.name)))
+
+	def test_party_email_comes_before_the_owner(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), "billing@example.com")
+
+	def test_contact_email_comes_first(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		ref_doc = self._ref_doc(self.staff.name, contact_email="contact@example.com")
+		self.assertEqual(self._recipient(ref_doc), "contact@example.com")
+
+	def test_portal_owner_receives_the_link(self):
+		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), self.portal_user.email)
+
+	def test_paying_portal_user_receives_the_link(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		frappe.set_user(self.portal_user.name)
+		try:
+			recipient = self._recipient(self._ref_doc(self.staff.name))
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(recipient, self.portal_user.email)
+
+	def test_invoice_made_by_staff_is_not_sent_to_its_owner(self):
+		si = create_sales_invoice(do_not_submit=True)
+		si.contact_person = None
+		si.contact_email = None
+		si.submit()
+		si.db_set("owner", self.staff.name)
+
+		pr = make_payment_request(dt="Sales Invoice", dn=si.name, mute_email=1, return_doc=1)
+
+		self.assertNotEqual(pr.email_to, self.staff.name)
+		self.assertFalse(pr.email_to)
 
 
 class TestPaymentRequestV2Gateway(ERPNextTestSuite):

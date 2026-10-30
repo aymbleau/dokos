@@ -44,4 +44,27 @@ context("Payment Entry", () => {
 			expect(res.data.status).to.eq("Paid");
 		});
 	});
+
+	it("adds no exchange gain/loss on a payment in the company currency", () => {
+		cy.new_form("Payment Entry");
+		cy.set_form_value("payment_type", "Pay");
+		cy.set_form_value("party_type", "Supplier");
+		cy.set_form_value("party", "ui_test_supplier");
+		cy.window()
+			.then((win) =>
+				win.frappe.db.get_value("Company", win.cur_frm.doc.company, "default_cash_account")
+			)
+			.then((r) => cy.set_form_value("paid_from", r.message.default_cash_account));
+		cy.set_form_value("paid_amount", 1000);
+		cy.await_form_idle();
+
+		cy.window().its("cur_frm.doc.base_paid_amount").should("eq", 1000);
+		// #740: before the fix, a 1000 exchange gain/loss deduction was added here
+		cy.window()
+			.its("cur_frm.doc")
+			.should((doc) => {
+				expect(doc.deductions || []).to.have.length(0);
+				expect(doc.unallocated_amount).to.eq(1000);
+			});
+	});
 });

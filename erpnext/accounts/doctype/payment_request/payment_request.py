@@ -172,6 +172,19 @@ class PaymentRequest(Document):
 			self.set_message_from_template()
 
 		self.get_subscription_reference()  # @dokos
+		self.warn_if_invoice_cannot_be_named()  # @dokos
+
+	# @dokos: an invoice made on payment has no naming series when users must always select one
+	def warn_if_invoice_cannot_be_named(self):
+		if self.flags.ignore_permissions or not self.make_sales_invoice:
+			return
+
+		if self.reference_doctype == "Sales Order" and invoice_has_no_default_naming_series():
+			frappe.msgprint(
+				get_invoice_naming_series_message(),
+				title=_("The invoice will not be created"),
+				indicator="orange",
+			)
 
 	def set_payment_request_type(self):
 		self.payment_request_type = "Inward"
@@ -352,8 +365,11 @@ class PaymentRequest(Document):
 					self.mute_email = True
 
 			if not (self.mute_email or self.flags.mute_email):
-				self.send_email()
-				self.make_communication_entry()
+				if self.email_to:  # @dokos: say why no email leaves instead of failing in the background
+					self.send_email()
+					self.make_communication_entry()
+				else:
+					self.warn_no_recipient()
 
 	def on_submit(self):
 		self.update_reference_advance_payment_status()
@@ -555,6 +571,10 @@ class PaymentRequest(Document):
 			"Sales Order", self.reference_name, ["from_date", "to_date"]
 		)
 		si.allocate_advances_automatically = True
+		# @dokos: explain the missing naming series instead of a bare mandatory field error
+		if invoice_has_no_default_naming_series(si):
+			frappe.throw(get_invoice_naming_series_message(), title=_("The invoice cannot be created"))
+
 		si = si.insert(ignore_permissions=True)
 		si.submit()
 
@@ -1038,6 +1058,15 @@ class PaymentRequest(Document):
 		communication = self.make_communication_entry()  # @dokos
 		return self.send_email(communication)  # @dokos
 
+	def warn_no_recipient(self):  # @dokos
+		frappe.msgprint(
+			_(
+				"The payment link was not emailed because no recipient email address was found. {0} {1} has no default email address: add an email to its primary contact. You can still share the payment link of this request."
+			).format(_(self.party_type or "Customer"), frappe.bold(self.party or "")),
+			title=_("No email address"),
+			indicator="orange",
+		)
+
 	def send_email(self, communication=None):
 		"""send email with payment link"""
 		email_args = {
@@ -1341,6 +1370,36 @@ def make_payment_request(**args: Any):
 	return _make_payment_request(**args)
 
 
+def get_default_recipient(ref_doc, party_type: str | None = None, party: str | None = None) -> str | None:
+	"""@dokos: email address a payment link goes to when the user gives none.
+
+	In this order: the contact of the reference document, the portal user who is paying, the
+	default email address of the party, then the document owner. The owner (and the session
+	user) only count when they are portal users, e.g. a customer who placed an order on the
+	website. A document made by a staff member must not send the customer's payment link (and
+	the payer email given to the gateway) to that staff member.
+	"""
+	if email := ref_doc.get("contact_email"):
+		return email
+
+	if email := _get_portal_user_email(frappe.session.user):
+		return email
+
+	if party_type and party and frappe.get_meta(party_type).has_field("email_id"):
+		if email := frappe.db.get_value(party_type, party, "email_id"):
+			return email
+
+	return _get_portal_user_email(ref_doc.get("owner"))
+
+
+def _get_portal_user_email(user: str | None) -> str | None:  # @dokos
+	if not user or user in ("Administrator", "Guest"):
+		return None
+
+	user_type, email = frappe.db.get_value("User", user, ["user_type", "email"]) or (None, None)
+	return email if user_type and user_type != "System User" else None
+
+
 def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 	"""@dokos: ``ignore_permissions`` is deliberately absent from the whitelisted wrapper above,
 	which strips it from anything a request sends.
@@ -1470,9 +1529,9 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			pr.save()
 
 	else:
-		email_to = args.recipient_id or ref_doc.get("contact_email") or ref_doc.owner  # @dokos
-		if email_to in ["Administrator", "Guest"]:  # @dokos
-			email_to = None  # @dokos
+		email_to = args.recipient_id or get_default_recipient(  # @dokos
+			ref_doc, args.get("party_type") or "Customer", args.get("party") or ref_doc.get("customer")
+		)
 
 		bank_account = (
 			get_party_bank_account(args.get("party_type"), args.get("party"))
@@ -2146,7 +2205,7 @@ def get_payment_request_context(reference_doctype: str, reference_name: str):  #
 		"currency": ref_doc.currency,
 		"amount_due": amount_due,
 		"party_name": ref_doc.get("customer_name") or ref_doc.get("customer"),
-		"email_to": ref_doc.get("contact_email"),
+		"email_to": get_default_recipient(ref_doc, "Customer", ref_doc.get("customer")),  # @dokos
 		"default_payment_gateway": gateway.get("payment_gateway"),
 		"has_schedules": bool(available_schedules) and bool(fetch_schedules),
 		"default_print_format": frappe.get_meta(target_doctype).default_print_format or "Standard",
@@ -2488,3 +2547,22 @@ def get_existing_payment_references(reference_name):
 	).run(as_dict=True)
 
 	return result
+
+
+# @dokos
+def invoice_has_no_default_naming_series(invoice: Document | None = None) -> bool:
+	"""True when a new Sales Invoice gets no naming series, as with "User must always select"."""
+	invoice = invoice or frappe.new_doc("Sales Invoice")
+	return invoice.meta.has_field("naming_series") and not invoice.get("naming_series")
+
+
+# @dokos
+def get_invoice_naming_series_message() -> str:
+	return _(
+		"Sales invoices are created automatically when the payment is received, but the {0} naming series has no default value because the option {1} is enabled in {2}. Disable this option for {0}, or disable {3} on this payment request."
+	).format(
+		_("Sales Invoice"),
+		frappe.bold(_("User must always select")),
+		frappe.bold(_("Document Naming Settings")),
+		frappe.bold(_("Make Sales Invoice")),
+	)

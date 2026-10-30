@@ -13323,3 +13323,61 @@ class TestDokosPort63049(ERPNextTestSuite):
 		params = inspect.signature(inspect.unwrap(bom)).parameters
 		untyped = [name for name, p in params.items() if p.annotation is inspect.Parameter.empty]
 		self.assertEqual(untyped, [])
+
+
+class TestDokosPartySpecificItemAccess(ERPNextTestSuite):
+	"""@dokos (#741): the Customer / Supplier / Item / Item Group / Brand forms build two
+	dokos-only panels on refresh: item restrictions (Party Specific Item) and the pricing
+	dashboard (``get_item_prices``, read on Item Price). Users without read on these doctypes
+	got a "Not permitted" dialog each time they opened a form.
+
+	Sales and purchase roles can now read the restrictions (managers can also edit them), and
+	the forms hide a panel the user cannot read. A port that re-imports upstream's permissions
+	array (System Manager only) or the upstream form scripts brings the dialog back."""
+
+	FORMS = {
+		"buying/doctype/supplier/supplier.js": True,
+		"selling/doctype/customer/customer.js": True,
+		"stock/doctype/item/item.js": True,
+		"setup/doctype/brand/brand.js": False,
+		"setup/doctype/item_group/item_group.js": False,
+	}
+
+	def _read(self, relative_path: str) -> str:
+		return Path(frappe.get_app_path("erpnext", *relative_path.split("/"))).read_text()
+
+	def _permissions(self) -> dict:
+		path = "selling/doctype/party_specific_item/party_specific_item.json"
+		rows = json.loads(self._read(path))["permissions"]
+		return {(row["role"], row.get("permlevel", 0)): row for row in rows}
+
+	def test_sales_and_purchase_managers_can_edit_restrictions(self):
+		permissions = self._permissions()
+		for role in ("Sales Manager", "Purchase Manager", "Sales Master Manager", "Purchase Master Manager"):
+			row = permissions.get((role, 0))
+			self.assertIsNotNone(row, f"{role} lost access to Party Specific Item")
+			for right in ("read", "write", "create", "delete"):
+				self.assertEqual(row.get(right), 1, f"{role} lost {right} on Party Specific Item")
+
+	def test_sales_and_purchase_users_only_read_restrictions(self):
+		permissions = self._permissions()
+		for role in ("Sales User", "Purchase User"):
+			row = permissions.get((role, 0))
+			self.assertIsNotNone(row, f"{role} lost read on Party Specific Item")
+			self.assertEqual(row.get("read"), 1)
+			for right in ("write", "create", "delete"):
+				self.assertFalse(row.get(right), f"{role} must not get {right} on Party Specific Item")
+
+	def test_forms_hide_panels_the_user_cannot_read(self):
+		for path, has_pricing in self.FORMS.items():
+			source = self._read(path)
+			self.assertIn('frappe.model.can_read("Party Specific Item")', source, path)
+			if has_pricing:
+				self.assertIn('frappe.model.can_read("Item Price")', source, path)
+
+	def test_panels_check_permissions_before_loading(self):
+		manager = self._read("public/js/utils/party_item_manager.js")
+		for check in ("can_read(this.doctype)", "can_create(this.doctype)", "can_delete(this.doctype)"):
+			self.assertIn(check, manager)
+		dashboard = self._read("public/js/utils/item_pricing_dashboard.js")
+		self.assertIn('frappe.model.can_read("Item Price")', dashboard)
