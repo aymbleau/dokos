@@ -13247,7 +13247,9 @@ class TestDokosPurchaseOrderAnalysisStatus(ERPNextTestSuite):
 	def test_status_is_translated_after_closed_check(self):
 		from erpnext.buying.report.purchase_order_analysis import purchase_order_analysis as report
 
-		row = frappe._dict(status="Closed", qty=10, billed_qty=4, billed_amount=40, pending_amount=60, pending_qty=6)
+		row = frappe._dict(
+			status="Closed", qty=10, billed_qty=4, billed_amount=40, pending_amount=60, pending_qty=6
+		)
 		with patch.object(report, "_", lambda text: f"tr:{text}"):
 			data, _chart = report.prepare_data([row], frappe._dict())
 
