@@ -21,6 +21,7 @@ erpnext.accounts.SalesInvoiceController = class SalesInvoiceController extends (
 		this.frm.make_methods = {
 			Dunning: this.make_dunning.bind(this),
 			"Invoice Discounting": this.make_invoice_discounting.bind(this),
+			"Journal Entry": this.make_journal_entry_against_invoice.bind(this), // @dokos
 		};
 	}
 	company() {

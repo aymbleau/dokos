@@ -16,6 +16,9 @@ erpnext.accounts.PurchaseInvoice = class PurchaseInvoice extends erpnext.buying.
 		this.setup_accounting_dimension_triggers();
 		this.setup_posting_date_time_check();
 		super.setup(doc);
+		this.frm.make_methods = {
+			"Journal Entry": this.make_journal_entry_against_invoice.bind(this), // @dokos
+		};
 
 		// formatter for purchase invoice item
 		if (this.frm.doc.update_stock) {

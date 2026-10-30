@@ -2841,6 +2841,22 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 		});
 	}
 
+	make_journal_entry_against_invoice() {
+		// @dokos: used by the "+" button of the form dashboard: map the invoice instead of opening a blank entry
+		if (this.frm.doc.docstatus !== 1) {
+			return frappe.new_doc("Journal Entry");
+		}
+		return frappe.call({
+			method: "erpnext.accounts.doctype.journal_entry.journal_entry.get_payment_entry_against_invoice",
+			args: { dt: this.frm.doc.doctype, dn: this.frm.doc.name },
+			callback: (r) => {
+				if (r.exc) return;
+				const doclist = frappe.model.sync(r.message);
+				frappe.set_route("Form", doclist[0].doctype, doclist[0].name);
+			},
+		});
+	}
+
 	prompt_user_for_reference_date() {
 		let me = this;
 		frappe.prompt(
