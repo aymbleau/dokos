@@ -109,79 +109,104 @@ Down payments (acompte)
 - Exclude down-payments from dashboard total                -> covered by down_payment outstanding tests
 - PI DP item expense routed to party payable account         -> HERE (TestDokosPurchaseInvoiceExpenseAccount)
 - Invoice creation assistant (SI/PI onload -> display_setup_options) survives the empty
-  row auto-created for the mandatory `items` table, ignores comment/title rows with no
-  item_code, and only offers Down Payment Invoice when a filled order-bound line exists
-                                                -> HERE (TestDokosInvoiceCreationAssistant)
+  row auto-created for the mandatory `items` table, and only offers Down Payment Invoice
+  when a filled order-bound line exists      -> HERE (TestDokosInvoiceCreationAssistant)
+- JournalEntry.validate flags rows against a down-payment invoice as advances (marker-less
+  call; PR #59871 overwrote it with ensure_supplier_is_not_blocked())
+                                             -> HERE (TestDokosJournalEntryDownPaymentAdvance)
+- update_against_document_in_jv skips down-payment advances (they are knocked off by
+  DownPaymentService on the final invoice; reconciling them too double-books the advance).
+  The skip carries no marker, and PR #57839 overwrote its `down_payment = ...` assignment
+  while keeping the `if not down_payment:` call site -> F821 on every invoice submitted
+  with an allocated advance                  -> HERE (TestDokosAdvanceReconciliationSkipsDownPayments)
 
-Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extracted services/)
-- Split co-product rows share their BOM allocation without shadowing fork methods -> HERE (TestDokosSplitCoProductCost)
-- purpose_cls resolved in __init__, not only via __setattr__            -> HERE (TestDokosStockEntryPurposeClass)
-- transfer-based backflush split per material over the entries that consumed it
-  (upstream #63123 ported into stock_entry_handler/manufacturing.py, not the monolith)
-                                                -> test_work_order (test_material_consumption_in_stages)
-- no upstream pre-refactor copy of get_items / set_serial_batch_from_reserved_entry
-  re-inserted below the fork's dispatching methods (a port's bad three-way merge
-  shadows them: Python binds the last definition)                       -> HERE (TestDokosStockEntryHandlerNotShadowed)
-- work_order.py's function-local handler imports (make_stock_return_entry ->
-  ManufactureStockEntry) still resolve after a port (MR !13426)          -> HERE (TestDokosStockEntryHandlerNotShadowed)
-- process-loss derivation kept in sync between StockEntry.set_process_loss_qty
-  (validate) and BaseManufactureStockEntry.set_process_loss_qty (Get Items) -> HERE
-  (TestDokosStockEntryProcessLoss)
-- warehouse / work-order validation belongs to the handlers only: StockEntry itself
-  must define neither validate_warehouse nor validate_work_order, and
-  validate_difference_account delegates to StockEntryDetail.validate_expense_account
-                                                                        -> HERE
-  (TestDokosStockEntryValidationOwnership)
-- outward bundle auto-creation belongs to StockEntrySABB only, and hands the batch qty
-  picked by earlier rows (already_picked_batches) to later rows       -> HERE
-  (TestDokosStockEntryOutwardBundle)
-- the Add-to-Transit target-warehouse check is wired into the transfer handler's
-  validate_warehouse(), not stranded on the controller                  -> HERE
-  (TestDokosStockEntryValidationOwnership)
-- get_basic_rate_for_repacked_items (fork cost split) still returns the per-unit rate, and
-  the #62502 outgoing-entry read check sits in set_items_for_stock_in: the port pasted the
-  hunk over that function's return (MR !13985)                          -> HERE
-  (TestDokosStockEntryStockInPermissionPort)
-- work order update on Manufacture lives on ManufactureStockEntry, not a re-added
-  StockEntry.update_work_order monolith (StockEntry.pro_doc kept), and refreshes
-  planned qty after update_status (upstream #59423)                     -> HERE
-  (TestDokosStockEntryWorkOrderUpdate)
-- the alternative-item split of raw materials (upstream #60091) lives in
-  stock_entry_handler.manufacturing, not on a re-added StockEntry monolith, and
-  WorkOrder.add_additional_items still saves the submitted work order   -> HERE
-  (TestDokosStockEntryAlternativeItemSplit)
-- a Manufacture entry for a batch work order whose batches are used up
-  still gets its finished good row: the fix (upstream #62461) lives in
-  stock_entry_handler.manufacturing, not on a re-added StockEntry monolith -> HERE
-  (TestDokosStockEntryBatchwiseFinishedGood)
-- manual secondary-item rates on Manufacture / job-card semi-FG entries read
-  BOM Secondary Item.base_cost (company currency) in stock_entry_handler.manufacturing;
-  upstream #64096 was pasted into the StockEntry monolith and broke compilation (MR !14699)
-                                -> test_stock_entry (test_manual_secondary_item_of_foreign_*)
-- the reserved serial/batch lookup for inward returns/deliveries
-  (get_serial_nos_and_batches_from_sres) exists twice: on
-  SubcontractingInwardController (validation) and on StockEntrySABB (builds the
-  bundle); both sum only the pending batch qty across reservations (upstream
-  #60482 landed in the controller copy only)                           -> HERE
-  (TestDokosInwardReservedBatchQty)
-- the controller keeps the whitelisted get_stock_and_rate behind the
-  "Update Rate and Availability" button; StockEntryDetail owns the
-  Subcontracting Delivery / Return expense-account rule, and the reserved
-  serial/batch lookup used by StockEntrySABB (get_reserved_materials) lives in
-  stock_reservation_entry (upstream #60457 / MR !13384 pasted upstream's
-  StockEntry.validate_item body over them)                            -> HERE
-  (TestDokosStockEntrySubcontractingReturnPort)
-- the Send to Subcontractor transfer limit (upstream #60456) lives on
-  SendToSubcontractorStockEntry: supplied / returned qty is counted over the whole
-  order per requirement (original item or item) and rows of the same entry add up,
-  in stock UOM (the handler runs before set_transfer_qty)               -> HERE
-  (TestDokosSendToSubcontractorTransferLimit)
+Bank statement import (CSV + OFX)
+- create_bank_entries keeps upload_type param (CSV/OFX dispatch) -> HERE (TestDokosBankStatementUpload)
+- get_csv_header_mapping helper + get_header_mapping dispatch    -> HERE (TestDokosBankStatementUpload)
+- duplicates counter initialized in create_bank_entries          -> HERE (TestDokosBankStatementUpload)
+- Plaid automatic_synchronization keeps cint() on the settings flags (ft-pr-59964 dropped the
+  cint import under the call site)                                 -> HERE (TestDokosPlaidAutomaticSync)
+- start_import publishes data_import_refresh to the importing user's room, not only the doc
+  room (the list view listens too; MR !14092 / PR #62733 dropped user=)
+                                                                   -> HERE (TestDokosBankStatementImportRefreshRoom)
+- bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
+- get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
+- upload_ofx_bank_statement stays whitelisted (BankTransactionImporter.vue OFX path; PR #59100
+  re-imported upstream's dead upload_bank_statement over it)     -> HERE (TestDokosPermissionScopingPort)
 
-Subcontracting Inward Order -> Stock Entry mappers (v5-dev carries the upstream
-type -> secondary_item_type rename; PR#57120 is a backport from a branch predating it)
-- every field written onto / read off the mapped Stock Entry rows exists in the
-  DocType JSON on disk (not in the site's meta cache)                     -> HERE
-  (TestDokosSubcontractingInwardOrderMapperFields)
+- Bank transaction test fixtures follow Dokos' debit/credit sign convention: the "Bio" row
+  (109080, paid by a POS sales invoice) is a deposit, the "Herr G" rows (1200/1700, paid to a
+  supplier) are withdrawals, and every row carries company="_Test Company" (commits
+  cf6c62676d7 / 7c3aa78da15). A mis-offset paste while porting upstream PR #58542 reverted
+  the Bio row; the -Xtheirs port of upstream PR #61103 (per-test fixtures through
+  add_transaction) reverted all of them and left test_cancel_restores_unreconciled_amount
+  reading fixtures setUp no longer creates                                    -> inline
+  # @dokos in accounts/doctype/bank_transaction/test_bank_transaction.py (add_transaction,
+  add_herr_g_payment, test_already_reconciled, test_clear_sales_invoice)
+- get_pe_matching_query compares the matched amount field against
+  abs(transaction.unallocated_amount), not the signed value (a withdrawal-side transaction
+  can carry a negative unallocated_amount) (MR !11716, ft-pr-57740, upstream #57740) -> HERE
+  (TestDokosBankReconciliationUnallocatedAmountSign)
+- get_pe_matching_query ranks, filters and *displays* the amount that reaches this bank
+  account: received_amount_after_tax when the bank account is paid_to, paid_amount_after_tax
+  when it is paid_from (commit cca0f2cc033, MR !11716). Fork-only and untagged until MR !11884
+                                                            -> HERE
+  (TestDokosBankReconciliationBankSideAmount)
+- test_bank_reconciliation_tool.py keeps get_mode_of_payment_fee_account imported (used by its
+  own @dokos test below), and keeps the three fork-owned test methods a wholesale re-import of
+  the upstream test file deletes (MR !11884 / ft-pr-58688 dropped both imports and both
+  bank-side-amount tests; MR !11964 / ft-pr-59144 ate test_get_mode_of_payment_fee_account)
+                                                            -> HERE
+  (TestDokosBankReconciliationTestModuleIntegrity)
+- Bank Reconciliation Statement report keeps get_section_header_row and the frappe
+  query_builder import (sectioned dokos report; MR !12436 / ft-pr-60024 resolved on upstream's
+  flat report and deleted both while their call sites stayed; MR !13631 / ft-pr-61266 resolved
+  -Xtheirs on upstream's flat section 1, dropping outstanding_entries -> NameError in execute)
+                                                            -> HERE
+  (TestDokosBankReconciliationStatementSections)
+
+Multi-currency FX convergence port (PR #59144, MR !11964)
+- preview_payment_entry and get_mode_of_payment_fee_account stay whitelisted: the /banking SPA
+  (RecordPaymentModalContent) calls both, and the desk Bank Reconciliation page imports the
+  second at module level, so dropping them makes that page unimportable
+                                                            -> HERE (TestDokosBankReconciliationForkEndpoints)
+- preview_payment_entry runs the same FX helper as create_payment_entry_and_reconcile, so the
+  rates and difference /banking shows are the ones that get saved
+                                                            -> HERE (TestDokosBankReconciliationForkEndpoints)
+- set_multi_currency_amounts resolves a real rate on BOTH legs when the party and bank accounts
+  share a foreign currency that still differs from the company currency -- the case the fork's
+  superseded reset_multicurrency_exchange_rates owned -- and leaves a half-filled preview
+  document alone                                            -> HERE
+  (TestDokosBankReconciliationSharedForeignCurrency)
+- PaymentEntry.update_unreconciled_amount settles each leg in its OWN currency: paid_from with
+  paid_amount, paid_to with received_amount. Using paid_amount on both under-states a
+  multi-currency Receive and Bank Transaction then rejects the bank-side allocation
+                                                            -> HERE (TestDokosPaymentEntryUnreconciledLegs)
+- The cash leg of an Internal Transfer (cash deposit / withdrawal) is never unreconciled: a
+  Cash account has no bank statement (dokos/dokos#560)      -> HERE (TestDokosPaymentEntryUnreconciledLegs)
+
+Whitelisted-method permission scoping port (PR #59100, MR !11904)
+- pos_invoice.get_stock_availability keeps the product_bundle param -> HERE (TestDokosPermissionScopingPort)
+- selling_controller imports GROSS_PROFIT_CALCULATION_RULES / MANUAL_COST_PRICE_RULE
+  (dropped again by the UOM-restriction port, PR #59754, MR !12308)
+                                                            -> HERE (TestDokosPermissionScopingPort)
+- get_bin_details / _get_bin_details return {} for an empty item_code (untagged until MR !11904;
+  in-process callers moved to _get_bin_details by upstream #61869, MR !13833)
+                                                            -> HERE (TestDokosPermissionScopingPort)
+- rename_tool.get_doctypes sorts by the translated label    -> HERE (TestDokosPermissionScopingPort)
+- item.get_item_prices keeps the dokos routing/price_lists shape; the port's record-level
+  scoping is applied as get_match_conditions_qb criteria    -> HERE (TestDokosItemPricingDashboard)
+- journal_entry.get_default_bank_cash_account skips its new Company/Account checks under
+  frappe.flags.ignore_permissions (payments#29: Payment Request.set_as_paid runs as the gateway
+  webhook user)                                              -> HERE (TestDokosPermissionScopingPort)
+  + behavioural in payment_request/test_payment_request.py
+- shipping_rule.add_tax_on_shipping reads its Item Tax Template directly: get_taxes_and_charges
+  only accepts Sales/Purchase Taxes and Charges Templates    -> HERE (TestDokosPermissionScopingPort)
+  + behavioural in shipping_rule/test_shipping_rule.py (test_with_taxes_on_shipping)
+- CRMActivities skips get_open_activities on an unsaved form (record-level check -> "not
+  found" dialog over new Customer/Supplier/Lead/Opportunity/Prospect forms)
+                                                            -> HERE (TestDokosPermissionScopingPort)
+  + inline // @dokos in public/js/utils/crm_activities.js; cypress/integration/customer.js
 
 CRM / i18n
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
