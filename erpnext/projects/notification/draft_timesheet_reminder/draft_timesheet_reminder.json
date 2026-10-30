@@ -1,0 +1,32 @@
+{
+ "attach_print": 0,
+ "channel": "System Notification",
+ "condition": "doc.docstatus == 0 and doc.employee",
+ "condition_type": "Python",
+ "creation": "2026-10-30 12:00:00.000000",
+ "date_changed": "creation",
+ "days_in_advance": 8,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Timesheet",
+ "enabled": 1,
+ "event": "Days After",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "{# @dokos: reminder of the draft timesheets (dokos/dokos#466) #}\n<p>{{ _(\"Your timesheet {0} has been a draft since {1}. Complete it and submit it.\").format(frappe.utils.get_link_to_form(\"Timesheet\", doc.name), frappe.utils.format_date(doc.creation)) }}</p>\n",
+ "message_type": "HTML",
+ "minutes_offset": 0,
+ "modified": "2026-10-30 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Projects",
+ "name": "Draft Timesheet Reminder",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_document_field": "user"
+  }
+ ],
+ "send_system_notification": 0,
+ "send_to_all_assignees": 0,
+ "subject": "{{ _(\"Your timesheet {0} is still a draft\").format(doc.name) }}"
+}
