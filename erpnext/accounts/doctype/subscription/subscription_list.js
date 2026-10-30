@@ -18,6 +18,9 @@ frappe.listview_settings["Subscription"] = {
 			return [__("Payable", null, "Subscription"), "orange", "status,=,Payable"];
 		} else if (doc.status === "Draft invoices") {
 			return [__("Draft invoices"), "orange", "status,=,Draft invoices"];
+		} else if (doc.status === "Refunded") {
+			// @dokos
+			return [__("Refunded"), "grey", "status,=,Refunded"]; // @dokos
 		}
 	},
 };

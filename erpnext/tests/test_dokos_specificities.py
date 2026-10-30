@@ -331,6 +331,8 @@ Subscription
   port, MR !13877)                                          -> HERE (TestDokosSubscriptionEngine)
 - test_subscription.py keeps the fork-owned cancellation/proration tests (PR #61493 port
   overwrote three)                                          -> HERE (TestDokosSubscriptionTestModuleIntegrity)
+- "Refunded" status on the dokos status set, no upstream refresh_subscription_status
+  (PR #55617 salvage, dokos/dokos#667)                      -> HERE (TestDokosSubscriptionRefundedStatus)
 - Item.validate_subscription_prices kept at the Item controller tail (PR #59573 port pasted
   the new serial/batch activation validator over it, MR !12175) -> HERE (TestDokosItemSubscriptionPrices)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
@@ -1542,6 +1544,7 @@ from erpnext.tests.dokos_specificities.subscriptions import (
 	TestDokosSubscriptionMapping,
 	TestDokosSubscriptionPlanModel,
 	TestDokosSubscriptionPlanTestModule,
+	TestDokosSubscriptionRefundedStatus,
 	TestDokosSubscriptionTestModuleIntegrity,
 )
 from erpnext.tests.dokos_specificities.suppliers import TestDokosSupplierScorecardRefresh

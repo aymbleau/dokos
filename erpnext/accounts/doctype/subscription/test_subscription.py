@@ -1509,6 +1509,69 @@ class TestSubscription(ERPNextTestSuite):
 		)
 		self.assertTrue(get_payment_request_context("Subscription", subscription.name)["eligible"])
 
+	# @dokos: Refunded status (salvaged from upstream frappe/erpnext#55617, dokos/dokos#667)
+	def make_invoiced_subscription(self) -> Subscription:
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+			}
+		)
+		subscription.process()
+		subscription.reload()
+		return subscription
+
+	def credit_invoice(self, invoice: str, ratio: float = 1.0) -> None:
+		from erpnext.controllers.sales_and_purchase_return import make_return_doc
+
+		credit_note = make_return_doc("Sales Invoice", invoice)
+		for item in credit_note.items:
+			item.rate = flt(item.rate * ratio)
+		credit_note.save()
+		credit_note.submit()
+
+	def test_fully_credited_invoice_sets_the_subscription_refunded(self):
+		subscription = self.make_invoiced_subscription()
+		self.assertNotEqual(subscription.status, "Refunded")
+
+		self.credit_invoice(subscription.get_state_value("sales_invoice"))
+
+		subscription.reload()
+		self.assertEqual(subscription.status, "Refunded")
+
+		# the next run keeps it: nothing is left to bill in the current period
+		subscription.process()
+		subscription.reload()
+		self.assertEqual(subscription.status, "Refunded")
+
+	def test_partly_credited_invoice_keeps_the_subscription_unpaid(self):
+		subscription = self.make_invoiced_subscription()
+
+		self.credit_invoice(subscription.get_state_value("sales_invoice"), ratio=0.5)
+
+		subscription.reload()
+		self.assertIn(subscription.status, ("Unpaid", "Payable"))
+
+	def test_one_credited_invoice_out_of_two_keeps_the_subscription_unpaid(self):
+		subscription = self.make_invoiced_subscription()
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, 1)
+		subscription.process()
+		subscription.reload()
+		invoices = frappe.get_all(
+			"Sales Invoice",
+			filters={"subscription": subscription.name, "is_return": 0, "docstatus": 1},
+			order_by="from_date asc",
+			pluck="name",
+		)
+		self.assertEqual(len(invoices), 2)
+
+		self.credit_invoice(invoices[0])
+
+		subscription.reload()
+		self.assertIn(subscription.status, ("Unpaid", "Payable"))
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the

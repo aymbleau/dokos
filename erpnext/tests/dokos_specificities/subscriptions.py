@@ -359,3 +359,33 @@ class TestDokosSubscriptionTestModuleIntegrity(ERPNextTestSuite):
 				hasattr(TestSubscription, name),
 				f"@dokos {name} was dropped from test_subscription.py by an upstream port",
 			)
+
+
+class TestDokosSubscriptionRefundedStatus(ERPNextTestSuite):
+	"""@dokos: the "Refunded" status was salvaged from upstream PR #55617 (MR !9873, closed) onto
+	the dokos status hierarchy (dokos/dokos#667). The upstream port swapped the whole status set
+	and added a ``refresh_subscription_status`` call to the invoices. Dokos recomputes the status
+	through ``SalesInvoice.set_status`` -> ``Subscription.update_outstanding`` instead."""
+
+	def test_refunded_is_an_extra_dokos_status(self):
+		import json
+
+		path = frappe.get_app_path("erpnext", "accounts", "doctype", "subscription", "subscription.json")
+		with open(path) as f:
+			fields = json.load(f)["fields"]
+		options = next(field for field in fields if field["fieldname"] == "status")["options"].split("\n")
+		for status in ("Refunded", "Billable", "Payable", "Draft invoices", "Cancelled and billable"):
+			self.assertIn(status, options, f"Subscription status {status} missing")
+
+	def test_state_manager_detects_refunds(self):
+		from erpnext.accounts.doctype.subscription.subscription_state_manager import (
+			SubscriptionStateManager,
+		)
+
+		for name in ("is_refunded", "is_fully_credited"):
+			self.assertTrue(callable(getattr(SubscriptionStateManager, name, None)))
+
+	def test_invoices_do_not_call_upstream_status_refresh(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+
+		self.assertFalse(hasattr(SalesInvoice, "refresh_subscription_status"))
