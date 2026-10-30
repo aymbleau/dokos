@@ -298,10 +298,17 @@ class TestBOM(ERPNextTestSuite):
 		# update cost of all BOMs based on latest valuation rate
 		update_cost_in_all_boms_in_test()
 
-		# check if new valuation rate updated in all BOMs
+		# check if new valuation rate updated in the BOM read above
+		# @dokos: other BOMs of the suite hold "_Test Item 2" too, in other currencies, companies
+		# or costing rules, so their rates can't be asserted against this valuation.
 		for d in frappe.get_all(
 			"BOM Item",
-			filters={"item_code": "_Test Item 2", "docstatus": 1, "parenttype": "BOM"},
+			filters={
+				"parent": "BOM-_Test Item Home Desktop Manufactured-001",
+				"item_code": "_Test Item 2",
+				"docstatus": 1,
+				"parenttype": "BOM",
+			},
 			fields=["base_rate"],
 		):
 			self.assertEqual(d.base_rate, rm_base_rate + 10)
@@ -399,20 +406,21 @@ class TestBOM(ERPNextTestSuite):
 
 	@timeout
 	def test_bom_cost_multi_uom_based_on_valuation_rate(self):
+		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse  # @dokos
+
 		bom = frappe.copy_doc(self.globalTestRecords["BOM"][2])
 		for item in bom.items:
 			item.set_rate_of_sub_assembly_item_based_on_bom = 0
 		bom.rm_cost_as_per = "Valuation Rate"
 		bom.items[0].uom = "_Test UOM 1"
 		bom.items[0].conversion_factor = 6
+		# @dokos: read the valuation from a warehouse only this test stocks. The company-wide
+		# average also counts stock other tests leave in the shared warehouses (19.96 != 20).
+		warehouse = create_warehouse(f"_Test BOM Valuation {frappe.generate_hash(length=6)}")
+		bom.items[0].source_warehouse = warehouse
 		bom.insert()
 
-		reset_item_valuation_rate(
-			item_code="_Test Item",
-			warehouse_list=frappe.get_all("Warehouse", {"is_group": 0, "company": bom.company}, pluck="name"),
-			qty=200,
-			rate=200,
-		)
+		reset_item_valuation_rate(item_code="_Test Item", warehouse_list=warehouse, qty=200, rate=200)
 
 		bom.update_cost()
 

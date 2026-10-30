@@ -528,6 +528,7 @@ Accounts/payments Postgres port (PR #56057)
 
 Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 - TestUnreconcilePayment.create_sales_invoice do_not_save passthrough -> HERE (TestDokosUnreconcileTestHelper)
+- ERPNextTestSuite.tearDown clears frappe.flags.current_date (midnight rollover) -> HERE (TestDokosTestSuiteClearsPinnedDate)
 - test_asset module-level helpers stay defined (PR #59901 replaced
   set_mandatory_dimension_default_for_other_company, F821) -> HERE (TestDokosAssetTestHelpersResolve)
 - test_company keeps clear_france_regional_settings import + tearDown call (PR #56070 SDBNB port) -> HERE (TestDokosCompanyFranceRegionalReset)
@@ -1397,6 +1398,7 @@ from erpnext.tests.dokos_specificities.infra import (
 	TestDokosCompanyTestRecordsPinChart,
 	TestDokosFinancialRatiosTestSetup,
 	TestDokosForkSkippedUpstreamTests,
+	TestDokosTestSuiteClearsPinnedDate,
 	TestDokosUnreconcileTestHelper,
 )
 from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalEntryLedgerUX
