@@ -176,7 +176,7 @@ def item_query(
 	searchfield: str,
 	start: int,
 	page_len: int,
-	filters: dict | list | str | None,
+	filters: dict | list | str | None = None,  # @dokos: optional (c2a348cda8a)
 	as_dict: bool = False,
 ):
 	"""
@@ -340,7 +340,9 @@ def subcontracted_item_query(
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def bom(doctype, txt, searchfield, start, page_len, filters):
+def bom(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict | str | None = None
+):  # @dokos: typed, untyped whitelisted methods are rejected (require_type_annotated_api_methods)
 	doctype = "BOM"
 	conditions = []
 	fields = get_fields(doctype, ["name", "item"])
