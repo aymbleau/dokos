@@ -10,7 +10,10 @@ from frappe.query_builder import Tuple
 from frappe.query_builder.functions import Abs, Max, Sum
 from frappe.utils import flt, fmt_money, formatdate, get_timespan_date_range, getdate, nowdate
 
-from erpnext.accounts.doctype.bank_account.bank_account import BankAccount
+from erpnext.accounts.doctype.bank_account.bank_account import (
+	BankAccount,
+	get_bank_account_gl_account,  # @dokos
+)
 from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 from erpnext.controllers.status_updater import StatusUpdater
 
@@ -303,7 +306,7 @@ class BankTransaction(StatusUpdater):
 		payment_entry_docs = [(pe.payment_document, pe.payment_entry) for pe in self.payment_entries]
 		pe_bt_allocations = get_total_allocated_amount(payment_entry_docs)
 		gl_entries = get_related_bank_gl_entries(payment_entry_docs)
-		gl_bank_account = frappe.db.get_value("Bank Account", self.bank_account, "account")
+		gl_bank_account = get_bank_account_gl_account(self.bank_account)  # @dokos
 
 		for payment_entry in list(self.payment_entries):
 			if payment_entry.allocated_amount != 0:
@@ -598,6 +601,10 @@ class BankTransaction(StatusUpdater):
 	def check_bank_account_head(self):
 		if not self.bank_account_head:
 			self.bank_account_head = frappe.db.get_value("Bank Account", self.bank_account, "account")
+
+		# @dokos: a transaction can only be reconciled if its bank account is linked to a ledger account
+		if not self.bank_account_head and self.bank_account and self.payment_entries:
+			get_bank_account_gl_account(self.bank_account)
 
 	def on_recurring(self, reference_doc, auto_repeat_doc):
 		self.date = auto_repeat_doc.next_schedule_date

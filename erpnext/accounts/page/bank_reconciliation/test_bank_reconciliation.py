@@ -90,6 +90,32 @@ class TestBankReconciliation(ERPNextTestSuite):
 		payment_entry = bt.payment_entries[0].payment_entry
 		self.assertEqual(frappe.db.get_value("Payment Entry", payment_entry, "department"), department)
 
+	def test_bank_account_without_ledger_account_gives_a_clear_error(self):
+		# @dokos: an old bank account with no linked ledger account must not crash the reconciliation
+		bank_account = frappe.get_doc(
+			{
+				"doctype": "Bank Account",
+				"account_name": "_Test Old Bank Account " + frappe.generate_hash(length=8),
+				"bank": self.bank,
+			}
+		).insert()
+		self.bank_account = bank_account.name
+		si = self.create_sales_invoice("_Test Customer", 100)
+		bt = self.create_bank_transaction(100).submit()
+
+		with self.assertRaisesRegex(frappe.ValidationError, "not linked to a company account"):
+			BankReconciliation(
+				[{"name": bt.name, "unallocated_amount": 100, "amount": 100}],
+				[si.as_dict()],
+			).reconcile()
+
+		self.assertFalse(frappe.db.exists("Payment Reference", {"reference_name": si.name}))
+
+		bt.reload()
+		bt.append("payment_entries", {"payment_document": "Sales Invoice", "payment_entry": si.name})
+		with self.assertRaisesRegex(frappe.ValidationError, "not linked to a company account"):
+			bt.save()
+
 	def test_dimensions_are_copied_only_when_all_references_agree(self):
 		# @dokos
 		from erpnext.accounts.doctype.payment_entry.payment_entry import (
