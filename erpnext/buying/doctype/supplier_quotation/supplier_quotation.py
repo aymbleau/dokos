@@ -412,9 +412,8 @@ def set_expired_status():
 		frappe.qb.update(supplier_quotation)
 		.set(supplier_quotation.status, "Expired")
 		.where(
-			# @dokos: only submitted quotations expire, drafts keep their status (f5d25b7ed80)
 			(supplier_quotation.docstatus == 1)
-			& (supplier_quotation.status.notin(["Cancelled", "Stopped", "Expired"]))
+			& (supplier_quotation.status.notin(["Expired", "Stopped"]))
 			& (supplier_quotation.valid_till < nowdate())
 			& ExistsCriterion(purchase_order_against_quotation).negate()
 		)
