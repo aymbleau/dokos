@@ -1508,7 +1508,8 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				cancel_old_payment_requests(ref_doc.doctype, ref_doc.name)
 		elif not selected_payment_schedules:
 			grand_total = validate_and_calculate_grand_total(grand_total, existing_payment_request_amount)
-	draft_payment_request = frappe.db.get_value(
+	# a portal payer must not pay through a draft prepared by staff
+	draft_payment_request = not is_portal_payment and frappe.db.get_value(
 		"Payment Request",
 		{"reference_doctype": ref_doc.doctype, "reference_name": ref_doc.name, "docstatus": 0},
 	)
@@ -1623,10 +1624,7 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			pr.flags.ignore_permissions = ignore_permissions or portal_checkout  # @dokos
 			pr.submit()
 
-	if args.order_type == "Shopping Cart" and not args.return_doc:
-		pr.set_payment_url()
-		if not frappe.in_test:
-			frappe.db.commit()
+	if args.order_type == "Shopping Cart":
 		frappe.local.response["type"] = "redirect"
 		frappe.local.response["location"] = pr.payment_url
 
