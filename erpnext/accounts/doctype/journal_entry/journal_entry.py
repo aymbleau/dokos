@@ -618,6 +618,10 @@ class JournalEntry(AccountsController):
 		if self.system_generated_gain_loss():
 			return
 
+		# @dokos: a reversal row cancels the matching row of the reversed entry, in either direction
+		if self.reversal_of and row.reference_name == self.reversal_of:
+			return
+
 		account_root_type = frappe.get_cached_value("Account", row.account, "root_type")
 		if account_root_type == "Asset" and flt(row.debit) > 0:
 			frappe.throw(
