@@ -197,6 +197,24 @@ class SupplierQuotation(BuyingController):
 	def is_partially_ordered(self):
 		return self.get_ordered_status() == "Partially Ordered"
 
+	def get_ordered_status(self):
+		ordered_items = get_ordered_items(self.name)
+
+		if not ordered_items:
+			return "Submitted"
+
+		for row in self.items:
+			if row.name not in ordered_items or row.stock_qty > ordered_items[row.name]:
+				return "Partially Ordered"
+
+		return "Ordered"
+
+	def is_fully_ordered(self):
+		return self.get_ordered_status() == "Ordered"
+
+	def is_partially_ordered(self):
+		return self.get_ordered_status() == "Partially Ordered"
+
 	def get_request_for_quotations(self) -> set[str]:
 		return {item.request_for_quotation for item in self.items if item.request_for_quotation}
 
@@ -273,10 +291,7 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist()
-# @dokos: typed signature - require_type_annotated_api_methods rejects untyped endpoints
-def make_purchase_order(
-	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
-):
+def make_purchase_order(source_name, target_doc=None, args=None):
 	if frappe.get_doc("Supplier Quotation", source_name).get_status()["status"] == "Expired":
 		frappe.throw(_("Supplier Quotation {0} has expired.").format(source_name))
 
@@ -412,9 +427,7 @@ def set_expired_status():
 		frappe.qb.update(supplier_quotation)
 		.set(supplier_quotation.status, "Expired")
 		.where(
-			# @dokos: only submitted quotations expire, drafts keep their status (f5d25b7ed80)
-			(supplier_quotation.docstatus == 1)
-			& (supplier_quotation.status.notin(["Cancelled", "Stopped", "Expired"]))
+			(supplier_quotation.status.notin(["Cancelled", "Stopped", "Expired"]))
 			& (supplier_quotation.valid_till < nowdate())
 			& ExistsCriterion(purchase_order_against_quotation).negate()
 		)

@@ -47,11 +47,7 @@ def get_pricing_rules(args, doc=None):
 		else None
 	)
 	for apply_on in ["Item Code", "Item Group", "Brand"]:
-		candidates = [
-			rule
-			for rule in _get_pricing_rules(apply_on, args, values)
-			if not rule.coupon_code_based or rule.name == coupon_pricing_rule
-		]
+		candidates = _get_pricing_rules(apply_on, args, values)
 		pricing_rules.extend(filter_pricing_rule_based_on_condition(candidates, doc))
 		if pricing_rules and pricing_rules[0].has_priority:
 			continue
@@ -643,54 +639,67 @@ def apply_pricing_rule_on_transaction(doc):
 		pricing_rules = filter_pricing_rules_for_qty_amount(doc.total_qty, doc.total, pricing_rules)
 		pricing_rules = filter_pricing_rule_based_on_condition(pricing_rules, doc)
 
-	remove_free_item(doc, {d.name for d in pricing_rules})
+		if not pricing_rules:
+			remove_free_item(doc)
 
-	for d in pricing_rules:
-		if d.price_or_product_discount == "Price":
-			if d.coupon_code_based and not is_coupon_of_pricing_rule(doc, d.name):
-				continue
+		for d in pricing_rules:
+			if d.price_or_product_discount == "Price":
+				# Variable to track whether the condition has been met
+				condition_met = False
+				fields_set = set()
 
-			coupon_rule_applied = False
-			fields_set = set()
+				for field in ["additional_discount_percentage", "discount_amount"]:
+					pr_field = "discount_percentage" if field == "additional_discount_percentage" else field
 
-			for field in ["additional_discount_percentage", "discount_amount"]:
-				pr_field = "discount_percentage" if field == "additional_discount_percentage" else field
+					if not d.get(pr_field):
+						continue
 
-				if not d.get(pr_field):
-					continue
+					if (
+						d.validate_applied_rule
+						and doc.get(field) is not None
+						and doc.get(field) < d.get(pr_field)
+					):
+						frappe.msgprint(_("User has not applied rule on the invoice {0}").format(doc.name))
+					else:
+						if not d.coupon_code_based:
+							if d.apply_discount_on:
+								doc.set("apply_discount_on", d.apply_discount_on)
+							doc.set(field, d.get(pr_field))
+							fields_set.add(field)
+							applied_rules.append(d.name)
+						elif doc.get("coupon_code"):
+							# coupon code based pricing rule
+							coupon_code_pricing_rule = frappe.db.get_value(
+								"Coupon Code", doc.get("coupon_code"), "pricing_rule"
+							)
+							if coupon_code_pricing_rule == d.name:
+								# if selected coupon code is linked with pricing rule
+								if d.apply_discount_on:
+									doc.set("apply_discount_on", d.apply_discount_on)
+								doc.set(field, d.get(pr_field))
+								fields_set.add(field)
+								applied_rules.append(d.name)
 
-				if (
-					d.validate_applied_rule
-					and doc.get(field) is not None
-					and doc.get(field) < d.get(pr_field)
-				):
-					frappe.msgprint(_("User has not applied rule on the invoice {0}").format(doc.name))
-				else:
-					if d.apply_discount_on:
-						doc.set("apply_discount_on", d.apply_discount_on)
-					doc.set(field, d.get(pr_field))
-					fields_set.add(field)
-					applied_rules.append(d.name)
+								# Set the condition_met variable to True and break out of the loop
+								condition_met = True
+								break
 
-					if d.coupon_code_based:
-						coupon_rule_applied = True
-						break
+				if has_rule_discount and fields_set:
+					# clear the discount set by the previously applied rule which this rule does not set
+					for field in {"additional_discount_percentage", "discount_amount"} - fields_set:
+						doc.set(field, 0)
 
-			if has_rule_discount and fields_set:
-				# clear the discount set by the previously applied rule which this rule does not set
-				for field in {"additional_discount_percentage", "discount_amount"} - fields_set:
-					doc.set(field, 0)
+				doc.calculate_taxes_and_totals()
 
-			doc.calculate_taxes_and_totals()
-
-			if coupon_rule_applied:
-				break
-		elif d.price_or_product_discount == "Product":
-			item_details = frappe._dict({"parenttype": doc.doctype, "free_item_data": []})
-			get_product_discount_rule(d, item_details, doc=doc)
-			apply_pricing_rule_for_free_items(doc, item_details.free_item_data)
-			doc.set_missing_values()
-			doc.calculate_taxes_and_totals()
+				# Break out of the main loop if the condition is met
+				if condition_met:
+					break
+			elif d.price_or_product_discount == "Product":
+				item_details = frappe._dict({"parenttype": doc.doctype, "free_item_data": []})
+				get_product_discount_rule(d, item_details, doc=doc)
+				apply_pricing_rule_for_free_items(doc, item_details.free_item_data)
+				doc.set_missing_values()
+				doc.calculate_taxes_and_totals()
 
 	if has_rule_discount and not applied_rules:
 		remove_transaction_discount(doc, previously_applied_rules)
@@ -735,8 +744,6 @@ def get_transaction_pricing_rules(doc):
 		values,
 		doc_before_save,
 	)
-	# conditions only holds fixed SQL from get_other_conditions; all user values are bound via %(...)s.
-	# nosemgrep
 	coupon_rules = frappe.db.sql(f"select * from `tabPricing Rule` where {conditions}", values, as_dict=True)
 	coupon_rules = filter_pricing_rules_for_qty_amount(
 		doc_before_save.total_qty, doc_before_save.total, coupon_rules

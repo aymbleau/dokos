@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import frappe
 from frappe.utils import flt
 
+import erpnext
 from erpnext.accounts.doctype.coupon_code.test_coupon_code import test_create_test_data
 from erpnext.accounts.doctype.mode_of_payment.test_mode_of_payment import (
 	set_default_account_for_mode_of_payment,

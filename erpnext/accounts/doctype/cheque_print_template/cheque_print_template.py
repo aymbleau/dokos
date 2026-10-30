@@ -112,7 +112,7 @@ def create_or_update_cheque_print_format(template_name: str):
 		</span>
 		<span style="top:%(acc_no_dist_from_top_edge)scm;left:%(acc_no_dist_from_left_edge)scm;
 			position: absolute;  min-width: 6cm;">
-			{{ (doc.bank_account_no or '') | e }}
+			{{{{ (doc.bank_account_no or '') | e }}}}
 		</span>
 		<span style="top:%(payer_name_from_top_edge)scm;left: %(payer_name_from_left_edge)scm;
 			position: absolute;  min-width: 6cm;">
@@ -121,11 +121,14 @@ def create_or_update_cheque_print_format(template_name: str):
 		<span style="top:{amt_in_words_from_top_edge}cm; left:{amt_in_words_from_left_edge}cm;
 			position: absolute; display: block; width: {amt_in_word_width}cm;
 			line-height:{amt_in_words_line_spacing}cm; word-wrap: break-word;">
-				{{{{frappe.utils.money_in_words(doc.base_paid_amount or doc.base_received_amount, doc.company_currency)}}}}
+				{{{{ frappe.utils.money_in_words(
+					doc.received_amount if doc.payment_type == "Receive" else doc.paid_amount,
+					doc.paid_to_account_currency if doc.payment_type == "Receive" else doc.paid_from_account_currency
+				) }}}}
 		</span>
 		<span style="top:%(amt_in_figures_from_top_edge)scm;left: %(amt_in_figures_from_left_edge)scm;
 			position: absolute; min-width: 4cm;">
-			{{doc.get_formatted("received_amount" if doc.payment_type == "Receive" else "paid_amount")}}
+			{{{{doc.get_formatted("received_amount" if doc.payment_type == "Receive" else "paid_amount")}}}}
 		</span>
 		<span style="top:%(signatory_from_top_edge)scm;left: %(signatory_from_left_edge)scm;
 			position: absolute;  min-width: 6cm;">

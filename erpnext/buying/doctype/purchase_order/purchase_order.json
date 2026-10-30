@@ -163,10 +163,6 @@
   "inter_company_order_reference",
   "is_old_subcontracting_flow",
   "remarks",
-  "dokos_supply_coverage_tab",
-  "dokos_supply_coverage_html",
-  "dokos_supply_coverage_details_section",
-  "dokos_supply_coverage_lines",
   "connections_tab"
  ],
  "fields": [

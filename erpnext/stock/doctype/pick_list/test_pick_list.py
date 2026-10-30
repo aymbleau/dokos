@@ -1971,8 +1971,6 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(pl.delivery_status, "Fully Delivered")
 		self.assertEqual(pl.status, "Completed")
 
-		# @dokos: the submit moves the invoice's modified (outstanding update), reload before cancelling
-		sales_invoice.reload()
 		sales_invoice.cancel()
 		pl.reload()
 		for location in pl.locations:

@@ -111,7 +111,12 @@ erpnext.buying = {
 						}; // @dokos
 						return {
 							query: "erpnext.controllers.queries.item_query",
-							filters: filters, // @dokos
+							filters: {
+								supplier: me.frm.doc.supplier,
+								is_purchase_item: 1,
+								has_variants: 0,
+								company: me.frm.doc.company,
+							},
 						};
 					}
 				});

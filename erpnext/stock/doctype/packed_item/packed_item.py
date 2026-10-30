@@ -164,7 +164,7 @@ def get_indexed_packed_items_table(doc):
 		key = (
 			packed_item.parent_item,
 			packed_item.item_code,
-			cancelled_row_idx.get(parent_row, parent_row),
+			packed_item.parent_detail_docname,
 		)
 
 		indexed_table.setdefault(key, []).append(packed_item)
@@ -322,21 +322,25 @@ def get_component_conversion_factor(packing_item, stock_uom):
 
 def update_packed_item_stock_data(main_item_row, pi_row, packing_item, item_data, doc):
 	# TODO batch_no, actual_batch_qty, incoming_rate
-	if main_item_row.get("so_detail") and not doc.get("is_return"):
-		warehouse, reserve_stock = frappe.get_value(
-			"Packed Item",
-			{
-				"parent_detail_docname": main_item_row.so_detail,
-				"parent_item": main_item_row.item_code,
-				"item_code": packing_item.item_code,
-			},
-			["warehouse", "reserve_stock"],
-		) or (None, None)
+	if main_item_row.get("so_detail"):
+		warehouse, reserve_stock = (
+			frappe.get_value(
+				"Packed Item",
+				{
+					"parent_detail_docname": main_item_row.so_detail,
+					"parent_item": main_item_row.item_code,
+					"item_code": packing_item.item_code,
+				},
+				["warehouse", "reserve_stock"],
+			)
+			or None,
+			None,
+		)
 
 		if reserve_stock:
 			pi_row.warehouse = warehouse
 
-	if not pi_row.warehouse:
+	if not pi_row.warehouse and not doc.amended_from:
 		fetch_warehouse = doc.get("is_pos") or item_data.is_stock_item or not item_data.default_warehouse
 		pi_row.warehouse = (
 			main_item_row.warehouse

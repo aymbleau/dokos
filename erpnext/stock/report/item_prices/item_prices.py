@@ -97,11 +97,6 @@ def get_item_details(filters):
 	elif filters.get("items") == "Disabled Items only":
 		query = query.where(item.disabled == 1)
 
-	# @dokos: "Stock Items Only" filter (item_prices.js) -- upstream has no such filter, so
-	# ports anchoring on this spot overwrite it (upstream PR #59463 / MR !12106, again !14153)
-	if filters.get("stock_items") == 1:
-		query = query.where(item.is_stock_item == 1)
-
 	if condition := get_allowed_masters_condition(item.name, "Item"):
 		query = query.where(condition)
 
