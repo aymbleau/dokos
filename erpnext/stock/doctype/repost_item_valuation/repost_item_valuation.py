@@ -8,8 +8,8 @@ from frappe import _
 from frappe.desk.form.load import get_attachments
 from frappe.exceptions import QueryDeadlockError, QueryTimeoutError
 from frappe.model.document import Document
-from frappe.query_builder import DocType, Tuple
-from frappe.query_builder.functions import CombineDatetime, IfNull, Max
+from frappe.query_builder import DocType, Interval, Tuple
+from frappe.query_builder.functions import CombineDatetime, IfNull, Max, Now
 from frappe.utils import add_days, cint, get_link_to_form, get_weekday, getdate, now, nowtime, to_timedelta
 from frappe.utils.user import get_users_with_role
 from rq.timeouts import JobTimeoutException

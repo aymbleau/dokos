@@ -6,6 +6,7 @@ import frappe
 from frappe import _
 from frappe.query_builder import DocType
 from frappe.query_builder.custom import GROUP_CONCAT
+from frappe.query_builder.functions import Date
 from frappe.utils.nestedset import get_descendants_of
 
 Opportunity = DocType("Opportunity")

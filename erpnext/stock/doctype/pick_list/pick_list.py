@@ -585,8 +585,7 @@ class PickList(TransactionBase):
 		frappe.get_doc("Work Order", self.work_order).update_picked_qty_for_required_items()
 
 	@frappe.whitelist(methods=["POST"])
-	# @dokos: typed because require_type_annotated_api_methods rejects untyped endpoints
-	def create_stock_reservation_entries(self, notify: bool = True) -> None:
+	def create_stock_reservation_entries(self, notify=True) -> None:
 		"""Creates Stock Reservation Entries for Sales Order Items against Pick List.
 
 		A bundle component reserves against its Packed Item, because the bundle itself
@@ -990,7 +989,6 @@ class PickList(TransactionBase):
 		return query.run(as_dict=True)
 
 	def _get_product_bundles(self) -> dict[str, frappe._dict]:
-		# @dokos: each entry also carries the SO row's product_bundle_name (an item can have several bundles)
 		product_bundles = {}
 		for item in self.locations:
 			if not item.product_bundle_item:
@@ -1003,11 +1001,6 @@ class PickList(TransactionBase):
 						item.sales_order_item,
 						"item_code",
 					),
-					"product_bundle_name": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"product_bundle_name",
-					),  # @dokos
 				}
 			)
 		return product_bundles
@@ -1029,7 +1022,9 @@ class PickList(TransactionBase):
 			}
 		return product_bundle_qty_map
 
-	def _compute_picked_qty_for_bundle(self, bundle_row, bundle_items: dict[str, float], pending_only=False) -> int:
+	def _compute_picked_qty_for_bundle(
+		self, bundle_row, bundle_items: dict[str, float], pending_only=False
+	) -> int:
 		"""Compute how many full bundles can be created from picked (or picked but undelivered) items."""
 		precision = frappe.get_precision("Stock Ledger Entry", "qty_after_transaction")
 		possible_bundles = {}
@@ -1988,13 +1983,10 @@ def add_product_bundles_to_target(
 
 		pending_qty = pick_list._compute_picked_qty_for_bundle(
 			# @dokos: multiple bundles can share the same parent item.
-			so_row, product_bundle_qty_map[(value.item_code, value.product_bundle_name)], pending_only=True
+			so_row,
+			product_bundle_qty_map[(value.item_code, value.product_bundle_name)],
+			pending_only=True,
 		)
-		if not pending_qty:
-			continue
-
-		target_bundle_item = map_child_doc(sales_order_item, target_doc, item_mapper)
-		target_bundle_item.qty = pending_qty
 		target_bundle_item.against_pick_list = pick_list.name
 		update_child_item(sales_order_item, target_bundle_item, target_doc)
 

@@ -196,6 +196,7 @@ class SupplierScorecard(Document):
 
 
 def get_timeline_data(doctype: str, name: str) -> dict[float, float]:
+	scs = frappe.get_doc(doctype, name)
 	timeline_data = {}
 
 	scorecards = frappe.get_all(

@@ -888,7 +888,7 @@ def get_due_project_updates(project: str, *times) -> int:
 
 
 @frappe.whitelist(methods=["POST"])
-def create_duplicate_project(prev_doc: str, project_name: str):
+def create_duplicate_project(prev_doc: str | dict, project_name: str):
 	"""Create duplicate project based on the old project"""
 	import json
 

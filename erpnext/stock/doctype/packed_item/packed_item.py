@@ -348,11 +348,10 @@ def update_packed_item_stock_data(main_item_row, pi_row, packing_item, item_data
 			["warehouse", "reserve_stock"],
 		) or (None, None)
 
-		# reserved stock must ship from the reserved warehouse; otherwise keep any edit on this row
-		if reserve_stock or not pi_row.warehouse:
+		if reserve_stock:
 			pi_row.warehouse = warehouse
 
-	if not pi_row.warehouse:
+	if not pi_row.warehouse and not doc.amended_from:
 		fetch_warehouse = doc.get("is_pos") or item_data.is_stock_item or not item_data.default_warehouse
 		pi_row.warehouse = (
 			main_item_row.warehouse

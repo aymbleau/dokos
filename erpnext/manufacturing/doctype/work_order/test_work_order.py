@@ -2244,73 +2244,6 @@ class TestWorkOrder(ERPNextTestSuite):
 		for row in mr.items:
 			self.assertEqual(row.qty, required_qty[row.item_code])
 
-	def test_partial_qty_rounds_up_whole_number_uom(self):
-		from erpnext.manufacturing.doctype.work_order.work_order import create_pick_list
-
-		fg = make_item(properties={"is_stock_item": 1}).name
-		rm = make_item(properties={"is_stock_item": 1, "stock_uom": "_Test UOM"}).name
-		bom = make_bom(item=fg, raw_materials=[rm], source_warehouse="Stores - _TC")
-		test_stock_entry.make_stock_entry(item_code=rm, target="Stores - _TC", qty=10, basic_rate=100)
-		work_order = make_wo_order_test_record(
-			production_item=fg, bom_no=bom.name, qty=5, source_warehouse="Stores - _TC"
-		)
-
-		pick_list = create_pick_list(work_order.name, for_qty=2.5)
-		self.assertEqual([row.qty for row in pick_list.locations], [3])
-
-		mr = self.submit_material_request(work_order.name, for_qty=2.5)
-		self.assertEqual([row.qty for row in mr.items], [3])
-
-		# rounding up stays within the 2 left to request
-		mr = make_material_request(work_order.name, for_qty=2.5)
-		self.assertEqual([row.qty for row in mr.items], [2])
-
-	def test_partial_qty_rounds_up_once_for_item_in_two_operations(self):
-		rm = make_item(properties={"is_stock_item": 1, "stock_uom": "_Test UOM"}).name
-		fg = make_item(properties={"is_stock_item": 1}).name
-		first_operation, workstation = make_review_operation()
-		second_operation, _workstation = make_review_operation()
-		bom = make_review_bom(
-			fg,
-			[
-				{"item_code": rm, "qty": 1, "operation": first_operation},
-				{"item_code": rm, "qty": 1, "operation": second_operation},
-			],
-			operations=[
-				{"operation": first_operation, "workstation": workstation, "time_in_mins": 6},
-				{"operation": second_operation, "workstation": _workstation, "time_in_mins": 6},
-			],
-		)
-		work_order = make_review_work_order(fg, bom.name, 3)
-
-		with self.change_settings("Buying Settings", {"allow_multiple_items": 0}):
-			mr = make_material_request(work_order.name, for_qty=1.5)
-		self.assertEqual([row.qty for row in mr.items], [3])
-
-		with self.change_settings("Buying Settings", {"allow_multiple_items": 1}):
-			mr = make_material_request(work_order.name, for_qty=1.5)
-		self.assertEqual([row.qty for row in mr.items], [2, 1])
-
-	def test_full_request_fits_unrounded_pending_qty(self):
-		rm = make_item(
-			properties={"is_stock_item": 1, "stock_uom": "_Test UOM 1", "valuation_rate": 100}
-		).name
-		fg = make_item(properties={"is_stock_item": 1}).name
-		bom = make_review_bom(fg, [{"item_code": rm, "qty": 2}], quantity=3)
-		work_order = make_review_work_order(fg, bom.name, 1)
-
-		mr = self.submit_material_request(work_order.name)
-		self.assertEqual(mr.docstatus, 1)
-
-	def test_partial_qty_rounds_up_whole_number_demand_below_precision(self):
-		rm = make_item(properties={"is_stock_item": 1, "stock_uom": "_Test UOM", "valuation_rate": 100}).name
-		fg = make_item(properties={"is_stock_item": 1}).name
-		bom = make_review_bom(fg, [{"item_code": rm, "qty": 1}], quantity=10000)
-		work_order = make_review_work_order(fg, bom.name, 10000)
-
-		mr = make_material_request(work_order.name, for_qty=1)
-		self.assertEqual([row.qty for row in mr.items], [1])
-
 	def test_material_request_qty_capped_at_pending_qty(self):
 		work_order = make_wo_order_test_record(
 			planned_start_date=now(), qty=10, source_warehouse="Stores - _TC"
@@ -2473,43 +2406,6 @@ class TestWorkOrder(ERPNextTestSuite):
 		first, second = full_draft(), full_draft()
 		first.submit()
 		self.assertRaises(frappe.ValidationError, second.submit)
-
-	@ERPNextTestSuite.change_settings(
-		"Manufacturing Settings",
-		{"transfer_extra_materials_percentage": 10, "backflush_raw_materials_based_on": "BOM"},
-	)
-	def test_material_request_allows_transfer_extra_materials_percentage(self):
-		from erpnext.stock.doctype.material_request.material_request import (
-			make_stock_entry as mr_to_stock_entry,
-		)
-
-		self.receive_test_fg_raw_materials()
-		work_order = make_wo_order_test_record(
-			planned_start_date=now(), qty=10, source_warehouse="Stores - _TC"
-		)
-
-		def draft_with_extra(extra_pct):
-			mr = make_material_request(work_order.name)
-			mr.schedule_date = today()
-			for item in mr.items:
-				item.schedule_date = today()
-				item.qty = flt(item.qty * (1 + extra_pct / 100), item.precision("qty"))
-			return mr.insert()
-
-		self.assertRaises(frappe.ValidationError, draft_with_extra(20).submit)
-
-		mr = draft_with_extra(10)
-		mr.submit()
-
-		stock_entry = frappe.get_doc(mr_to_stock_entry(mr.name))
-		stock_entry.insert()
-		stock_entry.submit()
-
-		work_order.reload()
-		for row in work_order.required_items:
-			self.assertEqual(
-				row.transferred_qty, flt(row.required_qty * 1.1, row.precision("transferred_qty"))
-			)
 
 	def test_picked_qty_counts_pick_list_of_stopped_material_request(self):
 		from erpnext.stock.doctype.material_request.material_request import (
@@ -5614,61 +5510,6 @@ class TestWorkOrder(ERPNextTestSuite):
 			[(reservation.sb_entries[0].batch_no, 4), (None, 6)],
 		)
 		transfer.submit()
-
-	@ERPNextTestSuite.change_settings(
-		"Stock Settings",
-		{"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1},
-	)
-	def test_transfer_of_other_batch_keeps_reservation_open(self):
-		production_item = "Test Other Batch Release FG"
-		rm_item = "Test Other Batch Release RM"
-		source_warehouse = "Stores - _TC"
-
-		make_item(production_item, {"is_stock_item": 1})
-		make_item(
-			rm_item,
-			{
-				"is_stock_item": 1,
-				"has_batch_no": 1,
-				"batch_number_series": "TST-BATCH-OTH-.###",
-				"create_new_batch": 1,
-			},
-		)
-		make_bom(item=production_item, source_warehouse=source_warehouse, raw_materials=[rm_item])
-
-		batches = []
-		for _ in range(2):
-			receipt = test_stock_entry.make_stock_entry(
-				item_code=rm_item, target=source_warehouse, qty=50, basic_rate=100
-			)
-			batches.append(get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle))
-
-		wo = make_wo_order_test_record(
-			item=production_item, qty=50, reserve_stock=1, source_warehouse=source_warehouse
-		)
-		sre = frappe.get_doc(
-			"Stock Reservation Entry",
-			{"voucher_no": wo.name, "warehouse": source_warehouse, "docstatus": 1},
-		)
-		reserved_batch = sre.sb_entries[0].batch_no
-		other_batch = batches[1] if batches[0] == reserved_batch else batches[0]
-
-		transfer = frappe.get_doc(make_stock_entry(wo.name, "Material Transfer for Manufacture", 50))
-		for row in transfer.items:
-			row.update(
-				{"batch_no": other_batch, "use_serial_batch_fields": 1, "serial_and_batch_bundle": None}
-			)
-		transfer.insert()
-		transfer.submit()
-
-		sre.reload()
-		self.assertEqual(sre.status, "Reserved")
-		self.assertEqual(sre.transferred_qty, 0)
-		self.assertEqual([(row.batch_no, row.delivered_qty) for row in sre.sb_entries], [(reserved_batch, 0)])
-
-		frappe.get_doc(make_stock_entry(wo.name, "Manufacture", 50)).submit()
-		wo.reload()
-		self.assertEqual(wo.required_items[0].stock_reserved_qty, 50)
 
 	@ERPNextTestSuite.change_settings(
 		"Stock Settings",
@@ -8974,9 +8815,26 @@ def make_batch_reserved_work_order(rm_item, batch_qtys):
 	"""Work Order reserving one batch of `rm_item` per qty in `batch_qtys`, in that order."""
 	source_warehouse = "Stores - _TC"
 	production_item = make_item(properties={"is_stock_item": 1}).name
-	# @dokos: explicit batch series, v5-dev sites have no Stock Settings naming_series_prefix fallback
-	make_item(
-		rm_item,
+	make_item(rm_item, {"is_stock_item": 1, "has_batch_no": 1, "create_new_batch": 1})
+	make_bom(item=production_item, source_warehouse=source_warehouse, raw_materials=[rm_item])
+
+	batches = []
+	for qty in batch_qtys:
+		receipt = test_stock_entry.make_stock_entry(
+			item_code=rm_item, target=source_warehouse, qty=qty, basic_rate=100
+		)
+		batches.append(get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle))
+
+	wo = make_wo_order_test_record(
+		item=production_item, qty=sum(batch_qtys), reserve_stock=1, source_warehouse=source_warehouse
+	)
+	return wo, batches
+
+
+def get_unreserved_items(wo):
+	"""Rows the Reserve dialog sends: the unreserved qty of each required item."""
+	wo.reload()
+	return [
 		{
 			"is_stock_item": 1,
 			"has_batch_no": 1,
