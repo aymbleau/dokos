@@ -32,6 +32,10 @@ def execute():
 	).run(as_dict=True)
 
 	for payment in payments:
+		# A cash account has no bank statement: its leg is never reconciled, leave it alone
+		if frappe.get_cached_value("Account", payment.paid_to, "account_type") == "Cash":
+			continue
+
 		precision = frappe.get_precision("Payment Entry", "unreconciled_to_amount")
 		unreconciled_to_amount = max(
 			flt(payment.received_amount) - get_allocated_amount(payment.name, payment.paid_to), 0.0
