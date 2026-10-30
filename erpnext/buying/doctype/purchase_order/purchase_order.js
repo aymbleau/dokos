@@ -505,6 +505,7 @@ erpnext.buying.PurchaseOrderController = class PurchaseOrderController extends (
 					method: "erpnext.stock.doctype.material_request.mapper.make_purchase_order",
 					source_doctype: "Material Request",
 					target: me.frm,
+					extra_args: { supplier_items_only: me.frm.doc.supplier }, // @dokos
 					setters: {
 						schedule_date: undefined,
 					},
