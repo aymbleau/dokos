@@ -42716,6 +42716,11 @@ msgstr "L'Écriture de journal {0} n'a pas le compte {1} ou est déjà réconcil
 msgid "Journal Entry {0} is already reconciled"
 msgstr "L'écriture de journal {0} est déjà rapprochée"
 
+#: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py
+#, python-brace-format
+msgid "Journal Entry {0} is cancelled"
+msgstr "L'écriture de journal {0} est annulée"
+
 #. Label of the journal_name (Data) field in DocType 'Accounting Journal'
 #: erpnext/accounts/doctype/accounting_journal/accounting_journal.json
 msgid "Journal Name"
