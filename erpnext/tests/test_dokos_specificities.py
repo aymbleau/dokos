@@ -724,6 +724,10 @@ BOM secondary item costing (erpnext/manufacturing/doctype/bom/bom.py)
   cost_allocation_per must not crash the BOM save (PR#58984), and the percentage
   literal is "% of Component Cost" (PR#59022)                                  -> HERE (TestDokosBOMSecondaryItemCost)
 
+Purchase Order Analysis (erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.py)
+- prepare_data translates row status, after the raw "Closed" check (untagged since !9526;
+  #59503 group-by-item port, !14146, rewrote prepare_data around it)          -> HERE (TestDokosPurchaseOrderAnalysisStatus)
+
 BOM Stock Analysis (erpnext/manufacturing/report/bom_stock_analysis/bom_stock_analysis.py)
 - get_bom_data LEFT JOINs a per-item pre-aggregated, warehouse-filtered Bin
   subquery (never the raw Bin), so Sum(qty_consumed_per_unit) is not multiplied
@@ -13233,3 +13237,22 @@ class TestDokosPort60722(ERPNextTestSuite):
 
 		self.assertEqual(bundles["SOI-1"].item_code, "_BUNDLE")
 		self.assertEqual(bundles["SOI-1"].product_bundle_name, "_BUNDLE-v2")
+
+
+class TestDokosPurchaseOrderAnalysisStatus(ERPNextTestSuite):
+	"""@dokos: Purchase Order Analysis shows the order status in the user language.
+
+	The raw status still drives the "Closed" check, so the translation must come after it."""
+
+	def test_status_is_translated_after_closed_check(self):
+		from erpnext.buying.report.purchase_order_analysis import purchase_order_analysis as report
+
+		row = frappe._dict(
+			status="Closed", qty=10, billed_qty=4, billed_amount=40, pending_amount=60, pending_qty=6
+		)
+		with patch.object(report, "_", lambda text: f"tr:{text}"):
+			data, _chart = report.prepare_data([row], frappe._dict())
+
+		self.assertEqual(data[0]["status"], "tr:Closed")
+		self.assertEqual(data[0]["qty_to_bill"], 0)
+		self.assertEqual(data[0]["pending_qty"], 0)
