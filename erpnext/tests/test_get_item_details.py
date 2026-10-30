@@ -766,7 +766,7 @@ class TestGetItemDetail(ERPNextTestSuite):
 
 		self.assertEqual(details.plc_conversion_rate, 90)
 
-	def get_item_details_for_row(self, item_code, qty, batch_no=None):
+	def get_item_details_for_row(self, item_code, qty, items=None, batch_no=None):
 		ctx = frappe._dict(
 			{
 				"doctype": "Delivery Note",
@@ -784,8 +784,55 @@ class TestGetItemDetail(ERPNextTestSuite):
 				"ignore_pricing_rule": 1,
 			}
 		)
-		doc = {"doctype": "Delivery Note", "selling_price_list": "_Test Price List", "items": []}
+		doc = {"doctype": "Delivery Note", "selling_price_list": "_Test Price List", "items": items or []}
 		return get_item_details(ctx, doc=doc)
+
+	def get_picked_batch_no(self, item_code, qty, items=None):
+		return self.get_item_details_for_row(item_code, qty, items).get("batch_no")
+
+	def test_batch_no_set_only_when_first_batch_covers_qty(self):
+		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
+
+		item_code, batches = self.make_batched_item_with_stock([2, 3, 14])
+		first_batch_row = [{"batch_no": batches[0], "qty": 2, "stock_qty": 2}]
+
+		with self.change_settings(
+			"Stock Settings",
+			{"pick_serial_and_batch_based_on": "FIFO", "auto_create_serial_and_batch_bundle_for_outward": 1},
+		):
+			self.assertEqual(self.get_picked_batch_no(item_code, 2), batches[0])
+			self.assertEqual(self.get_picked_batch_no(item_code, 3, items=first_batch_row), batches[1])
+			self.assertIsNone(self.get_picked_batch_no(item_code, 5))
+			self.assertIsNone(self.get_picked_batch_no(item_code, 20))
+
+			dn = create_delivery_note(item_code=item_code, qty=5, use_serial_batch_fields=1)
+			dn.reload()
+			entries = frappe.get_all(
+				"Serial and Batch Entry", {"parent": dn.items[0].serial_and_batch_bundle}, ["batch_no", "qty"]
+			)
+			self.assertEqual({d.batch_no: d.qty for d in entries}, {batches[0]: -2, batches[1]: -3})
+
+	def test_serial_nos_picked_across_batches_when_no_batch_covers_qty(self):
+		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
+		from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
+			get_serial_nos_from_bundle,
+		)
+
+		item_code, batches = self.make_batched_item_with_stock(
+			[2, 3], has_serial_no=1, serial_no_series="FBQ-SN-.#####"
+		)
+
+		with self.change_settings(
+			"Stock Settings",
+			{"pick_serial_and_batch_based_on": "FIFO", "auto_create_serial_and_batch_bundle_for_outward": 1},
+		):
+			details = self.get_item_details_for_row(item_code, 5)
+			self.assertIsNone(details.get("batch_no"))
+			self.assertFalse(details.get("serial_no"))
+
+			dn = create_delivery_note(item_code=item_code, qty=5, use_serial_batch_fields=1)
+			dn.reload()
+			self.assertEqual(len(get_serial_nos_from_bundle(dn.items[0].serial_and_batch_bundle)), 5)
 
 	def get_bundle_entries(self, bundles):
 		return frappe.get_all(

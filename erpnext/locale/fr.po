@@ -43835,6 +43835,11 @@ msgstr "Quantité maximum productible"
 msgid "Maximum Samples - {0} can be retained for Batch {1} and Item {2}."
 msgstr "Maximum d'échantillons - {0} peut être conservé pour le lot {1} et l'article {2}."
 
+#: erpnext/stock/doctype/stock_entry/stock_entry_handler/manufacturing.py
+#, python-brace-format
+msgid "Maximum Samples - {0} can be retained for Item {1}."
+msgstr "Maximum d'échantillons - {0} peut être conservé pour l'article {1}."
+
 #: erpnext/stock/doctype/stock_entry/stock_entry_handler/manufacturing.py:1147
 #, python-brace-format
 msgid "Maximum Samples - {0} have already been retained for Batch {1} and Item {2} in Batch {3}."

@@ -524,6 +524,9 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 
 	def _append_transfer_based_rm(self, row, pending_qty_to_mfg):
 		item_args = self.get_item_dict(row)
+		if row.get("original_item"):
+			# keep the requirement an alternative item was transferred for (upstream #58131)
+			item_args["original_item"] = row.original_item
 		is_return = self.doc.get("is_return")
 		qty = row.qty if is_return else (flt(row.qty) * flt(self.doc.fg_completed_qty)) / pending_qty_to_mfg
 		item_args["qty"] = ceil_qty_if_uom_has_whole_number(qty, row.uom)
@@ -661,7 +664,7 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 	def add_materials_from_transfer(self):
 		for row in self._transfer_entries:
 			row.warehouse = row.t_warehouse
-			key = (row.item_code, row.warehouse)
+			key = (row.item_code, row.warehouse, row.original_item or None)
 			if key not in self.available_materials:
 				self.available_materials[key] = frappe._dict(row, serial_nos=[], batches=defaultdict(float))
 			else:
@@ -699,21 +702,59 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		).run(as_dict=1)
 
 	def remove_consumed_materials_from_available(self):
+		# upstream #58146: consumption is taken from the bucket with the same attribution first,
+		# then from the other buckets of the same item and warehouse
 		for row in self._consumption_entries:
 			row.warehouse = row.s_warehouse
-			key = (row.item_code, row.warehouse)
-			self.available_materials[key].qty -= row.qty
-			if row.serial_and_batch_bundle:
-				self._deduct_consumed_serial_batch(key, row.serial_and_batch_bundle)
+			key = (row.item_code, row.warehouse, row.original_item or None)
+			buckets = self._get_consumption_buckets(key) or [self.available_materials[key]]
+			self._deduct_consumed_material(buckets, row)
 
-	def _deduct_consumed_serial_batch(self, key, sabb_name):
-		_details = self.get_sabb_details(sabb_name)
-		if _details.serial_nos:
-			for sn in _details.serial_nos:
-				self.available_materials[key].serial_nos.remove(sn)
-		elif _details.batches:
-			for batch_no, qty in _details.batches.items():
-				self.available_materials[key].batches[batch_no] -= qty
+	def _get_consumption_buckets(self, key):
+		if key[2] and key in self.available_materials:
+			return [self.available_materials[key]]
+
+		buckets = [self.available_materials[key]] if key in self.available_materials else []
+		buckets.extend(
+			bucket
+			for material_key, bucket in self.available_materials.items()
+			if material_key[:2] == key[:2] and material_key != key
+		)
+		return buckets
+
+	def _deduct_consumed_material(self, buckets, row):
+		consumed_qty = flt(row.qty)
+		details = self.get_sabb_details(row.serial_and_batch_bundle) if row.serial_and_batch_bundle else None
+		if details and details.serial_nos:
+			for sn in details.serial_nos:
+				bucket = next((bucket for bucket in buckets if sn in bucket.serial_nos), None)
+				if not bucket:
+					continue
+				bucket.serial_nos.remove(sn)
+				bucket.qty -= 1
+				consumed_qty -= 1
+		elif details and details.batches:
+			for batch_no, batch_qty in details.batches.items():
+				self._deduct_consumed_batch_qty(buckets, batch_no, batch_qty)
+				consumed_qty -= batch_qty
+
+		for bucket in buckets[:-1]:
+			deducted = min(max(flt(bucket.qty), 0.0), consumed_qty)
+			bucket.qty -= deducted
+			consumed_qty -= deducted
+		buckets[-1].qty -= consumed_qty
+
+	@staticmethod
+	def _deduct_consumed_batch_qty(buckets, batch_no, consumed_qty):
+		holders = [bucket for bucket in buckets if batch_no in bucket.batches] or buckets[-1:]
+		for bucket in holders[:-1]:
+			deducted = min(max(flt(bucket.batches[batch_no]), 0.0), consumed_qty)
+			bucket.batches[batch_no] -= deducted
+			bucket.qty -= deducted
+			consumed_qty -= deducted
+
+		holders[-1].batches[batch_no] -= consumed_qty
+		holders[-1].qty -= consumed_qty
 
 	def add_additional_cost(self):
 		if not self.wo_doc:
@@ -1521,11 +1562,14 @@ def _warn_max_retained(retainted_qty, batch_no, item_code):
 def _cap_sample_quantity(sample_quantity, max_retain_qty, retainted_qty, batch_no, item_code):
 	qty_diff = max_retain_qty - retainted_qty
 	if cint(sample_quantity) > cint(qty_diff):
-		frappe.msgprint(
-			_("Maximum Samples - {0} can be retained for Batch {1} and Item {2}.").format(
+		if batch_no:
+			message = _("Maximum Samples - {0} can be retained for Batch {1} and Item {2}.").format(
 				max_retain_qty, batch_no, item_code
-			),
-			alert=True,
-		)
+			)
+		else:
+			message = _("Maximum Samples - {0} can be retained for Item {1}.").format(
+				max_retain_qty, item_code
+			)
+		frappe.msgprint(message, alert=True)
 		return qty_diff
 	return sample_quantity

@@ -1075,6 +1075,14 @@ Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
 - unset_existing_data deletes the company's Suspense VAT Accounts rows before its accounts
   (Dynamic Links block delete_doc); the PR #62150 port (MR !13925) dropped the @dokos
   delete                                                       -> HERE (TestDokosCoaImportSuspenseVat)
+
+Roll-up port of upstream PR #60722 (MR !14143)
+- PickList._get_product_bundles keeps each row's product_bundle_name next to item_code
+  (the -Xtheirs resolution dropped it with upstream's pick_list_item removal)  -> HERE (TestDokosPort60722)
+- ManufactureStockEntry keeps alternative-item attribution through consumption and
+  returns (upstream fixed get_available_materials, which v5-dev only uses for disassembly)
+  -> work_order/test_work_order.py (test_return_after_consumption_preserves_attribution,
+     test_return_attribution_when_item_doubles_as_alternative)
 """
 
 import ast
@@ -10895,6 +10903,7 @@ class TestDokosStockEntryAlternativeItemSplit(ERPNextTestSuite):
 		self.assertNotIn(item.name, [d.item_code for d in wo.required_items])
 		stock_entry = SimpleNamespace(
 			purpose="Material Transfer for Manufacture",
+			job_card=None,  # read since upstream #58080 (corrective job card transfers)
 			reload=lambda: None,
 			items=[
 				frappe._dict(
@@ -13202,3 +13211,25 @@ class TestDokosSalesBankAccount(ERPNextTestSuite):
 			so.bank_account = bank_account
 			with self.assertRaisesRegex(frappe.ValidationError, "must be an enabled bank account"):
 				so.insert()
+
+
+class TestDokosPort60722(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the roll-up port of upstream PR #60722 (MR !14143)."""
+
+	def test_pick_list_product_bundles_keep_product_bundle_name(self):
+		"""_get_product_bundles feeds _get_product_bundle_qty_map, which keys by
+		(item_code, product_bundle_name): without the bundle name every bundle pick list
+		resolves the wrong bundle version (or raises KeyError on delivery)."""
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.pick_list.pick_list import PickList
+
+		def get_value(doctype, name, fieldname, *args, **kwargs):
+			return {"item_code": "_BUNDLE", "product_bundle_name": "_BUNDLE-v2"}[fieldname]
+
+		doc = frappe._dict(locations=[frappe._dict(product_bundle_item="_BUNDLE", sales_order_item="SOI-1")])
+		with patch("frappe.db.get_value", side_effect=get_value):
+			bundles = PickList._get_product_bundles(doc)
+
+		self.assertEqual(bundles["SOI-1"].item_code, "_BUNDLE")
+		self.assertEqual(bundles["SOI-1"].product_bundle_name, "_BUNDLE-v2")
