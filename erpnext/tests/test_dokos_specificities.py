@@ -438,6 +438,9 @@ Subcontracting (Purchase Order)
 
 Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
+- mode of payment priority (documents paid > party > company incoming/outgoing default) and
+  the block on references using different modes of payment (#613)
+                                                            -> HERE (TestDokosDefaultModeOfPayment)
 - set_payment_entry_as_reconciled (write-permission gated)  -> hardening from commit security review
 - test_payment_entry.py keeps the fork-owned
   test_multicurrency_payment_with_bank_charges_nets_to_zero_difference (guards the
