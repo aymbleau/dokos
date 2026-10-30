@@ -1,7 +1,6 @@
 # Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
-from functools import cached_property
 from itertools import batched
 from operator import itemgetter
 
@@ -200,11 +199,9 @@ class StockBalanceSnapshotReport(StockBalanceReport):
 		the remaining columns of the live query in a second table."""
 		conditions, params = self.get_conditions()
 		self.register_items(conditions, params)
-		grouped = ", ".join(self.dimension_columns[field] for field in self.get_grouped_dimensions())
+		grouped = ", ".join(f'sle."{field}"' for field in self.get_grouped_dimensions())
 		sql = LEDGER_SQL.format(
-			dimensions="".join(
-				f', {column} AS "{field}"' for field, column in self.dimension_columns.items()
-			),
+			dimensions="".join(f', sle."{field}"' for field in self.inventory_dimensions),
 			dimension_key=f"list_filter([{grouped}], value -> coalesce(value, '') <> '')"
 			if grouped
 			else "NULL",
@@ -259,21 +256,12 @@ class StockBalanceSnapshotReport(StockBalanceReport):
 			conditions.append("list_contains($warehouses::VARCHAR[], sle.warehouse)")
 			params["warehouses"] = warehouses
 
-		for index, (field, column) in enumerate(self.dimension_columns.items()):
+		for index, field in enumerate(self.inventory_dimensions):
 			if values := self.filters.get(field):
-				conditions.append(f"list_contains($dimension_{index}::VARCHAR[], {column})")
+				conditions.append(f'list_contains($dimension_{index}::VARCHAR[], sle."{field}")')
 				params[f"dimension_{index}"] = list(values)
 
 		return " AND ".join(conditions), params
-
-	@cached_property
-	def dimension_columns(self):
-		"""The ledger column of each inventory dimension, or NULL for one added after the sync."""
-		synced = set(self.conn.table("tabStock Ledger Entry").columns)
-		return {
-			field: f'sle."{field}"' if field in synced else "NULL::VARCHAR"
-			for field in self.inventory_dimensions
-		}
 
 	def get_warehouses(self):
 		"""Warehouses the live warehouse filters allow, or None when no warehouse filter is set."""

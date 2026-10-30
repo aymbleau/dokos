@@ -6,7 +6,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.permissions import filter_allowed_docs_for_doctype, get_user_permissions, get_valid_perms
-from frappe.utils import getdate, nowdate
+from frappe.utils import get_datetime, getdate, nowdate
 from pypika.terms import Criterion
 
 ROLE_PARTY_TYPES = {"Sales Manager": "Customer", "Purchase Manager": "Supplier", "HR Manager": "Employee"}
@@ -276,6 +276,23 @@ def update_status_for_contracts():
 		status = get_status(contract.get("start_date"), contract.get("end_date"))
 
 		frappe.db.set_value("Contract", contract.get("name"), "status", status)
+
+	set_lapsed_fulfilment_status()
+
+
+def set_lapsed_fulfilment_status():
+	"""Mark submitted contracts whose fulfilment deadline passed unfulfilled as Lapsed."""
+	frappe.db.set_value(
+		"Contract",
+		{
+			"docstatus": 1,
+			"requires_fulfilment": 1,
+			"fulfilment_deadline": ("<", nowdate()),
+			"fulfilment_status": ("not in", ["Fulfilled", "Lapsed"]),
+		},
+		"fulfilment_status",
+		"Lapsed",
+	)
 
 
 def has_permission(doc: Contract, ptype: str | None = None, user: str | None = None) -> bool:

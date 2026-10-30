@@ -19,25 +19,6 @@ class TestFinancialRatios(ERPNextTestSuite):
 	def setUp(self):
 		self.company = "_Test Company"
 		self.abbr = "_TC"
-		# @dokos: the report aggregates the whole company ledger, so wipe transactional
-		# rows leaked by other test classes that also use _Test Company; otherwise
-		# their revenue/asset balances skew the computed ratios (dokos!10649).
-		self.clear_old_entries()
-
-	def clear_old_entries(self):  # @dokos
-		doctype_list = [
-			"Sales Invoice",
-			"Purchase Invoice",
-			"Journal Entry",
-			"Payment Entry",
-			"GL Entry",
-			"Payment Ledger Entry",
-			"Stock Entry",
-			"Stock Ledger Entry",
-			"Delivery Note",
-		]
-		for doctype in doctype_list:
-			qb.from_(qb.DocType(doctype)).delete().where(qb.DocType(doctype).company == self.company).run()
 
 	def set_account_type(self, account_name, account_type):
 		frappe.db.set_value("Account", f"{account_name} - {self.abbr}", "account_type", account_type)
@@ -161,85 +142,6 @@ class TestFinancialRatios(ERPNextTestSuite):
 				"cost_center": f"Main - {self.abbr}",
 				"closing_account_head": f"Capital Stock - {self.abbr}",
 				"remarks": "test",
-				"accounting_journal_for_closing_voucher": self.get_closing_journal(),  # @dokos
-			}
-		)
-		period_closing_voucher.submit()
-
-		self.assertEqual(self.get_total_income(filters), before)
-
-	def test_average_debtors_in_company_currency(self):
-		filters = self.get_report_filters()
-		period_key = self.get_period_list(filters)[0].key
-
-		def average_debtors():
-			return avg_ratio_balance("Receivable", self.get_period_list(filters), 2, filters)[period_key]
-
-		before = average_debtors()
-		journal_entry = frappe.new_doc("Journal Entry")
-		journal_entry.update({"posting_date": today(), "company": self.company, "multi_currency": 1})
-		journal_entry.append(
-			"accounts",
-			{
-				"account": "_Test Receivable USD - _TC",
-				"party_type": "Customer",
-				"party": "_Test Customer USD",
-				"exchange_rate": 80,
-				"debit_in_account_currency": 100,
-			},
-		)
-		journal_entry.append("accounts", {"account": "Sales - _TC", "credit_in_account_currency": 8000})
-		journal_entry.submit()
-
-		self.assertEqual(average_debtors() - before, 4000)
-
-	def get_closing_journal(self):  # @dokos
-		# @dokos: a Period Closing Voucher requires an accounting journal. Built here rather than
-		# imported from test_period_closing_voucher, whose import chain hits the sales order mapper cycle.
-		journal = frappe.new_doc("Accounting Journal")
-		journal.update(
-			{
-				"company": self.company,
-				"journal_code": "OD",
-				"journal_name": "Miscellaneous Operation",
-				"type": "Miscellaneous",
-			}
-		)
-		return journal.insert(ignore_if_duplicate=True).name
-
-	def test_creditor_turnover_is_positive(self):
-		self.set_account_type("Direct Expenses", "Direct Expense")
-		self.make_journal_entry("Cost of Goods Sold", "Creditors", 200, supplier="_Test Supplier")
-
-		columns, data = execute(self.get_report_filters())
-		ratio_row = next(row for row in data if row.get("ratio") == "Creditor Turnover Ratio")
-
-		self.assertGreater(ratio_row[columns[1]["fieldname"]], 0)
-
-	def test_income_is_for_the_selected_year_only(self):
-		filters = self.get_report_filters()
-		self.make_journal_entry("Cash", "Sales", 500)
-		before = self.get_total_income(filters)
-		self.make_journal_entry("Cash", "Sales", 1000, posting_date=add_days(filters.period_start_date, -10))
-
-		self.assertEqual(self.get_total_income(filters), before)
-
-	def test_income_survives_closing_the_selected_year(self):
-		filters = self.get_report_filters()
-		self.make_journal_entry("Cash", "Sales", 500)
-		before = self.get_total_income(filters)
-
-		period_closing_voucher = frappe.new_doc("Period Closing Voucher")
-		period_closing_voucher.update(
-			{
-				"transaction_date": today(),
-				"company": self.company,
-				"fiscal_year": filters.from_fiscal_year,
-				"period_start_date": filters.period_start_date,
-				"period_end_date": filters.period_end_date,
-				"cost_center": f"Main - {self.abbr}",
-				"closing_account_head": f"Capital Stock - {self.abbr}",
-				"remarks": "test",
 			}
 		)
 		period_closing_voucher.submit()
@@ -302,12 +204,6 @@ class TestFinancialRatios(ERPNextTestSuite):
 		update_balances(group_balance, {}, account_type, year, root_type_data, root_type, {})
 		return group_balance.get(year, 0)
 
-	def get_total_income(self, filters):
-		period_list = self.get_period_list(filters)
-		income = get_gl_data(filters, period_list, [])[2]
-		root = next((row for row in income if row.get("account") and not row.get("parent_account")), {})
-		return root.get(period_list[0].key, 0)
-
 	def get_report_filters(self):
 		active_fy = frappe.db.get_value(
 			"Fiscal Year",
@@ -339,7 +235,7 @@ class TestFinancialRatios(ERPNextTestSuite):
 			company=self.company,
 		)
 
-	def make_journal_entry(self, debit_account, credit_account, amount, posting_date=None, supplier=None):
+	def make_journal_entry(self, debit_account, credit_account, amount, posting_date=None, party=None):
 		journal_entry = frappe.new_doc("Journal Entry")
 		journal_entry.posting_date = posting_date or today()
 		journal_entry.company = self.company

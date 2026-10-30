@@ -1,5 +1,6 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
+import unittest
 from unittest.mock import patch
 
 import frappe
@@ -182,6 +183,94 @@ class TestContract(ERPNextTestSuite):
 			)
 
 		return set(names)
+
+	def test_daily_job_lapses_fulfilment_after_the_deadline(self):
+		contract = self.make_signed_contract(fulfilment_deadline=nowdate())
+		self.assertEqual(contract.fulfilment_status, "Unfulfilled")
+
+		with patch("erpnext.crm.doctype.contract.contract.nowdate", return_value=add_days(nowdate(), 1)):
+			update_status_for_contracts()
+		self.assertEqual(frappe.db.get_value("Contract", contract.name, "fulfilment_status"), "Lapsed")
+
+	def test_fulfilment_terms_cannot_be_replaced_after_submit(self):
+		contract = self.make_signed_contract()
+		contract.fulfilment_terms = []
+		contract.append("fulfilment_terms", {"requirement": "Nothing", "fulfilled": 1})
+		self.assertRaises(frappe.UpdateAfterSubmitError, contract.save)
+
+		contract.reload()
+		contract.fulfilment_terms[0].fulfilled = 1
+		contract.save()
+		self.assertEqual(contract.fulfilment_status, "Fulfilled")
+
+	def test_signature_is_required_and_kept_after_submit(self):
+		self.contract_doc.is_signed = 1
+		self.assertRaises(frappe.ValidationError, self.contract_doc.insert)
+
+		contract = self.make_signed_contract()
+		contract.is_signed = 0
+		contract.signee = "Someone else"
+		self.assertRaises(frappe.UpdateAfterSubmitError, contract.save)
+
+	def test_missing_signature_details_can_be_filled_after_submit(self):
+		contract = self.make_signed_contract()
+		frappe.db.set_value("Contract", contract.name, {"signee": None, "signed_on": None})
+		contract.reload()
+
+		sign(contract)
+		contract.fulfilment_terms[0].fulfilled = 1
+		contract.save()
+		self.assertEqual(frappe.db.get_value("Contract", contract.name, "signee"), "Test Signee")
+
+		contract.signee = "Someone else"
+		self.assertRaises(frappe.UpdateAfterSubmitError, contract.save)
+
+	def test_cancelled_contract_status(self):
+		contract = self.make_signed_contract()
+		contract.cancel()
+		self.assertEqual(frappe.db.get_value("Contract", contract.name, "status"), "Cancelled")
+
+	def test_party_full_name_follows_the_party(self):
+		self.contract_doc.insert()
+		self.contract_doc.party_name = "_Test Customer 1"
+		self.contract_doc.save()
+
+		customer_name = frappe.db.get_value("Customer", "_Test Customer 1", "customer_name")
+		self.assertEqual(self.contract_doc.party_full_name, customer_name)
+
+	def test_linked_document_must_belong_to_the_party(self):
+		project = frappe.get_doc(
+			{
+				"doctype": "Project",
+				"project_name": "_Test Contract Project",
+				"customer": "_Test Customer 1",
+				"company": "_Test Company",
+			}
+		).insert()
+		self.contract_doc.document_type = "Project"
+		self.contract_doc.document_name = project.name
+		self.assertRaises(frappe.ValidationError, self.contract_doc.insert)
+
+		self.contract_doc.party_name = "_Test Customer 1"
+		self.contract_doc.insert()
+
+	def make_signed_contract(self, **fields):
+		sign(self.contract_doc)
+		self.contract_doc.update(
+			{
+				"start_date": nowdate(),
+				"requires_fulfilment": 1,
+				**fields,
+			}
+		)
+		self.contract_doc.append("fulfilment_terms", {"requirement": "Deliver 10 tables"})
+		self.contract_doc.insert()
+		self.contract_doc.submit()
+		return self.contract_doc
+
+
+def sign(contract):
+	contract.update({"is_signed": 1, "signee": "Test Signee", "signed_on": frappe.utils.now_datetime()})
 
 
 def get_contract():
