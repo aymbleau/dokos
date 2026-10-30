@@ -50,6 +50,7 @@ class GlobalDefaults(Document):
 		default_distance_unit: DF.Link | None
 		disable_in_words: DF.Check
 		disable_rounded_total: DF.Check
+		enable_pappers: DF.Check
 		hide_currency_symbol: DF.Literal["", "No", "Yes"]
 		pappers_api_key: DF.Password | None
 		pappers_update_interval: DF.Int

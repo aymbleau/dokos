@@ -394,6 +394,7 @@ permission_query_conditions = {
 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions",
 }
 
@@ -402,6 +403,7 @@ has_permission = {
 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.has_permission",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission",
 }
 
@@ -454,7 +456,11 @@ doc_events = {
 	"*": {
 		"validate": [
 			"erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
-			"erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record.check_for_running_deletion_job",
+			# @dokos: upstream also hooks
+			# transaction_deletion_record.check_for_running_deletion_job here — the
+			# "Transaction Deletion Record" doctype is deliberately removed in Dokos
+			# (commit cdba81bb4d), so that handler must NOT be registered: doc_events["*"]
+			# resolves on *every* document validate and would raise ModuleNotFoundError.
 			"erpnext.stock.doctype.company_restriction.company_restriction.validate_transaction_company",
 		],
 	},

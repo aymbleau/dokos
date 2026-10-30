@@ -15,8 +15,13 @@
   "disable_rounded_total",
   "disable_in_words",
   "use_posting_datetime_for_naming_documents",
-  "demo_company",
-  "enable_item_search_index"
+  "enable_item_search_index",
+  "pappers_tab",
+  "pappers_help",
+  "enable_pappers",
+  "section_break_cdgg",
+  "pappers_api_key",
+  "pappers_update_interval"
  ],
  "fields": [
   {

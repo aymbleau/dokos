@@ -900,6 +900,13 @@ Item link search index (upstream PR #59350 port, MR !13015)
   `sqlite_search` (the payments app reads it for Payment Request)             -> HERE (TestDokosItemSearchIndexPort)
 - Global Defaults field_order keeps the Pappers tab and lists no upstream-only
   field (`demo_company` does not exist on v5-dev)                             -> HERE (TestDokosItemSearchIndexPort)
+- Company restriction port (upstream #57124/#57352/#59463, MR !14153): every doc_events
+  handler in hooks.py resolves -- the -Xtheirs port re-registered upstream's
+  transaction_deletion_record.check_for_running_deletion_job on "*" validate, a module
+  Dokos removed (cdba81bb4d), so every document save would raise   -> HERE (TestDokosTransactionDeletionRecordRemoved)
+  The same port also re-pasted the raw-SQL item_query, dropped the Pappers field_order,
+  the Call Log hooks, the CRMNote import, Customer.alias and the Item Prices
+  "Stock Items Only" filter -- all caught by the guards listed in their own sections.
 - Dodock's SQLiteSearch.index_doc only queues (drained every 5 minutes), unlike
   frappe v16 which writes synchronously: ItemSearch.run_match must return the
   queued Items as candidates or a new Item is missing from link search until
@@ -5573,6 +5580,19 @@ class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 			"doctype -- the table does not exist in Dokos and the delete raises on every company "
 			"deletion (see commit cdba81bb4d).",
 		)
+
+	def test_doc_events_handlers_resolve(self):
+		# mode A: the company restriction port (MR !14153) put upstream's
+		# check_for_running_deletion_job back on doc_events["*"]["validate"]. The module is
+		# removed in Dokos, so every document validate raised ModuleNotFoundError.
+		from erpnext.hooks import doc_events
+
+		for doctype, events in doc_events.items():
+			for event, handlers in events.items():
+				for handler in [handlers] if isinstance(handlers, str) else handlers:
+					with self.subTest(doctype=doctype, event=event, handler=handler):
+						self.assertNotIn("transaction_deletion_record", handler)
+						self.assertTrue(callable(frappe.get_attr(handler)), handler)
 
 	def test_transaction_deletion_record_controller_stays_removed(self):
 		# re-introduction guard: the orphan controller file must not come back.
