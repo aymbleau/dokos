@@ -93519,12 +93519,12 @@ msgstr "Vos problèmes"
 msgid "Your order is out for delivery!"
 msgstr "Votre commande est livrée!"
 
-#: erpnext/projects/doctype/timesheet/draft_reminder.py:83
+#: erpnext/projects/notification/draft_timesheet_reminder/draft_timesheet_reminder.html:2
 #, python-brace-format
 msgid "Your timesheet {0} has been a draft since {1}. Complete it and submit it."
 msgstr "Votre feuille de temps {0} est en brouillon depuis le {1}. Complétez-la et validez-la."
 
-#: erpnext/projects/doctype/timesheet/draft_reminder.py:58
+#: erpnext/projects/notification/draft_timesheet_reminder/draft_timesheet_reminder.json
 #, python-brace-format
 msgid "Your timesheet {0} is still a draft"
 msgstr "Votre feuille de temps {0} est toujours en brouillon"

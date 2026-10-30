@@ -654,7 +654,6 @@ scheduler_events = {
 	"daily": [
 		"erpnext.accounts.cash_flow_forecast.alerts.check_thresholds",  # @dokos
 		"erpnext.accounts.cash_flow_forecast.tax_obligations.refresh_all_tax_payments",  # @dokos
-		"erpnext.projects.doctype.timesheet.draft_reminder.send_draft_timesheet_reminders",  # @dokos
 	],
 	"daily_long": [
 		# @dokos — MyUnisoft, ordered: entries out, entries in (staged for review only), then
