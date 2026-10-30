@@ -1,6 +1,8 @@
 # Copyright (c) 2022, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, today
@@ -224,6 +226,19 @@ class TestCostCenterAllocation(ERPNextTestSuite):
 		{"currency_precision": "", "float_precision": "", "use_number_format_from_currency": 1},
 	)
 	def test_transaction_currency_allocation_preserves_precision_and_totals(self):
+		# @dokos: the uncommitted System Settings change is lost when the cached System Settings is
+		# reloaded from Redis during the first submission, so the setting is pinned for the test.
+		get_system_settings = frappe.get_system_settings
+		patcher = patch.object(
+			frappe,
+			"get_system_settings",
+			side_effect=lambda key: 1
+			if key == "use_number_format_from_currency"
+			else get_system_settings(key),
+		)
+		patcher.start()
+		self.addCleanup(patcher.stop)
+
 		for main_cost_center, percentage in (
 			("Main Cost Center 1 - _TC", 60),
 			("Main Cost Center 2 - _TC", 50),
