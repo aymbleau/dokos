@@ -9,6 +9,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt, getdate, nowdate
+from pypika.terms import ExistsCriterion
 
 from erpnext.buying.utils import validate_for_items
 from erpnext.controllers.buying_controller import BuyingController
@@ -91,7 +92,9 @@ class SupplierQuotation(BuyingController):
 		shipping_address: DF.Link | None
 		shipping_address_display: DF.TextEditor | None
 		shipping_rule: DF.Link | None
-		status: DF.Literal["", "Draft", "Submitted", "Stopped", "Cancelled", "Expired"]
+		status: DF.Literal[
+			"", "Draft", "Submitted", "Partially Ordered", "Ordered", "Stopped", "Cancelled", "Expired"
+		]
 		supplier: DF.Link
 		supplier_address: DF.Link | None
 		supplier_name: DF.Data | None
@@ -117,13 +120,17 @@ class SupplierQuotation(BuyingController):
 
 	def validate(self):
 		super().validate()
+		self.set_status()
 
 		if not self.status:
 			self.status = "Draft"
 
 		from erpnext.controllers.status_updater import validate_status
 
-		validate_status(self.status, ["Draft", "Submitted", "Stopped", "Cancelled"])
+		validate_status(
+			self.status,
+			["Draft", "Submitted", "Partially Ordered", "Ordered", "Stopped", "Cancelled", "Expired"],
+		)
 
 		validate_for_items(self)
 		self.validate_with_previous_doc()
@@ -131,7 +138,7 @@ class SupplierQuotation(BuyingController):
 		self.validate_valid_till()
 
 	def on_submit(self):
-		self.db_set("status", "Submitted")
+		self.set_status(update=True)
 		self.update_rfq_supplier_status(1)
 
 	def validate_valid_till(self):
@@ -139,7 +146,7 @@ class SupplierQuotation(BuyingController):
 			frappe.throw(_("Valid till Date cannot be before Transaction Date"))
 
 	def on_cancel(self):
-		self.db_set("status", "Cancelled")
+		self.set_status(update=True)
 		self.update_rfq_supplier_status(0)
 
 	def on_trash(self):
@@ -171,6 +178,24 @@ class SupplierQuotation(BuyingController):
 				},
 			}
 		)
+
+	def get_ordered_status(self):
+		ordered_items = get_ordered_items(self.name)
+
+		if not ordered_items:
+			return "Submitted"
+
+		for row in self.items:
+			if row.name not in ordered_items or row.stock_qty > ordered_items[row.name]:
+				return "Partially Ordered"
+
+		return "Ordered"
+
+	def is_fully_ordered(self):
+		return self.get_ordered_status() == "Ordered"
+
+	def is_partially_ordered(self):
+		return self.get_ordered_status() == "Partially Ordered"
 
 	def get_request_for_quotations(self) -> set[str]:
 		return {item.request_for_quotation for item in self.items if item.request_for_quotation}
@@ -248,13 +273,19 @@ def get_list_context(context=None):
 
 
 @frappe.whitelist()
+# @dokos: typed signature - require_type_annotated_api_methods rejects untyped endpoints
 def make_purchase_order(
 	source_name: str, target_doc: str | Document | None = None, args: str | dict | None = None
 ):
+	if frappe.get_doc("Supplier Quotation", source_name).get_status()["status"] == "Expired":
+		frappe.throw(_("Supplier Quotation {0} has expired.").format(source_name))
+
 	if args is None:
 		args = {}
 	if isinstance(args, str):
 		args = json.loads(args)
+
+	ordered_items = get_ordered_items(source_name)
 
 	mapped_items = get_qty_already_mapped(target_doc, "supplier_quotation_item")
 
@@ -264,7 +295,9 @@ def make_purchase_order(
 		target.run_method("calculate_taxes_and_totals")
 
 	def update_item(obj, target, source_parent):
-		target.stock_qty = flt(obj.qty) * flt(obj.conversion_factor)
+		balance_stock_qty = obj.stock_qty - ordered_items.get(obj.name, 0.0)
+		target.stock_qty = balance_stock_qty if balance_stock_qty > 0 else 0
+		target.qty = flt(target.stock_qty) / flt(obj.conversion_factor)
 
 	def select_item(d):
 		filtered_items = args.get("filtered_children", [])
@@ -292,8 +325,9 @@ def make_purchase_order(
 					["sales_order", "sales_order"],
 				],
 				"postprocess": update_item,
-				# no qty tracking between the two, so dedupe on the row reference alone
-				"condition": lambda d: d.name not in mapped_items and select_item(d),
+				"condition": lambda item: item.name not in mapped_items
+				and (item.stock_qty > ordered_items.get(item.name, 0.0) or item.qty == 0)
+				and select_item(item),
 			},
 			"Purchase Taxes and Charges": {
 				"doctype": "Purchase Taxes and Charges",
@@ -358,27 +392,41 @@ def make_quotation(source_name: str, target_doc: str | Document | None = None):
 
 
 def set_expired_status():
-	# Only submitted quotations past their validity should be expired
-	frappe.db.set_value(
-		"Supplier Quotation",
-		{
-			"docstatus": 1,
-			"status": ["not in", ["Cancelled", "Stopped"]],
-			"valid_till": ["<", nowdate()],
-		},
-		"status",
-		"Expired",
-		update_modified=True,
+	supplier_quotation = frappe.qb.DocType("Supplier Quotation")
+	purchase_order = frappe.qb.DocType("Purchase Order")
+	purchase_order_item = frappe.qb.DocType("Purchase Order Item")
+
+	purchase_order_against_quotation = (
+		frappe.qb.from_(purchase_order)
+		.from_(purchase_order_item)
+		.select(purchase_order.name)
+		.where(
+			(purchase_order_item.docstatus == 1)
+			& (purchase_order.docstatus == 1)
+			& (purchase_order_item.parent == purchase_order.name)
+			& (purchase_order_item.supplier_quotation == supplier_quotation.name)
+		)
 	)
 
+	(
+		frappe.qb.update(supplier_quotation)
+		.set(supplier_quotation.status, "Expired")
+		.where(
+			# @dokos: only submitted quotations expire, drafts keep their status (f5d25b7ed80)
+			(supplier_quotation.docstatus == 1)
+			& (supplier_quotation.status.notin(["Cancelled", "Stopped", "Expired"]))
+			& (supplier_quotation.valid_till < nowdate())
+			& ExistsCriterion(purchase_order_against_quotation).negate()
+		)
+	).run()
 
-def get_purchased_items(supplier_quotation: str):
+
+def get_ordered_items(supplier_quotation: str) -> frappe._dict:
 	return frappe._dict(
 		frappe.get_all(
-			"Purchase Order Item",
-			filters={"supplier_quotation": supplier_quotation, "docstatus": 1},
-			fields=["supplier_quotation_item", {"SUM": "qty"}],
-			group_by="supplier_quotation_item",
-			as_list=1,
+			"Supplier Quotation Item",
+			{"docstatus": 1, "parent": supplier_quotation, "ordered_qty": (">", 0)},
+			["name", "ordered_qty"],
+			as_list=True,
 		)
 	)
