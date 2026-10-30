@@ -43,7 +43,6 @@ class Supplier(TransactionBase, CRMNote):
 		from erpnext.buying.doctype.customer_number_at_supplier.customer_number_at_supplier import (
 			CustomerNumberAtSupplier,
 		)
-		from erpnext.crm.doctype.crm_note.crm_note import CRMNote
 		from erpnext.stock.doctype.company_restriction.company_restriction import CompanyRestriction
 		from erpnext.utilities.doctype.portal_user.portal_user import PortalUser
 

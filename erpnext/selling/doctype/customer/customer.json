@@ -584,19 +584,19 @@
   },
   {
    "default": "0",
-   "description": "If checked, this Customer is only available for transactions in the companies listed below.",
    "fieldname": "restrict_to_companies",
    "fieldtype": "Check",
    "label": "Restrict to Companies",
+   "description": "If checked, this Customer is only available for transactions in the companies listed below.",
    "permlevel": 1
   },
   {
-   "depends_on": "eval:doc.restrict_to_companies",
    "fieldname": "allowed_companies",
    "fieldtype": "Table MultiSelect",
    "label": "Allowed Companies",
-   "mandatory_depends_on": "eval:doc.restrict_to_companies",
    "options": "Company Restriction",
+   "depends_on": "eval:doc.restrict_to_companies",
+   "mandatory_depends_on": "eval:doc.restrict_to_companies",
    "permlevel": 1
   },
   {
@@ -852,19 +852,6 @@
   {
    "fieldname": "credit_limit_column",
    "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "alias",
-   "fieldtype": "Data",
-   "in_global_search": 1,
-   "label": "Alias",
-   "no_copy": 1,
-   "unique": 1
-  },
-  {
-   "fieldname": "section_break_hwkr",
-   "fieldtype": "Section Break",
-   "label": "Defaults"
   },
   {
    "fieldname": "section_break_ario",

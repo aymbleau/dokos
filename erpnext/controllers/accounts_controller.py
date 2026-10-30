@@ -5184,7 +5184,6 @@ def set_order_defaults(parent_doctype, parent_doctype_name, child_doctype, child
 	child_item.warehouse = get_new_child_item_warehouse(p_doc, item, trans_item, child_doctype)
 	conversion_factor = flt(get_conversion_factor(item.item_code, child_item.uom).get("conversion_factor"))
 	child_item.conversion_factor = flt(trans_item.get("conversion_factor")) or conversion_factor
-	child_item.price_list_rate = flt(trans_item.get("price_list_rate"))
 	child_item.update(_get_bin_details(child_item.item_code, child_item.warehouse, p_doc.get("company")))
 
 	if child_doctype in ["Purchase Order Item", "Supplier Quotation Item"]:
@@ -5572,14 +5571,6 @@ def update_child_qty_rate(
 				)
 			)
 
-		# The Supplier Quotation form hides Update Items for these states; enforce it server-side too.
-		if doc.doctype == "Supplier Quotation" and doc.status in ("Ordered", "Stopped", "Expired"):
-			frappe.throw(
-				_("Cannot update items of Supplier Quotation {0} because it is {1}.").format(
-					doc.name, _(doc.status)
-				)
-			)
-
 		# The Quotation form hides Update Items for these states; enforce it server-side too.
 		if doc.doctype == "Quotation":
 			if doc.status in ("Lost", "Ordered"):
@@ -5678,21 +5669,11 @@ def update_child_qty_rate(
 		if new_stock_qty < old_stock_qty:
 			frappe.throw(_("Cannot reduce quantity than ordered or purchased quantity"))
 
-	def get_new_conversion_factor(child_item, new_data):
-		current_factor = flt(child_item.get("conversion_factor")) or 1
-		uom = new_data.get("uom") or child_item.get("uom")
-
-		if uom == child_item.get("stock_uom"):
-			return 1
-
-		requested_factor = flt(new_data.get("conversion_factor"))
-		if requested_factor:
-			return requested_factor
-
-		if uom == child_item.get("uom"):
-			return current_factor
-
-		return flt(get_conversion_factor(child_item.item_code, uom).get("conversion_factor")) or 1
+				new_stock_qty = flt(new_data.get("qty")) * (
+					flt(new_data.get("conversion_factor")) or flt(child_item.conversion_factor)
+				)
+				if new_stock_qty < qty_to_check:
+					frappe.throw(_("Cannot reduce quantity than ordered or purchased quantity"))
 
 	def validate_uom_unchanged_after_fulfilment(child_item, new_data):
 		uom_changed = new_data.get("uom") not in (None, child_item.uom)
@@ -5784,8 +5765,8 @@ def update_child_qty_rate(
 		_removed_items = validate_and_delete_children(parent, data, transacted_stock_qty)
 	elif parent_doctype == "Supplier Quotation":
 		rfqs_before_update = parent.get_request_for_quotations()
-		transacted_stock_qty = get_ordered_supplier_quotation_items(parent.name)
-		_removed_items = validate_and_delete_children(parent, data, transacted_stock_qty)
+		purchased_items = get_ordered_supplier_quotation_items(parent.name)
+		_removed_items = validate_and_delete_children(parent, data, purchased_items)
 	else:
 		_removed_items = validate_and_delete_children(
 			parent, data, rows_with_kept_reservation=rows_with_kept_reservation
@@ -5844,10 +5825,52 @@ def update_child_qty_rate(
 
 		child_item.qty = flt(d.get("qty"))
 		child_item.description = d.get("description")
-		update_child_item_rate_and_discount(
-			parent_doctype, child_item, d, allow_zero_qty, rate_unchanged=rate_unchanged
-		)
-		update_child_item_uom_and_weight(child_item, d)
+		rate_precision = child_item.precision("rate") or 2
+		conv_fac_precision = child_item.precision("conversion_factor") or 2
+		qty_precision = child_item.precision("qty") or 2
+
+		prev_rate, new_rate = flt(child_item.get("rate")), flt(d.get("rate"))
+		rate_unchanged = prev_rate == new_rate
+		if not rate_unchanged and not child_item.get("qty") and is_allowed_zero_qty():
+			frappe.throw(_("Rate of '{}' items cannot be changed").format(frappe.bold(_("Unit Price"))))
+		# Amount cannot be lesser than billed amount, except for negative amounts
+		row_rate = flt(d.get("rate"), rate_precision)
+
+		if parent_doctype in ["Purchase Order", "Sales Order"]:
+			amount_below_billed_amt = flt(child_item.billed_amt, rate_precision) > flt(
+				row_rate * flt(d.get("qty"), qty_precision), rate_precision
+			)
+			if amount_below_billed_amt and row_rate > 0.0:
+				frappe.throw(
+					_(
+						"Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
+					).format(child_item.idx, child_item.item_code)
+				)
+			else:
+				child_item.rate = row_rate
+		else:
+			child_item.rate = row_rate
+
+		if d.get("conversion_factor"):
+			if child_item.stock_uom == child_item.uom:
+				child_item.conversion_factor = 1
+			else:
+				child_item.conversion_factor = flt(d.get("conversion_factor"), conv_fac_precision)
+
+		if d.get("uom"):
+			child_item.uom = d.get("uom")
+			conversion_factor = flt(
+				get_conversion_factor(child_item.item_code, child_item.uom).get("conversion_factor")
+			)
+			child_item.conversion_factor = (
+				flt(d.get("conversion_factor"), conv_fac_precision) or conversion_factor
+			)
+
+		if child_item.get("weight_per_unit"):
+			child_item.total_weight = flt(
+				child_item.weight_per_unit * child_item.qty * child_item.conversion_factor,
+				child_item.precision("total_weight"),
+			)
 
 		if d.get("delivery_date") and parent_doctype == "Sales Order":
 			child_item.delivery_date = d.get("delivery_date")

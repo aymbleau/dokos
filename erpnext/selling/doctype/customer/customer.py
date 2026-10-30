@@ -96,7 +96,6 @@ class Customer(TransactionBase, CRMNote):
 		mobile_no: DF.ReadOnly | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["CUST-.YYYY.-"]
-		notes: DF.Table[CRMNote]
 		on_hold: DF.Check
 		opportunity_name: DF.Link | None
 		payment_gateways_references: DF.Table[PaymentGatewaysReferences]
@@ -752,7 +751,7 @@ def is_customer_blocked(customer: str) -> bool:
 	on_hold, release_date = frappe.db.get_value("Customer", customer, ["on_hold", "release_date"])
 	if not on_hold:
 		return False
-	return not release_date or getdate(today()) < getdate(release_date)
+	return not release_date or getdate(today()) <= getdate(release_date)
 
 
 def check_credit_limit(customer, company, ignore_outstanding_sales_order=False, extra_amount=0):

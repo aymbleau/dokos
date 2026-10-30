@@ -8,6 +8,8 @@ from frappe.query_builder import CustomFunction
 from frappe.utils import cint
 from frappe.utils.nestedset import get_descendants_of
 
+from erpnext.stock.doctype.company_restriction.company_restriction import get_allowed_masters_condition
+
 
 def execute(filters=None):
 	columns = get_columns()

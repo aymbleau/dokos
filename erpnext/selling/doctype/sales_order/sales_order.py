@@ -989,8 +989,8 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 					)
 
 	@frappe.whitelist()
-	def has_unreserved_stock(self, table_name: str = "items") -> dict:
-		"""Returns the unreserved qty of each row of `table_name` that still has stock to reserve."""
+	def has_unreserved_stock(self, table_name: str = "items") -> bool:
+		"""Returns True if there is any unreserved item in the Sales Order."""
 
 		reserved_qty_details = get_sre_reserved_qty_details_for_voucher("Sales Order", self.name)
 
@@ -1578,10 +1578,7 @@ def set_serial_batch_for_bundle_reservation(source, target, use_serial_batch_fie
 
 
 @frappe.whitelist()
-# @dokos: typed because require_type_annotated_api_methods rejects untyped endpoints
-def make_delivery_note(
-	source_name: str, target_doc: str | Document | None = None, kwargs: dict | None = None
-):
+def make_delivery_note(source_name, target_doc=None, kwargs=None):
 	from erpnext.stock.doctype.stock_reservation_entry.stock_reservation_entry import (
 		get_sre_reserved_qty_details_for_voucher,
 	)

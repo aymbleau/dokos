@@ -32,7 +32,11 @@ def get_data(filters, show_party_name):
 	else:
 		party_name_field = "name"
 
-	party_filters = {"name": filters.get("party")} if filters.get("party") else {}
+	party_filters = [{"name": filters.get("party")}] if filters.get("party") else []
+	party_type = frappe.qb.DocType(filters.get("party_type"))
+	if condition := get_allowed_masters_condition(party_type.name, filters.get("party_type")):
+		party_filters.append(condition)
+
 	parties = frappe.get_list(
 		filters.get("party_type"),
 		fields=["name", party_name_field],
