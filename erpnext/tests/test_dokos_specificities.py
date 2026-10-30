@@ -249,6 +249,8 @@ Subscription
 - test_subscription_plan stays the dokos stub: the PR #61055 port re-imported upstream's
   get_plan_rate tests (NameError on frappe/get_plan_rate); price-list discounts are
   covered on get_price in test_pricing_rule instead  -> HERE (TestDokosSubscriptionPlanPort)
+- "Refunded" status on the dokos status set, no upstream refresh_subscription_status
+  (PR #55617 salvage, dokos/dokos#667)                      -> HERE (TestDokosSubscriptionRefundedStatus)
 - Customer.validate() recomputes status (dropped by eed1c97490), status stays no_copy,
   the repair patch stays registered and the list indicator never trusts a raw status
   (and keeps its Subscriber/Disabled/Frozen/Enabled chain next to upstream's On Hold, #59303)
@@ -15147,3 +15149,33 @@ class TestDokosSalesInvoiceCancelWarning(ERPNextTestSuite):
 		self.assertIn('secondary_label: __("Go back", null, "Cancel warning")', source)
 		self.assertIn('frappe.meta.get_docfield("Sales Invoice", "update_stock")?.hidden', source)
 		self.assertIn("cint(frm.doc.has_subcontracted) || hidden_by_customization", source)
+
+
+class TestDokosSubscriptionRefundedStatus(ERPNextTestSuite):
+	"""@dokos: the "Refunded" status was salvaged from upstream PR #55617 (MR !9873, closed) onto
+	the dokos status hierarchy (dokos/dokos#667). The upstream port swapped the whole status set
+	and added a ``refresh_subscription_status`` call to the invoices. Dokos recomputes the status
+	through ``SalesInvoice.set_status`` -> ``Subscription.update_outstanding`` instead."""
+
+	def test_refunded_is_an_extra_dokos_status(self):
+		import json
+
+		path = frappe.get_app_path("erpnext", "accounts", "doctype", "subscription", "subscription.json")
+		with open(path) as f:
+			fields = json.load(f)["fields"]
+		options = next(field for field in fields if field["fieldname"] == "status")["options"].split("\n")
+		for status in ("Refunded", "Billable", "Payable", "Draft invoices", "Cancelled and billable"):
+			self.assertIn(status, options, f"Subscription status {status} missing")
+
+	def test_state_manager_detects_refunds(self):
+		from erpnext.accounts.doctype.subscription.subscription_state_manager import (
+			SubscriptionStateManager,
+		)
+
+		for name in ("is_refunded", "is_fully_credited"):
+			self.assertTrue(callable(getattr(SubscriptionStateManager, name, None)))
+
+	def test_invoices_do_not_call_upstream_status_refresh(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+
+		self.assertFalse(hasattr(SalesInvoice, "refresh_subscription_status"))
