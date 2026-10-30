@@ -52,5 +52,6 @@ import "./accounts/quick_payment_panel.js"; // @dokos
 import "./accounts/payment_request_panel.js"; // @dokos
 import "./accounts/payment_collection.js"; // @dokos
 import "./stock/supply_coverage.js"; // @dokos
+import "./subcontracting_inward_report_filters.js";
 
 // import { sum } from 'frappe/public/utils/util.js'

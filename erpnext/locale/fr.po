@@ -95149,3 +95149,47 @@ msgstr "Grand livre immuable activé"
 #: erpnext/accounts/doctype/pricing_rule/utils.py
 msgid "Invalid Transaction Type"
 msgstr "Type de transaction invalide"
+
+#: erpnext/manufacturing/sidebar/manufacturing/manufacturing.json
+#: erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.js
+#: erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.json
+msgid "Inward Order Summary"
+msgstr "Synthèse des commandes entrantes"
+
+#: erpnext/manufacturing/sidebar/manufacturing/manufacturing.json
+#: erpnext/subcontracting/report/subcontracted_items_to_be_delivered/subcontracted_items_to_be_delivered.js
+#: erpnext/subcontracting/report/subcontracted_items_to_be_delivered/subcontracted_items_to_be_delivered.json
+msgid "Items To Be Delivered"
+msgstr "Articles à livrer"
+
+#: erpnext/manufacturing/sidebar/manufacturing/manufacturing.json
+#: erpnext/subcontracting/report/subcontracted_raw_materials_to_be_received/subcontracted_raw_materials_to_be_received.js
+#: erpnext/subcontracting/report/subcontracted_raw_materials_to_be_received/subcontracted_raw_materials_to_be_received.json
+msgid "Raw Materials To Be Received"
+msgstr "Matières premières à recevoir"
+
+#: erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.py
+msgid "Returned by Customer"
+msgstr "Retourné par le client"
+
+#: erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.py
+msgid "Returned to Customer"
+msgstr "Retourné au client"
+
+#: erpnext/manufacturing/sidebar/manufacturing/manufacturing.json
+#: erpnext/subcontracting/report/subcontracted_items_to_be_delivered/subcontracted_items_to_be_delivered.js
+#: erpnext/subcontracting/report/subcontracted_items_to_be_delivered/subcontracted_items_to_be_delivered.json
+msgid "Subcontracted Items To Be Delivered"
+msgstr "Articles sous-traités à livrer"
+
+#: erpnext/manufacturing/sidebar/manufacturing/manufacturing.json
+#: erpnext/subcontracting/report/subcontracted_raw_materials_to_be_received/subcontracted_raw_materials_to_be_received.js
+#: erpnext/subcontracting/report/subcontracted_raw_materials_to_be_received/subcontracted_raw_materials_to_be_received.json
+msgid "Subcontracted Raw Materials To Be Received"
+msgstr "Matières premières sous-traitées à recevoir"
+
+#: erpnext/manufacturing/sidebar/manufacturing/manufacturing.json
+#: erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.js
+#: erpnext/subcontracting/report/subcontracting_inward_order_summary/subcontracting_inward_order_summary.json
+msgid "Subcontracting Inward Order Summary"
+msgstr "Synthèse des commandes de sous-traitance entrantes"
