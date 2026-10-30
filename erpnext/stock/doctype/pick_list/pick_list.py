@@ -539,7 +539,8 @@ class PickList(TransactionBase):
 			frappe.get_doc("Sales Order", sales_order, for_update=True).update_picking_status()
 
 	@frappe.whitelist(methods=["POST"])
-	def create_stock_reservation_entries(self, notify=True) -> None:
+	# @dokos: typed because require_type_annotated_api_methods rejects untyped endpoints
+	def create_stock_reservation_entries(self, notify: bool = True) -> None:
 		"""Creates Stock Reservation Entries for Sales Order Items against Pick List.
 
 		A bundle component reserves against its Packed Item, because the bundle itself
