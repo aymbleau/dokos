@@ -997,7 +997,8 @@ class SellingController(StockController):
 					# Set unit_cost_price to allow further margin/markup calculation
 
 				item.gross_profit = flt(
-					((flt(item.stock_uom_rate) - unit_cost_price) * item.stock_qty),  # @dokos
+					(flt(item.stock_uom_rate) * flt(self.conversion_rate) - flt(item.valuation_rate))
+					* item.stock_qty,
 					self.precision("amount", item),
 				)
 
