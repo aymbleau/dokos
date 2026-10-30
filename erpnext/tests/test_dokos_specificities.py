@@ -1095,6 +1095,14 @@ Roll-up port of upstream PR #60722 (MR !14143)
   returns (upstream fixed get_available_materials, which v5-dev only uses for disassembly)
   -> work_order/test_work_order.py (test_return_after_consumption_preserves_attribution,
      test_return_attribution_when_item_doubles_as_alternative)
+
+Supplier Quotation order status (port of upstream PR #63046, MR !14151)
+- set_expired_status expires submitted quotations only, drafts keep their status
+  (f5d25b7ed80); the qb rewrite dropped the docstatus filter    -> HERE (TestDokosSupplierQuotationExpiry)
+- make_purchase_order keeps its typed signature (require_type_annotated_api_methods)
+                                                               -> HERE (TestDokosSupplierQuotationExpiry)
+- fork tests (valid-till validation, draft expiry, RFQ quote status) wiped by -Xtheirs
+                                                               -> HERE (TestDokosSupplierQuotationExpiry)
 """
 
 import ast
@@ -13381,3 +13389,50 @@ class TestDokosPartySpecificItemAccess(ERPNextTestSuite):
 			self.assertIn(check, manager)
 		dashboard = self._read("public/js/utils/item_pricing_dashboard.js")
 		self.assertIn('frappe.model.can_read("Item Price")', dashboard)
+
+
+class TestDokosSupplierQuotationExpiry(ERPNextTestSuite):
+	"""@dokos: the daily expiry job only expires submitted Supplier Quotations.
+
+	A draft with a past `valid_till` is still being written: marking it Expired hides it from
+	the buyer and blocks the submit. The #63046 port rewrote the job in query builder and
+	dropped the docstatus filter of f5d25b7ed80."""
+
+	def test_draft_quotation_is_not_expired(self):
+		from erpnext.buying.doctype.request_for_quotation.request_for_quotation import (
+			make_supplier_quotation_from_rfq,
+		)
+		from erpnext.buying.doctype.request_for_quotation.test_request_for_quotation import (
+			make_request_for_quotation,
+		)
+		from erpnext.buying.doctype.supplier_quotation.supplier_quotation import set_expired_status
+
+		rfq = make_request_for_quotation()
+		draft = make_supplier_quotation_from_rfq(rfq.name, for_supplier=rfq.suppliers[0].supplier)
+		draft.transaction_date = add_days(nowdate(), -10)
+		draft.valid_till = add_days(nowdate(), -2)
+		draft.insert()
+
+		set_expired_status()
+
+		self.assertEqual(frappe.db.get_value("Supplier Quotation", draft.name, "status"), "Draft")
+
+	def test_make_purchase_order_is_type_annotated(self):
+		from erpnext.buying.doctype.supplier_quotation.supplier_quotation import make_purchase_order
+
+		params = inspect.signature(make_purchase_order).parameters
+		for name in ("source_name", "target_doc", "args"):
+			self.assertIsNot(params[name].annotation, inspect.Parameter.empty, name)
+
+	def test_fork_tests_are_kept(self):
+		from erpnext.buying.doctype.supplier_quotation import test_supplier_quotation
+
+		for test in (
+			"test_valid_till_before_transaction_date_rejected",
+			"test_set_expired_status_expires_only_submitted_past_quotations",
+			"test_submit_and_cancel_updates_rfq_quote_status",
+		):
+			self.assertTrue(
+				hasattr(test_supplier_quotation.TestPurchaseOrder, test),
+				f"@dokos: {test} was dropped by a port.",
+			)
