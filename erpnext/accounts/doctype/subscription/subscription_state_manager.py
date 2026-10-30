@@ -4,6 +4,7 @@ import frappe
 from frappe.utils.data import add_days, add_to_date, cint, flt, getdate, nowdate
 
 if TYPE_CHECKING:
+	from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice  # @dokos
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
 
 
@@ -200,6 +201,8 @@ class SubscriptionStateManager:
 
 		elif self.has_outstanding_invoices():
 			new_status = "Unpaid"
+		elif self.is_refunded():  # @dokos
+			new_status = "Refunded"  # @dokos
 		elif self.is_paid():
 			new_status = "Paid"
 		else:
@@ -425,6 +428,11 @@ class SubscriptionStateManager:
 		if self.is_cancelled() or (not self.sales_order and not self.sales_invoice):
 			return False
 
+		# @dokos: a credit note lowers the billed share of the order, which must not ask the
+		# customer to pay the credited period again
+		if self.is_refunded():
+			return False
+
 		if self.sales_order and flt(self.sales_order.per_billed) < 100.0:
 			if self.sales_order.status == "Closed":
 				return False
@@ -438,6 +446,34 @@ class SubscriptionStateManager:
 
 		elif self.sales_invoice and flt(self.sales_invoice.outstanding_amount) > 0.0:
 			return True
+
+	# @dokos: salvaged from upstream frappe/erpnext#55617, on the dokos status hierarchy
+	def is_refunded(self) -> bool:
+		"""The invoice of the current period is fully reversed by credit notes.
+
+		Upstream looks at every unpaid invoice of the subscription, so one old credited invoice
+		would keep the status forever. Dokos statuses describe the current period, and an unpaid
+		invoice of another period already shows as "Unpaid".
+		"""
+		invoice = self.get_period_invoice()
+		return bool(invoice and invoice.docstatus == 1 and self.is_fully_credited(invoice))
+
+	def get_period_invoice(self) -> SalesInvoice | None:
+		# A credit note dated on the period takes the invoice's place in the subscription state
+		if self.sales_invoice and self.sales_invoice.is_return and self.sales_invoice.return_against:
+			return frappe.get_cached_doc("Sales Invoice", self.sales_invoice.return_against)
+		return self.sales_invoice
+
+	def is_fully_credited(self, invoice: SalesInvoice) -> bool:
+		credited = sum(
+			frappe.get_all(
+				"Sales Invoice",
+				filters={"return_against": invoice.name, "is_return": 1, "docstatus": 1},
+				pluck="grand_total",
+			)
+		)
+		precision = invoice.precision("grand_total")
+		return flt(abs(credited), precision) >= flt(invoice.grand_total, precision)
 
 	def is_paid(self) -> bool | None:
 		if not self.sales_order and not self.sales_invoice:

@@ -66244,6 +66244,9 @@ msgstr "Remboursement demandé"
 msgid "Refund requested"
 msgstr "Remboursement demandé"
 
+#. Option for the 'Status' (Select) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+#: erpnext/accounts/doctype/subscription/subscription_list.js
 #: erpnext/public/js/accounts/payment_collection.js:567
 msgid "Refunded"
 msgstr "Remboursé"
