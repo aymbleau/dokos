@@ -39661,6 +39661,11 @@ msgstr "L'écriture de journal doit être de type Écriture d'amortissement pour
 msgid "Journal Entry {0} does not have account {1} or already matched against other voucher"
 msgstr "L'Écriture de journal {0} n'a pas le compte {1} ou est déjà réconciliée avec une autre pièce justificative"
 
+#: erpnext/accounts/doctype/unreconcile_payment/unreconcile_payment.py
+#, python-brace-format
+msgid "Journal Entry {0} is cancelled"
+msgstr "L'écriture de journal {0} est annulée"
+
 #. Label of the journal_name (Data) field in DocType 'Accounting Journal'
 #: erpnext/accounts/doctype/accounting_journal/accounting_journal.json
 msgid "Journal Name"

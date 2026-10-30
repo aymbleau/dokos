@@ -57,6 +57,10 @@ class UnreconcilePayment(Document):
 			self.append("allocations", alloc)
 
 	def on_submit(self):
+		# @dokos
+		if self.cancel_dr_cr_note_reconciliation_journal():
+			return
+
 		# todo: more granular unreconciliation
 		for alloc in self.allocations:
 			doc = frappe.get_doc(alloc.reference_doctype, alloc.reference_name)
@@ -73,6 +77,27 @@ class UnreconcilePayment(Document):
 			)
 
 			frappe.db.set_value("Unreconcile Payment Entries", alloc.name, "unlinked", True)
+
+	# @dokos
+	def cancel_dr_cr_note_reconciliation_journal(self):
+		"""Cancel a Credit/Debit Note journal made by the Payment Reconciliation tool.
+
+		Its two legs only make sense together. Unlinking them leaves an unallocated pair of rows on
+		the party account that the reconciliation tool shows as a payment. Cancelling the journal
+		puts both invoices back to their state before the reconciliation.
+		"""
+		if not is_dr_cr_note_reconciliation_journal(self.voucher_type, self.voucher_no):
+			return False
+
+		journal = frappe.get_doc("Journal Entry", self.voucher_no)
+		if journal.docstatus == 1:
+			journal.cancel()
+			frappe.msgprint(_("Journal Entry {0} is cancelled").format(frappe.bold(journal.name)), alert=True)
+
+		for alloc in self.allocations:
+			frappe.db.set_value("Unreconcile Payment Entries", alloc.name, "unlinked", 1)
+
+		return True
 
 
 @frappe.whitelist()
@@ -205,11 +230,35 @@ def create_unreconcile_doc_for_selection(selections: str | None = None):
 			unrecon.voucher_no = row.get("voucher_no")
 			unrecon.add_references()
 
-			# remove unselected references
-			unrecon.allocations = [
-				x
-				for x in unrecon.allocations
-				if x.reference_doctype == row.get("against_voucher_type")
-				and x.reference_name == row.get("against_voucher_no")
-			]
+			# @dokos: a reconciliation journal is unlinked as a whole (see on_submit)
+			if not is_dr_cr_note_reconciliation_journal(unrecon.voucher_type, unrecon.voucher_no):
+				# remove unselected references
+				unrecon.allocations = [
+					x
+					for x in unrecon.allocations
+					if x.reference_doctype == row.get("against_voucher_type")
+					and x.reference_name == row.get("against_voucher_no")
+				]
 			unrecon.save().submit()
+
+
+# @dokos
+def is_dr_cr_note_reconciliation_journal(voucher_type, voucher_no):
+	"""Tell if the voucher is a Credit/Debit Note journal made by the Payment Reconciliation tool.
+
+	Such a journal moves an amount from a return invoice to another invoice. Its legs only make
+	sense together: unlinking one leg alone leaves the other document allocated and unreconcilable.
+	"""
+	if voucher_type != "Journal Entry":
+		return False
+
+	return bool(
+		frappe.db.exists(
+			"Journal Entry",
+			{
+				"name": voucher_no,
+				"is_system_generated": 1,
+				"voucher_type": ("in", ("Credit Note", "Debit Note")),
+			},
+		)
+	)
