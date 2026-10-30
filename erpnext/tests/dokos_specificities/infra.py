@@ -37,6 +37,21 @@ class TestDokosUnreconcileTestHelper(ERPNextTestSuite):
 		)
 
 
+class TestDokosTestSuiteClearsPinnedDate(ERPNextTestSuite):
+	"""@dokos: a test that pins nowdate() through frappe.flags.current_date and forgets to clear it
+	leaks the pin into every later test of the worker. today() ignores the flag, so when a run
+	crosses midnight, documents dated today() fail as "Posting Date cannot be a future date"
+	against the stale nowdate(). ERPNextTestSuite.tearDown clears the flag after each test."""
+
+	def test_teardown_clears_pinned_date(self):
+		frappe.flags.current_date = "2020-01-01"
+		try:
+			ERPNextTestSuite.tearDown(self)
+			self.assertIsNone(frappe.flags.current_date)
+		finally:
+			frappe.flags.current_date = None
+
+
 class TestDokosCompanyFranceRegionalReset(ERPNextTestSuite):
 	"""@dokos: test_company imports clear_france_regional_settings and calls it in
 	TestCompany.tearDown so France's regional_overrides don't leak between company
