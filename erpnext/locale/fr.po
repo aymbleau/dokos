@@ -99027,3 +99027,19 @@ msgstr "La facture ne peut pas être créée"
 #: erpnext/accounts/doctype/payment_request/payment_request.py
 msgid "Sales invoices are created automatically when the payment is received, but the {0} naming series has no default value because the option {1} is enabled in {2}. Disable this option for {0}, or disable {3} on this payment request."
 msgstr "Les factures de vente sont créées automatiquement à la réception du paiement, mais le masque de numérotation des {0} n'a pas de valeur par défaut car l'option {1} est activée dans {2}. Désactivez cette option pour les {0}, ou désactivez {3} sur cette demande de paiement."
+
+#: erpnext/accounts/services/down_payment.py
+msgid "The following down payment invoices are not fully paid. This invoice can only deduct a down payment once it is paid: until then, the amount is invoiced twice."
+msgstr "Les factures d'acompte suivantes ne sont pas entièrement payées. Cette facture ne peut déduire un acompte qu'une fois celui-ci payé : en attendant, le montant est facturé deux fois."
+
+#: erpnext/accounts/services/down_payment.py
+msgid "{0} for {1}: {2} still to be paid"
+msgstr "{0} pour {1} : {2} restant à payer"
+
+#: erpnext/accounts/services/down_payment.py
+msgid "Record the payment of the down payment first, then add it in the advances of this invoice."
+msgstr "Enregistrez d'abord le paiement de l'acompte, puis ajoutez-le dans les avances de cette facture."
+
+#: erpnext/accounts/services/down_payment.py
+msgid "Unpaid down payment"
+msgstr "Acompte non payé"

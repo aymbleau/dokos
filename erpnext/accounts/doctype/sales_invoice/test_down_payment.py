@@ -540,6 +540,50 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 		)
 		self.assertEqual(frappe.db.get_value("Sales Order", so.name, "advance_paid"), 3000)
 
+	def test_down_payment_for_the_whole_order(self) -> None:
+		# @dokos: a 100% down payment, once paid, is fully deducted by the final invoice
+		so = self.create_sales_order(amount=10_000.47).submit()
+		dp_si = self.create_down_payment_sales_invoice(sales_order=so, percentage=1.0).submit()
+		self.assertAlmostEqual(dp_si.grand_total, so.grand_total)
+
+		advances = [self.create_payment_entry(voucher=dp_si, amount=v).submit() for v in (4_000, 6_000.47)]
+
+		si = self.create_sales_invoice(sales_order=so)
+		for pe in advances:
+			si.append("advances", self.get_advance_for_payment_entry(pe=pe))
+		si.save()
+		si.submit().reload()
+
+		self.assertAlmostEqual(si.total_advance, 10_000.47)
+		self.assertAlmostEqual(si.outstanding_amount, 0)
+		self.assertEqual(si.status, "Paid")
+		self.assertEqual(dp_si.reload().status, "Paid")
+
+		down_payment_account = frappe.db.get_value(
+			"Company", "_Test Company", "default_advance_received_account"
+		)
+		self.assertAlmostEqual(
+			get_net_balance(down_payment_account, [dp_si.name, si.name]),
+			0,
+			msg="The final invoice must release the whole down payment",
+		)
+
+	def test_final_invoice_warns_about_unpaid_down_payment(self) -> None:
+		# @dokos
+		so = self.create_sales_order(amount=10_000).submit()
+		dp_si = self.create_down_payment_sales_invoice(sales_order=so, percentage=0.3).submit()
+
+		si = self.create_sales_invoice(sales_order=so)
+		frappe.clear_messages()
+		si.insert()
+		self.assertIn("not fully paid", get_message_log_text())
+		self.assertIn(dp_si.name, get_message_log_text())
+
+		self.create_payment_entry(voucher=dp_si, amount=dp_si.outstanding_amount).submit()
+		frappe.clear_messages()
+		si.reload().save()
+		self.assertNotIn("not fully paid", get_message_log_text())
+
 	def test_down_payment_partial(self) -> None:
 		so = self.create_sales_order(amount=10_000).submit()
 		dp_si = self.create_down_payment_sales_invoice(sales_order=so, percentage=0.3)
@@ -934,6 +978,61 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		# Must be 576, not 540 (which would be items-only, without transport VAT)
 		self.assertAlmostEqual(max_amount, 576.0, places=1)
 		self.assertGreater(max_amount, 540.0)
+
+	def test_full_down_payment_with_vat_is_released_by_final_invoice(self):
+		"""@dokos: a 100% down payment over several VAT rates, made and paid through the
+		standard flow, is fully deducted by the final invoice: nothing is left to pay, the
+		down payment account nets to zero and each VAT account only keeps the final VAT."""
+		frappe.db.set_value("Company", "_Test Company", "default_advance_received_percentage", 100)
+		frappe.clear_document_cache("Company", "_Test Company")
+		so = self._create_sales_order_with_multi_vat()
+
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			dp_si = so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+		dp_si.insert()
+		dp_si.submit()
+		self.assertAlmostEqual(dp_si.grand_total, so.grand_total, places=2)
+
+		pe = get_payment_entry("Sales Invoice", dp_si.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "full-down-payment"
+		pe.reference_date = nowdate()
+		pe.paid_amount = pe.received_amount = abs(dp_si.outstanding_amount)
+		pe.insert()
+		pe.submit()
+
+		final = so_make_sales_invoice(so.name)
+		final.allocate_advances_automatically = 0
+		final.set("advances", [])
+		advance = next(a for a in final.get_advance_entries() if a.reference_name == pe.name)
+		final.append(
+			"advances",
+			{
+				"reference_type": "Payment Entry",
+				"reference_name": pe.name,
+				"reference_row": advance.reference_row,
+				"advance_amount": flt(advance.amount),
+				"allocated_amount": flt(advance.amount),
+			},
+		)
+		final.insert()
+		final.submit()
+
+		self.assertAlmostEqual(final.outstanding_amount, 0)
+		self.assertEqual(final.status, "Paid")
+		self.assertEqual(dp_si.reload().status, "Paid")
+
+		vouchers = [dp_si.name, final.name]
+		self.assertAlmostEqual(self._get_net_credit(self.DOWN_PAYMENT_ACCOUNT, vouchers), 0, places=2)
+		for vat_account in {tax.account_head for tax in final.taxes}:
+			final_vat = sum(
+				flt(tax.base_tax_amount_after_discount_amount)
+				for tax in final.taxes
+				if tax.account_head == vat_account
+			)
+			self.assertAlmostEqual(self._get_net_credit(vat_account, vouchers), final_vat, places=2)
 
 	def test_down_payment_subsequent_suggestions(self):
 		"""
@@ -1845,3 +1944,21 @@ def make_order_for_down_payment() -> str:
 	from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
 	return make_sales_order(item_code="_Test Non Stock Item", qty=1, rate=10000).name
+
+
+def get_net_balance(account: str, voucher_nos: list[str]) -> float:
+	# @dokos
+	gle = frappe.qb.DocType("GL Entry")
+	debit, credit = (
+		frappe.qb.from_(gle)
+		.select(Sum(gle.debit), Sum(gle.credit))
+		.where(gle.account == account)
+		.where(gle.is_cancelled == 0)
+		.where(gle.voucher_no.isin(voucher_nos))
+	).run()[0]
+	return flt(debit) - flt(credit)
+
+
+def get_message_log_text() -> str:
+	# @dokos
+	return " ".join(str(message.get("message", "")) for message in frappe.get_message_log())

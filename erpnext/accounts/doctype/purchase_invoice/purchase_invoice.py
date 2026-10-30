@@ -303,6 +303,7 @@ class PurchaseInvoice(BuyingController):
 			self.validate_supplier_invoice()
 
 		DownPaymentService(self).validate_order()  # @dokos
+		DownPaymentService(self).warn_unpaid_down_payments()  # @dokos
 
 		# validate cash purchase
 		if self.is_paid == 1:
