@@ -192,6 +192,8 @@ Subscription
 - sales_order.json field_order lists every defined field, incl. the fork tabs (margins,
   subscription, payment collection, supply coverage) and the proforma tab; the #62152 port
   (!14078) replaced them all with proforma_tab                -> HERE (TestDokosSalesOrderSchema)
+- Purchase Order field_order keeps the dokos_supply_coverage_* tab (the PR #63040 port,
+  !14148, replaced its four entries with remarks)          -> HERE (TestDokosPurchaseOrderSchema)
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
@@ -3183,6 +3185,29 @@ class TestDokosSalesOrderSchema(ERPNextTestSuite):
 		for fieldname in self.FORK_FIELDS:
 			self.assertIn(fieldname, schema["field_order"], f"Sales Order.{fieldname} not in field_order")
 		self.assertEqual(sorted(schema["field_order"]), sorted(defined))
+
+
+class TestDokosPurchaseOrderSchema(ERPNextTestSuite):
+	"""@dokos: Purchase Order carries the Supply & Coverage tab in its upstream JSON, where no
+	marker can live."""
+
+	FORK_FIELDS = (
+		"dokos_supply_coverage_tab",
+		"dokos_supply_coverage_html",
+		"dokos_supply_coverage_details_section",
+		"dokos_supply_coverage_lines",
+	)
+
+	def test_field_order_keeps_supply_coverage_tab(self):
+		# The port of PR#63040 (!14148) took upstream's field_order hunk (-Xtheirs) and
+		# replaced the four tab entries with "remarks": the fields fell out of the form.
+		# Read the JSON, not the meta, so a stale test_site schema cannot hide it.
+		import erpnext
+
+		path = Path(erpnext.__file__).parent / "buying/doctype/purchase_order/purchase_order.json"
+		field_order = json.loads(path.read_text())["field_order"]
+		for fieldname in self.FORK_FIELDS:
+			self.assertIn(fieldname, field_order, f"Purchase Order.{fieldname} not in field_order")
 
 
 class TestDokosSalesOrderSubscription(ERPNextTestSuite):
