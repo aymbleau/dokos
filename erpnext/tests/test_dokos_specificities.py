@@ -8270,3 +8270,18 @@ class TestDokosPartySpecificItemAccess(ERPNextTestSuite):
 			self.assertIn(check, manager)
 		dashboard = self._read("public/js/utils/item_pricing_dashboard.js")
 		self.assertIn('frappe.model.can_read("Item Price")', dashboard)
+
+
+class TestDokosTestSuiteClearsPinnedDate(ERPNextTestSuite):
+	"""@dokos: a test that pins nowdate() through frappe.flags.current_date and forgets to clear it
+	leaks the pin into every later test of the worker. today() ignores the flag, so when a run
+	crosses midnight, documents dated today() fail as "Posting Date cannot be a future date"
+	against the stale nowdate(). ERPNextTestSuite.tearDown clears the flag after each test."""
+
+	def test_teardown_clears_pinned_date(self):
+		frappe.flags.current_date = "2020-01-01"
+		try:
+			ERPNextTestSuite.tearDown(self)
+			self.assertIsNone(frappe.flags.current_date)
+		finally:
+			frappe.flags.current_date = None
