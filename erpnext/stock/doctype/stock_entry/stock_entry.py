@@ -1204,11 +1204,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 				finished_items.append(d.item_code)
 
-		if not finished_items:
-			frappe.throw(
-				msg=_("There must be atleast 1 Finished Good in this Stock Entry").format(self.name),
-				title=_("Missing Finished Good"),
-				exc=FinishedGoodError,
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
+		pending_by_item = {}
+		for r in wo.required_items:
+			pending_by_item[r.item_code] = (
+				pending_by_item.get(r.item_code, 0.0)
+				+ get_allowed_transfer_qty(r.required_qty)
+				- flt(r.transferred_qty)
 			)
 
 		if self.purpose == "Manufacture":
@@ -1845,8 +1848,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.validate_customer_provided_item()
 		self.calculate_rate_and_amount(raise_error_if_no_rate=False)
 
-	def set_serial_batch_from_reserved_entry(self):
-		StockEntrySABB(self).set_serial_batch_based_on_reservation()
+	def get_pro_order_required_items(self, backflush_based_on=None):
+		"""
+		Gets Work Order Required Items only if Stock Entry purpose is **Material Transferred for Manufacture**.
+		"""
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
+		item_dict, job_card_items = frappe._dict(), []
+		work_order = frappe.get_doc("Work Order", self.work_order)
 
 	def set_process_loss_qty(self):
 		if self.purpose not in ("Manufacture", "Repack"):
@@ -1857,11 +1866,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if process_loss_qty and flt(self.process_loss_qty, precision) != flt(process_loss_qty, precision):
 			self.process_loss_qty = flt(process_loss_qty, precision)
 
-			frappe.msgprint(_("The Process Loss Qty has reset as per job cards Process Loss Qty"), alert=True)
-
-		if not self.process_loss_percentage and not self.process_loss_qty:
-			self.process_loss_percentage = frappe.get_cached_value(
-				"BOM", self.bom_no, "process_loss_percentage"
+		job_card_operation = (
+			frappe.db.get_value(
+				"Job Card", self.get("job_card"), ["operation_row_id", "operation"], as_dict=True
 			)
 
 		if self.process_loss_percentage and not self.process_loss_qty:
@@ -1883,12 +1890,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self.purpose != "Manufacture" or not self.job_card:
 			return
 
-		if self._action == "update_after_submit":
-			return
-
-		job_card = frappe.get_doc("Job Card", self.job_card)
-		if job_card.is_corrective_job_card or job_card.is_subcontracted:
-			return
+			transfer_pending = get_allowed_transfer_qty(d.required_qty) > flt(d.transferred_qty)
 
 		if self.docstatus == 1:
 			from erpnext.manufacturing.doctype.job_card.job_card import (
