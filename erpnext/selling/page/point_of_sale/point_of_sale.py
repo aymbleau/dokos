@@ -170,9 +170,9 @@ def get_items(
 ):
 	check_pos_profile_access(pos_profile)
 
-	warehouse, hide_unavailable_items, company = frappe.db.get_value( # @dokos
+	warehouse, hide_unavailable_items, company = frappe.db.get_value(  # @dokos
 		"POS Profile", pos_profile, ["warehouse", "hide_unavailable_items", "company"]
-	) # @dokos
+	)  # @dokos
 
 	result = []
 
@@ -483,7 +483,7 @@ def get_past_order_list(search_term: str, status: str, limit: int = 20):
 	return invoice_list
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def set_customer_info(fieldname: str, customer: str, value: str = ""):
 	customer_doc = frappe.get_doc("Customer", customer)
 	customer_doc.check_permission("write")
