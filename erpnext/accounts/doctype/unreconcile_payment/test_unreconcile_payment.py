@@ -1,6 +1,8 @@
 # Copyright (c) 2023, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+import json
+
 import frappe
 from frappe.utils import today
 
@@ -587,16 +589,19 @@ class TestUnreconcilePayment(ERPNextTestSuite, AccountsTestMixin):
 		)[0]
 
 		# the invoice's Unlink dialog only lists the invoice leg of the journal
+		# the desk sends the selection as a JSON string (the endpoint is typed `str | None`)
 		create_unreconcile_doc_for_selection(
-			[
-				{
-					"company": self.company,
-					"voucher_type": "Journal Entry",
-					"voucher_no": journal,
-					"against_voucher_type": si.doctype,
-					"against_voucher_no": si.name,
-				}
-			]
+			json.dumps(
+				[
+					{
+						"company": self.company,
+						"voucher_type": "Journal Entry",
+						"voucher_no": journal,
+						"against_voucher_type": si.doctype,
+						"against_voucher_no": si.name,
+					}
+				]
+			)
 		)
 
 		si.reload()
