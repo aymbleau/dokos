@@ -1110,6 +1110,13 @@ Supplier Quotation order status (port of upstream PR #63046, MR !14151)
                                                                -> HERE (TestDokosSupplierQuotationExpiry)
 - fork tests (valid-till validation, draft expiry, RFQ quote status) wiped by -Xtheirs
                                                                -> HERE (TestDokosSupplierQuotationExpiry)
+
+Port of upstream PR #63048, product bundle stock reservation (MR !14152)
+- sales_order.make_delivery_note and PickList.create_stock_reservation_entries keep their
+  type annotations (the -Xtheirs resolution took upstream's untyped signatures)
+  -> HERE (TestDokosPort63048)
+- the @dokos Sales Order tests (order contact details, project cost estimate) survive the
+  new upstream test appended at the same spot                  -> HERE (TestDokosPort63048)
 """
 
 import ast
@@ -13456,3 +13463,36 @@ class TestDokosSupplierQuotationExpiry(ERPNextTestSuite):
 				hasattr(test_supplier_quotation.TestPurchaseOrder, test),
 				f"@dokos: {test} was dropped by a port.",
 			)
+
+
+class TestDokosPort63048(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #63048 (MR !14152)."""
+
+	def test_reservation_endpoints_keep_type_annotations(self):
+		# require_type_annotated_api_methods makes an untyped whitelisted method raise on
+		# every request: "Create > Delivery Note" and the Pick List "Reserve" button would die.
+		from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+		from erpnext.stock.doctype.pick_list.pick_list import PickList
+
+		for endpoint in (make_delivery_note, PickList.create_stock_reservation_entries):
+			params = inspect.signature(endpoint).parameters
+			untyped = [
+				name
+				for name, param in params.items()
+				if name != "self" and param.annotation is inspect.Parameter.empty
+			]
+			self.assertEqual(untyped, [], f"{endpoint.__qualname__} is whitelisted: annotate every parameter")
+
+	def test_dokos_sales_order_tests_survive(self):
+		# -Xtheirs replaced these tests with upstream's test_product_bundle_reservation.
+		from erpnext.selling.doctype.sales_order.test_sales_order import TestSalesOrder
+
+		for name in (
+			"test_contact_details_come_from_the_order_contact",
+			"test_contact_details_of_another_customer_are_not_read",
+			"test_project_estimated_cost_is_the_cost_of_the_lines",
+			"test_project_cost_estimate_splits_the_lines_by_cost_type",
+			"test_project_estimated_cost_is_the_total_of_the_cost_estimate",
+			"test_product_bundle_reservation",
+		):
+			self.assertTrue(hasattr(TestSalesOrder, name), name)
