@@ -149,6 +149,10 @@ type -> secondary_item_type rename; PR#57120 is a backport from a branch predati
 CRM / i18n
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
   (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
+- Appointment.get_event_participants links Contacts (Dodock Event Participants has a
+  mandatory contact, no reference_doctype/docname); the #57295 port brought the upstream
+  shape -> MandatoryError on every appointment event -> crm/doctype/appointment/test_appointment.py
+  (test_calendar_event_links_existing_contact)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 - FR "Check" is ambiguous: the context-free entry stays "Vérifier" (as in Frappe), the  -> forktool hotspots: erpnext/check-contextual-translations
