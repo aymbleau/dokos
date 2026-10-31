@@ -51,12 +51,27 @@ class TestTrialBalance(ERPNextTestSuite):
 			from_date=add_days(year_start, 5),
 			to_date=year_end,
 		)
+		# @dokos: a default account on the Company (inventory, employee advance...) outside the user's
+		# accounts denies the Company before the report runs
+		for field in frappe.get_meta("Company").get_link_fields():
+			if field.options == "Account" and not field.ignore_user_permissions:
+				frappe.db.set_value("Company", "_Test Company", field.fieldname, None)
 		user = make_fenced_user(
 			"tb-opening@example.com", ["Accounts User"], [("Account", "_Test Write Off - _TC")]
 		)
 		with as_user(user):
 			total_row = execute(frappe._dict(filters))[1][-1]
 		self.assertEqual((total_row["opening_debit"], total_row["opening_credit"]), (0, 0))
+
+		other_company_user = make_fenced_user(
+			"tb-other-company@example.com", ["Accounts User"], [("Company", "_Test Company 1")]
+		)
+		with as_user(other_company_user):
+			self.assertRaises(frappe.PermissionError, execute, frappe._dict(filters))
+
+		with as_user(make_fenced_user("tb-auditor@example.com", ["Auditor"])):
+			total_row = execute(frappe._dict(filters))[1][-1]
+		self.assertEqual(total_row["opening_debit"], total_row["opening_credit"])
 
 	def test_offsetting_entries_for_accounting_dimensions(self):
 		"""
