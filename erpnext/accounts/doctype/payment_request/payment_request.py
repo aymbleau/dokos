@@ -2130,11 +2130,9 @@ def get_payment_request_status(payment_request, outstanding_amount, total_reques
 	return "Paid" if outstanding_amount <= 0 else "Partially Paid"
 
 
-def get_dummy_message(doc):
-	return """
-		{% if doc.contact_person -%}
-		<p>Dear {{ doc.contact_person }},</p>
-		{%- else %}<p>Hello,</p>{% endif %}
+@frappe.whitelist()
+def make_status_as_completed(name: str):
+	frappe.db.set_value("Payment Request", name, "status", "Completed")
 
 
 @frappe.whitelist()
