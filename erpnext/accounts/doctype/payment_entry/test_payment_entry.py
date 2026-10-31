@@ -1366,7 +1366,6 @@ class TestPaymentEntry(ERPNextTestSuite):
 			dt=invoice.doctype, dn=invoice.name, submit_doc=True, return_doc=True, mute_email=True
 		)
 		payment = get_payment_entry(invoice.doctype, invoice.name)
-		payment.reference_no, payment.reference_date = "Allocation test", nowdate()
 		self.assertEqual(payment.references[0].payment_request, payment_request.name)
 		payment.append("references", frappe.copy_doc(payment.references[0]))
 		payment.references[1].payment_request = None
@@ -1389,7 +1388,6 @@ class TestPaymentEntry(ERPNextTestSuite):
 		invoice.payment_terms_template = "Test Receivable Template"
 		invoice.submit()
 		payment = get_payment_entry(invoice.doctype, invoice.name)
-		payment.reference_no, payment.reference_date = "Allocation test", nowdate()
 		payment.references[0].allocated_amount = 80
 		payment.references[1].allocated_amount = -10
 		payment.paid_amount = payment.received_amount = 70
@@ -1411,7 +1409,6 @@ class TestPaymentEntry(ERPNextTestSuite):
 		self.assertEqual(invoice.reload().outstanding_amount, 38)
 
 		payment = get_payment_entry(invoice.doctype, invoice.name)
-		payment.reference_no, payment.reference_date = "Allocation test", nowdate()
 		self.assertEqual(len(payment.references), 2)
 		payment.references[0].allocated_amount = 30
 		payment.references[1].allocated_amount = 18

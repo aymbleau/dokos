@@ -3484,12 +3484,12 @@ class AccountsController(TransactionBase):
 				if schedule.discount_type == "Amount" and schedule.invoice_portion:
 					payment_schedule["discount"] = (
 						flt(
-							flt(payment_schedule["discount"])
+							flt(schedule.discount)
 							* payment_schedule["payment_amount"]
-							/ order_amount,
+							/ schedule.payment_amount,
 							schedule.precision("payment_amount"),
 						)
-						if order_amount
+						if schedule.payment_amount
 						else 0
 					)
 			else:

@@ -155,6 +155,10 @@ class Quotation(SellingController):
 		self.set_default_valid_till()
 		self.validate_valid_till()
 		self.validate_lead()
+		if self.coupon_code:
+			customer = get_existing_customer_name(self.quotation_to, self.party_name)
+			validate_coupon_code(self.coupon_code, customer)
+
 		self.set_customer_name()
 		if self.items:
 			self.with_items = 1

@@ -652,18 +652,9 @@ class calculate_taxes_and_totals:
 		# Actual taxes are split only over the items they apply to
 		self._actual_tax_distribution = {}
 		item_tax_maps = [self._load_item_tax_rate(item.item_tax_rate) for item in self._items]
-		self.set_actual_tax_allocation()  # @dokos
 
-		for tax in self.doc.get("taxes"):
+		for tax in self.doc.taxes:
 			if tax.charge_type != "Actual":
-				continue
-
-			# @dokos: a row that some items carry (one "Actual" row per VAT rate from web shop
-			# imports) is spread over those items only, not over every applicable item (53797544290)
-			if tax._actual_allocation_items is not None:
-				self._actual_tax_distribution[tax.idx] = frappe._dict(
-					net_total=tax._actual_allocation_basis, last_idx=tax._actual_allocation_last_idx
-				)
 				continue
 
 			net_total, last_idx = 0.0, None

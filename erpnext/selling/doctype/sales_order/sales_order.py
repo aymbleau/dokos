@@ -560,6 +560,12 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		if update_quotation_qty:
 			super().update_prevdoc_status()
 
+	def update_prevdoc_status(self, flag=None, update_quotation_qty=False):
+		# Update Items edits ordered rows without going through on_submit/on_cancel,
+		# so recompute the quotation's ordered_qty and re-run the over-order check here.
+		if update_quotation_qty:
+			super().update_prevdoc_status()
+
 		for quotation in set(d.prevdoc_docname for d in self.get("items")):
 			if quotation:
 				doc = frappe.get_doc("Quotation", quotation)
@@ -1994,12 +2000,8 @@ def make_sales_invoice(
 			target.enable_deferred_revenue = frappe.get_cached_value(
 				"Item", target.item_code, "enable_deferred_revenue"
 			)
-			item = get_item_defaults(
-				target.item_code, source_parent.company, source_parent.get("tax_category")
-			)  # @dokos
-			item_group = get_item_group_defaults(
-				target.item_code, source_parent.company, source_parent.get("tax_category")
-			)  # @dokos
+			item = get_item_defaults(target.item_code, source_parent.company)
+			item_group = get_item_group_defaults(target.item_code, source_parent.company)
 			cost_center = item.get("selling_cost_center") or item_group.get("selling_cost_center")
 
 			if cost_center:
