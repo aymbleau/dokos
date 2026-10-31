@@ -575,6 +575,8 @@ erpnext.patches.dokos.v5_0.remap_replaced_french_charts
 erpnext.patches.dokos.v5_0.refresh_payment_order_execution_status
 # @dokos
 erpnext.patches.dokos.v5_0.restore_france_address_tax_category_fetch
+# @dokos
+erpnext.patches.dokos.v5_0.recompute_multi_currency_unreconciled_amount
 # Upstream entries go BELOW the dokos block above (see the note further up): every port
 # appends over the last line, and doing that on a dokos entry has already dropped it.
 erpnext.patches.v16_0.recalculate_holiday_list_totals
