@@ -149,6 +149,10 @@ type -> secondary_item_type rename; PR#57120 is a backport from a branch predati
 CRM / i18n
 - crm.utils.link_open_events links the target via Event.add_reference, not add_participant
   (PR #59572 read-access port)                                      -> HERE (TestDokosLinkOpenEventsUsesReference)
+- Appointment.get_event_participants links Contacts (Dodock Event Participants has a
+  mandatory contact, no reference_doctype/docname); the #57295 port brought the upstream
+  shape -> MandatoryError on every appointment event -> crm/doctype/appointment/test_appointment.py
+  (test_calendar_event_links_existing_contact)
 - Frappe CRM "crm_deal" custom-field label stays translatable (FR) -> HERE (TestDokosFrappeCRMCustomFieldTranslation)
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 - FR "Check" is ambiguous: the context-free entry stays "Vérifier" (as in Frappe), the  -> forktool hotspots: erpnext/check-contextual-translations
@@ -385,6 +389,8 @@ Expired quotation guidance (#656)
   (dropped by the -Xtheirs port !14076)                                                     -> HERE (TestDokosStructuralGuards)
 - every hooks.scheduler_events method resolves (quotation.set_expired_status was deleted by
   !14076 while still scheduled daily)                                                       -> HERE (TestDokosStructuralGuards)
+- email_campaign.send_email_to_leads_or_contacts_hourly (send_at_time steps) stays scheduled
+  hourly; the #62163 port (upstream #59889) deleted it                                      -> HERE (same test)
 - quotation.js keeps the "Sales Order" button on expired quotations and explains on click
   (show_expired_quotation_message), reusing the server msgids verbatim                     -> HERE (TestDokosStructuralGuards)
 - sales_order.js "Get Items From > Quotation" picker excludes Expired quotations unless the
@@ -5182,7 +5188,7 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	- pick_list.get_pending_work_orders: WO-name Locate() ranking wrapped in Lower()
 	- pick_list.get_pick_list_query: joined Sales Order customer added to GROUP BY
 	- pos_invoice.validate_return_items_qty: returned-serial lookup case-folds both operands
-	- lead_conversion_time.get_communication_details: empty first-contact result guarded
+	- lead_conversion_time.get_first_contact_date: empty first-contact result returns None
 	"""
 
 	def _src(self, fn):
@@ -5241,12 +5247,17 @@ class TestDokosPostgresQueryParity(ERPNextTestSuite):
 	def test_lead_conversion_guards_empty_first_contact(self):
 		from erpnext.crm.report.lead_conversion_time import lead_conversion_time
 
-		src = self._src(lead_conversion_time.get_communication_details)
-		# without the guard, `frappe.db.sql(...)[0][0]` raises IndexError when a contact has
-		# no Communication row -> the whole report 500s.
-		self.assertIn(
-			"if first_contact else None",
-			src,
+		# a contact that only ever wrote in (no Communication addressed to it) has no first
+		# contact: indexing the empty result raised IndexError -> the whole report 500s.
+		# Upstream PR #59909 moved the lookup into get_first_contact_date, so the guard checks
+		# the behaviour, not a literal.
+		email = "_test_dokos_lead_conv_no_first_contact@example.com"
+		frappe.get_doc(
+			{"doctype": "Communication", "subject": "inbound only", "sender": email, "recipients": ""}
+		).insert(ignore_permissions=True)
+
+		self.assertIsNone(
+			lead_conversion_time.get_first_contact_date(email),
 			"empty first-contact result must be guarded before indexing (no IndexError)",
 		)
 
