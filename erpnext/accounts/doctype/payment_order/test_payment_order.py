@@ -79,6 +79,7 @@ class TestPaymentOrder(ERPNextTestSuite):
 		self.assertRaisesRegex(frappe.ValidationError, "is already in Payment Order", second_order.insert)
 
 		draft_payment_request = self.make_payment_request(submit_doc=0)
+		draft_payment_request.insert()  # @dokos: make_payment_request only saves what it submits
 		payment_order = make_payment_order_from_payment_request(draft_payment_request.name)
 		payment_order.company_bank_account = self.bank_account
 		self.assertRaisesRegex(frappe.ValidationError, "must be submitted", payment_order.insert)
@@ -255,17 +256,25 @@ class TestPaymentOrder(ERPNextTestSuite):
 
 	def make_payment_request(self, submit_doc=1, rate=1000):
 		purchase_invoice = make_purchase_invoice(qty=1, rate=rate)
-		if not frappe.db.exists("Bank Account", {"party_type": "Supplier", "party": "_Test Supplier"}):
-			frappe.get_doc(
-				{
-					"doctype": "Bank Account",
-					"account_name": "_Test Supplier Account",
-					"bank": "Citi Bank",
-					"party_type": "Supplier",
-					"party": "_Test Supplier",
-					"is_default": 1,
-				}
-			).insert()
+		supplier_bank_account = frappe.db.exists(
+			"Bank Account", {"party_type": "Supplier", "party": "_Test Supplier"}
+		)
+		if not supplier_bank_account:
+			supplier_bank_account = (
+				frappe.get_doc(
+					{
+						"doctype": "Bank Account",
+						"account_name": "_Test Supplier Account",
+						"bank": "Citi Bank",
+						"party_type": "Supplier",
+						"party": "_Test Supplier",
+						"is_default": 1,
+					}
+				)
+				.insert()
+				.name
+			)
+		set_test_iban(supplier_bank_account)  # @dokos: an order can't be submitted without IBAN
 
 		return make_payment_request(
 			dt="Purchase Invoice",

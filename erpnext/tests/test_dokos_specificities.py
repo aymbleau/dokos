@@ -735,6 +735,9 @@ Purchase Invoice hold (PR #57825)
 - PaymentOrder.validate keeps its local imports of services/summary + services/validation and
   validate_reference_type accepts Purchase Invoice orders (PR #62244 port, MR !13880) -> HERE
   (TestDokosPaymentOrderReferenceType, in dokos_specificities/payment_order.py)
+- make_payment_order from a Payment Request / Payment Entry keeps "status" in field_no_map:
+  the dokos Payment Order has its own status (PR #62475 port, MR !14199) -> HERE
+  (TestDokosPaymentOrderMapperSkipsStatus, in dokos_specificities/payment_order.py)
 - Payment Order form UX: payment_order_dokos.js (progress strip, checks with "Add bank details",
   SEPA file / release / cancel release buttons), purchase_invoice_dokos.js (Create > Payment Order)
   and purchase_invoice_list_dokos.js ("Pay selected") registered in hooks.py; get_preflight,
@@ -1457,6 +1460,7 @@ from erpnext.tests.dokos_specificities.payment_order import (
 	TestDokosPaymentOrderExecutionStatus,
 	TestDokosPaymentOrderForms,
 	TestDokosPaymentOrderFromPurchaseInvoice,
+	TestDokosPaymentOrderMapperSkipsStatus,
 	TestDokosPaymentOrderReferenceType,
 	TestDokosPaymentOrderRelease,
 	TestDokosPaymentOrderSourceDialogs,
