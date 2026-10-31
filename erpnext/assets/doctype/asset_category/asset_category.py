@@ -41,7 +41,8 @@ class AssetCategory(Document):
 		self.validate_finance_books()
 		self.validate_account_types()
 		self.validate_account_currency()
-		self.valide_cwip_account()
+		self.validate_duplicate_rows()
+		self.validate_cwip_accounts()
 		self.validate_account_change_for_existing_assets()
 
 	def validate_non_depreciable_category(self):
@@ -142,11 +143,6 @@ class AssetCategory(Document):
 			error.format(row.idx, frappe.bold(account), frappe.bold(row.company_name)),
 			title=_("Invalid Account"),
 		)
-
-	def validate_accounts(self):
-		self.validate_duplicate_rows()
-		self.validate_cwip_accounts()
-		self.validate_depreciation_accounts()
 
 	def validate_duplicate_rows(self):
 		companies = {row.company_name for row in self.accounts}

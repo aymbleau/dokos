@@ -147,7 +147,7 @@ def update_asset_maintenance_log_status():
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_maintenance_tasks(doctype, txt, searchfield, start, page_len, filters):
+def get_maintenance_tasks(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	asset_maintenance = filters.get("asset_maintenance")
 	frappe.has_permission("Asset Maintenance", "read", asset_maintenance, throw=True)
 	return frappe.get_all(
