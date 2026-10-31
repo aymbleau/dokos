@@ -47,7 +47,11 @@ def get_pricing_rules(args, doc=None):
 		else None
 	)
 	for apply_on in ["Item Code", "Item Group", "Brand"]:
-		candidates = _get_pricing_rules(apply_on, args, values)
+		candidates = [
+			rule
+			for rule in _get_pricing_rules(apply_on, args, values)
+			if not rule.coupon_code_based or rule.name == coupon_pricing_rule
+		]
 		pricing_rules.extend(filter_pricing_rule_based_on_condition(candidates, doc))
 		if pricing_rules and pricing_rules[0].has_priority:
 			continue

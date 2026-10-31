@@ -242,9 +242,7 @@ class POSInvoice(SalesInvoice):
 		self.validate_full_payment()
 		self.update_packing_list()
 		if self.coupon_code and self.counts_coupon_use():
-			from erpnext.accounts.doctype.pricing_rule.utils import validate_coupon_code
-
-			validate_coupon_code(self.coupon_code)
+			validate_coupon_code(self.coupon_code, self.customer)
 
 	def before_submit(self):
 		self.set_outstanding_amount()

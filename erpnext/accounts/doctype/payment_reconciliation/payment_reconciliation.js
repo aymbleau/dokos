@@ -35,6 +35,22 @@ erpnext.accounts.PaymentReconciliationController = class PaymentReconciliationCo
 			return { filters };
 		});
 
+		this.frm.set_query("default_advance_account", () => {
+			return {
+				filters: {
+					company: this.frm.doc.company,
+					is_group: 0,
+					account_type: this.frm.doc.party_type == "Customer" ? "Receivable" : "Payable",
+					root_type: this.frm.doc.party_type == "Customer" ? "Liability" : "Asset",
+				},
+			};
+			if (this.frm.doc.party_type === "Employee") {
+				filters.account_type = ["in", ["Receivable", "Payable"]];
+				filters.root_type = ["in", ["Asset", "Liability"]];
+			}
+			return { filters };
+		});
+
 		this.frm.set_query("bank_cash_account", () => {
 			return {
 				filters: [

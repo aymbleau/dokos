@@ -208,12 +208,11 @@ def get_summary_companies(companies, filters):
 	return list(companies) if len(currencies) == 1 else [filters.company]
 
 
-def get_income_expense_data(companies, fiscal_year, filters):
+def get_income_expense_data(companies, fiscal_year, filters, translator=None):
 	company_currency = get_company_currency(filters)
-	income = get_data(companies, "Income", "Credit", fiscal_year, filters, True)
-
-	currencies = {erpnext.get_company_currency(company) for company in companies}
-	return list(companies) if len(currencies) == 1 else [filters.company]
+	translator = translator or CurrencyTranslator(companies, filters, fiscal_year)
+	income = get_data(companies, "Income", "Credit", fiscal_year, filters, True, translator)
+	expense = get_data(companies, "Expense", "Debit", fiscal_year, filters, True, translator)
 
 
 def get_income_expense_data(companies, fiscal_year, filters, translator=None):
@@ -299,6 +298,18 @@ def get_cash_flow_data(fiscal_year, companies, filters):
 	report_summary = get_cash_flow_summary(summary_data, company_currency)
 
 	return data, report_summary
+
+
+def get_translation_difference_row(translator, companies, filters) -> dict | None:
+	"""Profit is translated at the transaction rate and cash flows at the closing rate; this row reconciles them."""
+	if not any(flt(amount, 3) for amount in translator.reserve.values()):
+		return None
+
+	label = _("Foreign Currency Translation Reserve")
+	row = {company: -flt(translator.reserve.get(company), 3) for company in companies}
+	row.update({"total": sum(row.values()), "account_name": label, "account": label, "indent": 1})
+	set_group_company_total(row, filters)
+	return row
 
 
 def add_cash_flow_total_row(

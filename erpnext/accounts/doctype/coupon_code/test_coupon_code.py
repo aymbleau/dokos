@@ -4,8 +4,14 @@
 import frappe
 from frappe.utils import add_days, today
 
+from erpnext.accounts.doctype.pos_invoice.test_pos_invoice import create_pos_invoice
+from erpnext.accounts.doctype.pos_opening_entry.test_pos_opening_entry import create_opening_entry
+from erpnext.accounts.doctype.pos_profile.test_pos_profile import make_pos_profile
+from erpnext.accounts.doctype.pricing_rule.pricing_rule import apply_pricing_rule
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+from erpnext.selling.doctype.quotation import quotation as mapper
+from erpnext.selling.doctype.quotation.test_quotation import make_quotation
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.tests.utils import ERPNextTestSuite
@@ -568,7 +574,7 @@ class TestCouponCode(ERPNextTestSuite):
 		# Clean up
 		coupon.delete()
 
-	def make_coupon_order(self, qty=1, coupon_code="SAVE30"):
+	def make_coupon_order(self, qty=1, coupon_code="SAVE30", do_not_save=False):
 		order = make_sales_order(
 			company="_Test Company",
 			warehouse="Stores - _TC",
@@ -580,4 +586,4 @@ class TestCouponCode(ERPNextTestSuite):
 			do_not_save=True,
 		)
 		order.coupon_code = coupon_code
-		return order.insert().submit()
+		return order if do_not_save else order.insert().submit()

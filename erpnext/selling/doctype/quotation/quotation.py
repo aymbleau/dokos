@@ -153,7 +153,6 @@ class Quotation(SellingController):
 		self.validate_uom_is_integer("stock_uom", "stock_qty")
 		self.validate_uom_is_integer("uom", "qty")
 		self.validate_valid_till()
-		self.validate_recurring_items()  # @dokos
 		if self.coupon_code:
 			customer = get_existing_customer_name(self.quotation_to, self.party_name)
 			validate_coupon_code(self.coupon_code, customer)

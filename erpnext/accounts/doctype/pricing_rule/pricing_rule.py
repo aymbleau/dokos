@@ -512,14 +512,47 @@ def get_pricing_rule_for_item(args, doc=None, for_validate=False):
 		if args.get("coupon_code")
 		else None
 	)
-	pricing_rules = select_pricing_rules(args, doc, for_validate)
+	coupon_changed = (
+		doc
+		and doc.get_doc_before_save()
+		and doc.meta.has_field("coupon_code")
+		and doc.has_value_changed("coupon_code")
+	)
+	if doc and not doc.get_doc_before_save() and applied_rules:
+		# Copies retain pricing rules, but have no saved coupon to compare against.
+		coupon_changed = (coupon_pricing_rule and coupon_pricing_rule not in applied_rules) or any(
+			rule != coupon_pricing_rule and frappe.get_cached_value("Pricing Rule", rule, "coupon_code_based")
+			for rule in applied_rules
+		)
+	pricing_rules = (
+		applied_rules
+		if for_validate and args.get("pricing_rules") and not coupon_changed
+		else get_pricing_rules(args, doc)
+	)
+	if restore_rate:
+		get_price_list_rate = frappe.get_attr("erpnext.stock.get_item_details.get_price_list_rate")
+		# A rate rule overwrites the row's price-list rate. Do not reuse it for the next coupon.
+		price_args = args.copy()
+		price_args.update(price_list_rate=0, rate=0)
+		item = frappe.get_cached_doc("Item", args.item_code)
+		price = get_price_list_rate(price_args, item)
+		if (
+			price.get("price_list_rate") is None
+			and args.transaction_type == "selling"
+			and frappe.get_single_value("Selling Settings", "fallback_to_default_price_list")
+		):
+			price_args.price_list = frappe.get_single_value("Selling Settings", "selling_price_list")
+			price_args.price_list_uom_dependant = None
+			price = get_price_list_rate(price_args, item)
+		if price.get("price_list_rate") is not None:
+			args.price_list_rate = item_details.price_list_rate = flt(price.get("price_list_rate"))
+
+	rules = []
 
 	selected_rules = {
 		rule if isinstance(rule, str) else rule.get("name") for rule in (pricing_rules or []) if rule
 	}
 	removed_rules = [rule for rule in applied_rules if rule not in selected_rules]
-	if for_validate:
-		notify_removed_pricing_rules(args, removed_rules)
 
 	restore_rate = any(
 		frappe.get_cached_value("Pricing Rule", rule, "rate_or_discount") == "Rate" for rule in removed_rules
@@ -546,7 +579,7 @@ def get_pricing_rule_for_item(args, doc=None, for_validate=False):
 
 	if pricing_rules:
 		if removed_rules:
-			item_details = reset_pricing_rule_details(
+			item_details = remove_pricing_rule_for_item(
 				frappe.as_json(removed_rules),
 				item_details,
 				item_code=args.item_code,
@@ -636,8 +669,8 @@ def get_pricing_rule_for_item(args, doc=None, for_validate=False):
 			)
 		)
 
-	# "[]" means no rule was applied, so there is none to remove and the rate typed in stays
-	elif get_applied_pricing_rules(args.get("pricing_rules")):
+	# "[]" means no rule was applied, so keep the manually entered rate.
+	if not rules and applied_rules:
 		item_details = remove_pricing_rule_for_item(
 			args.get("pricing_rules"),
 			item_details,

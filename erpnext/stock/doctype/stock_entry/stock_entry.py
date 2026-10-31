@@ -1569,10 +1569,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if not wo:
 			return
 
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
 		pending_by_item = {}
 		for r in wo.required_items:
 			pending_by_item[r.item_code] = (
-				pending_by_item.get(r.item_code, 0.0) + flt(r.required_qty) - flt(r.transferred_qty)
+				pending_by_item.get(r.item_code, 0.0)
+				+ get_allowed_transfer_qty(r.required_qty)
+				- flt(r.transferred_qty)
 			)
 
 		transfer_by_item = {}
@@ -4032,9 +4036,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self._action == "update_after_submit":
 			return
 
-		job_card = frappe.get_doc("Job Card", self.job_card)
-		if job_card.is_corrective_job_card or job_card.is_subcontracted:
-			return
+	def get_pro_order_required_items(self, backflush_based_on=None):
+		"""
+		Gets Work Order Required Items only if Stock Entry purpose is **Material Transferred for Manufacture**.
+		"""
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
+		item_dict, job_card_items = frappe._dict(), []
+		work_order = frappe.get_doc("Work Order", self.work_order)
 
 		if self.docstatus == 1:
 			from erpnext.manufacturing.doctype.job_card.job_card import (
@@ -4043,31 +4052,22 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			validate_job_card_submitted_for_manufacture(job_card)
 
-		precision = frappe.get_precision("Stock Entry Detail", "qty")
-		pending_qty = flt(
-			flt(job_card.for_quantity)
-			- flt(job_card.pending_qty)
-			- flt(job_card.manufactured_qty)
-			- flt(job_card.get_consumed_process_loss()),
-			precision,
-		)
-		finished_qty = flt(sum(flt(d.transfer_qty) for d in self.items if d.is_finished_item), precision)
-		entry_qty = flt(finished_qty + flt(self.process_loss_qty), precision)
-
-		if entry_qty > pending_qty:
-			item_code = job_card.finished_good or job_card.production_item
-			uom = frappe.get_cached_value("Item", item_code, "stock_uom")
-			frappe.throw(
-				_(
-					"The Job Card {0} has only {1} left to produce, but this entry books {2} ({3} finished goods and {4} process loss). Cancel or update its other manufacture entries first."
-				).format(
-					frappe.bold(self.job_card),
-					frappe.bold(f"{pending_qty} {uom}"),
-					frappe.bold(f"{entry_qty} {uom}"),
-					f"{finished_qty} {uom}",
-					f"{flt(self.process_loss_qty, precision)} {uom}",
-				)
+		job_card_operation = (
+			frappe.db.get_value(
+				"Job Card", self.get("job_card"), ["operation_row_id", "operation"], as_dict=True
 			)
+			if consider_job_card
+			else None
+		)
+
+		for d in work_order.get("required_items"):
+			if consider_job_card and (d.item_code not in job_card_items):
+				continue
+
+			if consider_job_card and not is_row_of_job_card_operation(d, job_card_operation):
+				continue
+
+			transfer_pending = get_allowed_transfer_qty(d.required_qty) > flt(d.transferred_qty)
 
 	def get_pending_process_loss_qty(self):
 		"""Loss this entry should still book: the job card's unbooked loss when the entry
