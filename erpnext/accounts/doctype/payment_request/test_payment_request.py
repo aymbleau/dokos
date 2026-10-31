@@ -4,6 +4,7 @@
 import json
 import re
 import sys
+from contextlib import contextmanager
 from unittest.mock import MagicMock, patch
 
 import frappe
@@ -1190,16 +1191,18 @@ class TestPaymentRequest(ERPNextTestSuite):
 			patch.object(
 				frappe.db,
 				"get_default",
-				side_effect=lambda key, *args, **kwargs: None
-				if key == "float_precision"
-				else get_default(key, *args, **kwargs),
+				side_effect=lambda key, *args, **kwargs: (
+					None if key == "float_precision" else get_default(key, *args, **kwargs)
+				),
 			),
 			patch.object(
 				frappe,
 				"get_system_settings",
-				side_effect=lambda k: 1
-				if k == "use_number_format_from_currency"
-				else frappe.db.get_single_value("System Settings", k),
+				side_effect=lambda k: (
+					1
+					if k == "use_number_format_from_currency"
+					else frappe.db.get_single_value("System Settings", k)
+				),
 			),
 			patch.object(pr_module, "get_company_currency", return_value="JPY"),
 			patch.object(
@@ -1670,13 +1673,14 @@ class TestPaymentRequest(ERPNextTestSuite):
 		so.submit()
 
 		# The Payment Request already exists when the gateway webhook arrives.
-		pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				submit_doc=1,
+				return_doc=1,
+			)
 
 		frappe.set_user(self._get_portal_user())
 		try:
@@ -1891,7 +1895,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 			"payment_gateway_account": "_Test Gateway - USD - _TC",
 		}
 
-		self.addCleanup(setattr, frappe.local, "request", None)
+		restore_local_request(self)  # @dokos
 		self.addCleanup(setattr, frappe.local, "response", frappe._dict())
 		with as_user(user):
 			set_request(method="GET", path=f"/api/method/{cmd}")
@@ -1907,13 +1911,12 @@ class TestPaymentRequest(ERPNextTestSuite):
 		pr = frappe.get_doc("Payment Request", {"reference_name": so.name})
 		self.assertEqual(pr.docstatus, 1)
 		self.assertEqual(pr.grand_total, so.grand_total)
-		self.assertEqual(pr.email_to, so.owner)
+		self.assertEqual(pr.email_to, user)  # @dokos: the paying portal user gets the link
 		self.assertEqual(pr.party, so.customer)
 		self.assertTrue(pr.make_sales_invoice)
-		self.assertEqual(
-			pr.payment_gateway_account,
-			frappe.db.get_value("Payment Gateway Account", {"is_default": 1, "company": so.company}),
-		)
+		# @dokos: the gateway account comes only from an explicit gateway or mode of payment (no
+		# is_default fallback), so the one the request tried to force is ignored
+		self.assertFalse(pr.payment_gateway_account)
 
 	def test_portal_payment_leaves_staff_draft_untouched(self):
 		so = make_sales_order()
@@ -1992,6 +1995,32 @@ class TestPaymentRequest(ERPNextTestSuite):
 
 		with as_user(sales_user):
 			self.assertRaises(frappe.PermissionError, make_payment_request, dt="Sales Order", dn=so.name)
+
+
+def restore_local_request(test_case):  # @dokos
+	"""Put frappe.local.request back as it was: setting it to None breaks later print tests."""
+	had_request = hasattr(frappe.local, "request")
+	previous = getattr(frappe.local, "request", None)
+
+	def restore():
+		if had_request:
+			frappe.local.request = previous
+		elif hasattr(frappe.local, "request"):
+			del frappe.local.request
+
+	test_case.addCleanup(restore)
+
+
+@contextmanager
+def as_cart_customer(customer):  # @dokos
+	"""Run a Shopping Cart call as a portal user of ``customer``, as the checkout does."""
+	user = make_fenced_user("_test_cart_customer@example.com", ["Customer"])
+	customer_doc = frappe.get_doc("Customer", customer)
+	if user not in [row.user for row in customer_doc.portal_users]:
+		customer_doc.append("portal_users", {"user": user})
+		customer_doc.save()
+	with as_user(user):
+		yield user
 
 
 def make_portal_user(email, customer):
@@ -3096,19 +3125,23 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		superseded by a fresh, payable one for the current outstanding amount."""
 		so = self._make_submitted_cart_order()
 
-		failed_pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			failed_pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				submit_doc=1,
+				return_doc=1,
+			)
 		# Simulate a v2 gateway failure: the request is marked Failed while its payment_url
 		# still points at the one-time Stripe Checkout session created at submission.
 		stale_url = "https://checkout.stripe.com/c/pay/cs_test_consumed_675"
 		frappe.db.set_value("Payment Request", failed_pr.name, {"status": "Failed", "payment_url": stale_url})
 
-		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			get_or_make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1
+			)
 
 		# The failed request is cancelled, not reused...
 		self.assertEqual(frappe.db.get_value("Payment Request", failed_pr.name, "docstatus"), 2)
@@ -3134,15 +3167,19 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		user who clicks 'Pay' twice is not issued a duplicate request."""
 		so = self._make_submitted_cart_order()
 
-		pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				submit_doc=1,
+				return_doc=1,
+			)
 
-		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			get_or_make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1
+			)
 
 		all_prs = frappe.get_all("Payment Request", filters={"reference_name": so.name})
 		self.assertEqual(len(all_prs), 1)
@@ -3158,13 +3195,14 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		and inflate the outstanding Payment Request amount (dokos#675)."""
 		so = self._make_submitted_cart_order()
 
-		pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				submit_doc=1,
+				return_doc=1,
+			)
 		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
 
 		cancel_old_payment_requests("Sales Order", so.name)
@@ -3191,18 +3229,22 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		that supersedes it - otherwise the portal 'Pay' button throws for good."""
 		so = self._make_submitted_cart_order()
 
-		failed_pr = make_payment_request(
-			dt="Sales Order",
-			dn=so.name,
-			order_type="Shopping Cart",
-			submit_doc=1,
-			return_doc=1,
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			failed_pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				submit_doc=1,
+				return_doc=1,
+			)
 		self._log_processed_webhook(failed_pr.name, "payment_intent.created")
 		self._log_processed_webhook(failed_pr.name, "payment_intent.payment_failed")
 		frappe.db.set_value("Payment Request", failed_pr.name, "status", "Failed")
 
-		get_or_make_payment_request(dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			get_or_make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1
+			)
 
 		self.assertEqual(frappe.db.get_value("Payment Request", failed_pr.name, "docstatus"), 2)
 		fresh = frappe.get_all(
@@ -3219,9 +3261,10 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		gateway is a payment in progress, and must keep blocking."""
 		so = self._make_submitted_cart_order()
 
-		pr = make_payment_request(
-			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			pr = make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+			)
 		self._log_processed_webhook(pr.name, "payment_intent.created")
 
 		self.assertRaisesRegex(
@@ -3234,9 +3277,10 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		Superseding such a request would risk charging the customer twice."""
 		so = self._make_submitted_cart_order()
 
-		pr = make_payment_request(
-			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			pr = make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+			)
 		self._log_processed_webhook(pr.name, "payment.authorized", status="Authorized")
 		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")
 
@@ -3251,9 +3295,10 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 		leaves here, and it must keep the request from being superseded."""
 		so = self._make_submitted_cart_order()
 
-		pr = make_payment_request(
-			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
-		)
+		with as_cart_customer(so.customer):  # @dokos: the cart is a portal flow
+			pr = make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+			)
 		pr.set_as_paid()
 		self._log_processed_webhook(pr.name, "payment_intent.payment_failed")
 		frappe.db.set_value("Payment Request", pr.name, "status", "Failed")

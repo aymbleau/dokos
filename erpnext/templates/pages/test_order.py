@@ -10,7 +10,8 @@ from erpnext.templates.pages.order import get_payment_details
 from erpnext.tests.permission_test_utils import as_user, make_fenced_user
 from erpnext.tests.utils import ERPNextTestSuite
 
-MAKE_PAYMENT_REQUEST = "erpnext.accounts.doctype.payment_request.payment_request.make_payment_request"
+# @dokos: the form goes through get_or_make_payment_request, which reuses a payable request
+MAKE_PAYMENT_REQUEST = "erpnext.accounts.doctype.payment_request.payment_request.get_or_make_payment_request"
 
 
 class TestOrder(ERPNextTestSuite):
@@ -29,7 +30,7 @@ class TestOrder(ERPNextTestSuite):
 		customer.append("portal_users", {"user": user})
 		customer.save()
 
-		self.addCleanup(setattr, frappe.local, "request", None)
+		restore_local_request(self)  # @dokos
 		installed_apps = [*frappe.get_installed_apps(), "payments"]
 		with as_user(user), patch.object(frappe, "get_installed_apps", return_value=installed_apps):
 			frappe.session.data.csrf_token = "portal-csrf-token"
@@ -52,3 +53,17 @@ class TestOrder(ERPNextTestSuite):
 				"csrf_token": "portal-csrf-token",
 			},
 		)
+
+
+def restore_local_request(test_case):  # @dokos
+	"""Put frappe.local.request back as it was: setting it to None breaks later print tests."""
+	had_request = hasattr(frappe.local, "request")
+	previous = getattr(frappe.local, "request", None)
+
+	def restore():
+		if had_request:
+			frappe.local.request = previous
+		elif hasattr(frappe.local, "request"):
+			del frappe.local.request
+
+	test_case.addCleanup(restore)

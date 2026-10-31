@@ -502,7 +502,7 @@ def get_party_account(
 	Will first search in party (Customer / Supplier) record, if not found,
 	will search in group (Customer Group / Supplier Group),
 	finally will return default."""
-	account = find_party_account(party_type, party, company)
+	account = find_party_account(party_type, party, company, tax_category)  # @dokos: tax_category
 	if account:
 		check_account_permission(account)
 
@@ -518,7 +518,12 @@ def get_party_account(
 	return account
 
 
-def find_party_account(party_type: str, party: str | None, company: str | None) -> str | None:
+def find_party_account(
+	party_type: str,
+	party: str | None,
+	company: str | None,
+	tax_category: str | None = None,  # @dokos
+) -> str | None:
 	"""Return the account of `party` without checking the user's permission on it.
 
 	Use it only when the caller has already checked that the user may act for the party."""
@@ -584,6 +589,14 @@ def find_party_account(party_type: str, party: str | None, company: str | None) 
 
 
 def check_account_permission(account: str) -> None:
+	# @dokos: honour the privileged flags, mirroring get_balance_on /
+	# get_outstanding_reference_documents (see f8851af1f1). Trusted server-side flows —
+	# payment gateway webhooks confirming a payment as an unprivileged Guest/portal user
+	# (PaymentRequest.create_payment_entry sets both flags) — must not trip this Account
+	# read/select check. Upstream PR #56745 added this check without a flag escape hatch.
+	if frappe.flags.ignore_account_permission or frappe.flags.ignore_permissions:
+		return
+
 	ptype = "select" if frappe.only_has_select_perm("Account") else "read"
 	if frappe.has_permission("Account", ptype, account):
 		return

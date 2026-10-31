@@ -495,6 +495,20 @@ Payment Request resend email (PR #57201 clobber — mis-offset paste, 4 breakage
   Payment Collection card reaches the document method through run_doc_method
   -> HERE (TestDokosPaymentRequestResendEmail)
 
+Portal payments (upstream #62535 port: arguments rebuilt from the document only)
+- check_account_permission (split out of get_party_account) honours ignore_account_permission
+  / ignore_permissions for gateway webhooks             -> HERE (TestDokosPortalPaymentPort)
+- the rebuilt Shopping Cart arguments keep return_doc (webshop/bookings server-side checkouts)
+  -> HERE (TestDokosPortalPaymentPort)
+- the creation gate keeps the ignore_permissions waiver (subscription billing)
+  -> HERE (TestDokosPortalPaymentPort)
+- get_or_make_payment_request reuse: own order only, amount from the document
+  -> HERE (TestDokosPortalPaymentPort)
+- find_party_account keeps the @dokos tax_category lookup (NameError after the split)
+  -> ruff F821 + inline # @dokos in accounts/party.py
+- no get_plan_rate import (commented out in dokos; ImportError on module load)
+  -> every payment_request test imports the module
+
 Payment Request validate (upstream #60996 port pasted upstream's validate body)
 - validate keeps set_payment_request_type, set_customer/set_supplier, the gateway/payment URL,
   email template and subscription steps; no call to upstream's validate_subscription_details

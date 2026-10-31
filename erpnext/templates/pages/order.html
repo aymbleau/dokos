@@ -38,7 +38,7 @@
 		{% if show_pay_button %}
 			<div class="form-column col-sm-6">
 				<div class="page-header-actions-block" data-html-block="header-actions">
-					<form method="post" action="/api/method/erpnext.accounts.doctype.payment_request.payment_request.make_payment_request">
+					<form method="post" action="/api/method/erpnext.accounts.doctype.payment_request.payment_request.get_or_make_payment_request">{# @dokos: reuses a request that can still be paid #}
 						<input type="hidden" name="dn" value="{{ doc.name }}">
 						<input type="hidden" name="dt" value="{{ doc.doctype }}">
 						<input type="hidden" name="submit_doc" value="1">

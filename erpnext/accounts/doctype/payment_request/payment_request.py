@@ -21,7 +21,6 @@ from erpnext.accounts.doctype.mode_of_payment.mode_of_payment import validate_en
 from erpnext.accounts.doctype.payment_entry.payment_entry import (
 	_get_payment_entry,
 )
-from erpnext.accounts.doctype.subscription_plan.subscription_plan import get_plan_rate
 from erpnext.accounts.party import find_party_account, get_party_account
 from erpnext.accounts.utils import get_account_currency, get_advance_payment_doctypes, get_currency_precision
 from erpnext.utilities import payment_app_import_guard, webshop_app_import_guard
@@ -146,7 +145,9 @@ class PaymentRequest(Document):
 		self.set_payment_request_type()
 		self.validate_reference_document()
 		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-		if not self.flags.portal_payment:
+		# @dokos: the Shopping Cart checkout and the gateway webhooks insert the request with
+		# ignore_permissions on behalf of a portal user/Guest; _make_payment_request gates the rest
+		if not (self.flags.ignore_permissions or self.flags.portal_payment):
 			ref_doc.check_permission("read")
 		self.validate_reference_company(ref_doc)
 		self.validate_bank_account()
@@ -1333,9 +1334,11 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 				"status": ("!=", "Failed"),
 			},
 		):
+			# @dokos: same portal check as a new request, and the amount always comes from the
+			# document, never from the request (upstream #62535)
+			ref_doc = get_portal_payment_args(kwargs.get("dt"), kwargs.get("dn"), None).ref_doc
 			pr = frappe.get_doc("Payment Request", existing_payment_request)
-			ref_doc = frappe.get_doc(kwargs.get("dt"), kwargs.get("dn"))
-			grand_total = flt(kwargs.get("grand_total")) or get_amount(ref_doc)
+			grand_total = get_amount(ref_doc)
 			frappe.db.set_value(
 				"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
 			)
@@ -1398,7 +1401,7 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 	args = frappe._dict(args)
 	is_portal_payment = args.order_type == "Shopping Cart"
 	if is_portal_payment:
-		args = get_portal_payment_args(args.dt, args.dn, args.submit_doc)
+		args = get_portal_payment_args(args.dt, args.dn, args.submit_doc, args.return_doc)  # @dokos
 
 	if args.dt not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
 		frappe.throw(_("Payment Requests cannot be created against: {0}").format(frappe.bold(_(args.dt))))
@@ -1406,7 +1409,7 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 	if args.dn and not isinstance(args.dn, str):
 		frappe.throw(_("Invalid parameter. 'dn' should be of type str"))
 
-	if not is_portal_payment:
+	if not ignore_permissions and not is_portal_payment:  # @dokos: server-side billing waiver
 		frappe.has_permission("Payment Request", "create", throw=True)
 		frappe.has_permission(args.dt, "read", args.dn, throw=True)
 
@@ -1551,11 +1554,12 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		party_account_currency = ref_doc.get("party_account_currency")
 
 		if not party_account_currency:
-			find_account = find_party_account if is_portal_payment else get_party_account
+			# @dokos: server-side billing (ignore_permissions) has vouched for the party too
+			trusted_caller = is_portal_payment or ignore_permissions
+			find_account = find_party_account if trusted_caller else get_party_account
 			party_account = find_account(party_type, ref_doc.get(party_type.lower()), ref_doc.company)
 			party_account_currency = get_account_currency(party_account)
 
-		subscription_plans = get_subscription_plans(ref_doc.doctype, ref_doc.name)
 		pr.update(
 			{
 				"payment_gateway_account": gateway_account.get("name"),
@@ -1583,10 +1587,10 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"party": args.get("party") or ref_doc.get("customer"),
 				"bank_account": bank_account,
 				"party_name": args.get("party_name") or ref_doc.get("customer_name"),
-				"make_sales_invoice": (
-					args.make_sales_invoice  # new standard
-					or is_unbilled_shopping_cart_order(args, ref_doc)  # compat for webshop app
-				),
+				# @dokos: Sales Order default + explicit override (see above); a portal payment only
+				# invoices an order with something left to bill
+				"make_sales_invoice": make_sales_invoice
+				and (not is_portal_payment or is_unbilled_shopping_cart_order(args, ref_doc)),
 				"mute_email": (
 					args.mute_email  # new standard
 					or args.order_type == "Shopping Cart"  # compat for webshop app
@@ -1612,8 +1616,11 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 
 		pr.flags.portal_payment = is_portal_payment
 
-		if frappe.db.get_single_value("Accounts Settings", "create_pr_in_draft_status", cache=True):
-			pr.insert(ignore_permissions=True)
+		if args.order_type == "Shopping Cart" or args.mute_email:
+			pr.flags.mute_email = True  # @dokos
+
+		# @dokos: No need for create_pr_in_draft_status
+
 		if args.submit_doc:
 			if pr.get("__unsaved"):
 				pr.insert(ignore_permissions=True)
@@ -1621,10 +1628,15 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			# @dokos: except where the creation gate above is waived too: a portal customer's own
 			# Shopping Cart checkout and server-side callers passing ignore_permissions. Upstream
 			# has no such waiver, so it resets the flag unconditionally.
-			pr.flags.ignore_permissions = ignore_permissions or portal_checkout  # @dokos
+			pr.flags.ignore_permissions = ignore_permissions or is_portal_payment  # @dokos
 			pr.submit()
 
-	if args.order_type == "Shopping Cart":
+	# @dokos: server-side checkouts (webshop, bookings) pass return_doc and read the URL themselves;
+	# the portal links are GET requests, which Frappe does not commit on its own
+	if args.order_type == "Shopping Cart" and not args.return_doc:
+		pr.set_payment_url()
+		if not frappe.in_test:
+			frappe.db.commit()
 		frappe.local.response["type"] = "redirect"
 		frappe.local.response["location"] = pr.payment_url
 
@@ -1634,7 +1646,9 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 	return pr.as_dict()
 
 
-def get_portal_payment_args(doctype: str, docname: str, submit_doc: str | int | None) -> frappe._dict:
+def get_portal_payment_args(
+	doctype: str, docname: str, submit_doc: str | int | None, return_doc: str | int | None = None
+) -> frappe._dict:
 	"""Allow a portal user to pay only a submitted order or invoice of their own customer.
 
 	Returns only the arguments the portal Pay button sends, so the rest comes from the document.
@@ -1652,7 +1666,12 @@ def get_portal_payment_args(doctype: str, docname: str, submit_doc: str | int | 
 		frappe.throw_permission_error()
 
 	return frappe._dict(
-		dt=doctype, dn=docname, order_type="Shopping Cart", submit_doc=submit_doc, ref_doc=ref_doc
+		dt=doctype,
+		dn=docname,
+		order_type="Shopping Cart",
+		submit_doc=submit_doc,
+		return_doc=return_doc,  # @dokos: webshop/bookings checkouts call it server-side
+		ref_doc=ref_doc,
 	)
 
 
@@ -2136,15 +2155,10 @@ def get_message(doc: str, template: str):
 	}
 
 
-@frappe.whitelist()
-def get_subscription_details(reference_doctype: str, reference_name: str) -> list[dict]:
-	frappe.has_permission(reference_doctype, "read", reference_name, throw=True)
-	return get_subscription_plans(reference_doctype, reference_name)
-
-
-def get_subscription_plans(reference_doctype: str, reference_name: str) -> list[dict]:
-	if not frappe.get_meta(reference_doctype).has_field("subscription"):
-		return []
+# @dokos: "Request Payment" UX — a functional one-step flow that lets a user ask a
+# customer to pay online directly from a Sales Invoice / Sales Order / Subscription,
+# without ever opening the technical Payment Request form. See the two whitelisted
+# entry points below (get_payment_request_context + create_and_submit_payment_request).
 
 
 def resolve_payment_reference(reference_doctype: str, reference_name: str):  # @dokos
