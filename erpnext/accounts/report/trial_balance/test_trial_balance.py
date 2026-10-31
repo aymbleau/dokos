@@ -51,6 +51,11 @@ class TestTrialBalance(ERPNextTestSuite):
 			from_date=add_days(year_start, 5),
 			to_date=year_end,
 		)
+		# @dokos: a default account on the Company (inventory, employee advance...) outside the user's
+		# accounts denies the Company before the report runs
+		for field in frappe.get_meta("Company").get_link_fields():
+			if field.options == "Account" and not field.ignore_user_permissions:
+				frappe.db.set_value("Company", "_Test Company", field.fieldname, None)
 		user = make_fenced_user(
 			"tb-opening@example.com", ["Accounts User"], [("Account", "_Test Write Off - _TC")]
 		)

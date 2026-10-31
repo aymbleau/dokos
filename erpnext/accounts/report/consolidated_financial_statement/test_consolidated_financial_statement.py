@@ -6,6 +6,9 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, flt, getdate, today
 
+from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
+	create_accounting_journal,  # @dokos
+)
 from erpnext.accounts.report import utils as report_utils
 from erpnext.accounts.report.consolidated_financial_statement.consolidated_financial_statement import (
 	CurrencyTranslator,
@@ -488,6 +491,7 @@ class TestConsolidatedFinancialStatement(ERPNextTestSuite):
 					"Account", {"company": company, "root_type": "Equity", "is_group": 0}
 				),
 				"remarks": "test",
+				"accounting_journal_for_closing_voucher": create_accounting_journal(company),  # @dokos
 			}
 		)
 		closing_voucher.submit()
