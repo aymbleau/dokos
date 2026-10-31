@@ -239,9 +239,11 @@ class TestDokosPaymentEntryUnreconciledLegs(ERPNextTestSuite):
 	bank-side allocation with "allocated amount is greater than the unreconciled amount"."""
 
 	@staticmethod
-	def _pe(payment_type, paid_amount, received_amount):
+	def _pe(payment_type, paid_amount, received_amount, paid_from=None, paid_to=None):
 		pe = frappe.new_doc("Payment Entry")
 		pe.payment_type = payment_type
+		pe.paid_from = paid_from  # @dokos
+		pe.paid_to = paid_to  # @dokos
 		pe.paid_amount = paid_amount
 		pe.received_amount = received_amount
 		pe.update_unreconciled_amount()
@@ -262,6 +264,55 @@ class TestDokosPaymentEntryUnreconciledLegs(ERPNextTestSuite):
 	def test_an_internal_transfer_keeps_both_legs_in_their_own_currency(self):
 		pe = self._pe("Internal Transfer", paid_amount=100.0, received_amount=33.33)
 		self.assertEqual((pe.unreconciled_from_amount, pe.unreconciled_to_amount), (100.0, 33.33))
+
+	def test_the_cash_leg_of_an_internal_transfer_is_not_unreconciled(self):
+		# @dokos (dokos/dokos#560): a cash deposit is reconciled on its bank leg only
+		deposit = self._pe(
+			"Internal Transfer", 100.0, 100.0, paid_from="_Test Cash - _TC", paid_to="_Test Bank - _TC"
+		)
+		self.assertEqual((deposit.unreconciled_from_amount, deposit.unreconciled_to_amount), (0.0, 100.0))
+		self.assertEqual(deposit.unreconciled_amount, 100.0)
+
+		withdrawal = self._pe(
+			"Internal Transfer", 100.0, 100.0, paid_from="_Test Bank - _TC", paid_to="_Test Cash - _TC"
+		)
+		self.assertEqual(
+			(withdrawal.unreconciled_from_amount, withdrawal.unreconciled_to_amount), (100.0, 0.0)
+		)
+
+	def test_the_patch_releases_the_cash_leg_of_submitted_internal_transfers(self):
+		# @dokos (dokos/dokos#560)
+		from erpnext.patches.dokos.v6_0 import ignore_cash_leg_of_internal_transfers
+
+		pe = frappe.get_doc(
+			{
+				"doctype": "Payment Entry",
+				"company": "_Test Company",
+				"payment_type": "Internal Transfer",
+				"paid_from": "_Test Cash - _TC",
+				"paid_to": "_Test Bank - _TC",
+				"paid_amount": 100,
+				"received_amount": 100,
+				"source_exchange_rate": 1,
+				"target_exchange_rate": 1,
+				"reference_no": frappe.generate_hash(length=10),
+				"reference_date": frappe.utils.nowdate(),
+			}
+		).insert()
+		pe.submit()
+		# The values the old code stored: both legs unreconciled
+		frappe.db.set_value(
+			"Payment Entry",
+			pe.name,
+			{"unreconciled_from_amount": 100, "unreconciled_amount": 200},
+		)
+
+		ignore_cash_leg_of_internal_transfers.execute()
+
+		pe.reload()
+		self.assertEqual((pe.unreconciled_from_amount, pe.unreconciled_to_amount), (0.0, 100.0))
+		self.assertEqual(pe.unreconciled_amount, 100.0)
+		self.assertEqual(pe.status, "Unreconciled")
 
 
 class TestDokosBankReconciliationStatementSections(ERPNextTestSuite):

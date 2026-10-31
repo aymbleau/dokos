@@ -230,6 +230,8 @@ Multi-currency FX convergence port (PR #59144, MR !11964)
   paid_amount, paid_to with received_amount. Using paid_amount on both under-states a
   multi-currency Receive and Bank Transaction then rejects the bank-side allocation
                                                             -> HERE (TestDokosPaymentEntryUnreconciledLegs)
+- The cash leg of an Internal Transfer (cash deposit / withdrawal) is never unreconciled: a
+  Cash account has no bank statement (dokos/dokos#560)      -> HERE (TestDokosPaymentEntryUnreconciledLegs)
 
 Whitelisted-method permission scoping port (PR #59100, MR !11904)
 - pos_invoice.get_stock_availability keeps the product_bundle param -> HERE (TestDokosPermissionScopingPort)
