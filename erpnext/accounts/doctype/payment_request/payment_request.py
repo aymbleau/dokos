@@ -2,8 +2,7 @@
 # For license information, please see license.txt
 
 import json
-import warnings
-from typing import TYPE_CHECKING, Any
+from contextlib import contextmanager
 
 import frappe
 from frappe import _
@@ -37,6 +36,19 @@ ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
 	"POS Invoice",
 	"Fees",
 ]
+
+
+@contextmanager
+def run_as_administrator():
+	previous_session = frappe._dict(frappe.session)
+	previous_form_dict = frappe.local.form_dict
+	frappe.set_user("Administrator")
+	try:
+		yield
+	finally:
+		frappe.set_user(previous_session.user)
+		frappe.local.session.update(previous_session)
+		frappe.local.form_dict = previous_form_dict
 
 
 def _get_payment_gateway_controller(*args, **kwargs):
@@ -740,25 +752,19 @@ class PaymentRequest(Document):
 			}
 		)
 
-	@frappe.whitelist()
-	def set_as_paid(self: "PaymentRequest", reference_no: str | None = None) -> "PaymentRequest":
-		payment_entry = None
-		if reference_no and (
-			existing_pe := frappe.db.get_value(
-				"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
-			)
-		):
-			payment_entry = frappe.get_doc("Payment Entry", existing_pe)
+	def on_payment_authorized(self, status: str | None = None):
+		if status in ("Authorized", "Completed") and self.status != "Paid":
+			self.set_as_paid()
 
-		if not payment_entry:
-			frappe.flags.mute_messages = True
-			if reference_no:
-				self.register_customer(reference_no)
+	def set_as_paid(self):
+		if self.payment_channel == "Phone":
+			self.db_set({"status": "Paid", "outstanding_amount": 0})
 
-			payment_entry = self.create_payment_entry(reference_no=reference_no)
-			if self.make_sales_invoice and not self.is_reference_fully_billed():
-				self.make_invoice()
-			frappe.flags.mute_messages = False
+		else:
+			with run_as_administrator():
+				payment_entry = self.create_payment_entry()
+				if self.make_sales_invoice:
+					self.make_invoice()
 
 		if self.status != "Paid":
 			# @dokos: the commit keeps a confirmed collection recorded even if the caller fails

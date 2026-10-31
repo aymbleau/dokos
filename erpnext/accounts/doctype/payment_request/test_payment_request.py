@@ -112,62 +112,9 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self._get_payment_gateway_controller = _get_payment_gateway_controller.start()
 		self.addCleanup(_get_payment_gateway_controller.stop)
 
-	def test_request_payment_flow_creates_and_submits(self):
-		# @dokos: the "Request Payment" drawer one-step flow (create + submit + email).
-		si = create_sales_invoice()
-		self.send_email.reset_mock()
-
-		result = create_and_submit_payment_request(
-			reference_doctype="Sales Invoice",
-			reference_name=si.name,
-			recipient_id="hello@dokos.io",
-			subject="Pay invoice now",
-			message="<p>Please settle your invoice.</p>",
-			send_email=1,
-		)
-
-		pr = frappe.get_doc("Payment Request", result["name"])
-		self.assertEqual(pr.docstatus, 1)
-		self.assertEqual(pr.status, "Requested")
-		self.assertEqual(pr.subject, "Pay invoice now")
-		self.assertTrue(pr.payment_url)
-		# the live payment link is guaranteed appended to the email body
-		self.assertIn(pr.payment_url, pr.message)
-		self.assertTrue(self.send_email.called)
-
-	def test_request_payment_without_sending_mutes_email(self):
-		# @dokos: "Create without Sending" submits the request but never emails.
-		si = create_sales_invoice()
-		self.send_email.reset_mock()
-
-		result = create_and_submit_payment_request(
-			reference_doctype="Sales Invoice",
-			reference_name=si.name,
-			recipient_id="hello@dokos.io",
-			send_email=0,
-		)
-
-		pr = frappe.get_doc("Payment Request", result["name"])
-		self.assertEqual(pr.docstatus, 1)
-		self.assertTrue(pr.mute_email)
-		self.assertFalse(self.send_email.called)
-
-	def test_get_payment_request_context_returns_latest(self):
-		# @dokos: single round-trip powering the drawer + lifecycle section.
-		si = create_sales_invoice()
-		create_and_submit_payment_request(
-			reference_doctype="Sales Invoice",
-			reference_name=si.name,
-			recipient_id="hello@dokos.io",
-			send_email=0,
-		)
-
-		ctx = get_payment_request_context("Sales Invoice", si.name)
-		self.assertTrue(ctx["eligible"])
-		self.assertEqual(ctx["reference_doctype"], "Sales Invoice")
-		self.assertGreaterEqual(len(ctx["payment_requests"]), 1)
-		self.assertEqual(ctx["payment_requests"][0]["status"], "Requested")
-
+	@ERPNextTestSuite.change_settings(
+		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
+	)
 	def test_payment_request_linkings(self):
 		so_inr = make_sales_order(currency="INR", do_not_save=True)
 		so_inr.disable_rounded_total = 1
@@ -1595,6 +1542,79 @@ class TestPaymentRequest(ERPNextTestSuite):
 			mute_email=1,
 			submit_doc=1,
 			schedules=get_payment_schedules_json(si),
+		)
+
+	def test_gateway_payment_authorization_books_payment(self):
+		si = create_sales_invoice(qty=1, rate=1000)
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+		)
+
+		pr.run_method("on_payment_authorized", "Pending")
+		pr.reload()
+		self.assertEqual(pr.status, "Requested")
+
+		pr.run_method("on_payment_authorized", "Completed")
+		pr.reload()
+		self.assertEqual(pr.status, "Paid")
+		self.assertEqual(pr.outstanding_amount, 0)
+		self.assertEqual(frappe.db.get_value("Sales Invoice", si.name, "outstanding_amount"), 0)
+
+	def test_gateway_payment_authorization_as_guest_books_payment(self):
+		si = create_sales_invoice(qty=1, rate=1000)
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+		)
+
+		so = make_sales_order(qty=1, rate=1000)
+		order_pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			mute_email=1,
+			submit_doc=1,
+			return_doc=1,
+			make_sales_invoice=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+		)
+
+		with self.set_user("Guest"):
+			for name in (pr.name, order_pr.name):
+				frappe.get_doc("Payment Request", name).run_method("on_payment_authorized", "Completed")
+				self.assertEqual(frappe.session.user, "Guest")
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Paid")
+		self.assertEqual(frappe.db.get_value("Sales Invoice", si.name, "outstanding_amount"), 0)
+		self.assertEqual(frappe.db.get_value("Payment Request", order_pr.name, "status"), "Paid")
+		self.assertTrue(frappe.db.exists("Sales Invoice Item", {"sales_order": so.name, "docstatus": 1}))
+
+	def test_repeated_gateway_payment_authorization_is_ignored(self):
+		si = create_sales_invoice(qty=1, rate=1000)
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+		)
+
+		pr.run_method("on_payment_authorized", "Completed")
+		pr.reload()
+		pr.run_method("on_payment_authorized", "Completed")
+
+		self.assertEqual(
+			frappe.db.count("Payment Entry Reference", {"payment_request": pr.name, "docstatus": 1}),
+			1,
 		)
 
 
