@@ -1635,7 +1635,9 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		# @dokos: No need for create_pr_in_draft_status
 
 		if args.submit_doc:
-			pr.insert(ignore_permissions=True)
+			if pr.get("__unsaved"):
+				pr.insert(ignore_permissions=True)
+			pr.flags.ignore_permissions = False
 			pr.submit()
 
 	if args.order_type == "Shopping Cart" and not args.return_doc:
@@ -1772,76 +1774,7 @@ def get_irequest_status(
 	return res
 
 
-def _has_taken_payment(payment_requests: list) -> bool:  # @dokos
-	"""Whether money reached these requests, whatever state they were left in: the gateway
-	authorized it (booking it may have failed afterwards), or a Payment Entry was submitted
-	against them - v2 gateways log to Payment Session Log rather than Integration Request,
-	so the Payment Entry is the only trace they leave here."""
-	if not payment_requests:
-		return False
-
-	return bool(
-		get_irequest_status(payment_requests, ("Authorized",))
-		or frappe.db.exists("Payment Entry", {"payment_request": ("in", payment_requests), "docstatus": 1})
-	)
-
-
-def cancel_open_payment_requests_of_order(sales_order: str) -> bool:  # @dokos
-	"""Cancel the payment requests still open on `sales_order`, and report whether the order is
-	now free of live payment links.
-
-	A submitted request stays reachable through its `/payments` link forever, so an order closed
-	while one is open keeps a link that `get_payment_entry()` will refuse: the customer pays at
-	the gateway and nothing can book the money.
-
-	Return False, touching nothing, as soon as one of them has money on its way or already in.
-	Such an order must stay open: the payment needs somewhere to land.
-	"""
-	open_requests = frappe.get_all(
-		"Payment Request",
-		filters={"reference_doctype": "Sales Order", "reference_name": sales_order, "docstatus": 1},
-		fields=["name", "status"],
-	)
-	if any(request.status not in ("Draft", "Requested", "Failed") for request in open_requests):
-		return False
-
-	names = [request.name for request in open_requests]
-	failed = [request.name for request in open_requests if request.status == "Failed"]
-	# Same split as cancel_old_payment_requests: on a "Failed" request, a "Completed" Integration
-	# Request only says the decline was handled, so there, only money that landed counts.
-	if get_irequest_status([name for name in names if name not in failed]) or _has_taken_payment(failed):
-		return False
-
-	# v2 gateways leave no Integration Request, and a settlement whose booking failed keeps its
-	# session "Success" with no Payment Entry -- money in, nothing to show for it yet. Listing the
-	# dead statuses rather than the live one keeps a newly added one on the blocking side.
-	# @dokos: this branch's payments app still models a gateway attempt as "Payment Session"
-	# (Pending/Success/Failed/Cancelled/Closed, field `reference_name`), not the richer
-	# "Payment Session Log" state machine on develop -- see PaymentSession.before_insert /
-	# check_if_session_is_already_successful, where "Success" is the only status money has
-	# actually landed under.
-	if names and frappe.db.exists(
-		"Payment Session",
-		{
-			"reference_doctype": "Payment Request",
-			"reference_name": ("in", names),
-			"status": ("not in", ("Pending", "Failed", "Cancelled", "Closed")),
-		},
-	):
-		return False
-
-	for name in names:
-		request = frappe.get_doc("Payment Request", name)
-		request.flags.ignore_permissions = True
-		request.cancel()
-
-		for ireq in get_irequests_of_payment_request(name):
-			frappe.db.set_value("Integration Request", ireq.name, "status", "Cancelled")
-
-	return True
-
-
-def cancel_old_payment_requests(ref_dt, ref_dn):
+def cancel_old_payment_requests(ref_dt, ref_dn, ignore_permissions=False):
 	PR = frappe.qb.DocType("Payment Request")
 
 	if res := (
@@ -1866,7 +1799,7 @@ def cancel_old_payment_requests(ref_dt, ref_dn):
 		else:
 			for x in res:
 				doc = frappe.get_doc("Payment Request", x.name)
-				doc.flags.ignore_permissions = True
+				doc.flags.ignore_permissions = ignore_permissions
 				doc.cancel()
 
 				if ireqs := get_irequests_of_payment_request(doc.name):
