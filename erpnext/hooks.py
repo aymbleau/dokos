@@ -111,6 +111,7 @@ doctype_js = {
 	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",  # @dokos
 	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.js",  # @dokos
 	"France Intra-EU Declaration": "public/js/regional/france/declaration_controls.js",  # @dokos
+	"Customize Form": "public/js/customize_form_precision.js",  # @dokos: precision mismatch warning
 }
 # @dokos: VIES check on the Customer form, appended so that the upstream "Customer" entry stays as it is.
 # The upstream entry is a string or a list (a list since PR #60554): flatten it, because the framework
