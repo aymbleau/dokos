@@ -1,6 +1,8 @@
 # Copyright (c) 2023, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+import json
+
 import frappe
 from frappe.utils import today
 
@@ -537,3 +539,78 @@ class TestUnreconcilePayment(ERPNextTestSuite, AccountsTestMixin):
 
 		po.reload()
 		self.assertEqual(po.advance_paid, 0)
+
+	# @dokos: unlinking a reconciled credit note from its invoice must free the credit note too
+	def test_unlink_credit_note_journal_from_invoice(self):
+		from erpnext.accounts.doctype.unreconcile_payment.unreconcile_payment import (
+			create_unreconcile_doc_for_selection,
+		)
+
+		customer = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": f"_Test Unlink Credit Note {frappe.generate_hash(length=8)}",
+				"customer_group": "_Test Customer Group",
+				"territory": "_Test Territory",
+			}
+		).insert()
+		si = self.create_sales_invoice(do_not_save=True)
+		si.customer = customer.name
+		si.save().submit()
+
+		cr_note = self.create_sales_invoice(do_not_save=True)
+		cr_note.customer = customer.name
+		cr_note.is_return = 1
+		cr_note.update_outstanding_for_self = 1
+		cr_note.items[0].qty = -1
+		cr_note.save().submit()
+		self.assertEqual(cr_note.outstanding_amount, -100)
+
+		pr = frappe.new_doc("Payment Reconciliation")
+		pr.company = self.company
+		pr.party_type = "Customer"
+		pr.party = customer.name
+		pr.receivable_payable_account = get_party_account(pr.party_type, pr.party, pr.company)
+		pr.get_unreconciled_entries()
+		invoices = [x.as_dict() for x in pr.invoices]
+		payments = [x.as_dict() for x in pr.payments]
+		pr.allocate_entries(frappe._dict({"invoices": invoices, "payments": payments}))
+		pr.reconcile()
+
+		si.reload()
+		cr_note.reload()
+		self.assertEqual(si.outstanding_amount, 0)
+		self.assertEqual(cr_note.outstanding_amount, 0)
+
+		journal = frappe.get_all(
+			"Journal Entry Account",
+			filters={"reference_type": si.doctype, "reference_name": si.name, "docstatus": 1},
+			pluck="parent",
+		)[0]
+
+		# the invoice's Unlink dialog only lists the invoice leg of the journal
+		# the desk sends the selection as a JSON string (the endpoint is typed `str | None`)
+		create_unreconcile_doc_for_selection(
+			json.dumps(
+				[
+					{
+						"company": self.company,
+						"voucher_type": "Journal Entry",
+						"voucher_no": journal,
+						"against_voucher_type": si.doctype,
+						"against_voucher_no": si.name,
+					}
+				]
+			)
+		)
+
+		si.reload()
+		cr_note.reload()
+		self.assertEqual(si.outstanding_amount, 100)
+		self.assertEqual(cr_note.outstanding_amount, -100)
+		self.assertEqual(frappe.db.get_value("Journal Entry", journal, "docstatus"), 2)
+
+		# both documents can be reconciled again
+		pr.get_unreconciled_entries()
+		self.assertEqual([x.invoice_number for x in pr.invoices], [si.name])
+		self.assertEqual([x.reference_name for x in pr.payments], [cr_note.name])
