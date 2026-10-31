@@ -1790,3 +1790,233 @@ class TestDownPaymentInclusiveExclusive(ERPNextTestSuite):
 
 	def test_down_payment_inclusive_tax_with_discount(self) -> None:
 		self._test_flow(inclusive=True, with_discount=True)
+
+
+class TestDownPaymentSuspenseVAT(ERPNextTestSuite):
+	"""
+	@dokos: dokos/dokos#617 - "Débit et Crédit non égaux sur facture de solde".
+
+	The down payment invoice books its VAT on a VAT suspense account (445742,
+	VAT due on payment). The final invoice books its VAT on the normal output
+	VAT account (44571, VAT on debits). Both VAT lines come from Item Tax
+	Templates only: there is no Sales Taxes and Charges Template.
+
+	The final invoice must submit with a balanced ledger. It must reverse the
+	consumed share of the down payment account and of the suspense account.
+	"""
+
+	DOWN_PAYMENT_ACCOUNT = "_Test Down Payment - _TC"
+	SUSPENSE_VAT_ACCOUNT = "_Test VAT On Payments 445742 - _TC"
+	SUSPENSE_VAT_10_ACCOUNT = "_Test VAT On Payments 10 445712 - _TC"
+	OUTPUT_VAT_ACCOUNT = "_Test VAT On Debits 44571 - _TC"
+
+	def setUp(self) -> None:
+		self.load_test_records("Sales Invoice")
+		create_account(
+			account_name="_Test Down Payment",
+			parent_account="Current Assets - _TC",
+			company="_Test Company",
+			account_type="Receivable",
+		)
+		frappe.db.set_value("Account", self.DOWN_PAYMENT_ACCOUNT, "account_type", "Receivable")
+		frappe.db.set_value(
+			"Company", "_Test Company", "default_advance_received_account", self.DOWN_PAYMENT_ACCOUNT
+		)
+		frappe.clear_document_cache("Company", "_Test Company")
+
+		for account in (self.SUSPENSE_VAT_ACCOUNT, self.SUSPENSE_VAT_10_ACCOUNT, self.OUTPUT_VAT_ACCOUNT):
+			create_account(
+				account_name=account.removesuffix(" - _TC"),
+				parent_account="Duties and Taxes - _TC",
+				company="_Test Company",
+				account_type="Tax",
+			)
+
+		self.dp_template_20 = self._get_or_create_item_tax_template(
+			"DP VAT 20% on payments", self.SUSPENSE_VAT_ACCOUNT, 20
+		)
+		self.dp_template_10 = self._get_or_create_item_tax_template(
+			"DP VAT 10% on payments", self.SUSPENSE_VAT_10_ACCOUNT, 10
+		)
+		self.final_template = self._get_or_create_item_tax_template(
+			"VAT 20% on debits", self.OUTPUT_VAT_ACCOUNT, 20
+		)
+
+		previous = frappe.get_single_value("Accounts Settings", "add_taxes_from_item_tax_template")
+		frappe.db.set_single_value("Accounts Settings", "add_taxes_from_item_tax_template", 1)
+		self.addCleanup(
+			frappe.db.set_single_value, "Accounts Settings", "add_taxes_from_item_tax_template", previous
+		)
+
+	def _get_or_create_item_tax_template(self, title: str, account: str, rate: float) -> str:
+		name = f"{title} - _TC"
+		if not frappe.db.exists("Item Tax Template", name):
+			template = frappe.new_doc("Item Tax Template")
+			template.title = title
+			template.company = "_Test Company"
+			template.append("taxes", {"tax_type": account, "tax_rate": rate})
+			template.insert(ignore_permissions=True)
+		return name
+
+	def _new_invoice(self, lines: list[dict], is_down_payment: bool = False) -> "Document":
+		"""Make a Sales Invoice whose VAT comes only from the Item Tax Templates of its lines."""
+		invoice = frappe.new_doc("Sales Invoice")
+		invoice.company = "_Test Company"
+		invoice.currency = "INR"
+		invoice.conversion_rate = 1.0
+		invoice.customer = "_Test Customer"
+		invoice.debit_to = "Debtors - _TC"
+		invoice.is_down_payment_invoice = int(is_down_payment)
+		invoice.allocate_advances_automatically = 0
+		for line in lines:
+			invoice.append(
+				"items",
+				{
+					"qty": 1,
+					"uom": "_Test UOM",
+					"cost_center": "_Test Cost Center - _TC",
+					**line,
+				},
+			)
+		# Tax rows come from the Item Tax Templates only (no taxes_and_charges template)
+		invoice.append_taxes_from_item_tax_template()
+		return invoice
+
+	def _make_paid_down_payment(self, lines: list[tuple[float, str]]) -> tuple["Document", "Document"]:
+		"""Submit and fully pay a down payment invoice. lines: (net amount, item tax template)."""
+		dp_invoice = self._new_invoice(
+			[
+				{
+					"item_name": "Down Payment",
+					"income_account": self.DOWN_PAYMENT_ACCOUNT,
+					"rate": rate,
+					"item_tax_template": template,
+				}
+				for rate, template in lines
+			],
+			is_down_payment=True,
+		)
+		dp_invoice.insert()
+		dp_invoice.submit()
+
+		pe = get_payment_entry("Sales Invoice", dp_invoice.name, bank_account="_Test Bank - _TC")
+		pe.reference_no = "dp-617"
+		pe.reference_date = nowdate()
+		pe.paid_amount = dp_invoice.outstanding_amount
+		pe.received_amount = dp_invoice.outstanding_amount
+		pe.insert()
+		pe.submit()
+		return dp_invoice, pe
+
+	def _make_final_invoice(self, pe: "Document", net_amount: float, allocated_amount: float) -> "Document":
+		final_invoice = self._new_invoice(
+			[
+				{
+					"item_code": "_Test Item",
+					"income_account": "Sales - _TC",
+					"rate": net_amount,
+					"item_tax_template": self.final_template,
+				}
+			]
+		)
+		final_invoice.append(
+			"advances",
+			{
+				"reference_type": "Payment Entry",
+				"reference_name": pe.name,
+				"reference_row": pe.references[0].name,
+				"advance_amount": flt(pe.paid_amount),
+				"allocated_amount": allocated_amount,
+			},
+		)
+		final_invoice.insert()
+		final_invoice.submit()  # dokos/dokos#617: raised "Debit and Credit not equal"
+		return final_invoice
+
+	def _balance(self, account: str, vouchers: list[str]) -> float:
+		"""Debit minus credit on an account across the given Sales Invoices."""
+		gle = frappe.qb.DocType("GL Entry")
+		debit, credit = (
+			frappe.qb.from_(gle)
+			.select(Sum(gle.debit), Sum(gle.credit))
+			.where(gle.account == account)
+			.where(gle.is_cancelled == 0)
+			.where(gle.voucher_type == "Sales Invoice")
+			.where(gle.voucher_no.isin(vouchers))
+		).run()[0]
+		return flt(flt(debit) - flt(credit), 2)
+
+	def _assert_voucher_balanced(self, voucher: str) -> None:
+		gle = frappe.qb.DocType("GL Entry")
+		debit, credit = (
+			frappe.qb.from_(gle)
+			.select(Sum(gle.debit), Sum(gle.credit))
+			.where(gle.voucher_type == "Sales Invoice")
+			.where(gle.voucher_no == voucher)
+			.where(gle.is_cancelled == 0)
+		).run()[0]
+		self.assertGreater(flt(debit), 0)
+		self.assertAlmostEqual(flt(debit), flt(credit), places=2, msg=f"{voucher} GL is not balanced")
+
+	def test_down_payment_vat_is_on_suspense_account(self) -> None:
+		dp_invoice, _pe = self._make_paid_down_payment([(500, self.dp_template_20)])
+
+		self.assertEqual(len(dp_invoice.taxes), 1)
+		self.assertEqual(dp_invoice.taxes[0].account_head, self.SUSPENSE_VAT_ACCOUNT)
+		self.assertAlmostEqual(flt(dp_invoice.total_taxes_and_charges), 100.0, places=2)
+		self.assertAlmostEqual(flt(dp_invoice.grand_total), 600.0, places=2)
+		self.assertEqual(self._balance(self.SUSPENSE_VAT_ACCOUNT, [dp_invoice.name]), -100.0)
+		self.assertEqual(self._balance(self.DOWN_PAYMENT_ACCOUNT, [dp_invoice.name]), -500.0)
+
+	def test_final_invoice_consumes_full_down_payment(self) -> None:
+		dp_invoice, pe = self._make_paid_down_payment([(500, self.dp_template_20)])
+		final_invoice = self._make_final_invoice(pe, net_amount=1000, allocated_amount=600)
+
+		self.assertEqual([t.account_head for t in final_invoice.taxes], [self.OUTPUT_VAT_ACCOUNT])
+		self._assert_voucher_balanced(final_invoice.name)
+
+		vouchers = [dp_invoice.name, final_invoice.name]
+		self.assertEqual(self._balance(self.DOWN_PAYMENT_ACCOUNT, vouchers), 0.0)
+		self.assertEqual(self._balance(self.SUSPENSE_VAT_ACCOUNT, vouchers), 0.0)
+		# The final invoice books the full VAT on debits
+		self.assertEqual(self._balance(self.OUTPUT_VAT_ACCOUNT, [final_invoice.name]), -200.0)
+		# Receivable left on the final invoice: 1 200 - 600
+		self.assertEqual(self._balance("Debtors - _TC", [final_invoice.name]), 600.0)
+
+	def test_final_invoices_consume_down_payment_partially(self) -> None:
+		"""Two final invoices consume 250 then 350 of a 600 down payment (non-round ratio)."""
+		dp_invoice, pe = self._make_paid_down_payment([(500, self.dp_template_20)])
+
+		first = self._make_final_invoice(pe, net_amount=400, allocated_amount=250)
+		self._assert_voucher_balanced(first.name)
+		# 250 / 600 of the down payment booking is reversed
+		self.assertEqual(self._balance(self.DOWN_PAYMENT_ACCOUNT, [dp_invoice.name, first.name]), -291.67)
+		self.assertEqual(self._balance(self.SUSPENSE_VAT_ACCOUNT, [dp_invoice.name, first.name]), -58.33)
+
+		pe.reload()
+		second = self._make_final_invoice(pe, net_amount=600, allocated_amount=350)
+		self._assert_voucher_balanced(second.name)
+
+		vouchers = [dp_invoice.name, first.name, second.name]
+		self.assertEqual(self._balance(self.DOWN_PAYMENT_ACCOUNT, vouchers), 0.0)
+		self.assertEqual(self._balance(self.SUSPENSE_VAT_ACCOUNT, vouchers), 0.0)
+
+	def test_multi_rate_down_payment_on_suspense_accounts(self) -> None:
+		"""Down payment split on two VAT rates, each on its own suspense account."""
+		dp_invoice, pe = self._make_paid_down_payment(
+			[(500, self.dp_template_20), (200, self.dp_template_10)]
+		)
+		# 500 + 100 + 200 + 20
+		self.assertAlmostEqual(flt(dp_invoice.grand_total), 820.0, places=2)
+
+		first = self._make_final_invoice(pe, net_amount=500, allocated_amount=300)
+		self._assert_voucher_balanced(first.name)
+
+		pe.reload()
+		second = self._make_final_invoice(pe, net_amount=1000, allocated_amount=520)
+		self._assert_voucher_balanced(second.name)
+
+		vouchers = [dp_invoice.name, first.name, second.name]
+		self.assertEqual(self._balance(self.DOWN_PAYMENT_ACCOUNT, vouchers), 0.0)
+		self.assertEqual(self._balance(self.SUSPENSE_VAT_ACCOUNT, vouchers), 0.0)
+		self.assertEqual(self._balance(self.SUSPENSE_VAT_10_ACCOUNT, vouchers), 0.0)
