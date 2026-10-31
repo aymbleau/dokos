@@ -10,7 +10,10 @@ from frappe.utils import cint, flt, getdate
 from frappe.utils.dateutils import parse_date
 
 from erpnext import get_default_cost_center  # @dokos
-from erpnext.accounts.doctype.bank_account.bank_account import get_party_bank_account
+from erpnext.accounts.doctype.bank_account.bank_account import (
+	get_bank_account_gl_account,  # @dokos
+	get_party_bank_account,
+)
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (  # @dokos
 	get_mode_of_payment_fee_account,
 )
@@ -135,6 +138,7 @@ class BankReconciliation:
 			setattr(self, fielname, next(iter(value)))
 
 	def reconcile(self) -> None:
+		self.check_bank_accounts_are_linked_to_ledger()  # @dokos
 		if self.reconciliation_doctype in [
 			"Sales Invoice",
 			"Purchase Invoice",
@@ -148,6 +152,15 @@ class BankReconciliation:
 			self.reconcile_multiple_transactions_with_one_document()
 		elif len(self.documents) >= 1:
 			self.reconcile_one_transaction_with_multiple_documents()
+
+	# @dokos: stop early with a clear message instead of failing while building the payment entries
+	def check_bank_accounts_are_linked_to_ledger(self) -> None:
+		bank_accounts = {
+			frappe.db.get_value("Bank Transaction", bt.get("name"), "bank_account") or bt.get("bank_account")
+			for bt in self.bank_transactions
+		}
+		for bank_account in bank_accounts - {None, ""}:
+			get_bank_account_gl_account(bank_account)
 
 	def reconcile_multiple_transactions_with_one_document(self) -> None:
 		reconciled_amount = 0

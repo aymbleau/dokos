@@ -89112,3 +89112,11 @@ msgstr "La facture ne peut pas être créée"
 #: erpnext/accounts/doctype/payment_request/payment_request.py
 msgid "Sales invoices are created automatically when the payment is received, but the {0} naming series has no default value because the option {1} is enabled in {2}. Disable this option for {0}, or disable {3} on this payment request."
 msgstr "Les factures de vente sont créées automatiquement à la réception du paiement, mais le masque de numérotation des {0} n'a pas de valeur par défaut car l'option {1} est activée dans {2}. Désactivez cette option pour les {0}, ou désactivez {3} sur cette demande de paiement."
+
+#: erpnext/accounts/doctype/bank_account/bank_account.py
+msgid "The bank account {0} is not linked to a company account in the chart of accounts. Open the bank account, check 'Is Company Account', then select the company and its 'Company Account' (a ledger account of type Bank). You can then reconcile its transactions."
+msgstr "Le compte bancaire {0} n'est lié à aucun compte de la société dans le plan comptable. Ouvrez le compte bancaire, cochez « Est le compte de l'entreprise », puis sélectionnez la société et son « Compte de la société » (un compte comptable de type Banque). Vous pourrez ensuite rapprocher ses transactions."
+
+#: erpnext/accounts/doctype/bank_account/bank_account.py
+msgid "Company account missing"
+msgstr "Compte de la société manquant"
