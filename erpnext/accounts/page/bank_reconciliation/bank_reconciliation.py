@@ -159,7 +159,7 @@ class BankReconciliation:
 			frappe.db.get_value("Bank Transaction", bt.get("name"), "bank_account") or bt.get("bank_account")
 			for bt in self.bank_transactions
 		}
-		for bank_account in filter(None, bank_accounts):
+		for bank_account in bank_accounts - {None, ""}:
 			get_bank_account_gl_account(bank_account)
 
 	def reconcile_multiple_transactions_with_one_document(self) -> None:

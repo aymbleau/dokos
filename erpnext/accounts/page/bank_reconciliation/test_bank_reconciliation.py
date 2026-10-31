@@ -98,6 +98,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 				"doctype": "Bank Account",
 				"account_name": "_Test Old Bank Account " + frappe.generate_hash(length=8),
 				"bank": self.bank,
+				"company": self.company,
 			}
 		).insert()
 		self.bank_account = bank_account.name
