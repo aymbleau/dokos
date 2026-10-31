@@ -113,6 +113,20 @@ class BankAccount(Document):
 			)
 
 
+# @dokos: older bank accounts can have no ledger account; reconciling them used to crash with an unclear error
+def get_bank_account_gl_account(bank_account: str) -> str:
+	"""Return the ledger account linked to a bank account, or explain how to link one."""
+	if account := frappe.db.get_value("Bank Account", bank_account, "account"):
+		return account
+
+	frappe.throw(
+		_(
+			"The bank account {0} is not linked to a company account in the chart of accounts. Open the bank account, check 'Is Company Account', then select the company and its 'Company Account' (a ledger account of type Bank). You can then reconcile its transactions."
+		).format(get_link_to_form("Bank Account", bank_account)),
+		title=_("Company account missing"),
+	)
+
+
 def get_party_bank_account(party_type, party):
 	return frappe.db.get_value(
 		"Bank Account",
