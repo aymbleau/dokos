@@ -162,6 +162,7 @@ class PaymentRequest(Document):
 		if not self.flags.ignore_permissions:
 			ref_doc.check_permission("read")
 		self.validate_reference_company(ref_doc)
+		self.validate_party(ref_doc)
 		self.validate_bank_account()
 		self.validate_print_format()
 		self.validate_against_payment_reference()
@@ -206,6 +207,32 @@ class PaymentRequest(Document):
 		]:  # @dokos
 			self.payment_request_type = "Outward"
 			self.mute_email = True
+
+	def validate_party(self, ref_doc):
+		if not self.party_type:
+			return
+
+		party_field = frappe.scrub(self.party_type)
+		if not ref_doc.meta.has_field(party_field):
+			frappe.throw(
+				_("Party Type {0} is not valid for {1} {2}").format(
+					frappe.bold(_(self.party_type)),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Party Type"),
+			)
+
+		if self.party and self.party != ref_doc.get(party_field):
+			frappe.throw(
+				_("{0} {1} is not the {0} of {2} {3}").format(
+					_(self.party_type),
+					frappe.bold(self.party),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Party"),
+			)
 
 	def validate_bank_account(self):
 		if not self.bank_account:
@@ -1529,15 +1556,12 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			pr.save()
 
 	else:
-		email_to = args.recipient_id or get_default_recipient(  # @dokos
-			ref_doc, args.get("party_type") or "Customer", args.get("party") or ref_doc.get("customer")
+		party_type = args.get("party_type") or (
+			"Supplier" if ref_doc.doctype in ["Purchase Order", "Purchase Invoice"] else "Customer"
 		)
-
-		bank_account = (
-			get_party_bank_account(args.get("party_type"), args.get("party"))
-			if args.get("party_type")
-			else ""
-		)
+		party_field = frappe.scrub(party_type)
+		party = ref_doc.get(party_field)
+		bank_account = get_party_bank_account(party_type, party) if args.get("party_type") else ""
 		pr = frappe.new_doc("Payment Request")
 
 		if not args.get("payment_request_type"):
@@ -1545,33 +1569,10 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"Outward" if args.get("dt") in ["Purchase Order", "Purchase Invoice"] else "Inward"
 			)
 
-		make_sales_invoice = True
-		if ref_doc.doctype == "Sales Invoice":  # @dokos
-			make_sales_invoice = False  # @dokos
-		# @dokos: `args` is a frappe._dict, whose __getattr__ is dict.get, so hasattr() never
-		# raises and is always True. That defeated the `make_sales_invoice = True` default above,
-		# storing 0 whenever the caller omitted the key (the field is hidden+read_only, so it
-		# could not be corrected in the UI either) and leaving Sales Orders paid-but-uninvoiced.
-		elif "make_sales_invoice" in args:
-			make_sales_invoice = args.get("make_sales_invoice")
-
-		party_type = args.get("party_type") or "Customer"
 		party_account_currency = ref_doc.get("party_account_currency")
 
 		if not party_account_currency:
-			# @dokos: the Shopping Cart checkout resolves the party account on behalf of a portal
-			# user, whose Account read/select check (upstream PR #56745) would reject it. Scope the
-			# bypass to this single call and always restore it, so it never leaks to the rest of the
-			# request (pr.submit(), GL validation, etc.).
-			prev_ignore_account_permission = frappe.flags.get("ignore_account_permission")  # @dokos
-			if args.order_type == "Shopping Cart":  # @dokos
-				frappe.flags.ignore_account_permission = True
-			try:
-				party_account = get_party_account(
-					party_type, ref_doc.get(party_type.lower()), ref_doc.company
-				)
-			finally:
-				frappe.flags.ignore_account_permission = prev_ignore_account_permission  # @dokos
+			party_account = get_party_account(party_type, party, ref_doc.company)
 			party_account_currency = get_account_currency(party_account)
 
 		pr.update(
@@ -1598,10 +1599,14 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"subscription": args.subscription,
 				"mode_of_payment": args.get("mode_of_payment"),
 				"party_type": party_type,
-				"party": args.get("party") or ref_doc.get("customer"),
+				"party": party,
 				"bank_account": bank_account,
-				"party_name": args.get("party_name") or ref_doc.get("customer_name"),
-				"make_sales_invoice": make_sales_invoice,  # new standard @dokos
+				"party_name": ref_doc.get(f"{party_field}_name"),
+				"make_sales_invoice": ref_doc.doctype == "Sales Order"
+				and (
+					args.make_sales_invoice  # new standard
+					or args.order_type == "Shopping Cart"  # compat for webshop app
+				),
 				"mute_email": (
 					args.mute_email  # new standard
 					or args.order_type == "Shopping Cart"  # compat for webshop app
