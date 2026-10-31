@@ -502,26 +502,31 @@ def get_party_account(
 	Will first search in party (Customer / Supplier) record, if not found,
 	will search in group (Customer Group / Supplier Group),
 	finally will return default."""
+	account = find_party_account(party_type, party, company, tax_category)  # @dokos: tax_category
+	if account:
+		check_account_permission(account)
 
-	def account_perm_check(account):
-		# @dokos: honour the privileged flags, mirroring get_balance_on /
-		# get_outstanding_reference_documents (see f8851af1f1). Trusted server-side flows —
-		# payment gateway webhooks confirming a payment as an unprivileged Guest/portal user
-		# (PaymentRequest.create_payment_entry sets both flags) and the Shopping Cart checkout —
-		# must not trip this Account read/select check. Upstream PR #56745 added this check
-		# without a flag escape hatch.
-		if frappe.flags.ignore_account_permission or frappe.flags.ignore_permissions:
-			return
+	if include_advance and party and party_type in ["Customer", "Supplier", "Student"]:
+		advance_account = get_party_advance_account(party_type, party, company)
 
-		ptype = "select" if frappe.only_has_select_perm("Account") else "read"
-		if frappe.has_permission("Account", ptype, account):
-			return
+		if advance_account:
+			check_account_permission(advance_account)
+			return [account, advance_account]
 
-		# Using custom message to prevent data leak in case of `apply_strict_permission` is enabled.
-		frappe.throw(
-			_("User don't have permissions to select/read this account."), exc=frappe.PermissionError
-		)
+		return [account]
 
+	return account
+
+
+def find_party_account(
+	party_type: str,
+	party: str | None,
+	company: str | None,
+	tax_category: str | None = None,  # @dokos
+) -> str | None:
+	"""Return the account of `party` without checking the user's permission on it.
+
+	Use it only when the caller has already checked that the user may act for the party."""
 	if not party_type:
 		frappe.throw(_("Party Type is mandatory"))
 	if not company:
@@ -580,19 +585,24 @@ def get_party_account(
 			default_account_name = "default_" + account_type.lower() + "_account"
 			account = frappe.get_cached_value("Company", company, default_account_name)
 
-	if account:
-		account_perm_check(account)
-
-	if include_advance and party and party_type in ["Customer", "Supplier", "Student"]:
-		advance_account = get_party_advance_account(party_type, party, company)
-
-		if advance_account:
-			account_perm_check(advance_account)
-			return [account, advance_account]
-
-		return [account]
-
 	return account
+
+
+def check_account_permission(account: str) -> None:
+	# @dokos: honour the privileged flags, mirroring get_balance_on /
+	# get_outstanding_reference_documents (see f8851af1f1). Trusted server-side flows —
+	# payment gateway webhooks confirming a payment as an unprivileged Guest/portal user
+	# (PaymentRequest.create_payment_entry sets both flags) — must not trip this Account
+	# read/select check. Upstream PR #56745 added this check without a flag escape hatch.
+	if frappe.flags.ignore_account_permission or frappe.flags.ignore_permissions:
+		return
+
+	ptype = "select" if frappe.only_has_select_perm("Account") else "read"
+	if frappe.has_permission("Account", ptype, account):
+		return
+
+	# Using custom message to prevent data leak in case of `apply_strict_permission` is enabled.
+	frappe.throw(_("User don't have permissions to select/read this account."), exc=frappe.PermissionError)
 
 
 # @dokos

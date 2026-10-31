@@ -415,3 +415,108 @@ class TestDokosPaymentRequestShoppingCartSubmit(ERPNextTestSuite):
 
 		with self.set_user("Guest"):
 			self.assertRaises(frappe.PermissionError, self._checkout, so)
+
+
+class TestDokosPortalPaymentPort(ERPNextTestSuite):
+	"""@dokos: the port of upstream #62535 (portal customers pay their own orders) keeps the fork paths.
+
+	Upstream rebuilds the Shopping Cart arguments from the document only, so a portal user cannot
+	set the amount, recipient or party. The paste also dropped dokos behaviour around it:
+
+	- ``check_account_permission`` (split out of ``get_party_account``) lost the
+	  ``ignore_account_permission`` / ``ignore_permissions`` escape that gateway webhooks rely on;
+	- the rebuilt arguments dropped ``return_doc``, which the webshop and bookings checkouts pass
+	  to read the payment URL server-side;
+	- the creation gate ignored ``ignore_permissions``, which subscription billing passes;
+	- the reuse branch of ``get_or_make_payment_request`` still took ``grand_total`` from the
+	  request, with no check that the order belongs to the user.
+	"""
+
+	def _portal_order(self, linked=True):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.tests.permission_test_utils import make_fenced_user
+
+		so = make_sales_order(currency="INR")
+		user = make_fenced_user(f"dokos-portal-port-{int(linked)}@example.com", ["Customer"])
+		customer = frappe.get_doc("Customer", so.customer)
+		customer.set("portal_users", [row for row in customer.portal_users if row.user != user])
+		if linked:
+			customer.append("portal_users", {"user": user})
+		customer.save()
+		return so, user
+
+	def test_account_check_honours_the_privileged_flags(self):
+		from erpnext.accounts.party import check_account_permission
+		from erpnext.tests.permission_test_utils import make_fenced_user
+
+		account = frappe.db.get_value("Company", "_Test Company", "default_receivable_account")
+		user = make_fenced_user("dokos-no-account@example.com", ["Customer"])
+		for flag in ("ignore_account_permission", "ignore_permissions"):
+			self.addCleanup(setattr, frappe.flags, flag, frappe.flags.get(flag))
+			frappe.flags[flag] = False
+
+		with self.set_user(user):
+			self.assertRaises(frappe.PermissionError, check_account_permission, account)
+			frappe.flags.ignore_account_permission = True
+			check_account_permission(account)
+
+	def test_server_side_checkout_gets_the_document_back(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+
+		so, user = self._portal_order()
+		frappe.local.response = frappe._dict()
+		with self.set_user(user):
+			pr = make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+			)
+
+		self.assertIsInstance(pr, frappe.model.document.Document)
+		self.assertEqual(pr.docstatus, 1)
+		self.assertNotEqual(frappe.local.response.get("type"), "redirect")
+
+	def test_server_side_billing_skips_the_creation_gate(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import _make_payment_request
+
+		so, user = self._portal_order()
+		with self.set_user(user):
+			pr = _make_payment_request(ignore_permissions=True, dt="Sales Order", dn=so.name, return_doc=True)
+
+		self.assertEqual(pr.reference_name, so.name)
+
+	def test_reused_request_keeps_the_document_amount(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import get_or_make_payment_request
+
+		so, user = self._portal_order()
+		_other_so, stranger = self._portal_order(linked=False)
+		self._checkout_as(user, so)
+		frappe.local.response = frappe._dict()
+
+		with self.set_user(stranger):
+			self.assertRaises(
+				frappe.PermissionError,
+				get_or_make_payment_request,
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				grand_total=1,
+			)
+
+		with self.set_user(user):
+			get_or_make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", grand_total=1
+			)
+
+		amounts = frappe.get_all(
+			"Payment Request",
+			filters={"reference_name": so.name, "docstatus": 1},
+			pluck="grand_total",
+		)
+		self.assertEqual(amounts, [so.grand_total])
+
+	def _checkout_as(self, user, so):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+
+		with self.set_user(user):
+			make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+			)
