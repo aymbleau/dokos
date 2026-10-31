@@ -1117,6 +1117,14 @@ Port of upstream PR #63048, product bundle stock reservation (MR !14152)
   -> HERE (TestDokosPort63048)
 - the @dokos Sales Order tests (order contact details, project cost estimate) survive the
   new upstream test appended at the same spot                  -> HERE (TestDokosPort63048)
+
+Port of upstream PR #62519, POST-only whitelisted endpoints (MR !14185)
+- company.create_transaction_deletion_request stays a no-op (dokos disables transaction
+  deletion); the port brought back the only_for/has_permission lines -> HERE (TestDokosPort62519)
+- the portal order page "Pay" button keeps calling get_or_make_payment_request, which reuses
+  an open Payment Request instead of making a new one per click   -> HERE (TestDokosPort62519)
+- make_payment_request keeps `**args: Any`; task/project JSON endpoints keep `str`
+  (the bodies json.loads() them)                                  -> HERE (TestDokosPort62519)
 """
 
 import ast
@@ -13496,3 +13504,30 @@ class TestDokosPort63048(ERPNextTestSuite):
 			"test_product_bundle_reservation",
 		):
 			self.assertTrue(hasattr(TestSalesOrder, name), name)
+
+
+class TestDokosPort62519(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #62519 (MR !14185)."""
+
+	def test_transaction_deletion_request_stays_disabled(self):
+		from erpnext.setup.doctype.company.company import create_transaction_deletion_request
+
+		with (
+			patch("frappe.only_for", side_effect=AssertionError("endpoint must stay a no-op")),
+			patch("frappe.has_permission", side_effect=AssertionError("endpoint must stay a no-op")),
+		):
+			self.assertIsNone(create_transaction_deletion_request("_Test Company"))
+
+	def test_order_page_pay_button_reuses_the_payment_request(self):
+		template = Path(frappe.get_app_path("erpnext", "templates", "pages", "order.html")).read_text()
+		self.assertIn("payment_request.get_or_make_payment_request?", template)
+		self.assertNotIn("payment_request.make_payment_request", template)
+
+	def test_endpoints_keep_their_v5_annotations(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.projects.doctype.project.project import create_duplicate_project
+		from erpnext.projects.doctype.task.task import set_multiple_status
+
+		self.assertIs(typing.get_type_hints(make_payment_request).get("args"), typing.Any)
+		self.assertIs(typing.get_type_hints(create_duplicate_project).get("prev_doc"), str)
+		self.assertIs(typing.get_type_hints(set_multiple_status).get("names"), str)

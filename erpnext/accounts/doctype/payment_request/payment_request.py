@@ -1364,7 +1364,7 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 
 
 @frappe.whitelist(methods=["POST"])
-def make_payment_request(**args):
+def make_payment_request(**args: Any):
 	"""Make payment request"""
 	args.pop("ignore_permissions", None)
 	return _make_payment_request(**args)
