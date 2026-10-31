@@ -1317,7 +1317,9 @@ class PaymentRequest(Document):
 		)
 
 
-@frappe.whitelist(allow_guest=True)
+# @dokos: guest-accessible for the portal and webshop checkouts; get_portal_payment_args only lets
+# a user pay a submitted order or invoice of their own customer
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_or_make_payment_request(*args: Any, **kwargs: Any):
 	if kwargs.get("order_type") == "Shopping Cart":
 		# Reuse an existing request only while it can still be paid. A "Failed" request

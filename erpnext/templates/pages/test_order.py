@@ -1,8 +1,10 @@
+from contextlib import contextmanager
 from unittest.mock import patch
 
 import frappe
 from bs4 import BeautifulSoup
 from frappe.utils import get_html_for_route
+from frappe.website.page_renderers.template_page import TemplatePage
 
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
@@ -32,7 +34,11 @@ class TestOrder(ERPNextTestSuite):
 
 		restore_local_request(self)  # @dokos
 		installed_apps = [*frappe.get_installed_apps(), "payments"]
-		with as_user(user), patch.object(frappe, "get_installed_apps", return_value=installed_apps):
+		with (
+			as_user(user),
+			patch.object(frappe, "get_installed_apps", return_value=installed_apps),
+			render_erpnext_order_page(),  # @dokos
+		):
 			frappe.session.data.csrf_token = "portal-csrf-token"
 			html = get_html_for_route(f"/orders/{so.name}")
 
@@ -67,3 +73,24 @@ def restore_local_request(test_case):  # @dokos
 			del frappe.local.request
 
 	test_case.addCleanup(restore)
+
+
+@contextmanager
+def render_erpnext_order_page():  # @dokos
+	"""Serve erpnext's order page even when webshop, which ships its own order page, is installed.
+
+	The last installed app wins both the page lookup and the template load (by the relative
+	path templates/pages/order.html), so webshop's page would hide erpnext's one.
+	"""
+	page_apps = [app for app in frappe.get_active_apps() if app != "webshop"]
+	set_page_properties = TemplatePage.set_page_properties
+
+	def set_app_template(page):
+		set_page_properties(page)
+		page.context.template = f"{page.app}/{page.template_path}"
+
+	with (
+		patch.object(frappe, "get_active_apps", return_value=page_apps),
+		patch.object(TemplatePage, "set_page_properties", set_app_template),
+	):
+		yield
