@@ -99135,3 +99135,20 @@ msgstr "Le compte bancaire {0} n'est lié à aucun compte de la société dans l
 #: erpnext/accounts/doctype/bank_account/bank_account.py
 msgid "Company account missing"
 msgstr "Compte de la société manquant"
+
+#. Label of the show_amount_with_tax_in_linked_transactions (Check) field in DocType 'Buying Settings'
+#. Label of the show_amount_with_tax_in_linked_transactions (Check) field in DocType 'Selling Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+#: erpnext/selling/doctype/selling_settings/selling_settings.json
+msgid "Show amounts excluding and including taxes on linked transactions"
+msgstr "Afficher les montants HT et TTC sur les transactions liées"
+
+#. Description of the 'show_amount_with_tax_in_linked_transactions' (Check) field in DocType 'Selling Settings'
+#: erpnext/selling/doctype/selling_settings/selling_settings.json
+msgid "The cards of the linked sales transactions show the amount excluding taxes and the amount including taxes."
+msgstr "Les cartes des transactions de vente liées affichent le montant HT et le montant TTC."
+
+#. Description of the 'show_amount_with_tax_in_linked_transactions' (Check) field in DocType 'Buying Settings'
+#: erpnext/buying/doctype/buying_settings/buying_settings.json
+msgid "The cards of the linked purchase transactions show the amount excluding taxes and the amount including taxes."
+msgstr "Les cartes des transactions d'achat liées affichent le montant HT et le montant TTC."

@@ -5,7 +5,7 @@ frappe.ui.document_timeline_settings["Sales Order"] = [
 		doctype: "Quotation",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Quotation"), // @dokos
 		link_field: "prevdoc_docname",
 		link_field_doctype: "Sales Order Item",
 	},
@@ -20,13 +20,13 @@ frappe.ui.document_timeline_settings["Sales Order"] = [
 		doctype: "Sales Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Sales Order"), // @dokos
 	},
 	{
 		doctype: "Delivery Note",
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Delivery Note"), // @dokos
 		link_field: "against_sales_order",
 		link_field_doctype: "Delivery Note Item",
 	},
@@ -34,7 +34,7 @@ frappe.ui.document_timeline_settings["Sales Order"] = [
 		doctype: "Sales Invoice",
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Sales Invoice"), // @dokos
 		link_field: "sales_order",
 		link_field_doctype: "Sales Invoice Item",
 	},
