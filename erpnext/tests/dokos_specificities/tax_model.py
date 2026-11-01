@@ -8,6 +8,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import flt
 
 from erpnext.tests.dokos_specificities._helpers import (
 	_ensure,
@@ -433,3 +434,53 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 			source.index("self.set_actual_tax_distribution()"),
 			"@dokos: the distribution reads the allocation, it must run after it",
 		)
+
+
+class TestDokosInclusiveRoundingTaxGroups(ERPNextTestSuite):
+	"""@dokos: PR #62420 (MR !14221) carries inclusive net rounding between items with the same
+	taxes, keyed by ``tuple(sorted(item_tax_map.items()))``. Dokos ``item_tax_rate`` is a
+	``list[dict]``, so that key raised ``AttributeError`` on every item with an item tax template
+	once the document had an inclusive tax. ``_get_item_tax_group_key`` handles the list."""
+
+	def _quotation(self, discount=0):
+		from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
+
+		item_tax_rate = [{"account": "_Test Account Service Tax - _TC", "rate": 21}]
+		quotation = _quotation_with_item_tax_rate(item_tax_rate)
+		quotation.append("items", {**quotation.items[0].as_dict(), "idx": 2})
+		quotation.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": "_Test Account Service Tax - _TC",
+				"description": "Tax 21%",
+				"rate": 21,
+				"included_in_print_rate": 1,
+			},
+		)
+		quotation.apply_discount_on = "Grand Total"
+		quotation.additional_discount_percentage = discount
+		with _setting("round_row_wise_tax", 0):
+			calculate_taxes_and_totals(quotation)
+		return quotation
+
+	def test_inclusive_rounding_groups_list_item_tax_rate(self):
+		quotation = self._quotation()
+		self.assertEqual(quotation.total, 200)
+		self.assertEqual(flt(quotation.net_total + quotation.total_taxes_and_charges, 2), 200)
+
+	def test_inclusive_discount_groups_list_item_tax_rate(self):
+		quotation = self._quotation(discount=10)
+		self.assertEqual(flt(quotation.net_total + quotation.total_taxes_and_charges, 2), 180)
+
+
+class TestDokosSalesInvoiceTestModuleIntegrity(ERPNextTestSuite):
+	"""@dokos: ``test_sales_invoice.py`` carries fork-owned print tests. Upstream ports that insert
+	a test at the same anchor overwrite them: PR #62420 (MR !14221) did with -Xtheirs. Guarded by
+	binding: a method is only on the class if it is actually defined."""
+
+	def test_the_fork_owned_tests_stay_defined(self):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import TestSalesInvoice
+
+		for name in ("test_print_renders_with_taxes", "test_print_shows_discount_percentage_in_label"):
+			self.assertTrue(hasattr(TestSalesInvoice, name), f"TestSalesInvoice.{name} was dropped")

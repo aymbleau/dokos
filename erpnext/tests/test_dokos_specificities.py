@@ -137,6 +137,11 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
   i18n-context port dropped it while adding context=doc.doctype)
                                                             -> sales_invoice/test_sales_invoice.py
   (test_print_shows_discount_percentage_in_label)
+- test_sales_invoice.py keeps the fork-owned test_print_renders_with_taxes and
+  test_print_shows_discount_percentage_in_label (PR #62420 / MR !14221 -Xtheirs dropped both)
+                                                            -> HERE (TestDokosSalesInvoiceTestModuleIntegrity)
+- inclusive net rounding groups items by a key built from the list[dict] item_tax_rate
+  (PR #62420 / MR !14221 used dict .items(), AttributeError)  -> HERE (TestDokosInclusiveRoundingTaxGroups)
 - tax_category threaded into party/advance accounts         -> {sales,purchase}_invoice/test_down_payment.py
 - get_party_account resolves account from Tax Category first -> HERE (TestDokosStructuralGuards)
 - get_party_details forwards down_payment to include_advance -> HERE (TestDokosStructuralGuards)
@@ -1588,7 +1593,9 @@ from erpnext.tests.dokos_specificities.support import (
 from erpnext.tests.dokos_specificities.tax_model import (
 	TestDokosActualTaxAllocation,
 	TestDokosIgnorePricingRuleFlag,
+	TestDokosInclusiveRoundingTaxGroups,
 	TestDokosPartySetTaxesDefaultTemplate,
+	TestDokosSalesInvoiceTestModuleIntegrity,
 	TestDokosTaxModel,
 	TestDokosTaxServiceTaxCategory,
 )
@@ -1760,6 +1767,8 @@ __all__ = [
 	"TestDokosSupportFavoriteArticles",
 	"TestDokosTaskProgressMessageNotPythonFormat",
 	"TestDokosTaxModel",
+	"TestDokosInclusiveRoundingTaxGroups",
+	"TestDokosSalesInvoiceTestModuleIntegrity",
 	"TestDokosTaxServiceTaxCategory",
 	"TestDokosTimesheetTimeLogs",
 	"TestDokosTodaysEventReopensViaEventLinks",
