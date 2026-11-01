@@ -70,6 +70,42 @@ class TestDokosBankTransactionRewriteIntegrity(ERPNextTestSuite):
 	front-ends (bank_transaction.js, BankReconciliationMatchingBox.vue,
 	bank_reconciliation_manager.js) xcall make_new_document and would 404."""
 
+	def test_validation_preserves_amount_mapping_and_pending_semantics(self):
+		"""@dokos: legacy amounts stay synchronized and feed Pending stays distinct."""
+		from types import SimpleNamespace
+
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		for status, debit, credit, deposit, withdrawal, expected in (
+			("Cancelled", 0, 0, 125, 0, (0, 125, 125, 0, "Unreconciled")),
+			("Reconciled", 20, 0, 0, 0, (20, 0, 0, 20, "Unreconciled")),
+			("Pending", 0, 0, 30, 0, (0, 30, 30, 0, "Pending")),
+		):
+			with self.subTest(status=status):
+				doc = SimpleNamespace(
+					docstatus=0,
+					status=status,
+					debit=debit,
+					credit=credit,
+					deposit=deposit,
+					withdrawal=withdrawal,
+					validate_included_fee=lambda: None,
+					validate_duplicate_references=lambda: None,
+					validate_currency=lambda: None,
+					validate_pending_is_not_reconciled=lambda: None,
+				)
+				BankTransaction.validate(doc)
+				self.assertEqual((doc.debit, doc.credit, doc.deposit, doc.withdrawal, doc.status), expected)
+
+	def test_status_updater_contract_is_preserved(self):
+		"""@dokos: submit, update and cancel use the inherited updater and Pending override."""
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+		from erpnext.controllers.status_updater import StatusUpdater
+
+		self.assertIs(BankTransaction.set_status, StatusUpdater.set_status)
+		doc = frappe.get_doc({"doctype": "Bank Transaction", "status": "Pending", "docstatus": 1})
+		self.assertEqual(doc.get_status()["status"], "Pending")
+
 	def test_module_imports(self):
 		# The corruption was a module-level IndentationError: importing the module at all
 		# is the discriminator -- it raised SyntaxError before any function ran.

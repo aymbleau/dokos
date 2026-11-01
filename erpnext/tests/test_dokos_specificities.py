@@ -182,6 +182,7 @@ Bank statement import (CSV + OFX)
 - start_import publishes data_import_refresh to the importing user's room, not only the doc
   room (the list view listens too; MR !14092 / PR #62733 dropped user=)
                                                                    -> HERE (TestDokosBankStatementImportRefreshRoom)
+- Bank Transaction amount compatibility and pending status updater -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - bank_transaction.py imports + make_new_document whitelisted     -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - get_bank_transaction_balance_on returns balance dict           -> HERE (TestDokosBankTransactionRewriteIntegrity)
 - upload_ofx_bank_statement stays whitelisted (BankTransactionImporter.vue OFX path; PR #59100
