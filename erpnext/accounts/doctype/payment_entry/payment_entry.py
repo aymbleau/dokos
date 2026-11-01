@@ -1296,6 +1296,8 @@ class PaymentEntry(AccountsController):
 		if not self.party or self.payment_type == "Internal Transfer":
 			return 0
 
+		# @dokos: only the auto exchange gain/loss row is excluded here; every other
+		# deduction (e.g. bank charges) is a real outflow that reduces unallocated.
 		deductions = sum(flt(row.amount) for row in self.deductions if not row.is_exchange_gain_loss)
 		if self.payment_type == "Receive":
 			amount = self.base_paid_amount + deductions - self.base_total_allocated_amount
@@ -1339,8 +1341,9 @@ class PaymentEntry(AccountsController):
 			flt(d.amount) for d in self.get("deductions") if not d.is_exchange_gain_loss
 		)
 
+		# @dokos: same unallocated rounding as set_difference_amount, so both still net to zero
 		exchange_gain_loss = flt(
-			difference - non_exchange_deductions,
+			difference - non_exchange_deductions + self.get_unallocated_amount_rounding(),
 			self.precision("amount", "deductions"),
 		)
 

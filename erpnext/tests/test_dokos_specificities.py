@@ -453,6 +453,9 @@ Payment Entry extras
                                                             -> HERE
   (TestDokosPaymentEntryTestModuleIntegrity)
 
+- set_exchange_gain_loss() uses the same terms as set_difference_amount(), including the
+  unallocated rounding of PR #62984 (MR !14198)        -> HERE (TestDokosExchangeGainLossMirrorsDifference)
+
 Payment Entry get_payment_entry / _get_payment_entry split (upstream #58555 permission checks)
 - the whitelisted get_payment_entry stays a thin wrapper with no ignore_billing_status param;
   only the internal _get_payment_entry funnel accepts it, so a request can never bypass the
@@ -1444,6 +1447,7 @@ from erpnext.tests.dokos_specificities.mapper_extraction import (
 )
 from erpnext.tests.dokos_specificities.party_timeline import TestDokosCustomerTimelineData
 from erpnext.tests.dokos_specificities.payment_entry import (
+	TestDokosExchangeGainLossMirrorsDifference,
 	TestDokosInterBankTransferAccount,
 	TestDokosModeOfPaymentHelpers,
 	TestDokosOutstandingReferencesIgnorePermissions,

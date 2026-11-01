@@ -409,7 +409,12 @@ class TestPaymentEntry(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings(
 		"System Settings",
-		{"currency_precision": "", "number_format": "#,###.##", "use_number_format_from_currency": 1},
+		{
+			"currency_precision": "",
+			"float_precision": "",  # @dokos: dodock falls back to Float Precision before the currency's
+			"number_format": "#,###.##",
+			"use_number_format_from_currency": 1,
+		},
 	)
 	def test_unallocated_amount_uses_party_currency_precision(self):
 		currency = frappe.get_doc("Currency", "USD")
