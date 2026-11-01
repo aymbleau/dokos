@@ -1,6 +1,8 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+
+import datetime
 import json
 from collections import defaultdict
 from typing import Any
@@ -1052,73 +1054,73 @@ def _get_item_tax_template(
 	"""
 	if out is None:
 		out = frappe._dict()
-	taxes_with_validity = []
-	taxes_with_no_validity = []
-
-	for tax in taxes:
-		# @dokos(start)
-		tax_template = frappe.get_cached_value(
-			"Item Tax Template",
-			tax.item_tax_template,
-			["company", "applicable_for", "disabled"],
-			as_dict=True,
-		)
-		transaction_type = (
-			"Sales"
-			if ctx.doctype in sales_doctypes
-			else ("Purchases" if ctx.doctype in purchase_doctypes else None)
-		)
-		if transaction_type and tax_template.applicable_for not in (None, "", transaction_type):
-			continue
-		# @dokos(end)
-
-		if not tax_template.disabled and tax_template.company == ctx["company"]:  # @dokos
-			if tax.valid_from or tax.maximum_net_rate:
-				# In purchase Invoice first preference will be given to supplier invoice date
-				# if supplier date is not present then posting date
-				validation_date = (
-					ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date")
-				)
-
-				if getdate(tax.valid_from) <= getdate(validation_date) and is_within_valid_range(ctx, tax):
-					taxes_with_validity.append(tax)
-			else:
-				taxes_with_no_validity.append(tax)
-
-	if taxes_with_validity:
-		taxes = (
-			sorted(taxes_with_validity, key=lambda i: i.valid_from or tax.maximum_net_rate, reverse=True)
-			+ taxes_with_no_validity
-		)
-	else:
-		taxes = taxes_with_no_validity
+	taxes = get_latest_item_taxes(get_applicable_item_taxes(ctx, taxes))
+	category_templates = [
+		tax.item_tax_template for tax in taxes if cstr(tax.tax_category) == cstr(ctx.get("tax_category"))
+	]
 
 	if for_validate:
-		return [
-			tax.item_tax_template
-			for tax in taxes
-			if (
-				cstr(tax.tax_category) == cstr(ctx.get("tax_category"))
-				and (tax.item_tax_template not in taxes)
-			)
-		]
-
-	# all templates have validity and no template is valid
-	if not taxes_with_validity and (not taxes_with_no_validity):
-		return None
-
-	# @dokos: only rows of the transaction's tax category are candidates
-	taxes = [tax for tax in taxes if cstr(tax.tax_category) == cstr(ctx.get("tax_category"))]
-	if not taxes:
-		return None
+		return category_templates
 
 	# do not change if already a valid template
-	if ctx.get("item_tax_template") in {t.item_tax_template for t in taxes}:
+	# @dokos: only rows of the transaction's tax category are candidates (7b526425b3): a line
+	# whose category has no row gets no template, it does not keep one of another category
+	if ctx.get("item_tax_template") in category_templates:
 		out.item_tax_template = ctx.get("item_tax_template")
 		return ctx.get("item_tax_template")
 
-	out.item_tax_template = taxes[0].item_tax_template
-	return taxes[0].item_tax_template
+	if category_templates:
+		out.item_tax_template = category_templates[0]
+		return category_templates[0]
+	return None
+
+
+def get_applicable_item_taxes(ctx, taxes) -> list:
+	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
+	applicable_taxes = []
+	# @dokos(start): a template applicable to one side only (Sales / Purchases) is skipped on the other
+	transaction_type = (
+		"Sales"
+		if ctx.get("doctype") in sales_doctypes
+		else ("Purchases" if ctx.get("doctype") in purchase_doctypes else None)
+	)
+	# @dokos(end)
+	for tax in taxes:
+		disabled, tax_company, applicable_for = frappe.get_cached_value(
+			"Item Tax Template", tax.item_tax_template, ["disabled", "company", "applicable_for"]
+		)  # @dokos
+		if transaction_type and applicable_for not in (None, "", transaction_type):  # @dokos
+			continue
+
+		if (
+			not disabled
+			and tax_company == ctx["company"]
+			and get_item_tax_valid_from(tax) <= validation_date
+			and is_within_valid_range(ctx, tax)
+		):
+			applicable_taxes.append(tax)
+
+	return applicable_taxes
+
+
+def get_latest_item_taxes(taxes) -> list:
+	latest_priority = {}
+	latest_taxes = []
+	for tax in sorted(taxes, key=get_item_tax_priority, reverse=True):
+		priority = get_item_tax_priority(tax)
+		key = (tax.get("parenttype"), tax.get("parent"), cstr(tax.tax_category))
+		if latest_priority.setdefault(key, priority) == priority:
+			latest_taxes.append(tax)
+
+	return latest_taxes
+
+
+def get_item_tax_priority(tax) -> tuple:
+	return get_item_tax_valid_from(tax), flt(tax.maximum_net_rate) > 0
+
+
+def get_item_tax_valid_from(tax) -> datetime.date:
+	return getdate(tax.valid_from) if tax.valid_from else datetime.date.min
 
 
 @erpnext.normalize_ctx_input(ItemDetailsCtx)
