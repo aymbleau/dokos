@@ -68,7 +68,8 @@ class TestCompanyRestriction(ERPNextTestSuite):
 		create_purchase_order(supplier=supplier.name, do_not_submit=1)
 
 	def test_communication_ignores_company_restriction(self):
-		customer = make_customer("_Test Company Restricted Communication Customer")
+		# @dokos: make_restrictable_customer, not upstream's make_customer (see its comment).
+		customer = self.make_restrictable_customer("_Test Company Restricted Communication Customer")
 		self.restrict_to_companies("Customer", customer, ["_Test Company 1"])
 
 		frappe.get_doc(
