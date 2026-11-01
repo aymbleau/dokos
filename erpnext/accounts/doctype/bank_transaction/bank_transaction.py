@@ -84,7 +84,11 @@ class BankTransaction(StatusUpdater):
 		self.db_set("status", "Cancelled")
 
 	def validate(self):
-		# @dokos: Keep for backward compatibility
+		# @dokos: Pending means a future bank operation, so drafts reset to Unreconciled.
+		if self.docstatus == 0 and self.status != PENDING_STATUS:
+			self.status = "Unreconciled"
+
+		# @dokos: Keep legacy deposit/withdrawal and debit/credit fields in sync.
 		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):
 			self.credit = self.deposit
 			self.debit = self.withdrawal
