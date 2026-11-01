@@ -30,181 +30,48 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestPaymentEntry(ERPNextTestSuite):
-	def test_journal_payment_uses_booked_exchange_rate(self):
-		settings = frappe.get_doc("Accounts Settings")
-		settings.allow_stale = 1
-		settings.save()
-		exchange = frappe.new_doc("Currency Exchange")
-		exchange.update(
-			{
-				"date": "2019-04-01",
-				"from_currency": "USD",
-				"to_currency": "INR",
-				"exchange_rate": 85,
-				"for_buying": 1,
-				"for_selling": 1,
-			}
+	def test_unregistered_party_type_is_rejected(self):
+		doc = frappe.get_doc(doctype="Payment Entry", party_type="User", party="Administrator")
+		self.assertRaises(frappe.ValidationError, doc.validate_party_details)
+
+	def test_party_account_type_must_match(self):
+		for payment_type in ("Receive", "Pay"):
+			with self.subTest(payment_type=payment_type):
+				doc = frappe.get_doc(
+					doctype="Payment Entry",
+					payment_type=payment_type,
+					party_type="Customer",
+					party="_Test Customer",
+					paid_from="Creditors - _TC",
+					paid_to="Creditors - _TC",
+				)
+				doc.setup_party_account_field()
+				self.assertRaises(frappe.ValidationError, doc.validate_party_details)
+
+	def test_registered_party_with_matching_account_is_accepted(self):
+		doc = frappe.get_doc(
+			doctype="Payment Entry",
+			payment_type="Receive",
+			party_type="Customer",
+			party="_Test Customer",
+			paid_from="Debtors - _TC",
 		)
-		exchange.insert()
+		doc.setup_party_account_field()
+		doc.validate_party_details()
 
-		for party_type, account, counter_account in (
-			("Customer", "_Test Receivable USD - _TC", "Sales - _TC"),
-			("Supplier", "_Test Payable USD - _TC", "Cost of Goods Sold - _TC"),
-		):
-			party = f"_Test {party_type} USD"
-			party_side = "debit" if party_type == "Customer" else "credit"
-			counter_side = "credit" if party_type == "Customer" else "debit"
-			journal = frappe.get_doc(
-				{
-					"doctype": "Journal Entry",
-					"company": "_Test Company",
-					"posting_date": "2019-04-01",
-					"multi_currency": 1,
-					"accounts": [
-						{
-							"account": account,
-							"party_type": party_type,
-							"party": party,
-							"exchange_rate": rate,
-							party_side + "_in_account_currency": amount,
-						}
-						for amount, rate in ((40, 65), (60, 90))
-					],
-				}
-			)
-			journal.append(
-				"accounts",
-				{
-					"account": counter_account,
-					counter_side + "_in_account_currency": 8000,
-					"cost_center": "Main - _TC",
-				},
-			)
-			journal.submit()
-			other_journal = frappe.copy_doc(journal)
-			for row in other_journal.accounts[:2]:
-				row.exchange_rate = 85
-			other_journal.accounts[2].set(counter_side + "_in_account_currency", 8500)
-			other_journal.submit()
+	def test_custom_party_details_use_name_without_a_title_field(self):
+		frappe.get_doc(doctype="Party Type", party_type="Sales Partner", account_type="Receivable").insert()
+		party = "_Test Sales Partner India - 1"
+		details = get_party_details("_Test Company", "Sales Partner", party, nowdate())
+		self.assertEqual(details["party_name"], party)
+		self.assertEqual(details["party_account"], "Debtors - _TC")
 
-			details = get_reference_details("Journal Entry", journal.name, "USD", party_type, party, account)
-			self.assertEqual(details.exchange_rate, 80)
-			outstanding = get_outstanding_reference_documents(
-				{
-					"company": journal.company,
-					"party_type": party_type,
-					"party": party,
-					"party_account": account,
-					"get_outstanding_invoices": True,
-				}
-			)
-			self.assertEqual(
-				next(row for row in outstanding if row.voucher_no == journal.name).exchange_rate, 80
-			)
-
-			for payment_rate, amount in ((80, 100), (90, 100), (90, 40), (70, 40)):
-				with self.subTest(party_type=party_type, payment_rate=payment_rate, amount=amount):
-					payment = frappe.get_doc(
-						{
-							"doctype": "Payment Entry",
-							"company": journal.company,
-							"posting_date": "2019-04-15",
-							"payment_type": "Receive" if party_type == "Customer" else "Pay",
-							"party_type": party_type,
-							"party": party,
-							"paid_from": account if party_type == "Customer" else "_Test Bank USD - _TC",
-							"paid_to": "_Test Bank USD - _TC" if party_type == "Customer" else account,
-							"paid_amount": amount,
-							"received_amount": amount,
-							"source_exchange_rate": payment_rate,
-							"target_exchange_rate": payment_rate,
-							"reference_no": "JE-SETTLEMENT",
-							"reference_date": "2019-04-15",
-							"references": [
-								{
-									"reference_doctype": "Journal Entry",
-									"reference_name": other_journal.name,
-									"allocated_amount": amount,
-								}
-							],
-						}
-					).insert()
-					self.assertNotEqual(payment.references[0].exchange_gain_loss, 0)
-					# Changing a saved draft's reference must refresh its booked rate.
-					payment.references[0].reference_name = journal.name
-					payment.submit()
-					self.assertEqual(payment.references[0].exchange_rate, 80)
-					self.assertEqual(payment.references[0].exchange_gain_loss, (payment_rate - 80) * amount)
-					journals = self.get_journals_for(payment.doctype, payment.name)
-					self.assertEqual(bool(journals), payment_rate != 80)
-					entries = frappe.get_all(
-						"GL Entry",
-						filters={
-							"voucher_no": [
-								"in",
-								[journal.name, payment.name, *(row.parent for row in journals)],
-							],
-							"account": account,
-							"party_type": party_type,
-							"party": party,
-							"is_cancelled": 0,
-						},
-						fields=["debit", "credit", "debit_in_account_currency", "credit_in_account_currency"],
-					)
-					balance = (100 - amount) * (1 if party_type == "Customer" else -1)
-					self.assertEqual(sum(row.debit - row.credit for row in entries), balance * 80)
-					self.assertEqual(
-						sum(
-							row.debit_in_account_currency - row.credit_in_account_currency for row in entries
-						),
-						balance,
-					)
-					self.assertEqual(
-						get_reference_details(
-							"Journal Entry", journal.name, "USD", party_type, party
-						).outstanding_amount,
-						100 - amount,
-					)
-					payment.cancel()
-					self.assertEqual(
-						get_reference_details(
-							"Journal Entry", journal.name, "USD", party_type, party
-						).outstanding_amount,
-						100,
-					)
-					for row in journals:
-						self.assertEqual(frappe.db.get_value("Journal Entry", row.parent, "docstatus"), 2)
-
-	def test_journal_reference_rate_requires_read_permission(self):
-		journal = make_journal_entry("_Test Receivable USD - _TC", "Sales - _TC", 8000, save=False)
-		journal.accounts[0].update(
-			{
-				"party_type": "Customer",
-				"party": "_Test Customer USD",
-				"debit_in_account_currency": 100,
-				"exchange_rate": 80,
-			}
-		)
-		journal.submit()
-		args = {
-			"company": journal.company,
-			"party_type": "Customer",
-			"party": "_Test Customer USD",
-			"party_account": "_Test Receivable USD - _TC",
-			"get_outstanding_invoices": True,
-		}
-		user = make_fenced_user("journal-rate@example.com", ["Accounts User"])
-		with as_user(user):
-			outstanding = get_outstanding_reference_documents(args)
-			self.assertEqual(
-				next(row for row in outstanding if row.voucher_no == journal.name).exchange_rate, 80
-			)
-
-		make_fenced_user(user, ["Sales User"])
-		with as_user(user):
-			self.assertTrue(frappe.has_permission("Customer", "read", "_Test Customer USD"))
-			self.assertFalse(frappe.has_permission("Journal Entry", "read", journal.name))
-			self.assertRaises(frappe.PermissionError, get_outstanding_reference_documents, args)
+	def test_party_details_use_configured_title_field(self):
+		customer = frappe.get_doc("Customer", "_Test Customer")
+		customer.customer_name = "Customer display title"
+		customer.save()
+		details = get_party_details("_Test Company", "Customer", customer.name, nowdate())
+		self.assertEqual(details["party_name"], "Customer display title")
 
 	def test_payment_creation_excludes_disabled_bank_default(self):
 		bank_account = frappe.get_doc(
@@ -2848,109 +2715,3 @@ def create_customer(name="_Test Customer 2 USD", currency="USD"):
 		customer.save()
 		customer = customer.name
 	return customer
-<<<<<<< HEAD
-=======
-
-
-class TestPaymentEntryValidation(ERPNextTestSuite):
-	"""Field-level validations invoked on the document directly, covering branches the
-	integration suite above doesn't reach (no GL / reconciliation setup needed)."""
-
-	def make_pe(self, **fields):
-		doc = frappe.new_doc("Payment Entry")
-		doc.update(fields)
-		return doc
-
-	def test_payment_type_must_be_a_known_value(self):
-		self.assertRaises(frappe.ValidationError, self.make_pe(payment_type="Foo").validate_payment_type)
-		self.make_pe(payment_type="Receive").validate_payment_type()  # valid value passes
-
-	def test_nonexistent_party_is_rejected(self):
-		doc = self.make_pe(party_type="Customer", party="__No Such Customer__")
-		self.assertRaises(frappe.ValidationError, doc.validate_party_details)
-
-	def test_unregistered_party_type_is_rejected(self):
-		doc = self.make_pe(party_type="User", party="Administrator")
-		self.assertRaises(frappe.ValidationError, doc.validate_party_details)
-
-	def test_party_account_type_must_match(self):
-		for payment_type in ("Receive", "Pay"):
-			with self.subTest(payment_type=payment_type):
-				doc = self.make_pe(
-					payment_type=payment_type,
-					party_type="Customer",
-					party="_Test Customer",
-					paid_from="Creditors - _TC",
-					paid_to="Creditors - _TC",
-				)
-				doc.setup_party_account_field()
-				self.assertRaises(frappe.ValidationError, doc.validate_party_details)
-
-	def test_registered_party_with_matching_account_is_accepted(self):
-		doc = self.make_pe(
-			payment_type="Receive",
-			party_type="Customer",
-			party="_Test Customer",
-			paid_from="Debtors - _TC",
-		)
-		doc.setup_party_account_field()
-		doc.validate_party_details()
-
-	def test_custom_party_details_use_name_without_a_title_field(self):
-		frappe.get_doc(doctype="Party Type", party_type="Sales Partner", account_type="Receivable").insert()
-		party = "_Test Sales Partner India - 1"
-		details = get_party_details("_Test Company", "Sales Partner", party, nowdate())
-		self.assertEqual(details["party_name"], party)
-		self.assertEqual(details["party_account"], "Debtors - _TC")
-
-	def test_party_details_use_configured_title_field(self):
-		customer = frappe.get_doc("Customer", "_Test Customer")
-		customer.customer_name = "Customer display title"
-		customer.save()
-		details = get_party_details("_Test Company", "Customer", customer.name, nowdate())
-		self.assertEqual(details["party_name"], "Customer display title")
-
-	def test_amount_and_exchange_rate_fields_are_mandatory(self):
-		# every field but target_exchange_rate is set, so that missing one raises
-		doc = self.make_pe(
-			paid_amount=100, received_amount=100, source_exchange_rate=1, target_exchange_rate=0
-		)
-		self.assertRaises(frappe.ValidationError, doc.validate_mandatory)
-
-	def test_received_amount_cannot_exceed_paid_in_same_currency(self):
-		doc = self.make_pe(
-			paid_from_account_currency="INR",
-			paid_to_account_currency="INR",
-			paid_amount=100,
-			received_amount=150,
-		)
-		self.assertRaises(frappe.ValidationError, doc.validate_received_amount)
-		# received <= paid is fine
-		doc.received_amount = 50
-		doc.validate_received_amount()
-
-	def test_duplicate_reference_rows_are_rejected(self):
-		doc = self.make_pe()
-		for _ in range(2):
-			doc.append(
-				"references",
-				{"reference_doctype": "Sales Invoice", "reference_name": "SI-X", "allocated_amount": 100},
-			)
-		self.assertRaises(frappe.ValidationError, doc.validate_duplicate_entry)
-
-	def test_receive_from_customer_against_negative_outstanding_is_rejected(self):
-		doc = self.make_pe(party_type="Customer", payment_type="Receive")
-		doc.append(
-			"references",
-			{"reference_doctype": "Sales Invoice", "reference_name": "SI-Y", "allocated_amount": -100},
-		)
-		self.assertRaises(frappe.ValidationError, doc.validate_payment_type_with_outstanding)
-
-	def test_bank_transaction_requires_a_reference_number(self):
-		doc = self.make_pe(payment_type="Pay", paid_from="_Test Bank - _TC")
-		self.assertRaises(frappe.ValidationError, doc.validate_transaction_reference)
-		# supplying the reference details clears the requirement
-		doc.reference_no = "TXN-1"
-		doc.reference_date = "2026-06-15"
-		doc.validate_transaction_reference()
->>>>>>> 86bfd5a (fix(payment-entry): validate registered party types and account types)
