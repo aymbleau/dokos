@@ -15,6 +15,27 @@ from erpnext.tests.utils import ERPNextTestSuite
 class TestDokosFranceRegional(ERPNextTestSuite):
 	"""France VAT-on-payments (TVA sur encaissements) regional behaviour."""
 
+	def test_country_tax_defaults_preserve_french_vat_on_payments(self):
+		"""@dokos: setup retains the French chart, VAT accounts and payment templates."""
+		import json
+
+		path = frappe.get_app_path("erpnext", "setup", "setup_wizard", "data", "country_wise_tax.json")
+		with open(path) as f:
+			data = json.load(f)
+		france = data["France"]
+		chart = france["chart_of_accounts"]["Plan Comptable Général"]
+		self.assertIn("Union Européeenne", france["tax_categories"])
+		for key, title, number in (
+			("sales_tax_templates", "TVA collectée sur encaissements - 20%", "445742"),
+			("purchase_tax_templates", "TVA déductible sur encaissements - 20%", "445642"),
+		):
+			template = next(t for t in chart[key] if t["title"] == title)
+			account = template["taxes"][0]["account_head"]
+			self.assertEqual(account["account_number"], number)
+			self.assertEqual(account["tax_type"], "VAT")
+			self.assertIn(title, [t["title"] for t in chart["item_tax_templates"]])
+		self.assertEqual(data["Egypt"]["Egypt Tax"]["tax_rate"], 14.0)
+
 	def test_add_regional_taxes_is_regionally_overridable(self):
 		"""@dokos: payment_entry.add_regional_taxes must keep @erpnext.allow_regional
 		so the France VAT-on-payments override fires. Dropping the decorator silently
