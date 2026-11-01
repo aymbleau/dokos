@@ -98,6 +98,12 @@ def make_purchase_order(
 
 	requested_qty = args.get("requested_qty") or {}
 	mapped_qty_by_item = get_qty_already_mapped(target_doc, "material_request_item", "stock_qty")
+	# @dokos: when items are fetched into an order for a given supplier, keep that supplier's items
+	supplier_filter = SupplierItemFilter(
+		args.get("supplier_items_only"),
+		frappe.db.get_value("Material Request", source_name, "company"),
+		has_selected_rows=bool(args.get("filtered_children")),
+	)
 
 	def postprocess(source, target_doc):
 		target_doc.is_subcontracted = is_subcontracted
@@ -116,7 +122,7 @@ def make_purchase_order(
 
 		qty = (d.ordered_qty or d.received_qty) + flt(mapped_qty_by_item.get(d.name, 0))
 
-		return qty < d.stock_qty and child_filter
+		return qty < d.stock_qty and child_filter and supplier_filter.keep(d)  # @dokos
 
 	def generate_field_map():
 		field_map = [
@@ -160,6 +166,7 @@ def make_purchase_order(
 	if is_subcontracted:
 		notify_missing_service_items(doclist)
 
+	supplier_filter.notify_skipped_items()  # @dokos
 	doclist.set_onload("load_after_mapping", False)
 	return doclist
 
@@ -212,6 +219,73 @@ def get_default_supplier_for_item(item_code: str, company: str) -> str | None:
 	)
 
 
+# @dokos: the suppliers listed in the Item's supplier table also supply the item
+def get_supplier_for_item(item_code: str, company: str) -> str | None:
+	"""Default supplier of the item, else its only supplier in the Item's supplier table."""
+	if default_supplier := get_default_supplier_for_item(item_code, company):
+		return default_supplier
+
+	item_suppliers = get_item_supplier_rows(item_code)
+	return item_suppliers[0] if len(item_suppliers) == 1 else None
+
+
+# @dokos
+def get_item_supplier_rows(item_code: str) -> list[str]:
+	return frappe.get_all(
+		"Item Supplier",
+		filters={"parent": item_code, "parenttype": "Item"},
+		pluck="supplier",
+		distinct=True,
+	)
+
+
+# @dokos
+def is_item_supplied_by(item_code: str, supplier: str, company: str) -> bool:
+	"""True when the supplier is the item's default supplier or is in the Item's supplier table."""
+	return supplier == get_default_supplier_for_item(
+		item_code, company
+	) or supplier in get_item_supplier_rows(item_code)
+
+
+# @dokos
+class SupplierItemFilter:
+	"""Keep only the Material Request items supplied by a supplier and list the others."""
+
+	def __init__(self, supplier: str | None, company: str, has_selected_rows: bool = False):
+		# Rows picked one by one in the dialog are an explicit choice: keep them all.
+		self.supplier = None if has_selected_rows else supplier
+		self.company = company
+		self.supplied_by_item = {}
+		self.skipped_items = []
+
+	def keep(self, row) -> bool:
+		if not self.supplier:
+			return True
+
+		if row.item_code not in self.supplied_by_item:
+			self.supplied_by_item[row.item_code] = is_item_supplied_by(
+				row.item_code, self.supplier, self.company
+			)
+
+		if not self.supplied_by_item[row.item_code]:
+			self.skipped_items.append(row.item_code)
+
+		return self.supplied_by_item[row.item_code]
+
+	def notify_skipped_items(self):
+		if not self.skipped_items:
+			return
+
+		frappe.msgprint(
+			_("These items were not added because {0} does not supply them: {1}").format(
+				frappe.bold(self.supplier),
+				comma_and([get_link_to_form("Item", item) for item in dict.fromkeys(self.skipped_items)]),
+			),
+			title=_("Items Not Added"),
+			indicator="orange",
+		)
+
+
 @frappe.whitelist()
 def get_item_default_suppliers(source_name: str, filtered_children: str | list | None = None) -> list[dict]:
 	"""Pending items of the Material Request with their default supplier."""
@@ -236,7 +310,7 @@ def get_item_default_suppliers(source_name: str, filtered_children: str | list |
 				"item_name": item.item_name,
 				"pending_qty": (flt(item.stock_qty) - ordered_qty) / (flt(item.conversion_factor) or 1),
 				"uom": item.uom,
-				"supplier": get_default_supplier_for_item(item.item_code, material_request.company),
+				"supplier": get_supplier_for_item(item.item_code, material_request.company),  # @dokos
 			}
 		)
 
