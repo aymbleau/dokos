@@ -446,8 +446,8 @@ class calculate_taxes_and_totals:
 				):
 					# Carry rounding between items with the same taxes, without mixing tax groups.
 					net_total = net_totals.setdefault(
-						tuple(sorted(item_tax_map.items())), frappe._dict(unrounded=0, rounded=0)
-					)
+						self._get_item_tax_group_key(item_tax_map), frappe._dict(unrounded=0, rounded=0)
+					)  # @dokos
 					net_total.unrounded += item._unrounded_net_amount
 					item.net_amount = flt(
 						flt(net_total.unrounded, item.precision("net_amount")) - net_total.rounded,
@@ -464,6 +464,18 @@ class calculate_taxes_and_totals:
 
 	def _load_item_tax_rate(self, item_tax_rate):
 		return frappe.parse_json(item_tax_rate) if item_tax_rate else {}
+
+	# @dokos
+	def _get_item_tax_group_key(self, item_tax_map):
+		"""Hashable key grouping items that carry the same item taxes.
+
+		@dokos: item_tax_map is a list[dict] (see _get_tax_rate), not ERPNext's
+		{account_head: rate} dict, so upstream's sorted(item_tax_map.items()) raises."""
+		if isinstance(item_tax_map, dict):
+			return tuple(sorted(item_tax_map.items()))
+		return tuple(
+			tuple(sorted((key, str(value)) for key, value in tax_map.items())) for tax_map in item_tax_map
+		)
 
 	def get_current_tax_fraction(self, tax, item_tax_map, item):
 		"""
@@ -1129,7 +1141,7 @@ class calculate_taxes_and_totals:
 				# calculate item amount after Discount Amount
 				for item in self._items:
 					tax_key = (
-						tuple(sorted(self._load_item_tax_rate(item.item_tax_rate).items()))
+						self._get_item_tax_group_key(self._load_item_tax_rate(item.item_tax_rate))  # @dokos
 						if use_unrounded_net
 						else None
 					)
