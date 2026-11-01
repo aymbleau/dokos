@@ -344,7 +344,8 @@ class TestDokosPaymentOrderReferenceType(ERPNextTestSuite):
 		with (
 			patch(f"{services}.summary.set_order_summary") as set_order_summary,
 			patch(f"{services}.validation.validate_payment_order") as validate_payment_order,
-			patch.object(type(order), "validate_reference_company"),
+			patch.object(type(order), "validate_references"),
+			patch.object(type(order), "validate_references_not_in_other_orders"),
 		):
 			order.validate()
 
@@ -354,3 +355,23 @@ class TestDokosPaymentOrderReferenceType(ERPNextTestSuite):
 	def test_purchase_invoice_order_refuses_other_references(self):
 		with self.assertRaises(frappe.ValidationError):
 			self.make_order(reference_doctype="Payment Entry").validate_reference_type()
+
+
+class TestDokosPaymentOrderMapperSkipsStatus(ERPNextTestSuite):
+	"""@dokos: mapping a Payment Request or Payment Entry into a Payment Order leaves its status.
+
+	The dokos Payment Order has its own ``status`` (Payment Ordered / Released / Executed).
+	``get_mapped_doc`` copies every same-named field, so without ``status`` in
+	``field_no_map`` the order gets "Initiated" or "Submitted" and fails validation. Found
+	while porting frappe/erpnext#62475 (!14199), whose tests map Payment Requests.
+	"""
+
+	def test_payment_order_mappers_do_not_copy_status(self):
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		for module in (payment_request, payment_entry):
+			source = inspect.getsource(module.make_payment_order)
+			field_no_map = source[source.index('"field_no_map"') :].split("\n", 3)
+			with self.subTest(module=module.__name__):
+				self.assertIn('"status"', "\n".join(field_no_map[:3]))
