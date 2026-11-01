@@ -719,6 +719,9 @@ def make_sales_invoice(
 		target.qty = source.qty if is_unit_price_row(source) else get_pending_qty(source)
 
 		if target.item_code:
+			target.enable_deferred_revenue = frappe.get_cached_value(
+				"Item", target.item_code, "enable_deferred_revenue"
+			)
 			item = get_item_defaults(
 				target.item_code, source_parent.company, source_parent.get("tax_category")
 			)  # @dokos
