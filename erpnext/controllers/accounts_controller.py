@@ -3421,8 +3421,17 @@ class AccountsController(TransactionBase):
 				"mode_of_payment": schedule.mode_of_payment,
 				"description": schedule.description,
 				"paid_amount": schedule.paid_amount,
+				"discount_type": schedule.discount_type,
+				"discount": schedule.discount,
+				"discount_date": schedule.discount_date,
 			}
 			payment_schedule.update(merged.get(schedule.name) or {})
+			# @dokos: a merged row stands for every order row of its term, so an amount
+			# discount is the sum of theirs and is shared out over their total amount
+			order_rows = _order_rows_of_invoice_row(schedule, po_or_so.payment_schedule, merged)
+			order_amount = sum(flt(row.payment_amount) for row in order_rows)
+			if schedule.discount_type == "Amount":
+				payment_schedule["discount"] = sum(flt(row.discount) for row in order_rows)
 
 			if automatically_fetch_payment_terms:
 				if schedule.due_date_based_on:
@@ -3450,15 +3459,22 @@ class AccountsController(TransactionBase):
 					schedule.precision("base_payment_amount"),
 				)
 				payment_schedule["outstanding"] = payment_schedule["payment_amount"]
+				if schedule.discount_type == "Amount" and schedule.invoice_portion:
+					payment_schedule["discount"] = (
+						flt(
+							flt(payment_schedule["discount"])
+							* payment_schedule["payment_amount"]
+							/ order_amount,
+							schedule.precision("payment_amount"),
+						)
+						if order_amount
+						else 0
+					)
 			else:
 				payment_schedule["base_payment_amount"] = flt(
 					schedule.base_payment_amount * self.get("conversion_rate"),
 					schedule.precision("base_payment_amount"),
 				)
-
-			if schedule.discount_type == "Percentage":
-				payment_schedule["discount_type"] = schedule.discount_type
-				payment_schedule["discount"] = schedule.discount
 
 			if not schedule.invoice_portion:
 				payment_schedule["payment_amount"] = schedule.payment_amount
@@ -5000,6 +5016,19 @@ def _merge_delivery_term_rows(schedule_rows) -> dict:
 		merged[first_rows[key]]["paid_amount"] += flt(row.paid_amount)
 
 	return merged
+
+
+def _order_rows_of_invoice_row(schedule, schedule_rows, merged) -> list:
+	"""@dokos: The order rows an invoice schedule row is built from.
+
+	A row of a term counted from the delivery date stands for every row of that term
+	(see ``_merge_delivery_term_rows``); any other row stands for itself.
+	"""
+	if not merged.get(schedule.name):
+		return [schedule]
+
+	key = _delivery_term_key(schedule)
+	return [row for row in schedule_rows if row.name in merged and _delivery_term_key(row) == key]
 
 
 def _same_date(first, second) -> bool:

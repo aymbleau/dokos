@@ -974,6 +974,11 @@ Payment terms accept date objects (upstream PR #61989 port, MR !13639)
   delivery_amounts and delivery_date params (bodies still use them -> NameError) and replaced
   the four delivery-date tests of test_payment_terms_template                -> HERE (TestDokosPaymentTermDeliveryDate)
 
+Payment schedule discounts fetched from an order (upstream PR #63011 port, MR !14228)
+- an invoice row merged from the delivery-date rows of one term gets the sum of their amount
+  discounts, shared out over their total amount, not the first row's discount over the first
+  row's amount (50 x 1000 / 400 = 125 instead of 100)     -> HERE (TestDokosPaymentTermsCountedFromDeliveryDate)
+
 Tax template access checks (upstream PR #59787 port, MR !13037)
 - get_default_taxes_and_charges keeps its dokos tax_category through the new select gate
                                                                              -> HERE (TestDokosItemTaxRateModel)
@@ -1811,6 +1816,51 @@ class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 			inspect.getsource(AccountsController.fetch_payment_terms_from_order),
 			"@dokos: an invoice must get one row per payment term, not one per delivery date of the order",
 		)
+
+	def test_invoice_amount_discount_covers_every_merged_row(self):
+		"""Order of 1000 with a term counted from the delivery date, split 400 / 600, each row
+		carrying an amount discount of 50: the invoice row stands for both rows."""
+		order = frappe.get_doc(
+			{
+				"doctype": "Sales Order",
+				"payment_schedule": [
+					{
+						"name": f"dokos-ps-{idx}",
+						"payment_term": "_Test Dokos Delivery Term",
+						"due_date": add_days(nowdate(), 30 * idx),
+						"due_date_based_on": "Day(s) after invoice date",
+						"credit_days": 30,
+						"count_from_delivery_date": 1,
+						"invoice_portion": portion,
+						"payment_amount": 10 * portion,
+						"discount_type": "Amount",
+						"discount": 50,
+					}
+					for idx, portion in ((1, 40), (2, 60))
+				],
+			}
+		)
+		for row in order.payment_schedule:
+			row.name = f"dokos-ps-{row.idx}"
+
+		def fetch(grand_total):
+			invoice = frappe.new_doc("Sales Invoice")
+			invoice.posting_date = nowdate()
+			invoice.conversion_rate = 1
+			with patch.object(frappe, "get_cached_doc", return_value=order):
+				invoice.fetch_payment_terms_from_order("SO", "Sales Order", grand_total, grand_total, 1)
+			return invoice.payment_schedule
+
+		rows = fetch(1000)
+		self.assertEqual(len(rows), 1)
+		self.assertEqual(rows[0].invoice_portion, 100)
+		self.assertEqual(
+			rows[0].discount,
+			100,
+			"@dokos: a merged invoice row must get the discounts of every order row of its term "
+			"over their total amount, not the first row's discount over the first row's amount",
+		)
+		self.assertEqual(fetch(500)[0].discount, 50)
 
 	def test_orders_follow_delivery_dates_after_submit(self):
 		from erpnext.buying.doctype.purchase_order.purchase_order import PurchaseOrder
