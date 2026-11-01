@@ -631,9 +631,8 @@ scheduler_events = {
 		],
 		# Daily but offset by 45 minutes
 		"45 0 * * *": [],
-		# @dokos: weekly project health, on Monday morning (first day of the work week)
-		"0 6 * * 1": [
-			"erpnext.projects.doctype.project_status_update.project_status_update.record_week",  # @dokos
+		"0 1 */3 * *": [
+			"erpnext.stock.stock_ledger_audit.audit_stock_ledger_entries",
 		],
 	},
 	"hourly": [
@@ -702,9 +701,6 @@ scheduler_events = {
 	],
 	"weekly": [
 		"erpnext.accounts.utils.auto_create_exchange_rate_revaluation_weekly",
-		"erpnext.stock.doctype.stock_reposting_settings.stock_reposting_settings.repost_incorrect_valuation_entries",
-		"erpnext.accounts.cash_flow_forecast.snapshot.take_snapshots",  # @dokos
-		"erpnext.accounts.cash_flow_forecast.recurring_patterns.propose_rules_for_all_companies",  # @dokos
 	],
 	"monthly": [  # @dokos
 		"erpnext.regional.france.intra_eu.reminders.send_reminders",  # @dokos
