@@ -1063,7 +1063,9 @@ def _get_item_tax_template(
 		return category_templates
 
 	# do not change if already a valid template
-	if ctx.get("item_tax_template") in (category_templates or {t.item_tax_template for t in taxes}):
+	# @dokos: only rows of the transaction's tax category are candidates (7b526425b3): a line
+	# whose category has no row gets no template, it does not keep one of another category
+	if ctx.get("item_tax_template") in category_templates:
 		out.item_tax_template = ctx.get("item_tax_template")
 		return ctx.get("item_tax_template")
 
@@ -1076,10 +1078,20 @@ def _get_item_tax_template(
 def get_applicable_item_taxes(ctx, taxes) -> list:
 	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
 	applicable_taxes = []
+	# @dokos(start): a template applicable to one side only (Sales / Purchases) is skipped on the other
+	transaction_type = (
+		"Sales"
+		if ctx.get("doctype") in sales_doctypes
+		else ("Purchases" if ctx.get("doctype") in purchase_doctypes else None)
+	)
+	# @dokos(end)
 	for tax in taxes:
-		disabled, tax_company = frappe.get_cached_value(
-			"Item Tax Template", tax.item_tax_template, ["disabled", "company"]
-		)
+		disabled, tax_company, applicable_for = frappe.get_cached_value(
+			"Item Tax Template", tax.item_tax_template, ["disabled", "company", "applicable_for"]
+		)  # @dokos
+		if transaction_type and applicable_for not in (None, "", transaction_type):  # @dokos
+			continue
+
 		if (
 			not disabled
 			and tax_company == ctx["company"]
