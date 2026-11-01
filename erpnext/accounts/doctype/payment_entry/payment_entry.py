@@ -2804,7 +2804,10 @@ def get_company_defaults(company: str):
 
 
 def get_journal_entry_exchange_rate(voucher_no, party_type, party, account_currency, party_account=None):
-	frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
+	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip this check, like
+	# get_reference_details and get_outstanding_reference_documents. Upstream has no such escape hatch.
+	if not frappe.flags.ignore_permissions:
+		frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
 	filters = {
 		"parent": voucher_no,
 		"party_type": party_type,
