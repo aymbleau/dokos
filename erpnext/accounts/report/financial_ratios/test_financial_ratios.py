@@ -20,25 +20,6 @@ class TestFinancialRatios(ERPNextTestSuite):
 	def setUp(self):
 		self.company = "_Test Company"
 		self.abbr = "_TC"
-		# @dokos: the report aggregates the whole company ledger, so wipe transactional
-		# rows leaked by other test classes that also use _Test Company; otherwise
-		# their revenue/asset balances skew the computed ratios (dokos!10649).
-		self.clear_old_entries()
-
-	def clear_old_entries(self):  # @dokos
-		doctype_list = [
-			"Sales Invoice",
-			"Purchase Invoice",
-			"Journal Entry",
-			"Payment Entry",
-			"GL Entry",
-			"Payment Ledger Entry",
-			"Stock Entry",
-			"Stock Ledger Entry",
-			"Delivery Note",
-		]
-		for doctype in doctype_list:
-			qb.from_(qb.DocType(doctype)).delete().where(qb.DocType(doctype).company == self.company).run()
 
 	def set_account_type(self, account_name, account_type):
 		frappe.db.set_value("Account", f"{account_name} - {self.abbr}", "account_type", account_type)

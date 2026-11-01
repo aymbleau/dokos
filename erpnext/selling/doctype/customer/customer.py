@@ -105,7 +105,6 @@ class Customer(TransactionBase, CRMNote):
 		mobile_no: DF.ReadOnly | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["CUST-.YYYY.-"]
-		notes: DF.Table[CRMNote]
 		on_hold: DF.Check
 		opportunity_name: DF.Link | None
 		payment_gateways_references: DF.Table[PaymentGatewaysReferences]
@@ -223,18 +222,6 @@ class Customer(TransactionBase, CRMNote):
 			total = sum(flt(member.allocated_percentage) for member in self.sales_team)
 			if flt(total, self.precision("allocated_percentage", "sales_team")) != 100:
 				frappe.throw(_("Total contribution percentage should be equal to 100"))
-
-	def validate_lead_not_converted(self):
-		if not (self.is_new() and self.lead_name):
-			return
-
-		if customer := frappe.db.exists("Customer", {"lead_name": self.lead_name}):
-			frappe.throw(
-				_("Lead {0} is already converted to Customer {1}").format(
-					frappe.bold(self.lead_name), get_link_to_form("Customer", customer)
-				),
-				frappe.DuplicateEntryError,
-			)
 
 	@frappe.whitelist(methods=["POST"])
 	def get_customer_group_details(self):

@@ -66,9 +66,6 @@ from erpnext.stock.utils import get_bin_qty_map
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
-if TYPE_CHECKING:
-	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
-
 NO_EXPIRY_DATE = "9999-12-31"
 
 
@@ -2759,16 +2756,6 @@ class SalesInvoice(SellingController):
 			points_to_redeem -= redeemed_points
 			if points_to_redeem < 1:  # since points_to_redeem is integer
 				break
-
-	def update_unreconciled_amount(self):  # @dokos
-		# @dokos: bank reconciliation matches paid POS invoices on this fork-only field.
-		# on_submit calls it, so ports must keep it (PR #59581 port deleted it).
-		if self.is_pos and self.paid_amount:
-			self.db_set(
-				"unreconciled_amount",
-				(flt(self.grand_total) - flt(self.outstanding_amount)),
-				update_modified=False,
-			)
 
 	def counts_coupon_use(self):
 		# Returns and POS consolidation do not redeem the coupon again.

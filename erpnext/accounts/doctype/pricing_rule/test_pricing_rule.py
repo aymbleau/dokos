@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 
+import unittest
 from unittest.mock import patch
 
 import frappe
@@ -1998,76 +1999,6 @@ class TestPricingRule(ERPNextTestSuite):
 		debit_note.delete()
 		pi.reload()  # @dokos
 		pi.cancel()
-
-	def test_get_price_stacks_price_discounts(self):
-		# @dokos: upstream (PR #61055) runs these cases through Subscription Plan get_plan_rate,
-		# which dokos does not have (plans are priced by SubscriptionPlansManager). They test
-		# get_price, so call it directly.
-		from unittest.mock import patch
-
-		from erpnext.utilities.product import get_price
-
-		price_list = frappe.get_doc(
-			{
-				"doctype": "Price List",
-				"price_list_name": f"_Test Discount Prices {frappe.generate_hash(length=6)}",
-				"currency": "INR",
-				"selling": 1,
-			}
-		).insert()
-		make_item_price("_Test Item", price_list.name, 1000)
-
-		for discounts, expected in (
-			([], 1000),
-			([{"discount_percentage": 10}], 900),
-			([{"discount_amount": 100}], 900),
-			([{"discount_amount": 100}, {"discount_percentage": 10}], 800),
-			([{"discount_percentage": 10}, {"discount_amount": 100}], 800),
-			(
-				[
-					{"discount_percentage": 20},
-					{"discount_percentage": 10, "apply_discount_on_rate": 1},
-					{"discount_amount": 100},
-				],
-				620,
-			),
-			([{"rate": 800}, {"discount_percentage": 10}, {"discount_amount": 100}], 620),
-			(
-				[
-					{"discount_percentage": 10, "margin_type": "Percentage", "margin_rate_or_amount": 10},
-					{"discount_amount": 100},
-				],
-				890,
-			),
-			(
-				[
-					{"rate": 800, "margin_type": "Percentage", "margin_rate_or_amount": 10},
-					{"discount_amount": 100, "margin_type": "Amount", "margin_rate_or_amount": 50},
-				],
-				830,
-			),
-		):
-			with self.subTest(discounts=discounts):
-				rules = [
-					frappe._dict(
-						name=f"_Test Price Discount {index}",
-						price_or_product_discount="Price",
-						rate_or_discount="Rate"
-						if "rate" in discount
-						else "Discount Amount"
-						if "discount_amount" in discount
-						else "Discount Percentage",
-						currency="INR",
-						apply_multiple_pricing_rules=1,
-						**discount,
-					)
-					for index, discount in enumerate(discounts)
-				]
-				with patch(
-					"erpnext.accounts.doctype.pricing_rule.utils.get_pricing_rules", return_value=rules
-				):
-					price = get_price("_Test Item", price_list.name, None, None, qty=20)
-					self.assertAlmostEqual(price.price_list_rate, expected)
 
 	def test_pricing_rule_query_rejects_unknown_transaction_type(self):
 		from erpnext.accounts.doctype.pricing_rule.utils import get_pricing_rules

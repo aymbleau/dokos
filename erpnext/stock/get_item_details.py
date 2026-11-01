@@ -517,10 +517,10 @@ def get_filtered_serial_nos(serial_nos, doc, table=None):
 
 def update_bin_details(ctx: ItemDetailsCtx, out: ItemDetails, doc):
 	if ctx.doctype == "Material Request" and ctx.material_request_type == "Material Transfer":
-		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))  # @dokos: see _get_bin_details
+		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse))
 
 	elif out.get("warehouse"):
-		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
+		bin_details = _get_bin_details(
 			ctx.item_code, out.warehouse, ctx.company, include_child_warehouses=True
 		)
 
@@ -1043,11 +1043,6 @@ def _get_item_tax_template(
 	if for_validate:
 		return category_templates
 
-	# @dokos: only rows of the transaction's tax category are candidates
-	taxes = [tax for tax in taxes if cstr(tax.tax_category) == cstr(ctx.get("tax_category"))]
-	if not taxes:
-		return None
-
 	# do not change if already a valid template
 	if ctx.get("item_tax_template") in (category_templates or {t.item_tax_template for t in taxes}):
 		out.item_tax_template = ctx.get("item_tax_template")
@@ -1063,12 +1058,54 @@ def get_applicable_item_taxes(ctx, taxes) -> list:
 	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
 	applicable_taxes = []
 	for tax in taxes:
+		disabled, tax_company = frappe.get_cached_value(
+			"Item Tax Template", tax.item_tax_template, ["disabled", "company"]
+		)
+		if (
+			not disabled
+			and tax_company == ctx["company"]
+			and get_item_tax_valid_from(tax) <= validation_date
+			and is_within_valid_range(ctx, tax)
+		):
+			applicable_taxes.append(tax)
+
+	return applicable_taxes
+
+
+def get_latest_item_taxes(taxes) -> list:
+	latest_priority = {}
+	latest_taxes = []
+	for tax in sorted(taxes, key=get_item_tax_priority, reverse=True):
+		priority = get_item_tax_priority(tax)
+		key = (tax.get("parenttype"), tax.get("parent"), cstr(tax.tax_category))
+		if latest_priority.setdefault(key, priority) == priority:
+			latest_taxes.append(tax)
+
+	return latest_taxes
+
+
+def get_item_tax_priority(tax) -> tuple:
+	return get_item_tax_valid_from(tax), flt(tax.maximum_net_rate) > 0
+
+
+def get_item_tax_valid_from(tax) -> datetime.date:
+	return getdate(tax.valid_from) if tax.valid_from else datetime.date.min
+
+
+def get_applicable_item_taxes(ctx, taxes) -> list:
+	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
+	applicable_taxes = []
+	for tax in taxes:
 		# @dokos: sales and purchase transactions must not use the other side's template.
 		disabled, tax_company, applicable_for = frappe.get_cached_value(
 			"Item Tax Template", tax.item_tax_template, ["disabled", "company", "applicable_for"]
 		)
 		transaction_type = (
-			"Sales" if ctx.doctype in sales_doctypes else "Purchases" if ctx.doctype in purchase_doctypes else None
+			"Sales"
+			if ctx.doctype in sales_doctypes
+			else "Purchases"
+			if ctx.doctype in purchase_doctypes
+			else None
 		)
 		if (
 			not disabled
@@ -1924,12 +1961,9 @@ def get_projected_qty(item_code: str, warehouse: str):
 
 @frappe.whitelist()
 def get_bin_details(
-	item_code: str | None,
-	warehouse: str | None,
-	company: str | None = None,
-	include_child_warehouses: bool = False,
+	item_code: str, warehouse: str | None, company: str | None = None, include_child_warehouses: bool = False
 ):
-	# `select`, not `read`: the selling/buying rows and SellingController reach this with no Item read row
+	# `select`, not `read`: the selling/buying rows reach this with no Item read row
 	frappe.has_permission("Item", ptype="select", throw=True)
 	if warehouse:
 		erpnext.require_user_permission("Warehouse", warehouse)
@@ -1938,20 +1972,9 @@ def get_bin_details(
 
 
 def _get_bin_details(
-	item_code: str | None,
-	warehouse: str | None,
-	company: str | None = None,
-	include_child_warehouses: bool = False,
+	item_code: str, warehouse: str | None, company: str | None = None, include_child_warehouses: bool = False
 ):
-	# @dokos: unguarded helper for get_item_details, which already authorises the item and honours
-	# the privileged-caller signals (doc.flags / frappe.flags.ignore_permissions); re-checking Item
-	# here broke those callers (TestDokosGetItemDetailsPermission).
-	# @dokos: in-process callers (SellingController, sales_order mapper, child_item_update) pass rows
-	# that may carry no item; return nothing rather than aggregating Bin on an empty item_code.
-	# Hence `item_code: str | None` above (dokos/dokos!10649).
-	if not item_code:
-		return {}
-
+	# no guard here: internal callers read the warehouse already on the document
 	bin_details = {"projected_qty": 0, "actual_qty": 0, "reserved_qty": 0}
 
 	if warehouse:

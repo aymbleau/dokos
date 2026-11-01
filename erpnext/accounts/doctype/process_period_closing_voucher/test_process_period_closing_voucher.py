@@ -4,13 +4,9 @@
 from unittest.mock import patch
 
 import frappe
-from frappe.query_builder.functions import Sum
-from frappe.utils import flt, get_datetime, today
+from frappe.utils import get_datetime, today
 
 from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
-from erpnext.accounts.doctype.period_closing_voucher.test_period_closing_voucher import (
-	create_accounting_journal,  # @dokos
-)
 from erpnext.accounts.doctype.process_period_closing_voucher import process_period_closing_voucher
 from erpnext.accounts.doctype.process_period_closing_voucher.process_period_closing_voucher import (
 	ProcessPeriodClosingVoucher,
@@ -125,15 +121,6 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		return next((x for x in bal if x["account"] == account and x["cost_center"] == cost_center), None)
 
 	def test_opening_balance_double_counting(self):
-		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
-
-		# The test DB may already contain unrelated entries on `today()` for these
-		# accounts. Capture the baseline so we can assert the delta our own JVs add.
-		base_sales_pl = self.gle_balance("Sales - _TC", today(), "No")
-		base_debtors_bs = self.gle_balance("Debtors - _TC", today(), "No")
-		base_cash_opening = self.gle_balance("Cash - _TC", today(), "Yes")
-		base_debtors_opening = self.gle_balance("Debtors - _TC", today(), "Yes")
-
 		opening_jv = make_journal_entry(
 			posting_date=today(),
 			amount=10,
@@ -164,7 +151,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		ppcv = self.make_process_pcv()
 		self.assertEqual(self.pcv.is_first_period_closing_voucher(), True)
 
-		# P&L balance: Sales picks up the non-opening JV credit of 120
+		# P&L balance
 		parentfield = "normal_balances"
 		rpt_type = "Profit and Loss"
 		# status has to be set to 'Running' for logic to run
@@ -327,8 +314,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 		duplicate = frappe.get_doc(doctype="Process Period Closing Voucher", parent_pcv=pcv.name)
 		# Allocate the name before the snapshot so naming-series locks cannot mask the duplicate check.
 		duplicate.set_new_name()
-		# the race needs data visible to a second connection, so this test commits for real
-		frappe.db.commit()  # nosemgrep
+		frappe.db.commit()
 		primary_connection = frappe.local.db
 		frappe.connect()
 		secondary_connection = frappe.local.db
@@ -338,7 +324,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 			frappe.local.db = primary_connection
 			with patch.object(ProcessPeriodClosingVoucher, "get_dates", return_value=[get_datetime(today())]):
 				frappe.get_doc(doctype="Process Period Closing Voucher", parent_pcv=pcv.name).insert()
-			frappe.db.commit()  # nosemgrep
+			frappe.db.commit()
 
 			frappe.local.db = secondary_connection
 			# Snapshot isolation can reject the locking read instead of returning the committed duplicate.
@@ -363,7 +349,7 @@ class TestProcessPeriodClosingVoucher(ERPNextTestSuite):
 			frappe.db.set_single_value(
 				"Accounts Settings", "use_legacy_controller_for_pcv", self.legacy_controller
 			)
-			frappe.db.commit()  # nosemgrep
+			frappe.db.commit()
 
 	def test_start_waits_for_running_dates_and_summary(self):
 		make_journal_entry(

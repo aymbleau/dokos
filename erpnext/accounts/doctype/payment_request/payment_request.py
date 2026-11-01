@@ -2,15 +2,13 @@
 # For license information, please see license.txt
 
 import json
-import warnings
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.functions import Sum
-from frappe.utils import cint, flt, get_url, nowdate
+from frappe.utils import cint, flt, nowdate
 from frappe.utils.background_jobs import enqueue
 from payments.utils.utils import can_make_immediate_payment
 
@@ -209,6 +207,32 @@ class PaymentRequest(Document):
 		]:  # @dokos
 			self.payment_request_type = "Outward"
 			self.mute_email = True
+
+	def validate_party(self, ref_doc):
+		if not self.party_type:
+			return
+
+		party_field = frappe.scrub(self.party_type)
+		if not ref_doc.meta.has_field(party_field):
+			frappe.throw(
+				_("Party Type {0} is not valid for {1} {2}").format(
+					frappe.bold(_(self.party_type)),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Party Type"),
+			)
+
+		if self.party and self.party != ref_doc.get(party_field):
+			frappe.throw(
+				_("{0} {1} is not the {0} of {2} {3}").format(
+					_(self.party_type),
+					frappe.bold(self.party),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Party"),
+			)
 
 	def validate_party(self, ref_doc):
 		if not self.party_type:
@@ -781,37 +805,19 @@ class PaymentRequest(Document):
 			}
 		)
 
-	@frappe.whitelist()
-	def set_as_paid(self: "PaymentRequest", reference_no: str | None = None) -> "PaymentRequest":
-		payment_entry = None
-		if reference_no and (
-			existing_pe := frappe.db.get_value(
-				"Payment Entry", filters={"docstatus": 1, "reference_no": reference_no}
-			)
-		):
-			payment_entry = frappe.get_doc("Payment Entry", existing_pe)
+	def on_payment_authorized(self, status: str | None = None):
+		if status in ("Authorized", "Completed") and self.status != "Paid":
+			self.set_as_paid()
 
-		if not payment_entry:
-			frappe.flags.mute_messages = True
-			if reference_no:
-				self.register_customer(reference_no)
+	def set_as_paid(self):
+		if self.payment_channel == "Phone":
+			self.db_set({"status": "Paid", "outstanding_amount": 0})
 
-			payment_entry = self.create_payment_entry(reference_no=reference_no)
-			if self.make_sales_invoice and not self.is_reference_fully_billed():
-				self.make_invoice()
-			frappe.flags.mute_messages = False
-
-		if self.status != "Paid":
-			# @dokos: the commit keeps a confirmed collection recorded even if the caller fails
-			# afterwards. Under test it would also escape ERPNextTestSuite's rollback and leave
-			# this entry behind as an advance, which the later tests of the suite count.
-			self.db_set("status", "Paid", commit=not frappe.flags.in_test)
-
-		return payment_entry
-
-	def register_customer(self, reference_no):
-		if frappe.flags.in_test:
-			return
+		else:
+			with run_as_administrator():
+				payment_entry = self.create_payment_entry()
+				if self.make_sales_invoice:
+					self.make_invoice()
 
 		controller = _get_payment_gateway_controller(self.payment_gateway)
 		if customer_id := controller.run_method("get_customer_id", reference_no):
@@ -1351,65 +1357,8 @@ class PaymentRequest(Document):
 		if self.subscription:
 			return
 
-		meta = frappe.get_meta(self.reference_doctype)
-		if meta.has_field("subscription"):
-			self.subscription = frappe.db.get_value(
-				self.reference_doctype, self.reference_name, "subscription"
-			)
-
-	def get_mode_of_payment_defaults(self, company):
-		# clearing_account / fee_tax_rate are owned by the payments app (custom fields it adds when
-		# installed). Read them only when present so erpnext works without payments (selecting a
-		# missing column is a hard SQL error, not None).
-		fields = ["default_account", "fee_account", "tax_account", "cost_center"]
-		meta = frappe.get_meta("Mode of Payment Account")
-		for optional in ("clearing_account", "fee_tax_rate"):
-			if meta.has_field(optional):
-				fields.append(optional)
-		return frappe.db.get_value(
-			"Mode of Payment Account",
-			dict(parent=self.mode_of_payment, company=company),
-			fields,
-			as_dict=True,
-		)
-
-
-@frappe.whitelist(allow_guest=True)
-def get_or_make_payment_request(*args: Any, **kwargs: Any):
-	if kwargs.get("order_type") == "Shopping Cart":
-		# Reuse an existing request only while it can still be paid. A "Failed" request
-		# holds a consumed/expired gateway session (for v2 gateways its payment_url is a
-		# one-time Stripe Checkout URL created at submission), so reusing it would send the
-		# user back to a dead link. Skip it here and let make_payment_request() supersede it
-		# with a fresh request (and a fresh session) for the current outstanding amount.
-		if existing_payment_request := frappe.db.get_value(
-			"Payment Request",
-			{
-				"reference_doctype": kwargs.get("dt"),
-				"reference_name": kwargs.get("dn"),
-				"docstatus": ("!=", 2),
-				"status": ("!=", "Failed"),
-			},
-		):
-			pr = frappe.get_doc("Payment Request", existing_payment_request)
-			ref_doc = frappe.get_doc(kwargs.get("dt"), kwargs.get("dn"))
-			grand_total = flt(kwargs.get("grand_total")) or get_amount(ref_doc)
-			frappe.db.set_value(
-				"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
-			)
-
-			pr.set_payment_url()
-			if not frappe.in_test:
-				frappe.db.commit()
-			frappe.local.response["type"] = "redirect"
-			frappe.local.response["location"] = pr.payment_url
-			return
-
-	return make_payment_request(*args, **kwargs)
-
-
 @frappe.whitelist(methods=["POST"])
-def make_payment_request(**args: Any):
+def make_payment_request(**args):
 	"""Make payment request"""
 	args.pop("ignore_permissions", None)
 	return _make_payment_request(**args)
@@ -1595,7 +1544,6 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		party_field = frappe.scrub(party_type)
 		party = ref_doc.get(party_field)
 		bank_account = get_party_bank_account(party_type, party) if args.get("party_type") else ""
-		email_to = args.recipient_id or get_default_recipient(ref_doc, party_type, party)  # @dokos
 		pr = frappe.new_doc("Payment Request")
 
 		if not args.get("payment_request_type"):
@@ -1603,30 +1551,10 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"Outward" if args.get("dt") in ["Purchase Order", "Purchase Invoice"] else "Inward"
 			)
 
-		make_sales_invoice = True
-		if ref_doc.doctype == "Sales Invoice":  # @dokos
-			make_sales_invoice = False  # @dokos
-		# @dokos: `args` is a frappe._dict, whose __getattr__ is dict.get, so hasattr() never
-		# raises and is always True. That defeated the `make_sales_invoice = True` default above,
-		# storing 0 whenever the caller omitted the key (the field is hidden+read_only, so it
-		# could not be corrected in the UI either) and leaving Sales Orders paid-but-uninvoiced.
-		elif "make_sales_invoice" in args:
-			make_sales_invoice = args.get("make_sales_invoice")
-
 		party_account_currency = ref_doc.get("party_account_currency")
 
 		if not party_account_currency:
-			# @dokos: the Shopping Cart checkout resolves the party account on behalf of a portal
-			# user, whose Account read/select check (upstream PR #56745) would reject it. Scope the
-			# bypass to this single call and always restore it, so it never leaks to the rest of the
-			# request (pr.submit(), GL validation, etc.).
-			prev_ignore_account_permission = frappe.flags.get("ignore_account_permission")  # @dokos
-			if args.order_type == "Shopping Cart":  # @dokos
-				frappe.flags.ignore_account_permission = True
-			try:
-				party_account = get_party_account(party_type, party, ref_doc.company)
-			finally:
-				frappe.flags.ignore_account_permission = prev_ignore_account_permission  # @dokos
+			party_account = get_party_account(party_type, party, ref_doc.company)
 			party_account_currency = get_account_currency(party_account)
 
 		pr.update(
@@ -1656,9 +1584,11 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"party": party,
 				"bank_account": bank_account,
 				"party_name": ref_doc.get(f"{party_field}_name"),
-				# @dokos: Sales Order default + explicit override (see above); make_invoice() always
-				# builds a Sales Invoice, so other references never get one
-				"make_sales_invoice": ref_doc.doctype == "Sales Order" and make_sales_invoice,
+				"make_sales_invoice": ref_doc.doctype == "Sales Order"
+				and (
+					args.make_sales_invoice  # new standard
+					or args.order_type == "Shopping Cart"  # compat for webshop app
+				),
 				"mute_email": (
 					args.mute_email  # new standard
 					or args.order_type == "Shopping Cart"  # compat for webshop app
@@ -1690,11 +1620,7 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		if args.submit_doc:
 			if pr.get("__unsaved"):
 				pr.insert(ignore_permissions=True)
-			# desk users need their own submit permission
-			# @dokos: server-side billing (ignore_permissions) and the portal customer who owns the
-			# order are waived, or a portal checkout could not submit. The request's order_type alone
-			# is not trusted: any user can send "Shopping Cart".
-			pr.flags.ignore_permissions = ignore_permissions or is_portal_payer(ref_doc)  # @dokos
+			pr.flags.ignore_permissions = False
 			pr.submit()
 
 	if args.order_type == "Shopping Cart" and not args.return_doc:
@@ -1880,75 +1806,6 @@ def get_irequest_status(
 			.run(as_dict=True)
 		)
 	return res
-
-
-def _has_taken_payment(payment_requests: list) -> bool:  # @dokos
-	"""Whether money reached these requests, whatever state they were left in: the gateway
-	authorized it (booking it may have failed afterwards), or a Payment Entry was submitted
-	against them - v2 gateways log to Payment Session Log rather than Integration Request,
-	so the Payment Entry is the only trace they leave here."""
-	if not payment_requests:
-		return False
-
-	return bool(
-		get_irequest_status(payment_requests, ("Authorized",))
-		or frappe.db.exists("Payment Entry", {"payment_request": ("in", payment_requests), "docstatus": 1})
-	)
-
-
-def cancel_open_payment_requests_of_order(sales_order: str) -> bool:  # @dokos
-	"""Cancel the payment requests still open on `sales_order`, and report whether the order is
-	now free of live payment links.
-
-	A submitted request stays reachable through its `/payments` link forever, so an order closed
-	while one is open keeps a link that `get_payment_entry()` will refuse: the customer pays at
-	the gateway and nothing can book the money.
-
-	Return False, touching nothing, as soon as one of them has money on its way or already in.
-	Such an order must stay open: the payment needs somewhere to land.
-	"""
-	open_requests = frappe.get_all(
-		"Payment Request",
-		filters={"reference_doctype": "Sales Order", "reference_name": sales_order, "docstatus": 1},
-		fields=["name", "status"],
-	)
-	if any(request.status not in ("Draft", "Requested", "Failed") for request in open_requests):
-		return False
-
-	names = [request.name for request in open_requests]
-	failed = [request.name for request in open_requests if request.status == "Failed"]
-	# Same split as cancel_old_payment_requests: on a "Failed" request, a "Completed" Integration
-	# Request only says the decline was handled, so there, only money that landed counts.
-	if get_irequest_status([name for name in names if name not in failed]) or _has_taken_payment(failed):
-		return False
-
-	# v2 gateways leave no Integration Request, and a settlement whose booking failed keeps its
-	# session "Success" with no Payment Entry -- money in, nothing to show for it yet. Listing the
-	# dead statuses rather than the live one keeps a newly added one on the blocking side.
-	# @dokos: this branch's payments app still models a gateway attempt as "Payment Session"
-	# (Pending/Success/Failed/Cancelled/Closed, field `reference_name`), not the richer
-	# "Payment Session Log" state machine on develop -- see PaymentSession.before_insert /
-	# check_if_session_is_already_successful, where "Success" is the only status money has
-	# actually landed under.
-	if names and frappe.db.exists(
-		"Payment Session",
-		{
-			"reference_doctype": "Payment Request",
-			"reference_name": ("in", names),
-			"status": ("not in", ("Pending", "Failed", "Cancelled", "Closed")),
-		},
-	):
-		return False
-
-	for name in names:
-		request = frappe.get_doc("Payment Request", name)
-		request.flags.ignore_permissions = True
-		request.cancel()
-
-		for ireq in get_irequests_of_payment_request(name):
-			frappe.db.set_value("Integration Request", ireq.name, "status", "Cancelled")
-
-	return True
 
 
 def cancel_old_payment_requests(ref_dt, ref_dn, ignore_permissions=False):
@@ -2190,6 +2047,22 @@ def get_payment_requests_with_total_requested(names: list[str]) -> list[frappe._
 	)
 	for payment_request in payment_requests:
 		payment_request.total_requested = get_requested_amount_in_party_account_currency(payment_request)
+
+	return payment_requests
+
+
+def get_payment_request_status(payment_request, outstanding_amount, total_requested, precision):
+	if total_requested > 0 and flt(outstanding_amount, precision) >= flt(total_requested, precision):
+		return "Initiated" if payment_request.payment_request_type == "Outward" else "Requested"
+
+	return "Paid" if outstanding_amount <= 0 else "Partially Paid"
+
+
+def get_dummy_message(doc):
+	return """
+		{% if doc.contact_person -%}
+		<p>Dear {{ doc.contact_person }},</p>
+		{%- else %}<p>Hello,</p>{% endif %}
 
 	return payment_requests
 

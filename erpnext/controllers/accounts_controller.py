@@ -3484,12 +3484,12 @@ class AccountsController(TransactionBase):
 				if schedule.discount_type == "Amount" and schedule.invoice_portion:
 					payment_schedule["discount"] = (
 						flt(
-							flt(payment_schedule["discount"])
+							flt(schedule.discount)
 							* payment_schedule["payment_amount"]
-							/ order_amount,
+							/ schedule.payment_amount,
 							schedule.precision("payment_amount"),
 						)
-						if order_amount
+						if schedule.payment_amount
 						else 0
 					)
 			else:
@@ -5409,118 +5409,6 @@ def validate_and_delete_children(parent, data, ordered_item=None, rows_with_kept
 	return bool(deleted_children)
 
 
-def get_allow_zero_qty(parent_doctype: str) -> bool:
-	if parent_doctype == "Sales Order":
-		return frappe.db.get_single_value("Selling Settings", "allow_zero_qty_in_sales_order") or False
-	if parent_doctype == "Purchase Order":
-		return frappe.db.get_single_value("Buying Settings", "allow_zero_qty_in_purchase_order") or False
-	return False
-
-
-def get_child_item_change_state(parent_doctype: str, child_item, new_data) -> frappe._dict:
-	prev_rate, new_rate = flt(child_item.get("rate")), flt(new_data.get("rate"))
-	prev_qty, new_qty = flt(child_item.get("qty")), flt(new_data.get("qty"))
-	prev_fg_qty, new_fg_qty = flt(child_item.get("fg_item_qty")), flt(new_data.get("fg_item_qty"))
-	prev_con_fac, new_con_fac = (
-		flt(child_item.get("conversion_factor")),
-		flt(new_data.get("conversion_factor")),
-	)
-
-	# @dokos: Handle cases where item is set later
-	if item_code_set := bool(not child_item.item_code and new_data.get("item_code")):
-		child_item.item_code = new_data.get("item_code")
-	# @dokos
-
-	if parent_doctype == "Sales Order":
-		prev_date, new_date = child_item.get("delivery_date"), new_data.get("delivery_date")
-	elif parent_doctype == "Purchase Order":
-		prev_date, new_date = child_item.get("schedule_date"), new_data.get("schedule_date")
-	else:
-		prev_date, new_date = None, None
-
-	if parent_doctype in ["Quotation", "Supplier Quotation"]:
-		date_unchanged = False
-	else:
-		prev_date = getdate(prev_date) if prev_date else None
-		new_date = getdate(new_date) if new_date else None
-		date_unchanged = prev_date == new_date
-
-	return frappe._dict(
-		rate_unchanged=prev_rate == new_rate,
-		qty_unchanged=prev_qty == new_qty,
-		fg_qty_unchanged=prev_fg_qty == new_fg_qty,
-		uom_unchanged=child_item.get("uom") == new_data.get("uom"),
-		conversion_factor_unchanged=prev_con_fac == new_con_fac,
-		date_unchanged=date_unchanged,
-		description_unchanged=child_item.get("description") == new_data.get("description"),
-		item_code_set=item_code_set,
-	)
-
-
-def is_child_item_unchanged(change_state: frappe._dict) -> bool:
-	return (
-		change_state.rate_unchanged
-		and change_state.qty_unchanged
-		and change_state.fg_qty_unchanged
-		and change_state.conversion_factor_unchanged
-		and change_state.uom_unchanged
-		and change_state.date_unchanged
-		and change_state.description_unchanged
-		and not change_state.item_code_set  # @dokos
-	)
-
-
-def update_child_item_rate_and_discount(
-	parent_doctype: str, child_item, new_data, allow_zero_qty: bool, rate_unchanged: bool | None = None
-) -> None:
-	rate_precision = child_item.precision("rate") or 2
-	qty_precision = child_item.precision("qty") or 2
-
-	if rate_unchanged is None:
-		prev_rate, new_rate = flt(child_item.get("rate")), flt(new_data.get("rate"))
-		rate_unchanged = prev_rate == new_rate
-
-	if not rate_unchanged and not child_item.get("qty") and allow_zero_qty:
-		frappe.throw(_("Rate of '{}' items cannot be changed").format(frappe.bold(_("Unit Price"))))
-
-	# Amount cannot be lesser than billed amount, except for negative amounts
-	row_rate = flt(new_data.get("rate"), rate_precision)
-
-	if parent_doctype in ["Purchase Order", "Sales Order"]:
-		amount_below_billed_amt = flt(child_item.billed_amt, rate_precision) > flt(
-			row_rate * flt(new_data.get("qty"), qty_precision), rate_precision
-		)
-		if amount_below_billed_amt and row_rate > 0.0:
-			frappe.throw(
-				_(
-					"Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
-				).format(child_item.idx, child_item.item_code)
-			)
-
-	child_item.rate = row_rate
-
-	# upstream #63176 records margin/discount for quotation rows too, not only orders
-	if not flt(child_item.price_list_rate):
-		return
-
-	if flt(child_item.rate) > flt(child_item.price_list_rate):
-		# if rate is greater than price_list_rate, set margin or set discount
-		child_item.discount_percentage = 0
-		child_item.discount_amount = 0
-		child_item.margin_type = "Amount"
-		child_item.margin_rate_or_amount = flt(
-			child_item.rate - child_item.price_list_rate,
-			child_item.precision("margin_rate_or_amount"),
-		)
-		child_item.rate_with_margin = child_item.rate
-	else:
-		child_item.margin_type = ""
-		child_item.margin_rate_or_amount = 0
-		child_item.rate_with_margin = child_item.price_list_rate
-		child_item.discount_percentage = 0
-		child_item.discount_amount = flt(child_item.rate_with_margin) - flt(child_item.rate)
-
-
 def update_child_item_uom_and_weight(child_item, new_data) -> None:
 	if new_data.get("conversion_factor"):
 		if child_item.stock_uom == child_item.uom:
@@ -5844,9 +5732,31 @@ def update_child_qty_rate(
 
 		child_item.qty = flt(d.get("qty"))
 		child_item.description = d.get("description")
-		update_child_item_rate_and_discount(
-			parent_doctype, child_item, d, allow_zero_qty, rate_unchanged=rate_unchanged
-		)
+		rate_precision = child_item.precision("rate") or 2
+		qty_precision = child_item.precision("qty") or 2
+
+		prev_rate, new_rate = flt(child_item.get("rate")), flt(d.get("rate"))
+		rate_unchanged = prev_rate == new_rate
+		if not rate_unchanged and not child_item.get("qty") and is_allowed_zero_qty():
+			frappe.throw(_("Rate of '{}' items cannot be changed").format(frappe.bold(_("Unit Price"))))
+		# Amount cannot be lesser than billed amount, except for negative amounts
+		row_rate = flt(d.get("rate"), rate_precision)
+
+		if parent_doctype in ["Purchase Order", "Sales Order"]:
+			amount_below_billed_amt = flt(child_item.billed_amt, rate_precision) > flt(
+				row_rate * flt(d.get("qty"), qty_precision), rate_precision
+			)
+			if amount_below_billed_amt and row_rate > 0.0:
+				frappe.throw(
+					_(
+						"Row #{0}: Cannot set Rate if the billed amount is greater than the amount for Item {1}."
+					).format(child_item.idx, child_item.item_code)
+				)
+			else:
+				child_item.rate = row_rate
+		else:
+			child_item.rate = row_rate
+
 		update_child_item_uom_and_weight(child_item, d)
 
 		if d.get("delivery_date") and parent_doctype == "Sales Order":
@@ -5857,6 +5767,25 @@ def update_child_qty_rate(
 
 		if d.get("bom_no") and parent_doctype == "Sales Order":
 			child_item.bom_no = d.get("bom_no")
+
+		if flt(child_item.price_list_rate):
+			if flt(child_item.rate) > flt(child_item.price_list_rate):
+				#  if rate is greater than price_list_rate, set margin
+				#  or set discount
+				child_item.discount_percentage = 0
+				child_item.discount_amount = 0
+				child_item.margin_type = "Amount"
+				child_item.margin_rate_or_amount = flt(
+					child_item.rate - child_item.price_list_rate,
+					child_item.precision("margin_rate_or_amount"),
+				)
+				child_item.rate_with_margin = child_item.rate
+			else:
+				child_item.margin_type = ""
+				child_item.margin_rate_or_amount = 0
+				child_item.rate_with_margin = child_item.price_list_rate
+				child_item.discount_percentage = 0
+				child_item.discount_amount = flt(child_item.rate_with_margin) - flt(child_item.rate)
 
 		child_item.flags.ignore_validate_update_after_submit = True
 		if new_child_flag:

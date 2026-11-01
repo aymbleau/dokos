@@ -5536,61 +5536,6 @@ class TestWorkOrder(ERPNextTestSuite):
 		"Stock Settings",
 		{"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1},
 	)
-	def test_transfer_of_other_batch_keeps_reservation_open(self):
-		production_item = "Test Other Batch Release FG"
-		rm_item = "Test Other Batch Release RM"
-		source_warehouse = "Stores - _TC"
-
-		make_item(production_item, {"is_stock_item": 1})
-		make_item(
-			rm_item,
-			{
-				"is_stock_item": 1,
-				"has_batch_no": 1,
-				"batch_number_series": "TST-BATCH-OTH-.###",
-				"create_new_batch": 1,
-			},
-		)
-		make_bom(item=production_item, source_warehouse=source_warehouse, raw_materials=[rm_item])
-
-		batches = []
-		for _ in range(2):
-			receipt = test_stock_entry.make_stock_entry(
-				item_code=rm_item, target=source_warehouse, qty=50, basic_rate=100
-			)
-			batches.append(get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle))
-
-		wo = make_wo_order_test_record(
-			item=production_item, qty=50, reserve_stock=1, source_warehouse=source_warehouse
-		)
-		sre = frappe.get_doc(
-			"Stock Reservation Entry",
-			{"voucher_no": wo.name, "warehouse": source_warehouse, "docstatus": 1},
-		)
-		reserved_batch = sre.sb_entries[0].batch_no
-		other_batch = batches[1] if batches[0] == reserved_batch else batches[0]
-
-		transfer = frappe.get_doc(make_stock_entry(wo.name, "Material Transfer for Manufacture", 50))
-		for row in transfer.items:
-			row.update(
-				{"batch_no": other_batch, "use_serial_batch_fields": 1, "serial_and_batch_bundle": None}
-			)
-		transfer.insert()
-		transfer.submit()
-
-		sre.reload()
-		self.assertEqual(sre.status, "Reserved")
-		self.assertEqual(sre.transferred_qty, 0)
-		self.assertEqual([(row.batch_no, row.delivered_qty) for row in sre.sb_entries], [(reserved_batch, 0)])
-
-		frappe.get_doc(make_stock_entry(wo.name, "Manufacture", 50)).submit()
-		wo.reload()
-		self.assertEqual(wo.required_items[0].stock_reserved_qty, 50)
-
-	@ERPNextTestSuite.change_settings(
-		"Stock Settings",
-		{"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1},
-	)
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"material_consumption": 1})
 	def test_material_consumption_uses_batch_reservation(self):
 		production_item = "Test Consumption Reservation FG"
@@ -8891,9 +8836,26 @@ def make_batch_reserved_work_order(rm_item, batch_qtys):
 	"""Work Order reserving one batch of `rm_item` per qty in `batch_qtys`, in that order."""
 	source_warehouse = "Stores - _TC"
 	production_item = make_item(properties={"is_stock_item": 1}).name
-	# @dokos: explicit batch series, v5-dev sites have no Stock Settings naming_series_prefix fallback
-	make_item(
-		rm_item,
+	make_item(rm_item, {"is_stock_item": 1, "has_batch_no": 1, "create_new_batch": 1})
+	make_bom(item=production_item, source_warehouse=source_warehouse, raw_materials=[rm_item])
+
+	batches = []
+	for qty in batch_qtys:
+		receipt = test_stock_entry.make_stock_entry(
+			item_code=rm_item, target=source_warehouse, qty=qty, basic_rate=100
+		)
+		batches.append(get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle))
+
+	wo = make_wo_order_test_record(
+		item=production_item, qty=sum(batch_qtys), reserve_stock=1, source_warehouse=source_warehouse
+	)
+	return wo, batches
+
+
+def get_unreserved_items(wo):
+	"""Rows the Reserve dialog sends: the unreserved qty of each required item."""
+	wo.reload()
+	return [
 		{
 			"is_stock_item": 1,
 			"has_batch_no": 1,

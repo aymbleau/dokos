@@ -527,7 +527,6 @@ class TestDunning(ERPNextTestSuite):
 		partial_payment = get_payment_entry(invoice.doctype, invoice.name)
 		partial_payment.paid_amount = partial_payment.received_amount = 60
 		partial_payment.references[0].allocated_amount = 60
-		partial_payment.reference_no, partial_payment.reference_date = "8", nowdate()
 		partial_payment.submit()
 		self.assertEqual(invoice.reload().outstanding_amount, 40)
 		self.assertEqual([row.outstanding for row in invoice.payment_schedule], [50, 50])
@@ -537,7 +536,6 @@ class TestDunning(ERPNextTestSuite):
 		self.assertEqual(len(payment.references), 1)
 		self.assertEqual(payment.references[0].payment_term, invoice.payment_schedule[1].payment_term)
 		self.assertEqual(payment.references[0].allocated_amount, 40)
-		payment.reference_no, payment.reference_date = "9", nowdate()
 		payment.submit()
 		self.assertEqual(invoice.reload().outstanding_amount, 0)
 		self.assertEqual(dunning.reload().status, "Resolved")

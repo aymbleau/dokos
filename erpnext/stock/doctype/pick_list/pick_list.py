@@ -585,8 +585,7 @@ class PickList(TransactionBase):
 		frappe.get_doc("Work Order", self.work_order).update_picked_qty_for_required_items()
 
 	@frappe.whitelist(methods=["POST"])
-	# @dokos: typed because require_type_annotated_api_methods rejects untyped endpoints
-	def create_stock_reservation_entries(self, notify: bool = True) -> None:
+	def create_stock_reservation_entries(self, notify=True) -> None:
 		"""Creates Stock Reservation Entries for Sales Order Items against Pick List.
 
 		A bundle component reserves against its Packed Item, because the bundle itself
@@ -990,7 +989,6 @@ class PickList(TransactionBase):
 		return query.run(as_dict=True)
 
 	def _get_product_bundles(self) -> dict[str, frappe._dict]:
-		# @dokos: each entry also carries the SO row's product_bundle_name (an item can have several bundles)
 		product_bundles = {}
 		for item in self.locations:
 			if not item.product_bundle_item:
@@ -1003,11 +1001,6 @@ class PickList(TransactionBase):
 						item.sales_order_item,
 						"item_code",
 					),
-					"product_bundle_name": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"product_bundle_name",
-					),  # @dokos
 				}
 			)
 		return product_bundles

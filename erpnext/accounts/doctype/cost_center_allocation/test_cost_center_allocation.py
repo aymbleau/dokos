@@ -219,11 +219,8 @@ class TestCostCenterAllocation(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
 	)
-	# @dokos: with Currency Precision unset, Dodock's get_field_precision uses Float Precision
-	# before the currency number format, so clear it too to get each currency's decimals.
 	@ERPNextTestSuite.change_settings(
-		"System Settings",
-		{"currency_precision": "", "float_precision": "", "use_number_format_from_currency": 1},
+		"System Settings", {"currency_precision": "", "use_number_format_from_currency": 1}
 	)
 	def test_transaction_currency_allocation_preserves_precision_and_totals(self):
 		for main_cost_center, percentage in (
@@ -303,9 +300,7 @@ class TestCostCenterAllocation(ERPNextTestSuite):
 								sum(row.credit_in_transaction_currency for row in entries), amount
 							)
 
-						# @dokos: the credit note's own payment ledger entry rewrites its outstanding
-						# amount and status (bumping `modified`) during submit, so reload it like the invoice.
-						credit_note.reload().cancel()
+						credit_note.cancel()
 						invoice.reload().cancel()
 
 	def test_split_rows_add_up_to_the_original_amount(self):

@@ -1,7 +1,5 @@
-# Copyright (c) 2026, Dokos SAS and Contributors
+# Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
-
-"""Tests for the @dokos fork-only Proforma Invoice DocType."""
 
 import json
 

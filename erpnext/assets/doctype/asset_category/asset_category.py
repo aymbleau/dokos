@@ -41,8 +41,7 @@ class AssetCategory(Document):
 		self.validate_finance_books()
 		self.validate_account_types()
 		self.validate_account_currency()
-		self.validate_duplicate_rows()
-		self.validate_cwip_accounts()
+		self.valide_cwip_account()
 		self.validate_account_change_for_existing_assets()
 
 	def validate_non_depreciable_category(self):
@@ -144,12 +143,7 @@ class AssetCategory(Document):
 			title=_("Invalid Account"),
 		)
 
-	def validate_duplicate_rows(self):
-		companies = {row.company_name for row in self.accounts}
-		if len(companies) != len(self.accounts):
-			frappe.throw(_("Cannot set multiple account rows for the same company"))
-
-	def validate_cwip_accounts(self):
+	def valide_cwip_account(self):
 		if self.enable_cwip_accounting:
 			missing_cwip_accounts_for_company = []
 			for d in self.accounts:

@@ -94,7 +94,12 @@ erpnext.sales_common = {
 						}; // @dokos
 						return {
 							query: "erpnext.controllers.queries.item_query",
-							filters: filters, // @dokos
+							filters: {
+								is_sales_item: 1,
+								customer: customer,
+								has_variants: 0,
+								company: me.frm.doc.company,
+							},
 						};
 					});
 				}
