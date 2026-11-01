@@ -367,7 +367,10 @@ class MaterialRequest(BuyingController):
 		self.update_requested_qty()
 		self.update_requested_qty_in_job_card()
 		self.update_requested_qty_in_work_order()
-		self.update_prevdoc_status()
+		# @dokos: This validation is too restrictive. Several MRs can be made against a single SO.
+		# Upstream PR #60446 extended the call to Subcontracting and #60432 to every type;
+		# it stays disabled (see TestDokosMaterialRequestSalesOrderQty).
+		# self.update_prevdoc_status()
 		if self.material_request_type == "Purchase" and frappe.db.exists(
 			"Budget", {"applicable_on_material_request": 1, "docstatus": 1}
 		):
