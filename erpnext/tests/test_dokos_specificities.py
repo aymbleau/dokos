@@ -468,6 +468,10 @@ Payment Entry get_payment_entry / _get_payment_entry split (upstream #58555 perm
   frappe.flags.ignore_permissions (f8851af1f1; PR #62202 -Xtheirs dropped it)
                                                             -> HERE
   (TestDokosOutstandingReferencesIgnorePermissions)
+- get_journal_entry_exchange_rate (PR #62983, MR !14216) skips its Journal Entry read check
+  under the same flag, like get_reference_details that calls it
+                                                            -> HERE
+  (TestDokosOutstandingReferencesIgnorePermissions)
 
 Payment Request from a transaction (PR #57050 / payment-schedule feature ae7f791fc6)
 - make_payment_request_with_schedule forwards frm.doc.mode_of_payment like the plain

@@ -96,6 +96,29 @@ class TestDokosOutstandingReferencesIgnorePermissions(ERPNextTestSuite):
 			with self.assertRaises(frappe.PermissionError):
 				payment_entry.get_outstanding_reference_documents(dict(args))
 
+	def test_journal_rate_check_honours_ignore_permissions_flag(self):
+		"""@dokos: get_journal_entry_exchange_rate (PR #62983) runs under get_reference_details, whose
+		read check already skips under frappe.flags.ignore_permissions. Its own Journal Entry read
+		check must skip too, or trusted flows break on multi-currency journal references."""
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		with (
+			patch.object(payment_entry.frappe, "has_permission", side_effect=frappe.PermissionError),
+			patch.object(payment_entry.frappe, "get_all", return_value=[]),
+		):
+			try:
+				frappe.flags.ignore_permissions = True
+				rate = payment_entry.get_journal_entry_exchange_rate(
+					"ACC-JV-X", "Customer", "_Test Customer", "USD"
+				)
+				self.assertEqual(rate, 1)
+			finally:
+				frappe.flags.ignore_permissions = False
+
+			# control: without the flag the read check still runs
+			with self.assertRaises(frappe.PermissionError):
+				payment_entry.get_journal_entry_exchange_rate("ACC-JV-X", "Customer", "_Test Customer", "USD")
+
 
 class TestDokosPaymentEntryTestModuleIntegrity(ERPNextTestSuite):
 	"""@dokos: ``test_payment_entry.py`` carries a fork-owned regression test for the
