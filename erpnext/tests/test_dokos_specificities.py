@@ -198,6 +198,8 @@ Subscription
   (!14078) replaced them all with proforma_tab                -> HERE (TestDokosSalesOrderSchema)
 - Purchase Order field_order keeps the dokos_supply_coverage_* tab (the PR #63040 port,
   !14148, replaced its four entries with remarks)          -> HERE (TestDokosPurchaseOrderSchema)
+- Quotation.validate calls validate_recurring_items (recurring item vs recurrence period); the
+  PR #63022 port (!14227, -Xtheirs) replaced the call with the coupon check -> HERE (TestDokosQuotationRecurringItems)
 - End-to-end recurring SO -> Subscription on submit          -> subscription/test_subscription.py
 - Subscription uses dokos engine, not ERPNext billing-cycle  -> HERE (TestDokosSubscriptionEngine)
 - onload/set_invoicing_day present + module imports (PR #55615) -> HERE (TestDokosSubscriptionEngine)
@@ -3398,6 +3400,24 @@ class TestDokosSalesOrderSubscription(ERPNextTestSuite):
 		sales_order.validate_subscription_dates()
 
 		self.assertEqual(getdate(sales_order.to_date), getdate(cancellation_date))
+
+
+class TestDokosQuotationRecurringItems(ERPNextTestSuite):
+	"""@dokos: Quotation.validate refuses recurring items that do not support the quotation's
+	recurrence period, like Sales Order. The PR #63022 port (!14227) resolved its quotation.py
+	conflict to the upstream side and dropped the call; nothing crashes, the check just stops."""
+
+	def test_quotation_validate_checks_recurring_items(self):
+		from erpnext.selling.doctype.quotation.quotation import Quotation
+		from erpnext.selling.doctype.quotation.test_quotation import make_quotation
+
+		class Called(Exception):
+			pass
+
+		quotation = make_quotation(do_not_save=True)
+		with patch.object(Quotation, "validate_recurring_items", side_effect=Called):
+			with self.assertRaises(Called):
+				quotation.validate()
 
 
 class TestDokosSubscriptionEngine(ERPNextTestSuite):
