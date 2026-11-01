@@ -66,6 +66,9 @@ class TestPOSOpeningEntry(ERPNextTestSuite):
 		cashier_user = create_user(
 			"test_cashier@example.com", "Accounts Manager", "Sales Manager", "Stock User", "System Manager"
 		)
+		# @dokos: both cashiers are Applicable for Users of the shared profile
+		pos_profile.append("applicable_for_users", {"user": cashier_user.name})
+		pos_profile.save()
 
 		opening_entry = create_opening_entry(pos_profile, test_user.name)
 		self.assertEqual(opening_entry.status, "Open")
