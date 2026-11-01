@@ -28,6 +28,7 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 (these are the tests used to validate the migration).
 
 Accounting / GL
+- French VAT-on-payments setup templates and Egypt VAT rate -> HERE (TestDokosFranceRegional)
 - Per-entry accounting journal fallback                    -> accounting_journal/test_accounting_journal.py
 - Accounting-entry numbering (AEN- series)                 -> HERE (TestDokosAccountingJournal)
 - check_accounting_journal() cint import (mandatory journal) -> HERE (TestDokosAccountingJournal)
