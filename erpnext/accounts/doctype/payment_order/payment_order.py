@@ -7,6 +7,7 @@ from collections import defaultdict
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.query_builder.functions import IfNull
 from frappe.utils import flt, nowdate
 
 from erpnext.accounts.doctype.payment_request.payment_request import (
@@ -170,6 +171,10 @@ class PaymentOrder(Document):
 			.where(order.payment_order_type == self.payment_order_type)
 			.where(order.name != (self.name or ""))
 			.where(reference_column.isin(references))
+			# @dokos: a row the bank returned reopens its invoice, which can be put in a new order
+			# (see services/returns.py)
+			.where(IfNull(order_reference.execution_status, "") != "Returned")
+			.where(IfNull(order_reference.return_journal_entry, "") == "")
 			.limit(1)
 			.run()
 		)
