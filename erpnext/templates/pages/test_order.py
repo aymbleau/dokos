@@ -97,7 +97,11 @@ class TestOrder(ERPNextTestSuite):
 
 		restore_local_request(self)  # @dokos
 		installed_apps = [*frappe.get_installed_apps(), "payments"]
-		with as_user(user), patch.object(frappe, "get_installed_apps", return_value=installed_apps):
+		with (
+			as_user(user),
+			patch.object(frappe, "get_installed_apps", return_value=installed_apps),
+			render_erpnext_order_page(),  # @dokos
+		):
 			frappe.session.data.csrf_token = 'portal-csrf-token"<&'
 			html = get_html_for_route(f"/orders/{so.name}")
 
