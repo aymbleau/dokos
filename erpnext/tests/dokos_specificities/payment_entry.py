@@ -862,3 +862,25 @@ class TestDokosDefaultModeOfPayment(ERPNextTestSuite):
 		pe.set("references", [])
 		pe.insert()
 		self.assertEqual(pe.mode_of_payment, self.incoming)
+
+
+class TestDokosExchangeGainLossMirrorsDifference(ERPNextTestSuite):
+	"""@dokos: set_exchange_gain_loss() mirrors set_difference_amount() term by term.
+
+	The dokos gain/loss row absorbs the residual left after every other deduction
+	(7aa73251e2), so it must use every term set_difference_amount() uses, or a foreign
+	payment keeps a non-zero difference and cannot be submitted. The port of
+	frappe/erpnext#62984 (!14198) added the unallocated rounding to set_difference_amount()
+	only.
+	"""
+
+	def test_both_methods_use_the_unallocated_rounding(self):
+		import inspect
+
+		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
+		difference = inspect.getsource(PaymentEntry.set_difference_amount)
+		gain_loss = inspect.getsource(PaymentEntry.set_exchange_gain_loss)
+		for term in ("get_unallocated_amount_rounding", "get_included_taxes"):
+			with self.subTest(term=term):
+				self.assertEqual(term in difference, term in gain_loss)
