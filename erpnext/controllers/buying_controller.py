@@ -785,13 +785,12 @@ class BuyingController(SubcontractingController):
 			if d.category not in ["Valuation", "Valuation and Total"]:
 				continue
 
-			amount = flt(d.base_tax_amount_after_discount_amount) * (
-				-1 if d.get("add_deduct_tax") == "Deduct" else 1
-			)
+			multiplier = -1 if d.get("add_deduct_tax") == "Deduct" else 1
+			amount = flt(d.base_tax_amount_after_discount_amount) * multiplier
 
 			if d.charge_type == "On Net Total":
 				total_valuation_amount += amount
-				tax_accounts.append(d.account_head)
+				tax_accounts.append((d.account_head, multiplier))
 			elif d.charge_type == "Actual" and d.get("allocate_full_amount_to_stock_items"):
 				# Allocate the full amount to stock/asset items only (e.g. Freight)
 				total_actual_tax_on_stock_items += amount
@@ -803,19 +802,18 @@ class BuyingController(SubcontractingController):
 	def get_item_tax_amount(self, item, tax_accounts):
 		item_tax_amount = 0.0
 		if item.item_tax_rate:
-			tax_details = json.loads(item.item_tax_rate)  # @dokos
-			for tax in tax_details:
-				if tax.get("account") not in tax_accounts:
-					continue
-
-				if tax.get("rate") == NOT_APPLICABLE_TAX:
+			# @dokos: item_tax_rate is a list of {account, rate, ...} rows, not an {account: rate} dict
+			rates = {tax.get("account"): tax.get("rate") for tax in json.loads(item.item_tax_rate)}
+			for account, multiplier in tax_accounts:
+				rate = rates.get(account, 0)
+				if rate == NOT_APPLICABLE_TAX:
 					continue
 
 				net_rate = item.base_net_amount
 				if item.sales_incoming_rate:
 					net_rate = item.qty * item.sales_incoming_rate
 
-				item_tax_amount += flt(net_rate) * flt(tax.get("rate")) / 100  # @dokos
+				item_tax_amount += flt(net_rate) * flt(rate) / 100 * multiplier
 
 		return item_tax_amount
 
