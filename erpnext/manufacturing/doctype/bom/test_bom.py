@@ -190,11 +190,18 @@ class TestBOM(ERPNextTestSuite):
 		# update cost of all BOMs based on latest valuation rate
 		update_cost_in_all_boms_in_test()
 
-		# check if new valuation rate updated in all BOMs
-		for d in frappe.db.sql(
-			"""select base_rate from `tabBOM Item`
-			where item_code='_Test Item 2' and docstatus=1 and parenttype='BOM'""",
-			as_dict=1,
+		# check if new valuation rate updated in the BOM read above
+		# @dokos: other BOMs of the suite hold "_Test Item 2" too, in other currencies, companies
+		# or costing rules, so their rates can't be asserted against this valuation.
+		for d in frappe.get_all(
+			"BOM Item",
+			filters={
+				"parent": "BOM-_Test Item Home Desktop Manufactured-001",
+				"item_code": "_Test Item 2",
+				"docstatus": 1,
+				"parenttype": "BOM",
+			},
+			fields=["base_rate"],
 		):
 			self.assertEqual(d.base_rate, rm_base_rate + 10)
 

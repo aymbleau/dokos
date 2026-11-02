@@ -13612,3 +13612,18 @@ class TestDokosPort62519(ERPNextTestSuite):
 		self.assertIs(typing.get_type_hints(make_payment_request).get("args"), typing.Any)
 		self.assertIs(typing.get_type_hints(create_duplicate_project).get("prev_doc"), str)
 		self.assertIs(typing.get_type_hints(set_multiple_status).get("names"), str)
+
+
+class TestDokosTestSuiteClearsPinnedDate(ERPNextTestSuite):
+	"""@dokos: a test that pins nowdate() through frappe.flags.current_date and forgets to clear it
+	leaks the pin into every later test of the worker. today() ignores the flag, so when a run
+	crosses midnight, documents dated today() fail as "Posting Date cannot be a future date"
+	against the stale nowdate(). ERPNextTestSuite.tearDown clears the flag after each test."""
+
+	def test_teardown_clears_pinned_date(self):
+		frappe.flags.current_date = "2020-01-01"
+		try:
+			ERPNextTestSuite.tearDown(self)
+			self.assertIsNone(frappe.flags.current_date)
+		finally:
+			frappe.flags.current_date = None
