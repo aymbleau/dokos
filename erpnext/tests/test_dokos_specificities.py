@@ -12353,10 +12353,10 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 		calc = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
 		calc.doc = frappe._dict(net_total=400.0)
 		vat_10 = frappe._dict(
-			charge_type="Actual", account_head="VAT 10", tax_amount=10.0, precision=lambda _f: 2
+			idx=1, charge_type="Actual", account_head="VAT 10", tax_amount=10.0, precision=lambda _f: 2
 		)
 		shipping = frappe._dict(
-			charge_type="Actual", account_head="Shipping", tax_amount=8.0, precision=lambda _f: 2
+			idx=2, charge_type="Actual", account_head="Shipping", tax_amount=8.0, precision=lambda _f: 2
 		)
 		calc.doc.taxes = [vat_10, shipping]
 		calc.doc.get = lambda key, default=None: calc.doc[key] if key in calc.doc else default
@@ -12364,7 +12364,9 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 			frappe._dict(net_amount=100.0, item_tax_rate='[{"account": "VAT 10", "rate": 10}]'),
 			frappe._dict(net_amount=300.0, item_tax_rate='[{"account": "VAT 20", "rate": 20}]'),
 		]
-		calc.set_actual_tax_allocation()
+		# ERPNext's set_actual_tax_distribution (port of #63024) is the entry point calculate_taxes calls
+		with patch.object(type(calc), "_get_tax_rate", return_value=0.0):
+			calc.set_actual_tax_distribution()
 		return calc, vat_10, shipping
 
 	def _amounts(self, calc, tax):
@@ -12378,6 +12380,7 @@ class TestDokosActualTaxAllocation(ERPNextTestSuite):
 		calc, vat_10, _shipping = self._make_calculator()
 		self.assertEqual(self._amounts(calc, vat_10), [10.0, 0.0])
 		self.assertEqual(vat_10._actual_allocation_last_idx, 0)
+		self.assertEqual(calc._actual_tax_distribution[vat_10.idx].last_idx, 0)
 
 	def test_actual_row_no_item_carries_keeps_spread_over_every_item(self):
 		calc, _vat_10, shipping = self._make_calculator()
