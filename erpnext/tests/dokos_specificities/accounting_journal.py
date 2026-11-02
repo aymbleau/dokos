@@ -100,6 +100,41 @@ class TestDokosAutonameWithNumber(ERPNextTestSuite):
 			)
 
 
+class TestDokosAccountRename(ERPNextTestSuite):
+	"""@dokos: renaming an account from its form (update_account_number) must pass root_type to
+	get_account_autoname, refresh the "<number> - <name>" title and save the dialog's "do not show
+	account number in reports" flag. The PR #62471 port (-Xtheirs) moved the rename into
+	set_account_name_and_number and dropped all three: every rename raised a TypeError."""
+
+	def test_rename_keeps_title_and_report_flag(self):
+		from erpnext.accounts.doctype.account.account import update_account_number
+
+		parent = frappe.db.get_value(
+			"Account", {"company": "_Test Company", "is_group": 1, "root_type": "Asset"}, "name"
+		)
+		account = frappe.get_doc(
+			{
+				"doctype": "Account",
+				"account_name": "Dokos Rename Guard",
+				"account_number": "4789001",
+				"parent_account": parent,
+				"company": "_Test Company",
+			}
+		).insert()
+
+		new_name = update_account_number(
+			account.name,
+			"Dokos Rename Guard Renamed",
+			"4789002",
+			do_not_show_account_number_in_reports=1,
+		)
+
+		self.assertEqual(new_name, "4789002 - Dokos Rename Guard Renamed - _TC")
+		title, hide_number = frappe.db.get_value("Account", new_name, ["title", "do_not_show_account_number"])
+		self.assertEqual(title, "4789002 - Dokos Rename Guard Renamed")
+		self.assertEqual(hide_number, 1)
+
+
 class TestDokosChequePrintFormat(ERPNextTestSuite):
 	"""The fork kept an old %-formatted cheque template after upstream moved to
 	str.format() (#58806). The PR #62159 port resolved its conflict with -Xtheirs and
