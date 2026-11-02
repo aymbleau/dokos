@@ -112,7 +112,9 @@ def make_packing_list(doc):
 				if item_row.get("against_pick_list"):
 					update_packed_item_with_pick_list_info(item_row, pi_row)
 
-				if set_price_from_children:  # create/update bundle item wise price dict
+				# @dokos: the flag lives on each Product Bundle (patch v4_0
+				# move_bundle_price_determination_to_bundle), not in Selling Settings
+				if bundle.editable_bundle_item_rates:  # create/update bundle item wise price dict
 					update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if parent_items_price:

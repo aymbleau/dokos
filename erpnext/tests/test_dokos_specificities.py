@@ -375,6 +375,9 @@ Manufacturing / shop floor
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
+- make_packing_list prices from children on the Product Bundle's own editable_bundle_item_rates
+  flag, not upstream's Selling Settings `set_price_from_children` (PR #63177 -Xtheirs -> NameError)
+                                                            -> HERE (TestDokosProductBundle)
 - POS Settings refuses an invoice type other than Sales Invoice outside tests ("use of POS
   Invoices is prohibited in Dokos"), before the upstream checks (dokos!14265)
                                                             -> HERE (TestDokosPOSSettingsInvoiceTypeProhibited)
