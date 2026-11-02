@@ -3058,7 +3058,12 @@ def get_payment_entry(
 	# for guest/customer online-payment settlement; has_permission()/check_permission() don't
 	# honour that flag, so checking here instead of inside _get_payment_entry keeps that flow working.
 	frappe.has_permission("Payment Entry", ptype="create", throw=True)
-	frappe.get_doc(dt, dn).check_permission()
+	doc = frappe.get_doc(dt, dn)
+	doc.check_permission()
+	# @dokos: upstream #62651 puts this check after the call; in the fork's wrapper it must come
+	# before the return, otherwise it is dead code.
+	if dt == "Dunning" and (successor := doc.get_settled_successor()):
+		frappe.throw(_("Dunning {0} has already been settled through Dunning {1}.").format(dn, successor))
 
 	return _get_payment_entry(
 		dt,
@@ -3071,11 +3076,6 @@ def get_payment_entry(
 		reference_date=reference_date,
 		created_from_payment_request=created_from_payment_request,
 	)
-
-	doc = frappe.get_doc(dt, dn)
-	doc.check_permission()
-	if dt == "Dunning" and (successor := doc.get_settled_successor()):
-		frappe.throw(_("Dunning {0} has already been settled through Dunning {1}.").format(dn, successor))
 
 
 def _get_payment_entry(

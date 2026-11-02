@@ -479,6 +479,8 @@ Payment Entry get_payment_entry / _get_payment_entry split (upstream #58555 perm
   Payment Request's create_payment_entry calls _get_payment_entry under
   frappe.flags.ignore_permissions for guest/customer online-payment settlement, and neither
   check honours that flag                                   -> HERE (TestDokosPaymentEntryPermissionSplit)
+- the superseded-dunning check of PR #62651 (MR !14316) sits before the wrapper's return, not
+  after it (dead code)                                      -> HERE (TestDokosPaymentEntryPermissionSplit)
 - get_outstanding_reference_documents skips its party read check under
   frappe.flags.ignore_permissions (f8851af1f1; PR #62202 -Xtheirs dropped it)
                                                             -> HERE
