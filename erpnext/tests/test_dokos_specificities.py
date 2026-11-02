@@ -776,6 +776,9 @@ Purchase Invoice hold (PR #57825)
 - POS get_items keeps the @dokos validate_email_address import -> HERE (TestDokosPOSCustomerEmailValidation)
 - POS get_items falls back to stock UOM on an empty-UOM Item Price (dokos!10649; test deleted by
   the ft-pr-59332 port of upstream #59332)                  -> HERE (TestDokosPOSEmptyUOMItemPrice)
+- POS Invoice SumUp payment request, get_new_payment_request(recipient=), and the row's pinned
+  Product Bundle version in the stock check / get_bundle_availability (dropped by the
+  ft-pr-62561 port of upstream #62561)  -> HERE (TestDokosPOSInvoicePaymentRequestAndBundleVersion)
 - POS cart header keeps the short "Qty" label (upstream: "Quantity"; -Xtheirs clobber in the
   PR #60580 port, MR !13913)    -> inline // @dokos in selling/page/point_of_sale/pos_item_cart.js
 - SalesInvoice.update_unreconciled_amount (POS), called from on_submit; deleted by the PR #59581
@@ -1503,6 +1506,7 @@ from erpnext.tests.dokos_specificities.permission_scoping_port import TestDokosP
 from erpnext.tests.dokos_specificities.pos import (
 	TestDokosPOSCustomerEmailValidation,
 	TestDokosPOSEmptyUOMItemPrice,
+	TestDokosPOSInvoicePaymentRequestAndBundleVersion,
 	TestDokosSalesInvoiceUnreconciledAmount,
 )
 from erpnext.tests.dokos_specificities.postgres_ports import (
@@ -1694,6 +1698,7 @@ __all__ = [
 	"TestDokosPMViewEndpoints",
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",
+	"TestDokosPOSInvoicePaymentRequestAndBundleVersion",
 	"TestDokosSalesInvoiceUnreconciledAmount",
 	"TestDokosPackageJsonIntegrity",
 	"TestDokosPartyFormPanels",
