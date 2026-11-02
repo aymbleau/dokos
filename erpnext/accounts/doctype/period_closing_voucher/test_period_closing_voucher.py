@@ -1,6 +1,8 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+import unittest
+from typing import TYPE_CHECKING  # @dokos
 from unittest.mock import patch
 
 import frappe
@@ -907,11 +909,21 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		sales = next(row for row in map_step_rows if row.account == "Sales - TPC")
 		self.assertEqual((sales.debit, sales.credit), (0, 1000))
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	# @ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1}) @dokos
+	@unittest.skipUnless(
+		is_immutable_ledger_enabled(),
+		"Immutable ledger is disabled in dokos (is_immutable_ledger_enabled is hardcoded False); "
+		"this upstream test only exercises the immutable-ledger code path.",
+	)  # @dokos
 	def test_immutable_ledger_cancel_and_reclose_in_legacy_controller(self):
 		self.cancel_and_reclose_with_immutable_ledger(self.make_period_closing_voucher)
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	# @ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1}) @dokos
+	@unittest.skipUnless(
+		is_immutable_ledger_enabled(),
+		"Immutable ledger is disabled in dokos (is_immutable_ledger_enabled is hardcoded False); "
+		"this upstream test only exercises the immutable-ledger code path.",
+	)  # @dokos
 	def test_immutable_ledger_cancel_and_reclose_in_mapreduce_controller(self):
 		self.cancel_and_reclose_with_immutable_ledger(self.make_period_closing_voucher_with_mapreduce)
 
@@ -989,11 +1001,13 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 		pcv.cancel()
 		self.assertEqual(self.get_account_currency_balance(account.name), (0, -20))
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	# @ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1}) @dokos:
+	# Accounts Settings has no enable_immutable_ledger field; the test runs on the mutable ledger.
 	def test_close_foreign_currency_balance_in_legacy_controller(self):
 		self.close_and_cancel_foreign_currency_income(self.make_period_closing_voucher)
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	# @ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1}) @dokos:
+	# Accounts Settings has no enable_immutable_ledger field; the test runs on the mutable ledger.
 	def test_close_foreign_currency_balance_in_mapreduce_controller(self):
 		self.close_and_cancel_foreign_currency_income(self.make_period_closing_voucher_with_mapreduce)
 

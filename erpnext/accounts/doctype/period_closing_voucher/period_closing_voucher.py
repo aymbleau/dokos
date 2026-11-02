@@ -189,6 +189,48 @@ class PeriodClosingVoucher(AccountsController):
 
 		validate_frozen_account(self.company, self.closing_account_head)
 
+		self.check_closing_account_loss()  # @dokos
+
+	def check_closing_account_loss(self):  # @dokos
+		# @dokos: the FEC 120/129 routing closes a loss onto closing_account_head_loss (compte 129),
+		# so it gets the same checks as closing_account_head. The root-type check predates
+		# upstream #62468, which rewrote check_closing_account_type and dropped it.
+		if not self.closing_account_head_loss:
+			return
+
+		account = frappe.get_cached_value(
+			"Account",
+			self.closing_account_head_loss,
+			["root_type", "company", "is_group", "disabled"],
+			as_dict=True,
+		)
+
+		if account.root_type not in ["Liability", "Equity"]:
+			frappe.throw(
+				_("Closing Account (Loss) {0} must be of type Liability / Equity").format(
+					self.closing_account_head_loss
+				)
+			)
+
+		if account.company != self.company:
+			frappe.throw(
+				_("Closing Account (Loss) {0} does not belong to Company {1}").format(
+					self.closing_account_head_loss, self.company
+				)
+			)
+
+		if account.is_group:
+			frappe.throw(
+				_("Closing Account (Loss) {0} cannot be a group account").format(
+					self.closing_account_head_loss
+				)
+			)
+
+		if account.disabled:
+			frappe.throw(_("Closing Account (Loss) {0} is disabled").format(self.closing_account_head_loss))
+
+		validate_frozen_account(self.company, self.closing_account_head_loss)
+
 	def check_closing_account_currency(self):
 		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
 
