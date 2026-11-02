@@ -4666,15 +4666,21 @@ class TestProductionPlan(ERPNextTestSuite):
 		frappe.db.set_single_value("Stock Settings", "enable_stock_reservation", 0)
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
-	def test_hand_off_releases_the_plan_row(self):
+	@ERPNextTestSuite.change_settings("Buying Settings", {"over_order_allowance": 200})
+	def test_purchase_receipt_reserves_only_the_plan_shortfall(self):
+		self.assertEqual(self.receive_more_than_plan_shortfall("RM For SR Shortfall"), 10)
+
+	def receive_more_than_plan_shortfall(self, rm_item):
+		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
+		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
+		from erpnext.stock.doctype.material_request.material_request import make_purchase_order
+
+		parent_bom = create_nested_bom({f"FG For {rm_item}": {rm_item: {}}}, prefix="")
 		warehouse = "_Test Warehouse - _TC"
-		raw_material = make_item(properties={"is_stock_item": 1}).name
-		finished_good = make_item(properties={"is_stock_item": 1}).name
-		make_bom(item=finished_good, raw_materials=[raw_material], rm_qty=1)
-		make_stock_entry(item_code=raw_material, target=warehouse, qty=10, basic_rate=100)
+		make_stock_entry(item_code=rm_item, target=warehouse, qty=4, basic_rate=100)
 
 		plan = create_production_plan(
-			item_code=finished_good,
+			item_code=parent_bom.item,
 			planned_qty=10,
 			ignore_existing_ordered_qty=1,
 			do_not_submit=1,
@@ -4683,29 +4689,23 @@ class TestProductionPlan(ERPNextTestSuite):
 			reserve_stock=1,
 		)
 		plan.set("mr_items", [])
-		for row in get_items_for_material_requests(plan.as_dict()):
-			plan.append("mr_items", row)
+		for d in get_items_for_material_requests(plan.as_dict()):
+			plan.append("mr_items", d)
+		plan.save()
 		plan.submit()
 
-		plan.make_work_order()
-		work_order = frappe.get_doc("Work Order", {"production_plan": plan.name})
-		work_order.source_warehouse = work_order.wip_warehouse = warehouse
-		work_order.fg_warehouse = warehouse
-		work_order.submit()
+		plan.submit_material_request = 1
+		plan.make_material_request()
 
-		self.assertEqual(
-			frappe.db.get_value("Material Request Plan Item", plan.mr_items[0].name, "stock_reserved_qty"), 0
-		)
-		self.assertEqual(
-			set(
-				frappe.get_all(
-					"Stock Reservation Entry",
-					filters={"voucher_type": "Production Plan", "voucher_no": plan.name, "docstatus": 1},
-					pluck="status",
-				)
-			),
-			{"Closed"},
-		)
+		mr_name = frappe.db.get_value("Material Request", {"production_plan": plan.name})
+		po = make_purchase_order(mr_name)
+		po.supplier = "_Test Supplier"
+		po.items[0].qty = 15
+		po.submit()
+		make_purchase_receipt(po.name).submit()
+
+		reserved_entries = StockReservation(plan).get_reserved_entries("Production Plan", plan.name)
+		return sum({row.name: row.reserved_qty for row in reserved_entries}.values())
 
 	def test_no_stock_reservation_via_purchase_receipt_when_reserve_stock_disabled(self):
 		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
