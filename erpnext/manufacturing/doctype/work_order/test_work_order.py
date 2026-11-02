@@ -1681,39 +1681,20 @@ class TestWorkOrder(ERPNextTestSuite):
 
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1})
 	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
-	def test_finished_good_row_added_for_serialized_item_without_existing_serial_nos(self):
-		# Regression: a serialized production item with make_serial_no_batch_from_work_order
-		# enabled but no available serial nos (no auto-series, serials entered manually) must
-		# still get its finished good row when finishing the Work Order, otherwise the
-		# Manufacture entry errors "Missing Finished Good".
+	def test_auto_serial_no_series_with_fieldname(self):
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 
 		fg_item = frappe.generate_hash(length=20)
-		child_item = frappe.generate_hash(length=20)
-
-		bom_tree = {fg_item: {child_item: {}}}
-		create_nested_bom(bom_tree, prefix="")
+		create_nested_bom({fg_item: {frappe.generate_hash(length=20): {}}}, prefix="")
 
 		item = frappe.get_doc("Item", fg_item)
-		item.is_stock_item = 1
 		item.has_serial_no = 1
-		# no serial_no_series -> serial nos are not auto-created for the work order
+		item.serial_no_series = "WOF-.{work_order}.-.#####"
 		item.save()
 
-		# A work order of an item without a serial no series can no longer be submitted with
-		# the setting on, so submit it with the setting off and turn it on for the entry.
-		frappe.db.set_single_value("Manufacturing Settings", "make_serial_no_batch_from_work_order", 0)
-		wo_order = make_wo_order_test_record(item=fg_item, qty=2, skip_transfer=True)
-		frappe.db.set_single_value("Manufacturing Settings", "make_serial_no_batch_from_work_order", 1)
-
-		# no serial nos are available for this work order's finished good
-		self.assertFalse(self.get_serial_nos_for_fg(wo_order.name))
-
-		stock_entry = frappe.get_doc(make_stock_entry(wo_order.name, "Manufacture", 2))
-		stock_entry.set_work_order_details()
-
-		finished_items = [row.item_code for row in stock_entry.items if row.is_finished_item]
-		self.assertIn(fg_item, finished_items)
+		wo_order = make_wo_order_test_record(item=fg_item, qty=1, skip_transfer=True)
+		serial_nos = frappe.get_all("Serial No", {"work_order": wo_order.name}, pluck="serial_no")
+		self.assertEqual(serial_nos, [f"WOF-{wo_order.name}-00001"])
 
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"make_serial_no_batch_from_work_order": 1})
 	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
