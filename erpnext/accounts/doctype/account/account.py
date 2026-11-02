@@ -647,7 +647,11 @@ def get_title(account_name, account_number):
 
 @frappe.whitelist(methods=["POST"])
 def update_account_number(
-	name: str, account_name: str, account_number: str | None = None, from_descendant: bool = False
+	name: str,
+	account_name: str,
+	account_number: str | None = None,
+	from_descendant: bool = False,
+	do_not_show_account_number_in_reports: bool = False,  # @dokos
 ):
 	if from_descendant:
 		deprecation_warning(
@@ -662,7 +666,12 @@ def update_account_number(
 	validate_rename_in_child_company(account)
 
 	old_account_name, old_account_number = account.account_name, account.account_number
-	new_name = set_account_name_and_number(account, account_name, account_number)
+	new_name = set_account_name_and_number(
+		account,
+		account_name,
+		account_number,
+		do_not_show_account_number=do_not_show_account_number_in_reports,  # @dokos
+	)
 
 	descendants = get_descendants_of("Company", account.company)
 	if descendants:
@@ -709,17 +718,31 @@ def update_child_company_account_number(name: str, account_name: str, account_nu
 	return set_account_name_and_number(account, account_name, account_number)
 
 
-def set_account_name_and_number(account: Account, account_name: str, account_number: str | None = None):
+def set_account_name_and_number(
+	account: Account,
+	account_name: str,
+	account_number: str | None = None,
+	do_not_show_account_number: bool | None = None,  # @dokos
+):
 	account_name, account_number = cstr(account_name).strip(), cstr(account_number).strip()
 	if not account_name:
 		throw(_("Account Name cannot be empty"))
 
 	account.validate_account_number(account_number)
-	frappe.db.set_value(
-		"Account", account.name, {"account_number": account_number, "account_name": account_name}
-	)
+	values = {
+		"account_number": account_number,
+		"account_name": account_name,
+		# @dokos: the Account title ("<number> - <name>") is the form title field and must follow a rename
+		"title": get_title(account_name, account_number),
+	}
+	# @dokos: the rename dialog also sets "do not show account number in reports";
+	# synced child company accounts pass None and keep their own value
+	if do_not_show_account_number is not None:
+		values["do_not_show_account_number"] = cint(do_not_show_account_number)
+	frappe.db.set_value("Account", account.name, values)
 
-	new_name = get_account_autoname(account_number, account_name, account.company)
+	# @dokos: get_account_autoname takes root_type (numbered accounts get a root-type based suffix)
+	new_name = get_account_autoname(account_number, account_name, account.company, account.root_type)
 	if account.name != new_name:
 		frappe.rename_doc("Account", account.name, new_name, force=1)
 		return new_name
