@@ -915,6 +915,10 @@ Item link search index (upstream PR #59350 port, MR !13015)
   The same port also re-pasted the raw-SQL item_query, dropped the Pappers field_order,
   the Call Log hooks, the CRMNote import, Customer.alias and the Item Prices
   "Stock Items Only" filter -- all caught by the guards listed in their own sections.
+- Double-% escaping port (upstream #63161, MR !14276): a 3rd -Xtheirs re-paste of the
+  raw-SQL item_query (undefined columns/allowed_items_cond/company_params). v5-dev's qb
+  item_query never calls get_match_cond, so only the bom() hunk applies  -> HERE
+  (test_item_query_orderby_is_case_folded, TestDokosItemSearchIndexPort)
 - Dodock's SQLiteSearch.index_doc only queues (drained every 5 minutes), unlike
   frappe v16 which writes synchronously: ItemSearch.run_match must return the
   queued Items as candidates or a new Item is missing from link search until

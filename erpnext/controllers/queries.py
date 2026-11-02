@@ -330,43 +330,38 @@ def item_query(
 
 	txt_no_percent = txt.replace("%", "")
 
-	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
-	return frappe.db.sql(
-		"""select
-			tabItem.name {columns}
-		from tabItem
-		where tabItem.docstatus < 2
-			and tabItem.disabled=0
-			and tabItem.has_variants=0
-			and (tabItem.end_of_life > %(today)s or ifnull(tabItem.end_of_life, '0000-00-00')='0000-00-00')
-			and ({scond} or tabItem.item_code IN (select parent from `tabItem Barcode` where barcode LIKE %(txt)s)
-				{description_cond})
-			{fcond} {mcond} {candidate_cond} {allowed_items_cond} {company_cond}
-		order by
-			if(locate(%(_txt)s, name), locate(%(_txt)s, name), 99999),
-			if(locate(%(_txt)s, item_name), locate(%(_txt)s, item_name), 99999),
-			idx desc,
-			name, item_name
-		limit %(start)s, %(page_len)s """.format(
-			columns=columns,
-			scond=searchfields,
-			fcond=get_filters_cond(doctype, filters, conditions).replace("%", "%%"),
-			mcond=get_match_cond(doctype),
-			description_cond=description_cond,
-			candidate_cond=candidate_cond,
-			allowed_items_cond=allowed_items_cond.replace("%", "%%"),
-			company_cond=company_cond,
-		),
-		{
-			"today": nowdate(),
-			"txt": "%%%s%%" % txt,
-			"_txt": txt.replace("%", ""),
-			"start": start,
-			"page_len": page_len,
-			"candidates": tuple(candidates or ()),
-			**company_params.get_parameters(),
-		},
-		as_dict=as_dict,
+	# Building the query
+	query = (
+		frappe.get_query(doctype, filters=filters, ignore_permissions=False)
+		.select(*query_select)
+		.where(item.docstatus < 2)
+		.where(item.disabled == 0)
+		.where(item.has_variants == 0)
+		.where(date_condition)
+		.where(Criterion.any(search_conditions))
+		# @dokos: Postgres parity. Locate() is case-sensitive on Postgres but not on MariaDB, so the
+		# search-string-prefix ranking differed by backend. Lower() both operands to rank identically.
+		.orderby(
+			Case()
+			.when(
+				Locate(Lower(txt_no_percent), Lower(item.name)) > 0,
+				Locate(Lower(txt_no_percent), Lower(item.name)),
+			)
+			.else_(99999)
+		)
+		.orderby(
+			Case()
+			.when(
+				Locate(Lower(txt_no_percent), Lower(item.item_name)) > 0,
+				Locate(Lower(txt_no_percent), Lower(item.item_name)),
+			)
+			.else_(99999)
+		)
+		.orderby(item.idx, order=Order.desc)
+		.orderby(item.name)
+		.orderby(item.item_name)
+		.limit(page_len)
+		.offset(start)
 	)
 
 	if candidates is not None:
@@ -414,6 +409,8 @@ def bom(
 	conditions = []
 	fields = get_fields(doctype, ["name", "item"])
 
+	# @dokos: format() only injects field names and permission conditions; search values are bound params.
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 	return frappe.db.sql(
 		"""select {fields}
 		from `tabBOM`
