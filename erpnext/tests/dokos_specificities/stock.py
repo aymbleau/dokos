@@ -74,6 +74,48 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		# the bundle *name* must never leak into the list (it can't match an item_code)
 		self.assertNotIn(active.name, bundle_list)
 
+	def test_bundle_price_from_children_follows_the_bundle_flag(self):
+		"""@dokos: make_packing_list prices a bundle from its components when the
+		*Product Bundle* has editable_bundle_item_rates set (dokos moved the flag off
+		Selling Settings). The PR #63177 port pasted upstream's `set_price_from_children`
+		over it -> NameError on every bundle row."""
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.packed_item import packed_item
+
+		component = _ensure_item("_Test Dokos Priced Bundle Component")
+		priced = _ensure_item("_Test Dokos Priced Bundle", is_stock_item=0)
+		plain = _ensure_item("_Test Dokos Unpriced Bundle", is_stock_item=0)
+		priced_bundle = self._make_bundle_version(priced, component)
+		frappe.db.set_value("Product Bundle", priced_bundle.name, "editable_bundle_item_rates", 1)
+		self._make_bundle_version(plain, component)
+
+		doc = frappe.new_doc("Sales Order")
+		doc.update({"company": "_Test Company", "transaction_date": frappe.utils.today()})
+		for item_code in (priced, plain):
+			doc.append(
+				"items",
+				{
+					"item_code": item_code,
+					"qty": 1,
+					"stock_qty": 1,
+					"rate": 100,
+					"warehouse": "_Test Warehouse - _TC",
+				},
+			)
+
+		with (
+			patch.object(packed_item, "update_product_bundle_rate") as priced_rows,
+			patch.object(packed_item, "set_product_bundle_rate_amount"),
+		):
+			packed_item.make_packing_list(doc)
+
+		self.assertEqual(
+			[call.args[2].item_code for call in priced_rows.call_args_list],
+			[priced],
+			"only the bundle flagged editable_bundle_item_rates is priced from its components",
+		)
+
 
 class TestDokosStockEntryQualityInspection(ERPNextTestSuite):
 	"""@dokos: dokos added ``"Stock Entry"`` to ``INSPECTION_FIELDNAME_MAP`` so that
