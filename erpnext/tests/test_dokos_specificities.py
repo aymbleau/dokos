@@ -538,6 +538,17 @@ Payment Request validate (upstream #60996 port pasted upstream's validate body)
   inserted directly, e.g. payments integrations)           -> HERE (TestDokosPaymentRequestValidate)
   + behavioural in payment_request/test_payment_request.py
 
+Payment Request gateway fixes (upstream #62474 port pasted upstream's set_as_paid and builder)
+- set_as_paid keeps reference_no (Payment Entry reuse, gateway customer registration) and stays
+  whitelisted                                               -> HERE (TestDokosPaymentRequestGatewayPort)
+- a Sales Order request invoices by default                 -> HERE (TestDokosPaymentRequestGatewayPort)
+- only on_payment_authorized escalates to Administrator, not the desk set_as_paid
+                                                            -> HERE (TestDokosPaymentRequestGatewayPort)
+- email_to from get_default_recipient                       -> payment_request/test_payment_request.py
+  (TestPaymentRequestRecipient)
+- _has_taken_payment / cancel_open_payment_requests_of_order (NameError at import when dropped)
+  -> payment_request/test_payment_request.py + subscription tests
+
 Payment Request Shopping Cart submit (upstream #62729 port: submit needs the caller's permission)
 - a portal customer's own Shopping Cart checkout (and ignore_permissions callers) also skip
   the new submit permission check, like the create gate dokos already waives for them; the
@@ -1502,6 +1513,7 @@ from erpnext.tests.dokos_specificities.payment_reconciliation import (
 from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestBaseUrl,
 	TestDokosPaymentRequestButtonReplaced,
+	TestDokosPaymentRequestGatewayPort,
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
 	TestDokosPaymentRequestShoppingCartSubmit,
@@ -1728,6 +1740,7 @@ __all__ = [
 	"TestDokosPaymentOrderValidation",
 	"TestDokosPaymentReconciliationStrictPermissions",
 	"TestDokosPaymentRequestBaseUrl",
+	"TestDokosPaymentRequestGatewayPort",
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
 	"TestDokosPaymentRequestShoppingCartSubmit",

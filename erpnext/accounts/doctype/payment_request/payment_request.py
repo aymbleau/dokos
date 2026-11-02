@@ -2,7 +2,7 @@
 # For license information, please see license.txt
 
 import json
-import warnings
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 import frappe
@@ -38,6 +38,19 @@ ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST = [
 ]
 
 PORTAL_PAYABLE_DOCTYPES = ("Sales Order", "Sales Invoice")
+
+
+@contextmanager
+def run_as_administrator():
+	previous_session = frappe._dict(frappe.session)
+	previous_form_dict = frappe.local.form_dict
+	frappe.set_user("Administrator")
+	try:
+		yield
+	finally:
+		frappe.set_user(previous_session.user)
+		frappe.local.session.update(previous_session)
+		frappe.local.form_dict = previous_form_dict
 
 
 def _get_payment_gateway_controller(*args, **kwargs):
@@ -150,6 +163,7 @@ class PaymentRequest(Document):
 		if not (self.flags.ignore_permissions or self.flags.portal_payment):
 			ref_doc.check_permission("read")
 		self.validate_reference_company(ref_doc)
+		self.validate_party(ref_doc)
 		self.validate_bank_account()
 		self.validate_print_format()
 		self.validate_against_payment_reference()
@@ -194,6 +208,32 @@ class PaymentRequest(Document):
 		]:  # @dokos
 			self.payment_request_type = "Outward"
 			self.mute_email = True
+
+	def validate_party(self, ref_doc):
+		if not self.party_type:
+			return
+
+		party_field = frappe.scrub(self.party_type)
+		if not ref_doc.meta.has_field(party_field):
+			frappe.throw(
+				_("Party Type {0} is not valid for {1} {2}").format(
+					frappe.bold(_(self.party_type)),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Party Type"),
+			)
+
+		if self.party and self.party != ref_doc.get(party_field):
+			frappe.throw(
+				_("{0} {1} is not the {0} of {2} {3}").format(
+					_(self.party_type),
+					frappe.bold(self.party),
+					_(self.reference_doctype),
+					frappe.bold(self.reference_name),
+				),
+				title=_("Invalid Party"),
+			)
 
 	def validate_bank_account(self):
 		if not self.bank_account:
@@ -285,8 +325,6 @@ class PaymentRequest(Document):
 			)
 
 	def validate_payment_request_amount(self, ref_doc):
-		if self.payment_reference:
-			return
 		if self.grand_total == 0:
 			frappe.throw(
 				_("{0} cannot be zero").format(self.get_label_from_fieldname("grand_total")),
@@ -1163,7 +1201,12 @@ class PaymentRequest(Document):
 		curr_status, next_status = self.status, status
 		is_not_draft = not self.docstatus.is_draft()
 		if next_status in PAID_STATUSES:
-			self.run_method("set_as_paid", reference_no)
+			# a gateway can confirm the same payment twice: book it only once
+			if curr_status != "Paid":
+				# @dokos: escalate here, not in set_as_paid, which a desk user can call directly.
+				# The gateway callback can run as Guest or as the paying portal user.
+				with run_as_administrator():
+					self.run_method("set_as_paid", reference_no)
 		elif (curr_status == "Requested") and (next_status == "Pending") and is_not_draft:
 			self.db_set("status", "Pending", commit=True)
 		elif (curr_status in ("Pending", "Requested")) and (next_status == "Payment Method Registered"):
@@ -1174,7 +1217,8 @@ class PaymentRequest(Document):
 			self.db_set("status", "Failed", commit=True)
 
 		if not reference_no:
-			self.db_set("transaction_reference", reference_no, commit=True)
+			# @dokos: no commit in tests, it would pin the test's data for the next tests
+			self.db_set("transaction_reference", reference_no, commit=not frappe.in_test)
 
 		if curr_status in ("Pending", "Paid"):
 			self.register_default_payment_method()
@@ -1487,11 +1531,7 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		frappe.throw(_("Payment Entry is already created"))
 
 	if args.loyalty_points and ref_doc.doctype == "Sales Order":
-		from erpnext.accounts.doctype.loyalty_program.loyalty_program import validate_loyalty_points
-
-		loyalty_amount = validate_loyalty_points(ref_doc, int(args.loyalty_points))  # sets fields on ref_doc
-		ref_doc.db_update()
-		grand_total = grand_total - loyalty_amount
+		grand_total -= apply_loyalty_points(ref_doc, cint(args.loyalty_points))
 	# fetches existing payment request `grand_total` amount
 	existing_payment_request_amount = get_existing_payment_request_amount(ref_doc)
 
@@ -1510,7 +1550,9 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				grand_total = validate_and_calculate_grand_total(grand_total, existing_payment_request_amount)
 			else:
 				# If PR's are processed, cancel all of them.
-				cancel_old_payment_requests(ref_doc.doctype, ref_doc.name)
+				cancel_old_payment_requests(
+					ref_doc.doctype, ref_doc.name, ignore_permissions=is_portal_payment
+				)
 		elif not selected_payment_schedules:
 			grand_total = validate_and_calculate_grand_total(grand_total, existing_payment_request_amount)
 	# a portal payer must not pay through a draft prepared by staff
@@ -1527,15 +1569,13 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			pr.save()
 
 	else:
-		email_to = args.recipient_id or get_default_recipient(  # @dokos
-			ref_doc, args.get("party_type") or "Customer", args.get("party") or ref_doc.get("customer")
+		party_type = args.get("party_type") or (
+			"Supplier" if ref_doc.doctype in ["Purchase Order", "Purchase Invoice"] else "Customer"
 		)
-
-		bank_account = (
-			get_party_bank_account(args.get("party_type"), args.get("party"))
-			if args.get("party_type")
-			else ""
-		)
+		party_field = frappe.scrub(party_type)
+		party = ref_doc.get(party_field)
+		bank_account = get_party_bank_account(party_type, party) if args.get("party_type") else ""
+		email_to = args.recipient_id or get_default_recipient(ref_doc, party_type, party)  # @dokos
 		pr = frappe.new_doc("Payment Request")
 
 		if not args.get("payment_request_type"):
@@ -1552,14 +1592,13 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 		if "make_sales_invoice" in args:  # @dokos
 			make_sales_invoice = args.get("make_sales_invoice")
 
-		party_type = args.get("party_type") or "Customer"
 		party_account_currency = ref_doc.get("party_account_currency")
 
 		if not party_account_currency:
 			# @dokos: server-side billing (ignore_permissions) has vouched for the party too
 			trusted_caller = is_portal_payment or ignore_permissions
 			find_account = find_party_account if trusted_caller else get_party_account
-			party_account = find_account(party_type, ref_doc.get(party_type.lower()), ref_doc.company)
+			party_account = find_account(party_type, party, ref_doc.company)
 			party_account_currency = get_account_currency(party_account)
 
 		pr.update(
@@ -1586,12 +1625,13 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				"subscription": args.subscription,
 				"mode_of_payment": args.get("mode_of_payment"),
 				"party_type": party_type,
-				"party": args.get("party") or ref_doc.get("customer"),
+				"party": party,
 				"bank_account": bank_account,
-				"party_name": args.get("party_name") or ref_doc.get("customer_name"),
+				"party_name": ref_doc.get(f"{party_field}_name"),
 				# @dokos: Sales Order default + explicit override (see above); a portal payment only
 				# invoices an order with something left to bill
-				"make_sales_invoice": make_sales_invoice
+				"make_sales_invoice": ref_doc.doctype == "Sales Order"
+				and make_sales_invoice
 				and (not is_portal_payment or is_unbilled_shopping_cart_order(args, ref_doc)),
 				"mute_email": (
 					args.mute_email  # new standard
@@ -1683,6 +1723,57 @@ def is_unbilled_shopping_cart_order(args: frappe._dict, ref_doc: Document) -> bo
 		and ref_doc.doctype == "Sales Order"
 		and flt(ref_doc.get("per_billed")) < 100
 	)
+
+
+def apply_loyalty_points(sales_order, loyalty_points: int) -> float:
+	from erpnext.accounts.doctype.loyalty_program.loyalty_program import validate_loyalty_points
+
+	if sales_order.order_type != "Shopping Cart":
+		frappe.throw(_("Loyalty Points can be redeemed in a Payment Request only for Shopping Cart orders"))
+
+	sales_order.check_permission("write")
+	loyalty_amount = validate_loyalty_points(sales_order, loyalty_points)
+	if loyalty_amount is None:
+		frappe.throw(_("Customer {0} is not enrolled in a Loyalty Program").format(sales_order.customer))
+
+	validate_loyalty_points_used_in_other_orders(sales_order, loyalty_points)
+	sales_order.db_update()
+	return loyalty_amount
+
+
+def validate_loyalty_points_used_in_other_orders(sales_order, loyalty_points: int):
+	from erpnext.accounts.doctype.loyalty_program.loyalty_program import get_loyalty_details
+
+	loyalty_program = frappe.db.get_value("Customer", sales_order.customer, "loyalty_program")
+	available_points = cint(
+		get_loyalty_details(sales_order.customer, loyalty_program, company=sales_order.company).get(
+			"loyalty_points"
+		)
+	)
+
+	so = frappe.qb.DocType("Sales Order")
+	points_in_other_orders = (
+		frappe.qb.from_(so)
+		.select(Sum(so.loyalty_points))
+		.where(
+			(so.customer == sales_order.customer)
+			& (so.company == sales_order.company)
+			& (so.order_type == "Shopping Cart")
+			& (so.docstatus == 1)
+			& (so.per_billed == 0)
+			& (so.status != "Closed")
+			& (so.name != sales_order.name)
+		)
+		.run()[0][0]
+	)
+
+	free_points = max(available_points - cint(points_in_other_orders), 0)
+	if loyalty_points > free_points:
+		frappe.throw(
+			_(
+				"Only {0} Loyalty Points of Customer {1} are free. The other points are used in open Shopping Cart orders."
+			).format(free_points, sales_order.customer)
+		)
 
 
 def apply_payment_references(pr, payment_reference):
@@ -1890,7 +1981,7 @@ def cancel_open_payment_requests_of_order(sales_order: str) -> bool:  # @dokos
 	return True
 
 
-def cancel_old_payment_requests(ref_dt, ref_dn):
+def cancel_old_payment_requests(ref_dt, ref_dn, ignore_permissions=False):
 	PR = frappe.qb.DocType("Payment Request")
 
 	if res := (
@@ -1915,7 +2006,7 @@ def cancel_old_payment_requests(ref_dt, ref_dn):
 		else:
 			for x in res:
 				doc = frappe.get_doc("Payment Request", x.name)
-				doc.flags.ignore_permissions = True
+				doc.flags.ignore_permissions = ignore_permissions
 				doc.cancel()
 
 				if ireqs := get_irequests_of_payment_request(doc.name):
