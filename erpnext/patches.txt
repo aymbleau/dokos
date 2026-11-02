@@ -671,3 +671,4 @@ erpnext.patches.dokos.v5_0.recompute_multi_currency_unreconciled_amount
 erpnext.patches.dokos.v6_0.ignore_cash_leg_of_internal_transfers
 erpnext.patches.v16_0.update_operation_status_for_upstream_process_loss
 erpnext.patches.v16_0.share_assigned_appointments_with_agents
+erpnext.patches.v16_0.link_receipt_reservations_to_production_plan_rows
