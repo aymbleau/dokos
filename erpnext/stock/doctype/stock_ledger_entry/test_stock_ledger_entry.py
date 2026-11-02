@@ -2001,6 +2001,281 @@ class TestStockLedgerEntry(ERPNextTestSuite, StockTestMixin):
 		if frappe.db.db_type == "mariadb":
 			self.assertIn("for update", frappe.db.last_query.lower())
 
+	def test_repost_keeps_the_fifo_lot_of_a_serial_finished_good(self):
+		from erpnext.stock.doctype.repost_item_valuation.repost_item_valuation import repost_entries
+
+		company = "_Test Company with perpetual inventory"
+		source, warehouse = "Finished Goods - TCP1", "Stores - TCP1"
+		rm = make_item(properties={"valuation_method": "FIFO"}).name
+		fg = make_item(
+			properties={
+				"valuation_method": "FIFO",
+				"has_serial_no": 1,
+				"use_serial_no_wise_valuation": 0,
+				"serial_no_series": "RFL-.#####",
+			}
+		).name
+		make_stock_entry(
+			item_code=rm, target=source, qty=19, rate=121, company=company, posting_date=add_days(today(), -6)
+		)
+		repack = make_stock_entry(
+			item_code=rm,
+			source=source,
+			qty=2,
+			purpose="Repack",
+			company=company,
+			posting_date=add_days(today(), -2),
+			do_not_save=True,
+		)
+		repack.append(
+			"items",
+			{"item_code": fg, "t_warehouse": warehouse, "qty": 5, "transfer_qty": 5, "is_finished_item": 1},
+		)
+		repack.save()
+		repack.submit()
+
+		with patch.dict(frappe.flags, {"dont_execute_stock_reposts": True}):
+			receipt = make_stock_entry(
+				item_code=fg,
+				target=warehouse,
+				qty=2,
+				rate=113,
+				company=company,
+				posting_date=add_days(today(), -3),
+				do_not_save=True,
+			)
+			receipt.append(
+				"items",
+				{
+					"item_code": rm,
+					"t_warehouse": source,
+					"qty": 14,
+					"transfer_qty": 14,
+					"basic_rate": 19,
+					"set_basic_rate_manually": 1,
+				},
+			)
+			receipt.save()
+			receipt.submit()
+			make_stock_entry(
+				item_code=fg,
+				target=warehouse,
+				qty=4,
+				rate=108,
+				company=company,
+				posting_date=add_days(today(), -4),
+			)
+		repost_entries()
+
+		issue = make_stock_entry(
+			item_code=fg, source=warehouse, qty=8, company=company, posting_date=add_days(today(), -1)
+		)
+		self.assertSLEs(issue, [{"stock_value_difference": -(4 * 108 + 2 * 113 + 2 * 48.4)}])
+
+	def test_rate_with_no_earlier_stock_ignores_later_entries(self):
+		from erpnext.stock.doctype.delivery_note.test_delivery_note import create_delivery_note
+
+		item = make_item(properties={"valuation_method": "Moving Average", "valuation_rate": 50}).name
+		company = "_Test Company with perpetual inventory"
+		warehouse = "Stores - TCP1"
+		make_stock_entry(
+			item_code=item,
+			target=warehouse,
+			qty=5,
+			rate=300,
+			company=company,
+			posting_date=add_days(today(), -1),
+		)
+
+		dn_return = create_delivery_note(
+			item_code=item,
+			qty=-3,
+			rate=500,
+			company=company,
+			warehouse=warehouse,
+			is_return=1,
+			cost_center="Main - TCP1",
+			expense_account="Cost of Goods Sold - TCP1",
+			posting_date=add_days(today(), -3),
+		)
+		self.assertSLEs(dn_return, [{"stock_value_difference": 150}])
+
+		make_stock_entry(item_code=item, target=warehouse, qty=5, rate=1000, company=company)
+		frappe.get_doc(
+			{
+				"doctype": "Repost Item Valuation",
+				"based_on": "Item and Warehouse",
+				"item_code": item,
+				"warehouse": warehouse,
+				"company": company,
+				"posting_date": add_days(today(), -7),
+				"posting_time": "00:00:00",
+			}
+		).submit()
+
+		self.assertSLEs(dn_return, [{"stock_value_difference": 150}])
+
+	def test_undated_rate_lookup_reads_the_latest_entry(self):
+		from erpnext.stock.utils import _get_incoming_rate
+
+		item = make_item(properties={"valuation_method": "FIFO", "valuation_rate": 50}).name
+		company = "_Test Company with perpetual inventory"
+		make_stock_entry(item_code=item, target="Stores - TCP1", qty=5, rate=300, company=company)
+
+		rate = _get_incoming_rate(
+			{"item_code": item, "warehouse": "Stores - TCP1", "qty": 1, "company": company}
+		)
+
+		self.assertEqual(rate, 300)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"allow_negative_stock": 0})
+	def test_bin_after_a_failed_submit_reuses_its_name(self):
+		company = "_Test Company with perpetual inventory"
+		warehouse = "Stores - TCP1"
+		item_a = make_item(properties={"valuation_method": "FIFO"}).name
+		item_b = make_item(properties={"valuation_method": "FIFO"}).name
+
+		make_stock_entry(
+			item_code=item_a,
+			target=warehouse,
+			qty=5,
+			rate=10,
+			company=company,
+			posting_date=add_days(today(), -5),
+		)
+		make_stock_entry(
+			item_code=item_a, source=warehouse, qty=5, company=company, posting_date=add_days(today(), -1)
+		)
+		make_stock_entry(
+			item_code=item_b,
+			target=warehouse,
+			qty=2,
+			rate=10,
+			company=company,
+			posting_date=add_days(today(), -1),
+		)
+
+		frappe.db.savepoint("failed_submit")
+		failed = make_stock_entry(
+			item_code=item_a,
+			source=warehouse,
+			qty=2,
+			company=company,
+			posting_date=add_days(today(), -3),
+			do_not_submit=True,
+		)
+		self.assertRaises(frappe.ValidationError, failed.submit)
+		frappe.db.rollback(save_point="failed_submit")
+
+		with patch.dict(frappe.flags, {"dont_execute_stock_reposts": True}):
+			receipt = make_stock_entry(
+				item_code=item_b,
+				target=warehouse,
+				qty=3,
+				rate=20,
+				company=company,
+				posting_date=add_days(today(), -2),
+			)
+
+		self.assertEqual(receipt.name, failed.name)
+		self.assertEqual(
+			frappe.db.get_value("Bin", {"item_code": item_b, "warehouse": warehouse}, "actual_qty"), 5
+		)
+
+	@patch.dict(frappe.flags, {"dont_execute_stock_reposts": True})
+	def test_transfer_after_cancel_with_pending_repost(self):
+		item, transfer = make_transfer_with_later_receipts("Moving Average")
+		transfer.cancel()
+
+		new_transfer = make_stock_entry(
+			item_code=item, source="Stores - TCP1", target="Work In Progress - TCP1", qty=100
+		)
+
+		self.assertSLEs(
+			new_transfer,
+			[
+				{"warehouse": "Stores - TCP1", "stock_value": 50, "stock_value_difference": -1000},
+				{"warehouse": "Work In Progress - TCP1", "stock_value": 1100, "stock_value_difference": 1000},
+			],
+		)
+		self.assertFalse(frappe.get_all("GL Entry", {"voucher_no": new_transfer.name, "is_cancelled": 0}))
+
+	@patch.dict(frappe.flags, {"dont_execute_stock_reposts": True})
+	def test_fifo_transfer_after_cancel_with_pending_repost(self):
+		item, transfer = make_transfer_with_later_receipts("FIFO")
+		transfer.cancel()
+
+		new_transfer = make_stock_entry(
+			item_code=item, source="Stores - TCP1", target="Work In Progress - TCP1", qty=100
+		)
+
+		self.assertSLEs(
+			new_transfer,
+			[
+				{"stock_value_difference": -1000, "valuation_rate": 10, "stock_queue": [[5, 10]]},
+				{"stock_value_difference": 1000, "valuation_rate": 10, "stock_queue": [[110, 10]]},
+			],
+		)
+
+	@patch.dict(frappe.flags, {"dont_execute_stock_reposts": True})
+	def test_issue_after_backdated_receipt_with_pending_repost(self):
+		item = make_item(properties={"valuation_method": "Moving Average"}).name
+		posting_date = add_days(today(), -1)
+		for posting_time, qty, rate in (("06:00:00", 10, 10), ("08:00:00", 10, 10), ("07:00:00", 20, 25)):
+			make_stock_entry(
+				item_code=item,
+				target="Stores - TCP1",
+				qty=qty,
+				rate=rate,
+				posting_date=posting_date,
+				posting_time=posting_time,
+			)
+
+		issue = make_stock_entry(item_code=item, source="Stores - TCP1", qty=40)
+
+		self.assertSLEs(
+			issue, [{"qty_after_transaction": 0, "stock_value": 0, "stock_value_difference": -700}]
+		)
+
+
+def make_transfer_with_later_receipts(valuation_method):
+	item = make_item(properties={"valuation_method": valuation_method}).name
+	posting_date = add_days(today(), -1)
+	make_stock_entry(
+		item_code=item,
+		target="Stores - TCP1",
+		qty=100,
+		rate=10,
+		posting_date=posting_date,
+		posting_time="06:00:00",
+	)
+	transfer = make_stock_entry(
+		item_code=item,
+		source="Stores - TCP1",
+		target="Work In Progress - TCP1",
+		qty=100,
+		posting_date=posting_date,
+		posting_time="07:00:00",
+	)
+	make_stock_entry(
+		item_code=item,
+		target="Stores - TCP1",
+		qty=5,
+		rate=10,
+		posting_date=posting_date,
+		posting_time="08:00:00",
+	)
+	make_stock_entry(
+		item_code=item,
+		target="Work In Progress - TCP1",
+		qty=10,
+		rate=10,
+		posting_date=posting_date,
+		posting_time="09:00:00",
+	)
+
+	return item, transfer
+
 
 def create_repack_entry(**args):
 	args = frappe._dict(args)
