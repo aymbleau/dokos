@@ -539,6 +539,19 @@ class DepreciationScheduleController(StraightLineMethod, WDVMethod):
 		return fy_start_date, fy_end_date
 
 
+def get_elapsed_months(from_date, to_date, frequency: int) -> float:
+	"""Months from from_date to to_date: whole periods counted back from to_date, plus the first
+	partial period as a fraction of its days, as the pro-rata first row is computed."""
+	from_date, period_end = getdate(from_date), getdate(add_days(to_date, 1))
+	periods = 0
+	while getdate(add_months(period_end, -frequency * (periods + 1))) >= from_date:
+		periods += 1
+
+	partial_period_end = add_months(period_end, -frequency * periods)
+	partial_period_days = date_diff(partial_period_end, add_months(partial_period_end, -frequency))
+	return (periods + date_diff(partial_period_end, from_date) / partial_period_days) * frequency
+
+
 def get_default_shift_name() -> str:
 	shift_name = frappe.get_cached_value("Asset Shift Factor", {"default": 1}, "shift_name")
 	if not shift_name:

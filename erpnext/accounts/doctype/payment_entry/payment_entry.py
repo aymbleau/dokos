@@ -4133,10 +4133,7 @@ def make_payment_order(source_name: str, target_doc: str | Document | None = Non
 				"doctype": "Payment Order",
 				"validation": {"docstatus": ["=", 1]},
 				# keep the company of an existing order; references are validated against it
-				# @dokos: Payment Order has its own status field
-				"field_no_map": ["naming_series", "status", "company"]
-				if target_doc
-				else ["naming_series", "status"],
+				"field_no_map": ["naming_series", "company"] if target_doc else ["naming_series"],
 			}
 		},
 		target_doc,

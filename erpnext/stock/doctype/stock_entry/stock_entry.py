@@ -695,9 +695,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def on_cancel(self):
 		self.validate_asset_repair_is_cancelled()
-		if self.purpose_cls and hasattr(self.purpose_cls, "on_cancel"):
-			self.purpose_cls(self).on_cancel()
-
 		self.delink_asset_repair_sabb()
 		self.validate_closed_subcontracting_order()
 		self.update_subcontracting_order_status()

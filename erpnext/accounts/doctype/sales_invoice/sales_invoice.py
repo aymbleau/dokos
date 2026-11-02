@@ -66,9 +66,6 @@ from erpnext.stock.utils import get_bin_qty_map
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
-if TYPE_CHECKING:
-	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
-
 NO_EXPIRY_DATE = "9999-12-31"
 
 
@@ -613,7 +610,8 @@ class SalesInvoice(SellingController):
 
 		self.split_asset_based_on_sale_qty()
 
-		self.process_asset_depreciation()
+		if not self.is_return:
+			self.process_asset_depreciation()
 		self.set_asset_disposal_values()
 
 		# this sequence because outstanding may get -ve

@@ -34,6 +34,20 @@ class DuplicateCostCenterAllocation(frappe.ValidationError):
 
 
 class CostCenterAllocation(Document):
+	# begin: auto-generated types
+	# This code is auto-generated. Do not modify anything in this block.
+
+	from typing import TYPE_CHECKING
+
+	if TYPE_CHECKING:
+		from frappe.types import DF
+
+		from erpnext.accounts.doctype.cost_center_allocation_percentage.cost_center_allocation_percentage import (
+			CostCenterAllocationPercentage,
+		)
+
+
+class CostCenterAllocation(Document):
 	def __init__(self, *args, **kwargs):
 		super(CostCenterAllocation, self).__init__(*args, **kwargs)
 		self._skip_from_date_validation = False
@@ -196,14 +210,6 @@ class CostCenterAllocation(Document):
 		]
 
 		for d in self.allocation_percentages:
-			if frappe.get_cached_value("Cost Center", d.cost_center, "company") != self.company:
-				frappe.throw(
-					_("Row {0}: Cost Center {1} does not belong to Company {2}").format(
-						d.idx, d.cost_center, self.company
-					),
-					InvalidChildCostCenter,
-				)
-
 			if d.cost_center in main_cost_centers:
 				frappe.throw(
 					_(

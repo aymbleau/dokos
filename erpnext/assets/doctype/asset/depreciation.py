@@ -618,6 +618,7 @@ def get_gl_entries_on_asset_regain(
 		accumulated_depr_amount,
 		disposal_account,
 		value_after_depreciation,
+		gross_asset_value,
 	) = get_asset_details(asset, finance_book, disposal_values)
 
 	gl_entries = [
@@ -677,6 +678,7 @@ def get_gl_entries_on_asset_disposal(
 		accumulated_depr_amount,
 		disposal_account,
 		value_after_depreciation,
+		gross_asset_value,
 	) = get_asset_details(asset, finance_book, disposal_values)
 
 	gl_entries = [
@@ -723,7 +725,10 @@ def get_gl_entries_on_asset_disposal(
 def get_asset_details(asset, finance_book=None, disposal_values: dict | None = None):
 	disposal_values = disposal_values or get_asset_disposal_values(asset, finance_book)
 	value_after_depreciation = flt(disposal_values["value_after_depreciation"])
-	accumulated_depr_amount = flt(disposal_values["gross_asset_value"]) - value_after_depreciation
+	gross_asset_value = flt(disposal_values["gross_asset_value"])
+	accumulated_depr_amount = flt(
+		gross_asset_value - flt(value_after_depreciation), asset.precision("net_purchase_amount")
+	)
 
 	fixed_asset_account, accumulated_depr_account, _ = get_depreciation_accounts(
 		asset.asset_category, asset.company
@@ -741,6 +746,18 @@ def get_asset_details(asset, finance_book=None, disposal_values: dict | None = N
 		value_after_depreciation,
 		gross_asset_value,
 	)
+
+
+def get_value_adjustment_amount(asset, finance_book: str | None = None) -> float:
+	"""Net Asset Value Adjustments, kept on the asset so that a split shares them."""
+	if not asset.calculate_depreciation:
+		return flt(asset.value_adjustment_amount)
+
+	row = next(
+		(row for row in asset.get("finance_books") if not finance_book or row.finance_book == finance_book),
+		None,
+	)
+	return flt(row.value_adjustment_amount) if row else 0.0
 
 
 def get_asset_disposal_values(asset, finance_book: str | None = None) -> dict:
@@ -771,14 +788,6 @@ def get_value_adjustment_amount(asset, finance_book: str | None = None) -> float
 		None,
 	)
 	return flt(row.value_adjustment_amount) if row else 0.0
-
-
-def get_asset_disposal_values(asset, finance_book: str | None = None) -> dict:
-	"""Current value after depreciation and gross value of the asset, used to post its disposal."""
-	return {
-		"value_after_depreciation": asset.get_value_after_depreciation(finance_book),
-		"gross_asset_value": asset.net_purchase_amount,
-	}
 
 
 def get_depreciation_accounts(asset_category, company):
@@ -868,6 +877,15 @@ def get_value_after_depreciation_on_disposal_date(
 	disposal_date: DateTimeLikeObject,
 	finance_book: str | None = None,
 ):
+	frappe.has_permission("Asset", "read", asset, throw=True)
+	return calculate_value_after_depreciation_on_disposal_date(asset, disposal_date, finance_book)
+
+
+def calculate_value_after_depreciation_on_disposal_date(
+	asset: str,
+	disposal_date: str,
+	finance_book: str | None = None,
+) -> float:
 	frappe.has_permission("Asset", "read", asset, throw=True)
 	return calculate_value_after_depreciation_on_disposal_date(asset, disposal_date, finance_book)
 
