@@ -150,6 +150,119 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			currencies["129 - Loss"] = "EUR"
 			pcv_module.PeriodClosingVoucher.check_closing_account_currency(doc)
 
+	def test_pcv_validates_loss_closing_account(self):
+		"""@dokos: closing_account_head_loss gets the same account checks as closing_account_head.
+
+		Upstream #62468 rewrote ``check_closing_account_type`` into ``check_closing_account``
+		(root type, company, group, disabled, frozen) for the main account only. The -Xtheirs
+		port dropped the dokos root-type check on the loss account (compte 129), so a period
+		could close a loss onto an income account. Behavioural assert: with a valid main
+		account, an invalid loss account must still be refused."""
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.period_closing_voucher import (
+			period_closing_voucher as pcv_module,
+		)
+
+		company = "_Test Dokos FEC Co"
+		valid = frappe._dict(root_type="Equity", company=company, is_group=0, disabled=0)
+		accounts = {"120 - Result": valid, "129 - Loss": frappe._dict(valid, root_type="Income")}
+		doc = frappe.new_doc("Period Closing Voucher")
+		doc.update(
+			{
+				"company": company,
+				"closing_account_head": "120 - Result",
+				"closing_account_head_loss": "129 - Loss",
+			}
+		)
+
+		def get_account(doctype, name, *args, **kwargs):
+			return accounts[name]
+
+		with patch.object(pcv_module.frappe, "get_cached_value", side_effect=get_account), patch.object(
+			pcv_module, "validate_frozen_account"
+		):
+			with self.assertRaisesRegex(
+				frappe.ValidationError,
+				"Closing Account \\(Loss\\)",
+				msg="@dokos: Period Closing Voucher no longer validates closing_account_head_loss",
+			):
+				doc.check_closing_account()
+
+			for bad in ({"company": "Other Co"}, {"is_group": 1}, {"disabled": 1}):
+				accounts["129 - Loss"] = frappe._dict(valid, **bad)
+				with self.assertRaises(frappe.ValidationError, msg=f"loss account not refused for {bad}"):
+					doc.check_closing_account()
+
+			accounts["129 - Loss"] = valid
+			doc.check_closing_account()
+
+	def test_reverse_gl_entries_drop_the_vat_declaration_stamp(self):
+		"""@dokos: a reversal GL entry never inherits the original's ``vat_declaration``.
+
+		``make_reverse_gl_entries`` deep-copies the original row, so without the reset the
+		reversal carries the stamp and the next VAT declaration never sees it. When an Accounts
+		Manager forces the cancellation of a declared voucher
+		(``frappe.flags.allow_declared_vat_cancellation``), the reversal is booked live and
+		dated today so the next declaration regularises it. The upstream #62468 port resolved
+		a conflict on that loop to the upstream side and dropped the whole block."""
+		from unittest.mock import patch
+
+		from frappe.utils import getdate
+
+		from erpnext.accounts import general_ledger
+		from erpnext.regional.doctype.france_tax_declaration_preparation import (
+			france_tax_declaration_preparation as declaration_module,
+		)
+
+		def reverse(forced):
+			original = frappe._dict(
+				name="GLE-DOKOS-GUARD",
+				voucher_type="Journal Entry",
+				voucher_no="JV-DOKOS-GUARD",
+				company="_Test Company",
+				posting_date="2025-03-10",
+				debit=0,
+				credit=200,
+				debit_in_account_currency=0,
+				credit_in_account_currency=200,
+				remarks="guard",
+				accounting_journal="VT",
+				vat_declaration="VAT-DECL-0001",
+			)
+			made = []
+			with (
+				patch.object(declaration_module, "check_vat_declaration_before_cancel"),
+				patch.object(general_ledger, "validate_accounting_period"),
+				patch.object(general_ledger, "check_freezing_date"),
+				patch.object(general_ledger, "validate_against_pcv"),
+				patch.object(general_ledger, "get_accounting_number", return_value="AEN-GUARD"),
+				patch.object(general_ledger, "make_entry", side_effect=lambda gle, *a, **k: made.append(gle)),
+			):
+				frappe.flags.allow_declared_vat_cancellation = forced
+				try:
+					general_ledger.make_reverse_gl_entries(
+						gl_entries=[original], cancel_payment_ledger_entries=False
+					)
+				finally:
+					frappe.flags.allow_declared_vat_cancellation = False
+			self.assertEqual(len(made), 1)
+			return made[0]
+
+		reversal = reverse(forced=False)
+		self.assertIsNone(
+			reversal["vat_declaration"],
+			"@dokos: the reversal GL entry inherits the original's vat_declaration stamp",
+		)
+		self.assertEqual(reversal["is_cancelled"], 1)
+
+		forced = reverse(forced=True)
+		self.assertIsNone(forced["vat_declaration"])
+		self.assertEqual(forced["is_cancelled"], 0, "@dokos: a forced reversal must be booked live")
+		self.assertEqual(
+			getdate(forced["posting_date"]), getdate(), "@dokos: a forced reversal is dated today"
+		)
+
 	def test_pcv_keeps_the_loss_closing_account_field(self):
 		"""@dokos: Period Closing Voucher keeps ``closing_account_head_loss`` in its schema.
 

@@ -972,6 +972,12 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - PCV keeps the closing_account_head_loss field in its JSON (FEC 120/129 routing);
   PR #60170 resolved a field_order conflict with -Xtheirs and replaced it with
   stock_value_difference while the controller still read it  -> HERE (TestDokosFranceRegional)
+- PCV validates closing_account_head_loss like closing_account_head (root type, company,
+  group, disabled, frozen); the PR #62468 port rewrote check_closing_account_type with
+  -Xtheirs and dropped the loss-account check         -> HERE (TestDokosFranceRegional)
+- make_reverse_gl_entries clears vat_declaration on the reversal and books a forced
+  (allow_declared_vat_cancellation) reversal live and dated today; the PR #62468 port
+  resolved the loop conflict with -Xtheirs and dropped it -> HERE (TestDokosFranceRegional)
 - Chart of accounts import deletes the company's Suspense VAT Accounts rows before its
   accounts (Dynamic Links block delete_doc); the PR #62150 port (MR !13911) dropped the
   @dokos delete                                               -> HERE (TestDokosFranceRegional)

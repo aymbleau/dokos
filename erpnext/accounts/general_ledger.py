@@ -912,7 +912,7 @@ def make_reverse_gl_entries(
 				new_gle["is_cancelled"] = 0
 				new_gle["posting_date"] = getdate()
 
-			if new_gle["debit"] or new_gle["credit"]:
+			if any([debit, credit, debit_in_account_currency, credit_in_account_currency]):
 				make_entry(new_gle, adv_adj, "Yes", from_reversal=True)
 
 
