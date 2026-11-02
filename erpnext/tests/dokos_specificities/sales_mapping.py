@@ -218,6 +218,38 @@ class TestDokosDeliveryNoteInvoiceKeepsSalesOrderCost(ERPNextTestSuite):
 		self._assert_same_cost(so_row, si_row)
 
 
+class TestDokosGrossProfitUsesUnitCostPrice(ERPNextTestSuite):
+	"""@dokos: ``SellingController.set_gross_profit`` subtracts the rule-derived ``unit_cost_price``.
+
+	The cost of a row follows its ``gross_profit_calculation_rule`` (Manual, Supplier Cost
+	Price, Activity Cost, ...). Upstream subtracts the bare ``valuation_rate``. The port of
+	PR #63122 (MR !14296) resolved its conflict with -Xtheirs and brought that back, so a
+	Manual cost was ignored on save and the line margin disagreed with the form.
+	"""
+
+	def test_manual_cost_price_drives_gross_profit(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(item_code="_Test Item", qty=2, rate=50, do_not_save=True)
+		so.conversion_rate = 2
+		row = so.items[0]
+		row.update(
+			{
+				"gross_profit_calculation_rule": "Manual",
+				"base_unit_cost_price": 37,
+				"valuation_rate": 10,
+				"stock_uom_rate": 50,
+				"stock_qty": 2,
+			}
+		)
+
+		so.set_gross_profit()
+
+		# (50 x 2 company-currency rate - 37 manual cost) x 2, never the valuation rate of 10
+		self.assertEqual(row.unit_cost_price, 37)
+		self.assertEqual(row.gross_profit, 126)
+
+
 class TestDokosSalesBankAccount(ERPNextTestSuite):
 	"""@dokos (#633): Sales Order and Sales Invoice carry the company bank account to print.
 
