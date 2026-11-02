@@ -431,7 +431,8 @@ class POSInvoice(SalesInvoice):
 		if not rows:
 			return
 
-		bundle_items = get_active_bundle_items({d.item_code for d in rows})
+		# @dokos: check the bundle version selected on the row, not only the active one
+		bundle_items = get_row_bundle_items(rows)
 		required_qty = get_required_stock_qty(rows, bundle_items)
 		available_qty, reserved_stock_keys = get_available_stock_qty(required_qty)
 		items = get_stock_item_details({item_code for item_code, warehouse in required_qty})
@@ -442,10 +443,8 @@ class POSInvoice(SalesInvoice):
 		}
 
 		for d in rows:
-			if d.item_code in bundle_items:
-				self.validate_bundle_stock(
-					d, bundle_items[d.item_code], required_qty, available_qty, keys_to_check
-				)
+			if d.idx in bundle_items:  # @dokos: keyed by row, two rows may pin different versions
+				self.validate_bundle_stock(d, bundle_items[d.idx], required_qty, available_qty, keys_to_check)
 			elif (d.item_code, d.warehouse) in keys_to_check:
 				self.validate_item_stock(d, required_qty, available_qty)
 
@@ -870,6 +869,38 @@ class POSInvoice(SalesInvoice):
 
 				return pay_req
 
+			if pay.type == "Bank" and self.is_sumup_payment(pay):  # @dokos
+				if pay.amount <= 0:  # @dokos
+					frappe.throw(_("Payment amount cannot be less than or equal to 0"))  # @dokos
+
+				customer: Customer = frappe.db.get_value(
+					"Customer", self.customer, ["mobile_no", "email_id"], as_dict=True
+				)  # type: ignore # @dokos
+				if not customer.email_id:
+					frappe.throw(_("Please add an email address for this customer"))
+
+				pay_req: PaymentRequest | None = self.get_existing_payment_request(pay)  # type: ignore # @dokos
+				if not pay_req:  # @dokos
+					pay_req: PaymentRequest = self.get_new_payment_request(
+						pay, recipient=customer.email_id
+					)  # @dokos
+					pay_req.insert(ignore_permissions=True)  # @dokos
+					pay_req.submit()  # @dokos
+
+				from payments.payment_gateways.doctype.sumup_settings.sumup_settings import (
+					get_sumup_app_link,  # @dokos
+				)
+
+				return get_sumup_app_link(  # @dokos
+					total=pay_req.grand_total,
+					currency=self.currency,
+					title=pay_req.subject,
+					reference_name=pay_req.name,
+					reference_doctype=pay_req.doctype,
+					mobile_no=customer.mobile_no,
+					email=customer.email_id,
+				)
+
 	def validate_payments_to_collect(self, payments):
 		allowed_modes = frappe.get_all(
 			"POS Payment Method", filters={"parent": self.pos_profile}, pluck="mode_of_payment"
@@ -886,7 +917,7 @@ class POSInvoice(SalesInvoice):
 					)
 				)
 
-	def get_new_payment_request(self, mop):
+	def get_new_payment_request(self, mop, recipient=None):  # @dokos: recipient = phone or SumUp email
 		payment_gateway_account = frappe.db.get_value(
 			"Payment Gateway Account",
 			{
@@ -1047,8 +1078,8 @@ def get_stock_availability(item_code: str | None, warehouse: str, product_bundle
 			return 0, is_stock_item, False
 
 
-def get_bundle_availability(bundle_item_code, warehouse):
-	product_bundle = frappe.get_doc("Product Bundle", get_active_product_bundle(bundle_item_code))
+def get_bundle_availability(bundle_item_code, warehouse, *, product_bundle_name=""):
+	product_bundle = get_product_bundle(bundle_item_code, product_bundle_name=product_bundle_name)  # @dokos
 
 	bundle_bin_qty = 1000000
 	for item in product_bundle.items:
@@ -1120,25 +1151,18 @@ def get_pos_reserved_qty_from_table(child_table, qty_column, item_codes, warehou
 	).run(as_dict=True)
 
 
-def get_active_bundle_items(item_codes):
-	bundle = frappe.qb.DocType("Product Bundle")
-	bundle_item = frappe.qb.DocType("Product Bundle Item")
-	rows = (
-		frappe.qb.from_(bundle)
-		.join(bundle_item)
-		.on(bundle_item.parent == bundle.name)
-		.select(bundle.new_item_code, bundle_item.item_code, bundle_item.qty)
-		.where(
-			bundle.new_item_code.isin(list(item_codes))
-			& (bundle.is_active == 1)
-			& (bundle.docstatus == 1)
-			& (bundle.disabled == 0)
-		)
-	).run(as_dict=True)
-
-	bundle_items = defaultdict(list)
+def get_row_bundle_items(rows):  # @dokos
+	# @dokos: Product Bundles are versioned; a row pinned to a superseded version
+	# (row.product_bundle) must be checked against that version's components.
+	# get_product_bundle falls back to the active version. Keyed by row idx.
+	bundle_items, bundles = {}, {}
 	for row in rows:
-		bundle_items[row.new_item_code].append(row)
+		key = (row.item_code, row.get("product_bundle") or "")
+		if key not in bundles:
+			bundle = get_product_bundle(row.item_code, product_bundle_name=key[1])
+			bundles[key] = list(bundle.items) if bundle else None
+		if bundles[key]:
+			bundle_items[row.idx] = bundles[key]
 
 	return bundle_items
 
@@ -1146,7 +1170,9 @@ def get_active_bundle_items(item_codes):
 def get_required_stock_qty(rows, bundle_items):
 	required_qty = defaultdict(float)
 	for row in rows:
-		for component in bundle_items.get(row.item_code) or [frappe._dict(item_code=row.item_code, qty=1)]:
+		for component in bundle_items.get(row.idx) or [
+			frappe._dict(item_code=row.item_code, qty=1)
+		]:  # @dokos
 			required_qty[(component.item_code, row.warehouse)] += flt(component.qty) * flt(row.stock_qty)
 
 	return required_qty
