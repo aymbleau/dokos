@@ -535,6 +535,13 @@ class TestDokosPaymentRequestGatewayPort(ERPNextTestSuite):
 	  desk user can call directly; dokos escalates in ``on_payment_authorized`` only.
 	"""
 
+	def tearDown(self):
+		# create_payment_entry sets these global flags and never resets them. Without this reset,
+		# the next tests of the run skip their permission checks.
+		frappe.flags.ignore_permissions = False
+		frappe.flags.ignore_account_permission = False
+		super().tearDown()
+
 	def _invoice_request(self):
 		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
