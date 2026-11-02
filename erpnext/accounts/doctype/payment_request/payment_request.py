@@ -1217,7 +1217,8 @@ class PaymentRequest(Document):
 			self.db_set("status", "Failed", commit=True)
 
 		if not reference_no:
-			self.db_set("transaction_reference", reference_no, commit=True)
+			# @dokos: no commit in tests, it would pin the test's data for the next tests
+			self.db_set("transaction_reference", reference_no, commit=not frappe.in_test)
 
 		if curr_status in ("Pending", "Paid"):
 			self.register_default_payment_method()
