@@ -14,10 +14,6 @@ class TestPromotionalScheme(ERPNextTestSuite):
 		if frappe.db.exists("Promotional Scheme", "_Test Scheme"):
 			frappe.delete_doc("Promotional Scheme", "_Test Scheme")
 
-	def tearDown(self):
-		if frappe.db.exists("Promotional Scheme", "_Test Scheme"):
-			frappe.delete_doc("Promotional Scheme", "_Test Scheme")
-
 	def test_promotional_scheme(self):
 		ps = make_promotional_scheme(applicable_for="Customer", customer="_Test Customer")
 		price_rules = frappe.get_all(
