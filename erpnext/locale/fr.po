@@ -95246,3 +95246,172 @@ msgstr "Le format d'impression {0} existe déjà et n'a pas pu être identifié 
 #: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.py
 msgid "Print Format Conflict"
 msgstr "Conflit de format d'impression"
+
+#: erpnext/public/js/setup_wizard.js:30
+msgid "A little about you"
+msgstr "Un peu à votre sujet"
+
+#: erpnext/public/js/setup_wizard.js:32
+msgid "A few quick questions so we can set things up the way you work."
+msgstr "Quelques questions rapides pour que nous puissions configurer le système selon votre façon de travailler."
+
+#: erpnext/public/js/setup_wizard.js:36
+msgid "What kind of work do you do?"
+msgstr "Quel type de travail exercez-vous ?"
+
+#: erpnext/public/js/setup_wizard.js:59
+msgid "Who are you setting this up for?"
+msgstr "Pour qui configurez-vous cela ?"
+
+#: erpnext/public/js/setup_wizard.js:70
+msgid "How big is the team?"
+msgstr "Quelle est la taille de votre équipe ?"
+
+#: erpnext/public/js/setup_wizard.js:83
+msgid "What do you use today?"
+msgstr "Qu'utilisez-vous aujourd'hui ?"
+
+#: erpnext/public/js/setup_wizard.js:103
+msgid "Select the modules that you plan to implement"
+msgstr "Sélectionnez les modules que vous prévoyez de mettre en œuvre"
+
+#: erpnext/public/js/setup_wizard.js:41 erpnext/public/js/setup_wizard.js:108
+msgctxt "Setup wizard: industry"
+msgid "Manufacturing"
+msgstr "Industrie"
+
+#: erpnext/public/js/setup_wizard.js:42
+msgid "Retail"
+msgstr "Commerce de détail"
+
+#: erpnext/public/js/setup_wizard.js:43
+msgid "Wholesale / Distribution"
+msgstr "Commerce de gros / Distribution"
+
+#: erpnext/public/js/setup_wizard.js:44
+msgid "E-commerce"
+msgstr "E-commerce"
+
+#: erpnext/public/js/setup_wizard.js:45
+msgid "Services / Consulting"
+msgstr "Services / Conseil"
+
+#: erpnext/public/js/setup_wizard.js:46
+msgid "Construction / Real Estate"
+msgstr "Construction / Immobilier"
+
+#: erpnext/public/js/setup_wizard.js:47
+msgid "Technology / Software"
+msgstr "Technologie / Logiciel"
+
+#: erpnext/public/js/setup_wizard.js:48
+msgid "Healthcare"
+msgstr "Santé"
+
+#: erpnext/public/js/setup_wizard.js:51
+msgid "Food & Beverage"
+msgstr "Agroalimentaire / Restauration"
+
+#: erpnext/public/js/setup_wizard.js:63
+msgid "My own business"
+msgstr "Ma propre entreprise"
+
+#: erpnext/public/js/setup_wizard.js:64
+msgid "A company I work for"
+msgstr "L'entreprise pour laquelle je travaille"
+
+#: erpnext/public/js/setup_wizard.js:65
+msgid "A client I'm consulting for"
+msgstr "Un client que je conseille"
+
+#: erpnext/public/js/setup_wizard.js:74
+msgid "1–10"
+msgstr "1–10"
+
+#: erpnext/public/js/setup_wizard.js:75
+msgid "11–50"
+msgstr "11–50"
+
+#: erpnext/public/js/setup_wizard.js:76
+msgid "51–200"
+msgstr "51–200"
+
+#: erpnext/public/js/setup_wizard.js:77
+msgid "201–1,000"
+msgstr "201–1 000"
+
+#: erpnext/public/js/setup_wizard.js:78
+msgid "1,000+"
+msgstr "1 000+"
+
+#: erpnext/public/js/setup_wizard.js:96
+msgid "Excel / Spreadsheets"
+msgstr "Excel / Tableurs"
+
+#: erpnext/public/js/setup_wizard.js:97
+msgid "Nothing yet - starting fresh"
+msgstr "Rien pour l'instant, je pars de zéro"
+
+#: erpnext/public/js/setup_wizard.js:134
+msgid "Set up your company"
+msgstr "Configurez votre société"
+
+#: erpnext/public/js/setup_wizard.js:135
+msgid "We'll use these to create your company and its accounts."
+msgstr "Nous utiliserons ces informations pour créer votre société et ses comptes."
+
+#: erpnext/public/js/setup_wizard.js:148
+msgid "A short code added to account names, like Cash - AC."
+msgstr "Un code court ajouté au nom des comptes, par exemple Caisse - AC."
+
+#: erpnext/public/js/setup_wizard.js:162
+msgid "The standard chart for your country works for most businesses."
+msgstr "Le plan comptable standard de votre pays convient à la plupart des entreprises."
+
+#: erpnext/public/js/setup_wizard.js:190
+msgid "Please pick a company name other than Company."
+msgstr "Veuillez choisir un autre nom de société que « Company »."
+
+#: erpnext/public/js/setup_wizard.js:210
+msgid "Please enter a valid date for when your financial year begins."
+msgstr "Veuillez saisir une date de début d'exercice fiscal valide."
+
+#: erpnext/public/js/setup_wizard.js:299
+msgid "Company Abbreviation cannot have more than {0} characters"
+msgstr "L'abréviation de la société ne peut pas dépasser {0} caractères"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:15
+msgid "Setting up the basics"
+msgstr "Mise en place de l'essentiel"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:16 erpnext/setup/setup_wizard/setup_wizard.py:17
+msgid "We couldn't set up the basics"
+msgstr "Nous n'avons pas pu mettre en place l'essentiel"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:20
+msgid "Creating your company"
+msgstr "Création de votre société"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:21 erpnext/setup/setup_wizard/setup_wizard.py:22
+msgid "We couldn't create your company"
+msgstr "Nous n'avons pas pu créer votre société"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:25
+msgid "Applying recommended settings"
+msgstr "Application des paramètres recommandés"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:26 erpnext/setup/setup_wizard/setup_wizard.py:31
+msgid "We couldn't apply the recommended settings"
+msgstr "Nous n'avons pas pu appliquer les paramètres recommandés"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:36
+msgid "Personalizing your setup"
+msgstr "Personnalisation de votre configuration"
+
+#: erpnext/setup/setup_wizard/setup_wizard.py:37 erpnext/setup/setup_wizard/setup_wizard.py:42
+msgid "We couldn't personalize your setup"
+msgstr "Nous n'avons pas pu personnaliser votre configuration"
+
+#: erpnext/hooks.py:26
+msgid "Let's give your business a home."
+msgstr "Installons votre entreprise."
