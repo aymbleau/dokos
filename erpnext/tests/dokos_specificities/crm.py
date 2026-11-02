@@ -288,6 +288,28 @@ class TestDokosCrmActivitiesTemplateEscaping(ERPNextTestSuite):
 		)
 
 
+class TestDokosCrmNotesTemplate(ERPNextTestSuite):
+	"""@dokos: erpnext/public/js/templates/crm_notes.html shows each note's author and date
+	once, with one set of edit/delete buttons.
+
+	The icons port (PR #56864) replaced the author/date block with a second copy of the
+	buttons. The date-format port (PR #62639, MR !14297) resolved its conflict with -Xtheirs
+	and appended a stale copy of the row tail, which closed the loop twice."""
+
+	def _read(self) -> str:
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "public/js/templates/crm_notes.html")
+		with open(path) as f:
+			return f.read()
+
+	def test_note_row_is_not_duplicated(self):
+		content = self._read()
+		self.assertEqual(content.count("edit-note-btn"), 1, "note buttons duplicated — botched merge")
+		self.assertEqual(content.count("{{ notes[i].note }}"), 1, "note body duplicated — botched merge")
+		self.assertIn("frappe.datetime.str_to_user(notes[i].added_on)", content, "note date dropped")
+
+
 class TestDokosTodaysEventReopensViaEventLinks(ERPNextTestSuite):
 	"""@dokos: ``crm.utils.open_leads_opportunities_based_on_todays_event`` (daily scheduler)
 	finds the Lead/Opportunity of today's open Events through Dodock's Dynamic Link rows, so
