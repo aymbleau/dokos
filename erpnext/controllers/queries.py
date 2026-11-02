@@ -409,6 +409,8 @@ def bom(
 	conditions = []
 	fields = get_fields(doctype, ["name", "item"])
 
+	# @dokos: format() only injects field names and permission conditions; search values are bound params.
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
 	return frappe.db.sql(
 		"""select {fields}
 		from `tabBOM`
@@ -422,7 +424,7 @@ def bom(
 		limit %(page_len)s offset %(start)s""".format(
 			fields=", ".join(fields),
 			fcond=get_filters_cond(doctype, filters, conditions).replace("%", "%%"),
-			mcond=get_match_cond(doctype).replace("%", "%%"),
+			mcond=get_match_cond(doctype),
 			key=searchfield,
 		),
 		{
