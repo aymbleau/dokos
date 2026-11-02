@@ -11,13 +11,20 @@ app_home = "/desk/home"
 develop_version = "6.x.x-develop"
 required_apps = ["payments"]
 
+
+def N_(msg: str) -> str:
+	"""Mark a string for translation extraction without translating it (@dokos)."""
+	return msg
+
+
 add_to_apps_screen = [
 	{
 		"name": app_name,
 		"logo": "/assets/erpnext/images/dokos_logo.svg",  # @dokos: dokos logo, not erpnext-logo.svg
 		"title": app_title,
 		"route": app_home,
-		"setup_wizard_text": "Let's give your business a home.",
+		# @dokos: marked for extraction; frappe.apps.get_apps translates it
+		"setup_wizard_text": N_("Let's give your business a home."),
 		"has_permission": "erpnext.check_app_permission",
 		"sequence_id": 1,
 	}
