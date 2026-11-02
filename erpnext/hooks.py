@@ -1,3 +1,5 @@
+from frappe import N_
+
 app_name = "erpnext"
 app_title = "Dokos"
 app_publisher = "Dokos SAS"
@@ -19,7 +21,8 @@ add_to_apps_screen = [
 		"logo": "/assets/erpnext/images/dokos_logo.svg",  # @dokos: erpnext-logo.svg does not exist in this fork
 		"title": app_title,
 		"route": app_home,
-		"setup_wizard_text": "Let's give your business a home.",
+		# @dokos: marked for extraction; frappe.apps.get_apps translates it
+		"setup_wizard_text": N_("Let's give your business a home."),
 		"has_permission": "erpnext.check_app_permission",
 		"sequence_id": 1,
 	}
