@@ -373,6 +373,9 @@ Manufacturing / shop floor
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
 - DN packing bundle list keyed by new_item_code (multi-bundle) -> HERE (TestDokosProductBundle)
+- POS Settings refuses an invoice type other than Sales Invoice outside tests ("use of POS
+  Invoices is prohibited in Dokos"), before the upstream checks (dokos!14265)
+                                                            -> HERE (TestDokosPOSSettingsInvoiceTypeProhibited)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - POS Invoice validates serial/batch on EVERY item row, not only the last one (the -Xtheirs
   port of upstream PR #61103 deleted the test while removing a neighbouring teardown; the
@@ -1507,6 +1510,7 @@ from erpnext.tests.dokos_specificities.pos import (
 	TestDokosPOSCustomerEmailValidation,
 	TestDokosPOSEmptyUOMItemPrice,
 	TestDokosPOSInvoicePaymentRequestAndBundleVersion,
+	TestDokosPOSSettingsInvoiceTypeProhibited,
 	TestDokosSalesInvoiceUnreconciledAmount,
 )
 from erpnext.tests.dokos_specificities.postgres_ports import (
@@ -1699,6 +1703,7 @@ __all__ = [
 	"TestDokosPOSCustomerEmailValidation",
 	"TestDokosPOSEmptyUOMItemPrice",
 	"TestDokosPOSInvoicePaymentRequestAndBundleVersion",
+	"TestDokosPOSSettingsInvoiceTypeProhibited",
 	"TestDokosSalesInvoiceUnreconciledAmount",
 	"TestDokosPackageJsonIntegrity",
 	"TestDokosPartyFormPanels",

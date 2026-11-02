@@ -227,3 +227,20 @@ class TestDokosPOSInvoicePaymentRequestAndBundleVersion(ERPNextTestSuite):
 
 		get_bundle.assert_called_once_with("_Test Dokos Bundle", product_bundle_name="_Test Dokos Bundle-1")
 		self.assertEqual(available, 4)
+
+
+class TestDokosPOSSettingsInvoiceTypeProhibited(ERPNextTestSuite):
+	"""@dokos: POSSettings.validate_invoice_type refuses any invoice type other than Sales
+	Invoice outside tests ("Due to legal requirements, the use of POS Invoices is prohibited in
+	Dokos"). The check must run first, before the upstream opening-entry and unconsolidated
+	POS Invoice checks. Port ft-pr-62495 (dokos!14265) added a new branch to this same method,
+	so a later port that re-imports the upstream method would drop the block silently."""
+
+	def test_switching_to_pos_invoice_is_refused_outside_tests(self):
+		from unittest.mock import patch
+
+		settings = frappe.get_doc("POS Settings")
+		settings.invoice_type = "POS Invoice"
+		with patch.object(frappe, "in_test", False):
+			with self.assertRaisesRegex(frappe.ValidationError, "prohibited in Dokos"):
+				settings.validate_invoice_type()
