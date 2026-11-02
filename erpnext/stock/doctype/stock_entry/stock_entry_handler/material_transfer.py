@@ -389,10 +389,14 @@ class MaterialTransferForManufactureStockEntry(BaseMaterialTransferStockEntry):
 		if not wo:
 			return
 
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
 		pending_by_item = {}
 		for r in wo.required_items:
 			pending_by_item[r.item_code] = (
-				pending_by_item.get(r.item_code, 0.0) + flt(r.required_qty) - flt(r.transferred_qty)
+				pending_by_item.get(r.item_code, 0.0)
+				+ get_allowed_transfer_qty(r.required_qty)
+				- flt(r.transferred_qty)
 			)
 
 		transfer_by_item = {}

@@ -924,6 +924,13 @@ Item link search index (upstream PR #59350 port, MR !13015)
   queued Items as candidates or a new Item is missing from link search until
   the queue drains                                                            -> HERE (TestDokosItemSearchIndexPort)
 
+Transfer extra materials percentage in Work Order requests (upstream PR #63256 port, MR !14309)
+- upstream patches StockEntry._validate_no_excess_transfer; on v5-dev it lives in
+  stock_entry_handler/material_transfer.py. The -Xtheirs port pasted the hunks into
+  unrelated StockEntry methods (module did not compile) and left the handler without
+  the allowance, so a Material Request issued within the percentage failed on the
+  Stock Entry                                                                 -> HERE (TestDokosPort63256)
+
 Subcontracting template BOM for variants (upstream PR #63049 port, MR !14150)
 - -Xtheirs took upstream's signatures in queries.py: item_query lost the fork's
   `filters=None` default (Item search index backport) and `bom` lost its type
@@ -13634,3 +13641,35 @@ class TestDokosTestSuiteClearsPinnedDate(ERPNextTestSuite):
 			self.assertIsNone(frappe.flags.current_date)
 		finally:
 			frappe.flags.current_date = None
+
+
+class TestDokosPort63256(ERPNextTestSuite):
+	"""@dokos: the excess-transfer check lives in the per-purpose stock entry handler
+	(upstream #63256 patched StockEntry, MR !14309)."""
+
+	@ERPNextTestSuite.change_settings(
+		"Manufacturing Settings",
+		{"transfer_extra_materials_percentage": 10, "backflush_raw_materials_based_on": "BOM"},
+	)
+	def test_excess_transfer_honours_extra_materials_percentage(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.material_transfer import (
+			MaterialTransferForManufactureStockEntry,
+		)
+
+		work_order = frappe.new_doc("Work Order")
+		work_order.append("required_items", {"item_code": "_Test Item", "required_qty": 10})
+
+		stock_entry = frappe.new_doc("Stock Entry")
+		stock_entry.work_order = "Test Work Order"
+		stock_entry.append(
+			"items",
+			{"item_code": "_Test Item", "s_warehouse": "_Test Warehouse - _TC", "qty": 11, "uom": "Nos"},
+		)
+
+		handler = MaterialTransferForManufactureStockEntry(stock_entry)
+		handler._wo_doc = work_order
+		handler._validate_no_excess_transfer()
+
+		stock_entry.items[0].qty = 11.5
+		with self.assertRaises(frappe.ValidationError):
+			handler._validate_no_excess_transfer()
