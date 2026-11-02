@@ -894,9 +894,8 @@
    "label": "Edit Tax Withholding Entries"
   },
   {
-   "fieldname": "auto_repeat_section",
-   "fieldtype": "Section Break",
-   "label": "Auto Repeat"
+   "fieldname": "subscription_section",
+   "fieldtype": "Section Break"
   },
   {
    "default": "0",
