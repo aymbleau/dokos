@@ -641,6 +641,9 @@ Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clo
 - crm_activities keeps its dokos layout (task/event history sections)      -> HERE (TestDokosCrmActivitiesTemplateEscaping)
 - crm_activities name (PR #58273) and subject (PR #58286) interpolations escaped via
   frappe.utils.escape_html                                                -> HERE (TestDokosCrmActivitiesTemplateEscaping)
+- crm_activities takes the PR #62639 date formats on the dokos layout (header <!-- @dokos -->)
+- crm_notes shows author + date once, one set of buttons (PR #56864 / PR #62639 clobbers)
+                                                                          -> HERE (TestDokosCrmNotesTemplate)
 - POS returned-serial lookup case-folds serial_no (since PR #59049 via SerialBatchIdentity's
   Postgres Lower() key)                                          -> HERE (TestDokosPostgresQueryParity)
 - lead_conversion_time guards empty first-contact result       -> HERE (TestDokosPostgresQueryParity)
@@ -1432,6 +1435,7 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosContactUsDefaultSubject,
 	TestDokosContractGetContractTemplate,
 	TestDokosCrmActivitiesTemplateEscaping,
+	TestDokosCrmNotesTemplate,
 	TestDokosLinkOpenEventsUsesReference,
 	TestDokosOpportunityItemDetails,
 	TestDokosOpportunityStatusFallback,

@@ -9,12 +9,27 @@
 	</div>
 	<div class="all-notes">
 		{% if (notes.length) { %}
-		{% for(var i=0, l=notes.length; i<l; i++) { %} <div class="comment-content p-3 row" name="{{ notes[i].name }}">
-			<div class="mb-2 head col-xs-3">
-				{% if (notes[i].added_by && notes[i].added_on) %}
-				<div class="row">
-					<div class="col-xs-2">
-						{{ frappe.avatar(notes[i].added_by) }}
+			{% for(var i=0, l=notes.length; i<l; i++) { %}
+				<div class="comment-content p-3 row" name="{{ notes[i].name }}">
+					<div class="mb-2 head col-xs-3">
+						{% if (notes[i].added_by && notes[i].added_on) %}
+						<div class="row">
+							<div class="col-xs-2">
+								{{ frappe.avatar(notes[i].added_by) }}
+							</div>
+							<div class="col-xs-10">
+								<div class="mr-2 title font-weight-bold ellipsis" title="{{ strip_html(notes[i].added_by) }}">
+									{{ strip_html(notes[i].added_by) }}
+								</div>
+								<div class="time small text-muted">
+									{{ frappe.datetime.str_to_user(notes[i].added_on) }}
+								</div>
+							</div>
+						</div>
+						{% } %}
+					</div>
+					<div class="content col-xs-8">
+						{{ notes[i].note }}
 					</div>
 					<div class="col-xs-1 text-right">
 						<span class="edit-note-btn btn btn-link">
@@ -26,30 +41,12 @@
 					</div>
 				</div>
 				{% } %}
-			</div>
-			<div class="content col-xs-8">
-				{{ notes[i].note }}
-			</div>
-			<div class="col-xs-1 text-right">
-				<span class="edit-note-btn btn btn-link">
-					<svg class="icon icon-sm">
-						<use xlink:href="#icon-edit"></use>
-					</svg>
-				</span>
-				<span class="delete-note-btn  btn btn-link pl-2">
-					<svg class="icon icon-xs">
-						<use xlink:href="#icon-delete"></use>
-					</svg>
-				</span>
-			</div>
+		{% } else { %}
+		<div class="no-activity text-muted pt-6">
+			{{ __("No Notes") }}
+		</div>
+		{% } %}
 	</div>
-	{% } %}
-	{% } else { %}
-	<div class="no-activity text-muted pt-6">
-		{{ __("No Notes") }}
-	</div>
-	{% } %}
-</div>
 </div>
 
 <style>
