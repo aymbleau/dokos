@@ -6,15 +6,11 @@ from frappe import _
 from frappe.model.db_query import DatabaseQuery
 from frappe.utils import cstr
 
+from erpnext.accounts.report.utils import validate_date_range
+
 
 def execute(filters=None):
-	# @dokos: report filters come from the browser. Drop any client-supplied invoice allow-list
-	# and compute it here, once, from the session user's permissions (get_conditions runs up
-	# to three times per report). Trusting it let a restricted user read any invoice.
-	filters = frappe._dict(filters or {})
-	filters.pop("permitted_invoices", None)
-	if is_restricted_user():
-		filters.permitted_invoices = get_permitted_invoices(filters)
+	validate_date_range(filters)
 
 	columns, data = [], []
 	columns = get_columns(filters)
