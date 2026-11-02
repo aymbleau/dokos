@@ -117,6 +117,150 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self.get_payment_request_base_url = GET_PAYMENT_REQUEST_BASE_URL_MOCK  # @dokos
 		self._get_payment_gateway_controller = GET_PAYMENT_GATEWAY_CONTROLLER_MOCK
 
+	def test_request_payment_flow_creates_and_submits(self):
+		# @dokos: the "Request Payment" drawer one-step flow (create + submit + email).
+		si = create_sales_invoice()
+		self.send_email.reset_mock()
+
+		result = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			subject="Pay invoice now",
+			message="<p>Please settle your invoice.</p>",
+			send_email=1,
+		)
+
+		pr = frappe.get_doc("Payment Request", result["name"])
+		self.assertEqual(pr.docstatus, 1)
+		self.assertEqual(pr.status, "Requested")
+		self.assertEqual(pr.subject, "Pay invoice now")
+		self.assertTrue(pr.payment_url)
+		# the live payment link is guaranteed appended to the email body
+		self.assertIn(pr.payment_url, pr.message)
+		self.assertTrue(self.send_email.called)
+
+	def test_request_payment_without_sending_mutes_email(self):
+		# @dokos: "Create without Sending" submits the request but never emails.
+		si = create_sales_invoice()
+		self.send_email.reset_mock()
+
+		result = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+
+		pr = frappe.get_doc("Payment Request", result["name"])
+		self.assertEqual(pr.docstatus, 1)
+		self.assertTrue(pr.mute_email)
+		self.assertFalse(self.send_email.called)
+
+	def test_get_payment_request_context_returns_latest(self):
+		# @dokos: single round-trip powering the drawer + lifecycle section.
+		si = create_sales_invoice()
+		create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+
+		ctx = get_payment_request_context("Sales Invoice", si.name)
+		self.assertTrue(ctx["eligible"])
+		self.assertEqual(ctx["reference_doctype"], "Sales Invoice")
+		self.assertGreaterEqual(len(ctx["payment_requests"]), 1)
+		self.assertEqual(ctx["payment_requests"][0]["status"], "Requested")
+
+	def _seed_payment_session(self, payment_request, states, **fields):  # @dokos
+		"""Build a Payment Session Log against a Payment Request, walked through ``states``.
+
+		Transitions are driven through the real state machine so the log lines the timeline
+		reads back are exactly the ones production would produce.
+		"""
+		session = frappe.new_doc("Payment Session Log")
+		session.reference_doctype = "Payment Request"
+		session.reference_docname = payment_request
+		session.flow_type = "Checkout"
+		session.payment_gateway = fields.pop("payment_gateway", "_Test Gateway")
+		session.amount = fields.pop("amount", 1000)
+		session.currency = fields.pop("currency", "INR")
+		for fieldname, value in fields.items():
+			setattr(session, fieldname, value)
+		session.insert(ignore_permissions=True)
+		for state in states:
+			session.transition(state)
+		return session
+
+	def test_get_payment_request_context_surfaces_paid_session(self):  # @dokos
+		# The payment-collection timeline is rendered entirely from this payload; assert the
+		# gateway-agnostic shape the frontend depends on for a settled attempt.
+		si = create_sales_invoice()
+		pr = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+		session = self._seed_payment_session(
+			pr["name"],
+			["Initiated", "Processing", "Paid"],
+			gateway_charge_id="ch_test_123",
+			gateway_reference="cs_test_should_be_ignored",
+		)
+
+		ctx = get_payment_request_context("Sales Invoice", si.name)
+		self.assertIsInstance(ctx["payment_sessions"], list)
+
+		surfaced = next(s for s in ctx["payment_sessions"] if s["name"] == session.name)
+		self.assertEqual(surfaced["status"], "Paid")
+		self.assertTrue(surfaced["terminal"])
+		self.assertIsNone(surfaced["error_message"])
+		self.assertIsNone(surfaced["reconciliation_issue"])
+		# gateway_charge_id wins over gateway_reference for the copyable charge reference.
+		self.assertEqual(surfaced["reference"], "ch_test_123")
+		self.assertIn("payment_entry", surfaced)
+
+		self.assertEqual(
+			[event["to_status"] for event in surfaced["events"]],
+			["Initiated", "Processing", "Paid"],
+		)
+
+	def test_get_payment_request_context_humanizes_error_and_escalation(self):  # @dokos
+		# A failed attempt must surface a readable message (pulled from the gateway's own error
+		# JSON) and its linked reconciliation issue, so the user can act without opening the log.
+		si = create_sales_invoice()
+		pr = create_and_submit_payment_request(
+			reference_doctype="Sales Invoice",
+			reference_name=si.name,
+			recipient_id="hello@dokos.io",
+			send_email=0,
+		)
+		session = self._seed_payment_session(
+			pr["name"],
+			["Initiated", "Error"],
+			escalated=1,
+			gateway_reference="cs_test_456",
+			error=json.dumps({"message": "Your card was declined."}),
+		)
+		issue = frappe.get_doc(
+			{
+				"doctype": "Payment Reconciliation Issue",
+				"payment_session_log": session.name,
+				"issue_type": "Unconfirmed Payment",
+				"status": "Open",
+			}
+		).insert(ignore_permissions=True)
+
+		ctx = get_payment_request_context("Sales Invoice", si.name)
+		surfaced = next(s for s in ctx["payment_sessions"] if s["name"] == session.name)
+		self.assertEqual(surfaced["status"], "Error")
+		self.assertEqual(surfaced["error_message"], "Your card was declined.")
+		self.assertEqual(surfaced["reconciliation_issue"], issue.name)
+		# With no charge id, the reference falls back to the gateway session reference.
+		self.assertEqual(surfaced["reference"], "cs_test_456")
+
 	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
 	)
@@ -1920,10 +2064,8 @@ class TestPaymentRequest(ERPNextTestSuite):
 			payment_gateway_account="_Test Gateway - INR - _TC",
 		)
 
-		pr.run_method("on_payment_authorized", "Pending")
-		pr.reload()
-		self.assertEqual(pr.status, "Requested")
-
+		# @dokos: a "Pending" callback moves the request to Pending and commits, so it is not
+		# replayed here (the commit would pin this test's data)
 		pr.run_method("on_payment_authorized", "Completed")
 		pr.reload()
 		self.assertEqual(pr.status, "Paid")
@@ -2156,6 +2298,60 @@ def make_portal_user(email, customer):
 	customer_doc.append("portal_users", {"user": user})
 	customer_doc.save()
 	return user
+
+
+class TestPaymentRequestRecipient(ERPNextTestSuite):
+	"""@dokos: who receives the payment link when the user gives no recipient."""
+
+	def setUp(self):
+		self.staff = create_user("pr-recipient-staff@example.com", "Accounts User")
+		self.portal_user = create_user("pr-recipient-portal@example.com", "Customer")
+		self.assertEqual(self.staff.user_type, "System User")
+		self.assertEqual(self.portal_user.user_type, "Website User")
+		self.customer = "_Test Customer"
+		frappe.db.set_value("Customer", self.customer, "email_id", None)
+
+	def _ref_doc(self, owner, contact_email=None):
+		return frappe._dict(customer=self.customer, owner=owner, contact_email=contact_email)
+
+	def _recipient(self, ref_doc):
+		return get_default_recipient(ref_doc, "Customer", self.customer)
+
+	def test_staff_owner_never_receives_the_link(self):
+		self.assertIsNone(self._recipient(self._ref_doc(self.staff.name)))
+
+	def test_party_email_comes_before_the_owner(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), "billing@example.com")
+
+	def test_contact_email_comes_first(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		ref_doc = self._ref_doc(self.staff.name, contact_email="contact@example.com")
+		self.assertEqual(self._recipient(ref_doc), "contact@example.com")
+
+	def test_portal_owner_receives_the_link(self):
+		self.assertEqual(self._recipient(self._ref_doc(self.portal_user.name)), self.portal_user.email)
+
+	def test_paying_portal_user_receives_the_link(self):
+		frappe.db.set_value("Customer", self.customer, "email_id", "billing@example.com")
+		frappe.set_user(self.portal_user.name)
+		try:
+			recipient = self._recipient(self._ref_doc(self.staff.name))
+		finally:
+			frappe.set_user("Administrator")
+		self.assertEqual(recipient, self.portal_user.email)
+
+	def test_invoice_made_by_staff_is_not_sent_to_its_owner(self):
+		si = create_sales_invoice(do_not_submit=True)
+		si.contact_person = None
+		si.contact_email = None
+		si.submit()
+		si.db_set("owner", self.staff.name)
+
+		pr = make_payment_request(dt="Sales Invoice", dn=si.name, mute_email=1, return_doc=1)
+
+		self.assertNotEqual(pr.email_to, self.staff.name)
+		self.assertFalse(pr.email_to)
 
 
 def get_payment_schedules_json(doc):

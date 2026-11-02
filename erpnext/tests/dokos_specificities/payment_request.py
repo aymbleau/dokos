@@ -520,3 +520,77 @@ class TestDokosPortalPaymentPort(ERPNextTestSuite):
 			make_payment_request(
 				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
 			)
+
+
+class TestDokosPaymentRequestGatewayPort(ERPNextTestSuite):
+	"""@dokos: the port of upstream #62474 (Payment Request bug review fixes) keeps the fork paths.
+
+	The port pasted upstream's ``set_as_paid`` and ``on_payment_authorized`` and the upstream
+	request builder over the dokos versions, and dropped the module helpers behind them:
+
+	- ``set_as_paid`` lost ``reference_no`` (whitelisted desk action; reuses the Payment Entry
+	  of a known gateway reference, registers the gateway customer);
+	- a Sales Order request no longer invoiced by default;
+	- the escalation to Administrator for gateway callbacks sat in ``set_as_paid``, which a
+	  desk user can call directly; dokos escalates in ``on_payment_authorized`` only.
+	"""
+
+	def _invoice_request(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(qty=1, rate=1000)
+		return make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+		)
+
+	def test_set_as_paid_reuses_the_entry_of_a_known_reference(self):
+		from unittest.mock import patch
+
+		pr = self._invoice_request()
+
+		# a controller without get_transaction_fees: no gateway fee lookup
+		with patch(
+			"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
+			return_value=object(),
+		):
+			first = pr.set_as_paid(reference_no="DOKOS-GATEWAY-REF")
+			second = pr.set_as_paid(reference_no="DOKOS-GATEWAY-REF")
+
+		self.assertEqual(first.name, second.name)
+		self.assertEqual(frappe.db.count("Payment Entry", {"reference_no": "DOKOS-GATEWAY-REF"}), 1)
+
+	def test_sales_order_request_invoices_by_default(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(qty=1, rate=1000)
+		pr = make_payment_request(dt="Sales Order", dn=so.name, mute_email=1, return_doc=1)
+
+		self.assertTrue(pr.make_sales_invoice)
+
+	def test_only_the_gateway_callback_runs_as_administrator(self):
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		pr = self._invoice_request()
+		users = []
+
+		def record_user(*args, **kwargs):
+			users.append(frappe.session.user)
+
+		with patch.object(PaymentRequest, "create_payment_entry", side_effect=record_user):
+			with self.set_user("test@example.com"):
+				pr.set_as_paid()
+			pr.db_set("status", "Requested")
+			with self.set_user("Guest"):
+				pr.run_method("on_payment_authorized", "Completed")
+				self.assertEqual(frappe.session.user, "Guest")
+
+		self.assertEqual(users, ["test@example.com", "Administrator"])
