@@ -167,6 +167,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		terms.save()
 		invoice.before_print(frappe._dict())
 		self.assertFalse(invoice.terms)
+		invoice.reload()  # @dokos: name_after_submit renamed the invoice at submit
 		invoice.cancel()
 		invoice.before_print(frappe._dict())
 		self.assertFalse(invoice.terms)
