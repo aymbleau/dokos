@@ -117,13 +117,6 @@
     "height": 16
    },
    {
-    "shape": "Band",
-    "finish": "Heat",
-    "z": 104,
-    "radius": 54,
-    "height": 16
-   },
-   {
     "shape": "Box",
     "finish": "Dark",
     "z": 170,
@@ -273,63 +266,36 @@
    {
     "shape": "Box",
     "finish": "Plate",
-    "x": -33,
+    "x": -30,
     "z": 8,
-    "width": 7,
+    "width": 9,
     "depth": 56,
     "height": 82
    },
    {
     "shape": "Box",
     "finish": "Plate",
-    "x": -22,
+    "x": -10,
     "z": 8,
-    "width": 7,
+    "width": 9,
     "depth": 56,
     "height": 82
    },
    {
     "shape": "Box",
     "finish": "Plate",
-    "x": -11,
+    "x": 10,
     "z": 8,
-    "width": 7,
+    "width": 9,
     "depth": 56,
     "height": 82
    },
    {
     "shape": "Box",
     "finish": "Plate",
-    "x": 0,
+    "x": 30,
     "z": 8,
-    "width": 7,
-    "depth": 56,
-    "height": 82
-   },
-   {
-    "shape": "Box",
-    "finish": "Plate",
-    "x": 11,
-    "z": 8,
-    "width": 7,
-    "depth": 56,
-    "height": 82
-   },
-   {
-    "shape": "Box",
-    "finish": "Plate",
-    "x": 22,
-    "z": 8,
-    "width": 7,
-    "depth": 56,
-    "height": 82
-   },
-   {
-    "shape": "Box",
-    "finish": "Plate",
-    "x": 33,
-    "z": 8,
-    "width": 7,
+    "width": 9,
     "depth": 56,
     "height": 82
    },
