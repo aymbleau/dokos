@@ -512,6 +512,8 @@ Regional / France (VAT on payments — TVA sur encaissements)
 - PCV validates the currency of closing_account_head_loss too (FEC 120/129 routing,
   commit 6100f9107f); PR #57811 pasted before_submit over the tail of
   check_closing_account_currency and ate it, untagged   -> HERE (TestDokosFranceRegional)
+- PCV loss account retains equity/liability validation and period-date endpoint type hints
+                                                        -> HERE (TestDokosFranceRegional)
 - Plan Comptable Associatif falls back to the PCG VAT templates (taxes_setup) -> HERE (TestDokosFranceRegional)
 - Address.tax_category fetched from Country.default_tax_category, restored after the v16
   migrate_address_contact_custom_fields patch drops it        -> HERE (TestDokosFranceRegional)
@@ -4581,6 +4583,26 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			# and it must stay silent when both accounts are in the company currency
 			currencies["129 - Loss"] = "EUR"
 			pcv_module.PeriodClosingVoucher.check_closing_account_currency(doc)
+
+	def test_pcv_validates_loss_closing_account_type(self):
+		from erpnext.accounts.doctype.period_closing_voucher import period_closing_voucher as pcv
+
+		doc = frappe._dict(company="Company", closing_account_head="120", closing_account_head_loss="129")
+		account = frappe._dict(root_type="Equity", company="Company", is_group=0, disabled=0)
+		with (
+			patch.object(pcv.frappe, "get_cached_value", side_effect=[account, "Expense"]),
+			patch.object(pcv, "validate_frozen_account"),
+			self.assertRaises(frappe.ValidationError),
+		):
+			pcv.PeriodClosingVoucher.check_closing_account(doc)
+
+	def test_pcv_period_dates_endpoint_retains_type_hints(self):
+		from erpnext.accounts.doctype.period_closing_voucher.period_closing_voucher import (
+			get_period_start_end_date,
+		)
+
+		self.assertEqual(inspect.signature(get_period_start_end_date).parameters["fiscal_year"].annotation, str)
+		self.assertEqual(inspect.signature(get_period_start_end_date).parameters["company"].annotation, str)
 
 	def test_address_tax_category_keeps_its_country_fetch(self):
 		"""@dokos: Address.tax_category is fetched from Country.default_tax_category (France setup).
