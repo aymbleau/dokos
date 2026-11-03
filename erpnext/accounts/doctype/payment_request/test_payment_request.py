@@ -1119,9 +1119,11 @@ class TestPaymentRequest(ERPNextTestSuite):
 			patch.object(
 				frappe,
 				"get_system_settings",
-				side_effect=lambda k: 1
-				if k == "use_number_format_from_currency"
-				else frappe.db.get_single_value("System Settings", k),
+				side_effect=lambda k: (
+					1
+					if k == "use_number_format_from_currency"
+					else frappe.db.get_single_value("System Settings", k)
+				),
 			),
 			patch.object(pr_module, "get_company_currency", return_value="JPY"),
 			patch.object(
@@ -1688,8 +1690,14 @@ class TestPaymentRequest(ERPNextTestSuite):
 				mute_email=1,
 				submit_doc=1,
 			)
-			# @dokos: no Shopping Cart assertion here. v5 waives the permission gate for every
-			# Shopping Cart call (no portal-ownership check yet: develop 58390d40027)
+			self.assertRaises(
+				frappe.PermissionError,
+				make_payment_request,
+				dt="Sales Order",
+				dn=so.name,
+				submit_doc=1,
+				order_type="Shopping Cart",
+			)
 
 		self.assertEqual(frappe.db.get_value("Payment Request", existing_pr.name, "status"), "Requested")
 
@@ -1815,7 +1823,9 @@ class TestPaymentRequest(ERPNextTestSuite):
 		so.save()
 		so.submit()
 
-		frappe.set_user(self._get_portal_user())
+		portal_user = self._get_portal_user()
+		link_portal_user_to_customer(portal_user, so.customer)  # @dokos: the payer must own the order
+		frappe.set_user(portal_user)
 		try:
 			pr = make_payment_request(
 				dt="Sales Order",
@@ -3305,3 +3315,12 @@ def make_shopping_cart_order(customer, rate=1000):
 	so.save()
 	so.submit()
 	return so
+
+
+def link_portal_user_to_customer(user: str, customer: str):
+	"""@dokos: make `user` a portal user of `customer`, as a webshop signup does."""
+	frappe.get_doc("User", user).add_roles("Customer")
+	customer_doc = frappe.get_doc("Customer", customer)
+	if not any(row.user == user for row in customer_doc.get("portal_users", [])):
+		customer_doc.append("portal_users", {"user": user})
+		customer_doc.save(ignore_permissions=True)

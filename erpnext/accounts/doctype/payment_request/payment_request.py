@@ -1415,6 +1415,19 @@ def make_payment_request(**args: Any):
 	return _make_payment_request(**args)
 
 
+def is_portal_payer(ref_doc) -> bool:  # @dokos
+	"""Whether the session user is a portal (website) user allowed to see `ref_doc` on the portal.
+
+	Desk users are never portal payers: they pay through their own Payment Request permissions.
+	"""
+	from frappe.utils.user import is_website_user
+
+	from erpnext.controllers.website_list_for_contact import has_website_permission
+
+	user = frappe.session.user
+	return bool(is_website_user(user) and has_website_permission(ref_doc, "read", user))
+
+
 def get_default_recipient(ref_doc, party_type: str | None = None, party: str | None = None) -> str | None:
 	"""@dokos: email address a payment link goes to when the user gives none.
 
@@ -1554,9 +1567,13 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 				grand_total = validate_and_calculate_grand_total(grand_total, existing_payment_request_amount)
 			else:
 				# If PR's are processed, cancel all of them.
-				# @dokos: this branch only runs for the Shopping Cart checkout, whose portal payer has no
-				# cancel permission on Payment Request (it is waived from the creation gate above)
-				cancel_old_payment_requests(ref_doc.doctype, ref_doc.name, ignore_permissions=True)
+				# @dokos: a portal payer has no cancel permission on Payment Request; only the customer
+				# who owns the order is waived, anyone else needs their own rights
+				cancel_old_payment_requests(
+					ref_doc.doctype,
+					ref_doc.name,
+					ignore_permissions=ignore_permissions or is_portal_payer(ref_doc),
+				)
 		elif not selected_payment_schedules:
 			grand_total = validate_and_calculate_grand_total(grand_total, existing_payment_request_amount)
 	draft_payment_request = frappe.db.get_value(
@@ -1674,9 +1691,10 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 			if pr.get("__unsaved"):
 				pr.insert(ignore_permissions=True)
 			# desk users need their own submit permission
-			# @dokos: the callers waived from the creation gate above (Shopping Cart checkout, server-side
-			# ignore_permissions billing) are waived here too, or a portal checkout could not submit
-			pr.flags.ignore_permissions = ignore_permissions or args.order_type == "Shopping Cart"  # @dokos
+			# @dokos: server-side billing (ignore_permissions) and the portal customer who owns the
+			# order are waived, or a portal checkout could not submit. The request's order_type alone
+			# is not trusted: any user can send "Shopping Cart".
+			pr.flags.ignore_permissions = ignore_permissions or is_portal_payer(ref_doc)  # @dokos
 			pr.submit()
 
 	if args.order_type == "Shopping Cart" and not args.return_doc:
