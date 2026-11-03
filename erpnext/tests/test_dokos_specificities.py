@@ -586,6 +586,11 @@ Update Items dialog (accounts_controller.set_order_defaults)
   is_warehouse_required_for_new_child_item and dropped both the `# @dokos` marker and the
   is_stock_item condition                                                    -> HERE
   (TestDokosNonStockItemWarehouseOnUpdateItems)
+- the margin/discount derivation of a changed row lives only in
+  update_child_item_rate_and_discount and covers every parent doctype (upstream #63176);
+  the port of PR#63181 (!14326) pasted upstream's inline copy into update_child_qty_rate
+                                                                             -> HERE
+  (TestDokosUpdateItemsMarginHelper)
 
 Item form layout (upstream ERPNext renders is_sales_item / is_purchase_item INSIDE the Sales /
 Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
@@ -8551,6 +8556,36 @@ class TestDokosNonStockItemWarehouseOnUpdateItems(ERPNextTestSuite):
 		so.reload()
 		self.assertEqual(so.get("items")[-1].item_code, service_item)
 		self.assertFalse(so.get("items")[-1].warehouse)
+
+
+class TestDokosUpdateItemsMarginHelper(ERPNextTestSuite):
+	"""@dokos: v5-dev extracted the rate/margin/discount step of ``update_child_qty_rate`` into
+	``update_child_item_rate_and_discount``. Upstream keeps it inline, so a port that touches
+	it (PR#63181, !14326) pastes a second inline copy instead of changing the helper.
+	"""
+
+	def test_quotation_row_gets_discount_from_helper(self):
+		from erpnext.controllers.accounts_controller import update_child_item_rate_and_discount
+
+		child_item = frappe.new_doc("Quotation Item")
+		child_item.update({"item_code": "_Test Item", "qty": 1, "rate": 100, "price_list_rate": 100})
+
+		update_child_item_rate_and_discount("Quotation", child_item, {"rate": 80, "qty": 1}, False)
+
+		self.assertEqual(child_item.rate, 80)
+		self.assertEqual(child_item.rate_with_margin, 100)
+		self.assertEqual(child_item.discount_amount, 20)
+
+	def test_update_child_qty_rate_has_no_inline_margin_copy(self):
+		import inspect
+
+		from erpnext.controllers import accounts_controller
+
+		source = inspect.getsource(accounts_controller.update_child_qty_rate)
+		self.assertFalse(
+			"rate_with_margin" in source,
+			"margin/discount belongs in update_child_item_rate_and_discount, not inline",
+		)
 
 
 class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
