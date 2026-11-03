@@ -18,6 +18,8 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
+Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
+
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
   (249db62dbf0); upstream tests/fixtures using it fail Select validation      -> HERE (TestDokosModeOfPaymentTypes)
@@ -13902,3 +13904,44 @@ class TestDokosPort63290(ERPNextTestSuite):
 
 		self.assertIn(PaymentRequest.set_as_paid, frappe.whitelisted)
 		self.assertIn("reference_no", inspect.signature(PaymentRequest.set_as_paid).parameters)
+
+
+class TestDokosAccountRename(FrappeTestCase):
+	"""@dokos: account renames preserve the fork's naming and report settings."""
+
+	def test_account_rename_accepts_report_visibility(self):
+		from types import SimpleNamespace
+
+		from erpnext.accounts.doctype.account.account import update_account_number
+
+		account = SimpleNamespace(company="Co", account_name="Old", account_number="1", check_permission=lambda _: None)
+		module = "erpnext.accounts.doctype.account.account"
+		with (
+			patch(f"{module}._ensure_idle_system"),
+			patch(f"{module}.frappe.get_cached_doc", return_value=account),
+			patch(f"{module}.validate_rename_in_child_company"),
+			patch(f"{module}.set_account_name_and_number") as rename,
+			patch(f"{module}.get_descendants_of", return_value=[]),
+		):
+			update_account_number("old", "New", "2", do_not_show_account_number_in_reports=True)
+		rename.assert_called_once_with(account, "New", "2", True)
+
+	def test_account_rename_preserves_root_type_and_report_fields(self):
+		from types import SimpleNamespace
+
+		from erpnext.accounts.doctype.account.account import set_account_name_and_number
+
+		account = SimpleNamespace(
+			name="old", company="Company", root_type="Asset", validate_account_number=lambda value: None
+		)
+		module = "erpnext.accounts.doctype.account.account"
+		with (
+			patch(f"{module}.frappe.db.set_value") as set_value,
+			patch(f"{module}.get_account_autoname", return_value="new") as autoname,
+			patch(f"{module}.frappe.rename_doc"),
+		):
+			set_account_name_and_number(account, " Name ", " 123 ", True)
+		autoname.assert_called_once_with("123", "Name", "Company", "Asset")
+		values = set_value.call_args.args[2]
+		self.assertEqual(values["title"], "123 - Name")
+		self.assertTrue(values["do_not_show_account_number"])
