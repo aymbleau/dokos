@@ -19,6 +19,7 @@ Coverage catalog — every identified specificity and where it is guarded.
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
+Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
@@ -13945,3 +13946,17 @@ class TestDokosAccountRename(FrappeTestCase):
 		values = set_value.call_args.args[2]
 		self.assertEqual(values["title"], "123 - Name")
 		self.assertTrue(values["do_not_show_account_number"])
+
+
+class TestDokosItemTaxTemplateSide(ERPNextTestSuite):
+	"""@dokos: select templates only for their sales or purchase side."""
+
+	def test_transaction_side_filters_templates(self):
+		from erpnext.stock.get_item_details import get_applicable_item_taxes
+
+		rows = [frappe._dict(item_tax_template=side, valid_from=None) for side in ("Sales", "Purchases", "")]
+		module = "erpnext.stock.get_item_details"
+		with patch(f"{module}.frappe.get_cached_value", side_effect=lambda dt, name, fields: (0, "Co", name)):
+			for doctype, expected in (("Sales Invoice", ["Sales", ""]), ("Purchase Invoice", ["Purchases", ""])):
+				ctx = frappe._dict(doctype=doctype, company="Co", posting_date="2026-01-01")
+				self.assertEqual([row.item_tax_template for row in get_applicable_item_taxes(ctx, rows)], expected)
