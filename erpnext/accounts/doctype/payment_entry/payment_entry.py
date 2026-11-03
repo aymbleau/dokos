@@ -2771,7 +2771,7 @@ def get_negative_outstanding_invoices(
 	voucher_type = "Sales Invoice" if party_type == "Customer" else "Purchase Invoice"
 	account = "debit_to" if voucher_type == "Sales Invoice" else "credit_to"
 	supplier_condition = ""
-	query_values = {"party": party, "party_account": party_account}
+	query_values = {"currency": party_account_currency, "party": party, "party_account": party_account}
 	if voucher_type == "Purchase Invoice":
 		supplier_condition = "and (release_date is null or release_date <= %(today)s)"
 		query_values["today"] = nowdate()
@@ -2788,7 +2788,7 @@ def get_negative_outstanding_invoices(
 			'{voucher_type}' as voucher_type, name as voucher_no, {account} as account,
 			coalesce(nullif({rounded_total_field}, 0), {grand_total_field}) as invoice_amount,
 			outstanding_amount, posting_date,
-			due_date, conversion_rate as exchange_rate, %s as currency
+			due_date, conversion_rate as exchange_rate, %(currency)s as currency
 		from
 			`tab{voucher_type}`
 		where

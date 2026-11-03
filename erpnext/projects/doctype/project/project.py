@@ -13,6 +13,7 @@ from frappe.query_builder.functions import Count, Date, Locate, Lower, Sum, Unix
 from frappe.utils import (
 	add_days,
 	add_years,
+	create_batch,
 	flt,
 	get_datetime,
 	get_link_to_form,
@@ -21,6 +22,7 @@ from frappe.utils import (
 	nowtime,
 	today,
 )
+from frappe.utils.html_utils import sanitize_html
 from frappe.utils.user import is_website_user
 from pypika import Order
 

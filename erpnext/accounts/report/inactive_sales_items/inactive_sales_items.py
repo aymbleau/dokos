@@ -6,6 +6,12 @@ import frappe
 from frappe import _
 from frappe.query_builder.functions import DateDiff
 from frappe.utils import cint, nowdate
+from frappe.utils.nestedset import get_descendants_of
+
+from erpnext.stock.doctype.company_restriction.company_restriction import (
+	get_allowed_companies_condition,
+	get_allowed_masters_condition,
+)
 
 
 def execute(filters=None):
