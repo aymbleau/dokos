@@ -1060,12 +1060,17 @@ def get_applicable_item_taxes(ctx, taxes) -> list:
 	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
 	applicable_taxes = []
 	for tax in taxes:
-		disabled, tax_company = frappe.get_cached_value(
-			"Item Tax Template", tax.item_tax_template, ["disabled", "company"]
+		# @dokos: sales and purchase transactions must not use the other side's template.
+		disabled, tax_company, applicable_for = frappe.get_cached_value(
+			"Item Tax Template", tax.item_tax_template, ["disabled", "company", "applicable_for"]
+		)
+		transaction_type = (
+			"Sales" if ctx.doctype in sales_doctypes else "Purchases" if ctx.doctype in purchase_doctypes else None
 		)
 		if (
 			not disabled
 			and tax_company == ctx["company"]
+			and (not transaction_type or applicable_for in (None, "", transaction_type))
 			and get_item_tax_valid_from(tax) <= validation_date
 			and is_within_valid_range(ctx, tax)
 		):
