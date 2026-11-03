@@ -648,6 +648,7 @@ erpnext.patches.dokos.v5_0.restore_france_address_tax_category_fetch
 erpnext.patches.dokos.v5_0.create_france_intra_eu_item_fields
 # @dokos
 erpnext.patches.dokos.v5_0.create_france_vies_customer_fields
+erpnext.patches.v16_0.restore_in_words_print_defaults
 erpnext.patches.v16_0.apply_selling_settings_section_toggles
 # @dokos
 erpnext.patches.dokos.v5_0.set_project_cost_estimate_from_sales_order
