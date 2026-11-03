@@ -467,7 +467,16 @@ class TestPaymentEntry(ERPNextTestSuite):
 								},
 							)
 							excess_payment.insert()
-							self.assertNotEqual(excess_payment.difference_amount, 0)
+							# @dokos: the exchange gain/loss row is the balancing figure, so it carries
+							# the over-allocation that upstream leaves in difference_amount.
+							exchange_gain_loss = sum(
+								flt(row.amount)
+								for row in excess_payment.deductions
+								if row.is_exchange_gain_loss
+							)
+							self.assertNotEqual(
+								flt(excess_payment.difference_amount + exchange_gain_loss, 2), 0
+							)
 
 							reconciliation = frappe.new_doc("Payment Reconciliation")
 							reconciliation.update(
