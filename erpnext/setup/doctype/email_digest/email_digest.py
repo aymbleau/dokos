@@ -80,11 +80,13 @@ class EmailDigest(Document):
 		original_session = frappe._dict(frappe.session)
 		original_form = frappe.local.form_dict
 		try:
-			frappe.set_user(recipient)
+			# Render only for an eligible recipient, with that user's permissions.
+			frappe.set_user(recipient)  # nosemgrep: frappe-semgrep-rules.rules.security.frappe-setuser
 			if not self.can_receive_financial_cards():
 				return
 			message = self.get_msg_html()
 		finally:
+			# nosemgrep: frappe-semgrep-rules.rules.security.frappe-setuser
 			frappe.set_user(original_session.user)
 			frappe.local.session.update(original_session)
 			frappe.local.form_dict = original_form

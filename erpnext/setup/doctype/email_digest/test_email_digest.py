@@ -505,11 +505,12 @@ class TestEmailDigest(ERPNextTestSuite):
 		digest.future_to_date = today()
 		before = digest.get_pending_quotations()["count"]
 		quotation = make_quotation(transaction_date=add_days(today(), -2), do_not_save=True)
-		quotation.valid_till = add_days(today(), -1)
+		quotation.valid_till = today()
 		quotation.insert()
 		self.assertEqual(digest.get_pending_quotations()["count"], before)
 		quotation.submit()
 		self.assertEqual(digest.get_pending_quotations()["count"], before + 1)
+		frappe.db.set_value("Quotation", quotation.name, "valid_till", add_days(today(), -1))
 		set_expired_status()
 		self.assertEqual(digest.get_pending_quotations()["count"], before)
 
