@@ -1593,6 +1593,13 @@ frappe.ui.form.on("Payment Entry", {
 						frm.set_company_bank_account_based_on_coa = false;
 					});
 				}
+
+				// @dokos: the payment account matches no company bank account, so clear the
+				// stale bank account instead of keeping one tied to another account.
+				if (frm.doc.bank_account) {
+					return frm.set_value("bank_account", "");
+				}
+				// @dokos
 			},
 		});
 	},
