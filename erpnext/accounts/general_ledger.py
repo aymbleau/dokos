@@ -966,6 +966,12 @@ def make_reverse_gl_entries(
 			elif posting_date:
 				new_gle["posting_date"] = posting_date
 
+			# @dokos: reversals are undeclared; forced cancellations must be live and dated today.
+			new_gle["vat_declaration"] = None
+			if frappe.flags.allow_declared_vat_cancellation:
+				new_gle["is_cancelled"] = 0
+				new_gle["posting_date"] = getdate()
+
 			if any([debit, credit, debit_in_account_currency, credit_in_account_currency]):
 				make_entry(new_gle, adv_adj, "Yes")
 
