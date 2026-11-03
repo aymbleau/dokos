@@ -874,7 +874,11 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 			fields=[{"SUM": "debit", "as": "debit"}, {"SUM": "credit", "as": "credit"}],
 		)[0]
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	@unittest.skipUnless(
+		is_immutable_ledger_enabled(),
+		"Immutable ledger is disabled in dokos (is_immutable_ledger_enabled is hardcoded False); "
+		"this upstream test only exercises the immutable-ledger code path.",
+	)  # @dokos: Accounts Settings has no enable_immutable_ledger field on dokos
 	def test_immutable_ledger_cancel_and_reclose_in_legacy_controller(self):
 		self.make_income_entry("2021-03-15", 1000)
 		pcv = self.make_period_closing_voucher(posting_date="2021-12-31")
@@ -954,7 +958,8 @@ class TestPeriodClosingVoucher(ERPNextTestSuite):
 			flt(balance.debit_in_account_currency) - flt(balance.credit_in_account_currency),
 		)
 
-	@ERPNextTestSuite.change_settings("Accounts Settings", {"enable_immutable_ledger": 1})
+	# @dokos: no enable_immutable_ledger setting on dokos; the closing logic under test
+	# does not depend on it, so the test runs with the standard (mutable) ledger.
 	def test_close_foreign_currency_balance_in_legacy_controller(self):
 		account = frappe.get_doc(
 			{

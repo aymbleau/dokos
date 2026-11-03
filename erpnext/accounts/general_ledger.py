@@ -966,7 +966,11 @@ def make_reverse_gl_entries(
 			elif posting_date:
 				new_gle["posting_date"] = posting_date
 
-			# @dokos: reversals are undeclared; forced cancellations must be live and dated today.
+			# @dokos: the reversal was never declared, so it must not inherit the original's
+			# vat_declaration stamp (deepcopy would carry it over and hide the reversal from
+			# the next declaration). When an Accounts Manager forced the cancellation of a
+			# declared voucher, the reversal is also booked LIVE and dated today so the next
+			# declaration picks it up as a regularisation.
 			new_gle["vat_declaration"] = None
 			if frappe.flags.allow_declared_vat_cancellation:
 				new_gle["is_cancelled"] = 0
