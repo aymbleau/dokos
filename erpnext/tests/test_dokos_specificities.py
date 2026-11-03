@@ -1319,6 +1319,11 @@ Payment terms counted from the delivery date (accounts/services/payment_schedule
   ft-pr-59712 (-Xtheirs) deleted the whole block and left the SO/PO calls (AttributeError)
                                                            -> HERE (TestDokosPaymentTermsCountedFromDeliveryDate)
 
+Selling documents keep their own contact (erpnext/controllers/selling_controller.py)
+- set_missing_lead_customer_details calls use_own_contact_details before update_if_missing, so
+  the customer's primary contact does not replace the chosen one (dropped by the -Xtheirs port
+  of PR #61833, MR !14334)                                  -> HERE (TestDokosSellingDocumentKeepsItsOwnContact)
+
 Status updater row filtering (erpnext/controllers/status_updater.py)
 - status_updater entries may carry a `target_dt_condition` so apps that add non-article rows
   (row_type: comment / section title) keep them out of the updater; it must be honoured by
@@ -1427,6 +1432,7 @@ from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentTermsCountedFromDeliveryDate,
 	TestDokosPortalRoleMessageTranslation,
 	TestDokosPortalRowKeepsDocumentDate,
+	TestDokosSellingDocumentKeepsItsOwnContact,
 	TestDokosStatusUpdaterRowCondition,
 )
 from erpnext.tests.dokos_specificities.crm import (

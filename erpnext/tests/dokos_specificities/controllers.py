@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
-"""Dokos regression guards — controllers (portal i18n, status updater).
+"""Dokos regression guards — controllers (portal i18n, own contact, status updater).
 
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
@@ -169,6 +169,43 @@ class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 				inspect.getsource(controller),
 				f"@dokos: {controller.__name__} must follow its delivery dates after submit",
 			)
+
+
+class TestDokosSellingDocumentKeepsItsOwnContact(ERPNextTestSuite):
+	"""@dokos: a selling document naming its own contact is completed from that contact.
+
+	``set_missing_lead_customer_details`` calls ``use_own_contact_details`` (commit 7397743a076)
+	before ``update_if_missing``; otherwise the customer's primary contact and its email
+	replace the contact the user picked. The -Xtheirs port of PR #61833 (MR !14334) replaced
+	the call with the upstream commission lines.
+	"""
+
+	def test_set_missing_details_keeps_the_chosen_contact(self):
+		customer = "_Test Customer"
+		contacts = {}
+		for key, is_primary in (("primary", 1), ("chosen", 0)):
+			contact = frappe.get_doc(
+				{
+					"doctype": "Contact",
+					"first_name": f"_Test Dokos {key} {frappe.generate_hash(length=6)}",
+					"is_primary_contact": is_primary,
+					"email_ids": [
+						{"email_id": f"{frappe.generate_hash(length=8)}@example.com", "is_primary": 1}
+					],
+					"links": [{"link_doctype": "Customer", "link_name": customer}],
+				}
+			).insert()
+			contacts[key] = contact
+		frappe.db.set_value("Customer", customer, "customer_primary_contact", contacts["primary"].name)
+
+		order = frappe.new_doc("Sales Order")
+		order.update(
+			{"company": "_Test Company", "customer": customer, "contact_person": contacts["chosen"].name}
+		)
+		order.set_missing_lead_customer_details()
+
+		self.assertEqual(order.contact_person, contacts["chosen"].name)
+		self.assertEqual(order.contact_email, contacts["chosen"].email_id)
 
 
 class TestDokosStatusUpdaterRowCondition(ERPNextTestSuite):
