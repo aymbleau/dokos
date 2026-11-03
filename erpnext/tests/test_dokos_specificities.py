@@ -470,6 +470,10 @@ Payment Entry extras
 
 - set_exchange_gain_loss() uses the same terms as set_difference_amount(), including the
   unallocated rounding of PR #62984 (MR !14198)        -> HERE (TestDokosExchangeGainLossMirrorsDifference)
+- set_company_bank_account clears bank_account when paid_from/paid_to matches no company
+  Bank Account; the PR #62093 port (MR !14329) dropped the else-branch with -Xtheirs
+                                                            -> inline // @dokos in
+  accounts/doctype/payment_entry/payment_entry.js
 
 Payment Entry get_payment_entry / _get_payment_entry split (upstream #58555 permission checks)
 - the whitelisted get_payment_entry stays a thin wrapper with no ignore_billing_status param;
