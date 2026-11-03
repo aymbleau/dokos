@@ -8,6 +8,7 @@ from frappe import _
 from frappe.query_builder.functions import IfNull, Max, Min, Sum
 from frappe.utils import flt
 from frappe.utils.data import comma_and
+from pypika.terms import ExistsCriterion
 
 from erpnext.stock.doctype.warehouse.warehouse import apply_warehouse_filter
 
@@ -223,7 +224,8 @@ def get_stock_qty_by_item(filters):
 	bin_subquery = frappe.qb.from_(bin).select(bin.item_code, Sum(bin.actual_qty).as_("actual_qty"))
 
 	if filters.get("warehouse"):
-		query = apply_warehouse_filter(query, bin, filters)
+		# @dokos: filter the pre-aggregated bin_subquery -- upstream's `query` does not exist here
+		bin_subquery = apply_warehouse_filter(bin_subquery, bin, filters)
 	else:
 		# @dokos: filter the pre-aggregated bin_subquery -- upstream's `query` does not exist here
 		bin_subquery = bin_subquery.where(
@@ -232,7 +234,7 @@ def get_stock_qty_by_item(filters):
 
 	if filters.get("company"):
 		wh = frappe.qb.DocType("Warehouse")
-		query = query.where(
+		bin_subquery = bin_subquery.where(
 			ExistsCriterion(
 				frappe.qb.from_(wh)
 				.select(wh.name)
@@ -240,7 +242,7 @@ def get_stock_qty_by_item(filters):
 			)
 		)
 
-	return query
+	return bin_subquery.groupby(bin.item_code)  # @dokos
 
 
 def get_permitted_warehouses(bom):

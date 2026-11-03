@@ -367,20 +367,20 @@ class TestDokosBomStockAnalysis(ERPNextTestSuite):
 		# most likely to paste over -- exercise it so an undefined name there cannot stay hidden.
 		from erpnext.manufacturing.report.bom_stock_analysis.bom_stock_analysis import get_bom_data
 
-		# unknown warehouse -> the plain `bin.warehouse = ...` branch
-		self.assertIsInstance(
+		# unknown warehouse -> rejected by the shared apply_warehouse_filter (since PR #58540)
+		with self.assertRaises(frappe.ValidationError):
 			get_bom_data(
 				frappe._dict(bom="__nonexistent_dokos_bom__", warehouse="__nonexistent_dokos_warehouse__")
-			),
-			list,
-		)
+			)
 
-		# real warehouse -> the lft/rgt descendant branch (the one PR #57709 broke)
+		# real warehouse, single and multiselect -> the lft/rgt descendant filter on bin_subquery
+		# (PR #57709 and the -Xtheirs port of PR #58540, MR !14332, both broke this branch)
 		warehouse = frappe.db.get_value("Warehouse", {}, "name")
 		self.assertTrue(warehouse, "a Warehouse is required to cover the lft/rgt branch")
-		self.assertIsInstance(
-			get_bom_data(frappe._dict(bom="__nonexistent_dokos_bom__", warehouse=warehouse)), list
-		)
+		for warehouse_filter in (warehouse, [warehouse]):
+			self.assertIsInstance(
+				get_bom_data(frappe._dict(bom="__nonexistent_dokos_bom__", warehouse=warehouse_filter)), list
+			)
 
 
 class TestDokosPostgresZeroDivisorGuards(ERPNextTestSuite):
