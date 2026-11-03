@@ -648,3 +648,4 @@ erpnext.patches.v16_0.set_lost_on_in_opportunity
 # @dokos: preserve the print-default migration when appending upstream patches.
 erpnext.patches.v16_0.restore_in_words_print_defaults
 erpnext.patches.v16_0.share_assigned_appointments_with_agents
+erpnext.patches.v16_0.set_base_change_amount_on_pos_invoices
