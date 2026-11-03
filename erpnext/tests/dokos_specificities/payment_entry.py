@@ -68,6 +68,25 @@ class TestDokosPaymentEntryPermissionSplit(ERPNextTestSuite):
 		self.assertNotIn("has_permission", internal_source)
 		self.assertNotIn("check_permission", internal_source)
 
+	def test_superseded_dunning_check_runs_before_the_internal_call(self):
+		"""@dokos: upstream #62651 appends its superseded-dunning check to get_payment_entry, which
+		in the fork is a wrapper that returns _get_payment_entry(...). A port placed it after that
+		return, so it never ran. The check must block before the payment entry is built.
+		"""
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		dunning = MagicMock()
+		dunning.get_settled_successor.return_value = "DUNNING-LATER"
+		module = "erpnext.accounts.doctype.payment_entry.payment_entry"
+		with (
+			patch(f"{module}.frappe.has_permission", return_value=True),
+			patch(f"{module}.frappe.get_doc", return_value=dunning),
+			patch(f"{module}._get_payment_entry", return_value="built") as internal,
+		):
+			with self.assertRaises(frappe.ValidationError):
+				payment_entry.get_payment_entry("Dunning", "DUNNING-EARLY")
+			internal.assert_not_called()
+
 
 class TestDokosOutstandingReferencesIgnorePermissions(ERPNextTestSuite):
 	"""@dokos: get_outstanding_reference_documents skips its party read check under
