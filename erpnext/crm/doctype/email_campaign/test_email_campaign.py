@@ -1,6 +1,7 @@
 # Copyright (c) 2019, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import frappe
@@ -8,6 +9,7 @@ from frappe.utils import add_days, getdate, today
 
 from erpnext.crm.doctype.email_campaign.email_campaign import (
 	send_email_to_leads_or_contacts,
+	send_email_to_leads_or_contacts_hourly,
 	set_email_campaign_status,
 )
 from erpnext.tests.utils import ERPNextTestSuite
@@ -205,3 +207,26 @@ class TestEmailCampaign(ERPNextTestSuite):
 		doc.recipient = contact.name
 		doc.insert()
 		self.assertEqual(doc.status, "In Progress")
+
+	# @dokos
+	def send_hourly_campaign_mails(self, recipient_email, at):
+		with (
+			patch("frappe.sendmail") as sendmail,
+			patch(f"{EMAIL_CAMPAIGN_MODULE}.now_datetime", return_value=at),
+		):
+			send_email_to_leads_or_contacts_hourly()
+		return [c.kwargs for c in sendmail.call_args_list if recipient_email in c.kwargs["recipients"]]
+
+	# @dokos
+	def test_hourly_job_sends_a_step_in_the_hour_after_its_send_time(self):
+		lead = self.make_lead()
+		email_campaign = self.make_lead_email_campaign(lead, schedules=[0])
+		campaign = frappe.get_doc("Campaign", email_campaign.campaign_name)
+		campaign.campaign_schedules[0].send_at_time = "09:00:00"
+		campaign.save()
+		nine = datetime.combine(getdate(today()), datetime.min.time()) + timedelta(hours=9)
+
+		self.assertEqual(self.send_hourly_campaign_mails(lead.email_id, nine - timedelta(minutes=5)), [])
+		self.assertEqual(self.send_hourly_campaign_mails(lead.email_id, nine + timedelta(minutes=65)), [])
+		self.assertEqual(len(self.send_hourly_campaign_mails(lead.email_id, nine + timedelta(minutes=5))), 1)
+		self.assertEqual(self.send_hourly_campaign_mails(lead.email_id, nine + timedelta(minutes=30)), [])
