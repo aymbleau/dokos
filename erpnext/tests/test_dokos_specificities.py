@@ -1302,6 +1302,12 @@ Shipping Rule cost-center port (PR #57355) — auto-generated-types hunk landed 
   is mandatory and skips the from/to condition checks); porting PR #59142 replaced the
   marker-less body with upstream's                                            -> HERE
   (TestDokosShippingRule.test_validate_keeps_dokos_rules)
+- get_shipping_amount sets shipping_amount for Net Total rules; porting PR #63799 pasted
+  upstream's `value`/`by_value` locals, which the fork never reads, so every Net Total rule
+  returned 0                                                                 -> HERE
+  (TestDokosShippingRule.test_net_total_rule_returns_its_band_amount); the same -Xtheirs
+  resolution deleted test_with_taxes_on_shipping / test_custom_formula /
+  test_complex_custom_formula from shipping_rule/test_shipping_rule.py (restored)
 
 Default warehouse lookup
 - the default-warehouse seeding resolves the warehouse by the *translated* name (commit
