@@ -158,7 +158,8 @@ class ShippingRule(Document):
 		shipping_amount = 0.0
 
 		if self.calculate_based_on == "Net Total":
-			shipping_amount = self.get_shipping_amount_from_rules(doc.base_net_total)
+			value = self.get_net_total(doc)
+			by_value = True
 
 		elif self.calculate_based_on == "Net Weight":
 			shipping_amount = self.get_shipping_amount_from_rules(doc.total_net_weight)
@@ -192,6 +193,20 @@ class ShippingRule(Document):
 			frappe.throw(_("Shipping Rule is not applicable"))
 
 		self.add_shipping_rule_to_tax_table(doc, shipping_amount)
+
+	def get_net_total(self, doc):
+		"""Net total before a Grand Total discount, which depends on the shipping charge itself."""
+		if (
+			doc.apply_discount_on != "Grand Total"
+			or not doc.discount_amount
+			or doc.get("is_cash_or_non_trade_discount")
+		):
+			return doc.base_net_total
+
+		discount = sum(
+			flt(item.distributed_discount_amount) for item in doc.items if not item.get("is_alternative")
+		)
+		return flt(doc.base_net_total + discount * doc.conversion_rate, doc.precision("base_net_total"))
 
 	def get_shipping_amount_from_rules(self, value):
 		for condition in self.get("conditions"):
