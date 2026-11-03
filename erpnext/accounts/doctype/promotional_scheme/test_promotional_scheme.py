@@ -15,6 +15,8 @@ class TestPromotionalScheme(ERPNextTestSuite):
 			frappe.delete_doc("Promotional Scheme", "_Test Scheme")
 
 	def tearDown(self):
+		# roll back first: draft Sales Orders of a test link its pricing rules and block on_trash
+		super().tearDown()
 		if frappe.db.exists("Promotional Scheme", "_Test Scheme"):
 			frappe.delete_doc("Promotional Scheme", "_Test Scheme")
 
