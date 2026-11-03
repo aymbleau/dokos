@@ -17,9 +17,6 @@ class ProductionPlanWorkOrderQuantities:
 		self.production_plan = production_plan
 
 	def validate_work_order(self, work_order, *, process_loss_qty=0):
-		from erpnext.manufacturing.doctype.production_plan.services.planning_queries import (
-			round_up_to_whole_unit,
-		)
 		from erpnext.manufacturing.doctype.work_order.work_order import OverProductionError
 
 		row = self.lock_plan_row(work_order)
@@ -101,10 +98,6 @@ class ProductionPlanWorkOrderQuantities:
 		)
 
 	def get_pending_quantities(self, plan):
-		from erpnext.manufacturing.doctype.production_plan.services.planning_queries import (
-			round_up_to_whole_unit,
-		)
-
 		committed = self.get_committed_quantities(include_drafts=True)
 		precision = frappe.get_precision("Work Order", "qty")
 		pending = {}

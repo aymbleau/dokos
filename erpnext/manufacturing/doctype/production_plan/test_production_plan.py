@@ -11,16 +11,6 @@ from erpnext.manufacturing.doctype.production_plan.production_plan import (
 	get_sales_orders,
 	get_warehouse_list,
 )
-<<<<<<< HEAD
-=======
-from erpnext.manufacturing.doctype.production_plan.services.planning_queries import (
-	get_pooled_bin_details,
-)
-from erpnext.manufacturing.doctype.production_plan.services.work_order_quantities import (
-	ProductionPlanWorkOrderQuantities,
-)
-from erpnext.manufacturing.doctype.work_order.mapper import make_stock_entry as make_se_from_wo
->>>>>>> a577592 (test: Production Plan rounds whole number UOMs up)
 from erpnext.manufacturing.doctype.work_order.work_order import OverProductionError
 from erpnext.manufacturing.doctype.work_order.work_order import make_stock_entry as make_se_from_wo
 from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
