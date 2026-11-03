@@ -255,6 +255,9 @@ Stock / product bundle
                                                             -> HERE (TestDokosProductBundle)
 - ProductBundle.validate_child_items finds "<item>-<hash>" bundles via get_product_bundle_name
   (port of PR#62165, !13886)                                -> HERE (TestDokosProductBundle)
+- make_packing_list keeps stale packed rows in a defaultdict(list) and reads the per-bundle
+  editable_bundle_item_rates (-Xtheirs in the port of PR#63323, !14324, swapped in `{}` and
+  upstream's undefined set_price_from_children)             -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
@@ -1592,6 +1595,54 @@ class TestDokosProductBundle(ERPNextTestSuite):
 					"resolver is packed_item.get_product_bundle_name, not develop's "
 					"is_product_bundle",
 				)
+
+	def test_make_packing_list_reuses_stale_row_and_bundle_rates(self):
+		"""@dokos: make_packing_list indexes the stale packed rows in a ``defaultdict(list)``
+		and sums the bundle rate from its components when the *Product Bundle* sets
+		``editable_bundle_item_rates`` (upstream reads a Selling Settings flag). The port of
+		PR#63323 (!14324) resolved the conflict with -Xtheirs: ``indexed_table = {}`` raised
+		KeyError on any document with packed rows, and ``set_price_from_children`` was undefined.
+		"""
+		from erpnext.stock.doctype.packed_item.packed_item import make_packing_list
+
+		bundle_item = _ensure_item("_Test Dokos Editable Rate Bundle", is_stock_item=0)
+		component = _ensure_item("_Test Dokos Editable Rate Component")
+		bundle = _ensure(
+			"Product Bundle",
+			{"new_item_code": bundle_item},
+			defaults={"items": [{"item_code": component, "qty": 2}]},
+		)
+		frappe.db.set_value("Product Bundle", bundle, "editable_bundle_item_rates", 1)
+		frappe.clear_document_cache("Product Bundle", bundle)
+
+		doc = frappe.new_doc("Sales Order")
+		doc.company = "_Test Company"
+		doc.append(
+			"items",
+			{
+				"item_code": bundle_item,
+				"qty": 1,
+				"stock_qty": 1,
+				"rate": 10,
+				"warehouse": "_Test Warehouse - _TC",
+			},
+		)
+		# rows are named before validate on a real save; packing keys the bundle rate by row name
+		doc.items[0].update({"idx": 1, "name": "_dokos_bundle_row"})
+		# stale row as left by a previous save of this new document (keyed by the row idx)
+		doc.append(
+			"packed_items",
+			{"parent_item": bundle_item, "item_code": component, "parent_detail_docname": 1, "rate": 40},
+		)
+		doc.calculate_taxes_and_totals = lambda: None
+		doc.set_total_in_words = lambda: None
+
+		make_packing_list(doc)
+
+		self.assertEqual(len(doc.packed_items), 1, "the stale packed row should be reused")
+		self.assertEqual(doc.packed_items[0].rate, 40)
+		# bundle rate = component rate 40 x qty 2 / bundle stock qty 1
+		self.assertEqual(doc.items[0].rate, 80)
 
 	def test_delivery_note_packing_list_keyed_by_item_code(self):
 		"""@dokos: DeliveryNote.get_product_bundle_list must return new_item_code values,
