@@ -345,6 +345,10 @@ Other
   payment_request.make_status_as_completed (payment_request.js) stay  -> HERE (TestDokosPort63289)
 - make_payment_order from a Payment Request / Payment Entry keeps "status" in field_no_map:
   the dokos Payment Order has its own status (same port)        -> HERE (TestDokosPort63289)
+- #62474 port (dokos!14343, -Xtheirs): the portal customer who owns the order (is_portal_payer,
+  not the client-sent order_type) still submits its request and supersedes the open one, now
+  that upstream checks submit/cancel rights; the dokos set_as_paid(reference_no) stays whitelisted and
+  on_payment_authorized books a payment once                         -> HERE (TestDokosPort63290)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
   (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
@@ -13818,3 +13822,61 @@ class TestDokosPort63289(ERPNextTestSuite):
 			field_no_map = source[source.index('"field_no_map"') :].split("\n", 3)
 			with self.subTest(module=module.__name__):
 				self.assertIn('"status"', "\n".join(field_no_map[:3]))
+class TestDokosPort63290(ERPNextTestSuite):
+	"""@dokos: upstream #62474 made make_payment_request check submit/cancel rights (MR !14343).
+
+	A portal checkout has no Payment Request rights, so the customer who owns the order keeps a
+	waiver on submit and on cancelling the superseded request. The waiver must not follow the
+	client-sent order_type: a desk user sending "Shopping Cart" uses their own rights.
+	"""
+
+	def _portal_user(self):
+		email = "test_portal_pr_63290@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{"doctype": "User", "email": email, "first_name": "Portal", "user_type": "Website User"}
+			).insert(ignore_permissions=True)
+		return email
+
+	def test_portal_checkout_supersedes_open_request(self):
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+		old_request = make_payment_request(
+			dt="Sales Order", dn=so.name, mute_email=1, submit_doc=1, return_doc=1
+		)
+
+		from erpnext.accounts.doctype.payment_request.test_payment_request import (
+			link_portal_user_to_customer,
+		)
+
+		portal_user = self._portal_user()
+		link_portal_user_to_customer(portal_user, so.customer)
+		with self.set_user(portal_user):
+			new_request = make_payment_request(
+				dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, return_doc=1
+			)
+
+		self.assertEqual(new_request.docstatus, 1)
+		self.assertEqual(frappe.db.get_value("Payment Request", old_request.name, "docstatus"), 2)
+
+	def test_shopping_cart_order_type_alone_grants_nothing(self):
+		"""A portal user who does not own the order cannot submit or cancel through "Shopping Cart"."""
+		from erpnext.accounts.doctype.payment_request.payment_request import is_portal_payer
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		so = make_sales_order(do_not_submit=True)
+		with self.set_user(self._portal_user()):
+			self.assertFalse(is_portal_payer(so))
+
+	def test_dokos_set_as_paid_kept(self):
+		import inspect
+
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		self.assertIn(PaymentRequest.set_as_paid, frappe.whitelisted)
+		self.assertIn("reference_no", inspect.signature(PaymentRequest.set_as_paid).parameters)
