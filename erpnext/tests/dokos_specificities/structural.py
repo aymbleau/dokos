@@ -583,6 +583,19 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"a port replaced the validate_item_exists import (PR #62358)",
 		)
 
+	def test_sales_order_module_has_no_unbound_globals(self):
+		# @dokos: SalesOrder.on_submit/on_cancel and update_items refresh the Payment Collection
+		# totals through update_sales_order_collection. The -Xtheirs port of PR #63540 (MR !14349)
+		# rewrote the check_credit_limit import line and dropped that name -> NameError on submit.
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		self.assertEqual(
+			unbound_global_names(sales_order),
+			[],
+			"sales_order.py references names that are never imported or defined -- "
+			"a port replaced the update_sales_order_collection import (PR #63540)",
+		)
+
 	def test_party_account_rows_keep_the_account_validation_context(self):
 		# @dokos: the Debtor/Creditor labels passed to validate_account_head are translated
 		# with context="Account Validation" (fr.po msgctxt). The PR #61829 port moved them

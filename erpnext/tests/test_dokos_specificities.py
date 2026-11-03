@@ -1243,6 +1243,9 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   it a cycle; PR #62933 put upstream's top-level import back) -> HERE (TestDokosControllerReExports)
 - sales_order.get_work_order_items skips free-text rows (no item_code) before the BOM lookup
   (PR #62933 swapped the guard for the closed-row check) -> HERE (TestDokosWorkOrderItemsSkipItemlessRows)
+- sales_order.py keeps the update_sales_order_collection import (PR #63540's -Xtheirs port
+  rewrote the check_credit_limit import line) -> HERE
+  (TestDokosStructuralGuards, test_sales_order_module_has_no_unbound_globals)
 
 accounts services/ extraction (the refactor dropped these wholesale)
 - Every GL entry carries the doc's accounting_journal (injected once in

@@ -30,6 +30,7 @@ from erpnext.selling.doctype.customer.customer import (
 	check_credit_limit,
 	is_sales_order_credit_check_bypassed,
 )
+from erpnext.selling.doctype.sales_order.payment_collection import update_sales_order_collection  # @dokos
 from erpnext.selling.doctype.sales_order.services.delivery_schedule import DeliveryScheduleService
 from erpnext.selling.doctype.sales_order.services.reservation import SalesOrderStockReservation
 from erpnext.selling.doctype.sales_order.services.status import StatusService
