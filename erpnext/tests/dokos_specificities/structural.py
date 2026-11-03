@@ -92,6 +92,27 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"@dokos cash-flow snapshot weekly job dropped from scheduler_events['weekly']",
 		)
 
+	def test_every_scheduler_event_resolves(self):
+		# @dokos: a port of upstream's "send each campaign step only once a day" deleted
+		# send_email_to_leads_or_contacts_hourly but left its hooks.py entry, so the
+		# scheduler raised "is not a valid method" every hour. Every path must resolve.
+		from erpnext import hooks
+
+		# "cron" maps expressions to lists; every other key is a list.
+		groups = [
+			group
+			for events in hooks.scheduler_events.values()
+			for group in (events.values() if isinstance(events, dict) else [events])
+		]
+		paths = [path for group in groups for path in group]
+		broken = []
+		for path in paths:
+			try:
+				frappe.get_attr(path)
+			except Exception as e:
+				broken.append(f"{path}: {e}")
+		self.assertEqual(broken, [], "scheduler_events entries that no longer resolve")
+
 	def test_hooks_keep_pappers_after_migrate(self):
 		# @dokos: `after_migrate` is a dokos-only hook -- upstream erpnext has no such line, so
 		# every port that adds a hook in the after_install region lands right on top of it.
