@@ -675,7 +675,8 @@ patches.txt integrity (port clobber hotspot, PR #56032)
 - every erpnext/patches/v16_0/** module stays listed (MR !12375 / PR #59867 overwrote the
   tail v16_0 Italy SWIFT patch line with its own)              -> HERE (TestDokosPatchesTxtIntegrity)
 - pinned `execute:` one-liners stay listed (no module on disk, invisible to the two above;
-  MR !13006 / PR #60126 dropped the Negative Batch Report line) -> HERE (TestDokosPatchesTxtIntegrity)
+  MR !13006 dropped the Negative Batch Report line; !14354 dropped the dunning refresh)
+                                                                -> HERE (TestDokosPatchesTxtIntegrity)
 - no patch listed twice (MR !13045 / PR #60128 re-pasted an already-listed v16_0 line over
   the dokos tail -> DuplicateOptionError at migrate; again MR !13072 / PR #60137, which also
   dropped dokos.v5_0.create_accounting_dimensions_in_subscription_plan_detail)

@@ -82,6 +82,8 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 	PINNED_EXECUTE_ENTRIES = (
 		# MR !13006 (PR #60126) overwrote the whole tail, this line included
 		'execute:frappe.db.set_value("Report", "Negative Batch Report", "prepared_report", 1)',
+		# MR !14354 overwrote the dunning status refresh with its process-loss patch.
+		'execute:frappe.get_attr("erpnext.accounts.doctype.dunning.dunning.update_superseded_dunnings")()',
 	)
 
 	def test_pinned_execute_entries_stay_listed(self):
