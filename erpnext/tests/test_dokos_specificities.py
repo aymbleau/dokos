@@ -339,6 +339,12 @@ Other
   #61602 port (dokos!13703) deleted the fallback but kept its use (NameError) and stripped the
   get_open_payment_requests_query type hints; the dokos Purchase Invoice mapper keeps the
   existing order's company like upstream's two mappers -> HERE (TestDokosPaymentOrderOwnershipPort)
+- #62475 port (dokos!14342, -Xtheirs): Payment Request orders still set the order's own
+  status (upstream returns early in that branch); the bank-execution helpers
+  (get_executed_references, update_payment_orders_execution_status...) and
+  payment_request.make_status_as_completed (payment_request.js) stay  -> HERE (TestDokosPort63289)
+- make_payment_order from a Payment Request / Payment Entry keeps "status" in field_no_map:
+  the dokos Payment Order has its own status (same port)        -> HERE (TestDokosPort63289)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
   (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
@@ -13759,3 +13765,56 @@ class TestDokosPort63256(ERPNextTestSuite):
 		stock_entry.items[0].qty = 11.5
 		with self.assertRaises(frappe.ValidationError):
 			handler._validate_no_excess_transfer()
+
+
+class TestDokosPort63289(ERPNextTestSuite):
+	"""@dokos: upstream #62475 reworked Payment Order statuses (MR !14342)."""
+
+	def test_payment_request_order_sets_its_own_status(self):
+		from unittest.mock import MagicMock, patch
+
+		order = frappe.new_doc("Payment Order")
+		order.payment_order_type = "Payment Request"
+		order.append("references", {"payment_request": "ACC-PRQ-TEST"})
+		order.db_set = MagicMock()
+
+		module = "erpnext.accounts.doctype.payment_order.payment_order"
+		with patch(f"{module}.set_payment_requests_as_ordered") as set_ordered:
+			order.update_payment_status()
+		set_ordered.assert_called_once_with(["ACC-PRQ-TEST"])
+		order.db_set.assert_called_with("status", "Payment Ordered")
+
+		with patch.object(type(order), "reset_payment_request_status"):
+			order.update_payment_status(cancel=True)
+		order.db_set.assert_called_with("status", "")
+
+	def test_fork_helpers_kept(self):
+		from erpnext.accounts.doctype.payment_order import payment_order
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		for name in (
+			"get_executed_references",
+			"get_payment_orders_for_payment_entries",
+			"update_payment_orders_execution_status",
+		):
+			self.assertTrue(callable(getattr(payment_order, name, None)), name)
+		for name in ("check_execution_status", "make_payments_in_batch", "make_sepa_credit_transfer"):
+			self.assertTrue(callable(getattr(payment_order.PaymentOrder, name, None)), name)
+		self.assertTrue(
+			payment_request.make_status_as_completed in frappe.whitelisted,
+			"make_status_as_completed must stay whitelisted (payment_request.js)",
+		)
+
+	def test_payment_order_mappers_do_not_copy_status(self):
+		"""The dokos Payment Order has its own status: mapping a Payment Request ("Initiated",
+		"Partially Paid") or a Payment Entry ("Submitted") must not copy theirs."""
+		import inspect
+
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		for module in (payment_request, payment_entry):
+			source = inspect.getsource(module.make_payment_order)
+			field_no_map = source[source.index('"field_no_map"') :].split("\n", 3)
+			with self.subTest(module=module.__name__):
+				self.assertIn('"status"', "\n".join(field_no_map[:3]))

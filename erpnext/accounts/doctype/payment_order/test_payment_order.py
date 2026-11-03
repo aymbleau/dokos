@@ -75,6 +75,7 @@ class TestPaymentOrder(ERPNextTestSuite):
 		self.assertRaisesRegex(frappe.ValidationError, "is already in Payment Order", second_order.insert)
 
 		draft_payment_request = self.make_payment_request(submit_doc=0)
+		draft_payment_request.insert()  # @dokos: make_payment_request only saves what it submits
 		payment_order = make_payment_order_from_payment_request(draft_payment_request.name)
 		payment_order.company_bank_account = self.bank_account
 		self.assertRaisesRegex(frappe.ValidationError, "must be submitted", payment_order.insert)
