@@ -34,9 +34,6 @@ status_map = {
 		["Subscriber", "has_active_subscription"],
 	],
 	"Opportunity": [
-		# @dokos: catch-all - a status no rule backs any more (e.g. Converted after its quotation
-		# is cancelled) falls back to Open instead of staying stale (18b0b5697c0)
-		["Open", None],
 		["Open", "eval:self.status=='Quotation'"],
 		["Lost", "eval:self.status=='Lost'"],
 		["Lost", "has_lost_quotation"],

@@ -223,6 +223,18 @@ class Customer(TransactionBase, CRMNote):
 			if flt(total, self.precision("allocated_percentage", "sales_team")) != 100:
 				frappe.throw(_("Total contribution percentage should be equal to 100"))
 
+	def validate_lead_not_converted(self):
+		if not (self.is_new() and self.lead_name):
+			return
+
+		if customer := frappe.db.exists("Customer", {"lead_name": self.lead_name}):
+			frappe.throw(
+				_("Lead {0} is already converted to Customer {1}").format(
+					frappe.bold(self.lead_name), get_link_to_form("Customer", customer)
+				),
+				frappe.DuplicateEntryError,
+			)
+
 	@frappe.whitelist(methods=["POST"])
 	def get_customer_group_details(self):
 		doc = frappe.get_doc("Customer Group", self.customer_group)
@@ -350,6 +362,15 @@ class Customer(TransactionBase, CRMNote):
 					frappe.db.set_value("Contact", contact.name, "is_primary_contact", 0)
 				elif contact.name == self.customer_primary_contact and cint(is_primary_contact) == 0:
 					frappe.db.set_value("Contact", contact.name, "is_primary_contact", 1)
+
+	def lead_has_contact(self) -> bool:
+		"""The lead's contacts are linked to the customer instead of making a new one."""
+		return bool(
+			self.lead_name
+			and frappe.db.exists(
+				"Dynamic Link", {"parenttype": "Contact", "link_doctype": "Lead", "link_name": self.lead_name}
+			)
+		)
 
 	def lead_has_contact(self) -> bool:
 		"""The lead's contacts are linked to the customer instead of making a new one."""
@@ -748,7 +769,7 @@ def is_customer_blocked(customer: str) -> bool:
 	on_hold, release_date = frappe.db.get_value("Customer", customer, ["on_hold", "release_date"])
 	if not on_hold:
 		return False
-	return not release_date or getdate(today()) <= getdate(release_date)
+	return not release_date or getdate(today()) < getdate(release_date)
 
 
 def check_credit_limit(customer, company, ignore_outstanding_sales_order=False, extra_amount=0):

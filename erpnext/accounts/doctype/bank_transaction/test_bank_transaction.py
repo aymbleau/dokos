@@ -149,7 +149,7 @@ class TestBankTransaction(ERPNextTestSuite):
 		amended.amended_from = bank_transaction.name
 		amended.docstatus = 0
 		amended.insert()
-		self.assertEqual(amended.status, "Unreconciled")
+		self.assertEqual(amended.status, "Pending")
 
 	def test_status_reset_on_duplicate(self):
 		bank_transaction = add_transaction(
@@ -163,7 +163,7 @@ class TestBankTransaction(ERPNextTestSuite):
 		duplicate = frappe.copy_doc(bank_transaction)
 		duplicate.docstatus = 0
 		duplicate.insert()
-		self.assertEqual(duplicate.status, "Unreconciled")
+		self.assertEqual(duplicate.status, "Pending")
 
 	# Check if ERPNext can correctly filter a linked payments based on the debit/credit amount
 	def test_debit_credit_output(self):

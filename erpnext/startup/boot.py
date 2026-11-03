@@ -37,10 +37,6 @@ def boot_session(bootinfo):
 			cint(frappe.db.get_single_value("CRM Settings", "default_valid_till")), 0
 		)
 
-		bootinfo.sysdefaults.allow_prospect_creation = cint(
-			frappe.db.get_single_value("CRM Settings", "allow_prospect_creation")
-		)
-
 		bootinfo.sysdefaults.allow_sales_order_creation_for_expired_quotation = cint(
 			frappe.get_single_value("Selling Settings", "allow_sales_order_creation_for_expired_quotation")
 		)

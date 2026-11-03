@@ -3230,150 +3230,6 @@ class AccountsController(TransactionBase):
 			)
 			self.ignore_default_payment_terms_template = 1
 
-		# @dokos: one row per delivery date for the terms counted from the delivery date
-		self.sync_delivery_date_terms(grand_total, base_grand_total)
-
-	def sync_delivery_date_terms(self, grand_total=None, base_grand_total=None) -> frappe._dict:
-		"""@dokos: Spread the terms counted from the delivery date over the delivery dates.
-
-		A Payment Term can ask to be counted, on a Sales Order or a Purchase Order, from
-		the delivery date instead of the order date: the invoice is issued at delivery, so
-		this is when the credit period really starts. Such a term gets one schedule row
-		per delivery date of the order, each for the share of the lines delivered on that
-		date. A deposit due at order keeps a single row on the order date.
-
-		The schedule is only built once, so the rows are aligned here every time: existing
-		rows are reused in date order (a Payment Request points to them by name), missing
-		ones are added and surplus ones removed.
-
-		A row whose due date was edited by hand has lost its ``due_date_based_on`` rule: it
-		is left alone and its delivery date is not split again. On a submitted order, a
-		term with a row already called by a Payment Request is left alone too.
-
-		Returns the rows that were changed, added and removed.
-		"""
-		result = frappe._dict(changed=[], added=[], removed=[])
-		delivery_amounts = get_order_delivery_amounts(self)
-		if not delivery_amounts:
-			return result
-
-		if grand_total is None:
-			grand_total = flt(self.get("rounded_total") or self.grand_total)
-			base_grand_total = flt(self.get("base_rounded_total") or self.base_grand_total)
-
-		groups, frozen_dates = {}, {}
-		for row in self.get("payment_schedule"):
-			if not row.get("count_from_delivery_date"):
-				continue
-			if row.get("due_date_based_on"):
-				groups.setdefault(_delivery_term_key(row), []).append(row)
-			elif row.get("delivery_date"):
-				frozen_dates.setdefault(row.payment_term, set()).add(getdate(row.delivery_date))
-
-		locked = self._get_rows_with_payment_request(groups) if self.docstatus == 1 else set()
-		skipped = False
-		for rows in groups.values():
-			amounts = {
-				date: amount
-				for date, amount in delivery_amounts.items()
-				if date not in frozen_dates.get(rows[0].payment_term, ())
-			}
-			if not amounts:
-				continue
-
-			portion = sum(flt(row.invoice_portion) for row in rows)
-			targets = split_term_by_delivery_date(rows[0], amounts, portion)
-			if locked.intersection(row.name for row in rows):
-				skipped = skipped or _delivery_dates_differ(rows, targets)
-				continue
-
-			self._align_delivery_term_rows(rows, targets, grand_total, base_grand_total, result)
-
-		if result.added or result.removed:
-			for idx, row in enumerate(self.get("payment_schedule"), start=1):
-				row.idx = idx
-
-		if skipped:
-			frappe.msgprint(
-				_(
-					"The payment schedule was not split again on the new delivery dates: a payment request already exists for one of its terms."
-				),
-				alert=True,
-				indicator="orange",
-			)
-
-		return result
-
-	def _align_delivery_term_rows(self, rows, targets, grand_total, base_grand_total, result) -> None:
-		"""@dokos: Make the rows of one payment term match its delivery dates."""
-		rows = sorted(rows, key=lambda row: getdate(row.get("delivery_date") or row.due_date))
-		term_values = {field: rows[0].get(field) for field in DELIVERY_TERM_FIELDS}
-		position = max(self.payment_schedule.index(row) for row in rows) + 1
-
-		for index, target in enumerate(targets):
-			if index < len(rows):
-				row, is_new = rows[index], False
-			else:
-				row = self.append("payment_schedule", term_values)
-				self.payment_schedule.insert(position, self.payment_schedule.pop())
-				position += 1
-				is_new = True
-
-			if not flt(row.discount) or not row.get("discount_validity_based_on"):
-				target.discount_date = row.get("discount_date")
-			target.payment_amount = flt(
-				grand_total * flt(target.invoice_portion) / 100, row.precision("payment_amount")
-			)
-			target.base_payment_amount = flt(
-				base_grand_total * flt(target.invoice_portion) / 100, row.precision("base_payment_amount")
-			)
-			target.outstanding = target.payment_amount
-			target.base_outstanding = target.base_payment_amount
-
-			if is_new:
-				row.update(target)
-				result.added.append(row)
-			elif not _same_delivery_row(row, target):
-				row.update(target)
-				result.changed.append(row)
-
-		for row in rows[len(targets) :]:
-			self.remove(row)
-			result.removed.append(row)
-
-	def _get_rows_with_payment_request(self, groups) -> set:
-		"""@dokos: Schedule rows a live Payment Request points to."""
-		names = [row.name for rows in groups.values() for row in rows if row.name]
-		if not names:
-			return set()
-
-		return set(
-			frappe.get_all(
-				"Payment Reference",
-				filters={"payment_schedule": ("in", names), "docstatus": ("<", 2)},
-				pluck="payment_schedule",
-			)
-		)
-
-	def sync_delivery_date_terms_after_submit(self) -> None:
-		"""@dokos: Follow the delivery dates changed on a submitted order.
-
-		The delivery dates can be changed after submission, the payment schedule cannot:
-		the rows are written directly so that the update-after-submit check, which
-		compares the document with the database, accepts them.
-		"""
-		result = self.sync_delivery_date_terms()
-		for row in result.changed:
-			row.db_set({field: row.get(field) for field in DELIVERY_ROW_FIELDS}, update_modified=False)
-		for row in result.added:
-			row.docstatus = 1
-			row.db_insert()
-		for row in result.removed:
-			frappe.db.delete("Payment Schedule", {"name": row.name})
-		if result.added or result.removed:
-			for row in self.get("payment_schedule"):
-				row.db_set("idx", row.idx, update_modified=False)
-
 	def set_term_outstanding(self, term, keep_settled: bool) -> None:
 		settled = base_settled = 0
 		if keep_settled:
@@ -5484,6 +5340,14 @@ def update_child_qty_rate(
 				)
 			)
 
+		# The Supplier Quotation form hides Update Items for these states; enforce it server-side too.
+		if doc.doctype == "Supplier Quotation" and doc.status in ("Ordered", "Stopped", "Expired"):
+			frappe.throw(
+				_("Cannot update items of Supplier Quotation {0} because it is {1}.").format(
+					doc.name, _(doc.status)
+				)
+			)
+
 		# The Quotation form hides Update Items for these states; enforce it server-side too.
 		if doc.doctype == "Quotation":
 			if doc.status in ("Lost", "Ordered"):
@@ -5783,6 +5647,25 @@ def update_child_qty_rate(
 
 		if d.get("bom_no") and parent_doctype == "Sales Order":
 			child_item.bom_no = d.get("bom_no")
+
+		if flt(child_item.price_list_rate):
+			if flt(child_item.rate) > flt(child_item.price_list_rate):
+				#  if rate is greater than price_list_rate, set margin
+				#  or set discount
+				child_item.discount_percentage = 0
+				child_item.discount_amount = 0
+				child_item.margin_type = "Amount"
+				child_item.margin_rate_or_amount = flt(
+					child_item.rate - child_item.price_list_rate,
+					child_item.precision("margin_rate_or_amount"),
+				)
+				child_item.rate_with_margin = child_item.rate
+			else:
+				child_item.margin_type = ""
+				child_item.margin_rate_or_amount = 0
+				child_item.rate_with_margin = child_item.price_list_rate
+				child_item.discount_percentage = 0
+				child_item.discount_amount = flt(child_item.rate_with_margin) - flt(child_item.rate)
 
 		child_item.flags.ignore_validate_update_after_submit = True
 		if new_child_flag:

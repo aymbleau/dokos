@@ -154,6 +154,7 @@ class Quotation(SellingController):
 		self.validate_uom_is_integer("uom", "qty")
 		self.set_default_valid_till()
 		self.validate_valid_till()
+		self.validate_lead()
 		if self.coupon_code:
 			customer = get_existing_customer_name(self.quotation_to, self.party_name)
 			validate_coupon_code(self.coupon_code, customer)
@@ -575,6 +576,53 @@ def _make_sales_order(source_name, target_doc=None, ignore_permissions=False, ar
 		doclist.set_payment_schedule()
 
 	return doclist
+
+
+def set_expired_status():
+	# filter out submitted non expired quotations whose validity has been ended
+	cond = "`tabQuotation`.docstatus = 1 and `tabQuotation`.status NOT IN ('Expired', 'Lost') and `tabQuotation`.valid_till < %s"
+	# check if those QUO have SO against it
+	so_against_quo = """
+		SELECT
+			so.name FROM `tabSales Order` so, `tabSales Order Item` so_item
+		WHERE
+			so_item.docstatus = 1 and so.docstatus = 1
+			and so_item.parent = so.name
+			and so_item.prevdoc_docname = `tabQuotation`.name"""
+
+	expired_quotations = frappe.db.sql(
+		f"""SELECT name FROM `tabQuotation` WHERE {cond} and not exists({so_against_quo})""",
+		(nowdate()),
+		pluck=True,
+	)
+
+	# if not exists any SO, set status as Expired
+	frappe.db.multisql(
+		{
+			"mariadb": f"""UPDATE `tabQuotation`  SET `tabQuotation`.status = 'Expired' WHERE {cond} and not exists({so_against_quo})""",
+			"postgres": f"""UPDATE `tabQuotation` SET status = 'Expired' FROM `tabSales Order`, `tabSales Order Item` WHERE {cond} and not exists({so_against_quo})""",
+		},
+		(nowdate()),
+	)
+
+	for opportunity in get_opportunities_of_quotations(expired_quotations):
+		frappe.get_doc("Opportunity", opportunity).set_status(update=True)
+
+
+def get_opportunities_of_quotations(quotations: list[str]) -> set[str]:
+	"""Opportunities linked in the header or the items of the quotations."""
+	if not quotations:
+		return set()
+
+	header_links = frappe.get_all(
+		"Quotation", {"name": ("in", quotations), "opportunity": ("is", "set")}, pluck="opportunity"
+	)
+	item_links = frappe.get_all(
+		"Quotation Item",
+		{"parent": ("in", quotations), "prevdoc_docname": ("is", "set")},
+		pluck="prevdoc_docname",
+	)
+	return set(header_links + item_links)
 
 
 @frappe.whitelist()

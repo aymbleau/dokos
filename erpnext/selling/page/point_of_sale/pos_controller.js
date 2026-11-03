@@ -807,7 +807,9 @@ erpnext.PointOfSale.Controller = class {
 			item_row = this.frm.doc.items.find(
 				(i) =>
 					i.item_code === item_code &&
-					(has_batch_no ? i.batch_no === batch_no : !i.batch_no) &&
+					(!has_batch_no || i.batch_no === batch_no) &&
+					(!warehouse || i.warehouse === warehouse) &&
+					Boolean(i.serial_no) === Boolean(serial_no && serial_no !== "null") &&
 					i.uom === uom &&
 					i.price_list_rate === flt(rate)
 			);

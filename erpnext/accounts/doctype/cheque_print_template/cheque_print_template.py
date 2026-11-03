@@ -152,8 +152,14 @@ def create_or_update_cheque_print_format(template_name: str):
 				cheque_print.creation
 			)
 		else:
-			# Adopt an older format only when updating it would preserve its exact HTML.
-			is_generated_format = cheque_print.html == cheque_html
+			is_generated_format = (
+				cheque_print.standard == "No"
+				and cheque_print.custom_format
+				and cheque_print.print_format_type == "Jinja"
+				and not cheque_print.raw_printing
+				and get_cheque_print_format_signature(cheque_print.html, doc.message_to_show)
+				== get_cheque_print_format_signature(cheque_html, doc.message_to_show)
+			)
 
 		if not doc.has_print_format or cheque_print.doc_type != "Payment Entry" or not is_generated_format:
 			frappe.throw(

@@ -304,8 +304,8 @@ def open_leads_opportunities_based_on_todays_event():
 	# (link_doctype/link_name); upstream's Event.reference_doctype/reference_docname don't exist here
 	for d in data:
 		frappe.db.set_value(
-			d.link_doctype,
-			{"name": d.link_name, "status": ("in", STATUSES_REOPENED_BY_EVENT[d.link_doctype])},
+			d.reference_doctype,
+			{"name": d.reference_docname, "status": ("in", STATUSES_REOPENED_BY_EVENT[d.reference_doctype])},
 			"status",
 			"Open",
 		)

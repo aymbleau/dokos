@@ -622,14 +622,18 @@ class StockEntry(StockController, SubcontractingInwardController):
 			batches = defaultdict(float)
 			serial_nos = []
 			qty = row.transfer_qty
+			precision = frappe.get_precision("Stock Entry Detail", "transfer_qty")
 			for batch_no, batch_qty in materials.batch_details.items():
 				if qty <= 0:
 					break
 
-				batch_qty = abs(batch_qty)
+				batch_qty = flt(batch_qty, precision)
+				if batch_qty <= 0:
+					continue
+
 				if batch_qty <= qty:
 					batches[batch_no] = batch_qty
-					qty -= batch_qty
+					qty = flt(qty - batch_qty, precision)
 				else:
 					batches[batch_no] = qty
 					qty = 0
@@ -695,9 +699,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def on_cancel(self):
 		self.validate_asset_repair_is_cancelled()
-		if self.purpose_cls and hasattr(self.purpose_cls, "on_cancel"):
-			self.purpose_cls(self).on_cancel()
-
 		self.delink_asset_repair_sabb()
 		self.validate_closed_subcontracting_order()
 		self.update_subcontracting_order_status()
@@ -1469,7 +1470,15 @@ class StockEntry(StockController, SubcontractingInwardController):
 		):
 			return
 
-		finished_item = self.get_finished_item()
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
+		pending_by_item = {}
+		for r in wo.required_items:
+			pending_by_item[r.item_code] = (
+				pending_by_item.get(r.item_code, 0.0)
+				+ get_allowed_transfer_qty(r.required_qty)
+				- flt(r.transferred_qty)
+			)
 
 		if not finished_item and self.purpose == "Manufacture":
 			# In case of independent Manufacture entry, don't auto set
@@ -2142,8 +2151,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 			erpnext.require_permission("Stock Entry", self.outgoing_stock_entry)
 			doc = frappe.get_doc("Stock Entry", self.outgoing_stock_entry)
 
-			if doc.per_transferred == 100:
-				frappe.throw(_("Goods are already received against the outward entry {0}").format(doc.name))
+	def get_pro_order_required_items(self, backflush_based_on=None):
+		"""
+		Gets Work Order Required Items only if Stock Entry purpose is **Material Transferred for Manufacture**.
+		"""
+		from erpnext.manufacturing.doctype.work_order.work_order import get_allowed_transfer_qty
+
+		item_dict, job_card_items = frappe._dict(), []
+		work_order = frappe.get_doc("Work Order", self.work_order)
 
 			for d in doc.items:
 				self.append(
@@ -2165,14 +2180,13 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self.pick_list:
 			return
 
-		self.set("items", [])
-		if self.purpose_cls and hasattr(self.purpose_cls, "add_items"):
-			self.purpose_cls(self).add_items()
-
-		self.set_serial_batch_from_reserved_entry()
-		self.set_actual_qty()
-		self.validate_customer_provided_item()
-		self.calculate_rate_and_amount(raise_error_if_no_rate=False)
+		job_card_operation = (
+			frappe.db.get_value(
+				"Job Card", self.get("job_card"), ["operation_row_id", "operation"], as_dict=True
+			)
+			if consider_job_card
+			else None
+		)
 
 	def set_serial_batch_from_reserved_entry(self):
 		StockEntrySABB(self).set_serial_batch_based_on_reservation()
@@ -2181,12 +2195,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self.purpose not in ("Manufacture", "Repack"):
 			return
 
-		precision = self.precision("process_loss_qty")
-		process_loss_qty = self.get_pending_process_loss_qty()
-		if process_loss_qty and flt(self.process_loss_qty, precision) != flt(process_loss_qty, precision):
-			self.process_loss_qty = flt(process_loss_qty, precision)
-
-			frappe.msgprint(_("The Process Loss Qty has reset as per job cards Process Loss Qty"), alert=True)
+			transfer_pending = get_allowed_transfer_qty(d.required_qty) > flt(d.transferred_qty)
 
 		if not self.process_loss_percentage and not self.process_loss_qty:
 			self.process_loss_percentage = frappe.get_cached_value(
@@ -2783,7 +2792,7 @@ def get_available_materials(work_order, stock_entry_doc=None) -> dict:
 
 			elif row.batch_nos:
 				for batch_no, qty in row.batch_nos.items():
-					item_data.batch_details[batch_no] += qty
+					item_data.batch_details[batch_no] += abs(qty)
 
 			if row.serial_no:
 				item_data.serial_nos.extend(get_serial_nos(row.serial_no))
@@ -2829,7 +2838,7 @@ def _deduct_consumed_material(buckets, row):
 	batches = (
 		{row.batch_no: flt(row.qty)}
 		if row.batch_no
-		else {batch_no: -flt(qty) for batch_no, qty in (row.batch_nos or {}).items()}
+		else {batch_no: abs(flt(qty)) for batch_no, qty in (row.batch_nos or {}).items()}
 	)
 	for batch_no, batch_qty in batches.items():
 		_deduct_consumed_batch_qty(buckets, batch_no, batch_qty)

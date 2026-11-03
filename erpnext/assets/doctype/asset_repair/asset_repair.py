@@ -5,15 +5,7 @@ import frappe
 from frappe import _
 from frappe.query_builder import DocType
 from frappe.query_builder.functions import Sum
-from frappe.utils import (
-	DateTimeLikeObject,
-	cint,
-	flt,
-	get_datetime,
-	get_link_to_form,
-	getdate,
-	time_diff_in_hours,
-)
+from frappe.utils import cint, flt, get_datetime, get_link_to_form, getdate, time_diff_in_hours
 
 import erpnext
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import (

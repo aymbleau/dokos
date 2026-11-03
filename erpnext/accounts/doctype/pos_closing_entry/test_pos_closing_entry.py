@@ -1,5 +1,6 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
+import unittest
 from contextlib import contextmanager
 from unittest.mock import patch
 
@@ -608,9 +609,8 @@ class TestPOSClosingEntry(ERPNextTestSuite):
 		closing_entry = make_closing_entry_from_opening(opening_entry)
 		closing_entry.submit()
 
-		with (
-			failures_handled_outside_tests(),
-			patch(f"{MERGE_LOG_CLASS}.cancel", side_effect=frappe.ValidationError),
+		with failures_handled_outside_tests(), patch(
+			f"{MERGE_LOG_CLASS}.cancel", side_effect=frappe.ValidationError
 		):
 			self.assertRaises(frappe.ValidationError, closing_entry.cancel)
 
@@ -624,9 +624,8 @@ class TestPOSClosingEntry(ERPNextTestSuite):
 		make_paid_pos_invoice([("Cash", 90)])
 		closing_entry = make_closing_entry_from_opening(opening_entry).insert()
 
-		with (
-			failures_handled_outside_tests(),
-			patch(f"{MERGE_LOG_CLASS}.submit", side_effect=frappe.ValidationError),
+		with failures_handled_outside_tests(), patch(
+			f"{MERGE_LOG_CLASS}.submit", side_effect=frappe.ValidationError
 		):
 			self.assertRaises(frappe.ValidationError, closing_entry.submit)
 
@@ -648,9 +647,8 @@ class TestPOSClosingEntry(ERPNextTestSuite):
 			closing_entry.cancel()
 
 		job, job_arguments = enqueue.call_args.args[0], enqueue.call_args.kwargs
-		with (
-			failures_handled_outside_tests(),
-			patch(f"{MERGE_LOG_CLASS}.cancel", side_effect=frappe.ValidationError),
+		with failures_handled_outside_tests(), patch(
+			f"{MERGE_LOG_CLASS}.cancel", side_effect=frappe.ValidationError
 		):
 			self.assertRaises(
 				frappe.ValidationError,

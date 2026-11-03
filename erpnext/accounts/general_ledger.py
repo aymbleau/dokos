@@ -235,30 +235,7 @@ def distribute_gl_based_on_cost_center_allocation(gl_map, precision=None, from_r
 			new_gl_map.append(d)
 			continue
 
-		transaction_precision = get_transaction_currency_precision(d, precision)
-		allocated_percentage = 0
-		allocated_transaction_amounts = {
-			"debit_in_transaction_currency": 0,
-			"credit_in_transaction_currency": 0,
-		}
-		for sub_cost_center, percentage in cost_center_allocation:
-			gle = copy.deepcopy(d)
-			gle.cost_center = sub_cost_center
-			for field in (
-				"debit",
-				"credit",
-				"debit_in_account_currency",
-				"credit_in_account_currency",
-			):
-				gle[field] = flt(flt(d.get(field)) * percentage / 100, precision)
-
-			# Round cumulative amounts so each allocation carries forward the rounding remainder.
-			allocated_percentage += percentage
-			for field, allocated_amount in allocated_transaction_amounts.items():
-				cumulative_amount = flt(flt(d.get(field)) * allocated_percentage / 100, transaction_precision)
-				gle[field] = flt(cumulative_amount - allocated_amount, transaction_precision)
-				allocated_transaction_amounts[field] = cumulative_amount
-			new_gl_map.append(gle)
+		new_gl_map.extend(split_gl_entry_by_cost_center_allocation(d, cost_center_allocation, precision))
 
 	return new_gl_map
 
@@ -270,6 +247,32 @@ def get_transaction_currency_precision(entry, default_precision):
 		frappe.get_meta("GL Entry").get_field("debit_in_transaction_currency"),
 		currency=entry.transaction_currency,
 	)
+
+
+def split_gl_entry_by_cost_center_allocation(gl_entry, cost_center_allocation, precision):
+	transaction_precision = get_transaction_currency_precision(gl_entry, precision)
+	field_precisions = {
+		"debit": precision,
+		"credit": precision,
+		"debit_in_account_currency": precision,
+		"credit_in_account_currency": precision,
+		"debit_in_transaction_currency": transaction_precision,
+		"credit_in_transaction_currency": transaction_precision,
+	}
+	split_entries = []
+	cumulative_percentage = 0
+	allocated = dict.fromkeys(field_precisions, 0)
+	for sub_cost_center, percentage in cost_center_allocation:
+		cumulative_percentage += percentage
+		entry = copy.deepcopy(gl_entry)
+		entry.cost_center = sub_cost_center
+		for field, field_precision in field_precisions.items():
+			allocated_till_now = flt(flt(gl_entry.get(field)) * cumulative_percentage / 100, field_precision)
+			entry[field] = flt(allocated_till_now - allocated[field], field_precision)
+			allocated[field] = allocated_till_now
+		split_entries.append(entry)
+
+	return split_entries
 
 
 @request_cache
@@ -481,17 +484,6 @@ def validate_unique_accounting_journal(gl_map):
 	accounting_journals = set()
 	for entry in gl_map:
 		accounting_journals.add(entry.get("accounting_journal") or "")
-
-	if len(accounting_journals) > 1:
-		frappe.throw(
-			_("Multiple accounting journals found in the same transaction: {0}").format(
-				", ".join(sorted(accounting_journals))
-			)
-		)
-
-
-def get_accounting_number(doc: dict) -> str:
-	return make_autoname(_("AEN-.fiscal_year.-.#########"), "GL Entry", doc)
 
 
 def make_entry(args, adv_adj, update_outstanding, from_repost=False, *, from_reversal=False):
@@ -970,16 +962,6 @@ def make_reverse_gl_entries(
 				new_gle["posting_date"] = posting_date or frappe.form_dict.get("posting_date") or getdate()
 			elif posting_date:
 				new_gle["posting_date"] = posting_date
-
-			# @dokos: the reversal was never declared, so it must not inherit the original's
-			# vat_declaration stamp (deepcopy would carry it over and hide the reversal from
-			# the next declaration). When an Accounts Manager forced the cancellation of a
-			# declared voucher, the reversal is also booked LIVE and dated today so the next
-			# declaration picks it up as a regularisation.
-			new_gle["vat_declaration"] = None
-			if frappe.flags.allow_declared_vat_cancellation:
-				new_gle["is_cancelled"] = 0
-				new_gle["posting_date"] = getdate()
 
 			if any([debit, credit, debit_in_account_currency, credit_in_account_currency]):
 				make_entry(new_gle, adv_adj, "Yes", from_reversal=True)

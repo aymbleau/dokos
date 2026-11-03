@@ -394,7 +394,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 					!(me.frm.doc.doctype === "Quotation" && item.is_alternative)
 				) {
 					// Carry rounding between items with the same taxes, without mixing tax groups.
-					const tax_key = me._item_tax_group_key(item_tax_map);
+					const tax_key = JSON.stringify(Object.entries(item_tax_map).sort());
 					const net_total = (net_totals[tax_key] ||= { unrounded: 0, rounded: 0 });
 					net_total.unrounded += item._unrounded_net_amount;
 					item.net_amount = flt(
@@ -1112,7 +1112,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 			if (total_for_discount_amount) {
 				$.each(this.frm._items || [], function (i, item) {
 					const tax_key = use_unrounded_net
-						? me._item_tax_group_key(me._load_item_tax_rate(item.item_tax_rate))
+						? JSON.stringify(Object.entries(me._load_item_tax_rate(item.item_tax_rate)).sort())
 						: "";
 					const net_total = (net_totals[tax_key] ||= { unrounded: 0, rounded: 0 });
 					const net_amount =

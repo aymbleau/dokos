@@ -116,7 +116,7 @@ def make_packing_list(doc):
 				if item_row.get("against_pick_list"):
 					update_packed_item_with_pick_list_info(item_row, pi_row)
 
-				if bundle.editable_bundle_item_rates:  # @dokos: per-bundle setting, not Selling Settings
+				if set_price_from_children:  # create/update bundle item wise price dict
 					update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if parent_items_price:
@@ -348,10 +348,11 @@ def update_packed_item_stock_data(main_item_row, pi_row, packing_item, item_data
 			["warehouse", "reserve_stock"],
 		) or (None, None)
 
-		if reserve_stock:
+		# reserved stock must ship from the reserved warehouse; otherwise keep any edit on this row
+		if reserve_stock or not pi_row.warehouse:
 			pi_row.warehouse = warehouse
 
-	if not pi_row.warehouse and not doc.amended_from:
+	if not pi_row.warehouse:
 		fetch_warehouse = doc.get("is_pos") or item_data.is_stock_item or not item_data.default_warehouse
 		pi_row.warehouse = (
 			main_item_row.warehouse

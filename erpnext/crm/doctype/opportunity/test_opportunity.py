@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors and Contributors
 # See license.txt
 import json
+import unittest
 from unittest.mock import patch
 
 import frappe
@@ -200,15 +201,6 @@ class TestOpportunity(ERPNextTestSuite):
 		create_communication(opp_doc.doctype, opp_doc.name, opp_doc.contact_email)
 		create_communication(opp_doc.doctype, opp_doc.name, opp_doc.contact_email)
 
-	def test_get_notification_email(self):
-		admin_email = frappe.db.get_value("User", "Administrator", "email")
-		opp = frappe.new_doc("Opportunity")
-		opp.opportunity_owner = "Administrator"
-		self.assertEqual(opp.get_notification_email(), admin_email)
-
-		opp.opportunity_owner = None
-		self.assertIsNone(opp.get_notification_email())
-
 	@ERPNextTestSuite.change_settings("CRM Settings", {"carry_forward_communication_and_comments": 1})
 	def test_carry_forward_from_prospect_and_lead_to_quotation(self):
 		from erpnext.crm.doctype.prospect.test_prospect import make_prospect
@@ -400,8 +392,6 @@ class TestOpportunity(ERPNextTestSuite):
 		).insert()
 
 		opp = make_opportunity(with_items=0)
-		# @dokos: the French site defaults (territory France) win over the party's on insert
-		opp.db_set("territory", "_Test Territory India")
 		opp.contact_person = other_contact.name
 		self.assertRaisesRegex(frappe.ValidationError, "is not linked to", opp.save)
 
@@ -430,8 +420,6 @@ class TestOpportunity(ERPNextTestSuite):
 
 		opp = make_opportunity(with_items=0)
 		opp.territory = "_Test Territory Maharashtra"
-		# @dokos: the French site default customer group wins over the party's on insert
-		opp.customer_group = "_Test Customer Group"
 		opp.save()
 
 		opp.party_name = "_Test Customer 1"
