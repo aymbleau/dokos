@@ -1066,7 +1066,8 @@ class PaymentEntry(AccountsController):
 					invoice_paid_amount_map[invoice_key]["outstanding"] = term.outstanding
 					invoice_paid_amount_map[invoice_key]["paid_amount"] = term.paid_amount
 					invoice_paid_amount_map[invoice_key]["discounted_amount"] = term.discounted_amount
-					if not (term.discount_type and term.discount):
+					# Older payments booked the configured discount, even when it was not applied.
+					if self.payment_term_discounts_calculated or not (term.discount_type and term.discount):
 						continue
 
 					if term.discount_type == "Percentage":
