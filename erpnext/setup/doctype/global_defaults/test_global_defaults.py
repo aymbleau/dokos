@@ -11,6 +11,12 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestGlobalDefaults(ERPNextTestSuite):
+<<<<<<< HEAD
+	def test_disable_in_words_covers_payment_and_subcontracting_receipt(self):
+		for disabled in (1, 0):
+			with self.subTest(disabled=disabled):
+				with self.change_settings("Global Defaults", disable_in_words=disabled):
+=======
 	def test_unrelated_save_preserves_pos_profile_rounding(self):
 		defaults = frappe.get_doc("Global Defaults")
 		defaults._doc_before_save = frappe._dict(disable_rounded_total=defaults.disable_rounded_total)
@@ -40,6 +46,7 @@ class TestGlobalDefaults(ERPNextTestSuite):
 				with self.subTest(disabled=disabled):
 					defaults.disable_in_words = disabled
 					defaults.save()
+>>>>>>> c3f1e1e (fix(setup): preserve in-words print defaults)
 					for doctype in ("Payment Entry", "Subcontracting Receipt"):
 						field = frappe.get_meta(doctype).get_field("in_words")
 						self.assertEqual(field.hidden, disabled)
@@ -52,8 +59,7 @@ class TestGlobalDefaults(ERPNextTestSuite):
 					self.assertEqual(field.hidden, disabled)
 					self.assertEqual(field.print_hide, disabled)
 
-			# hide_currency_symbol is a "No"/"Yes" Select on v5-dev (a Check on develop)
-			defaults.hide_currency_symbol = "No" if defaults.hide_currency_symbol == "Yes" else "Yes"
+			defaults.hide_currency_symbol = 1 - int(defaults.hide_currency_symbol)
 			defaults.save()
 			for doctype in ("Payment Entry", "Subcontracting Receipt"):
 				self.assertEqual(frappe.get_meta(doctype).get_field("in_words").print_hide, 1)
