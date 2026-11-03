@@ -210,9 +210,10 @@ class TestItemTaxTemplate(ERPNextTestSuite):
 			self.get_template_for(item_code, tax_category=out_state, item_tax_template=template_in_state),
 			template_out_state,
 		)
-		self.assertEqual(
-			self.get_template_for(item_code, tax_category=None, item_tax_template=template_in_state),
-			template_in_state,
+		# @dokos: only rows of the transaction tax category are candidates (546921e7c8b), so a
+		# transaction without tax category gets no template here; upstream keeps the old one.
+		self.assertIsNone(
+			self.get_template_for(item_code, tax_category=None, item_tax_template=template_in_state)
 		)
 
 	def test_superseded_template_is_replaced_on_transaction(self):

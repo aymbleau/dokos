@@ -13948,7 +13948,7 @@ class TestDokosAccountRename(FrappeTestCase):
 		self.assertTrue(values["do_not_show_account_number"])
 
 
-class TestDokosItemTaxTemplateSide(FrappeTestCase):
+class TestDokosItemTaxTemplateSide(ERPNextTestSuite):
 	"""@dokos: select templates only for their sales or purchase side."""
 
 	def test_transaction_side_filters_templates(self):
