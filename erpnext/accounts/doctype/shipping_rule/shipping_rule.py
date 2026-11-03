@@ -158,8 +158,8 @@ class ShippingRule(Document):
 		shipping_amount = 0.0
 
 		if self.calculate_based_on == "Net Total":
-			value = self.get_net_total(doc)
-			by_value = True
+			# @dokos: the fork computes the amount in get_shipping_amount, not with upstream's value/by_value
+			shipping_amount = self.get_shipping_amount_from_rules(self.get_net_total(doc))
 
 		elif self.calculate_based_on == "Net Weight":
 			shipping_amount = self.get_shipping_amount_from_rules(doc.total_net_weight)

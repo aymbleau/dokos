@@ -237,3 +237,21 @@ class TestDokosShippingRule(ERPNextTestSuite):
 		rule = self._shipping_rule(calculate_based_on="Custom Formula", custom_formula="shipping_amount = 10")
 		rule.append("conditions", {"from_value": 100, "to_value": 10, "shipping_amount": 5})
 		rule.validate()
+
+	def test_net_total_rule_returns_its_band_amount(self):
+		"""Porting PR #63799 pasted upstream's ``value = ...; by_value = True`` into the fork's
+		get_shipping_amount, which never reads those names: every Net Total rule returned 0.
+		"""
+		rule = self._shipping_rule(calculate_based_on="Net Total", shipping_amount=0)
+		rule.append("conditions", {"from_value": 0, "to_value": 100, "shipping_amount": 50})
+		rule.append("conditions", {"from_value": 101, "to_value": 200, "shipping_amount": 75})
+
+		doc = frappe._dict(
+			base_net_total=150,
+			apply_discount_on="Net Total",
+			discount_amount=0,
+			currency="INR",
+			company_currency="INR",
+			items=[],
+		)
+		self.assertEqual(rule.get_shipping_amount(doc), 75)
