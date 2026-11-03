@@ -555,9 +555,9 @@ class TestProfitMarginsDocTypeSupport(ERPNextTestSuite):
 					doc.party_name = CUSTOMER
 				else:
 					doc.customer = CUSTOMER
-				if doctype == "Sales Invoice":
-					doc.currency = "INR"
-					doc.conversion_rate = 1.0
+				# gross profit converts stock_uom_rate to company currency with conversion_rate
+				doc.currency = "INR"
+				doc.conversion_rate = 1.0
 
 				doc.append(
 					"items",
