@@ -128,6 +128,11 @@ class GlobalDefaults(Document):
 				"Check",
 				validate_fields_for_doctype=False,
 			)
+
+			# Payment Entry and Subcontracting Receipt keep their standard print visibility
+			if doctype not in ROUNDED_TOTAL_DOCTYPES:
+				continue
+
 			make_property_setter(
 				doctype,
 				"in_words",
