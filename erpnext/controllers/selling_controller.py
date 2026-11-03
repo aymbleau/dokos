@@ -997,8 +997,11 @@ class SellingController(StockController):
 					# Set unit_cost_price to allow further margin/markup calculation
 
 				item.gross_profit = flt(
-					((flt(item.stock_uom_rate) - unit_cost_price) * item.stock_qty),  # @dokos
-					self.precision("amount", item),
+					# @dokos: cost is the rule-derived unit_cost_price (Manual / Activity Cost / ...),
+					# not the bare valuation_rate; both are in company currency, like the JS
+					(flt(item.stock_uom_rate) * flt(self.conversion_rate) - flt(unit_cost_price))
+					* item.stock_qty,
+					self.precision("gross_profit", item),
 				)
 
 				if item.meta.has_field("overhead_amount"):
