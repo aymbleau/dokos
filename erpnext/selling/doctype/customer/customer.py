@@ -446,8 +446,8 @@ class Customer(TransactionBase, CRMNote):
 		copy_comments("Lead", self.lead_name, self, self.flags.ignore_permissions)
 		link_communications("Lead", self.lead_name, self, self.flags.ignore_permissions)
 
-	def validate_name_with_customer_group(self):
-		if frappe.db.exists("Customer Group", self.name):
+	def validate_name_with_customer_group(self, name=None):
+		if frappe.db.exists("Customer Group", name or self.name):
 			frappe.throw(
 				_(
 					"A Customer Group exists with same name please change the Customer name or rename the Customer Group"
@@ -532,6 +532,7 @@ class Customer(TransactionBase, CRMNote):
 			frappe.db.set_value("Lead", self.lead_name, "status", "Interested")
 
 	def before_rename(self, olddn, newdn, merge=False):
+		self.validate_name_with_customer_group(newdn)
 		if merge:
 			validate_party_currency_before_merging("Customer", olddn, newdn)
 
