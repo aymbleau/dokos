@@ -28853,7 +28853,7 @@ msgstr "Email Digest : {0}"
 #: erpnext/crm/sidebar/crm/crm.json
 #: erpnext/workspace_sidebar/crm.json
 msgid "Email Group"
-msgstr "Groupe d'e-mails"
+msgstr "Liste de diffusion"
 
 #. Label of the email_id (Data) field in DocType 'Request for Quotation
 #. Supplier'
