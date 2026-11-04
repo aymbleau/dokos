@@ -31,7 +31,7 @@ erpnext.SupplierOverview = class SupplierOverview extends erpnext.PartyOverview 
 			ledger_report: "Accounts Payable",
 			period_label: __("Purchase Period"),
 			transaction_types: ["Purchase Invoice", "Purchase Order", "Purchase Receipt", "Payment Entry"],
-			outstanding_label: __("Payable"),
+			outstanding_label: __("Payable", null, "Supplier"),
 			overview_error: __("Could not load purchases"),
 			balances_error: __("Could not load payables"),
 			empty_doctypes: ["Request for Quotation", "Purchase Order"],
@@ -64,7 +64,7 @@ erpnext.SupplierOverview = class SupplierOverview extends erpnext.PartyOverview 
 
 	payable_cards() {
 		const ap = this.balances || { loading: true };
-		const labels = [__("Payable"), __("Overdue"), __("Advances Paid")];
+		const labels = [__("Payable", null, "Supplier"), __("Overdue"), __("Advances Paid")];
 		if (ap.loading) return labels.map((label) => ({ label, loading: true }));
 		if (ap.none) return [];
 		if (ap.error) return labels.map((label) => ({ label, value: "—", caption: this.balances_error }));
