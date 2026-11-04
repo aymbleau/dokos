@@ -1331,6 +1331,25 @@ class TestSalesOrder(ERPNextTestSuite):
 		)
 		self.assertRaises(frappe.ValidationError, update_child_qty_rate, "Sales Order", trans_item, so.name)
 
+	def test_update_child_rate_refreshes_gross_profit(self):
+		# @dokos: the gross profit must use the new rate, not the one from submission
+		so = make_sales_order(item_code="_Test Item", qty=2, rate=100)
+		trans_item = json.dumps(
+			[{"item_code": "_Test Item", "rate": 150, "qty": 2, "docname": so.items[0].name}]
+		)
+		update_child_qty_rate("Sales Order", trans_item, so.name)
+
+		so.reload()
+		row = so.items[0]
+		self.assertEqual(row.stock_uom_rate, 150)
+		self.assertEqual(
+			row.gross_profit,
+			flt(
+				(150 * so.conversion_rate - row.unit_cost_price) * row.stock_qty,
+				row.precision("gross_profit"),
+			),
+		)
+
 	def test_update_child_qty_with_conversion_factor_after_delivery(self):
 		item = make_item(uoms=[{"uom": "Box", "conversion_factor": 5}])
 		sales_order = make_sales_order(item_code=item.item_code, qty=6, uom="Box")
