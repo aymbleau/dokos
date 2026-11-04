@@ -168,3 +168,58 @@ class TestPayrollSummary(ERPNextTestSuite):
 			getdate(get_first_day(add_months(posting_date, 1))).replace(day=16),
 		)
 		self.assertEqual(lines[urssaf]["amount"], 3000)
+
+	def test_bank_reconciliation_settles_and_unsettles_the_paid_line(self):
+		import json
+
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			reconcile_vouchers,
+		)
+		from erpnext.accounts.doctype.bank_transaction.test_bank_transaction import (
+			add_transaction,
+			create_bank_account,
+			create_gl_account,
+		)
+		from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
+
+		uniq = frappe.generate_hash(length=10)
+		bank_gl_account = create_gl_account("_Test Payroll Bank " + uniq)
+		bank_account = create_bank_account(
+			gl_account=bank_gl_account, bank_account_name="Payroll Account " + uniq
+		)
+		summary = make_summary(
+			lines=[
+				{
+					"liability_account": self.account,
+					"amount": 4321,
+					"expected_payment_date": get_last_day(nowdate()),
+				},
+				{
+					"liability_account": self.account,
+					"amount": 999,
+					"expected_payment_date": get_last_day(nowdate()),
+				},
+			]
+		)
+		payment = make_journal_entry(self.account, bank_gl_account, 4321, submit=True)
+		transaction = add_transaction(bank_account, "Net salaries " + uniq, nowdate(), withdrawal=4321)
+
+		reconcile_vouchers(
+			transaction.name,
+			json.dumps([{"payment_doctype": "Journal Entry", "payment_name": payment.name, "amount": 4321}]),
+		)
+
+		lines = {line.amount: line for line in frappe.get_doc("Payroll Summary", summary.name).lines}
+		self.assertEqual(lines[4321].settled, 1)
+		self.assertEqual(
+			(lines[4321].payment_voucher_type, lines[4321].payment_voucher), ("Journal Entry", payment.name)
+		)
+		# only the line of the paid amount is settled
+		self.assertEqual(lines[999].settled, 0)
+
+		transaction.reload()
+		transaction.cancel()
+
+		line = frappe.get_doc("Payroll Summary Line", lines[4321].name)
+		self.assertEqual(line.settled, 0)
+		self.assertFalse(line.payment_voucher)

@@ -66,21 +66,24 @@
    "default": "0",
    "fieldname": "settled",
    "fieldtype": "Check",
-   "label": "Settled"
+   "label": "Settled",
+   "read_only": 1
   },
   {
    "depends_on": "settled",
    "fieldname": "payment_voucher_type",
    "fieldtype": "Link",
    "label": "Payment Voucher Type",
-   "options": "DocType"
+   "options": "DocType",
+   "read_only": 1
   },
   {
    "depends_on": "settled",
    "fieldname": "payment_voucher",
    "fieldtype": "Dynamic Link",
    "label": "Payment Voucher",
-   "options": "payment_voucher_type"
+   "options": "payment_voucher_type",
+   "read_only": 1
   },
   {
    "fieldname": "column_break_settlement",
@@ -98,7 +101,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-09-05 09:00:00.000000",
+ "modified": "2026-11-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Payroll Summary Line",

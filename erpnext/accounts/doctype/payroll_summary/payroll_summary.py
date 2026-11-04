@@ -206,3 +206,139 @@ def get_lines_from_journal_entry(journal_entry: str) -> list[dict]:
 			}
 		)
 	return lines
+
+
+# ---------------------------------------------------------------------------
+# settlement from the bank reconciliation
+# ---------------------------------------------------------------------------
+
+AMOUNT_TOLERANCE = 0.01
+
+
+def update_settlement_from_reconciliation(vouchers) -> None:
+	"""@dokos: set or clear « Settled » on the lines paid by reconciled vouchers.
+
+	A voucher allocated to a submitted Bank Transaction is paid: each liability it
+	debits settles the unsettled line of the same account (and party) for the same
+	amount. A voucher that is no longer reconciled gives its lines back.
+	"""
+	for voucher_type, voucher_no in vouchers:
+		if not (voucher_type and voucher_no):
+			continue
+		if is_reconciled(voucher_type, voucher_no):
+			settle_lines_paid_by(voucher_type, voucher_no)
+		else:
+			unsettle_lines_paid_by(voucher_type, voucher_no)
+
+
+def is_reconciled(voucher_type: str, voucher_no: str) -> bool:
+	payment = frappe.qb.DocType("Bank Transaction Payments")
+	transaction = frappe.qb.DocType("Bank Transaction")
+	return bool(
+		frappe.qb.from_(payment)
+		.join(transaction)
+		.on(transaction.name == payment.parent)
+		.select(payment.name)
+		.where(
+			(payment.parenttype == "Bank Transaction")
+			& (payment.payment_document == voucher_type)
+			& (payment.payment_entry == voucher_no)
+			& (transaction.docstatus == 1)
+		)
+		.limit(1)
+		.run()
+	)
+
+
+def settle_lines_paid_by(voucher_type: str, voucher_no: str) -> None:
+	for paid in get_paid_liabilities(voucher_type, voucher_no):
+		line = find_line_to_settle(paid)
+		if not line:
+			continue
+		frappe.db.set_value(
+			"Payroll Summary Line",
+			line.name,
+			{"settled": 1, "payment_voucher_type": voucher_type, "payment_voucher": voucher_no},
+			update_modified=False,
+		)
+
+
+def unsettle_lines_paid_by(voucher_type: str, voucher_no: str) -> None:
+	lines = frappe.get_all(
+		"Payroll Summary Line",
+		filters={
+			"parenttype": "Payroll Summary",
+			"payment_voucher_type": voucher_type,
+			"payment_voucher": voucher_no,
+		},
+		pluck="name",
+	)
+	for line in lines:
+		frappe.db.set_value(
+			"Payroll Summary Line",
+			line,
+			{"settled": 0, "payment_voucher_type": None, "payment_voucher": None},
+			update_modified=False,
+		)
+
+
+def get_paid_liabilities(voucher_type: str, voucher_no: str) -> list[dict]:
+	"""The net debit of each (account, party) of a voucher, in company currency."""
+	gle = frappe.qb.DocType("GL Entry")
+	rows = (
+		frappe.qb.from_(gle)
+		.select(gle.company, gle.posting_date, gle.account, gle.party_type, gle.party, gle.debit, gle.credit)
+		.where((gle.voucher_type == voucher_type) & (gle.voucher_no == voucher_no) & (gle.is_cancelled == 0))
+		.run(as_dict=True)
+	)
+	paid = {}
+	for row in rows:
+		key = (row.account, row.party_type or None, row.party or None)
+		entry = paid.setdefault(
+			key,
+			frappe._dict(
+				company=row.company,
+				posting_date=row.posting_date,
+				account=row.account,
+				party_type=row.party_type,
+				party=row.party,
+				amount=0.0,
+			),
+		)
+		entry.amount += flt(row.debit) - flt(row.credit)
+	return [entry for entry in paid.values() if entry.amount > AMOUNT_TOLERANCE]
+
+
+def find_line_to_settle(paid: dict):
+	"""The unsettled line of the payment's company, account and party for its amount,
+	expected closest to the payment date."""
+	summary = frappe.qb.DocType("Payroll Summary")
+	line = frappe.qb.DocType("Payroll Summary Line")
+	candidates = (
+		frappe.qb.from_(line)
+		.join(summary)
+		.on(summary.name == line.parent)
+		.select(line.name, line.party_type, line.party, line.amount, line.expected_payment_date)
+		.where(
+			(line.parenttype == "Payroll Summary")
+			& (summary.docstatus == 1)
+			& (summary.company == paid.company)
+			& (line.liability_account == paid.account)
+			& (line.settled == 0)
+		)
+		.run(as_dict=True)
+	)
+	candidates = [
+		candidate
+		for candidate in candidates
+		if abs(abs(flt(candidate.amount)) - paid.amount) < AMOUNT_TOLERANCE
+		and (not candidate.party or (candidate.party_type, candidate.party) == (paid.party_type, paid.party))
+	]
+	if not candidates:
+		return None
+
+	posting_date = getdate(paid.posting_date)
+	return min(
+		candidates,
+		key=lambda candidate: abs((getdate(candidate.expected_payment_date) - posting_date).days),
+	)
