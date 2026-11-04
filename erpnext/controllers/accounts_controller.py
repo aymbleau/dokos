@@ -4826,6 +4826,8 @@ def update_child_qty_rate(
 	parent.reload()
 	parent.flags.ignore_validate_update_after_submit = True
 	parent.set_qty_as_per_stock_uom()
+	# @dokos: set_gross_profit reads stock_uom_rate, which only validate() refreshes
+	parent.set_rate_of_stock_uom()
 	parent.calculate_taxes_and_totals()
 	parent.set_total_in_words()
 	if parent_doctype == "Sales Order" and not parent.is_subcontracted:
