@@ -178,6 +178,7 @@ class BankTransaction(StatusUpdater):
 	def on_submit(self):
 		self.set_payment_entries_clearance_date()
 		self.set_status(update=True)
+		self._update_payroll_summary_settlement()  # @dokos
 
 	def before_update_after_submit(self):
 		self.validate_pending_is_not_reconciled()  # @dokos
@@ -194,11 +195,13 @@ class BankTransaction(StatusUpdater):
 		self.set_payment_entries_clearance_date()
 		self.set_status(update=True)
 		self._update_linked_payment_orders(self._doc_before_save)  # @dokos
+		self._update_payroll_summary_settlement(self._doc_before_save)  # @dokos
 
 	def before_cancel(self):
 		# @dokos: collect linked payment orders before clearing entries
 		self._payment_entries_before_cancel = self._get_allocated_payment_entries()
 		self._journal_entries_before_cancel = self._get_allocated_payment_entries(doctype="Journal Entry")
+		self._vouchers_before_cancel = self._get_reconciled_vouchers()  # @dokos
 
 		for entry in self.payment_entries:
 			self.set_unreconciled_amount(entry, False)
@@ -215,6 +218,7 @@ class BankTransaction(StatusUpdater):
 
 		self.set_status()
 		self._update_linked_payment_orders()  # @dokos
+		self._update_payroll_summary_settlement()  # @dokos
 
 	def _get_allocated_payment_entries(self, doc=None, doctype: str = "Payment Entry") -> set[str]:  # @dokos
 		return {
@@ -222,6 +226,22 @@ class BankTransaction(StatusUpdater):
 			for row in (doc or self).get("payment_entries") or []
 			if row.payment_document == doctype
 		}
+
+	def _get_reconciled_vouchers(self, doc=None) -> set[tuple[str, str]]:  # @dokos
+		return {
+			(row.payment_document, row.payment_entry) for row in (doc or self).get("payment_entries") or []
+		}
+
+	def _update_payroll_summary_settlement(self, doc_before_save=None) -> None:  # @dokos
+		"""Set « Settled » on the Payroll Summary lines paid by the (un)reconciled vouchers."""
+		from erpnext.accounts.doctype.payroll_summary.payroll_summary import (
+			update_settlement_from_reconciliation,
+		)
+
+		vouchers = getattr(self, "_vouchers_before_cancel", set()) | self._get_reconciled_vouchers()
+		if doc_before_save:
+			vouchers |= self._get_reconciled_vouchers(doc_before_save)
+		update_settlement_from_reconciliation(vouchers)
 
 	def _update_linked_payment_orders(self, doc_before_save=None) -> None:  # @dokos
 		"""Refresh the execution status of the Payment Orders paid by the (un)reconciled Payment Entries,
