@@ -2,8 +2,6 @@
 # For license information, please see license.txt
 
 
-import json
-
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -175,20 +173,6 @@ class Contract(Document):
 
 	def get_fulfilment_progress(self):
 		return len([term for term in self.fulfilment_terms if term.fulfilled])
-
-
-@frappe.whitelist()
-def get_contract_template(template_name: str, doc: str):  # @dokos
-	"""Returns the processed HTML of a email template with the given doc"""
-	if isinstance(doc, str):
-		doc = json.loads(doc)
-
-	contract_template = frappe.get_doc("Contract Template", template_name)
-	return {
-		"contract_terms": frappe.render_template(contract_template.contract_terms, {"doc": doc}),
-		"requires_fulfilment": contract_template.requires_fulfilment,
-		"fulfilment_terms": contract_template.fulfilment_terms,
-	}
 
 
 def get_status(start_date, end_date):
