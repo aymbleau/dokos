@@ -582,6 +582,7 @@ def get_item_details(
 		and get_price_list_rate_for(
 			{
 				"price_list": default_price_list,
+				"customer": customer,
 				"uom": uom or (item and item.stock_uom),
 				"ignore_party": not customer,
 				"qty": qty,
