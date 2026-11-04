@@ -44,7 +44,7 @@ class AssetMaintenance(Document):
 					)
 					or None
 				)
-			if getdate(task.next_due_date) < getdate(nowdate()):
+			if task.maintenance_status != "Cancelled" and getdate(task.next_due_date) < getdate(nowdate()):
 				task.maintenance_status = "Overdue"
 			if not task.assign_to and self.docstatus == 0:
 				throw(_("Row #{}: Please assign task to a member.").format(task.idx))
