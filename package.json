@@ -1,20 +1,20 @@
 {
  "name": "erpnext",
- "description": "Open Source ERP System powered by the Dodock Framework",
+ "description": "Open Source ERP System powered by the Frappe Framework",
  "repository": {
   "type": "git",
-  "url": "git+https://gitlab.com/dokos/dokos.git"
+  "url": "git+https://github.com/frappe/erpnext.git"
  },
- "homepage": "https://dokos.io",
- "author": "Dokos SAS",
+ "homepage": "https://frappe.io/erpnext",
+ "author": "Frappe Technologies Pvt. Ltd.",
  "license": "GPL-3.0",
  "bugs": {
-  "url": "https://gitlab.com/dokos/dokos/issues"
+  "url": "https://github.com/frappe/erpnext/issues"
  },
  "scripts": {
-  "postinstall": "cd banking && yarn install && cd ../cashflow && yarn install",
+  "postinstall": "cd banking && yarn install && cd ../islands && yarn install",
   "dev": "cd banking && yarn dev",
-  "build": "cd banking && yarn build && cd ../cashflow && yarn build",
+  "build": "cd banking && yarn build && cd ../islands && yarn build",
   "test:js": "node --test \"erpnext/tests/js/**/*.test.mjs\""
  },
  "devDependencies": {},
