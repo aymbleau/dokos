@@ -12,7 +12,7 @@ from frappe import _
 from frappe.query_builder.functions import IfNull
 from frappe.utils import add_days, add_to_date, cint, flt, get_datetime, get_first_day_of_week, getdate
 
-from erpnext.projects.capacity import _clean_employees, date_range, get_capacity, get_load
+from erpnext.projects.capacity import _clean_employees, _get_leaves, date_range, get_capacity, get_load
 
 PLAN_PROJECT_LIMIT = 200  # @dokos
 PLAN_TASK_LIMIT = 5000  # @dokos
@@ -1081,12 +1081,16 @@ def get_week(employee: str | None = None, week_start: str | None = None) -> dict
 		status = "Mixed"
 
 	capacity = get_capacity([employee], start, end).get(employee, {})
+	# @dokos: share of each day on approved leave (empty without hrms). Assignments are not
+	# re-planned when a leave is approved later, so the grid needs it to skip those days.
+	leaves = _get_leaves([employee], start, end).get(employee, {})
 	return {
 		"employee": employee,
 		"employee_name": frappe.db.get_value("Employee", employee, "employee_name"),
 		"week_start": start.isoformat(),
 		"days": days,
 		"capacity": [capacity.get(d, 0) for d in days],
+		"leave": [leaves.get(getdate(d), 0) for d in days],
 		"rows": sorted(
 			rows.values(),
 			key=lambda r: (

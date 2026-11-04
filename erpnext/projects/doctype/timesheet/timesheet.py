@@ -20,6 +20,7 @@ from frappe.utils import (  # @dokos: add_to_date used by get_timesheet_details
 	add_to_date,
 	cstr,
 	flt,
+	formatdate,  # @dokos: warn_time_on_leave
 	get_datetime,
 	get_first_day_of_week,  # @dokos: weekly bucketing in find_ts_for_time_log
 	getdate,
@@ -28,6 +29,7 @@ from frappe.utils import (  # @dokos: add_to_date used by get_timesheet_details
 from frappe.utils.deprecations import deprecated
 
 from erpnext import _refuse
+from erpnext.projects.capacity import _get_leaves  # @dokos
 from erpnext.setup.utils import get_exchange_rate
 
 
@@ -187,6 +189,29 @@ class Timesheet(Document):
 	def on_submit(self):
 		self.validate_mandatory_fields()
 		self.update_task_and_project()
+		self.warn_time_on_leave()  # @dokos
+
+	def warn_time_on_leave(self):  # @dokos
+		"""Warn (without blocking) when time is logged on a day of approved leave.
+
+		Assignments are not re-planned when a leave is approved later, so time copied from them or
+		typed by hand can land on a leave day. Without hrms there is no leave: nothing to warn.
+		"""
+		if not self.employee:
+			return
+		dates = sorted({getdate(log.from_time) for log in self.time_logs if log.from_time and flt(log.hours)})
+		if not dates:
+			return
+		leaves = _get_leaves([self.employee], dates[0], dates[-1]).get(self.employee, {})
+		on_leave = [d for d in dates if leaves.get(d)]
+		if on_leave:
+			frappe.msgprint(
+				_("Time is logged on a day of approved leave: {0}").format(
+					", ".join(formatdate(d) for d in on_leave)
+				),
+				title=_("Time logged on leave"),
+				indicator="orange",
+			)
 
 	def validate_mandatory_fields(self):
 		for data in self.time_logs:
