@@ -395,6 +395,8 @@ const get_item_details = (doc, cdt, cdn) => {
 				item_code: d.item_code,
 				qty: d.qty,
 				uom: d.uom,
+				// price the item with the customer's price list and prices when the opportunity is for a customer
+				customer: doc.opportunity_from === "Customer" ? doc.party_name : null,
 			},
 			callback: function (r, rt) {
 				if (r.message) {
