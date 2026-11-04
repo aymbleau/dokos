@@ -1937,7 +1937,7 @@ msgstr "Un produit ou un service qui est acheté, vendu ou conservé en stock."
 
 #: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:170
 msgid "A Proforma Invoice can only be created against a submitted Sales Order."
-msgstr "Une facture pro forma ne peut être créée que pour une commande de vente validée."
+msgstr "Une facture pro forma ne peut être créée que pour une commande client validée."
 
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py:619
 #, python-brace-format
@@ -1964,7 +1964,7 @@ msgstr "Une facture pro forma annulée ne peut pas être envoyée par e-mail."
 
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.py:56
 msgid "A cash flow category is required to derive the amount from past periods"
-msgstr "Une catégorie de flux de trésorerie est requise pour déduire le montant des périodes passées"
+msgstr "Une catégorie de trésorerie est requise pour déduire le montant des périodes passées"
 
 #. Description of a DocType
 #: erpnext/accounts/doctype/shipping_rule_condition/shipping_rule_condition.json
@@ -2083,7 +2083,7 @@ msgstr "Une commande d'achat distincte est créée pour chaque fournisseur."
 
 #: erpnext/accounts/doctype/tax_payment/tax_payment.py:61
 msgid "A tax payment cannot be negative"
-msgstr "Un paiement de taxe ne peut pas être négatif"
+msgstr "Un paiement fiscal ne peut pas être négatif"
 
 #: erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.py:102
 #, python-brace-format
@@ -7730,7 +7730,7 @@ msgstr "Montant (AED)"
 #: erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Amount (Company Currency)"
-msgstr "Montant (Devis société)"
+msgstr "Montant (Devise société)"
 
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:397
 msgid "Amount Delivered"
@@ -9445,7 +9445,7 @@ msgstr "L'actif {0} n'est pas configuré pour calculer l'amortissement."
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:101
 #, python-brace-format
 msgid "Asset {0} is not submitted. Please submit the asset before proceeding."
-msgstr "L'actif {0} n'est pas soumis. Veuillez soumettre l'actif avant de continuer."
+msgstr "L'actif {0} n'est pas validé. Validez l'actif avant de continuer."
 
 #: erpnext/assets/doctype/asset/depreciation.py:398
 #, python-brace-format
@@ -11001,17 +11001,17 @@ msgstr "La mise à jour de la nomenclature est en file d'attente et peut prendre
 #: erpnext/manufacturing/doctype/bom/bom.py:1711
 #, python-brace-format
 msgid "BOM {0} does not belong to Item {1}"
-msgstr "nomenclature {0} n'appartient pas à l'article {1}"
+msgstr "La nomenclature {0} n'appartient pas à l'article {1}"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1706
 #, python-brace-format
 msgid "BOM {0} must be active"
-msgstr "nomenclature {0} doit être active"
+msgstr "La nomenclature {0} doit être active"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1709
 #, python-brace-format
 msgid "BOM {0} must be submitted"
-msgstr "nomenclature {0} doit être soumise"
+msgstr "La nomenclature {0} doit être validée"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1034
 #, python-brace-format
@@ -14567,7 +14567,7 @@ msgstr "Impossible de laisser partir l'employé"
 
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:102
 msgid "Cannot Resubmit Ledger entries for vouchers in Closed fiscal year."
-msgstr "Impossible de soumettre à nouveau des écritures de grand livre pour des documents enregistrée dans un exercice fiscal fermé."
+msgstr "Impossible de revalider les écritures de grand livre des pièces d'un exercice clôturé."
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:226
 #, python-brace-format
@@ -15085,7 +15085,7 @@ msgstr "Service de transport"
 
 #: erpnext/setup/setup_wizard/operations/company_setup.py:98
 msgid "Carry Forward"
-msgstr "Reporter"
+msgstr "À-nouveaux"
 
 #. Label of the carry_forward_communication_and_comments (Check) field in
 #. DocType 'CRM Settings'
@@ -15290,12 +15290,12 @@ msgstr "Comptes utilisés par les écritures d'un effet de commerce, par sociét
 #: erpnext/setup/install.py:278
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Cash Flow Category"
-msgstr "Catégorie de cash-flow"
+msgstr "Catégorie de trésorerie"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:305
 #, python-brace-format
 msgid "Cash Flow Category for {0} transactions"
-msgstr "Catégorie de flux de trésorerie pour les transactions {0}"
+msgstr "Catégorie de trésorerie pour les transactions {0}"
 
 #. Label of the forecast_section (Section Break) field in DocType 'Bank
 #. Transaction Rule'
@@ -15482,17 +15482,17 @@ msgstr "Alerte trésorerie : {0} passe en dessous du seuil dans {1}"
 
 #: banking/src/components/features/BankReconciliation/CashFlowCategoryField.tsx:47
 msgid "Cash flow category"
-msgstr "Catégorie de flux de trésorerie"
+msgstr "Catégorie de trésorerie"
 
 #: erpnext/setup/install.py:308
 msgid "Cash flow category assigned to the transactions matched by this rule"
-msgstr "Catégorie de flux de trésorerie attribuée aux transactions correspondantes par cette règle"
+msgstr "Catégorie de trésorerie attribuée aux transactions correspondantes par cette règle"
 
 #. Description of the 'Mapped Cash Flow Category' (Link) field in DocType 'Bank
 #. Transaction Category'
 #: erpnext/accounts/doctype/bank_transaction_category/bank_transaction_category.json
 msgid "Cash flow category used for transactions carrying this bank category while they are not reconciled yet"
-msgstr "Catégorie de flux de trésorerie utilisée pour les transactions portant cette catégorie bancaire tant qu'elles ne sont pas encore rapprochées"
+msgstr "Catégorie de trésorerie utilisée pour les transactions portant cette catégorie bancaire tant qu'elles ne sont pas encore rapprochées"
 
 #: erpnext/accounts/cash_flow_forecast/diagnostics.py:73
 msgid "Cash flow diagnostic failed"
@@ -19211,7 +19211,7 @@ msgstr "Continuer"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 msgid "Contra Entry"
-msgstr "Extourne"
+msgstr "Écriture de virement interne"
 
 #. Name of a DocType
 #. Label of a Sidebar Item
@@ -22023,7 +22023,7 @@ msgstr "Niveau actuel basé sur les points accumulés. Mis à jour automatiqueme
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:90
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:121
 msgid "Curves"
-msgstr "Garanties"
+msgstr "Courbes"
 
 #. Label of the custodian (Link) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -24024,7 +24024,7 @@ msgstr "Centre de coûts par défaut"
 #: erpnext/setup/doctype/company/company.js:573
 #: erpnext/setup/doctype/company/company.json
 msgid "Default Cost of Goods Sold Account"
-msgstr "Compte de charges par défaut"
+msgstr "Compte de coût des marchandises vendues par défaut"
 
 #. Label of the costing_rate (Currency) field in DocType 'Activity Type'
 #: erpnext/projects/doctype/activity_type/activity_type.json
@@ -27215,7 +27215,7 @@ msgstr "Ne Pas Contacter"
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: erpnext/manufacturing/doctype/bom_item/bom_item.json
 msgid "Do Not Explode"
-msgstr "Ne pas exploser"
+msgstr "Ne pas éclater"
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:140
 msgid "Do Not Use Batchwise Valuation"
@@ -27282,11 +27282,11 @@ msgstr "Voulez-vous notifier tous les clients par e-mail ?"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:713
 msgid "Do you want to submit the material request"
-msgstr "Voulez-vous soumettre la demande de matériel"
+msgstr "Voulez-vous valider la demande de matériel"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:148
 msgid "Do you want to submit the stock entry?"
-msgstr "Voulez-vous soumettre l'entrée de stock ?"
+msgstr "Voulez-vous valider l'écriture de stock ?"
 
 #: erpnext/selling/report/sales_partner_commission_summary/sales_partner_commission_summary.py:50
 #: erpnext/selling/report/sales_partner_commission_summary/test_sales_partner_commission_summary.py:25
@@ -29959,7 +29959,7 @@ msgstr "Les écritures ci-dessous ont une date de comptabilisation postérieure 
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 msgid "Entry Type"
-msgstr "Type d'entité"
+msgstr "Type d'écriture"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:326
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:281
@@ -32667,7 +32667,7 @@ msgstr "Décimal"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.json
 msgid "Floor"
-msgstr "Etage"
+msgstr "Plancher"
 
 #. Label of the floor_name (Data) field in DocType 'Plant Floor'
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.json
@@ -35775,7 +35775,7 @@ msgstr "Masquer les contrôles"
 #. 'Proforma Invoice'
 #: erpnext/selling/doctype/proforma_invoice/proforma_invoice.json
 msgid "Hide the item quantity and rate on the printed proforma."
-msgstr "Masquer la quantité et le taux des articles sur la facture pro forma imprimée."
+msgstr "Masquer la quantité et le prix unitaire des articles sur la facture pro forma imprimée."
 
 #. Description of the 'Hide If Zero' (Check) field in DocType 'Financial Report
 #. Row'
@@ -36280,18 +36280,18 @@ msgstr "Si cochée, le montant de la taxe sera considéré comme déjà inclus d
 #. 'Customer'
 #: erpnext/selling/doctype/customer/customer.json
 msgid "If checked, this Customer is only available for transactions in the companies listed below."
-msgstr "Si cette option est cochée, ce Client n'est disponible que pour les transactions dans les sociétés listées ci-dessous."
+msgstr "Si cette option est cochée, ce client n'est disponible que pour les transactions des sociétés listées ci-dessous."
 
 #. Description of the 'Restrict to Companies' (Check) field in DocType 'Item'
 #: erpnext/stock/doctype/item/item.json
 msgid "If checked, this Item is only available for transactions in the companies listed below."
-msgstr "Si cette option est cochée, cet Article n'est disponible que pour les transactions dans les sociétés listées ci-dessous."
+msgstr "Si cette option est cochée, cet article n'est disponible que pour les transactions des sociétés listées ci-dessous."
 
 #. Description of the 'Restrict to Companies' (Check) field in DocType
 #. 'Supplier'
 #: erpnext/buying/doctype/supplier/supplier.json
 msgid "If checked, this Supplier is only available for transactions in the companies listed below."
-msgstr "Si cette option est cochée, ce Fournisseur n'est disponible que pour les transactions dans les sociétés listées ci-dessous."
+msgstr "Si cette option est cochée, ce fournisseur n'est disponible que pour les transactions des sociétés listées ci-dessous."
 
 #. Description of the 'Delivered by Supplier (Drop Ship)' (Check) field in
 #. DocType 'Item'
@@ -36752,7 +36752,7 @@ msgstr "Si votre fichier CSV utilise un délimiteur différent, ajoutez ce carac
 
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.py:68
 msgid "If your SEPA file is not generated from a payment order, From Date and To Date are mandatory"
-msgstr "Si votre fichier SEPA n'est pas généré via un ordre de paiement, les dates de début et de fin sont obligatoies."
+msgstr "Si votre fichier SEPA n'est pas généré via un ordre de paiement, les dates de début et de fin sont obligatoires."
 
 #: banking/src/components/features/BankReconciliation/BankBalance.tsx:140
 msgid "If your bank statement shows a different closing balance, it is because all transactions have not reconciled yet."
@@ -49715,7 +49715,7 @@ msgstr "Passifs non courants"
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:95
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:126
 msgid "Non-Zeros"
-msgstr "Aucun"
+msgstr "Non nulles"
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:117
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:110
@@ -50838,7 +50838,7 @@ msgstr "Seulement les ruptures"
 
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:58
 msgid "Only Value available for Payment Entry"
-msgstr "Aucun remboursement disponible pour l'Écriture de journal"
+msgstr "Seule la valeur est disponible pour les écritures de paiement"
 
 #: erpnext/accounts/doctype/payment_order/services/release.py:271
 msgid "Only a released Payment Order that the bank has not booked yet can be cancelled"
@@ -53658,7 +53658,7 @@ msgstr "Lot parent"
 #. Category'
 #: erpnext/accounts/doctype/cash_flow_category/cash_flow_category.json
 msgid "Parent Cash Flow Category"
-msgstr "Catégorie parente de flux de trésorerie"
+msgstr "Catégorie de trésorerie parente"
 
 #. Label of the parent_company (Link) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json
@@ -57198,7 +57198,7 @@ msgstr "Veuillez vérifier l'option Multi-Devises pour permettre les comptes ave
 #: erpnext/accounts/deferred_revenue.py:601
 #, python-brace-format
 msgid "Please check Process Deferred Accounting {0} and submit manually after resolving errors."
-msgstr "Veuillez cocher Traiter la comptabilité différée {0} et soumettre manuellement après avoir résolu les erreurs."
+msgstr "Vérifiez le traitement de la comptabilité différée {0} et validez-le manuellement après avoir corrigé les erreurs."
 
 #: erpnext/manufacturing/doctype/bom/bom.js:120
 msgid "Please check either with operations or FG Based Operating Cost."
@@ -57255,7 +57255,7 @@ msgstr "Veuillez cliquer sur le lien ci-dessous pour effectuer votre paiement"
 
 #: erpnext/public/js/shop_floor/shop_floor.js:1097
 msgid "Please complete every check before submitting the inspection."
-msgstr "Veuillez compléter chaque vérification avant de soumettre l'inspection."
+msgstr "Terminez chaque vérification avant de valider l'inspection."
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:58
 msgid "Please complete the job first before entering Pending Quantity"
@@ -64820,7 +64820,7 @@ msgstr "Prêt"
 
 #: erpnext/public/js/templates/shop_floor_template.html:878
 msgid "Ready to Submit"
-msgstr "Prêt à soumettre"
+msgstr "Prêt à valider"
 
 #: payments_hub/src/components/ReadinessChips.vue:47
 #: payments_hub/src/screens/pay/PayInbox.vue:61
@@ -64938,7 +64938,7 @@ msgstr "Type de document de réception"
 #. Label of the receipt_email_template (Link) field in DocType 'POS Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json
 msgid "Receipt Email Template"
-msgstr "Modèle d'email de réception"
+msgstr "Modèle d'e-mail du reçu"
 
 #. Label of the items (Table) field in DocType 'Landed Cost Voucher'
 #: erpnext/stock/doctype/landed_cost_voucher/landed_cost_voucher.json
@@ -66216,7 +66216,7 @@ msgstr "Rafraîchir Plaid"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:10
 msgid "Refresh Tax Payments"
-msgstr "Actualiser les paiements de taxes"
+msgstr "Actualiser les paiements fiscaux"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:15
 msgid "Refreshing the tax calendar..."
@@ -79563,7 +79563,7 @@ msgstr "Objet et message pour les réceptions envoyées par email depuis la cais
 #. 'Selling Settings'
 #: erpnext/selling/doctype/selling_settings/selling_settings.json
 msgid "Subject and message used when emailing a Proforma Invoice. The template gets the Proforma Invoice as doc, e.g. {{ doc.customer_name }}. Leave empty to send the default text."
-msgstr "Objet et message utilisés lors de l'envoi d'une Facture proforma par email. Le modèle reçoit la Facture proforma en tant que doc, par exemple {{ doc.customer_name }}. Laissez vide pour envoyer le texte par défaut."
+msgstr "Objet et message utilisés lors de l'envoi d'une facture pro forma par e-mail. Le modèle reçoit la facture pro forma en tant que doc, par exemple {{ doc.customer_name }}. Laissez vide pour envoyer le texte par défaut."
 
 #: banking/src/components/features/BankReconciliation/BankClearanceSummary.tsx:349
 #: banking/src/components/features/BankReconciliation/BankEntryModalContent.tsx:130
@@ -79606,12 +79606,12 @@ msgstr "Valider l'écriture de journal d'ajustement de taux de change ?"
 
 #: erpnext/public/js/shop_floor/shop_floor.js:1078
 msgid "Submit Inspection"
-msgstr "Soumettre l'inspection"
+msgstr "Valider l'inspection"
 
 #. Label of the submit_invoice (Check) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json
 msgid "Submit Invoice Automatically"
-msgstr "Soumettre la facture automatiquement"
+msgstr "Valider la facture automatiquement"
 
 #. Label of the submit_journal_entries (Check) field in DocType 'Accounts
 #. Settings'
@@ -79643,15 +79643,15 @@ msgstr "Soumettre la fiche de travail {0} ? Cela finalise la fiche de travail."
 
 #: erpnext/public/js/accounts/payment_entry_wizard.js:330
 msgid "Submit payment"
-msgstr "Soumettre le paiement"
+msgstr "Valider le paiement"
 
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:910
 msgid "Submit the declaration before booking the VAT return."
-msgstr "Soumettre la déclaration avant d'enregistrer la déclaration de TVA."
+msgstr "Validez la déclaration avant de comptabiliser la déclaration de TVA."
 
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:948
 msgid "Submit the declaration before recording its payment."
-msgstr "Soumettre la déclaration avant d'enregistrer son paiement."
+msgstr "Validez la déclaration avant d'enregistrer son paiement."
 
 #: erpnext/accounts/doctype/payment_order/services/preflight.py:110
 msgid "Submit the order to lock its invoices"
@@ -81813,11 +81813,11 @@ msgstr "Calendrier des obligations fiscales"
 #: erpnext/accounts/doctype/tax_payment/tax_payment.json
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Tax Payment"
-msgstr "Paiement de TVA"
+msgstr "Paiement fiscal"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:20
 msgid "Tax Payments"
-msgstr "Paiements de TVA"
+msgstr "Paiements fiscaux"
 
 #. Label of the tax_rate (Float) field in DocType 'Account'
 #. Label of the rate (Float) field in DocType 'Advance Taxes and Charges'
@@ -83810,7 +83810,7 @@ msgstr "Le fichier téléchargé ne correspond pas à la liste de code sélectio
 
 #: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.js:10
 msgid "The user cannot submit the Serial and Batch Bundle manually"
-msgstr "L'utilisateur ne peut pas soumettre manuellement le lot de numéros de série et de lots."
+msgstr "L'utilisateur ne peut pas valider manuellement le lot de numéros de série et de lots"
 
 #. Description of the 'Transfer Extra Raw Materials to WIP (%)' (Percent) field
 #. in DocType 'Manufacturing Settings'
@@ -86453,7 +86453,7 @@ msgstr "Nombre Total d'Amortissements"
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:96
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:127
 msgid "Total Only"
-msgstr "Total des jours fériés"
+msgstr "Total uniquement"
 
 #. Label of a Summary Card Row'Total Open'
 #: erpnext/buying/summary_card/material_requests/material_requests.json
@@ -89226,7 +89226,7 @@ msgstr "Utiliser le HTML"
 #. Label of the use_http (Check) field in DocType 'Currency Exchange Settings'
 #: erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.json
 msgid "Use HTTP Protocol"
-msgstr "Utiliser le protocoles HTTP"
+msgstr "Utiliser le protocole HTTP"
 
 #. Label of the use_inline_serial_batch_editor (Check) field in DocType 'Stock
 #. Settings'
@@ -94593,7 +94593,7 @@ msgstr "{0} ne peut pas être zéro"
 #: erpnext/accounts/doctype/tax_payment/tax_payment.py:101
 #, python-brace-format
 msgid "{0} cannot settle a tax payment"
-msgstr "{0} ne peut pas régler un paiement de taxe"
+msgstr "{0} ne peut pas régler un paiement fiscal"
 
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.py:72
 #, python-brace-format
@@ -94910,7 +94910,7 @@ msgstr "{0} est désactivé. Veuillez sélectionner un Centre de coût activé."
 #: erpnext/assets/doctype/asset/asset.py:514
 #, python-brace-format
 msgid "{0} is in Draft. Submit it before creating the Asset."
-msgstr "{0} est en brouillon. Soumettez-le avant de créer l'actif."
+msgstr "{0} est en brouillon. Validez-le avant de créer l'actif."
 
 #: erpnext/accounts/doctype/budget/budget.py:72
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:701
@@ -99837,7 +99837,7 @@ msgstr "Les matières et les opérations nécessaires pour fabriquer un article.
 
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "Item to manufacture"
-msgstr "Article à produire"
+msgstr "Article à fabriquer"
 
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "Set component quantities based on percentage"
@@ -99845,7 +99845,7 @@ msgstr "Définir les quantités des composants en pourcentage"
 
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "Is active"
-msgstr "Est active"
+msgstr "Est actif"
 
 #: erpnext/manufacturing/doctype/bom/bom.json
 msgid "This BOM will be selected by default in Work Orders etc. when the Item is selected."
@@ -100130,3 +100130,334 @@ msgstr "Parti"
 msgctxt "Driver"
 msgid "Left"
 msgstr "Parti"
+
+#: erpnext/selling/report/sales_analytics/sales_analytics.py:26
+msgid "Sales Invoice (due)"
+msgstr "Facture de vente (échéance)"
+
+#: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:53
+msgid "Message (if any)"
+msgstr "Message (facultatif)"
+
+#: cashflow/src/components/CellDetails.vue:61
+#: cashflow/src/components/CellEditor.vue:64
+#: cashflow/src/components/ForecastEntryDialog.vue:102
+#: cashflow/src/components/GeneratorDialog.vue:65
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json:180
+#: erpnext/manufacturing/doctype/plant_floor/plant_floor.json:44
+msgctxt "Plant Floor"
+msgid "Floor"
+msgstr "Atelier"
+
+#: erpnext/accounts/doctype/payroll_summary_line/payroll_summary_line.json:94
+#: erpnext/regional/report/vat_status/vat_status.py:116
+#: erpnext/stock/doctype/shipment/shipment.json:352
+#: erpnext/stock/doctype/shipment/shipment_list.js:5
+msgctxt "Payroll Summary Line"
+msgid "Booked"
+msgstr "Comptabilisé"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:364
+msgctxt "Supplier Scorecard Standing"
+msgid "Very Poor"
+msgstr "Très mauvais"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:376
+msgctxt "Supplier Scorecard Standing"
+msgid "Poor"
+msgstr "Mauvais"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:388
+msgctxt "Supplier Scorecard Standing"
+msgid "Average"
+msgstr "Moyen"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:400
+msgctxt "Supplier Scorecard Standing"
+msgid "Excellent"
+msgstr "Excellent"
+
+#: erpnext/accounts/services/party_validation.py:89
+msgid "Row {0}: Item {1} is not allowed for {2} {3}."
+msgstr "Ligne {0} : l'article {1} n'est pas autorisé pour {2} {3}."
+
+#: erpnext/accounts/services/party_validation.py:92
+msgid "Item Restricted for Party"
+msgstr "Article non autorisé pour ce tiers"
+
+#: erpnext/public/js/party_items.js:42
+msgid "Frequently Bought"
+msgstr "Achetés fréquemment"
+
+#: erpnext/public/js/party_items.js:93
+msgid "Covers"
+msgstr "Couvre"
+
+#: erpnext/public/js/party_items.js:100
+msgid "No items"
+msgstr "Aucun article"
+
+#: erpnext/public/js/party_items.js:132
+msgid "Covers every item in this group and its sub-groups."
+msgstr "Couvre tous les articles de ce groupe et de ses sous-groupes."
+
+#: erpnext/public/js/party_items.js:133
+msgid "Covers every item of this brand."
+msgstr "Couvre tous les articles de cette marque."
+
+#: erpnext/public/js/party_items.js:184
+msgid "Added {0} to {1}"
+msgstr "{0} ajouté à {1}"
+
+#: erpnext/public/js/party_items.js:196
+msgid "Remove {0} from {1}?"
+msgstr "Retirer {0} de {1} ?"
+
+#: erpnext/public/js/party_items.js:198
+msgid "Removed {0} from {1}"
+msgstr "{0} retiré de {1}"
+
+#: erpnext/public/js/party_items.js:251
+msgid "Last Ordered"
+msgstr "Dernière commande"
+
+#: erpnext/public/js/party_items.js:308
+msgid "1 item"
+msgstr "1 article"
+
+#: erpnext/public/js/party_items.js:308
+msgid "{0} items"
+msgstr "{0} articles"
+
+#: erpnext/accounts/services/child_item_update.py:706
+msgid "Row #{0}: Cannot delete item {1} which has an issued Proforma Invoice."
+msgstr "Ligne #{0} : impossible de supprimer l'article {1}, car il figure sur une facture pro forma émise."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:70
+msgid "Row #{0}: The same Sales Order line is already in row #{1}"
+msgstr "Ligne #{0} : la même ligne de commande client figure déjà à la ligne #{1}"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:90
+msgid "Row #{0}: The line does not belong to Sales Order {1}"
+msgstr "Ligne #{0} : la ligne n'appartient pas à la commande client {1}"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:169
+msgid "The grand total of a Proforma Invoice cannot be negative."
+msgstr "Le total général d'une facture pro forma ne peut pas être négatif."
+
+#: erpnext/manufacturing/doctype/bom/bom.js:224
+msgid "No raw materials"
+msgstr "Aucune matière première"
+
+#: erpnext/manufacturing/doctype/bom/bom.js:228
+msgid "1 raw material"
+msgstr "1 matière première"
+
+#: erpnext/manufacturing/doctype/bom/bom.js:228
+msgid "{0} raw materials"
+msgstr "{0} matières premières"
+
+#: erpnext/manufacturing/doctype/bom/bom.js:250
+msgid "Makes"
+msgstr "Fabrique"
+
+#: erpnext/manufacturing/doctype/bom/bom.js:1161
+#: erpnext/manufacturing/doctype/bom/bom.js:1169
+msgid "Components total 100%."
+msgstr "Le total des composants est de 100 %."
+
+#: erpnext/manufacturing/doctype/bom/bom.js:1164
+msgid "The other components already total {0}%, so no percentage remains for the Balance Item."
+msgstr "Les autres composants totalisent déjà {0} %, il ne reste donc aucun pourcentage pour l'élément de solde."
+
+#: erpnext/manufacturing/doctype/bom/bom.js:1171
+msgid "Components total {0}%. Mark a Balance Item or adjust the percentages to reach 100%."
+msgstr "Le total des composants est de {0} %. Marquez un élément de solde ou ajustez les pourcentages pour atteindre 100 %."
+
+#: erpnext/manufacturing/doctype/bom/bom.json:212
+msgid "Enable this to select an alternative material when the required item is unavailable.\n"
+msgstr "Activez cette option pour pouvoir choisir une matière de substitution lorsque l'article requis n'est pas disponible.\n"
+
+#: erpnext/manufacturing/doctype/bom/bom.json:658
+msgid "Enable this to define the BOM as a logical grouping of raw materials without producing an item. The Production Item must be non-stock and will be automatically exploded when used as a raw material in another BOM."
+msgstr "Activez cette option pour faire de la nomenclature un regroupement logique de matières premières, sans produire d'article. L'article de production doit être non stocké. Il est éclaté automatiquement lorsqu'il est utilisé comme matière première dans une autre nomenclature."
+
+#: erpnext/manufacturing/doctype/bom/bom.json:744
+msgid "This section can be used to record the co-products, by-products, scrap, or additional finished goods that come out of the same production run alongside the main item, and to set how much of the total cost is allocated to each of them."
+msgstr "Cette section permet d'enregistrer les co-produits, sous-produits, rebuts ou produits finis supplémentaires issus de la même production que l'article principal, et de définir la part du coût total affectée à chacun."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:381
+msgid "Step {0} ({1})"
+msgstr "Étape {0} ({1})"
+
+#: erpnext/manufacturing/doctype/bom/bom.py:388
+msgid "{0}: choose the Output Item, that is the item this step makes."
+msgstr "{0} : choisissez l'article produit, c'est-à-dire l'article fabriqué par cette étape."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:394
+msgid "{0}: this is the Last Step, so its Output Item must be {1}."
+msgstr "{0} : c'est la dernière étape, son article produit doit donc être {1}."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:405
+msgid "Tick Last Step on the step that makes {0}. Its Output Item must be {0}."
+msgstr "Cochez Dernière étape sur l'étape qui fabrique {0}. Son article produit doit être {0}."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:412
+msgid "Only one step can be the Last Step, but it is ticked on steps {0}."
+msgstr "Une seule étape peut être la dernière étape, mais l'option est cochée sur les étapes {0}."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:424
+msgid "{0} has no raw materials. Click Add Raw Materials for this step in the Steps section, or select a BOM for its output item {1}."
+msgstr "{0} n'a aucune matière première. Cliquez sur Ajouter des matières premières pour cette étape dans la section Étapes, ou sélectionnez une nomenclature pour son article produit {1}."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:438
+msgid "Row #{0}: Batch Split is only supported when 'Produce Item per Operation' is enabled."
+msgstr "Ligne #{0} : le fractionnement de lot n'est possible que si « Produire un article à chaque opération » est activé."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:816
+msgid "'Set Component Quantities Based On Percentage' cannot be used together with 'Produce Item per Operation', as the component rows are derived from the operation BOMs."
+msgstr "« Définir les quantités des composants en pourcentage » ne peut pas être utilisé avec « Produire un article à chaque opération », car les lignes de composants viennent des nomenclatures des opérations."
+
+#: erpnext/manufacturing/doctype/bom/bom.py:1166
+msgid "Cannot activate BOM {0} because sub-assembly BOMs {1} are not active"
+msgstr "Impossible d'activer la nomenclature {0}, car les nomenclatures de sous-assemblage {1} ne sont pas actives"
+
+#: erpnext/manufacturing/doctype/bom/bom.py:1216
+msgid "Routing {0} is disabled"
+msgstr "Le routage {0} est désactivé"
+
+#: erpnext/manufacturing/doctype/bom/list_filter/bom_default_boms.json:6
+msgid "Default BOMs"
+msgstr "Nomenclatures par défaut"
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:83
+msgid "Sub assembly"
+msgstr "Sous-assemblage"
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:105
+msgid "Set rate based on sub-assembly BOM"
+msgstr "Définir le prix unitaire selon la nomenclature du sous-assemblage"
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:102
+msgid "Cost this sub-assembly by rolling up its BOM cost instead of the item's own valuation or price-list rate. Applies only to this component."
+msgstr "Calcule le coût de ce sous-assemblage à partir du coût de sa nomenclature, au lieu du taux de valorisation ou du prix de la liste de prix de l'article. S'applique uniquement à ce composant."
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:275
+msgid "Allow this component to be swapped for a defined alternative during production. Copied from the item's setting, works only when the BOM's \"Allow alternative raw materials\" is on."
+msgstr "Permet de remplacer ce composant par un article de substitution défini pendant la production. Copié depuis le paramètre de l'article. Fonctionne uniquement si l'option « Autoriser une matière première de substitution » de la nomenclature est activée."
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:286
+msgid "Include Item in manufacturing"
+msgstr "Inclure l'article dans la production"
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:319
+msgid "Do not explode"
+msgstr "Ne pas éclater"
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:316
+msgid "A sub-assembly is a component with its own BOM. By default it's broken down into its own raw materials; enable this to keep it as a single finished part."
+msgstr "Un sous-assemblage est un composant qui a sa propre nomenclature. Par défaut, il est éclaté en ses propres matières premières. Activez cette option pour le garder comme une seule pièce finie."
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:328
+msgid "Is stock Item"
+msgstr "Est un article en stock"
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:344
+msgid "Is sub assembly Item"
+msgstr "Est un article de sous-assemblage"
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:340
+msgid "Set automatically when this component is a semi-finished good produced by an operation in this BOM. It's made in-house during the process, so it's excluded from raw-material requirement and explosion calculations to avoid double-counting."
+msgstr "Défini automatiquement lorsque ce composant est un produit semi-fini fabriqué par une opération de cette nomenclature. Il est fabriqué en interne pendant le processus. Il est donc exclu du calcul des besoins en matières premières et de l'éclatement, pour ne pas être compté deux fois."
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:351
+msgid "When this is enabled it defines the BOM as a logical grouping of raw materials without producing an item. The Production Item must be non-stock and will be automatically exploded when used as a raw material in another BOM."
+msgstr "Lorsque cette option est activée, la nomenclature est un regroupement logique de matières premières, sans production d'article. L'article de production doit être non stocké. Il est éclaté automatiquement lorsqu'il est utilisé comme matière première dans une autre nomenclature."
+
+#: erpnext/manufacturing/doctype/bom_item/bom_item.json:370
+msgid "Source details"
+msgstr "Détails de la source"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:85
+msgid "Hour rate"
+msgstr "Tarif horaire"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:100
+msgid "Operation time"
+msgstr "Durée de l'opération"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:111
+msgid "Fixed time"
+msgstr "Durée fixe"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:116
+msgid "Operating cost"
+msgstr "Coût opératoire"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:126
+msgid "Base hour rate(Company Currency)"
+msgstr "Tarif horaire de base (devise de la société)"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:135
+msgid "Operating cost(Company Currency)"
+msgstr "Coût opératoire (devise de la société)"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:151
+msgid "Batch size"
+msgstr "Taille du lot"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:166
+msgid "Cost per Unit"
+msgstr "Coût unitaire"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:175
+msgid "Base Cost per Unit"
+msgstr "Coût unitaire de base"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:202
+msgid "Set operating cost based on BOM Quantity"
+msgstr "Définir le coût opératoire selon la quantité de la nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:225
+msgid "Pick a BOM to copy its raw materials into this step. Leave it empty to add the raw materials yourself with Add Raw Materials."
+msgstr "Choisissez une nomenclature pour copier ses matières premières dans cette étape. Laissez vide pour ajouter vous-même les matières premières avec Ajouter des matières premières."
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:243
+msgid "Tick this on the step that makes this BOM's own item. The other steps make in-between items."
+msgstr "Cochez cette case sur l'étape qui fabrique l'article de cette nomenclature. Les autres étapes fabriquent des articles intermédiaires."
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:303
+msgid "Backflush materials from WIP Warehouse"
+msgstr "Sortir rétroactivement les matières de l'entrepôt de travaux en cours"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:318
+msgid "Batch split"
+msgstr "Fractionnement de lot"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:326
+msgid "Weight per piece"
+msgstr "Poids par pièce"
+
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json:334
+msgid "Output of This Step"
+msgstr "Production de cette étape"
+
+#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json:5
+msgid "The progress of a BOM replacement or cost update."
+msgstr "L'avancement d'un remplacement de nomenclature ou d'une mise à jour des coûts."
+
+#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:100
+msgid "New BOM {0} must be submitted and active"
+msgstr "La nouvelle nomenclature {0} doit être validée et active"
+
+#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:103
+msgid "Current BOM and New BOM must have the same company and currency"
+msgstr "La nomenclature actuelle et la nouvelle nomenclature doivent avoir la même société et la même devise"
+
+#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.py:125
+msgid "BOM {0} is the BOM of an operation in {1}, which track semi-finished goods. Amend those BOMs to use the new BOM so their operation materials are fetched again."
+msgstr "La nomenclature {0} est la nomenclature d'une opération dans {1}, qui suivent des produits semi-finis. Modifiez ces nomenclatures pour qu'elles utilisent la nouvelle nomenclature et récupèrent à nouveau les matières de leurs opérations."
+
+#: erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json:5
+msgid "Replace a BOM everywhere it is used, or update the cost of all BOMs."
+msgstr "Remplacer une nomenclature partout où elle est utilisée, ou mettre à jour le coût de toutes les nomenclatures."
