@@ -363,7 +363,7 @@ def get_default_scorecard_standing():
 			"warn_pos": 0,
 			"standing_color": "Red",
 			"notify_employee": 0,
-			"standing_name": "Very Poor",
+			"standing_name": _("Very Poor", context="Supplier Scorecard Standing"),
 		},
 		{
 			"min_grade": 30.0,
@@ -375,7 +375,7 @@ def get_default_scorecard_standing():
 			"warn_pos": 1,
 			"standing_color": "Yellow",
 			"notify_employee": 0,
-			"standing_name": "Poor",
+			"standing_name": _("Poor", context="Supplier Scorecard Standing"),
 		},
 		{
 			"min_grade": 50.0,
@@ -387,7 +387,7 @@ def get_default_scorecard_standing():
 			"warn_pos": 0,
 			"standing_color": "Green",
 			"notify_employee": 0,
-			"standing_name": "Average",
+			"standing_name": _("Average", context="Supplier Scorecard Standing"),
 		},
 		{
 			"min_grade": 80.0,
@@ -399,7 +399,7 @@ def get_default_scorecard_standing():
 			"warn_pos": 0,
 			"standing_color": "Blue",
 			"notify_employee": 0,
-			"standing_name": "Excellent",
+			"standing_name": _("Excellent", context="Supplier Scorecard Standing"),
 		},
 	]
 
