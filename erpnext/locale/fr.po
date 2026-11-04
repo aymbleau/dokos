@@ -2106,7 +2106,7 @@ msgstr "Une commande d'achat distincte est créée pour chaque fournisseur."
 
 #: erpnext/accounts/doctype/tax_payment/tax_payment.py:61
 msgid "A tax payment cannot be negative"
-msgstr "Un paiement de taxe ne peut pas être négatif"
+msgstr "Un paiement fiscal ne peut pas être négatif"
 
 #: erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template.py:99
 #, python-brace-format
@@ -7535,7 +7535,7 @@ msgstr "Montant (AED)"
 #: erpnext/stock/doctype/landed_cost_vendor_invoice/landed_cost_vendor_invoice.json
 #: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
 msgid "Amount (Company Currency)"
-msgstr "Montant (Devis société)"
+msgstr "Montant (Devise société)"
 
 #: erpnext/selling/report/sales_order_analysis/sales_order_analysis.py:318
 msgid "Amount Delivered"
@@ -9128,7 +9128,7 @@ msgstr "L'actif {0} n'est pas configuré pour calculer l'amortissement."
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:101
 #, python-brace-format
 msgid "Asset {0} is not submitted. Please submit the asset before proceeding."
-msgstr "L'actif {0} n'est pas soumis. Veuillez soumettre l'actif avant de continuer."
+msgstr "L'actif {0} n'est pas validé. Validez l'actif avant de continuer."
 
 #: erpnext/assets/doctype/asset/depreciation.py:378
 #, python-brace-format
@@ -10643,17 +10643,17 @@ msgstr "Récursion dans les nomenclatures: {1} ne peut pas être le parent ou l'
 #: erpnext/manufacturing/doctype/bom/bom.py:1612
 #, python-brace-format
 msgid "BOM {0} does not belong to Item {1}"
-msgstr "nomenclature {0} n'appartient pas à l'article {1}"
+msgstr "La nomenclature {0} n'appartient pas à l'article {1}"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1594
 #, python-brace-format
 msgid "BOM {0} must be active"
-msgstr "nomenclature {0} doit être active"
+msgstr "La nomenclature {0} doit être active"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:1597
 #, python-brace-format
 msgid "BOM {0} must be submitted"
-msgstr "nomenclature {0} doit être soumise"
+msgstr "La nomenclature {0} doit être validée"
 
 #: erpnext/manufacturing/doctype/bom/bom.py:947
 #, python-brace-format
@@ -13919,7 +13919,7 @@ msgstr "Impossible de laisser partir l'employé"
 
 #: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:53
 msgid "Cannot Resubmit Ledger entries for vouchers in Closed fiscal year."
-msgstr "Impossible de soumettre à nouveau des écritures de grand livre pour des documents enregistrée dans un exercice fiscal fermé."
+msgstr "Impossible de revalider les écritures de grand livre des pièces d'un exercice clôturé."
 
 #: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:226
 #, python-brace-format
@@ -14352,7 +14352,7 @@ msgstr "Service de transport"
 
 #: erpnext/setup/setup_wizard/operations/company_setup.py:98
 msgid "Carry Forward"
-msgstr "Report"
+msgstr "À-nouveaux"
 
 #. Label of the carry_forward_communication_and_comments (Check) field in
 #. DocType 'CRM Settings'
@@ -14559,7 +14559,7 @@ msgstr "Comptes utilisés par les écritures d'un effet de commerce, par sociét
 #: erpnext/setup/install.py:270
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Cash Flow Category"
-msgstr "Catégorie de cash-flow"
+msgstr "Catégorie de trésorerie"
 
 #: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue:249
 #, python-brace-format
@@ -18278,7 +18278,7 @@ msgstr "Continuer vers le transfert"
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 #: erpnext/accounts/doctype/journal_entry_template/journal_entry_template.json
 msgid "Contra Entry"
-msgstr "Extourne"
+msgstr "Écriture de virement interne"
 
 #. Name of a DocType
 #. Label of a Workspace Sidebar Item
@@ -20958,7 +20958,7 @@ msgstr "La liste de prix actuelle est la suivante:"
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:90
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:121
 msgid "Curves"
-msgstr "Garanties"
+msgstr "Courbes"
 
 #. Label of the custodian (Link) field in DocType 'Asset'
 #: erpnext/assets/doctype/asset/asset.json
@@ -22931,7 +22931,7 @@ msgstr "Centre de coûts par défaut"
 #: erpnext/setup/doctype/company/company.js:527
 #: erpnext/setup/doctype/company/company.json
 msgid "Default Cost of Goods Sold Account"
-msgstr "Compte de charges par défaut"
+msgstr "Compte de coût des marchandises vendues par défaut"
 
 #. Label of the costing_rate (Currency) field in DocType 'Activity Type'
 #: erpnext/projects/doctype/activity_type/activity_type.json
@@ -25947,7 +25947,7 @@ msgstr "Ne Pas Contacter"
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json
 #: erpnext/manufacturing/doctype/bom_item/bom_item.json
 msgid "Do Not Explode"
-msgstr "Ne pas exploser"
+msgstr "Ne pas éclater"
 
 #: erpnext/stock/doctype/stock_settings/stock_settings.py:131
 msgid "Do Not Use Batchwise Valuation"
@@ -26018,11 +26018,11 @@ msgstr "Voulez-vous informer tous les clients par courriel?"
 
 #: erpnext/manufacturing/doctype/production_plan/production_plan.js:334
 msgid "Do you want to submit the material request"
-msgstr "Voulez-vous soumettre la demande de matériel"
+msgstr "Voulez-vous valider la demande de matériel"
 
 #: erpnext/manufacturing/doctype/job_card/job_card.js:113
 msgid "Do you want to submit the stock entry?"
-msgstr "Voulez-vous soumettre l'entrée de stock ?"
+msgstr "Voulez-vous valider l'écriture de stock ?"
 
 #: erpnext/selling/report/sales_partner_commission_summary/sales_partner_commission_summary.py:50
 #: erpnext/selling/report/sales_partner_commission_summary/test_sales_partner_commission_summary.py:22
@@ -28508,7 +28508,7 @@ msgstr "Les écritures ci-dessous ont une date de comptabilisation postérieure 
 #: erpnext/accounts/doctype/adjustment_entry/adjustment_entry.json
 #: erpnext/accounts/doctype/journal_entry/journal_entry.json
 msgid "Entry Type"
-msgstr "Type d'entité"
+msgstr "Type d'écriture"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.js:139
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:272
@@ -30967,7 +30967,7 @@ msgstr "Décimal"
 #: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.json
 msgid "Floor"
-msgstr "Etage"
+msgstr "Plancher"
 
 #. Label of the floor_name (Data) field in DocType 'Plant Floor'
 #: erpnext/manufacturing/doctype/plant_floor/plant_floor.json
@@ -34798,7 +34798,7 @@ msgstr "Si votre fichier CSV utilise un délimiteur différent, ajoutez ce carac
 
 #: erpnext/accounts/doctype/sepa_direct_debit/sepa_direct_debit.py:68
 msgid "If your SEPA file is not generated from a payment order, From Date and To Date are mandatory"
-msgstr "Si votre fichier SEPA n'est pas généré via un ordre de paiement, les dates de début et de fin sont obligatoies."
+msgstr "Si votre fichier SEPA n'est pas généré via un ordre de paiement, les dates de début et de fin sont obligatoires."
 
 #: banking/src/components/features/BankReconciliation/BankBalance.tsx:81
 msgid "If your bank statement shows a different closing balance, it is because all transactions have not reconciled yet."
@@ -47071,7 +47071,7 @@ msgstr "Passifs non courants"
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:95
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:126
 msgid "Non-Zeros"
-msgstr "Aucun"
+msgstr "Non nulles"
 
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:117
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.py:114
@@ -48058,7 +48058,7 @@ msgstr "Seulement les pénuries"
 
 #: erpnext/selling/report/sales_analytics/sales_analytics.py:58
 msgid "Only Value available for Payment Entry"
-msgstr "Aucun remboursement disponible pour l'Écriture de journal"
+msgstr "Seule la valeur est disponible pour les écritures de paiement"
 
 #: erpnext/regional/doctype/france_tax_declaration_preparation/france_tax_declaration_preparation.py:1009
 msgid "Only a submitted declaration can be marked as paid."
@@ -53923,7 +53923,7 @@ msgstr "Veuillez vérifier l'option Multi-Devises pour permettre les comptes ave
 #: erpnext/accounts/deferred_revenue.py:545
 #, python-brace-format
 msgid "Please check Process Deferred Accounting {0} and submit manually after resolving errors."
-msgstr "Veuillez cocher Traiter la comptabilité différée {0} et soumettre manuellement après avoir résolu les erreurs."
+msgstr "Vérifiez le traitement de la comptabilité différée {0} et validez-le manuellement après avoir corrigé les erreurs."
 
 #: erpnext/manufacturing/doctype/bom/bom.js:120
 msgid "Please check either with operations or FG Based Operating Cost."
@@ -62306,7 +62306,7 @@ msgstr "Rafraîchir Plaid"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:10
 msgid "Refresh Tax Payments"
-msgstr "Actualiser les paiements de taxes"
+msgstr "Actualiser les paiements fiscaux"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:15
 msgid "Refreshing the tax calendar..."
@@ -76582,11 +76582,11 @@ msgstr "Calendrier des obligations fiscales"
 #: erpnext/accounts/doctype/tax_payment/tax_payment.json
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Tax Payment"
-msgstr "Paiement de taxe"
+msgstr "Paiement fiscal"
 
 #: erpnext/accounts/doctype/tax_obligation/tax_obligation.js:20
 msgid "Tax Payments"
-msgstr "Paiements de taxes"
+msgstr "Paiements fiscaux"
 
 #. Label of the tax_rate (Float) field in DocType 'Account'
 #. Label of the rate (Float) field in DocType 'Advance Taxes and Charges'
@@ -80858,7 +80858,7 @@ msgstr "Nombre Total d'Amortissements"
 #: erpnext/buying/report/purchase_analytics/purchase_analytics.js:96
 #: erpnext/selling/report/sales_analytics/sales_analytics.js:127
 msgid "Total Only"
-msgstr "Total des jours fériés"
+msgstr "Total uniquement"
 
 #. Label of a Summary Card Row'Total Open'
 #: erpnext/buying/summary_card/material_requests/material_requests.json
@@ -83493,7 +83493,7 @@ msgstr "Utiliser le HTML"
 #. Label of the use_http (Check) field in DocType 'Currency Exchange Settings'
 #: erpnext/accounts/doctype/currency_exchange_settings/currency_exchange_settings.json
 msgid "Use HTTP Protocol"
-msgstr "Utiliser le protocoles HTTP"
+msgstr "Utiliser le protocole HTTP"
 
 #. Label of the item_based_reposting (Check) field in DocType 'Stock Reposting
 #. Settings'
@@ -88468,7 +88468,7 @@ msgstr "{0} ne peut pas être zéro"
 #: erpnext/accounts/doctype/tax_payment/tax_payment.py:101
 #, python-brace-format
 msgid "{0} cannot settle a tax payment"
-msgstr "{0} ne peut pas régler un paiement de taxe"
+msgstr "{0} ne peut pas régler un paiement fiscal"
 
 #: erpnext/accounts/doctype/cash_flow_forecast_settings/cash_flow_forecast_settings.py:72
 #, python-brace-format
@@ -88656,7 +88656,7 @@ msgstr "{0} est bloqué donc cette transaction ne peut pas continuer"
 #: erpnext/assets/doctype/asset/asset.py:509
 #, python-brace-format
 msgid "{0} is in Draft. Submit it before creating the Asset."
-msgstr "{0} est en brouillon. Soumettez-le avant de créer l'actif."
+msgstr "{0} est en brouillon. Validez-le avant de créer l'actif."
 
 #: erpnext/accounts/doctype/budget/budget.py:70
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:694
@@ -95766,3 +95766,243 @@ msgstr "Parti"
 msgctxt "Driver"
 msgid "Left"
 msgstr "Parti"
+
+#: erpnext/buying/doctype/supplier/supplier.json:470
+#: erpnext/selling/doctype/customer/customer.json:582
+#: erpnext/stock/doctype/item/item.json:1182
+msgid "Company Restrictions"
+msgstr "Restrictions de société"
+
+#: erpnext/buying/doctype/supplier/supplier.json:477
+#: erpnext/selling/doctype/customer/customer.json:590
+#: erpnext/stock/doctype/item/item.json:1189
+msgid "Restrict to Companies"
+msgstr "Restreindre aux sociétés"
+
+#: erpnext/buying/doctype/supplier/supplier.json:478
+msgid "If checked, this Supplier is only available for transactions in the companies listed below."
+msgstr "Si cette option est cochée, ce fournisseur n'est disponible que pour les transactions des sociétés listées ci-dessous."
+
+#: erpnext/buying/doctype/supplier/supplier.json:484
+#: erpnext/selling/doctype/customer/customer.json:597
+#: erpnext/stock/doctype/item/item.json:1196
+msgid "Allowed Companies"
+msgstr "Sociétés autorisées"
+
+#: erpnext/buying/report/purchase_order_analysis/purchase_order_analysis.js:105
+#: erpnext/selling/report/sales_order_analysis/sales_order_analysis.js:104
+msgid "Group by Item"
+msgstr "Grouper par article"
+
+#: erpnext/public/js/sales_order_proforma.js:64
+msgid "Create Proforma Invoice"
+msgstr "Créer une facture pro forma"
+
+#: erpnext/public/js/sales_order_proforma.js:102
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.json:126
+msgid "Hide Item Quantity in Print"
+msgstr "Masquer la quantité d'articles dans l'impression"
+
+#: erpnext/public/js/sales_order_proforma.js:204
+msgid "amount"
+msgstr "montant"
+
+#: erpnext/public/js/sales_order_proforma.js:204
+msgid "quantity"
+msgstr "quantité"
+
+#: erpnext/public/js/sales_order_proforma.js:208
+msgid "Total proforma {0} (including past proformas) exceeds the ordered {0} for: {1}"
+msgstr "Le total des factures pro forma {0} (y compris les factures pro forma passées) dépasse le total commandé {0} pour : {1}"
+
+#: erpnext/public/js/sales_order_proforma.js:225
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:292
+msgid "Please enter a quantity or amount for at least one item."
+msgstr "Veuillez saisir une quantité ou un montant pour au moins un article."
+
+#: erpnext/public/js/sales_order_proforma.js:241
+msgid "Creating Proforma Invoice..."
+msgstr "Création de la facture pro forma..."
+
+#: erpnext/public/js/sales_order_proforma.js:246
+msgid "Proforma Invoice {0} created"
+msgstr "Facture pro forma {0} créée"
+
+#: erpnext/public/js/sales_order_proforma.js:270
+msgid "No proforma invoices yet."
+msgstr "Aucune facture pro forma pour l'instant."
+
+#: erpnext/public/js/sales_order_proforma.js:282
+msgid "Proforma No"
+msgstr "Numéro de facture pro forma"
+
+#: erpnext/public/js/sales_order_proforma.js:308
+msgid "View PDF"
+msgstr "Voir le PDF"
+
+#: erpnext/public/js/sales_order_proforma.js:316
+msgid "A cancelled Proforma Invoice cannot be emailed."
+msgstr "Une facture pro forma annulée ne peut pas être envoyée par e-mail."
+
+#: erpnext/public/js/sales_order_proforma.js:331
+msgid "New Proforma Invoice"
+msgstr "Nouvelle facture pro forma"
+
+#: erpnext/public/js/sales_order_proforma.js:351
+msgid "Comma separated email addresses"
+msgstr "Adresses e-mail séparées par des virgules"
+
+#: erpnext/public/js/sales_order_proforma.js:360
+msgid "Proforma emailed"
+msgstr "Facture pro forma envoyée"
+
+#: erpnext/public/js/sales_order_proforma.js:365
+msgid "Send Proforma Invoice"
+msgstr "Envoyer la facture pro forma"
+
+#: erpnext/selling/doctype/customer/customer.json:587
+msgid "If checked, this Customer is only available for transactions in the companies listed below."
+msgstr "Si cette option est cochée, ce client n'est disponible que pour les transactions des sociétés listées ci-dessous."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.json:123
+msgid "Hide the item quantity and rate on the printed proforma."
+msgstr "Masquer la quantité et le prix unitaire des articles sur la facture pro forma imprimée."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.json:189
+msgid "Proforma PDF"
+msgstr "PDF de facture pro forma"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.json:212
+msgid "Sent On"
+msgstr "Envoyé le"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.json:223
+msgid "Emailed To"
+msgstr "Envoyé à"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:62
+msgid "A Proforma Invoice can only be created against a submitted Sales Order."
+msgstr "Une facture pro forma ne peut être créée que pour une commande client validée."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:185
+msgid "Proforma Invoice {0}"
+msgstr "Facture pro forma {0}"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:186
+msgid "Please find attached the proforma invoice {0}."
+msgstr "Veuillez trouver ci-joint la facture pro forma {0}."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:304
+msgid "Only an issued Proforma Invoice can be emailed."
+msgstr "Seule une facture pro forma émise peut être envoyée par e-mail."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:306
+msgid "This Proforma Invoice has no PDF to send."
+msgstr "Cette facture pro forma n'a pas de PDF à envoyer."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:318
+msgid "The attached PDF file could not be found."
+msgstr "Le fichier PDF joint est introuvable."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:356
+msgid "Proforma Invoice is not enabled in Selling Settings."
+msgstr "La facture pro forma n'est pas activée dans les paramètres de vente."
+
+#: erpnext/selling/doctype/proforma_invoice_item/proforma_invoice_item.json:91
+msgid "Proforma Invoice Item"
+msgstr "Article de facture pro forma"
+
+#: erpnext/selling/doctype/sales_order/sales_order.json:1563
+#: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:27
+msgid "Proforma"
+msgstr "Pro forma"
+
+#: erpnext/selling/doctype/sales_order/sales_order.json:1568
+msgid "Proforma Invoices"
+msgstr "Factures pro forma"
+
+#: erpnext/selling/doctype/selling_settings/selling_settings.json:393
+msgid "Subject and message used when emailing a Proforma Invoice. The template gets the Proforma Invoice as doc, e.g. {{ doc.customer_name }}. Leave empty to send the default text."
+msgstr "Objet et message utilisés lors de l'envoi d'une facture pro forma par e-mail. Le modèle reçoit la facture pro forma en tant que doc, par exemple {{ doc.customer_name }}. Laissez vide pour envoyer le texte par défaut."
+
+#: erpnext/stock/doctype/company_restriction/company_restriction.json:31
+msgid "Company Restriction"
+msgstr "Restriction de société"
+
+#: erpnext/stock/doctype/company_restriction/company_restriction.py:220
+msgid "Allowed Companies is required when Restrict to Companies is checked"
+msgstr "Le champ Sociétés autorisées est obligatoire lorsque la restriction aux sociétés est activée."
+
+#: erpnext/stock/doctype/company_restriction/company_restriction.py:239
+msgid "You are not permitted to add or remove Company {0} in Allowed Companies"
+msgstr "Vous n'êtes pas autorisé à ajouter ou supprimer la société {0} dans Sociétés autorisées"
+
+#: erpnext/stock/doctype/company_restriction/company_restriction.py:263
+msgid "{0} {1} cannot be used with Company {2} because of Company Restrictions"
+msgstr "{0} {1} ne peut pas être utilisé avec la société {2} en raison des restrictions de société"
+
+#: erpnext/stock/doctype/company_restriction/company_restriction.py:269
+msgid "Restricted to Other Companies"
+msgstr "Restreint aux autres sociétés"
+
+#: erpnext/stock/doctype/item/item.json:1190
+msgid "If checked, this Item is only available for transactions in the companies listed below."
+msgstr "Si cette option est cochée, cet article n'est disponible que pour les transactions des sociétés listées ci-dessous."
+
+#: erpnext/selling/page/point_of_sale/pos_past_order_summary.js:53
+msgid "Message (if any)"
+msgstr "Message (facultatif)"
+
+#: cashflow/src/components/CellDetails.vue:61
+#: cashflow/src/components/CellEditor.vue:64
+#: cashflow/src/components/ForecastEntryDialog.vue:102
+#: cashflow/src/components/GeneratorDialog.vue:65
+#: erpnext/accounts/doctype/cash_flow_forecast_entry/cash_flow_forecast_entry.json:180
+#: erpnext/manufacturing/doctype/plant_floor/plant_floor.json:44
+msgctxt "Plant Floor"
+msgid "Floor"
+msgstr "Atelier"
+
+#: erpnext/accounts/doctype/payroll_summary_line/payroll_summary_line.json:94
+#: erpnext/regional/report/vat_status/vat_status.py:116
+#: erpnext/stock/doctype/shipment/shipment.json:352
+#: erpnext/stock/doctype/shipment/shipment_list.js:5
+msgctxt "Payroll Summary Line"
+msgid "Booked"
+msgstr "Comptabilisé"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:366
+msgctxt "Supplier Scorecard Standing"
+msgid "Very Poor"
+msgstr "Très mauvais"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:378
+msgctxt "Supplier Scorecard Standing"
+msgid "Poor"
+msgstr "Mauvais"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:390
+msgctxt "Supplier Scorecard Standing"
+msgid "Average"
+msgstr "Moyen"
+
+#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:402
+msgctxt "Supplier Scorecard Standing"
+msgid "Excellent"
+msgstr "Excellent"
+
+#: erpnext/controllers/accounts_controller.py:5359
+msgid "Row #{0}: Cannot delete item {1} which has an issued Proforma Invoice."
+msgstr "Ligne #{0} : impossible de supprimer l'article {1}, car il figure sur une facture pro forma émise."
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:70
+msgid "Row #{0}: The same Sales Order line is already in row #{1}"
+msgstr "Ligne #{0} : la même ligne de commande client figure déjà à la ligne #{1}"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:90
+msgid "Row #{0}: The line does not belong to Sales Order {1}"
+msgstr "Ligne #{0} : la ligne n'appartient pas à la commande client {1}"
+
+#: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:169
+msgid "The grand total of a Proforma Invoice cannot be negative."
+msgstr "Le total général d'une facture pro forma ne peut pas être négatif."
