@@ -1138,7 +1138,8 @@ class SalesOrder(SellingController):  # nosemgrep: frappe-modifying-but-not-comi
 		)
 
 	@frappe.whitelist()
-	def create_delivery_schedule(self, child_row, schedules):
+	def create_delivery_schedule(self, child_row: dict | frappe._dict, schedules: str | list[dict]):
+		# @dokos: keep the annotations — require_type_annotated_api_methods rejects untyped endpoints
 		self.check_permission("write")
 
 		if isinstance(child_row, dict):
@@ -2526,7 +2527,7 @@ def make_production_plan(source_name: str, target_doc: str | Document | None = N
 
 
 @frappe.whitelist(methods=["POST"])
-def update_status(status, name):
+def update_status(status: str, name: str):  # @dokos: typed, see require_type_annotated_api_methods
 	if status not in ("Draft", "On Hold", "Closed"):
 		frappe.throw(_("Sales Order status cannot be set to {0}").format(status))
 
