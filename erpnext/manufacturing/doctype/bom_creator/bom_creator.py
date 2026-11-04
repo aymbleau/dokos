@@ -15,6 +15,7 @@ from erpnext.manufacturing.doctype.bom_creator.item_matcher import ItemMatcher
 from erpnext.manufacturing.doctype.bom_creator.material_cost import MaterialCost
 from erpnext.manufacturing.doctype.bom_creator.operation_plan import OperationPlan
 from erpnext.manufacturing.doctype.bom_creator.part_tree_plan import PartTreePlan
+from erpnext.manufacturing.doctype.bom_creator.process_formula import ProcessFormula
 from erpnext.manufacturing.doctype.bom_creator.step_file import read_step_file
 from erpnext.manufacturing.doctype.bom_engineering_change import tracker  # @dokos
 
@@ -58,8 +59,9 @@ class BOMCreator(Document):
 		design_file: DF.Attach | None
 		design_name: DF.Data | None
 		error_log: DF.Text | None
+		formula_tolerance: DF.Percent
 		is_phantom: DF.Check
-		item_code: DF.Link | None
+		item_code: DF.Link
 		item_group: DF.Link | None
 		item_name: DF.Data | None
 		items: DF.Table[BOMCreatorItem]
@@ -73,6 +75,7 @@ class BOMCreator(Document):
 		project: DF.Link | None
 		qty: DF.Float
 		raw_material_cost: DF.Currency
+		raw_material_warehouse: DF.Link | None
 		remarks: DF.TextEditor | None
 		revision: DF.Int
 		rm_cost_as_per: DF.Literal["Valuation Rate", "Last Purchase Rate", "Price List"]
@@ -95,6 +98,7 @@ class BOMCreator(Document):
 		self.validate_part_models()
 		self.validate_existing_boms()
 		self.validate_finished_good()
+		self.set_process_formula()
 		OperationPlan(self).validate()
 		self.set_revision_changes()
 		MaterialCost(self).set_costs()
@@ -117,6 +121,7 @@ class BOMCreator(Document):
 		self.set_part_structure()
 		self.validate_part_models()
 		self.validate_existing_boms()
+		self.set_process_formula()
 		OperationPlan(self).validate()
 		self.set_revision_changes()
 		MaterialCost(self).set_costs()
@@ -174,9 +179,13 @@ class BOMCreator(Document):
 		if not self.design_name:
 			frappe.throw(_("Set the Design Name or the Finished Good."), title=_("Missing Design Name"))
 
+	def set_process_formula(self):
+		if self.track_semi_finished_goods:
+			ProcessFormula(self).apply()
+
 	def validate_finished_good(self):
 		if self.is_phantom and self.track_semi_finished_goods:
-			frappe.throw(_("A phantom BOM cannot use 'Produce Item per Operation'."))
+			frappe.throw(_("A phantom BOM cannot use 'Process Manufacturing'."))
 
 		if not self.item_code:
 			return
