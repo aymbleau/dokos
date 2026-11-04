@@ -94,6 +94,8 @@ def make_packing_list(doc):
 			item_row.is_product_bundle = 1 if bundle_name else 0
 
 		if bundle_name:
+			# @dokos: editable_bundle_item_rates drives the price-from-children flow below
+			bundle: ProductBundle = frappe.get_cached_doc("Product Bundle", bundle_name)  # type: ignore
 			so_packed_items = list(order_packed_items.get(item_row.get("so_detail"), []))
 			for bundle_item in get_product_bundle_items_by_name(bundle_name):
 				pi_row = add_packed_item_row(
@@ -350,8 +352,10 @@ def get_component_conversion_factor(packing_item, stock_uom):
 
 def update_packed_item_stock_data(main_item_row, pi_row, packing_item, item_data, doc, so_packed_item=None):
 	# TODO batch_no, actual_batch_qty, incoming_rate
-	if so_packed_item and so_packed_item.reserve_stock and not doc.get("is_return"):
-		pi_row.warehouse = so_packed_item.warehouse
+	if so_packed_item and not doc.get("is_return"):
+		# reserved stock must ship from the reserved warehouse; otherwise keep any edit on this row
+		if so_packed_item.reserve_stock or not pi_row.warehouse:
+			pi_row.warehouse = so_packed_item.warehouse
 
 	if not pi_row.warehouse:
 		fetch_warehouse = doc.get("is_pos") or item_data.is_stock_item or not item_data.default_warehouse
