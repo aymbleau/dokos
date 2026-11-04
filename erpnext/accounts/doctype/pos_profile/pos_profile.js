@@ -14,9 +14,16 @@ frappe.ui.form.on("POS Profile", {
 			return erpnext.queries.warehouse(frm.doc);
 		});
 
+		// @dokos: the POS screen creates the invoice type set in POS Settings (Sales Invoice by
+		// default) and prints the receipt of that document. Offer the formats of that doctype too,
+		// not only the POS Invoice formats (which also render on a Sales Invoice).
+		frappe.db.get_single_value("POS Settings", "invoice_type").then((invoice_type) => {
+			frm.pos_invoice_type = invoice_type || "Sales Invoice";
+		});
 		frm.set_query("print_format", function () {
+			const doctypes = [...new Set(["POS Invoice", frm.pos_invoice_type || "Sales Invoice"])];
 			return {
-				filters: [["Print Format", "doc_type", "=", "POS Invoice"]],
+				filters: [["Print Format", "doc_type", "in", doctypes]],
 			};
 		});
 
