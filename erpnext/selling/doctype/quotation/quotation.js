@@ -310,38 +310,6 @@ erpnext.selling.QuotationController = class QuotationController extends erpnext.
 		});
 	}
 
-	extend_validity_dialog() {
-		const me = this;
-		const dialog = new frappe.ui.Dialog({
-			title: __("Extend the quotation validity"),
-			fields: [
-				{
-					fieldtype: "Date",
-					label: __("New end date"),
-					fieldname: "end_date",
-					reqd: 1,
-					default: this.frm.doc.valid_till,
-				},
-			],
-			primary_action: function () {
-				const values = dialog.get_values();
-				frappe
-					.call({
-						method: "extend_validity",
-						doc: me.frm.doc,
-						args: { date: values.end_date },
-					})
-					.then(() => {
-						me.frm.refresh();
-					});
-				dialog.hide();
-			},
-			primary_action_label: __("Extend validity"),
-		});
-
-		dialog.show();
-	}
-
 	show_alternative_items_dialog() {
 		let me = this;
 
