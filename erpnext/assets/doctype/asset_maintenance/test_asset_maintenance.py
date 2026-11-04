@@ -131,17 +131,6 @@ class TestAssetMaintenance(ERPNextTestSuite):
 		self.assertEqual(statuses.pop(completed_log.name), "Completed")
 		self.assertEqual(set(statuses.values()), {"Cancelled"})
 
-	def make_asset_maintenance(self):
-		return frappe.get_doc(
-			{
-				"doctype": "Asset Maintenance",
-				"asset_name": self.asset_name,
-				"maintenance_team": "Team Awesome",
-				"company": "_Test Company",
-				"asset_maintenance_tasks": get_maintenance_tasks(),
-			}
-		).insert()
-
 
 def get_maintenance_tasks():
 	return [
