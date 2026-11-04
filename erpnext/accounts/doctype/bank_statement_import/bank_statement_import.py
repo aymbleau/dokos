@@ -242,13 +242,8 @@ def get_preview_from_template(
 	return bsi.get_preview_from_template(import_file, google_sheets_url)
 
 
-<<<<<<< HEAD
-@frappe.whitelist()
-def form_start_import(data_import):
-=======
 @frappe.whitelist(methods=["POST"])
-def form_start_import(data_import: str):
->>>>>>> 96675df (fix: allow only POST for methods that start imports, merges, reposts and deletions)
+def form_start_import(data_import):
 	bsi = frappe.get_doc("Bank Statement Import", data_import)
 	bsi.check_permission("write")
 	job_id = bsi.start_import()
