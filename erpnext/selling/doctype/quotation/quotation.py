@@ -387,14 +387,6 @@ class Quotation(SellingController):
 
 		return rows_with_alternatives
 
-	@frappe.whitelist()
-	def extend_validity(self, date: str):
-		self.flags.ignore_validate_update_after_submit = True
-		self.valid_till = date
-		self.set_status()
-		self.save()
-		self.flags.ignore_validate_update_after_submit = False
-
 
 def get_list_context(context=None):
 	from erpnext.controllers.website_list_for_contact import get_list_context
