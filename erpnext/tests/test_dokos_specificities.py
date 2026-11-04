@@ -499,6 +499,10 @@ POS Invoice serial/batch validation (erpnext/accounts/doctype/pos_invoice/pos_in
 - validate_serialised_or_batched_item accumulates one error per row (upstream resets the
   message on each row, so only the last row is checked); the serial/batch-fields port
   (PR #61535) -Xtheirs-restored the reset                                    -> HERE (TestDokosPOSInvoiceSerialBatchValidation)
+- create_payment_request keeps the SumUp branch (Bank mode of payment with a SumUp gateway:
+  payment request mailed to the customer + SumUp app link); get_new_payment_request keeps its
+  `recipient` arg and update_payments its `payments: list` annotation; the POS Invoice bug
+  review port (PR #63407) -Xtheirs deleted all three                        -> HERE (TestDokosPOSInvoiceSumUpPayment)
 
 Regional / France (VAT on payments — TVA sur encaissements)
 - add_regional_taxes stays @erpnext.allow_regional                            -> HERE (TestDokosFranceRegional)
@@ -5141,6 +5145,30 @@ class TestDokosPOSInvoiceSerialBatchValidation(ERPNextTestSuite):
 		pos_invoice.items[0].has_batch_no = 1
 
 		self.assertRaises(frappe.ValidationError, pos_invoice.validate_serialised_or_batched_item)
+
+
+class TestDokosPOSInvoiceSumUpPayment(ERPNextTestSuite):
+	"""@dokos: ``POSInvoice.create_payment_request`` handles a SumUp (Bank) payment row besides
+	upstream's Phone row. The POS Invoice bug review port (PR #63407) resolved its conflict to the
+	upstream side, which deleted the SumUp branch and the ``recipient`` argument of
+	``get_new_payment_request`` (NameError), and dropped the ``update_payments`` annotation
+	(``require_type_annotated_api_methods`` then rejects every call)."""
+
+	def test_sumup_row_goes_through_the_sumup_branch(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+
+		pos_invoice = frappe.new_doc("POS Invoice")
+		pos_invoice.append("payments", {"mode_of_payment": "SumUp", "type": "Bank", "amount": 0})
+		with patch.object(POSInvoice, "is_sumup_payment", return_value=True):
+			with self.assertRaisesRegex(frappe.ValidationError, "less than or equal to 0"):
+				pos_invoice.create_payment_request()
+
+	def test_payment_request_helpers_keep_dokos_signatures(self):
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+
+		self.assertIn("recipient", inspect.signature(POSInvoice.get_new_payment_request).parameters)
+		payments = inspect.signature(POSInvoice.update_payments).parameters["payments"]
+		self.assertIs(payments.annotation, list)
 
 
 class TestDokosItemPriceSelectionPriority(ERPNextTestSuite):
