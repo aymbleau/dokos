@@ -1269,6 +1269,8 @@ accounts services/ extraction (the refactor dropped these wholesale)
 - Common-party advance JE uses the tax-category party account -> HERE (TestDokosAccountsServiceExtraction)
 - PI expense-account validation keeps context="Account Validation" (fr.po) -> HERE
   (TestDokosAccountsServiceExtraction)
+- SI/PI item and tax GL entries use the row `remarks`, else a line description, not the
+  header remarks (dropped by the service extraction) -> HERE (TestDokosAccountsServiceExtraction)
 
 TaxService extraction
 - set_taxes resolves the Tax Category template first, calls apply_shipping_rule() and falls
