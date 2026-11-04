@@ -1177,6 +1177,11 @@ Port of upstream PR #62519, POST-only whitelisted endpoints (MR !14185)
 - make_payment_request keeps `**args: Any`; task/project JSON endpoints keep `str`
   (the bodies json.loads() them)                                  -> HERE (TestDokosPort62519)
 
+Port of upstream PR #63326, payment term discounts (MR !14438)
+- Payment Entry keeps its subscription_section field: the -Xtheirs resolution put upstream's
+  auto_repeat_section in its place, so field_order named a field that no longer existed,
+  and dropped the payment_request type hint                       -> HERE (TestDokosPort63326)
+
 Port of upstream PR #62216, asset bug fixes (MR !14389)
 - the forktool branch replayed the PR's "merge version-16-hotfix" commits (202 files);
   rebuilt from the PR net diff
@@ -14034,3 +14039,20 @@ class TestDokosItemTaxTemplateSide(ERPNextTestSuite):
 			for doctype, expected in (("Sales Invoice", ["Sales", ""]), ("Purchase Invoice", ["Purchases", ""])):
 				ctx = frappe._dict(doctype=doctype, company="Co", posting_date="2026-01-01")
 				self.assertEqual([row.item_tax_template for row in get_applicable_item_taxes(ctx, rows)], expected)
+
+
+
+class TestDokosPort63326(ERPNextTestSuite):
+	"""@dokos: the #63326 port appended a field at the end of Payment Entry (MR !14438)."""
+
+	def test_payment_entry_keeps_fork_fields(self):
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		doctype_json = json.loads(Path(payment_entry.__file__).with_suffix(".json").read_text())
+		fieldnames = {field["fieldname"] for field in doctype_json["fields"]}
+		self.assertIn("subscription_section", fieldnames)
+		self.assertNotIn("auto_repeat_section", fieldnames)
+		self.assertEqual(set(doctype_json["field_order"]) - fieldnames, set())
+
+		source = Path(payment_entry.__file__).read_text()
+		self.assertIn("payment_request: DF.Link | None", source)

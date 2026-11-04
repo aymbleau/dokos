@@ -126,6 +126,7 @@ class PaymentEntry(AccountsController):
 		party_type: DF.Link | None
 		payment_order: DF.Link | None
 		payment_order_status: DF.Literal["Initiated", "Payment Ordered"]
+		payment_request: DF.Link | None
 		payment_term_discounts_calculated: DF.Check
 		payment_type: DF.Literal["Receive", "Pay", "Internal Transfer"]
 		posting_date: DF.Date
