@@ -651,13 +651,16 @@ class TestDokosPackageJsonIntegrity(ERPNextTestSuite):
 
 	def test_cashflow_app_is_installed_and_built(self):
 		scripts = self._package()["scripts"]
-		for script in ("postinstall", "build"):
-			self.assertIn(
-				"cd ../cashflow",
-				scripts.get(script, ""),
-				f"package.json `{script}` no longer covers the @dokos cashflow app "
-				"(bench build would stop shipping the cash-flow forecast widget)",
-			)
+		# PR #63053 (MR !14404) dropped both again when it added upstream's islands app
+		for app in ("cashflow", "payments_hub"):
+			for script in ("postinstall", "build"):
+				with self.subTest(app=app, script=script):
+					self.assertIn(
+						f"cd ../{app}",
+						scripts.get(script, ""),
+						f"package.json `{script}` no longer covers the @dokos {app} app "
+						"(bench build would stop shipping it)",
+					)
 
 	def test_package_metadata_stays_dokos(self):
 		package = self._package()

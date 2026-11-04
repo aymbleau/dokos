@@ -2,6 +2,7 @@
 // License: GNU General Public License v3. See license.txt
 
 frappe.provide("erpnext.ui");
+const BUDGETS = "erpnext.projects.doctype.project.costing.project_budgets";
 
 frappe.ui.form.on("Project", {
 	setup(frm) {
@@ -19,6 +20,11 @@ frappe.ui.form.on("Project", {
 				open_form(frm, "Purchase Invoice", "Purchase Invoice Item", "items");
 			},
 		};
+		// the Costing tab asks for these dialogs with events, from inside its island
+		$(frm.wrapper).on("costing-add-budget", (event) =>
+			frm.events.add_project_budget(frm, event.originalEvent.detail)
+		);
+		$(frm.wrapper).on("costing-set-estimate", () => frm.events.set_estimate(frm));
 	},
 	onload: function (frm) {
 		const so = frm.get_docfield("sales_order");
@@ -98,9 +104,27 @@ frappe.ui.form.on("Project", {
 
 		// the Tasks tab holds only this field, so hiding it hides the tab, as for the Gantt and Kanban views
 		frm.toggle_display("tasks_html", frappe.model.can_read("Task"));
+		// Budget records are an Accounts Manager's; without them the Budgets tab hides
+		frm.toggle_display("budgets_html", frappe.model.can_read("Budget"));
+		frm.trigger("render_budgets");
+
+		// the costing dashboard shows these totals; they stay in the meta for reports and list views
+		frm.toggle_display(
+			[
+				"total_costing_amount",
+				"total_purchase_cost",
+				"total_sales_amount",
+				"total_billable_amount",
+				"total_billed_amount",
+				"total_consumed_material_cost",
+				"margin",
+			],
+			false
+		);
 
 		// @dokos: tasks_html hosts the dokos project task manager (project.bundle.js), not
-		// upstream's embedded Task list (#59586, extended by #60646) — both render into the same field.
+		// upstream's embedded Task list (#59586, extended by #60646 and #63053) — both render into the
+		// same field.
 		frm.trigger("setup_project_ui"); // @dokos
 		frm.trigger("render_financial_cards"); // @dokos
 	},
@@ -201,6 +225,299 @@ frappe.ui.form.on("Project", {
 			primary_action_label: __("Set Project Status"),
 		});
 		return dialog;
+	},
+
+	render_budgets: function (frm) {
+		if (frm.is_new() || !frappe.model.can_read("Budget")) return;
+		const STATUS_THEMES = { Active: "green", Draft: "orange", Cancelled: "gray" };
+		frappe.require("embedded_list.bundle.js").then(() => {
+			let budgets = {};
+			const list = new frappe.ui.EmbeddedList({
+				wrapper: frm.fields_dict.budgets_html.$wrapper.empty(),
+				empty_message: __("No budgets for this project"),
+				show_search: false,
+				get_data: () =>
+					frappe
+						.xcall(`${BUDGETS}.get_project_budgets`, { project: frm.doc.name }, "GET")
+						.then((response) => {
+							budgets = response;
+							return response.budgets;
+						}),
+				// a budget is cancelled or revised from its own form
+				on_row_click: (row) => frappe.set_route("Form", "Budget", row.name),
+				// the dialog submits the budget it creates
+				add_button: frappe.model.can_create("Budget") &&
+					frappe.model.can_submit("Budget") && {
+						label: __("Add budget"),
+						action: () =>
+							frm.events.add_project_budget(frm, {
+								budgeted: budgets.budgets
+									.filter((row) => row.status === "Active")
+									.map((row) => row.account),
+							}),
+					},
+				columns: [
+					{ label: __("Account"), render: (row) => frappe.utils.escape_html(row.account_name) },
+					{ label: __("Budget"), render: (row) => frappe.utils.escape_html(row.name) },
+					{
+						label: __("Status"),
+						render: (row) =>
+							frappe.ui.badge.html({ label: __(row.status), theme: STATUS_THEMES[row.status] }),
+					},
+					{
+						label: __("Amount"),
+						align: "right",
+						render: (row) => format_currency(row.amount, budgets.currency),
+					},
+					{
+						label: __("Fiscal year"),
+						render: (row) =>
+							frappe.utils.escape_html(
+								row.from_fiscal_year === row.to_fiscal_year
+									? row.from_fiscal_year
+									: `${row.from_fiscal_year} – ${row.to_fiscal_year}`
+							),
+					},
+					{ label: __("Distribution frequency"), render: (row) => __(row.split) },
+					{ label: __("When over"), render: (row) => frappe.utils.escape_html(row.rule) },
+				],
+			});
+			list.refresh();
+		});
+	},
+
+	set_estimate: function (frm) {
+		// @dokos: with a cost estimate, the estimated cost is the total of its rows and the server
+		// sets it again on save, so the amount is entered in the cost estimate table instead.
+		if ((frm.doc.cost_estimate || []).length) {
+			frm.scroll_to_field("cost_estimate");
+			return;
+		}
+		const dialog = new frappe.ui.Dialog({
+			title: __("Set estimate"),
+			fields: [
+				{
+					fieldname: "estimated_costing",
+					fieldtype: "Currency",
+					label: __("Estimated cost"),
+					reqd: 1,
+				},
+			],
+			primary_action_label: __("Save"),
+			primary_action: ({ estimated_costing }) => {
+				if (estimated_costing <= 0) {
+					frappe.msgprint(__("Enter an amount above zero."));
+					return;
+				}
+				dialog.hide();
+				frm.set_value("estimated_costing", estimated_costing).then(() => frm.save());
+			},
+		});
+		dialog.show();
+	},
+
+	// The budget's fiscal years follow the project's expected dates, so they're read before the dialog opens
+	add_project_budget: function (frm, { account = null, budgeted, on_saved }) {
+		frappe
+			.xcall(`${BUDGETS}.get_budget_defaults`, { project: frm.doc.name }, "GET")
+			.then((years) => frm.events.budget_dialog(frm, { account, budgeted, on_saved, years }));
+	},
+
+	budget_dialog: function (frm, { account, budgeted, on_saved, years }) {
+		const dialog = new frappe.ui.Dialog({
+			title: __("Add budget"),
+			size: "large",
+			fields: [
+				{
+					fieldname: "account",
+					fieldtype: "Link",
+					options: "Account",
+					label: __("Account"),
+					reqd: 1,
+					default: account,
+					get_query: () => ({
+						filters: [
+							["company", "=", frm.doc.company],
+							["root_type", "=", "Expense"],
+							["is_group", "=", 0],
+							["disabled", "=", 0],
+							["name", "not in", budgeted || []],
+						],
+					}),
+				},
+				{
+					fieldname: "amount",
+					fieldtype: "Currency",
+					label: __("Amount"),
+					reqd: 1,
+					onchange: () => fill_periods(),
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "split",
+					fieldtype: "Select",
+					label: __("Distribution frequency"),
+					options: ["Monthly", "Quarterly", "Half-Yearly", "Yearly"],
+					default: "Monthly",
+					onchange: () => load_periods(),
+				},
+				{
+					fieldname: "distribute_equally",
+					fieldtype: "Check",
+					label: __("Distribute equally"),
+					default: 1,
+					depends_on: "eval:doc.amount",
+					onchange: () => fill_periods(),
+				},
+				{ fieldtype: "Section Break", hide_border: 1 },
+				{
+					fieldname: "from_fiscal_year",
+					fieldtype: "Select",
+					label: __("From fiscal year"),
+					options: years.fiscal_years,
+					default: years.from_fiscal_year,
+					onchange: () => load_periods(),
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "to_fiscal_year",
+					fieldtype: "Select",
+					label: __("To fiscal year"),
+					options: years.fiscal_years,
+					default: years.to_fiscal_year,
+					onchange: () => load_periods(),
+				},
+				{ fieldtype: "Section Break", depends_on: "eval:doc.amount && !doc.distribute_equally" },
+				{
+					fieldname: "periods",
+					fieldtype: "Table",
+					label: __("Amount per period"),
+					cannot_add_rows: true,
+					cannot_delete_rows: true,
+					in_place_edit: true,
+					depends_on: "eval:doc.amount && !doc.distribute_equally",
+					data: [],
+					fields: [
+						{
+							fieldname: "period",
+							fieldtype: "Data",
+							label: __("Period"),
+							read_only: 1,
+							in_list_view: 1,
+						},
+						{ fieldname: "amount", fieldtype: "Currency", label: __("Amount"), in_list_view: 1 },
+					],
+				},
+				{ fieldtype: "Section Break" },
+				{
+					fieldname: "action",
+					fieldtype: "Select",
+					label: __("When spending goes over"),
+					options: [
+						{ label: __("Stop it"), value: "Stop" },
+						{ label: __("Warn"), value: "Warn" },
+						{ label: __("Track only"), value: "Ignore" },
+					],
+					default: "Stop",
+				},
+				{ fieldtype: "Column Break" },
+				{
+					fieldname: "check_from",
+					fieldtype: "Select",
+					label: __("Check from"),
+					options: [
+						{ label: __("Purchase order"), value: "Purchase Order" },
+						{ label: __("Material request"), value: "Material Request" },
+						{ label: __("Booking the expense"), value: "Expense" },
+					],
+					default: "Purchase Order",
+					depends_on: "eval:doc.action != 'Ignore'",
+				},
+			],
+			primary_action_label: __("Add budget"),
+			primary_action(values) {
+				const { periods, distribute_equally, ...budget } = values;
+				if (!distribute_equally) {
+					const total = (periods || []).reduce((sum, row) => sum + flt(row.amount), 0);
+					if (Math.abs(total - flt(budget.amount)) > 0.01) {
+						frappe.msgprint(
+							__("The periods add up to {0}, but the budget is {1}", [
+								format_currency(total),
+								format_currency(budget.amount),
+							])
+						);
+						return;
+					}
+					budget.period_amounts = periods.map((row) => flt(row.amount));
+				}
+				frappe
+					.xcall(`${BUDGETS}.create_project_budget`, { project: frm.doc.name, ...budget })
+					.then(() => {
+						dialog.hide();
+						frappe.show_alert({ message: __("Budget added"), indicator: "green" });
+						on_saved?.();
+						frm.trigger("render_budgets");
+					});
+			},
+			secondary_action_label: __("Open full form"),
+			secondary_action() {
+				dialog.hide();
+				frappe.new_doc("Budget", {
+					budget_against: "Project",
+					project: frm.doc.name,
+					company: frm.doc.company,
+					account: dialog.get_value("account"),
+				});
+			},
+		});
+		dialog.fields_dict.periods.$wrapper.addClass("budget-periods");
+
+		let periods = [];
+		// The periods come from ERPNext's own split of the chosen years
+		function load_periods() {
+			const args = {
+				project: frm.doc.name,
+				split: dialog.get_value("split"),
+				from_fiscal_year: dialog.get_value("from_fiscal_year"),
+				to_fiscal_year: dialog.get_value("to_fiscal_year"),
+			};
+			show_years_note();
+			return frappe.xcall(`${BUDGETS}.get_budget_periods`, args, "GET").then((rows) => {
+				periods = rows;
+				fill_periods();
+			});
+		}
+
+		// The project's own periods share the amount evenly; the last takes what rounding leaves
+		function fill_periods() {
+			if (dialog.get_value("distribute_equally")) return;
+			const amount = flt(dialog.get_value("amount"));
+			const shared = periods.some((p) => p.in_project) ? periods.filter((p) => p.in_project) : periods;
+			const share = flt(amount / (shared.length || 1), 2);
+			const last = shared[shared.length - 1];
+			const field = dialog.fields_dict.periods;
+			field.df.data = periods.map((p) => ({
+				period: period_label(p.start_date, p.end_date),
+				amount: !shared.includes(p)
+					? 0
+					: p === last
+					? flt(amount - share * (shared.length - 1), 2)
+					: share,
+			}));
+			field.grid.refresh();
+		}
+
+		function show_years_note() {
+			const several = dialog.get_value("from_fiscal_year") !== dialog.get_value("to_fiscal_year");
+			const notes = [
+				years.capped && __("The project runs past the last fiscal year set up"),
+				several && __("One amount for all these years"),
+			].filter(Boolean);
+			dialog.set_df_property("to_fiscal_year", "description", notes.join(". "));
+		}
+
+		load_periods();
+		dialog.show();
 	},
 
 	create_duplicate: function (frm) {
@@ -476,6 +793,15 @@ function set_estimated_costing(frm) {
 		"estimated_costing",
 		rows.reduce((total, row) => total + flt(row.estimated_amount), 0)
 	);
+}
+
+// "Apr 2026" for one month, "Apr – Jun 2026" for several in one year.
+function period_label(start_date, end_date) {
+	const start = moment(start_date);
+	const end = moment(end_date);
+	if (start.isSame(end, "month")) return start.format("MMM YYYY");
+	if (start.isSame(end, "year")) return `${start.format("MMM")} – ${end.format("MMM YYYY")}`;
+	return `${start.format("MMM YYYY")} – ${end.format("MMM YYYY")}`;
 }
 
 function open_form(frm, doctype, child_doctype, parentfield) {

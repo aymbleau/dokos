@@ -858,6 +858,13 @@ Projects
   expected_end_date (PR #59586 "Project UX cleanup")
                                                              -> HERE (TestDokosProjectFormUXPort)
   + inline // @dokos in projects/doctype/project/project.js
+- Project costing tab port (PR #63053, MR !14404): COST_TYPES / get_cost_by_type,
+  expected margin set with the sales amount, cost estimate fields kept in the Financial
+  Information tab, render_cost_by_type / set_estimated_costing helpers, "Set estimate"
+  sends the user to the cost estimate table when it has rows
+                                                             -> HERE (TestDokosProjectCostingPort)
+- root package.json installs and builds cashflow and payments_hub next to islands
+                                                             -> HERE (TestDokosPackageJsonIntegrity)
 - Task.validate_progress msgid stays free of "% f" (babel python-format) after PR #59870
   re-imported "Progress % for a task ..."                     -> HERE (TestDokosTaskProgressMessageNotPythonFormat)
 
@@ -1577,6 +1584,7 @@ from erpnext.tests.dokos_specificities.pricing import (
 from erpnext.tests.dokos_specificities.projects import (
 	TestDokosPlanningFields,
 	TestDokosPMViewEndpoints,
+	TestDokosProjectCostingPort,
 	TestDokosProjectFormUXPort,
 	TestDokosProjectPortalTemplates,
 	TestDokosProjectTasksFromSalesOrder,
@@ -1791,6 +1799,7 @@ __all__ = [
 	"TestDokosPostgresZeroDivisorGuards",
 	"TestDokosProductBundle",
 	"TestDokosProductPriceImports",
+	"TestDokosProjectCostingPort",
 	"TestDokosProjectFormUXPort",
 	"TestDokosProjectPortalTemplates",
 	"TestDokosProjectTasksFromSalesOrder",

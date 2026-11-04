@@ -404,7 +404,11 @@ class TestDokosProjectFormUXPort(ERPNextTestSuite):
 	def test_tasks_html_is_not_taken_by_upstream_task_list(self):
 		source = self._project_js()
 		self.assertIn("erpnext.ui.project_task_manager", source)
-		self.assertNotIn("EmbeddedList", source)
+		# upstream's Budgets tab uses an EmbeddedList on budgets_html, which is fine; the Tasks
+		# list (re-added by PR #63053) must not come back into tasks_html
+		for upstream_handler in ("load_tasks_tab", "render_tasks", "frm.tasks_list"):
+			with self.subTest(handler=upstream_handler):
+				self.assertNotIn(upstream_handler, source)
 
 	def test_duplicate_opens_the_project_created_by_the_server(self):
 		from erpnext.projects.doctype.project import project as prjmod
@@ -440,6 +444,65 @@ class TestDokosProjectFormUXPort(ERPNextTestSuite):
 		for fieldname in ("customer", "expected_end_date"):
 			with self.subTest(fieldname=fieldname):
 				self.assertTrue(fields[fieldname].get("in_preview"))
+
+
+class TestDokosProjectCostingPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #63053 ("Projects costing tab", MR !14404) moved the cost queries to
+	``costing/queries.py`` and replaced the Financial Information tab with a Vue dashboard. The
+	port took upstream's side of the conflicts and so:
+	  - dropped ``COST_TYPES`` while ``Project.get_cost_by_type()`` still loops on it, so every
+	    Project form load raised NameError (``onload`` calls it);
+	  - dropped ``calculate_expected_margin()`` from ``update_sales_amount()``, so the expected
+	    margin stopped following the sales amount;
+	  - dropped ``cost_estimate_section`` / ``cost_estimate`` / ``cost_by_type_html`` from the
+	    field order (Frappe then puts them at the end of the last tab), and the JS helpers
+	    ``render_cost_by_type`` / ``set_estimated_costing`` the form still calls;
+	  - added a "Set estimate" dialog that writes ``estimated_costing``, which dokos recomputes
+	    from the cost estimate rows on save."""
+
+	def _project(self, **values):
+		project = frappe.new_doc("Project")
+		project.update({"name": "PROJ-DOKOS-GUARD", "company": "_Test Company", **values})
+		return project
+
+	def test_cost_by_type_runs_on_the_cost_estimate(self):
+		project = self._project()
+		project.append("cost_estimate", {"cost_type": "Materials", "estimated_amount": 600})
+		cost = {row["cost_type"]: row for row in project.get_cost_by_type()}
+		# cost types with nothing estimated, spent or ordered are left out
+		self.assertEqual(set(cost), {"Materials"})
+		self.assertEqual(cost["Materials"]["estimated_amount"], 600)
+
+	def test_sales_amount_sets_the_expected_margin(self):
+		from erpnext.projects.doctype.project import project as prjmod
+
+		project = self._project(estimated_costing=600)
+		with patch.object(prjmod.ProjectCostQueries, "sales_order_amount", return_value=1000):
+			project.update_sales_amount()
+		self.assertEqual(project.expected_margin, 400)
+		self.assertEqual(project.expected_margin_percentage, 40)
+
+	def test_cost_estimate_stays_in_the_financial_tab(self):
+		import json
+		import os
+
+		path = os.path.join(frappe.get_app_path("erpnext"), "projects/doctype/project/project.json")
+		with open(path) as f:
+			field_order = json.load(f)["field_order"]
+		tab = field_order.index("costing_tab")
+		next_tab = field_order.index("budgets_tab") if "budgets_tab" in field_order else len(field_order)
+		for fieldname in ("cost_estimate_section", "cost_estimate", "cost_by_type_html"):
+			with self.subTest(fieldname=fieldname):
+				self.assertIn(fieldname, field_order[tab:next_tab])
+
+	def test_form_keeps_the_cost_estimate_helpers(self):
+		source = TestDokosProjectFormUXPort._project_js(self)
+		for helper in ("function render_cost_by_type(frm)", "function set_estimated_costing(frm)"):
+			with self.subTest(helper=helper):
+				self.assertIn(helper, source)
+		start = source.index("\tset_estimate: function (frm) {")
+		body = source[start : source.index("\n\t},", start)]
+		self.assertIn('scroll_to_field("cost_estimate")', body)
 
 
 class TestDokosTaskProgressMessageNotPythonFormat(ERPNextTestSuite):
