@@ -2,8 +2,6 @@
 # For license information, please see license.txt
 
 
-import json
-
 import frappe
 from frappe import _
 from frappe.model.document import Document
@@ -179,27 +177,6 @@ class Contract(Document):
 
 	def get_fulfilment_progress(self):
 		return len([term for term in self.fulfilment_terms if term.fulfilled])
-
-
-# @dokos: fork API kept next to Contract (imported by the demo app's sales module); the
-# PR #61471 port's -Xtheirs conflict dropped it. It renders with a {"doc": ...} context and
-# returns the fulfilment fields, unlike contract_template.get_contract_template.
-@frappe.whitelist()
-def get_contract_template(template_name: str, doc: str):  # @dokos
-	"""Returns the processed HTML of a email template with the given doc"""
-	if isinstance(doc, str):
-		doc = json.loads(doc)
-
-	contract_template = frappe.get_doc("Contract Template", template_name)
-	contract_template.check_permission()
-	return {
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-ssti -- reviewed: terms are written only by System Managers, checked by validate_template and rendered in the sandbox with restricted globals
-		"contract_terms": frappe.render_template(
-			contract_template.contract_terms, {"doc": doc}, restrict_globals=True
-		),
-		"requires_fulfilment": contract_template.requires_fulfilment,
-		"fulfilment_terms": contract_template.fulfilment_terms,
-	}
 
 
 class ContractPartyAccess:

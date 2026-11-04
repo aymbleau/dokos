@@ -371,31 +371,6 @@ class TestDokosCallSummaryWithoutCallType(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Call Log", call_log.name, "summary"), "No type chosen")
 
 
-class TestDokosContractGetContractTemplate(ERPNextTestSuite):
-	"""contract.get_contract_template is a fork API (the demo app imports it from this module).
-	The PR #61471 port (MR !13677) resolved a conflict with -Xtheirs and deleted it, so the
-	import raised ImportError."""
-
-	def test_renders_with_doc_context_and_returns_fulfilment_fields(self):
-		from erpnext.crm.doctype.contract.contract import get_contract_template
-
-		template = frappe.get_doc(
-			{
-				"doctype": "Contract Template",
-				"title": f"_Test Dokos Contract Template {frappe.generate_hash(length=6)}",
-				"contract_terms": "Party: {{ doc.party_name }}",
-				"requires_fulfilment": 1,
-				"fulfilment_terms": [{"requirement": "Deliver"}],
-			}
-		).insert()
-
-		result = get_contract_template(template.name, '{"party_name": "Acme"}')
-
-		self.assertEqual(result["contract_terms"], "Party: Acme")
-		self.assertEqual(result["requires_fulfilment"], 1)
-		self.assertEqual([term.requirement for term in result["fulfilment_terms"]], ["Deliver"])
-
-
 class TestDokosContactUsDefaultSubject(ERPNextTestSuite):
 	"""A Contact Us message without a subject still files an Opportunity titled "Website Query"
 	in the system language (commit ad28a30a83c). The PR #61747 port (MR !13817) resolved a
