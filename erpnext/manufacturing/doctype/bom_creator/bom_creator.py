@@ -15,7 +15,6 @@ from erpnext.manufacturing.doctype.bom_creator.item_matcher import ItemMatcher
 from erpnext.manufacturing.doctype.bom_creator.material_cost import MaterialCost
 from erpnext.manufacturing.doctype.bom_creator.operation_plan import OperationPlan
 from erpnext.manufacturing.doctype.bom_creator.part_tree_plan import PartTreePlan
-from erpnext.manufacturing.doctype.bom_creator.process_formula import ProcessFormula
 from erpnext.manufacturing.doctype.bom_creator.step_file import read_step_file
 from erpnext.manufacturing.doctype.bom_engineering_change import tracker  # @dokos
 
@@ -98,7 +97,6 @@ class BOMCreator(Document):
 		self.validate_part_models()
 		self.validate_existing_boms()
 		self.validate_finished_good()
-		self.set_process_formula()
 		OperationPlan(self).validate()
 		self.set_revision_changes()
 		MaterialCost(self).set_costs()
@@ -121,7 +119,6 @@ class BOMCreator(Document):
 		self.set_part_structure()
 		self.validate_part_models()
 		self.validate_existing_boms()
-		self.set_process_formula()
 		OperationPlan(self).validate()
 		self.set_revision_changes()
 		MaterialCost(self).set_costs()
@@ -178,10 +175,6 @@ class BOMCreator(Document):
 
 		if not self.design_name:
 			frappe.throw(_("Set the Design Name or the Finished Good."), title=_("Missing Design Name"))
-
-	def set_process_formula(self):
-		if self.track_semi_finished_goods:
-			ProcessFormula(self).apply()
 
 	def validate_finished_good(self):
 		if self.is_phantom and self.track_semi_finished_goods:
