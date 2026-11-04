@@ -98,6 +98,7 @@ def execute():
 				)
 
 		if to_insert_data:
+			# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- formats table or column names and %s placeholders
 			frappe.db.sql(
 				"""
 				INSERT INTO `tabItem Default`
@@ -106,8 +107,6 @@ def execute():
 					`expense_account`, `income_account`, `buying_cost_center`, `selling_cost_center`
 				)
 				VALUES {}
-			""".format(
-					", ".join(["%s"] * len(to_insert_data))
-				),
+			""".format(", ".join(["%s"] * len(to_insert_data))),
 				tuple(to_insert_data),
 			)
