@@ -9,6 +9,7 @@
   "cb_00",
   "target",
   "uom",
+  "reading",
   "sb_00",
   "status",
   "review"
@@ -23,7 +24,7 @@
    "read_only": 1
   },
   {
-   "columns": 2,
+   "columns": 1,
    "fieldname": "target",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -39,6 +40,13 @@
    "label": "UOM",
    "options": "UOM",
    "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "reading",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Actual Reading"
   },
   {
    "fieldname": "review",
@@ -68,7 +76,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2025-05-07 14:15:34.648079",
+ "modified": "2026-11-04 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Quality Management",
  "name": "Quality Review Objective",
