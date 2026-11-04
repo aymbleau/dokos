@@ -63,3 +63,10 @@ class Campaign(Document):
 			set_name_by_naming_series(self)
 		else:
 			self.name = set_name_from_naming_options(frappe.get_meta(self.doctype).autoname, self)
+
+
+@frappe.whitelist()
+def get_utm_campaign(campaign: str) -> str:
+	"""UTM Campaign that the campaign's leads link to, for users who can read the campaign."""
+	frappe.has_permission("Campaign", "read", campaign, throw=True)
+	return frappe.db.get_value("UTM Campaign", {"crm_campaign": campaign}) or campaign
