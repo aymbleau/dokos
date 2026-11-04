@@ -18129,7 +18129,7 @@ msgstr "Terminer le travail"
 
 #: erpnext/public/js/manufacturing/work_order_operator_dashboard.js:416
 msgid "Complete Job Card"
-msgstr "Terminer la fiche de travail"
+msgstr "Terminer la carte de travail"
 
 #: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:926
 msgid "Complete Match"
@@ -18779,16 +18779,16 @@ msgstr "Facture de vente consolidée"
 #: erpnext/accounts/report/consolidated_trial_balance/consolidated_trial_balance.json
 #: erpnext/workspace_sidebar/accounting.json
 msgid "Consolidated Trial Balance"
-msgstr "Balance de vérification consolidée"
+msgstr "Balance consolidée"
 
 #: erpnext/accounts/report/consolidated_trial_balance/consolidated_trial_balance.py:71
 msgid "Consolidated Trial Balance can be generated for Companies having same root Company."
-msgstr "La balance de vérification consolidée peut être générée pour les sociétés ayant la même société racine."
+msgstr "La balance consolidée peut être générée pour les sociétés ayant la même société racine."
 
 #: erpnext/accounts/report/consolidated_trial_balance/consolidated_trial_balance.py:168
 #, python-brace-format
 msgid "Consolidated Trial balance could not be generated as Exchange Rate from {0} to {1} is not available for {2}."
-msgstr "La balance de vérification consolidée n'a pas pu être générée car le taux de change de {0} à {1} n'est pas disponible pour {2}."
+msgstr "La balance consolidée n'a pas pu être générée car le taux de change de {0} à {1} n'est pas disponible pour {2}."
 
 #. Option for the 'Lead Type' (Select) field in DocType 'Lead'
 #: erpnext/crm/doctype/lead/lead.json
@@ -89330,7 +89330,7 @@ msgstr "Utiliser la suggestion"
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Use Transaction Date Exchange Rate"
-msgstr "Utiliser le taux de change de la date de transaction"
+msgstr "Utiliser le taux de change à la date de la transaction"
 
 #: erpnext/projects/doctype/project/project.py:703
 msgid "Use a name that is different from previous project name"
@@ -89645,7 +89645,7 @@ msgstr "Rapport d'audit de la TVA"
 #. Label of the vat_classification (Select) field in DocType 'Tax Category'
 #: erpnext/accounts/doctype/tax_category/tax_category.json
 msgid "VAT Classification"
-msgstr "Classification de la TVA"
+msgstr "Code de TVA"
 
 #. Name of a DocType
 #: erpnext/regional/doctype/vat_configuration_country_mapping/vat_configuration_country_mapping.json
@@ -99298,3 +99298,48 @@ msgstr "Nous n'avons pas pu personnaliser votre configuration"
 #: erpnext/hooks.py:24
 msgid "Let's give your business a home."
 msgstr "Installons votre entreprise."
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json
+msgid "Output Qty"
+msgstr "Quantité produite"
+#: erpnext/manufacturing/doctype/bom/bom.js
+msgid "Last Step"
+msgstr "Dernière étape"
+#: erpnext/manufacturing/doctype/bom/bom.py
+msgid "Fix These Steps"
+msgstr "Corriger ces étapes"
+#: erpnext/manufacturing/doctype/bom/bom.js
+msgid "Output Item not set"
+msgstr "Article produit non renseigné"
+#: erpnext/accounts/doctype/trade_bill/trade_bill.json
+msgid "Direction"
+msgstr "Sens"
+#: erpnext/stock/doctype/stock_entry/stock_entry.js
+msgid "Map Raw Materials to Finished Goods"
+msgstr "Associer les matières premières aux produits finis"
+#: erpnext/stock/doctype/stock_entry/stock_entry.js
+msgid "Finished Good Serial / Batch No"
+msgstr "N° de série / lot du produit fini"
+#: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
+msgid "Finished Good Serial No"
+msgstr "N° de série du produit fini"
+#: erpnext/stock/doctype/serial_and_batch_entry/serial_and_batch_entry.json
+msgid "Finished Good Batch No"
+msgstr "N° de lot du produit fini"
+#: erpnext/stock/doctype/stock_entry/stock_entry.js
+msgid "Mapping saved"
+msgstr "Association enregistrée"
+#: erpnext/stock/doctype/stock_entry/stock_entry.js
+msgid "Auto Assign"
+msgstr "Attribuer automatiquement"
+#: erpnext/stock/doctype/stock_entry/stock_entry.js
+msgid "All raw materials are already mapped to finished goods"
+msgstr "Toutes les matières premières sont déjà associées à des produits finis"
+#: erpnext/stock/doctype/stock_entry/stock_entry.js
+msgid "There are no serial / batch tracked raw materials or finished goods to map"
+msgstr "Aucune matière première ni aucun produit fini suivi par numéro de série ou par lot à associer"
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json
+msgid "Output Item"
+msgstr "Article produit"
+#: erpnext/manufacturing/doctype/bom_operation/bom_operation.json
+msgid "Output Item BOM"
+msgstr "Nomenclature de l'article produit"
