@@ -1176,6 +1176,17 @@ Port of upstream PR #62519, POST-only whitelisted endpoints (MR !14185)
   an open Payment Request instead of making a new one per click   -> HERE (TestDokosPort62519)
 - make_payment_request keeps `**args: Any`; task/project JSON endpoints keep `str`
   (the bodies json.loads() them)                                  -> HERE (TestDokosPort62519)
+
+Port of upstream PR #62216, asset bug fixes (MR !14389)
+- the forktool branch replayed the PR's "merge version-16-hotfix" commits (202 files);
+  rebuilt from the PR net diff
+- asset_capitalization.get_warehouse_details keeps @normalize_ctx_input(ItemDetailsCtx);
+  upstream's internal helper split now wraps the ctx endpoint     -> HERE (TestDokosPort62216)
+  (+ TestDokosPortRegressions.test_ctx_typed_whitelisted_helpers_kept_their_signature)
+- asset_maintenance.get_team_members keeps its type annotations
+  (require_type_annotated_api_methods)                             -> HERE (TestDokosPort62216)
+- StockEntry.on_cancel keeps the purpose_cls dispatch next to the new
+  validate_asset_repair_is_cancelled check                         -> HERE (TestDokosPort62216)
 """
 
 import ast
@@ -13775,6 +13786,41 @@ class TestDokosPort62519(ERPNextTestSuite):
 		self.assertIs(typing.get_type_hints(make_payment_request).get("args"), typing.Any)
 		self.assertIs(typing.get_type_hints(create_duplicate_project).get("prev_doc"), str)
 		self.assertIs(typing.get_type_hints(set_multiple_status).get("names"), str)
+
+
+class TestDokosPort62216(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #62216 (MR !14389)."""
+
+	def test_warehouse_details_endpoint_keeps_ctx_and_permission_checks(self):
+		# Upstream split get_warehouse_details into a permission-checked endpoint and an
+		# internal _get_warehouse_details. Upstream's endpoint is the old untyped `args` form;
+		# v5-dev keeps the ctx-normalised one and only moves the body into the helper.
+		from erpnext.assets.doctype.asset_capitalization import asset_capitalization
+
+		self.assertIn("ctx", inspect.signature(asset_capitalization.get_warehouse_details).parameters)
+		self.assertEqual(asset_capitalization._get_warehouse_details(frappe._dict()), {})
+
+		ctx = frappe._dict(item_code="_Test Item", warehouse="_Test Warehouse - _TC")
+		with patch("frappe.has_permission", side_effect=frappe.PermissionError):
+			self.assertRaises(frappe.PermissionError, asset_capitalization.get_warehouse_details, ctx)
+
+	def test_team_members_query_keeps_type_annotations(self):
+		# require_type_annotated_api_methods: an untyped whitelisted method raises on every
+		# request, so the "Assign To" link of a maintenance task would show nothing.
+		from erpnext.assets.doctype.asset_maintenance.asset_maintenance import get_team_members
+
+		params = inspect.signature(get_team_members).parameters
+		untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
+		self.assertEqual(untyped, [], "get_team_members is whitelisted: annotate every parameter")
+
+	def test_stock_entry_cancel_keeps_purpose_dispatch(self):
+		# The port added validate_asset_repair_is_cancelled where v5-dev dispatches on_cancel
+		# to the purpose handler (stock_entry_handler.*, dokos!9526).
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		source = inspect.getsource(StockEntry.on_cancel)
+		self.assertIn("self.purpose_cls(self).on_cancel()", source)
+		self.assertIn("self.validate_asset_repair_is_cancelled()", source)
 
 
 class TestDokosTestSuiteClearsPinnedDate(ERPNextTestSuite):
