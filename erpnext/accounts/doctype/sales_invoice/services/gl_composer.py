@@ -321,6 +321,7 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 								amount, tax.precision("tax_amount_after_discount_amount")
 							),
 							"cost_center": tax.cost_center,
+							"remarks": self._get_tax_remarks(tax),  # @dokos
 						},
 						account_currency,
 						item=tax,
@@ -345,6 +346,19 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 					item=doc,
 				)
 			)
+
+	def _get_item_remarks(self, item) -> str:
+		"""Return the GL remarks of an item row: its own remarks, else a line description."""
+		# @dokos: a row-level `remarks` field (custom field) reaches the GL entry; without it the
+		# entry describes the line instead of repeating the invoice remarks.
+		return item.get("remarks") or (
+			f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Customer")}: {self.doc.customer}'
+		)
+
+	def _get_tax_remarks(self, tax) -> str:
+		"""Return the GL remarks of a tax row: its own remarks, else its description."""
+		# @dokos: same rule as _get_item_remarks for the tax rows.
+		return tax.get("remarks") or f'{tax.description} / {_("Customer")}: {self.doc.customer}'
 
 	def make_item_gl_entries(self, gl_entries):
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
@@ -406,6 +420,7 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 				"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
 				"cost_center": item.cost_center,
 				"project": item.project or doc.project,
+				"remarks": self._get_item_remarks(item),  # @dokos
 			},
 			account_currency,
 			item=item,

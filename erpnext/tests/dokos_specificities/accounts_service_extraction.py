@@ -110,3 +110,40 @@ class TestDokosAccountsServiceExtraction(ERPNextTestSuite):
 		self.assertEqual(
 			frappe.db.get_value("Sales Invoice", si.name, "remarks"), f"Invoice for {si.customer}"
 		)
+
+	def test_invoice_gl_entries_use_row_remarks(self):
+		"""Dokos sends the ``remarks`` of an item or tax row (a custom field, e.g. in afpa) to
+		its GL entry, and otherwise describes the line. The service extraction kept only the
+		invoice header remarks, so every line of the ledger repeated the same text."""
+		from erpnext.accounts.doctype.purchase_invoice.services.gl_composer import (
+			PurchaseInvoiceGLComposer,
+		)
+		from erpnext.accounts.doctype.sales_invoice.services.gl_composer import SalesInvoiceGLComposer
+
+		item = frappe._dict(qty=2, item_code="_Test Item", uom="Nos", remarks="Row remarks")
+		tax = frappe._dict(description="VAT", remarks="Tax remarks")
+		for composer, party_field in (
+			(SalesInvoiceGLComposer, "customer"),
+			(PurchaseInvoiceGLComposer, "supplier"),
+		):
+			service = composer(frappe._dict({party_field: "_Test Party", "remarks": "Header"}))
+			self.assertEqual(service._get_item_remarks(item), "Row remarks")
+			self.assertEqual(service._get_tax_remarks(tax), "Tax remarks")
+
+			fallback_item = frappe._dict(item, remarks=None)
+			fallback_tax = frappe._dict(tax, remarks=None)
+			self.assertIn("_Test Item", service._get_item_remarks(fallback_item))
+			self.assertIn("_Test Party", service._get_item_remarks(fallback_item))
+			self.assertTrue(service._get_tax_remarks(fallback_tax).startswith("VAT / "))
+
+	def test_sales_invoice_income_gl_entry_describes_the_item_line(self):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice()
+		income_remarks = frappe.db.get_value(
+			"GL Entry",
+			{"voucher_type": "Sales Invoice", "voucher_no": si.name, "account": si.items[0].income_account},
+			"remarks",
+		)
+		self.assertIn(si.items[0].item_code, income_remarks)
+		self.assertIn(si.customer, income_remarks)

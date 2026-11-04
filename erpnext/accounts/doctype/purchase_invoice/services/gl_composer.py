@@ -130,6 +130,19 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 			gl["remarks"] = remarks
 		gl_entries.append(self.get_gl_dict(gl, doc.party_account_currency, item=doc))
 
+	def _get_item_remarks(self, item) -> str:
+		"""Return the GL remarks of an item row: its own remarks, else a line description."""
+		# @dokos: a row-level `remarks` field (custom field) reaches the GL entry; without it the
+		# entry describes the line instead of repeating the invoice remarks.
+		return item.get("remarks") or (
+			f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Supplier")}: {self.doc.supplier}'
+		)
+
+	def _get_tax_remarks(self, tax) -> str:
+		"""Return the GL remarks of a tax row: its own remarks, else its description."""
+		# @dokos: same rule as _get_item_remarks for the tax rows.
+		return tax.get("remarks") or f'{tax.description} / {_("Supplier")}: {self.doc.supplier}'
+
 	def make_item_gl_entries(self, gl_entries):
 		from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import (
 			get_purchase_document_details,
@@ -210,7 +223,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 									"against": _inv_dict_from_warehouse["account"],
 									"cost_center": item.cost_center,
 									"project": item.project or doc.project,
-									"remarks": doc.get("remarks") or _("Accounting Entry for Stock"),
+									"remarks": self._get_item_remarks(item),  # @dokos
 									"debit": warehouse_debit_amount,
 									"debit_in_transaction_currency": item.net_amount,
 								},
@@ -236,7 +249,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 									"against": _inv_dict["account"],
 									"cost_center": item.cost_center,
 									"project": item.project or doc.project,
-									"remarks": doc.get("remarks") or _("Accounting Entry for Stock"),
+									"remarks": self._get_item_remarks(item),  # @dokos
 									"debit": -1 * flt(credit_amount, item.precision("base_net_amount")),
 									"debit_in_transaction_currency": item.net_amount,
 								},
@@ -253,7 +266,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 										"against": doc.supplier,
 										"debit": flt(item.base_net_amount, item.precision("base_net_amount")),
 										"debit_in_transaction_currency": item.net_amount,
-										"remarks": doc.get("remarks") or _("Accounting Entry for Stock"),
+										"remarks": self._get_item_remarks(item),  # @dokos
 										"cost_center": item.cost_center,
 										"project": item.project,
 									},
@@ -278,7 +291,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 											warehouse_debit_amount / doc.conversion_rate,
 											item.precision("net_amount"),
 										),
-										"remarks": doc.get("remarks") or _("Accounting Entry for Stock"),
+										"remarks": self._get_item_remarks(item),  # @dokos
 										"cost_center": item.cost_center,
 										"project": item.project or doc.project,
 									},
@@ -335,7 +348,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 									"against": item.expense_account,
 									"cost_center": item.cost_center,
 									"project": item.project or doc.project,
-									"remarks": doc.get("remarks") or _("Accounting Entry for Stock"),
+									"remarks": self._get_item_remarks(item),  # @dokos
 									"credit": flt(item.rm_supp_cost),
 									"credit_in_transaction_currency": item.net_amount,
 								},
@@ -370,6 +383,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 								"debit_in_transaction_currency": amount,
 								"cost_center": item.cost_center,
 								"project": item.project or doc.project,
+								"remarks": self._get_item_remarks(item),  # @dokos
 							},
 							account_currency,
 							item=item,
@@ -409,6 +423,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 											"debit": discrepancy_caused_by_exchange_rate_difference,
 											"cost_center": item.cost_center,
 											"project": item.project or doc.project,
+											"remarks": self._get_item_remarks(item),  # @dokos
 										},
 										account_currency,
 										item=item,
@@ -422,6 +437,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 											"credit": discrepancy_caused_by_exchange_rate_difference,
 											"cost_center": item.cost_center,
 											"project": item.project or doc.project,
+											"remarks": self._get_item_remarks(item),  # @dokos
 										},
 										account_currency,
 										item=item,
@@ -463,7 +479,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 										item.item_tax_amount / doc.conversion_rate,
 										item.precision("item_tax_amount"),
 									),
-									"remarks": doc.remarks or _("Accounting Entry for Stock"),
+									"remarks": self._get_item_remarks(item),  # @dokos
 									"cost_center": doc.cost_center,
 									"project": item.project or doc.project,
 								},
@@ -755,6 +771,7 @@ class PurchaseInvoiceGLComposer(BaseGLComposer):
 							else amount,
 							dr_or_cr + "_in_transaction_currency": amount,
 							"cost_center": tax.cost_center,
+							"remarks": self._get_tax_remarks(tax),  # @dokos
 						},
 						account_currency,
 						item=tax,
