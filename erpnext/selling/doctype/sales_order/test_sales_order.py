@@ -887,6 +887,21 @@ class TestSalesOrder(ERPNextTestSuite):
 		)
 		self.assertRaises(frappe.ValidationError, update_child_qty_rate, "Sales Order", trans_item, so.name)
 
+	def test_update_child_rate_refreshes_gross_profit(self):
+		# @dokos: the gross profit must use the new rate, not the one from submission
+		so = make_sales_order(item_code="_Test Item", qty=2, rate=100)
+		trans_item = json.dumps(
+			[{"item_code": "_Test Item", "rate": 150, "qty": 2, "docname": so.items[0].name}]
+		)
+		update_child_qty_rate("Sales Order", trans_item, so.name)
+
+		so.reload()
+		row = so.items[0]
+		self.assertEqual(row.stock_uom_rate, 150)
+		self.assertEqual(
+			row.gross_profit, flt((150 - row.unit_cost_price) * row.stock_qty, row.precision("amount"))
+		)
+
 	def test_update_child_with_precision(self):
 		from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 		from frappe.model.meta import get_field_precision
