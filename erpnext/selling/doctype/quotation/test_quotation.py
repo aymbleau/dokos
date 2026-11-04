@@ -1261,8 +1261,6 @@ class TestQuotation(ERPNextTestSuite):
 			transaction_date="2026-01-01",
 		)
 
-		cache = frappe.cache()
-		key = "currency_exchange_rate_{}:{}:{}".format("2026-01-01", "QAR", "INR")
 		value = cache.get_value(key)
 		expected_rate = flt(value) / 3.64
 

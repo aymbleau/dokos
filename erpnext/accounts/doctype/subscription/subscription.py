@@ -241,15 +241,12 @@ class Subscription(Document):
 		if not self.generate_invoice_before_payment:
 			return
 
-	def is_past_grace_period(self, posting_date: DateTimeLikeObject | None = None) -> bool:
-		"""
-		Returns `True` if the grace period for the `Subscription` has passed
-		"""
-		if not self.current_invoice_is_past_due(posting_date):
-			return False
+		period_start = self.current_invoice_start or self.start
+		if period_start and getdate(period_start) > getdate(nowdate()):
+			return
 
-		grace_period = cint(frappe.get_value("Subscription Settings", None, "grace_period"))
-		return getdate(posting_date) > getdate(add_days(self.current_invoice.due_date, grace_period))
+		self.generate_invoice(sales_order)
+		SubscriptionStateManager(self).set_status()
 
 	def generate_sales_order(self) -> SalesOrder:
 		if not (sales_order := self.get_state_value("sales_order")):
@@ -257,7 +254,9 @@ class Subscription(Document):
 
 		return frappe.get_doc("Sales Order", sales_order)  # type: ignore
 
-		return getdate(posting_date) > getdate(self.current_invoice.due_date)
+	def generate_invoice(self, sales_order: SalesOrder) -> SalesInvoice | None:
+		if sales_invoice := self.get_state_value("sales_invoice"):
+			return sales_invoice
 
 		# @dokos: billing runs from the scheduler and from a portal checkout alike, and the customer
 		# completing that checkout cannot read the receivable account their invoice posts to. Both
@@ -402,41 +401,16 @@ class Subscription(Document):
 		return SubscriptionPaymentRequestGenerator(self).create_payment_request()
 
 	@frappe.whitelist()
-	def process(self, posting_date: DateTimeLikeObject | None = None) -> bool:
-		"""
-		To be called by task periodically. It checks the subscription and takes appropriate action
-		as need be. It calls either of these methods depending the `Subscription` status:
-		1. `process_for_active`
-		2. `process_for_past_due`
-		"""
-		# Snapshot before update_subscription_period() below can roll this forward,
-		# so the cancel_at_period_end check further down still targets the period
-		# that just ended, not the next one.
-		current_period_end = self.current_invoice_end
+	def link_sales_invoice(self, sales_invoice: str) -> None:
+		frappe.db.set_value("Sales Invoice", sales_invoice, "subscription", self.name)
 
-		if not self.is_current_invoice_generated(
-			self.current_invoice_start, self.current_invoice_end
-		) and self.can_generate_new_invoice(posting_date):
-			self.generate_invoice(posting_date=posting_date)
-			if self.end_date:
-				next_start = add_days(self.current_invoice_end, 1)
-
-				if getdate(next_start) > getdate(self.end_date):
-					if self.cancel_at_period_end:
-						self.cancel_subscription()
-					else:
-						self.set_subscription_status(posting_date=posting_date)
-
-					self.save()
-					return
-			self.update_subscription_period(add_days(self.current_invoice_end, 1))
-		elif posting_date and getdate(posting_date) > getdate(self.current_invoice_end):
-			if not (self.end_date and getdate(self.current_invoice_end) >= getdate(self.end_date)):
-				self.update_subscription_period()
-
-		if self.cancel_at_period_end and (
-			getdate(posting_date) >= getdate(current_period_end)
-			or (self.end_date and getdate(posting_date) >= getdate(self.end_date))
+	def set_customer_status(self) -> None:
+		customer: Customer = frappe.get_doc("Customer", self.customer)  # type: ignore
+		customer.set_status(update=True, update_modified=False)
+		if (
+			self.get("role_profile_name")
+			and customer.meta.has_field("role_profile_name")
+			and customer.role_profile_name != self.role_profile_name
 		):
 			customer.role_profile_name = self.role_profile_name
 			customer.save()
@@ -542,21 +516,13 @@ def restart_subscription(name: str) -> None:
 	subscription.restart_subscription()
 
 
-		if self.end_date and getdate(_current_start_date) > getdate(self.end_date):
-			return True
+@frappe.whitelist()
+def get_subscription_updates(name: str) -> None:
+	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
+	subscription.process()
+	if not frappe.in_test:
+		frappe.db.commit()
 
-		invoice = self.current_invoice
-		if invoice:
-			if invoice.get("from_date"):
-				return getdate(invoice.from_date) == getdate(_current_start_date)
-			elif invoice.get("posting_date"):
-				return (
-					getdate(_current_start_date)
-					<= getdate(invoice.posting_date)
-					<= getdate(_current_end_date)
-				)
-
-		return False
 
 @frappe.whitelist()
 def get_payment_entry(name: str) -> "PaymentEntry":

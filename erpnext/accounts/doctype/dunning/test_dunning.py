@@ -336,6 +336,50 @@ class TestDunning(ERPNextTestSuite):
 		self.assertEqual(updated_dunning.overdue_payments[1].sales_invoice, si2.name)
 		self.assertEqual(updated_dunning.overdue_payments[1].outstanding, si2.outstanding_amount)
 
+	# @dokos: multi-invoice map_docs with an existing Dunning target (dokos!10516).
+	def test_fetch_overdue_payments_with_args(self):
+		"""
+		The multi-select "Fetch Overdue Payments" flow calls `map_docs` with an args dict
+		(setter values + `filtered_children`). Guard that this no longer raises a
+		FrappeTypeError and that `filtered_children` limits the mapped rows.
+		"""
+		si1 = create_sales_invoice_against_cost_center(
+			posting_date=add_days(today(), -1 * 6),
+			qty=1,
+			rate=100,
+		)
+		si2 = create_sales_invoice_against_cost_center(
+			posting_date=add_days(today(), -1 * 6),
+			qty=1,
+			rate=300,
+		)
+
+		method = "erpnext.accounts.doctype.sales_invoice.sales_invoice.create_dunning"
+
+		# Passing an args dict (as the dialog does) must not raise and should map both invoices.
+		dunning = create_dunning_from_sales_invoice(si1.name)
+		dunning.overdue_payments = []
+		updated_dunning = mapper.map_docs(
+			method,
+			json.dumps([si1.name, si2.name]),
+			dunning,
+			json.dumps({"customer": si1.customer, "filtered_children": []}),
+		)
+		self.assertEqual(len(updated_dunning.overdue_payments), 2)
+
+		# With a specific selection, only the selected payment schedule row is mapped.
+		selected_row = si1.payment_schedule[0].name
+		dunning = create_dunning_from_sales_invoice(si1.name)
+		dunning.overdue_payments = []
+		updated_dunning = mapper.map_docs(
+			method,
+			json.dumps([si1.name, si2.name]),
+			dunning,
+			json.dumps({"filtered_children": [selected_row]}),
+		)
+		self.assertEqual(len(updated_dunning.overdue_payments), 1)
+		self.assertEqual(updated_dunning.overdue_payments[0].payment_schedule, selected_row)
+
 	def test_fetch_overdue_payments_with_dialog_args(self):
 		create_payment_terms_template_for_dunning()
 		invoice = create_sales_invoice_against_cost_center(
@@ -483,6 +527,7 @@ class TestDunning(ERPNextTestSuite):
 		partial_payment = get_payment_entry(invoice.doctype, invoice.name)
 		partial_payment.paid_amount = partial_payment.received_amount = 60
 		partial_payment.references[0].allocated_amount = 60
+		partial_payment.reference_no, partial_payment.reference_date = "8", nowdate()
 		partial_payment.submit()
 		self.assertEqual(invoice.reload().outstanding_amount, 40)
 		self.assertEqual([row.outstanding for row in invoice.payment_schedule], [50, 50])
@@ -492,6 +537,7 @@ class TestDunning(ERPNextTestSuite):
 		self.assertEqual(len(payment.references), 1)
 		self.assertEqual(payment.references[0].payment_term, invoice.payment_schedule[1].payment_term)
 		self.assertEqual(payment.references[0].allocated_amount, 40)
+		payment.reference_no, payment.reference_date = "9", nowdate()
 		payment.submit()
 		self.assertEqual(invoice.reload().outstanding_amount, 0)
 		self.assertEqual(dunning.reload().status, "Resolved")

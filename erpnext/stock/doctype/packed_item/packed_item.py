@@ -19,6 +19,9 @@ from erpnext.stock.get_item_details import (
 	get_price_list_rate,
 )
 
+if TYPE_CHECKING:
+	from erpnext.selling.doctype.product_bundle.product_bundle import ProductBundle
+
 
 class PackedItem(Document):
 	# begin: auto-generated types
@@ -164,10 +167,10 @@ def get_indexed_packed_items_table(doc):
 		key = (
 			packed_item.parent_item,
 			packed_item.item_code,
-			packed_item.parent_detail_docname,
+			cancelled_row_idx.get(parent_row, parent_row),
 		)
 
-		indexed_table.setdefault(key, []).append(packed_item)
+		indexed_table[key].append(packed_item)  # @dokos: indexed_table is a defaultdict(list)
 
 	return indexed_table
 
@@ -336,7 +339,7 @@ def update_packed_item_stock_data(main_item_row, pi_row, packing_item, item_data
 		if reserve_stock:
 			pi_row.warehouse = warehouse
 
-	if not pi_row.warehouse and not doc.amended_from:
+	if not pi_row.warehouse:
 		fetch_warehouse = doc.get("is_pos") or item_data.is_stock_item or not item_data.default_warehouse
 		pi_row.warehouse = (
 			main_item_row.warehouse

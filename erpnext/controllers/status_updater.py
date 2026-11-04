@@ -61,18 +61,6 @@ status_map = {
 		["Ordered", "is_fully_ordered"],
 		["Cancelled", "eval:self.docstatus==2"],
 	],
-	"Supplier Quotation": [
-		["Draft", None],
-		["Submitted", "eval:self.docstatus==1"],
-		[
-			"Expired",
-			"eval:self.docstatus==1 and self.valid_till and getdate(self.valid_till) < getdate(nowdate())",
-		],
-		["Stopped", "eval:self.status=='Stopped'"],
-		["Partially Ordered", "is_partially_ordered"],
-		["Ordered", "is_fully_ordered"],
-		["Cancelled", "eval:self.docstatus==2"],
-	],
 	"Sales Order": [
 		["Draft", None],
 		[

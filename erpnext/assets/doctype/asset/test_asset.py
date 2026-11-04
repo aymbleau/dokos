@@ -560,20 +560,20 @@ class TestAsset(AssetSetup):
 		# the restored asset depreciates further, so its current values differ from the sale's
 		post_depreciation_entries(date="2025-10-31")
 		posted_entries = {
-			name: get_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
+			name: get_active_gl_entries("Sales Invoice", name) for name in (sale.name, sale_return.name)
 		}
 
 		update_repost_settings()
 		repost = frappe.new_doc("Repost Accounting Ledger")
 		repost.company = sale.company
-		repost.delete_cancelled_entries = 1
 		for name in posted_entries:
 			repost.append("vouchers", {"voucher_type": "Sales Invoice", "voucher_no": name})
+		# @dokos: no status / delete_cancelled_entries on Repost Accounting Ledger. Up to 5
+		# vouchers repost synchronously on submit, and the cancelled entries are kept.
 		repost.submit()
 
-		self.assertEqual(frappe.db.get_value(repost.doctype, repost.name, "status"), "Completed")
 		for name, entries in posted_entries.items():
-			self.assertCountEqual(get_gl_entries("Sales Invoice", name), entries)
+			self.assertCountEqual(get_active_gl_entries("Sales Invoice", name), entries)
 
 	def test_asset_with_maintenance_required_status_after_sale(self):
 		asset = create_asset(
@@ -1104,44 +1104,6 @@ class TestAsset(AssetSetup):
 			assert_refused_for_names(
 				self, make_asset_movement, build_kwargs, [[inside.name, outside.name]], caller_supplied=True
 			)
-
-	def make_asset_purchase(self, doctype, items):
-		make_purchase = make_purchase_receipt if doctype == "Purchase Receipt" else make_purchase_invoice
-		purchase_doc = make_purchase(
-			item_code=items[0][0],
-			qty=items[0][1],
-			rate=items[0][2],
-			location="Test Location",
-			update_stock=1,
-			do_not_save=True,
-		)
-		for item_code, qty, rate in items[1:]:
-			purchase_doc.append(
-				"items", {"item_code": item_code, "qty": qty, "rate": rate, "asset_location": "Test Location"}
-			)
-		purchase_doc.insert()
-		purchase_doc.submit()
-		return purchase_doc
-
-	def test_get_values_from_purchase_doc_needs_read_on_the_purchase_doc(self):
-		item = create_fixed_asset_item("_Test Manual Asset Permissions", auto_create_assets=0)
-		pr = make_purchase_receipt(item_code=item.name, qty=1, rate=100000.0, location="Test Location")
-		pi = make_purchase_invoice(item_code=item.name, qty=1, rate=100000.0)
-		other_company_asset = create_asset(company="_Test Company 1")
-
-		quality_manager = make_fenced_user("asset-qm@example.com", ["Quality Manager"])
-		accounts_user = make_company_fenced_user("asset-au@example.com", ["Accounts User"], "_Test Company")
-		for doctype, name in (("Purchase Receipt", pr.name), ("Purchase Invoice", pi.name)):
-			for user in (quality_manager, "Guest"):
-				with as_user(user):
-					with self.assertRaises(frappe.PermissionError):
-						get_values_from_purchase_doc(name, item.name, doctype)
-			with as_user(accounts_user):
-				values = get_values_from_purchase_doc(name, item.name, doctype)
-				with self.assertRaises(frappe.PermissionError):
-					get_values_from_purchase_doc(name, item.name, doctype, other_company_asset.name)
-			self.assertEqual(values["company"], "_Test Company")
-			self.assertEqual(values["asset_quantity"], 1)
 
 	def test_disposal_credits_revalued_asset_value(self):
 		from erpnext.assets.doctype.asset_value_adjustment.test_asset_value_adjustment import (
@@ -2647,6 +2609,19 @@ def create_asset(**args):
 	return asset
 
 
+def create_monthly_depreciating_asset(**args):
+	return create_asset(
+		calculate_depreciation=1,
+		purchase_date="2025-04-01",
+		available_for_use_date="2025-04-01",
+		depreciation_start_date="2025-04-30",
+		total_number_of_depreciations=12,
+		frequency_of_depreciation=1,
+		submit=1,
+		**args,
+	)
+
+
 def set_mandatory_dimension_default_for_other_company():
 	"""Make Department mandatory for P&L in _Test Company 1 with a default that belongs to it."""
 	department = frappe.get_doc(
@@ -2670,19 +2645,6 @@ def set_mandatory_dimension_default_for_other_company():
 	)
 	dimension.save()
 	return department.name
-
-
-def create_monthly_depreciating_asset(**args):
-	return create_asset(
-		calculate_depreciation=1,
-		purchase_date="2025-04-01",
-		available_for_use_date="2025-04-01",
-		depreciation_start_date="2025-04-30",
-		total_number_of_depreciations=12,
-		frequency_of_depreciation=1,
-		submit=1,
-		**args,
-	)
 
 
 def create_asset_category(enable_cwip=1):

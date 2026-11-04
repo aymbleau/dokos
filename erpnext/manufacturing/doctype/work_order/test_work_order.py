@@ -2132,6 +2132,73 @@ class TestWorkOrder(ERPNextTestSuite):
 		for row in mr.items:
 			self.assertEqual(row.qty, required_qty[row.item_code])
 
+	def test_partial_qty_rounds_up_whole_number_uom(self):
+		from erpnext.manufacturing.doctype.work_order.work_order import create_pick_list
+
+		fg = make_item(properties={"is_stock_item": 1}).name
+		rm = make_item(properties={"is_stock_item": 1, "stock_uom": "_Test UOM"}).name
+		bom = make_bom(item=fg, raw_materials=[rm], source_warehouse="Stores - _TC")
+		test_stock_entry.make_stock_entry(item_code=rm, target="Stores - _TC", qty=10, basic_rate=100)
+		work_order = make_wo_order_test_record(
+			production_item=fg, bom_no=bom.name, qty=5, source_warehouse="Stores - _TC"
+		)
+
+		pick_list = create_pick_list(work_order.name, for_qty=2.5)
+		self.assertEqual([row.qty for row in pick_list.locations], [3])
+
+		mr = self.submit_material_request(work_order.name, for_qty=2.5)
+		self.assertEqual([row.qty for row in mr.items], [3])
+
+		# rounding up stays within the 2 left to request
+		mr = make_material_request(work_order.name, for_qty=2.5)
+		self.assertEqual([row.qty for row in mr.items], [2])
+
+	def test_partial_qty_rounds_up_once_for_item_in_two_operations(self):
+		rm = make_item(properties={"is_stock_item": 1, "stock_uom": "_Test UOM"}).name
+		fg = make_item(properties={"is_stock_item": 1}).name
+		first_operation, workstation = make_review_operation()
+		second_operation, _workstation = make_review_operation()
+		bom = make_review_bom(
+			fg,
+			[
+				{"item_code": rm, "qty": 1, "operation": first_operation},
+				{"item_code": rm, "qty": 1, "operation": second_operation},
+			],
+			operations=[
+				{"operation": first_operation, "workstation": workstation, "time_in_mins": 6},
+				{"operation": second_operation, "workstation": _workstation, "time_in_mins": 6},
+			],
+		)
+		work_order = make_review_work_order(fg, bom.name, 3)
+
+		with self.change_settings("Buying Settings", {"allow_multiple_items": 0}):
+			mr = make_material_request(work_order.name, for_qty=1.5)
+		self.assertEqual([row.qty for row in mr.items], [3])
+
+		with self.change_settings("Buying Settings", {"allow_multiple_items": 1}):
+			mr = make_material_request(work_order.name, for_qty=1.5)
+		self.assertEqual([row.qty for row in mr.items], [2, 1])
+
+	def test_full_request_fits_unrounded_pending_qty(self):
+		rm = make_item(
+			properties={"is_stock_item": 1, "stock_uom": "_Test UOM 1", "valuation_rate": 100}
+		).name
+		fg = make_item(properties={"is_stock_item": 1}).name
+		bom = make_review_bom(fg, [{"item_code": rm, "qty": 2}], quantity=3)
+		work_order = make_review_work_order(fg, bom.name, 1)
+
+		mr = self.submit_material_request(work_order.name)
+		self.assertEqual(mr.docstatus, 1)
+
+	def test_partial_qty_rounds_up_whole_number_demand_below_precision(self):
+		rm = make_item(properties={"is_stock_item": 1, "stock_uom": "_Test UOM", "valuation_rate": 100}).name
+		fg = make_item(properties={"is_stock_item": 1}).name
+		bom = make_review_bom(fg, [{"item_code": rm, "qty": 1}], quantity=10000)
+		work_order = make_review_work_order(fg, bom.name, 10000)
+
+		mr = make_material_request(work_order.name, for_qty=1)
+		self.assertEqual([row.qty for row in mr.items], [1])
+
 	def test_material_request_qty_capped_at_pending_qty(self):
 		work_order = make_wo_order_test_record(
 			planned_start_date=now(), qty=10, source_warehouse="Stores - _TC"
@@ -5440,6 +5507,61 @@ class TestWorkOrder(ERPNextTestSuite):
 		"Stock Settings",
 		{"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1},
 	)
+	def test_transfer_of_other_batch_keeps_reservation_open(self):
+		production_item = "Test Other Batch Release FG"
+		rm_item = "Test Other Batch Release RM"
+		source_warehouse = "Stores - _TC"
+
+		make_item(production_item, {"is_stock_item": 1})
+		make_item(
+			rm_item,
+			{
+				"is_stock_item": 1,
+				"has_batch_no": 1,
+				"batch_number_series": "TST-BATCH-OTH-.###",
+				"create_new_batch": 1,
+			},
+		)
+		make_bom(item=production_item, source_warehouse=source_warehouse, raw_materials=[rm_item])
+
+		batches = []
+		for _ in range(2):
+			receipt = test_stock_entry.make_stock_entry(
+				item_code=rm_item, target=source_warehouse, qty=50, basic_rate=100
+			)
+			batches.append(get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle))
+
+		wo = make_wo_order_test_record(
+			item=production_item, qty=50, reserve_stock=1, source_warehouse=source_warehouse
+		)
+		sre = frappe.get_doc(
+			"Stock Reservation Entry",
+			{"voucher_no": wo.name, "warehouse": source_warehouse, "docstatus": 1},
+		)
+		reserved_batch = sre.sb_entries[0].batch_no
+		other_batch = batches[1] if batches[0] == reserved_batch else batches[0]
+
+		transfer = frappe.get_doc(make_stock_entry(wo.name, "Material Transfer for Manufacture", 50))
+		for row in transfer.items:
+			row.update(
+				{"batch_no": other_batch, "use_serial_batch_fields": 1, "serial_and_batch_bundle": None}
+			)
+		transfer.insert()
+		transfer.submit()
+
+		sre.reload()
+		self.assertEqual(sre.status, "Reserved")
+		self.assertEqual(sre.transferred_qty, 0)
+		self.assertEqual([(row.batch_no, row.delivered_qty) for row in sre.sb_entries], [(reserved_batch, 0)])
+
+		frappe.get_doc(make_stock_entry(wo.name, "Manufacture", 50)).submit()
+		wo.reload()
+		self.assertEqual(wo.required_items[0].stock_reserved_qty, 50)
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings",
+		{"enable_stock_reservation": 1, "auto_reserve_serial_and_batch": 1},
+	)
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"material_consumption": 1})
 	def test_material_consumption_uses_batch_reservation(self):
 		production_item = "Test Consumption Reservation FG"
@@ -6826,178 +6948,6 @@ class TestWorkOrder(ERPNextTestSuite):
 		self.assertEqual(flt(row.amount, 6), flt(generated_row.amount, 6))
 		# generated qty (3.0 for 8 units) differs from the BOM-scaled qty (7.5 for 20 units)
 		self.assertEqual(flt(row.qty, 6), 3.0)
-
-	def test_semi_fg_job_card_qty_follows_operation_output_qty(self):
-		warehouse = "Stores - _TC"
-		wo = self.make_car_with_four_wheels_work_order(warehouse)
-		wheel_operation, assembly_operation = wo.operations
-		self.assertEqual(wheel_operation.output_qty, 4)
-		self.assertFalse(assembly_operation.output_qty)
-
-		wheel_jc = self.get_semi_fg_job_card(wo, wheel_operation)
-		self.assertEqual(wheel_jc.for_quantity, 4)
-		self.assertEqual(
-			{d.item_code: d.required_qty for d in wheel_jc.items}, {"Test JCO Rubber": 4, "Test JCO Rim": 4}
-		)
-
-		self.complete_semi_fg_job_card(wheel_jc, 4, "2024-01-01")
-		wheel_entry = frappe.get_doc(wheel_jc.make_stock_entry_for_semi_fg_item())
-		self.assertEqual(
-			{(d.item_code, d.qty) for d in wheel_entry.items},
-			{("Test JCO Rubber", 4), ("Test JCO Rim", 4), ("Test JCO Wheel", 4)},
-		)
-		wheel_entry.submit()
-		self.assertEqual(
-			frappe.db.get_value("Work Order Operation", wheel_operation.name, "status"), "Completed"
-		)
-
-		assembly_jc = self.get_semi_fg_job_card(wo, assembly_operation)
-		self.assertEqual(assembly_jc.for_quantity, 1)
-		self.assertEqual(
-			{d.item_code: d.required_qty for d in assembly_jc.items},
-			{"Test JCO Wheel": 4, "Test JCO Body": 1},
-		)
-
-		self.complete_semi_fg_job_card(assembly_jc, 1, "2024-01-02")
-		assembly_entry = frappe.get_doc(assembly_jc.make_stock_entry_for_semi_fg_item())
-		assembly_entry.submit()
-		self.assertEqual(
-			{(d.item_code, d.qty) for d in assembly_entry.items},
-			{("Test JCO Wheel", 4), ("Test JCO Body", 1), ("Test JCO Car", 1)},
-		)
-		self.assertEqual(wo.reload().produced_qty, 1)
-
-	def test_semi_fg_additional_operating_cost_is_booked_once(self):
-		wo = self.make_car_with_four_wheels_work_order("Stores - _TC")
-		wo.db_set("additional_operating_cost", 100)
-
-		wheel_entry, assembly_entry = self.complete_semi_fg_work_order(wo)
-		self.assertEqual(self.get_additional_operating_cost(wheel_entry), 0)
-		self.assertEqual(self.get_additional_operating_cost(assembly_entry), 100)
-
-	def test_bom_from_semi_fg_work_order_keeps_operation_time(self):
-		wo = self.make_car_with_four_wheels_work_order("Stores - _TC")
-		self.complete_semi_fg_work_order(wo)
-
-		new_bom = frappe.get_doc("Work Order", wo.name).make_bom()
-		self.assertEqual([flt(d.time_in_mins) for d in new_bom.operations], [60, 60])
-
-	def test_semi_fg_fractional_output_qty_completes_work_order(self):
-		wo = self.make_car_with_four_wheels_work_order(
-			"Stores - _TC", prefix="Test JCO Kg", stock_uom="Kg", bom_qty=3, wheel_qty=1
-		)
-		wheel_operation = wo.operations[0]
-		self.assertEqual(wheel_operation.output_qty, flt(1 / 3, wheel_operation.precision("output_qty")))
-
-		self.complete_semi_fg_work_order(wo)
-		self.assertEqual(wo.reload().produced_qty, 1)
-
-	def get_additional_operating_cost(self, stock_entry):
-		return sum(
-			flt(row.amount)
-			for row in stock_entry.additional_costs
-			if row.description == "Additional Operating Cost"
-		)
-
-	def complete_semi_fg_work_order(self, wo):
-		entries = []
-		for day, operation in enumerate(wo.operations, start=1):
-			job_card = self.get_semi_fg_job_card(wo, operation)
-			self.complete_semi_fg_job_card(job_card, job_card.for_quantity, f"2024-02-0{day}")
-			entry = frappe.get_doc(job_card.make_stock_entry_for_semi_fg_item())
-			entry.submit()
-			entries.append(entry)
-
-		return entries
-
-	def make_car_with_four_wheels_work_order(
-		self, warehouse, prefix="Test JCO", stock_uom=None, bom_qty=1, wheel_qty=4
-	):
-		from erpnext.stock.doctype.stock_entry.stock_entry_utils import (
-			make_stock_entry as make_stock_entry_test_record,
-		)
-
-		properties = {"is_stock_item": 1, "stock_uom": stock_uom} if stock_uom else {"is_stock_item": 1}
-		items = {
-			name: make_item(f"{prefix} {name}", properties).name
-			for name in ("Rubber", "Rim", "Wheel", "Body", "Car")
-		}
-		if not frappe.db.exists("Workstation", "Test JCO Workstation"):
-			make_workstation(workstation="Test JCO Workstation", production_capacity=1)
-		for operation in ("Test JCO Wheel Making", "Test JCO Assembly"):
-			if not frappe.db.exists("Operation", operation):
-				make_operation(operation=operation, workstation="Test JCO Workstation")
-
-		wheel_bom = frappe.new_doc("BOM", company="_Test Company", item=items["Wheel"], quantity=1)
-		wheel_bom.append("items", {"item_code": items["Rubber"], "qty": 1})
-		wheel_bom.append("items", {"item_code": items["Rim"], "qty": 1})
-		wheel_bom.insert()
-		wheel_bom.submit()
-
-		car_bom = self.make_car_bom(items, wheel_bom.name, bom_qty, wheel_qty)
-		for item_code, qty in ((items["Rubber"], 4), (items["Rim"], 4), (items["Body"], 1)):
-			make_stock_entry_test_record(item_code=item_code, target=warehouse, qty=qty, basic_rate=100)
-
-		return make_wo_order_test_record(
-			production_item=items["Car"],
-			qty=1,
-			bom_no=car_bom.name,
-			skip_transfer=1,
-			source_warehouse=warehouse,
-			wip_warehouse=warehouse,
-			fg_warehouse=warehouse,
-		)
-
-	def make_car_bom(self, items, wheel_bom, bom_qty=1, wheel_qty=4):
-		car_bom = frappe.new_doc(
-			"BOM",
-			company="_Test Company",
-			item=items["Car"],
-			quantity=bom_qty,
-			with_operations=1,
-			track_semi_finished_goods=1,
-		)
-		operation = {"workstation": "Test JCO Workstation", "time_in_mins": 60}
-		car_bom.append(
-			"operations",
-			{
-				**operation,
-				"operation": "Test JCO Wheel Making",
-				"finished_good": items["Wheel"],
-				"finished_good_qty": wheel_qty,
-				"bom_no": wheel_bom,
-				"sequence_id": 1,
-			},
-		)
-		car_bom.append(
-			"operations",
-			{
-				**operation,
-				"operation": "Test JCO Assembly",
-				"finished_good": items["Car"],
-				"finished_good_qty": 1,
-				"is_final_finished_good": 1,
-				"sequence_id": 2,
-			},
-		)
-		car_bom.append("items", {"item_code": items["Wheel"], "qty": wheel_qty, "operation_row_id": 2})
-		car_bom.append("items", {"item_code": items["Body"], "qty": 1, "operation_row_id": 2})
-		car_bom.insert()
-		car_bom.submit()
-		return car_bom
-
-	def get_semi_fg_job_card(self, wo, operation):
-		return frappe.get_doc(
-			"Job Card",
-			frappe.db.get_value("Job Card", {"work_order": wo.name, "operation_id": operation.name}),
-		)
-
-	def complete_semi_fg_job_card(self, job_card, qty, day):
-		job_card.append(
-			"time_logs",
-			{"from_time": f"{day} 08:00:00", "to_time": f"{day} 09:00:00", "completed_qty": qty},
-		)
-		job_card.submit()
 
 	def test_semi_fg_job_card_qty_follows_operation_output_qty(self):
 		warehouse = "Stores - _TC"
@@ -8912,26 +8862,9 @@ def make_batch_reserved_work_order(rm_item, batch_qtys):
 	"""Work Order reserving one batch of `rm_item` per qty in `batch_qtys`, in that order."""
 	source_warehouse = "Stores - _TC"
 	production_item = make_item(properties={"is_stock_item": 1}).name
-	make_item(rm_item, {"is_stock_item": 1, "has_batch_no": 1, "create_new_batch": 1})
-	make_bom(item=production_item, source_warehouse=source_warehouse, raw_materials=[rm_item])
-
-	batches = []
-	for qty in batch_qtys:
-		receipt = test_stock_entry.make_stock_entry(
-			item_code=rm_item, target=source_warehouse, qty=qty, basic_rate=100
-		)
-		batches.append(get_batch_from_bundle(receipt.items[0].serial_and_batch_bundle))
-
-	wo = make_wo_order_test_record(
-		item=production_item, qty=sum(batch_qtys), reserve_stock=1, source_warehouse=source_warehouse
-	)
-	return wo, batches
-
-
-def get_unreserved_items(wo):
-	"""Rows the Reserve dialog sends: the unreserved qty of each required item."""
-	wo.reload()
-	return [
+	# @dokos: explicit batch series, v5-dev sites have no Stock Settings naming_series_prefix fallback
+	make_item(
+		rm_item,
 		{
 			"is_stock_item": 1,
 			"has_batch_no": 1,

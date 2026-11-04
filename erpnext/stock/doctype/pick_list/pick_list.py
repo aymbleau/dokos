@@ -585,7 +585,8 @@ class PickList(TransactionBase):
 		frappe.get_doc("Work Order", self.work_order).update_picked_qty_for_required_items()
 
 	@frappe.whitelist(methods=["POST"])
-	def create_stock_reservation_entries(self, notify=True) -> None:
+	# @dokos: typed because require_type_annotated_api_methods rejects untyped endpoints
+	def create_stock_reservation_entries(self, notify: bool = True) -> None:
 		"""Creates Stock Reservation Entries for Sales Order Items against Pick List.
 
 		A bundle component reserves against its Packed Item, because the bundle itself
@@ -989,6 +990,7 @@ class PickList(TransactionBase):
 		return query.run(as_dict=True)
 
 	def _get_product_bundles(self) -> dict[str, frappe._dict]:
+		# @dokos: each entry also carries the SO row's product_bundle_name (an item can have several bundles)
 		product_bundles = {}
 		for item in self.locations:
 			if not item.product_bundle_item:
@@ -1001,6 +1003,11 @@ class PickList(TransactionBase):
 						item.sales_order_item,
 						"item_code",
 					),
+					"product_bundle_name": frappe.db.get_value(
+						"Sales Order Item",
+						item.sales_order_item,
+						"product_bundle_name",
+					),  # @dokos
 				}
 			)
 		return product_bundles
@@ -1009,10 +1016,13 @@ class PickList(TransactionBase):
 		self, bundles: list[tuple[str, str | None]]
 	) -> dict[tuple[str, str | None], dict[str, float]]:
 		product_bundle_qty_map = {}
-		for data in bundles:
-			bundle = frappe.get_last_doc("Product Bundle", {"new_item_code": data.item_code, "disabled": 0})
+		for data in bundles:  # @dokos
+			# @dokos: an item can have several bundles, so resolve the one set on the SO row
+			# and key the map by (item_code, product_bundle_name) like its readers do
+			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle_name)
+			# TODO: Rows with same item code are not summed correctly
 			# picked_qty is in the component's stock UOM, so convert the bundle qty too
-			product_bundle_qty_map[data.item_code] = {
+			product_bundle_qty_map[(data.item_code, data.product_bundle_name)] = {
 				item.item_code: flt(item.qty)
 				* flt(get_conversion_factor(item.item_code, item.uom).get("conversion_factor"))
 				for item in bundle.items

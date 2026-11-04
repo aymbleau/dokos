@@ -165,11 +165,11 @@ def get_depr_cost_center_and_series():
 
 @frappe.whitelist()
 def make_depreciation_entry(
-	depr_schedule_name,
-	date=None,
-	sch_start_idx=None,
-	sch_end_idx=None,
-	accounting_dimensions=None,
+	depr_schedule_name: str,
+	date: DateTimeLikeObject | None = None,
+	sch_start_idx: int | None = None,
+	sch_end_idx: int | None = None,
+	accounting_dimensions: list[dict] | None = None,
 ):
 	depr_schedule_doc = frappe.get_doc("Asset Depreciation Schedule", depr_schedule_name)
 	frappe.has_permission("Asset Depreciation Schedule", "write", depr_schedule_doc, throw=True)
@@ -864,7 +864,7 @@ def get_value_after_depreciation_on_disposal_date(
 	asset: str,
 	disposal_date: DateTimeLikeObject,
 	finance_book: str | None = None,
-) -> float:
+):
 	frappe.has_permission("Asset", "read", asset, throw=True)
 	return calculate_value_after_depreciation_on_disposal_date(asset, disposal_date, finance_book)
 

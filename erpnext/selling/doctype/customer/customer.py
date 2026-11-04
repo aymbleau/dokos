@@ -15,9 +15,18 @@ from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 from frappe.model.utils.rename_doc import update_linked_doctypes
-from frappe.query_builder import Criterion, Field, functions
-from frappe.query_builder.functions import Coalesce, IfNull, Sum
-from frappe.utils import cint, cstr, flt, fmt_money, get_formatted_email, get_link_to_form, getdate, today
+from frappe.query_builder import CustomFunction, Field, functions
+from frappe.query_builder.functions import Cast, Coalesce, Max, Substring
+from frappe.utils import (
+	cint,
+	cstr,
+	flt,
+	fmt_money,
+	get_formatted_email,
+	get_link_to_form,
+	getdate,
+	today,
+)
 from frappe.utils.user import get_users_with_role
 
 from erpnext import get_company_currency
@@ -96,6 +105,7 @@ class Customer(TransactionBase, CRMNote):
 		mobile_no: DF.ReadOnly | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["CUST-.YYYY.-"]
+		notes: DF.Table[CRMNote]
 		on_hold: DF.Check
 		opportunity_name: DF.Link | None
 		payment_gateways_references: DF.Table[PaymentGatewaysReferences]

@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 import frappe
 from frappe import _
+from frappe.contacts.doctype.contact.contact import get_contact_name, get_default_contact  # @dokos
 from frappe.desk.form.assign_to import _add as add_assignment
 from frappe.desk.form.assign_to import clear as clear_assignments
 from frappe.model.document import Document
@@ -378,6 +379,9 @@ class Appointment(Document):
 		add_assignment(
 			{"doctype": self.doctype, "name": self.name, "assign_to": [agent]}, ignore_permissions=True
 		)
+		# @dokos: the assignment is written through a separate document instance, so refresh
+		# the in-memory value get_event_participants reads the agent's Contact from (97cc1bf37d3)
+		self._assign = frappe.db.get_value(self.doctype, self.name, "_assign")
 
 	def create_calendar_event(self):
 		if self.calendar_event:

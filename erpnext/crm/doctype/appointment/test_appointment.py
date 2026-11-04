@@ -197,6 +197,49 @@ class TestAppointment(ERPNextTestSuite):
 	def test_lead_linked(self):
 		self.assertTrue(self.test_appointment.party)
 
+	def test_calendar_event_links_existing_contact(self):
+		"""@dokos: a Dodock Event Participants row links a Contact (not an upstream
+		reference_doctype/reference_docname pair). An already existing contact for the party
+		is linked; none is ever created, so the list stays empty when there is none."""
+		# the lead auto-creates its contact, so the event has a participant to link
+		self.addCleanup(
+			frappe.db.set_single_value,
+			"CRM Settings",
+			"auto_creation_of_contact",
+			frappe.db.get_single_value("CRM Settings", "auto_creation_of_contact"),
+		)
+		frappe.db.set_single_value("CRM Settings", "auto_creation_of_contact", 1)
+		email = "appointment_contact@example.com"
+		frappe.db.delete("Lead", {"email_id": email})
+		delete_contacts(email)
+
+		with_contact = create_test_appointment(customer_email=email)
+		contact = get_default_contact("Lead", with_contact.party)
+		participants = [
+			row.contact for row in frappe.get_doc("Event", with_contact.calendar_event).event_participants
+		]
+
+		self.assertTrue(contact)
+		self.assertIn(contact, participants)
+		self.assertTrue(all(frappe.db.exists("Contact", name) for name in participants))
+
+		# without any contact the event is still created - just without participants
+		frappe.db.set_single_value("CRM Settings", "auto_creation_of_contact", 0)
+		orphan_email = "appointment_no_contact@example.com"
+		frappe.db.delete("Lead", {"email_id": orphan_email})
+		delete_contacts(orphan_email)
+
+		without_contact = create_test_appointment(customer_email=orphan_email)
+		self.assertFalse(frappe.get_doc("Event", without_contact.calendar_event).event_participants)
+
+	def restore_local_after_test(self, attribute):
+		# @dokos: a frappe.local.request left at None breaks later website routing
+		# (the Dodock router reads request.environ)
+		if hasattr(frappe.local, attribute):
+			self.addCleanup(setattr, frappe.local, attribute, getattr(frappe.local, attribute))
+		else:
+			self.addCleanup(lambda: hasattr(frappe.local, attribute) and delattr(frappe.local, attribute))
+
 	def test_customer_found_through_its_contact_email(self):
 		email = "appointment_contact_customer@example.com"
 		frappe.get_doc(
@@ -277,7 +320,7 @@ class TestAppointment(ERPNextTestSuite):
 
 	def test_verify_url_ignores_the_request_host(self):
 		appointment = self._create_portal_appointment("portal_visitor_host@example.com")
-		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
+		self.restore_local_after_test("request")
 		set_request(method="GET", path="/book_appointment", headers={"Host": "attacker.example"})
 
 		# a configured host name would mask a regression to trusting the request host
@@ -366,10 +409,10 @@ class TestAppointment(ERPNextTestSuite):
 	def test_portal_slot_requests_are_rate_limited(self):
 		from erpnext.www.book_appointment.index import SLOT_REQUESTS_PER_MINUTE
 
-		self.addCleanup(setattr, frappe.local, "request", getattr(frappe.local, "request", None))
+		self.restore_local_after_test("request")
 		self.addCleanup(frappe.cache.delete_keys, "rl:")
 		set_request(method="GET", path="/api/method/erpnext.www.book_appointment.index.get_appointment_slots")
-		self.addCleanup(setattr, frappe.local, "request_ip", getattr(frappe.local, "request_ip", None))
+		self.restore_local_after_test("request_ip")
 		frappe.local.request_ip = "127.0.0.9"
 
 		with self.set_user("Guest"):

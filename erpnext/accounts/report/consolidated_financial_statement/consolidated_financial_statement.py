@@ -214,13 +214,6 @@ def get_income_expense_data(companies, fiscal_year, filters, translator=None):
 	income = get_data(companies, "Income", "Credit", fiscal_year, filters, True, translator)
 	expense = get_data(companies, "Expense", "Debit", fiscal_year, filters, True, translator)
 
-
-def get_income_expense_data(companies, fiscal_year, filters, translator=None):
-	company_currency = get_company_currency(filters)
-	translator = translator or CurrencyTranslator(companies, filters, fiscal_year)
-	income = get_data(companies, "Income", "Credit", fiscal_year, filters, True, translator)
-	expense = get_data(companies, "Expense", "Debit", fiscal_year, filters, True, translator)
-
 	net_profit_loss = get_net_profit_loss(income, expense, companies, filters.company, company_currency, True)
 	set_group_company_total(net_profit_loss, filters)
 

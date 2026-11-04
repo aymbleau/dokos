@@ -19,6 +19,8 @@ LOG_REFERENCE_FIELDS = {
 }
 
 
+# @dokos: taken from develop (upstream 8c3f0e8e27) for the MyUnisoft log doctypes'
+# clear_old_logs; without it their controllers fail to import on v5-dev.
 def clear_logs_with_references(doctype, filters):
 	names = frappe.get_all(doctype, filters=filters, pluck="name")
 	for batch in create_batch(names, 1000):

@@ -10971,6 +10971,11 @@ msgstr "Otkažite Pretplatu"
 msgid "Cancel Subscription After Grace Period"
 msgstr "Otkaži Pretplatu nakon perioda odgode"
 
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr "Otkaži po završetku razdoblja"
+
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -17908,11 +17913,6 @@ msgstr "Standard Cijenovnik"
 msgid "Default Price List {0} is not applicable for {1}"
 msgstr ""
 
-#: erpnext/stock/doctype/price_list/price_list.py:151
-#, python-brace-format
-msgid "Default Price List {0} is not applicable for {1}"
-msgstr ""
-
 #. Label of the default_priority (Link) field in DocType 'Service Level
 #. Agreement'
 #. Label of the default_priority (Check) field in DocType 'Service Level
@@ -21796,7 +21796,7 @@ msgstr "Došlo je do Greške"
 
 #: erpnext/telephony/doctype/call_log/call_log.py:236
 msgid "Error during caller information update"
-msgstr "Pogreška tokom ažuriranja informacija o pozivaocu"
+msgstr "Greška tokom ažuriranja informacija o pozivaocu"
 
 #: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.js:267
 #, python-brace-format
@@ -22079,10 +22079,6 @@ msgstr "Iznos Rezultata Deviznog Kursa je knjižen preko {0}"
 #: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json:483
 msgid "Exchange Rate"
 msgstr "Devizni Kurs"
-
-#: erpnext/controllers/accounts_controller.py:1253
-msgid "Exchange Rate Not Found"
-msgstr ""
 
 #: erpnext/controllers/accounts_controller.py:1253
 msgid "Exchange Rate Not Found"
@@ -28638,6 +28634,12 @@ msgstr "Zalihe"
 #. Label of the default_inventory_account (Link) field in DocType 'Item
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
+#. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr "Račun Zaliha"
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
 #. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
@@ -36722,11 +36724,6 @@ msgstr "Nije dopušteno čitati Radni Nalog"
 msgid "Not permitted to view Contact {0}"
 msgstr ""
 
-#: erpnext/stock/doctype/delivery_trip/delivery_trip.py:505
-#, python-brace-format
-msgid "Not permitted to view Contact {0}"
-msgstr ""
-
 #. Description of the Onboarding Step 'Record a supplier's quote'
 #: erpnext/buying/onboarding_step/create_supplier_quotation/create_supplier_quotation.json:5
 msgid "Note down a price a supplier offered, so you can compare suppliers before you order. See [Supplier Quotation](https://docs.frappe.io/erpnext/user/manual/en/supplier-quotation)."
@@ -42136,11 +42133,6 @@ msgstr "Kreiraj Račun Nabave ili Fakturu Nabave za artikal {0}"
 msgid "Please delete Item Lead Time {0}, before merging {1} into {2}"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:810
-#, python-brace-format
-msgid "Please delete Item Lead Time {0}, before merging {1} into {2}"
-msgstr ""
-
 #: erpnext/stock/doctype/item/item.py:799
 #, python-brace-format
 msgid "Please delete Product Bundle {0}, before merging {1} into {2}"
@@ -45187,11 +45179,6 @@ msgstr "Zadatak Šablona Projekta"
 msgid "Project Template {0} is disabled"
 msgstr ""
 
-#: erpnext/projects/doctype/project/project.py:133
-#, python-brace-format
-msgid "Project Template {0} is disabled"
-msgstr ""
-
 #. Label of the project_type (Link) field in DocType 'Project'
 #. Label of the project_type (Link) field in DocType 'Project Template'
 #. Name of a DocType
@@ -46078,17 +46065,6 @@ msgstr "Račun Nabave nema nijedan artikal za koju je omogućeno Zadržavanje Uz
 #, python-brace-format
 msgid "Purchase Receipt {0} created."
 msgstr "Račun Nabave {0} je kreiran."
-
-#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1406
-#, python-brace-format
-msgid "Purchase Receipt {0} is already made against Subcontracting Receipt {1}"
-msgstr ""
-
-#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.py:389
-#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.py:1563
-#, python-brace-format
-msgid "Purchase Receipt {0} is closed and cannot be invoiced"
-msgstr ""
 
 #: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.py:1406
 #, python-brace-format
@@ -51258,11 +51234,6 @@ msgstr "Redak #{0}: Ne može se postaviti cijena ako je fakturirani iznos veći 
 msgid "Row #{0}: Cannot set quantity less than delivered and reserved quantity. Unreserve stock before reducing the quantity."
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:4599
-#, python-brace-format
-msgid "Row #{0}: Cannot set quantity less than delivered and reserved quantity. Unreserve stock before reducing the quantity."
-msgstr ""
-
 #: erpnext/manufacturing/doctype/job_card/job_card.py:1333
 #, python-brace-format
 msgid "Row #{0}: Cannot transfer more than Required Qty {1} for Item {2} against Job Card {3}"
@@ -52239,11 +52210,6 @@ msgstr "Red #{0}: {1} je obavezno za kreiranje Početne Fakture {2}"
 msgid "Row #{0}: {1} must match the Payment Schedule."
 msgstr ""
 
-#: erpnext/accounts/doctype/dunning/dunning.py:193
-#, python-brace-format
-msgid "Row #{0}: {1} must match the Payment Schedule."
-msgstr ""
-
 #: erpnext/assets/doctype/asset_category/asset_category.py:90
 #, python-brace-format
 msgid "Row #{0}: {1} of {2} should be {3}. Please update the {1} or select a different account."
@@ -52818,11 +52784,6 @@ msgstr "Red {0}: Količina nije dostupna za {4} u skladištu {1} u vrijeme knji�
 #, python-brace-format
 msgid "Row {0}: Sales Invoice {1} is already created for {2}"
 msgstr "Red {0}: Prodajna Faktura {1} je već kreirana za {2}"
-
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1495
-#, python-brace-format
-msgid "Row {0}: Select the time log of Timesheet {1} that this amount bills"
-msgstr ""
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1495
 #, python-brace-format
@@ -58735,11 +58696,6 @@ msgstr "Unos Rezervacije Zaliha kreiran naspram Liste Odabira ne može se ažuri
 msgid "Stock Reservation Entry {0} is already used by Work Order {1}. Close the Work Order to release the unused stock."
 msgstr ""
 
-#: erpnext/stock/doctype/stock_reservation_entry/stock_reservation_entry.py:169
-#, python-brace-format
-msgid "Stock Reservation Entry {0} is already used by Work Order {1}. Close the Work Order to release the unused stock."
-msgstr ""
-
 #: erpnext/controllers/selling_controller.py:99
 msgid "Stock Reservation Warehouse Mismatch"
 msgstr " Neusklađeno Skladišta Rezervacije Zaliha"
@@ -61536,10 +61492,6 @@ msgstr "Naziv Šablona"
 msgid "Templates cannot be merged"
 msgstr ""
 
-#: erpnext/stock/doctype/item/item.py:783
-msgid "Templates cannot be merged"
-msgstr ""
-
 #: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_list.js:29
 msgid "Temporarily on Hold"
 msgstr "Privremeno na Čekanju"
@@ -61939,11 +61891,6 @@ msgstr "Unos Zatvaranja Zaliha za {0} još nije završen. Sačekaj da se završi
 #: erpnext/manufacturing/doctype/manufacturing_settings/manufacturing_settings.js:17
 msgid "The Stock Entry of type 'Manufacture' is known as backflush. Raw materials being consumed to manufacture finished goods is known as backflushing. <br><br> When creating Manufacture Entry, raw-material items are backflushed based on BOM of production item. If you want raw-material items to be backflushed based on Material Transfer entry made against that Work Order instead, then you can set it under this field."
 msgstr "Unos Zaliha tipa 'Proizvodnja' poznat je kao povrat. Sirovine koje se troše za proizvodnju gotovih proizvoda poznato je kao povrat. <br><br> Prilikom kreiranja unosa proizvodnje, artikli sirovina se vraćaju nazad na osnovu Sastavnice proizvodne jedinice. Ako želite da se artikli sirovog materijala vraćaju natrag na osnovu unosa prijenosa materijala napravljenog naspram tog radnog naloga umjesto toga, možete ga postaviti ispod ovog polja."
-
-#: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:82
-#, python-brace-format
-msgid "The Supplier Scorecard standing of {0} is now {1}."
-msgstr ""
 
 #: erpnext/buying/doctype/supplier_scorecard/supplier_scorecard.py:82
 #, python-brace-format

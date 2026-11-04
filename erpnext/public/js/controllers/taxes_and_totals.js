@@ -741,31 +741,6 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		}
 	}
 
-	set_actual_tax_distribution() {
-		// Actual taxes are split only over the items they apply to
-		const items = this.frm._items || [];
-		const item_tax_maps = items.map((item) => this._load_item_tax_rate(item.item_tax_rate));
-		this._actual_tax_distribution = {};
-
-		for (const tax of this.frm.doc.taxes || []) {
-			if (tax.charge_type != "Actual") continue;
-
-			let net_total = 0.0;
-			let last_idx = null;
-			items.forEach((item, n) => {
-				if (this._get_tax_rate(tax, item_tax_maps[n]) !== NOT_APPLICABLE_TAX) {
-					net_total += flt(item.net_amount);
-					last_idx = n;
-				}
-			});
-
-			// no applicable item: keep the remainder on the last item as before
-			if (last_idx === null) last_idx = items.length - 1;
-
-			this._actual_tax_distribution[tax.idx] = { net_total, last_idx };
-		}
-	}
-
 	get_current_tax_amount(item, tax, item_tax_map) {
 		var tax_rate = this._get_tax_rate(tax, item_tax_map);
 		var current_tax_amount = 0.0;

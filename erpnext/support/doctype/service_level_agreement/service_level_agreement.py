@@ -449,7 +449,7 @@ def get_customer_territory(customer):
 
 
 @frappe.whitelist()
-def get_service_level_agreement_filters(doctype, name, customer=None):
+def get_service_level_agreement_filters(doctype: str, name: str, customer: str | None = None):
 	frappe.has_permission(doctype, "read", throw=True)
 	if not frappe.db.get_single_value("Support Settings", "track_service_level_agreement"):
 		return

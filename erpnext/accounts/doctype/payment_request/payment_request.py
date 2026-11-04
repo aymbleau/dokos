@@ -1351,9 +1351,65 @@ class PaymentRequest(Document):
 		if self.subscription:
 			return
 
+		meta = frappe.get_meta(self.reference_doctype)
+		if meta.has_field("subscription"):
+			self.subscription = frappe.db.get_value(
+				self.reference_doctype, self.reference_name, "subscription"
+			)
+
+	def get_mode_of_payment_defaults(self, company):
+		# clearing_account / fee_tax_rate are owned by the payments app (custom fields it adds when
+		# installed). Read them only when present so erpnext works without payments (selecting a
+		# missing column is a hard SQL error, not None).
+		fields = ["default_account", "fee_account", "tax_account", "cost_center"]
+		meta = frappe.get_meta("Mode of Payment Account")
+		for optional in ("clearing_account", "fee_tax_rate"):
+			if meta.has_field(optional):
+				fields.append(optional)
+		return frappe.db.get_value(
+			"Mode of Payment Account",
+			dict(parent=self.mode_of_payment, company=company),
+			fields,
+			as_dict=True,
+		)
+
+
+@frappe.whitelist(allow_guest=True)
+def get_or_make_payment_request(*args: Any, **kwargs: Any):
+	if kwargs.get("order_type") == "Shopping Cart":
+		# Reuse an existing request only while it can still be paid. A "Failed" request
+		# holds a consumed/expired gateway session (for v2 gateways its payment_url is a
+		# one-time Stripe Checkout URL created at submission), so reusing it would send the
+		# user back to a dead link. Skip it here and let make_payment_request() supersede it
+		# with a fresh request (and a fresh session) for the current outstanding amount.
+		if existing_payment_request := frappe.db.get_value(
+			"Payment Request",
+			{
+				"reference_doctype": kwargs.get("dt"),
+				"reference_name": kwargs.get("dn"),
+				"docstatus": ("!=", 2),
+				"status": ("!=", "Failed"),
+			},
+		):
+			pr = frappe.get_doc("Payment Request", existing_payment_request)
+			ref_doc = frappe.get_doc(kwargs.get("dt"), kwargs.get("dn"))
+			grand_total = flt(kwargs.get("grand_total")) or get_amount(ref_doc)
+			frappe.db.set_value(
+				"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
+			)
+
+			pr.set_payment_url()
+			if not frappe.in_test:
+				frappe.db.commit()
+			frappe.local.response["type"] = "redirect"
+			frappe.local.response["location"] = pr.payment_url
+			return
+
+	return make_payment_request(*args, **kwargs)
+
 
 @frappe.whitelist(methods=["POST"])
-def make_payment_request(**args):
+def make_payment_request(**args: Any):
 	"""Make payment request"""
 	args.pop("ignore_permissions", None)
 	return _make_payment_request(**args)

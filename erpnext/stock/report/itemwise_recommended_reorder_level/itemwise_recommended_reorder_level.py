@@ -110,9 +110,6 @@ def get_item_info(filters):
 	if condition := get_allowed_masters_condition(item.name, "Item"):
 		query = query.where(condition)
 
-	if condition := get_allowed_masters_condition(item.name, "Item"):
-		query = query.where(condition)
-
 	return query.run(as_dict=True)
 
 

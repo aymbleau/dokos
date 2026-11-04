@@ -10985,6 +10985,11 @@ msgstr "Batalkan Langganan"
 msgid "Cancel Subscription After Grace Period"
 msgstr "Batalkan Langganan Setelah Masa Tenggang"
 
+#. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Cancel When Period Ends"
+msgstr ""
+
 #. Label of the cancelation_date (Date) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:67
 msgid "Cancelation Date"
@@ -28649,6 +28654,12 @@ msgstr "Persediaan"
 #. Default'
 #. Label of the vf_default_inventory_account (Read Only) field in DocType 'Item
 #. Default'
+#: erpnext/stock/doctype/item_default/item_default.json
+msgid "Inventory Account"
+msgstr ""
+
+#. Label of the inventory_account_currency (Link) field in DocType 'Item
+#. Default'
 #: erpnext/stock/doctype/item_default/item_default.json:234
 msgid "Inventory Account Currency"
 msgstr "Mata Uang Akun Persediaan"
@@ -35717,6 +35728,10 @@ msgstr "Nilai Aset Baru"
 msgid "New Assets (This Year)"
 msgstr "Aset Baru (Tahun Ini)"
 
+#: erpnext/assets/dashboard_fixtures.py:169
+msgid "New Assets (This Year)"
+msgstr "Aset Baru (Tahun Ini)"
+
 #. Label of the new_bom (Link) field in DocType 'BOM Update Log'
 #. Label of the new_bom (Link) field in DocType 'BOM Update Tool'
 #: erpnext/manufacturing/doctype/bom/bom_tree.js:63
@@ -42006,9 +42021,9 @@ msgstr "Harap tambahkan setidaknya satu baris di Default Barang dengan Perusahaa
 msgid "Please add at least one Serial No / Batch No"
 msgstr ""
 
-#: erpnext/crm/doctype/crm_settings/crm_settings.py:54
-msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."
-msgstr "Harap tambahkan setidaknya satu pengguna di Pengguna yang Diizinkan untuk mengizinkan Sinkronisasi Data dari situs Frappe CRM."
+#: erpnext/stock/doctype/item/item.js:921
+msgid "Please add at least one row in Item Defaults with a Company before setting opening stock."
+msgstr ""
 
 #: erpnext/crm/doctype/crm_settings/crm_settings.py:54
 msgid "Please add atleast one user on Allowed Users to allow Data Synchronization from Frappe CRM site."
@@ -64128,6 +64143,10 @@ msgstr "Total Biaya Aset"
 msgid "Total Assets"
 msgstr "Total aset"
 
+#: erpnext/assets/dashboard_fixtures.py:158
+msgid "Total Assets"
+msgstr "Total aset"
+
 #. Label of the total_billable_amount (Currency) field in DocType 'Timesheet'
 #: erpnext/projects/doctype/timesheet/timesheet.json:221
 msgid "Total Billable Amount"
@@ -69972,6 +69991,10 @@ msgstr "exchangerate.host"
 #: erpnext/crm/report/sales_pipeline_analytics/sales_pipeline_analytics.py:193
 msgid "fieldname"
 msgstr "Nama Bidang"
+
+#: erpnext/setup/doctype/item_group/item_group.py:49
+msgid "for tax category {0}"
+msgstr ""
 
 #. Option for the 'Service Provider' (Select) field in DocType 'Currency
 #. Exchange Settings'

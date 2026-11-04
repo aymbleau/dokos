@@ -63,6 +63,10 @@ class UnreconcilePayment(Document):
 
 	def on_submit(self):
 		self.cancel_legacy_return_exchange_journal()
+		# @dokos
+		if self.cancel_dr_cr_note_reconciliation_journal():
+			return
+
 		# todo: more granular unreconciliation
 		for alloc in self.allocations:
 			doc = frappe.get_doc(alloc.reference_doctype, alloc.reference_name)
@@ -79,6 +83,27 @@ class UnreconcilePayment(Document):
 			)
 
 			frappe.db.set_value("Unreconcile Payment Entries", alloc.name, "unlinked", True)
+
+	# @dokos
+	def cancel_dr_cr_note_reconciliation_journal(self):
+		"""Cancel a Credit/Debit Note journal made by the Payment Reconciliation tool.
+
+		Its two legs only make sense together. Unlinking them leaves an unallocated pair of rows on
+		the party account that the reconciliation tool shows as a payment. Cancelling the journal
+		puts both invoices back to their state before the reconciliation.
+		"""
+		if not is_dr_cr_note_reconciliation_journal(self.voucher_type, self.voucher_no):
+			return False
+
+		journal = frappe.get_doc("Journal Entry", self.voucher_no)
+		if journal.docstatus == 1:
+			journal.cancel()
+			frappe.msgprint(_("Journal Entry {0} is cancelled").format(frappe.bold(journal.name)), alert=True)
+
+		for alloc in self.allocations:
+			frappe.db.set_value("Unreconcile Payment Entries", alloc.name, "unlinked", 1)
+
+		return True
 
 	def cancel_legacy_return_exchange_journal(self):
 		if self.voucher_type != "Journal Entry":

@@ -215,7 +215,15 @@ class calculate_taxes_and_totals:
 
 		# An item no rule applied to may still hold "[]", which must not override the rate typed in
 		applied_rules = get_applied_pricing_rules(item.pricing_rules)
-		has_pricing_rules = bool(applied_rules) and not self.doc.ignore_pricing_rule
+		# @dokos: the runtime `flags.ignore_pricing_rule` is a distinct suppression path
+		# from the `ignore_pricing_rule` field (feat d9091b7dfd: "Additional flags to ignore
+		# pricing rules in transactions"). When set we must treat the item as having no
+		# applicable pricing rules so margins are not re-applied from them.
+		has_pricing_rules = (
+			bool(applied_rules)
+			and not self.doc.ignore_pricing_rule
+			and not self.doc.flags.ignore_pricing_rule  # @dokos
+		)
 		if has_pricing_rules:
 			remove_margin(item)
 
@@ -652,9 +660,18 @@ class calculate_taxes_and_totals:
 		# Actual taxes are split only over the items they apply to
 		self._actual_tax_distribution = {}
 		item_tax_maps = [self._load_item_tax_rate(item.item_tax_rate) for item in self._items]
+		self.set_actual_tax_allocation()  # @dokos
 
-		for tax in self.doc.taxes:
+		for tax in self.doc.get("taxes"):
 			if tax.charge_type != "Actual":
+				continue
+
+			# @dokos: a row that some items carry (one "Actual" row per VAT rate from web shop
+			# imports) is spread over those items only, not over every applicable item (53797544290)
+			if tax._actual_allocation_items is not None:
+				self._actual_tax_distribution[tax.idx] = frappe._dict(
+					net_total=tax._actual_allocation_basis, last_idx=tax._actual_allocation_last_idx
+				)
 				continue
 
 			net_total, last_idx = 0.0, None
