@@ -76,10 +76,6 @@ tests:
   script:
     - bench --site test_site run-parallel-tests --app erpnext --lightmode --build-number $CI_NODE_INDEX --total-builds $CI_NODE_TOTAL
 
-  after_script:
-    - bench generate-pot-file --app erpnext
-    - bench update-po-files --app erpnext --locale fr
-
   artifacts:
     when: always
     paths:
