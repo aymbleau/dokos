@@ -1233,7 +1233,7 @@ def make_subcontract_return(source_name: str, target_doc: Document | str | None 
 @frappe.whitelist(methods=["POST"])
 def make_purchase_receipt(
 	source_name: Document | str,
-	target_doc: str | dict | Document | None = None,
+	target_doc: Document | str | None = None,
 	save: bool = False,
 	submit: bool = False,
 	notify: bool = False,

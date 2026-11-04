@@ -9,7 +9,7 @@ from frappe.permissions import add_user_permission
 
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.tests.utils import ERPNextTestSuite
-from erpnext.utilities.bulk_transaction import retry, transaction_processing
+from erpnext.utilities.bulk_transaction import retry, show_job_status, transaction_processing
 
 
 class TestBulkTransactionLogDetail(ERPNextTestSuite):
@@ -76,6 +76,18 @@ class TestBulkTransactionLogDetail(ERPNextTestSuite):
 		self.assertEqual(messages[0].indicator, "orange")
 		self.assertIn(draft.name, messages[0].message)
 		self.assertNotIn(submitted.name, messages[0].message)
+
+	def test_job_result_translates_doctype_and_title(self):
+		# @dokos: the partial and failed results translate the target doctype and the dialog title
+		for failed, title in ((["SO-1"], "Partially successful"), (["SO-1", "SO-2"], "Failed")):
+			with (
+				patch("erpnext.utilities.bulk_transaction._", side_effect=lambda text: f"[{text}]"),
+				patch("frappe.msgprint") as msgprint,
+			):
+				show_job_status(failed, 2, "Sales Invoice")
+
+			self.assertIn("[Sales Invoice]", msgprint.call_args.args[0])
+			self.assertEqual(msgprint.call_args.kwargs["title"], f"[{title}]")
 
 	def give_sales_access(self, user: str) -> str:
 		frappe.get_doc("User", user).add_roles("Sales User", "Accounts User")

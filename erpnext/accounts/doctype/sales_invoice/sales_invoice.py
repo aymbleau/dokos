@@ -66,6 +66,9 @@ from erpnext.stock.utils import get_bin_qty_map
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
+if TYPE_CHECKING:
+	from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
 NO_EXPIRY_DATE = "9999-12-31"
 
 
@@ -670,9 +673,6 @@ class SalesInvoice(SellingController):
 		if self.is_return and self.return_against:
 			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
 
-		if self.is_return and self.return_against:
-			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
-
 	def validate_pos_return(self):
 		if self.is_consolidated:
 			# pos return is already validated in pos invoice
@@ -828,9 +828,6 @@ class SalesInvoice(SellingController):
 
 		self.update_billed_qty_in_scio()
 		update_collection_of_invoice(self.name)  # @dokos
-
-		if self.is_return and self.return_against:
-			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
 
 		if self.is_return and self.return_against:
 			frappe.get_doc(self.doctype, self.return_against).set_status(update=True)
@@ -2763,6 +2760,16 @@ class SalesInvoice(SellingController):
 			if points_to_redeem < 1:  # since points_to_redeem is integer
 				break
 
+	def update_unreconciled_amount(self):  # @dokos
+		# @dokos: bank reconciliation matches paid POS invoices on this fork-only field.
+		# on_submit calls it, so ports must keep it (PR #59581 port deleted it).
+		if self.is_pos and self.paid_amount:
+			self.db_set(
+				"unreconciled_amount",
+				(flt(self.grand_total) - flt(self.outstanding_amount)),
+				update_modified=False,
+			)
+
 	def counts_coupon_use(self):
 		# Returns and POS consolidation do not redeem the coupon again.
 		if self.is_return or self.get("is_consolidated"):
@@ -3744,12 +3751,18 @@ def get_mode_of_payment_info(mode_of_payment, company):
 
 
 @frappe.whitelist()
-def create_dunning(source_name, target_doc=None, args=None, ignore_permissions=False):
+def create_dunning(
+	source_name: str,
+	target_doc: str | dict | Document | None = None,
+	args: str | dict | bool | None = None,
+	ignore_permissions: bool = False,
+):
+	# @dokos: keep the type hints. erpnext sets `require_type_annotated_api_methods`, so an
+	# untyped whitelisted method raises on every request (dunning fetch dialog included).
+	# `args` accepts a bool for callers that still pass `ignore_permissions` positionally.
 	if isinstance(args, bool):
 		ignore_permissions = args
 		args = None
-
-	args = frappe.parse_json(args) or {}
 
 	from frappe.model.mapper import get_mapped_doc
 
@@ -3817,7 +3830,7 @@ def create_dunning(source_name, target_doc=None, args=None, ignore_permissions=F
 				"condition": lambda doc: (
 					doc.outstanding > 0
 					and getdate(doc.due_date) < getdate()
-					and (not args.get("filtered_children") or doc.name in args["filtered_children"])
+					and (not filtered_children or doc.name in filtered_children)
 				),
 			},
 		},
@@ -3866,6 +3879,35 @@ def check_if_return_invoice_linked_with_payment_entry(self):
 			message += " " + ", ".join(payment_entries_link) + " "
 			message += _("to unallocate the amount of this Return Invoice before cancelling it.")
 			frappe.throw(message)
+
+
+@frappe.whitelist()
+def make_quick_payment_entry(  # @dokos
+	sales_invoice: str,
+	posting_date: str,
+	paid_amount: float | None = None,
+	mode_of_payment: str | None = None,
+	reference_no: str | None = None,
+	bank_amount: float | None = None,
+	exchange_rate: float | None = None,
+	bank_charges_amount: float | None = None,
+	bank_charges_account: str | None = None,
+) -> dict:
+	"""Create and submit a Payment Entry for a Sales Invoice from the quick payment panel."""
+	from erpnext.accounts.utils import make_quick_payment_entry as _make
+
+	return _make(
+		"Sales Invoice",
+		sales_invoice,
+		posting_date,
+		paid_amount,
+		mode_of_payment,
+		reference_no,
+		bank_amount,
+		exchange_rate,
+		bank_charges_amount,
+		bank_charges_account,
+	)
 
 
 def get_stored_asset_disposal_values(item) -> dict | None:

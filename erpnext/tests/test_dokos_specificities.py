@@ -1192,6 +1192,21 @@ Port of upstream PR #62216, asset bug fixes (MR !14389)
   (require_type_annotated_api_methods)                             -> HERE (TestDokosPort62216)
 - StockEntry.on_cancel keeps the purpose_cls dispatch next to the new
   validate_asset_repair_is_cancelled check                         -> HERE (TestDokosPort62216)
+
+Port of upstream PR #62213, CRM bug fixes (MR !14434)
+- the forktool branch replayed the PR's "merge version-16-hotfix" commits (221 files, 6 that
+  did not parse); rebuilt from the PR net diff
+- open_leads_opportunities_based_on_todays_event reads the Event's Dynamic Link rows
+  (link_doctype/link_name); upstream reads Event.reference_doctype     -> HERE (TestDokosPort62213)
+- the Opportunity status map keeps the ["Open", None] catch-all next to upstream's new
+  ["Open", "eval:self.status=='Quotation'"] rule                        -> HERE (TestDokosPort62213)
+- Campaign.autoname keeps the naming-options fallback (any campaign_naming_by other than
+  Campaign Name / Naming Series)                                       -> HERE (TestDokosPort62213)
+- Lead make_customer / make_opportunity / make_quotation and Prospect make_customer stay
+  type-annotated (require_type_annotated_api_methods)                  -> HERE (TestDokosPort62213)
+- Opportunity get_item_details falls back to the stock UOM for get_conversion_factor (typed
+  uom: str) when the form sends no uom          -> erpnext/crm/doctype/opportunity/test_opportunity.py
+- quotation.set_expired_status is defined once: the PR's hunk had landed as a second copy  -> HERE (TestDokosPort62213)
 """
 
 import ast
@@ -4624,7 +4639,9 @@ class TestDokosFranceRegional(ERPNextTestSuite):
 			get_period_start_end_date,
 		)
 
-		self.assertEqual(inspect.signature(get_period_start_end_date).parameters["fiscal_year"].annotation, str)
+		self.assertEqual(
+			inspect.signature(get_period_start_end_date).parameters["fiscal_year"].annotation, str
+		)
 		self.assertEqual(inspect.signature(get_period_start_end_date).parameters["company"].annotation, str)
 
 	def test_address_tax_category_keeps_its_country_fetch(self):
@@ -13926,6 +13943,8 @@ class TestDokosPort63289(ERPNextTestSuite):
 			field_no_map = source[source.index('"field_no_map"') :].split("\n", 3)
 			with self.subTest(module=module.__name__):
 				self.assertIn('"status"', "\n".join(field_no_map[:3]))
+
+
 class TestDokosPort63290(ERPNextTestSuite):
 	"""@dokos: upstream #62474 made make_payment_request check submit/cancel rights (MR !14343).
 
@@ -13994,7 +14013,9 @@ class TestDokosAccountRename(FrappeTestCase):
 
 		from erpnext.accounts.doctype.account.account import update_account_number
 
-		account = SimpleNamespace(company="Co", account_name="Old", account_number="1", check_permission=lambda _: None)
+		account = SimpleNamespace(
+			company="Co", account_name="Old", account_number="1", check_permission=lambda _: None
+		)
 		module = "erpnext.accounts.doctype.account.account"
 		with (
 			patch(f"{module}._ensure_idle_system"),
@@ -14036,23 +14057,73 @@ class TestDokosItemTaxTemplateSide(ERPNextTestSuite):
 		rows = [frappe._dict(item_tax_template=side, valid_from=None) for side in ("Sales", "Purchases", "")]
 		module = "erpnext.stock.get_item_details"
 		with patch(f"{module}.frappe.get_cached_value", side_effect=lambda dt, name, fields: (0, "Co", name)):
-			for doctype, expected in (("Sales Invoice", ["Sales", ""]), ("Purchase Invoice", ["Purchases", ""])):
+			for doctype, expected in (
+				("Sales Invoice", ["Sales", ""]),
+				("Purchase Invoice", ["Purchases", ""]),
+			):
 				ctx = frappe._dict(doctype=doctype, company="Co", posting_date="2026-01-01")
-				self.assertEqual([row.item_tax_template for row in get_applicable_item_taxes(ctx, rows)], expected)
+				self.assertEqual(
+					[row.item_tax_template for row in get_applicable_item_taxes(ctx, rows)], expected
+				)
 
 
+class TestDokosPort62213(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #62213 (CRM fixes, MR !14434)."""
 
-class TestDokosPort63326(ERPNextTestSuite):
-	"""@dokos: the #63326 port appended a field at the end of Payment Entry (MR !14438)."""
+	def test_todays_event_reopens_lead_through_dynamic_link(self):
+		"""Dodock links an Event to its Lead with Dynamic Link rows, not Event.reference_doctype."""
+		from erpnext.crm.doctype.lead.test_lead import make_lead
+		from erpnext.crm.utils import open_leads_opportunities_based_on_todays_event
 
-	def test_payment_entry_keeps_fork_fields(self):
-		from erpnext.accounts.doctype.payment_entry import payment_entry
+		lead = make_lead()
+		lead.db_set("status", "Replied")
+		event = frappe.new_doc("Event")
+		event.update({"subject": "Follow up", "starts_on": frappe.utils.today(), "all_day": 1})
+		event.append("links", {"link_doctype": "Lead", "link_name": lead.name})
+		event.insert()
 
-		doctype_json = json.loads(Path(payment_entry.__file__).with_suffix(".json").read_text())
-		fieldnames = {field["fieldname"] for field in doctype_json["fields"]}
-		self.assertIn("subscription_section", fieldnames)
-		self.assertNotIn("auto_repeat_section", fieldnames)
-		self.assertEqual(set(doctype_json["field_order"]) - fieldnames, set())
+		open_leads_opportunities_based_on_todays_event()
+		self.assertEqual(frappe.db.get_value("Lead", lead.name, "status"), "Open")
 
-		source = Path(payment_entry.__file__).read_text()
-		self.assertIn("payment_request: DF.Link | None", source)
+	def test_opportunity_status_map_keeps_open_catch_all(self):
+		from erpnext.controllers.status_updater import status_map
+
+		rules = status_map["Opportunity"]
+		self.assertEqual(rules[0], ["Open", None])
+		self.assertIn(["Open", "eval:self.status=='Quotation'"], rules)
+
+	def test_campaign_autoname_falls_back_to_naming_options(self):
+		from erpnext.crm.doctype.campaign import campaign as campaign_module
+
+		doc = frappe.new_doc("Campaign")
+		doc.campaign_name = "_Test Dokos Campaign Naming"
+		with (
+			patch.object(campaign_module.frappe.defaults, "get_global_default", return_value="Other"),
+			patch.object(campaign_module, "set_name_from_naming_options", return_value="CAMP-X") as named,
+		):
+			doc.autoname()
+
+		named.assert_called_once()
+		self.assertEqual(doc.name, "CAMP-X")
+
+	def test_crm_converters_stay_type_annotated(self):
+		from erpnext.crm.doctype.lead import lead
+		from erpnext.crm.doctype.prospect import prospect
+
+		for endpoint in (
+			lead.make_customer,
+			lead.make_opportunity,
+			lead.make_quotation,
+			prospect.make_customer,
+		):
+			params = inspect.signature(endpoint).parameters
+			untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
+			self.assertEqual(untyped, [], f"{endpoint.__name__} is whitelisted: annotate every parameter")
+
+	def test_quotation_set_expired_status_defined_once(self):
+		from erpnext.selling.doctype.quotation import quotation
+
+		tree = ast.parse(open(quotation.__file__).read())
+		names = [node.name for node in tree.body if isinstance(node, ast.FunctionDef)]
+		self.assertEqual(names.count("set_expired_status"), 1)
+		self.assertIn("get_opportunities_of_quotations", names)

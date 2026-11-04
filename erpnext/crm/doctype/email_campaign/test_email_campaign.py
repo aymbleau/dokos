@@ -1,6 +1,7 @@
 # Copyright (c) 2019, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import frappe
@@ -8,6 +9,7 @@ from frappe.utils import add_days, getdate, today
 
 from erpnext.crm.doctype.email_campaign.email_campaign import (
 	send_email_to_leads_or_contacts,
+	send_email_to_leads_or_contacts_hourly,
 	set_email_campaign_status,
 )
 from erpnext.tests.utils import ERPNextTestSuite

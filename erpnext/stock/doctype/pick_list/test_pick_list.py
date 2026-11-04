@@ -1971,6 +1971,8 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(pl.delivery_status, "Fully Delivered")
 		self.assertEqual(pl.status, "Completed")
 
+		# @dokos: the submit moves the invoice's modified (outstanding update), reload before cancelling
+		sales_invoice.reload()
 		sales_invoice.cancel()
 		pl.reload()
 		for location in pl.locations:
@@ -3023,8 +3025,8 @@ class TestPickList(ERPNextTestSuite):
 			else:
 				self.assertEqual(doc.shipping_address_name, customer_shipping_address_1.name)
 				item_codes = [item.item_code for item in doc.items]
-				self.assertTrue(item1 in item_codes)
-				self.assertTrue(item2 in item_codes)
+				self.assertIn(item1, item_codes)
+				self.assertIn(item2, item_codes)
 
 
 def make_work_order_pick_list_with_reserved_serials():

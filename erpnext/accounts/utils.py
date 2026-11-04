@@ -200,19 +200,19 @@ def validate_fiscal_year(date, fiscal_year, company, label="Date", doc=None):
 
 
 def get_balance_on(
-	account=None,
-	date=None,
-	party_type=None,
-	party=None,
-	company=None,
-	in_account_currency=True,
-	cost_center=None,
-	ignore_account_permission=False,
-	account_type=None,
-	start_date=None,
-	finance_book=None,
-	include_default_fb_balances=False,
-	apply_gl_entry_permissions=False,
+	account: str | None = None,
+	date: DateTimeLikeObject | None = None,
+	party_type: str | None = None,
+	party: str | None = None,
+	company: str | None = None,
+	in_account_currency: bool = True,
+	cost_center: str | None = None,
+	ignore_account_permission: bool = False,
+	account_type: str | None = None,
+	start_date: str | None = None,
+	finance_book: str | None = None,
+	include_default_fb_balances: bool = False,
+	apply_gl_entry_permissions: bool = False,
 ):
 	if not account and frappe.form_dict.get("account"):
 		account = frappe.form_dict.get("account")
@@ -1647,7 +1647,11 @@ def get_autoname_with_number(number_value, doc_title, company, suffix=None):  # 
 	if not company_abbr:
 		frappe.throw(_("Company {0} does not exist or has no abbreviation").format(company))
 
-	parts = [doc_title.strip(), company_abbr]
+	# @dokos: title capped at 100 chars and optional suffix before the abbr (c1d91fc3b29)
+	parts = [doc_title.strip()[:100], company_abbr]
+
+	if suffix:  # @dokos
+		parts.insert(-1, suffix)  # @dokos
 
 	if cstr(number_value).strip():
 		parts.insert(0, cstr(number_value).strip())

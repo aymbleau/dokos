@@ -1454,6 +1454,8 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		self.assertEqual(invoice.outstanding_amount, 0)
 		self.assertEqual(return_invoice.outstanding_amount, -invoice.grand_total)
 
+		# @dokos: name_after_submit renames the return on submit, so reload before cancelling
+		return_invoice.reload()
 		return_invoice.cancel()
 		invoice.reload()
 		self.assertEqual(invoice.status, "Paid")

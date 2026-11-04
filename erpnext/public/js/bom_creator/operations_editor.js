@@ -147,7 +147,7 @@ export class OperationsEditor {
 			)}</span>
 			<span style="width:120px;display:flex;min-width:0;">${item_html}</span>
 			<span style="width:72px;">${quantity}</span>
-			<span class="text-muted ellipsis" style="width:36px;">${escape(this.get_material_uom(row))}</span>
+			<span class="text-muted ellipsis" style="width:36px;">${escape(__(this.get_material_uom(row)))}</span>
 			<span style="width:28px;">${remove}</span></div>`;
 	}
 
@@ -242,7 +242,8 @@ export class OperationsEditor {
 		const item = is_last ? this.view.get_node_item(this.bom_node_id) : this.get_output_item(operation);
 		const node_id = is_last ? this.bom_node_id : cint(operation.output_node_id);
 		const part = node_id ? this.view.get_part(node_id) : null;
-		const uom = (part ? part.uom : is_last && this.frm.doc.uom) || "";
+		// @dokos: UOM labels are translated (upstream shows the raw UOM name)
+		const uom = __((part ? part.uom : is_last && this.frm.doc.uom) || "");
 		const heading = __("Output Item");
 		return `<div style="${ROW}background:var(--subtle-accent);min-height:42px;">
 			<span class="bold" style="flex:none;width:92px;white-space:nowrap;color:var(--text-color);">${heading}</span>

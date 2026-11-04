@@ -748,18 +748,6 @@ def get_asset_details(asset, finance_book=None, disposal_values: dict | None = N
 	)
 
 
-def get_value_adjustment_amount(asset, finance_book: str | None = None) -> float:
-	"""Net Asset Value Adjustments, kept on the asset so that a split shares them."""
-	if not asset.calculate_depreciation:
-		return flt(asset.value_adjustment_amount)
-
-	row = next(
-		(row for row in asset.get("finance_books") if not finance_book or row.finance_book == finance_book),
-		None,
-	)
-	return flt(row.value_adjustment_amount) if row else 0.0
-
-
 def get_asset_disposal_values(asset, finance_book: str | None = None) -> dict:
 	"""Current value after depreciation and gross value of the asset, used to post its disposal."""
 	return {
@@ -877,15 +865,6 @@ def get_value_after_depreciation_on_disposal_date(
 	disposal_date: DateTimeLikeObject,
 	finance_book: str | None = None,
 ):
-	frappe.has_permission("Asset", "read", asset, throw=True)
-	return calculate_value_after_depreciation_on_disposal_date(asset, disposal_date, finance_book)
-
-
-def calculate_value_after_depreciation_on_disposal_date(
-	asset: str,
-	disposal_date: str,
-	finance_book: str | None = None,
-) -> float:
 	frappe.has_permission("Asset", "read", asset, throw=True)
 	return calculate_value_after_depreciation_on_disposal_date(asset, disposal_date, finance_book)
 
