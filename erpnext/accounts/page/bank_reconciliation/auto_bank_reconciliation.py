@@ -9,9 +9,6 @@ from frappe import _
 
 import erpnext
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
-from erpnext.accounts.page.bank_reconciliation.gocardless_reconciliation import (
-	reconcile_gocardless_payouts,
-)
 from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (  # @dokos
 	PROPOSE,
 	RECONCILE,
@@ -20,9 +17,6 @@ from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import
 )
 from erpnext.accounts.page.bank_reconciliation.stancer_reconciliation import (
 	reconcile_stancer_payouts,
-)
-from erpnext.accounts.page.bank_reconciliation.stripe_reconciliation import (
-	reconcile_stripe_payouts,
 )
 
 AUTO_RECONCILIATION_SAVEPOINT = "auto_bank_reconciliation"  # @dokos
@@ -64,8 +58,6 @@ def _reconcile_transactions(bank_transactions: str | list):
 			del frappe.message_log[message_count:]
 			summary["skipped"] += 1
 
-	reconcile_stripe_payouts(bank_transactions)
-	reconcile_gocardless_payouts(bank_transactions)
 	reconcile_stancer_payouts(bank_transactions)
 
 	return summary  # @dokos

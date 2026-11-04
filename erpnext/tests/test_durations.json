@@ -25,7 +25,6 @@
  "erpnext/accounts/doctype/bank_statement_import/test_bank_statement_import.py": 1,
  "erpnext/accounts/doctype/bank_statement_import_log/test_bank_statement_import_log.py": 8,
  "erpnext/accounts/doctype/bank_transaction/auto_reconciliation/test_stancer_reconciliation.py": 0,
- "erpnext/accounts/doctype/bank_transaction/auto_reconciliation/test_stripe_reconciliation.py": 11,
  "erpnext/accounts/doctype/bank_transaction/test_auto_match_party.py": 0,
  "erpnext/accounts/doctype/bank_transaction/test_bank_transaction.py": 287,
  "erpnext/accounts/doctype/bank_transaction/test_bank_transaction_fees.py": 0,
