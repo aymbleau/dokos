@@ -1965,6 +1965,18 @@ class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 			"terms counted from the delivery date stop following it",
 		)
 
+	def test_delivery_term_sync_helpers_remain_available(self):
+		from erpnext.controllers.accounts_controller import AccountsController
+
+		for name in (
+			"sync_delivery_date_terms",
+			"_align_delivery_term_rows",
+			"_get_rows_with_payment_request",
+			"sync_delivery_date_terms_after_submit",
+		):
+			with self.subTest(name=name):
+				self.assertTrue(callable(getattr(AccountsController, name, None)), name)
+
 	def test_invoice_merges_the_rows_of_a_delivery_based_term(self):
 		from erpnext.controllers.accounts_controller import AccountsController
 
