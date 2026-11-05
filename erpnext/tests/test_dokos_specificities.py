@@ -1234,6 +1234,9 @@ Global Defaults rounding / in-words fixes (upstream PR #62737 port, MR !14487)
   left the rounded-total / in-words lists, the disable_rounded_total default setter and the
   POS Profile sync were dropped; the PR only guards that sync and adds two in-words doctypes
                                                                    -> HERE (TestDokosPort62737)
+- in-words print defaults (upstream #63789 follow-up): print_hide is synced only on
+  ROUNDED_TOTAL_DOCTYPES (POS Invoice included), never on Payment Entry / Subcontracting
+  Receipt                                                          -> HERE (TestDokosPort62737)
 """
 
 import ast
@@ -14271,6 +14274,14 @@ class TestDokosPort62737(ERPNextTestSuite):
 		setters = self._property_setters("toggle_in_words", disable_in_words=1)
 		for doctype in ("POS Invoice", "Payment Entry", "Subcontracting Receipt"):
 			self.assertIn((doctype, "in_words", "hidden"), setters)
+
+	def test_in_words_print_hide_keeps_pos_invoice_only_on_rounded_total_doctypes(self):
+		"""#63789 skips print_hide for Payment Entry / Subcontracting Receipt; upstream lists the
+		other doctypes by hand without POS Invoice, v5-dev keys on ROUNDED_TOTAL_DOCTYPES."""
+		setters = self._property_setters("toggle_in_words", disable_in_words=1)
+		self.assertIn(("POS Invoice", "in_words", "print_hide"), setters)
+		for doctype in ("Payment Entry", "Subcontracting Receipt"):
+			self.assertNotIn((doctype, "in_words", "print_hide"), setters)
 
 	def test_pos_profile_rounding_sync_is_kept(self):
 		from erpnext.setup.doctype.global_defaults.global_defaults import GlobalDefaults
