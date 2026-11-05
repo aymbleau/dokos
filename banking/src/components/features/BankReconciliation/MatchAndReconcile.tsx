@@ -895,10 +895,12 @@ const VoucherItem = ({ voucher, index }: { voucher: LinkedPayment, index: number
                     {voucher.party && voucher.party_type && <div className="flex items-center gap-1.5 text-base">
                         <User size='18px' />
                         <span>{_(voucher.party_type)}</span>
+                        {/* @dokos: show the party name when available, keep the party id in the link and its title */}
                         <a target="_blank"
                             href={`/desk/${slug(voucher.party_type)}/${voucher.party}`}
+                            title={voucher.party}
                             className="underline underline-offset-2"
-                        >{voucher.party}</a>
+                        >{voucher.party_name || voucher.party}</a>
                     </div>}
                     <TooltipProvider>
                         <div className="flex items-start gap-8 py-0.5">
