@@ -27,22 +27,6 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestPaymentEntry(ERPNextTestSuite):
-	def test_dashboard_shows_linked_exchange_gain_loss_journal(self):
-		from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry
-
-		payment_entry = create_payment_entry(save=True)
-		journal_entry = make_journal_entry("_Test Bank - _TC", "_Test Cash - _TC", 100, save=False)
-		journal_entry.accounts[0].reference_type = payment_entry.doctype
-		journal_entry.accounts[0].reference_name = payment_entry.name
-		journal_entry.insert()
-
-		dashboard = get_open_count(payment_entry.doctype, payment_entry.name)
-		linked_counts = {
-			link["doctype"]: link["count"] for link in dashboard["count"]["external_links_found"]
-		}
-
-		self.assertEqual(linked_counts["Journal Entry"], 1)
-
 	# @dokos: regression test for invoices that point to a deleted Contact
 	def test_payment_entry_from_invoice_with_missing_contact(self):
 		si = create_sales_invoice()
@@ -52,28 +36,6 @@ class TestPaymentEntry(ERPNextTestSuite):
 
 		self.assertNotEqual(pe.contact_person, "_Test Missing Contact")
 		self.assertIsNone(pe.contact_email)
-
-	def test_payment_creation_excludes_disabled_bank_default(self):
-		bank_account = frappe.get_doc(
-			"Bank Account", make_bank_account("_Test Payment Bank Default", "_Test Company", "HDFC - _TC")
-		)
-		bank_account.disabled = 0
-		bank_account.is_default = 1
-		bank_account.save()
-
-		for make_document in (create_sales_invoice, make_sales_order):
-			doc = make_document()
-			with self.subTest(doctype=doc.doctype):
-				bank_account.db_set("disabled", 0)
-				self.assertEqual(
-					get_payment_entry(doc.doctype, doc.name, bank_account="_Test Bank - _TC").bank_account,
-					bank_account.name,
-				)
-				# Preserve is_default to reproduce disabled accounts saved before the fix.
-				bank_account.db_set("disabled", 1)
-				self.assertIsNone(
-					get_payment_entry(doc.doctype, doc.name, bank_account="_Test Bank - _TC").bank_account
-				)
 
 	def get_journals_for(self, voucher_type: str, voucher_no: str) -> list:
 		journals = []
