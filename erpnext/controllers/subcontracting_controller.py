@@ -92,11 +92,18 @@ class SubcontractingController(StockController):
 
 		rates = []
 		for row in rows:
-			return_rate = return_rates.get((original_rows.get(row.reference_name), row.rm_item_code))
-			if (
-				row.reference_name in rejected_return_rows
-				and get_valuation_method(row.rm_item_code, self.company) != "Standard Cost"
-			):
+			# @dokos: preserve standard-cost and consumed bundle rates when revaluing returns.
+			is_standard_cost = get_valuation_method(row.rm_item_code, self.company) == "Standard Cost"
+			return_rate = None
+			if self.is_return and not is_standard_cost:
+				key = (original_rows.get(row.reference_name), row.rm_item_code)
+				returnable = getattr(self, "returnable_serial_batches", None)
+				if returnable is None and row.serial_and_batch_bundle:
+					returnable = self.get_returnable_serial_batches()
+				return_rate = (
+					row.rate if row.serial_and_batch_bundle and key in returnable else return_rates.get(key)
+				)
+			if row.reference_name in rejected_return_rows and not is_standard_cost:
 				rates.append(0.0)
 			elif return_rate is not None:
 				rates.append(return_rate)

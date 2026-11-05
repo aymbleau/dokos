@@ -453,6 +453,7 @@ Stock / product bundle
 
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
+- subcontracting returns preserve standard-cost and serial-bundle rates -> HERE (TestSubcontractingReturnRatePreservation)
 
 Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
@@ -1645,7 +1646,10 @@ from erpnext.tests.dokos_specificities.structural import (
 	TestDokosStructuralGuards,
 	TestDokosTwentyFourHourClock,
 )
-from erpnext.tests.dokos_specificities.subcontracting import TestDokosSubcontractingService
+from erpnext.tests.dokos_specificities.subcontracting import (
+	TestDokosSubcontractingService,
+	TestSubcontractingReturnRatePreservation,
+)
 from erpnext.tests.dokos_specificities.subscriptions import (
 	TestDokosCustomerStatus,
 	TestDokosItemSubscriptionPrices,
@@ -1836,6 +1840,7 @@ __all__ = [
 	"TestDokosStoresWarehouseHelper",
 	"TestDokosStructuralGuards",
 	"TestDokosSubcontractingService",
+	"TestSubcontractingReturnRatePreservation",
 	"TestDokosSubscriptionEngine",
 	"TestDokosSubscriptionMapping",
 	"TestDokosSubscriptionTestModuleIntegrity",

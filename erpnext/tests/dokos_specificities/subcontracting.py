@@ -48,3 +48,39 @@ class TestDokosSubcontractingService(ERPNextTestSuite):
 
 		self.assertIn("arg", captured)
 		self.assertIsInstance(captured["arg"], list)
+
+
+class TestSubcontractingReturnRatePreservation(ERPNextTestSuite):
+	def test_standard_cost_uses_ledger_rate_not_original_average(self):
+		self.assertEqual(self.get_rate("Standard Cost", False), 91)
+
+	def test_consumed_serial_bundle_keeps_its_own_rate(self):
+		self.assertEqual(self.get_rate("FIFO", True), 42)
+
+	def get_rate(self, valuation_method, has_bundle):
+		from erpnext.controllers.subcontracting_controller import SubcontractingController
+
+		key = ("original", "raw")
+		row = types.SimpleNamespace(
+			reference_name="returned",
+			rm_item_code="raw",
+			rate=42,
+			serial_and_batch_bundle="bundle" if has_bundle else None,
+		)
+		doc = types.SimpleNamespace(
+			company="Company",
+			is_return=True,
+			items=[types.SimpleNamespace(name="returned", subcontracting_receipt_item="original")],
+			get_rejected_return_rows=lambda: set(),
+			get_consumed_rates_for_return=lambda: {key: 30},
+			get_returnable_serial_batches=lambda: {key: []},
+			get_supplied_item_rate_args=lambda row: {},
+		)
+		with (
+			patch(
+				"erpnext.controllers.subcontracting_controller.get_valuation_method",
+				return_value=valuation_method,
+			),
+			patch("erpnext.controllers.subcontracting_controller._get_incoming_rate", return_value=91),
+		):
+			return SubcontractingController.get_supplied_item_rates(doc, [row])[0]
