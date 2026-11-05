@@ -1237,6 +1237,14 @@ Global Defaults rounding / in-words fixes (upstream PR #62737 port, MR !14487)
 - in-words print defaults (upstream #63789 follow-up): print_hide is synced only on
   ROUNDED_TOTAL_DOCTYPES (POS Invoice included), never on Payment Entry / Subcontracting
   Receipt                                                          -> HERE (TestDokosPort62737)
+
+Party Type validation (upstream PR #62742 port, MR !14489)
+- test_payment_entry keeps the journal exchange-rate tests that v5-dev already carried
+  (1a9a95b9ac4); the port's "resolve Payment Entry backport tests" commit deleted them because
+  the upstream PR base did not have them yet                       -> HERE (TestDokosPort62742)
+- the forced declared-VAT cancellation books a live reversal (is_cancelled=0); it must pass the
+  new Party Type check via from_reversal (upstream's immutable-ledger test, adapted)
+                       -> test_gl_entry.TestGLEntry.test_live_reversal_of_historical_unregistered_party
 """
 
 import ast
@@ -14301,3 +14309,17 @@ class TestDokosPort62737(ERPNextTestSuite):
 		):
 			defaults.on_update()
 		update_profiles.assert_called_once_with()
+
+
+class TestDokosPort62742(ERPNextTestSuite):
+	"""The !14489 port deleted two Payment Entry tests that v5-dev had before the upstream PR base
+	had them. Both must stay."""
+
+	def test_payment_entry_journal_rate_tests_kept(self):
+		from erpnext.accounts.doctype.payment_entry.test_payment_entry import TestPaymentEntry
+
+		for name in (
+			"test_journal_payment_uses_booked_exchange_rate",
+			"test_journal_reference_rate_requires_read_permission",
+		):
+			self.assertTrue(hasattr(TestPaymentEntry, name), f"@dokos: {name} was dropped by a port.")
