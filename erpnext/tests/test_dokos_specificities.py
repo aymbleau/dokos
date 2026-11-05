@@ -1228,6 +1228,12 @@ Quotation lost reasons (upstream PR #62744 port, MR !14486)
 - the forktool branch merged a whole version-16-hotfix tip (112 files); rebuilt from the PR net diff
 - Quotation.declare_enquiry_lost still refuses a draft quotation (dac411fcb55, also upstream);
   the conflict resolution dropped the docstatus check            -> HERE (TestDokosPort62744)
+
+Global Defaults rounding / in-words fixes (upstream PR #62737 port, MR !14487)
+- the -Xtheirs port swapped the v5-dev controller for the version-16-hotfix copy: POS Invoice
+  left the rounded-total / in-words lists, the disable_rounded_total default setter and the
+  POS Profile sync were dropped; the PR only guards that sync and adds two in-words doctypes
+                                                                   -> HERE (TestDokosPort62737)
 """
 
 import ast
@@ -14243,3 +14249,44 @@ class TestDokosPort62744(ERPNextTestSuite):
 			quotation.declare_enquiry_lost([{"lost_reason": reason}], [])
 
 		self.assertEqual(frappe.db.get_value("Quotation", quotation.name, "status"), "Draft")
+
+
+class TestDokosPort62737(ERPNextTestSuite):
+	"""Global Defaults keeps the v5-dev controller around the #62737 changes (MR !14487)."""
+
+	def _property_setters(self, method, **values):
+		defaults = frappe.get_doc("Global Defaults")
+		defaults.update(values)
+		target = "erpnext.setup.doctype.global_defaults.global_defaults.make_property_setter"
+		with patch(target) as make_property_setter:
+			getattr(defaults, method)()
+		return {call.args[:3] for call in make_property_setter.call_args_list}
+
+	def test_rounded_total_still_covers_pos_invoice_and_default(self):
+		setters = self._property_setters("toggle_rounded_total", disable_rounded_total=1)
+		self.assertIn(("POS Invoice", "rounded_total", "hidden"), setters)
+		self.assertIn(("Sales Invoice", "disable_rounded_total", "default"), setters)
+
+	def test_in_words_covers_pos_invoice_and_new_doctypes(self):
+		setters = self._property_setters("toggle_in_words", disable_in_words=1)
+		for doctype in ("POS Invoice", "Payment Entry", "Subcontracting Receipt"):
+			self.assertIn((doctype, "in_words", "hidden"), setters)
+
+	def test_pos_profile_rounding_sync_is_kept(self):
+		from erpnext.setup.doctype.global_defaults.global_defaults import GlobalDefaults
+
+		self.assertTrue(callable(getattr(GlobalDefaults, "set_disable_rounded_total_on_pos_profiles", None)))
+		defaults = frappe.get_doc("Global Defaults")
+		defaults._doc_before_save = frappe._dict(
+			disable_rounded_total=1 - int(defaults.disable_rounded_total)
+		)
+		with (
+			patch("frappe.db.set_default"),
+			patch("frappe.db.set_value"),
+			patch("frappe.clear_cache"),
+			patch.object(defaults, "toggle_rounded_total"),
+			patch.object(defaults, "toggle_in_words"),
+			patch.object(defaults, "set_disable_rounded_total_on_pos_profiles") as update_profiles,
+		):
+			defaults.on_update()
+		update_profiles.assert_called_once_with()
