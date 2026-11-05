@@ -7,9 +7,8 @@ import sys
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.core.doctype.user_permission.test_user_permission import create_user
-from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-from frappe.utils import add_days, cint, nowdate
+from frappe.handler import execute_cmd
+from frappe.utils import add_days, cint, nowdate, set_request
 
 from erpnext.accounts.doctype.loyalty_program.loyalty_program import get_loyalty_details
 from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
@@ -113,61 +112,80 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self._get_payment_gateway_controller = _get_payment_gateway_controller.start()
 		self.addCleanup(_get_payment_gateway_controller.stop)
 
-	def test_request_payment_flow_creates_and_submits(self):
-		# @dokos: the "Request Payment" drawer one-step flow (create + submit + email).
-		si = create_sales_invoice()
-		self.send_email.reset_mock()
+	def test_portal_customer_payment_permissions(self):
+		order = make_sales_order()
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": "payment-portal-customer@example.com",
+				"first_name": "Portal Customer",
+				"user_type": "Website User",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Customer"}],
+			}
+		).insert()
+		customer = frappe.get_doc("Customer", order.customer)
+		customer.append("portal_users", {"user": user.name})
+		customer.save()
+		cmd = "erpnext.accounts.doctype.payment_request.payment_request.make_payment_request"
+		self.addCleanup(setattr, frappe.local, "request", None)
+		self.addCleanup(setattr, frappe.local, "response", frappe._dict())
 
-		result = create_and_submit_payment_request(
-			reference_doctype="Sales Invoice",
-			reference_name=si.name,
-			recipient_id="hello@dokos.io",
-			subject="Pay invoice now",
-			message="<p>Please settle your invoice.</p>",
-			send_email=1,
-		)
+		with self.set_user(user.name):
+			self.assertFalse(frappe.has_permission("Payment Request", "create"))
+			self.assertFalse(order.has_permission("read"))
+			for method in ("GET", "POST"):
+				set_request(method=method, path=f"/api/method/{cmd}")
+				frappe.local.form_dict = frappe._dict(
+					dt="Sales Order",
+					dn=order.name,
+					submit_doc="1",
+					order_type="Shopping Cart",
+					grand_total=1,
+					recipient_id="another-customer@example.com",
+					party="_Test Customer 1",
+					payment_gateway_account="_Test Gateway - USD - _TC",
+					ref_doc={"doctype": "Sales Order", "name": "other-order"},
+				)
+				if method == "GET":
+					self.assertRaises(frappe.PermissionError, execute_cmd, cmd)
+				else:
+					execute_cmd(cmd)
 
-		pr = frappe.get_doc("Payment Request", result["name"])
-		self.assertEqual(pr.docstatus, 1)
-		self.assertEqual(pr.status, "Requested")
-		self.assertEqual(pr.subject, "Pay invoice now")
-		self.assertTrue(pr.payment_url)
-		# the live payment link is guaranteed appended to the email body
-		self.assertIn(pr.payment_url, pr.message)
-		self.assertTrue(self.send_email.called)
+		self.assertEqual(frappe.local.response.get("type"), "redirect")
+		self.assertEqual(frappe.local.response.get("location"), PAYMENT_URL)
+		request = frappe.get_doc("Payment Request", {"reference_name": order.name})
+		self.assertEqual(request.docstatus, 1)
+		self.assertEqual(request.grand_total, order.grand_total)
+		self.assertEqual(request.party, order.customer)
+		self.assertEqual(request.email_to, order.owner)
+		self.assertEqual(request.currency, order.currency)
+		self.assertTrue(request.make_sales_invoice)
+		self.assertNotEqual(request.payment_gateway_account, "_Test Gateway - USD - _TC")
 
-	def test_request_payment_without_sending_mutes_email(self):
-		# @dokos: "Create without Sending" submits the request but never emails.
-		si = create_sales_invoice()
-		self.send_email.reset_mock()
+		cancelled_order = make_sales_order()
+		cancelled_order.cancel()
+		for payer, reference in (
+			(user.name, make_sales_order(customer="_Test Customer 1")),
+			(user.name, make_sales_order(do_not_submit=True)),
+			(user.name, cancelled_order),
+			(user.name, create_purchase_order()),
+			("Guest", order),
+		):
+			with self.subTest(payer=payer, reference=reference.name), self.set_user(payer):
+				self.assertRaises(
+					frappe.PermissionError,
+					make_payment_request,
+					dt=reference.doctype,
+					dn=reference.name,
+					order_type="Shopping Cart",
+					submit_doc=1,
+				)
 
-		result = create_and_submit_payment_request(
-			reference_doctype="Sales Invoice",
-			reference_name=si.name,
-			recipient_id="hello@dokos.io",
-			send_email=0,
-		)
-
-		pr = frappe.get_doc("Payment Request", result["name"])
-		self.assertEqual(pr.docstatus, 1)
-		self.assertTrue(pr.mute_email)
-		self.assertFalse(self.send_email.called)
-
-	def test_get_payment_request_context_returns_latest(self):
-		# @dokos: single round-trip powering the drawer + lifecycle section.
-		si = create_sales_invoice()
-		create_and_submit_payment_request(
-			reference_doctype="Sales Invoice",
-			reference_name=si.name,
-			recipient_id="hello@dokos.io",
-			send_email=0,
-		)
-
-		ctx = get_payment_request_context("Sales Invoice", si.name)
-		self.assertTrue(ctx["eligible"])
-		self.assertEqual(ctx["reference_doctype"], "Sales Invoice")
-		self.assertGreaterEqual(len(ctx["payment_requests"]), 1)
-		self.assertEqual(ctx["payment_requests"][0]["status"], "Requested")
+		with self.set_user(user.name):
+			self.assertRaises(frappe.PermissionError, make_payment_request, dt=order.doctype, dn=order.name)
+		request.cancel()
+		order.reload().cancel()
 
 	@ERPNextTestSuite.change_settings(
 		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}

@@ -37,11 +37,13 @@ class TestOrder(ERPNextTestSuite):
 		invoice = create_sales_invoice()
 		user = make_portal_user("_test_portal_customer@example.com", so.customer)  # @dokos
 		accounts_user = make_fenced_user("_test_portal_accounts@example.com", ["Accounts User"])
+		customer = frappe.get_doc("Customer", so.customer)
+		customer.append("portal_users", {"user": user})
+		customer.save()
 		cancelled_order = make_sales_order()
 		cancelled_order.cancel()
 
 		for payer, doc, allowed in (
-			# @dokos: a portal customer pays its own documents through the Shopping Cart flow
 			(user, so, True),
 			(user, invoice, True),
 			(user, make_sales_order(customer="_Test Customer 1"), False),
