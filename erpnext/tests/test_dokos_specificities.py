@@ -620,6 +620,7 @@ Share Balance report (accounts/report/share_balance/share_balance.py)
 Postgres query-builder port (PR #56134) — Setup/Utilities/Templates/Regional
 - product.get_price keeps IfNull/DocType/nowdate imports (@dokos company/customer pricing) -> HERE (TestDokosUtilitiesProductPort)
 - "Transaction Deletion Record" doctype stays removed in Dokos              -> HERE (TestDokosTransactionDeletionRecordRemoved)
+  (both its controller and its importable JSON schema must stay absent)
   (its controller file was re-created again by the PR #61417 port)        -> HERE (TestDokosTransactionDeletionRecordRemoved)
 - Company.on_trash does not delete the removed Transaction Deletion Record  -> HERE (TestDokosTransactionDeletionRecordRemoved)
 - before_install / after_install hooks resolve: erpnext.setup.install.check_frappe_version
