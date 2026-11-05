@@ -1101,6 +1101,10 @@ Asset Depreciation Ledger (erpnext/accounts/report/asset_depreciation_ledger, up
 Payment Entry party read check (payment_entry.get_outstanding_reference_documents, upstream PR #62239 port, MR !13778)
 - frappe.flags.ignore_permissions skips the party read check (Payment Request
   create_payment_entry sets it); the port's -Xtheirs condition dropped the flag  -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
+- get_journal_entry_exchange_rate (PR #62983 via #63216, MR !14469) skips its Journal Entry read
+  check under the same flag, like get_reference_details that calls it -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
+- get_reference_details keeps its typed signature (require_type_annotated_api_methods); the
+  !14469 -Xtheirs resolution took upstream's untyped one        -> HERE (TestDokosOutstandingReferencesIgnorePermissions)
 
 Numbered autoname (erpnext/accounts/utils.py get_autoname_with_number, upstream PR #62188 port, MR !13774)
 - title capped at 100 chars and an optional ``suffix`` placed before the company abbr;
@@ -13168,6 +13172,36 @@ class TestDokosOutstandingReferencesIgnorePermissions(ERPNextTestSuite):
 			with contextlib.suppress(Exception):
 				payment_entry.get_outstanding_reference_documents(dict(args))
 			has_permission.assert_not_called()
+
+	def test_journal_rate_check_honours_ignore_permissions_flag(self):
+		"""get_journal_entry_exchange_rate (PR #62983) runs under get_reference_details, whose read
+		check skips under frappe.flags.ignore_permissions. Its own Journal Entry read check must
+		skip too, or Payment Request flows break on multi-currency journal references (MR !14469)."""
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		with (
+			patch("frappe.has_permission", side_effect=frappe.PermissionError),
+			patch("frappe.get_all", return_value=[]),
+		):
+			with patch.dict(frappe.flags, {"ignore_permissions": True}):
+				rate = payment_entry.get_journal_entry_exchange_rate(
+					"ACC-JV-X", "Customer", "_Test Customer", "USD"
+				)
+				self.assertEqual(rate, 1)
+
+			# control: without the flag the read check still runs
+			with self.assertRaises(frappe.PermissionError):
+				payment_entry.get_journal_entry_exchange_rate("ACC-JV-X", "Customer", "_Test Customer", "USD")
+
+	def test_get_reference_details_keeps_type_annotations(self):
+		"""Untyped whitelisted methods raise on every request (require_type_annotated_api_methods)."""
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		fn = inspect.unwrap(payment_entry.get_reference_details)
+		params = inspect.signature(fn).parameters
+		self.assertIn("party_account", params)
+		untyped = [name for name, p in params.items() if p.annotation is inspect.Parameter.empty]
+		self.assertEqual(untyped, [])
 
 
 class TestDokosAutonameWithNumber(ERPNextTestSuite):

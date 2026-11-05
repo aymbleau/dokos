@@ -3165,7 +3165,10 @@ def get_company_defaults(company: str):
 
 
 def get_journal_entry_exchange_rate(voucher_no, party_type, party, account_currency, party_account=None):
-	frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
+	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip this check, like
+	# get_reference_details and get_outstanding_reference_documents. Upstream has no such escape hatch.
+	if not frappe.flags.ignore_permissions:
+		frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
 	filters = {
 		"parent": voucher_no,
 		"party_type": party_type,
@@ -3223,7 +3226,12 @@ def get_outstanding_on_journal_entry(voucher_no, party_type, party):
 
 @frappe.whitelist()
 def get_reference_details(
-	reference_doctype, reference_name, party_account_currency, party_type=None, party=None, party_account=None
+	reference_doctype: str,
+	reference_name: str,
+	party_account_currency: str,
+	party_type: str | None = None,
+	party: str | None = None,
+	party_account: str | None = None,
 ):
 	total_amount = outstanding_amount = exchange_rate = account = None
 
