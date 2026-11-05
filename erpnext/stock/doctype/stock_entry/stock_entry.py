@@ -784,25 +784,105 @@ class StockEntry(StockController, SubcontractingInwardController):
 			creation=self.first_sle_creation,
 		)
 
-	@property
-	def first_sle_creation(self):
-		"""Creation of this entry's earliest ledger entry, if it has posted any yet."""
-		return frappe.db.get_value(
-			"Stock Ledger Entry",
-			{"voucher_no": self.name, "voucher_type": self.doctype, "is_cancelled": 0},
-			"creation",
-			order_by="creation asc",
+	def get_component_stock_qty(self, source_row, progress) -> float:
+		"""Stock qty of a source row this disassembly moves, taken off the running total so the
+		disassembly that completes the source takes the remainder. Whole-number rows are rounded down."""
+		precision = frappe.get_precision("Stock Entry Detail", "transfer_qty")
+		moved_qty = progress.moved_qty.get(source_row.get("name") or source_row.item_code, 0)
+		whole_number_units = get_whole_number_units(source_row)
+		if not whole_number_units:
+			return flt(max(flt(source_row.transfer_qty) * progress.share_to_date - moved_qty, 0), precision)
+
+		units, step = whole_number_units
+		units_to_date = math.floor(flt(units * progress.share_to_date, precision))
+		return max(units_to_date - round(moved_qty / step), 0) * step
+
+	def check_if_operations_completed(self):
+		"""Check if Time Sheets are completed against before manufacturing to capture operating costs."""
+		from erpnext.manufacturing.doctype.work_order.work_order import get_upstream_process_loss
+
+		prod_order = frappe.get_doc("Work Order", self.work_order)
+		allowance_percentage = flt(
+			frappe.db.get_single_value("Manufacturing Settings", "overproduction_percentage_for_work_order")
 		)
 
-	def _notify_zero_valuation_rate(self, items):
-		if len(items) > 1:
-			message = _(
-				"Items rate has been updated to zero as Allow Zero Valuation Rate is checked for the following items: {0}"
-			).format(", ".join(frappe.bold(item) for item in items))
-		else:
-			message = _(
-				"Item rate has been updated to zero as Allow Zero Valuation Rate is checked for item {0}"
-			).format(frappe.bold(items[0]))
+		for d in prod_order.get("operations"):
+			total_completed_qty = (
+				flt(self.fg_completed_qty) + flt(prod_order.produced_qty) + flt(prod_order.process_loss_qty)
+			)
+			completed_qty = (
+				d.completed_qty
+				+ d.process_loss_qty
+				+ get_upstream_process_loss(prod_order, d)
+				+ (allowance_percentage / 100 * d.completed_qty)
+			)
+			if flt(total_completed_qty, self.precision("fg_completed_qty")) > flt(
+				completed_qty, self.precision("fg_completed_qty")
+			):
+				job_card = frappe.db.get_value("Job Card", {"operation_id": d.name}, "name")
+				if not job_card:
+					frappe.throw(
+						_("Work Order {0}: Job Card not found for the operation {1}").format(
+							self.work_order, d.operation
+						)
+					)
+
+				work_order_link = get_link_to_form("Work Order", self.work_order)
+				job_card_link = get_link_to_form("Job Card", job_card)
+				frappe.throw(
+					_(
+						"Row #{0}: Operation {1} is not completed for {2} qty of finished goods in Work Order {3}. Please update operation status via Job Card {4}."
+					).format(
+						d.idx,
+						frappe.bold(d.operation),
+						frappe.bold(total_completed_qty),
+						work_order_link,
+						job_card_link,
+					),
+					OperationsNotCompleteError,
+				)
+
+	def check_duplicate_entry_for_work_order(self):
+		other_ste = [
+			t[0]
+			for t in frappe.db.get_values(
+				"Stock Entry",
+				{
+					"work_order": self.work_order,
+					"purpose": self.purpose,
+					"docstatus": ["!=", 2],
+					"name": ["!=", self.name],
+				},
+				"name",
+			)
+		]
+
+		if other_ste:
+			production_item, qty = frappe.db.get_value(
+				"Work Order", self.work_order, ["production_item", "qty"]
+			)
+			args = [*other_ste, production_item]
+			fg_qty_already_entered = frappe.db.sql(
+				"""select sum(transfer_qty)
+				from `tabStock Entry Detail`
+				where parent in ({})
+					and item_code = {}
+					and ifnull(s_warehouse,'')='' """.format(", ".join(["%s" * len(other_ste)]), "%s"),
+				args,
+			)[0][0]
+			allowance_percentage = flt(
+				frappe.db.get_single_value(
+					"Manufacturing Settings", "overproduction_percentage_for_work_order"
+				)
+			)
+			allowed_qty = flt(qty) + (allowance_percentage / 100 * flt(qty))
+			if fg_qty_already_entered and fg_qty_already_entered >= allowed_qty:
+				frappe.throw(
+					_("Stock Entries already created for Work Order {0}: {1}").format(
+						self.work_order, ", ".join(other_ste)
+					),
+					DuplicateEntryForWorkOrderError,
+				)
 
 		frappe.msgprint(message, alert=True)
 
@@ -1243,13 +1323,28 @@ class StockEntry(StockController, SubcontractingInwardController):
 					)
 				)
 
-	def update_stock_ledger(self, allow_negative_stock=False, via_landed_cost_voucher=False):
-		"""On submit, post the source legs, recalculate once for bundles picked while posting them,
-		then post the target legs. Only the second call updates batch qty, for the whole voucher."""
-		source_entries, target_entries = [], []
-		finished_item_row = self.get_finished_item_row()
-		self.get_sle_for_source_warehouse(source_entries, finished_item_row)
-		self.get_sle_for_target_warehouse(target_entries, finished_item_row)
+			self.add_to_stock_entry_detail(secondary_items_dict, bom_no=self.bom_no)
+
+	def set_process_loss_qty(self):
+		from erpnext.manufacturing.doctype.work_order.work_order import get_upstream_process_loss
+
+		if self.purpose not in ("Manufacture", "Repack"):
+			return
+
+		precision = self.precision("process_loss_qty")
+		process_loss_qty = self.get_pending_process_loss_qty()
+		if process_loss_qty and flt(self.process_loss_qty, precision) != flt(process_loss_qty, precision):
+			self.process_loss_qty = flt(process_loss_qty, precision)
+
+			frappe.msgprint(_("The Process Loss Qty has reset as per job cards Process Loss Qty"), alert=True)
+
+		has_upstream_loss = self.work_order and get_upstream_process_loss(
+			frappe.get_doc("Work Order", self.work_order)
+		)
+		if not self.process_loss_percentage and not self.process_loss_qty and not has_upstream_loss:
+			self.process_loss_percentage = frappe.get_cached_value(
+				"BOM", self.bom_no, "process_loss_percentage"
+			)
 
 		if self.docstatus == 2:
 			self.make_sl_entries(
@@ -1314,27 +1409,18 @@ class StockEntry(StockController, SubcontractingInwardController):
 				title=_("Invalid Serial and Batch Bundle"),
 			)
 
-	def get_sle_for_source_warehouse(self, sl_entries, finished_item_row):
-		for d in self.get("items"):
-			if cstr(d.s_warehouse):
-				if d.serial_and_batch_bundle and self.docstatus == 1:
-					self.validate_serial_batch_bundle_type(d.serial_and_batch_bundle)
+	def get_pending_process_loss_qty(self):
+		"""Loss this entry should still book: the job card's unbooked loss when the entry
+		belongs to one, else the unbooked portion of the cumulative operation loss on the work order."""
+		from erpnext.manufacturing.doctype.work_order.work_order import get_upstream_process_loss
 
-				sle = self.get_sl_entries(
-					d,
-					{
-						"warehouse": cstr(d.s_warehouse),
-						"actual_qty": -flt(d.transfer_qty),
-						"incoming_rate": 0,
-					},
-				)
-				if cstr(d.t_warehouse):
-					sle.dependant_sle_voucher_detail_no = d.name
-				elif finished_item_row and (
-					finished_item_row.item_code != d.item_code
-					or finished_item_row.t_warehouse != d.s_warehouse
-				):
-					sle.dependant_sle_voucher_detail_no = finished_item_row.name
+		if self.job_card:
+			job_card = frappe.get_doc("Job Card", self.job_card)
+			return max(flt(job_card.process_loss_qty) - flt(job_card.get_consumed_process_loss()), 0)
+
+		if self.work_order:
+			work_order = frappe.get_doc("Work Order", self.work_order)
+			return max(get_upstream_process_loss(work_order) - flt(work_order.process_loss_qty), 0)
 
 				if sle.serial_and_batch_bundle and self.docstatus == 2:
 					bundle_id = frappe.get_cached_value(
