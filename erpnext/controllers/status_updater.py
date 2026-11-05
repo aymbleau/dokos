@@ -22,6 +22,7 @@ def validate_status(status, options):
 
 status_map = {
 	"Lead": [
+		["Open", "eval:self.status in ('Opportunity', 'Quotation', 'Lost Quotation')"],
 		["Lost Quotation", "has_lost_quotation"],
 		["Opportunity", "has_opportunity"],
 		["Quotation", "has_quotation"],
@@ -33,7 +34,10 @@ status_map = {
 		["Subscriber", "has_active_subscription"],
 	],
 	"Opportunity": [
+		# @dokos: catch-all - a status no rule backs any more (e.g. Converted after its quotation
+		# is cancelled) falls back to Open instead of staying stale (18b0b5697c0)
 		["Open", None],
+		["Open", "eval:self.status=='Quotation'"],
 		["Lost", "eval:self.status=='Lost'"],
 		["Lost", "has_lost_quotation"],
 		["Quotation", "has_active_quotation"],
