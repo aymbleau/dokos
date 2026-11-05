@@ -425,6 +425,8 @@ def update_stock(ctx, out, doc=None):
 
 		if ctx.get("doctype") == "Delivery Note":
 			kwargs["against_sales_order"] = ctx.get("against_sales_order")
+		elif ctx.get("doctype") == "Sales Invoice":
+			kwargs["against_sales_order"] = ctx.get("sales_order")
 
 		if ctx.get("ignore_serial_nos"):
 			kwargs["ignore_serial_nos"] = ctx.get("ignore_serial_nos")
@@ -1068,7 +1070,11 @@ def get_applicable_item_taxes(ctx, taxes) -> list:
 			"Item Tax Template", tax.item_tax_template, ["disabled", "company", "applicable_for"]
 		)
 		transaction_type = (
-			"Sales" if ctx.doctype in sales_doctypes else "Purchases" if ctx.doctype in purchase_doctypes else None
+			"Sales"
+			if ctx.doctype in sales_doctypes
+			else "Purchases"
+			if ctx.doctype in purchase_doctypes
+			else None
 		)
 		if (
 			not disabled
