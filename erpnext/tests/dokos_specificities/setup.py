@@ -160,6 +160,15 @@ class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 			"cdba81bb4d); an upstream port re-introduced it as a dead orphan. Do not restore it.",
 		)
 
+	def test_transaction_deletion_record_schema_stays_removed(self):
+		# @dokos: importing the upstream schema would resurrect a deliberately removed DocType.
+		import os
+
+		path = frappe.get_app_path(
+			"erpnext", "setup", "doctype", "transaction_deletion_record", "transaction_deletion_record.json"
+		)
+		self.assertFalse(os.path.exists(path), "Transaction Deletion Record must remain removed in Dokos")
+
 
 class TestDokosSetupDefaults(ERPNextTestSuite):
 	"""@dokos (issue #669): Dokos seeds "Unit" ("Unité" in French) as the default stock UOM
