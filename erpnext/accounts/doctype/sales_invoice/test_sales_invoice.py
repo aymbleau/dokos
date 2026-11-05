@@ -4268,6 +4268,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so_detail, "billed_amt"), 1350)
 
 		# cancelling a return adds the billing back, so it is still checked
+		return_si.reload()
 		with self.assertRaises(OverAllowanceError):
 			return_si.cancel()
 
@@ -4321,6 +4322,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		return_si.submit()
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so_detail, "billed_amt"), 1500)
 
+		return_si.reload()
 		return_si.cancel()
 		self.assertEqual(return_si.docstatus, 2)
 		self.assertEqual(frappe.db.get_value("Sales Order Item", so_detail, "billed_amt"), 1500)
