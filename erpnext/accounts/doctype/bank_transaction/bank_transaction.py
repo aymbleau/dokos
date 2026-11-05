@@ -91,8 +91,9 @@ class BankTransaction(StatusUpdater):
 		else:
 			self.deposit = self.credit
 			self.withdrawal = self.debit
-		if self.docstatus.is_draft():
-			self.status = "Pending"
+		# @dokos: Pending identifies an unbooked bank-feed operation, not a draft.
+		if self.docstatus.is_draft() and self.status in ("Cancelled", "Reconciled", "Closed"):
+			self.status = "Unreconciled"
 		self.validate_included_fee()
 		self.validate_duplicate_references()
 		self.validate_currency()

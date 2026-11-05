@@ -1278,7 +1278,22 @@ class TestDokosBankTransactionCompatibility(FrappeTestCase):
 				BankTransaction.validate(doc)
 				self.assertEqual((doc.credit, doc.debit), expected)
 				self.assertEqual((doc.deposit, doc.withdrawal), expected)
-				self.assertEqual(doc.status, "Pending")
+				self.assertEqual(doc.status, "Unreconciled")
+
+	def test_draft_validation_preserves_bank_feed_status(self):
+		from frappe.model.docstatus import DocStatus
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		for status in ("Pending", "Unreconciled"):
+			with self.subTest(status=status):
+				doc = types.SimpleNamespace(
+					credit=100, debit=0, deposit=100, withdrawal=0,
+					docstatus=DocStatus(0), status=status,
+					validate_included_fee=lambda: None, validate_duplicate_references=lambda: None,
+					validate_currency=lambda: None, validate_pending_is_not_reconciled=lambda: None,
+				)
+				BankTransaction.validate(doc)
+				self.assertEqual(doc.status, status)
 
 	def test_status_updater_is_not_shadowed(self):
 		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
