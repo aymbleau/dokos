@@ -344,7 +344,9 @@ def complete_contact_details(party_details):
 			],
 			as_dict=True,
 		)
-	else:
+
+	# @dokos: a document can still point to a deleted Contact; fall back to empty details
+	if not contact_details:
 		contact_details = {
 			"contact_person": None,
 			"contact_display": None,
