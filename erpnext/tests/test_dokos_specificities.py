@@ -1219,6 +1219,10 @@ Port of upstream PR #63212, deduction signs in item valuation (MR !14460)
 - BuyingController.get_item_tax_amount reads item_tax_rate as the dokos list of
   {account, rate} rows; the port called .get() on it (AttributeError on every
   purchase with a Valuation tax)                                   -> HERE (TestDokosPort63212)
+
+Serial no series with fieldname parts (upstream PR #63630 port, MR !14475)
+- test_work_order keeps the fork regression test for a serialized item without serial nos
+  (ebfb747310a); the port's -Xtheirs swapped it for the new upstream test  -> HERE (TestDokosPort63630)
 """
 
 import ast
@@ -14203,3 +14207,17 @@ class TestDokosPort63212(ERPNextTestSuite):
 		)
 		tax_accounts = [("VAT - X", 1), ("Deduct - X", -1), ("Other - X", 1)]
 		self.assertEqual(BuyingController.get_item_tax_amount(None, item, tax_accounts), 15.0)
+
+
+class TestDokosPort63630(ERPNextTestSuite):
+	"""The !14475 conflict resolution replaced a fork regression test in test_work_order.py with
+	the upstream one added at the same spot. Both must stay."""
+
+	def test_work_order_fork_regression_test_kept(self):
+		from erpnext.manufacturing.doctype.work_order.test_work_order import TestWorkOrder
+
+		for name in (
+			"test_finished_good_row_added_for_serialized_item_without_existing_serial_nos",
+			"test_auto_serial_no_series_with_fieldname",
+		):
+			self.assertTrue(hasattr(TestWorkOrder, name), name)
