@@ -1682,16 +1682,16 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 		)
 		self.assertEqual(flt(gl_value, 2), flt(stock_value, 2))
 
-	def test_lifo_return_takes_the_finished_good_out_at_the_returned_receipt_rate(self):
+	def test_return_of_a_row_with_rejected_qty_takes_the_accepted_rate(self):
 		from erpnext.controllers.stock_controller import create_repost_item_valuation_entry
 
-		lifo = {"is_stock_item": 1, "valuation_method": "LIFO"}
-		rm_item = make_item(properties=lifo).name
-		fg_item = make_item(properties={**lifo, "is_sub_contracted_item": 1}).name
+		fifo = {"is_stock_item": 1, "valuation_method": "FIFO"}
+		rm_item = make_item(properties=fifo).name
+		fg_item = make_item(properties={**fifo, "is_sub_contracted_item": 1}).name
 		make_bom(item=fg_item, raw_materials=[rm_item])
 
 		receipts = []
-		for rate in (100, 300):
+		for rate, rejected_qty in ((100, 0), (300, 1)):
 			sco = get_subcontracting_order(
 				service_items=[
 					{
@@ -1709,9 +1709,17 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 			make_stock_transfer_entry(
 				sco_no=sco.name, rm_items=rm_items, itemwise_details=copy.deepcopy(itemwise_details)
 			)
-			receipts.append(make_subcontracting_receipt(sco.name).submit())
+			scr = make_subcontracting_receipt(sco.name)
+			scr.rejected_warehouse = "_Test Warehouse 1 - _TC"
+			scr.items[0].qty = 5 - rejected_qty
+			scr.items[0].rejected_qty = rejected_qty
+			receipts.append(scr.submit())
 
-		scr_return = make_return_subcontracting_receipt(scr_name=receipts[0].name, qty=-2)
+		scr_return = make_return_doc("Subcontracting Receipt", receipts[1].name)
+		scr_return.supplier_warehouse = "_Test Warehouse 1 - _TC"
+		scr_return.items[0].qty = -2
+		scr_return.items[0].rejected_qty = 0
+		scr_return.submit()
 		create_repost_item_valuation_entry(
 			{
 				"voucher_type": scr_return.doctype,
@@ -1727,7 +1735,7 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 			{"voucher_no": scr_return.name, "item_code": fg_item, "is_cancelled": 0},
 			"stock_value_difference",
 		)
-		self.assertEqual(stock_value_difference, -2 * receipts[0].items[0].rate)
+		self.assertEqual(stock_value_difference, -2 * receipts[1].items[0].rate)
 
 	def test_supplied_items_keep_their_own_rates(self):
 		company = "_Test Company with perpetual inventory"
