@@ -57,7 +57,7 @@ class LedgerMerge(Document):
 
 
 @frappe.whitelist(methods=["POST"])
-def form_start_merge(docname: str):
+def form_start_merge(docname):
 	lm_doc = frappe.get_doc("Ledger Merge", docname)
 	lm_doc.check_permission("write")
 	return lm_doc.start_merge()

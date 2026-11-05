@@ -3555,10 +3555,6 @@ class TestSubcontractingReceipt(ERPNextTestSuite):
 
 		self.assertEqual(scr.supplied_items[0].inv_site, "Site 1")
 
-		# @dokos: reset the inventory dimension so later tests are not affected.
-		inventory_dimension.reqd = 0
-		inventory_dimension.save()
-
 	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
 	def test_finished_good_revalued_after_all_supplied_batches(self):
 		from erpnext.stock.doctype.landed_cost_voucher.test_landed_cost_voucher import (

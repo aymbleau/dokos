@@ -243,7 +243,7 @@ def get_preview_from_template(
 
 
 @frappe.whitelist(methods=["POST"])
-def form_start_import(data_import: str):
+def form_start_import(data_import):
 	bsi = frappe.get_doc("Bank Statement Import", data_import)
 	bsi.check_permission("write")
 	job_id = bsi.start_import()
