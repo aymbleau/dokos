@@ -565,10 +565,6 @@ class Company(NestedSet):
 		if not frappe.db.get_value("Cost Center", {"is_group": 0, "company": self.name}):
 			self.create_default_cost_center()
 
-		if frappe.flags.country_change:
-			install_country_fixtures(self.name, self.country)
-			setup_taxes_and_charges(self.name, self.country)
-
 		if not frappe.db.get_value("Department", {"company": self.name}):
 			self.create_default_departments()
 
@@ -579,7 +575,8 @@ class Company(NestedSet):
 
 		if frappe.flags.country_change:
 			install_country_fixtures(self.name, self.country)
-			self.create_default_tax_template()
+			# @dokos: automatic setup must not require the manual tax-template role.
+			setup_taxes_and_charges(self.name, self.country)
 
 		if self.default_currency:
 			frappe.db.set_value("Currency", self.default_currency, "enabled", 1)

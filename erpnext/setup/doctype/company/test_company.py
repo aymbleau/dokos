@@ -549,29 +549,7 @@ class TestCompany(ERPNextTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			company.save()
 
-	def test_clear_demo_data(self):
-		from erpnext.setup.demo import clear_demo_data, read_data_file_using_hooks
-
-		company = frappe.get_doc(
-			{
-				"doctype": "Company",
-				"company_name": "_Test Company (Demo)",
-				"abbr": "_TCD",
-				"default_currency": "INR",
-				"country": "India",
-			}
-		).insert()
-		frappe.db.set_single_value("Global Defaults", "demo_company", company.name)
-		for doctype in frappe.get_hooks("demo_master_doctypes"):
-			for record in json.loads(read_data_file_using_hooks(doctype)):
-				frappe.get_doc(record).insert(ignore_if_duplicate=True)
-
-		clear_demo_data()
-
-		self.assertFalse(frappe.db.exists("Company", company.name))
-		self.assertFalse(frappe.db.get_single_value("Global Defaults", "demo_company"))
-		self.assertFalse(frappe.db.exists("Customer", {"customer_name": "Grant Plastics Ltd."}))
-		self.assertFalse(frappe.db.exists("Item", "SKU001"))
+	# @dokos: no clear_demo_data test; Dokos ships neither demo data nor Global Defaults.demo_company.
 
 
 def create_company_communication(doctype, docname):

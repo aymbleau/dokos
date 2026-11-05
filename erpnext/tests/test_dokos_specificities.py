@@ -622,6 +622,7 @@ Postgres query-builder port (PR #56134) — Setup/Utilities/Templates/Regional
 - "Transaction Deletion Record" doctype stays removed in Dokos              -> HERE (TestDokosTransactionDeletionRecordRemoved)
   (its controller file was re-created again by the PR #61417 port)        -> HERE (TestDokosTransactionDeletionRecordRemoved)
 - Company.on_trash does not delete the removed Transaction Deletion Record  -> HERE (TestDokosTransactionDeletionRecordRemoved)
+- no demo-data test on Dokos; country setup runs once without manual tax permission -> HERE (TestDokosTransactionDeletionRecordRemoved)
 - before_install / after_install hooks resolve: erpnext.setup.install.check_frappe_version
   stays defined (PR #59358 pasted a new function over it)   -> HERE (TestDokosTransactionDeletionRecordRemoved)
 

@@ -82,6 +82,19 @@ class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 			"deletion (see commit cdba81bb4d).",
 		)
 
+	def test_company_tests_do_not_restore_demo_data_test(self):
+		from erpnext.setup.doctype.company.test_company import TestCompany
+
+		self.assertFalse(hasattr(TestCompany, "test_clear_demo_data"))
+
+	def test_country_setup_runs_once_without_manual_tax_permission(self):
+		from erpnext.setup.doctype.company.company import Company
+
+		source = inspect.getsource(Company.on_update)
+		self.assertEqual(source.count("install_country_fixtures("), 1)
+		self.assertEqual(source.count("setup_taxes_and_charges("), 1)
+		self.assertNotIn("self.create_default_tax_template(", source)
+
 	def test_hooks_do_not_reference_transaction_deletion_record(self):
 		# mode A (reverse drop), 3rd hit — PR #57352 (upstream company-restriction follow-up)
 		# turned `doc_events["*"]["validate"]` from a string into a list and, copying the
