@@ -1207,6 +1207,11 @@ Port of upstream PR #62213, CRM bug fixes (MR !14434)
 - Opportunity get_item_details falls back to the stock UOM for get_conversion_factor (typed
   uom: str) when the form sends no uom          -> erpnext/crm/doctype/opportunity/test_opportunity.py
 - quotation.set_expired_status is defined once: the PR's hunk had landed as a second copy  -> HERE (TestDokosPort62213)
+
+Port of upstream PR #63212, deduction signs in item valuation (MR !14460)
+- BuyingController.get_item_tax_amount reads item_tax_rate as the dokos list of
+  {account, rate} rows; the port called .get() on it (AttributeError on every
+  purchase with a Valuation tax)                                   -> HERE (TestDokosPort63212)
 """
 
 import ast
@@ -14127,3 +14132,22 @@ class TestDokosPort62213(ERPNextTestSuite):
 		names = [node.name for node in tree.body if isinstance(node, ast.FunctionDef)]
 		self.assertEqual(names.count("set_expired_status"), 1)
 		self.assertIn("get_opportunities_of_quotations", names)
+
+
+class TestDokosPort63212(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #63212 (MR !14460)."""
+
+	def test_item_tax_amount_reads_the_dokos_item_tax_rate_list(self):
+		# Upstream's item_tax_rate is an {account: rate} dict; dokos stores a list of rows.
+		from erpnext.controllers.buying_controller import BuyingController
+
+		item = frappe._dict(
+			item_tax_rate=json.dumps(
+				[{"account": "VAT - X", "rate": 20.0}, {"account": "Deduct - X", "rate": 5.0}]
+			),
+			base_net_amount=100.0,
+			sales_incoming_rate=0,
+			qty=1,
+		)
+		tax_accounts = [("VAT - X", 1), ("Deduct - X", -1), ("Other - X", 1)]
+		self.assertEqual(BuyingController.get_item_tax_amount(None, item, tax_accounts), 15.0)

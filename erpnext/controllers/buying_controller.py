@@ -701,9 +701,10 @@ class BuyingController(SubcontractingController):
 	def get_item_tax_amount(self, item, tax_accounts):
 		item_tax_amount = 0.0
 		if item.item_tax_rate:
-			tax_details = json.loads(item.item_tax_rate)
+			# @dokos: item_tax_rate is a list of {account, rate, ...} rows, not an {account: rate} dict
+			rates = {tax.get("account"): tax.get("rate") for tax in json.loads(item.item_tax_rate)}
 			for account, multiplier in tax_accounts:
-				rate = tax_details.get(account, 0)
+				rate = rates.get(account, 0)
 				if rate == NOT_APPLICABLE_TAX:
 					continue
 
