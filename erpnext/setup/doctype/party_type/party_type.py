@@ -11,7 +11,12 @@ from frappe.query_builder import DocType
 
 
 class PartyType(Document):
-	pass
+	def validate(self):
+		if not self.is_new() and self.has_value_changed("account_type"):
+			if frappe.db.exists("GL Entry", {"party_type": self.name}):
+				frappe.throw(
+					_("Cannot change Account Type for {0} after ledger entries exist").format(self.name)
+				)
 
 
 @frappe.whitelist()

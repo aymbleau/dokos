@@ -497,11 +497,12 @@ def get_accounting_number(doc: dict) -> str:
 	return make_autoname(_("AEN-.fiscal_year.-.#########"), "GL Entry", doc)
 
 
-def make_entry(args, adv_adj, update_outstanding, from_repost=False):
+def make_entry(args, adv_adj, update_outstanding, from_repost=False, *, from_reversal=False):
 	gle = frappe.new_doc("GL Entry")
 	gle.update(args)
 	gle.flags.ignore_permissions = 1
 	gle.flags.from_repost = from_repost
+	gle.flags.from_reversal = from_reversal
 	gle.flags.adv_adj = adv_adj
 	gle.flags.update_outstanding = update_outstanding or "Yes"
 	gle.flags.notify_update = False
@@ -981,7 +982,7 @@ def make_reverse_gl_entries(
 				new_gle["posting_date"] = getdate()
 
 			if any([debit, credit, debit_in_account_currency, credit_in_account_currency]):
-				make_entry(new_gle, adv_adj, "Yes")
+				make_entry(new_gle, adv_adj, "Yes", from_reversal=True)
 
 
 def check_freezing_date(posting_date, company, adv_adj=False):
