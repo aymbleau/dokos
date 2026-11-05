@@ -1176,6 +1176,9 @@ Port of upstream PR #62519, POST-only whitelisted endpoints (MR !14185)
   an open Payment Request instead of making a new one per click   -> HERE (TestDokosPort62519)
 - make_payment_request keeps `**args: Any`; task/project JSON endpoints keep `str`
   (the bodies json.loads() them)                                  -> HERE (TestDokosPort62519)
+- #63232 port (MR !14455): the POST form still targets get_or_make_payment_request, and the
+  button is gated on has_website_permission, not Payment Request create (portal customers
+  have none)                                                      -> HERE (TestDokosPort62519)
 
 Port of upstream PR #62216, asset bug fixes (MR !14389)
 - the forktool branch replayed the PR's "merge version-16-hotfix" commits (202 files);
@@ -13775,8 +13778,23 @@ class TestDokosPort62519(ERPNextTestSuite):
 
 	def test_order_page_pay_button_reuses_the_payment_request(self):
 		template = Path(frappe.get_app_path("erpnext", "templates", "pages", "order.html")).read_text()
-		self.assertIn("payment_request.get_or_make_payment_request?", template)
+		# The #63232 port turned the link into a POST form: it must keep posting to the reuse endpoint.
+		self.assertIn('payment_request.get_or_make_payment_request" method="post"', template)
 		self.assertNotIn("payment_request.make_payment_request", template)
+
+	def test_order_page_pay_button_shown_to_portal_customers(self):
+		# The #63232 port gated the button on Payment Request create permission, which portal
+		# customers never have: they pay through the Shopping Cart flow (is_portal_payer).
+		from erpnext.templates.pages import order
+
+		doc = frappe._dict(doctype="Sales Order", name="SO-GUARD", docstatus=1)
+		with (
+			patch("frappe.get_installed_apps", return_value=["frappe", "erpnext", "payments"]),
+			patch("frappe.has_permission", return_value=False),
+			patch.object(order, "has_website_permission", return_value=True),
+			patch.object(order, "get_amount", return_value=120),
+		):
+			self.assertEqual(order.get_payment_details(doc), (True, 120))
 
 	def test_endpoints_keep_their_v5_annotations(self):
 		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request

@@ -8,6 +8,7 @@ from frappe.sessions import get_csrf_token
 from erpnext.accounts.doctype.payment_request.payment_request import (
 	get_amount,
 )
+from erpnext.controllers.website_list_for_contact import has_website_permission
 
 
 def get_context(context):
@@ -72,8 +73,9 @@ def get_payment_details(doc):
 		"payments" not in frappe.get_installed_apps()
 		or doc.doctype not in ("Sales Order", "Sales Invoice")
 		or doc.docstatus != 1
-		or not frappe.has_permission("Payment Request", "create")
-		or not doc.has_permission("read")
+		# @dokos: portal customers pay through the Shopping Cart flow without Payment Request
+		# permissions (is_portal_payer); desk users keep their regular read permission.
+		or not has_website_permission(doc, "read", frappe.session.user)
 	):
 		return False, 0
 

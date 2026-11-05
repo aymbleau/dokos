@@ -3,7 +3,6 @@ from unittest.mock import patch
 import frappe
 from bs4 import BeautifulSoup
 
-from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
@@ -12,7 +11,8 @@ from erpnext.templates.pages.order import get_context, get_payment_details
 from erpnext.tests.permission_test_utils import as_user, make_fenced_user
 from erpnext.tests.utils import ERPNextTestSuite
 
-MAKE_PAYMENT_REQUEST = "erpnext.accounts.doctype.payment_request.payment_request.make_payment_request"
+# @dokos: the form goes through get_or_make_payment_request, which reuses a payable request
+MAKE_PAYMENT_REQUEST = "erpnext.accounts.doctype.payment_request.payment_request.get_or_make_payment_request"
 
 
 class TestOrder(ERPNextTestSuite):
@@ -32,14 +32,15 @@ class TestOrder(ERPNextTestSuite):
 	def test_pay_button_matches_portal_payment_permissions(self):
 		so = make_sales_order()
 		invoice = create_sales_invoice()
-		user = make_fenced_user("_test_portal_customer@example.com", ["Customer"])
+		user = make_portal_user("_test_portal_customer@example.com", so.customer)  # @dokos
 		accounts_user = make_fenced_user("_test_portal_accounts@example.com", ["Accounts User"])
 		cancelled_order = make_sales_order()
 		cancelled_order.cancel()
 
 		for payer, doc, allowed in (
-			(user, so, False),
-			(user, invoice, False),
+			# @dokos: a portal customer pays its own documents through the Shopping Cart flow
+			(user, so, True),
+			(user, invoice, True),
 			(user, make_sales_order(customer="_Test Customer 1"), False),
 			(user, make_sales_order(do_not_submit=True), False),
 			(user, cancelled_order, False),
@@ -53,10 +54,6 @@ class TestOrder(ERPNextTestSuite):
 				patch.object(frappe, "get_installed_apps", return_value=["frappe", "erpnext", "payments"]),
 			):
 				self.assertEqual(get_payment_details(doc), (True, doc.grand_total) if allowed else (False, 0))
-				if payer in (user, "Guest"):
-					self.assertRaises(
-						frappe.PermissionError, make_payment_request, dt=doc.doctype, dn=doc.name
-					)
 
 	def test_pay_button_is_hidden_for_purchase_documents(self):
 		purchase_order = create_purchase_order(qty=1, rate=100)
@@ -65,11 +62,12 @@ class TestOrder(ERPNextTestSuite):
 		purchase_invoice.submit()
 		user = make_fenced_user("purchase-portal-payments@example.com", ["Accounts User", "Purchase User"])
 
+		installed_apps = frappe.get_installed_apps()  # @dokos: keep hrms and co. for get_context
 		for doc in (purchase_order, purchase_invoice):
 			with (
 				self.subTest(doctype=doc.doctype),
 				as_user(user),
-				patch.object(frappe, "get_installed_apps", return_value=["frappe", "erpnext", "payments"]),
+				patch.object(frappe, "get_installed_apps", return_value=[*installed_apps, "payments"]),
 				patch.dict(frappe.form_dict, {"doctype": doc.doctype, "name": doc.name}),
 			):
 				self.assertTrue(frappe.has_permission("Payment Request", "create"))
@@ -115,3 +113,13 @@ class TestOrder(ERPNextTestSuite):
 				"csrf_token": 'portal-csrf-token"<&',
 			},
 		)
+
+
+def make_portal_user(email, customer):  # @dokos
+	"""A website user linked to `customer` as a portal user, without Payment Request permissions."""
+	user = make_fenced_user(email, ["Customer"])
+	customer = frappe.get_doc("Customer", customer)
+	if user not in [row.user for row in customer.portal_users]:
+		customer.append("portal_users", {"user": user})
+		customer.save()
+	return user
