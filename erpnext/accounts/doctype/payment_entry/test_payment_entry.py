@@ -47,6 +47,16 @@ class TestPaymentEntry(ERPNextTestSuite):
 
 		self.assertEqual(linked_counts["Journal Entry"], 1)
 
+	# @dokos: regression test for invoices that point to a deleted Contact
+	def test_payment_entry_from_invoice_with_missing_contact(self):
+		si = create_sales_invoice()
+		si.db_set("contact_person", "_Test Missing Contact")
+
+		pe = get_payment_entry("Sales Invoice", si.name)
+
+		self.assertNotEqual(pe.contact_person, "_Test Missing Contact")
+		self.assertIsNone(pe.contact_email)
+
 	def test_payment_creation_excludes_disabled_bank_default(self):
 		bank_account = frappe.get_doc(
 			"Bank Account", make_bank_account("_Test Payment Bank Default", "_Test Company", "HDFC - _TC")
