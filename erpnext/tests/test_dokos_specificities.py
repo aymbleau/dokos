@@ -1223,6 +1223,11 @@ Port of upstream PR #63212, deduction signs in item valuation (MR !14460)
 Serial no series with fieldname parts (upstream PR #63630 port, MR !14475)
 - test_work_order keeps the fork regression test for a serialized item without serial nos
   (ebfb747310a); the port's -Xtheirs swapped it for the new upstream test  -> HERE (TestDokosPort63630)
+
+Quotation lost reasons (upstream PR #62744 port, MR !14486)
+- the forktool branch merged a whole version-16-hotfix tip (112 files); rebuilt from the PR net diff
+- Quotation.declare_enquiry_lost still refuses a draft quotation (dac411fcb55, also upstream);
+  the conflict resolution dropped the docstatus check            -> HERE (TestDokosPort62744)
 """
 
 import ast
@@ -14221,3 +14226,20 @@ class TestDokosPort63630(ERPNextTestSuite):
 			"test_auto_serial_no_series_with_fieldname",
 		):
 			self.assertTrue(hasattr(TestWorkOrder, name), name)
+
+
+class TestDokosPort62744(ERPNextTestSuite):
+	"""Fork behaviour kept through the port of upstream PR #62744 (lost reasons, MR !14486)."""
+
+	def test_draft_quotation_cannot_be_declared_lost(self):
+		from erpnext.selling.doctype.quotation.test_quotation import make_quotation
+
+		reason = "_Test Dokos Lost Reason 62744"
+		if not frappe.db.exists("Quotation Lost Reason", reason):
+			frappe.get_doc({"doctype": "Quotation Lost Reason", "order_lost_reason": reason}).insert()
+		quotation = make_quotation(do_not_submit=1)
+
+		with self.assertRaisesRegex(frappe.ValidationError, "Only a submitted Quotation"):
+			quotation.declare_enquiry_lost([{"lost_reason": reason}], [])
+
+		self.assertEqual(frappe.db.get_value("Quotation", quotation.name, "status"), "Draft")

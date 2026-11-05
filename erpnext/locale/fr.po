@@ -54743,6 +54743,10 @@ msgctxt "PM View"
 msgid "Please select at least one employee"
 msgstr "Veuillez sélectionner au moins un employé"
 
+#: erpnext/selling/doctype/quotation/quotation.py
+msgid "Please select at least one Lost Reason"
+msgstr "Veuillez sélectionner au moins un motif de perte"
+
 #: erpnext/accounts/doctype/gl_entry/gl_entry_list.js:8
 msgid "Please select at least one entry."
 msgstr "Veuillez sélectionner au moins une entrée."
