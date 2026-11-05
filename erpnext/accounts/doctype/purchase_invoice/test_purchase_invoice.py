@@ -786,7 +786,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		invoice.credit_to = "_Test Payable USD - TCP1"
 		invoice.conversion_rate = 80
 		invoice.insert().submit()
-		invoice.cancel()
+		invoice.reload().cancel()  # @dokos: name_after_submit renames the invoice on submit
 
 		receipts = []
 		for exchange_rate in (70, 90):
@@ -828,7 +828,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		self.assertEqual(sum(row.debit - row.credit for row in gl_entries), 0)
 
 		for invoice in reversed(invoices):
-			invoice.cancel()
+			invoice.reload().cancel()  # @dokos: name_after_submit renames the invoice on submit
 		for receipt in reversed(receipts):
 			self.assertEqual(receipt.reload().per_billed, 0)
 			receipt.cancel()
