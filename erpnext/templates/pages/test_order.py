@@ -16,7 +16,8 @@ from erpnext.templates.pages.order import get_context, get_payment_details
 from erpnext.tests.permission_test_utils import as_user, make_fenced_user
 from erpnext.tests.utils import ERPNextTestSuite
 
-MAKE_PAYMENT_REQUEST = "erpnext.accounts.doctype.payment_request.payment_request.make_payment_request"
+# @dokos: the form goes through get_or_make_payment_request, which reuses a payable request
+MAKE_PAYMENT_REQUEST = "erpnext.accounts.doctype.payment_request.payment_request.get_or_make_payment_request"
 MAKE_PORTAL_PURCHASE_INVOICE = (
 	"erpnext.buying.doctype.purchase_order.mapper.make_purchase_invoice_from_portal"
 )
