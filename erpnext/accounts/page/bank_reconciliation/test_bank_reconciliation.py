@@ -236,7 +236,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 		pe.party = "_Test Supplier"
 		pe.posting_date = frappe.utils.nowdate()
 		pe.paid_from = "_Test Bank - _TC"
-		pe.paid_to = "Debtors - _TC"
+		pe.paid_to = "Creditors - _TC"
 		pe.paid_amount = 200
 		pe.received_amount = 200
 		pe.reference_no = "Test"
@@ -288,7 +288,7 @@ class TestBankReconciliation(ERPNextTestSuite):
 		pe.party = "_Test Supplier"
 		pe.posting_date = frappe.utils.nowdate()
 		pe.paid_from = "_Test Bank - _TC"
-		pe.paid_to = "Debtors - _TC"
+		pe.paid_to = "Creditors - _TC"
 		pe.paid_amount = 100
 		pe.received_amount = 100
 		pe.reference_no = "Test"
