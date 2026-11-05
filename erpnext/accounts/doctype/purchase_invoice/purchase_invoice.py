@@ -431,6 +431,11 @@ class PurchaseInvoice(BuyingController):
 		if self.update_stock or self.is_return:
 			return set()
 
+		# @dokos: a down payment invoice books on the supplier payable account, not on
+		# the receipt's stock valuation, so the receipt exchange rate does not apply to it.
+		if self.get("is_down_payment_invoice"):  # @dokos
+			return set()
+
 		po_details = list(
 			{
 				item.po_detail

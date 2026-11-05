@@ -534,3 +534,31 @@ class TestDokosJournalEntryDownPaymentAdvance(ERPNextTestSuite):
 	def test_row_against_regular_invoice_is_unchanged(self):
 		"""Control: only down-payment invoices are flagged."""
 		self.assertEqual(self._validated_is_advance(is_down_payment_invoice=0), "No")
+
+
+class TestDokosDownPaymentReceiptExchangeRate(ERPNextTestSuite):
+	"""@dokos: PR #64006 checks the receipt exchange rate on invoices billed through the
+	order. A down payment invoice books on the supplier payable account, not on the
+	receipt's stock valuation, so it must not look up receipts billed through the order."""
+
+	def _receipt_lookup_called(self, is_down_payment_invoice):
+		pi = frappe.get_doc(
+			{
+				"doctype": "Purchase Invoice",
+				"is_down_payment_invoice": is_down_payment_invoice,
+				"items": [{"item_code": "_Test Item", "po_detail": "PO-ITEM-1", "qty": 1, "amount": 100}],
+			}
+		)
+		with patch(
+			"erpnext.accounts.doctype.purchase_invoice.purchase_invoice.get_purchase_receipts_against_po_details",
+			return_value=[],
+		) as lookup:
+			self.assertEqual(pi.get_receipts_billed_through_order({"_Test Item"}), set())
+		return lookup.called
+
+	def test_down_payment_invoice_skips_receipts_billed_through_order(self):
+		self.assertFalse(self._receipt_lookup_called(is_down_payment_invoice=1))
+
+	def test_regular_invoice_looks_up_receipts_billed_through_order(self):
+		"""Control: a regular invoice billed through the order checks the receipts."""
+		self.assertTrue(self._receipt_lookup_called(is_down_payment_invoice=0))

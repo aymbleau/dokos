@@ -159,6 +159,8 @@ Down payments (acompte)
 - Income on receivable / expense on payable + party on GL   -> {sales,purchase}_invoice/test_down_payment.py
 - SI income GL dict stamps party for down payments           -> HERE (TestDokosDownPayment)
 - PI item expense GL dict stamps party for down payments      -> HERE (TestDokosDownPayment)
+- PI receipt exchange-rate check skips down payment invoices billed through the order
+  (PR #64006 / MR !14479)                       -> HERE (TestDokosDownPaymentReceiptExchangeRate)
 - Final-invoice knock-off of allocated portion              -> {sales,purchase}_invoice/test_down_payment.py
 - Surface DP-invoice advances + filter already allocated    -> {sales,purchase}_invoice/test_down_payment.py
 - VAT-rate grouping / fallback in SO->SI mapping            -> sales_invoice/test_down_payment.py
@@ -1480,6 +1482,7 @@ from erpnext.tests.dokos_specificities.doctype_json_integrity import (
 from erpnext.tests.dokos_specificities.down_payments import (
 	TestDokosAdvanceReconciliationSkipsDownPayments,
 	TestDokosDownPayment,
+	TestDokosDownPaymentReceiptExchangeRate,
 	TestDokosInvoiceCreationAssistant,
 	TestDokosJournalEntryDownPaymentAdvance,
 	TestDokosPurchaseInvoiceExpenseAccount,
@@ -1724,6 +1727,7 @@ __all__ = [
 	"TestDokosDoctypeJsonPiiAndPreviewManifest",
 	"TestDokosDoctypePermissionGrants",
 	"TestDokosDownPayment",
+	"TestDokosDownPaymentReceiptExchangeRate",
 	"TestDokosErpnextBundleImports",
 	"TestDokosEspressoUI",
 	"TestDokosForkSkippedUpstreamTests",
