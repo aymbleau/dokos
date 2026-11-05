@@ -631,15 +631,12 @@ class PaymentEntry(AccountsController):
 				doc = frappe.get_lazy_doc(reference.reference_doctype, reference.reference_name)
 				doc.delink_advance_entries(self.name)
 
-	def is_down_payment(self):
-		is_down_payment = False
-		for d in self.get("references"):
-			if d.reference_doctype in ("Sales Invoice", "Purchase Invoice"):
-				is_dp_invoice = frappe.db.get_value(
-					d.reference_doctype, d.reference_name, "is_down_payment_invoice"
-				)
-				if cint(is_dp_invoice):
-					is_down_payment = True
+	def trigger_invoice_update_for_subscriptions(self):
+<<<<<<< HEAD
+		invoice_names = set()
+		for ref in self.references:
+			if ref.reference_doctype in ("Sales Invoice", "Purchase Invoice"):
+				invoice_names.add((ref.reference_doctype, ref.reference_name))
 
 		for doctype, name in invoice_names:
 <<<<<<< HEAD
@@ -654,6 +651,24 @@ class PaymentEntry(AccountsController):
 				doc.refresh_subscription_status()
 			except Exception:
 				frappe.log_error(_("Failed to update subscription status for {0} {1}").format(doctype, name))
+=======
+		for doctype in ("Sales Invoice", "Purchase Invoice"):
+			names = {ref.reference_name for ref in self.references if ref.reference_doctype == doctype}
+			if not names:
+				continue
+
+			filters = {"name": ["in", list(names)], "subscription": ["is", "set"]}
+			for name in frappe.get_all(doctype, filters=filters, pluck="name"):
+				frappe.db.savepoint("subscription_update")
+				try:
+					doc = frappe.get_doc(doctype, name)
+					doc.refresh_subscription_status()
+				except Exception:
+					frappe.db.rollback(save_point="subscription_update")
+					frappe.log_error(
+						_("Failed to update subscription status for {0} {1}").format(doctype, name)
+					)
+>>>>>>> 2c0539d (perf(payment entry): find subscription invoices in one query per doctype)
 
 	def set_missing_values(self):
 		if self.payment_type == "Internal Transfer":
