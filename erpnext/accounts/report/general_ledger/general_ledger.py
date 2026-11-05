@@ -205,7 +205,7 @@ def get_gl_entries(filters, accounting_dimensions):
 		)
 
 	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- filters use placeholders; fields come from config
-	gl_entries = frappe.db.sql(
+	gl_entries = frappe.db.sql(  # @dokos
 		f"""
 		select
 						`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,
