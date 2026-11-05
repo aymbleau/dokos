@@ -5,7 +5,11 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.permissions import filter_allowed_docs_for_doctype, get_user_permissions, get_valid_perms
 from frappe.utils import get_datetime, getdate, nowdate
+from pypika.terms import Criterion
+
+ROLE_PARTY_TYPES = {"Sales Manager": "Customer", "Purchase Manager": "Supplier", "HR Manager": "Employee"}
 
 
 class Contract(Document):
@@ -289,3 +293,13 @@ def set_lapsed_fulfilment_status():
 		"fulfilment_status",
 		"Lapsed",
 	)
+
+
+def has_permission(doc: Contract, ptype: str | None = None, user: str | None = None) -> bool:
+	return ContractPartyAccess(user).has_access(doc.party_type, doc.party_name)
+
+
+def get_permission_query_conditions(user: str | None = None, doctype: str | None = None) -> str | None:
+	# v16 permission query hooks return SQL; backticks are converted on Postgres
+	if criterion := ContractPartyAccess(user).get_criterion():
+		return criterion.get_sql(quote_char="`", with_namespace=True)

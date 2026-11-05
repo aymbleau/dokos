@@ -196,6 +196,9 @@ def prepare_data(data, filters):
 		completed += row["billed_amount"]
 		pending += row["pending_amount"]
 
+		# @dokos: show the status in the user language; after the "Closed" check, which needs the raw value
+		row["status"] = _(row["status"])
+
 	chart_data = prepare_chart_data(pending, completed)
 
 	if filters.get("group_by_po"):

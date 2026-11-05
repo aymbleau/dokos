@@ -1,5 +1,9 @@
-// Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and Contributors
+// Copyright (c) 2026, Dokos SAS and Contributors
 // License: GNU General Public License v3. See license.txt
+
+// @dokos: fork-only Proforma Invoice overlay on the Sales Order form — no upstream
+// counterpart. It renders into the proforma_tab / proforma_html fields of
+// sales_order.json; both must survive any form-builder save or re-import.
 
 frappe.ui.form.on("Sales Order", {
 	refresh(frm) {

@@ -13,7 +13,14 @@ from erpnext.controllers.sales_and_purchase_return import get_rate_for_return, i
 from erpnext.controllers.stock_controller import StockController
 from erpnext.selling.doctype.customer.customer import is_customer_blocked
 from erpnext.stock.doctype.item.item import set_item_default
-from erpnext.stock.get_item_details import _get_bin_details, get_conversion_factor
+from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle
+from erpnext.stock.get_item_details import (  # @dokos: gross-profit calculation rules
+	ACTIVITY_COST_RULE,
+	GROSS_PROFIT_CALCULATION_RULES,
+	MANUAL_COST_PRICE_RULE,
+	_get_bin_details,
+	get_conversion_factor,
+)
 from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime, get_valuation_method
 
 

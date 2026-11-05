@@ -4,7 +4,7 @@
 
 import frappe
 from frappe import _
-from frappe.utils import add_to_date, cint, flt, get_datetime, get_table_name, getdate
+from frappe.utils import add_to_date, cint, flt, get_date_str, get_datetime, getdate  # @dokos
 from pypika import Order
 from pypika import functions as fn
 from pypika.analytics import RowNumber

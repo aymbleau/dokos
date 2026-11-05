@@ -116,7 +116,7 @@ def make_packing_list(doc):
 				if item_row.get("against_pick_list"):
 					update_packed_item_with_pick_list_info(item_row, pi_row)
 
-				if set_price_from_children:  # create/update bundle item wise price dict
+				if bundle.editable_bundle_item_rates:  # @dokos: per-bundle setting, not Selling Settings
 					update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if parent_items_price:
@@ -158,8 +158,10 @@ def get_indexed_packed_items_table(doc):
 	A component repeated on a bundle shares one key, so rows are kept as a list and
 	consumed per occurrence rather than collapsed onto a single row.
 	"""
+	from collections import defaultdict
+
 	cancelled_row_idx = get_cancelled_row_idx(doc)
-	indexed_table = {}
+	indexed_table = defaultdict(list)  # @dokos
 	for packed_item in doc.get("packed_items"):
 		parent_row = packed_item.parent_detail_docname
 		key = (

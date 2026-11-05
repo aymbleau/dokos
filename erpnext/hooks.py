@@ -70,7 +70,14 @@ web_include_icons = [
 
 doctype_js = {
 	"Address": "public/js/address.js",
-	"Sales Order": "public/js/sales_order_proforma.js",
+	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
+	# @dokos: the _ui façade must load FIRST — the overlay calls erpnext.dokos.je_ui at render
+	# time. It is a separate file so the overlay stays byte-identical across branches; only the
+	# façade changes when the host framework does (v5-dev ships no Espresso components).
+	"Journal Entry": [
+		"public/js/accounts/journal_entry_ledger_ui.js",
+		"public/js/accounts/journal_entry_ledger.js",
+	],
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
@@ -391,11 +398,12 @@ has_upload_permission = {"Employee": "erpnext.setup.doctype.employee.employee.ha
 
 permission_query_conditions = {
 	"Asset Activity": "erpnext.assets.doctype.asset_activity.asset_activity.get_permission_query_conditions",
-	"Call Log": "erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions",
+	"Contract": "erpnext.crm.doctype.contract.contract.get_permission_query_conditions",
 	"Voice Call Settings": "erpnext.telephony.doctype.voice_call_settings.voice_call_settings.get_permission_query_conditions",
 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.get_permission_query_conditions",
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.get_permission_query_conditions",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.get_inherited_permission_query_conditions",
 }
 
@@ -406,6 +414,7 @@ has_permission = {
 	"Item": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Customer": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
 	"Supplier": "erpnext.stock.doctype.company_restriction.company_restriction.has_permission",
+	"Call Log": "erpnext.telephony.doctype.call_log.call_log.has_permission",
 	"*": "erpnext.stock.doctype.company_restriction.company_restriction.has_inherited_permission",
 }
 
@@ -458,7 +467,11 @@ doc_events = {
 	"*": {
 		"validate": [
 			"erpnext.support.doctype.service_level_agreement.service_level_agreement.apply",
-			"erpnext.setup.doctype.transaction_deletion_record.transaction_deletion_record.check_for_running_deletion_job",
+			# @dokos: upstream also hooks
+			# transaction_deletion_record.check_for_running_deletion_job here — the
+			# "Transaction Deletion Record" doctype is deliberately removed in Dokos
+			# (commit cdba81bb4d), so that handler must NOT be registered: doc_events["*"]
+			# resolves on *every* document validate and would raise ModuleNotFoundError.
 			"erpnext.stock.doctype.company_restriction.company_restriction.validate_transaction_company",
 		],
 	},
@@ -469,9 +482,6 @@ doc_events = {
 		"on_update": "erpnext.stock.doctype.item.item_search.reindex_item",
 		"after_rename": "erpnext.stock.doctype.item.item_search.reindex_renamed_item",
 		"validate": "erpnext.regional.france.extensions.item.validate",  # @dokos
-	},
-	("Item", "Customer", "Supplier"): {
-		"validate": "erpnext.stock.doctype.company_restriction.company_restriction.validate_allowed_companies",
 	},
 	("Item", "Customer", "Supplier"): {
 		"validate": "erpnext.stock.doctype.company_restriction.company_restriction.validate_allowed_companies",

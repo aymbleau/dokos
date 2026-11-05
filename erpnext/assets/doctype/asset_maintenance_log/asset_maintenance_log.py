@@ -108,42 +108,6 @@ class AssetMaintenanceLog(Document):
 			},
 		)
 
-	def on_cancel(self):
-		if self.maintenance_status == "Completed":
-			self.revert_maintenance_task()
-
-	def revert_maintenance_task(self):
-		task = frappe.get_doc("Asset Maintenance Task", self.task)
-		if not self.drives_task_schedule(task):
-			return
-
-		task.last_completion_date = frappe.db.get_value(
-			"Asset Maintenance Log",
-			{"task": self.task, "docstatus": 1, "maintenance_status": "Completed", "name": ("!=", self.name)},
-			"completion_date",
-			order_by="completion_date desc",
-		)
-		task.next_due_date = self.due_date
-		task.save()
-		frappe.get_doc("Asset Maintenance", self.asset_maintenance).save()
-
-	def drives_task_schedule(self, task) -> bool:
-		if not task.last_completion_date or getdate(task.last_completion_date) != getdate(
-			self.completion_date
-		):
-			return False
-
-		return not frappe.db.exists(
-			"Asset Maintenance Log",
-			{
-				"task": self.task,
-				"docstatus": 1,
-				"maintenance_status": "Completed",
-				"completion_date": self.completion_date,
-				"creation": (">", self.creation),
-			},
-		)
-
 	def update_maintenance_task(self):
 		asset_maintenance_doc = frappe.get_doc("Asset Maintenance Task", self.task)
 		if self.maintenance_status == "Completed":
@@ -192,7 +156,7 @@ def update_asset_maintenance_log_status():
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_maintenance_tasks(doctype, txt, searchfield, start, page_len, filters):
+def get_maintenance_tasks(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	asset_maintenance = filters.get("asset_maintenance")
 	frappe.has_permission("Asset Maintenance", "read", asset_maintenance, throw=True)
 	return frappe.get_all(
