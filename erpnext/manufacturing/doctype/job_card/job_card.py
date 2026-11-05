@@ -2075,7 +2075,8 @@ class JobCard(Document):
 			if kwargs.get("sub_operation"):
 				row.operation = kwargs.get("sub_operation")
 
-			if kwargs.employees[-1].get("employee") == row.employee:
+			# the cycle's qty goes on one row, the latest, as without an end time
+			if row is self.time_logs[-1]:
 				row.completed_qty = kwargs.completed_qty
 				row.process_loss_qty = flt(kwargs.process_loss_qty, row.precision("process_loss_qty"))
 
