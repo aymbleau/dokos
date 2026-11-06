@@ -40,6 +40,7 @@ from erpnext.selling.doctype.customer.customer import (
 	check_credit_limit,
 	is_sales_order_credit_check_bypassed,
 )
+from erpnext.selling.doctype.sales_order.payment_collection import update_sales_order_collection  # @dokos
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
 from erpnext.stock.doctype.item.item import get_item_defaults
 from erpnext.stock.doctype.packed_item.packed_item import make_packing_list

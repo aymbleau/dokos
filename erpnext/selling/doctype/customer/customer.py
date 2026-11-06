@@ -16,7 +16,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.model.naming import set_name_by_naming_series, set_name_from_naming_options
 from frappe.model.utils.rename_doc import update_linked_doctypes
 from frappe.query_builder import Criterion, CustomFunction, Field, functions
-from frappe.query_builder.functions import Coalesce, IfNull, Sum
+from frappe.query_builder.functions import Cast, Coalesce, IfNull, Max, Substring, Sum  # @dokos: customer naming
 from frappe.utils import cint, cstr, flt, fmt_money, get_formatted_email, get_link_to_form, getdate, today
 from frappe.utils.user import get_users_with_role
 
@@ -1002,6 +1002,10 @@ def get_customer_outstanding(customer, company, ignore_outstanding_sales_order=F
 			.where(CostCenter.rgt <= rgt)
 		)
 		gle_query = gle_query.where(GLEntry.cost_center.isin(cost_center_subquery))
+
+	# @dokos: credit checks include the actual ledger balance.
+	gle_res = gle_query.run()
+	outstanding_based_on_gle = flt(gle_res[0][0]) if gle_res and gle_res[0][0] is not None else 0.0
 
 	outstanding_based_on_so = get_sales_order_outstanding(
 		customer, company, delivered_only=ignore_outstanding_sales_order

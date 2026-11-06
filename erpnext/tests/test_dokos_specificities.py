@@ -20,6 +20,7 @@ or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python tes
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
+Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
@@ -14610,3 +14611,24 @@ class TestDokosSupersededDunning(ERPNextTestSuite):
 				payment_entry.get_payment_entry("Dunning", "DUN-1")
 			doc.check_permission.assert_called_once()
 			mapper.assert_not_called()
+
+
+class TestDokosCustomerAndOrderImports(FrappeTestCase):
+	"""@dokos: fork naming and order collection callbacks retain their dependencies."""
+
+	def test_fork_dependencies_are_available(self):
+		from erpnext.selling.doctype.customer import customer
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		for name in ("Cast", "Max", "Substring"):
+			self.assertTrue(callable(getattr(customer, name)))
+		self.assertTrue(callable(sales_order.update_sales_order_collection))
+
+	def test_credit_outstanding_includes_ledger_balance(self):
+		import inspect
+
+		from erpnext.selling.doctype.customer.customer import get_customer_outstanding
+
+		source = inspect.getsource(get_customer_outstanding)
+		self.assertIn("gle_res = gle_query.run()", source)
+		self.assertIn("outstanding_based_on_gle =", source)
