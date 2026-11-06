@@ -1725,6 +1725,7 @@ def get_je_matching_query(
 			Max(jea.party_type).as_("party_type"),
 			Max(je.posting_date).as_("posting_date"),
 			Max(jea.account_currency).as_("currency"),
+			Max(je.unreconciled_amount).as_("unreconciled_amount"),  # @dokos: partial reconciliation balance
 		)
 		.where(je.docstatus == 1)
 		.where(je.voucher_type != "Opening Entry")

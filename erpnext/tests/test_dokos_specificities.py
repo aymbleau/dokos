@@ -225,6 +225,7 @@ Bank statement import (CSV + OFX)
   (TestDokosBankReconciliationStatementSections)
 
 Multi-currency FX convergence port (PR #59144, MR !11964)
+- Journal Entry matches retain the unreconciled balance -> HERE (TestDokosBankReconciliationUnallocatedAmountSign)
 - preview_payment_entry and get_mode_of_payment_fee_account stay whitelisted: the /banking SPA
   (RecordPaymentModalContent) calls both, and the desk Bank Reconciliation page imports the
   second at module level, so dropping them makes that page unimportable

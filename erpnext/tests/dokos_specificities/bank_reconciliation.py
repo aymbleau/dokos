@@ -10,6 +10,7 @@ from unittest.mock import patch
 import frappe
 
 from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+	get_je_matching_query,
 	get_pe_matching_query,
 )
 from erpnext.tests.utils import ERPNextTestSuite
@@ -24,6 +25,22 @@ class TestDokosBankReconciliationUnallocatedAmountSign(ERPNextTestSuite):
 	unallocated_amount. A withdrawal-side Bank Transaction's unallocated_amount can be
 	negative, so a Payment Entry that should exact-match it would compare against a
 	negative literal and never match."""
+
+	def test_journal_match_returns_unreconciled_amount(self):
+		transaction = frappe._dict(withdrawal=0, unallocated_amount=100, reference_number="ref")
+		query = get_je_matching_query(
+			False,
+			transaction,
+			"2026-01-01",
+			"2026-12-31",
+			False,
+			None,
+			None,
+			frappe._dict(bank_account="Bank"),
+		)
+		sql = query.get_sql().lower().replace('"', "").replace("`", "")
+		self.assertIn("max(tabjournal entry.unreconciled_amount)", sql)
+		self.assertIn("party_name", sql)
 
 	def test_amount_equality_uses_absolute_unallocated_amount(self):
 		transaction = frappe._dict(deposit=0.0, reference_number=None, unallocated_amount=-1250.0)
