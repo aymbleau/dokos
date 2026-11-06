@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.custom import ConstantColumn
-from frappe.query_builder.functions import Sum
+from frappe.query_builder.functions import Max, Sum
 from frappe.utils import cint, create_batch, flt, getdate
 
 from erpnext import get_default_cost_center
@@ -1437,6 +1437,7 @@ def get_bt_matching_query(exact_match, transaction):
 			bt.reference_number.as_("reference_no"),
 			bt.date.as_("reference_date"),
 			bt.party,
+			bt.bank_party_name.as_("party_name"),  # @dokos
 			bt.party_type,
 			bt.date.as_("posting_date"),
 			bt.currency,
@@ -1494,6 +1495,7 @@ def get_pe_matching_query(
 			pe.reference_no,
 			pe.reference_date,
 			pe.party,
+			pe.party_name.as_("party_name"),  # @dokos
 			pe.party_type,
 			pe.posting_date,
 			pe.unreconciled_amount,  # @dokos
@@ -1547,13 +1549,16 @@ def get_je_matching_query(
 			Sum(getattr(jea, amount_field)).as_("paid_amount"),
 			ConstantColumn("Journal Entry").as_("doctype"),
 			je.name,
-			je.cheque_no.as_("reference_no"),
-			je.cheque_date.as_("reference_date"),
-			je.pay_to_recd_from.as_("party"),
-			jea.party_type,
-			je.posting_date,
-			jea.account_currency.as_("currency"),
-			je.unreconciled_amount,  # @dokos
+			# non-grouped columns are constant per grouped JE name (party_type/currency come from the
+			# single bank-account line) -> Max() keeps the GROUP BY valid on postgres with the same value
+			Max(je.cheque_no).as_("reference_no"),
+			Max(je.cheque_date).as_("reference_date"),
+			Max(je.pay_to_recd_from).as_("party"),
+			Max(je.pay_to_recd_from).as_("party_name"),  # @dokos
+			Max(jea.party_type).as_("party_type"),
+			Max(je.posting_date).as_("posting_date"),
+			Max(jea.account_currency).as_("currency"),
+			Max(je.unreconciled_amount).as_("unreconciled_amount"),  # @dokos: partial reconciliation balance
 		)
 		.where(je.docstatus == 1)
 		.where(je.voucher_type != "Opening Entry")
@@ -1611,6 +1616,7 @@ def get_si_matching_query(exact_match, currency, common_filters, transaction):
 			sip.reference_no,
 			ConstantColumn("").as_("reference_date"),
 			si.customer.as_("party"),
+			si.customer_name.as_("party_name"),  # @dokos
 			ConstantColumn("Customer").as_("party_type"),
 			si.posting_date,
 			si.currency,
@@ -1652,6 +1658,7 @@ def get_pi_matching_query(exact_match, currency, common_filters):
 			ConstantColumn("").as_("reference_no"),
 			ConstantColumn("").as_("reference_date"),
 			purchase_invoice.supplier.as_("party"),
+			purchase_invoice.supplier_name.as_("party_name"),  # @dokos
 			ConstantColumn("Supplier").as_("party_type"),
 			purchase_invoice.posting_date,
 			purchase_invoice.currency,
