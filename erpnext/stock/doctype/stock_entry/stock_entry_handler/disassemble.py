@@ -566,6 +566,9 @@ class DisassembleStockEntry(BaseStockEntry):
 	def _set_serial_batch_for_disassembly_from_available_materials(self):
 		available_materials = get_available_materials(self.doc.work_order, self.doc)
 		for row in self.doc.items:
+			if row.serial_no or row.batch_no or row.serial_and_batch_bundle:
+				continue
+
 			warehouse = row.s_warehouse or row.t_warehouse
 			materials = available_materials.get((row.item_code, warehouse, None))
 			if materials:
@@ -578,12 +581,16 @@ class DisassembleStockEntry(BaseStockEntry):
 
 	def _collect_available_batches(self, batch_details, transfer_qty):
 		batches, qty = defaultdict(float), transfer_qty
+		precision = frappe.get_precision("Stock Entry Detail", "transfer_qty")
 		for batch_no, batch_qty in batch_details.items():
 			if qty <= 0:
 				break
-			batch_qty = abs(batch_qty)
+			# @dokos: work order disassembly must not return consumed batches or rounding residues.
+			batch_qty = flt(batch_qty, precision)
+			if batch_qty <= 0:
+				continue
 			if batch_qty <= qty:
-				batches[batch_no], qty = batch_qty, qty - batch_qty
+				batches[batch_no], qty = batch_qty, flt(qty - batch_qty, precision)
 			else:
 				batches[batch_no], qty = qty, 0
 		return batches

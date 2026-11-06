@@ -22,6 +22,7 @@ Account rename: preserve root type, title and report number visibility -> HERE (
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
+Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
 
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
@@ -14453,3 +14454,24 @@ class TestDokosPort62742(ERPNextTestSuite):
 			"test_journal_reference_rate_requires_read_permission",
 		):
 			self.assertTrue(hasattr(TestPaymentEntry, name), f"@dokos: {name} was dropped by a port.")
+
+
+class TestDokosDisassemblyPort(FrappeTestCase):
+	"""@dokos: Stock Entry dispatch and disassembly survive upstream ports."""
+
+	def test_purpose_hooks_remain_on_controller(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		self.assertTrue(callable(StockEntry.remove_fg_completed_qty))
+		self.assertTrue(callable(StockEntry.before_submit))
+
+	def test_consumed_batches_and_rounding_residues_are_not_returned(self):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import DisassembleStockEntry
+
+		with patch("frappe.get_precision", return_value=3):
+			batches = DisassembleStockEntry._collect_available_batches(
+				None, {"consumed": -1, "residue": 0.00000001, "available": 2}, 1
+			)
+		self.assertEqual(dict(batches), {"available": 1})
