@@ -439,7 +439,7 @@ class calculate_taxes_and_totals:
 				):
 					# Carry rounding between items with the same taxes, without mixing tax groups.
 					net_total = net_totals.setdefault(
-						tuple(sorted(item_tax_map.items())), frappe._dict(unrounded=0, rounded=0)
+						self._item_tax_group_key(item_tax_map), frappe._dict(unrounded=0, rounded=0)
 					)
 					net_total.unrounded += item._unrounded_net_amount
 					item.net_amount = flt(
@@ -457,6 +457,10 @@ class calculate_taxes_and_totals:
 
 	def _load_item_tax_rate(self, item_tax_rate):
 		return json.loads(item_tax_rate) if item_tax_rate else {}
+
+	def _item_tax_group_key(self, item_tax_map):
+		# @dokos: item tax rates are a list of records, not an upstream account map.
+		return tuple(sorted(json.dumps(row, sort_keys=True) for row in item_tax_map))
 
 	def get_current_tax_fraction(self, tax, item_tax_map, item):
 		"""
@@ -1122,7 +1126,7 @@ class calculate_taxes_and_totals:
 				# calculate item amount after Discount Amount
 				for item in self._items:
 					tax_key = (
-						tuple(sorted(self._load_item_tax_rate(item.item_tax_rate).items()))
+						self._item_tax_group_key(self._load_item_tax_rate(item.item_tax_rate))
 						if use_unrounded_net
 						else None
 					)

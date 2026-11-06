@@ -51,6 +51,7 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
   (NOT ERPNext's {account_head: rate} dict key lookup) in `_get_tax_rate`     -> HERE (TestDokosTaxModel)
 - inclusive tax computed on unrounded net amount to avoid double rounding
   (frappe PR#52512 backport, built on the list[dict] tax map)                 -> HERE (TestDokosTaxModel)
+- inclusive rounding groups list-based item tax records                        -> HERE (TestDokosTaxModel)
 - get_current_tax_fraction and the custom-charge_type resolver branch
   (PR#58161) both resolve their rate through the list[dict] `_get_tax_rate`   -> HERE (TestDokosTaxModel)
 - JS mirror of the list[dict] tax map handling in
@@ -1321,6 +1322,14 @@ class TestDokosTaxModel(FrappeTestCase):
 		inst.doc = frappe._dict(precision=lambda *a, **k: 9)
 		inst.discount_amount_applied = discount_applied
 		return inst
+
+	def test_tax_group_key_accepts_dokos_records(self):
+		calc = self._calc()
+		first = {"account": "VAT", "rate": 20}
+		second = {"account": "Other", "rate": 5}
+		self.assertEqual(calc._item_tax_group_key([first, second]), calc._item_tax_group_key([second, first]))
+		self.assertNotEqual(calc._item_tax_group_key([first]), calc._item_tax_group_key([second]))
+		self.assertEqual(calc._item_tax_group_key({}), calc._item_tax_group_key([]))
 
 	def test_get_tax_rate_reads_dokos_list_dict_item_tax_map(self):
 		"""@dokos: rate is matched by the "account" field of a list[dict] item_tax_map.
