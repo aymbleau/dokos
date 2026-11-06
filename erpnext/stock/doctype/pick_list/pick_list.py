@@ -1029,7 +1029,7 @@ class PickList(TransactionBase):
 			}
 		return product_bundle_qty_map
 
-	def _compute_picked_qty_for_bundle(self, bundle_row, bundle_items, pending_only=False) -> int:
+	def _compute_picked_qty_for_bundle(self, bundle_row, bundle_items: dict[str, float], pending_only=False) -> int:
 		"""Compute how many full bundles can be created from picked (or picked but undelivered) items."""
 		precision = frappe.get_precision("Stock Ledger Entry", "qty_after_transaction")
 		possible_bundles = {}
@@ -1987,7 +1987,8 @@ def add_product_bundles_to_target(
 			continue
 
 		pending_qty = pick_list._compute_picked_qty_for_bundle(
-			so_row, product_bundle_qty_map[value.item_code], pending_only=True
+			# @dokos: multiple bundles can share the same parent item.
+			so_row, product_bundle_qty_map[(value.item_code, value.product_bundle_name)], pending_only=True
 		)
 		if not pending_qty:
 			continue
