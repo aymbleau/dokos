@@ -14567,3 +14567,24 @@ class TestDokosUnallocatedDeductions(FrappeTestCase):
 			get_included_taxes=lambda: 0,
 		)
 		self.assertEqual(PaymentEntry.get_base_unallocated_amount(doc), 35)
+
+
+class TestDokosNewPackingBundleCounts(FrappeTestCase):
+	"""@dokos: mapped packing rows count components in the selected bundle."""
+
+	def test_counts_use_selected_bundle(self):
+		from unittest.mock import patch
+
+		from erpnext.stock.doctype.packed_item import packed_item
+
+		item = frappe._dict(item_code="parent", product_bundle_name="bundle-b")
+		component = frappe._dict(parent_item="parent", item_code="component-b", parent_detail_docname=None)
+		doc = frappe._dict(items=[item], packed_items=[component])
+		doc.is_new = lambda: True
+		with (
+			patch.object(packed_item, "get_cancelled_row_idx", return_value=set()),
+			patch.object(packed_item, "get_product_bundle_items", return_value=[frappe._dict(item_code="component-b")]) as lookup,
+		):
+			result = packed_item.get_indexed_packed_items_table(doc)
+		lookup.assert_called_once_with("parent", product_bundle_name="bundle-b")
+		self.assertEqual(result[("parent", "component-b", None)], [component])

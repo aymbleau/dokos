@@ -6,6 +6,7 @@
 
 import json
 from collections import Counter
+from typing import TYPE_CHECKING  # @dokos: product bundle type guard must be importable
 
 import frappe
 import frappe.defaults
@@ -116,7 +117,7 @@ def make_packing_list(doc):
 				if item_row.get("against_pick_list"):
 					update_packed_item_with_pick_list_info(item_row, pi_row)
 
-				if set_price_from_children:  # create/update bundle item wise price dict
+				if bundle.editable_bundle_item_rates:  # @dokos: rates are configured per bundle
 					update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if parent_items_price:
@@ -180,7 +181,10 @@ def get_indexed_packed_items_table(doc):
 		needed_counts = Counter(
 			(item_row.item_code, bundle_item.item_code, None)
 			for item_row in doc.get("items")
-			for bundle_item in get_product_bundle_items(item_row.item_code)
+			# @dokos: each row may select a different bundle for the same item.
+			for bundle_item in get_product_bundle_items(
+				item_row.item_code, product_bundle_name=item_row.get("product_bundle_name")
+			)
 		)
 		indexed_table = {key: rows for key, rows in indexed_table.items() if len(rows) == needed_counts[key]}
 
