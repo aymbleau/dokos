@@ -685,7 +685,8 @@ def _add_inward_material_qty(item_data, row):
 		item_data.batch_details[row.batch_no] += row.qty
 	elif row.batch_nos:
 		for batch_no, qty in row.batch_nos.items():
-			item_data.batch_details[batch_no] += qty
+			# @dokos: manufacture bundles contain signed outward quantities.
+			item_data.batch_details[batch_no] += abs(qty)
 
 	sn = row.serial_no or row.serial_nos
 	if sn:
@@ -711,7 +712,7 @@ def _deduct_consumed_material(buckets, row):
 	batches = (
 		{row.batch_no: flt(row.qty)}
 		if row.batch_no
-		else {batch_no: -flt(qty) for batch_no, qty in (row.batch_nos or {}).items()}
+		else {batch_no: abs(flt(qty)) for batch_no, qty in (row.batch_nos or {}).items()}
 	)
 	for batch_no, batch_qty in batches.items():
 		_deduct_consumed_batch_qty(buckets, batch_no, batch_qty)

@@ -14475,3 +14475,21 @@ class TestDokosDisassemblyPort(FrappeTestCase):
 				None, {"consumed": -1, "residue": 0.00000001, "available": 2}, 1
 			)
 		self.assertEqual(dict(batches), {"available": 1})
+
+	def test_disassembly_accounts_for_signed_bundle_quantities(self):
+		from collections import defaultdict
+
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import (
+			_add_inward_material_qty,
+			_deduct_consumed_material,
+		)
+
+		bucket = frappe._dict(qty=0, batch_details=defaultdict(float), serial_nos=[])
+		manufacture = frappe._dict(
+			qty=5, batch_no=None, batch_nos={"batch": -5}, serial_no=None, serial_nos=None
+		)
+		returned = frappe._dict(qty=2, batch_no=None, batch_nos={"batch": 2}, serial_no=None, serial_nos=None)
+		_add_inward_material_qty(bucket, manufacture)
+		_deduct_consumed_material([bucket], returned)
+		self.assertEqual(bucket.batch_details["batch"], 3)
+		self.assertEqual(bucket.qty, 3)
