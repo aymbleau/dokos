@@ -7,6 +7,7 @@ from frappe import _
 from frappe.utils.nestedset import NestedSet
 
 from erpnext.accounts.party import validate_party_account_rows
+from erpnext.portal.utils import update_role_for_users  # @dokos: used by update_user_role
 from erpnext.setup.utils import set_root_as_default_parent
 
 
