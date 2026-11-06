@@ -21,6 +21,7 @@ or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python tes
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
+Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
@@ -14587,3 +14588,25 @@ class TestDokosNewPackingBundleCounts(FrappeTestCase):
 			result = packed_item.get_indexed_packed_items_table(doc)
 		lookup.assert_called_once_with("parent", product_bundle_name="bundle-b")
 		self.assertEqual(result[("parent", "component-b", None)], [component])
+
+
+class TestDokosSupersededDunning(ERPNextTestSuite):
+	"""The permission-checked payment wrapper must reject a settled successor."""
+
+	def test_superseded_dunning_is_rejected_before_mapping(self):
+		from unittest.mock import Mock, patch
+
+		from erpnext.accounts.doctype.payment_entry import payment_entry
+
+		doc = Mock()
+		doc.get_settled_successor.return_value = "DUN-2"
+		with (
+			patch.object(frappe, "has_permission"),
+			patch.object(frappe, "get_doc", return_value=doc),
+			patch.object(frappe, "throw", side_effect=ValueError),
+			patch.object(payment_entry, "_get_payment_entry") as mapper,
+		):
+			with self.assertRaises(ValueError):
+				payment_entry.get_payment_entry("Dunning", "DUN-1")
+			doc.check_permission.assert_called_once()
+			mapper.assert_not_called()
