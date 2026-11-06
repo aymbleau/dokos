@@ -62,7 +62,7 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 		)
 
 	def test_every_v16_patch_module_stays_listed(self):
-		"""@dokos: every module under ``erpnext/patches/v16_0/`` must stay listed.
+		"""@dokos: every patch module under ``erpnext/patches/v16_0/`` must stay listed.
 
 		The tail of patches.txt is not always a ``dokos.*`` line: once a port has appended an
 		upstream ``v16_0`` entry there, the *next* port overwrites that one instead. MR !12375
@@ -76,6 +76,15 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 			[],
 			f"v16_0 patch modules exist on disk but are not listed in patches.txt (they will never run): {unlisted}",
 		)
+
+	def test_patch_module_scan_excludes_tests(self):
+		with patch("frappe.get_app_path", return_value="/app/erpnext"), patch(
+			"os.walk",
+			return_value=[
+				("/app/erpnext/patches/v16_0", [], ["__init__.py", "fix_data.py", "test_fix_data.py"])
+			],
+		):
+			self.assertEqual(self._patch_modules_on_disk("v16_0"), {"erpnext.patches.v16_0.fix_data"})
 
 	# @dokos: one-liner ``execute:`` entries have no module on disk, so the two invariants above
 	# cannot see them. Pin the ones a tail-append port already dropped.
@@ -122,7 +131,7 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 		on_disk = set()
 		for dirpath, _dirnames, filenames in os.walk(os.path.join(app_path, "patches", subdir)):
 			for filename in filenames:
-				if not filename.endswith(".py") or filename == "__init__.py":
+				if not filename.endswith(".py") or filename == "__init__.py" or filename.startswith("test_"):
 					continue
 				module_path = os.path.join(dirpath, filename)[: -len(".py")]
 				on_disk.add("erpnext." + os.path.relpath(module_path, app_path).replace(os.sep, "."))
