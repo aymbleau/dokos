@@ -649,11 +649,8 @@ erpnext.patches.v16_0.set_lost_on_in_opportunity
 # @dokos: preserve the print-default migration when appending upstream patches.
 erpnext.patches.v16_0.restore_in_words_print_defaults
 erpnext.patches.v16_0.share_assigned_appointments_with_agents
-<<<<<<< HEAD
 erpnext.patches.v16_0.set_base_change_amount_on_pos_invoices
 erpnext.patches.v16_0.update_operation_status_for_upstream_process_loss
-=======
-erpnext.patches.v16_0.link_receipt_reservations_to_production_plan_rows
-erpnext.patches.v16_0.merge_grey_letter_head_into_company_letter_head
+erpnext.patches.v16_0.drop_item_code_warehouse_posting_datetime_index_from_sabb
+erpnext.patches.v16_0.restore_auto_reconciliation_job
 erpnext.patches.v16_0.set_recalculate_rate_on_subcontracting_return_raw_materials
->>>>>>> 41f62cae1d (Merge pull request #64204 from mihir-kandoi/fix/issue-64186)
