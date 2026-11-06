@@ -19,6 +19,7 @@ Coverage catalog — every identified specificity and where it is guarded.
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
+Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 
@@ -1265,6 +1266,21 @@ from frappe.utils import add_days, nowdate
 
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosPaymentEntryFieldOrder(FrappeTestCase):
+	def test_fields_are_present_once_in_order(self):
+		import json
+		from pathlib import Path
+
+		path = Path(__file__).parents[1] / "accounts/doctype/payment_entry/payment_entry.json"
+		data = json.loads(path.read_text())
+		order = data["field_order"]
+		fields = {field["fieldname"] for field in data["fields"]}
+		self.assertEqual(len(order), len(set(order)))
+		self.assertFalse(set(order) - fields)
+		for name in ("unreconciled_from_amount", "unreconciled_to_amount", "unreconciled_amount"):
+			self.assertIn(name, order)
 
 
 class TestDokosBankTransactionCompatibility(FrappeTestCase):
