@@ -5,6 +5,7 @@ import copy
 import gc
 import gzip
 import json
+from collections import deque
 from heapq import heappop, heappush, nsmallest
 from itertools import count
 
@@ -85,6 +86,9 @@ class RepostQueue:
 
 	def popleft(self):
 		return heappop(self._heap)[-1]
+
+	def first(self):
+		return self._heap[0][-1]
 
 	def peek(self, n):
 		return [entry[-1] for entry in nsmallest(n, self._heap)]
@@ -946,7 +950,7 @@ class update_entries_after:
 			self.raise_exceptions()
 
 	def initialize_reposting(self):
-		self._sles = []
+		self._sles = RepostQueue()
 		self.pending_item_wh = deque(
 			sorted(self.args.get("pending_item_wh") or [], key=lambda d: get_datetime(d.posting_datetime))
 		)
@@ -1047,7 +1051,7 @@ class update_entries_after:
 		while self.pending_item_wh and (
 			not self._sles
 			or get_datetime(self.pending_item_wh[0].posting_datetime)
-			<= get_datetime(self._sles[0].posting_datetime)
+			<= get_datetime(self._sles.first().posting_datetime)
 		):
 			pending = self.pending_item_wh.popleft()
 			item_wh_key = (pending.item_code, pending.warehouse)
@@ -1061,7 +1065,6 @@ class update_entries_after:
 			started = True
 
 		if started:
-			self._sles = deque(self.sort_sles(self._sles))
 			self._sle_batch = {}
 
 	def get_sle_to_repost(self, queued_sle):
