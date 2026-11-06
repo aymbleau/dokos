@@ -24,6 +24,7 @@ Bank Transaction: legacy amounts and status updater survive validation -> HERE (
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
+Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
 
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
@@ -14494,6 +14495,8 @@ class TestDokosDisassemblyPort(FrappeTestCase):
 		_deduct_consumed_material([bucket], returned)
 		self.assertEqual(bucket.batch_details["batch"], 3)
 		self.assertEqual(bucket.qty, 3)
+
+
 class TestDokosPaymentRequestGatewaySelection(FrappeTestCase):
 	"""@dokos: choose the default gateway account and retain its channel."""
 
@@ -14512,3 +14515,34 @@ class TestDokosPaymentRequestGatewaySelection(FrappeTestCase):
 			PaymentRequest.set_gateway_account(doc)
 		doc.db_set.assert_any_call("payment_gateway_account", "default")
 		doc.db_set.assert_any_call("payment_channel", "Phone")
+
+	def test_schedule_rounding_uses_resolved_payment_account(self):
+		from types import SimpleNamespace
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		row = SimpleNamespace(amount=50)
+		doc = SimpleNamespace(
+			payment_reference=[row],
+			grand_total=50,
+			precision=lambda field: 2,
+			get_payment_account=lambda: "gateway-account",
+		)
+		ref_doc = {"order_type": "Sales"}
+		with (
+			patch(
+				"erpnext.accounts.doctype.payment_request.payment_request.get_amount", return_value=49.99
+			) as amount,
+			patch(
+				"erpnext.accounts.doctype.payment_request.payment_request.get_existing_payment_request_amount",
+				return_value=0,
+			),
+			patch(
+				"erpnext.accounts.doctype.payment_request.payment_request.get_payment_schedule_rounding_difference",
+				return_value=0.01,
+			),
+		):
+			PaymentRequest.set_payment_references_within_requestable_amount(doc, ref_doc)
+		amount.assert_called_once_with(ref_doc, "gateway-account")
+		self.assertEqual((row.amount, doc.grand_total), (49.99, 49.99))

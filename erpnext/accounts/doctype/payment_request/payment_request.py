@@ -363,7 +363,8 @@ class PaymentRequest(Document):
 			return
 
 		precision = self.precision("grand_total")
-		requestable_amount = get_amount(ref_doc, self.payment_account) - flt(
+		# @dokos: the gateway or account field supplies the payment account on this branch.
+		requestable_amount = get_amount(ref_doc, self.get_payment_account()) - flt(
 			get_existing_payment_request_amount(ref_doc)
 		)
 		excess = flt(sum(flt(row.amount) for row in self.payment_reference) - requestable_amount, precision)
