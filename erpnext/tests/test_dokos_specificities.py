@@ -19,6 +19,7 @@ Coverage catalog — every identified specificity and where it is guarded.
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
+Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
@@ -14546,3 +14547,23 @@ class TestDokosPaymentRequestGatewaySelection(FrappeTestCase):
 			PaymentRequest.set_payment_references_within_requestable_amount(doc, ref_doc)
 		amount.assert_called_once_with(ref_doc, "gateway-account")
 		self.assertEqual((row.amount, doc.grand_total), (49.99, 49.99))
+
+
+class TestDokosUnallocatedDeductions(FrappeTestCase):
+	"""@dokos: exchange adjustments do not hide real deductions from advances."""
+
+	def test_unallocated_includes_bank_charge_but_not_exchange_adjustment(self):
+		from types import SimpleNamespace
+
+		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+
+		doc = SimpleNamespace(
+			party="customer", payment_type="Receive", base_paid_amount=100,
+			base_total_allocated_amount=60,
+			deductions=[
+				SimpleNamespace(amount=-5, is_exchange_gain_loss=False),
+				SimpleNamespace(amount=-7, is_exchange_gain_loss=True),
+			],
+			get_included_taxes=lambda: 0,
+		)
+		self.assertEqual(PaymentEntry.get_base_unallocated_amount(doc), 35)

@@ -1353,6 +1353,7 @@ class PaymentEntry(AccountsController):
 		if not self.party or self.payment_type == "Internal Transfer":
 			return 0
 
+		# @dokos: real deductions affect unallocated amounts; only exchange gain/loss is excluded.
 		deductions = sum(flt(row.amount) for row in self.deductions if not row.is_exchange_gain_loss)
 		if self.payment_type == "Receive":
 			amount = self.base_paid_amount + deductions - self.base_total_allocated_amount
