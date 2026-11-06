@@ -100461,3 +100461,51 @@ msgstr "La nomenclature {0} est la nomenclature d'une opération dans {1}, qui s
 #: erpnext/manufacturing/doctype/bom_update_tool/bom_update_tool.json:5
 msgid "Replace a BOM everywhere it is used, or update the cost of all BOMs."
 msgstr "Remplacer une nomenclature partout où elle est utilisée, ou mettre à jour le coût de toutes les nomenclatures."
+
+msgid "Add budget"
+msgstr "Ajouter un budget"
+
+msgid "Fiscal year"
+msgstr "Exercice fiscal"
+
+msgid "When spending goes over"
+msgstr "En cas de dépassement des dépenses"
+
+msgid "Stop it"
+msgstr "Arrêter"
+
+msgid "Track only"
+msgstr "Suivre uniquement"
+
+msgid "Check from"
+msgstr "Contrôler à partir de"
+
+msgid "Purchase order"
+msgstr "Commande fournisseur"
+
+msgid "Material request"
+msgstr "Demande de matériel"
+
+msgid "Booking the expense"
+msgstr "Comptabilisation de la dépense"
+
+msgid "The project runs past the last fiscal year set up"
+msgstr "Le projet dépasse le dernier exercice fiscal configuré"
+
+msgid "Day Book"
+msgstr "Livre-journal"
+
+msgid "Voucher No."
+msgstr "Document de référence"
+
+msgid "{0} voucher(s)"
+msgstr "{0} pièce(s)"
+
+msgid "No vouchers in this period"
+msgstr "Aucune pièce sur cette période"
+
+msgid "Particulars"
+msgstr "Libellé"
+
+msgid "Detailed"
+msgstr "Détaillé"
