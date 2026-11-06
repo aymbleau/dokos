@@ -635,6 +635,29 @@ class TestJobCard(ERPNextTestSuite):
 		self.assertEqual(frappe.db.get_value("Stock Entry", draft, "docstatus"), 0)
 		self.assertEqual(get_transfer_preview(job_card=job_card_name)["pending_drafts"], [draft])
 
+	def test_transfer_preview_reads_todays_stock_on_an_old_job_card(self):  # @dokos
+		"""@dokos: the job card date must not become the transfer date, or the preview and the
+		draft Stock Entry read the stock level of that day instead of the current one."""
+		from erpnext.manufacturing.utils import get_transfer_preview
+
+		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
+		self.transfer_material_against = "Job Card"
+		self.source_warehouse = "Stores - _TC"
+
+		job_card_name = frappe.db.get_value("Job Card", {"work_order": self.work_order.name})
+		frappe.db.set_value("Job Card", job_card_name, "posting_date", add_to_date(today(), days=-30))
+		for row in self.work_order.required_items:
+			make_stock_entry(
+				item_code=row.item_code, target=self.source_warehouse, qty=row.required_qty, basic_rate=100
+			)
+
+		preview = get_transfer_preview(job_card=job_card_name)
+		self.assertEqual([row["item_code"] for row in preview["items"] if row["shortfall"] > 0], [])
+
+		draft = frappe.get_doc(make_stock_entry_from_jc(job_card_name))
+		self.assertEqual(str(draft.posting_date), today())
+		self.assertTrue(all(flt(row.actual_qty) > 0 for row in draft.items))
+
 	def _job_card_with_closed_time_log(self, minutes, hours_ago=5):  # @dokos
 		job_card = frappe.get_doc("Job Card", {"work_order": self.work_order.name})
 		if minutes:
