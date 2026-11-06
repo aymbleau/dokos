@@ -246,6 +246,7 @@ Manufacturing
 
 Stock / product bundle
 - is_product_bundle supports product_bundle_name            -> HERE (TestDokosProductBundle)
+- Pick List maps pending quantities using each bundle's identity -> HERE (TestDokosPickListPendingBundles)
 - Sales Order -> Purchase Order / Material Request mappers pass the row's product_bundle_name
   to is_product_bundle (dropped by -Xtheirs in the port of PR#62088, !13698)
                                                             -> HERE (TestDokosProductBundle)
@@ -1325,6 +1326,47 @@ class TestDokosBankTransactionCompatibility(FrappeTestCase):
 		from erpnext.controllers.status_updater import StatusUpdater
 
 		self.assertIs(BankTransaction.set_status, StatusUpdater.set_status)
+
+
+class TestDokosPickListPendingBundles(FrappeTestCase):
+	"""@dokos: bundles sharing a parent item retain distinct component quantities."""
+
+	def test_mapping_uses_bundle_identity_and_pending_quantity(self):
+		from erpnext.stock.doctype.pick_list.pick_list import PickList, add_product_bundles_to_target
+
+		row = types.SimpleNamespace
+		bundles = {
+			"row-a": row(item_code="parent", product_bundle_name="bundle-a"),
+			"row-b": row(item_code="parent", product_bundle_name="bundle-b"),
+		}
+		pick_list = row(
+			name="PICK-1",
+			locations=[
+				row(sales_order_item="row-a", product_bundle_item="row-a", item_code="component", picked_qty=10, delivered_qty=4),
+				row(sales_order_item="row-b", product_bundle_item="row-b", item_code="component", picked_qty=12, delivered_qty=3),
+			],
+			_get_product_bundles=lambda: bundles,
+			_get_product_bundle_qty_map=lambda values: {
+				("parent", "bundle-a"): {"component": 2},
+				("parent", "bundle-b"): {"component": 3},
+			},
+		)
+		pick_list._compute_picked_qty_for_bundle = lambda *args, **kwargs: PickList._compute_picked_qty_for_bundle(
+			pick_list, *args, **kwargs
+		)
+		mapped = []
+		with (
+			patch("frappe.get_doc", side_effect=lambda doctype, name: row(parent="SO", name=name)),
+			patch("frappe.get_precision", return_value=6),
+			patch("erpnext.stock.doctype.pick_list.pick_list.flt", side_effect=lambda value, *args: float(value or 0)),
+			patch("erpnext.stock.doctype.pick_list.pick_list.map_child_doc", side_effect=lambda *args: row()),
+			patch(
+				"erpnext.stock.doctype.pick_list.pick_list.update_child_item",
+				side_effect=lambda src, dst, doc: mapped.append((src.name, dst.qty)),
+			),
+		):
+			add_product_bundles_to_target(pick_list, row(), {}, "SO")
+		self.assertEqual(mapped, [("row-a", 3), ("row-b", 3)])
 
 
 class TestDokosTaxModel(FrappeTestCase):
