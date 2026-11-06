@@ -84,14 +84,16 @@ class BankTransaction(StatusUpdater):
 		self.db_set("status", "Cancelled")
 
 	def validate(self):
-		# @dokos: Keep for backward compatibility
+		# @dokos: legacy feeds still send deposit/withdrawal instead of credit/debit.
 		if not (self.debit or self.credit) and (self.deposit or self.withdrawal):
 			self.credit = self.deposit
 			self.debit = self.withdrawal
 		else:
 			self.deposit = self.credit
 			self.withdrawal = self.debit
-
+		# @dokos: Pending identifies an unbooked bank-feed operation, not a draft.
+		if self.docstatus.is_draft() and self.status in ("Cancelled", "Reconciled", "Closed"):
+			self.status = "Unreconciled"
 		self.validate_included_fee()
 		self.validate_duplicate_references()
 		self.validate_currency()

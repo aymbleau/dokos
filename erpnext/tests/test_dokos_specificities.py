@@ -19,6 +19,7 @@ Coverage catalog — every identified specificity and where it is guarded.
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
+Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
@@ -1264,6 +1265,49 @@ from frappe.utils import add_days, nowdate
 
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosBankTransactionCompatibility(FrappeTestCase):
+	"""@dokos: retain legacy feed amounts and the inherited status updater."""
+
+	def test_legacy_amounts_are_synchronised(self):
+		from frappe.model.docstatus import DocStatus
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		for values, expected in [((0, 0, 42, 0), (42, 0)), ((12, 3, 0, 0), (12, 3))]:
+			with self.subTest(values=values):
+				credit, debit, deposit, withdrawal = values
+				doc = types.SimpleNamespace(
+					credit=credit, debit=debit, deposit=deposit, withdrawal=withdrawal,
+					docstatus=DocStatus(0), status="Cancelled",
+					validate_included_fee=lambda: None, validate_duplicate_references=lambda: None,
+					validate_currency=lambda: None, validate_pending_is_not_reconciled=lambda: None,
+				)
+				BankTransaction.validate(doc)
+				self.assertEqual((doc.credit, doc.debit), expected)
+				self.assertEqual((doc.deposit, doc.withdrawal), expected)
+				self.assertEqual(doc.status, "Unreconciled")
+
+	def test_draft_validation_preserves_bank_feed_status(self):
+		from frappe.model.docstatus import DocStatus
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		for status in ("Pending", "Unreconciled"):
+			with self.subTest(status=status):
+				doc = types.SimpleNamespace(
+					credit=100, debit=0, deposit=100, withdrawal=0,
+					docstatus=DocStatus(0), status=status,
+					validate_included_fee=lambda: None, validate_duplicate_references=lambda: None,
+					validate_currency=lambda: None, validate_pending_is_not_reconciled=lambda: None,
+				)
+				BankTransaction.validate(doc)
+				self.assertEqual(doc.status, status)
+
+	def test_status_updater_is_not_shadowed(self):
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+		from erpnext.controllers.status_updater import StatusUpdater
+
+		self.assertIs(BankTransaction.set_status, StatusUpdater.set_status)
 
 
 class TestDokosTaxModel(FrappeTestCase):
