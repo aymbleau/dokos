@@ -122,6 +122,7 @@ class TestProcurementTracker(ERPNextTestSuite):
 		for qty in (4, 3):
 			invoice = make_purchase_invoice(po.name)
 			invoice.items[0].qty = qty
+			invoice.due_date = invoice.posting_date
 			invoice.submit()
 
 		row = next(row for row in self.run_report() if row.get("purchase_order") == po.name)
@@ -131,8 +132,11 @@ class TestProcurementTracker(ERPNextTestSuite):
 		po = create_purchase_order(qty=10, rate=90)
 		invoice = make_purchase_invoice(po.name)
 		invoice.items[0].qty = 4
+		invoice.due_date = invoice.posting_date
 		invoice.submit()
-		make_debit_note(invoice.name).submit()
+		return_invoice = make_debit_note(invoice.name)
+		return_invoice.due_date = return_invoice.posting_date
+		return_invoice.submit()
 
 		row = next(row for row in self.run_report() if row.get("purchase_order") == po.name)
 		self.assertEqual(row["actual_cost"], 0)
@@ -153,7 +157,9 @@ class TestProcurementTracker(ERPNextTestSuite):
 	def test_billed_receipt_keeps_actual_delivery_date(self):
 		po = create_purchase_order(qty=10)
 		receipt = create_pr_against_po(po.name, received_qty=5)
-		make_invoice_from_receipt(receipt.name).submit()
+		invoice = make_invoice_from_receipt(receipt.name)
+		invoice.due_date = invoice.posting_date
+		invoice.submit()
 
 		row = next(row for row in self.run_report() if row.get("purchase_order") == po.name)
 		self.assertEqual(row["actual_delivery_date"], getdate(receipt.posting_date))
@@ -205,7 +211,9 @@ class TestProcurementTracker(ERPNextTestSuite):
 	def test_completed_and_closed_orders_are_shown_on_request(self):
 		completed = create_purchase_order(qty=10)
 		create_pr_against_po(completed.name, received_qty=10)
-		make_purchase_invoice(completed.name).submit()
+		invoice = make_purchase_invoice(completed.name)
+		invoice.due_date = invoice.posting_date
+		invoice.submit()
 		closed = create_purchase_order()
 		closed.update_status("Closed")
 
