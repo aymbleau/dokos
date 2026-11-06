@@ -167,6 +167,7 @@ class PaymentRequest(Document):
 		self.validate_party(ref_doc)
 		self.validate_bank_account()
 		self.validate_print_format()
+		self.set_payment_references_within_requestable_amount(ref_doc)
 		self.validate_against_payment_reference()
 		self.validate_payment_request_amount(ref_doc)
 		if self.payment_request_type == "Inward":
@@ -357,6 +358,24 @@ class PaymentRequest(Document):
 					)
 				)
 
+	def set_payment_references_within_requestable_amount(self, ref_doc):
+		if not self.payment_reference or ref_doc.get("order_type") == "Shopping Cart":
+			return
+
+		precision = self.precision("grand_total")
+		# @dokos: the gateway or account field supplies the payment account on this branch.
+		requestable_amount = get_amount(ref_doc, self.get_payment_account()) - flt(
+			get_existing_payment_request_amount(ref_doc)
+		)
+		excess = flt(sum(flt(row.amount) for row in self.payment_reference) - requestable_amount, precision)
+		if excess <= 0 or excess > get_payment_schedule_rounding_difference(ref_doc):
+			return
+
+		last_reference = self.payment_reference[-1]
+		last_reference.amount = flt(last_reference.amount - excess, precision)
+		self.grand_total = flt(self.grand_total - excess, precision)
+
+	# @dokos: gateway selection uses the configured default and payment channel.
 	def set_gateway_account(self):
 		accounts = frappe.get_all(
 			"Payment Gateway Account",
@@ -1787,6 +1806,18 @@ def set_payment_references(payment_schedules):
 		)
 
 	return payment_reference
+
+
+def get_payment_schedule_rounding_difference(ref_doc):
+	if not ref_doc.get("payment_schedule"):
+		return 0
+
+	precision = ref_doc.precision("grand_total")
+	schedule_total = sum(flt(row.payment_amount, precision) for row in ref_doc.payment_schedule)
+	rounding_limit = len(ref_doc.payment_schedule) * 0.5 / 10**precision
+	return flt(
+		min(schedule_total - ref_doc.get_payment_schedule_grand_totals()[0], rounding_limit), precision
+	)
 
 
 def get_existing_payment_entry(ref_docname):
