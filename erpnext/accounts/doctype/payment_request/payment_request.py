@@ -994,35 +994,18 @@ class PaymentRequest(Document):
 			or get_account_currency(party_account)
 		)
 
-		party_amount = bank_amount = self.outstanding_amount
-
-		# @dokos
-		mode_of_payment_defaults = self.get_mode_of_payment_defaults(ref_doc.company) or dict()
-
-		# @dokos: v2 gateways book gross into a clearing account and settle fees/VAT at payout
-		# (see payments.payouts). So we do NOT fetch gateway fees synchronously here (an unreliable
-		# blocking call made before the payout exists) nor deduct them from the paid amount; with
-		# fee_amount left unset, get_total_fees() returns 0 and the fee blocks below are no-ops.
-		is_v2_payment_gateway = _is_v2_gateway(self.payment_gateway)
-		if not is_v2_payment_gateway:
-			self.get_payment_gateway_fees(reference_no)
-		total_fees = self.get_total_fees(mode_of_payment_defaults)
-		# @dokos
-
+		bank_amount = None
 		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
 			exchange_rate = ref_doc.get("conversion_rate")
-			bank_amount = (
-				flt(self.outstanding_amount / exchange_rate, self.precision("grand_total")) - total_fees
-			)  # @dokos
+			# Keep the request-currency amount based on the rate used for the reference document.
+			bank_amount = flt(self.outstanding_amount / exchange_rate, self.precision("grand_total"))
 
-		# outstanding amount is already in Part's account currency
-		payment_entry: PaymentEntry = _get_payment_entry(
-			settlement_doctype,
-			settlement_name,
-			party_amount=party_amount,
-			bank_account=(mode_of_payment_defaults.get("clearing_account") if is_v2_payment_gateway else None)
-			or mode_of_payment_defaults.get("default_account")
-			or self.get_payment_account(),  # type: ignore  # @dokos: v2 books gross into the clearing account
+		# The Payment Request outstanding amount is in the party account currency.
+		payment_entry = get_payment_entry(
+			self.reference_doctype,
+			self.reference_name,
+			party_amount=self.outstanding_amount,
+			bank_account=self.payment_account,
 			bank_amount=bank_amount,
 			created_from_payment_request=True,
 			# @dokos: nothing is left to settle on the billed order, so the entry is built from it
