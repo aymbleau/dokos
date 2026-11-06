@@ -620,6 +620,7 @@ Purchasing tabs those very checkboxes gate; Dokos keeps them in the first tab)
 
 patches.txt tail (dokos-only entries live on the last lines, where every port appends its own)
 - erpnext.patches.v16_0.drop_orphan_banking_sidebar stays listed            -> HERE (TestDokosPatchesTxtIntegrity)
+- erpnext.patches.v16_0.restore_in_words_print_defaults stays listed       -> HERE (TestDokosPatchesTxtIntegrity)
 - erpnext.patches.dokos.v5_0.cleanup_venue_leftovers stays listed           -> HERE (TestDokosPatchesTxtIntegrity)
 - erpnext.patches.dokos.v5_0.cleanup_legacy_workspace_sidebars stays listed -> HERE (TestDokosPatchesTxtIntegrity)
 - every erpnext/patches/dokos/** module on disk has a patches.txt entry
@@ -5943,6 +5944,12 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 	below are the historical record of the entries that were actually clobbered;
 	``test_every_dokos_patch_module_is_registered`` is what makes adding a new one unnecessary.
 	Same clobber pattern as project_upstream_port_doctype_clobber."""
+
+	def test_in_words_print_defaults_patch_still_listed(self):
+		from pathlib import Path
+
+		patches = Path(frappe.get_app_path("erpnext"), "patches.txt").read_text().splitlines()
+		self.assertIn("erpnext.patches.v16_0.restore_in_words_print_defaults", patches)
 
 	def test_every_patch_entry_resolves_to_a_module(self):
 		# mode A: a patches.txt line with no module file = ModuleNotFoundError on migrate.
