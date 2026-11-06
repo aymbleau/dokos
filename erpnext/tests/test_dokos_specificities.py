@@ -23,6 +23,7 @@ Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPa
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
+Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
@@ -14493,3 +14494,21 @@ class TestDokosDisassemblyPort(FrappeTestCase):
 		_deduct_consumed_material([bucket], returned)
 		self.assertEqual(bucket.batch_details["batch"], 3)
 		self.assertEqual(bucket.qty, 3)
+class TestDokosPaymentRequestGatewaySelection(FrappeTestCase):
+	"""@dokos: choose the default gateway account and retain its channel."""
+
+	def test_default_gateway_account_and_channel(self):
+		from types import SimpleNamespace
+		from unittest.mock import Mock, patch
+
+		from erpnext.accounts.doctype.payment_request.payment_request import PaymentRequest
+
+		doc = SimpleNamespace(payment_gateway="Gateway", currency="EUR", db_set=Mock())
+		accounts = [
+			{"name": "other", "is_default": 0, "payment_channel": "Email"},
+			{"name": "default", "is_default": 1, "payment_channel": "Phone"},
+		]
+		with patch("frappe.get_all", return_value=accounts):
+			PaymentRequest.set_gateway_account(doc)
+		doc.db_set.assert_any_call("payment_gateway_account", "default")
+		doc.db_set.assert_any_call("payment_channel", "Phone")

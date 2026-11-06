@@ -374,30 +374,13 @@ class PaymentRequest(Document):
 		last_reference.amount = flt(last_reference.amount - excess, precision)
 		self.grand_total = flt(self.grand_total - excess, precision)
 
-	def validate_currency(self):
-		ref_doc = frappe.get_doc(self.reference_doctype, self.reference_name)
-		if self.payment_account and ref_doc.currency != frappe.get_cached_value(
-			"Account", self.payment_account, "account_currency"
-		):
-			frappe.throw(_("Transaction currency must be same as Payment Gateway currency"))
-
-	def validate_subscription_details(self):
-		if self.is_a_subscription:
-			amount = 0
-			for subscription_plan in self.subscription_plans:
-				payment_gateway = frappe.db.get_value(
-					"Subscription Plan", subscription_plan.plan, "payment_gateway"
-				)
-				if payment_gateway != self.payment_gateway_account:
-					frappe.throw(
-						_(
-							"The payment gateway account in plan {0} is different from the payment gateway account in this payment request"
-						).format(subscription_plan.name)
-					)
-
-				rate = get_plan_rate(subscription_plan.plan, quantity=subscription_plan.qty)
-
-				amount += rate
+	# @dokos: gateway selection uses the configured default and payment channel.
+	def set_gateway_account(self):
+		accounts = frappe.get_all(
+			"Payment Gateway Account",
+			filters={"payment_gateway": self.payment_gateway, "currency": self.currency},
+			fields=["name", "is_default", "payment_channel"],
+		)
 
 		default_accounts = [x for x in accounts if x["is_default"]]
 		if default_accounts:
