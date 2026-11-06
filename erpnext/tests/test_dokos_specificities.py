@@ -456,6 +456,7 @@ Forecast providers over existing documents (MR !11735 backported as !11819)
                                                                               -> HERE (TestDokosRecurringPatterns)
 
 Bank reconciliation: multi-currency payment entries (erpnext/accounts/doctype/bank_reconciliation_tool)
+- Journal Entry matches expose unreconciled_amount alongside the party name -> HERE (TestDokosJournalEntryReconciliation)
 - create_payment_entry_and_reconcile() only *resets the rates* (reset_multicurrency_exchange_rates)
   and never re-derives one amount from the other: the /banking modal owns both sides and may send
   non-FX `deductions` (bank charges). Upstream's set_multi_currency_amounts() (PR#59144) belongs to
@@ -7520,6 +7521,24 @@ class TestDokosShippingRuleValidation(ERPNextTestSuite):
 # module level by accounts/page/bank_reconciliation, so dropping it makes the page
 # unimportable. See dokos/dokos!11965.
 # ---------------------------------------------------------------------------
+
+
+class TestDokosJournalEntryReconciliation(ERPNextTestSuite):
+	"""@dokos: journal matches retain the outstanding amount in their result."""
+
+	def test_journal_entry_query_selects_unreconciled_amount(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			get_je_matching_query,
+		)
+
+		transaction = frappe._dict(withdrawal=0, unallocated_amount=100, reference_number="ref")
+		query = get_je_matching_query(
+			False, transaction, "2026-01-01", "2026-12-31", False, None, None,
+			frappe._dict(bank_account="Bank"),
+		)
+		sql = str(query).lower().replace('"', "").replace("`", "")
+		self.assertIn("max(tabjournal entry.unreconciled_amount)", sql)
+		self.assertIn("party_name", sql)
 
 
 class TestDokosBankReconciliationMultiCurrency(ERPNextTestSuite):

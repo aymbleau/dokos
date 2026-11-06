@@ -8,7 +8,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 from frappe.query_builder.custom import ConstantColumn
-from frappe.query_builder.functions import Sum
+from frappe.query_builder.functions import Max, Sum
 from frappe.utils import cint, create_batch, flt, getdate
 
 from erpnext import get_default_cost_center
@@ -1558,6 +1558,7 @@ def get_je_matching_query(
 			Max(jea.party_type).as_("party_type"),
 			Max(je.posting_date).as_("posting_date"),
 			Max(jea.account_currency).as_("currency"),
+			Max(je.unreconciled_amount).as_("unreconciled_amount"),  # @dokos: partial reconciliation balance
 		)
 		.where(je.docstatus == 1)
 		.where(je.voucher_type != "Opening Entry")
