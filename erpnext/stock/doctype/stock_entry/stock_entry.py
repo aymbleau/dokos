@@ -1605,10 +1605,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 					pluck="job_card",
 				)
 			)
-		if self.purchase_order:
-			job_cards.update(
-				frappe.get_all(
-					"Purchase Order Item", filters={"parent": self.purchase_order}, pluck="job_card"
+			if entry.valuation_type == "Manual":
+				entry.manual_rate = (
+					flt(bom_row.base_cost) / flt(bom_row.stock_qty) if flt(bom_row.get("stock_qty")) else 0
 				)
 			)
 
@@ -1625,34 +1624,12 @@ class StockEntry(StockController, SubcontractingInwardController):
 			if not work_order:
 				continue
 
-			if frappe.get_cached_value("Work Order", work_order, "reserve_stock"):
-				reserved_work_orders.append(work_order)
-
-		return reserved_work_orders
-
-	@frappe.whitelist()
-	def reserve_stock_for_subcontracting(self):
-		if self.purpose == "Send to Subcontractor" and frappe.get_value(
-			"Subcontracting Order", self.subcontracting_order, "reserve_stock"
-		):
-			items = {}
-			for item in self.items:
-				if item.sco_rm_detail in items:
-					items[item.sco_rm_detail].qty_to_reserve += item.transfer_qty
-					items[item.sco_rm_detail].serial_and_batch_bundles.append(item.serial_and_batch_bundle)
-				else:
-					items[item.sco_rm_detail] = frappe._dict(
-						{
-							"name": item.sco_rm_detail,
-							"qty_to_reserve": item.transfer_qty,
-							"warehouse": item.t_warehouse,
-							"reference_voucher_detail_no": item.name,
-							"serial_and_batch_bundles": [item.serial_and_batch_bundle],
-						}
-					)
-
-			frappe.get_doc("Subcontracting Order", self.subcontracting_order).make_raw_material_reservations(
-				items=items.values(), stock_entry=self.name
+		return {
+			row.name: row
+			for row in frappe.get_all(
+				"BOM Secondary Item",
+				filters={"name": ("in", names)},
+				fields=["name", "valuation_type", "base_cost", "stock_qty"],
 			)
 
 	def cancel_stock_reserve_for_wip_and_fg(self):
