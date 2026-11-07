@@ -19,7 +19,7 @@ def get(
 	chart_name: str | None = None,
 	chart: str | None = None,
 	no_cache: str | None = None,
-	filters: str | None = None,
+	filters: str | dict | None = None,
 	from_date: str | None = None,
 	to_date: str | None = None,
 	timespan: str | None = None,
