@@ -1635,15 +1635,22 @@ class TestTaxWithholdingCategory(ERPNextTestSuite):
 			limit=50000,
 		)
 
-		pi1 = create_purchase_invoice(supplier="Test LDC Supplier", rate=35000)
+		posting_date = today()
+		pi1 = create_purchase_invoice(
+			supplier="Test LDC Supplier", rate=35000, posting_date=posting_date, set_posting_time=1
+		)
 		pi1.submit()
 		self.assertEqual(pi1.taxes[0].tax_amount, 700)
 
-		pi2 = create_purchase_invoice(supplier="Test LDC Supplier", rate=35000)
+		pi2 = create_purchase_invoice(
+			supplier="Test LDC Supplier", rate=35000, posting_date=posting_date, set_posting_time=1
+		)
 		pi2.submit()
 		self.assertEqual(pi2.taxes[0].tax_amount, 2300)
 
-		pi3 = create_purchase_invoice(supplier="Test LDC Supplier", rate=35000)
+		pi3 = create_purchase_invoice(
+			supplier="Test LDC Supplier", rate=35000, posting_date=posting_date, set_posting_time=1
+		)
 		pi3.submit()
 		self.assertEqual(pi3.taxes[0].tax_amount, 3500)
 
