@@ -40,6 +40,21 @@ class TestDokosMRPCoverage(ERPNextTestSuite):
 			)
 		)
 
+	def test_other_items_regression_test_is_discoverable(self):
+		from erpnext.manufacturing.report.material_requirements_planning_report.test_material_requirements_planning_report import (
+			TestMaterialRequirementsPlanningReport,
+		)
+
+		self.assertTrue(
+			callable(
+				getattr(
+					TestMaterialRequirementsPlanningReport,
+					"test_sales_orders_of_other_items_are_left_out_when_no_mps_row_is_in_range",
+					None,
+				)
+			)
+		)
+
 
 class TestDokosBOMProductionMatching(ERPNextTestSuite):
 	def test_production_bom_matching_preserves_item_case_for_lookup(self):
