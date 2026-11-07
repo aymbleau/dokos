@@ -15,6 +15,17 @@ from erpnext.tests.dokos_specificities._helpers import _ensure_item
 from erpnext.tests.utils import ERPNextTestSuite
 
 
+class TestDokosPutawayCoverage(ERPNextTestSuite):
+	def test_warehouse_capacity_regression_tests_are_discoverable(self):
+		from erpnext.stock.doctype.putaway_rule.test_putaway_rule import TestPutawayRule
+
+		for name in (
+			"test_warehouse_capacity_dashboard_sorts_before_paging",
+			"test_warehouse_capacity_dashboard_permissions",
+		):
+			self.assertTrue(callable(getattr(TestPutawayRule, name, None)), name)
+
+
 class TestDokosProductBundle(ERPNextTestSuite):
 	@staticmethod
 	def _make_bundle_version(bundle_item, component, qty=1):

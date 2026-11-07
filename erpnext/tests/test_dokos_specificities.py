@@ -29,6 +29,7 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 
 - Disabled Sales Partner link search and publication tests -> HERE (TestDokosSalesPartnerCoverage)
 - MRP MPS-item-in-BOM regression test survives ports -> HERE (TestDokosMRPCoverage)
+- Warehouse capacity dashboard regression tests -> HERE (TestDokosPutawayCoverage)
 
 Accounting / GL
 - French VAT-on-payments setup templates and Egypt VAT rate -> HERE (TestDokosFranceRegional)
@@ -1639,6 +1640,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosPerpetualInventoryDefault,
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
+	TestDokosPutawayCoverage,
 	TestDokosStockBalanceForPermissionSplit,
 	TestDokosStockEntryGetItemsFromWarehouse,
 	TestDokosStockEntryQualityInspection,
