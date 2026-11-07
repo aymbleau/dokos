@@ -22,6 +22,7 @@ Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependenci
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
+Payment Entry: clear stale company bank account when ledger account has no match -> inline // @dokos in accounts/doctype/payment_entry/payment_entry.js
 Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
