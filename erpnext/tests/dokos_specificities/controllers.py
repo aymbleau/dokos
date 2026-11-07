@@ -13,6 +13,17 @@ from erpnext.tests.dokos_specificities._helpers import _ensure_item
 from erpnext.tests.utils import ERPNextTestSuite
 
 
+class TestDokosSalesPartnerCoverage(ERPNextTestSuite):
+	def test_disabled_partner_regression_tests_are_discoverable(self):
+		from erpnext.setup.doctype.sales_partner.test_sales_partner import TestSalesPartner
+
+		for name in (
+			"test_disabled_partner_is_hidden_from_link_search",
+			"test_disabling_unpublishes_partner",
+		):
+			self.assertTrue(callable(getattr(TestSalesPartner, name, None)), name)
+
+
 class TestDokosPortalRoleMessageTranslation(ERPNextTestSuite):
 	"""@dokos: the portal-user role-add alerts in website_list_for_contact must keep the
 	role name wrapped in ``_()``. Role names are translatable labels, not runtime-built
