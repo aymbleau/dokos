@@ -569,7 +569,8 @@ class DisassembleStockEntry(BaseStockEntry):
 			if row.serial_no or row.batch_no or row.serial_and_batch_bundle:
 				continue
 
-			warehouse = row.s_warehouse or row.t_warehouse
+			# @dokos: disassembly runs in this handler, not the upstream controller.
+			warehouse = None if row.t_warehouse else row.s_warehouse
 			materials = available_materials.get((row.item_code, warehouse, None))
 			if materials:
 				self._apply_available_material_bundle(row, materials)
@@ -658,7 +659,8 @@ def get_available_materials(work_order, stock_entry_doc=None) -> dict:
 
 def _get_material_key(row, is_disassemble):
 	if is_disassemble:
-		return (row.item_code, row.s_warehouse or row.warehouse)
+		is_component = bool(row.s_warehouse) if row.purpose == "Manufacture" else not row.s_warehouse
+		return (row.item_code, None if is_component else (row.s_warehouse or row.warehouse))
 	if row.purpose != "Material Transfer for Manufacture" or row.is_return:
 		return (row.item_code, row.s_warehouse)
 	return (row.item_code, row.warehouse)
@@ -776,7 +778,8 @@ def _build_stock_entry_base_query(se, sed, work_order):
 			sed.item_name,
 			sed.original_item,
 			sed.item_code,
-			sed.qty,
+			# @dokos: serial and batch quantities are in stock UOM, not the row's UOM.
+			sed.transfer_qty.as_("qty"),
 			sed.t_warehouse.as_("warehouse"),
 			sed.s_warehouse.as_("s_warehouse"),
 			sed.description,
