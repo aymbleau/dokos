@@ -54,6 +54,7 @@ skip_namespaces = [
 
 [tool.bench.frappe-dependencies]
 frappe = ">=16.55.0,<17.0.0"
+payments = ">=3.0.0,<4.0.0" # @dokos: required by Dokos payment integrations
 
 [tool.bench.assets]
 build_dir = "./banking"

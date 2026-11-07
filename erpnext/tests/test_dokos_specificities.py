@@ -18,6 +18,8 @@ Coverage catalog — every identified specificity and where it is guarded.
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
+Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
+
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
@@ -1263,6 +1265,7 @@ import inspect
 import json
 import re
 import textwrap
+import tomllib
 import types
 import typing
 from pathlib import Path
@@ -1274,6 +1277,16 @@ from frappe.utils import add_days, nowdate
 
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosBenchDependencies(FrappeTestCase):
+	"""@dokos: Payments must be installed alongside ERPNext."""
+
+	def test_payments_dependency_is_declared(self):
+		project_file = Path(__file__).resolve().parents[2] / "pyproject.toml"
+		with project_file.open("rb") as file:
+			dependencies = tomllib.load(file)["tool"]["bench"]["frappe-dependencies"]
+		self.assertEqual(dependencies.get("payments"), ">=3.0.0,<4.0.0")
 
 
 class TestDokosPaymentEntryFieldOrder(FrappeTestCase):
