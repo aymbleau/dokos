@@ -504,6 +504,8 @@ class DisassembleStockEntry(BaseStockEntry):
 				(SE.source_stock_entry == self.doc.source_stock_entry)
 				& (SE.purpose == "Disassemble")
 				& (SE.docstatus == 1)
+				# @dokos: submission already marks this entry submitted before the handler runs.
+				& (SE.name != self.doc.name)
 			)
 			.run(as_dict=True)
 		)
