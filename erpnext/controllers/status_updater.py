@@ -34,6 +34,9 @@ status_map = {
 		["Subscriber", "has_active_subscription"],
 	],
 	"Opportunity": [
+		# @dokos: catch-all - a status no rule backs any more (e.g. Converted after its quotation
+		# is cancelled) falls back to Open instead of staying stale (18b0b5697c0)
+		["Open", None],
 		["Open", "eval:self.status=='Quotation'"],
 		["Lost", "eval:self.status=='Lost'"],
 		["Lost", "has_lost_quotation"],
@@ -46,18 +49,6 @@ status_map = {
 		["Open", "eval:self.docstatus==1"],
 		["Lost", "eval:self.status=='Lost'"],
 		["Expired", "eval:self.docstatus==1 and getdate(self.valid_till) < getdate(nowdate())"],
-		["Partially Ordered", "is_partially_ordered"],
-		["Ordered", "is_fully_ordered"],
-		["Cancelled", "eval:self.docstatus==2"],
-	],
-	"Supplier Quotation": [
-		["Draft", None],
-		["Submitted", "eval:self.docstatus==1"],
-		[
-			"Expired",
-			"eval:self.docstatus==1 and self.valid_till and getdate(self.valid_till) < getdate(nowdate())",
-		],
-		["Stopped", "eval:self.status=='Stopped'"],
 		["Partially Ordered", "is_partially_ordered"],
 		["Ordered", "is_fully_ordered"],
 		["Cancelled", "eval:self.docstatus==2"],

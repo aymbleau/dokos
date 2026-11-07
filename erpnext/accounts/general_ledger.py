@@ -485,6 +485,17 @@ def validate_unique_accounting_journal(gl_map):
 	for entry in gl_map:
 		accounting_journals.add(entry.get("accounting_journal") or "")
 
+	if len(accounting_journals) > 1:
+		frappe.throw(
+			_("Multiple accounting journals found in the same transaction: {0}").format(
+				", ".join(sorted(accounting_journals))
+			)
+		)
+
+
+def get_accounting_number(doc: dict) -> str:
+	return make_autoname(_("AEN-.fiscal_year.-.#########"), "GL Entry", doc)
+
 
 def make_entry(args, adv_adj, update_outstanding, from_repost=False, *, from_reversal=False):
 	gle = frappe.new_doc("GL Entry")
@@ -962,6 +973,16 @@ def make_reverse_gl_entries(
 				new_gle["posting_date"] = posting_date or frappe.form_dict.get("posting_date") or getdate()
 			elif posting_date:
 				new_gle["posting_date"] = posting_date
+
+			# @dokos: the reversal was never declared, so it must not inherit the original's
+			# vat_declaration stamp (deepcopy would carry it over and hide the reversal from
+			# the next declaration). When an Accounts Manager forced the cancellation of a
+			# declared voucher, the reversal is also booked LIVE and dated today so the next
+			# declaration picks it up as a regularisation.
+			new_gle["vat_declaration"] = None
+			if frappe.flags.allow_declared_vat_cancellation:
+				new_gle["is_cancelled"] = 0
+				new_gle["posting_date"] = getdate()
 
 			if any([debit, credit, debit_in_account_currency, credit_in_account_currency]):
 				make_entry(new_gle, adv_adj, "Yes", from_reversal=True)

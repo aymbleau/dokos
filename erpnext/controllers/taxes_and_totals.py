@@ -442,7 +442,7 @@ class calculate_taxes_and_totals:
 				):
 					# Carry rounding between items with the same taxes, without mixing tax groups.
 					net_total = net_totals.setdefault(
-						tuple(sorted(item_tax_map.items())), frappe._dict(unrounded=0, rounded=0)
+						self._item_tax_group_key(item_tax_map), frappe._dict(unrounded=0, rounded=0)
 					)
 					net_total.unrounded += item._unrounded_net_amount
 					item.net_amount = flt(
@@ -683,9 +683,18 @@ class calculate_taxes_and_totals:
 		# Actual taxes are split only over the items they apply to
 		self._actual_tax_distribution = {}
 		item_tax_maps = [self._load_item_tax_rate(item.item_tax_rate) for item in self._items]
+		self.set_actual_tax_allocation()  # @dokos
 
-		for tax in self.doc.taxes:
+		for tax in self.doc.get("taxes"):
 			if tax.charge_type != "Actual":
+				continue
+
+			# @dokos: a row that some items carry (one "Actual" row per VAT rate from web shop
+			# imports) is spread over those items only, not over every applicable item (53797544290)
+			if tax._actual_allocation_items is not None:
+				self._actual_tax_distribution[tax.idx] = frappe._dict(
+					net_total=tax._actual_allocation_basis, last_idx=tax._actual_allocation_last_idx
+				)
 				continue
 
 			net_total, last_idx = 0.0, None
@@ -1120,7 +1129,7 @@ class calculate_taxes_and_totals:
 				# calculate item amount after Discount Amount
 				for item in self._items:
 					tax_key = (
-						tuple(sorted(self._load_item_tax_rate(item.item_tax_rate).items()))
+						self._item_tax_group_key(self._load_item_tax_rate(item.item_tax_rate))
 						if use_unrounded_net
 						else None
 					)

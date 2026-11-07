@@ -54,6 +54,15 @@ class TestProspect(ERPNextTestSuite):
 
 		self.assertRaises(frappe.ValidationError, make_customer_from_prospect, "_Test Prospect")
 
+	def test_get_notification_email(self):
+		admin_email = frappe.db.get_value("User", "Administrator", "email")
+		prospect = frappe.new_doc("Prospect")
+		prospect.prospect_owner = "Administrator"
+		self.assertEqual(prospect.get_notification_email(), admin_email)
+
+		prospect.prospect_owner = None
+		self.assertIsNone(prospect.get_notification_email())
+
 	def test_two_customer_drafts_from_one_prospect(self):
 		from erpnext.crm.doctype.prospect.prospect import make_customer as make_customer_from_prospect
 

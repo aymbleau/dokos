@@ -90,7 +90,7 @@ class Prospect(CRMNote):
 
 
 @frappe.whitelist()
-def make_customer(source_name, target_doc=None):
+def make_customer(source_name: str, target_doc: str | Document | None = None):
 	validate_not_converted(source_name)
 
 	def set_missing_values(source, target):

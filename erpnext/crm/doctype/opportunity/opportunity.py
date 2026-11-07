@@ -574,25 +574,22 @@ def get_party_field_value(opportunity: "Opportunity", fieldname: str) -> str | N
 	return frappe.db.get_value(opportunity.opportunity_from, opportunity.party_name, fieldname)
 
 
-def get_party_prospect(opportunity_from: str, party_name: str | None) -> str | None:
-	if opportunity_from == "Prospect":
-		return party_name
-	if opportunity_from == "Lead":
-		return frappe.db.get_value("Prospect Lead", {"lead": party_name}, "parent")
-
-
-def get_party_field_value(opportunity: "Opportunity", fieldname: str) -> str | None:
-	"""Return the value the opportunity's party supplies for `fieldname`, if the party has that field."""
-	if not opportunity.party_name or not frappe.get_meta(opportunity.opportunity_from).has_field(fieldname):
-		return None
-
-	return frappe.db.get_value(opportunity.opportunity_from, opportunity.party_name, fieldname)
-
-
 @frappe.whitelist()
-def get_item_details(item_code: str):
+def get_item_details(
+	item_code: str, qty: float | None = 0.0, customer: str | None = None, uom: str | None = None
+):
 	if frappe.db.exists("Item", item_code):
 		frappe.has_permission("Item", "read", item_code, throw=True)
+
+	# @dokos
+	from erpnext.accounts.party import get_default_price_list
+	from erpnext.stock.get_item_details import get_conversion_factor, get_price_list_rate_for
+
+	default_price_list = None
+	if customer:
+		default_price_list = get_default_price_list(frappe.get_doc("Customer", customer))
+	if not default_price_list:
+		default_price_list = frappe.db.get_single_value("Selling Settings", "selling_price_list")
 
 	item = frappe.db.sql(
 		"""select item_name, stock_uom, image, description, item_group, brand

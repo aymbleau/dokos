@@ -6,7 +6,7 @@
 
 import json
 from collections import Counter
-from typing import TYPE_CHECKING  # @dokos: product bundle type guard must be importable
+from typing import TYPE_CHECKING
 
 import frappe
 import frappe.defaults
@@ -117,7 +117,7 @@ def make_packing_list(doc):
 				if item_row.get("against_pick_list"):
 					update_packed_item_with_pick_list_info(item_row, pi_row)
 
-				if bundle.editable_bundle_item_rates:  # @dokos: rates are configured per bundle
+				if bundle.editable_bundle_item_rates:  # @dokos: per-bundle setting, not Selling Settings
 					update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if parent_items_price:
@@ -165,10 +165,8 @@ def get_indexed_packed_items_table(doc):
 	"""
 	from collections import defaultdict
 
-	cancelled_row_idx = get_cancelled_row_idx(doc)
 	indexed_table = defaultdict(list)  # @dokos
 	for packed_item in doc.get("packed_items"):
-		parent_row = packed_item.parent_detail_docname
 		key = (
 			packed_item.parent_item,
 			packed_item.item_code,
@@ -181,29 +179,15 @@ def get_indexed_packed_items_table(doc):
 		needed_counts = Counter(
 			(item_row.item_code, bundle_item.item_code, None)
 			for item_row in doc.get("items")
-			# @dokos: each row may select a different bundle for the same item.
+			# @dokos: count the bundle selected on the row (product_bundle_name), which is the
+			# one make_packing_list packs, not the item's default bundle.
 			for bundle_item in get_product_bundle_items(
-				item_row.item_code, product_bundle_name=item_row.get("product_bundle_name")
+				item_row.item_code, product_bundle_name=item_row.get("product_bundle_name") or ""
 			)
 		)
 		indexed_table = {key: rows for key, rows in indexed_table.items() if len(rows) == needed_counts[key]}
 
 	return indexed_table
-
-
-def get_cancelled_row_idx(doc):
-	"""Row idx by row name of the cancelled document, which an amendment's copied packed rows point to."""
-	if not (doc.is_new() and doc.get("amended_from")):
-		return {}
-
-	return dict(
-		frappe.get_all(
-			doc.meta.get_field("items").options,
-			filters={"parenttype": doc.doctype, "parent": doc.amended_from},
-			fields=["name", "idx"],
-			as_list=True,
-		)
-	)
 
 
 def reset_packing_list(doc):

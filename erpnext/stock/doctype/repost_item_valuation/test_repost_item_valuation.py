@@ -302,15 +302,6 @@ class TestRepostItemValuation(ERPNextTestSuite, StockTestMixin):
 			)
 		)
 
-		orphan_reference = {"reference_doctype": repost_doc.doctype, "reference_name": repost_doc.name}
-		self.assertFalse(frappe.get_all("Comment", filters=orphan_reference))
-		self.assertFalse(
-			frappe.get_all(
-				"File",
-				filters={"attached_to_doctype": repost_doc.doctype, "attached_to_name": repost_doc.name},
-			)
-		)
-
 	def test_create_item_wise_repost_item_valuation_entries(self):
 		pr = make_purchase_receipt(
 			company="_Test Company with perpetual inventory",

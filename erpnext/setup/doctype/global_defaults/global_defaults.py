@@ -119,18 +119,7 @@ class GlobalDefaults(Document):
 
 	def toggle_in_words(self):
 		# Make property setters to hide in words fields
-		for doctype in (
-			"Quotation",
-			"Sales Order",
-			"Sales Invoice",
-			"Delivery Note",
-			"Supplier Quotation",
-			"Purchase Order",
-			"Purchase Invoice",
-			"Purchase Receipt",
-			"Payment Entry",
-			"Subcontracting Receipt",
-		):
+		for doctype in IN_WORDS_DOCTYPES:
 			make_property_setter(
 				doctype,
 				"in_words",

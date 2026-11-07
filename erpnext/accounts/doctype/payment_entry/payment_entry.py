@@ -127,6 +127,7 @@ class PaymentEntry(AccountsController):
 		party_type: DF.Link | None
 		payment_order: DF.Link | None
 		payment_order_status: DF.Literal["Initiated", "Payment Ordered"]
+		payment_request: DF.Link | None
 		payment_term_discounts_calculated: DF.Check
 		payment_type: DF.Literal["Receive", "Pay", "Internal Transfer"]
 		posting_date: DF.Date
@@ -3185,7 +3186,10 @@ def get_company_defaults(company: str):
 
 
 def get_journal_entry_exchange_rate(voucher_no, party_type, party, account_currency, party_account=None):
-	frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
+	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip this check, like
+	# get_reference_details and get_outstanding_reference_documents. Upstream has no such escape hatch.
+	if not frappe.flags.ignore_permissions:
+		frappe.has_permission("Journal Entry", "read", voucher_no, throw=True)
 	filters = {
 		"parent": voucher_no,
 		"party_type": party_type,
@@ -3243,7 +3247,12 @@ def get_outstanding_on_journal_entry(voucher_no, party_type, party):
 
 @frappe.whitelist()
 def get_reference_details(
-	reference_doctype, reference_name, party_account_currency, party_type=None, party=None, party_account=None
+	reference_doctype: str,
+	reference_name: str,
+	party_account_currency: str,
+	party_type: str | None = None,
+	party: str | None = None,
+	party_account: str | None = None,
 ):
 	total_amount = outstanding_amount = exchange_rate = account = None
 
@@ -4144,7 +4153,10 @@ def make_payment_order(source_name: str, target_doc: str | Document | None = Non
 				"doctype": "Payment Order",
 				"validation": {"docstatus": ["=", 1]},
 				# keep the company of an existing order; references are validated against it
-				"field_no_map": ["naming_series", "company"] if target_doc else ["naming_series"],
+				# @dokos: Payment Order has its own status field
+				"field_no_map": ["naming_series", "status", "company"]
+				if target_doc
+				else ["naming_series", "status"],
 			}
 		},
 		target_doc,

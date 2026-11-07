@@ -105,6 +105,7 @@ class Customer(TransactionBase, CRMNote):
 		mobile_no: DF.ReadOnly | None
 		mode_of_payment: DF.Link | None
 		naming_series: DF.Literal["CUST-.YYYY.-"]
+		notes: DF.Table[CRMNote]
 		on_hold: DF.Check
 		opportunity_name: DF.Link | None
 		payment_gateways_references: DF.Table[PaymentGatewaysReferences]
@@ -362,15 +363,6 @@ class Customer(TransactionBase, CRMNote):
 					frappe.db.set_value("Contact", contact.name, "is_primary_contact", 0)
 				elif contact.name == self.customer_primary_contact and cint(is_primary_contact) == 0:
 					frappe.db.set_value("Contact", contact.name, "is_primary_contact", 1)
-
-	def lead_has_contact(self) -> bool:
-		"""The lead's contacts are linked to the customer instead of making a new one."""
-		return bool(
-			self.lead_name
-			and frappe.db.exists(
-				"Dynamic Link", {"parenttype": "Contact", "link_doctype": "Lead", "link_name": self.lead_name}
-			)
-		)
 
 	def lead_has_contact(self) -> bool:
 		"""The lead's contacts are linked to the customer instead of making a new one."""

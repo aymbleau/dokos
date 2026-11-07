@@ -80,6 +80,8 @@ def create_or_update_cheque_print_format(template_name: str):
 			message_to_show=frappe.as_json(doc.message_to_show or _("Account Pay Only"), ensure_ascii=False),
 		)
 
+	# @dokos: printf-style template (upstream switched to str.format); account_payee is
+	# pre-rendered so the Jinja {{ }} placeholders below stay untouched
 	cheque_html = """
 <style>
 	.print-format {

@@ -640,7 +640,11 @@ def get_title(account_name, account_number):
 
 @frappe.whitelist(methods=["POST"])
 def update_account_number(
-	name: str, account_name: str, account_number: str | None = None, from_descendant: bool = False
+	name: str,
+	account_name: str,
+	account_number: str | None = None,
+	from_descendant: bool = False,
+	do_not_show_account_number_in_reports: bool = False,  # @dokos
 ):
 	if from_descendant:
 		deprecation_warning(
@@ -655,7 +659,9 @@ def update_account_number(
 	validate_rename_in_child_company(account)
 
 	old_account_name, old_account_number = account.account_name, account.account_number
-	new_name = set_account_name_and_number(account, account_name, account_number)
+	new_name = set_account_name_and_number(
+		account, account_name, account_number, do_not_show_account_number_in_reports
+	)
 
 	descendants = get_descendants_of("Company", account.company)
 	if descendants:
@@ -702,17 +708,31 @@ def update_child_company_account_number(name: str, account_name: str, account_nu
 	return set_account_name_and_number(account, account_name, account_number)
 
 
-def set_account_name_and_number(account: Account, account_name: str, account_number: str | None = None):
+def set_account_name_and_number(
+	account: Account,
+	account_name: str,
+	account_number: str | None = None,
+	do_not_show_account_number_in_reports: bool = False,
+):
 	account_name, account_number = cstr(account_name).strip(), cstr(account_number).strip()
 	if not account_name:
 		throw(_("Account Name cannot be empty"))
 
 	account.validate_account_number(account_number)
 	frappe.db.set_value(
-		"Account", account.name, {"account_number": account_number, "account_name": account_name}
+		"Account",
+		account.name,
+		{
+			"account_number": account_number,
+			"account_name": account_name,
+			# @dokos: account reports can hide the number independently of the name.
+			"do_not_show_account_number": do_not_show_account_number_in_reports,
+			"title": get_title(account_name, account_number),
+		},
 	)
 
-	new_name = get_account_autoname(account_number, account_name, account.company)
+	# @dokos: root type distinguishes accounts sharing a number across root types.
+	new_name = get_account_autoname(account_number, account_name, account.company, account.root_type)
 	if account.name != new_name:
 		frappe.rename_doc("Account", account.name, new_name, force=1)
 		return new_name

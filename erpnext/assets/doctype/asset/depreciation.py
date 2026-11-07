@@ -875,15 +875,6 @@ def calculate_value_after_depreciation_on_disposal_date(
 	disposal_date: str,
 	finance_book: str | None = None,
 ) -> float:
-	frappe.has_permission("Asset", "read", asset, throw=True)
-	return calculate_value_after_depreciation_on_disposal_date(asset, disposal_date, finance_book)
-
-
-def calculate_value_after_depreciation_on_disposal_date(
-	asset: str,
-	disposal_date: str,
-	finance_book: str | None = None,
-) -> float:
 	asset_doc = frappe.get_doc("Asset", asset)
 
 	if asset_doc.asset_type == "Composite Component":

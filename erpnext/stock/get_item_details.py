@@ -1045,6 +1045,11 @@ def _get_item_tax_template(
 	if for_validate:
 		return category_templates
 
+	# @dokos: only rows of the transaction's tax category are candidates
+	taxes = [tax for tax in taxes if cstr(tax.tax_category) == cstr(ctx.get("tax_category"))]
+	if not taxes:
+		return None
+
 	# do not change if already a valid template
 	if ctx.get("item_tax_template") in (category_templates or {t.item_tax_template for t in taxes}):
 		out.item_tax_template = ctx.get("item_tax_template")
@@ -1054,44 +1059,6 @@ def _get_item_tax_template(
 		out.item_tax_template = category_templates[0]
 		return category_templates[0]
 	return None
-
-
-def get_applicable_item_taxes(ctx, taxes) -> list:
-	validation_date = getdate(ctx.get("bill_date") or ctx.get("posting_date") or ctx.get("transaction_date"))
-	applicable_taxes = []
-	for tax in taxes:
-		disabled, tax_company = frappe.get_cached_value(
-			"Item Tax Template", tax.item_tax_template, ["disabled", "company"]
-		)
-		if (
-			not disabled
-			and tax_company == ctx["company"]
-			and get_item_tax_valid_from(tax) <= validation_date
-			and is_within_valid_range(ctx, tax)
-		):
-			applicable_taxes.append(tax)
-
-	return applicable_taxes
-
-
-def get_latest_item_taxes(taxes) -> list:
-	latest_priority = {}
-	latest_taxes = []
-	for tax in sorted(taxes, key=get_item_tax_priority, reverse=True):
-		priority = get_item_tax_priority(tax)
-		key = (tax.get("parenttype"), tax.get("parent"), cstr(tax.tax_category))
-		if latest_priority.setdefault(key, priority) == priority:
-			latest_taxes.append(tax)
-
-	return latest_taxes
-
-
-def get_item_tax_priority(tax) -> tuple:
-	return get_item_tax_valid_from(tax), flt(tax.maximum_net_rate) > 0
-
-
-def get_item_tax_valid_from(tax) -> datetime.date:
-	return getdate(tax.valid_from) if tax.valid_from else datetime.date.min
 
 
 def get_applicable_item_taxes(ctx, taxes) -> list:
