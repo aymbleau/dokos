@@ -29,6 +29,7 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 
 - Disabled Sales Partner link search and publication tests -> HERE (TestDokosSalesPartnerCoverage)
 - MRP MPS-item-in-BOM regression test survives ports -> HERE (TestDokosMRPCoverage)
+- BOM production item matching and Work Order variant test -> HERE (TestDokosBOMProductionMatching)
 - Warehouse capacity dashboard regression tests -> HERE (TestDokosPutawayCoverage)
 
 Accounting / GL
@@ -1515,6 +1516,7 @@ from erpnext.tests.dokos_specificities.infra import (
 from erpnext.tests.dokos_specificities.journal_entry_ux import TestDokosJournalEntryLedgerUX
 from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomCreatorItemSelection,
+	TestDokosBOMProductionMatching,
 	TestDokosBomRmCostBaseRatePersist,
 	TestDokosBomSecondaryItemCostAllocation,
 	TestDokosBomSecondaryItemLegacyFields,
