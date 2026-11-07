@@ -100509,3 +100509,9 @@ msgstr "Libellé"
 
 msgid "Detailed"
 msgstr "Détaillé"
+
+msgid "{0} voucher"
+msgstr "{0} pièce"
+
+msgid "{0} vouchers"
+msgstr "{0} pièces"
