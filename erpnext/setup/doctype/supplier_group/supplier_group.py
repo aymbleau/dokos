@@ -4,10 +4,11 @@
 
 import frappe
 from frappe import _
-from frappe.utils.nestedset import NestedSet, get_root_of
+from frappe.utils.nestedset import NestedSet
 
 from erpnext.accounts.party import validate_party_account_rows
 from erpnext.portal.utils import update_role_for_users  # @dokos: used by update_user_role
+from erpnext.setup.utils import set_root_as_default_parent
 
 
 class SupplierGroup(NestedSet):
@@ -35,8 +36,7 @@ class SupplierGroup(NestedSet):
 	nsm_parent_field = "parent_supplier_group"
 
 	def validate(self):
-		if not self.parent_supplier_group:
-			self.parent_supplier_group = get_root_of("Supplier Group")
+		set_root_as_default_parent(self)
 		validate_party_account_rows(self, "Supplier")
 		self.validate_currency_for_payable_and_advance_account()
 
