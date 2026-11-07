@@ -2239,12 +2239,12 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 			contact_name = test_contact.name
 
 		# Create or get test address
-		address_name = f"_Test Address for {customer.name}"
-		if not frappe.db.exists("Address", {"address_title": address_name}):
+		address_name = frappe.db.exists("Address", {"address_title": f"_Test Address for {customer.name}"})
+		if not address_name:
 			test_address = frappe.get_doc(
 				{
 					"doctype": "Address",
-					"address_title": address_name,
+					"address_title": f"_Test Address for {customer.name}",
 					"address_type": "Billing",
 					"address_line1": "123 Test Street",
 					"city": "Test City",
@@ -2253,6 +2253,13 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 			)
 			test_address.insert(ignore_permissions=True)
 			address_name = test_address.name
+
+		# Customer now rejects a primary contact or address that does not link back to it
+		for doctype, name in (("Contact", contact_name), ("Address", address_name)):
+			linked_doc = frappe.get_doc(doctype, name)
+			if not linked_doc.has_link("Customer", customer.name):
+				linked_doc.append("links", {"link_doctype": "Customer", "link_name": customer.name})
+				linked_doc.save(ignore_permissions=True)
 
 		# Link contact and address to customer
 		customer.customer_primary_contact = contact_name
