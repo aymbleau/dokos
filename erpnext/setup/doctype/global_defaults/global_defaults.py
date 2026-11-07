@@ -124,6 +124,8 @@ class GlobalDefaults(Document):
 			)
 
 	def toggle_in_words(self):
+		self.disable_in_words = cint(self.disable_in_words)
+
 		# Make property setters to hide in words fields
 		for doctype in IN_WORDS_DOCTYPES:
 			make_property_setter(
@@ -135,7 +137,7 @@ class GlobalDefaults(Document):
 				validate_fields_for_doctype=False,
 			)
 
-			# Payment Entry and Subcontracting Receipt keep their standard print visibility
+			# @dokos: Only rounded-total doctypes have their print visibility controlled here.
 			if doctype not in ROUNDED_TOTAL_DOCTYPES:
 				continue
 
