@@ -29,6 +29,7 @@ Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSup
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
+Production Plan: stock reservation hand-off regression -> manufacturing/doctype/production_plan/test_production_plan.py (test_hand_off_releases_the_plan_row); presence -> HERE (TestDokosProductionPlanHandoffTest)
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
 
@@ -2174,6 +2175,25 @@ class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 				f"@dokos: {controller.__name__}.before_update_after_submit must re-align the payment "
 				"terms counted from the delivery date",
 			)
+
+
+class TestDokosProductionPlanHandoffTest(ERPNextTestSuite):
+	"""@dokos: keep the integration test for releasing plan reservations on hand-off."""
+
+	def test_handoff_regression_remains_in_production_plan_suite(self):
+		path = Path(
+			frappe.get_app_path("erpnext", "manufacturing", "doctype", "production_plan", "test_production_plan.py")
+		)
+		tree = ast.parse(path.read_text())
+		plan_test = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestProductionPlan"
+		)
+		self.assertTrue(
+			any(
+				isinstance(node, ast.FunctionDef) and node.name == "test_hand_off_releases_the_plan_row"
+				for node in plan_test.body
+			)
+		)
 
 
 class TestDokosStructuralGuards(ERPNextTestSuite):
