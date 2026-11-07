@@ -110,9 +110,16 @@ class TestPaymentEntry(ERPNextTestSuite):
 					payment.cancel()
 					self.assertEqual(invoice.reload().outstanding_amount, 100)
 
+	# @dokos: Dodock get_field_precision uses Float Precision before the currency number
+	# format, so clear it too or the party currency decimals are never reached.
 	@ERPNextTestSuite.change_settings(
 		"System Settings",
-		{"currency_precision": "", "number_format": "#,###.##", "use_number_format_from_currency": 1},
+		{
+			"currency_precision": "",
+			"float_precision": "",
+			"number_format": "#,###.##",
+			"use_number_format_from_currency": 1,
+		},
 	)
 	def test_unallocated_amount_uses_party_currency_precision(self):
 		currency = frappe.get_doc("Currency", "USD")
@@ -245,7 +252,11 @@ class TestPaymentEntry(ERPNextTestSuite):
 								},
 							)
 							excess_payment.insert()
-							self.assertNotEqual(excess_payment.difference_amount, 0)
+							# @dokos: the exchange gain/loss row balances the excess allocation, so
+							# difference_amount stays 0. Check that the excess is not hidden as rounding.
+							self.assertTrue(
+								any(row.is_exchange_gain_loss and row.amount for row in excess_payment.deductions)
+							)
 
 							reconciliation = frappe.new_doc("Payment Reconciliation")
 							reconciliation.update(

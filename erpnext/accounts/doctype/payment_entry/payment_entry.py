@@ -1406,8 +1406,11 @@ class PaymentEntry(AccountsController):
 			flt(d.amount) for d in self.get("deductions") if not d.is_exchange_gain_loss
 		)
 
+		# @dokos: leave out the rounding of the unallocated amount. set_difference_amount() adds
+		# it back and make_gl_entries() books it to the round-off account (upstream #63837).
+		# Absorbing it here as well counts it twice and blocks submission.
 		exchange_gain_loss = flt(
-			difference - non_exchange_deductions,
+			difference - non_exchange_deductions + self.get_unallocated_amount_rounding(),
 			self.precision("amount", "deductions"),
 		)
 
