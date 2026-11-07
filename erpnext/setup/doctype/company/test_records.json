@@ -294,6 +294,7 @@
  {
   "abbr": "_TUNA",
   "company_name": "_Test Unrelated A",
+  "default_warehouse": "",
   "country": "India",
   "default_currency": "INR",
   "doctype": "Company",
@@ -303,6 +304,7 @@
  {
   "abbr": "_TUNB",
   "company_name": "_Test Unrelated B",
+  "default_warehouse": "",
   "country": "India",
   "default_currency": "INR",
   "doctype": "Company",
