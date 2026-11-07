@@ -27,6 +27,8 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 "HERE" = a test in this module; otherwise the existing test file that exercises it
 (these are the tests used to validate the migration).
 
+- Disabled Sales Partner link search and publication tests -> HERE (TestDokosSalesPartnerCoverage)
+
 Accounting / GL
 - French VAT-on-payments setup templates and Egypt VAT rate -> HERE (TestDokosFranceRegional)
 - Per-entry accounting journal fallback                    -> accounting_journal/test_accounting_journal.py
@@ -1461,6 +1463,7 @@ from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentTermsCountedFromDeliveryDate,
 	TestDokosPortalRoleMessageTranslation,
 	TestDokosPortalRowKeepsDocumentDate,
+	TestDokosSalesPartnerCoverage,
 	TestDokosSellingDocumentKeepsItsOwnContact,
 	TestDokosStatusUpdaterRowCondition,
 )

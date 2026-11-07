@@ -221,6 +221,28 @@ class TestSalesPartner(ERPNextTestSuite):  # @dokos: erpnext tests extend ERPNex
 		with self.assertRaisesRegex(frappe.ValidationError, "Route .* is already used"):
 			self.make_partner(route="/" + route + "/.")
 
+	# @dokos: a disabled sales partner is hidden from link search and from the website
+	def test_disabled_partner_is_hidden_from_link_search(self):
+		partner = self.make_partner()
+		self.assertIn(partner.name, self.search(partner.name))
+
+		partner.disabled = 1
+		partner.save()
+		self.assertNotIn(partner.name, self.search(partner.name))
+
+	# @dokos
+	def test_disabling_unpublishes_partner(self):
+		partner = self.make_partner(show_in_website=1)
+		self.assertEqual(partner.show_in_website, 1)
+
+		partner.disabled = 1
+		partner.save()
+		self.assertEqual(partner.show_in_website, 0)
+
+	# @dokos
+	def search(self, txt):
+		return [row[0] for row in search_widget("Sales Partner", txt, as_dict=False)]
+
 	def test_published_partner_page_is_public(self):
 		from frappe.utils import set_request
 		from frappe.website.serve import get_response
