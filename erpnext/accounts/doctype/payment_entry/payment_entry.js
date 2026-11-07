@@ -1533,9 +1533,10 @@ frappe.ui.form.on("Payment Entry", {
 				)
 					return;
 
-				if (r.message) {
+				// @dokos: clear a stale bank account when the selected ledger account has no match.
+				if (r.message || bank_account) {
 					frm.set_company_bank_account_based_on_coa = true;
-					return frm.set_value("bank_account", r.message.name).finally(() => {
+					return frm.set_value("bank_account", r.message?.name || "").finally(() => {
 						frm.set_company_bank_account_based_on_coa = false;
 					});
 				}
