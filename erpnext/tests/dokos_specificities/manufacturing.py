@@ -10,7 +10,9 @@ import inspect
 import re
 import textwrap
 from pathlib import Path
+from types import SimpleNamespace
 from typing import ClassVar
+from unittest.mock import patch
 
 import frappe
 
@@ -35,6 +37,27 @@ class TestDokosMRPCoverage(ERPNextTestSuite):
 					"test_sales_order_of_an_mps_item_used_in_a_bom_is_counted_once",
 					None,
 				)
+			)
+		)
+
+
+class TestDokosBOMProductionMatching(ERPNextTestSuite):
+	def test_production_bom_matching_preserves_item_case_for_lookup(self):
+		from erpnext.manufacturing.doctype.bom.bom import _bom_contains_item, _bom_produces_item
+
+		bom = SimpleNamespace(item="Template", items=[], secondary_items=[])
+		with patch.object(frappe.db, "get_value", return_value="Template") as get_value:
+			self.assertTrue(_bom_produces_item(bom, "VariantMixedCase"))
+			self.assertTrue(_bom_contains_item(bom, "VariantMixedCase"))
+			get_value.assert_called_with("Item", "VariantMixedCase", "variant_of")
+		self.assertTrue(_bom_produces_item(bom, "TEMPLATE"))
+
+	def test_variant_work_order_regression_is_discoverable(self):
+		from erpnext.manufacturing.doctype.work_order.test_work_order import TestWorkOrder
+
+		self.assertTrue(
+			callable(
+				getattr(TestWorkOrder, "test_variant_work_order_requires_the_template_row_in_stock_uom", None)
 			)
 		)
 
