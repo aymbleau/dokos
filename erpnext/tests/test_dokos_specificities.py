@@ -19,6 +19,8 @@ Coverage catalog — every identified specificity and where it is guarded.
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
 Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
+Global Defaults: preserve POS profile rounding guard and restrict print setters to rounded-total doctypes -> HERE (TestDokosGlobalDefaultsPort)
+Global Defaults: list the in-words print migration only once -> HERE (TestDokosGlobalDefaultsPort)
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
@@ -1280,6 +1282,32 @@ from frappe.utils import add_days, nowdate
 
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosGlobalDefaultsPort(FrappeTestCase):
+	"""@dokos: Preserve Global Defaults port protections."""
+
+	def test_non_rounded_doctypes_keep_print_visibility(self):
+		from erpnext.setup.doctype.global_defaults import global_defaults
+
+		doc = types.SimpleNamespace(disable_in_words=1)
+		with (
+			patch.object(global_defaults, "IN_WORDS_DOCTYPES", ("Other Document",)),
+			patch.object(global_defaults, "make_property_setter") as make_setter,
+		):
+			global_defaults.GlobalDefaults.toggle_in_words(doc)
+		make_setter.assert_called_once_with(
+			"Other Document", "in_words", "hidden", 1, "Check", validate_fields_for_doctype=False
+		)
+
+	def test_pos_profile_rounding_regression_test_is_retained(self):
+		from erpnext.setup.doctype.global_defaults.test_global_defaults import TestGlobalDefaults
+
+		self.assertTrue(hasattr(TestGlobalDefaults, "test_unrelated_save_preserves_pos_profile_rounding"))
+
+	def test_in_words_migration_is_listed_once(self):
+		patches = (Path(__file__).resolve().parents[1] / "patches.txt").read_text().splitlines()
+		self.assertEqual(patches.count("erpnext.patches.v16_0.restore_in_words_print_defaults"), 1)
 
 
 class TestDokosBenchDependencies(FrappeTestCase):

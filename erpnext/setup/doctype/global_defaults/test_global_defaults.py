@@ -11,6 +11,25 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestGlobalDefaults(ERPNextTestSuite):
+	def test_unrelated_save_preserves_pos_profile_rounding(self):
+		defaults = frappe.get_doc("Global Defaults")
+		defaults._doc_before_save = frappe._dict(disable_rounded_total=defaults.disable_rounded_total)
+
+		with (
+			patch("frappe.db.set_default"),
+			patch("frappe.db.set_value"),
+			patch("frappe.clear_cache"),
+			patch.object(defaults, "toggle_rounded_total"),
+			patch.object(defaults, "toggle_in_words"),
+			patch.object(defaults, "set_disable_rounded_total_on_pos_profiles") as update_profiles,
+		):
+			defaults.on_update()
+			update_profiles.assert_not_called()
+
+			defaults.disable_rounded_total = 1 - int(defaults.disable_rounded_total)
+			defaults.on_update()
+			update_profiles.assert_called_once_with()
+
 	def test_disable_in_words_preserves_payment_and_subcontracting_print_defaults(self):
 		for doctype in ("Payment Entry", "Subcontracting Receipt"):
 			make_property_setter(doctype, "in_words", "print_hide", 1, "Check")
@@ -33,6 +52,7 @@ class TestGlobalDefaults(ERPNextTestSuite):
 					self.assertEqual(field.hidden, disabled)
 					self.assertEqual(field.print_hide, disabled)
 
+			# @dokos: v5-dev uses a No/Yes Select, not a Check.
 			defaults.hide_currency_symbol = "No" if defaults.hide_currency_symbol == "Yes" else "Yes"
 			defaults.save()
 			for doctype in ("Payment Entry", "Subcontracting Receipt"):
