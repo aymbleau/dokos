@@ -21,6 +21,24 @@ from erpnext.manufacturing.page.shop_floor import shop_floor
 from erpnext.manufacturing.utils import submit_or_keep_draft
 from erpnext.tests.utils import ERPNextTestSuite
 
+
+class TestDokosMRPCoverage(ERPNextTestSuite):
+	def test_mps_item_in_bom_regression_test_is_discoverable(self):
+		from erpnext.manufacturing.report.material_requirements_planning_report.test_material_requirements_planning_report import (
+			TestMaterialRequirementsPlanningReport,
+		)
+
+		self.assertTrue(
+			callable(
+				getattr(
+					TestMaterialRequirementsPlanningReport,
+					"test_sales_order_of_an_mps_item_used_in_a_bom_is_counted_once",
+					None,
+				)
+			)
+		)
+
+
 # @dokos: the percentage-allocation option of `valuation_type`, pinned once so a rename
 # upstream (PR #59021 renamed "% of FG Cost" to this) cannot leave the guards below
 # asserting on a literal the Select no longer offers -- see

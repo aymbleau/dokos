@@ -28,6 +28,7 @@ Coverage catalog — every identified @dokos specificity and where it is guarded
 (these are the tests used to validate the migration).
 
 - Disabled Sales Partner link search and publication tests -> HERE (TestDokosSalesPartnerCoverage)
+- MRP MPS-item-in-BOM regression test survives ports -> HERE (TestDokosMRPCoverage)
 
 Accounting / GL
 - French VAT-on-payments setup templates and Egypt VAT rate -> HERE (TestDokosFranceRegional)
@@ -1518,6 +1519,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 	TestDokosBomSecondaryItemLegacyFields,
 	TestDokosJobCardOperatorTestsKept,
 	TestDokosJobCardWorkingHoursAlignment,
+	TestDokosMRPCoverage,
 	TestDokosQuickCompleteForQuantity,
 	TestDokosQuickStockEntryRollback,
 	TestDokosShopFloorSubOperations,
