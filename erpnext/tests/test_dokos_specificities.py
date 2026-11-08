@@ -37,6 +37,7 @@ Production Plan: stock reservation hand-off regression -> manufacturing/doctype/
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
 Subcontracting receipt inventory dimension test cleanup -> HERE (TestDokosStructuralGuards)
+Portal payments reuse existing requests -> templates/pages/test_order.py (test_pay_button_is_a_post_form_to_make_payment_request)
 
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
