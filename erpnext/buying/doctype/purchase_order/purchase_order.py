@@ -971,7 +971,7 @@ def make_purchase_invoice(
 
 
 @frappe.whitelist(methods=["POST"])
-def make_purchase_invoice_from_portal(purchase_order_name):
+def make_purchase_invoice_from_portal(purchase_order_name: str):
 	doc = get_mapped_purchase_invoice(purchase_order_name, ignore_permissions=True)
 	if frappe.session.user not in frappe.get_all(
 		"Portal User", {"parenttype": "Supplier", "parent": doc.supplier}, pluck="user"
