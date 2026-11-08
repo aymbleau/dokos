@@ -3385,7 +3385,6 @@ def get_payment_entry(
 		created_from_payment_request=created_from_payment_request,
 	)
 
-
 def _get_payment_entry(
 	dt: str,
 	dn: str,

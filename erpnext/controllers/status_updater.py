@@ -698,8 +698,9 @@ class StatusUpdater(Document):
 				if args.get("target_conversion_factor"):
 					target_value = f"{target_value} / {args['target_conversion_factor']}"
 
-				# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- fields come from the controller's status_updater config
-				frappe.db.sql(
+				# target_value is the summed qty (a number from the DB) plus a field name from the
+				# status_updater config, never user input
+				frappe.db.sql(  # nosemgrep
 					"""update `tab{target_dt}`
 					set {target_field} = {target_value} {update_modified}
 					where name=%(detail_id)s""".format(target_value=target_value, **args),

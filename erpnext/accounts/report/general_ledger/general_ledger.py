@@ -203,8 +203,11 @@ def get_gl_entries(filters, accounting_dimensions):
 			"`tabGL Entry`.transaction_currency",
 		)
 
-	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- filters use placeholders; fields come from config
-	gl_entries = frappe.db.sql(
+	# every interpolated fragment is built here from the report's own column lists
+	# (dimension_fields, transaction_currency_fields, select_fields) or from
+	# get_conditions(), which binds the user's values as %(name)s parameters.
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection
+	gl_entries = frappe.db.sql(  # @dokos
 		f"""
 		select
 						`tabGL Entry`.name as gl_entry, `tabGL Entry`.posting_date, `tabGL Entry`.account, `tabGL Entry`.party_type, `tabGL Entry`.party,

@@ -180,9 +180,7 @@ class PeriodClosingVoucher(AccountsController):
 
 		# @dokos: French loss closings can use a separate equity or liability account.
 		if self.closing_account_head_loss:
-			loss_account_type = frappe.get_cached_value(
-				"Account", self.closing_account_head_loss, "root_type"
-			)
+			loss_account_type = frappe.get_cached_value("Account", self.closing_account_head_loss, "root_type")
 			if loss_account_type not in ["Liability", "Equity"]:
 				frappe.throw(
 					_("Closing Account (Loss) {0} must be of type Liability / Equity").format(
