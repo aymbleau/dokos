@@ -670,6 +670,7 @@ Accounts query-builder port (PR #56111)
 
 patches.txt integrity (port clobber hotspot, PR #56032)
 - every patches.txt entry resolves to an importable module     -> HERE (TestDokosPatchesTxtIntegrity)
+- auto reconciliation scheduler restoration patch stays listed -> HERE (TestDokosPatchesTxtIntegrity.test_every_v16_patch_module_stays_listed)
 - dokos remove_invalid_navbar_items patch stays listed         -> HERE (TestDokosPatchesTxtIntegrity)
 - dokos set_submit_invoice_on_subscriptions patch stays listed (PR #56261) -> HERE (TestDokosPatchesTxtIntegrity)
 - drop_orphan_banking_sidebar patch stays listed (lives outside patches/dokos/, no marker,
