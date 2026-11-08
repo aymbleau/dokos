@@ -731,7 +731,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		self.assertEqual(sum(row.debit - row.credit for row in gl_entries), 0)
 
 		for invoice in reversed(invoices):
-			invoice.cancel()
+			invoice.reload().cancel()
 		for receipt in reversed(receipts):
 			self.assertEqual(receipt.reload().per_billed, 0)
 			receipt.cancel()
