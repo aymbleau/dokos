@@ -167,6 +167,7 @@ def _get_pricing_rules(apply_on, args, values):
 	values["price_list"] = args.get("price_list")
 
 	pricing_rules = (
+		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- transaction_type is validated; values use placeholders or are escaped
 		frappe.db.sql(
 			"""select `tabPricing Rule`.*,
 			{child_doc}.{apply_on_field}, {child_doc}.uom

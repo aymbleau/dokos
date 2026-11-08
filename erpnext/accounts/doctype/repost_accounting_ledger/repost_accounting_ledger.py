@@ -133,7 +133,7 @@ class RepostAccountingLedger(Document):
 			start_repost(self.name)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def start_repost(account_repost_doc: str | None = None) -> None:
 	from erpnext.accounts.general_ledger import make_reverse_gl_entries
 

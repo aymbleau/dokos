@@ -1264,6 +1264,12 @@ Party Type validation (upstream PR #62742 port, MR !14489)
 - the forced declared-VAT cancellation books a live reversal (is_cancelled=0); it must pass the
   new Party Type check via from_reversal (upstream's immutable-ledger test, adapted)
                        -> test_gl_entry.TestGLEntry.test_live_reversal_of_historical_unregistered_party
+
+Semgrep findings port (upstream PR #64151, MR !14625)
+- the -Xtheirs port re-created upstream-only modules Dokos never had: the Process Subscription
+  controller (Dokos runs its own subscription engine, hooks.py keeps the job commented out) and
+  three v12/v14 patches; none is in patches.txt or has a DocType JSON, so they are dead code
+  that a later port would wire back in         -> HERE (TestDokosUpstreamOnlyModulesAbsent)
 """
 
 import ast
@@ -6105,6 +6111,34 @@ class TestDokosTransactionDeletionRecordRemoved(ERPNextTestSuite):
 			"@dokos: the 'Transaction Deletion Record' controller is removed in Dokos (commit "
 			"cdba81bb4d); an upstream port re-introduced it as a dead orphan. Do not restore it.",
 		)
+
+
+class TestDokosUpstreamOnlyModulesAbsent(ERPNextTestSuite):
+	"""@dokos: upstream modules that never existed in Dokos must not come back through a port.
+
+	The semgrep findings port (upstream PR #64151, MR !14625) resolved its modify/delete
+	conflicts to the upstream side and so re-created the files below. None of them has a
+	DocType JSON or a patches.txt line in Dokos: they are dead orphans until a later port
+	wires them into hooks.py or patches.txt."""
+
+	UPSTREAM_ONLY_MODULES = (
+		("accounts", "doctype", "process_subscription", "process_subscription.py"),
+		("patches", "v12_0", "fix_quotation_expired_status.py"),
+		("patches", "v12_0", "rename_bank_reconciliation_fields.py"),
+		("patches", "v14_0", "fix_crm_no_of_employees.py"),
+	)
+
+	def test_upstream_only_modules_stay_absent(self):
+		import os
+
+		for parts in self.UPSTREAM_ONLY_MODULES:
+			path = frappe.get_app_path("erpnext", *parts)
+			with self.subTest(path="/".join(parts)):
+				self.assertFalse(
+					os.path.exists(path),
+					"@dokos: this upstream-only module does not exist in Dokos; a modify/delete "
+					"conflict resolved to the upstream side re-created it. Delete it.",
+				)
 
 
 class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
