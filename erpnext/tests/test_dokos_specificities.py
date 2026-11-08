@@ -19,6 +19,7 @@ Coverage catalog — every identified specificity and where it is guarded.
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
 Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
+Item: valuation rate is not copied on duplication -> HERE (TestDokosItemValuationRateCopy)
 Global Defaults: preserve POS profile rounding guard and restrict print setters to rounded-total doctypes -> HERE (TestDokosGlobalDefaultsPort)
 Global Defaults: list the in-words print migration only once -> HERE (TestDokosGlobalDefaultsPort)
 
@@ -1301,6 +1302,15 @@ from frappe.utils import add_days, nowdate
 
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosItemValuationRateCopy(FrappeTestCase):
+	def test_valuation_rate_is_not_copied_and_is_non_negative(self):
+		path = Path(__file__).resolve().parents[1] / "stock/doctype/item/item.json"
+		fields = json.loads(path.read_text())["fields"]
+		valuation_rate = next(field for field in fields if field.get("fieldname") == "valuation_rate")
+		self.assertEqual(valuation_rate.get("no_copy"), 1)
+		self.assertEqual(valuation_rate.get("non_negative"), 1)
 
 
 class TestDokosGlobalDefaultsPort(FrappeTestCase):

@@ -284,6 +284,7 @@
    "fieldtype": "Currency",
    "in_import_template": 1,
    "label": "Valuation Rate",
+   "no_copy": 1,
    "non_negative": 1
   },
   {
