@@ -6370,7 +6370,7 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 
 		unregistered = []
 		for filename in os.listdir(os.path.join(app_path, "patches", "v16_0")):
-			if not filename.endswith(".py") or filename == "__init__.py":
+			if not filename.endswith(".py") or filename == "__init__.py" or filename.startswith("test_"):
 				continue
 			module = f"erpnext.patches.v16_0.{filename[:-3]}"
 			if module in known_unregistered:
