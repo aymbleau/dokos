@@ -109,6 +109,9 @@ Down payments (acompte)
 Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extracted services/)
 - Split co-product rows share their BOM allocation without shadowing fork methods -> HERE (TestDokosSplitCoProductCost)
 - purpose_cls resolved in __init__, not only via __setattr__            -> HERE (TestDokosStockEntryPurposeClass)
+- transfer-based backflush split per material over the entries that consumed it
+  (upstream #63123 ported into stock_entry_handler/manufacturing.py, not the monolith)
+                                                -> test_work_order (test_material_consumption_in_stages)
 - no upstream pre-refactor copy of get_items / set_serial_batch_from_reserved_entry
   re-inserted below the fork's dispatching methods (a port's bad three-way merge
   shadows them: Python binds the last definition)                       -> HERE (TestDokosStockEntryHandlerNotShadowed)

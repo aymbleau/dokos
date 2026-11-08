@@ -512,15 +512,26 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 
 	def add_raw_materials_based_on_transfer(self):
 		self.prepare_available_materials_based_on_transfer()
-		pending_qty_to_mfg = flt(self.doc.fg_completed_qty)
+		fg_completed_qty = flt(self.doc.fg_completed_qty)
+		transferred_qty = pending_qty_to_mfg = fg_completed_qty
 		if self.doc.work_order:
-			pending_qty_to_mfg = flt(self.wo_doc.material_transferred_for_manufacturing) - flt(
-				self.wo_doc.produced_qty
+			transferred_qty = flt(self.wo_doc.material_transferred_for_manufacturing)
+			pending_qty_to_mfg = (
+				transferred_qty - flt(self.wo_doc.produced_qty) - flt(self.wo_doc.process_loss_qty)
 			)
-		if pending_qty_to_mfg <= 0 and not self.doc.get("is_return"):
+		fg_precision = self.doc.precision("fg_completed_qty")
+		if not self.doc.get("is_return") and (
+			flt(pending_qty_to_mfg, fg_precision) <= 0 or not fg_completed_qty
+		):
 			return
 		for key in self.available_materials:
-			self._append_transfer_based_rm(self.available_materials[key], pending_qty_to_mfg)
+			row = self.available_materials[key]
+			# upstream #63123: a material is only covered by the entries that consumed it
+			pending_qty = transferred_qty - sum(row.consumed_for.values())
+			if flt(min(pending_qty_to_mfg, pending_qty) - fg_completed_qty, fg_precision) <= 0:
+				# an entry for all that is pending consumes what is left
+				pending_qty = fg_completed_qty
+			self._append_transfer_based_rm(row, pending_qty)
 
 	def _append_transfer_based_rm(self, row, pending_qty_to_mfg):
 		item_args = self.get_item_dict(row)
@@ -529,6 +540,9 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			item_args["original_item"] = row.original_item
 		is_return = self.doc.get("is_return")
 		qty = row.qty if is_return else (flt(row.qty) * flt(self.doc.fg_completed_qty)) / pending_qty_to_mfg
+		if not flt(qty, frappe.get_precision("Stock Entry Detail", "qty")):
+			# like upstream, a material already fully consumed gets no row
+			return
 		item_args["qty"] = ceil_qty_if_uom_has_whole_number(qty, row.uom)
 		item_args["transfer_qty"] = item_args["qty"]
 		if is_return:
@@ -666,7 +680,9 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			row.warehouse = row.t_warehouse
 			key = (row.item_code, row.warehouse, row.original_item or None)
 			if key not in self.available_materials:
-				self.available_materials[key] = frappe._dict(row, serial_nos=[], batches=defaultdict(float))
+				self.available_materials[key] = frappe._dict(
+					row, serial_nos=[], batches=defaultdict(float), consumed_for={}
+				)
 			else:
 				self.available_materials[key].qty += row.qty
 
@@ -685,12 +701,13 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 			frappe.qb.from_(stock_entry)
 			.inner_join(stock_entry_detail)
 			.on(stock_entry.name == stock_entry_detail.parent)
-			.select(stock_entry_detail.star)
+			.select(stock_entry_detail.star, stock_entry.purpose, stock_entry.fg_completed_qty)
 			.where(
 				(stock_entry.work_order == self.doc.work_order)
 				& (stock_entry_detail.s_warehouse.isnotnull())
 				& (
-					(stock_entry.purpose == "Manufacture")
+					# like upstream get_stock_entry_data, staged consumption entries consume too
+					stock_entry.purpose.isin(["Manufacture", "Material Consumption for Manufacture"])
 					| (
 						(stock_entry.purpose == "Material Transfer for Manufacture")
 						& (stock_entry.is_return == 1)
@@ -707,8 +724,17 @@ class ManufactureStockEntry(BaseManufactureStockEntry):
 		for row in self._consumption_entries:
 			row.warehouse = row.s_warehouse
 			key = (row.item_code, row.warehouse, row.original_item or None)
-			buckets = self._get_consumption_buckets(key) or [self.available_materials[key]]
+			buckets = self._get_consumption_buckets(key)
+			if not buckets:
+				# @dokos: an item consumed without being transferred has nothing to deduct from
+				continue
+			available_qty = [bucket.qty for bucket in buckets]
 			self._deduct_consumed_material(buckets, row)
+			if row.purpose != "Material Transfer for Manufacture":
+				# upstream #63123: remember which entries (parent, not row) drew from each material
+				for bucket, qty in zip(buckets, available_qty, strict=True):
+					if bucket.qty != qty:
+						bucket.consumed_for[row.parent] = flt(row.fg_completed_qty)
 
 	def _get_consumption_buckets(self, key):
 		if key[2] and key in self.available_materials:
