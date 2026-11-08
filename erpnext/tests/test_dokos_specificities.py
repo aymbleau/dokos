@@ -740,6 +740,10 @@ backported as-is onto v5-dev where that code is still live)
   calendar endpoint get_events() annotates start/end with it (upstream's import line, taken
   verbatim by a port, replaces it with cint)                                  -> HERE
   (TestDokosPrunedImportsStillUsed)
+- setup.utils keeps `from frappe.utils.data import DateTimeLikeObject`: whitelisted
+  get_exchange_rate() annotates transaction_date with it (the #64337 port took upstream's
+  now_datetime import line)                                                   -> HERE
+  (TestDokosPrunedImportsStillUsed.test_no_whitelisted_annotation_references_an_unimported_name)
 - no @frappe.whitelist function anywhere in erpnext annotates a parameter or return with a
   name the module does not bind (the invariant behind the two entries above)  -> HERE
   (TestDokosPrunedImportsStillUsed)
