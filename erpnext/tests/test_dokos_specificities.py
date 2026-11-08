@@ -21,6 +21,9 @@ or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python tes
 Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
 Item: valuation rate is not copied on duplication -> HERE (TestDokosItemValuationRateCopy)
 Sales Payment Summary: recompute invoice permissions before querying -> HERE (TestDokosSalesPaymentSummaryPermissions)
+Packaging: banking/cashflow package.json keeps every imported package and matches yarn.lock;
+  the #64379 vite-bump port (-Xtheirs) swapped in upstream's whole dependency block and
+  dropped react-router-dom (yarn build failed) -> HERE (TestDokosFrontendDependencies)
 Global Defaults: preserve POS profile rounding guard and restrict print setters to rounded-total doctypes -> HERE (TestDokosGlobalDefaultsPort)
 Global Defaults: list the in-words print migration only once -> HERE (TestDokosGlobalDefaultsPort)
 
@@ -1378,6 +1381,54 @@ class TestDokosBenchDependencies(FrappeTestCase):
 		with project_file.open("rb") as file:
 			dependencies = tomllib.load(file)["tool"]["bench"]["frappe-dependencies"]
 		self.assertEqual(dependencies.get("payments"), ">=3.0.0,<4.0.0")
+
+
+class TestDokosFrontendDependencies(ERPNextTestSuite):
+	"""@dokos: a -Xtheirs port of an upstream package.json bump replaces the fork's whole
+	dependency block with upstream's (newer majors, removed packages) while the fork's
+	sources and yarn.lock stay on the old set; `yarn build` then fails at bench build."""
+
+	APPS = ("banking", "cashflow")
+	# pinned through frappe-react-sdk (swr) and frappe-ui (echarts), not declared directly
+	TRANSITIVE = {"swr", "echarts"}
+	IMPORT = re.compile(
+		r"""^\s*(?:import|export)\b(?:[^;'"=()]*?\sfrom)?\s*['"]([@\w][\w@./-]*)['"]""", re.MULTILINE
+	)
+
+	def _app(self, name):
+		root = Path(__file__).resolve().parents[2] / name
+		if not (root / "package.json").exists():
+			self.skipTest(f"{name} frontend not present")
+		manifest = json.loads((root / "package.json").read_text())
+		declared = {**manifest.get("dependencies", {}), **manifest.get("devDependencies", {})}
+		return root, declared
+
+	@staticmethod
+	def _package(specifier):
+		parts = specifier.split("/")
+		return "/".join(parts[:2]) if specifier.startswith("@") else parts[0]
+
+	def test_imported_packages_are_declared(self):
+		for name in self.APPS:
+			root, declared = self._app(name)
+			imported = set()
+			for source in (root / "src").rglob("*"):
+				if source.suffix in {".ts", ".tsx", ".js", ".jsx", ".vue"}:
+					for specifier in self.IMPORT.findall(source.read_text()):
+						if not specifier.startswith("@/"):
+							imported.add(self._package(specifier))
+			missing = imported - set(declared) - self.TRANSITIVE
+			self.assertFalse(missing, f"{name}: imported but not in package.json")
+
+	def test_declared_ranges_are_locked(self):
+		for name in self.APPS:
+			root, declared = self._app(name)
+			locked = set()
+			for line in (root / "yarn.lock").read_text().splitlines():
+				if line and not line[0].isspace() and line.endswith(":"):
+					locked.update(entry.strip().strip('"') for entry in line[:-1].split(","))
+			missing = {f"{pkg}@{rng}" for pkg, rng in declared.items()} - locked
+			self.assertFalse(missing, f"{name}: package.json ranges missing from yarn.lock")
 
 
 class TestDokosPaymentEntryFieldOrder(FrappeTestCase):
