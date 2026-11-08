@@ -23,8 +23,7 @@ from erpnext.controllers.status_updater import StatusUpdater
 PENDING_STATUS = "Pending"
 
 
-# nosemgrep: frappe-semgrep-rules.rules.frappe-modifying-but-not-comitting-other-method -- set_status uses db_set once submitted or cancelled
-class BankTransaction(Document):
+class BankTransaction(StatusUpdater):
 	# begin: auto-generated types
 	# This code is auto-generated. Do not modify anything in this block.
 

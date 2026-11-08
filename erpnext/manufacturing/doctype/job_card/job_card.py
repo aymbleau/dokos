@@ -36,10 +36,7 @@ from erpnext.manufacturing.doctype.manufacturing_settings.manufacturing_settings
 from erpnext.manufacturing.doctype.production_plan.work_order_quantities import (
 	ProductionPlanWorkOrderQuantities,
 )
-from erpnext.manufacturing.doctype.work_order.work_order import (
-	get_operation_qty,
-	get_upstream_process_loss,
-)
+from erpnext.manufacturing.doctype.work_order.work_order import get_operation_qty
 from erpnext.manufacturing.doctype.workstation_type.workstation_type import get_workstations
 from erpnext.subcontracting.doctype.subcontracting_bom.subcontracting_bom import (
 	get_subcontracting_boms_for_finished_goods,
@@ -1533,9 +1530,7 @@ class JobCard(Document):
 			min_qty = []
 			precision = self.precision("total_completed_qty")
 			for d in doc.operations:
-				completed_qty = (
-					flt(d.completed_qty) + flt(d.process_loss_qty) + get_upstream_process_loss(doc, d)
-				) * flt(doc.qty)
+				completed_qty = (flt(d.completed_qty) + flt(d.process_loss_qty)) * flt(doc.qty)
 				completed_qty = flt(completed_qty / get_operation_qty(doc, d), precision)
 				if completed_qty:
 					min_qty.append(completed_qty)
@@ -1989,7 +1984,7 @@ class JobCard(Document):
 		self.validate_complete_job_card_qty(kwargs)
 
 		self.pending_qty = flt(kwargs.pending_qty)
-		self.process_loss_qty = flt(kwargs.process_loss_qty)
+		self.process_loss_qty = flt(self.process_loss_qty) + flt(kwargs.process_loss_qty)
 
 		self.add_completion_time_logs(kwargs)
 
@@ -2031,9 +2026,7 @@ class JobCard(Document):
 
 		self.validate_completion_qty_split(kwargs)
 
-		self.pending_qty = flt(kwargs.pending_qty)
-		self.process_loss_qty = flt(self.process_loss_qty) + flt(kwargs.process_loss_qty)
-
+	def add_completion_time_logs(self, kwargs):  # @dokos
 		if kwargs.end_time:
 			self.add_time_logs(
 				to_time=kwargs.end_time,

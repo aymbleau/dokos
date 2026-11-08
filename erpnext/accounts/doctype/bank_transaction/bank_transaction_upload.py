@@ -17,13 +17,68 @@ def upload_ofx_bank_statement() -> dict | None:  # @dokos
 	# right to require.
 	frappe.has_permission("Bank Transaction", "create", throw=True)
 
-	if getattr(frappe, "uploaded_file", None):
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal -- path comes from a File document or upload
-		with open(frappe.uploaded_file, "rb") as upfile:
-			fcontent = upfile.read()
-	else:
-		fcontent = frappe.local.uploaded_file
-		fname = frappe.local.uploaded_filename
+	ofx_parser = OFXTree()
+	columns = [
+		{
+			"field": "id",
+			"label": "ID",
+		},
+		{"field": "type", "label": _("Type")},
+		{
+			"field": "date",
+			"label": _("Date"),
+			"type": "date",
+			"width": "100%",
+			"dateInputFormat": "yyyy-MM-dd",
+			"dateOutputFormat": frappe.db.get_default("date_format")
+			.replace("Y", "y")
+			.replace("m", "M")
+			.replace("D", "d")
+			or "yyyy-MM-dd",
+		},
+		{"field": "description", "label": _("Description")},
+		{"field": "debit", "label": _("Debit"), "type": "decimal"},
+		{"field": "credit", "label": _("Credit"), "type": "decimal"},
+		{"field": "currency", "label": _("Currency")},
+	]
+	data = []
+	try:
+		from io import BytesIO
+
+		with BytesIO(frappe.local.uploaded_file) as file:
+			ofx_parser.parse(file)
+			ofx = ofx_parser.convert()
+			stmts = ofx.statements
+
+			for stmt in stmts:
+				txs = stmt.transactions or []
+				for transaction in txs:
+					data.append(make_transaction_row(stmt, transaction, stmt.curdef))
+
+		return {"columns": columns, "data": data}
+	except Exception:
+		frappe.log_error(_("OFX Parser Error"))
+		frappe.throw(_("OFX Parser Error. Please check your error logs."))
+
+
+def make_transaction_row(stmt, transaction, currency=None):  # @dokos
+	return {
+		"id": transaction.fitid,
+		"type": transaction.trntype,
+		"date": formatdate(transaction.dtposted, "YYYY-MM-dd"),
+		"description": (transaction.name or "") + " | " + (transaction.memo or ""),
+		"debit": abs(transaction.trnamt) if flt(transaction.trnamt) < 0 else 0,
+		"credit": transaction.trnamt if flt(transaction.trnamt) > 0 else 0,
+		"currency": currency,
+		"statement": "Bank" if type(stmt) == STMTRS else "Credit Card",
+	}
+
+
+@frappe.whitelist()
+def upload_csv_bank_statement() -> dict:
+	# @dokos: CSV twin of upload_ofx_bank_statement (upstream has neither), so it gets the same
+	# guard upstream put on its single upload_bank_statement.
+	frappe.has_permission("Bank Transaction", "create", throw=True)
 
 	if frappe.safe_encode(frappe.local.uploaded_filename).lower().endswith(b"csv"):
 		from frappe.utils.csvutils import read_csv_content

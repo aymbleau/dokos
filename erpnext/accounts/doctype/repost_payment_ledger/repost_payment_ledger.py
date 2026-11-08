@@ -98,7 +98,7 @@ class RepostPaymentLedger(Document):
 
 
 @frappe.whitelist(methods=["POST"])
-def execute_repost_payment_ledger(docname):
+def execute_repost_payment_ledger(docname: str):
 	"""Repost Payment Ledger Entries by background job."""
 
 	frappe.has_permission("Repost Payment Ledger", ptype="submit", doc=docname, throw=True)
