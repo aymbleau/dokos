@@ -969,7 +969,8 @@ class TestItem(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings("Global Defaults", {"default_company": "_Test Company"})
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"allow_stale": 1})
 	@ERPNextTestSuite.change_settings(
-		"System Settings", {"currency_precision": "", "use_number_format_from_currency": 1}
+		"System Settings",
+		{"currency_precision": "", "float_precision": "", "use_number_format_from_currency": 1},
 	)
 	def test_standard_rate_price_is_rounded_to_its_currency_precision(self):
 		if not frappe.db.exists("Currency", "TPT"):
