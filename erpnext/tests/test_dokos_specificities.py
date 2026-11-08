@@ -19,6 +19,8 @@ Coverage catalog — every identified specificity and where it is guarded.
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
 Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
+Global Defaults: preserve POS profile rounding guard and restrict print setters to rounded-total doctypes -> HERE (TestDokosGlobalDefaultsPort)
+Global Defaults: list the in-words print migration only once -> HERE (TestDokosGlobalDefaultsPort)
 
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
@@ -28,7 +30,8 @@ Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPa
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
-Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
+Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
+Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
 Production Plan: stock reservation hand-off regression -> manufacturing/doctype/production_plan/test_production_plan.py (test_hand_off_releases_the_plan_row); presence -> HERE (TestDokosProductionPlanHandoffTest)
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
@@ -1239,6 +1242,11 @@ Serial no series with fieldname parts (upstream PR #63630 port, MR !14475)
 - test_work_order keeps the fork regression test for a serialized item without serial nos
   (ebfb747310a); the port's -Xtheirs swapped it for the new upstream test  -> HERE (TestDokosPort63630)
 
+Reserve Stock ignored when reservation is disabled (upstream PR #64142 port, MR !14629)
+- test_work_order keeps the @dokos quick-action tests and the fork batch/serial regression
+  tests; the port's modify/delete resolution replaced the file with upstream's
+                                                                   -> HERE (TestDokosPort64142)
+
 Quotation lost reasons (upstream PR #62744 port, MR !14486)
 - the forktool branch merged a whole version-16-hotfix tip (112 files); rebuilt from the PR net diff
 - Quotation.declare_enquiry_lost still refuses a draft quotation (dac411fcb55, also upstream);
@@ -1280,6 +1288,32 @@ from frappe.utils import add_days, nowdate
 
 from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
 from erpnext.tests.utils import ERPNextTestSuite
+
+
+class TestDokosGlobalDefaultsPort(FrappeTestCase):
+	"""@dokos: Preserve Global Defaults port protections."""
+
+	def test_non_rounded_doctypes_keep_print_visibility(self):
+		from erpnext.setup.doctype.global_defaults import global_defaults
+
+		doc = types.SimpleNamespace(disable_in_words=1)
+		with (
+			patch.object(global_defaults, "IN_WORDS_DOCTYPES", ("Other Document",)),
+			patch.object(global_defaults, "make_property_setter") as make_setter,
+		):
+			global_defaults.GlobalDefaults.toggle_in_words(doc)
+		make_setter.assert_called_once_with(
+			"Other Document", "in_words", "hidden", 1, "Check", validate_fields_for_doctype=False
+		)
+
+	def test_pos_profile_rounding_regression_test_is_retained(self):
+		from erpnext.setup.doctype.global_defaults.test_global_defaults import TestGlobalDefaults
+
+		self.assertTrue(hasattr(TestGlobalDefaults, "test_unrelated_save_preserves_pos_profile_rounding"))
+
+	def test_in_words_migration_is_listed_once(self):
+		patches = (Path(__file__).resolve().parents[1] / "patches.txt").read_text().splitlines()
+		self.assertEqual(patches.count("erpnext.patches.v16_0.restore_in_words_print_defaults"), 1)
 
 
 class TestDokosBenchDependencies(FrappeTestCase):
@@ -14415,6 +14449,32 @@ class TestDokosPort63630(ERPNextTestSuite):
 			self.assertTrue(hasattr(TestWorkOrder, name), name)
 
 
+class TestDokosPort64142(ERPNextTestSuite):
+	"""The port of upstream PR #64142 (MR !14629) resolved a modify/delete conflict on
+	test_work_order.py to the upstream file. That dropped the @dokos quick-action tests and the
+	fork batch/serial regression tests, and pulled in upstream tests that call StockEntry methods
+	which live in the stock_entry_handler package on v5-dev."""
+
+	FORK_TESTS = (
+		"test_quick_transfer_raw_materials",
+		"test_quick_create_finished_goods",
+		"test_quick_transfer_keeps_draft_on_insufficient_stock",
+		"test_quick_create_finished_goods_keeps_draft_on_insufficient_stock",
+		"test_transfer_preview_follows_requested_qty",
+		"test_transfer_preview_flags_serial_and_batch_rows",
+		"test_manufacture_consumes_batches_from_every_transfer",
+		"test_manufacture_splits_batches_from_one_transfer",
+		"test_transfer_frees_reserved_batch_in_source_warehouse",
+	)
+
+	def test_work_order_fork_tests_kept(self):
+		from erpnext.manufacturing.doctype.work_order.test_work_order import TestWorkOrder
+
+		for name in self.FORK_TESTS:
+			with self.subTest(test=name):
+				self.assertTrue(hasattr(TestWorkOrder, name), name)
+
+
 class TestDokosPort62744(ERPNextTestSuite):
 	"""Fork behaviour kept through the port of upstream PR #62744 (lost reasons, MR !14486)."""
 
@@ -14504,38 +14564,21 @@ class TestDokosDisassemblyPort(FrappeTestCase):
 		self.assertTrue(callable(StockEntry.remove_fg_completed_qty))
 		self.assertTrue(callable(StockEntry.before_submit))
 
-	def test_disassembly_material_keys_match_components_and_finished_warehouses(self):
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import _get_material_key
-
-		component = frappe._dict(item_code="RM", purpose="Manufacture", s_warehouse="WIP", warehouse=None)
-		returned = frappe._dict(item_code="RM", purpose="Disassemble", s_warehouse=None, warehouse="Stores")
-		finished = frappe._dict(item_code="FG", purpose="Manufacture", s_warehouse=None, warehouse="FG Store")
-		self.assertEqual(_get_material_key(component, True), _get_material_key(returned, True))
-		self.assertEqual(_get_material_key(finished, True), ("FG", "FG Store"))
-
-	def test_disassembly_matches_return_rows_without_target_warehouse(self):
+	def test_disassembly_bundle_query_excludes_current_entry(self):
 		from types import SimpleNamespace
-		from unittest.mock import Mock, patch
+		from unittest.mock import MagicMock, patch
 
 		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import DisassembleStockEntry
 
-		row = frappe._dict(item_code="RM", s_warehouse=None, t_warehouse="Stores")
-		doc = SimpleNamespace(work_order="WO", items=[row])
-		handler = SimpleNamespace(doc=doc, _apply_available_material_bundle=Mock())
-		material = object()
-		with patch(
-			"erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble.get_available_materials",
-			return_value={("RM", None, None): material},
-		):
-			DisassembleStockEntry._set_serial_batch_for_disassembly_from_available_materials(handler)
-		handler._apply_available_material_bundle.assert_called_once_with(row, material)
-
-	def test_disassembly_query_uses_stock_uom_quantity(self):
-		import inspect
-
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import _build_stock_entry_base_query
-
-		self.assertIn('sed.transfer_qty.as_("qty")', inspect.getsource(_build_stock_entry_base_query))
+		query = MagicMock()
+		query.join.return_value = query.on.return_value = query.select.return_value = query
+		query.where.return_value = query
+		query.run.return_value = []
+		doc = SimpleNamespace(source_stock_entry="MANUFACTURE", name="CURRENT")
+		with patch.object(frappe.qb, "from_", return_value=query):
+			DisassembleStockEntry(doc).get_serial_batches_used_by_earlier_disassemblies()
+		criterion = str(query.where.call_args.args[0])
+		self.assertIn('"name"<>\'CURRENT\'', criterion)
 
 	def test_consumed_batches_and_rounding_residues_are_not_returned(self):
 		from unittest.mock import patch

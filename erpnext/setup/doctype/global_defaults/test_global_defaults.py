@@ -52,7 +52,7 @@ class TestGlobalDefaults(ERPNextTestSuite):
 					self.assertEqual(field.hidden, disabled)
 					self.assertEqual(field.print_hide, disabled)
 
-			# hide_currency_symbol is a "No"/"Yes" Select on v5-dev (a Check on develop)
+			# @dokos: v5-dev uses a No/Yes Select, not a Check.
 			defaults.hide_currency_symbol = "No" if defaults.hide_currency_symbol == "Yes" else "Yes"
 			defaults.save()
 			for doctype in ("Payment Entry", "Subcontracting Receipt"):
