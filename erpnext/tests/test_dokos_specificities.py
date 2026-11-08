@@ -32,6 +32,7 @@ Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock 
 Production Plan: stock reservation hand-off regression -> manufacturing/doctype/production_plan/test_production_plan.py (test_hand_off_releases_the_plan_row); presence -> HERE (TestDokosProductionPlanHandoffTest)
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
+Subcontracting receipt inventory dimension test cleanup -> HERE (TestDokosStructuralGuards)
 
 Mode of Payment (erpnext/accounts/doctype/mode_of_payment/mode_of_payment.json)
 - type options are Cash / Bank / Phone only: dokos removed upstream's "General"
@@ -2200,6 +2201,15 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 	"""Cheap, deterministic guards for the regression *classes* a refactor can hit:
 	a lost module-level export (breaks install), a partially-hardcoded constant, and
 	stripped DocType fields. Each of these would catch the corresponding drop instantly."""
+
+	def test_subcontracting_inventory_dimension_test_resets_required_flag(self):
+		from erpnext.subcontracting.doctype.subcontracting_receipt.test_subcontracting_receipt import (
+			TestSubcontractingReceipt,
+		)
+
+		source = inspect.getsource(TestSubcontractingReceipt.test_inventory_dimensions)
+		self.assertIn("inventory_dimension.reqd = 0", source)
+		self.assertIn("inventory_dimension.save()", source.split("inventory_dimension.reqd = 0", 1)[1])
 
 	def test_general_ledger_exports_accounting_journal_helpers(self):
 		# adjustment_entry imports these from general_ledger; moving the definitions out
