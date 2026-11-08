@@ -1244,6 +1244,11 @@ Serial no series with fieldname parts (upstream PR #63630 port, MR !14475)
 - test_work_order keeps the fork regression test for a serialized item without serial nos
   (ebfb747310a); the port's -Xtheirs swapped it for the new upstream test  -> HERE (TestDokosPort63630)
 
+Reserve Stock ignored when reservation is disabled (upstream PR #64142 port, MR !14629)
+- test_work_order keeps the @dokos quick-action tests and the fork batch/serial regression
+  tests; the port's modify/delete resolution replaced the file with upstream's
+                                                                   -> HERE (TestDokosPort64142)
+
 Quotation lost reasons (upstream PR #62744 port, MR !14486)
 - the forktool branch merged a whole version-16-hotfix tip (112 files); rebuilt from the PR net diff
 - Quotation.declare_enquiry_lost still refuses a draft quotation (dac411fcb55, also upstream);
@@ -14487,6 +14492,32 @@ class TestDokosPort63630(ERPNextTestSuite):
 			"test_auto_serial_no_series_with_fieldname",
 		):
 			self.assertTrue(hasattr(TestWorkOrder, name), name)
+
+
+class TestDokosPort64142(ERPNextTestSuite):
+	"""The port of upstream PR #64142 (MR !14629) resolved a modify/delete conflict on
+	test_work_order.py to the upstream file. That dropped the @dokos quick-action tests and the
+	fork batch/serial regression tests, and pulled in upstream tests that call StockEntry methods
+	which live in the stock_entry_handler package on v5-dev."""
+
+	FORK_TESTS = (
+		"test_quick_transfer_raw_materials",
+		"test_quick_create_finished_goods",
+		"test_quick_transfer_keeps_draft_on_insufficient_stock",
+		"test_quick_create_finished_goods_keeps_draft_on_insufficient_stock",
+		"test_transfer_preview_follows_requested_qty",
+		"test_transfer_preview_flags_serial_and_batch_rows",
+		"test_manufacture_consumes_batches_from_every_transfer",
+		"test_manufacture_splits_batches_from_one_transfer",
+		"test_transfer_frees_reserved_batch_in_source_warehouse",
+	)
+
+	def test_work_order_fork_tests_kept(self):
+		from erpnext.manufacturing.doctype.work_order.test_work_order import TestWorkOrder
+
+		for name in self.FORK_TESTS:
+			with self.subTest(test=name):
+				self.assertTrue(hasattr(TestWorkOrder, name), name)
 
 
 class TestDokosPort62744(ERPNextTestSuite):
