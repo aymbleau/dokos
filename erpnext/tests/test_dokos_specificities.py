@@ -1291,6 +1291,12 @@ Semgrep findings port (upstream PR #64151, MR !14625)
   controller (Dokos runs its own subscription engine, hooks.py keeps the job commented out) and
   three v12/v14 patches; none is in patches.txt or has a DocType JSON, so they are dead code
   that a later port would wire back in         -> HERE (TestDokosUpstreamOnlyModulesAbsent)
+
+Supplier Group account validation port (upstream PR #64332, MR !14684)
+- validate_party_account_rows keeps msgctxt "Account Validation" on the Debtor/Creditor
+  labels (fr.po only translates them with that context)  -> HERE (TestDokosPort64332)
+- Supplier Group.update_user_role still imports update_role_for_users
+                                                         -> HERE (TestDokosPort64332)
 """
 
 import ast
@@ -14974,3 +14980,51 @@ class TestDokosPort64335(ERPNextTestSuite):
 
 		self.assertEqual(so.contact_person, own.name)
 		self.assertEqual(so.contact_email, f"own-{suffix}@example.com")
+
+
+class TestDokosPort64332(ERPNextTestSuite):
+	"""The port of upstream PR #64332 (MR !14684) resolved party.py and supplier_group.py to the
+	upstream side: the Debtor/Creditor labels lost their "Account Validation" translation context,
+	and the new validate_party_account_rows import replaced the @dokos update_role_for_users one."""
+
+	def test_party_account_labels_keep_translation_context(self):
+		from erpnext.accounts import party
+
+		calls = []
+
+		def record(msg, lang=None, context=None):
+			calls.append((msg, context))
+			return msg
+
+		doc = frappe._dict(
+			doctype="Supplier Group",
+			name="Guard",
+			accounts=[
+				frappe._dict(idx=1, company="_Test Company", account="A", advance_account="B"),
+			],
+		)
+		with (
+			patch.object(party, "_", side_effect=record),
+			patch("erpnext.controllers.accounts_controller.validate_account_head"),
+			patch.object(party, "validate_party_account_type"),
+			patch.object(party.frappe, "get_cached_value", return_value=0),
+		):
+			party.validate_party_account_rows(doc, "Supplier")
+
+		self.assertIn(("Debtor/Creditor", "Account Validation"), calls)
+		self.assertIn(("Debtor/Creditor Advance", "Account Validation"), calls)
+
+	def test_supplier_group_update_queues_role_refresh(self):
+		from erpnext.buying.doctype.supplier.test_supplier import create_supplier
+		from erpnext.portal.utils import update_role_for_users
+
+		supplier = create_supplier(
+			supplier_name="_Test Guard Role Supplier " + frappe.generate_hash(length=6),
+			supplier_group="Services",
+		)
+		with patch("frappe.enqueue") as enqueue:
+			frappe.get_doc("Supplier Group", "Services").update_user_role()
+
+		queued = [c for c in enqueue.call_args_list if c.kwargs.get("docname") == supplier.name]
+		self.assertEqual(len(queued), 1)
+		self.assertIs(queued[0].args[0], update_role_for_users)
