@@ -157,7 +157,7 @@ class TestAccountsReceivable(ERPNextTestSuite, AccountsTestMixin):
 
 		expected_data_after_credit_note = [0, 0, 0, 100, -100, self.debit_to]
 
-		row = report[1][-1]
+		row = next(row for row in report[1] if row.voucher_no == cr_note.name)
 		self.assertEqual(
 			expected_data_after_credit_note,
 			[
