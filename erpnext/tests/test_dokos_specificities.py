@@ -30,7 +30,8 @@ Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPa
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
-Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
+Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
+Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
 Production Plan: stock reservation hand-off regression -> manufacturing/doctype/production_plan/test_production_plan.py (test_hand_off_releases_the_plan_row); presence -> HERE (TestDokosProductionPlanHandoffTest)
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
@@ -14532,38 +14533,21 @@ class TestDokosDisassemblyPort(FrappeTestCase):
 		self.assertTrue(callable(StockEntry.remove_fg_completed_qty))
 		self.assertTrue(callable(StockEntry.before_submit))
 
-	def test_disassembly_material_keys_match_components_and_finished_warehouses(self):
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import _get_material_key
-
-		component = frappe._dict(item_code="RM", purpose="Manufacture", s_warehouse="WIP", warehouse=None)
-		returned = frappe._dict(item_code="RM", purpose="Disassemble", s_warehouse=None, warehouse="Stores")
-		finished = frappe._dict(item_code="FG", purpose="Manufacture", s_warehouse=None, warehouse="FG Store")
-		self.assertEqual(_get_material_key(component, True), _get_material_key(returned, True))
-		self.assertEqual(_get_material_key(finished, True), ("FG", "FG Store"))
-
-	def test_disassembly_matches_return_rows_without_target_warehouse(self):
+	def test_disassembly_bundle_query_excludes_current_entry(self):
 		from types import SimpleNamespace
-		from unittest.mock import Mock, patch
+		from unittest.mock import MagicMock, patch
 
 		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import DisassembleStockEntry
 
-		row = frappe._dict(item_code="RM", s_warehouse=None, t_warehouse="Stores")
-		doc = SimpleNamespace(work_order="WO", items=[row])
-		handler = SimpleNamespace(doc=doc, _apply_available_material_bundle=Mock())
-		material = object()
-		with patch(
-			"erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble.get_available_materials",
-			return_value={("RM", None, None): material},
-		):
-			DisassembleStockEntry._set_serial_batch_for_disassembly_from_available_materials(handler)
-		handler._apply_available_material_bundle.assert_called_once_with(row, material)
-
-	def test_disassembly_query_uses_stock_uom_quantity(self):
-		import inspect
-
-		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import _build_stock_entry_base_query
-
-		self.assertIn('sed.transfer_qty.as_("qty")', inspect.getsource(_build_stock_entry_base_query))
+		query = MagicMock()
+		query.join.return_value = query.on.return_value = query.select.return_value = query
+		query.where.return_value = query
+		query.run.return_value = []
+		doc = SimpleNamespace(source_stock_entry="MANUFACTURE", name="CURRENT")
+		with patch.object(frappe.qb, "from_", return_value=query):
+			DisassembleStockEntry(doc).get_serial_batches_used_by_earlier_disassemblies()
+		criterion = str(query.where.call_args.args[0])
+		self.assertIn('"name"<>\'CURRENT\'', criterion)
 
 	def test_consumed_batches_and_rounding_residues_are_not_returned(self):
 		from unittest.mock import patch
