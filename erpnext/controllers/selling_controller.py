@@ -90,7 +90,7 @@ class SellingController(StockController):
 			return
 
 		self.calculate_commission()
-		self.calculate_contribution()
+		self.calculate_contribution()  # @dokos: Recalculate submitted sales teams before saving.
 
 	def validate_against_stock_reservation_entries(self):
 		if self.get("is_return") or (self.doctype == "Sales Invoice" and not cint(self.get("update_stock"))):
