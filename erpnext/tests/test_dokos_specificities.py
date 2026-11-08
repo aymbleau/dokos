@@ -106,6 +106,7 @@ Down payments (acompte)
                                                 -> HERE (TestDokosInvoiceCreationAssistant)
 
 Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extracted services/)
+- Split co-product rows share their BOM allocation without shadowing fork methods -> HERE (TestDokosSplitCoProductCost)
 - purpose_cls resolved in __init__, not only via __setattr__            -> HERE (TestDokosStockEntryPurposeClass)
 - no upstream pre-refactor copy of get_items / set_serial_batch_from_reserved_entry
   re-inserted below the fork's dispatching methods (a port's bad three-way merge
@@ -6645,6 +6646,38 @@ class TestDokosInwardReservedBatchQty(ERPNextTestSuite):
 			with self.subTest(method=method.__qualname__):
 				self.assertEqual(self._run(method, only_pending=True), {"B1": 4})
 				self.assertEqual(self._run(method, only_pending=False), {"B1": 5})
+
+
+class TestDokosSplitCoProductCost(ERPNextTestSuite):
+	"""@dokos: split co-products must not reintroduce the upstream stock-entry monolith."""
+
+	def test_split_rows_share_allocation(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		def row(qty, **values):
+			return frappe._dict(
+				allow_zero_valuation_rate=0,
+				basic_rate=0,
+				is_finished_item=0,
+				secondary_item_type="Co-Product",
+				bom_secondary_item="co-product",
+				transfer_qty=qty,
+				s_warehouse=None,
+				set_basic_rate_manually=0,
+				precision=lambda field: None,
+				**values,
+			)
+
+		rows = [row(1), row(1)]
+		doc = types.SimpleNamespace(
+			purpose="Manufacture", items=rows, get=lambda key: rows,
+			get_costed_out_items_cost=lambda: 0,
+		)
+		with patch("frappe.get_value", return_value=20):
+			for item in rows:
+				StockEntry._set_incoming_item_rate(doc, item, 1000, 1000, True, False, [])
+		self.assertEqual([item.basic_rate for item in rows], [100, 100])
+		self.assertEqual(sum(item.basic_amount for item in rows), 200)
 
 
 class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
