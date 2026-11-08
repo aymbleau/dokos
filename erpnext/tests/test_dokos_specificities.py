@@ -20,6 +20,7 @@ or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python tes
 
 Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
 Item: valuation rate is not copied on duplication -> HERE (TestDokosItemValuationRateCopy)
+Sales Payment Summary: recompute invoice permissions before querying -> HERE (TestDokosSalesPaymentSummaryPermissions)
 Global Defaults: preserve POS profile rounding guard and restrict print setters to rounded-total doctypes -> HERE (TestDokosGlobalDefaultsPort)
 Global Defaults: list the in-words print migration only once -> HERE (TestDokosGlobalDefaultsPort)
 
@@ -1311,6 +1312,31 @@ class TestDokosItemValuationRateCopy(FrappeTestCase):
 		valuation_rate = next(field for field in fields if field.get("fieldname") == "valuation_rate")
 		self.assertEqual(valuation_rate.get("no_copy"), 1)
 		self.assertEqual(valuation_rate.get("non_negative"), 1)
+
+
+class TestDokosSalesPaymentSummaryPermissions(FrappeTestCase):
+	def test_client_invoice_allow_list_is_replaced(self):
+		from erpnext.accounts.report.sales_payment_summary import sales_payment_summary as report
+
+		for is_pos in (0, 1):
+			filters = {"is_pos": is_pos, "permitted_invoices": ["forbidden"]}
+			permission_inputs = []
+			with (
+				self.subTest(is_pos=is_pos),
+				patch.object(report, "is_restricted_user", return_value=True),
+				patch.object(
+					report,
+					"get_permitted_invoices",
+					side_effect=lambda f: permission_inputs.append(dict(f)) or ["allowed"],
+				),
+				patch.object(report, "get_columns", return_value=[]),
+				patch.object(report, "get_sales_payment_data", return_value=[]) as sales,
+				patch.object(report, "get_pos_sales_payment_data", return_value=[]) as pos,
+			):
+				report.execute(filters)
+				self.assertEqual(len(permission_inputs), 1)
+				self.assertNotIn("permitted_invoices", permission_inputs[0])
+				self.assertEqual((pos if is_pos else sales).call_args.args[0].permitted_invoices, ["allowed"])
 
 
 class TestDokosGlobalDefaultsPort(FrappeTestCase):
