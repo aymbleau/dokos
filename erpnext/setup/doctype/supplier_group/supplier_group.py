@@ -7,6 +7,7 @@ from frappe import _
 from frappe.utils.nestedset import NestedSet, get_root_of
 
 from erpnext.accounts.party import validate_party_account_rows
+from erpnext.portal.utils import update_role_for_users
 
 
 class SupplierGroup(NestedSet):

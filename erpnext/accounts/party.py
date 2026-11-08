@@ -740,8 +740,9 @@ def validate_party_account_rows(doc, party_type):
 		companies.add(row.company)
 
 		for account, context in (
-			(row.account, _("Debtor/Creditor")),
-			(row.advance_account, _("Debtor/Creditor Advance")),
+			# @dokos: msgctxt "Account Validation" carries the fr.po labels
+			(row.account, _("Debtor/Creditor", context="Account Validation")),  # @dokos
+			(row.advance_account, _("Debtor/Creditor Advance", context="Account Validation")),  # @dokos
 		):
 			if not account:
 				continue
