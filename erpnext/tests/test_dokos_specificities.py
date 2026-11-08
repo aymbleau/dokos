@@ -27,6 +27,7 @@ Account rename: preserve root type, title and report number visibility -> HERE (
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
 Payment Entry: clear stale company bank account when ledger account has no match -> inline // @dokos in accounts/doctype/payment_entry/payment_entry.js
 Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
+Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
@@ -14849,3 +14850,46 @@ class TestDokosCustomerAndOrderImports(FrappeTestCase):
 		source = inspect.getsource(get_customer_outstanding)
 		self.assertIn("gle_res = gle_query.run()", source)
 		self.assertIn("outstanding_based_on_gle =", source)
+
+
+class TestDokosPort64335(ERPNextTestSuite):
+	"""The port of upstream PR #64335 (MR !14672) resolved its selling_controller conflict to the
+	upstream side, which replaced the @dokos use_own_contact_details call with the new commission
+	pop. A document naming its own contact was then completed from the customer default contact."""
+
+	def make_contact(self, customer, email, is_primary):
+		contact = frappe.get_doc(
+			{
+				"doctype": "Contact",
+				"first_name": "Guard " + frappe.generate_hash(length=8),
+				"is_primary_contact": is_primary,
+				"email_ids": [{"email_id": email, "is_primary": 1}],
+				"links": [{"link_doctype": "Customer", "link_name": customer}],
+			}
+		).insert(ignore_permissions=True)
+		if is_primary:
+			frappe.db.set_value("Customer", customer, "customer_primary_contact", contact.name)
+		return contact
+
+	def test_own_contact_details_survive_sales_partner_branch(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+
+		suffix = frappe.generate_hash(length=8)
+		customer = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": "Guard Contact Customer " + suffix,
+				"customer_group": "_Test Customer Group",
+				"territory": "_Test Territory",
+			}
+		).insert(ignore_permissions=True)
+		self.make_contact(customer.name, f"default-{suffix}@example.com", 1)
+		own = self.make_contact(customer.name, f"own-{suffix}@example.com", 0)
+
+		so = make_sales_order(customer=customer.name, do_not_save=True)
+		so.contact_person = own.name
+		so.contact_email = None
+		so.set_missing_lead_customer_details()
+
+		self.assertEqual(so.contact_person, own.name)
+		self.assertEqual(so.contact_email, f"own-{suffix}@example.com")
