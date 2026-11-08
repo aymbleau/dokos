@@ -30,8 +30,9 @@ Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPa
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
-Stock Entry: purpose hooks and disassembly batch selection -> HERE (TestDokosDisassemblyPort)
+Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
 Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
+Company test records: preserve fork fixtures when appending new companies -> HERE (TestDokosCompanyTestRecords)
 Production Plan: stock reservation hand-off regression -> manufacturing/doctype/production_plan/test_production_plan.py (test_hand_off_releases_the_plan_row); presence -> HERE (TestDokosProductionPlanHandoffTest)
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
@@ -14522,6 +14523,20 @@ class TestDokosPort62742(ERPNextTestSuite):
 			"test_journal_reference_rate_requires_read_permission",
 		):
 			self.assertTrue(hasattr(TestPaymentEntry, name), f"@dokos: {name} was dropped by a port.")
+
+
+class TestDokosCompanyTestRecords(FrappeTestCase):
+	def test_company_fixture_append_preserves_existing_records(self):
+		import json
+		from pathlib import Path
+
+		path = Path(__file__).resolve().parents[1] / "setup/doctype/company/test_records.json"
+		records = json.loads(path.read_text())
+		uae = [row for row in records if row.get("company_name") == "_Test Company UAE VAT"]
+		self.assertEqual(len(uae), 2)
+		self.assertEqual(uae[0].get("chart_of_accounts"), "Standard")
+		for name in ("Wind Power LLC", "Parent Group Company India", "Child Company India", "Child Company US", "Best Test"):
+			self.assertEqual(sum(row.get("company_name") == name for row in records), 2)
 
 
 class TestDokosDisassemblyPort(FrappeTestCase):

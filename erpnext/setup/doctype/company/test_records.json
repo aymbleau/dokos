@@ -290,5 +290,25 @@
   "doctype": "Company",
   "chart_of_accounts": "Standard",
   "create_chart_of_accounts_based_on": "Standard Template"
+ },
+ {
+  "abbr": "_TUNA",
+  "company_name": "_Test Unrelated A",
+  "default_warehouse": "",
+  "country": "India",
+  "default_currency": "INR",
+  "doctype": "Company",
+  "chart_of_accounts": "Standard",
+  "create_chart_of_accounts_based_on": "Standard Template"
+ },
+ {
+  "abbr": "_TUNB",
+  "company_name": "_Test Unrelated B",
+  "default_warehouse": "",
+  "country": "India",
+  "default_currency": "INR",
+  "doctype": "Company",
+  "chart_of_accounts": "Standard",
+  "create_chart_of_accounts_based_on": "Standard Template"
  }
 ]
