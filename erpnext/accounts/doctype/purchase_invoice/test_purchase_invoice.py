@@ -688,6 +688,7 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		invoice.credit_to = "_Test Payable USD - TCP1"
 		invoice.conversion_rate = 80
 		invoice.insert().submit()
+		invoice.reload()
 		invoice.cancel()
 
 		receipts = []
