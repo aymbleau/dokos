@@ -9014,8 +9014,9 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 		for fragment, why in (
 			("self.pending_qty = flt(kwargs.pending_qty)", "the pending qty is never stored"),
 			(
-				"self.process_loss_qty = flt(kwargs.process_loss_qty)",
-				"the process loss qty is never stored",
+				# #64082: the dialog loss is added to the loss booked by earlier cycles
+				"self.process_loss_qty = flt(self.process_loss_qty) + flt(kwargs.process_loss_qty)",
+				"the process loss qty is never stored, or the loss of earlier cycles is dropped",
 			),
 			("self.add_completion_time_logs(kwargs)", "no time log is recorded and the card is never saved"),
 			(
