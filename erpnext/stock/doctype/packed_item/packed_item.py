@@ -94,6 +94,8 @@ def make_packing_list(doc):
 			item_row.is_product_bundle = 1 if bundle_name else 0
 
 		if bundle_name:
+			# @dokos: editable_bundle_item_rates drives the price-from-children flow below
+			bundle: ProductBundle = frappe.get_cached_doc("Product Bundle", bundle_name)  # type: ignore
 			so_packed_items = list(order_packed_items.get(get_order_row(doc, item_row), []))
 			for bundle_item in get_product_bundle_items_by_name(bundle_name):
 				pi_row = add_packed_item_row(
