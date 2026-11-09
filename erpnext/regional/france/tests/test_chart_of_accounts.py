@@ -7,6 +7,7 @@ from erpnext.patches.dokos.v5_0 import (
 	fix_income_accounts_typed_depreciation,
 	remap_replaced_french_charts,
 )
+from erpnext.patches.dokos.v6_0 import set_french_default_cost_behavior  # @dokos
 from erpnext.regional.france.chart_of_accounts import (
 	FRENCH_CHARTS,
 	PCA,
@@ -14,6 +15,7 @@ from erpnext.regional.france.chart_of_accounts import (
 	build,
 	default_account_numbers,
 )
+from erpnext.regional.france.chart_of_accounts.build import default_cost_behavior  # @dokos
 from erpnext.regional.france.journal_entry_templates import get_default_journal_entry_templates
 from erpnext.regional.france.tests.utils import FrenchCompanyTestCase, create_company
 
@@ -190,3 +192,52 @@ class TestFrenchChartOfAccounts(FrenchCompanyTestCase):
 
 		self.assertEqual(frappe.db.get_value("Company", company, "chart_of_accounts"), PCG)
 		frappe.get_doc("Company", company).save()
+
+	# @dokos: default cost behavior of the class 6 accounts (break-even workbook)
+	def test_default_cost_behavior_rule(self):
+		for number, expected in (
+			("601", "Variable Cost"),
+			("6037", "Variable Cost"),
+			("6071", "Variable Cost"),
+			("611", "Variable Cost"),
+			("608", "Fixed Cost"),
+			("613", "Fixed Cost"),
+			("6411", "Fixed Cost"),
+			("701", None),
+			("", None),
+			(None, None),
+		):
+			self.assertEqual(default_cost_behavior(number), expected, number)
+
+	def test_new_company_gets_the_cost_behavior_of_the_chart(self):
+		company = self.company
+		for number, expected in (("601", "Variable Cost"), ("611", "Variable Cost"), ("6132", "Fixed Cost")):
+			self.assertEqual(
+				frappe.db.get_value(
+					"Account", {"company": company, "account_number": number}, "cost_behavior"
+				),
+				expected,
+				number,
+			)
+		self.assertFalse(
+			frappe.db.get_value("Account", {"company": company, "account_number": "701"}, "cost_behavior")
+		)
+
+	def test_patch_fills_only_empty_cost_behavior(self):
+		company = self.company
+
+		def account(number):
+			return frappe.db.get_value("Account", {"company": company, "account_number": number})
+
+		purchases, rent, supplies, sales = account("601"), account("6132"), account("6068"), account("701")
+		frappe.db.set_value("Account", purchases, "cost_behavior", None)
+		frappe.db.set_value("Account", rent, "cost_behavior", "")
+		# the user's choice is kept, even against the default
+		frappe.db.set_value("Account", supplies, "cost_behavior", "Fixed Cost")
+
+		set_french_default_cost_behavior.execute()
+
+		self.assertEqual(frappe.db.get_value("Account", purchases, "cost_behavior"), "Variable Cost")
+		self.assertEqual(frappe.db.get_value("Account", rent, "cost_behavior"), "Fixed Cost")
+		self.assertEqual(frappe.db.get_value("Account", supplies, "cost_behavior"), "Fixed Cost")
+		self.assertFalse(frappe.db.get_value("Account", sales, "cost_behavior"))

@@ -2206,54 +2206,65 @@
 					"account_number": "60",
 					"Achats stockés - Matières premières et fournitures": {
 						"account_number": "601",
-						"account_type": "Expenses Included In Valuation"
+						"account_type": "Expenses Included In Valuation",
+						"cost_behavior": "Variable Cost"
 					},
 					"Achats stockés - Autres approvisionnements": {
 						"account_number": "602",
 						"Matières consommables": {
 							"account_number": "6021",
-							"account_type": "Expenses Included In Valuation"
+							"account_type": "Expenses Included In Valuation",
+							"cost_behavior": "Variable Cost"
 						},
 						"Fournitures consommables": {
 							"account_number": "6022",
 							"Combustibles": {
 								"account_number": "60221",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							},
 							"Produits d'entretien": {
 								"account_number": "60222",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							},
 							"Fournitures d'atelier et d'usine": {
 								"account_number": "60223",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							},
 							"Fournitures de magasin": {
 								"account_number": "60224",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							},
 							"Fourniture de bureau": {
 								"account_number": "60225",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							}
 						},
 						"Emballages": {
 							"account_number": "6026",
 							"Emballages perdus": {
 								"account_number": "60261",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							},
 							"Malis sur emballage": {
 								"account_number": "60262",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							},
 							"Emballages récupérables non identifiables": {
 								"account_number": "60265",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							},
 							"Emballages à usage mixte": {
 								"account_number": "60267",
-								"account_type": "Expenses Included In Valuation"
+								"account_type": "Expenses Included In Valuation",
+								"cost_behavior": "Variable Cost"
 							}
 						}
 					},
@@ -2261,57 +2272,69 @@
 						"account_number": "603",
 						"Variation des stocks de matières premières et fournitures": {
 							"account_number": "6031",
-							"account_type": "Stock Adjustment"
+							"account_type": "Stock Adjustment",
+							"cost_behavior": "Variable Cost"
 						},
 						"Variation des stocks des autres approvisionnements": {
 							"account_number": "6032",
-							"account_type": "Stock Adjustment"
+							"account_type": "Stock Adjustment",
+							"cost_behavior": "Variable Cost"
 						},
 						"Variation des stocks de marchandises": {
 							"account_number": "6037",
-							"account_type": "Stock Adjustment"
+							"account_type": "Stock Adjustment",
+							"cost_behavior": "Variable Cost"
 						}
 					},
 					"Achats d'études et prestations de services": {
 						"account_number": "604",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Variable Cost"
 					},
 					"Achats de matériel, équipements et travaux": {
 						"account_number": "605",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Variable Cost"
 					},
 					"Achats non stockés de matière et fournitures": {
 						"account_number": "606",
 						"Fournitures non stockables (eau, énergie, etc.)": {
 							"account_number": "6061",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Variable Cost"
 						},
 						"Fournitures d'entretien et de petit équipement": {
 							"account_number": "6063",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Variable Cost"
 						},
 						"Fournitures administratives": {
 							"account_number": "6064",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Variable Cost"
 						},
 						"Autres matières et fournitures": {
 							"account_number": "6068",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Variable Cost"
 						}
 					},
 					"Achats de marchandises": {
 						"account_number": "607",
-						"account_type": "Cost of Goods Sold"
+						"account_type": "Cost of Goods Sold",
+						"cost_behavior": "Variable Cost"
 					},
 					"Frais accessoires incorporés aux achats": {
 						"account_number": "608",
-						"account_type": "Expenses Included In Valuation"
+						"account_type": "Expenses Included In Valuation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Rabais, remises et ristournes obtenus sur achats": {
 						"account_number": "609",
 						"Rabais, remises et ristournes non affectés": {
 							"account_number": "6098",
-							"account_type": "Expenses Included In Valuation"
+							"account_type": "Expenses Included In Valuation",
+							"cost_behavior": "Fixed Cost"
 						}
 					}
 				},
@@ -2319,105 +2342,126 @@
 					"account_number": "61",
 					"Sous-traitance générale": {
 						"account_number": "611",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Variable Cost"
 					},
 					"Redevances de crédit-bail": {
 						"account_number": "612",
 						"Crédit-bail mobilier": {
 							"account_number": "6122",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Crédit-bail immobilier": {
 							"account_number": "6125",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Locations": {
 						"account_number": "613",
 						"Locations immobilières": {
 							"account_number": "6132",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Locations mobilières": {
 							"account_number": "6135",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Charges locatives et de copropriété": {
 						"account_number": "614",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Entretien et réparation": {
 						"account_number": "615",
 						"Entretien et réparation sur biens immobiliers": {
 							"account_number": "6152",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Entretien et réparation sur biens mobiliers": {
 							"account_number": "6155",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Maintenance": {
 							"account_number": "6156",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Primes d'assurances": {
 						"account_number": "616",
 						"Multirisques": {
 							"account_number": "6161",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Assurance obligatoire dommage construction": {
 							"account_number": "6162",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Assurance - transport": {
 							"account_number": "6163",
 							"Assurance - transport sur achats": {
 								"account_number": "61636",
-								"account_type": "Expense Account"
+								"account_type": "Expense Account",
+								"cost_behavior": "Fixed Cost"
 							},
 							"Assurance - transport sur ventes": {
 								"account_number": "61637",
-								"account_type": "Expense Account"
+								"account_type": "Expense Account",
+								"cost_behavior": "Fixed Cost"
 							},
 							"Assurance - transport sur autres biens": {
 								"account_number": "61638",
-								"account_type": "Expense Account"
+								"account_type": "Expense Account",
+								"cost_behavior": "Fixed Cost"
 							}
 						},
 						"Risques d'exploitation": {
 							"account_number": "6164",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Insolvabilité clients": {
 							"account_number": "6165",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Études et recherches": {
 						"account_number": "617",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Divers": {
 						"account_number": "618",
 						"Documentation générale": {
 							"account_number": "6181",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Documentation technique": {
 							"account_number": "6183",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Frais de colloques, séminaires, conférences": {
 							"account_number": "6185",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Rabais, remises et ristournes obtenus sur services extérieurs": {
 						"account_number": "619",
-						"account_type": "Expenses Included In Valuation"
+						"account_type": "Expenses Included In Valuation",
+						"cost_behavior": "Fixed Cost"
 					}
 				},
 				"Autres services extérieurs": {
@@ -2426,166 +2470,202 @@
 						"account_number": "621",
 						"Personnel intérimaire": {
 							"account_number": "6211",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Personnel détaché ou prêté à l'entité": {
 							"account_number": "6214",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Rémunérations d'intermédiaires et honoraires": {
 						"account_number": "622",
 						"Commissions et courtages sur achats": {
 							"account_number": "6221",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Commissions et courtages sur ventes": {
 							"account_number": "6222",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Rémunérations des transitaires": {
 							"account_number": "6224",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Rémunérations d'affacturage": {
 							"account_number": "6225",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Honoraires": {
 							"account_number": "6226",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Frais d'actes et de contentieux": {
 							"account_number": "6227",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Divers": {
 							"account_number": "6228",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Publicité, publications, relations publiques": {
 						"account_number": "623",
 						"Annonces et insertions": {
 							"account_number": "6231",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Échantillons": {
 							"account_number": "6232",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Foires et expositions": {
 							"account_number": "6233",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Cadeaux à la clientèle": {
 							"account_number": "6234",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Primes": {
 							"account_number": "6235",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Catalogues et imprimés": {
 							"account_number": "6236",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Publications": {
 							"account_number": "6237",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Divers (pourboires, dons courants)": {
 							"account_number": "6238",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Transports de biens et transports collectifs du personnel": {
 						"account_number": "624",
 						"Transports sur achats": {
 							"account_number": "6241",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Transports sur ventes": {
 							"account_number": "6242",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Transports entre établissements ou chantiers": {
 							"account_number": "6243",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Transports administratifs": {
 							"account_number": "6244",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Transports collectifs du personnel": {
 							"account_number": "6247",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Divers": {
 							"account_number": "6248",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Déplacements, missions et réceptions": {
 						"account_number": "625",
 						"Voyages et déplacements": {
 							"account_number": "6251",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Frais de déménagement": {
 							"account_number": "6255",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Missions": {
 							"account_number": "6256",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Réceptions": {
 							"account_number": "6257",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Frais postaux et de télécommunications": {
 						"account_number": "626",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Services bancaires et assimilés": {
 						"account_number": "627",
 						"Frais sur titres (achat, vente, garde)": {
 							"account_number": "6271",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Commissions et frais sur émission d'emprunts": {
 							"account_number": "6272",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Frais sur effets": {
 							"account_number": "6275",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Location de coffres": {
 							"account_number": "6276",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Autres frais et commissions sur prestations de services": {
 							"account_number": "6278",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Divers": {
 						"account_number": "628",
 						"Concours divers (cotisations)": {
 							"account_number": "6281",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Frais de recrutement de personnel": {
 							"account_number": "6284",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Rabais, remises et ristournes obtenus sur autres services extérieurs": {
 						"account_number": "629",
-						"account_type": "Expenses Included In Valuation"
+						"account_type": "Expenses Included In Valuation",
+						"cost_behavior": "Fixed Cost"
 					}
 				},
 				"Impôts, taxes et versements assimilés": {
@@ -2594,42 +2674,51 @@
 						"account_number": "631",
 						"Taxe sur les salaires": {
 							"account_number": "6311",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Cotisation pour défaut d'investissement obligatoire dans la construction": {
 							"account_number": "6314",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Autres": {
 							"account_number": "6318",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Impôts, taxes et versements assimilés sur rémunérations (autres organismes)": {
 						"account_number": "633",
 						"Versement de transport": {
 							"account_number": "6331",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Allocations logement": {
 							"account_number": "6332",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Contribution unique des employeurs à la formation professionnelle": {
 							"account_number": "6333",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Participation des employeurs à l'effort de construction": {
 							"account_number": "6334",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Versements libératoires ouvrant droit à l'exonération de la taxe d'apprentissage": {
 							"account_number": "6335",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Autres": {
 							"account_number": "6338",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Autres impôts, taxes et versements assimilés (administrations des impôts)": {
@@ -2638,63 +2727,76 @@
 							"account_number": "6351",
 							"Contribution économique territoriale": {
 								"account_number": "63511",
-								"account_type": "Tax"
+								"account_type": "Tax",
+								"cost_behavior": "Fixed Cost"
 							},
 							"Taxes foncières": {
 								"account_number": "63512",
-								"account_type": "Tax"
+								"account_type": "Tax",
+								"cost_behavior": "Fixed Cost"
 							},
 							"Autres impôts locaux": {
 								"account_number": "63513",
-								"account_type": "Tax"
+								"account_type": "Tax",
+								"cost_behavior": "Fixed Cost"
 							},
 							"Taxe sur les véhicules des sociétés": {
 								"account_number": "63514",
-								"account_type": "Tax"
+								"account_type": "Tax",
+								"cost_behavior": "Fixed Cost"
 							}
 						},
 						"Taxe sur le chiffre d'affaires non récupérables": {
 							"account_number": "6352",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Impôts indirects": {
 							"account_number": "6353",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Droits d'enregistrement et de timbre": {
 							"account_number": "6354",
 							"Droits de mutation": {
 								"account_number": "63541",
-								"account_type": "Tax"
+								"account_type": "Tax",
+								"cost_behavior": "Fixed Cost"
 							}
 						},
 						"Autres droits": {
 							"account_number": "6358",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Autres impôts, taxes et versements assimilés (autres organismes)": {
 						"account_number": "637",
 						"Contribution sociale de solidarité à la charge des sociétés": {
 							"account_number": "6371",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Taxes perçues par les organismes publics internationaux": {
 							"account_number": "6372",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Impôts et taxes exigibles à l'étranger": {
 							"account_number": "6374",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Taxes diverses": {
 							"account_number": "6378",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Rappel d'impôts (autres qu'impôts sur les bénéfices)": {
 						"account_number": "638",
-						"account_type": "Tax"
+						"account_type": "Tax",
+						"cost_behavior": "Fixed Cost"
 					}
 				},
 				"Charges de personnel": {
@@ -2703,82 +2805,100 @@
 						"account_number": "641",
 						"Salaires, appointements": {
 							"account_number": "6411",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Congés payés": {
 							"account_number": "6412",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Primes et gratifications": {
 							"account_number": "6413",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Indemnités et avantages divers": {
 							"account_number": "6414",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Supplément familial": {
 							"account_number": "6415",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Rémunération du travail de l'exploitant": {
 						"account_number": "644",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Cotisations de sécurité sociale et de prévoyance": {
 						"account_number": "645",
 						"Cotisations à l'Urssaf": {
 							"account_number": "6451",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Cotisations aux mutuelles": {
 							"account_number": "6452",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Cotisations aux caisses de retraites": {
 							"account_number": "6453",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Cotisations à Pôle emploi": {
 							"account_number": "6454",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Cotisations aux autres organismes sociaux": {
 							"account_number": "6458",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Cotisations sociales personnelles de l'exploitant": {
 						"account_number": "646",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Autres cotisations sociales": {
 						"account_number": "647",
 						"Prestations directes": {
 							"account_number": "6471",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Versements au comité social et économique": {
 							"account_number": "6472",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Versements aux autres œuvres sociales": {
 							"account_number": "6474",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Médecine du travail, pharmacie": {
 							"account_number": "6475",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Autres charges de personnel": {
 						"account_number": "648",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Remboursements de charges de personnel": {
 						"account_number": "649",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					}
 				},
 				"Autres charges de gestion courante": {
@@ -2787,76 +2907,92 @@
 						"account_number": "651",
 						"Redevances pour concessions, brevets, licences, marques, procédés, solutions informatiques": {
 							"account_number": "6511",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Droits d'auteur et de reproduction": {
 							"account_number": "6516",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Autres droits et valeurs similaires": {
 							"account_number": "6518",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Rémunérations de l'activité des administrateurs et des gérants": {
 						"account_number": "653",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Pertes sur créances irrécouvrables": {
 						"account_number": "654",
 						"Créances de l'exercice": {
 							"account_number": "6541",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Créances des exercices antérieurs": {
 							"account_number": "6544",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Quote-part de résultat sur opérations faites en commun": {
 						"account_number": "655",
 						"Quote-part de bénéfice transférée - comptabilité du gérant": {
 							"account_number": "6551",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Quote-part de perte supportée - comptabilité des associés non gérants": {
 							"account_number": "6555",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Pertes de change sur créances et dettes commerciales": {
 						"account_number": "656",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Valeurs comptables des immobilisations incorporelles et corporelles cédées": {
 						"account_number": "657",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Pénalités et autres charges": {
 						"account_number": "658",
 						"Autres charges diverses de gestion courante": {
 							"account_number": "6580",
-							"account_type": "Round Off"
+							"account_type": "Round Off",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Pénalités sur marchés (et dédits payés sur achats et ventes)": {
 							"account_number": "6581",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Pénalités, amendes fiscales et pénales": {
 							"account_number": "6582",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Malis provenant de clauses d'indexation": {
 							"account_number": "6583",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Lots": {
 							"account_number": "6584",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Opérations de constitution ou liquidation des fiducies": {
 							"account_number": "6588",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					}
 				},
@@ -2866,37 +3002,44 @@
 						"account_number": "6811",
 						"Immobilisations incorporelles et frais d'établissement": {
 							"account_number": "68111",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Immobilisations corporelles": {
 							"account_number": "68112",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Dotations aux provisions d'exploitation": {
 						"account_number": "6815",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations pour dépréciations des immobilisations incorporelles et corporelles": {
 						"account_number": "6816",
 						"Immobilisations incorporelles": {
 							"account_number": "68161",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Immobilisations corporelles": {
 							"account_number": "68162",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Dotations pour dépréciations des actifs circulants": {
 						"account_number": "6817",
 						"Stocks et en-cours": {
 							"account_number": "68173",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Créances": {
 							"account_number": "68174",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						}
 					}
 				}
@@ -2912,77 +3055,93 @@
 							"account_number": "6611",
 							"Intérêts des emprunts et dettes assimilées": {
 								"account_number": "66116",
-								"account_type": "Expense Account"
+								"account_type": "Expense Account",
+								"cost_behavior": "Fixed Cost"
 							},
 							"Intérêts des dettes rattachées à des participations": {
 								"account_number": "66117",
-								"account_type": "Expense Account"
+								"account_type": "Expense Account",
+								"cost_behavior": "Fixed Cost"
 							}
 						},
 						"Charges de la fiducie, résultat de la période": {
 							"account_number": "6612",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Intérêts des comptes courants et des dépôts créditeurs": {
 							"account_number": "6615",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Intérêts bancaires et sur opérations de financement (escompte…)": {
 							"account_number": "6616",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Intérêts des obligations cautionnées": {
 							"account_number": "6617",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Intérêts des autres dettes": {
 							"account_number": "6618",
 							"Intérêts des dettes commerciales": {
 								"account_number": "66181",
-								"account_type": "Expense Account"
+								"account_type": "Expense Account",
+								"cost_behavior": "Fixed Cost"
 							},
 							"Intérêts des dettes diverses": {
 								"account_number": "66188",
-								"account_type": "Expense Account"
+								"account_type": "Expense Account",
+								"cost_behavior": "Fixed Cost"
 							}
 						}
 					},
 					"Pertes sur créances liées à des participations": {
 						"account_number": "664",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Escomptes accordés": {
 						"account_number": "665",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Pertes de change financières": {
 						"account_number": "666",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Charges sur cession d'éléments financiers": {
 						"account_number": "667",
 						"Valeurs comptables des immobilisations financières cédées": {
 							"account_number": "6671",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Charges nettes sur cessions de titres immobilisés de l'activité de portefeuille": {
 							"account_number": "6672",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Charges nettes sur cessions de valeurs mobilières de placement": {
 							"account_number": "6673",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Charges nettes sur cessions de jetons": {
 							"account_number": "6674",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Autres charges financières": {
 						"account_number": "668",
 						"Mali provenant du rachat par l'entité d'actions et obligations émises par elle- même": {
 							"account_number": "6683",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					}
 				},
@@ -2990,25 +3149,30 @@
 					"account_number": "686",
 					"Dotations aux amortissements des primes de remboursement des emprunts": {
 						"account_number": "6861",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations aux amortissements des frais d'émission des emprunts": {
 						"account_number": "6862",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations aux provisions financières": {
 						"account_number": "6865",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations pour dépréciation des éléments financiers": {
 						"account_number": "6866",
 						"Immobilisations financières": {
 							"account_number": "68662",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Valeurs mobilières de placement": {
 							"account_number": "68665",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						}
 					}
 				}
@@ -3020,41 +3184,49 @@
 					"account_number": "67",
 					"Charges sur exercices antérieurs": {
 						"account_number": "672",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Autres charges exceptionnelles": {
 						"account_number": "678",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					}
 				},
 				"Dotations aux amortissements, aux dépréciations et aux provisions (à inscrire dans les charges exceptionnelles)": {
 					"account_number": "687",
 					"Dotations aux amortissements exceptionnels des immobilisations": {
 						"account_number": "6871",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations aux provisions réglementées (immobilisations)": {
 						"account_number": "6872",
 						"Amortissements dérogatoires": {
 							"account_number": "68725",
-							"account_type": "Depreciation"
+							"account_type": "Depreciation",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Dotations aux provisions réglementées (stocks)": {
 						"account_number": "6873",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations aux autres provisions réglementées": {
 						"account_number": "6874",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations aux provisions exceptionnelles": {
 						"account_number": "6875",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Dotations pour dépréciations exceptionnelles": {
 						"account_number": "6876",
-						"account_type": "Depreciation"
+						"account_type": "Depreciation",
+						"cost_behavior": "Fixed Cost"
 					}
 				}
 			},
@@ -3065,41 +3237,49 @@
 					"account_number": "69",
 					"Participation des salariés aux résultats": {
 						"account_number": "691",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Impôts sur les bénéfices": {
 						"account_number": "695",
 						"Impôts dus en France": {
 							"account_number": "6951",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Contribution additionnelle à l'impôt sur les bénéfices": {
 							"account_number": "6952",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Impôts dus à l'étranger": {
 							"account_number": "6954",
-							"account_type": "Tax"
+							"account_type": "Tax",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Suppléments d'impôt sur les sociétés liés aux distributions": {
 						"account_number": "696",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					},
 					"Intégration fiscale": {
 						"account_number": "698",
 						"Intégration fiscale - Charges": {
 							"account_number": "6981",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						},
 						"Intégration fiscale - Produits": {
 							"account_number": "6989",
-							"account_type": "Expense Account"
+							"account_type": "Expense Account",
+							"cost_behavior": "Fixed Cost"
 						}
 					},
 					"Produits - Reports en arrière des déficits": {
 						"account_number": "699",
-						"account_type": "Expense Account"
+						"account_type": "Expense Account",
+						"cost_behavior": "Fixed Cost"
 					}
 				}
 			}
