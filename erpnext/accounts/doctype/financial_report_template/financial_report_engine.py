@@ -372,19 +372,21 @@ def extend_template_period_list(template, period_list) -> list[dict]:
 
 	Default: the periods unchanged. A region may append supplementary periods: a period
 	flagged ``is_supplementary`` restates a fetched one (``source_key``) and is never
-	queried; :func:`fill_supplementary_periods` gives it its values. The French PCG uses
+	queried; :func:`complete_account_data` gives it its values. The French PCG uses
 	it for the Brut / Amortissements columns of the bilan.
 	"""
 	return period_list
 
 
 @erpnext.allow_regional  # @dokos
-def fill_supplementary_periods(company, account_data, periods) -> None:
-	"""Give the supplementary periods of :func:`extend_template_period_list` their values.
+def complete_account_data(collector, account_data) -> None:
+	"""Complete the fetched balances before the rows are computed.
 
-	Called once, right after the balances are fetched, with every fetched account. It must
-	add one ``PeriodValue`` per supplementary period, in the order of ``periods``. Default:
-	nothing, as no supplementary period exists.
+	Called once, right after the fetch, with the ``DataCollector`` and every fetched
+	account. A region that adds supplementary periods (:func:`extend_template_period_list`)
+	must give each account one ``PeriodValue`` per supplementary period here, in the
+	order of ``collector.periods``. It may also attach data to the requests of
+	``collector.account_requests`` for :func:`include_account_in_row`. Default: nothing.
 	"""
 	return None
 
@@ -398,7 +400,8 @@ def include_account_in_row(request, account, account_obj, period_keys) -> bool:
 	rubric must reject the accounts whose sign puts them on the other side.
 
 	``account_obj`` still carries raw debit-minus-credit values at this point: the row's
-	``reverse_sign`` has not been applied yet.
+	``reverse_sign`` has not been applied yet. It is this row's own copy: a region may
+	change its values, e.g. to keep only the part of the balance that belongs to the row.
 	"""
 	return True
 
@@ -443,7 +446,7 @@ class DataCollector:
 
 		# Fetch balance data for all accounts
 		account_data = self.query_builder.fetch_account_balances(all_accounts)
-		fill_supplementary_periods(self.company, account_data, self.periods)  # @dokos
+		complete_account_data(self, account_data)  # @dokos
 
 		# Calculate summaries for each request
 		summary = {}

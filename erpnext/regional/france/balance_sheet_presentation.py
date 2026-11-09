@@ -117,6 +117,28 @@ def get_mirror_map(company: str) -> dict[str, frappe._dict]:
 	return {row.name: row for row in rows}
 
 
+def is_rule_configured(account_row) -> bool:
+	"""True when the sign rule can move ``account_row`` to the other side of the bilan.
+
+	``account_row`` is any mapping accepted by :func:`get_balance_sheet_presentation`.
+	"""
+	if not is_enabled():
+		return False
+
+	# Depreciation is a deduction column on the asset side, never a liability.
+	if account_row.get("account_type") in DEPRECIATION_ACCOUNT_TYPES:
+		return False
+
+	# Checked (the default) means "keep the standard behaviour".
+	if account_row.get("negative_in_balance_sheet"):
+		return False
+
+	if not account_row.get("balance_sheet_alternative_category"):
+		return False
+
+	return account_row.get("root_type") in MIRRORABLE_ROOT_TYPES
+
+
 def get_balance_sheet_presentation(account_row, signed_balance) -> BalanceSheetPresentation:
 	"""Apply the French sign rule to one account for one period.
 
@@ -140,24 +162,10 @@ def get_balance_sheet_presentation(account_row, signed_balance) -> BalanceSheetP
 		bilan_group=account_row.get("parent_account"),
 	)
 
-	if not is_enabled():
-		return own
-
-	# Depreciation is a deduction column on the asset side, never a liability.
-	if account_row.get("account_type") in DEPRECIATION_ACCOUNT_TYPES:
-		return own
-
-	# Checked (the default) means "keep the standard behaviour".
-	if account_row.get("negative_in_balance_sheet"):
+	if not is_rule_configured(account_row):
 		return own
 
 	mirror = account_row.get("balance_sheet_alternative_category")
-	if not mirror:
-		return own
-
-	if root_type not in MIRRORABLE_ROOT_TYPES:
-		return own
-
 	balance = flt(signed_balance)
 	if not balance:
 		return own

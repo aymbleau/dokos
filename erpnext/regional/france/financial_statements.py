@@ -20,9 +20,11 @@ Comptable Général, and each is registered as a regional extension point in
         :mod:`erpnext.regional.france.balance_sheet_presentation`).
 
 The Financial Report Template engine gets the same Brut / Amortissements / Net columns
-through ``extend_template_period_list`` and ``fill_supplementary_periods``, for a
+through ``extend_template_period_list`` and ``complete_account_data``, for a
 template that sets ``pcg_gross_depreciation_columns`` (the Bilan PCG templates of
-:mod:`erpnext.regional.france.balance_sheet_templates` do).
+:mod:`erpnext.regional.france.balance_sheet_templates` do). Its rows with a
+``balance_sheet_side`` split third-party accounts party by party
+(:mod:`erpnext.regional.france.party_balances`).
 
 The sign rule itself lives in ``balance_sheet_presentation.apply_reclassification``,
 registered directly against ``apply_regional_reclassification``.
@@ -44,6 +46,7 @@ from erpnext.regional.france.balance_sheet_presentation import (
 	get_mirror_map,
 	presentation_fields,
 )
+from erpnext.regional.france.party_balances import get_party_splits, keep_side_part
 
 #: Display order of the three PCG columns of a period, most detailed first.
 _COLUMN_TYPE_ORDER = {"gross": 0, "depreciation": 1, "net": 2}
@@ -84,11 +87,25 @@ def include_account_in_row(request, account, account_obj, period_keys) -> bool:
 	side — which is the same arbitration the balance sheet performs, so a template-driven
 	bilan no longer bypasses the rule.
 
+	When the rule is configured for the account, the row keeps the sum of the party
+	balances of its side instead (see :mod:`erpnext.regional.france.party_balances`):
+	the account then contributes to both sides.
+
 	Rows without the field behave exactly as before.
 	"""
 	row = request.get("row")
 	expected_side = row.get("balance_sheet_side") if row else None
 	if not expected_side:
+		return True
+
+	party_splits = request.get("party_splits") or {}
+	if account_obj.account in party_splits:
+		keep_side_part(
+			account_obj,
+			party_splits[account_obj.account],
+			expected_side,
+			request.get("supplementary_periods") or {},
+		)
 		return True
 
 	meta = get_mirror_map(request.get("company")).get(account_obj.account)
@@ -116,7 +133,22 @@ def extend_template_period_list(template, period_list):
 	return _order_periods(_add_pcg_columns(period_list))
 
 
-def fill_supplementary_periods(company, account_data, periods):
+def complete_account_data(collector, account_data):
+	"""Fill the Brut / Amortissements columns and prepare the per-party split."""
+	_fill_supplementary_periods(collector.company, account_data, collector.periods)
+
+	party_splits = get_party_splits(collector)
+	supplementary = {
+		period["key"]: (period["type"], period["source_key"])
+		for period in collector.periods
+		if period.get("is_supplementary")
+	}
+	for request in collector.account_requests:
+		request["party_splits"] = party_splits
+		request["supplementary_periods"] = supplementary
+
+
+def _fill_supplementary_periods(company, account_data, periods):
 	"""Fill the Brut and Amortissements columns of a template from the Net one.
 
 	* Brut: the balance of the accounts presented on the actif, depreciation excluded.

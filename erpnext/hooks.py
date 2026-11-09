@@ -855,7 +855,7 @@ regional_overrides = {
 		"erpnext.accounts.report.financial_statements.apply_regional_reclassification": "erpnext.regional.france.balance_sheet_presentation.apply_reclassification",
 		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.include_account_in_row": "erpnext.regional.france.financial_statements.include_account_in_row",
 		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.extend_template_period_list": "erpnext.regional.france.financial_statements.extend_template_period_list",  # @dokos
-		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.fill_supplementary_periods": "erpnext.regional.france.financial_statements.fill_supplementary_periods",  # @dokos
+		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.complete_account_data": "erpnext.regional.france.financial_statements.complete_account_data",  # @dokos
 		"erpnext.accounts.report.profit_and_loss_statement.profit_and_loss_statement.execute": "erpnext.regional.france.report.profit_and_loss.profit_and_loss.execute",
 		"erpnext.accounts.report.trial_balance.trial_balance.execute": "erpnext.regional.france.report.trial_balance.trial_balance.execute",
 		"erpnext.accounts.report.trial_balance.trial_balance.execute_snapshot_report": "erpnext.regional.france.report.trial_balance.trial_balance.execute_snapshot_report",
@@ -888,7 +888,7 @@ regional_overrides = {
 		"erpnext.accounts.report.financial_statements.apply_regional_reclassification": "erpnext.regional.france.balance_sheet_presentation.apply_reclassification",
 		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.include_account_in_row": "erpnext.regional.france.financial_statements.include_account_in_row",
 		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.extend_template_period_list": "erpnext.regional.france.financial_statements.extend_template_period_list",  # @dokos
-		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.fill_supplementary_periods": "erpnext.regional.france.financial_statements.fill_supplementary_periods",  # @dokos
+		"erpnext.accounts.doctype.financial_report_template.financial_report_engine.complete_account_data": "erpnext.regional.france.financial_statements.complete_account_data",  # @dokos
 	},
 }
 user_data_fields = [

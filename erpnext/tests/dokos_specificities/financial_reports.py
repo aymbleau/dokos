@@ -49,7 +49,7 @@ BALANCE_SHEET_EXTENSION_POINTS = {
 	"erpnext.accounts.doctype.financial_report_template.financial_report_engine": (
 		"include_account_in_row",
 		"extend_template_period_list",
-		"fill_supplementary_periods",
+		"complete_account_data",
 	),
 }
 
