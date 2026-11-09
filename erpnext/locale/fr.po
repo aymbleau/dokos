@@ -100535,3 +100535,27 @@ msgstr "{0} pièce"
 
 msgid "{0} vouchers"
 msgstr "{0} pièces"
+
+#. Label of the skip_started_periods (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+#: erpnext/accounts/doctype/subscription/subscription.py
+msgid "Do not invoice periods already started"
+msgstr "Ne pas facturer les périodes déjà commencées"
+
+#. Description of the 'Do not invoice periods already started' (Check) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "The periods that started before the subscription is saved are not invoiced. Invoice them yourself and link them to the subscription."
+msgstr "Les périodes commencées avant l'enregistrement de l'abonnement ne sont pas facturées. Facturez-les vous-même et rattachez les factures à l'abonnement."
+
+#. Label of the first_invoiced_period_start (Date) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "First Invoiced Period Start"
+msgstr "Début de la première période facturée"
+
+#: erpnext/accounts/doctype/subscription/subscription.py
+msgid "Periods already started"
+msgstr "Périodes déjà commencées"
+
+#: erpnext/accounts/doctype/subscription/subscription.py
+msgid "The start date is in the past. At the next update, an order, an invoice and possibly a payment request will be created for the periods already started. To invoice them yourself, check {0} in the settings."
+msgstr "La date de début est dans le passé. À la prochaine mise à jour, une commande, une facture et éventuellement une demande de paiement seront créées pour les périodes déjà commencées. Pour les facturer vous-même, cochez {0} dans les paramètres."
