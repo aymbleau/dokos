@@ -331,6 +331,25 @@ class TestAccount(ERPNextTestSuite):
 		account.account_name = f"{account.account_name} Updated"
 		account.save()  # non-type change stays allowed
 
+	def test_cost_behavior_only_on_expense_ledgers(self):
+		# @dokos: the cost behavior (fixed or variable cost) is kept on expense ledgers only
+		suffix = frappe.generate_hash(length=6)
+		cases = (
+			("Indirect Expenses - _TC", 0, "Variable Cost"),
+			("Indirect Expenses - _TC", 1, None),
+			("Direct Income - _TC", 0, None),
+		)
+		for parent_account, is_group, expected in cases:
+			account = frappe.get_doc(
+				doctype="Account",
+				account_name=f"_Test Cost Behavior {suffix} {parent_account} {is_group}",
+				parent_account=parent_account,
+				company="_Test Company",
+				is_group=is_group,
+				cost_behavior="Variable Cost",
+			).insert()
+			self.assertEqual(account.cost_behavior, expected)
+
 	def test_account_balance(self):
 		from erpnext.accounts.utils import get_balance_on
 
