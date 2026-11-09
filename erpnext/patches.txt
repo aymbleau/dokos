@@ -641,6 +641,18 @@ execute:frappe.db.set_value("Dunning", {"docstatus": 2}, "status", "Cancelled", 
 execute:frappe.get_attr("erpnext.accounts.doctype.dunning.dunning.update_superseded_dunnings")()
 erpnext.patches.v16_0.move_bom_creator_items_to_part_tree
 erpnext.patches.v16_0.set_outstanding_for_zero_portion_payment_terms
+erpnext.patches.v16_0.recalculate_bins_for_production_plan_items
+erpnext.patches.v16_0.set_supplier_quotation_order_status
+erpnext.patches.v16_0.set_work_order_requested_and_picked_qty
+erpnext.patches.v16_0.set_value_adjustment_amount_on_asset
+erpnext.patches.v16_0.set_lost_on_in_opportunity
+# @dokos: preserve the print-default migration when appending upstream patches.
+erpnext.patches.v16_0.restore_in_words_print_defaults
+erpnext.patches.v16_0.share_assigned_appointments_with_agents
+erpnext.patches.v16_0.set_base_change_amount_on_pos_invoices
+erpnext.patches.v16_0.update_operation_status_for_upstream_process_loss
+erpnext.patches.v16_0.drop_item_code_warehouse_posting_datetime_index_from_sabb
+erpnext.patches.v16_0.restore_auto_reconciliation_job
 # @dokos
-erpnext.patches.dokos.v5_0.recompute_multi_currency_unreconciled_amount
+erpnext.patches.dokos.v5_0.set_french_default_cost_behavior
 erpnext.patches.dokos.v6_0.ignore_cash_leg_of_internal_transfers
