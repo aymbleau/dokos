@@ -96165,3 +96165,27 @@ msgstr "Articles non ajoutés"
 #, python-brace-format
 msgid "These items were not added because {0} does not supply them: {1}"
 msgstr "Ces articles n'ont pas été ajoutés car {0} ne les fournit pas : {1}"
+
+#: erpnext/accounts/doctype/subscription/subscription_ordered_period.py
+msgid "Draft credit note {0} created for the unused days, from {1} to {2}. Check it and submit it."
+msgstr "Avoir brouillon {0} créé pour les jours non consommés, du {1} au {2}. Vérifiez-le puis validez-le."
+
+#: erpnext/accounts/doctype/subscription/subscription_ordered_period.py
+msgid "Sales Order {0} is not lowered: a payment is already made or under way. Create a credit note for the unused days once it is invoiced."
+msgstr "La commande client {0} n'est pas réduite : un paiement est déjà effectué ou en cours. Créez un avoir pour les jours non consommés une fois la commande facturée."
+
+#: erpnext/accounts/doctype/subscription/subscription_ordered_period.py
+msgid "Sales Order {0} lowered to the period up to {1}."
+msgstr "Commande client {0} réduite à la période allant jusqu'au {1}."
+
+#: erpnext/accounts/doctype/subscription/subscription.js
+msgid "The period from {0} to {1} is already ordered and stays billed in full. Check {2} to regularize the days after the cancellation date."
+msgstr "La période du {0} au {1} est déjà commandée et reste facturée en entier. Cochez {2} pour régulariser les jours après la date d'annulation."
+
+#: erpnext/accounts/doctype/subscription/subscription.js
+msgid "The period from {0} to {1} is already invoiced. A draft credit note will be created for the days after the cancellation date. No refund is made."
+msgstr "La période du {0} au {1} est déjà facturée. Un avoir brouillon sera créé pour les jours après la date d'annulation. Aucun remboursement n'est effectué."
+
+#: erpnext/accounts/doctype/subscription/subscription.js
+msgid "The period from {0} to {1} is already ordered. The order will be lowered to the days up to the cancellation date and its payment request issued again."
+msgstr "La période du {0} au {1} est déjà commandée. La commande sera réduite aux jours allant jusqu'à la date d'annulation et sa demande de paiement sera émise à nouveau."
