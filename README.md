@@ -36,19 +36,14 @@ We are of course at your disposal for any suggestion.
 
 #### How to contribute :rocket:
 
-**Description of the process and the branches to use**
+1. Open an [issue](https://gitlab.com/dokos/dokos/-/issues) first for a new feature, or when the change needs a discussion.
+2. Create your branch from `develop` and open a merge request on `develop`. Never target `v5`.
+3. To get the change into a released version, ask for a backport in the description.
+4. Mark each change to code inherited from ERPNext with `@dokos`.
+5. Add a before and after screenshot for a UI change.
 
-1. I create a ticket with my proposal
-    - if it is for a new feature
-    - if a discussion is needed before making a Merge Request
-
-2. I propose a Merge Request with my fixes/new features
-
-3. The merge request must always be proposed on the develop branch and a retrofit request must be made in the merge request description
-
-4. The merge request must contain a complete description and possibly screenshots
-
-5. If a documentation is needed, it must be created on the wiki before the Merge Request is sent for validation
+Read [AGENTS.md](AGENTS.md) for the complete rules. It is also the file to give to an AI coding assistant.
+The code conventions are on [doc.dokos.io](https://doc.dokos.io/dodock/contribuer/conventions-code).
 
 :point_right: Link to submit a ticket: **[Here](https://gitlab.com/dokos/dokos/-/issues)**
 
