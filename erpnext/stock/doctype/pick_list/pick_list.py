@@ -17,17 +17,13 @@ from frappe.utils import cint, cstr, floor, flt, get_link_to_form
 from frappe.utils.nestedset import get_descendants_of
 from pypika.terms import ExistsCriterion
 
-<<<<<<< HEAD
 from erpnext.selling.doctype.sales_order.sales_order import (
 	make_delivery_note as create_delivery_note_from_sales_order,
 )
 from erpnext.selling.doctype.sales_order.sales_order import (
 	make_sales_invoice as create_sales_invoice_from_sales_order,
 )
-=======
-from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
 from erpnext.stock.doctype.packed_item.packed_item import get_packed_items_of_order_rows
->>>>>>> 710a59f (fix(stock): deliver product bundle components at the qty the Sales Order packed)
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import (
 	get_auto_batch_nos,
 	get_reserved_serial_nos_for_sre,
@@ -880,16 +876,11 @@ class PickList(TransactionBase):
 		product_bundles = self._get_product_bundles()
 		product_bundle_qty_map = self._get_product_bundle_qty_map(product_bundles)
 
-<<<<<<< HEAD
-		for so_row, value in product_bundles.items():
-			picked_qty = self._compute_picked_qty_for_bundle(so_row, product_bundle_qty_map[value.item_code])
-=======
 		for so_row in product_bundles:
 			bundle_items = product_bundle_qty_map.get(so_row)
 			if not bundle_items:
 				continue
 			picked_qty = self._compute_picked_qty_for_bundle(so_row, bundle_items)
->>>>>>> 710a59f (fix(stock): deliver product bundle components at the qty the Sales Order packed)
 			item_table = "Sales Order Item"
 			already_picked = frappe.db.get_value(item_table, so_row, "picked_qty", for_update=True)
 			frappe.db.set_value(
@@ -1016,47 +1007,6 @@ class PickList(TransactionBase):
 
 		return query.run(as_dict=True)
 
-<<<<<<< HEAD
-	def _get_product_bundles(self) -> dict[str, frappe._dict]:
-		# @dokos: each entry also carries the SO row's product_bundle_name (an item can have several bundles)
-		product_bundles = {}
-		for item in self.locations:
-			if not item.product_bundle_item:
-				continue
-
-			product_bundles[item.sales_order_item] = frappe._dict(
-				{
-					"item_code": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"item_code",
-					),
-					"product_bundle_name": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"product_bundle_name",
-					),  # @dokos
-				}
-			)
-		return product_bundles
-
-	def _get_product_bundle_qty_map(
-		self, bundles: list[tuple[str, str | None]]
-	) -> dict[tuple[str, str | None], dict[str, float]]:
-		product_bundle_qty_map = {}
-		for data in bundles:  # @dokos
-			# @dokos: an item can have several bundles, so resolve the one set on the SO row
-			# and key the map by (item_code, product_bundle_name) like its readers do
-			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle_name)
-			# TODO: Rows with same item code are not summed correctly
-			# picked_qty is in the component's stock UOM, so convert the bundle qty too
-			product_bundle_qty_map[(data.item_code, data.product_bundle_name)] = {
-				item.item_code: flt(item.qty)
-				* flt(get_conversion_factor(item.item_code, item.uom).get("conversion_factor"))
-				for item in bundle.items
-			}
-		return product_bundle_qty_map
-=======
 	def _get_product_bundles(self) -> list[str]:
 		"""Sales Order rows of the bundles picked in this list, in location order."""
 		so_item_names = list(
@@ -1076,7 +1026,6 @@ class PickList(TransactionBase):
 			so_row: {row.item_code: row.qty_per_unit for row in packed_items if row.qty_per_unit}
 			for so_row, packed_items in get_packed_items_of_order_rows(so_rows).items()
 		}
->>>>>>> 710a59f (fix(stock): deliver product bundle components at the qty the Sales Order packed)
 
 	def _compute_picked_qty_for_bundle(
 		self, bundle_row, bundle_items: dict[str, float], pending_only=False
@@ -2042,20 +1991,17 @@ def add_product_bundles_to_target(
 			for row in pick_list.locations
 			if row.product_bundle_item and row.name in selected_locations
 		}
-		product_bundles = {key: value for key, value in product_bundles.items() if key in selected_bundles}
+		product_bundles = [so_row for so_row in product_bundles if so_row in selected_bundles]
 
-	product_bundle_qty_map = pick_list._get_product_bundle_qty_map(product_bundles.values())
+	product_bundle_qty_map = pick_list._get_product_bundle_qty_map(product_bundles)
 
-	for so_row, value in product_bundles.items():
+	for so_row in product_bundles:
 		sales_order_item = frappe.get_doc("Sales Order Item", so_row)
 		if sales_order and sales_order_item.parent != sales_order:
 			continue
 
 		pending_qty = pick_list._compute_picked_qty_for_bundle(
-			# @dokos: multiple bundles can share the same parent item.
-			so_row,
-			product_bundle_qty_map[(value.item_code, value.product_bundle_name)],
-			pending_only=True,
+			so_row, product_bundle_qty_map.get(so_row, {}), pending_only=True
 		)
 		if not pending_qty:
 			continue
