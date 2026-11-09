@@ -1194,8 +1194,9 @@ Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
   delete                                                       -> HERE (TestDokosCoaImportSuspenseVat)
 
 Roll-up port of upstream PR #60722 (MR !14143)
-- PickList._get_product_bundles keeps each row's product_bundle_name next to item_code
-  (the -Xtheirs resolution dropped it with upstream's pick_list_item removal)  -> HERE (TestDokosPort60722)
+- PickList._get_product_bundles keeps one entry per Sales Order row (rows of one bundle item
+  can pin different product_bundle_name); keyed by SO row since PR#65030 (!14751), which
+  also dropped the get_product_bundle_name import aggregate_item_qty uses  -> HERE (TestDokosPort60722)
 - ManufactureStockEntry keeps alternative-item attribution through consumption and
   returns (upstream fixed get_available_materials, which v5-dev only uses for disassembly)
   -> work_order/test_work_order.py (test_return_after_consumption_preserves_attribution,
@@ -1515,20 +1516,30 @@ class TestDokosPickListPendingBundles(FrappeTestCase):
 		from erpnext.stock.doctype.pick_list.pick_list import PickList, add_product_bundles_to_target
 
 		row = types.SimpleNamespace
-		bundles = {
-			"row-a": row(item_code="parent", product_bundle_name="bundle-a"),
-			"row-b": row(item_code="parent", product_bundle_name="bundle-b"),
-		}
+		# both rows share the parent item but were packed from different bundles
+		bundles = ["row-a", "row-b"]
 		pick_list = row(
 			name="PICK-1",
 			locations=[
-				row(sales_order_item="row-a", product_bundle_item="row-a", item_code="component", picked_qty=10, delivered_qty=4),
-				row(sales_order_item="row-b", product_bundle_item="row-b", item_code="component", picked_qty=12, delivered_qty=3),
+				row(
+					sales_order_item="row-a",
+					product_bundle_item="row-a",
+					item_code="component",
+					picked_qty=10,
+					delivered_qty=4,
+				),
+				row(
+					sales_order_item="row-b",
+					product_bundle_item="row-b",
+					item_code="component",
+					picked_qty=12,
+					delivered_qty=3,
+				),
 			],
 			_get_product_bundles=lambda: bundles,
-			_get_product_bundle_qty_map=lambda values: {
-				("parent", "bundle-a"): {"component": 2},
-				("parent", "bundle-b"): {"component": 3},
+			_get_product_bundle_qty_map=lambda so_rows: {
+				"row-a": {"component": 2},
+				"row-b": {"component": 3},
 			},
 		)
 		pick_list._compute_picked_qty_for_bundle = lambda *args, **kwargs: PickList._compute_picked_qty_for_bundle(
@@ -2163,23 +2174,26 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		return bundle_item, second_name
 
 	def test_pick_list_bundle_qty_map_keyed_by_bundle_name(self):
-		"""@dokos: PickList._get_product_bundle_qty_map resolves the bundle pinned on the
-		Sales Order row (product_bundle_name) and keys the map by (item_code,
-		product_bundle_name), as both readers (update_sales_order_item_picked_qty and
-		create_delivery_note's bundle row) look it up. The port of PR#62165 (!13886)
-		restored upstream's item_code key + get_last_doc lookup: every bundle pick list
-		raised KeyError and the wrong bundle version was used."""
+		"""@dokos: PickList._get_product_bundle_qty_map must give the components of the
+		bundle pinned on the Sales Order row (product_bundle_name), not the item's primary
+		bundle. The port of PR#62165 (!13886) used upstream's get_last_doc lookup (wrong
+		bundle version); since PR#65030 (!14751) the map is keyed by Sales Order row and
+		read from the order's packed rows, which make_packing_list builds from the pinned
+		bundle."""
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 		from erpnext.stock.doctype.pick_list.pick_list import PickList
 
 		component = _ensure_item("_Test Dokos PL Bundle Component")
 		bundle_item, second_name = self._hash_named_bundle("_Test Dokos PL Bundle", component)
 
-		qty_map = PickList._get_product_bundle_qty_map(
-			None, [frappe._dict(item_code=bundle_item, product_bundle_name=second_name)]
-		)
-		self.assertIn((bundle_item, second_name), qty_map)
-		# the row-pinned (secondary) bundle's component qty, not the primary's
-		self.assertEqual(qty_map[(bundle_item, second_name)][component], 2)
+		so = make_sales_order(item_code=bundle_item, qty=1, do_not_save=True)
+		so.items[0].product_bundle_name = second_name
+		so.insert()
+		so_row = so.items[0].name
+
+		qty_map = PickList._get_product_bundle_qty_map(None, [so_row])
+		# the row-pinned (secondary) bundle's component qty (2), not the primary's (1)
+		self.assertEqual(qty_map[so_row][component], 2)
 
 	def test_child_item_bundle_check_matches_hash_named_bundles(self):
 		"""@dokos: ProductBundle.validate_child_items rejects any component that has an
@@ -14133,23 +14147,32 @@ class TestDokosSalesBankAccount(ERPNextTestSuite):
 class TestDokosPort60722(ERPNextTestSuite):
 	"""@dokos: fork behaviour kept through the roll-up port of upstream PR #60722 (MR !14143)."""
 
-	def test_pick_list_product_bundles_keep_product_bundle_name(self):
-		"""_get_product_bundles feeds _get_product_bundle_qty_map, which keys by
-		(item_code, product_bundle_name): without the bundle name every bundle pick list
-		resolves the wrong bundle version (or raises KeyError on delivery)."""
+	def test_pick_list_product_bundles_keep_each_sales_order_row(self):
+		"""_get_product_bundles feeds _get_product_bundle_qty_map, keyed by Sales Order
+		row since PR#65030 (!14751): two rows of the same bundle item may carry different
+		product_bundle_name, so they must stay two entries, never be merged by item_code."""
 		from unittest.mock import patch
 
 		from erpnext.stock.doctype.pick_list.pick_list import PickList
 
-		def get_value(doctype, name, fieldname, *args, **kwargs):
-			return {"item_code": "_BUNDLE", "product_bundle_name": "_BUNDLE-v2"}[fieldname]
-
-		doc = frappe._dict(locations=[frappe._dict(product_bundle_item="_BUNDLE", sales_order_item="SOI-1")])
-		with patch("frappe.db.get_value", side_effect=get_value):
+		doc = frappe._dict(
+			locations=[
+				frappe._dict(product_bundle_item="_BUNDLE", sales_order_item="SOI-1"),
+				frappe._dict(product_bundle_item="_BUNDLE", sales_order_item="SOI-2"),
+				frappe._dict(product_bundle_item="_BUNDLE", sales_order_item="SOI-1"),
+			]
+		)
+		with patch("frappe.get_all", return_value=["SOI-1", "SOI-2"]):
 			bundles = PickList._get_product_bundles(doc)
 
-		self.assertEqual(bundles["SOI-1"].item_code, "_BUNDLE")
-		self.assertEqual(bundles["SOI-1"].product_bundle_name, "_BUNDLE-v2")
+		self.assertEqual(bundles, ["SOI-1", "SOI-2"])
+
+	def test_pick_list_aggregate_resolves_bundle_by_new_item_code(self):
+		"""aggregate_item_qty keeps non-stock bundle rows through get_product_bundle_name
+		(dokos multi-bundle lookup); the PR#65030 port (!14751) dropped its import."""
+		from erpnext.stock.doctype.pick_list import pick_list
+
+		self.assertTrue(callable(getattr(pick_list, "get_product_bundle_name", None)))
 
 
 class TestDokosPurchaseOrderAnalysisStatus(ERPNextTestSuite):

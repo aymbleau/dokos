@@ -23,7 +23,10 @@ from erpnext.selling.doctype.sales_order.sales_order import (
 from erpnext.selling.doctype.sales_order.sales_order import (
 	make_sales_invoice as create_sales_invoice_from_sales_order,
 )
-from erpnext.stock.doctype.packed_item.packed_item import get_packed_items_of_order_rows
+from erpnext.stock.doctype.packed_item.packed_item import (
+	get_packed_items_of_order_rows,
+	get_product_bundle_name,  # @dokos: aggregate_item_qty checks bundles by new_item_code (multi-bundle)
+)
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import (
 	get_auto_batch_nos,
 	get_reserved_serial_nos_for_sre,
