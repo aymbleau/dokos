@@ -1076,6 +1076,7 @@ Maintenance Schedule events (upstream PR #60485 port, MR !13126)
 Production Plan whitelisted endpoints (version-16-hotfix ports predate the type-hint sweep that
 v5-dev already carries; -Xtheirs on a nearby conflict drops the annotation)
 - get_so_details keeps `sales_order: str` (MR !13152 / PR #60719 dropped it)
+- production_plan.get_bin_details keeps its type hints (MR !14700 / PR #64645 dropped them)
                                                                              -> HERE (TestDokosProductionPlanEndpointAnnotations)
 
 Stock Balance report tests (upstream ports conflict on the decorator, -Xtheirs takes upstream's)
@@ -12793,6 +12794,17 @@ class TestDokosProductionPlanEndpointAnnotations(ERPNextTestSuite):
 		# A hotfix-branch port resolved the conflict next to this def to upstream's untyped
 		# signature, which silently turns off frappe's whitelist type validation for it.
 		self.assertIs(get_so_details.__annotations__.get("sales_order"), str)
+
+	def test_get_bin_details_keeps_annotations(self):
+		from erpnext.manufacturing.doctype.production_plan.production_plan import get_bin_details
+
+		# PR #64645 split it into a whitelisted wrapper with an untyped signature; with
+		# require_type_annotated_api_methods every desk call to it would then raise.
+		annotations = get_bin_details.__annotations__
+		self.assertEqual(annotations.get("row"), str | dict)
+		self.assertIs(annotations.get("company"), str)
+		self.assertEqual(annotations.get("for_warehouse"), str | None)
+		self.assertIs(annotations.get("all_warehouse"), bool)
 
 
 class TestDokosStockBalanceTestPrecision(ERPNextTestSuite):
