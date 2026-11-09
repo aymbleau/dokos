@@ -1022,13 +1022,26 @@ class TestItem(ERPNextTestSuite):
 			}
 		).insert()
 
-		item = make_item(
-			properties={
-				"is_stock_item": 1,
-				"standard_rate": 100,
-				"item_defaults": [{"company": "_Test Company", "default_price_list": price_list.name}],
-			}
-		).name
+		from unittest.mock import patch
+
+		get_default = frappe.db.get_default
+
+		# @dokos: Dodock falls back to Float Precision before the currency format when
+		# Currency Precision is unset, so unset Float Precision too to reach the TPT format
+		with patch.object(
+			frappe.db,
+			"get_default",
+			side_effect=lambda key, *a, **kw: (
+				None if key == "float_precision" else get_default(key, *a, **kw)
+			),
+		):
+			item = make_item(
+				properties={
+					"is_stock_item": 1,
+					"standard_rate": 100,
+					"item_defaults": [{"company": "_Test Company", "default_price_list": price_list.name}],
+				}
+			).name
 		price = frappe.db.get_value(
 			"Item Price", {"item_code": item, "price_list": price_list.name}, "price_list_rate"
 		)
@@ -1188,8 +1201,9 @@ class TestItem(ERPNextTestSuite):
 
 	def test_invalid_uom_conversion_factor(self):
 		for conversion_factor in (0, -1):
-			with self.subTest(conversion_factor=conversion_factor), self.assertRaisesRegex(
-				frappe.ValidationError, "Conversion Factor must be greater than zero"
+			with (
+				self.subTest(conversion_factor=conversion_factor),
+				self.assertRaisesRegex(frappe.ValidationError, "Conversion Factor must be greater than zero"),
 			):
 				make_item(uoms=[{"uom": "Box", "conversion_factor": conversion_factor}])
 
