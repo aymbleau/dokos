@@ -64,17 +64,27 @@ class TestSubcontractingReturnRatePreservation(ERPNextTestSuite):
 		row = types.SimpleNamespace(
 			reference_name="returned",
 			rm_item_code="raw",
-			rate=42,
+			rate=0,
 			serial_and_batch_bundle="bundle" if has_bundle else None,
+			serial_no=None,
+			batch_no=None,
+			precision=lambda fieldname: 2,
 		)
+		consumed = frappe._dict(serial_no="SN-1", serial_number="SN-1", batch_no=None, qty=1.0, rate=42)
 		doc = types.SimpleNamespace(
 			company="Company",
 			is_return=True,
 			items=[types.SimpleNamespace(name="returned", subcontracting_receipt_item="original")],
 			get_rejected_return_rows=lambda: set(),
 			get_consumed_rates_for_return=lambda: {key: 30},
-			get_returnable_serial_batches=lambda: {key: []},
+			get_consumed_serial_batches=lambda: {key: {("SN-1", None): consumed}},
+			get_bundle_entries=lambda rows: {
+				"bundle": [frappe._dict(serial_no="SN-1", batch_no=None, qty=-1.0)]
+			},
 			get_supplied_item_rate_args=lambda row: {},
+		)
+		doc.get_serial_batch_return_rate = (
+			lambda *args: SubcontractingController.get_serial_batch_return_rate(doc, *args)
 		)
 		with (
 			patch(
