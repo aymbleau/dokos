@@ -49,8 +49,7 @@
    "label": "Parent Customer Group",
    "oldfieldname": "parent_customer_group",
    "oldfieldtype": "Link",
-   "options": "Customer Group",
-   "reqd": 1
+   "options": "Customer Group"
   },
   {
    "bold": 1,
