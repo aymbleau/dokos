@@ -89,7 +89,8 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		"""@dokos: make_packing_list prices a bundle from its components when the
 		*Product Bundle* has editable_bundle_item_rates set (dokos moved the flag off
 		Selling Settings). The PR #63177 port pasted upstream's `set_price_from_children`
-		over it -> NameError on every bundle row."""
+		over it -> NameError on every bundle row; the PR #65053 port dropped the
+		`bundle` lookup itself the same way."""
 		from unittest.mock import patch
 
 		from erpnext.stock.doctype.packed_item import packed_item
