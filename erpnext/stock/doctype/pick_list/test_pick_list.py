@@ -1243,6 +1243,35 @@ class TestPickList(ERPNextTestSuite):
 		# 12 Nos picked / 12 (1 Box in stock units) = 1 bundle, not 12
 		self.assertEqual(frappe.db.get_value("Sales Order Item", sales_order.items[0].name, "picked_qty"), 1)
 
+	def test_bundle_delivery_keeps_order_qty_after_component_uom_change(self):
+		warehouse = "_Test Warehouse - _TC"
+		component = make_item(
+			properties={"stock_uom": "Nos", "uoms": [{"uom": "Box", "conversion_factor": 10}]}
+		)
+		make_stock_entry(item=component.name, to_warehouse=warehouse, qty=100, rate=100)
+		bundle = make_item(properties={"is_stock_item": 0}).name
+		bundle_doc = frappe.get_doc({"doctype": "Product Bundle", "new_item_code": bundle})
+		bundle_doc.append("items", {"item_code": component.name, "qty": 1, "uom": "Box"})
+		bundle_doc.insert()
+		bundle_doc.submit()
+
+		sales_order = make_sales_order(item_code=bundle, warehouse=warehouse, qty=2)  # 20 Nos
+		# the stock entry may touch the Item: reload so the save below is not stale
+		component.reload()
+		next(row for row in component.uoms if row.uom == "Box").conversion_factor = 12
+		component.save()
+
+		pick_list = create_pick_list(sales_order.name)
+		for row in pick_list.locations:
+			row.picked_qty = row.qty
+		pick_list.submit()
+
+		self.assertEqual(frappe.db.get_value("Sales Order Item", sales_order.items[0].name, "picked_qty"), 2)
+
+		delivery_note = frappe.get_doc(create_delivery_note(pick_list.name))
+		self.assertEqual(delivery_note.items[0].qty, 2)
+		self.assertEqual(delivery_note.packed_items[0].qty, 20)
+
 	def test_pick_list_skips_closed_bundle_rows(self):
 		from erpnext.controllers.item_close import update_closed_status
 
@@ -2289,41 +2318,45 @@ class TestPickList(ERPNextTestSuite):
 	def test_pick_list_bundle_lookup_keeps_pinned_version(self):  # @dokos
 		# @dokos: PR#58306 dropped the `product_bundle` (pinned version) key from
 		# `PickList._get_product_bundles()` and reverted `add_product_bundles_to_target` to
-		# upstream's version-less `product_bundle_qty_map[item_code]` lookup. Since
-		# `_get_product_bundle_qty_map` here is keyed by (item_code, product_bundle), that
-		# reversion raises KeyError for every bundle mapped from a Pick List.
-		# PR#62149 re-keyed the map by bundle name and dropped `item_code`, while the -Xtheirs
-		# port kept the fork's (item_code, product_bundle) lookup in front of upstream's: it
-		# always missed, so every bundle line was silently left off the target document.
-		from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+		# upstream's version-less `product_bundle_qty_map[item_code]` lookup -> KeyError.
+		# PR#62149 re-keyed the map by bundle name while -Xtheirs kept the fork's lookup ->
+		# every bundle line silently left off the target document.
+		# PR#65005 keys the map by Sales Order row and reads the qty the order packed, which
+		# already carries the pinned version. Guard that a newer active version changes neither
+		# the qty map nor the mapped bundle line.
+		from erpnext.selling.doctype.product_bundle.product_bundle import (
+			get_active_product_bundle,
+			make_new_version,
+		)
 
 		warehouse = "_Test Warehouse - _TC"
-		bundle, _components = create_product_bundle([1, 1], warehouse=warehouse)
-		active_version = get_active_product_bundle(bundle)
+		bundle, components = create_product_bundle([1, 1], warehouse=warehouse)
+		pinned_version = get_active_product_bundle(bundle)
 		so = make_sales_order(item_code=bundle, qty=1, rate=42)
+		self.assertEqual(so.items[0].product_bundle, pinned_version)
+
+		# a newer version with other component qtys becomes the active one after the order
+		new_version = make_new_version(pinned_version)
+		for row in new_version.items:
+			row.qty = 3
+		new_version.insert()
+		new_version.submit()
+		self.assertNotEqual(get_active_product_bundle(bundle), pinned_version)
+
 		pl = create_pick_list(so.name).save().submit()
 
 		product_bundles = pl._get_product_bundles()
-		self.assertTrue(product_bundles, "no bundle rows found on the pick list")
-		for value in product_bundles.values():
-			self.assertEqual(
-				value.item_code,
-				bundle,
-				"_get_product_bundles must resolve the bundle's item_code",
-			)
-			self.assertEqual(
-				value.product_bundle,
-				active_version,
-				"_get_product_bundles must keep the row's pinned Product Bundle version",
-			)
-
-		# must not raise KeyError nor miss the version-keyed product_bundle_qty_map
-		dn = create_delivery_note(pl.name)
-		self.assertIn(
-			bundle,
-			[row.item_code for row in dn.items],
-			"product bundle line was not mapped onto the target document",
+		self.assertEqual(product_bundles, [so.items[0].name], "bundle row not found on the pick list")
+		self.assertEqual(
+			pl._get_product_bundle_qty_map(product_bundles),
+			{so.items[0].name: dict.fromkeys(components, 1)},
+			"bundle qty map must follow the version pinned on the order row, not the active one",
 		)
+
+		dn = create_delivery_note(pl.name)
+		bundle_rows = [row for row in dn.items if row.item_code == bundle]
+		self.assertTrue(bundle_rows, "product bundle line was not mapped onto the target document")
+		self.assertEqual(bundle_rows[0].qty, 1)
 
 	def test_picklist_with_bundle_from_sales_invoice(self):
 		warehouse = "_Test Warehouse - _TC"
