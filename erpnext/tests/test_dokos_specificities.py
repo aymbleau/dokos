@@ -9161,7 +9161,12 @@ class TestDokosJobCardCompletionFlow(ERPNextTestSuite):
 
 		source = inspect.getsource(JobCard.complete_job_card)
 		for fragment, why in (
-			("self.pending_qty = flt(kwargs.pending_qty)", "the pending qty is never stored"),
+			(
+				# #64167: with sub operations the card keeps what its slowest sub operation has left;
+				# without, get_pending_qty_after_cycle falls back to flt(kwargs.pending_qty)
+				"self.pending_qty = self.get_pending_qty_after_cycle(kwargs)",
+				"the pending qty is never stored",
+			),
 			(
 				# #64082: the dialog loss is added to the loss booked by earlier cycles
 				"self.process_loss_qty = flt(self.process_loss_qty) + flt(kwargs.process_loss_qty)",
