@@ -274,7 +274,7 @@ class TestJournalEntry(ERPNextTestSuite):
 
 	# @dokos: reversal rows on receivable/payable accounts are matched with the reversed entry
 	def test_reverse_journal_entry_links_party_rows(self):
-		from erpnext.accounts.doctype.journal_entry.mapper import make_reverse_journal_entry
+		from erpnext.accounts.doctype.journal_entry.journal_entry import make_reverse_journal_entry
 
 		jv = frappe.new_doc("Journal Entry")
 		jv.posting_date = nowdate()

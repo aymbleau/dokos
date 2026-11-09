@@ -727,10 +727,13 @@ class JournalEntry(AccountsController):
 		for d in self.get("accounts"):
 			if d.reference_type == "Journal Entry":
 				account_root_type = frappe.get_cached_value("Account", d.account, "root_type")
+				# @dokos: a reversal row cancels the matching row of the reversed entry, in either direction
+				is_reversal_row = bool(self.reversal_of and d.reference_name == self.reversal_of)
 				if (
 					account_root_type == "Asset"
 					and flt(d.debit) > 0
 					and not self.system_generated_gain_loss()
+					and not is_reversal_row
 				):
 					frappe.throw(
 						_(
@@ -741,6 +744,7 @@ class JournalEntry(AccountsController):
 					account_root_type == "Liability"
 					and flt(d.credit) > 0
 					and not self.system_generated_gain_loss()
+					and not is_reversal_row
 				):
 					frappe.throw(
 						_(
@@ -789,21 +793,20 @@ class JournalEntry(AccountsController):
 			"Purchase Order": ["Supplier"],
 		}
 
-		# @dokos: a reversal row cancels the matching row of the reversed entry, in either direction
-		if self.reversal_of and row.reference_name == self.reversal_of:
-			return
+		self.reference_totals = {}
+		self.reference_types = {}
+		self.reference_accounts = {}
 
-		account_root_type = frappe.get_cached_value("Account", row.account, "root_type")
-		if account_root_type == "Asset" and flt(row.debit) > 0:
-			frappe.throw(
-				_(
-					"Row #{0}: For {1}, you can select reference document only if account gets credited"
-				).format(row.idx, row.account)
-			)
-		if account_root_type == "Liability" and flt(row.credit) > 0:
-			frappe.throw(
-				_("Row #{0}: For {1}, you can select reference document only if account gets debited").format(
-					row.idx, row.account
+		for d in self.get("accounts"):
+			if not d.reference_type:
+				d.reference_name = None
+			if not d.reference_name:
+				d.reference_type = None
+			if d.reference_type and d.reference_name and (d.reference_type in list(field_dict)):
+				dr_or_cr = (
+					"credit_in_account_currency"
+					if d.reference_type in ("Sales Order", "Sales Invoice")
+					else "debit_in_account_currency"
 				)
 
 				# check debit or credit type Sales / Purchase Order
@@ -1961,6 +1964,21 @@ def map_reverse_journal_entry(source_name: str, target_doc=None, ignore_permissi
 			target.cheque_no = source.cheque_no
 			target.cheque_date = source.cheque_date
 
+	# @dokos: an open receivable/payable row of the source is matched by its reversal row
+	def link_party_row(source_row, target_row, source_parent) -> None:
+		if source_parent.voucher_type in ("Exchange Rate Revaluation", "Exchange Gain Or Loss"):
+			return
+
+		if (
+			not source_row.reference_type
+			and source_row.party_type
+			and source_row.party
+			and frappe.get_cached_value("Account", source_row.account, "account_type")
+			in ("Receivable", "Payable")
+		):
+			target_row.reference_type = "Journal Entry"
+			target_row.reference_name = source_parent.name
+
 	doclist = get_mapped_doc(
 		"Journal Entry",
 		source_name,
@@ -1968,6 +1986,7 @@ def map_reverse_journal_entry(source_name: str, target_doc=None, ignore_permissi
 			"Journal Entry": {"doctype": "Journal Entry", "validation": {"docstatus": ["=", 1]}},
 			"Journal Entry Account": {
 				"doctype": "Journal Entry Account",
+				"postprocess": link_party_row,  # @dokos
 				"field_map": {
 					"account_currency": "account_currency",
 					"exchange_rate": "exchange_rate",
