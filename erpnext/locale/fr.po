@@ -96030,3 +96030,15 @@ msgstr "Coût variable"
 #: erpnext/accounts/doctype/account/account.json
 msgid "Variable costs change with sales (purchases, subcontracting, job labour). Fixed costs do not (rent, vehicles, administration). Used for the break-even point: a blank value counts as a fixed cost."
 msgstr "Les coûts variables évoluent avec les ventes (achats, sous-traitance, main-d'œuvre des affaires). Les coûts fixes n'en dépendent pas (loyer, véhicules, administration). Sert au calcul du seuil de rentabilité : une valeur vide compte comme un coût fixe."
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.js
+msgid "If you have already sent this invoice to the customer, do not confirm: create a credit note instead."
+msgstr "Si vous avez déjà transmis la facture au client, veuillez ne pas confirmer et générer plutôt une note de crédit."
+
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.js
+msgid "I confirm"
+msgstr "Je confirme"
+
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.js
+msgctxt "Cancel warning"
+msgid "Go back"
+msgstr "Revenir en arrière"

@@ -1278,6 +1278,17 @@ frappe.ui.form.on("Sales Invoice", {
 			"hidden",
 			cint(frm.doc.has_subcontracted) || hidden_by_customization
 		);
+
+		// @dokos: an invoice already sent to the customer is corrected with a credit note
+		frm.cancel_warning = frm.doc.is_return
+			? null
+			: {
+					message: __(
+						"If you have already sent this invoice to the customer, do not confirm: create a credit note instead."
+					),
+					primary_label: __("I confirm"),
+					secondary_label: __("Go back", null, "Cancel warning"),
+			  };
 	},
 
 	async display_setup_options(frm) {
