@@ -96070,10 +96070,6 @@ msgctxt "Cancel warning"
 msgid "Go back"
 msgstr "Revenir en arrière"
 
-#: erpnext/accounts/services/down_payment.py
-msgid "Unpaid down payment"
-msgstr "Acompte non payé"
-
 #. Label of the default_modes_of_payment_section (Section Break) field in
 #. DocType 'Company'
 #: erpnext/setup/doctype/company/company.json

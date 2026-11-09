@@ -2412,6 +2412,121 @@ class TestDokosPaymentEntryExtras(ERPNextTestSuite):
 		self.assertIsNone(get_party_mode_of_payment("Account", "_Test Account VAT - _TC"))
 
 
+class TestDokosDefaultModeOfPayment(ERPNextTestSuite):
+	"""@dokos: a payment takes its mode of payment from the documents being paid, then from the
+	party, then from the company default for its direction. It cannot settle documents that use
+	different modes of payment."""
+
+	def setUp(self):
+		suffix = frappe.generate_hash(length=6)
+		self.incoming, self.outgoing, self.transfer, self.cheque = (
+			_ensure("Mode of Payment", {"mode_of_payment": f"_Test MOP {name} {suffix}"}, {"type": "Bank"})
+			for name in ("Incoming", "Outgoing", "Transfer", "Cheque")
+		)
+		company = frappe.get_doc("Company", "_Test Company")
+		for fieldname, value in (
+			("default_incoming_mode_of_payment", self.incoming),
+			("default_outgoing_mode_of_payment", self.outgoing),
+		):
+			self.addCleanup(company.db_set, fieldname, company.get(fieldname))
+			company.db_set(fieldname, value)
+
+		self.customer = (
+			frappe.get_doc(
+				{
+					"doctype": "Customer",
+					"customer_name": f"_Test MOP Customer {suffix}",
+					"customer_group": "_Test Customer Group",
+					"territory": "_Test Territory",
+				}
+			)
+			.insert()
+			.name
+		)
+
+	def _invoice(self, mode_of_payment=None):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		si = create_sales_invoice(customer=self.customer, rate=100)
+		if mode_of_payment:
+			for row in si.payment_schedule:
+				frappe.db.set_value("Payment Schedule", row.name, "mode_of_payment", mode_of_payment)
+		return si
+
+	def _payment_entry(self, *invoices):
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+
+		pe = get_payment_entry("Sales Invoice", invoices[0].name)
+		for si in invoices[1:]:
+			pe.append(
+				"references",
+				{
+					"reference_doctype": "Sales Invoice",
+					"reference_name": si.name,
+					"total_amount": si.grand_total,
+					"outstanding_amount": si.outstanding_amount,
+					"allocated_amount": si.outstanding_amount,
+				},
+			)
+		pe.paid_amount = pe.received_amount = sum(si.outstanding_amount for si in invoices)
+		pe.reference_no = "MOP-TEST"
+		return pe
+
+	def test_company_default_applies_by_direction(self):
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_default_mode_of_payment
+
+		pe = self._payment_entry(self._invoice())
+		self.assertEqual(pe.mode_of_payment, self.incoming)
+		self.assertEqual(get_default_mode_of_payment("_Test Company", "Pay"), self.outgoing)
+		self.assertIsNone(get_default_mode_of_payment("_Test Company", "Internal Transfer"))
+
+	def test_party_default_overrides_company_default(self):
+		frappe.db.set_value("Customer", self.customer, "mode_of_payment", self.cheque)
+		pe = self._payment_entry(self._invoice())
+		self.assertEqual(pe.mode_of_payment, self.cheque)
+
+	def test_transaction_mode_overrides_party_default(self):
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_references_mode_of_payment
+
+		frappe.db.set_value("Customer", self.customer, "mode_of_payment", self.cheque)
+		si = self._invoice(self.transfer)
+		pe = self._payment_entry(si)
+		self.assertEqual(pe.mode_of_payment, self.transfer)
+
+		# the form asks the same question once the outstanding documents are fetched
+		references = [
+			{"reference_doctype": "Sales Invoice", "reference_name": si.name, "allocated_amount": 100}
+		]
+		self.assertEqual(get_references_mode_of_payment(references), self.transfer)
+
+	def test_references_with_the_same_mode_are_accepted(self):
+		pe = self._payment_entry(self._invoice(self.transfer), self._invoice(self.transfer))
+		pe.insert()
+		self.assertEqual(pe.mode_of_payment, self.transfer)
+
+	def test_references_with_different_modes_are_blocked(self):
+		first, second = self._invoice(self.transfer), self._invoice(self.cheque)
+		pe = self._payment_entry(first, second)
+		with self.assertRaisesRegex(frappe.ValidationError, "different modes of payment") as context:
+			pe.insert()
+		message = str(context.exception)
+		for value in (self.transfer, self.cheque, first.name, second.name):
+			self.assertIn(value, message)
+
+	def test_references_without_mode_are_ignored(self):
+		first, second = self._invoice(self.transfer), self._invoice()
+		pe = self._payment_entry(first, second)
+		pe.insert()
+		self.assertEqual(pe.mode_of_payment, self.transfer)
+
+	def test_entry_without_references_is_not_blocked(self):
+		pe = self._payment_entry(self._invoice(self.transfer))
+		pe.mode_of_payment = None
+		pe.set("references", [])
+		pe.insert()
+		self.assertEqual(pe.mode_of_payment, self.incoming)
+
+
 class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 	"""@dokos: a Payment Term can be counted from the delivery date on an order.
 
