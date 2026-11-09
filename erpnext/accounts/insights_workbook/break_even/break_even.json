@@ -1,0 +1,1480 @@
+{
+ "charts": {
+  "break_even-actual-overhead-rate": {
+   "chart_type": "Number",
+   "config": {
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "decimals": 1,
+      "shorten": true
+     }
+    ],
+    "number_columns": [
+     {
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "sum(fixed_costs) / sum(timesheet_hours)",
+       "type": "expression"
+      },
+      "format": "currency",
+      "id": "Fixed Costs per Hour (This FY)",
+      "measure_name": "Fixed Costs per Hour (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false
+   },
+   "folder": null,
+   "name": "break_even-actual-overhead-rate",
+   "query": "break_even-overhead-rate-fiscal-year-to-date",
+   "sort_order": 8,
+   "title": "Actual Overhead Rate",
+   "workbook": "break_even"
+  },
+  "break_even-break-even-revenue": {
+   "chart_type": "Number",
+   "config": {
+    "date_column": {
+     "column_name": "posting_date",
+     "data_type": "Date",
+     "dimension_name": "posting_date"
+    },
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "comparison": {
+       "label": "vs last FY",
+       "show": "change",
+       "source": "last year"
+      },
+      "decimals": 1,
+      "shorten": true
+     }
+    ],
+    "number_columns": [
+     {
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "sum(fixed_cost) / ((sum(revenue) - sum(variable_cost)) / sum(revenue))",
+       "type": "expression"
+      },
+      "format": "currency",
+      "id": "Break-even Revenue (This FY)",
+      "measure_name": "Break-even Revenue (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false,
+    "window": {
+     "span": "fiscal year to date"
+    }
+   },
+   "folder": null,
+   "name": "break_even-break-even-revenue",
+   "query": "break_even-profit-loss-entries",
+   "sort_order": 4,
+   "title": "Break-even Revenue",
+   "workbook": "break_even"
+  },
+  "break_even-configured-overhead-rate": {
+   "chart_type": "Number",
+   "config": {
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "decimals": 1,
+      "shorten": true
+     }
+    ],
+    "number_columns": [
+     {
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "max(overhead_rate_per_hour)",
+       "type": "expression"
+      },
+      "format": "currency",
+      "id": "Overhead Rate per Hour (Company)",
+      "measure_name": "Overhead Rate per Hour (Company)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false
+   },
+   "folder": null,
+   "name": "break_even-configured-overhead-rate",
+   "query": "break_even-overhead-rate-fiscal-year-to-date",
+   "sort_order": 9,
+   "title": "Configured Overhead Rate",
+   "workbook": "break_even"
+  },
+  "break_even-contribution-ratio": {
+   "chart_type": "Number",
+   "config": {
+    "date_column": {
+     "column_name": "posting_date",
+     "data_type": "Date",
+     "dimension_name": "posting_date"
+    },
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "comparison": {
+       "label": "vs last FY",
+       "show": "delta",
+       "source": "last year"
+      },
+      "decimals": 1,
+      "shorten": false
+     }
+    ],
+    "number_columns": [
+     {
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "((sum(revenue) - sum(variable_cost)) / sum(revenue))",
+       "type": "expression"
+      },
+      "format": "percent",
+      "id": "Contribution Ratio (This FY)",
+      "measure_name": "Contribution Ratio (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false,
+    "window": {
+     "span": "fiscal year to date"
+    }
+   },
+   "folder": null,
+   "name": "break_even-contribution-ratio",
+   "query": "break_even-profit-loss-entries",
+   "sort_order": 3,
+   "title": "Contribution Ratio",
+   "workbook": "break_even"
+  },
+  "break_even-fixed-costs": {
+   "chart_type": "Number",
+   "config": {
+    "date_column": {
+     "column_name": "posting_date",
+     "data_type": "Date",
+     "dimension_name": "posting_date"
+    },
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "comparison": {
+       "label": "vs last FY",
+       "show": "change",
+       "source": "last year"
+      },
+      "decimals": 1,
+      "shorten": true
+     }
+    ],
+    "number_columns": [
+     {
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "sum(fixed_cost)",
+       "type": "expression"
+      },
+      "format": "currency",
+      "id": "Fixed Costs (This FY)",
+      "measure_name": "Fixed Costs (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false,
+    "window": {
+     "span": "fiscal year to date"
+    }
+   },
+   "folder": null,
+   "name": "break_even-fixed-costs",
+   "query": "break_even-profit-loss-entries",
+   "sort_order": 2,
+   "title": "Fixed Costs",
+   "workbook": "break_even"
+  },
+  "break_even-fixed-costs-by-account-this-fy": {
+   "chart_type": "Table",
+   "config": {
+    "columns": [],
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_format": {
+     "decimals": 1,
+     "shorten": false
+    },
+    "order_by": [
+     {
+      "column": {
+       "column_name": "Fixed Costs",
+       "type": "column"
+      },
+      "direction": "desc"
+     }
+    ],
+    "rows": [
+     {
+      "column_name": "account",
+      "data_type": "String",
+      "dimension_name": "Account"
+     },
+     {
+      "column_name": "cost_class",
+      "data_type": "String",
+      "dimension_name": "Cost Behavior"
+     }
+    ],
+    "values": [
+     {
+      "aggregation": "sum",
+      "column_name": "fixed_cost",
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "format": "currency",
+      "measure_name": "Fixed Costs"
+     }
+    ]
+   },
+   "folder": null,
+   "name": "break_even-fixed-costs-by-account-this-fy",
+   "query": "break_even-fixed-cost-entries-fiscal-year-to-date",
+   "sort_order": 12,
+   "title": "Fixed Costs by Account (This FY)",
+   "workbook": "break_even"
+  },
+  "break_even-revenue": {
+   "chart_type": "Number",
+   "config": {
+    "date_column": {
+     "column_name": "posting_date",
+     "data_type": "Date",
+     "dimension_name": "posting_date"
+    },
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "comparison": {
+       "label": "vs last FY",
+       "show": "change",
+       "source": "last year"
+      },
+      "decimals": 1,
+      "shorten": true
+     }
+    ],
+    "number_columns": [
+     {
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "sum(revenue)",
+       "type": "expression"
+      },
+      "format": "currency",
+      "id": "Revenue (This FY)",
+      "measure_name": "Revenue (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false,
+    "window": {
+     "span": "fiscal year to date"
+    }
+   },
+   "folder": null,
+   "name": "break_even-revenue",
+   "query": "break_even-profit-loss-entries",
+   "sort_order": 1,
+   "title": "Revenue",
+   "workbook": "break_even"
+  },
+  "break_even-safety-margin": {
+   "chart_type": "Number",
+   "config": {
+    "date_column": {
+     "column_name": "posting_date",
+     "data_type": "Date",
+     "dimension_name": "posting_date"
+    },
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "comparison": {
+       "label": "vs last FY",
+       "show": "change",
+       "source": "last year"
+      },
+      "decimals": 1,
+      "shorten": true
+     }
+    ],
+    "number_columns": [
+     {
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "sum(revenue) - sum(fixed_cost) / ((sum(revenue) - sum(variable_cost)) / sum(revenue))",
+       "type": "expression"
+      },
+      "format": "currency",
+      "id": "Safety Margin (This FY)",
+      "measure_name": "Safety Margin (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false,
+    "window": {
+     "span": "fiscal year to date"
+    }
+   },
+   "folder": null,
+   "name": "break_even-safety-margin",
+   "query": "break_even-profit-loss-entries",
+   "sort_order": 5,
+   "title": "Safety Margin",
+   "workbook": "break_even"
+  },
+  "break_even-timesheet-hours": {
+   "chart_type": "Number",
+   "config": {
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "decimals": 1,
+      "shorten": false
+     }
+    ],
+    "number_columns": [
+     {
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "sum(timesheet_hours)",
+       "type": "expression"
+      },
+      "id": "Timesheet Hours (This FY)",
+      "measure_name": "Timesheet Hours (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false
+   },
+   "folder": null,
+   "name": "break_even-timesheet-hours",
+   "query": "break_even-overhead-rate-fiscal-year-to-date",
+   "sort_order": 7,
+   "title": "Timesheet Hours",
+   "workbook": "break_even"
+  },
+  "break_even-unclassified-costs": {
+   "chart_type": "Number",
+   "config": {
+    "date_column": {
+     "column_name": "posting_date",
+     "data_type": "Date",
+     "dimension_name": "posting_date"
+    },
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_column_options": [
+     {
+      "comparison": {
+       "label": "vs last FY",
+       "show": "change",
+       "source": "last year"
+      },
+      "decimals": 1,
+      "shorten": true
+     }
+    ],
+    "number_columns": [
+     {
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "expression": {
+       "expression": "sum(unclassified_cost)",
+       "type": "expression"
+      },
+      "format": "currency",
+      "id": "Unclassified Costs (This FY)",
+      "measure_name": "Unclassified Costs (This FY)"
+     }
+    ],
+    "order_by": [],
+    "sparkline": false,
+    "window": {
+     "span": "fiscal year to date"
+    }
+   },
+   "folder": null,
+   "name": "break_even-unclassified-costs",
+   "query": "break_even-profit-loss-entries",
+   "sort_order": 6,
+   "title": "Unclassified Costs",
+   "workbook": "break_even"
+  },
+  "break_even-weekly-position-this-fy": {
+   "chart_type": "Line",
+   "config": {
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 100,
+    "number_format": {
+     "decimals": 1,
+     "shorten": true
+    },
+    "order_by": [
+     {
+      "column": {
+       "column_name": "Week",
+       "type": "column"
+      },
+      "direction": "asc"
+     }
+    ],
+    "x_axis": {
+     "dimension": {
+      "column_name": "week",
+      "data_type": "Date",
+      "dimension_name": "Week",
+      "granularity": "week"
+     }
+    },
+    "y_axis": {
+     "series": [
+      {
+       "measure": {
+        "aggregation": "sum",
+        "column_name": "cumulative_margin",
+        "currency_column": "Company:company:default_currency",
+        "data_type": "Decimal",
+        "format": "currency",
+        "measure_name": "Cumulative Contribution Margin"
+       },
+       "show_data_points": false,
+       "smooth": false,
+       "type": "line"
+      },
+      {
+       "measure": {
+        "aggregation": "sum",
+        "column_name": "cumulative_fixed_costs",
+        "currency_column": "Company:company:default_currency",
+        "data_type": "Decimal",
+        "format": "currency",
+        "measure_name": "Cumulative Fixed Costs"
+       },
+       "show_data_points": false,
+       "smooth": false,
+       "type": "line"
+      },
+      {
+       "measure": {
+        "aggregation": "sum",
+        "column_name": "fixed_costs_of_year",
+        "currency_column": "Company:company:default_currency",
+        "data_type": "Decimal",
+        "format": "currency",
+        "measure_name": "Fixed Costs of the Year"
+       },
+       "show_data_points": false,
+       "smooth": false,
+       "type": "line"
+      }
+     ]
+    }
+   },
+   "folder": null,
+   "name": "break_even-weekly-position-this-fy",
+   "query": "break_even-weekly-position-fiscal-year-to-date",
+   "sort_order": 10,
+   "title": "Weekly Position (This FY)",
+   "workbook": "break_even"
+  },
+  "break_even-weeks-to-break-even-this-fy": {
+   "chart_type": "Table",
+   "config": {
+    "columns": [],
+    "filters": {
+     "filters": [],
+     "logical_operator": "And"
+    },
+    "limit": 60,
+    "number_format": {
+     "decimals": 1,
+     "shorten": true
+    },
+    "order_by": [
+     {
+      "column": {
+       "column_name": "Week",
+       "type": "column"
+      },
+      "direction": "asc"
+     }
+    ],
+    "rows": [
+     {
+      "column_name": "week",
+      "data_type": "Date",
+      "dimension_name": "Week",
+      "granularity": "week"
+     }
+    ],
+    "values": [
+     {
+      "aggregation": "sum",
+      "column_name": "cumulative_margin",
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "format": "currency",
+      "measure_name": "Cumulative Contribution Margin"
+     },
+     {
+      "aggregation": "sum",
+      "column_name": "fixed_costs_of_year",
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "format": "currency",
+      "measure_name": "Fixed Costs of the Year"
+     },
+     {
+      "aggregation": "sum",
+      "column_name": "left_to_cover",
+      "currency_column": "Company:company:default_currency",
+      "data_type": "Decimal",
+      "format": "currency",
+      "measure_name": "Left to Cover"
+     }
+    ]
+   },
+   "folder": null,
+   "name": "break_even-weeks-to-break-even-this-fy",
+   "query": "break_even-weekly-position-fiscal-year-to-date",
+   "sort_order": 11,
+   "title": "Weeks to Break-even (This FY)",
+   "workbook": "break_even"
+  }
+ },
+ "creation": "2026-11-09 12:00:00.000000",
+ "dashboards": {
+  "break_even": {
+   "items": [
+    {
+     "default_operator": "=",
+     "default_user_key": "Company",
+     "filter_name": "Company",
+     "filter_type": "String",
+     "layout": {
+      "h": 2,
+      "i": "filter-company",
+      "w": 4,
+      "x": 0,
+      "y": 0
+     },
+     "layouts": {
+      "sm": {
+       "h": 2,
+       "w": 20,
+       "x": 0,
+       "y": 0
+      }
+     },
+     "links": {
+      "break_even-actual-overhead-rate": "`break_even-profit-loss-entries`.`company`",
+      "break_even-break-even-revenue": "`break_even-profit-loss-entries`.`company`",
+      "break_even-configured-overhead-rate": "`break_even-profit-loss-entries`.`company`",
+      "break_even-contribution-ratio": "`break_even-profit-loss-entries`.`company`",
+      "break_even-fixed-costs": "`break_even-profit-loss-entries`.`company`",
+      "break_even-fixed-costs-by-account-this-fy": "`break_even-profit-loss-entries`.`company`",
+      "break_even-revenue": "`break_even-profit-loss-entries`.`company`",
+      "break_even-safety-margin": "`break_even-profit-loss-entries`.`company`",
+      "break_even-timesheet-hours": "`break_even-profit-loss-entries`.`company`",
+      "break_even-unclassified-costs": "`break_even-profit-loss-entries`.`company`",
+      "break_even-weekly-position-this-fy": "`break_even-profit-loss-entries`.`company`",
+      "break_even-weeks-to-break-even-this-fy": "`break_even-profit-loss-entries`.`company`"
+     },
+     "type": "filter"
+    },
+    {
+     "chart": "break_even-revenue",
+     "layout": {
+      "h": 5,
+      "i": "chart-revenue",
+      "w": 4,
+      "x": 0,
+      "y": 2
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 2
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-fixed-costs",
+     "layout": {
+      "h": 5,
+      "i": "chart-fixed-costs",
+      "w": 4,
+      "x": 4,
+      "y": 2
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 7
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-contribution-ratio",
+     "layout": {
+      "h": 5,
+      "i": "chart-contribution-ratio",
+      "w": 4,
+      "x": 8,
+      "y": 2
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 12
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-break-even-revenue",
+     "layout": {
+      "h": 5,
+      "i": "chart-break-even-revenue",
+      "w": 4,
+      "x": 12,
+      "y": 2
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 17
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-safety-margin",
+     "layout": {
+      "h": 5,
+      "i": "chart-safety-margin",
+      "w": 4,
+      "x": 16,
+      "y": 2
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 22
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-unclassified-costs",
+     "layout": {
+      "h": 5,
+      "i": "chart-unclassified-costs",
+      "w": 4,
+      "x": 0,
+      "y": 7
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 27
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-timesheet-hours",
+     "layout": {
+      "h": 5,
+      "i": "chart-timesheet-hours",
+      "w": 4,
+      "x": 4,
+      "y": 7
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 32
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-actual-overhead-rate",
+     "layout": {
+      "h": 5,
+      "i": "chart-actual-overhead-rate",
+      "w": 4,
+      "x": 8,
+      "y": 7
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 37
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-configured-overhead-rate",
+     "layout": {
+      "h": 5,
+      "i": "chart-configured-overhead-rate",
+      "w": 4,
+      "x": 12,
+      "y": 7
+     },
+     "layouts": {
+      "sm": {
+       "h": 5,
+       "w": 20,
+       "x": 0,
+       "y": 42
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-weekly-position-this-fy",
+     "layout": {
+      "h": 17,
+      "i": "chart-weekly-position-this-fy",
+      "w": 20,
+      "x": 0,
+      "y": 12
+     },
+     "layouts": {
+      "sm": {
+       "h": 17,
+       "w": 20,
+       "x": 0,
+       "y": 47
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-weeks-to-break-even-this-fy",
+     "layout": {
+      "h": 19,
+      "i": "chart-weeks-to-break-even-this-fy",
+      "w": 10,
+      "x": 0,
+      "y": 29
+     },
+     "layouts": {
+      "sm": {
+       "h": 19,
+       "w": 20,
+       "x": 0,
+       "y": 64
+      }
+     },
+     "type": "chart"
+    },
+    {
+     "chart": "break_even-fixed-costs-by-account-this-fy",
+     "layout": {
+      "h": 19,
+      "i": "chart-fixed-costs-by-account-this-fy",
+      "w": 10,
+      "x": 10,
+      "y": 29
+     },
+     "layouts": {
+      "sm": {
+       "h": 19,
+       "w": 20,
+       "x": 0,
+       "y": 83
+      }
+     },
+     "type": "chart"
+    }
+   ],
+   "name": "break_even",
+   "title": "Break-even Point",
+   "vertical_compact_layout": 1,
+   "visible_to_roles": [
+    {
+     "role": "Accounts User"
+    },
+    {
+     "role": "Accounts Manager"
+    }
+   ],
+   "workbook": "break_even"
+  }
+ },
+ "docstatus": 0,
+ "doctype": "Insights Workbook",
+ "folders": [],
+ "idx": 0,
+ "is_standard": 1,
+ "modified": "2026-11-09 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Accounts",
+ "name": "break_even",
+ "owner": "Administrator",
+ "queries": {
+  "break_even-fixed-cost-entries-fiscal-year-to-date": {
+   "folder": null,
+   "is_builder_query": 1,
+   "is_native_query": 0,
+   "is_script_query": 0,
+   "name": "break_even-fixed-cost-entries-fiscal-year-to-date",
+   "operations": [
+    {
+     "table": {
+      "query_name": "break_even-profit-loss-entries",
+      "type": "query",
+      "workbook": "break_even"
+     },
+     "type": "source"
+    },
+    {
+     "filters": [
+      {
+       "column": {
+        "column_name": "root_type",
+        "type": "column"
+       },
+       "operator": "=",
+       "value": "Expense"
+      },
+      {
+       "column": {
+        "column_name": "cost_class",
+        "type": "column"
+       },
+       "operator": "!=",
+       "value": "Variable Cost"
+      },
+      {
+       "expression": {
+        "expression": "posting_date.between(fiscal_year_start(today()), today())",
+        "type": "expression"
+       }
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    }
+   ],
+   "sort_order": 5,
+   "title": "Fixed Cost Entries, Fiscal Year to Date",
+   "use_live_connection": 1,
+   "workbook": "break_even"
+  },
+  "break_even-overhead-rate-fiscal-year-to-date": {
+   "folder": null,
+   "is_builder_query": 1,
+   "is_native_query": 0,
+   "is_script_query": 0,
+   "name": "break_even-overhead-rate-fiscal-year-to-date",
+   "operations": [
+    {
+     "table": {
+      "query_name": "break_even-profit-loss-entries",
+      "type": "query",
+      "workbook": "break_even"
+     },
+     "type": "source"
+    },
+    {
+     "filters": [
+      {
+       "expression": {
+        "expression": "posting_date.between(fiscal_year_start(today()), today())",
+        "type": "expression"
+       }
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    },
+    {
+     "dimensions": [
+      {
+       "column_name": "company",
+       "data_type": "String",
+       "dimension_name": "company"
+      },
+      {
+       "column_name": "default_currency",
+       "data_type": "String",
+       "dimension_name": "default_currency"
+      }
+     ],
+     "measures": [
+      {
+       "data_type": "Decimal",
+       "expression": {
+        "expression": "sum(fixed_cost)",
+        "type": "expression"
+       },
+       "measure_name": "fixed_costs"
+      }
+     ],
+     "type": "summarize"
+    },
+    {
+     "join_condition": {
+      "left_column": {
+       "column_name": "company",
+       "type": "column"
+      },
+      "right_column": {
+       "column_name": "company",
+       "type": "column"
+      }
+     },
+     "join_type": "left",
+     "select_columns": [
+      {
+       "column_name": "hours",
+       "type": "column"
+      }
+     ],
+     "table": {
+      "query_name": "break_even-timesheet-hours-fiscal-year-to-date",
+      "type": "query",
+      "workbook": "break_even"
+     },
+     "type": "join"
+    },
+    {
+     "join_condition": {
+      "left_column": {
+       "column_name": "company",
+       "type": "column"
+      },
+      "right_column": {
+       "column_name": "name",
+       "type": "column"
+      }
+     },
+     "join_type": "left",
+     "select_columns": [
+      {
+       "column_name": "overhead_rate_per_hour",
+       "type": "column"
+      }
+     ],
+     "table": {
+      "data_source": "Site DB",
+      "table_name": "tabCompany",
+      "type": "table"
+     },
+     "type": "join"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "coalesce(hours, 0)",
+      "type": "expression"
+     },
+     "new_name": "timesheet_hours",
+     "type": "mutate"
+    },
+    {
+     "column_names": [
+      "company",
+      "default_currency",
+      "fixed_costs",
+      "timesheet_hours",
+      "overhead_rate_per_hour"
+     ],
+     "type": "select"
+    }
+   ],
+   "sort_order": 4,
+   "title": "Overhead Rate, Fiscal Year to Date",
+   "use_live_connection": 1,
+   "workbook": "break_even"
+  },
+  "break_even-profit-loss-entries": {
+   "folder": null,
+   "is_builder_query": 1,
+   "is_native_query": 0,
+   "is_script_query": 0,
+   "name": "break_even-profit-loss-entries",
+   "operations": [
+    {
+     "table": {
+      "data_source": "Site DB",
+      "table_name": "tabGL Entry",
+      "type": "table"
+     },
+     "type": "source"
+    },
+    {
+     "filters": [
+      {
+       "column": {
+        "column_name": "is_cancelled",
+        "type": "column"
+       },
+       "operator": "=",
+       "value": 0
+      },
+      {
+       "column": {
+        "column_name": "voucher_type",
+        "type": "column"
+       },
+       "operator": "!=",
+       "value": "Period Closing Voucher"
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    },
+    {
+     "join_condition": {
+      "left_column": {
+       "column_name": "company",
+       "type": "column"
+      },
+      "right_column": {
+       "column_name": "name",
+       "type": "column"
+      }
+     },
+     "join_type": "inner",
+     "select_columns": [
+      {
+       "column_name": "default_finance_book",
+       "type": "column"
+      },
+      {
+       "column_name": "default_currency",
+       "type": "column"
+      }
+     ],
+     "table": {
+      "data_source": "Site DB",
+      "table_name": "tabCompany",
+      "type": "table"
+     },
+     "type": "join"
+    },
+    {
+     "filters": [
+      {
+       "expression": {
+        "expression": "(coalesce(finance_book, '') == '') | (finance_book == default_finance_book)",
+        "type": "expression"
+       }
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    },
+    {
+     "join_condition": {
+      "left_column": {
+       "column_name": "account",
+       "type": "column"
+      },
+      "right_column": {
+       "column_name": "name",
+       "type": "column"
+      }
+     },
+     "join_type": "inner",
+     "select_columns": [
+      {
+       "column_name": "root_type",
+       "type": "column"
+      },
+      {
+       "column_name": "cost_behavior",
+       "type": "column"
+      }
+     ],
+     "table": {
+      "data_source": "Site DB",
+      "table_name": "tabAccount",
+      "type": "table"
+     },
+     "type": "join"
+    },
+    {
+     "filters": [
+      {
+       "column": {
+        "column_name": "root_type",
+        "type": "column"
+       },
+       "operator": "in",
+       "value": [
+        "Income",
+        "Expense"
+       ]
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "if_else(root_type == 'Income', credit - debit, 0)",
+      "type": "expression"
+     },
+     "new_name": "revenue",
+     "type": "mutate"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "if_else((root_type == 'Expense') & (coalesce(cost_behavior, '') == 'Variable Cost'), debit - credit, 0)",
+      "type": "expression"
+     },
+     "new_name": "variable_cost",
+     "type": "mutate"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "if_else((root_type == 'Expense') & (coalesce(cost_behavior, '') != 'Variable Cost'), debit - credit, 0)",
+      "type": "expression"
+     },
+     "new_name": "fixed_cost",
+     "type": "mutate"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "if_else((root_type == 'Expense') & (coalesce(cost_behavior, '') == ''), debit - credit, 0)",
+      "type": "expression"
+     },
+     "new_name": "unclassified_cost",
+     "type": "mutate"
+    },
+    {
+     "data_type": "String",
+     "expression": {
+      "expression": "if_else(coalesce(cost_behavior, '') == '', 'Unclassified', cost_behavior)",
+      "type": "expression"
+     },
+     "new_name": "cost_class",
+     "type": "mutate"
+    },
+    {
+     "column_names": [
+      "account",
+      "posting_date",
+      "company",
+      "default_currency",
+      "root_type",
+      "cost_class",
+      "revenue",
+      "variable_cost",
+      "fixed_cost",
+      "unclassified_cost"
+     ],
+     "type": "select"
+    }
+   ],
+   "sort_order": 1,
+   "title": "Profit & Loss Entries",
+   "use_live_connection": 1,
+   "workbook": "break_even"
+  },
+  "break_even-timesheet-hours-fiscal-year-to-date": {
+   "folder": null,
+   "is_builder_query": 1,
+   "is_native_query": 0,
+   "is_script_query": 0,
+   "name": "break_even-timesheet-hours-fiscal-year-to-date",
+   "operations": [
+    {
+     "table": {
+      "data_source": "Site DB",
+      "table_name": "tabTimesheet Detail",
+      "type": "table"
+     },
+     "type": "source"
+    },
+    {
+     "filters": [
+      {
+       "column": {
+        "column_name": "docstatus",
+        "type": "column"
+       },
+       "operator": "=",
+       "value": 1
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    },
+    {
+     "join_condition": {
+      "left_column": {
+       "column_name": "parent",
+       "type": "column"
+      },
+      "right_column": {
+       "column_name": "name",
+       "type": "column"
+      }
+     },
+     "join_type": "inner",
+     "select_columns": [
+      {
+       "column_name": "company",
+       "type": "column"
+      },
+      {
+       "column_name": "start_date",
+       "type": "column"
+      }
+     ],
+     "table": {
+      "data_source": "Site DB",
+      "table_name": "tabTimesheet",
+      "type": "table"
+     },
+     "type": "join"
+    },
+    {
+     "filters": [
+      {
+       "expression": {
+        "expression": "start_date.between(fiscal_year_start(today()), today())",
+        "type": "expression"
+       }
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    },
+    {
+     "dimensions": [
+      {
+       "column_name": "company",
+       "data_type": "String",
+       "dimension_name": "company"
+      }
+     ],
+     "measures": [
+      {
+       "aggregation": "sum",
+       "column_name": "hours",
+       "data_type": "Decimal",
+       "measure_name": "hours"
+      }
+     ],
+     "type": "summarize"
+    }
+   ],
+   "sort_order": 2,
+   "title": "Timesheet Hours, Fiscal Year to Date",
+   "use_live_connection": 1,
+   "workbook": "break_even"
+  },
+  "break_even-weekly-position-fiscal-year-to-date": {
+   "folder": null,
+   "is_builder_query": 1,
+   "is_native_query": 0,
+   "is_script_query": 0,
+   "name": "break_even-weekly-position-fiscal-year-to-date",
+   "operations": [
+    {
+     "table": {
+      "query_name": "break_even-profit-loss-entries",
+      "type": "query",
+      "workbook": "break_even"
+     },
+     "type": "source"
+    },
+    {
+     "filters": [
+      {
+       "expression": {
+        "expression": "posting_date.between(fiscal_year_start(today()), today())",
+        "type": "expression"
+       }
+      }
+     ],
+     "logical_operator": "And",
+     "type": "filter_group"
+    },
+    {
+     "dimensions": [
+      {
+       "column_name": "posting_date",
+       "data_type": "Date",
+       "dimension_name": "week",
+       "granularity": "week"
+      },
+      {
+       "column_name": "company",
+       "data_type": "String",
+       "dimension_name": "company"
+      },
+      {
+       "column_name": "default_currency",
+       "data_type": "String",
+       "dimension_name": "default_currency"
+      }
+     ],
+     "measures": [
+      {
+       "data_type": "Decimal",
+       "expression": {
+        "expression": "sum(revenue) - sum(variable_cost)",
+        "type": "expression"
+       },
+       "measure_name": "contribution_margin"
+      },
+      {
+       "data_type": "Decimal",
+       "expression": {
+        "expression": "sum(fixed_cost)",
+        "type": "expression"
+       },
+       "measure_name": "fixed_costs"
+      }
+     ],
+     "type": "summarize"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "contribution_margin.sum().over(ibis.cumulative_window(group_by=company, order_by=week))",
+      "type": "expression"
+     },
+     "new_name": "cumulative_margin",
+     "type": "mutate"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "fixed_costs.sum().over(ibis.cumulative_window(group_by=company, order_by=week))",
+      "type": "expression"
+     },
+     "new_name": "cumulative_fixed_costs",
+     "type": "mutate"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "fixed_costs.sum().over(ibis.window(group_by=company)) * 365 / (date_diff(today(), fiscal_year_start(today()), 'day') + 1)",
+      "type": "expression"
+     },
+     "new_name": "fixed_costs_of_year",
+     "type": "mutate"
+    },
+    {
+     "data_type": "Decimal",
+     "expression": {
+      "expression": "fixed_costs_of_year - cumulative_margin",
+      "type": "expression"
+     },
+     "new_name": "left_to_cover",
+     "type": "mutate"
+    },
+    {
+     "column": {
+      "column_name": "week",
+      "type": "column"
+     },
+     "direction": "asc",
+     "type": "order_by"
+    }
+   ],
+   "sort_order": 3,
+   "title": "Weekly Position, Fiscal Year to Date",
+   "use_live_connection": 1,
+   "workbook": "break_even"
+  }
+ },
+ "title": "Break-even Point"
+}
