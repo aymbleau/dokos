@@ -1740,7 +1740,7 @@ class TestMaterialRequest(ERPNextTestSuite):
 
 	# @dokos
 	def test_item_supplier_table_prefills_supplier(self):
-		from erpnext.stock.doctype.material_request.mapper import get_item_default_suppliers
+		from erpnext.stock.doctype.material_request.material_request import get_item_default_suppliers
 
 		suffix = frappe.generate_hash(length=6)
 		listed_once = create_item_with_suppliers(f"_Test MR One Supplier {suffix}", ["_Test Supplier"])
