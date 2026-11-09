@@ -96010,3 +96010,23 @@ msgstr "Ligne #{0} : la ligne n'appartient pas à la commande client {1}"
 #: erpnext/selling/doctype/proforma_invoice/proforma_invoice.py:169
 msgid "The grand total of a Proforma Invoice cannot be negative."
 msgstr "Le total général d'une facture pro forma ne peut pas être négatif."
+
+#. Label of the cost_behavior (Select) field in DocType 'Account'
+#: erpnext/accounts/doctype/account/account.json
+msgid "Cost Behavior"
+msgstr "Nature du coût"
+
+#. Option for the 'Cost Behavior' (Select) field in DocType 'Account'
+#: erpnext/accounts/doctype/account/account.json
+msgid "Fixed Cost"
+msgstr "Coût fixe"
+
+#. Option for the 'Cost Behavior' (Select) field in DocType 'Account'
+#: erpnext/accounts/doctype/account/account.json
+msgid "Variable Cost"
+msgstr "Coût variable"
+
+#. Description of the 'Cost Behavior' (Select) field in DocType 'Account'
+#: erpnext/accounts/doctype/account/account.json
+msgid "Variable costs change with sales (purchases, subcontracting, job labour). Fixed costs do not (rent, vehicles, administration). Used for the break-even point: a blank value counts as a fixed cost."
+msgstr "Les coûts variables évoluent avec les ventes (achats, sous-traitance, main-d'œuvre des affaires). Les coûts fixes n'en dépendent pas (loyer, véhicules, administration). Sert au calcul du seuil de rentabilité : une valeur vide compte comme un coût fixe."

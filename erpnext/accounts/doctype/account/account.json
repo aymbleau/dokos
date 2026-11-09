@@ -29,6 +29,7 @@
   "tax_type",
   "freeze_account",
   "balance_must_be",
+  "cost_behavior",
   "lft",
   "rgt",
   "old_parent",
@@ -156,6 +157,14 @@
    "fieldtype": "Select",
    "label": "Balance must be",
    "options": "\nDebit\nCredit"
+  },
+  {
+   "depends_on": "eval:doc.root_type == \"Expense\" && !doc.is_group",
+   "description": "Variable costs change with sales (purchases, subcontracting, job labour). Fixed costs do not (rent, vehicles, administration). Used for the break-even point: a blank value counts as a fixed cost.",
+   "fieldname": "cost_behavior",
+   "fieldtype": "Select",
+   "label": "Cost Behavior",
+   "options": "\nFixed Cost\nVariable Cost"
   },
   {
    "fieldname": "lft",

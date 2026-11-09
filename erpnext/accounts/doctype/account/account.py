@@ -73,6 +73,7 @@ class Account(NestedSet):
 		]
 		balance_must_be: DF.Literal["", "Debit", "Credit"]
 		company: DF.Link
+		cost_behavior: DF.Literal["", "Fixed Cost", "Variable Cost"]  # @dokos
 		disabled: DF.Check
 		do_not_show_account_number: DF.Check
 		freeze_account: DF.Literal["No", "Yes"]
@@ -133,6 +134,12 @@ class Account(NestedSet):
 		self.validate_root_company_and_sync_account_to_children()
 		self.validate_receivable_payable_account_type()
 		self.validate_stock_account_type_change()
+		self.clear_cost_behavior()  # @dokos
+
+	def clear_cost_behavior(self):
+		# @dokos: only expense ledgers carry a cost behavior (fixed or variable cost)
+		if self.root_type != "Expense" or self.is_group:
+			self.cost_behavior = None
 
 	def validate_parent_child_account_type(self):
 		if self.parent_account:
