@@ -30,6 +30,19 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		for name in ("get_accounting_journal", "get_accounting_journal_rules", "get_accounting_number"):
 			self.assertTrue(callable(getattr(general_ledger, name, None)), f"{name} missing")
 
+	def test_general_ledger_report_translates_doctype_columns(self):
+		# @dokos: the General Ledger report formatter translates the doctype-name columns.
+		# Upstream has no formatter there, so the -Xtheirs port of PR #65016 (MR !14710)
+		# replaced it with upstream's onload and the labels went back to English.
+		js = (
+			Path(frappe.get_app_path("erpnext")) / "accounts/report/general_ledger/general_ledger.js"
+		).read_text(encoding="utf-8")
+		formatter = re.search(r"\n\tformatter: function \(.*?\n\t\},\n", js, re.DOTALL)
+		self.assertTrue(formatter, "General Ledger report formatter missing")
+		for fieldname in ("voucher_type", "party_type", "against_voucher_type", "voucher_subtype"):
+			self.assertIn(f'"{fieldname}"', formatter.group(0))
+		self.assertIn("value = __(value)", formatter.group(0))
+
 	def test_cross_party_field_no_map_includes_party_fields(self):
 		# the inter-company mappers spread *CROSS_PARTY_FIELD_NO_MAP; the refactor
 		# hardcoded a partial subset, leaking tax_category / language / payment_terms.

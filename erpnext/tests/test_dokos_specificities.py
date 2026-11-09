@@ -878,6 +878,10 @@ Projects
 
 Structural guards (cheap signals that would have caught the original drops)
 - general_ledger re-exports the accounting-journal fallback  -> HERE (TestDokosStructuralGuards)
+- General Ledger report formatter translates voucher_type / party_type /
+  against_voucher_type / voucher_subtype (the -Xtheirs port of PR #65016 / MR !14710
+  replaced it with upstream's onload)                       -> HERE (TestDokosStructuralGuards)
+                                                             + inline // @dokos in accounts/report/general_ledger/general_ledger.js
 - make_reverse_gl_entries binds accounting_number before use  -> HERE (TestDokosStructuralGuards)
 - make_reverse_gl_entries balance-checks a supplied gl_map    -> HERE (TestDokosStructuralGuards)
 - weekly scheduler keeps cash-flow snapshot job (PR #56637)   -> HERE (TestDokosStructuralGuards)

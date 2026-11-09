@@ -262,6 +262,20 @@ frappe.query_reports["General Ledger"] = {
 	],
 	collapsible_filters: true,
 	separate_check_filters: true,
+	formatter: function (value, row, column, data, default_formatter) {
+		// @dokos: these columns hold doctype names, shown untranslated by the default
+		// formatter. Upstream has no formatter here; ports replacing this block drop it.
+		if (
+			["voucher_type", "party_type", "against_voucher_type", "voucher_subtype"].includes(
+				column.fieldname
+			)
+		) {
+			value = __(value);
+		}
+
+		value = default_formatter(value, row, column, data);
+		return value;
+	},
 	onload: function () {
 		toggle_reporting_date_rate_filter();
 	},
