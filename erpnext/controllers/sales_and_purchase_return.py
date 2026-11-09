@@ -231,6 +231,7 @@ def validate_returned_bundle_components(doc, valid_items, already_returned_items
 			pluck="new_item_code",
 		)
 	)
+	order_packed_items = get_order_packed_items(doc)
 	components = {}
 	for row in returned_rows:
 		if row.item_code not in bundle_items:
@@ -253,8 +254,7 @@ def validate_returned_bundle_components(doc, valid_items, already_returned_items
 				component.item_code, frappe._dict(qty=0, stock_qty=0)
 			)
 			remaining = flt(ref.stock_qty) - flt(returned.stock_qty)
-			# component.qty is in the bundle-row UOM; convert to stock qty, as packing does
-			component_stock_qty = flt(component.qty) * get_component_conversion_factor(component, None)
+			component_stock_qty = get_component_stock_qty_per_unit(component, None, so_packed_item)
 			returned.stock_qty = flt(returned.stock_qty) + bundle_stock_qty * component_stock_qty
 			if flt(returned.stock_qty, row.precision("stock_qty")) > flt(
 				ref.stock_qty, row.precision("stock_qty")
