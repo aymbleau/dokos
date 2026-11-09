@@ -1506,13 +1506,13 @@ class TestDokosPaymentEntryCashLegUnreconciled(ERPNextTestSuite):
 
 		lines = (Path(frappe.get_app_path("erpnext")) / "patches.txt").read_text().splitlines()
 		for patch_name in (
-			"erpnext.patches.dokos.v6_0.ignore_cash_leg_of_internal_transfers",
+			"erpnext.patches.dokos.v5_0.ignore_cash_leg_of_internal_transfers",
 			"erpnext.patches.dokos.v5_0.recompute_multi_currency_unreconciled_amount",
 		):
 			self.assertEqual([line.strip() for line in lines].count(patch_name), 1, patch_name)
 
 	def test_the_patch_releases_the_cash_leg_of_submitted_internal_transfers(self):
-		from erpnext.patches.dokos.v6_0 import ignore_cash_leg_of_internal_transfers
+		from erpnext.patches.dokos.v5_0 import ignore_cash_leg_of_internal_transfers
 
 		pe = frappe.get_doc(
 			{
