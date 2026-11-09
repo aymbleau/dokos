@@ -296,6 +296,8 @@ Stock / product bundle
 - make_packing_list keeps stale packed rows in a defaultdict(list) and reads the per-bundle
   editable_bundle_item_rates (-Xtheirs in the port of PR#63323, !14324, swapped in `{}` and
   upstream's undefined set_price_from_children)             -> HERE (TestDokosProductBundle)
+- make_packing_list packs the row-selected product_bundle_name, not the item's first active
+  bundle (-Xtheirs in the port of PR#63185, !14718)         -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
@@ -2026,6 +2028,59 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		self.assertEqual(doc.packed_items[0].rate, 40)
 		# bundle rate = component rate 40 x qty 2 / bundle stock qty 1
 		self.assertEqual(doc.items[0].rate, 80)
+
+	def test_make_packing_list_packs_the_row_selected_bundle(self):
+		"""@dokos: an item can have several active Product Bundles; the row's
+		``product_bundle_name`` picks the one to pack. The port of PR#63185 (!14718)
+		resolved the conflict with -Xtheirs to upstream's ``is_product_bundle`` /
+		``get_product_bundle_items(item_code)``: an undefined name, and the row-selected
+		bundle ignored once that is patched up.
+		"""
+		from erpnext.stock.doctype.packed_item.packed_item import make_packing_list
+
+		bundle_item = _ensure_item("_Test Dokos Two Bundles Item", is_stock_item=0)
+		bundles = {}
+		for component in ("_Test Dokos Two Bundles Comp A", "_Test Dokos Two Bundles Comp B"):
+			_ensure_item(component)
+			bundles[component] = frappe.db.get_value(
+				"Product Bundle Item",
+				{"parenttype": "Product Bundle", "item_code": component},
+				"parent",
+			) or (
+				frappe.get_doc(
+					{
+						"doctype": "Product Bundle",
+						"new_item_code": bundle_item,
+						"items": [{"item_code": component, "qty": 1}],
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+
+		doc = frappe.new_doc("Sales Order")
+		doc.update({"company": "_Test Company", "currency": "INR", "conversion_rate": 1})
+		for component in ("_Test Dokos Two Bundles Comp B", "_Test Dokos Two Bundles Comp A"):
+			doc.append(
+				"items",
+				{
+					"item_code": bundle_item,
+					"product_bundle_name": bundles[component],
+					"qty": 1,
+					"stock_qty": 1,
+					"warehouse": "_Test Warehouse - _TC",
+				},
+			)
+		# rows are named before validate on a real save
+		for idx, item in enumerate(doc.items, 1):
+			item.update({"idx": idx, "name": f"_dokos_two_bundles_{idx}"})
+
+		make_packing_list(doc)
+
+		self.assertEqual(
+			[row.item_code for row in doc.packed_items],
+			["_Test Dokos Two Bundles Comp B", "_Test Dokos Two Bundles Comp A"],
+		)
 
 	def test_delivery_note_packing_list_keyed_by_item_code(self):
 		"""@dokos: DeliveryNote.get_product_bundle_list must return new_item_code values,

@@ -96,9 +96,16 @@ def make_packing_list(doc):
 	reset = reset_packing_list(doc)
 
 	for item_row in doc.get("items"):
-		if is_product_bundle(item_row.item_code):
+		# @dokos: resolve the bundle through the row-selected product_bundle_name (several
+		# bundles per item); upstream's is_product_bundle/item_code lookup ignores it.
+		product_bundle_name = item_row.get("product_bundle_name")
+		product_bundle_name = get_product_bundle_name(
+			item_row.item_code, product_bundle_name=product_bundle_name
+		)
+		if product_bundle_name:
+			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
 			so_packed_items = list(order_packed_items.get(item_row.get("so_detail"), []))
-			for bundle_item in get_product_bundle_items(item_row.item_code):
+			for bundle_item in bundle.items:
 				pi_row = add_packed_item_row(
 					doc=doc,
 					packing_item=bundle_item,
