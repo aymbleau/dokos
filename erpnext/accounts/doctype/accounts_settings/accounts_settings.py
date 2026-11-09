@@ -47,6 +47,9 @@ class AccountsSettings(Document):
 	if TYPE_CHECKING:
 		from frappe.types import DF
 
+		from erpnext.accounts.doctype.posting_date_chronology_document.posting_date_chronology_document import (
+			PostingDateChronologyDocument,
+		)
 		from erpnext.accounts.doctype.repost_allowed_types.repost_allowed_types import RepostAllowedTypes
 
 		add_taxes_from_item_tax_template: DF.Check
@@ -95,6 +98,7 @@ class AccountsSettings(Document):
 		merge_similar_account_heads: DF.Check
 		over_billing_allowance: DF.Currency
 		pcv_job_timeout: DF.Int
+		posting_date_chronology_doctypes: DF.Table[PostingDateChronologyDocument]
 		preview_mode: DF.Check
 		receivable_payable_fetch_method: DF.Literal["Buffered Cursor", "UnBuffered Cursor"]
 		receivable_payable_remarks_length: DF.Int
