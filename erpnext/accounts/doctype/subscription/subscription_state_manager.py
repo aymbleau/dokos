@@ -1,5 +1,4 @@
-from __future__ import annotations
-
+import datetime  # @dokos
 from typing import TYPE_CHECKING
 
 import frappe
@@ -137,7 +136,26 @@ class SubscriptionPeriod:
 			start or self.subscription.current_invoice_start, self.subscription.invoicing_day
 		)
 
+	# @dokos: dokos/dokos#631
+	def get_first_period_start_from(self, date: str) -> datetime.date:
+		"""Start of the first period that starts on `date` or later."""
+		start = getdate(self.subscription.start)
+		if self.subscription.trial_period_end:
+			start = max(start, getdate(add_days(self.subscription.trial_period_end, 1)))
+
+		while start < getdate(date):
+			start = getdate(add_days(self.get_next_period_end(start), 1))
+
+		return start
+
 	def get_next_invoice_date(self) -> str | None:
+		# @dokos: the started periods are left to the user (dokos/dokos#631)
+		if SubscriptionStateManager(self.subscription).is_before_first_invoiced_period():
+			first = self.subscription.first_invoiced_period_start
+			if self.subscription.generate_invoice_at_period_start:
+				return first
+			return add_days(self.get_next_period_end(first), 1)
+
 		if (
 			self.subscription.generate_invoice_at_period_start
 			and self.subscription.trial_period_end
@@ -305,6 +323,10 @@ class SubscriptionStateManager:
 		):
 			return False
 
+		# @dokos: the started periods are left to the user (dokos/dokos#631)
+		if self.is_before_first_invoiced_period():
+			return False
+
 		if (
 			self.subscription.status == "Pending"
 			and (self.subscription.current_invoice_start or self.subscription.start)
@@ -359,6 +381,24 @@ class SubscriptionStateManager:
 			self.subscription_state.previous_period_end
 		):
 			return True
+
+	# @dokos: dokos/dokos#631
+	def is_before_first_invoiced_period(self) -> bool:
+		"""The period the next order would bill started before the subscription was saved.
+
+		The ordered period is the one the order generator picks: the period under way, the
+		previous one when invoicing at the period end, or the next one when ordering ahead.
+		"""
+		first = self.subscription.first_invoiced_period_start
+		if not (self.subscription.skip_started_periods and first):
+			return False
+
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionTransactionBase,
+		)
+
+		ordered_period_start = SubscriptionTransactionBase(self.subscription).start_date
+		return bool(ordered_period_start) and getdate(ordered_period_start) < getdate(first)
 
 	def order_can_be_generated_before_current_period_start(self) -> bool:
 		if (

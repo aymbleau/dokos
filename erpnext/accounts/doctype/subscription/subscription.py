@@ -67,6 +67,7 @@ class Subscription(Document):
 		customer: DF.Link
 		email_template: DF.Link | None
 		external_reference: DF.Data | None
+		first_invoiced_period_start: DF.Date | None
 		generate_invoice_at_period_start: DF.Check
 		generate_invoice_before_payment: DF.Check
 		grand_total: DF.Currency
@@ -85,6 +86,7 @@ class Subscription(Document):
 		prorate_last_invoice: DF.Check
 		recurrence_period: DF.Link
 		shipping_rule: DF.Link | None
+		skip_started_periods: DF.Check
 		start: DF.Date
 		status: DF.Literal[
 			"",
@@ -118,6 +120,8 @@ class Subscription(Document):
 		self.validate_trial_period()
 		self.validate_end_date()
 		self.validate_dimensions_company()
+		self.set_first_invoiced_period_start()  # @dokos
+		self.warn_about_started_periods()  # @dokos
 		SubscriptionPlansManager(self).set_plans_status()
 		SubscriptionPlansManager(self).set_plans_rates()
 		self.calculate_total()
@@ -143,6 +147,43 @@ class Subscription(Document):
 							_(df.options), frappe.bold(value), self.company
 						)
 					)
+
+	# @dokos: dokos/dokos#631 -- a subscription entered after the fact must not bill what was
+	# already invoiced elsewhere
+	def set_first_invoiced_period_start(self) -> None:
+		"""Fix the first period to invoice when the started periods are skipped.
+
+		Computed once, from the day the option is set, so that the next period is not skipped
+		in turn when the subscription is saved again later.
+		"""
+		if not self.skip_started_periods:
+			self.first_invoiced_period_start = None
+			return
+
+		if self.first_invoiced_period_start and not any(
+			self.has_value_changed(field) for field in ("start", "trial_period_end", "recurrence_period")
+		):
+			return
+
+		self.first_invoiced_period_start = SubscriptionPeriod(self).get_first_period_start_from(nowdate())
+
+	def warn_about_started_periods(self) -> None:
+		if self.skip_started_periods or self.current_invoice_start:
+			return
+
+		if not self.start or getdate(self.start) >= getdate(nowdate()):
+			return
+
+		if not (self.is_new() or self.has_value_changed("start")):
+			return
+
+		frappe.msgprint(
+			_(
+				"The start date is in the past. At the next update, an order, an invoice and possibly a payment request will be created for the periods already started. To invoice them yourself, check {0} in the settings."
+			).format(frappe.bold(_("Do not invoice periods already started"))),
+			title=_("Periods already started"),
+			indicator="orange",
+		)
 
 	def validate_trial_period(self) -> None:
 		if (
