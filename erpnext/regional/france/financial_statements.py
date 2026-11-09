@@ -19,6 +19,11 @@ Comptable Général, and each is registered as a regional extension point in
         to depends on the sign of its balance (see
         :mod:`erpnext.regional.france.balance_sheet_presentation`).
 
+The Financial Report Template engine gets the same Brut / Amortissements / Net columns
+through ``extend_template_period_list`` and ``fill_supplementary_periods``, for a
+template that sets ``pcg_gross_depreciation_columns`` (the Bilan PCG templates of
+:mod:`erpnext.regional.france.balance_sheet_templates` do).
+
 The sign rule itself lives in ``balance_sheet_presentation.apply_reclassification``,
 registered directly against ``apply_regional_reclassification``.
 """
@@ -27,6 +32,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate
 
+from erpnext.accounts.doctype.financial_report_template.financial_report_engine import PeriodValue
 from erpnext.accounts.report.financial_statements import (
 	build_period_list,
 	filter_accounts,
@@ -97,6 +103,63 @@ def include_account_in_row(request, account, account_obj, period_keys) -> bool:
 	return effective_side == expected_side
 
 
+def extend_template_period_list(template, period_list):
+	"""Add the Brut / Amortissements columns to a bilan template that asks for them.
+
+	Same layout as the balance sheet report: the last period is shown as Brut,
+	Amortissements and Net, most recent period first. A template opts in with the
+	``pcg_gross_depreciation_columns`` custom field.
+	"""
+	if not period_list or not template.get("pcg_gross_depreciation_columns"):
+		return period_list
+
+	return _order_periods(_add_pcg_columns(period_list))
+
+
+def fill_supplementary_periods(company, account_data, periods):
+	"""Fill the Brut and Amortissements columns of a template from the Net one.
+
+	* Brut: the balance of the accounts presented on the actif, depreciation excluded.
+	* Amortissements: the depreciation accounts only, shown positive.
+
+	An account presented on the passif contributes to neither, so the passif rubrics
+	only carry their net amount. The side follows the PCG sign rule, like the rows.
+	"""
+	supplementary = [period for period in periods if period.get("is_supplementary")]
+	if not supplementary:
+		return
+
+	mirror_map = get_mirror_map(company)
+	for account_obj in account_data.values():
+		meta = mirror_map.get(account_obj.account) or frappe._dict()
+		for period in supplementary:
+			source = account_obj.get_period(period["source_key"])
+			factor = _supplementary_factor(meta, source, period["type"])
+			account_obj.add_period(
+				PeriodValue(
+					period_key=period["key"],
+					opening=factor * source.opening if source else 0.0,
+					closing=factor * source.closing if source else 0.0,
+					movement=factor * source.movement if source else 0.0,
+				)
+			)
+
+
+def _supplementary_factor(meta, source, period_type):
+	"""1, -1 or 0: how much of the net balance goes to a Brut or Amortissements column."""
+	if meta.get("account_type") in DEPRECIATION_ACCOUNT_TYPES and meta.get("root_type") == "Asset":
+		# amortissements are credit balances shown positive in their own column. An
+		# expense account of type Depreciation (dotations, 681) is not one of them.
+		return -1.0 if period_type == "depreciation" else 0.0
+
+	if period_type != "gross":
+		return 0.0
+
+	presentation = get_balance_sheet_presentation(meta, source.closing if source else 0.0)
+	side = presentation.root_type if presentation.applies else meta.get("root_type")
+	return 1.0 if side == "Asset" else 0.0
+
+
 def build_balance_sheet_period_list(filters):
 	"""Build the PCG column layout: Brut / Amortissements / Net on the last period."""
 	if (
@@ -141,6 +204,7 @@ def _add_pcg_columns(period_list):
 				# and out of the provisional result
 				additional_period["is_supplementary"] = True
 				additional_period["column_meta"] = {"period_type": period_type}
+				additional_period["source_key"] = period.key
 				if period_type == "depreciation":
 					additional_period["account_type_filter"] = {"include": list(DEPRECIATION_ACCOUNT_TYPES)}
 					# amortissements are shown positive on the asset side, and carry no

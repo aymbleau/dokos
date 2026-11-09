@@ -299,6 +299,7 @@ class FinancialReportEngine:
 			filters.periodicity,
 			company=filters.company,
 		)
+		period_list = extend_template_period_list(template, period_list)  # @dokos
 
 		# Support both old and new field names for backward compatibility
 		show_detailed = filters.get("show_account_details") == "Account Breakdown"
@@ -366,6 +367,29 @@ class FinancialReportEngine:
 
 
 @erpnext.allow_regional  # @dokos
+def extend_template_period_list(template, period_list) -> list[dict]:
+	"""Return the periods (report columns) of ``template``.
+
+	Default: the periods unchanged. A region may append supplementary periods: a period
+	flagged ``is_supplementary`` restates a fetched one (``source_key``) and is never
+	queried; :func:`fill_supplementary_periods` gives it its values. The French PCG uses
+	it for the Brut / Amortissements columns of the bilan.
+	"""
+	return period_list
+
+
+@erpnext.allow_regional  # @dokos
+def fill_supplementary_periods(company, account_data, periods) -> None:
+	"""Give the supplementary periods of :func:`extend_template_period_list` their values.
+
+	Called once, right after the balances are fetched, with every fetched account. It must
+	add one ``PeriodValue`` per supplementary period, in the order of ``periods``. Default:
+	nothing, as no supplementary period exists.
+	"""
+	return None
+
+
+@erpnext.allow_regional  # @dokos
 def include_account_in_row(request, account, account_obj, period_keys) -> bool:
 	"""Whether one account contributes to one template row.
 
@@ -387,7 +411,9 @@ class DataCollector:
 		self.periods = periods
 		self.company = filters.get("company")
 		self.account_requests = []
-		self.query_builder = FinancialQueryBuilder(filters, periods)
+		# @dokos: supplementary periods restate a fetched one, they are filled, never queried
+		self.fetched_periods = [period for period in periods if not period.get("is_supplementary")]
+		self.query_builder = FinancialQueryBuilder(filters, self.fetched_periods)
 		self.account_fields = {field.fieldname for field in frappe.get_meta("Account").fields}
 
 	def add_account_request(self, row):
@@ -417,11 +443,13 @@ class DataCollector:
 
 		# Fetch balance data for all accounts
 		account_data = self.query_builder.fetch_account_balances(all_accounts)
+		fill_supplementary_periods(self.company, account_data, self.periods)  # @dokos
 
 		# Calculate summaries for each request
 		summary = {}
 		account_details = {}
 		period_keys = [p["key"] for p in self.periods]
+		fetched_period_keys = [p["key"] for p in self.fetched_periods]  # @dokos
 
 		for request in self.account_requests:
 			ref_code = request["reference_code"]
@@ -446,7 +474,7 @@ class DataCollector:
 				# debit-minus-credit sign. A template row IS a statement rubric, so this
 				# is where the French PCG mirror rule belongs: exclude from this rubric
 				# the accounts whose closing balance has the wrong sign for it.
-				if not include_account_in_row(request, account, account_obj, period_keys):
+				if not include_account_in_row(request, account, account_obj, fetched_period_keys):
 					continue
 
 				if request["reverse_sign"]:
@@ -1712,7 +1740,8 @@ class RowFormatterBase(ABC):
 			period_value = self._get_period_value(row_data, i)
 			values[period["key"]] = period_value
 
-			if self.context.filters.get("accumulated_values") == 0:
+			# @dokos: a supplementary period restates another one, keep it out of the total
+			if self.context.filters.get("accumulated_values") == 0 and not period.get("is_supplementary"):
 				values["total"] += flt(period_value)
 
 		# avg for percent

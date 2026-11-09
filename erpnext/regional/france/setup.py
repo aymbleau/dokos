@@ -9,6 +9,9 @@ from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cstr, flt
 
 from erpnext.regional.france import vat_accounts  # @dokos
+from erpnext.regional.france.balance_sheet_templates import (  # @dokos
+	install_balance_sheet_templates,
+)
 from erpnext.regional.france.chart_of_accounts import (  # @dokos
 	FRENCH_CHARTS,
 	default_account_numbers,
@@ -59,6 +62,7 @@ def setup(company=None, patch=True):
 def setup_company_independent_fixtures():
 	make_custom_fields()
 	add_custom_roles_for_reports()
+	install_balance_sheet_templates()  # @dokos
 
 
 def make_custom_fields(update=True):
@@ -68,6 +72,7 @@ def make_custom_fields(update=True):
 	__ = _("Total Amount")
 	__ = _("SIREN Number")
 	__ = _("Negative in Balance Sheet")
+	__ = _("Gross / Depreciation / Net Columns")  # @dokos
 	__ = _("Balance Sheet Mirror Category")
 	__ = _("Default Tax Category")
 	__ = _("Fichier des Écritures Comptables")
@@ -212,6 +217,22 @@ def make_custom_fields(update=True):
 					"PCG only. Set it to make this row a balance-sheet rubric: an account then "
 					"contributes only when the sign of its closing balance puts it on this side, "
 					"following its mirror category. Leave empty to keep the standard behaviour."
+				),
+				translatable=0,
+			),
+		],
+		# @dokos: Brut / Amortissements / Net columns of a bilan template
+		"Financial Report Template": [
+			dict(
+				fieldname="pcg_gross_depreciation_columns",
+				label="Gross / Depreciation / Net Columns",
+				fieldtype="Check",
+				insert_after="report_type",
+				depends_on='eval:doc.report_type == "Balance Sheet"',
+				description=(
+					"PCG only. Show the last period as Gross, Depreciation and Net, like the "
+					"balance sheet report. Depreciation accounts are the ones of type "
+					"Accumulated Depreciation or Depreciation."
 				),
 				translatable=0,
 			),

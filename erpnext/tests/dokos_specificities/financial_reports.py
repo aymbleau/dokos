@@ -46,7 +46,11 @@ BALANCE_SHEET_EXTENSION_POINTS = {
 		"apply_regional_reclassification",
 	),
 	# without this one a template-driven bilan silently bypasses the mirror rule
-	"erpnext.accounts.doctype.financial_report_template.financial_report_engine": ("include_account_in_row",),
+	"erpnext.accounts.doctype.financial_report_template.financial_report_engine": (
+		"include_account_in_row",
+		"extend_template_period_list",
+		"fill_supplementary_periods",
+	),
 }
 
 #: Signatures ``consolidated_trial_balance`` and ``trial_balance_for_party`` import.
