@@ -1276,6 +1276,7 @@ def get_default_contact(doctype: str, name: str) -> str | None:
 		filters=[
 			["Dynamic Link", "link_doctype", "=", doctype],
 			["Dynamic Link", "link_name", "=", name],
+			["disabled", "=", 0],  # @dokos: never pick a disabled (former) contact
 		],
 		or_filters=[
 			["is_primary_contact", "=", 1],
