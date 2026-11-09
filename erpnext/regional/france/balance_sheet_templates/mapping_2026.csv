@@ -1,0 +1,281 @@
+millesime;formulaire;cote;case;ligne;prefixe;solde;statut
+2026;2050-SD;Actif;AA;Capital souscrit non appelé (I);109;;automatique
+2026;2050-SD;Actif;AB / AC;Frais d'établissement;201;;automatique
+2026;2050-SD;Actif;AB / AC;Frais d'établissement;2801;;automatique
+2026;2050-SD;Actif;AB / AC;Frais d'établissement;2901;;automatique
+2026;2050-SD;Actif;CX / CQ;Frais de développement;203;;automatique
+2026;2050-SD;Actif;CX / CQ;Frais de développement;2803;;automatique
+2026;2050-SD;Actif;CX / CQ;Frais de développement;2903;;automatique
+2026;2050-SD;Actif;AF / AG;Concessions, brevets et droits similaires;205;;automatique
+2026;2050-SD;Actif;AF / AG;Concessions, brevets et droits similaires;2805;;automatique
+2026;2050-SD;Actif;AF / AG;Concessions, brevets et droits similaires;2905;;automatique
+2026;2050-SD;Actif;AH / AI;Fonds commercial;206;;automatique
+2026;2050-SD;Actif;AH / AI;Fonds commercial;207;;automatique
+2026;2050-SD;Actif;AH / AI;Fonds commercial;2806;;automatique
+2026;2050-SD;Actif;AH / AI;Fonds commercial;2807;;automatique
+2026;2050-SD;Actif;AH / AI;Fonds commercial;2906;;automatique
+2026;2050-SD;Actif;AH / AI;Fonds commercial;2907;;automatique
+2026;2050-SD;Actif;AJ / AK;Autres immobilisations incorporelles;20;;automatique
+2026;2050-SD;Actif;AJ / AK;Autres immobilisations incorporelles;208;;automatique
+2026;2050-SD;Actif;AJ / AK;Autres immobilisations incorporelles;280;;automatique
+2026;2050-SD;Actif;AJ / AK;Autres immobilisations incorporelles;2808;;automatique
+2026;2050-SD;Actif;AJ / AK;Autres immobilisations incorporelles;290;;automatique
+2026;2050-SD;Actif;AJ / AK;Autres immobilisations incorporelles;2908;;automatique
+2026;2050-SD;Actif;AL / AM;Immobilisations incorporelles en cours, avances et acomptes;232;;automatique
+2026;2050-SD;Actif;AL / AM;Immobilisations incorporelles en cours, avances et acomptes;237;;automatique
+2026;2050-SD;Actif;AL / AM;Immobilisations incorporelles en cours, avances et acomptes;2932;;automatique
+2026;2050-SD;Actif;AN / AO;Terrains;211;;automatique
+2026;2050-SD;Actif;AN / AO;Terrains;212;;automatique
+2026;2050-SD;Actif;AN / AO;Terrains;2811;;automatique
+2026;2050-SD;Actif;AN / AO;Terrains;2812;;automatique
+2026;2050-SD;Actif;AN / AO;Terrains;2911;;automatique
+2026;2050-SD;Actif;AN / AO;Terrains;2912;;automatique
+2026;2050-SD;Actif;AP / AQ;Constructions;213;;automatique
+2026;2050-SD;Actif;AP / AQ;Constructions;214;;automatique
+2026;2050-SD;Actif;AP / AQ;Constructions;2813;;automatique
+2026;2050-SD;Actif;AP / AQ;Constructions;2814;;automatique
+2026;2050-SD;Actif;AP / AQ;Constructions;2913;;automatique
+2026;2050-SD;Actif;AP / AQ;Constructions;2914;;automatique
+2026;2050-SD;Actif;AR / AS;Installations techniques, matériel et outillage industriels;215;;automatique
+2026;2050-SD;Actif;AR / AS;Installations techniques, matériel et outillage industriels;2815;;automatique
+2026;2050-SD;Actif;AR / AS;Installations techniques, matériel et outillage industriels;2915;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;21;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;218;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;22;;à revoir
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;28;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;281;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;2818;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;282;;à revoir
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;29;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;291;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;2918;;automatique
+2026;2050-SD;Actif;AT / AU;Autres immobilisations corporelles;292;;à revoir
+2026;2050-SD;Actif;AV / AW;Immobilisations corporelles en cours, avances et acomptes;23;;automatique
+2026;2050-SD;Actif;AV / AW;Immobilisations corporelles en cours, avances et acomptes;231;;automatique
+2026;2050-SD;Actif;AV / AW;Immobilisations corporelles en cours, avances et acomptes;238;;automatique
+2026;2050-SD;Actif;AV / AW;Immobilisations corporelles en cours, avances et acomptes;293;;automatique
+2026;2050-SD;Actif;AV / AW;Immobilisations corporelles en cours, avances et acomptes;2931;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;26;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;261;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;262;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;266;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;269;;à revoir
+2026;2050-SD;Actif;CS / CT;Participations;296;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;2961;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;2962;;automatique
+2026;2050-SD;Actif;CS / CT;Participations;2966;;automatique
+2026;2050-SD;Actif;CU / CV;Titres immobilisés de l'activité de portefeuille;273;;automatique
+2026;2050-SD;Actif;CU / CV;Titres immobilisés de l'activité de portefeuille;2973;;automatique
+2026;2050-SD;Actif;BB / BC;Créances rattachées à des participations;267;;automatique
+2026;2050-SD;Actif;BB / BC;Créances rattachées à des participations;268;;automatique
+2026;2050-SD;Actif;BB / BC;Créances rattachées à des participations;2967;;automatique
+2026;2050-SD;Actif;BB / BC;Créances rattachées à des participations;2968;;automatique
+2026;2050-SD;Actif;BD / BE;Autres titres immobilisés;271;;automatique
+2026;2050-SD;Actif;BD / BE;Autres titres immobilisés;272;;automatique
+2026;2050-SD;Actif;BD / BE;Autres titres immobilisés;27682;;automatique
+2026;2050-SD;Actif;BD / BE;Autres titres immobilisés;2971;;automatique
+2026;2050-SD;Actif;BD / BE;Autres titres immobilisés;2972;;automatique
+2026;2050-SD;Actif;BF / BG;Prêts;274;;automatique
+2026;2050-SD;Actif;BF / BG;Prêts;27684;;automatique
+2026;2050-SD;Actif;BF / BG;Prêts;2974;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;27;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;275;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;276;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;277;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;278;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;279;;à revoir
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;297;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;2975;;automatique
+2026;2050-SD;Actif;BH / BI;Autres immobilisations financières;2976;;automatique
+2026;2050-SD;Actif;BL / BM;Matières premières, approvisionnements;31;;automatique
+2026;2050-SD;Actif;BL / BM;Matières premières, approvisionnements;32;;automatique
+2026;2050-SD;Actif;BL / BM;Matières premières, approvisionnements;391;;automatique
+2026;2050-SD;Actif;BL / BM;Matières premières, approvisionnements;392;;automatique
+2026;2050-SD;Actif;BN / BO;En cours de production de biens;33;;automatique
+2026;2050-SD;Actif;BN / BO;En cours de production de biens;393;;automatique
+2026;2050-SD;Actif;BP / BQ;En cours de production de services;34;;automatique
+2026;2050-SD;Actif;BP / BQ;En cours de production de services;394;;automatique
+2026;2050-SD;Actif;BR / BS;Produits intermédiaires et finis;35;;automatique
+2026;2050-SD;Actif;BR / BS;Produits intermédiaires et finis;395;;automatique
+2026;2050-SD;Actif;BT / BU;Marchandises;37;;automatique
+2026;2050-SD;Actif;BT / BU;Marchandises;397;;automatique
+2026;2050-SD;Actif;BV / BW;Avances et acomptes versés sur commandes;4091;débiteur;automatique
+2026;2050-SD;Actif;BX / BY;Clients et comptes rattachés;41;débiteur;automatique
+2026;2050-SD;Actif;BX / BY;Clients et comptes rattachés;491;débiteur;automatique
+2026;2050-SD;Actif;BZ / CA;Autres créances;4;débiteur;automatique
+2026;2050-SD;Actif;BZ / CA;Autres créances;419;débiteur;automatique
+2026;2050-SD;Actif;BZ / CA;Autres créances;49;débiteur;automatique
+2026;2050-SD;Actif;CB / CC;Capital souscrit et appelé, non versé;4562;débiteur;automatique
+2026;2050-SD;Actif;CD / CE;Valeurs mobilières de placement;50;débiteur;automatique
+2026;2050-SD;Actif;CD / CE;Valeurs mobilières de placement;59;débiteur;automatique
+2026;2050-SD;Actif;CF / CG;Disponibilités;5;débiteur;automatique
+2026;2050-SD;Actif;CF / CG;Disponibilités;52;débiteur;à revoir
+2026;2050-SD;Actif;CH / CI;Charges constatées d'avance;486;débiteur;automatique
+2026;2050-SD;Actif;CW;Frais d'émission d'emprunt (IV);481;débiteur;automatique
+2026;2050-SD;Actif;CM;Primes de remboursement des emprunts (V);169;;automatique
+2026;2050-SD;Actif;CN;Écarts de conversion actif et différences d'évaluation (VI);474;débiteur;automatique
+2026;2050-SD;Actif;CN;Écarts de conversion actif et différences d'évaluation (VI);476;débiteur;automatique
+2026;2050-SD;Actif;;Comptes à reclasser (hors formulaire);2;;non mappé
+2026;2050-SD;Actif;;Comptes à reclasser (hors formulaire);3;;non mappé
+2026;2050-SD;Actif;;Comptes à reclasser (hors formulaire);36;;non mappé
+2026;2050-SD;Actif;;Comptes à reclasser (hors formulaire);38;;non mappé
+2026;2051-SD;Passif;DA;Capital social ou individuel;10;;à revoir
+2026;2051-SD;Passif;DA;Capital social ou individuel;101;;automatique
+2026;2051-SD;Passif;DA;Capital social ou individuel;108;;automatique
+2026;2051-SD;Passif;DB;Primes d'émission, de fusion, d'apport…;104;;automatique
+2026;2051-SD;Passif;DC;Écarts de réévaluation;105;;automatique
+2026;2051-SD;Passif;DC;Écarts de réévaluation;107;;automatique
+2026;2051-SD;Passif;DD;Réserve légale;1061;;automatique
+2026;2051-SD;Passif;DE;Réserves statutaires ou contractuelles;1063;;automatique
+2026;2051-SD;Passif;DF;Réserves réglementées;1062;;automatique
+2026;2051-SD;Passif;DF;Réserves réglementées;1064;;automatique
+2026;2051-SD;Passif;DG;Autres réserves;106;;automatique
+2026;2051-SD;Passif;DG;Autres réserves;1068;;automatique
+2026;2051-SD;Passif;DH;Report à nouveau;11;;automatique
+2026;2051-SD;Passif;DI;Résultat de l'exercice (bénéfice ou perte);12;;automatique
+2026;2051-SD;Passif;DJ;Subventions d'investissement;13;;automatique
+2026;2051-SD;Passif;DK;Provisions réglementées;14;;automatique
+2026;2051-SD;Passif;DM;Produit des émissions de titres participatifs;1671;;automatique
+2026;2051-SD;Passif;DN;Avances conditionnées;1674;;automatique
+2026;2051-SD;Passif;DP;Provisions pour risques;151;;automatique
+2026;2051-SD;Passif;DQ;Provisions pour charges;15;;automatique
+2026;2051-SD;Passif;DS;Emprunts obligataires convertibles;161;;automatique
+2026;2051-SD;Passif;DS;Emprunts obligataires convertibles;16881;;automatique
+2026;2051-SD;Passif;DT;Autres emprunts obligataires;163;;automatique
+2026;2051-SD;Passif;DT;Autres emprunts obligataires;16883;;automatique
+2026;2051-SD;Passif;DU;Emprunts et dettes auprès des établissements de crédit;164;créditeur;automatique
+2026;2051-SD;Passif;DU;Emprunts et dettes auprès des établissements de crédit;16884;créditeur;automatique
+2026;2051-SD;Passif;DU;Emprunts et dettes auprès des établissements de crédit;5;créditeur;automatique
+2026;2051-SD;Passif;DV;Emprunts et dettes financières divers;16;créditeur;automatique
+2026;2051-SD;Passif;DV;Emprunts et dettes financières divers;17;créditeur;automatique
+2026;2051-SD;Passif;DV;Emprunts et dettes financières divers;18;créditeur;à revoir
+2026;2051-SD;Passif;DV;Emprunts et dettes financières divers;426;créditeur;automatique
+2026;2051-SD;Passif;DV;Emprunts et dettes financières divers;45;créditeur;automatique
+2026;2051-SD;Passif;D1;Instruments financiers à terme;521;créditeur;à revoir
+2026;2051-SD;Passif;DW;Avances et acomptes reçus sur commandes en cours;4191;créditeur;automatique
+2026;2051-SD;Passif;DX;Dettes fournisseurs et comptes rattachés;40;créditeur;automatique
+2026;2051-SD;Passif;DY;Dettes fiscales et sociales;42;créditeur;automatique
+2026;2051-SD;Passif;DY;Dettes fiscales et sociales;43;créditeur;automatique
+2026;2051-SD;Passif;DY;Dettes fiscales et sociales;44;créditeur;automatique
+2026;2051-SD;Passif;DZ;Dettes sur immobilisations et comptes rattachés;404;créditeur;automatique
+2026;2051-SD;Passif;DZ;Dettes sur immobilisations et comptes rattachés;405;créditeur;automatique
+2026;2051-SD;Passif;DZ;Dettes sur immobilisations et comptes rattachés;4084;créditeur;automatique
+2026;2051-SD;Passif;EA;Autres dettes;4;créditeur;automatique
+2026;2051-SD;Passif;EA;Autres dettes;457;créditeur;automatique
+2026;2051-SD;Passif;EA;Autres dettes;46;créditeur;automatique
+2026;2051-SD;Passif;EA;Autres dettes;47;créditeur;automatique
+2026;2051-SD;Passif;EA;Autres dettes;48;créditeur;automatique
+2026;2051-SD;Passif;EA;Autres dettes;50;créditeur;automatique
+2026;2051-SD;Passif;EB;Produits constatés d'avance;487;créditeur;automatique
+2026;2051-SD;Passif;ED;Écarts de conversion passif et différences d'évaluation (V);475;créditeur;automatique
+2026;2051-SD;Passif;ED;Écarts de conversion passif et différences d'évaluation (V);477;créditeur;automatique
+2026;2051-SD;Passif;;Comptes à reclasser (hors formulaire);1;;non mappé
+2026;2033-A-SD;Actif;010 / 012;Fonds commercial;206;;automatique
+2026;2033-A-SD;Actif;010 / 012;Fonds commercial;207;;automatique
+2026;2033-A-SD;Actif;010 / 012;Fonds commercial;2806;;automatique
+2026;2033-A-SD;Actif;010 / 012;Fonds commercial;2807;;automatique
+2026;2033-A-SD;Actif;010 / 012;Fonds commercial;2906;;automatique
+2026;2033-A-SD;Actif;010 / 012;Fonds commercial;2907;;automatique
+2026;2033-A-SD;Actif;014 / 016;Autres immobilisations incorporelles;20;;automatique
+2026;2033-A-SD;Actif;014 / 016;Autres immobilisations incorporelles;232;;automatique
+2026;2033-A-SD;Actif;014 / 016;Autres immobilisations incorporelles;237;;automatique
+2026;2033-A-SD;Actif;014 / 016;Autres immobilisations incorporelles;280;;automatique
+2026;2033-A-SD;Actif;014 / 016;Autres immobilisations incorporelles;290;;automatique
+2026;2033-A-SD;Actif;014 / 016;Autres immobilisations incorporelles;2932;;automatique
+2026;2033-A-SD;Actif;028 / 030;Immobilisations corporelles;21;;automatique
+2026;2033-A-SD;Actif;028 / 030;Immobilisations corporelles;22;;automatique
+2026;2033-A-SD;Actif;028 / 030;Immobilisations corporelles;23;;automatique
+2026;2033-A-SD;Actif;028 / 030;Immobilisations corporelles;28;;automatique
+2026;2033-A-SD;Actif;028 / 030;Immobilisations corporelles;29;;automatique
+2026;2033-A-SD;Actif;040 / 042;Immobilisations financières;26;;automatique
+2026;2033-A-SD;Actif;040 / 042;Immobilisations financières;269;;à revoir
+2026;2033-A-SD;Actif;040 / 042;Immobilisations financières;27;;automatique
+2026;2033-A-SD;Actif;040 / 042;Immobilisations financières;279;;à revoir
+2026;2033-A-SD;Actif;040 / 042;Immobilisations financières;296;;automatique
+2026;2033-A-SD;Actif;040 / 042;Immobilisations financières;297;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;31;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;32;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;33;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;34;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;35;;à revoir
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;391;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;392;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;393;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;394;;automatique
+2026;2033-A-SD;Actif;050 / 052;Matières premières, approvisionnements, en cours de production;395;;à revoir
+2026;2033-A-SD;Actif;060 / 062;Marchandises;37;;automatique
+2026;2033-A-SD;Actif;060 / 062;Marchandises;397;;automatique
+2026;2033-A-SD;Actif;064 / 066;Avances et acomptes versés sur commandes;4091;débiteur;automatique
+2026;2033-A-SD;Actif;068 / 070;Clients et comptes rattachés;41;débiteur;automatique
+2026;2033-A-SD;Actif;068 / 070;Clients et comptes rattachés;491;débiteur;automatique
+2026;2033-A-SD;Actif;072 / 074;Autres créances;4;débiteur;automatique
+2026;2033-A-SD;Actif;072 / 074;Autres créances;419;débiteur;automatique
+2026;2033-A-SD;Actif;072 / 074;Autres créances;4562;débiteur;à revoir
+2026;2033-A-SD;Actif;072 / 074;Autres créances;49;débiteur;automatique
+2026;2033-A-SD;Actif;092 / 094;Charges constatées d'avance;486;débiteur;automatique
+2026;2033-A-SD;Actif;080 / 082;Valeurs mobilières de placement;50;débiteur;automatique
+2026;2033-A-SD;Actif;080 / 082;Valeurs mobilières de placement;59;débiteur;automatique
+2026;2033-A-SD;Actif;084 / 086;Disponibilités;5;débiteur;automatique
+2026;2033-A-SD;Actif;084 / 086;Disponibilités;52;débiteur;à revoir
+2026;2033-A-SD;Actif;;Comptes à reclasser (hors formulaire);109;;non mappé
+2026;2033-A-SD;Actif;;Comptes à reclasser (hors formulaire);169;;non mappé
+2026;2033-A-SD;Actif;;Comptes à reclasser (hors formulaire);2;;non mappé
+2026;2033-A-SD;Actif;;Comptes à reclasser (hors formulaire);3;;non mappé
+2026;2033-A-SD;Actif;;Comptes à reclasser (hors formulaire);36;;non mappé
+2026;2033-A-SD;Actif;;Comptes à reclasser (hors formulaire);38;;non mappé
+2026;2033-A-SD;Actif;;Comptes de tiers à reclasser (hors formulaire);474;débiteur;non mappé
+2026;2033-A-SD;Actif;;Comptes de tiers à reclasser (hors formulaire);475;débiteur;non mappé
+2026;2033-A-SD;Actif;;Comptes de tiers à reclasser (hors formulaire);476;débiteur;non mappé
+2026;2033-A-SD;Actif;;Comptes de tiers à reclasser (hors formulaire);477;débiteur;non mappé
+2026;2033-A-SD;Actif;;Comptes de tiers à reclasser (hors formulaire);481;débiteur;non mappé
+2026;2033-A-SD;Passif;120;Capital social ou individuel;10;;à revoir
+2026;2033-A-SD;Passif;120;Capital social ou individuel;101;;automatique
+2026;2033-A-SD;Passif;120;Capital social ou individuel;104;;à revoir
+2026;2033-A-SD;Passif;120;Capital social ou individuel;108;;automatique
+2026;2033-A-SD;Passif;124;Écarts de réévaluation;105;;automatique
+2026;2033-A-SD;Passif;124;Écarts de réévaluation;107;;automatique
+2026;2033-A-SD;Passif;126;Réserve légale;1061;;automatique
+2026;2033-A-SD;Passif;130;Réserves réglementées;1062;;automatique
+2026;2033-A-SD;Passif;130;Réserves réglementées;1064;;automatique
+2026;2033-A-SD;Passif;132;Autres réserves;106;;automatique
+2026;2033-A-SD;Passif;132;Autres réserves;1063;;à revoir
+2026;2033-A-SD;Passif;132;Autres réserves;1068;;automatique
+2026;2033-A-SD;Passif;134;Report à nouveau;11;;automatique
+2026;2033-A-SD;Passif;136;Résultat de l'exercice;12;;automatique
+2026;2033-A-SD;Passif;137;Subventions d'investissement;13;;automatique
+2026;2033-A-SD;Passif;140;Provisions réglementées;14;;automatique
+2026;2033-A-SD;Passif;154;Provisions pour risques et charges (Total II);15;;automatique
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;16;créditeur;automatique
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;1671;créditeur;à revoir
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;1674;créditeur;à revoir
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;17;créditeur;automatique
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;18;créditeur;à revoir
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;426;créditeur;à revoir
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;451;créditeur;à revoir
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;456;créditeur;à revoir
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;458;créditeur;à revoir
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;5;créditeur;automatique
+2026;2033-A-SD;Passif;156;Emprunts et dettes assimilées;521;créditeur;à revoir
+2026;2033-A-SD;Passif;164;Avances et acomptes reçus sur commandes en cours;4191;créditeur;automatique
+2026;2033-A-SD;Passif;166;Fournisseurs et comptes rattachés;40;créditeur;automatique
+2026;2033-A-SD;Passif;172;Dettes fiscales et sociales;42;créditeur;automatique
+2026;2033-A-SD;Passif;172;Dettes fiscales et sociales;43;créditeur;automatique
+2026;2033-A-SD;Passif;172;Dettes fiscales et sociales;44;créditeur;automatique
+2026;2033-A-SD;Passif;173;Comptes courants d'associés;455;créditeur;automatique
+2026;2033-A-SD;Passif;175;Autres dettes;4;créditeur;automatique
+2026;2033-A-SD;Passif;175;Autres dettes;404;créditeur;à revoir
+2026;2033-A-SD;Passif;175;Autres dettes;405;créditeur;à revoir
+2026;2033-A-SD;Passif;175;Autres dettes;4084;créditeur;à revoir
+2026;2033-A-SD;Passif;175;Autres dettes;45;créditeur;automatique
+2026;2033-A-SD;Passif;175;Autres dettes;457;créditeur;automatique
+2026;2033-A-SD;Passif;175;Autres dettes;46;créditeur;automatique
+2026;2033-A-SD;Passif;175;Autres dettes;47;créditeur;automatique
+2026;2033-A-SD;Passif;175;Autres dettes;48;créditeur;automatique
+2026;2033-A-SD;Passif;175;Autres dettes;50;créditeur;automatique
+2026;2033-A-SD;Passif;174;Produits constatés d'avance;487;créditeur;automatique
+2026;2033-A-SD;Passif;;Comptes à reclasser (hors formulaire);1;;non mappé
+2026;2033-A-SD;Passif;;Comptes de tiers à reclasser (hors formulaire);474;créditeur;non mappé
+2026;2033-A-SD;Passif;;Comptes de tiers à reclasser (hors formulaire);475;créditeur;non mappé
+2026;2033-A-SD;Passif;;Comptes de tiers à reclasser (hors formulaire);476;créditeur;non mappé
+2026;2033-A-SD;Passif;;Comptes de tiers à reclasser (hors formulaire);477;créditeur;non mappé
+2026;2033-A-SD;Passif;;Comptes de tiers à reclasser (hors formulaire);481;créditeur;non mappé

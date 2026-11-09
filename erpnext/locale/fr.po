@@ -35088,6 +35088,14 @@ msgstr "Grille"
 msgid "Grocery"
 msgstr "Épicerie"
 
+#: erpnext/regional/france/setup.py:69
+msgid "Gross / Depreciation / Net Columns"
+msgstr "Colonnes Brut / Amortissements / Net"
+
+#: erpnext/regional/france/setup.py
+msgid "PCG only. Show the last period as Gross, Depreciation and Net, like the balance sheet report. Depreciation accounts are the ones of type Accumulated Depreciation or Depreciation."
+msgstr "PCG uniquement. Affiche la dernière période en Brut, Amortissements et Net, comme le rapport Bilan. Les comptes d'amortissement sont ceux de type Amortissement cumulé ou Amortissement/Dépréciation."
+
 #. Label of the gross_margin (Currency) field in DocType 'Project'
 #: erpnext/projects/doctype/project/project.js:326
 #: erpnext/projects/doctype/project/project.json
