@@ -84322,12 +84322,6 @@ msgstr "Valider les règles de prix"
 msgid "Validate Stock on Save"
 msgstr "Valider le stock à la sauvegarde"
 
-#. Label of the validate_consumed_qty (Check) field in DocType 'Buying
-#. Settings'
-#: erpnext/buying/doctype/buying_settings/buying_settings.json
-msgid "Validate consumed quantity (as per BOM)"
-msgstr "Valider la quantité consommée (selon la nomenclature)"
-
 #. Label of the posting_date_chronology_doctypes (Table) field in DocType
 #. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
