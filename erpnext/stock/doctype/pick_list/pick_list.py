@@ -1015,11 +1015,14 @@ class PickList(TransactionBase):
 				continue
 
 	def _get_product_bundle_qty_map(self, so_rows) -> dict[str, dict[str, float]]:
-		"""Component stock qty per bundle, by Sales Order row and packed row, as the order packed it."""
-		return {
-			so_row: {row.name: row.qty_per_unit for row in packed_items if row.qty_per_unit}
-			for so_row, packed_items in get_packed_items_of_order_rows(so_rows).items()
-		}
+		"""Component stock qty per bundle, by Sales Order row and item, as the order packed it."""
+		qty_map = defaultdict(lambda: defaultdict(float))
+		for so_row, packed_items in get_packed_items_of_order_rows(so_rows).items():
+			for row in packed_items:
+				if row.qty_per_unit:
+					qty_map[so_row][row.item_code] += row.qty_per_unit
+
+		return qty_map
 
 	def _compute_picked_qty_for_bundle(
 		self, bundle_row, bundle_items: dict[str, float], pending_only=False
@@ -1031,10 +1034,10 @@ class PickList(TransactionBase):
 			if item.sales_order_item != bundle_row:
 				continue
 
-			if qty_in_bundle := bundle_items.get(item.product_bundle_item):
+			if qty_in_bundle := bundle_items.get(item.item_code):
 				qty = flt(item.picked_qty) - (flt(item.delivered_qty) if pending_only else 0)
-				possible_bundles.setdefault(item.product_bundle_item, 0)
-				possible_bundles[item.product_bundle_item] += qty / qty_in_bundle
+				possible_bundles.setdefault(item.item_code, 0)
+				possible_bundles[item.item_code] += qty / qty_in_bundle
 
 		return int(flt(min(possible_bundles.values()), precision or 6)) if possible_bundles else 0
 
