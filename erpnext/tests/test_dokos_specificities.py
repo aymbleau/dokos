@@ -1310,6 +1310,14 @@ Master Production Schedule row validation port (upstream PR #64447, MR !14725)
 - get_conversion_factor keeps its typed signature when throw_if_missing is added
   (require_type_annotated_api_methods; the upstream signature is untyped)
                                                          -> HERE (TestDokosPort64447)
+
+Account cost behavior backport (dokos MR !14171, backport MR !14771)
+- account.json keeps a `modified` newer than v5-dev's: the -Xtheirs resolution took the
+  older source timestamp, so migrate skipped the JSON and cost_behavior never reached the DB
+                                                         -> HERE (TestDokosAccountCostBehaviorBackport)
+- fr.po tail append kept v5-dev's last entry (Proforma Invoice negative total) and dropped
+  the msgid of customize_form_precision.js, a develop-only file
+                                                         -> HERE (TestDokosAccountCostBehaviorBackport)
 """
 
 import ast
@@ -15132,3 +15140,32 @@ class TestDokosPort64447(ERPNextTestSuite):
 		params = inspect.signature(get_conversion_factor).parameters
 		untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
 		self.assertEqual(untyped, [], "get_conversion_factor is whitelisted: annotate every parameter")
+
+
+class TestDokosAccountCostBehaviorBackport(ERPNextTestSuite):
+	"""@dokos: v5-dev details the backport of the Account "Cost Behavior" field (MR !14771) overwrote."""
+
+	def test_account_json_modified_not_older_than_v5_dev(self):
+		# migrate only reloads a DocType whose JSON `modified` is newer than the DB one.
+		# The backport took the source commit's 2026-10-30 timestamp, older than v5-dev's.
+		path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", "account", "account.json"))
+		modified = json.loads(path.read_text())["modified"]
+		self.assertGreater(modified, "2026-10-31 10:36:32.214312")
+
+	def test_fr_po_keeps_proforma_message_and_no_orphan_msgid(self):
+		from babel.messages.pofile import read_po
+
+		path = Path(frappe.get_app_path("erpnext", "locale", "fr.po"))
+		with path.open("rb") as f:
+			catalog = read_po(f)
+		message = catalog.get("The grand total of a Proforma Invoice cannot be negative.")
+		self.assertTrue(message and message.string, "Proforma negative-total message lost its translation")
+		self.assertIsNone(
+			catalog.get(
+				"These fields have a different precision: {0}. The totals can then differ by a "
+				"rounding difference. Set the same precision on both fields."
+			),
+			"msgid of develop-only customize_form_precision.js",
+		)
+		for msgid in ("Cost Behavior", "Fixed Cost", "Variable Cost"):
+			self.assertTrue((m := catalog.get(msgid)) and m.string, f"{msgid!r} is not translated")
