@@ -1014,38 +1014,12 @@ class PickList(TransactionBase):
 			if not item.product_bundle_item:
 				continue
 
-			product_bundles[item.sales_order_item] = frappe._dict(
-				{
-					"item_code": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"item_code",
-					),
-					"product_bundle_name": frappe.db.get_value(
-						"Sales Order Item",
-						item.sales_order_item,
-						"product_bundle_name",
-					),  # @dokos
-				}
-			)
-		return product_bundles
-
-	def _get_product_bundle_qty_map(
-		self, bundles: list[tuple[str, str | None]]
-	) -> dict[tuple[str, str | None], dict[str, float]]:
-		product_bundle_qty_map = {}
-		for data in bundles:  # @dokos
-			# @dokos: an item can have several bundles, so resolve the one set on the SO row
-			# and key the map by (item_code, product_bundle_name) like its readers do
-			bundle = get_product_bundle(data.item_code, product_bundle_name=data.product_bundle_name)
-			# TODO: Rows with same item code are not summed correctly
-			# picked_qty is in the component's stock UOM, so convert the bundle qty too
-			product_bundle_qty_map[(data.item_code, data.product_bundle_name)] = {
-				item.item_code: flt(item.qty)
-				* flt(get_conversion_factor(item.item_code, item.uom).get("conversion_factor"))
-				for item in bundle.items
-			}
-		return product_bundle_qty_map
+	def _get_product_bundle_qty_map(self, so_rows) -> dict[str, dict[str, float]]:
+		"""Component stock qty per bundle, by Sales Order row and packed row, as the order packed it."""
+		return {
+			so_row: {row.name: row.qty_per_unit for row in packed_items if row.qty_per_unit}
+			for so_row, packed_items in get_packed_items_of_order_rows(so_rows).items()
+		}
 
 	def _compute_picked_qty_for_bundle(
 		self, bundle_row, bundle_items: dict[str, float], pending_only=False
@@ -1057,7 +1031,7 @@ class PickList(TransactionBase):
 			if item.sales_order_item != bundle_row:
 				continue
 
-			if qty_in_bundle := bundle_items.get(item.item_code):
+			if qty_in_bundle := bundle_items.get(item.product_bundle_item):
 				qty = flt(item.picked_qty) - (flt(item.delivered_qty) if pending_only else 0)
 				possible_bundles.setdefault(item.product_bundle_item, 0)
 				possible_bundles[item.product_bundle_item] += qty / qty_in_bundle
