@@ -153,6 +153,10 @@ Stock Entry purpose handlers (stock_entry_handler.* — fork-only; develop extra
   still gets its finished good row: the fix (upstream #62461) lives in
   stock_entry_handler.manufacturing, not on a re-added StockEntry monolith -> HERE
   (TestDokosStockEntryBatchwiseFinishedGood)
+- manual secondary-item rates on Manufacture / job-card semi-FG entries read
+  BOM Secondary Item.base_cost (company currency) in stock_entry_handler.manufacturing;
+  upstream #64096 was pasted into the StockEntry monolith and broke compilation (MR !14699)
+                                -> test_stock_entry (test_manual_secondary_item_of_foreign_*)
 - the reserved serial/batch lookup for inward returns/deliveries
   (get_serial_nos_and_batches_from_sres) exists twice: on
   SubcontractingInwardController (validation) and on StockEntrySABB (builds the
