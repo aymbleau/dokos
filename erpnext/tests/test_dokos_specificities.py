@@ -30,6 +30,8 @@ Global Defaults: list the in-words print migration only once -> HERE (TestDokosG
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
 Payment Entry: clear stale company bank account when ledger account has no match -> inline // @dokos in accounts/doctype/payment_entry/payment_entry.js
+Sales Invoice: warn before cancelling a sent (non-return) invoice; the #14123 port (-Xtheirs) replaced the
+  Customize Form "hidden" handling of update_stock (#57818) with it -> HERE (TestDokosSalesInvoiceCancelWarning)
 Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
@@ -15132,3 +15134,16 @@ class TestDokosPort64447(ERPNextTestSuite):
 		params = inspect.signature(get_conversion_factor).parameters
 		untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
 		self.assertEqual(untyped, [], "get_conversion_factor is whitelisted: annotate every parameter")
+
+
+class TestDokosSalesInvoiceCancelWarning(ERPNextTestSuite):
+	"""sales_invoice.js refresh sets frm.cancel_warning and keeps the update_stock hidden fallback."""
+
+	def test_refresh_keeps_cancel_warning_and_update_stock_hidden_handling(self):
+		source = (
+			Path(__file__).resolve().parents[1] / "accounts/doctype/sales_invoice/sales_invoice.js"
+		).read_text()
+		self.assertIn("frm.cancel_warning = frm.doc.is_return", source)
+		self.assertIn('secondary_label: __("Go back", null, "Cancel warning")', source)
+		self.assertIn('frappe.meta.get_docfield("Sales Invoice", "update_stock")?.hidden', source)
+		self.assertIn("cint(frm.doc.has_subcontracted) || hidden_by_customization", source)
