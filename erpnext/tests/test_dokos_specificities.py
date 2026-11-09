@@ -98,6 +98,7 @@ Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
 - PI debit note of a down payment: party on GL, flag no_copy -> HERE (TestDokosDownPayment)
 - PaymentEntry.is_down_payment present (run_method callers)  -> HERE (TestDokosSubscriptionEngine)
+- PaymentEntry has no ERPNext subscription refresh hook       -> HERE (TestDokosSubscriptionEngine)
 - set_print_heading ("Down Payment Invoice")                -> HERE (TestDokosDownPayment)
 - JournalEntry.validate flags rows against a down-payment invoice as advances
   (set_advance_for_down_payment_entries, untagged call)     -> HERE (TestDokosJournalEntryDownPaymentAdvance)
@@ -3959,6 +3960,16 @@ class TestDokosSubscriptionEngine(ERPNextTestSuite):
 		self.assertTrue(callable(getattr(PaymentEntry, "is_down_payment", None)))
 		pe = frappe.new_doc("Payment Entry")
 		self.assertFalse(pe.is_down_payment(), "is_down_payment must be False with no references")
+
+	def test_payment_entry_has_no_erpnext_subscription_refresh(self):
+		# upstream PaymentEntry.trigger_invoice_update_for_subscriptions calls
+		# refresh_subscription_status, which only exists in the ERPNext billing engine.
+		# Ports of upstream PE perf work (#64656) re-add it in place of is_down_payment.
+		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+
+		self.assertFalse(hasattr(PaymentEntry, "trigger_invoice_update_for_subscriptions"))
+		self.assertFalse(hasattr(SalesInvoice, "refresh_subscription_status"))
 
 
 class TestDokosDownPayment(ERPNextTestSuite):
