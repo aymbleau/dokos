@@ -67,8 +67,10 @@ class PackedItem(Document):
 	pass
 
 
-def make_packing_list(doc):
-	"Make/Update packing list for Product Bundle Item."
+def make_packing_list(doc, order_packed_items=None):
+	"""Make/Update packing list for Product Bundle Item.
+
+	order_packed_items: a Sales Order's own packed rows by order row, to keep their qty on Update Items."""
 
 	if doc.get("is_subcontracted"):
 		return
@@ -80,7 +82,8 @@ def make_packing_list(doc):
 	# set_price_from_children = frappe.get_single_value("Selling Settings", "editable_bundle_item_rates") # @dokos
 
 	stale_packed_items_table = get_indexed_packed_items_table(doc)
-	order_packed_items = get_order_packed_items(doc)
+	if order_packed_items is None:
+		order_packed_items = get_order_packed_items(doc)
 
 	reset = reset_packing_list(doc)
 
@@ -96,7 +99,8 @@ def make_packing_list(doc):
 		if bundle_name:
 			# @dokos: editable_bundle_item_rates drives the price-from-children flow below
 			bundle: ProductBundle = frappe.get_cached_doc("Product Bundle", bundle_name)  # type: ignore
-			so_packed_items = list(order_packed_items.get(get_order_row(doc, item_row), []))
+			order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
+			so_packed_items = list(order_packed_items.get(order_row, []))
 			for bundle_item in get_product_bundle_items_by_name(bundle_name):
 				pi_row = add_packed_item_row(
 					doc=doc,
@@ -347,11 +351,18 @@ def update_packed_item_basic_data(main_item_row, pi_row, packing_item, item_data
 
 def get_component_stock_qty_per_unit(packing_item, stock_uom, so_packed_item=None):
 	"""Component stock qty per bundle stock unit; a Sales Order's packed row keeps the qty it was ordered with."""
-	if so_packed_item and so_packed_item.qty_per_unit:
-		return so_packed_item.qty_per_unit
-
 	# component qty is in the bundle row's UOM; convert to stock qty
-	return flt(packing_item.qty) * get_component_conversion_factor(packing_item, stock_uom)
+	qty_per_unit = flt(packing_item.qty) * get_component_conversion_factor(packing_item, stock_uom)
+
+	# the order's ratio comes from its rounded packed qty, so use it only once the conversion has changed
+	if so_packed_item and so_packed_item.qty_per_unit:
+		ordered_qty = flt(
+			qty_per_unit * flt(so_packed_item.order_stock_qty), frappe.get_precision("Packed Item", "qty")
+		)
+		if ordered_qty != flt(so_packed_item.qty):
+			return so_packed_item.qty_per_unit
+
+	return qty_per_unit
 
 
 def get_component_conversion_factor(packing_item, stock_uom):
