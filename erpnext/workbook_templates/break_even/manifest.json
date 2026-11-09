@@ -1,0 +1,17 @@
+{
+ "version": 1,
+ "title": "Break-even Point",
+ "description": "Fixed costs, contribution ratio, break-even revenue and the weekly position against it, for the current fiscal year.",
+ "notes": "Built from the general ledger of the current fiscal year (Insights Settings, Fiscal Year Start), in each company's currency, without cancelled entries and period closing vouchers. Expense accounts set to Variable Cost (Account, Cost Behavior) are variable costs; every other expense account counts as a fixed cost, and the unclassified ones are shown apart. The fixed costs of the year are the fixed costs booked so far, spread over a whole year. The overhead rate compares the fixed costs per submitted timesheet hour with the rate set on the company.",
+ "module": "Accounts",
+ "required_apps": [
+  "erpnext"
+ ],
+ "source_doctypes": [
+  "GL Entry",
+  "Account",
+  "Company",
+  "Timesheet",
+  "Timesheet Detail"
+ ]
+}
