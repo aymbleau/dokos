@@ -2052,8 +2052,8 @@ class JobCard(Document):
 		self.set_for_quantity(kwargs)
 		self.validate_complete_job_card_qty(kwargs)
 
-		self.pending_qty = flt(kwargs.pending_qty)
 		self.process_loss_qty = flt(self.process_loss_qty) + flt(kwargs.process_loss_qty)
+		self.pending_qty = self.get_pending_qty_after_cycle(kwargs)
 
 		self.add_completion_time_logs(kwargs)
 
@@ -2123,9 +2123,7 @@ class JobCard(Document):
 
 		self.validate_completion_qty_split(kwargs)
 
-		self.process_loss_qty = flt(self.process_loss_qty) + flt(kwargs.process_loss_qty)
-		self.pending_qty = self.get_pending_qty_after_cycle(kwargs)
-
+	def add_completion_time_logs(self, kwargs):  # @dokos
 		if kwargs.end_time:
 			self.add_time_logs(
 				to_time=kwargs.end_time,
