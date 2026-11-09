@@ -154,6 +154,8 @@ class TestSalesAndPurchaseReturn(ERPNextTestSuite):
 		bundle_doc.submit()
 
 		sales_order = make_sales_order(item_code=bundle, warehouse=warehouse, qty=2)  # 20 Nos
+		# the stock entry may touch the Item: reload so the save below is not stale
+		component.reload()
 		next(row for row in component.uoms if row.uom == "Box").conversion_factor = 12
 		component.save()
 
