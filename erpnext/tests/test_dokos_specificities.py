@@ -1305,6 +1305,11 @@ Supplier Group account validation port (upstream PR #64332, MR !14684)
   labels (fr.po only translates them with that context)  -> HERE (TestDokosPort64332)
 - Supplier Group.update_user_role still imports update_role_for_users
                                                          -> HERE (TestDokosPort64332)
+
+Master Production Schedule row validation port (upstream PR #64447, MR !14725)
+- get_conversion_factor keeps its typed signature when throw_if_missing is added
+  (require_type_annotated_api_methods; the upstream signature is untyped)
+                                                         -> HERE (TestDokosPort64447)
 """
 
 import ast
@@ -15115,3 +15120,15 @@ class TestDokosPort64332(ERPNextTestSuite):
 		queued = [c for c in enqueue.call_args_list if c.kwargs.get("docname") == supplier.name]
 		self.assertEqual(len(queued), 1)
 		self.assertIs(queued[0].args[0], update_role_for_users)
+
+
+class TestDokosPort64447(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #64447 (MR !14725)."""
+
+	def test_get_conversion_factor_stays_type_annotated(self):
+		# The desk calls it on every UOM change; untyped, Dokos rejects the request.
+		from erpnext.stock.get_item_details import get_conversion_factor
+
+		params = inspect.signature(get_conversion_factor).parameters
+		untyped = [name for name, param in params.items() if param.annotation is inspect.Parameter.empty]
+		self.assertEqual(untyped, [], "get_conversion_factor is whitelisted: annotate every parameter")
