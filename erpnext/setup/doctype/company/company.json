@@ -19,6 +19,7 @@
   "cb0",
   "tax_id",
   "siren_number",
+  "euid",
   "date_of_establishment",
   "parent_company",
   "default_holiday_list",
@@ -1053,6 +1054,12 @@
    "mandatory_depends_on": "eval:doc.country==\"France\""
   },
   {
+   "description": "European Unique Identifier shown on the company registration extract: country code, register code and registration number (for example the SIREN number in France).",
+   "fieldname": "euid",
+   "fieldtype": "Data",
+   "label": "EUID"
+  },
+  {
    "description": "For service item",
    "fieldname": "service_expense_account",
    "fieldtype": "Link",
@@ -1182,7 +1189,7 @@
  "image_field": "company_logo",
  "is_tree": 1,
  "links": [],
- "modified": "2026-10-23 18:00:00.000000",
+ "modified": "2026-10-29 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Setup",
  "name": "Company",

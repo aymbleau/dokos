@@ -26954,6 +26954,16 @@ msgstr "UEM de charge"
 msgid "EMU of current"
 msgstr "UEM de courant"
 
+#. Label of the euid (Data) field in DocType 'Company'
+#: erpnext/setup/doctype/company/company.json
+msgid "EUID"
+msgstr "EUID"
+
+#. Description of the 'EUID' (Data) field in DocType 'Company'
+#: erpnext/setup/doctype/company/company.json
+msgid "European Unique Identifier shown on the company registration extract: country code, register code and registration number (for example the SIREN number in France)."
+msgstr "Identifiant unique européen (EUID) indiqué sur l'extrait Kbis : code pays, code du registre et numéro d'immatriculation (par exemple le numéro SIREN en France)."
+
 #. Label of the user_id (Data) field in DocType 'Employee Group Table'
 #: erpnext/setup/doctype/employee_group_table/employee_group_table.json
 msgid "ERPNext User ID"
