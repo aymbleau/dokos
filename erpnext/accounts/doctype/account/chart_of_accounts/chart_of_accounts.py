@@ -55,6 +55,7 @@ def create_charts(
 							else frappe.get_cached_value("Company", company, "default_currency"),
 							"tax_rate": child.get("tax_rate"),
 							"do_not_show_account_number": child.get("do_not_show_account_number"),
+							"cost_behavior": child.get("cost_behavior"),  # @dokos
 						}
 					)
 
@@ -200,6 +201,7 @@ def get_account_tree_from_existing_company(existing_company):
 			"account_number",
 			"do_not_show_account_number",
 			"account_currency",
+			"cost_behavior",  # @dokos
 		],
 		order_by="lft, rgt",
 	)
@@ -236,6 +238,8 @@ def build_account_tree(tree, parent, all_accounts):
 			tree[child.account_name]["tax_rate"] = child.tax_rate
 		if child.account_currency:
 			tree[child.account_name]["account_currency"] = child.account_currency
+		if child.cost_behavior:  # @dokos
+			tree[child.account_name]["cost_behavior"] = child.cost_behavior
 		if not parent:
 			tree[child.account_name]["root_type"] = child.root_type
 
@@ -310,4 +314,5 @@ def get_chart_metadata_fields():
 		"tax_rate",
 		"do_not_show_account_number",  # @dokos
 		"account_currency",
+		"cost_behavior",  # @dokos
 	]

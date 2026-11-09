@@ -30,6 +30,10 @@ add_to_apps_screen = [
 	}
 ]
 
+# @dokos: workbook templates for Insights 3.x (erpnext/workbook_templates/<folder>/manifest.json + workbook.json).
+# Insights 3.x has no standard workbooks; develop ships them as erpnext/<module>/insights_workbook/ instead.
+insights_workbooks = "workbook_templates"
+
 # Modules that are only accessible via code and not via the UI. These modules are not shown in the sidebar or in the modules list.
 code_only_modules = {
 	# Integrations and Utilities are a handful of settings and tools each, so they sit in the Setup

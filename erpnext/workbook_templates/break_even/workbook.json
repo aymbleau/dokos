@@ -1,0 +1,999 @@
+{
+ "version": "1.0",
+ "type": "Workbook",
+ "name": "template-erpnext-break-even",
+ "doc": {
+  "name": "template-erpnext-break-even",
+  "title": "Break-even Point"
+ },
+ "dependencies": {
+  "folders": [],
+  "queries": {
+   "tq-pl-entries": {
+    "name": "tq-pl-entries",
+    "title": "Profit & Loss Entries (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 0,
+    "use_live_connection": 1,
+    "is_script_query": 0,
+    "is_builder_query": 1,
+    "is_native_query": 0,
+    "operations": [
+     {
+      "type": "source",
+      "table": {
+       "type": "table",
+       "data_source": "Site DB",
+       "table_name": "tabGL Entry"
+      }
+     },
+     {
+      "type": "filter_group",
+      "logical_operator": "And",
+      "filters": [
+       {
+        "column": {
+         "type": "column",
+         "column_name": "is_cancelled"
+        },
+        "operator": "=",
+        "value": 0
+       },
+       {
+        "column": {
+         "type": "column",
+         "column_name": "voucher_type"
+        },
+        "operator": "!=",
+        "value": "Period Closing Voucher"
+       },
+       {
+        "expression": {
+         "type": "expression",
+         "expression": "posting_date.between(fiscal_year_start(today()), today())"
+        }
+       }
+      ]
+     },
+     {
+      "type": "join",
+      "join_type": "inner",
+      "table": {
+       "type": "table",
+       "data_source": "Site DB",
+       "table_name": "tabCompany"
+      },
+      "select_columns": [
+       {
+        "type": "column",
+        "column_name": "default_finance_book"
+       },
+       {
+        "type": "column",
+        "column_name": "default_currency"
+       }
+      ],
+      "join_condition": {
+       "left_column": {
+        "type": "column",
+        "column_name": "company"
+       },
+       "right_column": {
+        "type": "column",
+        "column_name": "name"
+       }
+      }
+     },
+     {
+      "type": "filter_group",
+      "logical_operator": "And",
+      "filters": [
+       {
+        "expression": {
+         "type": "expression",
+         "expression": "(coalesce(finance_book, '') == '') | (finance_book == default_finance_book)"
+        }
+       }
+      ]
+     },
+     {
+      "type": "join",
+      "join_type": "inner",
+      "table": {
+       "type": "table",
+       "data_source": "Site DB",
+       "table_name": "tabAccount"
+      },
+      "select_columns": [
+       {
+        "type": "column",
+        "column_name": "root_type"
+       },
+       {
+        "type": "column",
+        "column_name": "cost_behavior"
+       }
+      ],
+      "join_condition": {
+       "left_column": {
+        "type": "column",
+        "column_name": "account"
+       },
+       "right_column": {
+        "type": "column",
+        "column_name": "name"
+       }
+      }
+     },
+     {
+      "type": "filter_group",
+      "logical_operator": "And",
+      "filters": [
+       {
+        "column": {
+         "type": "column",
+         "column_name": "root_type"
+        },
+        "operator": "in",
+        "value": [
+         "Income",
+         "Expense"
+        ]
+       }
+      ]
+     },
+     {
+      "type": "mutate",
+      "new_name": "revenue",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "if_else(root_type == 'Income', credit - debit, 0)"
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "variable_cost",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "if_else((root_type == 'Expense') & (coalesce(cost_behavior, '') == 'Variable Cost'), debit - credit, 0)"
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "fixed_cost",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "if_else((root_type == 'Expense') & (coalesce(cost_behavior, '') != 'Variable Cost'), debit - credit, 0)"
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "unclassified_cost",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "if_else((root_type == 'Expense') & (coalesce(cost_behavior, '') == ''), debit - credit, 0)"
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "cost_class",
+      "data_type": "String",
+      "expression": {
+       "type": "expression",
+       "expression": "if_else(coalesce(cost_behavior, '') == '', 'Unclassified', cost_behavior)"
+      }
+     },
+     {
+      "type": "select",
+      "column_names": [
+       "account",
+       "posting_date",
+       "company",
+       "default_currency",
+       "root_type",
+       "cost_class",
+       "revenue",
+       "variable_cost",
+       "fixed_cost",
+       "unclassified_cost"
+      ]
+     }
+    ]
+   },
+   "tq-timesheet-hours": {
+    "name": "tq-timesheet-hours",
+    "title": "Timesheet Hours (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 1,
+    "use_live_connection": 1,
+    "is_script_query": 0,
+    "is_builder_query": 1,
+    "is_native_query": 0,
+    "operations": [
+     {
+      "type": "source",
+      "table": {
+       "type": "table",
+       "data_source": "Site DB",
+       "table_name": "tabTimesheet Detail"
+      }
+     },
+     {
+      "type": "filter_group",
+      "logical_operator": "And",
+      "filters": [
+       {
+        "column": {
+         "type": "column",
+         "column_name": "docstatus"
+        },
+        "operator": "=",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "type": "join",
+      "join_type": "inner",
+      "table": {
+       "type": "table",
+       "data_source": "Site DB",
+       "table_name": "tabTimesheet"
+      },
+      "select_columns": [
+       {
+        "type": "column",
+        "column_name": "company"
+       },
+       {
+        "type": "column",
+        "column_name": "start_date"
+       }
+      ],
+      "join_condition": {
+       "left_column": {
+        "type": "column",
+        "column_name": "parent"
+       },
+       "right_column": {
+        "type": "column",
+        "column_name": "name"
+       }
+      }
+     },
+     {
+      "type": "filter_group",
+      "logical_operator": "And",
+      "filters": [
+       {
+        "expression": {
+         "type": "expression",
+         "expression": "start_date.between(fiscal_year_start(today()), today())"
+        }
+       }
+      ]
+     },
+     {
+      "type": "summarize",
+      "dimensions": [
+       {
+        "dimension_name": "company",
+        "column_name": "company",
+        "data_type": "String"
+       }
+      ],
+      "measures": [
+       {
+        "measure_name": "hours",
+        "data_type": "Decimal",
+        "column_name": "hours",
+        "aggregation": "sum"
+       }
+      ]
+     }
+    ]
+   },
+   "tq-weekly-position": {
+    "name": "tq-weekly-position",
+    "title": "Weekly Position (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 2,
+    "use_live_connection": 1,
+    "is_script_query": 0,
+    "is_builder_query": 1,
+    "is_native_query": 0,
+    "operations": [
+     {
+      "type": "source",
+      "table": {
+       "type": "query",
+       "workbook": "template-erpnext-break-even",
+       "query_name": "tq-pl-entries"
+      }
+     },
+     {
+      "type": "summarize",
+      "dimensions": [
+       {
+        "dimension_name": "week",
+        "column_name": "posting_date",
+        "data_type": "Date",
+        "granularity": "week"
+       },
+       {
+        "dimension_name": "company",
+        "column_name": "company",
+        "data_type": "String"
+       },
+       {
+        "dimension_name": "default_currency",
+        "column_name": "default_currency",
+        "data_type": "String"
+       }
+      ],
+      "measures": [
+       {
+        "measure_name": "contribution_margin",
+        "data_type": "Decimal",
+        "expression": {
+         "type": "expression",
+         "expression": "sum(revenue) - sum(variable_cost)"
+        }
+       },
+       {
+        "measure_name": "fixed_costs",
+        "data_type": "Decimal",
+        "expression": {
+         "type": "expression",
+         "expression": "sum(fixed_cost)"
+        }
+       }
+      ]
+     },
+     {
+      "type": "mutate",
+      "new_name": "cumulative_margin",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "contribution_margin.sum().over(ibis.cumulative_window(group_by=company, order_by=week))"
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "cumulative_fixed_costs",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "fixed_costs.sum().over(ibis.cumulative_window(group_by=company, order_by=week))"
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "fixed_costs_of_year",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "fixed_costs.sum().over(ibis.window(group_by=company)) * 365 / (date_diff(today(), fiscal_year_start(today()), 'day') + 1)"
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "left_to_cover",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "fixed_costs_of_year - cumulative_margin"
+      }
+     },
+     {
+      "type": "order_by",
+      "column": {
+       "type": "column",
+       "column_name": "week"
+      },
+      "direction": "asc"
+     }
+    ]
+   },
+   "tq-overhead-rate": {
+    "name": "tq-overhead-rate",
+    "title": "Overhead Rate (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 3,
+    "use_live_connection": 1,
+    "is_script_query": 0,
+    "is_builder_query": 1,
+    "is_native_query": 0,
+    "operations": [
+     {
+      "type": "source",
+      "table": {
+       "type": "query",
+       "workbook": "template-erpnext-break-even",
+       "query_name": "tq-pl-entries"
+      }
+     },
+     {
+      "type": "summarize",
+      "dimensions": [
+       {
+        "dimension_name": "company",
+        "column_name": "company",
+        "data_type": "String"
+       },
+       {
+        "dimension_name": "default_currency",
+        "column_name": "default_currency",
+        "data_type": "String"
+       }
+      ],
+      "measures": [
+       {
+        "measure_name": "fixed_costs",
+        "data_type": "Decimal",
+        "expression": {
+         "type": "expression",
+         "expression": "sum(fixed_cost)"
+        }
+       }
+      ]
+     },
+     {
+      "type": "join",
+      "join_type": "left",
+      "table": {
+       "type": "query",
+       "workbook": "template-erpnext-break-even",
+       "query_name": "tq-timesheet-hours"
+      },
+      "select_columns": [
+       {
+        "type": "column",
+        "column_name": "hours"
+       }
+      ],
+      "join_condition": {
+       "left_column": {
+        "type": "column",
+        "column_name": "company"
+       },
+       "right_column": {
+        "type": "column",
+        "column_name": "company"
+       }
+      }
+     },
+     {
+      "type": "join",
+      "join_type": "left",
+      "table": {
+       "type": "table",
+       "data_source": "Site DB",
+       "table_name": "tabCompany"
+      },
+      "select_columns": [
+       {
+        "type": "column",
+        "column_name": "overhead_rate_per_hour"
+       }
+      ],
+      "join_condition": {
+       "left_column": {
+        "type": "column",
+        "column_name": "company"
+       },
+       "right_column": {
+        "type": "column",
+        "column_name": "name"
+       }
+      }
+     },
+     {
+      "type": "mutate",
+      "new_name": "timesheet_hours",
+      "data_type": "Decimal",
+      "expression": {
+       "type": "expression",
+       "expression": "coalesce(hours, 0)"
+      }
+     },
+     {
+      "type": "select",
+      "column_names": [
+       "company",
+       "default_currency",
+       "fixed_costs",
+       "timesheet_hours",
+       "overhead_rate_per_hour"
+      ]
+     }
+    ]
+   },
+   "tq-fixed-cost-entries": {
+    "name": "tq-fixed-cost-entries",
+    "title": "Fixed Cost Entries (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 4,
+    "use_live_connection": 1,
+    "is_script_query": 0,
+    "is_builder_query": 1,
+    "is_native_query": 0,
+    "operations": [
+     {
+      "type": "source",
+      "table": {
+       "type": "query",
+       "workbook": "template-erpnext-break-even",
+       "query_name": "tq-pl-entries"
+      }
+     },
+     {
+      "type": "filter_group",
+      "logical_operator": "And",
+      "filters": [
+       {
+        "column": {
+         "type": "column",
+         "column_name": "root_type"
+        },
+        "operator": "=",
+        "value": "Expense"
+       },
+       {
+        "column": {
+         "type": "column",
+         "column_name": "cost_class"
+        },
+        "operator": "!=",
+        "value": "Variable Cost"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "charts": {
+   "tc-kpis": {
+    "name": "tc-kpis",
+    "title": "Break-even Point (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 0,
+    "query": "tq-pl-entries",
+    "chart_type": "Number",
+    "config": {
+     "number_columns": [
+      {
+       "measure_name": "Revenue (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "sum(revenue)"
+       },
+       "format": "currency",
+       "currency_column": "default_currency"
+      },
+      {
+       "measure_name": "Fixed Costs (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "sum(fixed_cost)"
+       },
+       "format": "currency",
+       "currency_column": "default_currency"
+      },
+      {
+       "measure_name": "Contribution Ratio (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "((sum(revenue) - sum(variable_cost)) / sum(revenue)) * 100"
+       }
+      },
+      {
+       "measure_name": "Break-even Revenue (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "sum(fixed_cost) / ((sum(revenue) - sum(variable_cost)) / sum(revenue))"
+       },
+       "format": "currency",
+       "currency_column": "default_currency"
+      },
+      {
+       "measure_name": "Safety Margin (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "sum(revenue) - sum(fixed_cost) / ((sum(revenue) - sum(variable_cost)) / sum(revenue))"
+       },
+       "format": "currency",
+       "currency_column": "default_currency"
+      }
+     ],
+     "number_column_options": [
+      {
+       "decimal": 1,
+       "shorten_numbers": true
+      },
+      {
+       "decimal": 1,
+       "shorten_numbers": true
+      },
+      {
+       "decimal": 1,
+       "shorten_numbers": false,
+       "suffix": "%"
+      },
+      {
+       "decimal": 1,
+       "shorten_numbers": true
+      },
+      {
+       "decimal": 1,
+       "shorten_numbers": true
+      }
+     ],
+     "comparison": false,
+     "sparkline": false
+    }
+   },
+   "tc-unclassified": {
+    "name": "tc-unclassified",
+    "title": "Unclassified Costs (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 1,
+    "query": "tq-pl-entries",
+    "chart_type": "Number",
+    "config": {
+     "number_columns": [
+      {
+       "measure_name": "Unclassified Costs (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "sum(unclassified_cost)"
+       },
+       "format": "currency",
+       "currency_column": "default_currency"
+      }
+     ],
+     "number_column_options": [
+      {
+       "decimal": 1,
+       "shorten_numbers": true
+      }
+     ],
+     "comparison": false,
+     "sparkline": false
+    }
+   },
+   "tc-overhead": {
+    "name": "tc-overhead",
+    "title": "Overhead Rate (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 2,
+    "query": "tq-overhead-rate",
+    "chart_type": "Number",
+    "config": {
+     "number_columns": [
+      {
+       "measure_name": "Timesheet Hours (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "sum(timesheet_hours)"
+       }
+      },
+      {
+       "measure_name": "Fixed Costs per Hour (This FY)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "sum(fixed_costs) / sum(timesheet_hours)"
+       },
+       "format": "currency",
+       "currency_column": "default_currency"
+      },
+      {
+       "measure_name": "Overhead Rate per Hour (Company)",
+       "data_type": "Decimal",
+       "expression": {
+        "type": "expression",
+        "expression": "max(overhead_rate_per_hour)"
+       },
+       "format": "currency",
+       "currency_column": "default_currency"
+      }
+     ],
+     "number_column_options": [
+      {
+       "decimal": 0,
+       "shorten_numbers": false
+      },
+      {
+       "decimal": 1,
+       "shorten_numbers": true
+      },
+      {
+       "decimal": 1,
+       "shorten_numbers": true
+      }
+     ],
+     "comparison": false,
+     "sparkline": false
+    }
+   },
+   "tc-weekly-position": {
+    "name": "tc-weekly-position",
+    "title": "Weekly Position (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 3,
+    "query": "tq-weekly-position",
+    "chart_type": "Line",
+    "config": {
+     "x_axis": {
+      "dimension": {
+       "dimension_name": "Week",
+       "column_name": "week",
+       "data_type": "Date",
+       "granularity": "week"
+      }
+     },
+     "y_axis": {
+      "series": [
+       {
+        "measure": {
+         "measure_name": "Cumulative Contribution Margin",
+         "column_name": "cumulative_margin",
+         "data_type": "Decimal",
+         "aggregation": "sum"
+        },
+        "type": "line"
+       },
+       {
+        "measure": {
+         "measure_name": "Cumulative Fixed Costs",
+         "column_name": "cumulative_fixed_costs",
+         "data_type": "Decimal",
+         "aggregation": "sum"
+        },
+        "type": "line"
+       },
+       {
+        "measure": {
+         "measure_name": "Fixed Costs of the Year",
+         "column_name": "fixed_costs_of_year",
+         "data_type": "Decimal",
+         "aggregation": "sum"
+        },
+        "type": "line"
+       }
+      ],
+      "show_data_points": false
+     },
+     "order_by": [
+      {
+       "column": {
+        "type": "column",
+        "column_name": "Week"
+       },
+       "direction": "asc"
+      }
+     ],
+     "limit": 60
+    }
+   },
+   "tc-weeks-to-break-even": {
+    "name": "tc-weeks-to-break-even",
+    "title": "Weeks to Break-even (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 4,
+    "query": "tq-weekly-position",
+    "chart_type": "Table",
+    "config": {
+     "rows": [
+      {
+       "dimension_name": "Week",
+       "column_name": "week",
+       "data_type": "Date",
+       "granularity": "week"
+      }
+     ],
+     "columns": [],
+     "values": [
+      {
+       "measure_name": "Cumulative Contribution Margin",
+       "column_name": "cumulative_margin",
+       "data_type": "Decimal",
+       "aggregation": "sum",
+       "format": "currency",
+       "currency_column": "default_currency"
+      },
+      {
+       "measure_name": "Fixed Costs of the Year",
+       "column_name": "fixed_costs_of_year",
+       "data_type": "Decimal",
+       "aggregation": "sum",
+       "format": "currency",
+       "currency_column": "default_currency"
+      },
+      {
+       "measure_name": "Left to Cover",
+       "column_name": "left_to_cover",
+       "data_type": "Decimal",
+       "aggregation": "sum",
+       "format": "currency",
+       "currency_column": "default_currency"
+      }
+     ],
+     "order_by": [
+      {
+       "column": {
+        "type": "column",
+        "column_name": "Week"
+       },
+       "direction": "asc"
+      }
+     ],
+     "limit": 60
+    }
+   },
+   "tc-fixed-costs-by-account": {
+    "name": "tc-fixed-costs-by-account",
+    "title": "Fixed Costs by Account (This FY)",
+    "workbook": "template-erpnext-break-even",
+    "folder": null,
+    "sort_order": 5,
+    "query": "tq-fixed-cost-entries",
+    "chart_type": "Table",
+    "config": {
+     "rows": [
+      {
+       "dimension_name": "Account",
+       "column_name": "account",
+       "data_type": "String"
+      },
+      {
+       "dimension_name": "Cost Behavior",
+       "column_name": "cost_class",
+       "data_type": "String"
+      }
+     ],
+     "columns": [],
+     "values": [
+      {
+       "measure_name": "Fixed Costs",
+       "column_name": "fixed_cost",
+       "data_type": "Decimal",
+       "aggregation": "sum",
+       "format": "currency",
+       "currency_column": "default_currency"
+      }
+     ],
+     "order_by": [
+      {
+       "column": {
+        "type": "column",
+        "column_name": "Fixed Costs"
+       },
+       "direction": "desc"
+      }
+     ],
+     "limit": 50
+    }
+   }
+  },
+  "dashboards": {
+   "td-break-even": {
+    "name": "td-break-even",
+    "title": "Break-even Point",
+    "workbook": "template-erpnext-break-even",
+    "items": [
+     {
+      "type": "filter",
+      "filter_name": "Company",
+      "filter_type": "String",
+      "icon": "building-2",
+      "links": {
+       "tc-kpis": "`tq-pl-entries`.`company`",
+       "tc-unclassified": "`tq-pl-entries`.`company`",
+       "tc-overhead": "`tq-overhead-rate`.`company`",
+       "tc-weekly-position": "`tq-weekly-position`.`company`",
+       "tc-weeks-to-break-even": "`tq-weekly-position`.`company`",
+       "tc-fixed-costs-by-account": "`tq-fixed-cost-entries`.`company`"
+      },
+      "layout": {
+       "i": "filter-company",
+       "x": 0,
+       "y": 0,
+       "w": 4,
+       "h": 1
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "tc-kpis",
+      "layout": {
+       "i": "tc-kpis",
+       "x": 0,
+       "y": 1,
+       "w": 20,
+       "h": 3
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "tc-unclassified",
+      "layout": {
+       "i": "tc-unclassified",
+       "x": 0,
+       "y": 4,
+       "w": 6,
+       "h": 3
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "tc-overhead",
+      "layout": {
+       "i": "tc-overhead",
+       "x": 6,
+       "y": 4,
+       "w": 14,
+       "h": 3
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "tc-weekly-position",
+      "layout": {
+       "i": "tc-weekly-position",
+       "x": 0,
+       "y": 7,
+       "w": 20,
+       "h": 9
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "tc-weeks-to-break-even",
+      "layout": {
+       "i": "tc-weeks-to-break-even",
+       "x": 0,
+       "y": 16,
+       "w": 10,
+       "h": 9
+      }
+     },
+     {
+      "type": "chart",
+      "chart": "tc-fixed-costs-by-account",
+      "layout": {
+       "i": "tc-fixed-costs-by-account",
+       "x": 10,
+       "y": 16,
+       "w": 10,
+       "h": 9
+      }
+     }
+    ]
+   }
+  }
+ }
+}
