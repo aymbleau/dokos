@@ -11700,8 +11700,10 @@ class TestDokosPickListInvoice(ERPNextTestSuite):
 				f"Sales Orders of a different {field} must not share a delivery document",
 			)
 
+		# Keyed by Sales Order row since PR#65030 (!14751): rows of one bundle item that pin
+		# different product_bundle_name stay apart (was (item_code, product_bundle_name)).
 		bundles = inspect.getsource(pick_list.add_product_bundles_to_target)
-		self.assertIn("(value.item_code, value.product_bundle_name)", bundles)
+		self.assertIn("product_bundle_qty_map.get(so_row", bundles)
 
 
 class TestDokosPutawayRuleAssignment(ERPNextTestSuite):
