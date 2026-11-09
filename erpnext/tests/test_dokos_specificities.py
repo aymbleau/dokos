@@ -81,6 +81,8 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
   public/js/controllers/taxes_and_totals.js                                   -> inline // @dokos in erpnext/public/js/controllers/taxes_and_totals.js
 - set_print_templates_for_taxes sets show_inclusive_tax_in_print on BOTH
   doc.flags and print_settings (pos_invoice/total.html read doc.flags)        -> HERE (TestDokosTaxModel)
+- is_inclusive_tax is always on for a French company (VAT is a mandatory
+  mention), whatever Accounts Settings says (dokos!14133)                     -> HERE (TestDokosFrenchInclusiveTaxInPrint)
 - calculate_item_rate honours the runtime doc.flags.ignore_pricing_rule (d9091b7dfd)
   next to the field; the #62443 port (-Xtheirs) dropped the flag check         -> HERE (TestDokosItemRateIgnorePricingRuleFlag)
 
@@ -1694,6 +1696,23 @@ class TestDokosTaxModel(FrappeTestCase):
 		set_print_templates_for_taxes(doc, settings)
 		self.assertEqual(doc.flags.show_inclusive_tax_in_print, 0)
 		self.assertEqual(settings.show_inclusive_tax_in_print, 0)
+
+
+class TestDokosFrenchInclusiveTaxInPrint(ERPNextTestSuite):
+	"""@dokos: the VAT amount is a mandatory mention on French invoices, so inclusive
+	taxes are printed for a French company even when Accounts Settings > Show
+	Inclusive Tax in Print is disabled (dokos!14133)."""
+
+	def test_inclusive_tax_always_shown_in_print_for_french_companies(self):
+		invoice = frappe.new_doc("Sales Invoice")
+		invoice.company = "_Test Company"
+		invoice.append("taxes", {"charge_type": "On Net Total", "included_in_print_rate": 1})
+
+		with patch("frappe.get_single_value", return_value=0):
+			with patch("erpnext.get_region", return_value="France"):
+				self.assertEqual(invoice.is_inclusive_tax(), 1)
+			with patch("erpnext.get_region", return_value="Belgium"):
+				self.assertEqual(invoice.is_inclusive_tax(), 0)
 
 
 class TestDokosItemTaxRateModel(ERPNextTestSuite):
