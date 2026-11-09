@@ -1350,6 +1350,13 @@ Setup wizard French company identifiers (dokos MR !14126, backport MR !14765)
                                     -> HERE (TestDokosSetupWizardCompanyIdentifiers)
 - the VAT Number field is shown, optional, for France
                                     -> inline // @dokos in public/js/setup_wizard.js
+Linked transaction amounts incl. taxes backport (MR !14165, backport MR !14769)
+- Buying Settings field_order keeps show_pay_button: the -Xtheirs port swapped it for the new
+  show_amount_with_tax_in_linked_transactions field, so the portal pay-button check fell out
+  of the form layout                                     -> HERE (TestDokosPort14165)
+- fr.po keeps v5-dev's hand-maintained tail: the source commit appended at the end of develop's
+  fr.po and -Xtheirs replaced v5-dev's last ~170 msgids (setup wizard, proforma, serial/batch
+  mapping...) with it                                    -> HERE (TestDokosPort14165)
 """
 
 import ast
@@ -15663,3 +15670,36 @@ class TestDokosSetupWizardCompanyIdentifiers(ERPNextTestSuite):
 		company = next(r for r in make_records.call_args.args[0] if r["doctype"] == "Company")
 		self.assertEqual(company["siren_number"], "552100554")
 		self.assertEqual(company["tax_id"], "FR40552100554")
+class TestDokosPort14165(ERPNextTestSuite):
+	"""@dokos: fork content kept through the v5-dev backport of MR !14165 (MR !14769)."""
+
+	def test_buying_settings_field_order_keeps_show_pay_button(self):
+		path = frappe.get_app_path("erpnext", "buying", "doctype", "buying_settings", "buying_settings.json")
+		with open(path) as f:
+			meta = json.load(f)
+
+		field_order = meta["field_order"]
+		for fieldname in ("show_pay_button", "show_amount_with_tax_in_linked_transactions"):
+			self.assertIn(fieldname, field_order, f"Buying Settings field_order lost {fieldname}")
+		unlisted = {field["fieldname"] for field in meta["fields"]} - set(field_order)
+		self.assertEqual(unlisted, set(), "every Buying Settings field must be in field_order")
+
+	def test_fr_po_keeps_v5_dev_tail_and_new_settings_label(self):
+		from babel.messages.pofile import read_po
+
+		path = frappe.get_app_path("erpnext", "locale", "fr.po")
+		with open(path, "rb") as f:
+			catalog = read_po(f)
+
+		for msgid in (
+			# v5-dev-only entries at the end of fr.po, dropped by the -Xtheirs port
+			"Let's give your business a home.",
+			"Enable Proforma Invoice",
+			"Map Raw Materials to Finished Goods",
+			"Appointment Booking Portal Settings",
+			# the entries the backport adds
+			"Show amounts excluding and including taxes on linked transactions",
+			"The cards of the linked purchase transactions show the amount excluding taxes and the amount including taxes.",
+		):
+			message = catalog.get(msgid)
+			self.assertTrue(message and message.string, f"{msgid!r} has no French translation in fr.po")
