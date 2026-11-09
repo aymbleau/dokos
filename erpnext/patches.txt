@@ -652,9 +652,7 @@ erpnext.patches.v16_0.share_assigned_appointments_with_agents
 erpnext.patches.v16_0.set_base_change_amount_on_pos_invoices
 erpnext.patches.v16_0.update_operation_status_for_upstream_process_loss
 erpnext.patches.v16_0.drop_item_code_warehouse_posting_datetime_index_from_sabb
-erpnext.patches.v16_0.restore_auto_reconciliation_job
-erpnext.patches.v16_0.drop_unfolded_item_search_index
-# @dokos
-erpnext.patches.dokos.v5_0.set_french_default_cost_behavior
-erpnext.patches.dokos.v5_0.ignore_cash_leg_of_internal_transfers
-erpnext.patches.dokos.v5_0.migrate_posting_date_chronology_setting
+<<<<<<< HEAD
+=======
+erpnext.patches.v16_0.drop_unfolded_item_search_index #2026-11-09
+>>>>>>> 6ad4805 (fix(stock): fold digits of any script in the Item search index)
