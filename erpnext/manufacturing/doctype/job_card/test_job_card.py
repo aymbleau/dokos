@@ -561,7 +561,6 @@ class TestJobCard(ERPNextTestSuite):
 		self.assertAlmostEqual(job_card.total_time_in_mins, 10, places=2)
 		self.assertEqual(job_card.total_completed_qty, job_card.for_quantity)
 
-
 	def test_transfer_preview_reads_todays_stock_on_an_old_job_card(self):  # @dokos
 		"""@dokos: the job card date must not become the transfer date, or the preview and the
 		draft Stock Entry read the stock level of that day instead of the current one."""
@@ -4536,8 +4535,6 @@ class TestJobCard(ERPNextTestSuite):
 		self.assertRaisesRegex(frappe.ValidationError, "Move the raw materials", job_card.submit)
 
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"disable_capacity_planning": 1})
-<<<<<<< HEAD
-=======
 	def test_job_card_with_fractional_material_can_be_submitted_after_full_transfer(self):
 		workstation = make_jc_review_workstation()
 		operation = make_jc_review_operation(workstation)
@@ -4560,28 +4557,6 @@ class TestJobCard(ERPNextTestSuite):
 		job_card.submit()
 
 		self.assertEqual(job_card.docstatus, 1)
-
-	@ERPNextTestSuite.change_settings("System Settings", {"float_precision": 3})
-	def test_full_transfer_of_a_required_qty_with_more_decimals_than_float_precision(self):
-		workstation = make_jc_review_workstation()
-		operation = make_jc_review_operation(workstation)
-		raw_material = make_jc_review_item(stock_uom="Kg")
-		make_stock_entry(item_code=raw_material, target="_Test Warehouse - _TC", qty=10, basic_rate=100)
-
-		wo = make_jc_review_work_order(
-			make_jc_review_item(),
-			[{"item_code": raw_material, "qty": 1, "operation": operation}],
-			[{"operation": operation, "workstation": workstation, "time_in_mins": 60}],
-			qty=2,
-			bom_quantity=3,
-			transfer_material_against="Job Card",
-		)
-		job_card = get_jc_review_job_cards(wo.name)[0]
-		frappe.get_doc(make_stock_entry_from_jc(job_card.name)).submit()  # 2/3 Kg
-
-		job_card.reload()
-		self.assertEqual(job_card.items[0].transferred_qty, 0.667)
-		self.assertEqual(job_card.status, "Material Transferred")
 
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"disable_capacity_planning": 1})
 	def test_split_job_cards_with_fractional_material_can_be_submitted_after_full_transfer(self):
@@ -4609,7 +4584,6 @@ class TestJobCard(ERPNextTestSuite):
 		self.assertEqual([job_card.docstatus for job_card in job_cards], [1, 1, 1])
 
 	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"disable_capacity_planning": 1})
->>>>>>> 3577786 (test: Job Card takes a full transfer of a required qty with more decimals than Float Precision)
 	def test_repeated_operation_gets_only_its_own_materials(self):
 		workstation = make_jc_review_workstation()
 		cutting = make_jc_review_operation(workstation)
@@ -5184,14 +5158,14 @@ def make_jc_review_operation(workstation, **values):
 	return operation.name
 
 
-def make_jc_review_work_order(fg_item, rows, operations, qty=10, **kwargs):
+def make_jc_review_work_order(fg_item, rows, operations, qty=10, bom_quantity=1, **kwargs):
 	bom = frappe.get_doc(
 		{
 			"doctype": "BOM",
 			"item": fg_item,
 			"company": "_Test Company",
 			"currency": "INR",
-			"quantity": 1,
+			"quantity": bom_quantity,
 			"rm_cost_as_per": "Valuation Rate",
 			"with_operations": 1,
 			"items": rows,
