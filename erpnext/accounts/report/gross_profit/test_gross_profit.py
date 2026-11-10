@@ -24,11 +24,10 @@ class TestGrossProfit(ERPNextTestSuite):
 
 		invoice_with_dimension = self.create_sales_invoice(do_not_save=True, do_not_submit=True)
 		invoice_with_blank_dimension = self.create_sales_invoice(do_not_save=True, do_not_submit=True)
-		invoice_with_dimension.insert()
-		invoice_with_blank_dimension.insert()
+		# @dokos: submit first, as name_after_submit renames the invoice the dimension links to
+		invoice_with_blank_dimension.insert().submit()
 		invoice_with_dimension.items[0].sales_invoice = invoice_with_blank_dimension.name
-		invoice_with_dimension.save().submit()
-		invoice_with_blank_dimension.submit()
+		invoice_with_dimension.insert().submit()
 
 		filters = frappe._dict(
 			company=self.company,
