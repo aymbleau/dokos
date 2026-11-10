@@ -2041,6 +2041,11 @@ msgstr "Un planning personnalisé doit comporter au moins une ligne"
 msgid "A customer must have primary contact email."
 msgstr "Un client doit avoir un email de contact principal."
 
+#. Description of the 'Disabled' (Check) field in DocType 'Sales Partner'
+#: erpnext/setup/doctype/sales_partner/sales_partner.json
+msgid "A disabled sales partner cannot be selected in new transactions and is not shown on the website."
+msgstr "Un partenaire commercial désactivé ne peut pas être sélectionné dans les nouvelles transactions et n'est pas affiché sur le site web."
+
 #: erpnext/accounts/doctype/exchange_rate_revaluation/exchange_rate_revaluation.py:615
 #, python-brace-format
 msgid "A draft reverse journal for {0} has been created: {1}"
