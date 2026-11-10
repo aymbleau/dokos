@@ -89643,10 +89643,10 @@ msgstr "{}"
 msgid "{} can't be cancelled since the Loyalty Points earned has been redeemed. First cancel the {} No {}"
 msgstr "{} ne peut pas être annulé car les points de fidélité accumulés ont été utilisés. Veuillez d'abord annuler la {} n° {}"
 
-#: erpnext/controllers/buying_controller.py:283
+#: erpnext/controllers/buying_controller.py:376
 #, python-brace-format
-msgid "{} has submitted assets linked to it. You need to cancel the assets to create purchase return."
-msgstr "{} a validé des actifs associés. Vous devez annuler les actifs pour créer un avoir."
+msgid "{0} has submitted assets linked to it. You need to cancel the assets to create purchase return."
+msgstr "{0} a validé des actifs associés. Vous devez annuler les actifs pour créer un avoir."
 
 #: banking/src/components/features/ActionLog/ActionLogDialogBody.tsx:236
 #, python-brace-format
