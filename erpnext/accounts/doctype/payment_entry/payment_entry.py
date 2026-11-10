@@ -2140,6 +2140,13 @@ class PaymentEntry(AccountsController):
 		self.unreconciled_to_amount = (
 			self.received_amount if self.payment_type in ("Receive", "Internal Transfer") else 0.0
 		)
+		# @dokos: a cash account has no bank statement, so the cash leg of an internal transfer
+		# (a cash deposit or a cash withdrawal) is never reconciled. Count only the bank leg.
+		if self.payment_type == "Internal Transfer":
+			if is_cash_account(self.paid_from):
+				self.unreconciled_from_amount = 0.0
+			if is_cash_account(self.paid_to):
+				self.unreconciled_to_amount = 0.0
 		self.unreconciled_amount = flt(self.unreconciled_from_amount) + flt(self.unreconciled_to_amount)
 
 	def get_exchange_rate(self):
@@ -2723,6 +2730,11 @@ def validate_inclusive_tax(tax, doc):
 			_on_previous_row_error("1 - %d" % (cint(tax.row_id),))
 		elif tax.get("category") == "Valuation":
 			frappe.throw(_("Valuation type charges can not be marked as Inclusive"))
+
+
+def is_cash_account(account: str | None) -> bool:  # @dokos
+	"""Whether ``account`` is a Cash account, which no bank statement reconciles."""
+	return bool(account) and frappe.get_cached_value("Account", account, "account_type") == "Cash"
 
 
 @frappe.whitelist()
