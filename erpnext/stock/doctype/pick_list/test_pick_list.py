@@ -2551,8 +2551,10 @@ class TestPickList(ERPNextTestSuite):
 		# PR#62149 re-keyed the map by bundle name while -Xtheirs kept the fork's lookup ->
 		# every bundle line silently left off the target document.
 		# PR#65005 keys the map by Sales Order row and reads the qty the order packed, which
-		# already carries the pinned version. Guard that a newer active version changes neither
-		# the qty map nor the mapped bundle line.
+		# already carries the pinned version. PR#65114 reads the components of that pinned
+		# version, one qty per packed row. Guard that a newer active version changes neither
+		# the qty map nor the mapped bundle line. The newer version drops a component: with the
+		# same components, the order's packed ratio would hide a lookup of the active version.
 		from erpnext.selling.doctype.product_bundle.product_bundle import (
 			get_active_product_bundle,
 			make_new_version,
@@ -2564,8 +2566,9 @@ class TestPickList(ERPNextTestSuite):
 		so = make_sales_order(item_code=bundle, qty=1, rate=42)
 		self.assertEqual(so.items[0].product_bundle, pinned_version)
 
-		# a newer version with other component qtys becomes the active one after the order
+		# a newer version with fewer components and other qtys becomes the active one after the order
 		new_version = make_new_version(pinned_version)
+		new_version.items = new_version.items[:1]
 		for row in new_version.items:
 			row.qty = 3
 		new_version.insert()
@@ -2578,7 +2581,7 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(product_bundles, [so.items[0].name], "bundle row not found on the pick list")
 		self.assertEqual(
 			pl._get_product_bundle_qty_map(product_bundles),
-			{so.items[0].name: dict.fromkeys(components, 1)},
+			{so.items[0].name: {component: [1] for component in components}},
 			"bundle qty map must follow the version pinned on the order row, not the active one",
 		)
 
