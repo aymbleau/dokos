@@ -1738,6 +1738,52 @@ class TestMaterialRequest(ERPNextTestSuite):
 			[row, row | {"supplier": "_Test Supplier 1"}],
 		)
 
+	# @dokos
+	def test_item_supplier_table_prefills_supplier(self):
+		from erpnext.stock.doctype.material_request.material_request import get_item_default_suppliers
+
+		suffix = frappe.generate_hash(length=6)
+		listed_once = create_item_with_suppliers(f"_Test MR One Supplier {suffix}", ["_Test Supplier"])
+		listed_twice = create_item_with_suppliers(
+			f"_Test MR Two Suppliers {suffix}", ["_Test Supplier", "_Test Supplier 1"]
+		)
+		with_default = create_item_with_default_supplier(
+			f"_Test MR Default Over Table {suffix}", "_Test Supplier 1"
+		)
+		add_item_suppliers(with_default, ["_Test Supplier"])
+
+		mr = make_material_request_for_items([listed_once, listed_twice, with_default])
+		suppliers = {d["item_code"]: d["supplier"] for d in get_item_default_suppliers(mr.name)}
+
+		self.assertEqual(suppliers[listed_once], "_Test Supplier")
+		self.assertFalse(suppliers[listed_twice])
+		self.assertEqual(suppliers[with_default], "_Test Supplier 1")
+
+	# @dokos
+	def test_get_items_for_supplier_keeps_its_items(self):
+		suffix = frappe.generate_hash(length=6)
+		in_table = create_item_with_suppliers(f"_Test MR Supplied In Table {suffix}", ["_Test Supplier"])
+		as_default = create_item_with_default_supplier(
+			f"_Test MR Supplied Default {suffix}", "_Test Supplier"
+		)
+		other = create_item_with_suppliers(f"_Test MR Other Supplier {suffix}", ["_Test Supplier 1"])
+		unknown = create_item(f"_Test MR No Supplier {suffix}").name
+
+		mr = make_material_request_for_items([in_table, as_default, other, unknown])
+
+		po = make_purchase_order(mr.name, args={"supplier_items_only": "_Test Supplier"})
+		self.assertEqual([d.item_code for d in po.items], [in_table, as_default])
+		messages = [m.get("message") for m in frappe.get_message_log()]
+		self.assertTrue(any(other in m and unknown in m for m in messages))
+
+		# Without a supplier, or with rows selected one by one, every row is kept.
+		self.assertEqual(len(make_purchase_order(mr.name, args={}).items), 4)
+		po = make_purchase_order(
+			mr.name,
+			args={"supplier_items_only": "_Test Supplier", "filtered_children": [mr.items[2].name]},
+		)
+		self.assertEqual([d.item_code for d in po.items], [other])
+
 	def test_manufacture_request_from_sales_order_updates_requested_qty(self):
 		# @dokos: upstream PR #60432 asserts that a submitted Manufacture Material Request
 		# consumes the Sales Order's requested_qty and that a further request is refused.
@@ -2131,6 +2177,21 @@ def create_item_with_default_supplier(item_code, supplier):
 	item.save()
 
 	return item.name
+
+
+# @dokos
+def create_item_with_suppliers(item_code, suppliers):
+	item_code = create_item(item_code).name
+	add_item_suppliers(item_code, suppliers)
+	return item_code
+
+
+# @dokos
+def add_item_suppliers(item_code, suppliers):
+	item = frappe.get_doc("Item", item_code)
+	for supplier in suppliers:
+		item.append("supplier_items", {"supplier": supplier})
+	item.save()
 
 
 def make_material_request_for_items(item_codes, **args):

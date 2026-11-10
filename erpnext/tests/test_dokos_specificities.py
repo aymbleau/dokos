@@ -480,6 +480,9 @@ Expired quotation guidance (#656)
   develop moved it to a work_order/mapper.py absent on v5-dev (dead path = runtime 404)   -> HERE (TestDokosStructuralGuards)
 - material_request.js supplier dialog calls material_request.material_request.* (v5-dev keeps
   the mappers in the controller; develop's material_request/mapper.py is absent here)      -> HERE (TestDokosStructuralGuards)
+- Purchase Order "Get Items From > Material Request" keeps only the order supplier's items:
+  supplier_items_only extra_args reach the live material_request.make_purchase_order
+  (the !14772 backport put the filter in a dead material_request/mapper.py)                -> HERE (TestDokosStructuralGuards)
 - no JS calls erpnext.utils.confirm_if_drafts_exist while develop's draft_link_guard.js /
   controllers/draft_links.py are absent from v5-dev (TypeError swallows the action)        -> HERE (TestDokosStructuralGuards)
   + inline // @dokos in erpnext/stock/doctype/material_request/material_request.js
@@ -3103,6 +3106,30 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			fn = frappe.get_attr(dotted_path)  # raises if the module/function does not exist
 			self.assertTrue(callable(fn), f"{dotted_path} is not callable")
 			self.assertIn(fn, frappe.whitelisted, f"{dotted_path} is not @frappe.whitelist()")
+
+	def test_purchase_order_get_items_supplier_filter_reaches_live_mapper(self):
+		# @dokos (dokos!14172): "Get Items From > Material Request" on a Purchase Order sends
+		# supplier_items_only through map_current_doc's extra_args, and the live
+		# material_request.make_purchase_order keeps only that supplier's items. The v5-dev
+		# backport (!14772) landed the filter in a dead develop-only material_request/mapper.py.
+		import pathlib
+
+		from erpnext.stock.doctype.material_request import material_request as mr_module
+
+		source = inspect.getsource(mr_module.make_purchase_order)
+		self.assertIn("SupplierItemFilter", source)
+		self.assertIn('args.get("supplier_items_only")', source)
+
+		po_js = pathlib.Path(
+			frappe.get_app_path("erpnext", "buying", "doctype", "purchase_order", "purchase_order.js")
+		).read_text()
+		self.assertIn("extra_args: { supplier_items_only: me.frm.doc.supplier }", po_js)
+		self.assertIn(
+			'method: "erpnext.stock.doctype.material_request.material_request.make_purchase_order"', po_js
+		)
+
+		utils_js = pathlib.Path(frappe.get_app_path("erpnext", "public", "js", "utils.js")).read_text()
+		self.assertIn("opts.extra_args ? { ...opts.extra_args, ...args } : args", utils_js)
 
 	def test_js_does_not_call_the_develop_only_draft_link_guard(self):
 		# erpnext.utils.confirm_if_drafts_exist ("a draft <target> already exists, create anyway?")
