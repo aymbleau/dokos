@@ -2460,14 +2460,14 @@
 					"Frais accessoires incorporés aux achats": {
 						"account_number": "608",
 						"account_type": "Expenses Included In Valuation",
-						"cost_behavior": "Fixed Cost"
+						"cost_behavior": "Variable Cost"
 					},
 					"Rabais, remises et ristournes obtenus sur achats": {
 						"account_number": "609",
 						"Rabais, remises et ristournes non affectés": {
 							"account_number": "6098",
 							"account_type": "Expenses Included In Valuation",
-							"cost_behavior": "Fixed Cost"
+							"cost_behavior": "Variable Cost"
 						}
 					}
 				},
