@@ -409,7 +409,8 @@ $.extend(erpnext.utils, {
 			filter.get_data?.bind(filter) ||
 			((txt) => {
 				const query = filter.get_query?.call(filter) || {};
-				return frappe.db.get_link_options(filter.options, txt, query.filters);
+				// @dokos: dimension filters fetch a bounded list of link options (link_field_results_limit)
+				return erpnext.utils.get_link_options(filter.options, txt, query.filters);
 			});
 		const on_make = filter.on_make;
 

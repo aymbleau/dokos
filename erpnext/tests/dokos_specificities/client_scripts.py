@@ -93,18 +93,18 @@ def _utils_method_body(name: str) -> str:
 
 class TestDokosReportDimensionFilters(ERPNextTestSuite):
 	"""@dokos: add_dimensions and add_inventory_dimensions in public/js/utils.js differ from
-	upstream. Dokos rewrites an existing accounting-dimension filter in add_dimensions, while
-	add_inventory_dimensions only tracks ``found``. The PR #59795 port pasted upstream's
+	upstream. add_inventory_dimensions only tracks ``found``. The PR #59795 port pasted upstream's
 	``else { existing_filter[0]... }`` branch into add_inventory_dimensions, where
 	``existing_filter`` is not declared: ReferenceError on every stock report that already has
-	a filter for an inventory dimension."""
+	a filter for an inventory dimension. The dimension filters, including the "Not Set" helper
+	from PR #58681, fetch link options through the bounded erpnext.utils.get_link_options."""
 
 	def test_inventory_dimensions_reference_no_undeclared_filter(self):
 		body = _utils_method_body("add_inventory_dimensions")
 		self.assertNotIn("existing_filter[0]", body)
 
 	def test_dimension_filters_use_the_bounded_helper(self):
-		for name in ("add_dimensions", "add_inventory_dimensions"):
+		for name in ("add_dimensions", "add_inventory_dimensions", "add_blank_option_to_dimension_filter"):
 			with self.subTest(method=name):
 				self.assertNotIn("frappe.db.get_link_options", _utils_method_body(name))
 
