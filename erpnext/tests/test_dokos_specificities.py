@@ -102,6 +102,7 @@ Tax model (item_tax_rate list[dict] consumers)
 
 POS fiscal certification (tax rows)
 - POS invoices drop VAT rows no article claims (remove_unclaimed_vat_taxes)   -> HERE (TestDokosPOSUnclaimedVatTax)
+- POSInvoice.validate still calls remove_unclaimed_vat_taxes (dropped by #65259 port, !14841) -> HERE (TestDokosPOSUnclaimedVatTax)
 
 Down payments (acompte)
 - is_down_payment_return helper                             -> HERE (TestDokosDownPayment)
@@ -1985,6 +1986,20 @@ class TestDokosPOSUnclaimedVatTax(ERPNextTestSuite):
 		heads = [t.account_head for t in si.get("taxes")]
 		self.assertIn(claimed, heads, "a VAT row the item maps must be kept")
 		self.assertNotIn(unclaimed, heads, "a VAT row no item maps must be dropped")
+
+	def test_pos_invoice_validate_removes_unclaimed_vat_taxes(self):
+		"""@dokos: POSInvoice.validate skips SalesInvoice.validate (it calls the selling
+		controller's), so it must call remove_unclaimed_vat_taxes itself. The #65259 port
+		(!14841) replaced this call with upstream's validate_auto_set_posting_time."""
+		from erpnext.accounts.doctype.pos_invoice.pos_invoice import POSInvoice
+
+		tree = ast.parse(textwrap.dedent(inspect.getsource(POSInvoice.validate)))
+		called = {
+			node.func.attr
+			for node in ast.walk(tree)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+		}
+		self.assertIn("remove_unclaimed_vat_taxes", called)
 
 
 class TestDokosProductBundle(ERPNextTestSuite):
