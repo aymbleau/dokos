@@ -1477,7 +1477,11 @@ def get_qty_to_request(item, draft_qty):
 @frappe.whitelist()
 def download_raw_materials(doc: str | dict | Document, warehouses: str | list | None = None):
 	if isinstance(doc, str):
-		doc = frappe._dict(json.loads(doc))
+		doc = json.loads(doc)
+	# @dokos: the typed whitelist coerces a frappe._dict argument to a plain dict; the code below
+	# sets attributes on it (doc.warehouse = None)
+	if isinstance(doc, dict):
+		doc = frappe._dict(doc)
 
 	item_list = [
 		[
