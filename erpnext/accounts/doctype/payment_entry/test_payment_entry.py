@@ -677,6 +677,17 @@ class TestPaymentEntry(ERPNextTestSuite):
 					get_payment_entry(doc.doctype, doc.name, bank_account="_Test Bank - _TC").bank_account
 				)
 
+
+	# @dokos: regression test for invoices that point to a deleted Contact
+	def test_payment_entry_from_invoice_with_missing_contact(self):
+		si = create_sales_invoice()
+		si.db_set("contact_person", "_Test Missing Contact")
+
+		pe = get_payment_entry("Sales Invoice", si.name)
+
+		self.assertNotEqual(pe.contact_person, "_Test Missing Contact")
+		self.assertIsNone(pe.contact_email)
+
 	def get_journals_for(self, voucher_type: str, voucher_no: str) -> list:
 		journals = []
 		if voucher_type and voucher_no:

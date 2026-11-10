@@ -656,3 +656,4 @@ erpnext.patches.v16_0.restore_auto_reconciliation_job
 # @dokos
 erpnext.patches.dokos.v5_0.set_french_default_cost_behavior
 erpnext.patches.dokos.v5_0.ignore_cash_leg_of_internal_transfers
+erpnext.patches.dokos.v5_0.migrate_posting_date_chronology_setting

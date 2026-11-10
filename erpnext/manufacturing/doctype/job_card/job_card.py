@@ -2516,6 +2516,8 @@ def make_stock_entry(source_name: str, target_doc: Document | str | None = None)
 			"Job Card": {
 				"doctype": "Stock Entry",
 				"field_map": {"name": "job_card", "for_quantity": "fg_completed_qty"},
+				# @dokos: the transfer happens now; the job card date would read old stock levels
+				"field_no_map": ["posting_date"],
 			},
 			"Job Card Item": {
 				"doctype": "Stock Entry Detail",

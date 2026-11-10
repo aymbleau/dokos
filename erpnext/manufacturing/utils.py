@@ -74,6 +74,9 @@ def get_transfer_preview(
 	else:
 		frappe.throw(_("A Job Card or a Work Order is required"))
 
+	# @dokos: same rule as validate_posting_time, so the preview reads the stock the submit will check
+	if not se.set_posting_time:
+		se.posting_date, se.posting_time = nowdate(), nowtime()
 	se.posting_date = se.posting_date or nowdate()
 	se.posting_time = se.posting_time or nowtime()
 	se.set_actual_qty()
