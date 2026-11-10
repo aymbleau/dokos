@@ -377,7 +377,10 @@ def _enrich_expired_batches_with_stock(expired_batches):
 def get_expired_batches():
 	data = frappe.get_list(
 		"Batch",
-		filters=[["expiry_date", "<", nowdate()], ["expiry_date", "is", "set"]],
+		# @dokos: upstream #65145 lands in stock_entry.py; here it lives in the handler package.
+		# get_available_batches(for_stock_levels=True) now counts disabled batches, so they must be
+		# excluded here or the "expired batches" dialog lists disabled ones.
+		filters=[["expiry_date", "<", nowdate()], ["expiry_date", "is", "set"], ["disabled", "=", 0]],
 		fields=["item", "name as batch_no", "stock_uom"],
 		limit_page_length=0,
 	)
