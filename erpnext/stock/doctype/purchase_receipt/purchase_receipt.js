@@ -312,7 +312,8 @@ erpnext.stock.PurchaseReceiptController = class PurchaseReceiptController extend
 							columns: ["name", "customer", "posting_date"],
 						});
 					},
-					__("Get Items From")
+					// @dokos: same group label as the buttons above, or the button gets its own dropdown
+					__("Get items from")
 				);
 			}
 
