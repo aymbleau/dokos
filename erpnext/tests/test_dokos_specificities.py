@@ -1043,6 +1043,9 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
 - stock_entry.py must not redefine module-level functions of stock_entry_handler/* (the port
   appended upstream's validate_sample_quantity / get_supplied_items tail as a 2nd copy)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
+- stock_entry_handler.serial_batch.get_expired_batches skips disabled batches (upstream #65145
+  filter landed on a re-added stock_entry.py copy in MR !14827)
+                                                                -> HERE (TestDokosStockEntryHandlerNotShadowed)
 - StockEntry (and the other classes of stock_entry.py) define each method once (MR !13443
   re-inserted upstream's class body as a 2nd copy of 64 methods)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
@@ -7213,6 +7216,25 @@ class TestDokosStockEntryHandlerNotShadowed(ERPNextTestSuite):
 				f"{module_name} references undefined global names {undefined} -- a fragment of "
 				"another function was spliced in by a bad three-way merge",
 			)
+
+	def test_expired_batches_leave_out_disabled_batches(self):
+		# discriminator: ft-pr-65235 (MR !14827) put upstream #65145's ["disabled", "=", 0]
+		# filter on a re-added get_expired_batches() in stock_entry.py; the handler copy the
+		# desk calls kept listing disabled batches, which for_stock_levels now counts.
+		from erpnext.stock.doctype.batch.test_batch import make_new_batch
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.serial_batch import (
+			get_expired_batches,
+		)
+
+		item = make_item(properties={"is_stock_item": 1, "has_batch_no": 1}).name
+		batch = make_new_batch(
+			batch_id=frappe.generate_hash("", 8), item_code=item, expiry_date=add_days(nowdate(), -2)
+		).name
+		self.assertIn(batch, get_expired_batches())
+
+		frappe.db.set_value("Batch", batch, "disabled", 1)
+		self.assertNotIn(batch, get_expired_batches() or {})
 
 	def test_stock_entry_does_not_redefine_handler_functions(self):
 		# discriminator: ft-pr-59707 (MR !13035) appended upstream's module-level tail of
