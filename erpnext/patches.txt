@@ -657,3 +657,4 @@ erpnext.patches.v16_0.drop_unfolded_item_search_index
 # @dokos
 erpnext.patches.dokos.v5_0.set_french_default_cost_behavior
 erpnext.patches.dokos.v5_0.ignore_cash_leg_of_internal_transfers
+erpnext.patches.dokos.v5_0.migrate_posting_date_chronology_setting

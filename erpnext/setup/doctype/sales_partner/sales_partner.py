@@ -27,6 +27,9 @@ class SalesPartner(WebsiteGenerator):
 
 	def validate(self):
 		validate_targets(self.get("targets"))
+		# @dokos: a disabled partner must not stay published on the website
+		if self.get("disabled"):
+			self.show_in_website = 0
 		if not self.route:
 			self.route = "partners/" + self.scrub(self.partner_name)
 		super().validate()

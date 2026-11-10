@@ -304,7 +304,8 @@ Stock / product bundle
   editable_bundle_item_rates (-Xtheirs in the port of PR#63323, !14324, swapped in `{}` and
   upstream's undefined set_price_from_children)             -> HERE (TestDokosProductBundle)
 - make_packing_list packs the row-selected product_bundle_name, not the item's first active
-  bundle (-Xtheirs in the port of PR#63185, !14718)         -> HERE (TestDokosProductBundle)
+  bundle (-Xtheirs in the ports of PR#63185, !14718, and
+  PR#65094, !14789)                                         -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
@@ -797,6 +798,7 @@ Forecast providers over existing documents (MR !11735 backported as !11819)
                                                                               -> HERE (TestDokosRecurringPatterns)
 
 Bank reconciliation: multi-currency payment entries (erpnext/accounts/doctype/bank_reconciliation_tool)
+- Journal Entry matches expose unreconciled_amount alongside the party name -> HERE (TestDokosJournalEntryReconciliation)
 - create_payment_entry_and_reconcile() only *resets the rates* (reset_multicurrency_exchange_rates)
   and never re-derives one amount from the other: the /banking modal owns both sides and may send
   non-FX `deductions` (bank charges). Upstream's set_multi_currency_amounts() (PR#59144) belongs to
@@ -1318,6 +1320,11 @@ Master Production Schedule row validation port (upstream PR #64447, MR !14725)
 - get_conversion_factor keeps its typed signature when throw_if_missing is added
   (require_type_annotated_api_methods; the upstream signature is untyped)
                                                          -> HERE (TestDokosPort64447)
+
+Disabled Sales Partner backport (MR !14120 -> !14762)
+- sales_partner.json modified stays newer than v5-dev's, so migrate reloads the Disabled field
+- test_sales_partner keeps the v5-dev tests next to the disabled-partner tests
+                                                         -> HERE (TestDokosSalesPartnerDisabledBackport)
 """
 
 import ast
@@ -10923,6 +10930,24 @@ class TestDokosShippingRuleValidation(ERPNextTestSuite):
 # ---------------------------------------------------------------------------
 
 
+class TestDokosJournalEntryReconciliation(ERPNextTestSuite):
+	"""@dokos: journal matches retain the outstanding amount in their result."""
+
+	def test_journal_entry_query_selects_unreconciled_amount(self):
+		from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+			get_je_matching_query,
+		)
+
+		transaction = frappe._dict(withdrawal=0, unallocated_amount=100, reference_number="ref")
+		query = get_je_matching_query(
+			False, transaction, "2026-01-01", "2026-12-31", False, None, None,
+			frappe._dict(bank_account="Bank"),
+		)
+		sql = str(query).lower().replace('"', "").replace("`", "")
+		self.assertIn("max(tabjournal entry.unreconciled_amount)", sql)
+		self.assertIn("party_name", sql)
+
+
 class TestDokosBankReconciliationMultiCurrency(ERPNextTestSuite):
 	"""@dokos: the reconciliation tool's multi-currency entry points."""
 
@@ -15303,3 +15328,26 @@ class TestDokosSubscriptionRefundedStatus(ERPNextTestSuite):
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 
 		self.assertFalse(hasattr(SalesInvoice, "refresh_subscription_status"))
+
+
+class TestDokosSalesPartnerDisabledBackport(ERPNextTestSuite):
+	"""@dokos: the -Xtheirs backport of the Disabled sales partner (!14762) moved the DocType
+	``modified`` back to the source commit's date and replaced v5-dev's test module."""
+
+	def test_sales_partner_json_modified_not_older_than_v5_dev(self):
+		path = Path(frappe.get_app_path("erpnext", "setup", "doctype", "sales_partner", "sales_partner.json"))
+		meta = json.loads(path.read_text())
+		self.assertIn("disabled", [field["fieldname"] for field in meta["fields"]])
+		# v5-dev was at 2026-11-06 01:16:48 before the port: an older value skips the reload on migrate
+		self.assertGreater(meta["modified"], "2026-11-06 01:16:48.000000")
+
+	def test_sales_partner_tests_keep_v5_dev_cases(self):
+		from erpnext.setup.doctype.sales_partner.test_sales_partner import TestSalesPartner
+
+		for name in (
+			"test_commission_follows_partner_changes",
+			"test_website_list_hides_internal_fields",
+			"test_disabled_partner_is_hidden_from_link_search",
+			"test_disabling_unpublishes_partner",
+		):
+			self.assertTrue(hasattr(TestSalesPartner, name), f"TestSalesPartner.{name} is missing")

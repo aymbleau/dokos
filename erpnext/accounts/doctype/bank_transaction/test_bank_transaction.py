@@ -626,7 +626,7 @@ def add_vouchers(gl_account="_Test Bank - _TC"):
 	pe.insert()
 	pe.submit()
 
-	si = create_sales_invoice(customer="Poore Simon's", qty=1, rate=3900)
+	si = create_sales_invoice(customer="Poore Simon's", qty=1, rate=3900, posting_date=utils.today())
 	pe = get_payment_entry("Sales Invoice", si.name, bank_account=gl_account)
 	pe.reference_no = "Poore Simon's Oct 18"
 	pe.reference_date = "2018-10-28"
