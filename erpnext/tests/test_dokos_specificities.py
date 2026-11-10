@@ -410,6 +410,9 @@ Stock / product bundle
 - transaction.js QI item-selection dialog sends the `selected` rows it bound and skips an empty
   selection (PR #60798 / MR !13413 renamed the binding, left `items: selected`)
   -> HERE (TestDokosStockEntryQualityInspection) + inline // @dokos in public/js/controllers/transaction.js
+- Purchase Receipt "Get items from" buttons share the fork's sentence-case group label (PR #61507
+  / MR !14846 added the Delivery Note button under upstream's "Get Items From" -> second dropdown)
+  -> inline // @dokos in stock/doctype/purchase_receipt/purchase_receipt.js
 - Serial and Batch Bundle follows a name_after_submit voucher's submit rename (db_set link
   never evicts the dynamic-link cache; MR !12249 CI)      -> HERE (TestDokosBundleFollowsSubmitRename)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
