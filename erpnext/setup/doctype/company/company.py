@@ -84,10 +84,12 @@ class Company(NestedSet):
 		default_holiday_list: DF.Link | None
 		default_in_transit_warehouse: DF.Link | None
 		default_income_account: DF.Link | None
+		default_incoming_mode_of_payment: DF.Link | None
 		default_inventory_account: DF.Link | None
 		default_letter_head: DF.Link | None
 		default_letter_head_report: DF.Link | None
 		default_operating_cost_account: DF.Link | None
+		default_outgoing_mode_of_payment: DF.Link | None
 		default_payable_account: DF.Link | None
 		default_provisional_account: DF.Link | None
 		default_receivable_account: DF.Link | None
