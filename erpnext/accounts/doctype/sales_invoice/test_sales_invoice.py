@@ -3520,6 +3520,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 						credit_note.posting_date = "2019-01-01"
 						credit_note.items[0].qty = -returned_qty
 						credit_note.insert().submit()
+						credit_note.reload()  # @dokos
 
 						returned_amount = 50 * returned_qty
 						base_returned_amount = returned_amount * invoice.conversion_rate
@@ -3571,6 +3572,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 							second_credit_note.set_posting_time = 1
 							second_credit_note.posting_date = "2019-01-01"
 							second_credit_note.insert().submit()
+							second_credit_note.reload()  # @dokos
 							self.assertEqual(
 								get_deferred_revenue_returns(invoice)[invoice.items[0].name].amount, 100
 							)
@@ -3650,6 +3652,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 				book_deferred_income_or_expense(invoice.reload(), None, recognition_date)
 				credit_note = make_return_doc("Sales Invoice", invoice.name)
 				credit_note.insert().submit()
+				credit_note.reload()  # @dokos
 				self.assertEqual(
 					frappe.get_all(
 						"GL Entry",
@@ -3714,6 +3717,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 				)
 			self.assertLessEqual(queries.call_count, 5)
 		credit_note.submit()
+		credit_note.reload()  # @dokos
 		self.assertEqual(
 			set(get_deferred_revenue_returns(invoice)), {item.name for item in invoice.items[5:]}
 		)
