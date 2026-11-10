@@ -76,7 +76,11 @@ from erpnext.exceptions import InvalidCurrency
 from erpnext.selling.doctype.party_specific_item.party_specific_item import get_allowed_items_condition
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.stock.doctype.item.item import get_uom_conv_factor
-from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name, make_packing_list
+from erpnext.stock.doctype.packed_item.packed_item import (
+	get_packed_items_of_order_rows,
+	get_product_bundle_name,  # @dokos: row-selected bundle in update_child_qty_rate
+	make_packing_list,
+)
 from erpnext.stock.get_item_details import (
 	NOT_APPLICABLE_TAX,
 	ItemDetailsCtx,
@@ -5806,6 +5810,10 @@ def update_child_qty_rate(
 	validate_parent_status(parent)
 	validate_blanket_order_changes(parent, data)
 
+	packed_items_before_update = {}
+	if parent_doctype == "Sales Order":
+		packed_items_before_update = get_packed_items_of_order_rows({row.name for row in parent.items})
+
 	if parent_doctype == "Quotation":
 		transacted_stock_qty = get_ordered_items(parent.name)
 		_removed_items = validate_and_delete_children(parent, data, transacted_stock_qty)
@@ -5913,7 +5921,7 @@ def update_child_qty_rate(
 	parent.set_total_in_words()
 	parent.validate_party_specific_items()
 	if parent_doctype == "Sales Order" and not parent.is_subcontracted:
-		make_packing_list(parent)
+		make_packing_list(parent, packed_items_before_update)
 		parent.set_gross_profit()
 	elif parent_doctype == "Quotation":
 		make_packing_list(parent)
