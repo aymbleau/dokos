@@ -84327,11 +84327,31 @@ msgstr "Valider les règles de prix"
 msgid "Validate Stock on Save"
 msgstr "Valider le stock à la sauvegarde"
 
-#. Label of the validate_posting_date_chronology_in_sales_invoices (Check)
-#. field in DocType 'Accounts Settings'
+#. Label of the posting_date_chronology_doctypes (Table) field in DocType
+#. 'Accounts Settings'
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
-msgid "Validate posting date chronology in sales invoices"
-msgstr "Valider la chronologie des dates dans les factures de vente"
+msgid "Validate posting date chronology for"
+msgstr "Valider la chronologie des dates de comptabilisation pour"
+
+#. Description of the posting_date_chronology_doctypes (Table) field in DocType
+#. 'Accounts Settings'
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Each new document must have a posting date on or after the last document of its naming series. Sales Invoices that break this order are refused. The other documents show a warning and are saved."
+msgstr "Chaque nouveau document doit avoir une date de comptabilisation égale ou postérieure à celle du dernier document de sa série de numérotation. Les factures de vente qui ne respectent pas cet ordre sont refusées. Les autres documents affichent un avertissement et sont enregistrés."
+
+#. Name of a DocType
+#: erpnext/accounts/doctype/posting_date_chronology_document/posting_date_chronology_document.json
+msgid "Posting Date Chronology Document"
+msgstr "Document soumis à la chronologie des dates"
+
+#: erpnext/utilities/transaction_base.py
+msgid "Posting Date Chronology"
+msgstr "Chronologie des dates de comptabilisation"
+
+#: erpnext/utilities/transaction_base.py
+#, python-brace-format
+msgid "The posting date is before the posting date of {0} ({1}), the last {2} of naming series {3}."
+msgstr "La date de comptabilisation est antérieure à celle de {0} ({1}), dernier document de type {2} de la série de numérotation {3}."
 
 #. Label of the validate_selling_price (Check) field in DocType 'Selling
 #. Settings'

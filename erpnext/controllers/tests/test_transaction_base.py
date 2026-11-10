@@ -1,4 +1,7 @@
+from unittest.mock import patch  # @dokos
+
 import frappe
+from frappe.utils import add_days, today  # @dokos
 
 from erpnext.tests.utils import ERPNextTestSuite
 
@@ -92,3 +95,80 @@ class TestUtils(ERPNextTestSuite):
 		doc.reset_default_field_value("to_warehouse", "items", "t_warehouse")
 		self.assertEqual(doc.from_warehouse, None)
 		self.assertEqual(doc.to_warehouse, "Warehouse 2")
+
+
+# @dokos
+class TestPostingDateChronology(ERPNextTestSuite):
+	def chronology_for(self, *doctypes):
+		return patch(
+			"erpnext.utilities.transaction_base.get_posting_date_chronology_doctypes",
+			return_value=list(doctypes),
+		)
+
+	def warnings(self):
+		return [
+			message
+			for message in frappe.get_message_log()
+			if message.get("title") == "Posting Date Chronology"
+		]
+
+	def make_payment_entry(self, posting_date):
+		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
+
+		payment_entry = create_payment_entry(paid_amount=10)
+		payment_entry.posting_date = posting_date
+		payment_entry.reference_date = posting_date
+		return payment_entry.save().submit()
+
+	def make_purchase_invoice(self, posting_date):
+		from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+
+		invoice = make_purchase_invoice(do_not_save=True, rate=10)
+		invoice.set_posting_time = 1
+		invoice.posting_date = posting_date
+		invoice.bill_date = None
+		invoice.due_date = None
+		invoice.payment_schedule = []
+		return invoice.save().submit()
+
+	def test_payment_entry_out_of_order_is_saved_with_a_warning(self):
+		with self.chronology_for("Payment Entry"):
+			self.make_payment_entry(today())
+			frappe.clear_messages()
+			late = self.make_payment_entry(add_days(today(), -1))
+
+		self.assertTrue(late.name)
+		self.assertTrue(self.warnings())
+
+	def test_payment_entry_on_the_same_date_is_accepted(self):
+		with self.chronology_for("Payment Entry"):
+			self.make_payment_entry(today())
+			frappe.clear_messages()
+			self.make_payment_entry(today())
+
+		self.assertEqual(self.warnings(), [])
+
+	def test_purchase_invoice_out_of_order_is_saved_with_a_warning(self):
+		with self.chronology_for("Purchase Invoice"):
+			self.make_purchase_invoice(today())
+			frappe.clear_messages()
+			late = self.make_purchase_invoice(add_days(today(), -1))
+
+		self.assertTrue(late.name)
+		self.assertTrue(self.warnings())
+
+	def test_sales_invoice_out_of_order_is_refused(self):
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		with self.chronology_for("Sales Invoice"):
+			create_sales_invoice(posting_date=today())
+			late = create_sales_invoice(posting_date=add_days(today(), -1), do_not_save=True)
+			self.assertRaises(frappe.ValidationError, late.save)
+
+	def test_document_types_not_selected_are_not_checked(self):
+		with self.chronology_for("Sales Invoice"):
+			self.make_payment_entry(today())
+			frappe.clear_messages()
+			self.make_payment_entry(add_days(today(), -1))
+
+		self.assertEqual(self.warnings(), [])

@@ -6,7 +6,16 @@ import datetime
 import frappe
 import frappe.share
 from frappe import _
-from frappe.utils import cint, flt, format_datetime, get_datetime, get_time, now_datetime
+from frappe.utils import (
+	cint,
+	flt,
+	format_date,  # @dokos
+	format_datetime,
+	get_datetime,
+	get_time,
+	getdate,  # @dokos
+	now_datetime,
+)
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
@@ -16,6 +25,17 @@ from erpnext.stock.utils import _get_incoming_rate
 
 class UOMMustBeIntegerError(frappe.ValidationError):
 	pass
+
+
+# @dokos: Sales Invoices out of order are refused; other document types only get a warning
+BLOCKING_CHRONOLOGY_DOCTYPES = ("Sales Invoice",)
+
+
+# @dokos
+def get_posting_date_chronology_doctypes() -> list[str]:
+	"""Document types whose posting date must follow the last one of the same naming series."""
+	settings = frappe.get_cached_doc("Accounts Settings")
+	return [row.document_type for row in settings.get("posting_date_chronology_doctypes") or []]
 
 
 class TransactionBase(StatusUpdater):
@@ -42,31 +62,62 @@ class TransactionBase(StatusUpdater):
 			except ValueError:
 				frappe.throw(_("Invalid Posting Time"))
 
+	# @dokos: posting date chronology per naming series, set per document type in Accounts Settings
 	def validate_posting_datetime_chronology(self):
-		if not frappe.flags.in_import and cint(
-			frappe.get_cached_value(
-				"Accounts Settings", "Accounts Settings", "validate_posting_date_chronology_in_sales_invoices"
-			)
-		):
-			previous_invoice = frappe.get_all(
-				"Sales Invoice",
-				filters={"naming_series": self.naming_series},
-				fields=["name", "posting_date", "posting_time"],
-				order_by="name desc",
-				limit=1,
-			)
+		if frappe.flags.in_import or not self.get("naming_series") or not self.posting_date:
+			return
 
-			if previous_invoice:
-				previous_posting_datetime = datetime.datetime.combine(
-					previous_invoice[0].posting_date, get_time(previous_invoice[0].posting_time)
-				)
-				current_invoice_datetime = get_datetime(self.posting_date + " " + self.posting_time)
-				if previous_posting_datetime >= current_invoice_datetime:
-					frappe.throw(
-						_("Please select a posting date and time after {0}").format(
-							format_datetime(previous_posting_datetime)
-						)
-					)
+		if self.doctype not in get_posting_date_chronology_doctypes():
+			return
+
+		has_time = self.meta.has_field("posting_time")
+		previous = frappe.get_all(
+			self.doctype,
+			# drafts have a temporary name: only submitted or cancelled documents hold a number
+			filters={
+				"naming_series": self.naming_series,
+				"docstatus": ("in", (1, 2)),
+				"name": ("!=", self.name or ""),
+			},
+			fields=["name", "posting_date", "posting_time"] if has_time else ["name", "posting_date"],
+			order_by="name desc",
+			limit=1,
+		)
+		if not previous:
+			return
+
+		previous = previous[0]
+		if has_time:
+			previous_posting = datetime.datetime.combine(
+				getdate(previous.posting_date), get_time(previous.posting_time or "00:00:00")
+			)
+			current_posting = get_datetime(f"{getdate(self.posting_date)} {self.posting_time or '00:00:00'}")
+			# same date and time is refused: two documents must not share a timestamp
+			out_of_order = previous_posting >= current_posting
+			formatted_previous = format_datetime(previous_posting)
+		else:
+			# documents without a posting time may share the same date
+			out_of_order = getdate(previous.posting_date) > getdate(self.posting_date)
+			formatted_previous = format_date(previous.posting_date)
+
+		if not out_of_order:
+			return
+
+		if self.doctype in BLOCKING_CHRONOLOGY_DOCTYPES:
+			frappe.throw(_("Please select a posting date and time after {0}").format(formatted_previous))
+
+		frappe.msgprint(
+			_(
+				"The posting date is before the posting date of {0} ({1}), the last {2} of naming series {3}."
+			).format(
+				frappe.bold(previous.name),
+				formatted_previous,
+				_(self.doctype),
+				frappe.bold(self.naming_series),
+			),
+			title=_("Posting Date Chronology"),
+			indicator="orange",
+		)
 
 	def validate_uom_is_integer(self, uom_field, qty_fields, child_dt=None):
 		validate_uom_is_integer(self, uom_field, qty_fields, child_dt)

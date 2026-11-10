@@ -10,7 +10,7 @@
   "invoice_and_billing_tab",
   "mandatory_accounting_journal",
   "force_unique_journal_in_transaction",
-  "validate_posting_date_chronology_in_sales_invoices",
+  "posting_date_chronology_doctypes",
   "column_break_3",
   "enable_features_section",
   "unlink_payment_on_cancellation_of_invoice",
@@ -399,10 +399,11 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "0",
-   "fieldname": "validate_posting_date_chronology_in_sales_invoices",
-   "fieldtype": "Check",
-   "label": "Validate posting date chronology in sales invoices"
+   "description": "Each new document must have a posting date on or after the last document of its naming series. Sales Invoices that break this order are refused. The other documents show a warning and are saved.",
+   "fieldname": "posting_date_chronology_doctypes",
+   "fieldtype": "Table",
+   "label": "Validate posting date chronology for",
+   "options": "Posting Date Chronology Document"
   },
   {
    "fieldname": "tab_break_dpet",
@@ -839,7 +840,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-29 23:00:00.000000",
+ "modified": "2026-11-09 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",
