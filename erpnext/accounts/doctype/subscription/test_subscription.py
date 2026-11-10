@@ -1564,6 +1564,81 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.reload()
 		self.assertIn(subscription.status, ("Unpaid", "Payable"))
 
+	# @dokos: dokos/dokos#631 -- subscriptions entered after the fact
+	def create_retroactive_subscription(self, **kwargs) -> Subscription:
+		return create_subscription(  # type: ignore[return-value]
+			**{
+				"start": add_days(add_months(today(), -2), -5),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": 1,
+				**kwargs,
+			}
+		)
+
+	def test_skipped_started_periods_are_not_ordered(self):
+		subscription = self.create_retroactive_subscription(skip_started_periods=1)
+		first = getdate(subscription.first_invoiced_period_start)
+		self.assertGreater(first, getdate(today()))
+		self.assertLessEqual(first, getdate(add_months(today(), 1)))
+
+		# the scheduler walks through the started periods one run at a time
+		for _i in range(4):
+			subscription.process()
+			subscription.reload()
+		self.assertFalse(frappe.db.exists("Sales Order", {"subscription": subscription.name}))
+		self.assertFalse(frappe.db.exists("Sales Invoice", {"subscription": subscription.name}))
+		self.assertEqual(getdate(subscription.get_next_invoice_date()), first)
+
+		frappe.flags.current_date = first
+		subscription.process()
+		orders = frappe.get_all(
+			"Sales Order", filters={"subscription": subscription.name}, fields=["from_date"]
+		)
+		self.assertEqual(len(orders), 1)
+		self.assertEqual(getdate(orders[0].from_date), first)
+
+	def test_skipped_started_period_is_not_billed_at_its_end(self):
+		subscription = self.create_retroactive_subscription(
+			skip_started_periods=1, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
+		)
+		first = getdate(subscription.first_invoiced_period_start)
+		for _i in range(4):
+			subscription.process()
+			subscription.reload()
+
+		# the period under way ends: it was left to the user
+		frappe.flags.current_date = first
+		subscription.process()
+		subscription.reload()
+		self.assertFalse(frappe.db.exists("Sales Order", {"subscription": subscription.name}))
+
+		# the first invoiced period ends: it is billed
+		frappe.flags.current_date = add_days(subscription.current_invoice_end, 1)
+		subscription.process()
+		orders = frappe.get_all(
+			"Sales Order", filters={"subscription": subscription.name}, fields=["from_date"]
+		)
+		self.assertEqual([getdate(order.from_date) for order in orders], [first])
+
+	def test_first_invoiced_period_is_kept_on_later_saves(self):
+		subscription = self.create_retroactive_subscription(skip_started_periods=1)
+		first = subscription.first_invoiced_period_start
+
+		frappe.flags.current_date = add_days(first, 3)
+		subscription.reload()
+		subscription.save()
+		self.assertEqual(getdate(subscription.first_invoiced_period_start), getdate(first))
+
+	def test_started_periods_are_billed_by_default_with_a_warning(self):
+		frappe.clear_messages()
+		subscription = self.create_retroactive_subscription()
+		self.assertFalse(subscription.first_invoiced_period_start)
+		self.assertTrue(any("start date is in the past" in str(message) for message in frappe.message_log))
+
+		subscription.process()
+		self.assertTrue(frappe.db.exists("Sales Order", {"subscription": subscription.name}))
+
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
 		# includes taxes, so neither gives the actual recurring revenue. `net_total` is the
@@ -1754,6 +1829,7 @@ def create_subscription(*args, **kwargs):
 
 	subscription.generate_invoice_before_payment = kwargs.get("generate_invoice_before_payment")
 	subscription.generate_invoice_at_period_start = kwargs.get("generate_invoice_at_period_start")
+	subscription.skip_started_periods = kwargs.get("skip_started_periods")  # @dokos
 
 	subscription.append(
 		"plans",
