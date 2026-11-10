@@ -277,6 +277,7 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 		if not sales_order:
 			invoice = frappe.new_doc("Sales Invoice")
 			invoice.flags.ignore_permissions = True
+			invoice.posting_date = nowdate()
 			invoice = self.set_subscription_invoicing_details(invoice)
 
 		else:
@@ -312,6 +313,8 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			# Hack to avoid mandatory sales orders and delivery notes
 			invoice.so_dn_required = lambda: None
 			invoice.update_stock = True
+			# Keep the date used to calculate payment terms during validation.
+			invoice.set_posting_time = 1
 			invoice._action = "save"
 			invoice.run_method("validate")
 			return frappe._dict(net_total=invoice.net_total, grand_total=invoice.grand_total)
