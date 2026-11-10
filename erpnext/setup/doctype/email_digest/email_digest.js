@@ -31,6 +31,33 @@ frappe.ui.form.on("Email Digest", {
 					frappe.show_alert({ message: __("Message Sent"), indicator: "green" });
 				});
 			});
+
+			// @dokos: replace the digest with a scheduled notification written by AI
+			frm.add_custom_button(__("Convert to AI notification"), () => {
+				frappe.prompt(
+					{
+						fieldname: "run_as",
+						fieldtype: "Link",
+						options: "User",
+						label: __("Run As"),
+						description: __("The data is read with the permissions of this user"),
+						default: frappe.session.user === "Administrator" ? null : frappe.session.user,
+						reqd: 1,
+					},
+					({ run_as }) =>
+						frappe
+							.xcall(
+								"erpnext.setup.doctype.email_digest.ai_notification.make_ai_notification",
+								{
+									email_digest: frm.doc.name,
+									run_as,
+								}
+							)
+							.then((name) => frappe.set_route("Form", "Notification", name)),
+					__("Convert to AI notification"),
+					__("Create")
+				);
+			});
 		}
 	},
 });
