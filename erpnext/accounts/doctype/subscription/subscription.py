@@ -99,6 +99,7 @@ class Subscription(Document):
 			"Draft invoices",
 			"Cancelled and billable",
 			"Pending",
+			"Refunded",  # @dokos
 		]
 		submit_invoice: DF.Check
 		subscription_state: DF.JSON | None
