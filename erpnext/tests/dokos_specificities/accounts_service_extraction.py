@@ -66,15 +66,49 @@ class TestDokosAccountsServiceExtraction(ERPNextTestSuite):
 	"""@dokos behaviours the Sales Invoice / Purchase Invoice extraction dropped."""
 
 	def test_down_payment_invoice_is_never_deferred(self):
-		"""A down payment is recognised immediately, so it must bypass the deferred-revenue
-		account. Assert on the income_account expression itself -- the method mentions
-		is_down_payment_invoice further down (party stamping), which would make a bare
-		substring check pass even with the clause dropped."""
+		"""@dokos: a down-payment invoice books its income at once, even on an item with
+		deferred revenue. The PR #64259 port moved the income account choice into
+		get_item_income_account and dropped the down-payment test, so the income went to
+		the deferred revenue account."""
 		from erpnext.accounts.doctype.sales_invoice.services.gl_composer import SalesInvoiceGLComposer
 
-		src = inspect.getsource(SalesInvoiceGLComposer._append_item_income_gl_entry)
-		expression = src[src.index("income_account = (") : src.index("else item.deferred_revenue_account")]
-		self.assertIn("is_down_payment_invoice", expression)
+		item = frappe._dict(
+			name="_fake-row",
+			income_account="_Test Income",
+			deferred_revenue_account="_Test Deferred",
+			enable_deferred_revenue=1,
+			cost_center=None,
+			project=None,
+			precision=lambda _f: 2,
+		)
+
+		class _FakeTaxService:
+			def get_amount_and_base_amount(self, item, enable_discount_accounting):
+				return 100.0, 100.0
+
+		def _income_account(is_down_payment):
+			doc = frappe._dict(
+				doctype="Sales Invoice",
+				customer="_Test Customer",
+				is_return=0,
+				return_against=None,
+				is_down_payment_invoice=is_down_payment,
+			)
+			composer = SalesInvoiceGLComposer(doc)
+			gl_entries = []
+			with (
+				patch.object(composer, "get_gl_dict", side_effect=lambda gl, *a, **k: frappe._dict(gl)),
+				patch.object(composer, "_get_item_remarks", return_value=None),
+				patch(
+					"erpnext.accounts.doctype.sales_invoice.services.gl_composer.get_account_currency",
+					return_value="EUR",
+				),
+			):
+				composer._append_item_income_gl_entry(item, gl_entries, _FakeTaxService(), False)
+			return gl_entries[0].account
+
+		self.assertEqual(_income_account(1), "_Test Income")
+		self.assertEqual(_income_account(0), "_Test Deferred")
 
 	def test_common_party_advance_uses_the_tax_category_party_account(self):
 		from erpnext.accounts.services import advances
