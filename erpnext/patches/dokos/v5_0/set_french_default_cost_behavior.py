@@ -3,8 +3,9 @@
 
 """@dokos: give the expense ledgers of French companies the cost behavior of the French chart.
 
-Purchases and stock variations (601 to 607) and subcontracting (611) are variable costs, the
-other class 6 accounts are fixed costs, as in the chart a new company gets. Only ledgers without
+Purchases and stock variations (601 to 607), incidental purchase costs (608), discounts obtained
+on purchases (609) and subcontracting (611) are variable costs, the other class 6 accounts are
+fixed costs, as in the chart a new company gets. Only ledgers without
 a cost behavior are set: a value the user chose is never changed. It is idempotent.
 """
 
