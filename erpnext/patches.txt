@@ -654,6 +654,7 @@ erpnext.patches.v16_0.update_operation_status_for_upstream_process_loss
 erpnext.patches.v16_0.drop_item_code_warehouse_posting_datetime_index_from_sabb
 erpnext.patches.v16_0.restore_auto_reconciliation_job
 erpnext.patches.v16_0.drop_unfolded_item_search_index #2026-11-09
+erpnext.patches.v16_0.round_open_job_card_required_qty
 # @dokos
 erpnext.patches.dokos.v5_0.set_french_default_cost_behavior
 erpnext.patches.dokos.v5_0.ignore_cash_leg_of_internal_transfers
