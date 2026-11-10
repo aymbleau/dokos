@@ -13,7 +13,8 @@ def execute():
 		"doctype": "Accounts Settings",
 		"field": "validate_posting_date_chronology_in_sales_invoices",
 	}
-	enabled = cint(frappe.db.get_value("Singles", old_field, "value"))
+	# Singles has no creation column: the default order_by would fail
+	enabled = cint(frappe.db.get_value("Singles", old_field, "value", order_by=None))
 	frappe.db.delete("Singles", old_field)
 	if not enabled:
 		return
