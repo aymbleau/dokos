@@ -395,33 +395,42 @@ class SalesInvoiceGLComposer(BaseGLComposer):
 
 	def _append_item_income_gl_entry(self, item, gl_entries, tax_service, enable_discount_accounting) -> None:
 		doc = self.doc
-		income_account = self.get_item_income_account(item)
+		income_account = (
+			# @dokos: a down-payment invoice is recognised at once, never deferred
+			item.income_account
+			if doc.get("is_down_payment_invoice")  # @dokos
+			else self.get_item_income_account(item)
+		)
 
 		amount, base_amount = tax_service.get_amount_and_base_amount(item, enable_discount_accounting)
 
 		account_currency = get_account_currency(income_account)
-		gl_entries.append(
-			self.get_gl_dict(
-				{
-					"account": income_account,
-					"voucher_detail_no": item.name
-					if doc.is_return and item.enable_deferred_revenue
-					else None,
-					"against": doc.customer,
-					"credit": flt(base_amount, item.precision("base_net_amount")),
-					"credit_in_account_currency": self._get_amount_in_account_currency(
-						account_currency,
-						flt(base_amount, item.precision("base_net_amount")),
-						flt(amount, item.precision("net_amount")),
-					),
-					"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
-					"cost_center": item.cost_center,
-					"project": item.project or doc.project,
-				},
-				account_currency,
-				item=item,
-			)
+		gl_dict = self.get_gl_dict(
+			{
+				"account": income_account,
+				"voucher_detail_no": item.name if doc.is_return and item.enable_deferred_revenue else None,
+				"against": doc.customer,
+				"credit": flt(base_amount, item.precision("base_net_amount")),
+				"credit_in_account_currency": self._get_amount_in_account_currency(
+					account_currency,
+					flt(base_amount, item.precision("base_net_amount")),
+					flt(amount, item.precision("net_amount")),
+				),
+				"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
+				"cost_center": item.cost_center,
+				"project": item.project or doc.project,
+				"remarks": self._get_item_remarks(item),  # @dokos
+			},
+			account_currency,
+			item=item,
 		)
+
+		# @dokos: down payment invoices book income on a receivable account,
+		# which requires a party on the GL entry.
+		if doc.get("is_down_payment_invoice") or DownPaymentService(doc).is_down_payment_return():
+			gl_dict.update({"party_type": "Customer", "party": doc.customer})
+
+		gl_entries.append(gl_dict)
 
 	def get_item_income_account(self, item):
 		if not item.enable_deferred_revenue:
