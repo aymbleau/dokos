@@ -114,8 +114,9 @@ _SHARED = {code: paths for code, paths in RUBRICS.items() if "pcg" in paths and 
 
 
 #: Expense accounts that change with sales, by their first three digits: purchases and stock
-#: variations (601 to 607) and subcontracting (611). The other class 6 accounts are fixed costs.
-VARIABLE_COST_PREFIXES = ("601", "602", "603", "604", "605", "606", "607", "611")
+#: variations (601 to 607), incidental purchase costs (608), discounts obtained on purchases (609)
+#: and subcontracting (611). The other class 6 accounts are fixed costs.
+VARIABLE_COST_PREFIXES = ("601", "602", "603", "604", "605", "606", "607", "608", "609", "611")
 
 
 def default_cost_behavior(account_number: str | None) -> str | None:
