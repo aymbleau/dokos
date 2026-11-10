@@ -401,10 +401,15 @@ Other
   payment_request.make_status_as_completed (payment_request.js) stay  -> HERE (TestDokosPort63289)
 - make_payment_order from a Payment Request / Payment Entry keeps "status" in field_no_map:
   the dokos Payment Order has its own status (same port)        -> HERE (TestDokosPort63289)
-- #62474 port (dokos!14343, -Xtheirs): the portal customer who owns the order (is_portal_payer,
+- #62474 port (dokos!14343, -Xtheirs): the portal customer who owns the order (get_portal_payment_args,
   not the client-sent order_type) still submits its request and supersedes the open one, now
   that upstream checks submit/cancel rights; the dokos set_as_paid(reference_no) stays whitelisted and
   on_payment_authorized books a payment once                         -> HERE (TestDokosPort63290)
+- #64260 port (dokos!14843, -Xtheirs): find_party_account keeps the tax_category lookup,
+  check_account_permission keeps the ignore_account_permission/ignore_permissions escape,
+  get_portal_payment_args keeps return_doc (webshop checkout) and loyalty_points
+  ("Pay Remaining"); only website users take the portal gate, desk users
+  sending "Shopping Cart" keep their own rights                       -> HERE (TestDokosPort64260)
 - Regional override resolution (France)                     -> tests/test_regional.py
 - refresh_scorecards enqueues the make_all_scorecards method -> HERE (TestDokosSupplierScorecardRefresh)
   (re-clobbered by PR #59935 "stop exposing make_all_scorecards": its not-whitelisted test
@@ -14693,7 +14698,7 @@ class TestDokosPort62519(ERPNextTestSuite):
 
 	def test_order_page_pay_button_shown_to_portal_customers(self):
 		# The #63232 port gated the button on Payment Request create permission, which portal
-		# customers never have: they pay through the Shopping Cart flow (is_portal_payer).
+		# customers never have: they pay through the Shopping Cart flow (get_portal_payment_args).
 		from erpnext.templates.pages import order
 
 		doc = frappe._dict(doctype="Sales Order", name="SO-GUARD", docstatus=1)
@@ -14894,12 +14899,12 @@ class TestDokosPort63290(ERPNextTestSuite):
 
 	def test_shopping_cart_order_type_alone_grants_nothing(self):
 		"""A portal user who does not own the order cannot submit or cancel through "Shopping Cart"."""
-		from erpnext.accounts.doctype.payment_request.payment_request import is_portal_payer
+		from erpnext.accounts.doctype.payment_request.payment_request import get_portal_payment_args
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
 		so = make_sales_order(do_not_submit=True)
 		with self.set_user(self._portal_user()):
-			self.assertFalse(is_portal_payer(so))
+			self.assertRaises(frappe.PermissionError, get_portal_payment_args, so.doctype, so.name, 1)
 
 	def test_dokos_set_as_paid_kept(self):
 		import inspect
@@ -14908,6 +14913,71 @@ class TestDokosPort63290(ERPNextTestSuite):
 
 		self.assertIn(PaymentRequest.set_as_paid, frappe.whitelisted)
 		self.assertIn("reference_no", inspect.signature(PaymentRequest.set_as_paid).parameters)
+
+
+class TestDokosPort64260(ERPNextTestSuite):
+	"""@dokos: upstream #64260 (MR !14843, -Xtheirs) split get_party_account and moved the portal
+	check to get_portal_payment_args; the port dropped fork behaviour around both."""
+
+	def test_party_account_lookup_keeps_tax_category(self):
+		# the port left find_party_account reading an undefined tax_category (NameError)
+		from erpnext.accounts import party
+
+		with (
+			patch.object(
+				party, "get_party_account_from_tax_category", return_value="TAX-CAT-ACC"
+			) as from_tax_category,
+			patch.object(party, "get_party_gle_currency", return_value=None),
+		):
+			self.assertEqual(
+				party.find_party_account("Customer", "_Test Customer", "_Test Company", "TC-1"),
+				"TAX-CAT-ACC",
+			)
+		from_tax_category.assert_any_call("Customer", "_Test Company", "TC-1")
+
+	def test_account_permission_honours_privileged_flags(self):
+		# gateway webhooks confirm payments as Guest with ignore_account_permission set
+		from erpnext.accounts.party import check_account_permission
+
+		with (
+			patch("frappe.has_permission", return_value=False),
+			patch.dict(frappe.flags, {"ignore_account_permission": True}),
+		):
+			check_account_permission("Debtors - _TC")
+
+	def test_desk_user_sending_shopping_cart_keeps_own_rights(self):
+		# has_website_permission falls back to desk read on dokos: the portal waivers on
+		# create/submit/cancel must stay with website users
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		with (
+			patch.object(payment_request, "is_website_user", return_value=False),
+			patch.object(payment_request, "get_portal_payment_args") as portal_args,
+			patch("frappe.has_permission", side_effect=frappe.PermissionError),
+		):
+			self.assertRaises(
+				frappe.PermissionError,
+				payment_request._make_payment_request,
+				dt="Sales Order",
+				dn="SO-1",
+				order_type="Shopping Cart",
+			)
+		portal_args.assert_not_called()
+
+	def test_portal_payment_keeps_server_side_and_loyalty_args(self):
+		# webshop's checkout passes return_doc=1 and reads the URL itself; its "Pay Remaining"
+		# link redeems loyalty points. Upstream drops both.
+		from erpnext.accounts.doctype.payment_request import payment_request
+
+		ref_doc = frappe._dict(docstatus=1)
+		with (
+			patch("frappe.db.exists", return_value=True),
+			patch("frappe.get_doc", return_value=ref_doc),
+			patch("erpnext.controllers.website_list_for_contact.has_website_permission", return_value=True),
+		):
+			args = payment_request.get_portal_payment_args("Sales Order", "SO-1", 1, 1, 30)
+
+		self.assertEqual((args.return_doc, args.loyalty_points), (1, 30))
 
 
 class TestDokosAccountRename(FrappeTestCase):

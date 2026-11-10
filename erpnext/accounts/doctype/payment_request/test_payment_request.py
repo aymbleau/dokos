@@ -113,6 +113,86 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self._get_payment_gateway_controller = _get_payment_gateway_controller.start()
 		self.addCleanup(_get_payment_gateway_controller.stop)
 
+	def test_portal_customer_payment_permissions(self):
+		from frappe.handler import execute_cmd
+		from frappe.utils import set_request
+
+		order = make_sales_order()
+		user = "payment-portal-customer@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": user,
+					"first_name": "Portal Customer",
+					"user_type": "Website User",
+					"send_welcome_email": 0,
+				}
+			).insert(ignore_permissions=True)
+		link_portal_user_to_customer(user, order.customer)  # @dokos
+		cmd = "erpnext.accounts.doctype.payment_request.payment_request.make_payment_request"
+		# @dokos: del, not None: Dodock's router reads frappe.local.request when it is set
+		self.addCleanup(lambda: hasattr(frappe.local, "request") and delattr(frappe.local, "request"))
+		self.addCleanup(setattr, frappe.local, "response", frappe._dict())
+
+		with self.set_user(user):
+			self.assertFalse(frappe.has_permission("Payment Request", "create"))
+			self.assertFalse(order.has_permission("read"))
+			for method in ("GET", "POST"):
+				set_request(method=method, path=f"/api/method/{cmd}")
+				frappe.local.form_dict = frappe._dict(
+					dt="Sales Order",
+					dn=order.name,
+					submit_doc="1",
+					order_type="Shopping Cart",
+					grand_total=1,
+					recipient_id="another-customer@example.com",
+					party="_Test Customer 1",
+					payment_gateway_account="_Test Gateway - USD - _TC",
+					ref_doc={"doctype": "Sales Order", "name": "other-order"},
+				)
+				if method == "GET":
+					self.assertRaises(frappe.PermissionError, execute_cmd, cmd)
+				else:
+					execute_cmd(cmd)
+
+		self.assertEqual(frappe.local.response.get("type"), "redirect")
+		self.assertEqual(frappe.local.response.get("location"), PAYMENT_URL)
+		request = frappe.get_doc("Payment Request", {"reference_name": order.name})
+		self.assertEqual(request.docstatus, 1)
+		self.assertEqual(request.grand_total, order.grand_total)
+		self.assertEqual(request.party, order.customer)
+		# @dokos: get_default_recipient sends the link to the paying portal user, not the
+		# staff member who owns the order
+		self.assertEqual(request.email_to, user)
+		self.assertEqual(request.currency, order.currency)
+		self.assertTrue(request.make_sales_invoice)
+		self.assertNotEqual(request.payment_gateway_account, "_Test Gateway - USD - _TC")
+
+		cancelled_order = make_sales_order()
+		cancelled_order.cancel()
+		for payer, reference in (
+			(user, make_sales_order(customer="_Test Customer 1")),
+			(user, make_sales_order(do_not_submit=True)),
+			(user, cancelled_order),
+			(user, create_purchase_order()),
+			("Guest", order),
+		):
+			with self.subTest(payer=payer, reference=reference.name), self.set_user(payer):
+				self.assertRaises(
+					frappe.PermissionError,
+					make_payment_request,
+					dt=reference.doctype,
+					dn=reference.name,
+					order_type="Shopping Cart",
+					submit_doc=1,
+				)
+
+		with self.set_user(user):
+			self.assertRaises(frappe.PermissionError, make_payment_request, dt=order.doctype, dn=order.name)
+		request.cancel()
+		order.reload().cancel()
+
 	def test_request_payment_flow_creates_and_submits(self):
 		# @dokos: the "Request Payment" drawer one-step flow (create + submit + email).
 		si = create_sales_invoice()
