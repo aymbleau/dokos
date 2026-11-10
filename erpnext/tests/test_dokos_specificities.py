@@ -304,7 +304,8 @@ Stock / product bundle
   editable_bundle_item_rates (-Xtheirs in the port of PR#63323, !14324, swapped in `{}` and
   upstream's undefined set_price_from_children)             -> HERE (TestDokosProductBundle)
 - make_packing_list packs the row-selected product_bundle_name, not the item's first active
-  bundle (-Xtheirs in the port of PR#63185, !14718)         -> HERE (TestDokosProductBundle)
+  bundle (-Xtheirs in the ports of PR#63185, !14718, and
+  PR#65094, !14789)                                         -> HERE (TestDokosProductBundle)
 - POS product-bundle stock availability validation          -> pos_invoice/test_pos_invoice.py
 - pick_list bundle qty keyed by (item_code, bundle_name)    -> pick_list/test_pick_list.py
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
