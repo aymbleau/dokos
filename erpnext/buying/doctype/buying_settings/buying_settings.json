@@ -32,6 +32,7 @@
   "allow_negative_rates_for_items",
   "set_valuation_rate_for_rejected_materials",
   "disable_last_purchase_rate",
+  "show_pay_button",
   "show_amount_with_tax_in_linked_transactions",
   "purchase_invoice_settings_section",
   "bill_for_rejected_quantity_in_purchase_invoice",

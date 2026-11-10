@@ -96189,6 +96189,7 @@ msgstr "La période du {0} au {1} est déjà facturée. Un avoir brouillon sera 
 #: erpnext/accounts/doctype/subscription/subscription.js
 msgid "The period from {0} to {1} is already ordered. The order will be lowered to the days up to the cancellation date and its payment request issued again."
 msgstr "La période du {0} au {1} est déjà commandée. La commande sera réduite aux jours allant jusqu'à la date d'annulation et sa demande de paiement sera émise à nouveau."
+
 #. Label of the show_amount_with_tax_in_linked_transactions (Check) field in DocType 'Buying Settings'
 #. Label of the show_amount_with_tax_in_linked_transactions (Check) field in DocType 'Selling Settings'
 #: erpnext/buying/doctype/buying_settings/buying_settings.json

@@ -41,6 +41,7 @@ class BuyingSettings(Document):
 		role_to_override_stop_action: DF.Link | None
 		set_landed_cost_based_on_purchase_invoice_rate: DF.Check
 		set_valuation_rate_for_rejected_materials: DF.Check
+		show_pay_button: DF.Check
 		show_amount_with_tax_in_linked_transactions: DF.Check
 		supp_master_name: DF.Literal["Supplier Name", "Naming Series", "Auto Name"]
 		supplier_group: DF.Link | None

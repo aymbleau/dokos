@@ -1350,6 +1350,7 @@ Setup wizard French company identifiers (dokos MR !14126, backport MR !14765)
                                     -> HERE (TestDokosSetupWizardCompanyIdentifiers)
 - the VAT Number field is shown, optional, for France
                                     -> inline // @dokos in public/js/setup_wizard.js
+
 Linked transaction amounts incl. taxes backport (MR !14165, backport MR !14769)
 - Buying Settings field_order keeps show_pay_button: the -Xtheirs port swapped it for the new
   show_amount_with_tax_in_linked_transactions field, so the portal pay-button check fell out
@@ -15670,6 +15671,8 @@ class TestDokosSetupWizardCompanyIdentifiers(ERPNextTestSuite):
 		company = next(r for r in make_records.call_args.args[0] if r["doctype"] == "Company")
 		self.assertEqual(company["siren_number"], "552100554")
 		self.assertEqual(company["tax_id"], "FR40552100554")
+
+
 class TestDokosPort14165(ERPNextTestSuite):
 	"""@dokos: fork content kept through the v5-dev backport of MR !14165 (MR !14769)."""
 
