@@ -32,6 +32,8 @@ Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUna
 Payment Entry: clear stale company bank account when ledger account has no match -> inline // @dokos in accounts/doctype/payment_entry/payment_entry.js
 Sales Invoice: warn before cancelling a sent (non-return) invoice; the #14123 port (-Xtheirs) replaced the
   Customize Form "hidden" handling of update_stock (#57818) with it -> HERE (TestDokosSalesInvoiceCancelWarning)
+  fr.po keeps the "Go back" (Cancel warning) translation: it sits at the file tail, which
+  ports appending new msgids overwrite (!14795)       -> HERE (TestDokosSalesInvoiceCancelWarning)
 Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
@@ -15416,6 +15418,14 @@ class TestDokosSalesInvoiceCancelWarning(ERPNextTestSuite):
 		self.assertIn('secondary_label: __("Go back", null, "Cancel warning")', source)
 		self.assertIn('frappe.meta.get_docfield("Sales Invoice", "update_stock")?.hidden', source)
 		self.assertIn("cint(frm.doc.has_subcontracted) || hidden_by_customization", source)
+
+	def test_fr_po_keeps_go_back_cancel_warning_translation(self):
+		"""fr.po ends with this entry, so ports appending at the tail overwrite it (!14795)."""
+		source = (Path(__file__).resolve().parents[1] / "locale/fr.po").read_text()
+		self.assertTrue(
+			'msgctxt "Cancel warning"\nmsgid "Go back"\nmsgstr "Revenir en arrière"' in source,
+			"the French translation of the Cancel warning \"Go back\" button was dropped from fr.po",
+		)
 
 
 class TestDokosSubscriptionRefundedStatus(ERPNextTestSuite):
