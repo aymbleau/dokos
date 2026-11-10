@@ -153,6 +153,13 @@ erpnext.setup.slides_settings = [
 				fieldtype: "Data",
 				hidden: 1,
 			},
+			// @dokos: asked with the SIREN number for French companies
+			{
+				fieldname: "tax_id",
+				label: __("VAT Number"),
+				fieldtype: "Data",
+				hidden: 1,
+			},
 			{ fieldtype: "Section Break" },
 			{
 				fieldname: "chart_of_accounts",
@@ -253,13 +260,15 @@ erpnext.setup.slides_settings = [
 		},
 
 		show_siren_number_field: function (slide) {
-			console.log(slide);
 			let country = frappe.wizard.values.country || frappe.defaults.get_default("country");
 
 			if (country == "France") {
 				slide.form.fields_dict.siren_number.df.reqd = 1;
 				slide.form.fields_dict.siren_number.df.hidden = 0;
 				slide.form.fields_dict.siren_number.refresh();
+				// @dokos: optional, a company under the VAT exemption scheme may have none
+				slide.form.fields_dict.tax_id.df.hidden = 0;
+				slide.form.fields_dict.tax_id.refresh();
 			}
 		},
 

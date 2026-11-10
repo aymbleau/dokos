@@ -1335,6 +1335,12 @@ Disabled Sales Partner backport (MR !14120 -> !14762)
 - sales_partner.json modified stays newer than v5-dev's, so migrate reloads the Disabled field
 - test_sales_partner keeps the v5-dev tests next to the disabled-partner tests
                                                          -> HERE (TestDokosSalesPartnerDisabledBackport)
+
+Setup wizard French company identifiers (dokos MR !14126, backport MR !14765)
+- install_company passes the SIREN and VAT numbers (tax_id) to the Company
+                                    -> HERE (TestDokosSetupWizardCompanyIdentifiers)
+- the VAT Number field is shown, optional, for France
+                                    -> inline // @dokos in public/js/setup_wizard.js
 """
 
 import ast
@@ -15519,3 +15525,29 @@ class TestDokosPort65103(ERPNextTestSuite):
 			callable(getattr(accounts_controller, "get_product_bundle_name", None)),
 			"accounts_controller calls get_product_bundle_name but no longer imports it",
 		)
+
+
+class TestDokosSetupWizardCompanyIdentifiers(ERPNextTestSuite):
+	"""@dokos: the setup wizard asks French companies for their SIREN and VAT numbers
+	(dokos/dokos#444). Both values must reach the Company created by install_company."""
+
+	def test_install_company_passes_siren_and_vat_number(self):
+		from erpnext.setup.setup_wizard.operations import install_fixtures
+
+		args = frappe._dict(
+			company_name="_Test Wizard Company",
+			company_abbr="_TWC",
+			currency="EUR",
+			country="France",
+			chart_of_accounts="Standard",
+			fy_start_date="2026-01-01",
+			fy_end_date="2026-12-31",
+			siren_number="552100554",
+			tax_id="FR40552100554",
+		)
+		with patch.object(install_fixtures, "make_records") as make_records:
+			install_fixtures.install_company(args)
+
+		company = next(r for r in make_records.call_args.args[0] if r["doctype"] == "Company")
+		self.assertEqual(company["siren_number"], "552100554")
+		self.assertEqual(company["tax_id"], "FR40552100554")
