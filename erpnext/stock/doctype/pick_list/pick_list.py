@@ -28,6 +28,7 @@ from erpnext.stock.doctype.packed_item.packed_item import (
 	get_ordered_qty_per_unit,
 	get_packed_items_of_order_rows,
 	get_product_bundle_items,
+	get_product_bundle_name,  # @dokos: aggregate_item_qty checks bundles by new_item_code (multi-bundle)
 	pop_order_packed_item,
 )
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import (
@@ -1030,15 +1031,31 @@ class PickList(TransactionBase):
 		"""Component stock qty per bundle of each packed row, by Sales Order row and item, as a delivery packs it."""
 		components = {}
 		qty_map = defaultdict(lambda: defaultdict(list))
+		# @dokos: an item can have several bundles; read the one pinned on the order row
+		# (product_bundle_name, as make_packing_list does), not the item's primary bundle.
+		pinned_bundles = dict(
+			frappe.get_all(
+				"Sales Order Item",
+				filters={"name": ("in", list(so_rows))},
+				fields=["name", "product_bundle_name"],
+				as_list=True,
+			)
+		)
 		for so_row, packed_items in get_packed_items_of_order_rows(so_rows).items():
 			parent_item = packed_items[0].parent_item
-			if parent_item not in components:
-				components[parent_item] = [
+			bundle_key = (parent_item, pinned_bundles.get(so_row) or "")
+			if bundle_key not in components:
+				components[bundle_key] = [
 					(component, get_component_stock_qty_per_unit(component, None))
-					for component in get_product_bundle_items(parent_item)
+					for component in get_product_bundle_items(
+						parent_item,
+						product_bundle_name=get_product_bundle_name(
+							parent_item, product_bundle_name=bundle_key[1]
+						),
+					)
 				]
 
-			for component, qty_per_unit in components[parent_item]:
+			for component, qty_per_unit in components[bundle_key]:
 				if packed_item := pop_order_packed_item(packed_items, parent_item, component.item_code):
 					qty_map[so_row][component.item_code].append(
 						get_ordered_qty_per_unit(qty_per_unit, packed_item)

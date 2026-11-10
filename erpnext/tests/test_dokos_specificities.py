@@ -1656,8 +1656,8 @@ class TestDokosPickListPendingBundles(FrappeTestCase):
 			],
 			_get_product_bundles=lambda: bundles,
 			_get_product_bundle_qty_map=lambda so_rows: {
-				"row-a": {"component": 2},
-				"row-b": {"component": 3},
+				"row-a": {"component": [2]},
+				"row-b": {"component": [3]},
 			},
 		)
 		pick_list._compute_picked_qty_for_bundle = lambda *args, **kwargs: PickList._compute_picked_qty_for_bundle(
@@ -2341,8 +2341,49 @@ class TestDokosProductBundle(ERPNextTestSuite):
 		so_row = so.items[0].name
 
 		qty_map = PickList._get_product_bundle_qty_map(None, [so_row])
-		# the row-pinned (secondary) bundle's component qty (2), not the primary's (1)
-		self.assertEqual(qty_map[so_row][component], 2)
+		# the row-pinned (secondary) bundle's component qty (2), not the primary's (1);
+		# since PR#65315 each packed row's qty is kept apart, so a list per component
+		self.assertEqual(qty_map[so_row][component], [2])
+
+	def test_pick_list_bundle_qty_map_reads_pinned_bundle_components(self):
+		"""@dokos: since PR#65315 _get_product_bundle_qty_map reads the bundle's components
+		and pairs them with the order's packed rows. It must read the bundle pinned on the
+		order row (product_bundle_name): with the item's primary bundle, a pinned bundle
+		made of other components pairs with no packed row and counts 0 picked bundles."""
+		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+		from erpnext.stock.doctype.pick_list.pick_list import PickList
+
+		primary_component = _ensure_item("_Test Dokos PL Primary Component")
+		pinned_component = _ensure_item("_Test Dokos PL Pinned Component")
+		bundle_item = _ensure_item("_Test Dokos PL Pinned Bundle", is_stock_item=0)
+		_ensure(
+			"Product Bundle",
+			{"new_item_code": bundle_item},
+			defaults={"items": [{"item_code": primary_component, "qty": 1}]},
+		)
+		pinned_name = frappe.db.exists(
+			"Product Bundle", {"new_item_code": bundle_item, "name": ["!=", bundle_item], "disabled": 0}
+		)
+		if not pinned_name:
+			pinned_name = (
+				frappe.get_doc(
+					{
+						"doctype": "Product Bundle",
+						"new_item_code": bundle_item,
+						"items": [{"item_code": pinned_component, "qty": 2}],
+					}
+				)
+				.insert(ignore_permissions=True)
+				.name
+			)
+
+		so = make_sales_order(item_code=bundle_item, qty=1, do_not_save=True)
+		so.items[0].product_bundle_name = pinned_name
+		so.insert()
+		so_row = so.items[0].name
+
+		qty_map = PickList._get_product_bundle_qty_map(None, [so_row])
+		self.assertEqual(dict(qty_map[so_row]), {pinned_component: [2]})
 
 	def test_child_item_bundle_check_matches_hash_named_bundles(self):
 		"""@dokos: ProductBundle.validate_child_items rejects any component that has an
