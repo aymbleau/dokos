@@ -33,6 +33,8 @@ Payment Entry: clear stale company bank account when ledger account has no match
 Sales Invoice: warn before cancelling a sent (non-return) invoice; the #14123 port (-Xtheirs) replaced the
   Customize Form "hidden" handling of update_stock (#57818) with it -> HERE (TestDokosSalesInvoiceCancelWarning)
 Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAndOrderImports)
+update_child_qty_rate keeps the get_product_bundle_name import (row-selected bundle of a new
+  Sales Order row); the #65103 port rewrote the import block without it -> HERE (TestDokosPort65103)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Payment Entry: the cash leg of an Internal Transfer is never unreconciled (dokos/dokos#560); patch registered once -> HERE (TestDokosPaymentEntryCashLegUnreconciled)
@@ -15304,3 +15306,19 @@ class TestDokosSubscriptionRefundedStatus(ERPNextTestSuite):
 		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
 
 		self.assertFalse(hasattr(SalesInvoice, "refresh_subscription_status"))
+
+
+class TestDokosPort65103(ERPNextTestSuite):
+	"""@dokos: the #65103 port (MR !14810) rewrote the packed_item import block of
+	accounts_controller and dropped get_product_bundle_name. update_child_qty_rate still calls it
+	when Update Items adds a row to a Sales Order: NameError."""
+
+	def test_update_child_qty_rate_resolves_the_row_selected_bundle(self):
+		import erpnext.controllers.accounts_controller as accounts_controller
+
+		source = inspect.getsource(accounts_controller.update_child_qty_rate)
+		self.assertIn("get_product_bundle_name(", source)
+		self.assertTrue(
+			callable(getattr(accounts_controller, "get_product_bundle_name", None)),
+			"accounts_controller calls get_product_bundle_name but no longer imports it",
+		)
