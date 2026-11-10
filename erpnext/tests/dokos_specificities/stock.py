@@ -8,6 +8,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
 
@@ -577,6 +578,38 @@ class TestDokosUnknownItemCode(ERPNextTestSuite):
 				)
 			)
 		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+
+
+class TestDokosBasicDetailsTaxCategory(ERPNextTestSuite):
+	"""``get_basic_details`` passes the document's ``tax_category`` to ``get_item_defaults``
+	and ``get_item_group_defaults``.
+
+	The Item and Item Group tax rows carry dokos-only income/expense accounts per tax
+	category. Without the argument a line keeps the company default accounts. Upstream calls
+	both helpers with two arguments, so a port conflict resolved to upstream drops it
+	(upstream #61414, MR !14833).
+	"""
+
+	def test_tax_category_reaches_the_item_and_item_group_defaults(self):
+		from erpnext.stock import get_item_details as module
+
+		item = frappe.get_cached_doc("Item", "_Test Item")
+		ctx = frappe._dict(
+			item_code=item.name,
+			company="_Test Company",
+			doctype="Sales Order",
+			tax_category="_Test Tax Category 1",
+		)
+		with (
+			patch.object(module, "get_item_defaults", wraps=module.get_item_defaults) as item_defaults,
+			patch.object(
+				module, "get_item_group_defaults", wraps=module.get_item_group_defaults
+			) as group_defaults,
+		):
+			module.get_basic_details(ctx, item)
+
+		self.assertEqual(item_defaults.call_args_list[0].args[2:], ("_Test Tax Category 1",))
+		self.assertEqual(group_defaults.call_args_list[0].args[2:], ("_Test Tax Category 1",))
 
 
 class TestDokosPerpetualInventoryDefault(ERPNextTestSuite):

@@ -628,8 +628,8 @@ def get_basic_details(ctx: frappe._dict, item, overwrite_warehouse=True) -> frap
 	if not item:
 		item = frappe.get_cached_doc("Item", ctx.item_code)
 
-	item_defaults = get_item_defaults(item.name, ctx.company)
-	item_group_defaults = get_item_group_defaults(item.name, ctx.company)
+	item_defaults = get_item_defaults(item.name, ctx.company, ctx.get("tax_category"))  # @dokos
+	item_group_defaults = get_item_group_defaults(item.name, ctx.company, ctx.get("tax_category"))  # @dokos
 	brand_defaults = get_brand_defaults(item.name, ctx.company)
 
 	defaults = frappe._dict(

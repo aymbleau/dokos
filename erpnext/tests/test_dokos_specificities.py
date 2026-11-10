@@ -1228,6 +1228,8 @@ Party import provider (PR #57932, Customer/Supplier + Contacts/Addresses in one 
 mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses dropped)
 - get_item_defaults & get_item_group_defaults take the dokos 3rd tax_category arg -> HERE
   (TestDokosMapperSpecificities)
+- get_basic_details passes ctx.tax_category to both helpers (lost to a -Xtheirs port of
+  upstream #61414)                                         -> HERE (TestDokosBasicDetailsTaxCategory)
 - SO->SI maps delivered_qty (no_copy) and keeps the SO/Project cost-center precedence -> HERE
   (TestDokosMapperSpecificities)
 - SO->PO takes the SO line's unit_cost_price               -> HERE (TestDokosMapperSpecificities)
@@ -1641,6 +1643,7 @@ from erpnext.tests.dokos_specificities.setup import (
 )
 from erpnext.tests.dokos_specificities.shipping import TestDokosShippingRule
 from erpnext.tests.dokos_specificities.stock import (
+	TestDokosBasicDetailsTaxCategory,
 	TestDokosBatchBalanceDateFilter,
 	TestDokosBomStockAnalysis,
 	TestDokosBundleFollowsSubmitRename,
