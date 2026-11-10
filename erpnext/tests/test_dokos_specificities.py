@@ -400,7 +400,9 @@ Stock / product bundle
   (item_code, bundle) lookup in add_product_bundles_to_target -> bundle lines silently dropped;
   PR#65005 / MR !14707 keys the map by Sales Order row from the order's packed rows, which
   carry the pinned version: the guard now switches the active version after the order and
-  checks the qty map and mapped bundle line still follow the pinned one)
+  checks the qty map and mapped bundle line still follow the pinned one; PR#65114 / MR !14835
+  made the map values lists and reads the pinned version's components, and the order's packed
+  ratio hid an active-version lookup, so the newer version now drops a component)
 - check_item_quality_inspection returns all Stock Entry rows -> HERE (TestDokosStockEntryQualityInspection)
 - Item-level inspection_required_before_delivery forces QI on excluded SE purpose -> HERE (TestDokosStockEntryQualityInspection)
 - stock_controller.submit_quality_inspection (guided QI dialog endpoint; upstream PR #59049 /

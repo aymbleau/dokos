@@ -1465,6 +1465,42 @@ class TestPickList(ERPNextTestSuite):
 		pick_list.submit()
 		self.assertEqual(frappe.db.get_value("Sales Order", sales_order.name, "per_picked"), 100)
 
+	@ERPNextTestSuite.change_settings("System Settings", {"float_precision": 3})
+	def test_bundle_picked_qty_counts_component_qty_a_delivery_packs(self):
+		cases = (
+			(62.5, 3, [0.125], 2),
+			(62.8, 3, [0.125], 1),
+			(62.2, 3, [0.124], 2),
+			(0.1, 14, [0.001], 14),
+			(0.8, 2, [0.002, 0.002, 0.001], 1),
+		)
+		for grams, order_qty, picked_qty, bundles in cases:
+			with self.subTest(grams=grams, picked_qty=picked_qty):
+				sales_order_item = self.pick_rounded_bundle_component(grams, order_qty, picked_qty)
+				self.assertEqual(
+					frappe.db.get_value("Sales Order Item", sales_order_item, "picked_qty"), bundles
+				)
+
+	def pick_rounded_bundle_component(self, grams, order_qty, picked_qty):
+		warehouse = "_Test Warehouse - _TC"
+		component = make_item(
+			properties={"stock_uom": "Kg", "uoms": [{"uom": "Gram", "conversion_factor": 0.001}]}
+		).name
+		make_stock_entry(item=component, to_warehouse=warehouse, qty=10, rate=100)
+		bundle = make_item(properties={"is_stock_item": 0}).name
+		bundle_doc = frappe.get_doc({"doctype": "Product Bundle", "new_item_code": bundle})
+		for _ in picked_qty:
+			bundle_doc.append("items", {"item_code": component, "qty": grams, "uom": "Gram"})
+		bundle_doc.insert()
+		bundle_doc.submit()
+
+		sales_order = make_sales_order(item_code=bundle, warehouse=warehouse, qty=order_qty)
+		pick_list = create_pick_list(sales_order.name)
+		for location, qty in zip(pick_list.locations, picked_qty, strict=True):
+			location.picked_qty = qty
+		pick_list.submit()
+		return sales_order.items[0].name
+
 	def test_pick_list_skips_closed_bundle_rows(self):
 		from erpnext.controllers.item_close import update_closed_status
 
@@ -2515,8 +2551,10 @@ class TestPickList(ERPNextTestSuite):
 		# PR#62149 re-keyed the map by bundle name while -Xtheirs kept the fork's lookup ->
 		# every bundle line silently left off the target document.
 		# PR#65005 keys the map by Sales Order row and reads the qty the order packed, which
-		# already carries the pinned version. Guard that a newer active version changes neither
-		# the qty map nor the mapped bundle line.
+		# already carries the pinned version. PR#65114 reads the components of that pinned
+		# version, one qty per packed row. Guard that a newer active version changes neither
+		# the qty map nor the mapped bundle line. The newer version drops a component: with the
+		# same components, the order's packed ratio would hide a lookup of the active version.
 		from erpnext.selling.doctype.product_bundle.product_bundle import (
 			get_active_product_bundle,
 			make_new_version,
@@ -2528,8 +2566,9 @@ class TestPickList(ERPNextTestSuite):
 		so = make_sales_order(item_code=bundle, qty=1, rate=42)
 		self.assertEqual(so.items[0].product_bundle, pinned_version)
 
-		# a newer version with other component qtys becomes the active one after the order
+		# a newer version with fewer components and other qtys becomes the active one after the order
 		new_version = make_new_version(pinned_version)
+		new_version.items = new_version.items[:1]
 		for row in new_version.items:
 			row.qty = 3
 		new_version.insert()
@@ -2542,7 +2581,7 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(product_bundles, [so.items[0].name], "bundle row not found on the pick list")
 		self.assertEqual(
 			pl._get_product_bundle_qty_map(product_bundles),
-			{so.items[0].name: dict.fromkeys(components, 1)},
+			{so.items[0].name: {component: [1] for component in components}},
 			"bundle qty map must follow the version pinned on the order row, not the active one",
 		)
 
