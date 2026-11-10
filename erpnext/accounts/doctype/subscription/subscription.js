@@ -173,11 +173,18 @@ frappe.ui.form.on("Subscription", {
 					fieldname: "cancellation_date",
 					default: frm.doc.current_invoice_end,
 					reqd: 1,
+					onchange: () => frm.events.show_ordered_period(frm, dialog), // @dokos
 				},
 				{
 					fieldtype: "Check",
 					label: __("Prorate last invoice"),
 					fieldname: "prorate_last_invoice",
+					onchange: () => frm.events.show_ordered_period(frm, dialog), // @dokos
+				},
+				// @dokos: what stopping does to a period already ordered (dokos/dokos#708)
+				{
+					fieldtype: "HTML",
+					fieldname: "ordered_period",
 				},
 			],
 			primary_action_label: __("Confirm Cancellation"),
@@ -193,6 +200,45 @@ frappe.ui.form.on("Subscription", {
 			},
 		});
 		dialog.show();
+		frm.events.show_ordered_period(frm, dialog); // @dokos
+	},
+
+	// @dokos: dokos/dokos#708
+	show_ordered_period(frm, dialog) {
+		const { cancellation_date, prorate_last_invoice } = dialog.get_values(true);
+		const $wrapper = dialog.get_field("ordered_period").$wrapper.empty();
+		if (!cancellation_date) return;
+
+		frappe
+			.xcall("erpnext.accounts.doctype.subscription.subscription.get_ordered_period", {
+				name: frm.doc.name,
+				cancellation_date,
+			})
+			.then((period) => {
+				if (!period || !period.sales_order) return;
+
+				const dates = [period.from_date, period.to_date].map((date) =>
+					frappe.datetime.str_to_user(date)
+				);
+				let message;
+				if (!prorate_last_invoice) {
+					message = __(
+						"The period from {0} to {1} is already ordered and stays billed in full. Check {2} to regularize the days after the cancellation date.",
+						[...dates, `<strong>${__("Prorate last invoice")}</strong>`]
+					);
+				} else if (period.invoiced) {
+					message = __(
+						"The period from {0} to {1} is already invoiced. A draft credit note will be created for the days after the cancellation date. No refund is made.",
+						dates
+					);
+				} else {
+					message = __(
+						"The period from {0} to {1} is already ordered. The order will be lowered to the days up to the cancellation date and its payment request issued again.",
+						dates
+					);
+				}
+				$wrapper.html(`<div class="alert alert-warning small" role="status">${message}</div>`);
+			});
 	},
 
 	link_sales_invoice(frm) {

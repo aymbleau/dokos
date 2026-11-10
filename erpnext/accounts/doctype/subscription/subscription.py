@@ -4,14 +4,18 @@
 from __future__ import annotations
 
 import copy
+from datetime import date  # @dokos
 from typing import TYPE_CHECKING, Any
 
 import frappe
 from frappe import _
 from frappe.model import default_fields, no_value_fields
 from frappe.model.document import Document
-from frappe.utils.data import add_days, flt, getdate, global_date_format, nowdate
+from frappe.utils.data import add_days, cint, flt, getdate, global_date_format, nowdate  # @dokos
 
+from erpnext.accounts.doctype.subscription.subscription_ordered_period import (  # @dokos
+	SubscriptionOrderedPeriod,
+)
 from erpnext.accounts.doctype.subscription.subscription_plans_manager import (
 	SubscriptionPlansManager,
 )
@@ -332,6 +336,10 @@ class Subscription(Document):
 		self.prorate_last_invoice = kwargs.get("prorate_last_invoice")
 		self.save(ignore_permissions=kwargs.get("ignore_permissions"))
 
+		# @dokos: a period already ordered is prorated too (dokos/dokos#708)
+		if cint(self.prorate_last_invoice):
+			SubscriptionOrderedPeriod(self).prorate()
+
 	def restart_subscription(self) -> None:
 		# @dokos: a cancellation still ahead is lifted, not restarted after the fact
 		if (
@@ -548,6 +556,14 @@ def process_all() -> None:
 def cancel_subscription(**kwargs: Any) -> None:
 	subscription: Subscription = frappe.get_doc("Subscription", kwargs.get("name"))  # type: ignore
 	subscription.cancel_subscription(**kwargs)
+
+
+# @dokos: lets the stop dialog tell what happens to a period already ordered (dokos/dokos#708)
+@frappe.whitelist()
+def get_ordered_period(name: str, cancellation_date: str | date) -> dict:
+	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
+	subscription.check_permission("read")
+	return SubscriptionOrderedPeriod(subscription, cancellation_date).get_summary()
 
 
 @frappe.whitelist()

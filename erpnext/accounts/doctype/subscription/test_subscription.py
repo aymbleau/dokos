@@ -26,6 +26,7 @@ from frappe.utils.data import (
 )
 
 from erpnext.accounts.doctype.payment_request.payment_request import get_payment_request_context  # @dokos
+from erpnext.accounts.doctype.subscription.subscription import get_ordered_period  # @dokos
 from erpnext.accounts.doctype.subscription.subscription_state_manager import SubscriptionPeriod
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.tests.utils import ERPNextTestSuite
@@ -1145,7 +1146,9 @@ class TestSubscription(ERPNextTestSuite):
 		period_start, period_end = subscription.current_invoice_start, subscription.current_invoice_end
 		sales_order = subscription.get_state_value("sales_order")
 
-		subscription.cancel_subscription(cancellation_date=add_days(today(), 5), prorate_last_invoice=1)
+		# @dokos: without proration -- a prorated stop lowers the order already placed
+		# (dokos/dokos#708), and resuming is then refused until that order is amended
+		subscription.cancel_subscription(cancellation_date=add_days(today(), 5), prorate_last_invoice=0)
 		subscription.reload()
 		subscription.process()
 		self.assertEqual(getdate(subscription.current_invoice_end), getdate(add_days(today(), 5)))
@@ -1646,6 +1649,82 @@ class TestSubscription(ERPNextTestSuite):
 
 		subscription.process()
 		self.assertTrue(frappe.db.exists("Sales Order", {"subscription": subscription.name}))
+
+	# @dokos: dokos/dokos#708 -- stopping inside a period already ordered
+	def create_ordered_subscription(self, generate_invoice_before_payment: int) -> Subscription:
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+				"generate_invoice_before_payment": generate_invoice_before_payment,
+			}
+		)
+		subscription.process()
+		subscription.reload()
+		return subscription
+
+	def get_unused_share(self, subscription: Subscription, cancellation_date: str) -> float:
+		start = subscription.current_invoice_start
+		period_end = SubscriptionPeriod(subscription).get_next_period_end(start)
+		return date_diff(period_end, cancellation_date) / (date_diff(period_end, start) + 1)
+
+	def test_stopping_an_invoiced_period_drafts_a_credit_note_for_the_unused_days(self):
+		subscription = self.create_ordered_subscription(generate_invoice_before_payment=1)
+		invoice = frappe.get_last_doc(
+			"Sales Invoice", filters={"subscription": subscription.name, "is_return": 0}
+		)
+		cancellation_date = add_days(subscription.current_invoice_start, 5)
+		share = self.get_unused_share(subscription, cancellation_date)
+
+		summary = get_ordered_period(subscription.name, cancellation_date)
+		self.assertTrue(summary["invoiced"])
+
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+
+		credit_note = frappe.get_last_doc("Sales Invoice", filters={"return_against": invoice.name})
+		self.assertEqual(credit_note.docstatus, 0)
+		self.assertEqual(getdate(credit_note.from_date), getdate(add_days(cancellation_date, 1)))
+		self.assertEqual(getdate(credit_note.to_date), getdate(invoice.to_date))
+		self.assertAlmostEqual(credit_note.net_total, -flt(150 * share, 2), places=1)
+
+	def test_stopping_an_ordered_period_lowers_the_order(self):
+		subscription = self.create_ordered_subscription(generate_invoice_before_payment=0)
+		order = subscription.get_state_value("sales_order")
+		cancellation_date = add_days(subscription.current_invoice_start, 5)
+		share = self.get_unused_share(subscription, cancellation_date)
+		self.assertFalse(get_ordered_period(subscription.name, cancellation_date)["invoiced"])
+		first_request = subscription.get_state_value("payment_request")
+
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+
+		lowered = frappe.get_doc("Sales Order", order)
+		self.assertAlmostEqual(lowered.net_total, flt(150 * (1 - share), 2), places=1)
+		self.assertEqual(getdate(lowered.to_date), getdate(cancellation_date))
+		self.assertFalse(frappe.db.exists("Sales Invoice", {"subscription": subscription.name}))
+
+		# the request for the full period is replaced by one for the lowered order
+		self.assertTrue(first_request)
+		self.assertEqual(frappe.db.get_value("Payment Request", first_request, "docstatus"), 2)
+		new_request = subscription.get_state_value("payment_request")
+		self.assertNotEqual(new_request, first_request)
+		self.assertAlmostEqual(
+			frappe.db.get_value("Payment Request", new_request, "grand_total"),
+			lowered.grand_total,
+			places=1,
+		)
+
+	def test_stopping_without_proration_keeps_the_ordered_period(self):
+		subscription = self.create_ordered_subscription(generate_invoice_before_payment=1)
+		order = subscription.get_state_value("sales_order")
+		cancellation_date = add_days(subscription.current_invoice_start, 5)
+
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=0)
+
+		self.assertEqual(frappe.db.get_value("Sales Order", order, "net_total"), 150)
+		self.assertFalse(
+			frappe.db.exists("Sales Invoice", {"subscription": subscription.name, "is_return": 1})
+		)
 
 	def test_net_total(self):
 		# @dokos (#635): `total` is the raw plans total (before discounts) and `grand_total`
