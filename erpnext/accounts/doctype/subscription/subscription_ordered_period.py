@@ -134,7 +134,7 @@ class SubscriptionOrderedPeriod:
 		from erpnext.accounts.doctype.payment_request.payment_request import (
 			cancel_open_payment_requests_of_order,
 		)
-		from erpnext.accounts.services.child_item_update import update_child_qty_rate
+		from erpnext.controllers.accounts_controller import update_child_qty_rate  # @dokos: v5-dev has no accounts.services
 
 		if flt(self.order.advance_paid) or not cancel_open_payment_requests_of_order(self.order.name):
 			frappe.msgprint(
