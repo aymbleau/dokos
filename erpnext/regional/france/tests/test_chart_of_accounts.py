@@ -200,7 +200,8 @@ class TestFrenchChartOfAccounts(FrenchCompanyTestCase):
 			("6037", "Variable Cost"),
 			("6071", "Variable Cost"),
 			("611", "Variable Cost"),
-			("608", "Fixed Cost"),
+			("608", "Variable Cost"),
+			("6091", "Variable Cost"),
 			("613", "Fixed Cost"),
 			("6411", "Fixed Cost"),
 			("701", None),
@@ -211,7 +212,13 @@ class TestFrenchChartOfAccounts(FrenchCompanyTestCase):
 
 	def test_new_company_gets_the_cost_behavior_of_the_chart(self):
 		company = self.company
-		for number, expected in (("601", "Variable Cost"), ("611", "Variable Cost"), ("6132", "Fixed Cost")):
+		for number, expected in (
+			("601", "Variable Cost"),
+			("608", "Variable Cost"),
+			("6098", "Variable Cost"),
+			("611", "Variable Cost"),
+			("6132", "Fixed Cost"),
+		):
 			self.assertEqual(
 				frappe.db.get_value(
 					"Account", {"company": company, "account_number": number}, "cost_behavior"
