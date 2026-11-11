@@ -412,6 +412,7 @@ class SubscriptionPaymentRequestGenerator:
 		self.sales_order = self.subscription.get_state_value("sales_order")
 		self.sales_invoice = self.subscription.get_state_value("sales_invoice")
 		self.payment_request = self.subscription.get_state_value("payment_request")
+		self.charge_off_session = False  # @dokos
 
 	def make_payment_request(self):
 		if not self.sales_invoice and not self.sales_order:
@@ -431,13 +432,17 @@ class SubscriptionPaymentRequestGenerator:
 			payment_request = self.create_payment_request(submit=True)
 			payment_request_document = frappe.get_doc("Payment Request", payment_request.get("name"))
 
-			if (
-				not frappe.conf.mute_payment_gateways
-				and not self.subscription.no_automatic_payment
-				and float(payment_request.get("grand_total")) > 0
-				and payment_request_document.check_if_immediate_payment_is_autorized()
-			):
+			if self.charge_off_session:  # @dokos: decided once, before the submission
 				payment_request_document.run_method("process_payment_immediately")
+
+	def will_charge_off_session(self, payment_request) -> bool:  # @dokos
+		"""Will this renewal be charged on the customer's registered payment method?"""
+		return bool(
+			not frappe.conf.mute_payment_gateways
+			and not self.subscription.no_automatic_payment
+			and flt(payment_request.grand_total) > 0
+			and payment_request.check_if_immediate_payment_is_autorized()
+		)
 
 	def reference_is_submitted(self) -> bool:  # @dokos
 		if self.sales_invoice:
@@ -470,6 +475,10 @@ class SubscriptionPaymentRequestGenerator:
 		if submit:
 			pr.insert(ignore_permissions=True)
 			self.subscription.set_state("payment_request", pr.name)
+			# @dokos: a v2 gateway opens a hosted payment session on submission. For a renewal charged
+			# on a registered card, that session is never used and blocks the charge (dokos/payments#48).
+			self.charge_off_session = self.will_charge_off_session(pr)
+			pr.flags.charge_off_session = self.charge_off_session
 			pr.submit()
 
 		return pr.as_dict()

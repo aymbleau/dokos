@@ -2668,6 +2668,40 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 								# v2 flow should NOT be called
 								mock_process_v2.assert_not_called()
 
+	def test_v2_gateway_opens_no_session_for_an_off_session_charge(self):  # @dokos
+		"""A request charged on a registered card right after submission gets the generic payment link.
+
+		A hosted session opened on submission is never used, and the open session makes the gateway
+		refuse the off-session charge as already in progress (dokos/payments#48).
+		"""
+		so = make_sales_order(currency="INR")
+		pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			recipient_id="test@example.com",
+			payment_gateway_account="_Test Gateway - INR - _TC",
+			mute_email=True,
+			submit_doc=False,
+			return_doc=True,
+		)
+		pr.insert(ignore_permissions=True)
+		pr.flags.charge_off_session = True
+
+		with patch(
+			"erpnext.accounts.doctype.payment_request.payment_request._is_v2_gateway",
+			return_value=True,
+		):
+			with patch(
+				"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest._process_v2_gateway"
+			) as mock_process_v2:
+				with patch(
+					"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller"
+				):
+					pr.submit()
+
+		mock_process_v2.assert_not_called()
+		self.assertEqual(pr.payment_url, pr.get_payment_request_base_url())
+
 	def test_v2_payment_entry_uses_clearing_account_and_skips_fees(self):
 		"""A v2 gateway books the Payment Entry gross into the clearing account and deducts no fees
 		(fees are settled later at payout). v1 behaviour is covered by the rest of this suite."""
