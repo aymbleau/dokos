@@ -63,6 +63,7 @@ class Subscription(Document):
 		current_invoice_end: DF.Date | None
 		current_invoice_start: DF.Date | None
 		customer: DF.Link
+		discount_entered_as: DF.Literal["", "Percentage", "Amount"]
 		email_template: DF.Link | None
 		external_reference: DF.Data | None
 		generate_invoice_at_period_start: DF.Check
@@ -113,6 +114,7 @@ class Subscription(Document):
 		self.get_billing_contact()
 		self.validate_trial_period()
 		self.validate_end_date()
+		self.set_discount_entered_as()  # @dokos
 		SubscriptionPlansManager(self).set_plans_status()
 		SubscriptionPlansManager(self).set_plans_rates()
 		self.calculate_total()
@@ -150,6 +152,7 @@ class Subscription(Document):
 		simulation = SubscriptionInvoiceGenerator(self).get_simulation() or frappe._dict()
 		self.net_total = flt(simulation.get("net_total"))
 		self.grand_total = flt(simulation.get("grand_total"))
+		self.flags.simulated_discount_amount = flt(simulation.get("discount_amount"))  # @dokos
 
 	def calculate_discounts(self) -> None:
 		if not self.apply_additional_discount:
@@ -157,6 +160,18 @@ class Subscription(Document):
 			self.additional_discount_amount = 0.0
 			return
 
+		# @dokos: dokos/dokos#767 -- the value the user entered is the discount, the other one is shown
+		if self.discount_entered_as == "Amount":
+			self.additional_discount_percentage = 0.0
+			return
+
+		if self.discount_entered_as == "Percentage":
+			self.additional_discount_amount = flt(
+				self.flags.simulated_discount_amount, self.precision("additional_discount_amount")
+			)
+			return
+
+		# @dokos: subscriptions saved before dokos/dokos#767 keep the discount they always computed
 		base_amount = (
 			flt(self.total) if self.apply_additional_discount == "Net Total" else flt(self.grand_total)
 		)
@@ -174,6 +189,30 @@ class Subscription(Document):
 				(self.additional_discount_amount / base_amount) * 100.0,
 				self.precision("additional_discount_percentage"),
 			)
+
+	# @dokos: dokos/dokos#767
+	def set_discount_entered_as(self) -> None:
+		"""Record whether the user entered the discount as a percentage or as an amount.
+
+		Only an entry of the user sets it: a new subscription, or a save that changes one of the
+		two values. Left empty, a subscription keeps the discount it computed before this field.
+		The hourly totals update recomputes both values itself, so it never sets it.
+		"""
+		if self.flags.updating_totals:
+			return
+
+		percentage, amount = flt(self.additional_discount_percentage), flt(self.additional_discount_amount)
+		if self.is_new():
+			if percentage or amount:
+				self.discount_entered_as = "Percentage" if percentage else "Amount"
+			return
+
+		percentage_changed = self.has_value_changed("additional_discount_percentage")
+		amount_changed = self.has_value_changed("additional_discount_amount")
+		if percentage_changed and (percentage or not amount_changed):
+			self.discount_entered_as = "Percentage"
+		elif amount_changed:
+			self.discount_entered_as = "Amount"
 
 	def process(self) -> None:
 		SubscriptionPeriod(self).validate()
@@ -465,6 +504,7 @@ def update_grand_total() -> None:
 
 def update_subscription_totals(name: str) -> None:
 	sub: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
+	sub.flags.updating_totals = True  # @dokos: not an entry of the user (dokos/dokos#767)
 	previous_totals = (sub.total, sub.net_total, sub.grand_total)
 	sub.run_method("calculate_total")
 	sub.run_method("calculate_grand_total")

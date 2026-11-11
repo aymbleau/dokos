@@ -144,7 +144,16 @@ class SubscriptionTransactionBase:
 			document.apply_shipping_rule()
 
 		# Discounts
-		if self.subscription.additional_discount_amount:
+		# @dokos: the document gets the value the user entered only (dokos/dokos#767). A percentage sets
+		# the amount itself, from the total of the document.
+		if self.subscription.discount_entered_as == "Percentage":
+			document.additional_discount_percentage = self.subscription.additional_discount_percentage
+			document.discount_amount = 0
+		elif self.subscription.discount_entered_as == "Amount":
+			document.additional_discount_percentage = 0
+			document.discount_amount = self.subscription.additional_discount_amount
+		# @dokos: subscriptions saved before dokos/dokos#767 keep the discount they always computed
+		elif self.subscription.additional_discount_amount:
 			document.discount_amount = self.subscription.additional_discount_amount
 
 		if self.subscription.additional_discount_percentage or self.subscription.additional_discount_amount:
@@ -308,7 +317,11 @@ class SubscriptionInvoiceGenerator(SubscriptionTransactionBase):
 			invoice.set_posting_time = 1
 			invoice._action = "save"
 			invoice.run_method("validate")
-			return frappe._dict(net_total=invoice.net_total, grand_total=invoice.grand_total)
+			return frappe._dict(
+				net_total=invoice.net_total,
+				grand_total=invoice.grand_total,
+				discount_amount=invoice.discount_amount,  # @dokos: dokos/dokos#767
+			)
 		except PartyDisabled:
 			if not SubscriptionStateManager(self.subscription).is_cancelled():
 				self.subscription.reload()
