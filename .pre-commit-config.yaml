@@ -32,7 +32,7 @@ repos:
         exclude: |
             (?x)^(
                 erpnext/public/dist/.*|
-                cypress/.*|
+                playwright/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
                 erpnext/templates/includes/.*
@@ -48,7 +48,7 @@ repos:
         exclude: |
             (?x)^(
                 erpnext/public/dist/.*|
-                cypress/.*|
+                playwright/.*|
                 .*node_modules.*|
                 .*boilerplate.*|
                 erpnext/templates/pages/order.js|

@@ -30,11 +30,9 @@ erpnext/public/node_modules
 erpnext/public/banking
 erpnext/www/banking.html
 
-# cypress
-cypress/screenshots
-cypress/videos
-cypress/downloads
-.cypress-coverage
+# playwright
+playwright/results
+playwright/report
 .nyc_output
 coverage
 
