@@ -2016,6 +2016,44 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.process()
 		self.assertEqual(subscription.status, "Paid")
 
+	# @dokos: dokos/dokos#767
+	def test_amount_discount_is_applied_once(self):
+		"""An additional discount entered as an amount takes exactly that amount off the order."""
+		frappe.flags.current_date = today()
+		for apply_on, total_field in (("Grand Total", "grand_total"), ("Net Total", "net_total")):
+			with self.subTest(apply_on=apply_on):
+				subscription: Subscription = create_subscription(  # type: ignore[assignment]
+					**{"start": today(), "generate_invoice_at_period_start": 1}
+				)
+				subscription.apply_additional_discount = apply_on
+				subscription.additional_discount_amount = 15
+				subscription.save()
+				subscription.process()
+
+				order = frappe.get_doc(
+					"Sales Order",
+					frappe.get_all("Sales Order", {"subscription": subscription.name}, pluck="name")[0],
+				)
+				self.assertEqual(order.discount_amount, 15)
+				self.assertEqual(order.get(total_field), 135)
+
+	# @dokos: dokos/dokos#767
+	def test_percentage_discount_reaches_the_order(self):
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": today(), "generate_invoice_at_period_start": 1}
+		)
+		subscription.apply_additional_discount = "Net Total"
+		subscription.additional_discount_percentage = 10
+		subscription.save()
+		subscription.process()
+
+		order = frappe.get_doc(
+			"Sales Order", frappe.get_all("Sales Order", {"subscription": subscription.name}, pluck="name")[0]
+		)
+		self.assertEqual(order.additional_discount_percentage, 10)
+		self.assertEqual(order.net_total, 135)
+
 
 # @dokos: dokos/dokos#766 -- the scheduled jobs loop over every subscription of the site
 def only_subscriptions(*names):

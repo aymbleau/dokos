@@ -147,7 +147,12 @@ class SubscriptionTransactionBase:
 			document.apply_shipping_rule()
 
 		# Discounts
-		if self.subscription.additional_discount_amount:
+		# @dokos: a percentage sets the amount itself, from the total of the document (dokos/dokos#767)
+		if self.subscription.additional_discount_percentage:
+			document.additional_discount_percentage = self.subscription.additional_discount_percentage
+			document.discount_amount = 0
+		elif self.subscription.additional_discount_amount:
+			document.additional_discount_percentage = 0
 			document.discount_amount = self.subscription.additional_discount_amount
 
 		if self.subscription.additional_discount_percentage or self.subscription.additional_discount_amount:
