@@ -89120,3 +89120,15 @@ msgstr "Le compte bancaire {0} n'est lié à aucun compte de la société dans l
 #: erpnext/accounts/doctype/bank_account/bank_account.py
 msgid "Company account missing"
 msgstr "Compte de la société manquant"
+
+#: erpnext/accounts/doctype/subscription/subscription.py
+msgid "Subscription totals update error"
+msgstr "Erreur de mise à jour des totaux d'un abonnement"
+
+#: erpnext/accounts/doctype/subscription/subscription.py
+msgid "Subscription update error"
+msgstr "Erreur de mise à jour d'un abonnement"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "Customer gateway reference not saved"
+msgstr "Référence client de la passerelle non enregistrée"

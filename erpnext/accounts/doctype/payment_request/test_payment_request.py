@@ -237,6 +237,57 @@ class TestPaymentRequest(ERPNextTestSuite):
 		so.reload()
 		self.assertEqual(so.per_billed, 100)
 
+	# @dokos: dokos/dokos#763
+	def test_confirmed_payment_is_booked_when_the_customer_no_longer_validates(self):
+		"""Recording the customer's reference at the gateway must not keep the payment from
+		being booked, even when the customer record would be refused on save."""
+		customer = "_Test Customer Gateway Reference"
+		if not frappe.db.exists("Customer", customer):
+			frappe.get_doc(
+				{
+					"doctype": "Customer",
+					"customer_name": customer,
+					"customer_group": "_Test Customer Group",
+					"territory": "_Test Territory",
+				}
+			).insert()
+
+		si = create_sales_invoice(customer=customer, rate=100)
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway="_Test Gateway",
+		)
+
+		# A group customer group: the customer is refused on save from now on
+		frappe.db.set_value("Customer", customer, "customer_group", "All Customer Groups")
+
+		controller = MagicMock()
+		controller.run_method.return_value = "cus_gateway_reference"
+		with patch(
+			"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
+			return_value=controller,
+		):
+			payment_entry = pr.set_as_paid(reference_no="GATEWAY-REF-CUSTOMER-INVALID")
+
+		self.assertEqual(payment_entry.docstatus, 1)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Paid")
+		self.assertTrue(
+			frappe.db.exists(
+				"Payment Gateways References",
+				{
+					"parent": customer,
+					"parenttype": "Customer",
+					"payment_gateway": "_Test Gateway",
+					"customer_id": "cus_gateway_reference",
+				},
+			)
+		)
+
 	def _make_sales_order_payment_request(self, so):  # @dokos
 		return make_payment_request(
 			dt="Sales Order",
