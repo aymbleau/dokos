@@ -4060,3 +4060,24 @@ def get_stock_reco_details(voucher_detail_no):
 		],
 		as_dict=True,
 	)
+
+
+# @dokos: Serial and Batch Entry.voucher_no is a Data field, so rename_doc does not rewrite it when
+# a name_after_submit voucher gets its final name. Entries written while the voucher was a draft
+# would keep the draft name.
+def rename_serial_and_batch_entries(doc, method=None, old=None, new=None, merge=False):
+	if not old or not new or old == new:
+		return
+
+	bundle = frappe.qb.DocType("Serial and Batch Bundle")
+	entry = frappe.qb.DocType("Serial and Batch Entry")
+	bundles = (
+		frappe.qb.from_(bundle)
+		.select(bundle.name)
+		.where((bundle.voucher_type == doc.doctype) & (bundle.voucher_no == new))
+	)
+	(
+		frappe.qb.update(entry)
+		.set(entry.voucher_no, new)
+		.where(entry.parent.isin(bundles) & (entry.voucher_no == old))
+	).run()

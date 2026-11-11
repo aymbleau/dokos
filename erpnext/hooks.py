@@ -515,6 +515,9 @@ doc_events = {
 	("Item", "Customer", "Supplier"): {
 		"validate": "erpnext.stock.doctype.company_restriction.company_restriction.validate_allowed_companies",
 	},
+	("Sales Invoice", "Purchase Invoice", "POS Invoice"): {  # @dokos: name_after_submit renames
+		"after_rename": "erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle.rename_serial_and_batch_entries",  # @dokos
+	},  # @dokos
 	"User": {
 		"after_insert": "frappe.contacts.doctype.contact.contact.update_contact",
 		"validate": "erpnext.setup.doctype.employee.employee.validate_employee_role",
