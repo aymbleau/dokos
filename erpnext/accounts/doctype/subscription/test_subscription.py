@@ -1086,6 +1086,105 @@ class TestSubscription(ERPNextTestSuite):
 		payment_requests = frappe.get_all("Payment Request", filters={"subscription": subscription.name})
 		self.assertEqual(len(payment_requests), 1)
 
+	# @dokos: dokos/dokos#700
+	def test_cancelling_mid_period_bills_the_last_period_at_its_end(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
+		)
+		period_end = SubscriptionPeriod(subscription).get_next_period_end(start)
+		cancellation_date = getdate(add_days(start, 10))
+
+		frappe.flags.current_date = add_days(start, 5)
+		subscription.reload()
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+		for day in (5, 9, 10, 11, 31):
+			process_on(subscription.name, add_days(start, day))
+
+		self.assertEqual(get_ordered_periods(subscription.name), [(start, cancellation_date)])
+		order = frappe.get_doc("Sales Order", {"subscription": subscription.name})
+		plan_days = date_diff(period_end, start) + 1
+		self.assertEqual(order.net_total, flt(150 * 11 / plan_days, 2))
+		self.assertNotEqual(order.status, "Closed")
+		self.assertTrue(frappe.db.exists("Payment Request", {"reference_name": order.name, "docstatus": 1}))
+
+	# @dokos: dokos/dokos#700
+	def test_cancelling_in_a_later_period_bills_the_last_period_at_its_end(self):
+		start = getdate(add_months(today(), -2))
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
+		)
+		subscription.process()
+
+		second_start = getdate(add_months(start, 1))
+		cancellation_date = getdate(add_days(second_start, 14))
+		process_on(subscription.name, second_start)
+		subscription = process_on(subscription.name, add_days(second_start, 3))
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+		for day in range(4, 40):
+			process_on(subscription.name, add_days(second_start, day))
+
+		self.assertEqual(
+			get_ordered_periods(subscription.name),
+			[(start, getdate(add_days(second_start, -1))), (second_start, cancellation_date)],
+		)
+
+	# @dokos: dokos/dokos#700
+	def test_cancelling_at_the_period_end_bills_the_last_period_at_its_end(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
+		)
+		subscription.process()
+		subscription.cancel_subscription()
+		period_end = getdate(subscription.current_invoice_end)
+
+		for day in (add_days(period_end, -1), period_end, add_days(period_end, 1)):
+			process_on(subscription.name, day)
+
+		self.assertEqual(get_ordered_periods(subscription.name), [(start, period_end)])
+
+	# @dokos: dokos/dokos#768
+	def test_cancelling_during_the_trial_orders_nothing(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start,
+			recurrence_period="Monthly",
+			generate_invoice_at_period_start=1,
+			generate_invoice_before_payment=1,
+			trial_period_end=add_days(start, 30),
+		)
+		subscription.process()
+
+		subscription = process_on(subscription.name, add_days(start, 5))
+		subscription.cancel_subscription(cancellation_date=add_days(start, 10), prorate_last_invoice=0)
+		for day in range(6, 12):
+			process_on(subscription.name, add_days(start, day))
+
+		self.assertEqual(get_ordered_periods(subscription.name), [])
+		self.assertFalse(frappe.db.exists("Sales Invoice", {"subscription": subscription.name}))
+
+	# @dokos: dokos/dokos#768
+	def test_cancelling_during_the_trial_orders_nothing_ahead(self):
+		frappe.flags.current_date = today()
+		start = getdate(add_days(today(), 6))
+		subscription = create_subscription(
+			start=start,
+			recurrence_period="Yearly Generate 10 Days Before",
+			generate_invoice_at_period_start=1,
+			trial_period_end=add_days(start, 30),
+		)
+		subscription.process()
+
+		subscription.cancel_subscription(cancellation_date=today(), prorate_last_invoice=0)
+		process_on(subscription.name, today())
+
+		self.assertEqual(get_ordered_periods(subscription.name), [])
+
 	def test_prorated_last_invoice_uses_the_full_period_length(self):
 		# @dokos (#707): the last invoice of a subscription cancelled mid-period must prorate
 		# against the full, unclamped period length -- dividing by the already-shortened end
