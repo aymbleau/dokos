@@ -1072,10 +1072,21 @@ class PickList(TransactionBase):
 		)
 		components = {}
 		qty_map = defaultdict(lambda: defaultdict(list))
+		# @dokos: an item can have several bundles; read the one pinned on the order row
+		# (product_bundle_name, as make_packing_list does), not the item's primary bundle.
+		pinned_bundles = dict(
+			frappe.get_all(
+				"Sales Order Item",
+				filters={"name": ("in", list(so_rows))},
+				fields=["name", "product_bundle_name"],
+				as_list=True,
+			)
+		)
 		for so_row, packed_items in bundles.items():
 			parent_item = packed_items[0].parent_item
-			if parent_item not in components:
-				components[parent_item] = [
+			bundle_key = (parent_item, pinned_bundles.get(so_row) or "")
+			if bundle_key not in components:
+				components[bundle_key] = [
 					(component, get_component_stock_qty_per_unit(component, None))
 					for component in get_product_bundle_items(
 						parent_item,
@@ -1085,7 +1096,7 @@ class PickList(TransactionBase):
 					)
 				]
 
-			for component, qty_per_unit in components[parent_item]:
+			for component, qty_per_unit in components[bundle_key]:
 				packed_item = pop_order_packed_item(packed_items, parent_item, component.item_code)
 				if packed_item and component.item_code in stock_items:
 					qty_map[so_row][component.item_code].append(
@@ -1094,7 +1105,9 @@ class PickList(TransactionBase):
 
 		return qty_map
 
-	def _compute_picked_qty_for_bundle(self, bundle_row, bundle_items, pending_only=False) -> int:
+	def _compute_picked_qty_for_bundle(
+		self, bundle_row, bundle_items: dict[str, float], pending_only=False
+	) -> int:
 		"""Whole bundles this Pick List's own rows picked (or left undelivered) of every stock component."""
 		picked_qty = defaultdict(float)
 		for item in self.locations:
