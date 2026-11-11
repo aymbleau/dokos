@@ -26787,6 +26787,11 @@ msgstr "Montant de remise dans la transaction"
 msgid "Discount Date"
 msgstr "Date de remise"
 
+#. Label of the discount_entered_as (Select) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Discount Entered As"
+msgstr "Remise saisie en"
+
 #. Option for the 'Rate or Discount' (Select) field in DocType 'Pricing Rule'
 #. Default value of the rate_or_discount (Select) field in DocType 'Pricing
 #. Rule'
@@ -75430,6 +75435,12 @@ msgstr "Définir des règles pour classifier automatiquement les transactions. F
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "Set valuation rate for rejected Materials"
 msgstr "Définir le taux de valorisation pour les matériaux rejetés"
+
+#. Description of the 'Discount Entered As' (Select) field in DocType
+#. 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Set when the discount is entered. Left empty, the subscription keeps the discount it computed before this field existed."
+msgstr "Renseigné à la saisie de la remise. Vide, l'abonnement garde la remise qu'il calculait avant l'existence de ce champ."
 
 #: erpnext/assets/doctype/asset/asset.py:914
 #, python-brace-format
