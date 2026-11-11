@@ -1668,7 +1668,10 @@ class TestDokosPickListPendingBundles(FrappeTestCase):
 			patch("frappe.get_doc", side_effect=lambda doctype, name: row(parent="SO", name=name)),
 			patch("frappe.get_precision", return_value=6),
 			patch("erpnext.stock.doctype.pick_list.pick_list.flt", side_effect=lambda value, *args: float(value or 0)),
-			patch("erpnext.stock.doctype.pick_list.pick_list.map_child_doc", side_effect=lambda *args: row()),
+			patch(
+				"erpnext.stock.doctype.pick_list.pick_list.map_child_doc",
+				side_effect=lambda *args: row(conversion_factor=1, precision=lambda fieldname: 6),
+			),
 			patch(
 				"erpnext.stock.doctype.pick_list.pick_list.update_child_item",
 				side_effect=lambda src, dst, doc: mapped.append((src.name, dst.qty)),
