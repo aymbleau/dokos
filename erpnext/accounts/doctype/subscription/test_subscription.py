@@ -1926,6 +1926,109 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(flag_at_submission, [True])
 		self.assertTrue(generator.charge_off_session)
 
+	# @dokos: dokos/dokos#766
+	def test_one_failing_subscription_does_not_stop_the_others(self):
+		"""The hourly run bills every subscription even when one of them raises."""
+		from erpnext.accounts.doctype.subscription import subscription as subscription_module
+
+		frappe.flags.current_date = today()
+		failing = create_subscription(**{"start": today(), "generate_invoice_at_period_start": 1})
+		billed = create_subscription(**{"start": today(), "generate_invoice_at_period_start": 1})
+
+		original_process = subscription_module.Subscription.process
+
+		def process(doc):
+			if doc.name == failing.name:
+				raise TypeError("failing subscription")
+			return original_process(doc)
+
+		# Only the two subscriptions of this test, the failing one first
+		with (
+			patch.object(subscription_module.Subscription, "process", process),
+			only_subscriptions(failing.name, billed.name),
+			patch.object(frappe, "log_error") as log_error,
+		):
+			subscription_module.process_all()
+
+		self.assertEqual(len(frappe.get_all("Sales Order", filters={"subscription": failing.name})), 0)
+		self.assertEqual(len(frappe.get_all("Sales Order", filters={"subscription": billed.name})), 1)
+		log_error.assert_called_once()
+		self.assertEqual(log_error.call_args.kwargs.get("reference_name"), failing.name)
+
+	# @dokos: dokos/dokos#766
+	def test_one_failing_subscription_does_not_stop_the_totals_update(self):
+		"""The totals of every subscription are refreshed even when one of them refuses to save."""
+		from erpnext.accounts.doctype.subscription import subscription as subscription_module
+
+		failing = create_subscription(**{"start": today()})
+		updated = create_subscription(**{"start": today()})
+		# Stale totals, so that both subscriptions are saved
+		for name in (failing.name, updated.name):
+			frappe.db.set_value("Subscription", name, {"total": 0, "grand_total": 0})
+
+		original_save = subscription_module.Subscription.save
+
+		def save(doc, *args, **kwargs):
+			if doc.name == failing.name:
+				frappe.throw("End date cannot be before start date")
+			return original_save(doc, *args, **kwargs)
+
+		with (
+			patch.object(subscription_module.Subscription, "save", save),
+			only_subscriptions(failing.name, updated.name),
+		):
+			subscription_module.update_grand_total()
+
+		self.assertEqual(frappe.db.get_value("Subscription", updated.name, "total"), 150)
+		self.assertEqual(frappe.db.get_value("Subscription", failing.name, "total"), 0)
+
+	# @dokos: dokos/dokos#770
+	def test_payment_of_a_period_invoiced_from_the_desk(self):
+		"""An invoice made by hand for the period under way, before the subscription ordered it,
+		can be paid: the subscription state then holds an invoice and no order."""
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": add_days(today(), -5), "recurrence_period": "Monthly EOP"}
+		)
+		subscription.process()
+		self.assertEqual(len(frappe.get_all("Sales Order", filters={"subscription": subscription.name})), 0)
+
+		invoice = create_sales_invoice(customer="_Test Customer", rate=150, do_not_submit=True)
+		invoice.subscription = subscription.name
+		invoice.from_date = subscription.current_invoice_start
+		invoice.to_date = subscription.current_invoice_end
+		invoice.submit()
+
+		subscription.reload()
+		self.assertEqual(subscription.get_state_value("sales_invoice"), invoice.name)
+		self.assertFalse(subscription.get_state_value("sales_order"))
+
+		payment_entry = get_payment_entry("Sales Invoice", invoice.name)
+		payment_entry.reference_no = invoice.name
+		payment_entry.reference_date = today()
+		payment_entry.submit()
+
+		subscription.reload()
+		self.assertEqual(subscription.status, "Paid")
+		subscription.process()
+		self.assertEqual(subscription.status, "Paid")
+
+
+# @dokos: dokos/dokos#766 -- the scheduled jobs loop over every subscription of the site
+def only_subscriptions(*names):
+	"""Make the scheduled jobs see only the given subscriptions, in that order."""
+	get_all = frappe.get_all
+
+	def get_subscriptions(doctype, *args, **kwargs):
+		if doctype == "Subscription":
+			return [frappe._dict(name=name) for name in names]
+		return get_all(doctype, *args, **kwargs)
+
+	return patch.object(frappe, "get_all", side_effect=get_subscriptions)
+
 
 def create_portal_user(email="_test_portal_subscriber@example.com"):
 	if not frappe.db.exists("User", email):
