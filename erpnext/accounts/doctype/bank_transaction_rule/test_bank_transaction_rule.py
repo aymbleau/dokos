@@ -127,6 +127,16 @@ class TestBankTransactionRule(ERPNextTestSuite, AccountsTestMixin):
 		self.assertTrue(doc.evaluate_rule(self._make_transaction(deposit=1, description="INV-12345 payment")))
 		self.assertFalse(doc.evaluate_rule(self._make_transaction(deposit=1, description="invoice abc")))
 
+	def test_evaluate_rule_description_regex_keeps_uppercase_classes(self):  # @dokos
+		# @dokos: \D, \S and \W must not be lowercased into \d, \s and \w
+		doc = self._rule("rx-upper", [{"check": "Regex", "value": r"^ABC\D+$"}])
+		self.assertTrue(doc.evaluate_rule(self._make_transaction(deposit=1, description="abc-ref")))
+		self.assertFalse(doc.evaluate_rule(self._make_transaction(deposit=1, description="ABC123")))
+
+		doc = self._rule("rx-prefix", [{"check": "Regex", "value": r"^XYZ\d+\S*$"}])
+		self.assertTrue(doc.evaluate_rule(self._make_transaction(deposit=1, description="xyz2026/04")))
+		self.assertFalse(doc.evaluate_rule(self._make_transaction(deposit=1, description="XYZ2026 04")))
+
 	def test_evaluate_rule_composite_fails_on_description(self):
 		doc = self._rule(
 			"cmp",
