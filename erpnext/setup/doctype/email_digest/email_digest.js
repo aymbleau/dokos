@@ -31,6 +31,45 @@ frappe.ui.form.on("Email Digest", {
 					frappe.show_alert({ message: __("Message Sent"), indicator: "green" });
 				});
 			});
+
+			// @dokos: replace the digest with an Automation Flow
+			frm.add_custom_button(__("Create Automation Flow"), () => make_digest_flow(frm));
 		}
 	},
 });
+
+// @dokos: replace the digest with an Automation Flow
+async function make_digest_flow(frm) {
+	const method = "erpnext.setup.doctype.email_digest.digest_flow";
+	const options = await frappe.xcall(`${method}.get_digest_flow_options`);
+	if (!options.available) {
+		frappe.msgprint(__("This version of the framework has no Run Report automation action"));
+		return;
+	}
+	frappe.prompt(
+		[
+			{
+				fieldname: "automation_user",
+				fieldtype: "Link",
+				options: "User",
+				label: __("Automation User"),
+				description: __("The flow reads the reports with the permissions of this user"),
+				default: frappe.session.user,
+				reqd: 1,
+			},
+			{
+				fieldname: "use_ai",
+				fieldtype: "Check",
+				label: __("Summarise with AI"),
+				default: options.ai_available ? 1 : 0,
+				hidden: options.ai_available ? 0 : 1,
+			},
+		],
+		(values) =>
+			frappe
+				.xcall(`${method}.make_digest_flow`, { email_digest: frm.doc.name, ...values })
+				.then((name) => frappe.set_route("Form", "Automation Flow", name)),
+		__("Create Automation Flow"),
+		__("Create")
+	);
+}

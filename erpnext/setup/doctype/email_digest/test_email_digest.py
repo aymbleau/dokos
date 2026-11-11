@@ -411,9 +411,12 @@ class TestEmailDigest(ERPNextTestSuite):
 				raise ValueError("queue insertion failed")
 			return queue
 
-		with patch("frappe.get_all", side_effect=get_digests), patch.object(
-			EmailDigest, "get_msg_html", render
-		), patch.object(EmailQueue, "new", side_effect=insert_queue), patch("frappe.log_error"):
+		with (
+			patch("frappe.get_all", side_effect=get_digests),
+			patch.object(EmailDigest, "get_msg_html", render),
+			patch.object(EmailQueue, "new", side_effect=insert_queue),
+			patch("frappe.log_error"),
+		):
 			send()
 		queued = frappe.get_all(
 			"Email Queue",
