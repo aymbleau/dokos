@@ -54,6 +54,7 @@
   "cb_2",
   "additional_discount_percentage",
   "additional_discount_amount",
+  "discount_entered_as",
   "totals_section",
   "outstanding_amount",
   "column_break_bvzk",
@@ -274,6 +275,16 @@
    "fieldname": "additional_discount_amount",
    "fieldtype": "Currency",
    "label": "Additional Discount Amount"
+  },
+  {
+   "description": "Set when the discount is entered. Left empty, the subscription keeps the discount it computed before this field existed.",
+   "fieldname": "discount_entered_as",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Discount Entered As",
+   "no_copy": 1,
+   "options": "\nPercentage\nAmount",
+   "read_only": 1
   },
   {
    "fieldname": "payment_tab",
@@ -502,7 +513,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-02-27 15:16:22.617806",
+ "modified": "2026-11-11 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
