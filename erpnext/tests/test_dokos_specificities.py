@@ -30,6 +30,8 @@ Global Defaults: list the in-words print migration only once -> HERE (TestDokosG
 Account rename: preserve root type, title and report number visibility -> HERE (TestDokosAccountRename)
 Payment Entry: unallocated amount includes real deductions -> HERE (TestDokosUnallocatedDeductions)
 Payment Entry: clear stale company bank account when ledger account has no match -> inline // @dokos in accounts/doctype/payment_entry/payment_entry.js
+General Ledger: the formatter translates voucher / party type columns; the #65016 port (-Xtheirs)
+  replaced it with upstream's onload (!14906) -> inline // @dokos in accounts/report/general_ledger/general_ledger.js
 Sales Invoice: warn before cancelling a sent (non-return) invoice; the #14123 port (-Xtheirs) replaced the
   Customize Form "hidden" handling of update_stock (#57818) with it -> HERE (TestDokosSalesInvoiceCancelWarning)
   fr.po keeps the "Go back" (Cancel warning) translation: it sits at the file tail, which
