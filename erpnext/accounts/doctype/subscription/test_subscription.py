@@ -33,7 +33,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
-	from erpnext.selling.doctype.sales_order.sales_order import Item
+	from erpnext.selling.doctype.sales_order.sales_order import Item, SalesOrder
 
 PLANS = [
 	{
@@ -2020,39 +2020,132 @@ class TestSubscription(ERPNextTestSuite):
 	def test_amount_discount_is_applied_once(self):
 		"""An additional discount entered as an amount takes exactly that amount off the order."""
 		frappe.flags.current_date = today()
-		for apply_on, total_field in (("Grand Total", "grand_total"), ("Net Total", "net_total")):
+		for apply_on in ("Grand Total", "Net Total"):
 			with self.subTest(apply_on=apply_on):
-				subscription: Subscription = create_subscription(  # type: ignore[assignment]
-					**{"start": today(), "generate_invoice_at_period_start": 1}
-				)
-				subscription.apply_additional_discount = apply_on
-				subscription.additional_discount_amount = 15
-				subscription.save()
-				subscription.process()
+				subscription = create_discounted_subscription(apply_on, amount=15)
+				self.assertEqual(subscription.additional_discount_amount, 15)
+				self.assertEqual(subscription.additional_discount_percentage, 0)
 
-				order = frappe.get_doc(
-					"Sales Order",
-					frappe.get_all("Sales Order", {"subscription": subscription.name}, pluck="name")[0],
-				)
+				order = process_and_get_order(subscription)
 				self.assertEqual(order.discount_amount, 15)
-				self.assertEqual(order.get(total_field), 135)
+				self.assertEqual(order.net_total, 135)
 
 	# @dokos: dokos/dokos#767
-	def test_percentage_discount_reaches_the_order(self):
+	def test_percentage_discount_is_applied_once(self):
 		frappe.flags.current_date = today()
-		subscription: Subscription = create_subscription(  # type: ignore[assignment]
-			**{"start": today(), "generate_invoice_at_period_start": 1}
-		)
-		subscription.apply_additional_discount = "Net Total"
-		subscription.additional_discount_percentage = 10
-		subscription.save()
-		subscription.process()
+		for apply_on in ("Grand Total", "Net Total"):
+			with self.subTest(apply_on=apply_on):
+				subscription = create_discounted_subscription(apply_on, percentage=10)
+				self.assertEqual(subscription.additional_discount_percentage, 10)
+				self.assertEqual(subscription.additional_discount_amount, 15)
 
-		order = frappe.get_doc(
-			"Sales Order", frappe.get_all("Sales Order", {"subscription": subscription.name}, pluck="name")[0]
+				order = process_and_get_order(subscription)
+				self.assertEqual(order.additional_discount_percentage, 10)
+				self.assertEqual(order.net_total, 135)
+
+	# @dokos: dokos/dokos#767
+	def test_changing_the_discount_switches_between_amount_and_percentage(self):
+		frappe.flags.current_date = today()
+		subscription = create_discounted_subscription("Grand Total", percentage=10)
+
+		subscription.additional_discount_amount = 20
+		subscription.save()
+		self.assertEqual(subscription.additional_discount_percentage, 0)
+		self.assertEqual(subscription.additional_discount_amount, 20)
+
+		subscription.additional_discount_percentage = 5
+		subscription.save()
+		self.assertEqual(subscription.additional_discount_amount, 7.5)
+
+	# @dokos: dokos/dokos#767
+	def test_existing_amount_discount_keeps_its_result(self):
+		"""A subscription saved before dokos/dokos#767 keeps the discount it computed: both values
+		stored, the percentage taken on the discounted total, and the order applying that percentage."""
+		frappe.flags.current_date = today()
+		subscription = create_discounted_subscription("Grand Total", amount=15)
+		legacy_values = {"additional_discount_amount": 15, "additional_discount_percentage": 11.11}
+		if subscription.meta.has_field("discount_entered_as"):
+			legacy_values["discount_entered_as"] = ""
+		frappe.db.set_value("Subscription", subscription.name, legacy_values)
+
+		run_totals_update(subscription.name)
+		subscription.reload()
+		self.assertEqual(
+			(subscription.additional_discount_amount, subscription.additional_discount_percentage),
+			(14.81, 11.11),
 		)
-		self.assertEqual(order.additional_discount_percentage, 10)
-		self.assertEqual(order.net_total, 135)
+
+		order = process_and_get_order(subscription)
+		self.assertEqual(order.net_total, 133.34)
+
+		run_totals_update(subscription.name)
+		subscription.reload()
+		self.assertEqual(
+			(subscription.additional_discount_amount, subscription.additional_discount_percentage),
+			(14.81, 11.11),
+		)
+
+	# @dokos: dokos/dokos#767
+	def test_existing_percentage_discount_keeps_its_result(self):
+		frappe.flags.current_date = today()
+		subscription = create_discounted_subscription("Net Total", percentage=10)
+		legacy_values = {"additional_discount_amount": 15, "additional_discount_percentage": 10}
+		if subscription.meta.has_field("discount_entered_as"):
+			legacy_values["discount_entered_as"] = ""
+		frappe.db.set_value("Subscription", subscription.name, legacy_values)
+
+		run_totals_update(subscription.name)
+		subscription.reload()
+		self.assertEqual(
+			(subscription.additional_discount_amount, subscription.additional_discount_percentage), (15, 10)
+		)
+		self.assertEqual(process_and_get_order(subscription).net_total, 135)
+
+
+# @dokos: dokos/dokos#767
+def create_discounted_subscription(apply_on: str, amount: float = 0, percentage: float = 0) -> "Subscription":
+	subscription = frappe.new_doc("Subscription")
+	subscription.update(
+		{
+			"customer": "_Test Customer",
+			"company": "_Test Company",
+			"currency": "INR",
+			"start": today(),
+			"recurrence_period": "Monthly",
+			"generate_invoice_at_period_start": 1,
+			"apply_additional_discount": apply_on,
+			"additional_discount_amount": amount,
+			"additional_discount_percentage": percentage,
+		}
+	)
+	subscription.append("plans", PLANS[0])
+	subscription.insert()
+	return subscription
+
+
+# @dokos: dokos/dokos#767
+def process_and_get_order(subscription: "Subscription") -> "SalesOrder":
+	subscription.reload()
+	subscription.process()
+	return frappe.get_doc(
+		"Sales Order", frappe.get_all("Sales Order", {"subscription": subscription.name}, pluck="name")[0]
+	)
+
+
+# @dokos: dokos/dokos#767
+def run_totals_update(name: str) -> None:
+	"""Run the hourly totals update on one subscription only."""
+	from erpnext.accounts.doctype.subscription.subscription import update_grand_total
+
+	get_all = frappe.get_all
+
+	def only_this_subscription(doctype, *args, **kwargs):
+		if doctype == "Subscription":
+			kwargs["filters"] = {"name": name}
+		return get_all(doctype, *args, **kwargs)
+
+	with patch("frappe.get_all", only_this_subscription):
+		update_grand_total()
 
 
 # @dokos: dokos/dokos#766 -- the scheduled jobs loop over every subscription of the site
