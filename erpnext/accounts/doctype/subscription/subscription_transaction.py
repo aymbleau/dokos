@@ -48,6 +48,8 @@ class SubscriptionTransactionBase:
 			not self.subscription.generate_invoice_at_period_start
 			and self.previous_period_start
 			and not self.is_previous_period_ordered_ahead()  # @dokos: dokos/dokos#769
+			# @dokos: the last period is billed on the cancellation date, before it is over (dokos/dokos#700)
+			and not SubscriptionStateManager(self.subscription).is_last_period_due()
 		):
 			self.start_date = self.previous_period_start
 			self.end_date = self.previous_period_end
