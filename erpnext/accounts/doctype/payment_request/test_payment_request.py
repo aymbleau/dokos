@@ -1389,7 +1389,10 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self.assertEqual(pr.grand_total, so.grand_total)
 
 	def test_get_or_make_refuses_guest(self):  # @dokos
-		so = self._make_submitted_cart_order()
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
 		with self.set_user("Guest"):
 			for order_type in ("Shopping Cart", None):
 				self.assertRaises(
@@ -2733,6 +2736,10 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 			frappe.local.response.get("location"),
 			frappe.db.get_value("Payment Request", pr.name, "payment_url"),
 		)
+
+	def _get_portal_user(self):  # @dokos
+		"""A portal user with no accounting roles and no link to the order's customer."""
+		return TestPaymentRequest._get_portal_user(self)
 
 	def _make_cart_payment_request(self, so):  # @dokos
 		return make_payment_request(

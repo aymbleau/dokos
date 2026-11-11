@@ -1251,7 +1251,8 @@ class PaymentRequest(Document):
 		)
 
 
-@frappe.whitelist(allow_guest=True)
+# @dokos: guest access lets the portal link redirect; a guest is refused below
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_or_make_payment_request(*args: Any, **kwargs: Any):
 	# @dokos: guest-accessible only so that the portal link can redirect; a guest pays nothing
 	if frappe.session.user == "Guest":
@@ -1313,18 +1314,18 @@ def get_portal_payable_doc(doctype: str, docname: str) -> Document:  # @dokos
 	return ref_doc
 
 
-def get_portal_payment_args(args: frappe._dict) -> frappe._dict:  # @dokos
+def get_portal_payment_args(sent: frappe._dict) -> frappe._dict:  # @dokos
 	"""Keep only the arguments the portal Pay button sends, for a document the user may pay.
 
 	Everything else (amount, currency, party, recipient, gateway) then comes from the document.
 	"""
 	return frappe._dict(
-		dt=args.dt,
-		dn=args.dn,
+		dt=sent.dt,
+		dn=sent.dn,
 		order_type="Shopping Cart",
-		submit_doc=args.submit_doc,
-		return_doc=args.return_doc,
-		ref_doc=get_portal_payable_doc(args.dt, args.dn),
+		submit_doc=sent.submit_doc,
+		return_doc=sent.return_doc,
+		ref_doc=get_portal_payable_doc(sent.dt, sent.dn),
 	)
 
 
