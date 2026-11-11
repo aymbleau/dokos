@@ -16,7 +16,6 @@ from erpnext.accounts.doctype.bank_transaction.bank_transaction import (  # @dok
 	get_balances,
 	make_new_document,  # @dokos
 )
-from erpnext.accounts.doctype.journal_entry.test_journal_entry import make_journal_entry  # @dokos
 from erpnext.accounts.doctype.mode_of_payment.test_mode_of_payment import (
 	set_default_account_for_mode_of_payment,
 )
@@ -394,8 +393,13 @@ class TestBankTransaction(ERPNextTestSuite):
 
 	# @dokos: the payment type follows the direction of the transaction, not the sign of unallocated_amount
 	def test_make_payment_entry_follows_transaction_direction(self):
-		withdrawal = add_transaction(self.bank_account, "Card payment", "2026-03-10", withdrawal=200)
-		deposit = add_transaction(self.bank_account, "Wire transfer", "2026-03-11", deposit=150)
+		uniq_identifier = frappe.generate_hash(length=10)
+		gl_account = create_gl_account("_Test Bank " + uniq_identifier)
+		bank_account = create_bank_account(
+			gl_account=gl_account, bank_account_name="Checking Account " + uniq_identifier
+		)
+		withdrawal = add_transaction(bank_account, "Card payment", "2026-03-10", withdrawal=200)
+		deposit = add_transaction(bank_account, "Wire transfer", "2026-03-11", deposit=150)
 
 		def make_payment_entry(transaction):
 			return make_new_document("Payment Entry", frappe.as_json([transaction]))
@@ -403,13 +407,13 @@ class TestBankTransaction(ERPNextTestSuite):
 		pay = make_payment_entry(withdrawal.as_dict())
 		self.assertEqual(pay.payment_type, "Pay")
 		self.assertEqual(pay.party_type, "Supplier")
-		self.assertEqual(pay.paid_from, self.gl_account)
+		self.assertEqual(pay.paid_from, gl_account)
 		self.assertEqual(pay.paid_amount, 200)
 
 		receive = make_payment_entry(deposit.as_dict())
 		self.assertEqual(receive.payment_type, "Receive")
 		self.assertEqual(receive.party_type, "Customer")
-		self.assertEqual(receive.paid_to, self.gl_account)
+		self.assertEqual(receive.paid_to, gl_account)
 		self.assertEqual(receive.paid_amount, 150)
 
 		# Rows without credit/debit (reconciliation page) are read from the database
@@ -461,6 +465,21 @@ def create_gl_account(gl_account_name="_Test Bank - _TC"):
 		}
 	).insert()
 	return gl_account.name
+
+
+def add_transaction(bank_account, description, date, **amount):
+	doc = frappe.get_doc(
+		{
+			"doctype": "Bank Transaction",
+			"description": description,
+			"date": date,
+			"currency": "INR",
+			"bank_account": bank_account,
+			**amount,
+		}
+	).insert()
+	doc.submit()
+	return doc
 
 
 def add_transactions(bank_account="_Test Bank - _TC"):
