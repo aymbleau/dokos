@@ -161,19 +161,28 @@ class Subscription(Document):
 			flt(self.total) if self.apply_additional_discount == "Net Total" else flt(self.grand_total)
 		)
 
+		# @dokos: dokos/dokos#767 -- an amount is kept as entered. Turned into a percentage of the
+		# discounted total, it reached the orders next to the amount, and the percentage won there:
+		# the discount was taken again on the total before discount.
+		amount_changed = self.has_value_changed("additional_discount_amount")
+		percentage_changed = self.has_value_changed("additional_discount_percentage")
+		if amount_changed and not percentage_changed:
+			self.additional_discount_percentage = 0.0
+			return
+
+		if not self.additional_discount_percentage:
+			# A cleared percentage takes the amount computed from it along
+			if percentage_changed and not amount_changed:
+				self.additional_discount_amount = 0.0
+			return
+
 		if base_amount <= 0:
 			return
 
-		if self.additional_discount_percentage:
-			self.additional_discount_amount = flt(
-				base_amount * self.additional_discount_percentage / 100.0,
-				self.precision("additional_discount_amount"),
-			)
-		elif self.additional_discount_amount:
-			self.additional_discount_percentage = flt(
-				(self.additional_discount_amount / base_amount) * 100.0,
-				self.precision("additional_discount_percentage"),
-			)
+		self.additional_discount_amount = flt(
+			base_amount * self.additional_discount_percentage / 100.0,
+			self.precision("additional_discount_amount"),
+		)
 
 	def process(self) -> None:
 		SubscriptionPeriod(self).validate()
