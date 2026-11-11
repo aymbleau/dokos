@@ -412,6 +412,9 @@ Stock / product bundle
   -> HERE (TestDokosStockEntryQualityInspection) + inline // @dokos in public/js/controllers/transaction.js
 - Serial and Batch Bundle follows a name_after_submit voucher's submit rename (db_set link
   never evicts the dynamic-link cache; MR !12249 CI)      -> HERE (TestDokosBundleFollowsSubmitRename)
+- Serial and Batch Entry.voucher_no (Data) of an already-submitted bundle follows the same rename
+  through the after_rename hook rename_serial_and_batch_entries (POS closing; PR #65322 / MR !14856
+  copies the draft voucher_no to the entries)            -> HERE (TestDokosBundleFollowsSubmitRename)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
   upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
   that raises/catches them lands an unresolvable import; hit again by PR #60147 / MR !13057

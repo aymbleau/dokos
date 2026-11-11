@@ -789,6 +789,51 @@ class TestDokosBundleFollowsSubmitRename(ERPNextTestSuite):
 		bundle = si.items[0].serial_and_batch_bundle
 		self.assertEqual(frappe.db.get_value("Serial and Batch Bundle", bundle, "voucher_no"), si.name)
 
+	def test_submitted_bundle_entries_follow_voucher_rename(self):
+		"""Serial and Batch Entry.voucher_no is a Data field: rename_doc leaves it on the draft name.
+
+		A bundle submitted before the rename never re-runs set_child_details, so its entries keep
+		the draft name. POS closing hits this: PR #65322 / MR !14856 relinks the submitted POS
+		Invoice bundles to the draft consolidated Sales Invoice. The ``after_rename`` hook
+		``rename_serial_and_batch_entries`` moves them. Fire it the way rename_doc does.
+		"""
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
+			get_batch_from_bundle,
+		)
+		from erpnext.stock.doctype.stock_entry.stock_entry_utils import make_stock_entry
+
+		hook = (
+			"erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle."
+			"rename_serial_and_batch_entries"
+		)
+		doc_hooks = frappe.get_doc_hooks()
+		for doctype in ("Sales Invoice", "Purchase Invoice", "POS Invoice"):
+			self.assertIn(hook, doc_hooks.get(doctype, {}).get("after_rename", []), doctype)
+
+		item = make_item(
+			"_Test Dokos Renamed Voucher Batch Item",
+			{
+				"has_batch_no": 1,
+				"create_new_batch": 1,
+				"batch_number_series": "DKRVB-.#####",
+				"is_stock_item": 1,
+			},
+		).name
+		se = make_stock_entry(item_code=item, qty=5, rate=100, to_warehouse="_Test Warehouse - _TC")
+		batch_no = get_batch_from_bundle(se.items[0].serial_and_batch_bundle)
+		si = create_sales_invoice(item_code=item, qty=1, update_stock=1, batch_no=batch_no)
+		bundle = si.items[0].serial_and_batch_bundle
+
+		draft_name = "(dokos-draft)"
+		frappe.db.set_value("Serial and Batch Entry", {"parent": bundle}, "voucher_no", draft_name)
+		si.run_method("after_rename", draft_name, si.name, False)
+
+		entries = frappe.get_all("Serial and Batch Entry", filters={"parent": bundle}, pluck="voucher_no")
+		self.assertTrue(entries)
+		self.assertEqual(set(entries), {si.name})
+
 
 class TestDokosMaterialRequestSalesOrderQty(ERPNextTestSuite):
 	"""Dokos does not track Material Request quantities on the Sales Order.
