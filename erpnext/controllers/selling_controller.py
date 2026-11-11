@@ -10,7 +10,7 @@ from frappe.utils import cint, flt, get_link_to_form, nowtime
 from erpnext.accounts.party import render_address
 from erpnext.controllers.accounts_controller import _get_taxes_and_charges
 from erpnext.controllers.sales_and_purchase_return import get_rate_for_return, is_batch_expired
-from erpnext.controllers.stock_controller import StockController
+from erpnext.controllers.stock_controller import StockController, add_picked_batches
 from erpnext.selling.doctype.customer.customer import is_customer_blocked
 from erpnext.stock.doctype.item.item import set_item_default
 from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle
@@ -510,9 +510,10 @@ class SellingController(StockController):
 
 	def get_item_list(self):
 		il = []
-		picked_serial_nos = None
+		picked_serial_nos = picked_batches = None
 		if any(not p.serial_and_batch_bundle for p in self.get("packed_items")):
 			picked_serial_nos = self.get_serial_nos_used_in_rows()
+			picked_batches = self.get_batches_used_in_rows()
 
 		for d in self.get("items"):
 			if d.product_bundle_name or self.has_product_bundle(d.item_code):
@@ -529,7 +530,9 @@ class SellingController(StockController):
 									"batch_no": p.batch_no if self.docstatus == 2 else None,
 									"uom": p.uom,
 									"serial_and_batch_bundle": p.serial_and_batch_bundle
-									or get_serial_and_batch_bundle(p, self, d, picked_serial_nos),
+									or get_serial_and_batch_bundle(
+										p, self, d, picked_serial_nos, picked_batches
+									),
 									"name": d.name,
 									"project": d.get("project"),
 									"target_warehouse": p.target_warehouse,
@@ -1503,8 +1506,10 @@ def set_default_income_account_for_item(obj):
 			set_item_default(d.item_code, obj.company, "income_account", income_account)
 
 
-def get_serial_and_batch_bundle(child, parent, delivery_note_child=None, picked_serial_nos=None):
-	"""picked_serial_nos: serial nos by item that earlier rows took; extended with the ones picked here."""
+def get_serial_and_batch_bundle(
+	child, parent, delivery_note_child=None, picked_serial_nos=None, picked_batches=None
+):
+	"""picked_serial_nos / picked_batches: what earlier rows took; extended with what is picked here."""
 	from erpnext.stock.serial_batch_bundle import SerialBatchCreation
 
 	if parent.get("is_return") and parent.get("packed_items"):
@@ -1534,6 +1539,7 @@ def get_serial_and_batch_bundle(child, parent, delivery_note_child=None, picked_
 			"company": parent.company,
 			"do_not_submit": "True",
 			"ignore_serial_nos": picked_serial_nos[child.item_code] if picked_serial_nos else None,
+			"already_picked_batches": picked_batches,
 		}
 	)
 
@@ -1543,6 +1549,8 @@ def get_serial_and_batch_bundle(child, parent, delivery_note_child=None, picked_
 		picked_serial_nos[child.item_code].extend(
 			d.serial_no for d in doc.get("entries") or [] if d.serial_no
 		)
+	if picked_batches is not None:
+		add_picked_batches(picked_batches, doc.get("entries") or [])
 
 	return doc.name
 
