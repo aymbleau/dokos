@@ -27,6 +27,7 @@ test.describe("Buying flow", () => {
 		await erp.submit_doc();
 
 		await erp.create_from("Purchase Invoice");
+		await erp.choose_invoice_type("Purchase Invoice");
 		await erp.save();
 		await erp.submit_doc();
 

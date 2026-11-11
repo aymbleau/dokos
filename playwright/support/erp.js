@@ -147,11 +147,38 @@ export class Erp {
 	}
 
 	/**
+	 * Answer the @dokos invoice assistant ("Select an invoice type"). It opens on a new
+	 * invoice and on one mapped from an order, a delivery or a receipt.
+	 */
+	async choose_invoice_type(label) {
+		const dialog = this.page.locator(".modal:visible", { hasText: "Select an invoice type" });
+		await dialog
+			.locator("button.option-tile")
+			.filter({ has: this.page.getByText(label, { exact: true }) })
+			.click();
+		await expect(dialog).toHaveCount(0);
+		await this.await_form_idle();
+	}
+
+	/** Open a new document with preset values, as a "New" button with route options does. */
+	async new_doc(doctype, values) {
+		await this.page.evaluate(([doctype, values]) => frappe.new_doc(doctype, values), [doctype, values]);
+		await expect(this.page.locator("body")).toHaveAttribute(
+			"data-route",
+			new RegExp(`^Form/${escape_regex(doctype)}/new-`),
+			{ timeout: 30000 }
+		);
+		await this.await_form_idle();
+	}
+
+	/**
 	 * Assert the desk route, whatever module shell the router writes in front of it
 	 * (`/desk/stock/item/...` or `/desk/item/...`).
 	 */
 	async expect_route(route, { exact = true } = {}) {
-		const pattern = new RegExp(`/desk/(?:[\\w-]+/)?${escape_regex(route)}${exact ? "$" : ""}`);
+		// The form writes its active tab as a hash: /desk/item/ITEM-0001#general_settings
+		const end = exact ? "(?:#[\\w-]*)?$" : "";
+		const pattern = new RegExp(`/desk/(?:[\\w-]+/)?${escape_regex(route)}${end}`);
 		await expect(this.page).toHaveURL(pattern, { timeout: 30000 });
 	}
 
