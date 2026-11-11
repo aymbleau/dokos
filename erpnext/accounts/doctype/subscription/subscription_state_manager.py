@@ -521,8 +521,11 @@ class SubscriptionStateManager:
 		if not self.sales_order and not self.sales_invoice:
 			return
 
+		# @dokos: an invoice made from the desk for the period stands in the state without an order
+		# (dokos/dokos#770)
 		if (
-			flt(self.sales_order.rounded_total or self.sales_order.grand_total)
+			self.sales_order
+			and flt(self.sales_order.rounded_total or self.sales_order.grand_total)
 			- flt(self.sales_order.advance_paid)
 			== 0.0
 		) or (self.sales_invoice and flt(self.sales_invoice.outstanding_amount) <= 0.0):

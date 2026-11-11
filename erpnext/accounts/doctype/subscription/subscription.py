@@ -42,6 +42,7 @@ if TYPE_CHECKING:
 
 BILLING_STATUS = ["Billable", "Billing failed", "Cancelled and billable"]
 INVOICE_SAVEPOINT = "subscription_invoice"  # @dokos
+SUBSCRIPTION_SAVEPOINT = "subscription_process"  # @dokos
 
 
 class Subscription(Document):
@@ -529,27 +530,58 @@ class Subscription(Document):
 			self.set_state(key, "")
 
 
+# @dokos: each subscription runs isolated (dokos/dokos#766)
 def update_grand_total() -> None:
 	subscriptions = frappe.get_all(
 		"Subscription", filters={"status": ("!=", "Cancelled")}, fields=["name", "grand_total"]
 	)
 	for subscription in subscriptions:
-		sub: Subscription = frappe.get_doc("Subscription", subscription.get("name"))  # type: ignore
-		previous_totals = (sub.total, sub.net_total, sub.grand_total)
-		sub.run_method("calculate_total")
-		sub.run_method("calculate_grand_total")
-		sub.run_method("calculate_discounts")
-		if previous_totals != (sub.total, sub.net_total, sub.grand_total):
-			sub.save()
+		run_isolated(
+			subscription.get("name"), update_subscription_totals, _("Subscription totals update error")
+		)
 
 
+def update_subscription_totals(name: str) -> None:
+	sub: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
+	previous_totals = (sub.total, sub.net_total, sub.grand_total)
+	sub.run_method("calculate_total")
+	sub.run_method("calculate_grand_total")
+	sub.run_method("calculate_discounts")
+	if previous_totals != (sub.total, sub.net_total, sub.grand_total):
+		sub.save()
+
+
+# @dokos: each subscription runs isolated (dokos/dokos#766)
 def process_all() -> None:
 	subscriptions = frappe.get_all("Subscription", filters={"status": ("!=", "Cancelled")})
 	for subscription in subscriptions:
-		subscription: Subscription = frappe.get_doc("Subscription", subscription.name)  # type: ignore
-		subscription.process()
-		if not frappe.in_test:
-			frappe.db.commit()
+		run_isolated(subscription.name, process_subscription, _("Subscription update error"))
+
+
+def process_subscription(name: str) -> None:
+	subscription: Subscription = frappe.get_doc("Subscription", name)  # type: ignore
+	subscription.process()
+
+
+# @dokos: dokos/dokos#766 -- one subscription in error must not stop the scheduled job for the others
+def run_isolated(name: str, method, error_title: str) -> None:
+	"""Run `method` for one subscription and commit, or undo its changes and log the error."""
+	frappe.db.savepoint(SUBSCRIPTION_SAVEPOINT)
+	try:
+		method(name)
+	except Exception:
+		try:
+			frappe.db.rollback(save_point=SUBSCRIPTION_SAVEPOINT)
+		except Exception:
+			# A deadlock or a lost connection already rolled back the whole transaction. The
+			# previous subscriptions were committed, so this one only is lost.
+			frappe.db.rollback()
+		frappe.log_error(title=error_title, reference_doctype="Subscription", reference_name=name)
+	else:
+		frappe.db.release_savepoint(SUBSCRIPTION_SAVEPOINT)
+
+	if not frappe.in_test:
+		frappe.db.commit()
 
 
 @frappe.whitelist()
