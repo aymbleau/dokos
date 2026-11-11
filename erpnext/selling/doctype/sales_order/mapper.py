@@ -557,42 +557,22 @@ def make_sales_invoice(
 			target.is_down_payment_invoice = True
 			company = frappe.get_cached_doc("Company", target.company)
 
-			# Build tax breakdown using item_wise_tax_details grouped by rate
-			tax_breakdown = {}
-			for detail in source.item_wise_tax_details:
-				rate = flt(detail.rate)
-				if not rate:
-					continue  # Skip entries with no tax rate (e.g. Actual charges)
-
-				if rate not in tax_breakdown:
-					tax_breakdown[rate] = {"taxable_amount": 0.0, "tax_amount": 0.0}
-
-				tax_breakdown[rate]["taxable_amount"] += flt(detail.taxable_amount)
-				tax_breakdown[rate]["tax_amount"] += flt(detail.amount)
-
-			target.items = []
-
 			dp_percentage = flt(company.default_advance_received_percentage)
 			dp_label = company.default_advance_received_label
+			dp_ratio = dp_percentage / 100.0
 
-			# Fall back to net_total when item_wise_tax_details cannot be used:
-			# - table is empty (no tax details computed)
-			# - foreign currency SO (amounts stored in base currency only)
-			# - item-level discounts present (item.amount already reflects discount)
-			use_fallback = (
-				not tax_breakdown
-				or source.currency != source.company_currency
-				or any(flt(item.discount_percentage) or flt(item.discount_amount) for item in source.items)
-			)
+			# @dokos: the down payment invoice is the order scaled down to the down payment
+			# percentage (dokos/dokos#773): one line per item tax template of the order, taxed like
+			# the order lines it stands for, and the taxes of the order, so it carries its own VAT.
+			amount_by_item_tax_template = {}
+			for item in source.items:
+				item_tax_template = item.item_tax_template or None
+				amount_by_item_tax_template.setdefault(item_tax_template, 0.0)
+				amount_by_item_tax_template[item_tax_template] += flt(item.amount)
 
-			if use_fallback:
-				# Single line on net_total; taxes are preserved so VAT is re-computed on the SI.
-				# With inclusive taxes the item rate includes tax, so base it on grand_total.
-				if any(tax.included_in_print_rate for tax in source.get("taxes") or []):
-					dp_amount = (dp_percentage / 100.0) * flt(source.grand_total)
-				else:
-					dp_amount = (dp_percentage / 100.0) * flt(source.net_total)
-				base_dp_amount = flt(dp_amount) * flt(source.conversion_rate or 1)
+			target.items = []
+			for item_tax_template, amount in amount_by_item_tax_template.items():
+				dp_amount = dp_ratio * amount
 				target.append(
 					"items",
 					{
@@ -604,40 +584,25 @@ def make_sales_invoice(
 						"sales_order": source.name,
 						"income_account": company.default_advance_received_account,
 						"price_list_rate": dp_amount,
-						"base_net_rate": base_dp_amount,
-						"base_rate": base_dp_amount,
 						"rate": dp_amount,
 						"amount": dp_amount,
+						"item_tax_template": item_tax_template,
 					},
 				)
-			else:
-				target.taxes = []  # VAT is already embedded in each item's gross amount
 
-				for tax_rate, totals in tax_breakdown.items():
-					# Gross down payment amount (taxable + tax) for each VAT rate group
-					dp_gross = (dp_percentage / 100.0) * (totals["taxable_amount"] + totals["tax_amount"])
+			# @dokos: rates apply to the scaled lines. Amounts that do not depend on them are scaled
+			# here, and must not be computed again from the shipping rule of the order.
+			target.shipping_rule = None
+			for tax in target.taxes:
+				if tax.charge_type == "Actual" or (
+					tax.charge_type == "On Item Quantity" and not tax.included_in_print_rate
+				):
+					tax.charge_type = "Actual"
+					tax.tax_amount = dp_ratio * flt(tax.tax_amount)
 
-					target.append(
-						"items",
-						{
-							"qty": 1,
-							"uom": company.default_advance_received_uom,
-							"item_name": dp_label,
-							"description": dp_label,
-							"down_payment_rate": dp_percentage,
-							"sales_order": source.name,
-							"income_account": company.default_advance_received_account,
-							"price_list_rate": dp_gross,
-							"base_net_rate": dp_gross,
-							"base_rate": dp_gross,
-							"rate": dp_gross,
-							"amount": dp_gross,
-							"tax_rate": tax_rate,
-						},
-					)
-
+			# @dokos: a percentage discount is kept as is, an amount discount is scaled down
 			if not target.additional_discount_percentage and flt(target.discount_amount) > 0:
-				target.discount_amount = flt(target.discount_amount) * (dp_percentage / 100.0)
+				target.discount_amount = flt(target.discount_amount) * dp_ratio
 
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance

@@ -1865,6 +1865,9 @@ class AccountsController(TransactionBase):
 			query = query.where(doctype_table.name.isin(linked_documents)).where(
 				doctype_table.name.notin(documents_with_mapped_discount)
 			)
+			if self.meta.has_field("is_down_payment_invoice"):  # @dokos
+				# a down payment invoice bears its share of the discount, it does not use it up
+				query = query.where(doctype_table.is_down_payment_invoice == 0)
 
 		result = query.run()
 		if not result:

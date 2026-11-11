@@ -30,6 +30,9 @@ SERVICE_ITEM = "ui_test_service_item"
 CUSTOMER = "ui_test_customer"
 SUPPLIER = "ui_test_supplier"
 POS_PROFILE = "ui_test_pos_profile"
+# @dokos: VAT templates of the down payment spec, prices excluding and including VAT (dokos/dokos#773)
+VAT_ACCOUNT = "UI Test VAT 20%"
+VAT_TEMPLATES = {"UI Test VAT 20% excluded": 0, "UI Test VAT 20% included": 1}
 
 
 def make_fixtures():
@@ -47,6 +50,7 @@ def make_fixtures():
 	make_parties()
 	make_pos_profile()
 	configure_down_payments()
+	make_down_payment_tax_templates()  # @dokos
 
 	frappe.db.commit()  # nosemgrep
 
@@ -308,6 +312,62 @@ def configure_down_payments():
 	income_account = account_for(root_type="Income")
 	if income_account:
 		frappe.db.set_value("Company", COMPANY, "default_advance_received_account", income_account)
+
+
+# @dokos: dokos/dokos#773
+def make_down_payment_tax_templates():
+	"""A 20% VAT account and two Sales Taxes and Charges Templates on it: one with prices
+	excluding VAT, one with prices including VAT (`included_in_print_rate`)."""
+	account = frappe.db.get_value(
+		"Account", {"company": COMPANY, "account_name": VAT_ACCOUNT, "is_group": 0}, "name"
+	)
+	if not account:
+		parent = frappe.db.get_value(
+			"Account", {"company": COMPANY, "is_group": 1, "account_type": "Tax"}, "name"
+		) or frappe.db.get_value(
+			"Account", {"company": COMPANY, "is_group": 1, "root_type": "Liability"}, "name"
+		)
+		if not parent:
+			frappe.log_error(title="UI test fixtures: no liability group, skipping VAT templates")
+			return
+
+		account = (
+			frappe.get_doc(
+				{
+					"doctype": "Account",
+					"account_name": VAT_ACCOUNT,
+					"parent_account": parent,
+					"company": COMPANY,
+					"account_type": "Tax",
+					"tax_rate": 20,
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+
+	cost_center = frappe.db.get_value("Cost Center", {"company": COMPANY, "is_group": 0}, "name")
+	for title, included_in_print_rate in VAT_TEMPLATES.items():
+		if frappe.db.exists("Sales Taxes and Charges Template", {"title": title, "company": COMPANY}):
+			continue
+
+		frappe.get_doc(
+			{
+				"doctype": "Sales Taxes and Charges Template",
+				"title": title,
+				"company": COMPANY,
+				"taxes": [
+					{
+						"charge_type": "On Net Total",
+						"account_head": account,
+						"cost_center": cost_center,
+						"description": "VAT 20%",
+						"rate": 20,
+						"included_in_print_rate": included_in_print_rate,
+					}
+				],
+			}
+		).insert(ignore_permissions=True)
 
 
 def make_pos_profile():
