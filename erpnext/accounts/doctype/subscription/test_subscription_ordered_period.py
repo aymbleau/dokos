@@ -17,6 +17,8 @@ class TestSubscriptionOrderedPeriod(ERPNextTestSuite):
 
 	def setUp(self) -> None:
 		super().setUp()
+		if not frappe.db.exists("UOM", "Month"):
+			frappe.get_doc({"doctype": "UOM", "uom_name": "Month"}).insert(ignore_permissions=True)
 		frappe.get_doc(
 			{
 				"doctype": "Recurrence Period",
@@ -27,6 +29,12 @@ class TestSubscriptionOrderedPeriod(ERPNextTestSuite):
 				"generate_invoice_at_period_start": 1,
 			}
 		).insert(ignore_if_duplicate=True)
+
+		item = frappe.get_doc("Item", "_Test Non Stock Item")
+		item.is_recurring_item = True
+		if "Monthly" not in [row.recurrence_period for row in item.recurrence_periods]:
+			item.append("recurrence_periods", {"recurrence_period": "Monthly"})
+		item.save()
 
 		self.portal_user = frappe.get_doc(
 			{
