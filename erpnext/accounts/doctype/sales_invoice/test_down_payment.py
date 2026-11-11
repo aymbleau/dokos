@@ -1001,6 +1001,149 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		self.assertAlmostEqual(flt(si.total_taxes_and_charges, 2), 60.0, places=2)
 		self.assertAlmostEqual(flt(si.grand_total, 2), 510.0, places=2)
 
+	# @dokos: dokos/dokos#773 -- prices including or excluding VAT
+	def _create_sales_order_in_price_mode(self, prices_include_vat: bool, **kwargs) -> "Document":
+		"""
+		Same order in both modes: the VAT rows are included in the print rate or not.
+
+		  Item 0: 1 000 net at 20% (1 200 including VAT)
+		  Item 2:   500 net at 10% (  550 including VAT)
+		  Transportation fees: 100 (Actual) with 20% VAT on that row
+		  Net total 1 500, grand total 1 870 before any discount
+		"""
+		so = frappe.new_doc("Sales Order")
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
+		so.currency = "INR"
+		so.transaction_date = today()
+		so.delivery_date = add_days(today(), 10)
+		so.order_type = "Sales"
+		so.update(kwargs)
+		for item_code, net_rate, gross_rate, template in (
+			("_Test Item 0", 1000, 1200, self.TEMPLATE_20),
+			("_Test Item 2", 500, 550, self.TEMPLATE_10),
+		):
+			so.append(
+				"items",
+				{
+					"item_code": item_code,
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 1,
+					"rate": gross_rate if prices_include_vat else net_rate,
+					"delivery_date": add_days(today(), 10),
+					"item_tax_template": template,
+				},
+			)
+		for account, rate in ((self.VAT_20_ACCOUNT, 20), (self.VAT_10_ACCOUNT, 10)):
+			so.append(
+				"taxes",
+				{
+					"charge_type": "On Net Total",
+					"account_head": account,
+					"cost_center": "_Test Cost Center - _TC",
+					"description": f"VAT {rate}%",
+					"rate": rate,
+					"included_in_print_rate": int(prices_include_vat),
+				},
+			)
+		so.append(
+			"taxes",
+			{
+				"charge_type": "Actual",
+				"account_head": self.TRANSPORT_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "Transportation fees",
+				"tax_amount": 100,
+			},
+		)
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Previous Row Amount",
+				"account_head": self.TRANSPORT_VAT_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 20% on transportation",
+				"rate": 20,
+				"row_id": 3,
+			},
+		)
+		so.insert()
+		so.submit()
+		so.reload()
+		return so
+
+	def _assert_order_scaled_down(self, so: "Document", si: "Document", ratio: float) -> None:
+		"""The down payment invoice is the order scaled down to the ratio, row by row."""
+		self.assertAlmostEqual(flt(si.net_total, 2), flt(ratio * so.net_total, 2), delta=0.02)
+		self.assertAlmostEqual(flt(si.grand_total, 2), flt(ratio * so.grand_total, 2), delta=0.02)
+		self.assertAlmostEqual(flt(si.discount_amount, 2), flt(ratio * so.discount_amount, 2), delta=0.02)
+
+		# Lines: one per item tax template, at the share of the order lines they stand for
+		def by_template(doc, field):
+			totals = {}
+			for item in doc.items:
+				totals[item.item_tax_template] = totals.get(item.item_tax_template, 0) + flt(item.get(field))
+			return totals
+
+		for field in ("amount", "net_amount"):
+			order_totals, invoice_totals = by_template(so, field), by_template(si, field)
+			self.assertEqual(set(invoice_totals), set(order_totals))
+			for template, amount in order_totals.items():
+				self.assertAlmostEqual(invoice_totals[template], ratio * amount, delta=0.02, msg=field)
+
+		# Taxes: the same rows, in the same mode, for the share of their amounts
+		self.assertEqual(
+			[(tax.account_head, tax.included_in_print_rate) for tax in si.taxes],
+			[(tax.account_head, tax.included_in_print_rate) for tax in so.taxes],
+		)
+		for order_tax, invoice_tax in zip(so.taxes, si.taxes, strict=True):
+			self.assertAlmostEqual(
+				flt(invoice_tax.tax_amount_after_discount_amount),
+				ratio * flt(order_tax.tax_amount_after_discount_amount),
+				delta=0.02,
+				msg=order_tax.account_head,
+			)
+
+	def test_down_payment_in_both_price_modes(self):
+		"""
+		Prices including VAT and prices excluding VAT give the same down payment invoice
+		for the same order: 30% of every line, tax row and fixed charge.
+
+		  SO: 1 500 net + 250 VAT + 100 transport + 20 VAT = 1 870
+		  SI:   450 net +  75 VAT +  30 transport +  6 VAT =   561
+		"""
+		for prices_include_vat in (False, True):
+			with self.subTest(prices_include_vat=prices_include_vat):
+				so = self._create_sales_order_in_price_mode(prices_include_vat)
+				self.assertAlmostEqual(so.net_total, 1500.0, places=2)
+				self.assertAlmostEqual(so.grand_total, 1870.0, places=2)
+
+				si = self._make_down_payment_invoice(so)
+				si.insert()
+
+				self._assert_order_scaled_down(so, si, 0.3)
+				self.assertAlmostEqual(flt(si.grand_total, 2), 561.0, places=2)
+
+	def test_down_payment_with_amount_discount_in_both_price_modes(self):
+		"""
+		An amount discount on the grand total is scaled down once, in both price modes.
+
+		  SO: 1 870 - 187 discount = 1 683
+		  SI:   561 - 56.10 discount = 504.90
+		"""
+		for prices_include_vat in (False, True):
+			with self.subTest(prices_include_vat=prices_include_vat):
+				so = self._create_sales_order_in_price_mode(
+					prices_include_vat, apply_discount_on="Grand Total", discount_amount=187
+				)
+				self.assertAlmostEqual(so.grand_total, 1683.0, places=2)
+
+				si = self._make_down_payment_invoice(so)
+				si.insert()
+
+				self._assert_order_scaled_down(so, si, 0.3)
+				self.assertAlmostEqual(flt(si.grand_total, 2), 504.9, places=2)
+
 	def test_down_payment_subsequent_suggestions(self):
 		"""
 		Issue 3: When down payment is partially allocated on a progress invoice,
