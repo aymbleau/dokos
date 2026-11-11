@@ -38,6 +38,8 @@ Customer naming and Sales Order collection imports -> HERE (TestDokosCustomerAnd
 update_child_qty_rate keeps the get_product_bundle_name import (row-selected bundle of a new
   Sales Order row); the #65103 port rewrote the import block without it -> HERE (TestDokosPort65103)
 Selling documents: a named contact_person is completed from that contact, not the customer default; the #64335 port (-Xtheirs) dropped the call -> HERE (TestDokosPort64335)
+Terms and Conditions: render without tnc.check_permission() (portal users, server-side callers); the #64339 port
+  (-Xtheirs) added the check again (!14907) -> HERE (TestDokosPort64339)
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Payment Entry: the cash leg of an Internal Transfer is never unreconciled (dokos/dokos#560); patch registered once -> HERE (TestDokosPaymentEntryCashLegUnreconciled)
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
@@ -15776,3 +15778,27 @@ class TestDokosCustomizeFormPrecisionTranslations(ERPNextTestSuite):
 			self.assertTrue(
 				message and message.string, f"{msgid!r} has no French translation in erpnext/locale/fr.po"
 			)
+
+
+class TestDokosPort64339(ERPNextTestSuite):
+	"""@dokos: get_terms_and_conditions skips upstream's tnc.check_permission(). It also runs
+	server-side for portal users who cannot read Terms and Conditions (set_missing_terms on
+	validate, subscription invoicing, the webshop cart). The port of upstream PR #64339 (MR !14907)
+	resolved its conflict to the upstream side and added the check again."""
+
+	def test_terms_render_for_a_user_without_read_permission(self):
+		from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import (
+			get_terms_and_conditions,
+		)
+
+		name = "_Test Dokos Portal Terms"
+		if not frappe.db.exists("Terms and Conditions", name):
+			frappe.get_doc(
+				doctype="Terms and Conditions", title=name, selling=1, terms="Terms for {{ customer }}"
+			).insert()
+
+		with self.set_user("Guest"):
+			self.assertFalse(frappe.has_permission("Terms and Conditions", "read"))
+			terms = get_terms_and_conditions(name, {"doctype": "Sales Invoice", "customer": "Acme"})
+
+		self.assertEqual(terms, "Terms for Acme")
