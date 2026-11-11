@@ -274,6 +274,10 @@ class SubscriptionStateManager:
 		if new_status == "Billable":
 			self.subscription.clear_period_state()
 
+		# @dokos: the state still holds the order of the previous period (dokos/dokos#700)
+		elif new_status == "Cancelled and billable" and self.is_last_period_due():
+			self.subscription.clear_period_state()
+
 	def close_unbilled_orders(self) -> None:
 		"""Close the orders a cancelled subscription will never bill.
 
@@ -293,20 +297,22 @@ class SubscriptionStateManager:
 
 		# Keyed on the `subscription` link rather than the subscription state, which
 		# `clear_period_state` wipes as soon as the period rolls over.
-		unbilled_orders = frappe.get_all(
-			"Sales Order",
-			filters={
-				"subscription": self.subscription.name,
-				"docstatus": 1,
-				"per_billed": 0,
-				"advance_paid": 0,
-				# `per_delivered` is 100 as soon as delivery does not apply, which is every
-				# subscription plan, so the shipped-but-unbilled order is caught by its status.
-				"delivery_status": ("in", ("Not Applicable", "Not Delivered")),
-				"status": ("!=", "Closed"),
-			},
-			pluck="name",
-		)
+		filters = {
+			"subscription": self.subscription.name,
+			"docstatus": 1,
+			"per_billed": 0,
+			"advance_paid": 0,
+			# `per_delivered` is 100 as soon as delivery does not apply, which is every
+			# subscription plan, so the shipped-but-unbilled order is caught by its status.
+			"delivery_status": ("in", ("Not Applicable", "Not Delivered")),
+			"status": ("!=", "Closed"),
+		}
+		# @dokos: billing at the period end, an order bills days already used up to the cancellation,
+		# like the last period ordered on the cancellation date (dokos/dokos#700)
+		if not self.subscription.generate_invoice_at_period_start and self.subscription.cancellation_date:
+			filters["from_date"] = (">", getdate(self.subscription.cancellation_date))
+
+		unbilled_orders = frappe.get_all("Sales Order", filters=filters, pluck="name")
 		if not unbilled_orders:
 			return
 
@@ -354,6 +360,16 @@ class SubscriptionStateManager:
 		# @dokos: the started periods are left to the user (dokos/dokos#631)
 		if self.is_before_first_invoiced_period():
 			return False
+
+		# @dokos: cancelled before the first billed day, during the trial or before the start, the
+		# subscription has nothing to bill (dokos/dokos#768)
+		if self.is_cancelled_before_first_billed_day():
+			return False
+
+		# @dokos: billing at the period end, the last period ends on the cancellation date and is billed
+		# that day. The next day, the cancellation closes billing (dokos/dokos#700).
+		if self.is_last_period_due():
+			return not self.is_ordered_period_already_ordered()
 
 		if (
 			self.subscription.status == "Pending"
@@ -437,6 +453,30 @@ class SubscriptionStateManager:
 					"from_date": getdate(ordered_period_start),
 				},
 			)
+		)
+
+	# @dokos: dokos/dokos#768
+	def is_cancelled_before_first_billed_day(self) -> bool:
+		if not self.subscription.cancellation_date:
+			return False
+
+		first_billed_day = getdate(self.subscription.start)
+		if self.subscription.trial_period_end:
+			first_billed_day = max(first_billed_day, getdate(add_days(self.subscription.trial_period_end, 1)))
+
+		return getdate(self.subscription.cancellation_date) < first_billed_day
+
+	# @dokos: dokos/dokos#700
+	def is_last_period_due(self) -> bool:
+		"""Billing at the period end, the period ending on the cancellation date has ended."""
+		subscription = self.subscription
+		return bool(
+			not subscription.generate_invoice_at_period_start
+			and subscription.cancellation_date
+			and subscription.current_invoice_start
+			and subscription.current_invoice_end
+			and getdate(subscription.current_invoice_end) == getdate(subscription.cancellation_date)
+			and getdate(nowdate()) >= getdate(subscription.cancellation_date)
 		)
 
 	# @dokos: dokos/dokos#631
