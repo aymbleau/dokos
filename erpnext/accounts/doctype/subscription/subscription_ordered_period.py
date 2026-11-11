@@ -94,14 +94,19 @@ class SubscriptionOrderedPeriod:
 		}
 
 	def prorate(self) -> None:
+		from erpnext.accounts.doctype.payment_request.payment_request import run_as_administrator
+
 		if not self.order or not self.get_unused_share():
 			return
 
-		if invoices := self.get_invoices(docstatus=1):
-			for invoice in invoices:
-				self.make_credit_note(invoice)
-		else:
-			self.lower_order()
+		# The subscription may be stopped by a portal user, as a customer signing a contract
+		# amendment: the credit note and the lowered order check permissions that user lacks
+		with run_as_administrator():
+			if invoices := self.get_invoices(docstatus=1):
+				for invoice in invoices:
+					self.make_credit_note(invoice)
+			else:
+				self.lower_order()
 
 	def make_credit_note(self, invoice: str) -> None:
 		from erpnext.controllers.sales_and_purchase_return import make_return_doc
