@@ -1,0 +1,111 @@
+# Copyright (c) 2026, Dokos SAS and Contributors
+# License: GNU General Public License v3. See license.txt
+"""@dokos: Email Digest → Automation Flow."""
+
+import json
+from unittest.mock import patch
+
+import frappe
+from frappe.tests import IntegrationTestCase
+
+from erpnext.setup.doctype.email_digest.digest_flow import STEPS, make_digest_flow
+
+CARDS = sorted({card for cards, _key, _step in STEPS for card in cards})
+
+
+class TestDigestFlow(IntegrationTestCase):
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.local.automation_actions = None
+		self.company = frappe.get_all("Company", limit=1, pluck="name")[0]
+
+	def tearDown(self):
+		frappe.db.rollback()
+		frappe.local.automation_actions = None
+
+	def make_digest(self, cards=CARDS, recipients=("Administrator",)):
+		return frappe.get_doc(
+			{
+				"doctype": "Email Digest",
+				"name": "_Test digest flow",
+				"company": self.company,
+				"frequency": "Weekly",
+				"enabled": 1,
+				**dict.fromkeys(cards, 1),
+				"recipients": [{"recipient": user} for user in recipients],
+			}
+		).insert()
+
+	def test_flow_has_one_step_per_section(self):
+		digest = self.make_digest(cards=("sales_order", "credit_balance", "issue"))
+		flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator"))
+
+		self.assertFalse(flow.enabled)
+		self.assertEqual((flow.trigger_type, flow.cron_expression), ("Scheduled", "0 8 * * 1"))
+		self.assertEqual(
+			[(row.action_type, row.step_key) for row in flow.actions][:3],
+			[
+				("RunReport", "sales_orders"),
+				("RunReport", "receivables"),
+				("ReadNumberCard", "open_issues"),
+			],
+		)
+		send = json.loads(flow.actions[-1].params)
+		self.assertEqual(flow.actions[-1].action_type, "SendNotification")
+		self.assertIn("{{ steps.sales_orders.html }}", send["message"])
+		self.assertIn("{{ steps.open_issues.formatted_value }}", send["message"])
+		self.assertEqual(json.loads(flow.actions[0].params)["dynamic_date_period"], "Weekly")
+
+	def test_ai_summary_step(self):
+		from frappe.automation_engine.actions.base import AutomationAction
+
+		class GenerateText(AutomationAction):
+			action_type = "GenerateText"
+			requires_document = False
+
+		frappe.local.automation_actions = None
+		with patch(
+			"frappe.automation_engine.actions.base._iter_action_classes",
+			side_effect=lambda: iter([*_action_classes(), GenerateText]),
+		):
+			digest = self.make_digest(cards=("sales_order",))
+			flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator", use_ai=1))
+
+		self.assertEqual([row.action_type for row in flow.actions][-2:], ["GenerateText", "SendNotification"])
+		self.assertIn(self.company, json.loads(flow.actions[-2].params)["prompt"])
+		self.assertEqual(json.loads(flow.actions[-1].params)["message"], "{{ steps.summary.html }}")
+
+	def test_needs_enabled_recipients(self):
+		digest = self.make_digest(cards=("sales_order",), recipients=("test@example.com",))
+		frappe.db.set_value("User", "test@example.com", "enabled", 0)
+		self.assertRaises(frappe.ValidationError, make_digest_flow, digest.name, "Administrator")
+
+	def test_flow_runs_every_section_and_sends_the_digest(self):
+		from frappe.automation_engine.dispatch import queue_trigger
+		from frappe.automation_engine.runner import execute_automation
+
+		digest = self.make_digest()
+		flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator"))
+		self.assertGreaterEqual(len(flow.actions), 12)
+		flow.db_set("enabled", 1)
+
+		frappe.db.delete("Email Queue")
+		queue_trigger(flow.name, None, None, payload={"trigger_type": "Manual"})
+		for row in frappe.get_all(
+			"Automation Trigger Queue", filters={"automation": flow.name}, pluck="name"
+		):
+			execute_automation(row)
+
+		run = frappe.get_last_doc("Automation Run", filters={"automation": flow.name})
+		self.assertEqual(run.status, "Success", run.error_summary)
+		self.assertEqual(len(run.steps), len(flow.actions))
+		message = frappe.get_all("Email Queue", pluck="message")[0]
+		self.assertIn("Sales Register", message)
+		self.assertIn("Open Projects", message)
+
+
+def _action_classes():
+	from frappe.automation_engine.actions.core import CORE_ACTIONS
+	from frappe.automation_engine.actions.data import DATA_ACTIONS
+
+	return [*CORE_ACTIONS, *DATA_ACTIONS]
