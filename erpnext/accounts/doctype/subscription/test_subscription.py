@@ -1890,6 +1890,42 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(subscription.department, "_Test Department - _TC")
 		self.assertEqual(subscription.plans[0].department, "_Test Department 1 - _TC")
 
+	def test_off_session_renewal_is_flagged_before_submission(self):  # @dokos
+		"""The Payment Request knows it will be charged off-session while it is being submitted.
+
+		A v2 gateway opens a hosted session on submission unless told otherwise, and that session
+		blocks the charge on the registered card (dokos/payments#48).
+		"""
+		from unittest.mock import MagicMock
+
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionPaymentRequestGenerator,
+		)
+
+		subscription = MagicMock()
+		subscription.get_state_value.return_value = None
+		generator = SubscriptionPaymentRequestGenerator(subscription)
+		generator.sales_order = "SO-TEST"
+
+		payment_request = MagicMock()
+		payment_request.flags = frappe._dict()
+		flag_at_submission = []
+		payment_request.submit.side_effect = lambda: flag_at_submission.append(
+			payment_request.flags.charge_off_session
+		)
+
+		with (
+			patch(
+				"erpnext.accounts.doctype.payment_request.payment_request._make_payment_request",
+				return_value=payment_request,
+			),
+			patch.object(generator, "will_charge_off_session", return_value=True),
+		):
+			generator.create_payment_request(submit=True)
+
+		self.assertEqual(flag_at_submission, [True])
+		self.assertTrue(generator.charge_off_session)
+
 
 def create_portal_user(email="_test_portal_subscriber@example.com"):
 	if not frappe.db.exists("User", email):

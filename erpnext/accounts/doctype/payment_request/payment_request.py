@@ -385,7 +385,13 @@ class PaymentRequest(Document):
 			self.status = "Requested"
 
 		if self.payment_request_type == "Inward" and self.payment_gateway:
-			if _is_v2_gateway(self.payment_gateway):
+			if _is_v2_gateway(self.payment_gateway) and self.flags.charge_off_session:  # @dokos
+				# @dokos: the caller charges the registered payment method right after the submission.
+				# A hosted session opened now would never be used, and an open session for this request
+				# makes the gateway refuse the charge as already in progress (dokos/payments#48). The
+				# generic payment link opens a session only if the payer uses it.
+				self.set_payment_request_url()
+			elif _is_v2_gateway(self.payment_gateway):
 				# New PaymentController flow (v2 gateways)
 				self._process_v2_gateway()
 			elif self.get("payment_channel") == "Phone":  # @dokos
