@@ -21,6 +21,7 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 	get_or_make_payment_request,
 	get_payment_request_context,
 	make_payment_request,
+	make_status_as_completed,
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -1788,6 +1789,24 @@ class TestPaymentRequest(ERPNextTestSuite):
 		with self.set_user(accounts_manager.name):
 			pr = make_payment_request(**args())
 		self.assertEqual(pr.docstatus, 1)
+
+	def test_set_as_completed_needs_write_permission(self):  # @dokos
+		so = make_sales_order(currency="USD")
+		pr = make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			payment_gateway_account="_Test Gateway Other - USD - _TC",
+			submit_doc=1,
+			return_doc=1,
+		)
+		status = pr.status
+
+		with self.set_user(self._get_portal_customer_user(so.customer)):
+			self.assertRaises(frappe.PermissionError, make_status_as_completed, pr.name)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), status)
+
+		make_status_as_completed(pr.name)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Completed")
 
 	def test_payment_request_reference_doctype_must_be_allowed(self):
 		todo = frappe.get_doc({"doctype": "ToDo", "description": "_Test Payment Request Reference"}).insert()

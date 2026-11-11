@@ -2225,6 +2225,7 @@ def get_payment_request_status(payment_request, outstanding_amount, total_reques
 
 @frappe.whitelist()
 def make_status_as_completed(name: str):
+	frappe.get_doc("Payment Request", name).check_permission("write")  # @dokos: any user could set it
 	frappe.db.set_value("Payment Request", name, "status", "Completed")
 
 
