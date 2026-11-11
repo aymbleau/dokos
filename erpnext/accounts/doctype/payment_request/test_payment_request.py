@@ -20,6 +20,7 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 	get_or_make_payment_request,
 	get_payment_request_context,
 	make_payment_request,
+	make_status_as_completed,
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -2653,6 +2654,57 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 			frappe.local.response.get("location"),
 			frappe.db.get_value("Payment Request", pr.name, "payment_url"),
 		)
+
+	def _make_cart_payment_request(self, so):  # @dokos
+		return make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			order_type="Shopping Cart",
+			submit_doc=1,
+			return_doc=1,
+		)
+
+	def test_get_or_make_ignores_amount_sent_by_the_client(self):  # @dokos
+		so = self._make_submitted_cart_order()
+		pr = self._make_cart_payment_request(so)
+
+		get_or_make_payment_request(
+			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, grand_total=1
+		)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "grand_total"), pr.grand_total)
+		self.assertNotEqual(pr.grand_total, 1)
+
+	def test_get_or_make_refuses_users_who_cannot_pay_the_document(self):  # @dokos
+		so = self._make_submitted_cart_order()
+		pr = self._make_cart_payment_request(so)
+		frappe.local.response.pop("location", None)
+
+		for user in ("Guest", self._get_portal_user()):
+			with self.set_user(user):
+				self.assertRaises(
+					frappe.PermissionError,
+					get_or_make_payment_request,
+					dt="Sales Order",
+					dn=so.name,
+					order_type="Shopping Cart",
+					submit_doc=1,
+					grand_total=1,
+				)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "grand_total"), pr.grand_total)
+		self.assertIsNone(frappe.local.response.get("location"))
+
+	def test_set_as_completed_needs_write_permission(self):  # @dokos
+		so = self._make_submitted_cart_order()
+		pr = self._make_cart_payment_request(so)
+
+		with self.set_user(self._get_portal_user()):
+			self.assertRaises(frappe.PermissionError, make_status_as_completed, pr.name)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), pr.status)
+
+		make_status_as_completed(pr.name)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Completed")
 
 	def test_cancel_old_payment_requests_cancels_failed(self):
 		"""cancel_old_payment_requests() also cancels a Failed request so it does not linger
