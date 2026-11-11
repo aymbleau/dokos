@@ -46,7 +46,9 @@ def get_terms_and_conditions(template_name: str, doc: str | dict):
 		doc = json.loads(doc)
 
 	tnc = frappe.get_cached_doc("Terms and Conditions", template_name)
-	tnc.check_permission()
+	# @dokos: upstream (#56944) adds `tnc.check_permission()` here. Left out: this function is
+	# also called server-side on validate (AccountsController.set_missing_terms, subscription
+	# invoicing, the webshop cart) for portal users who cannot read Terms and Conditions.
 	validate_terms_and_conditions(template_name, get_terms_module(doc))
 
 	if not tnc.terms:

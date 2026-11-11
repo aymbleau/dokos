@@ -211,6 +211,8 @@ class TestSalesInvoice(ERPNextTestSuite):
 		terms.save()
 		invoice.before_print(frappe._dict())
 		self.assertFalse(invoice.terms)
+		# @dokos: submit writes the invoice again (rename on submit), so the in-memory copy is stale
+		invoice.reload()
 		invoice.cancel()
 		invoice.before_print(frappe._dict())
 		self.assertFalse(invoice.terms)
