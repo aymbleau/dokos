@@ -41,9 +41,32 @@ class SubscriptionPeriod:
 			if (
 				period_start_changed
 				and not is_new
-				and not self.subscription.order_generation_days_before_period
+				and (
+					not self.subscription.order_generation_days_before_period
+					or self.tracks_an_earlier_period()  # @dokos: dokos/dokos#769
+				)
 			):
 				self.subscription.clear_period_state()
+
+	# @dokos: dokos/dokos#769
+	def tracks_an_earlier_period(self) -> bool:
+		"""The order or invoice of the period state bills a period before the current one.
+
+		Ordering ahead moves the period to the ordered one, so its state is kept when that period
+		starts. An order of an earlier period is done with, and kept in the state it would leave
+		the subscription payable forever and stop the renewals.
+
+		A cancelled document is kept: it holds the period unbilled until a resume.
+		"""
+		state = self.subscription.get_state()
+		for doctype, name in (("Sales Order", state.sales_order), ("Sales Invoice", state.sales_invoice)):
+			if name and (doc := frappe.db.get_value(doctype, name, ["from_date", "docstatus"], as_dict=True)):
+				return (
+					doc.docstatus != 2
+					and bool(doc.from_date)
+					and getdate(doc.from_date) < getdate(self.subscription.current_invoice_start)
+				)
+		return False
 
 	def get_current_invoice_start(self) -> str | None:
 		if SubscriptionStateManager(self.subscription).is_trial() or (
@@ -128,6 +151,11 @@ class SubscriptionPeriod:
 			return max(
 				getdate(self.subscription.start), add_days(getdate(self.subscription.trial_period_end), 1)
 			)
+
+		# @dokos: the period under way keeps its end when the recurrence period changes. Computed again
+		# with the new recurrence, it moved the next period start back or forth (dokos/dokos#762).
+		if self.subscription.current_invoice_end:
+			return add_days(getdate(self.subscription.current_invoice_end), 1)
 
 		return add_days(self.get_next_period_end(), 1)
 
@@ -371,8 +399,14 @@ class SubscriptionStateManager:
 				return True
 			return False
 
-		elif self.order_can_be_generated_before_period_end():
-			return True
+		# @dokos: the period billed at its end may be ordered already, by the order the subscription
+		# was created from or by an order generated ahead (dokos/dokos#769, dokos/dokos#771)
+		if self.is_ordered_period_already_ordered():
+			return False
+
+		# @dokos: ordering ahead bills the period when its window opens, not when the previous one ends
+		if self.subscription.order_generation_days_before_period:
+			return self.order_can_be_generated_before_period_end()
 
 		elif getdate(nowdate()) >= getdate(add_days(self.subscription.current_invoice_end, 1)):
 			return True
@@ -381,6 +415,29 @@ class SubscriptionStateManager:
 			self.subscription_state.previous_period_end
 		):
 			return True
+
+	# @dokos: dokos/dokos#771
+	def is_ordered_period_already_ordered(self) -> bool:
+		"""A live order of the subscription already starts with the period the next order would bill.
+
+		A closed order is left out: closing the order of a credited period is how it is ordered again.
+		"""
+		from erpnext.accounts.doctype.subscription.subscription_transaction import (
+			SubscriptionTransactionBase,
+		)
+
+		ordered_period_start = SubscriptionTransactionBase(self.subscription).start_date
+		return bool(ordered_period_start) and bool(
+			frappe.db.exists(
+				"Sales Order",
+				{
+					"subscription": self.subscription.name,
+					"docstatus": 1,
+					"status": ("!=", "Closed"),
+					"from_date": getdate(ordered_period_start),
+				},
+			)
+		)
 
 	# @dokos: dokos/dokos#631
 	def is_before_first_invoiced_period(self) -> bool:
@@ -443,12 +500,15 @@ class SubscriptionStateManager:
 			self.subscription.order_generation_days_before_period
 			and not self.subscription.generate_invoice_at_period_start
 		):
-			if self.subscription_state.previous_period_end or self.subscription.current_invoice_end:
+			from erpnext.accounts.doctype.subscription.subscription_transaction import (
+				SubscriptionTransactionBase,
+			)
+
+			# @dokos: the window of the period the next order bills. The end of the previous period
+			# kept it open from the period start on (dokos/dokos#769).
+			if period_end := SubscriptionTransactionBase(self.subscription).end_date:
 				return getdate(nowdate()) >= getdate(
-					add_days(
-						self.subscription_state.previous_period_end or self.subscription.current_invoice_end,
-						cint(self.subscription.order_generation_days_before_period) * -1,
-					)
+					add_days(period_end, cint(self.subscription.order_generation_days_before_period) * -1)
 				)
 		return False
 
@@ -470,6 +530,11 @@ class SubscriptionStateManager:
 		if self.is_cancelled() or (not self.sales_order and not self.sales_invoice):
 			return False
 
+		# @dokos: ordering ahead does not wait for the payment of the period under way, like the
+		# renewal without ordering ahead (dokos/dokos#769)
+		if self.is_next_period_due_ahead():
+			return False
+
 		# @dokos: a credit note lowers the billed share of the order, which must not ask the
 		# customer to pay the credited period again
 		if self.is_refunded():
@@ -488,6 +553,22 @@ class SubscriptionStateManager:
 
 		elif self.sales_invoice and flt(self.sales_invoice.outstanding_amount) > 0.0:
 			return True
+
+	# @dokos: dokos/dokos#769
+	def is_next_period_due_ahead(self) -> bool:
+		"""The order of the period state bills the period under way and the next one can be ordered.
+
+		A cancelled order is left out: it holds the period unbilled until a resume.
+		"""
+		doc = self.sales_order or self.sales_invoice
+		return bool(
+			doc
+			and doc.docstatus != 2
+			and doc.from_date
+			and self.subscription.current_invoice_start
+			and getdate(doc.from_date) <= getdate(self.subscription.current_invoice_start)
+			and self.order_can_be_generated_before_period_start()
+		)
 
 	# @dokos: salvaged from upstream frappe/erpnext#55617, on the dokos status hierarchy
 	def is_refunded(self) -> bool:
