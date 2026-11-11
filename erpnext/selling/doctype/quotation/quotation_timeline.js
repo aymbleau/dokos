@@ -12,13 +12,13 @@ frappe.ui.document_timeline_settings["Quotation"] = [
 		doctype: "Quotation",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Quotation"), // @dokos
 	},
 	{
 		doctype: "Sales Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Sales Order"), // @dokos
 		link_field: "prevdoc_docname",
 		link_field_doctype: "Sales Order Item",
 	},

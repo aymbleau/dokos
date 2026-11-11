@@ -38,6 +38,7 @@
   "allow_multiple_items",
   "allow_against_multiple_purchase_orders",
   "hide_tax_id",
+  "show_amount_with_tax_in_linked_transactions",
   "section_break_jcmi",
   "allow_sales_order_creation_for_expired_quotation",
   "dont_reserve_sales_order_qty_on_sales_return",
@@ -170,6 +171,13 @@
    "fieldtype": "Check",
    "label": "Hide Customer's Tax ID from sales transactions",
    "show_description_on_click": 1
+  },
+  {
+   "default": "0",
+   "description": "The cards of the linked sales transactions show the amount excluding taxes and the amount including taxes.",
+   "fieldname": "show_amount_with_tax_in_linked_transactions",
+   "fieldtype": "Check",
+   "label": "Show amounts excluding and including taxes on linked transactions"
   },
   {
    "default": "Stop",
@@ -467,7 +475,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-09-23 12:00:00.000000",
+ "modified": "2026-10-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Selling Settings",

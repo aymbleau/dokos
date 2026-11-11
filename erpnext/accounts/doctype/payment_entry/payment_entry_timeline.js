@@ -12,7 +12,7 @@ frappe.ui.document_timeline_settings["Payment Entry"] = [
 		doctype: "Sales Invoice",
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
-		timeline_amount: "grand_total",
+		...erpnext.utils.timeline_amounts("Sales Invoice", "grand_total"), // @dokos
 		link_field: "reference_name",
 		link_field_doctype: "Payment Entry Reference",
 	},
@@ -20,7 +20,7 @@ frappe.ui.document_timeline_settings["Payment Entry"] = [
 		doctype: "Purchase Invoice",
 		fields: ["workflow_state", "status"],
 		timeline_date: "posting_date",
-		timeline_amount: "grand_total",
+		...erpnext.utils.timeline_amounts("Purchase Invoice", "grand_total"), // @dokos
 		link_field: "reference_name",
 		link_field_doctype: "Payment Entry Reference",
 	},
@@ -28,7 +28,7 @@ frappe.ui.document_timeline_settings["Payment Entry"] = [
 		doctype: "Sales Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Sales Order"), // @dokos
 		link_field: "reference_name",
 		link_field_doctype: "Payment Entry Reference",
 	},
@@ -36,7 +36,7 @@ frappe.ui.document_timeline_settings["Payment Entry"] = [
 		doctype: "Purchase Order",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Purchase Order"), // @dokos
 		link_field: "reference_name",
 		link_field_doctype: "Payment Entry Reference",
 	},

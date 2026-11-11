@@ -12,7 +12,7 @@ frappe.ui.document_timeline_settings["Supplier Quotation"] = [
 		doctype: "Supplier Quotation",
 		fields: ["workflow_state", "status"],
 		timeline_date: "transaction_date",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Supplier Quotation"), // @dokos
 	},
 	{
 		doctype: "Purchase Order",
@@ -20,6 +20,6 @@ frappe.ui.document_timeline_settings["Supplier Quotation"] = [
 		timeline_date: "transaction_date",
 		link_field: "supplier_quotation",
 		link_field_doctype: "Purchase Order Item",
-		timeline_amount: "net_total",
+		...erpnext.utils.timeline_amounts("Purchase Order"), // @dokos
 	},
 ];
