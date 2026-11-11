@@ -677,7 +677,7 @@ class TestDownPaymentMultiplePayments(ERPNextTestSuite):
 
 class TestDownPaymentVATWise(ERPNextTestSuite):
 	"""
-	Test the VAT-wise down payment calculation using item_wise_tax_details.
+	Test the down payment calculation on a Sales Order with several VAT rates.
 
 	Scenario:
 	  - Sales Order with 5 items at different VAT rates (20%, 10%, 5.5%)
@@ -685,10 +685,9 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 	  - A 20% VAT on transportation fees (On Previous Row Amount)
 	  - 30% down payment
 
-	The new implementation groups amounts from item_wise_tax_details by tax rate
-	instead of relying on the (now removed) tax_rate field on SO items.
-	The transportation fee VAT is correctly included in the 20% rate group
-	because it uses a separate account not overridden by item_tax_rate.
+	The down payment invoice is the order scaled down to 30%: one line per item tax
+	template, taxed like the order lines it stands for, and the taxes of the order.
+	The transportation fee is scaled down too, and keeps its own 20% VAT.
 	"""
 
 	# Tax accounts for the three VAT rates
@@ -907,16 +906,13 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 
 	def test_down_payment_vat_wise_grouping(self):
 		"""
-		Down payment SI must contain exactly one line per VAT rate group.
+		Down payment SI must contain exactly one line per item tax template (one per VAT
+		rate here), and carry the VAT of each line in its taxes table.
 
-		Expected SI items (30% of gross per rate group):
-		  - 20% group: 30% x (1600 taxable + 320 tax) = 30% x 1920 =  576.00
-		  - 10% group: 30% x (500  taxable + 50  tax) = 30% x 550  =  165.00
-		  - 5.5% group: 30% x (150 taxable + 8.25 tax) = 30% x 158.25 = 47.475
-
-		The rate=20 taxable (1600) comes from:
-		  - Items 1 & 2 net amounts: 1500
-		  - Full transport fee taxable (via On Previous Row Amount at 20%): 100
+		Expected SI items (30% of the net amount of each group) and their VAT:
+		  - 20% group: 30% x 1500 = 450.00, VAT 90.00
+		  - 10% group: 30% x 500  = 150.00, VAT 15.00
+		  - 5.5% group: 30% x 150 =  45.00, VAT  2.475
 		"""
 		so = self._create_sales_order_with_multi_vat()
 
@@ -932,15 +928,18 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		# Three VAT rate groups → three SI items
 		self.assertEqual(len(si.items), 3)
 
-		# Taxes table must be cleared — VAT is embedded in each item's gross amount
-		self.assertEqual(len(si.taxes), 0)
-
 		# Verify individual item amounts (sorted ascending for determinism)
 		actual_amounts = sorted(flt(item.amount, 2) for item in si.items)
-		# 5.5% → 47.48 (rounded), 10% → 165.0, 20% → 576.0
-		self.assertAlmostEqual(actual_amounts[0], 47.475, places=1)
-		self.assertAlmostEqual(actual_amounts[1], 165.0, places=2)
-		self.assertAlmostEqual(actual_amounts[2], 576.0, places=2)
+		# 5.5% → 45.0, 10% → 150.0, 20% → 450.0
+		self.assertAlmostEqual(actual_amounts[0], 45.0, places=2)
+		self.assertAlmostEqual(actual_amounts[1], 150.0, places=2)
+		self.assertAlmostEqual(actual_amounts[2], 450.0, places=2)
+
+		# Each line is taxed at the rate of its item tax template only
+		tax_amounts = {tax.account_head: flt(tax.tax_amount, 2) for tax in si.taxes}
+		self.assertAlmostEqual(tax_amounts[self.VAT_20_ACCOUNT], 90.0, places=2)
+		self.assertAlmostEqual(tax_amounts[self.VAT_10_ACCOUNT], 15.0, places=2)
+		self.assertAlmostEqual(tax_amounts[self.VAT_55_ACCOUNT], 2.48, places=2)
 
 	def test_down_payment_grand_total_equals_30_percent_of_so(self):
 		"""SI grand total must equal exactly 30% of the SO grand total."""
@@ -952,18 +951,16 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		finally:
 			frappe.flags.args = None
 
-		# SI grand total = sum of all item gross amounts = 576 + 165 + 47.475 = 788.475
+		# SI grand total = lines (645) + their VAT (107.475) + transport fee (30) and its VAT (6) = 788.475
 		expected_total = flt(0.30 * so.grand_total, 2)
 		self.assertAlmostEqual(flt(si.grand_total, 2), expected_total, places=1)
 
-	def test_down_payment_20pct_group_includes_transport_vat(self):
+	def test_down_payment_scales_transport_fee_and_its_vat(self):
 		"""
-		The 20% rate group must include the transport fee VAT contribution.
+		The transport fee (Actual charge) and its VAT are scaled down like the lines.
 
-		Without transport: 20% taxable = 1500 → 30% gross = 0.30 x 1800 = 540
-		With transport:    20% taxable = 1600 → 30% gross = 0.30 x 1920 = 576
-
-		The extra 36 (= 0.30 x 120) comes from 30% of (100 transport + 20 VAT).
+		Order:        transport fee 100, VAT on transport 20
+		Down payment: transport fee  30, VAT on transport  6
 		"""
 		so = self._create_sales_order_with_multi_vat()
 
@@ -973,11 +970,155 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 		finally:
 			frappe.flags.args = None
 
-		max_amount = max(flt(item.amount, 2) for item in si.items)
+		tax_amounts = {tax.account_head: flt(tax.tax_amount, 2) for tax in si.taxes}
 
-		# Must be 576, not 540 (which would be items-only, without transport VAT)
-		self.assertAlmostEqual(max_amount, 576.0, places=1)
-		self.assertGreater(max_amount, 540.0)
+		# Must be 30, not 100 (the fee of the whole order)
+		self.assertAlmostEqual(tax_amounts[self.TRANSPORT_ACCOUNT], 30.0, places=2)
+		self.assertAlmostEqual(tax_amounts[self.TRANSPORT_VAT_ACCOUNT], 6.0, places=2)
+
+	# @dokos: dokos/dokos#773
+	def _create_sales_order(self, items: list[tuple[float, str | None]], **kwargs) -> "Document":
+		"""Create and submit a Sales Order taxed at 20% by default. items: (rate, item tax template)."""
+		so = frappe.new_doc("Sales Order")
+		so.company = "_Test Company"
+		so.customer = "_Test Customer"
+		so.currency = "INR"
+		so.transaction_date = today()
+		so.delivery_date = add_days(today(), 10)
+		so.order_type = "Sales"
+		so.update(kwargs)
+		for idx, (rate, item_tax_template) in enumerate(items):
+			so.append(
+				"items",
+				{
+					"item_code": f"_Test Item {idx}",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 1,
+					"rate": rate,
+					"delivery_date": add_days(today(), 10),
+					"item_tax_template": item_tax_template,
+				},
+			)
+		so.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": self.VAT_20_ACCOUNT,
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT 20%",
+				"rate": 20,
+			},
+		)
+		so.insert()
+		so.submit()
+		so.reload()
+		return so
+
+	def _make_down_payment_invoice(self, so: "Document") -> "Document":
+		try:
+			frappe.flags.args = frappe._dict({"is_down_payment_invoice": True})
+			return so_make_sales_invoice(so.name)
+		finally:
+			frappe.flags.args = None
+
+	# @dokos: dokos/dokos#773
+	def test_down_payment_with_sales_taxes_template(self):
+		"""
+		The Sales Order takes its taxes from a Sales Taxes and Charges Template (the usual setup).
+		The VAT of the template must not come on top of an amount that already holds it.
+
+		  SO: 10 000 + 20% VAT = 12 000
+		  SI:  3 000 + 600 VAT =  3 600
+		"""
+		template = "DP VAT 20% - _TC"
+		if not frappe.db.exists("Sales Taxes and Charges Template", template):
+			doc = frappe.new_doc("Sales Taxes and Charges Template")
+			doc.title = "DP VAT 20%"
+			doc.company = "_Test Company"
+			doc.append(
+				"taxes",
+				{
+					"charge_type": "On Net Total",
+					"account_head": self.VAT_20_ACCOUNT,
+					"cost_center": "_Test Cost Center - _TC",
+					"description": "VAT 20%",
+					"rate": 20,
+				},
+			)
+			doc.insert()
+
+		so = self._create_sales_order([(10000, None)], taxes_and_charges=template)
+		self.assertAlmostEqual(so.grand_total, 12000.0, places=2)
+
+		si = self._make_down_payment_invoice(so)
+
+		self.assertEqual(len(si.items), 1)
+		self.assertAlmostEqual(flt(si.items[0].amount, 2), 3000.0, places=2)
+		self.assertEqual(len(si.taxes), 1)
+		self.assertAlmostEqual(flt(si.total_taxes_and_charges, 2), 600.0, places=2)
+		self.assertAlmostEqual(flt(si.grand_total, 2), 3600.0, places=2)
+
+	# @dokos: dokos/dokos#773
+	def test_down_payment_with_additional_discount(self):
+		"""
+		An additional discount on the order, as a percentage or as an amount, applies once.
+
+		  SO: 10 000 - 1 000 discount + 20% VAT = 10 800
+		  SI:  3 000 -   300 discount + 540 VAT =  3 240
+		"""
+		for discount in ({"additional_discount_percentage": 10}, {"discount_amount": 1000}):
+			with self.subTest(discount=discount):
+				so = self._create_sales_order([(10000, None)], apply_discount_on="Net Total", **discount)
+				self.assertAlmostEqual(so.grand_total, 10800.0, places=2)
+
+				si = self._make_down_payment_invoice(so)
+
+				self.assertAlmostEqual(flt(si.net_total, 2), 2700.0, places=2)
+				self.assertAlmostEqual(flt(si.total_taxes_and_charges, 2), 540.0, places=2)
+				self.assertAlmostEqual(flt(si.grand_total, 2), 3240.0, places=2)
+
+	# @dokos: dokos/dokos#773
+	def test_final_invoice_keeps_the_discount_amount_of_the_order(self):
+		"""
+		The share of the discount borne by the down payment invoice is not taken off
+		the discount of the final invoice.
+
+		  SO:    10 000 - 1 000 discount + 20% VAT = 10 800
+		  SI:     3 000 -   300 discount + 540 VAT =  3 240
+		  Final: 10 000 - 1 000 discount + 20% VAT = 10 800
+		"""
+		so = self._create_sales_order([(10000, None)], apply_discount_on="Net Total", discount_amount=1000)
+
+		dp_si = self._make_down_payment_invoice(so)
+		dp_si.insert()
+		dp_si.submit()
+		self.assertAlmostEqual(flt(dp_si.grand_total, 2), 3240.0, places=2)
+
+		final = so_make_sales_invoice(so.name)
+
+		self.assertAlmostEqual(flt(final.discount_amount, 2), 1000.0, places=2)
+		self.assertAlmostEqual(flt(final.grand_total, 2), 10800.0, places=2)
+
+	# @dokos: dokos/dokos#773
+	def test_down_payment_with_untaxed_item(self):
+		"""
+		A line that bears no VAT is part of the down payment.
+
+		  SO: 1 000 at 20% + 500 at 0% = 1 700
+		  SI:   300 at 20% + 150 at 0% =   510
+		"""
+		template_0 = self._get_or_create_item_tax_template(
+			"VAT 0%",
+			{self.VAT_20_ACCOUNT: 0, self.VAT_10_ACCOUNT: 0, self.VAT_55_ACCOUNT: 0},
+		)
+		so = self._create_sales_order([(1000, self.TEMPLATE_20), (500, template_0)])
+		self.assertAlmostEqual(so.grand_total, 1700.0, places=2)
+
+		si = self._make_down_payment_invoice(so)
+
+		self.assertEqual(sorted(flt(item.amount, 2) for item in si.items), [150.0, 300.0])
+		self.assertAlmostEqual(flt(si.total_taxes_and_charges, 2), 60.0, places=2)
+		self.assertAlmostEqual(flt(si.grand_total, 2), 510.0, places=2)
 
 	def test_full_down_payment_with_vat_is_released_by_final_invoice(self):
 		"""@dokos: a 100% down payment over several VAT rates, made and paid through the
@@ -1159,19 +1300,12 @@ class TestDownPaymentVATWise(ERPNextTestSuite):
 
 class TestDownPaymentFallback(ERPNextTestSuite):
 	"""
-	Test the fallback path that creates a single down payment line on net_total.
+	Test the down payment on Sales Orders that used to go through a fallback path:
+	  1. The SO is in a foreign currency.
+	  2. Item-level discounts are present.
 
-	The fallback is triggered when item_wise_tax_details cannot be used reliably:
-	  1. The table is empty (no tax details computed).
-	  2. The SO is in a foreign currency (item_wise_tax_details stores base-currency
-	     amounts, so they cannot be used directly in a transaction-currency SI).
-	  3. Item-level discounts are present (base_total != base_net_total).
-
-	The fallback creates one SI item at dp% x net_total (in the transaction currency)
-	and preserves the taxes table so VAT is re-computed normally.
-
-	Note: TestDownPaymentVATWise covers the non-fallback path for INR SOs
-	(where currency == company_currency and no item discounts).
+	The down payment SI has one item at dp% of the SO lines (in the transaction currency)
+	and keeps the taxes table so VAT is computed normally.
 	"""
 
 	# _Test Company uses INR; USD is therefore a foreign currency
@@ -1207,7 +1341,7 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 		  - 20% VAT → grand total = 1 200 USD
 		  - conversion_rate fetched at runtime (INR/USD)
 
-		Because currency (USD) != company_currency (INR), the fallback must be used.
+		The currency (USD) differs from the company currency (INR).
 		"""
 		so: SalesOrder = frappe.new_doc("Sales Order")  # type: ignore
 		so.company = "_Test Company"
@@ -1252,7 +1386,7 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 	def _create_inr_so_with_item_discount(self) -> "Document":
 		"""
 		Create and submit an INR Sales Order where items have a per-item discount,
-		so that base_total != base_net_total — triggering the fallback.
+		so that the amount of the line differs from its price list amount.
 
 		  - 1 item x 1 000 INR, discount 10% → net_amount = 900 INR
 		  - 20% VAT on 900 INR → grand total = 1 080 INR
@@ -1298,8 +1432,7 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 
 	def test_foreign_currency_so_uses_single_item_fallback(self):
 		"""
-		A USD SO must produce a single SI item (not one per VAT rate group),
-		because item_wise_tax_details stores base-currency amounts only.
+		A USD SO whose lines share the same item tax template must produce a single SI item.
 		"""
 		so = self._create_foreign_currency_so()
 
@@ -1318,7 +1451,7 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 		self.assertEqual(len(si.items), 1)
 
 	def test_foreign_currency_fallback_amount_equals_dp_pct_of_net_total(self):
-		"""SI item amount must be 30% of the SO net_total in the transaction currency."""
+		"""SI net total must be 30% of the SO net_total in the transaction currency."""
 		so = self._create_foreign_currency_so()
 
 		try:
@@ -1327,13 +1460,15 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 		finally:
 			frappe.flags.args = None
 
-		# net_total = 1 000 USD → 30% = 300 USD
-		expected = flt(0.30 * so.net_total, 2)
-		self.assertAlmostEqual(flt(si.items[0].amount, 2), expected, places=2)
+		# total = 1 000 USD → 30% = 300 USD on the line; the 10% additional discount of the
+		# order applies once: net_total = 900 USD → 30% = 270 USD
+		self.assertAlmostEqual(flt(si.items[0].amount, 2), flt(0.30 * so.total, 2), places=2)
+		self.assertAlmostEqual(flt(si.net_total, 2), flt(0.30 * so.net_total, 2), places=2)
+		self.assertAlmostEqual(flt(si.grand_total, 2), flt(0.30 * so.grand_total, 2), places=2)
 
 	def test_foreign_currency_fallback_preserves_taxes(self):
 		"""
-		The taxes table must NOT be cleared for the fallback path,
+		The taxes table must NOT be cleared,
 		so that VAT is applied normally on the SI.
 		"""
 		so = self._create_foreign_currency_so()
@@ -1350,8 +1485,8 @@ class TestDownPaymentFallback(ERPNextTestSuite):
 
 	def test_item_discount_so_uses_single_item_fallback(self):
 		"""
-		An USD SO with a per-item discount (base_total != base_net_total) must
-		use the fallback and produce a single SI item.
+		An USD SO with an additional discount (base_total != base_net_total) must
+		produce a single SI item.
 		"""
 		so = self._create_foreign_currency_so(with_discount=True)
 

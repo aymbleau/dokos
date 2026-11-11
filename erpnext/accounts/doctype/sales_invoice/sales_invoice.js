@@ -1447,7 +1447,7 @@ frappe.ui.form.on("Sales Invoice Item", {
 
 		erpnext.down_payment.set_down_payment_lines(frm, company, {
 			down_payment_label: row.item_name,
-			down_payment_percentage: row.down_payment_percentage,
+			down_payment_percentage: row.down_payment_rate, // @dokos
 		});
 	},
 	timesheets_remove(frm) {
