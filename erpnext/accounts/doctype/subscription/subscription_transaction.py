@@ -41,9 +41,28 @@ class SubscriptionTransactionBase:
 		self.previous_period_start = self.subscription.get_state_value("previous_period_start")
 		self.previous_period_end = self.subscription.get_state_value("previous_period_end")
 
-		if not self.subscription.generate_invoice_at_period_start and self.previous_period_start:
+		if (
+			not self.subscription.generate_invoice_at_period_start
+			and self.previous_period_start
+			and not self.is_previous_period_ordered_ahead()  # @dokos: dokos/dokos#769
+		):
 			self.start_date = self.previous_period_start
 			self.end_date = self.previous_period_end
+
+	# @dokos: dokos/dokos#769
+	def is_previous_period_ordered_ahead(self) -> bool:
+		"""Ordering ahead at the period end bills the period under way once the previous one is ordered."""
+		return bool(
+			self.subscription.order_generation_days_before_period
+			and frappe.db.exists(
+				"Sales Order",
+				{
+					"subscription": self.subscription.name,
+					"docstatus": 1,
+					"from_date": getdate(self.previous_period_start),
+				},
+			)
+		)
 
 	def get_start_date(self):
 		if self.subscription.order_generation_days_before_period:
