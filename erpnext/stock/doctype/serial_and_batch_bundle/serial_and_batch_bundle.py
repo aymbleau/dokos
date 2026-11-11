@@ -978,11 +978,9 @@ class SerialandBatchBundle(Document):
 				)
 
 	def set_serial_and_batch_values(self, parent, row, qty_field=None):
-		values_to_set = {}
+		values_to_set = {"is_cancelled": 0}
 		if not self.voucher_no or self.voucher_no != row.parent:
 			values_to_set["voucher_no"] = row.parent
-
-		self.db_set("is_cancelled", 0)
 
 		if self.voucher_type != parent.doctype:
 			values_to_set["voucher_type"] = parent.doctype
@@ -1011,8 +1009,11 @@ class SerialandBatchBundle(Document):
 			if row.get(return_ref_field):
 				values_to_set["returned_against"] = row.get(return_ref_field)
 
-		if values_to_set:
-			self.db_set(values_to_set)
+		self.db_set(values_to_set)
+		values_to_set.pop("returned_against", None)
+		frappe.db.set_value(
+			"Serial and Batch Entry", {"parent": self.name}, values_to_set, update_modified=False
+		)
 
 		# @dokos: name_after_submit vouchers (Sales/Purchase Invoice) are renamed on submit, and
 		# rename_dynamic_links only rewrites voucher_no for voucher types in the cached distinct
@@ -4059,3 +4060,24 @@ def get_stock_reco_details(voucher_detail_no):
 		],
 		as_dict=True,
 	)
+
+
+# @dokos: Serial and Batch Entry.voucher_no is a Data field, so rename_doc does not rewrite it when
+# a name_after_submit voucher gets its final name. Entries written while the voucher was a draft
+# would keep the draft name.
+def rename_serial_and_batch_entries(doc, method=None, old=None, new=None, merge=False):
+	if not old or not new or old == new:
+		return
+
+	bundle = frappe.qb.DocType("Serial and Batch Bundle")
+	entry = frappe.qb.DocType("Serial and Batch Entry")
+	bundles = (
+		frappe.qb.from_(bundle)
+		.select(bundle.name)
+		.where((bundle.voucher_type == doc.doctype) & (bundle.voucher_no == new))
+	)
+	(
+		frappe.qb.update(entry)
+		.set(entry.voucher_no, new)
+		.where(entry.parent.isin(bundles) & (entry.voucher_no == old))
+	).run()
