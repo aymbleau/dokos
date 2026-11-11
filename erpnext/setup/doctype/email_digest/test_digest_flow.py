@@ -3,12 +3,19 @@
 """@dokos: Email Digest → Automation Flow."""
 
 import json
+from importlib.util import find_spec
+from unittest import skipUnless
 from unittest.mock import patch
 
 import frappe
 from frappe.tests import IntegrationTestCase
 
 from erpnext.setup.doctype.email_digest.digest_flow import STEPS, make_digest_flow
+
+needs_data_actions = skipUnless(
+	find_spec("frappe.automation_engine.actions.data"),
+	"Needs the Run Report and Read Number Card actions (dokos/dodock!12925)",
+)
 
 CARDS = sorted({card for cards, _key, _step in STEPS for card in cards})
 
@@ -36,6 +43,7 @@ class TestDigestFlow(IntegrationTestCase):
 			}
 		).insert()
 
+	@needs_data_actions
 	def test_flow_has_one_step_per_section(self):
 		digest = self.make_digest(cards=("sales_order", "credit_balance", "issue"))
 		flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator"))
@@ -56,6 +64,7 @@ class TestDigestFlow(IntegrationTestCase):
 		self.assertIn("{{ steps.open_issues.formatted_value }}", send["message"])
 		self.assertEqual(json.loads(flow.actions[0].params)["dynamic_date_period"], "Weekly")
 
+	@needs_data_actions
 	def test_ai_summary_step(self):
 		from frappe.automation_engine.actions.base import AutomationAction
 
@@ -80,6 +89,7 @@ class TestDigestFlow(IntegrationTestCase):
 		frappe.db.set_value("User", "test@example.com", "enabled", 0)
 		self.assertRaises(frappe.ValidationError, make_digest_flow, digest.name, "Administrator")
 
+	@needs_data_actions
 	def test_flow_runs_every_section_and_sends_the_digest(self):
 		from frappe.automation_engine.dispatch import queue_trigger
 		from frappe.automation_engine.runner import execute_automation
