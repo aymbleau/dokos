@@ -96206,3 +96206,11 @@ msgstr "Les cartes des transactions de vente liées affichent le montant HT et l
 #: erpnext/buying/doctype/buying_settings/buying_settings.json
 msgid "The cards of the linked purchase transactions show the amount excluding taxes and the amount including taxes."
 msgstr "Les cartes des transactions d'achat liées affichent le montant HT et le montant TTC."
+
+#: erpnext/public/js/customize_form_precision.js
+msgid "{0} ({1} decimals) and {2} ({3} decimals)"
+msgstr "{0} ({1} décimales) et {2} ({3} décimales)"
+
+#: erpnext/public/js/customize_form_precision.js
+msgid "These fields have a different precision: {0}. The totals can then differ by a rounding difference. Set the same precision on both fields."
+msgstr "Ces champs n'ont pas la même précision : {0}. Les totaux peuvent alors présenter un écart d'arrondi. Définissez la même précision sur les deux champs."
