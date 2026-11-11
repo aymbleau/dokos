@@ -1289,8 +1289,13 @@ class PaymentRequest(Document):
 		)
 
 
-@frappe.whitelist(allow_guest=True)
+# @dokos: guest access lets the portal link redirect; a guest is refused below
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_or_make_payment_request(*args: Any, **kwargs: Any):
+	# @dokos: guest-accessible only so that the portal link can redirect; a guest pays nothing
+	if frappe.session.user == "Guest":
+		frappe.throw_permission_error()
+
 	if kwargs.get("order_type") == "Shopping Cart":
 		# Reuse an existing request only while it can still be paid. A "Failed" request
 		# holds a consumed/expired gateway session (for v2 gateways its payment_url is a
@@ -1306,9 +1311,11 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 				"status": ("!=", "Failed"),
 			},
 		):
+			# @dokos: only a user who may pay the document reuses its request, and the amount
+			# always comes from the document, never from the request
+			ref_doc = get_portal_payable_doc(kwargs.get("dt"), kwargs.get("dn"))
 			pr = frappe.get_doc("Payment Request", existing_payment_request)
-			ref_doc = frappe.get_doc(kwargs.get("dt"), kwargs.get("dn"))
-			grand_total = flt(kwargs.get("grand_total")) or get_amount(ref_doc)
+			grand_total = get_amount(ref_doc)
 			frappe.db.set_value(
 				"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
 			)
@@ -1323,10 +1330,48 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 	return make_payment_request(*args, **kwargs)
 
 
+def get_portal_payable_doc(doctype: str, docname: str) -> Document:  # @dokos
+	"""The submitted document the session user may pay: desk read access or portal access."""
+	from erpnext.controllers.website_list_for_contact import has_website_permission
+
+	if (
+		frappe.session.user == "Guest"
+		or doctype not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST
+		or not isinstance(docname, str)
+		or not frappe.db.exists(doctype, docname)
+	):
+		frappe.throw_permission_error()
+
+	ref_doc = frappe.get_doc(doctype, docname)
+	if ref_doc.docstatus != 1 or not (
+		frappe.has_permission(doctype, "read", ref_doc)
+		or has_website_permission(ref_doc, "read", frappe.session.user)
+	):
+		frappe.throw_permission_error()
+
+	return ref_doc
+
+
+def get_portal_payment_args(sent: frappe._dict) -> frappe._dict:  # @dokos
+	"""Keep only the arguments the portal Pay button sends, for a document the user may pay.
+
+	Everything else (amount, currency, party, recipient, gateway) then comes from the document.
+	"""
+	return frappe._dict(
+		dt=sent.dt,
+		dn=sent.dn,
+		order_type="Shopping Cart",
+		submit_doc=sent.submit_doc,
+		return_doc=sent.return_doc,
+		ref_doc=get_portal_payable_doc(sent.dt, sent.dn),
+	)
+
+
 @frappe.whitelist()
 def make_payment_request(**args: Any):
 	"""Make payment request"""
 	args.pop("ignore_permissions", None)
+	args.pop("ref_doc", None)  # @dokos: server-side only
 	return _make_payment_request(**args)
 
 
@@ -1369,6 +1414,9 @@ def _make_payment_request(ignore_permissions: bool = False, **args: Any):
 	checkout, where the customer has no ``create`` permission on Payment Request.
 	"""
 	args = frappe._dict(args)
+	if args.order_type == "Shopping Cart":
+		args = get_portal_payment_args(args)  # @dokos
+
 	if args.dt not in ALLOWED_DOCTYPES_FOR_PAYMENT_REQUEST:
 		frappe.throw(_("Payment Requests cannot be created against: {0}").format(frappe.bold(_(args.dt))))
 
@@ -1985,6 +2033,7 @@ def update_payment_requests_as_per_pe_references(references=None, cancel=False):
 
 @frappe.whitelist()
 def make_status_as_completed(name: str):
+	frappe.get_doc("Payment Request", name).check_permission("write")  # @dokos: any user could set it
 	frappe.db.set_value("Payment Request", name, "status", "Completed")
 
 
