@@ -115,8 +115,6 @@
 		"set_multiple": true,
 		"QUnit": true,
 		"Chart": true,
-		"Cypress": true,
-		"cy": true,
 		"describe": true,
 		"expect": true,
 		"it": true,

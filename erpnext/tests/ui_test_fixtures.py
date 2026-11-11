@@ -1,13 +1,13 @@
 # Copyright (c) 2026, Dokos SAS and Contributors
 # License: GNU General Public License v3. See license.txt
 
-"""Seed a site so the Cypress suite under `cypress/integration/` can run against it.
+"""Seed a site so the Playwright suite under `playwright/tests/` can run against it.
 
 Invoked once per CI job (and once per local site) with::
 
     bench --site <site> execute erpnext.tests.ui_test_fixtures.make_fixtures
 
-and then, once frappe.tests.ui_test_helpers.create_test_user has created the Cypress user::
+and then, once frappe.tests.ui_test_helpers.create_test_user has created the UI test user::
 
     bench --site <site> execute erpnext.tests.ui_test_fixtures.align_test_user_timezone
 
@@ -90,7 +90,7 @@ def force_setup_complete():
 	frappe.is_setup_complete(), which is True only when every "frappe"/"erpnext"
 	Installed Application row has is_setup_complete=1. The wizard's per-app stage hooks
 	don't reliably flag the erpnext row on a freshly-built CI site, leaving setup
-	incomplete and racing the Cypress navigation (the form loads, then redirects
+	incomplete and racing the test navigation (the form loads, then redirects
 	mid-test).
 	"""
 	for app_name in ("frappe", "erpnext"):
@@ -165,7 +165,7 @@ def normalize_preset_names():
 
 
 def align_test_user_timezone():
-	"""Put the Cypress user on the site's time zone.
+	"""Put the UI test user on the site's time zone.
 
 	Separate entry point: it has to run *after*
 	frappe.tests.ui_test_helpers.create_test_user, which hard-codes the user's time zone to

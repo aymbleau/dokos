@@ -6,7 +6,7 @@ include:
 stages:
   - Semgrep
   - Test
-  # UI (Cypress) runs after the Python suite so the two don't fight for CPU on the
+  # UI (Playwright) runs after the Python suite so the two don't fight for CPU on the
   # shared runner; the calibration mirrors apps/frappe's pipeline.
   - UI
   - Build
@@ -104,7 +104,8 @@ ui_tests:
         - "**/*.{js,ts,vue,html,css,scss,less}"
         - "**/package.json"
         - "**/yarn.lock"
-        - cypress/**/*
+        - playwright/**/*
+        - playwright.config.js
         - .gitlab-ci.yml
 
   services:
@@ -123,12 +124,12 @@ ui_tests:
   variables:
     MYSQL_DATABASE: "test_dodock"
     MYSQL_ROOT_PASSWORD: "test_dodock"
-    CYPRESS_CACHE_FOLDER: "$CI_PROJECT_DIR/.cypress-cache"
+    PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.playwright-browsers"
 
   cache:
-    key: "cypress-erpnext-1"
+    key: "playwright-erpnext-1"
     paths:
-      - .cypress-cache/
+      - .playwright-browsers/
 
   before_script:
     - set -e
@@ -152,13 +153,6 @@ ui_tests:
     - bench --site test_site install-app erpnext
     - bench --site test_site set-config allow_tests 1 --parse
     - wait $build_pid
-    # Install Chrome and its shared libraries: the docli image ships neither.
-    - sudo install -d -m 0755 /etc/apt/keyrings
-    - wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | sudo tee /etc/apt/keyrings/google.asc >/dev/null
-    - echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/google.asc] http://dl.google.com/linux/chrome/deb/ stable main" | sudo tee -a /etc/apt/sources.list.d/google.list
-    - sudo apt-get update -y
-    # https://docs.cypress.io/guides/getting-started/installing-cypress#Linux-Prerequisites
-    - sudo apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb google-chrome-stable
     - bench --site test_site execute erpnext.tests.ui_test_fixtures.make_fixtures
     # After the fixtures, so the test user picks up every role.
     - bench --site test_site execute frappe.tests.ui_test_helpers.create_test_user
@@ -167,10 +161,8 @@ ui_tests:
     - bench --site test_site execute erpnext.tests.ui_test_fixtures.align_test_user_timezone
 
   script:
-    # cypress-split shard selection: CI_NODE_INDEX is 1-based, SPLIT_INDEX is 0-based
-    - export SPLIT="$CI_NODE_TOTAL"
-    - export SPLIT_INDEX=$((CI_NODE_INDEX - 1))
-    - bench --site test_site run-ui-tests erpnext --headless --browser $(which google-chrome)
+    # run-ui-tests installs Playwright's Chromium and its system libraries (CI is set).
+    - bench --site test_site run-ui-tests erpnext --headless --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL
 
   after_script:
     - cat bench_start.log || true
@@ -180,8 +172,8 @@ ui_tests:
     when: always
     paths:
       - bench_start.log
-      - cypressVideos/
-      - apps/erpnext/cypress/screenshots/
+      - apps/erpnext/playwright/results/
+      - apps/erpnext/playwright/report/
     expire_in: 1 week
 
 docker:
