@@ -16,6 +16,7 @@ from erpnext.stock.get_item_details import (
 	_get_item_tax_template,
 	_get_item_tax_template_from_item_group,
 	get_item_tax_map,
+	is_previous_row_tax_map,  # @dokos
 )
 
 
@@ -106,6 +107,10 @@ class TaxService:
 				item_tax_rate = parse_json(item_tax_rate)
 
 			for row in item_tax_rate or []:
+				# @dokos: a tax on another tax row (e.g. VAT on shipping) is not an item tax
+				if is_previous_row_tax_map(row):
+					continue
+
 				account_head = row.get("account")  # @dokos
 				if not self.get_tax_row(account_head):
 					doc.append(

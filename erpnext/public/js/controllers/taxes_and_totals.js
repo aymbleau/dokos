@@ -4,6 +4,11 @@
 const NOT_APPLICABLE_TAX = "N/A";
 // @dokos: taxes computed on another row, which never stand in for an item tax row
 const ROW_BASED_CHARGE_TYPES = ["On Previous Row Amount", "On Previous Row Total"];
+// @dokos: an item tax map entry that comes from such a tax (e.g. VAT on shipping) is not the
+// item tax of its account: it creates no item tax row and only row-based taxes read it.
+const is_row_based_tax_map = (tax_map) => ROW_BASED_CHARGE_TYPES.includes(tax_map?.charge_type);
+const is_item_tax_map_for = (tax, tax_map) =>
+	ROW_BASED_CHARGE_TYPES.includes(tax.charge_type) || !is_row_based_tax_map(tax_map);
 
 // Per-charge_type base resolvers, mirror of the `erpnext_taxable_base_resolvers`
 // server hook. A localization registers `fn(calc, item, tax)` returning the per-item
@@ -487,7 +492,9 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 	_get_tax_rate(tax, item_tax_map) {
 		if (Array.isArray(item_tax_map)) {
 			// @dokos: list format [{"account": ..., "rate": ...}]
-			const item_tax = item_tax_map.filter((f) => f.account === tax.account_head);
+			const item_tax = item_tax_map.filter(
+				(f) => f.account === tax.account_head && is_item_tax_map_for(tax, f) // @dokos
+			);
 			if (item_tax.length) {
 				const rate = item_tax[0].rate;
 				if (rate === NOT_APPLICABLE_TAX) {
@@ -551,7 +558,7 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 			}
 			if (Array.isArray(item_tax_map)) {
 				item_tax_map
-					.filter((tax) => tax.rate !== NOT_APPLICABLE_TAX)
+					.filter((tax) => tax.rate !== NOT_APPLICABLE_TAX && !is_row_based_tax_map(tax))
 					.forEach((tax) => used_accounts.add(tax.account));
 			} else {
 				Object.entries(item_tax_map || {})
@@ -579,6 +586,11 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 			if (Array.isArray(item_tax_map)) {
 				// @dokos: list format [{"account": ..., "rate": ..., "add_deduct_tax": ..., ...}]
 				item_tax_map.forEach((tax) => {
+					// @dokos: an entry that comes from a tax on another row never creates an item tax row
+					if (is_row_based_tax_map(tax)) {
+						return;
+					}
+
 					// @dokos: a tax on another row on the same account (e.g. VAT on shipping) is not the item tax row
 					let found = (me.frm.doc.taxes || []).find(
 						(d) =>
@@ -818,7 +830,9 @@ erpnext.taxes_and_totals = class TaxesAndTotals extends erpnext.payments {
 		} else if (tax.charge_type == "On Net Total") {
 			// @dokos: handle list format [{"account": ...}] alongside ERPNext dict format
 			const inMap = Array.isArray(item_tax_map)
-				? item_tax_map.some((f) => f.account === tax.account_head)
+				? item_tax_map.some(
+						(f) => f.account === tax.account_head && is_item_tax_map_for(tax, f) // @dokos
+				  )
 				: tax.account_head in item_tax_map;
 			if (inMap) {
 				current_net_amount = item.net_amount;
