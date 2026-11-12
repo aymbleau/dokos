@@ -6,6 +6,7 @@ import frappe
 from frappe.utils import flt
 
 from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_entry
+from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.buying.doctype.purchase_order.test_purchase_order import create_purchase_order
 from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 from erpnext.selling.report.sales_analytics.sales_analytics import execute
@@ -299,3 +300,35 @@ class TestSalesAnalytics(ERPNextTestSuite):
 		self.assertAlmostEqual(rows[SUPPLIER_GROUP]["total"] - base_group_total, po_value, places=2)
 		# Roll-up: the root aggregates every group, so it covers at least this PO.
 		self.assertGreaterEqual(flt(rows["All Supplier Groups"]["total"]), po_value)
+
+	def test_down_payment_invoices_are_left_out(self):
+		# @dokos: a down payment invoice is not a sale (the final invoice is); every view must
+		# leave it out, not only Item Group, which drops it by accident (no item group)
+		invoice = create_sales_invoice(
+			company=COMPANY, customer=CUSTOMER, posting_date="2019-05-20", rate=700
+		)
+		amount = flt(invoice.base_net_total)
+		self.assertGreater(amount, 0)
+
+		views = {
+			"Customer": CUSTOMER,
+			"Item": invoice.items[0].item_code,
+			"Item Group": invoice.items[0].item_group,
+		}
+
+		def totals():
+			result = {}
+			for tree_type, entity in views.items():
+				_columns, data, *_rest = execute(
+					self._base_filters(doc_type="Sales Invoice", tree_type=tree_type)
+				)
+				result[tree_type] = flt(self._row_by_entity(data).get(entity, {}).get("total", 0.0))
+			return result
+
+		with_invoice = totals()
+		frappe.db.set_value("Sales Invoice", invoice.name, "is_down_payment_invoice", 1)
+		without_invoice = totals()
+
+		for tree_type in views:
+			with self.subTest(view=tree_type):
+				self.assertAlmostEqual(with_invoice[tree_type] - without_invoice[tree_type], amount, places=2)
