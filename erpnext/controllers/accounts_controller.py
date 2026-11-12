@@ -81,6 +81,7 @@ from erpnext.stock.get_item_details import (
 	get_item_details,
 	get_item_tax_map,
 	get_item_warehouse_,
+	is_previous_row_tax_map,  # @dokos
 )
 from erpnext.stock.utils import (
 	is_group_warehouse,
@@ -1438,6 +1439,10 @@ class AccountsController(TransactionBase):
 				item_tax_rate = parse_json(item_tax_rate)
 
 			for row in item_tax_rate or []:
+				# @dokos: a tax on another tax row (e.g. VAT on shipping) is not an item tax
+				if is_previous_row_tax_map(row):
+					continue
+
 				account_head = row.get("account")  # @dokos
 				if not self.get_tax_row(account_head):
 					self.append(

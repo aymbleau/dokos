@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import flt
 
 from erpnext.controllers.taxes_and_totals import get_itemised_tax
+from erpnext.stock.get_item_details import PREVIOUS_ROW_CHARGE_TYPES  # @dokos
 
 
 def update_itemised_tax_data(doc):
@@ -35,6 +36,10 @@ def update_itemised_tax_data(doc):
 				valid_itemised_tax[item][tax] = itemised_tax[item][tax]
 
 	account_amounts = get_line_tax_amounts_per_account(doc, valid_tax_accounts)  # @dokos
+	# @dokos: taxes computed on another tax row (e.g. VAT on shipping), by description as in get_itemised_tax
+	previous_row_charge_types = {
+		tax.description: tax.charge_type for tax in doc.taxes if tax.charge_type in PREVIOUS_ROW_CHARGE_TYPES
+	}
 
 	for row in doc.items:
 		if not row.item_code:
@@ -74,6 +79,12 @@ def update_itemised_tax_data(doc):
 					"tax_amount": flt(
 						account_amounts.get((id(row), tax.get("tax_account")), row.get("tax_amount")),
 						row.precision("base_net_amount"),
+					),
+					# @dokos: marks the entry as not being an item tax (see is_previous_row_tax_map)
+					**(
+						{"charge_type": previous_row_charge_types[d]}
+						if d in previous_row_charge_types
+						else {}
 					),
 				}
 				for d, tax in (item_specific_rates or valid_itemised_tax.get(row.item_code, {}).items())
