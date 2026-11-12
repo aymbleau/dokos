@@ -1273,6 +1273,9 @@ mapper.py extraction (dokos-only kwargs / field_map entries / guard clauses drop
   (PR #60413 rewrote the table maps from upstream) -> HERE (TestDokosMapperSpecificities)
 - Stock Entry over-transfer guard clamps the pending qty at 0 -> HERE
   (TestDokosStockEntryOverTransferGuard)
+- every global a mapper.py function reads resolves: the Sales Invoice mapper imports
+  get_party_details, which update_taxes calls (f15ad5dcb49, then PR #65671 took upstream's
+  _get_party_details import again)                         -> HERE (TestDokosMapperGlobalsResolve)
 - The controllers that lost their make_* functions keep a backward-compat re-export at the
   TAIL of the module; upstream still defines them there, so a hunk appended to the end of the
   controller replaces the re-export instead of landing after it (MR !11745 / PR #58751 ate
@@ -1558,6 +1561,7 @@ from erpnext.tests.dokos_specificities.manufacturing import (
 from erpnext.tests.dokos_specificities.mapper_extraction import (
 	TestDokosControllerReExports,
 	TestDokosMapperArgsSlot,
+	TestDokosMapperGlobalsResolve,
 	TestDokosMapperSpecificities,
 	TestDokosStockEntryOverTransferGuard,
 )
