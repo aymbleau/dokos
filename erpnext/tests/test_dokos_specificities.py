@@ -1242,6 +1242,12 @@ Supplier Quotation order status (port of upstream PR #63046, MR !14151)
 - fork tests (valid-till validation, draft expiry, RFQ quote status) wiped by -Xtheirs
                                                                -> HERE (TestDokosSupplierQuotationExpiry)
 
+Quotation expiry at submit (port of upstream PR #65519, MR !14943)
+- the Quotation status map sets Expired at submit when valid_till is already past
+  (015fa6c42ee); upstream waits for the daily job. The ported email digest test assumed
+  upstream; Email Digest pending quotations must exclude it at once
+                                                               -> HERE (TestDokosQuotationExpiredAtSubmit)
+
 Port of upstream PR #63048, product bundle stock reservation (MR !14152)
 - sales_order.make_delivery_note and PickList.create_stock_reservation_entries keep their
   type annotations (the -Xtheirs resolution took upstream's untyped signatures)
@@ -15804,3 +15810,26 @@ class TestDokosPort64339(ERPNextTestSuite):
 			terms = get_terms_and_conditions(name, {"doctype": "Sales Invoice", "customer": "Acme"})
 
 		self.assertEqual(terms, "Terms for Acme")
+
+
+class TestDokosQuotationExpiredAtSubmit(ERPNextTestSuite):
+	"""@dokos: a Quotation submitted with a past valid_till is Expired at once.
+
+	Upstream keeps it Open until the daily set_expired_status job. The port of #65519 (email
+	digest pending quotations) carried a test that assumed the upstream status."""
+
+	def test_past_valid_till_is_expired_at_submit(self):
+		from erpnext.selling.doctype.quotation.test_quotation import make_quotation
+		from erpnext.setup.doctype.email_digest.test_email_digest import create_email_digest
+
+		digest = create_email_digest(company="_Test Company", do_not_save=True)
+		digest.future_to_date = nowdate()
+		before = digest.get_pending_quotations()["count"]
+
+		quotation = make_quotation(transaction_date=add_days(nowdate(), -2), do_not_save=True)
+		quotation.valid_till = add_days(nowdate(), -1)
+		quotation.insert()
+		quotation.submit()
+
+		self.assertEqual(quotation.status, "Expired")
+		self.assertEqual(digest.get_pending_quotations()["count"], before)
