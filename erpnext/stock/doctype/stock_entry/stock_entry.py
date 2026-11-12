@@ -1572,18 +1572,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 					)
 				)
 
-				gl_entries.append(
-					self.get_gl_dict(
-						{
-							"account": d.expense_account,
-							"against": account,
-							"cost_center": d.cost_center,
-							"remarks": self.get("remarks") or _("Accounting Entry for Stock"),
-							"credit": -1 * amount["base_amount"],  # negative credit instead of debit
-						},
-						item=d,
-					)
-				)
+	def add_batchwise_finished_good(self, batches, args, item, existing_row=None):
+		qty = flt(args.get("qty"))
+		row = frappe._dict({"batches_to_be_consume": defaultdict(float)})
 
 	def set_gl_entries_for_landed_cost_voucher(self, gl_entries, inventory_account_map):
 		from erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher import (
