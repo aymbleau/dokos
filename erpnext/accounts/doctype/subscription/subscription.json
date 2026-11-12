@@ -561,7 +561,7 @@
  "icon": "calendar-sync",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-11-11 16:00:00.000000",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Subscription",
@@ -603,6 +603,13 @@
    "role": "Accounts Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Auditor"
   }
  ],
  "row_format": "Dynamic",

@@ -9,7 +9,7 @@
  "filters": [],
  "idx": 0,
  "is_standard": "Yes",
- "modified": "2022-03-15 09:38:35.364783",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Share Balance",
@@ -24,6 +24,9 @@
   },
   {
    "role": "Accounts Manager"
+  },
+  {
+   "role": "Auditor"
   }
  ]
 }
