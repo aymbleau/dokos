@@ -410,6 +410,18 @@ class TestDokosProjectFormUXPort(ERPNextTestSuite):
 			with self.subTest(handler=upstream_handler):
 				self.assertNotIn(upstream_handler, source)
 
+	def test_every_frm_events_call_has_a_handler(self):
+		# PR #64077 (Overview as a Vue island) brought back upstream's Task list, which calls
+		# open_task / assign_task that dokos never had, and its Overview "New Task" action needs
+		# create_task, which the dokos form had lost
+		import re
+
+		source = self._project_js()
+		called = set(re.findall(r"frm\.events\.(\w+)\(", source))
+		defined = set(re.findall(r"^\t(\w+)(?:: (?:async )?function)? ?\(", source, re.MULTILINE))
+		self.assertIn("create_task", called)
+		self.assertEqual(called - defined, set())
+
 	def test_duplicate_opens_the_project_created_by_the_server(self):
 		from erpnext.projects.doctype.project import project as prjmod
 

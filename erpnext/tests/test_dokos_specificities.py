@@ -885,6 +885,10 @@ Projects
   expected_end_date (PR #59586 "Project UX cleanup")
                                                              -> HERE (TestDokosProjectFormUXPort)
   + inline // @dokos in projects/doctype/project/project.js
+- PR #64077 (Overview as a Vue island) re-added upstream's Task list into tasks_html (calls
+  undefined open_task / assign_task) and dropped the triggers again; every frm.events.<x>
+  the form calls has a handler, create_task included for the Overview "New Task"
+                                                             -> HERE (TestDokosProjectFormUXPort)
 - Project costing tab port (PR #63053, MR !14404): COST_TYPES / get_cost_by_type,
   expected margin set with the sales amount, cost estimate fields kept in the Financial
   Information tab, render_cost_by_type / set_estimated_costing helpers, "Set estimate"
@@ -1211,8 +1215,8 @@ Front-end bundle (PR #56309) — naming-series dialog moved to Dodock framework
 - same port turned doctype_js["Customer"] into a list, so the @dokos VIES append nested it
   and get_code_files_via_hooks() crashed on .strip() -> HERE (TestDokosDoctypeJsHookShape)
 - PR #60646 (Project overview) took hooks.py with -Xtheirs and dropped the fork doctype_js
-  entries (Work Order, Payment Order, Purchase/Sales Invoice, France declarations)
-                                                            -> HERE (TestDokosDoctypeJsHookShape)
+  entries (Work Order, Payment Order, Purchase/Sales Invoice, France declarations); PR #64077
+  dropped them again, Customize Form included        -> HERE (TestDokosDoctypeJsHookShape)
 - same port wired upstream's embedded Task list into tasks_html again (dokos task manager)
                                                             -> HERE (TestDokosProjectFormUXPort)
 
