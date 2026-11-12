@@ -968,8 +968,6 @@ class PaymentRequest(Document):
 			or get_account_currency(party_account)
 		)
 
-		party_amount = bank_amount = self.outstanding_amount
-
 		# @dokos
 		mode_of_payment_defaults = self.get_mode_of_payment_defaults(ref_doc.company) or dict()
 
@@ -983,17 +981,19 @@ class PaymentRequest(Document):
 		total_fees = self.get_total_fees(mode_of_payment_defaults)
 		# @dokos
 
+		bank_amount = None
 		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
 			exchange_rate = ref_doc.get("conversion_rate")
+			# Keep the request-currency amount based on the rate used for the reference document.
 			bank_amount = (
 				flt(self.outstanding_amount / exchange_rate, self.precision("grand_total")) - total_fees
 			)  # @dokos
 
-		# outstanding amount is already in Part's account currency
+		# The Payment Request outstanding amount is in the party account currency.
 		payment_entry: PaymentEntry = _get_payment_entry(
 			settlement_doctype,
 			settlement_name,
-			party_amount=party_amount,
+			party_amount=self.outstanding_amount,
 			bank_account=(mode_of_payment_defaults.get("clearing_account") if is_v2_payment_gateway else None)
 			or mode_of_payment_defaults.get("default_account")
 			or self.get_payment_account(),  # type: ignore  # @dokos: v2 books gross into the clearing account

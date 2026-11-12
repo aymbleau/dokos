@@ -566,6 +566,11 @@ Payment Request validate (upstream #60996 port pasted upstream's validate body)
   inserted directly, e.g. payments integrations)           -> HERE (TestDokosPaymentRequestValidate)
   + behavioural in payment_request/test_payment_request.py
 
+Payment Request entry accounts (upstream #64512 port, MR !14958, took upstream's get_payment_entry call)
+- create_payment_entry builds the entry from the settlement reference, books it on the mode of
+  payment's default account, or its clearing account for a v2 gateway
+  -> HERE (TestDokosPaymentRequestEntryAccounts)
+
 Payment Request gateway fixes (upstream #62474 port pasted upstream's set_as_paid and builder)
 - set_as_paid keeps reference_no (Payment Entry reuse, gateway customer registration) and stays
   whitelisted                                               -> HERE (TestDokosPaymentRequestGatewayPort)
@@ -1584,6 +1589,7 @@ from erpnext.tests.dokos_specificities.payment_reconciliation import (
 from erpnext.tests.dokos_specificities.payment_request import (
 	TestDokosPaymentRequestBaseUrl,
 	TestDokosPaymentRequestButtonReplaced,
+	TestDokosPaymentRequestEntryAccounts,
 	TestDokosPaymentRequestGatewayPort,
 	TestDokosPaymentRequestModeOfPayment,
 	TestDokosPaymentRequestResendEmail,
@@ -1820,6 +1826,7 @@ __all__ = [
 	"TestDokosPaymentOrderValidation",
 	"TestDokosPaymentReconciliationStrictPermissions",
 	"TestDokosPaymentRequestBaseUrl",
+	"TestDokosPaymentRequestEntryAccounts",
 	"TestDokosPaymentRequestGatewayPort",
 	"TestDokosPaymentRequestModeOfPayment",
 	"TestDokosPaymentRequestResendEmail",
