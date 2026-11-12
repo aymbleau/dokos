@@ -89,12 +89,6 @@ doctype_js = {
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
-	"Project": [
-		"public/js/project_overview.js",
-		"public/js/project_overview_progress.js",
-		"public/js/project_overview_attention.js",
-		"public/js/project_overview_breakdown.js",
-	],
 }
 # @dokos: VIES check on the Customer form (v5-dev has no upstream "Customer" entry)
 doctype_js["Customer"] = "public/js/regional/france/customer_vies.js"  # @dokos
