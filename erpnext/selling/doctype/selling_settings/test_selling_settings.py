@@ -62,14 +62,14 @@ class TestSellingSettings(ERPNextTestSuite):
 		) as make_property_setter:
 			settings.save()
 
-		# @dokos: 12 instead of upstream's 13, toggle_editable_rate_for_bundle_items is disabled
-		self.assertEqual(len(self.gated_calls(make_property_setter)), 12)
+		self.assertEqual(make_property_setter.call_count, 13)
 
-	@staticmethod
-	def gated_calls(make_property_setter):
-		"""Return the make_property_setter calls made by the has_value_changed-gated toggles."""
-		return [
-			call
-			for call in make_property_setter.call_args_list
-			if call.args[0] not in ITEM_PRICE_RULE_DOCTYPES  # @dokos
-		]
+	def test_unchanged_save_keeps_site_cache(self):
+		settings = frappe.get_single("Selling Settings")
+		settings.customer_group = None
+		settings.save()
+
+		frappe.cache.set_value("selling_settings_probe", 1)
+		settings.save()
+
+		self.assertEqual(frappe.cache.get_value("selling_settings_probe"), 1)
