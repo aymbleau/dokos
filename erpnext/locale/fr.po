@@ -25524,6 +25524,11 @@ msgstr "Montant de remise dans la transaction"
 msgid "Discount Date"
 msgstr "Date de remise"
 
+#. Label of the discount_entered_as (Select) field in DocType 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Discount Entered As"
+msgstr "Remise saisie en"
+
 #. Option for the 'Rate or Discount' (Select) field in DocType 'Pricing Rule'
 #. Default value of the rate_or_discount (Select) field in DocType 'Pricing
 #. Rule'
@@ -70595,6 +70600,12 @@ msgstr "Configurer les comptes de TVA"
 msgid "Set up rules to automatically classify transactions. Drag and drop rules to reorder their priority."
 msgstr "Définir des règles pour classifier automatiquement les transactions. Faites glisser les règles pour réordonner leur priorité."
 
+#. Description of the 'Discount Entered As' (Select) field in DocType
+#. 'Subscription'
+#: erpnext/accounts/doctype/subscription/subscription.json
+msgid "Set when the discount is entered. Left empty, the subscription keeps the discount it computed before this field existed."
+msgstr "Renseigné à la saisie de la remise. Vide, l'abonnement garde la remise qu'il calculait avant l'existence de ce champ."
+
 #: erpnext/assets/doctype/asset/asset.py:901
 #, python-brace-format
 msgid "Set {0} in asset category {1} for company {2}"
@@ -96214,3 +96225,14 @@ msgstr "{0} ({1} décimales) et {2} ({3} décimales)"
 #: erpnext/public/js/customize_form_precision.js
 msgid "These fields have a different precision: {0}. The totals can then differ by a rounding difference. Set the same precision on both fields."
 msgstr "Ces champs n'ont pas la même précision : {0}. Les totaux peuvent alors présenter un écart d'arrondi. Définissez la même précision sur les deux champs."
+#: erpnext/accounts/doctype/subscription/subscription.py
+msgid "Subscription totals update error"
+msgstr "Erreur de mise à jour des totaux d'un abonnement"
+
+#: erpnext/accounts/doctype/subscription/subscription.py
+msgid "Subscription update error"
+msgstr "Erreur de mise à jour d'un abonnement"
+
+#: erpnext/accounts/doctype/payment_request/payment_request.py
+msgid "Customer gateway reference not saved"
+msgstr "Référence client de la passerelle non enregistrée"

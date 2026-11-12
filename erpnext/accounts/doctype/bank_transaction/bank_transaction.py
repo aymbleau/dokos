@@ -759,7 +759,9 @@ def make_payment_entry(transactions: str | list | None = None):
 	if not parsed_transactions:
 		return payment_entry
 	else:
-		amount = abs(sum([x.get("unallocated_amount") for x in parsed_transactions]))
+		# @dokos: unallocated_amount is always positive, so take the direction from deposit/withdrawal
+		signed_amount = sum(_get_signed_unallocated_amount(x) for x in parsed_transactions)
+		amount = abs(signed_amount)  # @dokos
 		bank_account_name = next(iter(parsed_transactions))["bank_account"]
 		bank_account: BankAccount = frappe.get_doc("Bank Account", bank_account_name)  # type: ignore
 		first_date = next(iter(parsed_transactions))["date"]
@@ -779,7 +781,7 @@ def make_payment_entry(transactions: str | list | None = None):
 		payment_entry.reference_no = ",".join(references)[:140]
 		payment_entry.reference_date = first_date
 
-		if amount > 0:
+		if signed_amount >= 0:  # @dokos
 			payment_entry.payment_type = "Receive"
 			payment_entry.party_type = "Customer"
 			payment_entry.paid_to = bank_account.account  # type: ignore
@@ -791,6 +793,23 @@ def make_payment_entry(transactions: str | list | None = None):
 			payment_entry.paid_from_account_currency = currency
 
 		return payment_entry
+
+
+# @dokos: callers send form docs, list rows or reconciliation page rows, not always with credit/debit
+def _get_signed_unallocated_amount(transaction: dict) -> float:
+	amount = abs(flt(transaction.get("unallocated_amount")))
+	if "credit" in transaction or "debit" in transaction:
+		deposit, withdrawal = flt(transaction.get("credit")), flt(transaction.get("debit"))
+	elif "deposit" in transaction or "withdrawal" in transaction:
+		deposit, withdrawal = flt(transaction.get("deposit")), flt(transaction.get("withdrawal"))
+	elif transaction.get("name"):
+		deposit, withdrawal = frappe.db.get_value(
+			"Bank Transaction", transaction.get("name"), ["credit", "debit"]
+		) or (0, 0)
+	else:
+		return amount
+
+	return -amount if flt(withdrawal) > flt(deposit) else amount
 
 
 @frappe.whitelist()

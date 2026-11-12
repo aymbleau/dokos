@@ -21,6 +21,7 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 	get_or_make_payment_request,
 	get_payment_request_context,
 	make_payment_request,
+	make_status_as_completed,
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
@@ -321,6 +322,57 @@ class TestPaymentRequest(ERPNextTestSuite):
 
 		so.reload()
 		self.assertEqual(so.per_billed, 100)
+
+	# @dokos: dokos/dokos#763
+	def test_confirmed_payment_is_booked_when_the_customer_no_longer_validates(self):
+		"""Recording the customer's reference at the gateway must not keep the payment from
+		being booked, even when the customer record would be refused on save."""
+		customer = "_Test Customer Gateway Reference"
+		if not frappe.db.exists("Customer", customer):
+			frappe.get_doc(
+				{
+					"doctype": "Customer",
+					"customer_name": customer,
+					"customer_group": "_Test Customer Group",
+					"territory": "_Test Territory",
+				}
+			).insert()
+
+		si = create_sales_invoice(customer=customer, rate=100)
+		pr = make_payment_request(
+			dt="Sales Invoice",
+			dn=si.name,
+			mute_email=1,
+			payment_gateway_account="_Test Gateway - INR - _TC",
+			submit_doc=1,
+			return_doc=1,
+			payment_gateway="_Test Gateway",
+		)
+
+		# A group customer group: the customer is refused on save from now on
+		frappe.db.set_value("Customer", customer, "customer_group", "All Customer Groups")
+
+		controller = MagicMock()
+		controller.run_method.return_value = "cus_gateway_reference"
+		with patch(
+			"erpnext.accounts.doctype.payment_request.payment_request._get_payment_gateway_controller",
+			return_value=controller,
+		):
+			payment_entry = pr.set_as_paid(reference_no="GATEWAY-REF-CUSTOMER-INVALID")
+
+		self.assertEqual(payment_entry.docstatus, 1)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Paid")
+		self.assertTrue(
+			frappe.db.exists(
+				"Payment Gateways References",
+				{
+					"parent": customer,
+					"parenttype": "Customer",
+					"payment_gateway": "_Test Gateway",
+					"customer_id": "cus_gateway_reference",
+				},
+			)
+		)
 
 	def _make_sales_order_payment_request(self, so):  # @dokos
 		return make_payment_request(
@@ -1952,6 +2004,28 @@ class TestPaymentRequest(ERPNextTestSuite):
 		user.save(ignore_permissions=True)
 		return email
 
+	def _get_portal_customer_user(self, customer):  # @dokos
+		"""A portal user (Customer role, no accounting roles) linked to ``customer``."""
+		email = "test_portal_pr_customer@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Test Portal Customer",
+					"user_type": "Website User",
+				}
+			).insert(ignore_permissions=True)
+		user = frappe.get_doc("User", email)
+		if "Customer" not in [r.role for r in user.roles]:
+			user.add_roles("Customer")
+
+		customer = frappe.get_doc("Customer", customer)
+		if email not in [row.user for row in customer.portal_users]:
+			customer.append("portal_users", {"user": email})
+			customer.save(ignore_permissions=True)
+		return email
+
 	def test_shopping_cart_payment_request_skips_permission_check(self):
 		"""Portal users (Customer role) should be able to create Payment Requests
 		via the Shopping Cart flow without needing explicit Payment Request permissions."""
@@ -1975,6 +2049,66 @@ class TestPaymentRequest(ERPNextTestSuite):
 			self.assertEqual(pr.docstatus, 1)
 		finally:
 			frappe.set_user("Administrator")
+
+	def test_portal_payment_refused_on_someone_elses_order(self):  # @dokos
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+
+		for user in ("Guest", self._get_portal_user()):
+			with self.set_user(user):
+				self.assertRaises(
+					frappe.PermissionError,
+					make_payment_request,
+					dt="Sales Order",
+					dn=so.name,
+					order_type="Shopping Cart",
+					submit_doc=1,
+					return_doc=1,
+				)
+		self.assertFalse(frappe.db.exists("Payment Request", {"reference_name": so.name}))
+
+	def test_portal_payment_takes_values_from_the_document(self):  # @dokos
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+
+		with self.set_user(self._get_portal_customer_user(so.customer)):
+			pr = make_payment_request(
+				dt="Sales Order",
+				dn=so.name,
+				order_type="Shopping Cart",
+				submit_doc=1,
+				return_doc=1,
+				currency="USD",
+				recipient_id="someone-else@example.com",
+				party="_Test Customer 1",
+				schedules='[{"name": "x", "payment_amount": 1}]',
+			)
+
+		self.assertEqual(pr.currency, so.currency)
+		self.assertEqual(pr.party, so.customer)
+		self.assertNotEqual(pr.email_to, "someone-else@example.com")
+		self.assertEqual(pr.grand_total, so.grand_total)
+
+	def test_get_or_make_refuses_guest(self):  # @dokos
+		so = make_sales_order(currency="INR", do_not_save=True)
+		so.disable_rounded_total = 1
+		so.save()
+		so.submit()
+		with self.set_user("Guest"):
+			for order_type in ("Shopping Cart", None):
+				self.assertRaises(
+					frappe.PermissionError,
+					get_or_make_payment_request,
+					dt="Sales Order",
+					dn=so.name,
+					order_type=order_type,
+					submit_doc=1,
+				)
+		self.assertFalse(frappe.db.exists("Payment Request", {"reference_name": so.name}))
 
 	def test_non_cart_payment_request_enforces_permissions(self):
 		"""Non-Shopping Cart Payment Requests should still enforce permissions."""
@@ -3314,6 +3448,61 @@ class TestPaymentRequestV2Gateway(ERPNextTestSuite):
 			frappe.local.response.get("location"),
 			frappe.db.get_value("Payment Request", pr.name, "payment_url"),
 		)
+
+	def _get_portal_user(self):  # @dokos
+		"""A portal user with no accounting roles and no link to the order's customer."""
+		return TestPaymentRequest._get_portal_user(self)
+
+	def _make_cart_payment_request(self, so):  # @dokos
+		return make_payment_request(
+			dt="Sales Order",
+			dn=so.name,
+			order_type="Shopping Cart",
+			submit_doc=1,
+			return_doc=1,
+		)
+
+	def test_get_or_make_ignores_amount_sent_by_the_client(self):  # @dokos
+		so = self._make_submitted_cart_order()
+		pr = self._make_cart_payment_request(so)
+
+		get_or_make_payment_request(
+			dt="Sales Order", dn=so.name, order_type="Shopping Cart", submit_doc=1, grand_total=1
+		)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "grand_total"), pr.grand_total)
+		self.assertNotEqual(pr.grand_total, 1)
+
+	def test_get_or_make_refuses_users_who_cannot_pay_the_document(self):  # @dokos
+		so = self._make_submitted_cart_order()
+		pr = self._make_cart_payment_request(so)
+		frappe.local.response.pop("location", None)
+
+		for user in ("Guest", self._get_portal_user()):
+			with self.set_user(user):
+				self.assertRaises(
+					frappe.PermissionError,
+					get_or_make_payment_request,
+					dt="Sales Order",
+					dn=so.name,
+					order_type="Shopping Cart",
+					submit_doc=1,
+					grand_total=1,
+				)
+
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "grand_total"), pr.grand_total)
+		self.assertIsNone(frappe.local.response.get("location"))
+
+	def test_set_as_completed_needs_write_permission(self):  # @dokos
+		so = self._make_submitted_cart_order()
+		pr = self._make_cart_payment_request(so)
+
+		with self.set_user(self._get_portal_user()):
+			self.assertRaises(frappe.PermissionError, make_status_as_completed, pr.name)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), pr.status)
+
+		make_status_as_completed(pr.name)
+		self.assertEqual(frappe.db.get_value("Payment Request", pr.name, "status"), "Completed")
 
 	def test_cancel_old_payment_requests_cancels_failed(self):
 		"""cancel_old_payment_requests() also cancels a Failed request so it does not linger

@@ -25,7 +25,7 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
 	from erpnext.accounts.doctype.subscription.subscription import Subscription
-	from erpnext.selling.doctype.sales_order.sales_order import Item
+	from erpnext.selling.doctype.sales_order.sales_order import Item, SalesOrder
 
 PLANS = [
 	{
@@ -104,6 +104,29 @@ class TestSubscription(ERPNextTestSuite):
 			}
 		).insert(ignore_if_duplicate=True)
 
+		# @dokos: a recurrence period changed mid-period (dokos/dokos#762)
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Yearly",
+				"periodicity": "Year",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 1,
+			}
+		).insert(ignore_if_duplicate=True)
+
+		# @dokos: ordering ahead of the period end (dokos/dokos#769)
+		frappe.get_doc(
+			{
+				"doctype": "Recurrence Period",
+				"title": "Monthly EOP Generate 10 Days Before",
+				"periodicity": "Month",
+				"billing_interval_count": 1,
+				"generate_invoice_at_period_start": 0,
+				"order_generation_days_before_period": 10,
+			}
+		).insert(ignore_if_duplicate=True)
+
 		item: Item = frappe.get_doc("Item", "_Test Non Stock Item")
 		item.is_recurring_item = True
 
@@ -113,6 +136,8 @@ class TestSubscription(ERPNextTestSuite):
 			"Monthly EOP",
 			"Monthly Generate 10 Days Before",
 			"Yearly Generate 10 Days Before",
+			"Yearly",
+			"Monthly EOP Generate 10 Days Before",
 		]:
 			item.append("recurrence_periods", {"recurrence_period": period})
 		item.save()
@@ -649,10 +674,17 @@ class TestSubscription(ERPNextTestSuite):
 			subscription.process()
 
 			sales_orders = frappe.get_all(
-				"Sales Order", filters={"subscription": subscription.name, "status": ("!=", "Closed")}
+				"Sales Order",
+				filters={"subscription": subscription.name, "status": ("!=", "Closed")},
+				fields=["name", "from_date"],
 			)
 
-			self.assertEqual(len(sales_orders), 0)
+			# @dokos: the window of this period was skipped, so the period is ordered as it starts. The order
+			# of the previous period no longer holds it back until the window of the next one (dokos/dokos#769).
+			self.assertEqual(
+				[order.from_date for order in sales_orders], [getdate(subscription.current_invoice_start)]
+			)
+			frappe.db.set_value("Sales Order", sales_orders[0].name, "status", "Closed")
 			frappe.flags.current_date = add_days(subscription.current_invoice_end, -10)
 
 	def test_order_generation_with_buffer_days_2(self):
@@ -1054,6 +1086,105 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(subscription.get_state_value("payment_request"), payment_request)
 		payment_requests = frappe.get_all("Payment Request", filters={"subscription": subscription.name})
 		self.assertEqual(len(payment_requests), 1)
+
+	# @dokos: dokos/dokos#700
+	def test_cancelling_mid_period_bills_the_last_period_at_its_end(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
+		)
+		period_end = SubscriptionPeriod(subscription).get_next_period_end(start)
+		cancellation_date = getdate(add_days(start, 10))
+
+		frappe.flags.current_date = add_days(start, 5)
+		subscription.reload()
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+		for day in (5, 9, 10, 11, 31):
+			process_on(subscription.name, add_days(start, day))
+
+		self.assertEqual(get_ordered_periods(subscription.name), [(start, cancellation_date)])
+		order = frappe.get_doc("Sales Order", {"subscription": subscription.name})
+		plan_days = date_diff(period_end, start) + 1
+		self.assertEqual(order.net_total, flt(150 * 11 / plan_days, 2))
+		self.assertNotEqual(order.status, "Closed")
+		self.assertTrue(frappe.db.exists("Payment Request", {"reference_name": order.name, "docstatus": 1}))
+
+	# @dokos: dokos/dokos#700
+	def test_cancelling_in_a_later_period_bills_the_last_period_at_its_end(self):
+		start = getdate(add_months(today(), -2))
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
+		)
+		subscription.process()
+
+		second_start = getdate(add_months(start, 1))
+		cancellation_date = getdate(add_days(second_start, 14))
+		process_on(subscription.name, second_start)
+		subscription = process_on(subscription.name, add_days(second_start, 3))
+		subscription.cancel_subscription(cancellation_date=cancellation_date, prorate_last_invoice=1)
+		for day in range(4, 40):
+			process_on(subscription.name, add_days(second_start, day))
+
+		self.assertEqual(
+			get_ordered_periods(subscription.name),
+			[(start, getdate(add_days(second_start, -1))), (second_start, cancellation_date)],
+		)
+
+	# @dokos: dokos/dokos#700
+	def test_cancelling_at_the_period_end_bills_the_last_period_at_its_end(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Monthly EOP", generate_invoice_at_period_start=0
+		)
+		subscription.process()
+		subscription.cancel_subscription()
+		period_end = getdate(subscription.current_invoice_end)
+
+		for day in (add_days(period_end, -1), period_end, add_days(period_end, 1)):
+			process_on(subscription.name, day)
+
+		self.assertEqual(get_ordered_periods(subscription.name), [(start, period_end)])
+
+	# @dokos: dokos/dokos#768
+	def test_cancelling_during_the_trial_orders_nothing(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start,
+			recurrence_period="Monthly",
+			generate_invoice_at_period_start=1,
+			generate_invoice_before_payment=1,
+			trial_period_end=add_days(start, 30),
+		)
+		subscription.process()
+
+		subscription = process_on(subscription.name, add_days(start, 5))
+		subscription.cancel_subscription(cancellation_date=add_days(start, 10), prorate_last_invoice=0)
+		for day in range(6, 12):
+			process_on(subscription.name, add_days(start, day))
+
+		self.assertEqual(get_ordered_periods(subscription.name), [])
+		self.assertFalse(frappe.db.exists("Sales Invoice", {"subscription": subscription.name}))
+
+	# @dokos: dokos/dokos#768
+	def test_cancelling_during_the_trial_orders_nothing_ahead(self):
+		frappe.flags.current_date = today()
+		start = getdate(add_days(today(), 6))
+		subscription = create_subscription(
+			start=start,
+			recurrence_period="Yearly Generate 10 Days Before",
+			generate_invoice_at_period_start=1,
+			trial_period_end=add_days(start, 30),
+		)
+		subscription.process()
+
+		subscription.cancel_subscription(cancellation_date=today(), prorate_last_invoice=0)
+		process_on(subscription.name, today())
+
+		self.assertEqual(get_ordered_periods(subscription.name), [])
 
 	def test_prorated_last_invoice_uses_the_full_period_length(self):
 		# @dokos (#707): the last invoice of a subscription cancelled mid-period must prorate
@@ -1881,6 +2012,405 @@ class TestSubscription(ERPNextTestSuite):
 		self.assertEqual(subscription.cost_center, "_Test Cost Center 2 - _TC")
 		self.assertEqual(subscription.department, "_Test Department - _TC")
 		self.assertEqual(subscription.plans[0].department, "_Test Department 1 - _TC")
+
+	# @dokos: dokos/dokos#766
+	def test_one_failing_subscription_does_not_stop_the_others(self):
+		"""The hourly run bills every subscription even when one of them raises."""
+		from erpnext.accounts.doctype.subscription import subscription as subscription_module
+
+		frappe.flags.current_date = today()
+		failing = create_subscription(**{"start": today(), "generate_invoice_at_period_start": 1})
+		billed = create_subscription(**{"start": today(), "generate_invoice_at_period_start": 1})
+
+		original_process = subscription_module.Subscription.process
+
+		def process(doc):
+			if doc.name == failing.name:
+				raise TypeError("failing subscription")
+			return original_process(doc)
+
+		# Only the two subscriptions of this test, the failing one first
+		with (
+			patch.object(subscription_module.Subscription, "process", process),
+			only_subscriptions(failing.name, billed.name),
+			patch.object(frappe, "log_error") as log_error,
+		):
+			subscription_module.process_all()
+
+		self.assertEqual(len(frappe.get_all("Sales Order", filters={"subscription": failing.name})), 0)
+		self.assertEqual(len(frappe.get_all("Sales Order", filters={"subscription": billed.name})), 1)
+		log_error.assert_called_once()
+		self.assertEqual(log_error.call_args.kwargs.get("reference_name"), failing.name)
+
+	# @dokos: dokos/dokos#766
+	def test_one_failing_subscription_does_not_stop_the_totals_update(self):
+		"""The totals of every subscription are refreshed even when one of them refuses to save."""
+		from erpnext.accounts.doctype.subscription import subscription as subscription_module
+
+		failing = create_subscription(**{"start": today()})
+		updated = create_subscription(**{"start": today()})
+		# Stale totals, so that both subscriptions are saved
+		for name in (failing.name, updated.name):
+			frappe.db.set_value("Subscription", name, {"total": 0, "grand_total": 0})
+
+		original_save = subscription_module.Subscription.save
+
+		def save(doc, *args, **kwargs):
+			if doc.name == failing.name:
+				frappe.throw("End date cannot be before start date")
+			return original_save(doc, *args, **kwargs)
+
+		with (
+			patch.object(subscription_module.Subscription, "save", save),
+			only_subscriptions(failing.name, updated.name),
+		):
+			subscription_module.update_grand_total()
+
+		self.assertEqual(frappe.db.get_value("Subscription", updated.name, "total"), 150)
+		self.assertEqual(frappe.db.get_value("Subscription", failing.name, "total"), 0)
+
+	# @dokos: dokos/dokos#770
+	def test_payment_of_a_period_invoiced_from_the_desk(self):
+		"""An invoice made by hand for the period under way, before the subscription ordered it,
+		can be paid: the subscription state then holds an invoice and no order."""
+		from erpnext.accounts.doctype.payment_entry.payment_entry import get_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		frappe.flags.current_date = today()
+		subscription: Subscription = create_subscription(  # type: ignore[assignment]
+			**{"start": add_days(today(), -5), "recurrence_period": "Monthly EOP"}
+		)
+		subscription.process()
+		self.assertEqual(len(frappe.get_all("Sales Order", filters={"subscription": subscription.name})), 0)
+
+		invoice = create_sales_invoice(customer="_Test Customer", rate=150, do_not_submit=True)
+		invoice.subscription = subscription.name
+		invoice.from_date = subscription.current_invoice_start
+		invoice.to_date = subscription.current_invoice_end
+		invoice.submit()
+
+		subscription.reload()
+		self.assertEqual(subscription.get_state_value("sales_invoice"), invoice.name)
+		self.assertFalse(subscription.get_state_value("sales_order"))
+
+		payment_entry = get_payment_entry("Sales Invoice", invoice.name)
+		payment_entry.reference_no = invoice.name
+		payment_entry.reference_date = today()
+		payment_entry.submit()
+
+		subscription.reload()
+		self.assertEqual(subscription.status, "Paid")
+		subscription.process()
+		self.assertEqual(subscription.status, "Paid")
+
+	# @dokos: dokos/dokos#762
+	def test_switching_to_a_longer_recurrence_starts_after_the_period_under_way(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Monthly", generate_invoice_at_period_start=1
+		)
+		subscription.process()
+
+		frappe.flags.current_date = add_days(start, 9)
+		subscription = frappe.get_doc("Subscription", subscription.name)
+		subscription.recurrence_period = "Yearly"
+		subscription.save()
+
+		next_start = getdate(add_months(start, 1))
+		process_on(subscription.name, next_start)
+
+		self.assertEqual(
+			get_ordered_periods(subscription.name),
+			[
+				(start, getdate(add_days(next_start, -1))),
+				(next_start, getdate(add_days(add_months(next_start, 12), -1))),
+			],
+		)
+
+	# @dokos: dokos/dokos#762
+	def test_switching_to_a_shorter_recurrence_does_not_order_the_paid_months_again(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start, recurrence_period="Yearly", generate_invoice_at_period_start=1
+		)
+		subscription.process()
+
+		frappe.flags.current_date = add_days(start, 9)
+		subscription = frappe.get_doc("Subscription", subscription.name)
+		subscription.recurrence_period = "Monthly"
+		subscription.save()
+
+		renewal = getdate(add_months(start, 12))
+		for _run in range(5):
+			process_on(subscription.name, renewal)
+
+		self.assertEqual(
+			get_ordered_periods(subscription.name),
+			[
+				(start, getdate(add_days(renewal, -1))),
+				(renewal, getdate(add_days(add_months(renewal, 1), -1))),
+			],
+		)
+
+	# @dokos: dokos/dokos#769
+	def test_ordering_ahead_renews_an_unpaid_subscription(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start,
+			recurrence_period="Monthly Generate 10 Days Before",
+			generate_invoice_at_period_start=1,
+		)
+		subscription.process()
+
+		second_start, third_start = getdate(add_months(start, 1)), getdate(add_months(start, 2))
+		process_on(subscription.name, add_days(second_start, -10))
+		process_on(subscription.name, add_days(third_start, -10))
+
+		self.assertEqual(
+			[period[0] for period in get_ordered_periods(subscription.name)],
+			[start, second_start, third_start],
+		)
+
+	# @dokos: dokos/dokos#769
+	def test_ordering_ahead_of_the_period_end_orders_every_period(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		subscription = create_subscription(
+			start=start,
+			recurrence_period="Monthly EOP Generate 10 Days Before",
+			generate_invoice_at_period_start=0,
+		)
+		subscription.process()
+
+		second_start, third_start = getdate(add_months(start, 1)), getdate(add_months(start, 2))
+		for day in range(1, date_diff(third_start, start) + 1):
+			process_on(subscription.name, add_days(start, day))
+			for order in frappe.get_all(
+				"Sales Order",
+				filters={"subscription": subscription.name, "docstatus": 1, "advance_paid": 0},
+				fields=["name", "grand_total"],
+			):
+				# paid as soon as it is ordered
+				frappe.db.set_value("Sales Order", order.name, "advance_paid", order.grand_total)
+
+		self.assertEqual(
+			get_ordered_periods(subscription.name),
+			[
+				(start, getdate(add_days(second_start, -1))),
+				(second_start, getdate(add_days(third_start, -1))),
+			],
+		)
+
+	# @dokos: dokos/dokos#771
+	def test_subscription_from_an_order_billed_at_the_period_end_bills_its_first_period_once(self):
+		start = getdate(today())
+		frappe.flags.current_date = start
+		sales_order = make_sales_order(do_not_save=True)
+		sales_order.recurrence_period = "Monthly EOP"
+		sales_order.transaction_date = start
+		sales_order.delivery_date = start
+		sales_order.items = []
+		sales_order.append(
+			"items",
+			{
+				"item_code": "_Test Non Stock Item",
+				"qty": 1,
+				"uom": "Unit",
+				"rate": 150,
+				"description": "Test Item",
+				"delivery_date": start,
+			},
+		)
+		sales_order.insert()
+		sales_order.submit()
+		subscription = frappe.db.get_value("Sales Order", sales_order.name, "subscription")
+		self.assertTrue(subscription)
+
+		second_start, third_start = getdate(add_months(start, 1)), getdate(add_months(start, 2))
+		for day in (second_start, third_start):
+			process_on(subscription, day)
+			for payment_request in frappe.get_all(
+				"Payment Request",
+				filters={"subscription": subscription, "docstatus": 1, "status": ("!=", "Paid")},
+			):
+				frappe.get_doc("Payment Request", payment_request.name).run_method("set_as_paid")
+
+		self.assertEqual(
+			get_ordered_periods(subscription),
+			[
+				(start, getdate(add_days(second_start, -1))),
+				(second_start, getdate(add_days(third_start, -1))),
+			],
+		)
+
+
+# @dokos: dokos/dokos#766 -- the scheduled jobs loop over every subscription of the site
+def only_subscriptions(*names):
+	"""Make the scheduled jobs see only the given subscriptions, in that order."""
+	get_all = frappe.get_all
+
+	def get_subscriptions(doctype, *args, **kwargs):
+		if doctype == "Subscription":
+			return [frappe._dict(name=name) for name in names]
+		return get_all(doctype, *args, **kwargs)
+
+	return patch.object(frappe, "get_all", side_effect=get_subscriptions)
+
+	# @dokos: dokos/dokos#767
+	def test_amount_discount_is_applied_once(self):
+		"""An additional discount entered as an amount takes exactly that amount off the order."""
+		frappe.flags.current_date = today()
+		for apply_on in ("Grand Total", "Net Total"):
+			with self.subTest(apply_on=apply_on):
+				subscription = create_discounted_subscription(apply_on, amount=15)
+				self.assertEqual(subscription.additional_discount_amount, 15)
+				self.assertEqual(subscription.additional_discount_percentage, 0)
+
+				order = process_and_get_order(subscription)
+				self.assertEqual(order.discount_amount, 15)
+				self.assertEqual(order.net_total, 135)
+
+	# @dokos: dokos/dokos#767
+	def test_percentage_discount_is_applied_once(self):
+		frappe.flags.current_date = today()
+		for apply_on in ("Grand Total", "Net Total"):
+			with self.subTest(apply_on=apply_on):
+				subscription = create_discounted_subscription(apply_on, percentage=10)
+				self.assertEqual(subscription.additional_discount_percentage, 10)
+				self.assertEqual(subscription.additional_discount_amount, 15)
+
+				order = process_and_get_order(subscription)
+				self.assertEqual(order.additional_discount_percentage, 10)
+				self.assertEqual(order.net_total, 135)
+
+	# @dokos: dokos/dokos#767
+	def test_changing_the_discount_switches_between_amount_and_percentage(self):
+		frappe.flags.current_date = today()
+		subscription = create_discounted_subscription("Grand Total", percentage=10)
+
+		subscription.additional_discount_amount = 20
+		subscription.save()
+		self.assertEqual(subscription.additional_discount_percentage, 0)
+		self.assertEqual(subscription.additional_discount_amount, 20)
+
+		subscription.additional_discount_percentage = 5
+		subscription.save()
+		self.assertEqual(subscription.additional_discount_amount, 7.5)
+
+	# @dokos: dokos/dokos#767
+	def test_existing_amount_discount_keeps_its_result(self):
+		"""A subscription saved before dokos/dokos#767 keeps the discount it computed: both values
+		stored, the percentage taken on the discounted total, and the order applying that percentage."""
+		frappe.flags.current_date = today()
+		subscription = create_discounted_subscription("Grand Total", amount=15)
+		legacy_values = {"additional_discount_amount": 15, "additional_discount_percentage": 11.11}
+		if subscription.meta.has_field("discount_entered_as"):
+			legacy_values["discount_entered_as"] = ""
+		frappe.db.set_value("Subscription", subscription.name, legacy_values)
+
+		run_totals_update(subscription.name)
+		subscription.reload()
+		self.assertEqual(
+			(subscription.additional_discount_amount, subscription.additional_discount_percentage),
+			(14.81, 11.11),
+		)
+
+		order = process_and_get_order(subscription)
+		self.assertEqual(order.net_total, 133.34)
+
+		run_totals_update(subscription.name)
+		subscription.reload()
+		self.assertEqual(
+			(subscription.additional_discount_amount, subscription.additional_discount_percentage),
+			(14.81, 11.11),
+		)
+
+	# @dokos: dokos/dokos#767
+	def test_existing_percentage_discount_keeps_its_result(self):
+		frappe.flags.current_date = today()
+		subscription = create_discounted_subscription("Net Total", percentage=10)
+		legacy_values = {"additional_discount_amount": 15, "additional_discount_percentage": 10}
+		if subscription.meta.has_field("discount_entered_as"):
+			legacy_values["discount_entered_as"] = ""
+		frappe.db.set_value("Subscription", subscription.name, legacy_values)
+
+		run_totals_update(subscription.name)
+		subscription.reload()
+		self.assertEqual(
+			(subscription.additional_discount_amount, subscription.additional_discount_percentage), (15, 10)
+		)
+		self.assertEqual(process_and_get_order(subscription).net_total, 135)
+
+
+# @dokos: dokos/dokos#767
+def create_discounted_subscription(apply_on: str, amount: float = 0, percentage: float = 0) -> "Subscription":
+	subscription = frappe.new_doc("Subscription")
+	subscription.update(
+		{
+			"customer": "_Test Customer",
+			"company": "_Test Company",
+			"currency": "INR",
+			"start": today(),
+			"recurrence_period": "Monthly",
+			"generate_invoice_at_period_start": 1,
+			"apply_additional_discount": apply_on,
+			"additional_discount_amount": amount,
+			"additional_discount_percentage": percentage,
+		}
+	)
+	subscription.append("plans", PLANS[0])
+	subscription.insert()
+	return subscription
+
+
+# @dokos: dokos/dokos#767
+def process_and_get_order(subscription: "Subscription") -> "SalesOrder":
+	subscription.reload()
+	subscription.process()
+	return frappe.get_doc(
+		"Sales Order", frappe.get_all("Sales Order", {"subscription": subscription.name}, pluck="name")[0]
+	)
+
+
+# @dokos: dokos/dokos#767
+def run_totals_update(name: str) -> None:
+	"""Run the hourly totals update on one subscription only."""
+	from erpnext.accounts.doctype.subscription.subscription import update_grand_total
+
+	get_all = frappe.get_all
+
+	def only_this_subscription(doctype, *args, **kwargs):
+		if doctype == "Subscription":
+			kwargs["filters"] = {"name": name}
+		return get_all(doctype, *args, **kwargs)
+
+	with patch("frappe.get_all", only_this_subscription):
+		update_grand_total()
+
+
+# @dokos
+def get_ordered_periods(subscription: str) -> list[tuple]:
+	return [
+		(order.from_date, order.to_date)
+		for order in frappe.get_all(
+			"Sales Order",
+			filters={"subscription": subscription, "docstatus": 1},
+			fields=["from_date", "to_date"],
+			order_by="from_date asc, creation asc",
+		)
+	]
+
+
+# @dokos
+def process_on(subscription: str, date) -> "Subscription":
+	"""Run the hourly processing of a subscription on the given day, from a fresh document."""
+	frappe.flags.current_date = getdate(date)
+	doc: Subscription = frappe.get_doc("Subscription", subscription)  # type: ignore[assignment]
+	doc.process()
+	return doc
 
 
 def create_portal_user(email="_test_portal_subscriber@example.com"):

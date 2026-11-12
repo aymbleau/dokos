@@ -297,7 +297,8 @@ class BankTransactionRule(Document):
 					return True
 
 			if rule_desc_rule.check == "Regex":
-				if re.search(value, desc):
+				# @dokos: match the pattern as typed; lowercasing it turns \D, \S, \W into \d, \s, \w
+				if re.search(rule_desc_rule.value or "", transaction.description or "", re.IGNORECASE):
 					return True
 
 		return False

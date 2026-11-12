@@ -58,6 +58,9 @@ def run_as_administrator():
 		frappe.local.form_dict = previous_form_dict
 
 
+REGISTER_CUSTOMER_SAVEPOINT = "register_customer"  # @dokos
+
+
 def _get_payment_gateway_controller(*args, **kwargs):
 	with payment_app_import_guard():
 		from payments.utils import get_payment_gateway_controller
@@ -833,25 +836,60 @@ class PaymentRequest(Document):
 
 		return payment_entry
 
+	# @dokos: dokos/dokos#763 -- the gateway reference is an accessory of the payment. Saving the
+	# whole customer ran its full validation, so a customer that no longer passes it, or that was
+	# modified at the same time, kept a collected payment from being booked.
 	def register_customer(self, reference_no):
-		if frappe.flags.in_test:
-			return
+		"""Keep the customer's id at the gateway, for the next automatic payments.
 
-		controller = _get_payment_gateway_controller(self.payment_gateway)
-		if customer_id := controller.run_method("get_customer_id", reference_no):
-			customer = frappe.get_cached_doc("Customer", self.customer)
-			if not customer.get(
-				"payment_gateways_references",
-				dict(payment_gateway=self.payment_gateway, customer_id=customer_id),
-			):
-				customer.append(
-					"payment_gateways_references",
-					{"payment_gateway": self.payment_gateway, "customer_id": customer_id},
-				)
-			if not customer.mode_of_payment:
-				customer.mode_of_payment = get_mode_of_payment_for_company(self.company, self.payment_gateway)
-			customer.flags.ignore_permissions = True
-			customer.save()
+		Written straight to the database, and never raises: the payment entry must be created
+		whatever happens to the customer record.
+		"""
+		frappe.db.savepoint(REGISTER_CUSTOMER_SAVEPOINT)
+		try:
+			controller = _get_payment_gateway_controller(self.payment_gateway)
+			if not hasattr(controller, "get_customer_id"):
+				return
+
+			if customer_id := controller.run_method("get_customer_id", reference_no):
+				self.add_customer_gateway_reference(customer_id)
+		except Exception:
+			frappe.db.rollback(save_point=REGISTER_CUSTOMER_SAVEPOINT)
+			frappe.log_error(
+				title=_("Customer gateway reference not saved"),
+				reference_doctype="Customer",
+				reference_name=self.customer,
+			)
+
+	def add_customer_gateway_reference(self, customer_id: str) -> None:
+		reference = {"payment_gateway": self.payment_gateway, "customer_id": customer_id}
+		if not frappe.db.exists(
+			"Payment Gateways References", {"parenttype": "Customer", "parent": self.customer, **reference}
+		):
+			idx = frappe.db.count(
+				"Payment Gateways References", {"parenttype": "Customer", "parent": self.customer}
+			)
+			frappe.get_doc(
+				{
+					"doctype": "Payment Gateways References",
+					"parenttype": "Customer",
+					"parentfield": "payment_gateways_references",
+					"parent": self.customer,
+					"idx": idx + 1,
+					**reference,
+				}
+			).db_insert()
+
+		if not frappe.db.get_value("Customer", self.customer, "mode_of_payment"):
+			frappe.db.set_value(
+				"Customer",
+				self.customer,
+				"mode_of_payment",
+				get_mode_of_payment_for_company(self.company, self.payment_gateway),
+				update_modified=False,
+			)
+
+		frappe.clear_document_cache("Customer", self.customer)
 
 	def is_reference_fully_billed(self) -> bool:  # @dokos
 		# Sales Order only: the same rule closes a fully billed Purchase Order to payment, but no
@@ -1398,8 +1436,13 @@ class PaymentRequest(Document):
 		)
 
 
-@frappe.whitelist(allow_guest=True)
+# @dokos: guest access lets the portal link redirect; a guest is refused below
+@frappe.whitelist(allow_guest=True)  # nosemgrep
 def get_or_make_payment_request(*args: Any, **kwargs: Any):
+	# @dokos: guest-accessible only so that the portal link can redirect; a guest pays nothing
+	if frappe.session.user == "Guest":
+		frappe.throw_permission_error()
+
 	if kwargs.get("order_type") == "Shopping Cart":
 		# Reuse an existing request only while it can still be paid. A "Failed" request
 		# holds a consumed/expired gateway session (for v2 gateways its payment_url is a
@@ -1415,9 +1458,11 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 				"status": ("!=", "Failed"),
 			},
 		):
+			# @dokos: same portal check as a new request, and the amount always comes from the
+			# document, never from the request
+			ref_doc = get_portal_payment_args(kwargs.get("dt"), kwargs.get("dn"), None).ref_doc
 			pr = frappe.get_doc("Payment Request", existing_payment_request)
-			ref_doc = frappe.get_doc(kwargs.get("dt"), kwargs.get("dn"))
-			grand_total = flt(kwargs.get("grand_total")) or get_amount(ref_doc)
+			grand_total = get_amount(ref_doc)
 			frappe.db.set_value(
 				"Payment Request", existing_payment_request, "grand_total", grand_total, update_modified=False
 			)
@@ -1436,6 +1481,7 @@ def get_or_make_payment_request(*args: Any, **kwargs: Any):
 def make_payment_request(**args: Any):
 	"""Make payment request"""
 	args.pop("ignore_permissions", None)
+	args.pop("ref_doc", None)  # @dokos: server-side only
 	return _make_payment_request(**args)
 
 
@@ -2268,6 +2314,7 @@ def get_payment_request_status(payment_request, outstanding_amount, total_reques
 
 @frappe.whitelist()
 def make_status_as_completed(name: str):
+	frappe.get_doc("Payment Request", name).check_permission("write")  # @dokos: any user could set it
 	frappe.db.set_value("Payment Request", name, "status", "Completed")
 
 
