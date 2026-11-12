@@ -63,6 +63,17 @@ MANUAL_COST_PRICE_RULE = "Manual"
 
 NOT_APPLICABLE_TAX = "N/A"
 
+# @dokos: a tax computed on another tax row (e.g. the VAT a shipping rule adds on its
+# shipping charge) is not an item tax. Its item tax map entry carries its charge type,
+# so that it neither creates nor feeds an item tax row on the same account.
+PREVIOUS_ROW_CHARGE_TYPES = ("On Previous Row Amount", "On Previous Row Total")
+
+
+def is_previous_row_tax_map(tax_map) -> bool:  # @dokos
+	"""Return True if an item tax map entry comes from a tax computed on another tax row."""
+	return isinstance(tax_map, dict) and tax_map.get("charge_type") in PREVIOUS_ROW_CHARGE_TYPES
+
+
 # For each transaction, the child-row link field(s) that point to the source
 # document item, mapped to that source item doctype. When "maintain same rate" is
 # on, a mapped row keeps the persisted source pricing (read straight from that row),
@@ -1052,22 +1063,26 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 	item_tax_map = []
 	added_tax_accounts = set()
 	for t in (t for t in (doc.get("taxes") or []) if not t.get("set_by_item_tax_template")):
+		on_previous_row = t.get("charge_type") in PREVIOUS_ROW_CHARGE_TYPES  # @dokos
 		if t.get("account_head") in added_tax_accounts:  # @dokos
 			for tax_map in item_tax_map:
 				if tax_map["account"] == t.get("account_head"):
 					tax_map["rate"] = t.get("rate")
+					if not on_previous_row:  # @dokos
+						tax_map.pop("charge_type", None)
 					break
 
 		else:
-			item_tax_map.append(  # @dokos
-				{
-					"account": t.get("account_head"),
-					"add_deduct_tax": t.get("add_deduct_tax"),
-					"rate": t.get("rate"),
-					"description": strip_html(t.get("description") or ""),
-					"included_in_print_rate": t.get("included_in_print_rate", 0),
-				}
-			)
+			tax_map = {  # @dokos
+				"account": t.get("account_head"),
+				"add_deduct_tax": t.get("add_deduct_tax"),
+				"rate": t.get("rate"),
+				"description": strip_html(t.get("description") or ""),
+				"included_in_print_rate": t.get("included_in_print_rate", 0),
+			}
+			if on_previous_row:  # @dokos
+				tax_map["charge_type"] = t.get("charge_type")
+			item_tax_map.append(tax_map)
 			added_tax_accounts.add(t.get("account_head"))
 
 	if tax_template:
@@ -1089,6 +1104,7 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 									"included_in_print_rate": d.get("included_in_print_rate", 0),
 								}
 							)
+							tax_map.pop("charge_type", None)  # @dokos: the template makes it an item tax
 							break
 
 				else:

@@ -21,9 +21,11 @@ from erpnext.controllers.accounts_controller import (
 from erpnext.deprecation_dumpster import deprecated
 from erpnext.stock.get_item_details import (
 	NOT_APPLICABLE_TAX,
+	PREVIOUS_ROW_CHARGE_TYPES,  # @dokos
 	ItemDetailsCtx,
 	_get_item_tax_template,
 	get_item_tax_map,
+	is_previous_row_tax_map,  # @dokos
 )
 from erpnext.utilities.regional import temporary_flag
 
@@ -401,11 +403,18 @@ class calculate_taxes_and_totals:
 			if isinstance(tax_map, str):
 				return flt(item_tax_map.get(tax_map), self.doc.precision("rate", tax))
 
-			if tax_map.get("account") == tax.account_head:
+			if tax_map.get("account") == tax.account_head and self._is_item_tax_map_for(tax, tax_map):
 				if tax_map.get("rate") == NOT_APPLICABLE_TAX:
 					return NOT_APPLICABLE_TAX
 				return flt(tax_map.get("rate"), self.doc.precision("rate", tax))
 		return tax.rate
+
+	# @dokos
+	@staticmethod
+	def _is_item_tax_map_for(tax, tax_map):
+		"""An entry that comes from a tax on another tax row (e.g. VAT on shipping) is not
+		the item tax of its account: only "On Previous Row" taxes read it."""
+		return tax.charge_type in PREVIOUS_ROW_CHARGE_TYPES or not is_previous_row_tax_map(tax_map)
 
 	# @dokos
 	def set_actual_tax_allocation(self):
@@ -438,7 +447,12 @@ class calculate_taxes_and_totals:
 			rate = item_tax_map.get(tax.account_head)
 		else:
 			rate = next(
-				(tm.get("rate") for tm in item_tax_map if tm.get("account") == tax.account_head), None
+				(
+					tm.get("rate")
+					for tm in item_tax_map
+					if tm.get("account") == tax.account_head and self._is_item_tax_map_for(tax, tm)
+				),
+				None,
 			)
 
 		return rate is not None and rate != NOT_APPLICABLE_TAX and flt(rate) != 0
@@ -674,7 +688,10 @@ class calculate_taxes_and_totals:
 		elif tax.charge_type == "On Net Total":
 			# @dokos: ERPNext checks `if account_head in item_tax_map` (key lookup in dict);
 			# Dokos uses list[dict] so we search by "account" field.
-			if any(tm["account"] == tax.account_head for tm in item_tax_map):
+			if any(
+				tm["account"] == tax.account_head and self._is_item_tax_map_for(tax, tm)
+				for tm in item_tax_map
+			):
 				current_net_amount = item.net_amount
 			# Use unrounded net for inclusive taxes to avoid double rounding
 			if (

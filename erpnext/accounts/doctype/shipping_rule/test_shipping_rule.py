@@ -10,6 +10,8 @@ from erpnext.accounts.doctype.shipping_rule.shipping_rule import (
 	ManyBlankToValuesError,
 	OverlappingConditionError,
 )
+from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
+from erpnext.stock.get_item_details import get_item_tax_map, is_previous_row_tax_map  # @dokos
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -78,7 +80,8 @@ class TestShippingRule(ERPNextTestSuite):
 			shipping_rule.get("conditions")[1].to_value = range_b[1]
 			self.assertRaises(OverlappingConditionError, shipping_rule.insert)
 
-	def test_with_taxes_on_shipping(self):
+	def make_shipping_rule_with_tax(self):  # @dokos
+		"""Fixed shipping charge of 10, with 20 % tax on "Sales Expenses - _TC"."""
 		frappe.get_doc(
 			{
 				"doctype": "Item Tax Template",
@@ -103,6 +106,10 @@ class TestShippingRule(ERPNextTestSuite):
 		shipping_rule.append("shipping_taxes", {"tax_template": "_Test Tax for Shipping Rule - _TC"})
 		shipping_rule.name = None
 		shipping_rule.insert()
+		return shipping_rule
+
+	def test_with_taxes_on_shipping(self):
+		shipping_rule = self.make_shipping_rule_with_tax()  # @dokos
 
 		si = frappe.get_doc(
 			{
@@ -129,6 +136,70 @@ class TestShippingRule(ERPNextTestSuite):
 		# 10.0 INR + 20% of 10.0 INR
 		self.assertEqual(si.total_taxes_and_charges, 12.0)
 		self.assertEqual(si.grand_total, 112.0)
+
+	# @dokos
+	def test_item_tax_map_marks_tax_on_previous_row(self):
+		item_tax_map = get_item_tax_map(
+			doc={
+				"company": "_Test Company",
+				"taxes": [
+					{"charge_type": "Actual", "account_head": "_Test Account Shipping Charges - _TC"},
+					{
+						"charge_type": "On Previous Row Amount",
+						"row_id": 1,
+						"account_head": "Sales Expenses - _TC",
+						"rate": 20,
+					},
+				],
+			},
+			as_json=False,
+		)
+
+		self.assertEqual(
+			[is_previous_row_tax_map(tax_map) for tax_map in item_tax_map],
+			[False, True],
+		)
+
+	# @dokos
+	def test_tax_on_shipping_does_not_add_item_tax_row(self):
+		"""The tax a shipping rule adds on its charge is in each item tax map.
+		It must not come back as an item tax row on the net total."""
+		shipping_rule = self.make_shipping_rule_with_tax()
+
+		with self.change_settings(
+			"Accounts Settings",
+			add_taxes_from_item_tax_template=1,
+			add_taxes_from_taxes_and_charges_template=0,
+		):
+			so = make_sales_order(rate=100, qty=1, do_not_save=True)
+			so.shipping_rule = shipping_rule.name
+			so.taxes_and_charges = ""
+			so.insert()
+			self.assertEqual([tax.charge_type for tax in so.taxes], ["Actual", "On Previous Row Amount"])
+			self.assertEqual(so.total_taxes_and_charges, 12.0)
+
+			item_tax_map = frappe.parse_json(so.items[0].item_tax_rate)
+			shipping_tax_maps = [tm for tm in item_tax_map if tm["account"] == "Sales Expenses - _TC"]
+			self.assertTrue(shipping_tax_maps)
+			self.assertTrue(all(is_previous_row_tax_map(tm) for tm in shipping_tax_maps))
+
+			so.append_taxes_from_item_tax_template()
+			self.assertEqual([tax.charge_type for tax in so.taxes], ["Actual", "On Previous Row Amount"])
+
+			# a row added before the fix no longer takes the shipping tax rate
+			so.append(
+				"taxes",
+				{
+					"charge_type": "On Net Total",
+					"account_head": "Sales Expenses - _TC",
+					"description": "Shipping Tax",
+					"rate": 0,
+					"set_by_item_tax_template": 1,
+				},
+			)
+			so.save()
+			self.assertEqual(so.taxes[-1].tax_amount, 0.0)
+			self.assertEqual(so.total_taxes_and_charges, 12.0)
 
 	def test_custom_formula(self):
 		shipping_rule = frappe.copy_doc(self.globalTestRecords["Shipping Rule"][0])
