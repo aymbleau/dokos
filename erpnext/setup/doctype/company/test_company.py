@@ -411,8 +411,8 @@ class TestCompany(ERPNextTestSuite):
 		with self.assertRaises(frappe.ValidationError):
 			company.save()
 
-	def test_clear_demo_data(self):
-		from erpnext.setup.demo import clear_demo_data, read_data_file_using_hooks
+	# def test_demo_data(self): @dokos
+	# 	from erpnext.setup.demo import clear_demo_data, setup_demo_data
 
 	# 	self.load_test_records("Company")
 
