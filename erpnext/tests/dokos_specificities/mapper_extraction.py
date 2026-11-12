@@ -16,7 +16,10 @@ assertion is what actually discriminates the regression.
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
+import builtins
 import inspect
+import os
+import symtable
 from types import SimpleNamespace
 
 import frappe
@@ -190,6 +193,40 @@ class TestDokosMapperSpecificities(ERPNextTestSuite):
 		self.assertEqual(
 			captured["Delivery Note"].get("field_map"), {"shipping_address_name": "shipping_address"}
 		)
+
+
+class TestDokosMapperGlobalsResolve(ERPNextTestSuite):
+	"""@dokos: -Xtheirs ports keep taking upstream's import line in a mapper while the dokos body
+	still calls the old name. Sales Invoice ``update_taxes`` calls ``get_party_details``; the ports
+	of the bug review follow-up (fixed in f15ad5dcb49) and of PR #65671 both imported
+	``_get_party_details`` instead, so every inter-company invoice raised NameError. Nothing
+	fails at import time, so check every global name a mapper function reads."""
+
+	def _unresolved(self, path):
+		with open(path) as f:
+			source = f.read()
+		table = symtable.symtable(source, path, "exec")
+		defined = {s.get_name() for s in table.get_symbols() if s.is_assigned() or s.is_imported()}
+		defined |= set(dir(builtins)) | {"__file__", "__name__"}
+		missing = set()
+
+		def walk(scope):
+			for child in scope.get_children():
+				for sym in child.get_symbols():
+					if sym.is_global() and sym.is_referenced() and sym.get_name() not in defined:
+						missing.add(sym.get_name())
+				walk(child)
+
+		walk(table)
+		return missing
+
+	def test_every_mapper_global_resolves(self):
+		app = frappe.get_app_path("erpnext")
+		for root, _dirs, files in os.walk(app):
+			if "mapper.py" in files:
+				path = os.path.join(root, "mapper.py")
+				with self.subTest(mapper=os.path.relpath(path, app)):
+					self.assertEqual(self._unresolved(path), set())
 
 
 class TestDokosStockEntryOverTransferGuard(ERPNextTestSuite):
