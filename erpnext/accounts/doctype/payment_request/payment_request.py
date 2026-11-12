@@ -994,7 +994,9 @@ class PaymentRequest(Document):
 			or get_account_currency(party_account)
 		)
 
-		party_amount = bank_amount = self.outstanding_amount
+		party_amount = self.outstanding_amount
+		# Only set when the party account is in company currency but the request is in another one
+		bank_amount = None
 
 		# @dokos
 		mode_of_payment_defaults = self.get_mode_of_payment_defaults(ref_doc.company) or dict()
@@ -1011,11 +1013,12 @@ class PaymentRequest(Document):
 
 		if party_account_currency == ref_doc.company_currency and party_account_currency != self.currency:
 			exchange_rate = ref_doc.get("conversion_rate")
+			# Keep the request-currency amount based on the rate used for the reference document.
 			bank_amount = (
 				flt(self.outstanding_amount / exchange_rate, self.precision("grand_total")) - total_fees
 			)  # @dokos
 
-		# outstanding amount is already in Part's account currency
+		# The Payment Request outstanding amount is in the party account currency.
 		payment_entry: PaymentEntry = _get_payment_entry(
 			settlement_doctype,
 			settlement_name,
