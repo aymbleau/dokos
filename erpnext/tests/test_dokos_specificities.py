@@ -1492,6 +1492,7 @@ from erpnext.tests.dokos_specificities.build_integrity import (
 from erpnext.tests.dokos_specificities.client_scripts import (
 	TestDokosClientScriptIntegrity,
 	TestDokosPartyFormPanels,
+	TestDokosPartySpecificItemAccess,
 	TestDokosReportDimensionFilters,
 )
 from erpnext.tests.dokos_specificities.controllers import (
@@ -1817,6 +1818,7 @@ __all__ = [
 	"TestDokosSalesInvoiceUnreconciledAmount",
 	"TestDokosPackageJsonIntegrity",
 	"TestDokosPartyFormPanels",
+	"TestDokosPartySpecificItemAccess",
 	"TestDokosPartyImportAddressPermission",
 	"TestDokosPartySetTaxesDefaultTemplate",
 	"TestDokosPatchesTxtIntegrity",

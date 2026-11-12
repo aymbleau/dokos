@@ -63,6 +63,8 @@ erpnext.ui.pricing_dashboard = class ItemPricingDashboard {
 		this.hasMoreByPriceList = {};
 		this.can_delete = frappe.model.can_delete("Item Price");
 		this.start = 0;
+		// @dokos: get_item_prices requires read on Item Price; other users would get "Not permitted"
+		if (!frappe.model.can_read("Item Price")) return;
 		this.init();
 	}
 
