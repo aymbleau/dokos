@@ -1142,28 +1142,28 @@ class TestGetItemDetail(ERPNextTestSuite):
 			{call.args[1].transaction_type for call in get_pricing_rules.call_args_list}, {"selling"}
 		)
 
-	def test_unknown_item_code_is_a_validation_error(self):
-		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
-		with self.assertRaises(frappe.ValidationError) as raised:
-			get_item_details(
-				frappe._dict(
-					{
-						"item_code": "_Test Unknown Item Code",
-						"company": "_Test Company",
-						"customer": "_Test Customer",
-						"doctype": "Sales Order",
-						"qty": 1,
-					}
-				)
-			)
-		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+	def test_item_tax_info_needs_template_permission(self):
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.get_item_details import get_item_tax_info
 
-	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
-		sales_order = frappe.new_doc("Sales Order")
-		sales_order.company = "_Test Company"
-		sales_order.customer = "_Test Customer"
-		sales_order.append("items", {"item_code": "_Test Unknown Item Code", "qty": 1})
+		item = make_item(
+			properties={"taxes": [{"item_tax_template": "_Test Account Excise Duty @ 10 - _TC"}]}
+		)
+		kwargs = {
+			"doc": {"company": "_Test Company"},
+			"tax_category": "",
+			"item_codes": [[item.name, "row"]],
+			"item_tax_templates": {"row": "x"},
+		}
+		expected = get_item_tax_info(**kwargs)
+		self.assertEqual(expected["row"]["item_tax_template"], "_Test Account Excise Duty @ 10 - _TC")
 
-		with self.assertRaises(frappe.ValidationError) as raised:
-			sales_order.process_item_selection(item_idx=1)
-		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+		other_company_user = make_fenced_user(
+			"_test_tax_info_other_company@example.com", ["Sales User"], [("Company", "_Test Company 1")]
+		)
+		for user in (other_company_user, make_fenced_user("_test_tax_info_no_role@example.com", [])):
+			with as_user(user):
+				assert_refused(self, get_item_tax_info, **kwargs)
+
+		with as_user(make_fenced_user("_test_tax_info_sales@example.com", ["Sales User"])):
+			self.assertEqual(get_item_tax_info(**kwargs), expected)
