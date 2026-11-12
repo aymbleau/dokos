@@ -14,7 +14,10 @@ from erpnext.accounts.doctype.dunning.dunning import (
 	get_payment_schedule_outstanding,
 )
 from erpnext.accounts.doctype.sales_invoice.services.inter_company import get_inter_company_counterpart
-from erpnext.accounts.party import CROSS_PARTY_FIELD_NO_MAP, _get_party_details
+from erpnext.accounts.party import (  # @dokos: update_taxes calls it
+	CROSS_PARTY_FIELD_NO_MAP,
+	get_party_details,
+)
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import clear_inapplicable_terms
 
 
