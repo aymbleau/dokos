@@ -1248,6 +1248,12 @@ Quotation expiry at submit (port of upstream PR #65519, MR !14943)
   upstream; Email Digest pending quotations must exclude it at once
                                                                -> HERE (TestDokosQuotationExpiredAtSubmit)
 
+UOM constraints (port of upstream PR #65525, MR !14945)
+- transaction_base keeps importing validate_item_exists for the @dokos item-selection check;
+  -Xtheirs on the import line dropped it (NameError on every item selection)
+                                                               -> HERE (TestDokosPort65525)
+- Supplier Quotation fork tests wiped by -Xtheirs                -> HERE (TestDokosSupplierQuotationExpiry)
+
 Port of upstream PR #63048, product bundle stock reservation (MR !14152)
 - sales_order.make_delivery_note and PickList.create_stock_reservation_entries keep their
   type annotations (the -Xtheirs resolution took upstream's untyped signatures)
@@ -15833,3 +15839,14 @@ class TestDokosQuotationExpiredAtSubmit(ERPNextTestSuite):
 
 		self.assertEqual(quotation.status, "Expired")
 		self.assertEqual(digest.get_pending_quotations()["count"], before)
+
+
+class TestDokosPort65525(ERPNextTestSuite):
+	"""@dokos: fork code kept through the port of upstream PR #65525 (MR !14945)."""
+
+	def test_transaction_base_keeps_validate_item_exists(self):
+		# The @dokos item-selection path calls validate_item_exists; the upstream import line
+		# does not carry it, so a conflict resolved to upstream drops it silently.
+		from erpnext.utilities import transaction_base
+
+		self.assertTrue(callable(getattr(transaction_base, "validate_item_exists", None)))

@@ -44,6 +44,31 @@ class TestPurchaseOrder(ERPNextTestSuite):
 		update_child_qty_rate("Purchase Order", items, purchase_order.name)
 		purchase_order.reload()
 
+	def test_whole_number_stock_qty_must_not_be_fractional(self):
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.utilities.transaction_base import UOMMustBeIntegerError
+
+		item = make_item(properties={"stock_uom": "Nos"}, uoms=[{"uom": "Kg", "conversion_factor": 0.5}])
+		sq = frappe.get_doc(
+			{
+				"doctype": "Supplier Quotation",
+				"company": "_Test Company",
+				"supplier": "_Test Supplier",
+				"items": [
+					{
+						"item_code": item.name,
+						"qty": 3,
+						"uom": "Kg",
+						"conversion_factor": 0.5,
+						"rate": 10,
+						"warehouse": "_Test Warehouse - _TC",
+					}
+				],
+			}
+		)
+
+		self.assertRaises(UOMMustBeIntegerError, sq.insert)
+
 	def test_valid_till_before_transaction_date_rejected(self):
 		rfq = make_request_for_quotation()
 		sq = make_supplier_quotation_from_rfq(rfq.name, for_supplier=rfq.suppliers[0].supplier)
