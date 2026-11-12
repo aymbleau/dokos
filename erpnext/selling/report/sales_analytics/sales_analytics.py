@@ -193,15 +193,24 @@ class Analytics:
 			self.get_sales_transactions_based_on_project()
 			self.get_rows()
 
+	def _exclude_down_payment_invoices(self, filters):
+		# @dokos: a down payment invoice is booked on an advance account, not on income;
+		# the final invoice carries the sale, so counting both inflates every view but Item Group
+		if self.filters.doc_type == "Sales Invoice":
+			filters["is_down_payment_invoice"] = 0
+		return filters
+
 	def _get_permitted_parent_names(self):
 		return frappe.qb.get_query(
 			table=self.filters.doc_type,
 			fields=["name"],
-			filters={
-				"docstatus": 1,
-				"company": ["in", self.filters.company],
-				self.date_field: ("between", [self.filters.from_date, self.filters.to_date]),
-			},
+			filters=self._exclude_down_payment_invoices(
+				{
+					"docstatus": 1,
+					"company": ["in", self.filters.company],
+					self.date_field: ("between", [self.filters.from_date, self.filters.to_date]),
+				}
+			),  # @dokos
 			ignore_permissions=False,
 		).run(pluck="name")
 
@@ -264,6 +273,7 @@ class Analytics:
 
 		if self.filters.doc_type in ["Sales Invoice", "Purchase Invoice", "Payment Entry"]:
 			filters.update({"is_opening": "No"})
+		self._exclude_down_payment_invoices(filters)  # @dokos
 
 		self.entries = frappe.qb.get_query(
 			table=self.filters.doc_type,
@@ -331,6 +341,7 @@ class Analytics:
 
 		if self.filters.doc_type in ["Sales Invoice", "Purchase Invoice", "Payment Entry"]:
 			filters.update({"is_opening": "No"})
+		self._exclude_down_payment_invoices(filters)  # @dokos
 
 		self.entries = frappe.qb.get_query(
 			table=self.filters.doc_type,
@@ -389,6 +400,7 @@ class Analytics:
 
 		if self.filters.doc_type in ["Sales Invoice", "Purchase Invoice", "Payment Entry"]:
 			filters.update({"is_opening": "No"})
+		self._exclude_down_payment_invoices(filters)  # @dokos
 
 		self.entries = frappe.qb.get_query(
 			table=self.filters.doc_type,
