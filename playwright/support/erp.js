@@ -88,22 +88,27 @@ export class Erp {
 	 * Submit the open document through the form API, not the Submit button and its
 	 * confirmation dialog: the button-then-dialog sequence can fire a second submit.
 	 * The client docstatus is set optimistically, so the server is the source of truth.
+	 * Invoices get their final number on submit, so the name is read again on each poll.
 	 */
 	async submit_doc() {
 		await this.await_form_idle();
-		const { doctype, name } = await this.page.evaluate(() => {
+		const doctype = await this.page.evaluate(() => {
 			cur_frm.save("Submit");
-			return { doctype: cur_frm.doctype, name: cur_frm.doc.name };
+			return cur_frm.doctype;
 		});
 		await expect
-			.poll(async () => (await this.api.get_doc(doctype, name)).data.docstatus, {
-				timeout: 60000,
-				intervals: [1000],
-			})
+			.poll(
+				async () => {
+					const name = await this.current_doc_name();
+					const { data } = await this.api.get_list(doctype, ["docstatus"], [["name", "=", name]]);
+					return data[0]?.docstatus;
+				},
+				{ timeout: 60000, intervals: [1000] }
+			)
 			.toBe(1);
 		await this.await_form_idle();
 		await expect.poll(() => this.form_value("docstatus")).toBe(1);
-		return name;
+		return await this.current_doc_name();
 	}
 
 	/** The name of the open document. */
@@ -147,11 +152,38 @@ export class Erp {
 	}
 
 	/**
+	 * Answer the @dokos invoice assistant ("Select an invoice type"). It opens on a new
+	 * invoice and on one mapped from an order, a delivery or a receipt.
+	 */
+	async choose_invoice_type(label) {
+		const dialog = this.page.locator(".modal:visible", { hasText: "Select an invoice type" });
+		await dialog
+			.locator("button.option-tile")
+			.filter({ has: this.page.getByText(label, { exact: true }) })
+			.click();
+		await expect(dialog).toHaveCount(0);
+		await this.await_form_idle();
+	}
+
+	/** Open a new document with preset values, as a "New" button with route options does. */
+	async new_doc(doctype, values) {
+		await this.page.evaluate(([doctype, values]) => frappe.new_doc(doctype, values), [doctype, values]);
+		await expect(this.page.locator("body")).toHaveAttribute(
+			"data-route",
+			new RegExp(`^Form/${escape_regex(doctype)}/new-`),
+			{ timeout: 30000 }
+		);
+		await this.await_form_idle();
+	}
+
+	/**
 	 * Assert the desk route, whatever module shell the router writes in front of it
 	 * (`/desk/stock/item/...` or `/desk/item/...`).
 	 */
 	async expect_route(route, { exact = true } = {}) {
-		const pattern = new RegExp(`/desk/(?:[\\w-]+/)?${escape_regex(route)}${exact ? "$" : ""}`);
+		// The form writes its active tab as a hash: /desk/item/ITEM-0001#general_settings
+		const end = exact ? "(?:#[\\w-]*)?$" : "";
+		const pattern = new RegExp(`/desk/(?:[\\w-]+/)?${escape_regex(route)}${end}`);
 		await expect(this.page).toHaveURL(pattern, { timeout: 30000 });
 	}
 

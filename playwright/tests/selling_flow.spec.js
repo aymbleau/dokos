@@ -23,6 +23,7 @@ test.describe("Selling flow", () => {
 
 		// From the Delivery Note, so the invoice bills the delivery.
 		await erp.create_from("Sales Invoice");
+		await erp.choose_invoice_type("Sales Invoice");
 		await erp.save();
 		await erp.submit_doc();
 		await expect.poll(() => erp.form_value("outstanding_amount")).toBeGreaterThan(0);

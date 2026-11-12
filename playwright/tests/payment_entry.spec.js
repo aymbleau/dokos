@@ -3,8 +3,12 @@ import { test, expect } from "../support";
 test.describe("Payment Entry", () => {
 	test("collects a payment and clears the invoice", async ({ page, desk, erp, api }) => {
 		// A self-contained submitted invoice, so the spec does not depend on another one.
-		await desk.new_form("Sales Invoice");
-		await erp.set_form_value("customer", "ui_test_customer");
+		// With the customer preset, the invoice assistant only asks for the invoice type.
+		await page.goto("/desk/sales-invoice");
+		await desk.ready();
+		await erp.new_doc("Sales Invoice", { customer: "ui_test_customer" });
+		await erp.choose_invoice_type("Sales Invoice");
+		await erp.expect_form_value("customer", "ui_test_customer");
 		await erp.add_item_row("ui_test_item", 3);
 		await erp.save();
 		const invoice = await erp.submit_doc();
