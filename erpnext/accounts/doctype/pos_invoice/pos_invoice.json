@@ -1704,6 +1704,10 @@
    "write": 1
   },
   {
+   "role": "Sales User",
+   "select": 1
+  },
+  {
    "export": 1,
    "print": 1,
    "read": 1,
