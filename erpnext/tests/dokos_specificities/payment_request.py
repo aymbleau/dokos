@@ -601,3 +601,62 @@ class TestDokosPaymentRequestGatewayPort(ERPNextTestSuite):
 				self.assertEqual(frappe.session.user, "Guest")
 
 		self.assertEqual(users, ["test@example.com", "Administrator"])
+
+
+class TestDokosPaymentRequestEntryAccounts(ERPNextTestSuite):
+	"""@dokos: ``create_payment_entry`` builds the entry from the settlement reference and books
+	it on the mode of payment's account (the clearing account for a v2 gateway).
+
+	The port of upstream #64512 (MR !14958) resolved a conflict in that call to the upstream
+	side: it called ``get_payment_entry`` on the requested reference with ``self.payment_account``
+	and dropped the mode of payment defaults and gateway fees around it (NameError at runtime).
+	"""
+
+	class _Captured(Exception):
+		pass
+
+	def tearDown(self):
+		frappe.flags.ignore_permissions = False
+		frappe.flags.ignore_account_permission = False
+		super().tearDown()
+
+	def _capture_entry_arguments(self, is_v2_gateway):
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.payment_request import payment_request as module
+		from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		invoice = create_sales_invoice(qty=1, rate=1000)
+		request = make_payment_request(
+			dt="Sales Invoice", dn=invoice.name, mute_email=1, submit_doc=1, return_doc=1
+		)
+		captured = {}
+
+		def capture(*args, **kwargs):
+			captured.update(args=args, kwargs=kwargs)
+			raise self._Captured
+
+		defaults = {"default_account": "DOKOS-MOP-DEFAULT", "clearing_account": "DOKOS-MOP-CLEARING"}
+		with (
+			patch.object(module, "_get_payment_entry", side_effect=capture),
+			patch.object(module, "_is_v2_gateway", return_value=is_v2_gateway),
+			patch.object(module.PaymentRequest, "get_mode_of_payment_defaults", return_value=defaults),
+			patch.object(module.PaymentRequest, "get_payment_gateway_fees"),
+			self.assertRaises(self._Captured),
+		):
+			request.create_payment_entry(submit=False)
+
+		return invoice, captured
+
+	def test_entry_is_built_from_the_settlement_reference_on_the_mode_of_payment_account(self):
+		invoice, captured = self._capture_entry_arguments(is_v2_gateway=False)
+
+		self.assertEqual(captured["args"], ("Sales Invoice", invoice.name))
+		self.assertEqual(captured["kwargs"]["bank_account"], "DOKOS-MOP-DEFAULT")
+		self.assertIn("ignore_billing_status", captured["kwargs"])
+
+	def test_v2_gateway_books_on_the_clearing_account(self):
+		_invoice, captured = self._capture_entry_arguments(is_v2_gateway=True)
+
+		self.assertEqual(captured["kwargs"]["bank_account"], "DOKOS-MOP-CLEARING")
