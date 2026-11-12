@@ -212,6 +212,11 @@ class Analytics:
 		if self.filters.doc_type in ["Sales Invoice", "Purchase Invoice", "Payment Entry"]:
 			filters["is_opening"] = "No"
 
+		# @dokos: a down payment invoice is booked on an advance account, not on income;
+		# the final invoice carries the sale, so counting both inflates every view but Item Group
+		if self.filters.doc_type == "Sales Invoice":
+			filters["is_down_payment_invoice"] = 0
+
 		return filters
 
 	@property
