@@ -418,6 +418,9 @@ Stock / product bundle
 - Serial and Batch Entry.voucher_no (Data) of an already-submitted bundle follows the same rename
   through the after_rename hook rename_serial_and_batch_entries (POS closing; PR #65322 / MR !14856
   copies the draft voucher_no to the entries)            -> HERE (TestDokosBundleFollowsSubmitRename)
+- Serial and Batch Bundle "Total quantity ... in the {4} # {5}" error translates the voucher type
+  (PR #65497 / MR !14955 took the upstream raw DocType name) -> HERE
+  (TestDokosBundleQtyMismatchTranslatesVoucherType)
 - Stock exceptions live in erpnext.stock.exceptions, not the app-wide erpnext.exceptions
   upstream keeps them in (service extraction 980205dfd5) -- every port of an upstream file
   that raises/catches them lands an unresolvable import; hit again by PR #60147 / MR !13057
@@ -1655,6 +1658,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosBatchBalanceDateFilter,
 	TestDokosBomStockAnalysis,
 	TestDokosBundleFollowsSubmitRename,
+	TestDokosBundleQtyMismatchTranslatesVoucherType,
 	TestDokosGetItemDetailsPermission,
 	TestDokosItemFormLayout,
 	TestDokosMaterialRequestSalesOrderQty,
@@ -1738,6 +1742,7 @@ __all__ = [
 	"TestDokosBatchBalanceDateFilter",
 	"TestDokosBomStockAnalysis",
 	"TestDokosBundleFollowsSubmitRename",
+	"TestDokosBundleQtyMismatchTranslatesVoucherType",
 	"TestDokosCallSummaryWithoutCallType",
 	"TestDokosCashFlowForecastWiring",
 	"TestDokosChequePrintFormat",

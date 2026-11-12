@@ -1284,7 +1284,7 @@ class SerialandBatchBundle(Document):
 					bold(self.name),
 					set_qty,
 					bold(self.item_code),
-					self.voucher_type,
+					_(self.voucher_type),  # @dokos: show the voucher type in the user's language
 					self.voucher_no,
 				)
 			)
