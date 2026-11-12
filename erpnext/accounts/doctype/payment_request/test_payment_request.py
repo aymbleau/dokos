@@ -1243,6 +1243,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 		self.assertEqual(si.advances[0].reference_name, pe.name)
 
 		# the advance goes back to the payment entry unallocated, so the request is still paid
+		si.reload()  # @dokos
 		si.cancel()
 		pe.reload()
 		self.assertEqual(pe.unallocated_amount, 100)
