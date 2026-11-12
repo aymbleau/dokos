@@ -87016,6 +87016,9 @@ msgstr "La quantité totale dans le planning de livraison ne peut pas être sup�
 msgid "Total quantity {} in the Serial and Batch Bundle {} does not match with the quantity {} for the Item {} in the {} # {}"
 msgstr "La quantité totale {} dans le lot de Série et Lot {} ne correspond pas à la quantité {} pour l'article {} dans le {} n° {}"
 
+msgid "Total quantity {0} in the Serial and Batch Bundle {1} does not match with the quantity {2} for the Item {3} in the {4} # {5}"
+msgstr "La quantité totale {0} dans le lot de Série et Lot {1} ne correspond pas à la quantité {2} pour l'article {3} dans le {4} n° {5}"
+
 #: erpnext/regional/france/vat_lines.py:190
 msgid "Total to pay"
 msgstr "Total à payer"

@@ -960,3 +960,34 @@ class TestDokosBatchBalanceDateFilter(ERPNextTestSuite):
 			frappe._dict(to_date=getdate(), company="_Test Company")
 		)
 		self.assertIsInstance(rows, list)
+
+
+class TestDokosBundleQtyMismatchTranslatesVoucherType(ERPNextTestSuite):
+	"""The "Total quantity ... in the {4} # {5}" error of a Serial and Batch Bundle shows the
+	voucher type in the user's language (``_(self.voucher_type)``). ft-pr-65497 (upstream
+	#65497) resolved a conflict on that message to the upstream side, which passes the raw
+	DocType name."""
+
+	def test_voucher_type_goes_through_translation(self):
+		from types import SimpleNamespace
+
+		from erpnext.stock.doctype.serial_and_batch_bundle import serial_and_batch_bundle as module
+
+		messages = []
+		bundle = SimpleNamespace(
+			total_qty=5,
+			name="SABB-GUARD",
+			item_code="ITEM-GUARD",
+			voucher_type="Delivery Note",
+			voucher_no="DN-GUARD",
+			get_qty_field=lambda row, qty_field=None: "qty",
+			get_row_qty=lambda row, qty_field: 2,
+			throw_error_message=lambda message, *args: messages.append(message),
+		)
+		row = frappe._dict(qty=2, precision=lambda fieldname: 3)
+
+		with patch.object(module, "_", side_effect=lambda text, *args, **kwargs: f"[{text}]"):
+			module.SerialandBatchBundle.validate_quantity(bundle, row)
+
+		self.assertEqual(len(messages), 1)
+		self.assertIn("[Delivery Note]", messages[0])
