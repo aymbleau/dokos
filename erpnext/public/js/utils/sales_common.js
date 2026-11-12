@@ -69,13 +69,6 @@ erpnext.sales_common = {
 					});
 				}
 
-				// @dokos: only the company's own bank accounts can be printed on the document
-				if (this.frm.fields_dict.bank_account) {
-					this.frm.set_query("bank_account", (doc) => {
-						return { filters: { company: doc.company, is_company_account: 1, disabled: 0 } };
-					});
-				}
-
 				if (!this.frm.fields_dict["items"]) {
 					return;
 				}

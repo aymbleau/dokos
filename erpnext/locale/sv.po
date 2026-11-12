@@ -60492,12 +60492,6 @@ msgstr "Inventering"
 msgid "Stock Reconciliation Item"
 msgstr "Inventering Post"
 
-#. Description of the 'Revaluation Entry' (Link) field in DocType 'Item
-#. Standard Cost'
-#: erpnext/stock/doctype/item_standard_cost/item_standard_cost.json
-msgid "Stock Reconciliation that revalues on-hand stock to this standard rate: auto-created when the rate is changed here, or the reconciliation that captured this rate (opening entry or rate change)."
-msgstr "Lager Avstämning som omvärderar lager bestånd till denna standard pris: skapas automatiskt när pris ändras här, eller den avstämning som registrerade denna pris (initial post eller pris ändring)."
-
 #: erpnext/stock/doctype/item/item.py:768
 msgid "Stock Reconciliations"
 msgstr "Lager Inventeringar"
@@ -71689,10 +71683,6 @@ msgstr "Du kan också ange standard Kapital Arbete Pågår konto i Bolag {}"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1161
 msgid "You can change the parent account to a Balance Sheet account or select a different account."
 msgstr "Du kan ändra Överordnad Konto till Balans Rapport Konto eller välja annat konto."
-
-#: erpnext/assets/doctype/asset_category/asset_category.py:187
-msgid "You can either configure default depreciation accounts in the Company or set the required accounts in the following rows: <br><br>"
-msgstr "Du kan antingen konfigurera standardkonton för avskrivningar för bolag eller ange de konton som erfordras på följande rader: <br><br>"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:741
 msgid "You can not enter current voucher in 'Against Journal Entry' column"

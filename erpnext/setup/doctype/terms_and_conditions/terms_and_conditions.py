@@ -46,9 +46,7 @@ def get_terms_and_conditions(template_name: str, doc: str | dict):
 		doc = json.loads(doc)
 
 	tnc = frappe.get_cached_doc("Terms and Conditions", template_name)
-	# @dokos: upstream (#56944) adds `tnc.check_permission()` here. Left out: this function is
-	# also called server-side on validate (AccountsController.set_missing_terms, subscription
-	# invoicing, the webshop cart) for portal users who cannot read Terms and Conditions.
+	tnc.check_permission()
 	validate_terms_and_conditions(template_name, get_terms_module(doc))
 
 	if not tnc.terms:
@@ -166,15 +164,6 @@ def validate_terms_and_conditions(template_name, module=None):
 				frappe.bold(template_name), _("Selling") if module == "selling" else _("Buying")
 			)
 		)
-
-
-def clear_inapplicable_terms(doc):
-	"""Clear a template mapped from the other side, and the terms rendered from it."""
-	module = get_terms_module(doc)
-	tc_name = doc.get("tc_name")
-	if module and tc_name and not cint(frappe.get_cached_value("Terms and Conditions", tc_name, module)):
-		doc.tc_name = None
-		doc.terms = None
 
 
 def get_terms_module(doc):

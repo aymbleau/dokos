@@ -1665,6 +1665,11 @@ msgstr "Šablon sa poreskom kategorijom {0} već postoji. Za svaku poreznu kateg
 msgid "A transaction for customer {0} is blocked by its credit limit. Current outstanding: {1}, credit limit: {2}"
 msgstr "Transakcija za klijenta {0} je blokirana njegovim kreditnim ograničenjem. Trenutno neizmireni iznos: {1}, kreditno ograničenje: {2}"
 
+#: erpnext/selling/doctype/customer/customer.py:783
+#, python-brace-format
+msgid "A transaction for customer {0} is blocked by its credit limit. Current outstanding: {1}, credit limit: {2}"
+msgstr "Transakcija za klijenta {0} je blokirana njegovim kreditnim ograničenjem. Trenutno neizmireni iznos: {1}, kreditno ograničenje: {2}"
+
 #. Description of a DocType
 #: erpnext/setup/doctype/uom/uom.json:7
 msgid "A unit you measure items in, like kg or box."
@@ -7293,6 +7298,11 @@ msgstr "Prilagodba Vrijednosti Imovine ne može se knjižiti prije datuma kupovi
 msgid "Asset Value Adjustment cannot be posted before the last depreciation entry dated {0}"
 msgstr "Usklađivanja Vrijednosti Imovine ne može se knjižiti prije posljednjeg unosa amortizacije od {0}"
 
+#: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:97
+#, python-brace-format
+msgid "Asset Value Adjustment cannot be posted before the last depreciation entry dated {0}"
+msgstr "Usklađivanja Vrijednosti Imovine ne može se knjižiti prije posljednjeg unosa amortizacije od {0}"
+
 #. Label of the asset_value_after_depreciation (Currency) field in DocType
 #. 'Sales Invoice Item'
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json:847
@@ -7334,7 +7344,7 @@ msgstr "Imovina kreirana"
 #: erpnext/assets/doctype/asset/asset.py:1658
 #, python-brace-format
 msgid "Asset created after being split from Asset {0}"
-msgstr "Imovina kreirana nakon odvajanja od imovine {0}"
+msgstr "Imovina izrađena nakon odvajanja od imovine {0}"
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:205
 #, python-brace-format
@@ -15246,6 +15256,11 @@ msgstr "Procenat Alokacije Centra Troškova"
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json:56
 msgid "Cost Center Allocation Percentages"
 msgstr "Procenti Alokacije Centara Troškova"
+
+#: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:121
+#, python-brace-format
+msgid "Cost Center Allocation {0} for {1} is already valid from {2}"
+msgstr "Raspodjela Centra Troškova {0} za {1} je već važeća od {2}"
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:121
 #, python-brace-format
@@ -31577,6 +31592,16 @@ msgstr "Predložak Artikal PDV-a {0} ne pripada {1}"
 msgid "Item Tax Template {0} is disabled"
 msgstr "Predložak Artikal PDV-a {0} je onemogućen"
 
+#: erpnext/controllers/taxes_and_totals.py:170
+#, python-brace-format
+msgid "Item Tax Template {0} does not belong to Company {1}"
+msgstr "Predložak Artikal PDV-a {0} ne pripada {1}"
+
+#: erpnext/controllers/taxes_and_totals.py:163
+#, python-brace-format
+msgid "Item Tax Template {0} is disabled"
+msgstr "Predložak Artikal PDV-a {0} je onemogućen"
+
 #. Label of the production_item (Link) field in DocType 'Work Order'
 #: erpnext/manufacturing/doctype/work_order/work_order.json:141
 msgid "Item To Manufacture"
@@ -39290,6 +39315,11 @@ msgstr "Prilika {0} je kreirana"
 msgid "Opportunity {0} is already for a Customer"
 msgstr "Prilika {0} je već za Klijenta"
 
+#: erpnext/crm/doctype/opportunity/opportunity.py:693
+#, python-brace-format
+msgid "Opportunity {0} is already for a Customer"
+msgstr "Prilika {0} je već za Klijenta"
+
 #. Label of the optimize_route (Button) field in DocType 'Delivery Trip'
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.json:138
 msgid "Optimize Route"
@@ -42029,6 +42059,18 @@ msgstr "Rasporedi Plaćanja"
 #: erpnext/selling/report/payment_terms_status_for_sales_order/payment_terms_status_for_sales_order.py:33
 msgid "Payment Term"
 msgstr "Uslovi Plaćanja"
+
+#. Label of the payment_term_discount (Currency) field in DocType 'Payment
+#. Entry Reference'
+#: erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json:180
+msgid "Payment Term Discount"
+msgstr "Popust na Uvjet Plaćanja"
+
+#. Label of the payment_term_discounts_calculated (Check) field in DocType
+#. 'Payment Entry'
+#: erpnext/accounts/doctype/payment_entry/payment_entry.json:785
+msgid "Payment Term Discounts Calculated"
+msgstr "Izračunati Popusti na Uvjet Plaćanja"
 
 #. Label of the payment_term_discount (Currency) field in DocType 'Payment
 #. Entry Reference'
@@ -66945,6 +66987,10 @@ msgstr "Ukupan procenat doprinosa treba da bude jednak 100"
 msgid "Total delivery schedule quantity cannot be greater than the item quantity"
 msgstr "Ukupna količina u rasporedu isporuke ne može biti veća od količine artikla"
 
+#: erpnext/selling/doctype/sales_order/sales_order.py:1069
+msgid "Total delivery schedule quantity cannot be greater than the item quantity"
+msgstr "Ukupna količina u rasporedu isporuke ne može biti veća od količine artikla"
+
 #: erpnext/accounts/doctype/budget/budget.py:364
 #, python-brace-format
 msgid "Total distributed amount {0} must be equal to Budget Amount {1}"
@@ -71257,6 +71303,12 @@ msgstr "Radni Nalozi"
 #, python-brace-format
 msgid "Work Orders Created: {0}"
 msgstr "Kreirani Radni Nalozi: {0}"
+
+#. Description of the 'Consider Process Loss' (Check) field in DocType
+#. 'Production Plan'
+#: erpnext/manufacturing/doctype/production_plan/production_plan.json:455
+msgid "Work Orders are made larger to cover their BOM's % Process Loss"
+msgstr "Radni Nalozi se uvećavaju kako bi pokrili postotak gubitka u procesu prema njihovoj Sastavnici"
 
 #. Description of the 'Consider Process Loss' (Check) field in DocType
 #. 'Production Plan'

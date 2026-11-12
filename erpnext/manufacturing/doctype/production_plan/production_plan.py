@@ -2062,9 +2062,7 @@ def _adjust_required_qty_for_uom(row, required_qty):
 
 
 @frappe.whitelist()
-def get_bin_details(
-	row: str | dict, company: str, for_warehouse: str | None = None, all_warehouse: bool = False
-):
+def get_bin_details(row, company, for_warehouse=None, all_warehouse=False):
 	frappe.has_permission("Production Plan", "read", throw=True)
 	return _get_bin_details(row, company, for_warehouse, all_warehouse, ignore_permissions=False)
 
@@ -2112,7 +2110,7 @@ def get_pooled_bin_details(row: str | dict, company: str, for_warehouse: str):
 
 
 @frappe.whitelist()
-def get_so_details(sales_order: str):
+def get_so_details(sales_order):
 	# planners pick orders without a Sales Order role, as in sales_order_query
 	frappe.has_permission("Production Plan", throw=True)
 	erpnext.require_user_permission("Sales Order", sales_order)

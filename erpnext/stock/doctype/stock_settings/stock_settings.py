@@ -12,7 +12,7 @@ from frappe.utils.html_utils import clean_html
 
 from erpnext.stock.utils import check_pending_reposting
 
-BOOT_FIELDS = ("disable_serial_no_and_batch_selector", "pick_serial_and_batch_based_on")
+BOOT_FIELDS = ("disable_serial_no_and_batch_selector",)
 
 
 class StockSettings(Document):

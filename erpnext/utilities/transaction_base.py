@@ -20,11 +20,7 @@ from frappe.utils import (
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_dimensions
 from erpnext.controllers.status_updater import StatusUpdater
 from erpnext.setup.doctype.uom.uom import validate_uoms_are_enabled
-from erpnext.stock.get_item_details import (  # @dokos: validate_item_exists, used by the item selection
-	NOT_APPLICABLE_TAX,
-	_get_item_details,
-	validate_item_exists,
-)
+from erpnext.stock.get_item_details import NOT_APPLICABLE_TAX, _get_item_details
 from erpnext.stock.utils import _get_incoming_rate
 
 
@@ -127,8 +123,8 @@ class TransactionBase(StatusUpdater):
 	def validate_uom_is_integer(self, uom_field, qty_fields, child_dt=None):
 		validate_uom_is_integer(self, uom_field, qty_fields, child_dt)
 
-	def validate_item_stock_uom_is_integer(self, item_field, qty_fields, child_dt, row_filter=None):
-		validate_item_stock_uom_is_integer(self, item_field, qty_fields, child_dt, row_filter)
+	def validate_item_stock_uom_is_integer(self, item_field, qty_fields, child_dt):
+		validate_item_stock_uom_is_integer(self, item_field, qty_fields, child_dt)
 
 	def copy_terms_and_conditions_attachments(self):
 		if (
@@ -801,14 +797,11 @@ def validate_uom_is_integer(doc, uom_field, qty_fields, child_dt=None):
 				validate_qty_is_integer(d.get(f), d.get(uom_field), d.precision(f), d.idx)
 
 
-def validate_item_stock_uom_is_integer(doc, item_field, qty_fields, child_dt, row_filter=None):
+def validate_item_stock_uom_is_integer(doc, item_field, qty_fields, child_dt):
 	if isinstance(qty_fields, str):
 		qty_fields = [qty_fields]
 
 	rows = doc.get_all_children(parenttype=child_dt)
-	if row_filter:
-		rows = [d for d in rows if row_filter(d)]
-
 	item_codes = {d.get(item_field) for d in rows if d.get(item_field)}
 	if not item_codes:
 		return

@@ -2142,6 +2142,15 @@ class JobCard(Document):
 		return max(
 			flt(self.for_quantity - completed_qty - self.process_loss_qty, self.precision("pending_qty")), 0.0
 		)
+		return max(
+			flt(self.for_quantity - completed_qty - self.process_loss_qty, self.precision("pending_qty")), 0.0
+		)
+
+	def get_cycle_sub_operation(self, kwargs):
+		if not kwargs.sub_operation:
+			return
+
+		return next((row for row in self.sub_operations if row.sub_operation == kwargs.sub_operation), None)
 
 	def get_cycle_sub_operation(self, kwargs):
 		if not kwargs.sub_operation:
@@ -2171,7 +2180,9 @@ class JobCard(Document):
 
 		self.validate_completion_qty_split(kwargs)
 
-	def add_completion_time_logs(self, kwargs):  # @dokos
+		self.process_loss_qty = flt(self.process_loss_qty) + flt(kwargs.process_loss_qty)
+		self.pending_qty = self.get_pending_qty_after_cycle(kwargs)
+
 		if kwargs.end_time:
 			self.add_time_logs(
 				to_time=kwargs.end_time,

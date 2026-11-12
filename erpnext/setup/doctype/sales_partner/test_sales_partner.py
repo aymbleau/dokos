@@ -2,7 +2,6 @@
 # License: GNU General Public License v3. See license.txt
 
 import frappe
-from frappe.desk.search import search_widget  # @dokos
 from frappe.tests import IntegrationTestCase
 
 
@@ -244,23 +243,3 @@ class TestSalesPartner(IntegrationTestCase):
 		self.assertIn(published.name, names)
 		self.assertNotIn(hidden.name, names)
 		self.assertFalse(any("commission_rate" in row for row in rows))
-
-	# @dokos: a disabled sales partner is hidden from link search and from the website
-	def test_disabled_partner_is_hidden_from_link_search(self):
-		partner = self.make_partner()
-		self.assertIn(partner.name, self.search(partner.name))
-
-		partner.disabled = 1
-		partner.save()
-		self.assertNotIn(partner.name, self.search(partner.name))
-
-	def test_disabling_unpublishes_partner(self):
-		partner = self.make_partner(show_in_website=1)
-		self.assertEqual(partner.show_in_website, 1)
-
-		partner.disabled = 1
-		partner.save()
-		self.assertEqual(partner.show_in_website, 0)
-
-	def search(self, txt):
-		return [row[0] for row in search_widget("Sales Partner", txt, as_dict=False)]

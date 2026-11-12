@@ -8,7 +8,7 @@ from frappe.model.document import Document
 
 
 def validate_uoms_are_enabled(uoms):
-	uoms = list({uom for uom in uoms if uom})
+	uoms = list(set(filter(None, uoms)))
 	if not uoms:
 		return
 

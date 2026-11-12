@@ -942,7 +942,7 @@ class SerialandBatchBundle(Document):
 			# over the accepted quantity does not belong to it.
 			rate = flt(self.get_transit_rate(row)) or rate
 
-		transfer_rates = self.get_transfer_rates()
+		entry_rates = self.get_transfer_rates() or self.get_subcontracting_return_rates()
 		precision = frappe.get_precision("Serial and Batch Entry", "incoming_rate")
 		for d in self.entries:
 			is_queue_valued = valuation_method in ("FIFO", "LIFO") and d.batch_no in batches
@@ -1305,6 +1305,29 @@ class SerialandBatchBundle(Document):
 				fields=["serial_no", "batch_no", "incoming_rate"],
 			)
 		}
+
+	def get_subcontracting_return_rates(self) -> dict:
+		"""Rate the returned Subcontracting Receipt consumed each serial/batch of a supplied item at."""
+		if self.voucher_type != "Subcontracting Receipt" or not self.voucher_detail_no:
+			return {}
+
+		row = frappe.db.get_value(
+			"Subcontracting Receipt Supplied Item",
+			self.voucher_detail_no,
+			["parent", "reference_name", "rm_item_code"],
+			as_dict=True,
+		)
+		if not row:
+			return {}
+
+		receipt = frappe.get_doc("Subcontracting Receipt", row.parent)
+		# rejected returns keep the row rate
+		if not receipt.is_return or row.reference_name in receipt.get_rejected_return_rows():
+			return {}
+
+		receipt_item = receipt.get("items", {"name": row.reference_name})[0].subcontracting_receipt_item
+		consumed = receipt.get_consumed_serial_batches().get((receipt_item, row.rm_item_code), {})
+		return {key: identity.rate for key, identity in consumed.items()}
 
 	def get_transit_rate(self, row) -> float:
 		"""What the material was worth on its way into the in-transit warehouse."""
@@ -4012,24 +4035,3 @@ def get_stock_reco_details(voucher_detail_no):
 
 def on_doctype_update():
 	frappe.db.add_index("Serial and Batch Bundle", ["voucher_no", "voucher_type"])
-
-
-# @dokos: Serial and Batch Entry.voucher_no is a Data field, so rename_doc does not rewrite it when
-# a name_after_submit voucher gets its final name. Entries written while the voucher was a draft
-# would keep the draft name.
-def rename_serial_and_batch_entries(doc, method=None, old=None, new=None, merge=False):
-	if not old or not new or old == new:
-		return
-
-	bundle = frappe.qb.DocType("Serial and Batch Bundle")
-	entry = frappe.qb.DocType("Serial and Batch Entry")
-	bundles = (
-		frappe.qb.from_(bundle)
-		.select(bundle.name)
-		.where((bundle.voucher_type == doc.doctype) & (bundle.voucher_no == new))
-	)
-	(
-		frappe.qb.update(entry)
-		.set(entry.voucher_no, new)
-		.where(entry.parent.isin(bundles) & (entry.voucher_no == old))
-	).run()

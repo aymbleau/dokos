@@ -220,7 +220,6 @@ class POSInvoice(SalesInvoice):
 
 		# run on validate method of selling controller
 		super(SalesInvoice, self).validate()
-		self.remove_unclaimed_vat_taxes()  # @dokos: keep only mappable VAT rows
 		self.validate_auto_set_posting_time()
 		self.validate_pos_opening_entry()
 		self.validate_is_pos_using_sales_invoice()

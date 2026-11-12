@@ -75,9 +75,10 @@ def get_payment_details(doc):
 		"payments" not in frappe.get_installed_apps()
 		or doc.doctype not in PORTAL_PAYABLE_DOCTYPES
 		or doc.docstatus != 1
-		# @dokos: portal customers pay through the Shopping Cart flow without Payment Request
-		# permissions (get_portal_payment_args); desk users keep their regular read permission.
-		or not has_website_permission(doc, "read", frappe.session.user)
+		or not (
+			has_website_permission(doc, "read", frappe.session.user)
+			or (frappe.has_permission("Payment Request", "create") and doc.has_permission("read"))
+		)
 	):
 		return False, 0
 

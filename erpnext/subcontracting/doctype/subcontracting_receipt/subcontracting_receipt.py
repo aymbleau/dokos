@@ -158,12 +158,8 @@ class SubcontractingReceipt(SubcontractingController):
 			frappe.throw(_("Posting Date cannot be future date"))
 
 		super().validate()
-		# Secondary rows get a read-only qty from the BOM, so the user cannot round it.
 		self.validate_item_stock_uom_is_integer(
-			"item_code",
-			["qty", "received_qty", "rejected_qty"],
-			"Subcontracting Receipt Item",
-			row_filter=lambda row: not (row.secondary_item_type or row.valuation_type),
+			"item_code", ["qty", "received_qty", "rejected_qty"], "Subcontracting Receipt Item"
 		)
 
 		self.set_missing_values()
@@ -798,6 +794,25 @@ class SubcontractingReceipt(SubcontractingController):
 			total_amount += item.amount
 		self.total_qty = total_qty
 		self.total = total_amount
+
+	def get_returned_service_costs(self) -> dict[str, float]:
+		"""Service cost per qty of the returned receipt row, for each return row."""
+		if not (self.is_return and self.return_against):
+			return {}
+
+		service_costs = dict(
+			frappe.get_all(
+				"Subcontracting Receipt Item",
+				filters={"parent": self.return_against, "parenttype": "Subcontracting Receipt"},
+				fields=["name", "service_cost_per_qty"],
+				as_list=True,
+			)
+		)
+		return {
+			item.name: service_costs[item.subcontracting_receipt_item]
+			for item in self.items
+			if item.subcontracting_receipt_item in service_costs
+		}
 
 	def get_returned_service_costs(self) -> dict[str, float]:
 		"""Service cost per qty of the returned receipt row, for each return row."""

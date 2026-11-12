@@ -29391,6 +29391,10 @@ msgstr ""
 msgid "Invalid Cashier"
 msgstr ""
 
+#: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py:78
+msgid "Invalid Cashier"
+msgstr ""
+
 #: erpnext/quality_management/doctype/quality_procedure/quality_procedure.py:68
 msgid "Invalid Child Procedure"
 msgstr "無效子流程"

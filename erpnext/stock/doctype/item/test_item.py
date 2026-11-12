@@ -1023,26 +1023,13 @@ class TestItem(ERPNextTestSuite):
 			}
 		).insert()
 
-		from unittest.mock import patch
-
-		get_default = frappe.db.get_default
-
-		# @dokos: Dodock falls back to Float Precision before the currency format when
-		# Currency Precision is unset, so unset Float Precision too to reach the TPT format
-		with patch.object(
-			frappe.db,
-			"get_default",
-			side_effect=lambda key, *a, **kw: (
-				None if key == "float_precision" else get_default(key, *a, **kw)
-			),
-		):
-			item = make_item(
-				properties={
-					"is_stock_item": 1,
-					"standard_rate": 100,
-					"item_defaults": [{"company": "_Test Company", "default_price_list": price_list.name}],
-				}
-			).name
+		item = make_item(
+			properties={
+				"is_stock_item": 1,
+				"standard_rate": 100,
+				"item_defaults": [{"company": "_Test Company", "default_price_list": price_list.name}],
+			}
+		).name
 		price = frappe.db.get_value(
 			"Item Price", {"item_code": item, "price_list": price_list.name}, "price_list_rate"
 		)

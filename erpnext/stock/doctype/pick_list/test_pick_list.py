@@ -1115,30 +1115,6 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(get_serial_nos(second_delivery.items[0].serial_no), picked_serial_nos[2:])
 		second_delivery.submit()
 
-	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
-	def test_next_delivery_from_pick_list_after_an_unpicked_serial_no_gets_its_pending_qty(self):
-		item = make_item(
-			properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "PLUNP-.#####"}
-		).name
-		make_stock_entry(item=item, to_warehouse="_Test Warehouse - _TC", qty=5, basic_rate=100)
-		sales_order = make_sales_order(item_code=item, warehouse="_Test Warehouse - _TC", qty=3, rate=100)
-		pick_list = create_pick_list(sales_order.name)
-		pick_list.submit()
-		picked_serial_nos = get_serial_nos(pick_list.locations[0].serial_no)
-		unpicked_serial_no = frappe.get_all(
-			"Serial No", {"item_code": item, "serial_no": ("not in", picked_serial_nos)}, pluck="serial_no"
-		)[0]
-
-		first_delivery = create_delivery_note(pick_list.name)
-		first_delivery.items[0].qty = 1
-		first_delivery.items[0].serial_no = unpicked_serial_no
-		first_delivery.submit()
-
-		second_delivery = create_delivery_note(pick_list.name)
-		self.assertEqual(second_delivery.items[0].qty, 2)
-		self.assertEqual(get_serial_nos(second_delivery.items[0].serial_no), picked_serial_nos[:2])
-		second_delivery.submit()
-
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
 	def test_rows_of_the_same_serialized_item_get_different_serial_nos(self):
@@ -1375,25 +1351,6 @@ class TestPickList(ERPNextTestSuite):
 		pick_list.locations[0].serial_and_batch_bundle = None
 		self.assert_delivers_picked_serial_nos(component, pick_list)
 
-	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
-	def test_bundle_invoice_from_pick_list_keeps_the_picked_warehouse_and_serial_nos(self):
-		component = make_item(
-			properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "PLBSI-.#####"}
-		).name
-		make_stock_entry(item=component, to_warehouse="_Test Warehouse 1 - _TC", qty=2, rate=100)
-		bundle = make_item(properties={"is_stock_item": 0}).name
-		make_product_bundle(bundle, [component])
-
-		sales_order = make_sales_order(item_code=bundle, warehouse="_Test Warehouse - _TC", qty=2)
-		pick_list = create_pick_list(sales_order.name)
-		pick_list.submit()
-		sales_invoice = create_delivery(pick_list.name, target="Sales Invoice")
-		sales_invoice.save()
-
-		packed_item = sales_invoice.packed_items[0]
-		self.assertEqual(packed_item.warehouse, "_Test Warehouse 1 - _TC")
-		self.assertEqual(packed_item.serial_no, pick_list.locations[0].serial_no)
-
 	def make_serialized_bundle_pick_list(self):
 		"""Draft Pick List for a bundle of 2 serialized components, with 5 in stock."""
 		warehouse = "_Test Warehouse - _TC"
@@ -1604,72 +1561,6 @@ class TestPickList(ERPNextTestSuite):
 		pick_list.submit()
 		self.assertEqual(frappe.db.get_value("Sales Order", sales_order.name, "per_picked"), 100)
 
-	def test_bundle_sold_in_non_stock_uom_is_delivered_in_order_uom(self):
-		warehouse = "_Test Warehouse - _TC"
-		component = make_item(properties={"is_stock_item": 1}).name
-		make_stock_entry(item=component, to_warehouse=warehouse, qty=20, rate=100)
-		bundle = make_item(
-			properties={"is_stock_item": 0, "uoms": [{"uom": "Box", "conversion_factor": 2}]}
-		).name
-		make_product_bundle(bundle, [component])
-
-		sales_order = make_sales_order(
-			item_code=bundle, warehouse=warehouse, qty=3, uom="Box", do_not_save=True
-		)
-		sales_order.items[0].conversion_factor = 2
-		sales_order.submit()
-
-		pick_list = create_pick_list(sales_order.name)
-		pick_list.locations[0].picked_qty = 6
-		pick_list.submit()
-		delivery_note = create_delivery_note(pick_list.name)
-
-		self.assertEqual(delivery_note.items[0].qty, 3)
-		self.assertEqual(delivery_note.packed_items[0].qty, 6)
-
-	def test_no_delivery_note_when_less_than_one_bundle_is_picked(self):
-		warehouse = "_Test Warehouse - _TC"
-		component = make_item(properties={"is_stock_item": 1}).name
-		make_stock_entry(item=component, to_warehouse=warehouse, qty=20, rate=100)
-		bundle = make_item(properties={"is_stock_item": 0}).name
-		make_product_bundle(bundle, [component], qty=2)
-
-		sales_order = make_sales_order(item_code=bundle, warehouse=warehouse, qty=3)
-		pick_list = create_pick_list(sales_order.name)
-		pick_list.locations[0].picked_qty = 1
-		pick_list.submit()
-
-		delivery_notes = frappe.db.count("Delivery Note")
-		self.assertRaises(frappe.ValidationError, create_delivery_note, pick_list.name)
-		self.assertEqual(frappe.db.count("Delivery Note"), delivery_notes)
-
-	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
-	def test_bundle_with_repeated_serial_component_delivers_serials_per_packed_row(self):
-		warehouse = "_Test Warehouse - _TC"
-		component = make_item(
-			properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "PLRPT-.#####"}
-		).name
-		make_stock_entry(item=component, to_warehouse=warehouse, qty=10, rate=100)
-		bundle = make_item(properties={"is_stock_item": 0}).name
-		bundle_doc = frappe.get_doc({"doctype": "Product Bundle", "new_item_code": bundle})
-		bundle_doc.append("items", {"item_code": component, "qty": 1})
-		bundle_doc.append("items", {"item_code": component, "qty": 2})
-		bundle_doc.insert()
-		bundle_doc.submit()
-
-		sales_order = make_sales_order(item_code=bundle, warehouse=warehouse, qty=1)
-		pick_list = create_pick_list(sales_order.name)
-		for row in pick_list.locations:
-			row.picked_qty = row.qty
-		pick_list.submit()
-
-		delivery_note = frappe.get_doc(create_delivery_note(pick_list.name))
-		self.assertEqual(
-			[row.serial_no for row in delivery_note.packed_items],
-			[row.serial_no for row in pick_list.locations],
-		)
-		delivery_note.submit()
-
 	def test_bundle_picked_qty_counts_components_picked_across_pick_lists(self):
 		warehouse = "_Test Warehouse - _TC"
 		bundle, (component_a, component_b) = create_product_bundle(quantities=[1, 2])
@@ -1762,6 +1653,72 @@ class TestPickList(ERPNextTestSuite):
 			location.picked_qty = qty
 		pick_list.submit()
 		return sales_order.items[0].name
+
+	def test_bundle_sold_in_non_stock_uom_is_delivered_in_order_uom(self):
+		warehouse = "_Test Warehouse - _TC"
+		component = make_item(properties={"is_stock_item": 1}).name
+		make_stock_entry(item=component, to_warehouse=warehouse, qty=20, rate=100)
+		bundle = make_item(
+			properties={"is_stock_item": 0, "uoms": [{"uom": "Box", "conversion_factor": 2}]}
+		).name
+		make_product_bundle(bundle, [component])
+
+		sales_order = make_sales_order(
+			item_code=bundle, warehouse=warehouse, qty=3, uom="Box", do_not_save=True
+		)
+		sales_order.items[0].conversion_factor = 2
+		sales_order.submit()
+
+		pick_list = create_pick_list(sales_order.name)
+		pick_list.locations[0].picked_qty = 6
+		pick_list.submit()
+		delivery_note = create_delivery_note(pick_list.name)
+
+		self.assertEqual(delivery_note.items[0].qty, 3)
+		self.assertEqual(delivery_note.packed_items[0].qty, 6)
+
+	def test_no_delivery_note_when_less_than_one_bundle_is_picked(self):
+		warehouse = "_Test Warehouse - _TC"
+		component = make_item(properties={"is_stock_item": 1}).name
+		make_stock_entry(item=component, to_warehouse=warehouse, qty=20, rate=100)
+		bundle = make_item(properties={"is_stock_item": 0}).name
+		make_product_bundle(bundle, [component], qty=2)
+
+		sales_order = make_sales_order(item_code=bundle, warehouse=warehouse, qty=3)
+		pick_list = create_pick_list(sales_order.name)
+		pick_list.locations[0].picked_qty = 1
+		pick_list.submit()
+
+		delivery_notes = frappe.db.count("Delivery Note")
+		self.assertRaises(frappe.ValidationError, create_delivery_note, pick_list.name)
+		self.assertEqual(frappe.db.count("Delivery Note"), delivery_notes)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
+	def test_bundle_with_repeated_serial_component_delivers_serials_per_packed_row(self):
+		warehouse = "_Test Warehouse - _TC"
+		component = make_item(
+			properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "PLRPT-.#####"}
+		).name
+		make_stock_entry(item=component, to_warehouse=warehouse, qty=10, rate=100)
+		bundle = make_item(properties={"is_stock_item": 0}).name
+		bundle_doc = frappe.get_doc({"doctype": "Product Bundle", "new_item_code": bundle})
+		bundle_doc.append("items", {"item_code": component, "qty": 1})
+		bundle_doc.append("items", {"item_code": component, "qty": 2})
+		bundle_doc.insert()
+		bundle_doc.submit()
+
+		sales_order = make_sales_order(item_code=bundle, warehouse=warehouse, qty=1)
+		pick_list = create_pick_list(sales_order.name)
+		for row in pick_list.locations:
+			row.picked_qty = row.qty
+		pick_list.submit()
+
+		delivery_note = frappe.get_doc(create_delivery_note(pick_list.name))
+		self.assertEqual(
+			[row.serial_no for row in delivery_note.packed_items],
+			[row.serial_no for row in pick_list.locations],
+		)
+		delivery_note.submit()
 
 	def test_pick_list_skips_drop_ship_bundle_rows(self):
 		warehouse = "_Test Warehouse - _TC"

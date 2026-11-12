@@ -28,11 +28,7 @@ from frappe.utils import (
 from frappe.utils.data import comma_and
 
 import erpnext
-from erpnext.accounts.deferred_revenue import (
-	get_already_booked_amounts,
-	validate_deferred_revenue_return_cancellation,
-	validate_service_stop_date,
-)
+from erpnext.accounts.deferred_revenue import validate_service_stop_date
 from erpnext.accounts.doctype.dunning.dunning import (
 	get_invoice_outstanding,
 	get_payment_schedule_outstanding,
@@ -2289,7 +2285,9 @@ class SalesInvoice(SellingController):
 					gl_dict = self.get_gl_dict(  # @dokos
 						{
 							"account": income_account,
-							"voucher_detail_no": item.name if self.is_return and item.enable_deferred_revenue else None,
+							"voucher_detail_no": item.name
+							if self.is_return and item.enable_deferred_revenue
+							else None,
 							"against": self.customer,
 							"credit": flt(base_amount, item.precision("base_net_amount")),
 							"credit_in_account_currency": (

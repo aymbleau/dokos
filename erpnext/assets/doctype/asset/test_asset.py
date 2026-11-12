@@ -254,8 +254,7 @@ class TestAsset(AssetSetup):
 				remaining_return.items[0].set(fieldname + "_item", None)
 				with self.assertRaisesRegex(frappe.ValidationError, "submitted assets"):
 					remaining_return.insert()
-				# @dokos: the return's own ledger entry rewrites it on submit, so reload before cancelling
-				purchase_return.reload().cancel()
+				purchase_return.cancel()
 				self.assertEqual(kept_asset.reload().docstatus, 1)
 
 	def test_manual_assets_use_remaining_purchase_row_quantities(self):

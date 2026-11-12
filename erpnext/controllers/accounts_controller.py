@@ -78,7 +78,6 @@ from erpnext.setup.utils import get_exchange_rate
 from erpnext.stock.doctype.item.item import get_uom_conv_factor
 from erpnext.stock.doctype.packed_item.packed_item import (
 	get_packed_items_of_order_rows,
-	get_product_bundle_name,  # @dokos: row-selected bundle in update_child_qty_rate
 	make_packing_list,
 )
 from erpnext.stock.get_item_details import (
@@ -930,7 +929,7 @@ class AccountsController(TransactionBase):
 
 	def before_print(self, settings=None):
 		if self.docstatus.is_draft():
-			self.set_missing_terms_for_display()
+			self.set_missing_terms()
 
 		if self.doctype in [
 			"Purchase Order",

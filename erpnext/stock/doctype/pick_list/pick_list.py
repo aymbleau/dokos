@@ -28,7 +28,6 @@ from erpnext.stock.doctype.packed_item.packed_item import (
 	get_ordered_qty_per_unit,
 	get_packed_items_of_order_rows,
 	get_product_bundle_items,
-	get_product_bundle_name,  # @dokos: aggregate_item_qty checks bundles by new_item_code (multi-bundle)
 	pop_order_packed_item,
 )
 from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import (
@@ -1075,31 +1074,15 @@ class PickList(TransactionBase):
 		)
 		components = {}
 		qty_map = defaultdict(lambda: defaultdict(list))
-		# @dokos: an item can have several bundles; read the one pinned on the order row
-		# (product_bundle_name, as make_packing_list does), not the item's primary bundle.
-		pinned_bundles = dict(
-			frappe.get_all(
-				"Sales Order Item",
-				filters={"name": ("in", list(so_rows))},
-				fields=["name", "product_bundle_name"],
-				as_list=True,
-			)
-		)
 		for so_row, packed_items in bundles.items():
 			parent_item = packed_items[0].parent_item
-			bundle_key = (parent_item, pinned_bundles.get(so_row) or "")
-			if bundle_key not in components:
-				components[bundle_key] = [
+			if parent_item not in components:
+				components[parent_item] = [
 					(component, get_component_stock_qty_per_unit(component, None))
-					for component in get_product_bundle_items(
-						parent_item,
-						product_bundle_name=get_product_bundle_name(
-							parent_item, product_bundle_name=bundle_key[1]
-						),
-					)
+					for component in get_product_bundle_items(parent_item)
 				]
 
-			for component, qty_per_unit in components[bundle_key]:
+			for component, qty_per_unit in components[parent_item]:
 				packed_item = pop_order_packed_item(packed_items, parent_item, component.item_code)
 				if packed_item and component.item_code in stock_items:
 					qty_map[so_row][component.item_code].append(
@@ -1108,9 +1091,7 @@ class PickList(TransactionBase):
 
 		return qty_map
 
-	def _compute_picked_qty_for_bundle(
-		self, bundle_row, bundle_items: dict[str, float], pending_only=False
-	) -> int:
+	def _compute_picked_qty_for_bundle(self, bundle_row, bundle_items, pending_only=False) -> int:
 		"""Whole bundles this Pick List's own rows picked (or left undelivered) of every stock component."""
 		picked_qty = defaultdict(float)
 		for item in self.locations:
@@ -1145,12 +1126,16 @@ class PickList(TransactionBase):
 		)
 		updates = {}
 		for bundle_key, locations in bundle_locations.items():
-			qty_by_location = self._get_bundle_location_delivered_qty(
-				locations, delivered_qty_by_key.get(bundle_key, 0), delivered_serial_nos[bundle_key]
-			)
-			for location in locations:
+			remaining_qty = max(delivered_qty_by_key.get(bundle_key, 0), 0)
+			# rows with serial nos take what they delivered first, the rest share the remaining qty
+			for location in sorted(locations, key=lambda row: not row.serial_no):
 				precision = location.precision("delivered_qty")
-				delivered_qty = flt(qty_by_location[location.name], precision)
+				if location.serial_no:
+					picked_serial_nos = {number.lower() for number in get_serial_nos(location.serial_no)}
+					delivered_qty = len(picked_serial_nos & delivered_serial_nos[bundle_key])
+				else:
+					delivered_qty = flt(min(flt(location.picked_qty), remaining_qty), precision)
+				remaining_qty -= delivered_qty
 				if flt(location.delivered_qty, precision) == delivered_qty:
 					continue
 
@@ -2111,17 +2096,15 @@ def get_serial_nos_in_stock(locations, moved_qty_field="delivered_qty"):
 
 
 def get_pending_serial_nos(location, serial_nos_in_stock, moved_qty_field="delivered_qty"):
-	"""Return the serial nos a partly moved row still has to move, capped at its pending qty."""
+	"""Drop the serial nos that earlier deliveries or transfers of a partly moved row took."""
 	if not location.get(moved_qty_field):
 		return location.serial_no
 
-	pending_serial_nos = [
+	return "\n".join(
 		number
 		for number in get_serial_nos(location.serial_no)
 		if (location.item_code, number.lower(), location.warehouse) in serial_nos_in_stock
-	]
-	pending_qty = max(cint(flt(location.picked_qty) - flt(location.get(moved_qty_field))), 0)
-	return "\n".join(pending_serial_nos[:pending_qty])
+	)
 
 
 def add_product_bundles_to_delivery_note(

@@ -509,18 +509,9 @@ class TestEmailDigest(ERPNextTestSuite):
 		quotation.insert()
 		self.assertEqual(digest.get_pending_quotations()["count"], before)
 		quotation.submit()
-		# @dokos: the Quotation status map sets Expired at submit when valid_till is already
-		# past (upstream waits for the daily set_expired_status job), so the quotation is
-		# never pending. A still-valid quotation proves submitted ones are counted.
-		self.assertEqual(quotation.status, "Expired")
-		self.assertEqual(digest.get_pending_quotations()["count"], before)
-		valid = make_quotation(transaction_date=add_days(today(), -2), do_not_save=True)
-		valid.valid_till = add_days(today(), 1)
-		valid.insert()
-		valid.submit()
 		self.assertEqual(digest.get_pending_quotations()["count"], before + 1)
 		set_expired_status()
-		self.assertEqual(digest.get_pending_quotations()["count"], before + 1)
+		self.assertEqual(digest.get_pending_quotations()["count"], before)
 
 	def test_expired_quotation_is_in_previous_period_if_still_valid_then(self):
 		from erpnext.selling.doctype.quotation.quotation import set_expired_status
