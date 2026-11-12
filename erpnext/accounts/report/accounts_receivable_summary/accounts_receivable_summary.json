@@ -11,7 +11,7 @@
  "filters": [],
  "idx": 2,
  "is_standard": "Yes",
- "modified": "2026-05-22 14:35:10.656797",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Receivable Summary",
@@ -26,6 +26,9 @@
   },
   {
    "role": "Accounts User"
+  },
+  {
+   "role": "Auditor"
   }
  ],
  "timeout": 0

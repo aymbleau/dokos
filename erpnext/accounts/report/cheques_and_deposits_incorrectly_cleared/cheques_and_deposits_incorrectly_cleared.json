@@ -9,7 +9,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "letterhead": null,
- "modified": "2024-07-30 17:20:07.570971",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Cheques and Deposits Incorrectly cleared",
@@ -24,6 +24,9 @@
   },
   {
    "role": "Accounts Manager"
+  },
+  {
+   "role": "Auditor"
   }
  ]
 }

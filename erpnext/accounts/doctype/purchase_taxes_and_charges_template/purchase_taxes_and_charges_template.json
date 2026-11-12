@@ -78,7 +78,7 @@
  "icon": "book-dashed",
  "idx": 1,
  "links": [],
- "modified": "2026-10-04 18:00:00.000000",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Taxes and Charges Template",
@@ -138,6 +138,13 @@
   {
    "role": "Stock User",
    "select": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Auditor"
   }
  ],
  "row_format": "Dynamic",
