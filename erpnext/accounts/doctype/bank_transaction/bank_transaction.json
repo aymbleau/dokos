@@ -84,11 +84,11 @@
   {
    "allow_on_submit": 1,
    "default": "Unreconciled",
+   "description": "Pending: a scheduled/future operation announced by the bank feed, not yet booked by the bank. It is excluded from the actuals, from the opening balance and from the reconciliation lists, and is promoted to Unreconciled when the real operation arrives.",
    "fieldname": "status",
    "fieldtype": "Select",
    "hidden": 1,
    "in_preview": 1,
-   "description": "Pending: a scheduled/future operation announced by the bank feed, not yet booked by the bank. It is excluded from the actuals, from the opening balance and from the reconciliation lists, and is promoted to Unreconciled when the real operation arrives.",
    "in_standard_filter": 1,
    "label": "Status",
    "options": "\nPending\nSettled\nUnreconciled\nReconciled\nCancelled\nClosed",
@@ -403,7 +403,7 @@
  "icon": "arrow-left-right",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-04-11 20:41:15.124085",
+ "modified": "2026-11-12 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction",
@@ -450,6 +450,13 @@
    "share": 1,
    "submit": 1,
    "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Auditor"
   }
  ],
  "row_format": "Dynamic",

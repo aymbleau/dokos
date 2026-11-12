@@ -386,6 +386,12 @@ Payment Request
   payment_request/test_payment_request.py (test_open_requests_of_an_order_survive_an_
   unbooked_gateway_payment)
 
+Auditor access (#743)
+- the Auditor role reads Sales Invoice, POS Invoice, Payment Entry, Bank Transaction and Period
+  Closing Voucher (read/report/print/export only). The row lives in each DocType JSON, so a
+  JSON re-export drops it; the v5_0 patch adds it to Custom DocPerms once
+  -> HERE (TestDokosAuditorAccountingAccess)
+
 Other
 - make_quick_payment_entry (SI quick payment panel)        -> HERE (TestDokosQuickPayment)
 - quick payment endpoint rejects bank_amount="" (the panel must strip null keys, since
@@ -15881,3 +15887,54 @@ class TestDokosCompanyValidationPort(ERPNextTestSuite):
 		self.assertEqual(source.count("install_country_fixtures("), 1, "country fixtures run twice")
 		self.assertNotIn("create_default_tax_template()", source)
 		self.assertLess(source.index("set_default_accounts()"), source.index("install_country_fixtures("))
+
+
+class TestDokosAuditorAccountingAccess(ERPNextTestSuite):
+	"""@dokos (#743): the Auditor role reads the accounting documents behind the ledger
+	(Sales Invoice, POS Invoice, Payment Entry, Bank Transaction, Period Closing Voucher) with
+	read, report, print and export rights only. An upstream port that re-exports one of these
+	JSON files drops the row silently. The patch adds the row on sites with Custom DocPerms."""
+
+	def test_auditor_reads_accounting_documents(self):
+		from erpnext.patches.dokos.v5_0.give_auditor_read_on_accounting_documents import (
+			AUDITOR_RIGHTS,
+			DOCTYPES,
+		)
+
+		for doctype in DOCTYPES:
+			with self.subTest(doctype=doctype):
+				folder = frappe.scrub(doctype)
+				path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", folder, f"{folder}.json"))
+				rows = [
+					row
+					for row in json.loads(path.read_text())["permissions"]
+					if row["role"] == "Auditor" and not row.get("permlevel")
+				]
+				self.assertEqual(len(rows), 1, "the Auditor row was dropped")
+				for right in AUDITOR_RIGHTS:
+					self.assertEqual(rows[0].get(right), 1, right)
+				for right in ("write", "create", "delete", "submit", "cancel", "amend"):
+					self.assertFalse(rows[0].get(right), f"Auditor must not get {right}")
+
+	def test_patch_adds_the_row_to_custom_permissions_once(self):
+		from frappe.permissions import setup_custom_perms
+
+		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_accounting_documents as patch
+
+		doctype = "Period Closing Voucher"
+		setup_custom_perms(doctype)
+		frappe.db.delete("Custom DocPerm", {"parent": doctype, "role": "Auditor"})
+
+		patch.execute()
+		patch.execute()
+
+		rows = frappe.get_all(
+			"Custom DocPerm",
+			filters={"parent": doctype, "role": "Auditor", "permlevel": 0},
+			fields=["read", "report", "print", "export", "write", "create", "delete", "submit", "cancel"],
+		)
+		self.assertEqual(len(rows), 1)
+		for right in patch.AUDITOR_RIGHTS:
+			self.assertEqual(rows[0][right], 1, right)
+		for right in ("write", "create", "delete", "submit", "cancel"):
+			self.assertFalse(rows[0][right], right)
