@@ -464,7 +464,8 @@ class TestDokosDoctypeJsHookShape(ERPNextTestSuite):
 			)
 
 	#: fork-only doctype_js entries. PR #60646 (Project overview) resolved its hooks.py conflict
-	#: with -Xtheirs and dropped every one of them, to add its "Project" entry at the same place.
+	#: with -Xtheirs and dropped every one of them, to add its "Project" entry at the same place;
+	#: PR #64077 (Overview as a Vue island) dropped them again while removing that entry.
 	DOKOS_DOCTYPE_JS: ClassVar[dict] = {
 		"Work Order": ("manufacturing/work_order_operator_dashboard.js",),
 		"Payment Order": ("payment_order/payment_order_dokos.js",),
@@ -475,6 +476,7 @@ class TestDokosDoctypeJsHookShape(ERPNextTestSuite):
 		"Sales Invoice": ("accounts/trade_bill_from_invoice.js",),
 		"France Tax Declaration Preparation": ("regional/france/declaration_controls.js",),
 		"France Intra-EU Declaration": ("regional/france/declaration_controls.js",),
+		"Customize Form": ("customize_form_precision.js",),
 	}
 
 	def test_dokos_doctype_js_entries_are_kept(self):

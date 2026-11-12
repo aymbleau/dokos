@@ -97,12 +97,6 @@ doctype_js = {
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
-	"Project": [
-		"public/js/project_overview.js",
-		"public/js/project_overview_progress.js",
-		"public/js/project_overview_attention.js",
-		"public/js/project_overview_breakdown.js",
-	],
 	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",  # @dokos
 	# @dokos: Payment Order progress strip, checks and bank actions; "Create > Payment Order"
 	"Payment Order": "accounts/doctype/payment_order/payment_order_dokos.js",
