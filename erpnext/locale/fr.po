@@ -48372,7 +48372,7 @@ msgstr "Projets ouverts"
 #: erpnext/selling/workspace/selling/selling.json
 #: erpnext/setup/doctype/email_digest/email_digest.json
 msgid "Open Quotations"
-msgstr "Citations ouvertes"
+msgstr "Devis ouverts"
 
 #: erpnext/stock/report/item_variant_details/item_variant_details.py:110
 msgid "Open Sales Orders"
