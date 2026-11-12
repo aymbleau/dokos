@@ -337,9 +337,7 @@ def get_period_wise_terms(bet_dates, trans_date, t2):
 
 
 @frappe.whitelist()
-def get_period_date_ranges(
-	period: str, fiscal_year: str | None = None, year_start_date: DateTimeLikeObject | None = None
-):
+def get_period_date_ranges(period, fiscal_year=None, year_start_date=None):
 	from dateutil.relativedelta import relativedelta
 
 	if not year_start_date:
