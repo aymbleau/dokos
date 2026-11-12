@@ -651,31 +651,77 @@ class TestDokosDoctypeJsonPiiAndPreviewManifest(ERPNextTestSuite):
 
 
 class TestDokosAuditorAccountingAccess(ERPNextTestSuite):
-	"""@dokos (#743): the Auditor role reads the accounting documents behind the ledger
-	(Sales Invoice, POS Invoice, Payment Entry, Bank Transaction, Period Closing Voucher) with
-	read, report, print and export rights only. An upstream port that re-exports one of these
-	JSON files drops the row silently. The patch adds the row on sites with Custom DocPerms."""
+	"""@dokos (#743): the Auditor role reads the accounting documents behind the ledger, the
+	accounting setup (tax templates, modes of payment, budgets, dimensions...) and the
+	Customer / Supplier / Item masters, with read, report, print and export rights only. An
+	upstream port that re-exports one of these JSON files drops the row silently. The patches
+	add the row on sites with Custom DocPerms."""
+
+	READ_ONLY = ("write", "create", "delete", "submit", "cancel", "amend")
+
+	def _auditor_rows(self, doctype):
+		module = frappe.db.get_value("DocType", doctype, "module")
+		folder = frappe.scrub(doctype)
+		path = Path(frappe.get_module_path(module, "doctype", folder, f"{folder}.json"))
+		return [
+			row
+			for row in json.loads(path.read_text())["permissions"]
+			if row["role"] == "Auditor" and not row.get("permlevel")
+		]
 
 	def test_auditor_reads_accounting_documents(self):
-		from erpnext.patches.dokos.v6_0.give_auditor_read_on_accounting_documents import (
-			AUDITOR_RIGHTS,
-			DOCTYPES,
+		from erpnext.patches.dokos.v6_0 import extend_auditor_read_access as extended
+		from erpnext.patches.dokos.v6_0 import give_auditor_read_on_accounting_documents as first
+
+		for doctype in first.DOCTYPES + extended.DOCTYPES:
+			with self.subTest(doctype=doctype):
+				rows = self._auditor_rows(doctype)
+				self.assertEqual(len(rows), 1, "the Auditor row was dropped")
+				for right in extended.AUDITOR_RIGHTS:
+					self.assertEqual(rows[0].get(right), 1, right)
+				for right in self.READ_ONLY:
+					self.assertFalse(rows[0].get(right), f"Auditor must not get {right}")
+
+	def test_auditor_exports_invoices_and_journal_entries(self):
+		from erpnext.patches.dokos.v6_0.extend_auditor_read_access import EXPORT_DOCTYPES
+
+		for doctype in EXPORT_DOCTYPES:
+			with self.subTest(doctype=doctype):
+				rows = self._auditor_rows(doctype)
+				self.assertEqual(len(rows), 1)
+				self.assertEqual(rows[0].get("export"), 1)
+				for right in self.READ_ONLY:
+					self.assertFalse(rows[0].get(right), f"Auditor must not get {right}")
+
+	def test_extended_patch_adds_rows_and_export_once(self):
+		from frappe.permissions import setup_custom_perms
+
+		from erpnext.patches.dokos.v6_0 import extend_auditor_read_access as patch
+
+		new_doctype, export_doctype = "Tax Rule", "Journal Entry"
+		for doctype in (new_doctype, export_doctype):
+			setup_custom_perms(doctype)
+		frappe.db.delete("Custom DocPerm", {"parent": new_doctype, "role": "Auditor"})
+		frappe.db.set_value(
+			"Custom DocPerm", {"parent": export_doctype, "role": "Auditor", "permlevel": 0}, "export", 0
 		)
 
-		for doctype in DOCTYPES:
+		patch.execute()
+		patch.execute()
+
+		fields = ["read", "report", "print", "export", "write", "create", "delete", "submit", "cancel"]
+		for doctype in (new_doctype, export_doctype):
 			with self.subTest(doctype=doctype):
-				folder = frappe.scrub(doctype)
-				path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", folder, f"{folder}.json"))
-				rows = [
-					row
-					for row in json.loads(path.read_text())["permissions"]
-					if row["role"] == "Auditor" and not row.get("permlevel")
-				]
-				self.assertEqual(len(rows), 1, "the Auditor row was dropped")
-				for right in AUDITOR_RIGHTS:
-					self.assertEqual(rows[0].get(right), 1, right)
-				for right in ("write", "create", "delete", "submit", "cancel", "amend"):
-					self.assertFalse(rows[0].get(right), f"Auditor must not get {right}")
+				rows = frappe.get_all(
+					"Custom DocPerm",
+					filters={"parent": doctype, "role": "Auditor", "permlevel": 0},
+					fields=fields,
+				)
+				self.assertEqual(len(rows), 1)
+				for right in ("read", "report", "print", "export"):
+					self.assertEqual(rows[0][right], 1, right)
+				for right in ("write", "create", "delete", "submit", "cancel"):
+					self.assertFalse(rows[0][right], right)
 
 	def test_patch_adds_the_row_to_custom_permissions_once(self):
 		from frappe.permissions import setup_custom_perms

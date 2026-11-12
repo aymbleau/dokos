@@ -174,7 +174,7 @@
  "icon": "ticket-percent",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-09-09 17:04:59.512294",
+ "modified": "2026-11-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Invoice Discounting",
@@ -195,6 +195,13 @@
    "share": 1,
    "submit": 1,
    "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Auditor"
   }
  ],
  "row_format": "Dynamic",
