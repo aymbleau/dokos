@@ -51,10 +51,12 @@
 					</tr>
 					{% endif %}
 
-					{% if d.title or d.print_title %}
+					{# @dokos: a field added with Customize Form is named custom_print_title #}
+					{%- set item_print_title = d.get("print_title") or d.get("custom_print_title") or d.get("title") -%}
+					{% if item_print_title %}
 					<tr>
 						<td class="table-sr"></td>
-						<td class="bold print-title" colspan="{{ data|length }}" {{ fieldmeta(df) }}>{{ d.title or d.print_title or "" }}</td>
+						<td class="bold print-title" colspan="{{ data|length }}" {{ fieldmeta(df) }}>{{ item_print_title }}</td>
 					</tr>
 					{% endif %}
 
