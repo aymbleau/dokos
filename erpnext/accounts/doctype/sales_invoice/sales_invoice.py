@@ -77,7 +77,6 @@ from erpnext.controllers.accounts_controller import validate_account_head
 from erpnext.controllers.selling_controller import SellingController
 from erpnext.projects.doctype.timesheet.timesheet import get_projectwise_timesheet_data
 from erpnext.setup.doctype.company.company import update_company_current_month_sales
-from erpnext.selling.doctype.sales_order.payment_collection import update_collection_of_invoice  # @dokos
 from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import clear_inapplicable_terms
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.stock.doctype.delivery_note.delivery_note import update_billed_amount_based_on_so
@@ -2289,7 +2288,9 @@ class SalesInvoice(SellingController):
 					gl_dict = self.get_gl_dict(  # @dokos
 						{
 							"account": income_account,
-							"voucher_detail_no": item.name if self.is_return and item.enable_deferred_revenue else None,
+							"voucher_detail_no": item.name
+							if self.is_return and item.enable_deferred_revenue
+							else None,
 							"against": self.customer,
 							"credit": flt(base_amount, item.precision("base_net_amount")),
 							"credit_in_account_currency": (
