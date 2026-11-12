@@ -3786,13 +3786,20 @@ class TestSalesOrder(ERPNextTestSuite):
 		company.save()
 		so = make_sales_order(qty=1, rate=100)
 		pr = make_payment_request(
-			dt=so.doctype, dn=so.name, submit_doc=True, return_doc=True, mute_email=True
+			dt=so.doctype,
+			dn=so.name,
+			submit_doc=True,
+			return_doc=True,
+			mute_email=True,
+			# @dokos: a paid Sales Order request invoices the order by default; keep the advance
+			make_sales_invoice=0,
 		)
 		pe = pr.set_as_paid()
 		si = make_sales_invoice(so.name)
 		si.allocate_advances_automatically = 1
 		si.save()
 		si.submit()
+		si.reload()  # @dokos: name_after_submit rewrites the submitted invoice
 		pe.reload()
 		self.assertTrue(
 			any(r.reference_name == si.name and r.payment_request == pr.name for r in pe.references)
@@ -3876,6 +3883,7 @@ class TestSalesOrder(ERPNextTestSuite):
 		replacement_invoice.allocate_advances_automatically = 1
 		replacement_invoice.save()
 		replacement_invoice.submit()
+		replacement_invoice.reload()  # @dokos: name_after_submit rewrites the submitted invoice
 		pr.reload()
 		self.assertEqual((pr.status, pr.outstanding_amount), ("Paid", 0))
 		replacement_invoice.cancel()
@@ -3936,7 +3944,13 @@ class TestSalesOrder(ERPNextTestSuite):
 		frappe.db.set_single_value("Accounts Settings", "unlink_payment_on_cancellation_of_invoice", 1)
 		so = make_sales_order(qty=2, rate=50)
 		pr = make_payment_request(
-			dt=so.doctype, dn=so.name, submit_doc=True, return_doc=True, mute_email=True
+			dt=so.doctype,
+			dn=so.name,
+			submit_doc=True,
+			return_doc=True,
+			mute_email=True,
+			# @dokos: a paid Sales Order request invoices the order by default; keep the advance
+			make_sales_invoice=0,
 		)
 		pe = pr.set_as_paid()
 		si = make_sales_invoice(so.name)
@@ -3944,6 +3958,7 @@ class TestSalesOrder(ERPNextTestSuite):
 		si.allocate_advances_automatically = 1
 		si.save()
 		si.submit()
+		si.reload()  # @dokos: name_after_submit rewrites the submitted invoice
 		pe.reload()
 		self.assertEqual(sum(r.allocated_amount for r in pe.references if r.reference_name == si.name), 50)
 		si.cancel()

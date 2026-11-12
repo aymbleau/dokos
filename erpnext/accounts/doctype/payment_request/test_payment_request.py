@@ -4,6 +4,7 @@
 import json
 import re
 import sys
+from contextlib import contextmanager  # @dokos
 from itertools import product
 from unittest.mock import MagicMock, patch
 
@@ -28,11 +29,6 @@ from erpnext.accounts.doctype.payment_request.payment_request import (
 )
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
-from erpnext.accounts.doctype.subscription.test_subscription import (
-	create_plan,
-	create_subscription,
-	make_plans,
-)
 from erpnext.buying.doctype.purchase_order.mapper import (
 	make_purchase_invoice as make_purchase_invoice_from_order,
 )
@@ -1586,6 +1582,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 				invoice.items[0].qty = qty
 				invoice.allocate_advances_automatically = 1
 				invoice.insert().submit()
+				invoice.reload()  # @dokos: name_after_submit rewrites the submitted invoice
 
 				if cancel_invoice:
 					invoice.cancel()
