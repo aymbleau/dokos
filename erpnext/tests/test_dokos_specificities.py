@@ -1516,6 +1516,7 @@ from erpnext.tests.dokos_specificities.crm import (
 	TestDokosTodaysEventReopensViaEventLinks,
 )
 from erpnext.tests.dokos_specificities.doctype_json_integrity import (
+	TestDokosAuditorAccountingAccess,
 	TestDokosDashboardAndOnboardingJson,
 	TestDokosDoctypeJsonForkProperties,
 	TestDokosDoctypeJsonIntegrity,
@@ -1740,6 +1741,7 @@ __all__ = [
 	"TestDokosAssetDepreciationLedgerFinanceBookMessage",
 	"TestDokosAssetMaintenanceCancelledTaskStatus",
 	"TestDokosAssetTestHelpersResolve",
+	"TestDokosAuditorAccountingAccess",
 	"TestDokosAutonameWithNumber",
 	"TestDokosBankReconciliationBankSideAmount",
 	"TestDokosBankReconciliationForkEndpoints",
