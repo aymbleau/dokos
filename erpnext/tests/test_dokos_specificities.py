@@ -1254,6 +1254,15 @@ UOM constraints (port of upstream PR #65525, MR !14945)
                                                                -> HERE (TestDokosPort65525)
 - Supplier Quotation fork tests wiped by -Xtheirs                -> HERE (TestDokosSupplierQuotationExpiry)
 
+Company validation review (port of upstream PR #65514, MR !14947)
+- validate_default_accounts keeps checking the fork's stock_delivered_but_not_billed
+  account (upstream's account_filters map has no entry for it)
+                                                               -> HERE (TestDokosCompanyValidationPort)
+- on_update runs install_country_fixtures + tax setup once, after set_default_accounts;
+  -Xtheirs added upstream's earlier copy next to the fork's   -> HERE (TestDokosCompanyValidationPort)
+- on_trash does not delete Transaction Deletion Record (re-added by the same port)
+                                                               -> HERE (TestDokosTransactionDeletionRecordRemoved)
+
 Port of upstream PR #63048, product bundle stock reservation (MR !14152)
 - sales_order.make_delivery_note and PickList.create_stock_reservation_entries keep their
   type annotations (the -Xtheirs resolution took upstream's untyped signatures)
@@ -15850,3 +15859,25 @@ class TestDokosPort65525(ERPNextTestSuite):
 		from erpnext.utilities import transaction_base
 
 		self.assertTrue(callable(getattr(transaction_base, "validate_item_exists", None)))
+
+
+class TestDokosCompanyValidationPort(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #65514 (MR !14947)."""
+
+	def test_stock_delivered_but_not_billed_account_is_validated(self):
+		company = frappe.get_doc("Company", "_Test Company")
+		group = frappe.db.get_value(
+			"Account", {"company": company.name, "root_type": "Asset", "is_group": 1}
+		)
+		company.stock_delivered_but_not_billed = group
+		company.validate_currency()  # sets currency_changed, read by validate_default_accounts
+		with self.assertRaisesRegex(frappe.ValidationError, "group account"):
+			company.validate_default_accounts()
+
+	def test_country_setup_runs_once_after_default_accounts(self):
+		from erpnext.setup.doctype.company.company import Company
+
+		source = inspect.getsource(Company.on_update)
+		self.assertEqual(source.count("install_country_fixtures("), 1, "country fixtures run twice")
+		self.assertNotIn("create_default_tax_template()", source)
+		self.assertLess(source.index("set_default_accounts()"), source.index("install_country_fixtures("))
