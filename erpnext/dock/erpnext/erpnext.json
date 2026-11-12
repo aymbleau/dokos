@@ -9,6 +9,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "sliders-soft",
+   "idx": 1,
    "link_to": "Setup",
    "link_type": "Sidebar",
    "title": "Setup"
@@ -17,6 +18,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "calculator-soft",
+   "idx": 2,
    "link_to": "Accounts",
    "link_type": "Sidebar",
    "title": "Accounts"
@@ -24,7 +26,35 @@
   {
    "added": 0,
    "hidden": 0,
+   "icon": "receipt-soft",
+   "idx": 3,
+   "link_to": "Invoicing",
+   "link_type": "Sidebar",
+   "title": "Invoicing"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "banknote-soft",
+   "idx": 4,
+   "link_to": "Payments",
+   "link_type": "Sidebar",
+   "title": "Payments"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
+   "icon": "chart-report-soft",
+   "idx": 5,
+   "link_to": "Financial Reports",
+   "link_type": "Sidebar",
+   "title": "Financial Reports"
+  },
+  {
+   "added": 0,
+   "hidden": 0,
    "icon": "storefront-soft",
+   "idx": 6,
    "link_to": "Selling",
    "link_type": "Sidebar",
    "title": "Selling"
@@ -33,6 +63,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "shopping-cart-soft",
+   "idx": 7,
    "link_to": "Buying",
    "link_type": "Sidebar",
    "title": "Buying"
@@ -41,6 +72,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "shelf-rack-soft",
+   "idx": 8,
    "link_to": "Stock",
    "link_type": "Sidebar",
    "title": "Stock"
@@ -49,6 +81,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "factory-soft",
+   "idx": 9,
    "link_to": "Manufacturing",
    "link_type": "Sidebar",
    "title": "Manufacturing"
@@ -57,6 +90,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "gantt-chart-soft",
+   "idx": 10,
    "link_to": "Projects",
    "link_type": "Sidebar",
    "title": "Projects"
@@ -65,6 +99,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "asset-hand-soft",
+   "idx": 11,
    "link_to": "Assets",
    "link_type": "Sidebar",
    "title": "Assets"
@@ -73,6 +108,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "quality-seal-soft",
+   "idx": 12,
    "link_to": "Quality",
    "link_type": "Sidebar",
    "title": "Quality"
@@ -81,6 +117,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "handshake-soft",
+   "idx": 13,
    "link_to": "CRM",
    "link_type": "Sidebar",
    "title": "CRM"
@@ -89,6 +126,7 @@
    "added": 0,
    "hidden": 0,
    "icon": "headset-soft",
+   "idx": 14,
    "link_to": "Support",
    "link_type": "Sidebar",
    "title": "Support"
@@ -97,12 +135,13 @@
    "added": 0,
    "hidden": 0,
    "icon": "portal-user-soft",
+   "idx": 15,
    "link_to": "Portal",
    "link_type": "Sidebar",
    "title": "Portal"
   }
  ],
- "modified": "2026-10-08 19:00:00.000000",
+ "modified": "2026-11-11 12:00:00.000000",
  "modified_by": "Administrator",
  "name": "erpnext",
  "owner": "Administrator",
