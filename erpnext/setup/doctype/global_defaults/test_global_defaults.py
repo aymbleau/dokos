@@ -11,6 +11,15 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestGlobalDefaults(ERPNextTestSuite):
+<<<<<<< HEAD
+=======
+	def test_save_without_changes_keeps_site_cache(self):
+		frappe.get_doc("Global Defaults").save()
+		frappe.cache.set_value("global_defaults_probe", 1)
+
+		frappe.get_doc("Global Defaults").save()
+		self.assertEqual(frappe.cache.get_value("global_defaults_probe"), 1)
+
 	def test_unrelated_save_preserves_pos_profile_rounding(self):
 		defaults = frappe.get_doc("Global Defaults")
 		defaults._doc_before_save = frappe._dict(disable_rounded_total=defaults.disable_rounded_total)
@@ -30,6 +39,7 @@ class TestGlobalDefaults(ERPNextTestSuite):
 			defaults.on_update()
 			update_profiles.assert_called_once_with()
 
+>>>>>>> 4cb7b1b (test: Global Defaults save without changes keeps the site cache)
 	def test_disable_in_words_preserves_payment_and_subcontracting_print_defaults(self):
 		for doctype in ("Payment Entry", "Subcontracting Receipt"):
 			make_property_setter(doctype, "in_words", "print_hide", 1, "Check")
