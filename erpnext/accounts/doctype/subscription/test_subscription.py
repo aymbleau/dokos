@@ -526,6 +526,28 @@ class TestSubscription(ERPNextTestSuite):
 		subscription.reload()
 		self.assertEqual(subscription.get_state_value("sales_invoice"), sales_invoice)
 
+	# @dokos
+	def test_desk_invoice_of_a_subscription_order_bills_its_period(self):
+		from erpnext.selling.doctype.sales_order.mapper import make_sales_invoice
+
+		subscription = create_subscription(
+			**{
+				"start": today(),
+				"recurrence_period": "Monthly",
+				"generate_invoice_at_period_start": 1,
+			}
+		)
+		subscription.process()
+		sales_order = frappe.get_doc("Sales Order", subscription.get_state_value("sales_order"))
+
+		invoice = make_sales_invoice(sales_order.name)
+		invoice.insert()
+		invoice.submit()
+
+		self.assertEqual((invoice.from_date, invoice.to_date), (sales_order.from_date, sales_order.to_date))
+		subscription.reload()
+		self.assertEqual(subscription.get_state_value("sales_invoice"), invoice.name)
+
 	def test_end_of_period_invoicing(self):
 		"""
 		When invoicing occurs at the end of the period, the sales order should be generated at the beginning of the next period.
