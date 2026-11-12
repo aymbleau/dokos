@@ -125,7 +125,7 @@ def address_query(
 
 
 @frappe.whitelist()
-def get_shipping_address(company, address=None):
+def get_shipping_address(company: str, address: str | None = None):
 	# `select`, not `read`: Delivery, Maintenance, Purchase and Stock Manager fill in forms that ask
 	# for this while holding no Company `read` row. doc= so User Permissions apply to the named company.
 	frappe.has_permission("Company", ptype="select", doc=company, throw=True)
