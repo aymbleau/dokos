@@ -3272,6 +3272,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 							self.assertEqual(
 								get_deferred_revenue_returns(invoice)[invoice.items[0].name].amount, 100
 							)
+							second_credit_note.reload()  # renamed on submit
 							second_credit_note.cancel()
 
 						process = (
@@ -3302,6 +3303,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 							with self.assertRaisesRegex(
 								frappe.ValidationError, "before cancelling this credit note"
 							):
+								credit_note.reload()  # renamed on submit
 								credit_note.cancel()
 							credit_note.reload()
 
@@ -3314,6 +3316,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 							else:
 								journal.delete()
 						process.cancel()
+						credit_note.reload()  # renamed on submit
 						credit_note.cancel()
 						self.assertEqual(get_deferred_revenue_returns(invoice), {})
 						book_deferred_income_or_expense(invoice, None, "2019-03-31")
@@ -3362,6 +3365,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 					[invoice.items[0].income_account],
 				)
 				self.assertEqual(get_deferred_revenue_returns(invoice), {})
+				credit_note.reload()  # renamed on submit
 				credit_note.cancel()
 
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
@@ -3421,6 +3425,7 @@ class TestSalesInvoice(ERPNextTestSuite):
 		self.assertEqual(
 			set(get_deferred_revenue_returns(invoice)), {item.name for item in invoice.items[5:]}
 		)
+		credit_note.reload()  # renamed on submit
 		credit_note.cancel()
 
 	def test_deferred_revenue_missing_account(self):

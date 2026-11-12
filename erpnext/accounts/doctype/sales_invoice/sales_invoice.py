@@ -2062,6 +2062,12 @@ class SalesInvoice(SellingController):
 		self.make_internal_transfer_gl_entries(gl_entries)
 
 		self.make_item_gl_entries(gl_entries, deferred_return_items)
+
+		disable_sdbnb_in_sr = frappe.get_cached_value("Company", self.company, "disable_sdbnb_in_sr")
+
+		if not (self.is_return and disable_sdbnb_in_sr):
+			self.stock_delivered_but_not_billed_gl_entries(gl_entries)
+
 		self.make_precision_loss_gl_entry(gl_entries)
 		self.make_discount_gl_entries(gl_entries, deferred_return_items)
 
@@ -2280,27 +2286,25 @@ class SalesInvoice(SellingController):
 						remarks = f'{_("Item")}: {item.qty} {item.item_code} - {_(item.uom)} / {_("Customer")}: {self.customer}'
 
 					account_currency = get_account_currency(income_account)
-					gl_entries.append(
-						self.get_gl_dict(
-							{
-								"account": income_account,
-								"voucher_detail_no": item.name
-								if self.is_return and item.enable_deferred_revenue
-								else None,
-								"against": self.customer,
-								"credit": flt(base_amount, item.precision("base_net_amount")),
-								"credit_in_account_currency": (
-									flt(base_amount, item.precision("base_net_amount"))
-									if account_currency == self.company_currency
-									else flt(amount, item.precision("net_amount"))
-								),
-								"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
-								"cost_center": item.cost_center,
-								"project": item.project or self.project,
-							},
-							account_currency,
-							item=item,
-						)
+					gl_dict = self.get_gl_dict(  # @dokos
+						{
+							"account": income_account,
+							"voucher_detail_no": item.name if self.is_return and item.enable_deferred_revenue else None,
+							"against": self.customer,
+							"credit": flt(base_amount, item.precision("base_net_amount")),
+							"credit_in_account_currency": (
+								flt(base_amount, item.precision("base_net_amount"))
+								if account_currency == self.company_currency
+								else flt(amount, item.precision("net_amount"))
+							),
+							"credit_in_transaction_currency": flt(amount, item.precision("net_amount")),
+							"cost_center": item.cost_center,
+							"project": item.project or self.project,
+							"remarks": remarks,  # @dokos
+							"accounting_journal": self.accounting_journal,  # @dokos
+						},
+						account_currency,
+						item=item,
 					)
 
 					if self.get("is_down_payment_invoice") or self.is_down_payment_return():  # @dokos
@@ -2312,7 +2316,17 @@ class SalesInvoice(SellingController):
 		if cint(self.update_stock) and erpnext.is_perpetual_inventory_enabled(self.company):
 			gl_entries += super().get_gl_entries()
 
+	def is_down_payment_return(self):
+		# @dokos
+		return (
+			self.is_return
+			and self.return_against
+			and frappe.db.get_value("Sales Invoice", self.return_against, "is_down_payment_invoice")
+		)
+
 	def get_item_income_account(self, item, deferred_return_items=None):
+		if self.get("is_down_payment_invoice"):  # @dokos
+			return item.income_account
 		if not item.enable_deferred_revenue:
 			return item.income_account
 		if not self.is_return:

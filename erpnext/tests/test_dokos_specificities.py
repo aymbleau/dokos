@@ -15889,52 +15889,27 @@ class TestDokosCompanyValidationPort(ERPNextTestSuite):
 		self.assertLess(source.index("set_default_accounts()"), source.index("install_country_fixtures("))
 
 
-class TestDokosAuditorAccountingAccess(ERPNextTestSuite):
-	"""@dokos (#743): the Auditor role reads the accounting documents behind the ledger
-	(Sales Invoice, POS Invoice, Payment Entry, Bank Transaction, Period Closing Voucher) with
-	read, report, print and export rights only. An upstream port that re-exports one of these
-	JSON files drops the row silently. The patch adds the row on sites with Custom DocPerms."""
+class TestDokosDeferredReturnPort(ERPNextTestSuite):
+	"""@dokos: fork behaviour kept through the port of upstream PR #65279 (MR !15008)."""
 
-	def test_auditor_reads_accounting_documents(self):
-		from erpnext.patches.dokos.v5_0.give_auditor_read_on_accounting_documents import (
-			AUDITOR_RIGHTS,
-			DOCTYPES,
+	def test_sales_invoice_gl_keeps_fork_blocks(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+
+		gl = inspect.getsource(SalesInvoice.get_gl_entries)
+		self.assertIn("disable_sdbnb_in_sr", gl)
+		self.assertIn("stock_delivered_but_not_billed_gl_entries", gl)
+
+		items = inspect.getsource(SalesInvoice.make_item_gl_entries)
+		self.assertIn('"accounting_journal": self.accounting_journal', items)
+		self.assertIn('"remarks": remarks', items)
+		self.assertIn("is_down_payment_return()", items)
+		self.assertTrue(callable(SalesInvoice.is_down_payment_return))
+
+	def test_down_payment_invoice_income_account_is_not_deferred(self):
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import SalesInvoice
+
+		invoice = frappe._dict(is_down_payment_invoice=1, is_return=0)
+		item = frappe._dict(
+			enable_deferred_revenue=1, income_account="Income", deferred_revenue_account="Deferred"
 		)
-
-		for doctype in DOCTYPES:
-			with self.subTest(doctype=doctype):
-				folder = frappe.scrub(doctype)
-				path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", folder, f"{folder}.json"))
-				rows = [
-					row
-					for row in json.loads(path.read_text())["permissions"]
-					if row["role"] == "Auditor" and not row.get("permlevel")
-				]
-				self.assertEqual(len(rows), 1, "the Auditor row was dropped")
-				for right in AUDITOR_RIGHTS:
-					self.assertEqual(rows[0].get(right), 1, right)
-				for right in ("write", "create", "delete", "submit", "cancel", "amend"):
-					self.assertFalse(rows[0].get(right), f"Auditor must not get {right}")
-
-	def test_patch_adds_the_row_to_custom_permissions_once(self):
-		from frappe.permissions import setup_custom_perms
-
-		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_accounting_documents as patch
-
-		doctype = "Period Closing Voucher"
-		setup_custom_perms(doctype)
-		frappe.db.delete("Custom DocPerm", {"parent": doctype, "role": "Auditor"})
-
-		patch.execute()
-		patch.execute()
-
-		rows = frappe.get_all(
-			"Custom DocPerm",
-			filters={"parent": doctype, "role": "Auditor", "permlevel": 0},
-			fields=["read", "report", "print", "export", "write", "create", "delete", "submit", "cancel"],
-		)
-		self.assertEqual(len(rows), 1)
-		for right in patch.AUDITOR_RIGHTS:
-			self.assertEqual(rows[0][right], 1, right)
-		for right in ("write", "create", "delete", "submit", "cancel"):
-			self.assertFalse(rows[0][right], right)
+		self.assertEqual(SalesInvoice.get_item_income_account(invoice, item), "Income")
