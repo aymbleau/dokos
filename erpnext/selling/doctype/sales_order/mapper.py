@@ -559,61 +559,12 @@ def make_sales_invoice(
 		)
 
 	def postprocess(source, target):
-		if (frappe.flags.args or {}).get("is_down_payment_invoice"):  # @dokos
-			target.is_down_payment_invoice = True
-			company = frappe.get_cached_doc("Company", target.company)
-
-			dp_percentage = flt(company.default_advance_received_percentage)
-			dp_label = company.default_advance_received_label
-			dp_ratio = dp_percentage / 100.0
-
-			# @dokos: the down payment invoice is the order scaled down to the down payment
-			# percentage (dokos/dokos#773): one line per item tax template of the order, taxed like
-			# the order lines it stands for, and the taxes of the order, so it carries its own VAT.
-			amount_by_item_tax_template = {}
-			for item in source.items:
-				item_tax_template = item.item_tax_template or None
-				amount_by_item_tax_template.setdefault(item_tax_template, 0.0)
-				amount_by_item_tax_template[item_tax_template] += flt(item.amount)
-
-			target.items = []
-			for item_tax_template, amount in amount_by_item_tax_template.items():
-				dp_amount = dp_ratio * amount
-				target.append(
-					"items",
-					{
-						"qty": 1,
-						"uom": company.default_advance_received_uom,
-						"item_name": dp_label,
-						"description": dp_label,
-						"down_payment_rate": dp_percentage,
-						"sales_order": source.name,
-						"income_account": company.default_advance_received_account,
-						"price_list_rate": dp_amount,
-						"rate": dp_amount,
-						"amount": dp_amount,
-						"item_tax_template": item_tax_template,
-					},
-				)
-
-			# @dokos: rates apply to the scaled lines. Amounts that do not depend on them are scaled
-			# here, and must not be computed again from the shipping rule of the order.
-			target.shipping_rule = None
-			for tax in target.taxes:
-				if tax.charge_type == "Actual" or (
-					tax.charge_type == "On Item Quantity" and not tax.included_in_print_rate
-				):
-					tax.charge_type = "Actual"
-					tax.tax_amount = dp_ratio * flt(tax.tax_amount)
-
-			# @dokos: a percentage discount is kept as is, an amount discount is scaled down
-			if not target.additional_discount_percentage and flt(target.discount_amount) > 0:
-				target.discount_amount = flt(target.discount_amount) * dp_ratio
+		from erpnext.accounts.services.advances import set_advances
 
 		set_missing_values(source, target)
 		# Get the advance paid Journal Entries in Sales Invoice Advance
 		if target.get("allocate_advances_automatically"):
-			target.set_advances()
+			set_advances(target)
 
 		make_packing_list(target)
 		set_serial_batch_for_bundle_reservation(
