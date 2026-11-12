@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe import qb
+from frappe.cache_manager import clear_doctype_map
 from frappe.query_builder.functions import Sum
 from frappe.utils import add_days, getdate, nowdate
 from frappe.utils.data import getdate as convert_to_date
@@ -2487,6 +2488,7 @@ class TestAccountsController(ERPNextTestSuite):
 		frappe.new_doc(
 			"Document Naming Rule", document_type="Sales Invoice", prefix="SI-.MM.-.YYYY.-"
 		).insert()
+		self.addCleanup(clear_doctype_map, "Document Naming Rule", "Sales Invoice")
 
 		# @dokos: Sales Invoice is `name_after_submit`, so a draft keeps a throwaway hash name and
 		# the Document Naming Rule only runs at submit (origin ab973deac0d). Every invoice below
