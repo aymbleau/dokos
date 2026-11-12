@@ -75,7 +75,7 @@
  ],
  "icon": "circle-percent",
  "links": [],
- "modified": "2026-08-21 23:11:43.571355",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Item Tax Template",
@@ -164,6 +164,13 @@
   {
    "role": "Stock User",
    "select": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Auditor"
   }
  ],
  "row_format": "Dynamic",

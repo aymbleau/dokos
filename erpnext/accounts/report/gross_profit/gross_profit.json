@@ -9,7 +9,7 @@
  "filters": [],
  "idx": 3,
  "is_standard": "Yes",
- "modified": "2025-01-27 18:40:24.493829",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Gross Profit",
@@ -24,6 +24,9 @@
   },
   {
    "role": "Accounts User"
+  },
+  {
+   "role": "Auditor"
   }
  ]
 }
