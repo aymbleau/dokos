@@ -454,7 +454,7 @@ Stock / product bundle
                                                             -> HERE (TestDokosStockBalanceForPermissionSplit)
 - Batch-Wise Balance History keeps get_date_str on the bundle-ledger cut-off (accepts a date
   object). ft-pr-60673 (upstream #60673) dropped the import while resolving to upstream
-                                                            -> HERE (TestDokosBatchBalanceDateFilter)
+                                                            -> HERE (TestDokosBatchBalanceDateFilter; datetime and end-of-day cutoff)
 - Serial No and Batch Traceability backward trace survives cyclic manufacturing/repack
   chains (path-scoped `visited` set in set_backward_data, commit 538f4454658; upstream
   PR #59706 / MR !12281 pasted upstream's unguarded loop body over it -> RecursionError).
