@@ -5342,7 +5342,7 @@ class TestDeliveryNote(ERPNextTestSuite):
 
 		_columns, data = get_accounting_ledger_preview(dn, frappe._dict(company=company))
 		debit_by_account = {row[1]: row[2] for row in data}
-		self.assertEqual(debit_by_account["Cost of Goods Sold - TCP1"], 500)
+		self.assertEqual(debit_by_account[dn.items[0].expense_account], 500)
 
 	@ERPNextTestSuite.change_settings(
 		"Stock Settings",
