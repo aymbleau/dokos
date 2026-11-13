@@ -1577,11 +1577,6 @@ msgstr "الگویی با دسته مالیاتی {0} از قبل وجود دا�
 msgid "A transaction for customer {0} is blocked by its credit limit. Current outstanding: {1}, credit limit: {2}"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:783
-#, python-brace-format
-msgid "A transaction for customer {0} is blocked by its credit limit. Current outstanding: {1}, credit limit: {2}"
-msgstr ""
-
 #. Description of a DocType
 #: erpnext/setup/doctype/uom/uom.json:7
 msgid "A unit you measure items in, like kg or box."
@@ -5794,10 +5789,6 @@ msgstr "رکورد برای آیتم {0} از قبل وجود دارد"
 msgid "Already set default in pos profile {0} for user {1}, kindly disabled default"
 msgstr "قبلاً پیش‌فرض در نمایه pos {0} برای کاربر {1} تنظیم شده است، لطفاً پیش‌فرض غیرفعال شده است"
 
-#: erpnext/stock/doctype/item/item.js:26
-msgid "Also you can't switch back to FIFO after setting the valuation method to Moving Average for this item."
-msgstr "Мөн энэ зүйлийн үнэлгээний аргыг Хөдөлгөөнт Дундаж болгож тохируулсны дараа та FIFO руу буцаж шилжих боломжгүй."
-
 #: erpnext/stock/report/stock_balance/stock_balance.py:815
 msgid "Alt UOM"
 msgstr "Алт UOM"
@@ -7402,26 +7393,6 @@ msgstr ""
 msgid "Asset Repair {0} marked as Completed"
 msgstr ""
 
-#: erpnext/assets/doctype/asset_repair/asset_repair.py:198
-#, python-brace-format
-msgid "Asset Repair {0} deleted"
-msgstr ""
-
-#: erpnext/assets/doctype/asset_repair/asset_repair.py:197
-#, python-brace-format
-msgid "Asset Repair {0} discarded"
-msgstr ""
-
-#: erpnext/assets/doctype/asset_repair/asset_repair.py:196
-#, python-brace-format
-msgid "Asset Repair {0} marked as Cancelled"
-msgstr ""
-
-#: erpnext/assets/doctype/asset_repair/asset_repair.py:195
-#, python-brace-format
-msgid "Asset Repair {0} marked as Completed"
-msgstr ""
-
 #. Label of a Card Break in the Assets Workspace
 #: erpnext/assets/workspace/assets/assets.json:24
 msgid "Asset Reports"
@@ -7451,10 +7422,6 @@ msgstr "عامل تغییر دارایی"
 #, python-brace-format
 msgid "Asset Shift Factor {0} is set as default currently. Please change it first."
 msgstr "عامل تغییر دارایی {0} در حال حاضر به عنوان پیش‌فرض تنظیم شده است. لطفا ابتدا آن را تغییر دهید."
-
-#: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:71
-msgid "Asset Split"
-msgstr ""
 
 #: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:71
 msgid "Asset Split"
@@ -7502,11 +7469,6 @@ msgstr "تعدیل ارزش دارایی را نمی‌توان قبل از تا
 msgid "Asset Value Adjustment cannot be posted before the last depreciation entry dated {0}"
 msgstr ""
 
-#: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:97
-#, python-brace-format
-msgid "Asset Value Adjustment cannot be posted before the last depreciation entry dated {0}"
-msgstr ""
-
 #. Label of the asset_value_after_depreciation (Currency) field in DocType
 #. 'Sales Invoice Item'
 #: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json:847
@@ -7548,7 +7510,7 @@ msgstr "دارایی ایجاد شد"
 #: erpnext/assets/doctype/asset/asset.py:1658
 #, python-brace-format
 msgid "Asset created after being split from Asset {0}"
-msgstr "Өмчөөс салгасны дараа үүссэн хөрөнгө {0}"
+msgstr "دارایی پس از جدا شدن از دارایی {0} ایجاد شد"
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:205
 #, python-brace-format
@@ -7625,11 +7587,6 @@ msgstr ""
 #, python-brace-format
 msgid "Asset {0} cannot be scrapped, as it is already {1}"
 msgstr "دارایی {0} قابل حذف نیست، زیرا قبلاً {1} است"
-
-#: erpnext/assets/doctype/asset/asset.py:1596
-#, python-brace-format
-msgid "Asset {0} cannot be split, as it is {1}"
-msgstr ""
 
 #: erpnext/assets/doctype/asset/asset.py:1596
 #, python-brace-format
@@ -8378,11 +8335,6 @@ msgstr "در دسترس بودن اسلات ها"
 msgid "Availability slots for {0} cannot overlap: rows {1} and {2}"
 msgstr ""
 
-#: erpnext/crm/doctype/appointment_booking_settings/appointment_booking_settings.py:83
-#, python-brace-format
-msgid "Availability slots for {0} cannot overlap: rows {1} and {2}"
-msgstr ""
-
 #: erpnext/manufacturing/doctype/workstation/workstation.js:513
 #: erpnext/manufacturing/report/production_planning_report/production_planning_report.py:412
 msgid "Available"
@@ -8523,6 +8475,11 @@ msgstr "مقدار موجود {0} است، شما به {1} نیاز دارید"
 #, python-brace-format
 msgid "Available {0}"
 msgstr "موجود {0}"
+
+#. Label of the available_for_use_date (Date) field in DocType 'Asset'
+#: erpnext/assets/doctype/asset/asset.json
+msgid "Available-for-use Date"
+msgstr "تاریخ در دسترس برای استفاده"
 
 #: erpnext/assets/doctype/asset/asset.py:511
 msgid "Available-for-use Date should be after purchase date"
@@ -11637,11 +11594,6 @@ msgstr "لغو"
 msgid "Cancel Asset Repair {0} instead, it cancels this Stock Entry"
 msgstr ""
 
-#: erpnext/stock/doctype/stock_entry/stock_entry.py:861
-#, python-brace-format
-msgid "Cancel Asset Repair {0} instead, it cancels this Stock Entry"
-msgstr ""
-
 #. Label of the cancel_at_period_end (Check) field in DocType 'Subscription'
 #: erpnext/accounts/doctype/subscription/subscription.json:113
 msgid "Cancel At End Of Period"
@@ -11832,11 +11784,6 @@ msgstr "نمی‌توان تراکنش را برای دستور کار تکمی�
 msgid "Cannot change Account Type for {0} after ledger entries exist"
 msgstr ""
 
-#: erpnext/setup/doctype/party_type/party_type.py:28
-#, python-brace-format
-msgid "Cannot change Account Type for {0} after ledger entries exist"
-msgstr ""
-
 #: erpnext/stock/doctype/item/item.py:1107
 msgid "Cannot change Attributes after stock transaction. Make a new Item and transfer stock to the new Item"
 msgstr "پس از تراکنش موجودی نمی‌توان ویژگی ها را تغییر داد. یک آیتم جدید بسازید و موجودی را به آیتم جدید منتقل کنید"
@@ -11849,11 +11796,6 @@ msgstr "Цуваа болон Багц багц байгаа тул {0} зүйл
 #: erpnext/accounts/doctype/accounting_dimension/accounting_dimension.py:83
 msgid "Cannot change Reference Document Type."
 msgstr "نمی‌توان نوع سند مرجع را تغییر داد."
-
-#: erpnext/accounts/doctype/account/account.py:208
-#, python-brace-format
-msgid "Cannot change Report Type of {0} from {1} to {2} because the account or its child accounts have ledger entries."
-msgstr ""
 
 #: erpnext/accounts/doctype/account/account.py:208
 #, python-brace-format
@@ -13523,7 +13465,18 @@ msgstr ""
 
 #: erpnext/accounts/doctype/payment_terms_template/payment_terms_template.py:39
 msgid "Combined invoice portion must equal 100%"
-msgstr "Нэхэмжлэхийн нэгдсэн хэсэг нь 100% -тай тэнцүү байх ёстой"
+msgstr "سهم ترکیبی فاکتور باید 100٪ باشد"
+
+#. Label of the notes_tab (Tab Break) field in DocType 'Opportunity'
+#. Label of the notes_section (Tab Break) field in DocType 'Prospect'
+#. Label of the comment_count (Float) field in DocType 'Video'
+#: erpnext/crm/doctype/opportunity/opportunity.json
+#: erpnext/crm/doctype/prospect/prospect.json
+#: erpnext/templates/pages/task_info.html:86
+#: erpnext/utilities/doctype/video/video.json
+#: erpnext/utilities/report/youtube_interactions/youtube_interactions.py:28
+msgid "Comments"
+msgstr "نظرات"
 
 #: erpnext/public/js/sales_order_proforma.js:347
 msgid "Comma separated email addresses"
@@ -15909,11 +15862,6 @@ msgstr "مرکز هزینه برای مورد با کد مورد {0} به {1} ت
 msgid "Cost Center Allocation {0} for {1} is already valid from {2}"
 msgstr ""
 
-#: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:121
-#, python-brace-format
-msgid "Cost Center Allocation {0} for {1} is already valid from {2}"
-msgstr ""
-
 #. Label of the cost_center_name (Data) field in DocType 'Cost Center'
 #: erpnext/accounts/doctype/cost_center/cost_center.json:34
 msgid "Cost Center Name"
@@ -15964,21 +15912,6 @@ msgstr "مرکز هزینه با تراکنش های موجود را نمی‌ت
 #, python-brace-format
 msgid "Cost Center {0} cannot be used for allocation as it is used as main cost center in other allocation record."
 msgstr "مرکز هزینه {0} را نمی‌توان برای تخصیص استفاده کرد زیرا به عنوان مرکز هزینه اصلی در سایر رکوردهای تخصیص استفاده می‌شود."
-
-#: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:177
-#, python-brace-format
-msgid "Cost Center {0} does not belong to Company {1}"
-msgstr "Зардлын төв {0} нь {1} компанид харьяалагддаггүй"
-
-#: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:181
-#, python-brace-format
-msgid "Cost Center {0} is a group cost center and cannot be used in an allocation"
-msgstr ""
-
-#: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:185
-#, python-brace-format
-msgid "Cost Center {0} is disabled"
-msgstr ""
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:177
 #, python-brace-format
@@ -16206,7 +16139,37 @@ msgstr "{0}-г баталгаажуулах боломжгүй байна: {1}"
 #. Name of a UOM
 #: erpnext/setup/setup_wizard/data/uom_data.json
 msgid "Coulomb"
-msgstr "Кулон"
+msgstr "کولن"
+
+#. Label of the count (Int) field in DocType 'Shipment Parcel'
+#: erpnext/stock/doctype/shipment_parcel/shipment_parcel.json
+msgid "Count"
+msgstr "تعداد"
+
+#. Label of the country (Read Only) field in DocType 'POS Profile'
+#. Label of the country (Link) field in DocType 'Shipping Rule Country'
+#. Label of the country (Link) field in DocType 'Supplier'
+#. Label of the country (Link) field in DocType 'Lead'
+#. Label of the country (Link) field in DocType 'Opportunity'
+#. Label of the country (Link) field in DocType 'Company'
+#. Label of the country (Link) field in DocType 'Global Defaults'
+#. Label of the country (Autocomplete) field in DocType 'Holiday List'
+#. Label of the country (Link) field in DocType 'Manufacturer'
+#. Label of the country (Link) field in DocType 'Price List Country'
+#: erpnext/accounts/doctype/pos_profile/pos_profile.json
+#: erpnext/accounts/doctype/shipping_rule_country/shipping_rule_country.json
+#: erpnext/buying/doctype/supplier/supplier.json
+#: erpnext/crm/doctype/lead/lead.json
+#: erpnext/crm/doctype/opportunity/opportunity.json
+#: erpnext/crm/report/lead_details/lead_details.py:63
+#: erpnext/public/js/utils/contact_address_quick_entry.js:104
+#: erpnext/setup/doctype/company/company.json
+#: erpnext/setup/doctype/global_defaults/global_defaults.json
+#: erpnext/setup/doctype/holiday_list/holiday_list.json
+#: erpnext/stock/doctype/manufacturer/manufacturer.json
+#: erpnext/stock/doctype/price_list_country/price_list_country.json
+msgid "Country"
+msgstr "کشور"
 
 #: erpnext/regional/doctype/import_supplier_invoice/import_supplier_invoice.py:477
 msgid "Country Code in File does not match with country code set up in the system"
@@ -17906,10 +17869,6 @@ msgstr "گروه مشتری: {0} وجود ندارد"
 msgid "Customer Group is mandatory to merge invoices based on Customer Group"
 msgstr ""
 
-#: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py:82
-msgid "Customer Group is mandatory to merge invoices based on Customer Group"
-msgstr ""
-
 #. Label of the customer_groups (Table) field in DocType 'POS Profile'
 #: erpnext/accounts/doctype/pos_profile/pos_profile.json:172
 msgid "Customer Groups"
@@ -18007,10 +17966,6 @@ msgstr "شماره موبایل مشتری"
 #: erpnext/support/doctype/warranty_claim/warranty_claim.json:246
 msgid "Customer Name"
 msgstr "نام مشتری"
-
-#: erpnext/selling/doctype/customer/customer.py:138
-msgid "Customer Name is mandatory"
-msgstr ""
 
 #: erpnext/selling/doctype/customer/customer.py:138
 msgid "Customer Name is mandatory"
@@ -19177,10 +19132,6 @@ msgstr "روزهای اعتبار پیش‌فرض پیش‌فاکتور"
 msgid "Default Quotation Validity Days must be a whole number of days, 0 or more."
 msgstr ""
 
-#: erpnext/crm/doctype/crm_settings/crm_settings.py:43
-msgid "Default Quotation Validity Days must be a whole number of days, 0 or more."
-msgstr ""
-
 #. Label of the default_receivable_account (Link) field in DocType 'Company'
 #: erpnext/setup/doctype/company/company.json:351
 msgid "Default Receivable Account"
@@ -19508,6 +19459,11 @@ msgstr "تاخیر بین توقف های تحویل"
 #: erpnext/accounts/report/payment_period_based_on_invoice_date/payment_period_based_on_invoice_date.py:142
 msgid "Delay in payment (Days)"
 msgstr "تاخیر در پرداخت (بر حسب روز)"
+
+#: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:79
+#: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:80
+msgid "Delayed"
+msgstr "با تاخیر"
 
 #: erpnext/stock/report/delayed_item_report/delayed_item_report.py:169
 #: erpnext/stock/report/delayed_order_report/delayed_order_report.py:90
@@ -21830,12 +21786,6 @@ msgstr "نوع اخطار بدهی"
 msgid "Dunning {0} has already been settled through Dunning {1}."
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_entry/payment_entry.py:257
-#: erpnext/accounts/doctype/payment_entry/payment_entry.py:3129
-#, python-brace-format
-msgid "Dunning {0} has already been settled through Dunning {1}."
-msgstr ""
-
 #: erpnext/accounts/doctype/pos_profile/pos_profile.py:190
 msgid "Duplicate Customer Group"
 msgstr "Давхардсан хэрэглэгчийн бүлэг"
@@ -21931,10 +21881,6 @@ msgstr "پروژه تکراری ایجاد شده است"
 #, python-brace-format
 msgid "Duplicate row {0} with same {1}"
 msgstr "تکرار ردیف {0} با همان {1}"
-
-#: erpnext/accounts/doctype/repost_accounting_ledger/repost_accounting_ledger.py:110
-msgid "Duplicate vouchers found. Remove the duplicate vouchers to continue to repost."
-msgstr "Давхардсан ваучер олдлоо. Дахин нийтлэхийн тулд давхардсан ваучеруудыг устгана уу."
 
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:207
 #, python-brace-format
@@ -23333,6 +23279,10 @@ msgstr "خطا هنگام پردازش حسابداری معوق برای {0}"
 msgid "Error while reposting item valuation"
 msgstr "خطا هنگام ارسال مجدد ارزش‌گذاری آیتم"
 
+#: erpnext/templates/includes/footer/footer_extension.html:29
+msgid "Error: Not a valid id?"
+msgstr "خطا: شناسه معتبر نیست؟"
+
 #: erpnext/assets/doctype/asset_depreciation_schedule/deppreciation_schedule_controller.py:203
 #, python-brace-format
 msgid "Error: This asset already has {0} depreciation periods booked.\n"
@@ -24272,14 +24222,6 @@ msgstr "{0} -с {1} руу чиглэсэн кампанит ажлын имэй
 msgid "Failed to setup defaults for country {0}. Please contact support."
 msgstr "تنظیم پیش‌فرض های کشور {0} انجام نشد. لطفا با پشتیبانی تماس بگیرید."
 
-#: banking/src/components/features/Settings/Rules/RuleList.tsx:116
-msgid "Failed to update auto classify transactions settings"
-msgstr "Гүйлгээний автомат ангиллын тохиргоог шинэчилж чадсангүй"
-
-#: banking/src/components/features/Settings/Rules/RuleList.tsx:177
-msgid "Failed to update rule priorities"
-msgstr "Дүрмийн тэргүүлэх чиглэлийг шинэчилж чадсангүй"
-
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:611
 #, python-brace-format
 msgid "Failed to update subscription status for {0} {1}"
@@ -24640,11 +24582,6 @@ msgstr "جزئیات دفتر مالی"
 #: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.json:155
 msgid "Finance Book Id"
 msgstr "شناسه دفتر مالی"
-
-#: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:121
-#, python-brace-format
-msgid "Finance Book {0} is not set on Asset {1}"
-msgstr ""
 
 #: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:121
 #, python-brace-format
@@ -26256,10 +26193,6 @@ msgstr "GL данс"
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:368
 msgid "GL Balance"
 msgstr "تراز دفتر کل"
-
-#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:388
-msgid "GL Balance (Account Currency)"
-msgstr ""
 
 #: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:388
 msgid "GL Balance (Account Currency)"
@@ -28894,6 +28827,30 @@ msgstr "در جریان"
 msgid "In Production"
 msgstr "در تولید"
 
+#. Option for the 'GL Entry Processing Status' (Select) field in DocType
+#. 'Period Closing Voucher'
+#. Option for the 'Status' (Select) field in DocType 'Email Campaign'
+#. Option for the 'Status' (Select) field in DocType 'BOM Creator'
+#. Option for the 'Status' (Select) field in DocType 'BOM Update Log'
+#. Option for the 'Status' (Select) field in DocType 'Repost Item Valuation'
+#. Option for the 'Tracking Status' (Select) field in DocType 'Shipment'
+#. Option for the 'Status' (Select) field in DocType 'Stock Closing Entry'
+#. Option for the 'Status' (Select) field in DocType 'Call Log'
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:52
+#: erpnext/accounts/doctype/ledger_merge/ledger_merge.js:19
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.js:45
+#: erpnext/accounts/doctype/period_closing_voucher/period_closing_voucher.json
+#: erpnext/crm/doctype/email_campaign/email_campaign.json
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator_list.js:7
+#: erpnext/manufacturing/doctype/bom_update_log/bom_update_log.json
+#: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
+#: erpnext/stock/doctype/shipment/shipment.json
+#: erpnext/stock/doctype/stock_closing_entry/stock_closing_entry.json
+#: erpnext/telephony/doctype/call_log/call_log.json
+msgid "In Progress"
+msgstr "در حال پیش رفت"
+
 #: erpnext/stock/report/available_serial_no/available_serial_no.py:174
 #: erpnext/stock/report/batch_wise_balance_history/batch_wise_balance_history.py:85
 #: erpnext/stock/report/stock_balance/stock_balance.py:718
@@ -29334,10 +29291,6 @@ msgstr "درآمد"
 msgid "Income Account"
 msgstr "حساب درآمد"
 
-#: erpnext/accounts/doctype/dunning_type/dunning_type.py:86
-msgid "Income Account Validation Error"
-msgstr "Орлогын дансны баталгаажуулалтын алдаа"
-
 #: erpnext/accounts/doctype/dunning/dunning.py:109
 msgid "Income Account is required to collect dunning fees or interest."
 msgstr ""
@@ -29565,7 +29518,7 @@ msgstr "افزایش عمر دارایی (ماه)"
 #: erpnext/stock/doctype/item_attribute/item_attribute.json:55
 #: erpnext/stock/doctype/item_variant_attribute/item_variant_attribute.json:68
 msgid "Increment"
-msgstr "Өсөлт"
+msgstr "افزایش"
 
 #: erpnext/controllers/item_variant.py:158
 #, python-brace-format
@@ -29783,6 +29736,16 @@ msgstr "تعداد نصب شده"
 #: erpnext/manufacturing/doctype/bom_creator_item/bom_creator_item.json:318
 msgid "Instruction"
 msgstr "دستورالعمل"
+
+#. Label of the instructions (Text) field in DocType 'Delivery Note'
+#. Label of the instructions (Small Text) field in DocType 'Purchase Receipt'
+#. Label of the instructions (Small Text) field in DocType 'Subcontracting
+#. Receipt'
+#: erpnext/stock/doctype/delivery_note/delivery_note.json
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
+msgid "Instructions"
+msgstr "دستورالعمل ها"
 
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:99
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:489
@@ -30127,10 +30090,6 @@ msgstr "سفارش کلی نامعتبر برای مشتری و آیتم انت�
 msgid "Invalid Cashier"
 msgstr ""
 
-#: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.py:78
-msgid "Invalid Cashier"
-msgstr ""
-
 #: erpnext/quality_management/doctype/quality_procedure/quality_procedure.py:68
 msgid "Invalid Child Procedure"
 msgstr "رویه فرزند نامعتبر"
@@ -30294,14 +30253,6 @@ msgstr ""
 #: erpnext/public/js/controllers/buying.js:437
 msgid "Invalid Part Number"
 msgstr "شماره قطعه نامعتبر است"
-
-#: erpnext/accounts/doctype/payment_request/payment_request.py:168
-msgid "Invalid Party"
-msgstr ""
-
-#: erpnext/accounts/doctype/payment_request/payment_request.py:157
-msgid "Invalid Party Type"
-msgstr ""
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:168
 msgid "Invalid Party"
@@ -30859,11 +30810,6 @@ msgstr "فاکتورها و پرداخت ها واکشی و تخصیص داده 
 msgid "Invoices {0} of this POS session are not in this POS Closing Entry. Create the POS Closing Entry again to include them."
 msgstr ""
 
-#: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:229
-#, python-brace-format
-msgid "Invoices {0} of this POS session are not in this POS Closing Entry. Create the POS Closing Entry again to include them."
-msgstr ""
-
 #. Name of a Workspace
 #. Label of a Desktop Icon
 #. Title of a Workspace Sidebar
@@ -31309,12 +31255,6 @@ msgstr "Худалдан авалтын нэхэмжлэх үүсгэхэд ху
 #. Label of the is_debit_note (Check) field in DocType 'Sales Invoice'
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json:1931
 msgid "Is Rate Adjustment Entry (Debit Note)"
-msgstr ""
-
-#. Label of the is_rate_of_depreciation_entered (Check) field in DocType 'Asset
-#. Finance Book'
-#: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json:114
-msgid "Is Rate of Depreciation Entered"
 msgstr ""
 
 #. Label of the is_rate_of_depreciation_entered (Check) field in DocType 'Asset
@@ -32533,11 +32473,6 @@ msgstr "ردیف مورد {0}: {1} {2} در جدول بالا \"{1}\" وجود �
 msgid "Item Search Index needs SQLite {0} or later. This server has SQLite {1}."
 msgstr ""
 
-#: erpnext/stock/doctype/item/item_search.py:42
-#, python-brace-format
-msgid "Item Search Index needs SQLite {0} or later. This server has SQLite {1}."
-msgstr ""
-
 #. Label of the item_serial_no (Link) field in DocType 'Quality Inspection'
 #: erpnext/stock/doctype/quality_inspection/quality_inspection.json:118
 msgid "Item Serial No"
@@ -32646,16 +32581,6 @@ msgstr "الگوی مالیات آیتم"
 #: erpnext/accounts/doctype/item_tax_template_detail/item_tax_template_detail.json:42
 msgid "Item Tax Template Detail"
 msgstr "جزئیات الگوی مالیات آیتم"
-
-#: erpnext/controllers/taxes_and_totals.py:170
-#, python-brace-format
-msgid "Item Tax Template {0} does not belong to Company {1}"
-msgstr ""
-
-#: erpnext/controllers/taxes_and_totals.py:163
-#, python-brace-format
-msgid "Item Tax Template {0} is disabled"
-msgstr ""
 
 #: erpnext/controllers/taxes_and_totals.py:170
 #, python-brace-format
@@ -34248,31 +34173,6 @@ msgstr ""
 msgid "Lead {0} is disabled. Enable it to create a new {1}."
 msgstr ""
 
-#: erpnext/crm/doctype/prospect/prospect.py:54
-#, python-brace-format
-msgid "Lead {0} is added more than once"
-msgstr ""
-
-#: erpnext/selling/doctype/customer/customer.py:227
-#, python-brace-format
-msgid "Lead {0} is already converted to Customer {1}"
-msgstr ""
-
-#: erpnext/crm/doctype/prospect/prospect.py:64
-#, python-brace-format
-msgid "Lead {0} is already in Prospect {1}"
-msgstr ""
-
-#: erpnext/crm/doctype/prospect/prospect.py:62
-#, python-brace-format
-msgid "Lead {0} is already in another Prospect"
-msgstr ""
-
-#: erpnext/crm/doctype/lead/lead.py:477
-#, python-brace-format
-msgid "Lead {0} is disabled. Enable it to create a new {1}."
-msgstr ""
-
 #. Label of the leads_section (Tab Break) field in DocType 'Prospect'
 #: erpnext/crm/doctype/prospect/prospect.json:116
 msgid "Leads"
@@ -34816,11 +34716,6 @@ msgstr "از دست رفته"
 msgid "Lost On"
 msgstr ""
 
-#. Label of the lost_on (Date) field in DocType 'Opportunity'
-#: erpnext/crm/doctype/opportunity/opportunity.json:195
-msgid "Lost On"
-msgstr ""
-
 #. Name of a report
 #: erpnext/crm/report/lost_opportunity/lost_opportunity.json:18
 msgid "Lost Opportunity"
@@ -34938,14 +34833,6 @@ msgstr "امتیاز وفاداری"
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.json:1024
 msgid "Loyalty Points Redemption"
 msgstr "بازخرید امتیازات وفاداری"
-
-#: erpnext/accounts/doctype/payment_request/payment_request.py:914
-msgid "Loyalty Points can be redeemed in a Payment Request only for Shopping Cart orders"
-msgstr ""
-
-#: erpnext/accounts/doctype/loyalty_program/loyalty_program.py:195
-msgid "Loyalty Points to redeem must be greater than 0."
-msgstr ""
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:914
 msgid "Loyalty Points can be redeemed in a Payment Request only for Shopping Cart orders"
@@ -35388,10 +35275,6 @@ msgstr ""
 #: erpnext/accounts/doctype/accounts_settings/accounts_settings.json:151
 msgid "Make Payment via Journal Entry"
 msgstr "پرداخت را از طریق ثبت دفتر روزنامه انجام دهید"
-
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:130
-msgid "Make Purchase / Work Order"
-msgstr "Худалдан авалт / Ажлын захиалга хийх"
 
 #: erpnext/templates/pages/order.html:29
 msgid "Make Purchase Invoice"
@@ -37200,17 +37083,9 @@ msgstr "فرمول جا افتاده"
 msgid "Missing Invoices"
 msgstr ""
 
-#: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:231
-msgid "Missing Invoices"
-msgstr ""
-
 #: erpnext/stock/doctype/stock_entry/stock_entry.py:1761
 msgid "Missing Item"
 msgstr "آیتم جا افتاده"
-
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1370
-msgid "Missing POS Fields"
-msgstr ""
 
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1370
 msgid "Missing POS Fields"
@@ -37255,7 +37130,57 @@ msgstr "مقدار از دست رفته"
 #: erpnext/accounts/doctype/pricing_rule/pricing_rule.json:175
 #: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.json:101
 msgid "Mixed Conditions"
-msgstr "Холимог нөхцөл байдал"
+msgstr "شرایط مختلط"
+
+#. Label of the cell_number (Data) field in DocType 'Employee'
+#: erpnext/crm/report/lead_details/lead_details.py:42
+#: erpnext/setup/doctype/employee/employee.json
+msgid "Mobile"
+msgstr "تلفن همراه"
+
+#. Label of the contact_mobile (Small Text) field in DocType 'Dunning'
+#. Label of the contact_mobile (Data) field in DocType 'POS Invoice'
+#. Label of the contact_mobile (Small Text) field in DocType 'Purchase Invoice'
+#. Label of the contact_mobile (Small Text) field in DocType 'Sales Invoice'
+#. Label of the mobile_no (Read Only) field in DocType 'Supplier'
+#. Label of the contact_mobile (Small Text) field in DocType 'Supplier
+#. Quotation'
+#. Label of the mobile_no (Data) field in DocType 'Lead'
+#. Label of the mobile_no (Data) field in DocType 'Prospect Lead'
+#. Label of the contact_mobile (Data) field in DocType 'Maintenance Schedule'
+#. Label of the contact_mobile (Data) field in DocType 'Maintenance Visit'
+#. Label of the mobile_no (Read Only) field in DocType 'Customer'
+#. Label of the contact_mobile (Small Text) field in DocType 'Installation
+#. Note'
+#. Label of the contact_mobile (Small Text) field in DocType 'Quotation'
+#. Label of the contact_mobile (Small Text) field in DocType 'Sales Order'
+#. Label of the contact_mobile (Small Text) field in DocType 'Delivery Note'
+#. Label of the contact_mobile (Small Text) field in DocType 'Purchase Receipt'
+#. Label of the mobile_no (Data) field in DocType 'Warehouse'
+#. Label of the contact_mobile (Small Text) field in DocType 'Subcontracting
+#. Receipt'
+#. Label of the contact_mobile (Data) field in DocType 'Warranty Claim'
+#: erpnext/accounts/doctype/dunning/dunning.json
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.json
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
+#: erpnext/buying/doctype/supplier/supplier.json
+#: erpnext/buying/doctype/supplier_quotation/supplier_quotation.json
+#: erpnext/crm/doctype/lead/lead.json
+#: erpnext/crm/doctype/prospect_lead/prospect_lead.json
+#: erpnext/maintenance/doctype/maintenance_schedule/maintenance_schedule.json
+#: erpnext/maintenance/doctype/maintenance_visit/maintenance_visit.json
+#: erpnext/selling/doctype/customer/customer.json
+#: erpnext/selling/doctype/installation_note/installation_note.json
+#: erpnext/selling/doctype/quotation/quotation.json
+#: erpnext/selling/doctype/sales_order/sales_order.json
+#: erpnext/stock/doctype/delivery_note/delivery_note.json
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt.json
+#: erpnext/stock/doctype/warehouse/warehouse.json
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt.json
+#: erpnext/support/doctype/warranty_claim/warranty_claim.json
+msgid "Mobile No"
+msgstr "شماره موبایل"
 
 #: erpnext/accounts/report/item_wise_purchase_register/item_wise_purchase_register.py:195
 #: erpnext/accounts/report/item_wise_sales_register/item_wise_sales_register.py:256
@@ -38232,15 +38157,6 @@ msgstr "وزن خالص UOM"
 msgid "Net change from Asset Value Adjustments"
 msgstr ""
 
-#. Description of the 'Value Adjustment Amount' (Currency) field in DocType
-#. 'Asset'
-#. Description of the 'Value Adjustment Amount' (Currency) field in DocType
-#. 'Asset Finance Book'
-#: erpnext/assets/doctype/asset/asset.json:490
-#: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json:92
-msgid "Net change from Asset Value Adjustments"
-msgstr ""
-
 #: erpnext/controllers/accounts_controller.py:1958
 msgid "Net total calculation precision loss"
 msgstr "خالص از دست دادن دقت محاسبه کل"
@@ -38258,14 +38174,6 @@ msgstr "ارزش دارایی جدید"
 #: erpnext/assets/dashboard_fixtures.py:164
 msgid "New Assets (This Year)"
 msgstr "دارایی های جدید (این سال)"
-
-#: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:104
-msgid "New Asset Value cannot be negative"
-msgstr ""
-
-#: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:141
-msgid "New Asset Value is the same as the current asset value"
-msgstr ""
 
 #: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:104
 msgid "New Asset Value cannot be negative"
@@ -39237,6 +39145,17 @@ msgstr "Хэвийн тэнцвэр"
 msgid "Nos"
 msgstr "عدد"
 
+#: erpnext/accounts/doctype/mode_of_payment/mode_of_payment.py:66
+#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:262
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:529
+#: erpnext/assets/doctype/asset/asset.js:616
+#: erpnext/assets/doctype/asset/asset.js:631
+#: erpnext/controllers/buying_controller.py:202
+#: erpnext/selling/doctype/product_bundle/product_bundle.py:72
+#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.py:72
+msgid "Not Allowed"
+msgstr "مجاز نیست"
+
 #: erpnext/stock/valuation_adjustment.py:434
 msgid "Not Allowed Purpose"
 msgstr ""
@@ -39758,6 +39677,10 @@ msgstr "مرجع پیشین"
 msgid "Oldest Of Invoice Or Advance"
 msgstr ""
 
+#: erpnext/setup/default_energy_point_rules.py:12
+msgid "On Converting Opportunity"
+msgstr "در مورد تبدیل فرصت"
+
 #: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.py:1070
 msgid "On Hand"
 msgstr "Гар дээр"
@@ -39949,10 +39872,6 @@ msgstr ""
 msgid "Only a POS Closing Entry with status Failed can be retried"
 msgstr ""
 
-#: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:257
-msgid "Only a POS Closing Entry with status Failed can be retried"
-msgstr ""
-
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:1371
 msgid "Only a submitted Delivery Note can be closed or reopened"
 msgstr ""
@@ -40086,6 +40005,54 @@ msgstr ""
 #, python-brace-format
 msgid "Only {0} are supported"
 msgstr "فقط {0} پشتیبانی می‌شود"
+
+#. Option for the 'Status' (Select) field in DocType 'POS Opening Entry'
+#. Option for the 'Status' (Select) field in DocType 'Appointment'
+#. Option for the 'Status' (Select) field in DocType 'Lead'
+#. Option for the 'Status' (Select) field in DocType 'Opportunity'
+#. Option for the 'Status' (Select) field in DocType 'Job Card'
+#. Option for the 'Status' (Select) field in DocType 'Project'
+#. Option for the 'Status' (Select) field in DocType 'Task'
+#. Option for the 'Status' (Select) field in DocType 'Non Conformance'
+#. Option for the 'Status' (Select) field in DocType 'Quality Action'
+#. Option for the 'Status' (Select) field in DocType 'Quality Action
+#. Resolution'
+#. Option for the 'Status' (Select) field in DocType 'Quality Meeting'
+#. Option for the 'Status' (Select) field in DocType 'Quality Review'
+#. Option for the 'Status' (Select) field in DocType 'Quality Review Objective'
+#. Option for the 'Status' (Select) field in DocType 'Quotation'
+#. Option for the 'Status' (Select) field in DocType 'Pick List'
+#. Option for the 'Status' (Select) field in DocType 'Subcontracting Order'
+#. Option for the 'Status' (Select) field in DocType 'Issue'
+#. Option for the 'Status' (Select) field in DocType 'Warranty Claim'
+#: erpnext/accounts/doctype/pos_opening_entry/pos_opening_entry.json
+#: erpnext/crm/doctype/appointment/appointment.json
+#: erpnext/crm/doctype/lead/lead.json
+#: erpnext/crm/doctype/opportunity/opportunity.json
+#: erpnext/crm/report/lead_details/lead_details.js:34
+#: erpnext/manufacturing/doctype/job_card/job_card.json
+#: erpnext/manufacturing/report/job_card_summary/job_card_summary.py:92
+#: erpnext/projects/doctype/project/project.json
+#: erpnext/projects/doctype/task/task.json
+#: erpnext/quality_management/doctype/non_conformance/non_conformance.json
+#: erpnext/quality_management/doctype/quality_action/quality_action.json
+#: erpnext/quality_management/doctype/quality_action_resolution/quality_action_resolution.json
+#: erpnext/quality_management/doctype/quality_meeting/quality_meeting.json
+#: erpnext/quality_management/doctype/quality_meeting/quality_meeting_list.js:5
+#: erpnext/quality_management/doctype/quality_review/quality_review.json
+#: erpnext/quality_management/doctype/quality_review_objective/quality_review_objective.json
+#: erpnext/selling/doctype/quotation/quotation.json
+#: erpnext/selling/doctype/quotation/quotation_list.js:30
+#: erpnext/stock/doctype/pick_list/pick_list.json
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order.json
+#: erpnext/support/doctype/issue/issue.json
+#: erpnext/support/doctype/warranty_claim/warranty_claim.json
+#: erpnext/support/report/issue_analytics/issue_analytics.js:55
+#: erpnext/support/report/issue_summary/issue_summary.js:42
+#: erpnext/support/report/issue_summary/issue_summary.py:360
+#: erpnext/templates/pages/task_info.html:72
+msgid "Open"
+msgstr "باز"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:2356
 #, python-brace-format
@@ -40410,11 +40377,6 @@ msgstr "استهلاک انباشته افتتاحیه"
 #: erpnext/assets/doctype/asset/asset.py:479
 msgid "Opening Accumulated Depreciation must be less than or equal to {0}"
 msgstr "استهلاک انباشته افتتاحیه باید کمتر یا مساوی با {0} باشد."
-
-#: erpnext/assets/doctype/asset/asset.py:521
-#, python-brace-format
-msgid "Opening Accumulated Depreciation must be less than or equal to {0}"
-msgstr ""
 
 #: erpnext/assets/doctype/asset/asset.py:521
 #, python-brace-format
@@ -40896,11 +40858,6 @@ msgstr "فرصت از"
 msgid "Opportunity From must be one of {0}"
 msgstr ""
 
-#: erpnext/crm/doctype/opportunity/opportunity.py:206
-#, python-brace-format
-msgid "Opportunity From must be one of {0}"
-msgstr ""
-
 #. Name of a DocType
 #. Label of the enq_det (Text) field in DocType 'Quotation'
 #: erpnext/crm/doctype/opportunity_item/opportunity_item.json:171
@@ -40971,11 +40928,6 @@ msgstr "ارزش فرصت"
 #, python-brace-format
 msgid "Opportunity {0} created"
 msgstr "فرصت {0} ایجاد شد"
-
-#: erpnext/crm/doctype/opportunity/opportunity.py:693
-#, python-brace-format
-msgid "Opportunity {0} is already for a Customer"
-msgstr ""
 
 #: erpnext/crm/doctype/opportunity/opportunity.py:693
 #, python-brace-format
@@ -41646,10 +41598,6 @@ msgstr "همپوشانی در امتیازدهی بین {0} و {1}"
 msgid "Overlapping Slabs"
 msgstr ""
 
-#: erpnext/accounts/doctype/promotional_scheme/promotional_scheme.py:186
-msgid "Overlapping Slabs"
-msgstr ""
-
 #: erpnext/accounts/doctype/shipping_rule/shipping_rule.py:225
 msgid "Overlapping conditions found between:"
 msgstr "شرایط همپوشانی یافت شده بین:"
@@ -41876,10 +41824,6 @@ msgstr ""
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json:48
 msgid "POS Invoices"
 msgstr "فاکتورهای POS"
-
-#: erpnext/accounts/doctype/pos_closing_entry/pos_closing_entry.py:86
-msgid "POS Invoices can't be added when Sales Invoice is enabled"
-msgstr "Борлуулалтын нэхэмжлэхийг идэвхжүүлсэн үед POS нэхэмжлэхийг нэмэх боломжгүй"
 
 #: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.py:757
 msgid "POS Invoices will be consolidated in a background process"
@@ -43129,11 +43073,6 @@ msgstr "نوع طرف اجباری است"
 msgid "Party Type {0} is not valid for {1} {2}"
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_request/payment_request.py:152
-#, python-brace-format
-msgid "Party Type {0} is not valid for {1} {2}"
-msgstr ""
-
 #. Label of the party_user (Link) field in DocType 'Contract'
 #: erpnext/crm/doctype/contract/contract.json:78
 msgid "Party User"
@@ -43497,10 +43436,6 @@ msgstr "تراز دفتر پرداخت"
 msgid "Payment Ledger Balance (Account Currency)"
 msgstr ""
 
-#: erpnext/accounts/report/general_and_payment_ledger_comparison/general_and_payment_ledger_comparison.py:398
-msgid "Payment Ledger Balance (Account Currency)"
-msgstr ""
-
 #. Name of a DocType
 #: erpnext/accounts/doctype/payment_ledger_entry/payment_ledger_entry.json:172
 msgid "Payment Ledger Entry"
@@ -43789,18 +43724,6 @@ msgstr ""
 msgid "Payment Term Discounts Calculated"
 msgstr ""
 
-#. Label of the payment_term_discount (Currency) field in DocType 'Payment
-#. Entry Reference'
-#: erpnext/accounts/doctype/payment_entry_reference/payment_entry_reference.json:180
-msgid "Payment Term Discount"
-msgstr ""
-
-#. Label of the payment_term_discounts_calculated (Check) field in DocType
-#. 'Payment Entry'
-#: erpnext/accounts/doctype/payment_entry/payment_entry.json:785
-msgid "Payment Term Discounts Calculated"
-msgstr ""
-
 #. Label of the payment_term_name (Data) field in DocType 'Payment Term'
 #: erpnext/accounts/doctype/payment_term/payment_term.json:34
 msgid "Payment Term Name"
@@ -43917,10 +43840,6 @@ msgstr "پرداخت در مقابل {0} {1} نمی‌تواند بیشتر از
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:840
 msgid "Payment amount cannot be less than or equal to 0"
 msgstr "مبلغ پرداختی نمی‌تواند کمتر یا مساوی 0 باشد"
-
-#: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:861
-msgid "Payment amount must be greater than 0."
-msgstr ""
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:861
 msgid "Payment amount must be greater than 0."
@@ -45940,6 +45859,10 @@ msgstr "لطفا نوع سند معتبر را انتخاب کنید."
 msgid "Please select weekly off day"
 msgstr "لطفاً روز تعطیل هفتگی را انتخاب کنید"
 
+#: erpnext/public/js/utils.js:1019
+msgid "Please select {0}"
+msgstr "لطفاً {0} را انتخاب کنید"
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js:1236
 #: erpnext/accounts/doctype/payment_reconciliation/payment_reconciliation.py:647
 #, python-brace-format
@@ -46315,9 +46238,9 @@ msgstr "لطفاً از/به محدوده را مشخص کنید"
 msgid "Please try again in an hour."
 msgstr "Нэг цагийн дараа дахин оролдоно уу."
 
-#: erpnext/manufacturing/report/material_requirements_planning_report/material_requirements_planning_report.js:139
-msgid "Please uncheck 'Show in Bucket View' to create Orders"
-msgstr "Захиалга үүсгэхийн тулд 'Хувингийн харагдацаар харуулах' сонголтыг арилгана уу"
+#: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.py:207
+msgid "Please try again in an hour."
+msgstr "لطفا یک ساعت دیگر دوباره امتحان کنید."
 
 #. Label of a Card Break in the Selling Workspace
 #. Label of a shortcut in the Selling Workspace
@@ -47485,6 +47408,37 @@ msgstr "تنظیمات چاپ"
 msgid "Priorities"
 msgstr "اولویت های"
 
+#. Label of the priority (Select) field in DocType 'Pricing Rule'
+#. Label of the priority_section (Section Break) field in DocType 'Pricing
+#. Rule'
+#. Label of the priority (Select) field in DocType 'Promotional Scheme Price
+#. Discount'
+#. Label of the priority (Select) field in DocType 'Promotional Scheme Product
+#. Discount'
+#. Label of the priority (Int) field in DocType 'Tax Rule'
+#. Label of the priority (Select) field in DocType 'Project'
+#. Label of the priority (Select) field in DocType 'Task'
+#. Label of the priority (Int) field in DocType 'Putaway Rule'
+#. Label of the priority (Link) field in DocType 'Issue'
+#. Label of the priority (Link) field in DocType 'Service Level Priority'
+#: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
+#: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:191
+#: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:199
+#: erpnext/accounts/doctype/promotional_scheme_price_discount/promotional_scheme_price_discount.json
+#: erpnext/accounts/doctype/promotional_scheme_product_discount/promotional_scheme_product_discount.json
+#: erpnext/accounts/doctype/tax_rule/tax_rule.json
+#: erpnext/projects/doctype/project/project.json
+#: erpnext/projects/doctype/task/task.json
+#: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.js:18
+#: erpnext/projects/report/delayed_tasks_summary/delayed_tasks_summary.py:93
+#: erpnext/projects/report/project_summary/project_summary.js:36
+#: erpnext/stock/doctype/putaway_rule/putaway_rule.json
+#: erpnext/support/doctype/issue/issue.json
+#: erpnext/support/doctype/service_level_priority/service_level_priority.json
+#: erpnext/templates/pages/task_info.html:54
+msgid "Priority"
+msgstr "اولویت"
+
 #: erpnext/stock/doctype/putaway_rule/putaway_rule.py:65
 msgid "Priority cannot be lesser than 1."
 msgstr "اولویت نمی‌تواند کمتر از 1 باشد."
@@ -48535,18 +48489,6 @@ msgstr "مالک مشتری بالقوه"
 #, python-brace-format
 msgid "Prospect {0} already exists"
 msgstr "مشتری بالقوه {0} از قبل وجود دارد"
-
-#: erpnext/crm/doctype/prospect/prospect.py:151
-#: erpnext/selling/doctype/customer/customer.py:483
-#, python-brace-format
-msgid "Prospect {0} is already converted to Customer {1}"
-msgstr ""
-
-#: erpnext/crm/doctype/prospect/prospect.py:149
-#: erpnext/selling/doctype/customer/customer.py:481
-#, python-brace-format
-msgid "Prospect {0} is already converted to a Customer"
-msgstr ""
 
 #: erpnext/crm/doctype/prospect/prospect.py:151
 #: erpnext/selling/doctype/customer/customer.py:483
@@ -51337,6 +51279,10 @@ msgstr "دلیل ترک"
 msgid "Reason for hold:"
 msgstr "دلیل منتظر گذاشتن:"
 
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.js:157
+msgid "Rebuild Tree"
+msgstr "درخت را بازسازی کنید"
+
 #: erpnext/assets/doctype/asset_maintenance_team/asset_maintenance_team.py:78
 #, python-brace-format
 msgid "Reassign the maintenance tasks of {0} before removing them from the team."
@@ -51958,10 +51904,93 @@ msgstr "Лавлах огноо"
 msgid "Ref."
 msgstr "Лавлагаа"
 
-#: banking/src/components/features/BankReconciliation/BankReconciliationStatement.tsx:155
-#: banking/src/components/features/BankReconciliation/BankTransactionList.tsx:82
-msgid "Reference #"
-msgstr "Лавлах дугаар"
+#. Label of the reference (Section Break) field in DocType 'Journal Entry'
+#. Label of the reference (Section Break) field in DocType 'Journal Entry
+#. Account'
+#. Label of the section_break_14 (Section Break) field in DocType 'Payment
+#. Entry'
+#. Label of the reference_section (Section Break) field in DocType 'Pricing
+#. Rule'
+#. Label of the reference (Section Break) field in DocType 'Purchase Invoice
+#. Item'
+#. Group in Sales Invoice's connections
+#. Label of the section_break_11 (Section Break) field in DocType 'Sales
+#. Invoice Timesheet'
+#. Label of the reference (Section Break) field in DocType 'Asset Movement'
+#. Label of the sec_ref (Section Break) field in DocType 'Supplier Scorecard
+#. Period'
+#. Label of the reference (Section Break) field in DocType 'Maintenance
+#. Schedule Item'
+#. Label of the reference_section (Section Break) field in DocType 'BOM'
+#. Label of the section_break_8 (Section Break) field in DocType 'Material
+#. Request Plan Item'
+#. Label of the reference_section (Section Break) field in DocType 'Production
+#. Plan Item'
+#. Label of the work_order_details_section (Section Break) field in DocType
+#. 'Production Plan Sub Assembly Item'
+#. Label of the reference (Data) field in DocType 'Item Price'
+#. Label of the reference (Section Break) field in DocType 'Material Request'
+#. Label of the column_break_15 (Section Break) field in DocType 'Pick List
+#. Item'
+#. Label of the tab_break_12 (Tab Break) field in DocType 'Serial and Batch
+#. Bundle'
+#. Label of the reference_section (Section Break) field in DocType 'Stock Entry
+#. Detail'
+#. Label of the reference_section (Section Break) field in DocType
+#. 'Subcontracting Order Item'
+#. Label of the section_break_kphn (Section Break) field in DocType
+#. 'Subcontracting Order Service Item'
+#. Label of the additional_info (Section Break) field in DocType 'Issue'
+#. Label of the section_break_19 (Section Break) field in DocType 'Call Log'
+#: erpnext/accounts/doctype/invoice_discounting/invoice_discounting_dashboard.py:9
+#: erpnext/accounts/doctype/journal_entry/journal_entry.json
+#: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json
+#: erpnext/accounts/doctype/payment_entry/payment_entry.json
+#: erpnext/accounts/doctype/pricing_rule/pricing_rule.json
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts.html:37
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:155
+#: erpnext/accounts/doctype/process_statement_of_accounts/process_statement_of_accounts_accounts_receivable.html:158
+#: erpnext/accounts/doctype/promotional_scheme/promotional_scheme_dashboard.py:7
+#: erpnext/accounts/doctype/purchase_invoice/purchase_invoice_dashboard.py:22
+#: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice.json
+#: erpnext/accounts/doctype/sales_invoice/sales_invoice_dashboard.py:34
+#: erpnext/accounts/doctype/sales_invoice_timesheet/sales_invoice_timesheet.json
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:136
+#: erpnext/accounts/report/accounts_receivable/accounts_receivable.html:139
+#: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:12
+#: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.html:25
+#: erpnext/accounts/report/bank_reconciliation_statement/bank_reconciliation_statement.py:96
+#: erpnext/assets/doctype/asset_movement/asset_movement.json
+#: erpnext/buying/doctype/purchase_order/purchase_order_dashboard.py:26
+#: erpnext/buying/doctype/supplier_quotation/supplier_quotation_dashboard.py:15
+#: erpnext/buying/doctype/supplier_scorecard_period/supplier_scorecard_period.json
+#: erpnext/maintenance/doctype/maintenance_schedule_item/maintenance_schedule_item.json
+#: erpnext/manufacturing/doctype/bom/bom.json
+#: erpnext/manufacturing/doctype/job_card/job_card_dashboard.py:11
+#: erpnext/manufacturing/doctype/material_request_plan_item/material_request_plan_item.json
+#: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json
+#: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json
+#: erpnext/manufacturing/doctype/work_order/work_order_dashboard.py:13
+#: erpnext/selling/doctype/sales_order/sales_order_dashboard.py:29
+#: erpnext/setup/setup_wizard/data/marketing_source.txt:2
+#: erpnext/stock/doctype/delivery_note/delivery_note_dashboard.py:23
+#: erpnext/stock/doctype/item_price/item_price.json
+#: erpnext/stock/doctype/material_request/material_request.json
+#: erpnext/stock/doctype/material_request/material_request_dashboard.py:14
+#: erpnext/stock/doctype/pick_list_item/pick_list_item.json
+#: erpnext/stock/doctype/purchase_receipt/purchase_receipt_dashboard.py:27
+#: erpnext/stock/doctype/serial_and_batch_bundle/serial_and_batch_bundle.json
+#: erpnext/stock/doctype/stock_entry/stock_entry_dashboard.py:18
+#: erpnext/stock/doctype/stock_entry_detail/stock_entry_detail.json
+#: erpnext/subcontracting/doctype/subcontracting_order/subcontracting_order_dashboard.py:7
+#: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
+#: erpnext/subcontracting/doctype/subcontracting_order_service_item/subcontracting_order_service_item.json
+#: erpnext/subcontracting/doctype/subcontracting_receipt/subcontracting_receipt_dashboard.py:18
+#: erpnext/support/doctype/issue/issue.json
+#: erpnext/telephony/doctype/call_log/call_log.json
+msgid "Reference"
+msgstr "ارجاع"
 
 #: erpnext/accounts/doctype/journal_entry/journal_entry.py:1075
 #, python-brace-format
@@ -51982,6 +52011,10 @@ msgstr "جزئیات مرجع"
 #: erpnext/accounts/doctype/journal_entry_account/journal_entry_account.json:268
 msgid "Reference Detail No"
 msgstr "شماره جزئیات مرجع"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js:1671
+msgid "Reference DocType"
+msgstr "DocType مرجع"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:794
 #, python-brace-format
@@ -52185,6 +52218,32 @@ msgstr "شماره مرجع فاکتور از سیستم قبلی"
 #, python-brace-format
 msgid "Reference: {0}, Item Code: {1} and Customer: {2}"
 msgstr "مرجع: {0}، کد مورد: {1} و مشتری: {2}"
+
+#. Label of the edit_references (Section Break) field in DocType 'POS Invoice
+#. Item'
+#. Label of the references_section (Section Break) field in DocType 'POS
+#. Invoice Merge Log'
+#. Label of the edit_references (Section Break) field in DocType 'Sales Invoice
+#. Item'
+#. Label of the references_section (Section Break) field in DocType 'Purchase
+#. Order Item'
+#. Label of the sb_references (Section Break) field in DocType 'Contract'
+#. Label of the references_section (Section Break) field in DocType
+#. 'Subcontracting Order Item'
+#: erpnext/accounts/doctype/fiscal_year/fiscal_year_dashboard.py:9
+#: erpnext/accounts/doctype/pos_invoice_item/pos_invoice_item.json
+#: erpnext/accounts/doctype/pos_invoice_merge_log/pos_invoice_merge_log.json
+#: erpnext/accounts/doctype/purchase_taxes_and_charges_template/purchase_taxes_and_charges_template_dashboard.py:15
+#: erpnext/accounts/doctype/sales_invoice_item/sales_invoice_item.json
+#: erpnext/accounts/doctype/sales_taxes_and_charges_template/sales_taxes_and_charges_template_dashboard.py:14
+#: erpnext/accounts/doctype/share_type/share_type_dashboard.py:7
+#: erpnext/accounts/doctype/subscription_plan/subscription_plan_dashboard.py:8
+#: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
+#: erpnext/crm/doctype/contract/contract.json
+#: erpnext/projects/doctype/timesheet/timesheet_dashboard.py:7
+#: erpnext/subcontracting/doctype/subcontracting_order_item/subcontracting_order_item.json
+msgid "References"
+msgstr "منابع"
 
 #: erpnext/stock/doctype/delivery_note/delivery_note.py:423
 msgid "References to Sales Invoices are Incomplete"
@@ -52615,6 +52674,10 @@ msgstr "Засварын худалдан авалтын нэхэмжлэх"
 #: erpnext/assets/doctype/asset_repair/asset_repair.json:83
 msgid "Repair Status"
 msgstr "وضعیت تعمیر"
+
+#: erpnext/assets/doctype/asset_repair/asset_repair.py:90
+msgid "Repair cost cannot be greater than purchase invoice base net total"
+msgstr ""
 
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:40
 msgid "Repeat Customer Revenue"
@@ -54367,11 +54430,6 @@ msgstr "مسیر"
 msgid "Route {0} is already used by another Sales Partner. Please choose another route."
 msgstr ""
 
-#: erpnext/setup/doctype/sales_partner/sales_partner.py:74
-#, python-brace-format
-msgid "Route {0} is already used by another Sales Partner. Please choose another route."
-msgstr ""
-
 #. Label of the routing (Link) field in DocType 'BOM'
 #. Label of the routing (Link) field in DocType 'BOM Creator'
 #. Name of a DocType
@@ -54583,11 +54641,6 @@ msgstr "ردیف #{0}: مبلغ باید یک عدد مثبت باشد"
 msgid "Row #{0}: Asset {1} cannot be sold before its last depreciation entry dated {2}"
 msgstr ""
 
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:487
-#, python-brace-format
-msgid "Row #{0}: Asset {1} cannot be sold before its last depreciation entry dated {2}"
-msgstr ""
-
 #: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:465
 #, python-brace-format
 msgid "Row #{0}: Asset {1} cannot be sold, it is already {2}"
@@ -54729,11 +54782,6 @@ msgstr "ردیف #{0}: آیتم فرزند نباید یک باندل محصول
 msgid "Row #{0}: Commission Rate must be between 0 and 100"
 msgstr ""
 
-#: erpnext/controllers/selling_controller.py:356
-#, python-brace-format
-msgid "Row #{0}: Commission Rate must be between 0 and 100"
-msgstr ""
-
 #: erpnext/manufacturing/doctype/workstation_operating_component/workstation_operating_component.py:35
 #, python-brace-format
 msgid "Row #{0}: Company {1} already has an expense account"
@@ -54773,11 +54821,6 @@ msgstr "ردیف #{0}: دارایی مصرف شده {1} نمی‌تواند {2} 
 #, python-brace-format
 msgid "Row #{0}: Consumed Asset {1} does not belong to company {2}"
 msgstr "ردیف #{0}: دارایی مصرف شده {1} به شرکت {2} تعلق ندارد"
-
-#: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:309
-#, python-brace-format
-msgid "Row #{0}: Consumed Asset {1} is added more than once"
-msgstr ""
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:309
 #, python-brace-format
@@ -54967,11 +55010,6 @@ msgstr ""
 #, python-brace-format
 msgid "Row #{0}: Duplicate entry in References {1} {2}"
 msgstr "ردیف #{0}: ورودی تکراری در منابع {1} {2}"
-
-#: erpnext/setup/doctype/sales_partner/sales_partner.py:83
-#, python-brace-format
-msgid "Row #{0}: Either Target Qty or Target Amount is mandatory"
-msgstr ""
 
 #: erpnext/setup/doctype/sales_partner/sales_partner.py:83
 #, python-brace-format
@@ -56005,15 +56043,14 @@ msgstr "ردیف #{}: {} {} به شرکت {} تعلق ندارد. لطفاً {} 
 msgid "Row No {0}: Warehouse is required. Please set a Default Warehouse for Item {1} and Company {2}"
 msgstr "ردیف شماره {0}: انبار مورد نیاز است. لطفاً یک انبار پیش‌فرض برای مورد {1} و شرکت {2} تنظیم کنید"
 
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:515
+msgid "Row Number"
+msgstr "شماره ردیف"
+
 #: erpnext/manufacturing/doctype/job_card/job_card.py:957
 #, python-brace-format
 msgid "Row {0} : Operation is required against the raw material item {1}"
 msgstr "ردیف {0} : عملیات در برابر ماده خام {1} مورد نیاز است"
-
-#: erpnext/selling/doctype/sales_order/sales_order.py:1062
-#, python-brace-format
-msgid "Row {0} does not belong to this Sales Order"
-msgstr ""
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:1062
 #, python-brace-format
@@ -56438,11 +56475,6 @@ msgstr "ردیف {0}: لطفاً کد صحیح را در حالت پرداخت {
 msgid "Row {0}: Pricing Rule {1} no longer applies to item {2} and has been removed"
 msgstr ""
 
-#: erpnext/accounts/doctype/pricing_rule/pricing_rule.py:684
-#, python-brace-format
-msgid "Row {0}: Pricing Rule {1} no longer applies to item {2} and has been removed"
-msgstr ""
-
 #: erpnext/projects/doctype/timesheet_detail/timesheet_detail.py:112
 #, python-brace-format
 msgid "Row {0}: Project must be same as the one set in the Timesheet: {1}."
@@ -56645,16 +56677,6 @@ msgstr ""
 msgid "Row {0}: {1} is not a valid Party Type"
 msgstr ""
 
-#: erpnext/controllers/accounts_controller.py:3880
-#, python-brace-format
-msgid "Row {0}: {1} cannot be {2} when {3} is {4}"
-msgstr ""
-
-#: erpnext/accounts/doctype/journal_entry/journal_entry.py:630
-#, python-brace-format
-msgid "Row {0}: {1} is not a valid Party Type"
-msgstr ""
-
 #: erpnext/assets/doctype/asset_category/asset_category.py:66
 #, python-brace-format
 msgid "Row {0}: {1} must be greater than 0"
@@ -56807,6 +56829,18 @@ msgstr "Шинэ гүйлгээнүүд дээр ажиллах"
 #: erpnext/manufacturing/doctype/workstation/workstation.json:99
 msgid "Run parallel job cards in a workstation"
 msgstr "اجرای موازی کارت کارها در یک ایستگاه کاری"
+
+#. Option for the 'Status' (Select) field in DocType 'Process Payment
+#. Reconciliation'
+#. Option for the 'Status' (Select) field in DocType 'Process Payment
+#. Reconciliation Log'
+#. Option for the 'Status' (Select) field in DocType 'Transaction Deletion
+#. Record'
+#: erpnext/accounts/doctype/process_payment_reconciliation/process_payment_reconciliation.json
+#: erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json
+#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json
+msgid "Running"
+msgstr "در حال اجرا"
 
 #: erpnext/selling/report/pending_so_items_for_purchase_request/pending_so_items_for_purchase_request.py:33
 msgid "S.O. No."
@@ -57442,11 +57476,6 @@ msgstr "سفارش فروش برای مورد {0} لازم است"
 msgid "Sales Order status cannot be set to {0}"
 msgstr ""
 
-#: erpnext/selling/doctype/sales_order/sales_order.py:2194
-#, python-brace-format
-msgid "Sales Order status cannot be set to {0}"
-msgstr ""
-
 #: erpnext/selling/doctype/sales_order/sales_order.py:400
 #, python-brace-format
 msgid "Sales Order {0} already exists against Customer's Purchase Order {1}. To allow multiple Sales Orders, Enable {2} in {3}"
@@ -57700,21 +57729,6 @@ msgstr "واریانس هدف فرد فروش بر اساس گروه آیتم"
 #: erpnext/setup/doctype/sales_person/sales_person.json:135
 msgid "Sales Person Targets"
 msgstr "اهداف فروشندگان"
-
-#: erpnext/setup/doctype/sales_person/sales_person.py:128
-#, python-brace-format
-msgid "Sales Person {0} cannot be disabled because {1} {2} is unfinished."
-msgstr ""
-
-#: erpnext/controllers/selling_controller.py:327
-#, python-brace-format
-msgid "Sales Person {0} is a group."
-msgstr ""
-
-#: erpnext/controllers/selling_controller.py:335
-#, python-brace-format
-msgid "Sales Person {0} is repeated in the sales team."
-msgstr ""
 
 #: erpnext/setup/doctype/sales_person/sales_person.py:128
 #, python-brace-format
@@ -58194,9 +58208,10 @@ msgstr "زمان‌بند غیرفعال است. اکنون نمی‌توان ک
 msgid "Scheduler is inactive. Cannot enqueue job."
 msgstr "زمانبند غیرفعال است. نمی‌توان کار را در نوبت گذاشت."
 
-#: erpnext/accounts/doctype/ledger_merge/ledger_merge.py:40
-msgid "Scheduler is inactive. Cannot merge accounts."
-msgstr "Хуваарьлагч идэвхгүй байна. Бүртгэлүүдийг нэгтгэх боломжгүй."
+#: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.py:84
+#: erpnext/accounts/doctype/opening_invoice_creation_tool/opening_invoice_creation_tool.py:233
+msgid "Scheduler is inactive. Cannot import data."
+msgstr "زمانبند غیرفعال است. نمی‌توان داده ها را وارد کرد."
 
 #: erpnext/accounts/doctype/ledger_merge/ledger_merge.py:40
 msgid "Scheduler is inactive. Cannot merge accounts."
@@ -58755,11 +58770,6 @@ msgstr "یک اولویت پیش‌فرض را انتخاب کنید."
 msgid "Select a Finance Book, as Asset {0} has named finance books"
 msgstr ""
 
-#: erpnext/assets/doctype/asset_value_adjustment/asset_value_adjustment.py:133
-#, python-brace-format
-msgid "Select a Finance Book, as Asset {0} has named finance books"
-msgstr ""
-
 #: erpnext/selling/page/point_of_sale/pos_payment.js:146
 msgid "Select a Payment Method."
 msgstr "Төлбөрийн аргыг сонгоно уу."
@@ -59118,6 +59128,10 @@ msgstr "ارسال ایمیل"
 #: erpnext/buying/doctype/request_for_quotation/request_for_quotation.js:49
 msgid "Send Emails to Suppliers"
 msgstr "ارسال ایمیل به تامین کنندگان"
+
+#: erpnext/setup/doctype/email_digest/email_digest.js:24
+msgid "Send Now"
+msgstr "در حال حاضر ارسال"
 
 #: erpnext/public/js/sales_order_proforma.js:361
 msgid "Send Proforma Invoice"
@@ -61728,10 +61742,6 @@ msgstr "تقسیم تعداد"
 msgid "Split Quantity must be greater than zero"
 msgstr ""
 
-#: erpnext/assets/doctype/asset/asset.py:1600
-msgid "Split Quantity must be greater than zero"
-msgstr ""
-
 #: erpnext/assets/doctype/asset/asset.py:1602
 msgid "Split Quantity must be less than Asset Quantity"
 msgstr "Хуваагдсан тоо хэмжээ нь хөрөнгийн тоо хэмжээнээс бага байх ёстой"
@@ -61907,7 +61917,7 @@ msgstr "شروع / از سرگیری"
 
 #: erpnext/crm/doctype/email_campaign/email_campaign.py:49
 msgid "Start Date cannot be before the current date"
-msgstr "Эхлэх огноо нь одоогийн огнооноос өмнө байж болохгүй"
+msgstr "تاریخ شروع نمی‌تواند قبل از تاریخ فعلی باشد"
 
 #: erpnext/accounts/doctype/bank_statement_import/bank_statement_import.js:117
 msgid "Start Import"
@@ -63200,6 +63210,17 @@ msgstr "متوقف کردن"
 #: erpnext/manufacturing/report/downtime_analysis/downtime_analysis.py:101
 msgid "Stop Reason"
 msgstr "دلیل توقف"
+
+#. Option for the 'Status' (Select) field in DocType 'Supplier Quotation'
+#. Option for the 'Status' (Select) field in DocType 'Work Order'
+#. Option for the 'Status' (Select) field in DocType 'Material Request'
+#: erpnext/buying/doctype/supplier_quotation/supplier_quotation.json
+#: erpnext/manufacturing/doctype/work_order/work_order.json
+#: erpnext/manufacturing/report/production_analytics/production_analytics.py:129
+#: erpnext/stock/doctype/material_request/material_request.json
+#: erpnext/stock/doctype/material_request/material_request_list.js:6
+msgid "Stopped"
+msgstr "متوقف شد"
 
 #: erpnext/manufacturing/doctype/work_order/work_order.py:1540
 msgid "Stopped Work Order cannot be cancelled, Unstop it first to cancel"
@@ -64958,10 +64979,6 @@ msgstr "دارایی هدف"
 msgid "Target Asset is mandatory"
 msgstr ""
 
-#: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:234
-msgid "Target Asset is mandatory"
-msgstr ""
-
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:252
 #, python-brace-format
 msgid "Target Asset {0} cannot be cancelled"
@@ -65051,6 +65068,11 @@ msgstr "هدف دارایی ثابت است"
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json:65
 msgid "Target Item Code"
 msgstr "کد آیتم هدف"
+
+#. Label of the target_item_name (Data) field in DocType 'Asset Capitalization'
+#: erpnext/assets/doctype/asset_capitalization/asset_capitalization.json
+msgid "Target Item Name"
+msgstr "نام آیتم هدف"
 
 #: erpnext/assets/doctype/asset_capitalization/asset_capitalization.py:228
 #, python-brace-format
@@ -65240,6 +65262,22 @@ msgstr "وزن تسک"
 #, python-brace-format
 msgid "Task {0} depends on Task {1}. Please add Task {1} to the Tasks list."
 msgstr "تسک {0} به تسک {1} بستگی دارد. لطفاً تسک {1} را به لیست تسک‌ها اضافه کنید."
+
+#. Label of the tasks_section (Section Break) field in DocType 'Process Payment
+#. Reconciliation Log'
+#. Label of the section_break_8 (Section Break) field in DocType 'Asset
+#. Maintenance'
+#. Label of the tasks (Table) field in DocType 'Project Template'
+#. Label of the tasks_section (Section Break) field in DocType 'Transaction
+#. Deletion Record'
+#: erpnext/accounts/doctype/process_payment_reconciliation_log/process_payment_reconciliation_log.json
+#: erpnext/assets/doctype/asset_maintenance/asset_maintenance.json
+#: erpnext/projects/doctype/project_template/project_template.json
+#: erpnext/setup/doctype/transaction_deletion_record/transaction_deletion_record.json
+#: erpnext/templates/pages/projects.html:35
+#: erpnext/templates/pages/projects.html:45
+msgid "Tasks"
+msgstr "تسک‌ها"
 
 #: erpnext/assets/doctype/asset_maintenance_log/asset_maintenance_log.py:64
 #, python-brace-format
@@ -68929,11 +68967,6 @@ msgstr "تقاضای کل (داده های گذشته)"
 msgid "Total Depreciation Amount {0} must be equal to the depreciable value {1}"
 msgstr ""
 
-#: erpnext/assets/doctype/asset_depreciation_schedule/asset_depreciation_schedule.py:120
-#, python-brace-format
-msgid "Total Depreciation Amount {0} must be equal to the depreciable value {1}"
-msgstr ""
-
 #: erpnext/accounts/report/balance_sheet/balance_sheet.py:262
 msgid "Total Equity"
 msgstr "مجموع حقوق صاحبان موجودی"
@@ -69282,6 +69315,12 @@ msgstr "کل مبلغ دریافتی"
 #: erpnext/assets/doctype/asset_repair/asset_repair.json:192
 msgid "Total Repair Cost"
 msgstr "کل هزینه تعمیر"
+
+#. Label of the total_reposting_count (Int) field in DocType 'Repost Item
+#. Valuation'
+#: erpnext/stock/doctype/repost_item_valuation/repost_item_valuation.json
+msgid "Total Reposting Count"
+msgstr "تعداد کل بازنشر"
 
 #: erpnext/selling/report/customer_acquisition_and_loyalty/customer_acquisition_and_loyalty.py:47
 msgid "Total Revenue"
@@ -70530,11 +70569,6 @@ msgstr "ضریب تبدیل UOM مورد نیاز برای UOM: {0} در مور�
 msgid "UOM {0} has no conversion factor in Item {1}."
 msgstr ""
 
-#: erpnext/stock/get_item_details.py:1745
-#, python-brace-format
-msgid "UOM {0} has no conversion factor in Item {1}."
-msgstr ""
-
 #: erpnext/stock/doctype/item_price/item_price.py:63
 #, python-brace-format
 msgid "UOM {0} not found in Item {1}"
@@ -70919,10 +70953,6 @@ msgstr "مبلغ ناسازگار"
 msgid "Unreconciled Entries"
 msgstr "ثبت‌های تطبیق نگرفته"
 
-#: banking/src/components/features/BankReconciliation/MatchAndReconcile.tsx:57
-msgid "Unreconciled Transactions"
-msgstr "Зохицуулагдаагүй гүйлгээнүүд"
-
 #: erpnext/manufacturing/doctype/work_order/work_order.js:983
 #: erpnext/selling/doctype/sales_order/sales_order.js:122
 #: erpnext/stock/doctype/pick_list/pick_list.js:166
@@ -71010,7 +71040,7 @@ msgstr ""
 #. Option for the 'Status' (Select) field in DocType 'Appointment'
 #: erpnext/crm/doctype/appointment/appointment.json:70
 msgid "Unverified"
-msgstr "Баталгаажаагүй"
+msgstr "تایید نشده"
 
 #. Label of the calendar_events (Check) field in DocType 'Email Digest'
 #: erpnext/setup/doctype/email_digest/email_digest.json:276
@@ -72024,14 +72054,6 @@ msgstr "مقدار (G - D)"
 #: erpnext/stock/report/stock_ageing/stock_ageing.py:271
 #, python-brace-format
 msgid "Value ({0})"
-msgstr ""
-
-#. Label of the value_adjustment_amount (Currency) field in DocType 'Asset'
-#. Label of the value_adjustment_amount (Currency) field in DocType 'Asset
-#. Finance Book'
-#: erpnext/assets/doctype/asset/asset.json:493
-#: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json:95
-msgid "Value Adjustment Amount"
 msgstr ""
 
 #. Label of the value_adjustment_amount (Currency) field in DocType 'Asset'
@@ -74106,27 +74128,12 @@ msgstr "دستور کارهای ایجاد شده: {0}"
 msgid "Work Orders are made larger to cover their BOM's % Process Loss"
 msgstr ""
 
-#. Description of the 'Consider Process Loss' (Check) field in DocType
-#. 'Production Plan'
-#: erpnext/manufacturing/doctype/production_plan/production_plan.json:455
-msgid "Work Orders are made larger to cover their BOM's % Process Loss"
-msgstr ""
-
 #. Name of a report
 #. Label of a Link in the Manufacturing Workspace
 #: erpnext/manufacturing/report/work_orders_in_progress/work_orders_in_progress.json:17
 #: erpnext/manufacturing/workspace/manufacturing/manufacturing.json:62
 msgid "Work Orders in Progress"
 msgstr "دستور کارهای در حال انجام"
-
-#. Description of the '% Process Loss' (Percent) field in DocType 'Production
-#. Plan Item'
-#. Description of the '% Process Loss' (Percent) field in DocType 'Production
-#. Plan Sub Assembly Item'
-#: erpnext/manufacturing/doctype/production_plan_item/production_plan_item.json:83
-#: erpnext/manufacturing/doctype/production_plan_sub_assembly_item/production_plan_sub_assembly_item.json:229
-msgid "Work Orders include this loss"
-msgstr ""
 
 #. Description of the '% Process Loss' (Percent) field in DocType 'Production
 #. Plan Item'
@@ -74854,10 +74861,6 @@ msgstr "Та {2}дотор {0} болон {1} -г идэвхжүүлсэн ба�
 #: erpnext/stock/doctype/shipment/shipment.js:445
 msgid "You have entered a duplicate Delivery Note on Row"
 msgstr "شما یک یادداشت تحویل تکراری در ردیف وارد کرده اید"
-
-#: banking/src/components/features/ActionLog/ActionLogDialogBody.tsx:60
-msgid "You have not performed any reconciliations in this session yet."
-msgstr "Та энэ хуралдаанд хараахан ямар ч тохируулга хийгээгүй байна."
 
 #: erpnext/stock/doctype/item/item.py:1375
 msgid "You have to enable auto re-order in Stock Settings to maintain re-order levels."
@@ -75805,11 +75808,6 @@ msgstr "{0} برای حساب {1} اجباری است"
 msgid "{0} is mandatory in POS Settings"
 msgstr ""
 
-#: erpnext/accounts/doctype/sales_invoice/sales_invoice.py:1363
-#, python-brace-format
-msgid "{0} is mandatory in POS Settings"
-msgstr ""
-
 #: erpnext/public/js/controllers/taxes_and_totals.js:203
 #, python-brace-format
 msgid "{0} is mandatory. Maybe Currency Exchange record is not created for {1} to {2}"
@@ -76074,11 +76072,6 @@ msgstr "{0} برای آیتم {1} یافت نشد"
 msgid "{0} of raw material {1} was not consumed by {2} or was already returned. Use Reset Raw Materials Table to pick the raw materials again."
 msgstr ""
 
-#: erpnext/controllers/subcontracting_controller.py:289
-#, python-brace-format
-msgid "{0} of raw material {1} was not consumed by {2} or was already returned. Use Reset Raw Materials Table to pick the raw materials again."
-msgstr ""
-
 #: erpnext/public/js/bom_creator/design_view.js:220
 #, python-brace-format
 msgid "{0} operations"
@@ -76306,11 +76299,6 @@ msgstr "{0} {1} دو بار در این تراکنش بانکی تخصیص دا�
 msgid "{0} {1} is already in Payment Order {2}"
 msgstr ""
 
-#: erpnext/accounts/doctype/payment_order/payment_order.py:129
-#, python-brace-format
-msgid "{0} {1} is already in Payment Order {2}"
-msgstr ""
-
 #: erpnext/edi/doctype/common_code/common_code.py:54
 #, python-brace-format
 msgid "{0} {1} is already linked to Common Code {2}."
@@ -76397,11 +76385,6 @@ msgstr "{0} {1} در هیچ سال مالی فعالی نیست"
 msgid "{0} {1} is not linked to Customer {2}"
 msgstr ""
 
-#: erpnext/selling/doctype/customer/customer.py:319
-#, python-brace-format
-msgid "{0} {1} is not linked to Customer {2}"
-msgstr ""
-
 #: erpnext/buying/doctype/supplier/supplier.py:199
 #, python-brace-format
 msgid "{0} {1} is not linked to Supplier {2}"
@@ -76418,11 +76401,6 @@ msgstr ""
 #, python-brace-format
 msgid "{0} {1} is not submitted"
 msgstr "{0} {1} ارسال نشده است"
-
-#: erpnext/accounts/doctype/payment_request/payment_request.py:162
-#, python-brace-format
-msgid "{0} {1} is not the {0} of {2} {3}"
-msgstr ""
 
 #: erpnext/accounts/doctype/payment_request/payment_request.py:162
 #, python-brace-format

@@ -25,14 +25,6 @@ from erpnext.controllers.sales_and_purchase_return import (
 	make_serial_batch_bundle_for_return,
 	remove_picked_serial_batches,
 )
-
-# Re-exported for backward compatibility; canonical home is erpnext.exceptions.
-from erpnext.exceptions import (
-	BatchExpiredError,
-	QualityInspectionNotSubmittedError,
-	QualityInspectionRejectedError,
-	QualityInspectionRequiredError,
-)
 from erpnext.projects.doctype.project.project import update_consumed_material_cost
 from erpnext.setup.doctype.brand.brand import get_brand_defaults
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults

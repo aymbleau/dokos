@@ -43788,10 +43788,6 @@ msgstr ""
 msgid "Please save the document before creating or updating the Print Format."
 msgstr ""
 
-#: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js:70
-msgid "Please save the document before creating or updating the Print Format."
-msgstr ""
-
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:81
 msgid "Please select <b>Template Type</b> to download template"
 msgstr "Za prenos predloge izberite <b>Vrsta predloge</b>"
@@ -52870,11 +52866,6 @@ msgstr "Vrstica #{0}: Ni mogoče prenesti {1} {2} artikla {3}. Največja količi
 #: erpnext/selling/doctype/product_bundle/product_bundle.py:96
 #, python-brace-format
 msgid "Row #{0}: Child Item should not be a Product Bundle. Please remove Item {1} and Save"
-msgstr ""
-
-#: erpnext/controllers/selling_controller.py:356
-#, python-brace-format
-msgid "Row #{0}: Commission Rate must be between 0 and 100"
 msgstr ""
 
 #: erpnext/controllers/selling_controller.py:356

@@ -1900,7 +1900,8 @@ def get_pos_profile(company: str, pos_profile: str | None = None, user: str | No
 
 
 @frappe.whitelist()
-def get_conversion_factor(item_code, uom, throw_if_missing: bool = False):
+# @dokos: keep the annotations, require_type_annotated_api_methods rejects untyped endpoints
+def get_conversion_factor(item_code: str | None, uom: str, throw_if_missing: bool = False):
 	item = frappe.get_cached_value(
 		"Item", item_code, ["variant_of", "stock_uom", "is_stock_item"], as_dict=True
 	)

@@ -1665,11 +1665,6 @@ msgstr "Šablon sa poreskom kategorijom {0} već postoji. Za svaku poreznu kateg
 msgid "A transaction for customer {0} is blocked by its credit limit. Current outstanding: {1}, credit limit: {2}"
 msgstr "Transakcija za klijenta {0} je blokirana njegovim kreditnim ograničenjem. Trenutno neizmireni dug: {1}, kreditno ograničenje: {2}"
 
-#: erpnext/selling/doctype/customer/customer.py:783
-#, python-brace-format
-msgid "A transaction for customer {0} is blocked by its credit limit. Current outstanding: {1}, credit limit: {2}"
-msgstr "Transakcija za klijenta {0} je blokirana njegovim kreditnim ograničenjem. Trenutno neizmireni dug: {1}, kreditno ograničenje: {2}"
-
 #. Description of a DocType
 #: erpnext/setup/doctype/uom/uom.json:7
 msgid "A unit you measure items in, like kg or box."
@@ -7339,7 +7334,7 @@ msgstr "Imovina kreirana"
 #: erpnext/assets/doctype/asset/asset.py:1658
 #, python-brace-format
 msgid "Asset created after being split from Asset {0}"
-msgstr "Imovina izrađena nakon odvajanja od imovine {0}"
+msgstr "Imovina kreirana nakon odvajanja od imovine {0}"
 
 #: erpnext/assets/doctype/asset_movement/asset_movement.py:205
 #, python-brace-format
@@ -15250,11 +15245,6 @@ msgstr "Postotak Alokacije Centra Troškova"
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.json:56
 msgid "Cost Center Allocation Percentages"
 msgstr "Procenti Alokacije Centara Troškova"
-
-#: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:121
-#, python-brace-format
-msgid "Cost Center Allocation {0} for {1} is already valid from {2}"
-msgstr "Raspodjela Centra Troškova {0} za {1} je već važeća od {2}"
 
 #: erpnext/accounts/doctype/cost_center_allocation/cost_center_allocation.py:121
 #, python-brace-format
@@ -30109,12 +30099,6 @@ msgstr "Unos Korekcije Artikla (Debit Faktura)"
 msgid "Is Rate of Depreciation Entered"
 msgstr "Je li Unesena Stopa Amortizacije"
 
-#. Label of the is_rate_of_depreciation_entered (Check) field in DocType 'Asset
-#. Finance Book'
-#: erpnext/assets/doctype/asset_finance_book/asset_finance_book.json:114
-msgid "Is Rate of Depreciation Entered"
-msgstr "Je li Unesena Stopa Amortizacije"
-
 #. Label of the is_recursive (Check) field in DocType 'Pricing Rule'
 #. Label of the is_recursive (Check) field in DocType 'Promotional Scheme
 #. Product Discount'
@@ -31590,16 +31574,6 @@ msgstr "Šablon PDV-a za Artikal"
 #: erpnext/accounts/doctype/item_tax_template_detail/item_tax_template_detail.json:42
 msgid "Item Tax Template Detail"
 msgstr "Datalji Šablona PDV- za Artikal"
-
-#: erpnext/controllers/taxes_and_totals.py:170
-#, python-brace-format
-msgid "Item Tax Template {0} does not belong to Company {1}"
-msgstr "Predložak Artikal PDV-a {0} ne pripada {1}"
-
-#: erpnext/controllers/taxes_and_totals.py:163
-#, python-brace-format
-msgid "Item Tax Template {0} is disabled"
-msgstr "Predložak Artikal PDV-a {0} je onemogućen"
 
 #: erpnext/controllers/taxes_and_totals.py:170
 #, python-brace-format
@@ -39332,11 +39306,6 @@ msgstr "Prilika {0} je kreirana"
 msgid "Opportunity {0} is already for a Customer"
 msgstr "Prilika {0} je već za Klijenta"
 
-#: erpnext/crm/doctype/opportunity/opportunity.py:693
-#, python-brace-format
-msgid "Opportunity {0} is already for a Customer"
-msgstr "Prilika {0} je već za Klijenta"
-
 #. Label of the optimize_route (Button) field in DocType 'Delivery Trip'
 #: erpnext/stock/doctype/delivery_trip/delivery_trip.json:138
 msgid "Optimize Route"
@@ -44108,11 +44077,6 @@ msgstr "Odaberite kod artikla prije postavljanja skladišta."
 msgid "Please select at least one Lost Reason"
 msgstr "Odaberi barem jedan Izgubljeni Razlog."
 
-#: erpnext/crm/doctype/opportunity/opportunity.py:400
-#: erpnext/selling/doctype/quotation/quotation.py:305
-msgid "Please select at least one Lost Reason"
-msgstr "Odaberi barem jedan Izgubljeni Razlog."
-
 #: erpnext/controllers/item_variant.py:407
 msgid "Please select at least one attribute value"
 msgstr "Molimo odaberite barem jednu vrijednost atributa"
@@ -46205,6 +46169,28 @@ msgstr "Artikal Paketa Artikla"
 #: erpnext/stock/report/item_where_used/item_where_used.py:312
 msgid "Product Bundle Parent"
 msgstr "Nadređeni Paket Artikla"
+
+#. Description of the 'Product Bundle' (Link) field in DocType 'Purchase
+#. Invoice Item'
+#. Description of the 'Product Bundle' (Link) field in DocType 'Purchase Order
+#. Item'
+#. Description of the 'Product Bundle' (Link) field in DocType 'Packed Item'
+#. Description of the 'Product Bundle' (Link) field in DocType 'Purchase
+#. Receipt Item'
+#: erpnext/accounts/doctype/purchase_invoice_item/purchase_invoice_item.json
+#: erpnext/buying/doctype/purchase_order_item/purchase_order_item.json
+#: erpnext/stock/doctype/packed_item/packed_item.json
+#: erpnext/stock/doctype/purchase_receipt_item/purchase_receipt_item.json
+msgid "Product Bundle version this row was packed from"
+msgstr "Verzija Paketa Artikala iz koje je ovaj red preuzet iz"
+
+#: erpnext/stock/doctype/packed_item/packed_item.py:454
+msgid "Product Bundle {0} is disabled and cannot be used in transactions."
+msgstr "Paket Artikala {0} je onemogućen i ne može se koristiti u transakcijama."
+
+#: erpnext/stock/doctype/packed_item/packed_item.py:451
+msgid "Product Bundle {0} is not submitted"
+msgstr "Paket Artikala {0} nije podnešen"
 
 #. Label of the product_discount_scheme_section (Section Break) field in
 #. DocType 'Pricing Rule'
@@ -54138,11 +54124,6 @@ msgstr "Red br {0}: Skladište je obezno. Postavite standard skladište za {1} i
 #, python-brace-format
 msgid "Row {0} : Operation is required against the raw material item {1}"
 msgstr "Red {0} : Operacija je obavezna naspram artikla sirovine {1}"
-
-#: erpnext/selling/doctype/sales_order/sales_order.py:1062
-#, python-brace-format
-msgid "Row {0} does not belong to this Sales Order"
-msgstr "Red {0} ne pripada ovom Prodajnom Nalogu"
 
 #: erpnext/selling/doctype/sales_order/sales_order.py:1062
 #, python-brace-format
@@ -71314,12 +71295,6 @@ msgstr "Radni Nalozi"
 #, python-brace-format
 msgid "Work Orders Created: {0}"
 msgstr "Kreirani Radni Nalozi: {0}"
-
-#. Description of the 'Consider Process Loss' (Check) field in DocType
-#. 'Production Plan'
-#: erpnext/manufacturing/doctype/production_plan/production_plan.json:455
-msgid "Work Orders are made larger to cover their BOM's % Process Loss"
-msgstr "Radni Nalozi se uvećavaju kako bi pokrili postotak gubitka u procesu prema njihovoj Sastavnici"
 
 #. Description of the 'Consider Process Loss' (Check) field in DocType
 #. 'Production Plan'

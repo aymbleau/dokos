@@ -43786,10 +43786,6 @@ msgstr "لطفا قبل از اضافه کردن زمان‌بندی تحویل�
 msgid "Please save the document before creating or updating the Print Format."
 msgstr ""
 
-#: erpnext/accounts/doctype/cheque_print_template/cheque_print_template.js:70
-msgid "Please save the document before creating or updating the Print Format."
-msgstr ""
-
 #: erpnext/accounts/doctype/chart_of_accounts_importer/chart_of_accounts_importer.js:81
 msgid "Please select <b>Template Type</b> to download template"
 msgstr "لطفاً <b>نوع الگو</b> را برای دانلود الگو انتخاب کنید"

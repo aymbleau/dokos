@@ -99,10 +99,17 @@ def make_packing_list(doc, order_packed_items=None):
 	reset = reset_packing_list(doc)
 
 	for item_row in doc.get("items"):
-		if is_product_bundle(item_row.item_code):
+		# @dokos: resolve the bundle through the row-selected product_bundle_name (several
+		# bundles per item); upstream's is_product_bundle/item_code lookup ignores it.
+		product_bundle_name = item_row.get("product_bundle_name")
+		product_bundle_name = get_product_bundle_name(
+			item_row.item_code, product_bundle_name=product_bundle_name
+		)
+		if product_bundle_name:
+			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
 			order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
 			so_packed_items = list(order_packed_items.get(order_row, []))
-			for bundle_item in get_product_bundle_items(item_row.item_code):
+			for bundle_item in bundle.items:
 				pi_row = add_packed_item_row(
 					doc=doc,
 					packing_item=bundle_item,
@@ -461,7 +468,6 @@ def update_packed_item_with_pick_list_info(main_item_row, pi_row, so_packed_item
 
 	filters = {
 		"item_code": pi_row.item_code,
-		"sales_order": main_item_row.get("against_sales_order"),
 		"sales_order_item": main_item_row.get("so_detail"),
 		"parent": main_item_row.against_pick_list,
 	}
