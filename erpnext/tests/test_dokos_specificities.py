@@ -16092,3 +16092,16 @@ class TestDokosItemMergeError(ERPNextTestSuite):
 		self.assertEqual(throw.call_args.kwargs, {"title": "Merge not allowed"})
 		self.assertIn("OLD", throw.call_args.args[0])
 		self.assertIn("NEW", throw.call_args.args[0])
+
+	def test_matching_item_properties_allow_merge(self):
+		from erpnext.stock.doctype.item.item import Item
+
+		item = frappe._dict(has_variants=0, stock_uom="Nos", is_stock_item=1, has_serial_no=0,
+			has_batch_no=0, variant_of="")
+		with (
+			patch("frappe.db.exists", return_value=True),
+			patch("frappe.db.get_value", side_effect=[("Nos", 1, 0, 0, 0, ""), 0]),
+			patch("frappe.throw") as throw,
+		):
+			Item.validate_properties_before_merge(item, "NEW")
+		throw.assert_not_called()

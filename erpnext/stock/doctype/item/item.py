@@ -820,8 +820,7 @@ class Item(Document):
 		if new_properties != [cstr(self.get(field)) for field in field_list]:
 			msg = _("To merge, following properties must be same for both items")
 			msg += ": \n" + ", ".join([_(self.meta.get_label(fld)) for fld in field_list])
-			# @dokos: Preserve the fork merge error title and validation exception.
-		frappe.throw(msg, title=_("Merge not allowed"))
+			frappe.throw(msg, title=_("Cannot Merge"), exc=DataValidationError)
 
 	def validate_duplicate_product_bundles_before_merge(self, old_name, new_name):
 		"Block merge if both old and new items have product bundles."
