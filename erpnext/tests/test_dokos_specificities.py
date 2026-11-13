@@ -21,6 +21,7 @@ Item: preserve stock reconciliation merge error title and exception -> HERE (Tes
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
+Asset transfer: retain the draft movement flow and do not restore the obsolete submit endpoint -> HERE (TestDokosAssetTransferPort)
 Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
 Item: valuation rate is not copied on duplication -> HERE (TestDokosItemValuationRateCopy)
 Sales Payment Summary: recompute invoice permissions before querying -> HERE (TestDokosSalesPaymentSummaryPermissions)
@@ -16120,3 +16121,11 @@ class TestDokosItemMergeError(ERPNextTestSuite):
 		):
 			Item.validate_properties_before_merge(item, "NEW")
 		throw.assert_not_called()
+
+
+class TestDokosAssetTransferPort(ERPNextTestSuite):
+	def test_obsolete_transfer_endpoint_is_not_restored(self):
+		from erpnext.assets.doctype.asset import asset
+
+		self.assertFalse(hasattr(asset, "transfer_asset"))
+		self.assertIn(asset.make_asset_movement, frappe.whitelisted)
