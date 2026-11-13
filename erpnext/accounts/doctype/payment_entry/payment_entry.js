@@ -1120,6 +1120,15 @@ frappe.ui.form.on("Payment Entry", {
 								total_negative_outstanding - total_positive_outstanding
 							);
 						}
+					} else if (
+						// @dokos: the documents net to an invoice balance, so the payment type is reversed
+						["Customer", "Supplier"].includes(frm.doc.party_type) &&
+						total_positive_outstanding > total_negative_outstanding
+					) {
+						frm.events.warn_reversed_payment_type(
+							frm,
+							total_positive_outstanding - total_negative_outstanding
+						); // @dokos
 					}
 				}
 
@@ -1129,6 +1138,23 @@ frappe.ui.form.on("Payment Entry", {
 					false
 				);
 			},
+		});
+	},
+
+	// @dokos
+	warn_reversed_payment_type: function (frm, balance) {
+		const expected = frm.doc.party_type == "Supplier" ? "Pay" : "Receive";
+		const party_currency =
+			frm.doc.payment_type == "Receive"
+				? frm.doc.paid_from_account_currency
+				: frm.doc.paid_to_account_currency;
+		frappe.msgprint({
+			title: __("Check the payment type"),
+			indicator: "orange",
+			message: __(
+				"The selected documents leave {0} to settle with {1}. Use the payment type {2}, otherwise the amount is recorded in the wrong direction.",
+				[format_currency(balance, party_currency), frm.doc.party_name || frm.doc.party, __(expected)]
+			),
 		});
 	},
 
