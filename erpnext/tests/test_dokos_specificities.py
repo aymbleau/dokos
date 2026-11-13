@@ -15,6 +15,7 @@ doctype controllers. The develop-side classes below are realigned to that v5-dev
 asserted behaviour is identical.
 
 Coverage catalog — every identified specificity and where it is guarded.
+Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
@@ -16045,3 +16046,31 @@ class TestDokosDeferredReturnPort(ERPNextTestSuite):
 			enable_deferred_revenue=1, income_account="Income", deferred_revenue_account="Deferred"
 		)
 		self.assertEqual(SalesInvoice.get_item_income_account(invoice, item), "Income")
+
+
+class TestDokosStockSettingsDefaults(ERPNextTestSuite):
+	def test_boolean_defaults_are_numeric(self):
+		from unittest.mock import MagicMock
+
+		from erpnext.stock.doctype.stock_settings.stock_settings import StockSettings
+
+		settings = MagicMock()
+		settings.get.side_effect = lambda key: {
+			"allow_negative_stock": True,
+			"use_serial_batch_fields": False,
+			"item_group": None,
+			"stock_uom": "Unit",
+		}.get(key)
+		with (
+			patch("frappe.db.set_default") as set_default,
+			patch("erpnext.utilities.naming.set_by_naming_series"),
+		):
+			StockSettings.validate(settings)
+
+		values = dict(call.args for call in set_default.call_args_list)
+		self.assertIs(type(values["allow_negative_stock"]), int)
+		self.assertEqual(values["allow_negative_stock"], 1)
+		self.assertIs(type(values["use_serial_batch_fields"]), int)
+		self.assertEqual(values["use_serial_batch_fields"], 0)
+		self.assertEqual(values["item_group"], "")
+		self.assertEqual(values["stock_uom"], "Unit")
