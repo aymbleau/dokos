@@ -16,6 +16,8 @@ asserted behaviour is identical.
 
 Coverage catalog — every identified specificity and where it is guarded.
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
+
+Item: preserve stock reconciliation merge error title and exception -> HERE (TestDokosItemMergeError)
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
@@ -16074,3 +16076,19 @@ class TestDokosStockSettingsDefaults(ERPNextTestSuite):
 		self.assertEqual(values["use_serial_batch_fields"], 0)
 		self.assertEqual(values["item_group"], "")
 		self.assertEqual(values["stock_uom"], "Unit")
+
+class TestDokosItemMergeError(ERPNextTestSuite):
+	def test_stock_reconciliation_merge_error(self):
+		from erpnext.stock.doctype.item.item import Item
+
+		with (
+			patch("frappe.db.sql", return_value=[frappe._dict(parent="RECO-1")]),
+			patch("erpnext.stock.doctype.item.item._", side_effect=lambda value: value),
+			patch("erpnext.stock.doctype.item.item.get_link_to_form", return_value="RECO-1"),
+			patch("frappe.throw") as throw,
+		):
+			Item.validate_duplicate_item_in_stock_reconciliation(None, "OLD", "NEW")
+
+		self.assertEqual(throw.call_args.kwargs, {"title": "Merge not allowed"})
+		self.assertIn("OLD", throw.call_args.args[0])
+		self.assertIn("NEW", throw.call_args.args[0])

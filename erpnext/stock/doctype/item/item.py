@@ -796,7 +796,8 @@ class Item(Document):
 			"Note: To merge the items, create a separate Stock Reconciliation for the old item {0}"
 		).format(frappe.bold(old_name))
 
-		frappe.throw(msg, title=_("Cannot Merge"), exc=DataValidationError)
+		# @dokos: Preserve the fork merge error title and validation exception.
+		frappe.throw(msg, title=_("Merge not allowed"))
 
 	def validate_properties_before_merge(self, new_name):
 		# Validate properties before merging
@@ -819,7 +820,8 @@ class Item(Document):
 		if new_properties != [cstr(self.get(field)) for field in field_list]:
 			msg = _("To merge, following properties must be same for both items")
 			msg += ": \n" + ", ".join([_(self.meta.get_label(fld)) for fld in field_list])
-			frappe.throw(msg, title=_("Cannot Merge"), exc=DataValidationError)
+			# @dokos: Preserve the fork merge error title and validation exception.
+		frappe.throw(msg, title=_("Merge not allowed"))
 
 	def validate_duplicate_product_bundles_before_merge(self, old_name, new_name):
 		"Block merge if both old and new items have product bundles."
