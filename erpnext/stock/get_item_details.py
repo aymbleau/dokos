@@ -203,6 +203,11 @@ def _get_item_details(
 	_preprocess_ctx(ctx)
 	for_validate = parse_json(for_validate)
 	overwrite_warehouse = parse_json(overwrite_warehouse)
+	item = frappe.get_cached_doc("Item", ctx.item_code)
+	# server code saving a document with ignore_permissions, e.g. the supplier portal
+	if not (isinstance(doc, Document) and doc.flags.ignore_permissions):
+		item.check_permission()
+	validate_item_details(ctx, item)
 
 	doc = frappe.parse_json(doc)
 
