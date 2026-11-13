@@ -269,9 +269,12 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 
 	async _on_mode_of_payment_change() {
 		const mop = this.controls.mode_of_payment.get_value();
+		// @dokos: the typed amount is kept unless the bank currency, and so the amount's currency, changes
+		const previous_currency = this.bankCurrency;
 
 		if (!mop) {
 			this.bankCurrency = this.invoiceCurrency;
+			if (this.bankCurrency !== previous_currency) this._reset_amount_to_outstanding(); // @dokos
 			this._refresh_fx_visibility();
 			return;
 		}
@@ -282,10 +285,12 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 		);
 
 		this.bankCurrency = account?.account_currency || this.invoiceCurrency;
+		const currency_changed = this.bankCurrency !== previous_currency; // @dokos
 
 		// Default the bank-currency amount and the exchange rate sensibly.
 		if (this._fx_active) {
-			if (this.bankCurrency === this.companyCurrency) {
+			if (currency_changed && this.bankCurrency === this.companyCurrency) {
+				// @dokos
 				// Bank in company currency: the amount is the invoice's base value.
 				this.controls.paid_amount.set_value(
 					Math.abs(flt(this.frm.doc.outstanding_amount) * flt(this.frm.doc.conversion_rate))
@@ -294,8 +299,9 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 			if (this._needs_exchange_rate) {
 				await this._fetch_exchange_rate();
 			}
-		} else {
-			this.controls.paid_amount.set_value(Math.abs(flt(this.frm.doc.outstanding_amount)));
+		} else if (currency_changed) {
+			// @dokos
+			this._reset_amount_to_outstanding(); // @dokos
 		}
 
 		// Pre-fill the bank charges account from the Mode of Payment fee account.
@@ -310,6 +316,11 @@ erpnext.accounts.QuickPaymentPanel = class QuickPaymentPanel {
 		}
 
 		this._refresh_fx_visibility();
+	}
+
+	// @dokos
+	_reset_amount_to_outstanding() {
+		this.controls.paid_amount.set_value(Math.abs(flt(this.frm.doc.outstanding_amount)));
 	}
 
 	async _fetch_exchange_rate() {
