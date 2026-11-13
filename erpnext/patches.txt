@@ -685,3 +685,4 @@ erpnext.patches.dokos.v6_0.migrate_posting_date_chronology_setting
 erpnext.patches.dokos.v6_0.set_french_default_cost_behavior
 erpnext.patches.dokos.v6_0.give_auditor_read_on_accounting_documents
 erpnext.patches.dokos.v6_0.give_auditor_read_on_remaining_accounting_documents
+erpnext.patches.dokos.v6_0.remap_removed_belgian_chart
