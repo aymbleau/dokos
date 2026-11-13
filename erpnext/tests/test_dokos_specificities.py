@@ -15890,31 +15890,38 @@ class TestDokosCompanyValidationPort(ERPNextTestSuite):
 
 
 class TestDokosAuditorAccountingAccess(ERPNextTestSuite):
-	"""@dokos (#743): the Auditor role reads the accounting documents behind the ledger
-	(Sales Invoice, POS Invoice, Payment Entry, Bank Transaction, Period Closing Voucher) with
-	read, report, print and export rights only. An upstream port that re-exports one of these
-	JSON files drops the row silently. The patch adds the row on sites with Custom DocPerms."""
+	"""@dokos (#743): the Auditor role reads every accounting document of the Accounts module,
+	the masters linked from an invoice (Customer, Supplier, Item) and the receivable-side
+	accounting reports, with read, report, print and export rights only. An upstream port that
+	re-exports one of these JSON files drops the row silently. The patches add the row on sites
+	with Custom DocPerms or Custom Roles."""
+
+	FORBIDDEN_RIGHTS = ("write", "create", "delete", "submit", "cancel", "amend")
 
 	def test_auditor_reads_accounting_documents(self):
-		from erpnext.patches.dokos.v5_0.give_auditor_read_on_accounting_documents import (
-			AUDITOR_RIGHTS,
-			DOCTYPES,
-		)
+		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_accounting_documents as first
+		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_remaining_accounting_documents as rest
 
-		for doctype in DOCTYPES:
+		for doctype in first.DOCTYPES + rest.DOCTYPES + rest.EXPORT_DOCTYPES:
 			with self.subTest(doctype=doctype):
-				folder = frappe.scrub(doctype)
-				path = Path(frappe.get_app_path("erpnext", "accounts", "doctype", folder, f"{folder}.json"))
 				rows = [
 					row
-					for row in json.loads(path.read_text())["permissions"]
+					for row in self._standard_json("DocType", doctype)["permissions"]
 					if row["role"] == "Auditor" and not row.get("permlevel")
 				]
 				self.assertEqual(len(rows), 1, "the Auditor row was dropped")
-				for right in AUDITOR_RIGHTS:
+				for right in rest.AUDITOR_RIGHTS:
 					self.assertEqual(rows[0].get(right), 1, right)
-				for right in ("write", "create", "delete", "submit", "cancel", "amend"):
+				for right in self.FORBIDDEN_RIGHTS:
 					self.assertFalse(rows[0].get(right), f"Auditor must not get {right}")
+
+	def test_accounting_reports_allow_auditor(self):
+		from erpnext.patches.dokos.v5_0.give_auditor_read_on_remaining_accounting_documents import REPORTS
+
+		for report in REPORTS:
+			with self.subTest(report=report):
+				roles = [row["role"] for row in self._standard_json("Report", report)["roles"]]
+				self.assertIn("Auditor", roles)
 
 	def test_patch_adds_the_row_to_custom_permissions_once(self):
 		from frappe.permissions import setup_custom_perms
@@ -15938,6 +15945,80 @@ class TestDokosAuditorAccountingAccess(ERPNextTestSuite):
 			self.assertEqual(rows[0][right], 1, right)
 		for right in ("write", "create", "delete", "submit", "cancel"):
 			self.assertFalse(rows[0][right], right)
+
+	def test_remaining_patch_adds_the_row_to_custom_permissions_once(self):
+		from frappe.permissions import setup_custom_perms
+
+		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_remaining_accounting_documents as patch
+
+		doctype = "Tax Rule"
+		setup_custom_perms(doctype)
+		frappe.db.delete("Custom DocPerm", {"parent": doctype, "role": "Auditor"})
+
+		patch.execute()
+		patch.execute()
+
+		rows = frappe.get_all(
+			"Custom DocPerm",
+			filters={"parent": doctype, "role": "Auditor", "permlevel": 0},
+			fields=[*patch.AUDITOR_RIGHTS, "write", "create", "delete", "submit", "cancel"],
+		)
+		self.assertEqual(len(rows), 1)
+		for right in patch.AUDITOR_RIGHTS:
+			self.assertEqual(rows[0][right], 1, right)
+		for right in ("write", "create", "delete", "submit", "cancel"):
+			self.assertFalse(rows[0][right], right)
+
+	def test_remaining_patch_grants_export_on_existing_custom_row(self):
+		from frappe.permissions import setup_custom_perms
+
+		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_remaining_accounting_documents as patch
+
+		doctype = "Journal Entry"
+		setup_custom_perms(doctype)
+		filters = {"parent": doctype, "role": "Auditor", "permlevel": 0}
+		frappe.db.set_value("Custom DocPerm", filters, "export", 0)
+
+		patch.execute()
+
+		self.assertEqual(frappe.get_all("Custom DocPerm", filters=filters, pluck="export"), [1])
+
+	def test_remaining_patch_does_not_restore_a_removed_auditor_row(self):
+		from frappe.permissions import setup_custom_perms
+
+		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_remaining_accounting_documents as patch
+
+		doctype = "Purchase Invoice"
+		setup_custom_perms(doctype)
+		frappe.db.delete("Custom DocPerm", {"parent": doctype, "role": "Auditor"})
+
+		patch.execute()
+
+		self.assertFalse(frappe.db.exists("Custom DocPerm", {"parent": doctype, "role": "Auditor"}))
+
+	def test_remaining_patch_adds_auditor_to_custom_report_role_once(self):
+		from erpnext.patches.dokos.v5_0 import give_auditor_read_on_remaining_accounting_documents as patch
+
+		report = "Sales Register"
+		frappe.db.delete("Custom Role", {"report": report})
+		custom_role = frappe.new_doc("Custom Role")
+		custom_role.report = report
+		custom_role.append("roles", {"role": "Accounts User"})
+		custom_role.insert(ignore_permissions=True)
+
+		patch.execute()
+		patch.execute()
+
+		roles = [row.role for row in frappe.get_doc("Custom Role", custom_role.name).roles]
+		self.assertEqual(sorted(roles), ["Accounts User", "Auditor"])
+
+	def _standard_json(self, doctype: str, name: str) -> dict:
+		from frappe.modules.utils import get_doc_path
+
+		module = frappe.db.get_value(doctype, name, "module")
+		folder = frappe.scrub(name)
+		path = Path(get_doc_path(module, doctype, name)) / f"{folder}.json"
+		return json.loads(path.read_text())
 
 
 class TestDokosDeferredReturnPort(ERPNextTestSuite):

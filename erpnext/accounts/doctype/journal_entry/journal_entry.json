@@ -721,7 +721,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2026-09-30 23:24:44.044604",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry",
@@ -763,7 +763,8 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Auditor"
+   "role": "Auditor",
+   "export": 1
   }
  ],
  "row_format": "Dynamic",

@@ -1806,7 +1806,7 @@
  "is_sealed": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-10-27 15:11:40.137897",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Purchase Invoice",
@@ -1853,7 +1853,8 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Auditor"
+   "role": "Auditor",
+   "export": 1
   },
   {
    "permlevel": 1,

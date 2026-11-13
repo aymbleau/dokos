@@ -10,7 +10,7 @@
  "idx": 0,
  "is_standard": "Yes",
  "json": "{}",
- "modified": "2020-09-10 19:25:15.851331",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "POS Register",
@@ -25,6 +25,9 @@
   },
   {
    "role": "Accounts User"
+  },
+  {
+   "role": "Auditor"
   }
  ]
 }

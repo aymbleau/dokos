@@ -112,7 +112,7 @@
  "icon": "arrow-right-left",
  "is_submittable": 1,
  "links": [],
- "modified": "2024-03-27 13:09:42.951164",
+ "modified": "2026-11-12 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Exchange Rate Revaluation",
@@ -163,6 +163,13 @@
    "share": 1,
    "submit": 1,
    "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Auditor"
   }
  ],
  "sort_field": "creation",
