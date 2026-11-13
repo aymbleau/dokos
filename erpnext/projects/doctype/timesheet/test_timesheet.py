@@ -925,14 +925,6 @@ class TestTimesheet(ERPNextTestSuite):
 		with as_user(f.user):
 			assert_refused(self, frappe.get_doc("Timesheet", moved).cancel)
 
-
-def make_portal_user(customer):
-	user = make_fenced_user("_test_timesheet_portal_user@example.com", ["Customer"])
-	customer = frappe.get_doc("Customer", customer)
-	customer.append("portal_users", {"user": user})
-	customer.save()
-	return user
-
 	def test_title_follows_employee(self):
 		first = make_employee("_test_timesheet_title_one@example.com", company="_Test Company")
 		second = make_employee("_test_timesheet_title_two@example.com", company="_Test Company")

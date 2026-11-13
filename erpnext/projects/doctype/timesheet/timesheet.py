@@ -8,12 +8,24 @@ from typing import Literal
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.query_builder.functions import Coalesce, Date
-from frappe.utils import cint, cstr, flt, get_datetime, getdate, nowdate
+from frappe.query_builder.functions import Coalesce, Date, IfNull  # @dokos: Coalesce, IfNull
+from frappe.utils import (
+	add_days,  # @dokos: weekly bucketing in find_ts_for_time_log
+	add_to_date,
+	cint,
+	cstr,
+	flt,
+	formatdate,  # @dokos: warn_time_on_leave
+	get_datetime,
+	get_first_day_of_week,  # @dokos: weekly bucketing in find_ts_for_time_log
+	getdate,
+	nowdate,
+)
 from frappe.utils.deprecations import deprecated
 
 from erpnext import _refuse, require_permission
 from erpnext.controllers.queries import get_match_cond
+from erpnext.projects.capacity import _get_leaves  # @dokos
 from erpnext.setup.utils import get_exchange_rate
 
 

@@ -719,6 +719,9 @@ Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
 - the same timesheet.py import block was clobbered again by ft-pr-60465 (backport of #60280,
   dokos!12966), which also used Sum in sales_and_purchase_return.py without importing it
   (v5 imports only Abs there)                                                -> HERE (TestDokosTimesheetPortIntegrity)
+- ft-pr-66209 (backport of #65707, dokos!15061) clobbered the timesheet.py import block a third
+  time (IfNull, add_days, add_to_date, formatdate, get_first_day_of_week, _get_leaves), and
+  nested test_title_follows_employee under a duplicated make_portal_user  -> HERE (TestDokosTimesheetPortIntegrity)
 
 Stock Valuation Comparison port (upstream PR #60059, backport of #59487, dokos!13039)
 - stock_reconciliation.py keeps its v5 imports (StockReconciliationItem, _get_stock_balance,
@@ -7102,6 +7105,30 @@ class TestDokosTimesheetPortIntegrity(ERPNextTestSuite):
 
 		get_activity_cost.assert_called_once_with(None, "_Test Activity Type", "EUR")
 		self.assertEqual((row.costing_amount, row.billing_amount), (40, 100))
+
+	def test_timesheet_tests_stay_methods_of_the_test_class(self):
+		# ft-pr-66209 (backport of #65707, dokos!15061) pasted a second module-level
+		# make_portal_user above the dokos test_title_follows_employee: the test became dead code
+		# nested after a return, so it never ran and the suite stayed green.
+		import ast
+		import inspect
+
+		from erpnext.projects.doctype.timesheet import test_timesheet
+
+		tree = ast.parse(inspect.getsource(test_timesheet))
+		test_class = next(
+			node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestTimesheet"
+		)
+		methods = {node.name for node in test_class.body if isinstance(node, ast.FunctionDef)}
+		self.assertIn("test_title_follows_employee", methods)
+		nested_tests = sorted(
+			child.name
+			for node in tree.body
+			if isinstance(node, ast.FunctionDef)
+			for child in ast.walk(node)
+			if isinstance(child, ast.FunctionDef) and child.name.startswith("test_")
+		)
+		self.assertEqual(nested_tests, [], "test methods nested in module-level helpers never run")
 
 
 class TestDokosStockReconciliationPortIntegrity(ERPNextTestSuite):
