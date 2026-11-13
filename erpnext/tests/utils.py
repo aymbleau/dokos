@@ -3393,9 +3393,8 @@ class ERPNextTestSuite(unittest.TestCase):
 	def tearDown(self):
 		frappe.db.rollback()
 		frappe.local.request_cache.clear()
-		# @dokos: a test that pins nowdate() must not leak the pin into the next tests. today() ignores
-		# it, so after midnight documents dated today() fail as "future" against the stale nowdate().
-		frappe.flags.current_date = None
+		# values cached from rolled-back rows, e.g. a party's GL currency
+		frappe.local.cache.clear()
 		if hasattr(frappe.local, "future_sle"):
 			frappe.local.future_sle.clear()
 
