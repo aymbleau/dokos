@@ -14,6 +14,8 @@ module-level helpers in ``controllers.accounts_controller`` and methods directly
 doctype controllers. The develop-side classes below are realigned to that v5-dev layout; the
 asserted behaviour is identical.
 
+Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDokosSubcontractingReturnRates)
+
 Coverage catalog — every identified specificity and where it is guarded.
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
@@ -1642,10 +1644,16 @@ class TestDokosBankTransactionCompatibility(FrappeTestCase):
 			with self.subTest(values=values):
 				credit, debit, deposit, withdrawal = values
 				doc = types.SimpleNamespace(
-					credit=credit, debit=debit, deposit=deposit, withdrawal=withdrawal,
-					docstatus=DocStatus(0), status="Cancelled",
-					validate_included_fee=lambda: None, validate_duplicate_references=lambda: None,
-					validate_currency=lambda: None, validate_pending_is_not_reconciled=lambda: None,
+					credit=credit,
+					debit=debit,
+					deposit=deposit,
+					withdrawal=withdrawal,
+					docstatus=DocStatus(0),
+					status="Cancelled",
+					validate_included_fee=lambda: None,
+					validate_duplicate_references=lambda: None,
+					validate_currency=lambda: None,
+					validate_pending_is_not_reconciled=lambda: None,
 				)
 				BankTransaction.validate(doc)
 				self.assertEqual((doc.credit, doc.debit), expected)
@@ -1659,10 +1667,16 @@ class TestDokosBankTransactionCompatibility(FrappeTestCase):
 		for status in ("Pending", "Unreconciled"):
 			with self.subTest(status=status):
 				doc = types.SimpleNamespace(
-					credit=100, debit=0, deposit=100, withdrawal=0,
-					docstatus=DocStatus(0), status=status,
-					validate_included_fee=lambda: None, validate_duplicate_references=lambda: None,
-					validate_currency=lambda: None, validate_pending_is_not_reconciled=lambda: None,
+					credit=100,
+					debit=0,
+					deposit=100,
+					withdrawal=0,
+					docstatus=DocStatus(0),
+					status=status,
+					validate_included_fee=lambda: None,
+					validate_duplicate_references=lambda: None,
+					validate_currency=lambda: None,
+					validate_pending_is_not_reconciled=lambda: None,
 				)
 				BankTransaction.validate(doc)
 				self.assertEqual(doc.status, status)
@@ -1707,14 +1721,17 @@ class TestDokosPickListPendingBundles(FrappeTestCase):
 				"row-b": {"component": [3]},
 			},
 		)
-		pick_list._compute_picked_qty_for_bundle = lambda *args, **kwargs: PickList._compute_picked_qty_for_bundle(
-			pick_list, *args, **kwargs
+		pick_list._compute_picked_qty_for_bundle = lambda *args, **kwargs: (
+			PickList._compute_picked_qty_for_bundle(pick_list, *args, **kwargs)
 		)
 		mapped = []
 		with (
 			patch("frappe.get_doc", side_effect=lambda doctype, name: row(parent="SO", name=name)),
 			patch("frappe.get_precision", return_value=6),
-			patch("erpnext.stock.doctype.pick_list.pick_list.flt", side_effect=lambda value, *args: float(value or 0)),
+			patch(
+				"erpnext.stock.doctype.pick_list.pick_list.flt",
+				side_effect=lambda value, *args: float(value or 0),
+			),
 			patch(
 				"erpnext.stock.doctype.pick_list.pick_list.map_child_doc",
 				side_effect=lambda *args: row(conversion_factor=1, precision=lambda fieldname: 6),
@@ -2762,7 +2779,9 @@ class TestDokosProductionPlanHandoffTest(ERPNextTestSuite):
 
 	def test_handoff_regression_remains_in_production_plan_suite(self):
 		path = Path(
-			frappe.get_app_path("erpnext", "manufacturing", "doctype", "production_plan", "test_production_plan.py")
+			frappe.get_app_path(
+				"erpnext", "manufacturing", "doctype", "production_plan", "test_production_plan.py"
+			)
 		)
 		tree = ast.parse(path.read_text())
 		plan_test = next(
@@ -7241,7 +7260,9 @@ class TestDokosSplitCoProductCost(ERPNextTestSuite):
 
 		rows = [row(1), row(1)]
 		doc = types.SimpleNamespace(
-			purpose="Manufacture", items=rows, get=lambda key: rows,
+			purpose="Manufacture",
+			items=rows,
+			get=lambda key: rows,
 			get_costed_out_items_cost=lambda: 0,
 		)
 		with patch("frappe.get_value", return_value=20):
@@ -11228,7 +11249,13 @@ class TestDokosJournalEntryReconciliation(ERPNextTestSuite):
 
 		transaction = frappe._dict(withdrawal=0, unallocated_amount=100, reference_number="ref")
 		query = get_je_matching_query(
-			False, transaction, "2026-01-01", "2026-12-31", False, None, None,
+			False,
+			transaction,
+			"2026-01-01",
+			"2026-12-31",
+			False,
+			None,
+			None,
 			frappe._dict(bank_account="Bank"),
 		)
 		sql = str(query).lower().replace('"', "").replace("`", "")
@@ -15353,7 +15380,13 @@ class TestDokosCompanyTestRecords(FrappeTestCase):
 		uae = [row for row in records if row.get("company_name") == "_Test Company UAE VAT"]
 		self.assertEqual(len(uae), 2)
 		self.assertEqual(uae[0].get("chart_of_accounts"), "Standard")
-		for name in ("Wind Power LLC", "Parent Group Company India", "Child Company India", "Child Company US", "Best Test"):
+		for name in (
+			"Wind Power LLC",
+			"Parent Group Company India",
+			"Child Company India",
+			"Child Company US",
+			"Best Test",
+		):
 			self.assertEqual(sum(row.get("company_name") == name for row in records), 2)
 
 
@@ -15380,7 +15413,7 @@ class TestDokosDisassemblyPort(FrappeTestCase):
 		with patch.object(frappe.qb, "from_", return_value=query):
 			DisassembleStockEntry(doc).get_serial_batches_used_by_earlier_disassemblies()
 		criterion = str(query.where.call_args.args[0])
-		self.assertIn('"name"<>\'CURRENT\'', criterion)
+		self.assertIn("\"name\"<>'CURRENT'", criterion)
 
 	def test_consumed_batches_and_rounding_residues_are_not_returned(self):
 		from unittest.mock import patch
@@ -15472,7 +15505,9 @@ class TestDokosUnallocatedDeductions(FrappeTestCase):
 		from erpnext.accounts.doctype.payment_entry.payment_entry import PaymentEntry
 
 		doc = SimpleNamespace(
-			party="customer", payment_type="Receive", base_paid_amount=100,
+			party="customer",
+			payment_type="Receive",
+			base_paid_amount=100,
 			base_total_allocated_amount=60,
 			deductions=[
 				SimpleNamespace(amount=-5, is_exchange_gain_loss=False),
@@ -15666,7 +15701,7 @@ class TestDokosSalesInvoiceCancelWarning(ERPNextTestSuite):
 		source = (Path(__file__).resolve().parents[1] / "locale/fr.po").read_text()
 		self.assertTrue(
 			'msgctxt "Cancel warning"\nmsgid "Go back"\nmsgstr "Revenir en arrière"' in source,
-			"the French translation of the Cancel warning \"Go back\" button was dropped from fr.po",
+			'the French translation of the Cancel warning "Go back" button was dropped from fr.po',
 		)
 
 
@@ -15884,9 +15919,7 @@ class TestDokosCompanyValidationPort(ERPNextTestSuite):
 
 	def test_stock_delivered_but_not_billed_account_is_validated(self):
 		company = frappe.get_doc("Company", "_Test Company")
-		group = frappe.db.get_value(
-			"Account", {"company": company.name, "root_type": "Asset", "is_group": 1}
-		)
+		group = frappe.db.get_value("Account", {"company": company.name, "root_type": "Asset", "is_group": 1})
 		company.stock_delivered_but_not_billed = group
 		company.validate_currency()  # sets currency_changed, read by validate_default_accounts
 		with self.assertRaisesRegex(frappe.ValidationError, "group account"):
@@ -16085,6 +16118,37 @@ class TestDokosStockSettingsDefaults(ERPNextTestSuite):
 		self.assertEqual(values["use_serial_batch_fields"], 0)
 		self.assertEqual(values["item_group"], "")
 		self.assertEqual(values["stock_uom"], "Unit")
+
+
+class TestDokosSubcontractingReturnRates(FrappeTestCase):
+	def test_inward_entries_use_consumed_batch_rate(self):
+		from erpnext.stock.doctype.serial_and_batch_bundle.serial_and_batch_bundle import SerialandBatchBundle
+
+		entry = frappe._dict(
+			batch_no="batch", serial_no=None, incoming_rate=0, qty=2, stock_value_difference=0
+		)
+		bundle = types.SimpleNamespace(
+			item_code="item",
+			company="company",
+			voucher_type="Subcontracting Receipt",
+			voucher_detail_no="detail",
+			voucher_no="receipt",
+			child_table="Subcontracting Receipt Supplied Item",
+			is_rejected=False,
+			entries=[entry],
+			get_transfer_rates=lambda: {},
+			get_subcontracting_return_rates=lambda: {(None, "batch"): 7},
+		)
+		with (
+			patch("erpnext.stock.utils.get_valuation_method", return_value="Moving Average"),
+			patch("frappe.db.exists", return_value=True),
+			patch("frappe.get_all", return_value=[]),
+			patch("frappe.get_precision", return_value=2),
+		):
+			SerialandBatchBundle.set_incoming_rate_for_inward_transaction(bundle, row={"valuation_rate": 3})
+		self.assertEqual(entry.incoming_rate, 7)
+		self.assertEqual(entry.stock_value_difference, 14)
+
 
 class TestDokosItemMergeError(ERPNextTestSuite):
 	def test_stock_reconciliation_merge_error(self):
