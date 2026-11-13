@@ -18,6 +18,8 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Coverage catalog — every identified specificity and where it is guarded.
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
+
+Item: preserve stock reconciliation merge error title and exception -> HERE (TestDokosItemMergeError)
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
@@ -13968,6 +13970,15 @@ class TestDokosTrendsPeriodRangesNotGuest(ERPNextTestSuite):
 		)
 
 
+	def test_period_range_arguments_are_typed(self):
+		from inspect import Parameter, signature
+
+		from erpnext.controllers.trends import get_period_date_ranges
+
+		for parameter in signature(get_period_date_ranges).parameters.values():
+			self.assertIsNot(parameter.annotation, Parameter.empty, parameter.name)
+
+
 class TestDokosGLEntryRenameTestSkipped(ERPNextTestSuite):
 	"""@dokos: upstream TestGLEntry.test_rename_entries does not apply to dokos GL Entry naming."""
 
@@ -16137,3 +16148,39 @@ class TestDokosSubcontractingReturnRates(FrappeTestCase):
 			SerialandBatchBundle.set_incoming_rate_for_inward_transaction(bundle, row={"valuation_rate": 3})
 		self.assertEqual(entry.incoming_rate, 7)
 		self.assertEqual(entry.stock_value_difference, 14)
+
+
+class TestDokosItemMergeError(ERPNextTestSuite):
+	def test_stock_reconciliation_merge_error(self):
+		from erpnext.stock.doctype.item.item import Item
+
+		with (
+			patch("frappe.db.sql", return_value=[frappe._dict(parent="RECO-1")]),
+			patch("erpnext.stock.doctype.item.item._", side_effect=lambda value: value),
+			patch("erpnext.stock.doctype.item.item.get_link_to_form", return_value="RECO-1"),
+			patch("frappe.throw") as throw,
+		):
+			Item.validate_duplicate_item_in_stock_reconciliation(None, "OLD", "NEW")
+
+		self.assertEqual(throw.call_args.kwargs, {"title": "Merge not allowed"})
+		self.assertIn("OLD", throw.call_args.args[0])
+		self.assertIn("NEW", throw.call_args.args[0])
+
+	def test_matching_item_properties_allow_merge(self):
+		from erpnext.stock.doctype.item.item import Item
+
+		item = frappe._dict(
+			has_variants=0,
+			stock_uom="Nos",
+			is_stock_item=1,
+			has_serial_no=0,
+			has_batch_no=0,
+			variant_of="",
+		)
+		with (
+			patch("frappe.db.exists", return_value=True),
+			patch("frappe.db.get_value", side_effect=[("Nos", 1, 0, 0, 0, ""), 0]),
+			patch("frappe.throw") as throw,
+		):
+			Item.validate_properties_before_merge(item, "NEW")
+		throw.assert_not_called()
