@@ -214,6 +214,9 @@ class Analytics:
 
 		if self.filters.doc_type in ["Sales Invoice", "Purchase Invoice", "Payment Entry"]:
 			filters["is_opening"] = "No"
+		# @dokos: the final invoice already includes the down payment.
+		if self.filters.doc_type == "Sales Invoice":
+			filters["is_down_payment_invoice"] = 0
 
 		return filters
 
