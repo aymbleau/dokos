@@ -961,6 +961,17 @@ class TestDokosBatchBalanceDateFilter(ERPNextTestSuite):
 		)
 		self.assertIsInstance(rows, list)
 
+	def test_bundle_ledger_normalizes_datetime_and_keeps_last_microsecond(self):  # @dokos
+		from datetime import datetime
+
+		from erpnext.stock.report.batch_wise_balance_history import batch_wise_balance_history as report
+
+		filters = frappe._dict(to_date=datetime(2026, 1, 15, 12, 30), company="_Test Company")
+		with patch.object(report, "get_datetime", wraps=report.get_datetime) as get_datetime:
+			report.get_stock_ledger_entries_for_batch_bundle(filters)
+
+		get_datetime.assert_any_call("2026-01-15 23:59:59.999999")
+
 
 class TestDokosBundleQtyMismatchTranslatesVoucherType(ERPNextTestSuite):
 	"""The "Total quantity ... in the {4} # {5}" error of a Serial and Batch Bundle shows the
