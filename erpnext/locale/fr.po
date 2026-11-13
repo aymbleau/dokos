@@ -16026,6 +16026,10 @@ msgstr "Vérifiez le fichier SEPA, puis remettez l'ordre à la banque : ce fichi
 msgid "Check the current tax configuration for ambiguities, coverage gaps and parties without a tax category. Safe to run anytime — it never changes your data."
 msgstr "Vérifiez la configuration fiscale actuelle pour détecter les ambiguïtés, les lacunes de couverture et les tiers sans catégorie de taxe. Sans danger à tout moment — ne modifie jamais vos données."
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Check the payment type"
+msgstr "Vérifiez le type de paiement"
+
 #: erpnext/public/js/controllers/transaction.js:3012
 msgid "Check the rows you want to inspect, then click Create."
 msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
@@ -83664,6 +83668,10 @@ msgstr "Les nomenclatures sélectionnées ne sont pas pour le même article"
 #, python-brace-format
 msgid "The selected change account {0} does not belong to Company {1}."
 msgstr "Le compte de changement sélectionné {0} n'appartient pas à l'entreprise {1}."
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "The selected documents leave {0} to settle with {1}. Use the payment type {2}, otherwise the amount is recorded in the wrong direction."
+msgstr "Les documents sélectionnés laissent {0} à régler avec {1}. Utilisez le type de paiement {2}, sinon le montant est enregistré dans le mauvais sens."
 
 #: erpnext/accounts/payments_hub/runs.py:169
 #: erpnext/accounts/payments_hub/runs.py:186
