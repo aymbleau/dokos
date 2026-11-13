@@ -13940,6 +13940,15 @@ class TestDokosTrendsPeriodRangesNotGuest(ERPNextTestSuite):
 		)
 
 
+	def test_period_range_arguments_are_typed(self):
+		from inspect import Parameter, signature
+
+		from erpnext.controllers.trends import get_period_date_ranges
+
+		for parameter in signature(get_period_date_ranges).parameters.values():
+			self.assertIsNot(parameter.annotation, Parameter.empty, parameter.name)
+
+
 class TestDokosGLEntryRenameTestSkipped(ERPNextTestSuite):
 	"""@dokos: upstream TestGLEntry.test_rename_entries does not apply to dokos GL Entry naming."""
 
