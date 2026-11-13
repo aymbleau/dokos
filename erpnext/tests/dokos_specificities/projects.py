@@ -113,7 +113,26 @@ class TestDokosTimesheetTimeLogs(ERPNextTestSuite):
 	Recurrence: the Coalesce-not-bitwise-OR portal fix (PR #56233, commit fcf4a592c6) again
 	collapsed the multi-line query-builder import to one line and re-dropped IfNull (and
 	add_to_date from frappe.utils) -- same mode A drop, same live call sites. Restored with
-	the marker; both call sites now also carry an inline ``# @dokos:`` note on the imports."""
+	the marker; both call sites now also carry an inline ``# @dokos:`` note on the imports.
+
+	Recurrence 2: the task/project access check port (PR #65707) was cherry-picked with
+	-Xtheirs and replaced the whole import block with upstream's one-liners, dropping IfNull,
+	add_days, add_to_date, formatdate, get_first_day_of_week and _get_leaves. The last four
+	are only reached by warn_time_on_leave and find_ts_for_time_log, so the module-level
+	guard below checks every fork import directly."""
+
+	def test_fork_imports_are_bound(self):
+		from erpnext.projects.doctype.timesheet import timesheet
+
+		for name in (
+			"IfNull",
+			"add_days",
+			"add_to_date",
+			"formatdate",
+			"get_first_day_of_week",
+			"_get_leaves",
+		):
+			self.assertTrue(hasattr(timesheet, name), f"timesheet.py no longer imports {name}")
 
 	def test_get_time_logs_runs(self):
 		# Execution guard: with no matching timesheets the query is still built & run, so a
