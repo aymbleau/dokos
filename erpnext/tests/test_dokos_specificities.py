@@ -60,6 +60,7 @@ Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSi
 Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
 Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
 Company test records: preserve fork fixtures when appending new companies -> HERE (TestDokosCompanyTestRecords)
+Delivery Note: return test preserves non-deletion cleanup -> HERE (TestDokosDeliveryNoteReturnTest)
 Production Plan: stock reservation hand-off regression -> manufacturing/doctype/production_plan/test_production_plan.py (test_hand_off_releases_the_plan_row); presence -> HERE (TestDokosProductionPlanHandoffTest)
 Payment Request gateway account selection -> HERE (TestDokosPaymentRequestGatewaySelection)
 Payment Request rounding uses the resolved gateway account -> HERE (TestDokosPaymentRequestGatewaySelection)
@@ -2781,6 +2782,18 @@ class TestDokosPaymentTermsCountedFromDeliveryDate(ERPNextTestSuite):
 				f"@dokos: {controller.__name__}.before_update_after_submit must re-align the payment "
 				"terms counted from the delivery date",
 			)
+
+
+class TestDokosDeliveryNoteReturnTest(ERPNextTestSuite):
+	"""@dokos: the return test must not delete submitted accounting documents."""
+
+	def test_return_cleanup_keeps_documents(self):
+		path = Path(frappe.get_app_path("erpnext", "stock", "doctype", "delivery_note", "test_delivery_note.py"))
+		tree = ast.parse(path.read_text())
+		cls = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "TestDeliveryNote")
+		test = next(node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == "test_sales_invoice_qty_after_return")
+		self.assertFalse(test.decorator_list)
+		self.assertFalse(any(isinstance(node, ast.Attribute) and node.attr == "delete" for node in ast.walk(test)))
 
 
 class TestDokosProductionPlanHandoffTest(ERPNextTestSuite):
