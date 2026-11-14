@@ -499,6 +499,10 @@ develop builders emit, and _espresso.scss carries the matching es-* styles on v5
 - erpnext.bundle.js / .scss keep importing the façade and the shared layer   -> HERE (TestDokosEspressoUI)
 - migrated component stylesheets stay off legacy colour vars / hex literals  -> HERE (TestDokosEspressoUI)
 - the status -> theme map keeps the design-review decisions                  -> HERE (TestDokosEspressoUI)
+
+Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
+- unset_existing_data deletes the company's Suspense VAT Accounts rows before its accounts
+  (Dynamic Links block delete_doc), and only that company's rows       -> HERE (TestDokosCoaImportSuspenseVat)
 """
 
 import ast
@@ -7533,7 +7537,13 @@ class TestDokosJournalEntryReconciliation(ERPNextTestSuite):
 
 		transaction = frappe._dict(withdrawal=0, unallocated_amount=100, reference_number="ref")
 		query = get_je_matching_query(
-			False, transaction, "2026-01-01", "2026-12-31", False, None, None,
+			False,
+			transaction,
+			"2026-01-01",
+			"2026-12-31",
+			False,
+			None,
+			None,
 			frappe._dict(bank_account="Bank"),
 		)
 		sql = str(query).lower().replace('"', "").replace("`", "")
@@ -8304,3 +8314,50 @@ class TestDokosTestSuiteClearsPinnedDate(ERPNextTestSuite):
 			self.assertIsNone(frappe.flags.current_date)
 		finally:
 			frappe.flags.current_date = None
+
+
+class TestDokosCoaImportSuspenseVat(ERPNextTestSuite):
+	def test_coa_import_clears_the_company_suspense_vat_accounts(self):
+		"""@dokos: replacing a chart (chart_of_accounts_importer.unset_existing_data) must
+		delete the company's Suspense VAT Accounts rows before its accounts, and keep the
+		rows of the other companies.
+
+		Those rows hold Dynamic Links to Account, so delete_doc on the accounts fails with
+		LinkExistsError while they exist."""
+		from erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer import (
+			unset_existing_data,
+		)
+
+		companies = []
+		for company_name, abbr in (("_Test COA Suspense VAT", "TCSV"), ("_Test COA Suspense VAT 2", "TCSV2")):
+			company = frappe.get_doc(
+				doctype="Company",
+				company_name=company_name,
+				abbr=abbr,
+				country="United States",
+				default_currency="USD",
+				chart_of_accounts="Standard",
+			).insert()
+			for name in frappe.get_all("Item Tax Template", filters={"company": company.name}, pluck="name"):
+				frappe.delete_doc("Item Tax Template", name)
+
+			accounts = frappe.get_all(
+				"Account", filters={"company": company.name, "is_group": 0}, pluck="name"
+			)
+			company.append(
+				"suspense_accounts_settings",
+				{
+					"account_doctype": "Account",
+					"vat_suspense_account": accounts[0],
+					"vat_control_account": accounts[1],
+					"tax_rate": 20,
+				},
+			)
+			company.save()
+			companies.append(company)
+
+		unset_existing_data(companies[0].name)
+
+		self.assertFalse(frappe.db.exists("Account", {"company": companies[0].name}))
+		self.assertFalse(frappe.db.exists("Suspense VAT Accounts", {"parent": companies[0].name}))
+		self.assertTrue(frappe.db.exists("Suspense VAT Accounts", {"parent": companies[1].name}))

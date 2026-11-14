@@ -1,8 +1,66 @@
 # Copyright (c) 2019, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+import frappe
+
+from erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer import (
+	unset_existing_data,
+)
 from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestChartofAccountsImporter(ERPNextTestSuite):
-	pass
+	def test_unset_existing_data_as_accounts_manager(self):
+		company = frappe.get_doc(
+			doctype="Company",
+			company_name="_Test COA Import",
+			abbr="TCI",
+			country="United States",
+			default_currency="USD",
+			chart_of_accounts="Standard",
+		).insert()
+		# Regional item tax templates would independently block account replacement.
+		for name in frappe.get_all("Item Tax Template", filters={"company": company.name}, pluck="name"):
+			frappe.delete_doc("Item Tax Template", name)
+
+		customer = frappe.get_doc(
+			doctype="Customer",
+			customer_name="_Test COA Import Customer",
+			customer_group="_Test Customer Group",
+			territory="_Test Territory",
+			accounts=[{"company": company.name, "account": company.default_receivable_account}],
+		).insert()
+		templates = []
+		for doctype in ("Sales Taxes and Charges Template", "Purchase Taxes and Charges Template"):
+			templates.append(
+				frappe.get_doc(
+					doctype=doctype,
+					title="_Test Import Tax",
+					company=company.name,
+					taxes=[
+						{
+							"charge_type": "On Net Total",
+							"account_head": company.default_expense_account,
+							"description": "Import tax",
+							"rate": 5,
+						}
+					],
+				).insert()
+			)
+		user = frappe.get_doc(
+			doctype="User",
+			email="coa-import-manager@example.com",
+			first_name="COA Import Manager",
+			send_welcome_email=0,
+			roles=[{"role": "Accounts Manager"}],
+		).insert(ignore_if_duplicate=True)
+
+		with self.set_user(user.name):
+			self.assertTrue(frappe.has_permission("Company", "write", company.name))
+			unset_existing_data(company.name)
+
+		self.assertFalse(frappe.db.exists("Account", {"company": company.name}))
+		self.assertFalse(frappe.db.exists("Party Account", {"parent": customer.name}))
+		for template in templates:
+			self.assertFalse(frappe.db.exists(template.doctype, template.name))
+			self.assertFalse(frappe.db.exists(template.taxes[0].doctype, template.taxes[0].name))
