@@ -10,7 +10,7 @@ from frappe.model.mapper import get_mapped_doc
 from frappe.utils import flt
 
 from erpnext.accounts.doctype.accounting_dimension.accounting_dimension import get_accounting_dimensions
-from erpnext.accounts.party import _get_party_details, get_party_account_currency
+from erpnext.accounts.party import get_party_account_currency, get_party_details  # @dokos
 from erpnext.stock.doctype.material_request.mapper import set_missing_values
 
 
