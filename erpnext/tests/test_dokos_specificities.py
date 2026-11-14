@@ -18,6 +18,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
+Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
 Item: preserve stock reconciliation merge error title and exception -> HERE (TestDokosItemMergeError)
@@ -16250,3 +16251,12 @@ class TestDokosAssetTransferPort(ERPNextTestSuite):
 
 		self.assertFalse(hasattr(asset, "transfer_asset"))
 		self.assertIn(asset.make_asset_movement, frappe.whitelisted)
+
+
+class TestDokosBuyingDashboardDefault(FrappeTestCase):
+	"""@dokos: Buying must not replace the site's default dashboard."""
+
+	def test_buying_dashboard_is_not_default(self):
+		path = Path(__file__).resolve().parents[1] / "buying/buying_dashboard/buying/buying.json"
+		dashboard = json.loads(path.read_text())
+		self.assertEqual(dashboard["is_default"], 0)
