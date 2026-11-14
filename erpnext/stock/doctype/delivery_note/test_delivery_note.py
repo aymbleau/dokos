@@ -3897,6 +3897,7 @@ class TestDeliveryNote(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_auto_set_serial_no_skips_serial_nos_taken_by_a_packed_item(self):
 <<<<<<< HEAD
+<<<<<<< HEAD
 		item, bundle, serial_nos = make_bundle_of_a_serial_item("TRPS-.#####")
 =======
 		item = make_item(
@@ -3907,6 +3908,9 @@ class TestDeliveryNote(ERPNextTestSuite):
 		se = make_stock_entry(item_code=item, target="_Test Warehouse - _TC", qty=3, basic_rate=100)
 		serial_nos = get_serial_numbers_from_bundle(se.items[0].serial_and_batch_bundle)
 >>>>>>> 757c4e5 (test: auto-set serial no skips serial nos taken by a packed item)
+=======
+		item, bundle, serial_nos = make_bundle_of_a_serial_item("TRPS-.#####")
+>>>>>>> 66ee468 (test: auto-set serial no skips serial nos taken by a packed item of a new mapped delivery note)
 
 		dn = create_delivery_note(item_code=bundle, qty=2, do_not_submit=True)
 		dn.packed_items[0].update({"serial_no": "\n".join(serial_nos[:2]), "use_serial_batch_fields": 1})
@@ -3925,13 +3929,20 @@ class TestDeliveryNote(ERPNextTestSuite):
 		self.assertEqual(dn.items[1].serial_no, serial_nos[2])
 
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> 66ee468 (test: auto-set serial no skips serial nos taken by a packed item of a new mapped delivery note)
 	@ERPNextTestSuite.change_settings(
 		"Stock Settings",
 		{"use_serial_batch_fields": 1, "auto_create_serial_and_batch_bundle_for_outward": 1},
 	)
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_multiple_items": 1})
 	def test_auto_set_serial_no_skips_serial_nos_taken_by_a_packed_item_of_a_new_mapped_dn(self):
+<<<<<<< HEAD
 		from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note
+=======
+		from erpnext.selling.doctype.sales_order.mapper import make_delivery_note
+>>>>>>> 66ee468 (test: auto-set serial no skips serial nos taken by a packed item of a new mapped delivery note)
 
 		item, bundle, serial_nos = make_bundle_of_a_serial_item("TRMP-.#####")
 		so = make_sales_order(item_code=bundle, qty=2, warehouse="_Test Warehouse - _TC")
@@ -3952,8 +3963,11 @@ class TestDeliveryNote(ERPNextTestSuite):
 
 		self.assertEqual(dn.items[1].serial_no, serial_nos[2])
 
+<<<<<<< HEAD
 =======
 >>>>>>> 757c4e5 (test: auto-set serial no skips serial nos taken by a packed item)
+=======
+>>>>>>> 66ee468 (test: auto-set serial no skips serial nos taken by a packed item of a new mapped delivery note)
 	def test_auto_set_serial_batch_for_draft_dn(self):
 		frappe.db.set_single_value("Stock Settings", "auto_create_serial_and_batch_bundle_for_outward", 1)
 		frappe.db.set_single_value("Stock Settings", "pick_serial_and_batch_based_on", "FIFO")
@@ -5779,6 +5793,17 @@ def make_bundle_of_a_serial_item(serial_no_series):
 	make_product_bundle(bundle, [item])
 	se = make_stock_entry(item_code=item, target="_Test Warehouse - _TC", qty=3, basic_rate=100)
 	return item, bundle, get_serial_nos_from_bundle(se.items[0].serial_and_batch_bundle)
+
+
+def make_bundle_of_a_serial_item(serial_no_series):
+	"""A serial item with 3 serial nos in _Test Warehouse - _TC and a Product Bundle of it."""
+	item = make_item(
+		properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": serial_no_series}
+	).name
+	bundle = make_item(properties={"is_stock_item": 0}).name
+	make_product_bundle(bundle, [item])
+	se = make_stock_entry(item_code=item, target="_Test Warehouse - _TC", qty=3, basic_rate=100)
+	return item, bundle, get_serial_numbers_from_bundle(se.items[0].serial_and_batch_bundle)
 
 
 def create_delivery_note(**args):
