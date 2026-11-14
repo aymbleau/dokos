@@ -77,6 +77,7 @@ doctype_js = {
 	"Customer": [
 		"public/js/party_overview.js",
 		"public/js/customer_overview.js",
+		"public/js/regional/france/customer_vies.js",  # @dokos: retain VIES alongside the overview
 		"public/js/party_items.js",
 	],
 	"Supplier": [
@@ -84,14 +85,26 @@ doctype_js = {
 		"public/js/supplier_overview.js",
 		"public/js/party_items.js",
 	],
-	"Sales Order": "public/js/sales_order_proforma.js",
+	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
+	# @dokos: the _ui façade must load FIRST — the overlay calls erpnext.dokos.je_ui at render
+	# time. It is a separate file so the overlay stays byte-identical across branches; only the
+	# façade changes when the host framework does (v5-dev ships no Espresso components).
+	"Journal Entry": [
+		"public/js/accounts/journal_entry_ledger_ui.js",
+		"public/js/accounts/journal_entry_ledger.js",
+	],
 	"Communication": "public/js/communication.js",
 	"Newsletter": "public/js/newsletter.js",
 	"Payment Gateway": "public/js/payment_gateway.js",
 	"Contact": "public/js/contact.js",
+	"Work Order": "public/js/manufacturing/work_order_operator_dashboard.js",
+	# @dokos: "Create > Trade Bill" on both invoices
+	"Purchase Invoice": "public/js/accounts/trade_bill_from_invoice.js",
+	"Sales Invoice": "public/js/accounts/trade_bill_from_invoice.js",
+	"France Tax Declaration Preparation": "public/js/regional/france/declaration_controls.js",  # @dokos
+	"France Intra-EU Declaration": "public/js/regional/france/declaration_controls.js",  # @dokos
+	"Customize Form": "public/js/customize_form_precision.js",  # @dokos: precision mismatch warning
 }
-# @dokos: VIES check on the Customer form (v5-dev has no upstream "Customer" entry)
-doctype_js["Customer"] = "public/js/regional/france/customer_vies.js"  # @dokos
 doctype_list_js = {
 	"Code List": [
 		"edi/doctype/code_list/code_list_import.js",

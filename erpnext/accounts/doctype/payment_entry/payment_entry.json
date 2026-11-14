@@ -880,6 +880,8 @@
  ],
  "grid_page_length": 50,
  "icon": "banknote",
+ "index_web_pages_for_search": 1,
+ "is_sealed": 1,
  "is_submittable": 1,
  "link_display_mode": "Search",
  "links": [

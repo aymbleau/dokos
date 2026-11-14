@@ -18,6 +18,8 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
+Project costing, hook scripts, build assets and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
+Project task manager and Supplier notes/activities -> inline // @dokos in their form scripts
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
@@ -14030,7 +14032,6 @@ class TestDokosTrendsPeriodRangesNotGuest(ERPNextTestSuite):
 			"@frappe.whitelist(allow_guest=True)",
 		)
 
-
 	def test_period_range_arguments_are_typed(self):
 		from inspect import Parameter, signature
 
@@ -16298,3 +16299,69 @@ class TestDokosJournalExchangeRateAnnotations(ERPNextTestSuite):
 				"exchange_rate": str | float | None,
 			},
 		)
+
+
+class TestDokosVersion1660Port(ERPNextTestSuite):
+	"""@dokos: preserve fork integrations when the 16.60 rollup is ported."""
+
+	def test_project_cost_and_expected_margin(self):
+		from types import SimpleNamespace
+		from unittest.mock import patch
+
+		from erpnext.projects.doctype.project.project import Project
+
+		doc = SimpleNamespace(name="TEST", estimated_costing=40, cost_estimate=[])
+		doc.calculate_expected_margin = lambda: Project.calculate_expected_margin(doc)
+		with patch("erpnext.projects.doctype.project.project.ProjectCostQueries") as queries:
+			queries.return_value.sales_order_amount.return_value = 100
+			Project.update_sales_amount(doc)
+		self.assertEqual((doc.expected_margin, doc.expected_margin_percentage), (60, 60))
+		with patch(
+			"erpnext.projects.doctype.project.project.get_actual_cost_by_type",
+			return_value={
+				k: (0, 0) for k in ("Materials", "Labour", "Subcontracting", "Expenses", "Overhead")
+			},
+		):
+			doc.get_committed_cost_by_type = lambda: {}
+			self.assertEqual(Project.get_cost_by_type(doc), [])
+
+	def test_hooks_keep_fork_and_upstream_scripts(self):
+		from erpnext.hooks import doctype_js
+
+		self.assertIn("public/js/regional/france/customer_vies.js", doctype_js["Customer"])
+		self.assertIn("public/js/customer_overview.js", doctype_js["Customer"])
+		self.assertEqual(
+			doctype_js["Journal Entry"],
+			[
+				"public/js/accounts/journal_entry_ledger_ui.js",
+				"public/js/accounts/journal_entry_ledger.js",
+			],
+		)
+		for doctype in (
+			"Sales Order",
+			"Work Order",
+			"Purchase Invoice",
+			"Sales Invoice",
+			"France Tax Declaration Preparation",
+			"France Intra-EU Declaration",
+			"Customize Form",
+		):
+			self.assertIn(doctype, doctype_js)
+
+	def test_schema_and_build_integrations(self):
+		import json
+		from pathlib import Path
+
+		root = Path(__file__).resolve().parents[2]
+		project = json.loads((root / "erpnext/projects/doctype/project/project.json").read_text())
+		for field in ("cost_estimate_section", "cost_estimate", "cost_by_type_html", "costing_dashboard"):
+			self.assertIn(field, project["field_order"])
+		payment = json.loads((root / "erpnext/accounts/doctype/payment_entry/payment_entry.json").read_text())
+		self.assertEqual(payment.get("is_sealed"), 1)
+		package = json.loads((root / "package.json").read_text())
+		for command in ("postinstall", "build"):
+			for app in ("banking", "cashflow", "islands"):
+				self.assertIn(app, package["scripts"][command])
+		styles = (root / "erpnext/public/scss/erpnext.bundle.scss").read_text()
+		for sheet in ("party_overview", "project/project_task_manager", "journal_entry", "supply_coverage"):
+			self.assertIn(sheet, styles)

@@ -107,7 +107,11 @@ frappe.ui.form.on("Project", {
 		if (!frm.doc.__islocal) {
 			frm.add_web_link("/projects?project=" + encodeURIComponent(frm.doc.name));
 		}
+		if (!frm.doc.__islocal) frm.trigger("show_dashboard"); // @dokos: initialize the financial cards
 		frm.trigger("set_custom_buttons");
+		render_cost_by_type(frm); // @dokos: retain the cost estimate breakdown
+		frm.trigger("setup_project_ui"); // @dokos: tasks_html belongs to the project task manager
+		frm.trigger("render_financial_cards"); // @dokos
 
 		// the Tasks and Overview tabs hold only these fields, so hiding them hides the tabs
 		frm.toggle_display(["tasks_html", "overview_dashboard"], frappe.model.can_read("Task"));
@@ -133,14 +137,9 @@ frappe.ui.form.on("Project", {
 			false
 		);
 
-		// the Tasks list is (re)built only once its tab is shown for this document
-		frm.tasks_list = null;
-		frm.trigger("load_tasks_tab");
+		// @dokos: the project task manager owns tasks_html; do not render the upstream list.
 	},
 
-	on_tab_change: function (frm) {
-		frm.trigger("load_tasks_tab");
-	},
 
 	load_tasks_tab: function (frm) {
 		const active_tab = frm.get_active_tab && frm.get_active_tab();
@@ -1157,6 +1156,70 @@ frappe.ui.form.on("Project", {
 		}
 	},
 });
+
+// @dokos: the estimated cost is the total of the cost estimate, when it has rows
+frappe.ui.form.on("Project Cost Estimate", {
+	estimated_amount(frm) {
+		set_estimated_costing(frm);
+	},
+	cost_estimate_remove(frm) {
+		set_estimated_costing(frm);
+	},
+});
+
+// @dokos: estimated, actual and committed cost by cost type, computed by Project.get_cost_by_type()
+function render_cost_by_type(frm) {
+	const rows = frm.doc.__onload?.cost_by_type || [];
+	const $wrapper = frm.fields_dict.cost_by_type_html.$wrapper;
+	frm.toggle_display("cost_by_type_html", rows.length > 0);
+	if (!rows.length) {
+		$wrapper.empty();
+		return;
+	}
+
+	const currency = erpnext.get_currency(frm.doc.company);
+	const money = (value) => format_currency(value, currency);
+	const hours = (value) => (value ? format_number(value, null, 2) : "");
+	const cell = (value, tone) => `<td class="text-right${tone ? ` text-${tone}` : ""}">${value}</td>`;
+
+	const body = rows
+		.map((row) => {
+			// the variance includes the committed cost: what is ordered will be spent
+			const variance = flt(row.actual_amount) + flt(row.committed_amount) - flt(row.estimated_amount);
+			return `<tr>
+				<td>${__(row.cost_type)}</td>
+				${cell(hours(row.estimated_hours))}
+				${cell(hours(row.actual_hours))}
+				${cell(money(row.estimated_amount))}
+				${cell(money(row.actual_amount))}
+				${cell(money(row.committed_amount))}
+				${cell(money(variance), variance > 0 ? "danger" : null)}
+			</tr>`;
+		})
+		.join("");
+
+	$wrapper.html(`<table class="table table-bordered table-condensed">
+		<thead><tr>
+			<th>${__("Cost Type")}</th>
+			<th class="text-right">${__("Estimated Hours")}</th>
+			<th class="text-right">${__("Actual Hours")}</th>
+			<th class="text-right">${__("Estimated Amount")}</th>
+			<th class="text-right">${__("Actual Amount")}</th>
+			<th class="text-right">${__("Committed Amount")}</th>
+			<th class="text-right">${__("Variance")}</th>
+		</tr></thead>
+		<tbody>${body}</tbody>
+	</table>`);
+}
+
+function set_estimated_costing(frm) {
+	const rows = frm.doc.cost_estimate || [];
+	if (!rows.length) return;
+	frm.set_value(
+		"estimated_costing",
+		rows.reduce((total, row) => total + flt(row.estimated_amount), 0)
+	);
+}
 
 // "Apr 2026" for one month, "Apr – Jun 2026" for several in one year.
 function period_label(start_date, end_date) {

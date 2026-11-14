@@ -182,6 +182,8 @@ frappe.ui.form.on("Supplier", {
 			erpnext.utils.set_party_dashboard_indicators(frm);
 
 			frm.trigger("render_items_tab");
+			frm.trigger("show_notes"); // @dokos: keep notes and activities alongside the items tab
+			frm.trigger("show_activities"); // @dokos
 		}
 
 		frm.trigger("add_pricing_dashboard"); // @dokos
