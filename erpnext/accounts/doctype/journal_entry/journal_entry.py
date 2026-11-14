@@ -2,7 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import json
-from datetime import date
+from datetime import date as date_type
 
 import frappe
 from frappe import _, msgprint, scrub
@@ -1861,8 +1861,9 @@ def get_account_details_and_party_type(
 
 
 @frappe.whitelist()
+# @dokos: preserve whitelist argument validation on hotfix ports.
 def get_exchange_rate(
-	posting_date: str | date,
+	posting_date: str | date_type,
 	account: str | None = None,
 	account_currency: str | None = None,
 	company: str | None = None,
