@@ -1862,15 +1862,15 @@ def get_account_details_and_party_type(
 
 @frappe.whitelist()
 def get_exchange_rate(
-	posting_date: str | date,
+	posting_date,
 	account: str | None = None,
-	account_currency: str | None = None,
-	company: str | None = None,
-	reference_type: str | None = None,
-	reference_name: str | None = None,
-	debit: float | str | None = None,
-	credit: float | str | None = None,
-	exchange_rate: str | float | None = None,
+	account_currency=None,
+	company=None,
+	reference_type=None,
+	reference_name=None,
+	debit=None,
+	credit=None,
+	exchange_rate=None,
 ):
 	# Ensure exchange_rate is always numeric to avoid calculation errors
 	if isinstance(exchange_rate, str):
