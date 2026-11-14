@@ -110,7 +110,8 @@ def make_packing_list(doc, order_packed_items=None):
 			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
 			order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
 			so_packed_items = list(order_packed_items.get(order_row, []))
-			for bundle_item in get_product_bundle_items(item_row.item_code):
+			# @dokos: each row can select a different bundle for the same item.
+			for bundle_item in bundle.items:
 				so_packed_item = pop_order_packed_item(
 					so_packed_items, item_row.item_code, bundle_item.item_code
 				)
