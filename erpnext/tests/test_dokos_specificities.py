@@ -57,6 +57,7 @@ Payment Entry: the cash leg of an Internal Transfer is never unreconciled (dokos
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
+Stock Entry: preserve manufacture expense account and process-loss dispatch -> HERE (TestDokosStockEntryPort66780)
 Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
 Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
 Company test records: preserve fork fixtures when appending new companies -> HERE (TestDokosCompanyTestRecords)
@@ -7848,6 +7849,31 @@ class TestDokosStockEntryOutwardBundle(ERPNextTestSuite):
 			"row 2 must see the batch qty row 1 already picked (upstream #60121)",
 		)
 		self.assertEqual([r.serial_and_batch_bundle for r in rows], ["SABB-1", "SABB-2"])
+
+
+class TestDokosStockEntryPort66780(ERPNextTestSuite):
+	"""@dokos: keep fork validation while comparing finished goods in stock UOM."""
+
+	def test_finished_good_process_loss_uses_stock_quantity(self):
+		doc = frappe.new_doc("Stock Entry")
+		doc.update({"purpose": "Manufacture", "from_bom": 1, "fg_completed_qty": 10})
+		doc.append("items", {"item_code": "FG", "is_finished_item": 1, "qty": 0.8, "transfer_qty": 8})
+		with patch.object(frappe, "get_precision", return_value=3):
+			doc.validate_fg_completed_qty()
+		self.assertEqual(doc.process_loss_qty, 2)
+
+	def test_manufacture_retains_item_expense_account(self):
+		from types import SimpleNamespace
+		from unittest.mock import MagicMock
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		item = MagicMock(item_code="FG", uom="Nos", s_warehouse=None, is_finished_item=1)
+		doc = SimpleNamespace(company="Company", project=None, purpose="Manufacture")
+		doc.get = lambda key: [item]
+		doc.get_item_details = lambda *args, **kwargs: {"expense_account": "Manufacturing Expense"}
+		StockEntry.validate_item(doc)
+		item.set.assert_called_once_with("expense_account", "Manufacturing Expense")
 
 
 class TestDokosStockEntryProcessLoss(ERPNextTestSuite):
