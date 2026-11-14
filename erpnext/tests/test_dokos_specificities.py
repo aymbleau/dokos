@@ -297,6 +297,9 @@ CRM / i18n
 - Portal-user role-add messages keep _(role) i18n wrapper (FR)      -> HERE (TestDokosPortalRoleMessageTranslation)
 - Portal transaction row keeps transaction_date / posting_date (the fork's row template shows
   the document date, not `modified`; PR #61012 row trimming) -> HERE (TestDokosPortalRowKeepsDocumentDate)
+- Portal lists of the Customer / Supplier doctypes keep filtering on the party's own name
+  (get_customers_suppliers doctype exemptions, 369545c8e31; PR #65922 -Xtheirs dropped them)
+                                                            -> HERE (TestDokosPortalPartyDoctypesListOwnParty)
 - Asset Capitalization "Target Asset {0} cannot be {1}" keeps _(target_asset.status) (FR); the
   PR #59924 port (ft-pr-59924) took upstream's bare status  -> HERE (TestDokosAssetCapitalizationStatusTranslation)
 - Asset Depreciation Ledger finance book error says "Include Default Book Assets", the fork's
@@ -1499,6 +1502,7 @@ from erpnext.tests.dokos_specificities.client_scripts import (
 from erpnext.tests.dokos_specificities.controllers import (
 	TestDokosPaymentScheduleServiceExtraction,
 	TestDokosPaymentTermsCountedFromDeliveryDate,
+	TestDokosPortalPartyDoctypesListOwnParty,
 	TestDokosPortalRoleMessageTranslation,
 	TestDokosPortalRowKeepsDocumentDate,
 	TestDokosSalesPartnerCoverage,
@@ -1854,6 +1858,7 @@ __all__ = [
 	"TestDokosPlaidAutomaticSync",
 	"TestDokosPlanningFields",
 	"TestDokosPortalRoleMessageTranslation",
+	"TestDokosPortalPartyDoctypesListOwnParty",
 	"TestDokosPortalRowKeepsDocumentDate",
 	"TestDokosPostgresQueryParity",
 	"TestDokosPostgresZeroDivisorGuards",
