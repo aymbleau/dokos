@@ -277,8 +277,12 @@ def get_customers_suppliers(doctype, user):
 
 	customer_field_name = get_customer_field_name(doctype)
 
-	has_customer_field = meta.has_field(customer_field_name) if doctype != "Customer" else True
+	# @dokos: portal lists of the Customer / Supplier doctypes themselves (custom webforms)
+	# filter on the party's own name (369545c8e31), so these doctypes count as party-linked
 	has_supplier_field = meta.has_field("supplier") if doctype != "Supplier" else True
+	has_customer_field = (
+		meta.has_field(customer_field_name) and not has_supplier_field if doctype != "Customer" else True
+	)
 
 	if has_common(["Supplier", "Customer"], frappe.get_roles(user)):
 		suppliers = get_parents_for_user("Supplier", user)

@@ -68,6 +68,32 @@ class TestDokosPortalRowKeepsDocumentDate(ERPNextTestSuite):
 			self.assertEqual(str(get_portal_row(doc).get(field)), "2026-10-01", doctype)
 
 
+class TestDokosPortalPartyDoctypesListOwnParty(ERPNextTestSuite):
+	"""@dokos: portal lists of the Customer / Supplier doctypes themselves (custom webforms)
+	filter on the party's own name (369545c8e31), so get_customers_suppliers treats them as
+	party-linked though they have no customer / supplier field. The PR #65922 port
+	(ft-pr-65922, -Xtheirs) rewrote both flags and dropped the doctype exemptions (Mode B)."""
+
+	def test_party_doctypes_return_the_portal_users_parties(self):
+		from unittest.mock import patch
+
+		from erpnext.controllers import website_list_for_contact as wlc
+
+		parents = {"Customer": ["_T-Cust"], "Supplier": ["_T-Supp"]}
+		with (
+			patch.object(wlc.frappe, "get_roles", return_value=["Customer", "Supplier"]),
+			patch.object(
+				wlc, "get_parents_for_user", side_effect=lambda parenttype, user: parents[parenttype]
+			),
+		):
+			self.assertEqual(wlc.get_customers_suppliers("Customer", "x@example.com")[0], ["_T-Cust"])
+			self.assertEqual(wlc.get_customers_suppliers("Supplier", "x@example.com")[1], ["_T-Supp"])
+			# upstream #65922 intent kept: a drop-ship Purchase Order is supplier-scoped only
+			self.assertEqual(
+				wlc.get_customers_suppliers("Purchase Order", "x@example.com"), (None, ["_T-Supp"])
+			)
+
+
 class TestDokosPaymentScheduleServiceExtraction(ERPNextTestSuite):
 	"""@dokos: guard the due-date customizations that ``validate_invoice_documents_schedule``
 	carries. The service-extraction refactor (ft-pr-56978) moved this method out of
