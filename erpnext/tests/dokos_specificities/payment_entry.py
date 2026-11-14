@@ -386,6 +386,50 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		si.reload()
 		self.assertEqual(flt(si.outstanding_amount), 0.0)
 
+	def test_quick_payment_partial_amount_is_respected(self):
+		"""@dokos: a partial amount typed in the quick payment panel creates a partial payment.
+
+		A 400 payment on a 470 invoice must not settle the invoice in full."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		mop = self._bank_mode_of_payment()
+		si = create_sales_invoice(rate=470)
+
+		result = make_quick_payment_entry(si.name, nowdate(), paid_amount=400, mode_of_payment=mop)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		self.assertEqual(flt(pe.paid_amount), 400.0)
+		self.assertEqual(flt(pe.total_allocated_amount), 400.0)
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 70.0)
+
+	def test_quick_payment_partial_amount_with_payment_terms_allocation(self):
+		"""@dokos: a partial amount is respected when the invoice's payment terms template
+		allocates payments per term: the terms are settled in order up to the typed amount."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_terms_template
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		create_payment_terms_template()
+		mop = self._bank_mode_of_payment()
+		si = create_sales_invoice(rate=470, do_not_save=1)
+		si.payment_terms_template = "Test Receivable Template"
+		si.insert()
+		si.submit()
+
+		result = make_quick_payment_entry(si.name, nowdate(), paid_amount=400, mode_of_payment=mop)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		self.assertEqual(flt(pe.paid_amount), 400.0)
+		self.assertEqual(flt(pe.total_allocated_amount), 400.0)
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 70.0)
+
 	def test_quick_payment_refunds_credit_note(self):
 		"""@dokos: a credit note (return Sales Invoice, negative outstanding) is refunded
 		through the quick panel as a "Pay" Payment Entry that settles it in full."""
