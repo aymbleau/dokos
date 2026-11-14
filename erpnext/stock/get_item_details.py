@@ -508,7 +508,7 @@ def get_batch_no_covering_qty(kwargs, doc, qty):
 
 def filter_batches(batches, doc, item_code, warehouse):
 	precision = frappe.get_precision("Serial and Batch Entry", "qty")
-	for row in doc.get("items"):
+	for row in [*doc.get("items"), *(doc.get("packed_items") or [])]:
 		batch_no = row.get("batch_no")
 		# a later row without a warehouse yet may get this one from set_warehouse, item or POS defaults
 		if batch_no in batches and row.get("warehouse") in (None, "", warehouse):
