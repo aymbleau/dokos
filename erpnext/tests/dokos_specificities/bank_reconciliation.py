@@ -5,7 +5,7 @@
 See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 """
 
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frappe
 
@@ -52,6 +52,46 @@ class TestDokosBankReconciliationUnallocatedAmountSign(ERPNextTestSuite):
 			sql,
 			"amount comparison compares against a signed (negative) unallocated_amount",
 		)
+
+	def test_create_payment_entry_uses_absolute_bank_amount(self):
+		# @dokos: signed transactions must produce positive payment and reconciliation amounts.
+		import json
+
+		from erpnext.accounts.doctype.bank_reconciliation_tool import bank_reconciliation_tool as module
+
+		currencies = {"Bank": "USD", "Party": "INR", "Company": "INR"}
+		for deposit, payment_type in ((0, "Pay"), (100, "Receive")):
+			with self.subTest(payment_type=payment_type):
+				transaction = frappe._dict(
+					unallocated_amount=-100, deposit=deposit, bank_account="Bank Account"
+				)
+				pe = MagicMock()
+				pe.precision.return_value = 2
+				pe.name = "PAY-TEST"
+
+				def cached_value(doctype, name, field):
+					if doctype == "Bank Account":
+						return "Bank"
+					if field == "company":
+						return "Company"
+					return currencies[name]
+
+				with (
+					patch.object(frappe, "has_permission", return_value=True),
+					patch.object(module, "require_party_permission", return_value="Party"),
+					patch.object(frappe.db, "get_values", return_value=[transaction]),
+					patch.object(frappe, "get_cached_value", side_effect=cached_value),
+					patch.object(module, "get_party_account", return_value="Party"),
+					patch.object(frappe, "new_doc", return_value=pe),
+					patch.object(module, "get_exchange_rate", return_value=2),
+					patch.object(module, "_reconcile_vouchers") as reconcile,
+				):
+					module.create_payment_entry_bts("BT-TEST", party_type="Customer", party="Party")
+
+				self.assertEqual(
+					(pe.paid_amount, pe.received_amount), (100, 200) if payment_type == "Pay" else (200, 100)
+				)
+				self.assertEqual(json.loads(reconcile.call_args.args[1])[0]["amount"], 100)
 
 
 class TestDokosBankReconciliationBankSideAmount(ERPNextTestSuite):

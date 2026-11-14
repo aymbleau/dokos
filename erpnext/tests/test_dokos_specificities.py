@@ -207,6 +207,8 @@ Bank statement import (CSV + OFX)
   reading fixtures setUp no longer creates                                    -> inline
   # @dokos in accounts/doctype/bank_transaction/test_bank_transaction.py (add_transaction,
   add_herr_g_payment, test_already_reconciled, test_clear_sales_invoice)
+- create_payment_entry_bts uses absolute signed bank amounts for payment and reconciliation -> HERE
+  (TestDokosBankReconciliationUnallocatedAmountSign)
 - get_pe_matching_query compares the matched amount field against
   abs(transaction.unallocated_amount), not the signed value (a withdrawal-side transaction
   can carry a negative unallocated_amount) (MR !11716, ft-pr-57740, upstream #57740) -> HERE

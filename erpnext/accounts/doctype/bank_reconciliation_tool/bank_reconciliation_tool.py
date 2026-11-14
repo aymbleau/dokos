@@ -373,7 +373,8 @@ def create_payment_entry_bts(
 	company = frappe.get_cached_value("Account", bank_account, "company")
 	party_account = get_party_account(party_type, party, company)
 
-	amt_in_bank_acc_currency = bank_transaction.unallocated_amount
+	# @dokos: bank transactions can be signed
+	amt_in_bank_acc_currency = abs(bank_transaction.unallocated_amount)
 
 	pe = frappe.new_doc("Payment Entry")
 	pe.payment_type = payment_type
