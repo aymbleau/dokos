@@ -156,12 +156,12 @@ Cypress.Commands.add("assert_desk_route", (route, { exact = true, timeout } = {}
  * Not frappe's cy.awesomebar: in Dodock the awesomebar lives in a modal opened from the
  * sidebar's Search item, so `#navbar-search` doesn't exist until that modal is up.
  */
-Cypress.Commands.add("desk_search", (text, route) => {
+Cypress.Commands.add("desk_search", (text, result) => {
 	cy.get("body").type("{esc}");
-	cy.get(".body-sidebar .navbar-modal-search-mobile").click();
+	cy.get("#navbar-modal-search").should("be.visible").click();
 	cy.get("#navbar-search").should("be.visible").type(text);
 	cy.get(".awesomplete").findByRole("listbox").should("be.visible");
-	cy.get(`.awesomplete li a[href="${route}"]`).first().click();
+	cy.get(".awesomplete li a").contains(result).click();
 });
 
 /**

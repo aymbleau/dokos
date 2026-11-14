@@ -2829,6 +2829,14 @@ def make_quick_payment_entry(  # @dokos
 		bank_amount=flt(bank_amount) if bank_amount else None,
 	)
 
+	# Payment-term references otherwise allocate every outstanding term in full.
+	if party_amount and any(ref.payment_term for ref in pe.references):
+		remaining = abs(party_amount)
+		for ref in pe.references:
+			allocated = min(abs(flt(ref.allocated_amount)), remaining)
+			ref.allocated_amount = allocated if party_amount > 0 else -allocated
+			remaining = flt(remaining - allocated, pe.precision("paid_amount"))
+
 	# Exchange-rate pinning for the foreign-currency path. The party (invoice-currency)
 	# leg is pinned to the invoice's own conversion rate so the settled amount matches
 	# how the invoice was booked; the residual against the actual cash is the real

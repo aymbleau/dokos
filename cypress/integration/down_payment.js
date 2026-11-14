@@ -95,7 +95,7 @@ context("Down payment invoice", () => {
 				cy.contains(".option-tile", "Down Payment Invoice").click();
 				cy.fill_field("down_payment_label", "Down payment");
 				cy.fill_field(down_payment.field, down_payment.value);
-				cy.contains(".btn.btn-primary", "Save").click();
+				cy.get_open_dialog().contains(".btn.btn-primary", "Save").click();
 				cy.await_form_idle();
 
 				// Computed on the form
