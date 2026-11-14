@@ -554,8 +554,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 			item.validate_and_update_item_details(item_details, self.company, self.purpose)
 
-			if self.purpose in ["Subcontracting Delivery", "Subcontracting Return"]:
-				item.expense_account = frappe.get_value("Company", self.company, "default_expense_account")
+			# @dokos: subcontracting accounts are handled by Stock Entry Detail.
+			if self.purpose == "Manufacture":
+				item.set("expense_account", item_details.get("expense_account"))
 
 	def validate_fg_completed_qty(self):
 		if self.purpose != "Manufacture" or not self.from_bom:
@@ -571,9 +572,9 @@ class StockEntry(StockController, SubcontractingInwardController):
 				# Finished Good Quantity is in the stock UOM
 				fg_qty[d.item_code] += flt(d.transfer_qty)
 
-		if not fg_qty:
-			return
+		return fg_qty
 
+	def _check_process_loss_qty(self, fg_qty):
 		precision = frappe.get_precision("Stock Entry Detail", "transfer_qty")
 		fg_item = next(iter(fg_qty.keys()))
 		fg_item_qty = flt(fg_qty[fg_item], precision)
