@@ -16,6 +16,7 @@ asserted behaviour is identical.
 
 Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDokosSubcontractingReturnRates)
 
+Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
@@ -13346,6 +13347,24 @@ class TestDokosAccountTaxRateEndpointAnnotations(ERPNextTestSuite):
 
 		# @dokos: hotfix ports must retain typed whitelist arguments.
 		self.assertIs(get_tax_rate.__annotations__.get("account_head"), str)
+
+
+class TestDokosBatchHistoryCutoff(ERPNextTestSuite):
+	"""Batch history accepts datetime filter values and includes the last microsecond."""
+
+	def test_datetime_to_date_is_normalized_before_cutoff(self):
+		from datetime import datetime
+
+		from erpnext.stock.report.batch_wise_balance_history import batch_wise_balance_history as report
+
+		filters = frappe._dict(to_date=datetime(2026, 1, 2, 12, 30))
+		with (
+			patch.object(report, "frappe"),
+			patch.object(report, "get_datetime", side_effect=ValueError) as get_datetime,
+			self.assertRaises(ValueError),
+		):
+			report.get_stock_ledger_entries_for_batch_bundle(filters)
+		get_datetime.assert_called_once_with("2026-01-02 23:59:59.999999")
 
 
 class TestDokosProductionPlanEndpointAnnotations(ERPNextTestSuite):
