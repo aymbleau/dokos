@@ -1354,7 +1354,12 @@ def create_asset_value_adjustment(
 
 
 @frappe.whitelist()
-def get_item_details(item_code, asset_category, net_purchase_amount):
+# @dokos: preserve whitelist argument validation on hotfix ports.
+def get_item_details(
+	item_code: str,
+	asset_category: str,
+	net_purchase_amount: float,
+):
 	frappe.has_permission("Asset Category", "read", asset_category, throw=True)
 	asset_category_doc = frappe.get_cached_doc("Asset Category", asset_category)
 	books = []
