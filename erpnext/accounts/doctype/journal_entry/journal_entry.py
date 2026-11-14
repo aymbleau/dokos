@@ -2,7 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import json
-from datetime import date
+from datetime import date as date_type
 
 import frappe
 from frappe import _, msgprint, scrub
@@ -1861,16 +1861,17 @@ def get_account_details_and_party_type(
 
 
 @frappe.whitelist()
+# @dokos: preserve whitelist argument validation on hotfix ports.
 def get_exchange_rate(
-	posting_date,
+	posting_date: str | date_type,
 	account: str | None = None,
-	account_currency=None,
-	company=None,
-	reference_type=None,
-	reference_name=None,
-	debit=None,
-	credit=None,
-	exchange_rate=None,
+	account_currency: str | None = None,
+	company: str | None = None,
+	reference_type: str | None = None,
+	reference_name: str | None = None,
+	debit: float | str | None = None,
+	credit: float | str | None = None,
+	exchange_rate: str | float | None = None,
 ):
 	# Ensure exchange_rate is always numeric to avoid calculation errors
 	if isinstance(exchange_rate, str):

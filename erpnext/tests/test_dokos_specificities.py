@@ -19,6 +19,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
+Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
@@ -16272,4 +16273,28 @@ class TestDokosAssetItemDetailsAnnotations(ERPNextTestSuite):
 		self.assertEqual(
 			get_item_details.__annotations__,
 			{"item_code": str, "asset_category": str, "net_purchase_amount": float},
+		)
+
+
+class TestDokosJournalExchangeRateAnnotations(ERPNextTestSuite):
+	"""Journal Entry exchange rate lookup keeps whitelist argument validation."""
+
+	def test_exchange_rate_annotations(self):
+		from datetime import date
+
+		from erpnext.accounts.doctype.journal_entry.journal_entry import get_exchange_rate
+
+		self.assertEqual(
+			get_exchange_rate.__annotations__,
+			{
+				"posting_date": str | date,
+				"account": str | None,
+				"account_currency": str | None,
+				"company": str | None,
+				"reference_type": str | None,
+				"reference_name": str | None,
+				"debit": float | str | None,
+				"credit": float | str | None,
+				"exchange_rate": str | float | None,
+			},
 		)
