@@ -656,6 +656,7 @@ erpnext.patches.v16_0.restore_auto_reconciliation_job
 erpnext.patches.v16_0.drop_unfolded_item_search_index #2026-11-09
 erpnext.patches.v16_0.round_open_job_card_required_qty
 erpnext.patches.v16_0.restrict_company_address_flag
+erpnext.patches.v16_0.add_accounting_dimensions_to_request_for_quotation_item
 # @dokos
 erpnext.patches.dokos.v5_0.set_french_default_cost_behavior
 erpnext.patches.dokos.v5_0.ignore_cash_leg_of_internal_transfers
