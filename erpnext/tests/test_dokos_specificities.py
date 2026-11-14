@@ -87,6 +87,7 @@ Share Balance report (erpnext/accounts/report/share_balance/share_balance.py)
   loop, each row read for the loop shareholder, not the filter value)        -> HERE (TestDokosShareBalanceAllShareholders)
 
 Tax model (erpnext/controllers/taxes_and_totals.py)
+- get_tax_rate keeps its typed account argument                           -> HERE (TestDokosAccountTaxRateEndpointAnnotations)
 - item_tax_rate parsed as list[dict] {account, rate}, matched by "account" field
   (NOT ERPNext's {account_head: rate} dict key lookup) in `_get_tax_rate`     -> HERE (TestDokosTaxModel)
 - inclusive tax computed on unrounded net amount to avoid double rounding
@@ -13335,6 +13336,16 @@ class TestDokosMaintenanceScheduleEvents(ERPNextTestSuite):
 
 		ms.cancel()
 		self.assertEqual(linked_events(), [])
+
+
+class TestDokosAccountTaxRateEndpointAnnotations(ERPNextTestSuite):
+	"""The tax rate lookup retains whitelist argument validation."""
+
+	def test_get_tax_rate_annotates_account_head(self):
+		from erpnext.controllers.accounts_controller import get_tax_rate
+
+		# @dokos: hotfix ports must retain typed whitelist arguments.
+		self.assertIs(get_tax_rate.__annotations__.get("account_head"), str)
 
 
 class TestDokosProductionPlanEndpointAnnotations(ERPNextTestSuite):
