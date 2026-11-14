@@ -31,6 +31,11 @@ from erpnext.stock.serial_batch_bundle import (
 from erpnext.subcontracting.doctype.subcontracting_receipt.subcontracting_receipt import (
 	validate_single_purchase_receipt,
 )
+<<<<<<< HEAD
+=======
+from erpnext.stock.doctype.purchase_receipt.services.return_charges import ReturnChargesService
+from erpnext.subcontracting.doctype.subcontracting_receipt.mapper import validate_single_purchase_receipt
+>>>>>>> e12ef8f (fix(stock): reverse only the Actual valuation charge the returned stock carried)
 
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
@@ -278,6 +283,8 @@ class PurchaseReceipt(BuyingController):
 			# @dokos: the putaway rule returns a rebuilt (deep-copied) table, it does not mutate rows in place (dokos!9526)
 			if items := _apply_putaway_rule(self.doctype, self.get("items"), self.company):
 				self.items = items
+
+		ReturnChargesService(self).set_returned_valuation_charges()
 
 	def validate(self):
 		self.validate_posting_time()
