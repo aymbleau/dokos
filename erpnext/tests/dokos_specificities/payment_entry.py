@@ -795,6 +795,31 @@ class TestDokosPaymentEntryOverviewUX(ERPNextTestSuite):
 			)
 
 
+class TestDokosReversedPaymentTypeWarning(ERPNextTestSuite):
+	"""@dokos: "Get Outstanding Invoices" warns when the payment type is reversed.
+
+	A supplier payment entered as Receive (or a customer payment as Pay) over invoices that net
+	to an amount owed lets the allocation cancel out and books the whole amount as unallocated,
+	in the wrong direction. Upstream sets no amount in that case and says nothing.
+	"""
+
+	def test_outstanding_fetch_warns_on_reversed_payment_type(self):
+		source = frappe.read_file(
+			frappe.get_app_path("erpnext", "accounts", "doctype", "payment_entry", "payment_entry.js")
+		)
+		self.assertRegex(
+			source,
+			r"\bwarn_reversed_payment_type:\s*function",
+			"frm.events.warn_reversed_payment_type is gone from payment_entry.js",
+		)
+		self.assertRegex(
+			source,
+			r"total_positive_outstanding > total_negative_outstanding\s*\)\s*\{\s*"
+			r"frm\.events\.warn_reversed_payment_type\(",
+			"the outstanding fetch no longer warns on a reversed payment type",
+		)
+
+
 class TestDokosModeOfPaymentHelpers(ERPNextTestSuite):
 	"""@dokos: Mode of Payment helpers called from outside mode_of_payment.py.
 
