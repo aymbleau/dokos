@@ -9,6 +9,7 @@
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/sales-order",
  "editable_grid": 1,
+ "enable_upload_first_workflow": 1,
  "engine": "InnoDB",
  "field_order": [
   "customer_section",
@@ -2089,8 +2090,9 @@
  "icon": "shopping-cart",
  "idx": 105,
  "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-10-27 12:00:00.000000",
+ "modified": "2026-11-15 00:15:26.802348",
  "modified_by": "Administrator",
  "module": "Selling",
  "name": "Sales Order",
