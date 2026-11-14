@@ -15,6 +15,7 @@ doctype controllers. The develop-side classes below are realigned to that v5-dev
 asserted behaviour is identical.
 
 Coverage catalog — every identified specificity and where it is guarded.
+- Reversed payment type warning -> HERE (TestDokosReversedPaymentTypeWarning)
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
@@ -8361,3 +8362,28 @@ class TestDokosCoaImportSuspenseVat(ERPNextTestSuite):
 		self.assertFalse(frappe.db.exists("Account", {"company": companies[0].name}))
 		self.assertFalse(frappe.db.exists("Suspense VAT Accounts", {"parent": companies[0].name}))
 		self.assertTrue(frappe.db.exists("Suspense VAT Accounts", {"parent": companies[1].name}))
+
+
+class TestDokosReversedPaymentTypeWarning(ERPNextTestSuite):
+	"""@dokos: "Get Outstanding Invoices" warns when the payment type is reversed.
+
+	A supplier payment entered as Receive (or a customer payment as Pay) over invoices that net
+	to an amount owed lets the allocation cancel out and books the whole amount as unallocated,
+	in the wrong direction. Upstream sets no amount in that case and says nothing.
+	"""
+
+	def test_outstanding_fetch_warns_on_reversed_payment_type(self):
+		source = frappe.read_file(
+			frappe.get_app_path("erpnext", "accounts", "doctype", "payment_entry", "payment_entry.js")
+		)
+		self.assertRegex(
+			source,
+			r"\bwarn_reversed_payment_type:\s*function",
+			"frm.events.warn_reversed_payment_type is gone from payment_entry.js",
+		)
+		self.assertRegex(
+			source,
+			r"total_positive_outstanding > total_negative_outstanding\s*\)\s*\{\s*"
+			r"frm\.events\.warn_reversed_payment_type\(",
+			"the outstanding fetch no longer warns on a reversed payment type",
+		)

@@ -14637,6 +14637,10 @@ msgstr "Vérifiez la ligne {0} pour le compte {1} : Le tiers n'est autorisé que
 msgid "Check the current tax configuration for ambiguities, coverage gaps and parties without a tax category. Safe to run anytime — it never changes your data."
 msgstr "Vérifiez la configuration actuelle des taxes pour détecter les ambiguïtés, les lacunes de couverture et les parties sans catégorie de taxe. Peut être exécuté à tout moment — ne modifie jamais vos données."
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Check the payment type"
+msgstr "Vérifiez le type de paiement"
+
 #: erpnext/public/js/controllers/transaction.js:2864
 msgid "Check the rows you want to inspect, then click Create."
 msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
@@ -77249,6 +77253,10 @@ msgstr "Les nomenclatures sélectionnées ne sont pas pour le même article"
 #, python-brace-format
 msgid "The selected change account {} doesn't belongs to Company {}."
 msgstr "Le compte de rendu de monnaie {} n'appartient pas à la société {}"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "The selected documents leave {0} to settle with {1}. Use the payment type {2}, otherwise the amount is recorded in the wrong direction."
+msgstr "Les documents sélectionnés laissent {0} à régler avec {1}. Utilisez le type de paiement {2}, sinon le montant est enregistré dans le mauvais sens."
 
 #: erpnext/stock/doctype/batch/batch.py:157
 msgid "The selected item cannot have Batch"
