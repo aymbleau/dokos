@@ -18,6 +18,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
+Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
@@ -16260,3 +16261,15 @@ class TestDokosBuyingDashboardDefault(FrappeTestCase):
 		path = Path(__file__).resolve().parents[1] / "buying/buying_dashboard/buying/buying.json"
 		dashboard = json.loads(path.read_text())
 		self.assertEqual(dashboard["is_default"], 0)
+
+
+class TestDokosAssetItemDetailsAnnotations(ERPNextTestSuite):
+	"""Asset item lookup keeps whitelist argument validation."""
+
+	def test_item_details_annotations(self):
+		from erpnext.assets.doctype.asset.asset import get_item_details
+
+		self.assertEqual(
+			get_item_details.__annotations__,
+			{"item_code": str, "asset_category": str, "net_purchase_amount": float},
+		)
