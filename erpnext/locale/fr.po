@@ -14641,7 +14641,7 @@ msgstr "Vérifiez la configuration actuelle des taxes pour détecter les ambigu�
 msgid "Check the payment type"
 msgstr "Vérifiez le type de paiement"
 
-#: erpnext/public/js/controllers/transaction.js:3012
+#: erpnext/public/js/controllers/transaction.js:2864
 msgid "Check the rows you want to inspect, then click Create."
 msgstr "Cochez les lignes que vous souhaitez inspecter, puis cliquez sur Créer."
 
@@ -77251,21 +77251,12 @@ msgstr "Les nomenclatures sélectionnées ne sont pas pour le même article"
 
 #: erpnext/accounts/doctype/pos_invoice/pos_invoice.py:558
 #, python-brace-format
-msgid "The selected change account {0} does not belong to Company {1}."
-msgstr "Le compte de changement sélectionné {0} n'appartient pas à l'entreprise {1}."
+msgid "The selected change account {} doesn't belongs to Company {}."
+msgstr "Le compte de rendu de monnaie {} n'appartient pas à la société {}"
 
 #: erpnext/accounts/doctype/payment_entry/payment_entry.js
 msgid "The selected documents leave {0} to settle with {1}. Use the payment type {2}, otherwise the amount is recorded in the wrong direction."
 msgstr "Les documents sélectionnés laissent {0} à régler avec {1}. Utilisez le type de paiement {2}, sinon le montant est enregistré dans le mauvais sens."
-
-#: erpnext/accounts/payments_hub/runs.py:169
-#: erpnext/accounts/payments_hub/runs.py:186
-msgid "The selected invoices belong to another company"
-msgstr "Les factures sélectionnées appartiennent à une autre société"
-
-#: erpnext/accounts/doctype/payment_order/services/creation.py:81
-msgid "The selected invoices belong to several companies ({0}): select the invoices of one company"
-msgstr "Les factures sélectionnées appartiennent à plusieurs sociétés ({0}) : sélectionnez les factures d'une seule société"
 
 #: erpnext/stock/doctype/batch/batch.py:157
 msgid "The selected item cannot have Batch"
