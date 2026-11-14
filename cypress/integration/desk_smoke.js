@@ -32,7 +32,7 @@ context("Desk smoke", () => {
 
 	it("navigates from the global search", () => {
 		cy.visit("/desk/home");
-		cy.desk_search("item");
+		cy.desk_search("item", /^Item$/);
 		cy.assert_desk_route("item");
 		cy.get(".list-row-container").should("exist");
 	});
