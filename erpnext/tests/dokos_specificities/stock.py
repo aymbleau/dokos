@@ -8,6 +8,7 @@ See ``erpnext/tests/test_dokos_specificities.py`` for the full coverage catalog.
 import json
 import re
 from pathlib import Path
+from types import SimpleNamespace  # @dokos
 from unittest.mock import patch
 
 import frappe
@@ -1002,3 +1003,30 @@ class TestDokosBundleQtyMismatchTranslatesVoucherType(ERPNextTestSuite):
 
 		self.assertEqual(len(messages), 1)
 		self.assertIn("[Delivery Note]", messages[0])
+
+
+class TestDokosReturnCreditAllocation(ERPNextTestSuite):  # @dokos
+	def test_credit_uses_stock_units_and_excludes_settled_quantity(self):
+		from erpnext.stock.doctype.delivery_note.services import billing_status
+
+		rows = [frappe._dict(name="original", item_code="Item", idx=1)]
+		doc = SimpleNamespace(
+			return_against="delivery",
+			items=[
+				frappe._dict(
+					name="return",
+					dn_detail="original",
+					item_code="Item",
+					qty=-2,
+					stock_qty=-20,
+					conversion_factor=10,
+				),
+			],
+		)
+		with (
+			patch.object(billing_status, "get_original_rows", return_value=rows),
+			patch.object(billing_status, "get_billed_stock_qty", return_value={"original": 20}),
+			patch.object(billing_status, "apply_earlier_credits"),
+			patch.object(billing_status, "get_settled_return_qty", return_value={"return": 1}),
+		):
+			self.assertEqual(billing_status.get_creditable_qty(doc), {"return": 1})

@@ -24,6 +24,7 @@ Where a class is still named, it still exists but may now guard less than the
 row implies — check the class before relying on the row.
 
 Coverage catalog — every identified @dokos specificity and where it is guarded.
+- Return credit allocation in stock units and settled returns -> HERE (TestDokosReturnCreditAllocation)
 "HERE" = a test in this module; otherwise the existing test file that exercises it
 (these are the tests used to validate the migration).
 
@@ -1689,6 +1690,7 @@ from erpnext.tests.dokos_specificities.stock import (
 	TestDokosPostgresZeroDivisorGuards,
 	TestDokosProductBundle,
 	TestDokosPutawayCoverage,
+	TestDokosReturnCreditAllocation,  # @dokos
 	TestDokosStockBalanceForPermissionSplit,
 	TestDokosStockEntryGetItemsFromWarehouse,
 	TestDokosStockEntryQualityInspection,
@@ -1895,6 +1897,7 @@ __all__ = [
 	"TestDokosShopFloorSubOperations",
 	"TestDokosStatusUpdaterRowCondition",
 	"TestDokosStockEntryOverTransferGuard",
+	"TestDokosReturnCreditAllocation",  # @dokos
 	"TestDokosStockBalanceForPermissionSplit",
 	"TestDokosStockEntryGetItemsFromWarehouse",
 	"TestDokosStockEntryQualityInspection",

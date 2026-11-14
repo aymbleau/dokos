@@ -18,6 +18,8 @@ from erpnext.accounts.services.taxes import _get_taxes_and_charges
 from erpnext.controllers.accounts_controller import merge_taxes
 from erpnext.controllers.item_close import is_bundle_of_closed_row
 from erpnext.controllers.mapper import get_qty_already_mapped
+from erpnext.controllers.sales_and_purchase_return import get_returned_serial_nos  # @dokos
+from erpnext.setup.doctype.terms_and_conditions.terms_and_conditions import clear_inapplicable_terms  # @dokos
 from erpnext.stock.doctype.delivery_note.services.billing_status import get_settled_return_qty
 from erpnext.stock.doctype.packed_item.packed_item import is_product_bundle
 from erpnext.stock.serial_batch_bundle import get_serial_batch_list_from_item

@@ -7,7 +7,7 @@ import frappe
 from frappe import _
 from frappe.desk.notifications import clear_doctype_notifications
 from frappe.query_builder import Case
-from frappe.query_builder.functions import IfNull, Sum
+from frappe.query_builder.functions import Abs, IfNull, Sum  # @dokos
 from frappe.utils import flt
 
 from erpnext.controllers.item_close import validate_parent_reopen
@@ -79,16 +79,23 @@ def get_creditable_qty(return_doc) -> dict:
 	if not original_rows:
 		return {}
 
-	billed_qty = get_billed_qty(set(original_rows.values()))
-	credited_qty = get_credited_qty(set(original_rows.values()), return_doc.name)
-	settled_qty = get_settled_return_qty(return_doc.return_against)
+	# @dokos: Allocate stock quantities across original rows, including unlinked return rows.
+	available = get_billed_stock_qty({row.name for row in original_rows})
+	apply_earlier_credits(available, original_rows, return_doc)
+	settled_qty = get_settled_return_qty(return_doc.return_against) if return_doc.return_against else {}
 	creditable_qty = {}
-	for row in return_doc.items:
-		original = original_rows.get(row.name)
-		available = flt(billed_qty.get(original)) - flt(credited_qty.get(original))
-		unsettled = abs(flt(row.qty)) - flt(settled_qty.get(row.name))
-		creditable_qty[row.name] = max(min(unsettled, available), 0)
-		credited_qty[original] = flt(credited_qty.get(original)) + creditable_qty[row.name]
+	rows = [d for d in return_doc.items if d.dn_detail] + [d for d in return_doc.items if not d.dn_detail]
+	for row in rows:
+		sources = (
+			[row.dn_detail]
+			if row.dn_detail
+			else [d.name for d in original_rows if d.item_code == row.item_code]
+		)
+		factor = flt(row.conversion_factor) or 1
+		needed = max(
+			abs(flt(row.stock_qty) or flt(row.qty) * factor) - flt(settled_qty.get(row.name)) * factor, 0
+		)
+		creditable_qty[row.name] = flt(take_credit(available, sources, needed) / factor, 6)
 
 	return creditable_qty
 
