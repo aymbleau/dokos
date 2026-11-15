@@ -16,6 +16,7 @@ from erpnext.stock.get_item_details import (
 	_get_item_tax_map,
 	_get_item_tax_template,
 	_get_item_tax_template_from_item_group,
+	is_previous_row_tax_map,  # @dokos
 )
 
 
@@ -98,8 +99,9 @@ class TaxService:
 			# (account / charge_type / add_deduct_tax / description), not a {account: rate} dict.
 			item_tax_rate = item.get("item_tax_rate") or []
 			if not item_tax_rate and item.get("item_tax_template"):
+				# @dokos: Internal tax calculation does not require template select permission.
 				item_tax_rate = (
-					get_item_tax_map(doc=doc, tax_template=item.item_tax_template, as_json=True) or []
+					_get_item_tax_map(doc=doc, tax_template=item.item_tax_template, as_json=True) or []
 				)
 
 			if isinstance(item_tax_rate, str):

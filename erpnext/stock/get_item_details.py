@@ -1183,6 +1183,7 @@ def get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = N
 
 
 def _get_item_tax_map(*, doc: str | dict | Document, tax_template: str | None = None, as_json: bool = True):
+	# @dokos: Tax maps are lists of rows carrying account, rate and tax metadata.
 	doc = parse_json(doc)
 	item_tax_map = []
 	added_tax_accounts = set()

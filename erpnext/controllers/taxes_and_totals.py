@@ -26,6 +26,7 @@ from erpnext.controllers.accounts_controller import (
 from erpnext.deprecation_dumpster import deprecated
 from erpnext.stock.get_item_details import (
 	NOT_APPLICABLE_TAX,
+	PREVIOUS_ROW_CHARGE_TYPES,  # @dokos
 	_get_item_tax_map,
 	_get_item_tax_template,
 	get_item_tax_template,

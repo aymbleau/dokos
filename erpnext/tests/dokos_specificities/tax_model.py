@@ -78,6 +78,25 @@ class TestDokosTaxModel(ERPNextTestSuite):
 		self.assertTrue(added, "Dokos list[dict] item_tax_rate should add a tax row")
 		self.assertEqual(added[0].charge_type, "On Net Total")
 
+	def test_template_fallback_and_previous_row_tax_matching(self):
+		"""@dokos: template fallback keeps fork tax rows and runs without template permissions."""
+		from erpnext.accounts.services.taxes import TaxService
+		from erpnext.controllers.taxes_and_totals import calculate_taxes_and_totals
+
+		vat = "_Test Account VAT - _TC"
+		quotation = _quotation_with_item_tax_rate([])
+		quotation.items[0].item_tax_template = "Test Template"
+		quotation.items[0].item_tax_rate = None
+		row = {"account": vat, "rate": 10, "description": "VAT"}
+		with _setting("add_taxes_from_item_tax_template", 1):
+			with patch("erpnext.accounts.services.taxes._get_item_tax_map", return_value=[row]) as lookup:
+				TaxService(quotation).append_taxes_from_item_tax_template()
+		lookup.assert_called_once()
+		self.assertEqual(quotation.taxes[0].account_head, vat)
+		calculator = calculate_taxes_and_totals.__new__(calculate_taxes_and_totals)
+		tax = frappe._dict(charge_type="On Net Total")
+		self.assertTrue(calculator._is_item_tax_map_for(tax, row))
+
 	def test_add_taxes_from_tax_template_consumes_dokos_list(self):
 		"""@dokos: add_taxes_from_tax_template (child-item update path) consumes the
 		list[dict] format and checks NOT_APPLICABLE_TAX as the *rate value*."""
