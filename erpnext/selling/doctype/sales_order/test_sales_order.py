@@ -1354,6 +1354,13 @@ class TestSalesOrder(ERPNextTestSuite):
 			self.assertRaises(
 				frappe.PermissionError, make_sales_invoice, so.name, target_doc=json.dumps(target)
 			)
+			self.assertRaises(
+				frappe.PermissionError,
+				make_sales_invoice,
+				so.name,
+				target_doc=json.dumps(target),
+				ignore_permissions=True,
+			)
 
 	def test_update_child_removing_item_without_cancel_and_delete_perms(self):
 		for workflow_name in frappe.get_all(
