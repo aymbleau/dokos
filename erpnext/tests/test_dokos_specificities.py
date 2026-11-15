@@ -448,7 +448,7 @@ Stock / product bundle
 - An unknown item code in get_item_details / process_item_selection raises a ValidationError,
   not a DoesNotExistError (a 404 makes the desk leave the unsaved form). Its tests at the end of
   tests/test_get_item_details.py were overwritten once by a port (upstream #62740, MR !14072)
-                                                            -> HERE (TestDokosUnknownItemCode)
+                                                            -> HERE (TestDokosUnknownItemCode, including item selection)
                                                             + tests/test_get_item_details.py
 - Stock Entry "Get items from > Warehouse" calls stock_reconciliation.get_items_for_stock_entry
   (Stock Entry write), not get_items: upstream #60263 gated get_items on Stock Reconciliation
