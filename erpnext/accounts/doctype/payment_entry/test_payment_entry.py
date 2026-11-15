@@ -255,7 +255,10 @@ class TestPaymentEntry(ERPNextTestSuite):
 							# @dokos: the exchange gain/loss row balances the excess allocation, so
 							# difference_amount stays 0. Check that the excess is not hidden as rounding.
 							self.assertTrue(
-								any(row.is_exchange_gain_loss and row.amount for row in excess_payment.deductions)
+								any(
+									row.is_exchange_gain_loss and row.amount
+									for row in excess_payment.deductions
+								)
 							)
 
 							reconciliation = frappe.new_doc("Payment Reconciliation")
@@ -676,7 +679,6 @@ class TestPaymentEntry(ERPNextTestSuite):
 				self.assertIsNone(
 					get_payment_entry(doc.doctype, doc.name, bank_account="_Test Bank - _TC").bank_account
 				)
-
 
 	# @dokos: regression test for invoices that point to a deleted Contact
 	def test_payment_entry_from_invoice_with_missing_contact(self):
@@ -2394,12 +2396,9 @@ class TestPaymentEntry(ERPNextTestSuite):
 		self.assertEqual(references[1].payment_term, "Basic Amount Receivable")
 		self.assertEqual(references[2].payment_term, "Tax Receivable")
 
-	# @dokos: upstream relies on _Test Customer already having GL entries (so
-	# validate_party_account_currency is skipped); on dokos it has none at this point and the USD
-	# invoice against the INR "Debtors - _TC" is rejected. Enable the setting the scenario needs.
+	# @dokos: this customer has no GL entries yet, so the USD invoice needs this setting.
 	@ERPNextTestSuite.change_settings(
-		"Accounts Settings",
-		{"allow_multi_currency_invoices_against_single_party_account": 1},
+		"Accounts Settings", {"allow_multi_currency_invoices_against_single_party_account": 1}
 	)
 	def test_negative_outstanding_invoice_currency_multicurrency(self):
 		"""
