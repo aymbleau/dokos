@@ -82,6 +82,12 @@ class TestDokosPaymentsHub(ERPNextTestSuite):
 		shortcuts = _load("workspace", "payments", "payments.json")["shortcuts"]
 		self.assertIn(("Page", "payments-hub"), [(s["type"], s["link_to"]) for s in shortcuts])
 
+	def test_accounts_sidebar_keeps_fec_import_links(self):  # @dokos
+		items = _load("sidebar", "accounts", "accounts.json")["items"]
+		links = {(item.get("link_type"), item.get("link_to"), item.get("child")) for item in items}
+		for name in ("FEC Import", "FEC Import Settings"):
+			self.assertIn(("DocType", name, 1), links)
+
 	def test_api_endpoints_are_whitelisted(self):
 		from erpnext.accounts.payments_hub import api
 

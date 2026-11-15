@@ -8,6 +8,7 @@
  "doctype": "DocType",
  "document_type": "Document",
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/journal-entry",
+ "enable_upload_first_workflow": 1,
  "engine": "InnoDB",
  "field_order": [
   "je_ux_tab",
@@ -711,6 +712,7 @@
  "icon": "between-horizontal-start",
  "idx": 176,
  "is_submittable": 1,
+ "link_display_mode": "Search",
  "links": [
   {
    "group": "Bank Statement",
@@ -721,7 +723,7 @@
    "table_fieldname": "payment_entries"
   }
  ],
- "modified": "2026-11-12 14:00:00.000000",
+ "modified": "2026-11-15 00:15:49.322062",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Journal Entry",
