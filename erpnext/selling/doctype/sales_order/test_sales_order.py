@@ -1502,7 +1502,8 @@ class TestSalesOrder(ERPNextTestSuite):
 		frappe.permissions.add_user_permission("Item", "_Test Item", user, applicable_for="Item")
 		target = {"doctype": "Sales Invoice", "items": [{"item_code": "_Test Item 2", "qty": 1}]}
 
-		with self.set_user(user):
+		# @dokos: another payment request test can leave the privileged flag set.
+		with self.set_user(user), patch.dict(frappe.flags, {"ignore_permissions": False}):  # @dokos
 			self.assertRaises(frappe.PermissionError, make_sales_invoice, so.name, target_doc=target)
 
 	def test_update_child_removing_item_without_cancel_and_delete_perms(self):
