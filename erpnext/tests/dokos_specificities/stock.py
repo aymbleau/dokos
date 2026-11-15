@@ -580,6 +580,24 @@ class TestDokosUnknownItemCode(ERPNextTestSuite):
 			)
 		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
 
+	def test_item_selection_unknown_item_code_is_a_validation_error(self):
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.company = "_Test Company"
+		sales_order.customer = "_Test Customer"
+		sales_order.append("items", {"item_code": "_Test Unknown Item Code", "qty": 1})
+		with self.assertRaises(frappe.ValidationError) as raised:
+			sales_order.process_item_selection(item_idx=1)
+		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+
+	def test_unknown_item_code_tests_remain_defined(self):
+		from erpnext.tests.test_get_item_details import TestGetItemDetail
+
+		for name in (
+			"test_unknown_item_code_is_a_validation_error",
+			"test_item_selection_with_unknown_item_code_is_a_validation_error",
+		):
+			self.assertTrue(callable(getattr(TestGetItemDetail, name, None)), name)
+
 
 class TestDokosBasicDetailsTaxCategory(ERPNextTestSuite):
 	"""``get_basic_details`` passes the document's ``tax_category`` to ``get_item_defaults``

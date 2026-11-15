@@ -1167,3 +1167,29 @@ class TestGetItemDetail(ERPNextTestSuite):
 
 		with as_user(make_fenced_user("_test_tax_info_sales@example.com", ["Sales User"])):
 			self.assertEqual(get_item_tax_info(**kwargs), expected)
+
+	def test_unknown_item_code_is_a_validation_error(self):
+		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
+		with self.assertRaises(frappe.ValidationError) as raised:
+			get_item_details(
+				frappe._dict(
+					{
+						"item_code": "_Test Unknown Item Code",
+						"company": "_Test Company",
+						"customer": "_Test Customer",
+						"doctype": "Sales Order",
+						"qty": 1,
+					}
+				)
+			)
+		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
+
+	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
+		sales_order = frappe.new_doc("Sales Order")
+		sales_order.company = "_Test Company"
+		sales_order.customer = "_Test Customer"
+		sales_order.append("items", {"item_code": "_Test Unknown Item Code", "qty": 1})
+
+		with self.assertRaises(frappe.ValidationError) as raised:
+			sales_order.process_item_selection(item_idx=1)
+		self.assertNotIsInstance(raised.exception, frappe.DoesNotExistError)
