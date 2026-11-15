@@ -3395,6 +3395,8 @@ class ERPNextTestSuite(unittest.TestCase):
 		frappe.local.request_cache.clear()
 		# values cached from rolled-back rows, e.g. a party's GL currency
 		frappe.local.cache.clear()
+		# @dokos: do not leak a pinned date into later tests.
+		frappe.flags.current_date = None
 		if hasattr(frappe.local, "future_sle"):
 			frappe.local.future_sle.clear()
 

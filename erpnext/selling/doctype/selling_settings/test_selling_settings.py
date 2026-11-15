@@ -62,7 +62,17 @@ class TestSellingSettings(ERPNextTestSuite):
 		) as make_property_setter:
 			settings.save()
 
-		self.assertEqual(make_property_setter.call_count, 13)
+		# @dokos: the bundle rate toggle is disabled; exclude the fork-only price rule toggle.
+		self.assertEqual(len(self.gated_calls(make_property_setter)), 12)
+
+	@staticmethod
+	def gated_calls(make_property_setter):
+		# @dokos: the item price rule toggle runs on every save.
+		return [
+			call
+			for call in make_property_setter.call_args_list
+			if call.args[0] not in ITEM_PRICE_RULE_DOCTYPES
+		]
 
 	def test_unchanged_save_keeps_site_cache(self):
 		settings = frappe.get_single("Selling Settings")
