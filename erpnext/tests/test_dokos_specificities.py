@@ -19,6 +19,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
+Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
 Project task manager and Supplier notes/activities -> inline // @dokos in their form scripts
 Purchase Order: preserve drop-ship allowance import and regression cases -> HERE (TestDokosPurchaseOrderDropShipPort)
@@ -6792,6 +6793,12 @@ class TestDokosPatchesTxtIntegrity(ERPNextTestSuite):
 	below are the historical record of the entries that were actually clobbered;
 	``test_every_dokos_patch_module_is_registered`` is what makes adding a new one unnecessary.
 	Same clobber pattern as project_upstream_port_doctype_clobber."""
+
+	def test_fix_titles_patch_still_listed(self):
+		from pathlib import Path
+
+		patches = Path(frappe.get_app_path("erpnext"), "patches.txt").read_text().splitlines()
+		self.assertIn("erpnext.patches.v16_0.fix_titles", patches)
 
 	def test_in_words_print_defaults_patch_still_listed(self):
 		from pathlib import Path
