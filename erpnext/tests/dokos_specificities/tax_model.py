@@ -25,6 +25,24 @@ class TestDokosTaxModel(ERPNextTestSuite):
 	add_deduct_tax, description, ...}), NOT ERPNext's ``{account_head: rate}`` dict.
 	NOT_APPLICABLE_TAX is stored as the *rate value*, not the dict key."""
 
+	def test_fork_item_tax_template_tests_remain_defined(self):
+		"""@dokos: ports must retain the fork's side and tax-category regression tests."""
+		from erpnext.accounts.doctype.item_tax_template.test_item_tax_template import TestItemTaxTemplate
+
+		for name in (
+			"test_sales_transaction_skips_purchase_template",
+			"test_purchase_transaction_skips_sales_template",
+			"test_validation_lists_only_templates_of_the_transaction_side",
+			"test_template_without_side_applies_everywhere",
+			"test_unknown_transaction_type_keeps_every_template",
+			"test_template_of_another_category_is_replaced",
+			"test_template_of_the_same_category_is_kept",
+			"test_no_template_when_the_category_has_no_row",
+			"test_blank_category_row_matches_a_transaction_without_category",
+			"test_tax_info_updates_lines_on_category_change",
+		):
+			self.assertTrue(callable(getattr(TestItemTaxTemplate, name, None)), name)
+
 	def test_get_item_tax_map_returns_list_of_dicts(self):
 		from erpnext.stock.get_item_details import get_item_tax_map
 
