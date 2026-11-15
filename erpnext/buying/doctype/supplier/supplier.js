@@ -181,12 +181,38 @@ frappe.ui.form.on("Supplier", {
 			// indicators
 			erpnext.utils.set_party_dashboard_indicators(frm);
 
-			frm.trigger("show_notes"); // @dokos
+			frm.trigger("render_items_tab");
+			frm.trigger("show_notes"); // @dokos: keep notes and activities alongside the items tab
 			frm.trigger("show_activities"); // @dokos
 		}
 
 		frm.trigger("add_pricing_dashboard"); // @dokos
 		frm.trigger("add_party_item_manager"); // @dokos
+	},
+
+	render_items_tab(frm) {
+		frm.party_items ??= new erpnext.PartyItems(frm, {
+			party_type: "Supplier",
+			order_doctype: "Purchase Order",
+			labels: {
+				frequent_description: __("The items ordered most often from this supplier."),
+				frequent_empty: __("No purchase orders from this supplier yet."),
+				orders_title: __("Submitted purchase orders that include this item"),
+				section_title: __("Supplier Specific Items"),
+				add_title: __("Add Supplier Specific Item"),
+				allowed_description: __("When buying from this supplier, only these items can be selected."),
+				allowed_empty: __("No limits set. Every item can be bought from this supplier."),
+				first_rule_note: __(
+					"After this, only items in Supplier Specific Items can be bought from this supplier."
+				),
+				item_hint: __("Items bought most often from this supplier are listed first."),
+			},
+		});
+		frm.party_items.refresh();
+	},
+
+	on_tab_change(frm) {
+		frm.party_items?.show();
 	},
 
 	get_supplier_group_details: function (frm) {

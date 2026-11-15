@@ -74,6 +74,17 @@ web_include_icons = [
 
 doctype_js = {
 	"Address": "public/js/address.js",
+	"Customer": [
+		"public/js/party_overview.js",
+		"public/js/customer_overview.js",
+		"public/js/regional/france/customer_vies.js",  # @dokos: retain VIES alongside the overview
+		"public/js/party_items.js",
+	],
+	"Supplier": [
+		"public/js/party_overview.js",
+		"public/js/supplier_overview.js",
+		"public/js/party_items.js",
+	],
 	"Sales Order": "public/js/sales_order_proforma.js",  # @dokos
 	# @dokos: the _ui façade must load FIRST — the overlay calls erpnext.dokos.je_ui at render
 	# time. It is a separate file so the overlay stays byte-identical across branches; only the
@@ -94,8 +105,6 @@ doctype_js = {
 	"France Intra-EU Declaration": "public/js/regional/france/declaration_controls.js",  # @dokos
 	"Customize Form": "public/js/customize_form_precision.js",  # @dokos: precision mismatch warning
 }
-# @dokos: VIES check on the Customer form (v5-dev has no upstream "Customer" entry)
-doctype_js["Customer"] = "public/js/regional/france/customer_vies.js"  # @dokos
 doctype_list_js = {
 	"Code List": [
 		"edi/doctype/code_list/code_list_import.js",

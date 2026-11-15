@@ -33,6 +33,8 @@
   "loyalty_program",
   "column_break_54",
   "loyalty_program_tier",
+  "overview_tab",
+  "overview_html",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
@@ -74,6 +76,10 @@
   "column_break_21",
   "tax_withholding_group",
   "tax_withholding_category",
+  "items_tab",
+  "frequently_bought_html",
+  "party_specific_items_section",
+  "party_specific_items_html",
   "settings_tab",
   "company_restrictions_section",
   "restrict_to_companies",
@@ -124,6 +130,17 @@
   "status"
  ],
  "fields": [
+  {
+   "depends_on": "eval: !doc.__islocal",
+   "fieldname": "overview_tab",
+   "fieldtype": "Tab Break",
+   "label": "Overview"
+  },
+  {
+   "fieldname": "overview_html",
+   "fieldtype": "HTML",
+   "label": "Overview HTML"
+  },
   {
    "fieldname": "basic_info",
    "fieldtype": "Section Break",
@@ -869,6 +886,26 @@
   {
    "fieldname": "section_break_ario",
    "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "items_tab",
+   "fieldtype": "Tab Break",
+   "label": "Items"
+  },
+  {
+   "fieldname": "frequently_bought_html",
+   "fieldtype": "HTML",
+   "label": "Frequently Bought HTML"
+  },
+  {
+   "fieldname": "party_specific_items_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "party_specific_items_html",
+   "fieldtype": "HTML",
+   "label": "Party Specific Items HTML"
   }
  ],
  "grid_page_length": 50,
