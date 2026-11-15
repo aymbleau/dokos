@@ -318,7 +318,7 @@ class EmailDigest(Document):
 			"Project",
 			user=user_id,
 			filters={"status": "Open", "project_type": "External"},
-			fields=["*"],
+			fields=["name", "project_name", "status"],
 			order_by="creation asc",
 			limit=10,
 		)

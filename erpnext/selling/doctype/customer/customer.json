@@ -11,8 +11,6 @@
  "documentation": "https://docs.frappe.io/erpnext/user/manual/en/customer",
  "engine": "InnoDB",
  "field_order": [
-  "overview_tab",
-  "overview_html",
   "details_tab",
   "basic_info",
   "naming_series",
@@ -35,6 +33,8 @@
   "loyalty_program",
   "column_break_54",
   "loyalty_program_tier",
+  "overview_tab",
+  "overview_html",
   "contact_and_address_tab",
   "address_contacts",
   "address_html",
