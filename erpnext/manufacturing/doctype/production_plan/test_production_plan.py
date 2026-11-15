@@ -1843,6 +1843,7 @@ class TestProductionPlan(ERPNextTestSuite):
 		header, row = download_raw_material_rows(plan, warehouses=[{"warehouse": "Finished Goods - _TC"}])[:2]
 
 		self.assertEqual((flt(row[header.index("Required Qty")]), row[header.index("UOM")]), (50, "Nos"))
+		self.assertEqual(flt(row[header.index("Required Qty as per BOM")]), 50)
 
 	def test_transfer_is_taken_off_the_shortage_before_rounding_to_purchase_uom(self):
 		rm_item = make_item(
@@ -2507,9 +2508,8 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		missing_warehouse = expected_warehouses - warehouses
 
-		self.assertEqual(
-			len(missing_warehouse),
-			0,
+		self.assertTrue(
+			len(missing_warehouse) == 0,
 			msg=f"Following warehouses were expected {', '.join(missing_warehouse)}",
 		)
 
@@ -3082,7 +3082,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		validate_mr_items = [d.get("item_code") for d in items]
 		for item_code in mr_items:
-			self.assertIn(item_code, validate_mr_items)
+			self.assertTrue(item_code in validate_mr_items)
 
 	def test_reserved_qty_for_production_plan_for_material_requests(self):
 		from erpnext.stock.utils import get_or_make_bin
@@ -3415,7 +3415,7 @@ class TestProductionPlan(ERPNextTestSuite):
 		non_completed_plans = get_non_completed_production_plans()
 
 		for plan in plans:
-			self.assertIn(plan, non_completed_plans)
+			self.assertTrue(plan in non_completed_plans)
 
 	def test_reserved_qty_for_production_plan_for_material_requests_with_multi_UOM(self):
 		from erpnext.stock.utils import get_or_make_bin
@@ -3489,6 +3489,34 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		after_cancel = flt(frappe.db.get_value("Bin", bin_name, "reserved_qty_for_production_plan"))
 		self.assertEqual(after_cancel, before_qty)
+
+	def test_reserved_qty_for_production_plan_with_split_raw_material(self):
+		from erpnext.stock.utils import get_or_make_bin
+
+		fg_item = make_item(properties={"is_stock_item": 1}).name
+		rm_item = make_item(properties={"is_stock_item": 1}).name
+		make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=10, source_warehouse="_Test Warehouse - _TC")
+		make_stock_entry(item_code=rm_item, qty=6, rate=100, target="_Test Warehouse 1 - _TC")
+
+		pln = create_production_plan(
+			item_code=fg_item,
+			for_warehouse="_Test Warehouse - _TC",
+			ignore_existing_ordered_qty=1,
+			skip_getting_mr_items=1,
+			do_not_save=1,
+		)
+		items = get_items_for_material_requests(
+			pln.as_dict(), warehouses=[{"warehouse": "_Test Warehouse 1 - _TC"}]
+		)
+		self.assertEqual([row["material_request_type"] for row in items], ["Material Transfer", "Purchase"])
+		self.assertEqual([row["required_bom_qty"] for row in items], [6, 4])
+
+		pln.extend("mr_items", items)
+		pln.insert()
+		pln.submit()
+
+		bin_name = get_or_make_bin(rm_item, "_Test Warehouse - _TC")
+		self.assertEqual(frappe.db.get_value("Bin", bin_name, "reserved_qty_for_production_plan"), 10)
 
 	def test_from_warehouse_for_purchase_material_request(self):
 		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
@@ -3800,7 +3828,7 @@ class TestProductionPlan(ERPNextTestSuite):
 		self.assertEqual([row["quantity"] for row in items], [117, 133, 1000])
 		self.assertEqual(items[0]["from_warehouse"], source_warehouse)
 		self.assertEqual([row["warehouse"] for row in items], [pln.for_warehouse] * 3)
-		self.assertEqual([row["required_bom_qty"] for row in items], [250, 250, 1000])
+		self.assertEqual([row["required_bom_qty"] for row in items], [117, 133, 1000])
 		self.assertEqual(
 			[row["sales_order"] for row in items],
 			[pln.po_items[0].sales_order] * 2 + [pln.po_items[1].sales_order],
@@ -3930,13 +3958,13 @@ class TestProductionPlan(ERPNextTestSuite):
 		for row in items:
 			row = frappe._dict(row)
 			if row.material_request_type == "Material Transfer":
-				self.assertEqual(row.uom, row.stock_uom)
-				self.assertIn(row.from_warehouse, [wh1, wh2])
+				self.assertTrue(row.uom == row.stock_uom)
+				self.assertTrue(row.from_warehouse in [wh1, wh2])
 				self.assertEqual(row.quantity, 2)
 
 			if row.material_request_type == "Purchase":
-				self.assertNotEqual(row.uom, row.stock_uom)
-				self.assertEqual(row.warehouse, mrp_warhouse)
+				self.assertTrue(row.uom != row.stock_uom)
+				self.assertTrue(row.warehouse == mrp_warhouse)
 				self.assertEqual(row.quantity, 12.0)
 
 	def test_purchase_uom_falls_back_to_uom_conversion_factor(self):
@@ -4858,6 +4886,7 @@ class TestProductionPlan(ERPNextTestSuite):
 		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 		from erpnext.stock.doctype.material_request.material_request import make_purchase_order
+		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
 		frappe.db.set_single_value("Stock Settings", "enable_stock_reservation", 1)
 
@@ -4902,12 +4931,12 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		plan.save()
 
-		self.assertEqual(len(plan.sub_assembly_items), 3)
+		self.assertTrue(len(plan.sub_assembly_items) == 3)
 		for row in plan.sub_assembly_items:
 			self.assertEqual(row.required_qty, 15.0)
 			self.assertEqual(row.qty, 10.0)
 
-		self.assertEqual(len(plan.mr_items), 3)
+		self.assertTrue(len(plan.mr_items) == 3)
 		for row in plan.mr_items:
 			self.assertEqual(row.required_bom_qty, 10.0)
 			self.assertEqual(row.quantity, 5.0)
@@ -4916,7 +4945,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 6)
+		self.assertTrue(len(reserved_entries) == 6)
 
 		for row in reserved_entries:
 			self.assertEqual(row.reserved_qty, 5.0)
@@ -4929,7 +4958,7 @@ class TestProductionPlan(ERPNextTestSuite):
 			"Material Request", filters={"production_plan": plan.name}, pluck="name"
 		)
 
-		self.assertGreater(len(material_requests), 0)
+		self.assertTrue(len(material_requests) > 0)
 		for mr_name in list(set(material_requests)):
 			po = make_purchase_order(mr_name)
 			po.supplier = "_Test Supplier"
@@ -4940,7 +4969,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 9)
+		self.assertTrue(len(reserved_entries) == 9)
 
 		work_orders = frappe.get_all("Work Order", filters={"production_plan": plan.name}, pluck="name")
 		for wo_name in list(set(work_orders)):
@@ -4963,51 +4992,8 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 0)
+		self.assertTrue(len(reserved_entries) == 0)
 		frappe.db.set_single_value("Stock Settings", "enable_stock_reservation", 0)
-
-	# @dokos: keep the hand-off regression alongside the receipt shortfall tests.
-	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
-	def test_hand_off_releases_the_plan_row(self):
-		warehouse = "_Test Warehouse - _TC"
-		raw_material = make_item(properties={"is_stock_item": 1}).name
-		finished_good = make_item(properties={"is_stock_item": 1}).name
-		make_bom(item=finished_good, raw_materials=[raw_material], rm_qty=1)
-		make_stock_entry(item_code=raw_material, target=warehouse, qty=10, basic_rate=100)
-
-		plan = create_production_plan(
-			item_code=finished_good,
-			planned_qty=10,
-			ignore_existing_ordered_qty=1,
-			do_not_submit=1,
-			warehouse=warehouse,
-			for_warehouse=warehouse,
-			reserve_stock=1,
-		)
-		plan.set("mr_items", [])
-		for row in get_items_for_material_requests(plan.as_dict()):
-			plan.append("mr_items", row)
-		plan.submit()
-
-		plan.make_work_order()
-		work_order = frappe.get_doc("Work Order", {"production_plan": plan.name})
-		work_order.source_warehouse = work_order.wip_warehouse = warehouse
-		work_order.fg_warehouse = warehouse
-		work_order.submit()
-
-		self.assertEqual(
-			frappe.db.get_value("Material Request Plan Item", plan.mr_items[0].name, "stock_reserved_qty"), 0
-		)
-		self.assertEqual(
-			set(
-				frappe.get_all(
-					"Stock Reservation Entry",
-					filters={"voucher_type": "Production Plan", "voucher_no": plan.name, "docstatus": 1},
-					pluck="status",
-				)
-			),
-			{"Closed"},
-		)
 
 	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
 	@ERPNextTestSuite.change_settings("Buying Settings", {"over_order_allowance": 200})
@@ -5108,6 +5094,49 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		reserved_entries = StockReservation(plan).get_reserved_entries("Production Plan", plan.name)
 		return sum({row.name: row.reserved_qty for row in reserved_entries}.values())
+
+	# @dokos: keep the hand-off regression alongside the receipt shortfall tests.
+	@ERPNextTestSuite.change_settings("Stock Settings", {"enable_stock_reservation": 1})
+	def test_hand_off_releases_the_plan_row(self):
+		warehouse = "_Test Warehouse - _TC"
+		raw_material = make_item(properties={"is_stock_item": 1}).name
+		finished_good = make_item(properties={"is_stock_item": 1}).name
+		make_bom(item=finished_good, raw_materials=[raw_material], rm_qty=1)
+		make_stock_entry(item_code=raw_material, target=warehouse, qty=10, basic_rate=100)
+
+		plan = create_production_plan(
+			item_code=finished_good,
+			planned_qty=10,
+			ignore_existing_ordered_qty=1,
+			do_not_submit=1,
+			warehouse=warehouse,
+			for_warehouse=warehouse,
+			reserve_stock=1,
+		)
+		plan.set("mr_items", [])
+		for row in get_items_for_material_requests(plan.as_dict()):
+			plan.append("mr_items", row)
+		plan.submit()
+
+		plan.make_work_order()
+		work_order = frappe.get_doc("Work Order", {"production_plan": plan.name})
+		work_order.source_warehouse = work_order.wip_warehouse = warehouse
+		work_order.fg_warehouse = warehouse
+		work_order.submit()
+
+		self.assertEqual(
+			frappe.db.get_value("Material Request Plan Item", plan.mr_items[0].name, "stock_reserved_qty"), 0
+		)
+		self.assertEqual(
+			set(
+				frappe.get_all(
+					"Stock Reservation Entry",
+					filters={"voucher_type": "Production Plan", "voucher_no": plan.name, "docstatus": 1},
+					pluck="status",
+				)
+			),
+			{"Closed"},
+		)
 
 	def test_no_stock_reservation_via_purchase_receipt_when_reserve_stock_disabled(self):
 		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
@@ -5252,6 +5281,7 @@ class TestProductionPlan(ERPNextTestSuite):
 		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 		from erpnext.stock.doctype.material_request.material_request import make_purchase_order
+		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
 		frappe.db.set_single_value("Stock Settings", "enable_stock_reservation", 1)
 
@@ -5301,12 +5331,12 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		plan.save()
 
-		self.assertEqual(len(plan.sub_assembly_items), 3)
+		self.assertTrue(len(plan.sub_assembly_items) == 3)
 		for row in plan.sub_assembly_items:
 			self.assertEqual(row.required_qty, 15.0)
 			self.assertEqual(row.qty, 10.0)
 
-		self.assertEqual(len(plan.mr_items), 3)
+		self.assertTrue(len(plan.mr_items) == 3)
 		for row in plan.mr_items:
 			self.assertEqual(row.required_bom_qty, 10.0)
 			self.assertEqual(row.quantity, 5.0)
@@ -5315,7 +5345,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 30)
+		self.assertTrue(len(reserved_entries) == 30)
 
 		for row in reserved_entries:
 			self.assertEqual(row.reserved_qty, 5.0)
@@ -5343,7 +5373,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		self.assertTrue(additional_serial_nos)
 
-		self.assertGreater(len(material_requests), 0)
+		self.assertTrue(len(material_requests) > 0)
 		for mr_name in list(set(material_requests)):
 			po = make_purchase_order(mr_name)
 			po.supplier = "_Test Supplier"
@@ -5354,7 +5384,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 45)
+		self.assertTrue(len(reserved_entries) == 45)
 		serial_nos_res_for_pp = frappe.get_all(
 			"Serial and Batch Entry",
 			filters={"parent": ("in", [x.name for x in reserved_entries]), "docstatus": 1},
@@ -5380,8 +5410,8 @@ class TestProductionPlan(ERPNextTestSuite):
 			)
 
 			for serial_no in serial_nos_res_for_wo:
-				self.assertIn(serial_no, serial_nos_res_for_pp)
-				self.assertNotIn(serial_no, additional_serial_nos)
+				self.assertTrue(serial_no in serial_nos_res_for_pp)
+				self.assertFalse(serial_no in additional_serial_nos)
 
 			if wo_doc.production_item == "Finished Good For SR":
 				self.assertEqual(len(reserved_entries), 15)
@@ -5392,13 +5422,14 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 0)
+		self.assertTrue(len(reserved_entries) == 0)
 		frappe.db.set_single_value("Stock Settings", "enable_stock_reservation", 0)
 
 	def test_stock_reservation_of_batch_nos_against_production_plan(self):
 		from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 		from erpnext.manufacturing.doctype.bom.test_bom import create_nested_bom
 		from erpnext.stock.doctype.material_request.material_request import make_purchase_order
+		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
 		frappe.db.set_single_value("Stock Settings", "enable_stock_reservation", 1)
 
@@ -5449,12 +5480,12 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		plan.save()
 
-		self.assertEqual(len(plan.sub_assembly_items), 3)
+		self.assertTrue(len(plan.sub_assembly_items) == 3)
 		for row in plan.sub_assembly_items:
 			self.assertEqual(row.required_qty, 15.0)
 			self.assertEqual(row.qty, 10.0)
 
-		self.assertEqual(len(plan.mr_items), 3)
+		self.assertTrue(len(plan.mr_items) == 3)
 		for row in plan.mr_items:
 			self.assertEqual(row.required_bom_qty, 10.0)
 			self.assertEqual(row.quantity, 5.0)
@@ -5463,7 +5494,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 6)
+		self.assertTrue(len(reserved_entries) == 6)
 
 		for row in reserved_entries:
 			self.assertEqual(row.reserved_qty, 5.0)
@@ -5492,7 +5523,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		self.assertTrue(additional_batches)
 
-		self.assertGreater(len(material_requests), 0)
+		self.assertTrue(len(material_requests) > 0)
 		for mr_name in list(set(material_requests)):
 			po = make_purchase_order(mr_name)
 			po.supplier = "_Test Supplier"
@@ -5503,7 +5534,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 9)
+		self.assertTrue(len(reserved_entries) == 9)
 		batches_reserved_for_pp = frappe.get_all(
 			"Serial and Batch Entry",
 			filters={"parent": ("in", [x.name for x in reserved_entries]), "docstatus": 1},
@@ -5529,8 +5560,8 @@ class TestProductionPlan(ERPNextTestSuite):
 			)
 
 			for batch_no in batches_reserved_for_wo:
-				self.assertIn(batch_no, batches_reserved_for_pp)
-				self.assertNotIn(batch_no, additional_batches)
+				self.assertTrue(batch_no in batches_reserved_for_pp)
+				self.assertFalse(batch_no in additional_batches)
 
 			if wo_doc.production_item == "Finished Good For SR":
 				self.assertEqual(len(reserved_entries), 3)
@@ -5541,7 +5572,7 @@ class TestProductionPlan(ERPNextTestSuite):
 
 		sre = StockReservation(plan)
 		reserved_entries = sre.get_reserved_entries("Production Plan", plan.name)
-		self.assertEqual(len(reserved_entries), 0)
+		self.assertTrue(len(reserved_entries) == 0)
 		frappe.db.set_single_value("Stock Settings", "enable_stock_reservation", 0)
 
 	def test_production_plan_for_partial_sub_assembly_items(self):
