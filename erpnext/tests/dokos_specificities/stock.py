@@ -491,6 +491,21 @@ class TestDokosGetItemDetailsPermission(ERPNextTestSuite):
 		finally:
 			frappe.set_user("Administrator")
 
+	def test_privileged_webshop_quotation_skips_item_permission_check(self):
+		"""A webshop Quotation saved with ignore_permissions can load its items."""
+		from erpnext.stock.get_item_details import get_item_details
+
+		doc = frappe.new_doc("Quotation")
+		doc.company = "_Test Company"
+		doc.party_name = "_Test Customer"
+		doc.flags.ignore_permissions = True
+		ctx = self._ctx()
+		ctx.doctype = "Quotation"
+
+		with self.set_user(self._portal_user()):
+			details = get_item_details(ctx, doc)
+			self.assertEqual(details.get("item_code"), "_Test Item")
+
 	def test_global_ignore_permissions_flag_skips_item_permission_check(self):
 		"""``frappe.flags.ignore_permissions`` is the other privileged-call signal used
 		across erpnext (``get_balance_on``, ``get_outstanding_reference_documents``)."""

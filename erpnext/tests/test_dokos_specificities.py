@@ -442,7 +442,7 @@ Stock / product bundle
   value-carrying fields of an Item child table share a label, or they render as
   indistinguishable entries in the list-view filter selector -> HERE (TestDokosItemFormLayout)
 - get_item_details' Item read check (upstream #57515) exempts privileged internal callers
-  (gateway webhook -> PaymentRequest.make_invoice, webshop cart) while still refusing an
+  (gateway webhook -> PaymentRequest.make_invoice, webshop Quotation) while still refusing an
   unprivileged whitelisted call                              -> HERE (TestDokosGetItemDetailsPermission)
   Same exemption for its Warehouse User Permission check (upstream #61869, MR !13833)
                                                             -> HERE (TestDokosGetItemDetailsPermission)
