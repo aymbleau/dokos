@@ -114,7 +114,10 @@ class TestGetItemDetail(ERPNextTestSuite):
 		details = get_item_tax_info(item_codes=[[item.name, "row"]], **kwargs)
 		self.assertEqual(details["row"]["item_tax_template"], template)
 		self.assertEqual(
-			frappe.parse_json(details["row"]["item_tax_rate"]), {"_Test Account Excise Duty - _TC": 10}
+			[
+				(row["account"], row["rate"]) for row in frappe.parse_json(details["row"]["item_tax_rate"])
+			],  # @dokos
+			[("_Test Account Excise Duty - _TC", 10)],  # @dokos
 		)
 
 	def test_bin_details_for_selling_doctypes(self):
