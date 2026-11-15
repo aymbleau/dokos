@@ -1893,7 +1893,7 @@ def make_sales_invoice(
 			for row in client_target.get("items", []):
 				if row.get("item_code"):
 					frappe.get_cached_doc("Item", row["item_code"]).check_permission()
-		target.flags.ignore_permissions = True
+		target.flags.ignore_permissions = ignore_permissions
 		target.run_method("set_missing_values")
 		target.run_method("set_po_nos")
 		target.run_method("calculate_taxes_and_totals")
