@@ -27,8 +27,8 @@ from erpnext.deprecation_dumpster import deprecated
 from erpnext.stock.get_item_details import (
 	NOT_APPLICABLE_TAX,
 	PREVIOUS_ROW_CHARGE_TYPES,  # @dokos
+	_get_item_tax_map,
 	_get_item_tax_template,
-	get_item_tax_map,
 	get_item_tax_template,
 	is_previous_row_tax_map,  # @dokos
 )
@@ -191,7 +191,7 @@ class calculate_taxes_and_totals:
 
 	def update_item_tax_map(self):
 		for item in self.doc.items:
-			item.item_tax_rate = get_item_tax_map(
+			item.item_tax_rate = _get_item_tax_map(
 				doc=self.doc,
 				tax_template=item.item_tax_template,
 				as_json=True,

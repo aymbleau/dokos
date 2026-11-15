@@ -137,7 +137,7 @@ Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
   "select" check on the whitelisted one; the fallback runs for portal/webhook sessions), the
   helper keeps the tax_category param, and the tax templates keep one rule per role
                                                             -> HERE (TestDokosPartySetTaxesDefaultTemplate)
-- append_taxes_from_item_tax_template consumes the list     -> HERE (TestDokosTaxModel)
+- append_taxes_from_item_tax_template consumes the list and resolves template fallback -> HERE (TestDokosTaxModel)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE -> HERE (TestDokosTaxModel)
 - add_taxes_from_item_template preserves per-row add_deduct_tax -> HERE (TestDokosTaxModel)
 - set_print_templates_for_taxes sets show_inclusive_tax_in_print on BOTH
