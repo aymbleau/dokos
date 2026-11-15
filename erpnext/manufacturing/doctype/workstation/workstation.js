@@ -291,23 +291,33 @@ class WorkstationDashboard {
 	}
 
 	complete_job(job_card, for_quantity) {
-		frappe.prompt(
-			{
-				fieldname: "qty",
-				label: __("Completed Quantity"),
-				fieldtype: "Float",
-				reqd: 1,
-				default: flt(for_quantity || 0),
-			},
-			(data) => {
-				if (flt(data.qty) <= 0) {
-					frappe.throw(__("Quantity should be greater than 0"));
-				}
+		frappe.db.get_doc("Job Card", job_card).then((doc) => {
+			// @dokos: sub-operations must be completed individually before submitting the job card.
+			let fields = [
+				{
+					fieldname: "qty",
+					label: __("Completed Quantity"),
+					fieldtype: "Float",
+					reqd: 1,
+					default: flt(for_quantity || 0),
+				},
+			];
 
-				this.update_job_card(job_card, "complete_job_card", {
-					qty: flt(data.qty),
-					end_time: frappe.datetime.system_datetime(),
-					auto_submit: 1,
+			if (doc.sub_operations?.length) {
+				fields.push({
+					fieldtype: "Link",
+					label: __("Sub Operation"),
+					fieldname: "sub_operation",
+					options: "Operation",
+					get_query() {
+						let non_completed = doc.sub_operations.filter((d) => d.status === "Pending");
+						return {
+							filters: {
+								name: ["in", non_completed.map((d) => d.sub_operation)],
+							},
+						};
+					},
+					reqd: 1,
 				});
 			}
 
@@ -326,7 +336,7 @@ class WorkstationDashboard {
 
 					this.update_job_card(job_card, "complete_job_card", {
 						qty: flt(data.qty),
-						end_time: frappe.datetime.now_datetime(),
+						end_time: frappe.datetime.system_datetime(),
 						auto_submit: is_last_sub_op ? 1 : 0,
 						sub_operation: data.sub_operation || "", // @dokos
 					});

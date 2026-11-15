@@ -18,6 +18,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
+Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
 Project task manager and Supplier notes/activities -> inline // @dokos in their form scripts
 Purchase Order: preserve drop-ship allowance import and regression cases -> HERE (TestDokosPurchaseOrderDropShipPort)
