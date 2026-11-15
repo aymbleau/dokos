@@ -122,6 +122,7 @@ Payment schedule / invoice due date (PR #56978 accounts-controller service extra
   (TestDokosPaymentScheduleServiceExtraction)
 
 Tax model (Dokos item_tax_rate = list[dict], not ERPNext dict)
+- fork item tax template side and category tests remain defined -> HERE (TestDokosTaxModel)
 - test_item_tax_template's expected_item_tax_map literal stays list[dict] (account/rate/
   add_deduct_tax/description/included_in_print_rate), never upstream's {account: rate} dict
   -- upstream PR #58542 ("restore ERPNext test coverage") reformatted this literal to its
