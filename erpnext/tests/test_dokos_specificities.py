@@ -619,6 +619,7 @@ Accounts/payments Postgres port (PR #56057)
 
 Test infrastructure (@dokos test helpers ported away by upstream test refactors)
 - TestUnreconcilePayment.create_sales_invoice do_not_save passthrough -> HERE (TestDokosUnreconcileTestHelper)
+- Selling Settings gated toggles exclude the fork-only item price rule -> selling/doctype/selling_settings/test_selling_settings.py
 - ERPNextTestSuite.tearDown clears frappe.flags.current_date (midnight rollover) -> HERE (TestDokosTestSuiteClearsPinnedDate)
 - test_asset module-level helpers stay defined (PR #59901 replaced
   set_mandatory_dimension_default_for_other_company, F821) -> HERE (TestDokosAssetTestHelpersResolve)
