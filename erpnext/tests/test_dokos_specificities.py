@@ -1417,6 +1417,8 @@ Status updater row filtering (erpnext/controllers/status_updater.py)
   accounts/payments_hub/api.py endpoints whitelisted; Payment Order approval (Accounts Settings
   payment_approval_threshold, "Payment Approver" role, four-eyes, release refused while Pending)
   -> HERE (TestDokosPaymentsHub); behaviour in accounts/payments_hub/test_api.py
+- Accounts sidebar keeps FEC Import and FEC Import Settings in Setup (ft-pr-66736)
+  -> HERE (TestDokosPaymentsHub)
 - Dashboard Chart "Profit and Loss" keeps the fork's filters (Monthly, accumulated values);
   ft-pr-59766 added one key to the file and pasted upstream's Yearly filters_json over it
   -> HERE (TestDokosDashboardAndOnboardingJson)
