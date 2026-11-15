@@ -2255,7 +2255,10 @@ class TestPaymentEntry(ERPNextTestSuite):
 				)
 				self.assertIn(payment.name, [row.name for row in matches])
 				report = bank_reconciliation_statement(
-					frappe._dict(company=payment.company, account=bank, report_date=nowdate())
+					# @dokos: the report requires a Bank Account rather than a ledger account
+					frappe._dict(
+						company=payment.company, bank_account=transaction.bank_account, report_date=nowdate()
+					)
 				)[1]
 				row = next(row for row in report if row.get("payment_entry") == payment.name)
 				self.assertEqual(row.debit if is_receipt else row.credit, base_amount / exchange_rate)
