@@ -142,11 +142,6 @@
    "label": "Overview HTML"
   },
   {
-   "fieldname": "details_tab",
-   "fieldtype": "Tab Break",
-   "label": "Details"
-  },
-  {
    "fieldname": "basic_info",
    "fieldtype": "Section Break",
    "oldfieldtype": "Section Break",

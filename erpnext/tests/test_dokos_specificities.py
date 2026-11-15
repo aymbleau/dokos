@@ -18,7 +18,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
-Project costing, hook scripts, build assets and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
+Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
 Project task manager and Supplier notes/activities -> inline // @dokos in their form scripts
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
@@ -16347,6 +16347,16 @@ class TestDokosVersion1660Port(ERPNextTestSuite):
 			"Customize Form",
 		):
 			self.assertIn(doctype, doctype_js)
+
+	def test_party_doctype_fields_are_unique(self):
+		root = Path(__file__).resolve().parents[2]
+		for party, module in (("customer", "selling"), ("supplier", "buying")):
+			path = root / f"erpnext/{module}/doctype/{party}/{party}.json"
+			fields = json.loads(path.read_text())["fields"]
+			names = [field["fieldname"] for field in fields if field.get("fieldname")]
+			with self.subTest(party=party):
+				self.assertEqual(len(names), len(set(names)))
+				self.assertEqual(names.count("details_tab"), 1)
 
 	def test_schema_and_build_integrations(self):
 		import json
