@@ -207,6 +207,7 @@ def _get_item_details(
 	doc = frappe.parse_json(doc)
 
 	item = frappe.get_cached_doc("Item", ctx.item_code)
+	# @dokos: privileged Sales Invoices and webshop Quotations also bypass the Item check.
 	if not is_privileged_item_details_call(doc):  # @dokos
 		item.check_permission()
 	validate_item_details(ctx, item)

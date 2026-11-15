@@ -479,6 +479,12 @@ def make_sales_invoice(
 		args = {}
 	args = frappe.parse_json(args)
 
+	# @dokos: validate client-supplied rows before the mapper marks the invoice privileged.
+	if target_doc and not isinstance(target_doc, Document) and not frappe.flags.ignore_permissions:  # @dokos
+		for row in frappe.parse_json(target_doc).get("items", []):  # @dokos
+			if row.get("item_code"):  # @dokos
+				frappe.get_cached_doc("Item", row.get("item_code")).check_permission()  # @dokos
+
 	# 0 qty is accepted, as the qty is uncertain for some items
 	has_unit_price_items = frappe.db.get_value("Sales Order", source_name, "has_unit_price_items")
 	invoiced_qty_by_item = None
