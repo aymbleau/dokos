@@ -254,14 +254,14 @@ class WorkstationDashboard {
 		this.$wrapper.find(".btn-pause").on("click", (e) => {
 			let job_card = $(e.currentTarget).closest("div").attr("data-job-card");
 			me.update_job_card(job_card, "pause_job", {
-				end_time: frappe.datetime.now_datetime(),
+				end_time: frappe.datetime.system_datetime(),
 			});
 		});
 
 		this.$wrapper.find(".btn-resume").on("click", (e) => {
 			let job_card = $(e.currentTarget).closest("div").attr("data-job-card");
 			me.update_job_card(job_card, "resume_job", {
-				start_time: frappe.datetime.now_datetime(),
+				start_time: frappe.datetime.system_datetime(),
 			});
 		});
 
@@ -291,33 +291,23 @@ class WorkstationDashboard {
 	}
 
 	complete_job(job_card, for_quantity) {
-		frappe.db.get_doc("Job Card", job_card).then((doc) => {
-			// @dokos
-			let fields = [
-				{
-					fieldname: "qty",
-					label: __("Completed Quantity"),
-					fieldtype: "Float",
-					reqd: 1,
-					default: flt(for_quantity || 0),
-				},
-			];
+		frappe.prompt(
+			{
+				fieldname: "qty",
+				label: __("Completed Quantity"),
+				fieldtype: "Float",
+				reqd: 1,
+				default: flt(for_quantity || 0),
+			},
+			(data) => {
+				if (flt(data.qty) <= 0) {
+					frappe.throw(__("Quantity should be greater than 0"));
+				}
 
-			if (doc.sub_operations?.length) {
-				fields.push({
-					fieldtype: "Link",
-					label: __("Sub Operation"),
-					fieldname: "sub_operation",
-					options: "Operation",
-					get_query() {
-						let non_completed = doc.sub_operations.filter((d) => d.status === "Pending");
-						return {
-							filters: {
-								name: ["in", non_completed.map((d) => d.sub_operation)],
-							},
-						};
-					},
-					reqd: 1,
+				this.update_job_card(job_card, "complete_job_card", {
+					qty: flt(data.qty),
+					end_time: frappe.datetime.system_datetime(),
+					auto_submit: 1,
 				});
 			}
 
@@ -355,7 +345,7 @@ class WorkstationDashboard {
 				label: __("Start Time"),
 				fieldname: "start_time",
 				fieldtype: "Datetime",
-				default: frappe.datetime.now_datetime(),
+				default: frappe.datetime.system_datetime(),
 			},
 			{
 				label: __("Employee"),
@@ -633,7 +623,7 @@ class WorkstationDashboard {
 					current_time += this.get_seconds_diff(d.to_time, d.from_time);
 				}
 			} else {
-				current_time += this.get_seconds_diff(frappe.datetime.now_datetime(), d.from_time);
+				current_time += this.get_seconds_diff(frappe.datetime.system_datetime(), d.from_time);
 			}
 		});
 
