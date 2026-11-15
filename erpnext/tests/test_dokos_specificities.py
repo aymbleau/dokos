@@ -20,6 +20,7 @@ Batch history: normalize datetime filter inputs before the end-of-day cutoff -> 
 Coverage catalog — every identified specificity and where it is guarded.
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
 Project task manager and Supplier notes/activities -> inline // @dokos in their form scripts
+Purchase Order: preserve drop-ship allowance import and regression cases -> HERE (TestDokosPurchaseOrderDropShipPort)
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
@@ -16414,3 +16415,19 @@ class TestDokosVersion1660Port(ERPNextTestSuite):
 		styles = (root / "erpnext/public/scss/erpnext.bundle.scss").read_text()
 		for sheet in ("party_overview", "project/project_task_manager", "journal_entry", "supply_coverage"):
 			self.assertIn(sheet, styles)
+
+
+class TestDokosPurchaseOrderDropShipPort(ERPNextTestSuite):
+	def test_allowance_helper_and_drop_ship_regressions_remain_available(self):
+		from erpnext.buying.doctype.purchase_order import purchase_order
+		from erpnext.buying.doctype.purchase_order.test_purchase_order import TestPurchaseOrder
+		from erpnext.controllers.status_updater import get_allowance_for
+
+		self.assertIs(purchase_order.get_allowance_for, get_allowance_for)
+		for name in (
+			"test_get_item_details_propagates_drop_ship_flag_to_po",
+			"test_drop_ship_po_allows_non_company_shipping_address_without_so",
+			"test_drop_ship_flag_overridable_per_po_line",
+			"test_remove_unlinked_item_from_mixed_po_does_not_crash",
+		):
+			self.assertTrue(callable(getattr(TestPurchaseOrder, name, None)), name)
