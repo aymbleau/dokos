@@ -2410,6 +2410,37 @@ class TestPickList(ERPNextTestSuite):
 			sales_invoice.save,
 		)
 
+	def test_sales_invoice_from_pick_list_preserves_dokos_cost_fields(self):  # @dokos
+		# @dokos: porting upstream #55594 (create Sales Invoice from Pick List) re-imported the
+		# stock Sales Invoice Item doctype, which dropped the dokos "Cost Calculation" fields.
+		# SellingController.set_gross_profit() writes `valuation_rate` on Sales Invoice items, so
+		# these fields must keep existing and persisting on invoices created from a pick list.
+		meta_fields = {df.fieldname for df in frappe.get_meta("Sales Invoice Item").fields}
+		for fieldname in ("cost_calculation_section", "valuation_rate", "last_purchase_rate", "supplier"):
+			self.assertIn(
+				fieldname, meta_fields, f"dokos field '{fieldname}' missing from Sales Invoice Item"
+			)
+
+		warehouse = "_Test Warehouse - _TC"
+		item = make_item().name
+
+		make_stock_entry(item=item, to_warehouse=warehouse, qty=5, basic_rate=60)
+		sales_order = make_sales_order(item_code=item, warehouse=warehouse, qty=5, rate=100)
+
+		pick_list = create_pick_list(sales_order.name)
+		pick_list.submit()
+
+		sales_invoice = create_delivery(pick_list.name, target="Sales Invoice")
+		sales_invoice.submit()
+		sales_invoice.reload()
+
+		si_item = sales_invoice.items[0]
+		# @dokos: set_gross_profit standardises valuation_rate = incoming_rate; both the field and
+		# the computed gross_profit must survive on a pick-list-sourced invoice.
+		self.assertEqual(si_item.valuation_rate, si_item.incoming_rate)
+		self.assertGreater(si_item.gross_profit, 0)
+
+
 	def test_picklist_reserved_qty_validation(self):
 		from erpnext.selling.doctype.sales_order.test_sales_order import make_sales_order
 
@@ -2893,6 +2924,8 @@ class TestPickList(ERPNextTestSuite):
 		self.assertEqual(pl.delivery_status, "Fully Delivered")
 		self.assertEqual(pl.status, "Completed")
 
+		# @dokos: the submit moves the invoice's modified (outstanding update), reload before cancelling
+		sales_invoice.reload()
 		sales_invoice.cancel()
 		pl.reload()
 		for location in pl.locations:
@@ -3128,10 +3161,7 @@ class TestPickList(ERPNextTestSuite):
 		it must not refetch from the BOM, or the pick_list_item links transferred_qty rides on are
 		lost and the Pick List stays Open with every row offered again."""
 		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom
-		from erpnext.manufacturing.doctype.work_order.work_order import (
-			create_pick_list as pick_list_for_wo,
-		)
-		from erpnext.manufacturing.doctype.work_order.work_order import make_work_order
+		from erpnext.manufacturing.doctype.work_order.work_order import create_pick_list, make_work_order
 		from erpnext.stock.doctype.warehouse.test_warehouse import create_warehouse
 
 		source_warehouse = create_warehouse("_Test Partial Transfer Source")
@@ -3144,11 +3174,12 @@ class TestPickList(ERPNextTestSuite):
 
 		wo = make_work_order(item=fg_item, qty=10, bom_no=bom.name, company="_Test Company")
 		wo.required_items[0].source_warehouse = source_warehouse
+		wo.skip_transfer = 0
 		wo.wip_warehouse = wip_warehouse
 		wo.fg_warehouse = fg_warehouse
 		wo.submit()
 
-		pick_list = pick_list_for_wo(wo.name, for_qty=wo.qty)
+		pick_list = create_pick_list(wo.name, for_qty=wo.qty)
 		pick_list.save().submit()
 		self.assertEqual(pick_list.status, "Open")
 
@@ -4038,36 +4069,52 @@ class TestPickList(ERPNextTestSuite):
 		item2 = make_item().name
 		item3 = make_item().name
 
+		customer = frappe.new_doc("Customer")  # @dokos
+		customer.customer_name = "_Test Customer " + frappe.generate_hash(length=8)
+		customer.customer_group = "_Test Customer Group"
+		customer.insert()
+
 		customer_shipping_address_1 = frappe.get_doc(
 			{
 				"doctype": "Address",
-				"address_title": "Customer Shipping Address",
+				"address_title": customer.customer_name,  # @dokos
 				"address_type": "Shipping",
 				"address_line1": "123, ABC Street",
 				"city": "Mumbai",
 				"country": "India",
-				"links": [{"link_doctype": "Customer", "link_name": "_Test Customer"}],
+				"links": [{"link_doctype": "Customer", "link_name": customer.name}],
 				"is_shipping_address": 1,
 			}
 		).insert()
 
-		sales_order1 = make_sales_order(item_code=item1, qty=1)
+		sales_order1 = make_sales_order(item_code=item1, qty=1, customer=customer.name, do_not_save=True)
+		sales_order1.shipping_address_name = customer_shipping_address_1.name  # @dokos
+		sales_order1.insert()
+		sales_order1.submit()
 		make_stock_entry(item=item1, to_warehouse=warehouse, qty=1)
-		sales_order2 = make_sales_order(item_code=item2, qty=1)
+
+		sales_order2 = make_sales_order(item_code=item2, qty=1, customer=customer.name, do_not_save=True)
+		sales_order2.shipping_address_name = customer_shipping_address_1.name  # @dokos
+		sales_order2.insert()
+		sales_order2.submit()
 		make_stock_entry(item=item2, to_warehouse=warehouse, qty=1)
-		sales_order3 = make_sales_order(item_code=item3, qty=1, do_not_submit=True)
 
 		customer_shipping_address_2 = frappe.get_doc(
 			{
 				"doctype": "Address",
-				"address_title": "Customer Shipping Address",
+				"address_title": customer.customer_name,  # @dokos
 				"address_type": "Shipping",
-				"address_line1": "123, ABC Street",
+				"address_line1": "456, DEF Street",
 				"city": "Mumbai",
 				"country": "India",
-				"links": [{"link_doctype": "Customer", "link_name": "_Test Customer"}],
+				"links": [{"link_doctype": "Customer", "link_name": customer.name}],
+				"is_shipping_address": 1,
 			}
 		).insert()
+
+		sales_order3 = make_sales_order(
+			item_code=item3, qty=1, customer=customer.name, do_not_submit=True
+		)  # @dokos
 		sales_order3.shipping_address_name = customer_shipping_address_2.name
 		sales_order3.submit()
 		make_stock_entry(item=item3, to_warehouse=warehouse, qty=1)
@@ -4098,8 +4145,8 @@ class TestPickList(ERPNextTestSuite):
 			else:
 				self.assertEqual(doc.shipping_address_name, customer_shipping_address_1.name)
 				item_codes = [item.item_code for item in doc.items]
-				self.assertTrue(item1 in item_codes)
-				self.assertTrue(item2 in item_codes)
+				self.assertIn(item1, item_codes)
+				self.assertIn(item2, item_codes)
 
 
 def make_work_order_pick_list_with_reserved_serials():
