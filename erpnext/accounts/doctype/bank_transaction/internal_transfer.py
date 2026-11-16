@@ -16,6 +16,7 @@ from typing import Any
 
 import frappe
 from frappe import _
+from frappe.model.document import Document
 from frappe.utils import flt, getdate
 
 MIRROR_MAX_DAYS = 7
@@ -53,7 +54,7 @@ def _get_transaction_values(bank_transaction: Any) -> dict[str, Any]:
 		if values:
 			return values
 	return frappe._dict(
-		bank_transaction.as_dict() if hasattr(bank_transaction, "as_dict") else bank_transaction
+		bank_transaction.as_dict() if isinstance(bank_transaction, Document) else bank_transaction
 	)
 
 
