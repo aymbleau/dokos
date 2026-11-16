@@ -102,7 +102,11 @@ class TestGetItemDetail(ERPNextTestSuite):
 
 		template = "_Test Account Excise Duty @ 10 - _TC"
 		item = make_item(properties={"taxes": [{"item_tax_template": template}]})
-		kwargs = {"doc": {"company": "_Test Company"}, "tax_category": "", "item_tax_templates": {"row": "x"}}
+		kwargs = {
+			"doc": frappe.as_json({"doctype": "Sales Order", "company": "_Test Company"}),
+			"tax_category": "",
+			"item_tax_templates": {"row": "x"},
+		}
 
 		self.assertRaisesRegex(
 			frappe.ValidationError,
