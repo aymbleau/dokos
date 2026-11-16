@@ -308,6 +308,41 @@ class TestBankTransaction(ERPNextTestSuite):
 		)
 		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "status"), "Open")
 
+	def test_reconcile_warns_when_payment_entry_reference_differs(self):
+		# @dokos: a Payment Entry quoting another reference than the bank transaction raises a warning
+		from unittest.mock import patch
+
+		def reconcile(payment, bank_transaction):
+			with patch("frappe.msgprint") as msgprint:
+				reconcile_vouchers(
+					bank_transaction.name,
+					json.dumps(
+						[
+							{
+								"payment_doctype": "Payment Entry",
+								"payment_name": payment.name,
+								"amount": bank_transaction.unallocated_amount,
+							}
+						]
+					),
+				)
+			return msgprint
+
+		# "Herr G Nov 18" is not quoted by the bank line
+		bank_transaction, payment = self.add_herr_g_payment()
+		frappe.db.set_value("Payment Entry", payment.name, "reference_no", "OTHER-1")
+		self.assertEqual(reconcile(payment, bank_transaction).call_count, 1)
+
+		# several comma-joined references: one of them is quoted by the bank line
+		bank_transaction, payment = self.add_herr_g_payment()
+		frappe.db.set_value("Payment Entry", payment.name, "reference_no", "OTHER-2, bg/000003025")
+		self.assertEqual(reconcile(payment, bank_transaction).call_count, 0)
+
+		# no reference on the Payment Entry: nothing to compare
+		bank_transaction, payment = self.add_herr_g_payment()
+		frappe.db.set_value("Payment Entry", payment.name, "reference_no", "")
+		self.assertEqual(reconcile(payment, bank_transaction).call_count, 0)
+
 	def add_herr_g_payment(self):
 		bank_transaction = frappe.get_doc(
 			"Bank Transaction",
