@@ -2407,6 +2407,11 @@ erpnext.TransactionController = class TransactionController extends erpnext.taxe
 
 		var me = this;
 		var args = this._get_args(item);
+		// @dokos: a row that forces its price (row-level ignore_pricing_rule) keeps its rate and
+		// discount: the rules returned for it would bring the rule's discount or the list price back.
+		args.items = (args.items || []).filter(
+			(d) => !frappe.model.get_value(d.doctype, d.name, "ignore_pricing_rule")
+		);
 		if (!(args.items && args.items.length)) {
 			if (calculate_taxes_and_totals) me.calculate_taxes_and_totals();
 			return;
