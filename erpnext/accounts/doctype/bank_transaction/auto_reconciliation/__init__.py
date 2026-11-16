@@ -17,6 +17,10 @@ from erpnext.accounts.doctype.bank_transaction.auto_reconciliation.stripe_reconc
 	reconcile_stripe_payouts,
 )
 from erpnext.accounts.doctype.bank_transaction.bank_reconciliation import BankReconciliation
+from erpnext.accounts.doctype.bank_transaction.internal_transfer import (  # @dokos
+	dedupe_internal_transfer_proposals,
+	propose_internal_transfer,
+)
 from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (  # @dokos
 	PROPOSE,
 	RECONCILE,
@@ -72,6 +76,7 @@ def _reconcile_transactions(bank_transactions: str | list):
 	reconcile_gocardless_payouts(full_transactions)
 	reconcile_stancer_payouts(full_transactions)
 
+	summary["proposals"] = dedupe_internal_transfer_proposals(summary["proposals"])  # @dokos
 	return summary  # @dokos
 
 
@@ -87,6 +92,12 @@ class AutoBankReconciliation:
 		self.matched_references = set()  # @dokos
 
 	def reconcile(self):
+		# @dokos: a transfer between two accounts of the company is never matched with third-party documents
+		is_internal_transfer, self.proposal = propose_internal_transfer(self.bank_transaction)
+		if is_internal_transfer:
+			self.skipped = not self.proposal
+			return False
+
 		# Reconcile by document name in references
 		self.reconciliation_by_id()
 
