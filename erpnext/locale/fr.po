@@ -89151,3 +89151,7 @@ msgstr "Erreur de mise à jour d'un abonnement"
 #: erpnext/accounts/doctype/payment_request/payment_request.py
 msgid "Customer gateway reference not saved"
 msgstr "Référence client de la passerelle non enregistrée"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py
+msgid "The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
+msgstr "La déduction de gain/perte de change de {0} a été supprimée car il n'y a pas d'écart de change."

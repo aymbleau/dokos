@@ -1,6 +1,7 @@
 # Copyright (c) 2015, Frappe Technologies Pvt. Ltd. and Contributors
 # See license.txt
 
+from unittest.mock import patch
 
 import frappe
 from frappe import qb
@@ -2328,6 +2329,25 @@ class TestPaymentEntry(ERPNextTestSuite):
 
 		self.assertFalse([d for d in pe.deductions if d.is_exchange_gain_loss])
 		self.assertEqual(flt(pe.difference_amount), -10)
+
+	def test_removed_exchange_gain_loss_row_shows_a_message(self):
+		"""@dokos #779: removing the exchange gain/loss row must not be silent."""
+		pi = make_purchase_invoice(rate=1000)
+		pe = get_payment_entry("Purchase Invoice", pi.name)
+		pe.append(
+			"deductions",
+			{"account": "_Test Exchange Gain/Loss - _TC", "amount": 0, "is_exchange_gain_loss": 1},
+		)
+
+		with patch("frappe.msgprint") as msgprint:
+			pe.set_exchange_gain_loss()
+		self.assertFalse([d for d in pe.deductions if d.is_exchange_gain_loss])
+		msgprint.assert_called_once()
+		self.assertIn("no exchange difference", msgprint.call_args.args[0])
+
+		with patch("frappe.msgprint") as msgprint:
+			pe.set_exchange_gain_loss()
+		msgprint.assert_not_called()
 
 	def test_company_currency_internal_transfer_keeps_fee_row(self):
 		"""@dokos #740: the company-currency guard only covers Pay/Receive. An internal transfer
