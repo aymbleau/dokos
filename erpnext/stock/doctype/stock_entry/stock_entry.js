@@ -1128,101 +1128,11 @@ frappe.ui.form.on("Stock Entry", {
 			});
 		}
 	},
-
-	set_fg_completed_qty(frm) {
-		let fg_completed_qty = 0;
-
-		frm.doc.items.forEach((item) => {
-			if (item.is_finished_item) {
-				fg_completed_qty += flt(item.transfer_qty + frm.doc.process_loss_qty);
-			}
-		});
-
-		frm.set_value("fg_completed_qty", fg_completed_qty);
-	},
-
-	get_items_from_warehouse: function (frm) {
-		// @dokos
-		let fields = [
-			{
-				label: "Warehouse",
-				fieldname: "warehouse",
-				fieldtype: "Link",
-				options: "Warehouse",
-				default:
-					frm.doc.purpose == "Material Receipt" ? frm.doc.to_warehouse : frm.doc.from_warehouse,
-				reqd: 1,
-				get_query: function () {
-					return {
-						filters: {
-							company: frm.doc.company,
-						},
-					};
-				},
-			},
-			{
-				label: "Item Code",
-				fieldname: "item_code",
-				fieldtype: "Link",
-				options: "Item",
-			},
-			{
-				label: __("Ignore Empty Stock"),
-				fieldname: "ignore_empty_stock",
-				fieldtype: "Check",
-				default: 1,
-			},
-		];
-
-		frappe.prompt(
-			fields,
-			function (data) {
-				frappe
-					.call({
-						method: "erpnext.stock.doctype.stock_reconciliation.stock_reconciliation.get_items_for_stock_entry", // @dokos: Stock Entry permissions
-						args: {
-							warehouse: data.warehouse,
-							posting_date: frm.doc.posting_date,
-							posting_time: frm.doc.posting_time,
-							company: frm.doc.company,
-							item_code: data.item_code,
-							ignore_empty_stock: data.ignore_empty_stock,
-						},
-					})
-					.then((r) => {
-						if (r.exc || !r.message || !r.message.length) return;
-
-						frm.clear_table("items");
-
-						r.message.forEach((row) => {
-							let item = frm.add_child("items", row);
-
-							item.qty = item.qty || 0;
-							item.valuation_rate = item.valuation_rate || 0;
-							item.conversion_factor = 1;
-							item.uom = item.stock_uom;
-							item.transfer_qty = item.qty || 0;
-						});
-						frm.refresh_field("items");
-						frm.set_value(
-							frm.doc.purpose == "Material Receipt" ? "to_warehouse" : "from_warehouse",
-							data.warehouse
-						);
-					});
-			},
-			__("Get Items"),
-			__("Update")
-		);
-	},
 });
 
 frappe.ui.form.on("Stock Entry Detail", {
 	items_add(frm, cdt, cdn) {
 		let item = frappe.get_doc(cdt, cdn);
-		if (item.is_finished_item) {
-			frm.events.set_fg_completed_qty(frm);
-		}
-
 		if (frm.doc.purpose === "Receive from Customer") {
 			const scio_row = frm.doc.items.find((row) => row.scio_detail);
 			if (scio_row) {
