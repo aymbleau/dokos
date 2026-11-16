@@ -1213,7 +1213,7 @@ class TestGetItemDetail(ERPNextTestSuite):
 			properties={"taxes": [{"item_tax_template": "_Test Account Excise Duty @ 10 - _TC"}]}
 		)
 		kwargs = {
-			"doc": {"company": "_Test Company"},
+			"doc": frappe.as_json({"doctype": "Sales Order", "company": "_Test Company"}),
 			"tax_category": "",
 			"item_codes": [[item.name, "row"]],
 			"item_tax_templates": {"row": "x"},
