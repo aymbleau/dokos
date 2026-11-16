@@ -62,6 +62,7 @@ Payment Entry: the cash leg of an Internal Transfer is never unreconciled (dokos
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
 Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
+Stock Entry: finished good bundles use the entry company and helpers stay in handlers -> HERE (TestDokosStockEntryBundleCompany)
 Stock Entry: preserve manufacture expense account and process-loss dispatch -> HERE (TestDokosStockEntryPort66780)
 Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
 Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
@@ -1427,6 +1428,7 @@ import textwrap
 import tomllib
 import types
 import typing
+import unittest
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16453,3 +16455,23 @@ class TestDokosPurchaseOrderDropShipPort(ERPNextTestSuite):
 			"test_remove_unlinked_item_from_mixed_po_does_not_crash",
 		):
 			self.assertTrue(callable(getattr(TestPurchaseOrder, name, None)), name)
+
+
+class TestDokosStockEntryBundleCompany(unittest.TestCase):
+	def test_finished_good_bundle_uses_stock_entry_company(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler import serial_batch
+
+		parent = types.SimpleNamespace(
+			company="Entry Company", posting_date="2026-01-01", posting_time="12:00"
+		)
+		child = types.SimpleNamespace(item_code="FG", warehouse="Warehouse")
+		with patch.object(serial_batch.frappe, "get_doc", side_effect=lambda values: values):
+			bundle = serial_batch._make_bundle_doc(parent, child, "Inward")
+		self.assertEqual(bundle["company"], parent.company)
+
+	def test_handler_helpers_are_not_copied_into_controller(self):
+		from erpnext.stock.doctype.stock_entry import stock_entry
+
+		for name in ("create_serial_and_batch_bundle", "get_available_materials", "validate_sample_quantity"):
+			with self.subTest(name=name):
+				self.assertFalse(hasattr(stock_entry, name), f"{name} belongs in the purpose handlers")
