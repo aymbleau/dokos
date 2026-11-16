@@ -33,11 +33,11 @@ class TestBankTransaction(ERPNextTestSuite):
 		# generate and use a uniq hash identifier for 'Bank Account' and it's linked GL 'Account' to avoid validation error
 		uniq_identifier = frappe.generate_hash(length=10)
 		gl_account = create_gl_account("_Test Bank " + uniq_identifier)
-		bank_account = create_bank_account(
+		self.bank_account = create_bank_account(
 			gl_account=gl_account, bank_account_name="Checking Account " + uniq_identifier
 		)
 
-		add_transactions(bank_account=bank_account)
+		add_transactions(bank_account=self.bank_account)
 		add_vouchers(gl_account=gl_account)
 
 	# This test checks if ERPNext is able to provide a linked payment for a bank transaction based on the amount of the bank transaction.
