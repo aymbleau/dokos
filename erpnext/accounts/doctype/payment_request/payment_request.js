@@ -119,37 +119,30 @@ frappe.ui.form.on("Payment Request", {
 				);
 			}
 
-			if (!frm.doc.transaction_reference && frm.doc.payment_gateway) {
-				frappe
-					.xcall(
-						"erpnext.accounts.doctype.payment_request.payment_request.check_if_immediate_payment_is_autorized",
-						{
-							payment_request: frm.doc.name,
+	if (
+		frm.doc.payment_request_type == "Outward" &&
+		["Initiated", "Partially Paid"].includes(frm.doc.status)
+	) {
+		frm.add_custom_button(
+			__("Create Payment Entry"),
+			function () {
+				frappe.call({
+					method: "erpnext.accounts.doctype.payment_request.payment_request.make_payment_entry",
+					args: { docname: frm.doc.name },
+					freeze: true,
+					callback: function (r) {
+						if (!r.exc) {
+							var doc = frappe.model.sync(r.message);
+							frappe.set_route("Form", r.message.doctype, r.message.name);
 						}
-					)
-					.then((r) => {
-						if (r) {
-							frm.trigger("process_payment_immediately");
-						}
-					});
-			}
-		}
-
-		if (frm.doc.docstatus === 1 && ["Requested", "Pending"].includes(frm.doc.status)) {
-			frm.add_custom_button(
-				__("Set as completed"),
-				function () {
-					frappe
-						.xcall(
-							"erpnext.accounts.doctype.payment_request.payment_request.make_status_as_completed",
-							{ name: frm.doc.name }
-						)
-						.then((r) => {
-							frm.reload_doc();
-						});
-				},
-				__("Actions")
-			);
+					},
+				});
+			},
+			null,
+			"primary"
+		);
+	}
+});
 
 			frm.add_custom_button(
 				__("Set as Paid"),
