@@ -117,8 +117,18 @@ class TestGetItemDetail(ERPNextTestSuite):
 		)
 		details = get_item_tax_info(item_codes=[[item.name, "row"]], **kwargs)
 		self.assertEqual(details["row"]["item_tax_template"], template)
+		# @dokos: item tax rates are a list of tax records, not an account-to-rate mapping.
 		self.assertEqual(
-			frappe.parse_json(details["row"]["item_tax_rate"]), {"_Test Account Excise Duty - _TC": 10}
+			frappe.parse_json(details["row"]["item_tax_rate"]),
+			[
+				{
+					"account": "_Test Account Excise Duty - _TC",
+					"rate": 10,
+					"add_deduct_tax": "Add",
+					"description": "",
+					"included_in_print_rate": 0,
+				}
+			],
 		)
 
 	def test_bin_details_for_selling_doctypes(self):
