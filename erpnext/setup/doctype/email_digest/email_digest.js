@@ -34,6 +34,12 @@ frappe.ui.form.on("Email Digest", {
 
 			// @dokos: replace the digest with an Automation Flow
 			frm.add_custom_button(__("Create Automation Flow"), () => make_digest_flow(frm));
+			frm.set_intro(
+				__(
+					"An Automation Flow can replace this digest: it can read any report or number card, summarise them with AI and email the result. Click Create Automation Flow to make one from this digest."
+				),
+				"blue"
+			);
 		}
 	},
 });
