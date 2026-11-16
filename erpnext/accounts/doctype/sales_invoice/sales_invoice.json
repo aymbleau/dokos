@@ -1385,6 +1385,7 @@
    "fieldname": "inter_company_invoice_reference",
    "fieldtype": "Link",
    "label": "Inter Company Invoice Reference",
+   "no_copy": 1,
    "options": "Purchase Invoice",
    "read_only": 1,
    "search_index": 1
@@ -2187,7 +2188,11 @@
    "link_fieldname": "consolidated_invoice"
   }
  ],
- "modified": "2026-11-12 12:00:00.000000",
+<<<<<<< HEAD
+ "modified": "2026-10-13 12:12:32.190935",
+=======
+ "modified": "2026-11-16 04:16:51.560603",
+>>>>>>> 3941f74 (fix(selling): don't copy the inter company reference to a duplicate)
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Sales Invoice",
