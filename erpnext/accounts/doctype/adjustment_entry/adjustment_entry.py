@@ -17,7 +17,7 @@ from erpnext.accounts.general_ledger import (
 	make_reverse_gl_entries,
 	validate_accounting_period,
 )
-from erpnext.accounts.utils import get_fiscal_years
+from erpnext.accounts.utils import get_account_currency, get_fiscal_years
 
 ENTRYTYPES = {"Deferred charges": "Purchase Invoice", "Deferred income": "Sales Invoice"}
 
@@ -124,6 +124,7 @@ class AdjustmentEntry(Document):
 
 	def _make_gl_entries(self):
 		from erpnext.accounts.general_ledger import make_gl_entries
+		from erpnext.controllers.accounts_controller import set_balance_in_account_currency
 
 		if self.total_posting_amount == 0:
 			return
@@ -179,6 +180,17 @@ class AdjustmentEntry(Document):
 						"accounting_journal": self.accounting_journal,
 					}
 				)
+			)
+
+		# @dokos: the ledger also holds the amounts in account currency. The General Ledger report and
+		# get_balance_on read them, so they must be set like on any other voucher.
+		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
+		precision = frappe.get_precision("GL Entry", "debit", currency=company_currency)
+		for gl_entry in gl_entries:
+			gl_entry.debit = flt(gl_entry.debit, precision)
+			gl_entry.credit = flt(gl_entry.credit, precision)
+			set_balance_in_account_currency(
+				gl_entry, get_account_currency(gl_entry.account), None, company_currency
 			)
 
 		if gl_entries:
