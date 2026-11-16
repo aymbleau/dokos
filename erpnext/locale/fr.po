@@ -100629,3 +100629,43 @@ msgstr "Référence client de la passerelle non enregistrée"
 #: erpnext/setup/doctype/email_digest/email_digest.js
 msgid "An Automation Flow can replace this digest: it can read any report or number card, summarise them with AI and email the result. Click Create Automation Flow to make one from this digest."
 msgstr "Un flux d'automatisation peut remplacer ce compte rendu : il peut lire n'importe quel rapport ou carte statistique, les résumer avec l'IA et envoyer le résultat par email. Cliquez sur Créer un flux d'automatisation pour en créer un à partir de ce compte rendu."
+
+#: erpnext/setup/doctype/email_digest/digest_flow.py
+msgid "Digest {0}"
+msgstr "Compte rendu {0}"
+
+#: erpnext/setup/doctype/email_digest/digest_flow.py
+msgid "This version of the framework has no Run Report automation action"
+msgstr "Cette version du framework n'a pas l'action d'automatisation Exécuter un rapport"
+
+#: erpnext/setup/doctype/email_digest/digest_flow.py
+msgid "Install Dokos AI to summarise the digest with AI"
+msgstr "Installez Dokos AI pour résumer le compte rendu avec l'IA"
+
+#: erpnext/setup/doctype/email_digest/digest_flow.py
+msgid "Enable at least one section of the digest that a flow can read"
+msgstr "Activez au moins une section du compte rendu qu'un flux peut lire"
+
+#: erpnext/setup/doctype/email_digest/digest_flow.py
+msgid "Add at least one enabled recipient to the digest"
+msgstr "Ajoutez au moins un destinataire actif au compte rendu"
+
+#: erpnext/setup/doctype/email_digest/digest_flow.py
+msgid "{0} digest of {1}"
+msgstr "Compte rendu ({0}) de {1}"
+
+#: erpnext/setup/doctype/email_digest/digest_flow.py
+msgid "Write the {0} activity digest of the company {1} for its managers. Start with the three most important facts, then one short section per data block. Compare amounts when it helps and point out what needs an action (late orders, unpaid invoices)."
+msgstr "Rédige le compte rendu d'activité {0} de la société {1} pour ses responsables. Commence par les trois faits les plus importants, puis une courte section par bloc de données. Compare les montants quand c'est utile et signale ce qui demande une action (commandes en retard, factures impayées)."
+
+#: erpnext/setup/doctype/email_digest/email_digest.js
+msgid "Create Automation Flow"
+msgstr "Créer un flux d'automatisation"
+
+#: erpnext/setup/doctype/email_digest/email_digest.js
+msgid "The flow reads the reports with the permissions of this user"
+msgstr "Le flux lit les rapports avec les permissions de cet utilisateur"
+
+#: erpnext/setup/doctype/email_digest/email_digest.js
+msgid "Summarise with AI"
+msgstr "Résumer avec l'IA"
