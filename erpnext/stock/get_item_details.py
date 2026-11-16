@@ -283,23 +283,22 @@ def _get_item_details(
 	if ctx.is_subcontracted:
 		out.bom = ctx.bom or get_default_bom(ctx.item_code)
 
-	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
-
-	# @dokos: honour a version explicitly picked on the row (any submitted version,
-	# not only the active one); otherwise prefill the item's active version so a
-	# freshly added bundle row defaults to it. Stale picks self-heal to the active
-	# version. The flag keeps the version field visible regardless of its value.
-	row_bundle = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
-	out.is_product_bundle = 1 if row_bundle else 0
-	out.product_bundle = row_bundle or None
-
-	# @dokos: merge the return value — get_supplier_cost is @frappe.whitelist, so its argument
-	# type-validation hands it a *copied* dict and in-place mutation would be lost here (#666).
-	# `out` carries no company of its own, so pass the transaction one explicitly: it selects
-	# the internal supplier the line must be valued with in a multi-company setup.
-	out.update(get_supplier_cost(out, company=ctx.company))
-	out.update(get_activity_cost_rate(out, ctx.company))  # @dokos
+<<<<<<< HEAD
 	get_gross_profit(out)
+=======
+	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
+
+	active_bundle = get_active_product_bundle(ctx.item_code)
+	# flag bundle rows so the version field stays visible regardless of its value
+	out.is_product_bundle = 1 if active_bundle else 0
+	if not active_bundle:
+		out.product_bundle = None
+	elif not ctx.get("product_bundle"):
+		# prefill the active version so a freshly added bundle row defaults to it
+		# (guarded so re-fetches never overwrite a version the user picked)
+		out.product_bundle = active_bundle
+
+>>>>>>> c194109 (fix(selling): drop the item details gross profit made before the row has a rate)
 	if ctx.doctype == "Material Request":
 		out.rate = ctx.rate or out.price_list_rate
 		out.amount = flt(ctx.qty) * flt(out.rate)
@@ -2292,69 +2291,7 @@ def _get_valuation_rate(item_code: str, company: str, warehouse: str | None = No
 		return {"valuation_rate": 0.0}
 
 
-# @dokos
-def get_activity_cost_rate(out: frappe._dict, company: str | None = None) -> dict:
-	"""Cost and overhead of one stock unit of a service item, from its activity type.
-
-	The hourly rate is the costing rate of the default Activity Cost (no employee) of the
-	item's activity type, else the costing rate of the Activity Type. The hourly overhead is
-	the overhead rate of the company. Both are converted from hours to the stock unit of the
-	item (e.g. x 7 for a "Day" of 7 working hours, see `get_hours_per_stock_unit`).
-	"""
-	no_rate = {"activity_cost_rate": 0.0, "overhead_rate": 0.0}
-	activity_type = frappe.get_cached_value("Item", out.get("item_code"), "activity_type")
-	if not activity_type:
-		return no_rate
-
-	hourly_rate = frappe.db.get_value(
-		"Activity Cost", {"activity_type": activity_type, "employee": ("is", "not set")}, "costing_rate"
-	) or frappe.get_cached_value("Activity Type", activity_type, "costing_rate")
-
-	hours_per_unit = get_hours_per_stock_unit(out.get("stock_uom"), company)
-	if not hours_per_unit:
-		if out.get("gross_profit_calculation_rule") == ACTIVITY_COST_RULE:
-			frappe.msgprint(
-				_(
-					"The cost of {0} cannot be calculated from its activity type: its stock unit {1} cannot be converted to hours."
-				).format(frappe.bold(out.get("item_code")), frappe.bold(out.get("stock_uom"))),
-				indicator="orange",
-				alert=True,
-			)
-		return no_rate
-
-	hourly_overhead = (
-		frappe.get_cached_value("Company", company, "overhead_rate_per_hour") if company else 0.0
-	)
-	return {
-		"activity_cost_rate": flt(hourly_rate) * hours_per_unit,
-		"overhead_rate": flt(hourly_overhead) * hours_per_unit,
-	}
-
-
-# @dokos
-def get_hours_per_stock_unit(stock_uom: str | None, company: str | None = None) -> float:
-	"""Hours in one stock unit, or 0 when the unit has no conversion to hours.
-
-	The working time units of the company come first (e.g. a "Day" of 7 working hours).
-	Other units use the UOM conversion factors, where a "Day" counts 24 hours.
-	"""
-	from erpnext.stock.doctype.item.item import get_uom_conv_factor
-
-	if not stock_uom:
-		return 0.0
-
-	if company:
-		working_hours = frappe.db.get_value(
-			"Working Time Unit",
-			{"parenttype": "Company", "parent": company, "uom": stock_uom},
-			"hours",
-		)
-		if working_hours:
-			return flt(working_hours)
-
-	return flt(get_uom_conv_factor(stock_uom, HOUR_UOM))
-
-
+<<<<<<< HEAD
 def get_gross_profit(out: ItemDetails):
 	gross_profit_calculation_rule = out.get("gross_profit_calculation_rule") or "Valuation Rate"  # @dokos
 	if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
@@ -2379,6 +2316,8 @@ def get_gross_profit(out: ItemDetails):
 	return out
 
 
+=======
+>>>>>>> c194109 (fix(selling): drop the item details gross profit made before the row has a rate)
 @frappe.whitelist()
 def get_serial_no(_args: Any, serial_nos: list | None = None, sales_order: str | None = None):
 	serial_nos = serial_nos or []
