@@ -1,11 +1,211 @@
 # Copyright (c) 2021, Dokos SAS and Contributors
 # See license.txt
 
-
-import unittest
-
 import frappe
+from frappe.utils import add_days, add_months, flt, today
+
+from erpnext.accounts.doctype.adjustment_entry.adjustment_entry import get_documents
+from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
+from erpnext.accounts.report.general_ledger.general_ledger import execute as general_ledger
+from erpnext.accounts.utils import get_balance_on
+from erpnext.tests.utils import ERPNextTestSuite
+
+COMPANY = "_Test Company"
+EXPENSE_ACCOUNT = "_Test Account Cost for Goods Sold - _TC"
 
 
-class TestAdjustmentEntry(unittest.TestCase):
-	pass
+class TestAdjustmentEntry(ERPNextTestSuite):
+	def setUp(self):
+		self.adjustment_account = get_prepaid_expenses_account()
+		self.posting_date = today()
+		self.reversal_date = add_days(self.posting_date, 1)
+
+	def make_adjustment_entry(self, do_not_save=False):
+		"""A purchase invoice of 1 200 for a one-year service, and its deferred charge at the posting date."""
+		invoice = make_purchase_invoice(
+			item_code="_Test Non Stock Item",
+			qty=1,
+			rate=1200,
+			posting_date=self.posting_date,
+			expense_account=EXPENSE_ACCOUNT,
+			do_not_save=True,
+		)
+		invoice.from_date = self.posting_date
+		invoice.to_date = add_days(add_months(self.posting_date, 12), -1)
+		invoice.insert()
+		invoice.submit()
+
+		documents = get_documents("Deferred charges", self.posting_date, COMPANY)
+		details = [d for d in documents["documents"] if d.document_name == invoice.name]
+		self.assertEqual(len(details), 1)
+
+		adjustment_entry = frappe.get_doc(
+			{
+				"doctype": "Adjustment Entry",
+				"entry_type": "Deferred charges",
+				"company": COMPANY,
+				"posting_date": self.posting_date,
+				"reversal_date": self.reversal_date,
+				"adjustment_account": self.adjustment_account,
+				"details": details,
+				"total_debit": details[0].debit,
+				"total_credit": details[0].credit,
+				"total_posting_amount": details[0].posting_amount,
+			}
+		)
+		if not do_not_save:
+			adjustment_entry.insert()
+			adjustment_entry.submit()
+
+		return adjustment_entry
+
+	def get_gl_entries(self, adjustment_entry, posting_date=None):
+		filters = {"voucher_type": "Adjustment Entry", "voucher_no": adjustment_entry.name, "is_cancelled": 0}
+		if posting_date:
+			filters["posting_date"] = posting_date
+
+		return frappe.get_all(
+			"GL Entry",
+			filters=filters,
+			fields=[
+				"account",
+				"debit",
+				"credit",
+				"debit_in_account_currency",
+				"credit_in_account_currency",
+				"account_currency",
+			],
+		)
+
+	def test_ledger_entries_hold_the_amounts_in_account_currency(self):
+		adjustment_entry = self.make_adjustment_entry()
+		amount = flt(adjustment_entry.total_posting_amount, 2)
+		self.assertGreater(amount, 0)
+
+		gl_entries = self.get_gl_entries(adjustment_entry, self.posting_date)
+		self.assertEqual(len(gl_entries), 2)
+		for gl_entry in gl_entries:
+			self.assertEqual(gl_entry.account_currency, "INR")
+			self.assertEqual(gl_entry.debit_in_account_currency, gl_entry.debit)
+			self.assertEqual(gl_entry.credit_in_account_currency, gl_entry.credit)
+
+		by_account = {gl_entry.account: gl_entry for gl_entry in gl_entries}
+		self.assertEqual(flt(by_account[self.adjustment_account].debit_in_account_currency, 2), amount)
+		self.assertEqual(flt(by_account[EXPENSE_ACCOUNT].credit_in_account_currency, 2), amount)
+
+	def test_general_ledger_and_account_balance_show_the_adjustment(self):
+		balance_before = get_balance_on(self.adjustment_account, self.posting_date)
+		adjustment_entry = self.make_adjustment_entry()
+		amount = flt(adjustment_entry.total_posting_amount, 2)
+
+		_columns, data = general_ledger(
+			frappe._dict(
+				{
+					"company": COMPANY,
+					"from_date": self.posting_date,
+					"to_date": self.posting_date,
+					"voucher_no": adjustment_entry.name,
+					"group_by": "",
+				}
+			)
+		)
+		rows = {row.get("account"): row for row in data if row.get("voucher_no") == adjustment_entry.name}
+		self.assertEqual(flt(rows[self.adjustment_account].get("debit"), 2), amount)
+		self.assertEqual(flt(rows[EXPENSE_ACCOUNT].get("credit"), 2), amount)
+
+		balance_after = get_balance_on(self.adjustment_account, self.posting_date)
+		self.assertEqual(flt(balance_after - balance_before, 2), amount)
+
+	def test_reversal_entries_hold_the_amounts_in_account_currency(self):
+		adjustment_entry = self.make_adjustment_entry()
+		amount = flt(adjustment_entry.total_posting_amount, 2)
+
+		adjustment_entry.reverse_gl_entries(self.reversal_date)
+
+		by_account = {
+			gl_entry.account: gl_entry
+			for gl_entry in self.get_gl_entries(adjustment_entry, self.reversal_date)
+		}
+		self.assertEqual(flt(by_account[self.adjustment_account].credit_in_account_currency, 2), amount)
+		self.assertEqual(flt(by_account[EXPENSE_ACCOUNT].debit_in_account_currency, 2), amount)
+
+	def test_patch_sets_the_amounts_of_existing_ledger_entries(self):
+		from erpnext.patches.dokos.v5_0.set_account_currency_amounts_on_adjustment_entries import execute
+
+		adjustment_entry = self.make_adjustment_entry()
+		adjustment_entry.reverse_gl_entries(self.reversal_date)
+		gl_entry = frappe.qb.DocType("GL Entry")
+		(
+			frappe.qb.update(gl_entry)
+			.set(gl_entry.debit_in_account_currency, 0)
+			.set(gl_entry.credit_in_account_currency, 0)
+			.where(gl_entry.voucher_no == adjustment_entry.name)
+		).run()
+
+		execute()
+
+		rows = self.get_gl_entries(adjustment_entry)
+		self.assertEqual(len(rows), 4)
+		for row in rows:
+			self.assertEqual(row.debit_in_account_currency, row.debit)
+			self.assertEqual(row.credit_in_account_currency, row.credit)
+
+	def test_lines_merged_on_the_adjustment_account_post_a_balanced_entry(self):
+		"""Two lines whose rounded amounts do not add up to the rounded total (102.78 + 205.56 and 308.33)."""
+		adjustment_entry = self.make_adjustment_entry(do_not_save=True)
+		detail = adjustment_entry.details[0]
+		detail.posting_amount = 102.777777
+		adjustment_entry.append(
+			"details",
+			{
+				"document_type": detail.document_type,
+				"document_name": detail.document_name,
+				"account": "Administrative Expenses - _TC",
+				"cost_center": detail.cost_center,
+				"debit": 200,
+				"credit": 0,
+				"posting_amount": 205.555555,
+			},
+		)
+		adjustment_entry.total_posting_amount = 308.333332
+		adjustment_entry.insert()
+		adjustment_entry.submit()
+
+		gl_entries = self.get_gl_entries(adjustment_entry, self.posting_date)
+		self.assertEqual(
+			flt(sum(gl_entry.debit for gl_entry in gl_entries), 2),
+			flt(sum(gl_entry.credit for gl_entry in gl_entries), 2),
+		)
+		for gl_entry in gl_entries:
+			self.assertEqual(gl_entry.debit_in_account_currency, gl_entry.debit)
+			self.assertEqual(gl_entry.credit_in_account_currency, gl_entry.credit)
+
+	def test_account_in_another_currency_is_refused(self):
+		"""The document has no exchange rate: it cannot post on an account held in a foreign currency."""
+		self.adjustment_account = get_prepaid_expenses_account("_Test Prepaid Expenses USD", "USD")
+		adjustment_entry = self.make_adjustment_entry(do_not_save=True)
+		adjustment_entry.insert()
+
+		self.assertRaises(frappe.ValidationError, adjustment_entry.submit)
+		self.assertFalse(self.get_gl_entries(adjustment_entry))
+
+
+def get_prepaid_expenses_account(account_name="_Test Prepaid Expenses", account_currency=None):
+	account = frappe.db.get_value("Account", {"account_name": account_name, "company": COMPANY})
+	if account:
+		return account
+
+	return (
+		frappe.get_doc(
+			{
+				"doctype": "Account",
+				"account_name": account_name,
+				"parent_account": "Current Assets - _TC",
+				"company": COMPANY,
+				"root_type": "Asset",
+				"account_currency": account_currency,
+			}
+		)
+		.insert()
+		.name
+	)
