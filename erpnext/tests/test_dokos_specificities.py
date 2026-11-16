@@ -119,7 +119,7 @@ Tax model (erpnext/controllers/taxes_and_totals.py)
 Tax model (item_tax_rate list[dict] consumers)
 - get_item_tax_map returns list[dict] with "account"                          -> HERE (TestDokosItemTaxRateModel)
 - get_default_taxes_and_charges prefers tax_category                          -> HERE (TestDokosItemTaxRateModel)
-- append_taxes_from_item_tax_template consumes the list                       -> HERE (TestDokosItemTaxRateModel)
+- append_taxes_from_item_tax_template consumes and resolves the list          -> HERE (TestDokosItemTaxRateModel)
 - add_taxes_from_tax_template consumes the list + NOT_APPLICABLE              -> HERE (TestDokosItemTaxRateModel)
 - add_taxes_from_item_template preserves per-row add_deduct_tax               -> HERE (TestDokosItemTaxRateModel)
 
@@ -1986,6 +1986,18 @@ class TestDokosItemTaxRateModel(ERPNextTestSuite):
 		added = [t for t in quotation.get("taxes") if t.account_head == vat]
 		self.assertTrue(added, "Dokos list[dict] item_tax_rate should add a tax row")
 		self.assertEqual(added[0].charge_type, "On Net Total")
+
+	def test_append_taxes_resolves_missing_item_tax_rate(self):
+		"""@dokos: the fork-only tax row path uses the internal tax-map function."""
+		vat = "_Test Account VAT - _TC"
+		template = _make_item_tax_template("_Test Dokos ITT", {vat: 10})
+		with _setting("add_taxes_from_item_tax_template", 1):
+			quotation = _quotation_with_item_tax_rate([])
+			quotation.items[0].item_tax_rate = None
+			quotation.items[0].item_tax_template = template
+			quotation.append_taxes_from_item_tax_template()
+
+		self.assertTrue(any(t.account_head == vat for t in quotation.taxes))
 
 	def test_add_taxes_from_tax_template_consumes_dokos_list(self):
 		"""@dokos: add_taxes_from_tax_template (child-item update path) consumes the

@@ -1643,7 +1643,7 @@ class AccountsController(TransactionBase):
 			item_tax_rate = item.get("item_tax_rate") or []
 			if not item_tax_rate and item.get("item_tax_template"):
 				item_tax_rate = (
-					get_item_tax_map(  # @dokos
+					_get_item_tax_map(  # @dokos: transaction calculations use the internal path
 						doc=self, tax_template=item.item_tax_template, as_json=True
 					)
 					or []
