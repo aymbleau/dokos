@@ -681,7 +681,8 @@ Manufacturing / CRM portal templates (PR #58273 "escape interpolated values" clo
 - crm_activities keeps its dokos layout (task/event history sections)      -> HERE (TestDokosCrmActivitiesTemplateEscaping)
 - crm_activities name (PR #58273) and subject (PR #58286) interpolations escaped via
   frappe.utils.escape_html                                                -> HERE (TestDokosCrmActivitiesTemplateEscaping)
-- crm_activities takes the PR #62639 date formats on the dokos layout (header <!-- @dokos -->)
+- crm_activities task layout and assignee avatars -> inline <!-- @dokos --> in public/js/templates/crm_activities.html
+- crm_activities takes the PR #62639 date formats on the dokos layout
 - crm_notes shows author + date once, one set of buttons (PR #56864 / PR #62639 clobbers)
                                                                           -> HERE (TestDokosCrmNotesTemplate)
 - POS returned-serial lookup case-folds serial_no (since PR #59049 via SerialBatchIdentity's
