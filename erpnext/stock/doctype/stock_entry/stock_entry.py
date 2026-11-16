@@ -359,6 +359,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 			if self.purpose == "Manufacture":
 				self.validate_outputs_of_manufacture()
 
+		self.validate_warehouse()
+		self.validate_warehouses_company()
+		self.validate_with_material_request()
+
 		# Disassembly rows are fully derived from the source manufacture entry / work order;
 		# verify the posted stock quantities have not been tampered with (raw-material minting).
 		# Must run after set_transfer_qty() so row.transfer_qty reflects qty * conversion_factor.
