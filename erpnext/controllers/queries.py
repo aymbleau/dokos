@@ -1111,7 +1111,7 @@ def get_doctypes_for_closing(
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def get_tax_template(doctype, txt, searchfield, start, page_len, filters):
+def get_tax_template(doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict):
 	item_code = filters.get("item_code")
 	item_group = filters.get("item_group")
 	if not isinstance(item_code, str) or not isinstance(item_group, str | None):
