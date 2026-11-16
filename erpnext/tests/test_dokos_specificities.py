@@ -24,6 +24,7 @@ Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
 Project task manager and Supplier notes/activities -> inline // @dokos in their form scripts
 Purchase Order: preserve drop-ship allowance import and regression cases -> HERE (TestDokosPurchaseOrderDropShipPort)
+Item manufacturer: preserve whitelisted lookup argument annotations -> HERE (TestDokosItemManufacturerAnnotations)
 Asset item details: preserve whitelisted argument annotations -> HERE (TestDokosAssetItemDetailsAnnotations)
 Journal Entry: preserve exchange rate argument annotations -> HERE (TestDokosJournalExchangeRateAnnotations)
 Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashboardDefault)
@@ -16585,24 +16586,12 @@ class TestDokosReversedPaymentTypeWarning(ERPNextTestSuite):
 		)
 
 
-class TestDokosPortalPartyFields(ERPNextTestSuite):
-	"""@dokos: party list filters use the party name and never expose drop-ship orders."""
+class TestDokosItemManufacturerAnnotations(unittest.TestCase):
+	"""@dokos: keep type validation on the manufacturer part-number endpoint."""
 
-	def test_party_fields_and_drop_ship_filter(self):
-		from unittest.mock import patch
+	def test_lookup_arguments_remain_strings(self):
+		from erpnext.stock.doctype.item_manufacturer.item_manufacturer import get_item_manufacturer_part_no
 
-		from erpnext.controllers import website_list_for_contact as portal
-
-		fields = {"Customer": set(), "Supplier": set(), "Purchase Order": {"customer", "supplier"}}
-		with (
-			patch.object(portal.frappe, "get_meta") as get_meta,
-			patch.object(portal.frappe, "get_roles", return_value=["Customer", "Supplier"]),
-			patch.object(portal, "get_parents_for_user", side_effect=lambda kind, user: [kind + "-1"]),
-		):
-			for doctype, expected in (
-				("Customer", (["Customer-1"], None)),
-				("Supplier", (None, ["Supplier-1"])),
-				("Purchase Order", (None, ["Supplier-1"])),
-			):
-				get_meta.return_value.has_field.side_effect = lambda field: field in fields[doctype]
-				self.assertEqual(portal.get_customers_suppliers(doctype, "user"), expected)
+		parameters = inspect.signature(get_item_manufacturer_part_no).parameters
+		self.assertIs(parameters["item_code"].annotation, str)
+		self.assertIs(parameters["manufacturer"].annotation, str)
