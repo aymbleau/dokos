@@ -96343,3 +96343,7 @@ msgstr "La transaction bancaire {0} n'est pas un virement entre deux comptes ban
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py
 msgid "The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
 msgstr "La déduction de gain/perte de change de {0} a été supprimée car il n'y a pas d'écart de change."
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py
+msgid "{0} was reconciled: the assignment is closed"
+msgstr "{0} a été rapprochée : l'affectation est clôturée"
