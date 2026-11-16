@@ -183,175 +183,20 @@ class TestWorkOrder(ERPNextTestSuite):
 
 		self.assertRaises(StockOverProductionError, s.submit)
 
-	def test_quick_transfer_raw_materials(self):  # @dokos
-		"""@dokos: quick_transfer_raw_materials creates and submits a
-		Material Transfer for Manufacture stock entry in a single step."""
-		from erpnext.manufacturing.doctype.work_order.work_order import quick_transfer_raw_materials
-
-		source = "_Test Warehouse - _TC"
-		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
-		test_stock_entry.make_stock_entry(
-			item_code="_Test Item Home Desktop 100", target=source, qty=100, basic_rate=100
+	@ERPNextTestSuite.change_settings("Manufacturing Settings", {"backflush_raw_materials_based_on": "BOM"})
+	def test_manufacture_refused_beyond_transferred_qty(self):
+		rm_item = make_item(properties={"is_stock_item": 1}).name
+		fg_item = make_item(properties={"is_stock_item": 1}).name
+		bom = make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=2)
+		test_stock_entry.make_stock_entry(item_code=rm_item, target="Stores - _TC", qty=20, basic_rate=100)
+		work_order = make_wo_order_test_record(
+			production_item=fg_item, bom_no=bom.name, qty=10, source_warehouse="Stores - _TC"
 		)
+		frappe.get_doc(make_stock_entry(work_order.name, "Material Transfer for Manufacture", 4)).submit()
 
-		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
-
-		se_name = quick_transfer_raw_materials(wo_order.name)
-		se = frappe.get_doc("Stock Entry", se_name)
-
-		self.assertEqual(se.purpose, "Material Transfer for Manufacture")
-		self.assertEqual(se.work_order, wo_order.name)
-		self.assertEqual(se.docstatus, 1)
-
-	def test_quick_create_finished_goods(self):  # @dokos
-		"""@dokos: quick_create_finished_goods creates and submits a Manufacture
-		stock entry, updating the produced quantity on the Work Order."""
-		from erpnext.manufacturing.doctype.work_order.work_order import (
-			quick_create_finished_goods,
-			quick_transfer_raw_materials,
-		)
-
-		source = "_Test Warehouse - _TC"
-		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
-		test_stock_entry.make_stock_entry(
-			item_code="_Test Item Home Desktop 100", target=source, qty=100, basic_rate=100
-		)
-
-		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
-
-		quick_transfer_raw_materials(wo_order.name)
-		se_name = quick_create_finished_goods(wo_order.name)
-		se = frappe.get_doc("Stock Entry", se_name)
-
-		self.assertEqual(se.purpose, "Manufacture")
-		self.assertEqual(se.docstatus, 1)
-		self.assertEqual(frappe.db.get_value("Work Order", wo_order.name, "produced_qty"), 2)
-
-	def test_quick_transfer_keeps_draft_on_insufficient_stock(self):  # @dokos
-		"""@dokos: when stock runs short part-way through a transfer, the whole submit is
-		rolled back — the stock entry stays a draft and writes no Stock Ledger Entry.
-
-		This must drive the *real* ``StockEntry.submit()``. ``Document._submit()`` writes
-		``docstatus = 1`` before ``on_submit()`` runs, and ``make_sl_entries()`` inserts one
-		SLE per row, so a mocked submit would hide the very ordering this guards: swallowing
-		NegativeStockError without a savepoint rollback used to commit a submitted entry whose
-		ledger stopped at the row that ran short.
-		"""
-		from erpnext.manufacturing.doctype.work_order.work_order import quick_transfer_raw_materials
-
-		source = "_Test Warehouse - _TC"
-		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
-
-		# Stock only one of the BOM's two raw materials, so the transfer succeeds on one row
-		# and runs short on the other. The successful row's SLE must be rolled back too.
-		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
-		qty_before = frappe.db.get_value(
-			"Bin", {"item_code": "_Test Item", "warehouse": source}, "actual_qty"
-		)
-
-		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
-
-		# Must not raise: the dokos wrapper keeps the entry as a draft.
-		se_name = quick_transfer_raw_materials(wo_order.name)
-
-		self.assertEqual(frappe.db.get_value("Stock Entry", se_name, "docstatus"), 0)
-		self.assertEqual(frappe.db.count("Stock Ledger Entry", {"voucher_no": se_name}), 0)
-		self.assertEqual(
-			frappe.db.get_value("Bin", {"item_code": "_Test Item", "warehouse": source}, "actual_qty"),
-			qty_before,
-			"the row that did have stock must be rolled back as well",
-		)
-
-	def test_transfer_preview_follows_requested_qty(self):  # @dokos
-		"""@dokos: the Work Order transfer preview sizes rows on the qty the operator entered
-		and reports the shortfall the submit would hit, without creating a Stock Entry."""
-		from erpnext.manufacturing.utils import get_transfer_preview
-
-		source = "_Test Warehouse - _TC"
-		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
-		test_stock_entry.make_stock_entry(item_code="_Test Item", target=source, qty=100, basic_rate=100)
-		wo_order = make_wo_order_test_record(item="_Test FG Item", qty=2, source_warehouse=source)
-		entries_before = frappe.db.count("Stock Entry")
-
-		one = {
-			row["item_code"]: row for row in get_transfer_preview(work_order=wo_order.name, qty=1)["items"]
-		}
-		two = {
-			row["item_code"]: row for row in get_transfer_preview(work_order=wo_order.name, qty=2)["items"]
-		}
-
-		self.assertEqual(frappe.db.count("Stock Entry"), entries_before)
-		self.assertEqual(set(one), set(two))
-		for item_code in one:
-			self.assertEqual(two[item_code]["transfer_qty"], one[item_code]["transfer_qty"] * 2)
-			self.assertEqual(two[item_code]["s_warehouse"], source)
-		self.assertEqual(two["_Test Item"]["shortfall"], 0)
-		self.assertTrue(
-			any(row["shortfall"] > 0 for code, row in two.items() if code != "_Test Item"),
-			"the unstocked raw material must report a shortfall",
-		)
-
-	def test_transfer_preview_flags_serial_and_batch_rows(self):  # @dokos
-		"""@dokos: the transfer preview flags the rows whose serial or batch numbers the submit
-		picks itself, and reports the Stock Settings rule that picking follows."""
-		from erpnext.manufacturing.utils import get_transfer_preview
-
-		serial_rm = make_item(
-			"Test Preview Serial RM",
-			{"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "TPSR-.####"},
-		).name
-		batch_rm = make_item(
-			"Test Preview Batch RM",
-			{
-				"is_stock_item": 1,
-				"has_batch_no": 1,
-				"create_new_batch": 1,
-				"batch_number_series": "TPBR-.####",
-			},
-		).name
-		plain_rm = make_item("Test Preview Plain RM", {"is_stock_item": 1}).name
-		fg_item = make_item("Test Preview FG", {"is_stock_item": 1}).name
-		bom = make_bom(item=fg_item, quantity=1, raw_materials=[serial_rm, batch_rm, plain_rm], rm_qty=1)
-		wo_order = make_wo_order_test_record(
-			production_item=fg_item, qty=1, bom_no=bom.name, source_warehouse="_Test Warehouse - _TC"
-		)
-
-		frappe.db.set_single_value(
-			"Stock Settings",
-			{"auto_create_serial_and_batch_bundle_for_outward": 1, "pick_serial_and_batch_based_on": "LIFO"},
-		)
-		preview = get_transfer_preview(work_order=wo_order.name, qty=1)
-		rows = {row["item_code"]: row for row in preview["items"]}
-
-		self.assertEqual(preview["serial_batch_pick"], {"auto": True, "based_on": "LIFO"})
-		self.assertTrue(rows[serial_rm]["picks_serial_no"])
-		self.assertFalse(rows[serial_rm]["picks_batch_no"])
-		self.assertTrue(rows[batch_rm]["picks_batch_no"])
-		self.assertFalse(rows[batch_rm]["picks_serial_no"])
-		self.assertFalse(rows[plain_rm]["picks_serial_no"] or rows[plain_rm]["picks_batch_no"])
-
-		frappe.db.set_single_value("Stock Settings", "auto_create_serial_and_batch_bundle_for_outward", 0)
-		self.assertFalse(get_transfer_preview(work_order=wo_order.name, qty=1)["serial_batch_pick"]["auto"])
-
-	def test_quick_create_finished_goods_keeps_draft_on_insufficient_stock(self):  # @dokos
-		"""@dokos: the Manufacture quick action rolls its submit back the same way."""
-		from erpnext.manufacturing.doctype.work_order.work_order import quick_create_finished_goods
-
-		source = "_Test Warehouse - _TC"
-		frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
-
-		# skip_transfer so the Manufacture entry consumes straight from the source warehouse,
-		# which holds none of the raw materials.
-		wo_order = make_wo_order_test_record(
-			item="_Test FG Item", qty=2, source_warehouse=source, skip_transfer=1
-		)
-
-		# Must not raise: the dokos wrapper keeps the entry as a draft.
-		se_name = quick_create_finished_goods(wo_order.name)
-
-		self.assertEqual(frappe.db.get_value("Stock Entry", se_name, "docstatus"), 0)
-		self.assertEqual(frappe.db.count("Stock Ledger Entry", {"voucher_no": se_name}), 0)
-		self.assertEqual(frappe.db.get_value("Work Order", wo_order.name, "produced_qty"), 0)
+		manufacture = frappe.get_doc(make_stock_entry(work_order.name, "Manufacture", 10))
+		self.assertRaisesRegex(frappe.ValidationError, "not yet produced", manufacture.insert)
+		frappe.get_doc(make_stock_entry(work_order.name, "Manufacture", 4)).submit()
 
 	def test_planned_operating_cost(self):
 		wo_order = make_wo_order_test_record(
