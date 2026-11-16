@@ -14,6 +14,7 @@ PLAIN_NUMBER_PATTERN = re.compile(r"^-?\d+(\.\d+)?$")
 # Tokens accepted by safe-expr-eval on the frontend (must stay in sync).
 ALLOWED_FORMULA_TOKEN = re.compile(r"\s+|transaction_amount|\d+(?:\.\d+)?|[+\-*/%^()]")
 PYTHON_ONLY_OPERATORS = ("**", "//")
+AUTO_ENTRY_SAVEPOINT = "bank_transaction_rule_entry"  # @dokos
 
 
 def _is_expr_eval_formula(formula: str) -> bool:
@@ -71,6 +72,7 @@ class BankTransactionRule(Document):
 
 		account: DF.Link | None
 		accounts: DF.Table[BankTransactionRuleAccounts]
+		auto_reconcile: DF.Check  # @dokos
 		bank_entry_type: DF.Literal["Single Account", "Multiple Accounts"]
 		classify_as: DF.Literal["Bank Entry", "Payment Entry", "Transfer"]
 		company: DF.Link
@@ -146,6 +148,16 @@ class BankTransactionRule(Document):
 							validate_amount_formula(account.debit)
 						if account.credit:
 							validate_amount_formula(account.credit)
+
+		# @dokos: the automatic Bank Entry has one counterpart account
+		if self.get("auto_reconcile") and (
+			self.classify_as != "Bank Entry"
+			or self.bank_entry_type == "Multiple Accounts"
+			or not self.account
+		):
+			frappe.throw(
+				_("Automatic creation and reconciliation needs a Bank Entry rule with a single account.")
+			)
 
 		# Validate regex
 		for rule in self.description_rules:
@@ -379,6 +391,35 @@ def _run_rule_evaluation(force_evaluate=False):
 
 			reallocate(transaction.name)
 			_advance_recurring_pattern(matched_rule, transaction.date)
+			_create_bank_entry_and_reconcile(matched_rule, transaction)
+
+
+def _create_bank_entry_and_reconcile(rule, transaction) -> bool:
+	"""@dokos: a rule flagged "Create and reconcile automatically" books the Bank Entry itself.
+
+	A failure only leaves the transaction unreconciled (with its matched rule) for manual handling.
+	"""
+	if not (rule.get("auto_reconcile") and rule.classify_as == "Bank Entry" and rule.account):
+		return False
+
+	from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import (
+		create_bulk_bank_entry_and_reconcile,
+	)
+
+	frappe.db.savepoint(AUTO_ENTRY_SAVEPOINT)
+	try:
+		create_bulk_bank_entry_and_reconcile([transaction.name], rule.account)
+	except Exception:
+		frappe.db.rollback(save_point=AUTO_ENTRY_SAVEPOINT)
+		frappe.log_error(
+			title=_("Bank Transaction Rule {0}: automatic reconciliation failed").format(rule.name),
+			message=frappe.get_traceback(),
+			reference_doctype="Bank Transaction",
+			reference_name=transaction.name,
+		)
+		return False
+
+	return True
 
 
 def _advance_recurring_pattern(rule, matched_on):

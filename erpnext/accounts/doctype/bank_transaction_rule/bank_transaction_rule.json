@@ -20,6 +20,7 @@
   "classify_as",
   "account",
   "bank_entry_type",
+  "auto_reconcile",
   "column_break_jdyr",
   "party_type",
   "party",
@@ -142,6 +143,14 @@
    "options": "Single Account\nMultiple Accounts"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.classify_as==\"Bank Entry\" && doc.bank_entry_type!=\"Multiple Accounts\"",
+   "description": "When the rule matches an unreconciled transaction, create the Bank Entry on the account above and reconcile the transaction with it.",
+   "fieldname": "auto_reconcile",
+   "fieldtype": "Check",
+   "label": "Create and reconcile automatically"
+  },
+  {
    "fieldname": "section_break_zdro",
    "fieldtype": "Section Break"
   },
@@ -238,7 +247,7 @@
  "icon": "zap",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-06 10:00:00.000000",
+ "modified": "2026-11-16 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction Rule",
