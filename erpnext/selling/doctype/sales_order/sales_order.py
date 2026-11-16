@@ -2276,9 +2276,7 @@ def make_purchase_order(
 	def filter_items(item, supplier):
 		if (
 			qty_to_order[item.name] > 0
-			and not is_product_bundle(
-				item.item_code, product_bundle_name=item.get("product_bundle_name")
-			)  # @dokos
+			and not is_product_bundle(item.item_code)
 			and item.name in items_to_map
 			and items_to_map[item.name] == supplier
 		):

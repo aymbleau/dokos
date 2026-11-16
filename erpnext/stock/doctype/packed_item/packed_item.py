@@ -113,9 +113,9 @@ def make_packing_list(doc, order_packed_items=None):
 			bundle: "ProductBundle" = frappe.get_cached_doc("Product Bundle", product_bundle_name)  # type: ignore
 			order_row = item_row.name if doc.doctype == "Sales Order" else get_order_row(doc, item_row)
 			so_packed_items = list(order_packed_items.get(order_row, []))
-			# @dokos: each row can select a different bundle for the same item, so pack the
-			# components of the row's bundle, not those of the item's first active bundle.
-			component_rows = get_component_order_rows(doc, item_row.item_code, bundle.items, so_packed_items)
+			component_rows = get_component_order_rows(
+				doc, item_row.item_code, get_product_bundle_items(item_row.item_code), so_packed_items
+			)
 			return_qty = get_return_qty(doc, item_row, component_rows, returned_packed_qty)
 			for bundle_item, so_packed_item in component_rows:
 				item_data = get_packed_item_details(bundle_item.item_code, doc.company)
@@ -144,7 +144,7 @@ def make_packing_list(doc, order_packed_items=None):
 					if location:
 						update_packed_item_with_pick_list_info(item_row, pi_row, location)
 
-					if bundle.editable_bundle_item_rates:  # @dokos: per-bundle setting, not Selling Settings
+					if set_price_from_children:  # create/update bundle item wise price dict
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
@@ -194,10 +194,8 @@ def get_indexed_packed_items_table(doc):
 	need exactly these rows, e.g. no item row was removed after mapping. Rows made from a
 	Sales Order are matched by that order's packed row instead.
 	"""
-	from collections import defaultdict
-
 	link_field = get_packed_item_link_field(doc)
-	indexed_table = defaultdict(list)  # @dokos
+	indexed_table = {}
 	for packed_item in doc.get("packed_items"):
 		parent_row = None if doc.is_new() else packed_item.parent_detail_docname
 		if doc.is_new() and packed_item.get(link_field):
