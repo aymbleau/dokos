@@ -450,7 +450,13 @@ def update_stock(ctx, out, doc=None, has_locked_rate=False):
 				out.update({"batch_no": batch_no, "actual_batch_qty": out.stock_qty})
 				if not has_locked_rate:
 					rate = _get_batch_based_item_price(
-						{"price_list": doc.get("selling_price_list"), "uom": out.uom, "batch_no": batch_no},
+						{
+							"price_list": doc.get("selling_price_list")
+							if doc
+							else ctx.get("selling_price_list"),
+							"uom": out.uom,
+							"batch_no": batch_no,
+						},
 						out.item_code,
 					)
 					if rate:
@@ -477,7 +483,8 @@ def set_serial_nos_for_outward(ctx, out, kwargs, doc):
 	if out.has_batch_no and batch_no:
 		kwargs["batches"] = [batch_no]
 
-	kwargs["ignore_serial_nos"] = [*(kwargs.get("ignore_serial_nos") or []), *get_used_serial_nos(doc)]
+	used_serial_nos = get_used_serial_nos(doc) if doc else []
+	kwargs["ignore_serial_nos"] = [*(kwargs.get("ignore_serial_nos") or []), *used_serial_nos]
 	serial_nos = get_serial_nos_for_outward(kwargs)
 	out["serial_no"] = "\n".join(serial_nos[: cint(out.stock_qty)])
 
@@ -583,7 +590,9 @@ def update_bin_details(ctx: ItemDetailsCtx, out: ItemDetails, doc):
 	if ctx.doctype == "Material Request" and ctx.material_request_type == "Material Transfer":
 		# Source Warehouse ignores user permissions, so hide only the stock of one the user cannot see
 		is_permitted = erpnext._is_within_user_permissions("Warehouse", ctx.from_warehouse)
-		out.update(_get_bin_details(ctx.item_code, ctx.from_warehouse if is_permitted else None))  # @dokos: see _get_bin_details
+		out.update(
+			_get_bin_details(ctx.item_code, ctx.from_warehouse if is_permitted else None)
+		)  # @dokos: see _get_bin_details
 
 	elif out.get("warehouse"):
 		bin_details = _get_bin_details(  # @dokos: see _get_bin_details
