@@ -9418,6 +9418,10 @@ msgid "Proposed reconciliations ({0})"
 msgstr "Rapprochements proposés ({0})"
 
 #: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "The reference also appears in other unreconciled bank transactions ({0}). Check that this is the right one before reconciling."
+msgstr "La référence apparaît aussi dans d'autres transactions bancaires non rapprochées ({0}). Vérifiez qu'il s'agit de la bonne avant de rapprocher."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
 msgid "These bank transactions quote invoices of several parties. Each checked party gets its own payment, starting with the oldest due date. Nothing is saved before validation."
 msgstr "Ces transactions bancaires citent des factures de plusieurs tiers. Chaque tiers coché reçoit son propre paiement, en commençant par l'échéance la plus ancienne. Rien n'est enregistré avant validation."
 

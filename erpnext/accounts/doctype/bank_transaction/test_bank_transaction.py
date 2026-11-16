@@ -366,6 +366,64 @@ class TestBankTransaction(ERPNextTestSuite):
 		self.assertEqual(summary, {"reconciled": 1, "skipped": 1, "proposals": []})
 		self.assertEqual(len(frappe.message_log), message_count)
 
+	def test_get_competing_transactions_counts_other_unreconciled_lines(self):
+		# @dokos: the reference of an invoice may also be quoted by a transfer between two accounts
+		from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import (
+			get_competing_transactions,
+		)
+
+		reference = "AMBIG-" + frappe.generate_hash(length=8).upper()
+		customer_line = add_transaction(self.bank_account, f"Payment {reference}", "2026-02-04", deposit=100)
+		transfer = add_transaction(
+			self.bank_account, f"Transfer to savings {reference.lower()}", "2026-02-04", deposit=100
+		)
+		add_transaction(self.bank_account, "Unrelated line", "2026-02-04", deposit=100)
+
+		self.assertEqual(
+			get_competing_transactions(frappe._dict(name=customer_line.name), [reference]),
+			[transfer.name],
+		)
+		self.assertEqual(get_competing_transactions(frappe._dict(name=customer_line.name), []), [])
+		self.assertEqual(
+			get_competing_transactions(frappe._dict(name=customer_line.name), ["NO-SUCH-REFERENCE"]), []
+		)
+
+	def test_auto_reconcile_refuses_an_ambiguous_reference(self):
+		# @dokos: a reference fitting several transactions becomes a proposal, never a reconciliation
+		from unittest.mock import patch
+
+		from erpnext.accounts.doctype.bank_transaction.auto_reconciliation import (
+			AutoBankReconciliation,
+		)
+
+		invoice = {"doctype": "Sales Invoice", "name": "SINV-X", "customer": "C1", "outstanding_amount": 100}
+		transaction = frappe._dict(
+			name="BT-X", bank_account=None, amount=100, unallocated_amount=100, description="SINV-X"
+		)
+
+		def match(reconciler):
+			reconciler.documents = [invoice]
+			reconciler.matched_references = {"SINV-X"}
+
+		for competing, expected in ((["BT-Y"], False), ([], True)):
+			with (
+				patch.object(AutoBankReconciliation, "reconciliation_by_id", match),
+				patch.object(AutoBankReconciliation, "purchase_invoices_reconciliation"),
+				patch("frappe.get_cached_value", return_value=None),
+				patch(
+					"erpnext.accounts.doctype.bank_transaction.auto_reconciliation.get_competing_transactions",
+					return_value=competing,
+				),
+				patch(
+					"erpnext.accounts.doctype.bank_transaction.auto_reconciliation.BankReconciliation"
+				) as reconciliation,
+			):
+				reconciler = AutoBankReconciliation(transaction)
+				self.assertEqual(reconciler.reconcile(), expected)
+				self.assertEqual(reconciliation.return_value.reconcile.called, expected)
+				if not expected:
+					self.assertEqual(reconciler.proposal["ambiguous_with"], competing)
+
 	def test_get_balance_date_resolves_filter_operators(self):
 		# The balance dashboard reports a closing balance *as on* a single date, but the list
 		# view `date` filter may be a period token, a range or a plain date. Each must resolve
