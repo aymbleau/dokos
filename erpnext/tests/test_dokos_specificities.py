@@ -433,6 +433,7 @@ Other
   not the client-sent order_type) still submits its request and supersedes the open one, now
   that upstream checks submit/cancel rights; the dokos set_as_paid(reference_no) stays whitelisted and
   on_payment_authorized books a payment once                         -> HERE (TestDokosPort63290)
+- Party account API forwards an explicit tax category and checks account permission -> HERE (TestDokosPort64260)
 - #64260 port (dokos!14843, -Xtheirs): find_party_account keeps the tax_category lookup,
   check_account_permission keeps the ignore_account_permission/ignore_permissions escape,
   get_portal_payment_args keeps return_doc (webshop checkout) and loyalty_points
@@ -15171,6 +15172,19 @@ class TestDokosPort64260(ERPNextTestSuite):
 				"TAX-CAT-ACC",
 			)
 		from_tax_category.assert_any_call("Customer", "_Test Company", "TC-1")
+
+	def test_party_account_api_forwards_tax_category(self):
+		from erpnext.accounts import party
+
+		with (
+			patch.object(party, "find_party_account", return_value="TAX-CAT-ACC") as find_account,
+			patch.object(party, "check_account_permission") as check_permission,
+		):
+			account = party.get_party_account("Customer", "CUST-1", "Company", tax_category="TC-1")
+
+		self.assertEqual(account, "TAX-CAT-ACC")
+		find_account.assert_called_once_with("Customer", "CUST-1", "Company", "TC-1")
+		check_permission.assert_called_once_with("TAX-CAT-ACC")
 
 	def test_account_permission_honours_privileged_flags(self):
 		# gateway webhooks confirm payments as Guest with ignore_account_permission set
