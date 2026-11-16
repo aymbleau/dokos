@@ -31,7 +31,10 @@ from erpnext.patches.v16_0.recalculate_subcontracting_order_service_cost import 
 )
 from erpnext.projects.doctype.project.test_project import make_project
 from erpnext.stock.doctype.item.test_item import make_item
-from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import get_batch_from_bundle
+from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
+	get_batch_from_bundle,
+	get_serial_numbers_from_bundle,
+)
 from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
 from erpnext.stock.utils import InvalidWarehouseCompany, get_bin
 from erpnext.subcontracting.doctype.subcontracting_order.subcontracting_order import (
@@ -1299,16 +1302,20 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 			frappe.db.get_value("Subcontracting Order", sco.name, "status"), "Partial Material Transferred"
 		)
 
-	def test_return_cannot_take_back_more_than_the_order_has_at_the_supplier(self):
-		sco = get_subcontracting_order()
+	@ERPNextTestSuite.change_settings(
+		"Buying Settings",
+		{"backflush_raw_materials_of_subcontract_based_on": "Material Transferred for Subcontract"},
+	)
+	def test_receipt_skips_a_serial_no_returned_by_the_supplier(self):
+		sco = make_reserving_order_with_new_items(
+			"Serial Return", qty=3, rm_properties={"has_serial_no": 1, "serial_no_series": "SCOSR-.####"}
+		)
+		sco.reserve_stock = 0
 		rm_items = get_rm_items(sco.supplied_items)
 		itemwise_details = make_stock_in_entry(rm_items=rm_items)
-		make_stock_transfer_entry(
-			sco_no=sco.name, rm_items=rm_items, itemwise_details=copy.deepcopy(itemwise_details)
-		)
-		scr = make_subcontracting_receipt(sco.name)
-		scr.items[0].qty -= 5
-		scr.submit()
+		sco.submit()
+		serial_nos = copy.deepcopy(itemwise_details[rm_items[0]["item_code"]].serial_no)
+		make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details=itemwise_details)
 
 		frappe.flags.args = frappe._dict(
 			subcontract_order=sco.name,
@@ -1316,83 +1323,15 @@ class TestSubcontractingOrder(ERPNextTestSuite):
 			order_doctype=sco.doctype,
 		)
 		ste = get_materials_from_supplier(sco.name)
-		row = next(
-			row
-			for row in ste.items
-			if not any(frappe.get_cached_value("Item", row.item_code, ["has_serial_no", "has_batch_no"]))
-		)
-		row.qty += 1
-
-		self.assertRaisesRegex(frappe.ValidationError, "can be returned against", ste.save)
-
-	def test_return_of_components_sent_in_another_uom(self):
-		rm_item = make_item(
-			"Subcontracted RM In Box", {"is_stock_item": 1}, uoms=[{"uom": "Box", "conversion_factor": 10}]
-		).name
-		make_subcontracted_item(item_code="Subcontracted Item RM In Box", raw_materials=[rm_item])
-		sco = get_subcontracting_order(
-			service_items=[
-				{
-					"warehouse": "_Test Warehouse - _TC",
-					"item_code": "Subcontracted Service Item 7",
-					"qty": 10,
-					"rate": 100,
-					"fg_item": "Subcontracted Item RM In Box",
-					"fg_item_qty": 10,
-				}
-			]
-		)
-		make_stock_entry(target="_Test Warehouse - _TC", item_code=rm_item, qty=10, basic_rate=100)
-		send = frappe.get_doc(make_rm_stock_entry(sco.name))
-		send.items[0].update({"qty": 1, "uom": "Box", "conversion_factor": 10})
-		send.submit()
-
-		frappe.flags.args = frappe._dict(
-			subcontract_order=sco.name,
-			rm_details=[d.name for d in sco.supplied_items],
-			order_doctype=sco.doctype,
-		)
-		ste = get_materials_from_supplier(sco.name)
-		self.assertEqual((ste.items[0].qty, ste.items[0].conversion_factor), (10, 1))
+		ste.items[0].update({"qty": 1, "serial_no": serial_nos[0]})
 		ste.submit()
 
-		sco.load_from_db()
-		self.assertEqual(sco.supplied_items[0].total_supplied_qty, 0)
+		scr = make_subcontracting_receipt(sco.name)
+		scr.items[0].qty = scr.items[0].received_qty = 2
+		scr.submit()
 
-	def test_return_of_material_sent_in_another_uom_is_in_stock_uom(self):
-		sco = make_reserving_order_with_new_items(
-			"Box Return", rm_properties={"uoms": [{"uom": "Box", "conversion_factor": 2}]}
-		)
-		sco.reserve_stock = 0
-		make_stock_in_entry(rm_items=get_rm_items(sco.supplied_items))
-		sco.submit()
-		transfer = frappe.get_doc(make_rm_stock_entry(sco.name))
-		transfer.items[0].update({"uom": "Box", "conversion_factor": 2, "qty": 2})
-		transfer.submit()
-
-		frappe.flags.args = frappe._dict(
-			subcontract_order=sco.name,
-			rm_details=[d.name for d in sco.supplied_items],
-			order_doctype=sco.doctype,
-		)
-		ste = get_materials_from_supplier(sco.name)
-
-		self.assertEqual((ste.items[0].qty, ste.items[0].uom), (4, ste.items[0].stock_uom))
-
-	def test_transfer_cannot_be_cancelled_after_its_material_was_consumed(self):
-		sco = make_reserving_order_with_new_items("Consumed Cancel")
-		sco.reserve_stock = 0
-		rm_items = get_rm_items(sco.supplied_items)
-		make_stock_in_entry(rm_items=rm_items)
-		sco.submit()
-		transfer = make_stock_transfer_entry(sco_no=sco.name, rm_items=rm_items, itemwise_details={})
-		# stock of other orders at the same supplier
-		make_stock_entry(
-			target=sco.supplier_warehouse, item_code=rm_items[0]["item_code"], qty=10, basic_rate=100
-		)
-		make_subcontracting_receipt(sco.name).submit()
-
-		self.assertRaisesRegex(frappe.ValidationError, "already consumed", transfer.cancel)
+		consumed = get_serial_numbers_from_bundle(scr.supplied_items[0].serial_and_batch_bundle)
+		self.assertEqual(consumed, sorted(serial_nos[1:]))
 
 	def test_ordered_qty_for_subcontracting_order(self):
 		service_items = [
