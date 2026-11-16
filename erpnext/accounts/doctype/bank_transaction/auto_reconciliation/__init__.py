@@ -15,7 +15,9 @@ from erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation import
 	PROPOSE,
 	RECONCILE,
 	build_multi_party_proposal,
+	get_competing_transactions,
 	get_reconciliation_mode,
+	uses_invoice_path,
 )
 
 AUTO_RECONCILIATION_SAVEPOINT = "auto_bank_reconciliation"  # @dokos
@@ -74,6 +76,7 @@ class AutoBankReconciliation:
 		self.documents = []
 		self.skipped = False  # @dokos
 		self.proposal = None  # @dokos
+		self.matched_references = set()  # @dokos
 
 	def reconcile(self):
 		# Reconcile by document name in references
@@ -98,14 +101,29 @@ class AutoBankReconciliation:
 			self.skipped = True
 			return False
 
+		# @dokos: a reference that fits another unreconciled bank transaction is never reconciled blindly
+		competing = get_competing_transactions(self.bank_transaction, list(self.matched_references))
+		if competing:
+			self.propose_ambiguous_match(documents, competing)
+			return False
+
 		BankReconciliation([self.bank_transaction], documents).reconcile()
 		return True
+
+	def propose_ambiguous_match(self, documents, competing):  # @dokos
+		"""Leave the choice to the user: invoices become a proposal, other documents stay manual."""
+		if uses_invoice_path(documents):
+			self.proposal = build_multi_party_proposal(self.bank_transaction, documents)
+			self.proposal["ambiguous_with"] = competing
+		else:
+			self.skipped = True
 
 	def reconciliation_by_id(self):
 		matching_names = set()
 		series = frappe.qb.DocType("Series")
 		references = [x for x in frappe.qb.from_(series).select(series.name).run(pluck=True) if x]
 		self.check_transaction_references(references, matching_names)
+		self.matched_references |= matching_names  # @dokos
 		if matching_names:
 			self.get_corresponding_documents(matching_names)
 
@@ -117,6 +135,7 @@ class AutoBankReconciliation:
 			pluck="bill_no",
 		)
 		self.check_transaction_references(references, matching_bill_no)
+		self.matched_references |= matching_bill_no  # @dokos
 		if matching_bill_no:
 			matching_names = [{"bill_no": bill_no} for bill_no in matching_bill_no]
 			self.get_corresponding_documents(matching_names)

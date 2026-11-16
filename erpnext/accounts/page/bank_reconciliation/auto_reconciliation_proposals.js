@@ -12,7 +12,7 @@ export function show_auto_reconciliation_proposals(proposals, on_done) {
 	if (!proposals?.length) return;
 
 	const selection = proposals.map((proposal) => ({
-		checked: true,
+		checked: !proposal.ambiguous_with?.length, // @dokos: an ambiguous match is never pre-selected
 		groups: proposal.groups.map(() => true),
 	}));
 
@@ -151,6 +151,14 @@ function render_proposal(proposal, index, selection) {
 				${amount > 0 ? "+" : "−"}${money(Math.abs(amount))}
 			</span>
 		</div>
+		${
+			proposal.ambiguous_with?.length
+				? `<p class="dk-muted">${__(
+						"The reference also appears in other unreconciled bank transactions ({0}). Check that this is the right one before reconciling.", // @dokos
+						[proposal.ambiguous_with.map((name) => frappe.utils.escape_html(name)).join(", ")]
+				  )}</p>`
+				: ""
+		}
 		<table class="dk-table rec-proposals__table">
 			<thead>
 				<tr>

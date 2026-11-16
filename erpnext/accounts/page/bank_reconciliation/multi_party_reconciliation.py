@@ -12,6 +12,7 @@ from typing import Any
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Coalesce, Lower
 from frappe.utils import flt, getdate
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import (
@@ -24,6 +25,38 @@ from erpnext.accounts.page.bank_reconciliation.bank_transaction_match import PAR
 RECONCILE = "reconcile"
 PROPOSE = "propose"
 SKIP = "skip"
+
+
+def get_competing_transactions(bank_transaction: dict[str, Any], references: list[str]) -> list[str]:
+	"""Other unreconciled bank transactions (any bank account) quoting one of the matched references.
+
+	@dokos: a reference found in the bank text may fit several lines (e.g. an invoice number quoted by
+	a customer payment and by a transfer between two accounts of the company). Queried from the database,
+	not only from the current batch.
+	"""
+	references = [reference for reference in set(references or []) if reference]
+	if not references:
+		return []
+
+	transaction = frappe.qb.DocType("Bank Transaction")
+	quoted = None
+	for reference in references:
+		pattern = f"%{reference.lower()}%"
+		condition = Lower(Coalesce(transaction.reference_number, "")).like(pattern) | Lower(
+			Coalesce(transaction.description, "")
+		).like(pattern)
+		quoted = condition if quoted is None else quoted | condition
+
+	query = (
+		frappe.qb.from_(transaction)
+		.select(transaction.name)
+		.where(transaction.docstatus == 1)
+		.where(transaction.status == "Unreconciled")
+		.where(quoted)
+	)
+	if bank_transaction.get("name"):
+		query = query.where(transaction.name != bank_transaction.get("name"))
+	return query.run(pluck=True)
 
 
 def uses_invoice_path(documents: list[dict[str, Any]]) -> bool:
