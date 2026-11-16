@@ -85,23 +85,34 @@ class StockEntryDetail(Document):
 		valuation_rate: DF.Currency
 	# end: auto-generated types
 
+<<<<<<< HEAD
+	pass
+=======
 	def validate_batch(self):
 		if not self.batch_no:
 			return
 
 		disabled = frappe.db.get_value("Batch", self.batch_no, "disabled")
 		if disabled:
-			frappe.throw(_("Batch {0} of Item {1} is disabled.").format(self.batch_no, self.item_code))
+			frappe.throw(
+				_("Batch {0} of Item {1} is disabled.").format(
+					SerialBatchIdentity("Batch").get_label(self.batch_no), self.item_code
+				)
+			)
 			return
 
 		expiry_date = frappe.db.get_value("Batch", self.batch_no, "expiry_date")
 		if expiry_date and getdate(self.parent_doc.posting_date) > getdate(expiry_date):
-			frappe.throw(_("Batch {0} of Item {1} has expired.").format(self.batch_no, self.item_code))
+			frappe.throw(
+				_("Batch {0} of Item {1} has expired.").format(
+					SerialBatchIdentity("Batch").get_label(self.batch_no), self.item_code
+				)
+			)
 
-	def validate_and_update_item_details(self, item_details, company, purpose):
+	def validate_and_update_item_details(self, item_details):
 		if flt(self.qty) and flt(self.qty) < 0:
 			frappe.throw(
-				_("Row {0}: The item {1}, quantity must be positive number").format(
+				_("Row {0}: The item {1}, quantity must be a positive number").format(
 					self.idx, bold(self.item_code)
 				)
 			)
@@ -132,11 +143,6 @@ class StockEntryDetail(Document):
 				flt(self.qty) * flt(self.conversion_factor), self.precision("transfer_qty")
 			)
 
-		# @dokos: upstream PR#60457 books a Subcontracting Return to the delivery expense account in
-		# StockEntry.validate_item; on v5-dev that rule lives here (dokos!9526)
-		if purpose in ["Subcontracting Delivery", "Subcontracting Return"]:
-			self.expense_account = frappe.get_value("Company", company, "default_expense_account")
-
 	def validate_expense_account(self, is_opening, purpose):
 		if not self.expense_account:
 			frappe.throw(
@@ -156,7 +162,7 @@ class StockEntryDetail(Document):
 		if is_opening == "Yes" and acc_details.report_type == "Profit and Loss":
 			frappe.throw(
 				_(
-					"Difference Account must be a Asset/Liability type account "
+					"Difference Account must be an Asset/Liability type account "
 					"(Temporary Opening), since this Stock Entry is an Opening Entry"
 				),
 				OpeningEntryAccountError,
@@ -227,3 +233,4 @@ class StockEntryDetail(Document):
 				"voucher_detail_no": voucher_detail_no,
 			}
 		)
+>>>>>>> 5b56de6 (fix(subcontracting): keep the Difference Account set on a Subcontracting Delivery row)
