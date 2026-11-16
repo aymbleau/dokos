@@ -184,10 +184,13 @@ class calculate_taxes_and_totals:
 			for item in self.doc.items:
 				self.doc.round_floats_in(item, do_not_round_fields=do_not_round_fields)
 
+				# @dokos: a row that forces its price must not be re-priced from the rules it carries
+				has_pricing_rules = bool(item.pricing_rules) and not self.ignores_pricing_rules(item)
+
 				if item.discount_percentage == 100:
 					item.rate = 0.0
 				elif item.price_list_rate:
-					if not item.rate or (item.pricing_rules and item.discount_percentage > 0):
+					if not item.rate or (has_pricing_rules and item.discount_percentage > 0):  # @dokos
 						item.rate = flt(
 							item.price_list_rate * (1.0 - (item.discount_percentage / 100.0)),
 							item.precision("rate"),
@@ -195,7 +198,7 @@ class calculate_taxes_and_totals:
 
 						item.discount_amount = item.price_list_rate * (item.discount_percentage / 100.0)
 
-					elif item.discount_amount and item.pricing_rules:
+					elif item.discount_amount and has_pricing_rules:  # @dokos
 						item.rate = item.price_list_rate - item.discount_amount
 
 				if item.doctype in [
@@ -1256,15 +1259,22 @@ class calculate_taxes_and_totals:
 
 			self.calculate_outstanding_amount()
 
+	def ignores_pricing_rules(self, item):
+		# @dokos: pricing rules can be ignored for the whole document (field or runtime flag)
+		# or for one row: a row whose price is forced keeps the rules it was given, but they
+		# must no longer drive its rate, discount or margin.
+		return bool(
+			self.doc.get("ignore_pricing_rule")
+			or self.doc.flags.ignore_pricing_rule
+			or item.get("ignore_pricing_rule")
+		)
+
 	def calculate_margin(self, item):
 		rate_with_margin = 0.0
 		base_rate_with_margin = 0.0
 		if item.price_list_rate:
-			if (
-				item.pricing_rules
-				and not self.doc.ignore_pricing_rule
-				and not self.doc.flags.ignore_pricing_rule  # @dokos
-			):
+			has_pricing_rules = bool(item.pricing_rules) and not self.ignores_pricing_rules(item)  # @dokos
+			if has_pricing_rules:  # @dokos
 				has_margin = False
 				for d in get_applied_pricing_rules(item.pricing_rules):
 					pricing_rule = frappe.get_cached_doc("Pricing Rule", d)
@@ -1284,7 +1294,7 @@ class calculate_taxes_and_totals:
 					item.margin_type = None
 					item.margin_rate_or_amount = 0.0
 
-			if not item.pricing_rules and flt(item.rate) > flt(item.price_list_rate):
+			if not has_pricing_rules and flt(item.rate) > flt(item.price_list_rate):  # @dokos
 				item.margin_type = "Amount"
 				item.margin_rate_or_amount = flt(
 					item.rate - item.price_list_rate, item.precision("margin_rate_or_amount")
