@@ -304,12 +304,7 @@ frappe.ui.form.on("Sales Order", {
 						if (sales_order_item) {
 							frm.doc.items.forEach((item) => {
 								if (item.name === sales_order_item) {
-									let unreserved_qty =
-										(flt(item.stock_qty) -
-											(item.stock_reserved_qty
-												? flt(item.stock_reserved_qty)
-												: flt(item.delivered_qty) * flt(item.conversion_factor))) /
-										flt(item.conversion_factor);
+									let unreserved_qty = get_unreserved_qty(item);
 
 									if (unreserved_qty > 0) {
 										dialog.fields_dict.items.df.data.forEach((row) => {
@@ -445,12 +440,7 @@ frappe.ui.form.on("Sales Order", {
 
 		frm.doc.items.forEach((item) => {
 			if (item.reserve_stock) {
-				let unreserved_qty =
-					(flt(item.stock_qty) -
-						(item.stock_reserved_qty
-							? flt(item.stock_reserved_qty)
-							: flt(item.delivered_qty) * flt(item.conversion_factor))) /
-					flt(item.conversion_factor);
+				let unreserved_qty = get_unreserved_qty(item);
 
 				if (unreserved_qty > 0) {
 					dialog.fields_dict.items.df.data.push({
@@ -1973,60 +1963,11 @@ function prevent_past_delivery_dates(frm) {
 	}
 }
 
-// @dokos: what the customer has paid on this order and what is still to collect,
-// across advances, invoices raised from it and open payment requests.
-function render_collection_summary(frm) {
-	if (!frm.dashboard.stats_area_row) return;
-
-	frappe
-		.xcall("erpnext.selling.doctype.sales_order.payment_collection.get_collection_summary", {
-			sales_order: frm.doc.name,
-		})
-		.then((summary) => {
-			const ui = erpnext.dokos.ui;
-			const money = (value) => ui.format_money(value, summary.currency);
-			const unpaid_invoiced = summary.open_invoices.reduce((sum, inv) => sum + inv.outstanding, 0);
-			const status = summary.collection_status;
-
-			frm.dashboard.stats_area_row.find(".sales-order-collection").remove();
-			const $section = $('<div class="kpi-category-container sales-order-collection"></div>');
-			$section.append(
-				ui.section_header({
-					title: __("Payment"),
-					actions: ui.pill({ status, label: __(status) }),
-				}),
-				ui.stat_grid([
-					{ label: __("Amount Due"), value: money(summary.billable) },
-					{ label: __("Invoiced, Unpaid"), value: money(unpaid_invoiced) },
-					{ label: __("Collected"), value: money(summary.collected_amount), tone: "green" },
-					{
-						label: __("To Collect"),
-						value: money(summary.amount_to_collect),
-						tone: status === "Overdue" ? "red" : null,
-					},
-				]),
-				ui.progress({
-					value: summary.per_collected,
-					status: status === "Paid" ? "Paid" : status === "Overdue" ? "Overdue" : "Partly Paid",
-					label: __("{0}% collected", [format_number(summary.per_collected, null, 0)]),
-				})
-			);
-
-			const notes = summary.open_invoices.map((inv) => {
-				const due = inv.due_date ? frappe.datetime.str_to_user(inv.due_date) : "";
-				return `<span class="mr-3">${frappe.utils.get_form_link("Sales Invoice", inv.name, true)}
-					${money(inv.outstanding)} · ${__("due {0}", [due])}
-					${inv.is_overdue ? ui.pill.html({ status: "Overdue" }) : ""}</span>`;
-			});
-			if (flt(summary.requested_amount) > 0) {
-				notes.push(`<span>${__("Payment requested")}: ${money(summary.requested_amount)}</span>`);
-			}
-			if (notes.length) {
-				$section.append(`<div class="dk-muted small mt-2">${notes.join("")}</div>`);
-			}
-
-			$section.appendTo(frm.dashboard.stats_area_row);
-			frm.dashboard.stats_area.show();
-			frm.dashboard.show();
-		});
+function get_unreserved_qty(item) {
+	// stock_reserved_qty is what is still reserved, so the delivered qty comes off as well
+	const unreserved_stock_qty =
+		flt(item.stock_qty) -
+		flt(item.delivered_qty) * flt(item.conversion_factor) -
+		flt(item.stock_reserved_qty);
+	return unreserved_stock_qty / flt(item.conversion_factor);
 }
