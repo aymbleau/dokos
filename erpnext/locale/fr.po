@@ -100669,3 +100669,7 @@ msgstr "Le flux lit les rapports avec les permissions de cet utilisateur"
 #: erpnext/setup/doctype/email_digest/email_digest.js
 msgid "Summarise with AI"
 msgstr "Résumer avec l'IA"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py
+msgid "The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
+msgstr "La déduction de gain/perte de change de {0} a été supprimée car il n'y a pas d'écart de change."
