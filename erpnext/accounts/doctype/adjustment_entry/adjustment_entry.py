@@ -91,9 +91,14 @@ class AdjustmentEntry(Document):
 		)
 
 		if gl_entries:
-			validate_accounting_period(gl_entries)
-			check_freezing_date(gl_entries[0]["posting_date"], False)
-			new_fiscal_year = get_fiscal_years(date, company=self.company)
+			# @dokos: the reversal posts new entries at its own date and leaves the original ones
+			# untouched. The closed period and the freezing date are checked at that date.
+			reversal_date = date or gl_entries[0]["posting_date"]
+			validate_accounting_period(
+				[frappe._dict(posting_date=reversal_date, company=self.company, voucher_type=self.doctype)]
+			)
+			check_freezing_date(reversal_date, self.company)
+			new_fiscal_year = get_fiscal_years(reversal_date, company=self.company)
 
 			if not new_fiscal_year:
 				self.db_set("status", "Error")
@@ -335,5 +340,14 @@ def reverse_adjustment_entries():
 		fields=["name", "reversal_date"],
 	):
 		doc = frappe.get_doc("Adjustment Entry", entry.name)
-		doc.reverse_gl_entries(entry.reversal_date)
-		doc.set_status("Reversed")
+		# @dokos: an entry that cannot be reversed must not stop the others. It keeps its status,
+		# shows the reason on the form and is tried again at the next run.
+		frappe.db.savepoint("reverse_adjustment_entry")
+		try:
+			doc.reverse_gl_entries(entry.reversal_date)
+			doc.set_status("Reversed")
+		except Exception as e:
+			frappe.db.rollback(save_point="reverse_adjustment_entry")
+			frappe.clear_messages()
+			doc.db_set("error", str(e))
+			doc.log_error(_("Adjustment Entry reversal failed"))
