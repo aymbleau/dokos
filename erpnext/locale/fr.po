@@ -96280,3 +96280,9 @@ msgstr "Le flux lit les rapports avec les permissions de cet utilisateur"
 #: erpnext/setup/doctype/email_digest/email_digest.js
 msgid "Summarise with AI"
 msgstr "Résumer avec l'IA"
+
+#. Label of a Sidebar Item
+#: erpnext/crm/sidebar/crm/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+msgid "Mailing List"
+msgstr "Liste de diffusion"
