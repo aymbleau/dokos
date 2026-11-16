@@ -1377,6 +1377,7 @@ class StockController(AccountsController):
 		qty=0,
 		include_bundle=None,
 		exclude_serial_nos=None,
+		total_qty=0,
 	):
 		return make_bundle_for_material_transfer(
 			is_new=self.is_new(),
@@ -1390,6 +1391,7 @@ class StockController(AccountsController):
 			qty=qty,
 			include_bundle=include_bundle,
 			exclude_serial_nos=exclude_serial_nos,
+			total_qty=total_qty,
 		)
 
 	def get_sl_entries(self, d, args):
@@ -2978,6 +2980,9 @@ def make_bundle_for_material_transfer(**kwargs):
 	):
 		qty = kwargs.qty
 
+	if kwargs.total_qty and not bundle_doc.has_serial_no:
+		set_entries_total_qty(bundle_doc.entries, kwargs.total_qty)
+
 	for row in bundle_doc.entries:
 		row.is_outward = 0
 		row.qty = abs(qty or row.qty)
@@ -3007,6 +3012,11 @@ def make_bundle_for_material_transfer(**kwargs):
 			bundle_doc.check_future_entries_exists()
 
 	return bundle_doc.name
+
+
+def set_entries_total_qty(entries, total_qty):
+	"""Let the last entry take the difference, so the entries add up to the stock qty the voucher posts."""
+	entries[-1].qty = abs(flt(total_qty)) - sum(abs(flt(row.qty)) for row in entries[:-1])
 
 
 def get_item_wise_inventory_account_map(rows, company):
