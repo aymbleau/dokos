@@ -68,7 +68,7 @@ Bank Transaction: legacy amounts and status updater survive validation -> HERE (
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 Stock Entry: finished good bundles use the entry company and helpers stay in handlers -> HERE (TestDokosStockEntryBundleCompany)
 Stock Entry: preserve manufacture expense account and process-loss dispatch -> HERE (TestDokosStockEntryPort66780)
-Stock Entry: purpose hooks and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
+Stock Entry: purpose dispatch and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
 Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
 Company test records: preserve fork fixtures when appending new companies -> HERE (TestDokosCompanyTestRecords)
 Delivery Note: return test preserves non-deletion cleanup -> HERE (TestDokosDeliveryNoteReturnTest)
@@ -15594,6 +15594,18 @@ class TestDokosDisassemblyPort(FrappeTestCase):
 
 		self.assertTrue(callable(StockEntry.remove_fg_completed_qty))
 		self.assertTrue(callable(StockEntry.before_submit))
+
+	def test_get_items_dispatches_to_purpose_handler(self):
+		"""@dokos: get_items must keep the extracted purpose handler dispatch."""
+		from unittest.mock import MagicMock
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		doc = MagicMock()
+		doc.pick_list = None
+		StockEntry.get_items(doc)
+		doc.purpose_cls.assert_called_once_with(doc)
+		doc.purpose_cls.return_value.add_items.assert_called_once_with()
 
 	def test_disassembly_bundle_query_excludes_current_entry(self):
 		from types import SimpleNamespace

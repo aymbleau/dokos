@@ -1245,129 +1245,14 @@ class StockEntry(StockController, SubcontractingInwardController):
 				frappe.db.get_single_value(
 					"Manufacturing Settings", "overproduction_percentage_for_work_order"
 				)
-				scrap_warehouse = wo_values.scrap_warehouse or scrap_warehouse or wo_values.fg_warehouse
-
-			for item in secondary_items.values():
-				item["from_warehouse"] = scrap_warehouse
-				item["to_warehouse"] = ""
-				item["is_finished_item"] = 0
-
-				if item.get("process_loss_per"):
-					item["qty"] -= flt(
-						item["qty"] * (item["process_loss_per"] / 100),
-						self.precision("fg_completed_qty"),
-					)
-
-			self.add_to_stock_entry_detail(secondary_items, bom_no=self.bom_no)
-
-		# Finished goods
-		self.load_items_from_bom()
-
-	def get_items_from_manufacture_stock_entry(self):
-		SE = frappe.qb.DocType("Stock Entry")
-		SED = frappe.qb.DocType("Stock Entry Detail")
-		query = frappe.qb.from_(SED).join(SE).on(SED.parent == SE.name).where(SE.docstatus == 1)
-
-		common_fields = [
-			SED.item_code,
-			SED.item_name,
-			SED.description,
-			SED.stock_uom,
-			SED.uom,
-			SED.conversion_factor,
-			SED.is_finished_item,
-			SED.secondary_item_type,
-			SED.valuation_type,
-			SED.bom_secondary_item,
-			SED.batch_no,
-			SED.serial_no,
-			SED.use_serial_batch_fields,
-			SED.s_warehouse,
-			SED.t_warehouse,
-			SED.bom_no,
-		]
-
-		if self.source_stock_entry:
-			return (
-				query.select(SED.name, SED.qty, SED.transfer_qty, SED.basic_rate, *common_fields)
-				.where(SE.name == self.source_stock_entry)
-				.orderby(SED.idx)
-				.run(as_dict=True)
 			)
 			allowed_qty = wo_qty + ((allowance_percentage / 100) * wo_qty)
 
-		return (
-			query.select(
-				Sum(SED.qty).as_("qty"),
-				Sum(SED.transfer_qty).as_("transfer_qty"),
-				# basic_rate is per stock UOM, so weight it by transfer_qty
-				(Sum(SED.basic_rate * SED.transfer_qty) / NullIf(Sum(SED.transfer_qty), 0)).as_("basic_rate"),
-				*common_fields,
-			)
-			.where(SE.purpose == "Manufacture")
-			.where(SE.work_order == self.work_order)
-			.groupby(SED.item_code)
-			.orderby(SED.idx)
-			.run(as_dict=True)
-		)
-
-	@frappe.whitelist()
-	def get_items(self):
-		if self.pick_list:
-			return
-
-		self.set("items", [])
-		self.validate_work_order()
-
-		if self.purpose == "Disassemble":
-			return self.get_items_for_disassembly()
-
-		if not self.posting_date or not self.posting_time:
-			frappe.throw(_("Posting date and posting time is mandatory"))
-
-		self.set_work_order_details()
-		backflush_based_on = frappe.db.get_single_value(
-			"Manufacturing Settings", "backflush_raw_materials_based_on"
-		)
-
-		if self.bom_no:
-			backflush_based_on = self.get_backflush_based_on()
-
-			if self.purpose in [
-				"Material Issue",
-				"Material Transfer",
-				"Manufacture",
-				"Repack",
-				"Send to Subcontractor",
-				"Material Transfer for Manufacture",
-				"Material Consumption for Manufacture",
-			]:
-				if self.work_order and self.purpose == "Material Transfer for Manufacture":
-					item_dict = self.get_pending_raw_materials(backflush_based_on)
-					if self.to_warehouse and self.pro_doc:
-						for item in item_dict.values():
-							item["to_warehouse"] = self.pro_doc.wip_warehouse
-					self.add_to_stock_entry_detail(item_dict)
-
-				elif self.purpose == "Manufacture" and self.is_rm_cost_from_consumption_entries():
-					pass
-
-				elif (
-					self.work_order
-					and (
-						self.purpose == "Manufacture"
-						or self.purpose == "Material Consumption for Manufacture"
-					)
-					and not self.pro_doc.skip_transfer
-					and backflush_based_on == "Material Transferred for Manufacture"
-				):
-					self.add_transfered_raw_materials_in_items()
-
-				elif (
-					self.work_order
-					and (
-						self.purpose == "Manufacture"
-						or self.purpose == "Material Consumption for Manufacture"
+			# No work order could mean independent Manufacture entry, if so skip validation
+			if self.work_order and self.fg_completed_qty > allowed_qty:
+				frappe.throw(
+					_("For quantity {0} should not be greater than allowed quantity {1}").format(
+						flt(self.fg_completed_qty), allowed_qty
 					)
 				)
 
