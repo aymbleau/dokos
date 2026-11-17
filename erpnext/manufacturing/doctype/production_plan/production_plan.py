@@ -832,7 +832,7 @@ class ProductionPlan(Document):
 			sre_doc.cancel()
 
 	@frappe.whitelist()
-	def set_status(self, close: bool | None = None, update_bin: bool = False):
+	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:  # @dokos
 		if close is not None:
 			self.reload()
 			if self.docstatus != 1:
