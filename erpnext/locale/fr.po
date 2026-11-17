@@ -100703,3 +100703,23 @@ msgstr "La création et le rapprochement automatiques nécessitent une règle d'
 #: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py
 msgid "Bank Transaction Rule {0}: automatic reconciliation failed"
 msgstr "Règle de transaction bancaire {0} : échec du rapprochement automatique"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "The matching transaction {0} is reconciled too."
+msgstr "La transaction correspondante {0} est rapprochée aussi."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "No matching transaction found on the other account."
+msgstr "Aucune transaction correspondante trouvée sur l'autre compte."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Internal transfer with {0}."
+msgstr "Virement interne avec {0}."
+
+#: erpnext/accounts/doctype/bank_transaction/internal_transfer.py
+msgid "Bank Transaction {0} has nothing left to reconcile"
+msgstr "La transaction bancaire {0} n'a plus rien à rapprocher"
+
+#: erpnext/accounts/doctype/bank_transaction/internal_transfer.py
+msgid "Bank Transaction {0} is not a transfer between two bank accounts of the company"
+msgstr "La transaction bancaire {0} n'est pas un virement entre deux comptes bancaires de la société"
