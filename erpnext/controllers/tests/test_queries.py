@@ -127,6 +127,8 @@ class TestQueries(ERPNextTestSuite):
 				"user": user.name,
 				"allow": "Company",
 				"for_value": "_Test Company 1",
+				"apply_to_all_doctypes": 0,
+				"applicable_for": "Item Tax Template",
 			}
 		).insert()
 
