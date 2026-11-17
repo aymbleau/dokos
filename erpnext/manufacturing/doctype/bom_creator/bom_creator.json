@@ -53,6 +53,8 @@
   "column_break_irab",
   "revision",
   "amended_from",
+  "history_tab",
+  "change_history",
   "connections_tab"
  ],
  "fields": [
@@ -378,6 +380,17 @@
    "read_only": 1
   },
   {
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "history_tab",
+   "fieldtype": "Tab Break",
+   "label": "History"
+  },
+  {
+   "fieldname": "change_history",
+   "fieldtype": "HTML",
+   "label": "Change History"
+  },
+  {
    "fieldname": "connections_tab",
    "fieldtype": "Tab Break",
    "label": "Connections",
@@ -402,7 +415,7 @@
    "group": "Revisions"
   }
  ],
- "modified": "2026-10-25 15:30:00.000000",
+ "modified": "2026-11-17 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "BOM Creator",
