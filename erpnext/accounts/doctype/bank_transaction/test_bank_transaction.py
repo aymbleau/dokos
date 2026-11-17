@@ -285,7 +285,10 @@ class TestBankTransaction(ERPNextTestSuite):
 
 	def test_partial_reconciliation_keeps_assignments_open(self):
 		# @dokos
-		bank_transaction, payment = self.add_herr_g_payment()
+		bank_transaction, _ = self.add_herr_g_payment()
+		payment = frappe.get_doc(
+			"Payment Entry", {"party": "Mr G", "paid_amount": 1200, "paid_from": self.gl_account}
+		)
 		todo = frappe.get_doc(
 			{
 				"doctype": "ToDo",
@@ -295,19 +298,27 @@ class TestBankTransaction(ERPNextTestSuite):
 				"description": "Reconcile",
 			}
 		).insert(ignore_permissions=True)
-		bank_transaction.reload()
-		bank_transaction.save()
+		reconcile_vouchers(
+			bank_transaction.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": payment.name, "amount": 1200}]),
+		)
 
+		self.assertEqual(
+			frappe.db.get_value("Bank Transaction", bank_transaction.name, "unallocated_amount"), 500
+		)
 		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "status"), "Open")
 
 	def add_herr_g_payment(self):
-		bank_transaction = add_transaction(
-			self.bank_account,
-			"1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G",
-			"2018-10-23",
-			withdrawal=1700,  # @dokos
+		bank_transaction = frappe.get_doc(
+			"Bank Transaction",
+			{
+				"bank_account": self.bank_account,
+				"description": "1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G",
+			},
 		)
-		payment = pay_purchase_invoice(self.gl_account, "Mr G", 1700, "Herr G Nov 18", "2018-11-01")
+		payment = frappe.get_doc(
+			"Payment Entry", {"party": "Mr G", "paid_amount": 1700, "paid_from": self.gl_account}
+		)
 		return bank_transaction, payment
 
 	def make_wire_transfer_pos_invoice(self):
