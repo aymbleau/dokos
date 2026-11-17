@@ -466,6 +466,7 @@ period_closing_doctypes = [
 	"Purchase Receipt",
 	"Stock Reconciliation",
 	"Subcontracting Receipt",
+	"Adjustment Entry",  # @dokos
 ]
 
 # @dokos

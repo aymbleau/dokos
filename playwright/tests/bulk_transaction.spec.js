@@ -20,10 +20,10 @@ test.describe("Bulk transaction processing", () => {
 			);
 		}
 
-		await page.goto(`/desk/sales-order?po_no=${marker}`);
-		await expect(page.locator(".list-row-checkbox")).toHaveCount(2, { timeout: 30000 });
-		// One select-all click: per-row clicks race the list re-render.
-		await page.locator(".list-header-subject .list-check-all").check({ force: true });
+		await page.goto("/desk/sales-order");
+		for (const name of orders) {
+			await page.locator(`.list-row-checkbox[data-name="${name}"]`).check({ force: true, timeout: 30000 });
+		}
 		await expect(page.locator(".list-row-checkbox:checked")).toHaveCount(2);
 
 		await desk.click_action_button("Sales Invoice");
