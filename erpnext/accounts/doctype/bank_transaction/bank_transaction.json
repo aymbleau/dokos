@@ -55,7 +55,12 @@
   "cash_flow_allocations",
   "extended_bank_statement_section",
   "included_fee",
-  "excluded_fee"
+  "excluded_fee",
+  "receipt_section",
+  "receipt_status",
+  "receipt_holder",
+  "receipt_column",
+  "receipt_requested_on"
  ],
  "fields": [
   {
@@ -397,13 +402,50 @@
    "fieldtype": "Table",
    "label": "Cash Flow Allocations",
    "options": "Bank Transaction Cash Flow Allocation"
+  },
+  {
+   "fieldname": "receipt_section",
+   "fieldtype": "Section Break",
+   "label": "Receipt",
+   "collapsible": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "receipt_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Receipt Status",
+   "no_copy": 1,
+   "options": "\nRequested\nReceived\nNot needed",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "receipt_holder",
+   "fieldtype": "Link",
+   "label": "Receipt Requested From",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "receipt_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "receipt_requested_on",
+   "fieldtype": "Datetime",
+   "label": "Receipt Requested On",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "icon": "arrow-left-right",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-12 12:00:00.000000",
+ "modified": "2026-11-17 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction",

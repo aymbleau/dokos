@@ -1,0 +1,68 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Upload a receipt") }}{% endblock %}
+
+{% block page_content %}
+<div class="container receipt-request">
+	<h1>{{ _("Upload a receipt") }}</h1>
+	<dl>
+		<dt>{{ _("Date") }}</dt>
+		<dd>{{ transaction.date }}</dd>
+		<dt>{{ _("Amount") }}</dt>
+		<dd>{{ transaction.amount }}</dd>
+		<dt>{{ _("Description") }}</dt>
+		<dd>{{ transaction.description or "" }}</dd>
+	</dl>
+
+	<form id="receipt-form" novalidate>
+		<div class="form-group">
+			<label for="receipt-file">{{ _("Receipt (PDF or image)") }}</label>
+			<input id="receipt-file" name="file" type="file" class="form-control-file"
+				accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.heic" required aria-describedby="receipt-message">
+		</div>
+		<button type="submit" class="btn btn-primary">{{ _("Upload") }}</button>
+	</form>
+	<p id="receipt-message" role="status" aria-live="polite"></p>
+
+	{% if transaction.files %}
+	<h2 class="h5">{{ _("Files sent") }}</h2>
+	<ul id="receipt-files">
+		{% for file_name in transaction.files %}<li>{{ file_name }}</li>{% endfor %}
+	</ul>
+	{% endif %}
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+	(function () {
+		const form = document.getElementById("receipt-form");
+		const message = document.getElementById("receipt-message");
+		const transaction = {{ transaction.name | tojson }};
+		const csrfToken = {{ csrf_token | tojson }};
+
+		form.addEventListener("submit", async (event) => {
+			event.preventDefault();
+			const input = document.getElementById("receipt-file");
+			if (!input.files.length) {
+				message.textContent = {{ _("Choose a file to upload") | tojson }};
+				input.focus();
+				return;
+			}
+			const body = new FormData();
+			body.append("file", input.files[0]);
+			body.append("transaction", transaction);
+			message.textContent = "";
+			const response = await fetch("/api/method/erpnext.accounts.doctype.bank_transaction.receipt_request.upload_receipt", {
+				method: "POST",
+				headers: { "X-Frappe-CSRF-Token": csrfToken },
+				body,
+			});
+			message.textContent = response.ok
+				? {{ _("Thank you, the receipt was sent.") | tojson }}
+				: {{ _("The receipt could not be sent. Check the file type and size.") | tojson }};
+			if (response.ok) form.reset();
+		});
+	})();
+</script>
+{% endblock %}

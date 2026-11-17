@@ -60,6 +60,9 @@ class BankTransaction(StatusUpdater):
 		party: DF.DynamicLink | None
 		party_type: DF.Link | None
 		payment_entries: DF.Table[BankTransactionPayments]
+		receipt_holder: DF.Link | None
+		receipt_requested_on: DF.Datetime | None
+		receipt_status: DF.Literal["", "Requested", "Received", "Not needed"]
 		reference_number: DF.SmallText | None
 		status: DF.Literal["", "Pending", "Settled", "Unreconciled", "Reconciled", "Cancelled", "Closed"]
 		total_credit: DF.Currency
@@ -235,6 +238,19 @@ class BankTransaction(StatusUpdater):
 					"from_user": frappe.session.user,
 				},
 			)
+
+	@frappe.whitelist()
+	def request_receipt(self) -> str:  # @dokos
+		"""Ask the card holder of the bank account for the receipt. Returns the holder."""
+		from erpnext.accounts.doctype.bank_transaction.receipt_request import ReceiptRequest
+
+		return ReceiptRequest(self).request()
+
+	@frappe.whitelist()
+	def mark_receipt_not_needed(self) -> None:  # @dokos
+		from erpnext.accounts.doctype.bank_transaction.receipt_request import ReceiptRequest
+
+		ReceiptRequest(self).mark_not_needed()
 
 	def before_cancel(self):
 		# @dokos: collect linked payment orders before clearing entries

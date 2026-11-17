@@ -100907,3 +100907,135 @@ msgstr "Rév. {0}"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
 msgid "History"
 msgstr "Historique"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipts"
+msgstr "Justificatifs"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "No receipt is linked to this document."
+msgstr "Aucun justificatif n'est lié à ce document."
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "{0} receipt(s)"
+msgstr "{0} justificatif(s)"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Download {0}"
+msgstr "Télécharger {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Card Holder"
+msgstr "Titulaire de la carte"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Asked for the receipts of the card spending of this account"
+msgstr "Sollicité pour les justificatifs des dépenses par carte de ce compte"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt Status"
+msgstr "Statut du justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Not needed"
+msgstr "Non nécessaire"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt Requested From"
+msgstr "Justificatif demandé à"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt Requested On"
+msgstr "Justificatif demandé le"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Request receipt"
+msgstr "Demander le justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Remind receipt"
+msgstr "Relancer le justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt not needed"
+msgstr "Justificatif non nécessaire"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt requested from {0}"
+msgstr "Justificatif demandé à {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipts are not available for {0}"
+msgstr "Les justificatifs ne sont pas disponibles pour {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "This bank transaction is not open for receipts"
+msgstr "Cette transaction bancaire n'accepte pas de justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "You are not allowed to add a receipt to this transaction"
+msgstr "Vous n'êtes pas autorisé à ajouter un justificatif à cette transaction"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Only a submitted bank transaction can have a receipt request"
+msgstr "Seule une transaction bancaire validée peut faire l'objet d'une demande de justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Set a card holder on bank account {0} first"
+msgstr "Renseignez d'abord un titulaire de carte sur le compte bancaire {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "A receipt must be a PDF or an image"
+msgstr "Un justificatif doit être un PDF ou une image"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "The file is empty"
+msgstr "Le fichier est vide"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "This PDF file is not valid"
+msgstr "Ce fichier PDF n'est pas valide"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Upload the receipt of this card payment"
+msgstr "Déposez le justificatif de ce paiement par carte"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Please upload the receipt of this card payment:"
+msgstr "Merci de déposer le justificatif de ce paiement par carte :"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Upload the receipt"
+msgstr "Déposer le justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt requested: {0}"
+msgstr "Justificatif demandé : {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Choose a file to upload"
+msgstr "Choisissez un fichier à envoyer"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Log in to upload a receipt"
+msgstr "Connectez-vous pour déposer un justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Upload a receipt"
+msgstr "Déposer un justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt (PDF or image)"
+msgstr "Justificatif (PDF ou image)"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Files sent"
+msgstr "Fichiers envoyés"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Thank you, the receipt was sent."
+msgstr "Merci, le justificatif a bien été envoyé."
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "The receipt could not be sent. Check the file type and size."
+msgstr "Le justificatif n'a pas pu être envoyé. Vérifiez le type et la taille du fichier."

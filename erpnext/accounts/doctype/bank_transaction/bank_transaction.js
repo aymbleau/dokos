@@ -50,6 +50,7 @@ frappe.ui.form.on("Bank Transaction", {
 	},
 	refresh(frm) {
 		frm.page.clear_actions_menu();
+		frm.events.add_receipt_buttons(frm); // @dokos
 		if (frm.doc.docstatus == 1 && frm.doc.unallocated_amount > 0) {
 			frm.page.add_action_item(__("Make payment entry"), function () {
 				make_new_doc(frm.doc, "Payment Entry");
@@ -72,6 +73,33 @@ frappe.ui.form.on("Bank Transaction", {
 				() => {
 					frm.call("remove_payment_entries").then(() => frm.refresh());
 				},
+				__("Actions")
+			);
+		}
+	},
+	// @dokos: receipt request
+	add_receipt_buttons(frm) {
+		if (frm.doc.docstatus !== 1 || frm.doc.status === "Cancelled") return;
+
+		if (frm.doc.receipt_status !== "Received" && frm.doc.receipt_status !== "Not needed") {
+			frm.add_custom_button(
+				frm.doc.receipt_status === "Requested" ? __("Remind receipt") : __("Request receipt"),
+				() => {
+					frm.call("request_receipt").then((r) => {
+						frappe.show_alert({
+							message: __("Receipt requested from {0}", [r.message]),
+							indicator: "green",
+						});
+						frm.reload_doc();
+					});
+				},
+				__("Actions")
+			);
+		}
+		if (!frm.doc.receipt_status) {
+			frm.add_custom_button(
+				__("Receipt not needed"),
+				() => frm.call("mark_receipt_not_needed").then(() => frm.reload_doc()),
 				__("Actions")
 			);
 		}

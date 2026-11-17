@@ -168,6 +168,15 @@ never_skip_patches = [
 	"erpnext.patches.v16_0.move_sub_assembly_rate_setting_to_bom_item",
 ]
 
+# @dokos: forms that get a "Receipts" drawer (apps append their own doctypes).
+receipt_drawer_doctypes = [
+	"Bank Transaction",
+	"Payment Entry",
+	"Sales Invoice",
+	"Purchase Invoice",
+	"Journal Entry",
+]
+
 boot_session = "erpnext.startup.boot.boot_session"
 notification_config = "erpnext.startup.notifications.get_notification_config"
 get_help_messages = "erpnext.utilities.activation.get_help_messages"

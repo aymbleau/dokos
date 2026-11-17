@@ -32,6 +32,7 @@ class BankAccount(Document):
 		bank: DF.Link
 		bank_account_no: DF.Data | None
 		branch_code: DF.Data | None
+		card_holder: DF.Link | None
 		company: DF.Link | None
 		disabled: DF.Check
 		iban: DF.Data | None
