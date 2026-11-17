@@ -81,6 +81,16 @@ frappe.ui.form.on("Bank Transaction", {
 	add_receipt_buttons(frm) {
 		if (frm.doc.docstatus !== 1 || frm.doc.status === "Cancelled") return;
 
+		// The server checks again: only the requested holder or an accounts user can upload.
+		const can_upload = frm.doc.receipt_holder === frappe.session.user || frm.perm[0]?.write;
+		if (can_upload && frm.doc.receipt_status !== "Not needed") {
+			frm.add_custom_button(
+				__("Upload receipt"),
+				() => erpnext.accounts.show_receipt_upload(frm.doc.name, () => frm.reload_doc()),
+				__("Actions")
+			);
+		}
+
 		frappe.db
 			.get_value("Bank Account", frm.doc.bank_account, ["is_credit_card", "card_holder"])
 			.then((r) => {

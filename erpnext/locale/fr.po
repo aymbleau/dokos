@@ -101016,9 +101016,6 @@ msgstr "Justificatif demandé : {0}"
 msgid "Choose a file to upload"
 msgstr "Choisissez un fichier à envoyer"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Log in to upload a receipt"
-msgstr "Connectez-vous pour déposer un justificatif"
 
 #: erpnext/accounts/doctype/bank_transaction/receipt_request.py
 msgid "Upload a receipt"
@@ -101039,3 +101036,11 @@ msgstr "Merci, le justificatif a bien été envoyé."
 #: erpnext/accounts/doctype/bank_transaction/receipt_request.py
 msgid "The receipt could not be sent. Check the file type and size."
 msgstr "Le justificatif n'a pas pu être envoyé. Vérifiez le type et la taille du fichier."
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Upload receipt"
+msgstr "Déposer le justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Card holder {0} is not a desk user: receipts can only be requested from desk users"
+msgstr "Le titulaire de carte {0} n'est pas un utilisateur du bureau : les justificatifs ne peuvent être demandés qu'aux utilisateurs du bureau"

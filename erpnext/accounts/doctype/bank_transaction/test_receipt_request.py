@@ -6,7 +6,11 @@ from unittest.mock import patch
 import frappe
 from pypdf import PdfWriter
 
-from erpnext.accounts.doctype.bank_transaction.receipt_request import ReceiptRequest, upload_receipt
+from erpnext.accounts.doctype.bank_transaction.receipt_request import (
+	ReceiptRequest,
+	get_receipt_page,
+	upload_receipt,
+)
 from erpnext.accounts.doctype.bank_transaction.test_bank_transaction import (
 	add_transaction,
 	create_bank_account,
@@ -99,7 +103,7 @@ class TestReceiptRequest(ERPNextTestSuite):
 		)
 		self.assertTrue(email)
 		message = quopri.decodestring(frappe.get_doc("Email Queue", email[0]).message.encode()).decode()
-		self.assertIn(f"/receipt-request?transaction={self.transaction.name}", message)
+		self.assertIn(f"/app/receipt-request?transaction={self.transaction.name}", message)
 
 	def test_request_needs_a_card_holder(self):
 		frappe.db.set_value("Bank Account", self.bank_account, "card_holder", None)
@@ -123,12 +127,38 @@ class TestReceiptRequest(ERPNextTestSuite):
 		with self.assertRaises(frappe.PermissionError):
 			self.transaction.request_receipt()
 
-	def test_portal_holder_is_emailed_without_assignment(self):
+	def test_portal_only_holder_is_refused(self):
 		portal_holder = make_user("receipt.portal@example.com", [], user_type="Website User")
 		frappe.db.set_value("Bank Account", self.bank_account, "card_holder", portal_holder)
+		with self.assertRaises(frappe.ValidationError):
+			self.request_as_accountant()
+		self.assertFalse(frappe.db.exists("Email Queue", {"reference_name": self.transaction.name}))
+
+	def test_page_sends_a_reader_to_the_form(self):
+		frappe.set_user(self.accountant)
+		self.assertEqual(get_receipt_page(self.transaction.name), {"open_form": True})
+
+	def test_page_sends_the_assigned_holder_to_the_form(self):
 		self.request_as_accountant()
-		self.assertFalse(frappe.db.exists("ToDo", {"reference_name": self.transaction.name}))
-		self.assertTrue(frappe.db.exists("Email Queue", {"reference_name": self.transaction.name}))
+		frappe.set_user(self.holder)
+		self.assertEqual(get_receipt_page(self.transaction.name), {"open_form": True})
+
+	def test_page_gives_the_holder_the_summary_when_the_form_is_closed(self):
+		self.request_as_accountant()
+		# The assignment shares the document; without the share the holder cannot read it.
+		frappe.set_user("Administrator")
+		frappe.share.remove("Bank Transaction", self.transaction.name, self.holder)
+		frappe.set_user(self.holder)
+		data = get_receipt_page(self.transaction.name)
+		self.assertFalse(data["open_form"])
+		self.assertEqual(data["summary"]["name"], self.transaction.name)
+
+	def test_page_hides_missing_and_forbidden_transactions(self):
+		self.request_as_accountant()
+		frappe.set_user(self.stranger)
+		for name in (self.transaction.name, "ACC-BTN-DOES-NOT-EXIST"):
+			with self.assertRaises(frappe.PermissionError):
+				get_receipt_page(name)
 
 	def test_requested_holder_uploads_and_status_becomes_received(self):
 		self.request_as_accountant()
@@ -217,6 +247,6 @@ class TestReceiptRequest(ERPNextTestSuite):
 		frappe.set_user(self.holder)
 		ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
 
-		summary = ReceiptRequest(self.transaction).get_portal_summary()
+		summary = ReceiptRequest(self.transaction).get_summary()
 		self.assertEqual(summary["files"], ["ticket.pdf"])
 		self.assertEqual(json.loads(json.dumps(summary))["receipt_status"], "Received")

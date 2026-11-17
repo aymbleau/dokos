@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 # Receipts are scans or photos. Anything that a browser could run (html, svg) is refused.
 RECEIPT_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".heic"}
 UPLOADABLE_STATUSES = ("Requested", "Received")
-PORTAL_PATH = "/receipt-request"
+DESK_PAGE_PATH = "/app/receipt-request"
 
 
 class ReceiptRequest:
@@ -82,7 +82,7 @@ class ReceiptRequest:
 		# Same answer for a missing and a forbidden transaction: no existence leak.
 		frappe.throw(_("You are not allowed to add a receipt to this transaction"), frappe.PermissionError)
 
-	def get_portal_summary(self) -> dict:
+	def get_summary(self) -> dict:
 		transaction = self.transaction
 		return {
 			"name": transaction.name,
@@ -120,6 +120,12 @@ class ReceiptRequest:
 					frappe.bold(self.transaction.bank_account)
 				)
 			)
+		if frappe.db.get_value("User", holder, "user_type") != "System User":
+			frappe.throw(
+				_(
+					"Card holder {0} is not a desk user: receipts can only be requested from desk users"
+				).format(frappe.bold(holder))
+			)
 		return holder
 
 	def _check_file(self, file_name: str, content: bytes) -> None:
@@ -143,10 +149,6 @@ class ReceiptRequest:
 				frappe.log_error(frappe.get_traceback(), _("Receipt hook failed"))
 
 	def _assign(self, holder: str) -> None:
-		# Portal users have no desk ToDo list: they only get the email.
-		if frappe.db.get_value("User", holder, "user_type") != "System User":
-			return
-
 		assign_to(
 			{
 				"assign_to": [holder],
@@ -161,8 +163,8 @@ class ReceiptRequest:
 	def _send_email(self, holder: str) -> None:
 		transaction = self.transaction
 		lang = frappe.db.get_value("User", holder, "language") or frappe.local.lang
-		link = get_url(f"{PORTAL_PATH}?{urlencode({'transaction': transaction.name})}")
-		summary = self.get_portal_summary()
+		link = get_url(f"{DESK_PAGE_PATH}?{urlencode({'transaction': transaction.name})}")
+		summary = self.get_summary()
 
 		intro = _("Please upload the receipt of this card payment:", lang=lang)
 		button = _("Upload the receipt", lang=lang)
@@ -179,6 +181,29 @@ class ReceiptRequest:
 			reference_doctype=transaction.doctype,
 			reference_name=transaction.name,
 		)
+
+
+@frappe.whitelist()
+def get_receipt_page(transaction: str) -> dict:
+	"""Data of the desk page behind the email link.
+
+	A user who can read the transaction is sent to its form; the holder gets the summary.
+	A missing and a forbidden transaction give the same answer.
+	"""
+	denied = frappe.PermissionError(_("You are not allowed to add a receipt to this transaction"))
+	if not frappe.db.exists("Bank Transaction", transaction):
+		raise denied
+
+	doc = frappe.get_doc("Bank Transaction", transaction)
+	if frappe.has_permission("Bank Transaction", "read", doc=doc):
+		return {"open_form": True}
+
+	request = ReceiptRequest(doc)
+	try:
+		request.check_can_upload(frappe.session.user)
+	except frappe.PermissionError:
+		raise denied from None
+	return {"open_form": False, "summary": request.get_summary()}
 
 
 @frappe.whitelist(methods=["POST"])
