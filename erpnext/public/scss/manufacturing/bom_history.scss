@@ -1,0 +1,87 @@
+// Change history of BOMs and BOM Creator designs (form sidebar and History tab).
+// Timeline, cards and pills come from the dk-* primitives; this sheet only lays them out.
+.bom-history-section {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 2);
+
+	.dk-tl {
+		grid-template-columns: 16px minmax(0, 1fr);
+	}
+
+	.dk-tl__time {
+		grid-column: 2;
+	}
+}
+
+.bom-history-body {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 0.5);
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.bom-history-title {
+	font-weight: var(--dk-weight-medium);
+	color: var(--dk-ink-title);
+}
+
+.bom-history-children {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--text-sm);
+
+	li {
+		display: flex;
+		flex-direction: column;
+		padding-left: calc(var(--bom-level, 0) * var(--dk-space) * 4);
+	}
+}
+
+.bom-history-child-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: calc(var(--dk-space) * 2);
+	min-width: 0;
+}
+
+.bom-history-design {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: calc(var(--dk-space) * 6);
+	padding: calc(var(--dk-space) * 4) 0;
+}
+
+.bom-history-revisions {
+	display: flex;
+	flex: 1 1 280px;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 3);
+	max-width: 360px;
+
+	.dk-card + .dk-card {
+		margin-top: 0;
+	}
+}
+
+.bom-history-journal {
+	display: flex;
+	flex: 999 1 480px;
+	flex-direction: column;
+	gap: calc(var(--dk-space) * 3);
+	min-width: 0;
+}
+
+.bom-history-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(var(--dk-space) * 1.5);
+}

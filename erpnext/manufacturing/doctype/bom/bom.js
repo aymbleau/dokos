@@ -408,6 +408,16 @@ frappe.ui.form.on("BOM", {
 		} else {
 			delete frm.phantom_bom_filters.filters.is_fixed_asset;
 		}
+
+		frm.events.render_change_history(frm); // @dokos
+	},
+
+	// @dokos: sub-assembly BOMs and change history in the form sidebar
+	async render_change_history(frm) {
+		if (frm.is_new()) return;
+		await frappe.require("bom_history.bundle.js");
+		frm.change_history ??= new erpnext.manufacturing.BOMSidebarHistory(frm);
+		frm.change_history.refresh();
 	},
 
 	make_work_order(frm) {

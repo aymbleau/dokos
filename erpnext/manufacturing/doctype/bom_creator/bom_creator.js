@@ -27,6 +27,7 @@ frappe.ui.form.on("BOM Creator", {
 		frm.page.sidebar.toggle(false);
 		frm.page.wrapper.css("--page-max-width", "100%");
 		frm.events.render_design_view(frm);
+		frm.events.render_change_history(frm); // @dokos
 		frm.events.add_actions(frm);
 		frm.toggle_enable(
 			frm.meta.fields.filter((df) => df.allow_on_submit && !df.read_only).map((df) => df.fieldname),
@@ -87,6 +88,17 @@ frappe.ui.form.on("BOM Creator", {
 		await frappe.require("bom_creator.bundle.js");
 		frm.design_view ??= new erpnext.manufacturing.BOMCreatorView(frm);
 		frm.design_view.refresh();
+	},
+
+	// @dokos: History tab, every revision of the design and what happened to its BOMs
+	async render_change_history(frm) {
+		if (frm.is_new()) return;
+		await frappe.require("bom_history.bundle.js");
+		frm.change_history ??= new erpnext.manufacturing.DesignHistoryView(
+			frm,
+			frm.get_field("change_history").$wrapper
+		);
+		frm.change_history.refresh();
 	},
 
 	add_actions(frm) {
