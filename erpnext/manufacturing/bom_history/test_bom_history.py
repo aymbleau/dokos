@@ -48,8 +48,9 @@ class TestBOMHistory(ERPNextTestSuite):
 		design = make_mapped_design()
 		revision = frappe.get_doc("BOM Creator", design.make_new_revision())
 		get_part(revision, "BOLT-M6", parent="FRAME-ASM").qty = 6
-		revision.save()
-		revision.submit()
+		revision.save(ignore_version=False)
+		revision.docstatus = 1
+		revision.save(ignore_version=False)
 		boms = make_boms(revision)
 
 		history = get_design_history(design.name)
