@@ -1,4 +1,4 @@
-import { render_link, render_timeline } from "./timeline";
+import { render_change_status, render_link, render_timeline } from "./timeline";
 
 export class DesignHistoryView {
 	constructor(frm, wrapper) {
@@ -60,8 +60,17 @@ export class DesignHistoryView {
 				</div>
 				<span>${render_link("BOM Creator", revision.name)}${is_current ? ` · ${__("this design")}` : ""}</span>
 				<span class="dk-muted">${boms || __("No BOM created")}</span>
+				${this.get_change_link(revision.change)}
 			</div>
 		</article>`;
+	}
+
+	get_change_link(change) {
+		if (!change) return "";
+		return `<div class="bom-history-child-head">
+			${render_link("BOM Engineering Change", change.name)}
+			${render_change_status(change.status)}
+		</div>`;
 	}
 
 	get_filters(revisions) {

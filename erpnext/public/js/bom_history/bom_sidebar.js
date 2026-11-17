@@ -1,6 +1,7 @@
-import { render_link, render_pill, render_timeline } from "./timeline";
+import { render_change_status, render_link, render_pill, render_timeline } from "./timeline";
 
 const SIDEBAR_EVENTS = 5;
+const SIDEBAR_CHANGES = 3;
 
 export class BOMSidebarHistory {
 	constructor(frm) {
@@ -18,10 +19,13 @@ export class BOMSidebarHistory {
 		this.render($sidebar, message);
 	}
 
-	render($sidebar, { events, child_boms }) {
+	render($sidebar, { events, child_boms, changes }) {
 		$sidebar.find(".bom-history-section").remove();
 		const $anchor = $sidebar.find(".sidebar-meta-details");
 		$(this.get_history_section(events)).insertAfter($anchor);
+		if (changes.length) {
+			$(this.get_change_section(changes)).insertAfter($anchor);
+		}
 		if (child_boms.length) {
 			$(this.get_child_section(child_boms)).insertAfter($anchor);
 		}
@@ -32,6 +36,29 @@ export class BOMSidebarHistory {
 		return `<section class="sidebar-section border-bottom bom-history-section">
 			<div class="dk-sh"><span class="dk-sh__title">${__("Sub-assembly BOMs")}</span></div>
 			<ul class="bom-history-children">${rows}</ul>
+		</section>`;
+	}
+
+	get_change_section(changes) {
+		const rows = changes
+			.slice(0, SIDEBAR_CHANGES)
+			.map(
+				(change) => `<li>
+					<div class="bom-history-child-head">
+						${render_link("BOM Engineering Change", change.name, change.title || change.name)}
+						${render_change_status(change.status)}
+					</div>
+				</li>`
+			)
+			.join("");
+		const all = `<a href="/app/bom-engineering-change?item=${encodeURIComponent(this.frm.doc.item)}">${__(
+			"All changes of this item"
+		)}</a>`;
+
+		return `<section class="sidebar-section border-bottom bom-history-section">
+			<div class="dk-sh"><span class="dk-sh__title">${__("Engineering Changes")}</span></div>
+			<ul class="bom-history-children">${rows}</ul>
+			${changes.length > SIDEBAR_CHANGES ? all : ""}
 		</section>`;
 	}
 

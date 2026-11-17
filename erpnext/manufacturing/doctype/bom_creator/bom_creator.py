@@ -16,6 +16,7 @@ from erpnext.manufacturing.doctype.bom_creator.material_cost import MaterialCost
 from erpnext.manufacturing.doctype.bom_creator.operation_plan import OperationPlan
 from erpnext.manufacturing.doctype.bom_creator.part_tree_plan import PartTreePlan
 from erpnext.manufacturing.doctype.bom_creator.step_file import read_step_file
+from erpnext.manufacturing.doctype.bom_engineering_change import tracker  # @dokos
 
 DESIGN_FILE_READERS = {"step": read_step_file, "stp": read_step_file, "csv": read_bom_csv_file}
 PART_MODEL_FORMATS = ("step", "stp", "stl", "glb")
@@ -102,8 +103,12 @@ class BOMCreator(Document):
 	def before_submit(self):
 		self.validate_operations_have_routing()
 
+	def on_update(self):  # @dokos
+		tracker.design_saved(self)  # @dokos
+
 	def on_submit(self):
 		self.update_previous_revision_status()
+		tracker.design_submitted(self)  # @dokos
 
 	def before_update_after_submit(self):
 		self.validate_design_can_change()
@@ -118,12 +123,14 @@ class BOMCreator(Document):
 
 	def on_update_after_submit(self):
 		self.set_status(save=True)
+		tracker.design_saved(self)  # @dokos
 
 	def before_cancel(self):
 		self.set_status()
 
 	def on_cancel(self):
 		self.update_previous_revision_status()
+		tracker.design_cancelled(self)  # @dokos
 
 	def get_status(self) -> str:
 		if self.docstatus == 0:

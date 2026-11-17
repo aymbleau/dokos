@@ -4,6 +4,7 @@
 import frappe
 
 from erpnext.manufacturing.bom_history.bom_history import BOMHistory
+from erpnext.manufacturing.bom_history.changes import get_bom_changes
 from erpnext.manufacturing.bom_history.child_boms import ChildBOMTree
 from erpnext.manufacturing.bom_history.design_history import DesignHistory
 
@@ -11,7 +12,12 @@ from erpnext.manufacturing.bom_history.design_history import DesignHistory
 @frappe.whitelist()
 def get_bom_history(bom: str) -> dict:
 	frappe.has_permission("BOM", "read", doc=bom, throw=True)
-	return {"events": BOMHistory(bom).get_events(), "child_boms": ChildBOMTree(bom).get()}
+	history = BOMHistory(bom)
+	return {
+		"events": history.get_events(),
+		"child_boms": ChildBOMTree(bom).get(),
+		"changes": get_bom_changes(bom, history.bom.bom_creator),
+	}
 
 
 @frappe.whitelist()

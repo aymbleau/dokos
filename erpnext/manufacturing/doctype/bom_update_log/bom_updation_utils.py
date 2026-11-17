@@ -15,6 +15,8 @@ import frappe
 from frappe import _
 from pypika.terms import ExistsCriterion
 
+from erpnext.manufacturing.doctype.bom_engineering_change import tracker  # @dokos
+
 
 def replace_bom(boms: dict, log_name: str) -> None:
 	"Replace current BOM with new BOM in parent BOMs."
@@ -27,6 +29,7 @@ def replace_bom(boms: dict, log_name: str) -> None:
 
 	frappe.cache().delete_key("bom_children")
 	parent_boms = sort_children_first(get_ancestor_boms(new_bom))
+	impacts = []  # @dokos
 
 	for bom in parent_boms:
 		bom_obj = frappe.get_doc("BOM", bom)
@@ -44,6 +47,9 @@ def replace_bom(boms: dict, log_name: str) -> None:
 			"label": _("via BOM Update Tool"),
 		}
 		bom_obj.save_version()
+		impacts.append(get_impact(bom_obj, replaced_rows, current_bom, new_bom))  # @dokos
+
+	tracker.replaced_in_parents(log_name, impacts)  # @dokos
 
 
 def update_cost_in_level(doc: BOMUpdateLog, bom_list: list[str], batch_name: int | str) -> None:
@@ -117,6 +123,20 @@ def get_rows_using_bom(bom: str) -> set[str]:
 			)
 		)
 	return rows
+
+
+# @dokos: what the replacement changed in one parent BOM, for its BOM Engineering Change
+def get_impact(bom_doc, replaced_rows: set[str], current_bom: str, new_bom: str) -> dict:
+	rows = {row.name for row in [*bom_doc.items, *bom_doc.operations]}
+	uses_bom = bool(rows & replaced_rows)
+	return {
+		"parent_bom": bom_doc.name,
+		"old_child_bom": current_bom if uses_bom else None,
+		"new_child_bom": new_bom if uses_bom else None,
+		"cost_before": bom_doc._doc_before_save.total_cost,
+		"cost_after": bom_doc.total_cost,
+		"currency": bom_doc.currency,
+	}
 
 
 # @dokos

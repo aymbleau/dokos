@@ -14,6 +14,7 @@ from frappe.utils.caching import request_cache
 from frappe.website.website_generator import WebsiteGenerator
 
 import erpnext
+from erpnext.manufacturing.doctype.bom_engineering_change import tracker  # @dokos
 from erpnext.setup.utils import get_exchange_rate
 from erpnext.stock.doctype.item.item import _get_item_details
 from erpnext.stock.get_item_details import get_conversion_factor, get_price_list_rate
@@ -513,6 +514,7 @@ class BOM(WebsiteGenerator):
 		self.manage_default_bom()
 		self.update_bom_creator_status()
 		self._notify_parent_boms()  # @dokos
+		tracker.bom_submitted(self)  # @dokos
 
 	def _notify_parent_boms(self) -> None:  # @dokos
 		"""Show an informational message when parent BOMs reference this BOM."""
@@ -598,6 +600,7 @@ class BOM(WebsiteGenerator):
 	def on_update_after_submit(self):
 		self.validate_bom_links()
 		self.manage_default_bom()
+		tracker.bom_default_changed(self)  # @dokos
 
 	def get_item_det(self, item_code):
 		item = _get_item_details(item_code)
