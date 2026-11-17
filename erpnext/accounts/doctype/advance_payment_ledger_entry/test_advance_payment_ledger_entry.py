@@ -50,7 +50,7 @@ class TestAdvancePaymentLedgerEntry(ERPNextTestSuite, AccountsTestMixin):
 		"""
 		po = create_purchase_order(
 			company=self.company,
-			customer=self.supplier,
+			supplier=self.supplier,
 			currency=currency,
 			item=self.item,
 			qty=qty,
