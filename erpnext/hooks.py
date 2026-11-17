@@ -382,6 +382,7 @@ period_closing_doctypes = [
 	"Purchase Receipt",
 	"Stock Reconciliation",
 	"Subcontracting Receipt",
+	"Adjustment Entry",  # @dokos
 ]
 
 # Documents a payment can be made *for* — implement the payments app's PaymentReferenceDocument
