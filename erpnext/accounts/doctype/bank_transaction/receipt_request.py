@@ -62,6 +62,7 @@ class ReceiptRequest:
 		self._set_status(
 			"Received", holder=self.transaction.get("receipt_holder"), requested_on=None, keep=True
 		)
+		self._run_received_hooks(file_doc)
 		return file_doc.name
 
 	def is_requested_holder(self, user: str) -> bool:
@@ -130,6 +131,14 @@ class ReceiptRequest:
 		if not keep:
 			values.update({"receipt_holder": holder, "receipt_requested_on": requested_on})
 		self.transaction.db_set(values)
+
+	def _run_received_hooks(self, file_doc) -> None:
+		"""Let other apps react (`bank_transaction_receipt_received`). The file is already saved."""
+		for method in frappe.get_hooks("bank_transaction_receipt_received"):
+			try:
+				frappe.get_attr(method)(self.transaction, file_doc)
+			except Exception:
+				frappe.log_error(frappe.get_traceback(), _("Receipt hook failed"))
 
 	def _assign(self, holder: str) -> None:
 		# Portal users have no desk ToDo list: they only get the email.

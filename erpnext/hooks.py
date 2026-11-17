@@ -177,6 +177,9 @@ receipt_drawer_doctypes = [
 	"Journal Entry",
 ]
 
+# @dokos: called as method(bank_transaction, file) when a receipt is uploaded for a bank transaction
+bank_transaction_receipt_received = []
+
 boot_session = "erpnext.startup.boot.boot_session"
 notification_config = "erpnext.startup.notifications.get_notification_config"
 get_help_messages = "erpnext.utilities.activation.get_help_messages"

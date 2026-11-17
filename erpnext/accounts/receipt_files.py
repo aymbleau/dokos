@@ -13,7 +13,6 @@ class ReceiptFiles:
 
 	A document shows its own attachments, plus those of the documents it is reconciled with:
 	a Bank Transaction looks at its vouchers, a voucher looks at its Bank Transactions.
-	Apps add more sources with the `receipt_file_sources` hook.
 	"""
 
 	def __init__(self, doctype: str, name: str):
@@ -31,7 +30,7 @@ class ReceiptFiles:
 		return files[:MAX_FILES]
 
 	def _get_source_documents(self) -> list[tuple[str, str]]:
-		sources = [(self.doctype, self.name), *self._get_reconciled_documents(), *self._get_hook_documents()]
+		sources = [(self.doctype, self.name), *self._get_reconciled_documents()]
 		unique = list(dict.fromkeys(sources))
 		# The root document was checked in __init__; each linked one is checked on its own.
 		return [
@@ -60,12 +59,6 @@ class ReceiptFiles:
 			pluck="parent",
 		)
 		return [("Bank Transaction", parent) for parent in dict.fromkeys(parents)]
-
-	def _get_hook_documents(self) -> list[tuple[str, str]]:
-		documents = []
-		for method in frappe.get_hooks("receipt_file_sources"):
-			documents.extend(frappe.get_attr(method)(self.doctype, self.name) or [])
-		return documents
 
 	def _get_attachments(self, doctype: str, name: str) -> list[dict]:
 		files = frappe.get_all(

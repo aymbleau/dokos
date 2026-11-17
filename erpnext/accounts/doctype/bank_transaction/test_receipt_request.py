@@ -1,6 +1,7 @@
 import json
 import quopri
 from io import BytesIO
+from unittest.mock import patch
 
 import frappe
 from pypdf import PdfWriter
@@ -23,6 +24,16 @@ def make_pdf() -> bytes:
 
 
 PDF = make_pdf()
+HOOK_CALLS = []
+HOOK = "erpnext.accounts.doctype.bank_transaction.test_receipt_request."
+
+
+def record_receipt(transaction, file_doc):
+	HOOK_CALLS.append((transaction.name, file_doc.name))
+
+
+def failing_receipt_hook(transaction, file_doc):
+	raise ValueError("hook failure")
 
 
 def make_user(email: str, roles: list[str], user_type: str = "System User") -> str:
@@ -139,6 +150,22 @@ class TestReceiptRequest(ERPNextTestSuite):
 		self.assertEqual(
 			frappe.db.get_value("Bank Transaction", self.transaction.name, "receipt_status"), "Received"
 		)
+
+	def test_received_hook_runs_and_a_failing_hook_keeps_the_receipt(self):
+		real_get_hooks = frappe.get_hooks
+
+		def get_hooks(hook=None, *args, **kwargs):
+			if hook == "bank_transaction_receipt_received":
+				return [HOOK + "failing_receipt_hook", HOOK + "record_receipt"]
+			return real_get_hooks(hook, *args, **kwargs)
+
+		HOOK_CALLS.clear()
+		frappe.set_user(self.accountant)
+		with patch("frappe.get_hooks", side_effect=get_hooks):
+			file_name = ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
+
+		self.assertEqual(HOOK_CALLS, [(self.transaction.name, file_name)])
+		self.assertTrue(frappe.db.exists("File", file_name))
 
 	def test_broken_pdf_is_refused(self):
 		frappe.set_user(self.accountant)
