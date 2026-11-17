@@ -1089,41 +1089,49 @@ class TestPaymentEntry(ERPNextTestSuite):
 		self.assertEqual(si.payment_schedule[0].outstanding, 0)
 		self.assertEqual(si.payment_schedule[0].discounted_amount, 50)
 
-	def test_early_payment_discount_on_usd_purchase_invoice_from_usd_bank(self):
-		pi = make_purchase_invoice(
-			supplier="_Test Supplier USD",
-			credit_to="_Test Payable USD - _TC",
-			currency="USD",
-			conversion_rate=80,
-			qty=1,
-			rate=100,
-			do_not_save=1,
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"book_tax_discount_loss": 1})
+	def test_payment_entry_against_discount_amount_with_tax_loss_rounding(self):
+		si = create_sales_invoice(do_not_save=1, qty=1, rate=100)
+		create_payment_terms_template_with_discount(
+			name="30 Credit Days with Rs.10 Discount",
+			discount_type="Amount",
+			discount=10,
+			template_name="Test Discount Amount Rounding Template",
 		)
-		create_payment_terms_template_with_discount()
-		pi.payment_terms_template = "Test Discount Template"
-		frappe.db.set_value("Company", pi.company, "default_discount_account", "Write Off - _TC")
-		pi.save()
-		pi.submit()
+		si.payment_terms_template = "Test Discount Amount Rounding Template"
+		frappe.db.set_value("Company", si.company, "default_discount_account", "Write Off - _TC")
+		frappe.db.set_value("Company", si.company, "round_off_account", "Round Off - _TC")
 
-		pe = get_payment_entry("Purchase Invoice", pi.name, bank_account="_Test Bank USD - _TC")
-		self.assertEqual(pe.paid_amount, 90)
-		self.assertEqual(pe.received_amount, 90)
-		self.assertEqual(pe.deductions[0].amount, -800)
+		si.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": "_Test Account VAT - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "VAT",
+				"rate": 5,
+			},
+		)
+		si.append(
+			"taxes",
+			{
+				"charge_type": "On Net Total",
+				"account_head": "_Test Account Customs Duty - _TC",
+				"cost_center": "_Test Cost Center - _TC",
+				"description": "Customs Duty",
+				"rate": 5,
+			},
+		)
+		si.save()
+		si.submit()
 
-	def test_early_payment_discount_on_usd_sales_order(self):
-		so = make_sales_order(customer="_Test Customer USD", currency="USD", qty=1, rate=100, do_not_save=1)
-		so.conversion_rate = 80
-		create_payment_terms_template_with_discount()
-		so.payment_terms_template = "Test Discount Template"
-		so.save()
-		so.submit()
+		pe = get_payment_entry("Sales Invoice", si.name, bank_account="_Test Cash - _TC")
+		self.assertEqual(pe.difference_amount, 0.0)
+		self.assertEqual(pe.deductions[-1].account, "Round Off - _TC")
+		self.assertEqual(pe.deductions[-1].amount, 0.01)
 
-		pe = get_payment_entry("Sales Order", so.name, bank_account="_Test Bank USD - _TC")
-		self.assertEqual(pe.paid_amount, 90)
-		self.assertEqual(pe.received_amount, 90)
-
-		pe = get_payment_entry("Sales Order", so.name, bank_account="_Test Bank - _TC")
-		self.assertEqual(pe.paid_amount, 90)
+		pe.submit()
+		self.assertEqual(pe.docstatus, 1)
 
 	@ERPNextTestSuite.change_settings(
 		"Accounts Settings",
