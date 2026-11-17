@@ -96304,6 +96304,42 @@ msgstr "Résumer avec l'IA"
 msgid "Mailing List"
 msgstr "Liste de diffusion"
 
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
+msgid "Create and reconcile automatically"
+msgstr "Créer et rapprocher automatiquement"
+
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
+msgid "When the rule matches an unreconciled transaction, create the Bank Entry on the account above and reconcile the transaction with it."
+msgstr "Quand la règle correspond à une transaction non rapprochée, créer l'écriture bancaire sur le compte ci-dessus et rapprocher la transaction avec elle."
+
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py
+msgid "Automatic creation and reconciliation needs a Bank Entry rule with a single account."
+msgstr "La création et le rapprochement automatiques nécessitent une règle d'écriture bancaire avec un seul compte."
+
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py
+msgid "Bank Transaction Rule {0}: automatic reconciliation failed"
+msgstr "Règle de transaction bancaire {0} : échec du rapprochement automatique"
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "The matching transaction {0} is reconciled too."
+msgstr "La transaction correspondante {0} est rapprochée aussi."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "No matching transaction found on the other account."
+msgstr "Aucune transaction correspondante trouvée sur l'autre compte."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "Internal transfer with {0}."
+msgstr "Virement interne avec {0}."
+
+#: erpnext/accounts/doctype/bank_transaction/internal_transfer.py
+msgid "Bank Transaction {0} has nothing left to reconcile"
+msgstr "La transaction bancaire {0} n'a plus rien à rapprocher"
+
+#: erpnext/accounts/doctype/bank_transaction/internal_transfer.py
+msgid "Bank Transaction {0} is not a transfer between two bank accounts of the company"
+msgstr "La transaction bancaire {0} n'est pas un virement entre deux comptes bancaires de la société"
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py
 msgid "The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
 msgstr "La déduction de gain/perte de change de {0} a été supprimée car il n'y a pas d'écart de change."
