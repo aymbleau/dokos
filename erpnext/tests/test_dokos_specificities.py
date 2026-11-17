@@ -1257,6 +1257,9 @@ Bulk transaction result dialog (utilities/bulk_transaction.show_job_status, MR !
 Regional deletion lock (erpnext/regional/__init__.py, MR !13841)
 - no check_deletion_permission: dokos dropped the Nepal on_trash hooks          -> inline # @dokos in erpnext/regional/__init__.py
 
+Bank reconciliation internal transfer backport (MR !15361)
+- fr.po retains the exchange difference deduction message -> HERE (TestDokosInternalTransferTranslations)
+
 Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
 - unset_existing_data deletes the company's Suspense VAT Accounts rows before its accounts
   (Dynamic Links block delete_doc); the PR #62150 port (MR !13925) dropped the @dokos
@@ -16636,3 +16639,18 @@ class TestDokosSidebarTitles(FrappeTestCase):
 				clashes.append(f"{path.relative_to(app_path)}: {title}")
 
 		self.assertEqual(clashes, [], "a sidebar is titled after another module")
+
+
+class TestDokosInternalTransferTranslations(ERPNextTestSuite):
+	"""@dokos: preserve the v5-dev translation when appending transfer messages."""
+
+	def test_exchange_difference_deduction_is_translated(self):
+		from babel.messages.pofile import read_po
+
+		path = Path(__file__).resolve().parents[1] / "locale/fr.po"
+		with path.open("rb") as source:
+			catalog = read_po(source)
+		message = catalog.get(
+			"The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
+		)
+		self.assertTrue(message and message.string)

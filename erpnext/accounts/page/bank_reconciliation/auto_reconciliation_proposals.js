@@ -5,6 +5,9 @@
 // Automatic reconciliation never splits such a transaction by itself: it returns proposals, the
 // user unchecks what is wrong, and each kept party gets its own payment (oldest due date first).
 
+const INTERNAL_TRANSFER_METHOD =
+	"erpnext.accounts.doctype.bank_transaction.internal_transfer.reconcile_internal_transfer"; // @dokos
+
 const RECONCILE_METHOD =
 	"erpnext.accounts.page.bank_reconciliation.multi_party_reconciliation.reconcile_multi_party_proposal";
 
@@ -86,7 +89,38 @@ function get_allocations(proposal, selection) {
 	return { allocations, remaining: flt(remaining, 2) };
 }
 
+// @dokos: transfer between two bank accounts of the company, detected by its counterparty
+function render_internal_transfer_proposal(proposal, index, selection) {
+	const proposal_id = `auto-rec-proposal-${index}`;
+	const amount = flt(proposal.amount);
+	const money = (value) => erpnext.dokos.ui.format_money(value, proposal.currency);
+	const transfer = proposal.internal_transfer;
+	const mirror = transfer.mirror_transaction
+		? __("The matching transaction {0} is reconciled too.", [
+				frappe.utils.escape_html(transfer.mirror_transaction),
+		  ])
+		: __("No matching transaction found on the other account.");
+
+	return `
+	<section class="dk-card rec-proposals" ${selection.checked ? "" : "data-unchecked"}>
+		<div class="dk-row rec-proposals__head">
+			<input type="checkbox" id="${proposal_id}" data-proposal="${index}" ${selection.checked ? "checked" : ""}>
+			<label for="${proposal_id}" class="rec-proposals__label rec-proposals__title">
+				${frappe.datetime.str_to_user(proposal.date)} · ${frappe.utils.escape_html(proposal.description || "")}
+			</label>
+			<span class="dk-num rec-proposals__strong">
+				${amount > 0 ? "+" : "−"}${money(Math.abs(amount))}
+			</span>
+		</div>
+		<p class="dk-muted">${__("Internal transfer with {0}.", [
+			frappe.utils.escape_html(transfer.bank_account),
+		])} ${mirror}</p>
+	</section>`;
+}
+
 function render_proposal(proposal, index, selection) {
+	if (proposal.internal_transfer) return render_internal_transfer_proposal(proposal, index, selection);
+
 	const { allocations, remaining } = get_allocations(proposal, selection);
 	const currency = proposal.currency;
 	const proposal_id = `auto-rec-proposal-${index}`;
@@ -183,6 +217,16 @@ async function reconcile_selection(dialog, proposals, selection, on_done) {
 	for (const [index, proposal] of proposals.entries()) {
 		const current = selection[index];
 		if (!current.checked) continue;
+
+		if (proposal.internal_transfer) {
+			try {
+				await frappe.xcall(INTERNAL_TRANSFER_METHOD, { bank_transaction: proposal.bank_transaction });
+				reconciled += 1;
+			} catch (e) {
+				errors.push(proposal.description || proposal.bank_transaction);
+			}
+			continue;
+		}
 
 		const documents = proposal.groups
 			.filter((_, group_index) => current.groups[group_index])
