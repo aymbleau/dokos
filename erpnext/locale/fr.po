@@ -100681,3 +100681,9 @@ msgstr "La déduction de gain/perte de change de {0} a été supprimée car il n
 #: erpnext/accounts/doctype/bank_transaction/bank_transaction.py
 msgid "{0} was reconciled: the assignment is closed"
 msgstr "{0} a été rapprochée : l'affectation est clôturée"
+
+#. Label of a Sidebar Item
+#: erpnext/crm/sidebar/crm/crm.json
+#: erpnext/crm/workspace/crm/crm.json
+msgid "Mailing List"
+msgstr "Liste de diffusion"
