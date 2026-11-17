@@ -1473,6 +1473,14 @@ class PaymentEntry(AccountsController):
 		if not exchange_gain_loss:
 			if exchange_gain_loss_row:
 				self.remove(exchange_gain_loss_row)
+				# @dokos: tell the user why the row is gone instead of removing it silently
+				frappe.msgprint(
+					_(
+						"The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
+					).format(fmt_money(exchange_gain_loss_row.amount, currency=self.company_currency)),
+					alert=True,
+					indicator="blue",
+				)
 
 			return
 

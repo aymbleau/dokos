@@ -29,6 +29,9 @@ Buying Dashboard: preserve the non-default setting -> HERE (TestDokosBuyingDashb
 Stock Settings: boolean system defaults remain numeric -> HERE (TestDokosStockSettingsDefaults)
 
 Item: preserve stock reconciliation merge error title and exception -> HERE (TestDokosItemMergeError)
+
+- Reversed payment type warning -> HERE (TestDokosReversedPaymentTypeWarning)
+- Quick payment retains typed amounts on mode changes -> inline // @dokos in erpnext/public/js/accounts/quick_payment_panel.js
 "HERE" = a test in this module; otherwise the existing test file that exercises it,
 or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python test.
 
@@ -1417,6 +1420,10 @@ Customize Form precision warning backport (dokos MR !14168, MR !14770)
 - fr.po keeps v5-dev's tail entry "The grand total of a Proforma Invoice cannot be
   negative." (the backport hunk, anchored on develop's tail, replaced it) and translates
   the customize_form_precision.js messages  -> HERE (TestDokosCustomizeFormPrecisionTranslations)
+
+Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
+- unset_existing_data deletes the company's Suspense VAT Accounts rows before its accounts
+  (Dynamic Links block delete_doc), and only that company's rows       -> HERE (TestDokosCoaImportSuspenseVat)
 """
 
 import ast
@@ -4860,6 +4867,50 @@ class TestDokosQuickPayment(ERPNextTestSuite):
 		self.assertTrue(frappe.db.exists("Payment Entry Reference", {"reference_name": si.name}))
 		si.reload()
 		self.assertEqual(flt(si.outstanding_amount), 0.0)
+
+	def test_quick_payment_partial_amount_is_respected(self):
+		"""@dokos: a partial amount typed in the quick payment panel creates a partial payment.
+
+		A 400 payment on a 470 invoice must not settle the invoice in full."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		mop = self._bank_mode_of_payment()
+		si = create_sales_invoice(rate=470)
+
+		result = make_quick_payment_entry(si.name, nowdate(), paid_amount=400, mode_of_payment=mop)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		self.assertEqual(flt(pe.paid_amount), 400.0)
+		self.assertEqual(flt(pe.total_allocated_amount), 400.0)
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 70.0)
+
+	def test_quick_payment_partial_amount_with_payment_terms_allocation(self):
+		"""@dokos: a partial amount is respected when the invoice's payment terms template
+		allocates payments per term: the terms are settled in order up to the typed amount."""
+		from frappe.utils import flt, nowdate
+
+		from erpnext.accounts.doctype.payment_entry.test_payment_entry import create_payment_terms_template
+		from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_quick_payment_entry
+		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
+
+		create_payment_terms_template()
+		mop = self._bank_mode_of_payment()
+		si = create_sales_invoice(rate=470, do_not_save=1)
+		si.payment_terms_template = "Test Receivable Template"
+		si.insert()
+		si.submit()
+
+		result = make_quick_payment_entry(si.name, nowdate(), paid_amount=400, mode_of_payment=mop)
+		pe = frappe.get_doc("Payment Entry", result["name"])
+
+		self.assertEqual(flt(pe.paid_amount), 400.0)
+		self.assertEqual(flt(pe.total_allocated_amount), 400.0)
+		si.reload()
+		self.assertEqual(flt(si.outstanding_amount), 70.0)
 
 	def test_quick_payment_refunds_credit_note(self):
 		"""@dokos: a credit note (return Sales Invoice, negative outstanding) is refunded
@@ -14479,42 +14530,48 @@ class TestDokosChartImporterTranslations(ERPNextTestSuite):
 class TestDokosCoaImportSuspenseVat(ERPNextTestSuite):
 	def test_coa_import_clears_the_company_suspense_vat_accounts(self):
 		"""@dokos: replacing a chart (chart_of_accounts_importer.unset_existing_data) must
-		delete the company's Suspense VAT Accounts rows before its accounts.
+		delete the company's Suspense VAT Accounts rows before its accounts, and keep the
+		rows of the other companies.
 
-		Those rows hold Dynamic Links to Account. The PR #62150 port switched the account
-		deletion to frappe.delete_doc (link checks on) and dropped the @dokos delete: the
-		import then failed with LinkExistsError on the first suspense/control account."""
+		Those rows hold Dynamic Links to Account, so delete_doc on the accounts fails with
+		LinkExistsError while they exist."""
 		from erpnext.accounts.doctype.chart_of_accounts_importer.chart_of_accounts_importer import (
 			unset_existing_data,
 		)
 
-		company = frappe.get_doc(
-			doctype="Company",
-			company_name="_Test COA Suspense VAT",
-			abbr="TCSV",
-			country="United States",
-			default_currency="USD",
-			chart_of_accounts="Standard",
-		).insert()
-		for name in frappe.get_all("Item Tax Template", filters={"company": company.name}, pluck="name"):
-			frappe.delete_doc("Item Tax Template", name)
+		companies = []
+		for company_name, abbr in (("_Test COA Suspense VAT", "TCSV"), ("_Test COA Suspense VAT 2", "TCSV2")):
+			company = frappe.get_doc(
+				doctype="Company",
+				company_name=company_name,
+				abbr=abbr,
+				country="United States",
+				default_currency="USD",
+				chart_of_accounts="Standard",
+			).insert()
+			for name in frappe.get_all("Item Tax Template", filters={"company": company.name}, pluck="name"):
+				frappe.delete_doc("Item Tax Template", name)
 
-		accounts = frappe.get_all("Account", filters={"company": company.name, "is_group": 0}, pluck="name")
-		company.append(
-			"suspense_accounts_settings",
-			{
-				"account_doctype": "Account",
-				"vat_suspense_account": accounts[0],
-				"vat_control_account": accounts[1],
-				"tax_rate": 20,
-			},
-		)
-		company.save()
+			accounts = frappe.get_all(
+				"Account", filters={"company": company.name, "is_group": 0}, pluck="name"
+			)
+			company.append(
+				"suspense_accounts_settings",
+				{
+					"account_doctype": "Account",
+					"vat_suspense_account": accounts[0],
+					"vat_control_account": accounts[1],
+					"tax_rate": 20,
+				},
+			)
+			company.save()
+			companies.append(company)
 
-		unset_existing_data(company.name)
+		unset_existing_data(companies[0].name)
 
-		self.assertFalse(frappe.db.exists("Account", {"company": company.name}))
-		self.assertFalse(frappe.db.exists("Suspense VAT Accounts", {"parent": company.name}))
+		self.assertFalse(frappe.db.exists("Account", {"company": companies[0].name}))
+		self.assertFalse(frappe.db.exists("Suspense VAT Accounts", {"parent": companies[0].name}))
+		self.assertTrue(frappe.db.exists("Suspense VAT Accounts", {"parent": companies[1].name}))
 
 
 class TestDokosItemRateIgnorePricingRuleFlag(ERPNextTestSuite):
@@ -16487,3 +16544,29 @@ class TestDokosStockEntryBundleCompany(unittest.TestCase):
 		for name in ("create_serial_and_batch_bundle", "get_available_materials", "validate_sample_quantity"):
 			with self.subTest(name=name):
 				self.assertFalse(hasattr(stock_entry, name), f"{name} belongs in the purpose handlers")
+
+
+
+class TestDokosReversedPaymentTypeWarning(ERPNextTestSuite):
+	"""@dokos: "Get Outstanding Invoices" warns when the payment type is reversed.
+
+	A supplier payment entered as Receive (or a customer payment as Pay) over invoices that net
+	to an amount owed lets the allocation cancel out and books the whole amount as unallocated,
+	in the wrong direction. Upstream sets no amount in that case and says nothing.
+	"""
+
+	def test_outstanding_fetch_warns_on_reversed_payment_type(self):
+		source = frappe.read_file(
+			frappe.get_app_path("erpnext", "accounts", "doctype", "payment_entry", "payment_entry.js")
+		)
+		self.assertRegex(
+			source,
+			r"\bwarn_reversed_payment_type:\s*function",
+			"frm.events.warn_reversed_payment_type is gone from payment_entry.js",
+		)
+		self.assertRegex(
+			source,
+			r"total_positive_outstanding > total_negative_outstanding\s*\)\s*\{\s*"
+			r"frm\.events\.warn_reversed_payment_type\(",
+			"the outstanding fetch no longer warns on a reversed payment type",
+		)

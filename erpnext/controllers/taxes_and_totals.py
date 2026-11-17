@@ -230,6 +230,7 @@ class calculate_taxes_and_totals:
 			bool(applied_rules)
 			and not self.doc.ignore_pricing_rule
 			and not self.doc.flags.ignore_pricing_rule  # @dokos
+			and not item.get("ignore_pricing_rule")  # @dokos
 		)
 		if has_pricing_rules:
 			remove_margin(item)

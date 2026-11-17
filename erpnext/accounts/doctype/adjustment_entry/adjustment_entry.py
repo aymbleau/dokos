@@ -1,13 +1,21 @@
 # Copyright (c) 2021, Dokos SAS and contributors
 # For license information, please see license.txt
 
-import datetime
 from collections import defaultdict
 
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, date_diff, flt, format_date, getdate, month_diff, nowdate
+from frappe.utils import (  # @dokos
+	add_days,
+	date_diff,
+	flt,
+	format_date,
+	get_first_day,
+	get_last_day,
+	getdate,
+	nowdate,
+)
 
 from erpnext.accounts.general_ledger import (
 	check_freezing_date,
@@ -17,7 +25,7 @@ from erpnext.accounts.general_ledger import (
 	make_reverse_gl_entries,
 	validate_accounting_period,
 )
-from erpnext.accounts.utils import get_fiscal_years
+from erpnext.accounts.utils import get_account_currency, get_fiscal_years
 
 ENTRYTYPES = {"Deferred charges": "Purchase Invoice", "Deferred income": "Sales Invoice"}
 
@@ -124,6 +132,7 @@ class AdjustmentEntry(Document):
 
 	def _make_gl_entries(self):
 		from erpnext.accounts.general_ledger import make_gl_entries
+		from erpnext.controllers.accounts_controller import set_balance_in_account_currency
 
 		if self.total_posting_amount == 0:
 			return
@@ -179,6 +188,17 @@ class AdjustmentEntry(Document):
 						"accounting_journal": self.accounting_journal,
 					}
 				)
+			)
+
+		# @dokos: the ledger also holds the amounts in account currency. The General Ledger report and
+		# get_balance_on read them, so they must be set like on any other voucher.
+		company_currency = frappe.get_cached_value("Company", self.company, "default_currency")
+		precision = frappe.get_precision("GL Entry", "debit", currency=company_currency)
+		for gl_entry in gl_entries:
+			gl_entry.debit = flt(gl_entry.debit, precision)
+			gl_entry.credit = flt(gl_entry.credit, precision)
+			set_balance_in_account_currency(
+				gl_entry, get_account_currency(gl_entry.account), None, company_currency
 			)
 
 		if gl_entries:
@@ -246,6 +266,9 @@ def get_documents(entry_type: str, date: str, company: str):
 		else:
 			gl_by_document[gl_entry.voucher_no][gl_entry.account] = [gl_entry.debit, gl_entry.credit]
 
+	# @dokos: same setting as the deferred accounting of invoice lines
+	based_on = frappe.db.get_single_value("Accounts Settings", "book_deferred_entries_based_on")
+
 	total_credit = 0.0
 	total_debit = 0.0
 	total_posting_amount = 0.0
@@ -257,7 +280,7 @@ def get_documents(entry_type: str, date: str, company: str):
 		total_credit += credit
 
 		net_amount = abs(debit - credit)
-		posting_amount = get_posting_amount(document.to_date, date, net_amount)
+		posting_amount = get_posting_amount(document.from_date, document.to_date, date, net_amount, based_on)
 		total_posting_amount += posting_amount
 
 		document.update({"debit": debit, "credit": credit, "posting_amount": posting_amount})
@@ -270,23 +293,39 @@ def get_documents(entry_type: str, date: str, company: str):
 	}
 
 
-def get_posting_amount(to_date, date, net_amount):
-	no_of_days = 0.0
-	no_of_months = month_diff(to_date, add_days(date, 1))
+# @dokos: the period start is used and the split follows book_deferred_entries_based_on
+def get_posting_amount(from_date, to_date, date, net_amount, based_on="Days"):
+	"""Share of the amount that belongs to the part of the period after the posting date.
 
-	for month in range(no_of_months):
-		if month + 1 == no_of_months:
-			no_of_days += min(
-				date_diff(to_date, datetime.date(getdate(to_date).year, getdate(to_date).month, 1)), 30
-			)
-		else:
-			no_of_days += 30
-
-	if no_of_days:
-		posting_amount = flt(net_amount) * (flt(no_of_days) / 360)
-		return posting_amount if posting_amount > 0.1 else 0.0
-	else:
+	The period runs from ``from_date`` to ``to_date``, both included. With "Days" the share is counted in
+	days. With "Months" it is counted in months, a partial month counting for its share of days.
+	"""
+	from_date, to_date = getdate(from_date), getdate(to_date)
+	start_date = max(add_days(getdate(date), 1), from_date)
+	if start_date > to_date:
 		return 0.0
+
+	if based_on == "Months":
+		share = get_months(start_date, to_date) / get_months(from_date, to_date)
+	else:
+		share = (date_diff(to_date, start_date) + 1) / (date_diff(to_date, from_date) + 1)
+
+	posting_amount = flt(net_amount) * share
+	return posting_amount if posting_amount > 0.1 else 0.0
+
+
+# @dokos
+def get_months(start_date, end_date):
+	"""Number of months from ``start_date`` to ``end_date``, both included."""
+	months = 0.0
+	month_start = get_first_day(start_date)
+	while month_start <= end_date:
+		month_end = get_last_day(month_start)
+		days = date_diff(min(month_end, end_date), max(month_start, start_date)) + 1
+		months += days / (date_diff(month_end, month_start) + 1)
+		month_start = add_days(month_end, 1)
+
+	return months
 
 
 def reverse_adjustment_entries():

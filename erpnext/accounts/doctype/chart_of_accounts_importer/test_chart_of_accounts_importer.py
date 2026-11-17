@@ -25,6 +25,13 @@ class TestChartofAccountsImporter(ERPNextTestSuite):
 		for name in frappe.get_all("Item Tax Template", filters={"company": company.name}, pluck="name"):
 			frappe.delete_doc("Item Tax Template", name)
 
+		customer = frappe.get_doc(
+			doctype="Customer",
+			customer_name="_Test COA Import Customer",
+			customer_group="_Test Customer Group",
+			territory="_Test Territory",
+			accounts=[{"company": company.name, "account": company.default_receivable_account}],
+		).insert()
 		templates = []
 		for doctype in ("Sales Taxes and Charges Template", "Purchase Taxes and Charges Template"):
 			templates.append(
@@ -52,6 +59,7 @@ class TestChartofAccountsImporter(ERPNextTestSuite):
 			unset_existing_data(company.name)
 
 		self.assertFalse(frappe.db.exists("Account", {"company": company.name}))
+		self.assertFalse(frappe.db.exists("Party Account", {"parent": customer.name}))
 		for template in templates:
 			self.assertFalse(frappe.db.exists(template.doctype, template.name))
 			self.assertFalse(frappe.db.exists(template.taxes[0].doctype, template.taxes[0].name))

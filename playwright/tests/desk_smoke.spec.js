@@ -30,7 +30,7 @@ test.describe("Desk smoke", () => {
 		await search.pressSequentially("item");
 		const results = page.locator(".awesomplete", { has: search }).getByRole("listbox");
 		await expect(results).toBeVisible();
-		await results.locator('li a[href$="/item"]').first().click();
+		await results.locator("li a").getByText("Item", { exact: true }).click();
 		await expect(page).toHaveURL(/\/desk\/(?:[\w-]+\/)?item$/);
 		await expect(page.locator(".list-row-container").first()).toBeAttached();
 	});

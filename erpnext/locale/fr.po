@@ -9867,6 +9867,10 @@ msgid "Proposed reconciliations ({0})"
 msgstr "Rapprochements proposés ({0})"
 
 #: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
+msgid "The reference also appears in other unreconciled bank transactions ({0}). Check that this is the right one before reconciling."
+msgstr "La référence apparaît aussi dans d'autres transactions bancaires non rapprochées ({0}). Vérifiez qu'il s'agit de la bonne avant de rapprocher."
+
+#: erpnext/accounts/page/bank_reconciliation/auto_reconciliation_proposals.js
 msgid "These bank transactions quote invoices of several parties. Each checked party gets its own payment, starting with the oldest due date. Nothing is saved before validation."
 msgstr "Ces transactions bancaires citent des factures de plusieurs tiers. Chaque tiers coché reçoit son propre paiement, en commençant par l'échéance la plus ancienne. Rien n'est enregistré avant validation."
 
@@ -15294,6 +15298,10 @@ msgstr "Vérifiez la ligne {0} pour le compte {1} : Le tiers n'est autorisé que
 #: erpnext/regional/doctype/vat_configuration_tool/vat_configuration_tool.js:282
 msgid "Check the current tax configuration for ambiguities, coverage gaps and parties without a tax category. Safe to run anytime — it never changes your data."
 msgstr "Vérifiez la configuration actuelle des taxes pour détecter les ambiguïtés, les lacunes de couverture et les parties sans catégorie de taxe. Peut être exécuté à tout moment — ne modifie jamais vos données."
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "Check the payment type"
+msgstr "Vérifiez le type de paiement"
 
 #: erpnext/public/js/controllers/transaction.js:2864
 msgid "Check the rows you want to inspect, then click Create."
@@ -78233,6 +78241,10 @@ msgstr "Les nomenclatures sélectionnées ne sont pas pour le même article"
 msgid "The selected change account {} doesn't belongs to Company {}."
 msgstr "Le compte de rendu de monnaie {} n'appartient pas à la société {}"
 
+#: erpnext/accounts/doctype/payment_entry/payment_entry.js
+msgid "The selected documents leave {0} to settle with {1}. Use the payment type {2}, otherwise the amount is recorded in the wrong direction."
+msgstr "Les documents sélectionnés laissent {0} à régler avec {1}. Utilisez le type de paiement {2}, sinon le montant est enregistré dans le mauvais sens."
+
 #: erpnext/stock/doctype/batch/batch.py:157
 msgid "The selected item cannot have Batch"
 msgstr "L'article sélectionné ne peut pas avoir de Lot"
@@ -96286,3 +96298,7 @@ msgstr "Résumer avec l'IA"
 #: erpnext/crm/workspace/crm/crm.json
 msgid "Mailing List"
 msgstr "Liste de diffusion"
+
+#: erpnext/accounts/doctype/payment_entry/payment_entry.py
+msgid "The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
+msgstr "La déduction de gain/perte de change de {0} a été supprimée car il n'y a pas d'écart de change."
