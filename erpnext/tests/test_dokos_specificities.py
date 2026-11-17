@@ -1396,6 +1396,10 @@ Payment terms counted from the delivery date (accounts/services/payment_schedule
   ft-pr-59712 (-Xtheirs) deleted the whole block and left the SO/PO calls (AttributeError)
                                                            -> HERE (TestDokosPaymentTermsCountedFromDeliveryDate)
 
+Sales Order fork regression tests (selling/doctype/sales_order/test_sales_order.py)
+- Contact isolation and project cost estimate tests survive upstream append conflicts
+                                                           -> HERE (TestDokosStructuralGuards)
+
 Selling documents keep their own contact (erpnext/controllers/selling_controller.py)
 - set_missing_lead_customer_details calls use_own_contact_details before update_if_missing, so
   the customer's primary contact does not replace the chosen one (dropped by the -Xtheirs port
