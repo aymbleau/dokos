@@ -22,6 +22,20 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 	a lost module-level export (broke install), a partially-hardcoded constant, and
 	stripped DocType fields. Each of these would have caught the original drop instantly."""
 
+	# @dokos: fork-specific Sales Order tests must survive upstream append conflicts.
+	def test_sales_order_fork_regression_tests_remain(self):
+		from erpnext.selling.doctype.sales_order.test_sales_order import TestSalesOrder
+
+		for name in (
+			"test_contact_details_come_from_the_order_contact",
+			"test_contact_details_of_another_customer_are_not_read",
+			"test_project_estimated_cost_is_the_cost_of_the_lines",
+			"test_project_cost_estimate_splits_the_lines_by_cost_type",
+			"test_project_estimated_cost_is_the_total_of_the_cost_estimate",
+		):
+			with self.subTest(test=name):
+				self.assertTrue(callable(getattr(TestSalesOrder, name, None)), f"{name} missing")
+
 	def test_general_ledger_exports_accounting_journal_helpers(self):
 		# adjustment_entry imports these from general_ledger; the refactor moved the
 		# definitions out without re-exporting, so the app failed to install.
