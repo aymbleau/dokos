@@ -68,7 +68,11 @@ def get_bom_version_events(version) -> list[dict]:
 	cost_detail = _("cost {0} → {1}").format(*cost) if cost else ""
 	if replaced := get_replaced_sub_assemblies(version):
 		events.append(
-			event("bom", _("Sub-assembly BOM replaced"), " · ".join(filter(None, [replaced, cost_detail])))
+			event(
+				"bom",
+				_("Sub-assembly BOM replaced"),
+				" · ".join(detail for detail in (replaced, cost_detail) if detail),
+			)
 		)
 	elif cost:
 		events.append(event("bom", _("Cost updated"), cost_detail))
