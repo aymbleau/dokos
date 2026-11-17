@@ -1,6 +1,8 @@
 # Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and Contributors
 # License: GNU General Public License v3. See license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, today
 
@@ -152,7 +154,11 @@ class TestSalesPaymentSummary(ERPNextTestSuite):
 
 		# received later at a lower rate, which books an exchange loss against the invoice
 		tomorrow = add_days(today(), 1)
-		pe = get_payment_entry("Sales Invoice", si.name, bank_account="_Test Cash - _TC")
+		with patch(
+			"erpnext.accounts.doctype.payment_entry.payment_entry.get_exchange_rate",
+			side_effect=lambda from_currency, to_currency, *_: 1 if from_currency == to_currency else 50,
+		):
+			pe = get_payment_entry("Sales Invoice", si.name, bank_account="_Test Cash - _TC")
 		pe.update(
 			{
 				"posting_date": tomorrow,
