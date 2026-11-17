@@ -63,12 +63,16 @@ class TestGoCardlessReconciliation(ERPNextTestSuite):
 			with self.subTest(module=module):
 				reconciliation = self._reconciliation(module, self._metadata())
 				created = []
+				original_run_method = frappe.model.document.Document.run_method
+				frappe.db.savepoint("test_gocardless_payment")
 
-				def book(*args, **kwargs):
+				def book(document, method, *args, **kwargs):
+					if method != "on_payment_authorized":
+						return original_run_method(document, method, *args, **kwargs)
 					created.append(kwargs)
 					self._book_payment_entry()
 
-				with patch("frappe.model.document.Document.run_method", side_effect=book):
+				with patch("frappe.model.document.Document.run_method", autospec=True, side_effect=book):
 					reconciliation.get_payment_references()
 
 				self.assertEqual(
@@ -76,7 +80,7 @@ class TestGoCardlessReconciliation(ERPNextTestSuite):
 				)
 				self.assertEqual(len(reconciliation.documents), 1)
 				self.assertEqual(reconciliation.documents[0].reference_no, PAYMENT_ID)
-				frappe.db.rollback()
+				frappe.db.rollback(save_point="test_gocardless_payment")
 
 	def test_existing_payment_entry_is_not_duplicated(self):
 		payment_entry = self._book_payment_entry()
