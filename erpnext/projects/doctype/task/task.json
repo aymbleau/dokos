@@ -117,6 +117,7 @@
   },
   {
    "bold": 1,
+   "default": "Open",
    "fieldname": "status",
    "fieldtype": "Select",
    "in_import_template": 1,
@@ -130,6 +131,7 @@
   },
   {
    "allow_in_quick_entry": 1,
+   "default": "Low",
    "fieldname": "priority",
    "fieldtype": "Select",
    "in_import_template": 1,

@@ -22,6 +22,15 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestTask(ERPNextTestSuite):
+	def test_new_task_has_explicit_defaults(self):
+		meta = frappe.get_meta("Task")
+		self.assertEqual(meta.get_field("status").default, "Open")
+		self.assertEqual(meta.get_field("priority").default, "Low")
+
+		task = frappe.new_doc("Task")
+		self.assertEqual(task.status, "Open")
+		self.assertEqual(task.priority, "Low")
+
 	def test_task_total_costing_and_billing_amount(self):
 		from erpnext.projects.doctype.project.test_project import make_project
 		from erpnext.projects.doctype.timesheet.test_timesheet import make_timesheet
