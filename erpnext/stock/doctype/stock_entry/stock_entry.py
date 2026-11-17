@@ -1784,11 +1784,38 @@ class StockEntry(StockController, SubcontractingInwardController):
 		self.db_set("docstatus", 1, update_modified=False)
 		frappe.get_doc("Work Order", self.work_order).update_required_items()
 
-	@frappe.whitelist()
-	def get_item_details(self, args: ItemDetailsCtx | None = None, for_update: bool = False):
-		item = self._fetch_item_data(args)
-		item_group_defaults = get_item_group_defaults(item.name, self.company)
-		brand_defaults = get_brand_defaults(item.name, self.company)
+		work_order_qty = wo.material_transferred_for_manufacturing or wo.qty
+		alternative_items = get_alternative_items_for_work_order(
+			self.work_order,
+			[item.item_code for item in wo_items],
+			exclude_stock_entry=None if self.is_new() else self.name,
+		)
+		for item in wo_items:
+			item_account_details = get_item_defaults(item.item_code, self.company)
+			# Take into account consumption if there are any.
+
+			wo_item_qty = item.transferred_qty or item.required_qty
+
+			wo_qty_unconsumed = flt(wo_item_qty) - flt(item.consumed_qty)
+			wo_qty_to_produce = flt(work_order_qty) - flt(wo.produced_qty) - flt(wo.process_loss_qty)
+			bom_qty_per_unit = item.required_qty / wo.qty  # per-unit BOM qty
+
+			req_qty_each = (wo_qty_unconsumed) / (wo_qty_to_produce or 1)
+			req_qty_each = min(req_qty_each, bom_qty_per_unit)
+
+			qty = req_qty_each * flt(self.fg_completed_qty)
+
+			if qty > 0:
+				item_row = {
+					"from_warehouse": wo.wip_warehouse or item.source_warehouse,
+					"to_warehouse": "",
+					"qty": qty,
+					"item_name": item.item_name,
+					"description": item.description,
+					"stock_uom": item_account_details.stock_uom,
+					"expense_account": item_account_details.get("expense_account"),
+					"cost_center": item_account_details.get("buying_cost_center"),
+				}
 
 		ret = self._build_item_ret(args, item, item_group_defaults, brand_defaults, for_update)
 		self._apply_account_defaults(ret)
