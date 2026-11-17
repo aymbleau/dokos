@@ -4,7 +4,8 @@
 import re
 
 import frappe
-from payments.payment_gateways.doctype.gocardless_settings.api import GoCardlessPayouts
+from frappe import _
+from payments.payment_gateways.doctype.gocardless_settings.api import GoCardlessPayments, GoCardlessPayouts
 
 from erpnext.accounts.page.bank_reconciliation.bank_reconciliation import BankReconciliation
 
@@ -77,6 +78,53 @@ class GoCardlessReconciliation:
 
 			payment_entry = frappe.db.get_value(
 				"Payment Entry", dict(reference_no=payment, docstatus=1, status=("=", "Unreconciled"))
-			)
+			) or self.create_missing_payment_entry(payment)  # @dokos
 			if payment_entry:
 				self.documents.append(frappe.get_doc("Payment Entry", payment_entry).as_dict())
+
+	def create_missing_payment_entry(self, payment):
+		"""Create the Payment Entry that the payment webhook failed to create.
+
+		The payment is paid out, so GoCardless has the money. When no Payment Entry exists for it at all
+		(a reconciled or cancelled one is left alone), settle its reference document through the same
+		``on_payment_authorized`` hook the webhook uses: the entry, its fees and its links are then
+		booked as usual. Returns the new Unreconciled Payment Entry name, or None.
+		"""
+		if not payment or frappe.db.exists("Payment Entry", dict(reference_no=payment, docstatus=("<", 2))):
+			return None
+
+		reference = self.get_payment_reference_document(payment)
+		if not reference:
+			return None
+
+		frappe.db.savepoint("gocardless_missing_payment_entry")
+		try:
+			reference.run_method("on_payment_authorized", status="Paid", reference_no=payment)
+		except Exception:
+			frappe.db.rollback(save_point="gocardless_missing_payment_entry")
+			frappe.log_error(
+				_("GoCardless payout: the payment entry of payment {0} could not be created").format(payment)
+			)
+			return None
+
+		return frappe.db.get_value(
+			"Payment Entry", dict(reference_no=payment, docstatus=1, status=("=", "Unreconciled"))
+		)
+
+	def get_payment_reference_document(self, payment):
+		"""The document the payment was created for, from the metadata set when it was charged."""
+		try:
+			metadata = (
+				getattr(GoCardlessPayments(self.gocardless_settings).get(payment), "metadata", None) or {}
+			)
+		except Exception:
+			frappe.log_error(_("GoCardless payout: payment {0} could not be read").format(payment))
+			return None
+
+		doctype = metadata.get("reference_doctype")
+		name = metadata.get("reference_docname") or metadata.get("reference_name")
+		if metadata.get("payment_request"):  # Older payments only carry the payment request
+			doctype, name = "Payment Request", metadata["payment_request"]
+
+		if doctype and name and frappe.db.exists(doctype, name):
+			return frappe.get_doc(doctype, name)
