@@ -98,6 +98,8 @@ def make_packing_list(doc, order_packed_items=None):
 			item_row.is_product_bundle = 1 if bundle_name else 0
 
 		if bundle_name:
+			# @dokos: the bundle owns the price-from-children flag
+			bundle: ProductBundle = frappe.get_cached_doc("Product Bundle", bundle_name)  # type: ignore
 			for bundle_item, so_packed_item in get_bundle_components(
 				doc, item_row, bundle_name, order_packed_items
 			):
@@ -172,7 +174,8 @@ def get_kept_packed_items(doc):
 				)
 
 
-def is_product_bundle(item_code: str) -> bool:
+def get_product_bundle_name(item_code="", *, product_bundle_name="") -> str:  # @dokos
+	"""Resolve a submitted bundle version, falling back to the active version."""
 	from erpnext.selling.doctype.product_bundle.product_bundle import get_active_product_bundle
 
 	if item_code and product_bundle_name:
