@@ -11495,6 +11495,11 @@ msgstr "Le compte de banque/espèce {0} n'appartient pas à la société {1}"
 msgid "Banking"
 msgstr "Banque"
 
+#. Title of a Sidebar
+#: erpnext/accounts/sidebar/banking_and_payments/banking_and_payments.json
+msgid "Banking and Payments"
+msgstr "Banque et paiements"
+
 #. Label of a Workspace Sidebar Item
 #: erpnext/workspace_sidebar/payments.json
 msgid "Banking Setup"

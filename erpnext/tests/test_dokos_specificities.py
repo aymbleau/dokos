@@ -42,6 +42,7 @@ or "inline // @dokos in <path>" for JS/Vue/HTML behaviour that has no Python tes
 Asset transfer: retain the draft movement flow and do not restore the obsolete submit endpoint -> HERE (TestDokosAssetTransferPort)
 Packaging: Payments remains a bench dependency -> HERE (TestDokosBenchDependencies)
 Item: valuation rate is not copied on duplication -> HERE (TestDokosItemValuationRateCopy)
+Desk: no shipped sidebar is titled after another module -> HERE (TestDokosSidebarTitles)
 Sales Payment Summary: recompute invoice permissions before querying -> HERE (TestDokosSalesPaymentSummaryPermissions)
 Packaging: banking/cashflow package.json keeps every imported package and matches yarn.lock;
   the #64379 vite-bump port (-Xtheirs) swapped in upstream's whole dependency block and
@@ -16612,3 +16613,26 @@ class TestDokosRFQEmailAnnotation(ERPNextTestSuite):
 		from erpnext.buying.doctype.request_for_quotation.request_for_quotation import send_supplier_emails
 
 		self.assertIs(send_supplier_emails.__annotations__.get("rfq_name"), str)
+
+
+class TestDokosSidebarTitles(FrappeTestCase):
+	"""@dokos: no sidebar erpnext ships may be titled after another module.
+
+	A sidebar's title is its name, and the boot keys each shell by that name. A module with no
+	sidebar of its own gets a computed shell keyed by the module's name. So the `Payments`
+	sidebar (module Accounts) and the payments app's `Payments` module shared one key: the
+	payments app's shell replaced it, and the Payments rail entry left the erpnext rail. Dodock
+	refuses such a title in `Sidebar.validate_title_is_its_own`, but an import does not run it.
+	"""
+
+	def test_no_sidebar_is_titled_after_another_module(self):
+		modules = set(frappe.get_all("Module Def", pluck="name"))
+		app_path = Path(frappe.get_app_path("erpnext"))
+		clashes = []
+		for path in app_path.glob("*/sidebar/*/*.json"):
+			sidebar = json.loads(path.read_text())
+			title = sidebar.get("title") or sidebar.get("module")
+			if title != sidebar.get("module") and title in modules:
+				clashes.append(f"{path.relative_to(app_path)}: {title}")
+
+		self.assertEqual(clashes, [], "a sidebar is titled after another module")

@@ -598,7 +598,7 @@
   }
  ],
  "module": "Accounts",
- "name": "Payments",
+ "name": "Banking and Payments",
  "standard": 1,
- "title": "Payments"
+ "title": "Banking and Payments"
 }
