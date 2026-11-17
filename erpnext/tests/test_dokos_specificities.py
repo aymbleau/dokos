@@ -19,6 +19,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
 Portal party lists retain Customer and Supplier identity filtering -> HERE (TestDokosPortalPartyFields)
+Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
 Project costing, hook scripts, build assets, party metadata and Payment Entry metadata -> HERE (TestDokosVersion1660Port)
@@ -13490,6 +13491,12 @@ class TestDokosBatchHistoryCutoff(ERPNextTestSuite):
 
 class TestDokosProductionPlanEndpointAnnotations(ERPNextTestSuite):
 	"""Production Plan endpoints keep the type hints frappe validates on whitelisted calls."""
+
+	def test_set_status_keeps_return_annotation(self):
+		from erpnext.manufacturing.doctype.production_plan.production_plan import ProductionPlan
+
+		self.assertIn("return", ProductionPlan.set_status.__annotations__)
+		self.assertIsNone(ProductionPlan.set_status.__annotations__["return"])
 
 	def test_get_so_details_annotates_sales_order(self):
 		from erpnext.manufacturing.doctype.production_plan.production_plan import get_so_details

@@ -832,7 +832,12 @@ class ProductionPlan(Document):
 			sre_doc.cancel()
 
 	@frappe.whitelist()
-	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:
+	def set_status(self, close: bool | None = None, update_bin: bool = False) -> None:  # @dokos
+		if close is not None:
+			self.reload()
+			if self.docstatus != 1:
+				frappe.throw(_("Only a submitted Production Plan can be closed or re-opened"))
+
 		self.check_permission("write")
 
 		if close is None and self.status == "Closed":
