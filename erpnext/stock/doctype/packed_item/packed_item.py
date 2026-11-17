@@ -101,6 +101,8 @@ def make_packing_list(doc, order_packed_items=None):
 			item_row.is_product_bundle = 1 if bundle_name else 0
 
 		if bundle_name:
+			# @dokos: the price-from-children flag belongs to each Product Bundle
+			bundle: ProductBundle = frappe.get_cached_doc("Product Bundle", bundle_name)  # type: ignore
 			component_rows = get_bundle_components(doc, item_row, bundle_name, order_packed_items)
 			return_qty = get_return_qty(doc, item_row, component_rows, returned_packed_qty)
 			for bundle_item, so_packed_item in component_rows:
@@ -131,7 +133,7 @@ def make_packing_list(doc, order_packed_items=None):
 					if location:
 						update_packed_item_with_pick_list_info(item_row, pi_row, location)
 
-					if set_price_from_children:  # create/update bundle item wise price dict
+					if bundle.editable_bundle_item_rates:  # @dokos
 						update_product_bundle_rate(parent_items_price, pi_row, item_row)
 
 	if not reset:
