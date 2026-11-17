@@ -297,6 +297,59 @@ class TestBankTransaction(ERPNextTestSuite):
 			frappe.db.get_value("Sales Invoice Payment", dict(parent=payment.name), "clearance_date"), None
 		)
 
+	def test_reconcile_closes_open_assignments(self):
+		# @dokos: an assignment on a reconciled transaction is closed and its author notified
+		from unittest.mock import patch
+
+		bank_transaction, payment = self.add_herr_g_payment()
+		todo = frappe.get_doc(
+			{
+				"doctype": "ToDo",
+				"reference_type": "Bank Transaction",
+				"reference_name": bank_transaction.name,
+				"allocated_to": "Administrator",
+				"assigned_by": "test@example.com",
+				"description": "Reconcile",
+			}
+		).insert(ignore_permissions=True)
+
+		with patch(
+			"frappe.desk.doctype.notification_log.notification_log.enqueue_create_notification"
+		) as notify:
+			reconcile_vouchers(
+				bank_transaction.name,
+				json.dumps(
+					[
+						{
+							"payment_doctype": "Payment Entry",
+							"payment_name": payment.name,
+							"amount": bank_transaction.unallocated_amount,
+						}
+					]
+				),
+			)
+
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "status"), "Closed")
+		notify.assert_called_once()
+		self.assertEqual(notify.call_args.args[0], ["test@example.com"])
+
+	def test_partial_reconciliation_keeps_assignments_open(self):
+		# @dokos
+		bank_transaction, payment = self.add_herr_g_payment()
+		todo = frappe.get_doc(
+			{
+				"doctype": "ToDo",
+				"reference_type": "Bank Transaction",
+				"reference_name": bank_transaction.name,
+				"allocated_to": "Administrator",
+				"description": "Reconcile",
+			}
+		).insert(ignore_permissions=True)
+		bank_transaction.reload()
+		bank_transaction.save()
+
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "status"), "Open")
+
 	def add_herr_g_payment(self):
 		bank_transaction = add_transaction(
 			self.bank_account,
