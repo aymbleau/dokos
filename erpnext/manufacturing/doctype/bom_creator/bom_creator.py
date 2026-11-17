@@ -147,7 +147,18 @@ class BOMCreator(Document):
 
 	def update_previous_revision_status(self):
 		if self.previous_revision:
-			frappe.get_doc("BOM Creator", self.previous_revision).set_status(save=True)
+			previous = frappe.get_doc("BOM Creator", self.previous_revision)  # @dokos
+			previous.set_status(save=True)  # @dokos
+			previous.add_comment("Info", self.get_previous_revision_comment())  # @dokos
+
+	# @dokos: set_status writes with db_set, which leaves no Version. Keep a trace on the old revision.
+	def get_previous_revision_comment(self) -> str:
+		if self.docstatus == 2:
+			return _("Revision {0} ({1}) was cancelled. This revision is in use again.").format(
+				self.revision, self.name
+			)
+
+		return _("Superseded by revision {0} ({1}).").format(self.revision, self.name)
 
 	def set_design_name(self):
 		if not self.design_name and self.item_code:

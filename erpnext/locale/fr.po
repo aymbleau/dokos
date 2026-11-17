@@ -100723,3 +100723,187 @@ msgstr "La transaction bancaire {0} n'a plus rien à rapprocher"
 #: erpnext/accounts/doctype/bank_transaction/internal_transfer.py
 msgid "Bank Transaction {0} is not a transfer between two bank accounts of the company"
 msgstr "La transaction bancaire {0} n'est pas un virement entre deux comptes bancaires de la société"
+
+#: erpnext/manufacturing/bom_history/replacements.py
+msgid "BOM replacement in progress"
+msgstr "Remplacement de nomenclature en cours"
+
+#: erpnext/manufacturing/bom_history/replacements.py
+msgid "BOM replaced in parent BOMs"
+msgstr "Nomenclature remplacée dans les nomenclatures parentes"
+
+#: erpnext/manufacturing/bom_history/replacements.py
+msgid "BOM replacement failed"
+msgstr "Échec du remplacement de nomenclature"
+
+#: erpnext/manufacturing/bom_history/replacements.py
+msgid "BOM replacement cancelled"
+msgstr "Remplacement de nomenclature annulé"
+
+#: erpnext/manufacturing/bom_history/replacements.py
+msgid "BOM replacement queued"
+msgstr "Remplacement de nomenclature en attente"
+
+#: erpnext/manufacturing/bom_history/replacements.py
+msgid "{0} replaced by {1}"
+msgstr "{0} remplacée par {1}"
+
+#: erpnext/manufacturing/bom_history/replacements.py
+msgid "{0}: cost {1} → {2}"
+msgstr "{0} : coût {1} → {2}"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "Design created"
+msgstr "Design créé"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "Revision {0} created from {1}"
+msgstr "Révision {0} créée à partir de {1}"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "BOM created"
+msgstr "Nomenclature créée"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "Parts changed"
+msgstr "Pièces modifiées"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "Workflow: {0} → {1}"
+msgstr "Circuit de validation : {0} → {1}"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "Revision {0} submitted"
+msgstr "Révision {0} validée"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "{0} superseded by {1}"
+msgstr "{0} : remplacé par {1}"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "Revision {0} cancelled"
+msgstr "Révision {0} annulée"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "added {0}"
+msgstr "ajout de {0}"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "removed {0}"
+msgstr "retrait de {0}"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "{0}: {1} → {2}"
+msgstr "{0} : {1} → {2}"
+
+#: erpnext/manufacturing/bom_history/design_history.py
+msgid "default BOM"
+msgstr "nomenclature par défaut"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "From design {0}, revision {1}"
+msgstr "Depuis le design {0}, révision {1}"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "Sub-assembly BOM replaced"
+msgstr "Nomenclature de sous-ensemble remplacée"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "Cost updated"
+msgstr "Coût mis à jour"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "cost {0} → {1}"
+msgstr "coût {0} → {1}"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "Set as default BOM"
+msgstr "Définie comme nomenclature par défaut"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "No longer the default BOM"
+msgstr "N'est plus la nomenclature par défaut"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "BOM activated"
+msgstr "Nomenclature activée"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "BOM deactivated"
+msgstr "Nomenclature désactivée"
+
+#: erpnext/manufacturing/bom_history/bom_history.py
+msgid "BOM cancelled"
+msgstr "Nomenclature annulée"
+
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py
+msgid "Revision {0} ({1}) was cancelled. This revision is in use again."
+msgstr "La révision {0} ({1}) a été annulée. Cette révision est de nouveau utilisée."
+
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.py
+msgid "Superseded by revision {0} ({1})."
+msgstr "Remplacé par la révision {0} ({1})."
+
+#: erpnext/public/js/bom_history/timeline.js
+msgid "No changes recorded yet."
+msgstr "Aucune modification enregistrée pour l'instant."
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "Sub-assembly BOMs"
+msgstr "Sous-nomenclatures"
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "Newer BOM: {0}"
+msgstr "Nomenclature plus récente : {0}"
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "Not default"
+msgstr "Pas par défaut"
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "rev. {0}"
+msgstr "rév. {0}"
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "{0} older changes"
+msgstr "{0} modifications plus anciennes"
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "Change History"
+msgstr "Historique des modifications"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "Design Revisions"
+msgstr "Révisions du design"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "Change Log"
+msgstr "Journal des modifications"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "default"
+msgstr "par défaut"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "Revision {0}"
+msgstr "Révision {0}"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "this design"
+msgstr "ce design"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "No BOM created"
+msgstr "Aucune nomenclature créée"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "Filter by revision"
+msgstr "Filtrer par révision"
+
+#: erpnext/public/js/bom_history/design_history.js
+msgid "Rev. {0}"
+msgstr "Rév. {0}"
+
+#: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
+msgid "History"
+msgstr "Historique"
