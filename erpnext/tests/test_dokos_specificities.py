@@ -68,7 +68,7 @@ Terms and Conditions: render without tnc.check_permission() (portal users, serve
 Payment Entry: preserve unreconciled amounts in field order -> HERE (TestDokosPaymentEntryFieldOrder)
 Payment Entry: the cash leg of an Internal Transfer is never unreconciled (dokos/dokos#560); patch registered once -> HERE (TestDokosPaymentEntryCashLegUnreconciled)
 Payment Entry: secured wrapper rejects superseded dunnings -> HERE (TestDokosSupersededDunning)
-Bank Transaction: legacy amounts and status updater survive validation -> HERE (TestDokosBankTransactionCompatibility)
+Bank Transaction: legacy amounts, status updater and submitted update hooks -> HERE (TestDokosBankTransactionCompatibility)
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 Stock Entry: finished good bundles use the entry company and helpers stay in handlers -> HERE (TestDokosStockEntryBundleCompany)
 Stock Entry: preserve manufacture expense account and process-loss dispatch -> HERE (TestDokosStockEntryPort66780)
@@ -1714,6 +1714,25 @@ class TestDokosBankTransactionCompatibility(FrappeTestCase):
 				)
 				BankTransaction.validate(doc)
 				self.assertEqual(doc.status, status)
+
+	def test_submitted_update_calls_existing_v5_hooks(self):
+		from unittest.mock import Mock
+
+		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction
+
+		previous = object()
+		doc = types.SimpleNamespace(
+			_doc_before_save=previous,
+			set_payment_entries_clearance_date=Mock(),
+			set_status=Mock(),
+			_update_linked_payment_orders=Mock(),
+			_close_assignments_when_reconciled=Mock(),
+		)
+		BankTransaction.on_update_after_submit(doc)
+		doc.set_payment_entries_clearance_date.assert_called_once_with()
+		doc.set_status.assert_called_once_with(update=True)
+		doc._update_linked_payment_orders.assert_called_once_with(previous)
+		doc._close_assignments_when_reconciled.assert_called_once_with(previous)
 
 	def test_status_updater_is_not_shadowed(self):
 		from erpnext.accounts.doctype.bank_transaction.bank_transaction import BankTransaction

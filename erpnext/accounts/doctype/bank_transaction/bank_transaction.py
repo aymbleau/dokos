@@ -192,7 +192,6 @@ class BankTransaction(StatusUpdater):
 		self.set_payment_entries_clearance_date()
 		self.set_status(update=True)
 		self._update_linked_payment_orders(self._doc_before_save)  # @dokos
-		self._update_payroll_summary_settlement(self._doc_before_save)  # @dokos
 		self._close_assignments_when_reconciled(self._doc_before_save)  # @dokos
 
 	def _close_assignments_when_reconciled(self, doc_before_save=None) -> None:  # @dokos
