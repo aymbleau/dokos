@@ -4,7 +4,7 @@
 import frappe
 from frappe.utils import add_days, add_months, flt, today
 
-from erpnext.accounts.doctype.adjustment_entry.adjustment_entry import get_documents
+from erpnext.accounts.doctype.adjustment_entry.adjustment_entry import get_documents, get_posting_amount
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.report.general_ledger.general_ledger import execute as general_ledger
 from erpnext.accounts.utils import get_balance_on
@@ -188,6 +188,57 @@ class TestAdjustmentEntry(ERPNextTestSuite):
 
 		self.assertRaises(frappe.ValidationError, adjustment_entry.submit)
 		self.assertFalse(self.get_gl_entries(adjustment_entry))
+
+	def test_posting_amount_is_the_share_of_the_period_after_the_posting_date(self):
+		# period start, period end, posting date, amount in days, amount in months (invoice of 1 200)
+		cases = [
+			("2026-10-01", "2027-09-30", "2026-10-31", 1098.08, 1100.00),  # twelve months
+			("2026-10-01", "2027-09-30", "2026-11-30", 999.45, 1000.00),
+			("2026-03-01", "2027-02-28", "2026-12-31", 193.97, 200.00),  # ends in February
+			("2027-03-01", "2028-02-29", "2027-12-31", 196.72, 200.00),  # leap year
+			("2026-10-15", "2027-10-14", "2026-10-31", 1144.11, 1145.16),  # starts mid-month
+			("2026-10-15", "2026-11-14", "2026-10-31", 541.94, 551.69),  # one month
+			("2026-10-01", "2026-12-31", "2026-10-31", 795.65, 800.00),  # quarter
+			("2026-01-01", "2027-12-31", "2026-12-31", 600.00, 600.00),  # two years
+			("2026-01-01", "2028-12-31", "2026-12-31", 800.36, 800.00),  # three years
+			("2026-10-01", "2027-09-30", "2026-10-15", 1150.68, 1151.61),  # posting date mid-month
+			("2026-10-01", "2027-09-30", "2027-09-29", 3.29, 3.33),  # one day left
+			("2026-10-01", "2027-09-30", "2027-09-30", 0.00, 0.00),  # nothing left
+			("2026-10-01", "2027-09-30", "2026-09-15", 1200.00, 1200.00),  # period not started
+		]
+		for from_date, to_date, date, in_days, in_months in cases:
+			with self.subTest(from_date=from_date, to_date=to_date, date=date):
+				days = get_posting_amount(from_date, to_date, date, 1200, "Days")
+				months = get_posting_amount(from_date, to_date, date, 1200, "Months")
+				self.assertEqual(flt(days, 2), in_days)
+				self.assertEqual(flt(months, 2), in_months)
+				self.assertLessEqual(max(days, months), 1200)
+
+	def get_posting_amount_of_a_quarterly_invoice(self):
+		invoice = make_purchase_invoice(
+			item_code="_Test Non Stock Item",
+			qty=1,
+			rate=1200,
+			expense_account=EXPENSE_ACCOUNT,
+			do_not_save=True,
+		)
+		invoice.from_date = "2026-10-01"
+		invoice.to_date = "2026-12-31"
+		invoice.insert()
+		invoice.submit()
+
+		documents = get_documents("Deferred charges", "2026-10-31", COMPANY)
+		return next(
+			flt(d.posting_amount, 2) for d in documents["documents"] if d.document_name == invoice.name
+		)
+
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"book_deferred_entries_based_on": "Days"})
+	def test_documents_are_prorated_in_days(self):
+		self.assertEqual(self.get_posting_amount_of_a_quarterly_invoice(), 795.65)
+
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"book_deferred_entries_based_on": "Months"})
+	def test_documents_are_prorated_in_months(self):
+		self.assertEqual(self.get_posting_amount_of_a_quarterly_invoice(), 800.00)
 
 
 def get_prepaid_expenses_account(account_name="_Test Prepaid Expenses", account_currency=None):
