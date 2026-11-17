@@ -4038,13 +4038,19 @@ class TestPurchaseInvoice(ERPNextTestSuite, StockTestMixin):
 		self.assertEqual(by_account[round_off_account].credit_in_transaction_currency, 0.4)
 		self.assertEqual(sum(gle.debit for gle in gl_entries), sum(gle.credit for gle in gl_entries))
 
-		payment = get_payment_entry(
-			pi.doctype,
-			pi.name,
-			bank_account="_Test Cash - _TC",
-			bank_amount=964.47,
-		)
-		payment.target_exchange_rate = pi.conversion_rate
+		# @dokos: provide the rate before the payment entry calculates its amounts.
+		from unittest.mock import patch
+
+		with patch(
+			"erpnext.accounts.doctype.payment_entry.payment_entry.get_exchange_rate",
+			return_value=pi.conversion_rate,
+		):
+			payment = get_payment_entry(
+				pi.doctype,
+				pi.name,
+				bank_account="_Test Cash - _TC",
+				bank_amount=964.47,
+			)
 		payment.insert()
 		payment.submit()
 		pi.reload()
