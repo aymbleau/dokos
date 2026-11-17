@@ -19,6 +19,7 @@ Subcontracting returns: preserve consumed serial and batch rates -> HERE (TestDo
 Batch history: normalize datetime filter inputs before the end-of-day cutoff -> HERE (TestDokosBatchHistoryCutoff)
 Coverage catalog — every identified specificity and where it is guarded.
 Portal party lists retain Customer and Supplier identity filtering -> HERE (TestDokosPortalPartyFields)
+RFQ: preserve supplier email endpoint argument annotation -> HERE (TestDokosRFQEmailAnnotation)
 Production Plan: preserve set_status return annotation -> HERE (TestDokosProductionPlanEndpointAnnotations)
 Workstation: complete pending sub-operations before submitting -> inline // @dokos in manufacturing/doctype/workstation/workstation.js
 Migration: retain the title repair patch -> HERE (TestDokosPatchesTxtIntegrity)
@@ -16602,3 +16603,12 @@ class TestDokosItemManufacturerAnnotations(unittest.TestCase):
 		parameters = inspect.signature(get_item_manufacturer_part_no).parameters
 		self.assertIs(parameters["item_code"].annotation, str)
 		self.assertIs(parameters["manufacturer"].annotation, str)
+
+
+class TestDokosRFQEmailAnnotation(ERPNextTestSuite):
+	"""@dokos: typed API validation requires the RFQ name annotation."""
+
+	def test_supplier_email_endpoint_keeps_annotation(self):
+		from erpnext.buying.doctype.request_for_quotation.request_for_quotation import send_supplier_emails
+
+		self.assertIs(send_supplier_emails.__annotations__.get("rfq_name"), str)
