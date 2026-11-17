@@ -63,7 +63,9 @@ class TestReceiptRequest(ERPNextTestSuite):
 			gl_account=create_gl_account("_Test Card " + identifier),
 			bank_account_name="Card " + identifier,
 		)
-		frappe.db.set_value("Bank Account", self.bank_account, "card_holder", self.holder)
+		frappe.db.set_value(
+			"Bank Account", self.bank_account, {"is_credit_card": 1, "card_holder": self.holder}
+		)
 		self.transaction = add_transaction(self.bank_account, "Train ticket", "2026-10-01", withdrawal=42)
 
 	def tearDown(self):
@@ -103,6 +105,18 @@ class TestReceiptRequest(ERPNextTestSuite):
 		frappe.db.set_value("Bank Account", self.bank_account, "card_holder", None)
 		with self.assertRaises(frappe.ValidationError):
 			self.request_as_accountant()
+
+	def test_request_needs_a_credit_card_account(self):
+		frappe.db.set_value("Bank Account", self.bank_account, "is_credit_card", 0)
+		with self.assertRaises(frappe.ValidationError):
+			self.request_as_accountant()
+
+	def test_card_holder_is_cleared_when_the_account_is_not_a_credit_card(self):
+		account = frappe.get_doc("Bank Account", self.bank_account)
+		account.is_credit_card = 0
+		account.card_holder = self.holder
+		account.save()
+		self.assertFalse(account.card_holder)
 
 	def test_request_is_reserved_to_accounts_users(self):
 		frappe.set_user(self.holder)

@@ -251,6 +251,7 @@
    "label": "Is Credit Card"
   },
   {
+   "depends_on": "eval:doc.is_credit_card",
    "description": "Asked for the receipts of the card spending of this account",
    "fieldname": "card_holder",
    "fieldtype": "Link",

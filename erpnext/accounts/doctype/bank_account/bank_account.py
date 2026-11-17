@@ -65,6 +65,11 @@ class BankAccount(Document):
 	def validate(self):
 		self.validate_is_company_account()
 		self.update_default_bank_account()
+		self.clear_card_holder_unless_credit_card()  # @dokos
+
+	def clear_card_holder_unless_credit_card(self):  # @dokos
+		if not self.is_credit_card:
+			self.card_holder = None
 
 	def validate_is_company_account(self):
 		if self.is_company_account:

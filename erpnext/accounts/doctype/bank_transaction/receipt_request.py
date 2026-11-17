@@ -111,10 +111,12 @@ class ReceiptRequest:
 			frappe.throw(_("Only a submitted bank transaction can have a receipt request"))
 
 	def _get_card_holder(self) -> str:
-		holder = frappe.db.get_value("Bank Account", self.transaction.bank_account, "card_holder")
-		if not holder:
+		is_credit_card, holder = frappe.db.get_value(
+			"Bank Account", self.transaction.bank_account, ["is_credit_card", "card_holder"]
+		)
+		if not (is_credit_card and holder):
 			frappe.throw(
-				_("Set a card holder on bank account {0} first").format(
+				_("Bank account {0} must be a credit card with a card holder").format(
 					frappe.bold(self.transaction.bank_account)
 				)
 			)
