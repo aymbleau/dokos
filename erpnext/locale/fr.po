@@ -100687,3 +100687,19 @@ msgstr "{0} a été rapprochée : l'affectation est clôturée"
 #: erpnext/crm/workspace/crm/crm.json
 msgid "Mailing List"
 msgstr "Liste de diffusion"
+
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
+msgid "Create and reconcile automatically"
+msgstr "Créer et rapprocher automatiquement"
+
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.json
+msgid "When the rule matches an unreconciled transaction, create the Bank Entry on the account above and reconcile the transaction with it."
+msgstr "Quand la règle correspond à une transaction non rapprochée, créer l'écriture bancaire sur le compte ci-dessus et rapprocher la transaction avec elle."
+
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py
+msgid "Automatic creation and reconciliation needs a Bank Entry rule with a single account."
+msgstr "La création et le rapprochement automatiques nécessitent une règle d'écriture bancaire avec un seul compte."
+
+#: erpnext/accounts/doctype/bank_transaction_rule/bank_transaction_rule.py
+msgid "Bank Transaction Rule {0}: automatic reconciliation failed"
+msgstr "Règle de transaction bancaire {0} : échec du rapprochement automatique"
