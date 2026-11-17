@@ -1,0 +1,242 @@
+{
+ "actions": [],
+ "creation": "2026-11-17 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "modified": "2026-11-17 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Manufacturing",
+ "owner": "Administrator",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "links": [],
+ "index_web_pages_for_search": 1,
+ "name": "Engineering Change",
+ "autoname": "format:ENG-CHG-{YYYY}-{#####}",
+ "naming_rule": "Expression",
+ "is_submittable": 1,
+ "track_changes": 1,
+ "icon": "git-pull-request",
+ "title_field": "current_bom",
+ "description": "Controlled revision of a BOM, with new revisions of its parent BOMs.",
+ "field_order": [
+  "change_type",
+  "reason",
+  "column_break_main",
+  "requested_by",
+  "effective_date",
+  "execution_status",
+  "section_break_change",
+  "current_bom",
+  "item",
+  "column_break_change",
+  "new_bom",
+  "component",
+  "new_component",
+  "section_break_options",
+  "make_new_boms_default",
+  "update_draft_work_orders",
+  "section_break_parents",
+  "affected_parents",
+  "section_break_work_orders",
+  "affected_work_orders",
+  "section_break_error",
+  "error_log",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "change_type",
+   "fieldtype": "Select",
+   "label": "Change Type",
+   "options": "Replace BOM\nReplace Component",
+   "default": "Replace BOM",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "requested_by",
+   "fieldtype": "Link",
+   "label": "Requested By",
+   "options": "User",
+   "reqd": 1,
+   "default": "__user"
+  },
+  {
+   "fieldname": "effective_date",
+   "fieldtype": "Date",
+   "label": "Effective Date",
+   "default": "Today",
+   "description": "Draft Work Orders planned to start before this date are left unchanged."
+  },
+  {
+   "fieldname": "execution_status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Not Applied\nQueued\nIn Progress\nApplied\nFailed",
+   "default": "Not Applied",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "section_break_change",
+   "fieldtype": "Section Break",
+   "label": "Change"
+  },
+  {
+   "fieldname": "current_bom",
+   "fieldtype": "Link",
+   "label": "BOM to Change",
+   "options": "BOM",
+   "reqd": 1,
+   "in_list_view": 1,
+   "link_filters": "[[\"BOM\",\"docstatus\",\"=\",1],[\"BOM\",\"is_active\",\"=\",1]]"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Item",
+   "options": "Item",
+   "fetch_from": "current_bom.item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_change",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "new_bom",
+   "fieldtype": "Link",
+   "label": "New BOM",
+   "options": "BOM",
+   "depends_on": "eval:doc.change_type=='Replace BOM' || doc.new_bom",
+   "mandatory_depends_on": "eval:doc.change_type=='Replace BOM'",
+   "read_only_depends_on": "eval:doc.change_type=='Replace Component'",
+   "no_copy": 1,
+   "link_filters": "[[\"BOM\",\"docstatus\",\"=\",1],[\"BOM\",\"is_active\",\"=\",1]]"
+  },
+  {
+   "fieldname": "component",
+   "fieldtype": "Link",
+   "label": "Component to Replace",
+   "options": "Item",
+   "depends_on": "eval:doc.change_type=='Replace Component'",
+   "mandatory_depends_on": "eval:doc.change_type=='Replace Component'"
+  },
+  {
+   "fieldname": "new_component",
+   "fieldtype": "Link",
+   "label": "Replacement Component",
+   "options": "Item",
+   "depends_on": "eval:doc.change_type=='Replace Component'",
+   "mandatory_depends_on": "eval:doc.change_type=='Replace Component'"
+  },
+  {
+   "fieldname": "section_break_options",
+   "fieldtype": "Section Break",
+   "label": "Options"
+  },
+  {
+   "fieldname": "make_new_boms_default",
+   "fieldtype": "Check",
+   "label": "Make New BOMs Default",
+   "default": "1",
+   "description": "New BOM revisions become the default BOM of their item. The old revisions stay active and unchanged."
+  },
+  {
+   "fieldname": "update_draft_work_orders",
+   "fieldtype": "Check",
+   "label": "Update Draft Work Orders",
+   "description": "Draft Work Orders that use an old BOM are moved to the new revision. Submitted Work Orders are only listed."
+  },
+  {
+   "fieldname": "section_break_parents",
+   "fieldtype": "Section Break",
+   "label": "Affected Parent BOMs"
+  },
+  {
+   "fieldname": "affected_parents",
+   "fieldtype": "Table",
+   "label": "Affected Parent BOMs",
+   "options": "Engineering Change Parent",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_break_work_orders",
+   "fieldtype": "Section Break",
+   "label": "Open Work Orders"
+  },
+  {
+   "fieldname": "affected_work_orders",
+   "fieldtype": "Table",
+   "label": "Open Work Orders",
+   "options": "Engineering Change Work Order",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "section_break_error",
+   "fieldtype": "Section Break",
+   "label": "Error",
+   "depends_on": "error_log"
+  },
+  {
+   "fieldname": "error_log",
+   "fieldtype": "Long Text",
+   "label": "Error",
+   "read_only": 1,
+   "no_copy": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "options": "Engineering Change",
+   "read_only": 1,
+   "no_copy": 1,
+   "print_hide": 1,
+   "search_index": 1
+  }
+ ],
+ "permissions": [
+  {
+   "role": "Manufacturing Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "submit": 1,
+   "cancel": 1,
+   "amend": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Manufacturing User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1,
+   "email": 1
+  }
+ ]
+}
