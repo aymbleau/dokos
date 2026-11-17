@@ -71,7 +71,30 @@ frappe.ui.form.on("Task", {
 		});
 	},
 
+	refresh: function (frm) {
+		// @dokos: Overdue and Template are set by the system, not picked by hand.
+		erpnext.projects.set_task_status_options(frm);
+	},
+
 	validate: function (frm) {
 		frm.doc.project && frappe.model.remove_from_locals("Project", frm.doc.project);
 	},
 });
+
+// @dokos
+const SYSTEM_TASK_STATUSES = ["Overdue", "Template"];
+let all_task_statuses = null;
+
+erpnext.projects.set_task_status_options = function (frm) {
+	const df = frm.fields_dict.status && frm.fields_dict.status.df;
+	if (!df) return;
+
+	// set_df_property edits the shared field definition: remember the full list on first use.
+	if (!all_task_statuses) all_task_statuses = (df.options || "").split("\n");
+
+	// Keep the current value in the list, or the select would show it blank.
+	const options = all_task_statuses.filter(
+		(option) => !SYSTEM_TASK_STATUSES.includes(option) || option === frm.doc.status
+	);
+	frm.set_df_property("status", "options", options.join("\n"));
+};
