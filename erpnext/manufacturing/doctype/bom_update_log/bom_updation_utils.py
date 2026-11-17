@@ -22,6 +22,7 @@ def replace_bom(boms: dict, log_name: str) -> None:
 	current_bom = boms.get("current_bom")
 	new_bom = boms.get("new_bom")
 
+	replaced_rows = get_rows_using_bom(current_bom)  # @dokos
 	update_new_bom_in_bom_items(current_bom, new_bom)
 
 	frappe.cache().delete_key("bom_children")
@@ -33,6 +34,7 @@ def replace_bom(boms: dict, log_name: str) -> None:
 		# to make separate db calls by using load_doc_before_save
 		# which proves to be expensive while doing bulk replace
 		bom_obj._doc_before_save = copy.deepcopy(bom_obj)
+		restore_replaced_bom(bom_obj._doc_before_save, replaced_rows, current_bom)  # @dokos
 		bom_obj.update_exploded_items()
 		bom_obj.calculate_cost(save_updates=True)
 		bom_obj.db_update()
@@ -100,6 +102,28 @@ def get_bom_links_query():
 		.select(bom_operation.parent, bom_operation.bom_no)
 		.where((bom_operation.docstatus < 2) & (bom_operation.parenttype == "BOM"))
 	)
+
+
+# @dokos: the rows are updated in SQL before the parent BOMs are loaded. Put the old BOM back in the
+# copy used for versioning, so that the Version log shows which sub-assembly BOM was replaced.
+def get_rows_using_bom(bom: str) -> set[str]:
+	rows = set()
+	for doctype in ("BOM Item", "BOM Operation"):
+		rows.update(
+			frappe.get_all(
+				doctype,
+				filters={"bom_no": bom, "docstatus": ("<", 2), "parenttype": "BOM"},
+				pluck="name",
+			)
+		)
+	return rows
+
+
+# @dokos
+def restore_replaced_bom(bom_doc, replaced_rows: set[str], current_bom: str) -> None:
+	for row in [*bom_doc.items, *bom_doc.operations]:
+		if row.name in replaced_rows:
+			row.bom_no = current_bom
 
 
 def update_new_bom_in_bom_items(current_bom: str, new_bom: str) -> None:
