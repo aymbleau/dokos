@@ -4,6 +4,7 @@ const panel = ".transactions-table";
 const rows = `${panel} tbody .rec-table__row`;
 const footer = `${panel} .rec-table__footer`;
 const search = `${panel} .rec-search__input`;
+const RECEIPT_STATUSES = ["", "Requested", "Received", "Not needed"];
 
 function requestArgs(request) {
 	return typeof request.body === "string"
@@ -16,6 +17,7 @@ context("Bank reconciliation pagination", () => {
 	let failNext;
 	let delaySearch;
 	let delayedDispatched;
+	let lastArgs;
 
 	before(() => cy.login());
 
@@ -32,9 +34,12 @@ context("Bank reconciliation pagination", () => {
 			bank_party_name: "ACME",
 			amount: i + 1,
 			unallocated_amount: i < 100 ? i + 1 : 0,
+			receipt_status: RECEIPT_STATUSES[i % 4],
+			receipt_holder: i % 4 === 1 ? "Administrator" : null,
 		}));
 		cy.intercept("POST", `**/api/method/${api}`, (req) => {
 			const args = requestArgs(req);
+			lastArgs = args;
 			if (delaySearch && args.search === "recent") {
 				delayedDispatched = true;
 				req.alias = "delayedSearch";
@@ -47,6 +52,14 @@ context("Bank reconciliation pagination", () => {
 			let matches = transactions.filter(
 				(row) =>
 					args.status === "All" || (args.status === "Unreconciled") === !!row.unallocated_amount
+			);
+			matches = matches.filter(
+				(row) =>
+					!args.receipt ||
+					args.receipt === "All" ||
+					(args.receipt === "Missing"
+						? ["", "Requested"].includes(row.receipt_status)
+						: row.receipt_status === args.receipt)
 			);
 			matches = matches.filter((row) =>
 				row.description.toLowerCase().includes((args.search || "").trim().toLowerCase())
@@ -218,5 +231,26 @@ context("Bank reconciliation pagination", () => {
 			.should("be.visible")
 			.click();
 		cy.get(footer).should("contain", "0–0 of 0");
+	});
+
+	it("shows a receipt chip per status and filters missing receipts", () => {
+		showAll();
+		// Newest first: PAGINATION-0599 (Not needed), 0598 (Received), 0597 (Requested), 0596 (Missing).
+		const chip = (index) => cy.get(rows).eq(index).find(".rec-receipt-chip");
+		chip(0).should("contain", "Not needed").and("have.attr", "aria-label").and("contain", "Not needed");
+		chip(1).should("contain", "Received");
+		chip(2)
+			.should("contain", "Requested")
+			.and("have.attr", "aria-label")
+			.and("contain", "Requested from");
+		chip(3).should("contain", "Missing");
+		cy.get(`${panel} .rec-table__toolbar`)
+			.contains("button", /^Missing$/)
+			.click();
+		cy.get(footer).should("contain", "of 300");
+		cy.wrap(null).should(() => expect(lastArgs.receipt).to.eq("Missing"));
+		cy.get(`${rows} .rec-receipt-chip`).each(($chip) =>
+			expect($chip.text()).to.match(/Missing|Requested/)
+		);
 	});
 });
