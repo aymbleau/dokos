@@ -1432,6 +1432,10 @@ Customize Form precision warning backport (dokos MR !14168, MR !14770)
 Chart of Accounts Importer (erpnext/accounts/doctype/chart_of_accounts_importer)
 - unset_existing_data deletes the company's Suspense VAT Accounts rows before its accounts
   (Dynamic Links block delete_doc), and only that company's rows       -> HERE (TestDokosCoaImportSuspenseVat)
+Inventory Dimension parent-field permission port (upstream PR #67114, MR !15397)
+- get_parent_fields keeps its typed signature when the read-permission check is added
+  (require_type_annotated_api_methods; the upstream signature is untyped)
+                                                         -> HERE (TestDokosPort67114)
 """
 
 import ast
@@ -16673,3 +16677,18 @@ class TestDokosInternalTransferTranslations(ERPNextTestSuite):
 			"The exchange gain/loss deduction of {0} was removed because there is no exchange difference."
 		)
 		self.assertTrue(message and message.string)
+
+
+class TestDokosPort67114(ERPNextTestSuite):
+	"""@dokos: the upstream port stripped the type hints of get_parent_fields.
+
+	Dodock sets require_type_annotated_api_methods, so an untyped whitelisted method raises on
+	every request: the Inventory Dimension form could no longer list the parent fields.
+	"""
+
+	def test_get_parent_fields_keeps_typed_signature(self):
+		from erpnext.stock.doctype.inventory_dimension.inventory_dimension import get_parent_fields
+
+		params = inspect.signature(get_parent_fields).parameters
+		self.assertIs(params["child_doctype"].annotation, str)
+		self.assertIs(params["dimension_name"].annotation, str)
