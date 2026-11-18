@@ -372,13 +372,21 @@ class SubcontractingInwardOrder(SubcontractingController):
 				{"name": rm_item.bom_detail_no},
 				"qty_consumed_per_unit",
 			)
-			return flt(
+			qty = flt(
+<<<<<<< HEAD
+				qty_consumed_per_unit * data.process_loss_qty,
+				frappe.get_precision("Subcontracting Inward Order Received Item", "required_qty"),
+			)
+			return rm_item.required_qty - rm_item.received_qty + rm_item.returned_qty + qty
+=======
 				rm_item.required_qty
 				- rm_item.received_qty
 				+ rm_item.returned_qty
 				+ qty_consumed_per_unit * data.process_loss_qty,
 				frappe.get_precision("Subcontracting Inward Order Received Item", "required_qty"),
 			)
+			return max(qty, 0)
+>>>>>>> c31b8c9 (fix(subcontracting): propose 0 instead of skipping fully received materials)
 
 		if target_doc and target_doc.get("items"):
 			target_doc.items = []
