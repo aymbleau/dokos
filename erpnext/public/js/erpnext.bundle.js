@@ -33,8 +33,6 @@ import "./call_popup/call_popup";
 import "./utils/dimension_tree_filter";
 import "./utils/ledger_preview.js";
 import "./utils/unreconcile.js";
-import "./utils/receipt_drawer.js"; // @dokos
-import "./utils/receipt_upload.js"; // @dokos
 import "./utils/item_close";
 import "./utils/barcode_scanner";
 import "./telephony";
@@ -67,5 +65,6 @@ import "./accounts/quick_payment_panel.js"; // @dokos
 import "./accounts/payment_request_panel.js"; // @dokos
 import "./accounts/payment_collection.js"; // @dokos
 import "./stock/supply_coverage.js"; // @dokos
+import "./utils/receipt_dialog.js"; // @dokos
 
 // import { sum } from 'frappe/public/utils/util.js'

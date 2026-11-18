@@ -4,18 +4,25 @@ from io import BytesIO
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import add_days, now_datetime
 from pypdf import PdfWriter
 
+from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import reconcile_vouchers
+from erpnext.accounts.doctype.bank_transaction.receipt_mail import send_receipt_reminders
 from erpnext.accounts.doctype.bank_transaction.receipt_request import (
-	ReceiptRequest,
-	get_receipt_page,
+	get_default_holder,
+	mark_receipts_needed,
+	mark_receipts_not_needed,
+	request_receipts,
 	upload_receipt,
 )
 from erpnext.accounts.doctype.bank_transaction.test_bank_transaction import (
 	add_transaction,
 	create_bank_account,
 	create_gl_account,
+	pay_purchase_invoice,
 )
+from erpnext.setup.doctype.employee.test_employee import make_employee
 from erpnext.tests.utils import ERPNextTestSuite
 
 
@@ -57,148 +64,304 @@ def make_user(email: str, roles: list[str], user_type: str = "System User") -> s
 	return email
 
 
-class TestReceiptRequest(ERPNextTestSuite):
+def attach(doctype: str, name: str, file_name: str = "receipt.pdf") -> str:
+	file_doc = frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": file_name,
+			"attached_to_doctype": doctype,
+			"attached_to_name": name,
+			"is_private": 1,
+			"content": PDF,
+		}
+	)
+	return file_doc.insert(ignore_permissions=True).name
+
+
+def reconcile(transaction: str, payment_entry, amount: float) -> None:
+	reconcile_vouchers(
+		transaction,
+		json.dumps(
+			[{"payment_doctype": "Payment Entry", "payment_name": payment_entry.name, "amount": amount}]
+		),
+	)
+
+
+def upload(transaction: str | None, file_name: str = "ticket.pdf", content: bytes = PDF) -> dict:
+	"""Call the upload method the way `frappe.handler.upload_file` does."""
+	frappe.local.form_dict = frappe._dict(docname=transaction, doctype=None)
+	frappe.local.uploaded_file = content
+	frappe.local.uploaded_filename = file_name
+	return upload_receipt()
+
+
+def emails_to(user: str) -> list[str]:
+	return frappe.get_all("Email Queue Recipient", filters={"recipient": user}, pluck="parent")
+
+
+def email_text(queue_name: str) -> str:
+	mime = message_from_string(frappe.get_doc("Email Queue", queue_name).message)
+	return "".join(
+		part.get_payload(decode=True).decode()
+		for part in mime.walk()
+		if part.get_content_maintype() == "text"
+	)
+
+
+class ReceiptTestCase(ERPNextTestSuite):
+	"""Users, a bank account and a withdrawal shared by the receipt tests."""
+
 	def setUp(self):
+		super().setUp()
 		identifier = frappe.generate_hash(length=8)
 		self.holder = make_user("receipt.holder@example.com", ["Employee"])
 		self.stranger = make_user("receipt.stranger@example.com", ["Employee"])
 		self.accountant = make_user("receipt.accountant@example.com", ["Accounts User"])
+		self.gl_account = create_gl_account("_Test Receipt " + identifier)
 		self.bank_account = create_bank_account(
-			gl_account=create_gl_account("_Test Card " + identifier),
-			bank_account_name="Card " + identifier,
-		)
-		frappe.db.set_value(
-			"Bank Account", self.bank_account, {"is_credit_card": 1, "card_holder": self.holder}
+			gl_account=self.gl_account, bank_account_name="Receipt " + identifier
 		)
 		self.transaction = add_transaction(self.bank_account, "Train ticket", "2026-10-01", withdrawal=42)
 
 	def tearDown(self):
 		frappe.set_user("Administrator")
+		frappe.local.form_dict = frappe._dict()
+		frappe.local.uploaded_file = None
+		frappe.local.uploaded_filename = None
+		super().tearDown()
 
-	def request_as_accountant(self):
+	def status(self, name: str | None = None) -> str:
+		return frappe.db.get_value("Bank Transaction", name or self.transaction.name, "receipt_status")
+
+	def open_todos(self, name: str | None = None, user: str | None = None) -> list[str]:
+		return frappe.get_all(
+			"ToDo",
+			filters={
+				"reference_type": "Bank Transaction",
+				"reference_name": name or self.transaction.name,
+				"allocated_to": user or self.holder,
+				"status": "Open",
+			},
+			pluck="name",
+		)
+
+	def request(self, *names: str, message: str | None = None) -> dict:
 		frappe.set_user(self.accountant)
-		return self.transaction.request_receipt()
+		result = request_receipts(list(names) or [self.transaction.name], self.holder, message)
+		frappe.set_user("Administrator")
+		return result
 
-	def test_request_sets_status_assigns_and_emails_the_holder(self):
-		self.assertEqual(self.request_as_accountant(), self.holder)
 
-		self.transaction.reload()
-		self.assertEqual(self.transaction.receipt_status, "Requested")
-		self.assertEqual(self.transaction.receipt_holder, self.holder)
+class TestReceiptRequest(ReceiptTestCase):
+	def test_batch_request_sends_one_email_and_opens_one_todo_each(self):
+		other = add_transaction(self.bank_account, "Hotel", "2026-10-02", withdrawal=120)
+		before = len(emails_to(self.holder))
+
+		result = self.request(self.transaction.name, other.name, message="<b>Before Friday</b>")
+
+		self.assertEqual(result["requested"], [self.transaction.name, other.name])
+		self.assertEqual(result["skipped"], [])
+		for name in (self.transaction.name, other.name):
+			self.assertEqual(self.status(name), "Requested")
+			self.assertEqual(len(self.open_todos(name)), 1)
+			self.assertEqual(
+				frappe.db.get_value("Bank Transaction", name, "receipt_requested_by"), self.accountant
+			)
+		self.assertFalse(
+			frappe.db.exists("Notification Log", {"for_user": self.holder, "type": "Assignment"})
+		)
+
+		emails = emails_to(self.holder)
+		self.assertEqual(len(emails), before + 1)
+		text = email_text(emails[-1])
+		self.assertIn(self.transaction.name, text)
+		self.assertIn(other.name, text)
+		self.assertIn("receipt_status=Requested", text)
+		self.assertIn("&lt;b&gt;Before Friday&lt;/b&gt;", text)
+
+	def test_request_works_on_any_bank_account_and_shares_the_transaction(self):
+		self.request()
 		self.assertTrue(
 			frappe.db.exists(
-				"ToDo",
+				"DocShare",
 				{
-					"reference_type": "Bank Transaction",
-					"reference_name": self.transaction.name,
-					"allocated_to": self.holder,
-					"status": "Open",
+					"share_doctype": "Bank Transaction",
+					"share_name": self.transaction.name,
+					"user": self.holder,
 				},
 			)
 		)
-		email = frappe.get_all(
-			"Email Queue",
-			filters={"reference_doctype": "Bank Transaction", "reference_name": self.transaction.name},
-			pluck="name",
+
+	def test_request_again_keeps_one_todo(self):
+		self.request()
+		self.request()
+		self.assertEqual(len(self.open_todos()), 1)
+
+	def test_received_and_not_needed_transactions_are_skipped(self):
+		other = add_transaction(self.bank_account, "Bank fee", "2026-10-02", withdrawal=3)
+		self.transaction.db_set("receipt_status", "Received")
+		other.db_set("receipt_status", "Not needed")
+		result = self.request(self.transaction.name, other.name)
+		self.assertEqual(result["requested"], [])
+		self.assertEqual(result["skipped"], [self.transaction.name, other.name])
+		self.assertFalse(self.open_todos())
+
+	def test_request_again_is_a_reminder(self):
+		self.request()
+		self.transaction.db_set("receipt_reminded_on", now_datetime())
+		before = len(emails_to(self.holder))
+		result = self.request()
+		self.assertEqual(result["requested"], [self.transaction.name])
+		self.assertFalse(
+			frappe.db.get_value("Bank Transaction", self.transaction.name, "receipt_reminded_on")
 		)
-		self.assertTrue(email)
-		mime = message_from_string(frappe.get_doc("Email Queue", email[0]).message)
-		message = "".join(
-			part.get_payload(decode=True).decode()
-			for part in mime.walk()
-			if part.get_content_maintype() == "text"
-		)
-		self.assertIn(f"/app/receipt-request?transaction={self.transaction.name}", message)
+		self.assertEqual(len(emails_to(self.holder)), before + 1)
 
-	def test_request_needs_a_card_holder(self):
-		frappe.db.set_value("Bank Account", self.bank_account, "card_holder", None)
-		with self.assertRaises(frappe.ValidationError):
-			self.request_as_accountant()
-
-	def test_request_needs_a_credit_card_account(self):
-		frappe.db.set_value("Bank Account", self.bank_account, "is_credit_card", 0)
-		with self.assertRaises(frappe.ValidationError):
-			self.request_as_accountant()
-
-	def test_card_holder_is_cleared_when_the_account_is_not_a_credit_card(self):
-		account = frappe.get_doc("Bank Account", self.bank_account)
-		account.is_credit_card = 0
-		account.card_holder = self.holder
-		account.save()
-		self.assertFalse(account.card_holder)
-
-	def test_request_is_reserved_to_accounts_users(self):
+	def test_request_needs_write_permission(self):
 		frappe.set_user(self.holder)
 		with self.assertRaises(frappe.PermissionError):
-			self.transaction.request_receipt()
+			request_receipts([self.transaction.name], self.holder)
 
-	def test_portal_only_holder_is_refused(self):
-		portal_holder = make_user("receipt.portal@example.com", [], user_type="Website User")
-		frappe.db.set_value("Bank Account", self.bank_account, "card_holder", portal_holder)
-		with self.assertRaises(frappe.ValidationError):
-			self.request_as_accountant()
-		self.assertFalse(frappe.db.exists("Email Queue", {"reference_name": self.transaction.name}))
-
-	def test_page_sends_a_reader_to_the_form(self):
+	def test_portal_user_cannot_be_asked(self):
+		portal = make_user("receipt.portal@example.com", [], user_type="Website User")
 		frappe.set_user(self.accountant)
-		self.assertEqual(get_receipt_page(self.transaction.name), {"open_form": True})
+		with self.assertRaises(frappe.ValidationError):
+			request_receipts(json.dumps([self.transaction.name]), portal)
+		self.assertFalse(self.status())
 
-	def test_page_sends_the_assigned_holder_to_the_form(self):
-		self.request_as_accountant()
-		frappe.set_user(self.holder)
-		self.assertEqual(get_receipt_page(self.transaction.name), {"open_form": True})
+	def test_request_is_refused_when_sharing_is_disabled_and_the_holder_cannot_read(self):
+		real = frappe.get_system_settings
 
-	def test_page_gives_the_holder_the_summary_when_the_form_is_closed(self):
-		self.request_as_accountant()
-		# The assignment shares the document; without the share the holder cannot read it.
+		def settings(key):
+			return 1 if key == "disable_document_sharing" else real(key)
+
+		frappe.set_user(self.accountant)
+		with patch("frappe.get_system_settings", side_effect=settings):
+			with self.assertRaises(frappe.ValidationError):
+				request_receipts([self.transaction.name], self.holder)
+		self.assertFalse(self.status())
+		self.assertFalse(self.open_todos())
+
+	def test_draft_transaction_is_refused(self):
+		draft = frappe.get_doc(
+			{
+				"doctype": "Bank Transaction",
+				"description": "Draft",
+				"date": "2026-10-03",
+				"currency": "INR",
+				"bank_account": self.bank_account,
+				"company": "_Test Company",
+				"withdrawal": 10,
+			}
+		).insert()
+		frappe.set_user(self.accountant)
+		with self.assertRaises(frappe.ValidationError):
+			request_receipts([draft.name], self.holder)
+
+	def test_default_holder_is_the_card_holder_then_the_employee(self):
+		frappe.db.set_value(
+			"Bank Account", self.bank_account, {"is_credit_card": 1, "card_holder": self.holder}
+		)
+		self.assertEqual(get_default_holder(self.transaction.name), self.holder)
+
+		employee_user = make_user("receipt.employee@example.com", ["Employee"])
+		employee = make_employee(employee_user, company="_Test Company")
+		other_account = create_bank_account(
+			gl_account=create_gl_account("_Test Receipt Other " + frappe.generate_hash(length=6)),
+			bank_account_name="Receipt Other " + frappe.generate_hash(length=6),
+		)
+		refund = add_transaction(
+			other_account, "Refund", "2026-10-04", withdrawal=15, party_type="Employee", party=employee
+		)
+		self.assertEqual(get_default_holder([refund.name]), employee_user)
+		self.assertIsNone(get_default_holder([self.transaction.name, refund.name]))
+
+	def test_not_needed_and_needed_again(self):
+		self.request()
+		frappe.set_user(self.accountant)
+		mark_receipts_not_needed([self.transaction.name])
+		self.assertEqual(self.status(), "Not needed")
+		self.assertFalse(self.open_todos())
+
+		mark_receipts_needed([self.transaction.name])
+		self.assertEqual(self.status(), "Requested")
+		self.assertEqual(len(self.open_todos()), 1)
+
+	def test_needed_again_with_a_file_is_received(self):
+		frappe.set_user(self.accountant)
+		mark_receipts_not_needed([self.transaction.name])
 		frappe.set_user("Administrator")
-		frappe.share.remove("Bank Transaction", self.transaction.name, self.holder)
-		frappe.set_user(self.holder)
-		data = get_receipt_page(self.transaction.name)
-		self.assertFalse(data["open_form"])
-		self.assertEqual(data["summary"]["name"], self.transaction.name)
+		attach("Bank Transaction", self.transaction.name)
+		self.assertEqual(self.status(), "Not needed")
 
-	def test_page_hides_missing_and_forbidden_transactions(self):
-		self.request_as_accountant()
-		frappe.set_user(self.stranger)
-		for name in (self.transaction.name, "ACC-BTN-DOES-NOT-EXIST"):
-			with self.assertRaises(frappe.PermissionError):
-				get_receipt_page(name)
+		frappe.set_user(self.accountant)
+		mark_receipts_needed([self.transaction.name])
+		self.assertEqual(self.status(), "Received")
 
-	def test_requested_holder_uploads_and_status_becomes_received(self):
-		self.request_as_accountant()
-		self.transaction.reload()
+	def test_reconciliation_keeps_the_receipt_todo_until_the_receipt_arrives(self):
+		self.request()
+		payment = pay_purchase_invoice(self.gl_account, "Receipt Supplier", 42, "Ticket 1", "2026-10-01")
+		reconcile(self.transaction.name, payment, 42)
 
-		frappe.set_user(self.holder)
-		file_name = ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
-
-		file_doc = frappe.get_doc("File", file_name)
-		self.assertEqual(file_doc.attached_to_name, self.transaction.name)
-		self.assertTrue(file_doc.is_private)
 		self.assertEqual(
-			frappe.db.get_value("Bank Transaction", self.transaction.name, "receipt_status"), "Received"
+			frappe.db.get_value("Bank Transaction", self.transaction.name, "status"), "Reconciled"
+		)
+		self.assertEqual(self.status(), "Requested")
+		self.assertEqual(len(self.open_todos()), 1)
+
+		frappe.set_user(self.holder)
+		upload(self.transaction.name)
+		self.assertEqual(self.status(), "Received")
+		self.assertFalse(self.open_todos())
+
+
+class TestReceiptUpload(ReceiptTestCase):
+	def test_holder_uploads_and_the_requester_is_told(self):
+		self.request()
+		frappe.set_user(self.holder)
+		file = upload(self.transaction.name)
+
+		self.assertEqual(file["attached_to_name"], self.transaction.name)
+		self.assertTrue(file["is_private"])
+		self.assertEqual(self.status(), "Received")
+		self.assertFalse(self.open_todos())
+		self.assertTrue(
+			frappe.db.exists(
+				"Notification Log",
+				{"for_user": self.accountant, "type": "Alert", "document_name": self.transaction.name},
+			)
 		)
 
-	def test_other_users_cannot_upload(self):
-		self.request_as_accountant()
-		self.transaction.reload()
+	def test_requester_who_uploads_is_not_told(self):
+		self.request()
+		frappe.set_user(self.accountant)
+		upload(self.transaction.name)
+		self.assertEqual(self.status(), "Received")
+		self.assertFalse(frappe.db.exists("Notification Log", {"for_user": self.accountant, "type": "Alert"}))
 
-		for user in (self.stranger, "Guest"):
+	def test_other_users_and_missing_transactions_get_the_same_refusal(self):
+		self.request()
+		for user, name in (
+			(self.stranger, self.transaction.name),
+			("Guest", self.transaction.name),
+			(self.holder, "ACC-BTN-DOES-NOT-EXIST"),
+			(self.holder, None),
+		):
 			frappe.set_user(user)
 			with self.assertRaises(frappe.PermissionError):
-				ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
+				upload(name)
 
-	def test_holder_cannot_upload_before_the_request(self):
+	def test_holder_cannot_upload_before_the_request_or_once_not_needed(self):
 		frappe.set_user(self.holder)
 		with self.assertRaises(frappe.PermissionError):
-			ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
+			upload(self.transaction.name)
 
-	def test_accounts_user_can_upload_directly(self):
+		self.request()
 		frappe.set_user(self.accountant)
-		ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
-		self.assertEqual(
-			frappe.db.get_value("Bank Transaction", self.transaction.name, "receipt_status"), "Received"
-		)
+		mark_receipts_not_needed([self.transaction.name])
+		frappe.set_user(self.holder)
+		with self.assertRaises(frappe.PermissionError):
+			upload(self.transaction.name)
 
 	def test_received_hook_runs_and_a_failing_hook_keeps_the_receipt(self):
 		real_get_hooks = frappe.get_hooks
@@ -211,47 +374,59 @@ class TestReceiptRequest(ERPNextTestSuite):
 		HOOK_CALLS.clear()
 		frappe.set_user(self.accountant)
 		with patch("frappe.get_hooks", side_effect=get_hooks):
-			file_name = ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
+			file = upload(self.transaction.name)
 
-		self.assertEqual(HOOK_CALLS, [(self.transaction.name, file_name)])
-		self.assertTrue(frappe.db.exists("File", file_name))
+		self.assertEqual(HOOK_CALLS, [(self.transaction.name, file["name"])])
+		self.assertTrue(frappe.db.exists("File", file["name"]))
 
-	def test_broken_pdf_is_refused(self):
-		frappe.set_user(self.accountant)
-		with self.assertRaises(frappe.ValidationError):
-			ReceiptRequest(self.transaction).receive("broken.pdf", b"%PDF-1.4 truncated")
-
-	def test_only_pdf_and_images_are_accepted(self):
+	def test_only_valid_pdf_and_images_are_accepted(self):
 		frappe.set_user(self.accountant)
 		for file_name, content in (
 			("page.html", b"<script>1</script>"),
 			("logo.svg", b"<svg/>"),
 			("a.pdf", b""),
+			("broken.pdf", b"%PDF-1.4 truncated"),
 		):
 			with self.assertRaises(frappe.ValidationError):
-				ReceiptRequest(self.transaction).receive(file_name, content)
+				upload(self.transaction.name, file_name, content)
 
-	def test_not_needed_closes_the_request(self):
-		frappe.set_user(self.accountant)
-		self.transaction.mark_receipt_not_needed()
-		self.transaction.reload()
-		self.assertEqual(self.transaction.receipt_status, "Not needed")
 
-		frappe.set_user(self.holder)
-		with self.assertRaises(frappe.PermissionError):
-			ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
+class TestReceiptReminders(ReceiptTestCase):
+	def setUp(self):
+		super().setUp()
+		frappe.db.set_single_value("Accounts Settings", "receipt_reminder_days", 7)
 
-	def test_endpoint_hides_missing_transactions(self):
-		frappe.set_user(self.holder)
-		with self.assertRaises(frappe.PermissionError):
-			upload_receipt("ACC-BTN-DOES-NOT-EXIST")
+	def age(self, name: str, days: int) -> None:
+		frappe.db.set_value("Bank Transaction", name, "receipt_requested_on", add_days(now_datetime(), -days))
 
-	def test_portal_summary_lists_file_names_only(self):
-		self.request_as_accountant()
-		self.transaction.reload()
-		frappe.set_user(self.holder)
-		ReceiptRequest(self.transaction).receive("ticket.pdf", PDF)
+	def test_one_reminder_per_holder_after_the_delay(self):
+		other = add_transaction(self.bank_account, "Taxi", "2026-10-05", withdrawal=30)
+		recent = add_transaction(self.bank_account, "Lunch", "2026-10-06", withdrawal=18)
+		self.request(self.transaction.name, other.name, recent.name)
+		self.age(self.transaction.name, 8)
+		self.age(other.name, 10)
+		self.age(recent.name, 2)
+		before = len(emails_to(self.holder))
 
-		summary = ReceiptRequest(self.transaction).get_summary()
-		self.assertEqual(summary["files"], ["ticket.pdf"])
-		self.assertEqual(json.loads(json.dumps(summary))["receipt_status"], "Received")
+		send_receipt_reminders()
+
+		emails = emails_to(self.holder)
+		self.assertEqual(len(emails), before + 1)
+		text = email_text(emails[-1])
+		self.assertIn(self.transaction.name, text)
+		self.assertIn(other.name, text)
+		self.assertNotIn(recent.name, text)
+		self.assertTrue(frappe.db.get_value("Bank Transaction", other.name, "receipt_reminded_on"))
+		self.assertFalse(frappe.db.get_value("Bank Transaction", recent.name, "receipt_reminded_on"))
+
+		send_receipt_reminders()
+		self.assertEqual(len(emails_to(self.holder)), before + 1)
+
+	def test_zero_days_disables_the_reminder(self):
+		frappe.db.set_single_value("Accounts Settings", "receipt_reminder_days", 0)
+		self.request()
+		self.age(self.transaction.name, 30)
+		before = len(emails_to(self.holder))
+
+		send_receipt_reminders()
+		self.assertEqual(len(emails_to(self.holder)), before)

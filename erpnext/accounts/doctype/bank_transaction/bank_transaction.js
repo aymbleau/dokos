@@ -77,49 +77,15 @@ frappe.ui.form.on("Bank Transaction", {
 			);
 		}
 	},
-	// @dokos: receipt request
+	// @dokos: the requested holder sends the receipt from here; the rest is under View > Receipts
 	add_receipt_buttons(frm) {
-		if (frm.doc.docstatus !== 1 || frm.doc.status === "Cancelled") return;
+		const is_holder = frm.doc.receipt_holder === frappe.session.user;
+		if (frm.doc.docstatus !== 1 || !is_holder) return;
+		if (!["Requested", "Received"].includes(frm.doc.receipt_status)) return;
 
-		// The server checks again: only the requested holder or an accounts user can upload.
-		const can_upload = frm.doc.receipt_holder === frappe.session.user || frm.perm[0]?.write;
-		if (can_upload && frm.doc.receipt_status !== "Not needed") {
-			frm.add_custom_button(
-				__("Upload receipt"),
-				() => erpnext.accounts.show_receipt_upload(frm.doc.name, () => frm.reload_doc()),
-				__("Actions")
-			);
-		}
-
-		frappe.db
-			.get_value("Bank Account", frm.doc.bank_account, ["is_credit_card", "card_holder"])
-			.then((r) => {
-				const account = r.message || {};
-				if (!account.is_credit_card || !account.card_holder) return;
-
-				if (frm.doc.receipt_status !== "Received" && frm.doc.receipt_status !== "Not needed") {
-					frm.add_custom_button(
-						frm.doc.receipt_status === "Requested" ? __("Remind receipt") : __("Request receipt"),
-						() => {
-							frm.call("request_receipt").then((r) => {
-								frappe.show_alert({
-									message: __("Receipt requested from {0}", [r.message]),
-									indicator: "green",
-								});
-								frm.reload_doc();
-							});
-						},
-						__("Actions")
-					);
-				}
-				if (!frm.doc.receipt_status) {
-					frm.add_custom_button(
-						__("Receipt not needed"),
-						() => frm.call("mark_receipt_not_needed").then(() => frm.reload_doc()),
-						__("Actions")
-					);
-				}
-			});
+		frm.add_custom_button(__("Upload receipt"), () =>
+			erpnext.accounts.upload_bank_transaction_receipt(frm.doc.name, () => frm.reload_doc())
+		).addClass("btn-primary");
 	},
 	close_bank_transaction(frm) {
 		return frappe

@@ -101071,81 +101071,60 @@ msgstr "Modifications techniques"
 #: erpnext/public/js/bom_history/bom_sidebar.js
 msgid "All changes of this item"
 msgstr "Toutes les modifications de cet article"
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
 msgid "Receipts"
 msgstr "Justificatifs"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/public/js/utils/receipt_dialog.js
 msgid "No receipt is linked to this document."
 msgstr "Aucun justificatif n'est lié à ce document."
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/public/js/utils/receipt_dialog.js
 msgid "{0} receipt(s)"
 msgstr "{0} justificatif(s)"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Download {0}"
-msgstr "Télécharger {0}"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/doctype/bank_account/bank_account.json
 msgid "Card Holder"
 msgstr "Titulaire de la carte"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/doctype/bank_account/bank_account.json
 msgid "Asked for the receipts of the card spending of this account"
 msgstr "Sollicité pour les justificatifs des dépenses par carte de ce compte"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 msgid "Receipt Status"
 msgstr "Statut du justificatif"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 msgid "Not needed"
 msgstr "Non nécessaire"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 msgid "Receipt Requested From"
 msgstr "Justificatif demandé à"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
 msgid "Receipt Requested On"
 msgstr "Justificatif demandé le"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/public/js/utils/receipt_dialog.js
 msgid "Request receipt"
 msgstr "Demander le justificatif"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Remind receipt"
-msgstr "Relancer le justificatif"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
 msgid "Receipt not needed"
 msgstr "Justificatif non nécessaire"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Receipt requested from {0}"
-msgstr "Justificatif demandé à {0}"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/receipt_files.py
 msgid "Receipts are not available for {0}"
 msgstr "Les justificatifs ne sont pas disponibles pour {0}"
 
 #: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "This bank transaction is not open for receipts"
-msgstr "Cette transaction bancaire n'accepte pas de justificatif"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
 msgid "You are not allowed to add a receipt to this transaction"
 msgstr "Vous n'êtes pas autorisé à ajouter un justificatif à cette transaction"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Only a submitted bank transaction can have a receipt request"
-msgstr "Seule une transaction bancaire validée peut faire l'objet d'une demande de justificatif"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Bank account {0} must be a credit card with a card holder"
-msgstr "Le compte bancaire {0} doit être une carte bancaire avec un titulaire"
 
 #: erpnext/accounts/doctype/bank_transaction/receipt_request.py
 msgid "A receipt must be a PDF or an image"
@@ -101159,51 +101138,210 @@ msgstr "Le fichier est vide"
 msgid "This PDF file is not valid"
 msgstr "Ce fichier PDF n'est pas valide"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Upload the receipt of this card payment"
-msgstr "Déposez le justificatif de ce paiement par carte"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Please upload the receipt of this card payment:"
-msgstr "Merci de déposer le justificatif de ce paiement par carte :"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Upload the receipt"
-msgstr "Déposer le justificatif"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
 msgid "Receipt requested: {0}"
 msgstr "Justificatif demandé : {0}"
 
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Choose a file to upload"
-msgstr "Choisissez un fichier à envoyer"
-
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Upload a receipt"
-msgstr "Déposer un justificatif"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Receipt (PDF or image)"
-msgstr "Justificatif (PDF ou image)"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Files sent"
-msgstr "Fichiers envoyés"
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Thank you, the receipt was sent."
-msgstr "Merci, le justificatif a bien été envoyé."
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "The receipt could not be sent. Check the file type and size."
-msgstr "Le justificatif n'a pas pu être envoyé. Vérifiez le type et la taille du fichier."
-
-#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.js
 msgid "Upload receipt"
 msgstr "Déposer le justificatif"
 
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Receipt Requested By"
+msgstr "Justificatif demandé par"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Receipt Reminded On"
+msgstr "Justificatif relancé le"
+
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Receipt Reminder (Days)"
+msgstr "Relance des justificatifs (jours)"
+
+#: erpnext/accounts/doctype/accounts_settings/accounts_settings.json
+msgid "Days to wait before reminding the person asked for a bank transaction receipt. 0 disables the reminder."
+msgstr "Nombre de jours d'attente avant de relancer la personne sollicitée pour le justificatif d'une transaction bancaire. 0 désactive la relance."
+
 #: erpnext/accounts/doctype/bank_transaction/receipt_request.py
-msgid "Card holder {0} is not a desk user: receipts can only be requested from desk users"
-msgstr "Le titulaire de carte {0} n'est pas un utilisateur du bureau : les justificatifs ne peuvent être demandés qu'aux utilisateurs du bureau"
+msgid "Select at least one bank transaction"
+msgstr "Sélectionnez au moins une transaction bancaire"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Bank transaction {0} must be submitted to have a receipt"
+msgstr "La transaction bancaire {0} doit être validée pour recevoir un justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "{0} is not an enabled desk user: receipts can only be requested from desk users"
+msgstr "{0} n'est pas un utilisateur bureau actif : les justificatifs ne peuvent être demandés qu'aux utilisateurs bureau"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "{0} cannot read bank transaction {1} and document sharing is disabled. Give them read access to bank transactions first."
+msgstr "{0} ne peut pas lire la transaction bancaire {1} et le partage de documents est désactivé. Donnez-lui d'abord l'accès en lecture aux transactions bancaires."
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Missing Permission"
+msgstr "Autorisation manquante"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipts can only be added to a submitted bank transaction"
+msgstr "Les justificatifs ne peuvent être ajoutés qu'à une transaction bancaire validée"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Receipt hook failed"
+msgstr "Échec du hook de réception de justificatif"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "{0} added the receipt of {1}"
+msgstr "{0} a ajouté le justificatif de {1}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_request.py
+msgid "Upload the receipt of bank transaction {0}"
+msgstr "Déposez le justificatif de la transaction bancaire {0}"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "Reminder: {0} receipt(s) still missing"
+msgstr "Relance : {0} justificatif(s) toujours manquant(s)"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "{0} receipts requested"
+msgstr "{0} justificatifs demandés"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "These receipts are still missing. Please upload them:"
+msgstr "Ces justificatifs sont toujours manquants. Merci de les déposer :"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "Please upload the receipt of these bank transactions:"
+msgstr "Merci de déposer le justificatif de ces transactions bancaires :"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "See all the receipts requested from you"
+msgstr "Voir tous les justificatifs qui vous sont demandés"
+
+#: erpnext/accounts/doctype/bank_transaction/receipt_mail.py
+msgid "Receipt reminder failed"
+msgstr "Échec de la relance de justificatif"
+
+#: erpnext/accounts/receipt_status.py
+msgid "Receipt status refresh failed"
+msgstr "Échec de la mise à jour du statut du justificatif"
+
+#: erpnext/accounts/page/bank_reconciliation/transaction_query.py
+msgid "Invalid receipt filter."
+msgstr "Filtre de justificatif non valide."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "The receipts could not be loaded."
+msgstr "Les justificatifs n'ont pas pu être chargés."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Requested from {0} on {1}"
+msgstr "Demandé à {0} le {1}"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Remind"
+msgstr "Relancer"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Receipt needed again"
+msgstr "Justificatif de nouveau nécessaire"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "The receipt is needed again."
+msgstr "Le justificatif est de nouveau nécessaire."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "No receipt yet"
+msgstr "Aucun justificatif pour le moment"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Other documents"
+msgstr "Autres documents"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Receipt uploaded."
+msgstr "Justificatif déposé."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgctxt "Receipt"
+msgid "Requested"
+msgstr "Demandé"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgctxt "Receipt"
+msgid "Received"
+msgstr "Reçu"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgctxt "Receipt"
+msgid "Not needed"
+msgstr "Non nécessaire"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgctxt "Receipt"
+msgid "Missing"
+msgstr "Manquant"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Request receipts for {0} transactions"
+msgstr "Demander les justificatifs de {0} transactions"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Ask"
+msgstr "Demander à"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "The person who can send the receipts. They get one email."
+msgstr "La personne qui peut envoyer les justificatifs. Elle reçoit un seul e-mail."
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Send request"
+msgstr "Envoyer la demande"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "No receipt will be asked for {0} transaction(s). Continue?"
+msgstr "Aucun justificatif ne sera demandé pour {0} transaction(s). Continuer ?"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Receipt requested from {0} for {1} transaction(s)"
+msgstr "Justificatif demandé à {0} pour {1} transaction(s)"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "{0} transaction(s) skipped: receipt received or not needed"
+msgstr "{0} transaction(s) ignorée(s) : justificatif reçu ou non nécessaire"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Attach to"
+msgstr "Joindre à"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "Open {0}"
+msgstr "Ouvrir {0}"
+
+#: erpnext/public/js/utils/receipt_dialog.js
+msgid "No preview for this file type."
+msgstr "Aucun aperçu pour ce type de fichier."
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Request receipts"
+msgstr "Demander les justificatifs"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Requested from {0}"
+msgstr "Demandé à {0}"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgid "Receipt: {0} — open"
+msgstr "Justificatif : {0} — ouvrir"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.json
+msgid "Supporting Document"
+msgstr "Justificatif"
+
+#: erpnext/accounts/page/bank_reconciliation/bank_reconciliation_page/BankReconciliationTransactionList.vue
+msgctxt "Bank Transaction"
+msgid "Receipt"
+msgstr "Justificatif"

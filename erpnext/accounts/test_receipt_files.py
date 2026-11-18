@@ -1,83 +1,79 @@
-import json
+from unittest.mock import patch
 
 import frappe
 
-from erpnext.accounts.doctype.bank_reconciliation_tool.bank_reconciliation_tool import reconcile_vouchers
-from erpnext.accounts.doctype.bank_transaction.test_bank_transaction import (
-	add_transaction,
-	create_bank_account,
-	create_gl_account,
-	pay_purchase_invoice,
+from erpnext.accounts.doctype.bank_transaction.test_bank_transaction import pay_purchase_invoice
+from erpnext.accounts.doctype.bank_transaction.test_receipt_request import (
+	ReceiptTestCase,
+	attach,
+	make_user,
+	reconcile,
 )
-from erpnext.accounts.doctype.bank_transaction.test_receipt_request import PDF, make_user
-from erpnext.accounts.receipt_files import get_receipt_files
-from erpnext.tests.utils import ERPNextTestSuite
+from erpnext.accounts.receipt_files import get_receipt_overview
 
 
-def attach(doctype: str, name: str, file_name: str) -> str:
-	return (
-		frappe.get_doc(
-			{
-				"doctype": "File",
-				"file_name": file_name,
-				"attached_to_doctype": doctype,
-				"attached_to_name": name,
-				"is_private": 1,
-				"content": PDF,
-			}
-		)
-		.insert(ignore_permissions=True)
-		.name
-	)
-
-
-class TestReceiptFiles(ERPNextTestSuite):
+class TestReceiptFiles(ReceiptTestCase):
 	def setUp(self):
-		identifier = frappe.generate_hash(length=8)
-		gl_account = create_gl_account("_Test Drawer " + identifier)
-		bank_account = create_bank_account(gl_account=gl_account, bank_account_name="Drawer " + identifier)
-		self.transaction = add_transaction(bank_account, "Hotel", "2026-10-02", withdrawal=690)
-		self.payment = pay_purchase_invoice(gl_account, "Drawer Supplier", 690, "Hotel 10", "2026-10-02")
-		reconcile_vouchers(
-			self.transaction.name,
-			json.dumps(
-				[{"payment_doctype": "Payment Entry", "payment_name": self.payment.name, "amount": 690}]
-			),
-		)
+		super().setUp()
+		self.payment = pay_purchase_invoice(self.gl_account, "Drawer Supplier", 42, "Hotel 10", "2026-10-02")
+		self.invoice = self.payment.references[0].reference_name
+		reconcile(self.transaction.name, self.payment, 42)
 		attach("Bank Transaction", self.transaction.name, "hotel-card.pdf")
-		attach("Payment Entry", self.payment.name, "hotel-invoice.pdf")
+		attach("Payment Entry", self.payment.name, "hotel-payment.pdf")
+		attach("Purchase Invoice", self.invoice, "hotel-invoice.png")
 		self.reader = make_user("receipt.reader@example.com", ["Accounts User"])
-		self.outsider = make_user("receipt.outsider@example.com", ["Employee"])
-
-	def tearDown(self):
-		frappe.set_user("Administrator")
 
 	def names(self, doctype: str, name: str) -> set[str]:
-		return {file["file_name"] for file in get_receipt_files(doctype, name)}
+		return {file["file_name"] for file in get_receipt_overview(doctype, name)["files"]}
 
-	def test_bank_transaction_shows_its_own_and_its_voucher_files(self):
+	def test_bank_transaction_reaches_the_invoice_behind_its_payment_entry(self):
 		self.assertEqual(
-			self.names("Bank Transaction", self.transaction.name), {"hotel-card.pdf", "hotel-invoice.pdf"}
+			self.names("Bank Transaction", self.transaction.name),
+			{"hotel-card.pdf", "hotel-payment.pdf", "hotel-invoice.png"},
 		)
 
-	def test_voucher_shows_its_own_and_its_bank_transaction_files(self):
+	def test_invoice_reaches_its_bank_transaction_through_the_payment_entry(self):
+		overview = get_receipt_overview("Purchase Invoice", self.invoice)
 		self.assertEqual(
-			self.names("Payment Entry", self.payment.name), {"hotel-card.pdf", "hotel-invoice.pdf"}
+			[(row["doctype"], row["name"]) for row in overview["documents"]],
+			[
+				("Purchase Invoice", self.invoice),
+				("Payment Entry", self.payment.name),
+				("Bank Transaction", self.transaction.name),
+			],
 		)
+		self.assertEqual([row["name"] for row in overview["transactions"]], [self.transaction.name])
 
-	def test_file_entries_carry_a_preview_kind(self):
-		file = get_receipt_files("Bank Transaction", self.transaction.name)[0]
-		self.assertTrue(file["is_pdf"])
-		self.assertFalse(file["is_image"])
+	def test_overview_shape(self):
+		overview = get_receipt_overview("Bank Transaction", self.transaction.name)
+		documents = {(row["doctype"], row["name"]) for row in overview["documents"]}
+		for file in overview["files"]:
+			self.assertIn((file["attached_to_doctype"], file["attached_to_name"]), documents)
+		image = next(file for file in overview["files"] if file["file_name"] == "hotel-invoice.png")
+		self.assertTrue(image["is_image"])
+		self.assertFalse(image["is_pdf"])
+		self.assertTrue(all(row["can_write"] for row in overview["documents"]))
+
+		transaction = overview["transactions"][0]
+		self.assertEqual(transaction["name"], self.transaction.name)
+		self.assertEqual(transaction["receipt_status"], "Received")
+		self.assertTrue(transaction["can_manage"])
+		self.assertTrue(transaction["can_upload"])
+
+	def test_document_without_transaction_has_no_transactions(self):
+		other = pay_purchase_invoice(self.gl_account, "Drawer Supplier", 10, "Hotel 11", "2026-10-03")
+		overview = get_receipt_overview("Payment Entry", other.name)
+		self.assertEqual(overview["transactions"], [])
+		self.assertEqual(overview["documents"][0]["name"], other.name)
 
 	def test_user_without_read_permission_gets_nothing(self):
-		frappe.set_user(self.outsider)
+		frappe.set_user(self.stranger)
 		with self.assertRaises(frappe.PermissionError):
-			get_receipt_files("Bank Transaction", self.transaction.name)
+			get_receipt_overview("Bank Transaction", self.transaction.name)
 
 	def test_doctype_outside_the_hook_list_is_refused(self):
 		with self.assertRaises(frappe.PermissionError):
-			get_receipt_files("User", "Administrator")
+			get_receipt_overview("User", "Administrator")
 
 	def test_linked_document_without_read_permission_is_left_out(self):
 		frappe.set_user(self.reader)
@@ -88,8 +84,10 @@ class TestReceiptFiles(ERPNextTestSuite):
 				return False
 			return real_has_permission(doctype, *args, **kwargs)
 
-		frappe.has_permission = deny_payment_entries
-		try:
-			self.assertEqual(self.names("Bank Transaction", self.transaction.name), {"hotel-card.pdf"})
-		finally:
-			frappe.has_permission = real_has_permission
+		with patch("frappe.has_permission", side_effect=deny_payment_entries):
+			overview = get_receipt_overview("Bank Transaction", self.transaction.name)
+
+		self.assertNotIn("Payment Entry", {row["doctype"] for row in overview["documents"]})
+		self.assertEqual(
+			{file["file_name"] for file in overview["files"]}, {"hotel-card.pdf", "hotel-invoice.png"}
+		)

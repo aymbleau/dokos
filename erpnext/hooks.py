@@ -606,6 +606,10 @@ doc_events = {
 	},
 	"Item": {"validate": "erpnext.regional.france.extensions.item.validate"},  # @dokos
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
+	"File": {  # @dokos: a file on a bank transaction or a reconciled document justifies its receipt
+		"after_insert": "erpnext.accounts.receipt_status.on_file_change",  # @dokos
+		"on_trash": "erpnext.accounts.receipt_status.on_file_change",  # @dokos
+	},  # @dokos
 	"Period Closing Voucher": {
 		"on_submit": "erpnext.regional.france.utils.on_closing_voucher_submission",
 		# @dokos: the periods of the year without a declared French VAT return
@@ -669,6 +673,7 @@ scheduler_events = {
 	"daily": [
 		"erpnext.accounts.cash_flow_forecast.alerts.check_thresholds",  # @dokos
 		"erpnext.accounts.cash_flow_forecast.tax_obligations.refresh_all_tax_payments",  # @dokos
+		"erpnext.accounts.doctype.bank_transaction.receipt_mail.send_receipt_reminders",  # @dokos
 	],
 	"daily_long": [
 		# @dokos — MyUnisoft, ordered: entries out, entries in (staged for review only), then

@@ -59,8 +59,10 @@
   "receipt_section",
   "receipt_status",
   "receipt_holder",
+  "receipt_requested_by",
   "receipt_column",
-  "receipt_requested_on"
+  "receipt_requested_on",
+  "receipt_reminded_on"
  ],
  "fields": [
   {
@@ -406,7 +408,7 @@
   {
    "fieldname": "receipt_section",
    "fieldtype": "Section Break",
-   "label": "Receipt",
+   "label": "Supporting Document",
    "collapsible": 1
   },
   {
@@ -429,6 +431,15 @@
    "read_only": 1
   },
   {
+   "allow_on_submit": 1,
+   "fieldname": "receipt_requested_by",
+   "fieldtype": "Link",
+   "label": "Receipt Requested By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
    "fieldname": "receipt_column",
    "fieldtype": "Column Break"
   },
@@ -439,13 +450,21 @@
    "label": "Receipt Requested On",
    "no_copy": 1,
    "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "receipt_reminded_on",
+   "fieldtype": "Datetime",
+   "label": "Receipt Reminded On",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "icon": "arrow-left-right",
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-17 10:00:00.000000",
+ "modified": "2026-11-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Bank Transaction",

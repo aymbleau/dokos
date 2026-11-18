@@ -29,6 +29,8 @@ class BankTransactionQuery:
 		"bank_party_name",
 		"cash_flow_category",
 		"cash_flow_provenance",
+		"receipt_status",  # @dokos: receipt requests
+		"receipt_holder",  # @dokos: receipt requests
 	)
 	search_fields = ("description", "reference_number", "bank_party_name")
 
@@ -44,12 +46,14 @@ class BankTransactionQuery:
 		sort_field: str,
 		sort_order: str,
 		direction: str = "All",  # @dokos: money in / money out filter
+		receipt: str = "All",  # @dokos: missing or requested receipts filter
 	) -> None:
 		self.offset = self._integer(offset)
 		self.page_size = self._integer(page_size)
 		self.sort_field = sort_field
 		self.sort_order = sort_order
 		self.direction = direction  # @dokos
+		self.receipt = receipt  # @dokos
 		self.search = (search or "").strip().lower()
 		self._validate(bank_account, start_date, end_date, status)
 		self.filters = {
@@ -84,6 +88,9 @@ class BankTransactionQuery:
 		# @dokos: money in / money out filter
 		if self.direction not in ("All", "In", "Out"):
 			frappe.throw(_("Invalid transaction direction."))
+		# @dokos: missing or requested receipts filter
+		if self.receipt not in ("All", "Missing", "Requested"):
+			frappe.throw(_("Invalid receipt filter."))
 		if self.offset < 0 or self.page_size not in (50, 100, 500):
 			frappe.throw(_("Invalid pagination values."))
 		if self.sort_field not in ("date", "amount") or self.sort_order not in ("asc", "desc"):
@@ -97,6 +104,14 @@ class BankTransactionQuery:
 			# @dokos: the bank line's own sign, not the unallocated amount: a reconciled line nets to zero
 			movement = IfNull(table.credit, 0) - IfNull(table.debit, 0)
 			query = query.where(movement > 0 if self.direction == "In" else movement < 0)
+		# @dokos: "Missing" is not stored: no receipt yet, requested or not
+		if self.receipt != "All":
+			table = frappe.qb.DocType("Bank Transaction")
+			receipt_status = IfNull(table.receipt_status, "")
+			if self.receipt == "Missing":
+				query = query.where(receipt_status.isin(("", "Requested")))
+			else:
+				query = query.where(receipt_status == "Requested")
 		if self.search:
 			# Escape LIKE metacharacters to retain literal substring search.
 			pattern = "%" + self.search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
