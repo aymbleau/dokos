@@ -406,13 +406,15 @@ class TestReceiptReminders(ReceiptTestCase):
 		self.age(self.transaction.name, 8)
 		self.age(other.name, 10)
 		self.age(recent.name, 2)
-		before = len(emails_to(self.holder))
+		sent_before = set(emails_to(self.holder))
+		before = len(sent_before)
 
 		send_receipt_reminders()
 
-		emails = emails_to(self.holder)
-		self.assertEqual(len(emails), before + 1)
-		text = email_text(emails[-1])
+		# Not `[-1]`: the request and the reminder can share a creation second.
+		reminders = set(emails_to(self.holder)) - sent_before
+		self.assertEqual(len(reminders), 1)
+		text = email_text(reminders.pop())
 		self.assertIn(self.transaction.name, text)
 		self.assertIn(other.name, text)
 		self.assertNotIn(recent.name, text)
