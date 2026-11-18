@@ -215,27 +215,22 @@ class calculate_taxes_and_totals:
 		self.doc.conversion_rate = flt(self.doc.conversion_rate)
 
 	def calculate_item_rate(self, item):
-		base_rate = get_effective_base_rate(item, item.price_list_rate)
+		# An item no rule applied to may still hold "[]", which must not override the rate typed in
+		applied_rules = get_applied_pricing_rules(item.pricing_rules)
+		has_pricing_rules = bool(applied_rules) and not self.doc.ignore_pricing_rule
+
+		# pricing rules apply on the price list rate, as on the invoices and receipts made from this order
+		base_rate = (
+			flt(item.price_list_rate)
+			if has_pricing_rules
+			else get_effective_base_rate(item, item.price_list_rate)
+		)
 		if not base_rate:
 			remove_margin(item)
 			remove_discount(item)
 			item.rate_with_margin = 0
 			return
 
-		# An item no rule applied to may still hold "[]", which must not override the rate typed in
-		# @dokos: the runtime `flags.ignore_pricing_rule` is a distinct suppression path
-		# from the `ignore_pricing_rule` field (feat d9091b7dfd: "Additional flags to ignore
-		# pricing rules in transactions"). When set we must treat the item as having no
-		# applicable pricing rules so margins are not re-applied from them.
-		# A row that forces its price (row-level `ignore_pricing_rule`) keeps the rules it was given,
-		# but they must no longer drive its rate, discount or margin.
-		ignore_pricing_rules = (
-			self.doc.ignore_pricing_rule
-			or self.doc.flags.ignore_pricing_rule  # @dokos
-			or item.get("ignore_pricing_rule")  # @dokos
-		)
-		applied_rules = [] if ignore_pricing_rules else get_applied_pricing_rules(item.pricing_rules)
-		has_pricing_rules = bool(applied_rules)
 		if has_pricing_rules:
 			remove_margin(item)
 
