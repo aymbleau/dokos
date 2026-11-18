@@ -308,6 +308,55 @@ class TestBankTransaction(ERPNextTestSuite):
 		)
 		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "status"), "Open")
 
+	def test_reconcile_warns_when_payment_entry_reference_differs(self):
+		# @dokos: a Payment Entry quoting another reference than the bank transaction raises a warning
+		from unittest.mock import patch
+
+		def reconcile(payment, bank_transaction):
+			with patch("frappe.msgprint") as msgprint:
+				reconcile_vouchers(
+					bank_transaction.name,
+					json.dumps(
+						[
+							{
+								"payment_doctype": "Payment Entry",
+								"payment_name": payment.name,
+								"amount": bank_transaction.unallocated_amount,
+							}
+						]
+					),
+				)
+			return msgprint
+
+		def make_herr_g_payment(reference_no):
+			# v5-dev's add_herr_g_payment returns the setUp fixture: each case needs its own pair
+			bank_transaction = add_transaction(
+				self.bank_account,
+				"1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G",
+				"2018-10-23",
+				withdrawal=1700,
+			)
+			pi = make_purchase_invoice(supplier="Mr G", qty=1, rate=1700)
+			payment = get_payment_entry("Purchase Invoice", pi.name, bank_account=self.gl_account)
+			payment.reference_no = "Herr G Nov 18"
+			payment.reference_date = "2018-11-01"
+			payment.insert()
+			payment.submit()
+			frappe.db.set_value("Payment Entry", payment.name, "reference_no", reference_no)
+			return bank_transaction, payment
+
+		# "OTHER-1" is not quoted by the bank line
+		bank_transaction, payment = make_herr_g_payment("OTHER-1")
+		self.assertEqual(reconcile(payment, bank_transaction).call_count, 1)
+
+		# several comma-joined references: one of them is quoted by the bank line
+		bank_transaction, payment = make_herr_g_payment("OTHER-2, bg/000003025")
+		self.assertEqual(reconcile(payment, bank_transaction).call_count, 0)
+
+		# no reference on the Payment Entry: nothing to compare
+		bank_transaction, payment = make_herr_g_payment("")
+		self.assertEqual(reconcile(payment, bank_transaction).call_count, 0)
+
 	def add_herr_g_payment(self):
 		bank_transaction = frappe.get_doc(
 			"Bank Transaction",

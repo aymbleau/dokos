@@ -1436,6 +1436,11 @@ Inventory Dimension parent-field permission port (upstream PR #67114, MR !15397)
 - get_parent_fields keeps its typed signature when the read-permission check is added
   (require_type_annotated_api_methods; the upstream signature is untyped)
                                                          -> HERE (TestDokosPort67114)
+
+Bank transaction reference mismatch warning backport (dokos MR !15303, backport MR !15402)
+- fr.po keeps one entry per msgid: the -Xtheirs tail conflict pulled ~4800 lines of develop-only
+  strings (intra-EU declaration, PM calendar, supplier overview...) and 1038 duplicate msgids
+  into v5-dev's hand-maintained fr.po; the warning itself is translated  -> HERE (TestDokosPort15303)
 """
 
 import ast
@@ -16692,3 +16697,31 @@ class TestDokosPort67114(ERPNextTestSuite):
 		params = inspect.signature(get_parent_fields).parameters
 		self.assertIs(params["child_doctype"].annotation, str)
 		self.assertIs(params["dimension_name"].annotation, str)
+
+
+class TestDokosPort15303(ERPNextTestSuite):
+	"""@dokos: v5-dev's fr.po is maintained by hand. The backport of !15303 resolved its tail
+	conflict with -Xtheirs and appended ~4800 lines of develop's fr.po, duplicating 1038 msgids
+	(MR !15402). Only the bank transaction warning belongs to the port."""
+
+	def test_fr_po_has_no_duplicate_msgid(self):
+		import re
+		from collections import Counter
+
+		source = (Path(__file__).resolve().parents[1] / "locale/fr.po").read_text()
+		keys = Counter()
+		for block in source.split("\n\n"):
+			msgid = re.search(r'^msgid ((?:".*"\n?)+)', block, re.M)
+			if msgid:
+				msgctxt = re.search(r'^msgctxt (".*")$', block, re.M)
+				keys[(msgctxt and msgctxt.group(1), msgid.group(1))] += 1
+		duplicates = [msgid for (_ctx, msgid), count in keys.items() if count > 1]
+		self.assertEqual(duplicates[:5], [], f"{len(duplicates)} msgids are duplicated in fr.po")
+
+	def test_fr_po_translates_reference_mismatch_warning(self):
+		source = (Path(__file__).resolve().parents[1] / "locale/fr.po").read_text()
+		self.assertIn(
+			'msgid "The reference {0} of Payment Entry {1} does not match this bank transaction. '
+			'Check that it is the right payment."\nmsgstr "La référence {0}',
+			source,
+		)
