@@ -7,13 +7,12 @@ import math
 from collections import defaultdict
 
 import frappe
-from frappe import _, bold
+from frappe import _
 from frappe.core.doctype.user_permission.user_permission import get_user_permissions
 from frappe.model.document import Document
 from frappe.model.mapper import get_mapped_doc
 from frappe.permissions import get_allowed_docs_for_doctype
-from frappe.query_builder import DocType
-from frappe.query_builder.functions import Coalesce, IfNull, Max, NullIf, Sum
+from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import (
 	cint,
 	cstr,
@@ -2434,6 +2433,8 @@ def get_warehouse_details(args: str | dict):
 
 	args = frappe._dict(args)
 
+	# Restored explicitly: inherited from get_incoming_rate until it was split into a guarded wrapper
+	# and the unguarded _get_incoming_rate this now calls. `select` -- desk roles hold no Item read.
 	frappe.has_permission("Item", ptype="select", throw=True)
 	frappe.has_permission("Stock Entry", "read", throw=True)
 	if args.warehouse:
