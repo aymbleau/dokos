@@ -1,5 +1,5 @@
 import json
-import quopri
+from email import message_from_string
 from io import BytesIO
 from unittest.mock import patch
 
@@ -102,7 +102,12 @@ class TestReceiptRequest(ERPNextTestSuite):
 			pluck="name",
 		)
 		self.assertTrue(email)
-		message = quopri.decodestring(frappe.get_doc("Email Queue", email[0]).message.encode()).decode()
+		mime = message_from_string(frappe.get_doc("Email Queue", email[0]).message)
+		message = "".join(
+			part.get_payload(decode=True).decode()
+			for part in mime.walk()
+			if part.get_content_maintype() == "text"
+		)
 		self.assertIn(f"/app/receipt-request?transaction={self.transaction.name}", message)
 
 	def test_request_needs_a_card_holder(self):
