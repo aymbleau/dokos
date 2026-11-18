@@ -2,6 +2,7 @@
 # License: GNU General Public License v3. See license.txt
 
 import json
+from typing import TYPE_CHECKING  # @dokos
 from unittest.mock import patch
 
 import frappe

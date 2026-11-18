@@ -352,7 +352,7 @@ Subscription
 - no grace-period methods (is_past_grace_period / current_invoice_is_past_due; PR #61493
   port, MR !13877)                                          -> HERE (TestDokosSubscriptionEngine)
 - test_subscription.py keeps the fork-owned cancellation/proration tests (PR #61493 port
-  overwrote three)                                          -> HERE (TestDokosSubscriptionTestModuleIntegrity)
+  overwrote three, PR #67775 port two more)            -> HERE (TestDokosSubscriptionTestModuleIntegrity)
 - "Refunded" status on the dokos status set, no upstream refresh_subscription_status
   (PR #55617 salvage, dokos/dokos#667)                      -> HERE (TestDokosSubscriptionRefundedStatus)
 - Item.validate_subscription_prices kept at the Item controller tail (PR #59573 port pasted
