@@ -886,6 +886,32 @@ class TestGetItemDetail(ERPNextTestSuite):
 		self.assertEqual(dn.items[0].batch_no, batches[0])
 		self.assertEqual(dn.items[0].rate, 100)
 
+	def make_batched_item_with_stock(self, quantities, uoms=None, **properties):
+		from erpnext.stock.doctype.item.test_item import make_item
+		from erpnext.stock.doctype.serial_and_batch_bundle.test_serial_and_batch_bundle import (
+			get_batch_from_bundle,
+		)
+		from erpnext.stock.doctype.stock_entry.test_stock_entry import make_stock_entry
+
+		item_code, batches = self.make_batched_item_with_stock([1])
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"price_list": "Standard Selling",
+				"item_code": item_code,
+				"batch_no": batches[0],
+				"price_list_rate": 200,
+			}
+		).insert()
+
+		so = make_sales_order(item_code=item_code, qty=1, rate=100)
+		dn = make_delivery_note(so.name)
+		dn.items[0].use_serial_batch_fields = 1
+		dn.save()
+
+		self.assertEqual(dn.items[0].batch_no, batches[0])
+		self.assertEqual(dn.items[0].rate, 100)
+
 	def test_item_selection_with_unknown_item_code_is_a_validation_error(self):
 		"""@dokos: an unknown item code must not answer 404, which the desk reads as a missing page."""
 		sales_order = frappe.new_doc("Sales Order")
