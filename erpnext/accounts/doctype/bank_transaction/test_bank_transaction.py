@@ -247,6 +247,92 @@ class TestBankTransaction(ERPNextTestSuite):
 			frappe.db.get_value("Sales Invoice Payment", dict(parent=payment.name), "clearance_date"), None
 		)
 
+	def test_reconcile_closes_open_assignments(self):
+		# @dokos: an assignment on a reconciled transaction is closed and its author notified
+		from unittest.mock import patch
+
+		bank_transaction, payment = self.add_herr_g_payment()
+		todo = frappe.get_doc(
+			{
+				"doctype": "ToDo",
+				"reference_type": "Bank Transaction",
+				"reference_name": bank_transaction.name,
+				"allocated_to": "Administrator",
+				"assigned_by": "test@example.com",
+				"description": "Reconcile",
+			}
+		).insert(ignore_permissions=True)
+
+		with patch(
+			"frappe.desk.doctype.notification_log.notification_log.enqueue_create_notification"
+		) as notify:
+			reconcile_vouchers(
+				bank_transaction.name,
+				json.dumps(
+					[
+						{
+							"payment_doctype": "Payment Entry",
+							"payment_name": payment.name,
+							"amount": bank_transaction.unallocated_amount,
+						}
+					]
+				),
+			)
+
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "status"), "Closed")
+		notify.assert_called_once()
+		self.assertEqual(notify.call_args.args[0], ["test@example.com"])
+
+	def test_partial_reconciliation_keeps_assignments_open(self):
+		# @dokos
+		bank_transaction, _ = self.add_herr_g_payment()
+		payment = frappe.get_doc(
+			"Payment Entry", {"party": "Mr G", "paid_amount": 1200, "paid_from": self.gl_account}
+		)
+		todo = frappe.get_doc(
+			{
+				"doctype": "ToDo",
+				"reference_type": "Bank Transaction",
+				"reference_name": bank_transaction.name,
+				"allocated_to": "Administrator",
+				"description": "Reconcile",
+			}
+		).insert(ignore_permissions=True)
+		reconcile_vouchers(
+			bank_transaction.name,
+			json.dumps([{"payment_doctype": "Payment Entry", "payment_name": payment.name, "amount": 1200}]),
+		)
+
+		self.assertEqual(
+			frappe.db.get_value("Bank Transaction", bank_transaction.name, "unallocated_amount"), 500
+		)
+		self.assertEqual(frappe.db.get_value("ToDo", todo.name, "status"), "Open")
+
+	def add_herr_g_payment(self):
+		bank_transaction = frappe.get_doc(
+			"Bank Transaction",
+			{
+				"bank_account": self.bank_account,
+				"description": "1512567 BG/000003025 OPSKATTUZWXXX AT776000000098709849 Herr G",
+			},
+		)
+		payment = frappe.get_doc(
+			"Payment Entry", {"party": "Mr G", "paid_amount": 1700, "paid_from": self.gl_account}
+		)
+		return bank_transaction, payment
+
+	def make_wire_transfer_pos_invoice(self):
+		make_pos_profile()
+		mode_of_payment = frappe.get_doc({"doctype": "Mode of Payment", "name": "Wire Transfer"})
+		set_default_account_for_mode_of_payment(mode_of_payment, "_Test Company", self.gl_account)
+
+		si = create_sales_invoice(customer=make_customer("Fayva"), qty=1, rate=109080, do_not_save=1)
+		si.is_pos = 1
+		si.append("payments", {"mode_of_payment": "Wire Transfer", "amount": 109080})
+		si.insert()
+		si.submit()
+		return si
+
 	@if_lending_app_installed
 	def test_matching_loan_repayment(self):
 		from lending.loan_management.doctype.loan.test_loan import create_loan_accounts
