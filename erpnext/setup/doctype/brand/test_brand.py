@@ -117,8 +117,9 @@ class TestBrand(ERPNextTestSuite):
 		from erpnext.stock.services.base_stock_gl_composer import get_expenses_added_to_stock_accounts
 
 		name = "Test Brand Group Collision " + frappe.generate_hash(length=8)
+		# @dokos: Dodock rejects a leaf node as a tree parent
 		frappe.get_doc(
-			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": "_Test Item Group"}
+			{"doctype": "Item Group", "item_group_name": name, "parent_item_group": "All Item Groups"}
 		).insert()
 		frappe.get_doc(
 			{
