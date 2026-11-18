@@ -116,15 +116,32 @@ class TestTransactionQuery(ERPNextTestSuite):
 		reconciled_in = self.transaction(credit=50, debit=0, total_debit=50, unallocated_amount=0)
 		reconciled_out = self.transaction(credit=0, debit=30, total_credit=30, unallocated_amount=0)
 		self.transaction(credit=10, debit=10)
-		self.assertEqual(
-			{row.name for row in self.query(direction="In")["rows"]}, {money_in, reconciled_in}
-		)
+		self.assertEqual({row.name for row in self.query(direction="In")["rows"]}, {money_in, reconciled_in})
 		self.assertEqual(
 			{row.name for row in self.query(direction="Out")["rows"]}, {money_out, reconciled_out}
 		)
 		reconciled = self.query(direction="In", status="Reconciled")
 		self.assertEqual([row.name for row in reconciled["rows"]], [reconciled_in])
 		self.assertEqual(self.query()["total"], 5)
+
+	# @dokos: "Missing" covers transactions without a receipt, requested or not
+	def test_receipt_filter(self):
+		no_status = self.transaction()
+		null_status = self.transaction()
+		frappe.db.set_value("Bank Transaction", null_status, "receipt_status", None, update_modified=False)
+		requested = self.transaction(receipt_status="Requested", receipt_holder="Administrator")
+		self.transaction(receipt_status="Received")
+		self.transaction(receipt_status="Not needed")
+
+		def names(receipt):
+			return {row.name for row in self.query(receipt=receipt)["rows"]}
+
+		self.assertEqual(names("Missing"), {no_status, null_status, requested})
+		self.assertEqual(names("Requested"), {requested})
+		self.assertEqual(self.query(receipt="All")["total"], 5)
+		self.assertEqual(self.query(receipt="Missing")["total"], 3)
+		row = next(row for row in self.query()["rows"] if row.name == requested)
+		self.assertEqual((row.receipt_status, row.receipt_holder), ("Requested", "Administrator"))
 
 	def test_invalid_parameters(self):
 		for kwargs in (
@@ -135,6 +152,7 @@ class TestTransactionQuery(ERPNextTestSuite):
 			{"page_size": 501},
 			{"status": "Invalid"},
 			{"direction": "Sideways"},  # @dokos
+			{"receipt": "Received"},  # @dokos
 			{"sort_field": "date; DROP TABLE"},
 			{"sort_order": "invalid"},
 			{"start_date": "2027-01-01"},
