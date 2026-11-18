@@ -8,6 +8,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_days, cint, cstr, date_diff, now, today
 
+from erpnext.manufacturing.doctype.bom_engineering_change import tracker  # @dokos
 from erpnext.manufacturing.doctype.bom_update_log.bom_updation_utils import (
 	get_leaf_boms,
 	get_next_higher_level_boms,
@@ -145,6 +146,7 @@ class BOMUpdateLog(Document):
 
 	def on_submit(self):
 		if self.update_type == "Replace BOM":
+			tracker.replacement_queued(self)  # @dokos
 			boms = {"current_bom": self.current_bom, "new_bom": self.new_bom}
 			frappe.enqueue(
 				method="erpnext.manufacturing.doctype.bom_update_log.bom_update_log.run_replace_bom_job",
@@ -180,8 +182,10 @@ def run_replace_bom_job(
 		replace_bom(boms, doc.name)
 
 		doc.db_set("status", "Completed")
+		tracker.replacement_completed(doc)  # @dokos
 	except Exception:
 		handle_exception(doc)
+		tracker.replacement_failed(doc)  # @dokos
 	finally:
 		frappe.db.auto_commit_on_many_writes = 0
 

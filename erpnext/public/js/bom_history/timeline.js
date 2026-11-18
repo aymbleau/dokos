@@ -20,6 +20,19 @@ export function render_pill(label, theme) {
 	return erpnext.dokos.ui.pill.html({ label, theme });
 }
 
+const CHANGE_THEMES = {
+	Open: "amber",
+	Approved: "blue",
+	"BOM Created": "blue",
+	"Rolled Out": "green",
+	Failed: "red",
+	Cancelled: "gray",
+};
+
+export function render_change_status(status) {
+	return render_pill(__(status), CHANGE_THEMES[status] || "gray");
+}
+
 function render_event(event) {
 	const reference = render_link(event.reference_doctype, event.reference_name);
 	const user = event.user ? escape(frappe.user.full_name(event.user)) : "";
