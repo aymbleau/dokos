@@ -1017,7 +1017,9 @@ def get_batch_numbers(doctype: str, txt: str, searchfield: str, start: int, page
 
 @frappe.whitelist()
 @frappe.validate_and_sanitize_search_inputs
-def item_manufacturer_query(doctype, txt, searchfield, start, page_len, filters):
+def item_manufacturer_query(
+	doctype: str, txt: str, searchfield: str, start: int, page_len: int, filters: dict
+):
 	item_code = filters.get("item_code")
 	if not item_code or not isinstance(item_code, str):
 		return []
