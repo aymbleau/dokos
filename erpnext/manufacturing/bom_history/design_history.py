@@ -4,6 +4,7 @@
 import frappe
 from frappe import _
 
+from erpnext.manufacturing.bom_history.changes import get_design_changes
 from erpnext.manufacturing.bom_history.events import get_versions, make_event, sort_events
 from erpnext.manufacturing.bom_history.replacements import ReplacementHistory
 
@@ -29,10 +30,12 @@ class DesignHistory:
 		return {"revisions": self.get_revisions(), "events": sort_events(self.get_events())}
 
 	def get_revisions(self) -> list[dict]:
+		changes = {change.to_bom_creator: change for change in get_design_changes(self.names)}
 		return [
 			{
 				**design,
 				"boms": [bom for bom in self.boms if bom.bom_creator == design.name],
+				"change": changes.get(design.name),
 			}
 			for design in self.designs
 		]
