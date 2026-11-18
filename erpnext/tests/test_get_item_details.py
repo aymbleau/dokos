@@ -272,7 +272,9 @@ class TestGetItemDetail(ERPNextTestSuite):
 
 		item = make_item(properties={"is_stock_item": 0, "enable_deferred_revenue": 1, "no_of_months": 12})
 		ctx = {"doctype": "Sales Invoice", "company": "_Test Company", "service_start_date": "2026-01-15"}
-		item_values = {"enable_deferred_revenue": 1, "no_of_months": 12}
+		# @dokos: `item` is typed `Document | None` on dokos (upstream leaves it untyped),
+		# so pass the Item document instead of a plain dict of its values.
+		item_values = item
 
 		self.assertRaisesRegex(
 			frappe.ValidationError,
