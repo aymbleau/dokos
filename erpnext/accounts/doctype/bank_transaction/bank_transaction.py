@@ -190,6 +190,32 @@ class BankTransaction(StatusUpdater):
 		self.set_allocation_in_linked_docs()
 		self.set_allocation_in_bank_transaction()
 		self.set_cash_flow_allocations()  # @dokos
+		self.warn_on_reference_mismatch(self._doc_before_save)  # @dokos
+
+	def warn_on_reference_mismatch(self, doc_before_save=None) -> None:  # @dokos
+		"""Warn when a newly reconciled Payment Entry quotes a reference this transaction does not carry.
+
+		The `reference_no` of a Payment Entry may hold several references separated by commas: one
+		matching reference is enough. Only a warning, the reconciliation goes on.
+		"""
+		known = self._get_allocated_payment_entries(doc_before_save) if doc_before_save else set()
+		new_entries = self._get_allocated_payment_entries() - known
+		bank_reference = (self.reference_number or "").strip().lower()
+		description = (self.description or "").lower()
+		if not new_entries or not (bank_reference or description):
+			return
+
+		for payment_entry in new_entries:
+			reference_no = frappe.db.get_value("Payment Entry", payment_entry, "reference_no")
+			references = [r.strip().lower() for r in (reference_no or "").split(",") if r.strip()]
+			if references and not any(r == bank_reference or r in description for r in references):
+				frappe.msgprint(
+					_(
+						"The reference {0} of Payment Entry {1} does not match this bank transaction. Check that it is the right payment."
+					).format(frappe.bold(reference_no), frappe.bold(payment_entry)),
+					alert=True,
+					indicator="orange",
+				)
 
 	def on_update_after_submit(self):
 		self.set_payment_entries_clearance_date()
