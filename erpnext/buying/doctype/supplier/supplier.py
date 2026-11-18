@@ -98,6 +98,10 @@ class Supplier(TransactionBase, CRMNote):
 		"""Load address and contacts in `__onload`"""
 		load_address_and_contact(self)
 		self.load_dashboard_info()
+		self.set_onload(
+			"defer_overview",
+			not frappe.get_single_value("Buying Settings", "load_supplier_overview"),
+		)
 
 	def before_save(self):
 		if not self.on_hold:
