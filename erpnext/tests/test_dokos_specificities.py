@@ -1107,6 +1107,11 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   !13600 deleted the @dokos remove_fg_completed_qty and kept its call in validate(); the same
   check found get_serial_nos_based_on_transferred_batch missing since dokos!9526)
                                                                 -> HERE (TestDokosStockEntryHandlerNotShadowed)
+- Stock Entry rejects a warehouse of another company before reading rates (upstream #67018 port,
+  MR !15415: -Xtheirs on stock_entry.py dropped the stock_entry_handler imports and
+  set_purpose_for_stock_entry / validate_bom); the check lives once on StockEntry, is called from
+  validate() and set_actual_qty(), and the fork-only members survive
+                                                                -> HERE (TestDokosStockEntryWarehouseCompany)
 - Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
   the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
                                                                 -> HERE (TestDokosTraceabilityCycleGuard)
@@ -16725,3 +16730,54 @@ class TestDokosPort15303(ERPNextTestSuite):
 			'Check that it is the right payment."\nmsgstr "La référence {0}',
 			source,
 		)
+
+
+class TestDokosStockEntryWarehouseCompany(ERPNextTestSuite):
+	"""@dokos: upstream #67018 adds ``StockEntry.validate_warehouses_company`` (called from
+	``validate`` and before ``set_actual_qty`` reads rates). The forktool port resolved
+	stock_entry.py with -Xtheirs, which replaced the v5-dev import block (the
+	``stock_entry_handler`` purpose classes) with upstream's, deleted
+	``set_purpose_for_stock_entry`` / ``validate_bom`` and re-added ``set_actual_qty`` as a second
+	copy; on v5-dev ``set_actual_qty`` delegates to the row. The check must be added on top of
+	the fork layout, once."""
+
+	@staticmethod
+	def _stock_entry_class():
+		path = Path(frappe.get_module_path("stock", "doctype", "stock_entry")) / "stock_entry.py"
+		tree = ast.parse(path.read_text())
+		cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "StockEntry")
+		methods = {}
+		for node in cls.body:
+			if isinstance(node, ast.FunctionDef):
+				methods.setdefault(node.name, []).append(node)
+		return tree, methods
+
+	def test_fork_layout_survives_the_port(self):
+		tree, methods = self._stock_entry_class()
+		for name in ("set_purpose_for_stock_entry", "validate_bom", "validate_warehouses_company"):
+			self.assertEqual(len(methods.get(name, [])), 1, f"StockEntry.{name} must be defined once")
+		imported = {alias.name for n in tree.body if isinstance(n, ast.ImportFrom) for alias in n.names}
+		self.assertIn("MaterialTransferStockEntry", imported)
+		self.assertIn("ManufactureStockEntry", imported)
+
+	def test_warehouse_company_checked_on_validate_and_before_rates(self):
+		_, methods = self._stock_entry_class()
+		for name in ("validate", "set_actual_qty"):
+			calls = [
+				n.func.attr
+				for n in ast.walk(methods[name][0])
+				if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+			]
+			self.assertIn("validate_warehouses_company", calls, f"StockEntry.{name} lost the company check")
+
+	def test_other_company_warehouse_is_rejected(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+		from erpnext.stock.utils import InvalidWarehouseCompany
+
+		rows = [
+			frappe._dict(s_warehouse="_Test Warehouse - _TC", t_warehouse=None),
+			frappe._dict(s_warehouse=None, t_warehouse="_Test Warehouse 2 - _TC1"),
+		]
+		doc = types.SimpleNamespace(company="_Test Company", get=lambda key: rows)
+		with self.assertRaises(InvalidWarehouseCompany):
+			StockEntry.validate_warehouses_company(doc)

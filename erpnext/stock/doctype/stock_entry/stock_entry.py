@@ -44,7 +44,7 @@ from erpnext.stock.stock_ledger import (
 	make_sl_entries,
 	run_pending_dimension_checks,
 )
-from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime
+from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime, validate_warehouse_company
 
 from .stock_entry_handler.disassemble import DisassembleStockEntry
 from .stock_entry_handler.manufacturing import (
@@ -345,6 +345,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self.purpose_cls:
 			self.purpose_cls(self).validate()
 
+		self.validate_warehouses_company()
 		self.validate_duplicate_serial_and_batch_bundle("items")
 		self.validate_posting_time()
 		self.validate_item()
@@ -655,7 +656,13 @@ class StockEntry(StockController, SubcontractingInwardController):
 					title=_("Work Order Mismatch"),
 				)
 
+	def validate_warehouses_company(self):
+		warehouses = {d.s_warehouse for d in self.get("items")} | {d.t_warehouse for d in self.get("items")}
+		for warehouse in warehouses - {None, ""}:
+			validate_warehouse_company(warehouse, self.company)
+
 	def set_actual_qty(self):
+		self.validate_warehouses_company()
 		for d in self.get("items"):
 			d.set_actual_qty(self.posting_date, self.posting_time)
 
