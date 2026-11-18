@@ -4,6 +4,7 @@
 from unittest.mock import patch
 
 import frappe
+from frappe.utils.logging import get_log_db
 
 from erpnext.manufacturing.bom_history.api import get_bom_history
 from erpnext.manufacturing.bom_history.test_bom_history import make_assembly_with_two_child_boms
@@ -84,7 +85,7 @@ class TestBOMEngineeringChange(ERPNextTestSuite):
 			revision.submit()
 
 		self.assertEqual(revision.docstatus, 1)
-		self.assertTrue(frappe.db.exists("Error Log", {"method": "BOM Engineering Change"}))
+		self.assertTrue(get_log_db().exists("Error Log", {"method": "BOM Engineering Change"}))
 
 
 def get_links_with_six_bolts() -> list[tuple]:
