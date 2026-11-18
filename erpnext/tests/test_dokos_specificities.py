@@ -892,6 +892,8 @@ Shipping Rule validation (erpnext/accounts/doctype/shipping_rule/shipping_rule.p
 Work Order / BOM configurator (upstream PR #62095 port, MR !13687)
 - work_order.get_item_details keeps its type hints (Dodock rejects untyped whitelisted
   endpoints, so production_item lookup failed)                               -> HERE (TestDokosWorkOrderItemDetailsSignature)
+- work_order.get_default_warehouse keeps `company: str` (upstream PR #67088 / MR !15412
+  took the untyped v16 signature with the Company check)                     -> HERE (TestDokosWorkOrderDefaultWarehouseSignature)
 - BOM Creator tree and operations editor show the translated UOM (`__(uom)`), as the old
   BOM configurator did; the rebuild of upstream PR #62170 (MR !14009) deleted
   bom_configurator.bundle.js and pasted upstream's raw `uom`              -> HERE (TestDokosBomCreatorItemSelection
@@ -16875,4 +16877,22 @@ class TestDokosStockEntryGetItemsPermissionPort(ERPNextTestSuite):
 		self.assertEqual(
 			[c.args for c in require.call_args_list],
 			[("Stock Entry", "STE-1"), ("Stock Entry", "STE-2"), ("Stock Entry", "STE-3")],
+		)
+
+
+class TestDokosWorkOrderDefaultWarehouseSignature(ERPNextTestSuite):
+	"""work_order.get_default_warehouse keeps the typed signature v5-dev has, through upstream ports.
+
+	version-16 declares the endpoint without annotations. The port of #67088 (!15412) added the
+	Company select check and took the upstream signature. Dodock sets
+	require_type_annotated_api_methods, so the Work Order company trigger failed on every request.
+	"""
+
+	def test_company_is_annotated_as_a_string(self):
+		from erpnext.manufacturing.doctype.work_order.work_order import get_default_warehouse
+
+		self.assertIs(
+			typing.get_type_hints(get_default_warehouse).get("company"),
+			str,
+			"@dokos: work_order.get_default_warehouse lost its `company: str` annotation.",
 		)

@@ -3579,8 +3579,9 @@ def get_disassembly_available_qty(stock_entry_name: str, current_se_name: str | 
 	)
 
 
+# @dokos: keep `company: str`, Dodock rejects untyped whitelisted methods (require_type_annotated_api_methods)
 @frappe.whitelist()
-def get_default_warehouse(company):
+def get_default_warehouse(company: str):
 	require_permission("Company", company, "select")
 	wip, fg, scrap = frappe.get_cached_value(
 		"Company", company, ["default_wip_warehouse", "default_fg_warehouse", "default_scrap_warehouse"]
