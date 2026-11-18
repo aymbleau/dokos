@@ -94,7 +94,10 @@ context("Down payment invoice", () => {
 				cy.create_from("Sales Invoice");
 				cy.contains(".option-tile", "Down Payment Invoice").click();
 				cy.fill_field("down_payment_label", "Down payment");
-				cy.fill_field(down_payment.field, down_payment.value);
+				cy.fill_field(down_payment.field, down_payment.value).blur();
+				if (down_payment_name === "amount") {
+					cy.get_open_dialog().find('[data-fieldname="down_payment_percentage"]').should("not.be.visible");
+				}
 				cy.get_open_dialog().contains(".btn.btn-primary", "Save").click();
 				cy.await_form_idle();
 

@@ -28,12 +28,11 @@ context("Bulk transaction processing", () => {
 	});
 
 	it("bulk-creates Sales Invoices from the Sales Order list", () => {
-		// Filter the list to only this run's two orders, then select all of them — one
-		// select-all click is reliable where per-row clicks race the list re-render.
-		cy.visit(`/desk/sales-order?po_no=${marker}`);
-		cy.get(".list-row-checkbox", { timeout: 30000 }).should("have.length", 2);
-
-		cy.get(".list-header-subject .list-check-all").click({ force: true });
+		// Select the two fresh orders by name; other specs may have created orders too.
+		cy.visit("/desk/sales-order");
+		orders.forEach((name) => {
+			cy.get(`.list-row-checkbox[data-name="${name}"]`, { timeout: 30000 }).check({ force: true });
+		});
 		cy.get(".list-row-checkbox:checked").should("have.length", 2);
 
 		cy.click_action_button("Sales Invoice");

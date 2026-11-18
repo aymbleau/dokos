@@ -4,7 +4,12 @@
 import frappe
 from frappe.utils import add_days, add_months, flt, today
 
-from erpnext.accounts.doctype.adjustment_entry.adjustment_entry import get_documents, get_posting_amount
+from erpnext.accounts.doctype.accounting_period.accounting_period import ClosedAccountingPeriod
+from erpnext.accounts.doctype.adjustment_entry.adjustment_entry import (
+	get_documents,
+	get_posting_amount,
+	reverse_adjustment_entries,
+)
 from erpnext.accounts.doctype.purchase_invoice.test_purchase_invoice import make_purchase_invoice
 from erpnext.accounts.report.general_ledger.general_ledger import execute as general_ledger
 from erpnext.accounts.utils import get_balance_on
@@ -20,22 +25,23 @@ class TestAdjustmentEntry(ERPNextTestSuite):
 		self.posting_date = today()
 		self.reversal_date = add_days(self.posting_date, 1)
 
-	def make_adjustment_entry(self, do_not_save=False):
+	def make_adjustment_entry(self, do_not_save=False, posting_date=None):
 		"""A purchase invoice of 1 200 for a one-year service, and its deferred charge at the posting date."""
+		posting_date = posting_date or self.posting_date
 		invoice = make_purchase_invoice(
 			item_code="_Test Non Stock Item",
 			qty=1,
 			rate=1200,
-			posting_date=self.posting_date,
+			posting_date=posting_date,
 			expense_account=EXPENSE_ACCOUNT,
 			do_not_save=True,
 		)
-		invoice.from_date = self.posting_date
-		invoice.to_date = add_days(add_months(self.posting_date, 12), -1)
+		invoice.from_date = posting_date
+		invoice.to_date = add_days(add_months(posting_date, 12), -1)
 		invoice.insert()
 		invoice.submit()
 
-		documents = get_documents("Deferred charges", self.posting_date, COMPANY)
+		documents = get_documents("Deferred charges", posting_date, COMPANY)
 		details = [d for d in documents["documents"] if d.document_name == invoice.name]
 		self.assertEqual(len(details), 1)
 
@@ -44,7 +50,7 @@ class TestAdjustmentEntry(ERPNextTestSuite):
 				"doctype": "Adjustment Entry",
 				"entry_type": "Deferred charges",
 				"company": COMPANY,
-				"posting_date": self.posting_date,
+				"posting_date": posting_date,
 				"reversal_date": self.reversal_date,
 				"adjustment_account": self.adjustment_account,
 				"details": details,
@@ -239,6 +245,69 @@ class TestAdjustmentEntry(ERPNextTestSuite):
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"book_deferred_entries_based_on": "Months"})
 	def test_documents_are_prorated_in_months(self):
 		self.assertEqual(self.get_posting_amount_of_a_quarterly_invoice(), 800.00)
+
+	def test_closed_period_refuses_a_new_adjustment_entry(self):
+		self.assertIn("Adjustment Entry", frappe.get_hooks("period_closing_doctypes"))
+
+		adjustment_entry = self.make_adjustment_entry(do_not_save=True)
+		close_period(self.posting_date)
+
+		self.assertRaises(ClosedAccountingPeriod, adjustment_entry.insert)
+
+	def test_reversal_is_checked_at_its_own_date(self):
+		self.posting_date = add_days(today(), -3)
+		self.reversal_date = add_days(today(), -1)
+
+		# the month of the original entry is closed, the reversal date is open
+		adjustment_entry = self.make_adjustment_entry()
+		close_period(self.posting_date)
+		adjustment_entry.reverse_gl_entries(self.reversal_date)
+		self.assertEqual(len(self.get_gl_entries(adjustment_entry, self.reversal_date)), 2)
+
+		# the reversal date is closed
+		other_adjustment_entry = self.make_adjustment_entry(posting_date=add_days(today(), -2))
+		close_period(self.reversal_date, period_name="_Test Reversal Date")
+		self.assertRaises(
+			ClosedAccountingPeriod, other_adjustment_entry.reverse_gl_entries, self.reversal_date
+		)
+
+	def test_scheduled_reversal_goes_on_after_a_refused_entry(self):
+		self.posting_date = add_days(today(), -3)
+
+		self.reversal_date = add_days(today(), -2)
+		refused = self.make_adjustment_entry()
+		self.reversal_date = add_days(today(), -1)
+		reversed_entry = self.make_adjustment_entry()
+		close_period(add_days(today(), -2))
+
+		reverse_adjustment_entries()
+
+		refused.reload()
+		self.assertEqual(refused.status, "Submitted")
+		self.assertTrue(refused.error)
+		self.assertFalse(self.get_gl_entries(refused, add_days(today(), -2)))
+
+		reversed_entry.reload()
+		self.assertEqual(reversed_entry.status, "Reversed")
+		self.assertEqual(len(self.get_gl_entries(reversed_entry, add_days(today(), -1))), 2)
+
+
+def close_period(date, period_name="_Test Adjustment Entry"):
+	"""Close one day for every document of the default list, Adjustment Entry included."""
+	closed_documents = frappe.get_hooks("period_closing_doctypes")
+
+	return frappe.get_doc(
+		{
+			"doctype": "Accounting Period",
+			"period_name": period_name,
+			"company": COMPANY,
+			"start_date": date,
+			"end_date": date,
+			"closed_documents": [
+				{"document_type": document_type, "closed": 1} for document_type in closed_documents
+			],
+		}
+	).insert()
 
 
 def get_prepaid_expenses_account(account_name="_Test Prepaid Expenses", account_currency=None):
