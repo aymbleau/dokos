@@ -100907,3 +100907,7 @@ msgstr "Rév. {0}"
 #: erpnext/manufacturing/doctype/bom_creator/bom_creator.json
 msgid "History"
 msgstr "Historique"
+
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py
+msgid "The reference {0} of Payment Entry {1} does not match this bank transaction. Check that it is the right payment."
+msgstr "La référence {0} de l'écriture de paiement {1} ne correspond pas à cette transaction bancaire. Vérifiez qu'il s'agit du bon paiement."
