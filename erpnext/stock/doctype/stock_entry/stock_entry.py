@@ -44,12 +44,22 @@ from erpnext.stock.stock_ledger import (
 	make_sl_entries,
 	run_pending_dimension_checks,
 )
-from erpnext.stock.utils import (
-	_get_incoming_rate,
-	get_bin,
-	get_combine_datetime,
-	validate_warehouse_company,
+from erpnext.stock.utils import _get_incoming_rate, get_combine_datetime, validate_warehouse_company
+
+from .stock_entry_handler.disassemble import DisassembleStockEntry
+from .stock_entry_handler.manufacturing import (
+	ManufactureStockEntry,
+	MaterialConsumptionForManufactureStockEntry,
+	RepackStockEntry,
 )
+from .stock_entry_handler.material_receipt_issue import MaterialIssueStockEntry, MaterialReceiptStockEntry
+from .stock_entry_handler.material_transfer import (
+	MaterialRequestStockEntry,
+	MaterialTransferForManufactureStockEntry,
+	MaterialTransferStockEntry,
+)
+from .stock_entry_handler.serial_batch import StockEntrySABB
+from .stock_entry_handler.subcontracting import SendToSubcontractorStockEntry
 
 
 class FinishedGoodError(frappe.ValidationError):
@@ -359,10 +369,6 @@ class StockEntry(StockController, SubcontractingInwardController):
 			if self.purpose == "Manufacture":
 				self.validate_outputs_of_manufacture()
 
-		self.validate_warehouse()
-		self.validate_warehouses_company()
-		self.validate_with_material_request()
-
 		# Disassembly rows are fully derived from the source manufacture entry / work order;
 		# verify the posted stock quantities have not been tampered with (raw-material minting).
 		# Must run after set_transfer_qty() so row.transfer_qty reflects qty * conversion_factor.
@@ -650,7 +656,13 @@ class StockEntry(StockController, SubcontractingInwardController):
 					title=_("Work Order Mismatch"),
 				)
 
+	def validate_warehouses_company(self):
+		warehouses = {d.s_warehouse for d in self.get("items")} | {d.t_warehouse for d in self.get("items")}
+		for warehouse in warehouses - {None, ""}:
+			validate_warehouse_company(warehouse, self.company)
+
 	def set_actual_qty(self):
+		self.validate_warehouses_company()
 		for d in self.get("items"):
 			d.set_actual_qty(self.posting_date, self.posting_time)
 
@@ -1120,15 +1132,11 @@ class StockEntry(StockController, SubcontractingInwardController):
 				"Stock Entry Type", {"purpose": self.purpose, "is_standard": 1}, "name"
 			)
 
-	def validate_warehouses_company(self):
-		warehouses = {d.s_warehouse for d in self.get("items")} | {d.t_warehouse for d in self.get("items")}
-		for warehouse in warehouses - {None, ""}:
-			validate_warehouse_company(warehouse, self.company)
+	def set_purpose_for_stock_entry(self):
+		if self.stock_entry_type and not self.purpose:
+			self.purpose = frappe.get_cached_value("Stock Entry Type", self.stock_entry_type, "purpose")
 
-	def set_actual_qty(self):
-		from erpnext.stock.stock_ledger import is_negative_stock_allowed
-
-		self.validate_warehouses_company()
+	def validate_bom(self):
 		for d in self.get("items"):
 			if d.bom_no and d.is_finished_item:
 				item_code = d.original_item or d.item_code
