@@ -413,9 +413,14 @@
    "link_doctype": "BOM Creator",
    "link_fieldname": "previous_revision",
    "group": "Revisions"
+  },
+  {
+   "link_doctype": "BOM Engineering Change",
+   "link_fieldname": "to_bom_creator",
+   "group": "Revisions"
   }
  ],
- "modified": "2026-11-17 18:00:00.000000",
+ "modified": "2026-11-17 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Manufacturing",
  "name": "BOM Creator",

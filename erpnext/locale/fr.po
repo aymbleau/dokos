@@ -100908,6 +100908,169 @@ msgstr "Rév. {0}"
 msgid "History"
 msgstr "Historique"
 
+#: erpnext/accounts/doctype/bank_transaction/bank_transaction.py
+msgid "The reference {0} of Payment Entry {1} does not match this bank transaction. Check that it is the right payment."
+msgstr "La référence {0} de l'écriture de paiement {1} ne correspond pas à cette transaction bancaire. Vérifiez qu'il s'agit du bon paiement."
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "BOM Engineering Change"
+msgstr "Modification technique de nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Every step of one change to a BOM, recorded in the background: design revision, approval, part changes, new BOMs and replacement in parent BOMs."
+msgstr "Chaque étape d'une modification de nomenclature, enregistrée en arrière-plan : révision du design, approbation, pièces modifiées, nouvelles nomenclatures et remplacement dans les nomenclatures parentes."
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Approval State"
+msgstr "État d'approbation"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Open Work Orders on the Old BOM"
+msgstr "Ordres de fabrication ouverts sur l'ancienne nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Work orders not yet completed that still use the replaced BOM when the change is rolled out."
+msgstr "Ordres de fabrication non terminés qui utilisent encore la nomenclature remplacée au moment du déploiement."
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Previous Revision"
+msgstr "Révision précédente"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Old BOM"
+msgstr "Ancienne nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Last BOM Update Log"
+msgstr "Dernier journal de mise à jour de nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Cost Before"
+msgstr "Coût avant"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Cost After"
+msgstr "Coût après"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Parts and Impacts"
+msgstr "Pièces et impacts"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Part Changes"
+msgstr "Pièces modifiées"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Parent BOMs Updated"
+msgstr "Nomenclatures parentes mises à jour"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.json
+msgid "Rolled Out"
+msgstr "Déployée"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_part/bom_engineering_change_part.json
+msgid "BOM Engineering Change Part"
+msgstr "Pièce de modification technique de nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_part/bom_engineering_change_part.json
+msgid "Qty Before"
+msgstr "Qté avant"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_part/bom_engineering_change_part.json
+msgid "Qty After"
+msgstr "Qté après"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_part/bom_engineering_change_part.json
+msgid "Quantity Changed"
+msgstr "Quantité modifiée"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_impact/bom_engineering_change_impact.json
+msgid "BOM Engineering Change Impact"
+msgstr "Impact de modification technique de nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_impact/bom_engineering_change_impact.json
+msgid "Replaced BOM"
+msgstr "Nomenclature remplacée"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "BOM Engineering Change Event"
+msgstr "Événement de modification technique de nomenclature"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Revision Created"
+msgstr "Révision créée"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Workflow Transition"
+msgstr "Transition du circuit de validation"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Design Submitted"
+msgstr "Design validé"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Previous Revision Superseded"
+msgstr "Révision précédente remplacée"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Design Cancelled"
+msgstr "Design annulé"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Default BOM Changed"
+msgstr "Nomenclature par défaut changée"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Replacement Queued"
+msgstr "Remplacement en attente"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Replacement Completed"
+msgstr "Remplacement terminé"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change_event/bom_engineering_change_event.json
+msgid "Replacement Failed"
+msgstr "Échec du remplacement"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/bom_engineering_change.py
+msgid "{0} added, {1} removed, {2} quantity changed"
+msgstr "{0} ajoutée(s), {1} retirée(s), {2} quantité(s) modifiée(s)"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/tracker.py
+msgid "{0} → {1}"
+msgstr "{0} → {1}"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/tracker.py
+msgid "{0} replaced by {1} in parent BOMs"
+msgstr "{0} remplacée par {1} dans les nomenclatures parentes"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/tracker.py
+msgid "{0} parent BOMs updated. {1} open work orders still use {2}."
+msgstr "{0} nomenclature(s) parente(s) mise(s) à jour. {1} ordre(s) de fabrication ouvert(s) utilisent encore {2}."
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/tracker.py
+msgid "See the BOM Update Log for the error."
+msgstr "Consultez le journal de mise à jour de nomenclature pour voir l'erreur."
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/tracker.py
+msgid "{0}: revision {1}"
+msgstr "{0} : révision {1}"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/tracker.py
+msgid "{0}: {1} replaced by {2}"
+msgstr "{0} : {1} remplacée par {2}"
+
+#: erpnext/manufacturing/doctype/bom_engineering_change/tracker.py
+msgid "{0} is the default BOM of {1}"
+msgstr "{0} est la nomenclature par défaut de {1}"
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "Engineering Changes"
+msgstr "Modifications techniques"
+
+#: erpnext/public/js/bom_history/bom_sidebar.js
+msgid "All changes of this item"
+msgstr "Toutes les modifications de cet article"
 #: erpnext/accounts/doctype/bank_transaction/receipt_request.py
 msgid "Receipts"
 msgstr "Justificatifs"

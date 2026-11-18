@@ -1,0 +1,265 @@
+{
+ "actions": [],
+ "creation": "2026-11-17 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "status",
+  "item",
+  "column_break_main",
+  "company",
+  "workflow_state",
+  "open_work_orders",
+  "design_section",
+  "from_bom_creator",
+  "to_bom_creator",
+  "revision",
+  "column_break_design",
+  "from_bom",
+  "to_bom",
+  "bom_update_log",
+  "cost_section",
+  "cost_before",
+  "column_break_cost",
+  "cost_after",
+  "currency",
+  "reason_section",
+  "reason",
+  "parts_tab",
+  "parts",
+  "impacts",
+  "history_tab",
+  "history_html",
+  "events"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "in_list_view": 0,
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Open\nApproved\nBOM Created\nRolled Out\nFailed\nCancelled",
+   "default": "Open",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "workflow_state",
+   "fieldtype": "Data",
+   "label": "Approval State",
+   "read_only": 1
+  },
+  {
+   "description": "Work orders not yet completed that still use the replaced BOM when the change is rolled out.",
+   "fieldname": "open_work_orders",
+   "fieldtype": "Int",
+   "label": "Open Work Orders on the Old BOM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "design_section",
+   "fieldtype": "Section Break",
+   "label": "Design"
+  },
+  {
+   "fieldname": "from_bom_creator",
+   "fieldtype": "Link",
+   "label": "Previous Revision",
+   "options": "BOM Creator",
+   "read_only": 1
+  },
+  {
+   "fieldname": "to_bom_creator",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "New Revision",
+   "options": "BOM Creator",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "revision",
+   "fieldtype": "Int",
+   "label": "Revision",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_design",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "from_bom",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Old BOM",
+   "options": "BOM",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "to_bom",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "New BOM",
+   "options": "BOM",
+   "search_index": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "bom_update_log",
+   "fieldtype": "Link",
+   "label": "Last BOM Update Log",
+   "options": "BOM Update Log",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_section",
+   "fieldtype": "Section Break",
+   "label": "Cost"
+  },
+  {
+   "fieldname": "cost_before",
+   "fieldtype": "Currency",
+   "label": "Cost Before",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_cost",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost_after",
+   "fieldtype": "Currency",
+   "label": "Cost After",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason_section",
+   "fieldtype": "Section Break",
+   "label": "Reason"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Text Editor",
+   "label": "Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "parts_tab",
+   "fieldtype": "Tab Break",
+   "label": "Parts and Impacts"
+  },
+  {
+   "fieldname": "parts",
+   "fieldtype": "Table",
+   "label": "Part Changes",
+   "options": "BOM Engineering Change Part",
+   "read_only": 1
+  },
+  {
+   "fieldname": "impacts",
+   "fieldtype": "Table",
+   "label": "Parent BOMs Updated",
+   "options": "BOM Engineering Change Impact",
+   "read_only": 1
+  },
+  {
+   "fieldname": "history_tab",
+   "fieldtype": "Tab Break",
+   "label": "History"
+  },
+  {
+   "fieldname": "history_html",
+   "fieldtype": "HTML",
+   "label": "History"
+  },
+  {
+   "fieldname": "events",
+   "fieldtype": "Table",
+   "hidden": 1,
+   "label": "Events",
+   "options": "BOM Engineering Change Event",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-17 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Manufacturing",
+ "name": "BOM Engineering Change",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "delete": 1
+  },
+  {
+   "role": "Manufacturing Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  },
+  {
+   "role": "Manufacturing User",
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "autoname": "EC-.YYYY.-.#####",
+ "naming_rule": "Expression",
+ "description": "Every step of one change to a BOM, recorded in the background: design revision, approval, part changes, new BOMs and replacement in parent BOMs.",
+ "icon": "git-compare",
+ "in_create": 1,
+ "title_field": "title",
+ "show_title_field_in_link": 1,
+ "track_changes": 0
+}

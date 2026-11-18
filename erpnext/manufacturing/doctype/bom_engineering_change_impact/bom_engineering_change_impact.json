@@ -1,0 +1,90 @@
+{
+ "actions": [],
+ "creation": "2026-11-17 19:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "parent_bom",
+  "old_child_bom",
+  "new_child_bom",
+  "cost_before",
+  "cost_after",
+  "currency",
+  "bom_update_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "parent_bom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Parent BOM",
+   "options": "BOM",
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "old_child_bom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Replaced BOM",
+   "options": "BOM",
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "new_child_bom",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "New BOM",
+   "options": "BOM",
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_before",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Cost Before",
+   "options": "currency",
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_after",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Cost After",
+   "options": "currency",
+   "columns": 2,
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bom_update_log",
+   "fieldtype": "Link",
+   "label": "BOM Update Log",
+   "options": "BOM Update Log",
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-11-17 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Manufacturing",
+ "name": "BOM Engineering Change Impact",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1,
+ "autoname": "hash"
+}
