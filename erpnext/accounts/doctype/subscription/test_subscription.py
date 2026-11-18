@@ -9,6 +9,8 @@
 # posting_date arg) from upstream's (party/start_date/end_date/generate_invoice_at, Sales-Invoice-driven). The
 # ported helpers targeted upstream's fields, silently shadowing this file's own create_subscription for every
 # existing test here, and the patch itself landed mid-body of test_order_generation_with_buffer_days_2.
+# Upstream PR #67775 (make_usd_to_inr_rate in the multi-currency tests) is excluded for the same reason: those
+# tests do not exist here, and its hunks replaced dokos tests for dokos/dokos#700 and #768.
 from calendar import monthrange
 from collections import defaultdict
 from typing import TYPE_CHECKING

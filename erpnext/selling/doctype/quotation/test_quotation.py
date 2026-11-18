@@ -2,7 +2,8 @@
 # License: GNU General Public License v3. See license.txt
 
 import json
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING  # @dokos
+from unittest.mock import patch
 
 import frappe
 from frappe.tests import change_settings
@@ -12,6 +13,10 @@ from erpnext.controllers.accounts_controller import InvalidQtyError, update_chil
 from erpnext.crm.doctype.opportunity.test_opportunity import make_opportunity
 from erpnext.selling.doctype.quotation.mapper import make_revision, make_sales_invoice, make_sales_order
 from erpnext.selling.doctype.quotation.quotation import get_open_count
+from erpnext.setup.doctype.currency_exchange.test_currency_exchange import (
+	patched_requests_get,
+	test_exchange_values,
+)
 from erpnext.tests.utils import ERPNextTestSuite
 
 if TYPE_CHECKING:
@@ -1736,29 +1741,16 @@ class TestQuotation(ERPNextTestSuite):
 		self.assertEqual(quotation.status, "Ordered")
 
 	@ERPNextTestSuite.change_settings("Accounts Settings", {"allow_pegged_currencies_exchange_rates": True})
-	def test_make_quotation_qar_to_inr(self):
-		# @dokos: seed the exchange-rate cache so the test never hits the live
-		# currency-exchange API (offline/sandboxed runs otherwise return 0.0 and
-		# the quotation fails with "Exchange Rate is mandatory"). The cached value
-		# is the raw USD->INR rate; QAR is derived from it via the /3.64 peg.
-		cache = frappe.cache()
-		key = "currency_exchange_rate_{}:{}:{}".format("2026-01-01", "QAR", "INR")
-		# @dokos: seed through set_value, the API get_exchange_rate reads the cache with.
-		cache.set_value(key, 20.0, expires_in_sec=21600)
-
+	@patch("requests.get", side_effect=patched_requests_get)
+	def test_make_quotation_qar_to_inr(self, mock_get):
+		# QAR is pegged to USD, so the USD to INR rate is fetched and divided by the peg
 		quotation = make_quotation(
 			currency="QAR",
-			transaction_date="2026-01-01",
+			transaction_date="2016-01-15",
 		)
 
-		value = cache.get_value(key)
-		expected_rate = flt(value) / 3.64
-
-		self.assertEqual(
-			quotation.conversion_rate,
-			expected_rate,
-			f"Expected conversion rate {expected_rate}, got {quotation.conversion_rate}",
-		)
+		usd_to_inr = flt(test_exchange_values["2016-01-15"])
+		self.assertEqual(quotation.conversion_rate, usd_to_inr / 3.64)
 
 	def test_over_order_limit(self):
 		quotation = make_quotation(qty=5)
