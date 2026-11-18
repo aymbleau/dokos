@@ -344,7 +344,8 @@ class TestDokosSubscriptionPlanTestModule(ERPNextTestSuite):
 class TestDokosSubscriptionTestModuleIntegrity(ERPNextTestSuite):
 	"""@dokos: ``test_subscription.py`` carries fork-owned tests for the dokos cancellation
 	and proration rules. The PR #61493 port (grace period boundaries, MR !13877) resolved its
-	conflict with -Xtheirs and overwrote them with upstream tests at the same anchors.
+	conflict with -Xtheirs and overwrote them with upstream tests at the same anchors. The
+	PR #67775 port (MR !15404) did the same to the dokos/dokos#700 and #768 tests.
 	Guarded by binding: a method is only on the class if it is actually defined."""
 
 	def test_the_fork_owned_tests_stay_defined(self):
@@ -354,6 +355,8 @@ class TestDokosSubscriptionTestModuleIntegrity(ERPNextTestSuite):
 			"test_unprorated_last_invoice_keeps_the_full_rate",
 			"test_resuming_a_scheduled_cancellation_keeps_the_period_under_way",
 			"test_cancelling_inside_the_next_period_prorates_the_renewal_order",
+			"test_cancelling_at_the_period_end_bills_the_last_period_at_its_end",
+			"test_cancelling_during_the_trial_orders_nothing",
 		):
 			self.assertTrue(
 				hasattr(TestSubscription, name),
