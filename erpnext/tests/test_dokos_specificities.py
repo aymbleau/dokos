@@ -72,6 +72,9 @@ Bank Transaction: legacy amounts, status updater and submitted update hooks -> H
 Item tax template transaction-side filtering -> HERE (TestDokosItemTaxTemplateSide)
 Stock Entry: finished good bundles use the entry company and helpers stay in handlers -> HERE (TestDokosStockEntryBundleCompany)
 Stock Entry: preserve manufacture expense account and process-loss dispatch -> HERE (TestDokosStockEntryPort66780)
+Stock Entry: get_items / get_stock_and_rate check Work Order, BOM and source Stock Entry read; the
+  disassembly handler checks every Manufacture entry (upstream #67017 port, MR !15413: the port
+  re-inlined the monolith) -> HERE (TestDokosStockEntryGetItemsPermissionPort)
 Stock Entry: purpose dispatch and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
 Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
 Company test records: preserve fork fixtures when appending new companies -> HERE (TestDokosCompanyTestRecords)
@@ -16816,4 +16819,60 @@ class TestDokosStockEntryReferenceCompanyPort(ERPNextTestSuite):
 		source = ast.unparse(validate)
 		self.assertIn(
 			"self.purpose_cls(self).validate()", source, "@dokos: validate lost its purpose_cls dispatch."
+		)
+
+
+class TestDokosStockEntryGetItemsPermissionPort(ERPNextTestSuite):
+	"""@dokos: upstream #67017 checks read access on the Work Order, BOM and source Stock Entry
+	in ``get_items`` / ``get_stock_and_rate``. On the fork ``get_items`` dispatches to the
+	``stock_entry_handler`` package, so the checks live on the thin ``StockEntry`` dispatcher
+	and in ``DisassembleStockEntry.add_items`` (MR !15413: the port re-inlined the monolith)."""
+
+	def test_source_documents_are_each_checked(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		doc = types.SimpleNamespace(
+			work_order="WO-1",
+			bom_no="BOM-1",
+			source_stock_entry="STE-1",
+			pro_doc=types.SimpleNamespace(bom_no="BOM-2"),
+		)
+		with patch("erpnext.require_permission") as require:
+			StockEntry.check_source_documents_permission(doc)
+		self.assertEqual(
+			[c.args for c in require.call_args_list],
+			[("Work Order", "WO-1"), ("BOM", "BOM-1"), ("Stock Entry", "STE-1"), ("BOM", "BOM-2")],
+		)
+
+	def test_get_items_and_get_stock_and_rate_check_before_reading(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		class Stop(Exception):
+			pass
+
+		def refuse(self):
+			raise Stop
+
+		for method in (StockEntry.get_items, StockEntry.get_stock_and_rate):
+			doc = types.SimpleNamespace(pick_list=None, check_source_documents_permission=lambda: refuse(0))
+			with self.assertRaises(Stop):
+				method(doc)
+
+	def test_disassembly_checks_every_manufacture_entry(self):
+		from erpnext.stock.doctype.stock_entry.stock_entry_handler.disassemble import (
+			DisassembleStockEntry,
+		)
+
+		doc = frappe._dict(work_order="WO-1", source_stock_entry=None)
+		handler = DisassembleStockEntry.__new__(DisassembleStockEntry)
+		handler.doc = doc
+		handler._add_items_for_disassembly_from_work_order = lambda: None
+		with (
+			patch.object(frappe, "get_all", return_value=["STE-1", "STE-2", "STE-3"]),
+			patch("erpnext.require_permission") as require,
+		):
+			handler.add_items()
+		self.assertEqual(
+			[c.args for c in require.call_args_list],
+			[("Stock Entry", "STE-1"), ("Stock Entry", "STE-2"), ("Stock Entry", "STE-3")],
 		)
