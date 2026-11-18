@@ -119,6 +119,7 @@
   "automatically_run_rules_on_unreconciled_transactions",
   "enable_fuzzy_matching",
   "transfer_match_days",
+  "receipt_reminder_days",
   "budget_section",
   "use_legacy_budget_controller",
   "document_naming_tab",
@@ -777,6 +778,14 @@
    "non_negative": 1
   },
   {
+   "default": "7",
+   "description": "Days to wait before reminding the person asked for a bank transaction receipt. 0 disables the reminder.",
+   "fieldname": "receipt_reminder_days",
+   "fieldtype": "Int",
+   "label": "Receipt Reminder (Days)",
+   "non_negative": 1
+  },
+  {
    "default": "1",
    "description": "If enabled, rule matching algorithm will run every hour",
    "fieldname": "automatically_run_rules_on_unreconciled_transactions",
@@ -840,7 +849,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-11-09 10:00:00.000000",
+ "modified": "2026-11-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Accounts",
  "name": "Accounts Settings",

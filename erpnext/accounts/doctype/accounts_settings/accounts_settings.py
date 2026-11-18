@@ -100,6 +100,7 @@ class AccountsSettings(Document):
 		pcv_job_timeout: DF.Int
 		posting_date_chronology_doctypes: DF.Table[PostingDateChronologyDocument]
 		preview_mode: DF.Check
+		receipt_reminder_days: DF.Int
 		receivable_payable_fetch_method: DF.Literal["Buffered Cursor", "UnBuffered Cursor"]
 		receivable_payable_remarks_length: DF.Int
 		reconciliation_queue_size: DF.Int

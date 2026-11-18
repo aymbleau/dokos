@@ -147,6 +147,18 @@ after_app_uninstall = "erpnext.setup.install.after_app_uninstall"
 # patches that must stop the migration when they fail, even with `bench migrate --skip-failing`
 never_skip_patches = ["erpnext.patches.v16_0.update_serial_batch_entries"]
 
+# @dokos: forms that get a "Receipts" drawer (apps append their own doctypes).
+receipt_drawer_doctypes = [
+	"Bank Transaction",
+	"Payment Entry",
+	"Sales Invoice",
+	"Purchase Invoice",
+	"Journal Entry",
+]
+
+# @dokos: called as method(bank_transaction, file) when a receipt is uploaded for a bank transaction
+bank_transaction_receipt_received = []
+
 boot_session = "erpnext.startup.boot.boot_session"
 notification_config = "erpnext.startup.notifications.get_notification_config"
 get_help_messages = "erpnext.utilities.activation.get_help_messages"
@@ -593,6 +605,10 @@ doc_events = {
 		"validate": "erpnext.regional.france.extensions.customer.validate",
 	},
 	"Global Defaults": {"on_update": "erpnext.regional.france.pappers.api.setup_pappers"},
+	"File": {  # @dokos: a file on a bank transaction or a reconciled document justifies its receipt
+		"after_insert": "erpnext.accounts.receipt_status.on_file_change",  # @dokos
+		"on_trash": "erpnext.accounts.receipt_status.on_file_change",  # @dokos
+	},  # @dokos
 	"Period Closing Voucher": {
 		"on_submit": "erpnext.regional.france.utils.on_closing_voucher_submission",
 		# @dokos: the periods of the year without a declared French VAT return
@@ -660,6 +676,7 @@ scheduler_events = {
 	"daily": [
 		"erpnext.accounts.cash_flow_forecast.alerts.check_thresholds",  # @dokos
 		"erpnext.accounts.cash_flow_forecast.tax_obligations.refresh_all_tax_payments",  # @dokos
+		"erpnext.accounts.doctype.bank_transaction.receipt_mail.send_receipt_reminders",  # @dokos
 	],
 	"daily_long": [
 		# @dokos — MyUnisoft, ordered: entries out, entries in (staged for review only), then
