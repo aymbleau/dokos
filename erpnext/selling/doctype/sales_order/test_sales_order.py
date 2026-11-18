@@ -8,7 +8,7 @@ import frappe
 import frappe.permissions
 from frappe.core.doctype.user_permission.test_user_permission import create_user
 from frappe.tests import change_settings
-from frappe.utils import add_days, flt, getdate, nowdate, today
+from frappe.utils import add_days, add_months, flt, get_first_day, get_last_day, getdate, nowdate, today
 
 from erpnext.accounts.doctype.payment_request.payment_request import make_payment_request
 from erpnext.controllers.accounts_controller import InvalidQtyError, get_due_date, update_child_qty_rate
@@ -28,6 +28,7 @@ from erpnext.selling.doctype.sales_order.sales_order import (
 	make_delivery_note,
 	make_material_request,
 	make_production_plan,
+	make_project,
 	make_purchase_order,
 	make_raw_material_request,
 	make_sales_invoice,
@@ -164,16 +165,17 @@ class TestSalesOrder(ERPNextTestSuite):
 		mr.reload()
 		self.assertEqual(mr.items[0].qty, 4)
 		mr = make_material_request(so.name)
-		self.assertEqual(mr.items[0].qty, 6)
+		self.assertEqual(mr.items[0].qty, 10)  # @dokos
 
-	def test_sales_order_with_full_material_request(self):
-		so = make_sales_order(item_code="_Test Item", qty=5, do_not_submit=True)
-		so.submit()
-		mr = make_material_request(so.name)
-		mr.save()
-		mr.submit()
-		mr.reload()
-		self.assertRaises(frappe.ValidationError, make_material_request, so.name)
+	# @dokos: Too restrictive: a material request should be initiated even if everything has already been ordered
+	# def test_sales_order_with_full_material_request(self):
+	# so = make_sales_order(item_code="_Test Item", qty=5, do_not_submit=True)
+	# so.submit()
+	# mr = make_material_request(so.name)
+	# mr.save()
+	# mr.submit()
+	# mr.reload()
+	# self.assertRaises(frappe.ValidationError, make_material_request, so.name)
 
 	def test_sales_order_skip_delivery_note(self):
 		so = make_sales_order(do_not_submit=True)
@@ -937,6 +939,7 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(so.get("items")[0].delivered_qty, 12)
 		self.assertEqual(so.per_delivered, 100)
 
+		si.reload()
 		si.cancel()
 		self.assertEqual(get_reserved_qty(), existing_reserved_qty + 10)
 
@@ -1272,6 +1275,21 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		self.assertEqual(row.conversion_factor, conversion_factor)
 
+	def test_update_child_rate_refreshes_gross_profit(self):
+		# @dokos: the gross profit must use the new rate, not the one from submission
+		so = make_sales_order(item_code="_Test Item", qty=2, rate=100)
+		trans_item = json.dumps(
+			[{"item_code": "_Test Item", "rate": 150, "qty": 2, "docname": so.items[0].name}]
+		)
+		update_child_qty_rate("Sales Order", trans_item, so.name)
+
+		so.reload()
+		row = so.items[0]
+		self.assertEqual(row.stock_uom_rate, 150)
+		self.assertEqual(
+			row.gross_profit, flt((150 - row.unit_cost_price) * row.stock_qty, row.precision("amount"))
+		)
+
 	def test_update_child_with_precision(self):
 		from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 		from frappe.model.meta import get_field_precision
@@ -1290,6 +1308,24 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(so.items[0].rate, 200.34669)
 		make_property_setter("Sales Order Item", "rate", "precision", precision, "Currency")
 
+	def test_sales_invoice_does_not_show_an_address_the_user_cannot_read(self):
+		from erpnext.crm.doctype.prospect.test_prospect import make_address
+		from erpnext.selling.doctype.customer.test_customer import make_customer
+
+		allowed, restricted = (make_address(address_title=title).name for title in ("Allowed", "Restricted"))
+		test_user = create_user("test_so_address_perms@example.com", "Sales User", "Accounts User")
+		frappe.permissions.add_user_permission("Address", allowed, test_user.name, applicable_for="Address")
+		so = make_sales_order(customer=make_customer(frappe.generate_hash(length=10)))
+
+		with self.set_user(test_user.name):
+			self.assertTrue(make_sales_invoice(so.name).items)
+			self.assertRaises(
+				frappe.PermissionError,
+				make_sales_invoice,
+				so.name,
+				target_doc=json.dumps({"doctype": "Sales Invoice", "shipping_address_name": restricted}),
+			)
+
 	def test_update_child_perm(self):
 		so = make_sales_order(item_code="_Test Item", qty=4)
 
@@ -1307,6 +1343,24 @@ class TestSalesOrder(ERPNextTestSuite):
 			trans_item = json.dumps([{"item_code": "_Test Item", "rate": 100, "qty": 2}])
 			self.assertRaises(
 				frappe.ValidationError, update_child_qty_rate, "Sales Order", trans_item, so.name
+			)
+
+	def test_make_sales_invoice_checks_item_permission_of_target_rows(self):
+		so = make_sales_order(item_code="_Test Item", qty=1)
+		user = create_user("test_so_target_item_perm@example.com", "Sales User", "Accounts User").name
+		frappe.permissions.add_user_permission("Item", "_Test Item", user, applicable_for="Item")
+		target = {"doctype": "Sales Invoice", "items": [{"item_code": "_Test Item 2", "qty": 1}]}
+
+		with self.set_user(user):
+			self.assertRaises(
+				frappe.PermissionError, make_sales_invoice, so.name, target_doc=json.dumps(target)
+			)
+			self.assertRaises(
+				frappe.PermissionError,
+				make_sales_invoice,
+				so.name,
+				target_doc=json.dumps(target),
+				ignore_permissions=True,
 			)
 
 	def test_update_child_removing_item_without_cancel_and_delete_perms(self):
@@ -1687,8 +1741,8 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		so = make_sales_order(item_code="_Test Service Product Bundle", warehouse=None)
 
-		self.assertTrue("_Test Service Product Bundle Item 1" in [d.item_code for d in so.packed_items])
-		self.assertTrue("_Test Service Product Bundle Item 2" in [d.item_code for d in so.packed_items])
+		self.assertIn("_Test Service Product Bundle Item 1", [d.item_code for d in so.packed_items])
+		self.assertIn("_Test Service Product Bundle Item 2", [d.item_code for d in so.packed_items])
 
 	def test_mix_type_product_bundle(self):
 		make_item("_Test Mix Product Bundle", {"is_stock_item": 0})
@@ -2671,6 +2725,33 @@ class TestSalesOrder(ERPNextTestSuite):
 		mr_doc = frappe.get_doc("Material Request", mr.get("name"))
 		self.assertEqual(mr_doc.items[0].sales_order, so.name)
 
+	def test_request_for_raw_materials_keeps_planned_uom(self):
+		from erpnext.manufacturing.doctype.production_plan.test_production_plan import make_bom
+		from erpnext.selling.doctype.sales_order.sales_order import get_work_order_items
+
+		frappe.db.set_value("UOM", "Box", "must_be_whole_number", 0)
+		frappe.db.set_value("UOM", "Nos", "must_be_whole_number", 1)
+		rm_item = make_item(
+			"_Test SO Fraction Box RM",
+			{
+				"is_stock_item": 1,
+				"stock_uom": "Nos",
+				"purchase_uom": "Box",
+				"uoms": [{"uom": "Nos", "conversion_factor": 1}, {"uom": "Box", "conversion_factor": 12}],
+			},
+		).name
+		fg_item = make_item("_Test SO Fraction Box FG", {"is_stock_item": 1}).name
+		make_bom(item=fg_item, raw_materials=[rm_item], rm_qty=13, currency="INR")
+
+		so = make_sales_order(item_list=[{"item_code": fg_item, "qty": 1, "rate": 1000}])
+		so.submit()
+		mr_dict = frappe._dict(
+			items=get_work_order_items(so.name, 1), include_exploded_items=0, ignore_existing_ordered_qty=1
+		)
+		mr = make_raw_material_request(mr_dict, so.company, so.name)
+
+		self.assertEqual((mr.items[0].qty, mr.items[0].uom, mr.items[0].stock_qty), (13, "Nos", 13))
+
 	def test_so_optional_blanket_order(self):
 		"""
 		Expected result: Blanket order Ordered Quantity should only be affected on Sales Order with against_blanket_order = 1.
@@ -2787,6 +2868,258 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(so.payment_terms_template, si.payment_terms_template)
 		compare_payment_schedules(self, so, si)
 
+	def make_order_with_delivery_terms(self, delivery_in_days=60):
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		so = make_sales_order(do_not_save=True)
+		so.payment_terms_template = make_deposit_and_delivery_template()
+		self.set_delivery_date(so, add_days(so.transaction_date, delivery_in_days))
+		so.save()
+		return so
+
+	def set_delivery_date(self, so, delivery_date):
+		so.delivery_date = delivery_date
+		for item in so.items:
+			item.delivery_date = delivery_date
+
+	def test_payment_terms_counted_from_delivery_date(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=60)
+
+		deposit, balance = so.payment_schedule
+		self.assertEqual(getdate(deposit.due_date), getdate(so.transaction_date))
+		self.assertEqual(getdate(balance.due_date), getdate(add_days(so.transaction_date, 90)))
+		self.assertEqual(balance.count_from_delivery_date, 1)
+
+		# the balance follows the delivery date, the deposit stays on the order date
+		self.set_delivery_date(so, add_days(so.transaction_date, 20))
+		so.save()
+		self.assertEqual(getdate(so.payment_schedule[0].due_date), getdate(so.transaction_date))
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), getdate(add_days(so.transaction_date, 50)))
+
+	def test_payment_terms_follow_delivery_date_after_submit(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=20)
+		so.submit()
+
+		so.reload()
+		self.set_delivery_date(so, add_days(so.transaction_date, 40))
+		so.save()
+
+		so.reload()
+		self.assertEqual(getdate(so.payment_schedule[0].due_date), getdate(so.transaction_date))
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), getdate(add_days(so.transaction_date, 70)))
+
+	def test_manually_dated_term_ignores_delivery_date(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=20)
+
+		# editing a due date in the form clears the rule of the row
+		manual_date = getdate(add_days(so.transaction_date, 7))
+		so.payment_schedule[1].due_date = manual_date
+		so.payment_schedule[1].due_date_based_on = ""
+		self.set_delivery_date(so, add_days(so.transaction_date, 40))
+		so.save()
+
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), manual_date)
+
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
+	def test_invoice_terms_counted_from_posting_date_not_delivery_date(self):
+		so = self.make_order_with_delivery_terms(delivery_in_days=60)
+		so.submit()
+
+		si = make_sales_invoice(so.name)
+		si.insert()
+
+		self.assertEqual(len(si.payment_schedule), 2)
+		self.assertEqual(getdate(si.payment_schedule[0].due_date), getdate(si.posting_date))
+		self.assertEqual(getdate(si.payment_schedule[1].due_date), getdate(add_days(si.posting_date, 30)))
+		self.assertFalse(si.payment_schedule[1].count_from_delivery_date)
+
+	def make_order_with_staggered_deliveries(self, first_in_days=30, second_in_days=60):
+		"""Two lines of 1 000 delivered on two dates, 30 % at order and 70 % 30 days after delivery."""
+		from erpnext.accounts.doctype.payment_terms_template.test_payment_terms_template import (
+			make_deposit_and_delivery_template,
+		)
+
+		so = make_sales_order(
+			item_list=[
+				{"item_code": "_Test Item", "warehouse": "_Test Warehouse - _TC", "qty": 10, "rate": 100},
+				{"item_code": "_Test Item 2", "warehouse": "_Test Warehouse - _TC", "qty": 10, "rate": 100},
+			],
+			do_not_save=True,
+		)
+		so.payment_terms_template = make_deposit_and_delivery_template()
+		so.items[0].delivery_date = add_days(so.transaction_date, first_in_days)
+		so.items[1].delivery_date = add_days(so.transaction_date, second_in_days)
+		so.delivery_date = so.items[1].delivery_date
+		so.save()
+		return so
+
+	def assert_schedule(self, so, expected):
+		"""``expected``: (portion, amount, delivery in days or None, due in days) per row."""
+		self.assertEqual(
+			[
+				(
+					flt(row.invoice_portion),
+					flt(row.payment_amount),
+					getdate(row.delivery_date) if row.delivery_date else None,
+					getdate(row.due_date),
+				)
+				for row in so.payment_schedule
+			],
+			[
+				(
+					portion,
+					amount,
+					getdate(add_days(so.transaction_date, delivery)) if delivery is not None else None,
+					getdate(add_days(so.transaction_date, due)),
+				)
+				for portion, amount, delivery, due in expected
+			],
+		)
+		self.assertEqual([row.idx for row in so.payment_schedule], list(range(1, len(expected) + 1)))
+
+	def test_delivery_term_has_one_row_per_delivery_date(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 30, 60), (35.0, 700.0, 60, 90)])
+
+		# a line moves: its row follows
+		so.items[0].delivery_date = add_days(so.transaction_date, 40)
+		so.save()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 40, 70), (35.0, 700.0, 60, 90)])
+
+		# both lines on the same date: a single row for the term
+		so.items[0].delivery_date = so.items[1].delivery_date
+		so.save()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (70.0, 1400.0, 60, 90)])
+
+		# and split again
+		so.items[0].delivery_date = add_days(so.transaction_date, 20)
+		so.save()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 20, 50), (35.0, 700.0, 60, 90)])
+
+	def test_delivery_term_rows_follow_the_line_amounts(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.items[0].qty = 30
+		so.save()
+
+		self.assert_schedule(so, [(30.0, 1200.0, None, 0), (52.5, 2100.0, 30, 60), (17.5, 700.0, 60, 90)])
+
+	def test_delivery_term_rows_follow_delivery_dates_after_submit(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.submit()
+		so.reload()
+		names = [row.name for row in so.payment_schedule]
+
+		so.items[0].delivery_date = add_days(so.transaction_date, 40)
+		so.save()
+		so.reload()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 40, 70), (35.0, 700.0, 60, 90)])
+		# a payment request points to a row by its name
+		self.assertEqual([row.name for row in so.payment_schedule], names)
+
+		so.items[0].delivery_date = so.items[1].delivery_date
+		so.save()
+		so.reload()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (70.0, 1400.0, 60, 90)])
+		self.assertEqual([row.name for row in so.payment_schedule], names[:2])
+
+		so.items[0].delivery_date = add_days(so.transaction_date, 20)
+		so.save()
+		so.reload()
+		self.assert_schedule(so, [(30.0, 600.0, None, 0), (35.0, 700.0, 20, 50), (35.0, 700.0, 60, 90)])
+		self.assertTrue(all(row.docstatus == 1 for row in so.payment_schedule))
+
+	def test_delivery_term_rows_follow_update_items(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.submit()
+
+		trans_item = json.dumps(
+			[
+				{"item_code": item.item_code, "rate": item.rate, "qty": qty, "docname": item.name}
+				for item, qty in zip(so.items, (30, 10), strict=True)
+			]
+		)
+		update_child_qty_rate("Sales Order", trans_item, so.name)
+
+		so.reload()
+		self.assert_schedule(so, [(30.0, 1200.0, None, 0), (52.5, 2100.0, 30, 60), (17.5, 700.0, 60, 90)])
+
+	def test_delivery_dates_with_the_same_due_date_are_accepted(self):
+		template = "_Test Delivery End Of Month Terms"
+		if not frappe.db.exists("Payment Terms Template", template):
+			frappe.get_doc(
+				{
+					"doctype": "Payment Terms Template",
+					"template_name": template,
+					"terms": [
+						{
+							"doctype": "Payment Terms Template Detail",
+							"invoice_portion": 100.0,
+							"due_date_based_on": "Day(s) after the end of the invoice month",
+							"credit_days": 0,
+							"count_from_delivery_date": 1,
+						}
+					],
+				}
+			).insert()
+
+		so = self.make_order_with_staggered_deliveries()
+		next_month = get_first_day(add_months(so.transaction_date, 1))
+		so.items[0].delivery_date = add_days(next_month, 4)
+		so.items[1].delivery_date = add_days(next_month, 19)
+		so.delivery_date = so.items[1].delivery_date
+		so.payment_terms_template = template
+		so.payment_schedule = []
+		so.save()
+
+		self.assertEqual(len(so.payment_schedule), 2)
+		self.assertEqual(
+			{getdate(row.due_date) for row in so.payment_schedule}, {getdate(get_last_day(next_month))}
+		)
+
+	def test_manually_dated_delivery_row_is_not_split_again(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+
+		# editing a due date in the form clears the rule of the row
+		manual_date = getdate(add_days(so.transaction_date, 45))
+		so.payment_schedule[1].due_date = manual_date
+		so.payment_schedule[1].due_date_based_on = ""
+		so.items[1].delivery_date = add_days(so.transaction_date, 80)
+		so.delivery_date = so.items[1].delivery_date
+		so.save()
+
+		self.assertEqual(len(so.payment_schedule), 3)
+		self.assertEqual(getdate(so.payment_schedule[1].due_date), manual_date)
+		self.assertEqual(flt(so.payment_schedule[1].invoice_portion), 35.0)
+		self.assertEqual(flt(so.payment_schedule[2].invoice_portion), 35.0)
+		self.assertEqual(
+			getdate(so.payment_schedule[2].due_date), getdate(add_days(so.transaction_date, 110))
+		)
+
+	@ERPNextTestSuite.change_settings("Accounts Settings", {"automatically_fetch_payment_terms": 1})
+	def test_invoice_has_one_row_per_term_whatever_the_delivery_dates(self):
+		so = self.make_order_with_staggered_deliveries(30, 60)
+		so.submit()
+
+		si = make_sales_invoice(so.name)
+		si.insert()
+		self.assertEqual(
+			[(flt(row.invoice_portion), flt(row.payment_amount)) for row in si.payment_schedule],
+			[(30.0, 600.0), (70.0, 1400.0)],
+		)
+		self.assertEqual(getdate(si.payment_schedule[1].due_date), getdate(add_days(si.posting_date, 30)))
+		self.assertFalse(si.payment_schedule[1].delivery_date)
+
+		# the invoice of the first delivery alone
+		partial = make_sales_invoice(so.name)
+		partial.items = partial.items[:1]
+		partial.insert()
+		self.assertEqual(
+			[(flt(row.invoice_portion), flt(row.payment_amount)) for row in partial.payment_schedule],
+			[(30.0, 300.0), (70.0, 700.0)],
+		)
+
 	def test_zero_amount_sales_order_billing_status(self):
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 
@@ -2818,7 +3151,6 @@ class TestSalesOrder(ERPNextTestSuite):
 		|    1 | SO -> DN -> SI                       | SO Fully Billed and Completed |
 		|    2 | DN -> Sales Return(Partial)          | SO 50% Delivered, 100% billed |
 		|    3 | Sales Return(Partial) -> Credit Note | SO 50% Delivered, 50% billed  |
-
 		"""
 		from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 
@@ -3041,7 +3373,6 @@ class TestSalesOrder(ERPNextTestSuite):
 
 	def test_delivered_item_material_request(self):
 		"SO -> MR (Manufacture) -> WO. Test if WO Qty is updated in SO."
-
 		so = make_sales_order(
 			item_list=[
 				{"item_code": "_Test FG Item", "qty": 10, "rate": 100, "warehouse": "Work In Progress - _TC"}
@@ -3134,7 +3465,7 @@ class TestSalesOrder(ERPNextTestSuite):
 		self.assertEqual(len(dn.packed_items), 1)
 		self.assertEqual(dn.items[0].item_code, "_Test Product Bundle Item Partial 2")
 
-	@ERPNextTestSuite.change_settings("Selling Settings", {"editable_bundle_item_rates": 1})
+	# @ERPNextTestSuite.change_settings("Selling Settings", {"editable_bundle_item_rates": 1}) @dokos
 	def test_expired_rate_for_packed_item(self):
 		bundle = "_Test Product Bundle 1"
 		packed_item = "_Packed Item 1"
@@ -3154,6 +3485,9 @@ class TestSalesOrder(ERPNextTestSuite):
 				make_item(product_bundle, {"is_stock_item": 0, "stock_uom": "Nos"})
 
 		make_product_bundle(bundle, [packed_item], 1)
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": bundle}, "editable_bundle_item_rates", 1
+		)  # @dokos
 
 		for scenario in [
 			{"valid_upto": add_days(nowdate(), -1), "expected_rate": 0.0},
@@ -3190,6 +3524,10 @@ class TestSalesOrder(ERPNextTestSuite):
 				self.assertEqual(so.packed_items[0].item_code, packed_item)
 				self.assertEqual(so.items[0].rate, scenario.get("expected_rate"))
 				self.assertEqual(so.packed_items[0].rate, scenario.get("expected_rate"))
+
+		frappe.db.set_value(
+			"Product Bundle", {"new_item_code": bundle}, "editable_bundle_item_rates", 0
+		)  # @dokos
 
 	@patch(
 		# this also shadows one (1) call to _get_payment_gateway_controller
@@ -3255,9 +3593,7 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		pr.reload()
 		pr.cancel()
-		self.assertEqual(
-			frappe.db.get_value(so.doctype, so.name, "advance_payment_status"), "Not Requested"
-		)  # here: reset
+		self.assertEqual(frappe.db.get_value(so.doctype, so.name, "advance_payment_status"), "Not Requested")
 
 	@patch(
 		"erpnext.accounts.doctype.payment_request.payment_request.PaymentRequest.get_payment_url",
@@ -3468,18 +3804,21 @@ class TestSalesOrder(ERPNextTestSuite):
 		normal_item = make_item("_Test Normal Item for Rejected Materials").name
 
 		warehouse = "_Test Warehouse - _TC"
-		rejected_warehouse = "_Test Dummy Rejected Warehouse - _TC"
+		rejected_warehouse_name = "_Test Dummy Rejected Warehouse"
 
-		if not frappe.db.exists("Warehouse", rejected_warehouse):
-			frappe.get_doc(
+		if not (
+			rejected_warehouse := frappe.db.exists("Warehouse", {"warehouse_name": rejected_warehouse_name})
+		):
+			wh = frappe.get_doc(
 				{
 					"doctype": "Warehouse",
-					"warehouse_name": rejected_warehouse,
+					"warehouse_name": rejected_warehouse_name,
 					"company": "_Test Company",
 					"warehouse_group": "_Test Warehouse Group",
 					"is_rejected_warehouse": 1,
 				}
 			).insert()
+			rejected_warehouse = wh.name
 
 		se = make_stock_entry(item_code=normal_item, qty=1, to_warehouse=warehouse, do_not_submit=True)
 		for item in [serial_and_batch_item, serial_item, batch_item]:
@@ -3510,8 +3849,8 @@ class TestSalesOrder(ERPNextTestSuite):
 		pick_list.save()
 		for row in pick_list.locations:
 			self.assertEqual(row.qty, 1.0)
-			self.assertFalse(row.warehouse == rejected_warehouse)
-			self.assertTrue(row.warehouse == warehouse)
+			self.assertNotEqual(row.warehouse, rejected_warehouse)
+			self.assertEqual(row.warehouse, warehouse)
 
 	def test_pick_list_for_batch(self):
 		from erpnext.stock.doctype.pick_list.pick_list import create_delivery_note
@@ -3539,16 +3878,16 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		for row in pick_list.locations:
 			self.assertEqual(row.qty, 10.0)
-			self.assertTrue(row.warehouse == warehouse)
-			self.assertTrue(row.batch_no == batch_no)
+			self.assertEqual(row.warehouse, warehouse)
+			self.assertEqual(row.batch_no, batch_no)
 
 		pick_list.submit()
 
 		dn = create_delivery_note(pick_list.name)
 		for row in dn.items:
 			self.assertEqual(row.qty, 10.0)
-			self.assertTrue(row.warehouse == warehouse)
-			self.assertTrue(row.batch_no == batch_no)
+			self.assertEqual(row.warehouse, warehouse)
+			self.assertEqual(row.batch_no, batch_no)
 
 		dn.submit()
 		dn.reload()
@@ -3606,7 +3945,7 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		so.items[0].rate = 90
 		so.save()
-		self.assertTrue(so.items[0].discount_amount == 27558.0)
+		self.assertEqual(so.items[0].discount_amount, 27558.0)
 		so.submit()
 
 		warehouse = create_warehouse("NW Warehouse FOR Rate", company=so.company)
@@ -3752,13 +4091,13 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		self.assertEqual(len(sres), 1)
 		sre_doc = frappe.get_doc("Stock Reservation Entry", sres[0].name)
-		self.assertFalse(sre_doc.status == "Delivered")
+		self.assertNotEqual(sre_doc.status, "Delivered")
 
 		si = make_sales_invoice(so.name)
 		si.update_stock = 1
 		si.submit()
 		sre_doc.reload()
-		self.assertTrue(sre_doc.status == "Delivered")
+		self.assertEqual(sre_doc.status, "Delivered")
 
 	@ERPNextTestSuite.change_settings("Selling Settings", {"allow_zero_qty_in_sales_order": 1})
 	def test_deliver_zero_qty_purchase_order(self):
@@ -4123,6 +4462,132 @@ class TestSalesOrder(ERPNextTestSuite):
 
 		self.assertEqual(serial_nos, serial_nos_in_bundle)
 		self.assertEqual(batch_nos, batches_in_bundle)
+
+	# @dokos: an order created with its own contact must not borrow the default contact's details
+	def test_contact_details_come_from_the_order_contact(self):
+		default_contact = "_Test Contact for _Test Customer-_Test Customer"
+		order_contact = "_Test Contact 2 for _Test Customer-_Test Customer"
+		frappe.db.set_value(
+			"Contact", default_contact, {"is_primary_contact": 1, "mobile_no": "+32 470 00 00 00"}
+		)
+
+		so = make_sales_order(customer="_Test Customer", do_not_save=True)
+		so.contact_person = order_contact
+		so.insert()
+		so.submit()
+
+		for document in (so, make_sales_invoice(so.name)):
+			with self.subTest(doctype=document.doctype):
+				self.assertEqual(document.contact_display, "_Test Contact 2 for _Test Customer")
+				self.assertEqual(document.contact_email, "test_contact_two_customer@example.com")
+				self.assertFalse(document.contact_mobile)
+
+	# @dokos: naming a contact of another customer must not reveal that contact's details
+	def test_contact_details_of_another_customer_are_not_read(self):
+		so = make_sales_order(customer="_Test Customer 1", do_not_save=True)
+		so.contact_person = "_Test Contact 2 for _Test Customer-_Test Customer"
+		so.set_missing_values()
+
+		self.assertNotEqual(so.contact_email, "test_contact_two_customer@example.com")
+
+	def test_project_estimated_cost_is_the_cost_of_the_lines(self):
+		"""@dokos: a project made from a sales order gets the line costs, not the selling total."""
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 10,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 60,
+				},
+				{
+					"item_code": "_Test Item 2",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 4,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 25,
+					"additional_costs_amount": 5,
+				},
+			]
+		)
+
+		project = make_project(so.name)
+
+		self.assertEqual(project.estimated_costing, 10 * 60 + 4 * (25 + 5))
+		self.assertNotEqual(project.estimated_costing, so.base_grand_total)
+
+	def test_project_cost_estimate_splits_the_lines_by_cost_type(self):
+		"""@dokos: materials, labour with its hours, overheads and subcontracting."""
+		from erpnext.controllers.tests.test_profit_margins import ACTIVITY_TYPE, make_service_item
+
+		if not frappe.db.exists("Activity Type", ACTIVITY_TYPE):
+			frappe.get_doc({"doctype": "Activity Type", "activity_type": ACTIVITY_TYPE}).insert()
+		frappe.db.set_value("Activity Type", ACTIVITY_TYPE, "costing_rate", 30)
+		frappe.db.delete("Activity Cost", {"activity_type": ACTIVITY_TYPE})
+		frappe.db.set_value("Company", "_Test Company", "overhead_rate_per_hour", 25)
+		labour_item = make_service_item("_Test Hourly Service", "Hour")
+
+		so = make_sales_order(
+			item_list=[
+				{
+					"item_code": "_Test Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 10,
+					"rate": 100,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 60,
+				},
+				{
+					"item_code": labour_item,
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 8,
+					"rate": 75,
+					"gross_profit_calculation_rule": "Activity Cost",
+				},
+				{
+					"item_code": "_Test Non Stock Item",
+					"warehouse": "_Test Warehouse - _TC",
+					"qty": 1,
+					"rate": 300,
+					"gross_profit_calculation_rule": "Manual",
+					"base_unit_cost_price": 100,
+				},
+			]
+		)
+
+		project = make_project(so.name)
+
+		estimate = {
+			row.cost_type: (row.estimated_hours, row.estimated_amount) for row in project.cost_estimate
+		}
+		self.assertEqual(
+			estimate,
+			{
+				"Materials": (0, 600),
+				"Labour": (8, 8 * 30),
+				"Subcontracting": (0, 100),
+				"Overhead": (0, 8 * 25),
+			},
+		)
+		self.assertEqual(project.estimated_costing, 600 + 240 + 100 + 200)
+
+	def test_project_estimated_cost_is_the_total_of_the_cost_estimate(self):
+		"""@dokos: a manual estimate is kept until the cost estimate has rows."""
+		project = frappe.get_doc(
+			{"doctype": "Project", "project_name": "_Test Cost Estimate", "estimated_costing": 500}
+		)
+		project.set_estimated_costing()
+		self.assertEqual(project.estimated_costing, 500)
+
+		project.append(
+			"cost_estimate", {"cost_type": "Labour", "estimated_hours": 10, "estimated_amount": 300}
+		)
+		project.append("cost_estimate", {"cost_type": "Expenses", "estimated_amount": 50})
+		project.set_estimated_costing()
+		self.assertEqual(project.estimated_costing, 350)
 
 	def test_sales_team_disabled_sales_person_blocks_downstream(self):
 		sales_person = "_Test Sales Person 2"

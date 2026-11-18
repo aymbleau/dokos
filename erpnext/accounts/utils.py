@@ -1205,9 +1205,11 @@ def remove_ref_doc_link_from_pe(
 		update_payment_requests_as_per_pe_references,
 	)
 
-	# Update payment request amount
+	# @dokos: an allocated advance goes back to the payment entry as unallocated, so its payment request stays paid.
+	# Rows moved back onto the order reference (transferred_rows) are a subset of the advance rows.
 	update_payment_requests_as_per_pe_references(
-		[row for row in reference_rows if row.name not in transferred_rows], cancel=True
+		[row for row in reference_rows if not row.advance_voucher_no and row.name not in transferred_rows],
+		cancel=True,
 	)
 
 	# Update allocated amounts and modified fields in one go

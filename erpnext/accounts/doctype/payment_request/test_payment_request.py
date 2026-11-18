@@ -3,14 +3,15 @@
 
 import json
 import re
-import unittest
+import sys
 from itertools import product
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.handler import execute_cmd
+from frappe.core.doctype.user_permission.test_user_permission import create_user
+from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.query_builder.functions import Sum
-from frappe.utils import add_days, cint, nowdate, set_request
+from frappe.utils import add_days, cint, nowdate
 
 from erpnext.accounts.doctype.account.test_account import create_account
 from erpnext.accounts.doctype.loyalty_program.loyalty_program import get_loyalty_details
@@ -1602,8 +1603,9 @@ class TestPaymentRequest(ERPNextTestSuite):
 				invoice.allocate_advances_automatically = 1
 				invoice.insert().submit()
 
+				# @dokos: the submitted invoice is stale (rename on submit, own ledger writes): reload first
 				if cancel_invoice:
-					invoice.cancel()
+					invoice.reload().cancel()
 				else:
 					frappe.get_doc(
 						{
@@ -1635,7 +1637,7 @@ class TestPaymentRequest(ERPNextTestSuite):
 					self.assertEqual(balance, 0, ledger)
 
 				if not cancel_invoice:
-					invoice.cancel()
+					invoice.reload().cancel()
 				payment.cancel()
 				self.assertEqual(request.reload().outstanding_amount, 100)
 

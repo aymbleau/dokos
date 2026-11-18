@@ -2277,108 +2277,6 @@ class TestDeliveryNote(ERPNextTestSuite):
 		{"use_serial_batch_fields": 0, "auto_create_serial_and_batch_bundle_for_outward": 1},
 	)
 	def test_packed_row_bundle_made_at_submit_rejects_an_expired_batch(self):
-		from erpnext.exceptions import BatchExpiredError
-
-		component = make_item(
-			properties={
-				"is_stock_item": 1,
-				"has_serial_no": 1,
-				"serial_no_series": "TPSE-.#####",
-				"has_batch_no": 1,
-				"create_new_batch": 1,
-				"batch_number_series": "TPBE-.#####",
-			}
-		).name
-		bundle = make_item(properties={"is_stock_item": 0}).name
-		make_product_bundle(bundle, [component])
-		se = make_stock_entry(item_code=component, target="_Test Warehouse - _TC", qty=2, basic_rate=100)
-		batch_no = get_batch_from_bundle(se.items[0].serial_and_batch_bundle)
-		frappe.db.set_value("Batch", batch_no, "expiry_date", add_days(today(), -1))
-
-		dn = create_delivery_note(item_code=bundle, qty=1, do_not_submit=True)
-		self.assertRaises(BatchExpiredError, dn.submit)
-
-	@ERPNextTestSuite.change_settings(
-		"Stock Settings",
-		{"use_serial_batch_fields": 0, "auto_create_serial_and_batch_bundle_for_outward": 1},
-	)
-	def test_packed_row_skips_batch_qty_an_item_row_takes_by_batch_no(self):
-		component = make_item(
-			properties={
-				"is_stock_item": 1,
-				"has_batch_no": 1,
-				"create_new_batch": 1,
-				"batch_number_series": "TRBD-.#####",
-			}
-		).name
-		bundle = make_item(properties={"is_stock_item": 0}).name
-		make_product_bundle(bundle, [component])
-		se = make_stock_entry(item_code=component, target="_Test Warehouse - _TC", qty=2, basic_rate=100)
-		make_stock_entry(item_code=component, target="_Test Warehouse - _TC", qty=10, basic_rate=100)
-		first_batch = get_batch_from_bundle(se.items[0].serial_and_batch_bundle)
-
-		dn = create_delivery_note(item_code=bundle, qty=2, do_not_submit=True)
-		dn.packed_items[0].serial_and_batch_bundle = make_serial_batch_bundle(
-			{
-				"item_code": component,
-				"warehouse": "_Test Warehouse - _TC",
-				"qty": -2,
-				"batches": frappe._dict({first_batch: 2}),
-				"voucher_type": "Delivery Note",
-				"type_of_transaction": "Outward",
-				"do_not_submit": True,
-			}
-		).name
-		dn.append(
-			"items",
-			{
-				"item_code": bundle,
-				"qty": 1,
-				"rate": 100,
-				"warehouse": "_Test Warehouse - _TC",
-				"cost_center": dn.items[0].cost_center,
-				"expense_account": dn.items[0].expense_account,
-			},
-		)
-		dn.submit()
-
-		self.assertNotEqual(get_batch_from_bundle(dn.packed_items[1].serial_and_batch_bundle), first_batch)
-
-	@ERPNextTestSuite.change_settings(
-		"Stock Settings",
-		{"use_serial_batch_fields": 0, "auto_create_serial_and_batch_bundle_for_outward": 1},
-	)
-	def test_packed_row_bundle_follows_bundle_qty_changed_on_a_saved_draft(self):
-		component = make_item(
-			properties={
-				"is_stock_item": 1,
-				"has_batch_no": 1,
-				"create_new_batch": 1,
-				"batch_number_series": "TRBQ-.#####",
-			}
-		).name
-		bundle = make_item(properties={"is_stock_item": 0}).name
-		make_product_bundle(bundle, [component])
-		make_stock_entry(item_code=component, target="_Test Warehouse - _TC", qty=10, basic_rate=100)
-
-		dn = create_delivery_note(item_code=bundle, qty=1, do_not_submit=True)
-		dn.save()
-		dn.items[0].qty = 2
-		dn.save()
-		dn.submit()
-
-		self.assertEqual(
-			frappe.db.get_value(
-				"Serial and Batch Bundle", dn.packed_items[0].serial_and_batch_bundle, "total_qty"
-			),
-			-2,
-		)
-
-	@ERPNextTestSuite.change_settings(
-		"Stock Settings",
-		{"use_serial_batch_fields": 0, "auto_create_serial_and_batch_bundle_for_outward": 1},
-	)
-	def test_packed_row_bundle_made_at_submit_rejects_an_expired_batch(self):
 		from erpnext.controllers.stock_controller import BatchExpiredError
 
 		component = make_item(
@@ -5803,6 +5701,79 @@ class TestDeliveryNote(ERPNextTestSuite):
 		finally:
 			frappe.db.set_value("Sales Person", sales_person, "enabled", 1)
 			frappe.db.set_value("Sales Person", other_sales_person, "enabled", 1)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
+	def test_stock_ledger_preview_uses_serial_nos_of_packed_rows(self):
+		from erpnext.controllers.stock_controller import get_stock_ledger_preview
+
+		component = make_item(
+			properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "TSLPP-.#####"}
+		).name
+		bundle = make_item(properties={"is_stock_item": 0}).name
+		make_product_bundle(bundle, [component], qty=2)
+		make_stock_entry(item_code=component, target="_Test Warehouse - _TC", qty=3, basic_rate=100)
+		make_stock_entry(item_code=component, target="_Test Warehouse - _TC", qty=2, basic_rate=500)
+		costlier_serial_nos = frappe.get_all(
+			"Serial No", {"item_code": component}, pluck="serial_no", order_by="serial_no"
+		)[3:]
+
+		dn = create_delivery_note(item_code=bundle, qty=1, do_not_submit=True)
+		dn.packed_items[0].serial_no = "\n".join(costlier_serial_nos)
+		dn.save()
+
+		columns, data = get_stock_ledger_preview(dn, frappe._dict(company=dn.company))
+		stock_value_difference = [column["name"] for column in columns].index("Value Change")
+		self.assertEqual(data[0][stock_value_difference], -1000)
+
+	@ERPNextTestSuite.change_settings("Stock Settings", {"use_serial_batch_fields": 1})
+	def test_accounting_ledger_preview_uses_serial_nos_of_the_row(self):
+		from erpnext.controllers.stock_controller import get_accounting_ledger_preview
+
+		company = "_Test Company with perpetual inventory"
+		warehouse = "Stores - TCP1"
+		item = make_item(
+			properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "TALPS-.#####"}
+		).name
+		make_stock_entry(item_code=item, company=company, target=warehouse, qty=3, basic_rate=100)
+		make_stock_entry(item_code=item, company=company, target=warehouse, qty=2, basic_rate=500)
+		costlier_serial_no = frappe.get_all(
+			"Serial No", {"item_code": item}, pluck="serial_no", order_by="serial_no"
+		)[3]
+
+		dn = create_delivery_note(
+			item_code=item,
+			company=company,
+			warehouse=warehouse,
+			cost_center="Main - TCP1",
+			expense_account="Cost of Goods Sold - TCP1",
+			qty=1,
+			serial_no=costlier_serial_no,
+			use_serial_batch_fields=1,
+			do_not_submit=True,
+		)
+
+		_columns, data = get_accounting_ledger_preview(dn, frappe._dict(company=company))
+		debit_by_account = {row[1]: row[2] for row in data}
+		self.assertEqual(debit_by_account[dn.items[0].expense_account], 500)
+
+	@ERPNextTestSuite.change_settings(
+		"Stock Settings",
+		{"use_serial_batch_fields": 0, "auto_create_serial_and_batch_bundle_for_outward": 1},
+	)
+	def test_stock_ledger_preview_of_return_uses_returned_serial_nos(self):
+		from erpnext.controllers.stock_controller import get_stock_ledger_preview
+
+		item = make_item(
+			properties={"is_stock_item": 1, "has_serial_no": 1, "serial_no_series": "TSLPR-.#####"}
+		).name
+		make_stock_entry(item_code=item, target="_Test Warehouse - _TC", qty=3, basic_rate=100)
+		dn = create_delivery_note(item_code=item, qty=1)
+		dn_return = make_sales_return(dn.name)
+		dn_return.save()
+
+		columns, data = get_stock_ledger_preview(dn_return, frappe._dict(company=dn_return.company))
+		in_qty = [column["name"] for column in columns].index("In Qty")
+		self.assertEqual(data[0][in_qty], 1)
 
 
 def make_so_with_reserved_produced_serial_no():

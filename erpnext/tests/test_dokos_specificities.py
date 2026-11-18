@@ -737,6 +737,12 @@ patches.txt tail (dokos-only entries live on the last lines, where every port ap
 - every erpnext/patches/dokos/** module imports (develop -> v5-* backports copy develop-only
   import paths, e.g. sales_order.mapper in MR !13890)                       -> HERE (TestDokosPatchesTxtIntegrity)
 
+Advance payment request on invoice unlink (upstream PR #65684, dokos!15418)
+- the port merged version-16-hotfix with -Xtheirs: sales_invoice.py lost update_collection_of_invoice,
+  utils.remove_ref_doc_link_from_pe lost the "advance rows leave their payment request paid" filter, and
+  the Delivery Note / Stock Reconciliation / SRE / Subcontracting test modules lost fork tests
+                                                                             -> HERE (TestDokosPort65684)
+
 Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
 - timesheet.py keeps the imports only the dokos PM-view / weekly time-log API uses
   (Coalesce, IfNull, add_days, add_to_date, get_first_day_of_week), and sales_invoice.py keeps
@@ -16935,3 +16941,24 @@ class TestDokosStockEntryWarehouseDetailsPermissionPort(ERPNextTestSuite):
 			stock_entry.check_stock_entry_warehouse_permission("WH-1")
 			with self.assertRaises(frappe.PermissionError):
 				stock_entry.check_stock_entry_warehouse_permission("WH-2")
+
+
+class TestDokosPort65684(ERPNextTestSuite):
+	"""@dokos: the #65684 port clobbered fork code while keeping its call sites."""
+
+	def test_sales_invoice_keeps_payment_collection_import(self):
+		from erpnext.accounts.doctype.sales_invoice import sales_invoice
+
+		self.assertTrue(callable(getattr(sales_invoice, "update_collection_of_invoice", None)))
+
+	def test_unlink_keeps_payment_request_of_advance_rows_paid(self):
+		from erpnext.accounts import utils
+
+		source = inspect.getsource(utils.remove_ref_doc_link_from_pe)
+		self.assertIn("not row.advance_voucher_no", source)
+		self.assertIn("transferred_rows", source)
+
+	def test_delivery_note_tests_are_not_duplicated(self):
+		path = Path(frappe.get_app_path("erpnext", "stock/doctype/delivery_note/test_delivery_note.py"))
+		names = re.findall(r"^\tdef (test_\w+)", path.read_text(), re.M)
+		self.assertEqual([n for n in set(names) if names.count(n) > 1], [])
