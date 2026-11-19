@@ -6,6 +6,7 @@ from frappe import _
 from frappe.query_builder.functions import IfNull, NullIf, Sum
 from frappe.utils import cint, flt
 
+import erpnext
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 from erpnext.stock.serial_batch_bundle import SerialBatchCreation
 from erpnext.stock.utils import get_combine_datetime
@@ -258,6 +259,9 @@ class DisassembleStockEntry(BaseStockEntry):
 				},
 				pluck="name",
 			)
+			# @dokos: every candidate must be readable, not only the first two.
+			for name in manufacture_entries:
+				erpnext.require_permission("Stock Entry", name)
 			if len(manufacture_entries) == 1:
 				self.doc.source_stock_entry = manufacture_entries[0]
 
