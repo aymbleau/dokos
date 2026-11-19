@@ -2454,6 +2454,11 @@ def is_cash_account(account: str | None) -> bool:  # @dokos
 def get_outstanding_reference_documents(args: str | dict, validate: bool = False):
 	args = frappe.parse_json(args)
 
+	# @dokos: trusted server-side callers (frappe.flags.ignore_permissions) skip the endpoint
+	# gate and the voucher read filter, like the party read check below (f8851af1f1).
+	if frappe.flags.ignore_permissions:
+		return _get_outstanding_reference_documents(args, validate)
+
 	frappe.has_permission("Payment Entry", "create", throw=True)
 	if args.get("company"):
 		frappe.has_permission("Company", doc=args["company"], throw=True)
