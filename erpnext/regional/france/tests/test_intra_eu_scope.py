@@ -141,7 +141,8 @@ class TestIntraEuItemFields(ERPNextTestSuite):
 
 class TestIntraEuTranslations(ERPNextTestSuite):
 	"""French users read the Item fields, the exclusion reasons and the statuses in French: every
-	string has an entry in ``fr.po``."""
+	string has an entry in ``fr.po``, or in the ``fr.po`` of an app that erpnext leaves its shared
+	strings to (``ignore_translatable_strings_from``)."""
 
 	@classmethod
 	def setUpClass(cls):
@@ -149,10 +150,17 @@ class TestIntraEuTranslations(ERPNextTestSuite):
 		from frappe.gettext.translate import get_catalog
 
 		cls.catalog = get_catalog("erpnext", "fr")
+		cls.shared_catalogs = [
+			get_catalog(app, "fr")
+			for app in frappe.get_hooks("ignore_translatable_strings_from", [], app_name="erpnext")
+		]
 
 	def assertTranslated(self, msgid, context=None):
-		message = self.catalog.get(msgid, context=context)
-		self.assertTrue(message and message.string, f"no French translation for {msgid!r} ({context})")
+		messages = [catalog.get(msgid, context=context) for catalog in (self.catalog, *self.shared_catalogs)]
+		self.assertTrue(
+			any(message and message.string for message in messages),
+			f"no French translation for {msgid!r} ({context})",
+		)
 
 	def test_the_item_fields_are_translated(self):
 		from erpnext.regional.france.setup import get_intra_eu_item_fields
