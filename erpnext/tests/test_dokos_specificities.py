@@ -1112,6 +1112,9 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
   set_purpose_for_stock_entry / validate_bom); the check lives once on StockEntry, is called from
   validate() and set_actual_qty(), and the fork-only members survive
                                                                 -> HERE (TestDokosStockEntryWarehouseCompany)
+- StockEntry.validate runs upstream's reference company / row parent checks (#67037) and still
+  dispatches to purpose_cls; the MR !15411 port re-added ~280 lines of the upstream monolith and
+  deleted remove_fg_completed_qty                                -> HERE (TestDokosStockEntryReferenceCompanyPort)
 - Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
   the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
                                                                 -> HERE (TestDokosTraceabilityCycleGuard)
@@ -16781,3 +16784,36 @@ class TestDokosStockEntryWarehouseCompany(ERPNextTestSuite):
 		doc = types.SimpleNamespace(company="_Test Company", get=lambda key: rows)
 		with self.assertRaises(InvalidWarehouseCompany):
 			StockEntry.validate_warehouses_company(doc)
+
+
+class TestDokosStockEntryReferenceCompanyPort(ERPNextTestSuite):
+	"""@dokos: upstream PR #67037 adds validate_reference_companies / validate_row_reference_parents
+	at the top of StockEntry.validate. Its -Xtheirs port (MR !15411) took upstream's validate
+	header, so the fork's purpose_cls dispatch and remove_fg_completed_qty were dropped and ~280
+	lines of the pre-handler monolith came back. The checks must sit on the fork's validate."""
+
+	def test_validate_runs_reference_checks_and_purpose_dispatch(self):
+		import ast
+		import inspect
+
+		from erpnext.stock.doctype.stock_entry.stock_entry import StockEntry
+
+		tree = ast.parse(inspect.getsource(StockEntry))
+		validate = next(
+			n for n in tree.body[0].body if isinstance(n, ast.FunctionDef) and n.name == "validate"
+		)
+		calls = [
+			node.func.attr
+			for node in ast.walk(validate)
+			if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+		]
+		for name in (
+			"validate_reference_companies",
+			"validate_row_reference_parents",
+			"remove_fg_completed_qty",
+		):
+			self.assertIn(name, calls, f"@dokos: StockEntry.validate no longer calls {name}.")
+		source = ast.unparse(validate)
+		self.assertIn(
+			"self.purpose_cls(self).validate()", source, "@dokos: validate lost its purpose_cls dispatch."
+		)

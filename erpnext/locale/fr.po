@@ -106654,6 +106654,16 @@ msgstr "{0} {1} créé"
 msgid "{0} {1} does not belong to company {2}"
 msgstr "{0} {1} n'appartient pas à la société {2}"
 
+#: erpnext/stock/doctype/stock_entry/stock_entry.py
+#, python-brace-format
+msgid "{0} {1} does not belong to Company {2}"
+msgstr "{0} {1} n'appartient pas à la société {2}"
+
+#: erpnext/stock/doctype/stock_entry/stock_entry.py
+#, python-brace-format
+msgid "{0} {1} does not belong to {2} {3}"
+msgstr "{0} {1} n'appartient pas à {2} {3}"
+
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:811
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:889
 #: erpnext/accounts/doctype/payment_entry/payment_entry.py:3200
