@@ -327,53 +327,59 @@ class TestVATForFrance(FrenchCompanyTestCase):
 		self.assertTrue(len(result), 2)
 		self.assertEqual(result[0], result[1])
 
-	def make_vat_on_payments_sales_invoice(self, items=None, is_return=False, payment_terms_template=None):
-		si = create_sales_invoice(
+	SIDES = ("sales", "purchases")
+
+	def make_vat_on_payments_invoice(
+		self, side="sales", items=None, is_return=False, on_debits=False, payment_terms_template=None
+	):
+		"""Submitted invoice of 100 + 20 % of VAT, on payments unless `on_debits`."""
+		common = dict(
 			company=self.company,
 			currency="EUR",
-			customer=self.customer.name,
-			debit_to=self.debit_account.name,
 			cost_center=f"Main - {self.abbr}",
-			income_account=f"701 - Ventes de produits finis - {self.abbr}",
 			qty=-1 if is_return else 1,
+			rate=100,
 			is_return=1 if is_return else 0,
 			do_not_save=1,
 		)
-		if items:
-			si.set("items", [])
-			for item in items:
-				si.append("items", {"item_code": item, "rate": 100})
+		if side == "sales":
+			invoice = create_sales_invoice(
+				customer=self.customer.name,
+				debit_to=self.debit_account.name,
+				income_account=f"701 - Ventes de produits finis - {self.abbr}",
+				**common,
+			)
+			template = "TVA 20% Collectée" if on_debits else "TVA collectée sur encaissements - 20%"
 		else:
-			si.taxes_and_charges = f"TVA collectée sur encaissements - 20% - {self.abbr}"
-		si.payment_terms_template = payment_terms_template
-		si.set_missing_values()
-		si.set_taxes()
-		si.calculate_taxes_and_totals()
-		si.insert()
-		si.submit()
-		return si
+			invoice = make_purchase_invoice(
+				supplier=self.supplier.name,
+				credit_to=self.credit_account.name,
+				warehouse=frappe.db.get_value("Warehouse", dict(is_group=0, company=self.company)),
+				expense_account=f"6068 - Autres matières et fournitures - {self.abbr}",
+				**common,
+			)
+			template = "TVA 20% Déductible" if on_debits else "TVA déductible sur encaissements - 20%"
 
-	def make_vat_on_payments_purchase_invoice(self):
-		pi = make_purchase_invoice(
-			company=self.company,
-			currency="EUR",
-			supplier=self.supplier.name,
-			credit_to=self.credit_account.name,
-			cost_center=f"Main - {self.abbr}",
-			warehouse=frappe.db.get_value("Warehouse", dict(is_group=0, company=self.company)),
-			expense_account=f"6068 - Autres matières et fournitures - {self.abbr}",
-			do_not_save=1,
-		)
-		pi.taxes_and_charges = f"TVA déductible sur encaissements - 20% - {self.abbr}"
-		pi.set_missing_values()
-		pi.set_taxes()
-		pi.calculate_taxes_and_totals()
-		pi.insert()
-		pi.submit()
-		return pi
+		if items:
+			invoice.set("items", [])
+			for item in items:
+				invoice.append("items", {"item_code": item, "rate": 100})
+		else:
+			invoice.taxes_and_charges = f"{template} - {self.abbr}"
+		invoice.payment_terms_template = payment_terms_template
+		invoice.set_missing_values()
+		invoice.set_taxes()
+		invoice.calculate_taxes_and_totals()
+		invoice.insert()
+		invoice.submit()
+		return invoice
 
-	def pay(self, invoices, allocations, paid_amount=None):
-		"""One payment entry settling the invoices with the allocated amounts."""
+	def pay(self, invoices, allocations, paid_amount=None, discount_account=None):
+		"""One payment entry settling the invoices with the allocated amounts.
+
+		With a `discount_account`, the difference between the allocated and the paid amounts is
+		posted there as a deduction.
+		"""
 		pe = get_payment_entry(invoices[0].doctype, invoices[0].name)
 		pe.set("references", [])
 		for invoice, allocated_amount in zip(invoices, allocations, strict=True):
@@ -392,6 +398,16 @@ class TestVATForFrance(FrenchCompanyTestCase):
 		pe.reference_no = "1"
 		pe.reference_date = nowdate()
 		pe.insert()
+		if discount_account:
+			pe.append(
+				"deductions",
+				{
+					"account": discount_account,
+					"cost_center": f"Main - {self.abbr}",
+					"amount": pe.difference_amount,
+				},
+			)
+			pe.save()
 		pe.submit()
 		return pe
 
@@ -411,7 +427,13 @@ class TestVATForFrance(FrenchCompanyTestCase):
 		# a receipt debits the suspense account, a payment credits it
 		return moved if pe.payment_type == "Receive" else -moved
 
-	def sales_vat_accounts(self, rate=20):
+	def vat_accounts(self, side="sales", rate=20):
+		"""Suspense account and control account of the VAT on payments."""
+		if side == "purchases":
+			return (
+				f"445642 - TVA déductible sur encaissements - 20% - {self.abbr}",
+				f"445620 - TVA 20% Déductible - {self.abbr}",
+			)
 		number = {20: "445742", 10: "445741"}[rate]
 		control = {20: "445720", 10: "445710"}[rate]
 		return (
@@ -428,79 +450,116 @@ class TestVATForFrance(FrenchCompanyTestCase):
 		company.save()
 		setup_suspense_accounts(company.name)
 
-	def test_vat_on_a_payment_of_several_sales_invoices(self):
+	def test_vat_on_a_payment_of_one_invoice(self):
+		"""An invoice paid at once for its exact amount moves its VAT."""
+		self.setup_vat_on_payments()
+		for side in self.SIDES:
+			with self.subTest(side=side):
+				invoice = self.make_vat_on_payments_invoice(side)
+
+				pe = self.pay([invoice], [120.0])
+
+				self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(side)), 20.0)
+
+	def test_vat_on_a_payment_of_several_invoices(self):
 		"""One payment of two invoices moves the VAT of both invoices, not twice the VAT of the payment."""
 		self.setup_vat_on_payments()
-		first = self.make_vat_on_payments_sales_invoice()
-		second = self.make_vat_on_payments_sales_invoice()
+		for side in self.SIDES:
+			with self.subTest(side=side):
+				first = self.make_vat_on_payments_invoice(side)
+				second = self.make_vat_on_payments_invoice(side)
 
-		pe = self.pay([first, second], [first.grand_total, second.grand_total])
+				pe = self.pay([first, second], [120.0, 120.0])
 
-		self.assertEqual(self.get_transferred_vat(pe, *self.sales_vat_accounts()), 40.0)
+				self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(side)), 40.0)
 
-	def test_vat_on_a_payment_of_several_purchase_invoices(self):
-		self.setup_vat_on_payments()
-		first = self.make_vat_on_payments_purchase_invoice()
-		second = self.make_vat_on_payments_purchase_invoice()
-
-		pe = self.pay([first, second], [first.grand_total, second.grand_total])
-
-		transferred = self.get_transferred_vat(
-			pe,
-			f"445642 - TVA déductible sur encaissements - 20% - {self.abbr}",
-			f"445620 - TVA 20% Déductible - {self.abbr}",
-		)
-		self.assertEqual(transferred, flt(first.total_taxes_and_charges + second.total_taxes_and_charges))
-
-	def test_vat_on_partial_sales_payments(self):
-		"""Three payments of a third move the exact VAT of the invoice, with no cent left on the suspense account."""
-		self.setup_vat_on_payments()
-		si = self.make_vat_on_payments_sales_invoice()
-		self.assertEqual(si.grand_total, 120.0)
-
-		transferred = [
-			self.get_transferred_vat(self.pay([si], [40.0]), *self.sales_vat_accounts()) for _ in range(3)
-		]
-
-		self.assertEqual(transferred, [6.67, 6.66, 6.67])
-		self.assertEqual(flt(sum(transferred), 2), 20.0)
-
-	def test_vat_on_a_sales_payment_with_an_unallocated_amount(self):
+	def test_vat_on_a_payment_with_an_unallocated_amount(self):
 		"""The part of the payment that is not allocated to the invoice carries none of its VAT."""
 		self.setup_vat_on_payments()
-		si = self.make_vat_on_payments_sales_invoice()
+		for side in self.SIDES:
+			with self.subTest(side=side):
+				invoice = self.make_vat_on_payments_invoice(side)
 
-		pe = self.pay([si], [si.grand_total], paid_amount=150.0)
+				pe = self.pay([invoice], [120.0], paid_amount=150.0)
 
-		self.assertEqual(self.get_transferred_vat(pe, *self.sales_vat_accounts()), 20.0)
+				self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(side)), 20.0)
+
+	def test_vat_on_partial_payments(self):
+		"""Three payments of a third move the exact VAT of the invoice, with no cent left on the suspense account."""
+		self.setup_vat_on_payments()
+		for side in self.SIDES:
+			with self.subTest(side=side):
+				invoice = self.make_vat_on_payments_invoice(side)
+
+				transferred = [
+					self.get_transferred_vat(self.pay([invoice], [40.0]), *self.vat_accounts(side))
+					for _ in range(3)
+				]
+
+				self.assertEqual(transferred, [6.67, 6.66, 6.67])
+				self.assertEqual(flt(sum(transferred), 2), 20.0)
+
+	def test_vat_on_a_payment_of_invoices_and_a_credit_note(self):
+		"""A credit note settled in the same payment takes its own VAT back."""
+		self.setup_vat_on_payments()
+		for side in self.SIDES:
+			with self.subTest(side=side):
+				first = self.make_vat_on_payments_invoice(side)
+				second = self.make_vat_on_payments_invoice(side)
+				credit_note = self.make_vat_on_payments_invoice(side, is_return=True)
+
+				pe = self.pay([first, second, credit_note], [120.0, 120.0, -120.0])
+
+				self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(side)), 20.0)
+
+	def test_vat_on_a_payment_of_an_invoice_on_payments_and_an_invoice_on_debits(self):
+		"""An invoice with VAT on debits has no VAT waiting: it adds nothing to the VAT of the other invoice."""
+		self.setup_vat_on_payments()
+		for side in self.SIDES:
+			with self.subTest(side=side):
+				on_payments = self.make_vat_on_payments_invoice(side)
+				on_debits = self.make_vat_on_payments_invoice(side, on_debits=True)
+
+				pe = self.pay([on_payments, on_debits], [120.0, 120.0])
+
+				self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(side)), 20.0)
+
+	def test_vat_on_a_payment_with_a_discount(self):
+		"""An invoice closed with a discount as a deduction is settled: all its VAT is moved."""
+		self.setup_vat_on_payments()
+		discount_accounts = {"sales": "Escomptes accordés", "purchases": "Escomptes obtenus"}
+		for side in self.SIDES:
+			with self.subTest(side=side):
+				discount_account = frappe.db.get_value(
+					"Account",
+					{"company": self.company, "account_name": discount_accounts[side], "is_group": 0},
+				)
+				self.assertTrue(discount_account)
+				invoice = self.make_vat_on_payments_invoice(side)
+
+				pe = self.pay([invoice], [120.0], paid_amount=117.6, discount_account=discount_account)
+
+				self.assertEqual(len(pe.deductions), 1)
+				self.assertEqual(abs(pe.deductions[0].amount), 2.4)
+				self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(side)), 20.0)
+				invoice.reload()
+				self.assertEqual(invoice.outstanding_amount, 0.0)
 
 	def test_multiple_vat_on_a_partial_sales_payment(self):
 		"""Half the amount of an invoice at 10 % and 20 % moves half of each VAT."""
 		self.setup_vat_on_payments()
-		si = self.make_vat_on_payments_sales_invoice(items=["VATONPAYMENTS_10", "VATONPAYMENTS_20"])
+		si = self.make_vat_on_payments_invoice(items=["VATONPAYMENTS_10", "VATONPAYMENTS_20"])
 		self.assertEqual(si.grand_total, 230.0)
 
 		pe = self.pay([si], [115.0])
 
-		self.assertEqual(self.get_transferred_vat(pe, *self.sales_vat_accounts(20)), 10.0)
-		self.assertEqual(self.get_transferred_vat(pe, *self.sales_vat_accounts(10)), 5.0)
-
-	def test_vat_on_a_payment_of_an_invoice_and_a_credit_note(self):
-		"""A credit note settled in the same payment takes its own VAT back."""
-		self.setup_vat_on_payments()
-		si = self.make_vat_on_payments_sales_invoice()
-		credit_note = self.make_vat_on_payments_sales_invoice(is_return=True)
-		self.assertEqual(credit_note.grand_total, -120.0)
-		other = self.make_vat_on_payments_sales_invoice()
-
-		pe = self.pay([si, other, credit_note], [120.0, 120.0, -120.0])
-
-		self.assertEqual(self.get_transferred_vat(pe, *self.sales_vat_accounts()), 20.0)
+		self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(rate=20)), 10.0)
+		self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts(rate=10)), 5.0)
 
 	def test_vat_on_a_payment_with_a_reference_that_is_not_an_invoice(self):
 		"""A journal entry settled with an invoice adds no VAT: only the invoice has VAT waiting."""
 		self.setup_vat_on_payments()
-		si = self.make_vat_on_payments_sales_invoice()
+		si = self.make_vat_on_payments_invoice()
 		je = frappe.get_doc(
 			{
 				"doctype": "Journal Entry",
@@ -541,7 +600,7 @@ class TestVATForFrance(FrenchCompanyTestCase):
 		pe.insert()
 		pe.submit()
 
-		self.assertEqual(self.get_transferred_vat(pe, *self.sales_vat_accounts()), 20.0)
+		self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts()), 20.0)
 
 	def test_vat_on_a_payment_allocated_per_payment_term(self):
 		"""An invoice paid term by term in one payment moves its exact VAT, with no cent of rounding."""
@@ -565,7 +624,7 @@ class TestVATForFrance(FrenchCompanyTestCase):
 				],
 			}
 		).insert()
-		si = self.make_vat_on_payments_sales_invoice(payment_terms_template=template.name)
+		si = self.make_vat_on_payments_invoice(payment_terms_template=template.name)
 
 		pe = get_payment_entry("Sales Invoice", si.name)
 		self.assertEqual(len(pe.references), 3)
@@ -574,7 +633,7 @@ class TestVATForFrance(FrenchCompanyTestCase):
 		pe.insert()
 		pe.submit()
 
-		self.assertEqual(self.get_transferred_vat(pe, *self.sales_vat_accounts()), 20.0)
+		self.assertEqual(self.get_transferred_vat(pe, *self.vat_accounts()), 20.0)
 
 	def make_invoice_with_actual_taxes(self):
 		"""Web shop import: one "Actual" row per VAT rate, plus shipping as an "Actual" row."""
