@@ -1839,8 +1839,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	def get_additional_cost_split(self) -> list[tuple]:
 		"""(row, expense account, amount, base amount) for each additional cost's share of each
-		incoming row. Shares are rounded and the last row takes the remainder, so the rows and the
-		accounts carry exactly the cost."""
+		incoming row. Shares are rounded so the rows and the accounts carry exactly the cost."""
 		incoming_items, basis, total_basis = self.get_additional_cost_allocation()
 		if not total_basis:
 			return []
@@ -3726,6 +3725,66 @@ class StockEntry(StockController, SubcontractingInwardController):
 			self.update_qty()
 
 		update_pick_list_status(self.pick_list)
+
+	def set_missing_values(self):
+		"Updates rate and availability of all the items of mapped doc."
+		self.set_transfer_qty()
+		self.set_actual_qty()
+		self.calculate_rate_and_amount()
+
+
+def split_by_weights(amount: float, weights: list[float], precision: int) -> list[float]:
+	"""`amount` split by `weights`. Rounds the running total, so the shares add up to `amount`
+	and a row with no weight gets nothing."""
+	shares, allocated, cumulative_weight = [], 0.0, 0.0
+	for weight in weights:
+		cumulative_weight += weight
+		share = flt(amount * cumulative_weight - allocated, precision)
+		allocated += share
+		shares.append(share)
+
+	return shares
+
+
+@frappe.whitelist()
+def move_sample_to_retention_warehouse(company, items):
+	from erpnext.stock.serial_batch_bundle import (
+		SerialBatchCreation,
+		get_batch_nos,
+	)
+
+	if isinstance(items, str):
+		items = json.loads(items)
+
+	retention_warehouse = get_sample_retention_warehouse(company)
+	stock_entry = frappe.new_doc("Stock Entry")
+	stock_entry.company = company
+	stock_entry.purpose = "Material Transfer"
+	stock_entry.set_stock_entry_type()
+	for item in items:
+		if item.get("sample_quantity") and item.get("serial_and_batch_bundle"):
+			warehouse = item.get("t_warehouse") or item.get("warehouse")
+			total_qty = 0
+			cls_obj = SerialBatchCreation(
+				{
+					"type_of_transaction": "Outward",
+					"serial_and_batch_bundle": item.get("serial_and_batch_bundle"),
+					"item_code": item.get("item_code"),
+					"warehouse": warehouse,
+					"do_not_save": True,
+				}
+			)
+			sabb = cls_obj.duplicate_package()
+			batches = get_batch_nos(item.get("serial_and_batch_bundle"))
+			sabe_list = []
+			for batch_no in batches.keys():
+				sample_quantity = validate_sample_quantity(
+					item.get("item_code"),
+					item.get("sample_quantity"),
+					item.get("transfer_qty") or item.get("qty"),
+					company,
+					batch_no,
+				)
 
 	def set_missing_values(self):
 		"Updates rate and availability of all the items of mapped doc."
