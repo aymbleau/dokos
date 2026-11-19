@@ -75,6 +75,9 @@ Stock Entry: preserve manufacture expense account and process-loss dispatch -> H
 Stock Entry: get_items / get_stock_and_rate check Work Order, BOM and source Stock Entry read; the
   disassembly handler checks every Manufacture entry (upstream #67017 port, MR !15413: the port
   re-inlined the monolith) -> HERE (TestDokosStockEntryGetItemsPermissionPort)
+Stock Entry: get_warehouse_details keeps the Item select gate and adds the Stock Entry read check and
+  Warehouse / Company user permissions scoped to Stock Entry (upstream #67013 port, MR !15414)
+  -> HERE (TestDokosStockEntryWarehouseDetailsPermissionPort)
 Stock Entry: purpose dispatch and disassembly batch selection, warehouse and stock UOM -> HERE (TestDokosDisassemblyPort)
 Stock Entry: exclude the current disassembly from earlier bundle usage -> HERE (TestDokosDisassemblyPort)
 Company test records: preserve fork fixtures when appending new companies -> HERE (TestDokosCompanyTestRecords)
@@ -16896,3 +16899,39 @@ class TestDokosWorkOrderDefaultWarehouseSignature(ERPNextTestSuite):
 			str,
 			"@dokos: work_order.get_default_warehouse lost its `company: str` annotation.",
 		)
+
+
+class TestDokosStockEntryWarehouseDetailsPermissionPort(ERPNextTestSuite):
+	"""@dokos: upstream #67013 gates ``get_warehouse_details`` on Stock Entry read and on the
+	Warehouse / Company user permissions that apply to Stock Entry. The fork's ``select`` gate on
+	Item (desk roles hold no Item read) must stay next to them (MR !15414)."""
+
+	def test_endpoint_runs_every_gate_before_reading(self):
+		from erpnext.stock.doctype.stock_entry import stock_entry
+
+		checked = []
+		with (
+			patch.object(
+				stock_entry.frappe,
+				"has_permission",
+				side_effect=lambda doctype, ptype="read", **kw: checked.append((doctype, ptype)) or True,
+			),
+			patch.object(
+				stock_entry, "check_stock_entry_warehouse_permission", side_effect=lambda w: checked.append(w)
+			),
+		):
+			stock_entry.get_warehouse_details({"warehouse": "WH-1"})
+		self.assertEqual(checked, [("Item", "select"), ("Stock Entry", "read"), "WH-1"])
+
+	def test_warehouse_and_company_user_permissions_are_applied(self):
+		from erpnext.stock.doctype.stock_entry import stock_entry
+
+		scoped = {"Warehouse": ["WH-1"], "Company": []}
+		with (
+			patch.object(stock_entry, "get_user_permissions", return_value=scoped),
+			patch.object(stock_entry.frappe, "get_cached_value", return_value="Co-1"),
+			patch.object(stock_entry, "get_allowed_docs_for_doctype", side_effect=lambda perms, doctype: perms),
+		):
+			stock_entry.check_stock_entry_warehouse_permission("WH-1")
+			with self.assertRaises(frappe.PermissionError):
+				stock_entry.check_stock_entry_warehouse_permission("WH-2")
