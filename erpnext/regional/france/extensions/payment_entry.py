@@ -4,6 +4,8 @@ from frappe.query_builder import functions
 from frappe.query_builder.utils import DocType
 from frappe.utils import flt
 
+from erpnext.accounts.utils import get_currency_precision
+
 
 def add_regional_taxes(doc):
 	if frappe.db.get_value("Company", doc.company, "country") != "France":
@@ -20,25 +22,55 @@ def add_regional_taxes(doc):
 	supense_accounts = supense_accounts_mapping.keys()
 
 	doc.set("taxes", [])
+	# an invoice paid term by term has one reference per term
+	allocated_by_previous_rows = {}
 	for reference in doc.references:
+		invoice = (reference.reference_doctype, reference.reference_name)
+		already_allocated = allocated_by_previous_rows.get(invoice, 0.0)
+		allocated_by_previous_rows[invoice] = already_allocated + flt(reference.allocated_amount)
+
 		res = get_tax_reversal_entries(
 			doc.company, reference.reference_doctype, reference.reference_name, supense_accounts
 		)
-		if len(res) == 1:
-			amount = 0.0
-			append_taxes(doc, res[0], supense_accounts_mapping, amount)
-		else:
-			for row in res:
-				amount = abs(row.get("total"))
-				append_taxes(doc, row, supense_accounts_mapping, amount)
+		for row in res:
+			tax_amount = get_vat_to_transfer(reference, abs(flt(row.get("total"))), already_allocated)
+			if tax_amount:
+				append_taxes(doc, row, supense_accounts_mapping, tax_amount)
 
 
-def append_taxes(doc, row, supense_accounts_mapping, amount=None):
+def get_vat_to_transfer(reference, pending_vat, already_allocated=0.0):
+	"""VAT of the invoice that becomes due with this reference row, for one suspense account.
+
+	The VAT waiting on the suspense account is released in proportion to the amount allocated to
+	the invoice, not to the whole paid amount, which may settle several invoices. The share is
+	computed on the cumulated amount settled, so that partial payments add up to the exact VAT.
+	A credit note (negative total) gives a negative amount: its VAT goes back the other way.
+
+	Args:
+	        reference: Payment Entry Reference row. Its outstanding amount is the one before this
+	                payment: `validate` runs only on a draft or on submission.
+	        pending_vat: VAT posted by the invoice on the suspense account, as a positive amount.
+	        already_allocated: Amount allocated to the same invoice by the previous rows of the payment.
+	"""
+	total = flt(reference.get("total_amount"))
+	if not total or not pending_vat:
+		return 0.0
+
+	# currency precision, as the GL entries: the float precision may carry a third decimal
+	precision = get_currency_precision()
+	settled = total - flt(reference.get("outstanding_amount")) + already_allocated
+	share_before = min(max(settled / total, 0.0), 1.0)
+	share_after = min(max((settled + flt(reference.get("allocated_amount"))) / total, 0.0), 1.0)
+
+	tax_amount = flt(
+		flt(pending_vat * share_after, precision) - flt(pending_vat * share_before, precision),
+		precision,
+	)
+	return -tax_amount if total < 0 else tax_amount
+
+
+def append_taxes(doc, row, supense_accounts_mapping, tax_amount):
 	tax_rate = flt(frappe.get_cached_value("Account", row["account"], "tax_rate"))
-	# the paid amount is TTC: the VAT it carries is rate / (100 + rate) of it, capped by the
-	# VAT still waiting on the suspense account for that invoice
-	included_vat = flt(doc.get("received_amount")) * tax_rate / (100.0 + tax_rate) if tax_rate else 0.0
-	tax_amount = min(amount, included_vat) if amount else included_vat
 
 	doc.append(
 		"taxes",
