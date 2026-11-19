@@ -738,9 +738,10 @@ patches.txt tail (dokos-only entries live on the last lines, where every port ap
   import paths, e.g. sales_order.mapper in MR !13890)                       -> HERE (TestDokosPatchesTxtIntegrity)
 
 Advance payment request on invoice unlink (upstream PR #65684, dokos!15418)
-- the port merged version-16-hotfix with -Xtheirs: sales_invoice.py lost update_collection_of_invoice,
-  utils.remove_ref_doc_link_from_pe lost the "advance rows leave their payment request paid" filter, and
+- the port merged version-16-hotfix with -Xtheirs: sales_invoice.py lost update_collection_of_invoice and
   the Delivery Note / Stock Reconciliation / SRE / Subcontracting test modules lost fork tests
+- #65684 supersedes the earlier upstream fix #65670 (advance left unallocated): the advance goes back on
+  the order row, so utils.remove_ref_doc_link_from_pe filters on transferred_rows only
                                                                              -> HERE (TestDokosPort65684)
 
 Timesheet bug review port (upstream PR #60461, backport of #59867, dokos!12927)
@@ -16951,12 +16952,13 @@ class TestDokosPort65684(ERPNextTestSuite):
 
 		self.assertTrue(callable(getattr(sales_invoice, "update_collection_of_invoice", None)))
 
-	def test_unlink_keeps_payment_request_of_advance_rows_paid(self):
+	def test_unlink_moves_the_advance_back_on_the_order_row(self):
 		from erpnext.accounts import utils
 
 		source = inspect.getsource(utils.remove_ref_doc_link_from_pe)
-		self.assertIn("not row.advance_voucher_no", source)
-		self.assertIn("transferred_rows", source)
+		self.assertIn("row.name not in transferred_rows", source)
+		# superseded by #65684: the earlier fix (#65670) left the advance unallocated instead
+		self.assertNotIn("not row.advance_voucher_no", source)
 
 	def test_delivery_note_tests_are_not_duplicated(self):
 		path = Path(frappe.get_app_path("erpnext", "stock/doctype/delivery_note/test_delivery_note.py"))
