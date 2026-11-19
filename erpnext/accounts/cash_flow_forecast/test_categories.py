@@ -78,14 +78,21 @@ class TestCashFlowCategories(ERPNextTestSuite):
 	def test_every_default_label_has_a_french_translation(self):
 		"""@dokos: a category is named after its translated label when the tree is
 		seeded, so a label the French catalogue misses leaves an English name in
-		a French tree. The labels are marked with N_() to be extracted at all."""
+		a French tree. The labels are marked with N_() to be extracted at all.
+		A label that Frappe also uses is translated in the Frappe catalogue only
+		(ignore_translatable_strings_from)."""
 		from frappe.gettext.translate import get_catalog
 
-		catalog = get_catalog("erpnext", "fr")
+		apps = ["erpnext", *frappe.get_hooks("ignore_translatable_strings_from", [], app_name="erpnext")]
+		catalogs = [get_catalog(app, "fr") for app in apps]
 		labels = [row[1] for row in DEFAULT_CATEGORIES]
 		labels += [label for label, _flow in DEFAULT_GROUPS.values()]
 		labels += [TAXES_GROUP_LABEL, ROOT_CATEGORY]
-		missing = [label for label in labels if not (catalog.get(label) and catalog.get(label).string)]
+		missing = [
+			label
+			for label in labels
+			if not any(catalog.get(label) and catalog.get(label).string for catalog in catalogs)
+		]
 		self.assertEqual(missing, [])
 
 	def test_tree_is_depth_first_with_indent(self):
