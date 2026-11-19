@@ -731,7 +731,10 @@ class StockEntry(StockController, SubcontractingInwardController):
 
 	@frappe.whitelist()
 	def get_stock_and_rate(self):
+		self.check_source_documents_permission()
 		self.set_work_order_details()
+		if self.bom_no:
+			erpnext.require_permission("BOM", self.bom_no)
 		self.set_transfer_qty()
 		self.set_actual_qty()
 		self.calculate_rate_and_amount()
@@ -1928,6 +1931,7 @@ class StockEntry(StockController, SubcontractingInwardController):
 		if self.pick_list:
 			return
 
+		self.check_source_documents_permission()
 		self.set("items", [])
 		if self.purpose_cls and hasattr(self.purpose_cls, "add_items"):
 			self.purpose_cls(self).add_items()
@@ -2034,6 +2038,20 @@ class StockEntry(StockController, SubcontractingInwardController):
 			return max(get_upstream_process_loss(work_order) - flt(work_order.process_loss_qty), 0)
 
 		return 0
+
+	def check_source_documents_permission(self):
+		# @dokos: shared by get_items (purpose handlers) and get_stock_and_rate.
+		for doctype, name in (
+			("Work Order", self.work_order),
+			("BOM", self.bom_no),
+			("Stock Entry", self.source_stock_entry),
+		):
+			if name:
+				erpnext.require_permission(doctype, name)
+
+		# The BOM actually read is the Work Order's, not the (client supplied) bom_no.
+		if self.work_order and self.pro_doc and self.pro_doc.bom_no:
+			erpnext.require_permission("BOM", self.pro_doc.bom_no)
 
 	def set_work_order_details(self):
 		if self.work_order:
