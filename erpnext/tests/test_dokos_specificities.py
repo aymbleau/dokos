@@ -1130,6 +1130,10 @@ Raw material to finished good serial / batch mapping (upstream PR #59707 port, M
 - StockEntry.validate runs upstream's reference company / row parent checks (#67037) and still
   dispatches to purpose_cls; the MR !15411 port re-added ~280 lines of the upstream monolith and
   deleted remove_fg_completed_qty                                -> HERE (TestDokosStockEntryReferenceCompanyPort)
+- Gross Profit "Invoice" grouping: header rows take the summed child buying amount without a
+  valuation lookup (upstream #66724 port, MR !15417); the header branch heads the chain and the
+  fork is_debit_note branch survives behind it
+                                                                -> HERE (TestDokosGrossProfitHeaderRows)
 - Serial No and Batch Traceability backward walk keeps its cycle guard (visited set scoped to
   the recursion path) around upstream's fg_serial_no / fg_batch_no filtering
                                                                 -> HERE (TestDokosTraceabilityCycleGuard)
@@ -16964,3 +16968,36 @@ class TestDokosPort65684(ERPNextTestSuite):
 		path = Path(frappe.get_app_path("erpnext", "stock/doctype/delivery_note/test_delivery_note.py"))
 		names = re.findall(r"^\tdef (test_\w+)", path.read_text(), re.M)
 		self.assertEqual([n for n in set(names) if names.count(n) > 1], [])
+
+
+class TestDokosGrossProfitHeaderRows(ERPNextTestSuite):
+	"""@dokos: upstream #66724 moves the ``grouped_by_invoice and row.indent == 0.0`` header
+	branch to the head of the buying-amount chain so ``get_buying_amount`` is never called for
+	an invoice header (it has no item_code). The fork's ``row.is_debit_note`` branch (rate
+	adjustment notes carry no stock movement) sits in the same chain; a -Xtheirs resolution of
+	that region would drop it. Structural, since the DB-backed report tests need a clean test
+	company."""
+
+	@staticmethod
+	def _buying_amount_chain():
+		path = Path(frappe.get_app_path("erpnext", "accounts", "report", "gross_profit", "gross_profit.py"))
+		for node in ast.walk(ast.parse(path.read_text())):
+			if isinstance(node, ast.If) and "grouped_by_invoice" in ast.unparse(node.test):
+				if "indent" in ast.unparse(node.test):
+					return node
+		return None
+
+	def test_header_branch_heads_the_chain_and_debit_note_branch_survives(self):
+		head = self._buying_amount_chain()
+		self.assertIsNotNone(head, "invoice-header buying amount branch is gone")
+		chain_tests = []
+		node = head
+		while True:
+			chain_tests.append(ast.unparse(node.test))
+			if len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If):
+				node = node.orelse[0]
+			else:
+				break
+		self.assertIn("row.is_debit_note", chain_tests)
+		self.assertIn("get_buying_amount(", ast.unparse(node), "final else must still price item rows")
+		self.assertNotIn("get_buying_amount(", "\n".join(ast.unparse(n) for n in head.body))
