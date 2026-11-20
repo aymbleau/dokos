@@ -16,6 +16,59 @@ from erpnext.tests.utils import ERPNextTestSuite
 
 
 class TestSellingControllerConversions(ERPNextTestSuite):
+	def test_gross_profit_uses_company_currency(self):
+		self.load_test_records("Sales Order")
+		self.load_test_records("Quotation")
+		item = make_item(
+			properties={"is_stock_item": 1, "stock_uom": "Nos"},
+			uoms=[{"uom": "Box", "conversion_factor": 5}],
+		)
+		make_stock_entry(item_code=item.name, target="_Test Warehouse - _TC", qty=50, basic_rate=5200)
+
+		for make_document in (make_sales_order, make_quotation):
+			for currency, conversion_rate, rate in (("INR", 1, 8300), ("USD", 83, 100)):
+				for uom, conversion_factor in (("Nos", 1), ("Box", 5)):
+					with self.subTest(doctype=make_document.__name__, currency=currency, uom=uom):
+						doc = make_document(
+							item_code=item.name,
+							qty=2,
+							rate=rate * conversion_factor,
+							uom=uom,
+							currency=currency,
+							do_not_save=True,
+						)
+						doc.conversion_rate = conversion_rate
+						doc.insert().submit()
+						doc.reload()
+						self.assertEqual(doc.docstatus, 1)
+						self.assertEqual(doc.items[0].base_net_rate, 8300 * conversion_factor)
+						self.assertEqual(doc.items[0].valuation_rate, 5200)
+						self.assertEqual(doc.items[0].stock_qty, 2 * conversion_factor)
+						self.assertEqual(doc.items[0].gross_profit, 6200 * conversion_factor)
+
+	def test_item_selection_sets_gross_profit(self):
+		item = make_item(
+			properties={"is_stock_item": 1, "stock_uom": "Nos"},
+			uoms=[{"uom": "Box", "conversion_factor": 12}],
+		)
+		make_stock_entry(item_code=item.name, target="_Test Warehouse - _TC", qty=24, basic_rate=80)
+		frappe.get_doc(
+			{
+				"doctype": "Item Price",
+				"item_code": item.name,
+				"price_list": "Standard Selling",
+				"price_list_rate": 100,
+			}
+		).insert()
+
+		so = make_sales_order(
+			item_code=item.name, qty=1, uom="Box", selling_price_list="Standard Selling", do_not_save=True
+		)
+		so.process_item_selection(item_idx=1)
+
+		self.assertEqual(so.items[0].rate, 1200)
+		self.assertEqual(so.items[0].gross_profit, 240)
+
 	def test_maximum_discount_for_percentage_amount_and_rate(self):
 		item = make_item(properties={"is_stock_item": 0, "max_discount": 10})
 		item_price = frappe.get_doc(
