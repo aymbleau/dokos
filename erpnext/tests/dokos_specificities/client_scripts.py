@@ -21,6 +21,9 @@ _METHOD_DEF = re.compile(r"^\t(?:async )?(\w+)\s*\([^)]*\)\s*\{", re.M)
 # a handler assigned as a property (`name: function`, `this.name = ...`)
 _PROPERTY_DEF = re.compile(r"^\t\t?(\w+)\s*[:=]", re.M)
 _THIS_CALL = re.compile(r"\bthis\.(\w+)\(")
+_FORM_EVENT_CALL = re.compile(r"\bfrm\.events\.(\w+)\(")
+# handlers shared through public/js (e.g. landed_taxes_and_charges_common.js), at any depth
+_SHARED_HANDLER_DEF = re.compile(r"^\t+(\w+)\s*:\s*(?:function\b|\()", re.M)
 # `this` rebound to a frappe control inside a plain `function () {}` callback
 _CONTROL_METHODS = frozenset({"get_value"})
 
@@ -85,6 +88,24 @@ class TestDokosClientScriptIntegrity(ERPNextTestSuite):
 				unresolved[str(path.relative_to(_app_root()))] = sorted(missing)
 
 		self.assertFalse(unresolved, f"this.<method>() calls with no definition: {unresolved}")
+
+	def test_form_event_calls_resolve(self):
+		"""ft-pr-67387 (upstream #67387) dropped the dokos ``get_items_from_warehouse`` handler
+		of stock_entry.js with the neighbouring ``set_fg_completed_qty``; the Get Items From >
+		Warehouse button kept calling ``frm.events.get_items_from_warehouse``."""
+		shared = set()
+		for path in (_app_root() / "public" / "js").rglob("*.js"):
+			shared |= set(_SHARED_HANDLER_DEF.findall(path.read_text()))
+
+		unresolved = {}
+		for path in _form_scripts():
+			source = path.read_text()
+			defined = set(_METHOD_DEF.findall(source)) | set(_PROPERTY_DEF.findall(source))
+			missing = set(_FORM_EVENT_CALL.findall(source)) - defined - shared
+			if missing:
+				unresolved[str(path.relative_to(_app_root()))] = sorted(missing)
+
+		self.assertFalse(unresolved, f"frm.events.<handler>() calls with no definition: {unresolved}")
 
 
 def _utils_method_body(name: str) -> str:
