@@ -101892,3 +101892,17 @@ msgstr "L'ancienneté des factures clients impayées."
 
 msgid "How long your unpaid supplier bills have been due."
 msgstr "L'ancienneté des factures fournisseurs impayées."
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "+ Activity Type"
+msgstr "+ Type d'activité"
+
+#: erpnext/public/js/projects/pm/PMViewGrid_Timelog.js
+msgctxt "PM View"
+msgid "Change the activity type"
+msgstr "Changer le type d'activité"
+
+#: erpnext/projects/project_management.py
+msgid "Activity Type {0} not found"
+msgstr "Type d'activité {0} introuvable"

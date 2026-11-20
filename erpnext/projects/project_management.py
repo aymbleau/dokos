@@ -1210,6 +1210,45 @@ def save_week(employee: str | None, week_start: str, cells: str | list) -> dict:
 	return get_week(employee, start.isoformat())
 
 
+@frappe.whitelist()
+def set_week_activity_type(
+	employee: str | None,
+	week_start: str,
+	project: str | None,
+	task: str | None,
+	activity_type: str | None,
+	new_activity_type: str,
+) -> dict:  # @dokos
+	"""Give ``new_activity_type`` to the time logs of one Log Time grid row: the employee's
+	Timesheet Details of the week with this (project, task, activity_type) key. A row with a
+	log in a submitted Timesheet is refused. Returns ``get_week()`` of the saved week."""
+	employee = _week_employee(employee)
+	_check_week_access(employee, "write")
+	if not frappe.db.exists("Activity Type", new_activity_type):
+		frappe.throw(
+			_("Activity Type {0} not found").format(frappe.bold(new_activity_type)), frappe.DoesNotExistError
+		)
+	start, end = _week_bounds(week_start)
+	logs = _week_logs(employee, start, end, key=(project, task, activity_type))
+	if submitted := [log for log in logs if log.docstatus == 1]:
+		frappe.throw(
+			_("Timesheet {0} is submitted: cancel it to change its time logs").format(submitted[0].timesheet)
+		)
+
+	by_parent = {}
+	for log in logs:
+		by_parent.setdefault(log.timesheet, set()).add(log.name)
+	for parent, names in by_parent.items():
+		ts = frappe.get_doc("Timesheet", parent)
+		ts.check_permission("write")
+		for row in ts.time_logs:
+			if row.name in names:
+				row.activity_type = new_activity_type
+		ts.save()
+
+	return get_week(employee, start.isoformat())
+
+
 def _week_timesheets(employee: str, week_start: str, docstatus: int) -> list[str]:  # @dokos
 	start, end = _week_bounds(week_start)
 	return sorted({log.timesheet for log in _week_logs(employee, start, end) if log.docstatus == docstatus})

@@ -27,6 +27,29 @@ export function openProjectDialog(name, opts = {}) {
 	return new PMRecordDialog({ ...PROJECT_CONFIG, name, ...opts }).show();
 }
 
+/**
+ * @dokos: link to the form that opens the quick dialog on a plain click; Ctrl/Cmd,
+ * Shift and middle clicks keep the link (new tab or window).
+ * @param {{doctype: string, name: string, text: string, open: function, class?: string}} opts
+ */
+export function dialogLink({ doctype, name, text, open, class: cls }) {
+	return h("a", {
+		class: cls,
+		href: frappe.utils.get_form_link(doctype, name),
+		text,
+		title: text,
+		attrs: { "aria-haspopup": "dialog" },
+		on: {
+			click: (e) => {
+				if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+				e.preventDefault();
+				e.stopPropagation(); // the desk router would follow the link
+				open();
+			},
+		},
+	});
+}
+
 const TASK_CONFIG = {
 	doctype: "Task",
 	title_field: "subject",
