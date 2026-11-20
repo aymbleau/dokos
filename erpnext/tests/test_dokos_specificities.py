@@ -455,6 +455,9 @@ Stock / product bundle
   (Stock Entry write), not get_items: upstream #60263 gated get_items on Stock Reconciliation
   write, which Stock/Manufacturing Users lack       -> HERE (TestDokosStockEntryGetItemsFromWarehouse)
   + inline // @dokos in erpnext/stock/doctype/stock_entry/stock_entry.js
+  ft-pr-67387 (upstream #67387) dropped the get_items_from_warehouse handler while its
+  button stayed                                     -> HERE (TestDokosClientScriptIntegrity.
+                                                       test_form_event_calls_resolve)
 - get_stock_balance_for keeps the fork's endpoint/internal split: the whitelisted endpoint
   carries every permission check and _get_stock_balance_for none. ft-pr-60213 (upstream
   #60213) pasted upstream's split a second time as a self-recursive _get_stock_balance_for
