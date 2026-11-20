@@ -480,6 +480,11 @@ Stock / product bundle
 Subcontracting (Purchase Order)
 - set_service_items_for_finished_goods passes a *list*      -> HERE (TestDokosSubcontractingService)
 - subcontracting returns preserve standard-cost and serial-bundle rates -> HERE (TestSubcontractingReturnRatePreservation)
+- deleting a Subcontracting Order item row removes its service row with
+  erpnext.utils.remove_child_row (remove events fired, form dirty, no grid needed); the
+  upstream PR #67366 port (MR !15491) put a bare clear_doc in its place
+                                                            -> inline // @dokos in
+  subcontracting/doctype/subcontracting_order/subcontracting_order.js
 
 Payment Entry extras
 - get_party_mode_of_payment                                -> HERE (TestDokosPaymentEntryExtras)
