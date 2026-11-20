@@ -101906,3 +101906,55 @@ msgstr "Changer le type d'activité"
 #: erpnext/projects/project_management.py
 msgid "Activity Type {0} not found"
 msgstr "Type d'activité {0} introuvable"
+
+#: erpnext/projects/project_health.py
+msgid "{0} overdue tasks"
+msgstr "{0} tâches en retard"
+
+#: erpnext/projects/project_health.py
+msgid "Expected end date passed on {0}"
+msgstr "Date de fin prévue dépassée le {0}"
+
+#: erpnext/projects/project_health.py
+msgid "{0} past assignments without time logged"
+msgstr "{0} affectations passées sans temps saisi"
+
+#: erpnext/projects/project_health.py
+msgid "{0} is over capacity on {1}"
+msgstr "{0} est en surcharge le {1}"
+
+#: erpnext/projects/doctype/project_type/project_type.py
+msgid "The idle delay must be longer than the active delay"
+msgstr "Le délai d'inactivité doit être plus long que le délai d'activité"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Project Health"
+msgstr "Santé du projet"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Active If Time Logged Within (Days)"
+msgstr "Actif si du temps est saisi depuis moins de (jours)"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Idle After (Days)"
+msgstr "Sans activité après (jours)"
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "Delays used to derive the health of the projects of this type from their logged time. Leave empty to use 14 and 30 days."
+msgstr "Délais utilisés pour déduire la santé des projets de ce type à partir du temps saisi. Laisser vide pour utiliser 14 et 30 jours."
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "A project with time logged within this delay is Active."
+msgstr "Un projet avec du temps saisi pendant ce délai est Actif."
+
+#: erpnext/projects/doctype/project_type/project_type.json
+msgid "A project with no time logged for longer than this delay is Idle. Between the two delays it is Slowing."
+msgstr "Un projet sans temps saisi depuis plus longtemps que ce délai est Sans activité. Entre les deux délais, il est Ralenti."
+
+#: erpnext/projects/project_health.py
+msgid "At Risk"
+msgstr "À risque"
+
+#: erpnext/projects/project_health.py
+msgid "Slowing"
+msgstr "Ralenti"
