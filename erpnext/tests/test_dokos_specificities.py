@@ -1393,6 +1393,7 @@ Company regional validation (PR #57571) — tail clobber, untagged
 Customer Group portal role profile (PR #60309) — import clobber, untagged
 - CustomerGroup.update_user_role enqueues portal.utils.update_role_for_users; the port's
   -Xtheirs resolution swapped that import for validate_party_accounts (F821 at on_update)
+  (hit again by the PR #64596 port, which swapped it for validate_party_account_rows)
                                                            -> HERE (TestDokosCustomerGroupRoleSync)
 
 Payment terms counted from the delivery date (accounts/services/payment_schedule.py)
