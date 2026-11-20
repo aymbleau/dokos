@@ -589,8 +589,8 @@ class TransactionBase(StatusUpdater):
 					child_doctype = self.get_table_field_doctype("taxes")
 					child = frappe.new_doc(child_doctype, parent_doc=self, parentfield="taxes")
 					child.charge_type = "On Net Total"
-					# @dokos: row is a list[dict] entry keyed by "account" (not upstream's `tax_head`)
-					child.account_head = item_tax_template_row["account"]
+					child.account_head = tax_head
+					child.description = frappe.get_cached_value("Account", tax_head, "account_name")
 					child.rate = 0
 					# @dokos: item_tax_rate rows carry per-row add_deduct_tax / description /
 					# included_in_print_rate (list[dict] tax model). Preserve them instead of
