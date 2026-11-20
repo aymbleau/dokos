@@ -388,17 +388,12 @@ def lock_source_rate(out: frappe._dict, source_row) -> None:
 
 
 def set_valuation_rate(out: frappe._dict, ctx: frappe._dict):
-	from erpnext.stock.doctype.packed_item.packed_item import get_product_bundle_name
+	from erpnext.stock.doctype.packed_item.packed_item import get_bundle_version_for_row
 
-	# @dokos: value the version selected on the row, falling back to the active one
-	bundle_name = get_product_bundle_name(ctx.item_code, product_bundle_name=ctx.get("product_bundle") or "")
-	if bundle_name:
-		# @dokos: a bundle parent is not stocked, so its cost is the sum of its components
-		# valued with the same basis. Aggregate every cost basis (not only valuation rate)
-		# so the gross profit works whatever gross_profit_calculation_rule is chosen (#666).
+	bundle = get_bundle_version_for_row(ctx)
+	if bundle:
 		valuation_rate = 0.0
-		last_purchase_rate = 0.0
-		product_bundle = frappe.get_cached_doc("Product Bundle", bundle_name)
+		bundled_items = frappe.get_doc("Product Bundle", bundle)
 
 		for bundle_item in product_bundle.items:
 			valuation_rate += flt(
