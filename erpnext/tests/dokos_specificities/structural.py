@@ -659,6 +659,19 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 		update_collection.assert_called_once_with([order.name])
 		order.update_project.assert_called_once_with(None)
 
+	def test_stock_controller_module_has_no_unbound_globals(self):
+		# @dokos: the -Xtheirs port of PR #67315 (MR !15510) replayed an old import block and
+		# dropped Order and Min, which later upstream fixes already on develop use (serial and
+		# batch reservations on transfer, subcontracting transfer time) -> NameError at runtime.
+		from erpnext.controllers import stock_controller
+
+		self.assertEqual(
+			unbound_global_names(stock_controller),
+			[],
+			"stock_controller.py references names that are never imported or defined -- "
+			"a port replaced the query builder imports (PR #67315)",
+		)
+
 	def test_party_account_rows_keep_the_account_validation_context(self):
 		# @dokos: the Debtor/Creditor labels passed to validate_account_head are translated
 		# with context="Account Validation" (fr.po msgctxt). The PR #61829 port moved them
