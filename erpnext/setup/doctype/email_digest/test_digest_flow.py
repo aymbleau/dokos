@@ -94,7 +94,7 @@ class TestDigestFlow(IntegrationTestCase):
 		from frappe.automation_engine.dispatch import queue_trigger
 		from frappe.automation_engine.runner import execute_automation
 
-		digest = self.make_digest()
+		digest = self.make_digest(recipients=("test@example.com",))
 		flow = frappe.get_doc("Automation Flow", make_digest_flow(digest.name, "Administrator"))
 		self.assertGreaterEqual(len(flow.actions), 12)
 		flow.db_set("enabled", 1)
