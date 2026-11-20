@@ -7,6 +7,7 @@ from frappe.utils import add_days
 
 from erpnext.projects import project_health as ph
 from erpnext.projects.doctype.project_status_update import project_status_update as psu
+from erpnext.projects.doctype.timesheet.timesheet import add_time_log
 from erpnext.projects.test_project_management import TestProjectManagementBase
 
 MONDAY = "2027-03-08"
@@ -70,3 +71,40 @@ class TestProjectStatusUpdate(TestProjectManagementBase):
 		doc.overridden_by = "Guest"
 		doc.save()
 		self.assertEqual(doc.overridden_by, frappe.session.user)
+
+	def log(self, day):
+		add_time_log(
+			frappe._dict(
+				employee=self.employee,
+				project=self.project.name,
+				activity_type=self.design,
+				hours=1,
+				from_time=f"{day} 10:00:00",
+			)
+		)
+
+	def test_the_week_shows_the_monday_value(self):
+		psu.record_week(MONDAY)
+		self.log(add_days(MONDAY, 1))  # live health is now Active
+		self.assertEqual(
+			ph.ProjectHealth([self.project.name], WEDNESDAY).compute()[self.project.name]["health"], ph.ACTIVE
+		)
+
+		result = psu.get_projects_status([self.project.name], WEDNESDAY)[self.project.name]
+		self.assertEqual((result["health"], result["computed_health"]), (ph.NOT_STARTED, ph.NOT_STARTED))
+		self.assertTrue(result["weekly"])
+		self.assertEqual(result["week_start"], MONDAY)
+		self.assertEqual(result["hours"], 1)  # activity figures stay live
+
+	def test_override_keeps_the_monday_values(self):
+		psu.record_week(MONDAY)
+		self.log(add_days(MONDAY, 1))
+		result = psu.set_project_status(self.project.name, ph.SLOWING, None, WEDNESDAY)
+		self.assertEqual((result["health"], result["computed_health"]), (ph.SLOWING, ph.NOT_STARTED))
+		self.assertEqual(self.update().computed_health, ph.NOT_STARTED)
+
+	def test_without_a_record_the_live_value_is_shown(self):
+		self.log(add_days(MONDAY, 1))
+		result = psu.get_projects_status([self.project.name], WEDNESDAY)[self.project.name]
+		self.assertEqual(result["health"], ph.ACTIVE)
+		self.assertFalse(result["weekly"])
