@@ -389,6 +389,7 @@ class TestDokosPMViewEndpoints(ERPNextTestSuite):
 		"erpnext.projects.project_management.cancel_week",
 		"erpnext.projects.capacity.get_availability",
 		"erpnext.projects.project_health.get_projects_health",
+		"erpnext.projects.project_management.get_portfolio",
 		"erpnext.projects.doctype.project_status_update.project_status_update.get_projects_status",
 		"erpnext.projects.doctype.project_status_update.project_status_update.set_project_status",
 	)

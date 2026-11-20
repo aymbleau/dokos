@@ -6,17 +6,20 @@ import { PMViewCalendar_Plan } from "./PMViewCalendar_Plan";
 import { PMViewCalendar_Timelog } from "./PMViewCalendar_Timelog";
 import { PMViewGrid_Timelog } from "./PMViewGrid_Timelog";
 import { PMViewMobile_Plan } from "./PMViewMobile_Plan";
+import { PMViewPortfolio } from "./PMViewPortfolio"; // @dokos
+import { openProjectQuickEntry } from "./PMProjectQuickEntry"; // @dokos
 import { getActivityTypeColors, h } from "./PMRender";
 import { getCurrentEmployee, isMobileWidth } from "./PMUtils";
 
-/** @typedef {"plan" | "log"} pm_mode_t */
+/** @typedef {"portfolio" | "plan" | "log"} pm_mode_t */
 
 /** @dokos: modes accepted from the URL (`?view=`). */
-export const ALLOWED_MODES = /** @type {const} */ (["log", "plan"]);
+export const ALLOWED_MODES = /** @type {const} */ (["log", "plan", "portfolio"]); // @dokos
 /** @dokos: former modes, still accepted from old links (the Assign mode is part of Plan). */
 const MODE_ALIASES = { assign: "plan" };
 /** @dokos: calendar class of each mode. */
 const CALENDARS = {
+	portfolio: PMViewPortfolio, // @dokos
 	plan: PMViewCalendar_Plan,
 	log: PMViewCalendar_Timelog,
 };
@@ -39,17 +42,22 @@ export class ProjectManagementView extends frappe.views.ListView {
 		this.restore_pm_route_state(); // @dokos
 	}
 
-	/** @dokos: Plan from the Project list, Log Time from the other lists (backward compatible). */
+	/** @dokos: Portfolio from the Project list, Log Time from the other lists. */
 	get default_mode() {
-		return this.doctype === "Project" ? "plan" : "log";
+		return this.doctype === "Project" ? "portfolio" : "log";
 	}
 
 	get mode() {
 		return this._mode;
 	}
 	set mode(v) {
-		this._mode = isValidMode(v) ? resolveMode(v) : this.default_mode; // @dokos
+		this._mode = this.accepts_mode(v) ? resolveMode(v) : this.default_mode; // @dokos
 		this.setActiveCalendar();
+	}
+
+	/** @dokos: a known mode, and the Portfolio only from the Project list. */
+	accepts_mode(v) {
+		return isValidMode(v) && (resolveMode(v) !== "portfolio" || this.doctype === "Project");
 	}
 
 	/** @dokos: "grid" (weekly grid) or "calendar" layout of the Log Time mode. */
@@ -113,7 +121,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 	/** @dokos: apply the route state; before the first render only the backing fields are set. */
 	restore_pm_route_state() {
 		const { mode, date } = this.pop_pm_route_state();
-		const new_mode = isValidMode(mode) ? resolveMode(mode) : null;
+		const new_mode = this.accepts_mode(mode) ? resolveMode(mode) : null; // @dokos
 		const new_date = isValidDate(date) ? date : null;
 
 		if (!this.calendar) {
@@ -166,6 +174,13 @@ export class ProjectManagementView extends frappe.views.ListView {
 		// @dokos: one es-tab-buttons per choice; `short` fits the mode switch on a phone (the
 		// title keeps the full name as the accessible name there)
 		const modes = [
+			// @dokos: the Portfolio lists projects, so only from the Project list
+			this.doctype === "Project" && {
+				value: "portfolio",
+				label: __("Portfolio", null, "PM View"),
+				short: __("Projects"),
+				icon: "folder",
+			},
 			{ value: "plan", label: __("Plan", null, "PM View"), icon: "chart-gantt" },
 			{
 				value: "log",
@@ -178,7 +193,7 @@ export class ProjectManagementView extends frappe.views.ListView {
 			label: __("Mode", null, "PM View"),
 			value: this.mode,
 			css_class: "pm-mode-switch",
-			options: modes.map((m) => ({
+			options: modes.filter(Boolean).map((m) => ({
 				value: m.value,
 				icon_left: m.icon,
 				title: m.label,
@@ -359,6 +374,19 @@ export class ProjectManagementView extends frappe.views.ListView {
 			this.page.set_primary_action(__("Add Entry"), () => this.calendar.openTimeLogDialog());
 			for (const { label, action } of this.calendar.getPageActions()) {
 				this.add_pm_button(label, action);
+			}
+			return;
+		}
+		if (this.mode === "portfolio") {
+			// @dokos: the Portfolio's one action is a new project
+			if (frappe.model.can_create("Project")) {
+				this.page.set_primary_action(
+					__("Project"),
+					() => openProjectQuickEntry({ on_saved: () => this.calendar.refresh() }),
+					"plus"
+				);
+			} else {
+				this.page.clear_primary_action();
 			}
 			return;
 		}
