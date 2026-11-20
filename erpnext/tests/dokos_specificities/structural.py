@@ -644,6 +644,21 @@ class TestDokosStructuralGuards(ERPNextTestSuite):
 			"a port replaced the update_sales_order_collection import (PR #63540)",
 		)
 
+	def test_sales_order_update_after_submit_refreshes_payment_collection(self):
+		# @dokos: a Sales Order changed after submit refreshes its Payment Collection totals.
+		# The -Xtheirs port of PR #68326 (MR !15505) replaced that call with upstream's project
+		# refresh; both must run.
+		from erpnext.selling.doctype.sales_order import sales_order
+
+		order = mock.Mock(spec=sales_order.SalesOrder)
+		order.name = "_Test Dokos Sales Order"
+		order.get_doc_before_save.return_value = None
+		with mock.patch.object(sales_order, "update_sales_order_collection") as update_collection:
+			sales_order.SalesOrder.on_update_after_submit(order)
+
+		update_collection.assert_called_once_with([order.name])
+		order.update_project.assert_called_once_with(None)
+
 	def test_party_account_rows_keep_the_account_validation_context(self):
 		# @dokos: the Debtor/Creditor labels passed to validate_account_head are translated
 		# with context="Account Validation" (fr.po msgctxt). The PR #61829 port moved them
