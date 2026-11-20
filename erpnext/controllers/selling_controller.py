@@ -1056,41 +1056,10 @@ class SellingController(StockController):
 	def set_gross_profit(self):
 		if self.doctype in ["Sales Order", "Quotation", "Sales Invoice"]:
 			for item in self.items:
-				if self.doctype == "Sales Invoice" and (
-					self.get("update_stock") or item.get("dn_detail") or flt(item.incoming_rate)
-				):
-					# @dokos: mirror the actual stock cost only when one exists (update_stock,
-					# DN-linked row, internal transfer); otherwise keep the theoretical
-					# valuation_rate inherited from the Sales Order (#666)
-					item.valuation_rate = item.incoming_rate
-
-				gross_profit_calculation_rule = (
-					item.get("gross_profit_calculation_rule") or "Valuation Rate"
-				)  # @dokos
-				gross_profit_calculation_field = GROSS_PROFIT_CALCULATION_RULES.get(
-					gross_profit_calculation_rule
-				)  # @dokos
-
-				unit_cost_price = 0.0
-				if gross_profit_calculation_rule == MANUAL_COST_PRICE_RULE:
-					# @dokos: the user typed this cost, so an explicit 0 is a real cost and there is
-					# nothing to fall back to. Mirrors the JS calculate_cost_price.
-					unit_cost_price = flt(item.base_unit_cost_price) + flt(
-						item.get("additional_costs_amount")
-					)
-					item.unit_cost_price = unit_cost_price
-				elif item.get("unit_cost_price"):
-					unit_cost_price = item.get("unit_cost_price")
-				elif item.get(gross_profit_calculation_field):
-					unit_cost_price = item.get(gross_profit_calculation_field)
-					item.unit_cost_price = item.get(gross_profit_calculation_field)
-					# Set unit_cost_price to allow further margin/markup calculation
-
+				# stock_uom_rate is not reset yet when an item is selected
+				rate = flt(item.rate) * flt(self.conversion_rate) / (flt(item.conversion_factor) or 1)
 				item.gross_profit = flt(
-					# @dokos: cost is the rule-derived unit_cost_price (Manual / Activity Cost / ...),
-					# not the bare valuation_rate; both are in company currency, like the JS
-					(flt(item.stock_uom_rate) * flt(self.conversion_rate) - flt(unit_cost_price))
-					* item.stock_qty,
+					(rate - flt(item.valuation_rate)) * item.stock_qty,
 					self.precision("gross_profit", item),
 				)
 
