@@ -102089,3 +102089,8 @@ msgstr "Santé de la semaine"
 #: erpnext/public/js/projects/pm/PMViewPortfolio.js
 msgid "Group by"
 msgstr "Regrouper par"
+
+#: erpnext/public/js/projects/pm/PMViewPortfolio.js
+msgctxt "Project Health"
+msgid "Computed on Monday {0}: {1}"
+msgstr "Calculé le lundi {0} : {1}"
