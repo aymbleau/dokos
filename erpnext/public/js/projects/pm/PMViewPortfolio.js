@@ -27,6 +27,18 @@ export function healthOptions() {
 
 const healthOf = (value) => healthOptions().find((o) => o.value === value) || healthOptions()[3];
 
+/** @dokos: "Computed on Monday 16/11/2026: Active", or "Computed: Active" (live value). */
+function computedText(p) {
+	const label = healthOf(p.computed_health).label;
+	return p.weekly && p.week_start
+		? __(
+				"Computed on Monday {0}: {1}",
+				[frappe.datetime.str_to_user(p.week_start), label],
+				"Project Health"
+		  )
+		: __("Computed: {0}", [label], "Project Health");
+}
+
 /** @dokos: health pill of a project (es-badge themed by health). */
 export function healthPill(value) {
 	const { label, theme } = healthOf(value);
@@ -299,12 +311,11 @@ export class PMViewPortfolio {
 			this.group === "health" ? null : healthPill(p.health)
 		);
 		if (p.overridden) {
-			const computed = healthOf(p.computed_health).label;
 			cell.append(
 				h("span", {
 					class: "pm-portfolio-edited",
 					text: __("edited", null, "Project Health"),
-					title: __("Computed: {0}", [computed], "Project Health"),
+					title: computedText(p),
 				})
 			);
 		}
@@ -378,7 +389,7 @@ export class PMViewPortfolio {
 					options: healthOptions().map(({ value, label }) => ({ value, label })),
 					default: p.health,
 					reqd: 1,
-					description: __("Computed: {0}", [healthOf(p.computed_health).label], "Project Health"),
+					description: computedText(p),
 				},
 				{ fieldtype: "Small Text", fieldname: "note", label: __("Note"), default: p.note || "" },
 			],
